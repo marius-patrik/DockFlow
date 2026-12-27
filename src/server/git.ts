@@ -184,6 +184,32 @@ export const gitRouter = t.router({
     return { ok: true as const };
   }),
 
+  /**
+   * Discard changes: 'worktree' restores unstaged edits (staged copy
+   * kept), 'staged' drops staged + worktree changes back to HEAD,
+   * 'untracked' deletes untracked files (git clean). Destructive — the
+   * client confirms first when general.confirmDestructive is on.
+   */
+  discard: protectedProcedure
+    .input(
+      z.object({
+        paths: pathsInput,
+        mode: z.enum(['worktree', 'staged', 'untracked']),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const paths = input.paths.map(validateRepoPath);
+      const git = getGit();
+      if (input.mode === 'untracked') {
+        await runGit(() => git.raw(['clean', '-f', '--', ...paths]));
+      } else if (input.mode === 'staged') {
+        await runGit(() => git.raw(['restore', '--staged', '--worktree', '--', ...paths]));
+      } else {
+        await runGit(() => git.raw(['restore', '--worktree', '--', ...paths]));
+      }
+      return { ok: true as const };
+    }),
+
   commit: protectedProcedure
     .input(z.object({ message: z.string().trim().min(1).max(5000) }))
     .mutation(async ({ input }) => {

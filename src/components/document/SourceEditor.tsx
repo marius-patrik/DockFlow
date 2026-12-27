@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
-import { monaco, useMonacoTheme } from '@/lib/monaco';
+import { monaco, registerMonacoClipboard, useMonacoTheme } from '@/lib/monaco';
 import { useSetting } from '@/lib/settings';
 
 /**
@@ -139,6 +139,8 @@ export function SourceEditor({ mode, value, path, onChange, onReady, compileTyps
           onChange={(next) => onChange(next ?? '')}
           onMount={(editor) => {
             editorRef.current = editor;
+            const dispose = registerMonacoClipboard(editor);
+            editor.onDidDispose(dispose);
             onReady({
               revealLine: (line) => {
                 editor.revealLineInCenter(line);

@@ -21,7 +21,56 @@
  * It broadcasts {type:'dockflow-browser:cookies', profile, dump} whenever
  * the normal-profile jar changes so the panel can persist it.
  */
-importScripts('/scramjet/transport.js', '/api/browser/assets/scramjet.js');
+// URL.createObjectURL/revokeObjectURL are not exposed in
+// ServiceWorkerGlobalScope (Window/DedicatedWorker only), but scramjet
+// core binds them unconditionally at top level
+// (globalThis.URL.createObjectURL.bind(...)), which threw during script
+// evaluation and made registration fail with the opaque "ServiceWorker
+// script evaluation failed". Stub them before importing scramjet: the
+// SW never mints real blob URLs (page-side clients have the real API),
+// so a unique blob: string is enough for code paths that only format one.
+if (typeof URL.createObjectURL !== 'function') {
+  URL.createObjectURL = () =>
+    `blob:${self.location.origin}/${Math.random().toString(36).slice(2)}${Date.now().toString(36)}`;
+}
+if (typeof URL.revokeObjectURL !== 'function') {
+  URL.revokeObjectURL = () => {};
+}
+
+// Capture import failures instead of letting them abort evaluation:
+// a failed importScripts otherwise surfaces only as the browser's
+// generic "script evaluation failed", with no script URL or cause.
+// Listeners below still register so the panel can query the real error
+// via 'dockflow-browser:status-request' and proxied fetches can report it.
+var loadError = null;
+try {
+  importScripts('/scramjet/transport.js');
+} catch (error) {
+  loadError = { script: '/scramjet/transport.js', error: error };
+}
+if (!loadError) {
+  try {
+    importScripts('/api/browser/assets/scramjet.js');
+  } catch (error) {
+    loadError = { script: '/api/browser/assets/scramjet.js', error: error };
+  }
+}
+if (!loadError && !(self.$scramjet && self.__dockflowBrowserTransport)) {
+  loadError = {
+    script: '/api/browser/assets/scramjet.js',
+    error: new Error('scramjet/transport globals missing after importScripts'),
+  };
+}
+
+function loadErrorDetail() {
+  if (!loadError) return null;
+  var error = loadError.error;
+  return {
+    script: loadError.script,
+    name: error?.name ? error.name : 'Error',
+    message: error?.message ? error.message : String(error),
+  };
+}
 
 var PREFIXES = { normal: '/scramjet/p/', private: '/scramjet/pv/' };
 var config = {
@@ -36,9 +85,19 @@ var wasmReady = null;
 function ensureWasm() {
   if (!wasmReady) {
     wasmReady = fetch('/api/browser/assets/scramjet.wasm')
-      .then((response) => response.arrayBuffer())
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`scramjet.wasm fetch failed: ${response.status} ${response.statusText}`);
+        }
+        return response.arrayBuffer();
+      })
       .then((bytes) => {
         self.$scramjet.setWasm(new Uint8Array(bytes));
+      })
+      .catch((error) => {
+        // Don't cache a rejected promise forever; next fetch retries.
+        wasmReady = null;
+        throw error;
       });
   }
   return wasmReady;
@@ -197,6 +256,20 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('message', (event) => {
   var data = event.data;
   if (!data || typeof data !== 'object') return; // keepalive ping
+  if (data.type === 'dockflow-browser:status-request') {
+    if (event.ports?.[0]) {
+      event.ports[0].postMessage({ ok: !loadError, loadError: loadErrorDetail() });
+    }
+    return;
+  }
+  if (loadError) {
+    // Engine never loaded; report instead of throwing on missing globals.
+    broadcast({
+      type: 'dockflow-browser:engine-error',
+      loadError: loadErrorDetail(),
+    }).catch(() => {});
+    return;
+  }
   if (data.type === 'dockflow-browser:config') {
     config.adBlock = data.adBlock !== false;
     config.allowLocalNetwork = data.allowLocalNetwork === true;
@@ -245,6 +318,12 @@ self.addEventListener('fetch', (event) => {
   if (!profile) return;
   event.respondWith(
     (async () => {
+      if (loadError) {
+        var detail = loadErrorDetail();
+        throw new Error(
+          `Browser engine failed to load ${detail.script}: ${detail.name}: ${detail.message}`,
+        );
+      }
       await ensureWasm();
       var entry = profiles[profile] || buildProfile(profile);
       var request = event.request;

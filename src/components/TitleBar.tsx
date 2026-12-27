@@ -7,8 +7,8 @@ import { ShellRegion } from '@/components/ShellLayout';
  */
 export function TitleBar() {
   return (
-    <header className="relative z-20 flex h-(--titlebar-height) shrink-0 bg-(--shell-background) px-2 text-(--shell-foreground) select-none">
-      <ShellRegion region="titlebar" className="flex-1 gap-2" />
+    <header className="relative z-20 flex h-(--titlebar-height-px) shrink-0 items-center bg-(--shell-background) px-(--shell-spacing) text-(--shell-foreground) select-none">
+      <ShellRegion region="titlebar" className="flex-1 gap-(--shell-spacing) self-stretch" />
     </header>
   );
 }

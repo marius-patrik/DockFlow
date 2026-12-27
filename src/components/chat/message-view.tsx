@@ -7,6 +7,7 @@ import { StreamingText } from '@/components/hairline/streaming-answer';
 import { ToolCall, type ToolCallStatus } from '@/components/hairline/tool-call';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
+import { writeClipboardText } from '@/lib/clipboard';
 import { partsArray, type StoredMessage, textOfParts } from './api';
 import { Markdown } from './markdown';
 
@@ -358,7 +359,8 @@ export function MessageView({
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(copyText);
+      const ok = await writeClipboardText(copyText, { source: 'Chat message', quiet: true });
+      if (!ok) throw new Error('copy failed');
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {

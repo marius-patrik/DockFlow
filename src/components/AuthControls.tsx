@@ -3,6 +3,7 @@ import { LogIn } from 'lucide-react';
 import { useState } from 'react';
 import { siApple, siGithub, siGoogle } from 'simple-icons';
 import { ChevronsUpDown, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
+import { GitHubConnectDialog } from '@/components/GitHubConnectDialog';
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
 import { AccountSettingsItem, SignedOutSettingsButton } from '@/components/SettingsButton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -34,7 +35,9 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { linkSocial, signIn, signOut, signUp, useSession } from '@/lib/auth-client';
+import { clearClipboardHistory } from '@/lib/clipboard';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import { getSettingsValues } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -65,6 +68,12 @@ function useAvailableProviders() {
  */
 export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'bar' }) {
   const { data: session, isPending } = useSession();
+  const trpc = useTRPC();
+  const [githubDialogOpen, setGithubDialogOpen] = useState(false);
+  const github = useQuery({
+    ...trpc.githubAuth.me.queryOptions(),
+    enabled: Boolean(session),
+  });
   const availableProviders = useAvailableProviders();
   const queryClient = useQueryClient();
   const { isMobile } = useSidebar();
@@ -78,8 +87,10 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
     return (
       <SidebarMenu>
         <SidebarMenuItem>
-          <SidebarMenuButton disabled>
-            <span className="text-xs text-muted-foreground">…</span>
+          <SidebarMenuButton disabled aria-label="Loading account">
+            <span className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+              …
+            </span>
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
@@ -161,7 +172,7 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
           </span>
         </DropdownMenuLabel>
       </DropdownMenuGroup>
-      {availableProviders.length > 0 ? <DropdownMenuSeparator /> : null}
+      <DropdownMenuSeparator />
       {availableProviders.map((provider) => (
         <DropdownMenuItem
           key={provider.id}
@@ -171,6 +182,12 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
           Link {provider.label}
         </DropdownMenuItem>
       ))}
+      <DropdownMenuItem onClick={() => setGithubDialogOpen(true)}>
+        <ProviderIcon path={siGithub.path} />
+        {github.data?.state === 'connected' && github.data.login
+          ? `GitHub: ${github.data.login}`
+          : 'Connect GitHub'}
+      </DropdownMenuItem>
       <DropdownMenuSeparator />
       <AccountSettingsItem />
       <AccountLanguageMenu />
@@ -184,6 +201,9 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
       <DropdownMenuSeparator />
       <DropdownMenuItem
         onClick={async () => {
+          if (getSettingsValues()['clipboard.clearOnLogout'] === true) {
+            clearClipboardHistory(false);
+          }
           await signOut();
           await queryClient.invalidateQueries();
         }}
@@ -196,49 +216,55 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
 
   if (variant === 'bar') {
     return (
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button variant="ghost" size="sm" className="h-7 gap-2 px-1.5" aria-label="Account" />
-          }
-        >
-          <Avatar className="size-6 rounded-md">
-            <AvatarFallback className="rounded-md text-[10px]">{initials}</AvatarFallback>
-          </Avatar>
-          <span className="max-w-28 truncate text-xs font-medium">{session.user.name}</span>
-          <ChevronsUpDown className="size-3.5 text-muted-foreground" />
-        </DropdownMenuTrigger>
-        {menuContent}
-      </DropdownMenu>
+      <>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button variant="ghost" size="sm" className="h-7 gap-2 px-1.5" aria-label="Account" />
+            }
+          >
+            <Avatar className="size-6 rounded-md">
+              <AvatarFallback className="rounded-md text-[10px]">{initials}</AvatarFallback>
+            </Avatar>
+            <span className="max-w-28 truncate text-xs font-medium">{session.user.name}</span>
+            <ChevronsUpDown className="size-3.5 text-muted-foreground" />
+          </DropdownMenuTrigger>
+          {menuContent}
+        </DropdownMenu>
+        <GitHubConnectDialog open={githubDialogOpen} onOpenChange={setGithubDialogOpen} />
+      </>
     );
   }
 
   return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <SidebarMenuButton
-                size="lg"
-                tooltip={session.user.email}
-                className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
-              />
-            }
-          >
-            <Avatar className="size-8 rounded-lg">
-              <AvatarFallback className="rounded-lg text-xs">{initials}</AvatarFallback>
-            </Avatar>
-            <span className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-medium">{session.user.name}</span>
-              <span className="truncate text-xs text-muted-foreground">{session.user.email}</span>
-            </span>
-            <ChevronsUpDown className="ml-auto size-4" />
-          </DropdownMenuTrigger>
-          {menuContent}
-        </DropdownMenu>
-      </SidebarMenuItem>
-    </SidebarMenu>
+    <>
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <SidebarMenuButton
+                  size="lg"
+                  tooltip={session.user.email}
+                  className="data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
+                />
+              }
+            >
+              <Avatar className="size-8 rounded-lg">
+                <AvatarFallback className="rounded-lg text-xs">{initials}</AvatarFallback>
+              </Avatar>
+              <span className="grid flex-1 text-left text-sm leading-tight">
+                <span className="truncate font-medium">{session.user.name}</span>
+                <span className="truncate text-xs text-muted-foreground">{session.user.email}</span>
+              </span>
+              <ChevronsUpDown className="ml-auto size-4" />
+            </DropdownMenuTrigger>
+            {menuContent}
+          </DropdownMenu>
+        </SidebarMenuItem>
+      </SidebarMenu>
+      <GitHubConnectDialog open={githubDialogOpen} onOpenChange={setGithubDialogOpen} />
+    </>
   );
 }
 

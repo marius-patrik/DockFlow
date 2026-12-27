@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FilePlus2, Trash2 } from 'lucide-react';
+import { ClipboardPaste, Copy, FilePlus2, Scissors, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
@@ -25,12 +25,20 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
+import { type DensityVariant, WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
+import {
+  blobToDataUrl,
+  getFileClipboard,
+  setFileClipboard,
+  useFileClipboard,
+  writeClipboardText,
+} from '@/lib/clipboard';
 import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
-import { useAppStore } from '@/store/app-store';
+import { useActiveFilePath, useAppStore } from '@/store/app-store';
 
 let fileTreeActions: { newFile: () => void; newFolder: () => void; refresh: () => void } | null =
   null;
@@ -63,20 +71,31 @@ function joinPath(parent: string, name: string): string {
 }
 
 /**
- * Shared file tree: full browser in the Files tab, compact tree in the
- * sidebar below the panel buttons. Context menu + create/rename/delete
- * dialogs live here; toolbar actions are registered by the Files panel.
+ * Unified file tree: ONE component behind the Files tab
+ * (density="comfortable", with its search box) and the sidebar Files
+ * view (density="compact") — density is the only difference. Context
+ * menu + create/rename/delete dialogs live here; toolbar actions are
+ * registered by the comfortable (tab) instance.
  */
-export function FileTree({ compact = false }: { compact?: boolean }) {
+export function FileTree({
+  density = 'comfortable',
+  compact: compactProp,
+}: {
+  density?: DensityVariant;
+  /** @deprecated use density="compact" */
+  compact?: boolean;
+}) {
+  const compact = compactProp ?? density === 'compact';
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const openFile = useAppStore((state) => state.openFile);
-  const selectedFile = useAppStore((state) => state.selectedFile);
+  const selectedFile = useActiveFilePath();
   const [dialog, setDialog] = useState<DialogState>(null);
   const [dialogValue, setDialogValue] = useState('');
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
+  const fileClipboard = useFileClipboard();
 
   useEffect(() => {
     const timer = setTimeout(() => setSearchQuery(searchInput.trim()), 300);
@@ -119,13 +138,70 @@ export function FileTree({ compact = false }: { compact?: boolean }) {
     }),
   );
 
+  const copyFile = useMutation(trpc.files.copy.mutationOptions({ onError: onMutationError }));
+  const uploadFile = useMutation(trpc.files.upload.mutationOptions({ onError: onMutationError }));
+
+  /** Paste internal file clipboard into a directory (unique-ified names). */
+  const pasteFilesInto = async (targetDir: string) => {
+    const clipboard = getFileClipboard();
+    if (!clipboard) return;
+    for (const source of clipboard.paths) {
+      const name = source.split('/').pop() ?? source;
+      const dot = name.lastIndexOf('.');
+      const stem = dot > 0 ? name.slice(0, dot) : name;
+      const ext = dot > 0 ? name.slice(dot) : '';
+      let destination = joinPath(targetDir, name);
+      if (destination === source) destination = joinPath(targetDir, `${stem} copy${ext}`);
+      try {
+        if (clipboard.mode === 'cut') {
+          await rename.mutateAsync({ from: source, to: destination });
+        } else {
+          await copyFile.mutateAsync({ from: source, to: destination });
+        }
+      } catch {
+        // Conflict etc. already toasted; try a numbered copy name once.
+        try {
+          const retry = joinPath(targetDir, `${stem} copy${ext}`);
+          if (clipboard.mode === 'cut') {
+            await rename.mutateAsync({ from: source, to: retry });
+          } else {
+            await copyFile.mutateAsync({ from: source, to: retry });
+          }
+        } catch {
+          // Give up on this entry.
+        }
+      }
+    }
+    if (clipboard.mode === 'cut') setFileClipboard(null);
+    await invalidate();
+  };
+
+  /** Paste OS files/images into the project root (or selected folder). */
+  const pasteOsFiles = async (files: File[]) => {
+    for (const file of files) {
+      if (file.size > 10 * 1024 * 1024) {
+        toast.add({ title: `${file.name} is too large`, description: 'Paste is capped at 10 MB.' });
+        continue;
+      }
+      const dataUrl = await blobToDataUrl(file).catch(() => null);
+      if (!dataUrl) continue;
+      const name = file.name || `pasted-${Date.now()}.png`;
+      try {
+        await uploadFile.mutateAsync({
+          path: name,
+          dataBase64: dataUrl.split(',')[1] ?? '',
+        });
+        toast.add({ title: `Pasted ${name}` });
+      } catch {
+        // Already toasted.
+      }
+    }
+    await invalidate();
+  };
+
   const root = useQuery({
     ...trpc.files.list.queryOptions({}),
     enabled: Boolean(session),
-  });
-  const search = useQuery({
-    ...trpc.files.search.queryOptions({ query: searchQuery }),
-    enabled: Boolean(session) && searchQuery.length >= 2,
   });
 
   if (!session || isUnauthorized(root.error)) return compact ? null : <SignInRequired />;
@@ -193,6 +269,24 @@ export function FileTree({ compact = false }: { compact?: boolean }) {
         <FolderPlus /> New folder
       </ContextMenuItem>
       <ContextMenuSeparator />
+      <ContextMenuItem onClick={() => setFileClipboard({ paths: [entry.path], mode: 'copy' })}>
+        <Copy /> Copy
+      </ContextMenuItem>
+      <ContextMenuItem onClick={() => setFileClipboard({ paths: [entry.path], mode: 'cut' })}>
+        <Scissors /> Cut
+      </ContextMenuItem>
+      <ContextMenuItem
+        disabled={!fileClipboard}
+        onClick={() =>
+          void pasteFilesInto(entry.type === 'directory' ? entry.path : parentOf(entry.path))
+        }
+      >
+        <ClipboardPaste /> Paste
+      </ContextMenuItem>
+      <ContextMenuItem onClick={() => void writeClipboardText(entry.path, { source: 'File path' })}>
+        Copy path
+      </ContextMenuItem>
+      <ContextMenuSeparator />
       <ContextMenuItem onClick={() => openDialog({ kind: 'rename', entry })}>
         <SquarePen /> Rename
       </ContextMenuItem>
@@ -210,15 +304,17 @@ export function FileTree({ compact = false }: { compact?: boolean }) {
             render={
               <button
                 type="button"
+                data-highlight-active={selectedFile === entry.path || undefined}
                 onClick={() => openFile(entry.path)}
                 className={cn(
-                  'flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-sm hover:bg-accent',
+                  'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
+                  compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
                   selectedFile === entry.path && 'bg-accent text-accent-foreground',
                 )}
                 style={{ paddingLeft: `${depth * 14 + 22}px` }}
               >
                 <FileTypeIcon name={entry.name} />
-                <span className="truncate">{entry.name}</span>
+                <span className="min-w-0 truncate">{entry.name}</span>
               </button>
             }
           />
@@ -231,6 +327,7 @@ export function FileTree({ compact = false }: { compact?: boolean }) {
         key={entry.path}
         entry={entry}
         depth={depth}
+        compact={compact}
         renderEntry={renderEntry}
         menu={nodeMenu(entry)}
       />
@@ -238,7 +335,22 @@ export function FileTree({ compact = false }: { compact?: boolean }) {
   };
 
   return (
-    <div className={cn('flex h-full min-h-0 flex-col', !compact && 'bg-background')}>
+    <div
+      className={cn('flex h-full min-h-0 w-full min-w-0 flex-col', !compact && 'bg-background')}
+      onPaste={(event) => {
+        const files = [...event.clipboardData.files];
+        if (files.length > 0) {
+          event.preventDefault();
+          void pasteOsFiles(files);
+        } else if (
+          getFileClipboard() &&
+          !(event.target as HTMLElement).closest('input, textarea')
+        ) {
+          event.preventDefault();
+          void pasteFilesInto('');
+        }
+      }}
+    >
       {!compact ? (
         <div className="flex items-center gap-1 p-2 pb-1">
           <div className="relative min-w-0 flex-1">
@@ -253,41 +365,10 @@ export function FileTree({ compact = false }: { compact?: boolean }) {
         </div>
       ) : null}
 
-      <ScrollArea className="min-h-0 flex-1">
-        <div className="p-1.5">
+      <ScrollArea className="min-h-0 min-w-0 flex-1">
+        <div className="min-w-0 p-1.5">
           {searchQuery.length >= 2 ? (
-            search.isPending ? (
-              <div className="grid gap-2 p-2">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-4 w-1/2" />
-              </div>
-            ) : search.isError ? (
-              <PanelError title="Search failed" error={search.error} />
-            ) : search.data.results.length === 0 ? (
-              <p className="p-2 text-sm text-muted-foreground">No matches for “{searchQuery}”.</p>
-            ) : (
-              search.data.results.map((result) => (
-                <button
-                  key={`${result.path}-${result.line ?? 'file'}-${result.preview}`}
-                  type="button"
-                  onClick={() => openFile(result.path)}
-                  className="flex w-full flex-col items-start gap-0.5 rounded-md px-2 py-1.5 text-left hover:bg-accent"
-                >
-                  <span className="flex items-center gap-1.5 text-sm">
-                    <FileTypeIcon name={result.path.split('/').pop() ?? result.path} />
-                    <span className="truncate">
-                      {result.path}
-                      {result.line ? `:${result.line}` : ''}
-                    </span>
-                  </span>
-                  {result.preview ? (
-                    <span className="w-full truncate pl-6 font-mono text-xs text-muted-foreground">
-                      {result.preview}
-                    </span>
-                  ) : null}
-                </button>
-              ))
-            )
+            <WorkspaceSearchResults query={searchQuery} density={density} />
           ) : root.isPending ? (
             <div className="grid gap-2 p-2">
               <Skeleton className="h-4 w-2/3" />
@@ -372,11 +453,13 @@ export function FileTree({ compact = false }: { compact?: boolean }) {
 function DirectoryNode({
   entry,
   depth,
+  compact,
   renderEntry,
   menu,
 }: {
   entry: FileEntry;
   depth: number;
+  compact: boolean;
   renderEntry: (entry: FileEntry, depth: number) => React.ReactNode;
   menu: React.ReactNode;
 }) {
@@ -388,7 +471,7 @@ function DirectoryNode({
   });
 
   return (
-    <Collapsible open={open} onOpenChange={setOpen}>
+    <Collapsible open={open} onOpenChange={setOpen} className="min-w-0">
       <ContextMenu>
         <ContextMenuTrigger
           render={
@@ -396,14 +479,17 @@ function DirectoryNode({
               render={
                 <button
                   type="button"
-                  className="flex w-full items-center gap-1.5 rounded-md px-2 py-1 text-left text-sm hover:bg-accent"
+                  className={cn(
+                    'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
+                    compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
+                  )}
                   style={{ paddingLeft: `${depth * 14 + 8}px` }}
                 >
                   <ChevronRight
                     className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
                   />
                   <FolderTypeIcon open={open} />
-                  <span className="truncate">{entry.name}</span>
+                  <span className="min-w-0 truncate">{entry.name}</span>
                 </button>
               }
             />
@@ -411,7 +497,7 @@ function DirectoryNode({
         />
         {menu}
       </ContextMenu>
-      <CollapsibleContent>
+      <CollapsibleContent className="min-w-0">
         {children.isPending ? (
           <Skeleton className="mx-2 my-1 h-4 w-1/2" />
         ) : children.isError ? (

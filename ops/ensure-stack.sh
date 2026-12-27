@@ -39,4 +39,10 @@ if [ ! -x "$TOOLS/pandoc-3.8.2.1/bin/pandoc" ]; then
     | tar -xz -C "$TOOLS" || echo "pandoc download failed (document conversion unavailable)"
 fi
 
+# GitHub device-flow login spawns the GitHub CLI (GH_BIN, default
+# /usr/bin/gh) from the API server. It is a system package, not installed
+# here; warn only, the rest of the stack works without it.
+command -v gh >/dev/null 2>&1 || [ -x /usr/bin/gh ] || \
+  echo "gh (GitHub CLI) not found: Connect GitHub device flow unavailable (set GH_BIN)"
+
 systemctl is-active dockflow-db dockflow-api dockflow-dev dockflow-tunnel dockflow-litellm

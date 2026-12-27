@@ -19,47 +19,18 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { closePanelById, editorPanelId, openFileInEditor } from '@/lib/layout';
-import { useMonacoTheme } from '@/lib/monaco';
+import { registerMonacoClipboard, useMonacoTheme } from '@/lib/monaco';
 import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
+import {
+  consumePendingReveal,
+  REVEAL_LINE_EVENT,
+  type RevealLineRequest,
+  scanSymbols,
+} from '@/lib/outline';
 import { useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
-
-interface EditorSymbol {
-  name: string;
-  kind: string;
-  line: number;
-}
-
-/**
- * Regex outline of the open file (no LSP/Monaco document-symbol provider is
- * wired up): functions, classes, interfaces, types, enums, consts and
- * markdown headings, with 1-based line numbers.
- */
-function scanSymbols(content: string): EditorSymbol[] {
-  const symbols: EditorSymbol[] = [];
-  const patterns: Array<[RegExp, string]> = [
-    [/^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/, 'function'],
-    [/^\s*(?:export\s+)?(?:abstract\s+)?class\s+([A-Za-z_$][\w$]*)/, 'class'],
-    [/^\s*(?:export\s+)?interface\s+([A-Za-z_$][\w$]*)/, 'interface'],
-    [/^\s*(?:export\s+)?type\s+([A-Za-z_$][\w$]*)\s*[=<]/, 'type'],
-    [/^\s*(?:export\s+)?enum\s+([A-Za-z_$][\w$]*)/, 'enum'],
-    [/^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*[:=]/, 'const'],
-    [/^#{1,6}\s+(.+?)\s*#*$/, 'heading'],
-  ];
-  const lines = content.split('\n', 5000);
-  lines.forEach((text, index) => {
-    for (const [pattern, kind] of patterns) {
-      const match = pattern.exec(text);
-      if (match) {
-        symbols.push({ name: match[1], kind, line: index + 1 });
-        break;
-      }
-    }
-  });
-  return symbols;
-}
 
 type RevealableEditor = {
   revealLineInCenter: (line: number) => void;
@@ -89,6 +60,37 @@ function useEditorOmnibar(
     editor.setPosition({ lineNumber: line, column: 1 });
     editor.focus();
   };
+  // Sidebar Outline/Search line jumps: broadcast for a mounted editor,
+  // parked pending request for one openFile() just created (Monaco may
+  // mount a beat later, so retry briefly until the ref is set).
+  useEffect(() => {
+    if (!path) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const revealWhenReady = (line: number, attempts = 0) => {
+      const editor = editorRef.current;
+      if (editor) {
+        editor.revealLineInCenter(line);
+        editor.setPosition({ lineNumber: line, column: 1 });
+        editor.focus();
+      } else if (attempts < 20) {
+        timers.push(setTimeout(() => revealWhenReady(line, attempts + 1), 100));
+      }
+    };
+    const pending = consumePendingReveal(path);
+    if (pending) revealWhenReady(pending.line);
+    const onReveal = (event: Event) => {
+      const detail = (event as CustomEvent<RevealLineRequest>).detail;
+      if (detail?.path === path) {
+        consumePendingReveal(path);
+        revealWhenReady(detail.line);
+      }
+    };
+    window.addEventListener(REVEAL_LINE_EVENT, onReveal);
+    return () => {
+      window.removeEventListener(REVEAL_LINE_EVENT, onReveal);
+      for (const timer of timers) clearTimeout(timer);
+    };
+  }, [path, editorRef]);
   useOmnibarContribution(panelId, {
     placeholder: t('omnibar.editorPlaceholder', {
       defaultValue: 'Search files and symbols…',
@@ -300,6 +302,8 @@ function RealFileEditor({ path }: { path: string }) {
           onChange={(value) => setDraft(value ?? '')}
           onMount={(editor) => {
             editorRef.current = editor;
+            const dispose = registerMonacoClipboard(editor);
+            editor.onDidDispose(dispose);
           }}
           options={{
             minimap: { enabled: minimap === true },
@@ -445,6 +449,8 @@ function UntitledEditor() {
           }}
           onMount={(editor) => {
             editorRef.current = editor;
+            const dispose = registerMonacoClipboard(editor);
+            editor.onDidDispose(dispose);
             editor.focus();
           }}
           options={{

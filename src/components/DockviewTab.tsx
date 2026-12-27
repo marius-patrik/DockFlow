@@ -40,10 +40,13 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
 
   return (
     <Tip content={filePath ?? label}>
-      {/* Geometry (padding/gap/icon+close slots) is owned by the
-          .dv-tab rules in index.css so every tab style/state shares
-          one box; no padding/gap utilities here to stack with it. */}
-      <div className="group/tab flex h-full items-center">
+      {/* gap-1.5 (6px) is set on the flex container itself: Dockview-
+          React wraps this in .dv-react-part, so index.css must target
+          .dockflow-tab-content (not .dv-tab > div, which is the
+          wrapper) for padding; its unlayered --tab-spacing (6px) rule
+          sets gap == padding-inline for uniform edge/icon/text/close
+          spacing, and this utility remains the fallback. */}
+      <div className="group/tab dockflow-tab-content flex h-full items-center gap-1.5">
         {showIcon ? (
           /* Fixed 14px icon slot even when a panel has no icon, so
              the label inset never shifts between tabs. */
@@ -56,7 +59,9 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           </span>
         ) : null}
         {showText ? <span className="max-w-40 truncate leading-none">{label}</span> : null}
-        <span className="relative flex size-4 shrink-0 items-center justify-center">
+        {/* 12px slot = close glyph size, so text→close and close→edge
+            measure the same --tab-spacing as edge→icon / icon→text. */}
+        <span className="relative flex size-3 shrink-0 items-center justify-center">
           {dirty ? <span data-dirty-dot className="size-2 rounded-full bg-foreground/70" /> : null}
           <button
             type="button"

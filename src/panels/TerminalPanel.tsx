@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { useSession } from '@/lib/auth-client';
+import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useSetting } from '@/lib/settings';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
@@ -97,10 +98,32 @@ export function TerminalPanel() {
       }
     });
 
+    const disposeClipboard = registerClipboardProvider(container, {
+      canCut: () => false,
+      canCopy: () => terminal.hasSelection(),
+      canPaste: () => true,
+      canSelectAll: () => true,
+      copy: async () => {
+        const text = terminal.getSelection();
+        if (text) await writeClipboardText(text, { source: 'Terminal' });
+        terminal.focus();
+      },
+      paste: async () => {
+        const text = await readClipboardText();
+        if (text) terminal.paste(text);
+        terminal.focus();
+      },
+      selectAll: () => {
+        terminal.selectAll();
+        terminal.focus();
+      },
+    });
+
     const observer = new ResizeObserver(() => fitAddon.fit());
     observer.observe(container);
 
     return () => {
+      disposeClipboard();
       observer.disconnect();
       dataDisposable.dispose();
       resizeDisposable.dispose();

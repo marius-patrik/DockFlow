@@ -1,0 +1,763 @@
+# Slide — PowerPoint Parity Checklist
+
+> **Parity = every box checked + verified.** A feature is not done because it
+> exists in some form; it is done when it behaves like Microsoft PowerPoint
+> (current Microsoft 365 PowerPoint for Windows, unless noted), including
+> edge cases, defaults, dialogs, keyboard behaviour, and file round-trip.
+> Implementation works through this list **top-down**, section by section.
+> **Update boxes as landed:** check `- [x]` only after the feature is
+> implemented *and* verified against PowerPoint behaviour / a real `.pptx`
+> round-trip; leave a short note (PR/commit/test file) next to checked items
+> where useful. Do not check boxes for partial, stub, or demo-only work.
+
+## Architecture (Patrik rule)
+
+- **All processing is server-side; the client is frontend only.**
+- Slide `.pptx` (and other format) parsing happens on the server.
+- Export (`.pptx`, PDF, images, video, etc.) happens on the server.
+- Slide thumbnail / preview rendering happens on the server.
+- Other heavy work (chart rendering data, SmartArt layout, Morph
+  interpolation, media transcoding, font embedding/subsetting, spellcheck
+  dictionaries, search indexing) happens on the server.
+- The client renders the editor canvas, captures input, sends edits to the
+  server, and receives diffs back; it holds no authoritative document model
+  and does no file-format processing.
+- **Latency strategy:** optimistic local echo of the user's own edit on the
+  canvas, debounced sync of edits to the server, and websocket diffs for
+  server-confirmed state and remote/collaborator changes; reconcile local
+  echo against server diffs without flicker or cursor/selection loss.
+- Offline / disconnect behaviour, reconnect resync, and conflict resolution
+  must not silently lose edits (see Collaboration).
+
+---
+
+## 1. File / Backstage
+
+- [ ] New presentation (blank)
+- [ ] New from template gallery (built-in templates, search, categories)
+- [ ] New from custom / organisation templates
+- [ ] Open local file (`.pptx`, `.pptm`, `.ppt`, `.odp`, `.potx`, `.ppsx`, `.thmx`)
+- [ ] Open from cloud / recent / shared-with-me
+- [ ] Recent presentations list (pin, remove, clear, last-modified, path)
+- [ ] Save (in-place, dirty indicator, Ctrl+S)
+- [ ] Save As (name, location, format picker)
+- [ ] Save a Copy
+- [ ] AutoSave toggle + status (cloud documents)
+- [ ] AutoRecover: periodic recovery save, recovery pane after crash, discard/keep
+- [ ] Rename document from title bar / backstage
+- [ ] Info: properties (title, author, keywords, comments, category, status)
+- [ ] Info: file size, slide count, created/modified dates, related people
+- [ ] Protect Presentation: mark as final
+- [ ] Protect Presentation: encrypt with password (open / modify)
+- [ ] Protect Presentation: restrict access / IRM / sensitivity labels
+- [ ] Protect Presentation: add digital signature
+- [ ] Inspect Document (Document Inspector: comments, properties, hidden slides, off-slide content, custom XML, embedded docs)
+- [ ] Check Accessibility (entry point from backstage)
+- [ ] Check Compatibility (older PowerPoint versions)
+- [ ] Manage Presentation: recover unsaved, version history, restore version
+- [ ] Export: create PDF/XPS
+- [ ] Export: create video (see Record / Export)
+- [ ] Export: package for CD / package presentation (linked files, fonts, viewer)
+- [ ] Export: create handouts in Word
+- [ ] Export: change file type (all formats, see §23)
+- [ ] Print backstage (see §19)
+- [ ] Share: invite people, copy link, permission levels (view/edit), expiry
+- [ ] Share: send as attachment / PDF / link via email
+- [ ] Share: present online / share to Teams meeting
+- [ ] Account: sign-in, connected services, licence / about
+- [ ] Options dialog: General (start screen, mini toolbar, live preview, ScreenTip style)
+- [ ] Options: Proofing (spelling, AutoCorrect, custom dictionaries)
+- [ ] Options: Save (default format, AutoRecover interval, default location, embed fonts)
+- [ ] Options: Language (editing / proofing / display languages)
+- [ ] Options: Advanced (editing, cut/copy/paste, image size/quality, print, slide show, display)
+- [ ] Options: Customize Ribbon (add/remove/reorder tabs, groups, commands; import/export customizations)
+- [ ] Options: Quick Access Toolbar (customize, position, import/export)
+- [ ] Options: Add-ins (manage COM/VSTO/web add-ins, enable/disable)
+- [ ] Options: Trust Center (protected view, macro settings, trusted locations/documents, privacy)
+- [ ] Close presentation / close app with unsaved-changes prompt
+- [ ] Protected View for untrusted files (read-only banner, enable editing)
+- [ ] File validation / repair corrupt presentation on open
+
+## 2. Home
+
+### 2.1 Clipboard
+
+- [ ] Cut / Copy / Paste (Ctrl+X/C/V) for text, shapes, slides, media
+- [ ] Paste Special (keep source formatting, use destination theme, picture, unformatted text, embed/link)
+- [ ] Paste options floating button + default paste behaviour setting
+- [ ] Format Painter (single use, double-click lock, Esc cancel)
+- [ ] Clipboard pane (history, paste all, clear all, item preview)
+- [ ] Copy as picture
+- [ ] Drag-and-drop move/copy (Ctrl-drag) within and between presentations
+- [ ] Cross-app paste fidelity (Word, Excel, browser, image files)
+
+### 2.2 Slides
+
+- [ ] New Slide (Ctrl+M) with current layout
+- [ ] New Slide dropdown: layout gallery with live previews
+- [ ] New Slide from reuse-slides pane (browse file, keep source formatting, insert all)
+- [ ] Layout picker for existing slide (reflow placeholders, preserve content)
+- [ ] Reset slide to layout defaults (position, size, formatting)
+- [ ] Duplicate slide (Ctrl+D in thumbnail pane)
+- [ ] Delete slide(s)
+- [ ] Hide / unhide slide
+- [ ] Slide thumbnail pane: multi-select (Ctrl/Shift), drag reorder, context menu
+- [ ] Copy/cut/paste slides between presentations (theme handling prompt)
+
+### 2.3 Font
+
+- [ ] Font family picker (recent, theme fonts, all fonts, search, preview)
+- [ ] Font size picker + custom size, increase/decrease font size (Ctrl+]/[)
+- [ ] Bold, Italic, Underline (Ctrl+B/I/U)
+- [ ] Strikethrough, subscript, superscript
+- [ ] Text shadow, outline, glow, reflection, 3-D rotation (Text Effects)
+- [ ] Character spacing (very tight/tight/normal/loose/very loose, custom pt)
+- [ ] Kerning toggle, ligatures, number spacing/forms, stylistic sets
+- [ ] Change case (sentence, lower, upper, capitalize each word, toggle)
+- [ ] Clear all formatting
+- [ ] Font colour (theme, standard, custom, recent, eyedropper)
+- [ ] Highlight colour
+- [ ] Font dialog (all character options, preview)
+- [ ] Small caps / all caps, equalize character height, baseline offset
+- [ ] Embedded / missing font substitution warning
+
+### 2.4 Paragraph
+
+- [ ] Bullets: on/off, bullet gallery, custom bullet character/picture, colour, size, indent
+- [ ] Numbering: on/off, numbering styles, start at, custom format
+- [ ] Multilevel list promotion/demotion (Tab/Shift+Tab, Alt+Shift+arrows)
+- [ ] Decrease/increase list level
+- [ ] Line spacing (single, 1.5, double, exact, multiple; space before/after)
+- [ ] Paragraph alignment: left, centre, right, justify, distributed (Ctrl+L/E/R/J)
+- [ ] Text direction (horizontal, rotate 90°/270°, stacked)
+- [ ] Align text in shape: top, middle, bottom; more options
+- [ ] Convert to SmartArt (see §16)
+- [ ] Columns in text box (number, spacing)
+- [ ] Paragraph dialog (indents, spacing, tabs, line/page breaks)
+- [ ] Ruler: indent markers, tab stops (left/centre/right/decimal), margins
+- [ ] Tabs and backtab behaviour inside placeholders vs text boxes
+- [ ] AutoFit: shrink text on overflow, resize shape to fit text, do not autofit
+- [ ] Word wrap in shape, internal margins, anchor point
+- [ ] Right-to-left paragraph direction, complex-script support
+
+### 2.5 Drawing (Home)
+
+- [ ] Shape gallery (recently used, lines, rectangles, basic, block arrows, equation, flowchart, stars/banners, callouts)
+- [ ] Arrange: bring forward/to front, send backward/to back
+- [ ] Arrange: selection pane entry
+- [ ] Arrange: align (left/centre/right/top/middle/bottom, relative to slide/selection)
+- [ ] Arrange: distribute horizontally/vertically
+- [ ] Arrange: rotate (90° L/R, flip horizontal/vertical, free rotate handle, exact angle)
+- [ ] Arrange: group / ungroup / regroup
+- [ ] Quick Styles gallery for shapes
+- [ ] Shape Fill (theme, standard, custom, picture, gradient, texture, no fill)
+- [ ] Shape Outline (colour, weight, dashes, arrows, no outline)
+- [ ] Shape Effects (preset, shadow, reflection, glow, soft edges, bevel, 3-D rotation)
+- [ ] Shape Format pane entry (see §13)
+
+### 2.6 Editing
+
+- [ ] Find (Ctrl+F) with results navigation and highlighting
+- [ ] Replace (Ctrl+H), replace all, match case / whole word
+- [ ] Select: Select All (Ctrl+A, context-aware), Select Objects, Selection Pane
+- [ ] Undo (Ctrl+Z) multi-level, redo (Ctrl+Y), repeat (F4/Ctrl+Y), undo history dropdown
+- [ ] Spellcheck as-you-type underlines (see Review)
+- [ ] AutoCorrect: capitalisation, replace text as you type, exceptions
+- [ ] AutoFit / AutoFormat as you type (bullets, ordinal, fractions, hyperlinks)
+- [ ] Smart cut-and-paste spacing adjustment
+- [ ] Drag text move/copy, double-click word, triple-click paragraph selection
+
+## 3. Insert
+
+### 3.1 Slides / Tables / Images
+
+- [ ] New Slide (Insert tab entry, same as Home)
+- [ ] Table: insert via grid picker (rows × columns preview)
+- [ ] Table: Insert Table dialog (exact rows/columns)
+- [ ] Table: Draw Table (freeform grid drawing, eraser)
+- [ ] Table: Excel spreadsheet embed (insert/edit embedded workbook)
+- [ ] Pictures: from device (all common image formats, multi-select)
+- [ ] Pictures: stock images library (search, categories, licence-safe)
+- [ ] Pictures: online pictures search (Bing, Creative Commons filter)
+- [ ] Pictures: icons-as-pictures / insert from cloud (OneDrive/SharePoint)
+- [ ] Screenshot: full window gallery, screen clipping region capture
+- [ ] Photo album: create from images (layout, frame shape, captions, order, rotate, contrast/brightness, B&W)
+- [ ] Image placeholder insert + replace picture keeping crop/format
+
+### 3.2 Illustrations: Shapes, Icons, SmartArt, Charts
+
+- [ ] Shapes gallery (full set, see §13)
+- [ ] Icons: library search, categories, insert as SVG shape, recolour
+- [ ] 3D Models: from device, from online sources (see §17)
+- [ ] SmartArt: gallery by category (list, process, cycle, hierarchy, relationship, matrix, pyramid, picture)
+- [ ] Chart: gallery (column, line, pie, bar, area, scatter, map, stock, surface, radar, treemap, sunburst, histogram, box & whisker, waterfall, funnel, combo)
+- [ ] Chart data editor (embedded Excel sheet, see §15)
+
+### 3.3 Links
+
+- [ ] Hyperlink: to web page / email address
+- [ ] Hyperlink: to place in this document (slide picker, custom show)
+- [ ] Hyperlink: to file / create new document
+- [ ] Hyperlink ScreenTip text, edit/remove hyperlink, follow Ctrl+click
+- [ ] Action settings: mouse click / mouse over → hyperlink, run program, run macro, play sound, OLE action
+- [ ] Zoom links: Slide Zoom, Section Zoom, Summary Zoom (see §11)
+- [ ] Bookmark / named slide linking
+
+### 3.4 Comments
+
+- [ ] New comment on slide / selected object / text range
+- [ ] Comment thread reply, resolve/reopen, delete (see §22)
+
+### 3.5 Text
+
+- [ ] Text Box: draw horizontal / vertical text box
+- [ ] Header & Footer dialog (slide: date/time, footer, slide number, don't show on title; notes/handouts variants)
+- [ ] WordArt gallery + WordArt styles
+- [ ] Date & Time insert (fixed vs auto-update, calendar types, language)
+- [ ] Slide Number placeholder insert
+- [ ] Object: insert embedded/linked OLE object (create new / from file, icon display)
+- [ ] Equation: built-in equations gallery, insert new equation
+- [ ] Equation editor: structures (fractions, scripts, radicals, integrals, matrices, accents, limits, operators, brackets, functions)
+- [ ] Equation: professional/linear format, ink equation recognition
+- [ ] Symbol dialog (font, subset, character code, insert, recent symbols)
+- [ ] Emoji / special characters insert
+
+### 3.6 Media: Audio / Video
+
+- [ ] Video: from device (mp4/mov/wmv/avi etc.), online video embed (YouTube etc.)
+- [ ] Video: stock videos library
+- [ ] Audio: from device, record audio clip in-place
+- [ ] Audio/video playback controls on slide (play/pause, seek, volume, mute, fullscreen)
+- [ ] Media trim (start/end), fade in/out
+- [ ] Media poster frame (current frame / image / reset)
+- [ ] Playback options: start on click / automatically / in click sequence, loop, rewind after playing, hide when not playing, play across slides, volume
+- [ ] Captions/subtitles for media: insert caption file (WebVTT), show/hide
+- [ ] Alt text for media (see §18)
+- [ ] Screen Recording: select area, record pointer/audio, insert recording as video
+- [ ] Cameo: live camera feed placeholder, camera preview, effects, shape/format of cameo
+- [ ] Animated GIF insert + playback, SVG insert + convert to shape
+- [ ] Linked vs embedded media management (file size, break links)
+
+## 4. Draw
+
+- [ ] Drawing tools: pen (colour, thickness), highlighter, pencil
+- [ ] Eraser: stroke eraser, point eraser, erase all ink on slide
+- [ ] Lasso select ink strokes; move/resize/delete ink
+- [ ] Ruler tool (on-canvas, rotate, draw straight lines against edge, degrees)
+- [ ] Ink to Shape (recognise freeform → geometric shape)
+- [ ] Ink to Text (handwriting recognition)
+- [ ] Ink to Math (handwritten equation → typeset equation)
+- [ ] Ink Replay (replay strokes, pause/speed)
+- [ ] Draw with touch / stylus / mouse toggle; pressure sensitivity, tilt
+- [ ] Ink colour picker, thickness presets, custom pen sets, add/remove pen
+- [ ] Convert ink to freeform shape objects for formatting
+- [ ] Ink annotations during slideshow saved/kept/discarded prompt
+- [ ] Ink formatting: colour, width, transparency, line style after drawing
+- [ ] Freeform shape drawing (polygon / scribble / curve) — also Insert > Shapes
+- [ ] Edit points of freeform / shape (add/delete point, smooth/corner, Bezier handles)
+- [ ] Touch mode toggle (larger ribbon spacing)
+
+## 5. Design
+
+- [ ] Themes gallery (built-in themes with live slide preview)
+- [ ] Browse for themes (`.thmx` / `.potx`), save current theme
+- [ ] Variants gallery (colour/font/effect variants of current theme)
+- [ ] Variant: colours picker + customise colours (12 theme colours dialog)
+- [ ] Variant: fonts picker + customise fonts (heading/body, scripts)
+- [ ] Variant: effects picker (line/fill effect styles)
+- [ ] Variant: background styles gallery
+- [ ] Slide Size: standard 4:3, widescreen 16:9, widescreen 16:10
+- [ ] Slide Size: custom width/height, orientation portrait/landscape, maximize/fit on resize prompt
+- [ ] Slide Size: presets (A4, Letter, banner, overhead, 35mm, custom shows sizes)
+- [ ] Format Background pane: solid fill (colour, transparency)
+- [ ] Format Background: gradient fill (stops, type, direction, angle)
+- [ ] Format Background: picture/texture fill (file, clipboard, texture, tiling offsets/scale, alignment)
+- [ ] Format Background: pattern fill (pattern, foreground/background)
+- [ ] Hide background graphics toggle (per slide)
+- [ ] Apply background to all slides
+- [ ] Reset slide background to theme
+- [ ] Design Ideas pane (AI layout suggestions, apply, dismiss, refresh)
+- [ ] Designer: title/section/closing slide suggestions, picture layout suggestions
+- [ ] Theme applied to selected slides vs all slides (right-click apply scope)
+- [ ] Multiple slide masters / themes in one presentation preserved
+
+## 6. Transitions
+
+- [ ] Transition gallery: None
+- [ ] Subtle: Fade, Push, Wipe, Split, Reveal, Random Bars, Shape, Uncover, Cover, Flash Once, Appear, Cut
+- [ ] Exciting: Morph (see §17), Dissolve, Checkerboard, Blinds, Clock, Ripple, Honeycomb, Glitter, Vortex, Shred, Switch, Flip, Gallery, Cube, Doors, Box, Zoom, Ferris Wheel, Conveyor, Rotate, Window, Orbit, Pan, Dynamic Content
+- [ ] Effect Options per transition (direction, from edge, shape, horizontal/vertical, through black, etc.)
+- [ ] Preview transition (play, auto-preview on apply)
+- [ ] Timing: duration (seconds, spinner)
+- [ ] Timing: sound (built-in sounds, other sound file, loop until next sound)
+- [ ] Timing: advance on mouse click toggle
+- [ ] Timing: advance after time (auto-advance)
+- [ ] Apply To All slides
+- [ ] Per-slide transition stored; thumbnail star indicator; sorter view transition icons
+- [ ] Transition on section / first slide behaviour with Morph pairing
+- [ ] Dynamic Content transitions animate placeholders vs whole slide
+- [ ] Remove transition; transition painter/copy timing between slides
+- [ ] Reduced-motion / performance fallback for heavy transitions
+- [ ] Transition round-trip fidelity (see §23)
+
+## 7. Animations
+
+### 7.1 Effect catalogue
+
+- [ ] Entrance: Appear, Fade, Fly In, Float In, Split, Wipe, Shape, Wheel, Random Bars, Grow & Turn, Zoom, Swivel, Bounce, Peek In, Plus, Stretch, Strips, Wedge, Box, Checkerboard, Circle, Crawl In, Diamond, Dissolve In, Flash Once, Pinwheel, Rise Up, Spiral In, Basic Zoom, Faded Zoom, Ascend, Center Revolve, Ease In, Faded Swivel, Sling, Thread, Unfold, Boomerang, Bounce (exciting set), Credits, Curve Up, Glide, Movie Credits, Waterfall, Wind, etc. — full PowerPoint catalogue
+- [ ] Emphasis: Pulse, Color Pulse, Teeter, Grow/Shrink, Spin, Transparency, Object Color, Complement Color, Line Color, Fill Color, Darken, Desaturate, Lighten, Grow With Color, Vertical Grow, Wave, Shimmer, Brush On Color/Underline, Complementary Color 2, Contrasting Color, Flash Once (emphasis), Flicker, Grow/Shrink variants, Wave variants — full catalogue
+- [ ] Exit: Disappear, Fade, Fly Out, Float Out, Split, Wipe, Shape, Wheel, Random Bars, Shrink & Turn, Zoom, Swivel, Bounce, Peek Out, Plus, Stretch, Strips, Wedge, Box, Checkerboard, Circle, Crawl Out, Diamond, Dissolve Out, Flash Once, Pinwheel, Sink Down, Spiral Out, Basic Zoom, Faded Zoom, Descend, Center Revolve, Ease Out, Faded Swivel, Sling, Thread, Fold, Boomerang, Bounce, Curve Down, Glide, Waterfall, Wind — full catalogue
+- [ ] Motion Paths: Lines, Arcs, Turns, Shapes (circle, square, trapezoid, heart, etc.), Loops, Custom Path drawing
+- [ ] Motion path editing: edit points, reverse path direction, open/close path, origin locked/unlocked
+- [ ] Add Animation gallery (entrance/emphasis/exit/paths, More Effects dialog with categories basic/subtle/moderate/exciting)
+- [ ] Change animation effect preserving timing
+- [ ] Remove animation (selected / all on object / all on slide)
+- [ ] Animation Painter (copy animation to other objects, double-click lock)
+
+### 7.2 Effect options & timing
+
+- [ ] Effect Options per effect (direction, sequence: as one object / all at once / by word / by letter, shape, etc.)
+- [ ] Text animation: group text by 1st/2nd/… level paragraphs, automatically after
+- [ ] Chart animation: as one object / by series / by category / by element in series/category
+- [ ] SmartArt animation: one object / all at once / one by one / level by level
+- [ ] Start: On Click, With Previous, After Previous
+- [ ] Duration, delay (spinner + custom)
+- [ ] Move earlier / later in sequence (reorder)
+- [ ] Effect dialog: enhancement (sound, after animation: don't dim / dim / hide after / hide on next click, dim colour)
+- [ ] Effect dialog: timing (start, delay, duration, repeat: count / until next click / until end of slide, rewind when done, triggers)
+- [ ] Effect dialog: text animation tab (group text, animate attached shape, in reverse order)
+- [ ] Smooth start/end, bounce end (motion paths / fly effects)
+- [ ] Auto-reverse toggle
+- [ ] Timing bar drag in Animation Pane (delay/duration visually)
+
+### 7.3 Animation Pane, triggers, preview
+
+- [ ] Animation Pane: list grouped by click sequence, effect icons, object names
+- [ ] Animation Pane: play from selected, play all, stop
+- [ ] Animation Pane: expand/collapse grouped effects, advanced timeline
+- [ ] Animation Pane: rename object via Selection Pane reflected in pane
+- [ ] Numbered animation tags on slide objects (click sequence numbers)
+- [ ] Triggers: start effect on click of object (bookmark triggers for media)
+- [ ] Triggers: start effect on bookmark in audio/video
+- [ ] Preview animations (current slide / from selected effect)
+- [ ] Animation during slideshow: click advance, keyboard advance, auto timings
+- [ ] Copy animations between slides/presentations via paste
+
+## 8. Slide Show
+
+- [ ] Start: From Beginning (F5), From Current Slide (Shift+F5)
+- [ ] Start: Present in Teams / present online
+- [ ] Custom Slide Show: create named show (slide subset/order), edit, copy, remove, show
+- [ ] Set Up Slide Show: presented by speaker (full screen) / browsed by individual (window) / browsed at kiosk (full screen, loop, Esc only)
+- [ ] Set Up: show options (loop continuously until Esc, show without narration, show without animation, disable hardware graphics acceleration)
+- [ ] Set Up: show slides all / from-to range / custom show
+- [ ] Set Up: advance slides manually / using timings if present
+- [ ] Set Up: multiple monitors (show on, presenter view toggle, resolution)
+- [ ] Hide Slide (excluded from show, still navigable by hyperlink/number)
+- [ ] Rehearse Timings: timer toolbar, pause, restart, next, slide/total time, keep/discard timings
+- [ ] Record Slide Show entry (see §9)
+- [ ] Play narrations / use timings / show media controls toggles
+- [ ] Monitor / display selection, swap presenter and slideshow views
+- [ ] Presenter View: current slide, next slide preview, notes, timer/clock, slide thumbnails grid
+- [ ] Presenter View: pen/laser/highlighter tools, eraser, black/white screen
+- [ ] Presenter View: zoom into slide (magnifier), see-all-slides grid, return
+- [ ] Presenter View: captions/subtitles toggle, language, caption position
+- [ ] Presenter View: audience view controls, end show, taskbar / show other apps
+- [ ] Slideshow navigation: click, arrows, PageUp/Down, space, Enter, mouse wheel, touch swipe, pen click
+- [ ] Slideshow: type slide number + Enter to jump; right-click menu (next/previous, see all slides, zoom, pen, screen, captions, end)
+- [ ] Slideshow: laser pointer (Ctrl+click hold), pen (Ctrl+P), highlighter, arrow (Ctrl+A), eraser (Ctrl+E), hide pointer (Ctrl+H/U)
+- [ ] Slideshow: black screen (B/.), white screen (W/,), pause (S/+), resume
+- [ ] Slideshow: ink annotations keep/discard on exit
+- [ ] Slideshow: media controls on hover, volume, seek; action buttons / hyperlinks / triggers / Zoom return
+- [ ] Subtitles: live captions from speech (microphone), subtitle language, spoken language, more options (position, font size/style)
+- [ ] Captions for embedded media during show (see §3.6)
+- [ ] Cameo live camera during presentation
+- [ ] Slide show on second screen without presenter view; mirrored display handling
+- [ ] Reading view as lightweight show (see §11)
+- [ ] Accessibility during show: screen reader announcements, keyboard-only navigation
+
+## 9. Record
+
+- [ ] Record tab: Record Slide Show (from beginning / from current slide)
+- [ ] Recording studio: camera preview, microphone, speaker notes visible
+- [ ] Record narration per slide, retake, clear narration on slide / all slides
+- [ ] Record timings, clear timings on slide / all slides
+- [ ] Record ink / laser pointer strokes with narration
+- [ ] Teleprompter view for notes while recording
+- [ ] Pause/resume/stop recording; slide advance while recording
+- [ ] Export recording to video (quality 1080p/720p/480p, use recorded timings/narrations, seconds per slide)
+- [ ] Export to MP4 / WMV; export progress + cancel
+- [ ] Screenshot / screen recording entry (see §3.1, §3.6)
+- [ ] Audio recording insert (see §3.6)
+- [ ] Cameo recording: record with camera overlay into video export
+- [ ] Captions generated from recorded narration (transcription, edit captions)
+- [ ] Save recording as presentation with embedded narrations/timings
+- [ ] Publish recording to Stream / SharePoint / OneDrive (where applicable)
+
+## 10. Review
+
+- [ ] Spelling check (F7): dialog, ignore once/all, add to dictionary, change/change all, AutoCorrect entry
+- [ ] Thesaurus (Shift+F7): synonyms, antonyms, look up, insert
+- [ ] Word count / slide count statistics (words, characters, paragraphs, slides, notes)
+- [ ] Accessibility checker pane: errors/warnings/tips, fix suggestions, keep checker running
+- [ ] Accessibility: alt text editor entry, reading order pane entry, captions check
+- [ ] Smart Lookup / Insights pane (definitions, web search) — or documented omission
+- [ ] Translate: selection / whole presentation, language pair, insert translation
+- [ ] Language: set proofing language for selection, detect language automatically
+- [ ] New Comment, Delete comment, Previous/Next comment navigation
+- [ ] Show Comments pane toggle
+- [ ] Compare: merge/combine another presentation, revisions pane (insertions, deletions, formatting, slide changes), accept/reject change, accept/reject all
+- [ ] End Review (accept all, stop tracking merged changes)
+- [ ] Ink annotations review: hide ink, delete ink
+- [ ] Restrict Editing / block authors (co-authoring presence locks, see §22)
+- [ ] Proofing options entry (grammar, contextual spelling, repeated words)
+- [ ] Editor pane: spelling, grammar, clarity, conciseness, formality suggestions with scores
+- [ ] Check compatibility / inspect document entries (see §1)
+
+## 11. View
+
+### 11.1 Presentation views
+
+- [ ] Normal view (thumbnails pane + slide canvas + notes pane)
+- [ ] Outline view (title/body text outline, promote/demote, move up/down, show formatting, collapse/expand levels, collapse all)
+- [ ] Slide Sorter view (grid thumbnails, zoom, drag reorder, multi-select, sections, transition/animation indicators, slide timings shown)
+- [ ] Notes Page view (slide image + notes placeholder, header/footer, page setup)
+- [ ] Reading view (windowed slideshow, navigation controls, Esc exit)
+- [ ] Slide Show view entry (see §8)
+- [ ] Notes pane show/hide, resize, notes text formatting mini-toolbar
+- [ ] Comments pane show/hide
+
+### 11.2 Master views
+
+- [ ] Slide Master view (see §12)
+- [ ] Handout Master view (see §12, §19)
+- [ ] Notes Master view (see §12)
+
+### 11.3 Show / zoom / window
+
+- [ ] Ruler toggle, gridlines toggle, guides toggle (smart guides, drawing guides)
+- [ ] Guides: add horizontal/vertical guide, move, delete, colour, snap to grid/guides/shapes
+- [ ] Grid and Guides dialog: snap settings, grid spacing, display grid on screen, default for new presentations
+- [ ] Notes toggle, comments toggle in status bar
+- [ ] Zoom slider + percentage, zoom dialog (fit, 50/66/100/200%, custom)
+- [ ] Fit slide to current window (Ctrl+Shift+J equivalent), zoom to selection
+- [ ] Colour/Grayscale: colour, grayscale, black and white (preview + print settings per object)
+- [ ] Grayscale/B&W object settings: automatic, grayscale, light grayscale, inverse, black, white, black with grayscale fill, etc.
+- [ ] Arrange windows (cascade/tile), split, move splitter
+- [ ] Switch windows (multiple presentations open)
+- [ ] Macros dialog entry (see §21)
+- [ ] Status bar: slide x of y, language, spellcheck icon, comments, view buttons, zoom, fit
+- [ ] Ribbon display options: auto-hide, show tabs, show tabs and commands; ribbon collapse (Ctrl+F1)
+- [ ] Quick Access Toolbar show/hide/position (see §1)
+- [ ] Task panes: docking, pinning, resizing, closing (Selection, Animation, Format, etc.)
+- [ ] Dark mode / Office theme (colourful, dark grey, black, white, system) without altering slide colours
+
+### 11.4 Sections & Zoom
+
+- [ ] Add Section (before selected slide), rename section, remove section (keep slides), remove section and slides
+- [ ] Collapse/expand section in thumbnail pane and sorter; collapse all / expand all
+- [ ] Move section up/down (slides move with it), drag section to reorder
+- [ ] Section header context menu, section slide count
+- [ ] Summary Zoom: create from sections (summary slide, thumbnails, return to zoom, zoom transition, background, duration)
+- [ ] Section Zoom: insert, link to section, return to zoom, zoom transition, change image, background fill
+- [ ] Slide Zoom: insert one/multiple, return to zoom, zoom transition, change image, background fill, alt text
+- [ ] Zoom thumbnail formatting (crop, shape, border, effects, reflection)
+- [ ] Zoom navigation during slideshow (click → section/slide, return behaviour)
+
+## 12. Slide Layouts, Masters & Themes
+
+- [ ] Slide Master view: master slide + layout thumbnails, edit master placeholders
+- [ ] Insert Slide Master, insert Layout, duplicate layout, delete master/layout, rename master/layout
+- [ ] Master placeholders: title, body (levels 1–9), date, footer, slide number; insert placeholder types (content, text, picture, chart, table, SmartArt, media, online image)
+- [ ] Layout placeholders: insert/remove/reposition, placeholder prompt text editing
+- [ ] Preserve master (prevent auto-deletion), master title style / text styles
+- [ ] Themes in master view: theme gallery, colours, fonts, effects, background styles
+- [ ] Slide size in master view; page setup
+- [ ] Close Master view; changes propagate to slides using master/layout
+- [ ] Built-in layouts: Title Slide, Title and Content, Section Header, Two Content, Title Only, Blank, Content with Caption, Picture with Caption, Title and Vertical Text, Vertical Title and Text, Comparison, etc. (full set)
+- [ ] Layout reflow: switching layout keeps text/pictures, maps placeholders, no data loss
+- [ ] Custom layout creation and reuse; layout shown/hidden in New Slide gallery
+- [ ] Multiple masters: apply master to selected slides, preserve unused masters, delete unused
+- [ ] Master shapes/background graphics hidden per slide (see §5)
+- [ ] Handout Master: placeholders (header, date, footer, page number), handout layout (slides per page), background, theme
+- [ ] Notes Master: placeholders (slide image, body, header, date, footer, page number), background, theme
+- [ ] Edit theme colours/fonts/effects and save as `.thmx`; apply `.thmx` to presentation
+- [ ] Theme fonts: heading/body per script (Latin, East Asian, complex script)
+- [ ] Background styles 1–12 mapping to theme colours
+- [ ] Default text box / shape / line styles set from master (Set as Default)
+- [ ] Slide master bullet/numbering styles per level round-trip
+
+## 13. Shapes, Geometry, Fills & Effects
+
+### 13.1 Geometry & editing
+
+- [ ] Full shape catalogue: lines (line, arrow, double arrow, curve, freeform, scribble), rectangles (incl. rounded, snip, round same/diagonal corner), basic shapes (oval, triangle, pentagon, hexagon, octagon, cross, frame, etc.), block arrows, equation shapes, flowchart shapes, stars and banners, callouts — every PowerPoint preset geometry
+- [ ] Draw shape with drag, Shift constrain (square/circle/45°), Ctrl draw from centre, Alt snap override
+- [ ] Adjustment handles (yellow diamonds) per preset geometry, exact adjustment values
+- [ ] Change Shape (replace geometry keeping size/format/text)
+- [ ] Edit Points: add/delete point, smooth/straight/corner, open/close path, Bezier control handles
+- [ ] Merge Shapes: union, combine, fragment, intersect, subtract
+- [ ] Freeform convert to shape; shape to freeform
+- [ ] Connectors: straight, elbow, curved; connector endpoints, glue to shape connection points, reroute, arrowheads
+- [ ] Lines: begin/end arrow type/size, cap type, join type, compound type
+- [ ] Position dialog/pane: horizontal/vertical position relative to slide, exact size, lock aspect ratio, rotation angle, scale height/width % relative to original
+- [ ] Size & Properties pane: text box options (autofit, wrap, margins, columns, anchor, direction)
+- [ ] Alt text pane entry per shape; decorative marking
+- [ ] Selection Pane: list, rename, show/hide object, reorder z-order, multi-select
+- [ ] Grouping: group, ungroup, regroup; edit inside group; group formatting vs member formatting
+- [ ] Lock object (prevent move/format/delete, where supported) — or documented status
+- [ ] Eyedropper: pick fill/outline/text colour from anywhere on slide
+- [ ] Duplicate object (Ctrl+D), offset paste, repeat duplicate spacing
+
+### 13.2 Fill, outline, effects
+
+- [ ] Shape Styles gallery (theme style matrix: fill/line/effect presets)
+- [ ] Solid fill: colour, transparency
+- [ ] Gradient fill: presets, type (linear/radial/rectangular/path), direction, angle, stops (add/remove, position, colour, transparency, brightness), rotate with shape
+- [ ] Picture/texture fill: file/clipboard/online, tile as texture, offsets, scale X/Y, alignment, mirror type, transparency
+- [ ] Pattern fill: pattern catalogue, foreground/background colours
+- [ ] No fill; background fill
+- [ ] Outline: solid/gradient/picture/pattern/no line, colour, transparency, width, compound, dash, cap, join, arrows
+- [ ] Shadow: presets, colour, transparency, size, blur, angle, distance
+- [ ] Reflection: presets, transparency, size, blur, distance
+- [ ] Glow: presets, colour, size, transparency
+- [ ] Soft Edges: presets, size
+- [ ] Bevel: top/bottom bevel type, width, height, contour colour/size, depth colour/size
+- [ ] 3-D Format: material, lighting (type, angle), surface
+- [ ] 3-D Rotation: presets, X/Y/Z rotation, perspective, distance from ground, keep text flat
+- [ ] Text effects parity (see §2.3): fill, outline, shadow, reflection, glow, soft edges, bevel, 3-D rotation for text
+- [ ] Picture formatting: corrections (sharpen/soften, brightness, contrast), colour (saturation, tone, recolour, transparent colour), artistic effects (full catalogue), crop (shape, aspect ratio, fill/fit, crop handles), compress pictures, change picture, reset picture & size, picture styles, border, layout options
+- [ ] SVG graphics formatting: convert to shape, ungroup into paths, fill recolour per path
+- [ ] Icon formatting: fill colour, outline, effects, convert to shape
+
+## 14. Tables
+
+- [ ] Insert table (grid, dialog, draw) — see §3.1
+- [ ] Table Styles gallery (light/medium/dark style families, theme variants)
+- [ ] Table style options: header row, total row, banded rows, first column, last column, banded columns
+- [ ] Shading: cell fill (theme/custom/picture/gradient/texture/no fill), eyedropper
+- [ ] Borders: presets (all/inside/outside/top/bottom/left/right/diagonals), pen colour/weight/style, border painter
+- [ ] Effects: cell bevel, shadow, reflection, glow, soft edges
+- [ ] WordArt styles applied to cell text
+- [ ] Draw Table / Eraser tools for custom cell splits
+- [ ] Insert rows above/below, columns left/right; delete rows/columns/table
+- [ ] Merge cells, split cells (rows/columns count)
+- [ ] Cell size: exact height/width, distribute rows/columns evenly
+- [ ] Table size: exact height/width, lock aspect, position (see §13.1)
+- [ ] Alignment: horizontal/vertical cell alignment, text direction, cell margins (top/bottom/left/right presets + custom)
+- [ ] Row height auto-grow with text; text autofit/wrap in cells; overflow behaviour
+- [ ] Select table/row/column/cell; keyboard navigation (Tab next cell, Tab in last cell adds row)
+- [ ] Copy/paste cells, rows, whole table; paste from Excel/Word as table vs picture vs embed
+- [ ] Convert table to text / text to table — or documented status
+- [ ] Table background fill; table-level alt text, title/description
+- [ ] Header row repeat semantics in accessibility reading order
+- [ ] Right-to-left table direction
+- [ ] Table animation by row/column/object (where supported via grouping workaround parity)
+
+## 15. Charts
+
+- [ ] Insert chart all types (see §3.2) with sample data
+- [ ] Chart data editor: embedded workbook grid, edit values/categories/series names, add/remove rows/columns, switch row/column
+- [ ] Edit data in full spreadsheet app; linked external workbook data, refresh, break link
+- [ ] Select Data dialog: series list, add/edit/remove series, category axis labels, hidden/empty cells handling, show #N/A as empty
+- [ ] Change chart type (per chart and per series for combo), combo chart secondary axis
+- [ ] Quick Layout gallery, chart styles gallery, change colours (colourful/monochromatic palettes)
+- [ ] Chart elements: chart title, axis titles, legend, data labels, data table, error bars, gridlines, trendline, axes show/hide
+- [ ] Data labels: inside/outside/centre/best fit, show value/category/series/percentage/legend key, leader lines, number format, separator
+- [ ] Axis formatting: bounds (min/max), units (major/minor), display units, log scale, reverse, crosses, tick marks/labels position, number format, date axis
+- [ ] Series formatting: fill, border, gap width, overlap, explosion (pie), doughnut hole size/angle, marker style/size/fill, line smoothing, shadow/glow/3-D
+- [ ] Trendlines: linear, exponential, logarithmic, polynomial, power, moving average; forecast forward/backward, equation/R² display
+- [ ] Error bars: fixed, percentage, standard deviation, standard error, custom +/- values, direction/end style
+- [ ] Up/down bars, high-low lines (stock), series lines, drop lines
+- [ ] Chart area / plot area formatting: fill, border, effects, rounded corners
+- [ ] Legend position, overlay, font; title formatting and linked title from cell
+- [ ] 3-D chart rotation, perspective, depth, gap depth (3-D types)
+- [ ] Map chart: geography detection, projection, area labels, colour scale
+- [ ] Waterfall subtotals/totals, funnel, treemap/sunburst hierarchy labels, histogram bins, box & whisker quartiles/outliers
+- [ ] Save chart as template (`.crtx`), apply template
+- [ ] Copy chart between presentations (embed workbook vs link), paste as picture
+- [ ] Chart animation (see §7.2); chart alt text
+- [ ] Number formats, date formats, currency in labels/axes preserved
+- [ ] Chart round-trip: data, cached values, formatting (see §23)
+
+## 16. SmartArt
+
+- [ ] Insert SmartArt gallery: all layouts — List, Process, Cycle, Hierarchy, Relationship, Matrix, Pyramid, Picture (full PowerPoint catalogue)
+- [ ] Text pane: edit nodes, promote/demote (Tab/Shift+Tab), add node, delete node, reorder
+- [ ] Add Shape: before/after/above/below, add assistant (org chart), add bullet
+- [ ] Layout switching preserving text/structure where possible
+- [ ] SmartArt Styles gallery (flat, bevel, cartoon, polished, intense, etc.)
+- [ ] Change Colours gallery (accent/colourful variants)
+- [ ] Reset Graphic (style, size, position)
+- [ ] Convert SmartArt to shapes; convert to text
+- [ ] Node formatting: fill, outline, effects, text formatting per node
+- [ ] Picture placeholders in picture layouts; replace picture
+- [ ] Org chart specifics: hanging layout, assistant, both/left/right layout options
+- [ ] Right-to-left SmartArt direction
+- [ ] SmartArt size/position, alt text
+- [ ] SmartArt animation (see §7.2)
+- [ ] SmartArt round-trip: diagram data, layout, style, colours (see §23)
+
+## 17. 3D Models & Morph
+
+- [ ] Insert 3D model from device (`.glb`, `.gltf`, `.fbx`, `.obj`, `.stl`, `.ply`, `.3mf`)
+- [ ] Insert 3D model from online/stock library (animated models where available)
+- [ ] 3D model views gallery (preset camera angles), turntable / pan & zoom controls on canvas
+- [ ] 3D model formatting: exact rotation X/Y/Z, pan, zoom (field of view), size/position
+- [ ] 3D animation scenes for animated models (play, scene picker, timing in show)
+- [ ] Morph transition: object move/resize/rotate/colour/opacity interpolation between duplicate slides
+- [ ] Morph: text morph (by word / by character), morph effect options
+- [ ] Morph: forced object matching with `!!` naming, Morph with 3D model rotation/zoom
+- [ ] Morph: chart/SmartArt/table morph behaviour, image crop morph
+- [ ] Morph duration/easing; Morph + advance timing; Morph in video export
+- [ ] Morph round-trip: transition type + options preserved (see §23)
+
+## 18. Accessibility
+
+- [ ] Accessibility Checker: missing alt text, reading order, colour contrast, table header, merged/split cells, slide title missing/duplicate, link text, captions, etc. (full rule set)
+- [ ] Alt text: title + description per object, auto-generated alt text (AI) with review, mark as decorative
+- [ ] Reading Order pane: reorder objects, set reading sequence, screen-reader order = pane order
+- [ ] Slide titles unique; title placeholder vs text box title detection
+- [ ] Colour contrast checker for text/background pairs
+- [ ] Captions/subtitles for audio/video; live subtitles in show (see §8)
+- [ ] Audio description / narration track handling
+- [ ] Keyboard accessibility of entire editor (ribbon, panes, canvas, dialogs)
+- [ ] Screen reader support: object names, roles, slide announcements, comment announcements
+- [ ] High-contrast / forced-colours mode; reduced motion respect
+- [ ] Accessible PDF export tagging (reading order, alt text, headings, table headers)
+- [ ] Check accessibility before export/share prompt (optional setting)
+
+## 19. Printing & Handouts
+
+- [ ] Print backstage: printer picker, copies, collation, printer properties
+- [ ] Print range: all slides, selection, current slide, custom range, sections
+- [ ] Print layout: full-page slides
+- [ ] Print handouts: 1, 2, 3 (with lines), 4, 6, 9 slides per page, horizontal/vertical order
+- [ ] Print notes pages, outline view printing
+- [ ] Frame slides, scale to fit paper, high-quality print, print hidden slides, print comments/ink markups
+- [ ] Colour / grayscale / pure black-and-white printing
+- [ ] Header/footer on handouts/notes (date, page number, header, footer)
+- [ ] Page setup: paper size, orientation, margins for handouts/notes
+- [ ] Handout Master / Notes Master affect print layout (see §12)
+- [ ] Print preview with page navigation, zoom
+- [ ] Export handouts to Word (notes next to / below slides, blank lines, outline only, paste vs link)
+- [ ] PDF export print settings parity (see §23)
+
+## 20. Keyboard Shortcuts
+
+- [ ] General: Ctrl+N/O/S/P, Ctrl+W close, Ctrl+Z/Y undo/redo, F1 help, Ctrl+F1 ribbon, Alt ribbon keytips (full keytip sequences)
+- [ ] Clipboard/text: Ctrl+X/C/V, Ctrl+Alt+V paste special, Ctrl+B/I/U, Ctrl+L/E/R/J, Ctrl+]/[ font size, Shift+F3 case, Ctrl+Space clear character formatting, Ctrl+K hyperlink
+- [ ] Slides: Ctrl+M new slide, Ctrl+D duplicate slide/object, Ctrl+Shift+D duplicate slide, PageUp/Down prev/next, Home/End first/last, Ctrl+Shift+arrow move slide/section
+- [ ] Objects: arrow nudge, Ctrl+arrow fine nudge, Shift+arrow resize, Tab/Shift+Tab cycle objects, Enter/F2 edit text, Esc select parent/exit, Ctrl+A select all, Ctrl+G group, Ctrl+Shift+G ungroup, Alt+F10 selection pane
+- [ ] Text editing: Ctrl+arrow word jump, Ctrl+Shift+arrow word select, Ctrl+Home/End, Ctrl+Backspace/Delete word delete, Ctrl+Shift+>/< font size, Alt+Shift+arrow promote/demote/move paragraph
+- [ ] Find/replace Ctrl+F/H, spelling F7, thesaurus Shift+F7, macros Alt+F8, VBA editor Alt+F11 (see §21)
+- [ ] Views: Alt+W then view keys, Ctrl+Shift+normal/sorter/notes shortcuts where PowerPoint defines them, zoom shortcuts
+- [ ] Slideshow: F5, Shift+F5, Esc, B/W black/white, S pause, P pen, Ctrl+P pen, Ctrl+A arrow, Ctrl+E eraser, Ctrl+H hide pointer, Ctrl+L laser, number+Enter jump, Alt+Tab / presenter shortcuts (see §8)
+- [ ] Rebindable keybindings via Dockflow keybinding registry, conflict detection, reset to PowerPoint defaults
+- [ ] Shortcut help / cheat sheet surface listing all bindings
+- [ ] Mac equivalents (Cmd instead of Ctrl) where Dockflow runs on Mac
+
+## 21. Macros / VBA Status
+
+- [ ] Macro security model documented: macros never auto-run on open
+- [ ] `.pptm` open: preserve macro project (VBA binary) untouched on round-trip, or explicit documented loss warning
+- [ ] Macros dialog (Alt+F8): list macros in presentation — or documented not-supported state
+- [ ] VBA editor (Alt+F11) — or documented not-supported state with reason
+- [ ] Run macro / step / edit / create / delete — or documented not-supported state
+- [ ] Action settings "run macro" preserved in file even if not executable
+- [ ] Add-ins: Office web add-ins (task pane / content add-ins) — or documented status
+- [ ] COM/VSTO add-ins — documented not-supported (server/web architecture)
+- [ ] Trust Center macro settings UI reflecting actual behaviour (disable all / disable with notification / enable)
+- [ ] Signed macro project signature preserved / invalidated honestly on edit
+- [ ] Automation API equivalent: Dockflow server API / scripting for presentations documented
+
+## 22. Collaboration, Co-authoring & Comments
+
+- [ ] Real-time co-authoring: multiple editors, live cursors/selections, presence avatars
+- [ ] Presence: who is viewing/editing which slide, follow presenter / follow user
+- [ ] Operational transform / CRDT merge of concurrent edits (text, shapes, slides, order) without data loss
+- [ ] Conflict handling: same-object edits, slide delete vs edit, offline edits merging on reconnect
+- [ ] AutoSave to server with version history (see §1), restore previous version, named versions
+- [ ] Comments: threaded comments on slide/object/text, @mentions with notifications
+- [ ] Comments: reply, edit, delete, resolve/reopen, filter (all/open/resolved/mine)
+- [ ] Comments pane: navigate to commented slide/object, comment pins on canvas
+- [ ] Modern comments vs legacy comments round-trip in `.pptx`
+- [ ] Sharing permissions: view / comment / edit, link sharing scope, expiry, password-protected link
+- [ ] Guest / anonymous view link behaviour; request-access flow
+- [ ] Change notifications (email/in-app) for comments, mentions, edits
+- [ ] Block authors / object locking during co-authoring, lock expiry
+- [ ] Compare/merge for non-real-time collaboration (see §10)
+- [ ] Activity feed: who changed what, when (per slide)
+- [ ] Present live to collaborators (see §8); audience can view current slide remotely
+- [ ] Chat / meeting integration entry points — or documented omission
+
+## 23. File Formats & Round-Trip Fidelity
+
+### 23.1 Formats
+
+- [ ] `.pptx` open/save (OOXML PresentationML, ECMA-376 / ISO 29500 strict + transitional)
+- [ ] `.pptm` macro-enabled open/save (macro preservation, see §21)
+- [ ] `.potx` / `.potm` template open/save; new presentation from template
+- [ ] `.ppsx` / `.ppsm` slideshow open (opens in show) / save
+- [ ] `.ppt` legacy binary (97–2003) open; save-as `.ppt` — or documented read-only status
+- [ ] `.odp` OpenDocument Presentation open/save
+- [ ] `.thmx` theme open/save/apply
+- [ ] PDF export (slides / handouts / notes / outline, tagged accessible PDF, PDF/A option)
+- [ ] XPS export — or documented omission
+- [ ] Image export: PNG, JPEG, GIF, BMP, TIFF, SVG, EMF/WMF — per slide / all slides, resolution/DPI setting
+- [ ] Video export: MP4, WMV (quality, timings/narrations, see §9)
+- [ ] Rich Text / outline export (`.rtf`), plain text outline import/export
+- [ ] HTML export — or documented omission
+- [ ] Import: Word outline (`.docx`) → slides; text outline → slides
+- [ ] Import: PDF → slides (editable reconstruction vs image-per-slide, documented fidelity)
+- [ ] Import: images → photo album / slides; Keynote `.key` — or documented status
+- [ ] Embedded fonts on save (subset / full), font embedding licence respect
+- [ ] Compress media / compress pictures on save (quality levels, delete cropped areas)
+- [ ] File size optimisation: remove unused masters/layouts/media on save (opt-in)
+
+### 23.2 Round-trip fidelity (open in Slide → save → reopen in PowerPoint, and vice versa)
+
+- [ ] Slides, sections, slide order, hidden slides, custom shows preserved
+- [ ] Masters, layouts, themes (colours/fonts/effects/backgrounds) preserved, incl. multiple masters
+- [ ] Placeholders, prompt text, layout inheritance preserved
+- [ ] Text: runs, fonts, sizes, colour, effects, spacing, bullets/numbering levels, autofit preserved
+- [ ] Shapes: preset geometry + adjustment values, freeform paths, connectors + glue preserved
+- [ ] Fills/outlines/effects (gradient stops, picture fills, shadow/glow/bevel/3-D) preserved
+- [ ] Pictures: crop, corrections, recolour, artistic effects, SVG/EMF vectors preserved
+- [ ] Tables: style, banding options, merges, borders, shading, cell margins preserved
+- [ ] Charts: chart type, data workbook, cached values, series/axis formatting preserved
+- [ ] SmartArt: diagram data, layout, style, colour variant preserved (not flattened to shapes)
+- [ ] Animations: effects, timing, triggers, text/chart/SmartArt grouping preserved
+- [ ] Transitions: type, effect options, duration, sound, advance settings preserved
+- [ ] Morph: transition + `!!` forced-matching names preserved
+- [ ] Media: embedded audio/video bytes, trim, poster frame, playback options, captions preserved
+- [ ] 3D models: model bytes, camera view, animation scene preserved
+- [ ] Ink strokes, comments (modern + legacy), notes, handout/notes masters preserved
+- [ ] Hyperlinks, action settings, Zoom links (slide/section/summary) preserved
+- [ ] Headers/footers, slide numbers, date/time fields preserved
+- [ ] Document properties, custom properties, custom XML parts preserved
+- [ ] Unknown / future OOXML parts preserved verbatim (no silent stripping)
+- [ ] Password-encrypted files: open with password, save encrypted
+- [ ] Digital signatures: verify on open, invalidate honestly on edit
+- [ ] Fidelity test corpus: real PowerPoint files covering every section above, automated diff/regression
+
+## 24. Core Editor & Canvas
+
+- [ ] Slide canvas: click select, drag move, resize handles (8), rotate handle, marquee select, lasso select
+- [ ] Smart guides: alignment/distribution snapping with visual guides and spacing labels
+- [ ] Snap to grid/guides/shapes toggles and thresholds (see §11.3)
+- [ ] Inline text editing on canvas (caret, selection, IME composition, spellcheck squiggles)
+- [ ] Mini toolbar on selection (font, size, colour, bold/italic, bullets, alignment)
+- [ ] Context menus: slide, shape, text, picture, table, chart, thumbnail, section — PowerPoint menu contents
+- [ ] Contextual ribbon tabs: Shape Format, Picture Format, Table Design/Layout, Chart Design/Format, SmartArt Design/Format, Video/Audio Format/Playback, 3D Model Format, Ink tools
+- [ ] Format pane per object type (fill/line/effects/size/properties/alt text)
+- [ ] Thumbnail pane rendering (server-rendered thumbnails, live update, hidden-slide styling, section headers)
+- [ ] Notes pane editing with formatting, spellcheck, comment anchoring
+- [ ] Zoom canvas (Ctrl+wheel, pinch), pan (space-drag / middle-drag / scrollbars), fit-to-window
+- [ ] Drag files/images/text from OS/other apps onto canvas and thumbnail pane
+- [ ] Copy/paste between Slide, Sheet, Document panels with format fidelity
+- [ ] Undo/redo across all operations incl. slide ops, animation edits, master edits (see §2.6)
+- [ ] Autosave indicator, dirty state, save-on-close prompt (see §1)
+- [ ] Performance: large decks (500+ slides, heavy media) scroll/edit without jank; virtualised thumbnails
+- [ ] Localisation: UI in EN/CS/SK (Dockflow i18n), proofing dictionaries per language, RTL UI mirroring
+- [ ] Help: searchable help, tell-me / search box for commands (Alt+Q), command palette integration with Dockflow omnibar

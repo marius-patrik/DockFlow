@@ -15,6 +15,10 @@
  *     extension-check                 -> {present, version}
  *     collect-fields                  -> {fields, url}
  *     stop                            -> {stopped}
+ *     clipboard-copy                  -> {text}
+ *     clipboard-cut                   -> {text} (deletes selection)
+ *     clipboard-paste {text}          -> {pasted}
+ *     clipboard-select-all            -> {selected}
  *   Page replies {type:'dockflow-browser:command-result', id, command, result}.
  *
  * Page -> panel:
@@ -23,6 +27,7 @@
  *           pdf {url} | download {url,filename?} | error {message} |
  *           extension {present,version} |
  *           autofill-opportunity {url,origin,fields} |
+ *           context-menu {x,y,selection,editable,readOnly,sensitive,linkUrl,imageUrl,url} |
  *           credentials-request {id,operation,url,origin,options}
  *
  * Keychain / WebAuthn: call installCredentialsOverride(iframe) once per
@@ -69,6 +74,18 @@ export type BrowserPageEvent =
   | { event: 'error'; message: string }
   | { event: 'extension'; present: boolean; version: string | null }
   | { event: 'autofill-opportunity'; url: string; origin: string; fields: BrowserPageField[] }
+  | {
+      event: 'context-menu';
+      x: number;
+      y: number;
+      selection: string;
+      editable: boolean;
+      readOnly: boolean;
+      sensitive: boolean;
+      linkUrl: string;
+      imageUrl: string;
+      url: string;
+    }
   | {
       event: 'credentials-request';
       id: string;

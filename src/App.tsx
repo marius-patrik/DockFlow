@@ -6,6 +6,7 @@ import { Plus } from '@/components/AnimatedIcon';
 import { AppFooter } from '@/components/AppFooter';
 import { AppSidebar } from '@/components/AppSidebar';
 import { AuthDialog } from '@/components/AuthControls';
+import { ClipboardManagerDialog, ClipboardSync } from '@/components/ClipboardManager';
 import { CommandPalette } from '@/components/CommandPalette';
 import { GlobalContextMenu } from '@/components/GlobalContextMenu';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
@@ -26,6 +27,7 @@ import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useSession } from '@/lib/auth-client';
+import { installClipboardCapture, openClipboardManager } from '@/lib/clipboard';
 import {
   bindingLabel,
   handleKeybindingEvent,
@@ -56,6 +58,7 @@ import {
   setSecondaryPanelLocation,
   splitPanel,
   toggleSecondaryPanel,
+  useDockAreaState,
 } from '@/lib/layout';
 import {
   applySettings,
@@ -150,11 +153,35 @@ function useLayoutSync() {
   }, [userId, serverLayout.data, serverLayout.isPending, client]);
 }
 
+/**
+ * Empty main area: with no grid group there is no group card for
+ * index.css to paint chrome on, so the hint itself is the main card —
+ * same border, background and --main-effective-radius (appearance.
+ * mainCorners) as a group card, inset half --main-inset from the main
+ * slot boundary on every side. The slot boundary moves with the
+ * secondary area: when it is visible (expanded or collapsed strip)
+ * the card stops half an inset short of it, so the hint stays centred
+ * in the main card while the secondary has tabs. Pointer events pass
+ * through (except the buttons) so tab drags still land on the grid.
+ */
 function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
   const paletteBinding = useKeybindingsVersionLabel('palette.open');
   const sidebarBinding = useKeybindingsVersionLabel('view.toggle-sidebar');
+  const location = useAppStore((state) => state.secondaryLocation);
+  const { secondarySlotSize } = useDockAreaState();
+  const halfInset = 'calc(var(--main-gap) / 2)';
+  const slotEdge = `calc(${secondarySlotSize}px + var(--main-gap) / 2)`;
+  const style: React.CSSProperties = {
+    top: location === 'top' && secondarySlotSize > 0 ? slotEdge : halfInset,
+    bottom: location === 'bottom' && secondarySlotSize > 0 ? slotEdge : halfInset,
+    left: location === 'left' && secondarySlotSize > 0 ? slotEdge : halfInset,
+    right: location === 'right' && secondarySlotSize > 0 ? slotEdge : halfInset,
+  };
   return (
-    <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 text-center">
+    <div
+      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-3 overflow-hidden rounded-(--main-effective-radius) border border-(--main-border) bg-(--main-background) px-4 text-center text-(--main-foreground)"
+      style={style}
+    >
       <p className="text-2xl font-semibold tracking-tight text-muted-foreground/60">Dockflow</p>
       <p className="max-w-sm text-sm text-muted-foreground">
         Nothing open. Pick a panel from the sidebar, or search files and commands.
@@ -189,17 +216,26 @@ function SecondaryEmptyHint() {
   const location = useAppStore((state) => state.secondaryLocation);
   const size = useAppStore((state) => state.secondarySize);
   if (!open || !empty || size <= 0) return null;
+  // Exact content box of the secondary card (index.css): the edge slot
+  // is padded half --main-inset, the card border is --border-width,
+  // and the header (always on top) is --tabbar-height tall including
+  // its border. Centring in the raw slot instead left the hint half a
+  // gap + half a header off the visible content area.
+  const inset = 'calc(var(--main-gap) / 2 + var(--border-width))';
+  const belowHeader = 'calc(var(--main-gap) / 2 + var(--tabbar-height))';
+  const contentHeight = `calc(${size}px - var(--main-gap) - var(--border-width) - var(--tabbar-height))`;
+  const contentWidth = `calc(${size}px - var(--main-gap) - 2 * var(--border-width))`;
   const style: React.CSSProperties =
     location === 'bottom'
-      ? { left: 0, right: 0, bottom: 0, height: size }
+      ? { left: inset, right: inset, bottom: inset, height: contentHeight }
       : location === 'top'
-        ? { left: 0, right: 0, top: 0, height: size }
+        ? { left: inset, right: inset, top: belowHeader, height: contentHeight }
         : location === 'left'
-          ? { left: 0, top: 0, bottom: 0, width: size }
-          : { right: 0, top: 0, bottom: 0, width: size };
+          ? { left: inset, top: belowHeader, bottom: inset, width: contentWidth }
+          : { right: inset, top: belowHeader, bottom: inset, width: contentWidth };
   return (
     <div
-      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-2 px-4 pt-(--tabbar-height) text-center"
+      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-2 overflow-hidden px-4 text-center"
       style={style}
     >
       <p className="max-w-xs text-sm text-muted-foreground">
@@ -235,7 +271,10 @@ function SecondaryEmptyHint() {
 function DockflowShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [layoutReady, setLayoutReady] = useState(false);
-  const panelIds = useAppStore((state) => state.panelIds);
+  // Main-area emptiness keys on grid panels only (lib/layout), never on
+  // the total panel list: tabs living in the secondary area must not
+  // hide the empty-workspace hint from an empty main area.
+  const { mainEmpty, secondaryMaximized } = useDockAreaState();
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
   const sidebarCollapsed = useSetting<boolean>('appearance.sidebarCollapsed');
   const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
@@ -257,6 +296,9 @@ function DockflowShell() {
   useEffect(() => {
     applySettings(loadLocalSettings().values);
   }, []);
+
+  // Clipboard history capture (copy/cut/paste anywhere in the app).
+  useEffect(() => installClipboardCapture(), []);
 
   // Sidebar collapsed setting applies live.
   useEffect(() => {
@@ -337,6 +379,13 @@ function DockflowShell() {
         handler: () => {
           if (!runActiveToolbarAction('edit.redo')) document.execCommand('redo');
         },
+      }),
+      registerCommand({
+        id: 'edit.clipboard-history',
+        label: 'Clipboard history',
+        category: 'Edit',
+        defaultBinding: 'mod+shift+v',
+        handler: openClipboardManager,
       }),
       registerCommand({
         id: 'db.run-sql',
@@ -423,8 +472,8 @@ function DockflowShell() {
       className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-(--shell-background) text-(--shell-foreground)`}
       style={
         {
-          '--shell-sidebar-top': titlebarFull ? 'var(--titlebar-height)' : '0px',
-          '--shell-sidebar-bottom': statusbarFull ? 'var(--statusbar-height)' : '0px',
+          '--shell-sidebar-top': titlebarFull ? 'var(--titlebar-height-px)' : '0px',
+          '--shell-sidebar-bottom': statusbarFull ? 'var(--statusbar-height-px)' : '0px',
         } as React.CSSProperties
       }
     >
@@ -442,24 +491,25 @@ function DockflowShell() {
             <AppSidebar />
             <SidebarInset className="min-h-0 min-w-0">
               {!titlebarFull ? <TitleBar /> : null}
-              {/* Uniform --main-inset on all sides: main↔titlebar/sidebar/
-                  statusbar/window edge gaps are identical (incl. bottom
-                  edge → status bar). Secondary gaps reuse the same var
-                  (index.css), so every card gap matches. */}
-              <main className="relative min-h-0 flex-1 bg-transparent p-(--main-inset)">
+              {/* Uniform --main-inset gap on all sides (main↔titlebar/
+                  sidebar/statusbar/window edge, main↔secondary, split
+                  groups): <main> pads half the inset, each group card is
+                  padded the other half inside its Dockview slot
+                  (index.css), so every visible gap is exactly
+                  --main-inset and the grid fills this content box
+                  exactly — no margin/padding compensation anywhere. */}
+              <main className="relative min-h-0 flex-1 bg-transparent p-[calc(var(--main-gap)/2)]">
                 <div
-                  // No overflow-hidden here: floating windows must be able to
-                  // overlap the shell chrome. The grid itself is clipped to
-                  // the card radius in index.css (.dv-dockview > .dv-grid-view).
-                  // With the secondary area open this wrapper goes
-                  // transparent (index.css): main grid and secondary edge
-                  // group become separate cards with a --main-inset gap
-                  // of shell background between them.
+                  // Positioning box only, exactly filling <main>'s content
+                  // box: card chrome (border/background/radius) is painted
+                  // per group in index.css, and by EmptyWorkspace when the
+                  // main area has no group. No overflow-hidden here:
+                  // floating windows must overlap the shell chrome; the
+                  // main grid itself is clipped to the card radius in
+                  // index.css (.dv-shell-middle-column .dv-grid-view).
                   data-secondary-open={secondaryOpen || undefined}
                   data-secondary-location={secondaryLocation}
-                  className={`dockflow-main-card relative h-full border border-(--main-border) bg-(--main-background) text-(--main-foreground) shadow-(--shadow-sm) ${
-                    mainCorners === 'straight' ? 'rounded-none' : 'rounded-(--main-radius)'
-                  }`}
+                  className="dockflow-main-card relative h-full w-full min-h-0 min-w-0 text-(--main-foreground)"
                   style={
                     {
                       '--main-effective-radius':
@@ -488,7 +538,7 @@ function DockflowShell() {
                       setLayoutReady(true);
                     }}
                   />
-                  {layoutReady && panelIds.length === 0 ? (
+                  {layoutReady && mainEmpty && !secondaryMaximized ? (
                     <EmptyWorkspace onOpenPalette={() => setPaletteOpen(true)} />
                   ) : null}
                   {layoutReady ? <SecondaryEmptyHint /> : null}
@@ -501,6 +551,8 @@ function DockflowShell() {
         </ShellLayoutProvider>
       </SidebarProvider>
       <FloatingOmnibar />
+      <ClipboardSync />
+      <ClipboardManagerDialog />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <AuthDialog />
       <Toaster />

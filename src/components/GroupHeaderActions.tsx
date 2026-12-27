@@ -13,7 +13,13 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/toast';
-import { openPanelInGroup, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
+import {
+  closeSecondaryPanel,
+  openPanelInGroup,
+  PANEL_IDS,
+  panelTitle,
+  pathFromPanelId,
+} from '@/lib/layout';
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 
@@ -50,7 +56,7 @@ function NewTabMenu({
             <button
               type="button"
               aria-label="New tab"
-              className="flex size-(--tabbar-control-size) items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) data-popup-open:bg-(--group-control-active-background)"
+              className="flex size-(--tabbar-control-size) shrink-0 items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) data-popup-open:bg-(--group-control-active-background)"
               onPointerDown={(event) => event.stopPropagation()}
             >
               <Plus className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
@@ -105,7 +111,7 @@ export function GroupHeaderLeftActions(props: IDockviewHeaderActionsProps) {
   if (alignment !== 'after-tabs') return null;
   return (
     <div
-      className="tab-plus-after-tabs ml-(--tabbar-control-gap) flex h-full shrink-0 items-center self-stretch [&_svg]:block"
+      className="tab-plus-after-tabs ml-(--tabbar-control-gap) flex h-full shrink-0 flex-nowrap items-center self-stretch [&_svg]:block"
       data-group-id={props.group.id}
     >
       <NewTabMenu group={props.group} align="start" />
@@ -137,6 +143,11 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
     activePanel.api.setActive();
   };
 
+  // The secondary area is a Dockview edge group: api.close() is a no-op
+  // for edge groups (removeGroup early-returns), so its X routes to
+  // closeSecondaryPanel, which closes every tab there and collapses +
+  // hides the area. Main/floating groups close as before.
+  const isSecondary = group.api.location.type === 'edge';
   const closeGroup = () => {
     const dirty = panels
       .map((panel) => pathFromPanelId(panel.id))
@@ -148,7 +159,8 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
     ) {
       return;
     }
-    api.close();
+    if (isSecondary) closeSecondaryPanel();
+    else api.close();
   };
 
   const button = (
@@ -164,7 +176,7 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
         aria-pressed={options.active || undefined}
         data-destructive={options.destructive || undefined}
         disabled={options.disabled}
-        className={`flex size-(--tabbar-control-size) items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) disabled:pointer-events-none disabled:opacity-(--disabled-opacity) ${
+        className={`flex size-(--tabbar-control-size) shrink-0 items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) disabled:pointer-events-none disabled:opacity-(--disabled-opacity) ${
           options.active
             ? 'bg-(--group-control-active-background) text-(--group-control-hover-foreground)'
             : ''
@@ -188,7 +200,7 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
     <div
       /* Leading margin = the same gap as between pills/controls, so
          the last pill and the first control are spaced like pills. */
-      className="ml-(--tabbar-control-gap) flex h-full shrink-0 items-center gap-(--tabbar-control-gap) self-stretch [&_svg]:block"
+      className="ml-(--tabbar-control-gap) flex h-full shrink-0 flex-nowrap items-center gap-(--tabbar-control-gap) self-stretch [&_svg]:block"
       data-group-id={group.id}
     >
       {alignment === 'right' ? <NewTabMenu group={group} align="end" /> : null}
@@ -221,9 +233,9 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
       )}
       {/* No extra margin: the row gap already spaces the separator
           exactly like every other control. */}
-      <span aria-hidden="true" className="h-5 w-(--border-width) bg-(--tab-border)" />
+      <span aria-hidden="true" className="h-5 w-(--border-width) shrink-0 bg-(--tab-border)" />
       {button(
-        'Close group',
+        isSecondary ? 'Close secondary panel' : 'Close group',
         <X className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
         closeGroup,
         {

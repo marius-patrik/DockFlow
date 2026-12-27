@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import {
+  ClipboardList,
   Columns2,
   Command,
   FilePlus2,
@@ -26,8 +27,6 @@ import {
   Keyboard,
   LayoutGrid,
   Maximize2,
-  PanelLeftOpen,
-  PanelRightOpen,
   Redo,
   RotateCcw,
   Search,
@@ -36,12 +35,14 @@ import {
   X,
 } from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
-import { FileTree, getFileTreeActions } from '@/components/FileTree';
+import { ClipboardButton } from '@/components/ClipboardManager';
+import { getFileTreeActions } from '@/components/FileTree';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { ShellOmnibar } from '@/components/Omnibar';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { ShellSettingsButton } from '@/components/SettingsButton';
+import { SidebarSection } from '@/components/SidebarSection';
 import { Tip } from '@/components/Tip';
 import { ToolbarMenubarItems } from '@/components/toolbar-items';
 import { Badge } from '@/components/ui/badge';
@@ -81,6 +82,16 @@ import {
 } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import {
+  getLastEditable,
+  insertIntoEditable,
+  isReadOnlyEditable,
+  openClipboardManager,
+  readClipboardPayload,
+  selectAllIn,
+  selectionTextIn,
+  writeClipboardText,
+} from '@/lib/clipboard';
 import { bindingLabel, listCommands, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
@@ -121,6 +132,8 @@ function MenubarElement() {
   const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
   const activePanelId = useAppStore((state) => state.activePanelId);
   const shellEditMode = useAppStore((state) => state.shellEditMode);
+  const secondaryLocation = useAppStore((state) => state.secondaryLocation);
+  const secondaryOpen = useAppStore((state) => state.secondaryOpen);
   const setShellEditMode = useAppStore((state) => state.setShellEditMode);
   const contributions = useActiveToolbarContributions();
   useKeybindingsVersion();
@@ -186,6 +199,59 @@ function MenubarElement() {
       onSelect: () => document.execCommand('redo'),
     },
     {
+      id: 'edit.cut',
+      label: 'Cut',
+      shortcut: '⌘X',
+      separatorBefore: true,
+      onSelect: () => {
+        const editable = getLastEditable();
+        const text = selectionTextIn(editable);
+        if (editable && text && !isReadOnlyEditable(editable)) {
+          editable.focus();
+          if (!document.execCommand('cut')) {
+            void writeClipboardText(text, { source: 'Cut' }).then(() =>
+              insertIntoEditable(editable, { text: '' }),
+            );
+          }
+        }
+      },
+    },
+    {
+      id: 'edit.copy',
+      label: 'Copy',
+      shortcut: '⌘C',
+      onSelect: () => {
+        const text = selectionTextIn(getLastEditable());
+        if (text) void writeClipboardText(text, { source: 'Copy' });
+      },
+    },
+    {
+      id: 'edit.paste',
+      label: 'Paste',
+      shortcut: '⌘V',
+      onSelect: () => {
+        const editable = getLastEditable();
+        if (!editable || isReadOnlyEditable(editable)) return;
+        void readClipboardPayload().then((payload) => {
+          if (payload) insertIntoEditable(editable, payload);
+        });
+      },
+    },
+    {
+      id: 'edit.select-all',
+      label: 'Select all',
+      shortcut: '⌘A',
+      onSelect: () => selectAllIn(getLastEditable()),
+    },
+    {
+      id: 'edit.clipboard-history',
+      label: 'Clipboard history…',
+      icon: ClipboardList,
+      shortcut: bindingLabel('edit.clipboard-history'),
+      separatorBefore: true,
+      onSelect: openClipboardManager,
+    },
+    {
       id: 'edit.find',
       label: 'Find in files…',
       icon: Search,
@@ -208,6 +274,14 @@ function MenubarElement() {
       icon: sidebarPosition === 'right' ? PanelRight : PanelLeft,
       shortcut: bindingLabel('view.toggle-sidebar'),
       onSelect: toggleSidebar,
+    },
+    {
+      id: 'view.toggle-secondary-panel',
+      label: `${secondaryOpen ? 'Hide' : 'Show'} secondary panel`,
+      icon: SECONDARY_PANEL_ICONS[secondaryLocation],
+      shortcut: bindingLabel('view.toggle-secondary-panel'),
+      checked: secondaryOpen,
+      onSelect: toggleSecondaryPanel,
     },
     {
       id: 'view.panels',
@@ -426,6 +500,7 @@ function PinnedListElement({ region }: ShellElementProps) {
               <Button
                 variant="ghost"
                 size="icon"
+                data-highlight-active={activePanelId === id || undefined}
                 className={`relative size-7 ${activePanelId === id ? 'bg-accent text-accent-foreground' : ''}`}
                 aria-label={panelTitle(id)}
                 onClick={() => openPanel(id)}
@@ -447,10 +522,8 @@ function PinnedListElement({ region }: ShellElementProps) {
   }
 
   return (
-    <SidebarGroup className="shrink-0 p-0">
-      <SidebarGroupLabel className="h-6 px-1.5 group-data-[collapsible=icon]:-mt-6">
-        {t('pinned')}
-      </SidebarGroupLabel>
+    <SidebarGroup className="w-full min-w-0 shrink-0 p-0">
+      <SidebarGroupLabel className="h-6 px-1.5">{t('pinned')}</SidebarGroupLabel>
       <SidebarGroupContent>
         <SidebarMenu className="gap-0.5">
           {pinned.map((id) => {
@@ -467,7 +540,7 @@ function PinnedListElement({ region }: ShellElementProps) {
                         onClick={() => openPanel(id)}
                       >
                         <Icon size={16} animateOnHover />
-                        <span>{panelTitle(id)}</span>
+                        <span className="min-w-0 truncate">{panelTitle(id)}</span>
                       </SidebarMenuButton>
                     }
                   />
@@ -499,16 +572,14 @@ function PinnedListElement({ region }: ShellElementProps) {
   );
 }
 
+/**
+ * Sidebar lower section (element id stays 'file-tree' so stored shell
+ * layouts and the collapsed-rail hiding rules keep working): header is
+ * a dropdown switching Files / Source Control / GitHub / Outline /
+ * Search — see SidebarSection.
+ */
 function FileTreeElement() {
-  const { t } = useTranslation();
-  return (
-    <SidebarGroup className="flex min-h-0 flex-1 flex-col p-0">
-      <SidebarGroupLabel className="h-6 shrink-0 px-1.5">{t('files')}</SidebarGroupLabel>
-      <SidebarGroupContent className="min-h-0 flex-1">
-        <FileTree compact />
-      </SidebarGroupContent>
-    </SidebarGroup>
-  );
+  return <SidebarSection />;
 }
 
 function GitStatusElement({ region }: ShellElementProps) {
@@ -669,31 +740,50 @@ function ClockElement({ region }: ShellElementProps) {
   );
 }
 
-/** Sidebar toggle: PanelLeftOpen when the sidebar sits left,
- *  PanelRightOpen when it sits right (appearance.sidebarPosition, live).
- *  Same button geometry as ui/sidebar's SidebarTrigger, which always
- *  renders PanelLeft. */
+/** Sidebar toggle: PanelLeft when the sidebar sits left, PanelRight when
+ *  it sits right (appearance.sidebarPosition, live) — same plain-lucide
+ *  panel glyphs and same button geometry as the secondary panel toggle
+ *  in each region (sidebar: h-7 menu row, icon-only + tooltip when
+ *  collapsed; bar: size-7 icon button with Tip). */
 function SidebarToggleElement({ region }: ShellElementProps) {
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, state } = useSidebar();
   const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
-  const Icon = sidebarPosition === 'right' ? PanelRightOpen : PanelLeftOpen;
+  useKeybindingsVersion();
+  const shortcut = bindingLabel('view.toggle-sidebar');
+  const Icon = sidebarPosition === 'right' ? PanelRight : PanelLeft;
+  const label = `${state === 'collapsed' ? 'Show' : 'Hide'} sidebar`;
+  if (region === 'sidebar') {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            className="h-7"
+            tooltip={`${label}${shortcut ? ` (${shortcut})` : ''}`}
+            aria-label="Toggle sidebar"
+            onClick={toggleSidebar}
+          >
+            <Icon className="size-4" />
+            <span>Toggle sidebar</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+  }
   return (
-    <Button
-      data-sidebar="trigger"
-      data-slot="sidebar-trigger"
-      variant="ghost"
-      size="icon-sm"
-      // In the sidebar this is a fixed-width (density-sized 24/28/32px)
-      // button in a flex column: self-center keeps it on the rail midline
-      // when collapsed instead of hugging the left of the 32px column.
-      // In a bar it must not absorb space, so no centering there.
-      className={region === 'sidebar' ? 'self-center' : undefined}
-      aria-label="Toggle sidebar"
-      onClick={toggleSidebar}
-    >
-      <Icon className="size-4" />
-      <span className="sr-only">Toggle Sidebar</span>
-    </Button>
+    <Tip content={label} shortcut={shortcut || undefined}>
+      <Button
+        data-sidebar="trigger"
+        data-slot="sidebar-trigger"
+        variant="ghost"
+        size="icon"
+        className="size-7"
+        aria-label="Toggle sidebar"
+        onClick={toggleSidebar}
+      >
+        <Icon className="size-4" />
+        <span className="sr-only">Toggle Sidebar</span>
+      </Button>
+    </Tip>
   );
 }
 
@@ -740,6 +830,7 @@ function SecondaryPanelToggleElement({ region }: ShellElementProps) {
       <Button
         variant="ghost"
         size="icon"
+        data-highlight-active={open || undefined}
         className={`size-7 ${open ? 'bg-accent text-accent-foreground' : ''}`}
         aria-label={label}
         aria-pressed={open}
@@ -763,6 +854,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'account-menu': ({ region }) => (
     <AccountMenu variant={region === 'sidebar' ? 'sidebar' : 'bar'} />
   ),
+  'clipboard-button': ({ region }) => <ClipboardButton compact={region !== 'sidebar'} />,
   'edit-layout-button': EditLayoutButtonElement,
   'pinned-list': PinnedListElement,
   'file-tree': () => <FileTreeElement />,

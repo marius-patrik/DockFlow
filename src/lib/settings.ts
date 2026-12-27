@@ -54,6 +54,39 @@ export interface SettingSection {
 
 export type SettingsValues = Record<string, unknown>;
 
+/**
+ * Tab SHAPE only (appearance.tabStyle); CSS in index.css [data-tab-style].
+ * The old 'bottom-line'/'top-line' values conflated shape with the active
+ * indication — they now parse as shape 'flat' + the matching
+ * highlightStyle (see mergeWithDefaults migration).
+ */
+export type TabStyle = 'molded' | 'filled' | 'pill' | 'flat';
+
+/**
+ * Active/selected indication everywhere (appearance.highlightStyle); CSS
+ * in index.css [data-highlight-style]. Default 'fill': a tinted fill in
+ * the highlight colour, matching the filled look of the default pill
+ * tabs without the old hard side bar on sidebar items.
+ */
+export type HighlightStyle =
+  'fill' | 'bottom-line' | 'top-line' | 'side-line' | 'border' | 'dot' | 'glow';
+
+const TAB_STYLES: readonly TabStyle[] = ['molded', 'filled', 'pill', 'flat'];
+const HIGHLIGHT_STYLES: readonly HighlightStyle[] = [
+  'fill',
+  'bottom-line',
+  'top-line',
+  'side-line',
+  'border',
+  'dot',
+  'glow',
+];
+/** Legacy tabStyle values that were really highlight styles. */
+const LEGACY_TAB_HIGHLIGHT: Record<string, HighlightStyle> = {
+  'bottom-line': 'bottom-line',
+  'top-line': 'top-line',
+};
+
 export const SETTINGS_SCHEMA: { sections: SettingSection[] } = schemaJson as {
   sections: SettingSection[];
 };
@@ -88,11 +121,31 @@ export function mergeWithDefaults(values: SettingsValues | null | undefined): Se
     if ('general.shellLayout' in values) {
       merged['general.shellLayout'] = values['general.shellLayout'];
     }
-    // Tab style rides along even before/without a settings.json field, so a
-    // stored value is never dropped by the schema merge.
-    if (typeof values['appearance.tabStyle'] === 'string') {
-      merged['appearance.tabStyle'] = values['appearance.tabStyle'];
+    // Tab style + highlight style ride along even before/without a
+    // settings.json field, so a stored value is never dropped by the
+    // schema merge. Migration: legacy tabStyle 'bottom-line'/'top-line'
+    // (shape + active line in one value) becomes shape 'flat' — the flat
+    // full-height geometry those styles always had — plus the matching
+    // highlightStyle, unless a valid highlightStyle is already stored
+    // (that explicit choice wins; the shape still migrates to 'flat').
+    // The migrated record is what gets persisted on the next save, so
+    // storage self-heals; old values keep parsing here indefinitely.
+    const rawTabStyle = values['appearance.tabStyle'];
+    const rawHighlightStyle = values['appearance.highlightStyle'];
+    const legacyHighlight =
+      typeof rawTabStyle === 'string' ? LEGACY_TAB_HIGHLIGHT[rawTabStyle] : undefined;
+    if (legacyHighlight) {
+      merged['appearance.tabStyle'] = 'flat';
+    } else if (typeof rawTabStyle === 'string') {
+      merged['appearance.tabStyle'] = rawTabStyle;
     }
+    if (HIGHLIGHT_STYLES.includes(rawHighlightStyle as HighlightStyle)) {
+      merged['appearance.highlightStyle'] = rawHighlightStyle;
+    } else if (legacyHighlight) {
+      merged['appearance.highlightStyle'] = legacyHighlight;
+    }
+    // An invalid stored highlightStyle falls back to the schema default
+    // ('fill') instead of propagating into the form/validation.
   }
   return merged;
 }
@@ -133,11 +186,15 @@ function fieldSchema(field: SettingField): z.ZodType {
   }
 }
 
-/** Zod schema for the whole values record, built from settings.json. */
+let cachedSettingsSchema: z.ZodType<SettingsValues> | null = null;
+
+/** Zod schema for the whole values record, built from settings.json (cached:
+ *  validateSettings runs per keystroke in the Settings form). */
 export function buildSettingsSchema(): z.ZodType<SettingsValues> {
-  return z.object(
+  cachedSettingsSchema ??= z.object(
     Object.fromEntries(ALL_FIELDS.map((field) => [field.key, fieldSchema(field)])),
   ) as z.ZodType<SettingsValues>;
+  return cachedSettingsSchema;
 }
 
 /** Returns {fieldKey: message} for invalid values, empty when valid. */
@@ -219,10 +276,6 @@ let systemThemeQuery: MediaQueryList | null = null;
 
 /** UI density (appearance.density); CSS lives in index.css [data-density]. */
 export type Density = 'compact' | 'comfortable' | 'spacious';
-/** Dockview tab look (appearance.tabStyle); CSS in index.css [data-tab-style]. */
-export type TabStyle = 'molded' | 'filled' | 'pill' | 'bottom-line' | 'top-line';
-
-const TAB_STYLES: readonly TabStyle[] = ['molded', 'filled', 'pill', 'bottom-line', 'top-line'];
 
 /** Sanitised accent colour, or null when unset/invalid (theme defaults). */
 function validAccent(values: SettingsValues): string | null {
@@ -239,6 +292,12 @@ export function applySettings(values: SettingsValues): void {
   // captured before an edit) must not wipe a stored layout.
   if (!('general.shellLayout' in values) && 'general.shellLayout' in currentValues) {
     merged['general.shellLayout'] = currentValues['general.shellLayout'];
+  }
+  // Same for the sidebar section view: a patch that doesn't mention it
+  // (e.g. Settings form state captured before a switch) must not reset
+  // the lower sidebar section back to Files.
+  if (!('general.sidebarSection' in values) && 'general.sidebarSection' in currentValues) {
+    merged['general.sidebarSection'] = currentValues['general.sidebarSection'];
   }
   // Snapshot before overwriting: patches that omit density/tabStyle/accent
   // must keep the live choice, not fall back to schema defaults.
@@ -298,11 +357,13 @@ export function applySettings(values: SettingsValues): void {
   document.documentElement.dataset.floatingCorners =
     floatingCorners === 'straight' ? 'straight' : 'rounded';
 
-  // Density + tab style are pure CSS (index.css) keyed off these dataset
-  // attributes, so changing them live-applies with no re-render. Unknown /
-  // missing values fall back to the defaults (comfortable / pill); a patch
-  // that doesn't mention them keeps the current choice. 'default' is an
-  // accepted density alias for 'comfortable'.
+  // Density + tab shape + highlight style are pure CSS (index.css) keyed
+  // off these dataset attributes, so changing them live-applies with no
+  // re-render. Unknown / missing values fall back to the defaults
+  // (comfortable / pill / fill); a patch that doesn't mention them keeps
+  // the current choice. 'default' is an accepted density alias for
+  // 'comfortable'. Tab/highlight read from `merged` so the legacy
+  // tabStyle migration in mergeWithDefaults applies here too.
   const densityRaw =
     'appearance.density' in values
       ? values['appearance.density']
@@ -313,12 +374,31 @@ export function applySettings(values: SettingsValues): void {
 
   const tabStyleRaw =
     'appearance.tabStyle' in values
-      ? values['appearance.tabStyle']
+      ? merged['appearance.tabStyle']
       : previousValues['appearance.tabStyle'];
   const tabStyle: TabStyle = TAB_STYLES.includes(tabStyleRaw as TabStyle)
     ? (tabStyleRaw as TabStyle)
     : 'pill';
   document.documentElement.dataset.tabStyle = tabStyle;
+
+  // A legacy tabStyle in the patch also carries its migrated highlight
+  // (merged), even when the patch itself has no highlightStyle key.
+  const highlightStyleRaw =
+    'appearance.highlightStyle' in values ||
+    (typeof values['appearance.tabStyle'] === 'string' &&
+      values['appearance.tabStyle'] in LEGACY_TAB_HIGHLIGHT)
+      ? merged['appearance.highlightStyle']
+      : previousValues['appearance.highlightStyle'];
+  const highlightStyle: HighlightStyle = HIGHLIGHT_STYLES.includes(
+    highlightStyleRaw as HighlightStyle,
+  )
+    ? (highlightStyleRaw as HighlightStyle)
+    : 'fill';
+  document.documentElement.dataset.highlightStyle = highlightStyle;
+  // Keep the live snapshot in sync with what was applied (a patch that
+  // omitted these keys must not leave schema defaults in currentValues).
+  currentValues['appearance.tabStyle'] = tabStyle;
+  currentValues['appearance.highlightStyle'] = highlightStyle;
 
   const fontSize = values['appearance.fontSize'];
   if (typeof fontSize === 'number') {

@@ -57,6 +57,11 @@ import {
   isPdfUrl,
   normalizeOmniboxInput,
 } from '@/lib/browser-url';
+import {
+  type ClipboardContextProvider,
+  readClipboardText,
+  writeClipboardText,
+} from '@/lib/clipboard';
 import { useKeyCommand } from '@/lib/keybindings';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
@@ -516,6 +521,90 @@ export function BrowserPanel(props: BrowserPanelProps) {
             }),
           );
           break;
+        case 'context-menu': {
+          const iframe = iframeRef.current;
+          const rect = iframe?.getBoundingClientRect();
+          const provider: ClipboardContextProvider = {
+            canCut: () => event.editable && !event.readOnly && Boolean(event.selection),
+            canCopy: () => Boolean(event.selection),
+            canPaste: () => event.editable && !event.readOnly,
+            canSelectAll: () => true,
+            copy: async () => {
+              if (event.selection) {
+                await writeClipboardText(event.selection, {
+                  history: !event.sensitive,
+                  source: 'Browser',
+                });
+              }
+            },
+            cut: async () => {
+              const result = await sendBrowserCommand<{ text: string }>(
+                iframe,
+                'clipboard-cut',
+              ).catch(() => null);
+              const text = result?.text || event.selection;
+              if (text) {
+                await writeClipboardText(text, {
+                  history: !event.sensitive,
+                  source: 'Browser (cut)',
+                });
+              }
+            },
+            paste: async () => {
+              const text = await readClipboardText();
+              if (text !== null) {
+                await sendBrowserCommand(iframe, 'clipboard-paste', { text }).catch(
+                  () => undefined,
+                );
+              }
+            },
+            selectAll: () => {
+              void sendBrowserCommand(iframe, 'clipboard-select-all').catch(() => undefined);
+            },
+            extraItems: [
+              ...(event.linkUrl
+                ? [
+                    {
+                      id: 'browser.copy-link',
+                      label: 'Copy link address',
+                      onSelect: () =>
+                        void writeClipboardText(event.linkUrl, { source: 'Browser link' }),
+                    },
+                    {
+                      id: 'browser.open-link-tab',
+                      label: 'Open link in new tab',
+                      onSelect: () => openBrowserTab({ url: event.linkUrl, private: isPrivate }),
+                    },
+                  ]
+                : []),
+              ...(event.imageUrl
+                ? [
+                    {
+                      id: 'browser.copy-image-url',
+                      label: 'Copy image address',
+                      onSelect: () =>
+                        void writeClipboardText(event.imageUrl, { source: 'Browser image' }),
+                    },
+                  ]
+                : []),
+              {
+                id: 'browser.copy-page-url',
+                label: 'Copy page URL',
+                onSelect: () => void writeClipboardText(event.url, { source: 'Browser URL' }),
+              },
+            ],
+          };
+          window.dispatchEvent(
+            new CustomEvent('dockflow:context-menu', {
+              detail: {
+                x: (rect?.left ?? 0) + event.x,
+                y: (rect?.top ?? 0) + event.y,
+                provider,
+              },
+            }),
+          );
+          break;
+        }
         case 'credentials-request':
           window.dispatchEvent(
             new CustomEvent('dockflow:keychain-credentials-request', {
@@ -725,7 +814,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
             label: t('browser.copyUrl'),
             icon: toolbarIcon(BrowserIcons.copy),
             disabled: url === 'about:newtab',
-            onSelect: () => void navigator.clipboard.writeText(url),
+            onSelect: () => void writeClipboardText(url, { source: 'Browser URL' }),
           },
           {
             id: 'browser.clear-data',
@@ -985,7 +1074,7 @@ export function BrowserPanel(props: BrowserPanelProps) {
           {engineError ? (
             <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
               <BrowserIcons.clear size={32} />
-              <p className="max-w-md text-sm text-muted-foreground">
+              <p className="max-w-md text-sm break-words whitespace-pre-wrap text-muted-foreground">
                 {t('browser.engineFailed')}: {engineError}
               </p>
               <Button size="sm" variant="outline" onClick={() => window.location.reload()}>

@@ -115,6 +115,12 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     allowedRegions: ALL,
   },
   {
+    id: 'clipboard-button',
+    label: 'Clipboard history',
+    description: 'Open the clipboard history manager.',
+    allowedRegions: ALL,
+  },
+  {
     id: 'edit-layout-button',
     label: 'Edit layout button',
     description: 'Opens shell layout edit mode.',
@@ -128,8 +134,9 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
   },
   {
     id: 'file-tree',
-    label: 'File tree',
-    description: 'Project file browser tree.',
+    label: 'Sidebar section',
+    description:
+      'Sidebar lower section: Files / Source Control / GitHub / Outline / Search, switched from its header dropdown.',
     allowedRegions: ['sidebar'],
     defaultFlexGrow: 1,
     defaultFlexShrink: 1,
@@ -264,6 +271,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
           ? inst('omnibar', 'statusbar', { flexGrow: 1 })
           : inst('spacer', 'statusbar', { flexGrow: 1 }),
         inst('git-status', 'statusbar'),
+        inst('clipboard-button', 'statusbar'),
         ...(settingsButton === 'statusbar' ? [inst('settings-button', 'statusbar')] : []),
         ...(language === 'statusbar' ? [inst('language-menu', 'statusbar')] : []),
         ...(secondaryToggle === 'statusbar' ? [inst('secondary-panel-toggle', 'statusbar')] : []),
@@ -342,6 +350,17 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
       seenInstances.add(instance.instanceId);
       regions[region].push(instance);
     }
+  }
+  // Migration: layouts saved before the clipboard element existed may
+  // also lack the secondary-panel toggle (invisible button bug). If
+  // neither is placed anywhere, append both to the status bar. Removing
+  // just one later sticks; only removing both re-adds them.
+  const placed = new Set(
+    SHELL_REGIONS.flatMap(({ id }) => regions[id].map((instance) => instance.elementId)),
+  );
+  if (!placed.has('clipboard-button') && !placed.has('secondary-panel-toggle')) {
+    regions.statusbar.push(createShellInstance('clipboard-button', 'statusbar'));
+    regions.statusbar.push(createShellInstance('secondary-panel-toggle', 'statusbar'));
   }
   return { version: 1, regions };
 }

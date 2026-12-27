@@ -1,10 +1,31 @@
 import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';
 import { z } from 'zod';
+import { getStoredGitHubToken } from './github-auth';
 import { protectedProcedure, providerAccessToken } from './procedure';
 
-async function githubClient(headers: Headers): Promise<Octokit> {
-  const accessToken = await providerAccessToken(headers, 'github');
+/**
+ * Octokit client for the signed-in user. Prefers the Better Auth OAuth
+ * provider token when GitHub is linked that way; falls back to the
+ * encrypted token stored by the GitHub CLI device flow
+ * (src/server/github-auth.ts), which needs no OAuth app.
+ */
+async function githubClient(headers: Headers, userId: string): Promise<Octokit> {
+  let accessToken: string;
+  try {
+    accessToken = await providerAccessToken(headers, 'github');
+  } catch (error) {
+    const stored = await getStoredGitHubToken(userId);
+    if (!stored) {
+      throw new TRPCError({
+        code: 'PRECONDITION_FAILED',
+        message:
+          'GitHub is not connected. Use Connect GitHub (device code) or link GitHub from the account menu.',
+        cause: error,
+      });
+    }
+    accessToken = stored;
+  }
   return new Octokit({ auth: accessToken });
 }
 
@@ -41,7 +62,7 @@ const ownerRepoInput = z.object({
 /** GitHub procedures, spread into the integrations router. */
 export const githubProcedures = {
   githubViewer: protectedProcedure.query(async ({ ctx }) => {
-    const octokit = await githubClient(ctx.headers);
+    const octokit = await githubClient(ctx.headers, ctx.session.user.id);
     const { data } = await runGithub(() => octokit.rest.users.getAuthenticated());
     return {
       login: data.login,
@@ -52,7 +73,7 @@ export const githubProcedures = {
   }),
 
   githubRepos: protectedProcedure.query(async ({ ctx }) => {
-    const octokit = await githubClient(ctx.headers);
+    const octokit = await githubClient(ctx.headers, ctx.session.user.id);
     const { data } = await runGithub(() =>
       octokit.rest.repos.listForAuthenticatedUser({ per_page: 10, sort: 'updated' }),
     );
@@ -66,7 +87,7 @@ export const githubProcedures = {
   }),
 
   githubIssues: protectedProcedure.input(ownerRepoInput).query(async ({ ctx, input }) => {
-    const octokit = await githubClient(ctx.headers);
+    const octokit = await githubClient(ctx.headers, ctx.session.user.id);
     const { data } = await runGithub(() =>
       octokit.rest.issues.listForRepo({
         owner: input.owner,
@@ -91,7 +112,7 @@ export const githubProcedures = {
   }),
 
   githubPullRequests: protectedProcedure.input(ownerRepoInput).query(async ({ ctx, input }) => {
-    const octokit = await githubClient(ctx.headers);
+    const octokit = await githubClient(ctx.headers, ctx.session.user.id);
     const { data } = await runGithub(() =>
       octokit.rest.pulls.list({
         owner: input.owner,

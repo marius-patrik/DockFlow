@@ -65,7 +65,7 @@
               "value": "editor"
             },
             {
-              "label": "Mermaid",
+              "label": "Diagram",
               "value": "flow"
             },
             {
@@ -124,6 +124,35 @@
             {
               "label": "Hidden",
               "value": "hidden"
+            }
+          ],
+          "type": "select"
+        },
+        {
+          "default": "files",
+          "description": "View shown in the sidebar lower section. Switch it from the section header dropdown in the sidebar.",
+          "key": "general.sidebarSection",
+          "label": "Sidebar section",
+          "options": [
+            {
+              "label": "Files",
+              "value": "files"
+            },
+            {
+              "label": "Source Control",
+              "value": "source-control"
+            },
+            {
+              "label": "GitHub",
+              "value": "github"
+            },
+            {
+              "label": "Outline",
+              "value": "outline"
+            },
+            {
+              "label": "Search",
+              "value": "search"
             }
           ],
           "type": "select"
@@ -379,7 +408,7 @@
         },
         {
           "default": "pill",
-          "description": "How panel tabs look. Applies immediately.",
+          "description": "Shape of panel tabs only — how the active tab is marked is the highlight style below. Applies immediately.",
           "key": "appearance.tabStyle",
           "label": "Tab style",
           "options": [
@@ -396,12 +425,45 @@
               "value": "filled"
             },
             {
+              "label": "Flat",
+              "value": "flat"
+            }
+          ],
+          "type": "select"
+        },
+        {
+          "default": "fill",
+          "description": "How the active/selected item is marked everywhere: sidebar, tabs, settings nav, menus, lists, file tree and the command palette. Colour and thickness come from the Highlight theme variables. Applies immediately.",
+          "key": "appearance.highlightStyle",
+          "label": "Highlight style",
+          "options": [
+            {
+              "label": "Fill",
+              "value": "fill"
+            },
+            {
               "label": "Bottom line",
               "value": "bottom-line"
             },
             {
               "label": "Top line",
               "value": "top-line"
+            },
+            {
+              "label": "Side line",
+              "value": "side-line"
+            },
+            {
+              "label": "Border",
+              "value": "border"
+            },
+            {
+              "label": "Dot",
+              "value": "dot"
+            },
+            {
+              "label": "Glow",
+              "value": "glow"
             }
           ],
           "type": "select"
@@ -820,6 +882,50 @@
           "default": 30,
           "min": 0,
           "max": 600
+        }
+      ]
+    },
+    {
+      "id": "clipboard",
+      "title": "Clipboard",
+      "description": "Clipboard history, capture and persistence.",
+      "fields": [
+        {
+          "key": "clipboard.historySize",
+          "label": "History size",
+          "description": "Unpinned clipboard items kept. Pinned items are never pruned.",
+          "type": "number",
+          "default": 100,
+          "min": 0,
+          "max": 1000
+        },
+        {
+          "key": "clipboard.capture",
+          "label": "Capture copies and pastes",
+          "description": "Record copy/cut/paste in Dockflow into clipboard history. Password fields and keychain secrets are never captured.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "clipboard.persist",
+          "label": "Persist history",
+          "description": "Store clipboard history in this browser and sync it to your account. Off keeps it in memory for the session only.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "clipboard.clearOnLogout",
+          "label": "Clear on sign out",
+          "description": "Clear clipboard history (including pinned) when you sign out.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "clipboard.clearOnKeychainLock",
+          "label": "Clear when keychain locks",
+          "description": "Clear clipboard history (keeping pinned) when the keychain vault locks.",
+          "type": "boolean",
+          "default": false
         }
       ]
     },

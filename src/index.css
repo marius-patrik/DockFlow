@@ -378,7 +378,26 @@
   --main-foreground: var(--foreground);
   --main-border: var(--border);
   --main-radius: 0.75rem;
-  --main-inset: 0.25rem;
+  --main-inset: 4px;
+  /* The ONE shell gap, snapped to an even px value. Layout must use
+     --main-gap, never --main-inset directly: the gap is built from two
+     half-gap paddings, and a fractional inset (0.25rem = 3.5px at the
+     14px root font) makes the Dockview container fractional
+     (e.g. 933.5px tall). Dockview rounds its grid UP to integer px,
+     so the extra 0.5px is eaten from the right/bottom gaps only —
+     top/left measured 3.5px, bottom/right 3.0px. Even-px gap =>
+     integer half paddings => integer container => identical gaps. */
+  --main-gap: round(var(--main-inset), 2px);
+  /* THE shell spacing token. One source for every shell margin, gap and
+     padding: card perimeter gap, titlebar/statusbar padding + element
+     margins + sibling gaps, sidebar content margin, tab strip inset.
+     Documented multiples only: --tab-spacing = 1.5x (tab/menu inline
+     inset), menubar trigger gap = 0.5x. Density scales element HEIGHTS
+     (--density-control-height-sm etc.), never this token, so spacing
+     stays identical across densities and follows --main-inset alone.
+     Per-container ownership (single source, no stacking) is documented
+     in the "Shell spacing" block after the density section. */
+  --shell-spacing: var(--main-gap);
   --floating-radius: 0.75rem;
   --titlebar-background: var(--shell-background);
   --titlebar-foreground: var(--shell-foreground);
@@ -386,6 +405,27 @@
   --statusbar-foreground: var(--shell-foreground);
   --titlebar-height: 2.5rem;
   --statusbar-height: 2rem;
+  /* Chrome bar geometry, derived — never independent heights. Every
+     element placed in the titlebar/statusbar is exactly
+     --chrome-element-height tall (the small-control height, snapped to
+     integer px: 1.75rem = 24.5px at the 14px root font put elements at
+     fractional offsets with 1.75px margins in a 28px status bar, and
+     0.25px in compact, whose bar shrank with density while trigger-
+     wrapped buttons — data-slot overwritten by Base UI, so the density
+     button rules miss them — did not). Both bars are element height +
+     2 * --main-gap, so every chrome element sits centred with exactly
+     --main-gap above and below, matching the card perimeter gap on
+     every side including corners. The --titlebar-height /
+     --statusbar-height theme vars above are retained for the theme
+     editor's variable list but no longer size the bars; density and
+     --main-inset drive the height through this formula. Integer px
+     throughout also keeps the main area integer for Dockview (see
+     --main-gap). Element sizing rules: "Chrome bar element sizing"
+     block after the density section. */
+  --chrome-element-height: round(var(--density-control-height-sm, 1.75rem), 1px);
+  --chrome-bar-height: calc(var(--chrome-element-height) + 2 * var(--shell-spacing));
+  --titlebar-height-px: var(--chrome-bar-height);
+  --statusbar-height-px: var(--chrome-bar-height);
   --tab-background: var(--muted);
   --tab-foreground: var(--muted-foreground);
   --tab-active-background: var(--background);
@@ -400,6 +440,12 @@
   --group-control-close-hover-background: var(--destructive);
   --group-control-close-hover-foreground: var(--destructive-foreground);
   --tabbar-height: 2.25rem;
+  /* ONE uniform inline spacing inside every tab, every style/display
+     mode/density: edge→icon = icon→text = text→close = close→edge.
+     Pill subtracts its 1px border from the padding (see pill rule).
+     1.5x --shell-spacing (6px at the default 4px gap): the one
+     documented multiple, shared with sidebar menu/label inline inset. */
+  --tab-spacing: calc(var(--shell-spacing) * 1.5);
   --tabbar-control-size: 1.75rem;
   --tabbar-control-icon-size: 1rem;
   --tabbar-control-gap: 0.25rem;
@@ -506,7 +552,11 @@ body {
   --dv-inactivegroup-visiblepanel-tab-color: var(--tab-active-foreground);
   --dv-inactivegroup-hiddenpanel-tab-color: var(--tab-foreground);
   --dv-tab-divider-color: var(--tab-border);
-  --dv-separator-border: var(--border);
+  /* No 1px separator line: Dockview paints it on the second view's
+     edge (boundary..boundary+1px), i.e. offset from the centre of the
+     --main-inset gap every sash sits in. The gap + card borders are
+     the separation; the sash accent line is the only drag line. */
+  --dv-separator-border: transparent;
   --dv-paneview-header-border-color: var(--border);
   --dv-tabs-and-actions-container-height: var(--tabbar-height);
   --dv-drag-over-background-color: var(--accent);
@@ -517,7 +567,11 @@ body {
   --dv-border-radius: var(--radius);
   --dv-tab-border-radius: calc(var(--radius) - 4px);
   --dv-sash-color: transparent;
-  --dv-active-sash-color: var(--ring);
+  /* Accent dragline on hover/drag only; Dockview's default 0.5s
+     transition-delay made the line feel absent, so no delay. */
+  --dv-active-sash-color: var(--primary);
+  --dv-active-sash-transition-delay: 0s;
+  --dv-active-sash-transition-duration: 0.12s;
   --dv-icon-hover-background-color: var(--group-control-hover-background);
 }
 
@@ -554,9 +608,43 @@ html[data-floating-corners="straight"] .dv-resize-container > .dv-grid-view {
 .dockview-theme-light .dv-tabs-and-actions-container {
   align-items: stretch;
 }
+/* The header is ONE row, always: layout controls must never wrap onto a
+   second row under the tab bar in a narrow group. Dockview's slots are
+   flex items with the default shrink/min-width:auto, so in a narrow
+   group the actions slot could be squeezed below the controls' width
+   and the control row wrapped. Pin every slot: tab strip (scrollable)
+   and void shrink first (min-width:0), action slots never shrink and
+   never wrap. Pinned-row mode is Dockview's intentional two-row layout
+   and keeps its wrap. Vertical headers (flex-direction:column) are
+   unaffected beyond the same no-wrap/no-shrink guarantees. */
+.dockview-theme-dark .dv-tabs-and-actions-container:not(.dv-tabs-and-actions-container--pinned-row),
+.dockview-theme-light
+  .dv-tabs-and-actions-container:not(.dv-tabs-and-actions-container--pinned-row) {
+  flex-wrap: nowrap;
+}
+.dockview-theme-dark .dv-tabs-and-actions-container .dv-scrollable,
+.dockview-theme-light .dv-tabs-and-actions-container .dv-scrollable {
+  min-width: 0;
+  min-height: 0;
+  flex-shrink: 1;
+}
+.dockview-theme-dark .dv-tabs-and-actions-container .dv-void-container,
+.dockview-theme-light .dv-tabs-and-actions-container .dv-void-container {
+  min-width: 0;
+  min-height: 0;
+}
 .dockview-theme-dark .dv-tabs-and-actions-container .dv-tabs-container,
 .dockview-theme-light .dv-tabs-and-actions-container .dv-tabs-container {
   align-items: stretch;
+  min-width: 0;
+}
+.dockview-theme-dark
+  .dv-tabs-and-actions-container
+  .dv-tabs-container:not(.dv-tabs-container--wrap),
+.dockview-theme-light
+  .dv-tabs-and-actions-container
+  .dv-tabs-container:not(.dv-tabs-container--wrap) {
+  flex-wrap: nowrap;
 }
 .dockview-theme-dark .dv-tabs-and-actions-container .dv-tab,
 .dockview-theme-light .dv-tabs-and-actions-container .dv-tab {
@@ -570,6 +658,13 @@ html[data-floating-corners="straight"] .dv-resize-container > .dv-grid-view {
   height: 100%;
   align-items: center;
   align-self: stretch;
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+}
+.dockview-theme-dark .dv-tabs-and-actions-container .dv-pre-actions-container,
+.dockview-theme-light .dv-tabs-and-actions-container .dv-pre-actions-container {
+  flex-shrink: 0;
+  flex-wrap: nowrap;
 }
 /* Left header-actions slot (appearance.tabPlusAlignment: after-tabs):
    Dockview renders it between the tab strip and the void area, so the
@@ -582,11 +677,84 @@ html[data-floating-corners="straight"] .dv-resize-container > .dv-grid-view {
   align-items: center;
   align-self: stretch;
   flex-shrink: 0;
+  flex-wrap: nowrap;
 }
 /* Pill tabs already carry trailing padding-inline (the inter-tab gap) on
    the tab strip, so the after-tabs "+" needs no extra left margin there. */
-html[data-tab-style="pill"] .tab-plus-after-tabs {
+html[data-tab-style] .tab-plus-after-tabs {
   margin-left: 0;
+}
+
+/* Split dragline (Dockview sash): invisible at rest (--dv-sash-color:
+   transparent), a 2px accent line on hover / drag (:active) /
+   keyboard focus, generous hit area via the ::before extender
+   (±12px = 28px total, wider than Dockview's ±10px).
+   Centring, verified against dockview-core's Splitview.layoutViews:
+   sash inline position = boundary − sashWidth/2 + margin/2 with
+   sashWidth hard-coded 4 and theme margin 0 (themeDark/themeLight
+   carry no gap), so the 4px sash box is boundary−2px..boundary+2px
+   and its centre IS the view boundary — no half-width compensation
+   needed or wanted. Every group card is inset half --main-inset
+   from its view box (uniform-gap section below), so the visible gap
+   is boundary−inset/2..boundary+inset/2 for main↔secondary AND
+   split groups, and the gradient's 2px line (sash 1px..3px) is
+   centred in that gap in both orientations. The gradient (not
+   background-color) keeps the visible line 2px while the hit box
+   stays 4px + extender; specificity (0,7,0) beats Dockview's hover
+   background-color rule (0,5,0), which would paint the full 4px. */
+.dockview-theme-dark
+  .dv-split-view-container.dv-horizontal
+  > .dv-sash-container
+  > .dv-sash:not(.dv-disabled):is(:hover, :active, :focus-visible),
+.dockview-theme-light
+  .dv-split-view-container.dv-horizontal
+  > .dv-sash-container
+  > .dv-sash:not(.dv-disabled):is(:hover, :active, :focus-visible) {
+  background: linear-gradient(
+    to right,
+    transparent calc(50% - 1px),
+    var(--dv-active-sash-color) calc(50% - 1px),
+    var(--dv-active-sash-color) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+.dockview-theme-dark
+  .dv-split-view-container.dv-vertical
+  > .dv-sash-container
+  > .dv-sash:not(.dv-disabled):is(:hover, :active, :focus-visible),
+.dockview-theme-light
+  .dv-split-view-container.dv-vertical
+  > .dv-sash-container
+  > .dv-sash:not(.dv-disabled):is(:hover, :active, :focus-visible) {
+  background: linear-gradient(
+    to bottom,
+    transparent calc(50% - 1px),
+    var(--dv-active-sash-color) calc(50% - 1px),
+    var(--dv-active-sash-color) calc(50% + 1px),
+    transparent calc(50% + 1px)
+  );
+}
+.dockview-theme-dark
+  .dv-split-view-container.dv-horizontal
+  > .dv-sash-container
+  > .dv-sash:not(.dv-disabled)::before,
+.dockview-theme-light
+  .dv-split-view-container.dv-horizontal
+  > .dv-sash-container
+  > .dv-sash:not(.dv-disabled)::before {
+  left: -12px;
+  right: -12px;
+}
+.dockview-theme-dark
+  .dv-split-view-container.dv-vertical
+  > .dv-sash-container
+  > .dv-sash:not(.dv-disabled)::before,
+.dockview-theme-light
+  .dv-split-view-container.dv-vertical
+  > .dv-sash-container
+  > .dv-sash:not(.dv-disabled)::before {
+  top: -12px;
+  bottom: -12px;
 }
 
 /* react-diff-view dark theme (word-level diff in the Git panel) */
@@ -881,19 +1049,19 @@ html[data-density="spacious"] {
 }
 
 /* --- Sidebar rows ---------------------------------------------------------- */
-[data-slot="sidebar-menu-button"][data-size="default"],
+[data-sidebar="menu-button"][data-size="default"],
 [data-slot="sidebar-group-label"],
 [data-slot="sidebar-menu-skeleton"] {
   height: var(--density-row-height);
 }
-[data-slot="sidebar-menu-button"][data-size="sm"],
+[data-sidebar="menu-button"][data-size="sm"],
 [data-slot="sidebar-menu-sub-button"] {
   height: var(--density-row-height-sm);
 }
-[data-slot="sidebar-menu-button"][data-size="lg"] {
+[data-sidebar="menu-button"][data-size="lg"] {
   height: var(--density-row-height-lg);
 }
-[data-slot="sidebar-menu-button"] {
+[data-sidebar="menu-button"] {
   padding-block: var(--density-pad-y);
   gap: var(--density-gap);
 }
@@ -927,17 +1095,65 @@ html[data-density="spacious"] {
    first child (icon/avatar) centred — the old p-2! + overflow-clip model
    only centred a first child that was exactly 16px (or a 32px avatar in
    the lg p-0! variant) and let gap+label overflow invisibly. */
+/* Rail width floor: the theme editor can shrink --sidebar-width-icon to
+   2.5rem, narrower than the 32px button + 8px insets below, which pushed
+   icons off-centre and clipped them. The rail never goes under 3rem. */
+[data-collapsible="icon"] [data-slot="sidebar-container"],
+[data-collapsible="icon"] [data-slot="sidebar-gap"] {
+  width: max(var(--sidebar-width-icon), 3rem);
+}
+/* AppSidebar's column: own the collapsed inset here instead of relying on
+   the group-data px-2 utility alone. */
+[data-collapsible="icon"] [data-sidebar-column] {
+  padding-inline: 0.5rem;
+}
+/* Shell-layout wrappers carry inline instance padding/align; collapsed,
+   neither may offset the rail column. */
+[data-collapsible="icon"] [data-shell-element] {
+  padding-inline: 0 !important;
+}
+[data-collapsible="icon"] [data-shell-element] > div {
+  align-items: center;
+  width: 100%;
+}
 [data-collapsible="icon"] [data-slot="sidebar-group"],
 [data-collapsible="icon"] [data-slot="sidebar-header"],
 [data-collapsible="icon"] [data-slot="sidebar-footer"] {
   padding: 0;
+  width: 100%;
 }
-[data-collapsible="icon"] [data-slot="sidebar-menu-button"] {
+[data-collapsible="icon"] [data-slot="sidebar-menu"] {
+  width: 100%;
+  align-items: center;
+}
+[data-collapsible="icon"] [data-sidebar="menu-item"] {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+}
+/* NOTE: match on data-sidebar, not data-slot — Base UI trigger wrappers
+   (context menu on pinned items, dropdown on language/account) overwrite
+   data-slot with their own trigger slot, which is exactly how pinned
+   labels ended up clipped to single letters with icons hugging the edge
+   while plain menu buttons centred correctly. Geometry is stated here in
+   full (not just via the size-8!/p-0! utilities) so density heights and
+   caller h-* classes cannot stretch the row. */
+[data-collapsible="icon"] [data-sidebar="menu-button"] {
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  flex: none;
+  padding: 0;
   margin-inline: auto;
   justify-content: center;
   gap: 0;
 }
-[data-collapsible="icon"] [data-slot="sidebar-menu-button"] > :not(:first-child) {
+[data-collapsible="icon"] [data-sidebar="menu-button"] > :not(:first-child) {
+  display: none;
+}
+/* Badges (git count / open dot) have no room in the rail; the tooltip
+   and active state carry the information instead. */
+[data-collapsible="icon"] [data-sidebar="menu-badge"] {
   display: none;
 }
 /* Toggle/trigger placed inside the collapsed rail (in a bar it has no
@@ -945,14 +1161,46 @@ html[data-density="spacious"] {
 [data-collapsible="icon"] [data-slot="sidebar-trigger"] {
   margin-inline: auto;
 }
-/* Group labels collapse to exactly nothing: the -mt-6/-mt-8 utilities
-   assumed h-6/h-8, but the density row height above (28/32/38px) broke
-   that pairing and left a phantom offset above the pinned list. */
+/* Group labels ("Pinned", "Files") are removed, not clipped: the old
+   height-0/opacity/-mt model left text in layout and broke whenever the
+   density row height diverged from the assumed h-6/h-8. */
 [data-collapsible="icon"] [data-slot="sidebar-group-label"] {
-  height: 0;
-  margin-top: 0;
-  padding-block: 0;
-  overflow: hidden;
+  display: none;
+}
+/* Text-bearing elements that are not menu buttons have no icon-only form:
+   remove them from the rail entirely (ShellLayout already unmounts most
+   when collapsed; this also covers shell edit mode and any future
+   COLLAPSED_VISIBLE change). File tree included — no clipped filenames. */
+[data-collapsible="icon"] [data-shell-element="file-tree"],
+[data-collapsible="icon"] [data-shell-element="git-status"],
+[data-collapsible="icon"] [data-shell-element="db-health"],
+[data-collapsible="icon"] [data-shell-element="clock"],
+[data-collapsible="icon"] [data-shell-element="label"],
+[data-collapsible="icon"] [data-shell-element="panel-status"],
+[data-collapsible="icon"] [data-shell-element="active-panel"],
+[data-collapsible="icon"] [data-shell-element="menubar"],
+[data-collapsible="icon"] [data-shell-element="location-switcher"] {
+  display: none;
+}
+/* Plain-button elements placed in the sidebar (clipboard) and icon rows
+   (toolbar actions): same 32px centred geometry, label span removed. */
+[data-collapsible="icon"] [data-shell-element="clipboard-button"] button,
+[data-collapsible="icon"] [data-shell-element="toolbar-actions"] button {
+  width: 2rem;
+  height: 2rem;
+  min-width: 2rem;
+  flex: none;
+  padding: 0;
+  margin-inline: auto;
+  justify-content: center;
+  gap: 0;
+}
+[data-collapsible="icon"] [data-shell-element="clipboard-button"] button > :not(:first-child) {
+  display: none;
+}
+[data-collapsible="icon"] [data-shell-element="toolbar-actions"] > div > div {
+  justify-content: center;
+  flex-wrap: nowrap;
 }
 [data-collapsible="icon"] [data-slot="sidebar-menu-skeleton"] {
   width: 2rem;
@@ -1110,6 +1358,183 @@ html[data-density="spacious"] {
 [data-slot="menubar"] {
   height: var(--density-control-height);
 }
+
+/* --- Shell spacing: one token, one owner per container -------------------
+   --shell-spacing (= --main-gap) governs all shell spacing. Ownership,
+   so nothing stacks (the old sidebar was column pad 3.5px + group pad
+   7px = 10.5px content margin, bars were px-2/px-3 + gap-2/gap-3):
+   - Main card: <main> half-gap padding + group half-gap padding = 1x
+     perimeter gap (split only so Dockview sashes centre in the gap;
+     uniform-gap block below). No margins anywhere in that chain.
+   - Titlebar/statusbar: container padding-inline 1x (TitleBar/
+     AppFooter), region flex gap 1x between siblings only, bar height
+     element + 2x (derived at :root), elements centred, no element
+     margins (multiline omnibar mt/mb removed for the same reason).
+   - Sidebar: column padding 1x is the ONLY content margin; group/
+     header/footer padding zeroed below, region flex gap 1x between
+     elements. Menu/label inline inset 1.5x (= --tab-spacing).
+   - Tab strip (pill/flat): container padding-inline + gap 1x, pill
+     height = chrome element height, tab bar = element + 2x; inside a
+     tab, --tab-spacing (1.5x) is padding-inline AND flex gap.
+   - Omnibar pill: padding-inline (1x - 1px border) and flex gap 1x;
+     chip/badge/submit height element - 2x, so their margins are 1x on
+     every side. No margins on chip, input or badge.
+   - Shell-element wrappers: no margin/padding by default; per-instance
+     padding/align from layout edit mode is explicit user config (inline
+     style, still wins) and counts inside the fixed element height.
+   Exceptions by design: molded/filled tab styles (attached tabs,
+   1px divider gap), content-level padding inside panels/file tree. */
+/* --- Chrome bar element sizing (titlebar + statusbar) ---------------------
+   Bar height is derived at :root (--chrome-bar-height = element height +
+   2 * --main-gap); this block makes the premise true: every element
+   wrapper in a bar is exactly --chrome-element-height tall and centred,
+   so its outer margins are --main-gap top and bottom — the same value
+   as the card perimeter gap, corners included. Controls that paint a
+   surface (buttons, menubar + triggers, omnibar pill) fill that height;
+   text-only elements (git status, clock, label) centre inside it.
+   Selectors key on the region + height class, not data-slot="button":
+   Base UI trigger wrappers (Tip, popover/menu triggers) overwrite
+   data-slot, which is why bar buttons never density-scaled and nearly
+   touched the bar edges in compact. Sidebar region is untouched
+   (collapsed-rail centering above owns it). Explicit per-instance
+   align/padding from shell-layout edit mode is inline style and still
+   wins over these defaults. */
+[data-shell-region="titlebar"],
+[data-shell-region="statusbar"] {
+  align-items: center;
+}
+[data-shell-region="titlebar"] > [data-shell-element],
+[data-shell-region="statusbar"] > [data-shell-element] {
+  height: var(--chrome-element-height);
+  align-self: center;
+  align-items: center;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: shell spacing geometry; no cascade conflict with earlier rules */
+[data-shell-region="titlebar"] > [data-shell-element] > div,
+[data-shell-region="statusbar"] > [data-shell-element] > div {
+  height: 100%;
+  align-items: center;
+}
+[data-shell-region="titlebar"] button[class~="h-6"],
+[data-shell-region="titlebar"] button[class~="h-7"],
+[data-shell-region="titlebar"] button[class~="h-8"],
+[data-shell-region="statusbar"] button[class~="h-6"],
+[data-shell-region="statusbar"] button[class~="h-7"],
+[data-shell-region="statusbar"] button[class~="h-8"] {
+  height: var(--chrome-element-height);
+}
+[data-shell-region="titlebar"] button[class~="size-6"],
+[data-shell-region="titlebar"] button[class~="size-7"],
+[data-shell-region="titlebar"] button[class~="size-8"],
+[data-shell-region="statusbar"] button[class~="size-6"],
+[data-shell-region="statusbar"] button[class~="size-7"],
+[data-shell-region="statusbar"] button[class~="size-8"] {
+  width: var(--chrome-element-height);
+  height: var(--chrome-element-height);
+}
+/* Menubar container was --density-control-height (28px comfortable)
+   with 21.5px triggers inside: neither margin matched the gap.
+   Container and triggers now fill the element height. */
+[data-shell-region="titlebar"] [data-slot="menubar"],
+[data-shell-region="statusbar"] [data-slot="menubar"] {
+  height: var(--chrome-element-height);
+}
+[data-shell-region="titlebar"] [data-slot="menubar-trigger"],
+[data-shell-region="statusbar"] [data-slot="menubar-trigger"] {
+  height: var(--chrome-element-height);
+}
+/* Omnibar pill (h-6 statusbar / h-7 header utilities): min-height, not
+   height, so a multiline (chat) bar can still grow past the element
+   height and overlay symmetrically instead of pushing the layout. */
+[data-shell-region="titlebar"] [data-shell-element="omnibar"] > div > div,
+[data-shell-region="statusbar"] [data-shell-element="omnibar"] > div > div {
+  min-height: var(--chrome-element-height);
+}
+
+/* Menubar insets on the token: trigger text inset 1.5x (aligns tab and
+   sidebar menu insets), trigger-to-trigger gap 0.5x. */
+[data-shell-region="titlebar"] [data-slot="menubar"],
+[data-shell-region="statusbar"] [data-slot="menubar"] {
+  gap: calc(var(--shell-spacing) / 2);
+}
+[data-shell-region="titlebar"] [data-slot="menubar-trigger"],
+[data-shell-region="statusbar"] [data-slot="menubar-trigger"] {
+  padding-inline: calc(var(--shell-spacing) * 1.5);
+}
+
+/* Omnibar internals, single-source: pill padding-inline is 1x minus its
+   1px border and flex gap is 1x, so chip (left), input and Cmd+K badge
+   (right) are separated by exactly 1x and chip/badge sit 1x from the
+   pill's outer edge on every side (their height is element - 2x).
+   Previously px-1.5/gap-1.5 (5.25px at the 14px root) stacked with
+   h-5 chip/badge (17.5px) in a 21px pill: badge margins 5.25px sides,
+   1.75px top/bottom. Applies in every shell region (sidebar pill gets
+   the same element height); the floating omnibar is not a shell
+   element and keeps its own capsule geometry. */
+/* biome-ignore lint/style/noDescendingSpecificity: shell spacing geometry; no cascade conflict with earlier rules */
+[data-shell-element="omnibar"] > div > div {
+  min-height: var(--chrome-element-height);
+  padding-inline: calc(var(--shell-spacing) - 1px);
+  padding-block: 0;
+  gap: var(--shell-spacing);
+}
+/* Chip only (h-5): the global-mode flex button is also a direct child
+   and must carry NO padding, or it stacks on the pill padding and the
+   badge margin doubles (measured 8px right vs 4px elsewhere). */
+[data-shell-element="omnibar"] > div > div > button[class~="h-5"] {
+  height: calc(var(--chrome-element-height) - 2 * var(--shell-spacing));
+  padding-inline: var(--shell-spacing);
+  gap: var(--shell-spacing);
+}
+[data-shell-element="omnibar"] > div > div > button[class~="size-5"] {
+  width: calc(var(--chrome-element-height) - 2 * var(--shell-spacing));
+  height: calc(var(--chrome-element-height) - 2 * var(--shell-spacing));
+  padding-inline: 0;
+}
+[data-shell-element="omnibar"] [data-slot="kbd"] {
+  height: calc(var(--chrome-element-height) - 2 * var(--shell-spacing));
+  min-width: calc(var(--chrome-element-height) - 2 * var(--shell-spacing));
+  padding-inline: var(--shell-spacing);
+}
+
+/* Sidebar: column padding (1x) is the only content margin. The density
+   group padding (7px comfortable) stacked on the column's 3.5px for a
+   10.5px margin that matched nothing else; groups now pad 0 and the
+   region flex gap (1x) is the only separation between elements.
+   Content margin therefore equals the card gap and the bar element
+   margins on both sides, whichever side the sidebar is on. */
+/* biome-ignore lint/style/noDescendingSpecificity: shell spacing geometry; no cascade conflict with earlier rules */
+[data-sidebar-column] {
+  padding: var(--shell-spacing);
+}
+[data-shell-region="sidebar"] {
+  gap: var(--shell-spacing);
+}
+[data-shell-region="sidebar"] [data-slot="sidebar-group"],
+[data-shell-region="sidebar"] [data-slot="sidebar-header"],
+[data-shell-region="sidebar"] [data-slot="sidebar-footer"] {
+  padding: 0;
+}
+[data-shell-region="sidebar"] [data-sidebar="menu-button"],
+[data-shell-region="sidebar"] [data-slot="sidebar-group-label"] {
+  padding-inline: calc(var(--shell-spacing) * 1.5);
+}
+/* Collapsed rail: same 1x margin. Rail width is derived (2rem button +
+   2x spacing) instead of --sidebar-width-icon (3rem = 42px at the 14px
+   root, leaving 7px margins around the 28px button — the collapsed
+   block's 48px/8px arithmetic assumed a 16px root). Column padding is
+   the spacing token; button padding re-zeroed after the menu-button
+   inset above. Centering contract otherwise unchanged. */
+[data-collapsible="icon"] [data-slot="sidebar-container"],
+[data-collapsible="icon"] [data-slot="sidebar-gap"] {
+  width: calc(2rem + 2 * var(--shell-spacing));
+}
+[data-collapsible="icon"] [data-sidebar-column] {
+  padding-inline: var(--shell-spacing);
+}
+[data-collapsible="icon"] [data-sidebar="menu-button"] {
+  padding: 0;
+}
 [data-slot="tabs-trigger"] {
   gap: calc(var(--density-gap) * 0.75);
 }
@@ -1130,6 +1555,28 @@ html[data-density="spacious"] {
 }
 [data-slot="badge"] {
   height: calc(var(--density-control-height) * 0.625);
+}
+
+/* --- Dialog buttons with wrapping labels -----------------------------------
+   Button is whitespace-nowrap + shrink-0 at a fixed density height, so a
+   long label inside a dialog used to spill past the dialog edge (the
+   grid column blew out to the label's min-content). Dialog primitives
+   now cap the column (minmax(0,1fr)) and let footer buttons shrink/wrap;
+   this block lets a wrapped label grow the button instead of overflowing
+   its fixed height. It must be unlayered and after the density button
+   rules above: those set `height` unlayered, so a layered h-auto utility
+   could never win. Single-line buttons keep the exact density height
+   (padding-block reconstructs it around the 1.25rem line box).
+   Opt-in outside footers via the whitespace-normal utility. */
+[data-slot="dialog-footer"] [data-slot="button"],
+[data-slot="alert-dialog-footer"] [data-slot="button"],
+[data-slot="button"][class~="whitespace-normal"] {
+  height: auto;
+  min-height: var(--density-control-height, 2rem);
+  padding-block: calc((var(--density-control-height, 2rem) - 1.25rem) / 2);
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* ==========================================================================
@@ -1163,37 +1610,34 @@ html {
     color: var(--dockflow-accent-hover);
   }
 }
-/* Active sidebar/pinned item gets an accent bar on top of its tint. */
-[data-slot="sidebar-menu-button"][data-active] {
-  box-shadow: inset 2px 0 0 var(--sidebar-primary);
-}
-/* Command palette selection uses the accent tint, like menus do. */
-[data-slot="command-item"][data-selected="true"] {
-  background-color: var(--accent);
-  color: var(--accent-foreground);
-}
-/* shadcn line-variant tab indicator follows the accent. */
-[data-slot="tabs-trigger"][data-active]::after {
-  background-color: var(--primary);
-}
+/* Active/selected indication (sidebar, command palette, tabs, menus, …)
+   is NOT styled here any more: appearance.highlightStyle owns it for the
+   whole UI — see the Highlight style section at the end of this file.
+   (The old hard-coded sidebar accent bar lived here.) */
 
 /* ==========================================================================
-   Tab style (appearance.tabStyle: molded | filled | pill | bottom-line |
-   top-line; default pill). Live via html[data-tab-style] set in
-   lib/settings.ts. Colours come from the tab theme vars blended with
-   --primary, so the accent setting (or an explicit --primary / tab-var
-   theme override) drives the active state in every style. Geometry uses
-   the density vars, so density and tab style compose. Floating groups live
+   Tab style (appearance.tabStyle: molded | filled | pill | flat;
+   default pill) is tab SHAPE only. How the active tab is marked is
+   appearance.highlightStyle (Highlight style section at the end of
+   this file), which also restyles the pill/filled active fill. Live
+   via html[data-tab-style] set in lib/settings.ts; legacy stored
+   'bottom-line'/'top-line' values migrate to flat + that highlight
+   style in lib/settings.ts mergeWithDefaults. Geometry uses the
+   density vars, so density and tab style compose. Floating groups live
    under the same .dockview-theme-* root and inherit all of this.
    ========================================================================== */
 /* Shared geometry (every style, every state): Dockview's own .dv-tab
    padding (0.25rem/0.5rem) used to stack with the tab renderer's inner
    pl-2.5/pr-1, so tabs were lopsided. Now .dv-tab carries no padding,
-   margin or shadow and the inner row owns the geometry: SYMMETRIC
-   inline padding (density tab pad + 2px, identical left and right in
-   every state), one gap (--density-tab-gap, the same value as the
-   inter-tab gap), icon slot 14px, label 13px/1, close slot 16px, all
-   on one align-items: center line. State rules below may only change
+   margin or shadow and the inner row owns the geometry: ONE uniform
+   inline spacing, --tab-spacing (6px), for edge→icon, icon→text,
+   text→close and close→edge — padding-inline and flex gap are the
+   same value, in every style, display mode (icon / icon-text / text)
+   and density. Icon slot 14px (= glyph), label 13px/1, close slot
+   12px (= glyph, so the measured gaps are to the glyph itself, not
+   to a wider slot), all on one align-items: center line. The pill
+   style's 1px border is subtracted from its padding-inline so the
+   outer-edge measurement stays 6px there too. State rules below may only change
    colours — never height/radius/border-width/padding/gap — so a tab
    cannot resize on hover, activate, focus or group focus change.
    (Dockview's `.dv-tab { transition: none !important }` also applies,
@@ -1211,16 +1655,23 @@ html {
   font-weight: 400;
   line-height: 1;
 }
-.dv-tab > div {
+/* Target the tab's own flex row, NOT .dv-tab > div: Dockview-React
+   wraps tab content in .dv-react-part (h/w 100%), so the child
+   selector styled the wrapper and the icon-label gap/padding never
+   reached the row (icon touching label). gap == padding-inline ==
+   --tab-spacing, so all four inline gaps measure identically;
+   unlayered, so it beats Dockview's defaults (its .dv-tab padding
+   0.25rem/0.5rem is zeroed above at (0,2,0) vs Dockview's (0,1,0);
+   vertical headers' 0.5rem/0.25rem likewise) and the gap-1.5
+   utility fallback in DockviewTab. */
+.dv-tab .dockflow-tab-content {
   box-sizing: border-box;
   height: 100%;
   align-items: center;
-  /* Icon-label / label-close gap is wider than the inter-tab gap so the
-     icon doesn't crowd the text; padding stays symmetric left/right. */
-  gap: calc(var(--density-tab-gap) + 0.1875rem);
-  padding-inline: calc(var(--density-tab-pad-x) + 0.1875rem);
+  gap: var(--tab-spacing);
+  padding-inline: var(--tab-spacing);
 }
-.dv-tab > div > span {
+.dv-tab .dockflow-tab-content > span {
   line-height: 1;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict */
@@ -1253,10 +1704,13 @@ html {
   outline-offset: -2px;
   border-radius: inherit;
 }
-/* Close button: fixed 16px circle in every style/density/state (the
-   slot in DockviewTab is size-4), 12px glyph centred, hover disc from
-   currentColor so it reads on pill, filled and molded surfaces alike.
-   Dirty tabs swap the button for a dot in the SAME 16px slot. That
+/* Close button: fixed 12px circle in every style/density/state (the
+   slot in DockviewTab is size-3), exactly the 12px glyph, so the
+   uniform --tab-spacing gaps measure to the glyph edge itself (a
+   16px slot centred the glyph 2px inside, making text→close and
+   close→edge 2px wider than edge→icon and icon→text). Hover disc
+   from currentColor so it reads on pill, filled and molded alike.
+   Dirty tabs swap the button for a dot in the SAME 12px slot. That
    swap must live here, not in Tailwind classes: this unlayered
    `display: flex` beats layered utilities, so the old
    `hidden group-hover/tab:block` on the button never hid it — dirty
@@ -1268,8 +1722,8 @@ html {
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  width: 1rem;
-  height: 1rem;
+  width: 0.75rem;
+  height: 0.75rem;
   margin: 0;
   padding: 0;
   border: none;
@@ -1302,7 +1756,7 @@ html {
 .dv-tab-ghost-drag::after {
   border-radius: inherit;
 }
-/* Dirty dot (DockviewTab: [data-dirty-dot] span). Same 16px slot as
+/* Dirty dot (DockviewTab: [data-dirty-dot] span). Same 12px slot as
    the close button it swaps with on hover, dot centred in it,
    coloured from the theme var. */
 .dv-tab [class~="bg-foreground/70"] {
@@ -1317,8 +1771,7 @@ html {
    / on the pill edge as a stray vertical line, so it goes. */
 html[data-tab-style="pill"] .dv-tabs-container .dv-tab:not(:first-child)::before,
 html[data-tab-style="filled"] .dv-tabs-container .dv-tab:not(:first-child)::before,
-html[data-tab-style="bottom-line"] .dv-tabs-container .dv-tab:not(:first-child)::before,
-html[data-tab-style="top-line"] .dv-tabs-container .dv-tab:not(:first-child)::before {
+html[data-tab-style="flat"] .dv-tabs-container .dv-tab:not(:first-child)::before {
   display: none;
 }
 
@@ -1348,8 +1801,17 @@ html[data-tab-style="filled"] .dockview-theme-light {
   );
   --dv-inactivegroup-visiblepanel-tab-color: var(--tab-active-foreground);
 }
+/* biome-ignore lint/style/noDescendingSpecificity: mutually exclusive tab-style/secondary-location selectors; no cascade conflict */
 html[data-tab-style="filled"] .dv-tabs-and-actions-container .dv-tabs-container {
-  gap: 1px;
+  align-items: center;
+  gap: var(--shell-spacing);
+  padding-inline: calc(var(--shell-spacing) - var(--border-width));
+}
+/* biome-ignore lint/style/noDescendingSpecificity: mutually exclusive tab-style selectors; no cascade conflict */
+html[data-tab-style="molded"] .dv-tabs-and-actions-container .dv-tabs-container {
+  align-items: center;
+  gap: var(--shell-spacing);
+  padding-inline: calc(var(--shell-spacing) - var(--border-width));
 }
 /* biome-ignore lint/style/noDescendingSpecificity: tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict */
 html[data-tab-style="filled"] .dv-tab {
@@ -1373,100 +1835,51 @@ html[data-tab-style="filled"]
   background-color: var(--primary-foreground);
 }
 
-/* Pill (default): every tab is the SAME capsule in every state —
-   active, inactive, hover, focused group, unfocused group, dragging.
-   One geometry rule below lists all states and sets height, radius,
-   border width, padding, margin and shadow exactly once; state rules
-   after it change COLOUR ONLY (background tint + border colour).
-   All tints mix over `transparent`, i.e. over the one tab-bar surface,
-   so active/inactive/hover are the same surface family at different
-   strengths. (Before, the active tint mixed over --tab-active-
-   background — near-black in dark mode — while inactive mixed over
-   the lighter tab bar, so the active pill read as a dark hole and
-   inactive pills as raised chips: same box, different material.)
+/* Pill (default): every tab is the SAME box in every state — active,
+   inactive, hover, focused group, unfocused group, dragging. One
+   geometry rule below sets height, radius (var(--radius), matching
+   buttons — not a full capsule), border width, padding, margin and
+   shadow exactly once; state rules after it change COLOUR ONLY.
+   Colours are the solid button variables: active = --primary /
+   --primary-foreground (the default Button colours; light-theme
+   --primary is oklch(0.205 0 0), near-black by design, and follows
+   the accent setting), inactive + layout controls = --secondary /
+   --secondary-foreground (the secondary Button colours).
    The "+" and layout controls take the identical height, radius,
    1px border, padding and gap, so the whole bar is one size language.
    (An explicit theme-editor override of the --tabbar-control-* vars
    is inline on <html> and still wins over the var defaults here; the
    geometry rules below read --tab-pill-height directly.) */
-html[data-tab-style="filled"] .dv-tabs-container .dv-tab:not(:first-child)::before,
-html[data-tab-style="bottom-line"] .dv-tabs-container .dv-tab:not(:first-child)::before,
-html[data-tab-style="top-line"] .dv-tabs-container .dv-tab:not(:first-child)::before {
-  display: none;
+/* Shared tab geometry for EVERY style (pill/molded/filled/flat): tab
+   bar = chrome bar height, tab/control = element height, margins and
+   tab-to-tab gap = --shell-spacing, internal gaps --tab-spacing.
+   Styles differ in paint/radius only — previously molded/filled/flat
+   were full-height in a fractional 31.5px bar (tab top margin 1px =
+   card border, bottom 0; controls 24.5px at top 4 / bottom 3; gaps
+   0/1/4px by style). Highlight style never touches geometry. */
+html[data-tab-style] {
+  --tabbar-height: var(--chrome-bar-height);
+  --tab-pill-height: var(--chrome-element-height);
+  --tabbar-control-size: var(--chrome-element-height);
+  --tabbar-control-gap: var(--shell-spacing);
 }
-
-/* Molded: the original attached look — active tab blends into the
-   content surface, inactive tabs sit on the tab bar, dividers kept. */
-html[data-tab-style="molded"] .dockview-theme-dark,
-html[data-tab-style="molded"] .dockview-theme-light {
-  --dv-activegroup-visiblepanel-tab-background-color: var(--tab-active-background);
-  --dv-inactivegroup-visiblepanel-tab-background-color: var(--tab-active-background);
-}
-/* biome-ignore lint/style/noDescendingSpecificity: tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict */
-html[data-tab-style="molded"] .dv-tab {
-  border-radius: 0;
-}
-
-/* Filled: full-height solid accent fill on the active tab, a weaker
-   tint on inactive tabs, 1px of tab-bar showing between tabs instead
-   of dividers. */
-html[data-tab-style="filled"] .dockview-theme-dark,
-html[data-tab-style="filled"] .dockview-theme-light {
-  --dv-activegroup-visiblepanel-tab-background-color: var(--primary);
-  --dv-activegroup-visiblepanel-tab-color: var(--primary-foreground);
-  --dv-inactivegroup-visiblepanel-tab-background-color: color-mix(
-    in oklch,
-    var(--primary) 55%,
-    var(--tab-active-background)
-  );
-  --dv-inactivegroup-visiblepanel-tab-color: var(--tab-active-foreground);
-}
-html[data-tab-style="filled"] .dv-tabs-and-actions-container .dv-tabs-container {
-  gap: 1px;
-}
-/* biome-ignore lint/style/noDescendingSpecificity: tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict */
-html[data-tab-style="filled"] .dv-tab {
-  border-radius: 0;
-}
-html[data-tab-style="filled"]
-  :is(.dockview-theme-dark, .dockview-theme-light)
-  .dv-groupview
-  > .dv-tabs-and-actions-container
-  .dv-tabs-container
-  > .dv-tab.dv-inactive-tab:hover {
-  background-color: color-mix(in oklch, var(--primary) 72%, var(--tab-active-background));
-}
-html[data-tab-style="filled"] .dv-tab.dv-active-tab button:hover {
-  background-color: color-mix(in oklch, var(--primary-foreground) 22%, transparent);
-}
-html[data-tab-style="filled"]
-  .dv-groupview.dv-active-group
-  .dv-tab.dv-active-tab
-  [class~="bg-foreground/70"] {
-  background-color: var(--primary-foreground);
-}
-
-/* Pill (default): every tab is the SAME capsule in every state —
-   active, inactive, hover, focused group, unfocused group, dragging.
-   One geometry rule below lists all states and sets height, radius,
-   border width, padding, margin and shadow exactly once; state rules
-   after it change COLOUR ONLY (background tint + border colour).
-   All tints mix over `transparent`, i.e. over the one tab-bar surface,
-   so active/inactive/hover are the same surface family at different
-   strengths. (Before, the active tint mixed over --tab-active-
-   background — near-black in dark mode — while inactive mixed over
-   the lighter tab bar, so the active pill read as a dark hole and
-   inactive pills as raised chips: same box, different material.)
-   The "+" and layout controls take the identical height, radius,
-   1px border, padding and gap, so the whole bar is one size language.
-   (An explicit theme-editor override of the --tabbar-control-* vars
-   is inline on <html> and still wins over the var defaults here; the
-   geometry rules below read --tab-pill-height directly.) */
 html[data-tab-style="pill"] {
-  --tab-pill-height: calc(var(--tabbar-height) - 2 * var(--density-tab-inset));
+  /* Same derived geometry as the chrome bars: pill = element height,
+     tab bar = element + 2 * --shell-spacing, pill margins 1x on every
+     side (was tabbar 31.5px - 2 * 3.5px density inset = 24.5px pill
+     with 3.5px margins at comfortable). */
+  --tabbar-height: var(--chrome-bar-height);
+  --tab-pill-height: var(--chrome-element-height);
+  /* Block-axis (vertical) padding of the pill's inner row only; the
+     inline axis is the uniform --tab-spacing minus the 1px border
+     (rule below), identical at every density. Derived from the pill
+     height minus borders minus a 16px content box, so nothing
+     overflows: comfortable (28−2−16)/2 = 5px, compact 4px, spacious
+     6px. */
+  --tab-pill-pad: calc((var(--tab-pill-height) - 2 * var(--border-width) - 1rem) / 2);
   --tabbar-control-size: var(--tab-pill-height);
   --tabbar-control-radius: var(--radius);
-  --tabbar-control-gap: var(--density-tab-gap);
+  --tabbar-control-gap: var(--shell-spacing);
   /* Same 14px glyph as the tab icon slot. */
   --tabbar-control-icon-size: 0.875rem;
 }
@@ -1487,9 +1900,11 @@ html[data-tab-style="pill"] .dockview-theme-light {
 /* One uniform bar surface: the container paints it, every child slot
    (tab strip, void/drag area, left/right actions) is transparent, so
    no slot boundary can show through between pills and controls. */
+/* biome-ignore lint/style/noDescendingSpecificity: mutually exclusive tab-style/secondary-location selectors; no cascade conflict */
 html[data-tab-style="pill"] .dv-tabs-and-actions-container {
   background-color: var(--tab-background);
 }
+/* biome-ignore lint/style/noDescendingSpecificity: mutually exclusive tab-style/secondary-location selectors; no cascade conflict */
 html[data-tab-style="pill"] .dv-tabs-and-actions-container .dv-tabs-container,
 html[data-tab-style="pill"] .dv-tabs-and-actions-container .dv-void-container,
 html[data-tab-style="pill"] .dv-tabs-and-actions-container .dv-left-actions-container,
@@ -1497,33 +1912,43 @@ html[data-tab-style="pill"] .dv-tabs-and-actions-container .dv-right-actions-con
 html[data-tab-style="pill"] .dv-tabs-and-actions-container .dv-scrollable {
   background-color: transparent;
 }
-html[data-tab-style="pill"] .dv-tabs-and-actions-container .dv-tabs-container {
+/* biome-ignore lint/style/noDescendingSpecificity: mutually exclusive tab-style/secondary-location selectors; no cascade conflict */
+html[data-tab-style] .dv-tabs-and-actions-container {
+  padding-bottom: var(--border-width);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: shell spacing geometry; no cascade conflict with earlier rules */
+html[data-tab-style] .dv-tabs-and-actions-container .dv-tabs-container {
   align-items: center;
-  gap: var(--density-tab-gap);
-  padding-inline: var(--density-tab-gap);
+  gap: var(--shell-spacing);
+  padding-inline: calc(var(--shell-spacing) - var(--border-width));
 }
 /* THE pill geometry — all states, one declaration block.
    height: --tab-pill-height (tabbar − 2×density inset)
-   radius: 999px · border: 1px solid · padding/margin: 0 · no shadow.
-   Inner row (shared rule above): symmetric padding-inline
-   calc(--density-tab-pad-x + 0.125rem), gap --density-tab-gap,
-   icon slot 14px, label 13px/1, close slot 16px. */
+   radius: var(--radius) · border: 1px solid · padding/margin: 0.
+   Inner row: padding-block var(--tab-pill-pad), padding-inline
+   calc(--tab-spacing − 1px border) and gap var(--tab-spacing), so
+   edge→icon = icon→text = text→close = close→edge = 6px measured
+   from the pill's outer edge; icon slot 14px, label 13px/1, close
+   slot 12px. */
 /* Every state (.dv-active-tab, .dv-inactive-tab, :hover,
    .dv-tab-dragging, in .dv-active-group or .dv-inactive-group) is a
    .dv-tab, so this one rule is the geometry for all of them; no
    state rule below redeclares any of these properties. */
 /* biome-ignore lint/style/noDescendingSpecificity: geometry only; earlier tab rule sets display */
-html[data-tab-style="pill"] .dv-tab {
+html[data-tab-style] .dv-tab {
   box-sizing: border-box;
   align-self: center;
   flex-shrink: 0;
   margin: 0;
   padding: 0;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
   box-shadow: none;
 }
-html[data-tab-style="pill"]
+/* biome-ignore lint/style/noDescendingSpecificity: shell spacing geometry; no cascade conflict with earlier rules */
+html[data-tab-style="pill"] .dv-tab {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+html[data-tab-style]
   .dv-groupview:not(.dv-groupview-header-left):not(.dv-groupview-header-right)
   .dv-tab {
   height: var(--tab-pill-height);
@@ -1532,12 +1957,20 @@ html[data-tab-style="pill"]
 }
 /* Vertical headers: the pill's cross-axis size is the same value. */
 /* biome-ignore lint/style/noDescendingSpecificity: width only; height rule above is for horizontal headers */
-html[data-tab-style="pill"]
+html[data-tab-style]
   .dv-groupview:is(.dv-groupview-header-left, .dv-groupview-header-right)
   .dv-tab {
   width: var(--tab-pill-height);
   min-width: var(--tab-pill-height);
   max-width: var(--tab-pill-height);
+}
+/* Uniform inline spacing (see --tab-spacing): padding-inline is
+   6px − 1px border = 5px, so outer edge→icon and close→outer edge
+   measure the same 6px as the two internal flex gaps. Specificity
+   (0,3,1) beats the shared content rule (0,2,0). */
+html[data-tab-style="pill"] .dv-tab .dockflow-tab-content {
+  padding-block: var(--tab-pill-pad);
+  padding-inline: calc(var(--tab-spacing) - 1px);
 }
 /* State colours only from here. Hover uses the long selector for the
    same specificity reason as the shared hover rule above. */
@@ -1600,23 +2033,23 @@ html[data-tab-style="pill"] .dv-tabs-and-actions-container [data-group-id] butto
 }
 /* Controls row: same trailing inset as the tab strip's leading one,
    separator scaled to the pill instead of a fixed 20px. */
-html[data-tab-style="pill"]
+html[data-tab-style]
   .dockview-theme-dark
   .dv-tabs-and-actions-container
   .dv-right-actions-container,
-html[data-tab-style="pill"]
+html[data-tab-style]
   .dockview-theme-light
   .dv-tabs-and-actions-container
   .dv-right-actions-container {
-  padding-right: var(--density-tab-gap);
+  padding-right: calc(var(--shell-spacing) - var(--border-width));
 }
-html[data-tab-style="pill"] .dv-tabs-and-actions-container [data-group-id] > span[aria-hidden] {
-  height: calc(var(--tab-pill-height) * 0.55);
+html[data-tab-style] .dv-tabs-and-actions-container [data-group-id] > span[aria-hidden] {
+  height: calc(var(--chrome-element-height) - 2 * var(--shell-spacing));
   margin-inline: 0;
 }
 /* Overflow ("+N") button, when Dockview renders its default one:
    same pill box, same symmetric inline padding as a tab. */
-html[data-tab-style="pill"] .dv-tabs-overflow-dropdown-default {
+html[data-tab-style] .dv-tabs-overflow-dropdown-default {
   box-sizing: border-box;
   height: var(--tab-pill-height);
   min-height: var(--tab-pill-height);
@@ -1626,18 +2059,16 @@ html[data-tab-style="pill"] .dv-tabs-overflow-dropdown-default {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: none;
-  padding-inline: calc(var(--density-tab-pad-x) + 0.125rem);
+  padding-inline: calc(var(--tab-spacing) - 1px);
 }
 
-/* Bottom-line / top-line: flat full-height tabs with the same strip
-   gap/inset as pill, accent line on the active tab. The line is a
-   background gradient (inset by the tab padding) rather than a
-   pseudo-element, so it never fights Dockview's divider/focus/reorder
-   pseudo-elements. */
-html[data-tab-style="bottom-line"] .dockview-theme-dark,
-html[data-tab-style="bottom-line"] .dockview-theme-light,
-html[data-tab-style="top-line"] .dockview-theme-dark,
-html[data-tab-style="top-line"] .dockview-theme-light {
+/* Flat: flat full-height tabs with the same strip gap/inset as pill and
+   no fill of their own — the active indication is entirely the
+   highlight style's job (fill tint / line / dot / border / glow in the
+   Highlight style section). This is the shape the legacy bottom-line /
+   top-line tab styles always had. */
+html[data-tab-style="flat"] .dockview-theme-dark,
+html[data-tab-style="flat"] .dockview-theme-light {
   --dv-activegroup-visiblepanel-tab-background-color: transparent;
   --dv-inactivegroup-visiblepanel-tab-background-color: transparent;
   --dv-activegroup-hiddenpanel-tab-background-color: transparent;
@@ -1645,40 +2076,16 @@ html[data-tab-style="top-line"] .dockview-theme-light {
   --dv-activegroup-visiblepanel-tab-color: var(--tab-active-foreground);
   --dv-inactivegroup-visiblepanel-tab-color: var(--tab-active-foreground);
 }
-html[data-tab-style="bottom-line"] .dv-tabs-and-actions-container .dv-tabs-container,
-html[data-tab-style="top-line"] .dv-tabs-and-actions-container .dv-tabs-container {
-  gap: var(--density-tab-gap);
-  padding-inline: var(--density-tab-gap);
+/* biome-ignore lint/style/noDescendingSpecificity: mutually exclusive tab-style/secondary-location selectors; no cascade conflict */
+html[data-tab-style="flat"] .dv-tabs-and-actions-container .dv-tabs-container {
+  gap: var(--shell-spacing);
+  padding-inline: calc(var(--shell-spacing) - var(--border-width));
 }
 /* biome-ignore lint/style/noDescendingSpecificity: tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict */
-html[data-tab-style="bottom-line"] .dv-tab,
-/* biome-ignore lint/style/noDescendingSpecificity: mutually exclusive tab styles / theme roots; no cascade conflict */
-html[data-tab-style="top-line"] .dv-tab {
+html[data-tab-style="flat"] .dv-tab {
   border-radius: 0;
 }
-/* biome-ignore lint/style/noDescendingSpecificity: tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict */
-html[data-tab-style="bottom-line"] .dv-tab.dv-active-tab,
-/* biome-ignore lint/style/noDescendingSpecificity: mutually exclusive tab styles / theme roots; no cascade conflict */
-html[data-tab-style="top-line"] .dv-tab.dv-active-tab {
-  background-image: linear-gradient(var(--primary), var(--primary));
-  background-repeat: no-repeat;
-  background-size: calc(100% - 2 * var(--density-tab-pad-x)) 2px;
-}
-/* biome-ignore lint/style/noDescendingSpecificity: tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict */
-html[data-tab-style="bottom-line"] .dv-tab.dv-active-tab {
-  background-position: center bottom;
-}
-/* biome-ignore lint/style/noDescendingSpecificity: tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict */
-html[data-tab-style="top-line"] .dv-tab.dv-active-tab {
-  background-position: center top;
-}
-html[data-tab-style="bottom-line"]
-  :is(.dockview-theme-dark, .dockview-theme-light)
-  .dv-groupview
-  > .dv-tabs-and-actions-container
-  .dv-tabs-container
-  > .dv-tab.dv-inactive-tab:hover,
-html[data-tab-style="top-line"]
+html[data-tab-style="flat"]
   :is(.dockview-theme-dark, .dockview-theme-light)
   .dv-groupview
   > .dv-tabs-and-actions-container
@@ -1687,58 +2094,906 @@ html[data-tab-style="top-line"]
   background-color: var(--tab-hover-background);
 }
 
-/* --- Secondary panel area (Dockview edge group) ---------------------------
-   Open: the outer main card goes transparent and the main grid + the
-   secondary edge group become separate cards. Corners follow
-   appearance.mainCorners via --main-effective-radius (same var as the
-   main card, straight = 0). Every gap is --main-inset: main<->secondary
-   is the padding strip on the edge group's main-facing side, and
-   secondary<->chrome / main<->chrome is the uniform <main> padding in
-   App.tsx, so shell background shows between cards and chrome alike.
-   The 4px sash (--dv-sash-color / --dv-active-sash-color above) sits in
-   that gap strip. Closed: none of this applies, main card as before. */
-.dockflow-main-card[data-secondary-open] {
+/* --- Uniform shell gap: every group is a card in a --main-inset gap ----
+   ONE gap value everywhere: --main-inset (default 0.25rem = 4px).
+   Model (padding-inside, NOT margin-outside):
+   - Each leaf group (.dv-groupview in the main grid, plus the
+     secondary edge group when expanded) keeps Dockview's own sizing
+     exactly: height/width 100% of its .dv-view slot, margin 0. The
+     half-inset gap is PADDING inside that box, and the card chrome
+     (1px --main-border + radius + background) is split across the
+     header and content children inside the padding. Adjacent cards
+     therefore sit exactly --main-inset apart (half + half),
+     straddling the view boundary — and the sash, whose 4px box
+     Dockview centres on that boundary (see sash section), is centred
+     in the gap for main<->secondary (all four locations) and split
+     groups alike, in both orientations, at any nesting depth.
+   - Why not margin + height:calc(100% - inset) on the group (the
+     previous model): Dockview sizes the slot and reports the FULL
+     slot size to the panel (group.layout(slot) -> content =
+     slot - header), while the margin model made the real content
+     box smaller than that by the inset + borders. Content sized
+     from Dockview's dimensions then overflowed its area, and
+     .dv-view's overflow:auto turned the slot itself into a scroll
+     container — the secondary panel scrolled within its area and
+     its top margin (half the gap) scrolled away, so the gap
+     vanished. Padding inside a 100% box cannot overflow the slot:
+     header + content flex within it (min-height/min-width: 0), and
+     the slot clips (overflow:hidden below) instead of scrolling.
+   - Perimeter: <main> (App.tsx) pads calc(--main-inset / 2), so
+     shell<->card = half (main padding) + half (group padding) =
+     --main-inset on every outer side too (titlebar, statusbar,
+     sidebar, window edge). The wrapper between them is a plain
+     100%x100% positioning box with no border/padding/margin, and
+     every Dockview box inside it (shell, splitviews, slots, grid)
+     is likewise exact-fill, so the grid always matches the card
+     area in every secondary state/location — nothing compensates
+     with margins, and no slot can scroll (clipped below).
+   - An empty main area has no group to paint chrome on: the
+     EmptyWorkspace overlay (App.tsx) is that card, inset half
+     --main-inset from the main slot boundary, radius included.
+   - The wrapper/grid paint no card of their own; the shell
+     background shows through every gap identically. No directional
+     shadow anywhere (it darkened only the bottom gap).
+   - Floating groups are excluded: their resize container already
+     carries border/radius, and their inner groups stay flush.
+   - The edge group is gated on Dockview's own collapsed class, not
+     the React data-secondary-open mirror: a collapsed strip stays
+     flush (no stray card), an expanded secondary always gets the
+     card + gap even if the store mirror lags a Dockview-internal
+     expand (tab-strip click, sash drag), and a hidden (toggled-off)
+     secondary has a 0-size slot that clips its padding/border.
+   Corners follow appearance.mainCorners via --main-effective-radius. */
+.dockflow-main-card {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border-width: 0;
   border-color: transparent;
   background: transparent;
   box-shadow: none;
 }
-.dockflow-main-card[data-secondary-open] .dv-shell-middle-column .dv-grid-view {
-  border: var(--border-width) solid var(--main-border);
+/* Exact-fill chain from the wrapper to the grid: Dockview sizes slots
+   in JS and every box here must be the slot size, nothing more.
+   (The DockviewReact root div already carries inline 100%x100%.) */
+.dockflow-main-card .dv-shell,
+.dockflow-main-card .dv-shell-middle-column {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+/* Dockview root + grid paint the group-view background by default,
+   which would fill the gaps with card colour instead of shell. */
+/* biome-ignore lint/style/noDescendingSpecificity: background only; earlier higher-specificity rules set tab colours */
+.dockflow-main-card .dockview-theme-dark,
+/* biome-ignore lint/style/noDescendingSpecificity: background only; earlier higher-specificity rules set tab colours */
+.dockflow-main-card .dockview-theme-light {
+  background: transparent;
+  box-shadow: none;
+}
+/* The main grid exactly fills the centre slot (Dockview also writes
+   the slot size inline) and is clipped to the card radius, so no
+   square grid corner can paint past a rounded group card. This is
+   the load-bearing clip: the older .dockview-theme-* > .dv-grid-view
+   rule only matches while the className prop lands on the centre
+   element. Floating groups live in the overlay host, outside the
+   middle column, and keep their own radius. */
+/* biome-ignore lint/style/noDescendingSpecificity: main grid only; floating grid-view rule above is a disjoint subtree */
+.dockflow-main-card .dv-shell-middle-column .dv-grid-view {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
   border-radius: var(--main-effective-radius, var(--main-radius));
-  background: var(--main-background);
-  box-shadow: var(--shadow-sm);
   overflow: hidden;
 }
-.dockflow-main-card[data-secondary-open] .dv-edge-group {
+/* Dockview slots clip, never scroll: .dv-view defaults to
+   overflow:auto, which is what let an overflowing group scroll
+   inside its area (tab bar and gap included). Every slot — leaf,
+   branch and edge alike — is sized by Dockview and content flexes
+   inside it; floating windows keep their own sizing/clipping. */
+.dockflow-main-card .dv-view:not(.dv-floating-overlay-host .dv-view) {
+  box-sizing: border-box;
+  overflow: hidden;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+/* Leaf groups (main grid) + expanded secondary edge group: Dockview
+   sizing untouched (100% of slot), gap as inner padding. */
+.dockflow-main-card
+  .dv-shell-middle-column
+  .dv-grid-view
+  .dv-view:has(> .dv-groupview):not(.dv-floating-overlay-host .dv-view)
+  > .dv-groupview,
+.dockflow-main-card .dv-edge-group:not(.dv-edge-collapsed) {
+  box-sizing: border-box;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: calc(var(--main-gap) / 2);
+  border: none;
   background: transparent;
+  box-shadow: none;
   overflow: visible;
-  filter: drop-shadow(0 1px 2px oklch(0 0 0 / 18%));
+  filter: none;
 }
-.dockflow-main-card[data-secondary-location="bottom"] .dv-edge-group {
-  padding-top: var(--main-inset);
-}
-.dockflow-main-card[data-secondary-location="top"] .dv-edge-group {
-  padding-bottom: var(--main-inset);
-}
-.dockflow-main-card[data-secondary-location="left"] .dv-edge-group {
-  padding-right: var(--main-inset);
-}
-.dockflow-main-card[data-secondary-location="right"] .dv-edge-group {
-  padding-left: var(--main-inset);
-}
-/* Card chrome split across header (top, always) + content children,
-   because the group element itself carries the transparent gap padding. */
-.dockflow-main-card[data-secondary-open] .dv-edge-group > .dv-tabs-and-actions-container {
+/* Card chrome, split header/content (header is always on top for
+   the secondary; main groups follow their header position). The
+   header keeps its opaque tab-bar surface and clips its children to
+   the card radius (full-height square tabs in the molded style would
+   otherwise paint over the rounded corners); content paints the
+   main background and clips panel content to the card radius. */
+.dockflow-main-card
+  .dv-shell-middle-column
+  .dv-grid-view
+  .dv-view:has(> .dv-groupview):not(.dv-floating-overlay-host .dv-view)
+  > .dv-groupview
+  > .dv-tabs-and-actions-container,
+/* biome-ignore lint/style/noDescendingSpecificity: edge selector is mutually exclusive with the main-grid leaf selector above it */
+  .dockflow-main-card
+  .dv-edge-group:not(.dv-edge-collapsed)
+  > .dv-tabs-and-actions-container {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
   border: var(--border-width) solid var(--main-border);
   border-bottom: none;
   border-radius: var(--main-effective-radius, var(--main-radius))
     var(--main-effective-radius, var(--main-radius)) 0 0;
+  overflow: hidden;
 }
-.dockflow-main-card[data-secondary-open] .dv-edge-group > .dv-content-container {
+.dockflow-main-card
+  .dv-shell-middle-column
+  .dv-grid-view
+  .dv-view:has(> .dv-groupview):not(.dv-floating-overlay-host .dv-view)
+  > .dv-groupview
+  > .dv-content-container,
+/* biome-ignore lint/style/noDescendingSpecificity: edge selector is mutually exclusive with the main-grid leaf selector above it */
+  .dockflow-main-card
+  .dv-edge-group:not(.dv-edge-collapsed)
+  > .dv-content-container {
+  box-sizing: border-box;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
   border: var(--border-width) solid var(--main-border);
   border-top: none;
   border-radius: 0 0 var(--main-effective-radius, var(--main-radius))
     var(--main-effective-radius, var(--main-radius));
   background: var(--main-background);
   overflow: hidden;
+}
+/* Panel root fills the content box and can shrink below its
+   content's intrinsic size instead of overflowing the card. */
+.dockflow-main-card
+  .dv-shell-middle-column
+  .dv-grid-view
+  .dv-view:has(> .dv-groupview):not(.dv-floating-overlay-host .dv-view)
+  > .dv-groupview
+  > .dv-content-container
+  > .dv-react-part,
+/* biome-ignore lint/style/noDescendingSpecificity: edge selector is mutually exclusive with the main-grid leaf selector above it */
+  .dockflow-main-card
+  .dv-edge-group:not(.dv-edge-collapsed)
+  > .dv-content-container
+  > .dv-react-part {
+  box-sizing: border-box;
+  height: 100%;
+  width: 100%;
+  min-height: 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+/* Non-top headers (restored layouts): chrome split follows the
+   header edge so the card border/radius stay continuous. */
+.dockflow-main-card
+  .dv-shell-middle-column
+  .dv-grid-view
+  .dv-view:has(> .dv-groupview):not(.dv-floating-overlay-host .dv-view)
+  > .dv-groupview.dv-groupview-header-bottom
+  > .dv-tabs-and-actions-container {
+  border-top: none;
+  border-bottom: var(--border-width) solid var(--main-border);
+  border-radius: 0 0 var(--main-effective-radius, var(--main-radius))
+    var(--main-effective-radius, var(--main-radius));
+}
+.dockflow-main-card
+  .dv-shell-middle-column
+  .dv-grid-view
+  .dv-view:has(> .dv-groupview):not(.dv-floating-overlay-host .dv-view)
+  > .dv-groupview.dv-groupview-header-bottom
+  > .dv-content-container {
+  border-top: var(--border-width) solid var(--main-border);
+  border-bottom: none;
+  border-radius: var(--main-effective-radius, var(--main-radius))
+    var(--main-effective-radius, var(--main-radius)) 0 0;
+}
+.dockflow-main-card
+  .dv-shell-middle-column
+  .dv-grid-view
+  .dv-view:has(> .dv-groupview):not(.dv-floating-overlay-host .dv-view)
+  > .dv-groupview.dv-groupview-header-left
+  > .dv-tabs-and-actions-container {
+  border-right: none;
+  border-bottom: var(--border-width) solid var(--main-border);
+  border-radius: var(--main-effective-radius, var(--main-radius)) 0 0
+    var(--main-effective-radius, var(--main-radius));
+}
+.dockflow-main-card
+  .dv-shell-middle-column
+  .dv-grid-view
+  .dv-view:has(> .dv-groupview):not(.dv-floating-overlay-host .dv-view)
+  > .dv-groupview.dv-groupview-header-left
+  > .dv-content-container {
+  border-left: none;
+  border-top: var(--border-width) solid var(--main-border);
+  border-radius: 0 var(--main-effective-radius, var(--main-radius))
+    var(--main-effective-radius, var(--main-radius)) 0;
+}
+.dockflow-main-card
+  .dv-shell-middle-column
+  .dv-grid-view
+  .dv-view:has(> .dv-groupview):not(.dv-floating-overlay-host .dv-view)
+  > .dv-groupview.dv-groupview-header-right
+  > .dv-tabs-and-actions-container {
+  border-left: none;
+  border-bottom: var(--border-width) solid var(--main-border);
+  border-radius: 0 var(--main-effective-radius, var(--main-radius))
+    var(--main-effective-radius, var(--main-radius)) 0;
+}
+.dockflow-main-card
+  .dv-shell-middle-column
+  .dv-grid-view
+  .dv-view:has(> .dv-groupview):not(.dv-floating-overlay-host .dv-view)
+  > .dv-groupview.dv-groupview-header-right
+  > .dv-content-container {
+  border-right: none;
+  border-top: var(--border-width) solid var(--main-border);
+  border-radius: var(--main-effective-radius, var(--main-radius)) 0 0
+    var(--main-effective-radius, var(--main-radius));
+}
+
+/* ==========================================================================
+   Highlight style (appearance.highlightStyle: fill | bottom-line |
+   top-line | side-line | border | dot | glow; default fill)
+   --------------------------------------------------------------------------
+   ONE active/selected indication for the whole UI, keyed off
+   html[data-highlight-style] (lib/settings.ts; a missing attribute —
+   before settings apply — behaves as fill, the default). Tab style is
+   shape only; this section owns how the active tab is marked, including
+   neutralising the pill/filled solid active fill for non-fill styles
+   so the chosen indicator is what reads.
+   Surfaces (the :is(...) list repeated below): [data-highlight-active]
+   hook (file tree, git change list, omnibar suggestions, pinned /
+   secondary-toggle bar buttons, shell-layout edit selection), sidebar
+   menu buttons [data-active], settings nav [aria-current], command
+   palette [data-selected="true"], shadcn tabs triggers, menu
+   checkbox/radio items [aria-checked="true"] + highlighted/open menu
+   items, select/combobox highlighted+selected items, and Dockview
+   .dv-active-tab. Destructive menu items keep their red treatment.
+   Indicators are background gradients / inset shadows, never
+   pseudo-elements (Dockview and tabs triggers own theirs) and never
+   geometry: activating an item cannot resize it. Border/glow follow
+   each surface's own border-radius (no --highlight-radius on purpose).
+   Colours/thickness are the Highlight theme vars (lib/theme.ts);
+   --highlight-color defaults to --primary, which the accent setting
+   derives, so accent/preset changes flow through until overridden.
+   ========================================================================== */
+/* biome-ignore lint/style/noDescendingSpecificity: custom properties only, no cascade conflict */
+html {
+  --highlight-color: var(--primary);
+  --highlight-fill: color-mix(in oklch, var(--highlight-color) 26%, transparent);
+  --highlight-foreground: var(--foreground);
+  --highlight-solid-foreground: oklch(
+    from var(--highlight-color) clamp(0.12, calc((0.68 - l) * 100), 0.98) 0 0
+  );
+  --highlight-width: 2px;
+  --highlight-glow-blur: 12px;
+}
+html.light {
+  --highlight-fill: color-mix(in oklch, var(--highlight-color) 20%, transparent);
+}
+
+/* Shared active text colour (tabs keep their Dockview colour vars;
+   the shell-edit wrapper must not recolour the element it wraps). */
+:is(
+  [data-highlight-active],
+  [data-sidebar="menu-button"][data-active],
+  [data-sidebar="menu-sub-button"][data-active],
+  nav[aria-label="Settings sections"] button[aria-current],
+  [data-slot="command-item"][data-selected="true"],
+  [data-slot="tabs-trigger"][data-active],
+  :is(
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="context-menu-checkbox-item"],
+    [data-slot="context-menu-radio-item"],
+    [data-slot="menubar-checkbox-item"],
+    [data-slot="menubar-radio-item"]
+  )[aria-checked="true"]:not([data-variant="destructive"]),
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="context-menu-item"],
+    [data-slot="context-menu-checkbox-item"],
+    [data-slot="context-menu-radio-item"],
+    [data-slot="context-menu-sub-trigger"],
+    [data-slot="menubar-item"],
+    [data-slot="menubar-checkbox-item"],
+    [data-slot="menubar-radio-item"],
+    [data-slot="menubar-sub-trigger"]
+  )[data-highlighted]:not([data-variant="destructive"]),
+  [data-slot="menubar-item"][data-popup-open],
+  :is(
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="context-menu-sub-trigger"],
+    [data-slot="menubar-sub-trigger"]
+  )[data-open],
+  :is([data-slot="select-item"], [data-slot="combobox-item"]):is(
+    [data-highlighted],
+    [data-selected]
+  )
+):not([data-shell-element]) {
+  color: var(--highlight-foreground);
+}
+/* Persistent selections (not transient menu highlight) also gain weight,
+   so fill vs hover tint stays distinguishable. Tabs excluded: weight
+   would resize the tab on activation. */
+:is(
+  [data-highlight-active],
+  [data-sidebar="menu-button"][data-active],
+  [data-sidebar="menu-sub-button"][data-active],
+  nav[aria-label="Settings sections"] button[aria-current],
+  [data-slot="command-item"][data-selected="true"],
+  :is(
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="context-menu-checkbox-item"],
+    [data-slot="context-menu-radio-item"],
+    [data-slot="menubar-checkbox-item"],
+    [data-slot="menubar-radio-item"]
+  )[aria-checked="true"]:not([data-variant="destructive"])
+):not([data-shell-element]) {
+  font-weight: 500;
+}
+/* The indicator rules below replace box-shadow (killing the old sidebar
+   bar and shadow focus rings), so keyboard focus gets an inset outline
+   in every style. Dockview tabs keep their own focus ::after. */
+:is(
+  [data-highlight-active],
+  [data-sidebar="menu-button"][data-active],
+  [data-sidebar="menu-sub-button"][data-active],
+  nav[aria-label="Settings sections"] button[aria-current],
+  [data-slot="command-item"][data-selected="true"],
+  [data-slot="tabs-trigger"][data-active],
+  :is(
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="context-menu-checkbox-item"],
+    [data-slot="context-menu-radio-item"],
+    [data-slot="menubar-checkbox-item"],
+    [data-slot="menubar-radio-item"]
+  )[aria-checked="true"]:not([data-variant="destructive"]),
+  :is(
+    [data-slot="dropdown-menu-item"],
+    [data-slot="dropdown-menu-checkbox-item"],
+    [data-slot="dropdown-menu-radio-item"],
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="context-menu-item"],
+    [data-slot="context-menu-checkbox-item"],
+    [data-slot="context-menu-radio-item"],
+    [data-slot="context-menu-sub-trigger"],
+    [data-slot="menubar-item"],
+    [data-slot="menubar-checkbox-item"],
+    [data-slot="menubar-radio-item"],
+    [data-slot="menubar-sub-trigger"]
+  )[data-highlighted]:not([data-variant="destructive"]),
+  [data-slot="menubar-item"][data-popup-open],
+  :is(
+    [data-slot="dropdown-menu-sub-trigger"],
+    [data-slot="context-menu-sub-trigger"],
+    [data-slot="menubar-sub-trigger"]
+  )[data-open],
+  :is([data-slot="select-item"], [data-slot="combobox-item"]):is(
+    [data-highlighted],
+    [data-selected]
+  )
+):not([data-shell-element]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -2px;
+}
+/* shadcn line-variant tabs: the highlight gradient replaces the
+   trigger's own ::after indicator in every style. */
+[data-slot="tabs-trigger"][data-active]::after {
+  opacity: 0;
+}
+/* Shell-layout edit selection keeps its dashed edit outline, recoloured
+   to the highlight colour; the style indicator paints on top. */
+[data-shell-element][data-highlight-active] {
+  outline-color: var(--highlight-color);
+}
+
+/* --- fill (default): tinted fill, no bar/line. Dockview tab fills are
+   handled by the tab matrix below (Dockview's tab background selectors
+   outrank this rule, by design). --- */
+html:is([data-highlight-style="fill"], :not([data-highlight-style]))
+  :is(
+    [data-highlight-active],
+    [data-sidebar="menu-button"][data-active],
+    [data-sidebar="menu-sub-button"][data-active],
+    nav[aria-label="Settings sections"] button[aria-current],
+    [data-slot="command-item"][data-selected="true"],
+    [data-slot="tabs-trigger"][data-active],
+    :is(
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"]
+    )[aria-checked="true"]:not([data-variant="destructive"]),
+    :is(
+      [data-slot="dropdown-menu-item"],
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-highlighted]:not([data-variant="destructive"]),
+    [data-slot="menubar-item"][data-popup-open],
+    :is(
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-open],
+    :is([data-slot="select-item"], [data-slot="combobox-item"]):is(
+      [data-highlighted],
+      [data-selected]
+    ),
+    .dv-tab.dv-active-tab
+  ) {
+  background-color: var(--highlight-fill);
+  background-image: none;
+  box-shadow: none;
+}
+
+/* --- bottom-line / top-line / side-line: gradient line, transparent
+   background. This is the only place a side bar can appear, and only
+   at --highlight-width in --highlight-color. --- */
+html[data-highlight-style="bottom-line"]
+  :is(
+    [data-highlight-active],
+    [data-sidebar="menu-button"][data-active],
+    [data-sidebar="menu-sub-button"][data-active],
+    nav[aria-label="Settings sections"] button[aria-current],
+    [data-slot="command-item"][data-selected="true"],
+    [data-slot="tabs-trigger"][data-active],
+    :is(
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"]
+    )[aria-checked="true"]:not([data-variant="destructive"]),
+    :is(
+      [data-slot="dropdown-menu-item"],
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-highlighted]:not([data-variant="destructive"]),
+    [data-slot="menubar-item"][data-popup-open],
+    :is(
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-open],
+    :is([data-slot="select-item"], [data-slot="combobox-item"]):is(
+      [data-highlighted],
+      [data-selected]
+    ),
+    .dv-tab.dv-active-tab
+  ) {
+  background-color: transparent;
+  background-image: linear-gradient(var(--highlight-color), var(--highlight-color));
+  background-repeat: no-repeat;
+  background-size: calc(100% - 1rem) var(--highlight-width);
+  background-position: center bottom;
+  box-shadow: none;
+}
+html[data-highlight-style="top-line"]
+  :is(
+    [data-highlight-active],
+    [data-sidebar="menu-button"][data-active],
+    [data-sidebar="menu-sub-button"][data-active],
+    nav[aria-label="Settings sections"] button[aria-current],
+    [data-slot="command-item"][data-selected="true"],
+    [data-slot="tabs-trigger"][data-active],
+    :is(
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"]
+    )[aria-checked="true"]:not([data-variant="destructive"]),
+    :is(
+      [data-slot="dropdown-menu-item"],
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-highlighted]:not([data-variant="destructive"]),
+    [data-slot="menubar-item"][data-popup-open],
+    :is(
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-open],
+    :is([data-slot="select-item"], [data-slot="combobox-item"]):is(
+      [data-highlighted],
+      [data-selected]
+    ),
+    .dv-tab.dv-active-tab
+  ) {
+  background-color: transparent;
+  background-image: linear-gradient(var(--highlight-color), var(--highlight-color));
+  background-repeat: no-repeat;
+  background-size: calc(100% - 1rem) var(--highlight-width);
+  background-position: center top;
+  box-shadow: none;
+}
+html[data-highlight-style="side-line"]
+  :is(
+    [data-highlight-active],
+    [data-sidebar="menu-button"][data-active],
+    [data-sidebar="menu-sub-button"][data-active],
+    nav[aria-label="Settings sections"] button[aria-current],
+    [data-slot="command-item"][data-selected="true"],
+    [data-slot="tabs-trigger"][data-active],
+    :is(
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"]
+    )[aria-checked="true"]:not([data-variant="destructive"]),
+    :is(
+      [data-slot="dropdown-menu-item"],
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-highlighted]:not([data-variant="destructive"]),
+    [data-slot="menubar-item"][data-popup-open],
+    :is(
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-open],
+    :is([data-slot="select-item"], [data-slot="combobox-item"]):is(
+      [data-highlighted],
+      [data-selected]
+    ),
+    .dv-tab.dv-active-tab
+  ) {
+  background-color: transparent;
+  background-image: linear-gradient(var(--highlight-color), var(--highlight-color));
+  background-repeat: no-repeat;
+  background-size: var(--highlight-width) calc(100% - 0.75rem);
+  background-position: left center;
+  box-shadow: none;
+}
+/* Tab lines inset by the uniform tab spacing, as the legacy line tab
+   styles did. */
+/* biome-ignore lint/style/noDescendingSpecificity: highlight styles are mutually exclusive via html[data-highlight-style]; no cascade conflict */
+html:is([data-highlight-style="bottom-line"], [data-highlight-style="top-line"])
+  .dv-tab.dv-active-tab {
+  background-size: calc(100% - 2 * var(--tab-spacing)) var(--highlight-width);
+}
+
+/* --- dot: radial-gradient dot in the row's leading gutter; centred
+   under icon-only surfaces (tabs, collapsed sidebar, bar buttons). --- */
+html[data-highlight-style="dot"]
+  :is(
+    [data-highlight-active],
+    [data-sidebar="menu-button"][data-active],
+    [data-sidebar="menu-sub-button"][data-active],
+    nav[aria-label="Settings sections"] button[aria-current],
+    [data-slot="command-item"][data-selected="true"],
+    [data-slot="tabs-trigger"][data-active],
+    :is(
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"]
+    )[aria-checked="true"]:not([data-variant="destructive"]),
+    :is(
+      [data-slot="dropdown-menu-item"],
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-highlighted]:not([data-variant="destructive"]),
+    [data-slot="menubar-item"][data-popup-open],
+    :is(
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-open],
+    :is([data-slot="select-item"], [data-slot="combobox-item"]):is(
+      [data-highlighted],
+      [data-selected]
+    ),
+    .dv-tab.dv-active-tab
+  ) {
+  background-color: transparent;
+  background-image: radial-gradient(
+    circle at center,
+    var(--highlight-color) 0 calc(var(--highlight-width) * 1.25),
+    transparent calc(var(--highlight-width) * 1.25 + 0.5px)
+  );
+  background-repeat: no-repeat;
+  background-size: calc(var(--highlight-width) * 2.5) calc(var(--highlight-width) * 2.5);
+  background-position: 2px center;
+  box-shadow: none;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: highlight styles are mutually exclusive via html[data-highlight-style]; no cascade conflict */
+html[data-highlight-style="dot"] .dv-tab.dv-active-tab,
+html[data-highlight-style="dot"]
+  [data-collapsible="icon"]
+  [data-sidebar="menu-button"][data-active],
+html[data-highlight-style="dot"] [data-slot="button"][data-highlight-active] {
+  background-position: center calc(100% - 2px);
+}
+
+/* --- border: inset ring at --highlight-width, surface radius. --- */
+html[data-highlight-style="border"]
+  :is(
+    [data-highlight-active],
+    [data-sidebar="menu-button"][data-active],
+    [data-sidebar="menu-sub-button"][data-active],
+    nav[aria-label="Settings sections"] button[aria-current],
+    [data-slot="command-item"][data-selected="true"],
+    [data-slot="tabs-trigger"][data-active],
+    :is(
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"]
+    )[aria-checked="true"]:not([data-variant="destructive"]),
+    :is(
+      [data-slot="dropdown-menu-item"],
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-highlighted]:not([data-variant="destructive"]),
+    [data-slot="menubar-item"][data-popup-open],
+    :is(
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-open],
+    :is([data-slot="select-item"], [data-slot="combobox-item"]):is(
+      [data-highlighted],
+      [data-selected]
+    ),
+    .dv-tab.dv-active-tab
+  ) {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: inset 0 0 0 var(--highlight-width) var(--highlight-color);
+}
+
+/* --- glow: faint tint + outer/inset glow at --highlight-glow-blur.
+   Overflow-clipping containers (tab strip, command list) clip the
+   outer glow; the inset glow still reads. --- */
+html[data-highlight-style="glow"]
+  :is(
+    [data-highlight-active],
+    [data-sidebar="menu-button"][data-active],
+    [data-sidebar="menu-sub-button"][data-active],
+    nav[aria-label="Settings sections"] button[aria-current],
+    [data-slot="command-item"][data-selected="true"],
+    [data-slot="tabs-trigger"][data-active],
+    :is(
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"]
+    )[aria-checked="true"]:not([data-variant="destructive"]),
+    :is(
+      [data-slot="dropdown-menu-item"],
+      [data-slot="dropdown-menu-checkbox-item"],
+      [data-slot="dropdown-menu-radio-item"],
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-item"],
+      [data-slot="context-menu-checkbox-item"],
+      [data-slot="context-menu-radio-item"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-item"],
+      [data-slot="menubar-checkbox-item"],
+      [data-slot="menubar-radio-item"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-highlighted]:not([data-variant="destructive"]),
+    [data-slot="menubar-item"][data-popup-open],
+    :is(
+      [data-slot="dropdown-menu-sub-trigger"],
+      [data-slot="context-menu-sub-trigger"],
+      [data-slot="menubar-sub-trigger"]
+    )[data-open],
+    :is([data-slot="select-item"], [data-slot="combobox-item"]):is(
+      [data-highlighted],
+      [data-selected]
+    ),
+    .dv-tab.dv-active-tab
+  ) {
+  background-color: color-mix(in oklch, var(--highlight-color) 12%, transparent);
+  background-image: none;
+  box-shadow:
+    0 0 var(--highlight-glow-blur) color-mix(in oklch, var(--highlight-color) 45%, transparent),
+    inset 0 0 calc(var(--highlight-glow-blur) / 2)
+    color-mix(in oklch, var(--highlight-color) 30%, transparent);
+}
+
+/* --- Dockview tab matrix: shape x highlight ---
+   fill + pill/filled: solid highlight surface (the shape's fill, in
+   the highlight colour with its contrast foreground).
+   fill + molded/flat: tinted fill.
+   non-fill + pill/filled: neutral secondary surface, so the line /
+   dot / border / glow is the indication (not a same-colour line on a
+   solid fill). non-fill + molded/flat keep the shape's own active
+   background and just gain the indicator above. */
+html[data-tab-style="pill"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
+  :is(.dockview-theme-dark, .dockview-theme-light),
+html[data-tab-style="filled"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
+  :is(.dockview-theme-dark, .dockview-theme-light) {
+  --dv-activegroup-visiblepanel-tab-background-color: var(--highlight-color);
+  --dv-activegroup-visiblepanel-tab-color: var(--highlight-solid-foreground);
+}
+html[data-tab-style="pill"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
+  :is(.dockview-theme-dark, .dockview-theme-light) {
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--highlight-color);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--highlight-solid-foreground);
+}
+html[data-tab-style="filled"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
+  :is(.dockview-theme-dark, .dockview-theme-light) {
+  --dv-inactivegroup-visiblepanel-tab-background-color: color-mix(
+    in oklch,
+    var(--highlight-color) 55%,
+    var(--tab-active-background)
+  );
+  --dv-inactivegroup-visiblepanel-tab-color: var(--tab-active-foreground);
+}
+/* biome-ignore lint/style/noDescendingSpecificity: tab/highlight styles are mutually exclusive via html dataset attrs; no cascade conflict */
+html[data-tab-style="pill"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
+  .dv-tab.dv-active-tab {
+  border-color: var(--highlight-color);
+}
+html[data-tab-style="filled"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
+  .dv-tab.dv-active-tab
+  button:hover {
+  background-color: color-mix(in oklch, var(--highlight-solid-foreground) 22%, transparent);
+}
+html[data-tab-style="filled"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
+  .dv-groupview.dv-active-group
+  .dv-tab.dv-active-tab
+  [class~="bg-foreground/70"] {
+  background-color: var(--highlight-solid-foreground);
+}
+html[data-tab-style="filled"]:is([data-highlight-style="fill"], :not([data-highlight-style]))
+  :is(.dockview-theme-dark, .dockview-theme-light)
+  .dv-groupview
+  > .dv-tabs-and-actions-container
+  .dv-tabs-container
+  > .dv-tab.dv-inactive-tab:hover {
+  background-color: color-mix(in oklch, var(--highlight-color) 72%, var(--tab-active-background));
+}
+html:is([data-tab-style="molded"], [data-tab-style="flat"]):is(
+    [data-highlight-style="fill"],
+    :not([data-highlight-style])
+  )
+  :is(.dockview-theme-dark, .dockview-theme-light) {
+  --dv-activegroup-visiblepanel-tab-background-color: var(--highlight-fill);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--highlight-fill);
+  --dv-activegroup-visiblepanel-tab-color: var(--highlight-foreground);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--highlight-foreground);
+}
+html:is([data-tab-style="pill"], [data-tab-style="filled"])[data-highlight-style]:not(
+    [data-highlight-style="fill"]
+  )
+  :is(.dockview-theme-dark, .dockview-theme-light) {
+  --dv-activegroup-visiblepanel-tab-background-color: var(--secondary);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--secondary);
+  --dv-activegroup-visiblepanel-tab-color: var(--secondary-foreground);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--secondary-foreground);
+}
+html[data-tab-style="pill"][data-highlight-style]:not([data-highlight-style="fill"])
+  .dv-tab.dv-active-tab {
+  border-color: var(--border);
+}
+html[data-tab-style="filled"][data-highlight-style]:not([data-highlight-style="fill"])
+  .dv-tab.dv-active-tab
+  button:hover {
+  background-color: color-mix(in oklch, currentColor 14%, transparent);
+}
+html[data-tab-style="filled"][data-highlight-style]:not([data-highlight-style="fill"])
+  .dv-groupview.dv-active-group
+  .dv-tab.dv-active-tab
+  [class~="bg-foreground/70"] {
+  background-color: var(--tab-dirty-indicator);
 }

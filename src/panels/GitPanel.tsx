@@ -1,7 +1,6 @@
 import { DiffEditor } from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Minus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Diff, Hunk, markEdits, parseDiff, tokenize } from 'react-diff-view';
 import { useTranslation } from 'react-i18next';
 import {
@@ -16,6 +15,12 @@ import {
 } from '@/components/AnimatedIcon';
 import 'react-diff-view/style/index.css';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
+import {
+  consumePendingGitDiff,
+  GIT_DIFF_EVENT,
+  type GitDiffSelection,
+  SourceControl,
+} from '@/components/SourceControl';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -28,24 +33,16 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { FileTypeIcon } from '@/lib/file-icons';
 import { useMonacoTheme } from '@/lib/monaco';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
 
-interface SelectedDiff {
-  path: string;
-  staged: boolean;
-  untracked?: boolean;
-}
+type SelectedDiff = GitDiffSelection;
 
 const languageByExtension: Record<string, string> = {
   ts: 'typescript',
@@ -84,7 +81,6 @@ export function GitPanel() {
   const enabled = Boolean(session);
   const status = useQuery({ ...trpc.git.status.queryOptions(), enabled });
   const branches = useQuery({ ...trpc.git.branches.queryOptions(), enabled });
-  const log = useQuery({ ...trpc.git.log.queryOptions({ limit: 20 }), enabled });
 
   const invalidateGit = async () => {
     await queryClient.invalidateQueries({
@@ -135,6 +131,22 @@ export function GitPanel() {
   const pull = useMutation(trpc.git.pull.mutationOptions(remoteAction('Pulled')));
   const push = useMutation(trpc.git.push.mutationOptions(remoteAction('Pushed')));
   const remoteBusy = fetchRemote.isPending || pull.isPending || push.isPending;
+
+  // Sidebar Source Control clicks park a diff selection + open this
+  // panel; consume it on mount and on later broadcasts.
+  useEffect(() => {
+    const pending = consumePendingGitDiff();
+    if (pending) setSelected(pending);
+    const onDiff = (event: Event) => {
+      const detail = (event as CustomEvent<GitDiffSelection>).detail;
+      if (detail) {
+        consumePendingGitDiff();
+        setSelected(detail);
+      }
+    };
+    window.addEventListener(GIT_DIFF_EVENT, onDiff);
+    return () => window.removeEventListener(GIT_DIFF_EVENT, onDiff);
+  }, []);
 
   const gitData = status.data;
   const branchList = branches.data?.branches.filter((item) => !item.remote) ?? [];
@@ -410,164 +422,21 @@ export function GitPanel() {
     );
   }
 
-  const { staged, unstaged, untracked } = status.data;
-
-  const changeRow = (
-    path: string,
-    statusLabel: string,
-    kind: 'staged' | 'unstaged' | 'untracked',
-  ) => (
-    <div
-      key={`${kind}-${path}`}
-      className={cn(
-        'group flex items-center gap-1.5 rounded-md px-2 py-1 text-sm hover:bg-accent',
-        selected?.path === path && selected.staged === (kind === 'staged') && 'bg-accent',
-      )}
-    >
-      <button
-        type="button"
-        className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
-        onClick={() =>
-          setSelected({ path, staged: kind === 'staged', untracked: kind === 'untracked' })
-        }
-        onDoubleClick={() => openFile(path)}
-      >
-        <FileTypeIcon name={path.split('/').pop() ?? path} />
-        <span className="truncate">{path}</span>
-        <Badge variant="outline" className="ml-auto shrink-0 font-mono text-[10px]">
-          {statusLabel}
-        </Badge>
-      </button>
-      {kind === 'staged' ? (
-        <Button
-          size="icon"
-          variant="ghost"
-          className="size-6 shrink-0"
-          aria-label={`Unstage ${path}`}
-          onClick={() => unstage.mutate({ paths: [path] })}
-        >
-          <Minus className="size-3.5" />
-        </Button>
-      ) : (
-        <Button
-          size="icon"
-          variant="ghost"
-          className="size-6 shrink-0"
-          aria-label={`Stage ${path}`}
-          onClick={() => stage.mutate({ paths: [path] })}
-        >
-          <Plus className="size-3.5" />
-        </Button>
-      )}
-    </div>
-  );
-
-  const section = (
-    title: string,
-    count: number,
-    action: React.ReactNode,
-    children: React.ReactNode,
-  ) => (
-    <div className="grid gap-0.5">
-      <div className="flex items-center gap-2 px-2 pt-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
-          {title} ({count})
-        </p>
-        <div className="ml-auto">{action}</div>
-      </div>
-      {count === 0 ? (
-        <p className="px-2 py-1 text-xs text-muted-foreground">Nothing here.</p>
-      ) : (
-        children
-      )}
-    </div>
-  );
-
   return (
     <div className="flex h-full flex-col bg-background">
       <div className="flex min-h-0 flex-1">
+        {/* Unified Source Control (comfortable density); the sidebar
+            view is the same component compact. Toolbar/omnibar/diff
+            stay with this wrapper. */}
         <div className="flex w-72 shrink-0 flex-col border-r border-border">
-          <ScrollArea className="min-h-0 flex-1">
-            <div className="p-1.5">
-              {section(
-                'Staged',
-                staged.length,
-                staged.length > 0 ? (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 px-1.5 text-xs"
-                    onClick={() => unstage.mutate({ paths: staged.map((item) => item.path) })}
-                  >
-                    Unstage all
-                  </Button>
-                ) : null,
-                staged.map((item) => changeRow(item.path, item.status, 'staged')),
-              )}
-              {section(
-                'Changes',
-                unstaged.length,
-                unstaged.length > 0 ? (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 px-1.5 text-xs"
-                    onClick={() => stage.mutate({ paths: unstaged.map((item) => item.path) })}
-                  >
-                    Stage all
-                  </Button>
-                ) : null,
-                unstaged.map((item) => changeRow(item.path, item.status, 'unstaged')),
-              )}
-              {section(
-                'Untracked',
-                untracked.length,
-                untracked.length > 0 ? (
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    className="h-6 px-1.5 text-xs"
-                    onClick={() => stage.mutate({ paths: untracked })}
-                  >
-                    Stage all
-                  </Button>
-                ) : null,
-                untracked.map((path) => changeRow(path, '?', 'untracked')),
-              )}
-
-              <Separator className="my-3" />
-              <div className="grid gap-2 px-2 pb-2">
-                <Textarea
-                  value={commitMessage}
-                  onChange={(event) => setCommitMessage(event.target.value)}
-                  placeholder="Commit message…"
-                  rows={3}
-                />
-              </div>
-
-              <Separator className="my-3" />
-              <p className="px-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                Recent commits
-              </p>
-              <div className="grid gap-0.5 p-1.5">
-                {log.isPending ? (
-                  <Skeleton className="h-16 w-full" />
-                ) : log.isError ? (
-                  <p className="px-2 text-xs text-destructive">{log.error.message}</p>
-                ) : (
-                  log.data.commits.map((item) => (
-                    <div key={item.hash} className="rounded-md px-2 py-1.5 hover:bg-accent">
-                      <p className="truncate text-sm">{item.message}</p>
-                      <p className="text-xs text-muted-foreground">
-                        <span className="font-mono">{item.shortHash}</span> · {item.author} ·{' '}
-                        {new Date(item.date).toLocaleDateString()}
-                      </p>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          </ScrollArea>
+          <SourceControl
+            density="comfortable"
+            selected={selected}
+            onSelect={setSelected}
+            commitMessage={commitMessage}
+            onCommitMessageChange={setCommitMessage}
+            onCommitted={() => setSelected(null)}
+          />
         </div>
 
         <div className="relative flex min-w-0 flex-1 flex-col">

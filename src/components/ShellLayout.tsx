@@ -121,10 +121,26 @@ function addElement(elementId: string, region: ShellRegionId, index?: number) {
 
 function instanceStyle(instance: ShellElementInstance, region: ShellRegionId): CSSProperties {
   const style = instance.style ?? {};
+  const sidebar = region === 'sidebar';
+  const grow = instance.flexGrow ?? 0;
+  // Sidebar column sizing contract: fixed chrome (Pinned, account, …)
+  // keeps its intrinsic height and never shrinks; the growing element
+  // (the file-tree lower section) starts from a 0% basis and absorbs
+  // all leftover/shortfall, scrolling internally. The old 0 1 auto +
+  // min-height:0 on every element let a tall lower section (its
+  // basis:auto intrinsic height is the full un-scrolled list) force
+  // Pinned/account wrappers to shrink below their content, which then
+  // overflowed visibly and overlapped the section below. An explicit
+  // non-auto basis from layout edit mode is still honoured; the
+  // shrink/basis controls keep their meaning in the bars.
+  const scrollSection = sidebar && instance.elementId === 'file-tree';
   return {
-    flexGrow: instance.flexGrow ?? 0,
-    flexShrink: instance.flexShrink ?? 1,
-    flexBasis: instance.flexBasis ?? 'auto',
+    flexGrow: grow,
+    flexShrink: sidebar && grow === 0 && !scrollSection ? 0 : (instance.flexShrink ?? 1),
+    flexBasis:
+      sidebar && grow > 0 && (instance.flexBasis ?? 'auto') === 'auto'
+        ? '0%'
+        : (instance.flexBasis ?? 'auto'),
     alignSelf:
       instance.align && instance.align !== 'auto'
         ? instance.align === 'start'
@@ -141,8 +157,10 @@ function instanceStyle(instance: ShellElementInstance, region: ShellRegionId): C
     marginLeft: style.marginAuto && region !== 'sidebar' ? 'auto' : undefined,
     // min-*: 0 on the region's main axis, or flex-shrink/basis can never
     // go below the content size (the omnibar stayed at its fixed width).
+    // In the sidebar only growers / the scroll section may go below
+    // content height; fixed elements keep the intrinsic floor (above).
     minWidth: 0,
-    minHeight: region === 'sidebar' ? 0 : undefined,
+    minHeight: sidebar && (grow > 0 || scrollSection) ? 0 : undefined,
   };
 }
 
@@ -176,6 +194,7 @@ function SortableElement({
     <div
       ref={setNodeRef}
       data-shell-element={instance.elementId}
+      data-highlight-active={(editMode && selected) || undefined}
       className={`relative flex min-w-0 ${
         region === 'sidebar' ? 'w-full flex-col' : 'items-center'
       } ${instance.elementId === 'file-tree' ? 'min-h-0' : ''} ${
@@ -223,7 +242,9 @@ function SortableElement({
               // sidebar toggle) in the 32px column instead of left-aligning
               // them; w-full children (pinned/account/omnibar menus) are
               // unaffected. See index.css collapsed-centering block.
-              `min-h-0 w-full flex-col ${collapsedSidebar ? 'items-center' : ''}`
+              `min-h-0 w-full flex-col ${collapsedSidebar ? 'items-center' : ''} ${
+                instance.elementId === 'file-tree' ? 'overflow-hidden' : ''
+              }`
             : 'items-center'
         } ${editMode ? 'pointer-events-none' : ''}`}
       >

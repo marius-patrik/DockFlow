@@ -180,7 +180,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   ),
   color('Shell', 'main-border', 'Main area border', 'var(--border)', 'var(--border)'),
   length('Shell', 'main-radius', 'Main area corner radius', '0.75rem', 0, 2, 0.125, 'rem'),
-  length('Shell', 'main-inset', 'Main area inset', '0.25rem', 0, 1.5, 0.125, 'rem'),
+  length('Shell', 'main-inset', 'Main area inset', '4px', 0, 24, 2, 'px'),
   length('Shell', 'floating-radius', 'Floating window radius', '0.75rem', 0, 2, 0.125, 'rem'),
   color(
     'Shell',
@@ -297,6 +297,41 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   length('Tabs', 'tabbar-control-gap', 'Group control gap', '0.25rem', 0, 0.75, 0.0625, 'rem'),
   length('Tabs', 'tabbar-control-radius', 'Group control radius', '0.375rem', 0, 1, 0.0625, 'rem'),
 
+  // --- Highlight (appearance.highlightStyle) --------------------------------
+  // Active/selected indication across the shell. Defaults are var() chains
+  // (index.css carries the same defaults), so the accent colour — which
+  // derives --primary — and any --primary preset drive the highlight
+  // until one of these is explicitly overridden here. There is no
+  // --highlight-radius: border/glow follow each surface's own radius, so
+  // activating an item never changes its geometry.
+  color('Highlight', 'highlight-color', 'Highlight colour', 'var(--primary)', 'var(--primary)'),
+  color(
+    'Highlight',
+    'highlight-fill',
+    'Highlight fill',
+    'color-mix(in oklch, var(--highlight-color) 26%, transparent)',
+    'color-mix(in oklch, var(--highlight-color) 20%, transparent)',
+  ),
+  color(
+    'Highlight',
+    'highlight-foreground',
+    'Highlight foreground',
+    'var(--foreground)',
+    'var(--foreground)',
+  ),
+  // Text on a solid highlight surface (pill/filled active tab): contrast
+  // ink derived from the highlight colour's lightness, like the accent
+  // foreground derivation in accentDerivedVars below.
+  color(
+    'Highlight',
+    'highlight-solid-foreground',
+    'Highlight solid foreground',
+    'oklch(from var(--highlight-color) clamp(0.12, calc((0.68 - l) * 100), 0.98) 0 0)',
+    'oklch(from var(--highlight-color) clamp(0.12, calc((0.68 - l) * 100), 0.98) 0 0)',
+  ),
+  length('Highlight', 'highlight-width', 'Highlight line/border width', '2px', 1, 6, 0.5),
+  length('Highlight', 'highlight-glow-blur', 'Highlight glow blur', '12px', 0, 32, 1),
+
   // --- Charts ---------------------------------------------------------------
   color('Charts', 'chart-1', 'Chart 1', 'oklch(0.488 0.243 264.376)', 'oklch(0.646 0.222 41.116)'),
   color('Charts', 'chart-2', 'Chart 2', 'oklch(0.696 0.17 162.48)', 'oklch(0.6 0.118 184.704)'),
@@ -390,18 +425,18 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   color('Terminal', 'terminal-bright-cyan', 'ANSI bright cyan', '#29b8db', '#0598bc'),
   color('Terminal', 'terminal-bright-white', 'ANSI bright white', '#ffffff', '#a5a5a5'),
 
-  // --- Mermaid ---------------------------------------------------------------
-  color('Mermaid', 'mermaid-background', 'Diagram background', 'transparent', 'transparent'),
-  color('Mermaid', 'mermaid-primary', 'Node fill', '#1f2020', '#ececff'),
-  color('Mermaid', 'mermaid-primary-text', 'Node text', '#cccccc', '#333333'),
-  color('Mermaid', 'mermaid-primary-border', 'Node border', '#9370db', '#9370db'),
-  color('Mermaid', 'mermaid-line', 'Edge line', '#d3d3d3', '#333333'),
-  color('Mermaid', 'mermaid-secondary', 'Secondary fill', '#2a2a2a', '#ffffde'),
-  color('Mermaid', 'mermaid-tertiary', 'Tertiary fill', '#1a1a1a', '#fff5ad'),
-  color('Mermaid', 'mermaid-note-background', 'Note fill', '#fff5ad', '#fff5ad'),
-  color('Mermaid', 'mermaid-note-text', 'Note text', '#333333', '#333333'),
-  color('Mermaid', 'mermaid-error-background', 'Error fill', '#552222', '#ffdddd'),
-  color('Mermaid', 'mermaid-error-text', 'Error text', '#ffcccc', '#552222'),
+  // --- Diagram ---------------------------------------------------------------
+  color('Diagram', 'mermaid-background', 'Diagram background', 'transparent', 'transparent'),
+  color('Diagram', 'mermaid-primary', 'Node fill', '#1f2020', '#ececff'),
+  color('Diagram', 'mermaid-primary-text', 'Node text', '#cccccc', '#333333'),
+  color('Diagram', 'mermaid-primary-border', 'Node border', '#9370db', '#9370db'),
+  color('Diagram', 'mermaid-line', 'Edge line', '#d3d3d3', '#333333'),
+  color('Diagram', 'mermaid-secondary', 'Secondary fill', '#2a2a2a', '#ffffde'),
+  color('Diagram', 'mermaid-tertiary', 'Tertiary fill', '#1a1a1a', '#fff5ad'),
+  color('Diagram', 'mermaid-note-background', 'Note fill', '#fff5ad', '#fff5ad'),
+  color('Diagram', 'mermaid-note-text', 'Note text', '#333333', '#333333'),
+  color('Diagram', 'mermaid-error-background', 'Error fill', '#552222', '#ffdddd'),
+  color('Diagram', 'mermaid-error-text', 'Error text', '#ffcccc', '#552222'),
 
   // --- Shape / spacing / type -------------------------------------------------
   length('Shape', 'radius', 'Corner radius', '0.625rem', 0, 1.5, 0.0625, 'rem'),

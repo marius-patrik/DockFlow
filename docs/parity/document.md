@@ -1,0 +1,1023 @@
+# Document — Microsoft Word Parity Checklist
+
+> **Parity = every box below checked + verified.** Not "mostly works", not
+> "looks similar": each item is implemented, exercised end-to-end in the live
+> client, and verified against Word behaviour (including file round-trip
+> where the item touches the document format).
+>
+> **Implementation works through this list top-down.** Do not cherry-pick
+> later sections while earlier ones are unchecked, except where a later item
+> is a hard prerequisite for an earlier one (note the dependency inline).
+>
+> **Update boxes as landed:** flip `- [ ]` to `- [x]` in the same change that
+> lands + verifies the item, and note the verification method/date if it is
+> not obvious (e.g. `— verified 2026-12-27 vs Word docx fixture`).
+
+## Architecture (Patrik rule)
+
+- **All processing is server-side; the client is frontend only.** No document
+  logic, conversion, layout computation, proofing, merge, or compile runs in
+  the browser beyond rendering and input capture.
+- **Document conversions / compile on the server** — pandoc / Typst are
+  already server-side; every import, export, PDF render, field update,
+  TOC/index/citation generation, mail-merge run, compare/combine, and
+  accessibility check executes there too.
+- **Client renders the editor, sends edits, receives diffs.** The client
+  holds a renderable view model + selection/caret state; authoritative
+  document state, history, and pagination live on the server.
+- **Latency strategy:** optimistic local echo for typing/formatting (render
+  immediately, reconcile on server ack), debounced sync of edit batches,
+  and websocket diffs for server-originated changes (co-author edits, field
+  updates, repagination, proofing results). Conflicts resolve server-side;
+  the client never silently diverges.
+- Corollaries: offline = queued edits replayed on reconnect (no local-only
+  document engine); large documents paginate/stream from the server; fonts,
+  dictionaries, templates, and embedded-object renderers are server assets
+  shipped to the client only as rendered output / subsets.
+
+## 1. File / Backstage
+
+- [ ] New blank document
+- [ ] New from template gallery (built-in templates)
+- [ ] New from custom / user templates (.dotx/.dotm)
+- [ ] Template search, categories, preview thumbnails
+- [ ] Open local file (all supported formats, §22)
+- [ ] Open recent documents list (pinned, remove, clear)
+- [ ] Open from server storage / account documents
+- [ ] Open read-only / open copy / open in protected view
+- [ ] Open with encoding selection (plain-text files)
+- [ ] Repair-open corrupted document
+- [ ] Save (in place, current format)
+- [ ] Save As (new name, location, format)
+- [ ] Save a Copy
+- [ ] AutoSave toggle + interval
+- [ ] AutoRecover: periodic recovery snapshot
+- [ ] AutoRecover: restore unsaved / crashed document
+- [ ] Recover unsaved documents list
+- [ ] Version history: list, preview, restore, compare versions
+- [ ] Document properties: title, author, subject, keywords, comments
+- [ ] Document properties: manager, company, category, status
+- [ ] Custom document properties (text/number/date/yes-no)
+- [ ] Advanced properties: statistics (pages, words, chars, lines, paragraphs)
+- [ ] Inspect Document: comments/revisions, properties, hidden text, headers/footers, custom XML
+- [ ] Remove personal information on save
+- [ ] Check compatibility (target Word version issues report)
+- [ ] Check accessibility from Backstage (§17)
+- [ ] Protect document: mark as final
+- [ ] Protect document: encrypt with password (open + modify passwords)
+- [ ] Protect document: restrict editing (§9)
+- [ ] Protect document: digital signature (add, view, remove)
+- [ ] Protect document: signature line insertion
+- [ ] Export to PDF (options: range, markup, bookmarks, tagged)
+- [ ] Export to XPS / fixed-layout equivalent
+- [ ] Export: change file type (all formats §22)
+- [ ] Export: create handouts / outline export
+- [ ] Print from Backstage (§18)
+- [ ] Share: invite people, permissions (view/edit), copy link
+- [ ] Share: send as attachment / PDF / link
+- [ ] Close document (unsaved-changes prompt)
+- [ ] Account / connected services panel
+- [ ] Options dialog: General (UI, personalization, startup)
+- [ ] Options: Display (marks, page display, printing options)
+- [ ] Options: Proofing (§9)
+- [ ] Options: Save (format, AutoRecover, embed fonts, fidelity)
+- [ ] Options: Language (editing/display/proofing languages)
+- [ ] Options: Advanced (editing, cut/copy/paste, image size/quality, layout, compatibility)
+- [ ] Options: Customize Ribbon (tabs, groups, commands, import/export customization)
+- [ ] Options: Quick Access Toolbar customization
+- [ ] Options: Add-ins management
+- [ ] Options: Trust Center (protected view, macro settings, trusted locations/publishers)
+- [ ] Quick Access Toolbar: Save, Undo, Redo, Print, customizable commands
+- [ ] Ribbon display options: auto-hide, show tabs, show tabs+commands
+- [ ] Tell Me / Search box (command search + help)
+- [ ] Help: in-app help, keyboard shortcut reference
+
+## 2. Home
+
+### Clipboard
+
+- [ ] Paste (Ctrl+V)
+- [ ] Paste Special: formatted text, unformatted text, picture, HTML, RTF, linked object
+- [ ] Paste options floating button: keep source / merge / text only
+- [ ] Default paste behaviour settings (within doc, between docs, from other programs)
+- [ ] Cut (Ctrl+X), Copy (Ctrl+C)
+- [ ] Format Painter: single use
+- [ ] Format Painter: double-click lock for repeated use
+- [ ] Clipboard history / Office Clipboard pane (collect, paste all, clear all)
+- [ ] Drag-and-drop move text; Ctrl+drag copy
+- [ ] Smart cut-and-paste spacing adjustment
+
+### Font
+
+- [ ] Font family picker (recent, theme, all fonts; server font list)
+- [ ] Font size picker + arbitrary size entry
+- [ ] Increase / decrease font size (Ctrl+]/Ctrl+[)
+- [ ] Clear all formatting (Ctrl+Space / clear formatting command)
+- [ ] Bold, Italic, Underline (Ctrl+B/I/U)
+- [ ] Underline styles: single, double, dotted, dashed, wavy, etc.
+- [ ] Underline colour
+- [ ] Strikethrough, double strikethrough
+- [ ] Subscript, superscript (Ctrl+=/Ctrl+Shift+=)
+- [ ] Text effects: outline, shadow, reflection, glow
+- [ ] Text highlight colour (palette + no highlight)
+- [ ] Font colour (theme, standard, custom, recent)
+- [ ] Font dialog: font, style, size, colour, underline, effects
+- [ ] Font dialog: advanced — scale, spacing, position, kerning
+- [ ] Font dialog: OpenType features — ligatures, number forms/spacing, stylistic sets, contextual alternates
+- [ ] All caps, small caps, hidden text
+- [ ] Change case: sentence, lower, UPPER, Capitalize Each Word, tOGGLE
+- [ ] Grow/shrink, character shading, character border
+- [ ] Enclose characters (circle, box, triangle, diamond)
+- [ ] Phonetic guide (ruby text)
+- [ ] Character width / fit text
+- [ ] East Asian layout: horizontal-in-vertical, combine characters
+- [ ] Right-to-left / left-to-right text direction
+- [ ] Language tagging per run (proofing language)
+
+### Paragraph
+
+- [ ] Bullets: toggle, library, define new bullet (symbol/picture/font)
+- [ ] Numbering: toggle, library, define new number format
+- [ ] Multilevel list (§15)
+- [ ] Decrease / increase indent
+- [ ] Sort paragraphs / table rows (text, number, date; ascending/descending; header row)
+- [ ] Show/hide formatting marks (¶, Ctrl+Shift+8)
+- [ ] Align left / center / right / justify (Ctrl+L/E/R/J)
+- [ ] Distributed alignment
+- [ ] Line spacing: single, 1.15, 1.5, double, exact, at least, multiple
+- [ ] Space before / after paragraph
+- [ ] Add/remove space before/after commands
+- [ ] Shading: fill colour, pattern, no fill
+- [ ] Borders: presets (bottom, top, left, right, all, outside, inside, none)
+- [ ] Borders and Shading dialog: style, colour, width, apply to text/paragraph
+- [ ] Page border (§6)
+- [ ] Horizontal line insertion
+- [ ] Paragraph dialog: indents (left/right/first-line/hanging), spacing, alignment
+- [ ] Paragraph dialog: line/page breaks — widow/orphan, keep with next, keep lines together, page break before, suppress line numbers, don't hyphenate
+- [ ] Paragraph dialog: outline level, text direction, Asian typography options
+- [ ] Tabs dialog: tab stops, alignment, leader dots
+- [ ] Ruler tab-stop drag, indent markers drag (§10)
+
+### Styles
+
+- [ ] Styles gallery (Quick Styles) in ribbon
+- [ ] Apply style by click / keyboard shortcut assignment
+- [ ] Styles pane: list, preview, show all/recommended/in-use
+- [ ] Style inspector (paragraph + text formatting readout)
+- [ ] Reveal formatting pane (Shift+F1)
+- [ ] Create new style from selection
+- [ ] Modify style (font, paragraph, tabs, border, language, frame, numbering, shortcut)
+- [ ] Style based-on + style for following paragraph
+- [ ] Manage styles: edit, recommend order, restrict, set defaults
+- [ ] Import/export styles between documents/templates (Organizer)
+- [ ] Clear style / Normal reset
+- [ ] Update style to match selection
+- [ ] Select all instances of a style
+- [ ] Style sets (§13)
+
+### Editing
+
+- [ ] Find (Ctrl+F) with navigation pane results + highlighting
+- [ ] Advanced Find: formatting, style, special characters, wildcards, sounds-like, whole words, case
+- [ ] Replace (Ctrl+H), Replace All, formatting in replacement
+- [ ] Go To (Ctrl+G): page, section, line, bookmark, footnote, endnote, field, table, graphic, equation, object, heading, comment
+- [ ] Select: all (Ctrl+A)
+- [ ] Select objects / select text with similar formatting
+- [ ] Selection pane (objects list, show/hide, reorder)
+- [ ] Extend selection mode (F8), rectangular selection (Alt+drag)
+- [ ] Word/paragraph/sentence selection by click counts
+- [ ] Undo (Ctrl+Z) with multi-level history dropdown
+- [ ] Redo / Repeat (Ctrl+Y, F4 repeat last action)
+- [ ] AutoCorrect: capitalize, replace text as you type, exceptions
+- [ ] AutoCorrect options: math autocorrect, actions, autoformat as you type
+- [ ] AutoFormat document command
+- [ ] AutoText / Building Blocks insert (F3)
+- [ ] Dictate (speech-to-text) with punctuation commands
+- [ ] Editor pane entry point (§9)
+
+
+## 3. Insert
+
+### Pages
+
+- [ ] Cover page gallery + insert
+- [ ] Cover page building-block properties (title/author/date fields)
+- [ ] Remove current cover page
+- [ ] Blank page insertion
+- [ ] Page break (Ctrl+Enter)
+- [ ] Column / section breaks from Insert (see §6)
+
+### Tables
+
+- [ ] Insert table grid picker (rows × columns)
+- [ ] Insert Table dialog (columns, rows, AutoFit behaviour, remember dimensions)
+- [ ] Draw table (freehand cell boundaries)
+- [ ] Convert text to table (separator choice)
+- [ ] Convert table to text
+- [ ] Excel spreadsheet embedded object insert
+- [ ] Quick Tables gallery (calendars, tabular lists, etc.)
+- [ ] Full table feature set (§14)
+
+### Illustrations
+
+- [ ] Pictures: insert from file (png/jpg/gif/bmp/tiff/emf/wmf/svg/webp)
+- [ ] Pictures: insert from stock images / online pictures / icons service
+- [ ] Pictures: insert from clipboard / drag-drop / camera
+- [ ] Picture format: crop (free, aspect ratio, shape, fill/fit)
+- [ ] Picture corrections: brightness, contrast, sharpen/soften
+- [ ] Picture colour: saturation, tone, recolour, transparent colour
+- [ ] Artistic effects (blur, pencil, watercolour, etc.)
+- [ ] Picture styles, borders, effects (shadow/reflection/glow/soft edges/bevel/3-D rotation)
+- [ ] Picture layout / wrap text, position, align, group
+- [ ] Picture size dialog, lock aspect ratio, reset picture
+- [ ] Alt text for pictures (§17)
+- [ ] Compress pictures (resolution, delete cropped areas)
+- [ ] Change picture (keep size/format)
+- [ ] Shapes: lines, rectangles, basic, block arrows, equation, flowchart, stars/banners, callouts
+- [ ] Shape insert by drag; lock drawing mode for repeated shapes
+- [ ] Shape text editing, text direction, autofit, internal margins
+- [ ] Shape fill: colour, gradient, picture, texture, pattern, no fill
+- [ ] Shape outline: colour, weight, dashes, arrows, no outline
+- [ ] Shape effects: preset, shadow, reflection, glow, soft edges, bevel, 3-D rotation
+- [ ] Shape styles gallery
+- [ ] Edit shape points, change shape, merge shapes (union/combine/fragment/intersect/subtract)
+- [ ] Scribble / freeform shape
+- [ ] Icons: insert from icon library, recolour, convert to shape
+- [ ] SmartArt: list, process, cycle, hierarchy, relationship, matrix, pyramid, picture
+- [ ] SmartArt text pane, add/remove/reorder shapes, promote/demote
+- [ ] SmartArt layouts, colours, styles, reset graphic, convert to shapes/text
+- [ ] Charts: column, bar, line, pie, doughnut, area, scatter, bubble, stock, surface, radar, treemap, sunburst, histogram, box-and-whisker, waterfall, funnel, map, combo
+- [ ] Chart data editor (embedded sheet), edit data in external sheet
+- [ ] Chart elements: title, axis titles, legend, data labels, data table, gridlines, trendline, error bars
+- [ ] Chart styles, colours, layouts (Quick Layout)
+- [ ] Chart axis formatting: bounds, units, number format, tick marks
+- [ ] Chart series formatting: fill, gap width, overlap, explosion, smoothing
+- [ ] Chart filter data (categories/series show-hide)
+- [ ] Chart as embedded object vs linked data, refresh link
+- [ ] Screenshot insert (windows, screen clipping)
+- [ ] 3D models: insert (glb/gltf/fbx/obj/stl/ply/3mf), stock 3D models
+- [ ] 3D model views, turntable/tilt/pan, zoom, reset
+- [ ] Animated 3D model playback controls where applicable
+
+### Links
+
+- [ ] Hyperlink insert/edit/remove (Ctrl+K): web, file, place in document, email
+- [ ] Hyperlink display text, tooltip (ScreenTip), target frame
+- [ ] Auto-hyperlink URLs/emails as typed; remove hyperlink, follow Ctrl+click
+- [ ] Bookmark insert, go to, delete, hidden bookmarks, sort by name/location
+- [ ] Cross-reference: heading, bookmark, footnote, endnote, equation, figure, table, numbered item
+- [ ] Cross-reference insert as hyperlink; relative position (above/below)
+
+### Comments
+
+- [ ] New comment on selection / point (§9, §21)
+- [ ] Comment reply, resolve, delete, edit
+
+### Header & Footer
+
+- [ ] Header gallery + insert; edit header
+- [ ] Footer gallery + insert; edit footer
+- [ ] Page number: top/bottom/margins/current position
+- [ ] Page number formats, start at, continue, chapter numbering
+- [ ] Remove page numbers / header / footer
+- [ ] Different first page, different odd/even, link to previous (§12)
+
+### Text
+
+- [ ] Text box gallery + draw text box
+- [ ] Text box formatting: fill, outline, effects, columns, internal margins, autofit, wrap
+- [ ] Linked text boxes (create link, break link, next/previous)
+- [ ] Quick Parts: AutoText, document property, field
+- [ ] Building Blocks Organizer (insert, edit, delete, categories)
+- [ ] Save selection to Quick Parts / AutoText gallery
+- [ ] WordArt gallery + insert
+- [ ] WordArt text effects: transform (path/warp), outline, fill
+- [ ] Drop cap: dropped / in margin, lines to drop, distance, font
+- [ ] Signature line (Microsoft Office signature line)
+- [ ] Date & Time insert (formats, language, update automatically)
+- [ ] Object insert: create new / from file, display as icon, link to file
+- [ ] Embedded objects: edit in place, convert, packager objects
+- [ ] Horizontal line, date/time/field quick inserts
+
+### Symbols
+
+- [ ] Symbol dialog: font, subset, recently used, insert
+- [ ] Special characters tab (em dash, ellipsis, ©, ™, section, paragraph, etc.)
+- [ ] AutoCorrect assignment for symbols
+- [ ] Equation insert (§16): gallery, new equation (Alt+=), ink equation
+- [ ] Emoji / symbol picker parity where Word offers it
+
+## 4. Draw
+
+- [ ] Drawing canvas insert
+- [ ] Pens: ballpoint, pencil, highlighter, brush variants
+- [ ] Pen colour, thickness, custom pen set (add/remove pens)
+- [ ] Eraser: stroke eraser, point eraser, segment eraser
+- [ ] Lasso select ink strokes
+- [ ] Select ink / objects mode toggle
+- [ ] Ink to Shape conversion
+- [ ] Ink to Math (ink equation to typed equation)
+- [ ] Ink to Text (handwriting recognition, server-side)
+- [ ] Draw with touch / mouse / stylus, pressure sensitivity
+- [ ] Ink replay / playback of strokes
+- [ ] Format ink: colour, width, effects, transparency
+- [ ] Ink as floating object: wrap, position, align, group, rotate
+- [ ] Ink annotations over text (markup pen)
+- [ ] Highlighter over text vs freeform highlight
+- [ ] Ruler tool on canvas (rotate, draw straight lines)
+- [ ] Shapes/shapes gallery from Draw tab
+- [ ] Ink preserved in docx (inkML / drawingML) round-trip
+
+## 5. Design
+
+### Document Formatting
+
+- [ ] Themes gallery: built-in themes, browse custom theme (.thmx)
+- [ ] Save current theme
+- [ ] Theme colours: built-in sets, customize (text/background/accent/hyperlink)
+- [ ] Theme fonts: built-in sets, customize heading/body fonts
+- [ ] Theme effects sets
+- [ ] Style set gallery (§13) with live preview
+- [ ] Fonts gallery (heading/body pairs)
+- [ ] Colours gallery (palette sets)
+- [ ] Paragraph spacing sets (compact, open, relaxed, etc.)
+- [ ] Set as default (template defaults for new documents)
+- [ ] Reset to theme / template defaults
+
+### Page Background
+
+- [ ] Watermark gallery (confidential, draft, urgent, etc.)
+- [ ] Custom watermark: picture (scale, washout) or text (font, size, colour, layout)
+- [ ] Remove watermark
+- [ ] Page colour (fill, gradient, texture, pattern, picture)
+- [ ] Page borders: style, colour, width, art, options (margin offset, apply to section/first page)
+- [ ] Page background shown in print / export option
+
+### Design-adjacent
+
+- [ ] Header/footer design galleries (§3)
+- [ ] Cover page / table / list design galleries reuse theme
+- [ ] Document defaults: default font, paragraph spacing for document
+
+## 6. Layout
+
+### Page Setup
+
+- [ ] Margins presets (normal, narrow, moderate, wide, mirrored, office)
+- [ ] Custom margins: top/bottom/left/right, gutter, gutter position
+- [ ] Orientation: portrait / landscape (per section)
+- [ ] Paper size presets (Letter, A4, A3, Legal, Tabloid, Executive, etc.)
+- [ ] Custom paper size (width/height)
+- [ ] Apply page setup to: whole document / this section / this point forward
+- [ ] Page Setup dialog: margins, paper, layout tabs
+- [ ] Layout tab: section start, different odd/even/first page, header/footer distance, vertical alignment, line numbers, borders
+- [ ] Columns: presets (one/two/three/left/right)
+- [ ] More columns dialog: number, width, spacing, equal width, line between
+- [ ] Columns per section; column break
+- [ ] Breaks: page, column, text wrapping
+- [ ] Section breaks: next page, continuous, even page, odd page
+- [ ] Line numbers: none, continuous, restart each page, restart each section
+- [ ] Line numbering options: start at, count by, distance from text
+- [ ] Suppress line numbers per paragraph
+- [ ] Hyphenation: none, automatic, manual
+- [ ] Hyphenation options: zone, limit consecutive hyphens, hyphenate caps
+- [ ] Manual hyphenation review dialog
+
+### Paragraph (Layout tab)
+
+- [ ] Indent left / right numeric controls
+- [ ] Spacing before / after numeric controls
+
+### Arrange
+
+- [ ] Position object (with text wrapping presets, more layout options)
+- [ ] Wrap text: in line, square, tight, through, top and bottom, behind, in front
+- [ ] Wrap points editing; wrap side (both/left/right/largest)
+- [ ] Distance from text (top/bottom/left/right)
+- [ ] Bring forward / bring to front; send backward / send to back
+- [ ] Selection pane z-order (§2)
+- [ ] Align objects: left/center/right/top/middle/bottom, align to page/margin/selected
+- [ ] Distribute horizontally / vertically
+- [ ] Group / ungroup / regroup objects
+- [ ] Rotate: presets, flip horizontal/vertical, more rotation options (angle)
+- [ ] Object size: height/width numeric, lock aspect, relative to page/margin
+- [ ] Anchor object to paragraph; move with text; lock anchor
+- [ ] Layout Options floating button on object selection
+- [ ] Table / picture / shape / textbox arrange parity (shared engine)
+
+
+## 7. References
+
+### Table of Contents
+
+- [ ] TOC gallery (automatic/manual styles)
+- [ ] Custom TOC dialog: show page numbers, right-align, tab leader
+- [ ] TOC levels, formats (classic, distinct, fancy, modern, simple)
+- [ ] TOC options: styles mapped to levels, outline levels, table entry fields
+- [ ] Update TOC (page numbers only / entire table)
+- [ ] Remove TOC
+- [ ] TOC hyperlinks instead of page numbers (web)
+- [ ] Mark text for TOC entry (TC field), levels
+- [ ] Table of figures / authorities reuse TOC machinery
+
+### Footnotes & Endnotes
+
+- [ ] Insert footnote (Ctrl+Alt+F)
+- [ ] Insert endnote (Ctrl+Alt+D)
+- [ ] Next footnote/endnote navigation; show notes pane
+- [ ] Footnote/endnote options: location, layout columns, format, start at, numbering restart
+- [ ] Convert footnotes ↔ endnotes (all / selected); swap
+- [ ] Custom footnote mark (symbol)
+- [ ] Footnote separator, continuation separator, continuation notice editing
+- [ ] Delete footnote/endnote removes reference + note
+- [ ] Footnote text style, reference style
+
+### Citations & Bibliography
+
+- [ ] Citation styles: APA, MLA, Chicago, Harvard, IEEE, Turabian, etc.
+- [ ] Insert citation from source list
+- [ ] Add new source: book, journal, website, report, conference, film, etc. (full field sets)
+- [ ] Add new placeholder source
+- [ ] Source Manager: master list vs current list, copy, edit, delete, search, sort
+- [ ] Edit citation: pages, suppress author/year/title, prefix/suffix
+- [ ] Convert citation to static text
+- [ ] Bibliography gallery insert (Bibliography / Works Cited / References)
+- [ ] Update citations and bibliography
+- [ ] Bibliography field round-trip (sources stored in document XML)
+
+### Captions
+
+- [ ] Insert caption: label (Figure/Table/Equation/custom), position, numbering format
+- [ ] Caption chapter numbering (include chapter, separator)
+- [ ] Exclude label from caption
+- [ ] AutoCaption: objects auto-captioned on insert, per type
+- [ ] Cross-reference to caption (§3)
+- [ ] Table of figures insert (caption label, formats, leaders)
+- [ ] Update table of figures
+
+### Index
+
+- [ ] Mark entry (Alt+Shift+X): main, subentry, cross-reference, page range bookmark
+- [ ] Mark all occurrences
+- [ ] AutoMark index from concordance file
+- [ ] Insert index: type (indented/run-in), columns, language, sort, formats, right-align page numbers, leader
+- [ ] Update index; delete index
+- [ ] XE field round-trip
+
+### Table of Authorities
+
+- [ ] Mark citation (Alt+Shift+I): category, long/short citation
+- [ ] Insert table of authorities: categories, formats, tab leader, passim, keep formatting
+- [ ] Update table of authorities
+- [ ] TA/TOA field round-trip
+
+### Research / other
+
+- [ ] Researcher / Smart Lookup pane (sources, insert citation)
+- [ ] Footnote/endnote, caption, TOC fields update on print/export
+
+## 8. Mailings
+
+### Mail Merge workflow
+
+- [ ] Start mail merge: letters, email messages, envelopes, labels, directory, normal document
+- [ ] Step-by-step Mail Merge Wizard (6 steps)
+- [ ] Select recipients: type new list, existing list, contacts
+- [ ] Existing list sources: Excel, CSV, Access, Outlook contacts, server data source
+- [ ] New address list editor: fields, add/remove/rename/reorder columns
+- [ ] Edit recipient list: sort, filter (field/operator/value, AND/OR), find duplicates, find recipient
+- [ ] Recipient checkbox include/exclude; validate addresses
+- [ ] Address block insert (format, name/address options, match fields)
+- [ ] Greeting line insert (format, invalid-name fallback, match fields)
+- [ ] Insert merge field (list, database fields)
+- [ ] Highlight merge fields toggle
+- [ ] Match fields dialog
+- [ ] Update labels (propagate to all labels)
+- [ ] Preview results; first/prev/next/last record navigation
+- [ ] Find recipient in preview; auto-check for errors (simulate merge, error report)
+- [ ] Rules: Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
+- [ ] Finish & merge: edit individual documents
+- [ ] Finish & merge: print documents (record range)
+- [ ] Finish & merge: send email messages (To field, subject, format HTML/attachment/plain)
+- [ ] Merge to new document preserves formatting/sections per record
+- [ ] Main document ↔ data source link saved; reopen prompts; remove merge data
+- [ ] Merge field round-trip in docx (MERGEFIELD, ADDRESSBLOCK, GREETINGLINE)
+- [ ] Server-side merge run (batch render, progress, cancel)
+
+### Envelopes & Labels
+
+- [ ] Envelopes dialog: delivery/return address, omit return
+- [ ] Envelope options: size, font, print position/feed method
+- [ ] Add envelope to document (section at start)
+- [ ] Labels dialog: address, full page of same label / single label (row/column)
+- [ ] Label options: vendor, product number, label dimensions, printer type
+- [ ] New document from labels; custom label sizes
+- [ ] Return address default from user info
+
+## 9. Review
+
+### Proofing
+
+- [ ] Spelling & grammar check pane (F7): ignore, ignore all, add to dictionary, change, change all
+- [ ] Check document / selection; recheck document
+- [ ] Grammar/style suggestions with explanations (Editor)
+- [ ] Editor score + categories: spelling, grammar, clarity, conciseness, formality, vocabulary, punctuation conventions
+- [ ] Proofing options: check spelling as you type, mark grammar, frequently confused words, ignore uppercase/numbers/URLs, flag repeated words
+- [ ] Grammar settings per language (rule toggles)
+- [ ] Custom dictionaries: create, edit word list, enable/disable, language assignment
+- [ ] Exclude dictionary (words always flagged)
+- [ ] Set proofing language per selection; detect language automatically
+- [ ] Do not check spelling/grammar marking per run
+- [ ] Thesaurus pane (Shift+F7): synonyms, antonyms, look up, insert/copy
+- [ ] Word count dialog: pages, words, characters (± spaces), paragraphs, lines, footnotes/endnotes inclusion
+- [ ] Status-bar word count live + click opens dialog
+- [ ] Read aloud: play/pause, speed, voice, highlight word/sentence
+- [ ] Accessibility checker (§17) from Review
+- [ ] Translate: selection / document, language pair, insert translation
+- [ ] Translate mini-translator on hover/selection
+- [ ] Language preferences integration (§1)
+
+### Comments
+
+- [ ] New comment (Ctrl+Alt+M), modern threaded comments
+- [ ] Reply, resolve/reopen, delete (single/all/resolved)
+- [ ] Previous/next comment navigation
+- [ ] Show comments: contextual / list / balloons; margin display
+- [ ] Comment author identity, timestamp, @mention (§21)
+- [ ] Edit own comment; like/react where Word supports
+- [ ] Ink comments / freeform annotation attached to comment
+- [ ] Comments in header/footer, footnote, text box, table
+- [ ] Print with comments/markup options (§18)
+
+### Tracking
+
+- [ ] Track changes toggle (Ctrl+Shift+E); lock tracking (password)
+- [ ] Track changes options: insertions/deletions/formatting display, colours per author, balloons vs inline
+- [ ] Simple markup / all markup / no markup / original display modes
+- [ ] Show markup filter: comments, ink, insertions/deletions, formatting, specific people
+- [ ] Reviewing pane (vertical/horizontal): summary + detailed list
+- [ ] Accept change / accept all / accept all and stop tracking
+- [ ] Reject change / reject all / reject all and stop tracking
+- [ ] Previous/next change navigation
+- [ ] Tracked formatting changes, table cell insert/delete, moved text (cut/paste tracking)
+- [ ] Revision author/date metadata; revisions round-trip in docx
+- [ ] Compare documents: legal blackline, comparison settings (formatting, case, whitespace, tables, headers/footers, footnotes, textboxes, fields)
+- [ ] Combine revisions from multiple documents
+- [ ] Accept/reject in compared/combined result
+- [ ] Show source documents panes in compare
+
+### Protect
+
+- [ ] Restrict editing pane: formatting restrictions (allowed styles)
+- [ ] Restrict editing: editing restrictions (no changes/read-only, comments, revisions, form filling)
+- [ ] Editable ranges with per-user/group exceptions
+- [ ] Start enforcing protection (password); stop protection
+- [ ] Block authors (range locking for co-authoring)
+- [ ] Protect form / legacy form fields (§11)
+
+### Review-adjacent
+
+- [ ] Ink annotation tools from Review (pens)
+- [ ] Hide ink toggle
+
+## 10. View
+
+### Views
+
+- [ ] Read Mode (columns, page turn, text size, layout options, edit toggle)
+- [ ] Print Layout view (default WYSIWYG pagination)
+- [ ] Web Layout view (continuous, background, no page breaks)
+- [ ] Outline view: levels, promote/demote, move up/down, expand/collapse, show formatting, show first line only
+- [ ] Draft view (continuous, style area, draft font option)
+- [ ] Focus mode
+- [ ] Immersive Reader: column width, page colour, line focus, text spacing, syllables, parts of speech, picture dictionary, read aloud
+- [ ] Dark mode / page dark mode (switch modes)
+
+### Show
+
+- [ ] Rulers: horizontal + vertical toggle
+- [ ] Gridlines toggle; grid settings (spacing, origin, snap)
+- [ ] Navigation pane: headings, pages (thumbnails), results tabs
+- [ ] Navigation pane search, heading promote/demote/drag reorder, heading level display
+- [ ] Document map / outline in sidebar parity
+
+### Zoom
+
+- [ ] Zoom slider + percentage (10–500%)
+- [ ] Zoom dialog: percent, fit page, text width, whole page, many pages
+- [ ] 100% zoom button
+- [ ] Page width / one page / multiple pages quick zooms
+- [ ] Pinch zoom; Ctrl+wheel zoom
+
+### Window
+
+- [ ] New window (same document, independent view/selection)
+- [ ] Arrange all windows; split window (horizontal split pane)
+- [ ] Remove split; view side by side (synchronous scrolling, reset position)
+- [ ] Switch windows list; cascade/tile equivalents in Dockflow panels
+- [ ] Macros button (§20)
+- [ ] SharePoint properties / document panel equivalents where applicable
+
+### Status bar & chrome
+
+- [ ] Status bar: page X of Y, word count, proofing status, language, track changes, section, line/column, caps/num lock indicators
+- [ ] Status bar customization (right-click toggles)
+- [ ] View buttons + zoom controls in status bar
+- [ ] Vertical scrollbar page thumbnails / heading tooltip while scrolling
+- [ ] Browse object selector (next/previous by type)
+- [ ] Mini toolbar on selection (font, size, bold/italic, colour, highlight, styles, bullets)
+- [ ] Context menus per object type (text, table, picture, shape, field, hyperlink, spelling)
+- [ ] Ribbon contextual tabs: Table Design/Layout, Picture Format, Shape Format, Header/Footer, Chart Design/Format, SmartArt, Equation, Ink, etc.
+
+
+## 11. Fields (all field types)
+
+- [ ] Field dialog: categories, field names, properties/options per field
+- [ ] Insert field (Ctrl+F9 manual braces), edit field (Shift+F9), update field (F9)
+- [ ] Update all fields; update fields before print option
+- [ ] Toggle field codes (Alt+F9); field shading options (always/never/when selected)
+- [ ] Lock field (Ctrl+F11), unlock (Ctrl+Shift+F11), unlink (Ctrl+Shift+F9)
+- [ ] Go to next/previous field (F11 / Shift+F11)
+- [ ] Field switches: format (\# numeric, \@ date-time, \* general/caps/mergeformat/charformat)
+- [ ] Field result formatting preserved on update (mergeformat)
+- [ ] ADDRESSBLOCK (mail merge)
+- [ ] ADVANCE (text position offset)
+- [ ] ASK (prompt, bookmark)
+- [ ] AUTHOR
+- [ ] AUTONUM / AUTONUMLGL / AUTONUMOUT (legacy numbering)
+- [ ] AUTOTEXT / AUTOTEXTLIST
+- [ ] BARCODE / DISPLAYBARCODE / MERGEBARCODE
+- [ ] BIBLIOGRAPHY
+- [ ] BIDIOUTLINE
+- [ ] BOOKMARK (hidden, REF target) — see also REF
+- [ ] CITATION
+- [ ] COMMENTS (document property)
+- [ ] COMPARE
+- [ ] CREATEDATE
+- [ ] DATABASE (query results table)
+- [ ] DATE / TIME (formats, calendar type)
+- [ ] DOCPROPERTY (built-in + custom)
+- [ ] DOCVARIABLE
+- [ ] EDITTIME
+- [ ] EMBED (OLE object)
+- [ ] EQ (legacy equation field switches)
+- [ ] FILENAME (with \p path)
+- [ ] FILESIZE
+- [ ] FILLIN (prompt with default)
+- [ ] FORMCHECKBOX / FORMDROPDOWN / FORMTEXT (legacy form fields + options dialogs)
+- [ ] FORMULA (= expression, table formulas §14)
+- [ ] GREETINGLINE
+- [ ] GOTOBUTTON
+- [ ] HYPERLINK (address, subaddress, screentip, target)
+- [ ] IF (conditional text)
+- [ ] INCLUDEPICTURE (linked picture)
+- [ ] INCLUDETEXT (linked subdocument text, converter switch)
+- [ ] INDEX (index generation)
+- [ ] INFO (legacy document info)
+- [ ] KEYWORDS
+- [ ] LASTSAVEDBY
+- [ ] LINK (OLE linked object)
+- [ ] LISTNUM (list numbering, level switch)
+- [ ] MACROBUTTON
+- [ ] MERGEFIELD
+- [ ] MERGEREC / MERGESEQ
+- [ ] NEXT / NEXTIF / SKIPIF
+- [ ] NOTEREF (footnote/endnote reference)
+- [ ] NUMCHARS / NUMPAGES / NUMWORDS
+- [ ] PAGE / SECTION / SECTIONPAGES
+- [ ] PAGEREF (bookmark page)
+- [ ] PRINT / PRINTDATE
+- [ ] PRIVATE
+- [ ] QUOTE (literal text)
+- [ ] RD (referenced document for TOC/index)
+- [ ] REF (bookmark/heading reference, \n \r \w \h \p switches)
+- [ ] REVNUM
+- [ ] SAVEDATE
+- [ ] SEQ (sequence numbering: figure/table/equation/custom, \c \h \n \r \s)
+- [ ] SET (bookmark assignment)
+- [ ] SHAPE (drawing shape field, legacy)
+- [ ] STYLEREF (running header from style, \l \n \w \t)
+- [ ] SUBJECT / TITLE / TEMPLATE
+- [ ] SYMBOL (character code, font, size)
+- [ ] TA (table of authorities entry)
+- [ ] TC (table of contents entry)
+- [ ] TOC (table of contents generation switches)
+- [ ] TOA (table of authorities generation)
+- [ ] USERADDRESS / USERINITIALS / USERNAME
+- [ ] XE (index entry)
+- [ ] Content controls (structured document tags): rich text, plain text, picture, combo box, drop-down list, date picker, checkbox, repeating section, building-block gallery, group
+- [ ] Content control properties: title, tag, lock content/deletion, placeholder text, XML mapping, cannot delete
+- [ ] Content control design mode; XML mapping pane
+- [ ] Legacy form fields protection interplay (§9)
+
+## 12. Sections, Headers & Footers
+
+- [ ] Section model: each section own margins/orientation/size/columns/header-footer/line numbers/page numbering
+- [ ] Insert section breaks (next/continuous/even/odd) — §6
+- [ ] Delete section break merges formatting rules (Word semantics)
+- [ ] Header/footer areas: primary, first-page, even-page per section
+- [ ] Link to Previous toggle per header/footer; unlink copies content
+- [ ] Different first page; different odd/even pages
+- [ ] Header/footer distance from edge; header/footer tab stops (center/right)
+- [ ] Header/footer content: text, fields, tables, pictures, shapes, page numbers
+- [ ] Close header/footer; double-click header/footer to edit
+- [ ] Show document text while editing header/footer toggle
+- [ ] Page numbering restart/continue per section; format per section
+- [ ] Section start type change without moving content
+- [ ] Continuous section column balancing; continuous break + columns
+- [ ] Footnote/endnote placement per section (end of section)
+- [ ] Section properties round-trip in docx (sectPr)
+- [ ] Master document / subdocuments: insert, expand/collapse, lock, merge, split, remove
+- [ ] Subdocument path/link updates
+
+## 13. Styles & Style Sets
+
+- [ ] Built-in paragraph styles: Normal, Heading 1–9, Title, Subtitle, Quote, Intense Quote, Caption, List Paragraph, TOC 1–9, Index 1–9, Header, Footer, Footnote Text, Endnote Text, Bibliography, etc.
+- [ ] Built-in character styles: Emphasis, Strong, Intense Emphasis, Subtle Emphasis, Book Title, Hyperlink, Followed Hyperlink, HTML Code, etc.
+- [ ] Built-in table styles gallery (§14)
+- [ ] Built-in list styles (§15)
+- [ ] Linked styles (paragraph + character)
+- [ ] Style sets: Default, Distinctive, Elegant, Fancy, Manuscript, Newsprint, Perspective, Simple, Traditional, Word 2003/2010/2013 sets
+- [ ] Apply style set restyles document coherently
+- [ ] Reset document to style set / template
+- [ ] Save as new style set
+- [ ] Latent styles behaviour (recommended/hidden until used)
+- [ ] Style priority / gallery ordering; hide until used; show in gallery toggle
+- [ ] Direct formatting vs style precedence (Word semantics)
+- [ ] Clear direct formatting keeps style; clear style keeps direct formatting
+- [ ] Style separator (hidden paragraph mark joining styles)
+- [ ] Next-style chaining on Enter
+- [ ] Keyboard shortcuts assigned to styles
+- [ ] Styles round-trip: definitions, based-on chains, latent styles, docDefaults
+
+## 14. Tables (full feature set)
+
+### Insert & structure
+
+- [ ] Insert/draw/convert/quick tables (§3)
+- [ ] Nested tables
+- [ ] Table in header/footer, text box, footnote
+- [ ] Table properties dialog: size, alignment, indent, text wrapping, cell margins/spacing
+- [ ] Row properties: height (at least/exactly), allow break across pages, repeat header row, keep with next
+- [ ] Column properties: preferred width (cm/%), auto resize
+- [ ] Cell properties: preferred width, vertical alignment, margins, fit text, wrap text
+- [ ] Alt text title/description for table (§17)
+- [ ] Table direction RTL; table alignment left/center/right
+
+### Editing
+
+- [ ] Tab navigation cell to cell; Tab in last cell adds row
+- [ ] Insert rows above/below, columns left/right, cells (shift right/down)
+- [ ] Delete rows, columns, cells (shift left/up), entire table
+- [ ] Merge cells; split cells (rows/columns, merge before split)
+- [ ] Split table at row
+- [ ] Select cell/row/column/table commands
+- [ ] Drag column/row boundaries; Alt+drag precise; ruler markers
+- [ ] AutoFit: contents, window, fixed column width; distribute rows/columns evenly
+- [ ] Cell margins and cell spacing dialogs
+- [ ] Convert table ↔ text (§3)
+- [ ] Sort table (§2) incl. multiple keys in dialog
+- [ ] Repeat header rows on each page; header row designation
+- [ ] Allow row break across pages toggle per row
+- [ ] Keep table from breaking / widow control interplay
+
+### Design
+
+- [ ] Table styles gallery with banding/header/total options
+- [ ] Table style options: header row, total row, banded rows/columns, first/last column
+- [ ] Shading per cell/row/column/table
+- [ ] Borders per cell/edge: style, colour, width; border painter
+- [ ] Table borders dialog; diagonal cell borders
+- [ ] Cell vertical alignment top/center/bottom
+- [ ] Text direction in cells (horizontal, rotate 90/270)
+- [ ] Cell margins per cell override
+- [ ] Draw table borders (pen style/weight/colour), eraser merge cells
+- [ ] Modify/create table style (conditional formatting regions)
+- [ ] Table look / style conditional regions round-trip
+
+### Data & formulas
+
+- [ ] Table formulas: SUM/AVERAGE/COUNT/MAX/MIN/PRODUCT, IF, ROUND, ABS, INT, MOD, SIGN, DEFINED, TRUE/FALSE, AND/OR/NOT
+- [ ] Cell references A1 style, ranges, ABOVE/LEFT/BELOW/RIGHT
+- [ ] Bookmark references in formulas; number formats in formula dialog
+- [ ] Update formula fields; formula error display
+- [ ] Paste Excel range as table / linked object / picture
+- [ ] Table as mail-merge directory output (§8)
+
+## 15. Lists & Multilevel
+
+- [ ] Bulleted lists: bullet glyph, font, size, colour, picture bullet
+- [ ] Numbered lists: formats (1., a), i., 01, etc.), start at, restart, continue
+- [ ] Set numbering value dialog (start new list / continue / set value)
+- [ ] Multilevel lists: 9 levels, gallery (headings-linked, legal, etc.)
+- [ ] Define new multilevel list: level format, number style, position, indent, follow with tab/space/nothing, link level to style, restart after level
+- [ ] Legal style numbering (01.01.01)
+- [ ] List styles: create/modify/apply
+- [ ] Promote/demote list level (Tab/Shift+Tab at line start, Alt+Shift+arrows)
+- [ ] Restart numbering right-click; resume numbering
+- [ ] Numbering in tables, headings, captions (chapter numbering)
+- [ ] Outline numbering tied to Heading styles
+- [ ] List paragraph spacing / hanging indent semantics
+- [ ] Bullets/numbering round-trip: abstractNum/num definitions, overrides
+
+## 16. Equations
+
+- [ ] Insert equation (Alt+=) inline and display
+- [ ] Equation gallery: built-in equations, save selection to gallery
+- [ ] Professional vs linear format toggle
+- [ ] Structures: fraction (stacked/skewed/linear/small), script (sub/superscript), radical, integral, large operator, bracket, function, accent, limit/log, operator, matrix
+- [ ] Symbols galleries: basic math, Greek, letters, operators, arrows, negated relations, scripts, geometry
+- [ ] Math AutoCorrect (\alpha, \frac, etc.) + options
+- [ ] Equation options: justification (left/center/right/centered as group), line breaking, operator spacing
+- [ ] Equation numbering (right/left, chapter-based via SEQ)
+- [ ] Ink equation (§4)
+- [ ] Convert equation to normal text / back
+- [ ] OMML round-trip in docx; MathML import/export
+- [ ] LaTeX input conversion to equation (linear format)
+- [ ] Equation in table, text box, header/footer, footnote
+- [ ] Chemical / physics notation via structures + symbols
+
+
+## 17. Accessibility
+
+- [ ] Accessibility checker: errors, warnings, tips with fix guidance
+- [ ] Checker rules: missing alt text, missing table header, merged/split cells, blank rows/columns, heading order, document title, language, link text, colour contrast, repeated blank characters, floating objects
+- [ ] Alt text editor: title, description, mark decorative, generate description (AI, server-side)
+- [ ] Alt text for pictures, shapes, charts, SmartArt, tables, 3D models, ink, video
+- [ ] Heading structure navigation for screen readers
+- [ ] Reading order check / selection pane order
+- [ ] Table header row designation + repeat (§14)
+- [ ] Document title + language metadata (§1)
+- [ ] Tagged PDF export with structure (§18, §22)
+- [ ] Keyboard-only operation of every ribbon/dialog feature
+- [ ] Screen-reader announcements: selection, formatting, comment, revision, field result
+- [ ] High-contrast mode support; focus indicators
+- [ ] Immersive Reader / Read Aloud (§9, §10)
+- [ ] Captions/subtitles for embedded media where Word supports
+- [ ] Accessibility check on export/save reminder option
+
+## 18. Printing
+
+- [ ] Print preview (Backstage) with page navigation, zoom, margins ruler
+- [ ] Printer selection, printer properties dialog
+- [ ] Copies + collate toggle
+- [ ] Page range: all, current page, custom ranges (1,3,5-12), section ranges (p1s2)
+- [ ] Print what: document, document properties, tracked changes list, styles, AutoText entries, key assignments
+- [ ] One-sided / duplex (flip long/short edge)
+- [ ] Orientation, paper size overrides at print
+- [ ] Pages per sheet (1/2/4/6/8/16), scale to paper size
+- [ ] Print markup / comments; print hidden text; print background colours/images options
+- [ ] Print fields update before printing; print linked data update
+- [ ] Manual feed / paper source per section (first page vs rest)
+- [ ] Booklet printing (fold, sheets per booklet) via page setup
+- [ ] Server-side print rendering identical to PDF export pagination
+- [ ] Print to PDF printer parity (§22)
+
+## 19. Keyboard Shortcuts
+
+- [ ] File: Ctrl+N/O/S/P/W, F12 Save As, Ctrl+F12 Open, Alt+F4 close app equivalent
+- [ ] Editing: Ctrl+X/C/V, Ctrl+Z/Y, F4 repeat, Ctrl+A, Ctrl+F/H/G, Shift+F4 find next
+- [ ] Formatting: Ctrl+B/I/U, Ctrl+Shift+W word underline, Ctrl+Shift+D double underline
+- [ ] Ctrl+Shift+K small caps, Ctrl+Shift+A all caps, Ctrl+Shift+H hidden
+- [ ] Ctrl+= subscript, Ctrl+Shift+= superscript, Ctrl+Space clear char formatting, Ctrl+Q clear para formatting
+- [ ] Ctrl+Shift+> / < grow/shrink font, Ctrl+] / [ 1pt size
+- [ ] Paragraph: Ctrl+L/E/R/J, Ctrl+M / Ctrl+Shift+M indent, Ctrl+T / Ctrl+Shift+T hanging indent
+- [ ] Ctrl+1/2/5 line spacing, Ctrl+0 space before
+- [ ] Styles: Ctrl+Shift+N Normal, Ctrl+Alt+1/2/3 Heading 1/2/3, Ctrl+Shift+L List Bullet
+- [ ] Navigation: arrows, Ctrl+arrows word, Home/End, Ctrl+Home/End, PageUp/Down, Ctrl+PageUp/Down browse
+- [ ] F5 Go To, Shift+F5 last edit location (×3 cycle)
+- [ ] Selection: Shift+arrows, Ctrl+Shift+arrows, Shift+Home/End, F8 extend, Shift+F8 shrink, Alt+drag rectangle
+- [ ] Insert: Ctrl+Enter page break, Ctrl+Shift+Enter column break, Alt+Shift+D date field, Alt+Shift+T time field, Alt+Shift+P page number field
+- [ ] Ctrl+K hyperlink, Ctrl+Alt+M comment, Ctrl+Alt+F footnote, Ctrl+Alt+D endnote
+- [ ] Alt+Shift+X index entry, Alt+Shift+I TOA entry, Alt+Shift+O TOC entry
+- [ ] Fields: Ctrl+F9, F9 update, Shift+F9 toggle, Alt+F9 all codes, Ctrl+Shift+F9 unlink, F11/Shift+F11 next/prev field
+- [ ] Tables: Tab/Shift+Tab cells, Alt+Home/End first/last cell in row, Alt+PageUp/Down column ends, Alt+Shift+Up/Down move row
+- [ ] Outline: Alt+Shift+Left/Right promote/demote, Alt+Shift+Up/Down move, Alt+Shift+Plus/Minus expand/collapse, Alt+Shift+A show all
+- [ ] Review: F7 spelling, Shift+F7 thesaurus, Ctrl+Shift+E track changes
+- [ ] View: Alt+Ctrl+P print layout, Alt+Ctrl+O outline, Alt+Ctrl+N draft, Alt+Ctrl+R ruler
+- [ ] Ribbon: Alt keytips for every tab/command, F6 pane cycling, Ctrl+F1 ribbon collapse
+- [ ] Customizable keyboard shortcuts dialog (assign/remove/reset, per template)
+- [ ] Shortcut conflicts detection; print key assignments
+- [ ] macOS Cmd equivalents mapped (Dockflow keybinding registry)
+- [ ] Non-breaking space Ctrl+Shift+Space, non-breaking hyphen Ctrl+Shift+-, optional hyphen Ctrl+-, em/en dash shortcuts
+
+## 20. Macros / VBA Status
+
+- [ ] Macro dialog: run, step into, edit, create, delete, organizer
+- [ ] Record macro (name, assign button/keyboard, store in, description)
+- [ ] Stop/pause recording; relative references toggle
+- [ ] VBA editor equivalent or explicit non-support status documented
+- [ ] .docm macro preservation on open/save (macros not stripped silently)
+- [ ] Macro security: disable all / disable with notification / digitally signed only / enable all
+- [ ] Trust Center trusted documents/locations/publishers for macros
+- [ ] Macro-enabled template .dotm support (§22)
+- [ ] Auto macros: AutoOpen/AutoClose/AutoNew/AutoExec semantics or documented gap
+- [ ] Document events / application events status
+- [ ] Sandboxed server-side macro execution model (no client code exec) or documented gap
+- [ ] Office Scripts / add-in (web extension) status vs VBA
+
+## 21. Collaboration / Co-authoring
+
+- [ ] Real-time co-authoring: multiple editors, presence avatars
+- [ ] Remote caret/selection flags with author name/colour
+- [ ] Live text sync via websocket diffs (architecture, header)
+- [ ] Conflict resolution: paragraph locking / operational transform semantics server-side
+- [ ] Block authors / range locks (§9)
+- [ ] Comments threaded, @mentions with notifications
+- [ ] @mention assigns task / sends email notification
+- [ ] Comment resolve/reopen syncs live
+- [ ] Track changes per author in co-authoring
+- [ ] Presence: who is viewing/editing, follow author
+- [ ] Version history + restore under collaboration (§1)
+- [ ] Share permissions: view, comment, edit, expiry, password link
+- [ ] Guest/anonymous link editing status
+- [ ] Offline edits queue + merge on reconnect; conflict surfacing UI
+- [ ] Chat / meeting integration status (Teams-equivalent)
+- [ ] Activity feed: edits, comments, shares
+- [ ] Document lock / check-out (exclusive edit) option
+- [ ] Co-authoring in headers/footers, tables, footnotes, text boxes
+- [ ] Undo isolated to own changes in co-authoring
+
+## 22. File Formats & Round-Trip Fidelity
+
+### Formats
+
+- [ ] .docx read/write (OOXML strict + transitional)
+- [ ] .docm read/write (macros preserved, §20)
+- [ ] .dotx / .dotm templates read/write; attach template, update styles from template
+- [ ] .doc (legacy binary) read; write or documented gap
+- [ ] .odt read/write (OpenDocument text)
+- [ ] .rtf read/write
+- [ ] .pdf export (tagged, bookmarks, hyperlinks, forms) + PDF import/edit (reflow)
+- [ ] .html / .htm read/write (single file, filtered, web page complete)
+- [ ] .mhtml read/write status
+- [ ] .txt read/write with encoding choice (UTF-8/16, ANSI codepages)
+- [ ] .md Markdown read/write (Dockflow native path)
+- [ ] .tex LaTeX read/write (pandoc server-side)
+- [ ] .typ Typst read/write (compile server-side)
+- [ ] .xml Word XML / custom XML data parts preservation
+- [ ] .xps export status
+- [ ] .wpd / .wps / other legacy import status documented
+- [ ] Clipboard formats: RTF, HTML, plain, image, OLE object paste fidelity
+
+### Round-trip fidelity (open → save → reopen in Word, no loss)
+
+- [ ] Styles: definitions, based-on, latent, docDefaults, theme fonts/colours
+- [ ] Numbering: abstract definitions, overrides, restart/continue, multilevel links
+- [ ] Fields: instructions + cached results for every type (§11)
+- [ ] Track changes: insertions, deletions, moves, formatting, cell changes, authors/dates
+- [ ] Comments: threads, resolved state, @mentions, ink comments
+- [ ] Sections: sectPr, headers/footers (first/even/primary), columns, page setup
+- [ ] Embedded objects: OLE, charts (chartML + embedded workbook), SmartArt (diagramML), 3D models, ink
+- [ ] Pictures: original bytes, crop, effects, alt text, wrap/anchor settings
+- [ ] Shapes/text boxes: geometry, fill/line/effects, text, connectors, grouping, z-order
+- [ ] Tables: style conditional regions, cell properties, formulas, nested tables
+- [ ] Equations: OMML structures
+- [ ] Footnotes/endnotes, captions/SEQ, TOC/index/TOA fields
+- [ ] Citations/bibliography sources (custom XML bibliography part)
+- [ ] Content controls + XML mappings; legacy form fields
+- [ ] Bookmarks, hyperlinks, cross-references
+- [ ] Document properties, custom properties, custom XML parts
+- [ ] Fonts: theme + direct, embedded fonts (embed on save option, subsetting), missing-font substitution table
+- [ ] Exact pagination: line breaking, hyphenation, widow/orphan, keep rules, table row breaks match Word
+- [ ] Character/paragraph formatting: every property in §2 dialogs
+- [ ] Compatibility options (compat settings flags) preserved
+- [ ] Proofing state: language tags, no-proofing runs, spelling error suppression
+- [ ] Watermarks, page colour/borders, backgrounds
+- [ ] Mail-merge data source link + merge fields
+- [ ] Protection settings: editing restrictions, editable ranges, document password hashes
+- [ ] Digital signatures preserved/invalidated correctly on edit
+- [ ] Version/compatibility: save to older Word format warnings (compatibility checker)
+- [ ] File size / image compression fidelity options honoured
+
+## 23. Core Editing Engine & Document Model
+
+- [ ] WYSIWYG pagination exact to print/PDF (server layout engine)
+- [ ] Caret movement incl. bidirectional text, complex scripts (Arabic/Hebrew/Indic/Thai shaping)
+- [ ] IME composition support (CJK input)
+- [ ] Ligatures, kerning, OpenType shaping in layout
+- [ ] Soft hyphens, non-breaking space/hyphen, zero-width characters handling
+- [ ] Formatting marks rendering: ¶, tab →, spaces ·, section breaks, object anchors, bookmarks brackets, field shading
+- [ ] Drag text, drag objects, drag table boundaries with live preview
+- [ ] Click-and-type (double-click empty area sets alignment/tabs)
+- [ ] Smart tags / actions on dates, names, addresses (status)
+- [ ] AutoFormat as you type: headings, lists, borders, tables, hyperlinks, fractions/ordinals/symbols
+- [ ] Capitalization/grammar inline squiggles (spelling red, grammar blue, style dotted)
+- [ ] Selection formatting readout (ribbon reflects selection; mixed state)
+- [ ] Large-document performance: virtualized rendering, server pagination streaming
+- [ ] Undo stack depth + redo invalidation semantics
+- [ ] Find/replace engine: wildcards, formatting, special codes (^p, ^t, ^&)
+- [ ] Word count engine matches Word (hyphenated, numbers, text boxes, footnotes)
+- [ ] Spell/grammar engine server-side, per-language (§9)
+- [ ] Accessibility tree mirrors document structure (§17)
+- [ ] Touch editing: touch selection handles, touch mode ribbon spacing
+- [ ] Pen editing: ink-to-text inline, scratch-out delete gesture
+- [ ] Voice/dictation editing commands (§2)
+
+## 24. Verification
+
+- [ ] Fixture corpus: Word-authored documents covering every section above
+- [ ] Round-trip diff harness: docx → Dockflow → docx, XML-level comparison
+- [ ] Visual diff harness: server PDF vs Word PDF page images
+- [ ] Each box flipped only with a named verification (fixture/test/manual date)
+- [ ] Regression run on every engine change (server-side test suite)

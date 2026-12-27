@@ -37,7 +37,7 @@ footer status bar — around a Dockview workspace with split / float / popout /
 maximize window management. The workspace starts empty; layouts persist in
 Zustand + localStorage and sync to PostgreSQL tied to the signed-in account,
 restoring on load (unknown/removed panels in old layouts are skipped).
-Panels: Mermaid editor, file explorer (custom tree,
+Panels: Diagram editor, file explorer (custom tree,
 Simple Icons brand icons, real file CRUD), Code (Monaco) editing real files
 (Cmd/Ctrl+S saves), git client (simple-git + dugite's bundled git: status,
 stage/unstage, commit, branches, fetch/pull/push, log, Monaco DiffEditor and
@@ -125,16 +125,18 @@ in localStorage instantly plus per-account in PostgreSQL (`user_settings`
 table, `settings` tRPC router) when signed in; on sign-in the newer copy
 wins. `general.language` applies to i18n immediately.
 
-## Mermaid panel
+## Diagram panel
 
-The former Flow panel is a full Mermaid editor (panel id `flow`, title
-"Mermaid"): Monaco editor with Mermaid syntax highlighting, live preview
+The former Flow panel is a full diagram editor (panel id `flow` for
+saved-layout compat, title "Diagram", Mermaid syntax): Monaco editor with
+Mermaid syntax highlighting, live preview
 with pan/zoom, templates (flowchart, sequence, class, ER, state, gantt,
 pie, mindmap, gitGraph, journey), SVG/PNG export, and a diagram library.
 Diagrams persist in localStorage and per-account in PostgreSQL (`diagrams`
 table, `diagrams` tRPC router); local-only diagrams are imported to the
-account on sign-in. `mermaid` is dynamically imported so it stays in the
-panel's lazy chunk.
+account on sign-in. `mermaid` and Monaco are dynamically imported after the
+panel shell paints (skeleton / instantly-editable textarea meanwhile), so
+opening is instant.
 
 ## Chat, LiteLLM gateway, ACP agents, Percy bridge
 

@@ -38,16 +38,19 @@ export function AppSidebar() {
       style={{
         // Sidebar sits strictly between the full-width bars (never under
         // the titlebar); inset bars let it span the full height instead.
-        top: titlebarPlacement === 'inset' ? 0 : 'var(--titlebar-height)',
-        bottom: statusbarPlacement === 'inset' ? 0 : 'var(--statusbar-height)',
-        height: `calc(100dvh - ${titlebarPlacement === 'inset' ? '0px' : 'var(--titlebar-height)'} - ${statusbarPlacement === 'inset' ? '0px' : 'var(--statusbar-height)'})`,
+        top: titlebarPlacement === 'inset' ? 0 : 'var(--titlebar-height-px)',
+        bottom: statusbarPlacement === 'inset' ? 0 : 'var(--statusbar-height-px)',
+        height: `calc(100dvh - ${titlebarPlacement === 'inset' ? '0px' : 'var(--titlebar-height-px)'} - ${statusbarPlacement === 'inset' ? '0px' : 'var(--statusbar-height-px)'})`,
       }}
     >
       {/* Collapsed px-2 is half the centering contract: 48px rail - 8px
           per side = the 32px column the size-8 menu buttons fill exactly
           (index.css collapsed-centering block removes every other inset).
           Resize cursor flips with the side the rail sits on. */}
-      <div className="flex min-h-0 flex-1 flex-col px-1 py-1 group-data-[collapsible=icon]:cursor-e-resize group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:group-data-[side=right]:cursor-w-resize">
+      <div
+        data-sidebar-column=""
+        className="flex min-h-0 w-full min-w-0 flex-1 flex-col px-1 py-1 group-data-[collapsible=icon]:cursor-e-resize group-data-[collapsible=icon]:px-2 [[data-side=right][data-collapsible=icon]_&]:cursor-w-resize"
+      >
         <ShellRegion region="sidebar" onClick={expandOnEmptyClick} />
       </div>
       <SidebarRail />

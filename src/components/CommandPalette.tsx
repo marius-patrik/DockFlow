@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Columns2, PictureInPicture2, Rows2, Save } from 'lucide-react';
+import { ClipboardList, Columns2, PanelBottom, PictureInPicture2, Rows2, Save } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/command';
 import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
+import { openClipboardManager } from '@/lib/clipboard';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import {
@@ -37,6 +38,7 @@ import {
   resetLayout,
   saveLayout,
   splitPanel,
+  toggleSecondaryPanel,
 } from '@/lib/layout';
 import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
 import { flattenToolbarActions, useActiveToolbarContributions } from '@/lib/toolbar';
@@ -116,6 +118,8 @@ export function CommandPalette({
     { label: 'Float panel', icon: PictureInPicture2, action: floatActivePanel },
     { label: 'Maximize / restore panel', icon: Maximize2, action: maximizeActivePanel },
     { label: 'Close active panel', icon: X, action: closeActivePanel },
+    { label: 'Toggle secondary panel', icon: PanelBottom, action: toggleSecondaryPanel },
+    { label: 'Clipboard history', icon: ClipboardList, action: openClipboardManager },
     {
       label: 'Save layout',
       icon: Save,

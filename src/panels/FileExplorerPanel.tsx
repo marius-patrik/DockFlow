@@ -104,5 +104,7 @@ export function FileExplorerPanel() {
       },
     ],
   });
-  return <FileTree />;
+  // Unified file tree, comfortable density; sidebar Files view is the
+  // same component compact (see SidebarSection).
+  return <FileTree density="comfortable" />;
 }

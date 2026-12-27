@@ -577,6 +577,48 @@
           window.stop();
           result = { stopped: true };
           break;
+        case 'clipboard-copy': {
+          var copySelection = window.getSelection();
+          result = { text: copySelection ? copySelection.toString() : '' };
+          break;
+        }
+        case 'clipboard-cut': {
+          var cutSelection = window.getSelection();
+          var cutText = cutSelection ? cutSelection.toString() : '';
+          var cutActive = document.activeElement;
+          if (
+            cutActive &&
+            (cutActive.tagName === 'INPUT' || cutActive.tagName === 'TEXTAREA') &&
+            cutActive.selectionStart !== cutActive.selectionEnd
+          ) {
+            cutText = cutActive.value.slice(cutActive.selectionStart, cutActive.selectionEnd);
+            document.execCommand('delete');
+          } else if (cutText) {
+            document.execCommand('delete');
+          }
+          result = { text: cutText };
+          break;
+        }
+        case 'clipboard-paste': {
+          var pasteActive = document.activeElement;
+          var pasted = false;
+          if (pasteActive) {
+            pasteActive.focus();
+            pasted = document.execCommand('insertText', false, payload.text || '');
+          }
+          result = { pasted: pasted };
+          break;
+        }
+        case 'clipboard-select-all': {
+          var allActive = document.activeElement;
+          if (allActive && (allActive.tagName === 'INPUT' || allActive.tagName === 'TEXTAREA')) {
+            allActive.select();
+          } else {
+            document.execCommand('selectAll');
+          }
+          result = { selected: true };
+          break;
+        }
         default:
           result = { unknownCommand: data.command };
       }
@@ -595,6 +637,43 @@
       );
     }
   });
+
+  // Forward right-clicks to the panel, which opens Dockflow's global
+  // context menu (clipboard section) at the right viewport position.
+  document.addEventListener(
+    'contextmenu',
+    (event) => {
+      event.preventDefault();
+      var target = event.target;
+      var editable =
+        target &&
+        target.closest &&
+        target.closest('input, textarea, [contenteditable="true"], [contenteditable=""]');
+      var link = target && target.closest ? target.closest('a[href]') : null;
+      var image = target && target.closest ? target.closest('img[src]') : null;
+      var selection = window.getSelection();
+      var selectionText = selection ? selection.toString() : '';
+      if (
+        editable &&
+        (editable.tagName === 'INPUT' || editable.tagName === 'TEXTAREA') &&
+        editable.selectionStart !== editable.selectionEnd
+      ) {
+        selectionText = editable.value.slice(editable.selectionStart, editable.selectionEnd);
+      }
+      postEvent('context-menu', {
+        x: event.clientX,
+        y: event.clientY,
+        selection: selectionText,
+        editable: Boolean(editable),
+        readOnly: Boolean(editable && (editable.readOnly || editable.disabled)),
+        sensitive: Boolean(editable && editable.type === 'password'),
+        linkUrl: link ? link.href : '',
+        imageUrl: image ? image.src : '',
+        url: realUrl(),
+      });
+    },
+    true,
+  );
 
   postEvent('ready', { url: realUrl(), title: document.title || '', profile: init.profile });
 })();

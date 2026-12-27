@@ -1,12 +1,9 @@
-import Editor from '@monaco-editor/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Pin, PinOff, Save } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, memo, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, ArrowUp, RotateCcw, Search, Settings, X } from '@/components/AnimatedIcon';
-import { ColorPicker } from '@/components/ColorPicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
-import { ThemeEditor } from '@/components/ThemeEditor';
 import { Tip } from '@/components/Tip';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -56,7 +53,6 @@ import {
   useKeybindingsVersion,
 } from '@/lib/keybindings';
 import { PANEL_IDS, panelTitle } from '@/lib/layout';
-import { useMonacoTheme } from '@/lib/monaco';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import {
   applySettings,
@@ -77,6 +73,48 @@ import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
 
 /**
+ * Heavy sub-views are code-split out of the Settings chunk so opening the
+ * panel only loads the form: Monaco (via `@/lib/monaco`, which imports the
+ * full monaco-editor) is only needed for the JSON tab, the theme editor
+ * mounts ~128 variable rows, and the colour picker pulls react-colorful.
+ * Nav hover/focus prefetches them so the click still feels instant.
+ */
+const ThemeEditor = lazy(() =>
+  import('@/components/ThemeEditor').then((module) => ({ default: module.ThemeEditor })),
+);
+const ColorPicker = lazy(() =>
+  import('@/components/ColorPicker').then((module) => ({ default: module.ColorPicker })),
+);
+const JsonValuesView = lazy(async () => {
+  const [{ default: Editor }, { useMonacoTheme }] = await Promise.all([
+    import('@monaco-editor/react'),
+    import('@/lib/monaco'),
+  ]);
+  return {
+    default: function JsonValuesView({ values }: { values: SettingsValues }) {
+      const monacoTheme = useMonacoTheme();
+      return (
+        <Editor
+          language="json"
+          theme={monacoTheme}
+          value={JSON.stringify(values, null, 2)}
+          options={{ readOnly: true, minimap: { enabled: false }, fontSize: 13 }}
+        />
+      );
+    },
+  };
+});
+const prefetchThemeEditor = () => void import('@/components/ThemeEditor');
+const prefetchJsonView = () => {
+  void import('@monaco-editor/react');
+  void import('@/lib/monaco');
+};
+
+function ViewFallback({ label }: { label: string }) {
+  return <p className="p-4 text-sm text-muted-foreground">{label}</p>;
+}
+
+/**
  * Settings panel: the form is rendered dynamically from `settings.json`
  * (project root). Values persist in localStorage instantly and, when
  * signed in, per-account in Postgres via the `settings` tRPC router.
@@ -84,14 +122,12 @@ import { useAppStore } from '@/store/app-store';
  */
 export function SettingsPanel() {
   const { t } = useTranslation();
-  const monacoTheme = useMonacoTheme();
   const trpc = useTRPC();
   const { data: session } = useSession();
-  const [values, setValues] = useState<SettingsValues>(() => loadLocalSettings().values);
-  const [savedValues, setSavedValues] = useState<SettingsValues>(values);
-  const [localUpdatedAt, setLocalUpdatedAt] = useState<string | null>(
-    () => loadLocalSettings().updatedAt,
-  );
+  const [initial] = useState(loadLocalSettings);
+  const [values, setValues] = useState<SettingsValues>(initial.values);
+  const [savedValues, setSavedValues] = useState<SettingsValues>(initial.values);
+  const [localUpdatedAt, setLocalUpdatedAt] = useState<string | null>(initial.updatedAt);
   const [sectionId, setSectionId] = useState(SETTINGS_SCHEMA.sections[0]?.id ?? '');
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState('form');
@@ -100,10 +136,22 @@ export function SettingsPanel() {
   const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const errors = useMemo(() => validateSettings(values), [values]);
-  const dirty = useMemo(
-    () => JSON.stringify(values) !== JSON.stringify(savedValues),
-    [values, savedValues],
-  );
+  const dirty = useMemo(() => {
+    if (values === savedValues) return false;
+    const keys = new Set([...Object.keys(values), ...Object.keys(savedValues)]);
+    for (const key of keys) {
+      const current = values[key];
+      const saved = savedValues[key];
+      if (Object.is(current, saved)) continue;
+      const bothObjects =
+        current !== null &&
+        saved !== null &&
+        typeof current === 'object' &&
+        typeof saved === 'object';
+      if (!bothObjects || JSON.stringify(current) !== JSON.stringify(saved)) return true;
+    }
+    return false;
+  }, [values, savedValues]);
   const autosave = values['general.autosave'] !== false;
 
   const serverSettings = useQuery({
@@ -127,6 +175,7 @@ export function SettingsPanel() {
       const updatedAt = new Date().toISOString();
       saveLocalSettings(next, updatedAt);
       setLocalUpdatedAt(updatedAt);
+      setValues(next);
       setSavedValues(next);
       applySettings(next);
       if (session) {
@@ -170,17 +219,30 @@ export function SettingsPanel() {
     }
   }, [session, serverSettings.data]);
 
-  const updateValue = (key: string, value: unknown) => {
-    const next = { ...values, [key]: value };
+  // Refs mirror the latest state so `updateValue` can stay referentially
+  // stable: memoized field controls then only re-render when their own
+  // value/error changes, not on every keystroke elsewhere in the form.
+  const valuesRef = useRef(values);
+  const autosaveRef = useRef(autosave);
+  const persistRef = useRef(persist);
+  useEffect(() => {
+    valuesRef.current = values;
+    autosaveRef.current = autosave;
+    persistRef.current = persist;
+  }, [values, autosave, persist]);
+
+  const updateValue = useCallback((key: string, value: unknown) => {
+    const next = { ...valuesRef.current, [key]: value };
+    valuesRef.current = next;
     setValues(next);
     applySettings(next);
-    if (autosave || key === 'general.autosave') {
+    if (autosaveRef.current || key === 'general.autosave') {
       if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
       autosaveTimer.current = setTimeout(() => {
-        if (Object.keys(validateSettings(next)).length === 0) void persist(next, false);
+        if (Object.keys(validateSettings(next)).length === 0) void persistRef.current(next, false);
       }, 600);
     }
-  };
+  }, []);
 
   const resetSection = (sectionFields: SettingField[]) => {
     const defaults = defaultValues();
@@ -197,19 +259,23 @@ export function SettingsPanel() {
   };
 
   const query = search.trim().toLowerCase();
-  const visibleSections = SETTINGS_SCHEMA.sections
-    .map((section) => ({
-      ...section,
-      fields: query
-        ? section.fields.filter(
-            (field) =>
-              field.label.toLowerCase().includes(query) ||
-              field.key.toLowerCase().includes(query) ||
-              (field.description ?? '').toLowerCase().includes(query),
-          )
-        : section.fields,
-    }))
-    .filter((section) => section.fields.length > 0);
+  const visibleSections = useMemo(
+    () =>
+      SETTINGS_SCHEMA.sections
+        .map((section) => ({
+          ...section,
+          fields: query
+            ? section.fields.filter(
+                (field) =>
+                  field.label.toLowerCase().includes(query) ||
+                  field.key.toLowerCase().includes(query) ||
+                  (field.description ?? '').toLowerCase().includes(query),
+              )
+            : section.fields,
+        }))
+        .filter((section) => section.fields.length > 0),
+    [query],
+  );
   const activeSection = query
     ? null
     : (visibleSections.find((section) => section.id === sectionId) ?? visibleSections[0]);
@@ -427,7 +493,13 @@ export function SettingsPanel() {
     ],
   });
 
-  const navItems: { id: string; label: string; active: boolean; onSelect: () => void }[] = [
+  const navItems: {
+    id: string;
+    label: string;
+    active: boolean;
+    onSelect: () => void;
+    prefetch?: () => void;
+  }[] = [
     ...SETTINGS_SCHEMA.sections.map((section) => ({
       id: `section-${section.id}`,
       label: section.title,
@@ -443,6 +515,7 @@ export function SettingsPanel() {
       label: 'Theme',
       active: tab === 'theme',
       onSelect: () => setTab('theme'),
+      prefetch: prefetchThemeEditor,
     },
     {
       id: 'view-pinned',
@@ -467,6 +540,7 @@ export function SettingsPanel() {
       label: 'JSON values',
       active: tab === 'json',
       onSelect: () => setTab('json'),
+      prefetch: prefetchJsonView,
     },
   ];
 
@@ -488,6 +562,8 @@ export function SettingsPanel() {
                 : 'text-muted-foreground',
             )}
             onClick={item.onSelect}
+            onMouseEnter={item.prefetch}
+            onFocus={item.prefetch}
           >
             {item.label}
           </button>
@@ -505,7 +581,9 @@ export function SettingsPanel() {
 
         {tab === 'theme' ? (
           <ScrollArea className="min-h-0 flex-1">
-            <ThemeEditor />
+            <Suspense fallback={<ViewFallback label="Loading theme editor…" />}>
+              <ThemeEditor />
+            </Suspense>
           </ScrollArea>
         ) : tab === 'pinned' ? (
           <ScrollArea className="min-h-0 flex-1">
@@ -517,35 +595,40 @@ export function SettingsPanel() {
           </ScrollArea>
         ) : tab === 'json' ? (
           <div className="min-h-0 flex-1">
-            <Editor
-              language="json"
-              theme={monacoTheme}
-              value={JSON.stringify(values, null, 2)}
-              options={{ readOnly: true, minimap: { enabled: false }, fontSize: 13 }}
-            />
+            <Suspense fallback={<ViewFallback label="Loading JSON view…" />}>
+              <JsonValuesView values={values} />
+            </Suspense>
           </div>
         ) : (
           <ScrollArea className="min-h-0 flex-1">
-            <div className="mx-auto max-w-2xl space-y-8 p-4">
+            {/* w-full + min-w-0 + box-border: the column never exceeds
+                the scroll viewport, so p-4's right padding (matching
+                the left) always stays inside it instead of the switch
+                column being pushed past the right edge. */}
+            <div className="mx-auto box-border w-full min-w-0 max-w-2xl space-y-8 p-4">
               {sectionsToRender.length === 0 ? (
                 <p className="text-sm text-muted-foreground">No settings match “{search}”.</p>
               ) : null}
               {sectionsToRender.map((section) => (
-                <FieldSet key={section.id}>
+                /* min-w-0: a <fieldset> defaults to min-inline-size:
+                   min-content, so one long unbreakable field key made
+                   the whole section wider than the padded column and
+                   clipped the switches at the right edge. */
+                <FieldSet key={section.id} className="min-w-0">
                   <div>
                     <FieldLegend>{section.title}</FieldLegend>
                     {section.description ? (
                       <p className="text-sm text-muted-foreground">{section.description}</p>
                     ) : null}
                   </div>
-                  <FieldGroup>
+                  <FieldGroup className="min-w-0">
                     {section.fields.map((field) => (
                       <SettingFieldControl
                         key={field.key}
                         field={field}
                         value={values[field.key]}
                         error={errors[field.key]}
-                        onChange={(value) => updateValue(field.key, value)}
+                        onChange={updateValue}
                       />
                     ))}
                   </FieldGroup>
@@ -598,7 +681,7 @@ export function SettingsPanel() {
   );
 }
 
-function PinnedPanelsEditor() {
+const PinnedPanelsEditor = memo(function PinnedPanelsEditor() {
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
   const setPinned = (next: string[]) => updateSettingsValues({ 'general.pinnedPanels': next });
   const move = (id: string, delta: number) => {
@@ -674,14 +757,21 @@ function PinnedPanelsEditor() {
       </div>
     </div>
   );
-}
+});
 
-function KeybindingsEditor() {
+const KeybindingsEditor = memo(function KeybindingsEditor() {
   useKeybindingsVersion();
   const [capturing, setCapturing] = useState<string | null>(null);
   const [conflict, setConflict] = useState<string | null>(null);
-  const commands = listCommands();
-  const categories = [...new Set(commands.map((command) => command.category))];
+  const grouped = useMemo(() => {
+    const byCategory = new Map<string, ReturnType<typeof listCommands>>();
+    for (const command of listCommands()) {
+      const list = byCategory.get(command.category) ?? [];
+      list.push(command);
+      byCategory.set(command.category, list);
+    }
+    return [...byCategory.entries()];
+  }, []);
 
   useEffect(() => {
     if (!capturing) return;
@@ -744,70 +834,68 @@ function KeybindingsEditor() {
           <RotateCcw /> Reset all
         </Button>
       </div>
-      {categories.map((category) => (
+      {grouped.map(([category, commands]) => (
         <div key={category} className="space-y-1">
           <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
             {category}
           </p>
-          {commands
-            .filter((command) => command.category === category)
-            .map((command) => {
-              const binding = bindingFor(command.id);
-              return (
-                <div
-                  key={command.id}
-                  className="flex items-center gap-2 rounded-md border border-border px-2 py-1.5"
+          {commands.map((command) => {
+            const binding = bindingFor(command.id);
+            return (
+              <div
+                key={command.id}
+                className="flex items-center gap-2 rounded-md border border-border px-2 py-1.5"
+              >
+                <span className="min-w-0 flex-1 truncate text-sm">{command.label}</span>
+                <Button
+                  variant={capturing === command.id ? 'default' : 'outline'}
+                  size="sm"
+                  className="min-w-24 font-mono"
+                  onClick={() => {
+                    setConflict(null);
+                    setCapturing(command.id);
+                  }}
                 >
-                  <span className="min-w-0 flex-1 truncate text-sm">{command.label}</span>
-                  <Button
-                    variant={capturing === command.id ? 'default' : 'outline'}
-                    size="sm"
-                    className="min-w-24 font-mono"
-                    onClick={() => {
-                      setConflict(null);
-                      setCapturing(command.id);
-                    }}
-                  >
-                    {capturing === command.id
-                      ? 'Press keys…'
-                      : binding
-                        ? formatBinding(binding)
-                        : 'Unbound'}
-                  </Button>
-                  {binding ? (
-                    <Tip content="Unbind">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        onClick={() => unbind(command.id)}
-                      >
-                        <X className="size-3.5" />
-                      </Button>
-                    </Tip>
-                  ) : null}
-                  {isOverridden(command.id) ? (
-                    <Tip content="Reset to default">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="size-7"
-                        onClick={() => resetBinding(command.id)}
-                      >
-                        <RotateCcw className="size-3.5" />
-                      </Button>
-                    </Tip>
-                  ) : null}
-                </div>
-              );
-            })}
+                  {capturing === command.id
+                    ? 'Press keys…'
+                    : binding
+                      ? formatBinding(binding)
+                      : 'Unbound'}
+                </Button>
+                {binding ? (
+                  <Tip content="Unbind">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-7"
+                      onClick={() => unbind(command.id)}
+                    >
+                      <X className="size-3.5" />
+                    </Button>
+                  </Tip>
+                ) : null}
+                {isOverridden(command.id) ? (
+                  <Tip content="Reset to default">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-7"
+                      onClick={() => resetBinding(command.id)}
+                    >
+                      <RotateCcw className="size-3.5" />
+                    </Button>
+                  </Tip>
+                ) : null}
+              </div>
+            );
+          })}
         </div>
       ))}
     </div>
   );
-}
+});
 
-function SettingFieldControl({
+const SettingFieldControl = memo(function SettingFieldControl({
   field,
   value,
   error,
@@ -816,7 +904,7 @@ function SettingFieldControl({
   field: SettingField;
   value: unknown;
   error?: string;
-  onChange: (value: unknown) => void;
+  onChange: (key: string, value: unknown) => void;
 }) {
   const id = `setting-${field.key}`;
   const horizontal = field.type === 'boolean';
@@ -826,19 +914,26 @@ function SettingFieldControl({
       orientation={horizontal ? 'horizontal' : 'vertical'}
       data-invalid={Boolean(error)}
       data-setting-key={field.key}
+      className="min-w-0"
     >
-      <FieldContent>
+      {/* min-w-0 on the label column: FieldContent is flex-1 without
+          it, so its min-content (long label/description/mono key)
+          forced the row wider than the column and pushed the switch
+          past the right padding. The key wraps (break-all) instead. */}
+      <FieldContent className="min-w-0">
         <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
         {field.description ? <FieldDescription>{field.description}</FieldDescription> : null}
-        <p className="font-mono text-[11px] text-muted-foreground">{field.key}</p>
+        <p className="font-mono text-[11px] break-all text-muted-foreground">{field.key}</p>
       </FieldContent>
-      <div className={cn(horizontal ? 'ml-auto' : 'w-full')}>
-        {renderControl(field, id, value, onChange)}
+      {/* Switch column never shrinks or overflows: fixed 32px switch
+          stays fully inside the column's right padding. */}
+      <div className={cn(horizontal ? 'ml-auto shrink-0' : 'w-full min-w-0')}>
+        {renderControl(field, id, value, (next) => onChange(field.key, next))}
       </div>
       {error ? <FieldError>{error}</FieldError> : null}
     </Field>
   );
-}
+});
 
 function renderControl(
   field: SettingField,
@@ -929,14 +1024,16 @@ function renderControl(
       );
     case 'color':
       return (
-        <ColorPicker
-          id={id}
-          value={typeof value === 'string' ? value : '#000000'}
-          label={field.label}
-          className="w-full"
-          inputClassName="flex-1"
-          onChange={onChange}
-        />
+        <Suspense fallback={<div className="h-8 w-full rounded-md border border-border" />}>
+          <ColorPicker
+            id={id}
+            value={typeof value === 'string' ? value : '#000000'}
+            label={field.label}
+            className="w-full"
+            inputClassName="flex-1"
+            onChange={onChange}
+          />
+        </Suspense>
       );
     case 'textarea':
       return (

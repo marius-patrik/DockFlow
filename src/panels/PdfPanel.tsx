@@ -56,6 +56,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { writeClipboardText } from '@/lib/clipboard';
 import { runDocumentCommand } from '@/lib/document';
 import { useKeyCommand } from '@/lib/keybindings';
 import { focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
@@ -935,7 +936,7 @@ export function PdfViewer({
           disabled: !doc,
           onSelect: () => {
             const text = window.getSelection()?.toString();
-            if (text) void navigator.clipboard.writeText(text);
+            if (text) void writeClipboardText(text, { source: 'PDF selection' });
           },
         },
       ],

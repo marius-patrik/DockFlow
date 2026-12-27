@@ -156,7 +156,16 @@ export function ChatComposer({
   // The omnibar chat input submits through this composer (active view wins).
   useOmnibarSubmitBridge('chat', disabled ? null : onSubmit);
   return (
-    <div className="shrink-0 px-3 pt-1 pb-3">
+    <div
+      className="shrink-0 px-3 pt-1 pb-3"
+      onPaste={(event) => {
+        const files = [...event.clipboardData.files];
+        if (files.length > 0 && attachments) {
+          event.preventDefault();
+          attachments.addFiles(files);
+        }
+      }}
+    >
       <div className="mx-auto w-full max-w-3xl">
         <PromptComposer
           value={value}

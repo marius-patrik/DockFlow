@@ -4,7 +4,14 @@ import type {
   IDockviewPanelProps,
   SerializedDockview,
 } from 'dockview-react';
-import { type ComponentType, createElement, type FunctionComponent, lazy, Suspense } from 'react';
+import {
+  type ComponentType,
+  createElement,
+  type FunctionComponent,
+  lazy,
+  Suspense,
+  useSyncExternalStore,
+} from 'react';
 import { DockviewTab } from '@/components/DockviewTab';
 import { PanelErrorBoundary } from '@/components/PanelStates';
 import i18n from '@/i18n';
@@ -37,7 +44,14 @@ function lazyPanel(loader: () => Promise<{ default: unknown }>, label: string): 
       createElement(
         Suspense,
         {
-          fallback: createElement('div', { className: 'p-4 text-sm text-muted-foreground' }, label),
+          // Instant skeleton (not a blank/text-only wait) while the panel
+          // chunk loads; the label stays for screen readers.
+          fallback: createElement(
+            'div',
+            { className: 'flex h-full flex-col gap-3 p-4', role: 'status', 'aria-label': label },
+            createElement('div', { className: 'h-4 w-40 animate-pulse rounded-md bg-muted' }),
+            createElement('div', { className: 'min-h-0 flex-1 animate-pulse rounded-md bg-muted' }),
+          ),
         },
         createElement(Lazy as ComponentType<Record<string, unknown>>, props),
       ),
@@ -108,10 +122,12 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
   },
   flow: {
     id: 'flow',
-    titleKey: 'mermaid',
+    // Panel id stays 'flow' for saved-layout / pinned / start-panel compat;
+    // only the user-visible title is Diagram.
+    titleKey: 'diagram',
     component: lazyPanel(
       () => import('@/panels/FlowPanel').then((module) => ({ default: module.FlowPanel })),
-      'Loading Mermaid…',
+      'Loading Diagram…',
     ),
   },
   data: {
@@ -271,6 +287,41 @@ let secondaryWantedOpen = false;
  * must not flip intent or persist half-moved layouts). */
 let secondaryMoving = false;
 
+/**
+ * Open-target behaviour for generic opens (sidebar pinned list, palette,
+ * menus, keybindings, sidebar file tree — everything that calls
+ * openPanel/openFileInEditor/openDocumentFile without naming a group):
+ *
+ * - A panel that already exists is revealed where it lives, never moved.
+ *   If it lives in a collapsed/hidden secondary, the secondary reopens
+ *   (visible + expanded) around it.
+ * - A new panel opens in the LAST ACTIVE AREA: the group of the most
+ *   recently active panel, tracked in syncStore. Collapsing/hiding the
+ *   secondary makes Dockview hand active status to a main panel; that
+ *   forced switch does NOT overwrite the last active area, so the
+ *   secondary stays the target until the user genuinely activates a
+ *   panel elsewhere.
+ * - If that last active area is the secondary and it is merely
+ *   COLLAPSED (strip still visible), opening reopens it (expand) and
+ *   the tab lands there. If it is HIDDEN (explicitly toggled off),
+ *   the close is respected: the tab opens in the main area instead,
+ *   and main becomes the last active area. No silent misrouting either
+ *   way — the destination is always one of those two documented cases.
+ * - With no last active area (fresh workspace, group since removed),
+ *   the active panel's group wins, then the first main-grid group,
+ *   then Dockview's default placement.
+ */
+type OpenTarget = { kind: 'secondary' } | { kind: 'group'; groupId: string };
+let lastOpenTarget: OpenTarget | null = null;
+/** Secondary open state at the previous syncStore, for transition
+ * detection (forced active-panel switch on collapse/hide). */
+let secondaryWasOpen = false;
+/** True for the remainder of the task in which the secondary closed:
+ * Dockview's forced active-panel switch (layout + active events, in
+ * either order) must not be recorded as a genuine area change. A real
+ * user activation arrives in a later task, after the microtask reset. */
+let suppressTargetRecord = false;
+
 export function isSecondaryLocation(value: unknown): value is SecondaryPanelLocation {
   return SECONDARY_LOCATIONS.includes(value as SecondaryPanelLocation);
 }
@@ -303,9 +354,73 @@ function secondaryGroupSize(group: DockGroup, position: SecondaryPanelLocation):
   return position === 'bottom' || position === 'top' ? box.height : box.width;
 }
 
-/** Mirror edge-group state into the store (toggle icon/aria, empty hint). */
-function syncSecondaryStore() {
-  if (!api) return;
+function isSecondaryGroup(group: DockGroup): boolean {
+  return group.api.location.type === 'edge';
+}
+
+/** Secondary state: 'open' (visible+expanded), 'collapsed' (strip
+ * visible), 'hidden' (toggled off / no group). See open-target doc. */
+function secondaryState(): 'open' | 'collapsed' | 'hidden' {
+  if (!api) return 'hidden';
+  const group = secondaryGroup();
+  const position = group ? secondaryPositionOf(group) : null;
+  if (!group || !position || !api.isEdgeGroupVisible(position)) return 'hidden';
+  return group.api.isCollapsed() ? 'collapsed' : 'open';
+}
+
+/** Show the secondary area (visible + expanded) and record intent. */
+function revealSecondary(): DockGroup | undefined {
+  if (!api) return undefined;
+  const group = secondaryGroup();
+  const position = group ? secondaryPositionOf(group) : null;
+  if (!group || !position) return undefined;
+  secondaryWantedOpen = true;
+  api.setEdgeGroupVisible(position, true);
+  group.api.expand();
+  return group;
+}
+
+/**
+ * Resolve where a generic open lands (see open-target doc above).
+ * Reopens a collapsed secondary when it is the last active area;
+ * a hidden secondary is left closed and main is targeted instead.
+ */
+function openTargetGroup(): DockGroup | undefined {
+  if (!api) return undefined;
+  if (lastOpenTarget?.kind === 'secondary') {
+    const state = secondaryState();
+    if (state === 'open') return secondaryGroup();
+    if (state === 'collapsed') return revealSecondary();
+    // Hidden: explicit close respected, fall through to main.
+  } else if (lastOpenTarget?.kind === 'group') {
+    const { groupId } = lastOpenTarget;
+    const group = api.groups.find((entry) => entry.id === groupId);
+    if (group && !isSecondaryGroup(group)) return group;
+    if (group && secondaryState() === 'open') return group;
+  }
+  const active = api.activePanel;
+  if (active && (!isSecondaryGroup(active.group) || secondaryState() === 'open')) {
+    return active.group;
+  }
+  return (
+    api.groups.find((group) => group.api.location.type === 'grid') ??
+    api.groups.find((group) => !isSecondaryGroup(group))
+  );
+}
+
+/** Reveal an existing panel where it lives, reopening the secondary
+ * around it if needed (never moves the panel to another area). */
+function revealPanel(panel: NonNullable<ReturnType<DockviewApi['getPanel']>>) {
+  if (isSecondaryGroup(panel.group) && secondaryState() !== 'open') {
+    revealSecondary();
+  }
+  panel.api.setActive();
+}
+
+/** Mirror edge-group state into the store (toggle icon/aria, empty hint).
+ * Returns whether the secondary is open (visible + expanded). */
+function syncSecondaryStore(): boolean {
+  if (!api) return false;
   const store = useAppStore.getState();
   const group = secondaryGroup();
   if (!group) {
@@ -315,7 +430,7 @@ function syncSecondaryStore() {
     if (store.secondaryOpen || !store.secondaryEmpty) {
       store.setSecondaryState({ open: false, empty: true });
     }
-    return;
+    return false;
   }
   const position = secondaryPositionOf(group);
   const open = position ? api.isEdgeGroupVisible(position) && !group.api.isCollapsed() : false;
@@ -344,9 +459,70 @@ function syncSecondaryStore() {
       if (!api || !current || !pos || !secondaryWantedOpen) return;
       api.setEdgeGroupVisible(pos, true);
       current.api.expand();
-      syncSecondaryStore();
+      syncStore();
       schedulePersist();
     });
+  }
+  return open;
+}
+
+/**
+ * Main-area emptiness + secondary slot geometry, mirrored for the shell
+ * overlays (App.tsx) via useSyncExternalStore. This cannot ride on the
+ * Zustand store's panelIds: that list is every panel (sidebar indicators
+ * need it), so "tabs only in the secondary" looked like a non-empty main
+ * area and the empty-workspace hint vanished. mainEmpty therefore keys
+ * on grid-location panels only (edge/floating panels don't count).
+ * secondarySlotSize is the edge group's visible slot size along its
+ * axis — expanded size, collapsed-strip size, or 0 when hidden — so the
+ * hint card can be inset to the exact main slot in every state.
+ */
+export interface DockAreaState {
+  mainEmpty: boolean;
+  secondaryMaximized: boolean;
+  secondarySlotSize: number;
+}
+
+let dockAreaState: DockAreaState = {
+  mainEmpty: true,
+  secondaryMaximized: false,
+  secondarySlotSize: 0,
+};
+const dockAreaListeners = new Set<() => void>();
+
+function subscribeDockAreaState(listener: () => void): () => void {
+  dockAreaListeners.add(listener);
+  return () => {
+    dockAreaListeners.delete(listener);
+  };
+}
+
+function getDockAreaState(): DockAreaState {
+  return dockAreaState;
+}
+
+export function useDockAreaState(): DockAreaState {
+  return useSyncExternalStore(subscribeDockAreaState, getDockAreaState, getDockAreaState);
+}
+
+function syncDockAreaState() {
+  if (!api) return;
+  const group = secondaryGroup();
+  const position = group ? secondaryPositionOf(group) : null;
+  const visible = Boolean(group && position && api.isEdgeGroupVisible(position));
+  const next: DockAreaState = {
+    mainEmpty: !api.panels.some((panel) => panel.group.api.location.type === 'grid'),
+    secondaryMaximized: Boolean(group?.api.isMaximized()),
+    secondarySlotSize:
+      visible && group && position ? Math.round(secondaryGroupSize(group, position)) : 0,
+  };
+  if (
+    next.mainEmpty !== dockAreaState.mainEmpty ||
+    next.secondaryMaximized !== dockAreaState.secondaryMaximized ||
+    next.secondarySlotSize !== dockAreaState.secondarySlotSize
+  ) {
+    dockAreaState = next;
+    for (const listener of dockAreaListeners) listener();
   }
 }
 
@@ -370,6 +546,28 @@ export function ensureLayoutWiring() {
 function syncStore() {
   if (!api) return;
   const store = useAppStore.getState();
+  const secondaryOpen = syncSecondaryStore();
+  syncDockAreaState();
+  // Last-active-area tracking (see open-target doc): record the active
+  // panel's area, except on the sync where the secondary just closed —
+  // Dockview forcibly activates a main panel then, and that switch must
+  // not steal the target from the secondary. A later genuine activation
+  // elsewhere (secondary already closed) records normally.
+  if (secondaryWasOpen && !secondaryOpen && !suppressTargetRecord) {
+    suppressTargetRecord = true;
+    queueMicrotask(() => {
+      suppressTargetRecord = false;
+    });
+  }
+  secondaryWasOpen = secondaryOpen;
+  const activePanel = api.activePanel;
+  if (activePanel && !suppressTargetRecord) {
+    if (isSecondaryGroup(activePanel.group)) {
+      if (secondaryOpen) lastOpenTarget = { kind: 'secondary' };
+    } else {
+      lastOpenTarget = { kind: 'group', groupId: activePanel.group.id };
+    }
+  }
   const panelIds = api.panels.map((panel) => panel.id);
   if (panelIds.join('\n') !== store.panelIds.join('\n')) store.setPanelIds(panelIds);
   const activePanelId = api.activePanel?.id ?? null;
@@ -380,7 +578,6 @@ function syncStore() {
   if (openFiles.join('\n') !== store.openFiles.join('\n')) store.setOpenFiles(openFiles);
   const activeFile = pathFromPanelId(activePanelId);
   if (activeFile && activeFile !== store.selectedFile) store.setSelectedFile(activeFile);
-  syncSecondaryStore();
 }
 
 function currentBlob(): LayoutBlob | null {
@@ -482,6 +679,37 @@ export function toggleSecondaryPanel() {
     // Focus its tab like VS Code's panel toggle; empty stays unfocused.
     const panel = group.activePanel ?? group.panels[0];
     panel?.api.setActive();
+  }
+  syncStore();
+  saveLayout();
+}
+
+/**
+ * Close the secondary area for good (its tab-bar X): every tab in it is
+ * closed and the edge group collapses + hides, persisted as closed.
+ * Dockview's group api.close() cannot do this — removeGroup early-
+ * returns for edge groups, so the X was a no-op there. Intent is
+ * cleared BEFORE closing panels, otherwise syncSecondaryStore would
+ * re-expand the emptied group to its empty hint. Reopening (toggle /
+ * openPanelInSecondary) reveals the same group, empty, at its last
+ * size; the location/size meta in the blob is untouched.
+ */
+export function closeSecondaryPanel() {
+  if (!api) return;
+  secondaryWantedOpen = false;
+  const group = secondaryGroup();
+  const position = group ? secondaryPositionOf(group) : null;
+  if (group && position) {
+    if (group.api.isMaximized()) group.api.exitMaximized();
+    for (const panel of [...group.panels]) panel.api.close();
+    // Re-resolve: closing the last tab auto-collapses the group, and
+    // the group object may have been re-registered during the closes.
+    const current = secondaryGroup();
+    const currentPosition = current ? secondaryPositionOf(current) : null;
+    if (current && currentPosition) {
+      current.api.collapse();
+      api.setEdgeGroupVisible(currentPosition, false);
+    }
   }
   syncStore();
   saveLayout();
@@ -701,6 +929,7 @@ export function loadLayout(blob: unknown): boolean {
 export function resetLayout() {
   if (!api) return;
   secondaryWantedOpen = false;
+  lastOpenTarget = null;
   applying = true;
   try {
     api.clear();
@@ -742,6 +971,8 @@ function addPanel(id: PanelId, position?: Parameters<DockviewApi['addPanel']>[0]
 export function initLayout(event: DockviewReadyEvent) {
   for (const disposable of disposables) disposable.dispose();
   disposables = [];
+  lastOpenTarget = null;
+  secondaryWasOpen = false;
   api = event.api;
   globalSlot.__dockflowApi = api;
 
@@ -813,7 +1044,18 @@ export function closePanelById(id: string) {
   syncStore();
 }
 
-/** Open (or move) a panel as a tab in a specific Dockview group. */
+/** Dockview position that lands a new tab inside `group` (empty
+ * groups are referenced directly; there is no panel to anchor to). */
+function withinGroup(group: DockGroup) {
+  const reference = group.activePanel ?? group.panels[0];
+  return reference
+    ? { referencePanel: reference, direction: 'within' as const }
+    : { referenceGroup: group, direction: 'within' as const };
+}
+
+/** Open (or move) a panel as a tab in a specific Dockview group.
+ * An explicit group target in a collapsed/hidden secondary reopens
+ * the secondary first, so the tab is never landed invisibly. */
 export function openPanelInGroup(id: PanelId, group: { id: string }) {
   if (!api) return;
   const target = api.groups.find((entry) => entry.id === group.id);
@@ -821,6 +1063,7 @@ export function openPanelInGroup(id: PanelId, group: { id: string }) {
     openPanel(id);
     return;
   }
+  if (isSecondaryGroup(target) && secondaryState() !== 'open') revealSecondary();
   const existing = api.getPanel(id);
   if (existing) {
     existing.api.setTitle(panelTitle(id));
@@ -831,28 +1074,29 @@ export function openPanelInGroup(id: PanelId, group: { id: string }) {
     syncStore();
     return;
   }
-  const reference = target.activePanel ?? target.panels[0];
-  addPanel(
-    id,
-    reference
-      ? { referencePanel: reference, direction: 'within' }
-      : { referenceGroup: target, direction: 'within' },
-  );
+  addPanel(id, withinGroup(target));
   api.getPanel(id)?.api.setActive();
   syncStore();
 }
 
+/** Generic open: existing panels are revealed where they live; new
+ * panels go to the last active area (see open-target doc above). */
 export function openPanel(id: PanelId) {
   if (!api) return;
   const existing = api.getPanel(id);
   if (existing) {
     existing.api.setTitle(panelTitle(id));
-    existing.api.setActive();
+    revealPanel(existing);
     syncStore();
     return;
   }
-  const active = api.activePanel;
-  addPanel(id, active ? { referencePanel: active, direction: 'within' } : undefined);
+  const target = openTargetGroup();
+  if (target) {
+    addPanel(id, withinGroup(target));
+    api.getPanel(id)?.api.setActive();
+  } else {
+    addPanel(id);
+  }
   syncStore();
 }
 
@@ -925,18 +1169,18 @@ export function openFileInEditor(path: string) {
   const existing = api.getPanel(id);
   if (existing) {
     existing.api.setTitle(path.split('/').pop() ?? path);
-    existing.api.setActive();
+    revealPanel(existing);
     syncStore();
     return;
   }
-  const active = api.activePanel;
+  const target = openTargetGroup();
   api.addPanel({
     id,
     component: EDITOR_FILE_COMPONENT,
     tabComponent: EDITOR_FILE_TAB,
     title: path.split('/').pop() ?? path,
     params: { path },
-    ...(active ? { position: { referencePanel: active, direction: 'within' as const } } : {}),
+    ...(target ? { position: withinGroup(target) } : {}),
   });
   syncStore();
 }
@@ -947,18 +1191,18 @@ export function openDocumentFile(path: string) {
   const id = documentPanelId(path);
   const existing = api.getPanel(id) ?? api.getPanel(`pdf:${path}`);
   if (existing) {
-    existing.api.setActive();
+    revealPanel(existing);
     syncStore();
     return;
   }
-  const active = api.activePanel;
+  const target = openTargetGroup();
   api.addPanel({
     id,
     component: DOCUMENT_FILE_COMPONENT,
     tabComponent: EDITOR_FILE_TAB,
     title: path.split('/').pop() ?? path,
     params: { path },
-    ...(active ? { position: { referencePanel: active, direction: 'within' as const } } : {}),
+    ...(target ? { position: withinGroup(target) } : {}),
   });
   syncStore();
 }

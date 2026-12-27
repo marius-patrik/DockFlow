@@ -1,6 +1,16 @@
 import { execFile } from 'node:child_process';
 import type { Dirent } from 'node:fs';
-import { mkdir, readdir, readFile, realpath, rename, rm, stat, writeFile } from 'node:fs/promises';
+import {
+  cp,
+  mkdir,
+  readdir,
+  readFile,
+  realpath,
+  rename,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { rgPath } from '@vscode/ripgrep';
@@ -426,6 +436,71 @@ export const filesRouter = t.router({
     }
     return { path: rel };
   }),
+
+  /** Copy a file/directory (clipboard paste). Destination must not exist. */
+  copy: protectedProcedure
+    .input(z.object({ from: pathInput, to: pathInput }))
+    .mutation(async ({ input }) => {
+      const from = resolveSafePath(input.from);
+      const to = resolveSafePath(input.to);
+      if (!from.rel || !to.rel) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Cannot copy the project root' });
+      }
+      assertNotEnvFile(from.rel);
+      assertNotEnvFile(to.rel);
+      assertMutable(from.rel);
+      assertMutable(to.rel);
+      await assertRealPathInside(from.abs);
+      await assertRealPathInside(to.abs);
+      try {
+        await stat(from.abs);
+        const destinationExists = await stat(to.abs).then(
+          () => true,
+          () => false,
+        );
+        if (destinationExists) {
+          throw new TRPCError({ code: 'CONFLICT', message: `Already exists: ${to.rel}` });
+        }
+        await mkdir(path.dirname(to.abs), { recursive: true });
+        await cp(from.abs, to.abs, { recursive: true, errorOnExist: true, force: false });
+      } catch (error) {
+        throw fsError(error, from.rel);
+      }
+      return { path: to.rel };
+    }),
+
+  /** Write binary content (clipboard paste of OS files/images), base64. */
+  upload: protectedProcedure
+    .input(
+      z.object({
+        path: pathInput,
+        dataBase64: z.string().max(14_000_000),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const { abs, rel } = resolveSafePath(input.path);
+      assertNotEnvFile(rel);
+      assertMutable(rel);
+      await assertRealPathInside(abs);
+      const buffer = Buffer.from(input.dataBase64, 'base64');
+      if (buffer.length > 10 * 1024 * 1024) {
+        throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'File exceeds 10 MB' });
+      }
+      try {
+        const exists = await stat(abs).then(
+          () => true,
+          () => false,
+        );
+        if (exists) {
+          throw new TRPCError({ code: 'CONFLICT', message: `Already exists: ${rel}` });
+        }
+        await mkdir(path.dirname(abs), { recursive: true });
+        await writeFile(abs, buffer, { flag: 'wx' });
+      } catch (error) {
+        throw fsError(error, rel);
+      }
+      return { path: rel, bytes: buffer.length };
+    }),
 
   search: protectedProcedure
     .input(z.object({ query: z.string().trim().min(1).max(200) }))

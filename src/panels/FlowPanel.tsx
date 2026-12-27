@@ -1,7 +1,6 @@
-import Editor from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { FilePlus2, ImageDown, Minus, Trash2 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Code2, FilePlus2, ImageDown, Minus, Shapes, Trash2 } from 'lucide-react';
+import { type ComponentType, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Copy, Download, Maximize, Plus, SquarePen, Workflow } from '@/components/AnimatedIcon';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -16,15 +15,17 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
+import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { writeClipboardText } from '@/lib/clipboard';
 import {
-  DEFAULT_DIAGRAM_CODE,
-  DEFAULT_DIAGRAM_NAME,
-  MERMAID_TEMPLATES,
-  registerMermaidLanguage,
-} from '@/lib/mermaid-lang';
-import { useMonacoTheme } from '@/lib/monaco';
+  generateMermaid,
+  parseMermaid,
+  VISUAL_TEMPLATES,
+  type VisualModel,
+} from '@/lib/diagram-model';
+import { DEFAULT_DIAGRAM_CODE, DEFAULT_DIAGRAM_NAME, MERMAID_TEMPLATES } from '@/lib/mermaid-lang';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
@@ -33,9 +34,24 @@ import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
 /**
- * Mermaid editor (panel id stays 'flow'). Diagrams persist in localStorage
+ * Diagram editor (user-visible title "Diagram"; panel id stays 'flow' for
+ * saved-layout compat, syntax is Mermaid). Diagrams persist in localStorage
  * AND per-account in Postgres (`diagrams` table) when signed in; local-only
  * diagrams are imported to the account on sign-in.
+ *
+ * Perf: this shell must open instantly. Neither Monaco (`@/lib/monaco`
+ * statically imports all of monaco-editor), the mermaid renderer, nor React
+ * Flow (the visual editor) is in this chunk — all are dynamic-imported after
+ * first paint (Monaco swaps in over an instantly-editable textarea; the
+ * visual canvas and preview show skeletons meanwhile).
+ *
+ * Interactive-first: the visual editor is the default for flowcharts; code
+ * view (Monaco + Mermaid preview) remains one toggle away and is the only
+ * view for other diagram types. Sync lives in `@/lib/diagram-model`: visual
+ * edits regenerate Mermaid code (layout in a `%% dockflow:visual` comment,
+ * so it persists through the existing localStorage + Postgres `code`
+ * column — the diagrams table has no JSON column and no migration was
+ * added); code edits re-parse into the visual model on switching back.
  */
 
 interface DiagramItem {
@@ -124,7 +140,6 @@ function loadMermaid(): Promise<MermaidApi> {
 
 export function FlowPanel() {
   const { t } = useTranslation();
-  const monacoTheme = useMonacoTheme();
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
   const themeVars = useSetting<unknown>('appearance.themeVars');
   const trpc = useTRPC();
@@ -136,7 +151,42 @@ export function FlowPanel() {
     initial.currentKey ?? initial.diagrams[0]?.key ?? null,
   );
   const [svg, setSvg] = useState<string>('');
+  const [rendering, setRendering] = useState(true);
+  const [CodeEditor, setCodeEditor] = useState<ComponentType<{
+    value: string;
+    onChange: (value: string) => void;
+  }> | null>(null);
+  const editorFocusedRef = useRef(false);
+  const pendingEditorRef = useRef<ComponentType<{
+    value: string;
+    onChange: (value: string) => void;
+  }> | null>(null);
   const [renderError, setRenderError] = useState<string | null>(null);
+  const [mode, setModeState] = useState<'visual' | 'code'>(() => {
+    try {
+      return localStorage.getItem('dockflow-diagram-mode') === 'code' ? 'code' : 'visual';
+    } catch {
+      return 'visual';
+    }
+  });
+  const [noticeDismissedKey, setNoticeDismissedKey] = useState<string | null>(null);
+  const [VisualEditor, setVisualEditor] = useState<ComponentType<{
+    model: VisualModel;
+    warnings: string[];
+    onModelChange: (model: VisualModel) => void;
+    registerFlush: (flush: (() => void) | null) => void;
+    onOpenCode: () => void;
+  }> | null>(null);
+  const visualFlushRef = useRef<(() => void) | null>(null);
+  const latestCodeRef = useRef('');
+  const [seed, setSeed] = useState<{
+    key: string;
+    nonce: number;
+    code: string;
+    model: VisualModel;
+    warnings: string[];
+  } | null>(null);
+  const seedNonce = useRef(0);
   const [renameTarget, setRenameTarget] = useState<DiagramItem | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DiagramItem | null>(null);
   const [renameValue, setRenameValue] = useState('');
@@ -163,6 +213,46 @@ export function FlowPanel() {
       persistLocal(diagramsRef.current, target.key);
     }
   }, [diagramRequest?.nonce]);
+
+  // Load Monaco off the open path: after first paint, on idle. If the user
+  // is already typing in the fallback textarea, hold the swap until blur so
+  // focus/caret are not yanked away mid-edit.
+  useEffect(() => {
+    if (mode !== 'code' || CodeEditor) return;
+    let cancelled = false;
+    const load = () => {
+      void import('./DiagramCodeEditor').then((module) => {
+        if (cancelled) return;
+        if (editorFocusedRef.current) pendingEditorRef.current = module.DiagramCodeEditor;
+        else setCodeEditor(() => module.DiagramCodeEditor);
+      });
+    };
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(load, { timeout: 1000 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(id);
+      };
+    }
+    const timer = setTimeout(load, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [mode, CodeEditor]);
+
+  // React Flow visual editor: lazy chunk, loaded when visual mode is active
+  // (skeleton canvas meanwhile, so panel open stays instant).
+  useEffect(() => {
+    if (mode !== 'visual' || VisualEditor) return;
+    let cancelled = false;
+    void import('./DiagramVisualEditor').then((module) => {
+      if (!cancelled) setVisualEditor(() => module.DiagramVisualEditor);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, VisualEditor]);
 
   const serverList = useQuery({
     ...trpc.diagrams.list.queryOptions(),
@@ -277,7 +367,32 @@ export function FlowPanel() {
     saveTimer.current = setTimeout(() => void syncToServer(updated), 800);
   };
 
+  const setMode = useCallback((next: 'visual' | 'code') => {
+    setModeState(next);
+    try {
+      localStorage.setItem('dockflow-diagram-mode', next);
+    } catch {
+      // mode preference is best-effort
+    }
+  }, []);
+
+  const switchMode = (next: 'visual' | 'code') => {
+    // Flush pending visual edits so generated code is current either way.
+    visualFlushRef.current?.();
+    setMode(next);
+    if (next === 'visual') setNoticeDismissedKey(null);
+  };
+
+  // Visual edits regenerate the Mermaid source (autosaved like code edits).
+  const onVisualModelChange = (model: VisualModel) => {
+    const generated = generateMermaid(model);
+    latestCodeRef.current = generated;
+    setSeed((currentSeed) => (currentSeed ? { ...currentSeed, code: generated } : currentSeed));
+    updateCurrent({ code: generated });
+  };
+
   const createDiagram = (name: string, code: string) => {
+    visualFlushRef.current?.();
     const item: DiagramItem = {
       key: newKey(),
       serverId: null,
@@ -314,54 +429,108 @@ export function FlowPanel() {
     }
   };
 
-  // Live preview render (debounced, keeps last good SVG on error).
+  // Live preview render: mermaid is dynamic-imported and rendering is
+  // deferred to idle so opening the panel paints first (skeleton meanwhile).
+  // First render skips the typing debounce; later edits debounce 400ms and
+  // keep the last good SVG on error.
   const code = current?.code ?? '';
+  useEffect(() => {
+    latestCodeRef.current = code;
+  }, [code]);
+  const parsed = useMemo(() => parseMermaid(code), [code]);
+  const isFlowchart = parsed.kind === 'flowchart';
+  const effectiveMode = mode === 'visual' && isFlowchart ? 'visual' : 'code';
+
+  // (Re)seed the visual editor when the diagram changes or the code was
+  // edited outside it. Visual edits update seed.code to the generated code,
+  // so they never trigger a reseed/remount loop.
+  useEffect(() => {
+    if (!current || parsed.kind !== 'flowchart') return;
+    if (seed?.key === current.key && seed.code === code) return;
+    seedNonce.current += 1;
+    setSeed({
+      key: current.key,
+      nonce: seedNonce.current,
+      code,
+      model: parsed.model,
+      warnings: parsed.warnings,
+    });
+  }, [current, parsed, code, seed]);
+
+  const hasRenderedRef = useRef(false);
   // biome-ignore lint/correctness/useExhaustiveDependencies: themeVars re-applies theme from CSS vars
+  const renderMermaidSvg = useCallback(
+    async (source: string, idSuffix: string): Promise<string> => {
+      const mermaid = await loadMermaid();
+      const v = (name: string, fallback: string) =>
+        fallback === 'transparent' && computedThemeVar(name) === 'transparent'
+          ? 'transparent'
+          : themeColorHex(name, fallback);
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'strict',
+        theme: 'base',
+        fontFamily: v('--font-sans', 'inherit'),
+        themeVariables: {
+          darkMode: resolvedTheme === 'dark',
+          background: v('--mermaid-background', 'transparent'),
+          primaryColor: v('--mermaid-primary', '#1f2020'),
+          primaryTextColor: v('--mermaid-primary-text', '#cccccc'),
+          primaryBorderColor: v('--mermaid-primary-border', '#9370db'),
+          lineColor: v('--mermaid-line', '#d3d3d3'),
+          secondaryColor: v('--mermaid-secondary', '#2a2a2a'),
+          tertiaryColor: v('--mermaid-tertiary', '#1a1a1a'),
+          noteBkgColor: v('--mermaid-note-background', '#fff5ad'),
+          noteTextColor: v('--mermaid-note-text', '#333333'),
+          errorBkgColor: v('--mermaid-error-background', '#552222'),
+          errorTextColor: v('--mermaid-error-text', '#ffcccc'),
+          fontFamily: v('--font-sans', 'inherit'),
+        },
+      });
+      const { svg: rendered } = await mermaid.render(`dockflow-diagram-${idSuffix}`, source);
+      return rendered;
+    },
+    [resolvedTheme, themeVars],
+  );
+
   useEffect(() => {
     const seq = ++renderSeq.current;
-    const timer = setTimeout(() => {
+    setRendering(true);
+    let idleId: number | null = null;
+    const render = () => {
       void (async () => {
         try {
-          const mermaid = await loadMermaid();
-          const v = (name: string, fallback: string) =>
-            fallback === 'transparent' && computedThemeVar(name) === 'transparent'
-              ? 'transparent'
-              : themeColorHex(name, fallback);
-          mermaid.initialize({
-            startOnLoad: false,
-            securityLevel: 'strict',
-            theme: 'base',
-            fontFamily: v('--font-sans', 'inherit'),
-            themeVariables: {
-              darkMode: resolvedTheme === 'dark',
-              background: v('--mermaid-background', 'transparent'),
-              primaryColor: v('--mermaid-primary', '#1f2020'),
-              primaryTextColor: v('--mermaid-primary-text', '#cccccc'),
-              primaryBorderColor: v('--mermaid-primary-border', '#9370db'),
-              lineColor: v('--mermaid-line', '#d3d3d3'),
-              secondaryColor: v('--mermaid-secondary', '#2a2a2a'),
-              tertiaryColor: v('--mermaid-tertiary', '#1a1a1a'),
-              noteBkgColor: v('--mermaid-note-background', '#fff5ad'),
-              noteTextColor: v('--mermaid-note-text', '#333333'),
-              errorBkgColor: v('--mermaid-error-background', '#552222'),
-              errorTextColor: v('--mermaid-error-text', '#ffcccc'),
-              fontFamily: v('--font-sans', 'inherit'),
-            },
-          });
-          const { svg: rendered } = await mermaid.render(`dockflow-mermaid-${seq}`, code);
+          const rendered = await renderMermaidSvg(code, String(seq));
           if (renderSeq.current === seq) {
+            hasRenderedRef.current = true;
             setSvg(rendered);
             setRenderError(null);
+            setRendering(false);
           }
         } catch (error) {
           if (renderSeq.current === seq) {
+            hasRenderedRef.current = true;
             setRenderError(error instanceof Error ? error.message : String(error));
+            setRendering(false);
           }
         }
       })();
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [code, resolvedTheme, themeVars]);
+    };
+    const timer = setTimeout(
+      () => {
+        if (typeof window.requestIdleCallback === 'function') {
+          idleId = window.requestIdleCallback(render, { timeout: 500 });
+        } else {
+          render();
+        }
+      },
+      hasRenderedRef.current ? 400 : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+      if (idleId !== null) window.cancelIdleCallback(idleId);
+    };
+  }, [code, renderMermaidSvg]);
 
   const download = (blob: Blob, filename: string) => {
     const url = URL.createObjectURL(blob);
@@ -372,14 +541,29 @@ export function FlowPanel() {
     URL.revokeObjectURL(url);
   };
 
-  const exportSvg = () => {
-    if (!svg || !current) return;
-    download(new Blob([svg], { type: 'image/svg+xml' }), `${current.name}.svg`);
+  // Export renders fresh from the current code (flushing pending visual
+  // edits first) instead of reusing a possibly stale preview SVG.
+  const freshSvg = async (): Promise<string | null> => {
+    visualFlushRef.current?.();
+    try {
+      return await renderMermaidSvg(latestCodeRef.current, `export-${Date.now()}`);
+    } catch {
+      return svg || null;
+    }
   };
 
-  const exportPng = () => {
-    if (!svg || !current) return;
-    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  const exportSvg = async () => {
+    if (!current) return;
+    const fresh = await freshSvg();
+    if (!fresh) return;
+    download(new Blob([fresh], { type: 'image/svg+xml' }), `${current.name}.svg`);
+  };
+
+  const exportPng = async () => {
+    if (!current) return;
+    const fresh = await freshSvg();
+    if (!fresh) return;
+    const url = URL.createObjectURL(new Blob([fresh], { type: 'image/svg+xml' }));
     const image = new Image();
     image.onload = () => {
       const canvas = document.createElement('canvas');
@@ -405,18 +589,20 @@ export function FlowPanel() {
 
   const copyCode = () => {
     if (!current) return;
-    void navigator.clipboard.writeText(current.code);
+    visualFlushRef.current?.();
+    void writeClipboardText(latestCodeRef.current || current.code, { source: 'Diagram code' });
     toast.add({ title: 'Code copied' });
   };
 
   // Omnibar: diagram search; selecting opens the diagram.
   const openDiagram = (key: string) => {
+    visualFlushRef.current?.();
     setCurrentKey(key);
     persistLocal(diagrams, key);
   };
   useOmnibarContribution('flow', {
     placeholder: t('omnibar.flowPlaceholder', { defaultValue: 'Search diagrams…' }),
-    modeLabel: t('mermaid'),
+    modeLabel: t('diagram'),
     icon: Workflow,
     emptySuggestionsLabel: t('omnibar.noSuggestions', { defaultValue: 'No diagrams match' }),
     suggestions: (query) => {
@@ -449,10 +635,25 @@ export function FlowPanel() {
   useToolbarContributions('flow', {
     menus: {
       panel: {
-        label: 'Mermaid',
+        label: t('diagram'),
         items: [
           {
+            id: 'diagram.mode-visual',
+            label: 'Visual editor',
+            icon: Shapes,
+            checked: effectiveMode === 'visual',
+            onSelect: () => switchMode('visual'),
+          },
+          {
+            id: 'diagram.mode-code',
+            label: 'Code editor',
+            icon: Code2,
+            checked: effectiveMode === 'code',
+            onSelect: () => switchMode('code'),
+          },
+          {
             id: 'mermaid.diagrams',
+            separatorBefore: true,
             label: 'Diagrams',
             submenu:
               diagrams.length > 0
@@ -461,6 +662,7 @@ export function FlowPanel() {
                     label: diagram.name,
                     checked: diagram.key === current?.key,
                     onSelect: () => {
+                      visualFlushRef.current?.();
                       setCurrentKey(diagram.key);
                       persistLocal(diagrams, diagram.key);
                     },
@@ -475,8 +677,21 @@ export function FlowPanel() {
               {
                 id: 'mermaid.new.blank',
                 label: 'Blank flowchart',
-                onSelect: () => createDiagram('Untitled diagram', BLANK_DIAGRAM_CODE),
+                onSelect: () => {
+                  createDiagram('Untitled diagram', BLANK_DIAGRAM_CODE);
+                  setMode('visual');
+                },
               },
+              ...VISUAL_TEMPLATES.filter((template) => template.model.nodes.length > 0).map(
+                (template) => ({
+                  id: `diagram.template.${template.name}`,
+                  label: `${template.name} (visual)`,
+                  onSelect: () => {
+                    createDiagram(template.name, generateMermaid(template.model));
+                    setMode('visual');
+                  },
+                }),
+              ),
               ...MERMAID_TEMPLATES.map((template) => ({
                 id: `mermaid.template.${template.name}`,
                 label: template.name,
@@ -526,15 +741,15 @@ export function FlowPanel() {
             id: 'mermaid.export-svg',
             label: 'Export as SVG',
             icon: Download,
-            disabled: !svg,
-            onSelect: exportSvg,
+            disabled: !current,
+            onSelect: () => void exportSvg(),
           },
           {
             id: 'mermaid.export-png',
             label: 'Export as PNG',
             icon: ImageDown,
-            disabled: !svg,
-            onSelect: exportPng,
+            disabled: !current,
+            onSelect: () => void exportPng(),
           },
           {
             id: 'mermaid.zoom-in',
@@ -560,6 +775,12 @@ export function FlowPanel() {
     },
     actions: [
       {
+        id: 'diagram.mode-toggle',
+        label: effectiveMode === 'visual' ? 'Edit code' : 'Visual editor',
+        icon: effectiveMode === 'visual' ? Code2 : Shapes,
+        onSelect: () => switchMode(effectiveMode === 'visual' ? 'code' : 'visual'),
+      },
+      {
         id: 'mermaid.new.blank',
         label: 'New diagram',
         icon: FilePlus2,
@@ -569,15 +790,15 @@ export function FlowPanel() {
         id: 'mermaid.export-svg',
         label: 'Export as SVG',
         icon: Download,
-        disabled: !svg,
-        onSelect: exportSvg,
+        disabled: !current,
+        onSelect: () => void exportSvg(),
       },
       {
         id: 'mermaid.export-png',
         label: 'Export as PNG',
         icon: ImageDown,
-        disabled: !svg,
-        onSelect: exportPng,
+        disabled: !current,
+        onSelect: () => void exportPng(),
       },
     ],
     context: [
@@ -591,8 +812,8 @@ export function FlowPanel() {
         id: 'mermaid.export-svg',
         label: 'Export as SVG',
         icon: Download,
-        disabled: !svg,
-        onSelect: exportSvg,
+        disabled: !current,
+        onSelect: () => void exportSvg(),
       },
       {
         id: 'mermaid.copy-code',
@@ -605,85 +826,177 @@ export function FlowPanel() {
     status: [
       {
         id: 'mermaid.current',
-        label: current ? `${current.name} · ${session ? 'synced' : 'browser only'}` : 'No diagram',
+        label: current
+          ? `${current.name} · ${effectiveMode} · ${session ? 'synced' : 'browser only'}`
+          : 'No diagram',
       },
     ],
   });
 
+  const showVisualNotice =
+    mode === 'visual' &&
+    parsed.kind === 'other' &&
+    current !== null &&
+    noticeDismissedKey !== current.key;
+
   return (
     <div className="relative flex h-full min-h-0 flex-col">
-      <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
-        <ResizablePanel defaultSize={50} minSize={20}>
-          <div className="flex h-full min-h-0 flex-col">
-            {renderError ? (
-              <Alert variant="destructive" className="m-2 mb-0">
-                <AlertTitle>Mermaid parse error</AlertTitle>
-                <AlertDescription className="whitespace-pre-wrap">{renderError}</AlertDescription>
-              </Alert>
-            ) : null}
-            <div className="min-h-0 flex-1">
-              <Editor
-                language="mermaid"
-                theme={monacoTheme}
-                value={code}
-                beforeMount={registerMermaidLanguage}
-                onChange={(value) => updateCurrent({ code: value ?? '' })}
-                options={{
-                  minimap: { enabled: false },
-                  fontSize: 13,
-                  wordWrap: 'on',
-                  scrollBeyondLastLine: false,
-                }}
-              />
+      {effectiveMode === 'visual' ? (
+        VisualEditor && seed && current && seed.key === current.key ? (
+          <VisualEditor
+            key={`${seed.key}:${seed.nonce}`}
+            model={seed.model}
+            warnings={seed.warnings}
+            onModelChange={onVisualModelChange}
+            registerFlush={(flush) => {
+              visualFlushRef.current = flush;
+            }}
+            onOpenCode={() => switchMode('code')}
+          />
+        ) : (
+          <div
+            className="flex h-full items-center justify-center"
+            role="status"
+            aria-label="Loading visual editor…"
+          >
+            <div className="flex w-2/3 max-w-sm flex-col items-center gap-3">
+              <Skeleton className="h-10 w-40" />
+              <Skeleton className="h-6 w-px" />
+              <div className="flex w-full justify-center gap-6">
+                <Skeleton className="h-10 w-32" />
+                <Skeleton className="h-10 w-32" />
+              </div>
+              <p className="text-sm text-muted-foreground">Loading visual editor…</p>
             </div>
           </div>
-        </ResizablePanel>
-        <ResizableHandle withHandle />
-        <ResizablePanel defaultSize={50} minSize={20}>
-          <div className="relative h-full min-h-0 overflow-hidden bg-muted/20">
-            <div
-              className="flex h-full cursor-grab items-center justify-center active:cursor-grabbing"
-              onWheel={(event) => {
-                const factor = event.deltaY < 0 ? 1.1 : 1 / 1.1;
-                setView((v) => ({ ...v, scale: Math.min(8, Math.max(0.1, v.scale * factor)) }));
-              }}
-              onPointerDown={(event) => {
-                dragRef.current = {
-                  startX: event.clientX,
-                  startY: event.clientY,
-                  x: view.x,
-                  y: view.y,
-                };
-                event.currentTarget.setPointerCapture(event.pointerId);
-              }}
-              onPointerMove={(event) => {
-                const drag = dragRef.current;
-                if (!drag) return;
-                setView((v) => ({
-                  ...v,
-                  x: drag.x + event.clientX - drag.startX,
-                  y: drag.y + event.clientY - drag.startY,
-                }));
-              }}
-              onPointerUp={() => {
-                dragRef.current = null;
-              }}
-            >
-              {svg ? (
-                <div
-                  style={{
-                    transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
+        )
+      ) : (
+        <>
+          {showVisualNotice && parsed.kind === 'other' && (
+            <Alert className="m-2 mb-0">
+              <AlertTitle>Visual editing is for flowcharts</AlertTitle>
+              <AlertDescription className="flex flex-wrap items-center gap-2">
+                <span>
+                  This diagram is a <code>{parsed.diagramType}</code>, which stays in code +
+                  preview. Convert it to a <code>flowchart</code> to edit it visually — your code is
+                  unchanged.
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setNoticeDismissedKey(current?.key ?? null);
+                    setMode('code');
                   }}
-                  // biome-ignore lint/security/noDangerouslySetInnerHtml: mermaid SVG output, securityLevel 'strict' sanitises labels
-                  dangerouslySetInnerHTML={{ __html: svg }}
-                />
-              ) : (
-                <p className="text-sm text-muted-foreground">Rendering…</p>
-              )}
-            </div>
-          </div>
-        </ResizablePanel>
-      </ResizablePanelGroup>
+                >
+                  Keep editing code
+                </Button>
+              </AlertDescription>
+            </Alert>
+          )}
+          <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
+            <ResizablePanel defaultSize={50} minSize={20}>
+              <div className="flex h-full min-h-0 flex-col">
+                {renderError ? (
+                  <Alert variant="destructive" className="m-2 mb-0">
+                    <AlertTitle>Diagram parse error</AlertTitle>
+                    <AlertDescription className="whitespace-pre-wrap">
+                      {renderError}
+                    </AlertDescription>
+                  </Alert>
+                ) : null}
+                <div className="min-h-0 flex-1">
+                  {CodeEditor ? (
+                    <CodeEditor value={code} onChange={(value) => updateCurrent({ code: value })} />
+                  ) : (
+                    // Instantly editable while Monaco loads on idle (see above);
+                    // same value/onChange, so the swap is seamless.
+                    <textarea
+                      aria-label="Diagram code"
+                      className="h-full w-full resize-none bg-transparent p-3 font-mono text-[13px] leading-5 outline-none"
+                      value={code}
+                      spellCheck={false}
+                      onChange={(event) => updateCurrent({ code: event.target.value })}
+                      onFocus={() => {
+                        editorFocusedRef.current = true;
+                      }}
+                      onBlur={() => {
+                        editorFocusedRef.current = false;
+                        if (pendingEditorRef.current) {
+                          const pending = pendingEditorRef.current;
+                          pendingEditorRef.current = null;
+                          setCodeEditor(() => pending);
+                        }
+                      }}
+                    />
+                  )}
+                </div>
+              </div>
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={50} minSize={20}>
+              <div className="relative h-full min-h-0 overflow-hidden bg-muted/20">
+                <div
+                  className="flex h-full cursor-grab items-center justify-center active:cursor-grabbing"
+                  onWheel={(event) => {
+                    const factor = event.deltaY < 0 ? 1.1 : 1 / 1.1;
+                    setView((v) => ({ ...v, scale: Math.min(8, Math.max(0.1, v.scale * factor)) }));
+                  }}
+                  onPointerDown={(event) => {
+                    dragRef.current = {
+                      startX: event.clientX,
+                      startY: event.clientY,
+                      x: view.x,
+                      y: view.y,
+                    };
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                  }}
+                  onPointerMove={(event) => {
+                    const drag = dragRef.current;
+                    if (!drag) return;
+                    setView((v) => ({
+                      ...v,
+                      x: drag.x + event.clientX - drag.startX,
+                      y: drag.y + event.clientY - drag.startY,
+                    }));
+                  }}
+                  onPointerUp={() => {
+                    dragRef.current = null;
+                  }}
+                >
+                  {svg ? (
+                    <div
+                      style={{
+                        transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
+                      }}
+                      // biome-ignore lint/security/noDangerouslySetInnerHtml: mermaid SVG output, securityLevel 'strict' sanitises labels
+                      dangerouslySetInnerHTML={{ __html: svg }}
+                    />
+                  ) : rendering || !renderError ? (
+                    <div
+                      className="flex w-2/3 max-w-sm flex-col items-center gap-3"
+                      role="status"
+                      aria-label="Rendering diagram…"
+                    >
+                      <Skeleton className="h-10 w-40" />
+                      <Skeleton className="h-6 w-px" />
+                      <div className="flex w-full justify-center gap-6">
+                        <Skeleton className="h-10 w-32" />
+                        <Skeleton className="h-10 w-32" />
+                      </div>
+                      <p className="text-sm text-muted-foreground">Rendering diagram…</p>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Fix the diagram code to see a preview.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </>
+      )}
 
       <Dialog open={deleteTarget !== null} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent>

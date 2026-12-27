@@ -1536,7 +1536,7 @@ function DocumentEmptyState({
     // biome-ignore lint/a11y/noStaticElementInteractions: drop target for document files
     <div
       data-context="document"
-      className="h-full bg-(--main-background)"
+      className="h-full min-w-0 overflow-y-auto bg-(--main-background)"
       onDragOver={(event) => event.preventDefault()}
       onDrop={(event) => {
         event.preventDefault();
@@ -1555,8 +1555,8 @@ function DocumentEmptyState({
           if (file) void upload(file);
         }}
       />
-      <Empty className="h-full">
-        <EmptyHeader>
+      <Empty className="min-h-full min-w-0">
+        <EmptyHeader className="min-w-0">
           <EmptyMedia variant="icon">
             <HoverAnimatedIcon icon={FileTextIcon} size={28} />
           </EmptyMedia>
@@ -1568,22 +1568,25 @@ function DocumentEmptyState({
             )}
           </EmptyDescription>
         </EmptyHeader>
-        <EmptyContent>
-          <div className="grid w-full max-w-md gap-3">
-            <div className="grid grid-cols-2 gap-2">
+        <EmptyContent className="max-w-md">
+          <div className="grid w-full min-w-0 max-w-md grid-cols-[minmax(0,1fr)] gap-3">
+            {/* auto-fill + min(100%,…) stacks cards in narrow panels instead
+                of squeezing them; Button's base whitespace-nowrap/shrink-0
+                must be overridden or card text spills over neighbours. */}
+            <div className="grid min-w-0 grid-cols-[repeat(auto-fill,minmax(min(100%,10rem),1fr))] gap-2">
               {(Object.keys(DOCUMENT_TEMPLATES) as DocumentTemplateId[]).map((template) => (
                 <Button
                   key={template}
                   variant="secondary"
-                  className="h-auto flex-col items-start gap-0.5 px-3 py-2 text-left"
+                  className="h-auto w-full min-w-0 shrink flex-col items-start justify-start gap-0.5 overflow-hidden px-3 py-2 text-left whitespace-normal"
                   onClick={() =>
                     onOpenSource({ kind: 'untitled', id: crypto.randomUUID(), template })
                   }
                 >
-                  <span className="text-xs font-medium">
+                  <span className="line-clamp-2 w-full min-w-0 text-xs font-medium [overflow-wrap:anywhere]">
                     {t(`document.template.${template}`, DOCUMENT_TEMPLATES[template].label)}
                   </span>
-                  <span className="text-[11px] font-normal opacity-60">
+                  <span className="line-clamp-3 w-full min-w-0 text-[11px] font-normal opacity-60 [overflow-wrap:anywhere]">
                     {t(
                       `document.template.${template}Hint`,
                       DOCUMENT_TEMPLATES[template].description,
@@ -1592,11 +1595,14 @@ function DocumentEmptyState({
                 </Button>
               ))}
             </div>
-            <Button onClick={() => fileInputRef.current?.click()}>
+            <Button
+              className="h-auto min-h-8 min-w-0 shrink whitespace-normal [overflow-wrap:anywhere]"
+              onClick={() => fileInputRef.current?.click()}
+            >
               <HoverAnimatedIcon icon={UploadIcon} size={16} />
               {t('document.upload', 'Upload document')}
             </Button>
-            <div className="flex gap-2">
+            <div className="flex min-w-0 gap-2">
               <Input
                 value={path}
                 onChange={(event) => setPath(event.target.value)}
@@ -1606,10 +1612,11 @@ function DocumentEmptyState({
                   }
                 }}
                 placeholder={t('document.pathPlaceholder', 'Workspace path, e.g. docs/report.md')}
-                className="text-xs"
+                className="min-w-0 flex-1 text-xs"
               />
               <Button
                 variant="secondary"
+                className="h-auto min-h-8 min-w-0 shrink whitespace-normal [overflow-wrap:anywhere]"
                 disabled={!path.trim()}
                 onClick={() => onOpenSource({ kind: 'path', path: path.trim() })}
               >
@@ -1617,7 +1624,7 @@ function DocumentEmptyState({
                 {t('document.openAction', 'Open')}
               </Button>
             </div>
-            <div className="flex gap-2">
+            <div className="flex min-w-0 gap-2">
               <Input
                 value={url}
                 onChange={(event) => setUrl(event.target.value)}
@@ -1627,10 +1634,11 @@ function DocumentEmptyState({
                   }
                 }}
                 placeholder="https://example.com/document.pdf"
-                className="text-xs"
+                className="min-w-0 flex-1 text-xs"
               />
               <Button
                 variant="secondary"
+                className="h-auto min-h-8 min-w-0 shrink whitespace-normal [overflow-wrap:anywhere]"
                 disabled={!url.trim()}
                 onClick={() => onOpenSource({ kind: 'url', url: url.trim() })}
               >

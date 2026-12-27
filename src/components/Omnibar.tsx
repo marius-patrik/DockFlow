@@ -239,12 +239,14 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
     // (header) silently overrode flexGrow.
     variant === 'header' && 'h-7 w-96 max-w-full grow shrink basis-auto',
     variant === 'statusbar' && 'h-6 w-72 max-w-full grow shrink basis-auto',
-    variant === 'sidebar' && 'h-8 w-full',
+    variant === 'sidebar' && 'h-7 w-full',
     variant === 'floating' &&
       'h-9 min-w-0 flex-1 rounded-full border-0 bg-transparent focus-within:ring-0',
     multiline && 'h-auto items-end py-1',
-    multiline && variant === 'header' && 'mt-1.5 self-start',
-    multiline && variant === 'statusbar' && 'mb-1 self-end',
+    // No mt/mb offset: a margin inside the centred wrapper made the
+    // pill's top/bottom margins unequal by exactly that margin.
+    multiline && variant === 'header' && 'self-start',
+    multiline && variant === 'statusbar' && 'self-end',
     multiline && variant === 'floating' && 'rounded-2xl',
   );
 
@@ -431,6 +433,7 @@ function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
                     type="button"
                     role="option"
                     aria-selected={index === highlighted}
+                    data-highlight-active={index === highlighted || undefined}
                     disabled={suggestion.disabled}
                     className={cn(
                       'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors disabled:opacity-40',

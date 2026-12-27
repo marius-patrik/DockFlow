@@ -1,0 +1,72 @@
+/**
+ * Regex outline of a source file (no LSP/Monaco document-symbol provider
+ * is wired up): functions, classes, interfaces, types, enums, consts and
+ * markdown headings, with 1-based line numbers. Shared by the Code
+ * panel's omnibar and the sidebar Outline view.
+ */
+
+export interface EditorSymbol {
+  name: string;
+  kind: string;
+  line: number;
+  /** Heading depth for markdown headings (1-6); 0 for code symbols. */
+  depth: number;
+}
+
+export function scanSymbols(content: string): EditorSymbol[] {
+  const symbols: EditorSymbol[] = [];
+  const patterns: Array<[RegExp, string]> = [
+    [/^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/, 'function'],
+    [/^\s*(?:export\s+)?(?:abstract\s+)?class\s+([A-Za-z_$][\w$]*)/, 'class'],
+    [/^\s*(?:export\s+)?interface\s+([A-Za-z_$][\w$]*)/, 'interface'],
+    [/^\s*(?:export\s+)?type\s+([A-Za-z_$][\w$]*)\s*[=<]/, 'type'],
+    [/^\s*(?:export\s+)?enum\s+([A-Za-z_$][\w$]*)/, 'enum'],
+    [/^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*[:=]/, 'const'],
+    [/^(#{1,6})\s+(.+?)\s*#*$/, 'heading'],
+  ];
+  const lines = content.split('\n', 5000);
+  lines.forEach((text, index) => {
+    for (const [pattern, kind] of patterns) {
+      const match = pattern.exec(text);
+      if (match) {
+        if (kind === 'heading') {
+          symbols.push({ name: match[2], kind, line: index + 1, depth: match[1].length });
+        } else {
+          symbols.push({ name: match[1], kind, line: index + 1, depth: 0 });
+        }
+        break;
+      }
+    }
+  });
+  return symbols;
+}
+
+/**
+ * Ask the editor showing `path` to reveal `line`. The request is parked
+ * as pending (consumed by the editor when it mounts, e.g. right after
+ * openFile creates its panel) and also broadcast for an already-mounted
+ * editor. Used by the sidebar Outline/Search views.
+ */
+export const REVEAL_LINE_EVENT = 'dockflow:reveal-line';
+
+export interface RevealLineRequest {
+  path: string;
+  line: number;
+}
+
+let pendingReveal: RevealLineRequest | null = null;
+
+export function requestLineReveal(path: string, line: number): void {
+  pendingReveal = { path, line };
+  window.dispatchEvent(
+    new CustomEvent<RevealLineRequest>(REVEAL_LINE_EVENT, { detail: pendingReveal }),
+  );
+}
+
+/** Take the parked reveal request for `path`, if any (one-shot). */
+export function consumePendingReveal(path: string | null): RevealLineRequest | null {
+  if (!path || pendingReveal?.path !== path) return null;
+  const request = pendingReveal;
+  pendingReveal = null;
+  return request;
+}

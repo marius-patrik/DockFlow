@@ -170,7 +170,7 @@ export function ImportExportDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>
             {t('keychain.importExport.title', { defaultValue: 'Import / export' })}
@@ -183,12 +183,17 @@ export function ImportExportDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4">
-          <section className="flex flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-4">
+          <section className="flex min-w-0 flex-col gap-2">
             <h3 className="text-sm font-medium">
               {t('keychain.import.title', { defaultValue: 'Import' })}
             </h3>
-            <Button variant="outline" disabled={busy} onClick={() => fileRef.current?.click()}>
+            <Button
+              variant="outline"
+              className="w-full max-w-full min-w-0 shrink whitespace-normal"
+              disabled={busy}
+              onClick={() => fileRef.current?.click()}
+            >
               <Upload className="size-4" />
               {t('keychain.import.chooseFile', {
                 defaultValue: 'Choose Bitwarden JSON / CSV / encrypted export…',
@@ -206,8 +211,8 @@ export function ImportExportDialog({
               }}
             />
             {pendingEncrypted ? (
-              <div className="flex items-end gap-1.5">
-                <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <div className="flex flex-wrap items-end gap-1.5">
+                <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
                   <Label className="text-xs">
                     {t('keychain.import.exportPassword', { defaultValue: 'Export password' })}
                   </Label>
@@ -220,7 +225,7 @@ export function ImportExportDialog({
                 </div>
                 <Button
                   size="sm"
-                  className="h-8"
+                  className="h-8 max-w-full min-w-0 shrink whitespace-normal"
                   disabled={busy || !importPassword}
                   onClick={() => void decryptPending()}
                 >
@@ -230,12 +235,12 @@ export function ImportExportDialog({
             ) : null}
           </section>
 
-          <section className="flex flex-col gap-2">
+          <section className="flex min-w-0 flex-col gap-2">
             <h3 className="text-sm font-medium">
               {t('keychain.export.encryptedTitle', { defaultValue: 'Encrypted export' })}
             </h3>
-            <div className="flex items-end gap-1.5">
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <div className="flex flex-wrap items-end gap-1.5">
+              <div className="flex min-w-0 flex-1 basis-48 flex-col gap-1">
                 <Label className="text-xs">
                   {t('keychain.export.password', { defaultValue: 'Export password' })}
                 </Label>
@@ -249,7 +254,7 @@ export function ImportExportDialog({
               </div>
               <Button
                 size="sm"
-                className="h-8"
+                className="h-8 max-w-full min-w-0 shrink whitespace-normal"
                 disabled={busy || exportPassword.length < 10 || !vaultKey}
                 onClick={() => void exportEncrypted()}
               >
@@ -264,7 +269,7 @@ export function ImportExportDialog({
             ) : null}
           </section>
 
-          <section className="flex flex-col gap-2">
+          <section className="flex min-w-0 flex-col gap-2">
             <h3 className="text-sm font-medium">
               {t('keychain.export.plaintextTitle', { defaultValue: 'Plaintext CSV export' })}
             </h3>
@@ -281,9 +286,10 @@ export function ImportExportDialog({
                 })}
               </AlertDescription>
             </Alert>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex min-w-0 items-start gap-2 text-sm">
               <input
                 type="checkbox"
+                className="mt-0.5 shrink-0"
                 checked={plaintextConfirmed}
                 onChange={(event) => setPlaintextConfirmed(event.target.checked)}
               />
@@ -293,6 +299,7 @@ export function ImportExportDialog({
             </label>
             <Button
               variant="destructive"
+              className="w-full max-w-full min-w-0 shrink whitespace-normal"
               disabled={!plaintextConfirmed || busy}
               onClick={() => {
                 download('dockflow-keychain.csv', toPlaintextCsv(items), 'text/csv');

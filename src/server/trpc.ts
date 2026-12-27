@@ -7,12 +7,14 @@ import { acpRouter } from './acp';
 import { auth, configuredProviders } from './auth';
 import { browserRouter } from './browser';
 import { chatRouter } from './chat';
+import { clipboardRouter } from './clipboard';
 import { databaseRouter } from './database';
 import { diagramsRouter } from './diagrams';
 import { documentRouter } from './document';
 import { filesRouter } from './files';
 import { gitRouter } from './git';
 import { githubProcedures } from './github';
+import { githubAuthRouter } from './github-auth';
 import { keychainRouter } from './keychain';
 import { pdfRouter } from './pdf';
 import { percyRouter } from './percy';
@@ -36,7 +38,9 @@ export const appRouter = t.router({
   diagrams: diagramsRouter,
   files: filesRouter,
   git: gitRouter,
+  githubAuth: githubAuthRouter,
   chat: chatRouter,
+  clipboard: clipboardRouter,
   acp: acpRouter,
   percy: percyRouter,
   browser: browserRouter,

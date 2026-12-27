@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Download, RotateCcw, Upload } from '@/components/AnimatedIcon';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronRight, Download, RotateCcw, Upload } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,14 @@ import {
 } from '@/lib/theme';
 import { useAppStore } from '@/store/app-store';
 
+// Grouped once at module load instead of filtering all variables per group
+// on every render (colour-picker drags re-render this editor constantly).
+const VARIABLES_BY_GROUP: [string, ThemeVariable[]][] = THEME_GROUPS.map((group) => [
+  group,
+  THEME_VARIABLES.filter((variable) => variable.group === group),
+]);
+const SEARCH_RESULT_LIMIT = 60;
+
 /**
  * Parametric theme editor: every registered CSS variable (src/lib/theme.ts)
  * is adjustable per mode, with presets and JSON import/export. Overrides
@@ -36,29 +44,59 @@ import { useAppStore } from '@/store/app-store';
 export function ThemeEditor() {
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
   const [mode, setMode] = useState<'dark' | 'light'>(resolvedTheme);
+  // Groups start collapsed: rows (and their colour pickers) only mount for
+  // the group being edited, not all ~128 variables at once.
+  const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<string>>(new Set());
+  const [search, setSearch] = useState('');
   const [importOpen, setImportOpen] = useState(false);
   const [importText, setImportText] = useState('');
   const rawOverrides = useSetting<unknown>('appearance.themeVars');
   const overrides = useMemo(() => parseThemeOverrides(rawOverrides), [rawOverrides]);
 
-  const save = (next: ThemeOverrides) => {
+  const overridesRef = useRef(overrides);
+  const modeRef = useRef(mode);
+  useEffect(() => {
+    overridesRef.current = overrides;
+    modeRef.current = mode;
+  }, [overrides, mode]);
+
+  const save = useCallback((next: ThemeOverrides) => {
+    overridesRef.current = next;
     updateSettingsValues({ 'appearance.themeVars': next });
-  };
+  }, []);
 
-  const setVar = (variable: ThemeVariable, value: string) => {
-    const next: ThemeOverrides = {
-      ...overrides,
-      preset: undefined,
-      [mode]: { ...overrides[mode], [variable.name]: value },
-    };
-    save(next);
-  };
+  const setVar = useCallback(
+    (variable: ThemeVariable, value: string) => {
+      const current = overridesRef.current;
+      const activeMode = modeRef.current;
+      save({
+        ...current,
+        preset: undefined,
+        [activeMode]: { ...current[activeMode], [variable.name]: value },
+      });
+    },
+    [save],
+  );
 
-  const resetVar = (variable: ThemeVariable) => {
-    const modeVars = { ...overrides[mode] };
-    delete modeVars[variable.name];
-    save({ ...overrides, preset: undefined, [mode]: modeVars });
-  };
+  const resetVar = useCallback(
+    (variable: ThemeVariable) => {
+      const current = overridesRef.current;
+      const activeMode = modeRef.current;
+      const modeVars = { ...current[activeMode] };
+      delete modeVars[variable.name];
+      save({ ...current, preset: undefined, [activeMode]: modeVars });
+    },
+    [save],
+  );
+
+  const toggleGroup = useCallback((group: string) => {
+    setExpandedGroups((previous) => {
+      const next = new Set(previous);
+      if (next.has(group)) next.delete(group);
+      else next.add(group);
+      return next;
+    });
+  }, []);
 
   const resetGroup = (group: string) => {
     const modeVars = { ...overrides[mode] };
@@ -105,6 +143,17 @@ export function ThemeEditor() {
   };
 
   const overriddenCount = Object.keys(overrides[mode]).length;
+
+  const query = search.trim().toLowerCase();
+  const searchMatches = useMemo(() => {
+    if (!query) return null;
+    return THEME_VARIABLES.filter(
+      (variable) =>
+        variable.label.toLowerCase().includes(query) ||
+        variable.name.toLowerCase().includes(query) ||
+        variable.group.toLowerCase().includes(query),
+    );
+  }, [query]);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6 p-4">
@@ -163,36 +212,86 @@ export function ThemeEditor() {
         </div>
       </div>
 
-      {THEME_GROUPS.map((group) => (
-        <div key={group} className="space-y-2">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-              {group}
-            </p>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-6 text-xs"
-              onClick={() => resetGroup(group)}
-            >
-              Reset group
-            </Button>
-          </div>
+      <Input
+        value={search}
+        onChange={(event) => setSearch(event.target.value)}
+        placeholder="Search variables…"
+        aria-label="Search theme variables"
+      />
+
+      {searchMatches ? (
+        <div className="space-y-2">
+          <p className="text-xs text-muted-foreground">
+            {searchMatches.length} matching variable{searchMatches.length === 1 ? '' : 's'}
+            {searchMatches.length > SEARCH_RESULT_LIMIT
+              ? ` — showing first ${SEARCH_RESULT_LIMIT}, refine the search`
+              : ''}
+          </p>
           <div className="grid gap-1">
-            {THEME_VARIABLES.filter((variable) => variable.group === group).map((variable) => (
+            {searchMatches.slice(0, SEARCH_RESULT_LIMIT).map((variable) => (
               <ThemeVarRow
                 key={variable.name}
                 variable={variable}
                 value={themeValue(variable, mode, overrides)}
                 overridden={variable.name in overrides[mode]}
-                onChange={(value) => setVar(variable, value)}
-                onReset={() => resetVar(variable)}
+                onChange={setVar}
+                onReset={resetVar}
               />
             ))}
           </div>
-          <Separator />
         </div>
-      ))}
+      ) : (
+        VARIABLES_BY_GROUP.map(([group, variables]) => {
+          const expanded = expandedGroups.has(group);
+          const groupOverridden = variables.filter(
+            (variable) => variable.name in overrides[mode],
+          ).length;
+          return (
+            <div key={group} className="space-y-2">
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  className="flex items-center gap-1 text-xs font-medium tracking-wide text-muted-foreground uppercase hover:text-foreground"
+                  onClick={() => toggleGroup(group)}
+                >
+                  <ChevronRight
+                    className={`size-3.5 transition-transform ${expanded ? 'rotate-90' : ''}`}
+                  />
+                  {group}
+                  <span className="font-normal normal-case">
+                    ({variables.length}
+                    {groupOverridden > 0 ? ` · ${groupOverridden} overridden` : ''})
+                  </span>
+                </button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="h-6 text-xs"
+                  onClick={() => resetGroup(group)}
+                >
+                  Reset group
+                </Button>
+              </div>
+              {expanded ? (
+                <div className="grid gap-1">
+                  {variables.map((variable) => (
+                    <ThemeVarRow
+                      key={variable.name}
+                      variable={variable}
+                      value={themeValue(variable, mode, overrides)}
+                      overridden={variable.name in overrides[mode]}
+                      onChange={setVar}
+                      onReset={resetVar}
+                    />
+                  ))}
+                </div>
+              ) : null}
+              <Separator />
+            </div>
+          );
+        })
+      )}
 
       <Dialog open={importOpen} onOpenChange={setImportOpen}>
         <DialogContent>
@@ -217,7 +316,7 @@ export function ThemeEditor() {
   );
 }
 
-function ThemeVarRow({
+const ThemeVarRow = memo(function ThemeVarRow({
   variable,
   value,
   overridden,
@@ -227,9 +326,13 @@ function ThemeVarRow({
   variable: ThemeVariable;
   value: string;
   overridden: boolean;
-  onChange: (value: string) => void;
-  onReset: () => void;
+  onChange: (variable: ThemeVariable, value: string) => void;
+  onReset: (variable: ThemeVariable) => void;
 }) {
+  const handleChange = useCallback(
+    (next: string) => onChange(variable, next),
+    [onChange, variable],
+  );
   const id = `theme-${variable.name}`;
   return (
     <div className="flex items-center gap-2 rounded-md border border-border px-2 py-1.5">
@@ -246,7 +349,7 @@ function ThemeVarRow({
           value={value}
           label={variable.label}
           inputClassName="w-52"
-          onChange={onChange}
+          onChange={handleChange}
         />
       ) : variable.type === 'length' || variable.type === 'number' ? (
         <div className="flex items-center gap-2">
@@ -258,14 +361,14 @@ function ThemeVarRow({
             step={variable.step ?? 1}
             onValueChange={(next) => {
               const first = Array.isArray(next) ? next[0] : next;
-              if (typeof first === 'number') onChange(`${first}${variable.unit ?? ''}`);
+              if (typeof first === 'number') handleChange(`${first}${variable.unit ?? ''}`);
             }}
           />
           <Input
             id={id}
             value={value}
             className="w-24 font-mono text-xs"
-            onChange={(event) => onChange(event.target.value)}
+            onChange={(event) => handleChange(event.target.value)}
           />
         </div>
       ) : (
@@ -273,19 +376,24 @@ function ThemeVarRow({
           id={id}
           value={value}
           className="w-72 font-mono text-xs"
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => handleChange(event.target.value)}
         />
       )}
       {overridden ? (
         <Tip content="Reset to default">
-          <Button variant="ghost" size="icon" className="size-7 shrink-0" onClick={onReset}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-7 shrink-0"
+            onClick={() => onReset(variable)}
+          >
             <RotateCcw className="size-3.5" />
           </Button>
         </Tip>
       ) : null}
     </div>
   );
-}
+});
 
 export function currentThemeOverrides(): ThemeOverrides {
   return parseThemeOverrides(getSettingsValues()['appearance.themeVars']);

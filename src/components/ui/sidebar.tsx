@@ -2,7 +2,7 @@ import { mergeProps } from '@base-ui/react/merge-props';
 import { useRender } from '@base-ui/react/use-render';
 import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from 'cn';
-import { PanelLeftIcon } from 'lucide-react';
+import { PanelLeft, PanelRight } from 'lucide-react';
 import * as React from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -68,10 +68,44 @@ function SidebarProvider({
   // This is the internal state of the sidebar.
   // We use openProp and setOpenProp for control from outside the component.
   const [_open, _setOpen] = React.useState(defaultOpen);
-  const open = openProp ?? _open;
+  const manualOpen = openProp ?? _open;
+
+  // Responsive auto-collapse: below sidebarWidth + a usable main area
+  // (640px) the expanded sidebar squeezes the workspace (labels clipped
+  // to single letters at narrow widths), so collapse to the icon rail.
+  // This is an override only — the manual/persisted state is untouched
+  // and restored when the window widens again. Toggling while narrow
+  // sets a per-episode override (expand/collapse now) without rewriting
+  // the manual state; crossing the threshold either way clears it.
+  // Below the mobile breakpoint the sheet branch ignores this entirely.
+  const narrowThreshold = widthPx + 640;
+  const [isNarrow, setIsNarrow] = React.useState(
+    () => typeof window !== 'undefined' && window.innerWidth < narrowThreshold,
+  );
+  React.useEffect(() => {
+    const check = () => setIsNarrow(window.innerWidth < narrowThreshold);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [narrowThreshold]);
+  const [narrowOverride, setNarrowOverride] = React.useState<boolean | null>(null);
+  const [prevIsNarrow, setPrevIsNarrow] = React.useState(isNarrow);
+  if (prevIsNarrow !== isNarrow) {
+    // Adjust-state-during-render: clears the override before commit, so
+    // widening restores the manual state with no expanded flash.
+    setPrevIsNarrow(isNarrow);
+    setNarrowOverride(null);
+  }
+  const open = isNarrow ? (narrowOverride ?? false) : manualOpen;
+
   const setOpen = React.useCallback(
     (value: boolean | ((value: boolean) => boolean)) => {
       const openState = typeof value === 'function' ? value(open) : value;
+      if (isNarrow && !isMobile) {
+        setNarrowOverride(openState);
+        return;
+      }
+      setNarrowOverride(null);
       if (setOpenProp) {
         setOpenProp(openState);
       } else {
@@ -81,7 +115,7 @@ function SidebarProvider({
       // This sets the cookie to keep the sidebar state.
       document.cookie = `${SIDEBAR_COOKIE_NAME}=${openState}; path=/; max-age=${SIDEBAR_COOKIE_MAX_AGE}`;
     },
-    [setOpenProp, open],
+    [setOpenProp, open, isNarrow, isMobile],
   );
 
   // Helper to toggle the sidebar.
@@ -190,7 +224,7 @@ function Sidebar({
 
   return (
     <div
-      className="group peer hidden text-(--shell-foreground) md:block"
+      className="group peer hidden shrink-0 text-(--shell-foreground) md:block"
       data-state={state}
       data-collapsible={state === 'collapsed' ? collapsible : ''}
       data-variant={variant}
@@ -201,7 +235,7 @@ function Sidebar({
       <div
         data-slot="sidebar-gap"
         className={cn(
-          'relative w-(--sidebar-width) bg-transparent transition-[width] duration-200 ease-linear',
+          'relative w-(--sidebar-width) shrink-0 bg-transparent transition-[width] duration-200 ease-linear',
           'group-data-[collapsible=offcanvas]:w-0',
           'group-data-[side=right]:rotate-180',
           variant === 'floating' || variant === 'inset'
@@ -236,21 +270,26 @@ function Sidebar({
 
 function SidebarTrigger({ className, onClick, ...props }: React.ComponentProps<typeof Button>) {
   const { toggleSidebar } = useSidebar();
+  const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
+  // Plain lucide PanelLeft/PanelRight, flipping with the sidebar side —
+  // the same glyphs and size-7 geometry as the secondary panel toggle.
+  const Icon = sidebarPosition === 'right' ? PanelRight : PanelLeft;
 
   return (
     <Button
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       variant="ghost"
-      size="icon-sm"
-      className={cn(className)}
+      size="icon"
+      className={cn('size-7', className)}
+      aria-label="Toggle sidebar"
       onClick={(event) => {
         onClick?.(event);
         toggleSidebar();
       }}
       {...props}
     >
-      <PanelLeftIcon />
+      <Icon className="size-4" />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   );
@@ -322,7 +361,7 @@ function SidebarInset({ className, ...props }: React.ComponentProps<'main'>) {
   return (
     <main
       data-slot="sidebar-inset"
-      className={cn('relative flex w-full flex-1 flex-col bg-transparent', className)}
+      className={cn('relative flex w-full min-w-0 flex-1 flex-col bg-transparent', className)}
       {...props}
     />
   );
@@ -407,7 +446,7 @@ function SidebarGroupLabel({
     props: mergeProps<'div'>(
       {
         className: cn(
-          'flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 ring-sidebar-ring outline-hidden transition-[margin,opacity] duration-200 ease-linear group-data-[collapsible=icon]:-mt-8 group-data-[collapsible=icon]:opacity-0 focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
+          'flex h-8 shrink-0 items-center rounded-md px-2 text-xs font-medium text-sidebar-foreground/70 ring-sidebar-ring outline-hidden group-data-[collapsible=icon]:hidden focus-visible:ring-2 [&>svg]:size-4 [&>svg]:shrink-0',
           className,
         ),
       },
@@ -484,7 +523,7 @@ function SidebarMenuItem({ className, ...props }: React.ComponentProps<'li'>) {
 // also let gap+label overflow-clip invisibly). See the collapsed-centering
 // block in index.css for the full rail geometry.
 const sidebarMenuButtonVariants = cva(
-  'peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:p-0! hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-open:hover:bg-sidebar-accent data-open:hover:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate',
+  'peer/menu-button group/menu-button flex w-full items-center gap-2 overflow-hidden rounded-md p-2 text-left text-sm ring-sidebar-ring outline-hidden transition-[width,height,padding] group-has-data-[sidebar=menu-action]/menu-item:pr-8 group-data-[collapsible=icon]:size-8! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:p-0! hover:bg-sidebar-accent hover:text-sidebar-accent-foreground focus-visible:ring-2 active:bg-sidebar-accent active:text-sidebar-accent-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50 data-open:hover:bg-sidebar-accent data-open:hover:text-sidebar-accent-foreground data-active:bg-sidebar-accent data-active:font-medium data-active:text-sidebar-accent-foreground [&_svg]:size-4 [&_svg]:shrink-0 [&>span:last-child]:truncate',
   {
     variants: {
       variant: {

@@ -1,23 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { CircleDot, ExternalLink } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { siGithub } from 'simple-icons';
 import {
   Github,
-  GitPullRequest,
   GitPullRequest as GitPullRequestAnimated,
   Lock,
   Lock as LockAnimated,
   RefreshCw,
 } from '@/components/AnimatedIcon';
-import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
-import { Badge } from '@/components/ui/badge';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { GitHubBrowser, type GitHubTab } from '@/components/GitHubBrowser';
 import { useSession } from '@/lib/auth-client';
-import { BrandIcon } from '@/lib/file-icons';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -27,13 +19,21 @@ export function GitHubPanel() {
   const trpc = useTRPC();
   const { data: session } = useSession();
   const [selectedRepo, setSelectedRepo] = useState<string | null>(null);
-  const [tab, setTab] = useState('issues');
+  const [tab, setTab] = useState<GitHubTab>('issues');
 
   const status = useQuery({
     ...trpc.integrations.status.queryOptions(),
     enabled: Boolean(session),
   });
-  const linked = status.data?.some((account) => account.providerId === 'github') ?? false;
+  const oauthLinked = status.data?.some((account) => account.providerId === 'github') ?? false;
+  // GitHub CLI device-flow connection (no OAuth app needed); the server
+  // falls back to its stored token when no provider token exists.
+  const githubAuth = useQuery({
+    ...trpc.githubAuth.me.queryOptions(),
+    enabled: Boolean(session),
+  });
+  const ghConnected = githubAuth.data?.state === 'connected';
+  const linked = oauthLinked || ghConnected;
 
   const viewer = useQuery({
     ...trpc.integrations.githubViewer.queryOptions(),
@@ -208,114 +208,18 @@ export function GitHubPanel() {
     status: viewer.data ? [{ id: 'github.viewer', label: `@${viewer.data.login}` }] : [],
   });
 
-  if (!session || isUnauthorized(status.error)) return <SignInRequired />;
-  if (status.isPending) {
-    return (
-      <div className="grid gap-2 p-4">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-40 w-full" />
-      </div>
-    );
-  }
-  if (!linked) {
-    return (
-      <PanelEmpty
-        icon={<BrandIcon icon={siGithub} className="size-6" />}
-        title="GitHub not linked"
-        description="Link your GitHub account from the avatar menu in the header (Link GitHub), then your repositories, issues and pull requests will show up here."
-      />
-    );
-  }
-
+  // Unified GitHub browser (comfortable density); the sidebar view is
+  // the same component compact. Toolbar/omnibar stay with this wrapper
+  // and drive the same selectedRepo/tab state.
   return (
     <div className="flex h-full flex-col bg-background">
-      <div className="flex min-h-0 flex-1">
-        <div className="flex min-w-0 flex-1 flex-col">
-          {!selectedRepo ? (
-            <PanelEmpty
-              icon={<CircleDot />}
-              title="Select a repository"
-              description="Pick a repository from the GitHub menu in the toolbar."
-            />
-          ) : (
-            <Tabs
-              value={tab}
-              onValueChange={(value) => setTab(String(value))}
-              className="flex min-h-0 flex-1 flex-col"
-            >
-              <TabsContent value="issues" className="min-h-0 flex-1">
-                <ScrollArea className="h-full">
-                  <div className="grid gap-1 p-2">
-                    {issues.isPending ? (
-                      <Skeleton className="h-24 w-full" />
-                    ) : issues.isError ? (
-                      <PanelError title="Could not load issues" error={issues.error} />
-                    ) : issues.data.length === 0 ? (
-                      <p className="p-2 text-sm text-muted-foreground">No open issues.</p>
-                    ) : (
-                      issues.data.map((issue) => (
-                        <a
-                          key={issue.id}
-                          href={issue.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex items-start gap-2 rounded-md px-2 py-2 hover:bg-accent"
-                        >
-                          <CircleDot className="mt-0.5 size-4 shrink-0 text-green-500" />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm">{issue.title}</span>
-                            <span className="text-xs text-muted-foreground">
-                              #{issue.number} · {issue.author} ·{' '}
-                              {new Date(issue.updatedAt).toLocaleDateString()}
-                            </span>
-                          </span>
-                          <Badge variant="outline">{issue.state}</Badge>
-                          <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
-                        </a>
-                      ))
-                    )}
-                  </div>
-                </ScrollArea>
-              </TabsContent>
-              <TabsContent value="pulls" className="min-h-0 flex-1">
-                <ScrollArea className="h-full">
-                  <div className="grid gap-1 p-2">
-                    {pullRequests.isPending ? (
-                      <Skeleton className="h-24 w-full" />
-                    ) : pullRequests.isError ? (
-                      <PanelError title="Could not load pull requests" error={pullRequests.error} />
-                    ) : pullRequests.data.length === 0 ? (
-                      <p className="p-2 text-sm text-muted-foreground">No open pull requests.</p>
-                    ) : (
-                      pullRequests.data.map((pr) => (
-                        <a
-                          key={pr.id}
-                          href={pr.url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex items-start gap-2 rounded-md px-2 py-2 hover:bg-accent"
-                        >
-                          <GitPullRequest className="mt-0.5 size-4 shrink-0 text-purple-400" />
-                          <span className="min-w-0 flex-1">
-                            <span className="block truncate text-sm">{pr.title}</span>
-                            <span className="text-xs text-muted-foreground">
-                              #{pr.number} · {pr.author} ·{' '}
-                              {new Date(pr.updatedAt).toLocaleDateString()}
-                            </span>
-                          </span>
-                          {pr.draft ? <Badge variant="secondary">draft</Badge> : null}
-                          <Badge variant="outline">{pr.state}</Badge>
-                          <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
-                        </a>
-                      ))
-                    )}
-                  </div>
-                </ScrollArea>
-              </TabsContent>
-            </Tabs>
-          )}
-        </div>
-      </div>
+      <GitHubBrowser
+        density="comfortable"
+        selectedRepo={selectedRepo}
+        onSelectRepo={setSelectedRepo}
+        tab={tab}
+        onTabChange={setTab}
+      />
     </div>
   );
 }

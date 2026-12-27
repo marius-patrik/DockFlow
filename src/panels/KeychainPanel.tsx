@@ -81,6 +81,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { clearClipboardHistory } from '@/lib/clipboard';
 import { useKeyCommand } from '@/lib/keybindings';
 import {
   buildFillPayload,
@@ -126,7 +127,7 @@ import {
   useVaultStore,
 } from '@/lib/keychain-vault';
 import { useOmnibarContribution } from '@/lib/omnibar';
-import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
+import { confirmDestructiveEnabled, getSettingsValues, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPCClient } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
@@ -258,6 +259,9 @@ export function KeychainPanel() {
   );
 
   const lock = useCallback(() => {
+    if (getSettingsValues()['clipboard.clearOnKeychainLock'] === true) {
+      clearClipboardHistory(true);
+    }
     useVaultStore.getState().lock();
     setDraft(null);
     setBreachCounts({});

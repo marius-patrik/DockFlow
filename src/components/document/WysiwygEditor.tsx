@@ -145,6 +145,31 @@ export function WysiwygEditor({
       CharacterCount,
     ],
     content: (initialDoc as never) ?? { type: 'doc', content: [{ type: 'paragraph' }] },
+    editorProps: {
+      // Paste images/files straight into the document (data URLs; the
+      // Image extension allows base64). Rich HTML/text paste keeps
+      // Tiptap's default handling.
+      handlePaste: (view, event) => {
+        const files = [...(event.clipboardData?.files ?? [])].filter((file) =>
+          file.type.startsWith('image/'),
+        );
+        if (files.length === 0) return false;
+        event.preventDefault();
+        for (const file of files) {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const src = String(reader.result);
+            view.dispatch(
+              view.state.tr.replaceSelectionWith(
+                view.state.schema.nodes.image.create({ src, alt: file.name }),
+              ),
+            );
+          };
+          reader.readAsDataURL(file);
+        }
+        return true;
+      },
+    },
     onUpdate: ({ editor: current }) => {
       callbacks.current.onChange(current.getJSON(), current.getHTML());
       const storage = current.storage.characterCount as

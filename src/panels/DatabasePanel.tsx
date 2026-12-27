@@ -7,7 +7,7 @@ import {
   useLegacyTable,
 } from '@tanstack/react-table/legacy';
 import { ArrowUpDown, Eraser, KeyRound, Link2, Table2, Trash2, TriangleAlert } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
@@ -79,7 +79,8 @@ import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { useMonacoTheme } from '@/lib/monaco';
+import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
+import { registerMonacoClipboard, useMonacoTheme } from '@/lib/monaco';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -1097,6 +1098,9 @@ function RowsTab({
               <Tip content={formatValue(value)}>
                 <button
                   type="button"
+                  data-db-cell-value={value === null ? '' : formatValue(value)}
+                  data-db-cell-column={column.name}
+                  data-db-cell-row={row.index}
                   className={`block max-w-72 truncate text-left font-mono text-xs ${
                     value === null ? 'text-muted-foreground italic' : ''
                   }`}
@@ -1159,6 +1163,57 @@ function RowsTab({
 
   const grid = useLegacyTable({ data: rows, columns, getCoreRowModel: getCoreRowModel() });
 
+  // Clipboard context for grid cells: copy cell value, paste into cell
+  // (opens inline edit with the pasted draft), copy row as TSV.
+  const gridRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = gridRef.current;
+    if (!element) return;
+    const cellOf = (target: HTMLElement | null) =>
+      target?.closest<HTMLElement>('[data-db-cell-value]') ?? null;
+    return registerClipboardProvider(element, {
+      canCut: () => false,
+      canCopy: (target) => Boolean(cellOf(target)),
+      canPaste: (target) => hasPk && Boolean(cellOf(target)),
+      canSelectAll: () => false,
+      copy: async (target) => {
+        const cell = cellOf(target);
+        if (cell) {
+          await writeClipboardText(cell.dataset.dbCellValue ?? '', {
+            source: `Database ${table}.${cell.dataset.dbCellColumn ?? ''}`,
+          });
+        }
+      },
+      paste: async (target) => {
+        const cell = cellOf(target);
+        if (!cell || !hasPk) return;
+        const text = await readClipboardText();
+        if (text === null) return;
+        const row = rows[Number(cell.dataset.dbCellRow ?? -1)];
+        if (row) {
+          setEditing({ row, column: cell.dataset.dbCellColumn ?? '', draft: text });
+        }
+      },
+      extraItems: [
+        {
+          id: 'db.copy-row',
+          label: 'Copy row (TSV)',
+          onSelect: () => {
+            const active = document.activeElement as HTMLElement | null;
+            const cell = cellOf(active);
+            const row = rows[Number(cell?.dataset.dbCellRow ?? 0)];
+            if (row) {
+              void writeClipboardText(
+                columnsMeta.map((column) => formatValue(row[column.name])).join('\t'),
+                { source: `Database ${table} row` },
+              );
+            }
+          },
+        },
+      ],
+    });
+  }, [rows, columnsMeta, hasPk, table]);
+
   useToolbarContributions('data', {
     menus: {
       panel: {
@@ -1213,7 +1268,7 @@ function RowsTab({
         <span className="ml-auto text-xs text-muted-foreground">{total.toLocaleString()} rows</span>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-auto">
+      <div ref={gridRef} className="min-h-0 flex-1 overflow-auto">
         {meta.isPending || rowsQuery.isPending ? (
           <Skeleton className="m-4 h-40" />
         ) : (
@@ -2034,6 +2089,10 @@ function SqlTab({ connectionId, engine }: { connectionId: number | null; engine:
           theme={monacoTheme}
           value={sql}
           onChange={(value) => setSql(value ?? '')}
+          onMount={(editor) => {
+            const dispose = registerMonacoClipboard(editor);
+            editor.onDidDispose(dispose);
+          }}
           options={{
             minimap: { enabled: false },
             fontSize: 13,

@@ -32,9 +32,86 @@ let registrationPromise: Promise<ServiceWorkerRegistration> | null = null;
 let keepaliveTimer: ReturnType<typeof setInterval> | null = null;
 let cookieListenerInstalled = false;
 let currentConfig: BrowserEngineConfig = { ...DEFAULT_BROWSER_CONFIG };
+let activeWorker: ServiceWorker | null = null;
+
+/**
+ * Registration/bootstrap failure with the detail the browser's generic
+ * "ServiceWorker script evaluation failed" hides: which script, which
+ * scope, and the underlying error name/message (or, when the SW itself
+ * caught an importScripts failure, that script + cause). The panel
+ * renders `message` verbatim.
+ */
+export class BrowserEngineError extends Error {
+  readonly scriptUrl: string;
+  readonly scope: string;
+  readonly causeName: string;
+
+  constructor(detail: { scriptUrl: string; scope: string; causeName: string; cause: string }) {
+    super(
+      `Browser engine service worker failed — script ${detail.scriptUrl}, ` +
+        `scope ${detail.scope}: ${detail.causeName}: ${detail.cause}`,
+    );
+    this.name = 'BrowserEngineError';
+    this.scriptUrl = detail.scriptUrl;
+    this.scope = detail.scope;
+    this.causeName = detail.causeName;
+  }
+}
+
+function engineError(causeName: string, cause: string): BrowserEngineError {
+  return new BrowserEngineError({
+    scriptUrl: new URL(BROWSER_SW_PATH, window.location.origin).href,
+    scope: new URL(BROWSER_SW_SCOPE, window.location.origin).href,
+    causeName,
+    cause,
+  });
+}
 
 function postToServiceWorker(message: unknown) {
-  navigator.serviceWorker?.controller?.postMessage(message);
+  // The panel page ('/') is outside the SW scope ('/scramjet/'), so
+  // navigator.serviceWorker.controller is null there; message the
+  // registration's active worker directly.
+  const worker = activeWorker ?? navigator.serviceWorker?.controller;
+  worker?.postMessage(message);
+}
+
+interface ServiceWorkerStatus {
+  ok: boolean;
+  loadError: { script: string; name: string; message: string } | null;
+}
+
+/** Resolve once the registration has an active worker (or give up). */
+function waitForActiveWorker(registration: ServiceWorkerRegistration): Promise<void> {
+  if (registration.active) return Promise.resolve();
+  const worker = registration.installing ?? registration.waiting;
+  if (!worker) return Promise.resolve();
+  return new Promise((resolve) => {
+    const timeout = setTimeout(resolve, 10000);
+    worker.addEventListener('statechange', () => {
+      if (worker.state === 'activated' || worker.state === 'redundant') {
+        clearTimeout(timeout);
+        resolve();
+      }
+    });
+  });
+}
+
+/** Ask the SW whether its importScripts evaluation succeeded. */
+function probeServiceWorkerStatus(
+  registration: ServiceWorkerRegistration,
+): Promise<ServiceWorkerStatus | null> {
+  const worker = registration.active ?? registration.waiting ?? registration.installing;
+  if (!worker) return Promise.resolve(null);
+  activeWorker = worker;
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timeout = setTimeout(() => resolve(null), 3000);
+    channel.port1.onmessage = (event: MessageEvent<ServiceWorkerStatus>) => {
+      clearTimeout(timeout);
+      resolve(event.data);
+    };
+    worker.postMessage({ type: 'dockflow-browser:status-request' }, [channel.port2]);
+  });
 }
 
 export function sendBrowserConfig(config: BrowserEngineConfig) {
@@ -67,29 +144,46 @@ export function ensureBrowserEngine(
   config: BrowserEngineConfig = currentConfig,
 ): Promise<ServiceWorkerRegistration> {
   if (!('serviceWorker' in navigator)) {
-    return Promise.reject(new Error('Service workers are not available in this browser'));
+    return Promise.reject(
+      engineError(
+        'NotSupportedError',
+        `service workers unavailable (origin ${window.location.origin}, ` +
+          `secure context: ${window.isSecureContext})`,
+      ),
+    );
   }
   installCookiePersistence();
   if (!registrationPromise) {
     registrationPromise = (async () => {
-      const registration = await navigator.serviceWorker.register(BROWSER_SW_PATH, {
-        scope: BROWSER_SW_SCOPE,
-        updateViaCache: 'none',
-      });
-      await navigator.serviceWorker.ready;
-      if (!navigator.serviceWorker.controller) {
-        await new Promise<void>((resolve) => {
-          const timeout = setTimeout(resolve, 3000);
-          navigator.serviceWorker.addEventListener(
-            'controllerchange',
-            () => {
-              clearTimeout(timeout);
-              resolve();
-            },
-            { once: true },
-          );
+      let registration: ServiceWorkerRegistration;
+      try {
+        registration = await navigator.serviceWorker.register(BROWSER_SW_PATH, {
+          scope: BROWSER_SW_SCOPE,
+          updateViaCache: 'none',
+          type: 'classic',
         });
+      } catch (error) {
+        throw engineError(
+          error instanceof Error ? error.name : 'Error',
+          error instanceof Error ? error.message : String(error),
+        );
       }
+      // NOT navigator.serviceWorker.ready: that only settles for a
+      // registration matching the current page URL, and the panel page
+      // ('/') is outside this SW's scope ('/scramjet/'), so it would
+      // hang forever. Wait for this registration's worker to activate.
+      await waitForActiveWorker(registration);
+      const status = await probeServiceWorkerStatus(registration);
+      if (status && !status.ok && status.loadError) {
+        throw engineError(
+          status.loadError.name,
+          `importScripts(${status.loadError.script}) failed: ${status.loadError.message}`,
+        );
+      }
+      // No controllerchange wait: the panel page is outside the SW
+      // scope, so it is never controlled; activeWorker messaging above
+      // is the channel. Refresh it in case activation swapped workers.
+      activeWorker = registration.active ?? activeWorker;
       sendBrowserConfig(config);
       const dump = localStorage.getItem(COOKIE_STORAGE_KEY);
       if (dump) {
@@ -100,7 +194,7 @@ export function ensureBrowserEngine(
         // with a string (ignored by the handler) keeps it warm, and
         // re-sending config heals a SW that restarted anyway.
         keepaliveTimer = setInterval(() => {
-          navigator.serviceWorker.controller?.postMessage('keepalive');
+          postToServiceWorker('keepalive');
           sendBrowserConfig(currentConfig);
         }, 15000);
       }
@@ -137,6 +231,7 @@ export async function clearBrowserSiteData(options: {
         .map((registration) => registration.unregister()),
     );
     registrationPromise = null;
+    activeWorker = null;
   }
 }
 
