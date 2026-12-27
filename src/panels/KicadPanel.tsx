@@ -26,6 +26,7 @@ import { OutputsPanel } from '@/components/kicad/OutputsPanel';
 import { PreferencesPanel } from '@/components/kicad/PreferencesPanel';
 import { ProjectPanel } from '@/components/kicad/ProjectPanel';
 import { SchematicChecksSection } from '@/components/kicad/SchematicChecksSection';
+import { SchematicDirectivesSection } from '@/components/kicad/SchematicDirectivesSection';
 import { SchematicEditSection } from '@/components/kicad/SchematicEditSection';
 import { SchematicGraphicsSection } from '@/components/kicad/SchematicGraphicsSection';
 import { SchematicHierarchySection } from '@/components/kicad/SchematicHierarchySection';
@@ -69,6 +70,7 @@ import {
   themeById,
 } from '@/lib/kicad/customisation';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
+import { type EditableFootprint, editableFromBoardFootprint } from '@/lib/kicad/footprint-editor';
 import { bomFile } from '@/lib/kicad/manufacturing';
 import {
   BUILTIN_TEMPLATES,
@@ -182,6 +184,10 @@ export function KicadPanel() {
     nonce: number;
   } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [footprintEditorSeed, setFootprintEditorSeed] = useState<{
+    footprint: EditableFootprint;
+    nonce: number;
+  } | null>(null);
   const [probeFootprintUuid, setProbeFootprintUuid] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectionFilter, setSelectionFilter] = useState<SchematicItemKind[]>([]);
@@ -969,7 +975,18 @@ export function KicadPanel() {
       ctx.translate(toScreenX(label.x), toScreenY(label.y));
       ctx.rotate(((label.angle ?? 0) * Math.PI) / 180);
       ctx.font = `${label.bold ? 'bold ' : ''}${label.italic ? 'italic ' : ''}${Math.round(((label.fontSize ?? 1.27) / 1.27) * 12 * preferences.fontScale)}px ${preferences.textFont}`;
-      ctx.fillText(label.text, 3, -3);
+      if (label.kind === 'netclass_flag') {
+        ctx.beginPath();
+        ctx.moveTo(0, -5);
+        ctx.lineTo(5, 0);
+        ctx.lineTo(0, 5);
+        ctx.lineTo(-5, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillText(label.netClass ?? label.text, 8, -3);
+      } else {
+        ctx.fillText(label.text, 3, -3);
+      }
       ctx.restore();
     }
     for (const sheet of schematic.sheets) {
@@ -1150,6 +1167,8 @@ export function KicadPanel() {
           board={board}
           schematic={schematic}
           accountKey={session?.user?.id ?? 'anonymous'}
+          onSchematicChange={(next) => commitSchematic('Title block', next)}
+          onBoardChange={setBoard}
         />
       ) : subEditor === 'verification' ? (
         <VerificationPanel />
@@ -1207,7 +1226,7 @@ export function KicadPanel() {
       ) : subEditor === 'symbol' ? (
         <SymbolEditor seed={symbolEditorSeed} />
       ) : subEditor === 'footprint' ? (
-        <FootprintEditor />
+        <FootprintEditor seed={footprintEditorSeed} />
       ) : subEditor === '3d' ? (
         <div className="min-h-0 flex-1">
           <Board3dView board={board} />
@@ -1227,6 +1246,13 @@ export function KicadPanel() {
                 setSelectedIds([symbol.uuid]);
               }
               setSubEditor('schematic');
+            }}
+            onEditFootprint={(footprint) => {
+              setFootprintEditorSeed({
+                footprint: editableFromBoardFootprint(footprint),
+                nonce: Date.now(),
+              });
+              setSubEditor('footprint');
             }}
           />
         </div>
@@ -1301,6 +1327,11 @@ export function KicadPanel() {
               onRouteModeChange={setRouteMode}
               onLabelKindChange={setLabelKind}
               onLabelShapeChange={setLabelShape}
+              onCommit={commitSchematic}
+            />
+            <SchematicDirectivesSection
+              schematic={schematic}
+              selectedUuid={selected}
               onCommit={commitSchematic}
             />
             <SchematicHierarchySection

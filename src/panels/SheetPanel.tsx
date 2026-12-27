@@ -13,13 +13,18 @@ import { SheetFileSection } from '@/components/sheet/sheet-file-section';
 import { SheetFindSection } from '@/components/sheet/sheet-find-section';
 import { SheetFormatSection } from '@/components/sheet/sheet-format-section';
 import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
+import { SheetLinksSection } from '@/components/sheet/sheet-links-section';
+import { SheetOutlineSection } from '@/components/sheet/sheet-outline-section';
 import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
 import {
   type SheetStructureOp,
   SheetStructureSection,
 } from '@/components/sheet/sheet-structure-section';
+import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
+import { SheetTablesSection } from '@/components/sheet/sheet-tables-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import type { HyperlinkAction } from '@/lib/sheet-links';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -80,6 +85,43 @@ export function SheetPanel() {
   const [workbookId, setWorkbookId] = useState<number | null>(null);
   const [name, setName] = useState('Untitled workbook');
   const [dirty, setDirty] = useState(false);
+  // Workbook-level extras Univer's snapshot does not carry (slice 12
+  // styles, properties, custom lists, final flag): preserved across
+  // grid snapshots so they survive edits and saves.
+  const extrasRef = useRef<Partial<SheetWorkbook>>({});
+  // Bound Tables (slice 13) live per sheet; Univer's snapshot drops
+  // them, so they are preserved by sheet id across grid snapshots.
+  const tablesRef = useRef<Record<string, SheetWorkbook['sheets'][string]['tables']>>({});
+  const outlineRef = useRef<Record<string, SheetWorkbook['sheets'][string]['outline']>>({});
+  const hyperlinksRef = useRef<Record<string, SheetWorkbook['sheets'][string]['hyperlinks']>>({});
+  const rememberExtras = useCallback((workbook: SheetWorkbook) => {
+    extrasRef.current = {
+      properties: workbook.properties,
+      customProperties: workbook.customProperties,
+      customLists: workbook.customLists,
+      final: workbook.final,
+      cellStyles: workbook.cellStyles,
+      tableStyles: workbook.tableStyles,
+      recentSymbols: workbook.recentSymbols,
+    };
+    tablesRef.current = Object.fromEntries(
+      Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.tables ?? []]),
+    );
+    outlineRef.current = Object.fromEntries(
+      Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.outline]),
+    );
+    hyperlinksRef.current = Object.fromEntries(
+      Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.hyperlinks ?? []]),
+    );
+  }, []);
+  const withTables = useCallback((workbook: SheetWorkbook): SheetWorkbook => {
+    for (const sheet of Object.values(workbook.sheets)) {
+      sheet.tables = tablesRef.current[sheet.id] ?? sheet.tables ?? [];
+      sheet.outline = outlineRef.current[sheet.id] ?? sheet.outline;
+      sheet.hyperlinks = hyperlinksRef.current[sheet.id] ?? sheet.hyperlinks ?? [];
+    }
+    return workbook;
+  }, []);
 
   const list = useQuery({ ...trpc.sheet.list.queryOptions(), enabled: Boolean(session) });
   const create = useMutation(trpc.sheet.create.mutationOptions());
@@ -118,6 +160,36 @@ export function SheetPanel() {
   const autoSumCells = useMutation(trpc.sheet.autoSum.mutationOptions());
   const formatCells = useMutation(trpc.sheet.format.mutationOptions());
   const mergeCellsMut = useMutation(trpc.sheet.mergeCells.mutationOptions());
+  const applyCellStyleMut = useMutation(trpc.sheet.applyCellStyle.mutationOptions());
+  const upsertCellStyleMut = useMutation(trpc.sheet.upsertCellStyle.mutationOptions());
+  const duplicateCellStyleMut = useMutation(trpc.sheet.duplicateCellStyle.mutationOptions());
+  const deleteCellStyleMut = useMutation(trpc.sheet.deleteCellStyle.mutationOptions());
+  const mergeCellStylesMut = useMutation(trpc.sheet.mergeCellStyles.mutationOptions());
+  const applyTableStyleMut = useMutation(trpc.sheet.applyTableStyle.mutationOptions());
+  const upsertTableStyleMut = useMutation(trpc.sheet.upsertTableStyle.mutationOptions());
+  const deleteTableStyleMut = useMutation(trpc.sheet.deleteTableStyle.mutationOptions());
+  const createTableMut = useMutation(trpc.sheet.createTable.mutationOptions());
+  const renameTableMut = useMutation(trpc.sheet.renameTable.mutationOptions());
+  const resizeTableMut = useMutation(trpc.sheet.resizeTable.mutationOptions());
+  const convertTableMut = useMutation(trpc.sheet.convertTableToRange.mutationOptions());
+  const setTableOptionsMut = useMutation(trpc.sheet.setTableOptions.mutationOptions());
+  const setTableTotalMut = useMutation(trpc.sheet.setTableTotal.mutationOptions());
+  const setCalculatedColumnMut = useMutation(trpc.sheet.setCalculatedColumn.mutationOptions());
+  const removeTableDuplicatesMut = useMutation(trpc.sheet.removeTableDuplicates.mutationOptions());
+  const groupRangeMut = useMutation(trpc.sheet.groupRange.mutationOptions());
+  const ungroupRangeMut = useMutation(trpc.sheet.ungroupRange.mutationOptions());
+  const setGroupCollapsedMut = useMutation(trpc.sheet.setGroupCollapsed.mutationOptions());
+  const showOutlineLevelMut = useMutation(trpc.sheet.showOutlineLevel.mutationOptions());
+  const setOutlineSettingsMut = useMutation(trpc.sheet.setOutlineSettings.mutationOptions());
+  const autoOutlineMut = useMutation(trpc.sheet.autoOutline.mutationOptions());
+  const clearOutlineMut = useMutation(trpc.sheet.clearOutline.mutationOptions());
+  const applySubtotalsMut = useMutation(trpc.sheet.applySubtotals.mutationOptions());
+  const removeSubtotalsMut = useMutation(trpc.sheet.removeSubtotals.mutationOptions());
+  const setHyperlinkMut = useMutation(trpc.sheet.setHyperlink.mutationOptions());
+  const removeHyperlinksMut = useMutation(trpc.sheet.removeHyperlinks.mutationOptions());
+  const detectHyperlinksMut = useMutation(trpc.sheet.detectHyperlinks.mutationOptions());
+  const resolveHyperlinkMut = useMutation(trpc.sheet.resolveHyperlink.mutationOptions());
+  const insertSymbolMut = useMutation(trpc.sheet.insertSymbol.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
     SheetStructureOp,
@@ -152,11 +224,12 @@ export function SheetPanel() {
       // Corrupt local mirror: start blank, server copy is authoritative.
     }
     setName(initial.name);
+    rememberExtras(initial);
     const handle = mountUniver(containerRef.current, initial);
     univerRef.current = handle;
     const timer = window.setInterval(() => {
       try {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(handle.save()));
+        localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...handle.save(), ...extrasRef.current }));
       } catch {
         // Snapshot mid-edit can be transiently invalid; next tick retries.
       }
@@ -166,24 +239,38 @@ export function SheetPanel() {
       handle.dispose();
       univerRef.current = null;
     };
-  }, []);
+  }, [rememberExtras]);
 
   const snapshot = useCallback((): SheetWorkbook | null => {
     try {
-      return univerRef.current?.save() ?? null;
+      const saved = univerRef.current?.save();
+      return saved ? withTables({ ...saved, ...extrasRef.current }) : null;
     } catch {
       toast.add({ type: 'error', title: 'Workbook is not ready yet' });
       return null;
     }
-  }, []);
+  }, [withTables]);
 
-  const loadWorkbook = useCallback((workbook: SheetWorkbook, id: number | null) => {
-    univerRef.current?.load(workbook);
-    setWorkbookId(id);
-    setName(workbook.name);
-    setDirty(false);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
-  }, []);
+  const peek = useCallback((): SheetWorkbook | null => {
+    try {
+      const saved = univerRef.current?.save();
+      return saved ? withTables({ ...saved, ...extrasRef.current }) : null;
+    } catch {
+      return null;
+    }
+  }, [withTables]);
+
+  const loadWorkbook = useCallback(
+    (workbook: SheetWorkbook, id: number | null) => {
+      rememberExtras(workbook);
+      univerRef.current?.load(workbook);
+      setWorkbookId(id);
+      setName(workbook.name);
+      setDirty(false);
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
+    },
+    [rememberExtras],
+  );
 
   const save = useCallback(async () => {
     const workbook = snapshot();
@@ -527,6 +614,147 @@ export function SheetPanel() {
               trpc.sheet.numberFormatPreview.queryOptions({ value, pattern }),
             );
             return result.preview;
+          }}
+        />
+        <SheetStylesSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          applyCellStyle={async (workbook, range, styleName) =>
+            applyCellStyleMut.mutateAsync({ workbook, range, styleName })
+          }
+          upsertCellStyle={async (workbook, styleName, fromRange) =>
+            upsertCellStyleMut.mutateAsync({ workbook, name: styleName, fromRange })
+          }
+          duplicateCellStyle={async (workbook, styleName) =>
+            duplicateCellStyleMut.mutateAsync({ workbook, styleName })
+          }
+          deleteCellStyle={async (workbook, styleName) =>
+            deleteCellStyleMut.mutateAsync({ workbook, styleName })
+          }
+          mergeCellStyles={async (workbook, source, overwrite) =>
+            mergeCellStylesMut.mutateAsync({ workbook, source, overwrite })
+          }
+          applyTableStyle={async (workbook, range, styleId, options) =>
+            applyTableStyleMut.mutateAsync({ workbook, range, styleId, options })
+          }
+          upsertTableStyle={async (workbook, style) =>
+            upsertTableStyleMut.mutateAsync({ workbook, ...style })
+          }
+          deleteTableStyle={async (workbook, styleName) =>
+            deleteTableStyleMut.mutateAsync({ workbook, name: styleName })
+          }
+        />
+        <SheetTablesSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          createTable={async (workbook, input) =>
+            createTableMut.mutateAsync({ workbook, ...input })
+          }
+          renameTable={async (workbook, tableName, newName) =>
+            renameTableMut.mutateAsync({ workbook, tableName, newName })
+          }
+          resizeTable={async (workbook, tableName, range) =>
+            resizeTableMut.mutateAsync({ workbook, tableName, range })
+          }
+          convertTableToRange={async (workbook, tableName) =>
+            convertTableMut.mutateAsync({ workbook, tableName })
+          }
+          setTableOptions={async (workbook, input) =>
+            setTableOptionsMut.mutateAsync({ workbook, ...input })
+          }
+          setTableTotal={async (workbook, input) =>
+            setTableTotalMut.mutateAsync({ workbook, ...input })
+          }
+          setCalculatedColumn={async (workbook, input) =>
+            setCalculatedColumnMut.mutateAsync({ workbook, ...input })
+          }
+          removeTableDuplicates={async (workbook, tableName) =>
+            removeTableDuplicatesMut.mutateAsync({ workbook, tableName })
+          }
+        />
+        <SheetOutlineSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          group={async (workbook, range, axis) =>
+            groupRangeMut.mutateAsync({ workbook, range, axis })
+          }
+          ungroup={async (workbook, range, axis) =>
+            ungroupRangeMut.mutateAsync({ workbook, range, axis })
+          }
+          setCollapsed={async (workbook, axis, summaryIndex, collapsed) =>
+            setGroupCollapsedMut.mutateAsync({ workbook, axis, summaryIndex, collapsed })
+          }
+          showLevel={async (workbook, axis, level) =>
+            showOutlineLevelMut.mutateAsync({ workbook, axis, level })
+          }
+          setSettings={async (workbook, settings) =>
+            setOutlineSettingsMut.mutateAsync({ workbook, ...settings })
+          }
+          autoOutline={async (workbook) => autoOutlineMut.mutateAsync({ workbook })}
+          clearOutline={async (workbook) => clearOutlineMut.mutateAsync({ workbook })}
+          applySubtotals={async (workbook, input) =>
+            applySubtotalsMut.mutateAsync({ workbook, ...input })
+          }
+          removeSubtotals={async (workbook) => removeSubtotalsMut.mutateAsync({ workbook })}
+        />
+        <SheetLinksSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          setHyperlink={async (workbook, input) =>
+            setHyperlinkMut.mutateAsync({ workbook, ...input })
+          }
+          removeHyperlinks={async (workbook, range) =>
+            removeHyperlinksMut.mutateAsync({ workbook, range })
+          }
+          detectHyperlinks={async (workbook) => detectHyperlinksMut.mutateAsync({ workbook })}
+          resolveHyperlink={async (workbook, sheetName, cell) =>
+            resolveHyperlinkMut.mutateAsync({ workbook, sheetName, cell })
+          }
+          insertSymbol={async (workbook, cell, symbol) =>
+            insertSymbolMut.mutateAsync({ workbook, cell, symbol })
+          }
+          followAction={(action: HyperlinkAction) => {
+            if (action.type === 'openUrl') window.open(action.url, '_blank', 'noopener');
+            else if (action.type === 'email')
+              window.open(
+                `mailto:${action.address}${action.subject ? `?subject=${encodeURIComponent(action.subject)}` : ''}`,
+              );
+            else if (action.type === 'place')
+              toast.add({ type: 'success', title: `${action.sheet}!${action.ref}` });
+            else if (action.type === 'newDocument') {
+              void create
+                .mutateAsync({ name: action.name.replace(/\.xlsx$/i, '') })
+                .then(() => queryClient.invalidateQueries())
+                .catch((error: unknown) =>
+                  toast.add({
+                    type: 'error',
+                    title: error instanceof Error ? error.message : 'Failed',
+                  }),
+                );
+            } else
+              toast.add({
+                type: 'success',
+                title:
+                  action.type === 'externalWorkbook'
+                    ? `${action.workbook}#${action.sheet}!${action.ref}`
+                    : action.path,
+              });
           }}
         />
         <SheetStructureSection

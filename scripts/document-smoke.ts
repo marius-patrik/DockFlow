@@ -13,6 +13,14 @@
 import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { DEFAULT_PAGE_SETUP } from '../src/lib/document';
 import {
+  applyMathAutoCorrect,
+  equationToMathMl,
+  equationToOmml,
+  latexToEquation,
+  mathMlToEquation,
+  ommlToEquation,
+} from '../src/lib/document/equations';
+import {
   convertToPdf,
   pandocConvert,
   toolVersions,
@@ -303,6 +311,18 @@ check(
   'extraction: flows into tiptap doc',
   extractedDoc.content?.some((node) => node.type === 'paragraph') === true,
 );
+
+// 8. Equations §16 ----------------------------------------------------------
+check('equations: autocorrect', applyMathAutoCorrect('\\alpha -> \\infty') === 'α → ∞');
+check(
+  'equations: OMML round-trip',
+  ommlToEquation(equationToOmml('\\frac{a}{b}')).includes('\\frac{a}{b}'),
+);
+check(
+  'equations: MathML round-trip',
+  mathMlToEquation(equationToMathMl('x^{2}')).includes('x^{2}'),
+);
+check('equations: LaTeX input', latexToEquation('$\\dfrac{a}{b}$') === '\\frac{a}{b}');
 
 console.log(failures === 0 ? '\nAll document smoke checks passed.' : `\n${failures} FAILURES`);
 process.exit(failures === 0 ? 0 : 1);

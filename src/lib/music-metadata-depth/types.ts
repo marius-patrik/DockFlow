@@ -36,8 +36,6 @@ export interface ExtendedMusicMetadata {
   genrePath: string[];
 }
 
-export type ExtendedMusicMetadataPatch = Partial<ExtendedMusicMetadata>;
-
 export const EMPTY_EXTENDED_METADATA: ExtendedMusicMetadata = {
   artists: [],
   barcode: '',
