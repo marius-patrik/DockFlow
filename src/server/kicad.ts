@@ -99,6 +99,7 @@ import { kicadLibrariesRouter } from './kicad-libraries';
 import { kicadLibraryRouter } from './kicad-library';
 import { kicadOutputRouter } from './kicad-output';
 import { kicadPlacementRouter } from './kicad-placement';
+import { kicadProjectLifecycleRouter } from './kicad-project-lifecycle';
 import { schematicInput, schematicText, toSchematic } from './kicad-schematic-input';
 import { kicadScriptingRouter } from './kicad-scripting';
 import { kicadSetupRouter } from './kicad-setup';
@@ -782,5 +783,6 @@ export const kicadRouter = t.router({
             return { list: markRecentMissing(list, input.existingPaths) };
         }
       }),
+    lifecycle: kicadProjectLifecycleRouter,
   }),
 });
