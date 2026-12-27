@@ -2652,3 +2652,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   imports). Contract `docs/plans/styling-geometry-probe.md`; unit
   tests 7/7; STYLING-ENGINE §X box flipped (178 done / 58 open on this
   base), §C/§Y headless assertions annotated as engine-ready.
+- 2026-12-27: Code-quality split `src/server/tiptap-typst.ts` (1373)
+  one function per file into `src/server/tiptap-typst/` (serializers,
+  parsers, preamble, escaping, active-catalogue slot); original path
+  is a migration barrel, importers untouched. Behaviour identical
+  (document unit suites 63/63, new barrel tests 4/4, Biome warnings
+  pre-existing complexity class only).
