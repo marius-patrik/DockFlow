@@ -451,9 +451,9 @@ reference/history load just-in-time). Update it same-change.
   `docs/agents/architecture.md`, history `docs/CHANGELOG-AGENTS.md`.
 - Strict-plus TS (`scripts/strict-plus.ts`, baseline
   `strict-plus-baseline.json`): error counts per flag
-  (verbatimModuleSyntax / exactOptionalPropertyTypes /
-  noUncheckedIndexedAccess) only shrink; a flag at zero gets enabled
-  in `tsconfig.json` and leaves the baseline.
+  (exactOptionalPropertyTypes / noUncheckedIndexedAccess) only shrink;
+  a flag at zero gets enabled in `tsconfig.json` and leaves the
+  baseline. `verbatimModuleSyntax` adopted 2026-12-27 (type imports).
 - Task briefs use `docs/templates/task-brief.md` (owned/forbidden
   globs, done-command, risk tier, budget, stop rule). Evidence bundle
   on completion: diff stat, tests run, screenshots where visual.

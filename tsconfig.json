@@ -15,7 +15,8 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "ES2022",
-    "types": ["bun"]
+    "types": ["bun"],
+    "verbatimModuleSyntax": true
   },
   "include": ["src", "scripts", "tests", "rsbuild.config.ts", "drizzle.config.ts"]
 }
