@@ -147,6 +147,13 @@ const solidBase = {
   expressions: z.record(z.string().max(50), z.string().max(500)).optional(),
 };
 const sheetEdge = z.enum(['north', 'south', 'east', 'west']);
+export const threadSpecInput = z.object({
+  standard: z.enum(['iso-metric', 'unc', 'unf', 'bsp', 'npt']),
+  size: z.string().min(1).max(30),
+  class: z.string().min(1).max(10).optional(),
+  handedness: z.enum(['right', 'left']).optional(),
+  modelled: z.boolean().optional(),
+});
 const featureInput = z.discriminatedUnion('kind', [
   z.object({
     id: featureId,
@@ -260,6 +267,33 @@ const featureInput = z.discriminatedUnion('kind', [
     countersinkDiameter: num.optional(),
     countersinkAngle: num.optional(),
     drillPointAngle: num.optional(),
+    fit: z.enum(['none', 'clearance', 'tapped', 'threaded']).optional(),
+    clearanceGrade: z.enum(['close', 'normal', 'free']).optional(),
+    thread: threadSpecInput.optional(),
+    depthType: z.enum(['distance', 'through-all', 'to-object']).optional(),
+    targetZ: num.optional(),
+    placements: z
+      .array(z.tuple([num, num]))
+      .max(512)
+      .optional(),
+    concentric: z
+      .object({
+        centre: z.tuple([num, num]),
+        radius: num.positive(),
+        count: z.number().int().min(1).max(64),
+      })
+      .optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('thread'),
+    position: z.tuple([num, num]),
+    mode: z.enum(['cosmetic', 'modelled']),
+    internal: z.boolean(),
+    thread: threadSpecInput,
+    lengthType: z.enum(['full', 'partial']),
+    length: num.optional(),
+    offset: num.optional(),
   }),
   z.object({
     ...solidBase,

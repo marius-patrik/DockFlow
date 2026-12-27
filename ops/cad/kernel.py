@@ -709,43 +709,142 @@ def cylinder_tool(x, y, z_bottom, radius, height):
 
 
 def hole_tool(shape, feature):
-    """Hole drilled down from the body's top plane at (x, y)."""
-    x, y = (float(v) for v in feature.get("position", [0, 0]))
-    diameter = positive(feature.get("diameter", 5), "hole diameter")
+    """Hole(s) drilled down from the body's top plane (parity §4).
+
+    Centres/diameter/depth type arrive server-resolved
+    (resolvedCentres/resolvedDiameter/resolvedDepthType) with legacy
+    position/diameter/throughAll fallbacks for direct kernel calls.
+    """
+    centres = feature.get("resolvedCentres") or [
+        feature.get("position", [0, 0]),
+        *(feature.get("placements") or []),
+    ]
+    diameter = positive(
+        feature.get("resolvedDiameter", feature.get("diameter", 5)), "hole diameter"
+    )
     (_, _, zmin), (_, _, zmax) = bbox(shape)
-    through = bool(feature.get("throughAll"))
-    depth = (zmax - zmin + 2) if through else positive(feature.get("depth", 5), "hole depth")
-    top = zmax + 1 if through else zmax
-    tools = [cylinder_tool(x, y, top - depth, diameter / 2, depth)]
-    hole_type = feature.get("holeType", "simple")
-    if hole_type in ("counterbore", "spotface"):
-        cb_diameter = positive(feature.get("counterboreDiameter", diameter * 2), "counterbore diameter")
-        cb_depth = positive(feature.get("counterboreDepth", 2), "counterbore depth")
-        if cb_diameter <= diameter:
-            raise ValueError("counterbore diameter must exceed hole diameter")
-        tools.append(cylinder_tool(x, y, zmax - cb_depth, cb_diameter / 2, cb_depth))
-    elif hole_type == "countersink":
-        cs_diameter = positive(feature.get("countersinkDiameter", diameter * 2), "countersink diameter")
-        cs_angle = float(feature.get("countersinkAngle", 90))
-        if cs_diameter <= diameter:
-            raise ValueError("countersink diameter must exceed hole diameter")
-        if cs_angle <= 0 or cs_angle >= 180:
-            raise ValueError("countersink angle must be within 0–180 degrees")
-        sink_depth = (cs_diameter - diameter) / 2 / math.tan(math.radians(cs_angle / 2))
-        axis = gp_Ax2(pnt(x, y, zmax - sink_depth), gp_Dir(0, 0, 1))
-        tools.append(
-            BRepPrimAPI_MakeCone(axis, diameter / 2, cs_diameter / 2, sink_depth).Shape()
-        )
-    elif hole_type != "simple":
-        raise ValueError(f"unknown hole type: {hole_type}")
-    drill_angle = float(feature.get("drillPointAngle", 0))
-    if drill_angle and not through:
-        if drill_angle <= 0 or drill_angle >= 180:
-            raise ValueError("drill point angle must be within 0–180 degrees")
-        tip_depth = diameter / 2 / math.tan(math.radians(drill_angle / 2))
-        axis = gp_Ax2(pnt(x, y, zmax - depth - tip_depth), gp_Dir(0, 0, 1))
-        tools.append(BRepPrimAPI_MakeCone(axis, 0.0, diameter / 2, tip_depth).Shape())
+    depth_type = feature.get("resolvedDepthType") or feature.get("depthType") or (
+        "through-all" if feature.get("throughAll") else "distance"
+    )
+    through = depth_type == "through-all"
+    if through:
+        depth = zmax - zmin + 2
+        top = zmax + 1
+    elif depth_type == "to-object":
+        target_z = float(feature.get("targetZ", zmin))
+        if target_z >= zmax:
+            raise ValueError("hole to-object targetZ must be below the top face")
+        depth = zmax - target_z
+        top = zmax
+    else:
+        depth = positive(feature.get("depth", 5), "hole depth")
+        top = zmax
+    tools = []
+    for centre in centres:
+        x, y = (float(v) for v in centre)
+        tools.append(cylinder_tool(x, y, top - depth, diameter / 2, depth))
+        hole_type = feature.get("holeType", "simple")
+        if hole_type in ("counterbore", "spotface"):
+            cb_diameter = positive(
+                feature.get("counterboreDiameter", diameter * 2), "counterbore diameter"
+            )
+            cb_depth = positive(feature.get("counterboreDepth", 2), "counterbore depth")
+            if cb_diameter <= diameter:
+                raise ValueError("counterbore diameter must exceed hole diameter")
+            tools.append(cylinder_tool(x, y, zmax - cb_depth, cb_diameter / 2, cb_depth))
+        elif hole_type == "countersink":
+            cs_diameter = positive(
+                feature.get("countersinkDiameter", diameter * 2), "countersink diameter"
+            )
+            cs_angle = float(feature.get("countersinkAngle", 90))
+            if cs_diameter <= diameter:
+                raise ValueError("countersink diameter must exceed hole diameter")
+            if cs_angle <= 0 or cs_angle >= 180:
+                raise ValueError("countersink angle must be within 0–180 degrees")
+            sink_depth = (cs_diameter - diameter) / 2 / math.tan(math.radians(cs_angle / 2))
+            axis = gp_Ax2(pnt(x, y, zmax - sink_depth), gp_Dir(0, 0, 1))
+            tools.append(
+                BRepPrimAPI_MakeCone(axis, diameter / 2, cs_diameter / 2, sink_depth).Shape()
+            )
+        elif hole_type != "simple":
+            raise ValueError(f"unknown hole type: {hole_type}")
+        drill_angle = float(feature.get("drillPointAngle", 0))
+        if drill_angle and not through:
+            if drill_angle <= 0 or drill_angle >= 180:
+                raise ValueError("drill point angle must be within 0–180 degrees")
+            tip_depth = diameter / 2 / math.tan(math.radians(drill_angle / 2))
+            axis = gp_Ax2(pnt(x, y, top - depth - tip_depth), gp_Dir(0, 0, 1))
+            tools.append(BRepPrimAPI_MakeCone(axis, 0.0, diameter / 2, tip_depth).Shape())
+    if not tools:
+        raise ValueError("hole needs at least one centre")
     return fuse_all(tools)
+
+
+def thread_body(shape, feature):
+    """Cosmetic thread = identity; modelled = helical triangular
+    profile sweep (parity §4). Internal cuts the groove into the
+    minor-diameter wall, external fuses the ridge onto the shaft.
+    Nominal/pitch/minor arrive server-resolved from the catalogue.
+    """
+    if feature.get("mode", "cosmetic") != "modelled":
+        return shape
+    nominal = positive(feature.get("resolvedNominal", 6), "thread nominal diameter")
+    pitch = positive(feature.get("resolvedPitch", 1), "thread pitch")
+    minor = positive(feature.get("resolvedMinor", nominal - pitch), "thread minor diameter")
+    x, y = (float(v) for v in feature.get("position", [0, 0]))
+    (_, _, zmin), (_, _, zmax) = bbox(shape)
+    offset = max(0.0, float(feature.get("offset", 0)))
+    if feature.get("lengthType") == "partial":
+        length = positive(feature.get("length", pitch * 4), "thread length")
+    else:
+        length = zmax - zmin - offset
+    length = min(length, zmax - zmin - offset)
+    if length < pitch:
+        raise ValueError("thread length must cover at least one pitch")
+    revolutions = length / pitch
+    if revolutions > 400:
+        raise ValueError("modelled thread exceeds 400 revolutions")
+    internal = bool(feature.get("internal", True))
+    # Groove/ridge triangle in the radial-axial plane: base spans
+    # 0.9 pitch at the minor radius, apex reaches the nominal radius.
+    r_base = minor / 2
+    r_apex = nominal / 2
+    z_top = zmax - offset
+    sign = -1.0 if (feature.get("thread") or {}).get("handedness") == "left" else 1.0
+    r_mid = (r_base + r_apex) / 2
+
+    def helix_point(t):
+        angle = sign * 2 * math.pi * revolutions * t
+        return pnt(x + r_mid * math.cos(angle), y + r_mid * math.sin(angle), z_top - length * t)
+
+    segments = max(16, int(math.ceil(revolutions * 12)))
+    builder = BRepBuilderAPI_MakeWire()
+    for i in range(segments):
+        arc = GC_MakeArcOfCircle(
+            helix_point(i / segments),
+            helix_point((i + 0.5) / segments),
+            helix_point((i + 1) / segments),
+        ).Value()
+        builder.Add(BRepBuilderAPI_MakeEdge(arc).Edge())
+    spine = builder.Wire()
+    # Triangular section at the helix start (angle 0): radial = +X,
+    # axial = Z; the pipe sweep orients it along the spine.
+    half = pitch * 0.45
+    corners = [
+        pnt(x + r_base, y, z_top + half),
+        pnt(x + r_base, y, z_top - half),
+        pnt(x + r_apex, y, z_top),
+    ]
+    wire_builder = BRepBuilderAPI_MakeWire()
+    for i in range(3):
+        wire_builder.Add(
+            BRepBuilderAPI_MakeEdge(corners[i], corners[(i + 1) % 3]).Edge()
+        )
+    face = BRepBuilderAPI_MakeFace(wire_builder.Wire(), True).Face()
+    groove = BRepOffsetAPI_MakePipe(spine, face).Shape()
+    if internal:
+        return BRepAlgoAPI_Cut(shape, groove).Shape()
+    return BRepAlgoAPI_Fuse(shape, groove).Shape()
 
 
 def mirror_body(shape, feature):
@@ -1639,6 +1738,8 @@ def apply_feature(shape, feature, sketches, planes=None, design=None):
         return draft_body(shape, feature)
     if kind == "hole":
         return BRepAlgoAPI_Cut(shape, hole_tool(shape, feature)).Shape()
+    if kind == "thread":
+        return thread_body(shape, feature)
     if kind == "mirror":
         return mirror_body(shape, feature)
     if kind == "pattern":
