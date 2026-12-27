@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { DocumentArrangeBar } from '@/components/document/DocumentArrangeBar';
 import { NumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
@@ -24,7 +25,7 @@ import type { PageSetup } from '@/lib/document-types';
  */
 
 export type LayoutTab =
-  'page-setup' | 'columns' | 'breaks' | 'line-numbers' | 'hyphenation' | 'paragraph';
+  'page-setup' | 'columns' | 'breaks' | 'line-numbers' | 'hyphenation' | 'paragraph' | 'arrange';
 
 export function DocumentLayoutBar({
   editor,
@@ -182,6 +183,7 @@ export function DocumentLayoutBar({
         {tabButton('line-numbers', t('document.layoutLineNumbers', 'Line Numbers'))}
         {tabButton('hyphenation', t('document.layoutHyphenation', 'Hyphenation'))}
         {tabButton('paragraph', t('document.layoutParagraph', 'Paragraph'))}
+        {tabButton('arrange', t('document.arrange', 'Arrange'))}
         <span className="flex-1" />
         <Button
           size="sm"
@@ -194,6 +196,7 @@ export function DocumentLayoutBar({
         </Button>
       </div>
 
+      {tab === 'arrange' ? <DocumentArrangeBar editor={editor} pageSetup={pageSetup} /> : null}
       {tab === 'page-setup' ? (
         <div className="mt-2 flex flex-wrap items-center gap-3">
           {(['margins', 'paper', 'layout'] as const).map((id) => (

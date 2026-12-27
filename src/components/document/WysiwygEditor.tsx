@@ -1,6 +1,6 @@
 import { CharacterCount } from '@tiptap/extension-character-count';
 import { Highlight } from '@tiptap/extension-highlight';
-import { TableKit } from '@tiptap/extension-table';
+import { TableCell, TableHeader, TableRow } from '@tiptap/extension-table';
 import { TaskItem } from '@tiptap/extension-task-item';
 import { TaskList } from '@tiptap/extension-task-list';
 import { TextAlign } from '@tiptap/extension-text-align';
@@ -99,6 +99,7 @@ import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
 import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
+import { ArrangeTable } from '@/components/document/table-extension';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -994,7 +995,10 @@ export function WysiwygEditor({
       DocumentDrawingNode,
       DocumentSmartArtNode,
       DocumentChartNode,
-      TableKit.configure({ table: { resizable: true } }),
+      ArrangeTable.configure({ resizable: true }),
+      TableRow,
+      TableHeader,
+      TableCell,
       TaskList,
       TaskItem.configure({ nested: true }),
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
@@ -3098,6 +3102,7 @@ export function WysiwygEditor({
                 ['line-numbers', t('document.layoutLineNumbers', 'Line Numbers')],
                 ['hyphenation', t('document.layoutHyphenation', 'Hyphenation')],
                 ['paragraph', t('document.layoutParagraph', 'Paragraph')],
+                ['arrange', t('document.arrange', 'Arrange')],
               ] as Array<[LayoutTab, string]>
             ).map(([id, label]) => ({
               id: `document.layout.${id}`,
@@ -3726,6 +3731,26 @@ export function WysiwygEditor({
             onClick={() => setToolBar(null)}
           >
             <HoverAnimatedIcon icon={XIcon} size={15} />
+          </Button>
+        </div>
+      ) : null}
+      {editor &&
+      [
+        'image',
+        'documentShape',
+        'documentDrawing',
+        'documentChart',
+        'documentSmartArt',
+        'table',
+      ].some((type) => editor.isActive(type)) ? (
+        <div className="relative">
+          <Button
+            size="sm"
+            variant="secondary"
+            className="absolute right-3 top-2 z-10 h-6 px-2 text-xs shadow"
+            onClick={() => setLayoutTab('arrange')}
+          >
+            {t('document.arrangeLayoutOptions', 'Layout Options')}
           </Button>
         </div>
       ) : null}

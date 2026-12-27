@@ -5,6 +5,17 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { documentStates } from '../db/document-schema';
 import {
+  alignRects,
+  arrangeCatalogue,
+  arrangeCssStyle,
+  arrangeTypst,
+  collectDocumentObjects,
+  distributeRects,
+  groupObjects,
+  moveZOrder,
+  normalizeObjectArrange,
+} from '../lib/document/arrange';
+import {
   CHART_CATEGORIES,
   CHART_COLOUR_SCHEMES,
   CHART_QUICK_LAYOUTS,
@@ -577,6 +588,94 @@ export const documentRouter = t.router({
       .mutation(({ input }) =>
         hyphenationCandidates(input.text, { hyphenateCaps: input.hyphenateCaps }),
       ),
+  }),
+  /** Layout > Arrange (docs/plans/document-arrange.md); pure computation. */
+  arrange: t.router({
+    catalogue: protectedProcedure.query(() => arrangeCatalogue()),
+    resolve: protectedProcedure
+      .input(
+        z.object({
+          arrange: z.record(z.string(), z.unknown()),
+          content: z.string().max(100_000).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const arrange = normalizeObjectArrange(input.arrange);
+        return {
+          arrange,
+          css: arrangeCssStyle(arrange),
+          typst: arrangeTypst(arrange, input.content ?? '[]'),
+        };
+      }),
+    objects: protectedProcedure
+      .input(
+        z.object({
+          document: z.record(z.string(), z.unknown()),
+          op: z
+            .object({
+              kind: z.enum(['z-order', 'group', 'align', 'distribute']),
+              indexes: z.array(z.number().int().min(0).max(10_000)).max(500),
+              move: z.enum(['forward', 'front', 'backward', 'back']).optional(),
+              groupMode: z.enum(['group', 'ungroup', 'regroup']).optional(),
+              alignMode: z.enum(['left', 'centre', 'right', 'top', 'middle', 'bottom']).optional(),
+              axis: z.enum(['horizontal', 'vertical']).optional(),
+            })
+            .optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const objects = collectDocumentObjects(input.document);
+        if (!input.op) return { objects };
+        const { op } = input;
+        if (op.kind === 'z-order') {
+          const arranges = moveZOrder(objects, op.indexes[0] ?? -1, op.move ?? 'forward');
+          return { objects: objects.map((o, i) => ({ ...o, arrange: arranges[i] })) };
+        }
+        if (op.kind === 'group') {
+          const result = groupObjects(objects, op.indexes, op.groupMode ?? 'group');
+          return {
+            groupId: result.groupId,
+            objects: objects.map((o, i) => ({ ...o, arrange: result.arranges[i] })),
+          };
+        }
+        const rects = op.indexes.flatMap((index) => {
+          const object = objects[index];
+          return object
+            ? [
+                {
+                  index,
+                  xCm: object.arrange.horizontal.offsetCm,
+                  yCm: object.arrange.vertical.offsetCm,
+                  widthCm: object.arrange.widthCm ?? 8,
+                  heightCm: object.arrange.heightCm ?? 5,
+                },
+              ]
+            : [];
+        });
+        const positions =
+          op.kind === 'align'
+            ? alignRects(rects, op.alignMode ?? 'left', 'selected')
+            : distributeRects(rects, op.axis ?? 'horizontal');
+        return {
+          objects: objects.map((object) => {
+            const position = positions.get(object.index);
+            return position
+              ? {
+                  ...object,
+                  arrange: normalizeObjectArrange({
+                    ...object.arrange,
+                    horizontal: {
+                      relativeTo: 'margin',
+                      align: 'left',
+                      offsetCm: position.xCm,
+                    },
+                    vertical: { relativeTo: 'margin', align: 'top', offsetCm: position.yCm },
+                  }),
+                }
+              : object;
+          }),
+        };
+      }),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
   insert: t.router({
