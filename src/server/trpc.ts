@@ -55,6 +55,7 @@ import { percyRouter } from './percy';
 import { presentationsRouter } from './presentations';
 import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } from './procedure';
 import { profilesRouter } from './profiles';
+import { remoteRouter } from './remote';
 import { reposRouter } from './repos';
 import { settingsRouter } from './settings';
 import { setupRouter } from './setup';
@@ -86,6 +87,7 @@ export const appRouter = t.router({
   git: gitRouter,
   repos: reposRouter,
   hosts: hostsRouter,
+  remote: remoteRouter,
   lsp: lspRouter,
   githubAuth: githubAuthRouter,
   chat: chatRouter,
