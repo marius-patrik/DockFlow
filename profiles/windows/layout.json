@@ -19,6 +19,7 @@
     "general.activityBarAlign": "center",
     "general.activityBarStartButton": true,
     "general.activityBarLabels": "when-full",
+    "general.pinnedHoverPreview": "both",
     "general.shellLayout": {
       "version": 6,
       "regions": {
