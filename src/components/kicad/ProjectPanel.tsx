@@ -54,7 +54,10 @@ export function ProjectPanel({
         path: `${name}/sym-lib-table`,
         text: `(sym_lib_table\n  (lib (name "Device") (type "KiCad") (uri "\${KIPRJMOD}/Device.kicad_sym") (options "") (descr ""))\n)\n`,
       },
-      { path: `${name}/README.md`, text: `# ${name}\n\nProject notes shown in the project home.\n` },
+      {
+        path: `${name}/README.md`,
+        text: `# ${name}\n\nProject notes shown in the project home.\n`,
+      },
     ],
     [board, name, schematic],
   );
@@ -105,7 +108,10 @@ export function ProjectPanel({
 
   const runPathVariables = async () => {
     const merged = await pathVariables.mutateAsync({
-      global: { KICAD9_3DMODEL_DIR: '/usr/share/kicad/3dmodels', KICAD9_SYMBOL_DIR: '/usr/share/kicad/symbols' },
+      global: {
+        KICAD9_3DMODEL_DIR: '/usr/share/kicad/3dmodels',
+        KICAD9_SYMBOL_DIR: '/usr/share/kicad/symbols',
+      },
       project: { KICAD9_3DMODEL_DIR: '${KIPRJMOD}/models' },
     });
     setReport(

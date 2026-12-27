@@ -1035,6 +1035,48 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_verify_compareGolden'),
 );
 
+const lifecycle21 = await import('../src/lib/kicad/project-lifecycle');
+const wizard21 = lifecycle21.planNewProject({
+  name: 'sensor',
+  location: 'projects',
+  templateId: 'blank',
+});
+const saveAs21 = lifecycle21.planSaveAs(
+  [
+    { path: 'old/old.kicad_sch', text: '(kicad_sch)' },
+    {
+      path: 'old/sym-lib-table',
+      text: '(sym_lib_table (lib (uri "/home/u/old/libs/Local.kicad_sym")))',
+    },
+  ],
+  'old',
+  'sensor',
+  'projects',
+);
+check(
+  'project lifecycle wizard/save-as/autosave/legacy/snapshots (slice 21)',
+  wizard21.ok &&
+    wizard21.files.includes('projects/sensor/sensor.kicad_pcb') &&
+    saveAs21.files[0]?.path === 'projects/sensor/sensor.kicad_sch' &&
+    (saveAs21.files[1]?.text.includes('${KIPRJMOD}/libs/Local.kicad_sym') ?? false) &&
+    lifecycle21.autosaveDue(
+      lifecycle21.DEFAULT_AUTOSAVE_POLICY,
+      [{ path: 'a.kicad_pcb', kind: 'board', dirty: true, lastAutosaveAt: 0 }],
+      10 * 60_000,
+    ).length === 1 &&
+    lifecycle21.planLegacyMigration([{ path: 'old.sch', text: 'EESchema' }]).guidance === 1 &&
+    lifecycle21.makeSnapshot([{ path: 'a.kicad_sch', text: 'x' }], 'v1', 1).files.length === 1 &&
+    lifecycle21.revisionDiff('a.kicad_sch', '(kicad_sch (label "A"))', '(kicad_sch (label "B"))')
+      .identical === false,
+);
+check(
+  'MCP project lifecycle tools projected (slice 21)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_lifecycle_planNew') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_lifecycle_planSaveAs') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_lifecycle_legacyMigration') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_lifecycle_snapshot'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

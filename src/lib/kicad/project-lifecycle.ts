@@ -12,10 +12,10 @@
  */
 import { serializeFootprint, serializeSymbolLibrary } from './library-files';
 import { migrateLegacyFootprintLibrary, migrateLegacySymbolLibrary } from './library-legacy';
-import type { PinElectricalType } from './symbol-library';
 import { classifyProjectFile, type ProjectFileEntry } from './project';
 import { BUILTIN_TEMPLATES } from './project-templates';
 import { semanticDiff } from './round-trip';
+import type { PinElectricalType } from './symbol-library';
 
 export interface ProjectFileText {
   path: string;
@@ -182,7 +182,8 @@ export function planSaveAs(
         const marker = `/${oldBase}/`;
         const index = uri.replace(/\\/g, '/').indexOf(marker);
         if (index >= 0) return `(uri "\${KIPRJMOD}/${uri.slice(index + marker.length)}")`;
-        if (uri.startsWith(`${oldBase}/`)) return `(uri "\${KIPRJMOD}/${uri.slice(oldBase.length + 1)}")`;
+        if (uri.startsWith(`${oldBase}/`))
+          return `(uri "\${KIPRJMOD}/${uri.slice(oldBase.length + 1)}")`;
         return whole;
       });
       if (text !== before) relinked.push(base);
@@ -248,8 +249,7 @@ export function autosaveDue(
   return documents
     .filter((doc) => doc.dirty && !doc.readOnly)
     .filter((doc) => {
-      const minutes =
-        policy.intervalMinutes[doc.kind] ?? policy.intervalMinutes.default ?? 5;
+      const minutes = policy.intervalMinutes[doc.kind] ?? policy.intervalMinutes.default ?? 5;
       const since = doc.lastAutosaveAt ?? doc.lastEditAt ?? 0;
       return now - since >= minutes * 60_000;
     })
@@ -275,11 +275,7 @@ export function planBackup(
   keep: number,
   now: Date,
 ): BackupPlan {
-  const stamp = now
-    .toISOString()
-    .replace(/[-:]/g, '')
-    .replace('T', '-')
-    .slice(0, 15);
+  const stamp = now.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
   const create = `${path}.bak-${stamp}`;
   const sorted = [...existingBackups].sort().reverse();
   const prune = sorted.slice(Math.max(0, keep - 1));
@@ -327,11 +323,7 @@ export function recoveryOffers(
 }
 
 export type ExternalChangeState =
-  | 'unchanged'
-  | 'changed-clean'
-  | 'changed-dirty-conflict'
-  | 'deleted-clean'
-  | 'deleted-dirty';
+  'unchanged' | 'changed-clean' | 'changed-dirty-conflict' | 'deleted-clean' | 'deleted-dirty';
 
 /**
  * External-change detection: compare the hash we loaded/saved with
@@ -364,7 +356,8 @@ export function openModeFor(path: string, workspaceRoot: string): 'read-write' |
   return target === root || target.startsWith(`${root}/`) ? 'read-write' : 'read-only';
 }
 
-export type LegacyKind = 'project' | 'schematic' | 'board' | 'symbol-library' | 'footprint-library' | 'doc';
+export type LegacyKind =
+  'project' | 'schematic' | 'board' | 'symbol-library' | 'footprint-library' | 'doc';
 
 export function legacyKindOf(path: string): LegacyKind | null {
   const lower = path.toLowerCase();
@@ -696,7 +689,10 @@ export function revisionDiff(
   const kind = classifyProjectFile(path).kind;
   const gitDiffable = !/\.(zip|png|jpe?g|pdf|step|stp)$/i.test(path);
   const identical = hashProjectText(beforeText) === hashProjectText(afterText);
-  if (identical || !(kind === 'schematic' || kind === 'board' || kind === 'symbol-library' || kind === 'footprint')) {
+  if (
+    identical ||
+    !(kind === 'schematic' || kind === 'board' || kind === 'symbol-library' || kind === 'footprint')
+  ) {
     return {
       path,
       kind,

@@ -116,12 +116,7 @@ export const kicadProjectLifecycleRouter = t.router({
       }),
     )
     .mutation(({ input }) =>
-      planBackup(
-        input.path,
-        input.existingBackups,
-        input.keep,
-        new Date(input.now ?? Date.now()),
-      ),
+      planBackup(input.path, input.existingBackups, input.keep, new Date(input.now ?? Date.now())),
     ),
   recovery: protectedProcedure
     .input(
@@ -144,7 +139,9 @@ export const kicadProjectLifecycleRouter = t.router({
     .input(z.object({ document: documentInput, diskText: z.string().max(16_000_000).nullable() }))
     .mutation(({ input }) => externalChangeState(input.document, input.diskText)),
   openMode: protectedProcedure
-    .input(z.object({ path: z.string().max(2000), workspaceRoot: z.string().max(2000).default('') }))
+    .input(
+      z.object({ path: z.string().max(2000), workspaceRoot: z.string().max(2000).default('') }),
+    )
     .mutation(({ input }) => ({ mode: openModeFor(input.path, input.workspaceRoot) })),
   legacyMigration: protectedProcedure
     .input(z.object({ files }))

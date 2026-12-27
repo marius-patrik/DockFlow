@@ -252,7 +252,13 @@ describe('snapshots, lock, diff, changelog', () => {
   test('change log from check runs', () => {
     const log = changeLogFromRuns('sensor', [
       { at: Date.UTC(2026, 0, 2, 10, 0), kind: 'drc', errors: 0, warnings: 2 },
-      { at: Date.UTC(2026, 0, 1, 9, 0), kind: 'erc', errors: 1, warnings: 0, note: 'unconnected pin' },
+      {
+        at: Date.UTC(2026, 0, 1, 9, 0),
+        kind: 'erc',
+        errors: 1,
+        warnings: 0,
+        note: 'unconnected pin',
+      },
     ]);
     expect(log).toContain('# sensor — change log');
     expect(log.indexOf('ERC')).toBeLessThan(log.indexOf('DRC'));
