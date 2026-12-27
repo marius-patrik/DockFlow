@@ -15,6 +15,7 @@ import type {
   CadDesign,
 } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
+import { CamAdvancedSection } from './CamAdvancedSection';
 
 /**
  * CAM sidebar section (Fusion parity §13): manufacturing setups
@@ -41,11 +42,82 @@ const OP_KINDS: Array<{ kind: CadCamOperationKind; label: string; toolId: string
   { kind: 'trace', label: 'Trace', toolId: 'em3-flat' },
   { kind: 'chamfer', label: '2D chamfer', toolId: 'chamfer90' },
   { kind: 'drill', label: 'Drill', toolId: 'drill5' },
+  { kind: 'adaptive-3d', label: '3D adaptive (rest)', toolId: 'em6-flat' },
+  { kind: 'horizontal-clearing', label: 'Horizontal clearing', toolId: 'em6-flat' },
+  { kind: 'parallel-finishing', label: 'Parallel finishing', toolId: 'em6-ball' },
+  { kind: 'contour-finishing', label: 'Contour finishing (constant Z)', toolId: 'em6-ball' },
+  { kind: 'scallop-finishing', label: 'Scallop finishing', toolId: 'em6-ball' },
+  { kind: 'pencil-finishing', label: 'Pencil finishing', toolId: 'em3-flat' },
+  { kind: 'radial-finishing', label: 'Radial finishing', toolId: 'em6-ball' },
+  { kind: 'spiral-finishing', label: 'Spiral finishing', toolId: 'em6-ball' },
+  { kind: 'morphed-spiral', label: 'Morphed spiral', toolId: 'em6-ball' },
+  { kind: 'flow-finishing', label: 'Flow finishing', toolId: 'em6-ball' },
+  { kind: 'steep-shallow', label: 'Steep & shallow', toolId: 'em6-ball' },
+  { kind: 'flat-finishing', label: 'Flat-area finishing', toolId: 'em10-flat' },
+  { kind: 'indexed-3plus2', label: '3+2 indexed', toolId: 'em6-ball' },
+  { kind: 'swarf', label: 'Swarf (5-axis flank)', toolId: 'em6-flat' },
+  { kind: 'multi-axis-contour', label: 'Multi-axis contour', toolId: 'em6-ball' },
+  { kind: 'turn-rough', label: 'Turning rough', toolId: 'turn-cnmg' },
+  { kind: 'turn-finish', label: 'Turning finish', toolId: 'turn-cnmg' },
+  { kind: 'groove-part', label: 'Groove / parting', toolId: 'turn-cnmg' },
+  { kind: 'thread-turn', label: 'Thread turning', toolId: 'turn-cnmg' },
+  { kind: 'turn-drill', label: 'Centreline drill/bore', toolId: 'drill5' },
+  { kind: 'live-tool', label: 'Live-tool milling', toolId: 'em6-flat' },
+  { kind: 'subspindle-transfer', label: 'Sub-spindle transfer', toolId: 'turn-cnmg' },
+  { kind: 'probe', label: 'Probing cycle', toolId: 'em3-flat' },
 ];
 
+const SURFACE_KINDS = new Set<CadCamOperationKind>([
+  'adaptive-3d',
+  'horizontal-clearing',
+  'parallel-finishing',
+  'contour-finishing',
+  'scallop-finishing',
+  'pencil-finishing',
+  'radial-finishing',
+  'spiral-finishing',
+  'morphed-spiral',
+  'flow-finishing',
+  'steep-shallow',
+  'flat-finishing',
+  'indexed-3plus2',
+  'swarf',
+  'multi-axis-contour',
+  'probe',
+]);
+const TURNING_KINDS = new Set<CadCamOperationKind>([
+  'turn-rough',
+  'turn-finish',
+  'groove-part',
+  'thread-turn',
+  'turn-drill',
+  'live-tool',
+  'subspindle-transfer',
+]);
+
 function defaultOperation(kind: CadCamOperationKind, toolId: string): CadCamOperation {
-  const geometry: CadCamOperation['geometry'] =
-    kind === 'drill'
+  const geometry: CadCamOperation['geometry'] = TURNING_KINDS.has(kind)
+    ? kind === 'live-tool'
+      ? {
+          kind: 'points',
+          points: [
+            [10, 0],
+            [10, 90],
+            [10, 180],
+            [10, 270],
+          ],
+        }
+      : {
+          // Turning profile: [axial Z, radius] points.
+          kind: 'polyline',
+          points: [
+            [0, 15],
+            [20, 15],
+            [25, 10],
+            [45, 10],
+          ],
+        }
+    : kind === 'drill'
       ? {
           kind: 'points',
           points: [
@@ -73,12 +145,26 @@ function defaultOperation(kind: CadCamOperationKind, toolId: string): CadCamOper
     kind,
     toolId,
     geometry,
-    depthMm: kind === 'face' ? 2 : kind === 'drill' ? 12 : 5,
-    stepdownMm: 2.5,
+    stepdownMm: TURNING_KINDS.has(kind) ? 1.5 : 2.5,
     stepoverFraction: 0.45,
     drillCycle: kind === 'drill' ? 'peck' : undefined,
     peckMm: kind === 'drill' ? 3 : undefined,
     tabs: kind === 'contour' ? { count: 4, widthMm: 6, heightMm: 1.5 } : undefined,
+    surface: SURFACE_KINDS.has(kind) ? { kind: 'dome', amplitudeMm: 10, baseZMm: 10 } : undefined,
+    topZMm: SURFACE_KINDS.has(kind) ? 20 : undefined,
+    depthMm: SURFACE_KINDS.has(kind) ? 10 : kind === 'face' ? 2 : kind === 'drill' ? 12 : 5,
+    scallopHeightMm: kind === 'scallop-finishing' ? 0.01 : undefined,
+    slopeThresholdDeg: kind === 'steep-shallow' ? 35 : kind === 'flat-finishing' ? 2 : undefined,
+    workPlane: kind === 'indexed-3plus2' ? { tiltDeg: 30, rotateDeg: 0 } : undefined,
+    maxToolAxisDeg: kind === 'multi-axis-contour' ? 45 : undefined,
+    pitchMm: kind === 'thread-turn' ? 1.5 : undefined,
+    threadStarts: kind === 'thread-turn' ? 1 : undefined,
+    infeed: kind === 'thread-turn' ? 'modified-flank' : undefined,
+    grooveZMm: kind === 'groove-part' ? 46 : undefined,
+    grooveWidthMm: kind === 'groove-part' ? 3 : undefined,
+    parting: kind === 'groove-part' ? true : undefined,
+    liveToolMode: kind === 'live-tool' ? 'cross-drill' : undefined,
+    probeKind: kind === 'probe' ? 'surface' : undefined,
   };
 }
 
@@ -418,6 +504,82 @@ export function CamSection({
                   {numberField('Stepover (fraction)', op.stepoverFraction ?? 0.45, (v) =>
                     updateOp({ ...op, stepoverFraction: v }),
                   )}
+                  {op.surface && (
+                    <label className="block text-xs text-muted-foreground">
+                      Surface
+                      <select
+                        className={selectClass}
+                        value={op.surface.kind}
+                        onChange={(event) =>
+                          updateOp({
+                            ...op,
+                            surface: {
+                              ...op.surface,
+                              kind: event.target.value as NonNullable<
+                                CadCamOperation['surface']
+                              >['kind'],
+                            },
+                          })
+                        }
+                      >
+                        {['dome', 'dish', 'wave', 'saddle', 'plane', 'heightfield'].map((entry) => (
+                          <option key={entry} value={entry}>
+                            {entry}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {op.surface &&
+                    numberField('Surface amplitude (mm)', op.surface.amplitudeMm ?? 10, (v) =>
+                      updateOp({ ...op, surface: { ...op.surface, amplitudeMm: v } }),
+                    )}
+                  {op.kind === 'scallop-finishing' &&
+                    numberField('Scallop height (mm)', op.scallopHeightMm ?? 0.01, (v) =>
+                      updateOp({ ...op, scallopHeightMm: v }),
+                    )}
+                  {(op.kind === 'steep-shallow' || op.kind === 'flat-finishing') &&
+                    numberField('Slope limit (°)', op.slopeThresholdDeg ?? 35, (v) =>
+                      updateOp({ ...op, slopeThresholdDeg: v }),
+                    )}
+                  {op.kind === 'indexed-3plus2' &&
+                    numberField('Work-plane tilt (°)', op.workPlane?.tiltDeg ?? 30, (v) =>
+                      updateOp({
+                        ...op,
+                        workPlane: { tiltDeg: v, rotateDeg: op.workPlane?.rotateDeg ?? 0 },
+                      }),
+                    )}
+                  {op.kind === 'multi-axis-contour' &&
+                    numberField('Max tool-axis tilt (°)', op.maxToolAxisDeg ?? 45, (v) =>
+                      updateOp({ ...op, maxToolAxisDeg: v }),
+                    )}
+                  {op.kind === 'thread-turn' &&
+                    numberField('Thread pitch (mm)', op.pitchMm ?? 1.5, (v) =>
+                      updateOp({ ...op, pitchMm: v }),
+                    )}
+                  {op.kind === 'thread-turn' &&
+                    numberField('Thread starts', op.threadStarts ?? 1, (v) =>
+                      updateOp({ ...op, threadStarts: Math.max(1, Math.round(v)) }),
+                    )}
+                  {op.kind === 'probe' && (
+                    <label className="block text-xs text-muted-foreground">
+                      Probe cycle
+                      <select
+                        className={selectClass}
+                        value={op.probeKind ?? 'surface'}
+                        onChange={(event) =>
+                          updateOp({
+                            ...op,
+                            probeKind: event.target.value as CadCamOperation['probeKind'],
+                          })
+                        }
+                      >
+                        <option value="surface">Surface</option>
+                        <option value="edge">Edge</option>
+                        <option value="bore">Bore centre</option>
+                      </select>
+                    </label>
+                  )}
                 </div>
                 {(design.camOperationTemplates ?? []).filter((t) => t.kind === op.kind).length >
                   0 && (
@@ -465,6 +627,17 @@ export function CamSection({
                 const entry = OP_KINDS.find((e) => e.kind === newOpKind);
                 update({
                   ...setup,
+                  lathe:
+                    TURNING_KINDS.has(newOpKind) && !setup.lathe
+                      ? {
+                          chuckDiameterMm: 160,
+                          chuckLengthMm: 60,
+                          stockDiameterMm: 34,
+                          stockLengthMm: 60,
+                          maxSpindleRpm: 3000,
+                          subSpindle: true,
+                        }
+                      : setup.lathe,
                   operations: [
                     ...setup.operations,
                     defaultOperation(newOpKind, entry?.toolId ?? 'em6-flat'),
@@ -565,6 +738,12 @@ export function CamSection({
                 <div key={op.operationId}>
                   {op.name}: T{op.toolNumber} {op.spindleRpm} rpm, {op.feedMmMin} mm/min,{' '}
                   {(op.timeSeconds / 60).toFixed(2)} min
+                  {op.metrics
+                    ? ` · ${Object.entries(op.metrics)
+                        .filter(([key]) => key !== 'moves')
+                        .map(([key, value]) => `${key} ${Number(value.toFixed(3))}`)
+                        .join(', ')}`
+                    : ''}
                 </div>
               ))}
               {result.warnings.map((warning) => (
@@ -667,6 +846,7 @@ export function CamSection({
           </div>
         </>
       )}
+      <CamAdvancedSection design={design} setup={setup} onNotice={onNotice} />
     </div>
   );
 }
