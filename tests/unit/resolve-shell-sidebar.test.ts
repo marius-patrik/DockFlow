@@ -52,8 +52,11 @@ describe('resolveShellSidebar', () => {
     expect(resolveShellSidebar({ sidebarWidth: 'wide', legacySecondaryWidth: -1 }).contentWidth).toBe(256);
   });
 
-  test('collapsed or region-hidden hides content; disabled tabs never win', () => {
-    expect(resolveShellSidebar({ sidebarCollapsed: true }).content).toBe('hidden');
+  test('collapsed keeps icon column; region-hidden hides content; disabled tabs never win', () => {
+    expect(resolveShellSidebar({ sidebarCollapsed: true })).toMatchObject({
+      content: 'shell',
+      expanded: false,
+    });
     expect(resolveShellSidebar({ sidebarRegionHidden: true }).content).toBe('hidden');
     expect(
       resolveShellSidebar({ secondarySidebarOpen: true, secondarySidebarEnabled: false }).content,

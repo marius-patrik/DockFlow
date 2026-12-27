@@ -31,13 +31,14 @@ navigation, each adjustable in a different place.
     width theme var `--activitybar-width` when the rail section is shown
   - visibility: `appearance.sidebarCollapsed` (expanded / icon rail)
     and the shell-layout `hiddenRegions: ['sidebar']` layer value
-    (shown / hidden). Zen mode hides it like all chrome.
+    (content column hidden; a rail section remains as the collapsed
+    sidebar). Zen mode hides it like all chrome.
 - The pinned-apps **activity rail is a section of that sidebar**, not a
   separate surface: `general.pinnedPlacement: 'activity-bar'` renders
   the rail inside `AppSidebar` (order from `general.activityBarSide`:
   rail on the window edge or the content edge of the one sidebar).
-  Collapsing the sidebar collapses to the rail; hiding the sidebar
-  hides the rail. Account/settings render once (in the rail foot when
+  Collapsing the sidebar collapses to the rail; hiding the content
+  region leaves the rail as the collapsed sidebar. Account/settings render once (in the rail foot when
   the rail is shown and the shell layout has no account element, else
   in the content column).
 - The **secondary sidebar is the same slot's tab content**: opening it

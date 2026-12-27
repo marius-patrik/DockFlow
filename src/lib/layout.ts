@@ -126,9 +126,12 @@ let applying = false;
 // Two Dockview edge groups (built-in EdgeGroup module in dockview-core
 // 8.11, not enterprise: AutoHide/AutoEdgeGroup are, and are not used):
 // the secondary PANEL (bottom/right/left/top, `general.
-// secondaryPanelLocation`) and the secondary SIDEBAR (left/right only,
-// `general.secondarySidebarSide`, independent of the main sidebar's
-// side). Same Dockview instance as the main grid, so tab drag between
+// secondaryPanelLocation`) and the sidebar TAB AREA (left/right only;
+// the one shell sidebar's content swapped for tabs, at the canonical
+// `appearance.sidebarPosition`/`appearance.sidebarWidth` — legacy
+// `general.secondarySidebarSide/Width` are fallbacks only, see
+// docs/plans/one-shell-sidebar.md). Same Dockview instance as the
+// main grid, so tab drag between
 // either area and main (and between the two areas), the group header
 // actions (+ / layout controls) and sash resizing are all native.
 // Toggle-off is setEdgeGroupVisible(false): hidden, tabs retained.
@@ -253,7 +256,8 @@ const sidebarArea: EdgeArea = {
   moving: false,
   wasOpen: false,
   defaultSize: () => {
-    const width = loadLocalSettings().values['general.secondarySidebarWidth'];
+    const values = loadLocalSettings().values;
+    const width = values['appearance.sidebarWidth'] ?? values['general.secondarySidebarWidth'];
     return clampEdgeSize(
       typeof width === 'number' && width >= edgeMinSize()
         ? width
@@ -265,8 +269,11 @@ const sidebarArea: EdgeArea = {
           ),
     );
   },
-  settingLocation: () =>
-    loadLocalSettings().values['general.secondarySidebarSide'] === 'right' ? 'right' : 'left',
+  settingLocation: () => {
+    const values = loadLocalSettings().values;
+    const side = values['appearance.sidebarPosition'] ?? values['general.secondarySidebarSide'];
+    return side === 'right' ? 'right' : 'left';
+  },
   storeLocation: () => useAppStore.getState().secondarySidebarSide,
   storeOpen: () => useAppStore.getState().secondarySidebarOpen,
   storeEmpty: () => useAppStore.getState().secondarySidebarEmpty,
@@ -280,7 +287,7 @@ const sidebarArea: EdgeArea = {
     }),
   persistLocation: (location) => {
     if (location === 'left' || location === 'right') {
-      persistSetting('general.secondarySidebarSide', location);
+      persistSetting('appearance.sidebarPosition', location);
     }
   },
 };
@@ -968,7 +975,7 @@ export function setSecondarySidebarSide(side: SecondarySidebarSide) {
   setAreaLocation(sidebarArea, side);
 }
 
-/** Apply the configured secondary-sidebar width live (setting change):
+/** Apply the canonical sidebar width live to the tab area (setting change):
  * resizes the group when it exists and is open; otherwise the width
  * is the initial size on first open (see sidebarArea.defaultSize). */
 export function setSecondarySidebarWidth(width: number) {

@@ -54,7 +54,7 @@ export function resolveShellSidebar(input: ShellSidebarInput): ShellSidebar {
   const tabsOpen = input.secondarySidebarOpen === true && input.secondarySidebarEnabled !== false;
   const content: ShellSidebarContent = tabsOpen
     ? 'tabs'
-    : input.sidebarRegionHidden || input.sidebarCollapsed === true
+    : input.sidebarRegionHidden
       ? 'hidden'
       : 'shell';
   return {
@@ -63,6 +63,7 @@ export function resolveShellSidebar(input: ShellSidebarInput): ShellSidebar {
     rail,
     railOnWindowEdge: activitySide === null || activitySide === resolvedSide,
     content,
-    expanded: content !== 'hidden',
+    // Collapsed keeps the shell icon column / rail; tabs expand.
+    expanded: content === 'tabs' || (content === 'shell' && input.sidebarCollapsed !== true),
   };
 }
