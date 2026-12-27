@@ -19,12 +19,6 @@ import {
 } from '@/lib/window-manager/display-zones';
 import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
 import {
-  interpretWindowModeKey,
-  nextWindowModeState,
-  WINDOW_MODE_COARSE_STEP,
-  WINDOW_MODE_FINE_STEP,
-} from '@/lib/window-manager/window-mode';
-import {
   clampAutoRaiseDelayMs,
   cycleWindowFocusMode,
   decideHoverFocus,
@@ -51,6 +45,12 @@ import {
   setScratchpadShown,
 } from '@/lib/window-manager/scratchpad';
 import { clampWindowRect, snapRect, snapZoneAtPoint } from '@/lib/window-manager/snap-rect';
+import {
+  interpretWindowModeKey,
+  nextWindowModeState,
+  WINDOW_MODE_COARSE_STEP,
+  WINDOW_MODE_FINE_STEP,
+} from '@/lib/window-manager/window-mode';
 import {
   matchWindowRule,
   moveWindowRule,
@@ -646,23 +646,31 @@ describe('modal move/resize mode (slice 10)', () => {
   const move = { kind: 'move' as const, panelId: 'a' };
   test('arrows and hjkl nudge, shift is coarse', () => {
     expect(interpretWindowModeKey(move, 'ArrowLeft')).toEqual({
-      action: 'nudge', direction: 'left', step: WINDOW_MODE_FINE_STEP,
+      action: 'nudge',
+      direction: 'left',
+      step: WINDOW_MODE_FINE_STEP,
     });
     expect(interpretWindowModeKey(move, 'J', true)).toEqual({
-      action: 'nudge', direction: 'down', step: WINDOW_MODE_COARSE_STEP,
+      action: 'nudge',
+      direction: 'down',
+      step: WINDOW_MODE_COARSE_STEP,
     });
     expect(interpretWindowModeKey(move, 'k')).toEqual({
-      action: 'nudge', direction: 'up', step: WINDOW_MODE_FINE_STEP,
+      action: 'nudge',
+      direction: 'up',
+      step: WINDOW_MODE_FINE_STEP,
     });
   });
   test('enter/escape exit, tab switches kind, junk swallowed, modifiers pass', () => {
     expect(interpretWindowModeKey(move, 'Enter')).toEqual({ action: 'exit' });
     expect(interpretWindowModeKey(move, 'Escape')).toEqual({ action: 'exit' });
     expect(interpretWindowModeKey(move, 'Tab')).toEqual({
-      action: 'switch-kind', kind: 'resize',
+      action: 'switch-kind',
+      kind: 'resize',
     });
     expect(interpretWindowModeKey({ kind: 'resize', panelId: 'a' }, 'Tab')).toEqual({
-      action: 'switch-kind', kind: 'move',
+      action: 'switch-kind',
+      kind: 'move',
     });
     expect(interpretWindowModeKey(move, 'x')).toEqual({ action: 'swallow' });
     expect(interpretWindowModeKey(move, 'Shift', true)).toEqual({ action: 'pass' });
