@@ -5172,3 +5172,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
+- 2026-12-27 login polish + 2FA (Patrik 23:07, `agent/login-polish`,
+  plan `docs/plans/login-2fa.md`): sign-up confirm-password field,
+  zxcvbn strength meter (lazy-loaded, shared keychain scorer),
+  Better Auth `twoFactor` plugin (TOTP + backup codes, email OTP
+  off — no mail sender), `user.two_factor_enabled` + `two_factor`
+  table (**db:push on merge**, already applied to the dev DB),
+  sign-in TOTP/backup-code step, account-menu enrollment dialog
+  (QR + manual key + one-time backup codes), auth rate limits.
+  Passkeys planned only (`@better-auth/passkey` dep + RP ID/origin
+  decision). Verified: unit 6/6, live API flow sign-up → enable →
+  verify → sign-in redirect → verify → session, headless sign-up
+  mismatch + Weak meter + screenshot.
