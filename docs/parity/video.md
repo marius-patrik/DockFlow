@@ -529,23 +529,23 @@ video-smoke all ok).
 - [x] Codec patent/licence status for shipped encoders (H.264/HEVC/AAC)
 - [x] Capture-device + disc-drive access limits on web vs Tauri shown
 
-## 31. Server Pipeline (architecture parity)
+## 31. Server Pipeline (architecture parity) — slice 28: 15-entry catalogue + decision/cache/queue/range/watch-merge engine, probe cache + conditional Range wired in server, Server pipeline sidebar section, `video.pipeline*` auto-MCP incl. HMAC signed URLs
 
-- [ ] ffprobe probing cached per file (hash + mtime invalidation)
-- [ ] Direct-play decision matrix from client capability probe
-- [ ] Remux (stream copy) to fragmented MP4/HLS when codecs compatible
-- [ ] Transcode ladder (resolution/bitrate rungs) adaptive HLS output
-- [ ] Audio-only transcode path (incompatible audio, compatible video)
-- [ ] Subtitle conversion to WebVTT; ASS rendered client-side or burned-in
-- [ ] Bitmap subtitle burn-in path; PGS OCR-to-text option (§32)
-- [ ] Segment cache with LRU + per-account quota; cache invalidation on source change
-- [ ] Job queue: probe/thumbnail/transcode/convert/record with priorities
-- [ ] Worker isolation: ffmpeg subprocess caps (CPU, memory, time, output size)
-- [ ] Range-request file serving with correct MIME + conditional requests
-- [ ] Signed, expiring stream URLs bound to account + session
-- [ ] Watch-position sync (revisioned, conflict-safe, ADR-0027)
-- [ ] MCP tools auto-projected from `video.*` tRPC (play/seek/queue/convert…)
-- [ ] Context-bus producer: current media/position/selection sendable to Chat
+- [x] ffprobe probing cached per file (hash + mtime invalidation)
+- [x] Direct-play decision matrix from client capability probe
+- [x] Remux (stream copy) to fragmented MP4/HLS when codecs compatible
+- [x] Transcode ladder (resolution/bitrate rungs) adaptive HLS output
+- [x] Audio-only transcode path (incompatible audio, compatible video)
+- [x] Subtitle conversion to WebVTT; ASS rendered client-side or burned-in
+- [ ] Bitmap subtitle burn-in path; PGS OCR-to-text option (§32) — partial slice 28: burn-in live (slice 1 pipeline + decision matrix); PGS OCR-to-text remains §32
+- [x] Segment cache with LRU + per-account quota; cache invalidation on source change
+- [x] Job queue: probe/thumbnail/transcode/convert/record with priorities
+- [x] Worker isolation: ffmpeg subprocess caps (CPU, memory, time, output size)
+- [x] Range-request file serving with correct MIME + conditional requests
+- [x] Signed, expiring stream URLs bound to account + session
+- [x] Watch-position sync (revisioned, conflict-safe, ADR-0027)
+- [x] MCP tools auto-projected from `video.*` tRPC (play/seek/queue/convert…)
+- [x] Context-bus producer: current media/position/selection sendable to Chat
 
 ## 32. And More (Dockflow beyond VLC)
 

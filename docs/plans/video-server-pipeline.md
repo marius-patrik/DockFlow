@@ -1,6 +1,6 @@
 # Video slice 28 — Server pipeline (parity §31)
 
-Contract, 2026-12-27. No new dependencies, no profile special cases.
+Contract, 2026-12-27. Implemented slice 28: parity 289 checked / 185 open. No new dependencies, no profile special cases.
 Stacked on slice 27 (§30 hard limits, 275 checked / 199 open).
 
 ## Audit finding

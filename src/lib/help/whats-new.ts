@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Video server pipeline, stated and inspectable: probe cache, direct/remux/transcode decision matrix, segment-cache quota, prioritised job queue, worker caps, conditional Range serving, signed expiring stream URLs and revisioned watch-position sync — with a live decision demo in the sidebar',
+    surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Video hard limits stated plainly: DRM/EME, Dolby Vision/Atmos/DTS:X, Blu-ray BD-J/AACS, DVD CSS/region, hardware codecs, bitstream passthrough, codec patents and capture/disc access — each with this client’s live probe verdict and a workaround',
     surface: 'Video',
   },
