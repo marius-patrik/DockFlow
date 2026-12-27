@@ -89,6 +89,7 @@ import {
   resolveAppearance,
 } from '../src/lib/cad/materials';
 import { resolveAlign, resolveDraft } from '../src/lib/cad/modify';
+import { resolveForm } from '../src/lib/cad/form';
 import { resolvePattern } from '../src/lib/cad/patterns';
 import { defaultRenderScene } from '../src/lib/cad/render';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
@@ -2893,6 +2894,67 @@ check(
   );
 }
 
+// Slice 33 (§6 form / T-spline sculpting): primitive control nets,
+// edit falloff, finish-form solid, thickened plane sheet.
+{
+  const resolved = resolveForm({
+    primitive: 'box',
+    size: [40, 30, 20],
+    segments: [2, 2],
+    operations: [{ op: 'convert', target: 'solid' }],
+  });
+  check(
+    'form box net closed with exact volume',
+    resolved.analysis.closed && Math.abs(resolved.analysis.volume - 24000) < 1e-6,
+  );
+  const formBox = await volumeOf([
+    {
+      id: 'form33',
+      kind: 'form',
+      name: 'Form box',
+      primitive: 'box',
+      size: [40, 30, 20],
+      segments: [2, 2],
+      operations: [{ op: 'convert', target: 'solid' }],
+      operation: 'new',
+    },
+  ]);
+  expectVolume('form box finish-form solid', formBox.mass.volume, 24000);
+  const formPlane = await volumeOf([
+    {
+      id: 'form33b',
+      kind: 'form',
+      name: 'Form plane thickened',
+      primitive: 'plane',
+      size: [40, 30, 0],
+      segments: [2, 2],
+      operations: [{ op: 'thicken', thickness: 2, direction: 'outside' }],
+      operation: 'new',
+    },
+  ]);
+  expectVolume('form plane thickened wall', formPlane.mass.volume, 2400);
+  const formQuadball = await volumeOf([
+    {
+      id: 'form33c',
+      kind: 'form',
+      name: 'Form quadball',
+      primitive: 'quadball',
+      size: [60, 60, 60],
+      segments: [3, 3],
+      operations: [
+        { op: 'edit', selection: [0], translation: [0, 0, 5], falloffRadius: 30 },
+        { op: 'subdivide' },
+      ],
+      operation: 'new',
+    },
+  ]);
+  check(
+    'form quadball edited solid volume sane',
+    formQuadball.mass.volume > 50000 && formQuadball.mass.volume < 140000,
+    `(${formQuadball.mass.volume})`,
+  );
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -3086,6 +3148,11 @@ for (const name of [
   'dockflow_cad_modify_resolveMove',
   'dockflow_cad_modify_resolveAlign',
   'dockflow_cad_modify_resolveCombine',
+  'dockflow_cad_form_catalogue',
+  'dockflow_cad_form_resolve',
+  'dockflow_cad_form_primitive',
+  'dockflow_cad_form_analyze',
+  'dockflow_cad_form_interpolate',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

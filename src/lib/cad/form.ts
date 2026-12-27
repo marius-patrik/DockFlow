@@ -295,11 +295,7 @@ export function formPrimitiveNet(
 }
 
 /** Grid net seeded from a planar rectangle (B-rep face → form). */
-export function formNetFromRect(
-  min: Vec3,
-  max: Vec3,
-  segmentsInput?: [number, number],
-): FormNet {
+export function formNetFromRect(min: Vec3, max: Vec3, segmentsInput?: [number, number]): FormNet {
   const u = clampInt(segmentsInput?.[0], 4, 1, 64);
   const v = clampInt(segmentsInput?.[1], 4, 1, 64);
   const b = new NetBuilder();
@@ -394,9 +390,7 @@ function applyEdit(
   net.vertices.forEach((p, i) => {
     let weight = selectedSet.has(i) ? 1 : 0;
     if (weight === 0 && falloff > 0) {
-      const nearest = Math.min(
-        ...selected.map((s) => length(sub(p, net.vertices[s] as Vec3))),
-      );
+      const nearest = Math.min(...selected.map((s) => length(sub(p, net.vertices[s] as Vec3))));
       if (nearest < falloff) {
         const t = 1 - nearest / falloff;
         weight = t * t * (3 - 2 * t); // smoothstep soft modification
@@ -467,9 +461,7 @@ function weldVertices(net: FormNet, groups: number[][]): void {
 export function subdivideForm(net: FormNet): FormNet {
   const creases = new Set(net.creases);
   const counts = edgeFaceCounts(net);
-  const facePoints = net.faces.map((face) =>
-    centroid(face.map((i) => net.vertices[i] as Vec3)),
-  );
+  const facePoints = net.faces.map((face) => centroid(face.map((i) => net.vertices[i] as Vec3)));
   const edgePoints = new Map<string, Vec3>();
   const edgeFaces = new Map<string, number[]>();
   net.faces.forEach((face, faceIndex) => {
@@ -490,7 +482,10 @@ export function subdivideForm(net: FormNet): FormNet {
       edgePoints.set(
         key,
         scale(
-          add(add(pa, pb), add(facePoints[faces[0] as number] as Vec3, facePoints[faces[1] as number] as Vec3)),
+          add(
+            add(pa, pb),
+            add(facePoints[faces[0] as number] as Vec3, facePoints[faces[1] as number] as Vec3),
+          ),
           0.25,
         ),
       );
@@ -539,10 +534,7 @@ export function subdivideForm(net: FormNet): FormNet {
           return scale(add(net.vertices[a] as Vec3, net.vertices[b] as Vec3), 0.5);
         }),
       );
-      point = scale(
-        add(add(faceAvg, scale(edgeAvg, 2)), scale(p, n - 3)),
-        1 / n,
-      );
+      point = scale(add(add(faceAvg, scale(edgeAvg, 2)), scale(p, n - 3)), 1 / n);
     }
     vertexIds.set(i, newVertices.length);
     newVertices.push(point);
@@ -675,7 +667,10 @@ export function applyFormOperations(
         const point =
           corners.length === 4
             ? add(
-                add(scale(corners[0] as Vec3, (1 - u) * (1 - v)), scale(corners[1] as Vec3, u * (1 - v))),
+                add(
+                  scale(corners[0] as Vec3, (1 - u) * (1 - v)),
+                  scale(corners[1] as Vec3, u * (1 - v)),
+                ),
                 add(scale(corners[2] as Vec3, u * v), scale(corners[3] as Vec3, (1 - u) * v)),
               )
             : centroid(corners);
@@ -689,7 +684,8 @@ export function applyFormOperations(
         break;
       }
       case 'subdivide':
-        net = op.faces && op.faces.length > 0 ? subdivideSelected(net, op.faces) : subdivideForm(net);
+        net =
+          op.faces && op.faces.length > 0 ? subdivideSelected(net, op.faces) : subdivideForm(net);
         break;
       case 'bridge': {
         const a = (op.a ?? []).filter((i) => net.vertices[i]);
@@ -943,7 +939,14 @@ export function analyzeForm(net: FormNet): FormAnalysis {
       if (idsA.some((id) => idsB.includes(id))) continue;
       const boundA = bounds[i] as { min: number[]; max: number[] };
       const boundB = bounds[j] as { min: number[]; max: number[] };
-      if ([0, 1, 2].some((axis) => (boundA.max[axis] as number) < (boundB.min[axis] as number) || (boundB.max[axis] as number) < (boundA.min[axis] as number))) continue;
+      if (
+        [0, 1, 2].some(
+          (axis) =>
+            (boundA.max[axis] as number) < (boundB.min[axis] as number) ||
+            (boundB.max[axis] as number) < (boundA.min[axis] as number),
+        )
+      )
+        continue;
       const hits =
         a.some((p, k) => segmentHitsTriangle(p, a[(k + 1) % 3] as Vec3, b)) ||
         b.some((p, k) => segmentHitsTriangle(p, b[(k + 1) % 3] as Vec3, a));
@@ -1018,10 +1021,7 @@ export function resolveForm(feature: Partial<CadFormFeature>): ResolvedForm {
     feature.segments,
     feature.origin,
   );
-  const { net, state, warnings: opWarnings } = applyFormOperations(
-    base,
-    feature.operations ?? [],
-  );
+  const { net, state, warnings: opWarnings } = applyFormOperations(base, feature.operations ?? []);
   const analysis = analyzeForm(net);
   const smooth = interpolateForm(net, 1);
   return {
