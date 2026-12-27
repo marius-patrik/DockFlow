@@ -52,6 +52,7 @@ import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
 import { BookmarkNode } from '@/components/document/bookmark-extension';
 import { DocumentChartNode } from '@/components/document/chart-extension';
+import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
 import { DocumentChartBar } from '@/components/document/DocumentChartBar';
 import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
@@ -89,8 +90,8 @@ import {
   type DocumentLinksTab,
   followDocumentLink,
 } from '@/components/document/DocumentLinksBar';
-import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
+import { DocumentPrintBar } from '@/components/document/DocumentPrintBar';
 import {
   DocumentReviewBar,
   REVIEW_AUTHOR_KEY,
@@ -125,9 +126,9 @@ import { PictureImage } from '@/components/document/picture-extension';
 import { CommentMark, RevisionMark } from '@/components/document/review-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
 import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
+import { ArrangeTable } from '@/components/document/table-extension';
 import { DocumentTextBoxNode } from '@/components/document/text-object-extension';
 import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
-import { ArrangeTable } from '@/components/document/table-extension';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -946,6 +947,7 @@ export function WysiwygEditor({
   fieldsSettingsRef.current = fieldsSettings;
   const [viewOpen, setViewOpen] = useState(false);
   const [accessibilityOpen, setAccessibilityOpen] = useState(false);
+  const [printOpen, setPrintOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -3282,6 +3284,14 @@ export function WysiwygEditor({
             })),
           },
           {
+            id: 'document.print',
+            label: t('document.printTitle', 'Print'),
+            icon: FilePlus2,
+            shortcut: 'Ctrl+P',
+            checked: printOpen,
+            onSelect: () => setPrintOpen((open) => !open),
+          },
+          {
             id: 'document.review',
             label: t('document.review', 'Review'),
             icon: FilePlus2,
@@ -3292,19 +3302,21 @@ export function WysiwygEditor({
                 ['thesaurus', t('document.reviewThesaurus', 'Thesaurus')],
                 ['word-count', t('document.wordCountTitle', 'Word count')],
               ] as Array<['comments' | 'tracking' | 'thesaurus' | 'word-count', string]>
-            ).map(([id, label]) => ({
-              id: `document.review.${id}`,
-              label,
-              checked: reviewTab === id,
-              onSelect: () => setReviewTab(id),
-            })).concat([
-              {
-                id: 'document.review.accessibility',
-                label: t('document.a11yTitle', 'Accessibility'),
-                checked: accessibilityOpen,
-                onSelect: () => setAccessibilityOpen((open) => !open),
-              },
-            ]),
+            )
+              .map(([id, label]) => ({
+                id: `document.review.${id}`,
+                label,
+                checked: reviewTab === id,
+                onSelect: () => setReviewTab(id),
+              }))
+              .concat([
+                {
+                  id: 'document.review.accessibility',
+                  label: t('document.a11yTitle', 'Accessibility'),
+                  checked: accessibilityOpen,
+                  onSelect: () => setAccessibilityOpen((open) => !open),
+                },
+              ]),
           },
           {
             id: 'document.insert',
@@ -3776,6 +3788,15 @@ export function WysiwygEditor({
       ) : null}
       {accessibilityOpen && editor ? (
         <DocumentAccessibilityBar editor={editor} onClose={() => setAccessibilityOpen(false)} />
+      ) : null}
+      {printOpen && editor ? (
+        <DocumentPrintBar
+          editor={editor}
+          pageSetup={pageSetup}
+          pageCount={viewStatus.pages}
+          currentPage={viewStatus.page}
+          onClose={() => setPrintOpen(false)}
+        />
       ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
@@ -4298,6 +4319,9 @@ export function WysiwygEditor({
         ) : null}
         <button type="button" onClick={() => setAccessibilityOpen((open) => !open)}>
           {t('document.a11yTitle', 'Accessibility')}
+        </button>
+        <button type="button" onClick={() => setPrintOpen((open) => !open)}>
+          {t('document.printTitle', 'Print')}
         </button>
         {viewSettings.statusItems.includes('language') ? <span>{viewStatus.language}</span> : null}
         {viewSettings.statusItems.includes('track-changes') ? (
