@@ -367,7 +367,12 @@ export function RepoDetail({
         </TabsContent>
 
         <TabsContent value="commits" className="min-h-0 flex-1">
-          <CommitsTab fullName={fullName} refName={ref} />
+          <CommitsTab
+            fullName={fullName}
+            refName={ref}
+            defaultBranch={info.defaultBranch}
+            navigate={navigate}
+          />
         </TabsContent>
 
         <TabsContent value="tags" className="min-h-0 flex-1">

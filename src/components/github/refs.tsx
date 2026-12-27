@@ -25,6 +25,13 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import {
+  type CommitOpTarget,
+  cherryPickGuidance,
+  commitSubject,
+  revertGuidance,
+} from '@/lib/github-commit-ops';
+import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { MarkdownBody, relativeTime, selectClassName, splitRepo, UserChip } from './shared';
 
@@ -369,12 +376,20 @@ function ProtectionDialog({
   );
 }
 
-export function CommitsTab({ fullName, refName }: { fullName: string; refName?: string }) {
+export function CommitsTab({
+  fullName,
+  refName,
+  defaultBranch,
+  navigate,
+}: {
+  fullName: string;
+  refName?: string;
+  defaultBranch: string;
+  navigate: (route: GitHubRoute) => void;
+}) {
   const trpc = useTRPC();
   const base = splitRepo(fullName);
-  const commits = useQuery(
-    trpc.integrations.githubCommits.queryOptions({ ...base, ref: refName }),
-  );
+  const commits = useQuery(trpc.integrations.githubCommits.queryOptions({ ...base, ref: refName }));
   const [selected, setSelected] = useState<string | null>(null);
   if (commits.isPending) return <Skeleton className="m-3 h-24" />;
   if (commits.isError) return <PanelError title="Could not load commits" error={commits.error} />;
@@ -408,7 +423,13 @@ export function CommitsTab({ fullName, refName }: { fullName: string; refName?: 
         ))}
       </div>
       {selected ? (
-        <CommitDialog fullName={fullName} sha={selected} onClose={() => setSelected(null)} />
+        <CommitDialog
+          fullName={fullName}
+          sha={selected}
+          defaultBranch={defaultBranch}
+          navigate={navigate}
+          onClose={() => setSelected(null)}
+        />
       ) : null}
     </ScrollArea>
   );
@@ -417,10 +438,14 @@ export function CommitsTab({ fullName, refName }: { fullName: string; refName?: 
 function CommitDialog({
   fullName,
   sha,
+  defaultBranch,
+  navigate,
   onClose,
 }: {
   fullName: string;
   sha: string;
+  defaultBranch: string;
+  navigate: (route: GitHubRoute) => void;
   onClose: () => void;
 }) {
   const trpc = useTRPC();
@@ -478,6 +503,15 @@ function CommitDialog({
                 </span>
               ) : null}
             </p>
+            <CommitOpsSection
+              fullName={fullName}
+              sha={data.sha}
+              subject={commitSubject(data.message)}
+              parentCount={data.parents.length}
+              defaultBranch={defaultBranch}
+              navigate={navigate}
+              onClose={onClose}
+            />
             {data.checks.length ? (
               <div className="grid gap-1">
                 <h3 className="font-medium">Checks</h3>
@@ -518,9 +552,7 @@ function CommitDialog({
                   <Button
                     size="sm"
                     variant="ghost"
-                    onClick={() =>
-                      react.mutate({ ...base, commentId: entry.id, reaction: '+1' })
-                    }
+                    onClick={() => react.mutate({ ...base, commentId: entry.id, reaction: '+1' })}
                   >
                     👍 {entry.reactions?.plusOne ?? 0}
                   </Button>
@@ -554,6 +586,127 @@ function CommitDialog({
         ) : null}
       </DialogContent>
     </Dialog>
+  );
+}
+
+/**
+ * Revert / cherry-pick (slice 24): the server clones, runs real
+ * git, pushes a branch and opens a PR; conflicts report plainly
+ * with the manual guidance below as the fallback path.
+ */
+function CommitOpsSection({
+  fullName,
+  sha,
+  subject,
+  parentCount,
+  defaultBranch,
+  navigate,
+  onClose,
+}: {
+  fullName: string;
+  sha: string;
+  subject: string;
+  parentCount: number;
+  defaultBranch: string;
+  navigate: (route: GitHubRoute) => void;
+  onClose: () => void;
+}) {
+  const trpc = useTRPC();
+  const invalidate = useInvalidate();
+  const base = splitRepo(fullName);
+  const branches = useQuery(trpc.integrations.githubBranches.queryOptions(base));
+  const [targetBranch, setTargetBranch] = useState(defaultBranch);
+  const [result, setResult] = useState<{ pullNumber: number; branch: string } | null>(null);
+  const onDone = (data: { pullNumber: number; branch: string }) => {
+    setResult(data);
+    invalidate();
+    toast.add({ title: `Pull request #${data.pullNumber} created` });
+  };
+  const revert = useMutation(
+    trpc.integrations.githubRevertCommit.mutationOptions({ onSuccess: onDone, onError }),
+  );
+  const cherryPick = useMutation(
+    trpc.integrations.githubCherryPickCommit.mutationOptions({ onSuccess: onDone, onError }),
+  );
+  const busy = revert.isPending || cherryPick.isPending;
+  const target: CommitOpTarget = {
+    owner: base.owner,
+    repo: base.repo,
+    sha,
+    subject,
+    baseBranch: targetBranch,
+    parentCount,
+  };
+  return (
+    <div className="grid gap-2 rounded-md border p-2">
+      <h3 className="font-medium">Revert / cherry-pick</h3>
+      <p className="text-xs text-muted-foreground">
+        Creates a branch and pull request into the target branch
+        {parentCount > 1 ? ' (merge commit: mainline parent 1)' : ''}. Conflicts create nothing and
+        report the conflicting files.
+      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <select
+          aria-label="Target branch"
+          className={selectClassName}
+          value={targetBranch}
+          onChange={(event) => setTargetBranch(event.target.value)}
+        >
+          {(branches.data ?? []).map((branch) => (
+            <option key={branch.name} value={branch.name}>
+              {branch.name}
+            </option>
+          ))}
+          {branches.data?.some((branch) => branch.name === targetBranch) ? null : (
+            <option value={targetBranch}>{targetBranch}</option>
+          )}
+        </select>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy}
+          onClick={() => revert.mutate({ ...base, sha, baseBranch: targetBranch })}
+        >
+          {revert.isPending ? 'Reverting…' : 'Revert (creates PR)'}
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy}
+          onClick={() => cherryPick.mutate({ ...base, sha, targetBranch })}
+        >
+          {cherryPick.isPending ? 'Cherry-picking…' : 'Cherry-pick onto branch (creates PR)'}
+        </Button>
+      </div>
+      {result ? (
+        <p className="flex items-center gap-2 text-xs">
+          <span>
+            Branch <span className="font-mono">{result.branch}</span> → PR #{result.pullNumber}
+          </span>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => {
+              onClose();
+              navigate({ kind: 'pull', repo: fullName, number: result.pullNumber });
+            }}
+          >
+            Open pull request
+          </Button>
+        </p>
+      ) : null}
+      <details className="text-xs">
+        <summary className="cursor-pointer text-muted-foreground">
+          Do it locally instead (cherry-pick guidance)
+        </summary>
+        <pre className="mt-1 overflow-x-auto rounded bg-muted p-2 text-[11px]">
+          {cherryPickGuidance(target).join('\n')}
+        </pre>
+        <pre className="mt-1 overflow-x-auto rounded bg-muted p-2 text-[11px]">
+          {revertGuidance(target).join('\n')}
+        </pre>
+      </details>
+    </div>
   );
 }
 

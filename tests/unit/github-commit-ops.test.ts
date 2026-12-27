@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import {
+  type CommitOpTarget,
   branchNameForCommitOp,
   cherryPickGuidance,
   commitOpConflictMessage,
@@ -10,7 +11,6 @@ import {
   parseConflictedFiles,
   revertGuidance,
   slugifySubject,
-  type CommitOpTarget,
 } from '../../src/lib/github-commit-ops';
 
 const target: CommitOpTarget = {

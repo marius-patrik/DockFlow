@@ -6,6 +6,8 @@ import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
+  type CommitOpKind,
+  type CommitOpTarget,
   branchNameForCommitOp,
   commitOpConflictMessage,
   commitOpPullBody,
@@ -13,8 +15,6 @@ import {
   commitSubject,
   isMergeCommit,
   parseConflictedFiles,
-  type CommitOpKind,
-  type CommitOpTarget,
 } from '../lib/github-commit-ops';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { getStoredGitHubToken } from './github-auth';
@@ -173,7 +173,8 @@ async function runCommitOp(
   if (target.parentCount === 0 && kind === 'revert') {
     throw new TRPCError({
       code: 'BAD_REQUEST',
-      message: 'A root commit has no parent to revert against; delete its files in a normal PR instead.',
+      message:
+        'A root commit has no parent to revert against; delete its files in a normal PR instead.',
     });
   }
 
