@@ -147,3 +147,24 @@ export function resolveEditorLanguage(
 ): string {
   return overrides[path] ?? detected;
 }
+
+/**
+ * Encodings the status-bar picker offers; ids match the server codec
+ * (`src/server/file-encoding.ts`, files.read/write `encoding` input).
+ */
+export const EDITOR_ENCODINGS = [
+  { id: 'utf8', label: 'UTF-8' },
+  { id: 'utf8bom', label: 'UTF-8 with BOM' },
+  { id: 'utf16le', label: 'UTF-16 LE' },
+  { id: 'utf16be', label: 'UTF-16 BE' },
+  { id: 'windows1250', label: 'Windows 1250' },
+  { id: 'windows1252', label: 'Windows 1252' },
+  { id: 'iso88591', label: 'ISO 8859-1' },
+  { id: 'iso88592', label: 'ISO 8859-2' },
+] as const;
+
+export type EditorEncoding = (typeof EDITOR_ENCODINGS)[number]['id'];
+
+export function encodingLabel(id: string): string {
+  return EDITOR_ENCODINGS.find((entry) => entry.id === id)?.label ?? id;
+}
