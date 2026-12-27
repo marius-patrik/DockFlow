@@ -177,6 +177,9 @@ await run('docs drift', ['bun', 'scripts/docs-drift.ts']);
 // Import boundaries (autonomy item 4): client/server/db/lib zones;
 // runtime server/db/node imports stay out of client + shared lib.
 await run('import boundaries', ['bun', 'scripts/import-boundaries.ts']);
+// Secret scan (autonomy item 11): tracked files carry no credentials;
+// --history mode is the pre-push sweep (scripts/secret-scan.ts).
+await run('secret scan', ['bun', 'scripts/secret-scan.ts']);
 
 // --- Dead code (knip vs knip-baseline.json) -------------------------------
 // Baseline holds intentional exports (shadcn/ui primitives etc.). New dead

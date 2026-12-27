@@ -9,6 +9,7 @@ import path from 'node:path';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
 import { checkFile } from './import-boundaries';
 import { classifyRisk } from './risk-tier';
+import { credentialFilenameRule, scanText } from './secret-scan';
 import { adoptedFlags, countDiagnostics } from './strict-plus';
 import { decodePng, diffPng, encodePng, evaluateVisual } from './visual-regression';
 import { evaluateGuard } from './worktree-guard';
@@ -221,6 +222,27 @@ check(
   'boundaries: dynamic server import fails',
   checkFile('src/hooks/x.ts', "const m = await import('@/server/auth');").length === 1,
 );
+
+// Secret scan (autonomy item 11): fake tokens assembled at runtime so
+// this file passes its own gate; findings never carry the value.
+{
+  const token = ['gh', 'p_', 'A1b2C3d4'.repeat(5)].join('');
+  const findings = scanText('src/x.ts', `const t = '${token}';`);
+  check(
+    'secret-scan flags provider token, redacted',
+    findings.some((f) => f.rule === 'github-token') && !JSON.stringify(findings).includes(token),
+  );
+  check(
+    'secret-scan passes placeholders + env refs',
+    scanText('a.ts', "apiKey: 'your-api-key-here-1234'").length === 0 &&
+      scanText('a.ts', 'password: process.env.PASSWORD').length === 0,
+  );
+  check(
+    'secret-scan flags tracked env, allows example',
+    credentialFilenameRule('.env') === 'tracked-env-file' &&
+      credentialFilenameRule('.env.example') === null,
+  );
+}
 
 if (failures) {
   console.log(`autonomy-smoke: ${failures} failure(s)`);

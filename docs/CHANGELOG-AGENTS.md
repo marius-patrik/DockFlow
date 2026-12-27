@@ -4740,3 +4740,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   (202 ok; slice-26 world/light smoke check fails on the slice-27
   base too, pre-existing). Compound parity boxes stay unchecked
   (715 open), §10 annotated.
+- 2026-12-27: Autonomy secret-scan gate (plan item 11):
+  `scripts/secret-scan.ts` in verify (tracked files) +
+  `--history` pre-push sweep over all reachable blobs and commit
+  messages; redacted findings (rule/path/line/fingerprint),
+  shrink-only `secret-scan-baseline.json` (1 entry: e2e
+  test-account password). History sweep clean: 11,867 blobs,
+  0 findings, ahead of the public DockFlow push.

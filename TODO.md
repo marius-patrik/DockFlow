@@ -50,7 +50,8 @@ in one section, in priority order.
       merge-pending; rail-overflow-menu + zoom-level also pending)
 - [ ] **2e** UX phase 53 (phases 49–51 built merge-pending, 52 merged)
 - [ ] **2f** Code-quality next split (github-wiki built merge-pending)
-- [ ] **2g** Autonomy next slice (`docs/plans/autonomy.md`)
+- [ ] **2g** Autonomy next slice (`docs/plans/autonomy.md`;
+      secret-scan gate merged, history sweep clean)
 - [ ] **2h** Integration verify 5 (`agent/integration-verify-5`)
 - [ ] **2i** Merge-backlog lander (land unmerged branches serially)
 - [ ] **2j** Strict exact-optional slice 8 (slice 7 built: 347 diagnostics,
@@ -101,7 +102,7 @@ programmes.
 - [ ] **3o** Code quality: god-file splits remaining — `github.ts`,
       `image-core.ts` (max-file-lines ratchet), `App.tsx` panel
       extraction; one-function-per-file everywhere
-- [ ] **3p** Autonomy: visual regression, Stryker/fast-check/type-aware lint
+- [ ] **3p** Autonomy: Stryker/fast-check/type-aware lint
       (Patrik dependency picks), CI activation on first GitHub push
 - [ ] **3q** Strict-plus: exact-optional mass → adopt flag; then
       `noUncheckedIndexedAccess` baseline 13,286
