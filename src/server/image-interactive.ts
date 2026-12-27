@@ -26,8 +26,8 @@ import {
   planAutosave,
   presenceSnapshot,
   progressiveTileOrder,
-  recoveryPlan,
   REGISTERED_AXES,
+  recoveryPlan,
   resolveColourGlyph,
   samplingMaskGrid,
   samplingWeightAt,
@@ -38,9 +38,11 @@ import {
 import { compositeRaw, type ImageDocument } from './image-core';
 
 const pngOf = async (data: Buffer, width: number, height: number) =>
-  (await sharp(data, { raw: { width, height, channels: 4 } }).png().toBuffer()).toString(
-    'base64',
-  );
+  (
+    await sharp(data, { raw: { width, height, channels: 4 } })
+      .png()
+      .toBuffer()
+  ).toString('base64');
 
 /** Composite downscaled to at most 160px wide for simulation. */
 async function smallComposite(doc: ImageDocument) {
@@ -140,13 +142,15 @@ export async function interactiveReport(doc: ImageDocument) {
 
 interface Probe {
   id: string;
+  title: string;
   pass: boolean;
   evidence: string;
 }
 
 export function verifyInteractive(): { passed: number; total: number; results: Probe[] } {
   const results: Probe[] = [];
-  const add = (id: string, pass: boolean, evidence: string) => results.push({ id, pass, evidence });
+  const add = (id: string, pass: boolean, evidence: string) =>
+    results.push({ id, title: id, pass, evidence });
 
   const clamped = clampAxisValues(REGISTERED_AXES, { wght: 2000, bogus: 1 });
   const mid = interpolateInstance(REGISTERED_AXES, { wght: 100 }, { wght: 900 }, 0.5);
@@ -185,9 +189,7 @@ export function verifyInteractive(): { passed: number; total: number; results: P
   );
   add(
     'mixer-brush',
-    stroke.deposited[0]!.r > 0 &&
-      stroke.reservoir.colour.b > 0 &&
-      cleanBrush().load === 0,
+    stroke.deposited[0]!.r > 0 && stroke.reservoir.colour.b > 0 && cleanBrush().load === 0,
     `reservoir picked up canvas blue (b=${stroke.reservoir.colour.b}), load ${stroke.reservoir.load.toFixed(2)}`,
   );
 
@@ -228,10 +230,9 @@ export function verifyInteractive(): { passed: number; total: number; results: P
     ],
     now,
   );
-  const followed = followReducer(
-    followReducer({ mode: 'off' }, { kind: 'follow', peerId: 'a' }),
-    { kind: 'local-edit' },
-  );
+  const followed = followReducer(followReducer({ mode: 'off' }, { kind: 'follow', peerId: 'a' }), {
+    kind: 'local-edit',
+  });
   add(
     'co-edit-presence',
     presence.locks['layer-1'] === 'Annie' &&
@@ -282,12 +283,20 @@ export function verifyInteractive(): { passed: number; total: number; results: P
   );
 
   const focus = focusOrderPlan(
-    [{ id: 'name' }, { id: 'disabled', disabled: true }, { id: 'ok' }, { id: 'hidden', hidden: true }],
+    [
+      { id: 'name' },
+      { id: 'disabled', disabled: true },
+      { id: 'ok' },
+      { id: 'hidden', hidden: true },
+    ],
     'ok',
   );
   add(
     'dialog-focus-order',
-    focus.order.join(',') === 'name,ok' && focus.initial === 'ok' && focus.trap && focus.returnFocus,
+    focus.order.join(',') === 'name,ok' &&
+      focus.initial === 'ok' &&
+      focus.trap &&
+      focus.returnFocus,
     `order ${focus.order.join(' → ')}, initial ${focus.initial}`,
   );
 
@@ -319,7 +328,7 @@ export function verifyInteractive(): { passed: number; total: number; results: P
   return {
     passed: results.filter((result) => result.pass).length,
     total: results.length,
-    results: results.map((result) => ({ ...result, title: titles.get(result.id) ?? result.id })) as Probe[],
+    results: results.map((result) => ({ ...result, title: titles.get(result.id) ?? result.id })),
   };
 }
 

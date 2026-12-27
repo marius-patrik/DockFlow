@@ -141,11 +141,7 @@ export const INTERACTIVE_CASES: InteractiveCase[] = [
   },
 ];
 
-const fold = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function searchInteractiveCases(query: string): InteractiveCase[] {
   const needle = fold(query.trim());

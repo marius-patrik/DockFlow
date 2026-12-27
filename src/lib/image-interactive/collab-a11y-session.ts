@@ -6,8 +6,7 @@
  */
 import type { Rect } from '../image-detail';
 
-const clamp01 = (value: number) =>
-  Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
+const clamp01 = (value: number) => Math.min(1, Math.max(0, Number.isFinite(value) ? value : 0));
 
 // --- Presence ---------------------------------------------------------
 
@@ -44,9 +43,7 @@ export function presenceSnapshot(peers: PresencePeer[], now: number): PresenceSn
 }
 
 export type FollowState =
-  | { mode: 'off' }
-  | { mode: 'following'; peerId: string }
-  | { mode: 'detached'; peerId: string };
+  { mode: 'off' } | { mode: 'following'; peerId: string } | { mode: 'detached'; peerId: string };
 
 export type FollowEvent =
   | { kind: 'follow'; peerId: string }
@@ -122,8 +119,16 @@ const TEMPLATES: Record<AnnouncementKind, Record<'en' | 'cs' | 'sk', string>> = 
     cs: 'Vrstva {name}, {index} z {total}',
     sk: 'Vrstva {name}, {index} z {total}',
   },
-  slider: { en: '{name} {value} percent', cs: '{name} {value} procent', sk: '{name} {value} percent' },
-  dialog: { en: '{name} dialog, {total} controls', cs: 'Dialog {name}, {total} prvků', sk: 'Dialóg {name}, {total} prvkov' },
+  slider: {
+    en: '{name} {value} percent',
+    cs: '{name} {value} procent',
+    sk: '{name} {value} percent',
+  },
+  dialog: {
+    en: '{name} dialog, {total} controls',
+    cs: 'Dialog {name}, {total} prvků',
+    sk: 'Dialóg {name}, {total} prvkov',
+  },
 };
 
 export function announce(
@@ -156,7 +161,11 @@ export const KEYBOARD_TASK_SCRIPT: KeyboardStep[] = [
 
 export function validateKeyboardScript(steps: KeyboardStep[]) {
   const pointerOnly = steps.filter((step) => step.pointerOnly || !step.keys.trim());
-  return { ok: pointerOnly.length === 0, steps: steps.length, pointerOnly: pointerOnly.map((s) => s.id) };
+  return {
+    ok: pointerOnly.length === 0,
+    steps: steps.length,
+    pointerOnly: pointerOnly.map((s) => s.id),
+  };
 }
 
 export interface FocusElement {
