@@ -304,6 +304,20 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   untouched. Behaviour identical (mechanical extraction; new barrel
   unit tests 5/5).
 
+- [x] `src/server/video.ts` (1788 → 29) split one function per file into
+  `src/server/video/` (constants/types/session state, ladder, filter
+  chain/graph, audio delay, bitmap-subtitle check, command runner
+  renamed `runVideoCommand`, frame-rate parser, ffprobe, capabilities
+  input, pipeline decision, selected audio, ffmpeg args, segment
+  cache, snapshot types/burn filter/filter args/dimensions/frame/
+  save/take, frame extraction, storyboard, public session, source
+  resolution, session open, router inputs, router, HTTP handler);
+  original path is a migration barrel re-exporting the same public
+  API, importers untouched, procedure names/order identical (157).
+  Behaviour identical (mechanical extraction; new helper unit
+  tests 4/4). `filesOver800Lines`/`filesOver1200Lines` each drop
+  by one.
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |

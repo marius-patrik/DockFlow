@@ -4581,3 +4581,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   placeholders/aria/empty states. Hardcoded-chrome audit leaves only
   proper nouns, closing the i18n parity box. Parity 171/176 (other
   5 open boxes have no GitHub API).
+
+- 2026-12-27: Code-quality split `src/server/video.ts` (1788 → 29-line
+  barrel) one function per file into `src/server/video/` (31 files:
+  probe/pipeline/segments/snapshots/storyboard/session/router/HTTP
+  handler; `run` renamed `runVideoCommand`). Public API and 157
+  procedure names/order identical to main (diffed live); new helper
+  unit tests 4/4; Biome error-level clean on touched files.
