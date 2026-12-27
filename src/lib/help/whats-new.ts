@@ -1,7 +1,14 @@
+export type WhatsNewTarget =
+  | { kind: 'panel'; panelId: string }
+  | { kind: 'settings'; sectionId: string; fieldKey: string }
+  | { kind: 'help'; section: string };
+
 export interface WhatsNewEntry {
   date: string;
   title: string;
   surface: string;
+  /** Deep link to the changed surface (UX phase 18); absent = no openable home. */
+  target?: WhatsNewTarget;
 }
 
 /** Newest first. Each entry names the surface it changed (§16 P1). */
@@ -9,8 +16,97 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Windows now minimise with an effect: scale shrinks into the dock or taskbar icon, genie squeezes in macOS-style, or none for instant — restore plays it in reverse, and reduced motion always wins',
+    surface: 'Settings → Appearance',
+    target: {
+      kind: 'settings',
+      sectionId: 'appearance',
+      fieldKey: 'appearance.windowMinimizeEffect',
+    },
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Agent guidance is now split per area (server, components, lib, panels, scripts, tests, profiles) so each change loads only the rules for the code it touches',
+    surface: 'Autonomy',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB schematic graphics: add text, text boxes, shapes, images and tables to a schematic, set paper size, orientation, margins and title block, follow hyperlinks into the Browser panel, and plot the schematic to PDF, SVG, DXF, HPGL or PostScript in colour or black-and-white',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Proper desktop windows: tiling layouts (columns, rows, grid, main + stack, spiral, monocle), floating windows with snap-to-edge preview, always-on-top, picture-in-picture and minimize, workspaces you can move windows between, and a window overview — all from the command palette or keyboard',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD import: open STEP/IGES solids, DXF/SVG sketches and STL/OBJ/PLY/3MF mesh bodies as editable base features (unit detection, healing, import as body/component/new design), insert a linked component from another design, or drop in an ISO standard part (screws, bolts, nuts, washers, dowel pins) generated as editable features',
+    surface: 'CAD → Import',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Image detail checks: colour table extracted from your image with hue/luminance/popularity sorting and .act export, HDR histogram with exposure readout, colour-blind and duotone proof previews, layer bounds with off-canvas flags, and 20 verified detail checks covering type, shapes, proof presets and more',
+    surface: 'Image → Detail checks',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Repository settings and admin in Repository now follow the app language (English, Czech, Slovak), including general settings, collaborators, rulesets, webhooks, Actions secrets, environments, deploy keys, Pages, moderation and the danger zone',
+    surface: 'Repository → Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB board sync: Update PCB from schematic now shows a change report first (added, removed, changed, warnings) with match-by-reference or UUID-path, reassign-footprints and delete-extra options; back-annotate reference/value/footprint changes to the schematic, and cross-probe between symbol and footprint both ways',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Small forms explain themselves: an invalid OTP URI in Keychain, creating a Document style with no name or no selection, and posting an empty Document comment now show a named error and focus the field instead of silently doing nothing',
+    surface: 'Keychain / Document',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Import theme files from other platforms: Windows .theme files, Windows Terminal colour schemes and iTerm2 .itermcolors join VS Code themes — each becomes an editable colour profile',
+    surface: 'Settings → Profiles',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Image print & prepress: proof, separation and overprint previews with ink-limit and rich-black readout, halftone screening (frequency/angle/dot shape), trap preview, and PDF/X export with output intent, crop/registration marks, spot plates and a validation report',
+    surface: 'Image → Print & prepress',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'GitHub Projects in Repository now follow the app language (English, Czech, Slovak), including the project list, board/table/roadmap views, fields, workflows and status updates',
     surface: 'Repository → Projects',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB annotation & ERC: annotate the whole hierarchy by first-free or by-sheet numbering with a preview, rename references with duplicate detection, click ERC markers to locate them, exclude markers with a comment, tune rule severities and the pin-conflict matrix, with live ERC from the server as you edit',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector gradients go deep: draggable stops with midpoint diamonds, on-canvas annotator with the Gradient tool (G), radial focal point, freeform point/line gradients with spread, gradient mesh with the Mesh tool (U) and expand/release, stroke gradients within/along/across, dither, and global/spot stops with tint',
+    surface: 'Vector → Appearance / Gradient',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'UI zoom now spans 50-200% (was 80-150%): the Settings slider and the zoom shortcuts step through 50, 67, 75, 80, 90, 100, 110, 125, 150, 175 and 200 percent, scaling the whole interface independent of browser zoom',
+    surface: 'Settings → Appearance / View zoom commands',
   },
   {
     date: '2026-12-27',
@@ -27,6 +123,30 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Rename, branch-from-issue and create-pull-request dialogs now label their fields and explain an empty name or title (and a base branch equal to the head) instead of a silently disabled button',
+    surface: 'Chat / Repository / Source Control',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video now speaks VLC hotkeys: Space/S/F, arrow jumps (short, medium, long), volume and rate keys, aspect/crop/fit/zoom cycles, subtitle and audio track cycling with delay keys, Ctrl+T go-to-time, Ctrl+B bookmark, Ctrl+L A-B loop, Shift+S snapshot, Shift+R record and 0-9 percent seek — all rebindable in Settings, listed with conflict checks in the new Hotkeys section',
+    surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Video interface is yours to arrange: normal/minimal/fullscreen-controller view modes, toolbar control order and visibility, playlist columns with widths, docked sidebar sections, a codec/buffer/rate status line, and reduced-motion, high-contrast and colour-blind-safe options in the new Interface section',
+    surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Panel alignment and preferred colour themes: inset the bottom/top panel to center, left or right, and name a profile for dark and light so auto-detect colour scheme switches theme with your OS',
+    surface: 'Settings → Layout / secondary panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Account control size is themeable: avatar size and shape, name and email text, row height and chevron are theme variables (macOS and ChatGPT get circular avatars, VS Code a tighter row)',
     surface: 'Settings → Theme / sidebar footer',
   },
@@ -39,8 +159,32 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector, Image and 3D number fields keep their value while retyping: stroke width, font size, new-document and resize dimensions and object position/rotation/scale clear without committing, Esc undoes and decimal commas parse',
+    surface: 'Vector / Image / 3D Model',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Code files, branches, tags and commits in Repository now follow the app language (English, Czech, Slovak), including blame/history, branch protection and revert/cherry-pick',
     surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB schematic hierarchy: place hierarchical sheets with pins, enter and leave subsheets by double-click or breadcrumb, create a sheet from the selection, sync sheet pins from hierarchical labels, and see intersheet references and hierarchy issues in the new Hierarchy section',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Workbench chrome settings: native title bar style, editor tabs multiple/single/none, editor actions in the title bar only or hidden, product icon theme override, and walkthroughs on first run on/off',
+    surface: 'Settings → Layout / Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model shader node groups: group nodes into reusable data-blocks with typed inputs/outputs, defaults and tooltips, nest them, ungroup or make single user, and export/import them as JSON assets (append or link)',
+    surface: '3D Model sidebar → Material → Node groups',
   },
   {
     date: '2026-12-27',
@@ -59,6 +203,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document Draw: drawing canvas with ballpoint/pencil/highlighter/brush pens and a custom pen set, stroke/point/segment erasers, lasso select, ruler, ink replay, Ink to Shape, and server-side Ink to Math/Text recognition',
     surface: 'Document → Insert → Drawing canvas',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'More number fields keep their value while retyping: document style sizes, page-number start, zoom and margins, repository wait timer and required reviews, shell-layout geometry, search context lines and 3D edit/UV/bake/shader fields — Esc undoes, decimal commas parse, typed units convert',
+    surface: 'Document, Repository, shell edit, Search, 3D Model',
   },
   {
     date: '2026-12-27',
@@ -123,6 +273,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Explorer tree rows are fully themeable: row height (follows density), font size, radius, gap and indent-guide colour/width/offset are theme variables, and the VS Code profile gets its 22px square rows and guide stroke',
+    surface: 'Explorer',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Codespaces, Copilot seats and the GitHub connect dialog in Repository now follow the app language (English, Czech, Slovak), including the one-time device code steps',
     surface: 'Repository',
   },
@@ -136,6 +292,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Editor syntax colours are fully themeable: constants, properties, parameters, namespaces, decorators, regexps and 16 more token kinds each have their own theme variable, and the VS Code profile matches Dark/Light Modern token colours exactly',
+    surface: 'Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Editor breadcrumb bar is themeable: height, font, colours, separator and hover follow the theme; VS Code profile matches its 22px bar',
     surface: 'Code editor',
   },
   {
@@ -143,6 +305,30 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Vector appearance is now one stack: drag fills, strokes and effects into order (Alt-drag duplicates, keyboard works too), target object/group/layer, and graphic styles link, redefine, search and travel as libraries',
     surface: 'Vector → Appearance / Styles',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music and Video number fields behave like numeric settings: clear safely without committing a fallback, Esc undoes, decimal commas parse, typed units convert (2s in a delay field, 1GB in the offline cap)',
+    surface: 'Music / Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB and Image number fields behave like numeric settings: clear safely without committing 0 or a fallback, Esc undoes, decimal commas parse, arrows step',
+    surface: 'PCB / Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document Insert gains Symbols (font/subset/search/recently used, AutoCorrect assignment), Special characters, Emoji, and Equations — gallery, Alt+= linear editor with preview, and draw-a-symbol ink recognition',
+    surface: 'Document → Insert',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD collaboration: share a design by email with view/comment/edit/admin roles or an expiring, password or public link; see who is in the design, pin comments with markup to faces, edges and components, check the design out for exclusive editing, and queue offline edits that sync with conflicts surfaced',
+    surface: 'CAD → Collaboration',
   },
   {
     date: '2026-12-27',
@@ -207,6 +393,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Text boxes, Quick Parts, WordArt, drop caps, signature lines, date & time and embedded objects in Document: galleries, draw-to-size and linked text boxes, Building Blocks Organizer, WordArt transforms, sign-by-typing',
+    surface: 'Document → Insert → Text box',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'The Actions tab in Repository now follows the app language (English, Czech, Slovak), including workflow runs, logs, caches and billing minutes',
     surface: 'Repository',
   },
@@ -221,6 +413,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'CAD number fields behave like numeric settings: clear safely, Esc undoes, decimal commas parse, values clamp and format on blur',
     surface: 'CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      '3D Model inspector number fields behave like numeric settings: clear safely, Esc undoes, values format on blur',
+    surface: '3D Model',
   },
   {
     date: '2026-12-27',
@@ -256,6 +454,24 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Form spacing is themeable: input, textarea and select padding plus label/field/group gaps are theme variables (VS Code profile ships tighter forms)',
+    surface: 'Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Theme editor: structured controls for shadows, fonts and keywords, plus where each variable is used',
+    surface: 'Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Window backdrop tint follows your accent (mica) and the sidebar gets its own material (vibrancy), both as theme variables',
+    surface: 'Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Concentric corners: dock buttons and the omnibar badge/submit disc now derive their radius from the surface around them, so squarer profiles stay square all the way in',
     surface: 'Settings → Theme',
   },
   {
@@ -263,6 +479,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'CAD documents & projects: templates (direct modelling, sheet metal, drawing, manufacturing, electronics), searchable library with pinned/recent/trash, properties, document units, autosave recovery',
     surface: 'CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Editor settings: default file encoding, hot-exit draft restore, watcher exclude globs, and optional current-line git blame annotation',
+    surface: 'Code / Settings → Workspace',
   },
   {
     date: '2026-12-27',
@@ -304,6 +526,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Charts in Document: 26 chart types with an embedded data grid, elements, Quick Layouts, axis/series formatting, filters and linked-data refresh',
     surface: 'Document → Insert → Chart',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'VS Code settings: file associations for editor language, Explorer file nesting (compiled output under its source), git autofetch',
+    surface: 'Settings → Workspace',
   },
   {
     date: '2026-12-27',
@@ -370,6 +598,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Repository speaks Czech and Slovak: panel navigation, repository list, repo tabs and comments follow the app language',
     surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Preview tab labels are themeable: font style, weight, colour and opacity vars (set font style normal to remove the italic slant)',
+    surface: 'Settings \u2192 Theme',
   },
   {
     date: '2026-12-27',
@@ -514,6 +748,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Live dock and activity-bar preview in Settings — placement, size, magnification and labels as you change them',
+    surface: 'Settings → Pinned panels',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Optional sound cues for notifications — success rises, errors fall, quiet hours stay silent',
     surface: 'Settings → General',
   },
@@ -572,8 +812,37 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
+    title:
+      'Advanced surfaces introduce themselves: shell layout, theme stack and context-menu editors explain what they do on first open',
+    surface: 'Settings → Profiles / Context menu, shell layout edit',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Settings search speaks your words: try "dark", "taskbar" or "tmavý"',
+    surface: 'Settings search',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Density per surface (chrome, lists, forms, chat) and a touch mode with 44px targets in Settings',
+    surface: 'Settings → Appearance',
+  },
+  {
+    date: '2026-12-27',
+    title: 'First-use coach marks point out the omnibar, toolbar, pinned apps and context menus',
+    surface: 'Shell',
+  },
+  {
+    date: '2026-12-27',
+    title: "What's new entries now open the changed surface directly",
+    surface: "Help → What's new",
+    target: { kind: 'help', section: 'whats-new' },
+  },
+  {
+    date: '2026-12-27',
     title: 'Colour-blind-safe accent presets and a minimum UI font size in Settings',
     surface: 'Settings → Appearance',
+    target: { kind: 'settings', sectionId: 'appearance', fieldKey: 'appearance.accentPreset' },
   },
   {
     date: '2026-12-27',
@@ -585,6 +854,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Czech and Slovak are complete again — every string checked in all three languages',
     surface: 'Language',
+    target: { kind: 'settings', sectionId: 'general', fieldKey: 'general.language' },
   },
   {
     date: '2026-12-27',
@@ -622,16 +892,19 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'UI zoom 80-150% in Settings, on its own shortcuts',
     surface: 'Settings → Appearance',
+    target: { kind: 'settings', sectionId: 'appearance', fieldKey: 'appearance.uiScale' },
   },
   {
     date: '2026-12-27',
     title: 'Contextual help: a ? on Keychain, Database, Diagram and Settings explains the surface',
     surface: 'Toolbar',
+    target: { kind: 'help', section: 'context' },
   },
   {
     date: '2026-12-27',
     title: 'Help centre: guided tour, setup checklist, diagnostics report',
     surface: 'Help menu',
+    target: { kind: 'help', section: 'tour' },
   },
   {
     date: '2026-12-27',
@@ -642,21 +915,39 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Language servers in the editor and for agents',
     surface: 'Code panel',
+    target: { kind: 'panel', panelId: 'editor' },
   },
   {
     date: '2026-12-27',
     title: 'Profiles keep their own settings; VS Code, macOS, Windows, ChatGPT looks',
     surface: 'Settings → Profiles',
+    target: { kind: 'panel', panelId: 'settings' },
   },
   {
     date: '2026-12-27',
     title: 'Keyboard shortcut cheat sheet and offline banner',
     surface: 'Help menu',
+    target: { kind: 'help', section: 'tour' },
   },
   {
     date: '2026-12-27',
     title:
       'PCB symbols: chooser with favourites, multi-unit parts, De Morgan bodies, properties dialog',
     surface: 'PCB panel',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Repository fully localised EN/CS/SK, including repo home, profile and create dialogs',
+    surface: 'Repository panel',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Canonical TODO list: active work, backlog, decisions, done',
+    surface: 'TODO.md',
+  },
+  {
+    date: '2026-12-27',
+    title: 'TODO list lettered sections with stable item IDs (A1, B3…)',
+    surface: 'TODO.md',
   },
 ];

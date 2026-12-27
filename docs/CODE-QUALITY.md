@@ -214,6 +214,95 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   the same public API, importers untouched. Behaviour identical
   (mechanical extraction; new helper unit tests 4/4 incl.
   value/formula/merge/style round-trip; sheet smoke all ok).
+- [x] `src/server/acp.ts` split (926 → 36): one function per file into
+  `src/server/acp/` (presets, constants/types/state, client-app builder
+  with fs/terminal handlers, local/remote terminal creation, session
+  lifecycle, SSE response, tRPC router); original path is a migration
+  barrel. Behaviour identical (mock-agent session start/prompt/
+  permission/done/stop verified live; scoped tsc clean; Biome clean
+  apart from pre-existing PATH/HOME naming warnings).
+- [x] `src/panels/SlidePanel.tsx` split (1118 → 640): omnibar/toolbar
+  contributions hook, keyboard-shortcut hook, slide canvas (with footer)
+  and thumbnail extracted to `src/components/slide/*`
+  (`use-slide-contributions.ts`, `use-slide-keybindings.ts`,
+  `SlideCanvas.tsx`, `SlideThumbnail.tsx`), local-deck load/persist one
+  function per file (`load-local-slide-deck.ts`, `persist-slide-deck.ts`).
+  Behaviour identical (mechanical extraction; Biome clean on touched
+  files apart from pre-existing length/complexity warnings; panel bundles
+  with real imports).
+- [x] `src/panels/DiagramVisualEditor.tsx` contributions extraction
+  (1170 → 926): target-aware context actions, toolbar-focus target and
+  Edit/View/status contributions moved verbatim to
+  `components/diagram/use-diagram-contributions.ts`; `absolutePosition`
+  and `isTypingTarget` one function per file (unit-tested); missing
+  `NodeData`/`EdgeData`/`EditorContextValue`/`marker`/`dashArray`
+  imports restored. Behaviour identical (mechanical extraction).
+- [x] `src/server/files.ts` (688 -> 15) split one function per file
+  into `src/server/files/` (constants, ignored-name, fs-error mapping,
+  language detection, input schemas, ripgrep runner/exclusions/option
+  args, workspace search, mutable-path guard) with procedure groups in
+  original order (inspection/mutation/search); original path is a
+  migration barrel, importers untouched, procedure names/order
+  identical (10). Helpers renamed descriptively (`ripgrepExclusions`,
+  `ripgrepOptionArgs`, `assertMutablePath`). Behaviour identical
+  (mechanical extraction; new helper unit tests 6/6).
+- [x] Leaf lib `src/lib/keychain-vault.ts` (426 → 18) split
+  one function per file into `src/lib/keychain-vault/` (vault state
+  types, `use-vault-store`, `use-keychain-search`, imported-item type +
+  `build-imported-item` defaults, Bitwarden item type + parser, CSV
+  parser/columns/import, import dispatch, `csv-cell`,
+  `to-plaintext-csv`); original path is a migration barrel re-exporting
+  the same public API, importers untouched. Behaviour identical
+  (mechanical extraction, verbatim-body check; new barrel unit tests
+  6/6 covering store epoch/lock zeroing and import/export parsers).
+
+
+- [x] `src/server/chat.ts` (386) split one function per file into
+  `src/server/chat/` (LiteLLM base URL/headers, gateway models fetch,
+  chat request handler, conversation kind/serialize/owned/touch,
+  first-text/auto-title helpers renamed descriptively, input schemas)
+  with conversation/message procedure groups in original order;
+  original path is a migration barrel re-exporting the same public
+  API, importers untouched, procedure names/order identical (8).
+  Behaviour identical (mechanical extraction; new helper unit
+  tests 5/5).
+- [x] `src/server/keychain.ts` (313 → 9) split one function per
+  file into `src/server/keychain/` (input schemas, vault/item
+  serialisers, vault lookup renamed `findOwnVault`, HIBP rate
+  limit, and vault/item/HIBP procedure groups in original order
+  composed by `keychain-router.ts`); original path is a migration
+  barrel re-exporting the same public API, importers untouched,
+  procedure names/order identical (13). Behaviour identical
+  (mechanical extraction; new helper unit tests 4/4).
+
+- [x] `src/server/image-merge.ts` (426 → 16) split one function per
+  file into `src/server/image-merge/` (`align-shift`, `hdr-options`
+  type, `merge-hdr-layers`, `photomerge-layers`, `focus-stack-layers`,
+  `stack-statistics-layers`, `import-raw-image`); original path is a
+  migration barrel re-exporting the same public API, importers
+  untouched. Behaviour identical (mechanical extraction; new helper
+  unit tests 4/4 incl. HDR/collage/focus/statistics PNGs and RAW
+  open/refusal through the barrel).
+
+- [x] `src/server/github-threads.ts` (615 → 12) split one function per
+  file into `src/server/github-threads/` (input schemas, label/
+  milestone/reaction/thread-ref mappers, and label/assignee/
+  milestone/comment-reaction/thread-state/pull-request procedure
+  groups in original order composed by
+  `github-threads-procedures.ts`); original path is a migration
+  barrel re-exporting the same public API, importers untouched,
+  procedure names/order identical (24). Behaviour identical
+  (mechanical extraction; new helper unit tests 3/3; github smoke
+  62/62 with the slice-6 wiring check reading the group files).
+
+- [x] Leaf lib `src/lib/browser-engine.ts` (372 -> 25) split one function
+  per file into `src/lib/browser-engine/` (config/state/storage keys,
+  engine error + factory renamed `makeBrowserEngineError`, SW
+  post/probe/wait helpers, config/cookie/ensure/clear, tab/session
+  record/forget, Dockview lookup + open-tab, frame URL); original path
+  is a migration barrel re-exporting the same public API, importers
+  untouched. Behaviour identical (mechanical extraction; new barrel
+  unit tests 5/5).
 
 ## Worst offenders (multi-function / oversized)
 
@@ -222,7 +311,7 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
 | `src/lib/layout.ts` | 1430 | 54 | Phase 2 started: panel registry extracted to `layout/panel-registry.ts` (407). Next: `open-panel.ts`, `float-group.ts`, `secondary-panel.ts`, … one function per file. |
 | `src/panels/DiagramVisualEditor.tsx` | 2089 | 1 | Extract node/edge components, palette, inspector. |
 | `src/panels/DatabasePanel.tsx` | 2410 | 1 | Extract grid/toolbar/dialogs into `components/database/*`, hooks into `hooks/*`. |
-| `src/panels/DiagramVisualEditor.tsx` | 1170 | 1 | Node/edge/palette/inspector extracted to `components/diagram/*` (2026-12-27, was 2228). Next: extract context-actions/toolbar hooks from the inner component. |
+| `src/panels/DiagramVisualEditor.tsx` | 926 | 1 | Node/edge/palette/inspector + contributions hook extracted to `components/diagram/*` (2026-12-27, was 2228). Next: extract history/clipboard/grouping hooks from the inner component. |
 | `src/panels/PdfPanel.tsx` | 1863 | 3 | Merge into Document panel components; extract annotation layer. |
 | `src/panels/DocumentPanel.tsx` | 1739 | 2 | Extract modes (wysiwyg/source/pdf) into `components/document/*`. |
 | `src/lib/theme.ts` | 778 | 10 | Registry exception for variables; split apply/parse/presets functions out. |
@@ -244,19 +333,33 @@ consider raising to error.
 ## Refactor order
 
 1. Leaf libs with few importers (`color/`, `browser-url/`,
-   `keychain-otp/`, `keychain-passkey/` done; `document-pdf.ts` no longer exists) —
+   `keychain-otp/`, `keychain-passkey/`, `keychain-vault/` done;
+   `document-pdf.ts` no longer exists) —
    mechanical, low risk.
 2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`,
    `database.ts`, `tiptap-typst.ts`, `context-bus.ts`, `pdf.ts`,
    `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts` done; next
+   `database.ts`, `tiptap-typst.ts`, `files.ts` done; next
+   `database.ts`, `tiptap-typst.ts`, `chat.ts` done; next
+   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `keychain.ts` done; next
+   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `image-merge.ts` done; next
+   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`,
+   `github-threads.ts` done; next
    `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
    branches, split once those land) — server-processing rule makes
    these grow.
+1. Leaf libs with few importers (`color/` done; next `browser-url.ts`,
+   `keychain-otp.ts`, `document-pdf.ts`) — mechanical, low risk.
+2. Server splits (`db-drivers.ts`, `browser.ts`, `acp.ts` done; next `github.ts`,
+   `image-core.ts`, `music.ts`) — server-processing rule makes these grow.
 3. Panel component extraction, one panel per change, verified headlessly
    (Database, Diagram, Browser, Flow, Chat, Keychain, Settings,
    GlobalContextMenu done; Slide + Diagram context/toolbar hooks + ACP
    server split are built on unmerged branches; next untouched: App —
    touched by unmerged styling/UX branches, split once those land).
+   (Database, Diagram, Browser, Flow, Chat, Keychain, Slide done; next:
+   DiagramVisualEditor context/toolbar hooks).
+   (Database, Browser, Flow, Chat, Keychain, Diagram contributions done; Slide split on `agent/code-quality-next`; next: Diagram history/clipboard hooks).
 4. `layout.ts` last (most importers, actively changing).
 5. Raise Biome warn rules to error per rule as counts reach zero;
    add a verify check that no `utils/helpers/misc` file reappears.

@@ -14,6 +14,7 @@
     "appearance.mainCorners": "rounded",
     "appearance.floatingCorners": "rounded",
     "appearance.windowControls": "macos",
+    "appearance.toastPosition": "top-right",
     "general.omnibarLocation": "hidden",
     "general.secondaryPanelEnabled": false,
     "general.secondarySidebarEnabled": false,
@@ -145,6 +146,7 @@
     "general.pinnedDockSize": 48,
     "general.pinnedDockMagnification": true,
     "general.pinnedDockMagnificationScale": 1.6,
+    "general.pinnedDockAttention": "bounce",
     "general.pinnedDockAutoHide": false,
     "general.activityBarLabels": "never",
     "general.pinnedDockRunningIndicator": true,
@@ -152,6 +154,9 @@
     "general.pinnedDockSeparator": "both",
     "general.pinnedDockRecentsCount": 3,
     "general.pinnedDockShowRecents": true,
-    "general.pinnedHoverPreview": "preview"
+    "general.pinnedHoverPreview": "preview",
+    "appearance.windowMinimizeEffect": "genie",
+    "general.pinnedDockMinimizeIntoIcon": true,
+    "appearance.material": "vibrancy"
   }
 }

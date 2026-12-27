@@ -1,6 +1,21 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 24 implemented 2026-12-27 (§8 baking. Contract:
+Status: slice 25 implemented 2026-12-27 (§8 shader node groups.
+Contract: `docs/plans/blender-node-groups.md` — scene document
+`nodeGroups` data-blocks with typed interface (defaults/tooltips/
+panels/min-max), `group` instances resolved dynamically everywhere
+sockets validate/edit, recursive flattening
+(`expandShaderTree`) feeding the slice-22 evaluator so viewport/
+preview/glTF/baking consume groups unchanged, create-from-
+selection boundary-socket inference, ungroup/make-single-user/
+duplicate/delete-guard/purge/fake-user, interface edits rewriting
+instances + boundary links, group tree operators, JSON
+append/link assets with dependencies (linked groups refuse edits
+until make-local), Node groups section in Material properties.
+Procedures `blender.nodeGroups/nodeGroupExport/nodeGroupOperator`
+auto-MCP. Canvas drag-link editing + asset-browser thumbnails +
+external re-link remain. Verified unit tests 8/8 + blender-smoke
+all ok incl. MCP projection). Slice 24 implemented 2026-12-27 (§8 baking. Contract:
 `src/lib/blender/baking.ts` — 14 bake types (combined/diffuse/
 glossy/transmission/emission/environment/shadow/AO/normal/
 roughness/metallic/UV/position/vector displacement) rasterised

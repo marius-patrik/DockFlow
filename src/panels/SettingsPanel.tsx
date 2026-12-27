@@ -43,6 +43,9 @@ import {
 } from '@/lib/settings-save-queue';
 import { ALL_FIELDS, SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import { validateSettings } from '@/lib/settings-validation';
+import { matchesSectionQuery } from '@/lib/settings-search/matches-section-query';
+import { matchesSettingQuery } from '@/lib/settings-search/matches-setting-query';
+import { scoreSettingMatch } from '@/lib/settings-search/score-setting-match';
 import { findProfile, parseProfileState } from '@/lib/theme-stack';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -370,16 +373,11 @@ export function SettingsPanel() {
       SETTINGS_SCHEMA.sections
         .map((section) => ({
           ...section,
+          // Synonym-aware, diacritics-insensitive, multi-token (phase 16):
+          // "dark", "taskbar", "tmavý" find their setting.
           fields:
-            query &&
-            !section.title.toLowerCase().includes(query) &&
-            !(section.description ?? '').toLowerCase().includes(query)
-              ? section.fields.filter(
-                  (field) =>
-                    field.label.toLowerCase().includes(query) ||
-                    field.key.toLowerCase().includes(query) ||
-                    (field.description ?? '').toLowerCase().includes(query),
-                )
+            query && !matchesSectionQuery(section, query)
+              ? section.fields.filter((field) => matchesSettingQuery(field, section, query))
               : section.fields,
         }))
         .filter((section) => section.fields.length > 0),
@@ -448,7 +446,7 @@ export function SettingsPanel() {
           },
         }));
       const sections = SETTINGS_SCHEMA.sections
-        .filter((section) => matches(section.title))
+        .filter((section) => matchesSectionQuery(section, needle))
         .map((section) => ({
           id: `settings-section:${section.id}`,
           label: section.title,
@@ -460,35 +458,39 @@ export function SettingsPanel() {
             setTab('form');
           },
         }));
-      const fields = SETTINGS_SCHEMA.sections.flatMap((section) =>
-        section.fields
-          .filter(
-            (field) =>
-              matches(field.label) || matches(field.key) || matches(field.description ?? ''),
-          )
-          .map((field) => ({
-            id: `setting:${field.key}`,
-            label: field.label,
-            description: `${section.title} · ${field.key}`,
-            group: 'Settings',
-            onSelect: () => jumpToField(section.id, field.key),
+      const fields = SETTINGS_SCHEMA.sections
+        .flatMap((section) =>
+          section.fields.map((field) => ({
+            score: scoreSettingMatch(field, section, needle),
+            suggestion: {
+              id: `setting:${field.key}`,
+              label: field.label,
+              description: `${section.title} · ${field.key}`,
+              group: 'Settings',
+              onSelect: () => jumpToField(section.id, field.key),
+            },
           })),
-      );
+        )
+        .filter((entry) => entry.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map((entry) => entry.suggestion);
       return [...fields.slice(0, 10), ...sections, ...views].slice(0, 14);
     },
     onSubmit: (value) => {
       const needle = value.trim().toLowerCase();
       if (!needle) return;
-      for (const section of SETTINGS_SCHEMA.sections) {
-        const field = section.fields.find(
-          (entry) =>
-            entry.label.toLowerCase().includes(needle) || entry.key.toLowerCase().includes(needle),
-        );
-        if (field) {
-          jumpToField(section.id, field.key);
-          return;
-        }
-      }
+      // Enter jumps to the best-ranked synonym-aware match (phase 16).
+      const best = SETTINGS_SCHEMA.sections
+        .flatMap((section) =>
+          section.fields.map((field) => ({
+            section,
+            field,
+            score: scoreSettingMatch(field, section, needle),
+          })),
+        )
+        .filter((entry) => entry.score > 0)
+        .sort((a, b) => b.score - a.score)[0];
+      if (best) jumpToField(best.section.id, best.field.key);
     },
   });
 

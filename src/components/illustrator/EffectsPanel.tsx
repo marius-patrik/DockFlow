@@ -200,6 +200,7 @@ export function EffectsPanel({
   const selected = selection[0] ?? null;
   const effects = selected?.appearance.effects ?? [];
   const envelopeGroup = selected?.kind === 'group' && selected.envelope ? selected : null;
+  const envelope = envelopeGroup?.envelope ?? null;
   const blendGroup = selected?.kind === 'group' && selected.blend ? selected : null;
   const repeatGroup = selected?.kind === 'group' && selected.repeat ? selected : null;
   const ids = selection.map((node) => node.id);

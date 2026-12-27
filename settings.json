@@ -462,6 +462,68 @@
           ]
         },
         {
+          "key": "general.tilingLayout",
+          "label": "Tiling layout",
+          "description": "Desktop tiling layout applied to tiled windows (floating windows are peers and stay floating). Apply from the command palette: Tiling layout / Tile all panels / Cycle tiling layout.",
+          "type": "select",
+          "default": "grid",
+          "options": [
+            {
+              "label": "Columns",
+              "value": "columns"
+            },
+            {
+              "label": "Rows",
+              "value": "rows"
+            },
+            {
+              "label": "Grid",
+              "value": "grid"
+            },
+            {
+              "label": "Main + stack",
+              "value": "main-stack"
+            },
+            {
+              "label": "Spiral",
+              "value": "spiral"
+            },
+            {
+              "label": "Monocle",
+              "value": "monocle"
+            }
+          ]
+        },
+        {
+          "key": "general.windowGap",
+          "label": "Window gap",
+          "description": "Gap in pixels between tiled windows and snapped floating windows. 0 keeps the shell spacing token as the only separation.",
+          "type": "number",
+          "unit": "px",
+          "default": 0,
+          "min": 0,
+          "max": 64,
+          "step": 1
+        },
+        {
+          "key": "general.mainStackRatio",
+          "label": "Main window ratio",
+          "description": "Share of the width the main window takes in the Main + stack tiling layout, in percent.",
+          "type": "number",
+          "unit": "%",
+          "default": 55,
+          "min": 20,
+          "max": 80,
+          "step": 1
+        },
+        {
+          "key": "general.windowSnapEnabled",
+          "label": "Snap floating windows to edges",
+          "description": "Dragging a floating window to a screen edge or corner previews and snaps to a half, quarter or full screen. Keyboard snap commands work either way.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "general.secondaryPanelToggleLocation",
           "label": "Secondary panel toggle location",
           "description": "Where the secondary panel toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins and the button can be placed in any region.",
@@ -708,6 +770,25 @@
           "default": true
         },
         {
+          "key": "general.pinnedDockAttention",
+          "label": "Dock attention animation",
+          "description": "Animation a floating-dock icon plays when its app is launched from the dock: none, a macOS-style bounce, or a pulse. Height and duration come from the Motion theme variables.",
+          "type": "select",
+          "default": "none",
+          "options": [
+            { "label": "None", "value": "none" },
+            { "label": "Bounce", "value": "bounce" },
+            { "label": "Pulse", "value": "pulse" }
+          ]
+        },
+        {
+          "key": "general.pinnedDockMinimizeIntoIcon",
+          "label": "Minimise into dock icon",
+          "description": "When a window minimises, animate it into its button on the dock, taskbar, activity bar or pinned list. Off animates in place; panels without a pinned button always animate in place.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "general.pinnedDockMagnificationScale",
           "label": "Dock magnification scale",
           "description": "How large the icon under the pointer grows, as a multiple of the dock icon size (macOS magnification slider).",
@@ -719,11 +800,58 @@
           "step": 0.05
         },
         {
+          "key": "general.pinnedDockMagnificationFalloff",
+          "label": "Dock magnification falloff",
+          "description": "How far magnification spreads from the pointer, as a multiple of the dock icon size. Larger values lift more neighbours.",
+          "type": "number",
+          "default": 2.2,
+          "min": 0.5,
+          "max": 6,
+          "step": 0.1
+        },
+        {
           "key": "general.pinnedDockAutoHide",
           "label": "Dock auto-hide",
           "description": "Slide the floating dock off its edge until the pointer reaches that edge or it gains keyboard focus (macOS / Windows auto-hide).",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "general.pinnedDockAutoHideRevealDelay",
+          "label": "Dock auto-hide reveal delay",
+          "description": "Milliseconds the pointer must rest on the dock edge before an auto-hidden dock slides in. 0 reveals immediately; keyboard focus always reveals immediately.",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 2000,
+          "step": 50
+        },
+        {
+          "key": "general.pinnedDockAutoHideHideDelay",
+          "label": "Dock auto-hide hide delay",
+          "description": "Milliseconds after the pointer leaves before an auto-hidden dock slides away. 0 hides immediately.",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 2000,
+          "step": 50
+        },
+        {
+          "key": "general.railOverflow",
+          "label": "Rail overflow",
+          "description": "What pinned rails (activity bar, taskbar, floating dock) do when pinned apps exceed the available length: scroll keeps icon size and scrolls, shrink compresses buttons to fit.",
+          "type": "select",
+          "default": "scroll",
+          "options": [
+            {
+              "label": "Scroll",
+              "value": "scroll"
+            },
+            {
+              "label": "Shrink to fit",
+              "value": "shrink"
+            }
+          ]
         },
         {
           "key": "general.pinnedDockShowLabels",
@@ -1148,6 +1276,33 @@
           "default": true
         },
         {
+          "key": "workbench.panelAlignment",
+          "label": "Panel alignment",
+          "description": "Horizontal extent of the secondary panel at the bottom or top: justify spans the full width, center/left/right inset it to three quarters aligned accordingly.",
+          "type": "select",
+          "default": "justify",
+          "options": [
+            { "value": "justify", "label": "Justify (full width)" },
+            { "value": "center", "label": "Center" },
+            { "value": "left", "label": "Left" },
+            { "value": "right", "label": "Right" }
+          ]
+        },
+        {
+          "key": "workbench.preferredDarkColorTheme",
+          "label": "Preferred dark colour theme",
+          "description": "Profile id (for example vscode, dockflow, macos) activated when auto-detect colour scheme resolves dark. Empty keeps the active profile.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "workbench.preferredLightColorTheme",
+          "label": "Preferred light colour theme",
+          "description": "Profile id (for example vscode, dockflow, macos) activated when auto-detect colour scheme resolves light. Empty keeps the active profile.",
+          "type": "text",
+          "default": ""
+        },
+        {
           "key": "window.customTitleBarVisibility",
           "label": "Custom title bar visibility",
           "description": "Show the title bar always, never, or only when not fullscreen. Shell layout edit mode always shows it.",
@@ -1158,6 +1313,60 @@
             { "value": "never", "label": "Never" },
             { "value": "windowed", "label": "Windowed only" }
           ]
+        },
+        {
+          "key": "window.titleBarStyle",
+          "label": "Title bar style",
+          "description": "Custom title bar, or native (no custom bar; the window frame owns it). Shell layout edit mode always shows the custom bar.",
+          "type": "select",
+          "default": "custom",
+          "options": [
+            { "value": "custom", "label": "Custom" },
+            { "value": "native", "label": "Native" }
+          ]
+        },
+        {
+          "key": "workbench.editorShowTabs",
+          "label": "Editor tabs",
+          "description": "Show all tabs, only the active tab (pinned tabs stay), or no tab strip.",
+          "type": "select",
+          "default": "multiple",
+          "options": [
+            { "value": "multiple", "label": "Multiple" },
+            { "value": "single", "label": "Single (active only)" },
+            { "value": "none", "label": "None" }
+          ]
+        },
+        {
+          "key": "workbench.editorActionsLocation",
+          "label": "Editor actions location",
+          "description": "Where panel actions live: default (global toolbar with per-panel fallback), title bar only, or hidden.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            { "value": "default", "label": "Default" },
+            { "value": "titleBar", "label": "Title bar" },
+            { "value": "hidden", "label": "Hidden" }
+          ]
+        },
+        {
+          "key": "workbench.productIconTheme",
+          "label": "Product icon theme",
+          "description": "Product (UI) icon pack. Default follows the appearance UI icon pack; animated/static override it.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            { "value": "default", "label": "Default (follow UI icon pack)" },
+            { "value": "animated", "label": "Animated" },
+            { "value": "static", "label": "Static" }
+          ]
+        },
+        {
+          "key": "workbench.walkthroughsOpenOnInstall",
+          "label": "Walkthroughs on first run",
+          "description": "Show the onboarding profile picker and setup checklist in a fresh empty workspace.",
+          "type": "boolean",
+          "default": true
         }
       ]
     },
@@ -1232,6 +1441,65 @@
           ]
         },
         {
+          "key": "appearance.densityChrome",
+          "label": "Chrome density",
+          "description": "Density for the shell chrome only (bars, tabs, menus, sidebar). Inherit follows the global Density; an explicit choice overrides just this surface class.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
+          ]
+        },
+        {
+          "key": "appearance.densityLists",
+          "label": "Lists density",
+          "description": "Density for lists and tables only (row heights, list/table padding). Inherit follows the global Density.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
+          ]
+        },
+        {
+          "key": "appearance.densityForms",
+          "label": "Forms density",
+          "description": "Density for form controls only (control heights, padding, gaps, checkboxes). Inherit follows the global Density.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
+          ]
+        },
+        {
+          "key": "appearance.densityChat",
+          "label": "Chat density",
+          "description": "Density for chat surfaces only (conversation row height, message bubble padding). Inherit follows the global Density.",
+          "type": "select",
+          "default": "inherit",
+          "options": [
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
+          ]
+        },
+        {
+          "key": "appearance.touchMode",
+          "label": "Touch mode",
+          "description": "Larger touch targets (44px minimum, the --min-target-size theme variable) and wider shell spacing (the --touch-spacing-multiplier theme variable). Applies immediately.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "appearance.fontSize",
           "label": "UI font size",
           "description": "Base interface font size in pixels.",
@@ -1260,8 +1528,8 @@
           "type": "slider",
           "unit": "%",
           "default": 100,
-          "min": 80,
-          "max": 150,
+          "min": 50,
+          "max": 200,
           "step": 5
         },
         {
@@ -1307,6 +1575,31 @@
           ]
         },
         {
+          "key": "appearance.toastPosition",
+          "label": "Toast position",
+          "description": "Where toast notifications stack. Profiles ship their platform convention (macOS top right, Windows bottom right); width, radius and offset come from the Transient theme variables. Applies immediately.",
+          "type": "select",
+          "default": "bottom-right",
+          "options": [
+            { "label": "Bottom right", "value": "bottom-right" },
+            { "label": "Bottom left", "value": "bottom-left" },
+            { "label": "Bottom centre", "value": "bottom-centre" },
+            { "label": "Top right", "value": "top-right" },
+            { "label": "Top left", "value": "top-left" },
+            { "label": "Top centre", "value": "top-centre" }
+          ]
+        },
+        {
+          "key": "appearance.toastDuration",
+          "label": "Toast duration",
+          "description": "Seconds before a toast dismisses itself; hovering or focusing it pauses the timer. Applies to new toasts.",
+          "type": "slider",
+          "default": 6,
+          "min": 2,
+          "max": 30,
+          "step": 1
+        },
+        {
           "key": "appearance.dropTargetStyle",
           "label": "Drop target style",
           "description": "How a drop target is marked while dragging panels, tabs and files: outline, fill, both, or a dashed outline. Colour, width and fill come from the States theme variables. Applies immediately.",
@@ -1329,6 +1622,57 @@
               "label": "Dashed outline",
               "value": "dashed"
             }
+          ]
+        },
+        {
+          "key": "appearance.menuMotion",
+          "label": "Menu motion",
+          "description": "Entrance and exit animation for menus, popovers and selects. Scale and offset come from the Motion theme variables.",
+          "type": "select",
+          "default": "fade-zoom",
+          "options": [
+            { "label": "Fade + zoom", "value": "fade-zoom" },
+            { "label": "Fade", "value": "fade" },
+            { "label": "Slide", "value": "slide" },
+            { "label": "None", "value": "none" }
+          ]
+        },
+        {
+          "key": "appearance.dialogMotion",
+          "label": "Dialog motion",
+          "description": "Entrance and exit animation for dialogs and sheets. Scale and offset come from the Motion theme variables.",
+          "type": "select",
+          "default": "fade-zoom",
+          "options": [
+            { "label": "Fade + zoom", "value": "fade-zoom" },
+            { "label": "Fade", "value": "fade" },
+            { "label": "Slide", "value": "slide" },
+            { "label": "None", "value": "none" }
+          ]
+        },
+        {
+          "key": "appearance.toastMotion",
+          "label": "Toast motion",
+          "description": "Entrance and exit animation for toasts: slide in from the edge (stock), fade, zoom, or none.",
+          "type": "select",
+          "default": "slide",
+          "options": [
+            { "label": "Slide", "value": "slide" },
+            { "label": "Fade", "value": "fade" },
+            { "label": "Fade + zoom", "value": "fade-zoom" },
+            { "label": "None", "value": "none" }
+          ]
+        },
+        {
+          "key": "appearance.windowMinimizeEffect",
+          "label": "Window minimize effect",
+          "description": "Animation when a window minimises and restores: scale shrinks uniformly, genie squeezes into the dock icon macOS-style, none is instant. Duration, final scale and genie skew come from the Motion theme variables; reduced motion always wins.",
+          "type": "select",
+          "default": "scale",
+          "options": [
+            { "label": "Scale", "value": "scale" },
+            { "label": "Genie", "value": "genie" },
+            { "label": "None", "value": "none" }
           ]
         },
         {
@@ -1773,6 +2117,13 @@
           "default": false
         },
         {
+          "key": "editor.previewTabItalic",
+          "label": "Preview tab italic",
+          "description": "Render the preview tab's label in italic, the VS Code convention. Turn off for upright preview labels. Applies immediately.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "editor.pinnedTabSizing",
           "label": "Pinned tab sizing",
           "description": "Pinned tabs stay first in their tab group and are spared by Close others / Close to the right. Compact renders pinned tabs icon-only.",
@@ -1836,6 +2187,35 @@
               "value": "spacious",
               "label": "Spacious"
             }
+          ]
+        },
+        {
+          "key": "editor.cursorStyle",
+          "label": "Cursor style",
+          "description": "Shape of the editor text cursor. Width comes from the editor cursor width theme variable.",
+          "type": "select",
+          "default": "line",
+          "options": [
+            { "value": "line", "label": "Line" },
+            { "value": "block", "label": "Block" },
+            { "value": "underline", "label": "Underline" },
+            { "value": "line-thin", "label": "Thin line" },
+            { "value": "block-outline", "label": "Block outline" },
+            { "value": "underline-thin", "label": "Thin underline" }
+          ]
+        },
+        {
+          "key": "editor.cursorBlinking",
+          "label": "Cursor blinking",
+          "description": "How the editor cursor blinks. Reduced motion always keeps it solid.",
+          "type": "select",
+          "default": "smooth",
+          "options": [
+            { "value": "smooth", "label": "Smooth" },
+            { "value": "blink", "label": "Blink" },
+            { "value": "phase", "label": "Phase" },
+            { "value": "expand", "label": "Expand" },
+            { "value": "solid", "label": "Solid" }
           ]
         },
         {
@@ -2515,6 +2895,82 @@
           "default": ""
         },
         {
+          "key": "files.associations",
+          "label": "Files associations",
+          "description": "Editor language for matching files: comma-separated pattern=language pairs (e.g. *.tpl=html, Dockerfile*=dockerfile). A per-file language override from the status bar wins.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "files.encoding",
+          "label": "Files encoding",
+          "description": "Default encoding for reading and writing files in the editor. UTF-8 keeps BOM and strict UTF-8 detection; the status-bar encoding picker overrides per file.",
+          "type": "select",
+          "default": "utf8",
+          "options": [
+            {
+              "value": "utf8",
+              "label": "UTF-8"
+            },
+            {
+              "value": "utf8bom",
+              "label": "UTF-8 with BOM"
+            },
+            {
+              "value": "utf16le",
+              "label": "UTF-16 LE"
+            },
+            {
+              "value": "utf16be",
+              "label": "UTF-16 BE"
+            },
+            {
+              "value": "windows1250",
+              "label": "Windows 1250"
+            },
+            {
+              "value": "windows1252",
+              "label": "Windows 1252"
+            },
+            {
+              "value": "iso88591",
+              "label": "ISO 8859-1"
+            },
+            {
+              "value": "iso88592",
+              "label": "ISO 8859-2"
+            }
+          ]
+        },
+        {
+          "key": "files.hotExit",
+          "label": "Files hot exit",
+          "description": "Restore unsaved editor drafts when a file is reopened or the app reloads. Both on-exit modes restore in the web shell.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "onExit",
+              "label": "On exit"
+            },
+            {
+              "value": "onExitAndWindowClose",
+              "label": "On exit and window close"
+            }
+          ]
+        },
+        {
+          "key": "files.watcherExclude",
+          "label": "Files watcher exclude",
+          "description": "Glob patterns whose file changes do not refresh Explorer or Source Control (comma-separated, same syntax as Files exclude).",
+          "type": "text",
+          "default": ""
+        },
+        {
           "key": "explorer.sortOrder",
           "label": "Explorer sort order",
           "description": "How Explorer orders files and folders.",
@@ -2563,6 +3019,20 @@
           "description": "Render a folder that contains only one folder as a single combined row (a/b/c).",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "explorer.fileNesting.enabled",
+          "label": "Explorer file nesting",
+          "description": "Nest related sibling files (compiled output, lockfiles) under their parent file in Explorer.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "explorer.fileNesting.patterns",
+          "label": "Explorer file nesting patterns",
+          "description": "Semicolon-separated parent = child patterns; ${capture} is the text the parent * matched (e.g. *.ts = ${capture}.js).",
+          "type": "text",
+          "default": "*.ts = ${capture}.js, ${capture}.d.ts, ${capture}.js.map; *.js = ${capture}.js.map, ${capture}.min.js, ${capture}.d.ts; *.jsx = ${capture}.js; *.tsx = ${capture}.ts; tsconfig.json = tsconfig.*.json; package.json = package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb; *.css = ${capture}.css.map; *.scss = ${capture}.css; *.sass = ${capture}.css; *.less = ${capture}.css"
         },
         {
           "key": "explorer.autoReveal",
@@ -2682,6 +3152,31 @@
           "description": "Ask before syncing (pull then push) from Source Control.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "git.autofetch",
+          "label": "Git autofetch",
+          "description": "Silently fetch from the remote when Source Control opens and on the autofetch period while it stays open.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "git.autofetchPeriod",
+          "label": "Git autofetch period",
+          "description": "Minutes between automatic fetches while Source Control is open.",
+          "type": "number",
+          "default": 180,
+          "min": 1,
+          "max": 1440,
+          "step": 1,
+          "unit": "min"
+        },
+        {
+          "key": "git.blameEditorDecorationEnabled",
+          "label": "Git blame editor decoration",
+          "description": "Show author, age and commit summary for the current line at the end of the line in the editor.",
+          "type": "boolean",
+          "default": false
         }
       ]
     },
@@ -2952,6 +3447,27 @@
             {
               "label": "Cmd/Ctrl+Enter sends",
               "value": "mod-enter"
+            }
+          ]
+        },
+        {
+          "key": "chat.messageAlignment",
+          "label": "Message alignment",
+          "description": "Bubble puts your messages in a right-aligned bubble with answers full width; full width stretches both; bubbles gives answers a left bubble too.",
+          "type": "select",
+          "default": "bubble",
+          "options": [
+            {
+              "label": "User bubble right",
+              "value": "bubble"
+            },
+            {
+              "label": "Full width",
+              "value": "full-width"
+            },
+            {
+              "label": "Both bubbles",
+              "value": "bubbles"
             }
           ]
         },
@@ -3491,6 +4007,90 @@
           "description": "Resume files where you left them (privacy).",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "video.viewMode",
+          "label": "View mode",
+          "description": "Normal, minimal chrome, or fullscreen controller only.",
+          "type": "select",
+          "default": "normal",
+          "options": [
+            {
+              "value": "normal",
+              "label": "Normal"
+            },
+            {
+              "value": "minimal",
+              "label": "Minimal"
+            },
+            {
+              "value": "fullscreen-controller",
+              "label": "Fullscreen controller"
+            }
+          ]
+        },
+        {
+          "key": "video.toolbarControls",
+          "label": "Toolbar controls",
+          "description": "Comma list of control ids in order; prefix - to hide (Interface section edits this).",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.playlistColumns",
+          "label": "Playlist columns",
+          "description": "Comma list of column ids with optional :widthPx; prefix - to hide.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.dockedSections",
+          "label": "Docked sections",
+          "description": "Comma list of sidebar section ids; prefix - to hide.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "video.statusReadout",
+          "label": "Status readout",
+          "description": "Show codec/bitrate/buffer/dropped-frames/rate line.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "video.reducedMotion",
+          "label": "Reduced motion",
+          "description": "Reduce control/OSD animation; auto follows the system.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto (system)"
+            },
+            {
+              "value": "on",
+              "label": "On"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            }
+          ]
+        },
+        {
+          "key": "video.highContrast",
+          "label": "High contrast controls",
+          "description": "Stronger control/OSD contrast.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "video.colourBlindSafe",
+          "label": "Colour-blind safe status",
+          "description": "Status always carries icon + label, never colour only.",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "video.volumeStep",

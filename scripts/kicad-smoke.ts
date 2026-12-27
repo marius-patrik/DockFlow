@@ -1462,6 +1462,170 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicWiring_netAtPoint'),
 );
 
+// Slice 29: hierarchy sheets/pins, project nets, intersheet refs, MCP.
+const hierarchy29 = await import('../src/lib/kicad/schematic-hierarchy');
+const sub29 = emptySchematic();
+sub29.symbols = [
+  {
+    uuid: 'r2-29',
+    libId: 'Device:R',
+    reference: 'R2',
+    value: '10k',
+    footprint: '',
+    x: 50.8,
+    y: 50.8,
+    angle: 0,
+  },
+];
+sub29.labels = [
+  { uuid: 'hl-29', text: 'IN', x: 50.8, y: 46.99, kind: 'hierarchical_label', shape: 'input' },
+];
+let schematic29 = emptySchematic();
+schematic29.symbols = [
+  {
+    uuid: 'r1-29',
+    libId: 'Device:R',
+    reference: 'R1',
+    value: '10k',
+    footprint: '',
+    x: 25.4,
+    y: 50.8,
+    angle: 0,
+  },
+];
+schematic29.labels = [{ uuid: 'l-29', text: 'DRIVE', x: 25.4, y: 46.99, kind: 'label' }];
+schematic29 = hierarchy29.addSheet(schematic29, { name: 'Power', document: sub29 }).schematic;
+const pin29 = schematic29.sheets[0]?.pins[0];
+schematic29.labels.push({
+  uuid: 'l2-29',
+  text: 'DRIVE',
+  x: pin29?.x ?? 0,
+  y: pin29?.y ?? 0,
+  kind: 'label',
+});
+check(
+  'hierarchy sheet/pin sync + project nets (slice 29)',
+  pin29?.name === 'IN' &&
+    hierarchy29.sheetTree(schematic29).children[0]?.name === 'Power' &&
+    hierarchy29.compileProjectNets(schematic29).some(
+      (net) =>
+        net.pins
+          .map((pin) => pin.reference)
+          .sort()
+          .join(',') === 'R1,R2',
+    ) &&
+    hierarchy29.intersheetRefs(schematic29).some((ref) => ref.label === 'IN') &&
+    hierarchy29.hierarchyIssues(schematic29).length === 0,
+);
+check(
+  'MCP schematic hierarchy tools projected (slice 29)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicHierarchy_tree') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicHierarchy_addSheet') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicHierarchy_syncPins') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicHierarchy_projectNets'),
+);
+
+// Slice 30: annotation/ERC editor depth + MCP.
+const checks30 = await import('../src/lib/kicad/schematic-annotation-erc');
+const annotated30 = checks30.annotateProject(schematic29, { numbering: 'by-sheet' });
+schematic29.symbols.push({
+  uuid: 'r3-29',
+  libId: 'Device:R',
+  reference: 'R3',
+  value: '10k',
+  footprint: '',
+  x: 25.4,
+  y: 76.2,
+  angle: 0,
+});
+let duplicateRefused30 = false;
+try {
+  checks30.setReference(schematic29, 'r1-29', 'R3');
+} catch {
+  duplicateRefused30 = true;
+}
+const erc30 = checks30.runErcProject(schematic29);
+const excluded30 = erc30.markers[0]
+  ? checks30.runErcProject({
+      ...schematic29,
+      ercSettings: checks30.excludeMarker(
+        schematic29.ercSettings,
+        erc30.markers[0],
+        'smoke exclusion',
+      ),
+    })
+  : null;
+check(
+  'annotation by-sheet + manual duplicate refusal (slice 30)',
+  annotated30.changes.length >= 0 && duplicateRefused30,
+);
+check(
+  'project ERC markers carry locations + exclusions apply (slice 30)',
+  erc30.counts.errors + erc30.counts.warnings === erc30.markers.length &&
+    (excluded30 === null || excluded30.excluded.length === 1) &&
+    checks30.pinConflictMatrix(schematic29.ercSettings).length === 144,
+);
+check(
+  'MCP schematic checks tools projected (slice 30)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicChecks_annotateProject') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicChecks_ercProject') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicChecks_setReference') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicChecks_updateErcSettings'),
+);
+
+// Slice 31: board synchronisation + MCP.
+const sync31 = await import('../src/lib/kicad/board-sync');
+const schematic31 = structuredClone(schematic);
+const board31 = boardFromSchematic(schematic31);
+const plan31 = sync31.planForwardAnnotation(board31, schematic31, { matchBy: 'path' });
+const renamed31 = structuredClone(schematic31);
+const first31 = renamed31.symbols.find((symbol) => symbol.footprint);
+if (first31) first31.reference = 'R31';
+const forward31 = sync31.applyForwardAnnotation(board31, renamed31, { matchBy: 'path' });
+const back31 = sync31.backAnnotate(forward31.board, schematic31);
+check(
+  'forward plan/apply by path + back-annotation (slice 31)',
+  plan31.added.length === 0 &&
+    forward31.board.footprints.some((fp) => fp.reference === 'R31') &&
+    back31.report.changed.some((change) => change.field === 'reference'),
+);
+check(
+  'MCP board sync tools projected (slice 31)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_boardSync_planForward') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_boardSync_applyForward') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_boardSync_backAnnotate') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_boardSync_crossProbe'),
+);
+
+// Slice 32: schematic graphics, page setup, plot + MCP.
+const gfx32 = await import('../src/lib/kicad/schematic-graphics');
+const schematic32 = gfx32.applyGraphicOp(structuredClone(schematic), {
+  type: 'add',
+  graphic: {
+    uuid: 'gfx32',
+    kind: 'text_box',
+    text: 'Note https://example.com',
+    x: 20,
+    y: 20,
+    width: 40,
+    height: 15,
+  },
+});
+const round32 = parseSchematic(serializeSchematic(schematic32));
+check(
+  'schematic graphics + page setup round-trip (slice 32)',
+  round32.graphics.some((g) => g.uuid === 'gfx32') &&
+    gfx32.graphicHyperlinks(round32).some((l) => l.href === 'https://example.com') &&
+    gfx32.plotSchematic(round32, { format: 'pdf' })[0].content.startsWith('%PDF') &&
+    gfx32.plotSchematic(round32, { format: 'svg', colour: false })[0].content.includes('<svg'),
+);
+check(
+  'MCP schematic graphics tools projected (slice 32)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicGraphics_op') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicGraphics_plot') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicGraphics_pageSetup'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

@@ -210,11 +210,18 @@ check(
 check(
   'slice6 procedures present and wired',
   await Promise.all(
-    ['../src/server/github-threads.ts', '../src/server/trpc.ts'].map((path) =>
-      Bun.file(new URL(path, import.meta.url)).text(),
-    ),
-  ).then(
-    ([src, trpc]) =>
+    [
+      '../src/server/github-threads/label-procedures.ts',
+      '../src/server/github-threads/assignee-procedures.ts',
+      '../src/server/github-threads/milestone-procedures.ts',
+      '../src/server/github-threads/comment-reaction-procedures.ts',
+      '../src/server/github-threads/thread-state-procedures.ts',
+      '../src/server/github-threads/pull-request-procedures.ts',
+      '../src/server/trpc.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(([labels, assignees, milestones, comments, state, pulls, trpc]) => {
+    const src = [labels, assignees, milestones, comments, state, pulls].join('\n');
+    return (
       [
         'githubLabels',
         'githubCreateLabel',
@@ -233,8 +240,9 @@ check(
         'githubUpdatePullRequest',
         'githubSetPullDraft',
         'githubSetPullHeadBranch',
-      ].every((n) => src.includes(n)) && trpc.includes('...githubThreadsProcedures'),
-  ),
+      ].every((n) => src.includes(n)) && trpc.includes('...githubThreadsProcedures')
+    );
+  }),
 );
 
 check(
@@ -643,7 +651,7 @@ check(
       code.includes('StlPreviewView') &&
       code.includes('revealLine={targetLine}') &&
       home.includes('AboutEditorDialog') &&
-      home.includes('Environments') &&
+      home.includes('repository.homePage.environments') &&
       route.includes('highlight?: string'),
   ),
 );
@@ -726,9 +734,9 @@ check(
       server.includes('githubOrgAuditLog') &&
       server.includes('samlIdentityProvider') &&
       trpc.includes('...githubOrgSettingsProcedures') &&
-      ui.includes('Member privileges') &&
-      ui.includes('Audit log') &&
-      ui.includes('SAML single sign-on') &&
+      ui.includes('repository.orgsPage.privilegesTitle') &&
+      ui.includes('repository.orgsPage.auditTitle') &&
+      ui.includes('repository.orgsPage.samlTitle') &&
       orgs.includes('<OrgSettings'),
   ),
 );
@@ -1091,6 +1099,77 @@ check(
       en.includes('projectsPage: {') &&
       cs.includes('projectsPage: {') &&
       sk.includes('projectsPage: {'),
+  ),
+);
+
+check(
+  'slice 38 i18n settings/admin surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/settings.tsx',
+      '../src/components/github/settings-actions.tsx',
+      '../src/components/github/settings-more.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([settings, actions, more, en, cs, sk]) =>
+      settings.includes('repository.settingsPage.saveGeneral') &&
+      settings.includes('permissionLabel(t,') &&
+      actions.includes('repository.settingsPage.secretsDesc') &&
+      actions.includes('visibilityLabel(t,') &&
+      more.includes('repository.settingsPage.dangerTitle') &&
+      more.includes('repository.settingsPage.deleteDialogTitle') &&
+      en.includes('settingsPage: {') &&
+      cs.includes('settingsPage: {') &&
+      sk.includes('settingsPage: {'),
+  ),
+);
+
+check(
+  'slice 39 i18n orgs surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/orgs.tsx',
+      '../src/components/github/org-settings.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([orgs, settings, en, cs, sk]) =>
+      orgs.includes('repository.orgsPage.newTeam') &&
+      orgs.includes('repository.orgsPage.removeMemberDesc') &&
+      settings.includes('repository.orgsPage.privilegesTitle') &&
+      settings.includes('repository.orgsPage.samlSummaryConfigured') &&
+      en.includes('orgsPage: {') &&
+      cs.includes('orgsPage: {') &&
+      sk.includes('orgsPage: {'),
+  ),
+);
+
+check(
+  'slice 40 i18n remaining chrome surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/repo-home.tsx',
+      '../src/components/github/social.tsx',
+      '../src/components/github/repo-detail.tsx',
+      '../src/components/github/thread-discovery.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([home, social, detail, filter, en, cs, sk]) =>
+      home.includes('repository.homePage.latestCommit') &&
+      social.includes('repository.socialPage.createRepository') &&
+      detail.includes('repository.detailPage.createIssue') &&
+      filter.includes('repository.filterBar.draftOnly') &&
+      en.includes('homePage: {') &&
+      cs.includes('socialPage: {') &&
+      sk.includes('detailPage: {'),
   ),
 );
 

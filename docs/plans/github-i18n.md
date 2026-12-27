@@ -1,4 +1,4 @@
-# Repository i18n (slices 27-33)
+# Repository i18n (slices 27-39)
 
 Contract for the last actionable Repository parity box
 (`docs/parity/github.md`: "i18n EN/CS/SK for all GitHub strings"). The other
@@ -166,7 +166,48 @@ counts. Item-kind, field-type, status-update and board-column labels
 localise in-component with unknown values passing through raw;
 project/field/option/view names and item titles stay untranslated.
 
-Remaining deep surfaces keep English chrome until follow-up slices move
-them onto the same namespace: settings/admin,
-orgs. Each follow-up is mechanical:
-add keys in all three locales, swap literals for `t(...)`.
+Slice 38 moves the settings/admin surfaces onto the same namespace
+(`repository.settingsPage.*` — named to avoid the
+`repository.tab.settings` label string; +223 keys, 1772 total):
+general/features/merge options, collaborators/invitations/teams,
+rulesets, webhooks/deliveries, Actions permissions,
+secrets/variables, environments, deploy keys, Pages, moderation and
+the danger zone, including toasts, placeholders, aria labels, empty
+states and interpolated counts. Permission, visibility, enforcement
+and ruleset-rule labels localise in-component with unknown values
+passing through raw; repository/collaborator/ruleset/environment/
+secret names, URLs and GitHub/user content stay untranslated.
+
+Slice 39 moves the orgs surfaces onto the same namespace
+(`repository.orgsPage.*`, +224 keys, 1996 total): org list/detail
+tabs, people/teams/outside/invitations, team dialog and team
+members/repositories, org settings (profile, member privileges
+including the privilege catalogue labels/descriptions, Actions
+permissions/allowed patterns/workflow defaults, org
+secrets/variables, audit log, SAML state), including toasts,
+placeholders, aria labels, empty states and interpolated counts.
+Role, permission, privacy, visibility, base-permission and
+creation-type labels localise in-component; org/team/member names,
+logins, secret/variable names and GitHub/user content stay
+untranslated. The SAML summary is composed client-side from
+configured state + external-identity count so it localises too.
+
+Residual English chrome remains in repo-detail create dialogs and a
+few aria labels, so the parity box stays open, annotated. Each
+follow-up is mechanical: add keys in all three locales, swap
+literals for `t(...)`.
+
+Slice 40 localises the remaining chrome (`repository.homePage.*`,
+`repository.socialPage.*`, `repository.detailPage.*`,
+`repository.filterBar.*`; +169 keys, 2165 total): repo-home
+About/clone/latest commit/languages/release/contributors/
+environments/deployments/community standards/code search,
+profile/social (tabs, follow/star/watch/fork, topics,
+create-repository, star toggle), repo-detail issue/PR state
+filters/lists, create issue/PR dialogs, create-file/upload bar,
+thread filter bar + template select, branch-from-issue label and
+editor loading state, including toasts, placeholders, aria labels,
+empty states and interpolated counts. A hardcoded-chrome audit of
+every github component leaves only proper nouns (GitHub,
+SECRET_NAME/VARIABLE_NAME placeholders), closing the i18n parity
+box (171/176; the other 5 open boxes have no GitHub API).

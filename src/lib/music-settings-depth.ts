@@ -187,15 +187,15 @@ export function toggleTrackColumn(
 
 export interface TrackColumnSource {
   artist: string;
-  album?: string | null;
-  durationMs?: number | null;
-  residency?: string | null;
-  format?: string | null;
-  genre?: string | null;
-  year?: number | null;
-  bpm?: number | null;
-  musicalKey?: string | null;
-  rating?: number | null;
+  album?: string | null | undefined;
+  durationMs?: number | null | undefined;
+  residency?: string | null | undefined;
+  format?: string | null | undefined;
+  genre?: string | null | undefined;
+  year?: number | null | undefined;
+  bpm?: number | null | undefined;
+  musicalKey?: string | null | undefined;
+  rating?: number | null | undefined;
 }
 
 /** The row secondary line: visible columns in order, empty fields skipped. */

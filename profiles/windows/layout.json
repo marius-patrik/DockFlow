@@ -20,6 +20,8 @@
     "general.activityBarStartButton": true,
     "general.activityBarLabels": "when-full",
     "general.pinnedHoverPreview": "both",
+    "appearance.windowMinimizeEffect": "scale",
+    "general.pinnedDockMinimizeIntoIcon": true,
     "general.shellLayout": {
       "version": 6,
       "regions": {
@@ -146,6 +148,7 @@
         ]
       },
       "hiddenRegions": ["titlebar", "statusbar"]
-    }
+    },
+    "appearance.material": "mica"
   }
 }

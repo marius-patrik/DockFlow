@@ -6,6 +6,7 @@ import { Plus } from '@/components/AnimatedIcon';
 import { AppFooter } from '@/components/AppFooter';
 import { AppSidebar } from '@/components/AppSidebar';
 import { ClipboardSync } from '@/components/ClipboardSync';
+import { CoachMarks } from '@/components/CoachMarks';
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { ContextProducers } from '@/components/ContextProducers';
 import { EmptyWorkspace } from '@/components/EmptyWorkspace';
@@ -13,6 +14,7 @@ import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
+import { WindowOverview } from '@/components/WindowOverview';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
@@ -68,6 +70,22 @@ import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-con
 import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 import {
   applyEditorGroupLayout,
+  applyTilingLayout,
+  createWorkspace,
+  cycleTilingLayout,
+  equalizeSplits,
+  focusWindowDirection,
+  getWindowsMeta,
+  minimizePanelById,
+  movePanelToWorkspace,
+  pictureInPicturePanelById,
+  resizeActiveWindow,
+  snapActivePanel,
+  switchWorkspaceByIndex,
+  swapWindowDirection,
+  TILING_LAYOUTS,
+  toggleAlwaysOnTopById,
+  toggleFloatActivePanel,
   applySecondaryEnabledSettings,
   applyZenModeAreas,
   closeActivePanel,
@@ -115,12 +133,20 @@ import {
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
+import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
+  ensureBuiltinProfile,
+  parseProfileState,
+  profileActivationPatch,
+  profileChain,
+} from '@/lib/theme-stack';
 import { runActiveToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
 import { useFileWatch } from '@/lib/watch';
+import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
 import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
+import { useWindowTitle } from '@/lib/window-title/use-window-title';
 import type { AppRouter } from '@/server/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
 
@@ -352,6 +378,10 @@ function DockflowShell() {
   const secondarySidebarDefaultVisibility = useSetting<string>(
     'workbench.secondarySideBarDefaultVisibility',
   );
+  const autoDetectColorScheme = useSetting<boolean>('window.autoDetectColorScheme');
+  const preferredDarkColorTheme = useSetting<string>('workbench.preferredDarkColorTheme');
+  const preferredLightColorTheme = useSetting<string>('workbench.preferredLightColorTheme');
+  const profileStateSetting = useSetting<unknown>('appearance.profileState');
   const zenMode = useAppStore((state) => state.zenMode);
   const centeredLayout = useSetting<boolean>('general.centeredLayout') === true;
   const centeredLayoutWidth = useSetting<number>('general.centeredLayoutWidth');
@@ -359,6 +389,7 @@ function DockflowShell() {
   const zenSilentNotifications = useSetting<boolean>('general.zenSilentNotifications') !== false;
   const notificationsDoNotDisturb =
     useSetting<boolean>('general.notificationsDoNotDisturb') === true;
+  const toastDuration = useSetting<number>('appearance.toastDuration');
   const mainCentered = centeredLayout || (zenMode && zenCenterLayout);
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
@@ -383,6 +414,7 @@ function DockflowShell() {
   const client = useTRPCClient();
   useLayoutSync();
   useFileWatch();
+  useWindowTitle();
 
   // Apply persisted settings (theme, language, omnibar location, …) on load.
   useEffect(() => {
@@ -421,6 +453,40 @@ function DockflowShell() {
       setSecondaryPanelLocation(secondaryLocationSetting);
     }
   }, [secondaryLocationSetting]);
+
+  // Preferred colour themes: while auto-detect colour scheme is on,
+  // the profile named for the resolved OS scheme is activated through
+  // the same path as the profile picker (docs/plans/
+  // vscode-panel-preferred-themes.md). Guarded so a manual profile
+  // pick is only overridden when the target actually changes.
+  const preferredSwitchRef = useRef<string | null>(null);
+  useEffect(() => {
+    const state = parseProfileState(profileStateSetting);
+    const target = preferredProfileForScheme({
+      autoDetectColorScheme,
+      scheme: resolvedTheme,
+      preferredDarkColorTheme,
+      preferredLightColorTheme,
+      activeProfileId: state.activeProfileId,
+    });
+    if (!target || preferredSwitchRef.current === target) return;
+    preferredSwitchRef.current = target;
+    void (async () => {
+      await Promise.all(
+        profileChain(state, target).map((profile) => ensureBuiltinProfile(profile.manifest.id)),
+      );
+      const current = parseProfileState(getSettingsValues()['appearance.profileState']);
+      const patch = profileActivationPatch(getSettingsValues(), current, target);
+      if (patch) updateSettingsValues(patch);
+      else preferredSwitchRef.current = null;
+    })();
+  }, [
+    autoDetectColorScheme,
+    preferredDarkColorTheme,
+    preferredLightColorTheme,
+    profileStateSetting,
+    resolvedTheme,
+  ]);
 
   // Secondary areas disabled (setting/profile) hide immediately.
   // biome-ignore lint/correctness/useExhaustiveDependencies: settings are the trigger; the helper re-reads them
@@ -670,6 +736,160 @@ function DockflowShell() {
         defaultBinding: 'mod+shift+m',
         handler: maximizeActivePanel,
       }),
+      // Desktop window manager (docs/plans/desktop-tiling.md): tiled and
+      // floating windows are peers; all commands rebindable.
+      ...TILING_LAYOUTS.map((layout) =>
+        registerCommand({
+          id: `window.tiling-${layout.id}`,
+          label: `Tiling layout: ${layout.label}`,
+          category: 'Window',
+          defaultBinding: '',
+          handler: () => applyTilingLayout(layout.id),
+        }),
+      ),
+      registerCommand({
+        id: 'window.tile-all-panels',
+        label: 'Tile all panels (one window each)',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => applyTilingLayout(getWindowsMeta().tilingLayout, true),
+      }),
+      registerCommand({
+        id: 'window.cycle-tiling-layout',
+        label: 'Cycle tiling layout',
+        category: 'Window',
+        defaultBinding: 'mod+alt+t',
+        handler: () => cycleTilingLayout(),
+      }),
+      registerCommand({
+        id: 'window.equalize-splits',
+        label: 'Equalize splits',
+        category: 'Window',
+        defaultBinding: 'mod+alt+e',
+        handler: () => equalizeSplits(),
+      }),
+      registerCommand({
+        id: 'window.toggle-float',
+        label: 'Float / tile window',
+        category: 'Window',
+        defaultBinding: 'mod+alt+f',
+        handler: () => toggleFloatActivePanel(),
+      }),
+      registerCommand({
+        id: 'window.minimize',
+        label: 'Minimize window',
+        category: 'Window',
+        defaultBinding: 'mod+alt+m',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) minimizePanelById(id);
+        },
+      }),
+      registerCommand({
+        id: 'window.always-on-top',
+        label: 'Toggle always on top',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) toggleAlwaysOnTopById(id);
+        },
+      }),
+      registerCommand({
+        id: 'window.picture-in-picture',
+        label: 'Picture in picture',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) pictureInPicturePanelById(id);
+        },
+      }),
+      registerCommand({
+        id: 'window.overview',
+        label: 'Window overview',
+        category: 'Window',
+        defaultBinding: 'mod+alt+o',
+        handler: () => window.dispatchEvent(new CustomEvent('dockflow:window-overview')),
+      }),
+      ...(
+        [
+          ['left', 'mod+alt+left'],
+          ['right', 'mod+alt+right'],
+          ['up', 'mod+alt+up'],
+          ['down', 'mod+alt+down'],
+        ] as const
+      ).flatMap(([direction, binding]) => [
+        registerCommand({
+          id: `window.focus-${direction}`,
+          label: `Focus window ${direction}`,
+          category: 'Window',
+          defaultBinding: binding,
+          handler: () => focusWindowDirection(direction),
+        }),
+        registerCommand({
+          id: `window.swap-${direction}`,
+          label: `Swap window ${direction}`,
+          category: 'Window',
+          defaultBinding: binding.replace('mod+alt+', 'mod+alt+shift+'),
+          handler: () => swapWindowDirection(direction),
+        }),
+        registerCommand({
+          id: `window.resize-${direction}`,
+          label: `Resize window ${direction}`,
+          category: 'Window',
+          defaultBinding: binding.replace('mod+alt+', 'mod+alt+ctrl+'),
+          handler: () => resizeActiveWindow(direction),
+        }),
+      ]),
+      ...(
+        [
+          ['left-half', 'Snap left half', 'mod+alt+1'],
+          ['right-half', 'Snap right half', 'mod+alt+2'],
+          ['top-half', 'Snap top half', ''],
+          ['bottom-half', 'Snap bottom half', ''],
+          ['top-left', 'Snap top-left quarter', ''],
+          ['top-right', 'Snap top-right quarter', ''],
+          ['bottom-left', 'Snap bottom-left quarter', ''],
+          ['bottom-right', 'Snap bottom-right quarter', ''],
+          ['full', 'Snap full screen', 'mod+alt+enter'],
+        ] as const
+      ).map(([zone, label, defaultBinding]) =>
+        registerCommand({
+          id: `window.snap-${zone}`,
+          label,
+          category: 'Window',
+          defaultBinding,
+          handler: () => snapActivePanel(zone),
+        }),
+      ),
+      registerCommand({
+        id: 'workspace.create',
+        label: 'New workspace',
+        category: 'Window',
+        defaultBinding: 'mod+alt+n',
+        handler: () => createWorkspace(),
+      }),
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].flatMap((n) => [
+        registerCommand({
+          id: `workspace.switch-${n}`,
+          label: `Switch to workspace ${n}`,
+          category: 'Window',
+          defaultBinding: `mod+ctrl+${n}`,
+          handler: () => switchWorkspaceByIndex(n - 1),
+        }),
+        registerCommand({
+          id: `workspace.move-window-${n}`,
+          label: `Move window to workspace ${n}`,
+          category: 'Window',
+          defaultBinding: `mod+ctrl+shift+${n}`,
+          handler: () => {
+            const id = useAppStore.getState().activePanelId;
+            const slot = getWindowsMeta().workspaces[n - 1];
+            if (id && slot) movePanelToWorkspace(id, slot.id);
+          },
+        }),
+      ]),
       registerCommand({
         id: 'view.split-right',
         label: 'Split right',
@@ -937,8 +1157,9 @@ function DockflowShell() {
   return (
     <div
       data-zen-mode={zenMode || undefined}
+      data-window-backdrop
       data-centered-layout={mainCentered || undefined}
-      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-(--shell-background) text-(--shell-foreground)`}
+      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh text-(--shell-foreground)`}
       style={
         {
           '--shell-sidebar-top': titlebarFull ? 'var(--titlebar-height-px)' : '0px',
@@ -1052,8 +1273,10 @@ function DockflowShell() {
       </SidebarProvider>
       {zenMode ? null : <FloatingOmnibar />}
       {zenMode ? null : <ConnectionBanner />}
+      <CoachMarks />
       <ClipboardSync />
       <MruSwitcher />
+      <WindowOverview />
       <McpUiCommandHost />
       <ContextProducers />
       <Suspense fallback={null}>
@@ -1079,6 +1302,9 @@ function DockflowShell() {
       ) : null}
       {/* Suppressed toasts still record into the notification centre. */}
       {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : <Toaster />}
+      {zenMode && zenSilentNotifications ? null : (
+        <Toaster timeout={resolveToastDurationMs(toastDuration)} />
+      )}
     </div>
   );
 }

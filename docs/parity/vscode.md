@@ -214,7 +214,7 @@
 - [ ] Incoming/outgoing changes sections, graph view (source control graph with commits, branches, tags)
 - [ ] Stashes, tags, remotes management via commands/menus
 - [ ] Merge conflict handling: open merge editor, accept options
-- [ ] Git blame annotations (toggle), timeline integration
+- [ ] Git blame annotations (toggle), timeline integration — 2026-12-27: current-line blame annotation done via `git.blameEditorDecorationEnabled` (slice 9 long tail 3); timeline remains
 - [ ] SCM input colours, decoration colours (gitDecoration.*)
 - [ ] Multiple repositories, repository picker, submodules
 
@@ -391,14 +391,14 @@
 
 - [x] Setting `workbench.colorTheme` — 2026-12-27 slice 9 as general `appearance.theme` dark/light/system + profile colour layer (theme-managed)
 - [x] Setting `workbench.iconTheme` — 2026-12-27 slice 9 as general `appearance.uiIconPack` + `appearance.fileIconPack` (theme-managed icon layers)
-- [ ] Setting `workbench.productIconTheme`
+- [x] Setting `workbench.productIconTheme` — 2026-12-27 slice 9 long tail 7 as general `workbench.productIconTheme` default/animated/static (theme-managed); animated/static override `appearance.uiIconPack`, default follows it
 - [x] Setting `workbench.activityBar.location` — 2026-12-27 slice 9 as general `general.pinnedPlacement` activity-bar/-top/-bottom/hidden + `general.activityBarSide` (theme-managed)
 - [x] Setting `workbench.activityBar.compact` — 2026-12-27 slice 9 long tail 6 as general `workbench.activityBarCompact` (theme-managed); vertical + horizontal activity bars shrink to 0.75x themed geometry
 - [x] Setting `workbench.sideBar.location` — 2026-12-27 slice 9 as general `appearance.sidebarPosition` left/right (theme-managed; VS Code profile ships left)
 - [x] Setting `workbench.panel.defaultLocation` — 2026-12-27 slice 9 as general `general.secondaryPanelLocation` bottom/right/left/top (theme-managed; VS Code profile ships bottom)
-- [ ] Setting `workbench.panel.alignment`
+- [x] Setting `workbench.panel.alignment` — 2026-12-27 slice 9 long tail 8 as general `workbench.panelAlignment` justify/center/left/right (theme-managed); bottom/top secondary panel insets to 75% aligned, justify is stock full width
 - [x] Setting `workbench.statusBar.visible` — 2026-12-27 slice 9 long tail 5 as general `workbench.statusBarVisible` (theme-managed); status bar footer master switch, edit mode still shows it
-- [ ] Setting `workbench.editor.showTabs`
+- [x] Setting `workbench.editor.showTabs` — 2026-12-27 slice 9 long tail 7 as general `workbench.editorShowTabs` multiple/single/none (theme-managed); html data attr + CSS, single keeps active + pinned, none collapses the strip
 - [x] Setting `workbench.editor.tabSizing` — 2026-12-27 as general `editor.tabSizing` fit/shrink/fixed (theme-managed; VS Code profile ships fit as layout data)
 - [x] Setting `workbench.editor.wrapTabs` — 2026-12-27 as general `editor.wrapTabs` (theme-managed; VS Code profile ships off as layout data)
 - [x] Setting `workbench.editor.labelFormat` — 2026-12-27 slice 9 as general `workbench.editorLabelFormat` short/medium/long (theme-managed); Dockview file tabs render it
@@ -410,13 +410,13 @@
 - [x] Setting `workbench.fontAliasing` — 2026-12-27 slice 9 as general `workbench.fontAliasing` default/antialiased/none (theme-managed; VS Code profile ships antialiased); applied as shell font smoothing
 - [x] Setting `workbench.zoomLevel` — 2026-12-27 slice 9 as general `appearance.uiScale` 80-150% slider + zoom commands (theme-managed)
 - [x] Setting `window.title` — 2026-12-27 slice 9 as general `window.title` template with ${activeEditorShort}/${activeEditorMedium}/${activeEditorLong}/${rootName}/${appName} (theme-managed; VS Code profile ships its default template); re-expands on tab switch
-- [ ] Setting `window.titleBarStyle`
+- [x] Setting `window.titleBarStyle` — 2026-12-27 slice 9 long tail 7 as general `window.titleBarStyle` custom/native (theme-managed); native hides the custom title bar, edit mode still shows it
 - [x] Setting `window.menuBarVisibility` — 2026-12-27 slice 9 long tail 5 as general `window.menuBarVisibility` classic/compact/toggle/hidden (theme-managed); menubar element renders accordingly, Alt toggles, edit mode shows classic
 - [x] Setting `window.commandCenter` — 2026-12-27 slice 9 long tail 5 as general `window.commandCenter` (theme-managed); master switch over the placed command-centre element
 - [x] Setting `window.customTitleBarVisibility` — 2026-12-27 slice 9 long tail 6 as general `window.customTitleBarVisibility` auto/never/windowed (theme-managed); windowed hides while fullscreen, edit mode still shows it
 - [x] Setting `window.autoDetectColorScheme` — 2026-12-27 slice 9 as general `window.autoDetectColorScheme` (theme-managed); overrides Theme to follow the OS scheme
-- [ ] Setting `workbench.preferredDarkColorTheme`
-- [ ] Setting `workbench.preferredLightColorTheme`
+- [x] Setting `workbench.preferredDarkColorTheme` — 2026-12-27 slice 9 long tail 8 as general `workbench.preferredDarkColorTheme` (profile id, account-level outside profile buckets); auto-detect dark activates that profile
+- [x] Setting `workbench.preferredLightColorTheme` — 2026-12-27 slice 9 long tail 8 as general `workbench.preferredLightColorTheme` (profile id, account-level outside profile buckets); auto-detect light activates that profile
 - [x] Setting `editor.fontFamily` — 2026-12-27 slice 9 as general `editor.fontFamily` (empty = theme mono; VS Code profile mono stack in color layer); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.fontSize` — 2026-12-27 slice 9 as general `editor.fontSize` (VS Code profile ships 14 as layout data); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.fontLigatures` — 2026-12-27 slice 9 as general `editor.fontLigatures`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
@@ -465,16 +465,18 @@
 - [x] Setting `files.autoSave` — 2026-12-27 slice 9 as general `files.autoSave` off/afterDelay/onFocusChange/onWindowChange (theme-managed); editor panel saves dirty files accordingly
 - [x] Setting `files.autoSaveDelay` — 2026-12-27 slice 9 as general `files.autoSaveDelay` ms (theme-managed); after-delay debounce
 - [x] Setting `files.exclude` — 2026-12-27 slice 9 long tail as general `files.exclude` comma-separated globs (theme-managed, VS Code profile ships **/.git,**/.DS_Store,**/node_modules); Explorer tree filter, pure `match-files-exclude` unit-tested
-- [ ] Setting `files.associations`
+- [x] Setting `files.associations` — 2026-12-27 slice 9 long tail 2 as general `files.associations` comma-separated pattern=language pairs (theme-managed); Code panel language resolution, per-file status-bar override wins, pure engines unit-tested
 - [ ] Setting `files.encoding`
+- [ ] Setting `files.associations`
+- [x] Setting `files.encoding` — 2026-12-27 slice 9 long tail 3 as general `files.encoding` (theme-managed, codec set utf8/utf8bom/utf16le/be/windows1250/1252/iso88591/2); non-UTF-8 default reads/writes with it until the encoding picker overrides
 - [x] Setting `files.eol` — 2026-12-27 slice 9 as general `files.eol` auto/lf/crlf (theme-managed); applied on every editor save, auto keeps existing endings
 - [x] Setting `files.trimTrailingWhitespace` — 2026-12-27 slice 9 as general `files.trimTrailingWhitespace` (theme-managed); applied on every editor save
 - [x] Setting `files.insertFinalNewline` — 2026-12-27 slice 9 as general `files.insertFinalNewline` (theme-managed); applied on every editor save
-- [ ] Setting `files.hotExit`
-- [ ] Setting `files.watcherExclude`
+- [x] Setting `files.hotExit` — 2026-12-27 slice 9 long tail 3 as general `files.hotExit` off/onExit/onExitAndWindowClose (theme-managed, VS Code profile ships onExit); dirty drafts persist per path (1 MB cap) and restore on reopen/reload, cleared on save
+- [x] Setting `files.watcherExclude` — 2026-12-27 slice 9 long tail 3 as general `files.watcherExclude` comma-separated globs (theme-managed, VS Code profile ships .git/node_modules defaults); all-excluded watch broadcasts no longer invalidate Explorer/git
 - [x] Setting `explorer.compactFolders` — 2026-12-27 slice 9 long tail as general `explorer.compactFolders` (theme-managed, VS Code profile ships true); single-child folder chains render as one a/b/c row, pure `compact-folder-chain` unit-tested
-- [ ] Setting `explorer.fileNesting.enabled`
-- [ ] Setting `explorer.fileNesting.patterns`
+- [x] Setting `explorer.fileNesting.enabled` — 2026-12-27 slice 9 long tail 2 as general `explorer.fileNesting.enabled` (theme-managed, VS Code profile ships true); Explorer parent file rows with collapsible nested children, auto-reveal expands
+- [x] Setting `explorer.fileNesting.patterns` — 2026-12-27 slice 9 long tail 2 as general `explorer.fileNesting.patterns` semicolon-separated parent = child globs with ${capture} (theme-managed, VS Code default table); nesting chains a.ts > a.js > a.js.map, pure engine unit-tested
 - [x] Setting `explorer.sortOrder` — 2026-12-27 slice 9 as general `explorer.sortOrder` default/filesFirst/type/modified/foldersNestsFiles (theme-managed); Explorer sorts client-side, numeric name order
 - [x] Setting `explorer.autoReveal` — 2026-12-27 slice 9 as general `explorer.autoReveal` (theme-managed); Explorer expands ancestors and scrolls to the active file
 - [x] Setting `explorer.decorations.colors` — 2026-12-27 slice 9 as general `explorer.decorationsColors` (theme-managed); Explorer names coloured by git status
@@ -497,11 +499,11 @@
 - [x] Setting `terminal.integrated.copyOnSelection` — 2026-12-27 slice 9 as general `terminal.copyOnSelection` (theme-managed); selection copies via the clipboard system
 - [x] Setting `terminal.integrated.shellIntegration.enabled` — 2026-12-27 slice 9 long tail 4 as general `terminal.shellIntegration` (theme-managed, VS Code profile ships true); server prompt-hook injection for local bash/zsh/fish (OSC 633), client OSC 633/7 parsing with cwd + last-exit readout
 - [ ] Setting `terminal.integrated.tabs.enabled`
-- [ ] Setting `git.autofetch`
+- [x] Setting `git.autofetch` — 2026-12-27 slice 9 long tail 2 as general `git.autofetch` + `git.autofetchPeriod` minutes (theme-managed, VS Code profile ships true/180); Source Control silent fetch on mount + period, manual fetch keeps its toast
 - [x] Setting `git.confirmSync` — 2026-12-27 slice 9 as general `git.confirmSync` (theme-managed); Source Control Sync (pull then push) asks first
 - [x] Setting `git.enableSmartCommit` — 2026-12-27 slice 9 as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first
 - [x] Setting `git.decorations.enabled` — 2026-12-27 slice 9 long tail as general `git.decorationsEnabled` (theme-managed); master switch ANDed with explorer decoration badges/colours in Explorer
-- [ ] Setting `git.blame.editorDecoration.enabled`
+- [x] Setting `git.blame.editorDecoration.enabled` — 2026-12-27 slice 9 long tail 3 as general `git.blameEditorDecorationEnabled` (theme-managed, default off as VS Code); current-line author/age/summary annotation from host-gated `git.blame` (local + SSH, auto-MCP)
 - [ ] Setting `git.openRepositoryInParentFolders`
 - [ ] Setting `debug.toolBarLocation`
 - [ ] Setting `debug.openDebug`
@@ -510,14 +512,14 @@
 - [ ] Setting `telemetry.telemetryLevel`
 - [ ] Setting `update.channel`
 - [x] Setting `workbench.startupEditor` — 2026-12-27 slice 9 as general `general.startPanel` (panel opened on launch, none = empty workspace)
-- [ ] Setting `workbench.welcomePage.walkthroughs.openOnInstall`
+- [x] Setting `workbench.welcomePage.walkthroughs.openOnInstall` — 2026-12-27 slice 9 long tail 7 as general `workbench.walkthroughsOpenOnInstall` (theme-managed); off skips onboarding picker + setup checklist in a fresh empty workspace
 - [ ] Setting `security.workspace.trust.enabled`
 - [ ] Setting `remote.autoForwardPorts`
 - [x] Setting `chat.commandCenter.enabled` — 2026-12-27 slice 9 long tail 6 as general `chat.commandCenterEnabled` (theme-managed); governs the chat sparkle beside the command centre
 - [ ] Setting `inlineChat.enabled`
 - [x] Setting `editor.inlineSuggest.enabled` — 2026-12-27 slice 9 as general `editor.inlineSuggestEnabled` (theme-managed); wired in `useMonacoOptions`
 - [x] Setting `workbench.secondarySideBar.defaultVisibility` — 2026-12-27 slice 9 long tail 6 as general `workbench.secondarySideBarDefaultVisibility` hidden/visible (theme-managed); restored layout wins on load, changing it shows/hides now
-- [ ] Setting `workbench.editor.editorActionsLocation`
+- [x] Setting `workbench.editor.editorActionsLocation` — 2026-12-27 slice 9 long tail 7 as general `workbench.editorActionsLocation` default/titleBar/hidden (theme-managed); titleBar suppresses the per-panel toolbar fallback, hidden also hides the global toolbar actions
 - [x] Setting `workbench.view.alwaysShowHeaderActions` — 2026-12-27 slice 9 long tail 6 as general `workbench.viewAlwaysShowHeaderActions` (theme-managed); hover-revealed view action clusters stay visible
 - [ ] Setting `explorer.fileNesting.expand`
 - [x] Setting `explorer.incrementalNaming` — 2026-12-27 slice 9 long tail 5 as general `explorer.incrementalNaming` simple/smart/disabled (theme-managed, VS Code profile ships simple); create-dialog prefill mode

@@ -5,6 +5,11 @@ import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
 import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
 import type { SettingDanger } from '@/lib/dangerous-setting/setting-danger';
 import { setBindingOverrides, setWhenClauseOverrides } from '@/lib/keybindings';
+import {
+  DENSITY_SURFACES,
+  resolveSurfaceDensity,
+  surfaceDensityKey,
+} from '@/lib/density/resolve-surface-density';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { setNotificationPreferences } from '@/lib/notification-preferences/notification-gate';
 import { resolveNotificationPreferences } from '@/lib/notification-preferences/resolve-notification-preferences';
@@ -22,8 +27,12 @@ import {
   parseProfileState,
   resolveThemedValues,
 } from '@/lib/theme-stack';
+import { resolveTransientMotion } from '@/lib/transient-motion';
+import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
+import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-show-tabs';
+import { resolvePanelAlignment } from '@/lib/workbench-options/resolve-panel-alignment';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {
   activeFilePathFromPanelId,
@@ -462,6 +471,24 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const density: Density =
     densityRaw === 'compact' || densityRaw === 'spacious' ? densityRaw : 'comfortable';
   document.documentElement.dataset.density = density;
+  // Per-surface density (§J): each surface class may override the global
+  // preset; `inherit` leaves the global bundle in charge. CSS surface
+  // blocks in index.css sit after the global density blocks, so an
+  // explicit surface wins for its var subset only. Touch mode is the
+  // same shape: one attribute raising --min-target-size and the shell
+  // spacing multiplier in CSS. Patches omitting these keys keep the
+  // live choice, like density above.
+  for (const surface of DENSITY_SURFACES) {
+    const key = surfaceDensityKey(surface);
+    const raw = key in values ? values[key] : previousValues[key];
+    const attr = `density${surface[0].toUpperCase()}${surface.slice(1)}`;
+    document.documentElement.dataset[attr] = resolveSurfaceDensity(raw);
+  }
+  const touchRaw =
+    'appearance.touchMode' in values
+      ? values['appearance.touchMode']
+      : previousValues['appearance.touchMode'];
+  document.documentElement.dataset.touchMode = touchRaw === true ? 'on' : 'off';
   const motionRaw =
     'appearance.motion' in values
       ? values['appearance.motion']
@@ -527,6 +554,31 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const tabHeightRaw =
     'editor.tabHeight' in values ? merged['editor.tabHeight'] : previousValues['editor.tabHeight'];
   document.documentElement.dataset.tabHeight = resolveTabHeight(tabHeightRaw);
+  // Transient-layer motion tokens (STYLING-ENGINE §H): one choice per
+  // layer, stamped for the index.css keyframe rules.
+  for (const [key, dataset, fallback] of [
+    ['appearance.menuMotion', 'menuMotion', 'fade-zoom'],
+    ['appearance.dialogMotion', 'dialogMotion', 'fade-zoom'],
+    ['appearance.toastMotion', 'toastMotion', 'slide'],
+  ] as const) {
+    const raw = key in values ? merged[key] : previousValues[key];
+    document.documentElement.dataset[dataset] = resolveTransientMotion(raw, fallback);
+  }
+  const toastPositionRaw =
+    'appearance.toastPosition' in values
+      ? merged['appearance.toastPosition']
+      : previousValues['appearance.toastPosition'];
+  document.documentElement.dataset.toastPosition = resolveToastPosition(toastPositionRaw);
+  const previewTabItalicRaw =
+    'editor.previewTabItalic' in values
+      ? merged['editor.previewTabItalic']
+      : previousValues['editor.previewTabItalic'];
+  document.documentElement.dataset.previewTabItalic = previewTabItalicRaw === false ? 'off' : 'on';
+  const showTabsRaw =
+    'workbench.editorShowTabs' in values
+      ? merged['workbench.editorShowTabs']
+      : previousValues['workbench.editorShowTabs'];
+  document.documentElement.dataset.showTabs = resolveEditorShowTabs(showTabsRaw);
 
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.
@@ -595,6 +647,23 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       : previousValues['workbench.viewAlwaysShowHeaderActions'];
   document.documentElement.dataset.alwaysShowHeaderActions =
     alwaysShowHeaderActionsRaw === true ? 'on' : 'off';
+  // workbench.panelAlignment: secondary panel horizontal extent
+  // (index.css insets the tagged panel edge group at bottom/top).
+  document.documentElement.dataset.panelAlignment = resolvePanelAlignment(
+    'workbench.panelAlignment' in values
+      ? values['workbench.panelAlignment']
+      : previousValues['workbench.panelAlignment'],
+  );
+  const secondaryPanelLocation =
+    'general.secondaryPanelLocation' in values
+      ? values['general.secondaryPanelLocation']
+      : previousValues['general.secondaryPanelLocation'];
+  document.documentElement.dataset.secondaryPanelLocation =
+    secondaryPanelLocation === 'top' ||
+    secondaryPanelLocation === 'left' ||
+    secondaryPanelLocation === 'right'
+      ? secondaryPanelLocation
+      : 'bottom';
   // window.title template (empty = stock title). Active-file changes
   // re-expand it via the store subscription below.
   document.title = formatWindowTitle(workbench.windowTitle, {

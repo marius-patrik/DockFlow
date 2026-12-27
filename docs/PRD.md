@@ -87,6 +87,7 @@ tracked feature-by-feature where that matters (`docs/parity/`).
 | Default layout = Patrik's screenshot (right sidebar: Pinned, Files tree, account; titlebar menubar; statusbar workspace switcher + omnibar + git status; empty main) | done |
 | Layout remember/recover (localStorage + Postgres), corrupt blobs pruned, reset = close all; empty default layout | done |
 | No pop-out windows (removed; saved popouts restore as floating) | done |
+| Desktop window manager: first-class tiling (columns/rows/grid/main+stack/spiral/monocle, directional focus/swap/resize, equalize) AND first-class floating (drag/resize, z-order, always-on-top, snap halves/quarters/full with drag preview, picture-in-picture, minimize/restore with scale/genie/none effect into the pinned icon) as peers; tile⇄float preserves geometry; workspaces (create/switch/move window, per-workspace layout persistence); window overview; commands/keybindings/context menu; settings + theme vars, profile defaults as data (contract docs/plans/desktop-tiling.md) | done |
 | Pinned sidebar (not "Panels"), Settings unpinned by default, collapsed icon rail exactly centred, click empty rail expands, width 180–480 drag + slider, sidebar left/right, toggle icon flips with side and matches panel-toggle style | done |
 | Pinned apps placement: sidebar / activity bar (left/right/top/bottom/hidden, independent of sidebar side) / macOS floating dock (magnification) / Windows bottom activity bar = taskbar (centred, start button, omnibar search, titlebar/statusbar hidden), drag-reorder, context Placement submenu, highlight style, profile defaults (VS Code/macos/Windows/Dockflow), persisted per account, live switch (ADR-0025) | done |
 | Global toolbar: one titlebar toolbar for every tab (shell element `toolbar-actions`, movable in edit mode, overflow menu, icons/labels setting), focused-target actions first (file/folder, db cell, diagram node/edge, git change, document text) then active panel actions; no toolbars inside tabs — Browser nav, Document mode/formatting, PDF page bars are contributions (ADR-0026, `docs/plans/global-toolbar.md`) | done |
@@ -153,7 +154,7 @@ Projects (ProjectV2 board/table/roadmap, fields, items/drafts, workflows,
 status updates), security policy + private reporting, advisories
 (create/publish/CVE), dependency graph + Dependabot config +
 dependency review, CodeQL default setup, push-protection bypass
-requests, Insights (pulse/contributors/activity/frequency/traffic/fork network), Packages (list/versions/delete/restore); issue/PR filters + templates (search syntax, issue forms, PR templates), PR merge readiness (mergeability guidance, update branch, auto-merge, merge queue, CODEOWNERS + required reviews, linked closing issues, check detail/annotations/re-run), issue relationships/development (sub-issues + progress, issue types, transfer, linked PRs/branches, saved replies, convert-to-discussion recreate), shell integration (route history + back/forward, route-following toolbar, keybindings, paste/omnibar deep links, clone into workspace, per-account last-route persistence, full-thread context capture for Chat/Percy/ACP), repository-home completion (GeoJSON/STL previews, symbol navigation, About editor + environments, code-search jump to line), Actions completion (workflow file view/edit, starter workflows, usage/billing minutes, compare tags from a release), PR detail completion (full diff view split/unified + whitespace + file tree + viewed sync, Copilot assignee, project picker), organisation settings (profile, member privileges, Actions permissions/allowed patterns/workflow defaults, org secrets/variables, audit log, SAML/SSO state), wiki (server-cloned <repo>.wiki.git, page list/view/search/edit/rename/delete/history/revisions, sidebar/footer, wiki-link navigation), discovery (Explore trending/topics/Marketplace, mirror-clone repository import, social-preview display, pinned/pinnable state), revert/cherry-pick (server clone + real git, branch + PR, conflict reporting, local guidance), GitHub Enterprise hostname (per-account host, device flow + Octokit /api/v3 + clone URLs follow it), Codespaces + Copilot settings (codespace lifecycle + sealed-box user secrets, org Copilot billing/seats), i18n EN/CS/SK for shell/list/repo-header/tabs/shared plus Explore/Wiki/Discussions/Gists, issue/PR thread detail/meta, Actions/workflow-file, Security (alerts/policy/advisories/dependencies/CodeQL/bypass), Insights/Packages/Releases, Codespaces/Copilot/connect dialog, issue relations/PR readiness/PR files code/refs (file view modes/previews/edit-rename-delete, branches/tags/commits/compare/protection/revert-cherry-pick) global search/notifications/account (search types/sorts/syntax help/saved searches, notification grouping/reasons/watch level, SSH/GPG keys/emails/blocked/Sponsors/social) and Projects (list scopes/search/create, board/table/roadmap, add draft/issue/PR, fields, settings/linked repositories/workflows/status updates, item cards) via the `repository.*` namespace (1549 keys; remaining deep surfaces annotated); parity 170/176 after slice 37).
+requests, Insights (pulse/contributors/activity/frequency/traffic/fork network), Packages (list/versions/delete/restore); issue/PR filters + templates (search syntax, issue forms, PR templates), PR merge readiness (mergeability guidance, update branch, auto-merge, merge queue, CODEOWNERS + required reviews, linked closing issues, check detail/annotations/re-run), issue relationships/development (sub-issues + progress, issue types, transfer, linked PRs/branches, saved replies, convert-to-discussion recreate), shell integration (route history + back/forward, route-following toolbar, keybindings, paste/omnibar deep links, clone into workspace, per-account last-route persistence, full-thread context capture for Chat/Percy/ACP), repository-home completion (GeoJSON/STL previews, symbol navigation, About editor + environments, code-search jump to line), Actions completion (workflow file view/edit, starter workflows, usage/billing minutes, compare tags from a release), PR detail completion (full diff view split/unified + whitespace + file tree + viewed sync, Copilot assignee, project picker), organisation settings (profile, member privileges, Actions permissions/allowed patterns/workflow defaults, org secrets/variables, audit log, SAML/SSO state), wiki (server-cloned <repo>.wiki.git, page list/view/search/edit/rename/delete/history/revisions, sidebar/footer, wiki-link navigation), discovery (Explore trending/topics/Marketplace, mirror-clone repository import, social-preview display, pinned/pinnable state), revert/cherry-pick (server clone + real git, branch + PR, conflict reporting, local guidance), GitHub Enterprise hostname (per-account host, device flow + Octokit /api/v3 + clone URLs follow it), Codespaces + Copilot settings (codespace lifecycle + sealed-box user secrets, org Copilot billing/seats), i18n EN/CS/SK for shell/list/repo-header/tabs/shared plus Explore/Wiki/Discussions/Gists, issue/PR thread detail/meta, Actions/workflow-file, Security (alerts/policy/advisories/dependencies/CodeQL/bypass), Insights/Packages/Releases, Codespaces/Copilot/connect dialog, issue relations/PR readiness/PR files code/refs (file view modes/previews/edit-rename-delete, branches/tags/commits/compare/protection/revert-cherry-pick) global search/notifications/account (search types/sorts/syntax help/saved searches, notification grouping/reasons/watch level, SSH/GPG keys/emails/blocked/Sponsors/social) Projects (list scopes/search/create, board/table/roadmap, add draft/issue/PR, fields, settings/linked repositories/workflows/status updates, item cards) settings/admin (general/features/merge options, collaborators/invitations/teams, rulesets, webhooks/deliveries, Actions permissions, secrets/variables, environments, deploy keys, Pages, moderation, danger zone) and orgs (list/detail, people/teams/outside/invitations, team dialog/members/repositories, org settings profile/privileges/Actions/secrets/audit/SAML) and remaining chrome (repo-home, profile/social, repo-detail lists/create dialogs/create-file, thread filters) via the `repository.*` namespace (2165 keys, i18n parity box closed); parity 171/176 after slice 40).
 Nothing opens an external website; "Open in browser tab" is an explicit
 context action targeting Dockflow's Browser tab. Login via `gh` CLI
 device flow (no OAuth app; ADR-0018), verified working 2026-12-27.
@@ -245,13 +246,16 @@ ADR-0015.
 
 ### 5.11 Document — partial
 One editor for any file type. Tiptap WYSIWYG (styles/tables/tasks/images/
-links/shapes+icons/SmartArt/charts/header-footer galleries + page numbering/highlight/align/character formatting (font/size/underline styles/advanced/OpenType features/run language)/paragraph formatting (line spacing, space before/after, indent, shading, borders, text direction)/list formatting (bullet library + custom symbol, numbering formats, start-at/restart, legal multilevel)/find-replace/outline/comments/word count), Typst
+links/shapes+icons/SmartArt/charts/header-footer galleries + page numbering/text boxes + linked boxes/Quick Parts + Building Blocks Organizer/WordArt/drop cap/signature line/date & time/embedded objects/horizontal line/highlight/align/character formatting (font/size/underline styles/advanced/OpenType features/run language)/paragraph formatting (line spacing, space before/after, indent, shading, borders, text direction)/list formatting (bullet library + custom symbol, numbering formats, start-at/restart, legal multilevel)/find-replace/outline/comments/word count), Typst
+links/shapes+icons/SmartArt/charts/header-footer galleries + page numbering/symbols+special characters+emoji/equations (gallery, Alt+=, ink)/highlight/align/character formatting (font/size/underline styles/advanced/OpenType features/run language)/paragraph formatting (line spacing, space before/after, indent, shading, borders, text direction)/list formatting (bullet library + custom symbol, numbering formats, start-at/restart, legal multilevel)/find-replace/outline/comments/word count), Typst
 source (Monaco + server-compile PDF preview), LaTeX, Markdown;
 WYSIWYG↔Typst serializer (server `document.typst.*`); DOCX/MD/LaTeX/HTML/ODT via server pandoc
 `--sandbox`; PDF export via Typst. PDF mode: pdf.js render/annotations/
 search (client rendering) + server pdf-lib form fill/merge/split/reorder/redact and server pdf.js text extraction (`document.pdf.*`, docs/plans/server-processing-phase-1.md). Templates,
 page setup + header/footer, autosave workspace + account. Word parity
 tracked in `docs/parity/document.md` (789 items, 143 checked). ADR-0016.
+tracked in `docs/parity/document.md` (789 items, 140 checked). ADR-0016.
+tracked in `docs/parity/document.md` (789 items, 131 checked). ADR-0016.
 
 ### 5.12 Sheet (Excel parity) — planned
 Not built. 854-item checklist in `docs/parity/sheet.md`. Stack choice
@@ -270,7 +274,7 @@ transitions/animations; MCP tools automatic), Postgres + localStorage
 persistence. Contract `docs/plans/slide-app.md`; 596-item checklist
 `docs/parity/slide.md` (19 checked).
 
-### 5.13b Image (Photoshop parity) — slices 1–24 built
+### 5.13b Image (Photoshop parity) — slices 1–26 built
 602-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
 when every clause verifies); plan+contract `docs/plans/photoshop-editor.md`
 (panel `image`, WebGPU tile renderer, server document, latency tiers).
@@ -311,12 +315,22 @@ metadata model, plugin permissions + lifecycle, fixture probes 12/12),
 23 import workflows (15-source catalogue, place embedded/linked smart
 objects + Replace Contents, load-into-stack, video frames, URL/clipboard
 import with profile policy, PDF/SVG rasterisation, EPS/scanner status,
-fixture probes 12/12).
+fixture probes 12/12), 24 error/empty/edge states (23-case catalogue,
+PSD salvage ladder, document health, guards, conflict plans, probes
+23/23), 25 print & prepress verification (proof/separations/overprint
+previews, trap, ink limit + rich black, halftone screens, PDF/X export
+with output intent + marks + spot plates, validation report, probes
+11/11), 26 additional detail verification (justification/composer/
+hyphenation, text-on-path, shape SVG/CSS + paste-SVG, Colour Table
+`.act`, duotone `.ado` presets, dot gain, HDR histogram/exposure,
+proof presets + colour-blind simulation, profile policy, layer
+bounds/reveal-all, brush HUD/mandala symmetry, i18n coverage,
+replay determinism, tile-memory ceiling, probes 20/20).
 All `image.*` tRPC procedures auto-expose as MCP tools; verified by
 `scripts/image-smoke.ts` + unit tests.
 
-### 5.13c Vector (Illustrator parity) — slices 1–21 built
-714-item checklist in `docs/parity/illustrator.md` (361 checked); plan +
+### 5.13c Vector (Illustrator parity) — slices 1–22 built
+714-item checklist in `docs/parity/illustrator.md` (372 checked); plan +
 contract `docs/plans/illustrator-editor.md`. WebGPU renderer + Canvas2D
 fallback, Clipper2 booleans, HarfBuzz shaping, appearance stacks, type,
 brushes/symbols/masks, effects/envelopes/blends/repeats, formats/prepress,
@@ -349,7 +363,11 @@ for new art), and colour system depth (definition in
 CMYK/RGB/HSB/Web/Lab/Grayscale with gamut warning, spot alternates,
 tint/registration/None swatches, built-in + JSON swatch libraries,
 harmony-linked colour groups, Colour Guide variations, Recolor
-assign/reduce/convert/randomise, Edit Colours). All
+assign/reduce/convert/randomise, Edit Colours), and gradients depth
+(stops/midpoint diamonds, annotator + Gradient tool vector/focal,
+freeform points/lines with spread, gradient mesh + Mesh tool +
+expand/release, stroke within/along/across, dither, global/spot
+stops with tint). All
 `illustrator.*` procedures auto-expose as MCP tools; verified by
 `scripts/illustrator-smoke.ts` + unit tests.
 
@@ -438,9 +456,30 @@ auto T-join junctions, no-connect flags, thick buses + diagonal bus
 entries, bus aliases/vector/group members joining member nets, local/
 global/hierarchical labels with shapes and text properties, naming
 precedence, per-net colours, wire drag/break/delete segment-vs-chain;
-348 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (330 checked /
-201 open).
+348 kicad MCP tools). Slice 29: schematic hierarchy §2 (sheet boxes +
+pins round-trip, embedded subsheet documents, navigator tree + search,
+enter/leave breadcrumb navigation, create-from-selection/import,
+pin↔label synchronisation, project-wide nets, intersheet references,
+reused subsheets with per-instance annotation; Hierarchy sidebar
+section, 365 kicad MCP tools). Slice 30: annotation + ERC editor
+depth §2 (hierarchy annotation scope/order/first-free/by-sheet
+numbering with preview, multi-unit one reference, manual reference
+rename with duplicate detection, project ERC with click-to-locate
+markers + severity filter, editable 12×12 pin-conflict matrix,
+stored exclusions/severities, live debounced server ERC;
+Annotation & ERC sidebar section, 370 kicad MCP tools). Slice 31:
+netlist/board synchronisation §2 (forward annotation dialog with
+match-by-reference/path, reassign + delete-extra options, live
+change-report preview, back-annotation with collision refusal,
+cross-probing both ways, `(path …)` identity round-trip; Board sync
+sidebar section, 374 kicad MCP tools). Slice 32: schematic graphics,
+text, page setup and plot §2 (text/text boxes/shapes/image/table model
+with KiCad node round-trip, hyperlinks opening in the Browser panel,
+drawing-sheet frame + title block, paper/orientation/margins, plot to
+PDF/SVG/DXF/HPGL/PostScript colour or BW per-sheet or all sheets with
+scale; Graphics & page setup sidebar section, 379 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (371 checked /
+160 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
@@ -510,10 +549,22 @@ annotate/milestone, feature+parameter compare, copy-on-write branch,
 feature-level three-way merge with conflict report + resolutions,
 external-reference version pinning honoured at recompute,
 out-of-date warning + update-all with change summary, where-used,
-`cad.versioning.*` auto-MCP) —
-381/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+`cad.versioning.*` auto-MCP), collaboration (share by email with
+view/comment/edit/admin enforced in get/save, expiring/password/public
+links with hashed tokens, presence + author-coloured remote selection,
+comments pinned to faces/edges/components with replies/@mentions/markup,
+activity feed, exclusive check-out lock, offline queue sync with
+conflict surfacing, `cad.collaboration.*` auto-MCP), import
+(STEP/IGES solids via OCCT, DXF/SVG to layer sketches, STL/OBJ/PLY/3MF
+mesh bodies with colours/materials, unit detection + override,
+heal/stitch, import as base feature/new body/new component/new
+design, editable `kind:import` timeline feature, insert linked
+component from another design, ISO standard-part catalogue generated
+as editable features, decoder-status catalogue for SAT/Parasolid/
+Fusion/native/DWG/Rhino/SketchUp, `cad.import.*` auto-MCP) —
+408/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–24 live
+### 5.16 3D Model (Blender parity) — slices 1–25 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
@@ -582,11 +633,15 @@ paint-slot channel layers with blend modes, UV-canvas painting,
 viewport texture + glTF baseColorTexture), baking (14 bake
 types in UV space from the evaluated graph, BVH shadow/AO,
 margin/UDIM/selected-to-active/cage, bake-all naming pattern,
-into image data-blocks),
+into image data-blocks), shader node groups (typed interface
+with defaults/tooltips/panels, create-from-selection, nested
+instances flattened for evaluation/viewport/glTF/baking,
+ungroup/make-single-user, interface editor, JSON append/link
+assets with dependencies),
 all auto-projected as MCP tools.
-Remaining: knife project/modal tools, node groups,
-geometry nodes, rigging/animation, physics, rendering,
-quadriflow/retopology.
+Remaining: knife project/modal tools, world/light shaders,
+image editor scopes, geometry nodes, rigging/animation,
+physics, rendering, quadriflow/retopology.
 
 ### 5.16b Music (Spotify + Apple Music parity) — slices 1-30 in code
 Panel `music`; 488-item checklist in `docs/parity/music.md` (259 checked / 229 open); plan + contract in `docs/plans/music-app.md`. Catalogue
@@ -653,8 +708,8 @@ Slices 2–6 add ABR ladder/burn-in/effects, library/playlists, convert/
 record/stream-out, network relay/podcast/radio, and disc (DVD/Blu-ray/
 VCD/SVCD/audio-CD + ISO9660/Joliet, title extraction, freedb) + capture
 (browser camera/screen/mic, server device capture to HLS).
-474-item checklist in `docs/parity/video.md` (235 checked); smoke
-`scripts/video-smoke.ts`. Slices 20–22 add UPnP/DLNA cast + media server, declarative extensions/control (manifests, Media Session, omnibar verbs, phone remote), and disc navigation depth (MPLS playlist order/angles/chapters playable per angle, DVD IFO titles/chapters/angles/region with per-angle cell assembly). Remaining: AI subs/transcript,
+474-item checklist in `docs/parity/video.md` (254 checked); smoke
+`scripts/video-smoke.ts`. Slices 20–24 add UPnP/DLNA cast + media server, declarative extensions/control (manifests, Media Session, omnibar verbs, phone remote), disc navigation depth (MPLS playlist order/angles/chapters playable per angle, DVD IFO titles/chapters/angles/region with per-angle cell assembly), interface customisation (§26 view modes, toolbar/column/docked-section editors, status readout, reduced-motion/high-contrast/colour-blind-safe, EN/CS/SK interface strings), and VLC hotkeys (§27 full rebindable catalogue scoped to the Video panel, conflict readout, medium jump tier). Remaining: AI subs/transcript,
 menu program execution, fetched poster art, MKV editions.
 
 ### 5.17 Settings — done (see §4)

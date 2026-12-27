@@ -66,10 +66,8 @@
         "--window-control-close": "#ff5f57",
         "--window-control-minimize": "#febc2e",
         "--window-control-maximize": "#28c840",
-        "--window-control-foreground": "oklch(0.2 0 0 / 65%)",
         "--window-control-glyph-foreground": "oklch(0.2 0 0 / 65%)",
         "--window-control-disabled": "#d6d6d6",
-        "--window-control-size": "12px",
         "--window-control-disc-size": "12px",
         "--window-control-gap": "8px",
         "--window-control-cluster-gap": "0px",
@@ -93,6 +91,9 @@
         "--window-control-order-minimize": "2",
         "--window-control-order-maximize": "3",
         "--window-title-align": "center"
+        "--sidebar-material-background": "color-mix(in oklch, var(--sidebar) 72%, transparent)",
+        "--sidebar-material-blur": "20px",
+        "--sidebar-material-saturation": "1.9"
       },
       "light": {
         "--background": "#ffffff",
@@ -155,10 +156,8 @@
         "--window-control-close": "#ff5f57",
         "--window-control-minimize": "#febc2e",
         "--window-control-maximize": "#28c840",
-        "--window-control-foreground": "oklch(0.2 0 0 / 65%)",
         "--window-control-glyph-foreground": "oklch(0.2 0 0 / 65%)",
         "--window-control-disabled": "#d6d6d6",
-        "--window-control-size": "12px",
         "--window-control-disc-size": "12px",
         "--window-control-gap": "8px",
         "--window-control-cluster-gap": "0px",
@@ -182,6 +181,9 @@
         "--window-control-order-minimize": "2",
         "--window-control-order-maximize": "3",
         "--window-title-align": "center"
+        "--sidebar-material-background": "color-mix(in oklch, var(--sidebar) 72%, transparent)",
+        "--sidebar-material-blur": "20px",
+        "--sidebar-material-saturation": "1.9"
       }
     }
   }

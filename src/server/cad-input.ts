@@ -1,7 +1,9 @@
 import { z } from 'zod';
 
 /** CAD document input schemas (bounded, shared by every cad procedure). */
-const MAX_DOCUMENT_BYTES = 4 * 1024 * 1024;
+// 16 MB: imported base features carry source bytes / mesh binary
+// (parity §1) inside the document; ordinary designs stay far below.
+const MAX_DOCUMENT_BYTES = 16 * 1024 * 1024;
 
 export const num = z.number().finite().min(-1e6).max(1e6);
 export const entityInput = z.discriminatedUnion('type', [
@@ -431,6 +433,39 @@ const featureInput = z.discriminatedUnion('kind', [
     cornerRadius: num.optional(),
   }),
   z.object({ ...solidBase, kind: z.literal('unfold') }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('import'),
+    format: z.enum(['step', 'iges', 'stl', 'obj', 'ply', '3mf']),
+    sourceName: z.string().min(1).max(300),
+    dataBase64: z
+      .string()
+      .max(44 * 1024 * 1024)
+      .optional(),
+    mesh: z
+      .object({
+        positionsBase64: z.string().max(16 * 1024 * 1024),
+        indicesBase64: z.string().max(4 * 1024 * 1024),
+        triangles: z.number().int().min(1).max(150_000),
+      })
+      .optional(),
+    bodies: z
+      .array(
+        z.object({
+          name: z.string().min(1).max(300),
+          color: z.string().max(32).optional(),
+          material: z.string().max(200).optional(),
+          triangleStart: z.number().int().min(0),
+          triangleCount: z.number().int().min(0),
+        }),
+      )
+      .max(1000)
+      .optional(),
+    operation,
+    unitScale: num.positive(),
+    healed: z.boolean().optional(),
+    stitchToleranceMm: num.min(0).max(10).optional(),
+  }),
 ]);
 const transformInput = z.object({ translation: vec3, rotation: vec3 });
 
@@ -1189,7 +1224,7 @@ const cadWorkspaceInput = z.enum([
   'electronics',
 ]);
 export const customisationInput = z.object({
-  toolbarPins: z.record(cadWorkspaceInput, z.array(z.string().max(100)).max(64)),
+  toolbarPins: z.partialRecord(cadWorkspaceInput, z.array(z.string().max(100)).max(64)),
   shortcutBar: z.array(z.string().max(100)).max(64),
   markingMenus: z.record(z.string().max(40), z.array(z.string().max(100)).max(64)),
   mousePreset: z.enum(['fusion', 'solidworks', 'inventor', 'tinkercad']),
@@ -1559,5 +1594,5 @@ export const designInput = z
     features: z.array(featureInput).max(1000),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
-    message: 'CAD document exceeds 4 MB',
+    message: 'CAD document exceeds 16 MB',
   });

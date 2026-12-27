@@ -11,6 +11,9 @@ const read = (path: string) => readFileSync(join(import.meta.dir, '../..', path)
  * bounds instead of raw number inputs writing on every keystroke.
  */
 describe('numeric input adoption (phases 34-39)', () => {
+describe('numeric input adoption (phases 34-37)', () => {
+describe('numeric input adoption (phases 34-40)', () => {
+describe('numeric input adoption (phases 34-41)', () => {
   test('shared component carries the phase 32 behaviour', () => {
     const source = read('src/components/NumericInput.tsx');
     expect(source).toContain('commitNumericInput');
@@ -176,5 +179,171 @@ describe('numeric input adoption (phases 34-39)', () => {
     expect(panel).toContain('id="cad-extrude-depth"');
     expect(panel).not.toContain('type="number"');
     expect(panel).not.toContain('Number(event.target.value)');
+  test('3D inspector fields share one NumberField rendering NumericInput (phase 37)', () => {
+    const shared = read('src/components/blender/NumberField.tsx');
+    expect(shared).toContain('<NumericInput');
+    expect(shared).toContain('useId');
+    expect(shared).toContain('htmlFor={id}');
+    expect(shared).not.toContain('type="number"');
+    for (const name of [
+      'CurveProperties',
+      'MetaballProperties',
+      'TextProperties',
+      'LatticeProperties',
+      'ModifierConstraintStack',
+      'PointCloudProperties',
+      'SceneObjectProperties',
+      'SurfaceProperties',
+      'VolumeProperties',
+      'PaintProperties',
+      'SculptProperties',
+    ]) {
+      const source = read(`src/components/blender/${name}.tsx`);
+      expect(source).toContain("from './NumberField'");
+      expect(source).not.toContain('function NumberField');
+      expect(source).not.toContain('Number(e.target.value) || 0');
+    }
+    // The modifier stack copy defaulted to step 0.1; its step-less
+    // array-offset fields keep that stepping explicitly.
+    expect(read('src/components/blender/ModifierConstraintStack.tsx')).toContain('step="0.1"');
+  test('Music/Video fields render shared control (phase 40)', () => {
+    const adopted = [
+      'src/components/music/music-automix-view.tsx',
+      'src/components/music/music-creation-view.tsx',
+      'src/components/music/music-offline-view.tsx',
+      'src/components/music/music-settings-view.tsx',
+      'src/components/video/VideoCastSection.tsx',
+      'src/components/video/VideoSnapshotSection.tsx',
+      'src/components/video/VideoSubtitlesSection.tsx',
+      'src/components/video/VideoTransport.tsx',
+    ];
+    for (const path of adopted) {
+      const source = read(path);
+      expect(source).toContain('<NumericInput');
+      expect(source).not.toContain('type="number"');
+    }
+    // Bounds the old markup/handler/normaliser enforced.
+    expect(read(adopted[0] as string)).toContain('max={200}');
+    expect(read(adopted[1] as string)).toContain('max={3600}');
+    expect(read(adopted[2] as string)).toContain('unit="MB"');
+    expect(read(adopted[3] as string)).toContain('music-setting-${key}');
+    expect(read(adopted[5] as string)).toContain('max={0.95}');
+    const subtitles = read(adopted[6] as string);
+    expect(subtitles).toContain('min={50}');
+    expect(subtitles).toContain('max={300}');
+    expect(subtitles).toContain('max={45}');
+    const transport = read(adopted[7] as string);
+    expect(transport).toContain('unit="ms"');
+    expect(transport).not.toContain('defaultValue={props.audioDelayMs}');
+  test('PCB sections render NumericInput, no raw number input (phase 41)', () => {
+    for (const name of [
+      'BoardSetupSection',
+      'GraphicsSection',
+      'PlacementSection',
+      'PreferencesPanel',
+      'RoutingSection',
+      'SchematicSymbolsSection',
+      'ZonesSection',
+    ]) {
+      const source = read(`src/components/kicad/${name}.tsx`);
+      expect(source).toContain('<NumericInput');
+      expect(source).not.toContain('type="number"');
+    }
+    expect(read('src/components/kicad/BoardSetupSection.tsx')).toContain('max={32}');
+    expect(read('src/components/kicad/BoardSetupSection.tsx')).not.toContain('|| 2');
+    expect(read('src/components/kicad/PlacementSection.tsx')).toContain('step={0.25}');
+    expect(read('src/components/kicad/PlacementSection.tsx')).not.toContain(
+      'defaultValue={primary[key]}',
+    );
+    expect(read('src/components/kicad/SchematicSymbolsSection.tsx')).toContain('step={1.27}');
+    expect(read('src/components/kicad/ZonesSection.tsx')).not.toContain(
+      'Number(event.target.value) || 0',
+    );
+  });
+
+  test('Image sections render NumericInput, no raw number input (phase 41)', () => {
+    for (const name of [
+      'AnalysisSection',
+      'CollaborationSection',
+      'OptionsSection',
+      'TimelineSection',
+      'TypeShapeSection',
+    ]) {
+      const source = read(`src/components/image/${name}.tsx`);
+      expect(source).toContain('<NumericInput');
+      expect(source).not.toContain('type="number"');
+    }
+    expect(read('src/components/image/CollaborationSection.tsx')).toContain('max={100}');
+    expect(read('src/components/image/OptionsSection.tsx')).toContain('min={field.min}');
+    expect(read('src/components/image/TimelineSection.tsx')).toContain('unit="ms"');
+    expect(read('src/components/image/TypeShapeSection.tsx')).not.toContain('num(e.target.value)');
+  });
+
+  test('wave 10 surfaces render shared controls (phase 43)', () => {
+    const adopted = [
+      'src/components/document/DocumentStylesPane.tsx',
+      'src/components/document/DocumentHeaderFooterBar.tsx',
+      'src/components/document/WysiwygEditor.tsx',
+      'src/panels/DocumentPanel.tsx',
+      'src/components/github/settings-actions.tsx',
+      'src/components/github/refs.tsx',
+      'src/components/ShellEditPanel.tsx',
+      'src/panels/SearchEditorPanel.tsx',
+      'src/components/blender/EditModeSidebar.tsx',
+      'src/components/blender/BrushTextureControls.tsx',
+      'src/components/blender/UvProperties.tsx',
+      'src/components/blender/BakeProperties.tsx',
+      'src/components/blender/ShaderNodeProperties.tsx',
+    ];
+    for (const path of adopted) {
+      const source = read(path);
+      expect(source).toContain('NumericInput');
+      expect(source).not.toContain('type="number"');
+      expect(source).not.toContain('Number(event.target.value) ||');
+      expect(source).not.toContain('Number(e.target.value) ||');
+    }
+    // Optional fields keep empty = inherit/continue/unset.
+    expect(read('src/components/document/DocumentStylesPane.tsx')).toContain(
+      'value={editing.character.format?.fontSizePt ?? null}',
+    );
+    expect(read('src/components/document/DocumentHeaderFooterBar.tsx')).toContain(
+      'startAt: startAt === null ? null : Math.round(startAt)',
+    );
+    // String state became number state; payload shapes unchanged.
+    expect(read('src/components/github/settings-actions.tsx')).toContain('useState(0)');
+    expect(read('src/components/github/settings-actions.tsx')).toContain(
+      'waitTimer: Math.round(waitTimer)',
+    );
+    expect(read('src/components/github/refs.tsx')).toContain(
+      'requiredReviewCount: Math.round(reviews)',
+    );
+    // Bounds/units the old markup declared.
+    expect(read('src/components/blender/EditModeSidebar.tsx')).toContain('id="loop-factor"');
+    expect(read('src/panels/SearchEditorPanel.tsx')).toContain('max={10}');
+    expect(read('src/components/document/WysiwygEditor.tsx')).toContain('unit="%"');
+  });
+
+  test('Vector/Image/3D panel fields render shared controls (phase 44)', () => {
+    const appearance = read('src/components/illustrator/AppearancePanel.tsx');
+    expect(appearance).toContain('<NumericInput');
+    expect(appearance).not.toContain('type="number"');
+    expect(appearance).not.toContain('Number.parseFloat(event.target.value)');
+
+    const type = read('src/components/illustrator/TypePanel.tsx');
+    expect(type).toContain('<NumericInput');
+    expect(type).not.toContain('type="number"');
+    expect(type).not.toContain('defaultValue={value}');
+
+    const image = read('src/panels/ImagePanel.tsx');
+    expect(image).toContain('id="image-new-doc-width"');
+    expect(image).toContain('id="image-resize-w"');
+    expect(image).toContain('width: resizeForm.width');
+    expect(image).not.toContain('type="number"');
+    expect(image).not.toContain("getElementById('image-resize-");
+
+    const blender = read('src/panels/BlenderPanel.tsx');
+    expect(blender).toContain('blender-transform-');
+    expect(blender).not.toContain('type="number"');
+    expect(blender).not.toContain('Number(event.target.value) || 0');
   });
 });

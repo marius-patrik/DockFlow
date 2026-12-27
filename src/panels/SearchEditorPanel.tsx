@@ -4,6 +4,7 @@ import { RefreshCw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search } from '@/components/AnimatedIcon';
+import { NumericInput } from '@/components/NumericInput';
 import { SignInRequired } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import { Input } from '@/components/ui/input';
@@ -199,12 +200,13 @@ export function SearchEditorPanel(props: SearchEditorPanelProps) {
           />
           <span className="flex shrink-0 items-center gap-1.5 text-[11px] text-muted-foreground">
             {t('searchEditor.contextLines')}
-            <Input
-              type="number"
+            <NumericInput
+              id="search-editor-context-lines"
               min={0}
               max={10}
+              step={1}
               value={spec.contextLines}
-              onChange={(event) => update({ contextLines: Number(event.target.value) }, true)}
+              onChange={(contextLines) => update({ contextLines: Math.round(contextLines) }, true)}
               className="h-7 w-14 text-xs"
               aria-label={t('searchEditor.contextLines')}
             />

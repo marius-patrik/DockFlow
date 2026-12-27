@@ -408,7 +408,9 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
     const slotMaterialIndex = (slotIndex: number): number => {
       const slot = object.materialSlots?.[slotIndex];
       const material = slot?.materialId ? materialsById.get(slot.materialId) : undefined;
-      const effective = material ? effectiveMaterial(material, {}, document.images ?? []) : null;
+      const effective = material
+        ? effectiveMaterial(material, {}, document.images ?? [], document.nodeGroups ?? [])
+        : null;
       const gltfMaterial = material
         ? materialToGltf(effective as NonNullable<typeof effective>)
         : {

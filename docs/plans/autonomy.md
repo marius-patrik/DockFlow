@@ -43,6 +43,9 @@ main stays green — that is what makes max parallel survivable.)
 | Strict-plus TS per-flag error ratchet | `scripts/strict-plus.ts`, `strict-plus-baseline.json` |
 | Coverage floor ratchet (bun test --coverage, lcov weighted) | `scripts/coverage-ratchet.ts`, `coverage-baseline.json`, in verify |
 | Golden eval runner (validate/aggregate/regression/append) | `scripts/golden-eval.ts`, `docs/eval/runs.md` |
+| Visual regression, reviewed baselines only | `scripts/visual-regression.ts`, `tests/visual/` |
+| Import boundaries (client/server/db/lib zones, in verify) | `scripts/import-boundaries.ts`, `import-boundaries-baseline.json` |
+| Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `profiles/` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -197,11 +200,42 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    437 -> 395 diagnostics with zero TS2375/TS2379 remaining; the
    395 are pre-existing non-flag errors (TS2322/2339/2345/2304
    clusters). Baseline shrunk 437 -> 395.
-   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 395,
+   Slice 7 2026-12-27: surfaces merged after slice 6 had regrown
+   the count to 585 (47 exact-optional TS2375/2379). Widened the
+   new targets (numeric-input, kicad Zone/Board + symbol-editor
+   graphics, blender UV, music formats/privacy, video
+   playlist/snapshot/streaming, CAD documents/versioning, codespaces,
+   illustrator shapes/drawing/selection, ShapeSpec.frozenBounds,
+   marker() overloads, deriveSymbol PartialUndefined), restored the
+   TS2304/TS2307 missing-name cluster (42 + 3: PinnedApps useEffect,
+   ShellLayout useSetting, Sidebar Search icon, SourceControl
+   ChangeKind/STAGE_VERB, diagram NodeData/EdgeData/marker/dashArray,
+   EffectsPanel envelope, SettingsDialogs onShowMatches, stray
+   lattice case in defaultModifier, layout documentPathFromPanelId/
+   editorPanelId, FlowPanel newDiagramKey, VideoPanel retryDelayMs,
+   WS_CONTROL_PREFIX, pdf annotationToClient — which also un-unknowns
+   PdfAnnotation — video-cast RendererDecision, cn imports), and
+   fixed root-cause clusters the diagnostics exposed: CAD
+   toolbarPins zod enum record was exhaustive and rejected the
+   default customisation at runtime (now z.partialRecord),
+   toast.success/error did not exist at runtime (added to the gated
+   wrapper), VectorDocument index signature for the bounded-JSON
+   boundary, tRPC error-handler helpers take {message} not Error.
+   Measured 585 -> 347 diagnostics, zero TS2375/2379 and zero
+   TS2304/TS2307 remaining; the 347 are pre-existing non-flag errors
+   (TS2345/2339/2322 clusters). Baseline shrunk 395 -> 347.
+   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 347,
    noUncheckedIndexedAccess 13,286.
-4. **Type-aware lint + import boundaries** (typescript-eslint
-   type-checked rules / boundary plugin) alongside Biome; Biome stays
-   formatter + fast lint.
+4. **Type-aware lint + import boundaries** — boundaries DONE
+   2026-12-27 without a dependency: `scripts/import-boundaries.ts`
+   zones src/ into client/server/db/lib and fails verify on runtime
+   server/db/`node:` imports from client or shared lib (type-only
+   `AppRouter` contract stays legal), server importing client zones,
+   or db importing either; one allowlisted server-only lib file
+   (`src/lib/blender/export-gltf.ts` → `node:zlib`) in
+   `import-boundaries-baseline.json`, shrink-only. Type-aware lint
+   (typescript-eslint type-checked rules) still pending Patrik's
+   dependency pick; Biome stays formatter + fast lint.
 5. **Worktree-by-default dispatch** — DONE: `scripts/dispatch.ts`
    (slot + worktree + `.slot.env`, no shared-checkout mode; slot claim
    creates the worktree by default, `--no-worktree` explicit opt-out),
@@ -226,15 +260,26 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    (initial floor lines 72.87%, functions 76.85%, 92 files); rises warn
    to raise the floor. Scope is tested files only — a regression guard,
    not a whole-repo claim or a target.
-8. **Visual regression** scoped to shell/design-system surfaces,
-   updated only via reviewed change, never auto-accept.
+8. **Visual regression** — DONE 2026-12-27: `scripts/visual-regression.ts`
+   captures the signed-out shell (1600×1000, reduced motion,
+   chrome-headless-shell) and pixel-diffs it against the reviewed
+   baseline `tests/visual/shell-signed-out.png` (channel tolerance 8,
+   ≤2% pixels changed); PNG codec implemented in-script, no new
+   dependency. Baseline updates require `--update --reviewed` after
+   inspecting the emitted `.current.png`/`.diff.png` (gitignored) —
+   never auto-accepted. More surfaces join `VISUAL_SURFACES` as they
+   stabilise; run on a quiet tree (parallel merges legitimately move
+   the shell).
 9. **Renovate + merge queue** activate on first GitHub push
    (Patrik declined push 2026-12-27; config ready).
 10. **AGENTS.md split/prune** — DONE: maintenance log →
     `docs/CHANGELOG-AGENTS.md`, architecture notes →
     `docs/agents/architecture.md`; AGENTS.md 1,118 → ~456 lines
     (binding rules + gotchas only), line ratchet baseline shrunk.
-    Nested per-area AGENTS.md files remain future work.
+    Nested per-area AGENTS.md DONE 2026-12-27: server/components/
+    lib/panels/scripts/tests/profiles, each ≤45 lines (unit-test
+    capped), root rules stay binding, area files add local gotchas
+    only — load just-in-time by area touched.
 
 ## Hard rules (also in AGENTS.md)
 

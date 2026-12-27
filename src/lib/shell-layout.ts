@@ -122,6 +122,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'general.secondaryPanelEnabled',
       'general.secondaryPanelLocation',
       'general.secondaryPanelToggleLocation',
+      'workbench.panelAlignment',
     ],
   },
   {
@@ -208,7 +209,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     description:
       'The one toolbar for every tab: focused-target actions first, then the active panel’s tools. Lives in the titlebar by default; movable.',
     allowedRegions: ALL,
-    settingsKeys: ['general.toolbarLabels'],
+    settingsKeys: ['general.toolbarLabels', 'workbench.editorActionsLocation'],
   },
   {
     id: 'settings-button',
@@ -260,6 +261,9 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'workbench.statusBarVisible',
       'workbench.secondarySideBarDefaultVisibility',
       'window.customTitleBarVisibility',
+      'window.titleBarStyle',
+      'workbench.editorShowTabs',
+      'workbench.panelAlignment',
     ],
   },
   {
@@ -287,7 +291,11 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'general.pinnedDockSize',
       'general.pinnedDockMagnification',
       'general.pinnedDockMagnificationScale',
+      'general.pinnedDockMagnificationFalloff',
       'general.pinnedDockAutoHide',
+      'general.pinnedDockAutoHideRevealDelay',
+      'general.pinnedDockAutoHideHideDelay',
+      'general.railOverflow',
       'general.pinnedDockShowLabels',
       'general.pinnedDockRunningIndicator',
       'general.pinnedDockShowRecents',

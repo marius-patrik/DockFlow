@@ -134,6 +134,8 @@ export interface ErcOptions {
     | undefined;
   /** Sheet grid for the off-grid check, mm. */
   gridMm?: number | undefined;
+  /** Pin-conflict overrides keyed `typeA|typeB` (sorted pair). */
+  pinConflicts?: Record<string, 'error' | 'warning' | 'ok'> | undefined;
 }
 
 /** KiCad pin-conflict matrix (error pairs), keyed by electrical type. */
@@ -145,6 +147,15 @@ const PIN_CONFLICTS: Record<string, string[]> = {
   bidirectional: [],
   tri_state: ['output', 'power_out'],
 };
+export function pinConflictKey(a: string, b: string): string {
+  return [a, b].sort().join('|');
+}
+
+/** Default pin-conflict verdict for a pair of electrical types. */
+export function defaultPinConflict(a: string, b: string): 'error' | 'warning' | 'ok' {
+  return PIN_CONFLICTS[a]?.includes(b) || PIN_CONFLICTS[b]?.includes(a) ? 'error' : 'ok';
+}
+
 const DRIVERS = new Set(['output', 'power_out', 'bidirectional', 'tri_state', 'passive']);
 const NEEDS_DRIVER = new Set(['input', 'power_in']);
 
@@ -190,6 +201,9 @@ export function runErcFull(schematic: Schematic, options: ErcOptions = {}): ErcM
         severity: 'error',
         rule: 'unannotated_reference',
         reference: placed.reference,
+        x: placed.x,
+        y: placed.y,
+        uuid: placed.uuid,
         message: `${placed.reference} is not annotated`,
       });
     }
@@ -198,6 +212,9 @@ export function runErcFull(schematic: Schematic, options: ErcOptions = {}): ErcM
         severity: 'warning',
         rule: 'missing_footprint',
         reference: placed.reference,
+        x: placed.x,
+        y: placed.y,
+        uuid: placed.uuid,
         message: `${placed.reference} has no footprint assigned`,
       });
     }
@@ -207,6 +224,10 @@ export function runErcFull(schematic: Schematic, options: ErcOptions = {}): ErcM
       severity: 'error',
       rule: 'duplicate_reference',
       reference,
+      ...(() => {
+        const first = schematic.symbols.find((symbol) => symbol.reference === reference);
+        return first ? { x: first.x, y: first.y, uuid: first.uuid } : {};
+      })(),
       message: `Reference ${reference} is used more than once`,
     });
   }
@@ -225,6 +246,8 @@ export function runErcFull(schematic: Schematic, options: ErcOptions = {}): ErcM
           severity: 'warning',
           rule: 'unconnected_pin',
           reference: pin.reference,
+          x: info?.x,
+          y: info?.y,
           message: `Pin ${pin.pin} of ${pin.reference} is not connected`,
         });
       }
@@ -234,17 +257,24 @@ export function runErcFull(schematic: Schematic, options: ErcOptions = {}): ErcM
           severity: type === 'power_in' ? 'error' : 'warning',
           rule: type === 'power_in' ? 'power_pin_not_driven' : 'pin_not_driven',
           reference: pin.reference,
+          x: info?.x,
+          y: info?.y,
           message: `Pin ${pin.pin} of ${pin.reference} (${type}) is not driven on net ${net.name}`,
         });
       }
       for (let other = index + 1; other < net.pins.length; other++) {
         const otherType = types[other] as string;
-        if (PIN_CONFLICTS[type]?.includes(otherType)) {
+        const verdict =
+          options.pinConflicts?.[pinConflictKey(type, otherType)] ??
+          defaultPinConflict(type, otherType);
+        if (verdict !== 'ok') {
           const otherPin = net.pins[other] as { reference: string; pin: string };
           push({
-            severity: 'error',
+            severity: verdict,
             rule: 'pin_conflict',
             reference: pin.reference,
+            x: info?.x,
+            y: info?.y,
             message: `${type} pin ${pin.pin} of ${pin.reference} conflicts with ${otherType} pin ${otherPin.pin} of ${otherPin.reference} on net ${net.name}`,
           });
         }
@@ -254,6 +284,10 @@ export function runErcFull(schematic: Schematic, options: ErcOptions = {}): ErcM
       push({
         severity: 'warning',
         rule: 'label_not_connected',
+        ...(() => {
+          const label = schematic.labels.find((entry) => entry.text === net.labels[0]);
+          return label ? { x: label.x, y: label.y, uuid: label.uuid } : {};
+        })(),
         message: `Label ${net.labels[0]} is not connected to any pin`,
       });
     }
@@ -267,6 +301,9 @@ export function runErcFull(schematic: Schematic, options: ErcOptions = {}): ErcM
         push({
           severity: 'warning',
           rule: 'wire_endpoint_off_grid',
+          x,
+          y,
+          uuid: wire.uuid,
           message: `Wire endpoint (${x}, ${y}) is off the ${grid} mm grid`,
         });
       }

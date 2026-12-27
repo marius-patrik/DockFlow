@@ -94,12 +94,23 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   Settings → Profiles patch path so the real shell restyles around
   it; canonical ordering unit-tested; EN/CS/SK copy. Headless
   screenshot pending.)
-- [ ] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
+- [x] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
   theme stack editor, context-menu editor) introduce themselves on first
-  open with a one-line purpose + link to help.
+  open with a one-line purpose + link to help. (Phase 15,
+  docs/plans/ux-phase15.md: one shared `SurfaceIntro` — purpose, safety
+  note, Help-centre tour link, dismiss-forever per surface in
+  localStorage; EN/CS/SK copy; seen-state logic unit-tested 5/5.
+  Headless screenshot pending.)
 - [ ] **P1** First-use coach marks for omnibar, context menus, global
+  open with a one-line purpose + link to help.
+- [x] **P1** First-use coach marks for omnibar, context menus, global
   toolbar, pinned placement — one at a time, dismiss forever, respect
-  reduced motion.
+  reduced motion. (Phase 17, docs/plans/ux-phase17.md: marks anchor
+  to shell-element ids so profiles place/restyle them as data, a
+  hidden element's mark waits unseen, Skip tour/Escape dismiss
+  forever via localStorage, no animation under reduced motion;
+  pure logic unit-tested 5/5; EN/CS/SK copy. Headless screenshot
+  pending.)
 - [ ] **P1** Import/migrate flows: VS Code settings/theme, browser
   bookmarks/passwords, Bitwarden export, existing git repos — with
   preview + undo.
@@ -127,7 +138,7 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   panel, file path, branch, database — one click each to navigate.
 - [ ] **P1** Recently used + favourites across panels (files, chats,
   diagrams, tables, sites) in one switcher (`mod+tab`-style hold UI).
-- [ ] **P1** Settings discoverability: every setting searchable by synonym
+- [x] **P1** Settings discoverability: every setting searchable by synonym
   ("dark", "font size", "dock"), deep-linkable, "changed from default"
   indicator + per-setting reset.
 - [x] **P2** Feature discovery rotation: subtle "did you know" in empty
@@ -138,6 +149,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   EN/CS/SK copy, pure rotation logic unit-tested 6/6. First-run
   welcome keeps picker + checklist without a tip. Headless screenshot
   pending.)
+  indicator + per-setting reset. (Phase 16, docs/plans/ux-phase16.md:
+  curated synonym map + diacritics-insensitive multi-token matcher in
+  `src/lib/settings-search/`, wired into the Settings filter, omnibar
+  suggestions/submit and command palette; CS/SK headline terms included;
+  unit tests 8/8 against the shipped schema. Deep links, changed dot and
+  per-setting reset predate this phase. Headless screenshot pending.)
+- [ ] **P2** Feature discovery rotation: subtle "did you know" in empty
+  states, capped frequency, never modal.
 
 ## 3. States: empty / loading / error / success / offline
 
@@ -371,6 +390,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   clear-on-send writes through so sent text never resurrects,
   "Draft restored" notice EN/CS/SK, unit tests 9/9. Remaining:
   unsaved editor buffers, terminal scrollback, form inputs.)
+  (Phase 8: reload/close confirms while editor files are dirty, so the
+  window-close path no longer loses edits silently; buffer restore
+  itself remains.)
 - [ ] **P0** Sync conflicts surfaced with diff/choice; local copy always
   kept until resolved; sync status visible (synced/syncing/offline/
   conflict) in statusbar.
@@ -474,7 +496,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   points and an Open action; `help.contextual` command + Help menu
   item; EN/CS/SK copy; unit tests 3/3.)
 - [ ] **P1** Changelog/what's-new on update with deep links to changed
-  surfaces; version + build visible in About/status.
+  surfaces; version + build visible in About/status. (Phase 18,
+  docs/plans/ux-phase18.md: typed deep-link target per entry —
+  panel / settings field / help section — resolved and validated
+  before an Open button renders; About shows version + latest
+  what's-new date localised. Remaining: on-update prompt/badge
+  and headless screenshot.)
 - [ ] **P1** In-app docs search over PRD/help content from omnibar;
   offline-available. (Phase 21, docs/plans/ux-phase21.md: pure
   `src/lib/help-search/` index over shipped help content — sections,
@@ -525,7 +552,20 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   markers + associated labels, submit disabled only while busy,
   failed submit summarises + focuses first error, invalid ports
   explained instead of silently defaulted; unit tests 5/5.
-  Remaining: the long tail of smaller forms.)
+  Remaining: the long tail of smaller forms. Phase 46,
+  docs/plans/ux-phase46.md: adoption wave 4 — Keychain OTP
+  paste-URI (blank/invalid explained, no silent no-op), Document
+  create-style (visible label, missing capture explained) and
+  Document new comment (visible label, blank explained); wiring
+  pins in form-adoption tests.)
+  Phase 45, docs/plans/ux-phase45.md: adoption wave 3 — general
+  `validateRequiredText` engine; rename-conversation,
+  branch-from-issue and create-pull-request dialogs gain visible
+  labels (PR title/body were placeholder-only), required markers,
+  inline + summary errors and focus-on-first-error; base-equals-head
+  is an explained Base error instead of a disabled button; unit
+  tests 9/9 in form-adoption. Remaining: the long tail of smaller
+  forms.)
 - [x] **P0** Autocomplete/inputmode/autocapitalize correct per field
   (email, URL, code, search); paste never blocked. (Phase 29,
   docs/plans/ux-phase29.md: pure `src/lib/input-attributes/`
@@ -598,6 +638,53 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `type="number"` remains in CAD. Remaining: PCB/Image/Video/
   Music helpers (phases 40/41 merge-pending) and the 3D sidebar
   (phase 37 merge-pending).)
+  Phase 37, docs/plans/ux-phase37.md: adoption wave 4 — the
+  eleven copied private `NumberField` helpers in the 3D Model
+  sidebar (121 fields) are one shared component rendering the
+  shared control; clearing a bevel/brush/scale field no longer
+  commits 0 mid-edit.
+  Remaining: the long tail of panel numeric fields (per-panel
+  helpers in CAD/PCB/Image/Video/Music/Document bars).)
+  Phase 40, docs/plans/ux-phase40.md: adoption wave 7 — every
+  remaining raw number field in Music (automix length, creation
+  start/length/fades/crossfade, offline cap MB, settings helper)
+  and Video (cast seek, snapshot burst/interval/scene threshold,
+  subtitle size/bottom/opacity/outline + cue number/start/end,
+  jump intervals, audio/subtitle delays ms) renders the shared
+  control with the old markup/handler/normaliser bounds; clearing
+  automix length or subtitle size no longer commits a fallback
+  mid-edit, and audio delay commits through the control instead
+  of an uncontrolled blur handler that could commit NaN.
+  Remaining: PCB/Image helpers and the CAD optional fields.)
+  Phase 41, docs/plans/ux-phase41.md: adoption wave 8 — every
+  `type="number"` field in the PCB sections (copper layers 1–32,
+  origins, placement helper + exact position, preferences helper,
+  tune target, symbol position, zones helper) and Image sections
+  (sampler/scale/window, comment pin 0–100, options catalogue
+  fields, timeline delay/tween, type/shape fields) renders the
+  shared control; clearing copper layers no longer commits the
+  fallback 2 and clearing a zone clearance no longer commits 0.
+  Remaining: CAD optional fields (can adopt the variant) plus
+  phase 37 (3D) / phase 40 (Music/Video) merging.)
+  `type="number"` remains in CAD. Phase 43,
+  docs/plans/ux-phase43.md: adoption wave 10 — Document styles
+  font size/space-after and header/footer start-at render
+  `OptionalNumericInput` (empty = inherit/continue), Wysiwyg
+  custom size/fit width/zoom, page margins, Repository wait
+  timer + required reviews (number state), shell-layout edit
+  fields, Search editor context lines and the newer 3D sections
+  (Edit Mode, brush texture, UV, Bake, Shader nodes) render
+  `NumericInput`; no raw `type="number"` remains in those files.
+  Remaining: PCB/Image/Video/Music helpers (phases 40/41
+  merge-pending), the 3D sidebar (phase 37 merge-pending) and
+  Illustrator/Image panel fields.)
+  (phase 37 merge-pending).
+  Phase 44, docs/plans/ux-phase44.md: adoption wave 11 — Vector
+  Appearance/Type helpers, Image panel new-document + resize
+  (state, not DOM reads) and the 3D transform grid render the
+  shared control; clearing a stroke width, document width or
+  position axis no longer commits mid-edit. Remaining: phases
+  37/40/41/43 merging.)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff
@@ -653,7 +740,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   at narrow widths; customisable.
 - [ ] **P1** Sidebar sections remember scroll/expansion per workspace;
   drag between sections where meaningful.
-- [ ] **P2** Window title/favicon reflect active panel + dirty state.
+- [x] **P2** Window title/favicon reflect active panel + dirty state.
+  (Phase 8, docs/plans/ux-phase8.md: title `[● ]panel — workspace —
+  Dockflow`, theme-coloured SVG favicon with dirty dot, beforeunload
+  guard while editor files are unsaved — unit tests 4/4.)
 
 ### Files
 - [ ] **P0** Create/rename/delete/move with inline editing, validation,

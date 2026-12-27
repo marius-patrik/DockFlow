@@ -12,6 +12,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -127,6 +128,16 @@ export function VideoTransport(props: VideoTransportProps) {
   const [expanded, setExpanded] = useState(false);
   const [goTo, setGoTo] = useState('');
   const [goToError, setGoToError] = useState(false);
+  const goToRef = useRef<HTMLInputElement>(null);
+  // Ctrl+T (video.goToTime) focuses the go-to field and expands controls.
+  useEffect(() => {
+    const onGoTo = () => {
+      setExpanded(true);
+      requestAnimationFrame(() => goToRef.current?.focus());
+    };
+    window.addEventListener('dockflow:video-go-to-time', onGoTo);
+    return () => window.removeEventListener('dockflow:video-go-to-time', onGoTo);
+  }, []);
   const { duration, position } = props;
   const percent = (sec: number) => (duration ? `${(sec / duration) * 100}%` : '0%');
 
@@ -364,6 +375,7 @@ export function VideoTransport(props: VideoTransportProps) {
             }}
           >
             <Input
+              ref={goToRef}
               value={goTo}
               onChange={(event) => setGoTo(event.target.value)}
               placeholder="Go to 1:30 / 50% / chapter 2"
@@ -375,17 +387,27 @@ export function VideoTransport(props: VideoTransportProps) {
             </Button>
             {goToError ? <span className="text-destructive">not understood</span> : null}
           </form>
-          <label className="flex items-center gap-1">
+          <label className="flex items-center gap-1" htmlFor="video-jump-short">
             Jump s
-            <input
-              type="number"
+            <NumericInput
+              id="video-jump-short"
               min={1}
               max={3600}
               value={props.jumps.shortSec}
               aria-label="Short jump seconds"
               className="w-14"
+              onChange={(shortSec) => props.onJumps({ ...props.jumps, shortSec })}
+            />
+            /
+            <NumericInput
+              id="video-jump-long"
+              min={1}
+              max={3600}
+              value={props.jumps.mediumSec}
+              aria-label="Medium jump seconds"
+              className="w-14"
               onChange={(event) =>
-                props.onJumps({ ...props.jumps, shortSec: Number(event.target.value) })
+                props.onJumps({ ...props.jumps, mediumSec: Number(event.target.value) })
               }
             />
             /
@@ -396,39 +418,35 @@ export function VideoTransport(props: VideoTransportProps) {
               value={props.jumps.longSec}
               aria-label="Long jump seconds"
               className="w-14"
-              onChange={(event) =>
-                props.onJumps({ ...props.jumps, longSec: Number(event.target.value) })
-              }
+              onChange={(longSec) => props.onJumps({ ...props.jumps, longSec })}
             />
           </label>
-          <label className="flex items-center gap-1">
+          <label className="flex items-center gap-1" htmlFor="video-audio-delay">
             Audio delay ms
-            <input
-              type="number"
+            <NumericInput
+              id="video-audio-delay"
               step={50}
               min={-60000}
               max={60000}
-              key={props.audioDelayMs}
-              defaultValue={props.audioDelayMs}
-              aria-label="Audio delay milliseconds (applies on blur, server reopens stream)"
+              unit="ms"
+              value={props.audioDelayMs}
+              aria-label="Audio delay milliseconds (applies on commit, server reopens stream)"
               className="w-20"
-              onBlur={(event) => props.onAudioDelay(Number(event.target.value))}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') event.currentTarget.blur();
-              }}
+              onChange={props.onAudioDelay}
             />
           </label>
-          <label className="flex items-center gap-1">
+          <label className="flex items-center gap-1" htmlFor="video-subtitle-delay">
             Subtitle delay ms
-            <input
-              type="number"
+            <NumericInput
+              id="video-subtitle-delay"
               step={50}
               min={-60000}
               max={60000}
+              unit="ms"
               value={props.subtitleDelayMs}
               aria-label="Subtitle delay milliseconds"
               className="w-20"
-              onChange={(event) => props.onSubtitleDelay(Number(event.target.value))}
+              onChange={props.onSubtitleDelay}
             />
           </label>
           <label className="flex items-center gap-1">

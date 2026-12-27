@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { OptionalNumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,6 +22,8 @@ import {
   styleFromSelection,
   styleUpdatedFromSelection,
 } from '@/lib/document/styles';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 
 /**
  * Styles pane (Word Home > Styles): gallery list with preview,
@@ -68,6 +72,23 @@ export function DocumentStylesPane({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newName, setNewName] = useState('');
   const [newKind, setNewKind] = useState<DocumentStyleKind>('paragraph');
+  const [createSubmitted, setCreateSubmitted] = useState(false);
+  const createErrors = createSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'document-new-style-name',
+          label: t('document.styleName', 'Style name'),
+          message: !newName.trim()
+            ? t('formFieldRequired')
+            : captured
+              ? null
+              : t(
+                  'document.createStyleNoSelection',
+                  'Select formatted text first — there is no formatting to capture yet.',
+                ),
+        },
+      ])
+    : [];
   const importRef = useRef<HTMLInputElement | null>(null);
   const catalogue = styleCatalogue(customStyles);
   const editing = editingId ? documentStyle(editingId, catalogue) : null;
@@ -216,12 +237,26 @@ export function DocumentStylesPane({
         <span className="text-[11px] font-medium">
           {t('document.createStyle', 'Create style from selection')}
         </span>
+        <FormErrorSummary errors={createErrors} />
+        <Label htmlFor="document-new-style-name" className="text-[11px]">
+          {t('document.styleName', 'Style name')}
+          <RequiredMark />
+        </Label>
         <Input
+          id="document-new-style-name"
           value={newName}
           className="h-7 text-xs"
           placeholder={t('document.styleName', 'Style name')}
+          aria-required
+          aria-invalid={createErrors.length > 0 || undefined}
+          aria-describedby={createErrors.length > 0 ? 'document-new-style-name-error' : undefined}
           onChange={(event) => setNewName(event.target.value)}
         />
+        {createErrors[0] ? (
+          <p id="document-new-style-name-error" className="text-xs text-destructive">
+            {createErrors[0].message}
+          </p>
+        ) : null}
         <div className="flex gap-1">
           <select
             className={selectClass}
@@ -235,9 +270,21 @@ export function DocumentStylesPane({
           <Button
             size="sm"
             className="h-7 shrink-0 text-xs"
-            disabled={!newName.trim() || !captured}
             onClick={() => {
-              if (!captured) return;
+              setCreateSubmitted(true);
+              if (!newName.trim() || !captured) {
+                const fieldId = firstFormErrorFieldId(
+                  collectFormErrors([
+                    {
+                      fieldId: 'document-new-style-name',
+                      label: t('document.styleName', 'Style name'),
+                      message: t('formFieldRequired'),
+                    },
+                  ]),
+                );
+                if (fieldId) focusFormField(fieldId);
+                return;
+              }
               const made = styleFromSelection(
                 newName,
                 newKind,
@@ -248,6 +295,7 @@ export function DocumentStylesPane({
               onCustomStylesChange(normalizeCustomStyles([...customStyles, made]));
               setEditingId(made.id);
               setNewName('');
+              setCreateSubmitted(false);
               onApplyStyle(made.id, made.kind);
             }}
           >
@@ -310,20 +358,24 @@ export function DocumentStylesPane({
               </div>
             ) : null}
             <div className="grid gap-1">
-              <Label className={labelClass}>{t('document.fontSize', 'Font size (pt)')}</Label>
-              <Input
-                type="number"
+              <Label className={labelClass} htmlFor="document-style-font-size">
+                {t('document.fontSize', 'Font size (pt)')}
+              </Label>
+              <OptionalNumericInput
+                id="document-style-font-size"
                 min={1}
                 max={1638}
+                step={0.5}
+                unit="pt"
                 className="h-7 text-xs"
-                value={editing.character.format?.fontSizePt ?? ''}
-                onChange={(event) =>
+                value={editing.character.format?.fontSizePt ?? null}
+                onChange={(fontSizePt) =>
                   patch(editing, {
                     character: {
                       ...editing.character,
                       format: {
                         ...editing.character.format,
-                        fontSizePt: event.target.value ? Number(event.target.value) : undefined,
+                        fontSizePt: fontSizePt ?? undefined,
                       },
                     },
                   })
@@ -362,20 +414,22 @@ export function DocumentStylesPane({
                   </select>
                 </div>
                 <div className="grid gap-1">
-                  <Label className={labelClass}>
+                  <Label className={labelClass} htmlFor="document-style-space-after">
                     {t('document.spaceAfter', 'Space after (pt)')}
                   </Label>
-                  <Input
-                    type="number"
+                  <OptionalNumericInput
+                    id="document-style-space-after"
                     min={0}
                     max={500}
+                    step={0.5}
+                    unit="pt"
                     className="h-7 text-xs"
-                    value={editing.paragraph.spaceAfterPt ?? ''}
-                    onChange={(event) =>
+                    value={editing.paragraph.spaceAfterPt ?? null}
+                    onChange={(spaceAfterPt) =>
                       patch(editing, {
                         paragraph: {
                           ...editing.paragraph,
-                          spaceAfterPt: event.target.value ? Number(event.target.value) : undefined,
+                          spaceAfterPt: spaceAfterPt ?? undefined,
                         },
                       })
                     }

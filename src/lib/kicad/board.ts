@@ -43,7 +43,7 @@ export interface Pad {
   layers: string[];
   netId: number;
   /** Stable across open/save (§14); generated once when absent. */
-  uuid?: string;
+  uuid?: string | undefined;
 }
 export interface FootprintInstance {
   uuid: string;
@@ -59,7 +59,9 @@ export interface FootprintInstance {
   courtyardWidth: number;
   courtyardHeight: number;
   /** Property UUIDs (Reference/Value/…) stable across open/save (§14). */
-  propertyUuids?: Record<string, string>;
+  propertyUuids?: Record<string, string> | undefined;
+  /** Schematic symbol path `/<uuid>` (KiCad `(path …)`, slice 31 sync). */
+  symbolPath?: string | undefined;
 }
 export interface Track {
   uuid: string;
@@ -96,33 +98,33 @@ export interface Zone {
   priority: number;
   clearance: number;
   polygon: Array<[number, number]>;
-  name?: string;
+  name?: string | undefined;
   /** All copper layers the zone spans; defaults to `[layer]`. */
-  layers?: string[];
+  layers?: string[] | undefined;
   /** Outline hatch display style (`(hatch …)`). */
-  hatch?: 'none' | 'edge' | 'full';
-  hatchPitch?: number;
-  padConnection?: ZonePadConnection;
-  minThickness?: number;
-  filledAreasThickness?: boolean;
-  fillEnabled?: boolean;
-  fillMode?: ZoneFillMode;
-  hatchThickness?: number;
-  hatchGap?: number;
-  hatchOrientation?: number;
-  thermalGap?: number;
-  thermalBridgeWidth?: number;
+  hatch?: 'none' | 'edge' | 'full' | undefined;
+  hatchPitch?: number | undefined;
+  padConnection?: ZonePadConnection | undefined;
+  minThickness?: number | undefined;
+  filledAreasThickness?: boolean | undefined;
+  fillEnabled?: boolean | undefined;
+  fillMode?: ZoneFillMode | undefined;
+  hatchThickness?: number | undefined;
+  hatchGap?: number | undefined;
+  hatchOrientation?: number | undefined;
+  thermalGap?: number | undefined;
+  thermalBridgeWidth?: number | undefined;
   /** Thermal spoke count/angle used by the fill engine (KiCad renders 4). */
-  thermalSpokes?: number;
-  thermalSpokeAngle?: number;
-  smoothing?: 'none' | 'chamfer' | 'fillet';
-  smoothingRadius?: number;
-  islandRemoval?: ZoneIslandRemoval;
-  islandAreaMin?: number;
+  thermalSpokes?: number | undefined;
+  thermalSpokeAngle?: number | undefined;
+  smoothing?: 'none' | 'chamfer' | 'fillet' | undefined;
+  smoothingRadius?: number | undefined;
+  islandRemoval?: ZoneIslandRemoval | undefined;
+  islandAreaMin?: number | undefined;
   /** Rule-area restrictions; a true flag means "not allowed" in the zone. */
-  keepout?: ZoneKeepout;
+  keepout?: ZoneKeepout | undefined;
   /** Computed fill per layer, from the last refill. */
-  filledPolygons?: Array<{ layer: string; polygon: Array<[number, number]> }>;
+  filledPolygons?: Array<{ layer: string; polygon: Array<[number, number]> }> | undefined;
 }
 export type BoardGraphicKind =
   | 'line'
@@ -143,31 +145,31 @@ export interface DimensionPayload {
   height: number;
   units: 'mm' | 'mil' | 'inch';
   precision: number;
-  prefix?: string;
-  suffix?: string;
+  prefix?: string | undefined;
+  suffix?: string | undefined;
   /** Where the value text sits along the dimension line. */
   textPosition: 'middle' | 'start' | 'end';
   arrowLength: number;
   /** Orthogonal axis measured. */
-  axis?: 'x' | 'y';
+  axis?: 'x' | 'y' | undefined;
   /** Third point for angular dimensions (vertex is `start`). */
-  third?: [number, number];
+  third?: [number, number] | undefined;
 }
 export interface BarcodePayload {
   format: 'qr' | 'code39' | 'ean13';
   content: string;
   /** Module matrix rows (`1` = dark), generated server-side for QR. */
-  modules?: string[];
+  modules?: string[] | undefined;
   showText: boolean;
 }
 export interface BoardGraphic {
   uuid: string;
   kind: BoardGraphicKind;
   /** Polygon points for copper/graphic shapes (`gr_poly`). */
-  polygon?: Array<[number, number]>;
-  filled?: boolean;
+  polygon?: Array<[number, number]> | undefined;
+  filled?: boolean | undefined;
   /** Net a copper shape / net tie belongs to. */
-  netId?: number;
+  netId?: number | undefined;
   layer: string;
   start: [number, number];
   end: [number, number];
@@ -209,9 +211,9 @@ export interface Board {
   setup: BoardSetup;
   preserved: SExpr[];
   /** Unknown `(setup …)` children (stackup, …) re-emitted verbatim (§14). */
-  setupPreserved?: SExpr[];
+  setupPreserved?: SExpr[] | undefined;
   /** Board (auxiliary) and drill/place origins, mm (slice 25). */
-  origins?: { board: [number, number]; drill: [number, number] };
+  origins?: { board: [number, number]; drill: [number, number] } | undefined;
 }
 
 export const DEFAULT_LAYERS: BoardLayer[] = [
@@ -377,7 +379,13 @@ export function updateBoardFromSchematic(
   for (const net of nets) {
     for (const pin of net.pins) padNet.set(`${pin.reference}.${pin.pin}`, net.name);
   }
-  const wanted = schematic.symbols.filter((s) => s.footprint && !s.reference.startsWith('#'));
+  const seenRefs = new Set<string>();
+  const wanted = schematic.symbols.filter((s) => {
+    if (!s.footprint || s.reference.startsWith('#') || s.onBoard === false) return false;
+    if (seenRefs.has(s.reference)) return false;
+    seenRefs.add(s.reference);
+    return true;
+  });
   const added: string[] = [];
   const changed: string[] = [];
   const kept = new Set<string>();
@@ -412,6 +420,7 @@ export function updateBoardFromSchematic(
       footprint.courtyardHeight = fresh.courtyardHeight;
       changed.push(symbol.reference);
     }
+    footprint.symbolPath = `/${symbol.uuid}`;
     kept.add(footprint.uuid);
     for (const pad of footprint.pads) {
       const name = padNet.get(`${symbol.reference}.${pad.number}`);
@@ -1028,6 +1037,9 @@ function parseFootprint(node: SList): FootprintInstance {
     courtyardWidth: template?.courtyard[0] ?? 4,
     courtyardHeight: template?.courtyard[1] ?? 4,
     ...(Object.keys(propertyUuids).length ? { propertyUuids } : {}),
+    ...(scalarAt(childList(node, 'path') ?? node, 1)
+      ? { symbolPath: scalarAt(childList(node, 'path') ?? node, 1) as string }
+      : {}),
   };
 }
 
@@ -1398,6 +1410,7 @@ export function serializeBoard(board: Board): string {
           fp.layer === 'B.Cu' ? 'B.Fab' : 'F.Fab',
           fp.propertyUuids?.Value,
         ),
+        ...(fp.symbolPath ? [list(atom('path'), str(fp.symbolPath))] : []),
         list(atom('attr'), atom('smd')),
         ...fp.pads.map((pad) =>
           list(

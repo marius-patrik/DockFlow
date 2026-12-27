@@ -19,6 +19,7 @@ import { DocumentSidebar, type DocumentSidebarTab } from '@/components/document/
 import { PdfTools, RedactOverlay } from '@/components/document/PdfTools';
 import { type SourceApi, SourceEditor } from '@/components/document/SourceEditor';
 import { type WysiwygApi, WysiwygEditor } from '@/components/document/WysiwygEditor';
+import { NumericInput } from '@/components/NumericInput';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
 import {
   HoverAnimatedIcon,
@@ -1671,24 +1672,22 @@ function DocumentWorkspace({
               ).map(([side, label]) => (
                 <div key={side} className="grid gap-1">
                   <Label htmlFor={`document-margin-${side}`}>{label}</Label>
-                  <Input
+                  <NumericInput
                     id={`document-margin-${side}`}
-                    type="number"
                     min={0}
                     max={10}
                     step={0.1}
+                    unit="cm"
                     value={pageMargins(pageSetup)[side]}
-                    onChange={(event) => {
-                      const value = Number(event.target.value);
-                      if (!Number.isFinite(value)) return;
+                    onChange={(value) =>
                       applyPageSetup(
                         withPageMargins(
                           pageSetup,
-                          { ...pageMargins(pageSetup), [side]: Math.min(10, Math.max(0, value)) },
+                          { ...pageMargins(pageSetup), [side]: value },
                           pageSetup.mirroredMargins ?? false,
                         ),
-                      );
-                    }}
+                      )
+                    }
                   />
                 </div>
               ))}

@@ -52,6 +52,7 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   rules and docs state what the system does/is (positive statements), kept
   up to date in the same change; stale/negative framing gets rewritten,
   not appended to. Verify script enforces freshness.
+- **TODO.md is the canonical todo list** (Patrik 2026-12-27 21:46/21:56): numbered sections, lettered entries, stable IDs (1a, 2b…; moves keep ID, never reused), emojis on section headers only, one Active + Decisions section. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
 - **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
   server; agents get exactly human-level control through the same API,
@@ -141,8 +142,7 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   keeps element + 2x. Theme-editor titlebar/statusbar height vars no
   longer size the bars. Density scales element heights, never the
   spacing token. Ownership table: index.css "Shell spacing" block; live geometry probe (edit-mode toggle, `src/lib/geometry-probe/`) measures junctions vs the token.
-- Tab style = shape only; highlight style = active indication, consistent
-  across the whole UI (enum setting).
+- Tab style = shape only; highlight style = active indication, consistent across the whole UI (enum setting); preview-tab label = `--tab-preview-*` vars.
 - Tab pill spacing: equal gaps edge→icon→text→close→edge; solid button
   variables, no alpha tints; radius = button radius, not fully rounded.
 - Animated icons everywhere an equivalent exists (`AnimatedIcon.tsx`);
@@ -417,8 +417,7 @@ reference/history load just-in-time). Update it same-change.
   (`bun scripts/ci-classify.ts <log> --diff <patch>` detects it).
   Every bug fix lands with a regression test; new pure lib gets unit +
   property tests where an invariant exists.
-- Ratchets only shrink (`scripts/ratchets.ts`: any/as/suppressions +
-  this file's line count — adding a rule means deleting/pruning
+- Ratchets only shrink (`scripts/ratchets.ts`: any/as/suppressions, profile-identity branches (0), shell hardcoded colours/arbitrary-px, this file's line count — adding a rule means deleting/pruning
   elsewhere; rule added only after the same mistake twice); coverage
   floor only rises (`scripts/coverage-ratchet.ts`, baseline
   `coverage-baseline.json`). This file
@@ -429,6 +428,7 @@ reference/history load just-in-time). Update it same-change.
   (exactOptionalPropertyTypes / noUncheckedIndexedAccess) only shrink;
   a flag at zero gets enabled in `tsconfig.json` and leaves the
   baseline. `verbatimModuleSyntax` adopted 2026-12-27 (type imports).
+- Nested per-area `AGENTS.md` (server/components/lib/panels/scripts/tests/profiles) add local gotchas only; this file stays binding.
 - Task briefs use `docs/templates/task-brief.md` (owned/forbidden
   globs, done-command, risk tier, budget, stop rule). Evidence bundle
   on completion: diff stat, tests run, screenshots where visual.
@@ -441,9 +441,8 @@ reference/history load just-in-time). Update it same-change.
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
   Settings per profile: snapshots, switch captures/restores, no leakage;
   manifest `extends` stacks parents first, `keybindings.json` is a layer kind.
-  Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`);
-  standalone packs import/export via `src/lib/icon-pack/` (native + VS Code themes).
+  Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`, `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings. Theme editor: structured control per var shape (shadow/font/enum/easing/filter/features/length-expression, raw escape) + where-used index (`scripts/theme-var-usage.ts`).
 
 ## Maintenance log
 
-Moved to [`docs/CHANGELOG-AGENTS.md`](../docs/CHANGELOG-AGENTS.md); append there, not here.
+Moved to `docs/CHANGELOG-AGENTS.md`; append there, not here.

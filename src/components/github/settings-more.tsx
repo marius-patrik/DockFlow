@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -31,6 +32,7 @@ import {
 /** Deploy keys, Pages, moderation and danger zone (parity slice 7, §16). */
 
 export function DeployKeysSettings({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -44,40 +46,50 @@ export function DeployKeysSettings({ fullName }: { fullName: string }) {
         setTitle('');
         setKey('');
         invalidate();
-        toast.add({ title: 'Deploy key added' });
+        toast.add({ title: t('repository.settingsPage.deployKeyAdded') });
       },
-      onError: githubErrorToast('Could not add deploy key'),
+      onError: githubErrorToast(t('repository.settingsPage.addDeployKeyFailed')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubDeleteDeployKey.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not delete deploy key'),
+      onError: githubErrorToast(t('repository.settingsPage.deleteDeployKeyFailed')),
     }),
   );
 
   return (
     <SettingsSection
-      title="Deploy keys"
-      description="SSH keys with access to this repository only."
+      title={t('repository.settingsPage.deployKeysTitle')}
+      description={t('repository.settingsPage.deployKeysDesc')}
     >
       {keys.isPending ? <Skeleton className="h-16" /> : null}
-      {keys.isError ? <PanelError title="Deploy keys unavailable" error={keys.error} /> : null}
+      {keys.isError ? (
+        <PanelError title={t('repository.settingsPage.deployKeysUnavailable')} error={keys.error} />
+      ) : null}
       {keys.data?.items.length === 0 ? (
-        <p className="text-xs text-muted-foreground">No deploy keys yet.</p>
+        <p className="text-xs text-muted-foreground">{t('repository.settingsPage.noDeployKeys')}</p>
       ) : null}
       {keys.data?.items.map((deployKey) => (
         <div key={deployKey.id} className="flex flex-wrap items-center gap-2 text-sm">
           <span className="min-w-0 flex-1 truncate font-medium">{deployKey.title}</span>
-          <Badge variant="outline">{deployKey.readOnly ? 'read-only' : 'read/write'}</Badge>
+          <Badge variant="outline">
+            {deployKey.readOnly
+              ? t('repository.settingsPage.readOnlyBadge')
+              : t('repository.settingsPage.readWriteBadge')}
+          </Badge>
           <span className="text-xs text-muted-foreground">
-            added {relativeTime(deployKey.createdAt)}
-            {deployKey.lastUsed ? ` · used ${relativeTime(deployKey.lastUsed)}` : ''}
+            {t('repository.settingsPage.addedAgo', { time: relativeTime(deployKey.createdAt) })}
+            {deployKey.lastUsed
+              ? ` · ${t('repository.settingsPage.usedAgo', { time: relativeTime(deployKey.lastUsed) })}`
+              : ''}
           </span>
           <Button
             size="icon"
             variant="ghost"
-            aria-label={`Delete deploy key ${deployKey.title}`}
+            aria-label={t('repository.settingsPage.deleteDeployKeyAria', {
+              title: deployKey.title,
+            })}
             onClick={() => remove.mutate({ ...base, keyId: deployKey.id })}
           >
             <Trash2 className="size-4" />
@@ -88,7 +100,7 @@ export function DeployKeysSettings({ fullName }: { fullName: string }) {
         <Input
           value={title}
           onChange={(event) => setTitle(event.target.value)}
-          placeholder="Title"
+          placeholder={t('repository.settingsPage.deployKeyTitlePlaceholder')}
           className="h-7"
         />
         <Textarea
@@ -97,7 +109,11 @@ export function DeployKeysSettings({ fullName }: { fullName: string }) {
           placeholder="ssh-ed25519 AAAA…"
           rows={2}
         />
-        <ToggleRow label="Read-only" checked={readOnly} onChange={setReadOnly} />
+        <ToggleRow
+          label={t('repository.settingsPage.readOnly')}
+          checked={readOnly}
+          onChange={setReadOnly}
+        />
         <div className="flex justify-end">
           <Button
             size="sm"
@@ -106,7 +122,7 @@ export function DeployKeysSettings({ fullName }: { fullName: string }) {
               create.mutate({ ...base, title: title.trim(), key: key.trim(), readOnly })
             }
           >
-            <Plus className="size-4" /> Add deploy key
+            <Plus className="size-4" /> {t('repository.settingsPage.addDeployKey')}
           </Button>
         </div>
       </div>
@@ -115,6 +131,7 @@ export function DeployKeysSettings({ fullName }: { fullName: string }) {
 }
 
 export function PagesSettings({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -126,29 +143,34 @@ export function PagesSettings({ fullName }: { fullName: string }) {
     trpc.integrations.githubUpsertPages.mutationOptions({
       onSuccess: () => {
         invalidate();
-        toast.add({ title: 'Pages settings saved' });
+        toast.add({ title: t('repository.settingsPage.pagesSaved') });
       },
-      onError: githubErrorToast('Could not save Pages settings'),
+      onError: githubErrorToast(t('repository.settingsPage.savePagesFailed')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubDeletePages.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not disable Pages'),
+      onError: githubErrorToast(t('repository.settingsPage.disablePagesFailed')),
     }),
   );
   const rebuild = useMutation(
     trpc.integrations.githubRequestPagesBuild.mutationOptions({
-      onSuccess: () => toast.add({ title: 'Pages build requested' }),
-      onError: githubErrorToast('Could not request Pages build'),
+      onSuccess: () => toast.add({ title: t('repository.settingsPage.pagesBuildRequested') }),
+      onError: githubErrorToast(t('repository.settingsPage.pagesBuildFailed')),
     }),
   );
   const site = pages.data?.site;
 
   return (
-    <SettingsSection title="GitHub Pages" description="Publish a site from this repository.">
+    <SettingsSection
+      title={t('repository.settingsPage.pagesTitle')}
+      description={t('repository.settingsPage.pagesDesc')}
+    >
       {pages.isPending ? <Skeleton className="h-16" /> : null}
-      {pages.isError ? <PanelError title="Pages unavailable" error={pages.error} /> : null}
+      {pages.isError ? (
+        <PanelError title={t('repository.settingsPage.pagesUnavailable')} error={pages.error} />
+      ) : null}
       {site ? (
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="min-w-0 flex-1 truncate">{site.url}</span>
@@ -160,18 +182,20 @@ export function PagesSettings({ fullName }: { fullName: string }) {
             </Badge>
           ) : null}
           <Button size="sm" variant="ghost" onClick={() => rebuild.mutate(base)}>
-            Rebuild
+            {t('repository.settingsPage.rebuild')}
           </Button>
           <Button size="sm" variant="ghost" onClick={() => remove.mutate(base)}>
-            Disable
+            {t('repository.settingsPage.disable')}
           </Button>
         </div>
       ) : pages.data ? (
-        <p className="text-xs text-muted-foreground">Pages is not enabled for this repository.</p>
+        <p className="text-xs text-muted-foreground">
+          {t('repository.settingsPage.pagesNotEnabled')}
+        </p>
       ) : null}
       <div className="flex flex-wrap items-end gap-2">
         <div className="grid gap-1 text-xs text-muted-foreground">
-          Branch
+          {t('repository.settingsPage.branch')}
           <Input
             value={branch}
             onChange={(event) => setBranch(event.target.value)}
@@ -179,19 +203,19 @@ export function PagesSettings({ fullName }: { fullName: string }) {
           />
         </div>
         <div className="grid gap-1 text-xs text-muted-foreground">
-          Folder
+          {t('repository.settingsPage.folder')}
           <select
             className={selectClassName}
             value={path}
             onChange={(event) => setPath(event.target.value as '/' | '/docs')}
           >
-            <option value="/">/ (root)</option>
+            <option value="/">{t('repository.settingsPage.rootFolder')}</option>
             <option value="/docs">/docs</option>
           </select>
         </div>
         {site ? (
           <div className="grid gap-1 text-xs text-muted-foreground">
-            Custom domain
+            {t('repository.settingsPage.customDomain')}
             <Input
               value={cname}
               onChange={(event) => setCname(event.target.value)}
@@ -214,12 +238,14 @@ export function PagesSettings({ fullName }: { fullName: string }) {
             })
           }
         >
-          {site ? 'Save Pages source' : 'Enable Pages'}
+          {site
+            ? t('repository.settingsPage.savePagesSource')
+            : t('repository.settingsPage.enablePages')}
         </Button>
       </div>
       {site ? (
         <ToggleRow
-          label="Enforce HTTPS"
+          label={t('repository.settingsPage.enforceHttps')}
           checked={site.httpsEnforced}
           disabled={upsert.isPending}
           onChange={(httpsEnforced) => upsert.mutate({ ...base, httpsEnforced })}
@@ -230,6 +256,7 @@ export function PagesSettings({ fullName }: { fullName: string }) {
 }
 
 export function ModerationSettings({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -237,25 +264,27 @@ export function ModerationSettings({ fullName }: { fullName: string }) {
   const setLimits = useMutation(
     trpc.integrations.githubSetInteractionLimits.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not update interaction limits'),
+      onError: githubErrorToast(t('repository.settingsPage.updateLimitsFailed')),
     }),
   );
   return (
     <SettingsSection
-      title="Moderation"
-      description="Temporary interaction limits for issues, pull requests and comments."
+      title={t('repository.settingsPage.moderationTitle')}
+      description={t('repository.settingsPage.moderationDesc')}
     >
       {limits.isPending ? <Skeleton className="h-10" /> : null}
       {limits.isError ? (
-        <PanelError title="Interaction limits unavailable" error={limits.error} />
+        <PanelError title={t('repository.settingsPage.limitsUnavailable')} error={limits.error} />
       ) : null}
       {limits.data ? (
         <label className="flex items-center justify-between gap-3 text-sm">
           <span>
-            Who can interact
+            {t('repository.settingsPage.whoCanInteract')}
             {limits.data.expiresAt ? (
               <span className="block text-xs text-muted-foreground">
-                expires {formatAbsoluteDateTime(limits.data.expiresAt, i18n.language)}
+                {t('repository.settingsPage.expiresAt', {
+                  date: formatAbsoluteDateTime(limits.data.expiresAt, i18n.language),
+                })}
               </span>
             ) : null}
           </span>
@@ -274,10 +303,16 @@ export function ModerationSettings({ fullName }: { fullName: string }) {
               })
             }
           >
-            <option value="no_limit">Everyone</option>
-            <option value="existing_users">Existing users only</option>
-            <option value="contributors_only">Prior contributors only</option>
-            <option value="collaborators_only">Collaborators only</option>
+            <option value="no_limit">{t('repository.settingsPage.limitEveryone')}</option>
+            <option value="existing_users">
+              {t('repository.settingsPage.limitExistingUsers')}
+            </option>
+            <option value="contributors_only">
+              {t('repository.settingsPage.limitContributors')}
+            </option>
+            <option value="collaborators_only">
+              {t('repository.settingsPage.limitCollaborators')}
+            </option>
           </select>
         </label>
       ) : null}
@@ -286,6 +321,7 @@ export function ModerationSettings({ fullName }: { fullName: string }) {
 }
 
 export function DangerZone({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -296,7 +332,7 @@ export function DangerZone({ fullName }: { fullName: string }) {
   const update = useMutation(
     trpc.integrations.githubUpdateRepoSettings.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not update repository'),
+      onError: githubErrorToast(t('repository.settingsPage.updateRepoFailed')),
     }),
   );
   const transfer = useMutation(
@@ -304,9 +340,11 @@ export function DangerZone({ fullName }: { fullName: string }) {
       onSuccess: (result) => {
         setNewOwner('');
         invalidate();
-        toast.add({ title: `Repository transferred to ${result.fullName}` });
+        toast.add({
+          title: t('repository.settingsPage.transferredToast', { name: result.fullName }),
+        });
       },
-      onError: githubErrorToast('Could not transfer repository'),
+      onError: githubErrorToast(t('repository.settingsPage.transferFailed')),
     }),
   );
   const remove = useMutation(
@@ -314,23 +352,27 @@ export function DangerZone({ fullName }: { fullName: string }) {
       onSuccess: () => {
         setDeleteOpen(false);
         invalidate();
-        toast.add({ title: 'Repository deleted' });
+        toast.add({ title: t('repository.settingsPage.deletedToast') });
       },
-      onError: githubErrorToast('Could not delete repository'),
+      onError: githubErrorToast(t('repository.settingsPage.deleteRepoFailed')),
     }),
   );
 
   return (
     <section className="rounded-md border border-destructive/50">
       <header className="border-b border-destructive/50 bg-destructive/5 px-3 py-2">
-        <h3 className="text-sm font-medium text-destructive">Danger zone</h3>
+        <h3 className="text-sm font-medium text-destructive">
+          {t('repository.settingsPage.dangerTitle')}
+        </h3>
       </header>
       <div className="grid gap-3 px-3 py-2">
         <div className="flex flex-wrap items-center gap-2">
           <p className="min-w-0 flex-1 text-sm">
-            {settings.data?.archived ? 'Unarchive' : 'Archive'} this repository
+            {settings.data?.archived
+              ? t('repository.settingsPage.unarchiveTitle')
+              : t('repository.settingsPage.archiveTitle')}
             <span className="block text-xs text-muted-foreground">
-              Archived repositories are read-only.
+              {t('repository.settingsPage.archivedNote')}
             </span>
           </p>
           <Button
@@ -339,20 +381,22 @@ export function DangerZone({ fullName }: { fullName: string }) {
             disabled={update.isPending || !settings.data}
             onClick={() => update.mutate({ ...base, archived: !settings.data?.archived })}
           >
-            {settings.data?.archived ? 'Unarchive' : 'Archive'}
+            {settings.data?.archived
+              ? t('repository.settingsPage.unarchive')
+              : t('repository.settingsPage.archive')}
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <p className="min-w-0 flex-1 text-sm">
-            Transfer ownership
+            {t('repository.settingsPage.transferTitle')}
             <span className="block text-xs text-muted-foreground">
-              Move this repository to another user or organisation.
+              {t('repository.settingsPage.transferDesc')}
             </span>
           </p>
           <Input
             value={newOwner}
             onChange={(event) => setNewOwner(event.target.value)}
-            placeholder="New owner"
+            placeholder={t('repository.settingsPage.newOwnerPlaceholder')}
             className="h-7 w-44"
           />
           <Button
@@ -361,45 +405,48 @@ export function DangerZone({ fullName }: { fullName: string }) {
             disabled={!newOwner.trim() || transfer.isPending}
             onClick={() => transfer.mutate({ ...base, newOwner: newOwner.trim() })}
           >
-            Transfer
+            {t('repository.settingsPage.transfer')}
           </Button>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <p className="min-w-0 flex-1 text-sm">
-            Delete this repository
+            {t('repository.settingsPage.deleteTitle')}
             <span className="block text-xs text-muted-foreground">
-              This permanently deletes the repository, issues, pull requests and releases.
+              {t('repository.settingsPage.deleteDesc')}
             </span>
           </p>
           <Button size="sm" variant="destructive" onClick={() => setDeleteOpen(true)}>
-            Delete repository
+            {t('repository.settingsPage.deleteRepo')}
           </Button>
         </div>
       </div>
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete {fullName}?</DialogTitle>
+            <DialogTitle>
+              {t('repository.settingsPage.deleteDialogTitle', { name: fullName })}
+            </DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Type <code>{base.repo}</code> to confirm. This cannot be undone.
+            {t('repository.settingsPage.typeToConfirmBefore')} <code>{base.repo}</code>{' '}
+            {t('repository.settingsPage.typeToConfirmAfter')}
           </p>
           <Input
             value={confirm}
             onChange={(event) => setConfirm(event.target.value)}
             placeholder={base.repo}
-            aria-label="Type the repository name to confirm"
+            aria-label={t('repository.settingsPage.confirmAria')}
           />
           <DialogFooter>
             <Button variant="ghost" onClick={() => setDeleteOpen(false)}>
-              Cancel
+              {t('repository.settingsPage.cancel')}
             </Button>
             <Button
               variant="destructive"
               disabled={confirm !== base.repo || remove.isPending}
               onClick={() => remove.mutate({ ...base, confirmName: confirm })}
             >
-              Delete permanently
+              {t('repository.settingsPage.deletePermanently')}
             </Button>
           </DialogFooter>
         </DialogContent>

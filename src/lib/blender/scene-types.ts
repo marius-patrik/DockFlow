@@ -72,7 +72,7 @@ export interface BlenderUvMap {
   /** Per face, per corner UV coordinates. */
   uvs: Vec2[][];
   /** Pinned corners (minimize stretch / unwrap keep them fixed). */
-  pinned?: boolean[][];
+  pinned?: boolean[][] | undefined;
 }
 
 export interface BlenderUvData {
@@ -161,6 +161,35 @@ export interface BlenderShaderLink {
 export interface BlenderShaderNodeTree {
   nodes: BlenderShaderNode[];
   links: BlenderShaderLink[];
+}
+
+/** Node group interface socket (slice 25, §8): typed, with a
+ * default value, tooltip and optional panel grouping, as in
+ * Blender's group interface. Shader sockets carry no default. */
+export interface BlenderNodeGroupSocket {
+  name: string;
+  type: BlenderSocketType;
+  default?: BlenderSocketValue | undefined;
+  tooltip?: string | undefined;
+  panel?: string | undefined;
+  min?: number | undefined;
+  max?: number | undefined;
+}
+
+/** Shader node group data-block (slice 25, §8): a reusable tree
+ * with a typed interface, instantiated by `group` nodes
+ * (`props.groupId`) in material or group trees. The tree holds one
+ * `groupInput` and one `groupOutput` node mirroring the interface.
+ * Linked groups record their source and refuse edits until made
+ * local. Engine: node-groups.ts. */
+export interface BlenderNodeGroup {
+  id: string;
+  name: string;
+  description?: string | undefined;
+  fakeUser: boolean;
+  linked?: { source: string } | undefined;
+  interface: { inputs: BlenderNodeGroupSocket[]; outputs: BlenderNodeGroupSocket[] };
+  tree: BlenderShaderNodeTree;
 }
 
 /** Image data-block (slice 23, §8): generated images compute
@@ -791,6 +820,8 @@ export interface BlenderSceneDocument {
   materials?: BlenderMaterial[] | undefined;
   /** Image data-blocks (slice 23, §8); absent on older scenes. */
   images?: BlenderImage[] | undefined;
+  /** Shader node group data-blocks (slice 25, §8). */
+  nodeGroups?: BlenderNodeGroup[] | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({

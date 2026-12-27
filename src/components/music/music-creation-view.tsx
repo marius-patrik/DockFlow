@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Disc3, Download, Scissors } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { toast } from '@/components/ui/toast';
 import {
   formatExportDuration,
@@ -90,7 +91,7 @@ export function MusicCreationView() {
       void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
     }
   };
-  const onError = (error: Error) =>
+  const onError = (error: { message: string }) =>
     toast.add({ type: 'error', title: error.message || t('music.creationFailed') });
 
   return (
@@ -133,53 +134,51 @@ export function MusicCreationView() {
                   <option value="clip">{t('music.creationKind_clip')}</option>
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-sm">
+              <label className="flex flex-col gap-1 text-sm" htmlFor="music-creation-start">
                 {t('music.creationStart')}
-                <input
-                  type="number"
+                <NumericInput
+                  id="music-creation-start"
                   min={0}
+                  step={0.1}
                   value={startSec}
-                  onChange={(event) => setStartSec(Math.max(0, Number(event.target.value) || 0))}
-                  className={`w-24 ${inputClass}`}
+                  onChange={setStartSec}
+                  className="w-24"
                 />
               </label>
-              <label className="flex flex-col gap-1 text-sm">
+              <label className="flex flex-col gap-1 text-sm" htmlFor="music-creation-length">
                 {t('music.creationLength')}
-                <input
-                  type="number"
+                <NumericInput
+                  id="music-creation-length"
                   min={1}
                   max={3600}
+                  step={0.1}
                   value={lengthSec}
-                  onChange={(event) =>
-                    setLengthSec(Math.max(1, Math.min(3600, Number(event.target.value) || 30)))
-                  }
-                  className={`w-24 ${inputClass}`}
+                  onChange={setLengthSec}
+                  className="w-24"
                 />
               </label>
-              <label className="flex flex-col gap-1 text-sm">
+              <label className="flex flex-col gap-1 text-sm" htmlFor="music-creation-fade-in">
                 {t('music.creationFadeIn')}
-                <input
-                  type="number"
+                <NumericInput
+                  id="music-creation-fade-in"
                   min={0}
                   max={30}
+                  step={0.1}
                   value={fadeInSec}
-                  onChange={(event) =>
-                    setFadeInSec(Math.max(0, Math.min(30, Number(event.target.value) || 0)))
-                  }
-                  className={`w-20 ${inputClass}`}
+                  onChange={setFadeInSec}
+                  className="w-20"
                 />
               </label>
-              <label className="flex flex-col gap-1 text-sm">
+              <label className="flex flex-col gap-1 text-sm" htmlFor="music-creation-fade-out">
                 {t('music.creationFadeOut')}
-                <input
-                  type="number"
+                <NumericInput
+                  id="music-creation-fade-out"
                   min={0}
                   max={30}
+                  step={0.1}
                   value={fadeOutSec}
-                  onChange={(event) =>
-                    setFadeOutSec(Math.max(0, Math.min(30, Number(event.target.value) || 0)))
-                  }
-                  className={`w-20 ${inputClass}`}
+                  onChange={setFadeOutSec}
+                  className="w-20"
                 />
               </label>
               <label className="flex flex-col gap-1 text-sm">
@@ -291,17 +290,16 @@ export function MusicCreationView() {
                   ))}
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-sm">
+              <label className="flex flex-col gap-1 text-sm" htmlFor="music-creation-crossfade">
                 {t('music.creationCrossfade')}
-                <input
-                  type="number"
+                <NumericInput
+                  id="music-creation-crossfade"
                   min={0}
                   max={30}
+                  step={0.1}
                   value={crossfadeSec}
-                  onChange={(event) =>
-                    setCrossfadeSec(Math.max(0, Math.min(30, Number(event.target.value) || 0)))
-                  }
-                  className={`w-20 ${inputClass}`}
+                  onChange={setCrossfadeSec}
+                  className="w-20"
                 />
               </label>
               <label className="flex flex-col gap-1 text-sm">

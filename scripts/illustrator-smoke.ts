@@ -1830,5 +1830,49 @@ check(
   evaluateDocument(groupDoc20).some((entry) => entry.node.id === 'group20-group-appearance'),
 );
 
+// Slice 22: gradients depth (§8).
+const gradients22 = await import('../src/lib/illustrator/gradients');
+const { illustratorGradientProcedures: gradientProcs22 } = await import(
+  '../src/server/illustrator-gradients'
+);
+check(
+  'slice22 procedures present (auto-MCP)',
+  'gradientOp' in gradientProcs22 &&
+    'freeformOp' in gradientProcs22 &&
+    'meshOp' in gradientProcs22 &&
+    'gradientSample' in gradientProcs22 &&
+    'applyGradient' in gradientProcs22,
+);
+const paint22 = gradients22.setGradientStop(gradients22.defaultGradientPaint(), 0, {
+  midpoint: 0.25,
+});
+check(
+  'slice22 midpoint diamond sampling',
+  Math.abs(gradients22.sampleGradientStops(paint22.stops, 0.25, []).r - 0.5) < 0.01,
+);
+const dragged22 = gradients22.applyGradientDrag(
+  paint22,
+  { x: 0, y: 0 },
+  { x: 100, y: 100 },
+  { x: 0, y: 0, width: 100, height: 100 },
+);
+check(
+  'slice22 gradient tool vector + annotator',
+  dragged22.angle === 45 &&
+    gradients22.gradientAnnotator(dragged22, { x: 0, y: 0, width: 100, height: 100 }).midpoints
+      .length === 1,
+);
+const freeform22 = gradients22.addFreeformLine(paint22, [
+  { x: 0, y: 0, color: '#ff0000' },
+  { x: 1, y: 0, color: '#0000ff' },
+]);
+check(
+  'slice22 freeform lines sampling',
+  gradients22.sampleFreeform(freeform22, 0.02, 0.02, []).r >
+    gradients22.sampleFreeform(freeform22, 0.02, 0.02, []).b,
+);
+const mesh22 = gradients22.createGradientMesh(paint22, 2, 2, { appearance: 'to-center' });
+check('slice22 mesh create/sample', mesh22.mesh?.points.length === 9);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

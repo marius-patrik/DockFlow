@@ -106,9 +106,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
           </span>
         ) : null}
         {showText ? (
-          <span className={`max-w-40 truncate leading-none${preview ? ' italic' : ''}`}>
-            {label}
-          </span>
+          <span className="dockflow-tab-label max-w-40 truncate leading-none">{label}</span>
         ) : null}
         {readonly ? (
           <span

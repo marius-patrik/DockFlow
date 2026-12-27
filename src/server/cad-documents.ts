@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { cadDesigns } from '../db/schema';
+import { isCadCollabRowName } from '../lib/cad/collaboration';
 import {
   CAD_RECOVERY_PREFIX,
   CAD_TEMPLATES,
@@ -63,7 +64,9 @@ async function ownedRows(userId: string): Promise<Row[]> {
     .from(cadDesigns)
     .where(eq(cadDesigns.userId, userId))
     .orderBy(desc(cadDesigns.updatedAt));
-  return rows.filter((row) => !isRecoveryRow(row) && !isCadVersionRowName(row.name));
+  return rows.filter(
+    (row) => !isRecoveryRow(row) && !isCadVersionRowName(row.name) && !isCadCollabRowName(row.name),
+  );
 }
 
 async function ownedRow(userId: string, id: number): Promise<Row> {
@@ -73,7 +76,7 @@ async function ownedRow(userId: string, id: number): Promise<Row> {
     .from(cadDesigns)
     .where(and(eq(cadDesigns.id, id), eq(cadDesigns.userId, userId)))
     .limit(1);
-  if (!row || isRecoveryRow(row) || isCadVersionRowName(row.name)) {
+  if (!row || isRecoveryRow(row) || isCadVersionRowName(row.name) || isCadCollabRowName(row.name)) {
     throw new TRPCError({ code: 'NOT_FOUND', message: 'Design not found' });
   }
   return row;

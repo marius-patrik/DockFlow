@@ -5,6 +5,7 @@
  * tree/search, fields table, and copy/export between libraries.
  * Coordinates are KiCad millimetres, Y up, 1.27 mm grid.
  */
+import type { PartialUndefined } from '../omit-undefined';
 import { serializeSymbolLibrary } from './library-files';
 import { parseSexpr } from './sexpr';
 import {
@@ -69,11 +70,11 @@ export type GraphicStrokeStyle = 'default' | 'solid' | 'dash' | 'dot' | 'dash_do
 export interface EditorGraphic {
   type: 'rectangle' | 'line' | 'circle' | 'arc' | 'polygon' | 'bezier' | 'text';
   points: Array<[number, number]>;
-  radius?: number;
-  startAngle?: number;
-  endAngle?: number;
+  radius?: number | undefined;
+  startAngle?: number | undefined;
+  endAngle?: number | undefined;
   text?: string | undefined;
-  size?: number;
+  size?: number | undefined;
   fill: GraphicFill;
   strokeWidth: number;
   strokeStyle: GraphicStrokeStyle;
@@ -503,7 +504,7 @@ export function wizardSymbol(options: WizardOptions): EditableSymbol {
 export function deriveSymbol(
   parent: EditableSymbol,
   name: string,
-  overrides: Partial<
+  overrides: PartialUndefined<
     Pick<
       EditableSymbol,
       'description' | 'keywords' | 'datasheet' | 'footprint' | 'footprintFilters'

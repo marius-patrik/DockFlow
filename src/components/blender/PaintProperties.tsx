@@ -16,6 +16,7 @@ import {
   type VertexGroupOperator,
 } from '@/lib/blender/paint';
 import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
+import { NumberField } from './NumberField';
 
 /** Paint properties (slice 17): vertex paint + weight paint share
  * one brush (tool/blend/falloff/symmetry); weight mode adds the
@@ -50,22 +51,6 @@ const toHex = (color: Vec3) =>
     .join('')}`;
 const fromHex = (hex: string): Vec3 =>
   [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255) as Vec3;
-
-function NumberField(props: { label: string; value: number; onChange: (value: number) => void }) {
-  const id = useId();
-  return (
-    <label htmlFor={id} className="block text-xs text-muted-foreground">
-      {props.label}
-      <Input
-        id={id}
-        type="number"
-        step="0.05"
-        value={Number(props.value.toFixed(4))}
-        onChange={(e) => props.onChange(Number(e.target.value) || 0)}
-      />
-    </label>
-  );
-}
 
 const label = (value: string) =>
   value.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());

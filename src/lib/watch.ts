@@ -1,6 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { useSession } from '@/lib/auth-client';
+import { getSettingsValues } from '@/lib/settings';
+import { watchBroadcastMatters } from '@/lib/workbench-options/watcher-exclude';
 
 /**
  * Live file watching: while signed in, keep a WebSocket to /api/watch and
@@ -40,8 +42,16 @@ export function useFileWatch() {
       };
       socket.onmessage = (event) => {
         try {
-          const message = JSON.parse(String(event.data)) as { type?: string | undefined };
-          if (message.type === 'change') invalidate();
+          const message = JSON.parse(String(event.data)) as {
+            type?: string;
+            paths?: unknown;
+          };
+          if (
+            message.type === 'change' &&
+            watchBroadcastMatters(message.paths, getSettingsValues()['files.watcherExclude'])
+          ) {
+            invalidate();
+          }
         } catch {
           // Ignore malformed frames.
         }

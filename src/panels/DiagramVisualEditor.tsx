@@ -12,7 +12,6 @@ import {
   useNodesState,
   useReactFlow,
 } from '@xyflow/react';
-import { CopyPlus, Group, Trash2, Ungroup, WandSparkles } from 'lucide-react';
 import {
   type DragEvent,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -22,7 +21,8 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Copy, Redo, Undo, X } from '@/components/AnimatedIcon';
+import { X } from '@/components/AnimatedIcon';
+import { absolutePosition } from '@/components/diagram/absolute-position';
 import { DiagramEdgeView } from '@/components/diagram/DiagramEdgeView';
 import { DiagramNodeView } from '@/components/diagram/DiagramNodeView';
 import { dashArray } from '@/components/diagram/dash-array';
@@ -39,14 +39,15 @@ import {
 import { DIAGRAM_VISUAL_CSS } from '@/components/diagram/diagram-visual-css';
 import { fromRf } from '@/components/diagram/from-rf';
 import { Inspector } from '@/components/diagram/Inspector';
+import { isTypingTarget } from '@/components/diagram/is-typing-target';
 import { marker } from '@/components/diagram/marker';
 import { Palette } from '@/components/diagram/Palette';
 import { toRfEdges } from '@/components/diagram/to-rf-edges';
 import { toRfNodes } from '@/components/diagram/to-rf-nodes';
+import { useDiagramContributions } from '@/components/diagram/use-diagram-contributions';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/components/ui/toast';
 import { readClipboardText, writeClipboardText } from '@/lib/clipboard';
-import { useContextActions } from '@/lib/context-target';
 import {
   type DiagramEdge,
   type DiagramNode,
@@ -234,19 +235,6 @@ function DiagramVisualEditorInner({
   const selectedNodes = nodes.filter((node) => node.selected);
   const selectedEdges = edges.filter((edge) => edge.selected);
 
-  const absolutePosition = useCallback((node: DNode, all: DNode[]): { x: number; y: number } => {
-    let { x, y } = node.position;
-    let parentId = node.parentId;
-    while (parentId) {
-      const parent = all.find((candidate) => candidate.id === parentId);
-      if (!parent) break;
-      x += parent.position.x;
-      y += parent.position.y;
-      parentId = parent.parentId;
-    }
-    return { x, y };
-  }, []);
-
   const addNode = useCallback(
     (shape: ShapeKind, at?: { x: number; y: number }) => {
       const palette = PALETTE_SHAPES.find((entry) => entry.shape === shape);
@@ -319,7 +307,7 @@ function DiagramVisualEditorInner({
       );
       mutate(nextNodes, nextEdges);
     },
-    [absolutePosition, mutate],
+    [mutate],
   );
 
   const deleteSelection = useCallback(() => {
@@ -458,7 +446,7 @@ function DiagramVisualEditorInner({
     nextNodes.splice(firstChildIndex, 0, group);
     mutate(nextNodes, edgesRef.current);
     setEditingNodeId(groupId);
-  }, [absolutePosition, mutate, selectedNodes]);
+  }, [mutate, selectedNodes]);
 
   const ungroupSelection = useCallback(() => {
     const group = selectedNodes.find((node) => node.data.shape === 'group');
@@ -486,7 +474,7 @@ function DiagramVisualEditorInner({
       nextNodes,
       edgesRef.current.filter((edge) => edge.source !== group.id && edge.target !== group.id),
     );
-  }, [absolutePosition, mutate, selectedNodes]);
+  }, [mutate, selectedNodes]);
 
   const alignSelection = useCallback(
     (
@@ -565,7 +553,7 @@ function DiagramVisualEditorInner({
       });
       mutate(nextNodes, edgesRef.current);
     },
-    [absolutePosition, mutate, selectedNodes],
+    [mutate, selectedNodes],
   );
 
   const autoLayout = useCallback(() => {
@@ -634,267 +622,31 @@ function DiagramVisualEditorInner({
   const canRedo = futureRef.current.length > 0;
   void historyVersion;
 
-  const typingTarget = () => {
-    const active = document.activeElement;
-    return Boolean(active?.closest('input, textarea, [contenteditable="true"], .monaco-editor'));
-  };
-
-  // Target-aware: right-clicking a node/edge acts on that node/edge.
-  useContextActions(['diagram-node', 'diagram-edge'], (target) => {
-    const id = target.payload.id;
-    if (!id) return null;
-    if (target.type === 'diagram-node') {
-      const node = nodes.find((entry) => entry.id === id);
-      if (!node) return null;
-      const selectOnly = () =>
-        setNodes((current) => current.map((entry) => ({ ...entry, selected: entry.id === id })));
-      return [
-        {
-          id: 'diagram.node.edit',
-          label: 'Edit label',
-          onSelect: () => {
-            selectOnly();
-            setEditingNodeId(id);
-          },
-        },
-        {
-          id: 'diagram.node.duplicate',
-          label: 'Duplicate',
-          icon: CopyPlus,
-          onSelect: () => {
-            selectOnly();
-            requestAnimationFrame(() => duplicateSelection());
-          },
-        },
-        {
-          id: 'diagram.node.delete',
-          label: 'Delete node',
-          icon: Trash2,
-          destructive: true,
-          separatorBefore: true,
-          onSelect: () => deleteByIds(new Set([id]), new Set()),
-        },
-      ];
-    }
-    const edge = edges.find((entry) => entry.id === id);
-    if (!edge) return null;
-    return [
-      {
-        id: 'diagram.edge.delete',
-        label: 'Delete edge',
-        icon: Trash2,
-        destructive: true,
-        onSelect: () => deleteByIds(new Set(), new Set([id])),
-      },
-    ];
-  });
-
-  // Selected node/edge = global-toolbar target.
-  const focusNode = selectedNodes.length === 1 ? selectedNodes[0] : null;
-  const focusEdge =
-    selectedEdges.length === 1 && selectedNodes.length === 0 ? selectedEdges[0] : null;
-  useToolbarFocus(
-    focusNode
-      ? {
-          panelId: 'flow',
-          key: `diagram-node:${focusNode.id}`,
-          type: 'diagram-node',
-          label: focusNode.data.label || focusNode.id,
-          actions: [
-            {
-              id: 'diagram.node.edit',
-              label: 'Edit label',
-              onSelect: () => setEditingNodeId(focusNode.id),
-            },
-            {
-              id: 'diagram.duplicate-selection',
-              label: 'Duplicate',
-              icon: CopyPlus,
-              onSelect: duplicateSelection,
-            },
-            {
-              id: 'diagram.copy-selection',
-              label: 'Copy selection',
-              icon: Copy,
-              onSelect: copySelection,
-            },
-            {
-              id: 'diagram.delete-selection',
-              label: 'Delete node',
-              icon: Trash2,
-              destructive: true,
-              separatorBefore: true,
-              onSelect: deleteSelection,
-            },
-          ],
-        }
-      : focusEdge
-        ? {
-            panelId: 'flow',
-            key: `diagram-edge:${focusEdge.id}`,
-            type: 'diagram-edge',
-            label: focusEdge.label ? String(focusEdge.label) : 'Edge',
-            actions: [
-              {
-                id: 'diagram.delete-selection',
-                label: 'Delete edge',
-                icon: Trash2,
-                destructive: true,
-                onSelect: deleteSelection,
-              },
-            ],
-          }
-        : selectedNodes.length > 1
-          ? {
-              panelId: 'flow',
-              key: `diagram-selection:${selectedNodes.map((node) => node.id).join(',')}`,
-              type: 'diagram-node',
-              label: `${selectedNodes.length} nodes`,
-              actions: [
-                {
-                  id: 'diagram.duplicate-selection',
-                  label: 'Duplicate',
-                  icon: CopyPlus,
-                  onSelect: duplicateSelection,
-                },
-                {
-                  id: 'diagram.group-selection',
-                  label: 'Group selection',
-                  icon: Group,
-                  onSelect: groupSelection,
-                },
-                {
-                  id: 'diagram.delete-selection',
-                  label: 'Delete selection',
-                  icon: Trash2,
-                  destructive: true,
-                  separatorBefore: true,
-                  onSelect: deleteSelection,
-                },
-              ],
-            }
-          : null,
-  );
-
-  useToolbarContributions('flow', {
-    menus: {
-      edit: [
-        {
-          id: 'edit.undo',
-          label: 'Undo',
-          icon: Undo,
-          disabled: !canUndo,
-          onSelect: () => (typingTarget() ? document.execCommand('undo') : undo()),
-        },
-        {
-          id: 'edit.redo',
-          label: 'Redo',
-          icon: Redo,
-          disabled: !canRedo,
-          onSelect: () => (typingTarget() ? document.execCommand('redo') : redo()),
-        },
-        {
-          id: 'diagram.copy-selection',
-          label: 'Copy selection',
-          icon: Copy,
-          disabled: selectedNodes.length === 0,
-          separatorBefore: true,
-          onSelect: copySelection,
-        },
-        {
-          id: 'diagram.paste-selection',
-          label: 'Paste',
-          onSelect: () => void pasteSelection(),
-        },
-        {
-          id: 'diagram.duplicate-selection',
-          label: 'Duplicate selection',
-          icon: CopyPlus,
-          disabled: selectedNodes.length === 0,
-          onSelect: duplicateSelection,
-        },
-        {
-          id: 'diagram.delete-selection',
-          label: 'Delete selection',
-          icon: Trash2,
-          destructive: true,
-          disabled: selectedNodes.length === 0 && selectedEdges.length === 0,
-          onSelect: deleteSelection,
-        },
-      ],
-      view: [
-        {
-          id: 'diagram.toggle-grid',
-          label: 'Show grid',
-          checked: prefs.grid,
-          onSelect: () => setPrefs((value) => ({ ...value, grid: !value.grid })),
-        },
-        {
-          id: 'diagram.toggle-snap',
-          label: 'Snap to grid',
-          checked: prefs.snap,
-          onSelect: () => setPrefs((value) => ({ ...value, snap: !value.snap })),
-        },
-        {
-          id: 'diagram.toggle-minimap',
-          label: 'Show minimap',
-          checked: prefs.minimap,
-          onSelect: () => setPrefs((value) => ({ ...value, minimap: !value.minimap })),
-        },
-        {
-          id: 'diagram.auto-layout',
-          label: 'Auto-layout',
-          icon: WandSparkles,
-          separatorBefore: true,
-          onSelect: autoLayout,
-        },
-      ],
-    },
-    actions: [
-      { id: 'edit.undo', label: 'Undo', icon: Undo, disabled: !canUndo, onSelect: undo },
-      { id: 'edit.redo', label: 'Redo', icon: Redo, disabled: !canRedo, onSelect: redo },
-    ],
-    context: [
-      {
-        id: 'diagram.duplicate-selection',
-        label: 'Duplicate',
-        icon: CopyPlus,
-        disabled: selectedNodes.length === 0,
-        onSelect: duplicateSelection,
-      },
-      {
-        id: 'diagram.group-selection',
-        label: 'Group selection',
-        icon: Group,
-        disabled: selectedNodes.length < 2,
-        onSelect: groupSelection,
-      },
-      {
-        id: 'diagram.ungroup-selection',
-        label: 'Ungroup',
-        icon: Ungroup,
-        disabled: !selectedNodes.some((node) => node.data.shape === 'group'),
-        onSelect: ungroupSelection,
-      },
-      {
-        id: 'diagram.delete-selection',
-        label: 'Delete',
-        icon: Trash2,
-        destructive: true,
-        disabled: selectedNodes.length === 0 && selectedEdges.length === 0,
-        onSelect: deleteSelection,
-      },
-    ],
-    status: [
-      {
-        id: 'diagram.visual-count',
-        label: `${nodes.length} nodes · ${edges.length} edges`,
-      },
-    ],
+  useDiagramContributions({
+    nodes,
+    edges,
+    selectedNodes,
+    selectedEdges,
+    setNodes,
+    setEditingNodeId,
+    prefs,
+    setPrefs,
+    canUndo,
+    canRedo,
+    undo,
+    redo,
+    copySelection,
+    pasteSelection,
+    duplicateSelection,
+    deleteSelection,
+    deleteByIds,
+    groupSelection,
+    ungroupSelection,
+    autoLayout,
   });
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
-    if (typingTarget()) return;
+    if (isTypingTarget()) return;
     const mod = event.metaKey || event.ctrlKey;
     const key = event.key.toLowerCase();
     if (mod && key === 'd') {

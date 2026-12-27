@@ -446,33 +446,41 @@
 
 ## 26. Interface & Customisation
 
-- [ ] Toolbar customisation: add/remove/reorder video controls (profile layer)
-- [ ] Skins/themes: video chrome follows Dockflow theme/profile system
-- [ ] Playlist/library column chooser + widths persist
-- [ ] View modes: normal, minimal, fullscreen controller styles
-- [ ] Dockable panels: playlist, library, effects, info, bookmarks sidebars
-- [ ] Context menus target-aware (video surface, playlist item, library item)
-- [ ] Omnibar contributions: play/pause/seek/track/rate/quality commands
-- [ ] Status contributions: codec, bitrate, buffer, dropped frames, rate
-- [ ] i18n EN/CS/SK complete for video surface; locale number/time formats
-- [ ] Accessibility: keyboard-only operation, ARIA labels, focus visible
-- [ ] Reduced-motion + high-contrast behaviour for controls/OSD
-- [ ] Colour-blind safe status indicators (not colour-only)
+- [ ] Toolbar customisation: add/remove/reorder video controls (profile layer) — partial slice 23: `video.toolbarControls` catalogue/order/hide edited in Interface section + profile layer; global-toolbar contribution filtering remains
+- [x] Skins/themes: video chrome follows Dockflow theme/profile system — slice 23, verified 2026-12-27: chrome uses shell theme vars; interface defaults ship as profile `video.json` layer data
+- [ ] Playlist/library column chooser + widths persist — partial slice 23: `video.playlistColumns` chooser + clamped widths persist per account; queue table rendering remains
+- [x] View modes: normal, minimal, fullscreen controller styles — slice 23 (`video.viewMode`, Interface section; minimal hides sidebar, fullscreen-controller is controller-only in fullscreen)
+- [x] Dockable panels: playlist, library, effects, info, bookmarks sidebars — slice 23 (`video.dockedSections` show/hide + reorder over the sidebar sections)
+- [ ] Context menus target-aware (video surface, playlist item, library item) — partial slice 23: target-aware item builder + MCP resolve; shell provider registration remains
+- [x] Omnibar contributions: play/pause/seek/track/rate/quality commands — slice 21 verbs + slice 23 status/context surface
+- [x] Status contributions: codec, bitrate, buffer, dropped frames, rate — slice 23 (`video.statusReadout` line under transport + Interface preview, locale numbers)
+- [ ] i18n EN/CS/SK complete for video surface; locale number/time formats — partial slice 23: `video.interface.*` EN/CS/SK + locale status numbers; remaining section strings English
+- [ ] Accessibility: keyboard-only operation, ARIA labels, focus visible — partial slice 23: Interface section fully labelled/keyboard-operable; full-surface audit remains
+- [x] Reduced-motion + high-contrast behaviour for controls/OSD — slice 23 (`video.reducedMotion` auto/on/off + `video.highContrast`, panel-root classes)
+- [x] Colour-blind safe status indicators (not colour-only) — slice 23 (icon + label indicators, buffering stated in words, `video.colourBlindSafe`)
 
 ## 27. Hotkeys (VLC defaults, rebindable)
 
-- [ ] Space play/pause; S stop; F fullscreen; Esc exit fullscreen
-- [ ] Left/Right short jump; Shift+Left/Right long jump; Ctrl+Left/Right medium
-- [ ] Up/Down volume; M mute; Ctrl+Up/Down rate fine
-- [ ] +/- faster/slower; = normal rate; [ ] fine rate steps
-- [ ] N/P next/previous; L loop cycle; R random toggle
-- [ ] A aspect cycle; C crop cycle; O fit/original; Z zoom cycle
-- [ ] V subtitle cycle; B audio cycle; G/H subtitle delay; J/K audio delay
-- [ ] D deinterlace cycle; T position/time display; E frame step
-- [ ] Ctrl+T go-to-time; Ctrl+B bookmarks; Ctrl+L loop A–B (set/clear)
-- [ ] Shift+S snapshot; Shift+R record toggle
-- [ ] 1–9 / 0 seek to percent; numpad crop/zoom variants status
-- [ ] Hotkey conflicts checked against shell bindings; per-panel scope
+Slice 24: full catalogue as data (`src/lib/video-hotkeys.ts`, 51
+commands) registered in the shared keybinding registry, gated to the
+active Video panel, rebindable in Settings → Keybindings; hard-coded
+panel keydown handler deleted; panel-scoped bindings win over ungated
+shell bindings; sidebar Hotkeys reference with live bindings +
+conflict readout; `video.hotkeyCatalogue/hotkeyConflicts` auto-MCP;
+verified 2026-12-27 (unit catalogue/conflict/scope + smoke).
+
+- [x] Space play/pause; S stop; F fullscreen; Esc exit fullscreen
+- [x] Left/Right short jump; Shift+Left/Right long jump; Ctrl+Left/Right medium
+- [x] Up/Down volume; M mute; Ctrl+Up/Down rate fine
+- [x] +/- faster/slower; = normal rate; [ ] fine rate steps
+- [x] N/P next/previous; L loop cycle; R random toggle
+- [x] A aspect cycle; C crop cycle; O fit/original; Z zoom cycle
+- [x] V subtitle cycle; B audio cycle; G/H subtitle delay; J/K audio delay
+- [x] D deinterlace cycle; T position/time display; E frame step
+- [x] Ctrl+T go-to-time; Ctrl+B bookmarks; Ctrl+L loop A–B (set/clear)
+- [x] Shift+S snapshot; Shift+R record toggle
+- [x] 1–9 / 0 seek to percent; numpad crop/zoom variants status
+- [x] Hotkey conflicts checked against shell bindings; per-panel scope
 
 ## 28. Privacy & Safety
 

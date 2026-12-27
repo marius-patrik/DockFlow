@@ -135,12 +135,12 @@ export interface FrameExtractionPlan {
  */
 export function planFrameExtraction(input: {
   mode: FrameExtractionMode;
-  startSec?: number;
-  endSec?: number | null;
-  durationSec?: number | null;
-  count?: number;
-  intervalSec?: number;
-  sceneThreshold?: number;
+  startSec?: number | undefined;
+  endSec?: number | null | undefined;
+  durationSec?: number | null | undefined;
+  count?: number | undefined;
+  intervalSec?: number | undefined;
+  sceneThreshold?: number | undefined;
 }): FrameExtractionPlan {
   const duration =
     input.durationSec && Number.isFinite(input.durationSec) && input.durationSec > 0

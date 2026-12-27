@@ -10,7 +10,7 @@ const locales = {
   sk: flattenTranslations(sk),
 };
 
-describe('github i18n (Repository slices 27-37)', () => {
+describe('github i18n (Repository slices 27-40)', () => {
   test('github namespace exists with identical keys in EN/CS/SK', () => {
     const keys = Object.fromEntries(
       Object.entries(locales).map(([locale, flat]) => [
@@ -158,6 +158,18 @@ describe('github i18n (Repository slices 27-37)', () => {
       'repository.projectsPage.groupBy',
       'repository.projectsPage.fieldsCount',
       'repository.projectsPage.renameFieldAria',
+      'repository.settingsPage.removeCollaboratorAria',
+      'repository.settingsPage.invitedAgo',
+      'repository.settingsPage.enforcementAria',
+      'repository.settingsPage.deleteRulesetAria',
+      'repository.settingsPage.updatedAgo',
+      'repository.settingsPage.deleteSecretAria',
+      'repository.settingsPage.waitBadge',
+      'repository.settingsPage.reviewersBadge',
+      'repository.settingsPage.addedAgo',
+      'repository.settingsPage.expiresAt',
+      'repository.settingsPage.transferredToast',
+      'repository.settingsPage.deleteDialogTitle',
     ]) {
       const placeholders = Object.values(locales).map((flat) =>
         [...(flat[key] ?? '').matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort(),
@@ -396,5 +408,82 @@ describe('github i18n (Repository slices 27-37)', () => {
     );
     // Nav label stays a string beside the new namespace.
     expect(locales.en['repository.projects']).toBe('Projects');
+  });
+
+  test('slice 38 settings/admin surfaces are localised and actually translated', () => {
+    const count = Object.keys(locales.en).filter((key) =>
+      key.startsWith('repository.settingsPage.'),
+    ).length;
+    expect(count).toBeGreaterThan(200);
+    expect(locales.cs['repository.settingsPage.saveGeneral']).not.toBe(
+      locales.en['repository.settingsPage.saveGeneral'],
+    );
+    expect(locales.sk['repository.settingsPage.addCollaborator']).not.toBe(
+      locales.en['repository.settingsPage.addCollaborator'],
+    );
+    expect(locales.cs['repository.settingsPage.dangerTitle']).not.toBe(
+      locales.en['repository.settingsPage.dangerTitle'],
+    );
+    expect(locales.sk['repository.settingsPage.secretsDesc']).not.toBe(
+      locales.en['repository.settingsPage.secretsDesc'],
+    );
+    expect(locales.cs['repository.settingsPage.ruleDeletion']).not.toBe(
+      locales.en['repository.settingsPage.ruleDeletion'],
+    );
+    // Tab label stays a string beside the new namespace.
+    expect(locales.en['repository.tab.settings']).toBe('Settings');
+  });
+
+  test('slice 39 orgs surfaces are localised and actually translated', () => {
+    const count = Object.keys(locales.en).filter((key) =>
+      key.startsWith('repository.orgsPage.'),
+    ).length;
+    expect(count).toBeGreaterThan(200);
+    expect(locales.cs['repository.orgsPage.newTeam']).not.toBe(
+      locales.en['repository.orgsPage.newTeam'],
+    );
+    expect(locales.sk['repository.orgsPage.addMember']).not.toBe(
+      locales.en['repository.orgsPage.addMember'],
+    );
+    expect(locales.cs['repository.orgsPage.privilegesTitle']).not.toBe(
+      locales.en['repository.orgsPage.privilegesTitle'],
+    );
+    expect(locales.sk['repository.orgsPage.samlTitle']).not.toBe(
+      locales.en['repository.orgsPage.samlTitle'],
+    );
+    expect(locales.cs['repository.orgsPage.privMembersCanCreateRepositoriesLabel']).not.toBe(
+      locales.en['repository.orgsPage.privMembersCanCreateRepositoriesLabel'],
+    );
+    // Interpolated keys keep placeholders in every locale.
+    for (const locale of [locales.en, locales.cs, locales.sk]) {
+      expect(locale['repository.orgsPage.removeMemberDesc']).toContain('{{username}}');
+      expect(locale['repository.orgsPage.removeMemberDesc']).toContain('{{org}}');
+      expect(locale['repository.orgsPage.samlSummaryConfigured']).toContain('{{count}}');
+    }
+  });
+  test('slice 40 remaining chrome surfaces are localised and actually translated', () => {
+    const count = Object.keys(locales.en).filter((key) =>
+      /repository\.(homePage|socialPage|detailPage|filterBar)\./.test(key),
+    ).length;
+    expect(count).toBeGreaterThan(150);
+    expect(locales.cs['repository.homePage.latestCommit']).not.toBe(
+      locales.en['repository.homePage.latestCommit'],
+    );
+    expect(locales.sk['repository.socialPage.createRepository']).not.toBe(
+      locales.en['repository.socialPage.createRepository'],
+    );
+    expect(locales.cs['repository.detailPage.createIssue']).not.toBe(
+      locales.en['repository.detailPage.createIssue'],
+    );
+    expect(locales.sk['repository.filterBar.draftOnly']).not.toBe(
+      locales.en['repository.filterBar.draftOnly'],
+    );
+    for (const locale of [locales.en, locales.cs, locales.sk]) {
+      expect(locale['repository.homePage.copied']).toContain('{{label}}');
+      expect(locale['repository.socialPage.forkedTo']).toContain('{{name}}');
+      expect(locale['repository.detailPage.issueCreated']).toContain('{{number}}');
+      expect(locale['repository.detailPage.matching']).toContain('{{count}}');
+      expect(locale['repository.detailPage.matching']).toContain('{{query}}');
+    }
   });
 });

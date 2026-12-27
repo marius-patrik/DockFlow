@@ -1,8 +1,10 @@
 import { useId, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { hexToLinear, linearToHex } from '@/lib/blender/materials';
-import type { BlenderMaterial, Vec3 } from '@/lib/blender/scene-types';
+import type { NodeGroupOperator, NodeGroupOperatorOptions } from '@/lib/blender/node-groups';
+import type { BlenderMaterial, BlenderSceneDocument, Vec3 } from '@/lib/blender/scene-types';
 import { evaluateShaderTree, shaderPreviewSvg } from '@/lib/blender/shader-evaluate';
 import {
   defaultShaderTree,
@@ -10,9 +12,10 @@ import {
   type ShaderNodeOperator,
   type ShaderNodeOperatorOptions,
   searchShaderNodes,
-  shaderNodeDef,
+  shaderNodeDefFor,
   socketsCompatible,
 } from '@/lib/blender/shader-nodes';
+import { NodeGroupProperties } from './NodeGroupProperties';
 
 /** Shader editor (slice 22, §8): searchable add menu, node list
  * with mute/duplicate/delete, per-node socket inputs + properties,
@@ -21,28 +24,45 @@ import {
  * blender.materialNodeOperator (same procedure agents use); the
  * preview/readout echo the deterministic evaluator locally. */
 interface Props {
+  document: BlenderSceneDocument;
   material: BlenderMaterial;
   images?: import('@/lib/blender/scene-types').BlenderImage[];
   onOperator: (operator: ShaderNodeOperator, options?: ShaderNodeOperatorOptions) => void;
+  onGroupOperator: (operator: NodeGroupOperator, options?: NodeGroupOperatorOptions) => void;
 }
 
 const selectClass = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
 
-export function ShaderNodeProperties({ material, images = [], onOperator }: Props) {
+export function ShaderNodeProperties({
+  document,
+  material,
+  images = [],
+  onOperator,
+  onGroupOperator,
+}: Props) {
   const [query, setQuery] = useState('');
   const [addType, setAddType] = useState('noiseTexture');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const searchId = useId();
   const addId = useId();
+  const groups = useMemo(() => document.nodeGroups ?? [], [document]);
   const tree = useMemo(
     () =>
-      material.nodeTree ? normalizeShaderTree(material.nodeTree) : defaultShaderTree(material),
-    [material],
+      material.nodeTree
+        ? normalizeShaderTree(material.nodeTree, groups)
+        : defaultShaderTree(material),
+    [material, groups],
   );
-  const evaluation = useMemo(() => evaluateShaderTree(material, {}, images), [material, images]);
-  const preview = useMemo(() => shaderPreviewSvg(material, 96, 12, images), [material, images]);
+  const evaluation = useMemo(
+    () => evaluateShaderTree(material, {}, images, groups),
+    [material, images, groups],
+  );
+  const preview = useMemo(
+    () => shaderPreviewSvg(material, 96, 12, images, groups),
+    [material, images, groups],
+  );
   const selected = tree.nodes.find((n) => n.id === selectedId) ?? tree.nodes[0] ?? null;
-  const selectedDef = selected ? shaderNodeDef(selected.type) : undefined;
+  const selectedDef = selected ? shaderNodeDefFor(selected, groups) : undefined;
   const catalogue = searchShaderNodes(query);
 
   return (
@@ -125,7 +145,7 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
             {node.name}
             <span className="text-muted-foreground">
               {' '}
-              · {shaderNodeDef(node.type)?.category}
+              · {shaderNodeDefFor(node, groups)?.category ?? node.type}
               {node.muted ? ' · muted' : ''}
             </span>
           </button>
@@ -188,7 +208,7 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
             </label>
           ))}
           {Object.entries(selected.props)
-            .filter(([prop]) => !selectedDef.propOptions?.[prop])
+            .filter(([prop]) => !selectedDef.propOptions?.[prop] && prop !== 'groupId')
             .map(([prop, value]) =>
               typeof value === 'boolean' ? (
                 <label
@@ -215,19 +235,30 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
                   className="block text-xs text-muted-foreground"
                 >
                   {prop}
-                  <Input
-                    id={`shader-prop-text-${prop}`}
-                    aria-label={prop}
-                    value={String(value)}
-                    onChange={(e) =>
-                      onOperator('setProp', {
-                        nodeId: selected.id,
-                        prop,
-                        propValue:
-                          typeof value === 'number' ? Number(e.target.value) || 0 : e.target.value,
-                      })
-                    }
-                  />
+                  {typeof value === 'number' ? (
+                    <NumericInput
+                      id={`shader-prop-text-${prop}`}
+                      aria-label={prop}
+                      step={0.05}
+                      value={value}
+                      onChange={(propValue) =>
+                        onOperator('setProp', { nodeId: selected.id, prop, propValue })
+                      }
+                    />
+                  ) : (
+                    <Input
+                      id={`shader-prop-text-${prop}`}
+                      aria-label={prop}
+                      value={String(value)}
+                      onChange={(e) =>
+                        onOperator('setProp', {
+                          nodeId: selected.id,
+                          prop,
+                          propValue: e.target.value,
+                        })
+                      }
+                    />
+                  )}
                 </label>
               ),
             )}
@@ -239,7 +270,7 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
             const sources = tree.nodes
               .filter((n) => n.id !== selected.id)
               .flatMap((n) =>
-                (shaderNodeDef(n.type)?.outputs ?? [])
+                (shaderNodeDefFor(n, groups)?.outputs ?? [])
                   .filter((out) => socketsCompatible(out.type, socket.type))
                   .map((out) => ({
                     value: `${n.id}|${out.name}`,
@@ -251,8 +282,12 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
               <div key={socket.name} className="space-y-1">
                 <span className="flex items-center justify-between text-xs text-muted-foreground">
                   {socket.name}
+                  {'panel' in socket && socket.panel ? ` (${socket.panel})` : ''}
                   <span>{socket.type}</span>
                 </span>
+                {'tooltip' in socket && socket.tooltip && (
+                  <span className="block text-xs text-muted-foreground">{socket.tooltip}</span>
+                )}
                 <select
                   aria-label={`${socket.name} link`}
                   className={selectClass}
@@ -281,17 +316,17 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
                   ))}
                 </select>
                 {!link && socket.type === 'float' && (
-                  <input
+                  <NumericInput
+                    id={`shader-${selected.id}-${socket.name}`}
                     aria-label={`${socket.name} value`}
-                    type="number"
                     step={0.05}
                     className={selectClass}
                     value={typeof raw === 'number' ? raw : 0}
-                    onChange={(e) =>
+                    onChange={(value) =>
                       onOperator('setInput', {
                         nodeId: selected.id,
                         socket: socket.name,
-                        value: Number(e.target.value) || 0,
+                        value,
                       })
                     }
                   />
@@ -322,17 +357,17 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
                   key={`${stop.position}-${stop.color.join(',')}`}
                   className="flex items-center gap-1"
                 >
-                  <input
+                  <NumericInput
+                    id={`shader-${selected.id}-stop-${index}`}
                     aria-label={`Stop ${index} position`}
-                    type="number"
                     min={0}
                     max={1}
                     step={0.05}
                     className={selectClass}
                     value={stop.position}
-                    onChange={(e) => {
+                    onChange={(position) => {
                       const stops = selected.stops?.map((s, i) =>
-                        i === index ? { ...s, position: Number(e.target.value) || 0 } : s,
+                        i === index ? { ...s, position } : s,
                       );
                       if (stops) onOperator('setStops', { nodeId: selected.id, stops });
                     }}
@@ -366,6 +401,12 @@ export function ShaderNodeProperties({ material, images = [], onOperator }: Prop
           )}
         </div>
       )}
+      <NodeGroupProperties
+        document={document}
+        material={material}
+        selectedNode={selected}
+        onGroupOperator={onGroupOperator}
+      />
     </div>
   );
 }

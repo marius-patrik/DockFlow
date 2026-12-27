@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Captions, Download, Search, Wand2 } from 'lucide-react';
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
@@ -330,23 +331,27 @@ export function VideoSubtitlesSection({
       <div className="grid grid-cols-2 gap-1 text-xs">
         <div className="flex items-center justify-between gap-1">
           Size %
-          <Input
-            type="number"
+          <NumericInput
+            id="video-subtitle-size"
+            min={50}
+            max={300}
+            aria-label="Subtitle size percent"
             value={style.fontSizePercent}
-            onChange={(e) =>
-              onStyle(normalizeSubtitleStyle({ ...style, fontSizePercent: Number(e.target.value) }))
+            onChange={(fontSizePercent) =>
+              onStyle(normalizeSubtitleStyle({ ...style, fontSizePercent }))
             }
           />
         </div>
         <div className="flex items-center justify-between gap-1">
           Bottom %
-          <Input
-            type="number"
+          <NumericInput
+            id="video-subtitle-bottom"
+            min={0}
+            max={45}
+            aria-label="Subtitle bottom offset percent"
             value={style.bottomOffsetPercent}
-            onChange={(e) =>
-              onStyle(
-                normalizeSubtitleStyle({ ...style, bottomOffsetPercent: Number(e.target.value) }),
-              )
+            onChange={(bottomOffsetPercent) =>
+              onStyle(normalizeSubtitleStyle({ ...style, bottomOffsetPercent }))
             }
           />
         </div>
@@ -370,28 +375,28 @@ export function VideoSubtitlesSection({
         </div>
         <div className="flex items-center justify-between gap-1">
           BG opacity
-          <Input
-            type="number"
-            step="0.05"
-            min="0"
-            max="1"
+          <NumericInput
+            id="video-subtitle-bg-opacity"
+            step={0.05}
+            min={0}
+            max={1}
+            aria-label="Subtitle background opacity"
             value={style.backgroundOpacity}
-            onChange={(e) =>
-              onStyle(
-                normalizeSubtitleStyle({ ...style, backgroundOpacity: Number(e.target.value) }),
-              )
+            onChange={(backgroundOpacity) =>
+              onStyle(normalizeSubtitleStyle({ ...style, backgroundOpacity }))
             }
           />
         </div>
         <div className="flex items-center justify-between gap-1">
           Outline px
-          <Input
-            type="number"
-            min="0"
-            max="4"
+          <NumericInput
+            id="video-subtitle-outline"
+            min={0}
+            max={4}
+            aria-label="Subtitle outline width px"
             value={style.outlineWidthPx}
-            onChange={(e) =>
-              onStyle(normalizeSubtitleStyle({ ...style, outlineWidthPx: Number(e.target.value) }))
+            onChange={(outlineWidthPx) =>
+              onStyle(normalizeSubtitleStyle({ ...style, outlineWidthPx }))
             }
           />
         </div>
@@ -420,14 +425,12 @@ export function VideoSubtitlesSection({
             {issues.length ? ` · ${issues.length} issue(s)` : ''}
           </p>
           <div className="flex gap-1">
-            <Input
-              type="number"
+            <NumericInput
+              id="video-subtitle-cue-number"
               value={selectedCue + 1}
               min={1}
               max={cues.length}
-              onChange={(e) =>
-                setSelectedCue(Math.min(cues.length - 1, Math.max(0, Number(e.target.value) - 1)))
-              }
+              onChange={(cueNumber) => setSelectedCue(cueNumber - 1)}
               aria-label="Cue number"
             />
             <Input
@@ -446,22 +449,20 @@ export function VideoSubtitlesSection({
           {cue ? (
             <>
               <div className="flex gap-1">
-                <Input
-                  type="number"
-                  step="0.1"
+                <NumericInput
+                  id="video-subtitle-cue-start"
+                  step={0.1}
+                  min={0}
                   value={cue.startSec}
-                  onChange={(e) =>
-                    setCues(editCue(cues, selectedCue, { startSec: Number(e.target.value) }))
-                  }
+                  onChange={(startSec) => setCues(editCue(cues, selectedCue, { startSec }))}
                   aria-label="Cue start seconds"
                 />
-                <Input
-                  type="number"
-                  step="0.1"
+                <NumericInput
+                  id="video-subtitle-cue-end"
+                  step={0.1}
+                  min={0}
                   value={cue.endSec}
-                  onChange={(e) =>
-                    setCues(editCue(cues, selectedCue, { endSec: Number(e.target.value) }))
-                  }
+                  onChange={(endSec) => setCues(editCue(cues, selectedCue, { endSec }))}
                   aria-label="Cue end seconds"
                 />
               </div>

@@ -234,14 +234,14 @@ export function resolutionBucket(height: number | null): ResolutionBucket {
 }
 
 export interface LibraryBrowseFilter {
-  view?: LibraryView | 'all';
-  genre?: string;
-  yearFrom?: number;
-  yearTo?: number;
-  minRating?: number;
-  watched?: 'all' | 'watched' | 'unwatched';
-  resolution?: ResolutionBucket | 'all';
-  search?: string;
+  view?: LibraryView | 'all' | undefined;
+  genre?: string | undefined;
+  yearFrom?: number | undefined;
+  yearTo?: number | undefined;
+  minRating?: number | undefined;
+  watched?: 'all' | 'watched' | 'unwatched' | undefined;
+  resolution?: ResolutionBucket | 'all' | undefined;
+  search?: string | undefined;
 }
 
 export type LibrarySort = 'title' | 'year' | 'rating' | 'duration' | 'size' | 'recent';

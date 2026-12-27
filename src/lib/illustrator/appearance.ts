@@ -1,6 +1,7 @@
 import { parseCssColor } from '../color/parse-css-color';
 import { rgbaToHex } from '../color/rgba-to-hex';
 import { grayscaleHex, invertHex, saturateHex, tintHex } from './colour';
+import { type GradientSampleContext, sampleGradientAt, sampleGradientStops } from './gradients';
 import {
   type Appearance,
   type AppearanceItem,
@@ -55,36 +56,13 @@ function stopColor(
   const swatch = stop.swatchId ? swatches.find((s) => s.id === stop.swatchId) : undefined;
   return swatch?.global ? swatch.color : stop.color;
 }
-/** Sample a gradient at t (0..1) with midpoint-free linear interpolation. */
+/** Sample a gradient at t (0..1) with midpoint easing (slice 22). */
 export function sampleGradient(
   paint: Extract<Paint, { type: 'gradient' }>,
   t: number,
   swatches: Swatch[],
 ): Rgba01 {
-  const stops = [...paint.stops].sort((a, b) => a.offset - b.offset);
-  if (stops.length === 0) return { r: 0, g: 0, b: 0, a: 0 };
-  const clamped = Math.min(1, Math.max(0, t));
-  const first = stops[0];
-  const last = stops[stops.length - 1];
-  if (clamped <= first.offset) return colorToRgba01(stopColor(first, swatches), first.opacity);
-  if (clamped >= last.offset) return colorToRgba01(stopColor(last, swatches), last.opacity);
-  for (let i = 0; i < stops.length - 1; i++) {
-    const a = stops[i];
-    const b = stops[i + 1];
-    if (clamped >= a.offset && clamped <= b.offset) {
-      const span = b.offset - a.offset || 1;
-      const f = (clamped - a.offset) / span;
-      const ca = colorToRgba01(stopColor(a, swatches), a.opacity);
-      const cb = colorToRgba01(stopColor(b, swatches), b.opacity);
-      return {
-        r: ca.r + (cb.r - ca.r) * f,
-        g: ca.g + (cb.g - ca.g) * f,
-        b: ca.b + (cb.b - ca.b) * f,
-        a: ca.a + (cb.a - ca.a) * f,
-      };
-    }
-  }
-  return colorToRgba01(stopColor(last, swatches), last.opacity);
+  return sampleGradientStops(paint.stops, t, swatches);
 }
 export interface Bounds {
   x: number;
@@ -99,6 +77,7 @@ export function paintColorAt(
   bounds: Bounds,
   swatches: Swatch[],
   opacity = 1,
+  context: GradientSampleContext = {},
 ): Rgba01 {
   if (paint.type === 'none') return { r: 0, g: 0, b: 0, a: 0 };
   if (paint.type === 'solid') {
@@ -106,23 +85,7 @@ export function paintColorAt(
     return colorToRgba01(color, opacity);
   }
   if (paint.type === 'gradient') {
-    let t: number;
-    if (paint.gradientType === 'linear') {
-      const rad = (paint.angle * Math.PI) / 180;
-      const dx = Math.cos(rad);
-      const dy = Math.sin(rad);
-      const cx = bounds.x + bounds.width / 2;
-      const cy = bounds.y + bounds.height / 2;
-      const extent = Math.abs(bounds.width * dx) + Math.abs(bounds.height * dy) || 1;
-      t = 0.5 + ((point.x - cx) * dx + (point.y - cy) * dy) / extent;
-    } else {
-      const cx = bounds.x + bounds.width / 2;
-      const cy = bounds.y + bounds.height / 2;
-      const rx = Math.max(bounds.width / 2, 1);
-      const ry = Math.max((bounds.height / 2) * (paint.aspectRatio || 1), 1);
-      t = Math.hypot((point.x - cx) / rx, (point.y - cy) / ry);
-    }
-    const sampled = sampleGradient(paint, t, swatches);
+    const sampled = sampleGradientAt(paint, point, bounds, swatches, context);
     return { ...sampled, a: sampled.a * opacity };
   }
   // Pattern: rotate into tile space, then test the motif.

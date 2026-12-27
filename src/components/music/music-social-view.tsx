@@ -98,7 +98,8 @@ export function MusicSocialView() {
       });
     }
   };
-  const onError = (error: Error) => toast.add({ type: 'error', title: error.message });
+  const onError = (error: { message: string }) =>
+    toast.add({ type: 'error', title: error.message });
 
   const updateProfile = useMutation(
     trpc.music.updateSocialProfile.mutationOptions({

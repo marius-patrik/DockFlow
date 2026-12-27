@@ -65,6 +65,7 @@ import { frecencyBoost, loadPaletteUsage, recordPaletteUse } from '@/lib/palette
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
+import { settingSearchHaystack } from '@/lib/settings-search/setting-search-haystack';
 import {
   allProfiles,
   ensureBuiltinProfile,
@@ -237,8 +238,8 @@ export function CommandPalette({
           section.fields.map((field) => ({ section, field })),
         ),
         ({ field }) => `setting-${field.key}`,
-        ({ section, field }) =>
-          `${field.label} ${field.key} ${section.title} ${field.description ?? ''}`,
+        // Synonym haystack (phase 16): "dark"/"taskbar" find their setting.
+        ({ section, field }) => settingSearchHaystack(field, section),
       ).slice(0, 8)
     : [];
   // Help search (UX phase 21, §16): shipped help content, indexed in

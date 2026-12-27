@@ -1,6 +1,6 @@
 import type { EditSelection, EditSelectMode } from '@/components/blender/BlenderViewport';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { MeshOperator, MeshStatistics } from '@/lib/blender/mesh-operators';
 
 export interface EditModeSidebarProps {
@@ -104,93 +104,85 @@ export function EditModeSidebar(props: EditModeSidebarProps) {
       </p>
       <label className="block text-xs text-muted-foreground" htmlFor="extrude-distance">
         Extrude distance
-        <Input
+        <NumericInput
           id="extrude-distance"
-          type="number"
-          step="0.1"
+          step={0.1}
           value={extrudeDistance}
-          onChange={(event) => setExtrudeDistance(Number(event.target.value) || 0)}
+          onChange={setExtrudeDistance}
         />
       </label>
       <label className="block text-xs text-muted-foreground" htmlFor="inset-thickness">
         Inset thickness
-        <Input
+        <NumericInput
           id="inset-thickness"
-          type="number"
-          step="0.05"
-          min="0"
+          step={0.05}
+          min={0}
           value={insetThickness}
-          onChange={(event) => setInsetThickness(Number(event.target.value) || 0)}
+          onChange={setInsetThickness}
         />
       </label>
       <label className="block text-xs text-muted-foreground" htmlFor="proportional-radius">
         Proportional radius (0 = off)
-        <Input
+        <NumericInput
           id="proportional-radius"
-          type="number"
-          step="0.5"
-          min="0"
+          step={0.5}
+          min={0}
           value={proportionalRadius}
-          onChange={(event) => setProportionalRadius(Number(event.target.value) || 0)}
+          onChange={setProportionalRadius}
         />
       </label>
       <label className="block text-xs text-muted-foreground" htmlFor="bevel-width">
         Bevel width (Ctrl+B edges · Ctrl+Shift+B vertices)
-        <Input
+        <NumericInput
           id="bevel-width"
-          type="number"
-          step="0.05"
-          min="0"
+          step={0.05}
+          min={0}
           value={bevelWidth}
-          onChange={(event) => setBevelWidth(Number(event.target.value) || 0)}
+          onChange={setBevelWidth}
         />
       </label>
       <label className="block text-xs text-muted-foreground" htmlFor="bevel-segments">
         Bevel segments
-        <Input
+        <NumericInput
           id="bevel-segments"
-          type="number"
-          step="1"
-          min="1"
-          max="16"
+          step={1}
+          min={1}
+          max={16}
           value={bevelSegments}
-          onChange={(event) => setBevelSegments(Number(event.target.value) || 1)}
+          onChange={setBevelSegments}
         />
       </label>
       <label className="block text-xs text-muted-foreground" htmlFor="loop-cuts">
         Loop cuts (Ctrl+R, edge select)
-        <Input
+        <NumericInput
           id="loop-cuts"
-          type="number"
-          step="1"
-          min="1"
-          max="64"
+          step={1}
+          min={1}
+          max={64}
           value={loopCuts}
-          onChange={(event) => setLoopCuts(Number(event.target.value) || 1)}
+          onChange={setLoopCuts}
         />
       </label>
       <label className="block text-xs text-muted-foreground" htmlFor="loop-factor">
         Loop cut position (single cut, 0–1)
-        <Input
+        <NumericInput
           id="loop-factor"
-          type="number"
-          step="0.1"
-          min="0"
-          max="1"
+          step={0.1}
+          min={0}
+          max={1}
           value={loopFactor}
-          onChange={(event) => setLoopFactor(Number(event.target.value) || 0.5)}
+          onChange={setLoopFactor}
         />
       </label>
       <label className="block text-xs text-muted-foreground" htmlFor="loop-smoothness">
         Loop cut smoothness (0–1)
-        <Input
+        <NumericInput
           id="loop-smoothness"
-          type="number"
-          step="0.1"
-          min="0"
-          max="1"
+          step={0.1}
+          min={0}
+          max={1}
           value={loopSmoothness}
-          onChange={(event) => setLoopSmoothness(Number(event.target.value) || 0)}
+          onChange={setLoopSmoothness}
         />
       </label>
       <div className="flex gap-3 text-xs text-muted-foreground">
@@ -226,12 +218,11 @@ export function EditModeSidebar(props: EditModeSidebarProps) {
       </div>
       <label className="block text-xs text-muted-foreground" htmlFor="bisect-offset">
         Bisect plane offset
-        <Input
+        <NumericInput
           id="bisect-offset"
-          type="number"
-          step="0.1"
+          step={0.1}
           value={bisectOffset}
-          onChange={(event) => setBisectOffset(Number(event.target.value) || 0)}
+          onChange={setBisectOffset}
         />
       </label>
       <label className="block text-xs text-muted-foreground" htmlFor="bisect-clear">

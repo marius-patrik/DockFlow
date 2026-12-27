@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, Download, RotateCcw, Upload } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
+import { ThemeVarStructuredEditor } from '@/components/ThemeVarStructuredEditor';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -16,6 +17,8 @@ import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { checkContrast } from '@/lib/contrast/check-contrast';
+import { normalizeSearchText } from '@/lib/palette/normalize-search-text';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   parseThemeOverrides,
@@ -24,6 +27,9 @@ import {
   themeValue,
 } from '@/lib/theme';
 import { THEME_GROUPS, THEME_PRESETS, THEME_VARIABLES } from '@/lib/theme-registry';
+import { classifyThemeVar } from '@/lib/theme-var-editor/classify-theme-var';
+import { referencedBy } from '@/lib/theme-var-editor/referenced-by';
+import { THEME_VAR_USAGE } from '@/lib/theme-var-usage-data';
 import { useAppStore } from '@/store/app-store';
 
 // Grouped once at module load instead of filtering all variables per group
@@ -33,6 +39,23 @@ const VARIABLES_BY_GROUP: [string, ThemeVariable[]][] = THEME_GROUPS.map((group)
   THEME_VARIABLES.filter((variable) => variable.group === group),
 ]);
 const SEARCH_RESULT_LIMIT = 60;
+
+// "Where used" (styling §X): consumption counts by area from the
+// generated index, plus registry chaining (vars whose defaults
+// reference this one). Built once at lazy-module load.
+const WHERE_USED = new Map<string, string>(
+  THEME_VARIABLES.map((variable) => {
+    const usage = THEME_VAR_USAGE[variable.name] ?? [];
+    const total = usage.reduce((sum, entry) => sum + entry.count, 0);
+    const areas = usage.map((entry) => `${entry.area} ${entry.count}`).join(' · ');
+    const followers = referencedBy(THEME_VARIABLES, variable.name);
+    const parts = [
+      total > 0 ? `Used ${total}× (${areas})` : 'Not consumed directly',
+      ...(followers.length > 0 ? [`feeds ${followers.join(', ')}`] : []),
+    ];
+    return [variable.name, parts.join(' — ')];
+  }),
+);
 
 /**
  * Parametric theme editor: every registered CSS variable (src/lib/theme.ts)
@@ -142,14 +165,35 @@ export function ThemeEditor() {
 
   const overriddenCount = Object.keys(overrides[mode]).length;
 
-  const query = search.trim().toLowerCase();
+  // WCAG contrast over the declared pairs (src/lib/contrast), measured on
+  // the effective editor values: registry defaults + this mode's
+  // overrides (profile activation writes its stack into the same
+  // overrides, so this is what the shell paints).
+  const contrast = useMemo(() => {
+    const vars = new Map<string, string>();
+    for (const variable of THEME_VARIABLES) {
+      if (variable.type === 'color') vars.set(variable.name, themeValue(variable, mode, overrides));
+    }
+    return checkContrast(vars);
+  }, [mode, overrides]);
+  const contrastFailures = useMemo(() => contrast.filter((result) => !result.pass), [contrast]);
+  const contrastWarningByVar = useMemo(() => {
+    const byVar = new Map<string, string>();
+    for (const failure of contrastFailures) {
+      const text = `${failure.ratio}:1 < ${failure.threshold}:1`;
+      if (!byVar.has(failure.foreground)) byVar.set(failure.foreground, text);
+      if (!byVar.has(failure.background)) byVar.set(failure.background, text);
+    }
+    return byVar;
+  }, [contrastFailures]);
+
+  const query = normalizeSearchText(search.trim());
   const searchMatches = useMemo(() => {
     if (!query) return null;
-    return THEME_VARIABLES.filter(
-      (variable) =>
-        variable.label.toLowerCase().includes(query) ||
-        variable.name.toLowerCase().includes(query) ||
-        variable.group.toLowerCase().includes(query),
+    return THEME_VARIABLES.filter((variable) =>
+      normalizeSearchText(
+        `${variable.label} ${variable.name} ${variable.group} ${classifyThemeVar(variable).kind}`,
+      ).includes(query),
     );
   }, [query]);
 
@@ -217,6 +261,42 @@ export function ThemeEditor() {
         aria-label="Search theme variables"
       />
 
+      {contrastFailures.length > 0 ? (
+        <div
+          role="status"
+          className="space-y-1.5 rounded-md border border-warning/50 bg-warning/10 px-3 py-2"
+        >
+          <p className="text-sm font-medium text-warning">
+            {contrastFailures.length} contrast pair{contrastFailures.length === 1 ? '' : 's'} below
+            WCAG AA in {mode} mode
+          </p>
+          <ul className="space-y-0.5">
+            {contrastFailures.slice(0, 12).map((failure) => (
+              <li key={`${failure.foreground} on ${failure.background}`}>
+                <button
+                  type="button"
+                  className="font-mono text-xs text-muted-foreground hover:text-foreground"
+                  onClick={() => setSearch(failure.foreground)}
+                >
+                  {failure.foreground} on {failure.background}: {failure.ratio}:1 &lt;{' '}
+                  {failure.threshold}:1
+                </button>
+              </li>
+            ))}
+          </ul>
+          {contrastFailures.length > 12 ? (
+            <p className="text-xs text-muted-foreground">
+              …and {contrastFailures.length - 12} more, worst first. Rows involved carry a contrast
+              badge.
+            </p>
+          ) : null}
+        </div>
+      ) : (
+        <p role="status" className="text-xs text-muted-foreground">
+          All {contrast.length} declared contrast pairs meet WCAG AA in {mode} mode.
+        </p>
+      )}
+
       {searchMatches ? (
         <div className="space-y-2">
           <p className="text-xs text-muted-foreground">
@@ -232,6 +312,7 @@ export function ThemeEditor() {
                 variable={variable}
                 value={themeValue(variable, mode, overrides)}
                 overridden={variable.name in overrides[mode]}
+                contrastWarning={contrastWarningByVar.get(variable.name) ?? null}
                 onChange={setVar}
                 onReset={resetVar}
               />
@@ -279,6 +360,7 @@ export function ThemeEditor() {
                       variable={variable}
                       value={themeValue(variable, mode, overrides)}
                       overridden={variable.name in overrides[mode]}
+                      contrastWarning={contrastWarningByVar.get(variable.name) ?? null}
                       onChange={setVar}
                       onReset={resetVar}
                     />
@@ -318,12 +400,15 @@ const ThemeVarRow = memo(function ThemeVarRow({
   variable,
   value,
   overridden,
+  contrastWarning,
   onChange,
   onReset,
 }: {
   variable: ThemeVariable;
   value: string;
   overridden: boolean;
+  /** Worst failing contrast pair involving this var, e.g. "3.2:1 < 4.5:1". */
+  contrastWarning: string | null;
   onChange: (variable: ThemeVariable, value: string) => void;
   onReset: (variable: ThemeVariable) => void;
 }) {
@@ -333,14 +418,26 @@ const ThemeVarRow = memo(function ThemeVarRow({
   );
   const id = `theme-${variable.name}`;
   return (
-    <div className="flex items-center gap-2 rounded-md border border-border px-2 py-1.5">
-      <div className="min-w-0 flex-1">
+    <div className="flex items-start gap-2 rounded-md border border-border px-2 py-1.5">
+      <div className="min-w-40 flex-1">
         <Label htmlFor={id} className="text-sm">
           {variable.label}
           {overridden ? <span className="ml-1.5 text-xs text-warning">●</span> : null}
         </Label>
         <p className="truncate font-mono text-[11px] text-muted-foreground">{variable.name}</p>
+        <Tip content={WHERE_USED.get(variable.name) ?? ''}>
+          <p className="truncate text-[11px] text-muted-foreground">
+            {WHERE_USED.get(variable.name)}
+          </p>
+        </Tip>
       </div>
+      {contrastWarning ? (
+        <Tip content={`Below WCAG AA contrast: ${contrastWarning}`}>
+          <span className="shrink-0 rounded border border-warning/50 px-1.5 py-0.5 font-mono text-[11px] text-warning">
+            {contrastWarning}
+          </span>
+        </Tip>
+      ) : null}
       {variable.type === 'color' ? (
         <ColorPicker
           id={id}
@@ -370,12 +467,7 @@ const ThemeVarRow = memo(function ThemeVarRow({
           />
         </div>
       ) : (
-        <Input
-          id={id}
-          value={value}
-          className="w-72 font-mono text-xs"
-          onChange={(event) => handleChange(event.target.value)}
-        />
+        <ThemeVarStructuredEditor variable={variable} value={value} onChange={handleChange} />
       )}
       {overridden ? (
         <Tip content="Reset to default">

@@ -58,6 +58,8 @@ import { handleDlnaRequest, videoCastProcedures } from './video-cast';
 import { handleSoutRequest, videoConvertProcedures } from './video-convert';
 import { handleCaptureRequest, videoDiscProcedures } from './video-disc';
 import { handleRemoteRequest, videoExtensionProcedures } from './video-extensions';
+import { videoHotkeyProcedures } from './video-hotkeys';
+import { videoInterfaceProcedures } from './video-interface';
 import { videoLibraryProcedures } from './video-library';
 import { videoMetadataProcedures } from './video-metadata';
 import { videoMoreProcedures } from './video-more';
@@ -899,12 +901,12 @@ export async function takeSnapshot(
   session: VideoSession,
   input: {
     positionSec: number;
-    display?: DisplayState;
-    options?: Partial<SnapshotOptions>;
-    subtitleIndex?: number | null;
-    directory?: string;
-    pattern?: string;
-    title?: string;
+    display?: DisplayState | undefined;
+    options?: Partial<SnapshotOptions> | undefined;
+    subtitleIndex?: number | null | undefined;
+    directory?: string | undefined;
+    pattern?: string | undefined;
+    title?: string | undefined;
   },
 ): Promise<SnapshotResult> {
   const options = normalizeSnapshotOptions(input.options);
@@ -942,17 +944,17 @@ export async function extractFrames(
   session: VideoSession,
   input: {
     mode: 'burst' | 'interval' | 'scene';
-    startSec?: number;
-    endSec?: number | null;
-    count?: number;
-    intervalSec?: number;
-    sceneThreshold?: number;
-    display?: DisplayState;
-    options?: Partial<SnapshotOptions>;
-    subtitleIndex?: number | null;
-    directory?: string;
-    pattern?: string;
-    title?: string;
+    startSec?: number | undefined;
+    endSec?: number | null | undefined;
+    count?: number | undefined;
+    intervalSec?: number | undefined;
+    sceneThreshold?: number | undefined;
+    display?: DisplayState | undefined;
+    options?: Partial<SnapshotOptions> | undefined;
+    subtitleIndex?: number | null | undefined;
+    directory?: string | undefined;
+    pattern?: string | undefined;
+    title?: string | undefined;
   },
 ): Promise<{ mode: string; frames: SnapshotResult[] }> {
   const options = normalizeSnapshotOptions(input.options);
@@ -1379,6 +1381,8 @@ export const videoRouter = t.router({
   ...videoAudioProcedures,
   ...videoCastProcedures,
   ...videoExtensionProcedures,
+  ...videoHotkeyProcedures,
+  ...videoInterfaceProcedures,
   ...videoLibraryProcedures,
   ...videoMetadataProcedures,
   ...videoConvertProcedures,

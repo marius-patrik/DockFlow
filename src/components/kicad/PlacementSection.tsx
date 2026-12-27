@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { Board } from '@/lib/kicad/board';
 import {
   type AlignMode,
@@ -32,6 +32,7 @@ export function PlacementSection({
   onChange: (board: Board) => void;
   onSelect: (uuids: string[]) => void;
 }) {
+  const uid = useId();
   const [columns, setColumns] = useState(4);
   const [pitch, setPitch] = useState(10);
   const [radius, setRadius] = useState(25);
@@ -53,21 +54,15 @@ export function PlacementSection({
       setMessage(error instanceof Error ? error.message : 'placement failed');
     }
   };
-  const numberField = (label: string, value: number, set: (value: number) => void) => (
-    <label
-      htmlFor={`placement-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-      className="flex items-center justify-between gap-2 text-xs"
-    >
-      <span>{label}</span>
-      <Input
-        id={`placement-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
-        type="number"
-        className="h-7 w-20"
-        value={value}
-        onChange={(event) => set(Number(event.target.value))}
-      />
-    </label>
-  );
+  const numberField = (label: string, value: number, set: (value: number) => void) => {
+    const id = `${uid}-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+    return (
+      <label htmlFor={id} className="flex items-center justify-between gap-2 text-xs">
+        <span>{label}</span>
+        <NumericInput id={id} className="h-7 w-20" step={0.01} value={value} onChange={set} />
+      </label>
+    );
+  };
   const alignButton = (mode: AlignMode, label: string) => (
     <Button
       key={mode}
@@ -95,24 +90,18 @@ export function PlacementSection({
           {(['x', 'y', 'angle'] as const).map((key) => (
             <label
               key={key}
-              htmlFor={`placement-${key}`}
+              htmlFor={`${uid}-pos-${key}`}
               className="flex items-center justify-between gap-2 text-xs"
             >
               <span>{key === 'angle' ? 'Angle °' : `${key.toUpperCase()} mm`}</span>
-              <Input
-                id={`placement-${key}`}
-                type="number"
-                step="0.25"
+              <NumericInput
+                id={`${uid}-pos-${key}`}
+                step={0.25}
                 className="h-7 w-24"
-                defaultValue={primary[key]}
-                key={`${primary.uuid}-${key}-${primary[key]}`}
+                value={primary[key]}
                 disabled={primary.locked}
-                onBlur={(event) =>
-                  run(() =>
-                    setFootprintPosition(board, primary.uuid, {
-                      [key]: Number(event.target.value),
-                    }),
-                  )
+                onChange={(value) =>
+                  run(() => setFootprintPosition(board, primary.uuid, { [key]: value }))
                 }
               />
             </label>

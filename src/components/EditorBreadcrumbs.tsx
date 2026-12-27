@@ -6,7 +6,8 @@ import { openPanel } from '@/lib/layout';
 /**
  * `breadcrumbs.enabled`: slim path bar above the code editor. Folder
  * segments open Explorer; the file segment is the current editor.
- * Content, not a toolbar — navigation only, theme tokens only.
+ * Content, not a toolbar — navigation only. Geometry/colours come
+ * from the `--breadcrumb-*` theme vars (§T); profiles set them as data.
  */
 export function EditorBreadcrumbs({ path }: { path: string }) {
   const { t } = useTranslation();
@@ -15,16 +16,21 @@ export function EditorBreadcrumbs({ path }: { path: string }) {
   return (
     <nav
       aria-label={t('editorBreadcrumbs')}
-      className="flex min-w-0 items-center gap-0.5 overflow-x-auto px-2 py-0.5 text-xs text-muted-foreground"
+      data-editor-breadcrumbs
+      className="flex min-w-0 items-center overflow-x-auto"
     >
       {segments.map((segment, index) => {
         const isFile = index === segments.length - 1;
         const segmentPath = segments.slice(0, index + 1).join('/');
         return (
-          <span key={segmentPath} className="flex shrink-0 items-center gap-0.5">
-            {index > 0 ? <ChevronRight className="size-3 shrink-0" /> : null}
+          <span key={segmentPath} data-breadcrumb-segment className="flex shrink-0 items-center">
+            {index > 0 ? (
+              <span data-breadcrumb-separator className="flex shrink-0 items-center">
+                <ChevronRight className="size-(--breadcrumb-separator-size)" />
+              </span>
+            ) : null}
             {isFile ? (
-              <span aria-current="page" className="flex items-center gap-1 px-1 text-foreground">
+              <span aria-current="page" data-breadcrumb-item className="flex items-center">
                 <FileTypeIcon name={segment} />
                 {segment}
               </span>
@@ -32,7 +38,8 @@ export function EditorBreadcrumbs({ path }: { path: string }) {
               <button
                 type="button"
                 onClick={() => openPanel('files')}
-                className="flex items-center gap-1 rounded-sm px-1 hover:bg-accent hover:text-accent-foreground"
+                data-breadcrumb-item
+                className="flex items-center"
               >
                 <FolderTypeIcon name={segment} open={false} />
                 {segment}

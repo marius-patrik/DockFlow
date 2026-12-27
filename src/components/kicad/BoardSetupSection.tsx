@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import i18n from '@/i18n';
@@ -80,22 +81,21 @@ export function BoardSetupSection({
         {setup.copperLayers} copper layers · {stackupThicknessMm(setup.stackup).toFixed(2)}mm ·{' '}
         {setup.stackup.copperFinish} · mask {setup.stackup.maskColour}
       </p>
-      <div className="mt-1 flex items-center justify-between gap-2 text-xs">
+      <label
+        htmlFor="kicad-copper-layers"
+        className="mt-1 flex items-center justify-between gap-2 text-xs"
+      >
         <span>Copper layers (1–32)</span>
-        <Input
+        <NumericInput
+          id="kicad-copper-layers"
           className="h-7 w-24"
-          type="number"
           min={1}
           max={32}
+          step={1}
           value={setup.copperLayers}
-          onChange={(event) =>
-            onSetup({
-              ...setup,
-              copperLayers: Math.min(32, Math.max(1, Number(event.target.value) || 2)),
-            })
-          }
+          onChange={(copperLayers) => onSetup({ ...setup, copperLayers })}
         />
-      </div>
+      </label>
       <label className="mt-1 flex items-center justify-between gap-2 text-xs">
         Units
         <select

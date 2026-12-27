@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Circle, Download, History, Radio, RefreshCw, Square, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -178,6 +178,31 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
     }),
   );
   const disabled = !currentPath;
+  // Shift+R (video.recordToggle): stop the running record job, else start one.
+  const recordToggleRef = useRef<() => void>(() => undefined);
+  recordToggleRef.current = () => {
+    const running = (jobs.data ?? []).find(
+      (job) => job.kind === 'record' && (job.status === 'running' || job.status === 'queued'),
+    );
+    if (running) {
+      cancel.mutate({ id: running.id });
+      toast.success('Recording stopped');
+    } else if (currentPath) {
+      record.mutate({
+        path: currentPath,
+        profileId: 'remux-mkv',
+        outputDir: recordingDir,
+        pattern: recordingPattern.trim() || null,
+      });
+    } else {
+      toast.error('Open a file to record it');
+    }
+  };
+  useEffect(() => {
+    const onToggle = () => recordToggleRef.current();
+    window.addEventListener('dockflow:video-record-toggle', onToggle);
+    return () => window.removeEventListener('dockflow:video-record-toggle', onToggle);
+  }, []);
   const soutOptions = {
     alsoRecord,
     alsoPushUrl: duplicatePush && pushUrl.trim() ? pushUrl.trim() : null,

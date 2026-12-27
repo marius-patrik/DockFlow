@@ -80,7 +80,12 @@ import {
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
+import {
+  DocumentSymbolsBar,
+  type DocumentSymbolsTab,
+} from '@/components/document/DocumentSymbolsBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
+import { DocumentTextBar, type DocumentTextTab } from '@/components/document/DocumentTextBar';
 import {
   autoFormatDocument,
   EditingHighlightExtension,
@@ -94,10 +99,13 @@ import {
   setEditingHighlight,
 } from '@/components/document/document-editing';
 import { DocumentDrawingNode } from '@/components/document/drawing-extension';
+import { EquationNode } from '@/components/document/equation-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
 import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
+import { DocumentTextBoxNode } from '@/components/document/text-object-extension';
+import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -577,6 +585,10 @@ const PARAGRAPH_FORMAT_ATTRS = [
   'tabStops',
   'coverField',
   'coverTemplate',
+  'dropCapMode',
+  'dropCapLines',
+  'dropCapDistanceCm',
+  'dropCapFont',
 ] as const;
 const STRING_FORMAT_ATTRS = new Set([
   'styleId',
@@ -589,6 +601,8 @@ const STRING_FORMAT_ATTRS = new Set([
   'lineBreakRules',
   'coverField',
   'coverTemplate',
+  'dropCapMode',
+  'dropCapFont',
 ]);
 const BOOLEAN_FORMAT_ATTRS = new Set([
   'keepWithNext',
@@ -911,6 +925,8 @@ export function WysiwygEditor({
   const [chartOpen, setChartOpen] = useState(false);
   const [drawOpen, setDrawOpen] = useState(false);
   const [headerFooterTab, setHeaderFooterTab] = useState<HeaderFooterTab | null>(null);
+  const [textTab, setTextTab] = useState<DocumentTextTab | null>(null);
+  const [symbolsTab, setSymbolsTab] = useState<DocumentSymbolsTab | null>(null);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -968,6 +984,7 @@ export function WysiwygEditor({
       }),
       DocumentLink.configure({ openOnClick: false, autolink: true, linkOnPaste: true }),
       BookmarkNode,
+      EquationNode,
       Highlight.configure({ multicolor: true }),
       DoubleStrike,
       SubscriptMark,
@@ -989,6 +1006,7 @@ export function WysiwygEditor({
       DocumentDrawingNode,
       DocumentSmartArtNode,
       DocumentChartNode,
+      DocumentTextBoxNode,
       TableKit.configure({ table: { resizable: true } }),
       TaskList,
       TaskItem.configure({ nested: true }),
@@ -1386,6 +1404,13 @@ export function WysiwygEditor({
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'Digit8') {
         event.preventDefault();
         toggleShowMarks();
+        return;
+      }
+      // Word Alt+= starts a new equation.
+      if (event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'Equal') {
+        event.preventDefault();
+        event.stopPropagation();
+        setSymbolsTab('equation');
         return;
       }
       // Word Ctrl+K inserts/edits a hyperlink (editor-scoped; the
@@ -3173,6 +3198,75 @@ export function WysiwygEditor({
                 checked: headerFooterTab === 'page-number',
                 onSelect: () => setHeaderFooterTab('page-number'),
               },
+              {
+                id: 'document.insert.text-box',
+                label: t('document.textBox', 'Text box'),
+                separatorBefore: true,
+                checked: textTab === 'textbox',
+                onSelect: () => setTextTab('textbox'),
+              },
+              {
+                id: 'document.insert.quick-parts',
+                label: t('document.quickParts', 'Quick Parts'),
+                checked: textTab === 'quickparts',
+                onSelect: () => setTextTab('quickparts'),
+              },
+              {
+                id: 'document.insert.wordart',
+                label: t('document.wordArt', 'WordArt'),
+                checked: textTab === 'wordart',
+                onSelect: () => setTextTab('wordart'),
+              },
+              {
+                id: 'document.insert.drop-cap',
+                label: t('document.dropCap', 'Drop cap'),
+                checked: textTab === 'dropcap',
+                onSelect: () => setTextTab('dropcap'),
+              },
+              {
+                id: 'document.insert.signature-line',
+                label: t('document.signatureLine', 'Signature line'),
+                checked: textTab === 'signature',
+                onSelect: () => setTextTab('signature'),
+              },
+              {
+                id: 'document.insert.date-time',
+                label: t('document.dateTime', 'Date & time'),
+                checked: textTab === 'datetime',
+                onSelect: () => setTextTab('datetime'),
+              },
+              {
+                id: 'document.insert.object',
+                label: t('document.object', 'Object'),
+                checked: textTab === 'object',
+                onSelect: () => setTextTab('object'),
+              },
+              {
+                id: 'document.insert.symbol',
+                label: t('document.symSymbols', 'Symbols'),
+                separatorBefore: true,
+                checked: symbolsTab === 'symbols',
+                onSelect: () => setSymbolsTab('symbols'),
+              },
+              {
+                id: 'document.insert.special-character',
+                label: t('document.symSpecial', 'Special characters'),
+                checked: symbolsTab === 'special',
+                onSelect: () => setSymbolsTab('special'),
+              },
+              {
+                id: 'document.insert.equation',
+                label: t('document.symEquation', 'Equation'),
+                shortcut: 'Alt+=',
+                checked: symbolsTab === 'equation',
+                onSelect: () => setSymbolsTab('equation'),
+              },
+              {
+                id: 'document.insert.emoji',
+                label: t('document.symEmoji', 'Emoji'),
+                checked: symbolsTab === 'emoji',
+                onSelect: () => setSymbolsTab('emoji'),
+              },
             ],
           },
           {
@@ -3516,19 +3610,16 @@ export function WysiwygEditor({
             className="h-7 max-w-56 text-xs"
             onChange={(event) => setCustomFamily(event.target.value)}
           />
-          <Input
-            value={customSize}
-            type="number"
+          <OptionalNumericInput
+            id="document-custom-font-size"
+            value={customSize ? Number(customSize) : null}
             min={1}
             max={1638}
-            step="0.5"
-            placeholder="pt"
+            step={0.5}
+            unit="pt"
             aria-label={t('document.fontSize', 'Font size')}
             className="h-7 w-20 text-xs"
-            onChange={(event) => setCustomSize(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') setToolBar(null);
-            }}
+            onChange={(next) => setCustomSize(next === null ? '' : String(next))}
           />
           <Button
             size="sm"
@@ -3572,19 +3663,16 @@ export function WysiwygEditor({
               if (event.key === 'Escape') setToolBar(null);
             }}
           />
-          <Input
-            value={fitDraft}
-            type="number"
+          <OptionalNumericInput
+            id="document-fit-text-width"
+            value={fitDraft ? Number(fitDraft) : null}
             min={0.1}
             max={50}
-            step="0.1"
-            placeholder="cm"
+            step={0.1}
+            unit="cm"
             aria-label={t('document.fitTextWidth', 'Fit text width (cm)')}
             className="h-7 w-20 text-xs"
-            onChange={(event) => setFitDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Escape') setToolBar(null);
-            }}
+            onChange={(next) => setFitDraft(next === null ? '' : String(next))}
           />
           <Button
             size="sm"
@@ -3640,12 +3728,34 @@ export function WysiwygEditor({
       {drawOpen && editor ? (
         <DocumentDrawBar editor={editor} onClose={() => setDrawOpen(false)} />
       ) : null}
+      {symbolsTab && editor ? (
+        <DocumentSymbolsBar
+          key={symbolsTab}
+          editor={editor}
+          initialTab={symbolsTab}
+          autoCorrectOptions={autoCorrectOptions}
+          onAutoCorrectOptions={(options) => {
+            setAutoCorrectOptions(options);
+            saveAutoCorrectOptions(options);
+          }}
+          onClose={() => setSymbolsTab(null)}
+        />
+      ) : null}
       {shapesTab && editor ? (
         <DocumentShapesBar
           key={shapesTab}
           editor={editor}
           initialTab={shapesTab}
           onClose={() => setShapesTab(null)}
+        />
+      ) : null}
+      {textTab && editor ? (
+        <DocumentTextBar
+          key={textTab}
+          editor={editor}
+          initialTab={textTab}
+          documentTitle={documentTitle}
+          onClose={() => setTextTab(null)}
         />
       ) : null}
       {toolBar === 'zoom' ? (
@@ -3664,20 +3774,17 @@ export function WysiwygEditor({
           />
           <span className="text-xs text-muted-foreground">{ZOOM_MAX}%</span>
           <div className="flex items-center gap-0.5">
-            <Input
-              key={zoom}
-              type="number"
+            <NumericInput
+              id="document-zoom-percent"
               min={ZOOM_MIN}
               max={ZOOM_MAX}
-              defaultValue={zoom}
+              step={5}
+              unit="%"
+              value={zoom}
               aria-label={t('document.zoomPercent', 'Zoom percentage')}
               className="h-7 w-16 text-xs"
-              onBlur={(event) => setZoom(clampZoom(Number(event.target.value)))}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') event.currentTarget.blur();
-              }}
+              onChange={(next) => setZoom(clampZoom(next))}
             />
-            <span className="text-xs text-muted-foreground">%</span>
           </div>
           <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setZoom(100)}>
             100%

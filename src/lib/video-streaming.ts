@@ -122,13 +122,13 @@ const ADVANCED_HEADERS = new Set([
 ]);
 
 export function normalizeAdvancedOpen(input: {
-  headers?: Record<string, string> | null;
-  referrer?: string | null;
-  cookie?: string | null;
-  userAgent?: string | null;
-  proxyUrl?: string | null;
-  username?: string | null;
-  password?: string | null;
+  headers?: Record<string, string> | null | undefined;
+  referrer?: string | null | undefined;
+  cookie?: string | null | undefined;
+  userAgent?: string | null | undefined;
+  proxyUrl?: string | null | undefined;
+  username?: string | null | undefined;
+  password?: string | null | undefined;
 }): AdvancedOpenOptions {
   const headers: Record<string, string> = {};
   const put = (name: string, value: string | null | undefined) => {

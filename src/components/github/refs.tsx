@@ -11,10 +11,10 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
   Dialog,
   DialogContent,
   DialogFooter,
@@ -26,7 +26,6 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
-import {
   type CommitOpTarget,
   cherryPickGuidance,
   commitSubject,
@@ -313,7 +312,7 @@ function ProtectionDialog({
   const protection = useQuery(
     trpc.integrations.githubBranchProtection.queryOptions({ ...base, branch }),
   );
-  const [reviews, setReviews] = useState('1');
+  const [reviews, setReviews] = useState(1);
   const [admins, setAdmins] = useState(false);
   const [force, setForce] = useState(false);
   const [deletions, setDeletions] = useState(false);
@@ -398,10 +397,15 @@ function ProtectionDialog({
             <Input
               id="branch-protection-reviews"
               type="number"
+          <label className="flex items-center gap-2" htmlFor="branch-required-reviews">
+            Required approving reviews
+            <NumericInput
+              id="branch-required-reviews"
               min={0}
               max={6}
+              step={1}
               value={reviews}
-              onChange={(event) => setReviews(event.target.value)}
+              onChange={setReviews}
               className="h-8 w-20"
             />
           </label>
@@ -432,7 +436,7 @@ function ProtectionDialog({
               update.mutate({
                 ...base,
                 branch,
-                requiredReviewCount: Number(reviews),
+                requiredReviewCount: Math.round(reviews),
                 enforceAdmins: admins,
                 allowForcePushes: force,
                 allowDeletions: deletions,

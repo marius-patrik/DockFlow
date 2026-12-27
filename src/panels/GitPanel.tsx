@@ -1,6 +1,6 @@
 import { DiffEditor } from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Diff, Hunk, markEdits, parseDiff, tokenize } from 'react-diff-view';
 import { useTranslation } from 'react-i18next';
 import {
@@ -47,6 +47,7 @@ import { sendItemsToComposer } from '@/lib/context-bus';
 import { useKeyCommand } from '@/lib/keybindings';
 import { useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { useSetting } from '@/lib/settings';
 import { suggestBranchName } from '@/lib/smart-defaults/suggest-branch-name';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
@@ -138,6 +139,29 @@ export function GitPanel() {
     onError,
   });
   const fetchRemote = useMutation(trpc.git.fetch.mutationOptions(remoteAction('Fetched')));
+  // git.autofetch: silent fetch on mount + period while mounted.
+  const autofetch = useSetting<boolean>('git.autofetch') === true;
+  const autofetchPeriod = useSetting<number>('git.autofetchPeriod');
+  const silentFetch = useMutation(
+    trpc.git.fetch.mutationOptions({
+      onSuccess: async () => {
+        await invalidateGit();
+      },
+      onError: () => undefined,
+    }),
+  );
+  const silentFetchRef = useRef(silentFetch.mutate);
+  silentFetchRef.current = silentFetch.mutate;
+  useEffect(() => {
+    if (!autofetch) return;
+    silentFetchRef.current();
+    const minutes =
+      typeof autofetchPeriod === 'number' && Number.isFinite(autofetchPeriod)
+        ? Math.min(1440, Math.max(1, autofetchPeriod))
+        : 180;
+    const timer = setInterval(() => silentFetchRef.current(), minutes * 60_000);
+    return () => clearInterval(timer);
+  }, [autofetch, autofetchPeriod]);
   const pull = useMutation(trpc.git.pull.mutationOptions(remoteAction('Pulled')));
   const push = useMutation(trpc.git.push.mutationOptions(remoteAction('Pushed')));
   const remoteBusy = fetchRemote.isPending || pull.isPending || push.isPending;

@@ -2,6 +2,7 @@ import { BookTextIcon, LayersIcon, MessageSquareIcon, SettingsIcon } from 'lucid
 import { Check, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import type { DocumentComment, PageSetup } from '@/lib/document';
 import { headerFooterConfig, withHeaderFooter } from '@/lib/document/header-footer';
 import type { CapturedFormatting, DocumentStyle, DocumentStyleKind } from '@/lib/document/styles';
 import type { OutlineEntry } from '@/lib/document-outline';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
 import { DocumentStylesPane } from './DocumentStylesPane';
 
 /**
@@ -71,6 +73,16 @@ export function DocumentSidebar({
 }: Props) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
+  const [commentSubmitted, setCommentSubmitted] = useState(false);
+  const commentErrors = commentSubmitted
+    ? collectFormErrors([
+        {
+          fieldId: 'document-new-comment',
+          label: t('document.addComment', 'Comment'),
+          message: draft.trim() ? null : t('formFieldRequired'),
+        },
+      ])
+    : [];
   const tabs: Array<{ id: DocumentSidebarTab; label: string; icon: typeof BookTextIcon }> = [
     { id: 'outline', label: t('document.outline', 'Outline'), icon: BookTextIcon },
     { id: 'styles', label: t('document.styles', 'Styles'), icon: LayersIcon },
@@ -150,22 +162,43 @@ export function DocumentSidebar({
                     {pendingQuote.slice(0, 160)}
                   </blockquote>
                 ) : null}
+                <FormErrorSummary errors={commentErrors} />
+                <Label htmlFor="document-new-comment" className="text-[11px]">
+                  {t('document.addComment', 'Comment')}
+                  <RequiredMark />
+                </Label>
                 <Textarea
+                  id="document-new-comment"
                   value={draft}
                   autoFocus
                   rows={3}
                   placeholder={t('document.commentPlaceholder', 'Write a comment…')}
                   className="text-xs"
+                  aria-required
+                  aria-invalid={commentErrors.length > 0 || undefined}
+                  aria-describedby={
+                    commentErrors.length > 0 ? 'document-new-comment-error' : undefined
+                  }
                   onChange={(event) => setDraft(event.target.value)}
                 />
+                {commentErrors[0] ? (
+                  <p id="document-new-comment-error" className="text-xs text-destructive">
+                    {commentErrors[0].message}
+                  </p>
+                ) : null}
                 <div className="flex gap-1">
                   <Button
                     size="sm"
                     className="h-7 flex-1 text-xs"
-                    disabled={!draft.trim()}
                     onClick={() => {
+                      setCommentSubmitted(true);
+                      if (!draft.trim()) {
+                        focusFormField('document-new-comment');
+                        return;
+                      }
                       onAddComment(draft.trim());
                       setDraft('');
+                      setCommentSubmitted(false);
                     }}
                   >
                     {t('document.addComment', 'Comment')}
@@ -176,6 +209,7 @@ export function DocumentSidebar({
                     className="h-7 text-xs"
                     onClick={() => {
                       setDraft('');
+                      setCommentSubmitted(false);
                       onCancelPendingComment();
                     }}
                   >

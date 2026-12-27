@@ -1,5 +1,6 @@
 import type {
   BlenderMaterial,
+  BlenderNodeGroup,
   BlenderShaderLink,
   BlenderShaderNode,
   BlenderShaderNodeTree,
@@ -819,6 +820,28 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     props: { label: 'Frame' },
   },
   {
+    type: 'group',
+    label: 'Group',
+    category: 'Group',
+    inputs: [],
+    outputs: [],
+    props: { groupId: '' },
+  },
+  {
+    type: 'groupInput',
+    label: 'Group Input',
+    category: 'Group',
+    inputs: [],
+    outputs: [],
+  },
+  {
+    type: 'groupOutput',
+    label: 'Group Output',
+    category: 'Group',
+    inputs: [],
+    outputs: [],
+  },
+  {
     type: 'script',
     label: 'Script (OSL status)',
     category: 'Shader',
@@ -832,10 +855,57 @@ export function shaderNodeDef(type: string): ShaderNodeDef | undefined {
   return SHADER_NODE_CATALOGUE.find((d) => d.type === type);
 }
 
+/** Dynamic definition for group nodes (slice 25): a `group`
+ * instance takes its sockets from the referenced data-block's
+ * interface; `groupInput`/`groupOutput` inside a group tree take
+ * theirs from the owning group (passed as a one-element context or
+ * via `owner`). Returns undefined for a group instance whose
+ * data-block is missing, so callers can preserve its stored data. */
+export function shaderNodeDefFor(
+  node: Pick<BlenderShaderNode, 'type' | 'props'>,
+  groups: BlenderNodeGroup[] = [],
+  owner?: BlenderNodeGroup,
+): ShaderNodeDef | undefined {
+  if (node.type === 'group') {
+    const group = groups.find((g) => g.id === node.props.groupId);
+    if (!group) return undefined;
+    return {
+      type: 'group',
+      label: group.name,
+      category: 'Group',
+      inputs: group.interface.inputs.map((socket) => ({ ...socket })),
+      outputs: group.interface.outputs.map((socket) => ({ ...socket })),
+      props: { groupId: group.id },
+    };
+  }
+  if (node.type === 'groupInput' || node.type === 'groupOutput') {
+    if (!owner) return shaderNodeDef(node.type);
+    return node.type === 'groupInput'
+      ? {
+          type: 'groupInput',
+          label: 'Group Input',
+          category: 'Group',
+          inputs: [],
+          outputs: owner.interface.inputs.map((socket) => ({ ...socket })),
+        }
+      : {
+          type: 'groupOutput',
+          label: 'Group Output',
+          category: 'Group',
+          inputs: owner.interface.outputs.map((socket) => ({ ...socket })),
+          outputs: [],
+        };
+  }
+  return shaderNodeDef(node.type);
+}
+
 export function searchShaderNodes(query: string): ShaderNodeDef[] {
   const q = query.trim().toLowerCase();
-  if (!q) return SHADER_NODE_CATALOGUE;
-  return SHADER_NODE_CATALOGUE.filter(
+  const addable = SHADER_NODE_CATALOGUE.filter(
+    (d) => d.type !== 'group' && d.type !== 'groupInput' && d.type !== 'groupOutput',
+  );
+  if (!q) return addable;
+  return addable.filter(
     (d) =>
       d.label.toLowerCase().includes(q) ||
       d.category.toLowerCase().includes(q) ||
@@ -849,20 +919,44 @@ const clampNum = (value: unknown, min: number, max: number, fallback: number) =>
     : fallback;
 
 function socketValue(value: unknown, def: ShaderSocketDef): BlenderSocketValue {
-  if (def.type === 'float') return clampNum(value, -1e6, 1e6, (def.default as number) ?? 0);
+  if (def.type === 'float') {
+    const ranged = def as ShaderSocketDef & { min?: number; max?: number };
+    return clampNum(value, ranged.min ?? -1e6, ranged.max ?? 1e6, (def.default as number) ?? 0);
+  }
   const d = (def.default as Vec3) ?? [0, 0, 0];
   if (!Array.isArray(value)) return [...d] as Vec3;
   return [0, 1, 2].map((i) => clampNum(value[i], -1e6, 1e6, d[i] as number)) as Vec3;
 }
 
-export function normalizeShaderNode(value: unknown, index = 0): BlenderShaderNode | null {
+export function normalizeShaderNode(
+  value: unknown,
+  index = 0,
+  groups: BlenderNodeGroup[] = [],
+  owner?: BlenderNodeGroup,
+): BlenderShaderNode | null {
   const raw = (value ?? {}) as Partial<BlenderShaderNode>;
-  const def = typeof raw.type === 'string' ? shaderNodeDef(raw.type) : undefined;
-  if (!def) return null;
+  const baseDef = typeof raw.type === 'string' ? shaderNodeDef(raw.type) : undefined;
+  if (!baseDef) return null;
+  const def =
+    shaderNodeDefFor(
+      { type: baseDef.type, props: (raw.props ?? {}) as BlenderShaderNode['props'] },
+      groups,
+      owner,
+    ) ?? baseDef;
   const inputs: Record<string, BlenderSocketValue> = {};
   for (const socket of def.inputs) {
     if (socket.type !== 'shader')
       inputs[socket.name] = socketValue(raw.inputs?.[socket.name], socket);
+  }
+  // A group instance whose data-block is missing keeps its stored
+  // input values verbatim, so re-adding the group restores them.
+  if (baseDef.type === 'group' && def.inputs.length === 0) {
+    for (const [name, stored] of Object.entries(raw.inputs ?? {}).slice(0, 64)) {
+      inputs[name.slice(0, 100)] =
+        typeof stored === 'number'
+          ? clampNum(stored, -1e6, 1e6, 0)
+          : socketValue(stored, c(name, [0, 0, 0]));
+    }
   }
   const props: Record<string, string | number | boolean> = { ...(def.props ?? {}) };
   for (const [key, val] of Object.entries(raw.props ?? {})) {
@@ -881,7 +975,7 @@ export function normalizeShaderNode(value: unknown, index = 0): BlenderShaderNod
     : undefined;
   return {
     id: typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 100) : `node:${index}`,
-    type: def.type,
+    type: baseDef.type,
     name:
       typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 100) : def.label,
     x: clampNum(raw.x, -10000, 10000, index * 220),
@@ -896,12 +990,16 @@ export function normalizeShaderNode(value: unknown, index = 0): BlenderShaderNod
 /** Junk-tolerant tree normalisation: unknown nodes dropped,
  * duplicate ids dropped, links to missing nodes/sockets or with
  * incompatible types dropped, one link per input socket. */
-export function normalizeShaderTree(value: unknown): BlenderShaderNodeTree {
+export function normalizeShaderTree(
+  value: unknown,
+  groups: BlenderNodeGroup[] = [],
+  owner?: BlenderNodeGroup,
+): BlenderShaderNodeTree {
   const raw = (value ?? {}) as Partial<BlenderShaderNodeTree>;
   const nodes: BlenderShaderNode[] = [];
   const seen = new Set<string>();
   for (const [index, item] of (Array.isArray(raw.nodes) ? raw.nodes : []).slice(0, 512).entries()) {
-    const node = normalizeShaderNode(item, index);
+    const node = normalizeShaderNode(item, index, groups, owner);
     if (!node || seen.has(node.id)) continue;
     seen.add(node.id);
     nodes.push(node);
@@ -921,7 +1019,13 @@ export function normalizeShaderTree(value: unknown): BlenderShaderNodeTree {
       continue;
     const key = `${link.toNode}:${link.toSocket}`;
     if (usedInputs.has(key)) continue;
-    const check = validateShaderLink({ nodes, links }, link as BlenderShaderLink, true);
+    const check = validateShaderLink(
+      { nodes, links },
+      link as BlenderShaderLink,
+      true,
+      groups,
+      owner,
+    );
     if (check) continue;
     usedInputs.add(key);
     links.push({
@@ -945,13 +1049,24 @@ export function validateShaderLink(
   tree: BlenderShaderNodeTree,
   link: Omit<BlenderShaderLink, 'id'>,
   skipCycle = false,
+  groups: BlenderNodeGroup[] = [],
+  owner?: BlenderNodeGroup,
 ): string | null {
   const from = tree.nodes.find((n) => n.id === link.fromNode);
   const to = tree.nodes.find((n) => n.id === link.toNode);
   if (!from || !to) return 'Link endpoint node not found';
   if (from.id === to.id) return 'A node cannot link to itself';
-  const fromSocket = shaderNodeDef(from.type)?.outputs.find((s) => s.name === link.fromSocket);
-  const toSocket = shaderNodeDef(to.type)?.inputs.find((s) => s.name === link.toSocket);
+  const fromDef = shaderNodeDefFor(from, groups, owner);
+  const toDef = shaderNodeDefFor(to, groups, owner);
+  // Unresolvable group sockets (missing data-block, or group in/out
+  // without owner context) keep the link; expansion drops it.
+  if (!fromDef || !toDef) return null;
+  if ((from.type === 'groupInput' || from.type === 'groupOutput') && !owner && groups.length === 0)
+    return null;
+  if ((to.type === 'groupInput' || to.type === 'groupOutput') && !owner && groups.length === 0)
+    return null;
+  const fromSocket = fromDef.outputs.find((s) => s.name === link.fromSocket);
+  const toSocket = toDef.inputs.find((s) => s.name === link.toSocket);
   if (!fromSocket) return `Node ${from.name} has no output ${link.fromSocket}`;
   if (!toSocket) return `Node ${to.name} has no input ${link.toSocket}`;
   if (!socketsCompatible(fromSocket.type, toSocket.type))
@@ -1058,6 +1173,7 @@ export type ShaderNodeOperator =
 export interface ShaderNodeOperatorOptions {
   nodeId?: string;
   nodeType?: string;
+  groupId?: string;
   x?: number;
   y?: number;
   name?: string;
@@ -1075,12 +1191,14 @@ export function applyShaderNodeOperator(
   material: BlenderMaterial,
   operator: ShaderNodeOperator,
   options: ShaderNodeOperatorOptions = {},
+  groups: BlenderNodeGroup[] = [],
+  owner?: BlenderNodeGroup,
 ): BlenderShaderNodeTree {
   if (operator === 'reset' || !material.nodeTree) {
     material.nodeTree = defaultShaderTree(material);
     if (operator === 'reset') return material.nodeTree;
   }
-  const tree = normalizeShaderTree(material.nodeTree);
+  const tree = normalizeShaderTree(material.nodeTree, groups, owner);
   material.nodeTree = tree;
   const node = options.nodeId ? tree.nodes.find((n) => n.id === options.nodeId) : undefined;
   const requireNode = () => {
@@ -1094,6 +1212,17 @@ export function applyShaderNodeOperator(
         options.x ?? tree.nodes.length * 40,
         options.y ?? tree.nodes.length * 30,
       );
+      if (created.type === 'group') {
+        const group = groups.find((g) => g.id === options.groupId);
+        if (!group) throw new Error('Node group not found');
+        created.name = group.name;
+        created.props = { groupId: group.id };
+        created.inputs = {};
+        for (const socket of group.interface.inputs) {
+          if (socket.type !== 'shader')
+            created.inputs[socket.name] = socketValue(socket.default, socket);
+        }
+      }
       tree.nodes.push(created);
       break;
     }
@@ -1120,7 +1249,7 @@ export function applyShaderNodeOperator(
     }
     case 'link': {
       if (!options.link) throw new Error('Link endpoints required');
-      const error = validateShaderLink(tree, options.link);
+      const error = validateShaderLink(tree, options.link, false, groups, owner);
       if (error) throw new Error(error);
       tree.links = tree.links.filter(
         (l) => !(l.toNode === options.link?.toNode && l.toSocket === options.link?.toSocket),
@@ -1146,7 +1275,7 @@ export function applyShaderNodeOperator(
     }
     case 'setInput': {
       const target = requireNode();
-      const def = shaderNodeDef(target.type);
+      const def = shaderNodeDefFor(target, groups, owner);
       const socket = def?.inputs.find((s) => s.name === options.socket);
       if (!socket || socket.type === 'shader') throw new Error('Input socket not editable');
       target.inputs[socket.name] = socketValue(options.value, socket);
@@ -1212,6 +1341,6 @@ export function applyShaderNodeOperator(
     default:
       break;
   }
-  material.nodeTree = normalizeShaderTree(tree);
+  material.nodeTree = normalizeShaderTree(tree, groups, owner);
   return material.nodeTree;
 }

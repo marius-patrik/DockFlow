@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -15,6 +16,8 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { useContextActions } from '@/lib/context-target';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { issueBranchName } from '@/lib/github-remote';
 import { openPanel } from '@/lib/layout';
 import { useTRPC } from '@/lib/trpc';
@@ -34,6 +37,7 @@ export function BranchFromIssueHost({ defaultBranch }: { defaultBranch: string }
   );
   const [name, setName] = useState('');
   const [sendToAgent, setSendToAgent] = useState(true);
+  const [submitted, setSubmitted] = useState(false);
 
   useContextActions(['github-issue'], (contextTarget) => {
     const repo = contextTarget.payload.repo;
@@ -51,8 +55,19 @@ export function BranchFromIssueHost({ defaultBranch }: { defaultBranch: string }
   });
 
   useEffect(() => {
-    if (target) setName(issueBranchName(target.number, target.title));
+    if (target) {
+      setName(issueBranchName(target.number, target.title));
+      setSubmitted(false);
+    }
   }, [target]);
+
+  const formErrors = submitted
+    ? validateRequiredText(
+        [{ fieldId: 'issue-branch-name', label: 'Branch name', value: name }],
+        t('formFieldRequired'),
+      )
+    : [];
+  const nameError = formErrors[0]?.message;
 
   const createBranch = useMutation(
     trpc.git.createBranch.mutationOptions({
@@ -98,6 +113,20 @@ export function BranchFromIssueHost({ defaultBranch }: { defaultBranch: string }
     }),
   );
 
+  const submit = () => {
+    setSubmitted(true);
+    const errors = validateRequiredText(
+      [{ fieldId: 'issue-branch-name', label: 'Branch name', value: name }],
+      t('formFieldRequired'),
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) {
+      focusFormField(first);
+      return;
+    }
+    createBranch.mutate({ name: name.trim(), from: defaultBranch });
+  };
+
   return (
     <Dialog open={target !== null} onOpenChange={(open) => !open && setTarget(null)}>
       <DialogContent>
@@ -110,13 +139,27 @@ export function BranchFromIssueHost({ defaultBranch }: { defaultBranch: string }
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
-          <Label htmlFor="issue-branch-name">Branch name</Label>
-          <Input
-            id="issue-branch-name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            autoFocus
-          />
+          <FormErrorSummary errors={formErrors} />
+          <div className="grid gap-1">
+            <Label htmlFor="issue-branch-name">
+              {t('repository.detailPage.branchName')}
+              <RequiredMark />
+            </Label>
+            <Input
+              id="issue-branch-name"
+              aria-required
+              aria-invalid={nameError ? true : undefined}
+              aria-describedby={nameError ? 'issue-branch-name-error' : undefined}
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              autoFocus
+            />
+            {nameError ? (
+              <p id="issue-branch-name-error" className="text-xs text-destructive">
+                {nameError}
+              </p>
+            ) : null}
+          </div>
           <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <input
               type="checkbox"
@@ -130,10 +173,7 @@ export function BranchFromIssueHost({ defaultBranch }: { defaultBranch: string }
           <Button variant="ghost" onClick={() => setTarget(null)}>
             {t('browser.cancel', { defaultValue: 'Cancel' })}
           </Button>
-          <Button
-            disabled={!name.trim() || createBranch.isPending}
-            onClick={() => createBranch.mutate({ name: name.trim(), from: defaultBranch })}
-          >
+          <Button disabled={createBranch.isPending} onClick={submit}>
             {t('contextBus.createAndCheckout', { defaultValue: 'Create & checkout' })}
           </Button>
         </DialogFooter>

@@ -19,6 +19,7 @@ import {
   useActiveToolbarContributions,
   useToolbarContributionsFor,
 } from '@/lib/toolbar';
+import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-editor-actions-location';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -75,8 +76,12 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
 }
 
 export function GlobalToolbar({ region }: { region: 'titlebar' | 'statusbar' | 'sidebar' }) {
+  const actionsLocation = resolveEditorActionsLocation(
+    useSetting('workbench.editorActionsLocation'),
+  );
   const contributions = useActiveToolbarContributions();
   const activePanelId = useAppStore((state) => state.activePanelId);
+  if (actionsLocation === 'hidden') return null;
   return <ToolbarRow contributions={contributions} region={region} helpPanelId={activePanelId} />;
 }
 
@@ -251,12 +256,15 @@ function ToolbarRow({
  */
 export function PanelToolbar({ panelId }: { panelId: string }) {
   const mode = useSetting<string>('general.panelToolbar');
+  const actionsLocation = resolveEditorActionsLocation(
+    useSetting('workbench.editorActionsLocation'),
+  );
   const globalVisible = useAppStore((state) =>
     isShellElementVisible(state.shellLayout, 'toolbar-actions'),
   );
   const editMode = useAppStore((state) => state.shellEditMode);
   const contributions = useToolbarContributionsFor(panelId);
-  if (mode === 'never') return null;
+  if (mode === 'never' || actionsLocation !== 'default') return null;
   if (mode !== 'always' && (globalVisible || editMode)) return null;
   const menus: ToolbarAction[] = (
     [

@@ -2,6 +2,7 @@ import { Pin, PinOff } from 'lucide-react';
 import { memo } from 'react';
 import { ArrowDown, ArrowUp } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
+import { DockRailPreview } from '@/components/settings/DockRailPreview';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -57,6 +58,7 @@ export const PinnedPanelsEditor = memo(function PinnedPanelsEditor() {
           </SelectContent>
         </Select>
       </div>
+      <DockRailPreview />
       <div className="grid gap-1">
         {PANEL_IDS.map((id) => {
           const Icon = PANEL_ICONS[id];

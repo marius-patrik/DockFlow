@@ -27,6 +27,14 @@ import {
 } from '../src/lib/cad/cam-additive';
 import { postProcessCam, simulateCamToolpaths } from '../src/lib/cad/cam-post';
 import {
+  cadCollabRoleFor,
+  cadLinkVerdict,
+  cadRolePermissions,
+  emptyCadCollaboration,
+  extractCadMentions,
+  planCadOfflineSync,
+} from '../src/lib/cad/collaboration';
+import {
   cadBindingConflicts,
   normalizeCustomisation,
   parseAddInManifest,
@@ -43,6 +51,14 @@ import {
   searchCadLibrary,
 } from '../src/lib/cad/documents';
 import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../src/lib/cad/drawing-export';
+import {
+  analyseMesh,
+  encodeMeshForFeature,
+  healMesh,
+  parseDxf,
+  parseStl,
+  standardPartDesign,
+} from '../src/lib/cad/import';
 import { createDefaultDrawing, generateDrawing, verifyPrintScale } from '../src/lib/cad/drawings';
 import {
   coolingStudy,
@@ -1846,6 +1862,231 @@ check(
   );
 }
 
+// Collaboration (§1): roles, link verdict, mentions, offline plan.
+{
+  const state = emptyCadCollaboration(7, 'owner', 'Owner');
+  state.shares.push({
+    email: 'ed@example.com',
+    userId: 'ed',
+    role: 'edit',
+    invitedBy: 'Owner',
+    invitedAt: '2026-12-27T00:00:00Z',
+  });
+  state.links.push({
+    id: 'l1',
+    tokenHash: 'hash',
+    role: 'view',
+    isPublic: true,
+    passwordSalt: null,
+    passwordHash: null,
+    expiresAt: null,
+    createdBy: 'Owner',
+    createdAt: '',
+    revokedAt: null,
+  });
+  const plan = planCadOfflineSync(
+    [
+      { id: '1', kind: 'comment', baseUpdatedAt: 'x', queuedAt: 'x', body: 'hi' },
+      { id: '2', kind: 'save', baseUpdatedAt: 'stale', queuedAt: 'x' },
+    ],
+    'x',
+  );
+  check(
+    'collaboration roles/link/mentions/offline',
+    cadCollabRoleFor(state, { id: 'owner' }) === 'admin' &&
+      cadCollabRoleFor(state, { id: 'ed' }) === 'edit' &&
+      cadCollabRoleFor(state, { id: 'stranger' }) === null &&
+      cadRolePermissions('view').edit === false &&
+      cadLinkVerdict(state, 'hash', null).ok &&
+      extractCadMentions('@ed@example.com hi')[0] === 'ed@example.com' &&
+      plan.apply.length === 1 &&
+      plan.conflicts.length === 1,
+  );
+}
+
+// Import (§1): IGES round-trip, mesh base feature + downstream join,
+// DXF sketch layers, standard part recompute.
+{
+  const igesDesign = defaultCadDesign();
+  const exportedIges = await callCadKernel<{ dataBase64: string }>({
+    op: 'exportIges',
+    design: igesDesign,
+  });
+  const importedIges = await callCadKernel<{ mass: { volume: number } }>({
+    op: 'importIges',
+    dataBase64: exportedIges.dataBase64,
+    heal: true,
+  });
+  check(
+    'import IGES export/import round-trip volume',
+    Math.abs(importedIges.mass.volume - 15000) < 150,
+  );
+
+  const cube = parseStl(
+    new TextEncoder().encode(
+      [
+        'solid cube',
+        ...[
+          [
+            [0, 0, 0],
+            [10, 0, 0],
+            [10, 10, 0],
+          ],
+          [
+            [0, 0, 0],
+            [10, 10, 0],
+            [0, 10, 0],
+          ],
+          [
+            [0, 0, 10],
+            [10, 10, 10],
+            [10, 0, 10],
+          ],
+          [
+            [0, 0, 10],
+            [0, 10, 10],
+            [10, 10, 10],
+          ],
+          [
+            [0, 0, 0],
+            [0, 0, 10],
+            [10, 0, 10],
+          ],
+          [
+            [0, 0, 0],
+            [10, 0, 10],
+            [10, 0, 0],
+          ],
+          [
+            [0, 10, 0],
+            [10, 10, 10],
+            [0, 10, 10],
+          ],
+          [
+            [0, 10, 0],
+            [10, 10, 0],
+            [10, 10, 10],
+          ],
+          [
+            [0, 0, 0],
+            [0, 10, 0],
+            [0, 10, 10],
+          ],
+          [
+            [0, 0, 0],
+            [0, 10, 10],
+            [0, 0, 10],
+          ],
+          [
+            [10, 0, 0],
+            [10, 0, 10],
+            [10, 10, 10],
+          ],
+          [
+            [10, 0, 0],
+            [10, 10, 10],
+            [10, 10, 0],
+          ],
+        ].map(
+          (triangle) =>
+            ` facet normal 0 0 0\n  outer loop\n${triangle
+              .map((point) => `   vertex ${point.join(' ')}`)
+              .join('\n')}\n  endloop\n endfacet`,
+        ),
+        'endsolid cube',
+      ].join('\n'),
+    ),
+    'cube',
+  );
+  const healed = healMesh(cube.positions, cube.indices);
+  const encoded = encodeMeshForFeature(healed.positions, healed.indices);
+  const meshDesign = defaultCadDesign();
+  meshDesign.features = [
+    {
+      id: 'import-1',
+      kind: 'import',
+      name: 'cube.stl',
+      format: 'stl',
+      sourceName: 'cube.stl',
+      mesh: {
+        positionsBase64: encoded.positionsBase64,
+        indicesBase64: encoded.indicesBase64,
+        triangles: encoded.triangles,
+      },
+      operation: 'new',
+      unitScale: 1,
+      healed: true,
+    },
+    {
+      id: 'boss',
+      kind: 'primitive',
+      name: 'Boss',
+      shape: 'cylinder',
+      size: [3, 6, 0],
+      origin: [5, 5, 13],
+      operation: 'join',
+    },
+  ];
+  const meshResult = await callCadKernel<{ mass: { volume: number } }>({
+    op: 'recompute',
+    design: meshDesign,
+  });
+  check(
+    'import mesh base feature sewn solid + downstream join',
+    analyseMesh(healed.positions, healed.indices).watertight &&
+      Math.abs(meshResult.mass.volume - (1000 + Math.PI * 9 * 6)) < 5,
+  );
+
+  const dxf = parseDxf(
+    [
+      '0',
+      'SECTION',
+      '2',
+      'ENTITIES',
+      '0',
+      'LINE',
+      '8',
+      'Outline',
+      '10',
+      '0',
+      '20',
+      '0',
+      '11',
+      '10',
+      '21',
+      '0',
+      '0',
+      'CIRCLE',
+      '8',
+      'Holes',
+      '10',
+      '5',
+      '20',
+      '5',
+      '40',
+      '2',
+      '0',
+      'ENDSEC',
+      '0',
+      'EOF',
+    ].join('\n'),
+  );
+  check(
+    'import DXF layers preserved',
+    dxf.layers.map((layer) => layer.name).join(',') === 'Outline,Holes',
+  );
+
+  const screw = standardPartDesign('socket-head-cap-screw', 'M6', 20);
+  const screwResult = await callCadKernel<{ mass: { volume: number } }>({
+    op: 'recompute',
+    design: screw,
+  });
+  check(
+    'import standard part (ISO 4762 M6x20) recomputes',
+    screwResult.mass.volume > 800 && screwResult.mass.volume < 1400,
+  );
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -1966,6 +2207,31 @@ for (const name of [
   'dockflow_cad_versioning_pinReference',
   'dockflow_cad_versioning_updateReferences',
   'dockflow_cad_versioning_whereUsed',
+  'dockflow_cad_collaboration_state',
+  'dockflow_cad_collaboration_sharedWithMe',
+  'dockflow_cad_collaboration_share',
+  'dockflow_cad_collaboration_setShareRole',
+  'dockflow_cad_collaboration_revokeShare',
+  'dockflow_cad_collaboration_createLink',
+  'dockflow_cad_collaboration_revokeLink',
+  'dockflow_cad_collaboration_openLink',
+  'dockflow_cad_collaboration_presence',
+  'dockflow_cad_collaboration_commentAdd',
+  'dockflow_cad_collaboration_commentReply',
+  'dockflow_cad_collaboration_commentResolve',
+  'dockflow_cad_collaboration_commentDelete',
+  'dockflow_cad_collaboration_notifications',
+  'dockflow_cad_collaboration_lockAcquire',
+  'dockflow_cad_collaboration_lockRelease',
+  'dockflow_cad_collaboration_offlineSync',
+  'dockflow_cad_import_catalogue',
+  'dockflow_cad_import_inspect',
+  'dockflow_cad_import_intoDesign',
+  'dockflow_cad_import_insertComponent',
+  'dockflow_cad_import_standardParts',
+  'dockflow_cad_import_insertStandardPart',
+  'dockflow_cad_exportIges',
+  'dockflow_cad_importIges',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

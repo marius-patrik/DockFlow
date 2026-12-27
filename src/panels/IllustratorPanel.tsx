@@ -98,6 +98,14 @@ import { defaultEffect } from '@/lib/illustrator/effect-catalog';
 import { applyEffectToSelection } from '@/lib/illustrator/effects';
 import { expandAppearance } from '@/lib/illustrator/evaluate';
 import {
+  applyGradientDrag,
+  createGradientMesh,
+  defaultGradientPaint,
+  gradientAnnotator,
+  meshPointOp,
+  setGradientOnNode,
+} from '@/lib/illustrator/gradients';
+import {
   autosaveDue,
   closeDecision,
   type DocumentSession,
@@ -240,6 +248,8 @@ type Tool =
   | 'puppet'
   | 'free-transform'
   | 'eyedropper'
+  | 'gradient'
+  | 'mesh'
   | 'artboard';
 const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'select', label: 'Selection', shortcut: 'V' },
@@ -287,6 +297,8 @@ const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'puppet', label: 'Puppet Warp', shortcut: '' },
   { id: 'free-transform', label: 'Free Transform', shortcut: 'E' },
   { id: 'eyedropper', label: 'Eyedropper', shortcut: 'I' },
+  { id: 'gradient', label: 'Gradient', shortcut: 'G' },
+  { id: 'mesh', label: 'Mesh', shortcut: 'U' },
   { id: 'artboard', label: 'Artboard', shortcut: 'Shift+O' },
 ];
 const STORAGE_KEY = 'dockflow:illustrator:document';
@@ -1024,6 +1036,56 @@ export function IllustratorPanel() {
         setStatus('Puppet pin placed — drag to warp');
       } else {
         setStatus('Puppet Warp: click artwork to place a pin');
+      }
+    } else if (tool === 'gradient' || tool === 'mesh') {
+      const hit = hitNode(doc, point) ?? selected;
+      if (!hit) {
+        setStatus(
+          tool === 'gradient' ? 'Gradient: click artwork, then drag' : 'Mesh: click artwork',
+        );
+      } else {
+        selectOnly(hit.id);
+        const item = hit.appearance.items.find((i) => i.kind === 'fill') ?? hit.appearance.items[0];
+        const paint = item?.paint.type === 'gradient' ? item.paint : null;
+        if (tool === 'gradient') {
+          const base = paint ?? defaultGradientPaint();
+          const withPaint = paint ? doc : setGradientOnNode(doc, hit.id, item?.id ?? null, base);
+          dragRef.current = {
+            start: point,
+            creating: 'gradient',
+            nodeId: hit.id,
+            startDoc: withPaint,
+          };
+          setDoc(withPaint);
+          setStatus('Gradient: drag to set the vector (annotator shows stops/midpoints)');
+        } else if (paint?.gradientType === 'mesh' && paint.mesh) {
+          const bounds = nodeBounds(hit);
+          const u = bounds.width ? (point.x - bounds.x) / bounds.width : 0.5;
+          const v = bounds.height ? (point.y - bounds.y) / bounds.height : 0.5;
+          const nearest = paint.mesh.points
+            .map((mp) => ({ mp, d: Math.hypot(mp.x - u, mp.y - v) }))
+            .sort((a, b) => a.d - b.d)[0];
+          if (nearest && nearest.d < 0.08) {
+            dragRef.current = {
+              start: point,
+              creating: `mesh-point:${nearest.mp.id}`,
+              nodeId: hit.id,
+              startDoc: doc,
+            };
+            setStatus('Mesh: drag point (colour in Appearance → Gradient)');
+          } else {
+            const next = meshPointOp(meshPointOp(paint, { kind: 'add-row' }), { kind: 'add-col' });
+            commit(setGradientOnNode(doc, hit.id, item?.id ?? null, next), 'Add mesh lines');
+            setStatus('Mesh: row + column added; drag points, colour them in Appearance');
+          }
+        } else {
+          const base = paint ?? defaultGradientPaint();
+          commit(
+            setGradientOnNode(doc, hit.id, item?.id ?? null, createGradientMesh(base, 2, 2)),
+            'Create gradient mesh',
+          );
+          setStatus('Gradient mesh created (2×2); click to add lines, drag points');
+        }
       }
     } else if (tool === 'eyedropper') {
       const hit = hitNode(doc, point);
@@ -1823,6 +1885,8 @@ export function IllustratorPanel() {
       tool === 'line' ||
       tool === 'free-transform' ||
       tool === 'select' ||
+      tool === 'gradient' ||
+      tool === 'mesh' ||
       tool === 'direct'
     )
       setHoverPoint(rawPoint);
@@ -1838,6 +1902,46 @@ export function IllustratorPanel() {
       };
     }
     drag.lastPoint = point;
+    if (drag.creating === 'gradient' && drag.startDoc && drag.nodeId) {
+      const node = drag.startDoc.nodes.find((n) => n.id === drag.nodeId);
+      const item = node?.appearance.items.find((i) => i.paint.type === 'gradient');
+      if (node && item?.paint.type === 'gradient') {
+        setDoc(
+          setGradientOnNode(
+            drag.startDoc,
+            node.id,
+            item.id,
+            applyGradientDrag(item.paint, drag.start, point, nodeBounds(node)),
+          ),
+        );
+      }
+      return;
+    }
+    if (drag.creating?.startsWith('mesh-point:') && drag.startDoc && drag.nodeId) {
+      const node = drag.startDoc.nodes.find((n) => n.id === drag.nodeId);
+      const item = node?.appearance.items.find(
+        (i) => i.paint.type === 'gradient' && i.paint.gradientType === 'mesh',
+      );
+      if (node && item?.paint.type === 'gradient') {
+        const bounds = nodeBounds(node);
+        setDoc(
+          setGradientOnNode(
+            drag.startDoc,
+            node.id,
+            item.id,
+            meshPointOp(item.paint, {
+              kind: 'update',
+              pointId: drag.creating.slice('mesh-point:'.length),
+              patch: {
+                x: bounds.width ? (point.x - bounds.x) / bounds.width : 0.5,
+                y: bounds.height ? (point.y - bounds.y) / bounds.height : 0.5,
+              },
+            }),
+          ),
+        );
+      }
+      return;
+    }
     if (drag.shapeWidget) {
       const { nodeId, widget, startNode } = drag.shapeWidget;
       const next = applyShapeWidgetDrag(startNode, widget, point, drag.start, {
@@ -2088,6 +2192,18 @@ export function IllustratorPanel() {
   const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const drag = dragRef.current;
     setStrokePreviewState(null);
+    if (
+      drag?.startDoc &&
+      (drag.creating === 'gradient' || drag.creating?.startsWith('mesh-point:'))
+    ) {
+      pushHistory(
+        drag.creating === 'gradient' ? 'Gradient vector' : 'Move mesh point',
+        drag.startDoc,
+      );
+      setSessionFlags((flags) => ({ ...flags, dirty: true }));
+      dragRef.current = null;
+      return;
+    }
     if (drag?.creating === 'direct-marquee') {
       const end = toCanvas(event);
       const rect = {
@@ -2941,6 +3057,8 @@ export function IllustratorPanel() {
         else if (key === 'k') setTool('live-paint');
         else if (key === 'l' && event.shiftKey) setTool('live-paint-select');
         else if (key === 'c') setTool('scissors');
+        else if (key === 'g') setTool('gradient');
+        else if (key === 'u') setTool('mesh');
         if (!selected) return;
         if (key === 'x') swapFillStroke();
         else if (key === 'd') applyAppearance(defaultAppearance());
@@ -3465,6 +3583,117 @@ export function IllustratorPanel() {
                               })()}
                           </g>
                         )}
+                      </g>
+                    );
+                  })()}
+                {(tool === 'gradient' || tool === 'mesh') &&
+                  selected &&
+                  (() => {
+                    const item = selected.appearance.items.find((i) => i.paint.type === 'gradient');
+                    if (!item || item.paint.type !== 'gradient') return null;
+                    const bounds = nodeBounds(selected);
+                    const px = (v: Vec) => ({
+                      x: v.x * view.scale + view.offsetX,
+                      y: v.y * view.scale + view.offsetY,
+                    });
+                    if (tool === 'mesh' && item.paint.mesh) {
+                      const mesh = item.paint.mesh;
+                      const pt = (row: number, col: number) => {
+                        const mp = mesh.points[row * (mesh.cols + 1) + col];
+                        return px({
+                          x: bounds.x + (mp?.x ?? col / mesh.cols) * bounds.width,
+                          y: bounds.y + (mp?.y ?? row / mesh.rows) * bounds.height,
+                        });
+                      };
+                      return (
+                        <g pointerEvents="none" stroke="#4f8ff7" fill="none">
+                          {Array.from({ length: mesh.rows + 1 }, (_, row) => (
+                            <polyline
+                              key={`mesh-row-${row}`}
+                              points={Array.from({ length: mesh.cols + 1 }, (_, col) => {
+                                const c = pt(row, col);
+                                return `${c.x},${c.y}`;
+                              }).join(' ')}
+                            />
+                          ))}
+                          {Array.from({ length: mesh.cols + 1 }, (_, col) => (
+                            <polyline
+                              key={`mesh-col-${col}`}
+                              points={Array.from({ length: mesh.rows + 1 }, (_, row) => {
+                                const c = pt(row, col);
+                                return `${c.x},${c.y}`;
+                              }).join(' ')}
+                            />
+                          ))}
+                          {mesh.points.map((mp) => {
+                            const c = px({
+                              x: bounds.x + mp.x * bounds.width,
+                              y: bounds.y + mp.y * bounds.height,
+                            });
+                            return (
+                              <circle
+                                key={mp.id}
+                                cx={c.x}
+                                cy={c.y}
+                                r={5}
+                                fill={mp.color}
+                                stroke="white"
+                                strokeWidth={1.5}
+                              />
+                            );
+                          })}
+                        </g>
+                      );
+                    }
+                    const annotator = gradientAnnotator(item.paint, bounds, doc.swatches);
+                    const a = px(annotator.start);
+                    const b = px(annotator.end);
+                    return (
+                      <g pointerEvents="none">
+                        <line
+                          x1={a.x}
+                          y1={a.y}
+                          x2={b.x}
+                          y2={b.y}
+                          stroke="#4f8ff7"
+                          strokeWidth={1.5}
+                        />
+                        <circle cx={a.x} cy={a.y} r={4} fill="white" stroke="#4f8ff7" />
+                        <circle cx={b.x} cy={b.y} r={4} fill="white" stroke="#4f8ff7" />
+                        {annotator.stops.map((s) => {
+                          const c = px(s.point);
+                          return (
+                            <circle
+                              key={s.index}
+                              cx={c.x}
+                              cy={c.y}
+                              r={6}
+                              fill={s.color}
+                              stroke="white"
+                              strokeWidth={1.5}
+                            />
+                          );
+                        })}
+                        {annotator.midpoints.map((m) => {
+                          const c = px(m.point);
+                          return (
+                            <rect
+                              key={m.index}
+                              x={c.x - 4}
+                              y={c.y - 4}
+                              width={8}
+                              height={8}
+                              transform={`rotate(45 ${c.x} ${c.y})`}
+                              fill="white"
+                              stroke="#4f8ff7"
+                            />
+                          );
+                        })}
+                        {annotator.focal &&
+                          (() => {
+                            const c = px(annotator.focal);
+                            return <circle cx={c.x} cy={c.y} r={3} fill="#e8590c" stroke="white" />;
+                          })()}
                       </g>
                     );
                   })()}

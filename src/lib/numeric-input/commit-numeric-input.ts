@@ -8,7 +8,12 @@ import { stepDecimals } from './step-decimals';
  */
 export function commitNumericInput(
   text: string,
-  field: { unit?: string; min?: number; max?: number; step?: number },
+  field: {
+    unit?: string | undefined;
+    min?: number | undefined;
+    max?: number | undefined;
+    step?: number | undefined;
+  },
 ): number | null {
   const parsed = parseNumericInput(text, field.unit);
   if (parsed === null) return null;

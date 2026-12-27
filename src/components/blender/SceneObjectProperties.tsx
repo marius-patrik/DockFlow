@@ -1,6 +1,4 @@
-import { useId } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
-import { Input } from '@/components/ui/input';
 import {
   cameraFieldOfView,
   defaultCamera,
@@ -17,32 +15,12 @@ import type {
   BlenderObject,
   BlenderSpeaker,
 } from '@/lib/blender/scene-types';
+import { NumberField } from './NumberField';
 
 /** Empty/light/camera/speaker properties (slice 12). Mutations go
  * through the server procedures (the same API agents use over MCP);
  * derived readouts (FOV, illuminance, gain) come from the shared
  * pure engine so panel and server statistics agree. */
-
-function NumberField(props: {
-  label: string;
-  value: number;
-  step?: string | undefined;
-  onChange: (value: number) => void;
-}) {
-  const id = useId();
-  return (
-    <label htmlFor={id} className="block text-xs text-muted-foreground">
-      {props.label}
-      <Input
-        id={id}
-        type="number"
-        step={props.step ?? '0.05'}
-        value={Number(props.value.toFixed(4))}
-        onChange={(e) => props.onChange(Number(e.target.value) || 0)}
-      />
-    </label>
-  );
-}
 
 function SelectField<T extends string>(props: {
   label: string;

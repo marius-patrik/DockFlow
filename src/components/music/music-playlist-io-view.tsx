@@ -72,7 +72,7 @@ export function MusicPlaylistIoView() {
     void queryClient.invalidateQueries({ queryKey: trpc.music.playlists.queryKey() });
     void queryClient.invalidateQueries({ queryKey: trpc.music.playlistStats.queryKey() });
   };
-  const onError = (error: Error) =>
+  const onError = (error: { message: string }) =>
     toast.add({ type: 'error', title: error.message || t('music.playlistToolsFailed') });
   const importInput = {
     content,

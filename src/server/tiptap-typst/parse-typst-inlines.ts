@@ -3,6 +3,7 @@ import {
   underlineStyleFromTypstDash,
 } from '../../lib/document/character-format';
 import { normalizeStyleId } from '../../lib/document/styles';
+import { normalizeEquation } from '../../lib/document/symbols';
 import type { TiptapNode } from '../../lib/document-types';
 import { getActiveCatalogue } from './active-catalogue';
 import { textNode } from './text-node';
@@ -30,6 +31,28 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         // Bookmark anchor emitted by the serializer.
         re: /^#metadata\(none\) <([\p{L}_][\p{L}\p{N}_]*)>/u,
         handle: (m) => out.push({ type: 'bookmark', attrs: { name: m[1] } }),
+      },
+      {
+        // Equation emitted by the serializer: metadata marker with the
+        // linear source, then the rendered math span (consumed).
+        re: /^#metadata\("dockflow-equation:([^"]*)"\)\s*\$[^$]*\$/,
+        handle: (m) => {
+          try {
+            const equation = normalizeEquation(JSON.parse(decodeURIComponent(m[1] ?? '')));
+            if (equation.source) out.push({ type: 'equation', attrs: { ...equation } });
+          } catch {
+            // Malformed marker: drop it rather than leak markup.
+          }
+        },
+      },
+      {
+        // Plain Typst math typed in source becomes an equation whose
+        // source is the math text.
+        re: /^\$\s*([^$]+?)\s*\$/,
+        handle: (m) => {
+          const source = (m[1] ?? '').trim();
+          if (source) out.push({ type: 'equation', attrs: { source, display: false } });
+        },
       },
       {
         // External link, or place link to a heading/bookmark label;
@@ -378,7 +401,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
     }
     if (matched) continue;
     // Consume up to the next markup starter.
-    const next = rest.slice(1).search(/[#*_`]/);
+    const next = rest.slice(1).search(/(?<!\\)[#*_`$]/);
     const take = next === -1 ? rest.length : next + 1;
     push(rest.slice(0, take));
     rest = rest.slice(take);

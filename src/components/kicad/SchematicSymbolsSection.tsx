@@ -1,4 +1,6 @@
+import { cn } from 'cn';
 import { type RefObject, useEffect, useMemo, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -35,7 +37,6 @@ import {
   symbolPinsFor,
   symbolUnitCount,
 } from '@/lib/kicad/symbol-library';
-import { cn } from '@/lib/utils';
 
 export interface PlacingSymbol {
   def: SymbolDef;
@@ -592,26 +593,24 @@ export function SchematicSymbolsSection(props: Props) {
               <div className="flex flex-wrap items-center gap-2">
                 <label className="flex items-center gap-1" htmlFor="kicad-prop-x">
                   X
-                  <Input
+                  <NumericInput
                     id="kicad-prop-x"
-                    type="number"
-                    step="1.27"
+                    step={1.27}
                     className="w-24"
                     value={draft.x}
                     aria-label="Position X"
-                    onChange={(event) => setDraft({ ...draft, x: Number(event.target.value) })}
+                    onChange={(x) => setDraft({ ...draft, x })}
                   />
                 </label>
                 <label className="flex items-center gap-1" htmlFor="kicad-prop-y">
                   Y
-                  <Input
+                  <NumericInput
                     id="kicad-prop-y"
-                    type="number"
-                    step="1.27"
+                    step={1.27}
                     className="w-24"
                     value={draft.y}
                     aria-label="Position Y"
-                    onChange={(event) => setDraft({ ...draft, y: Number(event.target.value) })}
+                    onChange={(y) => setDraft({ ...draft, y })}
                   />
                 </label>
                 <label className="flex items-center gap-1" htmlFor="kicad-prop-angle">

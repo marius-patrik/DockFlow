@@ -13,6 +13,7 @@ interface BrowserSocketState {
 const socketStates = new WeakMap<object, BrowserSocketState>();
 
 /** Control frames to the client shim are NUL-prefixed JSON. */
+// NUL-prefixed control frames cannot collide with page data.
 const WS_CONTROL_PREFIX = '\u0000dockflow:';
 
 type BunSocket = Bun.ServerWebSocket<BrowserSocketData>;

@@ -98,12 +98,12 @@ export function validateCodespaceDisplayName(name: string | undefined): string |
 export interface CreateCodespaceInput {
   owner: string;
   repo: string;
-  branch?: string;
-  machine?: string;
-  displayName?: string;
-  idleTimeoutMinutes?: number;
-  retentionPeriodMinutes?: number;
-  devcontainerPath?: string;
+  branch?: string | undefined;
+  machine?: string | undefined;
+  displayName?: string | undefined;
+  idleTimeoutMinutes?: number | undefined;
+  retentionPeriodMinutes?: number | undefined;
+  devcontainerPath?: string | undefined;
 }
 
 export function validateCreateCodespace(input: CreateCodespaceInput): string[] {

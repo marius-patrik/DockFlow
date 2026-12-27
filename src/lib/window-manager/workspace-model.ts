@@ -1,0 +1,116 @@
+import type { TilingLayoutId, WindowRect } from './window-types';
+
+/** Persisted window-manager meta (layout blob `windows` field). */
+export interface WorkspaceSlot {
+  id: string;
+  name: string;
+  /** Serialised layout blob for this workspace; null = never visited. */
+  blob: unknown;
+  /** Panels moved here from another workspace, opened on arrival. */
+  pendingPanels: string[];
+}
+
+export interface MinimizedWindow {
+  panelId: string;
+  mode: 'tiled' | 'floating';
+  rect: WindowRect | null;
+}
+
+export interface WindowsMeta {
+  workspaces: WorkspaceSlot[];
+  activeWorkspaceId: string;
+  floatGeometry: Record<string, WindowRect>;
+  alwaysOnTop: string[];
+  minimized: MinimizedWindow[];
+  tilingLayout: TilingLayoutId;
+}
+
+export function defaultWindowsMeta(): WindowsMeta {
+  return {
+    workspaces: [{ id: 'ws-1', name: '1', blob: null, pendingPanels: [] }],
+    activeWorkspaceId: 'ws-1',
+    floatGeometry: {},
+    alwaysOnTop: [],
+    minimized: [],
+    tilingLayout: 'grid',
+  };
+}
+
+function isRect(value: unknown): value is WindowRect {
+  if (!value || typeof value !== 'object') return false;
+  const rect = value as Record<string, unknown>;
+  return ['x', 'y', 'width', 'height'].every(
+    (key) => typeof rect[key] === 'number' && Number.isFinite(rect[key]),
+  );
+}
+
+/** Parse persisted meta defensively; junk recovers to defaults. */
+export function parseWindowsMeta(value: unknown): WindowsMeta {
+  const fallback = defaultWindowsMeta();
+  if (!value || typeof value !== 'object') return fallback;
+  const raw = value as Record<string, unknown>;
+  const workspaces = Array.isArray(raw.workspaces)
+    ? raw.workspaces.flatMap((entry): WorkspaceSlot[] => {
+        if (!entry || typeof entry !== 'object') return [];
+        const slot = entry as Record<string, unknown>;
+        if (typeof slot.id !== 'string' || typeof slot.name !== 'string') return [];
+        return [
+          {
+            id: slot.id,
+            name: slot.name,
+            blob: slot.blob ?? null,
+            pendingPanels: Array.isArray(slot.pendingPanels)
+              ? slot.pendingPanels.filter((id): id is string => typeof id === 'string')
+              : [],
+          },
+        ];
+      })
+    : [];
+  const floatGeometry: Record<string, WindowRect> = {};
+  if (raw.floatGeometry && typeof raw.floatGeometry === 'object') {
+    for (const [id, rect] of Object.entries(raw.floatGeometry)) {
+      if (isRect(rect)) floatGeometry[id] = rect;
+    }
+  }
+  const minimized = Array.isArray(raw.minimized)
+    ? raw.minimized.flatMap((entry): MinimizedWindow[] => {
+        if (!entry || typeof entry !== 'object') return [];
+        const item = entry as Record<string, unknown>;
+        if (typeof item.panelId !== 'string') return [];
+        return [
+          {
+            panelId: item.panelId,
+            mode: item.mode === 'floating' ? 'floating' : 'tiled',
+            rect: isRect(item.rect) ? item.rect : null,
+          },
+        ];
+      })
+    : [];
+  const slots = workspaces.length > 0 ? workspaces : fallback.workspaces;
+  return {
+    workspaces: slots,
+    activeWorkspaceId: slots.some((slot) => slot.id === raw.activeWorkspaceId)
+      ? (raw.activeWorkspaceId as string)
+      : slots[0].id,
+    floatGeometry,
+    alwaysOnTop: Array.isArray(raw.alwaysOnTop)
+      ? raw.alwaysOnTop.filter((id): id is string => typeof id === 'string')
+      : [],
+    minimized,
+    tilingLayout:
+      raw.tilingLayout === 'columns' ||
+      raw.tilingLayout === 'rows' ||
+      raw.tilingLayout === 'main-stack' ||
+      raw.tilingLayout === 'monocle' ||
+      raw.tilingLayout === 'spiral'
+        ? raw.tilingLayout
+        : 'grid',
+  };
+}
+
+/** Next free workspace (id + numeric name), desktop-style. */
+export function nextWorkspace(meta: WindowsMeta): WorkspaceSlot {
+  let n = meta.workspaces.length + 1;
+  while (meta.workspaces.some((slot) => slot.id === `ws-${n}`)) n++;
+  return { id: `ws-${n}`, name: String(n), blob: null, pendingPanels: [] };
+}

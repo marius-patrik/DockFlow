@@ -1,5 +1,6 @@
 import type { IDockviewHeaderActionsProps } from 'dockview-react';
 import { Columns2, PictureInPicture2, Rows2 } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { Maximize, Minimize, Plus, X } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
@@ -152,6 +153,15 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
   // every tab there and collapse + hide the area. Main/floating groups
   // close as before.
   const edgeArea = edgeAreaOfGroup(group);
+  // Tag the edge-group element so panel-alignment CSS can inset the
+  // secondary panel without touching the secondary sidebar.
+  const headerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const edgeGroup = headerRef.current?.closest('.dv-edge-group');
+    if (!(edgeGroup instanceof HTMLElement)) return;
+    if (edgeArea) edgeGroup.dataset.dockflowEdgeArea = edgeArea;
+    else delete edgeGroup.dataset.dockflowEdgeArea;
+  }, [edgeArea]);
   const closeGroup = () => {
     const dirty = panels
       .map((panel) => pathFromPanelId(panel.id))
@@ -203,6 +213,7 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
 
   return (
     <div
+      ref={headerRef}
       /* Leading margin = the same gap as between pills/controls, so
          the last pill and the first control are spaced like pills. */
       className="ml-(--tabbar-control-gap) flex h-full shrink-0 flex-nowrap items-center gap-(--tabbar-control-gap) self-stretch [&_svg]:block"

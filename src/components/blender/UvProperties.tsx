@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { BlenderMesh } from '@/lib/blender/scene-types';
@@ -228,22 +229,19 @@ export function UvProperties({
         </label>
         <label htmlFor={angleId} className="block text-xs text-muted-foreground">
           Angle limit°
-          <Input
+          <NumericInput
             id={angleId}
-            type="number"
+            min={0}
+            max={180}
+            step={1}
+            unit="°"
             value={angleLimit}
-            onChange={(event) => setAngleLimit(Number(event.target.value) || 0)}
+            onChange={setAngleLimit}
           />
         </label>
         <label htmlFor={marginId} className="block text-xs text-muted-foreground">
           Pack margin
-          <Input
-            id={marginId}
-            type="number"
-            step="0.005"
-            value={margin}
-            onChange={(event) => setMargin(Number(event.target.value) || 0)}
-          />
+          <NumericInput id={marginId} min={0} step={0.005} value={margin} onChange={setMargin} />
         </label>
         <Button
           className="self-end"

@@ -14,8 +14,10 @@ import { toast } from '@/components/ui/toast';
 import { APP_VERSION } from '@/lib/help/app-version';
 import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { buildDiagnosticsBundle } from '@/lib/help/diagnostics-bundle';
-import { WHATS_NEW } from '@/lib/help/whats-new';
-import { openPanel } from '@/lib/layout';
+import { resolveWhatsNewTarget } from '@/lib/help/resolve-whats-new-target';
+import { WHATS_NEW, type WhatsNewTarget } from '@/lib/help/whats-new';
+import { openPanel, type PanelId } from '@/lib/layout';
+import { requestSettingsField } from '@/lib/palette/settings-field-request';
 import { useAppStore } from '@/store/app-store';
 
 export type HelpSection = 'context' | 'tour' | 'setup' | 'whats-new' | 'about' | 'report';
@@ -61,6 +63,26 @@ export function HelpCenterDialog({
   );
   const bundleText = JSON.stringify(bundle, null, 2);
   const topic = contextualHelpTopic(contextPanelId ?? activePanelId);
+  const latestEntryDate = WHATS_NEW[0]?.date;
+  const updatedLabel = latestEntryDate
+    ? new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(
+        new Date(`${latestEntryDate}T00:00:00`),
+      )
+    : '';
+
+  const openWhatsNewTarget = (target: WhatsNewTarget) => {
+    if (target.kind === 'help') {
+      onSectionChange(target.section as HelpSection);
+      return;
+    }
+    onOpenChange(false);
+    if (target.kind === 'settings') {
+      requestSettingsField({ sectionId: target.sectionId, fieldKey: target.fieldKey });
+      openPanel('settings');
+    } else {
+      openPanel(target.panelId as PanelId);
+    }
+  };
 
   const tourSteps: { title: string; body: string; actionLabel: string; action: () => void }[] = [
     {
@@ -197,19 +219,39 @@ export function HelpCenterDialog({
           {section === 'setup' ? <SetupChecklist /> : null}
           {section === 'whats-new' ? (
             <ul className="grid gap-3">
-              {WHATS_NEW.map((entry) => (
-                <li key={`${entry.date}-${entry.title}`} className="grid gap-0.5">
-                  <p className="text-sm font-medium">{entry.title}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {entry.date} · {entry.surface}
-                  </p>
-                </li>
-              ))}
+              {WHATS_NEW.map((entry) => {
+                const target = resolveWhatsNewTarget(entry);
+                return (
+                  <li
+                    key={`${entry.date}-${entry.title}`}
+                    className="flex items-start justify-between gap-4"
+                  >
+                    <div className="grid gap-0.5">
+                      <p className="text-sm font-medium">{entry.title}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {entry.date} · {entry.surface}
+                      </p>
+                    </div>
+                    {target ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => openWhatsNewTarget(target)}
+                      >
+                        {t('help.whatsNewOpen')}
+                      </Button>
+                    ) : null}
+                  </li>
+                );
+              })}
             </ul>
           ) : null}
           {section === 'about' ? (
             <div className="grid gap-2 text-sm">
               <p className="text-base font-semibold">Dockflow {APP_VERSION}</p>
+              <p className="text-xs text-muted-foreground">
+                {t('help.aboutVersionUpdated', { version: APP_VERSION, date: updatedLabel })}
+              </p>
               <p className="text-muted-foreground">
                 {t('help.aboutBody', {
                   defaultValue:

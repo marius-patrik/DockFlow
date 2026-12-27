@@ -26,11 +26,13 @@ import { AiSection } from '@/components/image/AiSection';
 import { AnalysisSection } from '@/components/image/AnalysisSection';
 import { AutomationSection } from '@/components/image/AutomationSection';
 import { CollaborationSection } from '@/components/image/CollaborationSection';
+import { DetailSection } from '@/components/image/DetailSection';
 import { EdgeStatesSection } from '@/components/image/EdgeStatesSection';
 import { EngineSection } from '@/components/image/EngineSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
 import { ImportSection } from '@/components/image/ImportSection';
 import { OptionsSection } from '@/components/image/OptionsSection';
+import { PrepressSection } from '@/components/image/PrepressSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
 import { RawPanelsSection } from '@/components/image/RawPanelsSection';
 import { RawSection } from '@/components/image/RawSection';
@@ -40,6 +42,7 @@ import { ToolInventorySection } from '@/components/image/ToolInventorySection';
 import { TypeShapeSection } from '@/components/image/TypeShapeSection';
 import { VerificationSection } from '@/components/image/VerificationSection';
 import { WorkspaceSection } from '@/components/image/WorkspaceSection';
+import { NumericInput } from '@/components/NumericInput';
 import { PanelEmpty, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import i18n from '@/i18n';
@@ -302,6 +305,7 @@ export function ImagePanel() {
     background: 'white' as 'white' | 'black' | 'transparent' | 'color',
     resolution: 72,
   });
+  const [resizeForm, setResizeForm] = useState({ width: 1024, height: 768 });
   const [exportForm, setExportForm] = useState({
     format: 'png' as 'png' | 'jpeg' | 'webp' | 'tiff' | 'gif' | 'avif',
     quality: 90,
@@ -335,6 +339,12 @@ export function ImagePanel() {
   useEffect(() => {
     if (!docId && list.data?.[0]) setDocId(list.data[0].id);
   }, [list.data, docId]);
+  // Resize fields follow the document size (phase 44: state, not DOM).
+  const docWidth = doc?.width;
+  const docHeight = doc?.height;
+  useEffect(() => {
+    if (docWidth && docHeight) setResizeForm({ width: docWidth, height: docHeight });
+  }, [docWidth, docHeight]);
   useEffect(() => {
     if (doc && !doc.layers.some((l) => l.id === activeLayer)) {
       setActiveLayer(doc.layers[doc.layers.length - 1]?.id ?? null);
@@ -1104,26 +1114,32 @@ export function ImagePanel() {
               <option value="square">Square 2048</option>
             </select>
             <div className="flex gap-1">
-              <input
+              <NumericInput
+                id="image-new-doc-width"
                 aria-label="Width"
-                type="number"
-                className="w-full bg-transparent"
+                className="h-7 w-full px-1 text-xs"
                 value={newDocForm.width}
-                onChange={(e) => setNewDocForm((f) => ({ ...f, width: +e.target.value }))}
+                min={1}
+                step={1}
+                onChange={(width) => setNewDocForm((f) => ({ ...f, width }))}
               />
-              <input
+              <NumericInput
+                id="image-new-doc-height"
                 aria-label="Height"
-                type="number"
-                className="w-full bg-transparent"
+                className="h-7 w-full px-1 text-xs"
                 value={newDocForm.height}
-                onChange={(e) => setNewDocForm((f) => ({ ...f, height: +e.target.value }))}
+                min={1}
+                step={1}
+                onChange={(height) => setNewDocForm((f) => ({ ...f, height }))}
               />
-              <input
+              <NumericInput
+                id="image-new-doc-resolution"
                 aria-label="Resolution ppi"
-                type="number"
-                className="w-full bg-transparent"
+                className="h-7 w-full px-1 text-xs"
                 value={newDocForm.resolution}
-                onChange={(e) => setNewDocForm((f) => ({ ...f, resolution: +e.target.value }))}
+                min={1}
+                step={1}
+                onChange={(resolution) => setNewDocForm((f) => ({ ...f, resolution }))}
               />
             </div>
             <select
@@ -1270,19 +1286,23 @@ export function ImagePanel() {
                 </Button>
               </div>
               <div className="flex gap-1">
-                <input
-                  aria-label="Image width"
-                  type="number"
-                  className="w-full bg-transparent"
-                  defaultValue={doc.width}
+                <NumericInput
                   id="image-resize-w"
+                  aria-label="Image width"
+                  className="h-7 w-full px-1 text-xs"
+                  value={resizeForm.width}
+                  min={1}
+                  step={1}
+                  onChange={(width) => setResizeForm((f) => ({ ...f, width }))}
                 />
-                <input
-                  aria-label="Image height"
-                  type="number"
-                  className="w-full bg-transparent"
-                  defaultValue={doc.height}
+                <NumericInput
                   id="image-resize-h"
+                  aria-label="Image height"
+                  className="h-7 w-full px-1 text-xs"
+                  value={resizeForm.height}
+                  min={1}
+                  step={1}
+                  onChange={(height) => setResizeForm((f) => ({ ...f, height }))}
                 />
               </div>
               <div className="flex gap-1">
@@ -1291,11 +1311,12 @@ export function ImagePanel() {
                   variant="outline"
                   className="flex-1"
                   onClick={() => {
-                    const w = +(document.getElementById('image-resize-w') as HTMLInputElement)
-                      .value;
-                    const h = +(document.getElementById('image-resize-h') as HTMLInputElement)
-                      .value;
-                    if (docId) resizeImage.mutate({ id: docId, width: w, height: h });
+                    if (docId)
+                      resizeImage.mutate({
+                        id: docId,
+                        width: resizeForm.width,
+                        height: resizeForm.height,
+                      });
                   }}
                 >
                   Resize image
@@ -1305,12 +1326,13 @@ export function ImagePanel() {
                   variant="outline"
                   className="flex-1"
                   onClick={() => {
-                    const w = +(document.getElementById('image-resize-w') as HTMLInputElement)
-                      .value;
-                    const h = +(document.getElementById('image-resize-h') as HTMLInputElement)
-                      .value;
                     if (docId)
-                      resizeCanvas.mutate({ id: docId, width: w, height: h, anchor: 'center' });
+                      resizeCanvas.mutate({
+                        id: docId,
+                        width: resizeForm.width,
+                        height: resizeForm.height,
+                        anchor: 'center',
+                      });
                   }}
                 >
                   Resize canvas
@@ -1757,6 +1779,8 @@ export function ImagePanel() {
             <ScriptingSection doc={doc} onDone={invalidate} />
             <ImportSection doc={doc} onDone={invalidate} />
             <EdgeStatesSection doc={doc} onDone={invalidate} />
+            <PrepressSection doc={doc} />
+            <DetailSection doc={doc} />
           </>
         )}
         {doc && (

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, GitPullRequest, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Tip } from '@/components/Tip';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -19,6 +20,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { openBrowserTab } from '@/lib/browser-engine';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
+import { validateRequiredText } from '@/lib/form-errors/validate-required-text';
 import { parseGithubRemote, pullRequestPrefill } from '@/lib/github-remote';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
@@ -266,6 +270,7 @@ function CreatePullRequestDialog({
   const [pickedLabels, setPickedLabels] = useState<string[]>([]);
   const [pickedReviewers, setPickedReviewers] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
   const branchCommits = useQuery({
     ...trpc.git.branchCommits.queryOptions({ base }),
@@ -280,6 +285,7 @@ function CreatePullRequestDialog({
     setPickedLabels([]);
     setPickedReviewers([]);
     setDraft(false);
+    setSubmitted(false);
   }, [open, defaultBranch, upstream]);
   useEffect(() => {
     if (!open || !branchCommits.data) return;
@@ -311,7 +317,35 @@ function CreatePullRequestDialog({
     }),
   );
 
+  const validate = () =>
+    collectFormErrors([
+      {
+        fieldId: 'pr-base',
+        label: 'Base',
+        message: branch === base ? t('formPrBaseSame') : null,
+      },
+      ...validateRequiredText(
+        [
+          {
+            fieldId: 'pr-title',
+            label: t('contextBus.prTitle', { defaultValue: 'Title' }),
+            value: title,
+          },
+        ],
+        t('formFieldRequired'),
+      ),
+    ]);
+  const formErrors = submitted ? validate() : [];
+  const errorFor = (fieldId: string) =>
+    formErrors.find((error) => error.fieldId === fieldId)?.message;
+
   const submit = async () => {
+    setSubmitted(true);
+    const first = firstFormErrorFieldId(validate());
+    if (first) {
+      focusFormField(first);
+      return;
+    }
     setBusy(true);
     try {
       if (pushFirst) await client.git.pushBranch.mutate({ branch });
@@ -364,11 +398,14 @@ function CreatePullRequestDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="grid max-h-[60vh] gap-2 overflow-y-auto pr-1">
+          <FormErrorSummary errors={formErrors} />
           <div className="flex items-center gap-2 text-xs">
             <Label htmlFor="pr-base">Base</Label>
             <select
               id="pr-base"
               aria-label="Base branch"
+              aria-invalid={errorFor('pr-base') ? true : undefined}
+              aria-describedby={errorFor('pr-base') ? 'pr-base-error' : undefined}
               className="h-7 rounded-md border border-border bg-background px-1.5"
               value={base}
               onChange={(event) => setBase(event.target.value)}
@@ -399,19 +436,43 @@ function CreatePullRequestDialog({
               {t('contextBus.pushFirst', { defaultValue: 'Push branch first' })}
             </label>
           </div>
-          <Input
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder={t('contextBus.prTitle', { defaultValue: 'Title' })}
-            aria-label="Pull request title"
-          />
-          <Textarea
-            value={body}
-            onChange={(event) => setBody(event.target.value)}
-            placeholder={t('contextBus.prBody', { defaultValue: 'Description…' })}
-            rows={6}
-            aria-label="Pull request body"
-          />
+          {errorFor('pr-base') ? (
+            <p id="pr-base-error" className="text-xs text-destructive">
+              {errorFor('pr-base')}
+            </p>
+          ) : null}
+          <div className="grid gap-1">
+            <Label htmlFor="pr-title">
+              {t('contextBus.prTitle', { defaultValue: 'Title' })}
+              <RequiredMark />
+            </Label>
+            <Input
+              id="pr-title"
+              aria-required
+              aria-invalid={errorFor('pr-title') ? true : undefined}
+              aria-describedby={errorFor('pr-title') ? 'pr-title-error' : undefined}
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+              placeholder={t('contextBus.prTitle', { defaultValue: 'Title' })}
+            />
+            {errorFor('pr-title') ? (
+              <p id="pr-title-error" className="text-xs text-destructive">
+                {errorFor('pr-title')}
+              </p>
+            ) : null}
+          </div>
+          <div className="grid gap-1">
+            <Label htmlFor="pr-body">
+              {t('contextBus.prBodyLabel', { defaultValue: 'Description' })}
+            </Label>
+            <Textarea
+              id="pr-body"
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+              placeholder={t('contextBus.prBody', { defaultValue: 'Description…' })}
+              rows={6}
+            />
+          </div>
           {labels.length > 0 ? (
             <div className="flex flex-wrap items-center gap-1">
               <span className="text-xs text-muted-foreground">Labels</span>
@@ -466,10 +527,7 @@ function CreatePullRequestDialog({
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             {t('browser.cancel', { defaultValue: 'Cancel' })}
           </Button>
-          <Button
-            disabled={!title.trim() || busy || create.isPending || branch === base}
-            onClick={() => void submit()}
-          >
+          <Button disabled={busy || create.isPending} onClick={() => void submit()}>
             {t('contextBus.createPr', { defaultValue: 'Create pull request' })}
           </Button>
         </DialogFooter>

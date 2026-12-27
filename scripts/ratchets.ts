@@ -12,7 +12,7 @@ import path from 'node:path';
 const root = path.resolve(import.meta.dir, '..');
 const baselinePath = path.join(root, 'ratchets-baseline.json');
 
-const PATTERNS: Record<string, RegExp> = {
+export const PATTERNS: Record<string, RegExp> = {
   asAny: /\bas any\b/g,
   anyAnnotation: /:\s*any\b/g,
   anyGeneric: /<any[>,]/g,
@@ -26,9 +26,41 @@ const PATTERNS: Record<string, RegExp> = {
   // outright (hard rule) — both counts may only shrink.
   paletteColorClasses:
     /\b(?:bg|text|border|ring|fill|stroke|outline|from|to|via)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d+/g,
+  // Profile identity in any comparison form: ===/!==/==/!= either
+  // operand order, plus membership tests on a profile-ish receiver.
+  // Enum values sharing a profile's name (window-controls style
+  // 'macos'/'windows') are not identity and stay legal: the receiver
+  // must be named like a profile.
   profileIdentityBranches:
-    /(?:profile|profileId|activeProfileId)\s*===\s*'(?:vscode|macos|windows|claude|chatgpt|dockflow)'/g,
+    /\b\w*[Pp]rofile\w*\s*(?:===|!==|==|!=)\s*'(?:vscode|macos|windows|claude|chatgpt|dockflow)'|'(?:vscode|macos|windows|claude|chatgpt|dockflow)'\s*(?:===|!==|==|!=)\s*\w*[Pp]rofile\w*|\b\w*[Pp]rofile\w*\s*\.\s*(?:includes|indexOf)\s*\(\s*'(?:vscode|macos|windows|claude|chatgpt|dockflow)'/g,
 };
+
+/**
+ * Shell scope for the hardcoded-literal gates (§Y): the app frame and
+ * its primitives. Panel interiors have their own parity/audit queues;
+ * shell styling must come from theme vars so every profile restyles it.
+ */
+export const SHELL_GLOBS = ['src/App.tsx', 'src/components/*.tsx', 'src/components/ui/*.tsx'];
+
+// Hex colours and numeric colour functions. Comment and placeholder=
+// lines are example copy, not styling, and are exempt.
+export const SHELL_COLOUR_LITERAL =
+  /#[0-9a-fA-F]{3,8}\b|\b(?:rgb|rgba|hsl|hsla|oklch|oklab|lab|lch)\(\s*[0-9.]/g;
+// Tailwind arbitrary pixel values, e.g. text-[13px] / w-[220px].
+export const SHELL_ARBITRARY_PX = /\[\d+(?:\.\d+)?px\]/g;
+
+export function countShellLiterals(text: string): { colours: number; arbitraryPx: number } {
+  let colours = 0;
+  let arbitraryPx = 0;
+  for (const line of text.split('\n')) {
+    const trimmed = line.trimStart();
+    if (trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*')) continue;
+    if (line.includes('placeholder=')) continue;
+    colours += line.match(SHELL_COLOUR_LITERAL)?.length ?? 0;
+    arbitraryPx += line.match(SHELL_ARBITRARY_PX)?.length ?? 0;
+  }
+  return { colours, arbitraryPx };
+}
 
 export function measureRatchets(): Record<string, number> {
   const counts: Record<string, number> = Object.fromEntries(
@@ -51,6 +83,15 @@ export function measureRatchets(): Record<string, number> {
   counts.maxFileLines = Math.max(0, ...lineCounts);
   counts.filesOver800Lines = lineCounts.filter((n) => n > 800).length;
   counts.filesOver1200Lines = lineCounts.filter((n) => n > 1200).length;
+  // Shell hardcoded-literal gates (§Y): colour/geometry in shell
+  // components bypasses theme vars, so profiles cannot restyle it.
+  counts.shellHardcodedColours = 0;
+  counts.shellArbitraryPx = 0;
+  for (const f of SHELL_GLOBS.flatMap((g) => globSync(g, { cwd: root }))) {
+    const literals = countShellLiterals(readFileSync(path.join(root, f), 'utf8'));
+    counts.shellHardcodedColours += literals.colours;
+    counts.shellArbitraryPx += literals.arbitraryPx;
+  }
   // AGENTS.md size ratchet: instructions only shrink (minimal-context rule).
   counts.agentsMdLines = readFileSync(path.join(root, '.agents/AGENTS.md'), 'utf8').split(
     '\n',

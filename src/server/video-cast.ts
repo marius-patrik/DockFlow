@@ -28,6 +28,7 @@ import {
   parseTransportInfo,
   RENDERER_PROFILES,
   RENDERING_CONTROL_SERVICE,
+  type RendererDecision,
   rendererProfileById,
   rendererSoapCall,
   type SinkProtocol,

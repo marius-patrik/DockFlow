@@ -80,7 +80,7 @@ export function VideoMetadataSection({
     trpc.video.thumbnail.queryOptions({ path: infoPath }, { enabled: infoPath.length > 0 }),
   );
   const invalidate = () => void queryClient.invalidateQueries({ queryKey: [['video']] });
-  const onError = (error: Error) => toast.add({ title: error.message });
+  const onError = (error: { message: string }) => toast.add({ title: error.message });
 
   const editTags = useMutation(
     trpc.video.editTags.mutationOptions({

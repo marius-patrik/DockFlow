@@ -1,8 +1,10 @@
 import { sampleEnvironment, sampleImage } from './images';
 import { linearToHex, normalizePrincipled } from './materials';
+import { expandShaderTree } from './node-groups';
 import type {
   BlenderImage,
   BlenderMaterial,
+  BlenderNodeGroup,
   BlenderPrincipledBsdf,
   BlenderShaderNode,
   BlenderShaderNodeTree,
@@ -182,10 +184,11 @@ export function evaluateShaderTree(
   material: BlenderMaterial,
   sample: ShaderSample = {},
   images: BlenderImage[] = [],
+  groups: BlenderNodeGroup[] = [],
 ): ShaderEvaluation {
   const principled = normalizePrincipled(material.principled);
   const tree = material.nodeTree
-    ? normalizeShaderTree(material.nodeTree)
+    ? expandShaderTree(normalizeShaderTree(material.nodeTree, groups), groups)
     : { nodes: [], links: [] };
   const ctx: Context = {
     images,
@@ -252,9 +255,13 @@ export function effectiveMaterial(
   material: BlenderMaterial,
   sample: ShaderSample = {},
   images: BlenderImage[] = [],
+  groups: BlenderNodeGroup[] = [],
 ): BlenderMaterial {
   if (!material.useNodes || !material.nodeTree) return material;
-  return { ...material, principled: evaluateShaderTree(material, sample, images).principled };
+  return {
+    ...material,
+    principled: evaluateShaderTree(material, sample, images, groups).principled,
+  };
 }
 
 function inputValue(ctx: Context, node: BlenderShaderNode, socket: string): Value | undefined {
@@ -1303,6 +1310,7 @@ export function shaderPreviewSvg(
   size = 160,
   cells = 16,
   images: BlenderImage[] = [],
+  groups: BlenderNodeGroup[] = [],
 ): string {
   const cell = size / cells;
   const rects: string[] = [];
@@ -1315,6 +1323,7 @@ export function shaderPreviewSvg(
           position: [(x + 0.5) / cells - 0.5, (y + 0.5) / cells - 0.5, 0],
         },
         images,
+        groups,
       );
       const p = evaluation.principled;
       const color: Vec3 = [

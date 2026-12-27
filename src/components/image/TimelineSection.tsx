@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -33,6 +34,7 @@ export function TimelineSection({
   const onSuccess = { onSuccess: onDone };
   const state = useQuery(trpc.image.timelineState.queryOptions({ id: doc.id }));
   const timeline = state.data?.timeline;
+  const uid = useId();
   const [frameIndex, setFrameIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [delayMs, setDelayMs] = useState(100);
@@ -199,13 +201,16 @@ export function TimelineSection({
             >
               Apply frame
             </Button>
-            <label className={labelCls}>
+            <label htmlFor={`${uid}-delay-ms`} className={labelCls}>
               Delay ms
-              <input
-                type="number"
+              <NumericInput
+                id={`${uid}-delay-ms`}
                 className={inputCls}
+                min={0}
+                step={10}
+                unit="ms"
                 value={delayMs}
-                onChange={(e) => setDelayMs(Number(e.target.value))}
+                onChange={setDelayMs}
               />
             </label>
             <Button
@@ -215,13 +220,15 @@ export function TimelineSection({
             >
               Set delay
             </Button>
-            <label className={labelCls}>
+            <label htmlFor={`${uid}-tween-steps`} className={labelCls}>
               Tween steps
-              <input
-                type="number"
+              <NumericInput
+                id={`${uid}-tween-steps`}
                 className={inputCls}
+                min={1}
+                step={1}
                 value={tweenSteps}
-                onChange={(e) => setTweenSteps(Number(e.target.value))}
+                onChange={setTweenSteps}
               />
             </label>
             <Button

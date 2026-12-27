@@ -498,6 +498,7 @@ function MessageViewInner({
     return (
       <div
         data-chat-message
+        data-chat-role="user"
         className="group/message flex flex-col items-end gap-1"
         {...ctxAttrs('chat-message', { id: String(message.id), label: 'Message' })}
       >
@@ -537,13 +538,16 @@ function MessageViewInner({
   return (
     <div
       data-chat-message
+      data-chat-role="assistant"
       className="group/message flex min-w-0 flex-col gap-2"
       {...ctxAttrs('chat-message', { id: String(message.id), label: authorLabel ?? 'Message' })}
     >
       {authorLabel ? (
         <p className="text-xs font-medium text-muted-foreground">{authorLabel}</p>
       ) : null}
-      {rendered}
+      <div data-chat-assistant-bubble className="flex min-w-0 flex-col gap-2">
+        {rendered}
+      </div>
       {usage || actions ? (
         <div className="flex items-center gap-1">
           {copyText && !streaming ? (

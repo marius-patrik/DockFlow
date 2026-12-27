@@ -1,5 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { type RouterOutputs, useTRPC } from '@/lib/trpc';
 
@@ -37,6 +38,7 @@ export function TypeShapeSection({
   const selectionToPath = useMutation(trpc.image.selectionToPath.mutationOptions(onSuccess));
   const fonts = useQuery(trpc.image.fonts.queryOptions());
   const layer = doc.layers.find((l) => l.id === activeLayer);
+  const uid = useId();
   const [textForm, setTextForm] = useState({
     text: 'Type here',
     fontFamily: 'Noto Sans',
@@ -99,7 +101,6 @@ export function TypeShapeSection({
         ? { color: { r: 0, g: 0, b: 0 }, width: shapeForm.strokeWidth }
         : undefined,
   });
-  const num = (v: string) => Number(v) || 0;
   return (
     <details>
       <summary className="cursor-pointer font-medium">Type &amp; Shapes</summary>
@@ -124,12 +125,14 @@ export function TypeShapeSection({
                 </option>
               ))}
             </select>
-            <input
+            <NumericInput
+              id={`${uid}-font-size`}
               className={inputCls}
-              type="number"
-              title="Font size"
+              aria-label="Font size"
+              min={1}
+              step={1}
               value={textForm.fontSize}
-              onChange={(e) => setTextForm({ ...textForm, fontSize: num(e.target.value) })}
+              onChange={(fontSize) => setTextForm({ ...textForm, fontSize })}
             />
             <select
               className={inputCls}
@@ -147,13 +150,14 @@ export function TypeShapeSection({
           </div>
           <div className="flex gap-1">
             {(['x', 'y', 'boxWidth'] as const).map((key) => (
-              <input
+              <NumericInput
                 key={key}
+                id={`${uid}-text-${key}`}
                 className={inputCls}
-                type="number"
-                title={key === 'boxWidth' ? 'Paragraph box width (0 = point type)' : key}
+                aria-label={key === 'boxWidth' ? 'Paragraph box width (0 = point type)' : key}
+                step={1}
                 value={textForm[key]}
-                onChange={(e) => setTextForm({ ...textForm, [key]: num(e.target.value) })}
+                onChange={(value) => setTextForm({ ...textForm, [key]: value })}
               />
             ))}
             <select
@@ -247,13 +251,14 @@ export function TypeShapeSection({
             </select>
             {(['width', 'height', 'radius', 'sides', 'points', 'strokeWidth'] as const).map(
               (key) => (
-                <input
+                <NumericInput
                   key={key}
+                  id={`${uid}-shape-${key}`}
                   className={inputCls}
-                  type="number"
-                  title={key}
+                  aria-label={key}
+                  step={1}
                   value={shapeForm[key]}
-                  onChange={(e) => setShapeForm({ ...shapeForm, [key]: num(e.target.value) })}
+                  onChange={(value) => setShapeForm({ ...shapeForm, [key]: value })}
                 />
               ),
             )}

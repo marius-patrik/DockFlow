@@ -1,13 +1,15 @@
 /**
- * WCAG 2.2 AA contrast audit over theme variables (UX §7/§23).
- * Checks every built-in profile, light + dark: each *-foreground var
- * against its matching surface at 4.5:1 (3:1 for inactive/placeholder
- * tiers and focus ring vs background). Pre-existing failures are pinned
- * in contrast-baseline.json (only shrinks); new failures fail verify.
+ * WCAG 2.2 AA contrast audit over theme variables (UX §7/§23,
+ * STYLING-ENGINE §A/§K). Checks every built-in profile, light + dark,
+ * over the declared contrast pairs in src/lib/contrast/ — the same
+ * engine behind the theme-editor warnings. Pre-existing failures are
+ * pinned in contrast-baseline.json (only shrinks); new failures fail
+ * verify.
  * Usage: bun scripts/contrast-audit.ts [--write-baseline]
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { checkContrast } from '../src/lib/contrast/check-contrast';
 
 const root = path.join(import.meta.dir, '..');
 type RGBA = [number, number, number, number];
@@ -111,6 +113,9 @@ function baseVars(mode: 'dark' | 'light'): Map<string, string> {
     for (const block of css.matchAll(re)) {
       for (const decl of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi))
         vars.set(decl[1], decl[2].trim());
+      for (const decl of block[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
+        vars.set(decl[1], decl[2].trim());
+      }
     }
   }
   return vars;
@@ -174,6 +179,13 @@ function auditProfile(
   }
   check('--ring', '--background', 3);
   return failures;
+  return checkContrast(vars)
+    .filter((result) => !result.pass)
+    .map((result) => ({
+      key: `${name}/${mode} ${result.foreground} on ${result.background}`,
+      ratio: result.ratio,
+      threshold: result.threshold,
+    }));
 }
 
 const all: Failure[] = [];
@@ -225,6 +237,16 @@ if (fixed.length)
   console.log(
     `contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`,
   );
+for (const f of all) {
+  console.log(
+    `  ${pinned.has(f.key) ? 'pinned' : 'NEW   '} ${f.key}: ${f.ratio}:1 < ${f.threshold}:1`,
+  );
+}
+if (fixed.length) {
+  console.log(
+    `contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`,
+  );
+}
 if (fresh.length) {
   console.error(`contrast-audit: ${fresh.length} new/worsened contrast failure(s)`);
   process.exit(1);

@@ -473,3 +473,47 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `window.customTitleBarVisibility` auto/never/windowed; all general
   theme-managed settings, stock defaults reproduce Dockflow.
   Parity 164 -> 170 checked / 481 open.
+- 2026-12-27: slice 9 continued (settings long tail 2, contract
+  `docs/plans/vscode-settings-longtail-2.md`) — 5 more general
+  theme-managed keys with real consumers: `files.associations`
+  (pattern=language editor language resolution),
+  `explorer.fileNesting.enabled`/`patterns` (Explorer nested file
+  rows, VS Code default pattern table, chained), `git.autofetch`/
+  `git.autofetchPeriod` (Source Control silent fetch). Stock defaults
+  reproduce Dockflow; VS Code profile ships nesting + autofetch as
+  layout data. Parity 155 -> 159 checked / 492 open. Remaining
+  slice 9: long-tail keys (files.encoding/hotExit/watcherExclude,
+  terminal profiles/shell integration, git blame, debug/extensions/
+  telemetry/update/trust/remote/chat keys). Remaining slices: 3
+  (Codicon/Seti dependency pick), 10 remainder
+- 2026-12-27: slice 9 continued (settings long tail 3, contract
+  `docs/plans/vscode-settings-longtail-3.md`) — `files.encoding`,
+  `files.hotExit` (VS Code profile ships onExit), `files.watcherExclude`
+  (VS Code .git/node_modules defaults as data) and
+  `git.blameEditorDecorationEnabled` (new host-gated `git.blame`,
+  current-line annotation) as general theme-managed keys with pure
+  unit-tested engines. Parity 155 -> 159 checked / 492 open on this
+  base (associations/nesting/autofetch on unmerged `agent/vscode-next`
+  flip 4 more when it lands). Remaining slice 9: terminal
+  profiles/shell integration, git blame graph/open-parent, debug/
+  extensions/telemetry/update/trust/remote/chat keys. Remaining
+  slices: 3 (Codicon/Seti dependency pick), 10 remainder
+  (debug/testing/extensions), 11.
+- 2026-12-27: slice 9 long tail 7 (workbench chrome 2, contract
+  `docs/plans/vscode-workbench-chrome-2.md`) —
+  `window.titleBarStyle` custom/native,
+  `workbench.editorShowTabs` multiple/single/none,
+  `workbench.editorActionsLocation` default/titleBar/hidden,
+  `workbench.productIconTheme` default/animated/static,
+  `workbench.walkthroughsOpenOnInstall`; all general theme-managed
+  settings, stock defaults reproduce Dockflow.
+  Parity 170 -> 175 checked / 476 open.
+- 2026-12-27: slice 9 long tail 8 (panel alignment + preferred
+  colour themes, contract `docs/plans/vscode-panel-preferred-themes.md`)
+  — `workbench.panelAlignment` justify/center/left/right (theme-managed;
+  bottom/top secondary panel insets to 75% aligned),
+  `workbench.preferredDarkColorTheme` /
+  `workbench.preferredLightColorTheme` profile ids activated by
+  auto-detect colour scheme (account-level meta keys outside profile
+  buckets, with auto-detect itself now surviving profile switches).
+  Parity 170 -> 173 checked / 478 open.

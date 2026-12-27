@@ -95,6 +95,8 @@ import {
   symbolUnitCount,
 } from '../lib/kicad/symbol-library';
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
+import { kicadBoardSyncRouter } from './kicad-board-sync';
+import { kicadSchematicGraphicsRouter } from './kicad-schematic-graphics';
 import { kicadCustomisationRouter } from './kicad-customisation';
 import { kicadFootprintRouter } from './kicad-footprint';
 import { kicadGraphicsRouter } from './kicad-graphics';
@@ -104,8 +106,10 @@ import { kicadOutputRouter } from './kicad-output';
 import { kicadPlacementRouter } from './kicad-placement';
 import { kicadProjectLifecycleRouter } from './kicad-project-lifecycle';
 import { kicadRoutingRouter } from './kicad-routing';
+import { kicadSchematicChecksRouter } from './kicad-schematic-checks';
 import { kicadSchematicEditorRouter } from './kicad-schematic-editor';
 import { kicadSchematicFieldsRouter } from './kicad-schematic-fields';
+import { kicadSchematicHierarchyRouter } from './kicad-schematic-hierarchy';
 import { schematicInput, schematicText, toSchematic } from './kicad-schematic-input';
 import { kicadSchematicSymbolsRouter } from './kicad-schematic-symbols';
 import { kicadSchematicWiringRouter } from './kicad-schematic-wiring';
@@ -146,6 +150,10 @@ export const kicadRouter = t.router({
   schematicEditor: kicadSchematicEditorRouter,
   schematicSymbols: kicadSchematicSymbolsRouter,
   schematicWiring: kicadSchematicWiringRouter,
+  schematicHierarchy: kicadSchematicHierarchyRouter,
+  schematicChecks: kicadSchematicChecksRouter,
+  boardSync: kicadBoardSyncRouter,
+  schematicGraphics: kicadSchematicGraphicsRouter,
   view3d: kicadView3dRouter,
   symbol: kicadSymbolRouter,
   footprint: kicadFootprintRouter,

@@ -38,7 +38,16 @@ import {
 } from '@/lib/context-menu-config';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
+import { migrateThemeVars } from '@/lib/migrate-theme-vars';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import type { ImportedTheme } from '@/lib/theme-import/imported-theme';
+import { parseItermColors } from '@/lib/theme-import/parse-iterm-colors';
+import { parseWindowsTerminalScheme } from '@/lib/theme-import/parse-windows-terminal-scheme';
+import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
+import chatgptColor from '../../profiles/chatgpt/color.json';
+import chatgptContextMenu from '../../profiles/chatgpt/context-menu.json';
+import chatgptFileIcons from '../../profiles/chatgpt/file-icons.json';
+import chatgptLayout from '../../profiles/chatgpt/layout.json';
 import chatgptManifest from '../../profiles/chatgpt/profile.json';
 import claudeManifest from '../../profiles/claude/profile.json';
 import dockflowColor from '../../profiles/dockflow/color.json';
@@ -270,6 +279,11 @@ const VIDEO_MANAGED_KEYS: string[] = Object.keys(SETTING_DEFAULTS).filter((key) 
 export const THEME_MANAGED_KEYS: readonly string[] = [
   // layout
   'appearance.density',
+  'appearance.densityChrome',
+  'appearance.densityLists',
+  'appearance.densityForms',
+  'appearance.densityChat',
+  'appearance.touchMode',
   'appearance.fontSize',
   'appearance.uiScale',
   'appearance.sidebarCollapsed',
@@ -277,9 +291,17 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.sidebarWidth',
   'appearance.tabDisplay',
   'appearance.tabCloseVisibility',
+  'appearance.toastPosition',
+  'appearance.toastDuration',
   'appearance.tabStyle',
   'appearance.highlightStyle',
   'appearance.dropTargetStyle',
+  'appearance.menuMotion',
+  'appearance.dialogMotion',
+  'appearance.toastMotion',
+  'general.pinnedDockAttention',
+  'appearance.windowMinimizeEffect',
+  'general.pinnedDockMinimizeIntoIcon',
   'appearance.tabPlusAlignment',
   'appearance.titlebarPlacement',
   'appearance.statusbarPlacement',
@@ -298,6 +320,10 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.omnibarBackdropOpacity',
   'general.secondaryPanelEnabled',
   'general.secondaryPanelLocation',
+  'general.tilingLayout',
+  'general.windowGap',
+  'general.mainStackRatio',
+  'general.windowSnapEnabled',
   'general.secondaryPanelToggleLocation',
   'general.secondarySidebarEnabled',
   'general.secondarySidebarSide',
@@ -319,6 +345,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.hiddenStatusItems',
   'general.startPanel',
   'chat.composerLayout',
+  'chat.messageAlignment',
   'general.pinnedPanels',
   'general.pinnedPlacement',
   'general.activityBarSide',
@@ -330,7 +357,11 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.pinnedDockSize',
   'general.pinnedDockMagnification',
   'general.pinnedDockMagnificationScale',
+  'general.pinnedDockMagnificationFalloff',
   'general.pinnedDockAutoHide',
+  'general.pinnedDockAutoHideRevealDelay',
+  'general.pinnedDockAutoHideHideDelay',
+  'general.railOverflow',
   'general.pinnedDockShowLabels',
   'general.pinnedDockRunningIndicator',
   'general.pinnedDockShowRecents',
@@ -345,6 +376,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'editor.insertSpaces',
   'editor.minimap',
   'editor.previewTabs',
+  'editor.previewTabItalic',
   'editor.pinnedTabSizing',
   'editor.tabSizing',
   'editor.wrapTabs',
@@ -415,16 +447,28 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'workbench.viewAlwaysShowHeaderActions',
   'chat.commandCenterEnabled',
   'window.customTitleBarVisibility',
+  'window.titleBarStyle',
+  'workbench.editorShowTabs',
+  'workbench.editorActionsLocation',
+  'workbench.productIconTheme',
+  'workbench.walkthroughsOpenOnInstall',
+  'workbench.panelAlignment',
   'files.autoSave',
   'files.autoSaveDelay',
   'files.trimTrailingWhitespace',
   'files.insertFinalNewline',
   'files.eol',
   'files.exclude',
+  'files.associations',
+  'files.encoding',
+  'files.hotExit',
+  'files.watcherExclude',
   'explorer.sortOrder',
   'explorer.confirmDelete',
   'explorer.confirmDragAndDrop',
   'explorer.compactFolders',
+  'explorer.fileNesting.enabled',
+  'explorer.fileNesting.patterns',
   'explorer.autoReveal',
   'explorer.openEditorsVisible',
   'explorer.decorationsBadges',
@@ -440,6 +484,9 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'git.enableSmartCommit',
   'git.decorationsEnabled',
   'git.confirmSync',
+  'git.autofetch',
+  'git.autofetchPeriod',
+  'git.blameEditorDecorationEnabled',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
   'terminal.profiles',
@@ -657,10 +704,10 @@ function mergeLayerSettings(
       const merged: Record<string, unknown> = { ...current };
       for (const mode of ['dark', 'light'] as const) {
         if (isRecord(value[mode])) {
-          merged[mode] = {
+          merged[mode] = migrateThemeVars({
             ...(isRecord(current[mode]) ? current[mode] : {}),
-            ...value[mode],
-          };
+            ...(value[mode] as Record<string, string>),
+          });
         }
       }
       if (typeof value.preset === 'string') merged.preset = value.preset;
@@ -757,6 +804,13 @@ export function settingsBucketId(activeProfileId: string | null): string {
 const PROFILE_META_KEYS = new Set([
   'appearance.profileState',
   'general.pinnedPanelsDocumentMigrated',
+  // Colour-scheme auto-detect + preferred themes describe which
+  // profile to be in, so they live outside every bucket: capturing
+  // them per profile would lose them on the switch they trigger
+  // (docs/plans/vscode-panel-preferred-themes.md).
+  'window.autoDetectColorScheme',
+  'workbench.preferredDarkColorTheme',
+  'workbench.preferredLightColorTheme',
 ]);
 
 /**
@@ -886,7 +940,9 @@ export function stackPatch(
   // Reset every key the outgoing profile could have set: schema keys to
   // schema defaults, extras to empty defaults, unknown extras to
   // undefined (dropped on persist) unless the snapshot restores them.
-  for (const [key, value] of Object.entries(SCHEMA_DEFAULTS)) patch[key] = value;
+  for (const [key, value] of Object.entries(SCHEMA_DEFAULTS)) {
+    patch[key] = PROFILE_META_KEYS.has(key) && key in values ? values[key] : value;
+  }
   for (const [key, value] of Object.entries(PROFILE_EXTRA_DEFAULTS)) {
     patch[key] = Array.isArray(value) ? [...value] : value;
   }
@@ -937,17 +993,29 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
       return null;
     }
   };
-  // VS Code colour theme JSON (single file, `colors` map) imports as a
-  // colour-only profile.
+  // Foreign theme files import as colour-only profiles, recognised by
+  // content (docs/plans/styling-theme-import.md): VS Code colour theme
+  // JSON, Windows Terminal scheme JSON, Windows `.theme` INI, iTerm2
+  // `.itermcolors` plist.
   const manifest = parse('profile.json');
   if (!manifest) {
-    for (const text of byBase.values()) {
+    for (const [name, text] of Object.entries(files)) {
       try {
         const doc = JSON.parse(text) as Record<string, unknown>;
         if (isRecord(doc.colors)) return vscodeThemeProfile(doc);
+        const scheme = parseWindowsTerminalScheme(doc);
+        if (scheme) return importedThemeProfile(scheme);
       } catch {
         // not JSON; keep looking
       }
+      const windows = parseWindowsTheme(text);
+      if (windows) return importedThemeProfile(windows);
+      const stem = name
+        .split('/')
+        .pop()
+        ?.replace(/\.[^.]+$/, '');
+      const iterm = parseItermColors(text, stem);
+      if (iterm) return importedThemeProfile(iterm);
     }
     return null;
   }
@@ -955,6 +1023,30 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
     manifest,
     layers: Object.fromEntries(THEME_LAYER_KINDS.map((kind) => [kind, parse(`${kind}.json`)])),
   });
+}
+
+/** Wrap a normalised foreign theme into a colour-only profile. */
+export function importedThemeProfile(theme: ImportedTheme): ProfileFolder {
+  const id =
+    theme.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'imported-theme';
+  return {
+    manifest: { id, label: theme.name, description: theme.description, stack: ['color'] },
+    layers: {
+      color: {
+        kind: 'color',
+        label: `${theme.name} colour`,
+        settings: {
+          'appearance.theme': theme.light ? 'light' : 'dark',
+          'appearance.themeVars': theme.light
+            ? { dark: {}, light: theme.vars }
+            : { dark: theme.vars, light: {} },
+        },
+      },
+    },
+  };
 }
 
 const VSCODE_COLOR_MAP: Record<string, string> = {

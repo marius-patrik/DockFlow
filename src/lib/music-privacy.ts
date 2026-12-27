@@ -194,9 +194,9 @@ export type ExplicitLabel = 'explicit' | 'clean' | null;
 
 /** Provider metadata wins; title/album markers are the fallback. */
 export function explicitLabel(input: {
-  title?: string;
-  album?: string;
-  providerExplicitness?: string | null;
+  title?: string | undefined;
+  album?: string | undefined;
+  providerExplicitness?: string | null | undefined;
 }): ExplicitLabel {
   const provider = (input.providerExplicitness ?? '').toLowerCase();
   if (provider === 'explicit') return 'explicit';

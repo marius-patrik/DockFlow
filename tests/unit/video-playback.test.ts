@@ -47,6 +47,7 @@ describe('video playback engine', () => {
     expect(frameStepTarget(0, 25, -1, 100)).toBe(0);
     expect(normalizeJumps({ shortSec: 0, longSec: 99999 })).toEqual({
       shortSec: 1,
+      mediumSec: 60,
       longSec: 3600,
     });
   });

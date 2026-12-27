@@ -143,6 +143,14 @@ export interface ParagraphFormat {
   allowLatinWrap: boolean | null;
   /** Custom tab stops (Word Tabs dialog); null = default interval. */
   tabStops: TabStop[] | null;
+  /** Drop cap (Word Insert > Drop Cap); null = none. */
+  dropCapMode: 'dropped' | 'in-margin' | null;
+  /** Lines the drop cap spans (1–10). */
+  dropCapLines: number | null;
+  /** Distance from the drop cap to the text, cm. */
+  dropCapDistanceCm: number | null;
+  /** Drop-cap font family; null = paragraph font. */
+  dropCapFont: string | null;
 }
 
 export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
@@ -173,6 +181,10 @@ export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
   hangingPunctuation: null,
   allowLatinWrap: null,
   tabStops: null,
+  dropCapMode: null,
+  dropCapLines: null,
+  dropCapDistanceCm: null,
+  dropCapFont: null,
 };
 
 export const LINE_SPACING_MULTIPLES = [1, 1.15, 1.5, 2, 2.5, 3] as const;
@@ -246,6 +258,19 @@ export function normalizeParagraphFormat(
     hangingPunctuation: boolOrNull(attrs?.hangingPunctuation),
     allowLatinWrap: boolOrNull(attrs?.allowLatinWrap),
     tabStops: normalizeTabStops(attrs?.tabStops),
+    dropCapMode:
+      attrs?.dropCapMode === 'dropped' || attrs?.dropCapMode === 'in-margin'
+        ? attrs.dropCapMode
+        : null,
+    dropCapLines: (() => {
+      const lines = finiteIn(attrs?.dropCapLines, 1, 10);
+      return lines === null ? null : Math.round(lines);
+    })(),
+    dropCapDistanceCm: finiteIn(attrs?.dropCapDistanceCm, 0, 2),
+    dropCapFont:
+      typeof attrs?.dropCapFont === 'string' && attrs.dropCapFont.trim()
+        ? attrs.dropCapFont.trim().slice(0, 100)
+        : null,
   };
 }
 
@@ -295,6 +320,12 @@ export function paragraphFormatStyle(format: ParagraphFormat): string {
     for (const side of sides) parts.push(`border-${side}: ${border}`);
   }
   if (format.shadingColor || sides.length) parts.push('padding: 4pt 6pt');
+  if (format.dropCapMode) {
+    // Drop cap: document.css ::first-letter rules read these vars.
+    parts.push(`--drop-cap-lines: ${format.dropCapLines ?? 3}`);
+    parts.push(`--drop-cap-distance: ${format.dropCapDistanceCm ?? 0.25}cm`);
+    if (format.dropCapFont) parts.push(`--drop-cap-font: ${format.dropCapFont}`);
+  }
   return parts.join('; ');
 }
 

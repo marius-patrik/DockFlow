@@ -35,6 +35,7 @@ import { TextProperties } from '@/components/blender/TextProperties';
 import { UvProperties } from '@/components/blender/UvProperties';
 import { VolumeProperties } from '@/components/blender/VolumeProperties';
 import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -186,6 +187,7 @@ export function BlenderPanel() {
   const materialSlot = useMutation(trpc.blender.materialSlot.mutationOptions());
   const materialAssignFaces = useMutation(trpc.blender.materialAssignFaces.mutationOptions());
   const materialNodeOperator = useMutation(trpc.blender.materialNodeOperator.mutationOptions());
+  const nodeGroupOperator = useMutation(trpc.blender.nodeGroupOperator.mutationOptions());
   const imageCreate = useMutation(trpc.blender.imageCreate.mutationOptions());
   const imageUpload = useMutation(trpc.blender.imageUpload.mutationOptions());
   const imageUpdate = useMutation(trpc.blender.imageUpdate.mutationOptions());
@@ -1186,19 +1188,19 @@ export function BlenderPanel() {
                 {selected.transform[field].map((value, axis) => (
                   <label
                     key={'XYZ'[axis]}
-                    htmlFor={`${field}-${axis}`}
+                    htmlFor={`blender-transform-${field}-${axis}`}
                     className="text-xs text-muted-foreground"
                   >
                     {field[0]?.toUpperCase()}
                     {'XYZ'[axis]}
-                    <Input
-                      id={`${field}-${axis}`}
-                      type="number"
-                      step="0.1"
+                    <NumericInput
+                      id={`blender-transform-${field}-${axis}`}
+                      aria-label={`${field} ${'XYZ'[axis]}`}
+                      step={0.1}
                       value={Number(value.toFixed(3))}
-                      onChange={(event) => {
+                      onChange={(nextValue) => {
                         const next = [...selected.transform[field]] as [number, number, number];
-                        next[axis] = Number(event.target.value) || 0;
+                        next[axis] = nextValue;
                         updateSelected({
                           transform: { ...selected.transform, [field]: next },
                         });
@@ -1448,6 +1450,11 @@ export function BlenderPanel() {
                       operator,
                       ...options,
                     }),
+                  )
+                }
+                onGroupOperator={(operator, options) =>
+                  void runOperator(() =>
+                    nodeGroupOperator.mutateAsync({ sceneId, operator, ...options }),
                   )
                 }
                 onImageCreate={(generatedType) =>
