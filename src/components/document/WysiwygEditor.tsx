@@ -59,7 +59,10 @@ import {
   FONT_SIZES_PT,
   growFontSize,
   isEmptyCharacterFormat,
+  LIGATURE_MODES,
+  type LigatureMode,
   normalizeCharacterFormat,
+  RUN_LANGUAGES,
   TEXT_EFFECTS,
   type TextEffect,
   UNDERLINE_STYLES,
@@ -294,6 +297,12 @@ const CharacterFormatMark = Mark.create({
         'effectColor',
         'shadingColor',
         'borderColor',
+        'ligatures',
+        'numberForm',
+        'numberSpacing',
+        'stylisticSet',
+        'contextualAlternates',
+        'language',
       ].map((name) => [name, { default: null }]),
     );
   },
@@ -320,6 +329,12 @@ const CharacterFormatMark = Mark.create({
             effectColor: el.getAttribute('data-effect-color'),
             shadingColor: el.getAttribute('data-character-shading'),
             borderColor: el.getAttribute('data-character-border'),
+            ligatures: el.getAttribute('data-ligatures'),
+            numberForm: el.getAttribute('data-number-form'),
+            numberSpacing: el.getAttribute('data-number-spacing'),
+            stylisticSet: num('data-stylistic-set'),
+            contextualAlternates: el.getAttribute('data-contextual-alternates'),
+            language: el.getAttribute('lang'),
           });
         },
       },
@@ -340,6 +355,14 @@ const CharacterFormatMark = Mark.create({
     if (format.effectColor) attrs['data-effect-color'] = format.effectColor;
     if (format.shadingColor) attrs['data-character-shading'] = format.shadingColor;
     if (format.borderColor) attrs['data-character-border'] = format.borderColor;
+    if (format.ligatures) attrs['data-ligatures'] = format.ligatures;
+    if (format.numberForm) attrs['data-number-form'] = format.numberForm;
+    if (format.numberSpacing) attrs['data-number-spacing'] = format.numberSpacing;
+    if (format.stylisticSet) attrs['data-stylistic-set'] = String(format.stylisticSet);
+    if (format.contextualAlternates !== null) {
+      attrs['data-contextual-alternates'] = String(format.contextualAlternates);
+    }
+    if (format.language) attrs.lang = format.language;
     const style = characterFormatStyle(format);
     if (style) attrs.style = style;
     return ['span', attrs, 0];
@@ -386,6 +409,7 @@ const PARAGRAPH_FORMAT_ATTRS = [
   'outlineLevel',
   'dontHyphenate',
   'suppressLineNumbers',
+  'textDirection',
 ] as const;
 const STRING_FORMAT_ATTRS = new Set([
   'lineSpacingMode',
@@ -393,6 +417,7 @@ const STRING_FORMAT_ATTRS = new Set([
   'borderPreset',
   'borderColor',
   'borderStyle',
+  'textDirection',
 ]);
 const BOOLEAN_FORMAT_ATTRS = new Set([
   'keepWithNext',
@@ -422,7 +447,11 @@ const ParagraphFormatExtension = Extension.create({
               renderHTML: (attributes: Record<string, unknown>) => {
                 if (attributes[attr] === null || attributes[attr] === undefined) return {};
                 const style = paragraphFormatStyle(normalizeParagraphFormat(attributes));
-                return { [`data-${attr}`]: String(attributes[attr]), style };
+                const dir =
+                  attributes.textDirection === 'rtl' || attributes.textDirection === 'ltr'
+                    ? { dir: attributes.textDirection }
+                    : {};
+                return { [`data-${attr}`]: String(attributes[attr]), style, ...dir };
               },
             },
           ]),
@@ -1134,6 +1163,144 @@ export function WysiwygEditor({
               ],
             };
           })(),
+          (() => {
+            const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+            const apply = (patch: Partial<typeof format>) => {
+              const next = normalizeCharacterFormat({ ...format, ...patch });
+              if (isEmptyCharacterFormat(next)) chain().unsetMark('characterFormat').run();
+              else chain().setMark('characterFormat', next).run();
+            };
+            const ligatureLabels: Record<LigatureMode, string> = {
+              none: 'None',
+              standard: 'Standard only',
+              contextual: 'Contextual only',
+              historical: 'Historical only',
+              discretionary: 'Discretionary only',
+              'standard-contextual': 'Standard and contextual',
+              'standard-historical': 'Standard and historical',
+              'contextual-historical': 'Contextual and historical',
+              'standard-contextual-historical': 'Standard, contextual and historical',
+              all: 'All',
+            };
+            const item = (
+              id: string,
+              label: string,
+              patch: Partial<typeof format>,
+              checked: boolean,
+              separatorBefore = false,
+            ) => ({
+              id: `document.opentype.${id}`,
+              label,
+              checked,
+              separatorBefore,
+              onSelect: () => apply(patch),
+            });
+            return {
+              id: 'document.opentype',
+              label: t('document.openType', 'OpenType'),
+              checked: Boolean(
+                format.ligatures ||
+                  format.numberForm ||
+                  format.numberSpacing ||
+                  format.stylisticSet ||
+                  format.contextualAlternates !== null ||
+                  format.language,
+              ),
+              submenu: [
+                item(
+                  'ligatures-default',
+                  `${t('document.ligatures', 'Ligatures')}: ${t('document.fontDefault', 'Default')}`,
+                  { ligatures: null },
+                  !format.ligatures,
+                ),
+                ...LIGATURE_MODES.map((mode) =>
+                  item(
+                    `ligatures-${mode}`,
+                    `${t('document.ligatures', 'Ligatures')}: ${t(`document.ligatureMode.${mode}`, ligatureLabels[mode])}`,
+                    { ligatures: mode },
+                    format.ligatures === mode,
+                  ),
+                ),
+                item(
+                  'number-form-default',
+                  `${t('document.numberForm', 'Number form')}: ${t('document.fontDefault', 'Default')}`,
+                  { numberForm: null },
+                  !format.numberForm,
+                  true,
+                ),
+                item(
+                  'number-form-lining',
+                  `${t('document.numberForm', 'Number form')}: ${t('document.numberFormLining', 'Lining')}`,
+                  { numberForm: 'lining' },
+                  format.numberForm === 'lining',
+                ),
+                item(
+                  'number-form-oldstyle',
+                  `${t('document.numberForm', 'Number form')}: ${t('document.numberFormOldstyle', 'Old-style')}`,
+                  { numberForm: 'oldstyle' },
+                  format.numberForm === 'oldstyle',
+                ),
+                item(
+                  'number-spacing-default',
+                  `${t('document.numberSpacing', 'Number spacing')}: ${t('document.fontDefault', 'Default')}`,
+                  { numberSpacing: null },
+                  !format.numberSpacing,
+                  true,
+                ),
+                item(
+                  'number-spacing-proportional',
+                  `${t('document.numberSpacing', 'Number spacing')}: ${t('document.numberSpacingProportional', 'Proportional')}`,
+                  { numberSpacing: 'proportional' },
+                  format.numberSpacing === 'proportional',
+                ),
+                item(
+                  'number-spacing-tabular',
+                  `${t('document.numberSpacing', 'Number spacing')}: ${t('document.numberSpacingTabular', 'Tabular')}`,
+                  { numberSpacing: 'tabular' },
+                  format.numberSpacing === 'tabular',
+                ),
+                item(
+                  'stylistic-set-none',
+                  `${t('document.stylisticSet', 'Stylistic set')}: ${t('document.fontDefault', 'Default')}`,
+                  { stylisticSet: null },
+                  !format.stylisticSet,
+                  true,
+                ),
+                ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((set) =>
+                  item(
+                    `stylistic-set-${set}`,
+                    `${t('document.stylisticSet', 'Stylistic set')} ${set}`,
+                    { stylisticSet: set },
+                    format.stylisticSet === set,
+                  ),
+                ),
+                item(
+                  'contextual-alternates',
+                  t('document.contextualAlternates', 'Contextual alternates'),
+                  {
+                    contextualAlternates: format.contextualAlternates === false ? null : false,
+                  },
+                  format.contextualAlternates !== false,
+                  true,
+                ),
+                item(
+                  'language-default',
+                  `${t('document.runLanguage', 'Language')}: ${t('document.fontDefault', 'Default')}`,
+                  { language: null },
+                  !format.language,
+                  true,
+                ),
+                ...RUN_LANGUAGES.map(([tag, name]) =>
+                  item(
+                    `language-${tag}`,
+                    `${t('document.runLanguage', 'Language')}: ${name}`,
+                    { language: tag },
+                    format.language === tag,
+                  ),
+                ),
+              ],
+            };
+          })(),
           {
             id: 'document.strike',
             label: t('document.strike', 'Strikethrough'),
@@ -1659,6 +1826,25 @@ export function WysiwygEditor({
                   checked: format.outlineLevel === level,
                   onSelect: () => setFormat({ outlineLevel: level }),
                 })),
+                {
+                  id: 'document.text-direction.default',
+                  label: `${t('document.textDirection', 'Text direction')}: ${t('document.fontDefault', 'Default')}`,
+                  separatorBefore: true,
+                  checked: !format.textDirection,
+                  onSelect: () => setFormat({ textDirection: null }),
+                },
+                {
+                  id: 'document.text-direction.ltr',
+                  label: t('document.textDirectionLtr', 'Left-to-right'),
+                  checked: format.textDirection === 'ltr',
+                  onSelect: () => setFormat({ textDirection: 'ltr' }),
+                },
+                {
+                  id: 'document.text-direction.rtl',
+                  label: t('document.textDirectionRtl', 'Right-to-left'),
+                  checked: format.textDirection === 'rtl',
+                  onSelect: () => setFormat({ textDirection: 'rtl' }),
+                },
               ],
             };
           })(),

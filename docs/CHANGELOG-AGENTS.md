@@ -1211,3 +1211,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   menu DRC-report/stackup downloads; live DRC now runs the expanded
   engine. Parity 60 checked / 473 open (9 flipped, 9 annotated
   partial). Verified unit tests 9/9 + kicad-smoke all ok.
+
+- 2026-12-27: Document OpenType slice: characterFormat gains ligatures
+  (10 Word modes), number form/spacing, stylistic set ss01–ss20,
+  contextual alternates and run language (BCP 47, editor `lang` attr);
+  shared `openTypeFeatures` mapping drives editor font-feature-settings
+  and Typst `#text(features:/lang:/region:)` with parser inverse.
+  Paragraph `textDirection` LTR/RTL (editor direction + `dir`, Typst
+  `#text(dir:)`). Toolbar OpenType submenu + Paragraph direction items;
+  parity 35→38 checked, unit tests + typst compile verified.

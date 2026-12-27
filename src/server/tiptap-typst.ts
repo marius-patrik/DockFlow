@@ -1,5 +1,7 @@
 import {
+  characterFormatFromOpenTypeFeatures,
   normalizeCharacterFormat,
+  openTypeFeatures,
   typstUnderlineDash,
   underlineStyleFromTypstDash,
 } from '../lib/document/character-format';
@@ -29,7 +31,7 @@ import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '../lib/docu
  * Supported marks: bold, italic, underline, strike, doubleStrike, code,
  * link, highlight, subscript, superscript, textColour, allCaps,
  * smallCaps, hiddenText, characterFormat (font family/size, underline
- * style/colour).
+ * style/colour, advanced, OpenType features, run language).
  * Text alignment (paragraph/heading `textAlign` attr) maps to
  * `#align(center|right|justify)[…]`.
  *
@@ -133,6 +135,15 @@ function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
   if (character.fontSizePt) textArgs.push(`size: ${character.fontSizePt}pt`);
   if (character.spacingPt) textArgs.push(`tracking: ${character.spacingPt}pt`);
   if (character.kerningPt) textArgs.push('kerning: true');
+  const features = openTypeFeatures(character);
+  if (features.length) {
+    textArgs.push(`features: (${features.map(([tag, value]) => `"${tag}": ${value}`).join(', ')})`);
+  }
+  if (character.language) {
+    const [lang, region] = character.language.split('-');
+    textArgs.push(`lang: "${lang}"`);
+    if (region && region.length === 2) textArgs.push(`region: "${region}"`);
+  }
   const textColour = marks.find((mark) => mark.type === 'textColour');
   if (textColour) {
     const colour = String(textColour.attrs?.color ?? '');
@@ -215,6 +226,7 @@ function paragraphFormatted(node: TiptapNode, body: string): string {
   const format = normalizeParagraphFormat(node.attrs);
   let out = aligned(node, body);
   if (format.dontHyphenate) out = `#text(hyphenate: false)[${out}]`;
+  if (format.textDirection) out = `#text(dir: ${format.textDirection})[${out}]`;
   const parArgs: string[] = [];
   const leading = typstLeading(format);
   if (leading) parArgs.push(`leading: ${leading}`);
@@ -533,10 +545,21 @@ export function parseTypstInlines(input: string): TiptapNode[] {
           const tracking = /tracking: (-?[0-9.]+)pt/.exec(m[1])?.[1];
           const kerning = /kerning: true/.test(m[1]);
           const fill = /fill: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(m[1])?.[1];
+          const featureDict = /features: \(([^)]*)\)/.exec(m[1])?.[1];
+          const featureMap: Record<string, number> = {};
+          if (featureDict) {
+            for (const entry of featureDict.matchAll(/"([a-z0-9]{4})":\s*([01])/g)) {
+              featureMap[entry[1]] = Number(entry[2]);
+            }
+          }
+          const openType = characterFormatFromOpenTypeFeatures(featureMap);
+          const lang = /lang: "([a-z]{2,3})"/.exec(m[1])?.[1];
+          const region = /region: "([A-Z]{2})"/.exec(m[1])?.[1];
+          const language = lang ? (region ? `${lang}-${region}` : lang) : null;
           out.push(
             ...parseTypstInlines(m[2]).map((node) => {
               const marks = [...(node.marks ?? [])];
-              if (font || size || tracking || kerning) {
+              if (font || size || tracking || kerning || featureDict || language) {
                 marks.push({
                   type: 'characterFormat',
                   attrs: {
@@ -548,6 +571,8 @@ export function parseTypstInlines(input: string): TiptapNode[] {
                     // Typst kerning is boolean; Word's size threshold
                     // re-imports as the 12pt dialog default.
                     kerningPt: kerning ? 12 : null,
+                    ...openType,
+                    language,
                   },
                 });
               }
@@ -787,6 +812,13 @@ function unwrapParagraphFormat(
       const firstLine = /first-line-indent:\s*(-?[0-9.]+)cm/.exec(par[1]);
       if (firstLine) attrs.firstLineIndentCm = Number(firstLine[1]);
       text = par[2];
+      wrapped = true;
+      continue;
+    }
+    const direction = /^#text\(dir:\s*(ltr|rtl)\)\[(.*)\]\s*$/.exec(text);
+    if (direction) {
+      attrs.textDirection = direction[1];
+      text = direction[2];
       wrapped = true;
       continue;
     }

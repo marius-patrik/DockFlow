@@ -123,7 +123,7 @@
 - [ ] Font colour (theme, standard, custom, recent) — partial 2026-12-27: standard palette + Automatic + custom picker, Typst fill round-trip verified; theme/recent swatches remain
 - [ ] Font dialog: font, style, size, colour, underline, effects
 - [x] Font dialog: advanced — scale, spacing, position, kerning — Character advanced presets (scale 50–200%, spacing ±pt, raised/lowered, kerning ≥12pt), editor CSS + Typst #scale/#text(tracking:/kerning:)/#move round-trip unit-tested + compile verified 2026-12-27 (preset menu, not a dialog; kerning threshold re-imports as 12pt)
-- [ ] Font dialog: OpenType features — ligatures, number forms/spacing, stylistic sets, contextual alternates
+- [x] Font dialog: OpenType features — ligatures, number forms/spacing, stylistic sets, contextual alternates — OpenType toolbar submenu (10 ligature modes, lining/old-style, proportional/tabular, stylistic sets 1–10 in menu / ss01–ss20 stored, contextual alternates toggle), editor font-feature-settings + Typst #text(features:) round-trip unit-tested + typst compile verified 2026-12-27
 - [x] All caps, small caps, hidden text — marks + Ctrl+Shift+A/K/H + Typst #upper/#smallcaps/#hide round-trip verified 2026-12-27
 - [x] Change case: sentence, lower, UPPER, Capitalize Each Word, tOGGLE — pure transform unit-tested (diacritics/apostrophes) + toolbar submenu 2026-12-27
 - [x] Grow/shrink, character shading, character border — grow/shrink Ctrl+]/Ctrl+[ (Font slice); character shading + border colour palettes, editor CSS + Typst #box(fill:/stroke:) round-trip unit-tested + compile verified 2026-12-27
@@ -131,8 +131,8 @@
 - [ ] Phonetic guide (ruby text)
 - [ ] Character width / fit text
 - [ ] East Asian layout: horizontal-in-vertical, combine characters
-- [ ] Right-to-left / left-to-right text direction
-- [ ] Language tagging per run (proofing language)
+- [x] Right-to-left / left-to-right text direction — Paragraph submenu LTR/RTL/default, editor direction + dir attr, Typst #text(dir:) round-trip unit-tested + compile verified 2026-12-27
+- [x] Language tagging per run (proofing language) — OpenType submenu language presets (en-GB/en-US/sk/cs/de/fr/ar/he, any BCP 47 tag stored), editor lang attr, Typst #text(lang:/region:) round-trip unit-tested + compile verified 2026-12-27 (proofing engine itself in §9)
 
 ### Paragraph
 
@@ -154,7 +154,7 @@
 - [x] Horizontal line insertion — verified headless <hr> 2026-12-27
 - [ ] Paragraph dialog: indents (left/right/first-line/hanging), spacing, alignment — partial 2026-12-27: left/right indent presets (0/1.27/2.54cm) + first-line/hanging in Paragraph submenu, editor CSS + Typst inset/first-line-indent round-trip unit-tested + typst compile verified; arbitrary-value dialog entry remains
 - [x] Paragraph dialog: line/page breaks — widow/orphan, keep with next, keep lines together, page break before, suppress line numbers, don't hyphenate — Paragraph submenu toggles, editor break/widow/hyphens CSS, Typst sticky/breakable/pagebreak/hyphenate round-trip unit-tested + typst compile verified 2026-12-27 (widow/suppress ride Typst marker comment; no line-number rendering yet)
-- [ ] Paragraph dialog: outline level, text direction, Asian typography options — partial 2026-12-27: outline level body-text/1–9 stored + Typst marker round-trip; text direction + Asian typography remain
+- [ ] Paragraph dialog: outline level, text direction, Asian typography options — partial 2026-12-27: outline level body-text/1–9 stored + Typst marker round-trip; text direction landed 2026-12-27 (Paragraph submenu + Typst #text(dir:)); Asian typography remains
 - [ ] Tabs dialog: tab stops, alignment, leader dots
 - [ ] Ruler tab-stop drag, indent markers drag (§10)
 
