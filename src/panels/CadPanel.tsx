@@ -29,6 +29,7 @@ import { MaterialsSection } from '@/components/cad/MaterialsSection';
 import { RenderSection } from '@/components/cad/RenderSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { SimulationSection } from '@/components/cad/SimulationSection';
+import { VerificationSection } from '@/components/cad/VerificationSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -2136,6 +2137,7 @@ export function CadPanel() {
           design={design}
           onApplyRule={(rule) => applyDesign({ ...design, sheetMetalRule: rule })}
         />
+        <VerificationSection onNotice={setError} />
         {(list.data?.length ?? 0) > 1 && (
           <div>
             <div className="mb-1 text-xs font-medium text-muted-foreground">Designs</div>

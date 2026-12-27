@@ -105,7 +105,14 @@ describe('cad verification (§20)', () => {
       expect(check.detail.length).toBeGreaterThan(0);
     }
     const harnesses = new Set(checks.map((check) => check.harness));
-    for (const harness of ['assembly', 'sheet-metal', 'simulation', 'cam', 'drawing', 'sketch-solver']) {
+    for (const harness of [
+      'assembly',
+      'sheet-metal',
+      'simulation',
+      'cam',
+      'drawing',
+      'sketch-solver',
+    ]) {
       expect(harnesses.has(harness as never)).toBe(true);
     }
     // Filter narrows to one harness.
@@ -122,7 +129,10 @@ describe('cad verification (§20)', () => {
     expect(byId.get('sheet-metal.bend-allowance')?.expected).toBeCloseTo((Math.PI / 2) * 2.88, 6);
     expect(byId.get('assembly.interference-volume')?.expected).toBe(800);
     expect(
-      boxOverlapVolume({ min: [0, 0, 0], max: [10, 10, 10] }, { min: [20, 0, 0], max: [30, 10, 10] }),
+      boxOverlapVolume(
+        { min: [0, 0, 0], max: [10, 10, 10] },
+        { min: [20, 0, 0], max: [30, 10, 10] },
+      ),
     ).toBe(0);
   });
 

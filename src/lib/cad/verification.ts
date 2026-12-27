@@ -167,11 +167,10 @@ const housingArea =
   80 * 60 + 2 * (80 * 40 + 60 * 40) + (80 * 60 - 74 * 54) + 74 * 54 + 2 * (74 * 37 + 54 * 37);
 // Gear blank: cylinder r30 h12 with ⌀10 through bore.
 const gearVolume = Math.PI * (30 * 30 - 5 * 5) * 12;
-const gearArea =
-  2 * Math.PI * 30 * 12 + 2 * Math.PI * (30 * 30 - 5 * 5) + 2 * Math.PI * 5 * 12;
+const gearArea = 2 * Math.PI * 30 * 12 + 2 * Math.PI * (30 * 30 - 5 * 5) + 2 * Math.PI * 5 * 12;
 // Sheet-metal tray: 100×60 base, 20 mm north edge flange, steel 2 mm rule.
 // Reference volume is the developed blank × thickness; the bend region
-// makes the folded solid differ by a few percent, stated in relTol.
+// makes the folded solid differ slightly, stated in relTol (1%).
 const trayDeveloped = bendAllowance(90, 2, 2, 0.44) + 20 - 2 - (2 + 2);
 const trayBlankArea = 100 * (60 + trayDeveloped);
 
@@ -247,19 +246,35 @@ export const CAD_FIXTURES: CadFixture[] = [
     design: designOf(
       [
         rectSketch('base-sketch', 100, 60),
-        { id: 'base', kind: 'flange', name: 'Base flange', sketchId: 'base-sketch', operation: 'new' },
-        { id: 'north', kind: 'edgeFlange', name: 'North flange', edges: ['north'], height: 20, angle: 90 },
+        {
+          id: 'base',
+          kind: 'flange',
+          name: 'Base flange',
+          sketchId: 'base-sketch',
+          operation: 'new',
+        },
+        {
+          id: 'north',
+          kind: 'edgeFlange',
+          name: 'North flange',
+          edges: ['north'],
+          height: 20,
+          angle: 90,
+        },
       ],
       { sheetMetalRule: { ...DEFAULT_SHEET_METAL_RULE } },
     ),
     reference: {
       volume: trayBlankArea * 2,
       area: 2 * trayBlankArea + 2 * (100 + 60 + trayDeveloped) * 2,
-      centroid: [0, 0, 5],
+      // Composite centroid: base plate 100×60×2 at y0/z1 plus wall
+      // 100×2×18 at y29/z11 (bend region is the residual).
+      centroid: [0, (3600 * 29) / (trayBlankArea * 2), (12000 + 3600 * 11) / (trayBlankArea * 2)],
     },
-    relTol: 0.08,
-    centroidTolMm: 6,
-    derivation: 'developed blank (bend allowance, K=0.44) × 2 mm thickness',
+    relTol: 0.01,
+    centroidTolMm: 1,
+    derivation:
+      'developed blank (bend allowance, K=0.44) × 2 mm; composite base+wall centroid',
   },
 ];
 
@@ -331,8 +346,7 @@ export function compareStepRoundTrip(
       detail: 'surface area preserved (topology proxy with bbox)',
     }),
   ];
-  const span = (mass: CadMassProperties, axis: number) =>
-    mass.bbox.max[axis] - mass.bbox.min[axis];
+  const span = (mass: CadMassProperties, axis: number) => mass.bbox.max[axis] - mass.bbox.min[axis];
   (['x', 'y', 'z'] as const).forEach((axis, index) => {
     checks.push(
       numericCheck({
@@ -387,7 +401,13 @@ export const CAD_FEATURE_MATRIX: CadFeatureMatrixEntry[] = [
   {
     kind: 'extrude-circle',
     design: designOf([
-      { id: 's', kind: 'sketch', name: 's', plane: 'XY', entities: [{ type: 'circle', cx: 0, cy: 0, r: 10 }] },
+      {
+        id: 's',
+        kind: 'sketch',
+        name: 's',
+        plane: 'XY',
+        entities: [{ type: 'circle', cx: 0, cy: 0, r: 10 }],
+      },
       { id: 'e', kind: 'extrude', name: 'Extrude', sketchId: 's', depth: 10, operation: 'new' },
     ]),
     expectedVolume: Math.PI * 100 * 10,
@@ -409,7 +429,15 @@ export const CAD_FEATURE_MATRIX: CadFeatureMatrixEntry[] = [
           { type: 'line', x1: 10, y1: 5, x2: 10, y2: -5 },
         ],
       },
-      { id: 'r', kind: 'revolve', name: 'Revolve', sketchId: 's', axis: 'y', angle: 360, operation: 'new' },
+      {
+        id: 'r',
+        kind: 'revolve',
+        name: 'Revolve',
+        sketchId: 's',
+        axis: 'y',
+        angle: 360,
+        operation: 'new',
+      },
     ]),
     expectedVolume: Math.PI * (20 * 20 - 10 * 10) * 10,
     relTol: 0.002,
@@ -986,7 +1014,10 @@ export function assemblyHarness(): CadVerificationCheck[] {
     childInstanceId: 'lid',
     origin: [0, 0, 0] as [number, number, number],
     axis: [0, 1, 0] as [number, number, number],
-    offset: { translation: [0, 0, 0] as [number, number, number], rotation: [0, 0, 0] as [number, number, number] },
+    offset: {
+      translation: [0, 0, 0] as [number, number, number],
+      rotation: [0, 0, 0] as [number, number, number],
+    },
     values: [120, 0, 0] as [number, number, number],
     limits: [{ min: -45, max: 90, rest: 0 }],
   };
@@ -1107,9 +1138,7 @@ export function sketchSolverHarness(): CadVerificationCheck[] {
 }
 
 /** All kernel-free harnesses, in catalogue order. */
-export function runPureVerification(
-  harnesses?: CadHarnessId[],
-): CadVerificationCheck[] {
+export function runPureVerification(harnesses?: CadHarnessId[]): CadVerificationCheck[] {
   const wanted = (id: CadHarnessId) => !harnesses || harnesses.includes(id);
   const checks: CadVerificationCheck[] = [];
   if (wanted('assembly')) checks.push(...assemblyHarness());
