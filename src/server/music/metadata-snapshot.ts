@@ -1,4 +1,4 @@
-import { normalizeExtendedMetadata, type MetadataFieldMap } from '../../lib/music-metadata-depth';
+import { type MetadataFieldMap, normalizeExtendedMetadata } from '../../lib/music-metadata-depth';
 import type { probeAudio } from './probe-audio';
 
 type ProbeResult = NonNullable<Awaited<ReturnType<typeof probeAudio>>>;

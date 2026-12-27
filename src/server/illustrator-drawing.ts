@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { documentDefaultAppearance } from '../lib/illustrator/appearance-stack';
 import {
   addAnchorAtPoint,
   blobOutline,
@@ -30,7 +31,6 @@ import {
   snapDrawingPointComplete,
   strokePreview,
 } from '../lib/illustrator/drawing-finish';
-import { documentDefaultAppearance } from '../lib/illustrator/appearance-stack';
 import {
   fillItem,
   newId,
@@ -94,7 +94,9 @@ const samplesInput = z
 function appearanceFor(doc: VectorDocument, fromNodeId: string | undefined, filled: boolean) {
   const source = fromNodeId ? doc.nodes.find((n) => n.id === fromNodeId) : undefined;
   if (source) return structuredClone(source.appearance);
-  return filled ? documentDefaultAppearance(doc) : { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 };
+  return filled
+    ? documentDefaultAppearance(doc)
+    : { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 };
 }
 function insert(
   doc: VectorDocument,
