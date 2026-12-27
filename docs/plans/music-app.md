@@ -1,6 +1,22 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 22 (shell integration completion) implemented
+Status: slice 23 (MCP & automation) implemented
+2026-12-27: agent playback control (`music.playbackControl`,
+`music.playTracks` by ids or library search, `music.nowPlaying`),
+MCP resources `dockflow://state/music/{now-playing,queue,stats}` and
+prompts `dockflow_music_{build_playlist,rediscover,focus_mix}`,
+confirmation gating for tag write-back / playlist replace-merge-
+dedupe / webhook management, deterministic EN/CS/SK
+natural-language smart playlists (`music.smartPlaylistFromText`
+preview + create over the rules API), and host-gated HMAC-signed
+webhook hooks (track.change, playlist.*, queue.changed; retries +
+delivery log, per-account JSON state). Panel Automation section,
+EN/CS/SK strings, pure `src/lib/music-automation.ts`, unit tests
+10/10, `scripts/music-automation-smoke.ts` all ok (loopback webhook
++ signature). 7 parity boxes flipped (184 checked / 304 open);
+MCP & automation section complete. Contract
+`docs/plans/music-mcp-automation.md`. Slice 22 (shell integration
+completion) implemented
 2026-12-27: focused-target toolbar actions + per-target context
 menus for track/album/artist/playlist (`music-*` ctx targets,
 primary play/play-next/queue + grouped favourite/metadata/send/

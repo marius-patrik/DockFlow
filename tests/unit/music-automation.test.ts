@@ -28,7 +28,11 @@ describe('parseSmartPlaylistRequest', () => {
 
   test('genre, decade, bpm range and artist', () => {
     const parsed = parseSmartPlaylistRequest('1990s rock by "Metallica", bpm between 100 and 140');
-    expect(parsed.rules.rules).toContainEqual({ field: 'genre', operator: 'contains', value: 'rock' });
+    expect(parsed.rules.rules).toContainEqual({
+      field: 'genre',
+      operator: 'contains',
+      value: 'rock',
+    });
     expect(parsed.rules.rules).toContainEqual({ field: 'year', operator: 'atLeast', value: 1990 });
     expect(parsed.rules.rules).toContainEqual({ field: 'year', operator: 'atMost', value: 1999 });
     expect(parsed.rules.rules).toContainEqual({

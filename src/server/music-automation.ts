@@ -64,7 +64,9 @@ function statePath(userId: string): string {
 
 async function loadState(userId: string): Promise<AutomationState> {
   try {
-    const parsed = JSON.parse(await readFile(statePath(userId), 'utf8')) as Partial<AutomationState>;
+    const parsed = JSON.parse(
+      await readFile(statePath(userId), 'utf8'),
+    ) as Partial<AutomationState>;
     return {
       hooks: Array.isArray(parsed.hooks) ? parsed.hooks.slice(0, MAX_HOOKS) : [],
       events: Array.isArray(parsed.events) ? parsed.events.slice(0, MAX_EVENTS) : [],
@@ -168,11 +170,7 @@ export function emitMusicAutomationEvent(
 
 async function queueRow(userId: string) {
   const db = requireDb();
-  const [row] = await db
-    .select()
-    .from(musicQueue)
-    .where(eq(musicQueue.userId, userId))
-    .limit(1);
+  const [row] = await db.select().from(musicQueue).where(eq(musicQueue.userId, userId)).limit(1);
   return row ?? null;
 }
 
@@ -195,7 +193,7 @@ export const musicAutomationProcedures = {
     const devices = listMusicDevices(ctx.session.user.id);
     const queue = row
       ? {
-          items: (row.items as Array<{ trackId: number | null; title: string; artist: string }>),
+          items: row.items as Array<{ trackId: number | null; title: string; artist: string }>,
           currentIndex: row.currentIndex,
           contextLabel: row.contextLabel,
           shuffle: row.shuffle,
@@ -258,10 +256,7 @@ export const musicAutomationProcedures = {
           .filter((row): row is typeof musicTracks.$inferSelect => Boolean(row));
       } else if (input.query.trim()) {
         const { searchMusicLibrary } = await import('../lib/music-discovery');
-        const library = await db
-          .select()
-          .from(musicTracks)
-          .where(eq(musicTracks.userId, userId));
+        const library = await db.select().from(musicTracks).where(eq(musicTracks.userId, userId));
         const result = searchMusicLibrary(library, [], input.query, {
           types: ['track'],
           limit: input.limit,
@@ -286,9 +281,7 @@ export const musicAutomationProcedures = {
         durationMs: track.durationMs,
       }));
       const existing = await queueRow(userId);
-      const existingItems = existing
-        ? (existing.items as typeof items)
-        : [];
+      const existingItems = existing ? (existing.items as typeof items) : [];
       let nextItems = items;
       let currentIndex = 0;
       if (input.mode === 'append' && existingItems.length) {
@@ -296,7 +289,10 @@ export const musicAutomationProcedures = {
         currentIndex = existing?.currentIndex ?? 0;
       } else if (input.mode === 'next' && existingItems.length) {
         const at = Math.min((existing?.currentIndex ?? -1) + 1, existingItems.length);
-        nextItems = [...existingItems.slice(0, at), ...items, ...existingItems.slice(at)].slice(0, 1000);
+        nextItems = [...existingItems.slice(0, at), ...items, ...existingItems.slice(at)].slice(
+          0,
+          1000,
+        );
         currentIndex = existing?.currentIndex ?? 0;
       }
       const values = {

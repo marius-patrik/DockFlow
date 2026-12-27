@@ -560,13 +560,13 @@
 
 ## MCP & automation
 
-- [ ] music.* tRPC procedures auto-projected as MCP tools
-- [ ] Play/pause/queue/playlist/library search via MCP
-- [ ] Confirmation gates for destructive ops (delete playlist/files, tag write-back)
-- [ ] Resources: now playing, queue, library stats
-- [ ] Prompts: build playlist, rediscover library, focus mix
-- [ ] Agent can build smart playlist from natural language via rules API
-- [ ] Webhooks/automation hooks (track change, playlist updated) where shell supports
+- [x] music.* tRPC procedures auto-projected as MCP tools (slice 23: whole router projected by introspection, incl. automation procedures)
+- [x] Play/pause/queue/playlist/library search via MCP (slice 23: `music.playbackControl`/`playTracks`/`nowPlaying` + existing queue/playlist/`globalSearch`)
+- [x] Confirmation gates for destructive ops (delete playlist/files, tag write-back) (slice 23: tag write-back, playlist replace/merge/dedupe and webhook management explicitly gated in `classify-tool.ts`)
+- [x] Resources: now playing, queue, library stats (slice 23: `dockflow://state/music/{now-playing,queue,stats}`)
+- [x] Prompts: build playlist, rediscover library, focus mix (slice 23: `dockflow_music_{build_playlist,rediscover,focus_mix}`)
+- [x] Agent can build smart playlist from natural language via rules API (slice 23: deterministic EN/CS/SK parser, `music.smartPlaylistFromText` preview + create)
+- [x] Webhooks/automation hooks (track change, playlist updated) where shell supports (slice 23: host-gated subscriptions, HMAC-signed POSTs, retries, delivery log; pending retries are in-memory)
 
 ## Accessibility & input
 

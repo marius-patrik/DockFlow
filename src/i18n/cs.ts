@@ -545,6 +545,32 @@ export default {
     socialPublicPlaylists: 'Veřejné playlisty',
     socialPrivateProfile: 'Tento profil je soukromý.',
     socialTracksCount: '{{count}} skladeb',
+    automation: 'Automatizace',
+    automationHint:
+      'Agenti ovládají přehrávání přes stejné music.* API jako tento panel. Destruktivní operace nejprve žádají potvrzení.',
+    automationNoDevice: 'Zatím žádné zařízení — otevřete Hudbu v klientovi',
+    automationNext: 'Další skladba',
+    automationSmartTitle: 'Chytrý playlist ze slov',
+    automationSmartHint:
+      'Popište playlist; před vytvořením si prohlédněte rozpoznaná pravidla a počet shod.',
+    automationSmartPlaceholder: 'klidné skladby na soustředění, lossless, top 25',
+    automationPreview: 'Náhled',
+    automationMatches: 'shod',
+    automationCreatePlaylist: 'Vytvořit playlist',
+    automationCreated: 'Chytrý playlist vytvořen',
+    automationHooksTitle: 'Webhook hooky',
+    automationHooksHint:
+      'Podepsané JSON POSTy při změně skladby a playlistů. Správa hooků vyžaduje přístup k hostiteli; cíle v LAN jsou povoleny.',
+    automationHookName: 'Název hooku',
+    automationSecretOnce: 'Podpisový secret (zobrazen jednou)',
+    automationTest: 'Test',
+    automationTestOk: 'Webhook doručen',
+    automationTestFailed: 'Doručení webhooku selhalo',
+    automationDeleteHook: 'Smazat hook',
+    automationHooksEmpty: 'Zatím žádné webhook hooky.',
+    automationMcpTitle: 'MCP zdroje a prompty',
+    automationMcpHint:
+      'Každá music.* procedura je MCP nástroj; tyto zdroje a prompty jsou registrované pro agenty.',
     devices: 'Zařízení',
     devicesHint:
       'Každý přihlášený klient Dockflow se objeví zde. Ovládejte jiné zařízení na dálku nebo mezi nimi přenášejte přehrávání včetně fronty a pozice.',

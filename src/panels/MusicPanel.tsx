@@ -26,6 +26,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MusicAnalysisView } from '@/components/music/music-analysis-view';
+import { MusicAutomationView } from '@/components/music/music-automation-view';
 import { MusicAutomixView } from '@/components/music/music-automix-view';
 import { MusicCreationView } from '@/components/music/music-creation-view';
 import { MusicDevicesView } from '@/components/music/music-devices-view';
@@ -169,6 +170,7 @@ export function MusicPanel() {
     | 'enrichment'
     | 'social'
     | 'devices'
+    | 'automation'
     | 'offline'
     | 'settings'
     | 'now'
@@ -1581,6 +1583,7 @@ export function MusicPanel() {
             onTransfer={transferTo}
           />
         )}
+        {view === 'automation' && <MusicAutomationView />}
         {view === 'offline' && <MusicOfflineView />}
         {view === 'settings' && (
           <MusicSettingsView
