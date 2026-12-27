@@ -4,9 +4,9 @@
  * when panels are added.
  */
 export const PANEL_CATALOGUE = [
-  { id: 'files', title: 'Files' },
+  { id: 'files', title: 'Explorer' },
   { id: 'git', title: 'Source Control' },
-  { id: 'github', title: 'GitHub' },
+  { id: 'github', title: 'Repository' },
   { id: 'editor', title: 'Code' },
   { id: 'flow', title: 'Diagram' },
   { id: 'data', title: 'Database' },

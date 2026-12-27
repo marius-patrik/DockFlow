@@ -155,7 +155,7 @@ export function GitHubBrowser({
   useToolbarContributions('github', {
     menus: {
       panel: {
-        label: 'GitHub',
+        label: 'Repository',
         items: [
           {
             id: 'github.notifications',

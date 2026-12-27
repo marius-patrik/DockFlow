@@ -124,7 +124,7 @@ export function GitHubPanel() {
       view: [
         {
           id: 'github.view',
-          label: 'GitHub view',
+          label: 'Repository view',
           submenu: [
             {
               id: 'github.view.issues',
@@ -142,7 +142,7 @@ export function GitHubPanel() {
         },
       ],
       panel: {
-        label: 'GitHub',
+        label: 'Repository',
         items: [
           {
             id: 'github.repositories',

@@ -58,9 +58,9 @@ const VIEWS: Array<{
   label: string;
   icon: typeof FolderTree;
 }> = [
-  { id: 'files', labelKey: 'files', label: 'Files', icon: FolderTree },
+  { id: 'files', labelKey: 'files', label: 'Explorer', icon: FolderTree },
   { id: 'source-control', labelKey: 'sourceControl', label: 'Source Control', icon: GitBranch },
-  { id: 'github', labelKey: 'github', label: 'GitHub', icon: Github },
+  { id: 'github', labelKey: 'github', label: 'Repository', icon: Github },
   { id: 'outline', labelKey: 'outline', label: 'Outline', icon: List },
   { id: 'search', labelKey: 'workspaceSearch', label: 'Search', icon: Search },
 ];

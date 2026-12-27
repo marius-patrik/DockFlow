@@ -837,3 +837,6 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   STEP AP214 import/export, mass properties, three.js viewport.
   `cad_designs` table (internal). Smoke `scripts/cad-smoke.ts`.
   ADR-0029. API restart required to go live.
+- 2026-12-27 Panel renames: Files -> Explorer, Git -> Source Control,
+  GitHub -> Repository (display names only, EN/CS/SK; internal ids
+  `files`/`git`/`github` unchanged; GitHub client stays separate).

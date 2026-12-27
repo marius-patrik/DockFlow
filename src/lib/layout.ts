@@ -113,7 +113,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     titleKey: 'files',
     component: lazyPanel(
       () => import('@/panels/FileExplorerPanel').then((m) => ({ default: m.FileExplorerPanel })),
-      'Loading files…',
+      'Loading Explorer…',
     ),
   },
   git: {
@@ -121,7 +121,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     titleKey: 'git',
     component: lazyPanel(
       () => import('@/panels/GitPanel').then((module) => ({ default: module.GitPanel })),
-      'Loading git…',
+      'Loading Source Control…',
     ),
   },
   github: {
@@ -129,7 +129,7 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     titleKey: 'github',
     component: lazyPanel(
       () => import('@/panels/GitHubPanel').then((m) => ({ default: m.GitHubPanel })),
-      'Loading GitHub…',
+      'Loading Repository…',
     ),
   },
   editor: {

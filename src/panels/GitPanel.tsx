@@ -229,7 +229,7 @@ export function GitPanel() {
   useToolbarContributions('git', {
     menus: {
       panel: {
-        label: 'Git',
+        label: 'Source Control',
         items: [
           {
             id: 'git.fetch',
