@@ -383,8 +383,12 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Border style var (solid/dashed) per surface class
 - [x] Menu/dialog/popover radius + shadow vars (currently shared)
 - [x] Button/input radius vars independent of `--radius`
-- [ ] Concentric-radius rule encoded: inner radius = outer −
-  inset, computed not hand-set (omnibar pill, dock buttons)
+- [x] Concentric-radius rule encoded: inner radius = outer −
+  inset, computed not hand-set (`--menu-item-radius`,
+  `--dock-button-radius` = dock radius − dock padding,
+  `--omnibar-chip-radius` = pill radius − shell spacing, all
+  floored at 0; explicit profile/editor values win;
+  `docs/plans/styling-concentric-radius.md`)
 
 ## H. Motion
 

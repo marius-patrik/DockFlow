@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Concentric corners: dock buttons and the omnibar badge/submit disc now derive their radius from the surface around them, so squarer profiles stay square all the way in',
+    surface: 'Settings → Theme',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Music settings depth: library roots with scheduled scans, track column defaults, autoplay similar when the queue ends, more rebindable shortcuts',
     surface: 'Music → Settings',
   },
