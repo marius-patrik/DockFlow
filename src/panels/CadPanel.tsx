@@ -166,6 +166,16 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
         faceIndex !== undefined
           ? resolveAppearance(design, faceIndex)
           : (findAppearance(design, appearanceId) ?? resolveAppearance(design));
+      const texture = appearance.texture?.image.startsWith('data:')
+        ? new Three.TextureLoader().load(appearance.texture.image)
+        : undefined;
+      if (texture && appearance.texture) {
+        texture.wrapS = Three.RepeatWrapping;
+        texture.wrapT = Three.RepeatWrapping;
+        texture.repeat.setScalar(appearance.texture.scale);
+        texture.rotation = (appearance.texture.rotation * Math.PI) / 180;
+        texture.center.set(0.5, 0.5);
+      }
       return new Three.MeshStandardMaterial({
         color: new Three.Color(appearance.color),
         metalness: appearance.metalness,
@@ -173,6 +183,9 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
         envMapIntensity: appearance.reflectivity,
         transparent: (appearance.opacity ?? 1) < 1,
         opacity: appearance.opacity ?? 1,
+        map: texture,
+        bumpMap: texture,
+        bumpScale: appearance.texture?.bumpScale ?? 0,
       });
     };
     if (result && result.mesh.indices.length > 0) {
@@ -180,6 +193,14 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
       geometry.setAttribute('position', new Three.Float32BufferAttribute(result.mesh.positions, 3));
       geometry.setIndex(result.mesh.indices);
       geometry.computeVertexNormals();
+      // Planar UVs (XY, 100 mm per tile) so appearance textures render.
+      const positions = result.mesh.positions;
+      const uvs = new Float32Array((positions.length / 3) * 2);
+      for (let vertex = 0; vertex < positions.length / 3; vertex++) {
+        uvs[vertex * 2] = positions[vertex * 3] / 100;
+        uvs[vertex * 2 + 1] = positions[vertex * 3 + 1] / 100;
+      }
+      geometry.setAttribute('uv', new Three.BufferAttribute(uvs, 2));
       const overrides = design.faceAppearanceIds ?? {};
       const overrideFaces = Object.keys(overrides)
         .map(Number)

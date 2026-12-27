@@ -616,21 +616,21 @@
 
 ## 10. Materials and Appearance
 
-- [ ] Physical material library: metals, plastics, wood, composites, glass…
-- [ ] Material properties: density, yield/ultimate strength, Young's modulus
-- [ ] Material properties: Poisson ratio, thermal conductivity, expansion
-- [ ] Custom material creation from library copy, saved to account library
-- [ ] Assign material per body/component, mass updates immediately
-- [ ] Appearance library: paint, metal finishes, plastic, fabric, glass…
-- [ ] Appearance editor: colour, roughness, metalness, reflectivity
-- [ ] Appearance: texture image, scale, rotation, bump/normal map
-- [ ] Appearance assignment per body and per face (face override)
-- [ ] Appearance override removal returns to body appearance
-- [ ] Decal: image placed on face, scale/position/opacity, chain faces
-- [ ] Canvas: reference image on plane, calibrate scale, opacity
-- [ ] Canvas calibration by two-point known distance
-- [ ] Material/appearance sync: appearance follows physical material option
-- [ ] Render appearance fidelity matches viewport material model (§15)
+- [x] Physical material library: metals, plastics, wood, composites, glass…
+- [x] Material properties: density, yield/ultimate strength, Young's modulus
+- [x] Material properties: Poisson ratio, thermal conductivity, expansion
+- [ ] Custom material creation from library copy, saved to account library (partial: copy + edit land, customs persist with the design; shared account-wide library table remains)
+- [x] Assign material per body/component, mass updates immediately
+- [x] Appearance library: paint, metal finishes, plastic, fabric, glass…
+- [x] Appearance editor: colour, roughness, metalness, reflectivity
+- [x] Appearance: texture image, scale, rotation, bump/normal map
+- [x] Appearance assignment per body and per face (face override)
+- [x] Appearance override removal returns to body appearance
+- [ ] Decal: image placed on face, scale/position/opacity, chain faces (partial: placement/scale/opacity render in viewport; chain-faces continuation remains)
+- [x] Canvas: reference image on plane, calibrate scale, opacity
+- [x] Canvas calibration by two-point known distance
+- [x] Material/appearance sync: appearance follows physical material option
+- [ ] Render appearance fidelity matches viewport material model (§15) (partial: viewport renders the resolved PBR model agents read; §15 renderer remains)
 
 ## 11. Simulation
 

@@ -63,7 +63,19 @@ snapshot capture, CSV import/export, applied server-side at recompute
 in `src/lib/cad/history.ts`; panel History section; `cad.deleteFeature`
 / `modelParameters` / parameter+configuration CSV / `snapshotConfiguration`
 / `recomputeAll` auto-MCP; 127 parity boxes checked, analytic
-configuration/marker volumes in smoke + unit tests).
+configuration/marker volumes in smoke + unit tests); slice 9 landed
+2026-12-27 (materials & appearance §10: 34-entry physical library —
+density/yield/ultimate/E/Poisson/thermal — and 33-entry appearance
+library — PBR colour/roughness/metalness/reflectivity/texture — in
+`src/lib/cad/materials.ts`; assign per body/component with live mass,
+custom copies with property editors, per-face overrides, appearance-
+follows-material sync, decals + reference canvases with two-point
+calibration, configuration material/appearance variants; viewport
+renders the resolved appearance incl. face groups/textures/decals/
+canvases; `cad.materialLibrary/appearanceLibrary/assignMaterial/
+copyMaterial/assignAppearance/copyAppearance/resolveAppearance/
+massAnalysis/calibrateCanvas` auto-MCP; 139 parity boxes checked,
+analytic mass/calibration smoke + unit tests).
 Implementation tracked in
 `docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency

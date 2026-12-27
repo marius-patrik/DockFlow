@@ -1454,3 +1454,20 @@ Older entries: `docs/maintenance-log-archive.md`.
   `cad.deleteFeature/modelParameters/*Csv/snapshotConfiguration/
   recomputeAll` auto-MCP. 17 parity boxes flipped (127 checked),
   analytic configuration/marker smoke volumes + unit tests 12/12.
+
+- 2026-12-27 CAD parity slice 9 (materials & appearance §10):
+  34-entry physical material library (density/yield/ultimate/E/
+  Poisson/thermal) + 33-entry PBR appearance library in
+  `src/lib/cad/materials.ts`; assign per body/component with live
+  mass (volume × density, mass-weighted centroid analysis), custom
+  copies with property editors, per-face appearance overrides with
+  removal returning to body, appearance-follows-material sync,
+  texture scale/rotation/bump, decals, reference canvases with
+  two-point calibration, configuration material/appearance variants;
+  viewport renders resolved appearance (face groups, planar-UV
+  textures, decal/canvas planes); panel Materials section;
+  `cad.materialLibrary/appearanceLibrary/assignMaterial/copyMaterial/
+  assignAppearance/copyAppearance/resolveAppearance/massAnalysis/
+  calibrateCanvas` auto-MCP. 12 parity boxes flipped (139 checked),
+  analytic mass/calibration smoke + unit tests 8/8. Partials:
+  account-wide custom library, decal chain-faces, §15 render.
