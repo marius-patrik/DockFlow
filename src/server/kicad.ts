@@ -102,6 +102,7 @@ import { kicadOutputRouter } from './kicad-output';
 import { kicadPlacementRouter } from './kicad-placement';
 import { kicadProjectLifecycleRouter } from './kicad-project-lifecycle';
 import { kicadRoutingRouter } from './kicad-routing';
+import { kicadSchematicEditorRouter } from './kicad-schematic-editor';
 import { kicadSchematicFieldsRouter } from './kicad-schematic-fields';
 import { schematicInput, schematicText, toSchematic } from './kicad-schematic-input';
 import { kicadScriptingRouter } from './kicad-scripting';
@@ -134,6 +135,7 @@ export const kicadRouter = t.router({
   routing: kicadRoutingRouter,
   zones: kicadZonesRouter,
   graphics: kicadGraphicsRouter,
+  schematicEditor: kicadSchematicEditorRouter,
   view3d: kicadView3dRouter,
   symbol: kicadSymbolRouter,
   footprint: kicadFootprintRouter,

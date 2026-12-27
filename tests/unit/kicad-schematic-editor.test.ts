@@ -60,7 +60,15 @@ function fixture(): Schematic {
       symbol({ uuid: 'c1', reference: 'C1', value: '100n', x: 25.4, y: 50.8 }),
     ],
     wires: [
-      { uuid: 'w1', points: [[25.4, 21.59], [25.4, 12.7], [50.8, 12.7], [50.8, 21.59]] },
+      {
+        uuid: 'w1',
+        points: [
+          [25.4, 21.59],
+          [25.4, 12.7],
+          [50.8, 12.7],
+          [50.8, 21.59],
+        ],
+      },
     ],
     labels: [{ uuid: 'l1', text: 'VCC', x: 25.4, y: 12.7, kind: 'global_label' }],
     junctions: [{ uuid: 'j1', x: 25.4, y: 12.7 }],
@@ -94,9 +102,9 @@ describe('schematic editor items + box select', () => {
     expect(normalizeSelectionFilter(['symbol', 'junk', 'symbol'])).toEqual(['symbol']);
     expect(normalizeSelectionFilter('symbol')).toEqual([]);
     // Reversed rect (drag right-to-left) normalises.
-    expect(
-      boxSelect(schematic, { minX: 36, minY: 36, maxX: 15, maxY: 15 }, 'contain'),
-    ).toContain('r1');
+    expect(boxSelect(schematic, { minX: 36, minY: 36, maxX: 15, maxY: 15 }, 'contain')).toContain(
+      'r1',
+    );
   });
 });
 

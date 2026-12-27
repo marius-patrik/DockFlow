@@ -47,9 +47,7 @@ const boundsOf = (points: Array<[number, number]>, pad = 0): Bounds => ({
 });
 
 export function symbolBounds(schematic: Schematic, placed: PlacedSymbol): Bounds {
-  const pins = placedPins(schematic, placed).map(
-    (pin) => [pin.x, pin.y] as [number, number],
-  );
+  const pins = placedPins(schematic, placed).map((pin) => [pin.x, pin.y] as [number, number]);
   return boundsOf([[placed.x, placed.y], ...pins], 2.54);
 }
 
@@ -104,10 +102,12 @@ export function schematicItems(schematic: Schematic): SchematicItem[] {
 export function schematicBounds(schematic: Schematic): Bounds | null {
   const items = schematicItems(schematic);
   if (items.length === 0) return null;
-  return boundsOf(items.flatMap((entry) => [
-    [entry.bounds.minX, entry.bounds.minY] as [number, number],
-    [entry.bounds.maxX, entry.bounds.maxY] as [number, number],
-  ]));
+  return boundsOf(
+    items.flatMap((entry) => [
+      [entry.bounds.minX, entry.bounds.minY] as [number, number],
+      [entry.bounds.maxX, entry.bounds.maxY] as [number, number],
+    ]),
+  );
 }
 
 /** Junk-tolerant selection filter; empty result means "all kinds". */
@@ -147,11 +147,7 @@ export function boxSelect(
     .map((entry) => entry.uuid);
 }
 
-const fold = (text: string) =>
-  text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const fold = (text: string) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export interface FindHit {
   uuid: string;
@@ -213,9 +209,7 @@ export function findInSchematic(schematic: Schematic, query: string): FindHit[] 
     const existing = best.get(key);
     if (!existing || hit.score < existing.score) best.set(key, hit);
   }
-  return [...best.values()].sort(
-    (a, b) => a.score - b.score || a.label.localeCompare(b.label),
-  );
+  return [...best.values()].sort((a, b) => a.score - b.score || a.label.localeCompare(b.label));
 }
 
 export interface ReplaceResult {
@@ -306,14 +300,12 @@ function transformSelection(
         ...placed,
         x,
         y,
-        angle: ((placed.angle + symbolAngleDelta) % 360 + 360) % 360,
+        angle: (((placed.angle + symbolAngleDelta) % 360) + 360) % 360,
         ...(mirror ? { mirror } : { mirror: undefined }),
       };
     }),
     wires: schematic.wires.map((wire) =>
-      ids.has(wire.uuid)
-        ? { ...wire, points: wire.points.map(([x, y]) => transform(x, y)) }
-        : wire,
+      ids.has(wire.uuid) ? { ...wire, points: wire.points.map(([x, y]) => transform(x, y)) } : wire,
     ),
     labels: schematic.labels.map((label) => {
       if (!ids.has(label.uuid)) return label;
@@ -342,11 +334,7 @@ export function moveSelection(
   return transformSelection(schematic, uuids, (x, y) => [x + dx, y + dy]);
 }
 
-export function rotateSelection(
-  schematic: Schematic,
-  uuids: string[],
-  degrees = 90,
-): Schematic {
+export function rotateSelection(schematic: Schematic, uuids: string[], degrees = 90): Schematic {
   const [cx, cy] = selectionCentre(schematic, uuids);
   const radians = (degrees * Math.PI) / 180;
   const cos = Math.cos(radians);
@@ -359,11 +347,7 @@ export function rotateSelection(
   );
 }
 
-export function mirrorSelection(
-  schematic: Schematic,
-  uuids: string[],
-  axis: 'x' | 'y',
-): Schematic {
+export function mirrorSelection(schematic: Schematic, uuids: string[], axis: 'x' | 'y'): Schematic {
   const [cx, cy] = selectionCentre(schematic, uuids);
   return transformSelection(
     schematic,
@@ -468,11 +452,7 @@ export function deleteSelection(schematic: Schematic, uuids: string[]): Schemati
 
 export type AlignMode = 'left' | 'centreX' | 'right' | 'top' | 'centreY' | 'bottom';
 
-export function alignSelection(
-  schematic: Schematic,
-  uuids: string[],
-  mode: AlignMode,
-): Schematic {
+export function alignSelection(schematic: Schematic, uuids: string[], mode: AlignMode): Schematic {
   const items = schematicItems(schematic).filter((entry) => uuids.includes(entry.uuid));
   if (items.length < 2) return schematic;
   const target =
@@ -582,9 +562,7 @@ export function inspectItem(schematic: Schematic, uuid: string): InspectorRow[] 
       row('inBom', 'In BOM', placed.inBom ?? true, 'boolean'),
       row('onBoard', 'On board', placed.onBoard ?? true, 'boolean'),
       row('excludeFromSim', 'Exclude from simulation', placed.excludeFromSim ?? false, 'boolean'),
-      ...(placed.fields ?? []).map((field) =>
-        row(`field:${field.name}`, field.name, field.value),
-      ),
+      ...(placed.fields ?? []).map((field) => row(`field:${field.name}`, field.name, field.value)),
     ];
   }
   const label = schematic.labels.find((entry) => entry.uuid === uuid);
@@ -663,15 +641,13 @@ export function applyInspectorEdit(
     else if (key === 'x') next.x = Number(rawValue);
     else if (key === 'y') next.y = Number(rawValue);
     else if (key === 'angle') next.angle = ((Number(rawValue) % 360) + 360) % 360;
-    else if (key === 'unit')
-      next.unit = Math.max(1, Math.min(64, Math.round(Number(rawValue))));
+    else if (key === 'unit') next.unit = Math.max(1, Math.min(64, Math.round(Number(rawValue))));
     else if (key === 'mirror')
       next.mirror = rawValue === 'x' || rawValue === 'y' ? rawValue : undefined;
     else if (key === 'dnp') next.dnp = rawValue === 'true' || undefined;
     else if (key === 'inBom') next.inBom = rawValue === 'true' ? undefined : false;
     else if (key === 'onBoard') next.onBoard = rawValue === 'true' ? undefined : false;
-    else if (key === 'excludeFromSim')
-      next.excludeFromSim = rawValue === 'true' || undefined;
+    else if (key === 'excludeFromSim') next.excludeFromSim = rawValue === 'true' || undefined;
     else if (key.startsWith('field:') && next.fields)
       next.fields = next.fields.map((field) =>
         field.name === key.slice(6) ? { ...field, value: rawValue } : field,
@@ -746,13 +722,9 @@ export function netHighlight(
         (point, index) =>
           reached.has(pointKey(point[0], point[1])) ||
           [...reached].some((key) => {
-            const [rx, ry] = key.split(',').map((part) => Number(part) / 1000) as [
-              number,
-              number,
-            ];
+            const [rx, ry] = key.split(',').map((part) => Number(part) / 1000) as [number, number];
             return (
-              index > 0 &&
-              onSegment(rx, ry, wire.points[index - 1] as [number, number], point)
+              index > 0 && onSegment(rx, ry, wire.points[index - 1] as [number, number], point)
             );
           }),
       );
@@ -770,8 +742,7 @@ export function netHighlight(
         wireUuids.has(wire.uuid) &&
         wire.points.some(
           (point, index) =>
-            index > 0 &&
-            onSegment(x, y, wire.points[index - 1] as [number, number], point),
+            index > 0 && onSegment(x, y, wire.points[index - 1] as [number, number], point),
         ),
     );
   const labelUuids = schematic.labels
@@ -786,8 +757,7 @@ export function netHighlight(
   const netName =
     schematic.labels.find((label) => labelUuids.includes(label.uuid))?.text ??
     ('netName' in seed ? seed.netName : null);
-  if (wireUuids.size === 0 && labelUuids.length === 0 && symbolUuids.length === 0)
-    return empty;
+  if (wireUuids.size === 0 && labelUuids.length === 0 && symbolUuids.length === 0) return empty;
   return {
     netName,
     symbolUuids,
@@ -850,9 +820,7 @@ export function zoomPreset(
     };
   }
   if (preset === 'fitSelection' && selectionUuids.length > 0) {
-    const items = schematicItems(schematic).filter((entry) =>
-      selectionUuids.includes(entry.uuid),
-    );
+    const items = schematicItems(schematic).filter((entry) => selectionUuids.includes(entry.uuid));
     if (items.length > 0)
       return fitView(
         boundsOf(
