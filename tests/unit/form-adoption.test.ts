@@ -1,4 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { validateRequiredText } from '../../src/lib/form-errors/validate-required-text';
 import { validateConnectionDraft } from '../../src/components/database/validate-connection-draft';
 import { validateCreateTableDraft } from '../../src/components/database/validate-create-table-draft';
 import { validateHostDraft } from '../../src/lib/validate-host-draft';
@@ -149,9 +152,8 @@ describe('UX phase 46 form-error adoption wave 4 wiring', () => {
     expect(source).toContain('document-new-comment');
     expect(source).toContain('<FormErrorSummary errors={commentErrors} />');
     expect(source).not.toContain('disabled={!draft.trim()}');
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { validateRequiredText } from '../../src/lib/form-errors/validate-required-text';
+  });
+});
 
 const readSource = (path: string) => readFileSync(join(import.meta.dir, '../..', path), 'utf8');
 
@@ -200,5 +202,31 @@ describe('form-error adoption wave 3 wiring (phase 45)', () => {
     expect(source).toContain('<FormErrorSummary');
     expect(source).not.toContain('disabled={!title.trim()');
     expect(source).not.toContain('aria-label="Pull request title"');
+  });
+});
+
+describe('UX phase 51 form-error adoption wave 9 wiring', () => {
+  test('untitled save-as explains blank on Enter and click alike', () => {
+    const source = readSource('src/panels/EditorPanel.tsx');
+    expect(source).toContain('untitled-path-error');
+    expect(source).toContain('<FormErrorSummary errors={saveAsErrors} />');
+    expect(source).toContain("if (event.key === 'Enter') submitSaveAs();");
+    expect(source).not.toContain('disabled={!saveAsPath.trim()');
+  });
+
+  test('diagram rename explains blank without clicking a disabled button', () => {
+    const source = readSource('src/panels/FlowPanel.tsx');
+    expect(source).toContain('diagram-name-error');
+    expect(source).toContain('<FormErrorSummary errors={renameErrors} />');
+    expect(source).not.toContain("getElementById('diagram-rename-save')?.click()");
+    expect(source).not.toContain('disabled={!renameValue.trim()}');
+  });
+
+  test('image preset group labels the name and explains blank', () => {
+    const source = readSource('src/components/image/PresetsSection.tsx');
+    expect(source).toContain('image-preset-group-name-error');
+    expect(source).toContain('<FormErrorSummary errors={groupErrors} />');
+    expect(source).toContain('htmlFor="image-preset-group-name"');
+    expect(source).not.toContain('disabled={!groupName.trim()}');
   });
 });
