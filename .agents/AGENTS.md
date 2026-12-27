@@ -427,8 +427,9 @@ reference/history load just-in-time). Update it same-change.
   runs `dev`), `main` = promotion only (PR dev -> main); NO other
   merges/commits to `main`. Worktrees branch off `dev`, merge into
   `dev`. ALL merges via GitHub PRs; `dev`+`main` protected (PR-merge
-  only, no direct/force push/deletion, admins incl.). Every commit
-  pushed at once (`bun scripts/github-push.ts`); queue prepares PR.
+  only, no direct/force push/deletion, admins incl.; `main` requires
+  green CI `Verify`, strict). Every commit pushed at once
+  (`bun scripts/github-push.ts`); queue prepares PR.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/
