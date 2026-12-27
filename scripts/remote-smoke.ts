@@ -23,7 +23,7 @@ for (const name of [
   'tailscaleFunnel',
   'tailscalePing',
   'tailscaleSetExitNode',
-  'peerToSshHost',
+  'peerToSshHost','tailscaleNetcheck','tailscaleWhois','taildropSend','taildropWaiting','taildropReceive',
 ]) {
   checks.push([`procedure ${name}`, procedures.includes(name)]);
 }

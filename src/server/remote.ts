@@ -1,21 +1,23 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { sshHosts } from '../db/schema';
+import { keyExpiryState, parseNetcheck } from '../lib/tailscale/parse-netcheck';
 import {
   parseServeStatus,
   parseTailscaleStatus,
   tailscaleShareUrl,
 } from '../lib/tailscale/parse-tailscale-status';
+import { parseTaildropWaiting, parseWhois } from '../lib/tailscale/parse-whois';
 import { EMPTY_TAILSCALE_STATUS, type TailscaleStatus } from '../lib/tailscale-types';
 import { decryptPassword } from './db-drivers/decrypt-password';
 import { encryptPassword } from './db-drivers/encrypt-password';
 import { hostProcedure, requireDb, t } from './procedure';
 import { installManagedTailscale } from './tailscale/install';
 import { findTailscaleBinary, tailscaleUserDir } from './tailscale/paths';
-import { runTailscaleCli, startTailscaleLogin } from './tailscale/run-cli';
+import { daemonInfo, runTailscaleCli, startTailscaleLogin } from './tailscale/run-cli';
 
 /**
  * Remote: managed Tailscale client + peer→SSH-host bridge
@@ -84,8 +86,15 @@ async function status(userId: string): Promise<TailscaleStatus> {
     // Older CLIs: serve status unavailable, flags stay false.
   }
   const config = await readConfig(userId);
+  const daemon = daemonInfo(userId);
+  const expiry = keyExpiryState(parsed.keyExpiry);
   return {
     ...parsed,
+    daemonRestarts: daemon.restarts,
+    daemonUptimeMs: daemon.uptimeMs,
+    socks5: binary.mode === 'managed' ? daemon.socks5 : null,
+    keyExpiryState: expiry.state,
+    keyExpiryDaysLeft: expiry.daysLeft,
     mode: binary.mode,
     version: versionText,
     serveEnabled: serve.serve,
@@ -294,6 +303,86 @@ export const remoteRouter = t.router({
       if (result.exitCode !== 0) throw cliError(result);
       return status(ctx.session.user.id);
     }),
+  tailscaleNetcheck: hostProcedure.mutation(async ({ ctx }) => {
+    const result = await runTailscaleCli(ctx.session.user.id, ['netcheck'], 60_000);
+    return { ok: result.exitCode === 0, report: parseNetcheck(result.stdout || result.stderr) };
+  }),
+  tailscaleWhois: hostProcedure
+    .input(
+      z.object({
+        target: z
+          .string()
+          .min(1)
+          .max(255)
+          .regex(/^[A-Za-z0-9._:-]+$/),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const result = await runTailscaleCli(
+        ctx.session.user.id,
+        ['whois', '--json', input.target],
+        30_000,
+      );
+      if (result.exitCode !== 0) throw cliError(result);
+      return parseWhois(result.stdout);
+    }),
+  taildropSend: hostProcedure
+    .input(
+      z.object({
+        target: z
+          .string()
+          .min(1)
+          .max(255)
+          .regex(/^[A-Za-z0-9._:-]+$/),
+        name: z
+          .string()
+          .min(1)
+          .max(200)
+          .regex(/^[^/\\]+$/),
+        contentBase64: z.string().max(14_000_000),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+      const dir = path.join(tailscaleUserDir(userId), 'taildrop-out');
+      await mkdir(dir, { recursive: true, mode: 0o700 });
+      const file = path.join(dir, input.name);
+      await writeFile(file, Buffer.from(input.contentBase64, 'base64'), { mode: 0o600 });
+      const result = await runTailscaleCli(
+        userId,
+        ['file', 'cp', file, `${input.target}:`],
+        120_000,
+      );
+      if (result.exitCode !== 0) throw cliError(result);
+      return { ok: true, name: input.name };
+    }),
+  taildropWaiting: hostProcedure.query(async ({ ctx }) => {
+    const result = await runTailscaleCli(
+      ctx.session.user.id,
+      ['file', 'get', '--wait=false', '--verbose', tailscaleUserDir(ctx.session.user.id)],
+      30_000,
+    );
+    return {
+      files: parseTaildropWaiting(result.stdout || result.stderr),
+      output: (result.stdout || result.stderr).trim().slice(0, 2000),
+    };
+  }),
+  taildropReceive: hostProcedure.mutation(async ({ ctx }) => {
+    const userId = ctx.session.user.id;
+    const dir = path.join(tailscaleUserDir(userId), 'taildrop-in');
+    await mkdir(dir, { recursive: true, mode: 0o700 });
+    const before = new Set(await readdir(dir).catch(() => []));
+    const result = await runTailscaleCli(userId, ['file', 'get', dir], 60_000);
+    const received = [];
+    for (const name of await readdir(dir).catch(() => [])) {
+      if (!before.has(name)) received.push({ name, size: (await stat(path.join(dir, name))).size });
+    }
+    return {
+      ok: result.exitCode === 0,
+      received,
+      output: (result.stdout || result.stderr).trim().slice(0, 2000),
+    };
+  }),
   peerToSshHost: hostProcedure
     .input(
       z.object({
