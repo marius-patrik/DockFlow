@@ -26,6 +26,7 @@ import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { GeometryNodesProperties } from '@/components/blender/GeometryNodesProperties';
 import { GreasePencilProperties } from '@/components/blender/GreasePencilProperties';
+import { RenderProperties } from '@/components/blender/RenderProperties';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MaterialProperties } from '@/components/blender/MaterialProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
@@ -211,6 +212,7 @@ export function BlenderPanel() {
   const armatureOperator = useMutation(trpc.blender.armatureOperator.mutationOptions());
   const animationOperator = useMutation(trpc.blender.animationOperator.mutationOptions());
   const greasePencilOperator = useMutation(trpc.blender.greasePencilOperator.mutationOptions());
+  const renderOperator = useMutation(trpc.blender.renderOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1435,6 +1437,29 @@ export function BlenderPanel() {
                       ? { onionSkinning: options.onionSkinning as never }
                       : {}),
                     ...(options?.brushSettings ? { brushSettings: options.brushSettings } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <RenderProperties
+              document={document}
+              onOperator={(operator, options) =>
+                void runOperator(() =>
+                  renderOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.frame !== undefined ? { frame: options.frame } : {}),
+                    ...(options?.viewLayerId ? { viewLayerId: options.viewLayerId } : {}),
+                    ...(options?.pass ? { pass: options.pass } : {}),
+                    ...(options?.nodeId ? { nodeId: options.nodeId } : {}),
+                    ...(options?.nodeType ? { nodeType: options.nodeType } : {}),
+                    ...(options?.amount !== undefined ? { amount: options.amount } : {}),
+                    ...(options?.settings ? { settings: options.settings } : {}),
                   }),
                 )
               }
