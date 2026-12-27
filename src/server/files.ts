@@ -6,6 +6,7 @@ import { TRPCError } from '@trpc/server';
 import { rgPath } from '@vscode/ripgrep';
 import { z } from 'zod';
 import { applyReplacement } from '../lib/workspace-search/apply-replacement';
+import { applyReplacementOnLine } from '../lib/workspace-search/apply-replacement-on-line';
 import { parseGlobList } from '../lib/workspace-search/parse-glob-list';
 import type { WorkspaceSearchOptions } from '../lib/workspace-search/search-options';
 import { activeRepoRoot } from './active-repo';
@@ -617,6 +618,10 @@ export const filesRouter = t.router({
         options: searchOptionsInput.optional(),
         paths: z.array(pathInput).max(500).optional(),
         dryRun: z.boolean().optional(),
+        /** Replace only on this line of this file (replace-single). */
+        single: z
+          .object({ path: pathInput, line: z.number().int().min(1).max(1_000_000) })
+          .optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -634,7 +639,7 @@ export const filesRouter = t.router({
         });
       }
       const host = await effectiveHost(ctx.session.user.id);
-      let candidatePaths = input.paths;
+      let candidatePaths = input.single ? [input.single.path] : input.paths;
       if (!candidatePaths) {
         const found =
           host.kind === 'ssh'
@@ -677,7 +682,15 @@ export const filesRouter = t.router({
               await writeFile(resolved.abs, encodeFileContent(next, encoding));
             };
           }
-          const replaced = applyReplacement(content, input.query, input.replacement, options);
+          const replaced = input.single
+            ? applyReplacementOnLine(
+                content,
+                input.single.line,
+                input.query,
+                input.replacement,
+                options,
+              )
+            : applyReplacement(content, input.query, input.replacement, options);
           if (replaced.count === 0) continue;
           if (!input.dryRun) await writeBack(replaced.content);
           files.push({ path: rel, count: replaced.count });
