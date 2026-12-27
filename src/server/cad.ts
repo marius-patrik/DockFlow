@@ -13,6 +13,17 @@ import {
   parametersToCsv,
   snapshotConfiguration,
 } from '../lib/cad/history';
+import {
+  APPEARANCE_LIBRARY,
+  calibrateCanvas,
+  copyAppearanceToCustom,
+  copyMaterialToCustom,
+  findAppearance,
+  findMaterial,
+  massAnalysis,
+  PHYSICAL_MATERIAL_LIBRARY,
+  resolveAppearance,
+} from '../lib/cad/materials';
 import { resolveDesignParameters } from '../lib/cad/resolve-design-parameters';
 import {
   nestFlatPattern,
@@ -449,6 +460,186 @@ export const cadRouter = t.router({
         dataBase64: input.dataBase64,
       });
       return { name: input.name, ...result };
+    }),
+  /** Physical material library (§10): density/strength/modulus/thermal. */
+  materialLibrary: protectedProcedure.query(async () => PHYSICAL_MATERIAL_LIBRARY),
+  /** Appearance library (§10): PBR colour/roughness/metalness/texture. */
+  appearanceLibrary: protectedProcedure.query(async () => APPEARANCE_LIBRARY),
+  /** Assign a physical material to the body or one component instance. */
+  assignMaterial: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        materialId: z.string().min(1).max(100),
+        instanceId: z.string().min(1).max(100).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const document = input.document as CadDesign;
+      if (!findMaterial(document, input.materialId)) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: `unknown CAD material ${input.materialId}`,
+        });
+      }
+      return {
+        document: input.instanceId
+          ? {
+              ...document,
+              componentMaterialIds: {
+                ...document.componentMaterialIds,
+                [input.instanceId]: input.materialId,
+              },
+            }
+          : { ...document, bodyMaterialId: input.materialId },
+      };
+    }),
+  /** Copy a library material into the design as an editable custom. */
+  copyMaterial: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        materialId: z.string().min(1).max(100),
+        newId: z.string().min(1).max(100),
+        name: z.string().trim().min(1).max(200).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      try {
+        return {
+          document: copyMaterialToCustom(
+            input.document as CadDesign,
+            input.materialId,
+            input.newId,
+            input.name,
+          ),
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'material copy failed',
+        });
+      }
+    }),
+  /** Assign an appearance to the body, or override one face; clearing
+   * a face override returns that face to the body appearance. */
+  assignAppearance: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        appearanceId: z.string().min(1).max(100).optional(),
+        faceIndex: z.number().int().min(0).max(10_000_000).optional(),
+        clearFace: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const document = input.document as CadDesign;
+      if (input.clearFace && input.faceIndex !== undefined) {
+        const faceAppearanceIds = { ...document.faceAppearanceIds };
+        delete faceAppearanceIds[String(input.faceIndex)];
+        return { document: { ...document, faceAppearanceIds } };
+      }
+      if (!input.appearanceId || !findAppearance(document, input.appearanceId)) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: `unknown CAD appearance ${input.appearanceId ?? ''}`,
+        });
+      }
+      return {
+        document:
+          input.faceIndex !== undefined
+            ? {
+                ...document,
+                faceAppearanceIds: {
+                  ...document.faceAppearanceIds,
+                  [String(input.faceIndex)]: input.appearanceId,
+                },
+              }
+            : {
+                ...document,
+                bodyAppearanceId: input.appearanceId,
+                appearanceFollowsMaterial: false,
+              },
+      };
+    }),
+  copyAppearance: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        appearanceId: z.string().min(1).max(100),
+        newId: z.string().min(1).max(100),
+        name: z.string().trim().min(1).max(200).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => ({
+      document: copyAppearanceToCustom(
+        input.document as CadDesign,
+        input.appearanceId,
+        input.newId,
+        input.name,
+      ),
+    })),
+  /** Effective appearance for the body or a face (override → synced
+   * material appearance → body appearance), as the viewport renders. */
+  resolveAppearance: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        faceIndex: z.number().int().min(0).max(10_000_000).optional(),
+      }),
+    )
+    .query(async ({ input }) => resolveAppearance(input.document as CadDesign, input.faceIndex)),
+  /** Mass per entry + total + mass-weighted centroid (§10). */
+  massAnalysis: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        entries: z
+          .array(
+            z.object({
+              id: z.string().min(1).max(100),
+              volumeMm3: num,
+              centroid: z.tuple([num, num, num]).optional(),
+              materialId: z.string().min(1).max(100).optional(),
+            }),
+          )
+          .max(1000),
+      }),
+    )
+    .query(async ({ input }) => massAnalysis(input.document as CadDesign, input.entries)),
+  /** Two-point canvas calibration (§10). */
+  calibrateCanvas: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        canvasId: z.string().min(1).max(100),
+        from: num,
+        to: num,
+        distanceMm: num.positive(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const document = input.document as CadDesign;
+      const canvas = (document.canvases ?? []).find((entry) => entry.id === input.canvasId);
+      if (!canvas) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: `unknown canvas ${input.canvasId}` });
+      }
+      try {
+        const calibrated = calibrateCanvas(canvas, input.from, input.to, input.distanceMm);
+        return {
+          document: {
+            ...document,
+            canvases: (document.canvases ?? []).map((entry) =>
+              entry.id === input.canvasId ? calibrated : entry,
+            ),
+          },
+        };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'canvas calibration failed',
+        });
+      }
     }),
   sheetMetalRules: protectedProcedure.query(async () => SHEET_METAL_RULE_LIBRARY),
   sheetMetalFlatPattern: protectedProcedure

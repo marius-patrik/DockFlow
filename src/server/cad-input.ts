@@ -564,11 +564,95 @@ export const designInput = z
           parameterValues: z.record(z.string().max(100), num).optional(),
           suppressedFeatureIds: z.array(featureId).max(1000).optional(),
           componentChoices: z.record(featureId, featureId).optional(),
+          materialId: featureId.optional(),
+          appearanceId: featureId.optional(),
         }),
       )
       .max(200)
       .optional(),
     activeConfigurationId: featureId.optional(),
+    customMaterials: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          category: z.string().trim().min(1).max(100),
+          density: num.positive(),
+          yieldStrength: num.min(0),
+          ultimateStrength: num.min(0),
+          youngsModulus: num.positive(),
+          poissonRatio: num.min(0).max(0.5),
+          thermalConductivity: num.min(0),
+          thermalExpansion: num,
+          specificHeat: num.positive().optional(),
+          appearanceId: featureId.optional(),
+          custom: z.boolean().optional(),
+        }),
+      )
+      .max(200)
+      .optional(),
+    customAppearances: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          category: z.string().trim().min(1).max(100),
+          color: z.string().regex(/^#[0-9a-fA-F]{6}$/),
+          roughness: num.min(0).max(1),
+          metalness: num.min(0).max(1),
+          reflectivity: num.min(0).max(1),
+          opacity: num.min(0).max(1).optional(),
+          texture: z
+            .object({
+              image: z.string().min(1).max(2_000_000),
+              scale: num.positive(),
+              rotation: num,
+              bumpScale: num.min(0).max(2).optional(),
+            })
+            .optional(),
+          custom: z.boolean().optional(),
+        }),
+      )
+      .max(200)
+      .optional(),
+    bodyMaterialId: featureId.optional(),
+    componentMaterialIds: z.record(featureId, featureId).optional(),
+    bodyAppearanceId: featureId.optional(),
+    faceAppearanceIds: z.record(z.string().max(20), featureId).optional(),
+    appearanceFollowsMaterial: z.boolean().optional(),
+    decals: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          image: z.string().min(1).max(2_000_000),
+          faceIndex: z.number().int().min(0).max(10_000_000).optional(),
+          position: z.tuple([num, num, num]),
+          normal: z.tuple([num, num, num]),
+          scale: num.positive(),
+          rotation: num,
+          opacity: num.min(0).max(1),
+          chainFaces: z.boolean().optional(),
+        }),
+      )
+      .max(100)
+      .optional(),
+    canvases: z
+      .array(
+        z.object({
+          id: featureId,
+          name: featureName,
+          image: z.string().min(1).max(2_000_000),
+          plane: z.enum(['XY', 'XZ', 'YZ']),
+          origin: z.tuple([num, num, num]),
+          width: num.positive(),
+          opacity: num.min(0).max(1),
+          visible: z.boolean().optional(),
+          calibration: z.object({ from: num, to: num, distanceMm: num.positive() }).optional(),
+        }),
+      )
+      .max(50)
+      .optional(),
     modelParameterNames: z.record(z.string().max(200), z.string().trim().max(100)).optional(),
     features: z.array(featureInput).max(1000),
   })
