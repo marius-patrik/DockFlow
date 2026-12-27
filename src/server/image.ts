@@ -100,6 +100,13 @@ import {
 } from '../lib/image-engine';
 import { searchFilters } from '../lib/image-filter-catalogue';
 import {
+  clipboardProfileDecision,
+  ILLUSTRATOR_PASTE_OPTIONS,
+  importSummary,
+  scannerStatus,
+  searchImportSources,
+} from '../lib/image-import';
+import {
   pluginLifecycle,
   SCRIPT_API_AREAS,
   scriptApiSummary,
@@ -220,6 +227,16 @@ import {
   picturePackage,
   playAction,
 } from './image-automation';
+import {
+  importFromUrl,
+  importProbe,
+  loadFilesIntoStack,
+  pasteClipboard,
+  placeIntoDocument,
+  replacePlacedContents,
+  verifyImportWorkflows,
+  videoFramesToLayers,
+} from './image-import';
 import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
 import {
   deleteCollaborationState,
@@ -6073,6 +6090,249 @@ export const imageRouter = t.router({
         `Plugin ${input.op}`,
       );
       return { doc, log, plugins: normalizeAutomationState(doc.automation).plugins };
+    }),
+  // --- Slice 23: import workflows (§38) ---
+  importCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      sources: searchImportSources(input?.query ?? ''),
+      summary: importSummary(),
+      illustratorPasteOptions: ILLUSTRATOR_PASTE_OPTIONS,
+      scanner: scannerStatus(),
+    })),
+  verifyImport: protectedProcedure.query(() => verifyImportWorkflows()),
+  importProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(async ({ input }) => {
+      try {
+        return await importProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  placeImage: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        name: z.string().min(1).max(200),
+        dataBase64: b64,
+        linked: z.boolean().optional(),
+        sourceRef: z.string().max(1000).optional(),
+        transform: z
+          .object({
+            scalePercent: z.number().min(0.1).max(6400).optional(),
+            width: z.number().min(1).max(65536).optional(),
+            height: z.number().min(1).max(65536).optional(),
+            rotation: z.number().min(-3600).max(3600).optional(),
+            anchor: z
+              .enum([
+                'top-left',
+                'top',
+                'top-right',
+                'left',
+                'centre',
+                'right',
+                'bottom-left',
+                'bottom',
+                'bottom-right',
+              ])
+              .optional(),
+            x: z.number().min(-65536).max(65536).optional(),
+            y: z.number().min(-65536).max(65536).optional(),
+            fit: z.boolean().optional(),
+          })
+          .optional(),
+        rasterise: z
+          .object({
+            page: z.number().int().min(1).max(10000).optional(),
+            dpi: z.number().min(9).max(2400).optional(),
+            antiAlias: z.boolean().optional(),
+            cropBox: z.enum(['media', 'crop', 'trim', 'bleed', 'art']).optional(),
+          })
+          .optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await mutate(
+          ctx.session.user.id,
+          input.id,
+          async (doc) => {
+            await placeIntoDocument(doc, {
+              name: input.name,
+              buffer: Buffer.from(input.dataBase64, 'base64'),
+              linked: input.linked,
+              sourceRef: input.sourceRef,
+              transform: input.transform,
+              rasterise: input.rasterise,
+            });
+            return doc;
+          },
+          input.linked ? 'Place Linked' : 'Place Embedded',
+        );
+      } catch (e) {
+        if (e instanceof TRPCError) throw e;
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  replacePlacedContents: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        layerId: z.string(),
+        name: z.string().min(1).max(200),
+        dataBase64: b64,
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await mutate(
+          ctx.session.user.id,
+          input.id,
+          async (doc) => {
+            await replacePlacedContents(
+              doc,
+              input.layerId,
+              input.name,
+              Buffer.from(input.dataBase64, 'base64'),
+            );
+            return doc;
+          },
+          'Replace Contents',
+        );
+      } catch (e) {
+        if (e instanceof TRPCError) throw e;
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  loadIntoStack: protectedProcedure
+    .input(
+      z.object({
+        files: z
+          .array(z.object({ name: z.string().min(1).max(200), dataBase64: b64 }))
+          .min(1)
+          .max(100),
+        sortByName: z.boolean().optional(),
+        smart: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const doc = await loadFilesIntoStack(
+          input.files.map((f) => ({
+            name: f.name,
+            buffer: Buffer.from(f.dataBase64, 'base64'),
+          })),
+          { sortByName: input.sortByName, smart: input.smart },
+        );
+        return store(ctx.session.user.id, doc);
+      } catch (e) {
+        if (e instanceof TRPCError) throw e;
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  pasteClipboardImage: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        dataBase64: b64,
+        policy: z.enum(['ask', 'assume-working', 'convert', 'discard']).optional(),
+        embeddedProfile: z.string().max(200).nullable().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const existing = await load(ctx.session.user.id, input.id);
+      const decision = clipboardProfileDecision(
+        input.policy ?? 'ask',
+        input.embeddedProfile ?? null,
+        String(existing.profile ?? 'sRGB'),
+      );
+      if (decision.action === 'needs-dialog') return { decision, doc: existing };
+      try {
+        let result: Awaited<ReturnType<typeof pasteClipboard>> | undefined;
+        const doc = await mutate(
+          ctx.session.user.id,
+          input.id,
+          async (d) => {
+            result = await pasteClipboard(
+              d,
+              Buffer.from(input.dataBase64, 'base64'),
+              input.policy ?? 'ask',
+              input.embeddedProfile ?? null,
+            );
+            return d;
+          },
+          'Paste',
+        );
+        return { decision: result?.decision ?? decision, doc };
+      } catch (e) {
+        if (e instanceof TRPCError) throw e;
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  importImageFromUrl: protectedProcedure
+    .input(
+      z.object({
+        id: z.string().optional(),
+        url: z.string().min(1).max(4000),
+        linked: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const { name, buffer } = await importFromUrl(input.url);
+        if (!input.id) return store(ctx.session.user.id, await importImage(name, buffer));
+        return await mutate(
+          ctx.session.user.id,
+          input.id,
+          async (doc) => {
+            await placeIntoDocument(doc, {
+              name,
+              buffer,
+              linked: input.linked,
+              sourceRef: input.url,
+            });
+            return doc;
+          },
+          'Import from URL',
+        );
+      } catch (e) {
+        if (e instanceof TRPCError) throw e;
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  videoFramesToLayers: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        name: z.string().min(1).max(200),
+        dataBase64: b64,
+        fps: z.number().min(0.1).max(60).optional(),
+        count: z.number().int().min(1).max(200).optional(),
+        start: z.number().min(0).max(86400).optional(),
+        end: z.number().min(0).max(86400).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        return await mutate(
+          ctx.session.user.id,
+          input.id,
+          async (doc) => {
+            await videoFramesToLayers(doc, input.name, Buffer.from(input.dataBase64, 'base64'), {
+              fps: input.fps,
+              count: input.count,
+              start: input.start,
+              end: input.end,
+            });
+            return doc;
+          },
+          'Video Frames to Layers',
+        );
+      } catch (e) {
+        if (e instanceof TRPCError) throw e;
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
     }),
   verifyMatrices: protectedProcedure
     .input(
