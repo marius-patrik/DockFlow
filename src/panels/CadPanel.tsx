@@ -9,18 +9,63 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import {
+  type CadConstraint,
   type CadDesign,
+  type CadPointRef,
   type CadRecomputeResult,
   type CadSketchEntity,
+  type CadSolveResult,
+  constraintEntityIndexes,
   defaultCadDesign,
 } from '@/lib/cad-types';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
-/** CAD editor panel (Fusion parity slice 1): sketch + extrude feature
- * program, OCCT kernel recompute server-side, three.js viewport, STEP
- * import/export. Tools live in the global toolbar; browser tree +
- * sketch are the panel's own sidebar (content). */
+/** CAD editor panel (Fusion parity slices 1-2): sketch + extrude feature
+ * program, constraint solver + OCCT kernel server-side, three.js
+ * viewport, STEP import/export. Tools live in the global toolbar;
+ * browser tree + sketch + constraints are the panel's own sidebar. */
+
+let constraintCounter = 100;
+function nextConstraintId() {
+  constraintCounter += 1;
+  return `c${constraintCounter}`;
+}
+
+/** Dimension entry with inline units: 25, 25mm, 1in, 1/2in, 2.5cm. */
+function parseDimensionInput(text: string): number | null {
+  const match = text.trim().match(/^(-?[\d.]+(?:\/[\d.]+)?)\s*(mm|cm|in|")?$/i);
+  if (!match) return null;
+  const [numerator, denominator] = match[1].split('/').map(Number);
+  const value = denominator ? numerator / denominator : numerator;
+  if (!Number.isFinite(value)) return null;
+  const unit = (match[2] ?? 'mm').toLowerCase();
+  return value * (unit === 'cm' ? 10 : unit === 'mm' ? 1 : 25.4);
+}
+
+const CONSTRAINT_GLYPHS: Record<CadConstraint['kind'], string> = {
+  coincident: '≡',
+  pointOnObject: '∈',
+  collinear: '∥≡',
+  concentric: '◎',
+  midpoint: '▽',
+  tangent: '⌒',
+  equal: '=',
+  parallel: '∥',
+  perpendicular: '⊥',
+  horizontal: '─',
+  vertical: '│',
+  fix: '⚓',
+  symmetry: '⇋',
+  distance: '↔',
+  distanceX: '↔x',
+  distanceY: '↔y',
+  length: '↔',
+  radius: 'R',
+  diameter: '⌀',
+  angle: '∠',
+  pointLineDistance: '↕',
+};
 
 function CadViewport({ result }: { result: CadRecomputeResult | null }) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -109,6 +154,9 @@ export function CadPanel() {
   const [result, setResult] = useState<CadRecomputeResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [draftPoints, setDraftPoints] = useState<Array<[number, number]>>([]);
+  const [selectedEntities, setSelectedEntities] = useState<number[]>([]);
+  const [solveResult, setSolveResult] = useState<CadSolveResult | null>(null);
+  const dragRef = useRef<CadPointRef | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const baseUpdatedAt = useRef<string | undefined>(undefined);
   const saveTimer = useRef<number | null>(null);
@@ -120,6 +168,7 @@ export function CadPanel() {
   const recompute = useMutation(trpc.cad.recompute.mutationOptions());
   const exportStep = useMutation(trpc.cad.exportStep.mutationOptions());
   const importStep = useMutation(trpc.cad.importStep.mutationOptions());
+  const solveSketch = useMutation(trpc.cad.solveSketch.mutationOptions());
 
   const runRecompute = useCallback(
     async (doc: CadDesign) => {
@@ -175,28 +224,53 @@ export function CadPanel() {
   const sketch = design.features.find((f) => f.kind === 'sketch');
   const extrude = design.features.find((f) => f.kind === 'extrude');
 
-  const setSketchEntities = (entities: CadSketchEntity[]) => {
+  const sketchConstraints: CadConstraint[] =
+    sketch?.kind === 'sketch' ? (sketch.constraints ?? []) : [];
+
+  /** Solve on the server, then apply solved entities + diagnostics. */
+  const applySketch = async (
+    entities: CadSketchEntity[],
+    constraints: CadConstraint[],
+    drag?: { point: CadPointRef; x: number; y: number },
+  ) => {
     if (!sketch) return;
-    applyDesign({
-      ...design,
-      features: design.features.map((f) =>
-        f.id === sketch.id && f.kind === 'sketch' ? { ...f, entities } : f,
-      ),
-    });
+    try {
+      const solved = await solveSketch.mutateAsync({ entities, constraints, drag });
+      setSolveResult(solved);
+      applyDesign({
+        ...design,
+        features: design.features.map((f) =>
+          f.id === sketch.id && f.kind === 'sketch'
+            ? { ...f, entities: solved.entities, constraints }
+            : f,
+        ),
+      });
+      if (!solved.solved) {
+        setError(`Conflicting constraints: ${solved.conflictingConstraintIds.join(', ')}`);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Sketch solve failed');
+    }
+  };
+
+  const setSketchEntities = (entities: CadSketchEntity[], constraints: CadConstraint[] = []) => {
+    setSelectedEntities([]);
+    void applySketch(entities, constraints);
   };
 
   const addRectangle = () => {
-    const w = 50;
-    const h = 30;
-    setSketchEntities([
-      { type: 'line', x1: -w / 2, y1: -h / 2, x2: w / 2, y2: -h / 2 },
-      { type: 'line', x1: w / 2, y1: -h / 2, x2: w / 2, y2: h / 2 },
-      { type: 'line', x1: w / 2, y1: h / 2, x2: -w / 2, y2: h / 2 },
-      { type: 'line', x1: -w / 2, y1: h / 2, x2: -w / 2, y2: -h / 2 },
-    ]);
+    const preset = defaultCadDesign().features[0];
+    if (preset.kind === 'sketch') setSketchEntities(preset.entities, preset.constraints ?? []);
   };
 
-  const addCircle = () => setSketchEntities([{ type: 'circle', cx: 0, cy: 0, r: 20 }]);
+  const addCircle = () =>
+    setSketchEntities(
+      [{ type: 'circle', cx: 0, cy: 0, r: 20 }],
+      [
+        { id: nextConstraintId(), kind: 'fix', point: { entity: 0, point: 'center' }, x: 0, y: 0 },
+        { id: nextConstraintId(), kind: 'diameter', entity: 0, value: 40 },
+      ],
+    );
 
   const closeDraft = () => {
     if (draftPoints.length < 3) return;
@@ -204,8 +278,40 @@ export function CadPanel() {
       const [x2, y2] = draftPoints[(i + 1) % draftPoints.length];
       return { type: 'line', x1, y1, x2, y2 };
     });
+    // Constraint inference: coincident corners, near-axis lines snap H/V.
+    const inferred: CadConstraint[] = entities.flatMap((entity, i) => {
+      const list: CadConstraint[] = [
+        {
+          id: nextConstraintId(),
+          kind: 'coincident',
+          a: { entity: i, point: 'end' },
+          b: { entity: (i + 1) % entities.length, point: 'start' },
+        },
+      ];
+      if (entity.type === 'line') {
+        if (Math.abs(entity.y2 - entity.y1) <= 1 && Math.abs(entity.x2 - entity.x1) > 5) {
+          list.push({ id: nextConstraintId(), kind: 'horizontal', entity: i });
+        } else if (Math.abs(entity.x2 - entity.x1) <= 1 && Math.abs(entity.y2 - entity.y1) > 5) {
+          list.push({ id: nextConstraintId(), kind: 'vertical', entity: i });
+        }
+      }
+      return list;
+    });
     setDraftPoints([]);
-    setSketchEntities(entities);
+    setSketchEntities(entities, inferred);
+  };
+
+  const addConstraint = (constraint: CadConstraint) => {
+    if (sketch?.kind !== 'sketch') return;
+    void applySketch(sketch.entities, [...sketchConstraints, constraint]);
+  };
+
+  const entityPoint = (entity: CadSketchEntity, point: CadPointRef['point']): [number, number] => {
+    if (entity.type === 'circle') return [entity.cx, entity.cy];
+    if (point === 'start') return [entity.x1, entity.y1];
+    if (point === 'end') return [entity.x2, entity.y2];
+    if (entity.type === 'arc' && point === 'mid') return [entity.xm, entity.ym];
+    return [(entity.x1 + entity.x2) / 2, (entity.y1 + entity.y2) / 2];
   };
 
   const downloadStep = async () => {
@@ -275,6 +381,128 @@ export function CadPanel() {
             icon: Box,
             disabled: draftPoints.length < 3,
             onSelect: closeDraft,
+          },
+        ],
+      },
+      {
+        id: 'cad.constrain',
+        label: 'Constrain',
+        icon: Square,
+        disabled: selectedEntities.length === 0,
+        submenu: [
+          {
+            id: 'cad.constrain.horizontal',
+            label: 'Horizontal',
+            disabled: selectedEntities.length !== 1,
+            onSelect: () =>
+              addConstraint({
+                id: nextConstraintId(),
+                kind: 'horizontal',
+                entity: selectedEntities[0],
+              }),
+          },
+          {
+            id: 'cad.constrain.vertical',
+            label: 'Vertical',
+            disabled: selectedEntities.length !== 1,
+            onSelect: () =>
+              addConstraint({
+                id: nextConstraintId(),
+                kind: 'vertical',
+                entity: selectedEntities[0],
+              }),
+          },
+          {
+            id: 'cad.constrain.length',
+            label: 'Length dimension',
+            disabled: selectedEntities.length !== 1,
+            onSelect: () => {
+              const entity =
+                sketch?.kind === 'sketch' ? sketch.entities[selectedEntities[0]] : null;
+              if (!entity) return;
+              const [x1, y1] = entityPoint(entity, 'start');
+              const [x2, y2] = entityPoint(entity, 'end');
+              addConstraint({
+                id: nextConstraintId(),
+                kind: entity.type === 'circle' ? 'diameter' : 'length',
+                entity: selectedEntities[0],
+                value: entity.type === 'circle' ? entity.r * 2 : Math.hypot(x2 - x1, y2 - y1),
+              });
+            },
+          },
+          {
+            id: 'cad.constrain.parallel',
+            label: 'Parallel',
+            disabled: selectedEntities.length !== 2,
+            onSelect: () =>
+              addConstraint({
+                id: nextConstraintId(),
+                kind: 'parallel',
+                a: selectedEntities[0],
+                b: selectedEntities[1],
+              }),
+          },
+          {
+            id: 'cad.constrain.perpendicular',
+            label: 'Perpendicular',
+            disabled: selectedEntities.length !== 2,
+            onSelect: () =>
+              addConstraint({
+                id: nextConstraintId(),
+                kind: 'perpendicular',
+                a: selectedEntities[0],
+                b: selectedEntities[1],
+              }),
+          },
+          {
+            id: 'cad.constrain.equal',
+            label: 'Equal',
+            disabled: selectedEntities.length !== 2,
+            onSelect: () =>
+              addConstraint({
+                id: nextConstraintId(),
+                kind: 'equal',
+                a: selectedEntities[0],
+                b: selectedEntities[1],
+              }),
+          },
+          {
+            id: 'cad.constrain.tangent',
+            label: 'Tangent',
+            disabled: selectedEntities.length !== 2,
+            onSelect: () =>
+              addConstraint({
+                id: nextConstraintId(),
+                kind: 'tangent',
+                a: selectedEntities[0],
+                b: selectedEntities[1],
+              }),
+          },
+          {
+            id: 'cad.constrain.coincident',
+            label: 'Coincident endpoints',
+            disabled: selectedEntities.length !== 2,
+            onSelect: () => {
+              if (sketch?.kind !== 'sketch') return;
+              const [first, second] = selectedEntities;
+              let best: { a: CadPointRef; b: CadPointRef; distance: number } | null = null;
+              for (const pa of ['start', 'end'] as const) {
+                for (const pb of ['start', 'end'] as const) {
+                  const [ax, ay] = entityPoint(sketch.entities[first], pa);
+                  const [bx, by] = entityPoint(sketch.entities[second], pb);
+                  const distance = Math.hypot(ax - bx, ay - by);
+                  if (!best || distance < best.distance) {
+                    best = {
+                      a: { entity: first, point: pa },
+                      b: { entity: second, point: pb },
+                      distance,
+                    };
+                  }
+                }
+              }
+              if (best)
+                addConstraint({ id: nextConstraintId(), kind: 'coincident', a: best.a, b: best.b });
+            },
           },
         ],
       },
@@ -352,31 +580,124 @@ export function CadPanel() {
               const y = -(((event.clientY - rect.top) / rect.height) * 90 - 45);
               setDraftPoints((points) => [...points, [Math.round(x), Math.round(y)]]);
             }}
+            onPointerUp={(event) => {
+              const drag = dragRef.current;
+              dragRef.current = null;
+              if (!drag || sketch?.kind !== 'sketch') return;
+              const rect = event.currentTarget.getBoundingClientRect();
+              const x = ((event.clientX - rect.left) / rect.width) * 120 - 60;
+              const y = -(((event.clientY - rect.top) / rect.height) * 90 - 45);
+              void applySketch(sketch.entities, sketchConstraints, { point: drag, x, y });
+            }}
           >
             {sketch?.kind === 'sketch' &&
-              sketch.entities.map((entity) =>
-                entity.type === 'circle' ? (
-                  <circle
-                    key={`circle-${entity.cx}-${entity.cy}-${entity.r}`}
-                    cx={entity.cx}
-                    cy={-entity.cy}
-                    r={entity.r}
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={0.7}
-                  />
-                ) : entity.type === 'line' ? (
-                  <line
-                    key={`line-${entity.x1}-${entity.y1}-${entity.x2}-${entity.y2}`}
-                    x1={entity.x1}
-                    y1={-entity.y1}
-                    x2={entity.x2}
-                    y2={-entity.y2}
-                    stroke="currentColor"
-                    strokeWidth={0.7}
-                  />
-                ) : null,
-              )}
+              sketch.entities.map((entity, index) => {
+                const stroke = selectedEntities.includes(index)
+                  ? '#38bdf8'
+                  : solveResult?.unconstrainedEntities.includes(index)
+                    ? '#f59e0b'
+                    : solveResult?.status === 'fully-constrained'
+                      ? '#22c55e'
+                      : 'currentColor';
+                const select = (event: React.MouseEvent) => {
+                  event.stopPropagation();
+                  setSelectedEntities((current) =>
+                    current.includes(index)
+                      ? current.filter((i) => i !== index)
+                      : [...current.slice(-1), index],
+                  );
+                };
+                return (
+                  <g key={JSON.stringify(entity)}>
+                    {entity.type === 'circle' ? (
+                      // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: sketch entity selection/drag surface
+                      <circle
+                        cx={entity.cx}
+                        cy={-entity.cy}
+                        r={entity.r}
+                        fill="none"
+                        stroke={stroke}
+                        strokeWidth={1.4}
+                        role="img"
+                        tabIndex={-1}
+                        aria-label={`Sketch entity ${index + 1}`}
+                        onClick={select}
+                      />
+                    ) : entity.type === 'line' ? (
+                      // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: sketch entity selection/drag surface
+                      <line
+                        x1={entity.x1}
+                        y1={-entity.y1}
+                        x2={entity.x2}
+                        y2={-entity.y2}
+                        stroke={stroke}
+                        strokeWidth={1.4}
+                        role="img"
+                        tabIndex={-1}
+                        aria-label={`Sketch entity ${index + 1}`}
+                        onClick={select}
+                      />
+                    ) : (
+                      // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: sketch entity selection/drag surface
+                      <path
+                        d={`M ${entity.x1} ${-entity.y1} Q ${entity.xm} ${-entity.ym} ${entity.x2} ${-entity.y2}`}
+                        fill="none"
+                        stroke={stroke}
+                        strokeWidth={1.4}
+                        role="img"
+                        tabIndex={-1}
+                        aria-label={`Sketch entity ${index + 1}`}
+                        onClick={select}
+                      />
+                    )}
+                    {(['start', 'end'] as const).map((point) => {
+                      const [px, py] = entityPoint(entity, point);
+                      return (
+                        // biome-ignore lint/a11y/noInteractiveElementToNoninteractiveRole: sketch entity selection/drag surface
+                        <circle
+                          key={point}
+                          cx={px}
+                          cy={-py}
+                          r={1.6}
+                          fill={stroke}
+                          role="img"
+                          tabIndex={-1}
+                          aria-label={`Drag entity ${index + 1} ${point}`}
+                          className="cursor-move"
+                          onPointerDown={(event) => {
+                            event.stopPropagation();
+                            dragRef.current = { entity: index, point };
+                          }}
+                          onClick={(event) => event.stopPropagation()}
+                        />
+                      );
+                    })}
+                  </g>
+                );
+              })}
+            {sketch?.kind === 'sketch' &&
+              sketchConstraints.map((constraint) => {
+                const first = constraintEntityIndexes(constraint)[0];
+                const entity = sketch.entities[first];
+                if (!entity) return null;
+                const [gx, gy] = entityPoint(entity, 'mid');
+                const conflicting = solveResult?.conflictingConstraintIds.includes(constraint.id);
+                const redundant = solveResult?.redundantConstraintIds.includes(constraint.id);
+                return (
+                  <text
+                    key={constraint.id}
+                    x={gx + 1}
+                    y={-gy - 1}
+                    fontSize={4}
+                    fill={conflicting ? '#ef4444' : redundant ? '#f59e0b' : '#a1a1aa'}
+                  >
+                    {CONSTRAINT_GLYPHS[constraint.kind]}
+                    {'value' in constraint
+                      ? ` ${constraint.driven ? `(${constraint.value.toFixed(1)})` : constraint.value.toFixed(1)}`
+                      : ''}
+                  </text>
+                );
+              })}
             {draftPoints.map(([x, y]) => (
               <circle key={`draft-${x}-${y}`} cx={x} cy={-y} r={1.4} fill="currentColor" />
             ))}
@@ -406,6 +727,102 @@ export function CadPanel() {
               <Trash2 />
             </Button>
           </div>
+        </div>
+        <div>
+          <div className="mb-1 text-xs font-medium text-muted-foreground">
+            Constraints
+            {solveResult
+              ? ` — ${solveResult.status}, ${solveResult.dof} DOF`
+              : ' — select entities, then Constrain'}
+          </div>
+          {solveResult && solveResult.redundantConstraintIds.length > 0 && (
+            <div className="mb-1 text-xs text-amber-500">
+              Redundant: {solveResult.redundantConstraintIds.join(', ')}
+            </div>
+          )}
+          {solveResult && solveResult.conflictingConstraintIds.length > 0 && (
+            <div className="mb-1 text-xs text-red-500">
+              Conflicting: {solveResult.conflictingConstraintIds.join(', ')}
+            </div>
+          )}
+          <ul className="space-y-1">
+            {sketchConstraints
+              .filter(
+                (constraint) =>
+                  selectedEntities.length === 0 ||
+                  constraintEntityIndexes(constraint).some((i) => selectedEntities.includes(i)),
+              )
+              .map((constraint) => (
+                <li
+                  key={constraint.id}
+                  className={cn(
+                    'flex items-center gap-1 rounded-md bg-muted/50 px-2 py-1 text-xs',
+                    solveResult?.conflictingConstraintIds.includes(constraint.id) && 'text-red-500',
+                    solveResult?.redundantConstraintIds.includes(constraint.id) && 'text-amber-500',
+                  )}
+                >
+                  <span className="min-w-0 flex-1 truncate">
+                    {CONSTRAINT_GLYPHS[constraint.kind]} {constraint.kind}
+                  </span>
+                  {'value' in constraint && (
+                    <>
+                      <Input
+                        className="h-6 w-20 text-xs"
+                        aria-label={`${constraint.kind} dimension`}
+                        defaultValue={String(
+                          solveResult?.dimensionValues.find((d) => d.id === constraint.id)?.value ??
+                            constraint.value,
+                        )}
+                        onBlur={(event) => {
+                          const value = parseDimensionInput(event.target.value);
+                          if (value === null || sketch?.kind !== 'sketch') return;
+                          void applySketch(
+                            sketch.entities,
+                            sketchConstraints.map((c) =>
+                              c.id === constraint.id && 'value' in c ? { ...c, value } : c,
+                            ),
+                          );
+                        }}
+                      />
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="h-6 px-1 text-xs"
+                        aria-label="Toggle driven dimension"
+                        onClick={() => {
+                          if (sketch?.kind !== 'sketch') return;
+                          void applySketch(
+                            sketch.entities,
+                            sketchConstraints.map((c) =>
+                              c.id === constraint.id && 'value' in c
+                                ? { ...c, driven: !c.driven }
+                                : c,
+                            ),
+                          );
+                        }}
+                      >
+                        {constraint.driven ? '(ref)' : 'drive'}
+                      </Button>
+                    </>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="h-6 px-1"
+                    aria-label={`Delete ${constraint.kind} constraint`}
+                    onClick={() => {
+                      if (sketch?.kind !== 'sketch') return;
+                      void applySketch(
+                        sketch.entities,
+                        sketchConstraints.filter((c) => c.id !== constraint.id),
+                      );
+                    }}
+                  >
+                    <Trash2 className="size-3" />
+                  </Button>
+                </li>
+              ))}
+          </ul>
         </div>
         {extrude?.kind === 'extrude' && (
           <label
@@ -457,7 +874,9 @@ export function CadPanel() {
                       row.id === designId && 'bg-muted font-medium',
                     )}
                     onClick={async () => {
-                      const opened = await queryClient.fetchQuery(trpc.cad.get.queryOptions({ id: row.id }));
+                      const opened = await queryClient.fetchQuery(
+                        trpc.cad.get.queryOptions({ id: row.id }),
+                      );
                       setDesignId(opened.id);
                       setName(opened.name);
                       setDesign(opened.document);

@@ -1,0 +1,921 @@
+# CAD — Autodesk Fusion 360 Parity Checklist
+
+> **Parity = every box below checked + verified.** Not "mostly works", not
+> "looks similar": each item is implemented, exercised end-to-end in the live
+> client, and verified against Fusion 360 behaviour (including file
+> round-trip where the item touches the document format).
+>
+> **Implementation works through this list top-down.** Do not cherry-pick
+> later sections while earlier ones are unchecked, except where a later item
+> is a hard prerequisite for an earlier one (note the dependency inline).
+>
+> **Update boxes as landed:** flip `- [ ]` to `- [x]` in the same change that
+> lands + verifies the item, and note the verification method/date if it is
+> not obvious (e.g. `— verified 2026-12-27 vs Fusion fixture part`).
+>
+> Plan + contract: `docs/plans/fusion360-editor.md`. Dependency choices in
+> that plan are flagged for Patrik and land only after his decision.
+
+## Architecture (Patrik rule)
+
+- **All processing is server-side; the client is frontend only.** The B-rep
+  kernel, sketch solver, tessellation, mass properties, simulation,
+  generative design, CAM toolpath generation, drawing generation, render
+  jobs, and every import/export run on the server.
+- **Client renders the viewport, sends edits, receives results.** The client
+  holds tessellated meshes, sketch geometry for display, and selection /
+  camera / drag state; authoritative document state, feature history,
+  solver state, and solid geometry live on the server.
+- **Latency strategy:** optimistic local echo for sketch dragging and
+  dimension typing (render immediately, reconcile on server ack), debounced
+  edit batches, streamed tessellation diffs for recomputed features, and
+  websocket events for server-originated changes (co-author edits, finished
+  simulation/CAM/render jobs). Conflicts resolve server-side; the client
+  never silently diverges.
+- Corollaries: offline = queued edits replayed on reconnect (no local-only
+  kernel); large assemblies stream tessellation by component/LOD from the
+  server; material libraries, tool libraries, post processors, fonts, and
+  appearance assets are server assets shipped to the client only as
+  rendered output / subsets.
+
+## 1. File / Data / Cloud
+
+### Documents and projects
+
+- [ ] New design (parametric, timeline on)
+- [ ] New design (direct modelling, timeline off / do-not-capture mode)
+- [ ] New design from template (units, materials, default parameters preset)
+- [ ] New sheet-metal design with default rule preset
+- [ ] New drawing from design (§14)
+- [ ] New manufacturing setup from design (§13)
+- [ ] New electronics design linked to a mechanical design (§16)
+- [ ] Open local file (all supported formats, below)
+- [ ] Open recent designs list (pinned, remove, clear)
+- [ ] Open from server storage / account designs
+- [ ] Open read-only / open copy
+- [ ] Save (in place, current format)
+- [ ] Save As (new name, location, format)
+- [ ] Save a Copy / Save As with referenced components copied
+- [ ] Autosave toggle + interval
+- [ ] Crash recovery: periodic recovery snapshot, restore unsaved design
+- [ ] Close design (unsaved-changes prompt)
+- [ ] Design properties: part number, part name, description, material summary
+- [ ] Custom design properties (text/number/date/yes-no)
+- [ ] Document settings: units (mm/cm/m/in/ft, fractional inches), precision
+- [ ] Document settings: default modelling orientation (Y-up / Z-up)
+- [ ] Document settings: active standard (ISO / ASME) for drawings/threads
+- [ ] Projects: create, rename, archive, delete
+- [ ] Folders inside projects: create, move, rename, delete
+- [ ] Search designs by name, part number, material, owner, modified date
+- [ ] Design thumbnails generated server-side, refreshed on save
+- [ ] Trash / restore deleted designs and projects
+
+### Versioning and branching
+
+- [ ] Version history: every save a version, list with author + timestamp
+- [ ] Version preview (open read-only at version)
+- [ ] Restore / promote an older version to latest
+- [ ] Version comments / milestone flag on a version
+- [ ] Compare versions: geometry diff highlight, parameter diff list
+- [ ] Branch a design (copy-on-write branch, merge back)
+- [ ] Merge branches with conflict report (feature-level)
+- [ ] Referenced-component version pinning (assembly locks child version)
+- [ ] Update referenced components to latest, with change summary
+- [ ] Out-of-date reference warning + one-click update
+- [ ] Where-used: list assemblies/drawings referencing a design
+
+### Collaboration
+
+- [ ] Share design: invite people, permissions (view/comment/edit/admin)
+- [ ] Share link with expiry and optional password
+- [ ] Public view link (browser viewer, no account)
+- [ ] Real-time co-editing presence (who is in the design, active component)
+- [ ] Remote selection highlight with author name/colour
+- [ ] Comments pinned to faces/edges/components, threaded replies
+- [ ] @mentions in comments with notifications
+- [ ] Markup / redline sketches attached to comments
+- [ ] Activity feed: saves, versions, comments, shares, job completions
+- [ ] Check-out / exclusive-edit lock option per design
+- [ ] Offline edits queue + merge on reconnect, conflict surfacing UI
+- [ ] Guest view-only access status documented in-product
+
+### Import
+
+- [ ] Import STEP AP203/AP214/AP242 (.step/.stp): solids, assemblies, names, colours
+- [ ] Import IGES (.iges/.igs): surfaces and solids
+- [ ] Import SAT (.sat, ACIS): solids
+- [ ] Import Parasolid (.x_t/.x_b): solids and assemblies
+- [ ] Import Fusion archive (.f3d, .f3z with references)
+- [ ] Import Inventor (.ipt/.iam), SolidWorks (.sldprt/.sldasm), CATIA, NX, Creo native files
+- [ ] Import DWG (.dwg): 2D geometry to sketch, layers preserved
+- [ ] Import DXF (.dxf): 2D geometry to sketch, layers preserved
+- [ ] Import STL (.stl, binary + ASCII) as mesh body
+- [ ] Import 3MF (.3mf) as mesh body with colour/material data
+- [ ] Import OBJ (.obj) as mesh body
+- [ ] Import Rhino (.3dm) surfaces/solids
+- [ ] Import SketchUp (.skp) geometry
+- [ ] Import SVG (.svg) curves to sketch
+- [ ] Import mesh scan data (PLY) as mesh body
+- [ ] Import options: unit detection/override, heal geometry, stitch surfaces
+- [ ] Import options: import as new component / new body / base feature
+- [ ] Imported geometry becomes editable base feature in timeline (§9)
+- [ ] Insert component from another design (linked reference)
+- [ ] Insert McMaster-Carr / standard-part catalogue component
+- [ ] Insert manufacturer part search (TraceParts-style library)
+
+### Export
+
+- [ ] Export STEP AP203/AP214/AP242 with assembly structure, names, colours
+- [ ] Export IGES surfaces/solids
+- [ ] Export SAT (ACIS) solids
+- [ ] Export Parasolid (.x_t)
+- [ ] Export Fusion archive (.f3d/.f3z) with full history
+- [ ] Export DWG/DXF from sketch (layers, units)
+- [ ] Export DWG/DXF flat pattern from sheet metal (§7)
+- [ ] Export STL (binary/ASCII, refinement controls: deviation, angle, edge length)
+- [ ] Export 3MF with per-body colour/material
+- [ ] Export OBJ with materials
+- [ ] Export USD / glTF for visualisation pipelines
+- [ ] Export PDF of drawing (§14) and 3D PDF of model
+- [ ] Export image: PNG/JPG viewport render at chosen resolution (§15)
+- [ ] Export selected bodies/components only
+- [ ] Export each component as separate file (batch)
+- [ ] Export BOM as CSV/XLSX (§14)
+- [ ] Export parameters table as CSV (§9)
+- [ ] Export flat pattern DXF with bend lines on separate layer
+- [ ] Export CAM setup sheet / tool list (§13)
+- [ ] Export simulation report PDF (§11)
+
+### Round-trip fidelity (open → save → reopen in Fusion, no loss)
+
+- [ ] Solid geometry: volume, surface area, centroid within tolerance
+- [ ] Face/edge topology preserved through STEP export/import
+- [ ] Assembly hierarchy, component names, instance transforms preserved
+- [ ] Appearance colours per body/face preserved through STEP AP214+
+- [ ] Units and precision metadata preserved
+- [ ] Thread cosmetic data preserved where format supports it
+- [ ] Sketch geometry + dimensions preserved through DXF/DWG
+- [ ] Native format preserves full feature timeline, parameters, joints
+- [ ] Native format preserves materials, appearances, sheet-metal rules
+- [ ] Native format preserves CAM setups, toolpaths, drawings links
+
+## 2. Viewport, Navigation, Selection
+
+- [ ] Orbit (middle-drag / orbit tool), pan, zoom to cursor
+- [ ] ViewCube: click face/edge/corner, drag, home view, set home
+- [ ] Named views: save, recall, update, delete
+- [ ] Standard views: front/back/left/right/top/bottom/isometric
+- [ ] Look-at face (normal to selected face/sketch plane)
+- [ ] Zoom fit, zoom window, zoom to selection
+- [ ] Perspective / orthographic camera toggle, focal length
+- [ ] Camera bookmarks per workspace (design/render/animation)
+- [ ] Turntable / constrained orbit modes
+- [ ] SpaceMouse (3Dconnexion) support status
+- [ ] Touch gestures: one-finger orbit, pinch zoom, two-finger pan
+- [ ] Display styles: shaded, shaded with edges, wireframe, wireframe with hidden edges
+- [ ] Hidden-line removal quality controls
+- [ ] Ground plane, shadows, ambient occlusion, environment lighting
+- [ ] Background colour / gradient / environment image
+- [ ] Grid display + snap, grid spacing follows zoom/units
+- [ ] Origin planes/axes display toggle per component
+- [ ] Section view: clipping plane(s), offset drag, section cap colour
+- [ ] Section analysis: cross-section area, hatch, measure in section
+- [ ] Exploded view in design workspace (manual explode, §8)
+- [ ] Component colour cycling (assembly colour override view)
+- [ ] Transparency / opacity per body and component
+- [ ] Isolate, show/hide, show all, invert visibility
+- [ ] Selection filters: bodies, faces, edges, vertices, sketches, components, joints
+- [ ] Click, shift-click add/remove, window select, crossing select
+- [ ] Lasso / paint selection
+- [ ] Selection priority cycling on overlapping geometry (long-press list)
+- [ ] Hover pre-highlight with entity tooltip (type, owning feature)
+- [ ] Selection sets: save, recall, add/remove members
+- [ ] Select by: same size holes, tangent faces, feature, material, colour
+- [ ] Measure: distance point-point, edge length, face area, angle
+- [ ] Measure: diameter/radius of cylindrical faces and circles
+- [ ] Measure: minimum distance between bodies/faces
+- [ ] Measure: delta X/Y/Z readout, precision follows document units
+- [ ] Inspect: centre of mass marker, bounding box dimensions
+- [ ] Inspect: draft angle analysis colour map
+- [ ] Inspect: curvature comb / zebra stripes on surfaces
+- [ ] Inspect: thickness analysis (min/max wall) colour map
+- [ ] Inspect: interference check between bodies/components (§8)
+- [ ] Inspect: accessibility / undercut analysis for moulding
+- [ ] Browser tree: components, bodies, sketches, origins, joints, features
+- [ ] Browser tree: rename, reorder, suppress, isolate from tree
+- [ ] Browser tree: search/filter, expand/collapse all
+- [ ] Marking menu (right-click radial) with context commands
+- [ ] Shortcut bar (S key) customisable command palette
+- [ ] Command search (omnibar contribution) across all workspaces
+
+## 3. Sketch
+
+### Sketch creation and planes
+
+- [ ] Create sketch on origin plane (XY/XZ/YZ)
+- [ ] Create sketch on planar face
+- [ ] Create sketch on construction plane (§4 planes)
+- [ ] Create sketch on tangent plane to cylindrical face
+- [ ] Sketch orientation: normal flip, horizontal/vertical axis choice
+- [ ] Redefine sketch plane after creation, geometry follows
+- [ ] Edit sketch from timeline / browser, return to 3D
+- [ ] Sketch visibility toggle, auto-hide on feature creation
+- [ ] Multiple sketches per component, sketch naming
+- [ ] 3D sketch mode (geometry off-plane, 3D constraints subset)
+
+### Geometry creation
+
+- [ ] Line (single, chained polyline, tangent-arc chaining)
+- [ ] Rectangle: corner, centre, 3-point (angled)
+- [ ] Circle: centre-diameter, 2-point, 3-point
+- [ ] Arc: 3-point, centre-point, tangent arc
+- [ ] Ellipse (centre, axes), elliptical arc
+- [ ] Polygon: circumscribed, inscribed, edge-defined
+- [ ] Slot: centre-to-centre, overall, centre-point, 3-point arc slot
+- [ ] Spline: control-point spline, fit-point spline
+- [ ] Spline handles: tangent magnitude/direction drag
+- [ ] Conic curve (rho control)
+- [ ] Point (construction / reference)
+- [ ] Text in sketch: font, height, bold/italic, alignment
+- [ ] Text on path (curve-following text)
+- [ ] Text explodes to profile geometry for extrude/engrave
+- [ ] Project geometry: edges/faces/points from other bodies into sketch
+- [ ] Project to surface (curve projected onto face)
+- [ ] Intersect geometry: section curves of body with sketch plane
+- [ ] Include 3D geometry (reference edges in 3D sketch)
+- [ ] Construction geometry toggle per entity
+- [ ] Centreline toggle per entity (revolve/pattern axis use)
+- [ ] Mirror sketch geometry about a line
+- [ ] Circular pattern of sketch geometry
+- [ ] Rectangular pattern of sketch geometry
+- [ ] Offset sketch curves (distance, chain selection, flip)
+- [ ] Trim curves to intersections
+- [ ] Extend curves to boundary
+- [ ] Break curve at point/intersection
+- [ ] Fillet sketch corners (radius, trim/no-trim)
+- [ ] Chamfer sketch corners (distance/distance-angle)
+- [ ] Scale sketch geometry (factor, reference dimension mode)
+- [ ] Move/copy sketch geometry (translate, rotate, point-to-point)
+- [ ] Import DXF/SVG curves into active sketch (§1)
+
+### Constraints (full list)
+
+- [x] Coincident (point-point, point-on-object)
+- [x] Collinear
+- [x] Concentric
+- [x] Midpoint
+- [ ] Tangent (endpoint tangent, curve-curve tangent)
+- [x] Equal (length/radius)
+- [x] Parallel
+- [x] Perpendicular
+- [x] Horizontal / Vertical
+- [x] Fix / lock point or entity
+- [x] Symmetry about a line/point
+- [ ] Smooth (G2 curvature continuity, spline joins)
+- [ ] Curvature constraint (equal curvature at join)
+- [x] Horizontal/vertical distance dimension as constraint (§ dimensions)
+- [ ] Constraint inference while drawing (snap glyphs, auto-constrain) — partial slice 2: closing a profile infers coincident corners + horizontal/vertical; snap glyphs pending
+- [ ] Constraint glyphs display, hover highlights constrained entities
+- [x] Show/delete constraints list per entity
+- [x] Constraint conflict highlighting (redundant vs conflicting states)
+- [ ] Relax mode: drag geometry through constraints with solver feedback
+- [x] Fully-constrained sketch indicator (colour state, DOF count)
+- [x] Under-constrained entities colour state
+- [x] Over-constrained state blocks solve with clear diagnostics
+
+### Dimensions
+
+- [x] Linear dimension: horizontal, vertical, aligned
+- [ ] Diameter dimension (circle/arc, radius/diameter toggle)
+- [x] Radius dimension
+- [x] Angle dimension (two lines, arc angle)
+- [x] Distance point-to-line, point-to-point dimensions
+- [x] Driven dimension (reference, in parentheses, updates with geometry)
+- [x] Driving dimension drives geometry; toggle driven ↔ driving
+- [ ] Dimension value entry with expression/parameter reference (§9)
+- [x] Dimension entry supports units inline (25mm, 1in, fractions)
+- [ ] Dimension placement drag, leader orientation
+- [ ] Ordinate-style dimensions in sketch
+- [ ] Show dimensions toggle per sketch
+- [ ] Edit dimension by double-click, live geometry update
+- [ ] Dimension precision / trailing zeros follows document settings
+- [ ] Auto-dimension: fully constrain sketch with generated dimensions
+
+### Solver behaviour
+
+- [ ] Solver solves on every edit, drag follows cursor in real time
+- [ ] Dragging under-constrained geometry moves least-constrained DOF first
+- [ ] Solver preserves tangency/coincidence chains during drag
+- [x] Solver reports redundant constraints without failing the sketch
+- [x] Solver reports conflicting constraints with offending set named
+- [x] Solver diagnostics: DOF count, unconstrained entity list
+- [ ] Large sketches (500+ entities) stay interactive
+- [ ] Sketch profiles detected automatically (closed regions highlighted)
+- [ ] Open profiles selectable for surface/thicken operations
+- [ ] Nested profiles (islands) handled as holes in extrusion
+- [ ] Self-intersecting profile detection with error location
+- [ ] Sketch health check: open ends, tiny entities, duplicate geometry
+- [ ] Undo/redo inside sketch editing session
+- [ ] Sketch snaps: endpoint, midpoint, centre, intersection, grid, angle increments
+- [ ] Inferencing lines: horizontal/vertical/tangent/perpendicular guides
+- [ ] Dimension input boxes appear during geometry creation (type-to-size)
+
+## 4. Solid Modelling
+
+### Primitives and reference geometry
+
+- [ ] Box primitive (dimensions, placement plane, operation type)
+- [ ] Cylinder primitive
+- [ ] Sphere primitive
+- [ ] Cone primitive
+- [ ] Torus primitive
+- [ ] Coil primitive (revolutions, height, taper, section shape)
+- [ ] Pipe primitive (path, section diameter, hollow option)
+- [ ] Construction plane: offset from face/plane
+- [ ] Construction plane: at angle to face/edge
+- [ ] Construction plane: tangent to cylindrical face
+- [ ] Construction plane: through two edges / three points
+- [ ] Construction plane: midplane between two faces
+- [ ] Construction axis: through cylinder/cone, two points, edge, face normal
+- [ ] Construction point: vertex, edge midpoint, face centre, offset
+- [ ] Reference geometry visibility + browser entries
+
+### Sketch-based features
+
+- [ ] Extrude: distance, symmetric, two-sided extents
+- [ ] Extrude: to object / to face / through all extents
+- [ ] Extrude: taper angle (draft on extrude walls)
+- [ ] Extrude operations: new body, join, cut, intersect
+- [ ] Extrude thin feature (wall thickness, side selection)
+- [ ] Revolve: angle, full, symmetric, to-object extents
+- [ ] Revolve operations: new body, join, cut, intersect
+- [ ] Sweep: profile along path, guide rail, guide surface
+- [ ] Sweep: orientation control (perpendicular, parallel, fixed twist)
+- [ ] Sweep: twist angle along path, scale along path
+- [ ] Loft: multiple profiles, guide rails, centreline
+- [ ] Loft: tangent/smooth condition at start/end profiles
+- [ ] Loft: closed loft (wrap-around), ruled vs smooth surface
+- [ ] Rib: profile to walls, thickness, direction, draft
+- [ ] Web: network of profiles, thickness, depth type
+- [ ] Emboss: sketch/profile onto curved face, depth, taper
+- [ ] Deboss (engrave) counterpart of emboss
+- [ ] Hole: simple, counterbore, countersink, spotface
+- [ ] Hole: clearance/tapped/threaded, thread standard + size + class
+- [ ] Hole: depth types (distance, through all, to object), drill point angle
+- [ ] Hole placement: on face point, sketch points, concentric reference
+- [ ] Thread feature: cosmetic vs modelled threads
+- [ ] Thread: ISO metric, UNC/UNF, BSP, NPT standards; pitch, class, handedness
+- [ ] Thread: full length / partial length, offset from face
+
+### Dress-up and modify features
+
+- [ ] Fillet: constant radius, edge chain selection
+- [ ] Fillet: variable radius (stations along edge)
+- [ ] Fillet: chord-length fillet
+- [ ] Fillet: face fillet (between two face sets, rolling ball)
+- [ ] Fillet: full-round fillet (three faces)
+- [ ] Fillet: corner blend / setback at three-edge corners
+- [ ] Chamfer: distance-distance, distance-angle, two distances
+- [ ] Chamfer: tangent propagation along edge chains
+- [ ] Shell: hollow body, wall thickness, faces to remove
+- [ ] Shell: inside/outside/both thickness direction
+- [ ] Draft: face draft about plane/edge, angle, parting line
+- [ ] Draft: split-face draft (both directions from parting line)
+- [ ] Thicken: surface to solid, thickness, side, join/cut
+- [ ] Offset face: push/pull face distance, tangent chain option
+- [ ] Replace face with surface/plane
+- [ ] Delete face with heal (patch gap)
+- [ ] Split face by sketch/curve/plane
+- [ ] Split body by plane/face/sketch, keep both sides option
+- [ ] Combine: join, cut, intersect between bodies, keep-tool option
+- [ ] Boundary fill: enclosed volumes from surfaces/planes become solid
+- [ ] Scale body: uniform, non-uniform XYZ, about point/origin
+- [ ] Move/copy body: translate, rotate, point-to-point, free drag triad
+- [ ] Align bodies/components (face-to-face, axis alignment)
+- [ ] Press-pull direct edit: face offset, fillet radius, hole diameter
+- [ ] Remove features: delete feature keeps downstream references healed
+
+### Patterns and mirror
+
+- [ ] Mirror feature/body/component about plane or planar face
+- [ ] Rectangular pattern: two directions, spacing type (extent/spacing), count
+- [ ] Circular pattern: axis, total angle, count, suppression of instances
+- [ ] Pattern on path: instances along curve, orientation control
+- [ ] Pattern features, bodies, or components (type selector)
+- [ ] Pattern compute types: optimised / identical / adjust (reference tracking)
+- [ ] Suppress individual pattern instances
+- [ ] Pattern of pattern (nested) recomputes correctly
+
+### Bodies and components in modelling
+
+- [ ] Multiple solid bodies per component
+- [ ] Body naming, material assignment per body (§10)
+- [ ] New component from body / body to component conversion
+- [ ] Activate component: features land in active component timeline
+- [ ] Ground component to origin
+- [ ] Rigid group of components
+- [ ] Component origin planes/axes independent of root origin
+- [ ] Body properties: volume, area, mass, centroid, moments of inertia
+- [ ] Mass properties update live after every recompute
+
+## 5. Surface Modelling
+
+- [ ] Extrude surface (open profile, sheet body)
+- [ ] Revolve surface
+- [ ] Sweep surface with rails
+- [ ] Loft surface between profiles
+- [ ] Patch surface: fill boundary loop, tangent/curvature edge conditions
+- [ ] Patch with internal guide curves / points
+- [ ] Offset surface (distance, flip)
+- [ ] Ruled surface between edges (normal/tangent/sweep direction types)
+- [ ] Trim surface by curve/sketch/face, keep sides selection
+- [ ] Untrim surface (restore original boundary)
+- [ ] Extend surface (distance, to object, natural/linear extension type)
+- [ ] Stitch surfaces into quilt/solid with tolerance control
+- [ ] Unstitch solid into faces
+- [ ] Reverse surface normal
+- [ ] Surface fillet between sheets
+- [ ] Surface chamfer between sheets
+- [ ] Split surface body (§4 split applies to sheets)
+- [ ] Boundary fill from stitched surfaces (§4)
+- [ ] Thicken sheet to solid (§4)
+- [ ] Surface continuity analysis: G0/G1/G2 deviation readout at edges
+- [ ] Zebra/curvature-comb analysis on surfaces (§2)
+- [ ] Project curve to surface, wrap curve onto cylinder
+- [ ] Silhouette split line generation for mould parting
+- [ ] Surface bodies in browser, visibility, appearance per face
+
+## 6. Form / T-Spline Sculpting
+
+- [ ] Create form body (T-spline) inside design, edit-form mode
+- [ ] Form primitives: box, cylinder, sphere, torus, quadball, plane, pipe
+- [ ] Form faces/edges/vertices selection modes
+- [ ] Edit form: translate/rotate/scale triad on selection
+- [ ] Edit form: soft modification falloff radius
+- [ ] Insert edge / insert point on T-spline
+- [ ] Subdivide faces
+- [ ] Bridge between faces/edges
+- [ ] Fill hole in form body
+- [ ] Crease / uncrease edges (sharp vs smooth)
+- [ ] Weld vertices, merge edges
+- [ ] Symmetry: mirror symmetry plane on form, clear symmetry
+- [ ] Circular symmetry (radial repeats) on form
+- [ ] Thicken form body (wall, direction)
+- [ ] Pull form to reference surface/mesh (snap to scan data)
+- [ ] Interpolate spline surface through form control points
+- [ ] Convert form to solid/surface B-rep on finish-form
+- [ ] Convert B-rep face to form body (reverse direction)
+- [ ] Form body in timeline: edit reopens sculpt session, downstream updates
+- [ ] Display modes: smooth, box (control net), smooth+box overlay
+- [ ] Star points / T-junctions handled without surface defects
+- [ ] Self-intersection warning during form edit
+
+## 7. Sheet Metal
+
+### Rules and setup
+
+- [ ] Sheet-metal rule: thickness, bend radius, relief shape/width/depth
+- [ ] Rule: K-factor / bend allowance table / bend deduction table
+- [ ] Rule library: create, copy, assign per component, share across designs
+- [ ] Material assignment drives rule defaults (§10)
+- [ ] Sheet-metal component type distinct in browser
+
+### Features
+
+- [ ] Flange: sketch profile flange (base flange)
+- [ ] Edge flange: height, angle, bend position, relief type
+- [ ] Edge flange: multiple edges at once, corner treatment (miter/overlap)
+- [ ] Contour flange: profile swept along edge chain
+- [ ] Lofted flange between two profiles (press-brake vs die-formed)
+- [ ] Hem: closed, open, teardrop, rolled types
+- [ ] Bend feature: bend existing flat region about sketch line
+- [ ] Unfold: flatten selected bends for editing, refold
+- [ ] Cut across bend (cut in flat state propagates to folded)
+- [ ] Hole/punch features in sheet metal (§4 hole, sheet-aware)
+- [ ] Corner relief editing per corner
+- [ ] Corner seam / rip corner for closed corners
+- [ ] Extrude/solid features interoperate with sheet-metal body
+- [ ] Mirror/pattern of flanges and bends (§4 patterns)
+
+### Flat pattern and manufacturing output
+
+- [ ] Flat pattern generation from folded model
+- [ ] Flat pattern view: bend lines, bend direction/angle annotations
+- [ ] Flat pattern extents, area, mass readout
+- [ ] Flat pattern DXF/DWG export with layer separation (§1)
+- [ ] Bend table export (angle, radius, allowance, direction)
+- [ ] Flat pattern in drawing views (§14)
+- [ ] Nesting of flat patterns on stock sheet (layout, utilisation %)
+- [ ] Minimum flange length / bend feasibility warnings vs rule
+
+## 8. Assemblies, Joints, Motion
+
+### Structure
+
+- [ ] Component hierarchy: nested subassemblies, unlimited depth
+- [ ] Internal components (defined in design) and external referenced components
+- [ ] Insert component: place, rotate, ground on insert option
+- [ ] Copy component: independent copy vs instance of same definition
+- [ ] Replace component with another design, joints remapped where possible
+- [ ] Restructure: drag components between parents, browser reorder
+- [ ] Derive: insert geometry from another design with selective features
+- [ ] Derive updates when source design changes
+- [ ] Assembly BOM structure mirrors component tree (§14)
+- [ ] Phantom/reference component flag excluded from BOM/mass
+- [ ] Suppressed components excluded from solve, mass, drawings
+
+### Joints (full type list)
+
+- [ ] Rigid joint (fixed relative transform)
+- [ ] Revolute joint (rotation about axis, angle limits, rest position)
+- [ ] Slider joint (translation along axis, distance limits, rest position)
+- [ ] Cylindrical joint (rotate + slide about axis, both limit sets)
+- [ ] Pin-slot joint (rotate + slide along slot direction)
+- [ ] Planar joint (slide in plane + rotate about normal)
+- [ ] Ball joint (rotation about point, angular limits)
+- [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis
+- [ ] Joint origin offset/rotation edit after creation
+- [ ] As-built joint (capture current positions, no snap move)
+- [ ] Joint limits: min/max, rest, stiffness/damping for motion study
+- [ ] Joint drive: animate single joint through its range
+- [ ] Contact sets: components collide and push during drag/motion
+- [ ] Ground / pin component, unground
+- [ ] Joint conflict diagnostics: over-constrained assembly report
+- [ ] Edit joint type/origin/limits from timeline or browser
+- [ ] Suppress/delete joint, downstream joints keep solving
+
+### Motion and analysis
+
+- [ ] Drag component with joints solving live
+- [ ] Motion study: joint positions keyframed over time
+- [ ] Motion link: ratio coupling between two joints (gear/belt relation)
+- [ ] Animate model: play joint motion, loop, speed control
+- [ ] Interference check: all-pairs or selected, overlap volume reported
+- [ ] Clearance check: minimum gap below threshold flagged
+- [ ] Section view through assembly (§2)
+- [ ] Exploded view: auto-explode by hierarchy/distance
+- [ ] Exploded view: manual tweak component along axes, trail lines
+- [ ] Exploded view saved as named view / animation storyboard (§15)
+- [ ] Assembly mass properties: total mass, centroid, inertia (§4)
+- [ ] Centre-of-mass marker follows joint motion
+
+## 9. Parametric History, Direct Modelling, Parameters
+
+### Timeline / feature tree
+
+- [ ] Timeline strip: every feature, sketch, joint, pattern in order
+- [ ] Roll timeline marker back/forward; model rebuilds to marker
+- [ ] Edit feature from timeline (dialog reopens with stored inputs)
+- [ ] Suppress/unsuppress feature; downstream features adapt
+- [ ] Delete feature with reference-healing prompt
+- [ ] Reorder features by drag where dependencies allow
+- [ ] Feature groups in timeline (named, collapsible)
+- [ ] Timeline per component (active component shows its history)
+- [ ] Base feature from imported geometry (§1)
+- [ ] Capture position feature for moved components
+- [ ] Recompute all (force full rebuild) command
+- [ ] Recompute errors: feature flagged, error message names cause
+- [ ] Warning state: feature succeeds with warning (e.g. tangent lost)
+- [ ] Reference repair: lost face/edge reference re-pick UI (topological naming)
+- [ ] Design history toggle: capture / do-not-capture per design
+- [ ] Convert direct design to parametric (history starts from current state)
+
+### Direct modelling
+
+- [ ] Press-pull faces/edges on history-free bodies (§4)
+- [ ] Move face, offset face, delete face with heal
+- [ ] Direct edit of imported STEP body (hole resize, face move)
+- [ ] Direct modelling edits inside parametric timeline as features
+
+### Parameters and equations
+
+- [ ] User parameters: name, value, unit, comment
+- [ ] Model parameters: every dimension/feature input listed, renamable
+- [ ] Parameter expressions: arithmetic, functions (sin, sqrt, round, floor…)
+- [ ] Parameter references by name in any dimension field
+- [ ] Unit-aware expressions (mm + in converts, unit mismatch flagged)
+- [ ] Conditional expressions (if/then) in parameters
+- [ ] Parameter favourites pinned to top of table
+- [ ] Parameters table: search, sort, filter by component
+- [ ] Import/export parameters CSV (§1)
+- [ ] Linked parameters from spreadsheet (server sheet sync)
+- [ ] Parameter change triggers full recompute with progress + cancel
+- [ ] Circular parameter reference detection with clear error
+
+### Configurations
+
+- [ ] Configuration table: rows are variants, columns are parameters/features
+- [ ] Configure parameter values per variant
+- [ ] Configure feature suppression per variant
+- [ ] Configure material/appearance per variant
+- [ ] Configure component choice (swap referenced design) per variant
+- [ ] Switch active configuration, model + drawings + BOM update
+- [ ] Insert configured component instance with chosen variant
+- [ ] Configuration names/part numbers per variant for BOM
+- [ ] Design table import/export CSV
+
+## 10. Materials and Appearance
+
+- [ ] Physical material library: metals, plastics, wood, composites, glass…
+- [ ] Material properties: density, yield/ultimate strength, Young's modulus
+- [ ] Material properties: Poisson ratio, thermal conductivity, expansion
+- [ ] Custom material creation from library copy, saved to account library
+- [ ] Assign material per body/component, mass updates immediately
+- [ ] Appearance library: paint, metal finishes, plastic, fabric, glass…
+- [ ] Appearance editor: colour, roughness, metalness, reflectivity
+- [ ] Appearance: texture image, scale, rotation, bump/normal map
+- [ ] Appearance assignment per body and per face (face override)
+- [ ] Appearance override removal returns to body appearance
+- [ ] Decal: image placed on face, scale/position/opacity, chain faces
+- [ ] Canvas: reference image on plane, calibrate scale, opacity
+- [ ] Canvas calibration by two-point known distance
+- [ ] Material/appearance sync: appearance follows physical material option
+- [ ] Render appearance fidelity matches viewport material model (§15)
+
+## 11. Simulation
+
+### Setup common to all studies
+
+- [ ] Study types list (below), multiple studies per design
+- [ ] Simulation model simplification: suppress features, remove small fillets
+- [ ] Material assignment per body for study (§10 properties)
+- [ ] Mesh generation: element size, refinement at faces/edges
+- [ ] Mesh quality report: element count, aspect ratio, Jacobian warnings
+- [ ] Mesh convergence study: solve at increasing refinement, plot result
+- [ ] Loads: force, pressure, moment, gravity, remote force, bearing load
+- [ ] Constraints: fixed, pinned, frictionless, prescribed displacement
+- [ ] Contacts: bonded, separation, sliding, shrink fit between bodies
+- [ ] Connectors: bolt, pin, spring, rigid link idealisations
+- [ ] Solve on server as job: progress, cancel, queue position
+- [ ] Results: contour plot with legend, min/max markers
+- [ ] Results: probe values at points, reaction forces readout
+- [ ] Results: deformed shape scale control, animation of deformation
+- [ ] Results: section/clip through results volume
+- [ ] Results comparison between studies / design versions
+- [ ] Safety factor plot from yield strength
+- [ ] Report generation PDF (§1)
+
+### Study types
+
+- [ ] Static stress (linear): von Mises, principal stresses, displacement, strain
+- [ ] Nonlinear static: large deformation, material plasticity, contact
+- [ ] Modal frequencies: natural frequencies + mode shapes animation
+- [ ] Thermal steady-state: temperature field, heat flux
+- [ ] Thermal transient: temperature over time steps
+- [ ] Thermal stress: thermal field drives stress study
+- [ ] Buckling: critical load factor + buckled shape
+- [ ] Fatigue: S-N life estimate from static results + load cycles
+- [ ] Drop test / explicit dynamics status
+- [ ] Shape optimisation: minimise mass at stiffness target, result body
+- [ ] Shape optimisation: preserve regions (keep faces/geometry)
+- [ ] Electronics cooling study link (§16)
+
+## 12. Generative Design
+
+- [ ] Generative study setup: preserve geometry, obstacle geometry
+- [ ] Load cases and constraints shared with simulation setup (§11)
+- [ ] Manufacturing constraints: additive (build direction, overhang angle)
+- [ ] Manufacturing constraints: milling (tool access directions, min radius)
+- [ ] Manufacturing constraints: casting/die (draw direction)
+- [ ] Material candidates with cost/strength trade-off inputs
+- [ ] Objectives: minimise mass / maximise stiffness, safety factor target
+- [ ] Cloud/server solve job: progress, cancel, outcome count
+- [ ] Outcome exploration: thumbnail grid, filter by mass/material/method
+- [ ] Outcome detail: stress plot, mass, estimated cost
+- [ ] Outcome to design: editable solid body inserted as feature
+- [ ] Outcome comparison scatter (mass vs stiffness vs cost)
+
+## 13. CAM / Manufacturing
+
+### Setup and tooling
+
+- [ ] Manufacturing workspace with setups per design
+- [ ] Setup: stock definition (box/cylinder/from body, offsets)
+- [ ] Setup: work coordinate system origin + orientation
+- [ ] Setup: fixture selection, model selection, avoid surfaces
+- [ ] Machine definition: mill/turn/mill-turn, axes, travel limits
+- [ ] Tool library: end mills, ball, bull-nose, drills, taps, turning tools
+- [ ] Tool definition: geometry, flutes, material, holder, stick-out
+- [ ] Tool library sharing: account library, import/export tool files
+- [ ] Cutting data presets per tool/material (speeds and feeds)
+- [ ] Operation templates: save/apply parameter sets
+- [ ] Toolpath generation on server as job: progress, cancel
+- [ ] Toolpath regeneration when model/setup changes, stale flagging
+- [ ] Simulate toolpath: stock removal, holder collision detection
+- [ ] Simulate: rapid moves, gouge check, remaining-stock visualisation
+- [ ] Post-processing: G-code output per machine post processor
+- [ ] Post library: common controllers (Fanuc, Haas, Mazak, GRBL, Marlin…)
+- [ ] Post options: program number, comments, tool-change behaviour
+- [ ] Setup sheet generation (tools, operations, times) PDF/HTML
+- [ ] Machining time estimation per operation and total
+
+### 2D milling
+
+- [ ] Face milling
+- [ ] 2D adaptive clearing
+- [ ] 2D pocket (rough + finish passes, stepover, ramp entry)
+- [ ] 2D contour (compensation type, lead-in/out, tabs for part holding)
+- [ ] Slot milling
+- [ ] Thread milling (internal/external, pitch, passes)
+- [ ] Bore / circular pocket finishing
+- [ ] Engrave (V-bit centreline)
+- [ ] Trace (follow sketch curve)
+- [ ] 2D chamfer / deburr edge operation
+- [ ] Drilling: drill, peck, chip-break, ream, bore, counterbore cycles
+- [ ] Tapping cycle (rigid tap, pitch from thread feature)
+
+### 3D milling
+
+- [ ] 3D adaptive clearing (rest machining from previous stock)
+- [ ] Pocket clearing / horizontal clearing
+- [ ] Parallel finishing
+- [ ] Contour finishing (constant Z)
+- [ ] Scallop finishing (constant stepover)
+- [ ] Pencil finishing (corner cleanup)
+- [ ] Radial / spiral finishing
+- [ ] Morphed spiral / flow finishing along guide curves
+- [ ] Steep-and-shallow finishing split by slope angle
+- [ ] Flat-area finishing detection
+- [ ] 3+2 positional machining (indexed work planes)
+- [ ] Simultaneous 4/5-axis toolpaths: swarf, multi-axis contour
+- [ ] Tool orientation limits + collision avoidance (holder/machine)
+
+### Turning
+
+- [ ] Lathe setup: chuck, stock, spindle speed limits
+- [ ] Turning profile roughing (grooving-aware)
+- [ ] Turning profile finishing
+- [ ] Groove / parting operations
+- [ ] Thread turning (single/multi-start, infeed type)
+- [ ] Drilling/boring on centreline
+- [ ] Live-tool milling on mill-turn (face contour, cross drilling)
+- [ ] Sub-spindle transfer / cutoff handling status
+
+### Additive, cutting, inspection
+
+- [ ] Additive setup: FFF/SLA/SLS/metal machine definitions
+- [ ] Build orientation optimisation, support generation
+- [ ] Slice + export build file (3MF with supports)
+- [ ] Laser/plasma/waterjet cutting toolpaths (kerf compensation)
+- [ ] Sheet-metal nesting integration (§7 flat patterns)
+- [ ] Probing cycles: surface/edge/bore probing, work-offset update
+- [ ] Inspection: measured points vs model deviation report
+- [ ] In-process stock verification after each operation
+
+## 14. Drawings
+
+### Sheets and views
+
+- [ ] Drawing from design/assembly, standard (ISO/ASME), sheet size presets
+- [ ] Custom sheet size, multiple sheets per drawing
+- [ ] Title block: fields bound to design properties, custom templates
+- [ ] Border + zones, revision table
+- [ ] Base view: orientation, scale, style (hidden lines on/off, shaded)
+- [ ] Projected views (orthographic, aligned to parent)
+- [ ] Section view: full, half, offset section line, section arrows/labels
+- [ ] Detail view: circular/rectangular boundary, scale
+- [ ] Auxiliary view normal to angled face
+- [ ] Break view (shorten long parts, break style)
+- [ ] Broken-out section
+- [ ] Exploded view on drawing from storyboard (§8/§15)
+- [ ] Flat-pattern view for sheet metal with bend annotations (§7)
+- [ ] View update when model changes; out-of-date flag + update command
+- [ ] Tangent edge display options per view
+- [ ] Interference/thread cosmetic display in views
+- [ ] Centre marks and centre lines (auto + manual)
+- [ ] Sketch geometry overlay in drawing views
+
+### Dimensions and annotations
+
+- [ ] Linear dimension: horizontal/vertical/aligned, origin ordinate sets
+- [ ] Diameter/radius dimensions, hole callouts (thread, depth, counterbore)
+- [ ] Angle dimensions, arc-length dimensions
+- [ ] Baseline and chain dimension sets
+- [ ] Driven dimensions update with model; manual override flagged
+- [ ] Tolerance: symmetric, deviation, limits, fit class (H7/g6)
+- [ ] General tolerance block per standard
+- [ ] GD&T feature control frames (all symbols, datum references, modifiers)
+- [ ] Datum feature symbols
+- [ ] Surface texture symbols (Ra values, lay, cutoff)
+- [ ] Weld symbols (fillet, groove, spot; size, length, tail notes)
+- [ ] Leader notes, balloon callouts linked to BOM items
+- [ ] Text notes with property fields (mass, material, part number…)
+- [ ] Revision clouds + delta tags
+- [ ] Hatch pattern/angle/scale editing in sections
+
+### BOM and tables
+
+- [ ] Parts list / BOM table from assembly structure
+- [ ] BOM columns: item, part number, description, material, qty, mass
+- [ ] BOM grouping, sort, structured vs parts-only views
+- [ ] Balloon numbering matches BOM item numbers, renumber command
+- [ ] Hole table (tag, X/Y, diameter, depth)
+- [ ] Bend table for sheet metal (§7)
+- [ ] Revision table rows bound to version history (§1)
+- [ ] Drawing export PDF/DWG/DXF with layers (§1)
+- [ ] Drawing print with scale verification (1:1 calibration)
+
+## 15. Render and Animation
+
+### Render
+
+- [ ] Render workspace: scene setup separate from design view
+- [ ] Environment library: studio HDRI, outdoor, custom image upload
+- [ ] Environment rotation, exposure, background visibility
+- [ ] Ground plane: shadow catcher, reflections
+- [ ] Camera: focal length, depth of field (focus distance, aperture)
+- [ ] Local render preview (progressive, cancellable)
+- [ ] Server render job: resolution presets + custom, progress, cancel
+- [ ] Render queue: multiple views/configurations batch
+- [ ] Transparent background (alpha) render output
+- [ ] Turntable render (frame sequence / video)
+- [ ] Appearance fidelity: physical materials §10 render true to editor
+- [ ] Decals and canvases appear in render (§10)
+- [ ] Render gallery per design with download/share links
+
+### Animation
+
+- [ ] Animation workspace with storyboard timeline
+- [ ] Storyboards: multiple per design (assembly, exploded, presentation)
+- [ ] Transform component keyframes (move/rotate over duration)
+- [ ] Explode/collapse animation from exploded view (§8)
+- [ ] Camera keyframes: orbit, zoom, pan between views
+- [ ] Visibility/appearance keyframes (fade component in/out)
+- [ ] Joint-motion animation capture (§8)
+- [ ] Trail lines for exploded components in animation
+- [ ] Publish animation: MP4/WebM export, resolution/fps options
+- [ ] Animation drives drawing exploded views (§14)
+
+## 16. Electronics Integration
+
+- [ ] Linked PCB design: board outline from sketch/body face
+- [ ] 3D PCB push to mechanical design (components as bodies)
+- [ ] Mechanical keep-outs / enclosure fit check against PCB
+- [ ] Pull mechanical changes back to board outline
+- [ ] Component placement clearance vs enclosure walls
+- [ ] Electronics cooling study handoff (§11)
+- [ ] ECAD import: STEP of populated board, IDF/IDX exchange status
+- [ ] Schematic/layout editing scope documented in-product (linked tool)
+
+## 17. Customisation, Keyboard, API
+
+- [ ] Toolbar customisation: pin/unpin commands per workspace (Dockflow titlebar contributions)
+- [ ] Shortcut bar (S) command set customisation (§2)
+- [ ] Marking-menu customisation per context
+- [ ] Keyboard shortcuts: Fusion defaults (L line, C circle, E extrude, Q press-pull…)
+- [ ] Rebindable shortcuts via Dockflow keybinding registry, conflict detection
+- [ ] Mouse/navigation presets (Fusion, SolidWorks, Inventor, Tinkercad styles)
+- [ ] Preferences: units, precision, graphics quality, autosave interval
+- [ ] Preferences: default material/appearance, thread standard
+- [ ] Preferences: sketch inference/snapping toggles and increments
+- [ ] API: script console (Python-style) against design model, server-sandboxed
+- [ ] API: add-in manifest, command registration in toolbar
+- [ ] API: batch operations (export all configurations, regenerate CAM)
+- [ ] Macro recording of modelling operations to script status
+- [ ] Theme: viewport colours follow Dockflow theme stack; CAD colour overrides
+- [ ] Workspace layouts persist per account (Dockflow layout system)
+
+## 18. Accessibility
+
+- [ ] Keyboard-only operation of every command (toolbar, dialogs, browser tree)
+- [ ] Focus visible everywhere; logical tab order in feature dialogs
+- [ ] Screen-reader announcements: feature created, recompute errors, solver state
+- [ ] Browser tree and timeline exposed as accessible tree/list
+- [ ] Dimension/parameter fields labelled with units for assistive tech
+- [ ] Colour-independent state: fully-constrained, error, warning also icon/text
+- [ ] High-contrast viewport theme; edge/face highlight contrast checked
+- [ ] Reduced-motion: animation/turntable respect Dockflow motion setting
+- [ ] Text scaling: UI honours Dockflow density/font settings
+- [ ] Touch targets meet Dockflow minimum size in touch mode
+- [ ] Colour-vision-safe palettes for simulation/draft/thickness colour maps
+- [ ] Alt text / description field per design, component, render
+
+## 19. Internationalisation (EN/CS/SK)
+
+- [ ] All CAD UI strings in i18next catalogues: EN complete
+- [ ] CS translation complete, reviewed terminology (sketch/feature/joint terms)
+- [ ] SK translation complete, reviewed terminology
+- [ ] Units/number formats locale-aware (decimal comma CS/SK, unit symbols)
+- [ ] Date/time formats in version history, comments, reports locale-aware
+- [ ] Drawing title blocks and standard notes localised per language
+- [ ] Material/tool library names localised where catalogue provides them
+- [ ] Keyboard shortcut help localised; layout-independent key labels
+- [ ] Error/diagnostic messages localised with parameter values intact
+- [ ] Pluralisation rules correct for CS/SK counts (bodies, features, versions)
+- [ ] Language switch live without design reload or data loss
+- [ ] Exported reports/setup sheets in chosen language
+
+## 20. Verification
+
+- [ ] Fixture corpus: known parts (bracket, housing, gear, sheet-metal enclosure) with reference mass/volume/area/centroid
+- [ ] Mass-properties harness: computed vs reference within stated tolerance per fixture
+- [x] Sketch-solver harness: constraint sets solve to reference coordinates
+- [ ] STEP round-trip harness: export → re-import → volume/topology comparison
+- [ ] Feature-matrix harness: each §4 feature on canonical inputs, geometry asserted
+- [ ] Assembly harness: joint ranges and interference volumes asserted
+- [ ] Sheet-metal harness: flat-pattern dimensions vs hand-computed bend allowance
+- [ ] Simulation harness: cantilever beam deflection/stress vs analytic solution
+- [ ] CAM harness: toolpath bounds, stock-removal volume, no-gouge assertions
+- [ ] Drawing harness: view geometry + dimension values vs model parameters
+- [ ] Each box flipped only with a named verification (fixture/test/manual date)
+- [ ] Regression run on every kernel/solver change (server-side test suite)

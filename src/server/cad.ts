@@ -2,7 +2,13 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { cadDesigns } from '../db/schema';
-import type { CadDesign, CadMassProperties, CadRecomputeResult } from '../lib/cad-types';
+import { solveSketch } from '../lib/cad/solve-sketch';
+import type {
+  CadConstraint,
+  CadDesign,
+  CadMassProperties,
+  CadRecomputeResult,
+} from '../lib/cad-types';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { cadKernelInstalled, callCadKernel } from './cad-kernel';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -31,6 +37,105 @@ const entityInput = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('circle'), cx: num, cy: num, r: num.positive() }),
 ]);
+const pointRefInput = z.object({
+  entity: z.number().int().min(0).max(9999),
+  point: z.enum(['start', 'end', 'mid', 'center']),
+});
+const entityIndex = z.number().int().min(0).max(9999);
+const constraintId = z.string().min(1).max(100);
+const driven = z.boolean().optional();
+const constraintInput = z.discriminatedUnion('kind', [
+  z.object({ id: constraintId, kind: z.literal('coincident'), a: pointRefInput, b: pointRefInput }),
+  z.object({
+    id: constraintId,
+    kind: z.literal('pointOnObject'),
+    point: pointRefInput,
+    entity: entityIndex,
+  }),
+  z.object({ id: constraintId, kind: z.literal('collinear'), a: entityIndex, b: entityIndex }),
+  z.object({ id: constraintId, kind: z.literal('concentric'), a: entityIndex, b: entityIndex }),
+  z.object({
+    id: constraintId,
+    kind: z.literal('midpoint'),
+    point: pointRefInput,
+    entity: entityIndex,
+  }),
+  z.object({ id: constraintId, kind: z.literal('tangent'), a: entityIndex, b: entityIndex }),
+  z.object({ id: constraintId, kind: z.literal('equal'), a: entityIndex, b: entityIndex }),
+  z.object({ id: constraintId, kind: z.literal('parallel'), a: entityIndex, b: entityIndex }),
+  z.object({ id: constraintId, kind: z.literal('perpendicular'), a: entityIndex, b: entityIndex }),
+  z.object({ id: constraintId, kind: z.literal('horizontal'), entity: entityIndex }),
+  z.object({ id: constraintId, kind: z.literal('vertical'), entity: entityIndex }),
+  z.object({ id: constraintId, kind: z.literal('fix'), point: pointRefInput, x: num, y: num }),
+  z.object({
+    id: constraintId,
+    kind: z.literal('symmetry'),
+    a: pointRefInput,
+    b: pointRefInput,
+    axis: entityIndex,
+  }),
+  z.object({
+    id: constraintId,
+    kind: z.literal('distance'),
+    a: pointRefInput,
+    b: pointRefInput,
+    value: num,
+    driven,
+  }),
+  z.object({
+    id: constraintId,
+    kind: z.literal('distanceX'),
+    a: pointRefInput,
+    b: pointRefInput,
+    value: num,
+    driven,
+  }),
+  z.object({
+    id: constraintId,
+    kind: z.literal('distanceY'),
+    a: pointRefInput,
+    b: pointRefInput,
+    value: num,
+    driven,
+  }),
+  z.object({
+    id: constraintId,
+    kind: z.literal('length'),
+    entity: entityIndex,
+    value: num,
+    driven,
+  }),
+  z.object({
+    id: constraintId,
+    kind: z.literal('radius'),
+    entity: entityIndex,
+    value: num,
+    driven,
+  }),
+  z.object({
+    id: constraintId,
+    kind: z.literal('diameter'),
+    entity: entityIndex,
+    value: num,
+    driven,
+  }),
+  z.object({
+    id: constraintId,
+    kind: z.literal('angle'),
+    a: entityIndex,
+    b: entityIndex,
+    value: num,
+    driven,
+  }),
+  z.object({
+    id: constraintId,
+    kind: z.literal('pointLineDistance'),
+    point: pointRefInput,
+    entity: entityIndex,
+    value: num,
+    driven,
+  }),
+]);
 const featureInput = z.discriminatedUnion('kind', [
   z.object({
     id: z.string().min(1).max(100),
@@ -38,6 +143,7 @@ const featureInput = z.discriminatedUnion('kind', [
     name: z.string().trim().min(1).max(200),
     plane: z.literal('XY'),
     entities: z.array(entityInput).max(10000),
+    constraints: z.array(constraintInput).max(10000).optional(),
   }),
   z.object({
     id: z.string().min(1).max(100),
@@ -84,6 +190,28 @@ async function kernel<T>(request: Record<string, unknown>): Promise<T> {
       message: error instanceof Error ? error.message : 'CAD kernel error',
     });
   }
+}
+
+/**
+ * Solve every constrained sketch before the kernel sees it, so driving
+ * dimensions drive the solid. A conflicting sketch is a named error
+ * listing the offending constraints; redundant constraints solve fine.
+ */
+function solveDesignSketches(document: CadDesign): CadDesign {
+  return {
+    ...document,
+    features: document.features.map((feature) => {
+      if (feature.kind !== 'sketch' || !feature.constraints?.length) return feature;
+      const result = solveSketch(feature.entities, feature.constraints as CadConstraint[]);
+      if (!result.solved) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: `Sketch ${feature.name} has conflicting constraints: ${result.conflictingConstraintIds.join(', ')}`,
+        });
+      }
+      return { ...feature, entities: result.entities };
+    }),
+  };
 }
 
 export const cadRouter = t.router({
@@ -175,17 +303,31 @@ export const cadRouter = t.router({
       }
       return { deleted: true };
     }),
+  solveSketch: protectedProcedure
+    .input(
+      z.object({
+        entities: z.array(entityInput).max(10000),
+        constraints: z.array(constraintInput).max(10000),
+        drag: z.object({ point: pointRefInput, x: num, y: num }).optional(),
+      }),
+    )
+    .mutation(async ({ input }) =>
+      solveSketch(input.entities, input.constraints as CadConstraint[], input.drag),
+    ),
   recompute: protectedProcedure
     .input(z.object({ document: designInput }))
     .mutation(async ({ input }) =>
-      kernel<CadRecomputeResult>({ op: 'recompute', design: input.document }),
+      kernel<CadRecomputeResult>({
+        op: 'recompute',
+        design: solveDesignSketches(input.document as CadDesign),
+      }),
     ),
   exportStep: protectedProcedure
     .input(z.object({ document: designInput }))
     .mutation(async ({ input }) =>
       kernel<{ dataBase64: string; mass: CadMassProperties }>({
         op: 'exportStep',
-        design: input.document,
+        design: solveDesignSketches(input.document as CadDesign),
       }),
     ),
   importStep: protectedProcedure

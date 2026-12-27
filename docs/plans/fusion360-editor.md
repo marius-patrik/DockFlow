@@ -1,8 +1,11 @@
 # Plan + contract: CAD editor (Fusion 360 parity)
 
 Status: slice 1 landed 2026-12-27 (sketch+extrude, OCCT worker, STEP,
-panel, MCP tools; ADR-0029); implementation tracked in
-`docs/parity/fusion360.md` (718 items, 0 checked). Positive statements only;
+panel, MCP tools; ADR-0029); slice 2 landed 2026-12-27 (constraint
+solver: LM over entity parameters in `src/lib/cad/solve-sketch.ts`,
+`cad.solveSketch`, solve-before-recompute, diagnostics, dimensions;
+27 parity boxes checked). Implementation tracked in
+`docs/parity/fusion360.md` (718 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency
 choice below is flagged for Patrik** — recommendations carry trade-offs and
 land only after his decision (repo rule: discuss dependencies first).
