@@ -16,9 +16,9 @@ import {
   parseSceneTimestamps,
   planPrune,
   playbackAnalytics,
+  type StorageEntry,
   sceneChapters,
   searchTranscript,
-  type StorageEntry,
   validateClip,
 } from '../lib/video-more';
 import { hostProcedure, requireDb } from './procedure';
@@ -101,7 +101,19 @@ const BITMAP_SUBS = new Set(['hdmv_pgs_subtitle', 'dvd_subtitle', 'dvb_subtitle'
 
 async function extractCues(abs: string, streamIndex: number) {
   const result = await run(
-    [FFMPEG, '-hide_banner', '-v', 'error', '-i', abs, '-map', `0:${streamIndex}`, '-f', 'webvtt', '-'],
+    [
+      FFMPEG,
+      '-hide_banner',
+      '-v',
+      'error',
+      '-i',
+      abs,
+      '-map',
+      `0:${streamIndex}`,
+      '-f',
+      'webvtt',
+      '-',
+    ],
     120_000,
   );
   if (result.code !== 0)
@@ -154,8 +166,7 @@ export const videoMoreProcedures = {
       const textSubs = streams.filter(
         (s) => s.codec_type === 'subtitle' && !BITMAP_SUBS.has(s.codec_name ?? ''),
       );
-      const chosen =
-        textSubs.find((s) => s.index === input.streamIndex) ?? textSubs[0] ?? null;
+      const chosen = textSubs.find((s) => s.index === input.streamIndex) ?? textSubs[0] ?? null;
       if (!chosen)
         throw new TRPCError({
           code: 'BAD_REQUEST',
@@ -314,13 +325,13 @@ export const videoMoreProcedures = {
       const { abs, rel } = await guarded(input.path);
       const dir = path.join(OUTPUT_DIR, 'clips');
       await mkdir(dir, { recursive: true });
-      const base = path.basename(rel).replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_');
+      const base = path
+        .basename(rel)
+        .replace(/\.[^.]+$/, '')
+        .replace(/[^\w-]+/g, '_');
       const name = `${base}-${Math.round(input.startSec)}s-${Math.round(input.endSec)}s.${input.format}`;
       const output = path.join(dir, name);
-      const result = await run(
-        [FFMPEG, ...buildClipArgs(abs, output, input)],
-        300_000,
-      );
+      const result = await run([FFMPEG, ...buildClipArgs(abs, output, input)], 300_000);
       if (result.code !== 0)
         throw new TRPCError({
           code: 'INTERNAL_SERVER_ERROR',

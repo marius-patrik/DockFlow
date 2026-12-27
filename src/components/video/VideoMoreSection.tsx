@@ -4,8 +4,8 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
-import { formatTimestamp } from '@/lib/video-more';
 import { useTRPC } from '@/lib/trpc';
+import { formatTimestamp } from '@/lib/video-more';
 
 /**
  * Video slice 7 sidebar section (parity §32): transcript + spoken-word
@@ -111,9 +111,7 @@ export function VideoMoreSection({
           size="sm"
           variant="outline"
           disabled={disabled || scenes.isPending}
-          onClick={() =>
-            scenes.mutate({ path: currentPath, threshold: 0.4, minGapSec: 20 })
-          }
+          onClick={() => scenes.mutate({ path: currentPath, threshold: 0.4, minGapSec: 20 })}
         >
           <Clapperboard /> Scene chapters
         </Button>

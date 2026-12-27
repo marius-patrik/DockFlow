@@ -155,7 +155,12 @@ describe('storage, duplicates, analytics, ambient', () => {
     ]);
     expect(stats).toMatchObject({ started: 2, completed: 1, completionRate: 0.5, totalPlays: 3 });
     expect(stats.estimatedWatchedSec).toBe(250);
-    expect(ambientColour([{ r: 10, g: 20, b: 30 }, { r: 30, g: 40, b: 50 }])).toEqual({
+    expect(
+      ambientColour([
+        { r: 10, g: 20, b: 30 },
+        { r: 30, g: 40, b: 50 },
+      ]),
+    ).toEqual({
       r: 20,
       g: 30,
       b: 40,

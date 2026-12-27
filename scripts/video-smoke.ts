@@ -12,6 +12,14 @@ import {
   profileById,
   validateSoutUrl,
 } from '../src/lib/video-convert';
+import {
+  buildClipArgs,
+  parseCues,
+  parseLoudnorm,
+  parseSceneTimestamps,
+  sceneChapters,
+  searchTranscript,
+} from '../src/lib/video-more';
 import { classifyStreamUrl, parseHlsPlaylist, parsePodcastFeed } from '../src/lib/video-network';
 import {
   DEFAULT_VIDEO_OPTIONS,
@@ -25,14 +33,6 @@ import {
   videoRouter,
 } from '../src/server/video';
 import { extractDiscTitle, inspectDisc, startCapture } from '../src/server/video-disc';
-import {
-  buildClipArgs,
-  parseCues,
-  parseLoudnorm,
-  parseSceneTimestamps,
-  sceneChapters,
-  searchTranscript,
-} from '../src/lib/video-more';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 
 let failures = 0;
@@ -586,13 +586,32 @@ check(
 
 // Slice 7: transcript from the ASS track, loudness, clip GIF, scenes.
 const vttRun = Bun.spawnSync([
-  'ffmpeg', '-hide_banner', '-v', 'error', '-i', mkvPath, '-map', '0:s:0', '-f', 'webvtt', '-',
+  'ffmpeg',
+  '-hide_banner',
+  '-v',
+  'error',
+  '-i',
+  mkvPath,
+  '-map',
+  '0:s:0',
+  '-f',
+  'webvtt',
+  '-',
 ]);
 const cues = parseCues(vttRun.stdout.toString());
 check('transcript cues extracted', cues.length >= 1 && cues[0]!.text.includes('Yzomandias'));
 check('transcript search hits', searchTranscript(cues, 'yzomandias').length === 1);
 const loudRun = Bun.spawnSync([
-  'ffmpeg', '-hide_banner', '-i', mkvPath, '-vn', '-af', 'loudnorm=print_format=json', '-f', 'null', '-',
+  'ffmpeg',
+  '-hide_banner',
+  '-i',
+  mkvPath,
+  '-vn',
+  '-af',
+  'loudnorm=print_format=json',
+  '-f',
+  'null',
+  '-',
 ]);
 const loudness = parseLoudnorm(loudRun.stderr.toString());
 check('loudness measured', loudness !== null && loudness.integratedLufs < 0);
@@ -600,12 +619,25 @@ const gifPath = path.join(dir, 'clip.gif');
 const gifRun = Bun.spawnSync([
   'ffmpeg',
   ...buildClipArgs(mkvPath, gifPath, {
-    startSec: 0, endSec: 2, format: 'gif', width: 320, fps: 10, caption: 'smoke: clip',
+    startSec: 0,
+    endSec: 2,
+    format: 'gif',
+    width: 320,
+    fps: 10,
+    caption: 'smoke: clip',
   }),
 ]);
 check('clip gif exported', gifRun.exitCode === 0 && Bun.file(gifPath).size > 0);
 const sceneRun = Bun.spawnSync([
-  'ffmpeg', '-hide_banner', '-i', mkvPath, '-filter:v', "select='gt(scene,0.4)',showinfo", '-f', 'null', '-',
+  'ffmpeg',
+  '-hide_banner',
+  '-i',
+  mkvPath,
+  '-filter:v',
+  "select='gt(scene,0.4)',showinfo",
+  '-f',
+  'null',
+  '-',
 ]);
 check(
   'scene chapters build',

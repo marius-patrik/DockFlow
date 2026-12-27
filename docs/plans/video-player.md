@@ -1,6 +1,15 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 6 implemented** (disc + capture: DVD/Blu-ray/VCD/SVCD/
+Status: **slice 7 implemented** (§32 and-more: transcript +
+spoken-word search from text subtitle tracks with click-to-seek,
+dual-subtitle cue data, scene-detection chapter index, skip
+intro/credits from chapter titles + heuristic, EBU R128 loudness scan
+with peak-capped gain targets, dialogue-enhancement filter builder,
+clip GIF/WebP/MP4 export with caption, storage usage + cache-only
+prune, duplicate/quality-upgrade detection, private playback
+analytics, ambient colour bleed sampled from the frame, theatre mode;
+More sidebar section. AI speech-to-text/translation, watch-together,
+phone remote, multi-view, DLNA/cast pending). Slice 6 implemented (disc + capture: DVD/Blu-ray/VCD/SVCD/
 audio-CD classification, ISO9660/Joliet parsing server-side without
 mounting, title/track extraction stream-copy to playable files, CUE
 track split to FLAC + freedb lookup, CSS/AACS/BD+ status plain, drive

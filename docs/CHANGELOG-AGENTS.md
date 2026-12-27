@@ -1122,3 +1122,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   unknown timestamps. Parity 51→57/474. Verified `scripts/video-smoke.ts`
   all ok (generated DVD structure, hand-built ISO9660 image, CUE track
   split, capture missing-device error).
+- 2026-12-27: Video parity slice 7 (§32 and-more, based on slice 6):
+  pure `src/lib/video-more.ts` (VTT/SRT cues, folded transcript
+  search, dual-cue pairing, scene chapters, skip segments, loudnorm
+  parse + peak-capped gain, dialogue filter, clip argv, prune plan,
+  duplicates, analytics, ambient average) + server
+  `src/server/video-more.ts` (`video.transcript/dualSubtitles/
+  sceneChapters/skipSegments/loudnessScan/dialogueFilter/clipExport/
+  storageUsage/storagePrune/duplicates/analytics`, host-gated,
+  auto-MCP) + More sidebar section (transcript click-to-seek, scenes,
+  skip, loudness, 5s clip export, storage/analytics readouts) +
+  ambient colour bleed (frame-sampled) and theatre mode in the panel.
+  Parity 57→63/474 (6 flipped, 8 partials annotated: AI subs,
+  dual rendering, dialogue apply, library loudness, OCR, clip link,
+  prune UI, queue rail). Unit tests 10/10, video-smoke all ok incl.
+  real transcript/loudnorm/GIF/scene checks.

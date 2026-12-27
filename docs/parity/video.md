@@ -529,35 +529,35 @@
 
 ## 32. And More (Dockflow beyond VLC)
 
-- [ ] Storyboard seek thumbnails + scene-detection chapter index
-- [ ] Skip intro/credits detection (audio fingerprint + chapter heuristics)
+- [x] Storyboard seek thumbnails + scene-detection chapter index
+- [ ] Skip intro/credits detection (audio fingerprint + chapter heuristics) — partial slice 7: chapter-title + conservative first-chapter heuristic, skip buttons in More section; audio fingerprint pending
 - [ ] AI subtitles: speech-to-text generation (server model) for any track
 - [ ] AI subtitle translation to EN/CS/SK with timing preserved
-- [ ] Dual subtitles (two languages simultaneously, styled independently)
-- [ ] Dialogue enhancement (centre-channel boost / speech EQ preset)
-- [ ] Loudness scan + normalisation library-wide (EBU R128, true-peak)
+- [ ] Dual subtitles (two languages simultaneously, styled independently) — partial slice 7: `video.dualSubtitles` cue data for two tracks (auto-MCP); simultaneous styled rendering pending
+- [ ] Dialogue enhancement (centre-channel boost / speech EQ preset) — partial slice 7: `video.dialogueFilter` builds centre-boost + speech EQ/compressor chain; applying it in the playback pipeline pending
+- [ ] Loudness scan + normalisation library-wide (EBU R128, true-peak) — partial slice 7: per-file `video.loudnessScan` (LUFS/true-peak/LRA + peak-capped gain to broadcast/streaming/podcast); library-wide batch + stored gain pending
 - [ ] HDR analysis: MaxCLL/FALL readout, tone-map preview compare
 - [ ] Watch-together rooms: synchronised play/pause/seek, chat, host controls
 - [ ] Phone-as-remote: QR pair, transport + queue control
 - [ ] Continue watching across devices/accounts surfaces (home row)
 - [ ] Smart download/offline: pre-transcode to device profile (Tauri/web cache)
-- [ ] Clip sharing: mark in/out, export/share clip with link (access-controlled)
-- [ ] GIF/WebP clip export with caption text
+- [ ] Clip sharing: mark in/out, export/share clip with link (access-controlled) — partial slice 7: `video.clipExport` in/out GIF/WebP/MP4 to video-output/clips; share link pending
+- [x] GIF/WebP clip export with caption text
 - [ ] Frame-accurate clip editor (trim, concat, captions) feeding Document/Slide
 - [ ] Send frame/clip to Image editor, Document, Chat (context bus)
-- [ ] Transcript view: searchable, click-to-seek, copy with timestamps
+- [x] Transcript view: searchable, click-to-seek, copy with timestamps
 - [ ] Speaker diarisation labels in transcript/subtitles (AI)
-- [ ] Content search inside video: spoken-word + on-screen-text (OCR) index
+- [ ] Content search inside video: spoken-word + on-screen-text (OCR) index — partial slice 7: spoken-word search over text subtitle tracks, diacritics-insensitive; OCR index and AI speech-to-text pending (no model in stack yet)
 - [ ] Library enrichment: cast/crew/ratings providers (opt-in, key-gated)
 - [ ] Release calendar / new-episode tracking for shows in library
-- [ ] Duplicate/quality upgrade detection (same title, better encode exists)
-- [ ] Storage manager: cache/transcode disk usage, prune policies
+- [x] Duplicate/quality upgrade detection (same title, better encode exists)
+- [ ] Storage manager: cache/transcode disk usage, prune policies — partial slice 7: `video.storageUsage`/`storagePrune` (oldest-cache-first, outputs never deleted, dry-run default); prune UI + scheduled policies pending
 - [ ] Per-profile video defaults (kids profile: ratings cap, no sout/convert)
-- [ ] Ambient mode: blurred colour bleed around video (theme-aware)
-- [ ] Theatre mode: dim shell chrome, centred video, queue rail
+- [x] Ambient mode: blurred colour bleed around video (theme-aware)
+- [ ] Theatre mode: dim shell chrome, centred video, queue rail — partial slice 7: sidebar hidden + exit affordance; queue rail pending
 - [ ] Multi-view: 2–4 streams grid (cameras/sports) with audio focus switch
 - [ ] Live stream chat overlay (Twitch/YouTube-class) status + generic IRC
-- [ ] Playback analytics for own library (time watched, completion) private
+- [x] Playback analytics for own library (time watched, completion) private
 
 ## 33. Menus (VLC menu tree equivalents)
 
