@@ -1,0 +1,614 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { flexRender } from '@tanstack/react-table';
+import {
+  getCoreRowModel,
+  type LegacyColumnDef,
+  useLegacyTable,
+} from '@tanstack/react-table/legacy';
+import { ArrowUpDown, KeyRound, Trash2 } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Search,
+  SquarePen,
+} from '@/components/AnimatedIcon';
+import { PanelError, PanelLoading } from '@/components/PanelStates';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
+import { useContextActions } from '@/lib/context-target';
+import { confirmDestructiveEnabled } from '@/lib/settings';
+import { useToolbarContributions } from '@/lib/toolbar';
+import { useToolbarFocus } from '@/lib/toolbar-focus';
+import { useTRPC } from '@/lib/trpc';
+import { ConfirmDialog } from './confirm-dialog';
+import type { ConfirmState, Row } from './database-types';
+import { draftOf } from './draft-of';
+import { formatValue } from './format-value';
+import { mutationToast } from './mutation-toast';
+import { parseValue } from './parse-value';
+import { RowFormDialog } from './row-form-dialog';
+import { useInvalidateDb } from './use-invalidate-db';
+
+export function RowsTab({
+  connectionId,
+  schema,
+  table,
+}: {
+  connectionId: number | null;
+  schema: string;
+  table: string;
+}) {
+  const trpc = useTRPC();
+  const invalidate = useInvalidateDb();
+  const [page, setPage] = useState(0);
+  const [pageSize, setPageSize] = useState(50);
+  const [orderBy, setOrderBy] = useState<string | undefined>(undefined);
+  const [orderDir, setOrderDir] = useState<'asc' | 'desc'>('asc');
+  const [filter, setFilter] = useState('');
+  const [appliedFilter, setAppliedFilter] = useState('');
+  const [editing, setEditing] = useState<{ row: Row; column: string; draft: string } | null>(null);
+  const [focusedCell, setFocusedCell] = useState<{ row: Row; column: string } | null>(null);
+  const [rowForm, setRowForm] = useState<{ mode: 'insert' } | { mode: 'edit'; row: Row } | null>(
+    null,
+  );
+  const [confirm, setConfirmState] = useState<ConfirmState | null>(null);
+  const setConfirm = (next: ConfirmState | null) => {
+    if (next && !confirmDestructiveEnabled()) next.run();
+    else setConfirmState(next);
+  };
+
+  const meta = useQuery(trpc.db.table.queryOptions({ connectionId, schema, table }));
+  const rowsQuery = useQuery(
+    trpc.db.rows.queryOptions({
+      connectionId,
+      schema,
+      table,
+      limit: pageSize,
+      offset: page * pageSize,
+      orderBy,
+      orderDir,
+      filter: appliedFilter || undefined,
+    }),
+  );
+
+  const updateRow = useMutation(
+    trpc.db.updateRow.mutationOptions(mutationToast('Row updated', invalidate)),
+  );
+  const deleteRow = useMutation(
+    trpc.db.deleteRow.mutationOptions(mutationToast('Row deleted', invalidate)),
+  );
+
+  const columnsMeta = useMemo(() => meta.data?.columns ?? [], [meta.data]);
+  const pkColumns = columnsMeta.filter((column) => column.primaryKey).map((c) => c.name);
+  const hasPk = pkColumns.length > 0;
+  const rows = useMemo(() => rowsQuery.data?.rows ?? [], [rowsQuery.data]);
+  const total = rowsQuery.data?.total ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+
+  const pkOf = (row: Row): Row => Object.fromEntries(pkColumns.map((name) => [name, row[name]]));
+
+  const saveCell = () => {
+    if (!editing) return;
+    const column = columnsMeta.find((entry) => entry.name === editing.column);
+    if (!column) return;
+    updateRow.mutate({
+      connectionId,
+      schema,
+      table,
+      pk: pkOf(editing.row),
+      values: { [editing.column]: parseValue(column, editing.draft, false) },
+    });
+    setEditing(null);
+  };
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: cell closures capture editing/order state via listed deps
+  const columns = useMemo<LegacyColumnDef<Row>[]>(
+    () => [
+      ...columnsMeta.map(
+        (column): LegacyColumnDef<Row> => ({
+          id: column.name,
+          accessorKey: column.name,
+          header: () => (
+            <Tip content={`${column.type}${column.primaryKey ? ' · primary key' : ''}`}>
+              <button
+                type="button"
+                className="flex items-center gap-1 font-medium hover:text-foreground"
+                onClick={() => {
+                  if (orderBy === column.name) {
+                    setOrderDir(orderDir === 'asc' ? 'desc' : 'asc');
+                  } else {
+                    setOrderBy(column.name);
+                    setOrderDir('asc');
+                  }
+                  setPage(0);
+                }}
+              >
+                {column.primaryKey ? <KeyRound className="size-3" /> : null}
+                {column.name}
+                {orderBy === column.name ? (
+                  orderDir === 'asc' ? (
+                    <ArrowUp className="size-3" />
+                  ) : (
+                    <ArrowDown className="size-3" />
+                  )
+                ) : (
+                  <ArrowUpDown className="size-3 opacity-40" />
+                )}
+              </button>
+            </Tip>
+          ),
+          cell: ({ row }) => {
+            const value = row.original[column.name];
+            const isEditing =
+              editing !== null &&
+              editing.column === column.name &&
+              pkColumns.every((name) => editing.row[name] === row.original[name]);
+            if (isEditing) {
+              return (
+                <Input
+                  autoFocus
+                  value={editing.draft}
+                  onChange={(event) => setEditing({ ...editing, draft: event.target.value })}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') saveCell();
+                    if (event.key === 'Escape') setEditing(null);
+                  }}
+                  onBlur={saveCell}
+                  className="h-7 min-w-32 font-mono text-xs"
+                />
+              );
+            }
+            return (
+              <Tip content={formatValue(value)}>
+                <button
+                  type="button"
+                  data-db-cell-value={value === null ? '' : formatValue(value)}
+                  data-db-cell-column={column.name}
+                  data-db-cell-row={row.index}
+                  className={`block max-w-72 truncate text-left font-mono text-xs ${
+                    value === null ? 'text-muted-foreground italic' : ''
+                  }`}
+                  onClick={() => setFocusedCell({ row: row.original, column: column.name })}
+                  onDoubleClick={() => {
+                    if (hasPk) {
+                      setEditing({ row: row.original, column: column.name, draft: draftOf(value) });
+                    }
+                  }}
+                >
+                  {formatValue(value)}
+                </button>
+              </Tip>
+            );
+          },
+        }),
+      ),
+      {
+        id: '__actions',
+        header: '',
+        cell: ({ row }) => (
+          <span className="flex justify-end gap-1">
+            <Tip content={hasPk ? 'Edit row' : 'No primary key — edit via SQL'}>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="size-7"
+                disabled={!hasPk}
+                onClick={() => setRowForm({ mode: 'edit', row: row.original })}
+              >
+                <SquarePen className="size-3.5" />
+              </Button>
+            </Tip>
+            <Tip content={hasPk ? 'Delete row' : 'No primary key — delete via SQL'}>
+              <Button
+                size="icon"
+                variant="ghost"
+                className="size-7"
+                disabled={!hasPk}
+                onClick={() =>
+                  setConfirm({
+                    title: 'Delete row?',
+                    description: `Delete the row with ${pkColumns
+                      .map((name) => `${name} = ${formatValue(row.original[name])}`)
+                      .join(', ')}?`,
+                    actionLabel: 'Delete',
+                    run: () =>
+                      deleteRow.mutate({ connectionId, schema, table, pk: pkOf(row.original) }),
+                  })
+                }
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+            </Tip>
+          </span>
+        ),
+      },
+    ],
+    [columnsMeta, editing, orderBy, orderDir, rows],
+  );
+
+  const grid = useLegacyTable({ data: rows, columns, getCoreRowModel: getCoreRowModel() });
+
+  // Clipboard context for grid cells: copy cell value, paste into cell
+  // (opens inline edit with the pasted draft), copy row as TSV.
+  const gridRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const element = gridRef.current;
+    if (!element) return;
+    const cellOf = (target: HTMLElement | null) =>
+      target?.closest<HTMLElement>('[data-db-cell-value]') ?? null;
+    return registerClipboardProvider(element, {
+      canCut: () => false,
+      canCopy: (target) => Boolean(cellOf(target)),
+      canPaste: (target) => hasPk && Boolean(cellOf(target)),
+      canSelectAll: () => false,
+      copy: async (target) => {
+        const cell = cellOf(target);
+        if (cell) {
+          await writeClipboardText(cell.dataset.dbCellValue ?? '', {
+            source: `Database ${table}.${cell.dataset.dbCellColumn ?? ''}`,
+          });
+        }
+      },
+      paste: async (target) => {
+        const cell = cellOf(target);
+        if (!cell || !hasPk) return;
+        const text = await readClipboardText();
+        if (text === null) return;
+        const row = rows[Number(cell.dataset.dbCellRow ?? -1)];
+        if (row) {
+          setEditing({ row, column: cell.dataset.dbCellColumn ?? '', draft: text });
+        }
+      },
+      extraItems: [
+        {
+          id: 'db.copy-row',
+          label: 'Copy row (TSV)',
+          onSelect: () => {
+            const active = document.activeElement as HTMLElement | null;
+            const cell = cellOf(active);
+            const row = rows[Number(cell?.dataset.dbCellRow ?? 0)];
+            if (row) {
+              void writeClipboardText(
+                columnsMeta.map((column) => formatValue(row[column.name])).join('\t'),
+                { source: `Database ${table} row` },
+              );
+            }
+          },
+        },
+      ],
+    });
+  }, [rows, columnsMeta, hasPk, table]);
+
+  useContextActions(['db-cell', 'db-row'], (target) => {
+    const row = rows[Number(target.payload.row ?? -1)];
+    if (!row) return null;
+    const column = target.payload.column ?? '';
+    return [
+      {
+        id: 'db.cell.copy',
+        label: 'Copy cell value',
+        onSelect: () =>
+          void writeClipboardText(target.payload.value ?? '', {
+            source: `Database ${table}.${column}`,
+          }),
+      },
+      {
+        id: 'db.row.copy-tsv',
+        label: 'Copy row (TSV)',
+        onSelect: () =>
+          void writeClipboardText(columnsMeta.map((col) => formatValue(row[col.name])).join('\t'), {
+            source: `Database ${table} row`,
+          }),
+      },
+      {
+        id: 'db.row.copy-json',
+        label: 'Copy row (JSON)',
+        onSelect: () =>
+          void writeClipboardText(JSON.stringify(row, null, 2), {
+            source: `Database ${table} row`,
+          }),
+      },
+      ...(hasPk && column
+        ? [
+            {
+              id: 'db.cell.edit',
+              label: 'Edit cell',
+              separatorBefore: true,
+              onSelect: () => setEditing({ row, column, draft: draftOf(row[column]) }),
+            },
+          ]
+        : []),
+    ];
+  });
+
+  // Focused cell = global-toolbar target.
+  useToolbarFocus(
+    focusedCell
+      ? {
+          panelId: 'data',
+          key: `db-cell:${table}.${focusedCell.column}:${pkColumns
+            .map((name) => formatValue(focusedCell.row[name]))
+            .join(',')}`,
+          type: 'db-cell',
+          label: `${table}.${focusedCell.column}`,
+          actions: [
+            {
+              id: 'db.cell.copy',
+              label: 'Copy cell value',
+              onSelect: () =>
+                void writeClipboardText(formatValue(focusedCell.row[focusedCell.column]), {
+                  source: `Database ${table}.${focusedCell.column}`,
+                }),
+            },
+            {
+              id: 'db.row.copy-tsv',
+              label: 'Copy row (TSV)',
+              onSelect: () =>
+                void writeClipboardText(
+                  columnsMeta.map((col) => formatValue(focusedCell.row[col.name])).join('\t'),
+                  { source: `Database ${table} row` },
+                ),
+            },
+            {
+              id: 'db.row.copy-json',
+              label: 'Copy row (JSON)',
+              onSelect: () =>
+                void writeClipboardText(JSON.stringify(focusedCell.row, null, 2), {
+                  source: `Database ${table} row`,
+                }),
+            },
+            ...(hasPk
+              ? [
+                  {
+                    id: 'db.cell.edit',
+                    label: 'Edit cell',
+                    separatorBefore: true,
+                    onSelect: () =>
+                      setEditing({
+                        row: focusedCell.row,
+                        column: focusedCell.column,
+                        draft: draftOf(focusedCell.row[focusedCell.column]),
+                      }),
+                  },
+                  {
+                    id: 'db.row.edit',
+                    label: 'Edit row',
+                    onSelect: () => setRowForm({ mode: 'edit', row: focusedCell.row }),
+                  },
+                  {
+                    id: 'db.row.delete',
+                    label: 'Delete row',
+                    destructive: true,
+                    onSelect: () =>
+                      setConfirm({
+                        title: 'Delete row?',
+                        description: `Delete the row with ${pkColumns
+                          .map((name) => `${name} = ${formatValue(focusedCell.row[name])}`)
+                          .join(', ')}?`,
+                        actionLabel: 'Delete',
+                        run: () =>
+                          deleteRow.mutate({
+                            connectionId,
+                            schema,
+                            table,
+                            pk: pkOf(focusedCell.row),
+                          }),
+                      }),
+                  },
+                ]
+              : []),
+          ],
+        }
+      : null,
+  );
+
+  useToolbarContributions('data', {
+    menus: {
+      panel: {
+        label: 'Database',
+        items: [
+          {
+            id: 'db.insert-row',
+            label: 'Insert row…',
+            icon: Plus,
+            separatorBefore: true,
+            onSelect: () => setRowForm({ mode: 'insert' }),
+          },
+        ],
+      },
+    },
+    actions: [
+      {
+        id: 'db.insert-row',
+        label: 'Insert row',
+        icon: Plus,
+        onSelect: () => setRowForm({ mode: 'insert' }),
+      },
+    ],
+  });
+
+  if (meta.error) {
+    return (
+      <PanelError
+        title="Could not load table"
+        error={meta.error}
+        onRetry={() => void meta.refetch()}
+      />
+    );
+  }
+  if (rowsQuery.error) {
+    return (
+      <PanelError
+        title="Could not load rows"
+        error={rowsQuery.error}
+        onRetry={() => void rowsQuery.refetch()}
+      />
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex flex-wrap items-center gap-2 p-2 pb-1">
+        <div className="relative">
+          <Search className="absolute top-2 left-2 size-4 text-muted-foreground" />
+          <Input
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                setAppliedFilter(filter);
+                setPage(0);
+              }
+            }}
+            placeholder="Filter all columns… (Enter)"
+            className="h-8 w-56 pl-8"
+          />
+        </div>
+        {!hasPk && columnsMeta.length > 0 ? (
+          <span className="text-xs text-muted-foreground">
+            No primary key: inline edit/delete disabled, use SQL.
+          </span>
+        ) : null}
+        <span className="ml-auto text-xs text-muted-foreground">{total.toLocaleString()} rows</span>
+      </div>
+
+      <div ref={gridRef} className="min-h-0 flex-1 overflow-auto">
+        {meta.isPending || rowsQuery.isPending ? (
+          <PanelLoading label="Loading rows…" />
+        ) : (
+          <Table>
+            <TableHeader>
+              {grid.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id}>
+                  {headerGroup.headers.map((header) => (
+                    <TableHead key={header.id}>
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(header.column.columnDef.header, header.getContext())}
+                    </TableHead>
+                  ))}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {grid.getRowModel().rows.map((row) => (
+                <TableRow key={row.id}>
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+              {rows.length === 0 ? (
+                <TableRow>
+                  <TableCell
+                    colSpan={columns.length}
+                    className="py-8 text-center text-muted-foreground"
+                  >
+                    {appliedFilter
+                      ? `No rows match “${appliedFilter}”.`
+                      : 'This table is empty. Insert a row from the toolbar.'}
+                    {appliedFilter ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="ml-2 h-6 px-1.5 text-xs"
+                        onClick={() => {
+                          setFilter('');
+                          setAppliedFilter('');
+                          setPage(0);
+                        }}
+                      >
+                        Clear filter
+                      </Button>
+                    ) : null}
+                  </TableCell>
+                </TableRow>
+              ) : null}
+            </TableBody>
+          </Table>
+        )}
+      </div>
+
+      <div className="flex items-center gap-2 border-t border-border p-2 text-sm">
+        <Select
+          value={String(pageSize)}
+          onValueChange={(value) => {
+            if (value) {
+              setPageSize(Number(value));
+              setPage(0);
+            }
+          }}
+        >
+          <SelectTrigger className="h-8 w-24">
+            <SelectValue placeholder={`${pageSize} / page`} />
+          </SelectTrigger>
+          <SelectContent>
+            {[25, 50, 100, 250, 500].map((size) => (
+              <SelectItem key={size} value={String(size)}>
+                {size} / page
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <span className="text-xs text-muted-foreground">
+          Page {page + 1} of {pageCount}
+        </span>
+        <span className="ml-auto flex gap-1">
+          <Button
+            size="icon"
+            variant="ghost"
+            className="size-8"
+            disabled={page === 0}
+            onClick={() => setPage(page - 1)}
+          >
+            <ChevronLeft className="size-4" />
+          </Button>
+          <Button
+            size="icon"
+            variant="ghost"
+            className="size-8"
+            disabled={page + 1 >= pageCount}
+            onClick={() => setPage(page + 1)}
+          >
+            <ChevronRight className="size-4" />
+          </Button>
+        </span>
+      </div>
+
+      {rowForm ? (
+        <RowFormDialog
+          connectionId={connectionId}
+          schema={schema}
+          table={table}
+          columns={columnsMeta}
+          initial={rowForm.mode === 'edit' ? rowForm.row : null}
+          onClose={() => setRowForm(null)}
+        />
+      ) : null}
+      <ConfirmDialog confirm={confirm} onClose={() => setConfirmState(null)} />
+    </div>
+  );
+}

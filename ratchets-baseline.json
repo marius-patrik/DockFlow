@@ -9,7 +9,7 @@
   "paletteColorClasses": 15,
   "profileIdentityBranches": 0,
   "agentsMdLines": 460,
-  "maxFileLines": 2598,
+  "maxFileLines": 2236,
   "filesOver800Lines": 31,
-  "filesOver1200Lines": 13
+  "filesOver1200Lines": 12
 }

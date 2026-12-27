@@ -715,3 +715,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   retired, `lsp.enabled`), agents via `lsp.*` tRPC auto-MCP.
   Verified `scripts/lsp-smoke.ts`. Monaco lowercases didOpen URIs:
   registry identity case-insensitive, canonical URI stored.
+- 2026-12-27 code quality: DatabasePanel god-file split (2597 -> 646):
+  sidebar/tabs/dialogs/types/helpers extracted to
+  `src/components/database/*` (largest rows-tab 610), mechanical,
+  behaviour identical; ratchet baseline maxFileLines 2598 -> 2236,
+  filesOver1200Lines 13 -> 12.
