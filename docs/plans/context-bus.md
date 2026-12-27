@@ -1,6 +1,6 @@
 # Plan + contract: context bus
 
-Status: slices 1–2 implemented 2026-12-27 (contract, producers, Send-to, composer chips, chat/Percy/ACP consumers, @mentions); slices 3–5 planned. Positive statements
+Status: slices 1–5 implemented 2026-12-27 (contract, producers, Send-to, composer chips + @file/@diff/@selection/@terminal/@page mentions, chat/Percy/ACP consumers, create-PR branch card/dialog, branch-from-issue, PR checks + send-failing-checks, per-hunk review, omnibar/palette/toolbar actions). ADR-0030. Positive statements
 only; this file is the contract the code is built against. Source:
 `docs/ARCHITECTURE-PRODUCT-REVIEW.md` §7 (context bus + create-PR loop).
 
@@ -221,11 +221,14 @@ Server contract additions (`src/server/github.ts`, Octokit, existing
 device-flow token; token scopes already cover repo write):
 
 ```ts
-github.branchPullRequest({ owner, repo, branch })
-  => { number, title, state, draft, url, checks: { passing, failing, pending }, reviewDecision } | null
-github.createPullRequest({ owner, repo, head, base, title, body, draft })
-  => { number, url }
-github.repoMeta({ owner, repo }) => { defaultBranch, labels[], collaborators[] }
+integrations.githubBranchPullRequest({ owner, repo, branch })
+  => { number, title, state, draft, url, baseRef, checks: { passing, failing, pending, failingNames }, checkRuns[], reviewDecision } | null
+integrations.githubCreatePullRequest({ owner, repo, head, base, title, body, draft, labels[], reviewers[], dryRun })
+  => { number, url, dryRun }
+integrations.githubRepoMeta({ owner, repo }) => { defaultBranch, labels[], collaborators[] }
+git.pushBranch({ branch? }) / git.branchCommits({ base }) => { commits[], diff, filesChanged }
+git.hunks({ path, staged }) / git.applyHunk({ path, staged, hunkIndex, action: accept|reject })
+context.capture({ kind: 'branch-diff', base }) => diff item vs base
 ```
 
 Repo identity resolves from the workspace `origin` remote

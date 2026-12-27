@@ -4,8 +4,15 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { X } from '@/components/AnimatedIcon';
 import { type ComposerStatus, PromptComposer } from '@/components/hairline/prompt-composer';
 import { toast } from '@/components/ui/toast';
-import { makeContextItem, renderContextItems, useContextBus } from '@/lib/context-bus';
+import {
+  captureContext,
+  makeContextItem,
+  renderContextItems,
+  useContextBus,
+} from '@/lib/context-bus';
+import type { ContextTargetType } from '@/lib/context-target';
 import { useOmnibarSubmitBridge } from '@/lib/omnibar';
+import { getToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
@@ -220,6 +227,16 @@ export function ChatComposer({
   useOmnibarSubmitBridge('chat', disabled ? null : onSubmit);
   const client = useTRPCClient();
   const addChips = useContextBus((state) => state.addChips);
+  const pendingMessage = useContextBus((state) => state.pendingMessage);
+  const setPendingMessage = useContextBus((state) => state.setPendingMessage);
+  // Send actions (create-PR draft, failing checks, branch-from-issue)
+  // prefill the instruction alongside their chips.
+  useEffect(() => {
+    if (pendingMessage && !value) {
+      onValueChange(pendingMessage);
+      setPendingMessage(null);
+    }
+  }, [pendingMessage, value, onValueChange, setPendingMessage]);
   const [mentionFiles, setMentionFiles] = useState<string[]>([]);
   const mentionMatch = /(?:^|\s)@([\w./-]*)$/.exec(value);
   useEffect(() => {
@@ -229,7 +246,7 @@ export function ChatComposer({
     }
     const query = mentionMatch[1] ?? '';
     if (['selection', 'diff', 'terminal', 'page'].includes(query)) {
-      setMentionFiles([]);
+      setMentionFiles([`@${query}`]);
       return;
     }
     let cancelled = false;
@@ -244,7 +261,41 @@ export function ChatComposer({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value]);
+  const pickSpecialMention = async (kind: string) => {
+    onValueChange(value.replace(/(?:^|\s)@[\w./-]*$/, ' '));
+    setMentionFiles([]);
+    try {
+      if (kind === 'diff') {
+        const captured = await client.context.capture.mutate({ kind: 'diff' });
+        addChips(captured.items);
+        return;
+      }
+      const focus = getToolbarFocus();
+      if (!focus) {
+        toast.add({ title: `No current @${kind} — focus it in its panel first` });
+        return;
+      }
+      const items = await captureContext({
+        type: focus.type as ContextTargetType,
+        label: focus.label,
+        panelId: focus.panelId,
+        payload: {},
+        element: null,
+      });
+      if (items.length === 0) toast.add({ title: `Nothing captured for @${kind}` });
+      else addChips(items);
+    } catch (error) {
+      toast.add({
+        title: `Could not capture @${kind}`,
+        description: error instanceof Error ? error.message : undefined,
+      });
+    }
+  };
   const pickMention = (file: string) => {
+    if (file.startsWith('@')) {
+      void pickSpecialMention(file.slice(1));
+      return;
+    }
     addChips([
       makeContextItem({
         kind: 'file',

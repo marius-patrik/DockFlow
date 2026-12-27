@@ -1,0 +1,479 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, GitPullRequest, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Tip } from '@/components/Tip';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toast';
+import { openBrowserTab } from '@/lib/browser-engine';
+import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
+import { parseGithubRemote, pullRequestPrefill } from '@/lib/github-remote';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
+
+/**
+ * Source Control GitHub section (docs/plans/context-bus.md §5): current
+ * branch card with PR state/checks/review decision, create-PR dialog
+ * (base picker, commit prefill, draft, labels/reviewers, push-first),
+ * draft-with-agent through the context bus, and send-failing-checks.
+ * Repo identity resolves from the origin remote; a non-GitHub remote
+ * renders the explanation instead of actions.
+ */
+export function GitHubSection({
+  branch,
+  upstream,
+  ahead,
+}: {
+  branch: string;
+  upstream: string | null;
+  ahead: number;
+}) {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const client = useTRPCClient();
+  const queryClient = useQueryClient();
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const remotes = useQuery(trpc.git.remotes.queryOptions());
+  const origin = remotes.data?.remotes.find((remote) => remote.name === 'origin');
+  const repoRef = useMemo(() => (origin ? parseGithubRemote(origin.url) : null), [origin]);
+  const enabled = Boolean(repoRef);
+  const meta = useQuery({
+    ...trpc.integrations.githubRepoMeta.queryOptions({
+      owner: repoRef?.owner ?? '',
+      repo: repoRef?.name ?? '',
+    }),
+    enabled,
+    retry: false,
+  });
+  const branchPr = useQuery({
+    ...trpc.integrations.githubBranchPullRequest.queryOptions({
+      owner: repoRef?.owner ?? '',
+      repo: repoRef?.name ?? '',
+      branch,
+    }),
+    enabled,
+    retry: false,
+    refetchInterval: 60_000,
+  });
+  const branches = useQuery({ ...trpc.git.branches.queryOptions(), enabled });
+
+  // Palette/omnibar/toolbar "Create pull request" opens this dialog.
+  useEffect(() => {
+    const onCreatePr = () => setDialogOpen(true);
+    window.addEventListener('dockflow:create-pr', onCreatePr);
+    return () => window.removeEventListener('dockflow:create-pr', onCreatePr);
+  }, []);
+
+  if (remotes.isPending) return null;
+  if (!repoRef) {
+    return (
+      <div className="px-1.5 pt-2">
+        <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+          {t('contextBus.github', { defaultValue: 'GitHub' })}
+        </p>
+        <p className="px-0.5 py-1 text-xs text-muted-foreground">
+          {t('contextBus.noGithubRemote', {
+            defaultValue: 'No GitHub origin remote — pull requests unavailable.',
+          })}
+        </p>
+      </div>
+    );
+  }
+
+  const pr = branchPr.data;
+  const sendFailingChecks = () => {
+    if (!pr) return;
+    const failing = pr.checkRuns.filter(
+      (check) =>
+        check.status === 'completed' &&
+        !['success', 'neutral', 'skipped'].includes(check.conclusion ?? ''),
+    );
+    sendItemsToComposer(
+      [
+        makeContextItem({
+          kind: 'pull-request',
+          label: `PR #${pr.number} ${pr.title}`,
+          source: { panelId: 'git', targetType: 'github-pull' },
+          ref: { repo: repoRef, number: pr.number, url: pr.url },
+          body: `Branch ${branch} → ${pr.baseRef}\nChecks: ${pr.checks.passing} passing, ${pr.checks.failing} failing, ${pr.checks.pending} pending\nReview: ${pr.reviewDecision}`,
+        }),
+        makeContextItem({
+          kind: 'text',
+          label: `Failing checks: ${failing.map((check) => check.name).join(', ')}`,
+          source: { panelId: 'git', targetType: 'github-checks' },
+          ref: { repo: repoRef, number: pr.number },
+          body: failing
+            .map((check) => `- ${check.name}: ${check.conclusion ?? check.status} (${check.url})`)
+            .join('\n'),
+        }),
+      ],
+      {
+        message: t('contextBus.fixChecks', {
+          defaultValue: 'Fix the failing checks on this pull request.',
+        }),
+      },
+    );
+  };
+
+  return (
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1 px-1.5 pt-2">
+      <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+        {t('contextBus.github', { defaultValue: 'GitHub' })} · {repoRef.owner}/{repoRef.name}
+      </p>
+      <div className="rounded-md bg-accent/50 px-2 py-1.5 text-xs">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <GitPullRequest className="size-3.5 shrink-0" />
+          <span className="min-w-0 truncate font-medium">{branch}</span>
+          <span className="shrink-0 text-muted-foreground">
+            {upstream ?? t('contextBus.noUpstream', { defaultValue: 'no upstream' })}
+            {ahead > 0 ? ` · ↑${ahead}` : ''}
+          </span>
+        </div>
+        {branchPr.isPending ? (
+          <p className="pt-1 text-muted-foreground">
+            {t('contextBus.checkingPr', { defaultValue: 'Checking pull request…' })}
+          </p>
+        ) : branchPr.isError ? (
+          <p className="pt-1 text-muted-foreground">{branchPr.error.message}</p>
+        ) : pr ? (
+          <div className="grid gap-1 pt-1">
+            <button
+              type="button"
+              className="min-w-0 truncate text-left font-medium hover:underline"
+              onClick={() => openBrowserTab({ url: pr.url })}
+            >
+              #{pr.number} {pr.title}
+              {pr.draft ? ' (draft)' : ''}
+            </button>
+            <div className="flex flex-wrap items-center gap-1">
+              <Badge variant="outline" className="px-1 text-[10px]">
+                <Check className="size-3" /> {pr.checks.passing}
+              </Badge>
+              {pr.checks.failing > 0 ? (
+                <Badge variant="destructive" className="px-1 text-[10px]">
+                  <X className="size-3" /> {pr.checks.failing}
+                </Badge>
+              ) : null}
+              {pr.checks.pending > 0 ? (
+                <Badge variant="secondary" className="px-1 text-[10px]">
+                  {pr.checks.pending} pending
+                </Badge>
+              ) : null}
+              <Badge variant="outline" className="px-1 text-[10px]">
+                {pr.reviewDecision}
+              </Badge>
+            </div>
+            {pr.checks.failingNames.length > 0 ? (
+              <>
+                <p className="truncate text-muted-foreground">
+                  {pr.checks.failingNames.join(', ')}
+                </p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-6 text-xs"
+                  onClick={sendFailingChecks}
+                >
+                  {t('contextBus.sendFailingChecks', {
+                    defaultValue: 'Send failing checks to agent',
+                  })}
+                </Button>
+              </>
+            ) : null}
+          </div>
+        ) : (
+          <Button
+            size="sm"
+            className="mt-1.5 h-6 w-full text-xs"
+            disabled={branch === meta.data?.defaultBranch}
+            onClick={() => setDialogOpen(true)}
+          >
+            <GitPullRequest className="size-3.5" />
+            {t('contextBus.createPr', { defaultValue: 'Create pull request' })}
+          </Button>
+        )}
+      </div>
+      <CreatePullRequestDialog
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        repoRef={repoRef}
+        branch={branch}
+        upstream={upstream}
+        defaultBranch={meta.data?.defaultBranch ?? 'main'}
+        branchNames={(branches.data?.branches ?? [])
+          .filter((item) => !item.remote)
+          .map((item) => item.name)}
+        labels={meta.data?.labels ?? []}
+        collaborators={meta.data?.collaborators ?? []}
+        onCreated={() => {
+          void queryClient.invalidateQueries({
+            predicate: (query) =>
+              Array.isArray(query.queryKey[0]) && query.queryKey[0][0] === 'integrations',
+          });
+        }}
+        client={client}
+      />
+    </div>
+  );
+}
+
+type TrpcClient = ReturnType<typeof useTRPCClient>;
+
+function CreatePullRequestDialog({
+  open,
+  onOpenChange,
+  repoRef,
+  branch,
+  upstream,
+  defaultBranch,
+  branchNames,
+  labels,
+  collaborators,
+  onCreated,
+  client,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  repoRef: { owner: string; name: string };
+  branch: string;
+  upstream: string | null;
+  defaultBranch: string;
+  branchNames: string[];
+  labels: Array<{ name: string; color: string }>;
+  collaborators: Array<{ login: string; avatarUrl: string }>;
+  onCreated: () => void;
+  client: TrpcClient;
+}) {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const [base, setBase] = useState(defaultBranch);
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [draft, setDraft] = useState(false);
+  const [pushFirst, setPushFirst] = useState(true);
+  const [pickedLabels, setPickedLabels] = useState<string[]>([]);
+  const [pickedReviewers, setPickedReviewers] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  const branchCommits = useQuery({
+    ...trpc.git.branchCommits.queryOptions({ base }),
+    enabled: open,
+  });
+
+  // Prefill once per open from branch + commits (never clobber typing).
+  useEffect(() => {
+    if (!open) return;
+    setBase(defaultBranch);
+    setPushFirst(!upstream);
+    setPickedLabels([]);
+    setPickedReviewers([]);
+    setDraft(false);
+  }, [open, defaultBranch, upstream]);
+  useEffect(() => {
+    if (!open || !branchCommits.data) return;
+    const prefill = pullRequestPrefill(
+      branch,
+      branchCommits.data.commits.map((commit) => commit.message.split('\n')[0] ?? ''),
+    );
+    setTitle((current) => current || prefill.title);
+    setBody((current) => current || prefill.body);
+  }, [open, branch, branchCommits.data]);
+
+  const create = useMutation(
+    trpc.integrations.githubCreatePullRequest.mutationOptions({
+      onSuccess: (data) => {
+        toast.add({
+          title: t('contextBus.prCreated', {
+            defaultValue: `Pull request #${data.number} created`,
+          }),
+          description: data.url,
+        });
+        onOpenChange(false);
+        onCreated();
+      },
+      onError: (error) =>
+        toast.add({
+          title: t('contextBus.prFailed', { defaultValue: 'Could not create pull request' }),
+          description: error.message,
+        }),
+    }),
+  );
+
+  const submit = async () => {
+    setBusy(true);
+    try {
+      if (pushFirst) await client.git.pushBranch.mutate({ branch });
+      create.mutate({
+        owner: repoRef.owner,
+        repo: repoRef.name,
+        head: branch,
+        base,
+        title: title.trim(),
+        body,
+        draft,
+        labels: pickedLabels,
+        reviewers: pickedReviewers,
+      });
+    } catch (error) {
+      toast.add({
+        title: t('contextBus.pushFailed', { defaultValue: 'Push failed' }),
+        description: error instanceof Error ? error.message : undefined,
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const draftWithAgent = async () => {
+    const captured = await client.context.capture.mutate({ kind: 'branch-diff', base });
+    onOpenChange(false);
+    sendItemsToComposer(captured.items, {
+      message: t('contextBus.draftPrBody', {
+        defaultValue: `Draft a pull request title and body for branch ${branch} against ${base} from this diff.`,
+      }),
+    });
+  };
+
+  const toggle = (list: string[], value: string, set: (next: string[]) => void) =>
+    set(list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>
+            {t('contextBus.createPr', { defaultValue: 'Create pull request' })}
+          </DialogTitle>
+          <DialogDescription>
+            {branch} → {base} · {repoRef.owner}/{repoRef.name}
+            {branchCommits.data
+              ? ` · ${branchCommits.data.commits.length} commit(s), ${branchCommits.data.filesChanged} file(s)`
+              : ''}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid max-h-[60vh] gap-2 overflow-y-auto pr-1">
+          <div className="flex items-center gap-2 text-xs">
+            <Label htmlFor="pr-base">Base</Label>
+            <select
+              id="pr-base"
+              aria-label="Base branch"
+              className="h-7 rounded-md border border-border bg-background px-1.5"
+              value={base}
+              onChange={(event) => setBase(event.target.value)}
+            >
+              {[
+                defaultBranch,
+                ...branchNames.filter((name) => name !== defaultBranch && name !== branch),
+              ].map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+            <label className="flex items-center gap-1 text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={draft}
+                onChange={(event) => setDraft(event.target.checked)}
+              />
+              Draft
+            </label>
+            <label className="flex items-center gap-1 text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={pushFirst}
+                onChange={(event) => setPushFirst(event.target.checked)}
+              />
+              {t('contextBus.pushFirst', { defaultValue: 'Push branch first' })}
+            </label>
+          </div>
+          <Input
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder={t('contextBus.prTitle', { defaultValue: 'Title' })}
+            aria-label="Pull request title"
+          />
+          <Textarea
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            placeholder={t('contextBus.prBody', { defaultValue: 'Description…' })}
+            rows={6}
+            aria-label="Pull request body"
+          />
+          {labels.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-xs text-muted-foreground">Labels</span>
+              {labels.slice(0, 24).map((label) => (
+                <button
+                  key={label.name}
+                  type="button"
+                  aria-pressed={pickedLabels.includes(label.name)}
+                  onClick={() => toggle(pickedLabels, label.name, setPickedLabels)}
+                >
+                  <Badge
+                    variant={pickedLabels.includes(label.name) ? 'default' : 'outline'}
+                    className="px-1.5 text-[10px]"
+                  >
+                    {label.name}
+                  </Badge>
+                </button>
+              ))}
+            </div>
+          ) : null}
+          {collaborators.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-xs text-muted-foreground">Reviewers</span>
+              {collaborators.slice(0, 24).map((user) => (
+                <button
+                  key={user.login}
+                  type="button"
+                  aria-pressed={pickedReviewers.includes(user.login)}
+                  onClick={() => toggle(pickedReviewers, user.login, setPickedReviewers)}
+                >
+                  <Badge
+                    variant={pickedReviewers.includes(user.login) ? 'default' : 'outline'}
+                    className="px-1.5 text-[10px]"
+                  >
+                    {user.login}
+                  </Badge>
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+        <DialogFooter>
+          <Tip
+            content={t('contextBus.draftWithAgentTip', {
+              defaultValue: 'Send the branch diff to an agent to draft title + body',
+            })}
+          >
+            <Button variant="outline" className="mr-auto" onClick={() => void draftWithAgent()}>
+              {t('contextBus.draftWithAgent', { defaultValue: 'Draft with agent' })}
+            </Button>
+          </Tip>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+            {t('browser.cancel', { defaultValue: 'Cancel' })}
+          </Button>
+          <Button
+            disabled={!title.trim() || busy || create.isPending || branch === base}
+            onClick={() => void submit()}
+          >
+            {t('contextBus.createPr', { defaultValue: 'Create pull request' })}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

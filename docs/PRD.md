@@ -190,6 +190,14 @@ Gaps: full Mermaid grammar ↔ visual round-trip beyond flowcharts.
   two-step confirmation-gated. Chat consumes via search/call
   meta-tools, ACP via `mcpServers`, Percy via bridge payload.
   Contract `docs/plans/mcp-app-api.md`, ADR-0028.
+- **Context bus + create-PR loop:** typed context items from any panel
+  (selection/file/diff/terminal/DB/page/diagram/document/issue/PR) via
+  Send-to (menu/toolbar/keybinding/omnibar/palette/@mentions) to Chat,
+  Percy or ACP with canonical rendering + caps + sensitive exclusion;
+  Source Control branch card (PR state/checks/review), create-PR dialog
+  (push-first, commit prefill, labels/reviewers, draft-with-agent),
+  branch-from-issue, send-failing-checks, per-hunk accept/reject.
+  Contract `docs/plans/context-bus.md`, ADR-0030.
 
 ### 5.9 Browser — partial
 Scramjet rewriting proxy, native iframe rendering, per-page tabs, history/
@@ -264,7 +272,7 @@ compiler, basic ERC, `.kicad_sch` import/export, and `kicad.*` tRPC
 procedures auto-projected as MCP tools. Verified by
 `scripts/kicad-smoke.ts`.
 
-### 5.15 CAD (Fusion 360 parity) — slice 1 done
+### 5.15 CAD (Fusion 360 parity) — slices 1-2 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
 `docs/plans/fusion360-editor.md`. Patrik approved the recommended stack
 (OpenCascade server-native, planegcs solver, CalculiX, three.js viewport;
@@ -274,6 +282,18 @@ extrude (new/join/cut) feature program persisted per account
 tessellated three.js viewport, mass properties, STEP AP214 import/export,
 `cad.*` tRPC procedures auto-projected as MCP tools. Verified by
 `scripts/cad-smoke.ts` (analytic volume/area, STEP round-trip).
+Slice 2: sketch constraint solver (`src/lib/cad/solve-sketch.ts`,
+Levenberg-Marquardt over entity parameters, server-side via
+`cad.solveSketch` + solve-before-recompute so driving dimensions drive
+the solid): coincident/point-on-object/collinear/concentric/midpoint/
+tangent/equal/parallel/perpendicular/horizontal/vertical/fix/symmetry
+constraints, driving + driven dimensions (linear H/V/aligned, radius,
+diameter, angle, point-line; inline units), DOF/redundant/conflicting
+diagnostics from Jacobian rank, drag targets, constraint glyphs + list
+in panel, inference on profile close. 27 parity boxes flipped.
+Verified by `scripts/cad-solver-smoke.ts`. Solver note: implemented as
+the plan's LM architecture in TypeScript; planegcs remains the fallback
+if robustness stalls on spline/tangent chains.
 
 ### 5.16 3D Model (Blender parity) — planned
 Not built. 715-item checklist in `docs/parity/blender.md`; plan + contract
@@ -300,15 +320,18 @@ server-side scan/tags/transcode/analysis, shell-level playback engine,
 with metadata/lyrics/YouTube matches. Dependency choices D1–D16
 pending Patrik; no implementation/deps until picks land.
 
-### 5.16c Video (VLC parity) — planned
-Not built. Plan + prep only (2026-12-27): 474-item checklist in
-`docs/parity/video.md`; plan + contract in `docs/plans/video-player.md`
-(server ffmpeg probe/direct-remux-transcode decision matrix, HLS/MSE
-delivery, subtitle pipeline incl. ASS/bitmap burn-in, library/queue/
-convert/record/sout, `video.*` MCP tools). System ffmpeg/ffprobe 9.1
-already on VM, no GPU — CPU transcode envelope stated in plan §5.4.
-Dependency choices D1–D7 pending Patrik; no implementation/deps until
-picks land.
+### 5.16c Video (VLC parity) — slice 1 live in code
+Panel `video` (2026-12-27): Shaka Player (HLS+DASH+DRM; hls.js
+rejected as HLS-only after researched comparison in
+`docs/plans/video-player.md`) + JASSUB libass-WASM ASS subtitles +
+WebVTT tracks, transport overlay, toolbar actions, PiP/fullscreen/
+rate. Server ffprobe + direct/remux/audio-transcode/transcode
+decision from client capabilities, Range direct stream, ffmpeg HLS
+fMP4 segment cache, subtitle conversion/extraction endpoints,
+`video.*` tRPC auto-projected as MCP tools, host-gated file sources.
+474-item checklist in `docs/parity/video.md`; smoke
+`scripts/video-smoke.ts`. Remaining slices: library/queue, bitmap
+burn-in, convert/record/sout, effects, network inputs.
 
 ### 5.17 Settings — done (see §4)
 Sections: general, appearance, editor, terminal, chat, browser, keychain,
@@ -418,6 +441,12 @@ restart to take effect).
   unwanted). VBA macro execution parity is tracked in parity docs as a
   status item, not promised.
 - Resurrecting removed panels (§5.18) without Patrik asking.
+
+## Sheet
+
+Spreadsheet app (Univer grid, server calculation + xlsx via ExcelJS,
+Postgres persistence, MCP tools). Contract: `docs/plans/sheet-app.md`;
+parity: `docs/parity/sheet.md`. Slice 1 landed 2026-12-27.
 
 ## 11. Open questions
 

@@ -75,6 +75,9 @@ function loadDestination(): ContextDestination {
 interface ContextBusState {
   chips: ContextItem[];
   destination: ContextDestination;
+  /** Instruction prefilled into the composer by a send action. */
+  pendingMessage: string | null;
+  setPendingMessage(message: string | null): void;
   addChips(items: ContextItem[]): void;
   removeChip(id: string): void;
   clearChips(): void;
@@ -84,6 +87,8 @@ interface ContextBusState {
 export const useContextBus = create<ContextBusState>((set) => ({
   chips: [],
   destination: loadDestination(),
+  pendingMessage: null,
+  setPendingMessage: (message) => set({ pendingMessage: message }),
   addChips: (items) =>
     set((state) => ({
       chips: capContextItems([
@@ -116,4 +121,21 @@ export async function sendTargetToComposer(
     }),
   );
   return items.length;
+}
+
+/** Attach ready-made items (+ optional instruction) and open Chat. */
+export function sendItemsToComposer(
+  items: ContextItem[],
+  options?: { destination?: ContextDestination; message?: string },
+): void {
+  const bus = useContextBus.getState();
+  if (options?.destination) bus.setDestination(options.destination);
+  if (options?.message) bus.setPendingMessage(options.message);
+  bus.addChips(items);
+  openPanel('chat');
+  window.dispatchEvent(
+    new CustomEvent('dockflow:context-composer', {
+      detail: { destination: options?.destination ?? bus.destination },
+    }),
+  );
 }

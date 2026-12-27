@@ -1,0 +1,143 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { toast } from '@/components/ui/toast';
+import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
+import { useContextActions } from '@/lib/context-target';
+import { issueBranchName } from '@/lib/github-remote';
+import { openPanel } from '@/lib/layout';
+import { useTRPC } from '@/lib/trpc';
+
+/**
+ * Branch-from-issue (docs/plans/context-bus.md §5): issue rows gain a
+ * "Create branch" context action; the dialog prefills
+ * `issue-<n>-<slug>`, branches from the default branch + checks out,
+ * and can send the issue to an agent through the context bus.
+ */
+export function BranchFromIssueHost({ defaultBranch }: { defaultBranch: string }) {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [target, setTarget] = useState<{ repo: string; number: number; title: string } | null>(
+    null,
+  );
+  const [name, setName] = useState('');
+  const [sendToAgent, setSendToAgent] = useState(true);
+
+  useContextActions(['github-issue'], (contextTarget) => {
+    const repo = contextTarget.payload.repo;
+    const number = Number(contextTarget.payload.number);
+    if (!repo || !number) return null;
+    const title = (contextTarget.payload.label ?? '').replace(/^#\d+\s*/, '');
+    return [
+      {
+        id: 'github.branch-from-issue',
+        label: t('contextBus.createBranch', { defaultValue: 'Create branch…' }),
+        group: 'primary',
+        onSelect: () => setTarget({ repo, number, title }),
+      },
+    ];
+  });
+
+  useEffect(() => {
+    if (target) setName(issueBranchName(target.number, target.title));
+  }, [target]);
+
+  const createBranch = useMutation(
+    trpc.git.createBranch.mutationOptions({
+      onSuccess: async () => {
+        await queryClient.invalidateQueries({
+          predicate: (query) => Array.isArray(query.queryKey[0]) && query.queryKey[0][0] === 'git',
+        });
+        toast.add({
+          title: t('contextBus.branchCreated', { defaultValue: `Branch ${name} checked out` }),
+        });
+        if (target && sendToAgent) {
+          const [owner, repoName] = target.repo.split('/');
+          sendItemsToComposer(
+            [
+              makeContextItem({
+                kind: 'issue',
+                label: `#${target.number} ${target.title}`,
+                source: { panelId: 'github', targetType: 'github-issue' },
+                ref: {
+                  repo: { owner: owner ?? '', name: repoName ?? '' },
+                  number: target.number,
+                  url: `https://github.com/${target.repo}/issues/${target.number}`,
+                },
+                body: `Issue #${target.number}: ${target.title}\nBranch: ${name} (from ${defaultBranch})`,
+              }),
+            ],
+            {
+              message: t('contextBus.workOnIssue', {
+                defaultValue: `Work on this issue on branch ${name}.`,
+              }),
+            },
+          );
+        } else {
+          openPanel('git');
+        }
+        setTarget(null);
+      },
+      onError: (error) =>
+        toast.add({
+          title: t('contextBus.branchFailed', { defaultValue: 'Could not create branch' }),
+          description: error.message,
+        }),
+    }),
+  );
+
+  return (
+    <Dialog open={target !== null} onOpenChange={(open) => !open && setTarget(null)}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {t('contextBus.createBranch', { defaultValue: 'Create branch…' })}
+          </DialogTitle>
+          <DialogDescription>
+            {target ? `#${target.number} ${target.title} · from ${defaultBranch}` : ''}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-2">
+          <Label htmlFor="issue-branch-name">Branch name</Label>
+          <Input
+            id="issue-branch-name"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            autoFocus
+          />
+          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={sendToAgent}
+              onChange={(event) => setSendToAgent(event.target.checked)}
+            />
+            {t('contextBus.sendIssueToAgent', { defaultValue: 'Send issue to agent' })}
+          </label>
+        </div>
+        <DialogFooter>
+          <Button variant="ghost" onClick={() => setTarget(null)}>
+            {t('browser.cancel', { defaultValue: 'Cancel' })}
+          </Button>
+          <Button
+            disabled={!name.trim() || createBranch.isPending}
+            onClick={() => createBranch.mutate({ name: name.trim(), from: defaultBranch })}
+          >
+            {t('contextBus.createAndCheckout', { defaultValue: 'Create & checkout' })}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
