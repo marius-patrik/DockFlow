@@ -5,6 +5,10 @@
  * Units are millimetres.
  */
 
+import type { CadDrawing } from './cad/drawing-types';
+
+export type * from './cad/drawing-types';
+
 export type CadSketchEntity =
   | { type: 'line'; x1: number; y1: number; x2: number; y2: number }
   | { type: 'arc'; x1: number; y1: number; xm: number; ym: number; x2: number; y2: number }
@@ -850,6 +854,8 @@ export interface CadDesign {
   camTools?: CadCamTool[];
   /** Saved CAM operation templates (parity §13). */
   camOperationTemplates?: CadCamOperationTemplate[];
+  /** Drawings (parity §14), multiple per design. */
+  drawings?: CadDrawing[];
   features: CadFeature[];
   componentDefinitions?: CadComponentDefinition[];
   components?: CadComponentInstance[];
