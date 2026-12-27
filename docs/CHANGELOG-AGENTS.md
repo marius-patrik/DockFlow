@@ -3520,3 +3520,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   renamed `annotationToClient`, annotation + file procedures,
   range response, streaming handler); migration barrel keeps the
   public API and procedure names/order identical (6); unit tests 6/6.
+- 2026-12-27: styling min-target (§J, docs/plans/styling-min-target.md):
+  `--min-target-size` (Density group, stock 24px) replaces the four
+  hard-coded 24px floors (chrome element height, collapsed rail CSS +
+  registry default, global button minimum); geometry probe gains
+  `target-size` measurements (bar element heights + pinned button
+  smaller dimension, fail below token − 0.5px) wired from the live var
+  in the edit-mode overlay with readout in the probe section; VS Code
+  ships 22px in both modes as data. STYLING-ENGINE 185/51 on this
+  base; unit tests 5/5 new. Client-only.

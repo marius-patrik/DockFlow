@@ -439,7 +439,12 @@ parameter values. Every row must be a Dockflow parameter:
   element heights, never spacing token
 - [x] Chrome element height with 24px target floor
 - [ ] Density per surface class (chrome, lists, forms, chat)
-- [ ] Minimum target size var enforced in verify geometry probe
+- [x] Minimum target size var enforced in geometry probe
+  (`--min-target-size` stock 24px floors chrome element height,
+  collapsed rail and the global button minimum; probe emits
+  `target-size` fail measurements for bar elements / pinned buttons
+  below the live token, overlay readout shows it; VS Code ships
+  22px as data for its status bar; `docs/plans/styling-min-target.md`)
 - [ ] Touch mode: larger targets + spacing multiplier
 
 ## K. Accessibility parameters
