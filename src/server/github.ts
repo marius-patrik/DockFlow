@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';
 import { z } from 'zod';
+import { mapMinimizedState, NOT_MINIMIZED } from '../lib/github-comment-minimize';
 import { githubApiBaseUrl } from '../lib/github-enterprise';
 import {
   fetchReviewThreadState,
@@ -10,7 +11,6 @@ import {
 import { summariseChecks } from '../lib/github-remote';
 import { omitUndefined } from '../lib/omit-undefined';
 import { getStoredGitHubConnection } from './github-auth';
-import { mapMinimizedState, NOT_MINIMIZED } from '../lib/github-comment-minimize';
 import { fetchCommentMinimizedStates } from './github-minimized-states';
 import { protectedProcedure, providerAccessToken } from './procedure';
 

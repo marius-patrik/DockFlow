@@ -3,8 +3,8 @@ import {
   COMMENT_MINIMIZE_CLASSIFIERS,
   mapMinimizedState,
   minimizedReasonKey,
-  normalizeMinimizedReason,
   NOT_MINIMIZED,
+  normalizeMinimizedReason,
 } from '@/lib/github-comment-minimize';
 
 describe('github comment minimize', () => {
@@ -32,7 +32,11 @@ describe('github comment minimize', () => {
 
   test('state mapping is junk-tolerant and reason only when minimized', () => {
     expect(
-      mapMinimizedState({ isMinimized: true, minimizedReason: 'duplicate', viewerCanMinimize: true }),
+      mapMinimizedState({
+        isMinimized: true,
+        minimizedReason: 'duplicate',
+        viewerCanMinimize: true,
+      }),
     ).toEqual({ isMinimized: true, minimizedReason: 'DUPLICATE', viewerCanMinimize: true });
     // A stale reason on a visible comment never leaks through.
     expect(mapMinimizedState({ isMinimized: false, minimizedReason: 'SPAM' })).toEqual({

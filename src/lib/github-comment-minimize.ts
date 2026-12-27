@@ -32,7 +32,10 @@ export const NOT_MINIMIZED: CommentMinimizedState = {
 /** Normalise a GraphQL minimizedReason ("off-topic", "Off Topic", …). */
 export function normalizeMinimizedReason(value: unknown): CommentMinimizeClassifier | null {
   if (typeof value !== 'string') return null;
-  const folded = value.trim().toUpperCase().replace(/[\s-]+/g, '_');
+  const folded = value
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
   return (COMMENT_MINIMIZE_CLASSIFIERS as readonly string[]).includes(folded)
     ? (folded as CommentMinimizeClassifier)
     : null;

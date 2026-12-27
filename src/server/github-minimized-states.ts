@@ -1,7 +1,4 @@
-import {
-  type CommentMinimizedState,
-  mapMinimizedState,
-} from '../lib/github-comment-minimize';
+import { type CommentMinimizedState, mapMinimizedState } from '../lib/github-comment-minimize';
 
 /**
  * Minimized-state fetch for REST comment lists (slice 47): REST issue /
@@ -10,10 +7,7 @@ import {
  * Minimizable interface. Best-effort — any failure returns what was
  * gathered so far (possibly empty) and detail queries still load.
  */
-export type GraphqlRunner = <T>(
-  query: string,
-  variables: Record<string, unknown>,
-) => Promise<T>;
+export type GraphqlRunner = <T>(query: string, variables: Record<string, unknown>) => Promise<T>;
 
 type NodesResponse = {
   nodes: Array<

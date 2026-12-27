@@ -1,8 +1,5 @@
 import { z } from 'zod';
-import {
-  COMMENT_MINIMIZE_CLASSIFIERS,
-  mapMinimizedState,
-} from '../lib/github-comment-minimize';
+import { COMMENT_MINIMIZE_CLASSIFIERS, mapMinimizedState } from '../lib/github-comment-minimize';
 import { githubClient, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
