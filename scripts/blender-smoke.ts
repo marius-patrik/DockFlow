@@ -921,6 +921,68 @@ check(
     paintStatistics(weightPainted).groups.find((g) => g.name === 'Arm.R')?.locked === true,
 );
 
+// Slice 18: stroke methods, simplify/topology/plane brushes,
+// region mask/hide, face-set completion.
+const strokeBrush = { ...defaultSculptBrush(), radius: 1, strength: 1, spacing: 0.1 };
+const airbrushMesh = applySculptStroke(
+  primitiveMesh('cube'),
+  { ...strokeBrush, type: 'draw' as const, strokeMethod: 'airbrush' as const },
+  [
+    { co: [0, 0.5, 0], normal: [0, 1, 0], pressure: 1, time: 0 },
+    { co: [0, 0.5, 0], normal: [0, 1, 0], pressure: 1, time: 950 },
+  ],
+);
+const topologyMesh = applySculptStroke(
+  primitiveMesh('cube'),
+  { ...strokeBrush, type: 'topology' as const, radius: 2, detailSize: 0.3 },
+  [{ co: [0, 0.5, 0], normal: [0, 1, 0], pressure: 1 }],
+);
+const simplifyMesh = applySculptStroke(
+  topologyMesh,
+  { ...strokeBrush, type: 'simplify' as const, radius: 2, detailSize: 0.35 },
+  [{ co: [0, 0.5, 0], normal: [0, 1, 0], pressure: 1 }],
+);
+check(
+  'airbrush accumulates + topology splits + simplify collapses',
+  Math.max(...airbrushMesh.vertices.map((v) => v[1])) > 0.5 &&
+    topologyMesh.vertices.length > 8 &&
+    simplifyMesh.vertices.length < topologyMesh.vertices.length &&
+    simplifyMesh.sculpt?.mask.length === simplifyMesh.vertices.length,
+);
+const lassoSquare: Array<[number, number, number]> = [
+  [-0.6, 0.6, 0],
+  [0.1, 0.6, 0],
+  [0.1, -0.6, 0],
+  [-0.6, -0.6, 0],
+];
+check(
+  'box/lasso mask + lasso hide + sharp-edge face sets + hide others',
+  (applySculptMaskBy(primitiveMesh('cube'), 'box').sculpt?.mask ?? []).filter((m) => m === 1)
+    .length === 4 &&
+    (
+      applySculptMaskBy(primitiveMesh('cube'), 'lasso', {
+        polygon: lassoSquare,
+        normal: [0, 0, 1],
+      }).sculpt?.mask ?? []
+    ).some((m) => m === 1) &&
+    sculptStatistics(
+      applySculptHide(primitiveMesh('cube'), 'hideLasso', {
+        polygon: lassoSquare,
+        normal: [0, 0, 1],
+      }),
+    ).hiddenFaces > 0 &&
+    sculptStatistics(
+      applySculptFaceSetOperator(primitiveMesh('cube'), 'bySharpEdges', { angleDegrees: 30 }),
+    ).faceSetCount === 6 &&
+    sculptStatistics(
+      applySculptHide(
+        applySculptFaceSetOperator(primitiveMesh('cube'), 'byNormals'),
+        'hideOtherFaceSets',
+        { faceSetId: 1 },
+      ),
+    ).hiddenFaces === 5,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',

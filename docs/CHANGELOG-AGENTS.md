@@ -2574,3 +2574,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   i18n parity; parity 83→87 checked / 702 remain. Draw Table, embedded
   Excel object and the §14 full table set remain. Contract
   `docs/plans/document-insert-tables.md`.
+- 2026-12-27: Blender slice 18 sculpt stroke methods + remaining
+  brushes (§6): space/airbrush/anchored/line/curve stroke methods,
+  seeded jitter, lazy mouse, hardness, pressure strength/radius
+  toggles, symmetry lock; simplify (edge collapse), topology
+  (per-dab dyntopo) and plane brushes (30 total); box/lasso mask,
+  lasso hide, hide other face sets, face sets by sharp edges +
+  boundary smoothing; Alt-drag lasso capture in viewport, dab
+  timestamps for airbrush. Engine `src/lib/blender/sculpt-stroke.ts`,
+  existing sculpt procedures auto-MCP. Unit tests 13/13 new
+  (`blender-sculpt-stroke`), blender smoke all ok. Parity boxes stay
+  unchecked per convention (715 open), §6 annotations updated.

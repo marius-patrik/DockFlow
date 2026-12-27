@@ -1,6 +1,18 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 17 implemented 2026-12-27 (vertex + weight paint
+Status: slice 18 implemented 2026-12-27 (sculpt stroke methods +
+remaining brushes §6: space/airbrush (timed dabs)/anchored
+(drag-scaled)/line/curve (Catmull-Rom) stroke methods with seeded
+jitter, lazy-mouse lag, hardness, pressure strength/radius
+toggles, symmetry lock per axis; simplify (short-edge collapse),
+topology (per-dab dyntopo split) and plane brushes — 30 brushes;
+box/lasso mask + lasso hide (Alt-drag lasso capture in viewport),
+hide other face sets, face sets by sharp edges + boundary
+smoothing; stroke/region inputs on the existing sculpt procedures,
+auto-MCP, SculptProperties controls. F/Shift+F modal sizing,
+texture-masked brushes, quadriflow, brush assets and retopology
+remain).
+Slice 17 implemented 2026-12-27 (vertex + weight paint
 §6: shared paint engine over the sculpt colour attribute —
 draw/blur/smear/fill/gradient tools, 8 blend modes, falloff +
 mirror/radial/tile symmetry, sculpt mask protects painting;

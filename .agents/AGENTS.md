@@ -176,9 +176,9 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
 glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simulation via ngspice 42 in ~/workspace/tools/ngspice, manufacturing outputs: fab presets/IPC-2581/ODB++/plots/drawings/job sets, import/export: Eagle/EasyEDA/gEDA/PADS/netlist + DXF/STEP/IDF/SVG with conversion reports, libraries/content manager, sandboxed Python scripting + plugins + headless CLI, customisation/keymaps/themes/accessibility), `kicad.*` auto-MCP;
   `scripts/kicad-smoke.ts`.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
-  contract `docs/plans/blender-editor.md`; slices 1–17 live 2026-12-27:
+  contract `docs/plans/blender-editor.md`; slices 1–18 live 2026-12-27:
   mesh operators (bevel/loop-cut/bisect/knife), modifier + constraint
-  stacks, curve/metaball/text/surface/lattice/empty/light/camera/speaker/volume/point-cloud objects, sculpt mode (27 brushes, mask/face-sets/paint/hide/trim, filters, voxel remesh, dyntopo, multires levels, radial/tile symmetry), vertex/weight paint (blend modes, vertex groups, palettes)
+  stacks, curve/metaball/text/surface/lattice/empty/light/camera/speaker/volume/point-cloud objects, sculpt mode (30 brushes, stroke methods/jitter/lazy mouse, mask/face-sets/paint/hide/trim incl. lasso, filters, voxel remesh, dyntopo split/collapse, multires, radial/tile symmetry + lock), vertex/weight paint (blend modes, vertex groups, palettes)
   — all server-side (`src/lib/blender/`), viewport echo + glTF
   export applied, auto-MCP.
   Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (720 items),
