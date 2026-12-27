@@ -34,6 +34,17 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'The location selector now shows the actual selection icon (current panel, file or workspace) on the right of its label; Settings → Layout → Location selector icon position moves it back to the left',
+    surface: 'Location selector',
+    target: {
+      kind: 'settings',
+      sectionId: 'layout',
+      fieldKey: 'general.locationSwitcherIconPosition',
+    },
+  },
+  {
+    date: '2026-12-27',
+    title:
       '3D Model Rigging & Armature: add an armature, extrude/subdivide/duplicate/dissolve bones, organise bone collections, pose with a pose library and blend, symmetrize and auto-name L/R, add IK and other bone constraints, and skin a mesh with automatic, envelope or empty weights plus weight tools',
     surface: '3D Model sidebar → Rigging & Armature',
   },
@@ -1211,7 +1222,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Czech and Slovak are complete again — every string checked in all three languages',
     surface: 'Language',
-    target: { kind: 'settings', sectionId: 'general', fieldKey: 'general.language' },
+    target: { kind: 'settings', sectionId: 'layout', fieldKey: 'general.language' },
   },
   {
     date: '2026-12-27',

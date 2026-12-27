@@ -319,6 +319,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.tooltipsEnabled',
   'appearance.tooltipDelay',
   'general.omnibarLocation',
+  'general.locationSwitcherIconPosition',
   'general.explorerOpenEditors',
   'general.explorerOutline',
   'general.explorerTimeline',

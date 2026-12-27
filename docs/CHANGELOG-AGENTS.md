@@ -5168,3 +5168,4 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27: Sidebar account footer rows compacted (sm row size,
   muted icons, tighter menu gap, language value right-aligned)
   after Patrik screenshot feedback.
+- 2026-12-27: Location selector selection icon moved right of the label by default (`general.locationSwitcherIconPosition` left|right, theme-managed, Settings → Layout); pure resolver `src/lib/location-switcher-icon-position.ts` + unit tests.
