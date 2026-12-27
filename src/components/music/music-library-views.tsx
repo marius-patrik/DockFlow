@@ -19,7 +19,9 @@ import {
   scrollTopForIndex,
   virtualWindow,
 } from '@/lib/music-performance';
+import { parseTrackColumns, trackColumnLine } from '@/lib/music-settings-depth';
 import { type MusicFocusTarget, musicContextType, musicTargetPayload } from '@/lib/music-shell';
+import { useSetting } from '@/lib/settings';
 import { formatMusicDuration } from './music-queue-playlist-views';
 
 export type MusicLibrarySection =
@@ -60,6 +62,7 @@ function TrackRows({
   onFocusTarget,
 }: Omit<Props, 'section' | 'history'> & { label: string }) {
   const { t } = useTranslation();
+  const trackColumns = parseTrackColumns(useSetting<string>('music.trackColumns'));
   const [selected, setSelected] = useState<Set<number>>(new Set());
   // Slice 24: roving-tabindex keyboard navigation over the play
   // buttons (arrows/Home/End/PageUp/PageDown + typeahead); the shell
@@ -213,14 +216,7 @@ function TrackRows({
               >
                 <span className="block truncate text-sm font-medium">{track.title}</span>
                 <span className="block truncate text-xs text-muted-foreground">
-                  {track.artist}
-                  {track.album ? ` · ${track.album}` : ''} · {formatMusicDuration(track.durationMs)}{' '}
-                  · {track.residency}
-                  {track.format ? ` · ${track.format}` : ''}
-                  {track.genre ? ` · ${track.genre}` : ''}
-                  {track.year ? ` · ${track.year}` : ''}
-                  {track.bpm ? ` · ${track.bpm} BPM` : ''}
-                  {track.musicalKey ? ` · ${track.musicalKey}` : ''}
+                  {trackColumnLine(track, trackColumns, formatMusicDuration)}
                 </span>
               </button>
               <button

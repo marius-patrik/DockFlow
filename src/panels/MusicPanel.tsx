@@ -106,6 +106,7 @@ import {
   musicStreamUrl,
   resolveMusicSettings,
 } from '@/lib/music-settings';
+import { autoplayPlan, parseLibraryRoots, scanDue } from '@/lib/music-settings-depth';
 import {
   buildMusicOmnibarSuggestions,
   MUSIC_COMMANDS,
@@ -131,7 +132,7 @@ import { useOmnibarContribution } from '@/lib/omnibar';
 import { getSettingsValues } from '@/lib/settings';
 import { type ToolbarAction, useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
 interface Playable {
   trackId?: number | null;
@@ -156,6 +157,7 @@ function formatDuration(ms: number | null | undefined): string {
 export function MusicPanel() {
   const { t } = useTranslation();
   const trpc = useTRPC();
+  const trpcClient = useTRPCClient();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const [query, setQuery] = useState('');
@@ -225,6 +227,7 @@ export function MusicPanel() {
     localStorage.setItem('dockflow.music.accessibility', JSON.stringify(a11yPrefs));
   }, [a11yPrefs]);
   const queueHydrated = useRef(false);
+  const autoplayBusyRef = useRef(false);
   // Slice 20: canonical music.* shell settings, re-read when the view
   // changes so edits in Music → Settings apply without a reload.
   const musicSettings = useMemo(
@@ -341,6 +344,55 @@ export function MusicPanel() {
     const timer = setTimeout(() => persistRef.current(queue), 800);
     return () => clearTimeout(timer);
   }, [queue]);
+
+  // Slice 27: scheduled library-root scan — when due, scan enabled
+  // roots sequentially once (chunked like the Performance view) and
+  // stamp the last-scan time. Runs while the panel is open.
+  const rootScanRan = useRef(false);
+  useEffect(() => {
+    if (!session || rootScanRan.current) return;
+    const values = getSettingsValues();
+    const settings = resolveMusicSettings(values);
+    const roots = parseLibraryRoots(values['music.libraryRoots']).filter((root) => root.enabled);
+    const lastScanRaw = localStorage.getItem('dockflow.music.lastRootScanMs');
+    const lastScanMs = lastScanRaw ? Number(lastScanRaw) : null;
+    if (
+      !scanDue({
+        lastScanMs: Number.isFinite(lastScanMs) ? lastScanMs : null,
+        intervalHours: settings.scanIntervalHours,
+        nowMs: Date.now(),
+        enabledRoots: roots.length,
+      })
+    ) {
+      return;
+    }
+    rootScanRan.current = true;
+    void (async () => {
+      let imported = 0;
+      for (const root of roots) {
+        let offset = 0;
+        try {
+          for (;;) {
+            const result = await trpcClient.music.scanHostFolder.mutate({
+              path: root.path,
+              offset,
+              limit: 100,
+            });
+            imported += result.imported;
+            if (result.done || result.nextOffset === null) break;
+            offset = result.nextOffset;
+          }
+        } catch {
+          // A missing/unreadable root must not block the others.
+        }
+      }
+      localStorage.setItem('dockflow.music.lastRootScanMs', String(Date.now()));
+      if (imported > 0) {
+        toast.add({ type: 'success', title: t('music.settingsScanDone', { count: imported }) });
+        void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
+      }
+    })();
+  }, [session, trpcClient, queryClient, trpc, t]);
 
   const invalidateLibrary = useCallback(
     () => queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() }),
@@ -589,6 +641,54 @@ export function MusicPanel() {
     (direction: 1 | -1, auto = false) => {
       const index = direction === 1 ? nextQueueIndex(queue, { auto }) : previousQueueIndex(queue);
       if (index < 0) {
+        const settings = resolveMusicSettings(getSettingsValues());
+        if (
+          direction === 1 &&
+          autoplayPlan({
+            enabled: settings.autoplaySimilar,
+            repeat: queue.repeat,
+            auto,
+            queueLength: queue.items.length,
+          }) &&
+          !autoplayBusyRef.current
+        ) {
+          autoplayBusyRef.current = true;
+          const seedTrackIds = queue.items
+            .slice(-5)
+            .map((item) => item.trackId)
+            .filter((id): id is number => id != null);
+          const excludeTrackIds = queue.items
+            .map((item) => item.trackId)
+            .filter((id): id is number => id != null);
+          void trpcClient.music.autoplaySimilar
+            .query({
+              seedTrackIds,
+              excludeTrackIds,
+              limit: 20,
+              hideExplicit: settings.explicitFilter,
+            })
+            .then((similar) => {
+              if (similar.length === 0) {
+                setPlaying(false);
+                return;
+              }
+              const items = [...queue.items, ...similar.map(({ track }) => queueItemFor(track))];
+              const nextIndex = queue.items.length;
+              setQueue({
+                ...queue,
+                items,
+                currentIndex: nextIndex,
+                contextLabel: t('music.autoplaySimilar'),
+              });
+              const item = items[nextIndex];
+              if (item) playQueueItem(item);
+            })
+            .catch(() => setPlaying(false))
+            .finally(() => {
+              autoplayBusyRef.current = false;
+            });
+          return;
+        }
         setPlaying(false);
         return;
       }
@@ -601,7 +701,7 @@ export function MusicPanel() {
       const item = queue.items[index];
       if (item) playQueueItem(item);
     },
-    [queue, playQueueItem],
+    [queue, playQueueItem, trpcClient, t],
   );
 
   const enqueue = (item: MusicQueueItem, next: boolean) => {
@@ -780,9 +880,28 @@ export function MusicPanel() {
       else if (command === 'lyrics') {
         if (nowPlaying) setLyricsFor({ artist: nowPlaying.artist, title: nowPlaying.title });
         setView('now');
-      }
+      } else if (command === 'favourite') {
+        if (nowPlaying?.trackId != null) {
+          const current = libraryById.get(nowPlaying.trackId);
+          favourite.mutate(
+            { id: nowPlaying.trackId, favourite: !current?.favourite },
+            { onSuccess: () => void invalidateLibrary() },
+          );
+        }
+      } else if (command === 'volume-up') {
+        setPrefs((current) => ({
+          ...current,
+          volume: Math.min(1, current.volume + 0.1),
+          muted: false,
+        }));
+      } else if (command === 'volume-down') {
+        setPrefs((current) => ({ ...current, volume: Math.max(0, current.volume - 0.1) }));
+      } else if (command === 'mute') {
+        setPrefs((current) => ({ ...current, muted: !current.muted }));
+      } else if (command === 'seek-forward') seekBy(10);
+      else if (command === 'seek-back') seekBy(-10);
     },
-    [toggle, stepQueue, nowPlaying],
+    [toggle, stepQueue, nowPlaying, libraryById, favourite, invalidateLibrary, seekBy],
   );
   const shellHandlerRef = useRef(runShellCommand);
   shellHandlerRef.current = runShellCommand;
