@@ -635,6 +635,19 @@ scopes (histogram/waveform/vectorscope/luma), channel-overlap
 conflicts, magnetic snapping, multicam select, copy/paste,
 render/mixdown plan tied to §15, Video Sequencer sidebar section;
 `blender.sequencer/sequencerEvaluate/sequencerOperator` auto-MCP.
+Slice 38 (§20 keyboard, mouse & input, stacked on 37):
+blender + industry-compatible keymap presets with an 87-binding
+catalogue across §2–§19, keymap editor (search, rebind, add/
+remove/toggle, JSON import/export, restore defaults), modal
+keymaps, numpad/3-button-mouse emulation, select-mouse, drag/
+tweak/continuous-grab, tablet pressure/tilt and touch gesture
+preferences, spacebar action, pie-on-drag, OS-aware shortcut
+display, duplicate + Dockflow-shell conflict detection, panel-
+focus scoping, numeric field expressions (units, functions,
+driver `#`), drag-scrub with shift precision/ctrl step/reset,
+colour fields (RGB/HSV/HSL/hex, palette, eyedropper, gamma),
+Input sidebar section (EN/CS/SK); `blender.input/inputEvaluate/
+inputOperator` auto-MCP.
 Slice 37 (§19 workspaces, editors & customisation, stacked on 36):
 15 built-in workspaces with editor-area layouts (23 editor types,
 split/join/swap/duplicate, regions collapse/flip), workspace

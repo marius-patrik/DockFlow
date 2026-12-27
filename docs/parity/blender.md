@@ -833,18 +833,18 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 20. Keyboard, Mouse & Input
 
-- [ ] Blender keymap preset (industry-compatible preset option) with every binding from §2–§19
-- [ ] Keymap editor: search by name/key, rebind, add/remove bindings, import/export keymap, restore defaults
-- [ ] Modal keymaps per operator (transform confirm/cancel/axis/numeric entry)
-- [ ] Numpad emulation; emulate 3-button mouse (Alt+LMB); left/right click select preference
-- [ ] Mouse: drag threshold, tweak events, continuous grab, tablet pressure/tilt for brushes
-- [ ] Touch/trackpad: two-finger orbit/pan/zoom, pinch, rotate gesture, tap select
-- [ ] Spacebar action preference (play/tools/search); pie menu on drag toggle
-- [ ] Shortcut display in menus/tooltips follows current keymap and OS (Cmd/Ctrl)
-- [ ] Conflict detection with Dockflow shell bindings; scene-panel focus scoping
-- [ ] Numeric input expressions in every field (units, functions, driver `#` prefix)
-- [ ] Drag values in number fields (scrub), shift precision, ctrl step, reset to default (Backspace)
-- [ ] Colour picker fields: RGB/HSV/HSL, hex, eyedropper, palette, gamma-aware display
+- [ ] Blender keymap preset (industry-compatible preset option) with every binding from §2–§19 (slice 38: blender + industry-compatible presets, 87-binding catalogue across §2–§19 live; compound box stays open)
+- [ ] Keymap editor: search by name/key, rebind, add/remove bindings, import/export keymap, restore defaults (slice 38: search by operator/label/chord/context, rebind/add/remove/toggle, JSON import/export, restore defaults live; compound box stays open)
+- [ ] Modal keymaps per operator (transform confirm/cancel/axis/numeric entry) (slice 38: 7 modal keymaps (transform/knife/bevel/loop-cut/sculpt) confirm/cancel/axis/numeric-entry editable; compound box stays open)
+- [ ] Numpad emulation; emulate 3-button mouse (Alt+LMB); left/right click select preference (slice 38: numpad emulation, Alt+LMB→MMB, left/right select preference live in resolution; compound box stays open)
+- [ ] Mouse: drag threshold, tweak events, continuous grab, tablet pressure/tilt for brushes (slice 38: drag threshold/tweak/continuous-grab/tablet pressure+tilt preferences modelled; hardware events remain viewport; compound box stays open)
+- [ ] Touch/trackpad: two-finger orbit/pan/zoom, pinch, rotate gesture, tap select (slice 38: touch orbit/pan/zoom/rotate + tap-select preferences modelled; gesture recognition remains viewport; compound box stays open)
+- [ ] Spacebar action preference (play/tools/search); pie menu on drag toggle (slice 38: spacebar play/tools/search resolution + pie-on-drag toggle live; compound box stays open)
+- [ ] Shortcut display in menus/tooltips follows current keymap and OS (Cmd/Ctrl) (slice 38: displayChord per OS preference (mac glyphs, Cmd→Ctrl on windows) in search readout + panel; compound box stays open)
+- [ ] Conflict detection with Dockflow shell bindings; scene-panel focus scoping (slice 38: duplicate + shell-collision detection, unfocused panel resolves nothing; compound box stays open)
+- [ ] Numeric input expressions in every field (units, functions, driver `#` prefix) (slice 38: safe evaluator, length/angle units, whitelisted functions, driver # prefix detected; compound box stays open)
+- [ ] Drag values in number fields (scrub), shift precision, ctrl step, reset to default (Backspace) (slice 38: scrub maths shift 0.1x precision, ctrl step snap, reset-to-default live; compound box stays open)
+- [ ] Colour picker fields: RGB/HSV/HSL, hex, eyedropper, palette, gamma-aware display (slice 38: RGB/HSV/HSL/hex conversions, palette, eyedropper sample, gamma-aware linear readout live; compound box stays open)
 
 ## 21. Performance & Large Scenes
 

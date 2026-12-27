@@ -5110,3 +5110,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   Compound parity boxes stay unchecked (715 open), §19 annotated.
   No drag splitters/full editor surfaces yet — model, codec,
   search and sync are real over scene data.
+- 2026-12-28: 3D parity slice 38 keyboard/mouse/input
+  (`docs/plans/blender-input.md`): engine `input.ts` /
+  `input-operators.ts` (blender + industry-compatible keymap
+  presets, 87-binding catalogue §2–§19, chord algebra, context
+  resolution + panel-focus scoping, duplicate/shell conflict
+  detection, modal keymaps, input preferences, numeric field
+  expressions with units + driver prefix, drag-scrub maths,
+  RGB/HSV/HSL/hex + gamma colour fields, palette/eyedropper),
+  `blender.input/inputEvaluate/inputOperator` auto-MCP, Input
+  sidebar section EN/CS/SK. Unit tests 9/9; blender-smoke input
+  + MCP checks. Compound parity boxes stay unchecked (715 open),
+  §20 annotated. No OS hotkey capture/tablet hardware events yet
+  — model, resolution and field maths are real over scene data.
