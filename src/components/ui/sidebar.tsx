@@ -182,11 +182,15 @@ function Sidebar({
   className,
   children,
   dir,
+  widthOverride,
   ...props
 }: React.ComponentProps<'div'> & {
   side?: 'left' | 'right';
   variant?: 'sidebar' | 'floating' | 'inset' | undefined;
   collapsible?: 'offcanvas' | 'icon' | 'none';
+  /** Total width (CSS length) when the sidebar hosts extra sections
+   * (the pinned rail) beyond the content column `--sidebar-width`. */
+  widthOverride?: string | undefined;
 }) {
   const { isMobile, state, openMobile, setOpenMobile } = useSidebar();
 
@@ -246,6 +250,7 @@ function Sidebar({
       {/* This is what handles the sidebar gap on desktop */}
       <div
         data-slot="sidebar-gap"
+        style={widthOverride ? { width: widthOverride } : undefined}
         className={cn(
           'relative w-(--sidebar-width) shrink-0 bg-transparent transition-[width] duration-(--motion-duration-sidebar) ease-(--motion-ease-standard)',
           'group-data-[collapsible=offcanvas]:w-0',
@@ -267,6 +272,7 @@ function Sidebar({
           className,
         )}
         {...props}
+        style={{ ...props.style, ...(widthOverride ? { width: widthOverride } : {}) }}
       >
         <div
           data-sidebar="sidebar"
