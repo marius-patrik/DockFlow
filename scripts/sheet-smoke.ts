@@ -583,3 +583,55 @@ assert(grouped14.info.rowGroups.length === 1, 'slice14 group rows');
 const removed14 = removeSubtotals(subtotal14.workbook);
 assert(removed14.removed === 3, 'slice14 remove subtotals');
 console.log('sheet slice14 smoke: all ok');
+
+// Slice 15: Insert > Links & Symbols.
+import {
+  detectHyperlinks,
+  listHyperlinks,
+  resolveHyperlink,
+  setHyperlink,
+} from '../src/lib/sheet-links';
+import { insertSymbol, searchSymbols } from '../src/lib/sheet-symbols';
+
+const wb15 = blankWorkbook('Slice15');
+const sheet15 = wb15.sheets[wb15.sheetOrder[0]];
+sheet15.cellData = {
+  '0': { '0': { v: 'Docs', t: 1 }, '1': { v: 'https://example.com/docs', t: 1 } },
+  '1': { '0': { v: 'Mail', t: 1 }, '1': { v: 'patrik@example.com', t: 1 } },
+};
+let linked15 = setHyperlink(wb15, {
+  range: 'A1',
+  target: 'www.example.com',
+  display: 'Example',
+  tooltip: 'Open example',
+}).workbook;
+linked15 = setHyperlink(linked15, {
+  range: 'A2',
+  kind: 'email',
+  target: 'patrik@example.com',
+  subject: 'Hi',
+}).workbook;
+const detected15 = detectHyperlinks(linked15);
+assert(detected15.created === 2, 'slice15 auto-detect URL + email cells');
+linked15 = insertSymbol(detected15.workbook, { cell: 'A1', symbol: '©' }).workbook;
+assert(searchSymbols({ query: 'copyright' }).symbols[0]?.char === '©', 'slice15 symbol search');
+assert(
+  resolveHyperlink(linked15, { cell: 'A2' }).action.type === 'email',
+  'slice15 email link resolves',
+);
+const linksBytes = await workbookToXlsx(linked15);
+const linksRoundTrip = await xlsxToWorkbook(linksBytes, 'Slice15');
+const rtLinks = listHyperlinks(linksRoundTrip).links;
+assert(
+  rtLinks.some((l) => l.kind === 'web' && l.target === 'https://www.example.com'),
+  'slice15 web hyperlink xlsx round-trips',
+);
+assert(
+  rtLinks.some((l) => l.kind === 'email' && l.target.startsWith('mailto:patrik@example.com')),
+  'slice15 email hyperlink xlsx round-trips',
+);
+assert(
+  rtLinks.some((l) => l.tooltip === 'Open example'),
+  'slice15 hyperlink tooltip xlsx round-trips',
+);
+console.log('sheet slice15 smoke: all ok');

@@ -13,6 +13,7 @@ import { SheetFileSection } from '@/components/sheet/sheet-file-section';
 import { SheetFindSection } from '@/components/sheet/sheet-find-section';
 import { SheetFormatSection } from '@/components/sheet/sheet-format-section';
 import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
+import { SheetLinksSection } from '@/components/sheet/sheet-links-section';
 import { SheetOutlineSection } from '@/components/sheet/sheet-outline-section';
 import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
 import {
@@ -23,6 +24,7 @@ import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
 import { SheetTablesSection } from '@/components/sheet/sheet-tables-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import type { HyperlinkAction } from '@/lib/sheet-links';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -91,6 +93,7 @@ export function SheetPanel() {
   // them, so they are preserved by sheet id across grid snapshots.
   const tablesRef = useRef<Record<string, SheetWorkbook['sheets'][string]['tables']>>({});
   const outlineRef = useRef<Record<string, SheetWorkbook['sheets'][string]['outline']>>({});
+  const hyperlinksRef = useRef<Record<string, SheetWorkbook['sheets'][string]['hyperlinks']>>({});
   const rememberExtras = useCallback((workbook: SheetWorkbook) => {
     extrasRef.current = {
       properties: workbook.properties,
@@ -99,6 +102,7 @@ export function SheetPanel() {
       final: workbook.final,
       cellStyles: workbook.cellStyles,
       tableStyles: workbook.tableStyles,
+      recentSymbols: workbook.recentSymbols,
     };
     tablesRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.tables ?? []]),
@@ -106,11 +110,15 @@ export function SheetPanel() {
     outlineRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.outline]),
     );
+    hyperlinksRef.current = Object.fromEntries(
+      Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.hyperlinks ?? []]),
+    );
   }, []);
   const withTables = useCallback((workbook: SheetWorkbook): SheetWorkbook => {
     for (const sheet of Object.values(workbook.sheets)) {
       sheet.tables = tablesRef.current[sheet.id] ?? sheet.tables ?? [];
       sheet.outline = outlineRef.current[sheet.id] ?? sheet.outline;
+      sheet.hyperlinks = hyperlinksRef.current[sheet.id] ?? sheet.hyperlinks ?? [];
     }
     return workbook;
   }, []);
@@ -177,6 +185,11 @@ export function SheetPanel() {
   const clearOutlineMut = useMutation(trpc.sheet.clearOutline.mutationOptions());
   const applySubtotalsMut = useMutation(trpc.sheet.applySubtotals.mutationOptions());
   const removeSubtotalsMut = useMutation(trpc.sheet.removeSubtotals.mutationOptions());
+  const setHyperlinkMut = useMutation(trpc.sheet.setHyperlink.mutationOptions());
+  const removeHyperlinksMut = useMutation(trpc.sheet.removeHyperlinks.mutationOptions());
+  const detectHyperlinksMut = useMutation(trpc.sheet.detectHyperlinks.mutationOptions());
+  const resolveHyperlinkMut = useMutation(trpc.sheet.resolveHyperlink.mutationOptions());
+  const insertSymbolMut = useMutation(trpc.sheet.insertSymbol.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
     SheetStructureOp,
@@ -695,6 +708,54 @@ export function SheetPanel() {
             applySubtotalsMut.mutateAsync({ workbook, ...input })
           }
           removeSubtotals={async (workbook) => removeSubtotalsMut.mutateAsync({ workbook })}
+        />
+        <SheetLinksSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          setHyperlink={async (workbook, input) =>
+            setHyperlinkMut.mutateAsync({ workbook, ...input })
+          }
+          removeHyperlinks={async (workbook, range) =>
+            removeHyperlinksMut.mutateAsync({ workbook, range })
+          }
+          detectHyperlinks={async (workbook) => detectHyperlinksMut.mutateAsync({ workbook })}
+          resolveHyperlink={async (workbook, sheetName, cell) =>
+            resolveHyperlinkMut.mutateAsync({ workbook, sheetName, cell })
+          }
+          insertSymbol={async (workbook, cell, symbol) =>
+            insertSymbolMut.mutateAsync({ workbook, cell, symbol })
+          }
+          followAction={(action: HyperlinkAction) => {
+            if (action.type === 'openUrl') window.open(action.url, '_blank', 'noopener');
+            else if (action.type === 'email')
+              window.open(
+                `mailto:${action.address}${action.subject ? `?subject=${encodeURIComponent(action.subject)}` : ''}`,
+              );
+            else if (action.type === 'place')
+              toast.add({ type: 'success', title: `${action.sheet}!${action.ref}` });
+            else if (action.type === 'newDocument') {
+              void create
+                .mutateAsync({ name: action.name.replace(/\.xlsx$/i, '') })
+                .then(() => queryClient.invalidateQueries())
+                .catch((error: unknown) =>
+                  toast.add({
+                    type: 'error',
+                    title: error instanceof Error ? error.message : 'Failed',
+                  }),
+                );
+            } else
+              toast.add({
+                type: 'success',
+                title:
+                  action.type === 'externalWorkbook'
+                    ? `${action.workbook}#${action.sheet}!${action.ref}`
+                    : action.path,
+              });
+          }}
         />
         <SheetStructureSection
           snapshot={snapshot}
