@@ -479,41 +479,98 @@ assert(wHello > 40 && wHelloWorld > wHello, `shaped measure ${wHello} ${wHelloWo
 assert(applyCaps('hello world', 'title') === 'Hello World', 'title caps');
 const wrapped = await wrapParagraph({
   text: 'one two three four five six seven eight',
-  x: 0, y: 0, boxWidth: 90, fontFamily: family, fontSize: 20, color: { r: 0, g: 0, b: 0 },
+  x: 0,
+  y: 0,
+  boxWidth: 90,
+  fontFamily: family,
+  fontSize: 20,
+  color: { r: 0, g: 0, b: 0 },
 });
 assert(wrapped.lines.length >= 3, `paragraph wrap ${wrapped.lines.length}`);
 const textLayer = await renderTextLayer(d8, {
-  text: 'Dockflow', x: 10, y: 10, fontFamily: family, fontSize: 36,
-  color: { r: 200, g: 0, b: 0 }, bold: true,
+  text: 'Dockflow',
+  x: 10,
+  y: 10,
+  fontFamily: family,
+  fontSize: 36,
+  color: { r: 200, g: 0, b: 0 },
+  bold: true,
 });
-d8.layers.push({ id: 't1', name: 'Type', visible: true, opacity: 1, blendMode: 'normal', kind: 'text', pngBase64: textLayer.pngBase64 });
+d8.layers.push({
+  id: 't1',
+  name: 'Type',
+  visible: true,
+  opacity: 1,
+  blendMode: 'normal',
+  kind: 'text',
+  pngBase64: textLayer.pngBase64,
+});
 const typePx = await sampleColor(d8, 15, 30, 5);
 assert(typePx.r > 120, `type rendered red-ish ${typePx.hex}`);
 const warped = await renderTextLayer(d8, {
-  text: 'Arc warp', x: 10, y: 80, boxWidth: 180, fontFamily: family, fontSize: 28,
-  color: { r: 0, g: 0, b: 200 }, warp: { style: 'arc', bend: 60 },
+  text: 'Arc warp',
+  x: 10,
+  y: 80,
+  boxWidth: 180,
+  fontFamily: family,
+  fontSize: 28,
+  color: { r: 0, g: 0, b: 200 },
+  warp: { style: 'arc', bend: 60 },
 });
 assert(warped.pngBase64 !== textLayer.pngBase64, 'arc warp renders differently');
 const star = await renderShapeLayer(d8, {
-  shape: 'star', x: 120, y: 80, width: 60, height: 60, points: 5, innerRadius: 0.5,
+  shape: 'star',
+  x: 120,
+  y: 80,
+  width: 60,
+  height: 60,
+  points: 5,
+  innerRadius: 0.5,
   fill: { type: 'solid', color: { r: 0, g: 180, b: 0 } },
   stroke: { color: { r: 0, g: 0, b: 0 }, width: 3, align: 'inside' },
 });
-d8.layers.push({ id: 's1', name: 'Star', visible: true, opacity: 1, blendMode: 'normal', kind: 'shape', pngBase64: star });
+d8.layers.push({
+  id: 's1',
+  name: 'Star',
+  visible: true,
+  opacity: 1,
+  blendMode: 'normal',
+  kind: 'shape',
+  pngBase64: star,
+});
 const starPx = await sampleColor(d8, 150, 110, 3);
 assert(starPx.g > 100, `shape fill rendered ${starPx.hex}`);
-assert(shapePathData({ shape: 'polygon', x: 0, y: 0, width: 10, height: 10, sides: 6 }).includes('Z'), 'polygon path');
-const frameEmpty = await renderFrameLayer(d8, { shape: 'ellipse', x: 10, y: 90, width: 50, height: 50 });
+assert(
+  shapePathData({ shape: 'polygon', x: 0, y: 0, width: 10, height: 10, sides: 6 }).includes('Z'),
+  'polygon path',
+);
+const frameEmpty = await renderFrameLayer(d8, {
+  shape: 'ellipse',
+  x: 10,
+  y: 90,
+  width: 50,
+  height: 50,
+});
 assert(frameEmpty.length > 0, 'empty frame placeholder');
 const placed = await renderFrameLayer(d8, {
-  shape: 'rect', x: 10, y: 90, width: 40, height: 40, fit: 'cover',
+  shape: 'rect',
+  x: 10,
+  y: 90,
+  width: 40,
+  height: 40,
+  fit: 'cover',
   imagePngBase64: (await exportPng(d8)).toString('base64'),
 });
 assert(placed.length > 0 && placed !== frameEmpty, 'frame placed image clipped');
 d8.selection = { kind: 'ellipse', x: 20, y: 20, width: 80, height: 60 };
 const workPath = selectionToPath(d8);
-assert(workPath && workPath.points.length === 4 && workPath.points[0]!.outX !== undefined, 'selection to bezier path');
-const stroked = await renderPathLayer(d8, workPath!, { stroke: { color: { r: 255, g: 128, b: 0 }, width: 4 } });
+assert(
+  workPath && workPath.points.length === 4 && workPath.points[0]!.outX !== undefined,
+  'selection to bezier path',
+);
+const stroked = await renderPathLayer(d8, workPath!, {
+  stroke: { color: { r: 255, g: 128, b: 0 }, width: 4 },
+});
 assert(stroked.length > 0, 'path stroked');
 
 // MCP projection: slice-5+6 procedures become dockflow_image_* tools.

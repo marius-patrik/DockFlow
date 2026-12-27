@@ -217,7 +217,18 @@ const textParamsInput = z.object({
   vertical: z.boolean().optional(),
   warp: z
     .object({
-      style: z.enum(['none', 'arc', 'arch', 'bulge', 'flag', 'wave', 'fish', 'rise', 'squeeze', 'twist']),
+      style: z.enum([
+        'none',
+        'arc',
+        'arch',
+        'bulge',
+        'flag',
+        'wave',
+        'fish',
+        'rise',
+        'squeeze',
+        'twist',
+      ]),
       bend: z.number().min(-100).max(100),
     })
     .optional(),

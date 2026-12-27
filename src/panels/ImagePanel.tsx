@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
+import { TypeShapeSection } from '@/components/image/TypeShapeSection';
 import { PanelEmpty, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
@@ -1738,6 +1739,9 @@ export function ImagePanel() {
           </details>
         )}
         {doc && (
+          <TypeShapeSection doc={doc} activeLayer={activeLayer} color={color} onDone={invalidate} />
+        )}
+        {doc && (
           <details>
             <summary className="cursor-pointer font-medium">Non-destructive</summary>
             <div className="mt-1 flex flex-col gap-1">
@@ -2043,7 +2047,13 @@ export function ImagePanel() {
                     ? ' ▣'
                     : layer.kind === 'smart'
                       ? ' ⧉'
-                      : ''}
+                      : layer.kind === 'text'
+                        ? ' T'
+                        : layer.kind === 'shape'
+                          ? ' ◆'
+                          : layer.kind === 'frame'
+                            ? ' ▭'
+                            : ''}
                 {layer.styles ? ' fx' : ''}
                 {layer.maskPngBase64 ? ' ▦' : ''}
               </button>

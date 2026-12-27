@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { defaultCharacterAttrs } from '../lib/illustrator/text';
-import type { ImageDocument, ImageLayer } from './image-core';
 import { listFonts, listGlyphs, shapeRun } from './illustrator-text';
+import type { ImageDocument, ImageLayer } from './image-core';
 
 /** Photoshop slice 6: type + shapes + paths + frames.
  * Type/shape/frame layers store parameters on the layer and a rendered
@@ -17,16 +17,7 @@ export interface Rgb {
   b: number;
 }
 export type WarpStyle =
-  | 'none'
-  | 'arc'
-  | 'arch'
-  | 'bulge'
-  | 'flag'
-  | 'wave'
-  | 'fish'
-  | 'rise'
-  | 'squeeze'
-  | 'twist';
+  'none' | 'arc' | 'arch' | 'bulge' | 'flag' | 'wave' | 'fish' | 'rise' | 'squeeze' | 'twist';
 export interface TextParams {
   text: string;
   x: number;
@@ -53,13 +44,7 @@ export interface TextParams {
   features?: string[];
 }
 export type ShapeKind =
-  | 'rect'
-  | 'rounded-rect'
-  | 'ellipse'
-  | 'polygon'
-  | 'star'
-  | 'line'
-  | 'custom-path';
+  'rect' | 'rounded-rect' | 'ellipse' | 'polygon' | 'star' | 'line' | 'custom-path';
 export interface PathPoint {
   x: number;
   y: number;
@@ -112,10 +97,7 @@ const css = (c: Rgb) => `rgb(${c.r},${c.g},${c.b})`;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 async function svgToPngBase64(svg: string, width: number, height: number): Promise<string> {
-  const png = await sharp(Buffer.from(svg), { density: 72 })
-    .resize(width, height)
-    .png()
-    .toBuffer();
+  const png = await sharp(Buffer.from(svg), { density: 72 }).resize(width, height).png().toBuffer();
   return png.toString('base64');
 }
 
@@ -212,8 +194,7 @@ export async function renderTextLayer(
   const size = params.caps === 'small' ? params.fontSize * 0.8 : params.fontSize;
   const lineHeight = params.fontSize * (params.lineHeight || 1.2);
   const boxWidth = params.boxWidth ?? 0;
-  const anchor =
-    params.align === 'center' ? 'middle' : params.align === 'right' ? 'end' : 'start';
+  const anchor = params.align === 'center' ? 'middle' : params.align === 'right' ? 'end' : 'start';
   const anchorX =
     params.align === 'center'
       ? params.x + boxWidth / 2
@@ -414,7 +395,12 @@ export async function renderFrameLayer(doc: ImageDocument, params: FrameParams):
   const maskSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${doc.width}" height="${doc.height}"><path d="${d}" fill="white"/></svg>`;
   const mask = await sharp(Buffer.from(maskSvg)).png().toBuffer();
   const canvas = await sharp({
-    create: { width: doc.width, height: doc.height, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+    create: {
+      width: doc.width,
+      height: doc.height,
+      channels: 4,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    },
   })
     .composite([
       { input: resized, left: dx, top: dy },
@@ -470,5 +456,5 @@ export function selectionToPath(doc: ImageDocument): WorkPath | null {
   return { id: crypto.randomUUID(), name: 'Work Path', points, closed: true };
 }
 
-export { listFonts, listGlyphs };
 export type { ImageLayer };
+export { listFonts, listGlyphs };
