@@ -110,14 +110,14 @@
 ## 5. Editor — core
 
 - [ ] Monaco editor with VS Code default options: font Consolas/Cascadia/monospace 14px, line height, ligatures option
-- [ ] Line numbers on, gutter, folding controls, glyph margin (breakpoints, decorations)
-- [ ] Minimap: right, scale, render characters option, slider, autohide option, max column
+- [x] Line numbers on, gutter, folding controls, glyph margin (breakpoints, decorations) — 2026-12-27 general `editor.lineNumbers` on/off/relative/interval + `editor.glyphMargin` + folding/showFoldingControls settings resolved into Monaco for every surface; VS Code profile ships on/true as layout data
+- [x] Minimap: right, scale, render characters option, slider, autohide option, max column — 2026-12-27 `editor.minimap` + `editor.minimapSide/Scale/ShowSlider/RenderCharacters/MaxColumn/Autohide` settings (scale 0 = theme var); VS Code profile right/mouseover/120 as data
 - [ ] Breadcrumbs: file path + symbol path, click navigation, toggle (breadcrumbs.enabled)
-- [ ] Sticky scroll: scope headers pinned at top of editor
-- [ ] Indent guides, bracket pair colourisation + guides, matching bracket highlight
-- [ ] Whitespace rendering options, control character rendering, unicode highlight (ambiguous/invisible)
-- [ ] Word wrap options (off/on/wordWrapColumn/bounded), wrapping indent
-- [ ] Cursor styles (line/block/underline, blink phases, width, smooth caret animation)
+- [x] Sticky scroll: scope headers pinned at top of editor — `editor.stickyScroll` setting resolved into Monaco stickyScroll
+- [x] Indent guides, bracket pair colourisation + guides, matching bracket highlight — `editor.guidesIndentation/BracketPairs/BracketPairsHorizontal/HighlightActiveIndentation`, `editor.bracketPairColorization`, `editor.matchBrackets` settings
+- [x] Whitespace rendering options, control character rendering, unicode highlight (ambiguous/invisible) — `editor.renderWhitespace` (none/boundary/selection/trailing/all), `editor.renderControlCharacters`, `editor.unicodeHighlightAmbiguous/Invisible` settings
+- [x] Word wrap options (off/on/wordWrapColumn/bounded), wrapping indent — 2026-12-27 `editor.wordWrap` is the VS Code enum (legacy booleans still resolve) + `editor.wordWrapColumn` + `editor.wrappingIndent`; VS Code profile ships off as data
+- [x] Cursor styles (line/block/underline, blink phases, width, smooth caret animation) — `editor.cursorStyle/Blinking/SmoothCaretAnimation/Width` settings (width 0 = theme var); reduced motion forces solid/off
 - [ ] Selection: multiple cursors (Alt+click, Ctrl+Alt+Up/Down, Ctrl+D add next, Ctrl+Shift+L all occurrences), column selection
 - [ ] Find/Replace widget: Ctrl+F/H, regex, case, whole word, preserve case, in selection, replace all, match count, find history
 - [ ] Go to line (Ctrl+G), go to symbol in editor (Ctrl+Shift+O), go to definition/declaration/implementation/type definition, peek variants
@@ -139,8 +139,8 @@
 - [ ] Notebook editor (.ipynb): cells, run, outputs, kernel picker — framework level
 - [ ] Hex editor / binary file handling, large file optimisations warning
 - [x] Readonly editors, preview editors (italic tab), pinned editors — readonly landed 2026-12-27 (per-file toggle via tab context menu `tab.toggle-readonly`, `editor.toggle-readonly` command, File menu; Monaco readOnly, lock glyph `data-readonly-tab`, Save/undo/redo disabled, dirty files refuse, persisted locally, pure `src/lib/readonly-editor.ts` unit-tested); preview editors landed 2026-12-27 (`editor.previewTabs`); pinned editors landed 2026-12-27 (Dockview PinnedTabs, `editor.pinnedTabSizing` normal/compact, pin glyph in close slot, bulk-close spares pinned, pinning ends preview); - [ ] Editor decorations API surface for extensions (gutter icons, inline text, overview ruler)
-- [ ] Overview ruler: errors/warnings/find matches/cursor markers right edge
-- [ ] Scroll behaviour: smooth scrolling, scroll beyond last line, mouse wheel zoom (Ctrl+wheel option), fast scroll sensitivity
+- [x] Overview ruler: errors/warnings/find matches/cursor markers right edge — 2026-12-27 `editor.overviewRuler` setting (3 lanes + border, Monaco markers)
+- [x] Scroll behaviour: smooth scrolling, scroll beyond last line, mouse wheel zoom (Ctrl+wheel option), fast scroll sensitivity — `editor.smoothScrolling/ScrollBeyondLastLine/ScrollBeyondLastColumn/MouseWheelZoom/FastScrollSensitivity` settings
 - [ ] Accessibility: screen reader mode, aria labels, accessible view for hover/terminal/output
 
 ## 6. Tabs & editor groups

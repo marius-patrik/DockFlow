@@ -4110,3 +4110,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   stash-merge/workspace symbols) stay out. Unit tests 11/11
   (panel-history + command-aliases + editor-actions). 15 §30 boxes
   flipped. Parity 272 -> 287 checked / 364 open.
+- 2026-12-27 VS Code editor options depth (§5, plan
+  `docs/plans/vscode-editor-options.md`, stacked on next9): general
+  `editor.wordWrap` enum (legacy booleans resolve) + wordWrapColumn/
+  wrappingIndent, lineNumbers modes, glyphMargin, overviewRuler,
+  renderLineHighlight, cursorWidth, minimap side/scale/slider +
+  enabled, unicodeHighlightInvisible, guidesBracketPairsHorizontal,
+  scrollBeyondLastColumn, dragAndDrop — pure resolver
+  (`resolveEditorSettingsOptions`) into `useMonacoOptions` for every
+  Monaco surface; EditorPanel bool overrides removed. Settings schema
+  + defaults + theme-managed keys + VS Code profile layout data.
+  Unit tests 7/7 editor-settings-options. 9 §5 boxes flipped.
+  Parity 287 -> 296 checked / 355 open.
