@@ -4493,3 +4493,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   busy/pending; base-equals-head explained via `formPrBaseSame`
   EN/CS/SK. Unit tests form-adoption 9/9, i18n parity green.
   Client-only.
+- 2026-12-27 styling §B zoom level: `appearance.uiScale` range
+  widened 80–150% → 50–200% (resolver clamp in
+  `src/lib/ui-scale/resolve-ui-scale.ts` + Settings slider bounds,
+  pinned equal by unit test), command step ladder
+  50/67/75/80/90/100/110/125/150/175/200, feature-tip copy EN/CS/SK
+  updated; contract `docs/plans/styling-zoom-level.md`.
+  STYLING-ENGINE 189 → 190 done / 46 open. Client-only.

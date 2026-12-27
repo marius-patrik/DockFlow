@@ -326,7 +326,7 @@ export const resources = {
         clipboardHistory: 'Clipboard history keeps what you copied, ready to paste again.',
         shortcuts:
           'Every keyboard shortcut is rebindable, and the cheat sheet always shows your live bindings.',
-        uiZoom: 'The whole interface zooms from 80% to 150%, independent of browser zoom.',
+        uiZoom: 'The whole interface zooms from 50% to 200%, independent of browser zoom.',
         contextMenus:
           'Context menus are fully customisable in Settings — hide, rename, regroup or add your own actions.',
         problems:
