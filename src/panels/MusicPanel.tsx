@@ -96,7 +96,9 @@ import {
   sleepTimerExpired,
 } from '@/lib/music-playback';
 import {
+  contextQueueItems,
   emptyQueue,
+  enqueueQueueItem,
   type MusicQueueItem,
   type MusicQueueState,
   nextQueueIndex,
@@ -663,7 +665,8 @@ export function MusicPanel() {
   );
 
   /** Replace the queue with a context (library/playlist) and play from index. */
-  const playContext = (items: MusicQueueItem[], index: number, contextLabel: string) => {
+  const playContext = (rawItems: MusicQueueItem[], index: number, contextLabel: string) => {
+    const items = contextQueueItems(rawItems);
     const next = { ...queue, items, currentIndex: index, contextLabel };
     setQueue(next);
     const item = items[index];
@@ -705,7 +708,7 @@ export function MusicPanel() {
                 setPlaying(false);
                 return;
               }
-              const items = [...queue.items, ...similar.map(({ track }) => queueItemFor(track))];
+              const items = [...queue.items, ...similar.map(({ track }) => ({ ...queueItemFor(track), origin: 'autoplay' as const }))];
               const nextIndex = queue.items.length;
               setQueue({
                 ...queue,
@@ -738,11 +741,9 @@ export function MusicPanel() {
   );
 
   const enqueue = (item: MusicQueueItem, next: boolean) => {
-    setQueue((current) => {
-      const items = [...current.items];
-      items.splice(next ? current.currentIndex + 1 : items.length, 0, item);
-      return { ...current, items };
-    });
+    // Slice 31: play-next and add-to-queue both join the manual block
+    // FIFO; the context resumes after it (see music-queue-context plan).
+    setQueue((current) => enqueueQueueItem(current, item));
     toast.add({ type: 'success', title: next ? t('music.playNext') : t('music.addedToQueue') });
   };
 
@@ -1951,6 +1952,7 @@ export function MusicPanel() {
         {view === 'queue' && (
           <MusicQueueView
             queue={queue}
+            positionMs={positionMs}
             onQueueChange={setQueue}
             onPlayItem={(index, item) => {
               setQueue({ ...queue, currentIndex: index });
