@@ -26,6 +26,7 @@ import { useTranslation } from 'react-i18next';
 import { MusicAnalysisView } from '@/components/music/music-analysis-view';
 import { MusicAutomixView } from '@/components/music/music-automix-view';
 import { MusicCreationView } from '@/components/music/music-creation-view';
+import { MusicDiscoveryView } from '@/components/music/music-discovery-view';
 import {
   type MusicLibrarySection,
   type MusicLibraryTrack,
@@ -124,6 +125,7 @@ export function MusicPanel() {
     | 'automix'
     | 'creation'
     | 'playlistTools'
+    | 'discover'
     | 'now'
     | MusicLibrarySection
     | number
@@ -737,6 +739,7 @@ export function MusicPanel() {
               'automix',
               'creation',
               'playlistTools',
+              'discover',
               'stats',
             ] as const
           ).map((section) => (
@@ -1118,6 +1121,20 @@ export function MusicPanel() {
         )}
         {view === 'creation' && <MusicCreationView />}
         {view === 'playlistTools' && <MusicPlaylistIoView />}
+        {view === 'discover' && (
+          <MusicDiscoveryView
+            onPlaySet={(trackIds, label) =>
+              playContext(
+                trackIds
+                  .map((id) => libraryById.get(id))
+                  .filter((track) => track !== undefined)
+                  .map(queueItemFor),
+                0,
+                label,
+              )
+            }
+          />
+        )}
         {view === 'stats' && (
           <MusicStatsView
             data={statistics.data}

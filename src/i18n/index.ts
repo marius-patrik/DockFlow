@@ -70,6 +70,7 @@ export const resources = {
       kicad: 'PCB',
       cad: 'CAD',
       music: {
+        discover: 'Discover', discoverHint: 'Search your whole library instantly, or browse picks built from your own listening — nothing leaves this server.', discoverSearchPlaceholder: 'Search tracks, albums, artists, playlists…', discoverClear: 'Clear search', discoverGenre: 'Genre', discoverAllGenres: 'All genres', discoverSource: 'Source', discoverAllSources: 'All sources', discoverLossless: 'Lossless only', discoverRecent: 'Recent searches', discoverClearRecent: 'Clear', discoverSearching: 'Searching…', discoverTracks: 'Tracks', discoverAlbums: 'Albums', discoverArtists: 'Artists', discoverPlaylists: 'Playlists', discoverTrackCount: '{{count}} tracks', discoverNoResults: 'Nothing in your library matches that yet.', discoverEmpty: 'Add some tracks first — discovery builds from your library and listening.', discoverQuickPicks: 'Quick picks', discoverJumpBackIn: 'Jump back in', discoverMadeForYou: 'Made for you', discoverBecause: 'Because you listened to {{artist}}', discoverNewInLibrary: 'New in your library', discoverReasonArtist: 'more {{name}}', discoverReasonGenre: '{{name}}', discoverReason_audio_features: 'similar sound', discoverReason_favourite: 'favourite', discoverReason_highly_rated: 'highly rated', discoverReason_unplayed: 'not played yet',
         title: 'Music',
         queue: 'Queue',
         playlists: 'Playlists',
@@ -766,6 +767,7 @@ export const resources = {
       kicad: 'PCB',
       cad: 'CAD',
       music: {
+        discover: 'Objevovat', discoverHint: 'Prohledejte okamžitě celou knihovnu, nebo procházejte výběry z vašeho vlastního poslechu — nic neopouští tento server.', discoverSearchPlaceholder: 'Hledat skladby, alba, umělce, playlisty…', discoverClear: 'Vymazat hledání', discoverGenre: 'Žánr', discoverAllGenres: 'Všechny žánry', discoverSource: 'Zdroj', discoverAllSources: 'Všechny zdroje', discoverLossless: 'Jen bezstratové', discoverRecent: 'Nedávná hledání', discoverClearRecent: 'Vymazat', discoverSearching: 'Hledání…', discoverTracks: 'Skladby', discoverAlbums: 'Alba', discoverArtists: 'Umělci', discoverPlaylists: 'Playlisty', discoverTrackCount: '{{count}} skladeb', discoverNoResults: 'Ve vaší knihovně tomu zatím nic neodpovídá.', discoverEmpty: 'Nejprve přidejte nějaké skladby — objevování vychází z vaší knihovny a poslechu.', discoverQuickPicks: 'Rychlý výběr', discoverJumpBackIn: 'Vrátit se k poslechu', discoverMadeForYou: 'Pro vás', discoverBecause: 'Protože jste poslouchali {{artist}}', discoverNewInLibrary: 'Nové ve vaší knihovně', discoverReasonArtist: 'více {{name}}', discoverReasonGenre: '{{name}}', discoverReason_audio_features: 'podobný zvuk', discoverReason_favourite: 'oblíbené', discoverReason_highly_rated: 'vysoce hodnocené', discoverReason_unplayed: 'zatím nepřehrané',
         title: 'Hudba',
         queue: 'Fronta',
         playlists: 'Playlisty',
@@ -1465,6 +1467,7 @@ export const resources = {
       kicad: 'PCB',
       cad: 'CAD',
       music: {
+        discover: 'Objavovať', discoverHint: 'Prehľadajte okamžite celú knižnicu, alebo prechádzajte výbery z vášho vlastného počúvania — nič neopúšťa tento server.', discoverSearchPlaceholder: 'Hľadať skladby, albumy, umelcov, playlisty…', discoverClear: 'Vymazať hľadanie', discoverGenre: 'Žáner', discoverAllGenres: 'Všetky žánre', discoverSource: 'Zdroj', discoverAllSources: 'Všetky zdroje', discoverLossless: 'Len bezstratové', discoverRecent: 'Nedávne hľadania', discoverClearRecent: 'Vymazať', discoverSearching: 'Hľadanie…', discoverTracks: 'Skladby', discoverAlbums: 'Albumy', discoverArtists: 'Umelci', discoverPlaylists: 'Playlisty', discoverTrackCount: '{{count}} skladieb', discoverNoResults: 'Vo vašej knižnici tomu zatiaľ nič nezodpovedá.', discoverEmpty: 'Najprv pridajte nejaké skladby — objavovanie vychádza z vašej knižnice a počúvania.', discoverQuickPicks: 'Rýchly výber', discoverJumpBackIn: 'Vrátiť sa k počúvaniu', discoverMadeForYou: 'Pre vás', discoverBecause: 'Pretože ste počúvali {{artist}}', discoverNewInLibrary: 'Nové vo vašej knižnici', discoverReasonArtist: 'viac {{name}}', discoverReasonGenre: '{{name}}', discoverReason_audio_features: 'podobný zvuk', discoverReason_favourite: 'obľúbené', discoverReason_highly_rated: 'vysoko hodnotené', discoverReason_unplayed: 'zatiaľ neprehrané',
         title: 'Hudba',
         queue: 'Fronta',
         playlists: 'Playlisty',
