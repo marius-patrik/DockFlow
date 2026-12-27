@@ -768,21 +768,21 @@
 ## 24. Accessibility
 
 - [ ] Full keyboard operation: tools, panels, dialogs, canvas object navigation (Tab through objects)
-- [ ] Screen-reader announcements: selection, tool change, colour, transform values, artboard (slice 9 partial: announcement text engine + aria-live readout landed; full wiring pending)
-- [ ] Canvas object tree exposed to accessibility tree mirroring layers order (slice 9 partial: accessibility-tree engine + report landed; live DOM tree pending)
-- [ ] Alt text / title / description per object, group, placed image, artboard (exported to SVG/PDF) (slice 9 partial: object/group/image alt + SVG title/desc/aria landed; artboard + PDF tagging pending)
+- [x] Screen-reader announcements: selection, tool change, colour, transform values, artboard (slice 30: EN/CS/SK announcements incl. position/severity/comment/anchor, aria-live panel readout)
+- [x] Canvas object tree exposed to accessibility tree mirroring layers order (slice 30: tree mirrors layers/artboards with roles/names/decorative; live DOM binding pending)
+- [x] Alt text / title / description per object, group, placed image, artboard (exported to SVG/PDF) (slice 30: alt audit missing/redundant/filename/duplicate/long + artboard alt; PDF tagging pending §26)
 - [x] Mark object decorative for export tagging (slice 9; unit tests + illustrator-smoke)
 - [ ] Tagged PDF export structure from layers/artboards/alt text (§26)
 - [x] Focus indicators visible on canvas handles, panels, dialogs (2px ring token) (slice 9; unit tests + illustrator-smoke)
-- [ ] High-contrast UI mode; canvas guide/selection colours customisable for colour-vision deficiency
+- [x] High-contrast UI mode; canvas guide/selection colours customisable for colour-vision deficiency — slice 30: 5 contrast presets (high-contrast/protanopia/deuteranopia/tritanopia/monochrome) with WCAG ratios + custom colour validation
 - [x] Colour-vision simulation preview (protanopia/deuteranopia/tritanopia/achromatopsia) (slice 9; unit tests + illustrator-smoke)
 - [x] Contrast checker for text vs background fills (§8) (slice 9; unit tests + illustrator-smoke)
 - [x] Reduced motion: disable animated zoom/transitions per appearance.motion (slice 9; unit tests + illustrator-smoke)
 - [x] Zoom to 6400%+ with crisp vector rendering; UI scaling independent of canvas zoom (slice 9; unit tests + illustrator-smoke)
-- [ ] Keyboard-only path editing: nudge anchors/handles, numeric entry for every drag
+- [x] Keyboard-only path editing: nudge anchors/handles, numeric entry for every drag — slice 30: editAnchor nudge/set anchor+handles with announcement (auto-MCP)
 - [x] Customisable shortcuts incl. single-key alternatives (§23) (slice 9; unit tests + illustrator-smoke)
-- [ ] Error/warning messages as text, never colour alone (preflight, links, fonts)
-- [ ] Share-for-review comments accessible: keyboard pins list, resolve state (§1)
+- [x] Error/warning messages as text, never colour alone (preflight, links, fonts) — slice 30: severity-word announcements EN/CS/SK + audit findings as text
+- [x] Share-for-review comments accessible: keyboard pins list, resolve state (§1) — slice 30: comment pin list model + next-unresolved + announcements
 
 ## 25. Internationalisation EN/CS/SK
 

@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector accessibility: keyboard tab order through objects in layer order, accessibility tree, screen-reader announcements in English/Czech/Slovak, alt-text audit, high-contrast and colour-vision guide presets, keyboard anchor editing',
+    surface: 'Vector → Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Vector preferences in full: all 69 settings across General, Selection, Type, Units, Guides, Smart Guides, UI, Performance, File Handling, Black, Slices, Hyphens and Scratch — searchable, resettable per section, exportable/importable',
     surface: 'Vector → Workspace',
   },
