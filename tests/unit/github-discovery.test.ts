@@ -61,9 +61,7 @@ describe('github discovery', () => {
     expect(parseImportSource('https://gitlab.com/group/my repo.git')?.suggestedName).toBe(
       'my-repo',
     );
-    expect(parseImportSource('https://bitbucket.org/team/project')?.hostname).toBe(
-      'bitbucket.org',
-    );
+    expect(parseImportSource('https://bitbucket.org/team/project')?.hostname).toBe('bitbucket.org');
     expect(parseImportSource('http://gitlab.com/a/b')).toBeNull();
     expect(parseImportSource('https://user:pass@gitlab.com/a/b')).toBeNull();
     expect(parseImportSource('https://192.168.1.10/a/b')).toBeNull();

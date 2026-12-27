@@ -288,9 +288,10 @@ export const githubDiscoveryProcedures = {
       const mirror = path.join(workRoot, 'mirror.git');
       try {
         await mkdir(workRoot, { recursive: true });
-        await writeFile(path.join(WORKSPACE_ROOT, 'data', 'github-import', '.gitignore'), '*\n').catch(
-          () => undefined,
-        );
+        await writeFile(
+          path.join(WORKSPACE_ROOT, 'data', 'github-import', '.gitignore'),
+          '*\n',
+        ).catch(() => undefined);
         const sourceEnv =
           input.sourceUsername || input.sourcePassword
             ? await askpassEnv(
@@ -315,10 +316,10 @@ export const githubDiscoveryProcedures = {
           });
         const head = await git(['symbolic-ref', '--short', 'HEAD'], { cwd: mirror });
         const destEnv = await askpassEnv(workRoot, 'dest-askpass', 'x-access-token', token);
-        const pushed = await git(
-          ['push', '--mirror', `https://github.com/${owner}/${repo}.git`],
-          { cwd: mirror, env: destEnv },
-        );
+        const pushed = await git(['push', '--mirror', `https://github.com/${owner}/${repo}.git`], {
+          cwd: mirror,
+          env: destEnv,
+        });
         if (!pushed.ok)
           throw new TRPCError({
             code: 'BAD_GATEWAY',
@@ -345,31 +346,29 @@ export const githubDiscoveryProcedures = {
     }),
 
   /** Social-preview (OpenGraph) image, fetched server-side. */
-  githubSocialPreview: protectedProcedure
-    .input(ownerRepoInput)
-    .query(async ({ ctx, input }) => {
-      await githubClient(ctx.headers, ctx.session.user.id);
-      const url = socialPreviewUrl(input.owner, input.repo);
-      let image: { contentType: string; dataBase64: string } | null = null;
-      try {
-        const response = await fetch(url, { redirect: 'follow' });
-        if (response.ok) {
-          const bytes = new Uint8Array(await response.arrayBuffer());
-          if (bytes.length <= 2 * 1024 * 1024)
-            image = {
-              contentType: response.headers.get('content-type') ?? 'image/png',
-              dataBase64: Buffer.from(bytes).toString('base64'),
-            };
-        }
-      } catch {
-        image = null;
+  githubSocialPreview: protectedProcedure.input(ownerRepoInput).query(async ({ ctx, input }) => {
+    await githubClient(ctx.headers, ctx.session.user.id);
+    const url = socialPreviewUrl(input.owner, input.repo);
+    let image: { contentType: string; dataBase64: string } | null = null;
+    try {
+      const response = await fetch(url, { redirect: 'follow' });
+      if (response.ok) {
+        const bytes = new Uint8Array(await response.arrayBuffer());
+        if (bytes.length <= 2 * 1024 * 1024)
+          image = {
+            contentType: response.headers.get('content-type') ?? 'image/png',
+            dataBase64: Buffer.from(bytes).toString('base64'),
+          };
       }
-      return {
-        url,
-        image,
-        note: 'GitHub exposes no API to upload a custom social-preview image; this is the current preview GitHub serves.',
-      };
-    }),
+    } catch {
+      image = null;
+    }
+    return {
+      url,
+      image,
+      note: 'GitHub exposes no API to upload a custom social-preview image; this is the current preview GitHub serves.',
+    };
+  }),
 
   /** Pinned + pinnable items for a user/org profile. */
   githubPinnedItems: protectedProcedure
