@@ -7,6 +7,7 @@ import {
   SwatchesPanel,
 } from '@/components/illustrator/AppearancePanel';
 import { BrushesPanel } from '@/components/illustrator/BrushesPanel';
+import { ColourPanel } from '@/components/illustrator/ColourPanel';
 import { DataPanel } from '@/components/illustrator/DataPanel';
 import { DrawingPanel } from '@/components/illustrator/DrawingPanel';
 import { EffectsPanel, type WarpBrushOptions } from '@/components/illustrator/EffectsPanel';
@@ -3732,13 +3733,22 @@ export function IllustratorPanel() {
                 </p>
               ))}
             {sidebarTab === 'swatches' && (
-              <SwatchesPanel
-                doc={doc}
-                node={selected}
-                onDoc={commit}
-                onAppearance={applyAppearance}
-                onStatus={setStatus}
-              />
+              <>
+                <SwatchesPanel
+                  doc={doc}
+                  node={selected}
+                  onDoc={commit}
+                  onAppearance={applyAppearance}
+                  onStatus={setStatus}
+                />
+                <ColourPanel
+                  doc={doc}
+                  node={selected}
+                  onDoc={commit}
+                  onAppearance={applyAppearance}
+                  onStatus={setStatus}
+                />
+              </>
             )}
             {sidebarTab === 'type' && (
               <TypePanel
