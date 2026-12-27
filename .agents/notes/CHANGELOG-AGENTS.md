@@ -5296,3 +5296,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
+
+- 2026-12-28 Remote host-shell: per-host authMethod (agent/identity-file/keychain-key/keychain-password) + credentialItemId, in-memory credential session (15m TTL, temp 0600 key/askpass), per-host terminal hostId, Remote UI auth+keychain picker+Shell. db:push additive on merge.
