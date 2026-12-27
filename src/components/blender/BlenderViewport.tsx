@@ -15,6 +15,7 @@ import { evaluateModifiers } from '@/lib/blender/evaluate-modifiers';
 import { normalizePointCloud } from '@/lib/blender/evaluate-point-cloud';
 import { evaluateSurfaceMesh } from '@/lib/blender/evaluate-surface';
 import { evaluateVolumeMesh } from '@/lib/blender/evaluate-volume';
+import { materialViewportParams, normalizeMaterials } from '@/lib/blender/materials';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
 import { weightToColor } from '@/lib/blender/paint';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
@@ -93,9 +94,16 @@ export function evaluatedMesh(
             ? evaluateVolumeMesh(object.volume)
             : null);
   if (!base) return null;
-  return (object.modifiers?.length ?? 0) > 0
-    ? evaluateModifiers(base, object.modifiers, { object, objects: document?.objects ?? [] })
-    : base;
+  if ((object.modifiers?.length ?? 0) === 0) return base;
+  const evaluated = evaluateModifiers(base, object.modifiers, {
+    object,
+    objects: document?.objects ?? [],
+  });
+  // Face material assignment survives modifiers that keep face count.
+  if (base.faceMaterialIndices && evaluated.faces.length === base.faces.length) {
+    evaluated.faceMaterialIndices = [...base.faceMaterialIndices];
+  }
+  return evaluated;
 }
 
 const FACE_SET_TINTS: Vec3[] = [
@@ -178,6 +186,38 @@ function meshGeometry(
   geometry.setAttribute('normal', new Three.Float32BufferAttribute(normals, 3));
   if (mesh.sculpt || weightGroup) {
     geometry.setAttribute('color', new Three.Float32BufferAttribute(colors, 3));
+  }
+  // Material groups (slice 21): reorder triangles by slot so each
+  // slot is one contiguous draw group; triFace follows the reorder
+  // so picking still maps to the original face.
+  const slotOfFace = mesh.faceMaterialIndices;
+  if (slotOfFace?.length) {
+    const order = triFace
+      .map((face, tri) => ({ face, tri, slot: slotOfFace[face] ?? 0 }))
+      .sort((a, b) => a.slot - b.slot || a.tri - b.tri);
+    const sortedIndices: number[] = [];
+    const sortedFaces: number[] = [];
+    let groupStart = 0;
+    let groupSlot = order[0]?.slot ?? 0;
+    order.forEach((entry, position) => {
+      if (entry.slot !== groupSlot) {
+        geometry.addGroup(groupStart * 3, (position - groupStart) * 3, groupSlot);
+        groupStart = position;
+        groupSlot = entry.slot;
+      }
+      sortedIndices.push(
+        indices[entry.tri * 3] as number,
+        indices[entry.tri * 3 + 1] as number,
+        indices[entry.tri * 3 + 2] as number,
+      );
+      sortedFaces.push(entry.face);
+    });
+    if (order.length) {
+      geometry.addGroup(groupStart * 3, (order.length - groupStart) * 3, groupSlot);
+    }
+    geometry.setIndex(sortedIndices);
+    geometry.userData.triFace = sortedFaces;
+    return geometry;
   }
   geometry.setIndex(indices);
   geometry.userData.triFace = triFace;
@@ -322,7 +362,7 @@ export function BlenderViewport(props: Props) {
             : object.kind === 'pointCloud' && object.pointCloud
               ? `${object.pointCloud.points.length}:${object.pointCloud.displaySize}:${object.pointCloud.points.reduce((sum, point) => sum + point.co[0] + point.co[1] + point.co[2] + point.radius, 0).toFixed(3)}:${object.pointCloud.points[0]?.color ?? ''}`
               : '';
-        const signature = `${editing}:${familySignature}:${latticeSignature}:${volumeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${object.id === selected ? (stateRef.current.paintWeightGroup ?? '') : ''}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
+        const signature = `${editing}:${familySignature}:${latticeSignature}:${volumeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${JSON.stringify(object.materialSlots ?? [])}:${JSON.stringify(doc.materials ?? [])}:${object.id === selected}:${object.id === selected ? (stateRef.current.paintWeightGroup ?? '') : ''}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;
@@ -334,23 +374,64 @@ export function BlenderViewport(props: Props) {
                 object.primitive !== 'cube' &&
                 object.primitive !== 'plane');
             const weightGroup = object.id === selected ? stateRef.current.paintWeightGroup : null;
+            // Material slots (slice 21): one physical material per
+            // slot; empty slots / no slots fall back to object colour.
+            const materialsById = new Map(
+              normalizeMaterials(doc).map((material) => [material.id, material]),
+            );
+            const slotMaterials = (object.materialSlots ?? []).map((slot) => {
+              const material = slot.materialId ? materialsById.get(slot.materialId) : undefined;
+              if (!material || weightGroup) return null;
+              const params = materialViewportParams(material);
+              return new Three.MeshPhysicalMaterial({
+                color: params.color,
+                metalness: params.metalness,
+                roughness: params.roughness,
+                ior: params.ior,
+                transmission: params.transmission,
+                thickness: params.thickness,
+                attenuationColor: new Three.Color(params.attenuationColor),
+                specularIntensity: params.specularIntensity,
+                specularColor: new Three.Color(params.specularColor),
+                clearcoat: params.clearcoat,
+                clearcoatRoughness: params.clearcoatRoughness,
+                sheen: params.sheen,
+                sheenRoughness: params.sheenRoughness,
+                sheenColor: new Three.Color(params.sheenColor),
+                emissive: new Three.Color(params.emissive),
+                emissiveIntensity: params.emissiveIntensity,
+                iridescence: params.iridescence,
+                iridescenceIOR: params.iridescenceIOR,
+                iridescenceThicknessRange: params.iridescenceThicknessRange,
+                anisotropy: params.anisotropy,
+                anisotropyRotation: params.anisotropyRotation,
+                transparent: params.transparent,
+                opacity: params.alpha,
+                alphaTest: params.alphaTest,
+                side: params.side === 'front' ? Three.FrontSide : Three.DoubleSide,
+                vertexColors: !!meshData.sculpt,
+              });
+            });
+            const fallbackMaterial = new Three.MeshStandardMaterial({
+              color: weightGroup ? '#ffffff' : object.color,
+              vertexColors: !!meshData.sculpt || !!weightGroup,
+              roughness: 0.8,
+              emissive:
+                object.id === selected && !editing
+                  ? new Three.Color(palette.selection).multiplyScalar(0.25)
+                  : new Three.Color(0x000000),
+              side: Three.DoubleSide,
+              wireframe:
+                (object.kind === 'metaball' && object.metaball?.display === 'wire') ||
+                (object.kind === 'volume' && object.volume?.display === 'wire'),
+              transparent: object.kind === 'volume',
+              opacity: object.kind === 'volume' ? 0.55 : 1,
+            });
             const mesh = new Three.Mesh(
               meshGeometry(meshData, smooth, weightGroup),
-              new Three.MeshStandardMaterial({
-                color: weightGroup ? '#ffffff' : object.color,
-                vertexColors: !!meshData.sculpt || !!weightGroup,
-                roughness: 0.8,
-                emissive:
-                  object.id === selected && !editing
-                    ? new Three.Color(palette.selection).multiplyScalar(0.25)
-                    : new Three.Color(0x000000),
-                side: Three.DoubleSide,
-                wireframe:
-                  (object.kind === 'metaball' && object.metaball?.display === 'wire') ||
-                  (object.kind === 'volume' && object.volume?.display === 'wire'),
-                transparent: object.kind === 'volume',
-                opacity: object.kind === 'volume' ? 0.55 : 1,
-              }),
+              slotMaterials.length && slotMaterials.some(Boolean)
+                ? slotMaterials.map((material) => material ?? fallbackMaterial)
+                : fallbackMaterial,
             );
             mesh.userData.blenderId = object.id;
             node.add(mesh);

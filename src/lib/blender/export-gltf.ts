@@ -5,6 +5,7 @@ import { evaluateModifiers } from './evaluate-modifiers';
 import { normalizePointCloud } from './evaluate-point-cloud';
 import { evaluateSurfaceMesh } from './evaluate-surface';
 import { evaluateVolumeMesh } from './evaluate-volume';
+import { materialToGltf, normalizeMaterials } from './materials';
 import { faceNormal } from './mesh-operators';
 import { primitiveMesh } from './primitive-mesh';
 import { cameraFieldOfView, defaultCamera, defaultLight } from './scene-objects';
@@ -16,7 +17,14 @@ import { normalizeUvData } from './uv-unwrap';
  * cameras/lights/empties become nodes, imported mesh assets are inlined
  * as their original glTF scene under a wrapper node when they are JSON. */
 
-type Geometry = { positions: number[]; normals: number[]; indices: number[]; uvs?: number[] };
+type Geometry = {
+  positions: number[];
+  normals: number[];
+  indices: number[];
+  uvs?: number[];
+  /** Material slot per triangle (slice 21). */
+  triSlots?: number[];
+};
 
 function boxGeometry(): Geometry {
   const faces: Array<{ n: Vec3; c: Vec3[] }> = [
@@ -195,12 +203,14 @@ function meshGeometry(mesh: BlenderMesh): Geometry {
       const len = Math.hypot(a[0], a[1], a[2]) || 1;
       normals.push(a[0] / len, a[1] / len, a[2] / len);
     });
-    for (const face of mesh.faces) {
+    const triSlots: number[] = [];
+    mesh.faces.forEach((face, faceIndex) => {
       for (let i = 1; i < face.length - 1; i++) {
         indices.push(face[0] as number, face[i] as number, face[i + 1] as number);
+        triSlots.push(mesh.faceMaterialIndices?.[faceIndex] ?? 0);
       }
-    }
-    return { positions, normals, indices };
+    });
+    return { positions, normals, indices, triSlots };
   }
   const accumulated = mesh.shadeSmooth ? mesh.vertices.map((): Vec3 => [0, 0, 0]) : null;
   if (accumulated) {
@@ -215,6 +225,7 @@ function meshGeometry(mesh: BlenderMesh): Geometry {
     }
   }
   const uvs: number[] = [];
+  const triSlots: number[] = [];
   mesh.faces.forEach((face, faceIndex) => {
     const n = faceNormal(mesh, face);
     const base = positions.length / 3;
@@ -232,9 +243,14 @@ function meshGeometry(mesh: BlenderMesh): Geometry {
         uvs.push(uv[0], 1 - uv[1]);
       }
     });
-    for (let i = 1; i < face.length - 1; i++) indices.push(base, base + i, base + i + 1);
+    for (let i = 1; i < face.length - 1; i++) {
+      indices.push(base, base + i, base + i + 1);
+      triSlots.push(mesh.faceMaterialIndices?.[faceIndex] ?? 0);
+    }
   });
-  return renderMap ? { positions, normals, indices, uvs } : { positions, normals, indices };
+  return renderMap
+    ? { positions, normals, indices, uvs, triSlots }
+    : { positions, normals, indices, triSlots };
 }
 
 function hexToLinearRgba(hex: string): [number, number, number, number] {
@@ -307,7 +323,6 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
     const uvView = geometry.uvs
       ? addBuffer(Buffer.from(new Float32Array(geometry.uvs).buffer), 34962)
       : null;
-    const idxView = addBuffer(Buffer.from(new Uint32Array(geometry.indices).buffer), 34963);
     const posAccessor = accessors.length;
     const min: Vec3 = [Infinity, Infinity, Infinity];
     const max: Vec3 = [-Infinity, -Infinity, -Infinity];
@@ -342,26 +357,54 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
         type: 'VEC2',
       });
     }
-    const idxAccessor = accessors.length;
-    accessors.push({
-      bufferView: idxView,
-      componentType: 5125,
-      count: geometry.indices.length,
-      type: 'SCALAR',
-    });
-    materials.push({
-      name: `${object.name} Material`,
-      pbrMetallicRoughness: {
-        baseColorFactor: hexToLinearRgba(object.color),
-        metallicFactor: 0,
-        roughnessFactor: 0.8,
-      },
-    });
-    meshIndexByObject.set(object.id, meshes.length);
-    meshes.push({
-      name: object.name,
-      primitives: [
-        {
+    const materialsById = new Map(
+      normalizeMaterials(document).map((material) => [material.id, material]),
+    );
+    const slotMaterialIndex = (slotIndex: number): number => {
+      const slot = object.materialSlots?.[slotIndex];
+      const material = slot?.materialId ? materialsById.get(slot.materialId) : undefined;
+      const gltfMaterial = material
+        ? materialToGltf(material)
+        : {
+            name: `${object.name} Material`,
+            pbrMetallicRoughness: {
+              baseColorFactor: hexToLinearRgba(object.color),
+              metallicFactor: 0,
+              roughnessFactor: 0.8,
+            },
+          };
+      const existing = materials.findIndex(
+        (entry) => JSON.stringify(entry) === JSON.stringify(gltfMaterial),
+      );
+      if (existing >= 0) return existing;
+      materials.push(gltfMaterial);
+      return materials.length - 1;
+    };
+    // One primitive per used material slot, sharing vertex accessors.
+    const slotTriangles = new Map<number, number[]>();
+    const triCount = geometry.indices.length / 3;
+    for (let tri = 0; tri < triCount; tri++) {
+      const slot = geometry.triSlots?.[tri] ?? 0;
+      const list = slotTriangles.get(slot) ?? [];
+      list.push(
+        geometry.indices[tri * 3] as number,
+        geometry.indices[tri * 3 + 1] as number,
+        geometry.indices[tri * 3 + 2] as number,
+      );
+      slotTriangles.set(slot, list);
+    }
+    const primitives = [...slotTriangles.entries()]
+      .sort((a, b) => a[0] - b[0])
+      .map(([slot, slotIndices]) => {
+        const idxView = addBuffer(Buffer.from(new Uint32Array(slotIndices).buffer), 34963);
+        const idxAccessor = accessors.length;
+        accessors.push({
+          bufferView: idxView,
+          componentType: 5125,
+          count: slotIndices.length,
+          type: 'SCALAR',
+        });
+        return {
           attributes: {
             // biome-ignore lint/style/useNamingConvention: glTF attribute names are spec-fixed
             POSITION: posAccessor,
@@ -373,10 +416,11 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
               : {}),
           },
           indices: idxAccessor,
-          material: materials.length - 1,
-        },
-      ],
-    });
+          material: slotMaterialIndex(slot),
+        };
+      });
+    meshIndexByObject.set(object.id, meshes.length);
+    meshes.push({ name: object.name, primitives });
   }
   // Point clouds export as glTF POINTS primitives (mode 0) with
   // per-point COLOR_0; radius/attributes ride node extras (glTF has

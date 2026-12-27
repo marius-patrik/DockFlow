@@ -85,7 +85,6 @@ export interface BlenderUvData {
   seams: Array<[number, number]>;
 }
 
-
 /** Principled BSDF inputs (slice 21, §8): the full Blender 4.x
  * input set as data. Colours are linear RGB 0..1 (emission may
  * exceed via emissionStrength). The shader-node graph that drives

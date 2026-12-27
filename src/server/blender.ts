@@ -43,9 +43,9 @@ import {
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { curveInput, curveOperatorInput } from './blender-curve-input';
 import { latticeProcedures } from './blender-lattice';
+import { latticeInput } from './blender-lattice-input';
 import { materialProcedures } from './blender-materials';
 import { materialInput, materialSlotInput } from './blender-materials-input';
-import { latticeInput } from './blender-lattice-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
 import { metaballElementTypeInput, metaballInput } from './blender-metaball-input';

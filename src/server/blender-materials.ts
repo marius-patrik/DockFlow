@@ -51,7 +51,12 @@ async function mutateDocument(
   }
   normalizeMaterials(document);
   const scene = await saveDocument(userId, sceneId, document);
-  return { scene, materials: document.materials ?? [], statistics: materialStatistics(document), ...extra };
+  return {
+    scene,
+    materials: document.materials ?? [],
+    statistics: materialStatistics(document),
+    ...extra,
+  };
 }
 
 function findMaterial(document: BlenderSceneDocument, materialId: string) {
@@ -135,7 +140,11 @@ export const materialProcedures = {
           ...material,
           ...input.material,
           id: material.id,
-          principled: { ...material.principled, ...input.material?.principled, ...input.principled },
+          principled: {
+            ...material.principled,
+            ...input.material?.principled,
+            ...input.principled,
+          },
         });
         if (input.material?.name && input.material.name !== material.name) {
           merged.name = uniqueMaterialName(
@@ -254,7 +263,11 @@ export const materialProcedures = {
   materialSelectFaces: protectedProcedure
     .input(objectRef.extend({ slotIndex: z.number().int().min(0).max(255) }))
     .query(async ({ ctx, input }) => {
-      const { document, object } = await loadObject(ctx.session.user.id, input.sceneId, input.objectId);
+      const { document, object } = await loadObject(
+        ctx.session.user.id,
+        input.sceneId,
+        input.objectId,
+      );
       normalizeMaterials(document);
       const faces = selectFacesBySlot(object, input.slotIndex);
       return { faces, count: faces.length };

@@ -23,6 +23,7 @@ import {
 import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
+import { MaterialProperties } from '@/components/blender/MaterialProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { PaintProperties } from '@/components/blender/PaintProperties';
@@ -179,6 +180,12 @@ export function BlenderPanel() {
   const uvMap = useMutation(trpc.blender.uvMap.mutationOptions());
   const uvSeams = useMutation(trpc.blender.uvSeams.mutationOptions());
   const uvOperator = useMutation(trpc.blender.uvOperator.mutationOptions());
+  const materialCreate = useMutation(trpc.blender.materialCreate.mutationOptions());
+  const materialUpdate = useMutation(trpc.blender.materialUpdate.mutationOptions());
+  const materialOperator = useMutation(trpc.blender.materialOperator.mutationOptions());
+  const materialSlot = useMutation(trpc.blender.materialSlot.mutationOptions());
+  const materialAssignFaces = useMutation(trpc.blender.materialAssignFaces.mutationOptions());
+  const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.
   // biome-ignore lint/correctness/useExhaustiveDependencies: open once when session+list settle
@@ -1357,6 +1364,73 @@ export function BlenderPanel() {
                     }),
                   )
                 }
+              />
+            )}
+            {sceneId !== null && document && selectedMesh && (
+              <MaterialProperties
+                document={document}
+                object={selected}
+                selectedFaces={editSelection.faces}
+                onCreate={(libraryName) =>
+                  void runOperator(() =>
+                    materialCreate.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      slotIndex: selected.activeMaterialSlot,
+                      ...(libraryName ? { libraryName } : {}),
+                    }),
+                  )
+                }
+                onUpdate={(materialId, patch, principled) => {
+                  // Sliders/name fire continuously; debounce the
+                  // server mutation so dragging stays smooth.
+                  if (materialUpdateTimer.current) {
+                    window.clearTimeout(materialUpdateTimer.current);
+                  }
+                  materialUpdateTimer.current = window.setTimeout(() => {
+                    void runOperator(() =>
+                      materialUpdate.mutateAsync({
+                        sceneId,
+                        materialId,
+                        material: patch,
+                        principled,
+                      }),
+                    );
+                  }, 250);
+                }}
+                onOperator={(operator, materialId) =>
+                  void runOperator(() =>
+                    materialOperator.mutateAsync({
+                      sceneId,
+                      operator,
+                      materialId,
+                      objectId: selected.id,
+                      slotIndex: selected.activeMaterialSlot,
+                    }),
+                  )
+                }
+                onSlot={(operator, slotIndex, materialId) =>
+                  void runOperator(() =>
+                    materialSlot.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      operator,
+                      slotIndex,
+                      materialId,
+                    }),
+                  )
+                }
+                onAssignFaces={(slotIndex, faces) =>
+                  void runOperator(() =>
+                    materialAssignFaces.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      slotIndex,
+                      faces,
+                    }),
+                  )
+                }
+                onSelectFaces={(faces) => setEditSelection({ vertices: [], edges: [], faces })}
               />
             )}
             {sceneId !== null && selected.kind === 'curve' && selected.curve && (

@@ -51,7 +51,9 @@ export function hexToLinear(value: string): Vec3 {
 }
 
 /** Blender 4.x Principled BSDF defaults. */
-export function defaultPrincipled(patch: Partial<BlenderPrincipledBsdf> = {}): BlenderPrincipledBsdf {
+export function defaultPrincipled(
+  patch: Partial<BlenderPrincipledBsdf> = {},
+): BlenderPrincipledBsdf {
   return normalizePrincipled({
     baseColor: [0.8, 0.8, 0.8],
     metallic: 0,
@@ -139,7 +141,6 @@ export function defaultMaterial(
     id,
     name,
     useNodes: true,
-    principled,
     blendMode: 'opaque',
     shadowMode: 'opaque',
     backfaceCulling: false,
@@ -265,7 +266,12 @@ export function materialLibrary(): MaterialLibraryEntry[] {
     {
       name: 'Ceramic',
       category: 'General',
-      principled: { baseColor: [0.9, 0.88, 0.85], roughness: 0.15, coatWeight: 0.6, coatRoughness: 0.08 },
+      principled: {
+        baseColor: [0.9, 0.88, 0.85],
+        roughness: 0.15,
+        coatWeight: 0.6,
+        coatRoughness: 0.08,
+      },
     },
     {
       name: 'Brushed Aluminium',
@@ -285,13 +291,24 @@ export function materialLibrary(): MaterialLibraryEntry[] {
     {
       name: 'Glass',
       category: 'Transparent',
-      principled: { baseColor: [1, 1, 1], roughness: 0.03, transmissionWeight: 1, ior: 1.5, alpha: 1 },
+      principled: {
+        baseColor: [1, 1, 1],
+        roughness: 0.03,
+        transmissionWeight: 1,
+        ior: 1.5,
+        alpha: 1,
+      },
       blendMode: 'alphaBlend',
     },
     {
       name: 'Frosted Glass',
       category: 'Transparent',
-      principled: { baseColor: [0.95, 0.97, 0.97], roughness: 0.45, transmissionWeight: 1, ior: 1.5 },
+      principled: {
+        baseColor: [0.95, 0.97, 0.97],
+        roughness: 0.45,
+        transmissionWeight: 1,
+        ior: 1.5,
+      },
       blendMode: 'alphaBlend',
     },
     {
@@ -333,7 +350,11 @@ export function materialLibrary(): MaterialLibraryEntry[] {
     {
       name: 'Emission',
       category: 'Emissive',
-      principled: { baseColor: [0, 0, 0], emissionColor: hexToLinear('#f59e0b'), emissionStrength: 4 },
+      principled: {
+        baseColor: [0, 0, 0],
+        emissionColor: hexToLinear('#f59e0b'),
+        emissionStrength: 4,
+      },
     },
     {
       name: 'Soap Film',
@@ -351,11 +372,7 @@ export function materialLibrary(): MaterialLibraryEntry[] {
 }
 
 export type MaterialOperator =
-  | 'duplicate'
-  | 'delete'
-  | 'purgeUnused'
-  | 'makeSingleUser'
-  | 'toggleFakeUser';
+  'duplicate' | 'delete' | 'purgeUnused' | 'makeSingleUser' | 'toggleFakeUser';
 
 export interface MaterialStatistics {
   materialCount: number;
@@ -390,7 +407,14 @@ export function materialStatistics(document: BlenderSceneDocument): MaterialStat
         }
       });
     }
-    return { id: material.id, name: material.name, users: users.size, slots, faces, fakeUser: material.fakeUser };
+    return {
+      id: material.id,
+      name: material.name,
+      users: users.size,
+      slots,
+      faces,
+      fakeUser: material.fakeUser,
+    };
   });
   return {
     materialCount: materials.length,
@@ -554,7 +578,9 @@ export function materialPreviewSvg(material: BlenderMaterial, size = 160): strin
     `<stop offset="100%" stop-color="#000000" stop-opacity="0.55"/>`,
     `</radialGradient></defs>`,
     `<rect width="160" height="160" fill="#888" opacity="0.18"/>`,
-    glow > 0.02 ? `<circle cx="80" cy="80" r="66" fill="${emission}" opacity="${glow * 0.45}"/>` : '',
+    glow > 0.02
+      ? `<circle cx="80" cy="80" r="66" fill="${emission}" opacity="${glow * 0.45}"/>`
+      : '',
     `<g opacity="${Math.max(0.08, p.alpha * (1 - p.transmissionWeight * 0.55))}">${shape}</g>`,
     p.coatWeight > 0
       ? `<ellipse cx="58" cy="48" rx="26" ry="14" fill="#fff" opacity="${p.coatWeight * 0.35}"/>`
@@ -586,10 +612,10 @@ export function materialViewportParams(material: BlenderMaterial) {
     emissiveIntensity: p.emissionStrength,
     iridescence: p.thinFilmThickness > 0 ? 1 : 0,
     iridescenceIOR: p.thinFilmIor,
-    iridescenceThicknessRange: [Math.max(0, p.thinFilmThickness - 50), p.thinFilmThickness + 50] as [
-      number,
-      number,
-    ],
+    iridescenceThicknessRange: [
+      Math.max(0, p.thinFilmThickness - 50),
+      p.thinFilmThickness + 50,
+    ] as [number, number],
     anisotropy: p.anisotropic,
     anisotropyRotation: p.anisotropicRotation * Math.PI * 2,
     transparent: material.blendMode !== 'opaque' || p.alpha < 1 || p.transmissionWeight > 0,
