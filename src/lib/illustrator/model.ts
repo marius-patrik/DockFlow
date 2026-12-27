@@ -342,6 +342,7 @@ export interface Appearance {
   /** Graphic style this appearance is linked to (§7); break-link clears. */
   graphicStyleId?: string | undefined;
 }
+export type SwatchColorMode = 'cmyk' | 'rgb' | 'hsb' | 'web' | 'lab' | 'grayscale';
 export interface Swatch {
   id: string;
   name: string;
@@ -350,6 +351,27 @@ export interface Swatch {
   global: boolean;
   group?: string | undefined;
   paint?: Paint | undefined; // gradient/pattern swatches carry their paint
+  /** Colour definition mode (§8); `values` are in that mode, `color`
+   * stays the resolved hex every renderer reads. */
+  colorMode?: SwatchColorMode | undefined;
+  values?: number[] | undefined;
+  /** Spot proofing alternate (Lab or CMYK values). */
+  alternate?: { mode: 'lab' | 'cmyk'; values: number[] } | undefined;
+  /** Tint swatch: percentage of a global/spot parent, resolved live. */
+  tintOf?: string | undefined;
+  tint?: number | undefined;
+  /** Registration colour: prints on all plates. */
+  registration?: boolean | undefined;
+  /** Library set this swatch was opened from (§8 libraries). */
+  library?: string | undefined;
+}
+/** Named colour group (§8); harmony-linked groups regenerate member
+ * colours from the first member by harmony rule. */
+export interface ColorGroup {
+  id: string;
+  name: string;
+  swatchIds: string[];
+  harmony?: string | undefined;
 }
 export interface GraphicStyle {
   id: string;
@@ -950,6 +972,10 @@ export interface VectorDocument {
   pasteRemembersLayers: boolean;
   nodes: VectorNode[];
   swatches: Swatch[];
+  /** Colour groups (§8); absent in older documents. */
+  colorGroups?: ColorGroup[] | undefined;
+  /** Swatch library names pinned open (§8 persistent libraries). */
+  persistentSwatchLibraries?: string[] | undefined;
   graphicStyles: GraphicStyle[];
   /** Default appearance for new art (§7 preference); absent = stock. */
   defaultAppearance?: Appearance | undefined;
@@ -1397,7 +1423,58 @@ export function normalizeDocument(input: unknown): VectorDocument {
       : doc.layers[0].id;
   if (Array.isArray(raw.layerComps)) doc.layerComps = raw.layerComps as LayerComp[];
   doc.pasteRemembersLayers = raw.pasteRemembersLayers === true;
-  if (Array.isArray(raw.swatches)) doc.swatches = raw.swatches as Swatch[];
+  if (Array.isArray(raw.swatches)) {
+    const modes = ['cmyk', 'rgb', 'hsb', 'web', 'lab', 'grayscale'];
+    const seenIds = new Set<string>();
+    doc.swatches = (raw.swatches as Swatch[])
+      .filter((s) => s && typeof s.name === 'string' && typeof s.color === 'string')
+      .map((s, index) => {
+        let id = typeof s.id === 'string' && s.id ? s.id : `swatch-${index + 1}`;
+        while (seenIds.has(id)) id = `${id}-2`;
+        seenIds.add(id);
+        const numbers = (v: unknown): number[] | undefined =>
+          Array.isArray(v) && v.every((n) => typeof n === 'number' && Number.isFinite(n))
+            ? (v as number[]).slice(0, 4)
+            : undefined;
+        return {
+          ...s,
+          id,
+          kind: ['process', 'spot', 'gradient', 'pattern'].includes(s.kind) ? s.kind : 'process',
+          global: s.global === true,
+          colorMode: modes.includes(s.colorMode ?? '') ? s.colorMode : undefined,
+          values: numbers(s.values),
+          alternate:
+            s.alternate &&
+            (s.alternate.mode === 'lab' || s.alternate.mode === 'cmyk') &&
+            numbers(s.alternate.values)
+              ? { mode: s.alternate.mode, values: numbers(s.alternate.values) as number[] }
+              : undefined,
+          tint:
+            typeof s.tint === 'number' && Number.isFinite(s.tint)
+              ? Math.min(100, Math.max(0, s.tint))
+              : undefined,
+        } as Swatch;
+      });
+    const ids = new Set(doc.swatches.map((s) => s.id));
+    for (const s of doc.swatches) if (s.tintOf && !ids.has(s.tintOf)) s.tintOf = undefined;
+  }
+  if (Array.isArray(raw.colorGroups)) {
+    const ids = new Set(doc.swatches.map((s) => s.id));
+    doc.colorGroups = (raw.colorGroups as ColorGroup[])
+      .filter((g) => g && typeof g.name === 'string')
+      .map((g, index) => ({
+        id: typeof g.id === 'string' && g.id ? g.id : `color-group-${index + 1}`,
+        name: g.name,
+        swatchIds: Array.isArray(g.swatchIds)
+          ? g.swatchIds.filter((id) => typeof id === 'string' && ids.has(id))
+          : [],
+        harmony: typeof g.harmony === 'string' ? g.harmony : undefined,
+      }));
+  }
+  if (Array.isArray(raw.persistentSwatchLibraries))
+    doc.persistentSwatchLibraries = raw.persistentSwatchLibraries.filter(
+      (n): n is string => typeof n === 'string',
+    );
   if (Array.isArray(raw.graphicStyles))
     doc.graphicStyles = (raw.graphicStyles as GraphicStyle[]).map((style) => ({
       ...style,
