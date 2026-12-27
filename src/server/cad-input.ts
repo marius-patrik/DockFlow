@@ -1240,6 +1240,20 @@ export const customisationInput = z.object({
   macroRecording: z.boolean(),
 });
 
+export const accessibilityInput = z.object({
+  prefs: z.object({
+    announce: z.boolean(),
+    highContrastViewport: z.boolean(),
+    colourMap: z.enum(['viridis', 'cividis', 'monochrome']),
+    motion: z.enum(['system', 'reduced', 'full']),
+    largeTargets: z.boolean(),
+    textScale: num.min(1).max(1.5),
+  }),
+  designAltText: z.string().max(1000),
+  componentAltText: z.record(z.string().max(100), z.string().max(500)),
+  renderAltText: z.record(z.string().max(100), z.string().max(500)),
+});
+
 export const designInput = z
   .object({
     componentDefinitions: z
@@ -1471,6 +1485,7 @@ export const designInput = z
     storyboards: z.array(storyboardInput).max(50).optional(),
     electronicsLinks: z.array(electronicsLinkInput).max(50).optional(),
     customisation: customisationInput.optional(),
+    accessibility: accessibilityInput.optional(),
     modelParameterNames: z.record(z.string().max(200), z.string().trim().max(100)).optional(),
     features: z.array(featureInput).max(1000),
   })

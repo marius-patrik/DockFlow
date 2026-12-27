@@ -111,6 +111,24 @@ import {
   solveSimulation,
   studyMaterial,
 } from '../lib/cad/simulation';
+import {
+  accessibleCadTree,
+  cadAnnouncement,
+  CAD_COLOUR_MAPS,
+  CAD_KEYBOARD_HELP,
+  CAD_STATE_DESCRIPTORS,
+  CAD_TERMINOLOGY,
+  colourMapLegend,
+  DEFAULT_CAD_ACCESSIBILITY,
+  dimensionLabel,
+  formatCadCount,
+  formatCadDate,
+  formatCadNumber,
+  HIGH_CONTRAST_VIEWPORT,
+  normalizeCadAccessibility,
+  normalizeCadLocale,
+  viewportContrastCheck,
+} from '../lib/cad/accessibility';
 import { solveSketch } from '../lib/cad/solve-sketch';
 import type {
   CadCamBounds,
@@ -131,6 +149,7 @@ import { parseBoard } from '../lib/kicad/board';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
 import {
+  accessibilityInput,
   camGeometryInput,
   camSetupInput,
   camSurfaceInput,
@@ -2186,4 +2205,122 @@ export const cadRouter = t.router({
   batchPlan: protectedProcedure
     .input(z.object({ document: designInput, designName: z.string().trim().min(1).max(200) }))
     .mutation(async ({ input }) => batchPlan(input.document as CadDesign, input.designName)),
+  /** Accessibility (§18) + i18n foundations (§19). */
+  accessibilityCatalogue: protectedProcedure.query(async () => ({
+    defaults: DEFAULT_CAD_ACCESSIBILITY,
+    colourMaps: CAD_COLOUR_MAPS,
+    states: CAD_STATE_DESCRIPTORS,
+    terminology: CAD_TERMINOLOGY,
+    keyboardHelp: CAD_KEYBOARD_HELP,
+    highContrastViewport: HIGH_CONTRAST_VIEWPORT,
+  })),
+  accessibilityNormalize: protectedProcedure
+    .input(z.object({ accessibility: accessibilityInput.optional() }))
+    .mutation(async ({ input }) => ({
+      accessibility: normalizeCadAccessibility(input.accessibility),
+    })),
+  accessibilityTree: protectedProcedure
+    .input(z.object({ document: designInput, locale: z.string().max(20).optional() }))
+    .mutation(async ({ input }) => ({
+      items: accessibleCadTree(input.document as CadDesign, normalizeCadLocale(input.locale)),
+    })),
+  accessibilityAnnounce: protectedProcedure
+    .input(
+      z.object({
+        locale: z.string().max(20).optional(),
+        event: z.discriminatedUnion('kind', [
+          z.object({ kind: z.literal('feature-created'), name: z.string().max(200) }),
+          z.object({ kind: z.literal('feature-deleted'), name: z.string().max(200) }),
+          z.object({
+            kind: z.literal('feature-suppressed'),
+            name: z.string().max(200),
+            suppressed: z.boolean(),
+          }),
+          z.object({ kind: z.literal('recompute-ok'), featureCount: z.number().int().min(0).max(100000) }),
+          z.object({ kind: z.literal('recompute-error'), message: z.string().max(1000) }),
+          z.object({
+            kind: z.literal('solver-state'),
+            status: z.enum([
+              'fully-constrained',
+              'under-constrained',
+              'redundant',
+              'conflicting',
+              'error',
+              'warning',
+              'suppressed',
+              'hidden',
+              'driven',
+              'ok',
+            ]),
+            dof: z.number().int().min(0).max(100000),
+          }),
+          z.object({ kind: z.literal('selection'), name: z.string().max(200) }),
+        ]),
+      }),
+    )
+    .mutation(async ({ input }) =>
+      cadAnnouncement(input.event, normalizeCadLocale(input.locale)),
+    ),
+  accessibilityFormat: protectedProcedure
+    .input(
+      z.object({
+        locale: z.string().max(20).optional(),
+        value: num.optional(),
+        unit: z.string().max(20).optional(),
+        precision: z.number().int().min(0).max(6).optional(),
+        dimensionName: z.string().max(100).optional(),
+        count: z.number().int().min(0).max(1000000).optional(),
+        noun: z.enum(['body', 'feature', 'version', 'component']).optional(),
+        date: z.string().max(50).optional(),
+        colourMap: z.enum(['viridis', 'cividis', 'monochrome']).optional(),
+        legendMin: num.optional(),
+        legendMax: num.optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const locale = normalizeCadLocale(input.locale);
+      return {
+        locale,
+        number:
+          input.value === undefined
+            ? null
+            : formatCadNumber(input.value, locale, {
+                ...(input.precision === undefined ? {} : { precision: input.precision }),
+                ...(input.unit ? { unit: input.unit } : {}),
+              }),
+        dimension:
+          input.value === undefined || !input.dimensionName
+            ? null
+            : dimensionLabel(
+                input.dimensionName,
+                input.value,
+                input.unit ?? 'mm',
+                locale,
+                input.precision ?? 2,
+              ),
+        count:
+          input.count === undefined
+            ? null
+            : formatCadCount(input.count, input.noun ?? 'feature', locale),
+        date: input.date ? formatCadDate(input.date, locale) : null,
+        legend: colourMapLegend(
+          input.colourMap ?? 'viridis',
+          input.legendMin ?? 0,
+          input.legendMax ?? 100,
+          input.unit ?? '',
+          locale,
+        ),
+      };
+    }),
+  accessibilityContrast: protectedProcedure
+    .input(
+      z.object({
+        background: z.string().max(40),
+        edge: z.string().max(40),
+        face: z.string().max(40),
+        highlight: z.string().max(40),
+        text: z.string().max(40).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => viewportContrastCheck(input)),
 });
