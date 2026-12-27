@@ -1464,3 +1464,6 @@ Older entries: `docs/maintenance-log-archive.md`.
   in the mirror and opens Chat. Pure section logic
   `src/lib/launchpad/build-launchpad.ts`, unit tests 4/4; launchpad
   copy EN/CS/SK (`launchpad.*`, watermark labels included).
+- 2026-12-27 code quality: `FlowPanel.tsx` split 1137 → 763 lines;
+  storage/mermaid-loader/loading/export/contributions extracted to
+  `src/components/flow/*`, behaviour identical.
