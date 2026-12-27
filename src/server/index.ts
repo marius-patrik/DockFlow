@@ -11,6 +11,7 @@ import { handleChatRequest } from './chat';
 import { hasHostAccess } from './host-access';
 import { activeHost } from './hosts/active-host';
 import { shellQuote, sshArgs } from './hosts/ssh-args';
+import { type LspSocketData, lspSocketData, lspWebSocketHandlers } from './lsp/websocket';
 import { handleMcpRequest } from './mcp/http';
 import { handleMusicStream } from './music';
 import { handlePdfRequest } from './pdf';
@@ -33,7 +34,8 @@ type SocketData =
       terminal?: InstanceType<typeof Bun.Terminal>;
       proc?: ReturnType<typeof Bun.spawn>;
     }
-  | BrowserSocketData;
+  | BrowserSocketData
+  | LspSocketData;
 
 type Socket = Bun.ServerWebSocket<SocketData>;
 
@@ -111,6 +113,26 @@ const server = Bun.serve<SocketData>({
     if (url.pathname.startsWith('/api/auth')) {
       const capped = await capRequestBody(request, 2 * 1024 * 1024);
       return capped instanceof Response ? capped : auth.handler(capped);
+    }
+
+    if (url.pathname === '/api/lsp/ws') {
+      const session = await auth.api.getSession({ headers: request.headers });
+      if (!session) return new Response('Sign in required', { status: 401 });
+      if (!(await hasHostAccess(session.user.id))) {
+        return new Response('Host access required', { status: 403 });
+      }
+      try {
+        const data = await lspSocketData(
+          session.user.id,
+          url.searchParams.get('server') ?? 'typescript',
+        );
+        const upgraded = bunServer.upgrade(request, { data });
+        return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 400 });
+      } catch (error) {
+        return new Response(error instanceof Error ? error.message : 'LSP unavailable', {
+          status: 400,
+        });
+      }
     }
 
     if (url.pathname === '/api/terminal' || url.pathname === '/api/watch') {
@@ -223,6 +245,10 @@ const server = Bun.serve<SocketData>({
   },
   websocket: {
     open(ws) {
+      if (ws.data.kind === 'lsp') {
+        lspWebSocketHandlers.open(ws as never);
+        return;
+      }
       if (ws.data.kind === 'browser-wisp' || ws.data.kind === 'browser-ws') {
         browserWebSocketHandlers.open(ws as never);
         return;
@@ -291,6 +317,10 @@ const server = Bun.serve<SocketData>({
       ws.data.proc = proc;
     },
     message(ws, message) {
+      if (ws.data.kind === 'lsp') {
+        void lspWebSocketHandlers.message(ws as never, message as string);
+        return;
+      }
       if (ws.data.kind === 'browser-wisp' || ws.data.kind === 'browser-ws') {
         browserWebSocketHandlers.message(ws as never, message);
         return;
@@ -317,6 +347,10 @@ const server = Bun.serve<SocketData>({
       }
     },
     close(ws) {
+      if (ws.data.kind === 'lsp') {
+        lspWebSocketHandlers.close(ws as never);
+        return;
+      }
       if (ws.data.kind === 'browser-wisp' || ws.data.kind === 'browser-ws') {
         browserWebSocketHandlers.close(ws as never);
         return;

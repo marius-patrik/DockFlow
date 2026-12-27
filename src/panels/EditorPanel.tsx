@@ -26,6 +26,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { closePanelById, editorPanelId, openFileInEditor } from '@/lib/layout';
+import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { fileSearchSuggestions, focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
 import {
@@ -170,6 +171,18 @@ function RealFileEditor({ path }: { path: string }) {
     ...trpc.files.read.queryOptions({ path }),
     enabled: Boolean(session),
   });
+  const lspEnabled = useSetting<boolean>('lsp.enabled');
+  const lspServers = useQuery({
+    ...trpc.lsp.servers.queryOptions(),
+    enabled: Boolean(session) && lspEnabled !== false,
+    staleTime: 30_000,
+  });
+  const lspServer = file.data ? lspServerForLanguage(file.data.language) : null;
+  const workspaceRoot = lspServers.data?.servers[0]?.workspaceRoot;
+  const lspActive = Boolean(lspServer && workspaceRoot && lspEnabled !== false);
+  useEffect(() => {
+    if (lspActive && lspServer) void ensureLspClient(lspServer, workspaceRoot);
+  }, [lspActive, lspServer, workspaceRoot]);
   const [draft, setDraft] = useState<string | null>(null);
   const loadedPath = useRef<string | null>(null);
 
@@ -289,7 +302,17 @@ function RealFileEditor({ path }: { path: string }) {
         onSelect: () => editorRef.current?.trigger('toolbar', 'redo', null),
       },
     ],
-    status: [{ id: 'editor.file', label: dirty ? `${path} •` : path }],
+    status: [
+      { id: 'editor.file', label: dirty ? `${path} •` : path },
+      ...(lspActive
+        ? [
+            {
+              id: 'editor.lsp',
+              label: `LSP ${lspServers.data?.servers[0]?.diagnostics.errors ?? 0} errors`,
+            },
+          ]
+        : []),
+    ],
   });
 
   if (isSessionPending) return <PanelLoading label={`Loading ${path}…`} />;
@@ -309,7 +332,7 @@ function RealFileEditor({ path }: { path: string }) {
     <div data-context="editor" className="flex h-full flex-col bg-background">
       <div className="min-h-0 flex-1">
         <Editor
-          path={path}
+          path={lspActive && workspaceRoot ? workspaceFileUri(workspaceRoot, path) : path}
           language={file.data.language}
           theme={monacoTheme}
           value={content}

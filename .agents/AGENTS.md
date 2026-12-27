@@ -734,3 +734,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/components/music/music-queue-playlist-views.tsx`. EN/CS/SK.
   14 parity boxes flipped (17/467 remain open). Needs `music_queue`
   table created + API restart on merge.
+- 2026-12-27 LSP slice 0+1 live (contract `docs/plans/lsp.md`, ADR-0031
+  Accepted; native Monaco client + `vscode-languageserver-protocol`
+  types): server host `src/server/lsp/` (one process per
+  user/workspace/server, initialize once, document registry, push+pull
+  diagnostics, applyEdit broker for closed files), TypeScript via
+  project/bundled `tsc --lsp --stdio`, editor `MonacoLspClient` over
+  `/api/lsp/ws` (file-URI models, definition opener, built-in TS worker
+  retired, `lsp.enabled`), agents via `lsp.*` tRPC auto-MCP.
+  Verified `scripts/lsp-smoke.ts`. Monaco lowercases didOpen URIs:
+  registry identity case-insensitive, canonical URI stored.

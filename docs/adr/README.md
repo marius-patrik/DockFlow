@@ -34,3 +34,4 @@
 - [ADR-0028: Entire app API exposed as MCP](0028-entire-app-api-as-mcp.md) — Accepted 2026-12-27
 - [ADR-0029: CAD kernel — server-native OpenCascade worker](0029-cad-occt-kernel-worker.md) — Accepted 2026-12-27
 - [ADR-0030: Context bus + create-PR loop](0030-context-bus-create-pr-loop.md) — Accepted 2026-12-27
+- [ADR-0031: One server-side LSP host for editor and agents](0031-lsp-host-editor-and-agents.md) — Proposed 2026-12-27

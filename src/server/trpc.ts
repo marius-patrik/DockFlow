@@ -27,6 +27,7 @@ import { illustratorRouter } from './illustrator';
 import { imageRouter } from './image';
 import { keychainRouter } from './keychain';
 import { kicadRouter } from './kicad';
+import { lspRouter } from './lsp/router';
 import { mcpRouter } from './mcp/router';
 import { pdfRouter } from './pdf';
 import { percyRouter } from './percy';
@@ -64,6 +65,7 @@ export const appRouter = t.router({
   git: gitRouter,
   repos: reposRouter,
   hosts: hostsRouter,
+  lsp: lspRouter,
   githubAuth: githubAuthRouter,
   chat: chatRouter,
   context: contextRouter,

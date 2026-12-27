@@ -123,6 +123,11 @@ Document tab. Sidebar highlight derives from active panel (clears on close).
 Monaco, per-file Dockview tabs `editor:<path>`, dirty dot, untitled buffer
 with save-as, no internal header, Save via File menu + Cmd+S, outline/
 symbol search via omnibar, reveal requests from sidebar search/outline.
+LSP slice 1 live (ADR-0031, contract `docs/plans/lsp.md`): one
+server-side LSP host per workspace shared by Monaco editor (native
+`MonacoLspClient`, diagnostics/completion/hover/definition) and agents
+(`lsp.*` tRPC → MCP tools); TypeScript via `tsc --lsp`. Registry
+breadth, managed installs and SSH spawn are later slices.
 
 ### 5.3 Git / Source Control — done
 simple-git + dugite bundled git: status, stage/unstage/discard

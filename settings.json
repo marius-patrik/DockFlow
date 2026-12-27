@@ -1158,6 +1158,13 @@
           "default": true
         },
         {
+          "key": "lsp.enabled",
+          "label": "Language servers (LSP)",
+          "description": "Real language intelligence from server-side language servers (TypeScript first): diagnostics, completion, hover, go-to-definition. Agents use the same servers through MCP.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "editor.rulers",
           "label": "Rulers",
           "description": "Column guides to show in the editor.",
