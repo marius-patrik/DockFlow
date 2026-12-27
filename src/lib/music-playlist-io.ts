@@ -588,8 +588,6 @@ function basename(location: string): string {
   return normalizeForMatch((decoded.split(/[\\/]/).pop() ?? '').replace(/\.[a-z0-9]{2,5}$/i, ''));
 }
 
-export const PLAYLIST_MATCH_THRESHOLD = 70;
-
 /**
  * Match imported entries to owned tracks. ISRC and file-location hits
  * are near-certain; normalised artist+title scores 90 (+album/duration

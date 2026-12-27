@@ -124,32 +124,6 @@ export const deleteCustomWorkspace = (
   id: string,
 ): CustomWorkspace[] => workspaces.filter((w) => w.id !== id);
 
-/** Reset returns the preset a custom workspace was derived from. */
-export function resetWorkspace(id: string): WorkspacePreset {
-  return WORKSPACE_PRESETS.find((w) => w.id === id) ?? WORKSPACE_PRESETS[0];
-}
-
-export type PanelDockState = 'docked' | 'floating' | 'collapsed-icons';
-
-export function cyclePanelDockState(state: PanelDockState): PanelDockState {
-  return state === 'docked' ? 'floating' : state === 'floating' ? 'collapsed-icons' : 'docked';
-}
-
-/** Custom toolbar editing: add/remove/reorder tool ids. */
-export function editCustomToolbar(
-  toolbar: string[],
-  op: { add?: string; remove?: string; move?: { id: string; to: number } },
-): string[] {
-  let next = [...toolbar];
-  if (op.add && !next.includes(op.add)) next.push(op.add);
-  if (op.remove) next = next.filter((id) => id !== op.remove);
-  if (op.move) {
-    next = next.filter((id) => id !== op.move?.id);
-    next.splice(Math.max(0, Math.min(next.length, op.move.to)), 0, op.move.id);
-  }
-  return next;
-}
-
 /** Illustrator default shortcut set (tools + headline commands). */
 export const DEFAULT_SHORTCUTS: Record<string, string> = {
   'tool.selection': 'v',

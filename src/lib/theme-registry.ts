@@ -78,13 +78,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   color('Core', 'muted-foreground', 'Muted foreground', 'oklch(0.708 0 0)', 'oklch(0.556 0 0)'),
   color('Core', 'accent', 'Accent / hover', 'oklch(0.269 0 0)', 'oklch(0.97 0 0)'),
   color('Core', 'accent-foreground', 'Accent foreground', 'oklch(0.985 0 0)', 'oklch(0.205 0 0)'),
-  color(
-    'Core',
-    'destructive',
-    'Destructive',
-    'oklch(0.704 0.191 22.216)',
-    'oklch(0.577 0.245 27.325)',
-  ),
+  color('Core', 'destructive', 'Destructive', 'oklch(0.6 0.21 25)', 'oklch(0.577 0.245 27.325)'),
   color(
     'Core',
     'destructive-foreground',
@@ -1231,8 +1225,8 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'Shell',
     'statusbar-attention-foreground',
     'Attention segment foreground',
-    'var(--warning-foreground, var(--foreground))',
-    'var(--warning-foreground, var(--foreground))',
+    'oklch(0.205 0 0)',
+    'oklch(0.205 0 0)',
   ),
 
   // --- Highlight (appearance.highlightStyle) --------------------------------

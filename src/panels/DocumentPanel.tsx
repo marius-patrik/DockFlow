@@ -92,7 +92,6 @@ import {
   wirePageSetup,
   withPageMargins,
 } from '@/lib/document';
-import { loadDocumentMirror, saveDocumentMirror } from '@/lib/document-mirror';
 import {
   type CapturedFormatting,
   type DocumentStyle,
@@ -100,6 +99,7 @@ import {
   styleCatalogue,
   stylesInUse,
 } from '@/lib/document/styles';
+import { loadDocumentMirror, saveDocumentMirror } from '@/lib/document-mirror';
 import { nodePlainText, outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
 import type { TiptapNode } from '@/lib/document-types';
 import { useKeyCommand } from '@/lib/keybindings';

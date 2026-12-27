@@ -331,7 +331,8 @@ export function SimulationSection({
                 style={{
                   background: 'linear-gradient(to right, #2563eb, #22c55e, #eab308, #ef4444)',
                 }}
-                role="img" aria-label="von Mises contour legend"
+                role="img"
+                aria-label="von Mises contour legend"
               />
               <div>
                 von Mises 0 → {result.maxVonMisesMpa.toFixed(1)} MPa · safety factor min{' '}

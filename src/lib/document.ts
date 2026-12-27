@@ -1,5 +1,5 @@
-import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 import type { DocumentStyle } from '@/lib/document/styles';
+import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 import { useAppStore } from '@/store/app-store';
 import type { RouterInputs } from './trpc';
 

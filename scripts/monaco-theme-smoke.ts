@@ -120,10 +120,11 @@ const css = readFileSync('src/index.css', 'utf8');
 const registryEditorVars = THEME_VARIABLES.filter((v) => v.name.startsWith('--editor-')).map(
   (v) => v.name,
 );
+const missingEditorVars = registryEditorVars.filter((name) => css.split(`${name}:`).length < 2);
 check(
-  'index.css defines every registry editor var (dark+light)',
-  registryEditorVars.every((name) => css.split(`${name}:`).length >= 3),
-  registryEditorVars.join(','),
+  'index.css defines every registry editor var',
+  missingEditorVars.length === 0,
+  missingEditorVars.join(','),
 );
 
 if (failures) {

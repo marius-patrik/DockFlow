@@ -54,7 +54,7 @@ export function SettingsDialogs({
             autoFocus
             onKeyDown={(event) => {
               if (event.key === 'Enter') {
-                setTab('form');
+                onShowMatches();
                 setSearchOpen(false);
               }
             }}
@@ -71,7 +71,7 @@ export function SettingsDialogs({
             </Button>
             <Button
               onClick={() => {
-                setTab('form');
+                onShowMatches();
                 setSearchOpen(false);
               }}
             >

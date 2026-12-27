@@ -323,9 +323,10 @@ function ProtectionDialog({
           <p className="text-sm text-muted-foreground">No protection rule on this branch.</p>
         )}
         <div className="grid gap-2 text-sm">
-          <label className="flex items-center gap-2">
+          <label htmlFor="required-approving-reviews" className="flex items-center gap-2">
             Required approving reviews
             <Input
+              id="required-approving-reviews"
               type="number"
               min={0}
               max={6}

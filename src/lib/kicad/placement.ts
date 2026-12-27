@@ -364,7 +364,7 @@ export interface FootprintPosition {
   locked?: boolean | undefined;
 }
 
-/** Exact position edit (the Position dialog): any angle, side, lock flag. */
+/** Exact position edit (the Position dialog) — arbitrary angle, side, lock flag. */
 export function setFootprintPosition(
   board: Board,
   uuid: string,

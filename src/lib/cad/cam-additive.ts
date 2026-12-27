@@ -1059,5 +1059,3 @@ export function stockVerification(input: {
   }
   return report;
 }
-
-export { pointInPolygon };

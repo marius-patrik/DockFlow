@@ -76,14 +76,3 @@ export async function clearOfflineCache(): Promise<void> {
   await caches.delete(CACHE_NAME);
   saveOfflineIndex([]);
 }
-
-/** Playback source for a downloaded track, if present in the cache. */
-export async function offlineObjectUrl(
-  trackId: number,
-  quality: CachedDownload['quality'],
-): Promise<string | null> {
-  const cache = await caches.open(CACHE_NAME);
-  const response = await cache.match(offlineStreamUrl(trackId, quality));
-  if (!response) return null;
-  return URL.createObjectURL(await response.blob());
-}

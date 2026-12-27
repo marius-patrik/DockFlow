@@ -3007,3 +3007,42 @@ Older entries: `docs/maintenance-log-archive.md`.
   Fixed dock context-menu Labels writing the aliased
   `general.pinnedDockLabels` instead of `pinnedDockShowLabels`.
   STYLING-ENGINE 180 -> 182 done / 54 open.
+- 2026-12-27: Integration verify on c3b5e3c (`bun scripts/verify.ts
+  --quick`: 52 pass / 10 fail / 3 skip; unit + acceptance + coverage +
+  docs-drift pass, 37/40 smokes pass). Fixes on
+  `agent/integration-verify`: biome format (25 files), all 27 lint
+  errors + import organisation (incl. unreachable duplicate `lattice`
+  case in `defaultModifier` referencing undefined vars — merge
+  artefact), 19 dead knip exports removed (61 baseline, 0 fresh),
+  theme-drift paren-whitespace normalisation + registry destructive
+  aligned to live CSS (baseline 137→133), contrast audit alias dedupe
+  (exact-colour aliases of pinned pairs) + readable attention-segment
+  foreground on warning, stale hosts (shell-layout v8) and monaco-theme
+  smoke assertions, palette classes → theme vars (16→11) and
+  any-annotation comment false positives (4→0). Remaining verify
+  failures: typecheck OOM under parallel load, ratchets
+  (biomeIgnore 108/93, god-files, AGENTS 469/460).
+- 2026-12-27: Integration verify typecheck (heavy-gate +
+  GOMEMLIMIT=1536MiB avoids the OOM kill): 174 errors on c3b5e3c,
+  39 of them missing-name (TS2304/2552) runtime ReferenceErrors —
+  restored `MenuState`, `ChangeKind`/`STAGE_VERB`,
+  `WS_CONTROL_PREFIX` (values from git history) and missing imports
+  in ShellEditPanel/DiagramVisualEditor/Inspector/to-rf-nodes/
+  layout/thread-detail, fixed EffectsPanel `envelope` alias and
+  FlowPanel `newKey`. Remaining ~135 type errors are pre-existing
+  (sheet-formula-parser Node shadow 16, github payloads, music
+  views, tests) and need their own slices.
+- 2026-12-27 integration verify 2: merged `agent/integration-verify`
+  onto current main (conflicts: changelog union; music/thread-detail/
+  BoardEditor kept main's newer split/refactor, format-only other side).
+  `verify --quick`: 61 pass / 8 fail. Fixed: whats-new syntax error
+  (missing title key, broke typecheck + 2 unit errors), dangerous-setting
+  test list (+general.notifyError), biome format (14 files) + all lint
+  errors (duplicate MenuState, duplicate shortcutConflicts import aliased
+  to engine version, array-index keys, MusicPanel hook-in-loop extracted
+  to MusicCommandBinding, exhaustive-deps), 29 knip dead exports removed/
+  unexported, runtime missing-name type errors (ALL_FIELDS import path,
+  useSetting/Search/Check imports, SettingsDialogs setTab -> onShowMatches).
+  Remaining: typecheck ~210 pre-existing errors (strict slice territory),
+  ratchets (biomeIgnore/palette/god-files/agentsMdLines over baseline),
+  coverage + document smoke timed out under parallel load.

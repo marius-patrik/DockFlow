@@ -30,8 +30,6 @@ export const TAB_STOP_ALIGNMENTS: TabStopAlignment[] = [
   'bar',
 ];
 export const TAB_LEADERS: TabLeader[] = ['none', 'dots', 'dashes', 'underline'];
-/** Word's default tab interval (0.5 inch). */
-export const DEFAULT_TAB_INTERVAL_CM = 1.27;
 /** Preset tab-stop positions offered in the Paragraph submenu (cm). */
 export const TAB_STOP_PRESETS_CM = [1.27, 2.54, 5.08, 7.62, 10.16, 12.7, 15.24] as const;
 
@@ -249,10 +247,6 @@ export function normalizeParagraphFormat(
     allowLatinWrap: boolOrNull(attrs?.allowLatinWrap),
     tabStops: normalizeTabStops(attrs?.tabStops),
   };
-}
-
-export function hasParagraphFormat(format: ParagraphFormat): boolean {
-  return Object.values(format).some((value) => value !== null && value !== 0);
 }
 
 /** Inline CSS for the editor rendering of a paragraph format. */

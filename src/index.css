@@ -748,7 +748,7 @@ svg.lucide.size-12,
   --statusbar-remote-background: var(--primary);
   --statusbar-remote-foreground: var(--primary-foreground);
   --statusbar-attention-background: var(--warning);
-  --statusbar-attention-foreground: var(--warning-foreground, var(--foreground));
+  --statusbar-attention-foreground: oklch(0.205 0 0);
   --omnibar-width-header: 24rem;
   --omnibar-width-statusbar: 18rem;
   --omnibar-min-width: 0px;

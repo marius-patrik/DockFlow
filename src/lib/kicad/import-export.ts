@@ -14,7 +14,6 @@ export {
   importEagleLibrary,
   importEagleSchematic,
   parseEagleRot,
-  parseXml,
 } from './eagle-import';
 
 export interface ConversionReport {

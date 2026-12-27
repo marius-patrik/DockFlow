@@ -90,10 +90,6 @@ export function effectiveReducedMotion(prefs: AccessibilityPrefs, osPrefersReduc
   return prefs.reducedMotion === 'on' || (prefs.reducedMotion === 'system' && osPrefersReduced);
 }
 
-/** Cursor diameter in px for painting cursors at each size option. */
-export const cursorDiameterPx = (size: AccessibilityPrefs['cursorSize']) =>
-  size === 'extra-large' ? 48 : size === 'large' ? 32 : 16;
-
 /* ---------------- keyboard catalogue ---------------- */
 
 export interface KeyboardCommand {
@@ -1055,7 +1051,6 @@ export const FORMAT_REGISTRY: FormatEntry[] = [
   ),
 ];
 
-export const formatById = (id: string) => FORMAT_REGISTRY.find((f) => f.id === id) ?? null;
 export function formatByExtension(ext: string): FormatEntry | null {
   const e = ext.toLowerCase().replace(/^\./, '');
   return FORMAT_REGISTRY.find((f) => f.extensions.includes(e)) ?? null;

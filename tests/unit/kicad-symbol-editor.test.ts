@@ -52,7 +52,9 @@ describe('kicad symbol editor', () => {
     const resolved = resolveSymbol(child, [parent, child]);
     expect(resolved.pins).toHaveLength(4);
     expect(resolved.description).toBe('child');
-    expect(libraryTree([parent, child])[0]?.symbols.find((s) => s.name === 'CHILD')?.derived).toBe(true);
+    expect(libraryTree([parent, child])[0]?.symbols.find((s) => s.name === 'CHILD')?.derived).toBe(
+      true,
+    );
   });
 
   test('pin table TSV round-trip bulk edit, create, delete', () => {
@@ -85,7 +87,7 @@ describe('kicad symbol editor', () => {
 
   test('checker flags duplicates and KLC gaps with severities', () => {
     const symbol = createSymbol({ name: 'BAD', pinCount: 2 });
-    symbol.pins[1] = { ...(symbol.pins[1] as object), number: '1' } as typeof symbol.pins[1];
+    symbol.pins[1] = { ...(symbol.pins[1] as object), number: '1' } as (typeof symbol.pins)[1];
     const issues = checkSymbol(symbol);
     expect(issues.some((i) => i.rule === 'pin-duplicate' && i.severity === 'error')).toBe(true);
     expect(issues.some((i) => i.rule === 'description' && i.severity === 'warning')).toBe(true);
