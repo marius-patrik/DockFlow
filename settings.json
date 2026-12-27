@@ -484,23 +484,96 @@
             {
               "label": "Right",
               "value": "right"
+            },
+            {
+              "label": "Top",
+              "value": "top"
             }
           ]
         },
         {
+          "key": "general.pinnedDockAlign",
+          "label": "Dock alignment",
+          "description": "Where the floating dock sits along its edge: start, centre or end (macOS Dock / Windows taskbar alignment).",
+          "type": "select",
+          "default": "center",
+          "options": [
+            {
+              "label": "Start",
+              "value": "start"
+            },
+            {
+              "label": "Centre",
+              "value": "center"
+            },
+            {
+              "label": "End",
+              "value": "end"
+            }
+          ]
+        },
+        {
+          "key": "general.pinnedDockOffset",
+          "label": "Dock edge offset",
+          "description": "Distance in pixels from the window edge to the floating dock. The dock floats over the main area like the macOS Dock; it does not stack on top of the status bar height.",
+          "type": "number",
+          "default": 4,
+          "min": 0,
+          "max": 64,
+          "step": 1
+        },
+        {
           "key": "general.pinnedDockSize",
           "label": "Dock icon size",
-          "description": "Pinned app button size in the dock, in pixels.",
+          "description": "Pinned app button size in the dock, in pixels (macOS Dock size slider range).",
           "type": "number",
           "default": 44,
-          "min": 28,
-          "max": 64,
+          "min": 16,
+          "max": 128,
           "step": 2
         },
         {
           "key": "general.pinnedDockMagnification",
           "label": "Dock magnification",
           "description": "Floating dock icons grow as the pointer approaches, macOS-style.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.pinnedDockMagnificationScale",
+          "label": "Dock magnification scale",
+          "description": "How large the icon under the pointer grows, as a multiple of the dock icon size (macOS magnification slider).",
+          "type": "number",
+          "default": 1.55,
+          "min": 1,
+          "max": 2.5,
+          "step": 0.05
+        },
+        {
+          "key": "general.pinnedDockAutoHide",
+          "label": "Dock auto-hide",
+          "description": "Slide the floating dock off its edge until the pointer reaches that edge or it gains keyboard focus (macOS / Windows auto-hide).",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.pinnedDockShowLabels",
+          "label": "Dock labels",
+          "description": "Show app names next to dock icons instead of icons only (Windows taskbar-style).",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.pinnedDockRunningIndicator",
+          "label": "Dock running indicator",
+          "description": "Show a dot under dock icons whose panel is open (macOS show-indicators).",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.pinnedDockShowSettings",
+          "label": "Dock settings button",
+          "description": "Show the separator and Settings button at the end of the floating dock.",
           "type": "boolean",
           "default": true
         },
@@ -1295,6 +1368,17 @@
           "type": "textarea",
           "default": "",
           "placeholder": "You are a helpful assistant…"
+        },
+        {
+          "key": "chat.composerLayout",
+          "label": "Composer layout",
+          "description": "Stacked puts attachments and tools under the text; inline is a single-row pill with attach, text and send on one line.",
+          "type": "select",
+          "default": "stacked",
+          "options": [
+            { "label": "Stacked", "value": "stacked" },
+            { "label": "Inline pill", "value": "inline" }
+          ]
         },
         {
           "key": "chat.temperature",

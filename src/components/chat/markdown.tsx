@@ -385,5 +385,5 @@ export function Markdown({ text, streaming = false }: { text: string; streaming?
     );
   }
 
-  return <div className="flex min-w-0 flex-col gap-2.5 text-sm break-words">{blocks}</div>;
+  return <div className="flex min-w-0 flex-col gap-2.5 break-words">{blocks}</div>;
 }

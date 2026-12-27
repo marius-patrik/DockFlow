@@ -140,6 +140,14 @@
     },
     "general.pinnedPlacement": "dock-floating",
     "general.pinnedDockPosition": "bottom",
-    "general.pinnedDockMagnification": true
+    "general.pinnedDockAlign": "center",
+    "general.pinnedDockOffset": 5,
+    "general.pinnedDockSize": 48,
+    "general.pinnedDockMagnification": true,
+    "general.pinnedDockMagnificationScale": 1.6,
+    "general.pinnedDockAutoHide": false,
+    "general.pinnedDockLabels": false,
+    "general.pinnedDockRunningIndicator": true,
+    "general.pinnedDockShowSettings": true
   }
 }

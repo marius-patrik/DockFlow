@@ -19,7 +19,8 @@ export type PinnedPlacement =
   | 'activity-bar-bottom'
   | 'hidden'
   | 'dock-floating';
-export type PinnedDockPosition = 'bottom' | 'left' | 'right';
+export type PinnedDockPosition = 'bottom' | 'left' | 'right' | 'top';
+export type PinnedDockAlign = 'start' | 'center' | 'end';
 export type PinnedActivityBarSide = 'left' | 'right';
 
 export const PINNED_PLACEMENTS: { value: PinnedPlacement; label: string }[] = [
@@ -50,7 +51,11 @@ export function normalizePinnedPlacement(value: unknown): PinnedPlacement {
 }
 
 export function isPinnedDockPosition(value: unknown): value is PinnedDockPosition {
-  return value === 'bottom' || value === 'left' || value === 'right';
+  return value === 'bottom' || value === 'left' || value === 'right' || value === 'top';
+}
+
+export function isPinnedDockAlign(value: unknown): value is PinnedDockAlign {
+  return value === 'start' || value === 'center' || value === 'end';
 }
 
 export function isPinnedActivityBarSide(value: unknown): value is PinnedActivityBarSide {

@@ -564,7 +564,8 @@ export function ChatPanel() {
         type="button"
         {...ctxAttrs('chat-conversation', { id: String(conversation.id), label: title })}
         onClick={() => select(conversation)}
-        className={`flex h-7 w-full items-center gap-2 rounded-md px-2 text-left text-sm hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
+        data-chat-row
+        className={`flex w-full items-center gap-2 px-2 text-left hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
           selectedId === conversation.id
             ? 'bg-(--shell-accent) font-medium text-(--shell-accent-foreground)'
             : ''
@@ -596,8 +597,9 @@ export function ChatPanel() {
       {sidebarOpen ? (
         <>
           <aside
-            className="flex shrink-0 flex-col bg-(--shell-background) text-(--shell-foreground)"
-            style={{ width: sidebarWidth }}
+            data-chat-sidebar
+            className="flex shrink-0 flex-col text-(--shell-foreground)"
+            style={sidebarWidth === 240 ? undefined : { width: sidebarWidth }}
           >
             <div className="flex shrink-0 flex-col gap-1.5 p-2 pb-1">
               <div className="flex items-center gap-1">
@@ -751,7 +753,8 @@ export function ChatPanel() {
             className="w-1 shrink-0 cursor-col-resize touch-none hover:bg-(--shell-accent)"
             onPointerDown={(event) => {
               const startX = event.clientX;
-              const startWidth = sidebarWidth;
+              const startWidth =
+                event.currentTarget.previousElementSibling?.clientWidth ?? sidebarWidth;
               const move = (moveEvent: PointerEvent) => {
                 const next = Math.min(420, Math.max(180, startWidth + moveEvent.clientX - startX));
                 setSidebarWidth(next);

@@ -38,6 +38,8 @@ export function AppSidebar() {
     pinnedPlacement === 'activity-bar-bottom'
       ? 'var(--activitybar-horizontal-height, 35px)'
       : '0px';
+  const sidebarHidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'sidebar'));
+  const shellEditMode = useAppStore((state) => state.shellEditMode);
   const titlebarHidden = useAppStore((state) => isShellRegionHidden(state.shellLayout, 'titlebar'));
   const statusbarHidden = useAppStore((state) =>
     isShellRegionHidden(state.shellLayout, 'statusbar'),
@@ -62,6 +64,10 @@ export function AppSidebar() {
     if (target.closest('button, a, input, [role="menuitem"], [data-slot="sidebar-rail"]')) return;
     setOpen(true);
   };
+
+  // hiddenRegions: sidebar renders nothing outside layout edit mode
+  // (elements stay placed; unhide in the layout editor to restore).
+  if (sidebarHidden && !shellEditMode) return null;
 
   return (
     <Sidebar

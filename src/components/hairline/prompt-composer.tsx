@@ -44,6 +44,8 @@ export interface PromptComposerProps
   attachments?: React.ReactNode;
   /** Controls at the bottom left, e.g. a mode switcher. */
   toolbar?: React.ReactNode;
+  /** Attach button glyph (default paperclip). */
+  attachIcon?: React.ReactNode;
   maxLength?: number;
   /** Allow sending with no text, e.g. when files are attached. */
   allowEmpty?: boolean;
@@ -121,6 +123,7 @@ export function PromptComposer({
   accept,
   attachments,
   toolbar,
+  attachIcon,
   maxLength,
   allowEmpty = false,
   autoFocus,
@@ -319,7 +322,7 @@ export function PromptComposer({
               onClick={() => fileRef.current?.click()}
               className={`cursor-pointer disabled:cursor-default flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-40 ${FOCUS}`}
             >
-              <Paperclip className="size-4" />
+              {attachIcon ?? <Paperclip className="size-4" />}
             </button>
             <input
               ref={fileRef}

@@ -573,6 +573,20 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 ## Maintenance log
 
+- 2026-12-27: ChatGPT profile exact-match rebuild (plan
+  `docs/plans/chatgpt-profile.md`): exact dark/light surfaces
+  (#212121/#171717/#2f2f2f, light #fff/#f9f9f9), 260px conversations
+  sidebar as the one sidebar (shell sidebar + status bar hidden
+  regions — `hiddenRegions` now honoured for sidebar in AppSidebar),
+  768px column, 16px/1.75 messages, 24px user bubble, 28px inline
+  composer pill (`chat.composerLayout` general setting, theme-managed
+  with `general.startPanel`), Chat theme-var group in theme.ts +
+  index.css defaults via `data-chat-*` hooks. Headless geometry/
+  colour verified (sidebar 260 #171717, composer 768x62 r28 #2f2f2f,
+  row 36/14/r10). Remaining deltas: titlebar+tabbar double header,
+  account name in titlebar, model picker in composer, sidebar
+  header/search/gateway footer content.
+
 - 2026-12-27: settings cleanup (plan above): Layout section split from
   General, misnamed keys renamed with aliases, start-panel/sidebar
   labels current, grouped Settings nav + modified dots/counts +
@@ -1077,3 +1091,16 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   chain destructive/warning/success; registered in `lib/theme.ts`), dot
   painted inside the 24px hit area at exact size+gap pitch. Sidebar
   toggle uses shell accent + pressed state. No profile special cases.
+- 2026-12-27 Dock customisable + styling engine inventory (Patrik:
+  dock as customisable as target systems and more, floating too
+  high): `docs/STYLING-ENGINE.md` = interface inventory (Dockflow/
+  macOS/Windows/VS Code/Claude/ChatGPT anatomy + dock/taskbar/
+  activity-bar parameter comparison) then shared styling-engine
+  checklist (92 checked / 137 open, checked = named existing
+  parameter). Dock: position incl. top, align, edge offset from
+  window edge only (was statusbar height + gap, floated a bar too
+  high), size 16-128, magnification scale, auto-hide, labels,
+  running-indicator + settings toggles (`general.pinnedDock*`,
+  theme-managed), `--dock-*` material vars registered in theme
+  editor, right-click Dock submenu, macOS profile pins behaviour +
+  material as data. No profile special cases.

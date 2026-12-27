@@ -11,9 +11,11 @@ import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { openPanel, PANEL_IDS, type PanelId, panelTitle, prefetchPanel } from '@/lib/layout';
 import {
   isPinnedActivityBarSide,
+  isPinnedDockAlign,
   isPinnedDockPosition,
   normalizePinnedPlacement,
   PINNED_PLACEMENTS,
+  type PinnedDockAlign,
   type PinnedDockPosition,
   type PinnedPlacement,
 } from '@/lib/pinned-placement';
@@ -71,6 +73,7 @@ export function setPinnedPanels(next: string[]) {
 export function usePinnedContextActions() {
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
   const placement = usePinnedPlacement();
+  const dock = useDockSettings();
   useContextActions(['sidebar-panel', 'pinned-app'], (target) => {
     const id = target.payload['panel-id'] as PanelId | undefined;
     if (!id || !(PANEL_IDS as readonly string[]).includes(id)) return null;
@@ -108,6 +111,51 @@ export function usePinnedContextActions() {
           onSelect: () => updateSettingsValues({ 'general.pinnedPlacement': option.value }),
         })),
       },
+      ...(placement === 'dock-floating'
+        ? [
+            {
+              id: 'pinned.dock',
+              label: 'Dock',
+              submenu: [
+                ...(['bottom', 'left', 'right', 'top'] as PinnedDockPosition[]).map((position) => ({
+                  id: `pinned.dock.position.${position}`,
+                  label: `Position: ${position}`,
+                  checked: dock.position === position,
+                  onSelect: () => updateSettingsValues({ 'general.pinnedDockPosition': position }),
+                })),
+                ...(['start', 'center', 'end'] as PinnedDockAlign[]).map((align) => ({
+                  id: `pinned.dock.align.${align}`,
+                  label: `Align: ${align}`,
+                  checked: dock.align === align,
+                  onSelect: () => updateSettingsValues({ 'general.pinnedDockAlign': align }),
+                })),
+                {
+                  id: 'pinned.dock.auto-hide',
+                  label: 'Auto-hide',
+                  checked: dock.autoHide,
+                  onSelect: () =>
+                    updateSettingsValues({ 'general.pinnedDockAutoHide': !dock.autoHide }),
+                },
+                {
+                  id: 'pinned.dock.magnification',
+                  label: 'Magnification',
+                  checked: dock.magnification,
+                  onSelect: () =>
+                    updateSettingsValues({
+                      'general.pinnedDockMagnification': !dock.magnification,
+                    }),
+                },
+                {
+                  id: 'pinned.dock.labels',
+                  label: 'Labels',
+                  checked: dock.dockLabels,
+                  onSelect: () =>
+                    updateSettingsValues({ 'general.pinnedDockLabels': !dock.dockLabels }),
+                },
+              ],
+            },
+          ]
+        : []),
       {
         id: 'pinned.unpin',
         label: 'Unpin',
@@ -160,6 +208,9 @@ interface PinnedAppButtonProps {
   buttonSize: number | string;
   tooltipSide: 'top' | 'right' | 'bottom' | 'left';
   label?: boolean;
+  showIndicator?: boolean;
+  buttonRadius?: string;
+  hoverClassName?: string;
   scale?: number;
   transformOrigin?: string;
   dragging?: boolean;
@@ -175,6 +226,9 @@ function PinnedAppButton({
   buttonSize,
   tooltipSide,
   label,
+  showIndicator = true,
+  buttonRadius,
+  hoverClassName = 'hover:bg-accent hover:text-accent-foreground',
   scale = 1,
   transformOrigin,
   dragging,
@@ -193,7 +247,7 @@ function PinnedAppButton({
         onClick={() => openPanel(id)}
         onMouseEnter={() => prefetchPanel(id)}
         onFocus={() => prefetchPanel(id)}
-        className={`relative flex shrink-0 items-center justify-center gap-1.5 rounded-(--radius) text-shell-foreground transition-[background-color,color,transform] duration-100 hover:bg-accent hover:text-accent-foreground ${
+        className={`relative flex shrink-0 items-center justify-center gap-1.5 rounded-(--radius) text-shell-foreground transition-[background-color,color,transform] duration-100 ${hoverClassName} ${
           label ? 'px-2' : ''
         } ${dragging ? 'opacity-40' : ''}`}
         style={
@@ -201,6 +255,7 @@ function PinnedAppButton({
             width: label ? undefined : buttonSize,
             height: buttonSize,
             minWidth: buttonSize,
+            borderRadius: buttonRadius,
             transform: scale !== 1 ? `scale(${scale})` : undefined,
             transformOrigin,
           } as CSSProperties
@@ -215,8 +270,15 @@ function PinnedAppButton({
           >
             {badge}
           </span>
-        ) : open ? (
-          <span className="absolute bottom-0.5 left-1/2 size-1 -translate-x-1/2 rounded-full bg-primary" />
+        ) : open && showIndicator ? (
+          <span
+            className="absolute bottom-0.5 left-1/2 -translate-x-1/2 rounded-full"
+            style={{
+              width: 'var(--dock-indicator-size, 4px)',
+              height: 'var(--dock-indicator-size, 4px)',
+              background: 'var(--dock-indicator-background, var(--primary))',
+            }}
+          />
         ) : null}
       </button>
     </Tip>
@@ -335,27 +397,89 @@ export function PinnedActivityBar() {
 
 function useDockSettings() {
   const positionSetting = useSetting<string>('general.pinnedDockPosition');
+  const alignSetting = useSetting<string>('general.pinnedDockAlign');
+  const offsetSetting = useSetting<number>('general.pinnedDockOffset');
   const sizeSetting = useSetting<number>('general.pinnedDockSize');
   const magnification = useSetting<boolean>('general.pinnedDockMagnification');
+  const magnificationScale = useSetting<number>('general.pinnedDockMagnificationScale');
+  const autoHide = useSetting<boolean>('general.pinnedDockAutoHide');
+  const dockLabels = useSetting<boolean>('general.pinnedDockShowLabels');
+  const runningIndicator = useSetting<boolean>('general.pinnedDockRunningIndicator');
+  const showSettings = useSetting<boolean>('general.pinnedDockShowSettings');
   const labels = useSetting<boolean>('general.activityBarLabels');
   return {
     position: (isPinnedDockPosition(positionSetting)
       ? positionSetting
       : 'bottom') as PinnedDockPosition,
-    size: typeof sizeSetting === 'number' ? Math.min(64, Math.max(28, sizeSetting)) : 44,
+    align: (isPinnedDockAlign(alignSetting) ? alignSetting : 'center') as PinnedDockAlign,
+    offset: typeof offsetSetting === 'number' ? Math.min(64, Math.max(0, offsetSetting)) : 4,
+    size: typeof sizeSetting === 'number' ? Math.min(128, Math.max(16, sizeSetting)) : 44,
     magnification: magnification !== false,
+    magnificationScale:
+      typeof magnificationScale === 'number'
+        ? Math.min(2.5, Math.max(1, magnificationScale))
+        : 1.55,
+    autoHide: autoHide === true,
+    dockLabels: dockLabels === true,
+    runningIndicator: runningIndicator !== false,
+    showSettings: showSettings !== false,
     labels: labels === true,
   };
 }
 
-/** macOS-style floating dock overlay. */
+/** Dock placement geometry: edge offset, alignment, auto-hide slide. */
+function dockGeometry(
+  position: PinnedDockPosition,
+  align: PinnedDockAlign,
+  offset: number,
+  hidden: boolean,
+) {
+  const horizontal = position === 'bottom' || position === 'top';
+  const alignClass = horizontal
+    ? { start: 'left-0', center: 'left-1/2 -translate-x-1/2', end: 'right-0' }[align]
+    : { start: 'top-0', center: 'top-1/2 -translate-y-1/2', end: 'bottom-0' }[align];
+  const edgeStyle: CSSProperties = { [position]: offset };
+  const marginKey = horizontal
+    ? align === 'start'
+      ? 'marginLeft'
+      : 'marginRight'
+    : align === 'start'
+      ? 'marginTop'
+      : 'marginBottom';
+  const alignStyle: CSSProperties = align === 'center' ? {} : { [marginKey]: offset };
+  const hideAxis = horizontal ? 'translateY' : 'translateX';
+  const hideSign = position === 'bottom' || position === 'right' ? 1 : -1;
+  const hideTransform = hidden
+    ? `${hideAxis}(calc(${hideSign * 100}% + ${hideSign * (offset - 2)}px))`
+    : undefined;
+  const tooltipSide = { bottom: 'top', top: 'bottom', left: 'right', right: 'left' }[position] as
+    | 'top'
+    | 'right'
+    | 'bottom'
+    | 'left';
+  const origin = `${position} center`;
+  return { alignClass, edgeStyle, alignStyle, hideTransform, tooltipSide, origin };
+}
+
+/**
+ * Floating dock overlay. Behaviour is general.pinnedDock* settings
+ * (position incl. top, align, edge offset, size, magnification +
+ * scale, auto-hide, labels, running indicator, settings button);
+ * the painted surface is --dock-* theme vars. The offset is from the
+ * window edge only: the dock floats over the main area like the
+ * macOS Dock and never stacks on the status bar height (that made
+ * it float a bar-height too high, worst when the bar is hidden).
+ * Auto-hide slides it off-edge, revealing on edge hover/focus.
+ */
 export function PinnedFloatingDock() {
-  const { position, size, magnification } = useDockSettings();
+  const dock = useDockSettings();
+  const { position, align, offset, size, magnification } = dock;
   const { activePanelId, panelIds, pinnedPanels, pinned, changedCount } = usePinnedApps();
   const drag = usePinnedDragReorder(pinnedPanels);
   const outline = useEditOutline();
   const [scales, setScales] = useState<Record<string, number>>({});
-  const horizontal = position === 'bottom';
+  const [revealed, setRevealed] = useState(false);
+  const horizontal = position === 'bottom' || position === 'top';
 
   const onMouseMove = (event: React.MouseEvent<HTMLElement>) => {
     if (!magnification) return;
@@ -365,29 +489,41 @@ export function PinnedFloatingDock() {
       const centre = horizontal ? rect.left + rect.width / 2 : rect.top + rect.height / 2;
       const distance = Math.abs((horizontal ? event.clientX : event.clientY) - centre);
       const falloff = Math.max(0, 1 - distance / (size * 2.2));
-      next[child.dataset.ctxPanelId ?? ''] = 1 + falloff * 0.55;
+      next[child.dataset.ctxPanelId ?? ''] = 1 + falloff * (dock.magnificationScale - 1);
     }
     setScales(next);
   };
 
-  const positionClass =
-    position === 'bottom'
-      ? 'bottom-[calc(var(--statusbar-height-px)+var(--main-gap))] left-1/2 -translate-x-1/2 flex-row'
-      : position === 'left'
-        ? 'top-1/2 left-[calc(var(--main-gap)/2)] -translate-y-1/2 flex-col'
-        : 'top-1/2 right-[calc(var(--main-gap)/2)] -translate-y-1/2 flex-col';
-  const tooltipSide = position === 'bottom' ? 'top' : position === 'left' ? 'right' : 'left';
-  const origin =
-    position === 'bottom' ? 'bottom center' : position === 'left' ? 'left center' : 'right center';
-
+  const geo = dockGeometry(position, align, offset, dock.autoHide && !revealed);
   return (
     <nav
       aria-label="Pinned apps dock"
       data-pinned-surface="dock-floating"
       data-shell-element="pinned-list"
+      data-dock-position={position}
+      data-dock-align={align}
       onMouseMove={onMouseMove}
-      onMouseLeave={() => setScales({})}
-      className={`fixed z-40 flex items-end gap-(--shell-spacing) rounded-2xl border border-border bg-popover/80 p-(--shell-spacing) text-popover-foreground shadow-xl backdrop-blur-md ${positionClass} ${outline}`}
+      onMouseEnter={() => setRevealed(true)}
+      onMouseLeave={() => {
+        setScales({});
+        setRevealed(false);
+      }}
+      onFocus={() => setRevealed(true)}
+      onBlur={() => setRevealed(false)}
+      className={`fixed z-40 flex items-end border backdrop-blur-(--dock-blur) transition-transform duration-(--motion-duration-base) ${horizontal ? 'flex-row' : 'flex-col'} ${geo.alignClass} ${outline}`}
+      style={{
+        ...geo.edgeStyle,
+        ...geo.alignStyle,
+        gap: 'var(--dock-gap)',
+        padding: 'var(--dock-padding)',
+        borderRadius: 'var(--dock-radius)',
+        borderWidth: 'var(--dock-border-width)',
+        borderColor: 'var(--dock-border)',
+        background: 'var(--dock-background)',
+        color: 'var(--dock-foreground)',
+        boxShadow: 'var(--dock-shadow)',
+        transform: geo.hideTransform,
+      }}
     >
       {pinned.map((id) => (
         <PinnedAppButton
@@ -398,24 +534,33 @@ export function PinnedFloatingDock() {
           badge={id === 'git' ? changedCount : 0}
           iconSize={Math.round(size * 0.55)}
           buttonSize={size}
-          tooltipSide={tooltipSide}
+          tooltipSide={geo.tooltipSide}
+          label={dock.dockLabels}
+          showIndicator={dock.runningIndicator}
+          buttonRadius="var(--dock-button-radius)"
+          hoverClassName="hover:bg-(--dock-button-hover-background)"
           scale={scales[id] ?? 1}
-          transformOrigin={origin}
+          transformOrigin={geo.origin}
           dragging={drag.dragId === id}
           dragProps={drag.propsFor(id)}
         />
       ))}
-      <div
-        className={`shrink-0 bg-border ${horizontal ? 'mx-0.5 h-8 w-px self-center' : 'my-0.5 h-px w-8 self-center'}`}
-      />
-      <ExtraButton
-        label="Settings"
-        tooltipSide={tooltipSide}
-        buttonSize={size}
-        onClick={() => openPanel('settings')}
-      >
-        <Settings size={Math.round(size * 0.55)} animateOnHover />
-      </ExtraButton>
+      {dock.showSettings ? (
+        <>
+          <div
+            className={`shrink-0 ${horizontal ? 'mx-0.5 h-8 w-px self-center' : 'my-0.5 h-px w-8 self-center'}`}
+            style={{ background: 'var(--dock-separator)' }}
+          />
+          <ExtraButton
+            label="Settings"
+            tooltipSide={geo.tooltipSide}
+            buttonSize={size}
+            onClick={() => openPanel('settings')}
+          >
+            <Settings size={Math.round(size * 0.55)} animateOnHover />
+          </ExtraButton>
+        </>
+      ) : null}
     </nav>
   );
 }

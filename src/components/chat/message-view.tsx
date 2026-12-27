@@ -396,7 +396,7 @@ function MessageViewInner({
     if (!text.trim()) return;
     rendered.push(
       isUser ? (
-        <p key={key} className="text-sm leading-relaxed break-words whitespace-pre-wrap">
+        <p key={key} className="break-words whitespace-pre-wrap">
           {text}
         </p>
       ) : streaming ? (
@@ -495,10 +495,11 @@ function MessageViewInner({
   if (isUser) {
     return (
       <div
+        data-chat-message
         className="group/message flex flex-col items-end gap-1"
         {...ctxAttrs('chat-message', { id: String(message.id), label: 'Message' })}
       >
-        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-primary/10 px-3.5 py-2.5 text-foreground dark:bg-primary/20">
+        <div data-chat-user-bubble className="text-foreground">
           <div className="flex flex-col gap-2">{rendered}</div>
         </div>
         {actions ? (
@@ -533,6 +534,7 @@ function MessageViewInner({
 
   return (
     <div
+      data-chat-message
       className="group/message flex min-w-0 flex-col gap-2"
       {...ctxAttrs('chat-message', { id: String(message.id), label: authorLabel ?? 'Message' })}
     >

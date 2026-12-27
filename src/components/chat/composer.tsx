@@ -1,5 +1,5 @@
 import type { FileUIPart } from 'ai';
-import { File as FileIcon } from 'lucide-react';
+import { File as FileIcon, Plus } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { X } from '@/components/AnimatedIcon';
 import { type ComposerStatus, PromptComposer } from '@/components/hairline/prompt-composer';
@@ -13,6 +13,7 @@ import {
 import type { ContextTargetType } from '@/lib/context-target';
 import { useOmnibarSubmitBridge } from '@/lib/omnibar';
 import { getToolbarFocus } from '@/lib/toolbar-focus';
+import { useSetting } from '@/lib/settings';
 import { useTRPCClient } from '@/lib/trpc';
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
@@ -226,6 +227,7 @@ export function ChatComposer({
   // The omnibar chat input submits through this composer (active view wins).
   useOmnibarSubmitBridge('chat', disabled ? null : onSubmit);
   const client = useTRPCClient();
+  const composerLayout = useSetting<string>('chat.composerLayout');
   const addChips = useContextBus((state) => state.addChips);
   const pendingMessage = useContextBus((state) => state.pendingMessage);
   const setPendingMessage = useContextBus((state) => state.setPendingMessage);
@@ -310,6 +312,8 @@ export function ChatComposer({
   };
   return (
     <div
+      data-chat-composer
+      data-chat-composer-layout={composerLayout === 'inline' ? 'inline' : 'stacked'}
       className="shrink-0 px-3 pt-1 pb-3"
       onPaste={(event) => {
         const files = [...event.clipboardData.files];
@@ -319,7 +323,7 @@ export function ChatComposer({
         }
       }}
     >
-      <div className="mx-auto w-full max-w-3xl">
+      <div data-chat-column className="mx-auto w-full">
         <ContextChips />
         {mentionFiles.length > 0 ? (
           <div className="mb-1.5 flex flex-col rounded-md border border-border bg-popover p-1 text-xs shadow">
@@ -345,6 +349,7 @@ export function ChatComposer({
           disabled={disabled}
           disabledReason={disabledReason}
           onFilesSelected={attachments?.addFiles}
+          attachIcon={composerLayout === 'inline' ? <Plus className="size-5" /> : undefined}
           attachments={
             attachments ? (
               <AttachmentChips
@@ -399,7 +404,9 @@ export function MessageScroll({
         stuck.current = element.scrollHeight - element.scrollTop - element.clientHeight < 80;
       }}
     >
-      <div className="mx-auto flex w-full max-w-3xl flex-col gap-5 px-4 py-4">{children}</div>
+      <div data-chat-column className="mx-auto flex w-full flex-col gap-5 px-4 py-4">
+        {children}
+      </div>
     </div>
   );
 }

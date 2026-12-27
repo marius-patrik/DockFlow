@@ -1,0 +1,614 @@
+# Styling engine — interface inventory + shared parameter checklist
+
+Patrik, 2026-12-27: the dock must be as customisable as in any target
+replicated system and more; build the complete list of how the
+interfaces are built, then from that a shared styling-engine checklist
+of every parameter that must exist.
+
+Rules that govern this document:
+
+- **No profile special cases.** Every look below is data (settings +
+  theme vars + profile layer JSON) over shared components. Anything a
+  replicated system can express that Dockflow cannot becomes a new
+  general parameter in Part 2, usable by all profiles.
+- **Parameters support all styling.** If a dimension, colour, radius,
+  font, icon, spacing, material or motion value is painted anywhere in
+  the shell, it is a named parameter (setting or `--var`) registered
+  in the theme editor / settings schema — never a hardcoded literal
+  in a component.
+- **One owner per junction** for spacing: card gap OR chrome padding,
+  never both (see AGENTS.md shell-spacing rule).
+- Checked boxes name the existing parameter. Unchecked boxes are the
+  build queue. Flip a box only when the parameter exists, is
+  registered (theme editor or settings.json), is consumed by the
+  shared component, and a profile or test exercises it.
+
+Current state at writing: 235 registered theme vars
+(`src/lib/theme.ts`), 103 settings (`settings.json`), 6 profiles
+(`profiles/{dockflow,macos,windows,vscode,claude,chatgpt}/`, each a
+folder of `profile/layout/color/ui-icons/file-icons/context-menu`
+JSON layers), shell-layout regions with hidden-region support,
+settings scoped per profile.
+
+---
+
+# Part 1 — How the interfaces are built
+
+## 1.0 Shared anatomy (every system below)
+
+All six interfaces decompose into the same primitives; only parameter
+values and region visibility differ. This is the argument for one
+styling engine:
+
+| Primitive | Instances |
+| --- | --- |
+| Window chrome | titlebar / menu bar / traffic lights / caption buttons |
+| Navigation rail | activity bar, dock, taskbar, sidebar pinned list |
+| Sidebar | file tree, chat list, explorer, secondary sidebar |
+| Tab strip | editor tabs, browser tabs, document tabs |
+| Content card | editor group, chat column, canvas, panel |
+| Bottom bar | status bar, taskbar, composer, panel (terminal) |
+| Command surface | omnibar / command centre / palette / search field |
+| Transient layers | menus, context menus, dialogs, popovers, tooltips, toasts |
+| Controls | buttons, inputs, toggles, sliders, segmented controls |
+| Text surfaces | editor, terminal, chat transcript, lists/trees |
+
+Each primitive is parameterised by the same axes: **geometry**
+(size, position, alignment, inset), **spacing** (padding, gap,
+pitch), **material** (background, translucency, blur, border,
+shadow), **shape** (radius, border width), **typography** (family,
+size, weight, tracking, transform), **iconography** (pack, size,
+stroke, colour mode), **states** (hover, active, focus, disabled,
+selected, dirty, badge), **motion** (duration, easing, entrance),
+**density** and **accessibility** (target size, contrast, reduced
+motion/transparency).
+
+## 1.1 Dockflow (native profile)
+
+- **Layout:** merged titlebar (menubar, omnibar, global toolbar,
+  window controls), main rounded inset card with Dockview groups,
+  sidebar either edge (expanded/collapsed rail), secondary panel +
+  secondary sidebar, status bar, pinned-apps surface in one of
+  sidebar / activity bar (side/top/bottom) / floating dock / hidden.
+- **Geometry:** one spacing token `--shell-spacing` (= `--main-gap`,
+  snapped even px, floor 4px); bar height = element height + 1×
+  spacing, elements flush to card edge; icon pitch = button + 1×.
+- **Material:** unified shell surface (`--shell-*`), main card
+  (`--main-*`), popover material for floating layers, backdrop blur
+  token `--overlay-blur`.
+- **Type:** `--font-sans` / `--font-mono`, integer type scale,
+  density scales element heights (never the spacing token).
+- **Icons:** Lucide Animated default pack + static pack, Simple Icons
+  file/product icons, per-panel/file mappings, custom SVG, tint
+  modes, size/stroke settings.
+- **Customisation exposed:** profile layer stack (layout / colour /
+  ui-icons / file-icons / context-menu), theme editor over all
+  registered vars, shell-layout edit mode (drag elements between
+  regions, hide regions), settings per profile, keybindings,
+  context-menu config, highlight/tab style enums.
+
+## 1.2 macOS (Sonoma/Sequoia/Tahoe)
+
+- **Layout:** menu bar top (Apple menu, app menus, status icons,
+  clock; translucent material, 24–28px), traffic lights top-left
+  (12px dots, 20px pitch), sidebar with vibrancy material and
+  source-list rows, toolbar merged into titlebar, content area,
+  floating Dock bottom/left/right (never top), no status bar.
+- **Dock:** floating rounded-rect material (translucent, blur ~24px,
+  hairline light border, radius ~16–20px at default size), icon size
+  slider 16–128px, magnification on/off + max size slider, position
+  bottom/left/right, auto-hide, running indicators on/off, animate
+  opening apps, minimise effect (genie/scale), minimise into app
+  icon, recent apps section, separator before Trash/Downloads
+  stacks, right-click menu (Options → Keep in Dock / Open at Login /
+  Show in Finder, Dock settings shortcut), drag reorder, drag off to
+  remove, badge counts, tooltip labels above icons, bounce on
+  attention.
+- **Material:** vibrancy (sidebar/menu/popover materials with
+  saturation boost), Liquid Glass (Tahoe: refractive edges,
+  specular highlight), accent colour system-wide, light/dark/auto,
+  reduce transparency / increase contrast accessibility switches.
+- **Type:** SF Pro, 13px UI default, semibold sidebar headers,
+  uppercase tracking on section labels in some apps.
+- **Customisation exposed:** Appearance (light/dark/auto, accent,
+  highlight colour), Dock & Menu Bar settings (size, magnification,
+  position, auto-hide, indicators, recents, menu bar items),
+  sidebar icon size, scroll bar behaviour, window tinting.
+
+## 1.3 Windows 11 (Fluent)
+
+- **Layout:** taskbar bottom (48px, acrylic/mica material, centred
+  Start/search/task-view/widgets/pinned/running icons, system tray
+  right with clock), titlebar with caption buttons right
+  (minimise/maximise/close, 46×32px, close hover red), snap layouts
+  on maximise hover, rounded window corners (8px), mica backdrop.
+- **Taskbar:** alignment centre/left, auto-hide, badges on/off,
+  flashing on attention, labels (never/always/when full — Win11
+  23H2+ uncombine), search box/icon/hidden, Task View / Widgets /
+  Copilot buttons on/off, system tray icon overflow, corner
+  overflow, multiple displays (show on all/main, buttons per
+  display), right-click → Taskbar settings, jump lists, thumbnail
+  previews on hover, running underline indicator (long = active,
+  short = running), drag reorder.
+- **Material:** Mica (window backdrop tinted by wallpaper), Acrylic
+  (transient surfaces, blur + noise + tint), reveal highlight on
+  hover, accent colour, light/dark/custom (separate app/system
+  mode), transparency effects toggle.
+- **Type:** Segoe UI Variable, 12–14px UI, semibold headers.
+- **Customisation exposed:** Personalisation → Colours (mode,
+  accent, transparency, titlebar accent), Taskbar (alignment,
+  behaviours, items, tray), Start layout, themes (.themepack),
+  snap settings, accessibility contrast themes.
+
+## 1.4 VS Code (Dark Modern)
+
+- **Layout:** title bar (command centre search, layout controls,
+  window controls; customisable), activity bar (left/right/top/
+  bottom/hidden, 48px, 24px Codicons, active 2px edge border,
+  badges), primary sidebar (300px default, view headers 11px
+  uppercase, sections Open Editors/Outline/Timeline), editor groups
+  with 35px tab bar (flat square tabs, active top border, dirty
+  dot, preview italic), panel bottom (terminal/problems/output),
+  secondary sidebar, status bar 22px (classic blue `#007acc` or
+  Dark Modern `#181818`, 12px), minimap, breadcrumbs.
+- **Material:** flat opaque surfaces, 1px borders `#2b2b2b`, no
+  blur/shadow except menus/popovers, focus border accent `#0078d4`.
+- **Type:** Segoe WPC/Segoe UI 13px UI, Consolas/Cascadia mono,
+  editor 14px.
+- **Customisation exposed:** workbench colour customisations
+  (~800 colour keys), token colours, icon themes (product + file),
+  `workbench.activityBar.location`, `window.titleBarStyle`,
+  `workbench.statusBar.visible`, layout controls, Customize Layout
+  menu, profiles (settings/keybindings/snippets/extensions per
+  profile), `window.zoomLevel`, density via font sizes, custom CSS
+  only via extensions. Full inventory: `docs/parity/vscode.md`.
+
+## 1.5 Claude (claude.ai / desktop)
+
+- **Layout:** left sidebar (new chat, search, recents list, account
+  footer; collapsible to icon rail), centred chat column
+  (~768px max), composer card bottom of column (rounded, border,
+  attach/model/tools inside), minimal top bar (model picker, share),
+  artifact side panel right.
+- **Material:** warm off-white / dark warm grey surfaces, subtle
+  borders, soft shadows on composer, serif display accents
+  (Tiempos-like) for headings, coral accent `#d97757`.
+- **Type:** sans UI ~15–16px, serif for assistant prose headings,
+  generous line height.
+- **Customisation exposed:** light/dark/system, accent (limited),
+  sidebar collapse, chat width is fixed; almost everything else is
+  brand-fixed — the profile must still express it as parameters.
+
+## 1.6 ChatGPT
+
+- **Layout:** left sidebar (new chat, search, library, GPTs,
+  recents grouped by date, account footer; collapsible), top bar
+  (model picker left, share/temporary right), centred column
+  (~768px), composer pill/card with attach/tools/voice/send inside,
+  user bubbles right-aligned grey, assistant prose full-width.
+- **Material:** neutral grey surfaces (`#212121` dark / white
+  light), sidebar slightly darker, hairline borders, large radii
+  (composer ~24–28px, bubbles ~20px), minimal shadow.
+- **Type:** Söhne-like sans 16px, 1.75 line height prose.
+- **Customisation exposed:** light/dark/system, accent colour
+  (newer), sidebar collapse, voice/personality settings; layout is
+  brand-fixed.
+
+## 1.7 Dock / taskbar / activity bar — parameter comparison
+
+The three navigation rails are one primitive with different
+parameter values. Every row must be a Dockflow parameter:
+
+| Parameter | macOS Dock | Win11 taskbar | VS Code activity bar | Dockflow |
+| --- | --- | --- | --- | --- |
+| Placement | bottom/left/right, floating | bottom (edge-flush) | left/right/top/bottom/hidden | sidebar/activity side/top/bottom/floating/hidden |
+| Top placement | no | no (registry only) | yes | **yes (dock + activity)** |
+| Alignment along edge | centre (fixed) | centre/left | start (fixed) | start/centre/end |
+| Edge offset | ~5px float | 0 flush | 0 flush | `general.pinnedDockOffset` |
+| Icon/button size | 16–128 slider | fixed 48 bar, small mode | 48 bar / 24 icon | dock 16–128, activity vars |
+| Magnification | on/off + max size | no | no | on/off + scale 1–2.5 |
+| Auto-hide | yes | yes | hide only | dock auto-hide; activity hidden placement |
+| Labels | tooltip only | never/always/full | tooltip only | labels toggle + tooltips |
+| Running indicator | dot on/off | underline long/short | active border + badge | dot toggle + badge + highlight style |
+| Badges | count | count/flash | count | count (git changes) |
+| Separator / sections | recents + Trash | tray section | account/settings bottom | separator + settings toggle |
+| Start/search in bar | no | Start + search box | command centre in titlebar | start button + omnibar in activity bar |
+| Material | translucent blur, hairline, radius | acrylic, top border | flat, 1px border | `--dock-*` / `--activitybar-*` vars |
+| Drag reorder | yes | yes | yes | yes, all surfaces |
+| Right-click options | position/hide/magnify | taskbar settings | hide/move views | Dock submenu (position/align/hide/magnify/labels) |
+| Minimize/open animation | genie/scale, bounce | thumbnail preview | none | motion tokens; bounce/preview in checklist |
+| Multi-display | per-display dock | per-display taskbar | n/a | n/a (single window) |
+
+
+---
+
+# Part 2 — Shared styling engine checklist
+
+## A. Token foundations
+
+- [x] Colour tokens are CSS vars registered in `src/lib/theme.ts`
+  (235 vars) and editable in the theme editor
+- [x] Every var has dark + light values
+- [x] Vars chain (`--dock-background: var(--popover)`) so palette
+  changes propagate
+- [x] Length vars carry min/max/step for editor sliders
+- [ ] Text vars (shadow, font stack, transform) get structured
+  editors instead of free text
+- [ ] Var registry is the single source: CSS defaults generated
+  from / checked against the registry in verify (no unregistered
+  `--*` consumed in shell CSS, no registered var unconsumed)
+- [ ] Token aliases/deprecation path for renamed vars in saved
+  profiles (migration map)
+- [ ] Contrast pairs declared per token pair; editor warns below
+  WCAG AA (see §K)
+- [ ] Colour format freedom: hex/oklch/lab/color-mix accepted
+  everywhere a colour var is consumed
+- [ ] Alpha is part of the colour value, never a separate opacity
+  hack in components
+
+## B. Layout regions & geometry
+
+- [x] Region visibility: titlebar/statusbar/sidebar hidden via
+  shell-layout `hiddenRegions`, edit mode still shows them
+- [x] Sidebar side left/right (`appearance.sidebarPosition`),
+  width, collapsed rail width (`--sidebar-width-icon`)
+- [x] Secondary panel on/off + location + toggle location
+- [x] Secondary sidebar on/off + side + width + toggle location
+- [x] Titlebar/statusbar placement full vs inset
+- [x] Main card inset (`--main-inset`), radius (`--main-radius`),
+  corners enum (`appearance.mainCorners`)
+- [x] Floating window radius (`--floating-radius`) + corners enum
+- [x] Bar heights: `--chrome-titlebar-height`,
+  `--chrome-statusbar-height`, element heights per bar
+- [x] Pinned placement enum incl. hidden; activity bar side
+- [ ] Region resize handles with per-region min/max width vars
+- [ ] Sidebar header/footer heights as vars (header exists)
+- [ ] Panel (bottom) default height + min/max vars
+- [ ] Split sash width / hover width / colour vars
+- [ ] Window edge resize zone + snap distance (Tauri shell)
+- [ ] Zoom level setting scaling all geometry (VS Code
+  `window.zoomLevel` equivalent)
+- [ ] Per-region density override (compact sidebar, comfortable
+  content)
+
+## C. Spacing system
+
+- [x] Single token `--shell-spacing` = `--main-gap`, snapped even
+  px, 4px floor
+- [x] One owner per junction (gap OR padding, never both)
+- [x] Icon pitch = button + 1× spacing on every chrome surface
+- [x] Tab spacing documented multiple (`--tab-spacing` 1.5×)
+- [ ] Spacing scale tokens for panel interiors (4/8/12/16/24)
+  derived from the one token, used by all panels
+- [ ] List/tree row height + indent vars per density
+- [ ] Form control padding/gap vars
+- [ ] Verify gate: geometry probe asserting equal junction spacing
+  (headless measurement, all profiles)
+
+## D. Colour & material
+
+- [x] Core palette (26 vars: background…scrollbar)
+- [x] Shell palette (sidebar/shell/main/titlebar/statusbar)
+- [x] Accent colour setting + highlight colour var
+- [x] Overlay blur var; omnibar backdrop style/blur/colour/opacity
+- [x] Dock material vars (`--dock-background/border/blur/shadow`)
+- [x] Activity bar colours incl. inactive fg, active border, badge
+- [ ] Material presets as data: flat / acrylic / mica / vibrancy /
+  liquid-glass (blur + saturation + tint + noise + edge highlight
+  parameter bundle)
+- [ ] Backdrop saturation var alongside blur
+- [ ] Noise/grain overlay var for acrylic
+- [ ] Specular edge highlight var (Liquid Glass)
+- [ ] Window backdrop tint follows accent/wallpaper (mica)
+- [ ] Reduce-transparency switch collapsing all materials to opaque
+- [ ] Increase-contrast switch raising border/text contrast vars
+- [ ] Forced-colours (Windows HC) mapping
+
+## E. Typography
+
+- [x] `--font-sans`, `--font-mono` vars; UI font size setting
+- [x] Sidebar header size/weight/transform/letter-spacing vars
+- [x] Status bar font size var; chat font size/line height vars
+- [x] Editor/terminal font size settings
+- [ ] Type scale tokens (xs/sm/base/lg/xl/display) as vars
+- [ ] Font weight tokens (normal/medium/semibold/bold)
+- [ ] Line-height tokens per surface (UI, prose, code, list)
+- [ ] Letter-spacing tokens per role (header, label, body)
+- [ ] Serif/display font var (Claude profile headings)
+- [ ] Font feature settings var (ligatures, tabular numbers)
+- [ ] Per-surface font family override (sidebar, tabs, status bar)
+- [ ] Text truncation/fade width var for tab/list labels
+
+## F. Iconography
+
+- [x] UI icon packs (animated/static), file icon packs
+- [x] Per-panel + per-file icon mappings, custom SVG icons
+- [x] Icon size + stroke width settings; colour mode + tint
+- [x] Animate-icons toggle, reduced-motion respect
+- [x] Activity/dock icon size vars
+- [ ] Icon pack format documented + importable (VS Code product
+  icon theme / Codicons, Seti file icons)
+- [ ] Icon container shape var (squircle/circle/square, macOS
+  app-icon mask) for dock buttons
+- [ ] Icon shadow var (dock icons)
+- [ ] Badge position/size/font vars shared by all rails
+- [ ] Empty-state illustration size/opacity vars
+
+## G. Shape, border, shadow
+
+- [x] `--radius`, `--border-width`, `--ring-width` vars
+- [x] Per-surface radius: main, floating, tab, omnibar, chip,
+  dock, dock button, chat bubble/composer/row
+- [x] Shadow scale `--shadow-sm/md/lg`; dock + composer shadow vars
+- [x] Focus ring: one 2px `var(--ring)` everywhere
+- [ ] Radius scale tokens (sm/md/lg/xl/full) derived from `--radius`
+- [ ] Border style var (solid/dashed) per surface class
+- [ ] Menu/dialog/popover radius + shadow vars (currently shared)
+- [ ] Button/input radius vars independent of `--radius`
+- [ ] Concentric-radius rule encoded: inner radius = outer −
+  inset, computed not hand-set (omnibar pill, dock buttons)
+
+## H. Motion
+
+- [x] `--motion-*` duration/easing tokens only; motion setting
+  system/full/reduced/off; OS reduced-motion collapses durations
+- [x] Panel switches instant; colour/opacity/transform transitions
+- [ ] Entrance/exit animation per transient layer (menu, dialog,
+  toast, dock reveal) as token choice
+- [ ] Dock magnification easing + neighbour falloff curve vars
+- [ ] Dock bounce/attention animation + setting
+- [ ] Minimize effect choice (genie/scale/none) for floating
+  windows
+- [ ] Sidebar/panel slide duration var
+- [ ] Skeleton shimmer on/off + speed
+- [ ] Cursor blink rate/style vars (editor + terminal exist
+  partially via settings)
+
+## I. States & interaction styling
+
+- [x] Highlight style enum (active indication) consistent UI-wide
+  + highlight colour/fill/width/glow vars
+- [x] Tab style = shape only, separate from highlight
+- [x] Hover/active surfaces via shell-accent vars
+- [x] Disabled opacity var
+- [x] Selection colour var; editor/terminal selection vars
+- [ ] Pressed/active scale or darken amount var
+- [ ] Drag ghost opacity + drop indicator colour/width vars
+- [ ] Drop-target highlight style enum
+- [ ] Dirty indicator shape/colour vars (tab exists:
+  `--tab-dirty-indicator`)
+- [ ] Error/warning/info surface vars (core has the colours;
+  surfaces for banners/toasts missing)
+- [ ] Link colour + underline style vars
+- [ ] Scrollbar width/hover-width/thumb radius vars (colours exist)
+
+## J. Density & sizing
+
+- [x] Density enum scaling element heights, never spacing token
+- [x] Chrome element height with 24px target floor
+- [ ] Density per surface class (chrome, lists, forms, chat)
+- [ ] Minimum target size var enforced in verify geometry probe
+- [ ] Touch mode: larger targets + spacing multiplier
+
+## K. Accessibility parameters
+
+- [x] Focus ring token + global `:focus-visible`
+- [x] Reduced motion (setting + OS)
+- [ ] Contrast checker over registered colour pairs in theme
+  editor + verify report
+- [ ] Reduce transparency / increase contrast switches (§D)
+- [ ] Colour-blind safe accent presets
+- [ ] Font size floor + text scaling independent of zoom
+- [ ] Tooltip delay + enable settings (exist) + tooltip max width
+  var
+
+## L. Titlebar / menu bar / window controls
+
+- [x] Titlebar bg/fg/border/height/element-height/align vars
+- [x] Window controls style enum (macos/windows/none) +
+  `--window-control-*` colour/size/gap vars, functional actions
+- [x] Menubar as shell element; toolbar-actions element
+- [ ] Menu bar item padding/font vars
+- [ ] Traffic-light glyph colour/hover vars (foreground exists)
+- [ ] Caption button width/height vars (Windows 46×32)
+- [ ] Title text alignment/font vars (centre macOS, left Windows)
+- [ ] Layout-controls cluster styling vars (must match theme;
+  functional toggles)
+- [ ] Command-centre (centred omnibar) width/radius vars —
+  omnibar vars exist, width missing
+
+## M. Sidebar
+
+- [x] Sidebar palette (bg/fg/accent/border/ring), border width
+- [x] Header height/font/icon-display vars
+- [x] Section switcher (Explorer/Source Control/Repository/
+  Outline/Search) as general component
+- [ ] Sidebar material var separate from shell (vibrancy)
+- [ ] Tree row height/indent/guide-line vars
+- [ ] Section header height/transform vars shared with sidebar
+  header
+- [ ] Sidebar footer height + account control size vars
+- [ ] Collapsed rail button size var (derived from element height
+  today)
+
+## N. Navigation rail: dock / taskbar / activity bar
+
+- [x] Placement enum: sidebar, activity side/top/bottom,
+  floating dock, hidden — one component family, no taskbar/dock
+  special cases (dock-edge retired)
+- [x] Activity bar geometry/colours/badge/border/padding vars
+- [x] Horizontal bar height/icon vars, align start/centre, start
+  button, labels, omnibar-in-bar
+- [x] Dock position bottom/left/right/top
+  (`general.pinnedDockPosition`)
+- [x] Dock alignment start/centre/end (`general.pinnedDockAlign`)
+- [x] Dock edge offset (`general.pinnedDockOffset`, from window
+  edge only — never stacked on status bar height)
+- [x] Dock size 16–128 (`general.pinnedDockSize`)
+- [x] Dock magnification on/off + scale
+  (`general.pinnedDockMagnification[Scale]`)
+- [x] Dock auto-hide with edge reveal (`general.pinnedDockAutoHide`)
+- [x] Dock labels (`general.pinnedDockLabels`)
+- [x] Dock running indicator toggle + size/colour vars
+- [x] Dock separator + settings button toggle
+  (`general.pinnedDockShowSettings`)
+- [x] Dock material vars: background/foreground/border/width/
+  radius/padding/gap/blur/shadow/button-radius/hover/separator
+- [x] Dock right-click submenu: position/align/auto-hide/
+  magnification/labels
+- [x] Drag reorder + context actions on every rail surface
+- [ ] Dock recent/open-apps section + separator placement options
+- [ ] Dock minimise-into-icon + open-app bounce (§H)
+- [ ] Taskbar thumbnail previews / jump lists on hover
+- [ ] Taskbar labels mode never/always/when-full (toggle exists)
+- [ ] Activity bar badge position var; dock badge vars separate
+  from activity badge
+- [ ] Rail overflow behaviour var (scroll / shrink / overflow menu)
+- [ ] Rail icon container shape (§F) for dock buttons
+- [ ] Auto-hide reveal delay + hide delay settings
+- [ ] Magnification falloff radius var
+
+## O. Tab strip
+
+- [x] Tab colours (bg/fg/active/hover/border), active top border
+  colour/width, dirty indicator
+- [x] Tab bar height, control size/icon/gap/radius, pill height,
+  tab spacing vars
+- [x] Tab display enum (icon/text), style enum, plus alignment
+- [ ] Tab min/max width vars
+- [ ] Tab close button visibility mode (hover/always/never)
+- [ ] Preview-tab italic toggle
+- [ ] Tab separator width/colour vars
+- [ ] Group header (split) styling vars beyond control colours
+
+## P. Status bar
+
+- [x] Status bar bg/fg/border/height/element-height/align/font
+  size vars; element set is shell-layout data
+- [ ] Status item padding/gap vars
+- [ ] Status item hover/active background vars
+- [ ] Remote/attention segment colour vars (VS Code remote
+  indicator)
+
+## Q. Omnibar / command palette
+
+- [x] Omnibar location enum (titlebar/statusbar/activity-bar/
+  floating/hidden), radius/bg/border/chip vars, backdrop
+  style/blur/colour/opacity
+- [x] Chip inset = spacing token, concentric radius
+- [ ] Omnibar width/min/max vars per location
+- [ ] Palette width/row height/radius/shadow vars
+- [ ] Palette group header + shortcut kbd styling vars
+- [ ] Search field icon size / clear button vars
+
+## R. Menus, dialogs, popovers, tooltips, toasts
+
+- [x] Context menu fully customisable (config layer, custom
+  actions); custom tooltips, never native `title=`
+- [x] Overlay blur var; popover palette
+- [ ] Menu row height/padding/radius vars
+- [ ] Menu separator spacing/colour vars
+- [ ] Dialog width scale + radius + shadow vars
+- [ ] Tooltip radius/padding/font vars
+- [ ] Toast position/width/radius/duration settings
+- [ ] Sheet/drawer width vars
+
+## S. Controls & forms
+
+- [x] Input border colour var; react-colorful everywhere
+- [ ] Button variants padding/radius/font vars
+- [ ] Input height/padding/radius vars per density
+- [ ] Toggle/checkbox/radio size + checked colour vars
+- [ ] Slider track/thumb vars (dock size slider is a settings
+  number field today)
+- [ ] Segmented control styling vars
+- [ ] Kbd key styling vars
+
+## T. Editor & terminal
+
+- [x] Editor palette incl. syntax (22 vars), Monaco theme derived
+  from vars, profiles re-theme live
+- [x] Terminal palette (20 vars), cursor style/blink settings
+- [ ] Full VS Code token-colour key coverage (see parity/vscode
+  §29) mapped onto editor vars
+- [ ] Editor line height / letter spacing vars
+- [ ] Gutter width / line-number padding vars
+- [ ] Minimap width/opacity vars
+- [ ] Breadcrumb height/font vars
+- [ ] Terminal padding vars
+
+## U. Chat surfaces
+
+- [x] Chat column width, font size, line height, bubble
+  bg/radius/padding/max-width, composer bg/border/radius/font/
+  shadow, sidebar width/bg, row height/radius/font vars (18)
+- [ ] User/assistant alignment enum (bubble right vs full width)
+- [ ] Composer button size/gap vars
+- [ ] Code block radius/padding/header vars
+- [ ] Message spacing var
+
+## V. Panels (generic)
+
+- [x] Shared PanelLoading/Error/Empty/SignInRequired states
+- [x] No secondary headers; tools in global titlebar toolbar
+- [ ] Panel interior padding token (§C)
+- [ ] Panel sidebar width default var (apps may have own sidebars,
+  consistent with main)
+- [ ] Empty-state icon size/opacity vars (§F)
+- [ ] Inspector/form section styling vars shared by editor panels
+
+## W. Profile & layer system
+
+- [x] Profile = folder of JSON layers (layout/colour/ui-icons/
+  file-icons/context-menu) + manifest
+- [x] Layer stack resolution defaults → stack → user tweaks;
+  built-ins never mutated; theme-managed keys only
+- [x] Settings scoped per profile; first-visit inheritance of
+  non-managed preferences
+- [x] User profiles local + Postgres + disk mirror, zip
+  import/export, VS Code theme import
+- [x] No `if (profile === …)` in shell code (grep gate in
+  vscode plan)
+- [ ] Layer diff view: what a profile changes vs defaults
+- [ ] Profile export includes dock/rail settings + vars (managed
+  keys cover dock settings; verify in test)
+- [ ] Per-profile keybindings layer
+- [ ] Profile inheritance (extend another profile, override keys)
+
+## X. Authoring tools
+
+- [x] Theme editor over registered vars, grouped
+- [x] Shell-layout edit mode (drag elements, hide regions)
+- [x] Settings panel schema-driven, per-profile banner
+- [ ] Live geometry probe overlay (spacing measurements) in edit
+  mode
+- [ ] Contrast warnings in theme editor (§K)
+- [ ] Var search + "where used" in theme editor
+- [ ] Dock/rail preview in settings (miniature surface)
+- [ ] Import macOS/Windows/VS Code theme files into layers
+
+## Y. Verification
+
+- [x] Verify: docs freshness, parity counts, format, lint,
+  typecheck, build, smoke, bundle budgets, knip, unit + e2e
+- [x] Frozen acceptance tests + ratchets + docs-drift gate
+- [ ] Parity counter covers every `docs/parity/*.md` + this file
+- [ ] Headless screenshot diff per profile vs reference set
+  (VS Code exact-match test is the template)
+- [ ] Geometry assertions: junction spacing equal, dock offset =
+  setting, rail pitch = button + spacing, all profiles
+- [ ] Grep gate: no hardcoded colour/size literals in shell
+  components outside var defaults
+- [ ] Grep gate: no profile-name branches anywhere in `src/`
+
+---
+
+## Dock slice status (2026-12-27)
+
+Implemented with this document: dock position incl. top, alignment,
+edge offset (fixing the float-too-high stacking on status bar
+height), size range 16–128, magnification scale, auto-hide, labels,
+running-indicator + settings-button toggles, `--dock-*` material
+vars registered in the theme editor, right-click Dock submenu,
+macOS profile pinning dock behaviour + material as data. Remaining
+dock items are the unchecked §N/§H/§F boxes above.
