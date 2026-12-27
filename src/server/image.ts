@@ -52,6 +52,15 @@ import {
   type FilterId,
   patchLayer,
 } from './image-filters';
+import {
+  listFonts,
+  listGlyphs,
+  renderFrameLayer,
+  renderPathLayer,
+  renderShapeLayer,
+  renderTextLayer,
+  selectionToPath,
+} from './image-type-shape';
 import { protectedProcedure, t } from './procedure';
 
 /** Image editor router. Every procedure auto-exposes as an MCP tool
@@ -187,6 +196,99 @@ const filterParamsInput = z
     kernelOffset: z.number().optional(),
   })
   .default({});
+
+const textParamsInput = z.object({
+  text: z.string().max(20000),
+  x: z.number().min(-16384).max(16384),
+  y: z.number().min(-16384).max(16384),
+  boxWidth: z.number().min(0).max(16384).optional(),
+  boxHeight: z.number().min(0).max(16384).optional(),
+  fontFamily: z.string().min(1).max(100),
+  fontSize: z.number().min(1).max(2000),
+  color: rgbInput,
+  bold: z.boolean().optional(),
+  italic: z.boolean().optional(),
+  align: z.enum(['left', 'center', 'right', 'justify']).optional(),
+  lineHeight: z.number().min(0).max(10).optional(),
+  letterSpacing: z.number().min(-100).max(500).optional(),
+  underline: z.boolean().optional(),
+  strikethrough: z.boolean().optional(),
+  caps: z.enum(['none', 'all', 'small', 'title']).optional(),
+  vertical: z.boolean().optional(),
+  warp: z
+    .object({
+      style: z.enum([
+        'none',
+        'arc',
+        'arch',
+        'bulge',
+        'flag',
+        'wave',
+        'fish',
+        'rise',
+        'squeeze',
+        'twist',
+      ]),
+      bend: z.number().min(-100).max(100),
+    })
+    .optional(),
+  features: z.array(z.string().max(4)).max(32).optional(),
+});
+const pathPointInput = z.object({
+  x: z.number().min(-16384).max(32768),
+  y: z.number().min(-16384).max(32768),
+  inX: z.number().optional(),
+  inY: z.number().optional(),
+  outX: z.number().optional(),
+  outY: z.number().optional(),
+});
+const pathInput = z.object({
+  points: z.array(pathPointInput).min(2).max(5000),
+  closed: z.boolean(),
+});
+const shapeParamsInput = z.object({
+  shape: z.enum(['rect', 'rounded-rect', 'ellipse', 'polygon', 'star', 'line', 'custom-path']),
+  x: z.number().min(-16384).max(16384),
+  y: z.number().min(-16384).max(16384),
+  width: z.number().min(0).max(32768),
+  height: z.number().min(0).max(32768),
+  radius: z.number().min(0).max(8192).optional(),
+  sides: z.number().int().min(3).max(64).optional(),
+  points: z.number().int().min(3).max(64).optional(),
+  innerRadius: z.number().min(0.05).max(0.95).optional(),
+  path: z.array(pathPointInput).max(5000).optional(),
+  closed: z.boolean().optional(),
+  fill: z
+    .object({
+      type: z.enum(['solid', 'gradient', 'none']),
+      color: rgbInput,
+      colorB: rgbInput.optional(),
+      angle: z.number().optional(),
+    })
+    .optional(),
+  stroke: z
+    .object({
+      color: rgbInput,
+      width: z.number().min(0).max(500),
+      dash: z.array(z.number().min(0).max(500)).max(16).optional(),
+      align: z.enum(['inside', 'center', 'outside']).optional(),
+    })
+    .optional(),
+  rotation: z.number().min(-360).max(360).optional(),
+});
+const frameParamsInput = z.object({
+  shape: z.enum(['rect', 'ellipse', 'rounded-rect']),
+  x: z.number().min(-16384).max(16384),
+  y: z.number().min(-16384).max(16384),
+  width: z.number().min(1).max(32768),
+  height: z.number().min(1).max(32768),
+  radius: z.number().min(0).max(8192).optional(),
+  imagePngBase64: b64.optional(),
+  fit: z.enum(['cover', 'contain', 'fill']).optional(),
+  offsetX: z.number().min(-16384).max(16384).optional(),
+  offsetY: z.number().min(-16384).max(16384).optional(),
+  scale: z.number().min(0.01).max(20).optional(),
+});
 
 export const imageRouter = t.router({
   list: protectedProcedure.query(async ({ ctx }) => {
@@ -1158,6 +1260,184 @@ export const imageRouter = t.router({
       }
       return { files };
     }),
+  fonts: protectedProcedure.query(() =>
+    listFonts().map((f) => ({ family: f.family, styles: f.styles.map((s) => s.style) })),
+  ),
+  glyphs: protectedProcedure
+    .input(
+      z.object({
+        family: z.string().max(100),
+        query: z.string().max(100).default(''),
+        offset: z.number().int().min(0).default(0),
+        limit: z.number().int().min(1).max(500).default(120),
+      }),
+    )
+    .query(({ input }) => listGlyphs(input.family, input.query, input.offset, input.limit)),
+  addTextLayer: protectedProcedure
+    .input(z.object({ id: z.string(), text: textParamsInput }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const { pngBase64 } = await renderTextLayer(doc, input.text);
+        doc.layers.push({
+          id: crypto.randomUUID(),
+          name: input.text.text.split('\n')[0]?.slice(0, 40) || 'Type',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          kind: 'text',
+          text: input.text,
+          pngBase64,
+        });
+        return doc;
+      }),
+    ),
+  updateText: protectedProcedure
+    .input(layerInput.extend({ text: textParamsInput }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layer = layerOf(doc, input.layerId);
+        layer.kind = 'text';
+        layer.text = input.text;
+        layer.pngBase64 = (await renderTextLayer(doc, input.text)).pngBase64;
+        return doc;
+      }),
+    ),
+  addShapeLayer: protectedProcedure
+    .input(z.object({ id: z.string(), shape: shapeParamsInput }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        doc.layers.push({
+          id: crypto.randomUUID(),
+          name: `Shape (${input.shape.shape})`,
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          kind: 'shape',
+          shape: input.shape,
+          pngBase64: await renderShapeLayer(doc, input.shape),
+        });
+        return doc;
+      }),
+    ),
+  updateShape: protectedProcedure
+    .input(layerInput.extend({ shape: shapeParamsInput }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layer = layerOf(doc, input.layerId);
+        layer.kind = 'shape';
+        layer.shape = input.shape;
+        layer.pngBase64 = await renderShapeLayer(doc, input.shape);
+        return doc;
+      }),
+    ),
+  addFrameLayer: protectedProcedure
+    .input(z.object({ id: z.string(), frame: frameParamsInput }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        doc.layers.push({
+          id: crypto.randomUUID(),
+          name: 'Frame',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          kind: 'frame',
+          frame: input.frame,
+          pngBase64: await renderFrameLayer(doc, input.frame),
+        });
+        return doc;
+      }),
+    ),
+  updateFrame: protectedProcedure
+    .input(layerInput.extend({ frame: frameParamsInput }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layer = layerOf(doc, input.layerId);
+        layer.kind = 'frame';
+        layer.frame = input.frame;
+        layer.pngBase64 = await renderFrameLayer(doc, input.frame);
+        return doc;
+      }),
+    ),
+  savePath: protectedProcedure
+    .input(z.object({ id: z.string(), name: z.string().min(1).max(100), path: pathInput }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        doc.paths = [
+          ...(doc.paths ?? []),
+          { id: crypto.randomUUID(), name: input.name, ...input.path },
+        ];
+        return doc;
+      }),
+    ),
+  deletePath: protectedProcedure
+    .input(z.object({ id: z.string(), pathId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        doc.paths = (doc.paths ?? []).filter((p) => p.id !== input.pathId);
+        return doc;
+      }),
+    ),
+  strokePath: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        pathId: z.string().optional(),
+        path: pathInput.optional(),
+        color: rgbInput,
+        width: z.number().min(0.1).max(500),
+        fill: rgbInput.optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const path = input.path
+          ? { id: 'inline', name: 'Path', ...input.path }
+          : doc.paths?.find((p) => p.id === input.pathId);
+        if (!path) throw new TRPCError({ code: 'NOT_FOUND', message: 'Path not found' });
+        doc.layers.push({
+          id: crypto.randomUUID(),
+          name: `${path.name} (stroked)`,
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: await renderPathLayer(doc, path, {
+            stroke: { color: input.color, width: input.width },
+            fill: input.fill,
+          }),
+        });
+        return doc;
+      }),
+    ),
+  pathToSelection: protectedProcedure
+    .input(z.object({ id: z.string(), pathId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        const path = doc.paths?.find((p) => p.id === input.pathId);
+        if (!path) throw new TRPCError({ code: 'NOT_FOUND', message: 'Path not found' });
+        const xs = path.points.map((p) => p.x);
+        const ys = path.points.map((p) => p.y);
+        doc.selection = {
+          kind: 'polygon',
+          x: Math.min(...xs),
+          y: Math.min(...ys),
+          width: Math.max(...xs) - Math.min(...xs),
+          height: Math.max(...ys) - Math.min(...ys),
+          points: path.points.map((p) => ({ x: p.x, y: p.y })),
+        };
+        return doc;
+      }),
+    ),
+  selectionToPath: protectedProcedure
+    .input(z.object({ id: z.string(), name: z.string().max(100).optional() }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        const path = selectionToPath(doc);
+        if (!path) throw new TRPCError({ code: 'BAD_REQUEST', message: 'No selection' });
+        if (input.name) path.name = input.name;
+        doc.paths = [...(doc.paths ?? []), path];
+        return doc;
+      }),
+    ),
   historyState: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
     const history = await loadHistory(ctx.session.user.id, input.id);
     return { undoDepth: history.undo.length, redoDepth: history.redo.length };

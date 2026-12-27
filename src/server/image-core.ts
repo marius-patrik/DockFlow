@@ -2,6 +2,7 @@ import { initializeCanvas, type Layer as PsdLayer, readPsd, writePsdBuffer } fro
 import sharp from 'sharp';
 import type { BitDepth, ColorMode, DuotoneInk, ProofSetup, WorkingProfile } from './image-color';
 import { applyFilterRaw, type SmartFilter } from './image-filters';
+import type { FrameParams, ShapeParams, TextParams, WorkPath } from './image-type-shape';
 
 export type { FilterId, FilterParams, SmartFilter } from './image-filters';
 
@@ -156,7 +157,11 @@ export interface ImageLayer {
   pngBase64: string;
   maskPngBase64?: string | null;
   maskEnabled?: boolean;
-  kind?: 'raster' | 'adjustment' | 'fill' | 'smart';
+  kind?: 'raster' | 'adjustment' | 'fill' | 'smart' | 'text' | 'shape' | 'frame';
+  /** Type/shape/frame parameters (slice 6); pngBase64 is the rendered cache. */
+  text?: TextParams;
+  shape?: ShapeParams;
+  frame?: FrameParams;
   adjustment?: { type: AdjustmentType; params: AdjustmentParams };
   fill?: {
     type: 'solid' | 'gradient';
@@ -208,6 +213,8 @@ export interface ImageDocument {
   proof?: ProofSetup | null;
   indexedPalette?: { r: number; g: number; b: number }[];
   duotoneInks?: DuotoneInk[];
+  /** Saved work paths (slice 6). */
+  paths?: WorkPath[];
 }
 export const newId = () => crypto.randomUUID();
 const blankPng = async (w: number, h: number, rgba = { r: 0, g: 0, b: 0, alpha: 0 }) =>
@@ -1233,6 +1240,9 @@ export function rasterizeLayer(layer: ImageLayer): ImageLayer {
     smartSourcePngBase64: undefined,
     smartFilters: undefined,
     styles: undefined,
+    text: undefined,
+    shape: undefined,
+    frame: undefined,
   };
 }
 
