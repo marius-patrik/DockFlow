@@ -25,6 +25,10 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
     const ws = wb.addWorksheet(sheet.name.slice(0, 31) || 'Sheet');
     if (sheet.hidden === 1) ws.state = 'hidden';
     if (sheet.hidden === 2) ws.state = 'veryHidden';
+    if (sheet.tabColor) {
+      const hex = sheet.tabColor.replace('#', '');
+      ws.properties.tabColor = { argb: hex.length === 6 ? `FF${hex}` : hex };
+    }
     for (const [colKey, col] of Object.entries(sheet.columnData)) {
       const column = ws.getColumn(Number(colKey) + 1);
       if (col.w) column.width = col.w / 7;

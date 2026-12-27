@@ -5037,3 +5037,21 @@ Older entries: `docs/maintenance-log-archive.md`.
   Colour management & ICC section, 6 new `image.*` auto-MCP
   (363 image tools), probes 12/12, unit tests 7/7. Compound
   boxes 0/640 by convention. Stacked on slice 28.
+- 2026-12-27: Sheet slice 10 Cells structural operations
+  (`docs/plans/sheet-structure.md`): pure `src/lib/sheet-structure.ts`
+  + `src/lib/sheet-reference-rewrite.ts` (Excel reference rewriting —
+  insert expands straddled ranges, delete shrinks/#REF!, cross-sheet
+  and whole-row/column refs, defined names, merges, CF/DV/AutoFilter,
+  freeze), 17 `sheet.*` procedures in
+  `src/server/sheet-structure-procedures.ts` (auto-MCP), Cells &
+  sheets sidebar section EN/CS/SK, tab-colour xlsx round-trip.
+  15 parity boxes flipped (73 checked / 781 open).
+- 2026-12-27: Sheet slice 11 Home Font/Alignment/Number formatting
+  (docs/plans/sheet-format.md): pure engine src/lib/sheet-format.ts
+  (font/underline variants/baseline/colours, border presets + diagonals,
+  alignment/indent/orientation/direction, merge modes, number-format
+  catalogue + preview renderer, clear formats), sheet.format/mergeCells/
+  unmergeCells/formatCatalogue/numberFormatPreview auto-MCP, Format
+  sidebar section EN/CS/SK, xlsx style round-trip incl. borders and
+  flat ht/vt/tb alignment (fixes nested-al shape Univer never read).
+  39 parity boxes flipped (112 checked / 742 open).

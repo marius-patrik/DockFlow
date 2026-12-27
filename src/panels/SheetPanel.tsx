@@ -11,8 +11,13 @@ import { SheetClipboardSection } from '@/components/sheet/sheet-clipboard-sectio
 import { SheetDataSection } from '@/components/sheet/sheet-data-section';
 import { SheetFileSection } from '@/components/sheet/sheet-file-section';
 import { SheetFindSection } from '@/components/sheet/sheet-find-section';
+import { SheetFormatSection } from '@/components/sheet/sheet-format-section';
 import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
 import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
+import {
+  type SheetStructureOp,
+  SheetStructureSection,
+} from '@/components/sheet/sheet-structure-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
@@ -111,6 +116,31 @@ export function SheetPanel() {
   const fillCells = useMutation(trpc.sheet.fill.mutationOptions());
   const seriesCells = useMutation(trpc.sheet.series.mutationOptions());
   const autoSumCells = useMutation(trpc.sheet.autoSum.mutationOptions());
+  const formatCells = useMutation(trpc.sheet.format.mutationOptions());
+  const mergeCellsMut = useMutation(trpc.sheet.mergeCells.mutationOptions());
+  const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
+  const structureMutations: Record<
+    SheetStructureOp,
+    { mutateAsync: (input: never) => Promise<{ workbook: SheetWorkbook }> }
+  > = {
+    insertCells: useMutation(trpc.sheet.insertCells.mutationOptions()),
+    deleteCells: useMutation(trpc.sheet.deleteCells.mutationOptions()),
+    insertRows: useMutation(trpc.sheet.insertRows.mutationOptions()),
+    deleteRows: useMutation(trpc.sheet.deleteRows.mutationOptions()),
+    insertColumns: useMutation(trpc.sheet.insertColumns.mutationOptions()),
+    deleteColumns: useMutation(trpc.sheet.deleteColumns.mutationOptions()),
+    clearRange: useMutation(trpc.sheet.clearRange.mutationOptions()),
+    rowHeight: useMutation(trpc.sheet.rowHeight.mutationOptions()),
+    columnWidth: useMutation(trpc.sheet.columnWidth.mutationOptions()),
+    setHidden: useMutation(trpc.sheet.setHidden.mutationOptions()),
+    insertSheet: useMutation(trpc.sheet.insertSheet.mutationOptions()),
+    deleteSheet: useMutation(trpc.sheet.deleteSheet.mutationOptions()),
+    renameSheet: useMutation(trpc.sheet.renameSheet.mutationOptions()),
+    moveSheet: useMutation(trpc.sheet.moveSheet.mutationOptions()),
+    copySheet: useMutation(trpc.sheet.copySheet.mutationOptions()),
+    sheetTabColor: useMutation(trpc.sheet.sheetTabColor.mutationOptions()),
+    sheetHidden: useMutation(trpc.sheet.sheetHidden.mutationOptions()),
+  };
 
   useEffect(() => {
     if (!containerRef.current || univerRef.current) return;
@@ -478,6 +508,36 @@ export function SheetPanel() {
           fill={async (workbook, options) => fillCells.mutateAsync({ workbook, ...options })}
           series={async (workbook, options) => seriesCells.mutateAsync({ workbook, ...options })}
           autoSum={async (workbook, options) => autoSumCells.mutateAsync({ workbook, ...options })}
+        />
+        <SheetFormatSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          format={async (workbook, range, format) =>
+            formatCells.mutateAsync({ workbook, range, format })
+          }
+          merge={async (workbook, range, mode) =>
+            mergeCellsMut.mutateAsync({ workbook, range, mode })
+          }
+          unmerge={async (workbook, range) => unmergeCellsMut.mutateAsync({ workbook, range })}
+          preview={async (value, pattern) => {
+            const result = await queryClient.fetchQuery(
+              trpc.sheet.numberFormatPreview.queryOptions({ value, pattern }),
+            );
+            return result.preview;
+          }}
+        />
+        <SheetStructureSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          structure={async (workbook, op, options) =>
+            structureMutations[op].mutateAsync({ workbook, ...options } as never)
+          }
         />
         <SheetFunctionsSection
           snapshot={snapshot}

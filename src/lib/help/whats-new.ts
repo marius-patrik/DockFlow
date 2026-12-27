@@ -1288,4 +1288,15 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'Sheet gains Cells & sheets: insert/delete cells, rows, columns and sheets with reference rewriting, clear, AutoFit, hide, rename, move/copy and tab colours',
+    surface: 'Sheet panel',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Sheet Format: font, borders, alignment, merge and number formats with preview',
+    surface: 'Sheet panel',
+  },
 ];

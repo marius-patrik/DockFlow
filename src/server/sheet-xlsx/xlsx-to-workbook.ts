@@ -37,6 +37,9 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       id,
       name: ws.name,
       hidden: ws.state === 'hidden' ? 1 : ws.state === 'veryHidden' ? 2 : 0,
+      tabColor: ws.properties?.tabColor?.argb
+        ? `#${String(ws.properties.tabColor.argb).slice(-6)}`
+        : undefined,
       rowCount: Math.max(1000, ws.rowCount),
       columnCount: Math.max(26, ws.columnCount),
       cellData,

@@ -348,3 +348,102 @@ assert(
 );
 assert(autoSum(wb9, { target: 'A3' }).formula === '=SUM(A1:A2)', 'slice9 autoSum');
 console.log('sheet slice9 smoke: all ok');
+
+// Slice 10: Cells structural operations.
+import {
+  clearRange,
+  copySheet,
+  deleteRows,
+  insertRows,
+  insertSheet,
+  renameSheet,
+  setColumnWidth,
+  setSheetTabColor,
+} from '../src/lib/sheet-structure';
+
+const wb10 = blankWorkbook('Slice10');
+const sheet10 = wb10.sheets[wb10.sheetOrder[0]];
+sheet10.cellData = {
+  '0': { '0': { v: 10, t: 2 } },
+  '1': { '0': { v: 30, t: 2 } },
+  '2': { '0': { v: 40, t: 2, f: '=SUM(A1:A2)' } },
+};
+const inserted10 = insertRows(wb10, { range: '2:2' });
+assert(
+  inserted10.workbook.sheets[wb10.sheetOrder[0]].cellData['3']?.['0']?.f === '=SUM(A1:A3)',
+  'slice10 insert rows expands range',
+);
+assert(
+  deleteRows(wb10, { range: '1:2' }).workbook.sheets[wb10.sheetOrder[0]].cellData['0']?.['0']?.f ===
+    '=SUM(#REF!)',
+  'slice10 delete rows #REF!',
+);
+assert(
+  clearRange(wb10, { range: 'A1:A2', mode: 'contents' }).cleared === 2,
+  'slice10 clear contents',
+);
+assert(
+  setColumnWidth(wb10, { range: 'A:A', width: 20 }).workbook.sheets[wb10.sheetOrder[0]].columnData[
+    '0'
+  ]?.w === 140,
+  'slice10 column width',
+);
+const renamed10 = renameSheet(wb10, { sheetName: 'Sheet1', newName: 'Data' }).workbook;
+assert(copySheet(renamed10, { sheetName: 'Data' }).sheetName === 'Data (2)', 'slice10 copy sheet');
+assert(insertSheet(renamed10, {}).workbook.sheetOrder.length === 2, 'slice10 insert sheet');
+const tabbed10 = setSheetTabColor(renamed10, { sheetName: 'Data', color: '#ff0000' }).workbook;
+const tabBytes = await workbookToXlsx(tabbed10);
+const tabRoundTrip = await xlsxToWorkbook(tabBytes, 'Slice10');
+assert(
+  tabRoundTrip.sheets[tabRoundTrip.sheetOrder[0]]?.tabColor?.toLowerCase() === '#ff0000',
+  'slice10 tab colour xlsx round-trips',
+);
+console.log('sheet slice10 smoke: all ok');
+
+// Slice 11: Home Font/Alignment/Number formatting.
+import {
+  applyCellFormat,
+  formatCatalogue,
+  mergeCells,
+  previewNumberFormat,
+} from '../src/lib/sheet-format';
+
+const wb11 = blankWorkbook('Slice11');
+const sheet11 = wb11.sheets[wb11.sheetOrder[0]];
+sheet11.cellData = {
+  '0': { '0': { v: 'Head', t: 1 }, '1': { v: 1234.567, t: 2 } },
+  '1': { '0': { v: 'x', t: 1 }, '1': { v: -42.5, t: 2 } },
+};
+const formatted11 = applyCellFormat(wb11, {
+  range: 'A1:B2',
+  format: {
+    fontFamily: 'Georgia',
+    bold: true,
+    underline: 'double',
+    fillColor: '#ffff00',
+    border: { preset: 'all', style: 'medium', color: '#ff0000' },
+    horizontal: 'center',
+    vertical: 'middle',
+    wrap: true,
+    numberFormat: 'accounting',
+  },
+}).workbook;
+const style11 = formatted11.sheets[wb11.sheetOrder[0]].cellData['0']?.['1']?.s as Record<
+  string,
+  unknown
+>;
+assert(style11.bl === 1 && style11.ht === 2 && style11.tb === 3, 'slice11 format style');
+assert(previewNumberFormat(-42.5, 'accounting') === '$ (42.50)', 'slice11 preview');
+assert(formatCatalogue().numberFormats.length > 15, 'slice11 catalogue');
+assert(mergeCells(wb11, { range: 'A1:B1', mode: 'center' }).merged === 1, 'slice11 merge');
+const formatBytes = await workbookToXlsx(formatted11);
+const formatRoundTrip = await xlsxToWorkbook(formatBytes, 'Slice11');
+const roundStyle = formatRoundTrip.sheets[formatRoundTrip.sheetOrder[0]]?.cellData['0']?.['1']?.s as
+  | Record<string, unknown>
+  | undefined;
+assert(roundStyle?.bl === 1 && roundStyle?.ht === 2, 'slice11 style xlsx round-trips');
+assert(
+  Boolean((roundStyle?.bd as Record<string, unknown> | undefined)?.t),
+  'slice11 border xlsx round-trips',
+);
+console.log('sheet slice11 smoke: all ok');

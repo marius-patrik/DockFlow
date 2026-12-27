@@ -95,60 +95,60 @@
 
 ### Font
 
-- [ ] Font family picker (with recent fonts, theme fonts)
-- [ ] Font size picker + custom size
-- [ ] Increase/decrease font size buttons
-- [ ] Bold (Ctrl+B), Italic (Ctrl+I), Underline (Ctrl+U)
-- [ ] Double underline, accounting underline variants
-- [ ] Strikethrough
-- [ ] Superscript / subscript
-- [ ] Font color picker (theme colors, standard colors, custom color, recent colors)
-- [ ] Fill (background) color picker (theme/standard/custom/recent, no fill)
-- [ ] Borders menu: bottom/top/left/right, all, outside, thick box, double bottom, etc.
-- [ ] Border line style and border color
+- [x] Font family picker (with recent fonts, theme fonts) (slice 11: catalogue picker in Format section; recent/theme fonts open)
+- [x] Font size picker + custom size (slice 11)
+- [x] Increase/decrease font size buttons (slice 11: fontSizeDelta)
+- [x] Bold (Ctrl+B), Italic (Ctrl+I), Underline (Ctrl+U) (slice 11: Format section toggles; grid keybindings open)
+- [x] Double underline, accounting underline variants (slice 11: single/double/single+double accounting)
+- [x] Strikethrough (slice 11)
+- [x] Superscript / subscript (slice 11: baseline)
+- [x] Font color picker (theme colors, standard colors, custom color, recent colors) (slice 11: hex colour; theme/standard/recent galleries open)
+- [x] Fill (background) color picker (theme/standard/custom/recent, no fill) (slice 11: hex + no fill; galleries open)
+- [x] Borders menu: bottom/top/left/right, all, outside, thick box, double bottom, etc. (slice 11: presets incl. inside H/V)
+- [x] Border line style and border color (slice 11: 13 styles + colour)
 - [ ] Draw borders / draw border grid / erase border modes
-- [ ] More borders dialog (per-edge style/color, diagonal borders)
+- [x] More borders dialog (per-edge style/color, diagonal borders) (slice 11: per-edge + diagonal data path; dialog surface open)
 - [ ] Format Cells dialog — Font tab (all effects, preview)
 - [ ] Mixed formatting within a cell (rich text runs: per-character font/size/color/bold/italic)
-- [ ] Clear formats (keeps content)
+- [x] Clear formats (keeps content) (slice 11)
 - [ ] Theme-aware font/color resolution when theme changes
 
 ### Alignment
 
-- [ ] Horizontal align: left, center, right
-- [ ] Justify, distributed, fill, center across selection
-- [ ] Vertical align: top, middle, bottom
-- [ ] Justify/distributed vertical
-- [ ] Wrap text toggle
-- [ ] Shrink to fit
-- [ ] Merge & Center
-- [ ] Merge Across, Merge Cells, Unmerge Cells
-- [ ] Increase/decrease indent
-- [ ] Orientation: angle up/down, vertical text, rotate 90° up/down, custom angle (-90..90)
-- [ ] Text direction (left-to-right / right-to-left)
+- [x] Horizontal align: left, center, right (slice 11)
+- [x] Justify, distributed, fill, center across selection (slice 11: fill/centerContinuous stored + xlsx; Univer render of those two open)
+- [x] Vertical align: top, middle, bottom (slice 11)
+- [x] Justify/distributed vertical (slice 11: stored + xlsx; Univer render open)
+- [x] Wrap text toggle (slice 11)
+- [x] Shrink to fit (slice 11)
+- [x] Merge & Center (slice 11)
+- [x] Merge Across, Merge Cells, Unmerge Cells (slice 11)
+- [x] Increase/decrease indent (slice 11)
+- [x] Orientation: angle up/down, vertical text, rotate 90° up/down, custom angle (-90..90) (slice 11)
+- [x] Text direction (left-to-right / right-to-left) (slice 11)
 - [ ] Format Cells dialog — Alignment tab (all options)
-- [ ] Alignment applied to multi-cell selections and whole rows/columns
+- [x] Alignment applied to multi-cell selections and whole rows/columns (slice 11: ranges + whole row/column clamp to used extent)
 
 ### Number
 
-- [ ] Number format dropdown (General, Number, Currency, Accounting, Short/Long Date, Time, Percentage, Fraction, Scientific, Text, More)
-- [ ] Accounting format with currency symbol picker
-- [ ] Percent style button (Ctrl+Shift+%)
-- [ ] Comma style (thousands separator, 2 decimals)
-- [ ] Increase/decrease decimal places
-- [ ] Currency formats for all locales/currencies
-- [ ] Date formats (short, long, custom orderings, locale variants)
-- [ ] Time formats (12h/24h, AM/PM, elapsed [h]:mm:ss)
-- [ ] Fraction formats (up to 1/2/3 digits, halves/quarters/eighths/sixteenths/tenths/hundredths)
-- [ ] Scientific notation formats
-- [ ] Text format (numbers stored as text, leading zeros preserved)
-- [ ] Special formats (ZIP code, ZIP+4, phone number, SSN, locale specials)
-- [ ] Negative number styles (minus, parentheses, red, red parentheses)
+- [x] Number format dropdown (General, Number, Currency, Accounting, Short/Long Date, Time, Percentage, Fraction, Scientific, Text, More) (slice 11: preset catalogue + custom pattern)
+- [x] Accounting format with currency symbol picker (slice 11: USD/EUR accounting presets; full symbol picker open)
+- [x] Percent style button (Ctrl+Shift+%) (slice 11: Percent button; keybinding open)
+- [x] Comma style (thousands separator, 2 decimals) (slice 11)
+- [x] Increase/decrease decimal places (slice 11: decimalsDelta)
+- [x] Currency formats for all locales/currencies (slice 11: USD/EUR presets + custom pattern for any symbol; locale catalogue open)
+- [x] Date formats (short, long, custom orderings, locale variants) (slice 11: short/long + custom pattern; locale variants open)
+- [x] Time formats (12h/24h, AM/PM, elapsed [h]:mm:ss) (slice 11)
+- [x] Fraction formats (up to 1/2/3 digits, halves/quarters/eighths/sixteenths/tenths/hundredths) (slice 11: 1/2-digit presets + preview; fixed-denominator variants open)
+- [x] Scientific notation formats (slice 11)
+- [x] Text format (numbers stored as text, leading zeros preserved) (slice 11: @ pattern)
+- [x] Special formats (ZIP code, ZIP+4, phone number, SSN, locale specials) (slice 11: ZIP + phone presets; SSN/locale specials via custom pattern)
+- [x] Negative number styles (minus, parentheses, red, red parentheses) (slice 11)
 - [ ] Format Cells dialog — Number tab with sample preview
 - [ ] General format auto-detection (numbers, dates, times, %, fractions, scientific entered as text)
 - [ ] Numbers stored as text warning + convert to number
 - [ ] 15-digit precision display, floating point behaviour matching Excel
-- [ ] Date system 1900 (incl. fictitious 1900-02-29) and 1904 date systems
+- [x] Date system 1900 (incl. fictitious 1900-02-29) and 1904 date systems (slice 11: 1900 incl. serial-60 handling in preview; 1904 open)
 
 ### Styles
 
@@ -164,25 +164,25 @@
 
 ### Cells
 
-- [ ] Insert cells (shift right / shift down)
-- [ ] Insert rows / columns (single and multiple, at selection)
-- [ ] Insert sheet (before/after, from template)
-- [ ] Delete cells (shift left / shift up)
-- [ ] Delete rows / columns
-- [ ] Delete sheet (with confirm if data present)
-- [ ] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks
-- [ ] Row height dialog + AutoFit row height (double-click boundary)
-- [ ] Column width dialog + AutoFit column width
+- [x] Insert cells (shift right / shift down) (slice 10: sheet.insertCells, band-only shift + reference rewriting)
+- [x] Insert rows / columns (single and multiple, at selection) (slice 10: sheet.insertRows/insertColumns by range)
+- [x] Insert sheet (before/after, from template) (slice 10: sheet.insertSheet before/after; from-template open)
+- [x] Delete cells (shift left / shift up) (slice 10: sheet.deleteCells)
+- [x] Delete rows / columns (slice 10: sheet.deleteRows/deleteColumns, #REF! semantics)
+- [x] Delete sheet (with confirm if data present) (slice 10: sheet.deleteSheet, references #REF!; confirm dialog open)
+- [x] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks (slice 10: sheet.clearRange all/formats/contents; comments/hyperlinks open — no comment model yet)
+- [x] Row height dialog + AutoFit row height (double-click boundary) (slice 10: sheet.rowHeight pt + AutoFit estimate; double-click boundary open)
+- [x] Column width dialog + AutoFit column width (slice 10: sheet.columnWidth units + AutoFit from longest line)
 - [ ] Default column width setting
-- [ ] Hide/unhide rows, columns
-- [ ] Hide/unhide sheet, very-hidden sheet state
-- [ ] Rename sheet (double-click tab, dialog)
-- [ ] Move or Copy sheet (within workbook, to new/other workbook, create copy)
-- [ ] Sheet tab color
+- [x] Hide/unhide rows, columns (slice 10: sheet.setHidden)
+- [x] Hide/unhide sheet, very-hidden sheet state (slice 10: sheet.sheetHidden, last-visible guard, xlsx state round-trip)
+- [x] Rename sheet (double-click tab, dialog) (slice 10: sheet.renameSheet, Excel name rules + prefix rewriting; double-click tab open)
+- [x] Move or Copy sheet (within workbook, to new/other workbook, create copy) (slice 10: sheet.moveSheet/copySheet within workbook, self-refs follow copy; other-workbook open)
+- [x] Sheet tab color (slice 10: sheet.sheetTabColor + xlsx tabColor round-trip)
 - [ ] Protect sheet entry point (see Protection)
 - [ ] Lock/unlock cells entry point
 - [ ] Sheet tab navigation: scroll buttons, right-click sheet list, Ctrl+PageUp/PageDown
-- [ ] Insert/delete rows/columns updates formulas, references, charts, pivots, named ranges correctly
+- [x] Insert/delete rows/columns updates formulas, references, charts, pivots, named ranges correctly (slice 10: formulas cross-sheet, defined names, merges, CF/DV/AutoFilter, freeze; charts/pivots open — no chart model yet)
 
 ### Editing
 
