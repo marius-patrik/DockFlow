@@ -5179,3 +5179,6 @@ Older entries: `docs/maintenance-log-archive.md`.
   under load): server chunk 186 -> 0 diagnostics; baseline held
   at 347 pending a quiet-tree full measurement. Unit tests
   225/225 targeted.
+- 2026-12-27: TODO.md moved to `.agents/TODO.md`; root `plan.md` is a
+  symlink to it (Patrik 22:54). AGENTS.md reference updated; no script
+  referenced the old path.

@@ -1,5 +1,8 @@
 # TODO — Dockflow canonical todo list
 
+Lives at `.agents/TODO.md`; root `plan.md` is a symlink to it
+(Patrik 2026-12-27 22:54).
+
 Patrik's rules (2026-12-27 21:46; format updated 22:01): this file is
 the single canonical todo list. When Patrik asks for the todo list,
 the answer is this file, complete — absolutely everything, no
