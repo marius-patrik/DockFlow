@@ -840,7 +840,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   cube/cylinder/torus/sphere. Parity boxes annotated partial
   (vertex bevel, modal tools, smoothness/even/flipped remain).
 - 2026-12-27: PCB slice 5 (annotation + expanded ERC + netlist export):
-  `src/lib/kicad/schematic-checks.ts` pure engine, unit tests 7/7,
+  `src/lib/kicad/schematic-checks.ts` pure engine, unit tests 8/8,
   kicad-smoke all ok (44+ MCP tools incl. schematic_annotate/
   netlistExport), parity 37 checked. Based on slice 4 branch
   (calculators unmerged); merge slice 4 then slice 5.
@@ -2450,7 +2450,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   session), PR-detail project picker (projectItems + repo projectsV2,
   add/remove item). Server `src/server/github-pr-files.ts` (6
   procedures, auto-MCP), panel `pr-files.tsx` + thread-meta sections.
-  Parity 159→162 checked / 14 open; unit tests 7/7 new
+  Parity 159→162 checked / 14 open; unit tests 8/8 new
   (`github-diff`), github-smoke 46/46. Live GitHub data not exercised
   (no test token).
 
@@ -3224,7 +3224,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   callout) and sketch-solver harnesses; `cad.verificationCatalogue/
   Run` auto-MCP (kernel fixtures/matrix/STEP/assembly interference
   when OCCT installed, pure checks always), panel Verification
-  section EN/CS/SK `cadVerify.*`, unit tests 7/7, cad-smoke
+  section EN/CS/SK `cadVerify.*`, unit tests 8/8, cad-smoke
   verification checks exact (229 ok). 11 parity boxes flipped
   (346 checked / 374 open).
 - Repository slice 27 (2026-12-27): i18n EN/CS/SK
@@ -3742,7 +3742,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   simple/smart/disabled create prefill (VS Code profile ships simple).
   All theme-managed, stock defaults reproduce Dockflow, pure
   resolvers in `src/lib/workbench-options/`, shell-layout settingsKeys
-  declared. Parity 158 -> 164 checked / 487 open; unit tests 7/7 new.
+  declared. Parity 158 -> 164 checked / 487 open; unit tests 8/8 new.
   Client-only.
 - Video slice 21 (2026-12-27): extensions, scripting & control
   (§25, `docs/plans/video-extensions-control.md`) — declarative
@@ -4397,3 +4397,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   (tilingLayout/windowGap/mainStackRatio/windowSnapEnabled,
   theme-managed), --window-snap-*/--window-overview-* vars
   registered, i18n EN/CS/SK. No new dependency (Dockview native).
+- 2026-12-27 autonomy: visual regression (phase 2 item 8) —
+  `scripts/visual-regression.ts` pixel-diffs the signed-out shell
+  against reviewed baseline `tests/visual/shell-signed-out.png`
+  (tolerance 8, ≤2% changed), in-script PNG codec, `--update
+  --reviewed` only; unit tests 8/8 + autonomy-smoke checks.
