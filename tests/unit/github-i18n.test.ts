@@ -10,7 +10,7 @@ const locales = {
   sk: flattenTranslations(sk),
 };
 
-describe('github i18n (Repository slices 27-34)', () => {
+describe('github i18n (Repository slices 27-35)', () => {
   test('github namespace exists with identical keys in EN/CS/SK', () => {
     const keys = Object.fromEntries(
       Object.entries(locales).map(([locale, flat]) => [
@@ -20,7 +20,7 @@ describe('github i18n (Repository slices 27-34)', () => {
           .sort(),
       ]),
     );
-    expect(keys.en.length).toBeGreaterThan(1000);
+    expect(keys.en.length).toBeGreaterThan(1200);
     expect(keys.cs).toEqual(keys.en);
     expect(keys.sk).toEqual(keys.en);
   });
@@ -126,6 +126,16 @@ describe('github i18n (Repository slices 27-34)', () => {
       'repository.prFiles.viewedProgress',
       'repository.prFiles.markViewed',
       'repository.prFiles.expandFile',
+      'repository.code.copied',
+      'repository.code.symbolAria',
+      'repository.code.geoJsonSummary',
+      'repository.code.stlSummary',
+      'repository.code.deleteDescriptionBranch',
+      'repository.refs.fromRef',
+      'repository.refs.compareSummary',
+      'repository.refs.protectionTitle',
+      'repository.refs.changedFiles',
+      'repository.refs.branchToPr',
     ]) {
       const placeholders = Object.values(locales).map((flat) =>
         [...(flat[key] ?? '').matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort(),
@@ -289,6 +299,23 @@ describe('github i18n (Repository slices 27-34)', () => {
     );
     expect(locales.sk['repository.prFiles.changedFiles']).not.toBe(
       locales.en['repository.prFiles.changedFiles'],
+    );
+  });
+  test('slice 35 code/refs surfaces are localised and actually translated', () => {
+    for (const prefix of ['repository.code.', 'repository.refs.']) {
+      const count = Object.keys(locales.en).filter((key) => key.startsWith(prefix)).length;
+      expect(count).toBeGreaterThan(50);
+    }
+    expect(locales.cs['repository.code.copyRaw']).not.toBe(locales.en['repository.code.copyRaw']);
+    expect(locales.sk['repository.code.modeHistory']).not.toBe(
+      locales.en['repository.code.modeHistory'],
+    );
+    expect(locales.cs['repository.refs.createBranch']).not.toBe(
+      locales.en['repository.refs.createBranch'],
+    );
+    expect(locales.sk['repository.refs.noTags']).not.toBe(locales.en['repository.refs.noTags']);
+    expect(locales.cs['repository.refs.compareDiverged']).not.toBe(
+      locales.en['repository.refs.compareDiverged'],
     );
   });
 });

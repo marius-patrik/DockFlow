@@ -805,8 +805,8 @@ check(
       server.includes("'cherry-pick', '-x'") &&
       server.includes('GIT_ASKPASS') &&
       trpc.includes('...githubCommitOpsProcedures') &&
-      ui.includes('Revert (creates PR)') &&
-      ui.includes('Cherry-pick onto branch (creates PR)') &&
+      ui.includes('repository.refs.revertCreatesPr') &&
+      ui.includes('repository.refs.cherryPickCreatesPr') &&
       detail.includes('defaultBranch={info.defaultBranch}'),
   ),
 );
@@ -1021,6 +1021,29 @@ check(
       en.includes('relations: {') &&
       cs.includes('readiness: {') &&
       sk.includes('prFiles: {'),
+  ),
+);
+
+check(
+  'slice 35 i18n code/refs surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/code.tsx',
+      '../src/components/github/refs.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([code, refs, en, cs, sk]) =>
+      code.includes('repository.code.deleteDescriptionBranch') &&
+      code.includes('repository.code.symbolAria') &&
+      refs.includes('repository.refs.compareSummary') &&
+      refs.includes('compareStatusLabel(t,') &&
+      refs.includes('prFileStatusLabel(t,') &&
+      en.includes('code: {') &&
+      cs.includes('refs: {') &&
+      sk.includes('refs: {'),
   ),
 );
 
