@@ -195,8 +195,12 @@ function vtsFixture(): Uint8Array {
     putBcdTime(
       b,
       start + 4,
-      cells.filter((c) => c.category >> 6 !== 2 && c.category >> 6 !== 3).reduce((s, c) => s + c.sec, 0) +
-        (cells.some((c) => c.category >> 6 === 3) ? cells.find((c) => c.category >> 6 === 1)!.sec : 0),
+      cells
+        .filter((c) => c.category >> 6 !== 2 && c.category >> 6 !== 3)
+        .reduce((s, c) => s + c.sec, 0) +
+        (cells.some((c) => c.category >> 6 === 3)
+          ? cells.find((c) => c.category >> 6 === 1)!.sec
+          : 0),
     );
     const programMapAt = 0xec;
     const cellAt = programMapAt + programs.length;
@@ -216,12 +220,16 @@ function vtsFixture(): Uint8Array {
   };
   // PGC1 cells: plain 60s; angle block (mode1/type1, mode3/type1) 30s
   // each interleaved; plain 45s. Programs start at cells 1, 2, 4.
-  const pgc2At = pgc(pgc1At, [1, 2, 4], [
-    { category: 0, sec: 60, first: 0, last: 999 },
-    { category: (1 << 6) | (1 << 4) | 0x04 | 0x01, sec: 30, first: 1000, last: 1999 },
-    { category: (3 << 6) | (1 << 4) | 0x04 | 0x01, sec: 30, first: 1000, last: 1999 },
-    { category: 0, sec: 45, first: 2000, last: 2999 },
-  ]);
+  const pgc2At = pgc(
+    pgc1At,
+    [1, 2, 4],
+    [
+      { category: 0, sec: 60, first: 0, last: 999 },
+      { category: (1 << 6) | (1 << 4) | 0x04 | 0x01, sec: 30, first: 1000, last: 1999 },
+      { category: (3 << 6) | (1 << 4) | 0x04 | 0x01, sec: 30, first: 1000, last: 1999 },
+      { category: 0, sec: 45, first: 2000, last: 2999 },
+    ],
+  );
   pgc(pgc2At, [1], [{ category: 0, sec: 20, first: 3000, last: 3499 }]);
   be32(b, pgcit + 8 + 4, pgc1At);
   be32(b, pgcit + 16 + 4, pgc2At);

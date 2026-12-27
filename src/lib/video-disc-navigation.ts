@@ -15,8 +15,7 @@
 
 const u16be = (b: Uint8Array, o: number) => ((b[o] ?? 0) << 8) | (b[o + 1] ?? 0);
 const u32be = (b: Uint8Array, o: number) =>
-  (((b[o] ?? 0) << 24) | ((b[o + 1] ?? 0) << 16) | ((b[o + 2] ?? 0) << 8) | (b[o + 3] ?? 0)) >>>
-  0;
+  (((b[o] ?? 0) << 24) | ((b[o + 1] ?? 0) << 16) | ((b[o + 2] ?? 0) << 8) | (b[o + 3] ?? 0)) >>> 0;
 const ascii = (b: Uint8Array, o: number, len: number) =>
   String.fromCharCode(...b.slice(o, o + len)).replace(/\0.*$/, '');
 
@@ -540,7 +539,11 @@ export function dvdSelectedCells(pgc: DvdPgc, angle = 1): DvdCell[] {
     if (cell.blockType === 1 && cell.blockMode === 1) {
       const block = [cell];
       i++;
-      while (i < pgc.cells.length && pgc.cells[i]!.blockType === 1 && pgc.cells[i]!.blockMode !== 1) {
+      while (
+        i < pgc.cells.length &&
+        pgc.cells[i]!.blockType === 1 &&
+        pgc.cells[i]!.blockMode !== 1
+      ) {
         block.push(pgc.cells[i]!);
         const last = pgc.cells[i]!.blockMode === 3;
         i++;
