@@ -5,6 +5,7 @@ import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { FileTypeIcon } from '@/lib/file-icons';
 import type { PanelId } from '@/lib/layout';
+import { keepEditorTabOpen } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 
@@ -28,6 +29,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
     ? props.api.id.slice('editor:'.length)
     : (props.params?.path ?? null);
   const dirty = useAppStore((state) => (filePath ? Boolean(state.dirtyFiles[filePath]) : false));
+  const preview = useAppStore((state) => Boolean(filePath) && state.previewFile === filePath);
   const iconId = props.api.id.startsWith('browser:')
     ? 'browser'
     : props.api.id.startsWith('document:') || props.api.id.startsWith('pdf:')
@@ -51,6 +53,13 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
         data-ctx-type="tab"
         data-ctx-panel-id={props.api.id}
         data-ctx-label={label}
+        data-preview-tab={preview || undefined}
+        role="tab"
+        aria-selected={props.api.isActive}
+        tabIndex={-1}
+        onDoubleClick={() => {
+          if (preview && filePath) keepEditorTabOpen(filePath);
+        }}
       >
         {showIcon ? (
           /* Fixed 14px icon slot even when a panel has no icon, so
@@ -63,7 +72,11 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
             ) : null}
           </span>
         ) : null}
-        {showText ? <span className="max-w-40 truncate leading-none">{label}</span> : null}
+        {showText ? (
+          <span className={`max-w-40 truncate leading-none${preview ? ' italic' : ''}`}>
+            {label}
+          </span>
+        ) : null}
         {/* 12px slot = close glyph size, so text→close and close→edge
             measure the same --tab-spacing as edge→icon / icon→text. */}
         <span className="relative flex size-3 shrink-0 items-center justify-center">

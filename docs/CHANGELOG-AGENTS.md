@@ -948,3 +948,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   24 vars registered in the theme editor (Omnibar group) with
   matching index.css defaults, consumed centrally by data-slot;
   stock geometry unchanged, no profile special cases.
+- 2026-12-27: preview editor tabs (VS Code parity slice 8): general
+  `editor.previewTabs` setting (theme-managed, default off; VS Code
+  profile enables as data) — single italic preview slot replaced on
+  next open, dirty preview protected, double-click/edit/Keep Open
+  permanent. Pure `src/lib/preview-tabs.ts` + unit tests 8/8.

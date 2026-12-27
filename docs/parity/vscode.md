@@ -138,7 +138,7 @@
 - [ ] Merge editor: 3-way merge UI, accept current/incoming/both, conflict navigation
 - [ ] Notebook editor (.ipynb): cells, run, outputs, kernel picker — framework level
 - [ ] Hex editor / binary file handling, large file optimisations warning
-- [ ] Readonly editors, preview editors (italic tab), pinned editors
+- [ ] Readonly editors, preview editors (italic tab), pinned editors — preview editors landed 2026-12-27 (`editor.previewTabs`); readonly + pinned editors remain
 - [ ] Editor decorations API surface for extensions (gutter icons, inline text, overview ruler)
 - [ ] Overview ruler: errors/warnings/find matches/cursor markers right edge
 - [ ] Scroll behaviour: smooth scrolling, scroll beyond last line, mouse wheel zoom (Ctrl+wheel option), fast scroll sensitivity
@@ -148,7 +148,7 @@
 
 - [ ] Tab bar: 35px height, rounded pill tabs (28px, 6px radius), active pill editor background, inactive transparent dimmed
 - [ ] Tab close X on hover/active, dirty dot replaces X, middle-click close, pin tab (compact pinned area)
-- [ ] Preview tab italic title, preview replaced on next open, double-click/ edit makes permanent
+- [x] Preview tab italic title, preview replaced on next open, double-click/ edit makes permanent — 2026-12-27 general `editor.previewTabs` setting (theme-managed, VS Code profile enables as data): single preview slot, clean preview replaced on next open, dirty preview never auto-closed, italic tab (`data-preview-tab`), double-click file/tab, edit, or tab context-menu Keep Open makes permanent; pure `src/lib/preview-tabs.ts` unit-tested 8/8
 - [ ] Tab icons from file icon theme, label with path disambiguation for same-name files
 - [ ] Tab sizing options: fit/shrink/fixed, wrap tabs option, tab height density option
 - [ ] Editor groups: split right/down/left/up (Ctrl+\), drag tab to split/move between groups, group focus navigation

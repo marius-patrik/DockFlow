@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { documentPathFromPanelId, isDocumentPath, openDocumentPath } from '@/lib/document';
+import { keepPreviewOpen } from '@/lib/preview-tabs';
 import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
 
 /** Where the secondary panel area (Dockview edge group) sits. */
@@ -66,6 +67,9 @@ interface AppState {
   recentFiles: string[];
   /** Unsaved-changes flag per open editor file. */
   dirtyFiles: Record<string, boolean>;
+  /** Path of the preview (ephemeral) editor tab, if any
+   * (`editor.previewTabs`); transient, never persisted. */
+  previewFile: string | null;
   /** Last known layout (localStorage-persisted, account-synced). */
   layoutBlob: LayoutBlob | null;
   /** ISO timestamp of the last layout save (local or server). */
@@ -125,8 +129,10 @@ interface AppState {
   setSelectedFile: (path: string | null) => void;
   setOpenFiles: (paths: string[]) => void;
   setDirtyFile: (path: string, dirty: boolean) => void;
-  /** Select a file and open/focus the editor panel. */
-  openFile: (path: string) => void;
+  /** Select a file and open/focus the editor panel. With preview tabs
+   * on, opens as the preview tab unless `permanent` (double-click). */
+  openFile: (path: string, options?: { permanent?: boolean }) => void;
+  setPreviewFile: (path: string | null) => void;
   setLayoutBlob: (blob: LayoutBlob | null, updatedAt?: string | null) => void;
   setAuthDialogOpen: (open: boolean) => void;
   setOmnibarLocation: (location: OmnibarLocation) => void;
@@ -160,9 +166,11 @@ interface AppState {
  * The layout module registers how to open/focus the editor panel here, so the
  * store does not need to import the layout module (which imports the store).
  */
-let editorOpener: ((path: string) => void) | null = null;
+let editorOpener: ((path: string, options?: { permanent?: boolean }) => void) | null = null;
 
-export function registerEditorOpener(opener: ((path: string) => void) | null) {
+export function registerEditorOpener(
+  opener: ((path: string, options?: { permanent?: boolean }) => void) | null,
+) {
   editorOpener = opener;
 }
 
@@ -175,6 +183,7 @@ export const useAppStore = create<AppState>()(
       openFiles: [],
       recentFiles: [],
       dirtyFiles: {},
+      previewFile: null,
       layoutBlob: null,
       layoutUpdatedAt: null,
       authDialogOpen: false,
@@ -211,12 +220,16 @@ export const useAppStore = create<AppState>()(
           ].slice(0, 20),
         })),
       setDirtyFile: (path, dirty) =>
-        set((state) =>
-          state.dirtyFiles[path] === dirty
-            ? state
-            : { dirtyFiles: { ...state.dirtyFiles, [path]: dirty } },
-        ),
-      openFile: (path) => {
+        set((state) => ({
+          dirtyFiles:
+            state.dirtyFiles[path] === dirty
+              ? state.dirtyFiles
+              : { ...state.dirtyFiles, [path]: dirty },
+          // Editing a preview tab makes it permanent.
+          previewFile: dirty ? keepPreviewOpen(state.previewFile, path) : state.previewFile,
+        })),
+      setPreviewFile: (path) => set({ previewFile: path }),
+      openFile: (path, options) => {
         if (isDocumentPath(path)) {
           openDocumentPath(path);
           return;
@@ -225,7 +238,7 @@ export const useAppStore = create<AppState>()(
           selectedFile: path,
           recentFiles: [path, ...state.recentFiles.filter((entry) => entry !== path)].slice(0, 20),
         }));
-        editorOpener?.(path);
+        editorOpener?.(path, options);
       },
       setLayoutBlob: (blob, updatedAt) =>
         set({
