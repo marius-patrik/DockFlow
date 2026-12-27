@@ -2058,6 +2058,118 @@ export interface BlenderScripting {
   }[];
 }
 
+/** Workspaces, editors & customisation (slice 37, §19). Engine in
+ * workspaces.ts; mutated server-side, persisted in the document. */
+export type BlenderEditorType =
+  | 'viewport3d'
+  | 'image'
+  | 'uv'
+  | 'shader'
+  | 'geometryNode'
+  | 'compositor'
+  | 'textureNode'
+  | 'timeline'
+  | 'dopeSheet'
+  | 'graph'
+  | 'nla'
+  | 'sequencer'
+  | 'movieClip'
+  | 'spreadsheet'
+  | 'outliner'
+  | 'properties'
+  | 'fileBrowser'
+  | 'assetBrowser'
+  | 'text'
+  | 'console'
+  | 'info'
+  | 'preferences'
+  | 'drivers';
+export interface BlenderEditorRegion {
+  collapsed: boolean;
+  side: 'left' | 'right' | 'top' | 'bottom';
+}
+export interface BlenderEditorArea {
+  id: string;
+  type: BlenderEditorType;
+  /** Fractional rect within the workspace, 0..1. */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  regions: {
+    header: BlenderEditorRegion;
+    toolShelf: BlenderEditorRegion;
+    sidebar: BlenderEditorRegion;
+    statusBar: BlenderEditorRegion;
+  };
+}
+export interface BlenderWorkspace {
+  id: string;
+  name: string;
+  builtin: boolean;
+  icon: string;
+  areas: BlenderEditorArea[];
+  activeAreaId: string;
+  pinScene: boolean;
+  sceneName: string;
+  /** Add-on ids allowed in this workspace; empty = all enabled. */
+  addonFilter: string[];
+  propertiesTab: string;
+}
+export interface BlenderWorkspacePreferences {
+  resolutionScale: number;
+  lineWidth: number;
+  showSplash: boolean;
+  tooltips: boolean;
+  pythonTooltips: boolean;
+  developerExtras: boolean;
+  themePreset: string;
+  keymapPreset: string;
+  fontSize: number;
+  uiFont: string;
+  monoFont: string;
+  hinting: 'none' | 'slight' | 'full';
+  subpixel: boolean;
+  input: { dragThreshold: number; tabletPressure: boolean; emulateThreeButtonMouse: boolean };
+  navigation: { orbitStyle: 'turntable' | 'trackball'; zoomToMouse: boolean; autoDepth: boolean };
+  system: { memoryLimitMb: number; undoSteps: number; computeDevice: string };
+  filePaths: { textures: string; fonts: string; sounds: string; scripts: string };
+  saveLoad: { compressFile: boolean; loadUi: boolean; autoSave: boolean; autoSaveMinutes: number };
+  animation: { frameRate: number; syncToAudio: boolean; defaultInterpolation: string };
+  editing: { globalUndo: boolean; greasePencilUndo: boolean; sculptUndo: boolean };
+  viewport: { quality: string; showGizmos: boolean; textSize: number };
+  lights: { studioLight: string; matcap: string };
+  colourManagement: { viewTransform: string; look: string; exposure: number; gamma: number };
+}
+export interface BlenderWorkspaces {
+  workspaces: BlenderWorkspace[];
+  activeWorkspaceId: string;
+  preferences: BlenderWorkspacePreferences;
+  theme: { name: string; colors: Record<string, string> };
+  studioLights: {
+    id: string;
+    name: string;
+    kind: 'studio' | 'matcap';
+    builtin: boolean;
+    dataUrl: string;
+  }[];
+  quickFavourites: Record<string, string[]>;
+  favouritesMode: string;
+  status: {
+    dirty: boolean;
+    saveState: 'saved' | 'unsaved' | 'autosaved';
+    autosaveAt: number;
+    activeTool: string;
+    jobLabel: string;
+    jobProgress: number;
+  };
+  history: { undo: string[]; redo: string[] };
+  panels: { id: string; editorType: BlenderEditorType; revision: number; lastSeenAt: number }[];
+  revision: number;
+  layoutVersion: number;
+  lastSavedAt: number;
+}
+
 export interface BlenderSceneDocument {
   schemaVersion: 1;
   objects: BlenderObject[];
@@ -2093,6 +2205,8 @@ export interface BlenderSceneDocument {
   tracking?: BlenderTracking | undefined;
   /** Scripting & add-ons (slice 36, §18); absent on older scenes. */
   scripting?: BlenderScripting | undefined;
+  /** Workspaces/editors/customisation (slice 37, §19). */
+  workspaces?: BlenderWorkspaces | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({
