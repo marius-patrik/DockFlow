@@ -55,7 +55,8 @@ function flattenSetting(key: string, value: unknown): [string, unknown][] {
   if (
     (key === 'appearance.panelIconMappings' ||
       key === 'appearance.fileIconMappings' ||
-      key === 'keybindings.overrides') &&
+      key === 'keybindings.overrides' ||
+      key === 'keybindings.whenClauses') &&
     isRecord(value)
   ) {
     return Object.entries(value).map(([target, mapping]) => [`${key}.${target}`, mapping]);

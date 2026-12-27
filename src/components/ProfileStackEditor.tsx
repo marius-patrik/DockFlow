@@ -41,6 +41,7 @@ import {
   type ProfileFolder,
   type ProfileState,
   parseKeybindingOverrides,
+  parseKeybindingWhenClauses,
   parseProfileFolder,
   parseProfileState,
   profileActivationPatch,
@@ -177,7 +178,7 @@ export function ProfileStackEditor() {
       keybindings: {},
     };
     const kindOf = (key: string): ThemeLayerKind =>
-      key === 'keybindings.overrides'
+      key === 'keybindings.overrides' || key === 'keybindings.whenClauses'
         ? 'keybindings'
         : key === 'general.contextMenu'
           ? 'context-menu'
@@ -197,6 +198,9 @@ export function ProfileStackEditor() {
     // even when no stack layer set them.
     byKind.keybindings['keybindings.overrides'] = parseKeybindingOverrides(
       current['keybindings.overrides'],
+    );
+    byKind.keybindings['keybindings.whenClauses'] = parseKeybindingWhenClauses(
+      current['keybindings.whenClauses'],
     );
     const profile: ProfileFolder = {
       manifest: {

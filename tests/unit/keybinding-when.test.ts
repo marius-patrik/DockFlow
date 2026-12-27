@@ -138,3 +138,43 @@ describe('when-clause keybinding dispatch', () => {
     }
   });
 });
+
+describe('keybindings.whenClauses profile layer', () => {
+  test('layers merge per command, user diff is per command, junk dropped', async () => {
+    const { EMPTY_PROFILE_STATE, parseProfileFolder, resolveStack, userOverrides } = await import(
+      '@/lib/theme-stack'
+    );
+    const folder = parseProfileFolder({
+      manifest: { id: 'test-profile', label: 'Test', stack: ['keybindings'] },
+      layers: {
+        keybindings: {
+          kind: 'keybindings',
+          label: 'keys',
+          settings: {
+            'keybindings.whenClauses': {
+              'app.palette': 'editorTextFocus',
+              evil: { nested: true },
+            },
+          },
+        },
+      },
+    });
+    expect(folder?.layers.keybindings?.settings['keybindings.whenClauses']).toEqual({
+      'app.palette': 'editorTextFocus',
+    });
+    const state = {
+      ...EMPTY_PROFILE_STATE,
+      userProfiles: folder ? [folder] : [],
+      stack: [{ profileId: 'test-profile', kind: 'keybindings' as const, enabled: true }],
+    };
+    const resolved = resolveStack(state);
+    expect(resolved['keybindings.whenClauses']).toEqual({ 'app.palette': 'editorTextFocus' });
+    // Editing one clause diffs only that command; deleting diffs as cleared.
+    expect(
+      userOverrides({ 'keybindings.whenClauses': { 'app.palette': '!inputFocus' } }, resolved),
+    ).toEqual({ 'keybindings.whenClauses': { 'app.palette': '!inputFocus' } });
+    expect(userOverrides({ 'keybindings.whenClauses': {} }, resolved)).toEqual({
+      'keybindings.whenClauses': { 'app.palette': '' },
+    });
+  });
+});

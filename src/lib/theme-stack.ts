@@ -427,8 +427,10 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.customIcons',
   // context menu customization (context-menu.json layer)
   'general.contextMenu',
-  // keybinding overrides (keybindings.json layer, merged per command)
+  // keybinding overrides + when-clauses (keybindings.json layer,
+  // merged per command)
   'keybindings.overrides',
+  'keybindings.whenClauses',
 ];
 const MANAGED = new Set(THEME_MANAGED_KEYS);
 
@@ -441,12 +443,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /** Keybinding layer value: bounded {commandId: binding} string map. */
 export function parseKeybindingOverrides(raw: unknown): Record<string, string> {
+  return parseCommandStringMap(raw, 64);
+}
+
+/** When-clause layer value: bounded {commandId: expression} string map. */
+export function parseKeybindingWhenClauses(raw: unknown): Record<string, string> {
+  return parseCommandStringMap(raw, 256);
+}
+
+function parseCommandStringMap(raw: unknown, maxValueLength: number): Record<string, string> {
   const overrides: Record<string, string> = {};
   if (!isRecord(raw)) return overrides;
-  for (const [commandId, binding] of Object.entries(raw)) {
+  for (const [commandId, value] of Object.entries(raw)) {
     if (Object.keys(overrides).length >= 512) break;
-    if (commandId.length > 128 || typeof binding !== 'string' || binding.length > 64) continue;
-    overrides[commandId] = binding;
+    if (commandId.length > 128 || typeof value !== 'string' || value.length > maxValueLength) {
+      continue;
+    }
+    overrides[commandId] = value;
   }
   return overrides;
 }
@@ -456,7 +469,12 @@ function parseLayerDoc(raw: unknown, kind: ThemeLayerKind): ThemeLayerDoc | null
   const settings: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(migrateSettingKeys(raw.settings))) {
     if (!MANAGED.has(key)) continue;
-    settings[key] = key === 'keybindings.overrides' ? parseKeybindingOverrides(value) : value;
+    settings[key] =
+      key === 'keybindings.overrides'
+        ? parseKeybindingOverrides(value)
+        : key === 'keybindings.whenClauses'
+          ? parseKeybindingWhenClauses(value)
+          : value;
   }
   return {
     kind,
@@ -611,6 +629,11 @@ function mergeLayerSettings(
         ...parseKeybindingOverrides(target[key]),
         ...parseKeybindingOverrides(value),
       };
+    } else if (key === 'keybindings.whenClauses') {
+      target[key] = {
+        ...parseKeybindingWhenClauses(target[key]),
+        ...parseKeybindingWhenClauses(value),
+      };
     } else if (
       (key === 'appearance.panelIconMappings' || key === 'appearance.fileIconMappings') &&
       isRecord(value)
@@ -660,12 +683,15 @@ export function userOverrides(
       if (Object.keys(diff).length > 0) overrides[key] = diff;
       continue;
     }
-    if (key === 'keybindings.overrides') {
-      // Per-command diff, like themeVars: a rebind survives stack edits
-      // without pinning the profile's other bindings; deleting a
-      // stack-bound command from the live record diffs as an unbind.
-      const mine = parseKeybindingOverrides(values[key]);
-      const theirs = parseKeybindingOverrides(base[key]);
+    if (key === 'keybindings.overrides' || key === 'keybindings.whenClauses') {
+      // Per-command diff, like themeVars: a rebind / when-clause edit
+      // survives stack edits without pinning the profile's other
+      // bindings; deleting a stack-bound command from the live record
+      // diffs as an unbind / cleared clause.
+      const parse =
+        key === 'keybindings.overrides' ? parseKeybindingOverrides : parseKeybindingWhenClauses;
+      const mine = parse(values[key]);
+      const theirs = parse(base[key]);
       const diff: Record<string, string> = {};
       for (const [commandId, binding] of Object.entries(mine)) {
         if (binding !== theirs[commandId]) diff[commandId] = binding;
@@ -703,6 +729,7 @@ export const PROFILE_EXTRA_DEFAULTS: Record<string, unknown> = {
   'general.shellLayout': null,
   'general.contextMenu': EMPTY_CONTEXT_MENU_CONFIG,
   'keybindings.overrides': {},
+  'keybindings.whenClauses': {},
   'appearance.themeVars': {},
   'appearance.panelIconMappings': {},
   'appearance.fileIconMappings': {},
