@@ -8,7 +8,6 @@ import {
   CHART_TYPES,
   changeChartType,
   chartDataToText,
-  chartSvg,
   defaultChart,
   formatChartNumber,
   histogramBins,
@@ -20,6 +19,7 @@ import {
   removeChartSeries,
   setChartCell,
 } from '../../src/lib/document/chart';
+import { chartSvg } from '../../src/lib/document/chart-svg';
 
 describe('document chart engine', () => {
   test('catalogue covers the Word chart families', () => {
