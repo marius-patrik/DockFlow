@@ -4088,3 +4088,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP, Workbook file sidebar section, EN/CS/SK. 7 parity boxes
   flipped (31 checked / 823 open). Custom properties stay in Dockflow
   (ExcelJS has no custom-properties writer).
+- 2026-12-27: Sheet slice 7 (Find & Replace, Go To, Go To Special):
+  pure `src/lib/sheet-find-replace.ts` (wildcards, case/entire-cell,
+  values/formulas, rows/columns order, replace coercion, defined-name
+  go-to, special kinds incl. precedents/dependents/differences),
+  `sheet.find/replace/goTo/goToSpecial` auto-MCP, Find & replace
+  sidebar section, EN/CS/SK `sheet.find.*`; unit 13/13, smoke slice-7
+  checks; parity 31 -> 35 checked / 819 open. Stacked on slice 6.

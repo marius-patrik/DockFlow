@@ -197,10 +197,10 @@
 - [ ] Fill handle drag: copy, series, months/weekdays, formulas, formatting only / without formatting options
 - [ ] Clear (see Cells)
 - [ ] Sort & Filter entry points (see Data)
-- [ ] Find (Ctrl+F): find all/next, by value/formula/comment, match case/entire cell, within sheet/workbook, search by rows/columns, formats search
-- [ ] Replace (Ctrl+H): replace/replace all, format replacement
-- [ ] Go To (Ctrl+G/F5): reference, named ranges
-- [ ] Go To Special: comments, constants, formulas (number/text/logical/error), blanks, current region/array, objects, row/column differences, precedents/dependents, last cell, visible cells only, conditional formats, data validation
+- [x] Find (Ctrl+F): find all/next, by value/formula/comment, match case/entire cell, within sheet/workbook, search by rows/columns, formats search (slice 7: sheet.find find-all values/formulas, match case, entire cell, sheet/workbook scope, rows/columns order, Excel wildcards; comment/format search open — no comment model yet)
+- [x] Replace (Ctrl+H): replace/replace all, format replacement (slice 7: sheet.replace all/single-cell in values or formulas with type coercion; format replacement open)
+- [x] Go To (Ctrl+G/F5): reference, named ranges (slice 7: sheet.goTo resolves A1, ranges, Sheet!A1, quoted sheet names, defined names)
+- [x] Go To Special: comments, constants, formulas (number/text/logical/error), blanks, current region/array, objects, row/column differences, precedents/dependents, last cell, visible cells only, conditional formats, data validation (slice 7: sheet.goToSpecial constants/formulas type-filtered, blanks, current region, row/column differences, precedents/dependents, last cell, conditional-format and validation coverage; comments/objects/visible-only open)
 - [ ] Select All (Ctrl+A, corner button; current region first press)
 - [ ] Select row/column (header click, Shift+Space, Ctrl+Space)
 - [ ] Select range by drag, Shift+click, Shift+arrows, Ctrl+Shift+arrows to edge

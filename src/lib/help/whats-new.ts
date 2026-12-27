@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Sheet gains Find & Replace in its sidebar: find all by value or formula with match-case, entire-cell and Excel wildcards, replace all server-side, plus Go To (reference or defined name) and Go To Special (constants, formulas, blanks, precedents, dependents and more)',
+    surface: 'Sheet',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Sheet gains a much broader function library (financial, engineering, database, regex, working-day and more) plus an Insert Function browser in its sidebar: search by name, filter by category, read the signature, and insert into a cell',
     surface: 'Sheet',
   },

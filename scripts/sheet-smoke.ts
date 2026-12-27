@@ -240,3 +240,24 @@ assert(
   'slice6 compatibility XLOOKUP',
 );
 console.log('sheet slice6 smoke: all ok');
+
+// Slice 7: Find & Replace, Go To, Go To Special.
+import {
+  findInWorkbook,
+  goToSpecial,
+  replaceInWorkbook,
+  resolveGoTo,
+} from '../src/lib/sheet-find-replace';
+
+const wb7 = blankWorkbook('Slice7');
+const sheet7 = wb7.sheets[wb7.sheetOrder[0]];
+sheet7.cellData = {
+  '0': { '0': { v: 'Apple' }, '1': { v: 10 }, '2': { f: 'SUM(B1:B2)', v: 30 } },
+  '1': { '0': { v: 'apple pie' }, '1': { v: 20 } },
+};
+assert(findInWorkbook(wb7, { query: 'apple' }).length === 2, 'slice7 find all');
+assert(findInWorkbook(wb7, { query: 'SUM', lookIn: 'formulas' })[0].ref === 'C1', 'slice7 find formulas');
+assert(replaceInWorkbook(wb7, { query: 'apple', replacement: 'pear' }).replaced === 2, 'slice7 replace all');
+assert(resolveGoTo(wb7, 'B2')?.ref === 'B2', 'slice7 go to');
+assert(goToSpecial(wb7, { kind: 'precedents', ref: 'C1' }).refs.join(',') === 'B1,B2', 'slice7 precedents');
+console.log('sheet slice7 smoke: all ok');
