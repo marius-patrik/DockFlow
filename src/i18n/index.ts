@@ -3165,6 +3165,30 @@ export const resources = {
         contextOpen: 'Open {{surface}}',
         contextEmpty:
           'Open Keychain, Database, Diagram or Settings, then choose Help for this panel to see its explanation here.',
+        title: "Help",
+        subtitle: "Tour, setup, what is new, and reporting a problem.",
+        section: { "context": "This panel", "tour": "Guided tour", "setup": "Setup checklist", "whats-new": "What's new", "about": "About", "report": "Report a problem" },
+        tryIt: "Try it",
+        openSettings: "Open Settings",
+        tourPaletteTitle: "Command palette",
+        tourPaletteBody: "Every panel, command and file is one search away.",
+        tourContextTitle: "Context menus",
+        tourContextBody: "Right-click anything for actions on exactly that thing, including Remove and Configure.",
+        tourProfilesTitle: "Profiles",
+        tourProfilesBody: "Switch the whole look and layout; each profile keeps its own settings.",
+        tourHostsTitle: "SSH hosts",
+        tourHostsBody: "Point the workspace at your Mac, desktop or a server from the host switcher.",
+        aboutBody: "Desktop-style workspace: panels for code, documents, sheets, media and agents, fully customisable through profiles, themes and shell layout.",
+        reportBody: "Preview the diagnostics bundle before sharing it. Environment and surface state only — no account, paths, settings or tokens.",
+        reportNote: "What happened? What did you expect?",
+        downloadDiagnostics: "Download diagnostics",
+        copyDiagnostics: "Copy diagnostics",
+        diagnosticsCopied: "Diagnostics copied",
+        contextButton: "Help for this panel",
+        contextOpen: "Open {{surface}}",
+        contextEmpty: "Open Keychain, Database, Diagram or Settings, then choose Help for this panel to see its explanation here.",
+        whatsNewOpen: "Open",
+        aboutVersionUpdated: "Version {{version}} · Updated {{date}}",
         context: {
           keychain: {
             title: 'Keychain vault',
@@ -4464,6 +4488,8 @@ export const resources = {
         contextButton: "Nápověda pro tento panel",
         contextOpen: "Otevřít {{surface}}",
         contextEmpty: "Otevřete Klíčenku, Databázi, Diagram nebo Nastavení a zvolte Nápověda pro tento panel.",
+        whatsNewOpen: "Otevřít",
+        aboutVersionUpdated: "Verze {{version}} · Aktualizováno {{date}}",
         context: {
           keychain: {
             title: "Trezor Klíčenky",
@@ -5182,6 +5208,8 @@ export const resources = {
         contextButton: "Pomoc pre tento panel",
         contextOpen: "Otvoriť {{surface}}",
         contextEmpty: "Otvorte Kľúčenku, Databázu, Diagram alebo Nastavenia a zvoľte Pomoc pre tento panel.",
+        whatsNewOpen: "Otvoriť",
+        aboutVersionUpdated: "Verzia {{version}} · Aktualizované {{date}}",
         context: {
           keychain: {
             title: "Trezor Kľúčenky",

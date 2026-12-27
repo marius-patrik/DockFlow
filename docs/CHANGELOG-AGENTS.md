@@ -4176,3 +4176,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   top-right). All theme-managed/general, defaults reproduce stock;
   pure resolvers in `src/lib/toast/`, unit-tested.
   STYLING-ENGINE 173->178 done.
+- 2026-12-27: UX phase 18 what's-new deep links (plan
+  `docs/plans/ux-phase18.md`): typed `target` per entry
+  (panel/settings-field/help-section), `resolveWhatsNewTarget`
+  validation, Open button in Help centre executing through
+  `openPanel`/`requestSettingsField`, About version + updated
+  date from latest entry; EN/CS/SK copy, unit tests 3/3 new
+  (`tests/unit/whats-new.test.ts`, settings targets checked
+  against `settings.json`). §16 box annotated partial
+  (on-update prompt + screenshot remain).
