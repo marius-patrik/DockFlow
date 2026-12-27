@@ -38,6 +38,7 @@ export type GitHubRoute =
   | { kind: 'discussion'; repo: string; number: number }
   | { kind: 'profile'; login: string }
   | { kind: 'account' }
+  | { kind: 'explore'; section?: string }
   | { kind: 'projects'; scope?: 'viewer' | 'owner' | 'repo'; owner?: string; repo?: string }
   | { kind: 'project'; id?: string; owner?: string; number?: number };
 
@@ -124,6 +125,13 @@ export function parseGitHubUrl(raw: string): GitHubRoute | null {
   }
   if (url.hostname !== 'github.com' && url.hostname !== 'www.github.com') return null;
   if (parts.length === 1 && parts[0] === 'notifications') return { kind: 'notifications' };
+  if (parts[0] === 'explore' || parts[0] === 'trending')
+    return { kind: 'explore', section: 'trending' };
+  if (parts[0] === 'topics')
+    return parts[1]
+      ? { kind: 'search', query: `topic:${parts[1]}`, type: 'repositories' }
+      : { kind: 'explore', section: 'topics' };
+  if (parts[0] === 'marketplace') return { kind: 'explore', section: 'marketplace' };
   // Account settings pages route to the in-app account view.
   if (
     parts[0] === 'settings' &&
@@ -206,6 +214,12 @@ export function gitHubRouteUrl(route: GitHubRoute): string {
       return `https://github.com/${route.login}`;
     case 'account':
       return 'https://github.com/settings/keys';
+    case 'explore':
+      return route.section === 'marketplace'
+        ? 'https://github.com/marketplace'
+        : route.section === 'topics'
+          ? 'https://github.com/topics'
+          : 'https://github.com/explore';
     case 'projects':
       return route.owner
         ? `https://github.com/orgs/${route.owner}/projects`

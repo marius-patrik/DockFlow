@@ -7,6 +7,7 @@ import {
   Building2,
   CircleDot,
   Code2,
+  Compass,
   Download,
   ExternalLink,
   GitPullRequest,
@@ -66,6 +67,7 @@ import { useAppStore } from '@/store/app-store';
 import { AccountSettings } from './github/account';
 import { FileDetail } from './github/code';
 import { DiscussionDetail } from './github/discussions';
+import { ExploreView } from './github/explore';
 import { GistDetail, GistList } from './github/gists';
 import { OrgDetail, OrgList } from './github/orgs';
 import { ProjectDetail, ProjectList } from './github/projects';
@@ -218,9 +220,7 @@ export function GitHubBrowser({
       // RepoDetail owns the create dialog; give it a tick to mount when
       // arriving from a thread/file route.
       window.setTimeout(() => {
-        window.dispatchEvent(
-          new CustomEvent('dockflow:github-create', { detail: { kind, repo } }),
-        );
+        window.dispatchEvent(new CustomEvent('dockflow:github-create', { detail: { kind, repo } }));
       }, 100);
     },
     [navigate, selectedRepo],
@@ -358,6 +358,13 @@ export function GitHubBrowser({
             icon: Search,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'search' }),
+          },
+          {
+            id: 'github.explore',
+            label: 'Explore GitHub',
+            icon: Compass,
+            disabled: !linked,
+            onSelect: () => navigate({ kind: 'explore' }),
           },
           {
             id: 'github.gists',
@@ -661,6 +668,14 @@ export function GitHubBrowser({
           size="sm"
           variant="ghost"
           className="h-7 px-1.5"
+          onClick={() => navigate({ kind: 'explore' })}
+        >
+          <Compass className="size-3.5" /> Explore
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5"
           onClick={() => navigate({ kind: 'gists' })}
         >
           <Code2 className="size-3.5" /> Gists
@@ -711,6 +726,8 @@ export function GitHubBrowser({
       <Notifications navigate={navigate} />
     ) : route.kind === 'search' ? (
       <GlobalSearch initialQuery={route.query} initialType={route.type} navigate={navigate} />
+    ) : route.kind === 'explore' ? (
+      <ExploreView section={route.section} navigate={navigate} />
     ) : route.kind === 'gists' ? (
       <GistList navigate={navigate} />
     ) : route.kind === 'gist' ? (
@@ -748,7 +765,11 @@ export function GitHubBrowser({
 
   if (compact) {
     return (
-<div className="flex h-full min-h-0 w-full min-w-0 flex-col" onClickCapture={interceptLinks} onPasteCapture={interceptPaste}>
+      <div
+        className="flex h-full min-h-0 w-full min-w-0 flex-col"
+        onClickCapture={interceptLinks}
+        onPasteCapture={interceptPaste}
+      >
         {identity}
         {route.kind === 'home' ? (
           <RepoList compact selectedRepo={selectedRepo} navigate={navigate} />
@@ -761,7 +782,11 @@ export function GitHubBrowser({
   }
 
   return (
-<div className="flex h-full min-h-0 w-full min-w-0 flex-col" onClickCapture={interceptLinks} onPasteCapture={interceptPaste}>
+    <div
+      className="flex h-full min-h-0 w-full min-w-0 flex-col"
+      onClickCapture={interceptLinks}
+      onPasteCapture={interceptPaste}
+    >
       {identity}
       <div className="flex min-h-0 min-w-0 flex-1">
         <div className="flex w-80 shrink-0 flex-col border-r border-border">

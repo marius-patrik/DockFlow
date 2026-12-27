@@ -151,7 +151,8 @@ check(
   JSON.stringify(parseGitHubUrl('https://github.com/marius-patrik')) ===
     JSON.stringify({ kind: 'profile', login: 'marius-patrik' }),
 );
-check('reserved path is not a profile', parseGitHubUrl('https://github.com/explore') === null);
+check('explore path routes in-app', parseGitHubUrl('https://github.com/explore')?.kind === 'explore');
+check('reserved path is not a profile', parseGitHubUrl('https://github.com/pricing') === null);
 check(
   'slice4 procedures present and wired',
   await Promise.all(
@@ -752,6 +753,33 @@ check(
       ui.includes('History') &&
       detail.includes('<WikiTab') &&
       route.includes("wiki: 'wiki'"),
+  ),
+);
+
+check(
+  'slice 23 discovery wired',
+  await Promise.all(
+    [
+      '../src/lib/github-discovery.ts',
+      '../src/server/github-discovery.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/explore.tsx',
+      '../src/components/GitHubBrowser.tsx',
+      '../src/lib/github-route.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([lib, server, trpc, ui, browser, route]) =>
+      lib.includes('trendingQuery') &&
+      lib.includes('parseImportSource') &&
+      server.includes('githubImportRepository') &&
+      server.includes("'clone', '--mirror'") &&
+      server.includes('githubExplore') &&
+      server.includes('githubPinnedItems') &&
+      trpc.includes('...githubDiscoveryProcedures') &&
+      ui.includes('Begin import') &&
+      ui.includes('Marketplace') &&
+      browser.includes('<ExploreView') &&
+      route.includes("kind: 'explore'"),
   ),
 );
 

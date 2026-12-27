@@ -34,6 +34,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { PinnedItemsNote } from './explore';
 import { relativeTime, splitRepo } from './shared';
 
 type Navigate = (route: GitHubRoute) => void;
@@ -269,6 +270,7 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
               <TabsTrigger value="following">Following</TabsTrigger>
             </TabsList>
             <TabsContent value="overview">
+              {info.isViewer ? <PinnedItemsNote login={info.login} /> : null}
               <RepoRows
                 items={info.pinned.map((repo) => ({ ...repo, pushedAt: null }))}
                 navigate={navigate}

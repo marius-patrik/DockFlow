@@ -1,0 +1,475 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Compass, Download, GitFork, Import, Pin, Search, Star, Tag } from 'lucide-react';
+import { useState } from 'react';
+import { PanelError } from '@/components/PanelStates';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toast } from '@/components/ui/toast';
+import {
+  MARKETPLACE_CATEGORIES,
+  parseImportSource,
+  TRENDING_WINDOWS,
+  type TrendingWindow,
+  topicSearchQuery,
+} from '@/lib/github-discovery';
+import type { GitHubRoute } from '@/lib/github-route';
+import { useTRPC } from '@/lib/trpc';
+import { selectClassName, splitRepo } from './shared';
+
+type Navigate = (route: GitHubRoute) => void;
+
+interface DiscoveryRepo {
+  id: number;
+  fullName: string;
+  description: string | null;
+  language: string | null;
+  stars: number;
+  forks: number;
+  topics: string[];
+}
+
+function DiscoveryRepoRows({
+  items,
+  navigate,
+  empty,
+}: {
+  items: DiscoveryRepo[];
+  navigate: Navigate;
+  empty: string;
+}) {
+  if (!items.length) return <p className="px-3 py-2 text-sm text-muted-foreground">{empty}</p>;
+  return (
+    <div className="grid gap-0.5 p-2">
+      {items.map((repo) => (
+        <button
+          key={repo.id}
+          type="button"
+          onClick={() => navigate({ kind: 'repo', repo: repo.fullName, tab: 'overview' })}
+          className="rounded-md px-2 py-1.5 text-left hover:bg-accent"
+        >
+          <span className="block truncate text-sm font-medium">{repo.fullName}</span>
+          {repo.description ? (
+            <span className="block truncate text-xs text-muted-foreground">{repo.description}</span>
+          ) : null}
+          <span className="mt-0.5 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
+            {repo.language ? <span>{repo.language}</span> : null}
+            <span className="inline-flex items-center gap-0.5">
+              <Star className="size-3" /> {repo.stars.toLocaleString()}
+            </span>
+            <span className="inline-flex items-center gap-0.5">
+              <GitFork className="size-3" /> {repo.forks.toLocaleString()}
+            </span>
+            {repo.topics.slice(0, 4).map((topic) => (
+              <Badge key={topic} variant="secondary" className="px-1 text-[10px]">
+                {topic}
+              </Badge>
+            ))}
+          </span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Import an external git repository into GitHub (mirror clone + push). */
+export function ImportRepoButton({ navigate }: { navigate: Navigate }) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [sourceUrl, setSourceUrl] = useState('');
+  const [name, setName] = useState('');
+  const [org, setOrg] = useState('');
+  const [isPrivate, setIsPrivate] = useState(true);
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const source = parseImportSource(sourceUrl);
+  const importRepo = useMutation(
+    trpc.integrations.githubImportRepository.mutationOptions({
+      onSuccess: (data) => {
+        setOpen(false);
+        setPassword('');
+        void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+        toast.add({
+          title: `Imported ${data.fullName}`,
+          description: `${data.refCount} refs mirrored from ${data.sourceUrl}`,
+        });
+        navigate({ kind: 'repo', repo: data.fullName, tab: 'overview' });
+      },
+      onError: (error) =>
+        toast.add({ title: 'Could not import repository', description: error.message }),
+    }),
+  );
+  return (
+    <>
+      <Button size="sm" variant="outline" className="h-7 px-2" onClick={() => setOpen(true)}>
+        <Import className="size-3.5" /> Import
+      </Button>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Import repository</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-2">
+            <p className="text-xs text-muted-foreground">
+              Mirror-clones the source (all branches and tags) on the server and pushes it into a
+              new GitHub repository. GitHub's own Importer API is retired; this is the same result
+              over plain git.
+            </p>
+            <Input
+              value={sourceUrl}
+              onChange={(event) => {
+                setSourceUrl(event.target.value);
+                const parsed = parseImportSource(event.target.value);
+                if (parsed && !name) setName(parsed.suggestedName);
+              }}
+              placeholder="Source URL, e.g. https://gitlab.com/group/project.git"
+            />
+            {sourceUrl && !source ? (
+              <p className="text-xs text-destructive">
+                Use a public https:// git URL without embedded credentials.
+              </p>
+            ) : null}
+            <Input
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="New repository name"
+            />
+            <Input
+              value={org}
+              onChange={(event) => setOrg(event.target.value)}
+              placeholder="Organization (optional, defaults to your account)"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <Input
+                value={username}
+                onChange={(event) => setUsername(event.target.value)}
+                placeholder="Source username (private sources)"
+                autoComplete="off"
+              />
+              <Input
+                type="password"
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Source password / token"
+                autoComplete="off"
+              />
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={isPrivate}
+                onChange={(event) => setIsPrivate(event.target.checked)}
+              />
+              Private repository
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={!source || !name.trim() || importRepo.isPending}
+              onClick={() =>
+                importRepo.mutate({
+                  sourceUrl: sourceUrl.trim(),
+                  name: name.trim(),
+                  org: org.trim() || undefined,
+                  private: isPrivate,
+                  description: '',
+                  sourceUsername: username.trim() || undefined,
+                  sourcePassword: password || undefined,
+                })
+              }
+            >
+              {importRepo.isPending ? 'Importing…' : 'Begin import'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}
+
+function TrendingTab({ navigate }: { navigate: Navigate }) {
+  const trpc = useTRPC();
+  const [window, setWindow] = useState<TrendingWindow>('week');
+  const [language, setLanguage] = useState('');
+  const explore = useQuery(
+    trpc.integrations.githubExplore.queryOptions({
+      window,
+      language: language.trim() || undefined,
+      page: 1,
+      perPage: 30,
+    }),
+  );
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2">
+        <select
+          aria-label="Trending window"
+          className={selectClassName}
+          value={window}
+          onChange={(event) => setWindow(event.target.value as TrendingWindow)}
+        >
+          {TRENDING_WINDOWS.map((entry) => (
+            <option key={entry.id} value={entry.id}>
+              {entry.label}
+            </option>
+          ))}
+        </select>
+        <Input
+          value={language}
+          onChange={(event) => setLanguage(event.target.value)}
+          placeholder="Language (optional)"
+          className="h-7 w-44 text-xs"
+        />
+        <ImportRepoButton navigate={navigate} />
+      </div>
+      {explore.isPending ? (
+        <Skeleton className="m-3 h-24" />
+      ) : explore.isError ? (
+        <PanelError title="Could not load Explore" error={explore.error} />
+      ) : (
+        <>
+          <p className="px-3 text-xs text-muted-foreground">{explore.data.note}</p>
+          {explore.data.featuredTopics.length ? (
+            <div className="flex flex-wrap gap-1 px-3">
+              {explore.data.featuredTopics.map((topic) => (
+                <button
+                  key={topic.name}
+                  type="button"
+                  onClick={() =>
+                    navigate({
+                      kind: 'search',
+                      query: topicSearchQuery(topic.name),
+                      type: 'repositories',
+                    })
+                  }
+                >
+                  <Badge variant="secondary" className="px-1.5 text-[10px]">
+                    <Tag className="size-3" /> {topic.displayName ?? topic.name}
+                  </Badge>
+                </button>
+              ))}
+            </div>
+          ) : null}
+          <DiscoveryRepoRows
+            items={explore.data.items}
+            navigate={navigate}
+            empty="Nothing trending in this window."
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+function TopicsTab({ navigate }: { navigate: Navigate }) {
+  const trpc = useTRPC();
+  const [query, setQuery] = useState('');
+  const topics = useQuery(
+    trpc.integrations.githubTopics.queryOptions({ query, page: 1, perPage: 30 }),
+  );
+  return (
+    <div className="grid gap-2">
+      <div className="relative px-3 pt-2">
+        <Search className="pointer-events-none absolute top-1/2 left-5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search topics…"
+          className="h-7 pl-7 text-xs"
+        />
+      </div>
+      {topics.isPending ? (
+        <Skeleton className="m-3 h-24" />
+      ) : topics.isError ? (
+        <PanelError title="Could not load topics" error={topics.error} />
+      ) : topics.data.items.length === 0 ? (
+        <p className="px-3 py-2 text-sm text-muted-foreground">No topics match.</p>
+      ) : (
+        <div className="grid gap-0.5 p-2">
+          {topics.data.items.map((topic) => (
+            <button
+              key={topic.name}
+              type="button"
+              onClick={() =>
+                navigate({
+                  kind: 'search',
+                  query: topicSearchQuery(topic.name),
+                  type: 'repositories',
+                })
+              }
+              className="rounded-md px-2 py-1.5 text-left hover:bg-accent"
+            >
+              <span className="flex items-center gap-1.5 text-sm font-medium">
+                <Tag className="size-3.5 text-muted-foreground" />
+                {topic.displayName ?? topic.name}
+                {topic.featured ? (
+                  <Badge variant="secondary" className="px-1 text-[10px]">
+                    featured
+                  </Badge>
+                ) : null}
+              </span>
+              {topic.shortDescription ? (
+                <span className="block truncate text-xs text-muted-foreground">
+                  {topic.shortDescription}
+                </span>
+              ) : null}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MarketplaceTab({ navigate }: { navigate: Navigate }) {
+  const trpc = useTRPC();
+  const [category, setCategory] = useState('actions');
+  const [query, setQuery] = useState('');
+  const marketplace = useQuery(
+    trpc.integrations.githubMarketplace.queryOptions({
+      category,
+      query: query.trim() || undefined,
+      page: 1,
+      perPage: 30,
+    }),
+  );
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2">
+        <select
+          aria-label="Marketplace category"
+          className={selectClassName}
+          value={category}
+          onChange={(event) => setCategory(event.target.value)}
+        >
+          {MARKETPLACE_CATEGORIES.map((entry) => (
+            <option key={entry.id} value={entry.id}>
+              {entry.label}
+            </option>
+          ))}
+        </select>
+        <Input
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search listings…"
+          className="h-7 w-48 text-xs"
+        />
+      </div>
+      {marketplace.isPending ? (
+        <Skeleton className="m-3 h-24" />
+      ) : marketplace.isError ? (
+        <PanelError title="Could not load Marketplace" error={marketplace.error} />
+      ) : (
+        <>
+          <p className="px-3 text-xs text-muted-foreground">{marketplace.data.note}</p>
+          <DiscoveryRepoRows
+            items={marketplace.data.items}
+            navigate={navigate}
+            empty="No listings match."
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Explore: trending, topics browse and Marketplace listings, in-app. */
+export function ExploreView({ section, navigate }: { section?: string; navigate: Navigate }) {
+  const [tab, setTab] = useState(section ?? 'trending');
+  return (
+    <ScrollArea className="min-h-0 flex-1">
+      <div className="grid gap-2 py-2">
+        <h2 className="flex items-center gap-1.5 px-3 text-sm font-semibold">
+          <Compass className="size-4" /> Explore GitHub
+        </h2>
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList className="ml-3 w-fit">
+            <TabsTrigger value="trending">Trending</TabsTrigger>
+            <TabsTrigger value="topics">Topics</TabsTrigger>
+            <TabsTrigger value="marketplace">Marketplace</TabsTrigger>
+          </TabsList>
+          <TabsContent value="trending">
+            <TrendingTab navigate={navigate} />
+          </TabsContent>
+          <TabsContent value="topics">
+            <TopicsTab navigate={navigate} />
+          </TabsContent>
+          <TabsContent value="marketplace">
+            <MarketplaceTab navigate={navigate} />
+          </TabsContent>
+        </Tabs>
+      </div>
+    </ScrollArea>
+  );
+}
+
+/** Social-preview image for the repo-home sidebar. */
+export function SocialPreviewSection({ fullName }: { fullName: string }) {
+  const trpc = useTRPC();
+  const { owner, repo } = splitRepo(fullName);
+  const preview = useQuery(trpc.integrations.githubSocialPreview.queryOptions({ owner, repo }));
+  return (
+    <section className="grid gap-1.5">
+      <h3 className="text-xs font-semibold">Social preview</h3>
+      {preview.isPending ? (
+        <Skeleton className="h-24 w-full" />
+      ) : preview.data?.image ? (
+        <>
+          <img
+            src={`data:${preview.data.image.contentType};base64,${preview.data.image.dataBase64}`}
+            alt={`Social preview for ${fullName}`}
+            className="w-full rounded-md border border-border"
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-6 justify-start px-1 text-xs"
+            onClick={() => {
+              const link = document.createElement('a');
+              link.href = `data:${preview.data?.image?.contentType};base64,${preview.data?.image?.dataBase64}`;
+              link.download = `${repo}-social-preview.png`;
+              link.click();
+            }}
+          >
+            <Download className="size-3.5" /> Download preview
+          </Button>
+        </>
+      ) : (
+        <p className="text-xs text-muted-foreground">No preview image served yet.</p>
+      )}
+      {preview.data ? (
+        <p className="text-[11px] text-muted-foreground">{preview.data.note}</p>
+      ) : null}
+    </section>
+  );
+}
+
+/** Pinned/pinnable items with the no-mutation state stated plainly. */
+export function PinnedItemsNote({ login }: { login: string }) {
+  const trpc = useTRPC();
+  const pinned = useQuery(trpc.integrations.githubPinnedItems.queryOptions({ login, org: false }));
+  if (!pinned.data) return null;
+  return (
+    <p className="flex items-start gap-1.5 px-3 py-1 text-xs text-muted-foreground">
+      <Pin className="mt-0.5 size-3.5 shrink-0" />
+      <span>
+        {pinned.data.pinned.length} pinned · {pinned.data.remaining} slots left ·{' '}
+        {pinned.data.pinnable.length} pinnable. {pinned.data.note}
+      </span>
+    </p>
+  );
+}
