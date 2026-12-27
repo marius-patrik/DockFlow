@@ -1,7 +1,7 @@
 # SSH hosts — plan & contract
 
-Status: slice 2 implemented (registry, switcher, terminal, Explorer
-files tree/read/write + mutations, git, search on selected host).
+Status: slice 3 implemented (registry, switcher, terminal, Explorer
+files, git, search, repos, watch, ACP on selected host).
 Later slices route remaining panels.
 
 ## Goal
@@ -67,8 +67,17 @@ user's host row or Local), `port-forwards`.
   selected host is SSH; Local keeps in-process fast paths. Remote root
   = host `defaultPath` or login home; paths stay root-relative, `.env*`
   and internal dirs refused, final symlinks refused on read/write,
-  POSIX remotes. Remaining: repos, watch (polling fallback), Database
-  (via forward), Document/Music/Video file sources, ACP spawn.
+  POSIX remotes. Slice 3 routes: repos (workspace folders under the
+  host root + clones under `<root>/.dockflow/repos`, cloned with the
+  remote's own git credentials — no token leaves this server; active
+  repo is per account per host and re-roots files/git/watch/terminal/
+  ACP through `effectiveHost`), watch (3s polling snapshot diff over
+  ssh, same change shape as the local watcher), ACP (agent binary
+  spawns on the selected host over OpenSSH, session cwd = resolved
+  remote root, fs read/write + terminal create route remotely with
+  the same .env/internal guards; provider keys stay in the remote
+  login environment). Remaining: Database (via forward),
+  Document/Music/Video file sources.
 - Switching host invalidates host-bound queries client-side (query keys
   carry active host id where panels adopt it).
 

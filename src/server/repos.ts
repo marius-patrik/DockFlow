@@ -15,6 +15,8 @@ import {
   writeActiveRepo,
 } from './active-repo';
 import { getStoredGitHubToken } from './github-auth';
+import { activeHost } from './hosts/active-host';
+import { cloneRemoteRepo, listRemoteRepos, remoteRepoExists } from './hosts/remote-repos';
 import { hostProcedure, protectedProcedure, providerAccessToken, t } from './procedure';
 import { WORKSPACE_ROOT } from './workspace-path';
 
@@ -78,8 +80,9 @@ function summarise(
   };
 }
 
-async function clonedFullNames(): Promise<Set<string>> {
-  const local = await listLocalRepos();
+async function clonedFullNames(userId: string): Promise<Set<string>> {
+  const host = await activeHost(userId);
+  const local = host.kind === 'ssh' ? await listRemoteRepos(host) : await listLocalRepos();
   return new Set(
     local
       .map((repo) => repo.fullName?.toLowerCase())
@@ -100,12 +103,37 @@ function assertOwnerRepo(owner: string, repo: string): void {
 
 export const reposRouter = t.router({
   active: protectedProcedure.query(async ({ ctx }) => {
-    return readActiveRepoRecord(ctx.session.user.id);
+    const host = await activeHost(ctx.session.user.id);
+    return readActiveRepoRecord(
+      ctx.session.user.id,
+      host.kind === 'ssh' ? String(host.id) : 'local',
+    );
   }),
 
   setActive: hostProcedure
     .input(z.object({ id: z.string().min(1).max(200) }))
     .mutation(async ({ ctx, input }) => {
+      const host = await activeHost(ctx.session.user.id);
+      if (host.kind === 'ssh') {
+        if (!(await remoteRepoExists(host, input.id))) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: `Unknown repository: ${input.id}` });
+        }
+        const label =
+          input.id === 'remote:.'
+            ? host.defaultPath?.trim() || 'Home'
+            : (input.id
+                .split('/')
+                .at(-1)
+                ?.replace(/^remote:/, '') ?? input.id);
+        const fullName = input.id.startsWith('remote-clone:')
+          ? input.id.slice('remote-clone:'.length)
+          : null;
+        return writeActiveRepo(
+          ctx.session.user.id,
+          { id: input.id, label, fullName },
+          String(host.id),
+        );
+      }
       const root = await resolveRepoRoot(input.id);
       if (!root) {
         throw new TRPCError({ code: 'NOT_FOUND', message: `Unknown repository: ${input.id}` });
@@ -119,8 +147,9 @@ export const reposRouter = t.router({
       return writeActiveRepo(ctx.session.user.id, { id: input.id, label, fullName });
     }),
 
-  local: hostProcedure.query(async () => {
-    return { repos: await listLocalRepos() };
+  local: hostProcedure.query(async ({ ctx }) => {
+    const host = await activeHost(ctx.session.user.id);
+    return { repos: host.kind === 'ssh' ? await listRemoteRepos(host) : await listLocalRepos() };
   }),
 
   /** ALL of the user's GitHub repos: every page, every affiliation. */
@@ -140,7 +169,7 @@ export const reposRouter = t.router({
         affiliation: 'owner,collaborator,organization_member',
       }),
     );
-    const cloned = await clonedFullNames();
+    const cloned = await clonedFullNames(ctx.session.user.id);
     return { repos: repos.map((repo) => summarise(repo, cloned)), total: repos.length };
   }),
 
@@ -158,7 +187,7 @@ export const reposRouter = t.router({
           order: 'desc',
         }),
       );
-      const cloned = await clonedFullNames();
+      const cloned = await clonedFullNames(ctx.session.user.id);
       return {
         repos: data.items.map((repo) => summarise(repo, cloned)),
         total: data.total_count,
@@ -169,6 +198,25 @@ export const reposRouter = t.router({
   clone: hostProcedure.input(ownerRepoInput).mutation(async ({ ctx, input }) => {
     assertOwnerRepo(input.owner, input.repo);
     const fullName = `${input.owner}/${input.repo}`;
+    const host = await activeHost(ctx.session.user.id);
+    if (host.kind === 'ssh') {
+      const remoteId = `remote-clone:${fullName}`;
+      if (!(await remoteRepoExists(host, remoteId))) {
+        try {
+          await cloneRemoteRepo(host, input.owner, input.repo);
+        } catch (error) {
+          throw new TRPCError({
+            code: 'BAD_GATEWAY',
+            message: `Clone failed for ${fullName} on ${host.name}: ${error instanceof Error ? error.message : 'unknown error'}`,
+          });
+        }
+      }
+      return writeActiveRepo(
+        ctx.session.user.id,
+        { id: remoteId, label: input.repo, fullName },
+        String(host.id),
+      );
+    }
     const id = `clone:${fullName}`;
     const existing = await resolveRepoRoot(id);
     if (existing) {

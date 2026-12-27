@@ -149,10 +149,12 @@ interface ActiveRepoRecord {
   recent: ActiveRepo[];
 }
 
-function recordPath(userId: string): string {
+function recordPath(userId: string, hostKey: string): string {
   // Better Auth user ids are opaque; keep only filesystem-safe chars.
   const safe = userId.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 128);
-  return path.join(WORKSPACE_ROOT, 'data', 'active-repo', `${safe}.json`);
+  const host = hostKey.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 64);
+  const name = host === 'local' ? `${safe}.json` : `${safe}--${host}.json`;
+  return path.join(WORKSPACE_ROOT, 'data', 'active-repo', name);
 }
 
 function parseActiveRepo(raw: unknown): ActiveRepo | null {
@@ -166,9 +168,12 @@ function parseActiveRepo(raw: unknown): ActiveRepo | null {
   };
 }
 
-export async function readActiveRepoRecord(userId: string): Promise<ActiveRepoRecord> {
+export async function readActiveRepoRecord(
+  userId: string,
+  hostKey = 'local',
+): Promise<ActiveRepoRecord> {
   try {
-    const parsed = JSON.parse(await readFile(recordPath(userId), 'utf8')) as Record<
+    const parsed = JSON.parse(await readFile(recordPath(userId, hostKey), 'utf8')) as Record<
       string,
       unknown
     >;
@@ -176,20 +181,27 @@ export async function readActiveRepoRecord(userId: string): Promise<ActiveRepoRe
     const recent = Array.isArray(parsed.recent)
       ? parsed.recent.map(parseActiveRepo).filter((entry) => entry !== null)
       : [];
-    if (active && (await resolveRepoRoot(active.id))) {
+    if (active && (hostKey !== 'local' || (await resolveRepoRoot(active.id)))) {
       return { active, recent };
     }
   } catch {
     // No record yet, or the repo vanished: Dockflow is the default.
   }
-  return { active: DEFAULT_REPO, recent: [] };
+  return {
+    active: hostKey === 'local' ? DEFAULT_REPO : { id: 'remote:.', label: 'Home', fullName: null },
+    recent: [],
+  };
 }
 
-export async function writeActiveRepo(userId: string, repo: ActiveRepo): Promise<ActiveRepoRecord> {
-  const previous = await readActiveRepoRecord(userId);
+export async function writeActiveRepo(
+  userId: string,
+  repo: ActiveRepo,
+  hostKey = 'local',
+): Promise<ActiveRepoRecord> {
+  const previous = await readActiveRepoRecord(userId, hostKey);
   const recent = [repo, ...previous.recent.filter((entry) => entry.id !== repo.id)].slice(0, 8);
   const record: ActiveRepoRecord = { active: repo, recent };
-  const file = recordPath(userId);
+  const file = recordPath(userId, hostKey);
   await mkdir(path.dirname(file), { recursive: true, mode: 0o700 });
   await writeFile(file, JSON.stringify(record, null, 2), { encoding: 'utf8', mode: 0o600 });
   return record;
