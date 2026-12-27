@@ -6,7 +6,7 @@ import { TaskItem } from '@tiptap/extension-task-item';
 import { TaskList } from '@tiptap/extension-task-list';
 import { TextAlign } from '@tiptap/extension-text-align';
 import { Typography } from '@tiptap/extension-typography';
-import { type Editor, EditorContent, useEditor } from '@tiptap/react';
+import { type Editor, EditorContent, Mark, useEditor } from '@tiptap/react';
 import { StarterKit } from '@tiptap/starter-kit';
 import {
   AlignCenterIcon,
@@ -19,14 +19,16 @@ import {
   ListIcon,
   MessageSquareIcon,
   RedoIcon,
-  SearchIcon,
   UnderlineIcon,
   UndoIcon,
   XIcon,
 } from 'lucide-animated';
 import {
   AlignJustify,
+  Baseline,
+  CaseSensitive,
   Code,
+  Eraser,
   Highlighter,
   ImagePlus,
   ListChecks,
@@ -34,22 +36,29 @@ import {
   Minus,
   Quote,
   Strikethrough,
+  Subscript,
+  Superscript,
   Table as TableIcon,
+  ZoomIn,
 } from 'lucide-react';
-import { type ComponentType, useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
-import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
-import { Tip } from '@/components/Tip';
+import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Slider } from '@/components/ui/slider';
 import type { PageSetup } from '@/lib/document';
+import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
+import type { ToolbarAction } from '@/lib/toolbar';
+import { useToolbarFocus } from '@/lib/toolbar-focus';
 import './document.css';
 
 /**
- * Tiptap WYSIWYG editor: formatting bar (editor chrome, like the PDF
- * viewer's page bar — shell menus/actions also carry these via toolbar
- * contributions in DocumentPanel), page-styled surface driven by page
- * setup, find/replace, character/word count.
+ * Tiptap WYSIWYG editor: formatting tools register as the focused
+ * target of the global toolbar (docs/plans/global-toolbar.md) — no
+ * in-panel formatting bar. Page-styled surface driven by page setup,
+ * find/replace bars stay as transient content UI.
  *
  * Static lucide-react icons only where lucide-animated 1.0.5 has no
  * equivalent (Strikethrough, headings, lists variants, Table, Image,
@@ -64,6 +73,8 @@ export interface WysiwygApi {
 }
 
 interface Props {
+  /** Dockview panel id, for the global-toolbar focused target. */
+  panelId: string;
   initialDoc: unknown;
   pageSetup: PageSetup;
   /** Increment to open the find bar (Cmd+F / omnibar). */
@@ -80,6 +91,175 @@ const PAPER_WIDTH_CM: Record<PageSetup['paper'], number> = {
   a5: 14.8,
   a3: 29.7,
 };
+
+/** Word's standard text-highlight palette (name, hex). */
+const HIGHLIGHT_COLOURS: Array<[string, string]> = [
+  ['Yellow', '#ffff00'],
+  ['Bright green', '#00ff00'],
+  ['Turquoise', '#00ffff'],
+  ['Pink', '#ff00ff'],
+  ['Blue', '#0000ff'],
+  ['Red', '#ff0000'],
+  ['Dark blue', '#000080'],
+  ['Teal', '#008080'],
+  ['Green', '#008000'],
+  ['Violet', '#800080'],
+  ['Dark red', '#800000'],
+  ['Dark yellow', '#808000'],
+  ['Gray-50%', '#808080'],
+  ['Gray-25%', '#c0c0c0'],
+  ['Black', '#000000'],
+];
+
+/** Menu icon that is just a colour swatch (highlight palette entries). */
+const swatchIcons = new Map<string, ({ className }: { className?: string }) => ReactNode>();
+function swatchIcon(colour: string) {
+  let icon = swatchIcons.get(colour);
+  if (!icon) {
+    icon = ({ className }: { className?: string }) => (
+      <span
+        className={className}
+        style={{
+          display: 'inline-block',
+          background: colour,
+          border: '1px solid rgb(0 0 0 / 0.25)',
+          borderRadius: 2,
+        }}
+      />
+    );
+    swatchIcons.set(colour, icon);
+  }
+  return icon;
+}
+
+function DoubleStrikeIcon({ className }: { className?: string }) {
+  return (
+    <span
+      className={className}
+      style={{
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        fontSize: '0.85em',
+        fontWeight: 600,
+        textDecorationLine: 'line-through',
+        textDecorationStyle: 'double',
+      }}
+    >
+      S
+    </span>
+  );
+}
+
+/**
+ * Double strikethrough: a distinct mark from StarterKit's single
+ * `strike` (the two replace each other in the toolbar actions, as in
+ * Word). Serialises as <s data-double-strike>; document.css renders
+ * the double line. The Typst serializer does not know this mark yet.
+ */
+const DoubleStrike = Mark.create({
+  name: 'doubleStrike',
+  parseHTML() {
+    return [{ tag: 's[data-double-strike]' }, { tag: 'span[data-double-strike]' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['s', { ...HTMLAttributes, 'data-double-strike': '' }, 0];
+  },
+});
+
+/** Subscript (Word Ctrl+=): <sub>, replaces superscript. */
+const SubscriptMark = Mark.create({
+  name: 'subscript',
+  excludes: 'superscript',
+  parseHTML() {
+    return [{ tag: 'sub' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['sub', HTMLAttributes, 0];
+  },
+  addKeyboardShortcuts() {
+    return { 'Mod-=': () => this.editor.commands.toggleMark('subscript') };
+  },
+});
+
+/** Superscript (Word Ctrl+Shift+=): <sup>, replaces subscript. */
+const SuperscriptMark = Mark.create({
+  name: 'superscript',
+  excludes: 'subscript',
+  parseHTML() {
+    return [{ tag: 'sup' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['sup', HTMLAttributes, 0];
+  },
+  addKeyboardShortcuts() {
+    return { 'Mod-Shift-=': () => this.editor.commands.toggleMark('superscript') };
+  },
+});
+
+/** Font colour (Word Font Color): span with inline colour. */
+const TextColour = Mark.create({
+  name: 'textColour',
+  addAttributes() {
+    return {
+      color: {
+        default: null,
+        parseHTML: (element) => element.style.color || null,
+        renderHTML: (attributes) =>
+          attributes.color ? { style: `color: ${attributes.color}` } : {},
+      },
+    };
+  },
+  parseHTML() {
+    return [{ tag: 'span[style*="color"]' }];
+  },
+  renderHTML({ HTMLAttributes }) {
+    return ['span', HTMLAttributes, 0];
+  },
+});
+
+/** All caps / small caps / hidden text (Word Font dialog effects). */
+function capsMark(name: string, dataAttr: string, shortcut: string) {
+  return Mark.create({
+    name,
+    parseHTML() {
+      return [{ tag: `span[${dataAttr}]` }];
+    },
+    renderHTML({ HTMLAttributes }) {
+      return ['span', { ...HTMLAttributes, [dataAttr]: '' }, 0];
+    },
+    addKeyboardShortcuts() {
+      return { [shortcut]: () => this.editor.commands.toggleMark(name) };
+    },
+  });
+}
+const AllCaps = capsMark('allCaps', 'data-all-caps', 'Mod-Shift-a');
+const SmallCaps = capsMark('smallCaps', 'data-small-caps', 'Mod-Shift-k');
+const HiddenText = capsMark('hiddenText', 'data-hidden-text', 'Mod-Shift-h');
+
+/** Word's standard font-colour palette (name, hex). */
+const FONT_COLOURS: Array<[string, string]> = [
+  ['Black', '#000000'],
+  ['Dark red', '#c00000'],
+  ['Red', '#ff0000'],
+  ['Orange', '#ed7d31'],
+  ['Yellow', '#ffc000'],
+  ['Green', '#70ad47'],
+  ['Blue', '#4472c4'],
+  ['Purple', '#7030a0'],
+  ['Gray', '#595959'],
+  ['White', '#ffffff'],
+];
+
+const TABLE_GRID_CELLS = Array.from({ length: 8 }, (_, row) =>
+  Array.from({ length: 10 }, (_, col) => ({ row, col, key: `${row}-${col}` })),
+).flat();
+
+const ZOOM_MIN = 10;
+const ZOOM_MAX = 500;
+const ZOOM_STORAGE_KEY = 'dockflow-document-zoom';
+const clampZoom = (value: number) =>
+  Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value) || 100));
 
 function findInEditor(editor: Editor, query: string, fromSelectionEnd = true): boolean {
   if (!query) return false;
@@ -110,6 +290,7 @@ function findInEditor(editor: Editor, query: string, fromSelectionEnd = true): b
 }
 
 export function WysiwygEditor({
+  panelId,
   initialDoc,
   pageSetup,
   findSignal,
@@ -124,6 +305,26 @@ export function WysiwygEditor({
   const [replaceQuery, setReplaceQuery] = useState('');
   const [findMiss, setFindMiss] = useState(false);
   const [linkOpen, setLinkOpen] = useState(false);
+  // Transient content bars opened from toolbar actions (link/find pattern):
+  // highlight palette, table grid picker, zoom slider.
+  const [toolBar, setToolBar] = useState<'highlight' | 'colour' | 'table' | 'zoom' | null>(null);
+  const [customHighlight, setCustomHighlight] = useState('#ffff00');
+  const [customColour, setCustomColour] = useState('#c00000');
+  const [tableSize, setTableSize] = useState({ rows: 3, cols: 3 });
+  const [zoom, setZoom] = useState(() => {
+    try {
+      return clampZoom(Number(localStorage.getItem(ZOOM_STORAGE_KEY)) || 100);
+    } catch {
+      return 100;
+    }
+  });
+  useEffect(() => {
+    try {
+      localStorage.setItem(ZOOM_STORAGE_KEY, String(zoom));
+    } catch {
+      // storage unavailable; zoom stays session-local
+    }
+  }, [zoom]);
   const [linkUrl, setLinkUrl] = useState('');
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const callbacks = useRef({ onChange, onCounts });
@@ -135,7 +336,14 @@ export function WysiwygEditor({
         heading: { levels: [1, 2, 3, 4, 5, 6] },
         link: { openOnClick: false, autolink: true },
       }),
-      Highlight,
+      Highlight.configure({ multicolor: true }),
+      DoubleStrike,
+      SubscriptMark,
+      SuperscriptMark,
+      TextColour,
+      AllCaps,
+      SmallCaps,
+      HiddenText,
       Image.configure({ allowBase64: true }),
       TableKit.configure({ table: { resizable: true } }),
       TaskList,
@@ -251,292 +459,474 @@ export function WysiwygEditor({
     setFindMiss(ranges.length === 0);
   }, [editor, findQuery, replaceQuery]);
 
-  if (!editor) return null;
+  const applyChangeCase = useCallback(
+    (mode: ChangeCaseMode) => {
+      if (!editor) return;
+      const { from, to } = editor.state.selection;
+      if (from === to) return;
+      const replacements: Array<{ from: number; to: number; text: string; marks: never[] }> = [];
+      editor.state.doc.nodesBetween(from, to, (node, pos) => {
+        if (!node.isText || !node.text) return true;
+        const start = Math.max(from, pos);
+        const end = Math.min(to, pos + node.text.length);
+        const slice = node.text.slice(start - pos, end - pos);
+        replacements.push({
+          from: start,
+          to: end,
+          text: changeCase(slice, mode),
+          marks: node.marks as never[],
+        });
+        return true;
+      });
+      let tr = editor.state.tr;
+      for (const replacement of [...replacements].reverse()) {
+        tr = tr.replaceWith(
+          replacement.from,
+          replacement.to,
+          editor.state.schema.text(replacement.text, replacement.marks),
+        );
+      }
+      editor.view.dispatch(tr);
+      editor.commands.focus();
+    },
+    [editor],
+  );
 
-  const tool = (
-    label: string,
-    active: boolean,
-    onClick: () => void,
-    icon: React.ReactNode,
-    shortcut?: string,
-  ) => (
-    <Tip key={label} content={label} shortcut={shortcut}>
-      <Button
-        size="sm"
-        variant={active ? 'secondary' : 'ghost'}
-        className="size-7 p-0"
-        aria-label={label}
-        aria-pressed={active}
-        onMouseDown={(event) => event.preventDefault()}
-        onClick={onClick}
-      >
-        {icon}
-      </Button>
-    </Tip>
+  // Formatting tools = focused target of the global toolbar. Checked
+  // state follows the selection; the table group appears inside tables.
+  const focusActions: ToolbarAction[] = editor
+    ? (() => {
+        const chain = () => editor.chain().focus();
+        const headingLevel = [1, 2, 3, 4, 5, 6].find((level) =>
+          editor.isActive('heading', { level }),
+        );
+        const styleLabel = headingLevel
+          ? t('document.heading', { level: headingLevel, defaultValue: `Heading ${headingLevel}` })
+          : editor.isActive('blockquote')
+            ? t('document.quote', 'Quote')
+            : editor.isActive('codeBlock')
+              ? t('document.codeBlock', 'Code block')
+              : t('document.paragraph', 'Paragraph');
+        return [
+          {
+            id: 'document.style',
+            label: `${t('document.style', 'Paragraph style')}: ${styleLabel}`,
+            submenu: [
+              {
+                id: 'document.style.paragraph',
+                label: t('document.paragraph', 'Paragraph'),
+                checked:
+                  !headingLevel && !editor.isActive('blockquote') && !editor.isActive('codeBlock'),
+                onSelect: () => chain().setParagraph().run(),
+              },
+              ...[1, 2, 3, 4, 5, 6].map((level) => ({
+                id: `document.style.h${level}`,
+                label: t('document.heading', { level, defaultValue: `Heading ${level}` }),
+                checked: headingLevel === level,
+                onSelect: () =>
+                  chain()
+                    .toggleHeading({ level: level as 1 })
+                    .run(),
+              })),
+              {
+                id: 'document.style.quote',
+                label: t('document.quote', 'Quote'),
+                checked: editor.isActive('blockquote'),
+                onSelect: () => chain().toggleBlockquote().run(),
+              },
+              {
+                id: 'document.style.code',
+                label: t('document.codeBlock', 'Code block'),
+                checked: editor.isActive('codeBlock'),
+                onSelect: () => chain().toggleCodeBlock().run(),
+              },
+            ],
+          },
+          {
+            id: 'document.bold',
+            label: t('document.bold', 'Bold'),
+            icon: toolbarAnimatedIcon(BoldIcon),
+            shortcut: '⌘B',
+            checked: editor.isActive('bold'),
+            separatorBefore: true,
+            onSelect: () => chain().toggleBold().run(),
+          },
+          {
+            id: 'document.italic',
+            label: t('document.italic', 'Italic'),
+            icon: toolbarAnimatedIcon(ItalicIcon),
+            shortcut: '⌘I',
+            checked: editor.isActive('italic'),
+            onSelect: () => chain().toggleItalic().run(),
+          },
+          {
+            id: 'document.underline',
+            label: t('document.underline', 'Underline'),
+            icon: toolbarAnimatedIcon(UnderlineIcon),
+            shortcut: '⌘U',
+            checked: editor.isActive('underline'),
+            onSelect: () => chain().toggleUnderline().run(),
+          },
+          {
+            id: 'document.strike',
+            label: t('document.strike', 'Strikethrough'),
+            icon: Strikethrough,
+            checked: editor.isActive('strike'),
+            onSelect: () => chain().unsetMark('doubleStrike').toggleStrike().run(),
+          },
+          {
+            id: 'document.double-strike',
+            label: t('document.doubleStrike', 'Double strikethrough'),
+            icon: DoubleStrikeIcon,
+            checked: editor.isActive('doubleStrike'),
+            onSelect: () => chain().unsetMark('strike').toggleMark('doubleStrike').run(),
+          },
+          {
+            id: 'document.highlight',
+            label: t('document.highlight', 'Highlight'),
+            icon: Highlighter,
+            checked: editor.isActive('highlight'),
+            submenu: [
+              ...HIGHLIGHT_COLOURS.map(([name, colour]) => ({
+                id: `document.highlight.${colour}`,
+                label: t(`document.highlightColour.${name}`, name),
+                icon: swatchIcon(colour),
+                checked: editor.isActive('highlight', { color: colour }),
+                onSelect: () => chain().setHighlight({ color: colour }).run(),
+              })),
+              {
+                id: 'document.highlight.none',
+                label: t('document.noHighlight', 'No highlight'),
+                separatorBefore: true,
+                onSelect: () => chain().unsetHighlight().run(),
+              },
+              {
+                id: 'document.highlight.custom',
+                label: t('document.customHighlight', 'Custom colour…'),
+                onSelect: () => {
+                  const current = editor.getAttributes('highlight').color;
+                  if (typeof current === 'string' && /^#[0-9a-f]{6}$/i.test(current)) {
+                    setCustomHighlight(current);
+                  }
+                  setToolBar((open) => (open === 'highlight' ? null : 'highlight'));
+                },
+              },
+            ],
+          },
+          {
+            id: 'document.subscript',
+            label: t('document.subscript', 'Subscript'),
+            icon: Subscript,
+            shortcut: '⌃=',
+            checked: editor.isActive('subscript'),
+            onSelect: () => chain().toggleMark('subscript').run(),
+          },
+          {
+            id: 'document.superscript',
+            label: t('document.superscript', 'Superscript'),
+            icon: Superscript,
+            shortcut: '⌃⇧=',
+            checked: editor.isActive('superscript'),
+            onSelect: () => chain().toggleMark('superscript').run(),
+          },
+          {
+            id: 'document.font-colour',
+            label: t('document.fontColour', 'Font colour'),
+            icon: Baseline,
+            checked: editor.isActive('textColour'),
+            submenu: [
+              ...FONT_COLOURS.map(([name, colour]) => ({
+                id: `document.font-colour.${colour}`,
+                label: t(`document.fontColourName.${name}`, name),
+                icon: swatchIcon(colour),
+                checked: editor.isActive('textColour', { color: colour }),
+                onSelect: () => chain().setMark('textColour', { color: colour }).run(),
+              })),
+              {
+                id: 'document.font-colour.automatic',
+                label: t('document.fontColourAutomatic', 'Automatic'),
+                separatorBefore: true,
+                onSelect: () => chain().unsetMark('textColour').run(),
+              },
+              {
+                id: 'document.font-colour.custom',
+                label: t('document.customColour', 'Custom colour…'),
+                onSelect: () => setToolBar((open) => (open === 'colour' ? null : 'colour')),
+              },
+            ],
+          },
+          {
+            id: 'document.change-case',
+            label: t('document.changeCase', 'Change case'),
+            icon: CaseSensitive,
+            submenu: (
+              [
+                ['sentence', 'Sentence case.'],
+                ['lower', 'lowercase'],
+                ['upper', 'UPPERCASE'],
+                ['capitalize', 'Capitalize Each Word'],
+                ['toggle', 'tOGGLE cASE'],
+              ] as Array<[ChangeCaseMode, string]>
+            ).map(([mode, label]) => ({
+              id: `document.change-case.${mode}`,
+              label: t(`document.changeCaseMode.${mode}`, label),
+              onSelect: () => applyChangeCase(mode),
+            })),
+          },
+          {
+            id: 'document.caps',
+            label: t('document.caps', 'Caps / hidden'),
+            submenu: [
+              {
+                id: 'document.all-caps',
+                label: t('document.allCaps', 'ALL CAPS'),
+                shortcut: '⌃⇧A',
+                checked: editor.isActive('allCaps'),
+                onSelect: () => chain().unsetMark('smallCaps').toggleMark('allCaps').run(),
+              },
+              {
+                id: 'document.small-caps',
+                label: t('document.smallCaps', 'Small caps'),
+                shortcut: '⌃⇧K',
+                checked: editor.isActive('smallCaps'),
+                onSelect: () => chain().unsetMark('allCaps').toggleMark('smallCaps').run(),
+              },
+              {
+                id: 'document.hidden-text',
+                label: t('document.hiddenText', 'Hidden text'),
+                shortcut: '⌃⇧H',
+                checked: editor.isActive('hiddenText'),
+                onSelect: () => chain().toggleMark('hiddenText').run(),
+              },
+            ],
+          },
+          {
+            id: 'document.clear-formatting',
+            label: t('document.clearFormatting', 'Clear all formatting'),
+            icon: Eraser,
+            onSelect: () => chain().unsetAllMarks().setParagraph().run(),
+          },
+          {
+            id: 'document.code',
+            label: t('document.code', 'Inline code'),
+            icon: Code,
+            checked: editor.isActive('code'),
+            onSelect: () => chain().toggleCode().run(),
+          },
+          {
+            id: 'document.bullet-list',
+            label: t('document.bulletList', 'Bullet list'),
+            icon: toolbarAnimatedIcon(ListIcon),
+            checked: editor.isActive('bulletList'),
+            separatorBefore: true,
+            onSelect: () => chain().toggleBulletList().run(),
+          },
+          {
+            id: 'document.ordered-list',
+            label: t('document.orderedList', 'Numbered list'),
+            icon: ListOrdered,
+            checked: editor.isActive('orderedList'),
+            onSelect: () => chain().toggleOrderedList().run(),
+          },
+          {
+            id: 'document.task-list',
+            label: t('document.taskList', 'Task list'),
+            icon: ListChecks,
+            checked: editor.isActive('taskList'),
+            onSelect: () => chain().toggleTaskList().run(),
+          },
+          {
+            id: 'document.quote',
+            label: t('document.quote', 'Quote'),
+            icon: Quote,
+            checked: editor.isActive('blockquote'),
+            onSelect: () => chain().toggleBlockquote().run(),
+          },
+          {
+            id: 'document.align',
+            label: t('document.align', 'Alignment'),
+            icon: toolbarAnimatedIcon(AlignLeftIcon),
+            separatorBefore: true,
+            submenu: [
+              {
+                id: 'document.align-left',
+                label: t('document.alignLeft', 'Align left'),
+                icon: toolbarAnimatedIcon(AlignLeftIcon),
+                checked: editor.isActive({ textAlign: 'left' }),
+                onSelect: () => chain().setTextAlign('left').run(),
+              },
+              {
+                id: 'document.align-center',
+                label: t('document.alignCenter', 'Align centre'),
+                icon: toolbarAnimatedIcon(AlignCenterIcon),
+                checked: editor.isActive({ textAlign: 'center' }),
+                onSelect: () => chain().setTextAlign('center').run(),
+              },
+              {
+                id: 'document.align-right',
+                label: t('document.alignRight', 'Align right'),
+                icon: toolbarAnimatedIcon(AlignRightIcon),
+                checked: editor.isActive({ textAlign: 'right' }),
+                onSelect: () => chain().setTextAlign('right').run(),
+              },
+              {
+                id: 'document.align-justify',
+                label: t('document.alignJustify', 'Justify'),
+                icon: AlignJustify,
+                checked: editor.isActive({ textAlign: 'justify' }),
+                onSelect: () => chain().setTextAlign('justify').run(),
+              },
+            ],
+          },
+          {
+            id: 'document.link',
+            label: t('document.link', 'Link'),
+            icon: toolbarAnimatedIcon(LinkIcon),
+            checked: editor.isActive('link'),
+            separatorBefore: true,
+            onSelect: () => {
+              setLinkUrl(String(editor.getAttributes('link').href ?? ''));
+              setLinkOpen((open) => !open);
+            },
+          },
+          {
+            id: 'document.image',
+            label: t('document.image', 'Insert image'),
+            icon: ImagePlus,
+            onSelect: () => imageInputRef.current?.click(),
+          },
+          {
+            id: 'document.table',
+            label: t('document.table', 'Insert table'),
+            icon: TableIcon,
+            checked: editor.isActive('table'),
+            onSelect: () => setToolBar((open) => (open === 'table' ? null : 'table')),
+          },
+          {
+            id: 'document.horizontal-rule',
+            label: t('document.horizontalRule', 'Horizontal rule'),
+            icon: Minus,
+            onSelect: () => chain().setHorizontalRule().run(),
+          },
+          {
+            id: 'document.comment-selection',
+            label: t('document.comment', 'Add comment'),
+            icon: toolbarAnimatedIcon(MessageSquareIcon),
+            onSelect: () => {
+              const { from, to } = editor.state.selection;
+              onAddComment(editor.state.doc.textBetween(from, to, ' '));
+            },
+          },
+          ...(editor.isActive('table')
+            ? [
+                {
+                  id: 'document.table-tools',
+                  label: t('document.tableTools', 'Table'),
+                  icon: TableIcon,
+                  separatorBefore: true,
+                  submenu: [
+                    {
+                      id: 'document.table.add-row',
+                      label: t('document.addRow', '+ Row'),
+                      onSelect: () => chain().addRowAfter().run(),
+                    },
+                    {
+                      id: 'document.table.add-column',
+                      label: t('document.addColumn', '+ Column'),
+                      onSelect: () => chain().addColumnAfter().run(),
+                    },
+                    {
+                      id: 'document.table.delete-row',
+                      label: t('document.deleteRow', '− Row'),
+                      onSelect: () => chain().deleteRow().run(),
+                    },
+                    {
+                      id: 'document.table.delete-column',
+                      label: t('document.deleteColumn', '− Column'),
+                      onSelect: () => chain().deleteColumn().run(),
+                    },
+                    {
+                      id: 'document.table.delete',
+                      label: t('document.deleteTable', 'Delete table'),
+                      destructive: true,
+                      onSelect: () => chain().deleteTable().run(),
+                    },
+                  ],
+                },
+              ]
+            : []),
+          {
+            id: 'edit.undo',
+            label: t('document.undo', 'Undo'),
+            icon: toolbarAnimatedIcon(UndoIcon),
+            shortcut: '⌘Z',
+            separatorBefore: true,
+            onSelect: () => chain().undo().run(),
+          },
+          {
+            id: 'edit.redo',
+            label: t('document.redo', 'Redo'),
+            icon: toolbarAnimatedIcon(RedoIcon),
+            shortcut: '⇧⌘Z',
+            onSelect: () => chain().redo().run(),
+          },
+          {
+            id: 'document.zoom',
+            label: `${t('document.zoom', 'Zoom')}: ${zoom}%`,
+            icon: ZoomIn,
+            separatorBefore: true,
+            submenu: [
+              ...[50, 75, 100, 125, 150, 200].map((preset) => ({
+                id: `document.zoom.${preset}`,
+                label: `${preset}%`,
+                checked: zoom === preset,
+                onSelect: () => setZoom(preset),
+              })),
+              {
+                id: 'document.zoom.custom',
+                label: t('document.zoomCustom', 'Zoom slider…'),
+                separatorBefore: true,
+                onSelect: () => setToolBar((open) => (open === 'zoom' ? null : 'zoom')),
+              },
+            ],
+          },
+        ];
+      })()
+    : [];
+  useToolbarFocus(
+    editor
+      ? {
+          panelId,
+          key: `document-text:${panelId}`,
+          type: 'editor',
+          label: t('document.text', 'Text'),
+          actions: focusActions,
+        }
+      : null,
   );
-  const animated = (icon: Parameters<typeof HoverAnimatedIcon>[0]['icon']) => (
-    <HoverAnimatedIcon icon={icon} size={15} />
-  );
-  const staticIcon = (Icon: ComponentType<{ className?: string }>) => (
-    <Icon className="size-[15px]" />
-  );
+
+  if (!editor) return null;
   const chain = () => editor.chain().focus();
-  const headingLevel = [1, 2, 3, 4, 5, 6].find((level) => editor.isActive('heading', { level }));
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      {/* Formatting bar */}
-      <div className="flex h-9 shrink-0 flex-wrap items-center gap-0.5 border-b border-border bg-(--shell-background) px-2 text-(--shell-foreground)">
-        <select
-          aria-label={t('document.style', 'Paragraph style')}
-          className="h-7 rounded-md border border-input bg-transparent px-1 text-xs"
-          value={
-            headingLevel
-              ? `h${headingLevel}`
-              : editor.isActive('blockquote')
-                ? 'quote'
-                : editor.isActive('codeBlock')
-                  ? 'code'
-                  : 'p'
-          }
-          onChange={(event) => {
-            const value = event.target.value;
-            if (value === 'p') chain().setParagraph().run();
-            else if (value === 'quote') chain().toggleBlockquote().run();
-            else if (value === 'code') chain().toggleCodeBlock().run();
-            else
-              chain()
-                .toggleHeading({ level: Number(value.slice(1)) as 1 })
-                .run();
-          }}
-        >
-          <option value="p">{t('document.paragraph', 'Paragraph')}</option>
-          {[1, 2, 3, 4, 5, 6].map((level) => (
-            <option key={level} value={`h${level}`}>
-              {t('document.heading', { level, defaultValue: `Heading ${level}` })}
-            </option>
-          ))}
-          <option value="quote">{t('document.quote', 'Quote')}</option>
-          <option value="code">{t('document.codeBlock', 'Code block')}</option>
-        </select>
-        <span className="mx-1 h-4 w-px bg-border" />
-        {tool(
-          t('document.bold', 'Bold'),
-          editor.isActive('bold'),
-          () => chain().toggleBold().run(),
-          animated(BoldIcon),
-          '⌘B',
-        )}
-        {tool(
-          t('document.italic', 'Italic'),
-          editor.isActive('italic'),
-          () => chain().toggleItalic().run(),
-          animated(ItalicIcon),
-          '⌘I',
-        )}
-        {tool(
-          t('document.underline', 'Underline'),
-          editor.isActive('underline'),
-          () => chain().toggleUnderline().run(),
-          animated(UnderlineIcon),
-          '⌘U',
-        )}
-        {tool(
-          t('document.strike', 'Strikethrough'),
-          editor.isActive('strike'),
-          () => chain().toggleStrike().run(),
-          staticIcon(Strikethrough),
-        )}
-        {tool(
-          t('document.highlight', 'Highlight'),
-          editor.isActive('highlight'),
-          () => chain().toggleHighlight().run(),
-          staticIcon(Highlighter),
-        )}
-        {tool(
-          t('document.code', 'Inline code'),
-          editor.isActive('code'),
-          () => chain().toggleCode().run(),
-          staticIcon(Code),
-        )}
-        <span className="mx-1 h-4 w-px bg-border" />
-        {tool(
-          t('document.bulletList', 'Bullet list'),
-          editor.isActive('bulletList'),
-          () => chain().toggleBulletList().run(),
-          animated(ListIcon),
-        )}
-        {tool(
-          t('document.orderedList', 'Numbered list'),
-          editor.isActive('orderedList'),
-          () => chain().toggleOrderedList().run(),
-          staticIcon(ListOrdered),
-        )}
-        {tool(
-          t('document.taskList', 'Task list'),
-          editor.isActive('taskList'),
-          () => chain().toggleTaskList().run(),
-          staticIcon(ListChecks),
-        )}
-        {tool(
-          t('document.quote', 'Quote'),
-          editor.isActive('blockquote'),
-          () => chain().toggleBlockquote().run(),
-          staticIcon(Quote),
-        )}
-        <span className="mx-1 h-4 w-px bg-border" />
-        {tool(
-          t('document.alignLeft', 'Align left'),
-          editor.isActive({ textAlign: 'left' }),
-          () => chain().setTextAlign('left').run(),
-          animated(AlignLeftIcon),
-        )}
-        {tool(
-          t('document.alignCenter', 'Align centre'),
-          editor.isActive({ textAlign: 'center' }),
-          () => chain().setTextAlign('center').run(),
-          animated(AlignCenterIcon),
-        )}
-        {tool(
-          t('document.alignRight', 'Align right'),
-          editor.isActive({ textAlign: 'right' }),
-          () => chain().setTextAlign('right').run(),
-          animated(AlignRightIcon),
-        )}
-        {tool(
-          t('document.alignJustify', 'Justify'),
-          editor.isActive({ textAlign: 'justify' }),
-          () => chain().setTextAlign('justify').run(),
-          staticIcon(AlignJustify),
-        )}
-        <span className="mx-1 h-4 w-px bg-border" />
-        {tool(
-          t('document.link', 'Link'),
-          editor.isActive('link'),
-          () => {
-            setLinkUrl(String(editor.getAttributes('link').href ?? ''));
-            setLinkOpen((open) => !open);
-          },
-          animated(LinkIcon),
-          '⌘K',
-        )}
-        {tool(
-          t('document.image', 'Insert image'),
-          false,
-          () => imageInputRef.current?.click(),
-          staticIcon(ImagePlus),
-        )}
-        {tool(
-          t('document.table', 'Insert table'),
-          editor.isActive('table'),
-          () => chain().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
-          staticIcon(TableIcon),
-        )}
-        {tool(
-          t('document.horizontalRule', 'Horizontal rule'),
-          false,
-          () => chain().setHorizontalRule().run(),
-          staticIcon(Minus),
-        )}
-        {tool(
-          t('document.comment', 'Add comment'),
-          false,
-          () => {
-            const { from, to } = editor.state.selection;
-            onAddComment(editor.state.doc.textBetween(from, to, ' '));
-          },
-          animated(MessageSquareIcon),
-        )}
-        <span className="mx-1 h-4 w-px bg-border" />
-        {tool(
-          t('document.undo', 'Undo'),
-          false,
-          () => chain().undo().run(),
-          animated(UndoIcon),
-          '⌘Z',
-        )}
-        {tool(
-          t('document.redo', 'Redo'),
-          false,
-          () => chain().redo().run(),
-          animated(RedoIcon),
-          '⇧⌘Z',
-        )}
-        {tool(
-          t('document.find', 'Find & replace'),
-          findOpen,
-          () => setFindOpen((open) => !open),
-          animated(SearchIcon),
-          '⌘F',
-        )}
-        <span className="flex-1" />
-        {editor.isActive('table') ? (
-          <span className="flex items-center gap-1 text-[11px]">
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-6 px-1.5 text-[11px]"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => chain().addRowAfter().run()}
-            >
-              {t('document.addRow', '+ Row')}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-6 px-1.5 text-[11px]"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => chain().addColumnAfter().run()}
-            >
-              {t('document.addColumn', '+ Column')}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-6 px-1.5 text-[11px]"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => chain().deleteRow().run()}
-            >
-              {t('document.deleteRow', '− Row')}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-6 px-1.5 text-[11px]"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => chain().deleteColumn().run()}
-            >
-              {t('document.deleteColumn', '− Column')}
-            </Button>
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-6 px-1.5 text-[11px]"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => chain().deleteTable().run()}
-            >
-              {t('document.deleteTable', 'Delete table')}
-            </Button>
-          </span>
-        ) : null}
-        <input
-          ref={imageInputRef}
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={(event) => {
-            const file = event.target.files?.[0];
-            event.target.value = '';
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = () =>
-              chain()
-                .setImage({ src: String(reader.result), alt: file.name })
-                .run();
-            reader.readAsDataURL(file);
-          }}
-        />
-      </div>
+      <input
+        ref={imageInputRef}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = '';
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () =>
+            chain()
+              .setImage({ src: String(reader.result), alt: file.name })
+              .run();
+          reader.readAsDataURL(file);
+        }}
+      />
       {linkOpen ? (
         <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2">
           <Input
@@ -640,6 +1030,203 @@ export function WysiwygEditor({
           </Button>
         </div>
       ) : null}
+      {toolBar === 'highlight' ? (
+        <div className="flex shrink-0 flex-wrap items-start gap-3 border-b border-border bg-(--shell-background) px-2 py-2">
+          <div className="flex max-w-56 flex-wrap gap-1">
+            {HIGHLIGHT_COLOURS.map(([name, colour]) => (
+              <button
+                key={colour}
+                type="button"
+                aria-label={t(`document.highlightColour.${name}`, name)}
+                className="size-6 cursor-pointer rounded-sm border border-border"
+                style={{ background: colour }}
+                onClick={() => {
+                  chain().setHighlight({ color: colour }).run();
+                  setToolBar(null);
+                }}
+              />
+            ))}
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-6 px-1 text-xs"
+              onClick={() => {
+                chain().unsetHighlight().run();
+                setToolBar(null);
+              }}
+            >
+              {t('document.noHighlight', 'No highlight')}
+            </Button>
+          </div>
+          <HexColorPicker color={customHighlight} onChange={setCustomHighlight} />
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-1">
+              <span
+                className="size-6 rounded-sm border border-border"
+                style={{ background: customHighlight }}
+              />
+              <Input
+                value={customHighlight}
+                aria-label={t('document.customHighlight', 'Custom colour…')}
+                className="h-7 w-24 font-mono text-xs"
+                onChange={(event) => setCustomHighlight(event.target.value)}
+              />
+            </div>
+            <Button
+              size="sm"
+              className="h-7 text-xs"
+              disabled={!/^#[0-9a-f]{6}$/i.test(customHighlight)}
+              onClick={() => {
+                chain().setHighlight({ color: customHighlight.toLowerCase() }).run();
+                setToolBar(null);
+              }}
+            >
+              {t('document.apply', 'Apply')}
+            </Button>
+          </div>
+          <span className="flex-1" />
+          <Button
+            size="sm"
+            variant="ghost"
+            className="size-7 p-0"
+            aria-label={t('document.close', 'Close')}
+            onClick={() => setToolBar(null)}
+          >
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+          </Button>
+        </div>
+      ) : null}
+      {toolBar === 'colour' ? (
+        <div className="flex shrink-0 items-center gap-3 border-b border-border bg-(--shell-background) px-2 py-2">
+          <HexColorPicker color={customColour} onChange={setCustomColour} />
+          <div className="flex items-center gap-1">
+            <span
+              className="size-6 rounded-sm border border-border"
+              style={{ background: customColour }}
+            />
+            <Input
+              value={customColour}
+              aria-label={t('document.customColour', 'Custom colour…')}
+              className="h-7 w-24 font-mono text-xs"
+              onChange={(event) => setCustomColour(event.target.value)}
+            />
+          </div>
+          <Button
+            size="sm"
+            className="h-7 text-xs"
+            disabled={!/^#[0-9a-f]{6}$/i.test(customColour)}
+            onClick={() => {
+              chain().setMark('textColour', { color: customColour.toLowerCase() }).run();
+              setToolBar(null);
+            }}
+          >
+            {t('document.apply', 'Apply')}
+          </Button>
+          <span className="flex-1" />
+          <Button
+            size="sm"
+            variant="ghost"
+            className="size-7 p-0"
+            aria-label={t('document.close', 'Close')}
+            onClick={() => setToolBar(null)}
+          >
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+          </Button>
+        </div>
+      ) : null}
+      {toolBar === 'table' ? (
+        <div className="flex shrink-0 items-start gap-3 border-b border-border bg-(--shell-background) px-2 py-2">
+          <div className="grid gap-0.5" style={{ gridTemplateColumns: 'repeat(10, 1.25rem)' }}>
+            {TABLE_GRID_CELLS.map(({ row, col, key }) => (
+              <button
+                key={key}
+                type="button"
+                aria-label={t('document.tableSize', {
+                  cols: col + 1,
+                  rows: row + 1,
+                  defaultValue: `${col + 1} × ${row + 1} table`,
+                })}
+                className={`size-5 cursor-pointer rounded-[2px] border ${
+                  row < tableSize.rows && col < tableSize.cols
+                    ? 'border-primary bg-primary/25'
+                    : 'border-border bg-background'
+                }`}
+                onMouseEnter={() => setTableSize({ rows: row + 1, cols: col + 1 })}
+                onFocus={() => setTableSize({ rows: row + 1, cols: col + 1 })}
+                onClick={() => {
+                  chain()
+                    .insertTable({ rows: row + 1, cols: col + 1, withHeaderRow: true })
+                    .run();
+                  setToolBar(null);
+                }}
+              />
+            ))}
+          </div>
+          <span className="pt-0.5 text-xs text-muted-foreground">
+            {t('document.tableSize', {
+              cols: tableSize.cols,
+              rows: tableSize.rows,
+              defaultValue: `${tableSize.cols} × ${tableSize.rows} table`,
+            })}
+          </span>
+          <span className="flex-1" />
+          <Button
+            size="sm"
+            variant="ghost"
+            className="size-7 p-0"
+            aria-label={t('document.close', 'Close')}
+            onClick={() => setToolBar(null)}
+          >
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+          </Button>
+        </div>
+      ) : null}
+      {toolBar === 'zoom' ? (
+        <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border bg-(--shell-background) px-2">
+          <span className="text-xs text-muted-foreground">{ZOOM_MIN}%</span>
+          <Slider
+            className="w-56"
+            min={ZOOM_MIN}
+            max={ZOOM_MAX}
+            step={5}
+            value={[zoom]}
+            aria-label={t('document.zoom', 'Zoom')}
+            onValueChange={(value) =>
+              setZoom(clampZoom(Array.isArray(value) ? (value[0] ?? 100) : value))
+            }
+          />
+          <span className="text-xs text-muted-foreground">{ZOOM_MAX}%</span>
+          <div className="flex items-center gap-0.5">
+            <Input
+              key={zoom}
+              type="number"
+              min={ZOOM_MIN}
+              max={ZOOM_MAX}
+              defaultValue={zoom}
+              aria-label={t('document.zoomPercent', 'Zoom percentage')}
+              className="h-7 w-16 text-xs"
+              onBlur={(event) => setZoom(clampZoom(Number(event.target.value)))}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur();
+              }}
+            />
+            <span className="text-xs text-muted-foreground">%</span>
+          </div>
+          <Button size="sm" variant="ghost" className="h-7 text-xs" onClick={() => setZoom(100)}>
+            100%
+          </Button>
+          <span className="flex-1" />
+          <Button
+            size="sm"
+            variant="ghost"
+            className="size-7 p-0"
+            aria-label={t('document.close', 'Close')}
+            onClick={() => setToolBar(null)}
+          >
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+          </Button>
+        </div>
+      ) : null}
       {/* Page surface */}
       <div className="min-h-0 flex-1 overflow-auto bg-muted/40 px-6 py-6">
         <div
@@ -649,6 +1236,7 @@ export function WysiwygEditor({
             padding: `${pageSetup.marginCm}cm`,
             fontFamily: pageSetup.fontFamily,
             fontSize: `${pageSetup.fontSizePt}pt`,
+            zoom: zoom / 100,
           }}
         >
           {pageSetup.header ? (

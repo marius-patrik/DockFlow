@@ -520,6 +520,15 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 ## Maintenance log
 
+- 2026-12-27: Document parity Font slice: subscript/superscript marks
+  (Ctrl+= / Ctrl+Shift+=, mutually exclusive), font colour (standard
+  palette + Automatic + custom react-colorful bar), Change Case submenu
+  (pure `src/lib/document/change-case.ts`, unit-tested), all-caps /
+  small-caps / hidden-text marks (Ctrl+Shift+A/K/H), clear-all-formatting
+  command. Server Typst serializer/parser now round-trips doubleStrike
+  (nested strike), highlight colour, subscript/superscript, textColour,
+  allCaps/smallCaps/hiddenText. 4 parity boxes flipped (772 remain).
+
 - 2026-12-27: MCP app API (docs/plans/mcp-app-api.md, ADR-0028):
   `src/server/mcp/` projects the whole tRPC router into MCP tools by
   introspection at `/api/mcp` (`@modelcontextprotocol/server` 2.6.0,

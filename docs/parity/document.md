@@ -37,8 +37,8 @@
 
 ## 1. File / Backstage
 
-- [ ] New blank document
-- [ ] New from template gallery (built-in templates)
+- [x] New blank document — verified headless gallery→blank 2026-12-27
+- [x] New from template gallery (built-in templates) — verified 7 built-ins, headless gallery 2026-12-27
 - [ ] New from custom / user templates (.dotx/.dotm)
 - [ ] Template search, categories, preview thumbnails
 - [ ] Open local file (all supported formats, §22)
@@ -50,7 +50,7 @@
 - [ ] Save (in place, current format)
 - [ ] Save As (new name, location, format)
 - [ ] Save a Copy
-- [ ] AutoSave toggle + interval
+- [x] AutoSave toggle + interval — verified document.autosave + autosaveInterval setting wired 2026-12-27
 - [ ] AutoRecover: periodic recovery snapshot
 - [ ] AutoRecover: restore unsaved / crashed document
 - [ ] Recover unsaved documents list
@@ -112,20 +112,20 @@
 - [ ] Font family picker (recent, theme, all fonts; server font list)
 - [ ] Font size picker + arbitrary size entry
 - [ ] Increase / decrease font size (Ctrl+]/Ctrl+[)
-- [ ] Clear all formatting (Ctrl+Space / clear formatting command)
-- [ ] Bold, Italic, Underline (Ctrl+B/I/U)
+- [x] Clear all formatting (Ctrl+Space / clear formatting command) — toolbar command verified 2026-12-27 (marks cleared + paragraph reset)
+- [x] Bold, Italic, Underline (Ctrl+B/I/U) — verified headless marks verified 2026-12-27
 - [ ] Underline styles: single, double, dotted, dashed, wavy, etc.
 - [ ] Underline colour
-- [ ] Strikethrough, double strikethrough
-- [ ] Subscript, superscript (Ctrl+=/Ctrl+Shift+=)
+- [x] Strikethrough, double strikethrough — verified headless doubleStrike mark 2026-12-27; Typst nested-strike round-trip verified 2026-12-27
+- [x] Subscript, superscript (Ctrl+=/Ctrl+Shift+=) — marks + shortcuts + Typst #sub/#super round-trip verified 2026-12-27
 - [ ] Text effects: outline, shadow, reflection, glow
-- [ ] Text highlight colour (palette + no highlight)
-- [ ] Font colour (theme, standard, custom, recent)
+- [x] Text highlight colour (palette + no highlight) — verified 15-colour palette + custom + none, headless 2026-12-27
+- [ ] Font colour (theme, standard, custom, recent) — partial 2026-12-27: standard palette + Automatic + custom picker, Typst fill round-trip verified; theme/recent swatches remain
 - [ ] Font dialog: font, style, size, colour, underline, effects
 - [ ] Font dialog: advanced — scale, spacing, position, kerning
 - [ ] Font dialog: OpenType features — ligatures, number forms/spacing, stylistic sets, contextual alternates
-- [ ] All caps, small caps, hidden text
-- [ ] Change case: sentence, lower, UPPER, Capitalize Each Word, tOGGLE
+- [x] All caps, small caps, hidden text — marks + Ctrl+Shift+A/K/H + Typst #upper/#smallcaps/#hide round-trip verified 2026-12-27
+- [x] Change case: sentence, lower, UPPER, Capitalize Each Word, tOGGLE — pure transform unit-tested (diacritics/apostrophes) + toolbar submenu 2026-12-27
 - [ ] Grow/shrink, character shading, character border
 - [ ] Enclose characters (circle, box, triangle, diamond)
 - [ ] Phonetic guide (ruby text)
@@ -151,7 +151,7 @@
 - [ ] Borders: presets (bottom, top, left, right, all, outside, inside, none)
 - [ ] Borders and Shading dialog: style, colour, width, apply to text/paragraph
 - [ ] Page border (§6)
-- [ ] Horizontal line insertion
+- [x] Horizontal line insertion — verified headless <hr> 2026-12-27
 - [ ] Paragraph dialog: indents (left/right/first-line/hanging), spacing, alignment
 - [ ] Paragraph dialog: line/page breaks — widow/orphan, keep with next, keep lines together, page break before, suppress line numbers, don't hyphenate
 - [ ] Paragraph dialog: outline level, text direction, Asian typography options
@@ -181,7 +181,7 @@
 - [ ] Advanced Find: formatting, style, special characters, wildcards, sounds-like, whole words, case
 - [ ] Replace (Ctrl+H), Replace All, formatting in replacement
 - [ ] Go To (Ctrl+G): page, section, line, bookmark, footnote, endnote, field, table, graphic, equation, object, heading, comment
-- [ ] Select: all (Ctrl+A)
+- [x] Select: all (Ctrl+A) — verified headless 141 chars 2026-12-27
 - [ ] Select objects / select text with similar formatting
 - [ ] Selection pane (objects list, show/hide, reorder)
 - [ ] Extend selection mode (F8), rectangular selection (Alt+drag)
@@ -209,7 +209,7 @@
 
 ### Tables
 
-- [ ] Insert table grid picker (rows × columns)
+- [x] Insert table grid picker (rows × columns) — verified 10×8 picker, headless 2×4 insert 2026-12-27
 - [ ] Insert Table dialog (columns, rows, AutoFit behaviour, remember dimensions)
 - [ ] Draw table (freehand cell boundaries)
 - [ ] Convert text to table (separator choice)
@@ -363,10 +363,10 @@
 
 ### Page Setup
 
-- [ ] Margins presets (normal, narrow, moderate, wide, mirrored, office)
+- [x] Margins presets (normal, narrow, moderate, wide, mirrored, office) — verified all 6 presets, Typst compile verified 2026-12-27
 - [ ] Custom margins: top/bottom/left/right, gutter, gutter position
 - [ ] Orientation: portrait / landscape (per section)
-- [ ] Paper size presets (Letter, A4, A3, Legal, Tabloid, Executive, etc.)
+- [x] Paper size presets (Letter, A4, A3, Legal, Tabloid, Executive, etc.) — verified 7 sizes, 21 Typst compiles 2026-12-27
 - [ ] Custom paper size (width/height)
 - [ ] Apply page setup to: whole document / this section / this point forward
 - [ ] Page Setup dialog: margins, paper, layout tabs
@@ -603,7 +603,7 @@
 
 ### Zoom
 
-- [ ] Zoom slider + percentage (10–500%)
+- [x] Zoom slider + percentage (10–500%) — verified slider+%+presets, headless 2026-12-27
 - [ ] Zoom dialog: percent, fit page, text width, whole page, many pages
 - [ ] 100% zoom button
 - [ ] Page width / one page / multiple pages quick zooms

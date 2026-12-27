@@ -105,7 +105,23 @@
   height: auto;
   border-radius: 6px;
 }
+.dockflow-doc-editor .tiptap s[data-double-strike] {
+  text-decoration-line: line-through;
+  text-decoration-style: double;
+}
+.dockflow-doc-editor .tiptap span[data-all-caps] {
+  text-transform: uppercase;
+}
+.dockflow-doc-editor .tiptap span[data-small-caps] {
+  font-variant-caps: small-caps;
+}
+.dockflow-doc-editor .tiptap span[data-hidden-text] {
+  opacity: 0.45;
+  text-decoration: underline dotted;
+}
 .dockflow-doc-editor .tiptap mark {
+  /* Default when no colour attr; multicolour highlights carry an
+     inline background-color from the extension, which wins. */
   background: rgb(250 204 21 / 0.45);
   color: inherit;
   border-radius: 2px;
