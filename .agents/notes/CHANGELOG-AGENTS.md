@@ -5584,3 +5584,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP (393 image tools), Adjustments & tone verification panel
   section (EN/CS/SK strings), probes 12/12, unit tests 15/15.
   Compound boxes 0/712.
+- 2026-12-27 CI tests required (Patrik 23:25-23:26): CI provisions
+  Postgres + API/dev server + Chrome, seeds e2e account with host
+  access (`scripts/ci-seed-e2e.ts`), runs
+  `verify --require-headless` so unit + e2e always run (missing
+  Chrome/server fails, never skips; `scripts/chrome-bin.ts` env
+  resolution). Verify required status check on `main` (strict).
