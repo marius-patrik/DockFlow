@@ -27,12 +27,20 @@ const FAB_LAYERS: Array<{ layer: string; suffix: string; fileFunction: string }>
   { layer: 'Edge.Cuts', suffix: 'Edge_Cuts', fileFunction: 'Profile,NP' },
 ];
 
-/** Gerber coordinate: 4 integer + 6 decimal digits, sign only when negative. */
-const coord = (value: number) => {
-  const scaled = Math.round(Math.abs(value) * 1_000_000);
-  return `${value < 0 ? '-' : ''}${String(scaled).padStart(10, '0')}`;
+export interface GerberPlotOptions {
+  units?: 'mm' | 'inch';
+  /** Decimal places in coordinates (KiCad 5 or 6); integer digits follow. */
+  decimalPlaces?: 5 | 6;
+  /** Emit an aperture macro for roundrect pads instead of a rectangle. */
+  apertureMacros?: boolean;
+  /** Plot origin offset in mm, subtracted from every coordinate. */
+  origin?: [number, number];
+}
+const gerberCoord = (value: number, options: GerberPlotOptions) => {
+  const decimals = options.decimalPlaces ?? 6;
+  const scaled = Math.round(Math.abs(value) * 10 ** decimals);
+  return `${value < 0 ? '-' : ''}${String(scaled).padStart(4 + decimals, '0')}`;
 };
-const point = (x: number, y: number) => `X${coord(x)}Y${coord(-y)}`;
 const num = (value: number) => Number(value.toFixed(6)).toString();
 
 interface Aperture {
@@ -44,6 +52,18 @@ class GerberWriter {
   private apertures = new Map<string, Aperture>();
   private body: string[] = [];
   private currentAperture = 0;
+  constructor(private options: GerberPlotOptions = {}) {}
+  private scale() {
+    return this.options.units === 'inch' ? 1 / 25.4 : 1;
+  }
+  private point(x: number, y: number) {
+    const [ox, oy] = this.options.origin ?? [0, 0];
+    const scale = this.scale();
+    return `X${gerberCoord((x - ox) * scale, this.options)}Y${gerberCoord(-(y - oy) * scale, this.options)}`;
+  }
+  private size(value: number) {
+    return num(value * this.scale());
+  }
 
   private aperture(definition: string): number {
     let entry = this.apertures.get(definition);
@@ -71,18 +91,20 @@ class GerberWriter {
   ) {
     const definition =
       shape === 'circle'
-        ? `C,${num(w)}`
+        ? `C,${this.size(w)}`
         : shape === 'oval'
-          ? `O,${num(w)}X${num(h)}`
-          : `R,${num(w)}X${num(h)}`;
+          ? `O,${this.size(w)}X${this.size(h)}`
+          : shape === 'roundrect' && this.options.apertureMacros
+            ? `RoundRect,${this.size(w)}X${this.size(h)}X${this.size(Math.min(w, h) * 0.25)}`
+            : `R,${this.size(w)}X${this.size(h)}`;
     this.select(this.aperture(definition));
-    this.body.push(`${point(x, y)}D03*`);
+    this.body.push(`${this.point(x, y)}D03*`);
   }
 
   /** Draw a stroked segment with a round aperture of the given width. */
   draw(x1: number, y1: number, x2: number, y2: number, width: number) {
-    this.select(this.aperture(`C,${num(Math.max(width, 0.01))}`));
-    this.body.push(`${point(x1, y1)}D02*`, `${point(x2, y2)}D01*`);
+    this.select(this.aperture(`C,${this.size(Math.max(width, 0.01))}`));
+    this.body.push(`${this.point(x1, y1)}D02*`, `${this.point(x2, y2)}D01*`);
   }
 
   /** Filled polygon region (zone copper). */
@@ -90,16 +112,19 @@ class GerberWriter {
     if (polygon.length < 3) return;
     this.body.push('G36*');
     polygon.forEach(([x, y], index) => {
-      this.body.push(`${point(x, y)}${index === 0 ? 'D02' : 'D01'}*`);
+      this.body.push(`${this.point(x, y)}${index === 0 ? 'D02' : 'D01'}*`);
     });
     const [x, y] = polygon[0] as [number, number];
-    this.body.push(`${point(x, y)}D01*`, 'G37*');
+    this.body.push(`${this.point(x, y)}D01*`, 'G37*');
   }
 
   circleOutline(x: number, y: number, radius: number, width: number) {
-    this.select(this.aperture(`C,${num(Math.max(width, 0.01))}`));
-    this.body.push('G75*', `${point(x + radius, y)}D02*`, 'G02*');
-    this.body.push(`${point(x + radius, y)}I${coord(-radius)}J${coord(0)}D01*`, 'G01*');
+    this.select(this.aperture(`C,${this.size(Math.max(width, 0.01))}`));
+    this.body.push('G75*', `${this.point(x + radius, y)}D02*`, 'G02*');
+    this.body.push(
+      `${this.point(x + radius, y)}I${gerberCoord(-radius * this.scale(), this.options)}J${gerberCoord(0, this.options)}D01*`,
+      'G01*',
+    );
   }
 
   render(fileFunction: string): string {
@@ -108,8 +133,20 @@ class GerberWriter {
       '%TF.GenerationSoftware,Dockflow,Dockflow,1.0*%',
       `%TF.FileFunction,${fileFunction}*%`,
       '%TF.FilePolarity,Positive*%',
-      '%FSLAX46Y46*%',
-      '%MOMM*%',
+      `%FSLAX4${this.options.decimalPlaces ?? 6}Y4${this.options.decimalPlaces ?? 6}*%`,
+      this.options.units === 'inch' ? '%MOIN*%' : '%MOMM*%',
+      ...(this.options.apertureMacros
+        ? [
+            '%AMRoundRect*',
+            '0 RoundRect: w,h,r*',
+            '1,1,$1-$3*2,$2,0,0,0*',
+            '1,1,$1,$2-$3*2,0,0,0*',
+            '1,1,$3*2,$3*2,$1/2-$3,$2/2-$3,0*',
+            '1,1,$3*2,$3*2,-$1/2+$3,$2/2-$3,0*',
+            '1,1,$3*2,$3*2,$1/2-$3,-$2/2+$3,0*',
+            '1,1,$3*2,$3*2,-$1/2+$3,-$2/2+$3,0*%',
+          ]
+        : []),
       ...[...this.apertures.values()].map((a) => `%ADD${a.code}${a.definition}*%`),
       '%LPD*%',
     ];
@@ -117,8 +154,8 @@ class GerberWriter {
   }
 }
 
-function plotLayer(board: Board, layer: string): string {
-  const writer = new GerberWriter();
+function plotLayer(board: Board, layer: string, options: GerberPlotOptions = {}): string {
+  const writer = new GerberWriter(options);
   const side = layer.startsWith('B.') ? 'B.Cu' : 'F.Cu';
   const isCopper = layer === 'F.Cu' || layer === 'B.Cu';
   const isMask = layer.endsWith('.Mask');
@@ -172,7 +209,7 @@ function plotLayer(board: Board, layer: string): string {
   return writer.render(meta?.fileFunction ?? 'Other');
 }
 
-export interface GerberOptions {
+export interface GerberOptions extends GerberPlotOptions {
   projectName?: string;
   layers?: string[];
 }
@@ -185,7 +222,7 @@ export function plotGerbers(board: Board, options: GerberOptions = {}): OutputFi
   );
   return layers.map((entry) => ({
     filename: `${project}-${entry.suffix}.gbr`,
-    content: plotLayer(board, entry.layer),
+    content: plotLayer(board, entry.layer, options),
   }));
 }
 
@@ -254,31 +291,59 @@ function drillHoles(board: Board): DrillHole[] {
   return holes;
 }
 
-function excellon(holes: DrillHole[], plated: boolean | null): string {
+export interface ExcellonOptions {
+  units?: 'mm' | 'inch';
+  zeros?: 'decimal' | 'suppress-leading' | 'suppress-trailing';
+  origin?: [number, number];
+  minimalHeader?: boolean;
+}
+function excellon(
+  holes: DrillHole[],
+  plated: boolean | null,
+  options: ExcellonOptions = {},
+): string {
   const selected = holes.filter((hole) => plated === null || hole.plated === plated);
   const tools = [...new Set(selected.map((hole) => round3(hole.diameter)))].sort((a, b) => a - b);
-  const lines = [
-    'M48',
-    ';DRILL file {Dockflow} date ' + new Date().toISOString(),
-    ';FORMAT=3:3 / absolute / metric / decimal',
-    'FMAT,2',
-    'METRIC,TZ,000.000',
-  ];
+  const inch = options.units === 'inch';
+  const scale = inch ? 1 / 25.4 : 1;
+  const decimals = inch ? 4 : 3;
+  const format = (value: number) => {
+    const fixed = (value * scale).toFixed(decimals);
+    if (options.zeros === 'suppress-leading') return fixed.replace(/^(-?)0+/, '$1');
+    if (options.zeros === 'suppress-trailing') return fixed.replace(/\.?0+$/, '');
+    return fixed;
+  };
+  const zeroCode =
+    options.zeros === 'suppress-leading'
+      ? 'LZ'
+      : options.zeros === 'suppress-trailing'
+        ? 'TZ'
+        : 'DECIMAL';
+  const lines = options.minimalHeader
+    ? ['M48', inch ? `INCH,${zeroCode}` : `METRIC,${zeroCode}`]
+    : [
+        'M48',
+        ';DRILL file {Dockflow} date ' + new Date().toISOString(),
+        `;FORMAT=${inch ? '2:4' : '3:3'} / absolute / ${inch ? 'inch' : 'metric'} / ${options.zeros ?? 'decimal'}`,
+        'FMAT,2',
+        inch ? `INCH,${zeroCode},00.0000` : `METRIC,${zeroCode},000.000`,
+      ];
   tools.forEach((diameter, index) => {
-    lines.push(`T${index + 1}C${diameter.toFixed(3)}`);
+    lines.push(`T${index + 1}C${(diameter * scale).toFixed(decimals)}`);
   });
   lines.push('%', 'G90', 'G05');
+  const [ox, oy] = options.origin ?? [0, 0];
   tools.forEach((diameter, index) => {
     lines.push(`T${index + 1}`);
     for (const hole of selected.filter((h) => round3(h.diameter) === diameter)) {
-      lines.push(`X${hole.x.toFixed(3)}Y${(-hole.y).toFixed(3)}`);
+      lines.push(`X${format(hole.x - ox)}Y${format(-(hole.y - oy))}`);
     }
   });
   lines.push('T0', 'M30', '');
   return lines.join('\n');
 }
 
-export interface DrillOptions {
+export interface DrillOptions extends ExcellonOptions {
   projectName?: string;
   /** Separate PTH/NPTH files (KiCad default) or one combined file. */
   separate?: boolean;
@@ -288,11 +353,11 @@ export function plotDrill(board: Board, options: DrillOptions = {}): OutputFile[
   const project = options.projectName ?? 'dockflow';
   const holes = drillHoles(board);
   if (options.separate === false) {
-    return [{ filename: `${project}.drl`, content: excellon(holes, null) }];
+    return [{ filename: `${project}.drl`, content: excellon(holes, null, options) }];
   }
   return [
-    { filename: `${project}-PTH.drl`, content: excellon(holes, true) },
-    { filename: `${project}-NPTH.drl`, content: excellon(holes, false) },
+    { filename: `${project}-PTH.drl`, content: excellon(holes, true, options) },
+    { filename: `${project}-NPTH.drl`, content: excellon(holes, false, options) },
   ];
 }
 
@@ -302,7 +367,12 @@ const csvCell = (value: string | number) => {
 };
 
 export interface PositionOptions {
-  format?: 'csv' | 'ascii';
+  format?: 'csv' | 'ascii' | 'gerber';
+  /** References treated as do-not-populate for this variant. */
+  dnpReferences?: string[];
+  /** Exclude DNP references (default true when dnpReferences given). */
+  excludeDnp?: boolean;
+  variant?: string;
   side?: 'top' | 'bottom' | 'both';
   smdOnly?: boolean;
   units?: 'mm' | 'inch';
@@ -312,8 +382,10 @@ export interface PositionOptions {
 export function positionFile(board: Board, options: PositionOptions = {}): OutputFile {
   const side = options.side ?? 'both';
   const scale = options.units === 'inch' ? 1 / 25.4 : 1;
+  const dnp = new Set(options.dnpReferences ?? []);
   const rows = board.footprints
     .filter((fp) => !fp.reference.startsWith('#'))
+    .filter((fp) => options.excludeDnp === false || !dnp.has(fp.reference))
     .filter((fp) => side === 'both' || (side === 'top') === (fp.layer !== 'B.Cu'))
     .filter((fp) => !options.smdOnly || fp.pads.every((pad) => pad.type === 'smd'))
     .sort((a, b) => a.reference.localeCompare(b.reference, undefined, { numeric: true }))
@@ -326,6 +398,20 @@ export function positionFile(board: Board, options: PositionOptions = {}): Outpu
       ((fp.angle % 360) + 360) % 360,
       fp.layer === 'B.Cu' ? 'bottom' : 'top',
     ]);
+  if (options.format === 'gerber') {
+    const writer = new GerberWriter();
+    for (const row of rows) {
+      writer.flash('rect', 1, 1, Number(row[3]) / scale, -Number(row[4]) / scale);
+    }
+    const header = `%TF.FileFunction,Component,${side === 'bottom' ? 'Bot' : 'Top'}*%\n%TF.Variant,${options.variant ?? 'default'}*%\n`;
+    const comments = rows
+      .map((row) => `G04 ${row[0]} ${row[1]} ${row[2]} rot=${row[5]} side=${row[6]}*`)
+      .join('\n');
+    return {
+      filename: 'positions.gbr',
+      content: `${header}${comments}\n${writer.render('Component')}`,
+    };
+  }
   if (options.format === 'ascii') {
     const header = 'Ref     Val       Package              PosX       PosY       Rot  Side';
     const body = rows.map(
@@ -425,6 +511,8 @@ export function ipc356File(board: Board, projectName = 'dockflow'): OutputFile {
 
 export interface PreflightReport {
   ok: boolean;
+  fingerprint: string;
+  stale?: boolean;
   drcErrors: number;
   drcWarnings: number;
   unroutedNets: string[];
@@ -434,7 +522,35 @@ export interface PreflightReport {
 }
 
 /** Manufacturing preflight: DRC clean, nets routed, outline present. */
-export function preflight(board: Board): PreflightReport {
+export function boardFingerprint(board: Board): string {
+  const canonical = JSON.stringify({
+    thickness: board.thickness,
+    nets: board.nets,
+    footprints: board.footprints.map((fp) => [
+      fp.reference,
+      fp.value,
+      fp.libId,
+      fp.x,
+      fp.y,
+      fp.angle,
+      fp.layer,
+      fp.pads,
+    ]),
+    tracks: board.tracks,
+    vias: board.vias,
+    zones: board.zones,
+    graphics: board.graphics,
+  });
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < canonical.length; i++) {
+    hash ^= canonical.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return (hash >>> 0).toString(16).padStart(8, '0');
+}
+export function preflight(board: Board, lastPlottedFingerprint?: string): PreflightReport {
+  const fingerprint = boardFingerprint(board);
+  const stale = lastPlottedFingerprint !== undefined && lastPlottedFingerprint !== fingerprint;
   const markers = runDrc(board);
   const errors = markers.filter((marker) => marker.severity === 'error').length;
   const warnings = markers.length - errors;
@@ -453,6 +569,13 @@ export function preflight(board: Board): PreflightReport {
       detail: hasOutline ? 'Edge.Cuts present' : 'No Edge.Cuts outline',
     },
     {
+      name: 'Outputs current',
+      ok: !stale,
+      detail: stale
+        ? `Board changed since last plot (${lastPlottedFingerprint} -> ${fingerprint})`
+        : `Fingerprint ${fingerprint}`,
+    },
+    {
       name: 'Footprints placed',
       ok: board.footprints.length > 0,
       detail: `${board.footprints.length} footprint(s)`,
@@ -460,6 +583,8 @@ export function preflight(board: Board): PreflightReport {
   ];
   return {
     ok: checks.every((check) => check.ok),
+    fingerprint,
+    stale,
     drcErrors: errors,
     drcWarnings: warnings,
     unroutedNets: unrouted,
