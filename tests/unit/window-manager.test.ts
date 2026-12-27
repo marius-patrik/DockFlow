@@ -724,9 +724,7 @@ describe('floating stacking order (slice 11)', () => {
     expect(stackingZIndex(order, 'missing', onTop)).toBe(STACKING_BASE_Z);
     // Raising a normal window never crosses into the on-top band.
     const raised = applyStackingOp(order, 'b', 'front');
-    expect(stackingZIndex(raised, 'b', onTop)).toBeLessThan(
-      stackingZIndex(raised, 'pin1', onTop),
-    );
+    expect(stackingZIndex(raised, 'b', onTop)).toBeLessThan(stackingZIndex(raised, 'pin1', onTop));
   });
   test('position readout is 1-based bottom to top', () => {
     expect(stackingPosition(['a', 'b', 'c'], 'b')).toEqual({ position: 2, count: 3 });
