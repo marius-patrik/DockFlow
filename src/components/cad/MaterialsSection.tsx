@@ -2,7 +2,6 @@ import { Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   allAppearances,
   allMaterials,
@@ -78,8 +77,8 @@ export function MaterialsSection({
   onChange: (design: CadDesign) => void;
   onNotice: (message: string) => void;
 }) {
-  const [faceIndex, setFaceIndex] = useState('0');
-  const [calibration, setCalibration] = useState({ from: '0.2', to: '0.8', distance: '50' });
+  const [faceIndex, setFaceIndex] = useState(0);
+  const [calibration, setCalibration] = useState({ from: 0.2, to: 0.8, distance: 50 });
   const decalFileRef = useRef<HTMLInputElement>(null);
   const canvasFileRef = useRef<HTMLInputElement>(null);
   const materials = allMaterials(design);
@@ -363,12 +362,14 @@ export function MaterialsSection({
           </label>
         </div>
         <div className="mt-2 flex items-center gap-1">
-          <Input
-            type="number"
+          <NumericInput
+            id="cad-face-index"
             aria-label="Face index"
             className="h-7 w-20 text-xs"
+            min={0}
+            step={1}
             value={faceIndex}
-            onChange={(event) => setFaceIndex(event.target.value)}
+            onChange={setFaceIndex}
           />
           <Button
             size="sm"
@@ -576,21 +577,20 @@ export function MaterialsSection({
               <div className="flex items-center gap-1">
                 {(
                   [
-                    ['from', 'From'],
-                    ['to', 'To'],
-                    ['distance', 'mm'],
+                    ['from', 'From', { step: 0.01 }],
+                    ['to', 'To', { step: 0.01 }],
+                    ['distance', 'mm', { min: 0, step: 1, unit: 'mm' }],
                   ] as const
-                ).map(([field, label]) => (
-                  <Input
+                ).map(([field, label, bounds]) => (
+                  <NumericInput
                     key={field}
-                    type="number"
+                    id={`cad-calibration-${field}`}
                     aria-label={`Calibration ${label}`}
                     placeholder={label}
                     className="h-7 min-w-0 flex-1 text-xs"
+                    {...bounds}
                     value={calibration[field]}
-                    onChange={(event) =>
-                      setCalibration({ ...calibration, [field]: event.target.value })
-                    }
+                    onChange={(value) => setCalibration({ ...calibration, [field]: value })}
                   />
                 ))}
                 <Button
@@ -601,9 +601,9 @@ export function MaterialsSection({
                     try {
                       const calibrated = calibrateCanvas(
                         canvas,
-                        Number(calibration.from),
-                        Number(calibration.to),
-                        Number(calibration.distance),
+                        calibration.from,
+                        calibration.to,
+                        calibration.distance,
                       );
                       onChange({
                         ...design,
