@@ -3134,3 +3134,35 @@ Older entries: `docs/maintenance-log-archive.md`.
   `illustrator.shapeWidgets/shapeWidgetDrag` auto-MCP. Unit
   tests 9/9 new (`illustrator-shape-widgets`),
   illustrator-smoke slice-17 checks.
+- 2026-12-27: CAD slice 17 accessibility (§18 complete) + i18n core
+  (§19): prefs + design/component/render alt text persist with the
+  design, colour-independent state descriptors (icon/pattern/text
+  EN/CS/SK), viridis/cividis/monochrome colour maps with labelled
+  legends, viewport WCAG contrast check + high-contrast palette,
+  announcements wired to feature/recompute/solver live regions,
+  accessible browser-tree/timeline (roving tabindex, typeahead),
+  reduced-motion turntable/storyboard fps, large targets + text
+  scale; locale number/date/plural/dimension formatting (decimal
+  comma CS/SK), terminology catalogue, localised keyboard help +
+  diagnostics, live language switch. Pure
+  `src/lib/cad/accessibility.ts` (reuses music-accessibility
+  contrast/keyboard engines), `cad.accessibility*` auto-MCP (6
+  procedures), panel Accessibility section, EN/CS/SK `cadA11y.*`
+  strings, unit tests 13/13 + cad-smoke checks. 18 parity boxes
+  flipped (335 checked / 385 open).
+- 2026-12-27: CAD slice 18 verification harness (§20 complete,
+  contract `docs/plans/cad-verification.md`, stacked on slice 17):
+  pure engine `src/lib/cad/verification.ts` — fixture corpus
+  (L-bracket, shelled housing, gear blank with bore, sheet-metal
+  tray) with analytic volume/area/centroid references and stated
+  tolerances, 19-kind feature matrix vs analytic volume, STEP
+  round-trip comparison, pure assembly (joint clamp/motion-link/
+  interference), sheet-metal (hand-computed bend allowance),
+  simulation (cantilever PL³/3EI + Mc/I, stated voxel band),
+  CAM (bounds/removal/no-gouge), drawing (dimension/view/hole
+  callout) and sketch-solver harnesses; `cad.verificationCatalogue/
+  Run` auto-MCP (kernel fixtures/matrix/STEP/assembly interference
+  when OCCT installed, pure checks always), panel Verification
+  section EN/CS/SK `cadVerify.*`, unit tests 7/7, cad-smoke
+  verification checks exact (229 ok). 11 parity boxes flipped
+  (346 checked / 374 open).

@@ -5,6 +5,16 @@
  * Run: bun run scripts/cad-smoke.ts
  */
 
+import {
+  accessibleCadTree,
+  cadAnnouncement,
+  colourMapLegend,
+  formatCadCount,
+  formatCadNumber,
+  HIGH_CONTRAST_VIEWPORT,
+  normalizeCadAccessibility,
+  viewportContrastCheck,
+} from '../src/lib/cad/accessibility';
 import { defaultStoryboard, sampleStoryboard } from '../src/lib/cad/animation';
 import { evaluateAssembly } from '../src/lib/cad/assembly';
 import { generateCamToolpaths } from '../src/lib/cad/cam';
@@ -54,8 +64,18 @@ import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameter
 import { bendAllowance, sheetMetalFlatPattern } from '../src/lib/cad/sheet-metal';
 import { solveSimulation } from '../src/lib/cad/simulation';
 import {
+  CAD_FEATURE_MATRIX,
+  CAD_FIXTURES,
+  compareFeatureMatrix,
+  compareMassProperties,
+  compareStepRoundTrip,
+  runPureVerification,
+  verificationCatalogue,
+} from '../src/lib/cad/verification';
+import {
   type CadDesign,
   type CadFeature,
+  type CadMassProperties,
   type CadRecomputeResult,
   defaultCadDesign,
 } from '../src/lib/cad-types';
@@ -1668,6 +1688,82 @@ check(
     ).addIn !== null,
 );
 
+// Accessibility + i18n (§18/§19): prefs/alt text, tree, announcements,
+// colour maps, contrast, locale formatting.
+const a11yDesign = {
+  ...design,
+  accessibility: normalizeCadAccessibility({
+    ...normalizeCadAccessibility(undefined),
+    designAltText: 'Smoke bracket',
+  }),
+};
+check(
+  'accessibility tree/announce/colour-map/contrast/i18n',
+  accessibleCadTree(a11yDesign, 'cs').some((item) => item.kind === 'feature') &&
+    cadAnnouncement({ kind: 'recompute-error', message: 'x' }, 'sk').politeness === 'assertive' &&
+    colourMapLegend('viridis', 0, 100, 'MPa', 'cs')[4].label.includes('100,00') &&
+    viewportContrastCheck(HIGH_CONTRAST_VIEWPORT).allPass &&
+    formatCadNumber(12.5, 'cs', { unit: 'mm' }).includes('12,50 mm') &&
+    formatCadCount(5, 'feature', 'cs').includes('5 prvků'),
+);
+
+// Verification harness (§20): fixture corpus vs analytic reference,
+// feature matrix, STEP round-trip, pure harnesses — every check named
+// with a stated tolerance; this smoke is the regression run.
+{
+  const pure = runPureVerification();
+  check(
+    'verification pure harnesses all pass',
+    pure.length >= 19 && pure.every((entry) => entry.pass),
+    `(${pure.filter((entry) => entry.pass).length}/${pure.length})`,
+  );
+  check(
+    'verification catalogue complete',
+    verificationCatalogue().fixtures.length === 4 &&
+      verificationCatalogue().featureMatrix.length === CAD_FEATURE_MATRIX.length,
+  );
+  for (const fixture of CAD_FIXTURES) {
+    const fixtureResult = await callCadKernel<CadRecomputeResult>({
+      op: 'recompute',
+      design: fixture.design,
+    });
+    const fixtureChecks = compareMassProperties(fixture, fixtureResult.mass);
+    check(
+      `verification fixture ${fixture.id} mass vs analytic`,
+      fixtureChecks.every((entry) => entry.pass),
+      `(${fixtureChecks
+        .map((entry) => `${entry.id.split('.').pop()}=${entry.actual}/${entry.expected}`)
+        .join(' ')})`,
+    );
+  }
+  for (const entry of CAD_FEATURE_MATRIX) {
+    const matrixResult = await callCadKernel<CadRecomputeResult>({
+      op: 'recompute',
+      design: entry.design,
+    });
+    const matrixCheck = compareFeatureMatrix(entry, matrixResult.mass);
+    check(
+      `verification feature-matrix ${entry.kind}`,
+      matrixCheck.pass,
+      `(${matrixCheck.actual}/${matrixCheck.expected})`,
+    );
+  }
+  const bracketExport = await callCadKernel<{ dataBase64: string; mass: CadMassProperties }>({
+    op: 'exportStep',
+    design: CAD_FIXTURES[0].design,
+  });
+  const bracketImport = await callCadKernel<CadRecomputeResult>({
+    op: 'importStep',
+    dataBase64: bracketExport.dataBase64,
+  });
+  const stepChecks = compareStepRoundTrip(bracketExport.mass, bracketImport.mass);
+  check(
+    'verification STEP round-trip bracket',
+    stepChecks.every((entry) => entry.pass),
+    `(${stepChecks.map((entry) => `${entry.id}=${entry.actual}/${entry.expected}`).join(' ')})`,
+  );
+}
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -1749,6 +1845,14 @@ for (const name of [
   'dockflow_cad_scriptRun',
   'dockflow_cad_macroScript',
   'dockflow_cad_batchPlan',
+  'dockflow_cad_accessibilityCatalogue',
+  'dockflow_cad_accessibilityNormalize',
+  'dockflow_cad_accessibilityTree',
+  'dockflow_cad_accessibilityAnnounce',
+  'dockflow_cad_accessibilityFormat',
+  'dockflow_cad_accessibilityContrast',
+  'dockflow_cad_verificationCatalogue',
+  'dockflow_cad_verificationRun',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

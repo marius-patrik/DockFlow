@@ -3,6 +3,24 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { cadDesigns } from '../db/schema';
 import {
+  accessibleCadTree,
+  CAD_COLOUR_MAPS,
+  CAD_KEYBOARD_HELP,
+  CAD_STATE_DESCRIPTORS,
+  CAD_TERMINOLOGY,
+  cadAnnouncement,
+  colourMapLegend,
+  DEFAULT_CAD_ACCESSIBILITY,
+  dimensionLabel,
+  formatCadCount,
+  formatCadDate,
+  formatCadNumber,
+  HIGH_CONTRAST_VIEWPORT,
+  normalizeCadAccessibility,
+  normalizeCadLocale,
+  viewportContrastCheck,
+} from '../lib/cad/accessibility';
+import {
   captureJointAction,
   explodeOffsets,
   normalizeStoryboard,
@@ -112,6 +130,18 @@ import {
   studyMaterial,
 } from '../lib/cad/simulation';
 import { solveSketch } from '../lib/cad/solve-sketch';
+import {
+  CAD_FEATURE_MATRIX,
+  CAD_FIXTURES,
+  type CadHarnessId,
+  type CadVerificationCheck,
+  compareFeatureMatrix,
+  compareMassProperties,
+  compareStepRoundTrip,
+  runPureVerification,
+  verificationCatalogue,
+  verificationReport,
+} from '../lib/cad/verification';
 import type {
   CadCamBounds,
   CadCamResult,
@@ -131,6 +161,7 @@ import { parseBoard } from '../lib/kicad/board';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
 import {
+  accessibilityInput,
   camGeometryInput,
   camSetupInput,
   camSurfaceInput,
@@ -2186,4 +2217,244 @@ export const cadRouter = t.router({
   batchPlan: protectedProcedure
     .input(z.object({ document: designInput, designName: z.string().trim().min(1).max(200) }))
     .mutation(async ({ input }) => batchPlan(input.document as CadDesign, input.designName)),
+  /** Accessibility (§18) + i18n foundations (§19). */
+  accessibilityCatalogue: protectedProcedure.query(async () => ({
+    defaults: DEFAULT_CAD_ACCESSIBILITY,
+    colourMaps: CAD_COLOUR_MAPS,
+    states: CAD_STATE_DESCRIPTORS,
+    terminology: CAD_TERMINOLOGY,
+    keyboardHelp: CAD_KEYBOARD_HELP,
+    highContrastViewport: HIGH_CONTRAST_VIEWPORT,
+  })),
+  accessibilityNormalize: protectedProcedure
+    .input(z.object({ accessibility: accessibilityInput.optional() }))
+    .mutation(async ({ input }) => ({
+      accessibility: normalizeCadAccessibility(input.accessibility),
+    })),
+  accessibilityTree: protectedProcedure
+    .input(z.object({ document: designInput, locale: z.string().max(20).optional() }))
+    .mutation(async ({ input }) => ({
+      items: accessibleCadTree(input.document as CadDesign, normalizeCadLocale(input.locale)),
+    })),
+  accessibilityAnnounce: protectedProcedure
+    .input(
+      z.object({
+        locale: z.string().max(20).optional(),
+        event: z.discriminatedUnion('kind', [
+          z.object({ kind: z.literal('feature-created'), name: z.string().max(200) }),
+          z.object({ kind: z.literal('feature-deleted'), name: z.string().max(200) }),
+          z.object({
+            kind: z.literal('feature-suppressed'),
+            name: z.string().max(200),
+            suppressed: z.boolean(),
+          }),
+          z.object({
+            kind: z.literal('recompute-ok'),
+            featureCount: z.number().int().min(0).max(100000),
+          }),
+          z.object({ kind: z.literal('recompute-error'), message: z.string().max(1000) }),
+          z.object({
+            kind: z.literal('solver-state'),
+            status: z.enum([
+              'fully-constrained',
+              'under-constrained',
+              'redundant',
+              'conflicting',
+              'error',
+              'warning',
+              'suppressed',
+              'hidden',
+              'driven',
+              'ok',
+            ]),
+            dof: z.number().int().min(0).max(100000),
+          }),
+          z.object({ kind: z.literal('selection'), name: z.string().max(200) }),
+        ]),
+      }),
+    )
+    .mutation(async ({ input }) => cadAnnouncement(input.event, normalizeCadLocale(input.locale))),
+  accessibilityFormat: protectedProcedure
+    .input(
+      z.object({
+        locale: z.string().max(20).optional(),
+        value: num.optional(),
+        unit: z.string().max(20).optional(),
+        precision: z.number().int().min(0).max(6).optional(),
+        dimensionName: z.string().max(100).optional(),
+        count: z.number().int().min(0).max(1000000).optional(),
+        noun: z.enum(['body', 'feature', 'version', 'component']).optional(),
+        date: z.string().max(50).optional(),
+        colourMap: z.enum(['viridis', 'cividis', 'monochrome']).optional(),
+        legendMin: num.optional(),
+        legendMax: num.optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const locale = normalizeCadLocale(input.locale);
+      return {
+        locale,
+        number:
+          input.value === undefined
+            ? null
+            : formatCadNumber(input.value, locale, {
+                ...(input.precision === undefined ? {} : { precision: input.precision }),
+                ...(input.unit ? { unit: input.unit } : {}),
+              }),
+        dimension:
+          input.value === undefined || !input.dimensionName
+            ? null
+            : dimensionLabel(
+                input.dimensionName,
+                input.value,
+                input.unit ?? 'mm',
+                locale,
+                input.precision ?? 2,
+              ),
+        count:
+          input.count === undefined
+            ? null
+            : formatCadCount(input.count, input.noun ?? 'feature', locale),
+        date: input.date ? formatCadDate(input.date, locale) : null,
+        legend: colourMapLegend(
+          input.colourMap ?? 'viridis',
+          input.legendMin ?? 0,
+          input.legendMax ?? 100,
+          input.unit ?? '',
+          locale,
+        ),
+      };
+    }),
+  accessibilityContrast: protectedProcedure
+    .input(
+      z.object({
+        background: z.string().max(40),
+        edge: z.string().max(40),
+        face: z.string().max(40),
+        highlight: z.string().max(40),
+        text: z.string().max(40).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => viewportContrastCheck(input)),
+  /** Verification harness (§20): fixture corpus, feature matrix and
+   * named harnesses with stated tolerances. Catalogue is kernel-free. */
+  verificationCatalogue: protectedProcedure.query(async () => verificationCatalogue()),
+  verificationRun: protectedProcedure
+    .input(
+      z.object({
+        harnesses: z
+          .array(
+            z.enum([
+              'fixtures',
+              'mass',
+              'step',
+              'feature-matrix',
+              'assembly',
+              'sheet-metal',
+              'simulation',
+              'cam',
+              'drawing',
+              'sketch-solver',
+            ]),
+          )
+          .max(10)
+          .optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const wanted = (id: CadHarnessId) => !input.harnesses || input.harnesses.includes(id);
+      const checks: CadVerificationCheck[] = runPureVerification(input.harnesses);
+      const kernelAvailable = cadKernelInstalled();
+      if (kernelAvailable && (wanted('fixtures') || wanted('mass'))) {
+        for (const fixture of CAD_FIXTURES) {
+          const result = await kernel<CadRecomputeResult>({
+            op: 'recompute',
+            design: prepareDesign(fixture.design),
+          });
+          checks.push(...compareMassProperties(fixture, result.mass));
+        }
+      }
+      if (kernelAvailable && wanted('feature-matrix')) {
+        for (const entry of CAD_FEATURE_MATRIX) {
+          const result = await kernel<CadRecomputeResult>({
+            op: 'recompute',
+            design: prepareDesign(entry.design),
+          });
+          checks.push(compareFeatureMatrix(entry, result.mass));
+        }
+      }
+      if (kernelAvailable && wanted('step')) {
+        const bracket = CAD_FIXTURES[0];
+        const exported = await kernel<{ dataBase64: string; mass: CadMassProperties }>({
+          op: 'exportStep',
+          design: prepareDesign(bracket.design),
+        });
+        const imported = await kernel<CadRecomputeResult>({
+          op: 'importStep',
+          dataBase64: exported.dataBase64,
+        });
+        checks.push(...compareStepRoundTrip(exported.mass, imported.mass));
+      }
+      if (kernelAvailable && wanted('assembly')) {
+        const overlapping: CadDesign = {
+          version: 1,
+          units: 'mm',
+          features: [],
+          componentDefinitions: [
+            {
+              id: 'plate',
+              name: 'Plate',
+              features: [
+                {
+                  id: 'p',
+                  kind: 'primitive',
+                  name: 'Plate body',
+                  shape: 'box',
+                  size: [40, 20, 4],
+                  origin: [0, 0, 2],
+                  operation: 'new',
+                },
+              ],
+            },
+          ],
+          components: [
+            {
+              id: 'a',
+              name: 'Plate A',
+              definitionId: 'plate',
+              grounded: true,
+              transform: { translation: [0, 0, 0], rotation: [0, 0, 0] },
+            },
+            {
+              id: 'b',
+              name: 'Plate B',
+              definitionId: 'plate',
+              transform: { translation: [20, 0, 2], rotation: [0, 0, 0] },
+            },
+          ],
+        };
+        const { instances } = await assemblyRequest(
+          ctx.session.user.id,
+          overlapping,
+          prepareDesign,
+        );
+        const result = await kernel<CadRecomputeResult>({
+          op: 'assembly',
+          instances,
+          massOnly: true,
+        });
+        const volume = result.assembly?.interference[0]?.volume ?? 0;
+        checks.push({
+          id: 'assembly.kernel-interference',
+          harness: 'assembly',
+          label: 'Kernel interference volume of overlapping plates',
+          pass: Math.abs(volume - 800) <= 0.8,
+          expected: 800,
+          actual: Math.round(volume * 1e6) / 1e6,
+          tolerance: '±0.1% relative',
+          detail: 'OCCT compound interference, analytic overlap 20×20×2 mm',
+        });
+      }
+      return verificationReport(checks, kernelAvailable);
+    }),
 });

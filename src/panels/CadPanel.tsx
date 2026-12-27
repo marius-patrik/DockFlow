@@ -14,8 +14,10 @@ import {
   Upload,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import * as Three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { AccessibilitySection } from '@/components/cad/AccessibilitySection';
 import { AssemblySection } from '@/components/cad/AssemblySection';
 import { CamSection } from '@/components/cad/CamSection';
 import { CustomisationSection } from '@/components/cad/CustomisationSection';
@@ -27,11 +29,18 @@ import { MaterialsSection } from '@/components/cad/MaterialsSection';
 import { RenderSection } from '@/components/cad/RenderSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { SimulationSection } from '@/components/cad/SimulationSection';
+import { VerificationSection } from '@/components/cad/VerificationSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
+import {
+  altTextFor,
+  cadAnnouncement,
+  normalizeCadAccessibility,
+  normalizeCadLocale,
+} from '@/lib/cad/accessibility';
 import { CAD_COMMANDS, normalizeCustomisation } from '@/lib/cad/customisation';
 import { deleteFeatureWithHealing } from '@/lib/cad/history';
 import { findAppearance, resolveAppearance } from '@/lib/cad/materials';
@@ -280,10 +289,23 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
     meshRef.current = group;
   }, [result, design]);
 
-  return <div ref={hostRef} className="min-h-0 flex-1" role="img" aria-label="CAD viewport" />;
+  return (
+    <div
+      ref={hostRef}
+      className="min-h-0 flex-1"
+      role="img"
+      aria-label={altTextFor(
+        normalizeCadAccessibility(design.accessibility),
+        'design',
+        '',
+        'CAD viewport',
+      )}
+    />
+  );
 }
 
 export function CadPanel() {
+  const { i18n } = useTranslation();
   const { data: session, isPending } = useSession();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -300,6 +322,42 @@ export function CadPanel() {
   const fileRef = useRef<HTMLInputElement>(null);
   const baseUpdatedAt = useRef<string | undefined>(undefined);
   const saveTimer = useRef<number | null>(null);
+  const [announcement, setAnnouncement] = useState({ polite: '', assertive: '' });
+  const prevFeatureCount = useRef<number | null>(null);
+  const prevError = useRef<string | null>(null);
+  const announcePrefs = useRef({ accessibility: design.accessibility, language: i18n.language });
+  announcePrefs.current = { accessibility: design.accessibility, language: i18n.language };
+  const announce = useCallback((event: Parameters<typeof cadAnnouncement>[0]) => {
+    const current = announcePrefs.current;
+    if (!normalizeCadAccessibility(current.accessibility).prefs.announce) return;
+    const next = cadAnnouncement(event, normalizeCadLocale(current.language));
+    setAnnouncement((prev) => ({ ...prev, [next.politeness]: next.text }));
+  }, []);
+  useEffect(() => {
+    const count = design.features.length;
+    if (prevFeatureCount.current !== null && count > prevFeatureCount.current) {
+      const added = design.features[count - 1];
+      if (added) announce({ kind: 'feature-created', name: added.name });
+    } else if (prevFeatureCount.current !== null && count < prevFeatureCount.current) {
+      announce({ kind: 'recompute-ok', featureCount: count });
+    }
+    prevFeatureCount.current = count;
+  }, [design.features, announce]);
+  useEffect(() => {
+    if (error && error !== prevError.current) {
+      announce({ kind: 'recompute-error', message: error });
+    }
+    prevError.current = error;
+  }, [error, announce]);
+  useEffect(() => {
+    if (solveResult) {
+      announce({
+        kind: 'solver-state',
+        status: solveResult.status,
+        dof: solveResult.dof,
+      });
+    }
+  }, [solveResult, announce]);
 
   const list = useQuery({ ...trpc.cad.list.queryOptions(), enabled: !!session });
   const kernel = useQuery({ ...trpc.cad.kernelStatus.queryOptions(), enabled: !!session });
@@ -1492,6 +1550,12 @@ export function CadPanel() {
 
   return (
     <div className="flex h-full min-h-0">
+      <div className="sr-only" role="status" aria-live="polite">
+        {announcement.polite}
+      </div>
+      <div className="sr-only" role="alert" aria-live="assertive">
+        {announcement.assertive}
+      </div>
       <PanelSidebar
         id="cad"
         side="left"
@@ -2058,6 +2122,11 @@ export function CadPanel() {
           onChange={applyDesign}
           onNotice={setError}
         />
+        <AccessibilitySection
+          design={design}
+          onChange={applyDesign}
+          onSelectFeature={setSelectedFeatureId}
+        />
         <AssemblySection
           design={design}
           savedDesigns={list.data ?? []}
@@ -2068,6 +2137,7 @@ export function CadPanel() {
           design={design}
           onApplyRule={(rule) => applyDesign({ ...design, sheetMetalRule: rule })}
         />
+        <VerificationSection onNotice={setError} />
         {(list.data?.length ?? 0) > 1 && (
           <div>
             <div className="mb-1 text-xs font-medium text-muted-foreground">Designs</div>
