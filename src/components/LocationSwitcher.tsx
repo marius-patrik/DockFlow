@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ChevronsUpDown, Database, Workflow } from '@/components/AnimatedIcon';
+import { ChevronsUpDown, Database, MapPin, Workflow } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Button } from '@/components/ui/button';
 import {
@@ -125,6 +125,7 @@ export function LocationSwitcher() {
           <Button variant="ghost" size="sm" className="h-7 max-w-56 gap-1.5 px-2 font-normal" />
         }
       >
+        <MapPin className="size-4 shrink-0 text-muted-foreground" />
         {activeFile ? <FileTypeIcon name={activeFile} className="size-4 shrink-0" /> : null}
         {CurrentIcon ? <CurrentIcon className="size-4 shrink-0" /> : null}
         <span className="truncate">{currentLabel}</span>

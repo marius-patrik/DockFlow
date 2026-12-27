@@ -31,6 +31,7 @@ import {
   ListIcon,
   LockIcon,
   LogoutIcon,
+  MapPinIcon,
   Maximize2Icon,
   MaximizeIcon,
   MessageSquareIcon,
@@ -239,6 +240,7 @@ export const LayoutGrid = animatedIcon(LayoutGridIcon, 'LayoutGrid');
 export const Lock = animatedIcon(LockIcon, 'Lock');
 /** Exact glyph; lucide-animated names it LogoutIcon. */
 export const LogOut = animatedIcon(LogoutIcon, 'LogOut');
+export const MapPin = animatedIcon(MapPinIcon, 'MapPin');
 export const Maximize = animatedIcon(MaximizeIcon, 'Maximize');
 export const Maximize2 = animatedIcon(Maximize2Icon, 'Maximize2');
 export const MessageSquare = animatedIcon(MessageSquareIcon, 'MessageSquare');
