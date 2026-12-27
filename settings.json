@@ -620,9 +620,14 @@
         {
           "key": "general.activityBarLabels",
           "label": "Activity bar labels",
-          "description": "Show app names next to icons in a horizontal activity bar, taskbar-style.",
-          "type": "boolean",
-          "default": false
+          "description": "App names next to icons in a horizontal activity bar, taskbar-style: never, always, or when-full (labels show while they fit and hide once the bar is full, Windows combine behaviour).",
+          "type": "select",
+          "default": "never",
+          "options": [
+            { "label": "Never", "value": "never" },
+            { "label": "Always", "value": "always" },
+            { "label": "When taskbar is full", "value": "when-full" }
+          ]
         },
         {
           "key": "general.pinnedDockPosition",
@@ -727,6 +732,36 @@
           "description": "Show a dot under dock icons whose panel is open (macOS show-indicators).",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "general.pinnedDockShowRecents",
+          "label": "Dock recents section",
+          "description": "Show recently used open apps that are not pinned, after the pinned apps on the floating dock and horizontal activity bar (macOS Dock recents).",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.pinnedDockRecentsCount",
+          "label": "Dock recents count",
+          "description": "How many recent/open apps the dock recents section shows at most.",
+          "type": "number",
+          "default": 3,
+          "min": 0,
+          "max": 10,
+          "step": 1
+        },
+        {
+          "key": "general.pinnedDockSeparator",
+          "label": "Dock separator placement",
+          "description": "Where dock separators render: before the Settings button, before the recents section, both, or none. A separator only renders where its section renders.",
+          "type": "select",
+          "default": "before-settings",
+          "options": [
+            { "label": "Before Settings", "value": "before-settings" },
+            { "label": "Before recents", "value": "before-recents" },
+            { "label": "Both", "value": "both" },
+            { "label": "None", "value": "none" }
+          ]
         },
         {
           "key": "general.pinnedDockShowSettings",
