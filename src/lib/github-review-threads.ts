@@ -158,3 +158,52 @@ export function reviewThreadStateByCommentId(
   }
   return byComment;
 }
+
+/** REST reaction contents for review comments, canonical order (slice 46). */
+export const REVIEW_COMMENT_REACTIONS = [
+  '+1',
+  '-1',
+  'laugh',
+  'hooray',
+  'confused',
+  'heart',
+  'rocket',
+  'eyes',
+] as const;
+export type ReviewCommentReaction = (typeof REVIEW_COMMENT_REACTIONS)[number];
+
+export const REVIEW_REACTION_EMOJI: Record<ReviewCommentReaction, string> = {
+  '+1': '👍',
+  '-1': '👎',
+  laugh: '😄',
+  hooray: '🎉',
+  confused: '😕',
+  heart: '❤️',
+  rocket: '🚀',
+  eyes: '👀',
+};
+
+/** REST `reactions` summary object on a review comment. */
+export type ReviewReactionSummary = Partial<Record<ReviewCommentReaction, number>> & {
+  total_count?: number;
+};
+
+/** All eight reactions in canonical order, counts clamped, junk dropped. */
+export function normalizeReviewCommentReactions(
+  summary: ReviewReactionSummary | null | undefined,
+) {
+  return REVIEW_COMMENT_REACTIONS.map((content) => ({
+    content,
+    emoji: REVIEW_REACTION_EMOJI[content],
+    count: Math.max(0, Math.trunc(summary?.[content] ?? 0) || 0),
+  }));
+}
+
+/** Edit/delete gate: only the viewer's own comments (case-insensitive). */
+export function isOwnReviewComment(
+  authorLogin: string | null | undefined,
+  viewerLogin: string | null | undefined,
+): boolean {
+  if (!authorLogin || !viewerLogin) return false;
+  return authorLogin.toLowerCase() === viewerLogin.toLowerCase();
+}

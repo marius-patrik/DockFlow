@@ -2,7 +2,11 @@ import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';
 import { z } from 'zod';
 import { githubApiBaseUrl } from '../lib/github-enterprise';
-import { fetchReviewThreadState, parseSuggestion } from '../lib/github-review-threads';
+import {
+  fetchReviewThreadState,
+  normalizeReviewCommentReactions,
+  parseSuggestion,
+} from '../lib/github-review-threads';
 import { summariseChecks } from '../lib/github-remote';
 import { omitUndefined } from '../lib/omit-undefined';
 import { getStoredGitHubConnection } from './github-auth';
@@ -1169,7 +1173,7 @@ export const githubProcedures = {
 
   githubReviewComments: protectedProcedure.input(pullNumberInput).query(async ({ ctx, input }) => {
     const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-    const [data, threadState] = await Promise.all([
+    const [data, threadState, viewerLogin] = await Promise.all([
       runGithub(() =>
         octokit.paginate(octokit.rest.pulls.listReviewComments, {
           owner: input.owner,
@@ -1186,8 +1190,15 @@ export const githubProcedures = {
         input.repo,
         input.number,
       ),
+      // Viewer identity gates edit/delete on own comments (slice 46);
+      // best-effort — unknown viewer simply offers no such actions.
+      octokit.rest.users
+        .getAuthenticated()
+        .then(({ data: viewer }) => viewer.login)
+        .catch(() => null),
     ]);
     return {
+      viewerLogin,
       items: data.slice(0, 1000).map((comment) => {
         const thread = threadState.get(comment.id);
         return {
@@ -1205,6 +1216,9 @@ export const githubProcedures = {
           isResolved: thread?.isResolved ?? null,
           isOutdated: thread?.isOutdated ?? null,
           suggestion: parseSuggestion(comment.body ?? ''),
+          nodeId: comment.node_id ?? null,
+          updatedAt: comment.updated_at ?? comment.created_at,
+          reactions: normalizeReviewCommentReactions(comment.reactions),
         };
       }),
     };
