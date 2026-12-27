@@ -3801,3 +3801,20 @@ Older entries: `docs/maintenance-log-archive.md`.
   section; 9 new `image.*` auto-MCP, 323 image tools). Verified
   unit tests 10/10 new, verification probes 12/12, smoke slice-23
   checks. Compound parity boxes stay unchecked (602 open).
+- 2026-12-27: VS Code slice 9 long tail 7 workbench chrome
+  settings batch 2 (contract
+  `docs/plans/vscode-workbench-chrome-2.md`):
+  `window.titleBarStyle` custom/native (native hides the custom
+  title bar, edit mode still shows), `workbench.editorShowTabs`
+  multiple/single/none (html data-show-tabs + CSS; single keeps
+  active + pinned tabs, none collapses the strip),
+  `workbench.editorActionsLocation` default/titleBar/hidden
+  (titleBar suppresses the per-panel toolbar fallback, hidden also
+  hides global toolbar actions), `workbench.productIconTheme`
+  default/animated/static (overrides `appearance.uiIconPack`),
+  `workbench.walkthroughsOpenOnInstall` (off skips onboarding
+  picker + setup checklist). All theme-managed, stock defaults
+  reproduce Dockflow, pure resolvers in
+  `src/lib/workbench-options/`, shell-layout settingsKeys declared.
+  Parity 170 -> 175 checked / 476 open; unit tests 6/6 new.
+  Client-only.

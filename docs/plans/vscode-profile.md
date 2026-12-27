@@ -473,3 +473,12 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `window.customTitleBarVisibility` auto/never/windowed; all general
   theme-managed settings, stock defaults reproduce Dockflow.
   Parity 164 -> 170 checked / 481 open.
+- 2026-12-27: slice 9 long tail 7 (workbench chrome 2, contract
+  `docs/plans/vscode-workbench-chrome-2.md`) —
+  `window.titleBarStyle` custom/native,
+  `workbench.editorShowTabs` multiple/single/none,
+  `workbench.editorActionsLocation` default/titleBar/hidden,
+  `workbench.productIconTheme` default/animated/static,
+  `workbench.walkthroughsOpenOnInstall`; all general theme-managed
+  settings, stock defaults reproduce Dockflow.
+  Parity 170 -> 175 checked / 476 open.
