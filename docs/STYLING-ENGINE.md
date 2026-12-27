@@ -428,9 +428,18 @@ parameter values. Every row must be a Dockflow parameter:
   theme vars (26 inputs; explicit var wins over preset), scaling
   element heights, never spacing token
 - [x] Chrome element height with 24px target floor
-- [ ] Density per surface class (chrome, lists, forms, chat)
+- [x] Density per surface class (`appearance.densityChrome/Lists/
+  Forms/Chat`, inherit = global; theme-managed, stamped
+  `html[data-density-*]`; CSS surface blocks after the global bundle
+  rewrite only that class's var subset — chrome writes
+  `--chrome-control-height`, forms the control vars, so neither leaks
+  into the other)
 - [ ] Minimum target size var enforced in verify geometry probe
-- [ ] Touch mode: larger targets + spacing multiplier
+  (`--min-target-size` registered and consumed by buttons, chrome
+  elements and rail buttons; the geometry probe itself is §C/§Y)
+- [x] Touch mode (`appearance.touchMode`, theme-managed): 44px
+  `--min-target-size` + `--touch-spacing-multiplier` 1.5 on the one
+  shell gap, so every junction grows equally; explicit var values win
 
 ## K. Accessibility parameters
 

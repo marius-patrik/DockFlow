@@ -1638,3 +1638,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+- 2026-12-27: Styling §J density per surface class
+  (`appearance.densityChrome/Lists/Forms/Chat`, inherit = global,
+  theme-managed; CSS surface blocks rewrite only that class's var
+  subset, chrome via new `--chrome-control-height` so forms density
+  cannot shrink the bars) + touch mode (`appearance.touchMode`: 44px
+  `--min-target-size` consumed by buttons/chrome/rail floors,
+  `--touch-spacing-multiplier` on the one shell gap); pure resolver
+  `src/lib/density/`, unit-tested. STYLING-ENGINE 173→175 done.
