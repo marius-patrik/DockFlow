@@ -501,7 +501,7 @@ out-of-date warning + update-all with change summary, where-used,
 `cad.versioning.*` auto-MCP) —
 381/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–24 live
+### 5.16 3D Model (Blender parity) — slices 1–25 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
@@ -570,11 +570,15 @@ paint-slot channel layers with blend modes, UV-canvas painting,
 viewport texture + glTF baseColorTexture), baking (14 bake
 types in UV space from the evaluated graph, BVH shadow/AO,
 margin/UDIM/selected-to-active/cage, bake-all naming pattern,
-into image data-blocks),
+into image data-blocks), shader node groups (typed interface
+with defaults/tooltips/panels, create-from-selection, nested
+instances flattened for evaluation/viewport/glTF/baking,
+ungroup/make-single-user, interface editor, JSON append/link
+assets with dependencies),
 all auto-projected as MCP tools.
-Remaining: knife project/modal tools, node groups,
-geometry nodes, rigging/animation, physics, rendering,
-quadriflow/retopology.
+Remaining: knife project/modal tools, world/light shaders,
+image editor scopes, geometry nodes, rigging/animation,
+physics, rendering, quadriflow/retopology.
 
 ### 5.16b Music (Spotify + Apple Music parity) — slices 1-27 in code
 Panel `music`; 488-item checklist in `docs/parity/music.md` (230 checked / 258 open); plan + contract in `docs/plans/music-app.md`. Catalogue

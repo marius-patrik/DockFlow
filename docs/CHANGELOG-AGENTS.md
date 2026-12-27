@@ -3776,3 +3776,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   `kicad.schematicWiring.*` auto-MCP (348 kicad tools), Wiring
   sidebar section, unit tests 10/10, kicad-smoke all ok.
   19 parity boxes flipped (330 checked / 201 open).
+- 2026-12-27: Blender parity slice 25 shader node groups (§8):
+  `nodeGroups` data-blocks with typed interface (defaults/
+  tooltips/panels/min-max), dynamic group-instance sockets,
+  recursive flattening into the slice-22 evaluator (viewport/
+  preview/glTF/baking unchanged), create-from-selection,
+  ungroup/make-single-user/duplicate/delete-guard/purge/
+  fake-user, interface edits rewriting instances, group tree
+  operators, JSON append/link assets with dependencies,
+  Node groups section in Material properties;
+  `blender.nodeGroups/nodeGroupExport/nodeGroupOperator`
+  auto-MCP. Also fixed latent undefined-`document` reference in
+  `materialNodeTree`. Unit tests 8/8, blender-smoke all ok.
+  Compound parity boxes stay unchecked (715 open), §8 annotated.
