@@ -32,6 +32,16 @@ import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/li
 import { computedThemeVar } from '@/lib/theme';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
+import {
+  moveWindowRect,
+  resizeWindowRect,
+  windowIndexAtPoint,
+} from '@/lib/window-manager/resize-window-rect';
+import {
+  matchWindowRule,
+  upsertWindowRule,
+  type WindowRule,
+} from '@/lib/window-manager/window-rules';
 import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
 import {
   TILING_LAYOUTS,
@@ -68,6 +78,8 @@ export type {
   WindowRect,
 } from '@/lib/window-manager/window-types';
 export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
+export type { WindowRule } from '@/lib/window-manager/window-rules';
+export { windowIndexAtPoint };
 
 const globalSlot = globalThis as { __dockflowApi?: DockviewApi | null };
 let api: DockviewApi | null = globalSlot.__dockflowApi ?? null;
@@ -1473,6 +1485,7 @@ export function openPanel(id: PanelId) {
   } else {
     addPanel(id);
   }
+  applyWindowRuleForPanel(id);
   syncStore();
 }
 
@@ -1840,7 +1853,13 @@ export function applyTilingLayout(layout: TilingLayoutId, tileAllPanels = false)
   const windows: string[][] = tileAllPanels
     ? gridGroups.flatMap((group) => group.panels.map((panel) => [panel.id]))
     : gridGroups.map((group) => group.panels.map((panel) => panel.id));
-  setWindowsMeta({ ...windowsMeta, tilingLayout: layout });
+  setWindowsMeta({
+    ...windowsMeta,
+    tilingLayout: layout,
+    workspaces: windowsMeta.workspaces.map((slot) =>
+      slot.id === windowsMeta.activeWorkspaceId ? { ...slot, tilingLayout: layout } : slot,
+    ),
+  });
 
   if (layout === 'monocle') {
     const target = gridGroups[0];
@@ -1947,21 +1966,65 @@ export function swapWindowDirection(direction: Direction): boolean {
   return true;
 }
 
-/** Grow/shrink the active tiled window's split, or floating window. */
+/** Grow/shrink the active window: tiled split, or floating rect. */
 export function resizeActiveWindow(direction: Direction, step = 48): boolean {
   const panel = api?.activePanel;
-  if (!panel) return false;
+  if (!api || !panel) return false;
   const rect = groupRect(panel.group);
   if (!rect) return false;
-  const horizontal = direction === 'left' || direction === 'right';
-  const sign = direction === 'right' || direction === 'down' ? 1 : -1;
-  panel.group.api.setSize(
-    horizontal
-      ? { width: Math.max(160, rect.width + sign * step) }
-      : { height: Math.max(120, rect.height + sign * step) },
-  );
+  if (panel.api.location.type === 'floating') {
+    const next = resizeWindowRect(rect, direction, step, viewportRect());
+    api.addFloatingGroup(panel, next);
+    setWindowsMeta({
+      ...windowsMeta,
+      floatGeometry: { ...windowsMeta.floatGeometry, [panel.id]: next },
+    });
+    applyAlwaysOnTop();
+  } else {
+    const horizontal = direction === 'left' || direction === 'right';
+    const sign = direction === 'right' || direction === 'down' ? 1 : -1;
+    panel.group.api.setSize(
+      horizontal
+        ? { width: Math.max(160, rect.width + sign * step) }
+        : { height: Math.max(120, rect.height + sign * step) },
+    );
+  }
   syncStore();
   schedulePersist();
+  return true;
+}
+
+/** Move the active floating window by keyboard (clamped on-screen). */
+export function moveActiveWindow(direction: Direction, step = 48): boolean {
+  const panel = api?.activePanel;
+  if (!api || !panel || panel.api.location.type !== 'floating') return false;
+  const rect = groupRect(panel.group);
+  if (!rect) return false;
+  const next = moveWindowRect(rect, direction, step, viewportRect());
+  api.addFloatingGroup(panel, next);
+  setWindowsMeta({
+    ...windowsMeta,
+    floatGeometry: { ...windowsMeta.floatGeometry, [panel.id]: next },
+  });
+  applyAlwaysOnTop();
+  syncStore();
+  schedulePersist();
+  return true;
+}
+
+/** Swap two windows' panels (drag tiled header onto another window). */
+export function swapWindowsByPanelId(sourcePanelId: string, targetPanelId: string): boolean {
+  if (!api || sourcePanelId === targetPanelId) return false;
+  const source = api.getPanel(sourcePanelId)?.group;
+  const target = api.getPanel(targetPanelId)?.group;
+  if (!source || !target || source === target) return false;
+  const sourcePanels = [...source.panels];
+  const targetPanels = [...target.panels];
+  for (const panel of sourcePanels) panel.api.moveTo({ group: target, skipSetActive: true });
+  for (const panel of targetPanels) panel.api.moveTo({ group: source, skipSetActive: true });
+  api.getPanel(sourcePanelId)?.api.setActive();
+  syncStore();
+  saveLayout();
   return true;
 }
 
@@ -2198,13 +2261,16 @@ export function switchWorkspace(id: string): boolean {
   if (!target) return false;
   const current = strippedBlob();
   const workspaces = windowsMeta.workspaces.map((slot) =>
-    slot.id === windowsMeta.activeWorkspaceId ? { ...slot, blob: current } : slot,
+    slot.id === windowsMeta.activeWorkspaceId
+      ? { ...slot, blob: current, tilingLayout: windowsMeta.tilingLayout }
+      : slot,
   );
   const pending = target.pendingPanels;
   setWindowsMeta({
     ...windowsMeta,
     workspaces: workspaces.map((slot) => (slot.id === id ? { ...slot, pendingPanels: [] } : slot)),
     activeWorkspaceId: id,
+    tilingLayout: target.tilingLayout,
     minimized: [],
   });
   preservingWindowsMeta = true;
@@ -2253,5 +2319,47 @@ export function movePanelToWorkspace(id: string, workspaceId: string): boolean {
   panel.api.close();
   syncStore();
   saveLayout();
+  return true;
+}
+
+// --- window rules -----------------------------------------------------------
+// General customisation data (slice 2): how a panel opens. Applied when
+// a panel is newly opened; exact-id rules are set from the context menu
+// / commands, glob rules persist in the same meta.
+
+export function setWindowRule(rule: WindowRule): void {
+  setWindowsMeta({ ...windowsMeta, rules: upsertWindowRule(windowsMeta.rules, rule) });
+  saveLayout();
+}
+
+export function clearWindowRule(match: string): void {
+  setWindowsMeta({
+    ...windowsMeta,
+    rules: windowsMeta.rules.filter((rule) => rule.match !== match),
+  });
+  saveLayout();
+}
+
+export function windowRuleForPanel(id: string): WindowRule | null {
+  return matchWindowRule(windowsMeta.rules, id);
+}
+
+/** Apply the matching rule to a just-opened panel. Returns applied. */
+export function applyWindowRuleForPanel(id: string): boolean {
+  const panel = api?.getPanel(id);
+  const rule = matchWindowRule(windowsMeta.rules, id);
+  if (!api || !panel || !rule) return false;
+  if (rule.workspaceId && rule.workspaceId !== windowsMeta.activeWorkspaceId) {
+    return movePanelToWorkspace(id, rule.workspaceId);
+  }
+  if (rule.mode === 'floating') {
+    if (rule.snapZone) snapPanelById(id, rule.snapZone);
+    else if (panel.api.location.type !== 'floating') toggleFloatPanelById(id);
+  } else if (panel.api.location.type === 'floating') {
+    toggleFloatPanelById(id);
+  }
+  if (rule.alwaysOnTop && !windowsMeta.alwaysOnTop.includes(id)) {
+    toggleAlwaysOnTopById(id);
+  }
   return true;
 }

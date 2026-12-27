@@ -1,4 +1,5 @@
-import type { TilingLayoutId, WindowRect } from './window-types';
+import { isTilingLayoutId, type TilingLayoutId, type WindowRect } from './window-types';
+import { parseWindowRules, type WindowRule } from './window-rules';
 
 /** Persisted window-manager meta (layout blob `windows` field). */
 export interface WorkspaceSlot {
@@ -8,6 +9,8 @@ export interface WorkspaceSlot {
   blob: unknown;
   /** Panels moved here from another workspace, opened on arrival. */
   pendingPanels: string[];
+  /** This workspace's remembered tiling layout (slice 2). */
+  tilingLayout: TilingLayoutId;
 }
 
 export interface MinimizedWindow {
@@ -22,17 +25,21 @@ export interface WindowsMeta {
   floatGeometry: Record<string, WindowRect>;
   alwaysOnTop: string[];
   minimized: MinimizedWindow[];
+  /** Active workspace's tiling layout (mirror of its slot). */
   tilingLayout: TilingLayoutId;
+  /** Window rules: how panels open (floating/tiled/workspace). */
+  rules: WindowRule[];
 }
 
 export function defaultWindowsMeta(): WindowsMeta {
   return {
-    workspaces: [{ id: 'ws-1', name: '1', blob: null, pendingPanels: [] }],
+    workspaces: [{ id: 'ws-1', name: '1', blob: null, pendingPanels: [], tilingLayout: 'grid' }],
     activeWorkspaceId: 'ws-1',
     floatGeometry: {},
     alwaysOnTop: [],
     minimized: [],
     tilingLayout: 'grid',
+    rules: [],
   };
 }
 
@@ -62,6 +69,11 @@ export function parseWindowsMeta(value: unknown): WindowsMeta {
             pendingPanels: Array.isArray(slot.pendingPanels)
               ? slot.pendingPanels.filter((id): id is string => typeof id === 'string')
               : [],
+            tilingLayout: isTilingLayoutId(slot.tilingLayout)
+              ? slot.tilingLayout
+              : isTilingLayoutId(raw.tilingLayout)
+                ? raw.tilingLayout
+                : 'grid',
           },
         ];
       })
@@ -97,14 +109,8 @@ export function parseWindowsMeta(value: unknown): WindowsMeta {
       ? raw.alwaysOnTop.filter((id): id is string => typeof id === 'string')
       : [],
     minimized,
-    tilingLayout:
-      raw.tilingLayout === 'columns' ||
-      raw.tilingLayout === 'rows' ||
-      raw.tilingLayout === 'main-stack' ||
-      raw.tilingLayout === 'monocle' ||
-      raw.tilingLayout === 'spiral'
-        ? raw.tilingLayout
-        : 'grid',
+    tilingLayout: isTilingLayoutId(raw.tilingLayout) ? raw.tilingLayout : 'grid',
+    rules: parseWindowRules(raw.rules),
   };
 }
 
@@ -112,5 +118,11 @@ export function parseWindowsMeta(value: unknown): WindowsMeta {
 export function nextWorkspace(meta: WindowsMeta): WorkspaceSlot {
   let n = meta.workspaces.length + 1;
   while (meta.workspaces.some((slot) => slot.id === `ws-${n}`)) n++;
-  return { id: `ws-${n}`, name: String(n), blob: null, pendingPanels: [] };
+  return {
+    id: `ws-${n}`,
+    name: String(n),
+    blob: null,
+    pendingPanels: [],
+    tilingLayout: meta.tilingLayout,
+  };
 }

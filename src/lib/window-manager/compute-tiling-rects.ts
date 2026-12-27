@@ -115,7 +115,9 @@ export function tilingSplitTree(
         break;
       }
       case 'main-stack':
-        slots.push(index === 1 ? { from: 0, direction: 'right' } : { from: index - 1, direction: 'below' });
+        slots.push(
+          index === 1 ? { from: 0, direction: 'right' } : { from: index - 1, direction: 'below' },
+        );
         break;
       case 'spiral':
         slots.push({ from: index - 1, direction: (index - 1) % 2 === 0 ? 'right' : 'below' });

@@ -103,3 +103,130 @@ describe('workspace model', () => {
     expect(nextWorkspace(meta).id).toBe('ws-2');
   });
 });
+
+import {
+  moveWindowRect,
+  resizeWindowRect,
+  windowIndexAtPoint,
+} from '@/lib/window-manager/resize-window-rect';
+import {
+  matchWindowRule,
+  parseWindowRules,
+  upsertWindowRule,
+} from '@/lib/window-manager/window-rules';
+import { liveMinimap, workspaceMinimap } from '@/lib/window-manager/workspace-minimap';
+
+describe('window rules', () => {
+  test('exact beats glob, longer literal beats shorter, ties keep order', () => {
+    const rules = [
+      { match: 'editor:*', mode: 'tiled' as const },
+      { match: '*', mode: 'floating' as const },
+      { match: 'editor:src/*', mode: 'floating' as const, snapZone: 'right-half' as const },
+      { match: 'chat', mode: 'floating' as const },
+    ];
+    expect(matchWindowRule(rules, 'chat')?.mode).toBe('floating');
+    expect(matchWindowRule(rules, 'editor:README.md')?.match).toBe('editor:*');
+    expect(matchWindowRule(rules, 'editor:src/App.tsx')?.snapZone).toBe('right-half');
+    expect(matchWindowRule(rules, 'files')?.match).toBe('*');
+    expect(matchWindowRule([], 'files')).toBeNull();
+  });
+  test('parse drops junk, upsert replaces by match', () => {
+    const parsed = parseWindowRules([
+      { match: 'chat', mode: 'floating', snapZone: 'nope', alwaysOnTop: true },
+      { match: '', mode: 'floating' },
+      { match: 'x', mode: 'sideways' },
+      'junk',
+    ]);
+    expect(parsed).toEqual([{ match: 'chat', mode: 'floating', alwaysOnTop: true }]);
+    const next = upsertWindowRule(parsed, { match: 'chat', mode: 'tiled' });
+    expect(next).toEqual([{ match: 'chat', mode: 'tiled' }]);
+  });
+  test('meta round-trips rules + per-workspace tiling, legacy seeds slots', () => {
+    const meta = defaultWindowsMeta();
+    meta.rules = [{ match: 'browser:*', mode: 'floating', workspaceId: 'ws-2' }];
+    meta.workspaces[0].tilingLayout = 'spiral';
+    const parsed = parseWindowsMeta(JSON.parse(JSON.stringify(meta)));
+    expect(parsed.rules[0].workspaceId).toBe('ws-2');
+    expect(parsed.workspaces[0].tilingLayout).toBe('spiral');
+    const legacy = parseWindowsMeta({
+      tilingLayout: 'columns',
+      workspaces: [{ id: 'ws-1', name: '1', blob: null, pendingPanels: [] }],
+    });
+    expect(legacy.workspaces[0].tilingLayout).toBe('columns');
+    expect(nextWorkspace(parsed).tilingLayout).toBe(parsed.tilingLayout);
+  });
+});
+
+describe('workspace minimap', () => {
+  test('grid splits proportionally, floating + edge included, junk empty', () => {
+    const layout = {
+      grid: {
+        width: 1000,
+        height: 800,
+        orientation: 'HORIZONTAL',
+        root: {
+          type: 'branch',
+          data: [
+            { type: 'leaf', size: 300, data: { views: ['files'] } },
+            {
+              type: 'branch',
+              size: 700,
+              data: [
+                { type: 'leaf', size: 400, data: { views: ['chat'] } },
+                { type: 'leaf', size: 400, data: { views: ['terminal'] } },
+              ],
+            },
+          ],
+        },
+      },
+      floatingGroups: [
+        { data: { views: ['music'] }, position: { left: 500, top: 400, width: 250, height: 200 } },
+      ],
+      edgeGroups: { right: { group: { views: ['settings'] } } },
+    };
+    const windows = workspaceMinimap(layout);
+    expect(windows.map((w) => w.panelIds[0])).toEqual([
+      'files',
+      'chat',
+      'terminal',
+      'music',
+      'settings',
+    ]);
+    expect(windows[0].rect.width).toBeCloseTo(0.3);
+    expect(windows[1].rect).toEqual({ x: 0.3, y: 0, width: 0.7, height: 0.5 });
+    expect(windows[3].rect).toEqual({ x: 0.5, y: 0.5, width: 0.25, height: 0.25 });
+    expect(workspaceMinimap(null)).toEqual([]);
+    expect(workspaceMinimap({ grid: 'no' })).toEqual([]);
+  });
+  test('live minimap normalises and skips minimized', () => {
+    const out = liveMinimap(
+      [
+        { panelIds: ['a'], mode: 'tiled', rect: { x: 100, y: 0, width: 400, height: 800 } },
+        { panelIds: ['b'], mode: 'minimized', rect: { x: 0, y: 0, width: 10, height: 10 } },
+      ],
+      { x: 100, y: 0, width: 800, height: 800 },
+    );
+    expect(out).toEqual([
+      { panelIds: ['a'], mode: 'tiled', rect: { x: 0, y: 0, width: 0.5, height: 1 } },
+    ]);
+  });
+});
+
+describe('floating keyboard geometry', () => {
+  const rect = { x: 100, y: 100, width: 400, height: 300 };
+  test('resize grows right/down, shrinks left/up, clamps on-screen', () => {
+    expect(resizeWindowRect(rect, 'right', 48, area).width).toBe(448);
+    expect(resizeWindowRect(rect, 'left', 48, area).width).toBe(352);
+    expect(resizeWindowRect(rect, 'down', 48, area).height).toBe(348);
+    expect(resizeWindowRect({ x: 900, y: 700, width: 400, height: 300 }, 'right', 48, area).x).toBe(
+      552,
+    );
+  });
+  test('move shifts and clamps; hit-test picks topmost', () => {
+    expect(moveWindowRect(rect, 'right', 48, area).x).toBe(148);
+    expect(moveWindowRect(rect, 'up', 48, area).y).toBe(52);
+    expect(moveWindowRect({ ...rect, x: 0 }, 'left', 48, area).x).toBe(0);
+    expect(windowIndexAtPoint([rect, { ...rect, x: 120 }], 150, 150)).toBe(1);
+    expect(windowIndexAtPoint([rect], 10, 10)).toBe(-1);
+  });
+});
