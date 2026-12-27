@@ -51,4 +51,4 @@ to its dedicated var, the profile sets the exact Dark Modern hex, every
 mapped var is declared in `index.css`, and a theme-import fixture using
 batch-2 keys converts onto the dedicated vars. Biome error-level clean
 on touched files; bun-build syntax check. Parity 313 → 331 checked /
-320 open (18 boxes).
+321 open (18 boxes).

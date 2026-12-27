@@ -554,9 +554,9 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `sideBar.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `sideBar.border` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `sideBarTitle.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `sideBarSectionHeader.background`
-- [ ] Colour key `sideBarSectionHeader.foreground`
-- [ ] Colour key `sideBarSectionHeader.border`
+- [x] Colour key `sideBarSectionHeader.background` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `sideBarSectionHeader.foreground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `sideBarSectionHeader.border` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `editor.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editor.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editorLineNumber.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
@@ -587,14 +587,14 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `tab.border` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `tab.hoverBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `tab.activeBorderTop` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `editorGroupHeader.tabsBackground`
-- [ ] Colour key `editorGroupHeader.tabsBorder`
+- [x] Colour key `editorGroupHeader.tabsBackground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `editorGroupHeader.tabsBorder` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `editorGroup.border` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `panel.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `panel.border` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `panelTitle.activeForeground`
-- [ ] Colour key `panelTitle.inactiveForeground`
-- [ ] Colour key `panelTitle.activeBorder`
+- [x] Colour key `panelTitle.activeForeground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `panelTitle.inactiveForeground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `panelTitle.activeBorder` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `statusBar.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `statusBar.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `statusBar.border` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
@@ -605,17 +605,17 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `titleBar.activeForeground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [ ] Colour key `titleBar.inactiveBackground`
 - [x] Colour key `titleBar.border` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `list.activeSelectionBackground`
-- [ ] Colour key `list.activeSelectionForeground`
-- [ ] Colour key `list.inactiveSelectionBackground`
+- [x] Colour key `list.activeSelectionBackground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `list.activeSelectionForeground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `list.inactiveSelectionBackground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `list.hoverBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `list.focusBackground`
+- [x] Colour key `list.focusBackground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [ ] Colour key `list.highlightForeground`
 - [ ] Colour key `tree.indentGuidesStroke`
-- [ ] Colour key `input.background`
+- [x] Colour key `input.background` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `input.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `input.border` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `input.placeholderForeground`
+- [x] Colour key `input.placeholderForeground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [ ] Colour key `inputOption.activeBackground`
 - [x] Colour key `button.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `button.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
@@ -623,8 +623,8 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `badge.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `badge.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `scrollbarSlider.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `scrollbarSlider.hoverBackground`
-- [ ] Colour key `scrollbarSlider.activeBackground`
+- [x] Colour key `scrollbarSlider.hoverBackground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
+- [x] Colour key `scrollbarSlider.activeBackground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [ ] Colour key `minimap.background`
 - [ ] Colour key `minimapSlider.background`
 - [x] Colour key `terminal.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
@@ -675,9 +675,9 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [ ] Colour key `chart.line`
 - [x] Colour key `focusBorder` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [ ] Colour key `contrastBorder`
-- [ ] Colour key `selection.background`
+- [x] Colour key `selection.background` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `textLink.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `errorForeground`
+- [x] Colour key `errorForeground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `descriptionForeground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding)

@@ -4156,3 +4156,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   `files.hotExit` (off prompts on leave with dirty editors). All
   theme-managed, VS Code profile ships VS Code defaults. Unit tests
   5/5 vscode-settings-batch3. Parity 307 -> 313 checked / 338 open.
+- 2026-12-27: VS Code next15 colour keys batch 2 (§29, plan
+  `docs/plans/vscode-color-keys-batch2.md`, stacked on next14): 18 keys
+  that only resolved through shared vars get dedicated general theme
+  vars + CSS consumers + registry entries + exact Dark Modern profile
+  values (scrollbar hover/active, editorGroupHeader tabs, panelTitle,
+  sideBarSectionHeader, list selection/focus, input
+  background/placeholder, selection.background, errorForeground);
+  stock defaults alias the replaced vars. Unit tests 6/6
+  vscode-color-keys. Parity 313 -> 331 checked / 321 open.
