@@ -17,6 +17,7 @@ import {
 } from '../lib/document/chart';
 import { chartSvg } from '../lib/document/chart-svg';
 import { dictationLanguages, parseDictation } from '../lib/document/dictation';
+import {
   BUILTIN_PENS,
   DRAWING_WRAPS,
   drawingSvg,
@@ -28,6 +29,7 @@ import { dictationLanguages, parseDictation } from '../lib/document/dictation';
   parseInkMl,
 } from '../lib/document/draw';
 import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
+import {
   FOOTER_GALLERY,
   HEADER_GALLERY,
   headerFooterTypst,
@@ -35,10 +37,12 @@ import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
   PAGE_NUMBER_GALLERY,
   resolveHeaderFooter,
 } from '../lib/document/header-footer';
+import {
   buildCoverPage,
   COVER_TEMPLATES,
   normalizeCoverProperties,
 } from '../lib/document/insert-pages';
+import {
   buildEmptyTable,
   buildQuickTable,
   buildTableBlock,
@@ -47,6 +51,7 @@ import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
   tableBlockToText,
   textToTableRows,
 } from '../lib/document/insert-tables';
+import {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
   DATE_TIME_FORMATS,
@@ -68,6 +73,7 @@ import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
   WORDART_GALLERY,
   WORDART_TRANSFORMS,
 } from '../lib/document/insert-text';
+import {
   CROSS_REFERENCE_MODES,
   collectCrossReferenceTargets,
   crossReferenceDisplay,
@@ -79,6 +85,7 @@ import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
 } from '../lib/document/links';
 import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
 import { analyzeProofing } from '../lib/document/proofing';
+import {
   ICON_CATALOGUE,
   normalizeDocumentShape,
   SHAPE_CATALOGUE,
@@ -87,6 +94,7 @@ import { analyzeProofing } from '../lib/document/proofing';
   searchIcons,
   shapeSvg,
 } from '../lib/document/shapes';
+import {
   normalizeSmartArt,
   SMARTART_CATEGORIES,
   SMARTART_COLOUR_SCHEMES,
@@ -97,6 +105,7 @@ import { analyzeProofing } from '../lib/document/proofing';
   smartArtToText,
 } from '../lib/document/smartart';
 import { normalizeCustomStyles } from '../lib/document/styles';
+import {
   EMOJI_CATEGORIES,
   EQUATION_GALLERY,
   equationPreview,
@@ -112,6 +121,7 @@ import { normalizeCustomStyles } from '../lib/document/styles';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
 import { preparePicture } from './document-picture';
+import {
   convertToPdf,
   DocumentToolError,
   isBinaryPandocFormat,
@@ -122,6 +132,7 @@ import { preparePicture } from './document-picture';
 } from './document-tools';
 import { effectiveHost } from './hosts/effective-host';
 import { remoteExists, remoteReadBytes, remoteWriteBytes } from './hosts/remote-source';
+import {
   fillPdfForm,
   listPdfFormFields,
   mergePdfs,
