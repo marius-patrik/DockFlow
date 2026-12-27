@@ -463,6 +463,24 @@ check(
 );
 check('svg round-trip keeps swatches', fancyBack.swatches.length === fancy.swatches.length);
 
+// Slice 31: i18n depth (§25).
+const i18n31 = await import('../src/lib/illustrator/i18n');
+const { illustratorI18nProcedures: i18nProcs31 } = await import('../src/server/illustrator-i18n');
+check(
+  'slice31 procedures present (auto-MCP)',
+  'i18nCatalogue' in i18nProcs31 && 'i18nOp' in i18nProcs31,
+);
+check(
+  'slice31 terms/format/parse/quotes/spell/collate',
+  i18n31.lookupTerm('pen', 'cs').text === 'Pero' &&
+    i18n31.formatNumber(1234.5, 'cs').includes('234,50') &&
+    Math.abs((i18n31.parseMeasurement('12,5 mm')?.points ?? 0) - 35.43) < 0.1 &&
+    i18n31.smartQuotes('"ahoj"', 'sk') === '„ahoj“' &&
+    i18n31.spellCheck('barva dokument', 'cs').length === 0 &&
+    i18n31.collate(['žlutá', 'červená'], 'cs')[0] === 'červená' &&
+    i18n31.missingTranslations().length === 0,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator slice 2 smoke: all ok');
 
@@ -2001,7 +2019,6 @@ check(
     view28.definePerspectiveGrid(createDocument().perspective, { opacity: 5 }).opacity === 1,
 );
 
-
 // Slice 29: preferences depth (§23).
 const prefs29 = await import('../src/lib/illustrator/preferences');
 const { illustratorPreferencesProcedures: prefProcs29 } = await import(
@@ -2035,12 +2052,13 @@ check(
   'slice30 tree/stops/announce/audit/contrast',
   a11y30.accessibilityTree(createDocument()).role === 'document' &&
     a11y30.keyboardNavStops(createDocument()).length >= 0 &&
-    a11y30.announce({ type: 'message', severity: 'error', message: 'x' }, 'cs').startsWith('Chyba') &&
+    a11y30
+      .announce({ type: 'message', severity: 'error', message: 'x' }, 'cs')
+      .startsWith('Chyba') &&
     a11y30.altTextAudit(createDocument()).total >= 0 &&
     a11y30.contrastRatio('#000000', '#ffffff') === 21 &&
     a11y30.contrastPresets().length === 5,
 );
-
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
