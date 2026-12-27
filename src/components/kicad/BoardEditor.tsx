@@ -1,4 +1,3 @@
-import { cn } from 'cn';
 import {
   Cable,
   CircuitBoard,
@@ -13,13 +12,14 @@ import {
   Waypoints,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BoardSetupSection } from '@/components/kicad/BoardSetupSection';
+import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   type Board,
-  FOOTPRINT_LIBRARY,
   instantiateFootprint,
   LAYER_COLOURS,
   netName,
@@ -28,9 +28,17 @@ import {
   parseBoard,
   ratsnest,
   routePoints,
-  runDrc,
   serializeBoard,
 } from '@/lib/kicad/board';
+import { drcReport, runDrcFull } from '@/lib/kicad/board-drc';
+import {
+  type BoardDesignSetup,
+  boardLayersForSetup,
+  copperLayerNames,
+  defaultBoardDesignSetup,
+  serializeStackup,
+  stackupThicknessMm,
+} from '@/lib/kicad/board-setup';
 import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
 import { newUuid } from '@/lib/kicad/schematic';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -38,7 +46,6 @@ import { useToolbarContributions } from '@/lib/toolbar';
 type Tool = 'select' | 'route' | 'via' | 'zone' | 'outline' | 'delete';
 const GRID = 0.25;
 const snap = (value: number) => Math.round(value / GRID) * GRID;
-const COPPER = ['F.Cu', 'B.Cu'];
 
 /**
  * PCB layout editor (slice 2): placement, 45° routing with vias, zones,
@@ -70,14 +77,35 @@ export function BoardEditor({
   const dragRef = useRef<{ uuid: string; dx: number; dy: number } | null>(null);
   const panRef = useRef<{ x: number; y: number; viewX: number; viewY: number } | null>(null);
 
+  const [setup, setSetup] = useState<BoardDesignSetup>(() => defaultBoardDesignSetup());
+  const copper = useMemo(() => copperLayerNames(setup.copperLayers), [setup.copperLayers]);
   const nest = useMemo(() => ratsnest(board), [board]);
-  const drc = useMemo(() => runDrc(board), [board]);
+  const drc = useMemo(() => runDrcFull(board, setup), [board, setup]);
   const selectedFootprint = board.footprints.find((fp) => fp.uuid === selected);
   const visible = useCallback((layer: string) => !hidden.has(layer), [hidden]);
 
   const patch = useCallback(
     (fn: (board: Board) => Board) => onChange(fn(board)),
     [board, onChange],
+  );
+
+  const applySetup = useCallback(
+    (next: BoardDesignSetup) => {
+      setSetup(next);
+      const fallback = next.netClasses.find((entry) => entry.name === 'Default');
+      patch((b) => ({
+        ...b,
+        layers: boardLayersForSetup(next),
+        thickness: Math.round(stackupThicknessMm(next.stackup) * 1000) / 1000,
+        setup: {
+          clearance: fallback?.clearance ?? b.setup.clearance,
+          trackWidth: fallback?.trackWidth ?? b.setup.trackWidth,
+          viaSize: fallback?.viaDiameter ?? b.setup.viaSize,
+          viaDrill: fallback?.viaDrill ?? b.setup.viaDrill,
+        },
+      }));
+    },
+    [patch],
   );
 
   const rotateSelected = useCallback(() => {
@@ -218,6 +246,20 @@ export function BoardEditor({
           onSelect: () => downloadFiles(plotDrill(board)),
         },
         {
+          id: 'kicad.output-drc-report',
+          label: 'DRC report (HTML)',
+          icon: Download,
+          onSelect: () =>
+            downloadFiles([{ filename: 'drc-report.html', content: drcReport(drc, 'html') }]),
+        },
+        {
+          id: 'kicad.output-stackup',
+          label: 'Export stackup (.kicad_pcb setup)',
+          icon: Download,
+          onSelect: () =>
+            downloadFiles([{ filename: 'stackup.txt', content: serializeStackup(setup.stackup) }]),
+        },
+        {
           id: 'kicad.output-position',
           label: 'Pick-and-place position file',
           icon: Download,
@@ -233,7 +275,7 @@ export function BoardEditor({
             icon: Square,
             onSelect: () => setTool('outline'),
           },
-          ...COPPER.map((layer) => ({
+          ...copper.map((layer) => ({
             id: `kicad.board-layer-${layer}`,
             label: `Active layer ${layer}`,
             checked: activeLayer === layer,
@@ -496,67 +538,30 @@ export function BoardEditor({
         defaultWidth={224}
         className="flex flex-col gap-2 overflow-y-auto border-r p-2"
       >
-        <p className="text-xs font-medium text-muted-foreground">Layers</p>
-        {board.layers
-          .filter((l) => LAYER_COLOURS[l.name])
-          .map((layer) => (
-            <div key={layer.name} className="flex items-center gap-2 text-sm">
-              <button
-                type="button"
-                aria-label={`Toggle ${layer.name}`}
-                onClick={() =>
-                  setHidden((cur) => {
-                    const next = new Set(cur);
-                    if (next.has(layer.name)) next.delete(layer.name);
-                    else next.add(layer.name);
-                    return next;
-                  })
-                }
-                className={cn('size-3 rounded-sm border', hidden.has(layer.name) && 'opacity-30')}
-                style={{ background: LAYER_COLOURS[layer.name] }}
-              />
-              <button
-                type="button"
-                onClick={() => COPPER.includes(layer.name) && setActiveLayer(layer.name)}
-                className={cn('flex-1 text-left', activeLayer === layer.name && 'font-semibold')}
-              >
-                {layer.name}
-              </button>
-            </div>
-          ))}
-        <p className="mt-2 text-xs font-medium text-muted-foreground">Place footprint</p>
-        {Object.keys(FOOTPRINT_LIBRARY).map((libId) => (
-          <button
-            key={libId}
-            type="button"
-            onClick={() => setPlacing(libId)}
-            className={cn(
-              'rounded-md px-2 py-1 text-left text-xs hover:bg-accent',
-              placing === libId && 'bg-accent',
-            )}
-          >
-            {libId}
-          </button>
-        ))}
-        <p className="mt-2 text-xs font-medium text-muted-foreground">Nets</p>
-        {board.nets
-          .filter((n) => n.id !== 0)
-          .map((net) => (
-            <button
-              key={net.id}
-              type="button"
-              onClick={() => {
-                setHighlightNet(highlightNet === net.id ? null : net.id);
-                setRouteNet(net.name);
-              }}
-              className={cn(
-                'rounded-md px-2 py-1 text-left text-xs hover:bg-accent',
-                highlightNet === net.id && 'bg-accent',
-              )}
-            >
-              {net.name} · {nest.filter((l) => l.netId === net.id).length} unrouted
-            </button>
-          ))}
+        <BoardSidebarLists
+          board={board}
+          copper={copper}
+          hidden={hidden}
+          onToggleLayer={(layer) =>
+            setHidden((cur) => {
+              const next = new Set(cur);
+              if (next.has(layer)) next.delete(layer);
+              else next.add(layer);
+              return next;
+            })
+          }
+          activeLayer={activeLayer}
+          onActiveLayer={setActiveLayer}
+          placing={placing}
+          onPlacing={setPlacing}
+          highlightNet={highlightNet}
+          onHighlightNet={(netId, netName) => {
+            setHighlightNet(netId);
+            setRouteNet(netName);
+          }}
+          nest={nest}
+        />
+        <BoardSetupSection board={board} setup={setup} onSetup={applySetup} />
         <div className="border-t pt-2 text-xs text-muted-foreground">
           <p>
             {board.footprints.length} footprints · {board.tracks.length} tracks ·{' '}

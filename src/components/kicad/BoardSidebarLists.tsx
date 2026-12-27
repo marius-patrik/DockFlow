@@ -1,0 +1,85 @@
+import { cn } from 'cn';
+import { type Board, FOOTPRINT_LIBRARY, LAYER_COLOURS, type ratsnest } from '@/lib/kicad/board';
+
+/** Layers / place-footprint / nets lists for the PCB editor sidebar. */
+export function BoardSidebarLists({
+  board,
+  copper,
+  hidden,
+  onToggleLayer,
+  activeLayer,
+  onActiveLayer,
+  placing,
+  onPlacing,
+  highlightNet,
+  onHighlightNet,
+  nest,
+}: {
+  board: Board;
+  copper: string[];
+  hidden: Set<string>;
+  onToggleLayer: (layer: string) => void;
+  activeLayer: string;
+  onActiveLayer: (layer: string) => void;
+  placing: string | null;
+  onPlacing: (libId: string) => void;
+  highlightNet: number | null;
+  onHighlightNet: (netId: number | null, netName: string) => void;
+  nest: ReturnType<typeof ratsnest>;
+}) {
+  return (
+    <>
+      <p className="text-xs font-medium text-muted-foreground">Layers</p>
+      {board.layers
+        .filter((layer) => LAYER_COLOURS[layer.name] || copper.includes(layer.name))
+        .map((layer) => (
+          <div key={layer.name} className="flex items-center gap-2 text-sm">
+            <button
+              type="button"
+              aria-label={`Toggle ${layer.name}`}
+              onClick={() => onToggleLayer(layer.name)}
+              className={cn('size-3 rounded-sm border', hidden.has(layer.name) && 'opacity-30')}
+              style={{ background: LAYER_COLOURS[layer.name] ?? '#b87333' }}
+            />
+            <button
+              type="button"
+              onClick={() => copper.includes(layer.name) && onActiveLayer(layer.name)}
+              className={cn('flex-1 text-left', activeLayer === layer.name && 'font-semibold')}
+            >
+              {layer.name}
+            </button>
+          </div>
+        ))}
+      <p className="mt-2 text-xs font-medium text-muted-foreground">Place footprint</p>
+      {Object.keys(FOOTPRINT_LIBRARY).map((libId) => (
+        <button
+          key={libId}
+          type="button"
+          onClick={() => onPlacing(libId)}
+          className={cn(
+            'rounded-md px-2 py-1 text-left text-xs hover:bg-accent',
+            placing === libId && 'bg-accent',
+          )}
+        >
+          {libId}
+        </button>
+      ))}
+      <p className="mt-2 text-xs font-medium text-muted-foreground">Nets</p>
+      {board.nets
+        .filter((net) => net.id !== 0)
+        .map((net) => (
+          <button
+            key={net.id}
+            type="button"
+            onClick={() => onHighlightNet(highlightNet === net.id ? null : net.id, net.name)}
+            className={cn(
+              'rounded-md px-2 py-1 text-left text-xs hover:bg-accent',
+              highlightNet === net.id && 'bg-accent',
+            )}
+          >
+            {net.name} · {nest.filter((line) => line.netId === net.id).length} unrouted
+          </button>
+        ))}
+    </>
+  );
+}

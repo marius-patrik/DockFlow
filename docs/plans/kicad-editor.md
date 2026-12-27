@@ -29,7 +29,18 @@ project) + slice 8 (library/rule/worksheet formats: `.kicad_sym` read/write,
 `.pretty/` of `.kicad_mod` with pads/graphics/models/preserved unknown nodes,
 `.kicad_dru` custom rules parse/serialize/validate, `.kicad_wks` drawing
 sheet + default title-block sheet, paper sizes + title_block engine;
-`src/lib/kicad/library-files.ts`, `kicad.files.*` MCP tools) implemented
+`src/lib/kicad/library-files.ts`, `kicad.files.*` MCP tools) + slice 9
+(board setup: copper layers 1-32 + technical-layer toggles in the setup
+model, physical stackup with 2L/4L/6L impedance fab presets and
+`(setup (stackup ...))` s-expression round-trip, net classes with
+pattern + membership assignment and effective-clearance resolution,
+global constraints, predefined sizes, mm/mil/inch per-field parsing,
+expanded DRC in `src/lib/kicad/board-drc.ts` — net-class clearance,
+via/hole/annular/hole-to-hole/copper-to-edge/silk/text/diff-pair
+checks, severity config + exclusions, text/JSON/HTML report —
+connectivity percentage and board statistics;
+`src/lib/kicad/board-setup.ts`, `kicad.setup.*` MCP tools, Board setup
+sidebar section in the PCB editor) implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency

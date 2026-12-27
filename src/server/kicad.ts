@@ -6,7 +6,6 @@
 import JSZip from 'jszip';
 import { z } from 'zod';
 import {
-  type Board,
   boardFromSchematic,
   emptyBoard,
   FOOTPRINT_LIBRARY,
@@ -104,108 +103,10 @@ import {
   type SymbolDef,
   searchSymbols,
 } from '../lib/kicad/symbol-library';
+import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
 import { kicadLibraryRouter } from './kicad-library';
+import { kicadSetupRouter } from './kicad-setup';
 import { protectedProcedure, t } from './procedure';
-
-const point = z.tuple([z.number(), z.number()]);
-const boardInput = z.object({
-  uuid: z.string().max(64),
-  thickness: z.number(),
-  layers: z
-    .array(z.object({ id: z.number(), name: z.string().max(40), type: z.string().max(20) }))
-    .max(64),
-  nets: z.array(z.object({ id: z.number(), name: z.string().max(200) })).max(10000),
-  footprints: z
-    .array(
-      z.object({
-        uuid: z.string().max(64),
-        libId: z.string().max(200),
-        reference: z.string().max(64),
-        value: z.string().max(200),
-        x: z.number(),
-        y: z.number(),
-        angle: z.number(),
-        layer: z.string().max(20),
-        locked: z.boolean().optional(),
-        courtyardWidth: z.number(),
-        courtyardHeight: z.number(),
-        pads: z
-          .array(
-            z.object({
-              number: z.string().max(20),
-              type: z.enum(['smd', 'thru_hole']),
-              shape: z.enum(['rect', 'circle', 'oval', 'roundrect']),
-              x: z.number(),
-              y: z.number(),
-              width: z.number(),
-              height: z.number(),
-              drill: z.number().optional(),
-              layers: z.array(z.string().max(20)).max(8),
-              netId: z.number(),
-            }),
-          )
-          .max(2000),
-      }),
-    )
-    .max(10000),
-  tracks: z
-    .array(
-      z.object({
-        uuid: z.string().max(64),
-        start: point,
-        end: point,
-        width: z.number(),
-        layer: z.string().max(20),
-        netId: z.number(),
-      }),
-    )
-    .max(100000),
-  vias: z
-    .array(
-      z.object({
-        uuid: z.string().max(64),
-        x: z.number(),
-        y: z.number(),
-        size: z.number(),
-        drill: z.number(),
-        layers: z.tuple([z.string().max(20), z.string().max(20)]),
-        netId: z.number(),
-      }),
-    )
-    .max(50000),
-  zones: z
-    .array(
-      z.object({
-        uuid: z.string().max(64),
-        netId: z.number(),
-        layer: z.string().max(20),
-        priority: z.number(),
-        clearance: z.number(),
-        polygon: z.array(point).max(10000),
-      }),
-    )
-    .max(1000),
-  graphics: z
-    .array(
-      z.object({
-        uuid: z.string().max(64),
-        kind: z.enum(['line', 'rect', 'circle', 'text']),
-        layer: z.string().max(20),
-        start: point,
-        end: point,
-        width: z.number(),
-        text: z.string().max(500).optional(),
-      }),
-    )
-    .max(50000),
-  setup: z.object({
-    clearance: z.number(),
-    trackWidth: z.number(),
-    viaSize: z.number(),
-    viaDrill: z.number(),
-  }),
-});
-const toBoard = (input: z.infer<typeof boardInput>): Board => ({ ...input, preserved: [] });
 
 const MAX_SCHEMATIC_BYTES = 4 * 1024 * 1024;
 const schematicText = z
@@ -276,6 +177,7 @@ function symbolSummary(def: SymbolDef) {
 
 export const kicadRouter = t.router({
   files: kicadLibraryRouter,
+  setup: kicadSetupRouter,
   library: t.router({
     search: protectedProcedure
       .input(z.object({ query: z.string().max(200).default('') }))

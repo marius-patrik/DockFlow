@@ -91,7 +91,7 @@
 
 ### Project settings
 
-- [ ] Net classes defined at project level (§5)
+- [ ] Net classes defined at project level (§5) — partial slice 9: net-class engine/API/panel; `.kicad_pro` persistence pending
 - [ ] Schematic design rules / ERC severity settings (§2)
 - [ ] Board design rules / constraints (§5)
 - [ ] Text and graphics defaults (schematic + board)
@@ -326,27 +326,27 @@
 ### Board setup and stackup
 
 - [ ] Board setup dialog: layers, stackup, rules, defaults in one place
-- [ ] Copper layer count 1–32, enable/disable technical layers
+- [ ] Copper layer count 1–32, enable/disable technical layers — partial slice 9: count 1–32 engine/API/panel + technical disable in setup model/API; panel toggle pending
 - [ ] Layer names, types (signal/power/mixed/jumper), user layer names
-- [ ] Physical stackup editor: material, thickness, dielectric constant
+- [ ] Physical stackup editor: material, thickness, dielectric constant — partial slice 9: stackup model/presets/`(setup (stackup …))` round-trip + API; per-entry editor UI pending
 - [ ] Stackup: copper thickness, solder mask colour/thickness, finish
-- [ ] Impedance-controlled stackup presets (fab presets)
-- [ ] Board thickness total computed from stackup
+- [x] Impedance-controlled stackup presets (fab presets) — slice 9, verified tests/unit/kicad-board-setup.test.ts (4L/6L impedance presets)
+- [x] Board thickness total computed from stackup — slice 9, verified tests/unit/kicad-board-setup.test.ts
 - [ ] Layer presets / favourites and layer set switching
 - [ ] Appearance panel: layer visibility, opacity, colour themes — partial slice 2: layer visibility + active layer done; opacity/themes pending
 - [ ] Colour themes: KiCad default, custom themes, import/export
 - [ ] High-contrast mode (dim inactive layers), layer solo
 - [ ] Board origin, grid origin, auxiliary origin placement
-- [ ] Units: mm, mil, inch; per-field unit parsing (e.g. `0.2mm`, `8mil`)
+- [x] Units: mm, mil, inch; per-field unit parsing (e.g. `0.2mm`, `8mil`) — slice 9, verified tests/unit/kicad-board-setup.test.ts + panel constraint fields
 - [ ] Grid presets and custom grids, snap to grid/pads/tracks
 - [ ] Magnetic points: pads, track ends, graphics, origin
 
 ### Design rules and constraints
 
-- [ ] Global constraints: min clearance, track width, via size/drill
+- [ ] Global constraints: min clearance, track width, via size/drill — partial slice 9: constraint model + expanded DRC + API, panel fields for clearance/track; via fields panel pending
 - [ ] Global constraints: hole-to-hole, copper-to-edge, silk clearances
-- [ ] Net classes: clearance, track width, via, diff pair width/gap
-- [ ] Net class assignment by net name pattern and by membership list
+- [x] Net classes: clearance, track width, via, diff pair width/gap — slice 9, verified tests/unit/kicad-board-setup.test.ts + scripts/kicad-smoke.ts
+- [x] Net class assignment by net name pattern and by membership list — slice 9, verified tests/unit/kicad-board-setup.test.ts (membership beats pattern)
 - [ ] Net class colours and visibility
 - [ ] Custom design rules (`.kicad_dru` language): condition + constraint
 - [ ] Rule constraints: clearance, creepage, track width, via count/size
@@ -354,7 +354,7 @@
 - [ ] Rule constraints: hole size, courtyard, silk, edge clearance
 - [ ] Rule editor with syntax highlighting and error reporting
 - [ ] Rule tester: which rules apply to a selected item pair
-- [ ] Predefined sizes: track widths, via sizes, diff pair dimensions
+- [ ] Predefined sizes: track widths, via sizes, diff pair dimensions — partial slice 9: predefined lists in setup model/API; routing UI pickers pending
 - [ ] Teardrop settings (global, per net class, per pad/via)
 - [ ] Tuning profile definitions (delay per unit length per layer)
 - [ ] Via protection: tenting, covering, plugging, filling settings
@@ -439,16 +439,16 @@
 
 - [ ] Run DRC: marker list, severity filter, click-to-locate, zoom — partial slice 2: marker list + click-to-locate done; severity filter pending
 - [x] Checks: clearance, shorting, unconnected items, track width — slice 2, verified scripts/kicad-smoke.ts
-- [ ] Checks: via/hole sizes, annular ring, hole-to-hole, edge clearance
-- [ ] Checks: courtyard overlap, silk over copper, text height/thickness
-- [ ] Checks: diff pair gap/length, length/skew constraints
+- [x] Checks: via/hole sizes, annular ring, hole-to-hole, edge clearance — slice 9, verified tests/unit/kicad-board-setup.test.ts
+- [ ] Checks: courtyard overlap, silk over copper, text height/thickness — partial slice 9: courtyard + silk-over-copper + text thickness done; text height pending (no text-height in board model)
+- [ ] Checks: diff pair gap/length, length/skew constraints — partial slice 9: pair detection + length/skew/width checks done; gap check pending
 - [ ] Checks: zone fill completeness, isolated copper, starved thermals
 - [ ] Checks: footprint library mismatch, missing footprint, DNP state
-- [ ] DRC exclusions per marker with comment, stored in board
-- [ ] DRC severity configuration per rule
-- [ ] DRC report export (text/JSON/HTML) for CI
-- [ ] Connectivity check: net completion percentage, unrouted list
-- [ ] Board statistics: counts, area, drill counts, layer usage
+- [ ] DRC exclusions per marker with comment, stored in board — partial slice 9: exclusion engine/API done; board persistence + panel UI pending
+- [ ] DRC severity configuration per rule — partial slice 9: severity engine/API done; panel UI pending
+- [x] DRC report export (text/JSON/HTML) for CI — slice 9, verified tests/unit/kicad-board-setup.test.ts; panel File menu HTML
+- [x] Connectivity check: net completion percentage, unrouted list — slice 9, verified tests/unit/kicad-board-setup.test.ts + ratsnest
+- [x] Board statistics: counts, area, drill counts, layer usage — slice 9, verified tests/unit/kicad-board-setup.test.ts
 - [ ] Inspect: net inspector, clearance inspector, length inspector
 - [ ] Measure tool (distance, dx/dy, angle) with snap
 - [ ] Live DRC while routing (collision highlight)

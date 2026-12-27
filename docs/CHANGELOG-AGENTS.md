@@ -1189,3 +1189,25 @@ Older entries: `docs/maintenance-log-archive.md`.
   Verified: unit tests 12/12, illustrator-smoke all ok, Biome
   error-clean on touched files; full tsc shows pre-existing errors
   outside illustrator (sheet-formula-parser, document-list, kicad).
+
+- 2026-12-27: PCB parity slice 9 (board setup + net classes + expanded
+  DRC): `src/lib/kicad/board-setup.ts` (copper layers 1-32 with KiCad
+  ids, layer types/user names/disabled technical layers, physical
+  stackup + 2L/0.8/4L/6L impedance presets, thickness total, net
+  classes with glob-pattern + membership assignment and
+  effective-clearance resolution, global constraints, predefined
+  track/via/diff-pair sizes, mm/mil/inch per-field parsing, diff-pair
+  detection/lengths, connectivity percentage, board statistics,
+  `(setup (stackup ...))` parse/serialize) and
+  `src/lib/kicad/board-drc.ts` (net-class-aware clearance/shorting,
+  track/via/hole/annular/hole-to-hole/copper-to-edge/silk-over-copper/
+  text-thickness/diff-pair width+skew checks, severity config +
+  exclusions, text/JSON/HTML report). Server `kicad.setup.*`
+  (`src/server/kicad-setup.ts`, shared board zod input extracted to
+  `kicad-board-input.ts`) auto-projected as MCP tools (96
+  `dockflow_kicad_*` total); PCB editor gains a Board setup sidebar
+  section (presets, layer count, units, constraint fields with unit
+  parsing, net-class add + per-net resolution, statistics) and File
+  menu DRC-report/stackup downloads; live DRC now runs the expanded
+  engine. Parity 60 checked / 473 open (9 flipped, 9 annotated
+  partial). Verified unit tests 9/9 + kicad-smoke all ok.
