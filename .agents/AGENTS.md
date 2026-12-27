@@ -215,8 +215,7 @@ glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simula
 
 Budgets (dev live client, the one Patrik uses): typing/omnibar/tab switch
 < 50 ms to paint; panel open instant from idle-prefetched chunk (< 100 ms,
-skeleton immediately otherwise); shell interactive < 2 s; initial JS
-initial JS ≤ 2.6 MB raw / 700 kB gzip, CSS ≤ 550 kB raw / 80 kB gzip
+skeleton immediately otherwise); shell interactive < 2 s; initial JS ≤ 2.6 MB raw / 700 kB gzip, CSS ≤ 550 kB raw / 80 kB gzip
 (single source `scripts/perf-budget.ts`; AGENTS/PRD/verify all point
 there). `bun run verify` enforces bundle budgets + headless latency
 medians (`scripts/latency-check.ts`, 4x regression gate).
@@ -461,7 +460,8 @@ reference/history load just-in-time). Update it same-change.
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
   Settings per profile: snapshots, switch captures/restores, no leakage;
   manifest `extends` stacks parents first, `keybindings.json` is a layer kind.
-  Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`).
+  Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`);
+  standalone packs import/export via `src/lib/icon-pack/` (native + VS Code themes).
 
 ## Maintenance log
 

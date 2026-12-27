@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Icon packs: import a Dockflow pack or a VS Code file/product icon theme with its SVGs, export your current icons',
+    surface: 'Settings → Profiles',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Window title element: place the title text in any bar, centred or left, with its own font vars',
     surface: 'Edit shell layout',
   },
