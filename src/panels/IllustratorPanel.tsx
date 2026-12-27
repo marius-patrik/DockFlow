@@ -9,6 +9,7 @@ import {
 import { BrushesPanel } from '@/components/illustrator/BrushesPanel';
 import { DataPanel } from '@/components/illustrator/DataPanel';
 import { EffectsPanel, type WarpBrushOptions } from '@/components/illustrator/EffectsPanel';
+import { ExportPanel } from '@/components/illustrator/ExportPanel';
 import {
   buildEffectMenuItem,
   buildEnvelopeBlendRepeatMenuItems,
@@ -17,6 +18,7 @@ import { PrepressPanel } from '@/components/illustrator/PrepressPanel';
 import { SymbolsPanel } from '@/components/illustrator/SymbolsPanel';
 import { TransparencyPanel } from '@/components/illustrator/TransparencyPanel';
 import { TypePanel } from '@/components/illustrator/TypePanel';
+import { WorkspacePanel } from '@/components/illustrator/WorkspacePanel';
 import { useVectorOps } from '@/components/illustrator/use-vector-ops';
 import { type IsolationState, useVectorSlice5 } from '@/components/illustrator/use-vector-slice5';
 import { buildVectorMenuItems } from '@/components/illustrator/vector-menus';
@@ -156,7 +158,10 @@ export function IllustratorPanel() {
     | 'effects'
     | 'prepress'
     | 'data'
+    | 'export'
+    | 'workspace'
   >('appearance');
+  const [tabOrder, setTabOrder] = useState<string[]>([]);
   const [currentBrushId, setCurrentBrushId] = useState<string | null>('brush-calligraphic-6pt');
   const [currentSymbolId, setCurrentSymbolId] = useState<string | null>('symbol-star');
   const [symbolismTool, setSymbolismTool] = useState<SymbolismTool>('sprayer');
@@ -1255,21 +1260,30 @@ export function IllustratorPanel() {
               ['effects', 'Effects'],
               ['prepress', 'Prepress'],
               ['data', 'Trace & Data'],
+              ['export', 'Export'],
+              ['workspace', 'Workspace'],
             ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={sidebarTab === id}
-              className={cn(
-                'flex-1 px-1 py-1.5 text-[11px] font-medium whitespace-nowrap',
-                sidebarTab === id ? 'bg-accent' : 'text-muted-foreground',
-              )}
-              onClick={() => setSidebarTab(id)}
-            >
-              {label}
-            </button>
-          ))}
+          )
+            .slice()
+            .sort((a, b) => {
+              const ai = tabOrder.indexOf(a[0]);
+              const bi = tabOrder.indexOf(b[0]);
+              return (ai < 0 ? 99 : ai) - (bi < 0 ? 99 : bi);
+            })
+            .map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={sidebarTab === id}
+                className={cn(
+                  'flex-1 px-1 py-1.5 text-[11px] font-medium whitespace-nowrap',
+                  sidebarTab === id ? 'bg-accent' : 'text-muted-foreground',
+                )}
+                onClick={() => setSidebarTab(id)}
+              >
+                {label}
+              </button>
+            ))}
         </div>
         {sidebarTab !== 'layers' ? (
           <div className="min-h-0 flex-1 overflow-auto">
@@ -1356,6 +1370,21 @@ export function IllustratorPanel() {
             )}
             {sidebarTab === 'data' && (
               <DataPanel doc={doc} selection={selection} onDoc={commit} onStatus={setStatus} />
+            )}
+            {sidebarTab === 'export' && (
+              <ExportPanel doc={doc} selection={selection} onDoc={commit} onStatus={setStatus} />
+            )}
+            {sidebarTab === 'workspace' && (
+              <WorkspacePanel
+                doc={doc}
+                selection={selection}
+                onStatus={setStatus}
+                onPreset={(preset) => {
+                  setTabOrder(preset.sidebarTabs);
+                  const first = preset.sidebarTabs[0];
+                  if (first) setSidebarTab(first as typeof sidebarTab);
+                }}
+              />
             )}
             {sidebarTab === 'styles' && (
               <GraphicStylesPanel
