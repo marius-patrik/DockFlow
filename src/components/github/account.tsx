@@ -18,6 +18,7 @@ import {
 } from '@/lib/github-account';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { CodespacesSection, CopilotSection } from './codespaces-copilot';
 import {
   githubErrorToast,
   relativeTime,
@@ -544,6 +545,8 @@ export function AccountSettings({ navigate }: { navigate: (route: GitHubRoute) =
         <BlockedUsersSection navigate={navigate} />
         <SponsorsSection navigate={navigate} />
         <SocialAccountsSection />
+        <CodespacesSection />
+        <CopilotSection />
         <p className="text-xs text-muted-foreground">
           Personal access tokens and sessions/security log have no user-token API on GitHub, so they
           cannot be managed here — Dockflow itself connects with a device-flow token you can revoke
