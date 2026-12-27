@@ -10,7 +10,7 @@ const locales = {
   sk: flattenTranslations(sk),
 };
 
-describe('github i18n (Repository slices 27-31)', () => {
+describe('github i18n (Repository slices 27-32)', () => {
   test('github namespace exists with identical keys in EN/CS/SK', () => {
     const keys = Object.fromEntries(
       Object.entries(locales).map(([locale, flat]) => [
@@ -20,7 +20,7 @@ describe('github i18n (Repository slices 27-31)', () => {
           .sort(),
       ]),
     );
-    expect(keys.en.length).toBeGreaterThan(700);
+    expect(keys.en.length).toBeGreaterThan(800);
     expect(keys.cs).toEqual(keys.en);
     expect(keys.sk).toEqual(keys.en);
   });
@@ -93,6 +93,19 @@ describe('github i18n (Repository slices 27-31)', () => {
       'repository.security.reviewSummary',
       'repository.security.languagesList',
       'repository.security.noRequestsInState',
+      'repository.insights.commitActivitySummary',
+      'repository.insights.ownerShare',
+      'repository.insights.busiest',
+      'repository.insights.viewsSummary',
+      'repository.insights.forkPushed',
+      'repository.packages.allOwnerPackages',
+      'repository.packages.summary',
+      'repository.packages.deleteConfirm',
+      'repository.packages.noVersions',
+      'repository.releases.published',
+      'repository.releases.downloads',
+      'repository.releases.compareSummary',
+      'repository.releases.moreCommits',
     ]) {
       const placeholders = Object.values(locales).map((flat) =>
         [...(flat[key] ?? '').matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort(),
@@ -171,5 +184,31 @@ describe('github i18n (Repository slices 27-31)', () => {
     );
     // Tab label stays a string beside the security namespace.
     expect(locales.en['repository.tab.security']).toBe('Security');
+  });
+
+  test('slice 32 insights/packages/releases surfaces are localised and actually translated', () => {
+    for (const prefix of ['repository.insights.', 'repository.packages.', 'repository.releases.']) {
+      const count = Object.keys(locales.en).filter((key) => key.startsWith(prefix)).length;
+      expect(count).toBeGreaterThan(30);
+    }
+    expect(locales.cs['repository.insights.contributors']).not.toBe(
+      locales.en['repository.insights.contributors'],
+    );
+    expect(locales.sk['repository.insights.dayMonday']).not.toBe(
+      locales.en['repository.insights.dayMonday'],
+    );
+    expect(locales.cs['repository.packages.deletePackage']).not.toBe(
+      locales.en['repository.packages.deletePackage'],
+    );
+    expect(locales.sk['repository.releases.newRelease']).not.toBe(
+      locales.en['repository.releases.newRelease'],
+    );
+    expect(locales.cs['repository.releases.compareTags']).not.toBe(
+      locales.en['repository.releases.compareTags'],
+    );
+    // Tab labels stay strings beside the new namespaces.
+    expect(locales.en['repository.tab.insights']).toBe('Insights');
+    expect(locales.en['repository.tab.packages']).toBe('Packages');
+    expect(locales.en['repository.tab.releases']).toBe('Releases');
   });
 });
