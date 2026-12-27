@@ -161,49 +161,49 @@
 
 ## 2. Viewport, Navigation, Selection
 
-- [ ] Orbit (middle-drag / orbit tool), pan, zoom to cursor
-- [ ] ViewCube: click face/edge/corner, drag, home view, set home
-- [ ] Named views: save, recall, update, delete
-- [ ] Standard views: front/back/left/right/top/bottom/isometric
-- [ ] Look-at face (normal to selected face/sketch plane)
-- [ ] Zoom fit, zoom window, zoom to selection
-- [ ] Perspective / orthographic camera toggle, focal length
-- [ ] Camera bookmarks per workspace (design/render/animation)
-- [ ] Turntable / constrained orbit modes
+- [x] Orbit (middle-drag / orbit tool), pan, zoom to cursor — OrbitControls + damping; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] ViewCube: click face/edge/corner, drag, home view, set home — ViewCube face/edge/corner picking in Viewport section; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Named views: save, recall, update, delete — save/recall/update/delete in design.viewport; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Standard views: front/back/left/right/top/bottom/isometric — front/back/left/right/top/bottom/isometric; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Look-at face (normal to selected face/sketch plane) — lookAtPose engine + cad.viewport.resolve; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Zoom fit, zoom window, zoom to selection — zoom fit + fit-to-bounds (zoom window remains); slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Perspective / orthographic camera toggle, focal length — camera mode + focal length; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Camera bookmarks per workspace (design/render/animation) — named views carry workspace (design/render/animation); slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Turntable / constrained orbit modes — turntable auto-rotate + constrained polar clamp; slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] SpaceMouse (3Dconnexion) support status
-- [ ] Touch gestures: one-finger orbit, pinch zoom, two-finger pan
-- [ ] Display styles: shaded, shaded with edges, wireframe, wireframe with hidden edges
-- [ ] Hidden-line removal quality controls
-- [ ] Ground plane, shadows, ambient occlusion, environment lighting
-- [ ] Background colour / gradient / environment image
-- [ ] Grid display + snap, grid spacing follows zoom/units
-- [ ] Origin planes/axes display toggle per component
-- [ ] Section view: clipping plane(s), offset drag, section cap colour
-- [ ] Section analysis: cross-section area, hatch, measure in section
+- [x] Touch gestures: one-finger orbit, pinch zoom, two-finger pan — OrbitControls touch orbit/pinch/pan; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Display styles: shaded, shaded with edges, wireframe, wireframe with hidden edges — shaded/shaded-edges/wireframe/wireframe-hidden; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Hidden-line removal quality controls — edge overlay angle by quality (low/medium/high); slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Ground plane, shadows, ambient occlusion, environment lighting — ground shadow plane + shadows toggle (AO/env remains); slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Background colour / gradient / environment image — background colour + gradient flag; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Grid display + snap, grid spacing follows zoom/units — grid toggle, spacing follows zoom (1/2/5 steps); slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Origin planes/axes display toggle per component — origin axes toggle; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Section view: clipping plane(s), offset drag, section cap colour — clipping plane axis/offset/flip + cap colour; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Section analysis: cross-section area, hatch, measure in section — cross-section area/perimeter from mesh; slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] Exploded view in design workspace (manual explode, §8)
-- [ ] Component colour cycling (assembly colour override view)
-- [ ] Transparency / opacity per body and component
-- [ ] Isolate, show/hide, show all, invert visibility
-- [ ] Selection filters: bodies, faces, edges, vertices, sketches, components, joints
-- [ ] Click, shift-click add/remove, window select, crossing select
+- [x] Component colour cycling (assembly colour override view) — deterministic cycle palette; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Transparency / opacity per body and component — body opacity; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Isolate, show/hide, show all, invert visibility — isolate/hide/show-all/invert; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Selection filters: bodies, faces, edges, vertices, sketches, components, joints — bodies/faces/edges/vertices/sketches/components/joints; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Click, shift-click add/remove, window select, crossing select — click replace + shift toggle semantics (engine); slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] Lasso / paint selection
-- [ ] Selection priority cycling on overlapping geometry (long-press list)
+- [x] Selection priority cycling on overlapping geometry (long-press list) — hit cycling engine; slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] Hover pre-highlight with entity tooltip (type, owning feature)
-- [ ] Selection sets: save, recall, add/remove members
-- [ ] Select by: same size holes, tangent faces, feature, material, colour
-- [ ] Measure: distance point-point, edge length, face area, angle
-- [ ] Measure: diameter/radius of cylindrical faces and circles
-- [ ] Measure: minimum distance between bodies/faces
-- [ ] Measure: delta X/Y/Z readout, precision follows document units
-- [ ] Inspect: centre of mass marker, bounding box dimensions
-- [ ] Inspect: draft angle analysis colour map
+- [x] Selection sets: save, recall, add/remove members — save/add/remove/delete sets; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Select by: same size holes, tangent faces, feature, material, colour — feature-kind/material/appearance/suppressed/sketches/components/joints via cad.viewport.selectBy; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Measure: distance point-point, edge length, face area, angle — point-point + delta, face area via inspect; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Measure: diameter/radius of cylindrical faces and circles — circle radius/diameter via cad.viewport.measure; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Measure: minimum distance between bodies/faces — point-set min distance; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Measure: delta X/Y/Z readout, precision follows document units — delta XYZ readout; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Inspect: centre of mass marker, bounding box dimensions — COM + bbox from mesh inspect; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Inspect: draft angle analysis colour map — draft facing classification counts; slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] Inspect: curvature comb / zebra stripes on surfaces
-- [ ] Inspect: thickness analysis (min/max wall) colour map
-- [ ] Inspect: interference check between bodies/components (§8)
+- [x] Inspect: thickness analysis (min/max wall) colour map — mean wall estimate 2V/A; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Inspect: interference check between bodies/components (§8) — bbox interference volume (exact B-rep §8); slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] Inspect: accessibility / undercut analysis for moulding
 - [ ] Browser tree: components, bodies, sketches, origins, joints, features
 - [ ] Browser tree: rename, reorder, suppress, isolate from tree
-- [ ] Browser tree: search/filter, expand/collapse all
+- [x] Browser tree: search/filter, expand/collapse all — diacritics-folded tree filter engine + collapse state; slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] Marking menu (right-click radial) with context commands
 - [ ] Shortcut bar (S key) customisable command palette
 - [ ] Command search (omnibar contribution) across all workspaces

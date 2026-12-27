@@ -63,9 +63,7 @@ export function ViewportSection({
 
   return (
     <div>
-      <div className="mb-1 text-xs font-medium text-muted-foreground">
-        {t('cadViewport.title')}
-      </div>
+      <div className="mb-1 text-xs font-medium text-muted-foreground">{t('cadViewport.title')}</div>
       <p className="mb-2 text-xs text-muted-foreground">{t('cadViewport.hint')}</p>
 
       <div className="mb-2 flex flex-wrap gap-1">
@@ -107,7 +105,7 @@ export function ViewportSection({
         </Button>
       </div>
 
-      <div className="mb-2 flex items-center gap-1" aria-label={t('cadViewport.viewCube')}>
+      <fieldset className="mb-2 flex items-center gap-1" aria-label={t('cadViewport.viewCube')}>
         <span className="text-xs text-muted-foreground">{t('cadViewport.viewCube')}</span>
         {(
           [
@@ -130,7 +128,7 @@ export function ViewportSection({
             {signs.map((s) => (s > 0 ? '+' : s < 0 ? '−' : '0')).join('')}
           </Button>
         ))}
-      </div>
+      </fieldset>
 
       <div className="mb-2 flex gap-1">
         <Input
@@ -164,9 +162,7 @@ export function ViewportSection({
               <button
                 type="button"
                 className="min-w-0 flex-1 truncate rounded-md px-2 py-1 text-left hover:bg-muted"
-                onClick={() =>
-                  update(applyNamedViewOp(state, { op: 'recall', id: view.id }).state)
-                }
+                onClick={() => update(applyNamedViewOp(state, { op: 'recall', id: view.id }).state)}
               >
                 {view.name}
               </button>
@@ -174,9 +170,7 @@ export function ViewportSection({
                 type="button"
                 size="sm"
                 variant="ghost"
-                onClick={() =>
-                  update(applyNamedViewOp(state, { op: 'update', id: view.id }).state)
-                }
+                onClick={() => update(applyNamedViewOp(state, { op: 'update', id: view.id }).state)}
               >
                 {t('cadViewport.updateView')}
               </Button>
@@ -184,9 +178,7 @@ export function ViewportSection({
                 type="button"
                 size="sm"
                 variant="ghost"
-                onClick={() =>
-                  update(applyNamedViewOp(state, { op: 'delete', id: view.id }).state)
-                }
+                onClick={() => update(applyNamedViewOp(state, { op: 'delete', id: view.id }).state)}
               >
                 {t('cadViewport.deleteView')}
               </Button>
@@ -212,7 +204,7 @@ export function ViewportSection({
             <option value="orthographic">{t('cadViewport.orthographic')}</option>
           </select>
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex flex-col gap-1" htmlFor="cad-viewport-focal">
           {t('cadViewport.focalLength')}
           <NumericInput
             id="cad-viewport-focal"
@@ -268,7 +260,7 @@ export function ViewportSection({
             onChange={(event) => update({ ...state, background: event.target.value })}
           />
         </label>
-        <label className="flex flex-col gap-1">
+        <label className="flex flex-col gap-1" htmlFor="cad-viewport-num-1">
           {t('cadViewport.bodyOpacity')}
           <NumericInput
             id="cad-viewport-num-1"
@@ -323,10 +315,10 @@ export function ViewportSection({
               <option value="z">Z</option>
             </select>
           </label>
-          <label className="flex flex-col gap-1">
+          <label className="flex flex-col gap-1" htmlFor="cad-viewport-num-2">
             {t('cadViewport.sectionOffset')}
             <NumericInput
-            id="cad-viewport-num-2"
+              id="cad-viewport-num-2"
               value={state.sectionOffset}
               onChange={(value) => update({ ...state, sectionOffset: value })}
             />
@@ -335,9 +327,7 @@ export function ViewportSection({
             <input
               type="checkbox"
               checked={state.sectionFlipped}
-              onChange={(event) =>
-                update({ ...state, sectionFlipped: event.target.checked })
-              }
+              onChange={(event) => update({ ...state, sectionFlipped: event.target.checked })}
             />
             {t('cadViewport.sectionFlip')}
           </label>
@@ -439,11 +429,7 @@ export function ViewportSection({
                 type="button"
                 size="sm"
                 variant="ghost"
-                onClick={() =>
-                  update(
-                    applySelectionSetOp(state, { op: 'delete', id: set.id }),
-                  )
-                }
+                onClick={() => update(applySelectionSetOp(state, { op: 'delete', id: set.id }))}
               >
                 {t('cadViewport.deleteView')}
               </Button>

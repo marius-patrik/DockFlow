@@ -97,7 +97,9 @@ function colour(value: unknown, fallback: string): string {
 
 function stringList(value: unknown, cap: number): string[] {
   if (!Array.isArray(value)) return [];
-  return [...new Set(value.filter((v): v is string => typeof v === 'string' && v.length <= 200))].slice(0, cap);
+  return [
+    ...new Set(value.filter((v): v is string => typeof v === 'string' && v.length <= 200)),
+  ].slice(0, cap);
 }
 
 export function defaultCadViewport(): CadViewportState {
@@ -202,9 +204,7 @@ export function normalizeCadViewport(raw: unknown): CadViewportState {
       : 'bodies',
     selectionSets: Array.isArray(v.selectionSets)
       ? v.selectionSets
-          .filter(
-            (set) => !!set && typeof set.id === 'string' && typeof set.name === 'string',
-          )
+          .filter((set) => !!set && typeof set.id === 'string' && typeof set.name === 'string')
           .slice(0, 100)
           .map((set) => ({
             id: set.id.slice(0, 100),
@@ -243,11 +243,7 @@ export function viewCubePose(
   signs: [number, number, number],
   current: CadCameraPose,
 ): CadCameraPose {
-  const direction = normalize([
-    Math.sign(signs[0]),
-    Math.sign(signs[1]),
-    Math.sign(signs[2]),
-  ]);
+  const direction = normalize([Math.sign(signs[0]), Math.sign(signs[1]), Math.sign(signs[2])]);
   const up: CadVec3 = Math.abs(direction[2]) > 0.9 ? [0, 1, 0] : [0, 0, 1];
   return { direction, up, target: current.target, distance: current.distance };
 }
@@ -291,11 +287,7 @@ export function meshBounds(positions: ArrayLike<number>): CadBounds | null {
 }
 
 /** Zoom fit / zoom-to-selection: frame bounds at the current direction. */
-export function fitPose(
-  bounds: CadBounds,
-  current: CadCameraPose,
-  fovDegrees = 45,
-): CadCameraPose {
+export function fitPose(bounds: CadBounds, current: CadCameraPose, fovDegrees = 45): CadCameraPose {
   const half = Math.max(bounds.diagonal / 2, 1);
   const distance = clamp(half / Math.tan(((fovDegrees / 2) * Math.PI) / 180), 1, 100000);
   return { ...current, target: bounds.centre, distance };
@@ -335,10 +327,9 @@ export function applyNamedViewOp(
         pose: state.pose,
         workspace: op.workspace ?? 'design',
       };
-      const namedViews = [
-        ...state.namedViews.filter((entry) => entry.id !== op.id),
-        view,
-      ].slice(-100);
+      const namedViews = [...state.namedViews.filter((entry) => entry.id !== op.id), view].slice(
+        -100,
+      );
       return { state: { ...state, namedViews } };
     }
     case 'update':
@@ -371,10 +362,7 @@ export type CadVisibilityOp =
   | { op: 'show-all' }
   | { op: 'invert'; allIds: string[] };
 
-export function applyVisibilityOp(
-  state: CadViewportState,
-  op: CadVisibilityOp,
-): CadViewportState {
+export function applyVisibilityOp(state: CadViewportState, op: CadVisibilityOp): CadViewportState {
   switch (op.op) {
     case 'hide':
       return { ...state, hiddenIds: [...new Set([...state.hiddenIds, ...op.ids])] };
@@ -400,9 +388,7 @@ export function applyClickSelection(
 ): string[] {
   if (!picked) return shift ? current : [];
   if (!shift) return [picked];
-  return current.includes(picked)
-    ? current.filter((id) => id !== picked)
-    : [...current, picked];
+  return current.includes(picked) ? current.filter((id) => id !== picked) : [...current, picked];
 }
 
 export interface CadProjectedPoint {
@@ -454,7 +440,11 @@ export function applySelectionSetOp(
         ...state,
         selectionSets: [
           ...state.selectionSets.filter((set) => set.id !== op.id),
-          { id: op.id, name: op.name.slice(0, 120) || 'Set', memberIds: [...new Set(op.memberIds)] },
+          {
+            id: op.id,
+            name: op.name.slice(0, 120) || 'Set',
+            memberIds: [...new Set(op.memberIds)],
+          },
         ].slice(-100),
       };
     case 'add':
@@ -482,8 +472,16 @@ export function applySelectionSetOp(
 
 /** Deterministic component colour cycling palette. */
 export const CAD_CYCLE_COLOURS = [
-  '#60a5fa', '#f87171', '#34d399', '#fbbf24', '#a78bfa',
-  '#f472b6', '#22d3ee', '#a3e635', '#fb923c', '#94a3b8',
+  '#60a5fa',
+  '#f87171',
+  '#34d399',
+  '#fbbf24',
+  '#a78bfa',
+  '#f472b6',
+  '#22d3ee',
+  '#a3e635',
+  '#fb923c',
+  '#94a3b8',
 ];
 
 export function cycleColour(index: number): string {
@@ -492,7 +490,10 @@ export function cycleColour(index: number): string {
 
 // ---- Measure / inspect over the tessellated mesh ----
 
-export function measureDistance(a: CadVec3, b: CadVec3): {
+export function measureDistance(
+  a: CadVec3,
+  b: CadVec3,
+): {
   distance: number;
   delta: CadVec3;
 } {
@@ -576,7 +577,7 @@ export function inspectMesh(
   const centreOfMass: CadVec3 | null =
     Math.abs(volume) > 1e-9
       ? [centroid[0] / volume, centroid[1] / volume, centroid[2] / volume]
-      : bounds?.centre ?? null;
+      : (bounds?.centre ?? null);
   return {
     bounds,
     centreOfMass,
@@ -646,10 +647,7 @@ export function sectionAnalysis(
       const db = b[axisIndex] - offset;
       if ((da < 0 && db < 0) || (da > 0 && db > 0) || da === db) continue;
       const t = da / (da - db);
-      points.push([
-        a[uAxis] + (b[uAxis] - a[uAxis]) * t,
-        a[vAxis] + (b[vAxis] - a[vAxis]) * t,
-      ]);
+      points.push([a[uAxis] + (b[uAxis] - a[uAxis]) * t, a[vAxis] + (b[vAxis] - a[vAxis]) * t]);
     }
     if (points.length === 2) segments.push([points[0], points[1]]);
   }

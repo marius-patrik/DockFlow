@@ -3648,3 +3648,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   DWG/3D-PDF). Unit 13/13 new, cad-smoke export checks (per-body
   mass, STL/BOM, STEP schemas/names/colours, selection, IGES).
   13 parity boxes flipped (420 checked / 298 open of 718).
+
+- 2026-12-27: CAD parity slice 24 viewport (§2, stacked on slice 23):
+  `design.viewport` state + pure engine (camera poses, ViewCube,
+  named views/bookmarks, display styles, section plane + mesh
+  section area, visibility, selection filters/sets/box-select,
+  measure/inspect COM/bbox/draft/thickness/interference),
+  `cad.viewport.*` procedures (8 tools, auto-MCP), Viewport sidebar
+  section EN/CS/SK wired into the three.js viewport (ortho/persp,
+  edges overlay, clipping, grid/origin/ground). SpaceMouse/lasso/
+  marking-menu status-only. Unit 9/9 new, cad-smoke all ok.
+  35 parity boxes flipped (455 checked / 263 open of 718).

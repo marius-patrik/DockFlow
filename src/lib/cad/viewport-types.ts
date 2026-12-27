@@ -4,29 +4,12 @@
 export type CadVec3 = [number, number, number];
 
 export type CadStandardView =
-  | 'front'
-  | 'back'
-  | 'left'
-  | 'right'
-  | 'top'
-  | 'bottom'
-  | 'isometric'
-  | 'home';
+  'front' | 'back' | 'left' | 'right' | 'top' | 'bottom' | 'isometric' | 'home';
 
-export type CadDisplayStyle =
-  | 'shaded'
-  | 'shaded-edges'
-  | 'wireframe'
-  | 'wireframe-hidden';
+export type CadDisplayStyle = 'shaded' | 'shaded-edges' | 'wireframe' | 'wireframe-hidden';
 
 export type CadSelectionFilter =
-  | 'bodies'
-  | 'faces'
-  | 'edges'
-  | 'vertices'
-  | 'sketches'
-  | 'components'
-  | 'joints';
+  'bodies' | 'faces' | 'edges' | 'vertices' | 'sketches' | 'components' | 'joints';
 
 export interface CadCameraPose {
   /** Unit direction from target toward camera. */

@@ -27,16 +27,45 @@ import {
 
 // Unit cube mesh (0..10 mm), outward winding.
 const CUBE_POSITIONS = [
-  0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0,
-  0, 0, 10, 10, 0, 10, 10, 10, 10, 0, 10, 10,
+  0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0, 0, 0, 10, 10, 0, 10, 10, 10, 10, 0, 10, 10,
 ];
 const CUBE_INDICES = [
-  0, 2, 1, 0, 3, 2, // bottom
-  4, 5, 6, 4, 6, 7, // top
-  0, 1, 5, 0, 5, 4, // front
-  2, 3, 7, 2, 7, 6, // back
-  0, 4, 7, 0, 7, 3, // left
-  1, 2, 6, 1, 6, 5, // right
+  0,
+  2,
+  1,
+  0,
+  3,
+  2, // bottom
+  4,
+  5,
+  6,
+  4,
+  6,
+  7, // top
+  0,
+  1,
+  5,
+  0,
+  5,
+  4, // front
+  2,
+  3,
+  7,
+  2,
+  7,
+  6, // back
+  0,
+  4,
+  7,
+  0,
+  7,
+  3, // left
+  1,
+  2,
+  6,
+  1,
+  6,
+  5, // right
 ];
 
 describe('cad viewport camera', () => {
@@ -142,7 +171,15 @@ describe('cad viewport measure + inspect + section', () => {
     expect(measured.distance).toBe(5);
     expect(measured.delta).toEqual([3, 4, 0]);
     expect(measureAngle([1, 0, 0], [0, 0, 0], [0, 1, 0])).toBeCloseTo(90);
-    expect(minDistanceBetween([[0, 0, 0]], [[3, 4, 0], [1, 0, 0]])?.distance).toBe(1);
+    expect(
+      minDistanceBetween(
+        [[0, 0, 0]],
+        [
+          [3, 4, 0],
+          [1, 0, 0],
+        ],
+      )?.distance,
+    ).toBe(1);
   });
 
   test('cube inspect: volume, area, COM, thickness, draft', () => {

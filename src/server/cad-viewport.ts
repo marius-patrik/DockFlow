@@ -69,11 +69,15 @@ export const cadViewportRouter = t.router({
         standardView: z
           .enum(['front', 'back', 'left', 'right', 'top', 'bottom', 'isometric', 'home'])
           .optional(),
-        viewCube: z.tuple([z.number().int().min(-1).max(1), z.number().int().min(-1).max(1), z.number().int().min(-1).max(1)]).optional(),
-        lookAtNormal: vec3.optional(),
-        fitBounds: z
-          .object({ min: vec3, max: vec3 })
+        viewCube: z
+          .tuple([
+            z.number().int().min(-1).max(1),
+            z.number().int().min(-1).max(1),
+            z.number().int().min(-1).max(1),
+          ])
           .optional(),
+        lookAtNormal: vec3.optional(),
+        fitBounds: z.object({ min: vec3, max: vec3 }).optional(),
       }),
     )
     .query(({ input }) => {
@@ -83,10 +87,7 @@ export const cadViewportRouter = t.router({
       if (input.viewCube) pose = viewCubePose(input.viewCube, pose);
       if (input.lookAtNormal) pose = lookAtPose(input.lookAtNormal, pose);
       if (input.fitBounds) {
-        const bounds = meshBounds([
-          ...input.fitBounds.min,
-          ...input.fitBounds.max,
-        ]);
+        const bounds = meshBounds([...input.fitBounds.min, ...input.fitBounds.max]);
         if (bounds) pose = fitPose(bounds, pose, focalToFov(state.focalLength));
       }
       return {
@@ -182,8 +183,7 @@ export const cadViewportRouter = t.router({
       }),
     )
     .query(({ input }) => ({
-      distance:
-        input.pointA && input.pointB ? measureDistance(input.pointA, input.pointB) : null,
+      distance: input.pointA && input.pointB ? measureDistance(input.pointA, input.pointB) : null,
       angle:
         input.pointA && input.pointB && input.angleVertex
           ? measureAngle(input.pointA, input.angleVertex, input.pointB)
@@ -192,9 +192,7 @@ export const cadViewportRouter = t.router({
         ? { radius: input.circleRadius, diameter: input.circleRadius * 2 }
         : null,
       minDistance:
-        input.pointsA && input.pointsB
-          ? minDistanceBetween(input.pointsA, input.pointsB)
-          : null,
+        input.pointsA && input.pointsB ? minDistanceBetween(input.pointsA, input.pointsB) : null,
       inspect: input.mesh ? inspectMesh(input.mesh.positions, input.mesh.indices) : null,
     })),
 

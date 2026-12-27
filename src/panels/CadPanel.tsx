@@ -34,8 +34,8 @@ import { RenderSection } from '@/components/cad/RenderSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { SimulationSection } from '@/components/cad/SimulationSection';
 import { VerificationSection } from '@/components/cad/VerificationSection';
-import { ViewportSection } from '@/components/cad/ViewportSection';
 import { VersionsSection } from '@/components/cad/VersionsSection';
+import { ViewportSection } from '@/components/cad/ViewportSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -212,8 +212,7 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
     if (axesRef.current) axesRef.current.visible = viewport.originVisible;
     if (groundRef.current) groundRef.current.visible = viewport.groundVisible;
     controls.autoRotate = viewport.orbitMode === 'turntable';
-    controls.maxPolarAngle =
-      viewport.orbitMode === 'constrained' ? Math.PI / 2 : Math.PI;
+    controls.maxPolarAngle = viewport.orbitMode === 'constrained' ? Math.PI / 2 : Math.PI;
     const host = hostRef.current;
     const aspect = host && host.clientHeight > 0 ? host.clientWidth / host.clientHeight : 1;
     const { pose } = viewport;
@@ -295,9 +294,7 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
           ]
         : undefined;
       return new Three.MeshStandardMaterial({
-        color: new Three.Color(
-          viewport.componentColourCycling ? cycleColour(0) : appearance.color,
-        ),
+        color: new Three.Color(viewport.componentColourCycling ? cycleColour(0) : appearance.color),
         wireframe: viewport.displayStyle.startsWith('wireframe'),
         clippingPlanes,
         metalness: appearance.metalness,
@@ -346,7 +343,10 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
         group.add(new Three.Mesh(geometry, toMaterial(undefined)));
       }
       const viewport = normalizeCadViewport(design.viewport);
-      if (viewport.displayStyle === 'shaded-edges' || viewport.displayStyle === 'wireframe-hidden') {
+      if (
+        viewport.displayStyle === 'shaded-edges' ||
+        viewport.displayStyle === 'wireframe-hidden'
+      ) {
         const edges = new Three.LineSegments(
           new Three.EdgesGeometry(
             geometry,

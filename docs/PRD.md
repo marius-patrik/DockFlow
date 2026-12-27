@@ -504,7 +504,13 @@ layers/units, flat-pattern DXF bend layers + bend table, BOM
 CSV/XLSX with mass, parameters table CSV, CAM setup sheet + tool
 list, simulation report + drawing PDF, writer-status catalogue for
 SAT/Parasolid/Fusion/DWG/3D-PDF, `cad.export.*` auto-MCP) —
-420/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+viewport/navigation/selection (§2: standard views, ViewCube,
+named views + workspace bookmarks, home, perspective/orthographic
++ focal, display styles + hidden-line quality, section plane +
+area analysis, visibility isolate/invert, selection filters/sets/
+select-by, measure/inspect COM/bbox/draft/thickness/interference,
+`cad.viewport.*` auto-MCP) —
+455/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–20 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in

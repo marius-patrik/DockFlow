@@ -512,6 +512,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
+    title: 'CAD viewport: standard views, ViewCube, named views, section plane, measure and selection sets',
+    surface: 'CAD panel',
+  },
+  {
+    date: '2026-12-27',
     title: 'Keyboard shortcut cheat sheet and offline banner',
     surface: 'Help menu',
   },
