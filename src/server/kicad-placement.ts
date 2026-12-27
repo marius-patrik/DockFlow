@@ -4,6 +4,7 @@
  * router as `kicad.placement.*`, auto-projected as MCP tools.
  */
 import { z } from 'zod';
+import { resolveNetClass } from '../lib/kicad/board-setup';
 import {
   alignFootprints,
   arrangeCircle,
@@ -16,7 +17,6 @@ import {
   setFootprintPosition,
   setFootprintsLocked,
 } from '../lib/kicad/placement';
-import { resolveNetClass } from '../lib/kicad/board-setup';
 import {
   copyGroup,
   courtyardHalos,
@@ -32,8 +32,8 @@ import {
   updateGroup,
 } from '../lib/kicad/placement-depth';
 import { omitUndefined } from '../lib/omit-undefined';
-import { setupInput, toSetup } from './kicad-setup';
 import { boardInput, toBoard } from './kicad-board-input';
+import { setupInput, toSetup } from './kicad-setup';
 import { protectedProcedure, t } from './procedure';
 
 const uuids = z.array(z.string().max(64)).min(1).max(10000);
@@ -237,7 +237,11 @@ export const kicadPlacementRouter = t.router({
         case 'create':
           return createGroup(board, input.name ?? '', input.members ?? []);
         case 'update':
-          return updateGroup(board, needGroup(), omitUndefined({ name: input.name, members: input.members }));
+          return updateGroup(
+            board,
+            needGroup(),
+            omitUndefined({ name: input.name, members: input.members }),
+          );
         case 'delete':
           return deleteGroup(board, needGroup());
         case 'move':

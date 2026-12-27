@@ -6,13 +6,7 @@
  * echoes locally and `kicad.placement.*` is authoritative for agents.
  * Locked items never move in group operations — they are reported.
  */
-import {
-  type Board,
-  type BoardGroup,
-  type FootprintInstance,
-  type Pad,
-  ratsnest,
-} from './board';
+import { type Board, type BoardGroup, type FootprintInstance, type Pad, ratsnest } from './board';
 import { footprintBounds, nextReference, normalizeAngle } from './placement';
 import { newUuid } from './schematic';
 
@@ -499,18 +493,16 @@ export function copyGroup(
       end: [round6(graphic.end[0] + dx), round6(graphic.end[1] + dy)] as Point,
       ...(graphic.polygon
         ? {
-            polygon: graphic.polygon.map(
-              ([x, y]) => [round6(x + dx), round6(y + dy)] as Point,
-            ),
+            polygon: graphic.polygon.map(([x, y]) => [round6(x + dx), round6(y + dy)] as Point),
           }
         : {}),
     }));
   const copy: BoardGroup = {
     uuid: newUuid(),
     name: `${group.name} copy`,
-    members: group.members.map((uuid) => idMap.get(uuid)).filter((uuid): uuid is string =>
-      Boolean(uuid),
-    ),
+    members: group.members
+      .map((uuid) => idMap.get(uuid))
+      .filter((uuid): uuid is string => Boolean(uuid)),
   };
   return {
     board: {
@@ -590,10 +582,8 @@ export interface CourtyardHaloReport {
   haloOverlaps: Array<[string, string]>;
 }
 
-const rectsOverlap = (
-  a: CourtyardHalo['courtyard'],
-  b: CourtyardHalo['courtyard'],
-) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+const rectsOverlap = (a: CourtyardHalo['courtyard'], b: CourtyardHalo['courtyard']) =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
 /** Courtyard rects + clearance halos and their same-side overlap pairs. */
 export function courtyardHalos(board: Board, clearance: number): CourtyardHaloReport {

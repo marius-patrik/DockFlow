@@ -54,6 +54,10 @@ import {
   updateBoardFromSchematic,
 } from '@/lib/kicad/board';
 import {
+  type EditableFootprint,
+  editableFromBoardFootprint,
+} from '@/lib/kicad/footprint-editor';
+import {
   contextCommandIdsFor,
   cycleSelection,
   formatMeasurement,
@@ -182,6 +186,10 @@ export function KicadPanel() {
     nonce: number;
   } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [footprintEditorSeed, setFootprintEditorSeed] = useState<{
+    footprint: EditableFootprint;
+    nonce: number;
+  } | null>(null);
   const [probeFootprintUuid, setProbeFootprintUuid] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectionFilter, setSelectionFilter] = useState<SchematicItemKind[]>([]);
@@ -1207,7 +1215,7 @@ export function KicadPanel() {
       ) : subEditor === 'symbol' ? (
         <SymbolEditor seed={symbolEditorSeed} />
       ) : subEditor === 'footprint' ? (
-        <FootprintEditor />
+        <FootprintEditor seed={footprintEditorSeed} />
       ) : subEditor === '3d' ? (
         <div className="min-h-0 flex-1">
           <Board3dView board={board} />
@@ -1227,6 +1235,13 @@ export function KicadPanel() {
                 setSelectedIds([symbol.uuid]);
               }
               setSubEditor('schematic');
+            }}
+            onEditFootprint={(footprint) => {
+              setFootprintEditorSeed({
+                footprint: editableFromBoardFootprint(footprint),
+                nonce: Date.now(),
+              });
+              setSubEditor('footprint');
             }}
           />
         </div>

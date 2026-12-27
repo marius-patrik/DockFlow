@@ -16,6 +16,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BoardSetupSection } from '@/components/kicad/BoardSetupSection';
 import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';
 import { GraphicsSection } from '@/components/kicad/GraphicsSection';
+import { PlacementDepthSection } from '@/components/kicad/PlacementDepthSection';
 import { PlacementSection } from '@/components/kicad/PlacementSection';
 import { RoutingSection } from '@/components/kicad/RoutingSection';
 import { ZonesSection } from '@/components/kicad/ZonesSection';
@@ -26,6 +27,7 @@ import { Input } from '@/components/ui/input';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import {
   type Board,
+  type FootprintInstance,
   instantiateFootprint,
   LAYER_COLOURS,
   netName,
@@ -48,6 +50,7 @@ import {
   boardLayersForSetup,
   copperLayerNames,
   defaultBoardDesignSetup,
+  resolveNetClass,
   serializeStackup,
   stackupThicknessMm,
 } from '@/lib/kicad/board-setup';
@@ -78,6 +81,7 @@ import {
   type ViaType,
   walkAroundPath,
 } from '@/lib/kicad/routing';
+import { courtyardHalos, ratsnestView } from '@/lib/kicad/placement-depth';
 import { newUuid } from '@/lib/kicad/schematic';
 import { hatchLines, isKeepoutZone, normalizeZoneSettings, zoneLayers } from '@/lib/kicad/zones';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -99,6 +103,7 @@ export function BoardEditor({
   preferences: preferencesInput,
   probeFootprintUuid,
   onCrossProbeSchematic,
+  onEditFootprint,
 }: {
   board: Board;
   onChange: (board: Board) => void;
@@ -106,6 +111,7 @@ export function BoardEditor({
   preferences?: PcbPreferences;
   probeFootprintUuid?: string | null;
   onCrossProbeSchematic?: (reference: string) => void;
+  onEditFootprint?: (footprint: FootprintInstance) => void;
 }) {
   const preferences = useMemo(
     () => normalizePcbPreferences(preferencesInput ?? DEFAULT_PCB_PREFERENCES),
@@ -153,6 +159,7 @@ export function BoardEditor({
   const [imageTick, setImageTick] = useState(0);
 
   const [setup, setSetup] = useState<BoardDesignSetup>(() => defaultBoardDesignSetup());
+  const [showHalos, setShowHalos] = useState(false);
   const copper = useMemo(() => copperLayerNames(setup.copperLayers), [setup.copperLayers]);
   const nest = useMemo(() => ratsnest(board), [board]);
   const drc = useMemo(() => runDrcFull(board, setup), [board, setup]);
@@ -735,18 +742,37 @@ export function BoardEditor({
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    // Ratsnest
-    ctx.strokeStyle = boardTheme.ratsnest;
+    // Ratsnest (net-class colour/visibility, slice 37)
     ctx.lineWidth = 1;
     ctx.setLineDash([3, 3]);
-    for (const line of nest) {
-      if (dim(line.netId)) continue;
+    for (const line of ratsnestView(board, {
+      mode: 'all',
+      netClassOf: (net) => resolveNetClass(setup, net),
+    })) {
+      if (!line.visible || dim(line.netId)) continue;
+      ctx.strokeStyle = line.colour ?? boardTheme.ratsnest;
       ctx.beginPath();
       ctx.moveTo(pxX(line.from[0]), pxY(line.from[1]));
       ctx.lineTo(pxX(line.to[0]), pxY(line.to[1]));
       ctx.stroke();
     }
     ctx.setLineDash([]);
+    // Courtyard clearance halos (slice 37)
+    if (showHalos) {
+      ctx.setLineDash([2, 2]);
+      for (const halo of courtyardHalos(board, setup.constraints.minClearance).halos) {
+        if (!visible(halo.layer)) continue;
+        ctx.strokeStyle = displayColours[halo.layer === 'B.Cu' ? 'B.CrtYd' : 'F.CrtYd'];
+        ctx.lineWidth = 1;
+        ctx.strokeRect(
+          pxX(halo.halo.left),
+          pxY(halo.halo.top),
+          (halo.halo.right - halo.halo.left) * view.scale,
+          (halo.halo.bottom - halo.halo.top) * view.scale,
+        );
+      }
+      ctx.setLineDash([]);
+    }
     // Footprints: courtyard, pads, reference
     for (const fp of board.footprints) {
       if (!visible(fp.layer)) continue;
@@ -864,6 +890,8 @@ export function BoardEditor({
     preferences.textFont,
     cornerMode,
     imageTick,
+    setup,
+    showHalos,
   ]);
 
   const toBoard = (event: React.PointerEvent): [number, number] => {
@@ -961,6 +989,19 @@ export function BoardEditor({
             setSelectedSet(uuids);
             setSelected(uuids[0] ?? null);
           }}
+        />
+        <PlacementDepthSection
+          board={board}
+          setup={setup}
+          selectedUuids={selectedSet.length > 0 ? selectedSet : selected ? [selected] : []}
+          showHalos={showHalos}
+          onShowHalos={setShowHalos}
+          onChange={onChange}
+          onSelect={(uuids) => {
+            setSelectedSet(uuids);
+            setSelected(uuids[0] ?? null);
+          }}
+          onEditFootprint={onEditFootprint}
         />
         <RoutingSection
           board={board}
