@@ -588,7 +588,7 @@ svg.lucide.size-12,
   --tree-guide-width: var(--border-width);
   --tree-guide-color: var(--sidebar-border);
   --form-field-gap: 0.5rem;
-  --form-group-gap: 1rem;
+  --form-group-gap: 1.25rem;
   --form-section-gap: 1.25rem;
   --floating-radius: 0.75rem;
   --titlebar-background: var(--shell-background);
@@ -744,8 +744,8 @@ svg.lucide.size-12,
   /* Sidebar material (§M): chains into the shell material; tint
      transparent = stock (shell background shows through). */
   --sidebar-material-tint: transparent;
-  --sidebar-material-blur: var(--material-blur);
-  --sidebar-material-saturation: var(--material-saturation);
+  --sidebar-material-blur: 0px;
+  --sidebar-material-saturation: 1;
   /* Tree rows (Explorer): height chains to the density row so density
      presets scale trees too; indent itself is the theme-managed
      workbench.treeIndent setting. */
@@ -930,7 +930,6 @@ svg.lucide.size-12,
   --textarea-padding-y: 0.5rem;
   --select-padding-x: var(--input-padding-x);
   --select-padding-y: 0.5rem;
-  --form-group-gap: 1.25rem;
   --form-set-gap: 1rem;
   --form-content-gap: 0.125rem;
   --checkbox-size: 1rem;
@@ -1158,8 +1157,6 @@ svg.lucide.size-12,
   --window-backdrop-size: cover;
   --window-backdrop-position: center;
   --sidebar-material-background: transparent;
-  --sidebar-material-blur: 0px;
-  --sidebar-material-saturation: 1;
   --material-noise-opacity: 0;
   --material-edge-highlight: transparent;
   --tooltip-max-width: 20rem;
