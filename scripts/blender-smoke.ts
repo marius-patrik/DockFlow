@@ -75,6 +75,7 @@ import {
   samplePaint,
 } from '../src/lib/blender/paint';
 import { applyParticleOperator, evaluateParticleSystem } from '../src/lib/blender/particles';
+import { applyArmatureOperator, evaluateArmature } from '../src/lib/blender/armature';
 import { applyPhysicsOperator, evaluatePhysics } from '../src/lib/blender/physics';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import {
@@ -1365,6 +1366,34 @@ if (materialDoc.physics) materialDoc.physics.frameEnd = 10;
 applyPhysicsOperator(materialDoc, 'bake');
 check('physics bake cache', materialDoc.physics?.cache?.frames.length === 10);
 
+// Armature (slice 30): add, extrude, pose evaluation, skinning.
+applyArmatureOperator(materialDoc, 'addArmature', { objectId: 'mat-cube' });
+const smokeArmature = materialDoc.armatures?.[0];
+applyArmatureOperator(materialDoc, 'extrudeBone', {
+  armatureId: smokeArmature?.id,
+  boneId: smokeArmature?.bones[0]?.id,
+});
+check('armature extrude adds bone', (smokeArmature?.bones.length ?? 0) === 2);
+applyArmatureOperator(materialDoc, 'setPose', {
+  armatureId: smokeArmature?.id,
+  boneId: smokeArmature?.bones[0]?.id,
+  pose: { rotation: [0, 0, Math.PI / 2] },
+});
+const smokeEvaluation = smokeArmature ? evaluateArmature(smokeArmature) : null;
+check(
+  'armature FK pose swings child tail',
+  Math.abs(smokeEvaluation?.bones[1]?.tail[1] ?? 0) > 0.5,
+);
+applyArmatureOperator(materialDoc, 'skin', {
+  armatureId: smokeArmature?.id,
+  objectId: 'mat-cube',
+  mode: 'automatic',
+});
+check(
+  'armature skinning writes vertex groups',
+  (materialDoc.objects[0]?.mesh?.paint?.vertexGroups.length ?? 0) >= 1,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1475,6 +1504,9 @@ for (const expected of [
   'dockflow_blender_physicsWorld',
   'dockflow_blender_physicsEvaluate',
   'dockflow_blender_physicsOperator',
+  'dockflow_blender_armatures',
+  'dockflow_blender_armatureEvaluate',
+  'dockflow_blender_armatureOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

@@ -940,7 +940,9 @@ export function applyArmatureOperator(
       break;
     }
     case 'symmetrize': {
-      const sources = armature.bones.filter((bone) => Math.abs(bone.head[0]) > 1e-6);
+      const sources = armature.bones.filter(
+        (bone) => Math.abs(bone.head[0]) > 1e-6 || Math.abs(bone.tail[0]) > 1e-6,
+      );
       for (const source of sources) {
         const mirrorName = mirrorBoneName(source.name);
         if (mirrorName === source.name) continue;
