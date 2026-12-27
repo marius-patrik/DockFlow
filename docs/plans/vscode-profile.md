@@ -234,3 +234,10 @@ Nothing installed by this plan; picks needed before slices 3/11.
   Pure bookkeeping `src/lib/pinned-tabs.ts`, unit-tested 6/6.
   Remaining slice 8: tab sizing/wrap, group layout presets, MRU
   Ctrl+Tab switcher, middle-click close.
+- 2026-12-27: tab sizing/wrap + middle-click close (slice 8
+  continued, on pinned/MRU branch): general theme-managed
+  `editor.tabSizing` fit/shrink/fixed + `editor.wrapTabs`, stamped
+  as html data attributes, `--tab-fixed-width` theme var; middle-
+  click closes unpinned tabs with the dirty confirm. Pure
+  `src/lib/tab-sizing.ts` unit-tested. Remaining slice 8: group
+  layout presets, readonly editors, tab height density.

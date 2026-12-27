@@ -147,10 +147,10 @@
 ## 6. Tabs & editor groups
 
 - [ ] Tab bar: 35px height, rounded pill tabs (28px, 6px radius), active pill editor background, inactive transparent dimmed
-- [ ] Tab close X on hover/active, dirty dot replaces X, middle-click close, pin tab (compact pinned area) — pin tab landed 2026-12-27 (context menu + `window.toggle-pin-tab` command, compact sizing setting); middle-click close remains
+- [ ] Tab close X on hover/active, dirty dot replaces X, middle-click close, pin tab (compact pinned area) — pin tab landed 2026-12-27 (context menu + `window.toggle-pin-tab` command, compact sizing setting); middle-click close landed 2026-12-27 (pinned spared, dirty confirm honoured)
 - [x] Preview tab italic title, preview replaced on next open, double-click/ edit makes permanent — 2026-12-27 general `editor.previewTabs` setting (theme-managed, VS Code profile enables as data): single preview slot, clean preview replaced on next open, dirty preview never auto-closed, italic tab (`data-preview-tab`), double-click file/tab, edit, or tab context-menu Keep Open makes permanent; pure `src/lib/preview-tabs.ts` unit-tested 8/8
 - [ ] Tab icons from file icon theme, label with path disambiguation for same-name files
-- [ ] Tab sizing options: fit/shrink/fixed, wrap tabs option, tab height density option
+- [ ] Tab sizing options: fit/shrink/fixed, wrap tabs option, tab height density option — fit/shrink/fixed + wrap landed 2026-12-27 (`editor.tabSizing`/`editor.wrapTabs`, theme-managed, `--tab-fixed-width` theme var, html data attributes drive CSS); tab height density option remains
 - [ ] Editor groups: split right/down/left/up (Ctrl+\), drag tab to split/move between groups, group focus navigation
 - [ ] Group layout presets (2 columns, 3 columns, grid 2x2, etc.) via View > Editor Layout
 - [ ] Tab context menu: close, close others/right/saved, pin, split, copy path, reveal, reopen closed — close/others/right/pin/split/reopen-closed landed 2026-12-27; close-saved, copy path, reveal remain
@@ -400,8 +400,8 @@
 - [ ] Setting `workbench.panel.alignment`
 - [ ] Setting `workbench.statusBar.visible`
 - [ ] Setting `workbench.editor.showTabs`
-- [ ] Setting `workbench.editor.tabSizing`
-- [ ] Setting `workbench.editor.wrapTabs`
+- [x] Setting `workbench.editor.tabSizing` — 2026-12-27 as general `editor.tabSizing` fit/shrink/fixed (theme-managed; VS Code profile ships fit as layout data)
+- [x] Setting `workbench.editor.wrapTabs` — 2026-12-27 as general `editor.wrapTabs` (theme-managed; VS Code profile ships off as layout data)
 - [ ] Setting `workbench.editor.labelFormat`
 - [ ] Setting `workbench.editor.enablePreview`
 - [ ] Setting `workbench.editor.pinnedTabSizing`

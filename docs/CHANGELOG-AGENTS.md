@@ -1024,3 +1024,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   dirty dot — hold modifier + tap Tab or arrows cycles, release/
   Enter/click activates, Esc cancels. Pure `src/lib/mru-tabs.ts`
   unit-tested 5/5; EN/CS/SK strings. Parity MRU box flipped.
+
+- 2026-12-27: VS Code parity slice 8 continued — tab sizing/wrap +
+  middle-click close as general customisation (no profile special
+  cases): theme-managed `editor.tabSizing` (fit/shrink/fixed) and
+  `editor.wrapTabs` settings stamped on <html>, `--tab-fixed-width`
+  theme var, VS Code profile ships fit/off as layout data;
+  middle-click closes unpinned tabs (dirty confirm honoured).
+  Pure `src/lib/tab-sizing.ts`, unit tests 4/4.
