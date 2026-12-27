@@ -8,6 +8,13 @@ import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { useSession } from '@/lib/auth-client';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import { resolveDockRecents } from '@/lib/dock-recents/resolve-dock-recents';
+import {
+  type DockSeparatorPlacement,
+  resolveDockSeparatorPlacement,
+  resolveDockSeparators,
+} from '@/lib/dock-recents/resolve-dock-separators';
+import { taskbarLabelsVisible } from '@/lib/dock-recents/resolve-taskbar-labels';
 import { openPanel, PANEL_IDS, type PanelId, panelTitle, prefetchPanel } from '@/lib/layout';
 import { useReducedMotion } from '@/lib/motion-preference';
 import {
@@ -51,6 +58,7 @@ function usePinnedApps() {
   const activePanelId = useAppStore((state) => state.activePanelId);
   const panelIds = useAppStore((state) => state.panelIds);
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
+  const panelMru = useAppStore((state) => state.panelMru);
   const gitStatus = useQuery({
     ...trpc.git.status.queryOptions(),
     enabled: Boolean(session),
@@ -70,7 +78,15 @@ function usePinnedApps() {
   const pinned = pinnedPanels.filter((id): id is PanelId =>
     (PANEL_IDS as readonly string[]).includes(id),
   );
-  return { activePanelId, panelIds, pinnedPanels, pinned, changedCount, githubUnreadCount };
+  return {
+    activePanelId,
+    panelIds,
+    panelMru,
+    pinnedPanels,
+    pinned,
+    changedCount,
+    githubUnreadCount,
+  };
 }
 
 export function setPinnedPanels(next: string[]) {
@@ -154,11 +170,29 @@ export function usePinnedContextActions() {
                     }),
                 },
                 {
+                  id: 'pinned.dock.recents',
+                  label: 'Recents section',
+                  checked: dock.showRecents,
+                  onSelect: () =>
+                    updateSettingsValues({
+                      'general.pinnedDockShowRecents': !dock.showRecents,
+                    }),
+                },
+                ...(
+                  ['before-settings', 'before-recents', 'both', 'none'] as DockSeparatorPlacement[]
+                ).map((placement) => ({
+                  id: `pinned.dock.separator.${placement}`,
+                  label: `Separator: ${placement.replace('-', ' ')}`,
+                  checked: dock.separator === placement,
+                  onSelect: () =>
+                    updateSettingsValues({ 'general.pinnedDockSeparator': placement }),
+                })),
+                {
                   id: 'pinned.dock.labels',
                   label: 'Labels',
                   checked: dock.dockLabels,
                   onSelect: () =>
-                    updateSettingsValues({ 'general.pinnedDockLabels': !dock.dockLabels }),
+                    updateSettingsValues({ 'general.pinnedDockShowLabels': !dock.dockLabels }),
                 },
               ],
             },
@@ -222,7 +256,7 @@ interface PinnedAppButtonProps {
   scale?: number;
   transformOrigin?: string;
   dragging?: boolean;
-  dragProps: ReturnType<ReturnType<typeof usePinnedDragReorder>['propsFor']>;
+  dragProps?: ReturnType<ReturnType<typeof usePinnedDragReorder>['propsFor']>;
 }
 
 function PinnedAppButton({
@@ -339,6 +373,18 @@ function useEditOutline() {
   return editMode ? 'outline-1 outline-dashed outline-offset-1 outline-muted-foreground/40' : '';
 }
 
+/** Dock/taskbar section separator (general.pinnedDockSeparator). */
+function DockSeparator({ horizontal }: { horizontal: boolean }) {
+  return (
+    <div
+      aria-hidden
+      data-dock-separator=""
+      className={`shrink-0 ${horizontal ? 'mx-0.5 h-8 w-px self-center' : 'my-0.5 h-px w-8 self-center'}`}
+      style={{ background: 'var(--dock-separator)' }}
+    />
+  );
+}
+
 /** VS Code-style activity bar. Rendered in the shell row at its edge.
  * Geometry/colours come from --activitybar-* theme vars (defaults:
  * 44px bar, 40px buttons, 20px icons; VS Code profile pins 48/48/24,
@@ -415,7 +461,10 @@ function useDockSettings() {
   const dockLabels = useSetting<boolean>('general.pinnedDockShowLabels');
   const runningIndicator = useSetting<boolean>('general.pinnedDockRunningIndicator');
   const showSettings = useSetting<boolean>('general.pinnedDockShowSettings');
-  const labels = useSetting<boolean>('general.activityBarLabels');
+  const labels = useSetting<unknown>('general.activityBarLabels');
+  const showRecents = useSetting<boolean>('general.pinnedDockShowRecents');
+  const recentsCount = useSetting<number>('general.pinnedDockRecentsCount');
+  const separator = useSetting<string>('general.pinnedDockSeparator');
   return {
     position: (isPinnedDockPosition(positionSetting)
       ? positionSetting
@@ -432,7 +481,10 @@ function useDockSettings() {
     dockLabels: dockLabels === true,
     runningIndicator: runningIndicator !== false,
     showSettings: showSettings !== false,
-    labels: labels === true,
+    labels,
+    showRecents: showRecents === true,
+    recentsCount,
+    separator: resolveDockSeparatorPlacement(separator),
   };
 }
 
@@ -488,10 +540,32 @@ export function PinnedFloatingDock() {
   // the general.pinnedDockMagnification setting.
   const reducedMotion = useReducedMotion();
   const magnification = dock.magnification && !reducedMotion;
-  const { activePanelId, panelIds, pinnedPanels, pinned, changedCount, githubUnreadCount } =
-    usePinnedApps();
+  const {
+    activePanelId,
+    panelIds,
+    panelMru,
+    pinnedPanels,
+    pinned,
+    changedCount,
+    githubUnreadCount,
+  } = usePinnedApps();
   const drag = usePinnedDragReorder(pinnedPanels);
   const outline = useEditOutline();
+  const recents = (
+    dock.showRecents
+      ? resolveDockRecents({
+          pinned,
+          open: panelIds,
+          mru: panelMru,
+          count: dock.recentsCount,
+        })
+      : []
+  ).filter((id): id is PanelId => (PANEL_IDS as readonly string[]).includes(id));
+  const separators = resolveDockSeparators({
+    placement: dock.separator,
+    hasRecents: recents.length > 0,
+    showSettings: dock.showSettings,
+  });
   const [scales, setScales] = useState<Record<string, number>>({});
   const [revealed, setRevealed] = useState(false);
   const horizontal = position === 'bottom' || position === 'top';
@@ -560,12 +634,28 @@ export function PinnedFloatingDock() {
           dragProps={drag.propsFor(id)}
         />
       ))}
+      {separators.beforeRecents ? <DockSeparator horizontal={horizontal} /> : null}
+      {recents.map((id) => (
+        <PinnedAppButton
+          key={`recent-${id}`}
+          id={id}
+          active={activePanelId === id}
+          open
+          badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
+          iconSize={Math.round(size * 0.55)}
+          buttonSize={size}
+          tooltipSide={geo.tooltipSide}
+          label={dock.dockLabels}
+          showIndicator={dock.runningIndicator}
+          buttonRadius="var(--dock-button-radius)"
+          hoverClassName="hover:bg-(--dock-button-hover-background)"
+          scale={magnification ? (scales[id] ?? 1) : 1}
+          transformOrigin={geo.origin}
+        />
+      ))}
       {dock.showSettings ? (
         <>
-          <div
-            className={`shrink-0 ${horizontal ? 'mx-0.5 h-8 w-px self-center' : 'my-0.5 h-px w-8 self-center'}`}
-            style={{ background: 'var(--dock-separator)' }}
-          />
+          {separators.beforeSettings ? <DockSeparator horizontal={horizontal} /> : null}
           <ExtraButton
             label="Settings"
             tooltipSide={geo.tooltipSide}
@@ -596,14 +686,47 @@ export function PinnedFloatingDock() {
 export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'bottom' }) {
   const align = useSetting<string>('general.activityBarAlign');
   const startButton = useSetting<boolean>('general.activityBarStartButton');
-  const { labels } = useDockSettings();
-  const { activePanelId, panelIds, pinnedPanels, pinned, changedCount, githubUnreadCount } =
-    usePinnedApps();
+  const dock = useDockSettings();
+  const {
+    activePanelId,
+    panelIds,
+    panelMru,
+    pinnedPanels,
+    pinned,
+    changedCount,
+    githubUnreadCount,
+  } = usePinnedApps();
+  const barRef = useRef<HTMLElement | null>(null);
+  const [barWidth, setBarWidth] = useState(0);
+  useEffect(() => {
+    const element = barRef.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => setBarWidth(element.clientWidth));
+    observer.observe(element);
+    setBarWidth(element.clientWidth);
+    return () => observer.disconnect();
+  }, []);
+  const recents = (
+    dock.showRecents
+      ? resolveDockRecents({ pinned, open: panelIds, mru: panelMru, count: dock.recentsCount })
+      : []
+  ).filter((id): id is PanelId => (PANEL_IDS as readonly string[]).includes(id));
+  const labels = taskbarLabelsVisible({
+    mode: dock.labels,
+    itemCount: pinned.length + recents.length,
+    availableWidth: barWidth,
+  });
+  const separators = resolveDockSeparators({
+    placement: dock.separator,
+    hasRecents: recents.length > 0,
+    showSettings: false,
+  });
   const drag = usePinnedDragReorder(pinnedPanels);
   const outline = useEditOutline();
   const SettingsIcon = PANEL_ICONS.settings;
   return (
     <nav
+      ref={barRef}
       aria-label="Pinned apps"
       data-pinned-surface="activity-bar-horizontal"
       data-side={position}
@@ -648,6 +771,20 @@ export function PinnedActivityBarHorizontal({ position }: { position: 'top' | 'b
           label={labels}
           dragging={drag.dragId === id}
           dragProps={drag.propsFor(id)}
+        />
+      ))}
+      {separators.beforeRecents ? <DockSeparator horizontal /> : null}
+      {recents.map((id) => (
+        <PinnedAppButton
+          key={`recent-${id}`}
+          id={id}
+          active={activePanelId === id}
+          open
+          badge={id === 'git' ? changedCount : id === 'github' ? githubUnreadCount : 0}
+          iconSize={20}
+          buttonSize="min(var(--activitybar-button-size), var(--activitybar-horizontal-height, 35px))"
+          tooltipSide={position === 'top' ? 'bottom' : 'top'}
+          label={labels}
         />
       ))}
       <div className="flex-1" />
