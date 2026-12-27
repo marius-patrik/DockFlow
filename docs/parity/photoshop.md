@@ -850,3 +850,18 @@
 - [ ] Metadata templates apply/merge with keyword append/replace
 - [ ] Edit log session/detailed in File Info history
 - [ ] Provenance manifest hash chain; C2PA signing status
+
+## 44. Colour Management & ICC Verification
+
+- [ ] Binary ICC v2 matrix profiles (sRGB/Adobe RGB/ProPhoto/Display P3) build + parse
+- [ ] JPEG APP2 ICC_PROFILE chunked embed/extract; strip byte-identical
+- [ ] PNG iCCP embed/extract with CRC; strip byte-identical
+- [ ] Assign vs convert through PCS; values vs appearance
+- [ ] Profile-mismatch policy RGB/CMYK/gray + remembered exceptions
+- [ ] Rendering intents perceptual/relative/saturation/absolute + black-point compensation
+- [ ] Proof presets: working CMYK, legacy Mac/Windows RGB, monitor RGB, internet sRGB
+- [ ] Colour-blindness proof simulations (deuteranopia/protanopia/tritanopia)
+- [ ] Gamut warning statistics against target space
+- [ ] XYZ/Lab conversion + ΔE reference checks
+- [ ] LUT (A2B/B2A) profile reporting; CMYK output profile status
+- [ ] Export JPEG/PNG with embedded ICC from the panel

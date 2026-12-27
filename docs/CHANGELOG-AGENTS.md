@@ -4845,3 +4845,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   panel Metadata & File Info section, 6 new `image.*` auto-MCP
   (357 image tools), probes 12/12, unit tests 12/12. Compound
   boxes 0/628 by convention.
+
+- 2026-12-27: Image slice 29 colour management & ICC verification
+  (§44): 12-case catalogue, binary ICC v2 matrix profile
+  builder/parser (sRGB/Adobe RGB/ProPhoto/Display P3), JPEG APP2 +
+  PNG iCCP embed/extract/strip, assign vs convert through Bradford
+  D50 PCS, mismatch policy + exceptions, intents, proof presets,
+  colour-blindness simulation, gamut stats, Lab/ΔE
+  (`src/lib/image-colour/`, `src/server/image-colour.ts`), panel
+  Colour management & ICC section, 6 new `image.*` auto-MCP
+  (363 image tools), probes 12/12, unit tests 7/7. Compound
+  boxes 0/640 by convention. Stacked on slice 28.

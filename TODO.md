@@ -80,8 +80,8 @@ order.
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
       live-verified)
 - [ ] **21** Video 25 (24 merged: 254/220, hotkeys)
-- [ ] **22** Image 29 (28 built merge-pending, §43 metadata &
-      File Info, 357 image tools; compound boxes 0/628 by convention)
+- [ ] **22** Image 30 (29 built stacked, §44 colour management &
+      ICC, 363 image tools; compound boxes 0/640 by convention)
 - [ ] **23** VS Code next9 (next7+next8 built stacked: 272/379,
       colour keys + commands batch 2)
 - [ ] **24** Sheet 10 (slices 4–9 merged: 58/796)
@@ -113,7 +113,7 @@ merge.
       backlog; Sort & Filter / Data Tools, Charts
 - [ ] **32** Slide 23/573 merged (52/544 on stack) — Paragraph and
       remaining sections
-- [ ] **33** Image 0/616 — compound boxes unchecked by convention,
+- [ ] **33** Image 0/640 — compound boxes unchecked by convention,
       slices 1–27 landed; deepen partials (live glyph shaping,
       presence transport), flip compound clauses
 - [ ] **34** 3D Model 0/715 — same convention, slices 1–27 built;

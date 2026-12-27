@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Image gains Colour management & ICC: binary ICC profiles for sRGB, Adobe RGB, ProPhoto and Display P3 embedded into JPEG/PNG exports, assign-vs-convert policy, proof presets and gamut checks — all processed server-side',
+    surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Image gains Metadata & File Info: XMP, EXIF camera/GPS and IPTC records, JPEG/PNG export with embedded metadata under none/copyright/contact/all policies, metadata templates and a provenance manifest — all processed server-side',
     surface: 'Image',
   },

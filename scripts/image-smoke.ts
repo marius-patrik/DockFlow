@@ -1972,6 +1972,27 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   });
   const strippedParsed = await caller.parseMetadata({ base64: metadataStripped.base64 });
   assert(strippedParsed.info === null, 'policy none strips metadata');
+  // Slice 29: colour management & ICC verification (§44)
+  const colourCatalogue = await caller.colourCatalogue();
+  assert(colourCatalogue.summary.total >= 12, 'colour catalogue');
+  const colourSearch = await caller.colourCatalogue({ query: 'gamut' });
+  assert(colourSearch.cases.some((item) => item.id === 'gamut-warning'), 'colour catalogue search');
+  const colourResults = await caller.verifyColour();
+  assert(colourResults.passed === colourResults.total, 'every colour check passes');
+  const colourProbe = await caller.colourProbe({ id: 'assign-convert' });
+  assert(colourProbe.pass, 'single colour probe evidence');
+  const colourReport = await caller.colourReport({ id: rawDoc.id });
+  assert(colourReport.profile?.name === 'sRGB IEC61966-2.1', 'colour report profile');
+  assert(colourReport.proofPresets.length === 8, 'proof presets');
+  const colourExport = await caller.exportWithProfile({
+    id: rawDoc.id,
+    format: 'png',
+    space: 'adobe-rgb',
+  });
+  assert(colourExport.embeddedName === 'Adobe RGB (1998)', 'ICC embedded in PNG export');
+  const profileParsed = await caller.parseProfile({ base64: colourExport.base64 });
+  assert(profileParsed.container === 'png', 'exported PNG sniffed');
+  assert(profileParsed.profile?.name === 'Adobe RGB (1998)', 'embedded ICC round-trips');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
