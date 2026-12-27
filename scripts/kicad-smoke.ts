@@ -1260,6 +1260,61 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_zones_drc'),
 );
 
+// Slice 25: board graphics, outline and dimensions.
+const graphics25 = await import('../src/lib/kicad/board-graphics');
+const board25 = (await import('../src/lib/kicad/board')).emptyBoard();
+board25.graphics = [
+  graphics25.createGraphic({
+    kind: 'rect',
+    layer: 'Edge.Cuts',
+    start: [0, 0],
+    end: [50, 30],
+    width: 0.1,
+  }),
+  graphics25.createGraphic({
+    kind: 'dimension',
+    layer: 'Dwgs.User',
+    start: [0, 0],
+    end: [50, 0],
+    width: 0.15,
+    dimension: {
+      kind: 'aligned',
+      height: 6,
+      units: 'mm',
+      precision: 1,
+      textPosition: 'middle',
+      arrowLength: 1.5,
+    },
+  }),
+  graphics25.createGraphic({
+    kind: 'barcode',
+    layer: 'F.SilkS',
+    start: [5, 5],
+    end: [35, 13],
+    width: 0,
+    barcode: { format: 'ean13', content: '590123412345', showText: true },
+  }),
+];
+board25.origins = { board: [0, 0], drill: [5, 5] };
+const outline25 = graphics25.analyseOutline(board25);
+const roundTrip25 = parseBoard(serializeBoard(board25));
+check(
+  'graphics outline/dimension/barcode/origins round-trip (slice 25)',
+  outline25.closed &&
+    outline25.areaMm2 === 1500 &&
+    graphics25.dimensionGeometry(board25.graphics[1]).text === '50.0' &&
+    roundTrip25.graphics.some((g) => g.kind === 'dimension') &&
+    roundTrip25.graphics.filter((g) => g.kind === 'polygon' && g.filled).length > 10 &&
+    roundTrip25.origins?.drill[0] === 5,
+);
+check(
+  'MCP graphics tools projected (slice 25)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_graphics_outline') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_graphics_barcode') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_graphics_dimension') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_graphics_table'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

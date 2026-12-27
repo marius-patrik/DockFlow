@@ -153,11 +153,11 @@ export function arcPoints(graphic: BoardGraphic, steps = 32): Point[] {
   const circle = arcCircle(graphic.start, mid, graphic.end);
   if (!circle) return [graphic.start, mid, graphic.end];
   const angleOf = (p: Point) => Math.atan2(p[1] - circle.centre[1], p[0] - circle.centre[0]);
-  let sweep = angleOf(graphic.end) - angleOf(graphic.start);
-  const midSweep = angleOf(mid) - angleOf(graphic.start);
-  // Choose the direction that passes through mid.
+  // Choose the sweep direction (cw/ccw) that passes through mid.
   const norm = (a: number) => ((a % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-  if (norm(midSweep) > norm(sweep)) sweep -= Math.PI * 2;
+  const ccw = norm(angleOf(graphic.end) - angleOf(graphic.start));
+  const midCcw = norm(angleOf(mid) - angleOf(graphic.start));
+  const sweep = midCcw <= ccw ? ccw : ccw - Math.PI * 2;
   return Array.from({ length: steps + 1 }, (_, i) => {
     const angle = angleOf(graphic.start) + (sweep * i) / steps;
     return [
