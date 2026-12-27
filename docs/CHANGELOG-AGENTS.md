@@ -4697,3 +4697,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   (auto-MCP), Sketch sidebar Dimensions block EN/CS/SK,
   `showDimensions` per sketch. Unit 8/8 new.
   8 parity boxes flipped (507 checked / 211 open of 718).
+- 2026-12-27: CAD parity slice 28 hole + thread depth (§4, stacked
+  on slice 27): thread catalogue ISO metric/UNC/UNF/BSP/NPT with
+  pitch/class/handedness/callouts, hole fit clearance/tapped/
+  threaded, depth distance/through-all/to-object, sketch-point +
+  concentric placements, cosmetic vs modelled thread feature
+  (helical triangular sweep, full/partial length + offset);
+  `cad.holeThread.catalogue/resolve/holePlan` (auto-MCP), Hole &
+  thread sidebar section EN/CS/SK, recompute stamps resolved
+  centres/diameters for the kernel. Unit 8/8 new, cad-smoke
+  analytic volumes. 7 parity boxes flipped (514 checked / 204 open
+  of 718).

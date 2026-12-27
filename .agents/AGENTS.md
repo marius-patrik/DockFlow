@@ -193,7 +193,7 @@ glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simula
   motion links, interference/clearance/BOM), history/configurations,
   materials/appearance, simulation, generative SIMP outcomes, CAM
   setups/tools/2D+3D/turning/probing/additive/cutting/inspection/
-  simulation/posts, drawings, render/animation, electronics, customisation, accessibility/i18n, verification harness, documents/projects templates/library/properties/settings/recovery, versioning/branching/merge/reference-pins, collaboration, import STEP/IGES/DXF/SVG/STL/OBJ/PLY/3MF base features + standard parts, export STEP AP203/214/242 XCAF names/colours + IGES/STL/3MF/OBJ/glTF/USD/PLY, selection/batch, BOM/parameters/reports, viewport, sketch geometry + hosts/roles/text/projection/dimensions/glyphs/inference (507). Custom LM solver pending.
+  simulation/posts, drawings, render/animation, electronics, customisation, accessibility/i18n, verification harness, documents/projects templates/library/properties/settings/recovery, versioning/branching/merge/reference-pins, collaboration, import STEP/IGES/DXF/SVG/STL/OBJ/PLY/3MF base features + standard parts, export STEP AP203/214/242 XCAF names/colours + IGES/STL/3MF/OBJ/glTF/USD/PLY, selection/batch, BOM/parameters/reports, viewport, sketch geometry + hosts/roles/text/projection/dimensions/glyphs/inference, hole/thread depth (514). Custom LM solver pending.
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names
   — a function is named for exactly what it does, no vague
   `handle/process/do/getData/utils` names; **one function per file, file

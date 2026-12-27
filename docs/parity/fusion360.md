@@ -359,13 +359,13 @@
 - [ ] Web: network of profiles, thickness, depth type (slice 5: rib/web share the thickened-sheet mechanism; multi-profile network pending)
 - [ ] Emboss: sketch/profile onto curved face, depth, taper
 - [ ] Deboss (engrave) counterpart of emboss
-- [ ] Hole: simple, counterbore, countersink, spotface (slice 5: spotface added; box stays open for placement variants)
-- [ ] Hole: clearance/tapped/threaded, thread standard + size + class
-- [ ] Hole: depth types (distance, through all, to object), drill point angle
-- [ ] Hole placement: on face point, sketch points, concentric reference
-- [ ] Thread feature: cosmetic vs modelled threads
-- [ ] Thread: ISO metric, UNC/UNF, BSP, NPT standards; pitch, class, handedness
-- [ ] Thread: full length / partial length, offset from face
+- [x] Hole: simple, counterbore, countersink, spotface — slice 28 placement variants below complete the box
+- [x] Hole: clearance/tapped/threaded, thread standard + size + class — slice 28 fit resolution (`cad.holeThread.*`, clearance close/normal/free, tap-drill, minor)
+- [x] Hole: depth types (distance, through all, to object), drill point angle — slice 28 `depthType` + `targetZ`, drill-point cone kept
+- [x] Hole placement: on face point, sketch points, concentric reference — slice 28 `placements` + `concentric` centres (face point numeric XY, click-to-place pending)
+- [x] Thread feature: cosmetic vs modelled threads — slice 28 `kind: 'thread'`, modelled helical triangular sweep, cosmetic callout only
+- [x] Thread: ISO metric, UNC/UNF, BSP, NPT standards; pitch, class, handedness — slice 28 catalogue + callouts (NPT taper callout-only, class allowance note)
+- [x] Thread: full length / partial length, offset from face — slice 28 `lengthType`/`length`/`offset` in kernel sweep
 
 ### Dress-up and modify features
 

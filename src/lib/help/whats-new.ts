@@ -984,4 +984,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'CAD sketch dimensions: ordinate, auto-dimension, expression entry, constraint glyphs and inference',
     surface: 'CAD panel',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD hole & thread: ISO/UNC/UNF/BSP/NPT fits, concentric placement, cosmetic and modelled threads',
+    surface: 'CAD panel',
+  },
 ];
