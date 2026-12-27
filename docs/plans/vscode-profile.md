@@ -191,3 +191,10 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `general.explorer*` settings (theme-managed), timeline = git log
   for active file (`git.log` path filter). Remaining: drag reorder/
   group labels, outline follow-cursor/sort, local-history timeline.
+- 2026-12-27: Customize Layout menu as general `layout-controls`
+  shell element (slice 5 remainder): region show/hide + positions
+  (primary/secondary sidebar, panel, activity bar, title/status
+  bars) through the same settings Settings edits, EN/CS/SK;
+  VS Code titlebar + default status bar placement, shell-layout
+  v8 migration appends it to saved layouts once. Remaining slice 5:
+  menubar-as-data.

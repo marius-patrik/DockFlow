@@ -41,6 +41,7 @@ import { getFileTreeActions } from '@/components/FileTree';
 import { GlobalToolbar } from '@/components/GlobalToolbar';
 import { HostSwitcher } from '@/components/HostSwitcher';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
+import { LayoutControls } from '@/components/LayoutControls';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { ActivityBarOmnibar, CommandCentre, ShellOmnibar } from '@/components/Omnibar';
 import { usePinnedDragReorder, usePinnedPlacement } from '@/components/PinnedApps';
@@ -1007,6 +1008,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
     <AccountMenu variant={region === 'sidebar' ? 'sidebar' : 'bar'} />
   ),
   'clipboard-button': ({ region }) => <ClipboardButton compact={region !== 'sidebar'} />,
+  'layout-controls': ({ region }) => <LayoutControls region={region} />,
   'edit-layout-button': EditLayoutButtonElement,
   'pinned-list': PinnedListElement,
   'file-tree': () => <FileTreeElement />,

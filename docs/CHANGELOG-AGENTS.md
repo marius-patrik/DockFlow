@@ -757,3 +757,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   panel multi-select + pencil/curvature/shaper/scissors tools +
   Pathfinder/Path/Transform/Align menus. Smoke extended (areas, hole
   triangulation, join/average, shaper recognition).
+
+- 2026-12-27: Customize Layout menu (VS Code parity slice 5): general
+  `layout-controls` shell element (`src/components/LayoutControls.tsx`)
+  show/hide + position for primary/secondary sidebar, panel, activity
+  bar, title/status bars via existing settings + `hiddenRegions`
+  (`withShellRegionVisible` pure helper); shell-layout v8 migration,
+  VS Code profile titlebar placement, `applyShellLayout` moved to
+  `src/lib/apply-shell-layout.ts` (one function per file, no cycle).
