@@ -13,6 +13,7 @@ import {
   type PinElectricalType,
   type SymbolDef,
   type SymbolPin,
+  symbolUnitCount,
 } from './symbol-library';
 
 export const PIN_ELECTRICAL_TYPES: PinElectricalType[] = [
@@ -139,14 +140,20 @@ export function defaultFields(symbol: {
 
 const editorPin = (pin: SymbolPin): EditorPin => ({
   ...pin,
-  graphicStyle: 'line',
-  unit: 0,
-  bodyStyle: 1,
+  graphicStyle: (PIN_GRAPHIC_STYLES as readonly string[]).includes(pin.graphicStyle ?? '')
+    ? (pin.graphicStyle as PinGraphicStyle)
+    : 'line',
+  unit: pin.unit ?? 0,
+  bodyStyle: pin.bodyStyle ?? 1,
   nameSize: 1.27,
   numberSize: 1.27,
-  nameVisible: pin.name !== '~',
+  nameVisible: pin.name !== '~' && !pin.hidden,
   numberVisible: true,
-  alternates: [],
+  alternates: (pin.alternates ?? []).map((name) => ({
+    name,
+    electricalType: pin.electricalType,
+    graphicStyle: 'line' as const,
+  })),
 });
 
 export function editableFromDef(def: SymbolDef): EditableSymbol {
@@ -154,15 +161,15 @@ export function editableFromDef(def: SymbolDef): EditableSymbol {
     name: def.name,
     referencePrefix: def.referencePrefix,
     footprint: def.footprint,
-    datasheet: '~',
+    datasheet: def.datasheet ?? '~',
     description: def.description,
   };
   return {
     libId: def.libId,
     ...base,
     keywords: def.keywords,
-    footprintFilters: [],
-    unitCount: 1,
+    footprintFilters: def.footprintFilters ?? [],
+    unitCount: symbolUnitCount(def),
     fields: defaultFields(base),
     pins: def.pins.map(editorPin),
     graphics: def.graphics.map((graphic): EditorGraphic => {
@@ -170,8 +177,8 @@ export function editableFromDef(def: SymbolDef): EditableSymbol {
         fill: 'none' as GraphicFill,
         strokeWidth: 0,
         strokeStyle: 'default' as GraphicStrokeStyle,
-        unit: 0,
-        bodyStyle: 1 as const,
+        unit: graphic.unit ?? 0,
+        bodyStyle: graphic.bodyStyle ?? (1 as const),
       };
       switch (graphic.type) {
         case 'rectangle':
@@ -223,56 +230,77 @@ export function defFromEditable(symbol: EditableSymbol): SymbolDef {
     description: symbol.description,
     keywords: symbol.keywords,
     footprint: symbol.footprint,
-    pins: symbol.pins
-      .filter((pin) => pin.bodyStyle === 1)
-      .map(({ number, name, x, y, angle, length, electricalType }) => ({
-        number,
-        name,
-        x,
-        y,
-        angle,
-        length,
-        electricalType,
-      })),
-    graphics: symbol.graphics
-      .filter((graphic) => graphic.bodyStyle === 1)
-      .flatMap((graphic): SymbolDef['graphics'] => {
-        const [first, second] = graphic.points;
-        if (!first) return [];
-        switch (graphic.type) {
-          case 'rectangle':
-            return second
-              ? [{ type: 'rectangle', x1: first[0], y1: first[1], x2: second[0], y2: second[1] }]
-              : [];
-          case 'line':
-          case 'polygon':
-          case 'bezier':
-            return [{ type: 'line', points: graphic.points }];
-          case 'circle':
-            return [{ type: 'circle', x: first[0], y: first[1], radius: graphic.radius ?? 1 }];
-          case 'arc':
-            return [
-              {
-                type: 'arc',
-                x: first[0],
-                y: first[1],
-                radius: graphic.radius ?? 1,
-                startAngle: graphic.startAngle ?? 0,
-                endAngle: graphic.endAngle ?? 90,
-              },
-            ];
-          case 'text':
-            return [
-              {
-                type: 'text',
-                x: first[0],
-                y: first[1],
-                text: graphic.text ?? '',
-                size: graphic.size ?? 1.27,
-              },
-            ];
-        }
-      }),
+    ...(symbol.datasheet && symbol.datasheet !== '~' ? { datasheet: symbol.datasheet } : {}),
+    ...(symbol.footprintFilters.length ? { footprintFilters: symbol.footprintFilters } : {}),
+    pins: symbol.pins.map((pin) => ({
+      number: pin.number,
+      name: pin.name,
+      x: pin.x,
+      y: pin.y,
+      angle: pin.angle,
+      length: pin.length,
+      electricalType: pin.electricalType,
+      ...(pin.unit ? { unit: pin.unit } : {}),
+      ...(pin.bodyStyle === 2 ? { bodyStyle: 2 as const } : {}),
+      ...(pin.graphicStyle !== 'line' ? { graphicStyle: pin.graphicStyle } : {}),
+      ...(pin.alternates.length
+        ? { alternates: pin.alternates.map((alternate) => alternate.name) }
+        : {}),
+    })),
+    graphics: symbol.graphics.flatMap((graphic): SymbolDef['graphics'] => {
+      const [first, second] = graphic.points;
+      if (!first) return [];
+      const tag = {
+        ...(graphic.unit ? { unit: graphic.unit } : {}),
+        ...(graphic.bodyStyle === 2 ? { bodyStyle: 2 as const } : {}),
+      };
+      switch (graphic.type) {
+        case 'rectangle':
+          return second
+            ? [
+                {
+                  type: 'rectangle',
+                  x1: first[0],
+                  y1: first[1],
+                  x2: second[0],
+                  y2: second[1],
+                  ...tag,
+                },
+              ]
+            : [];
+        case 'line':
+        case 'polygon':
+        case 'bezier':
+          return [{ type: 'line', points: graphic.points, ...tag }];
+        case 'circle':
+          return [
+            { type: 'circle', x: first[0], y: first[1], radius: graphic.radius ?? 1, ...tag },
+          ];
+        case 'arc':
+          return [
+            {
+              type: 'arc',
+              x: first[0],
+              y: first[1],
+              radius: graphic.radius ?? 1,
+              startAngle: graphic.startAngle ?? 0,
+              endAngle: graphic.endAngle ?? 90,
+              ...tag,
+            },
+          ];
+        case 'text':
+          return [
+            {
+              type: 'text',
+              x: first[0],
+              y: first[1],
+              text: graphic.text ?? '',
+              size: graphic.size ?? 1.27,
+              ...tag,
+            },
+          ];
+      }
+    }),
   };
 }
 

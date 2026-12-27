@@ -25,6 +25,10 @@ import { OutputsPanel } from '@/components/kicad/OutputsPanel';
 import { PreferencesPanel } from '@/components/kicad/PreferencesPanel';
 import { ProjectPanel } from '@/components/kicad/ProjectPanel';
 import { SchematicEditSection } from '@/components/kicad/SchematicEditSection';
+import {
+  type PlacingSymbol,
+  SchematicSymbolsSection,
+} from '@/components/kicad/SchematicSymbolsSection';
 import { ScriptingPanel } from '@/components/kicad/ScriptingPanel';
 import { SimulationPanel } from '@/components/kicad/SimulationPanel';
 import { SymbolEditor } from '@/components/kicad/SymbolEditor';
@@ -97,7 +101,13 @@ import {
   undoHistory,
   zoomPreset,
 } from '@/lib/kicad/schematic-editor';
-import { BUILTIN_SYMBOLS, type SymbolDef, searchSymbols } from '@/lib/kicad/symbol-library';
+import { displayReference, placeSymbolUnit } from '@/lib/kicad/schematic-symbols';
+import {
+  BUILTIN_SYMBOLS,
+  type SymbolDef,
+  searchSymbols,
+  symbolGraphicsFor,
+} from '@/lib/kicad/symbol-library';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -147,7 +157,13 @@ export function KicadPanel() {
   const subEditorRef = useRef(subEditor);
   subEditorRef.current = subEditor;
   const [tool, setTool] = useState<Tool>('select');
-  const [placing, setPlacing] = useState<SymbolDef | null>(null);
+  const [placing, setPlacing] = useState<PlacingSymbol | null>(null);
+  const [lastPlacedLibId, setLastPlacedLibId] = useState<string | null>(null);
+  const [symbolEditorSeed, setSymbolEditorSeed] = useState<{
+    def: SymbolDef;
+    copy: boolean;
+    nonce: number;
+  } | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [selectionFilter, setSelectionFilter] = useState<SchematicItemKind[]>([]);
@@ -191,7 +207,6 @@ export function KicadPanel() {
   }, []);
   const [wireStart, setWireStart] = useState<[number, number] | null>(null);
   const [cursor, setCursor] = useState<[number, number]>([0, 0]);
-  const [query, setQuery] = useState('');
   const [inlineEdit, setInlineEdit] = useState<
     | { kind: 'label'; x: number; y: number; text: string }
     | { kind: 'value'; uuid: string; text: string }
@@ -233,7 +248,6 @@ export function KicadPanel() {
     (value: number) => snapValue(value, grid, preferences.snapToGrid),
     [grid, preferences.snapToGrid],
   );
-  const symbols = useMemo(() => searchSymbols(query), [query]);
   const nets = useMemo(() => compileNets(schematic), [schematic]);
   const erc = useMemo(() => runErcFull(schematic), [schematic]);
   const selectedSymbol = schematic.symbols.find((symbol) => symbol.uuid === selected);
@@ -250,25 +264,26 @@ export function KicadPanel() {
   );
 
   const placeSymbol = useCallback(
-    (def: SymbolDef, x: number, y: number) => {
-      const current = schematicRef.current;
-      const placed = {
-        uuid: newUuid(),
-        libId: def.libId,
-        reference: def.referencePrefix.startsWith('#')
-          ? `${def.referencePrefix}PWR${current.symbols.length + 1}`
-          : nextReference(current, def.referencePrefix),
-        value: def.name,
-        footprint: def.footprint,
+    (placingSymbol: PlacingSymbol, x: number, y: number): boolean => {
+      const result = placeSymbolUnit(schematicRef.current, placingSymbol.def, {
         x,
         y,
-        angle: 0,
-      };
-      commitSchematic(`Place ${placed.reference}`, {
-        ...current,
-        symbols: [...current.symbols, placed],
+        unit: placingSymbol.unit,
+        bodyStyle: placingSymbol.bodyStyle,
+        reference: placingSymbol.reference,
       });
-      selectIds([placed.uuid], placed.uuid);
+      commitSchematic(
+        `Place ${displayReference(result.schematic, result.placed)}`,
+        result.schematic,
+      );
+      selectIds([result.placed.uuid], result.placed.uuid);
+      setLastPlacedLibId(placingSymbol.def.libId);
+      if (result.nextUnit) {
+        // Keep the chooser armed on the next unplaced unit of the package.
+        setPlacing({ ...placingSymbol, unit: result.nextUnit, reference: result.placed.reference });
+        return true;
+      }
+      return false;
     },
     [commitSchematic, selectIds],
   );
@@ -711,7 +726,7 @@ export function KicadPanel() {
                   submenu: BUILTIN_SYMBOLS.map((def) => ({
                     id: `kicad.place.${def.libId}`,
                     label: `${def.libId} — ${def.description}`,
-                    onSelect: () => setPlacing(def),
+                    onSelect: () => setPlacing({ def, unit: 1, bodyStyle: 1 }),
                   })),
                 },
               ],
@@ -759,13 +774,12 @@ export function KicadPanel() {
             const def = searchSymbols(entry.label)[0];
             if (def) {
               setSubEditor('schematic');
-              setPlacing(def);
+              setPlacing({ def, unit: 1, bodyStyle: 1 });
             }
           } else if (entry.kind === 'footprint') {
             setSubEditor('pcb');
           } else if (entry.kind === 'net') {
             setSubEditor('schematic');
-            setQuery(entry.label);
           } else if (entry.kind === 'sheet') {
             setSubEditor('schematic');
           } else if (entry.kind === 'command') {
@@ -775,7 +789,7 @@ export function KicadPanel() {
       })),
     onSubmit: (value) => {
       const match = searchSymbols(value)[0];
-      if (match) setPlacing(match);
+      if (match) setPlacing({ def: match, unit: 1, bodyStyle: 1 });
     },
   });
 
@@ -855,7 +869,9 @@ export function KicadPanel() {
       ctx.lineWidth = isSelected ? 2 * preferences.selectionWidth : 1.4;
       const sx = (x: number) => x * view.scale;
       const sy = (y: number) => -y * view.scale;
-      for (const graphic of def?.graphics ?? []) {
+      for (const graphic of def
+        ? symbolGraphicsFor(def, placed.unit ?? 1, placed.bodyStyle ?? 1)
+        : []) {
         ctx.beginPath();
         if (graphic.type === 'rectangle') {
           ctx.rect(
@@ -887,7 +903,11 @@ export function KicadPanel() {
       }
       ctx.restore();
       ctx.fillStyle = theme.text;
-      ctx.fillText(placed.reference, toScreenX(placed.x) + 10, toScreenY(placed.y) - 8);
+      ctx.fillText(
+        displayReference(schematic, placed),
+        toScreenX(placed.x) + 10,
+        toScreenY(placed.y) - 8,
+      );
       ctx.fillStyle = theme.text;
       ctx.fillText(placed.value, toScreenX(placed.x) + 10, toScreenY(placed.y) + 14);
       ctx.fillStyle = theme.pin;
@@ -1046,7 +1066,7 @@ export function KicadPanel() {
       ) : subEditor === 'simulation' ? (
         <SimulationPanel schematic={schematic} accountKey={session?.user?.id ?? 'anonymous'} />
       ) : subEditor === 'symbol' ? (
-        <SymbolEditor />
+        <SymbolEditor seed={symbolEditorSeed} />
       ) : subEditor === 'footprint' ? (
         <FootprintEditor />
       ) : subEditor === '3d' ? (
@@ -1070,30 +1090,20 @@ export function KicadPanel() {
             defaultWidth={224}
             className="flex flex-col gap-2 overflow-y-auto border-r p-2"
           >
-            <Input
-              ref={searchInputRef}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search symbols…"
-              aria-label="Search symbols"
+            <SchematicSymbolsSection
+              schematic={schematic}
+              accountKey={session?.user?.id ?? 'anonymous'}
+              selectedUuid={selected}
+              placing={placing}
+              lastPlacedLibId={lastPlacedLibId}
+              searchRef={searchInputRef}
+              onPlacingChange={setPlacing}
+              onCommit={commitSchematic}
+              onEditInSymbolEditor={(def, copy) => {
+                setSymbolEditorSeed({ def, copy, nonce: Date.now() });
+                setSubEditor('symbol');
+              }}
             />
-            <div className="max-h-56 shrink-0 overflow-y-auto">
-              {symbols.map((def) => (
-                <button
-                  key={def.libId}
-                  type="button"
-                  {...ctxAttrs('kicad-symbol', { label: def.libId, libId: def.libId })}
-                  onClick={() => setPlacing(def)}
-                  className={cn(
-                    'flex w-full flex-col items-start rounded-md px-2 py-1.5 text-left hover:bg-accent',
-                    placing?.libId === def.libId && 'bg-accent',
-                  )}
-                >
-                  <span className="text-sm font-medium">{def.libId}</span>
-                  <span className="text-xs text-muted-foreground">{def.description}</span>
-                </button>
-              ))}
-            </div>
             <SchematicEditSection
               schematic={schematic}
               selectionIds={selectedIds.length > 0 ? selectedIds : selected ? [selected] : []}
@@ -1296,8 +1306,8 @@ export function KicadPanel() {
                   return;
                 }
                 if (placing) {
-                  placeSymbol(placing, point[0], point[1]);
-                  if (!event.shiftKey) setPlacing(null);
+                  const keepPlacing = placeSymbol(placing, point[0], point[1]);
+                  if (!event.shiftKey && !keepPlacing) setPlacing(null);
                   return;
                 }
                 if (tool === 'wire') {

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,7 @@ import {
   checkSymbol,
   createSymbol,
   deriveSymbol,
+  editableFromDef,
   type EditableSymbol,
   exportSymbolLibrary,
   libraryTree,
@@ -28,16 +29,43 @@ import {
  * and `.kicad_sym` export. The same pure engine backs the server
  * `kicad.symbol.*` procedures (auto-MCP).
  */
-export function SymbolEditor() {
+export function SymbolEditor({
+  seed,
+}: {
+  seed?: {
+    def: import('@/lib/kicad/symbol-library').SymbolDef;
+    copy: boolean;
+    nonce: number;
+  } | null;
+}) {
   const [library, setLibrary] = useState<EditableSymbol[]>(() => builtinEditableSymbols());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [pinText, setPinText] = useState<string | null>(null);
   const [importText, setImportText] = useState('');
   const [newName, setNewName] = useState('NEW_SYMBOL');
+  // Edit-in-symbol-editor from the schematic: seed with the library
+  // symbol, or a copy under the User library when asked for a copy.
+  useEffect(() => {
+    if (!seed) return;
+    const editable = editableFromDef(seed.def);
+    const seeded = seed.copy
+      ? {
+          ...editable,
+          libId: `User:${seed.def.name}_copy`,
+          name: `${seed.def.name}_copy`,
+        }
+      : editable;
+    setLibrary((current) =>
+      current.some((symbol) => symbol.libId === seeded.libId)
+        ? current.map((symbol) => (symbol.libId === seeded.libId ? seeded : symbol))
+        : [...current, seeded],
+    );
+    setSelectedId(seeded.libId);
+    setPinText(null);
+  }, [seed]);
 
-  const selected =
-    library.find((symbol) => symbol.libId === selectedId) ?? library[0] ?? null;
+  const selected = library.find((symbol) => symbol.libId === selectedId) ?? library[0] ?? null;
   const resolved = useMemo(
     () => (selected ? resolveSymbol(selected, library) : null),
     [selected, library],
@@ -67,7 +95,12 @@ export function SymbolEditor() {
 
   return (
     <div className="flex min-h-0 flex-1">
-      <PanelSidebar id="kicad-symbol" side="left" defaultWidth={224} className="flex flex-col gap-2 border-r p-2">
+      <PanelSidebar
+        id="kicad-symbol"
+        side="left"
+        defaultWidth={224}
+        className="flex flex-col gap-2 border-r p-2"
+      >
         <Input
           value={query}
           onChange={(event) => setQuery(event.target.value)}
@@ -106,16 +139,38 @@ export function SymbolEditor() {
           aria-label="New symbol name"
         />
         <div className="flex flex-wrap gap-1">
-          <Button size="sm" variant="outline" onClick={() => replace(createSymbol({ name: newName || 'NEW', pinCount: 8 }))}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => replace(createSymbol({ name: newName || 'NEW', pinCount: 8 }))}
+          >
             New
           </Button>
-          <Button size="sm" variant="outline" onClick={() => replace(wizardSymbol({ kind: 'dip', name: newName || 'DIP8', pinCount: 8 }))}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              replace(wizardSymbol({ kind: 'dip', name: newName || 'DIP8', pinCount: 8 }))
+            }
+          >
             DIP-8
           </Button>
-          <Button size="sm" variant="outline" onClick={() => replace(wizardSymbol({ kind: 'qfp', name: newName || 'QFP32', pinCount: 32 }))}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              replace(wizardSymbol({ kind: 'qfp', name: newName || 'QFP32', pinCount: 32 }))
+            }
+          >
             QFP-32
           </Button>
-          <Button size="sm" variant="outline" onClick={() => replace(wizardSymbol({ kind: 'bga', name: newName || 'BGA64', rows: 8, cols: 8 }))}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              replace(wizardSymbol({ kind: 'bga', name: newName || 'BGA64', rows: 8, cols: 8 }))
+            }
+          >
             BGA-64
           </Button>
           {selected ? (
@@ -133,7 +188,12 @@ export function SymbolEditor() {
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="min-h-0 flex-1 overflow-hidden bg-background">
           {resolved ? (
-            <svg viewBox={viewBox} className="h-full w-full" role="img" aria-label={`Symbol ${resolved.name} preview`}>
+            <svg
+              viewBox={viewBox}
+              className="h-full w-full"
+              role="img"
+              aria-label={`Symbol ${resolved.name} preview`}
+            >
               {resolved.graphics.map((graphic, index) => {
                 const key = `g${index}`;
                 const stroke = 'currentColor';
@@ -167,7 +227,14 @@ export function SymbolEditor() {
                 }
                 if (graphic.type === 'text' && graphic.points[0]) {
                   return (
-                    <text key={key} x={graphic.points[0][0]} y={-graphic.points[0][1]} fontSize={graphic.size ?? 1.27} fill="currentColor" textAnchor="middle">
+                    <text
+                      key={key}
+                      x={graphic.points[0][0]}
+                      y={-graphic.points[0][1]}
+                      fontSize={graphic.size ?? 1.27}
+                      fill="currentColor"
+                      textAnchor="middle"
+                    >
                       {graphic.text}
                     </text>
                   );
@@ -188,9 +255,23 @@ export function SymbolEditor() {
                 const bodyY = pin.y - Math.sin(radians) * pin.length;
                 return (
                   <g key={`${pin.unit}-${pin.number}`}>
-                    <line x1={pin.x} y1={-pin.y} x2={bodyX} y2={-bodyY} stroke="currentColor" strokeWidth={0.12} />
+                    <line
+                      x1={pin.x}
+                      y1={-pin.y}
+                      x2={bodyX}
+                      y2={-bodyY}
+                      stroke="currentColor"
+                      strokeWidth={0.12}
+                    />
                     {pin.graphicStyle === 'inverted' || pin.graphicStyle === 'inverted_clock' ? (
-                      <circle cx={bodyX} cy={-bodyY} r={0.4} fill="none" stroke="currentColor" strokeWidth={0.12} />
+                      <circle
+                        cx={bodyX}
+                        cy={-bodyY}
+                        r={0.4}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={0.12}
+                      />
                     ) : null}
                     {pin.graphicStyle.includes('clock') ? (
                       <polyline
@@ -201,12 +282,24 @@ export function SymbolEditor() {
                       />
                     ) : null}
                     {pin.numberVisible ? (
-                      <text x={pin.x} y={-pin.y - 0.4} fontSize={pin.numberSize} fill="currentColor" textAnchor="middle">
+                      <text
+                        x={pin.x}
+                        y={-pin.y - 0.4}
+                        fontSize={pin.numberSize}
+                        fill="currentColor"
+                        textAnchor="middle"
+                      >
                         {pin.number}
                       </text>
                     ) : null}
                     {pin.nameVisible ? (
-                      <text x={bodyX} y={-bodyY + 0.4} fontSize={pin.nameSize} fill="currentColor" textAnchor="middle">
+                      <text
+                        x={bodyX}
+                        y={-bodyY + 0.4}
+                        fontSize={pin.nameSize}
+                        fill="currentColor"
+                        textAnchor="middle"
+                      >
                         {pin.name}
                       </text>
                     ) : null}
@@ -237,16 +330,38 @@ export function SymbolEditor() {
             <div className="flex flex-col gap-2">
               <div className="text-sm font-semibold">
                 {selected.libId}
-                {selected.extends ? ` extends ${selected.extends}` : ''} · {resolved?.pins.length ?? 0} pins ·{' '}
-                {selected.unitCount} unit(s)
+                {selected.extends ? ` extends ${selected.extends}` : ''} ·{' '}
+                {resolved?.pins.length ?? 0} pins · {selected.unitCount} unit(s)
               </div>
-              <Input value={selected.description} onChange={(e) => patch({ description: e.target.value })} placeholder="Description" aria-label="Description" />
-              <Input value={selected.keywords} onChange={(e) => patch({ keywords: e.target.value })} placeholder="Keywords" aria-label="Keywords" />
-              <Input value={selected.datasheet} onChange={(e) => patch({ datasheet: e.target.value })} placeholder="Datasheet URL" aria-label="Datasheet" />
-              <Input value={selected.footprint} onChange={(e) => patch({ footprint: e.target.value })} placeholder="Footprint" aria-label="Footprint" />
+              <Input
+                value={selected.description}
+                onChange={(e) => patch({ description: e.target.value })}
+                placeholder="Description"
+                aria-label="Description"
+              />
+              <Input
+                value={selected.keywords}
+                onChange={(e) => patch({ keywords: e.target.value })}
+                placeholder="Keywords"
+                aria-label="Keywords"
+              />
+              <Input
+                value={selected.datasheet}
+                onChange={(e) => patch({ datasheet: e.target.value })}
+                placeholder="Datasheet URL"
+                aria-label="Datasheet"
+              />
+              <Input
+                value={selected.footprint}
+                onChange={(e) => patch({ footprint: e.target.value })}
+                placeholder="Footprint"
+                aria-label="Footprint"
+              />
               <Input
                 value={selected.footprintFilters.join(' ')}
-                onChange={(e) => patch({ footprintFilters: e.target.value.split(/\s+/).filter(Boolean) })}
+                onChange={(e) =>
+                  patch({ footprintFilters: e.target.value.split(/\s+/).filter(Boolean) })
+                }
                 placeholder="Footprint filters (space separated)"
                 aria-label="Footprint filters"
               />
@@ -256,7 +371,10 @@ export function SymbolEditor() {
                   variant="outline"
                   onClick={() =>
                     downloadBoardFiles([
-                      { filename: `${selected.name}.kicad_sym`, content: exportSymbolLibrary([selected]) },
+                      {
+                        filename: `${selected.name}.kicad_sym`,
+                        content: exportSymbolLibrary([selected]),
+                      },
                     ])
                   }
                 >
@@ -266,7 +384,9 @@ export function SymbolEditor() {
                   size="sm"
                   variant="outline"
                   onClick={() =>
-                    downloadBoardFiles([{ filename: 'library.kicad_sym', content: exportSymbolLibrary(library) }])
+                    downloadBoardFiles([
+                      { filename: 'library.kicad_sym', content: exportSymbolLibrary(library) },
+                    ])
                   }
                 >
                   Export library
@@ -277,7 +397,12 @@ export function SymbolEditor() {
                   <span className="text-muted-foreground">Checker: no issues</span>
                 ) : (
                   issues.map((issue, index) => (
-                    <div key={index} className={issue.severity === 'error' ? 'text-destructive' : 'text-muted-foreground'}>
+                    <div
+                      key={index}
+                      className={
+                        issue.severity === 'error' ? 'text-destructive' : 'text-muted-foreground'
+                      }
+                    >
                       {issue.severity}: {issue.message}
                     </div>
                   ))
@@ -314,7 +439,9 @@ export function SymbolEditor() {
               <Button
                 size="sm"
                 variant="outline"
-                onClick={() => importText.trim() && replace(symbolFromPinList(newName || 'IMPORTED', importText))}
+                onClick={() =>
+                  importText.trim() && replace(symbolFromPinList(newName || 'IMPORTED', importText))
+                }
               >
                 Create from pin list
               </Button>
