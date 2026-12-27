@@ -107,9 +107,14 @@ const obj = (value: unknown): Record<string, unknown> =>
     ? (value as Record<string, unknown>)
     : {};
 const arr = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
-const strList = (value: unknown, max = 512): string[] => [
-  ...new Set(arr(value).filter((v): v is string => typeof v === 'string').map((v) => v.slice(0, 100))),
-].slice(0, max);
+const strList = (value: unknown, max = 512): string[] =>
+  [
+    ...new Set(
+      arr(value)
+        .filter((v): v is string => typeof v === 'string')
+        .map((v) => v.slice(0, 100)),
+    ),
+  ].slice(0, max);
 const rgba = (value: unknown, fallback: [number, number, number, number]) => {
   const a = arr(value);
   return [0, 1, 2, 3].map((i) => clamp(a[i], 0, 1, fallback[i] ?? 0)) as [
@@ -233,7 +238,12 @@ export function defaultRenderSettings(): BlenderRenderSettings {
     shadowCatcherObjectIds: [],
     holdoutObjectIds: [],
     lightGroups: [],
-    stereoscopy: { enabled: false, mode: 'sideBySide', convergenceDistance: 1.95, interocularDistance: 0.065 },
+    stereoscopy: {
+      enabled: false,
+      mode: 'sideBySide',
+      convergenceDistance: 1.95,
+      interocularDistance: 0.065,
+    },
     camera: {
       panoramic: 'none',
       depthOfField: false,
@@ -246,7 +256,13 @@ export function defaultRenderSettings(): BlenderRenderSettings {
       shiftY: 0,
       sensorFit: 'auto',
     },
-    volumetrics: { stepRate: 1, maxSteps: 1024, volumeShadows: true, eeveeTileSize: 8, eeveeSamples: 64 },
+    volumetrics: {
+      stepRate: 1,
+      maxSteps: 1024,
+      volumeShadows: true,
+      eeveeTileSize: 8,
+      eeveeSamples: 64,
+    },
     hair: { subdivisions: 3, shape: 'ribbon', rootRadius: 0.01, tipRadius: 0 },
     subsurface: { method: 'randomWalk', anisotropy: 0, ior: 1.4 },
     caustics: { reflective: true, refractive: true, mneeShadow: false },
@@ -382,7 +398,10 @@ export function normalizeRender(document: BlenderSceneDocument): BlenderRenderSe
         id: str(node.id, `node-${index}`),
         type: str(node.type, 'rgb', 64),
         name: str(node.name, str(node.type, 'Node', 64), 200),
-        position: [clamp(position[0], -10000, 10000, index * 220), clamp(position[1], -10000, 10000, 0)] as [number, number],
+        position: [
+          clamp(position[0], -10000, 10000, index * 220),
+          clamp(position[1], -10000, 10000, 0),
+        ] as [number, number],
         mute: bool(node.mute, false),
         params,
         color: rgba(node.color, [0, 0, 0, 1]),
@@ -450,13 +469,25 @@ export function normalizeRender(document: BlenderSceneDocument): BlenderRenderSe
       pathGuiding: bool(cycles.pathGuiding, false),
       denoiseViewport: bool(cycles.denoiseViewport, true),
       denoiseRender: bool(cycles.denoiseRender, true),
-      denoisePrefilter: oneOf(cycles.denoisePrefilter, ['none', 'fast', 'accurate'] as const, 'accurate'),
-      denoisePasses: oneOf(cycles.denoisePasses, ['rgb', 'rgbAlbedo', 'rgbAlbedoNormal'] as const, 'rgbAlbedoNormal'),
+      denoisePrefilter: oneOf(
+        cycles.denoisePrefilter,
+        ['none', 'fast', 'accurate'] as const,
+        'accurate',
+      ),
+      denoisePasses: oneOf(
+        cycles.denoisePasses,
+        ['rgb', 'rgbAlbedo', 'rgbAlbedoNormal'] as const,
+        'rgbAlbedoNormal',
+      ),
     },
     workbench: {
       lighting: oneOf(workbench.lighting, ['studio', 'matcap', 'flat'] as const, 'studio'),
       matcap: str(workbench.matcap, d.workbench.matcap, 200),
-      colourMode: oneOf(workbench.colourMode, ['material', 'object', 'vertex', 'single', 'random', 'texture'] as const, 'material'),
+      colourMode: oneOf(
+        workbench.colourMode,
+        ['material', 'object', 'vertex', 'single', 'random', 'texture'] as const,
+        'material',
+      ),
       cavity: bool(workbench.cavity, true),
       shadow: bool(workbench.shadow, true),
       antiAliasing: oneOf(workbench.antiAliasing, ['taa', 'fxaa', 'off'] as const, 'taa'),
@@ -483,31 +514,52 @@ export function normalizeRender(document: BlenderSceneDocument): BlenderRenderSe
       frameMapNew: int(output.frameMapNew, 1, 100000, 100),
       pathPattern: str(output.pathPattern, d.output.pathPattern, 1000),
       format: oneOf(output.format, RENDER_CATALOGUE.formats, 'png'),
-      colourDepth: oneOf(String(output.colourDepth), ['8', '16', '32'] as const, '8') === '8'
-        ? 8
-        : output.colourDepth === 32
-          ? 32
-          : 16,
+      colourDepth:
+        oneOf(String(output.colourDepth), ['8', '16', '32'] as const, '8') === '8'
+          ? 8
+          : output.colourDepth === 32
+            ? 32
+            : 16,
       compression: int(output.compression, 0, 100, 15),
       ffmpegContainer: oneOf(output.ffmpegContainer, ['mp4', 'mkv', 'webm', 'mov'] as const, 'mp4'),
       ffmpegCodec: oneOf(output.ffmpegCodec, ['h264', 'h265', 'vp9', 'av1'] as const, 'h264'),
-      rateControl: oneOf(output.rateControl, ['constantBitrate', 'variableBitrate', 'lossless'] as const, 'variableBitrate'),
+      rateControl: oneOf(
+        output.rateControl,
+        ['constantBitrate', 'variableBitrate', 'lossless'] as const,
+        'variableBitrate',
+      ),
       audioCodec: oneOf(output.audioCodec, ['aac', 'mp3', 'opus', 'none'] as const, 'aac'),
       metadata: bool(output.metadata, true),
     },
     colourManagement: {
       displayDevice: str(colour.displayDevice, 'sRGB', 100),
       viewTransform: oneOf(colour.viewTransform, RENDER_CATALOGUE.viewTransforms, 'agx'),
-      look: oneOf(colour.look, ['none', 'veryLowContrast', 'lowContrast', 'mediumContrast', 'highContrast', 'veryHighContrast'] as const, 'none'),
+      look: oneOf(
+        colour.look,
+        [
+          'none',
+          'veryLowContrast',
+          'lowContrast',
+          'mediumContrast',
+          'highContrast',
+          'veryHighContrast',
+        ] as const,
+        'none',
+      ),
       exposure: clamp(colour.exposure, -32, 32, 0),
       gamma: clamp(colour.gamma, 0.01, 10, 1),
       sequencerColourSpace: str(colour.sequencerColourSpace, 'sRGB', 100),
-      ocioConfigPath: typeof colour.ocioConfigPath === 'string' ? colour.ocioConfigPath.slice(0, 1000) : '',
+      ocioConfigPath:
+        typeof colour.ocioConfigPath === 'string' ? colour.ocioConfigPath.slice(0, 1000) : '',
     },
     film: {
       transparent: bool(film.transparent, false),
       exposure: clamp(film.exposure, 0, 100, 1),
-      pixelFilter: oneOf(film.pixelFilter, ['blackmanHarris', 'gaussian', 'box'] as const, 'blackmanHarris'),
+      pixelFilter: oneOf(
+        film.pixelFilter,
+        ['blackmanHarris', 'gaussian', 'box'] as const,
+        'blackmanHarris',
+      ),
       pixelFilterWidth: clamp(film.pixelFilterWidth, 0.01, 10, 1.5),
       overscanPercent: clamp(film.overscanPercent, 0, 100, 0),
       motionBlurShutter: clamp(film.motionBlurShutter, 0, 2, 0.5),
@@ -524,46 +576,63 @@ export function normalizeRender(document: BlenderSceneDocument): BlenderRenderSe
     },
     freestyle: {
       enabled: bool(freestyle.enabled, false),
-      lineSets: arr(freestyle.lineSets).slice(0, 128).map((raw, index) => {
-        const set = obj(raw);
-        return {
-          id: str(set.id, `line-set-${index}`),
-          name: str(set.name, `LineSet ${index + 1}`, 200),
-          collectionId: str(set.collectionId, ''),
-          silhouette: bool(set.silhouette, true),
-          crease: bool(set.crease, true),
-          border: bool(set.border, true),
-        };
-      }),
-      lineStyles: arr(freestyle.lineStyles).slice(0, 128).map((raw, index) => {
-        const style = obj(raw);
-        const color = arr(style.color);
-        return {
-          id: str(style.id, `line-style-${index}`),
-          name: str(style.name, `LineStyle ${index + 1}`, 200),
-          color: [clamp(color[0], 0, 1, 0), clamp(color[1], 0, 1, 0), clamp(color[2], 0, 1, 0)] as [number, number, number],
-          alpha: clamp(style.alpha, 0, 1, 1),
-          thickness: clamp(style.thickness, 0.01, 100, 1),
-          chaining: bool(style.chaining, true),
-          splitting: bool(style.splitting, false),
-        };
-      }),
+      lineSets: arr(freestyle.lineSets)
+        .slice(0, 128)
+        .map((raw, index) => {
+          const set = obj(raw);
+          return {
+            id: str(set.id, `line-set-${index}`),
+            name: str(set.name, `LineSet ${index + 1}`, 200),
+            collectionId: str(set.collectionId, ''),
+            silhouette: bool(set.silhouette, true),
+            crease: bool(set.crease, true),
+            border: bool(set.border, true),
+          };
+        }),
+      lineStyles: arr(freestyle.lineStyles)
+        .slice(0, 128)
+        .map((raw, index) => {
+          const style = obj(raw);
+          const color = arr(style.color);
+          return {
+            id: str(style.id, `line-style-${index}`),
+            name: str(style.name, `LineStyle ${index + 1}`, 200),
+            color: [
+              clamp(color[0], 0, 1, 0),
+              clamp(color[1], 0, 1, 0),
+              clamp(color[2], 0, 1, 0),
+            ] as [number, number, number],
+            alpha: clamp(style.alpha, 0, 1, 1),
+            thickness: clamp(style.thickness, 0.01, 100, 1),
+            chaining: bool(style.chaining, true),
+            splitting: bool(style.splitting, false),
+          };
+        }),
     },
-    lightLinking: arr(r.lightLinking).slice(0, 512).map((raw) => {
-      const link = obj(raw);
-      return {
-        lightId: str(link.lightId, ''),
-        includeCollectionIds: strList(link.includeCollectionIds),
-        excludeCollectionIds: strList(link.excludeCollectionIds),
-        shadowCollectionIds: strList(link.shadowCollectionIds),
-      };
-    }).filter((link) => link.lightId.length > 0),
+    lightLinking: arr(r.lightLinking)
+      .slice(0, 512)
+      .map((raw) => {
+        const link = obj(raw);
+        return {
+          lightId: str(link.lightId, ''),
+          includeCollectionIds: strList(link.includeCollectionIds),
+          excludeCollectionIds: strList(link.excludeCollectionIds),
+          shadowCollectionIds: strList(link.shadowCollectionIds),
+        };
+      })
+      .filter((link) => link.lightId.length > 0),
     shadowCatcherObjectIds: strList(r.shadowCatcherObjectIds),
     holdoutObjectIds: strList(r.holdoutObjectIds),
-    lightGroups: arr(r.lightGroups).slice(0, 128).map((raw, index) => {
-      const group = obj(raw);
-      return { id: str(group.id, `light-group-${index}`), name: str(group.name, `LightGroup ${index + 1}`, 200), objectIds: strList(group.objectIds) };
-    }),
+    lightGroups: arr(r.lightGroups)
+      .slice(0, 128)
+      .map((raw, index) => {
+        const group = obj(raw);
+        return {
+          id: str(group.id, `light-group-${index}`),
+          name: str(group.name, `LightGroup ${index + 1}`, 200),
+          objectIds: strList(group.objectIds),
+        };
+      }),
     stereoscopy: {
       enabled: bool(stereo.enabled, false),
       mode: oneOf(stereo.mode, ['sideBySide', 'anaglyph', 'spherical'] as const, 'sideBySide'),
@@ -571,7 +640,11 @@ export function normalizeRender(document: BlenderSceneDocument): BlenderRenderSe
       interocularDistance: clamp(stereo.interocularDistance, 0.001, 10, 0.065),
     },
     camera: {
-      panoramic: oneOf(camera.panoramic, ['none', 'equirectangular', 'fisheye', 'mirrorBall'] as const, 'none'),
+      panoramic: oneOf(
+        camera.panoramic,
+        ['none', 'equirectangular', 'fisheye', 'mirrorBall'] as const,
+        'none',
+      ),
       depthOfField: bool(camera.depthOfField, false),
       fStop: clamp(camera.fStop, 0.1, 64, 2.8),
       focusDistance: clamp(camera.focusDistance, 0.001, 100000, 10),
@@ -596,7 +669,11 @@ export function normalizeRender(document: BlenderSceneDocument): BlenderRenderSe
       tipRadius: clamp(hair.tipRadius, 0, 10, 0),
     },
     subsurface: {
-      method: oneOf(subsurface.method, ['randomWalk', 'randomWalkSkin', 'christensenBurley'] as const, 'randomWalk'),
+      method: oneOf(
+        subsurface.method,
+        ['randomWalk', 'randomWalkSkin', 'christensenBurley'] as const,
+        'randomWalk',
+      ),
       anisotropy: clamp(subsurface.anisotropy, -1, 1, 0),
       ior: clamp(subsurface.ior, 1, 3, 1.4),
     },
@@ -615,35 +692,43 @@ export function normalizeRender(document: BlenderSceneDocument): BlenderRenderSe
     activeViewLayerId: viewLayers.some((layer) => layer.id === r.activeViewLayerId)
       ? (r.activeViewLayerId as string)
       : (viewLayers[0]?.id ?? 'view-layer'),
-    slots: arr(r.slots).slice(0, 64).map((raw, index) => {
-      const slot = obj(raw);
-      return {
-        id: str(slot.id, `slot-${index}`),
-        name: str(slot.name, `Slot ${index + 1}`, 200),
-        frame: int(slot.frame, -100000, 100000, 1),
-        engine: oneOf(slot.engine, RENDER_CATALOGUE.engines, 'eevee'),
-        width: int(slot.width, 1, 65536, 1920),
-        height: int(slot.height, 1, 65536, 1080),
-        stamp: typeof slot.stamp === 'string' ? slot.stamp.slice(0, 2000) : '',
-        meanColor: rgba(slot.meanColor, [0, 0, 0, 1]),
-      };
-    }),
+    slots: arr(r.slots)
+      .slice(0, 64)
+      .map((raw, index) => {
+        const slot = obj(raw);
+        return {
+          id: str(slot.id, `slot-${index}`),
+          name: str(slot.name, `Slot ${index + 1}`, 200),
+          frame: int(slot.frame, -100000, 100000, 1),
+          engine: oneOf(slot.engine, RENDER_CATALOGUE.engines, 'eevee'),
+          width: int(slot.width, 1, 65536, 1920),
+          height: int(slot.height, 1, 65536, 1080),
+          stamp: typeof slot.stamp === 'string' ? slot.stamp.slice(0, 2000) : '',
+          meanColor: rgba(slot.meanColor, [0, 0, 0, 1]),
+        };
+      }),
     activeSlotId: typeof r.activeSlotId === 'string' ? r.activeSlotId : '',
-    jobs: arr(r.jobs).slice(0, 256).map((raw, index) => {
-      const job = obj(raw);
-      return {
-        id: str(job.id, `job-${index}`),
-        name: str(job.name, `Render job ${index + 1}`, 200),
-        frameStart: int(job.frameStart, -100000, 100000, 1),
-        frameEnd: int(job.frameEnd, -100000, 100000, 1),
-        frameStep: int(job.frameStep, 1, 1000, 1),
-        priority: int(job.priority, -100, 100, 0),
-        status: oneOf(job.status, ['queued', 'running', 'done', 'cancelled', 'failed'] as const, 'queued'),
-        tilesDone: int(job.tilesDone, 0, 1000000, 0),
-        tilesTotal: int(job.tilesTotal, 0, 1000000, 0),
-        framesDone: int(job.framesDone, 0, 100000, 0),
-      };
-    }),
+    jobs: arr(r.jobs)
+      .slice(0, 256)
+      .map((raw, index) => {
+        const job = obj(raw);
+        return {
+          id: str(job.id, `job-${index}`),
+          name: str(job.name, `Render job ${index + 1}`, 200),
+          frameStart: int(job.frameStart, -100000, 100000, 1),
+          frameEnd: int(job.frameEnd, -100000, 100000, 1),
+          frameStep: int(job.frameStep, 1, 1000, 1),
+          priority: int(job.priority, -100, 100, 0),
+          status: oneOf(
+            job.status,
+            ['queued', 'running', 'done', 'cancelled', 'failed'] as const,
+            'queued',
+          ),
+          tilesDone: int(job.tilesDone, 0, 1000000, 0),
+          tilesTotal: int(job.tilesTotal, 0, 1000000, 0),
+          framesDone: int(job.framesDone, 0, 100000, 0),
+        };
+      }),
     compositor: {
       useNodes: bool(compositor.useNodes, true),
       backdrop: bool(compositor.backdrop, false),
@@ -730,7 +815,11 @@ export function renderPlan(document: BlenderSceneDocument, frame = 1): RenderPla
   const tileColumns = Math.max(1, Math.ceil(renderWidth / settings.performance.tileSize));
   const tileRows = Math.max(1, Math.ceil(renderHeight / settings.performance.tileSize));
   const frames: number[] = [];
-  for (let f = output.frameStart; f <= output.frameEnd && frames.length < 10000; f += output.frameStep) {
+  for (
+    let f = output.frameStart;
+    f <= output.frameEnd && frames.length < 10000;
+    f += output.frameStep
+  ) {
     frames.push(Math.round((f * output.frameMapNew) / output.frameMapOld));
   }
   const layers = settings.viewLayers.filter((layer) => layer.useForRendering);
@@ -741,12 +830,16 @@ export function renderPlan(document: BlenderSceneDocument, frame = 1): RenderPla
       ? cycles.adaptiveSampling && cycles.noiseThreshold > 0
         ? Math.max(
             cycles.minSamples,
-            Math.min(cycles.samples, Math.ceil(1 / (cycles.noiseThreshold * cycles.noiseThreshold) / 100)),
+            Math.min(
+              cycles.samples,
+              Math.ceil(1 / (cycles.noiseThreshold * cycles.noiseThreshold) / 100),
+            ),
           )
         : cycles.samples
       : 1;
   const bytesPerPixel = (output.colourDepth / 8) * 4 * Math.max(1, passCount);
-  const estimatedMemoryMb = Math.round(((renderWidth * renderHeight * bytesPerPixel) / 1048576) * 10) / 10;
+  const estimatedMemoryMb =
+    Math.round(((renderWidth * renderHeight * bytesPerPixel) / 1048576) * 10) / 10;
   const warnings: string[] = [];
   if (settings.film.transparent && (output.format === 'jpeg' || output.format === 'bmp')) {
     warnings.push('Transparent film needs an alpha-capable format (PNG/OpenEXR/WebP).');
@@ -760,7 +853,10 @@ export function renderPlan(document: BlenderSceneDocument, frame = 1): RenderPla
   if (settings.engine === 'cycles' && cycles.device === 'gpu') {
     warnings.push('GPU device selected; no GPU render backend on this host yet, CPU plan shown.');
   }
-  if (settings.performance.memoryLimitMb > 0 && estimatedMemoryMb > settings.performance.memoryLimitMb) {
+  if (
+    settings.performance.memoryLimitMb > 0 &&
+    estimatedMemoryMb > settings.performance.memoryLimitMb
+  ) {
     warnings.push(
       `Estimated ${estimatedMemoryMb} MB exceeds the ${settings.performance.memoryLimitMb} MB memory limit.`,
     );
@@ -827,7 +923,11 @@ export function applyViewTransform(
         break;
       case 'pbrNeutral': {
         const startCompression = 0.8 - 0.04;
-        y = x < startCompression ? x : startCompression + (1 - startCompression) * (1 - Math.exp(-(x - startCompression) / 0.25));
+        y =
+          x < startCompression
+            ? x
+            : startCompression +
+              (1 - startCompression) * (1 - Math.exp(-(x - startCompression) / 0.25));
         break;
       }
       case 'falseColour': {
@@ -1003,13 +1103,27 @@ const param = (node: BlenderCompositorNode, name: string, fallback: number): num
 
 function mapPixels(
   input: CompositorBuffer,
-  fn: (r: number, g: number, b: number, a: number, x: number, y: number) => [number, number, number, number],
+  fn: (
+    r: number,
+    g: number,
+    b: number,
+    a: number,
+    x: number,
+    y: number,
+  ) => [number, number, number, number],
 ): CompositorBuffer {
   const out = makeBuffer(input.width, input.height);
   for (let y = 0; y < input.height; y++) {
     for (let x = 0; x < input.width; x++) {
       const i = (y * input.width + x) * 4;
-      const [r, g, b, a] = fn(input.data[i]!, input.data[i + 1]!, input.data[i + 2]!, input.data[i + 3]!, x, y);
+      const [r, g, b, a] = fn(
+        input.data[i]!,
+        input.data[i + 1]!,
+        input.data[i + 2]!,
+        input.data[i + 3]!,
+        x,
+        y,
+      );
       out.data[i] = r;
       out.data[i + 1] = g;
       out.data[i + 2] = b;
@@ -1023,13 +1137,20 @@ function boxBlur(input: CompositorBuffer, radius: number): CompositorBuffer {
   const r = Math.max(0, Math.min(32, Math.round(radius)));
   if (r === 0) return cloneBuffer(input);
   return mapPixels(input, (_r, _g, _b, _a, x, y) => {
-    let sr = 0, sg = 0, sb = 0, sa = 0, count = 0;
+    let sr = 0,
+      sg = 0,
+      sb = 0,
+      sa = 0,
+      count = 0;
     for (let dy = -r; dy <= r; dy++) {
       for (let dx = -r; dx <= r; dx++) {
         const px = Math.min(input.width - 1, Math.max(0, x + dx));
         const py = Math.min(input.height - 1, Math.max(0, y + dy));
         const i = (py * input.width + px) * 4;
-        sr += input.data[i]!; sg += input.data[i + 1]!; sb += input.data[i + 2]!; sa += input.data[i + 3]!;
+        sr += input.data[i]!;
+        sg += input.data[i + 1]!;
+        sb += input.data[i + 2]!;
+        sa += input.data[i + 3]!;
         count++;
       }
     }
@@ -1125,7 +1246,12 @@ function evaluateNode(
       });
     }
     case 'invert':
-      return mapPixels(first, (r, g, b, a) => [1 - r, 1 - g, 1 - b, param(node, 'invertAlpha', 0) ? 1 - a : a]);
+      return mapPixels(first, (r, g, b, a) => [
+        1 - r,
+        1 - g,
+        1 - b,
+        param(node, 'invertAlpha', 0) ? 1 - a : a,
+      ]);
     case 'hueSaturationValue': {
       const hue = param(node, 'hue', 0.5) - 0.5;
       const saturation = param(node, 'saturation', 1);
@@ -1139,9 +1265,18 @@ function evaluateNode(
         const sg = grey + (g - grey) * saturation;
         const sb = grey + (b - grey) * saturation;
         return [
-          (sr * (0.299 + 0.701 * cos + 0.168 * sin) + sg * (0.587 - 0.587 * cos + 0.330 * sin) + sb * (0.114 - 0.114 * cos - 0.5 * sin)) * value,
-          (sr * (0.299 - 0.299 * cos - 0.328 * sin) + sg * (0.587 + 0.413 * cos + 0.035 * sin) + sb * (0.114 - 0.114 * cos + 0.292 * sin)) * value,
-          (sr * (0.299 - 0.3 * cos + 1.25 * sin) + sg * (0.587 - 0.588 * cos - 1.05 * sin) + sb * (0.114 + 0.886 * cos - 0.203 * sin)) * value,
+          (sr * (0.299 + 0.701 * cos + 0.168 * sin) +
+            sg * (0.587 - 0.587 * cos + 0.33 * sin) +
+            sb * (0.114 - 0.114 * cos - 0.5 * sin)) *
+            value,
+          (sr * (0.299 - 0.299 * cos - 0.328 * sin) +
+            sg * (0.587 + 0.413 * cos + 0.035 * sin) +
+            sb * (0.114 - 0.114 * cos + 0.292 * sin)) *
+            value,
+          (sr * (0.299 - 0.3 * cos + 1.25 * sin) +
+            sg * (0.587 - 0.588 * cos - 1.05 * sin) +
+            sb * (0.114 + 0.886 * cos - 0.203 * sin)) *
+            value,
           a,
         ];
       });
@@ -1196,7 +1331,12 @@ function evaluateNode(
           if (!buffer) return param(node, socket, fallback);
           return buffer.data[(y * buffer.width + x) * 4] ?? fallback;
         };
-        return [pick('r', pick('x', 0)), pick('g', pick('y', 0)), pick('b', pick('z', 0)), pick('a', 1)];
+        return [
+          pick('r', pick('x', 0)),
+          pick('g', pick('y', 0)),
+          pick('b', pick('z', 0)),
+          pick('a', 1),
+        ];
       });
     case 'separateColour':
     case 'separateXyz': {
@@ -1294,7 +1434,19 @@ function evaluateNode(
       const operation = Math.round(param(node, 'operation', 0));
       const bValue = param(node, 'b', 0);
       const apply = (a: number, b: number) =>
-        operation === 1 ? a - b : operation === 2 ? a * b : operation === 3 ? (b === 0 ? 0 : a / b) : operation === 4 ? Math.min(a, b) : operation === 5 ? Math.max(a, b) : a + b;
+        operation === 1
+          ? a - b
+          : operation === 2
+            ? a * b
+            : operation === 3
+              ? b === 0
+                ? 0
+                : a / b
+              : operation === 4
+                ? Math.min(a, b)
+                : operation === 5
+                  ? Math.max(a, b)
+                  : a + b;
       return mapPixels(first, (r, g, b, a, x, y) => {
         const other = inputs.get('b');
         const i = (y * first.width + x) * 4;
@@ -1313,12 +1465,7 @@ function evaluateNode(
       const high = param(node, 'high', 1);
       return mapPixels(first, (r, _g, _b, a) => {
         const t = Math.min(1, Math.max(0, (r - low) / Math.max(1e-9, high - low)));
-        return [
-          node.color[0] * t,
-          node.color[1] * t,
-          node.color[2] * t,
-          a,
-        ];
+        return [node.color[0] * t, node.color[1] * t, node.color[2] * t, a];
       });
     }
     case 'rgbToBw':
@@ -1378,7 +1525,8 @@ export function evaluateCompositor(
           1,
         ]);
   const warnings: string[] = [];
-  if (!settings.compositor.useNodes) warnings.push('Compositor useNodes is off; graph still evaluated for preview.');
+  if (!settings.compositor.useNodes)
+    warnings.push('Compositor useNodes is off; graph still evaluated for preview.');
   const nodes = new Map(settings.compositor.nodes.map((node) => [node.id, node]));
   const outputs = new Map<string, CompositorBuffer>();
   const visiting = new Set<string>();
@@ -1410,7 +1558,7 @@ export function evaluateCompositor(
     settings.compositor.nodes.find((node) => node.type === 'viewer') ??
     settings.compositor.nodes[settings.compositor.nodes.length - 1];
   const buffer = outputNode ? evaluate(outputNode.id) : base;
-  let sum = [0, 0, 0, 0];
+  const sum = [0, 0, 0, 0];
   let min = Infinity;
   let max = -Infinity;
   for (let i = 0; i < buffer.data.length; i++) {
@@ -1592,7 +1740,9 @@ export function applyRenderOperator(
       break;
     }
     case 'removeCompositorNode': {
-      settings.compositor.nodes = settings.compositor.nodes.filter((node) => node.id !== options.nodeId);
+      settings.compositor.nodes = settings.compositor.nodes.filter(
+        (node) => node.id !== options.nodeId,
+      );
       settings.compositor.links = settings.compositor.links.filter(
         (link) => link.fromNodeId !== options.nodeId && link.toNodeId !== options.nodeId,
       );
@@ -1626,7 +1776,9 @@ export function applyRenderOperator(
       break;
     }
     case 'unlinkCompositor': {
-      settings.compositor.links = settings.compositor.links.filter((link) => link.id !== options.linkId);
+      settings.compositor.links = settings.compositor.links.filter(
+        (link) => link.id !== options.linkId,
+      );
       message = 'Removed compositor link';
       break;
     }
@@ -1662,7 +1814,12 @@ export function applyRenderOperator(
       if (!lightId || !collectionId) throw new Error('lightId and collectionId are required');
       let link = settings.lightLinking.find((candidate) => candidate.lightId === lightId);
       if (!link) {
-        link = { lightId, includeCollectionIds: [], excludeCollectionIds: [], shadowCollectionIds: [] };
+        link = {
+          lightId,
+          includeCollectionIds: [],
+          excludeCollectionIds: [],
+          shadowCollectionIds: [],
+        };
         settings.lightLinking.push(link);
       }
       link.includeCollectionIds = link.includeCollectionIds.includes(collectionId)
@@ -1676,8 +1833,12 @@ export function applyRenderOperator(
       const objectId = options.objectId ?? '';
       if (!objectId) throw new Error('objectId is required');
       const list =
-        operator === 'toggleShadowCatcher' ? settings.shadowCatcherObjectIds : settings.holdoutObjectIds;
-      const next = list.includes(objectId) ? list.filter((id) => id !== objectId) : [...list, objectId];
+        operator === 'toggleShadowCatcher'
+          ? settings.shadowCatcherObjectIds
+          : settings.holdoutObjectIds;
+      const next = list.includes(objectId)
+        ? list.filter((id) => id !== objectId)
+        : [...list, objectId];
       if (operator === 'toggleShadowCatcher') settings.shadowCatcherObjectIds = next;
       else settings.holdoutObjectIds = next;
       message = `${operator === 'toggleShadowCatcher' ? 'Shadow catcher' : 'Holdout'} toggled for ${objectId}`;
@@ -1705,7 +1866,9 @@ export function applyRenderOperator(
     case 'advanceJob': {
       const job =
         settings.jobs.find((candidate) => candidate.id === options.jobId) ??
-        settings.jobs.find((candidate) => candidate.status === 'queued' || candidate.status === 'running');
+        settings.jobs.find(
+          (candidate) => candidate.status === 'queued' || candidate.status === 'running',
+        );
       if (!job) throw new Error('No queued or running render job');
       job.status = 'running';
       const frameCount = Math.floor((job.frameEnd - job.frameStart) / job.frameStep) + 1;
@@ -1724,7 +1887,8 @@ export function applyRenderOperator(
       break;
     }
     case 'cancelJob': {
-      const job = settings.jobs.find((candidate) => candidate.id === options.jobId) ?? settings.jobs[0];
+      const job =
+        settings.jobs.find((candidate) => candidate.id === options.jobId) ?? settings.jobs[0];
       if (!job) throw new Error('No render job to cancel');
       job.status = 'cancelled';
       message = `Cancelled render job ${job.name} at frame ${job.framesDone + 1}`;

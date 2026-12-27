@@ -113,7 +113,10 @@ describe('blender rendering & compositor', () => {
     applyRenderOperator(blurDoc, 'addCompositorNode', { nodeType: 'blur' });
     const blur = normalizeRender(blurDoc).compositor.nodes.find((node) => node.type === 'blur')!;
     blur.params.radius = 2;
-    applyRenderOperator(blurDoc, 'linkCompositor', { fromNodeId: 'render-layers', toNodeId: blur.id });
+    applyRenderOperator(blurDoc, 'linkCompositor', {
+      fromNodeId: 'render-layers',
+      toNodeId: blur.id,
+    });
     applyRenderOperator(blurDoc, 'linkCompositor', { fromNodeId: blur.id, toNodeId: 'composite' });
     const blurred = evaluateCompositor(blurDoc, { width: 8, height: 4 });
     expect(blurred.maxValue).toBeLessThan(1);
@@ -121,7 +124,10 @@ describe('blender rendering & compositor', () => {
     const keyDoc = defaultSceneDocument();
     applyRenderOperator(keyDoc, 'addCompositorNode', { nodeType: 'chromaKey' });
     const key = normalizeRender(keyDoc).compositor.nodes.find((node) => node.type === 'chromaKey')!;
-    applyRenderOperator(keyDoc, 'linkCompositor', { fromNodeId: 'render-layers', toNodeId: key.id });
+    applyRenderOperator(keyDoc, 'linkCompositor', {
+      fromNodeId: 'render-layers',
+      toNodeId: key.id,
+    });
     applyRenderOperator(keyDoc, 'linkCompositor', { fromNodeId: key.id, toNodeId: 'composite' });
     expect(evaluateCompositor(keyDoc).warnings.join(' ')).toContain('catalogue-only');
     expect(COMPOSITOR_CATALOGUE.length).toBeGreaterThan(60);

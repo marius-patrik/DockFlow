@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      '3D Model Rendering & Compositor: choose Eevee, Cycles or Workbench, set resolution, format and AgX/Filmic colour management, toggle render passes per view layer, build a compositor node graph with live mean-colour evaluation, queue render jobs and store render slots',
+    surface: '3D Model sidebar → Rendering & Compositor',
+  },
+  {
+    date: '2026-12-27',
+    title:
       '3D Model Grease Pencil: add a blank, stroke, monkey or scene line-art grease pencil, draw on the pad with pencil, pen, ink, marker, airbrush, chalk, fill and eraser brushes, organise layers and materials, insert and duplicate keyframes with onion skinning, stack mirror, array and other modifiers plus shader effects, and export SVG',
     surface: '3D Model sidebar → Grease Pencil',
   },
@@ -1258,7 +1264,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title: 'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
+    title:
+      'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
   },
   {
@@ -1279,7 +1286,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title: 'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    title:
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
   },
 ];

@@ -1472,12 +1472,7 @@ export interface BlenderGreasePencil {
  * rendering.ts. */
 export type BlenderRenderEngine = 'eevee' | 'cycles' | 'workbench';
 export type BlenderViewTransform =
-  | 'agx'
-  | 'filmic'
-  | 'standard'
-  | 'pbrNeutral'
-  | 'raw'
-  | 'falseColour';
+  'agx' | 'filmic' | 'standard' | 'pbrNeutral' | 'raw' | 'falseColour';
 export type BlenderRenderFormat =
   | 'png'
   | 'jpeg'
@@ -1648,7 +1643,13 @@ export interface BlenderRenderSettings {
   colourManagement: {
     displayDevice: string;
     viewTransform: BlenderViewTransform;
-    look: 'none' | 'veryLowContrast' | 'lowContrast' | 'mediumContrast' | 'highContrast' | 'veryHighContrast';
+    look:
+      | 'none'
+      | 'veryLowContrast'
+      | 'lowContrast'
+      | 'mediumContrast'
+      | 'highContrast'
+      | 'veryHighContrast';
     exposure: number;
     gamma: number;
     sequencerColourSpace: string;
@@ -1674,10 +1675,30 @@ export interface BlenderRenderSettings {
   };
   freestyle: {
     enabled: boolean;
-    lineSets: { id: string; name: string; collectionId: string; silhouette: boolean; crease: boolean; border: boolean }[];
-    lineStyles: { id: string; name: string; color: [number, number, number]; alpha: number; thickness: number; chaining: boolean; splitting: boolean }[];
+    lineSets: {
+      id: string;
+      name: string;
+      collectionId: string;
+      silhouette: boolean;
+      crease: boolean;
+      border: boolean;
+    }[];
+    lineStyles: {
+      id: string;
+      name: string;
+      color: [number, number, number];
+      alpha: number;
+      thickness: number;
+      chaining: boolean;
+      splitting: boolean;
+    }[];
   };
-  lightLinking: { lightId: string; includeCollectionIds: string[]; excludeCollectionIds: string[]; shadowCollectionIds: string[] }[];
+  lightLinking: {
+    lightId: string;
+    includeCollectionIds: string[];
+    excludeCollectionIds: string[];
+    shadowCollectionIds: string[];
+  }[];
   shadowCatcherObjectIds: string[];
   holdoutObjectIds: string[];
   lightGroups: { id: string; name: string; objectIds: string[] }[];
@@ -1699,11 +1720,26 @@ export interface BlenderRenderSettings {
     shiftY: number;
     sensorFit: 'horizontal' | 'vertical' | 'auto';
   };
-  volumetrics: { stepRate: number; maxSteps: number; volumeShadows: boolean; eeveeTileSize: number; eeveeSamples: number };
+  volumetrics: {
+    stepRate: number;
+    maxSteps: number;
+    volumeShadows: boolean;
+    eeveeTileSize: number;
+    eeveeSamples: number;
+  };
   hair: { subdivisions: number; shape: 'ribbon' | '3d'; rootRadius: number; tipRadius: number };
-  subsurface: { method: 'randomWalk' | 'randomWalkSkin' | 'christensenBurley'; anisotropy: number; ior: number };
+  subsurface: {
+    method: 'randomWalk' | 'randomWalkSkin' | 'christensenBurley';
+    anisotropy: number;
+    ior: number;
+  };
   caustics: { reflective: boolean; refractive: boolean; mneeShadow: boolean };
-  sound: { device: string; mixdownFormat: 'wav' | 'mp3' | 'ogg' | 'flac'; sync: boolean; doppler: boolean };
+  sound: {
+    device: string;
+    mixdownFormat: 'wav' | 'mp3' | 'ogg' | 'flac';
+    sync: boolean;
+    doppler: boolean;
+  };
   viewLayers: BlenderViewLayer[];
   activeViewLayerId: string;
   slots: BlenderRenderSlot[];

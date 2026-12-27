@@ -5033,3 +5033,22 @@ Older entries: `docs/maintenance-log-archive.md`.
   with draw pad. Unit tests 9/9; blender-smoke grease-pencil +
   MCP checks added. Compound parity boxes stay unchecked
   (715 open), §14 annotated.
+- 2026-12-27: 3D parity slice 33 rendering & compositor core
+  (`docs/plans/blender-rendering.md`): pure engine `rendering.ts`
+  (Eevee/Cycles/Workbench + output/colour/film/performance/
+  freestyle/light-linking/stereo/camera/volumetrics/hair/SSS/
+  caustics/sound settings with junk-tolerant normalisation, view
+  layers + 25-pass catalogue + AOVs, render plan tiles/frames/
+  #### outputs/adaptive-sample + memory estimates/warnings,
+  AgX/Filmic/Standard/PBR-Neutral/Raw/False-Colour transforms,
+  70+ compositor node catalogue with topological RGBA-buffer
+  evaluation — colour/filter/vector/converter/output subset live,
+  catalogue-only types warn and pass through — job queue
+  queue/advance/cancel/resume, render slots + metadata stamp,
+  freestyle SVG), `blender.renderSettings/renderPlan/
+  renderOperator` auto-MCP, Rendering & Compositor sidebar
+  section. Unit tests 6/6; blender-smoke render + MCP checks
+  green. Compound parity boxes stay unchecked (715 open),
+  §15 annotated. No rasteriser/path-tracer backend yet —
+  settings/plan/compositor/jobs are real, image production
+  remains with viewport/baking.

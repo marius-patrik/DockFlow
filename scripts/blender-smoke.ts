@@ -1,14 +1,5 @@
 import { applyAnimationOperator, evaluateAnimation } from '../src/lib/blender/animation';
-import {
-  applyGreasePencilOperator,
-  evaluateGreasePencil,
-} from '../src/lib/blender/grease-pencil';
 import { applyArmatureOperator, evaluateArmature } from '../src/lib/blender/armature';
-import {
-  applyRenderOperator,
-  evaluateCompositor,
-  renderPlan,
-} from '../src/lib/blender/rendering';
 import { BAKE_TYPES, bakeObject } from '../src/lib/blender/baking';
 import {
   builtinBrushAssets,
@@ -56,6 +47,7 @@ import {
   applyGeometryNodeOperator,
   evaluateGeometryGroup,
 } from '../src/lib/blender/geometry-nodes';
+import { applyGreasePencilOperator, evaluateGreasePencil } from '../src/lib/blender/grease-pencil';
 import {
   applyPaintSlotOperator,
   defaultImage,
@@ -88,6 +80,7 @@ import {
 import { applyParticleOperator, evaluateParticleSystem } from '../src/lib/blender/particles';
 import { applyPhysicsOperator, evaluatePhysics } from '../src/lib/blender/physics';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
+import { applyRenderOperator, evaluateCompositor, renderPlan } from '../src/lib/blender/rendering';
 import {
   cameraFieldOfView,
   defaultCamera,
@@ -1464,10 +1457,7 @@ check(
   evaluateCompositor(materialDoc, { width: 4, height: 2 }).meanColor[0] === 0.5,
 );
 applyRenderOperator(materialDoc, 'queueJob');
-check(
-  'render job queues',
-  (materialDoc.render?.jobs.length ?? 0) === 1,
-);
+check('render job queues', (materialDoc.render?.jobs.length ?? 0) === 1);
 
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [

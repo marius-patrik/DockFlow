@@ -623,7 +623,18 @@ pattern/offset/trim/extend/break/fillet/chamfer/scale/move-copy,
 profile/health analysis, snap candidates, `cad.sketch.*`
 auto-MCP) — 481/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–32 built
+### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–33 built
+Slice 33 (§15 rendering & compositor core, stacked on 32):
+Eevee/Cycles/Workbench settings, output/colour-management/film/
+performance/freestyle/light-linking/stereoscopy/camera settings,
+view layers + full pass catalogue + AOVs, render plan (tiles/
+frames/#### outputs/sample+memory estimates/warnings), AgX/Filmic/
+PBR-Neutral/Raw/False-Colour transforms, compositor catalogue
+(70+ nodes) with topological RGBA-buffer evaluation (colour/filter/
+vector/converter/output subset live, rest catalogue + warnings),
+job queue state machine, render slots + metadata stamp, freestyle
+SVG, Rendering & Compositor sidebar section;
+`blender.renderSettings/renderPlan/renderOperator` auto-MCP.
 Slice 32 (§14 grease pencil core): blank/stroke/monkey/line-art
 presets, 10 brushes + draw capture (stabilizer/jitter/pressure),
 eraser point/stroke/soft, sculpt/vertex/weight paint strokes,

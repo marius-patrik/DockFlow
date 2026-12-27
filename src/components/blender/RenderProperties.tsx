@@ -62,9 +62,7 @@ export function RenderProperties({ document, onOperator }: Props) {
           <select
             className={selectClass}
             value={settings.colourManagement.viewTransform}
-            onChange={(event) =>
-              patch({ colourManagement: { viewTransform: event.target.value } })
-            }
+            onChange={(event) => patch({ colourManagement: { viewTransform: event.target.value } })}
           >
             {RENDER_CATALOGUE.viewTransforms.map((transform) => (
               <option key={transform} value={transform}>
@@ -184,8 +182,7 @@ export function RenderProperties({ document, onOperator }: Props) {
       <div className="space-y-1">
         <p className="text-xs text-muted-foreground">
           Compositor: {settings.compositor.nodes.length} nodes, {settings.compositor.links.length}{' '}
-          links, mean colour{' '}
-          {evaluation.meanColor.map((value) => value.toFixed(3)).join(', ')}
+          links, mean colour {evaluation.meanColor.map((value) => value.toFixed(3)).join(', ')}
           {evaluation.warnings.length > 0 ? ` — ${evaluation.warnings[0]}` : ''}
         </p>
         <div className="flex gap-1">

@@ -709,45 +709,45 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ### Render engines & settings
 
-- [ ] Eevee-equivalent realtime engine: shadow mapping (cube/cascade, soft shadows, light bleeding bias), ambient occlusion, bloom, depth of field, motion blur, screen-space refraction/reflection, volumetrics, hair, transparent film, overscan
-- [ ] Cycles-equivalent path tracer: CPU/GPU device selection, samples, adaptive sampling (noise threshold, min samples), time limit, seed, animated seed
-- [ ] Path-tracing light paths: max bounces per type, clamp direct/indirect, caustics (reflective/refractive, filter glossy), multiple importance sampling, light portals, path guiding
-- [ ] Denoising: viewport + render, OpenImageDenoise-equivalent, albedo/normal passes, prefilter modes, temporal stability for animation
-- [ ] Workbench engine: studio lighting, matcap, colour modes, cavity, shadow, anti-aliasing (TAA/FXAA equivalents), outline
-- [ ] Render resolution, percentage scale, aspect ratio, border render, crop to border, render region in viewport
-- [ ] Frame range/step, frame mapping, output path with `####` pattern, file formats (PNG, JPEG, TIFF, OpenEXR single/multilayer, DPX, Cineon, HDR, WebP, BMP, TGA), colour depth, compression
-- [ ] Video output: FFmpeg container/codec presets (H.264/H.265/VP9/AV1 equivalents), rate control, audio codec/mixdown, metadata
-- [ ] Colour management: display device, view transform (AgX, Filmic, Standard, Khronos PBR Neutral, Raw, False Colour), look, exposure, gamma, sequencer colour space, OpenColorIO config support
-- [ ] Film: transparent, exposure, pixel filter (Blackman-Harris/Gaussian/box, width), overscan, motion blur shutter/rolling shutter
-- [ ] Performance: tiles, persistent data, simplify (subdiv/texture/child particles/AO bounces), memory limits, render queue with priorities
-- [ ] Freestyle line rendering: line sets, line styles (colour/alpha/thickness modifiers), chaining, splitting, SVG export
-- [ ] Light linking: include/exclude collections per light and shadow linking
-- [ ] Shadow catcher, holdout, light groups with per-group passes
-- [ ] Render passes: combined, Z, mist, normal, vector, UV, diffuse/glossy/transmission/volume direct/indirect/colour, emission, environment, shadow, AO, cryptomatte (object/material/asset), denoising data, AOVs (colour/value)
-- [ ] View layers with pass selection, override collections/materials, use for rendering toggle
-- [ ] Stereoscopy: multiview cameras (left/right/centre), convergence, spherical stereo, output side-by-side/anaglyph
-- [ ] Camera: panoramic types (equirectangular, fisheye, mirror ball), depth of field (f-stop, focus object/distance, aperture blades/rotation/ratio), shift, sensor fit
-- [ ] Motion blur: shutter, shutter type/curve, deformation steps, hair/particle blur
-- [ ] Volumetrics: homogeneous/heterogeneous volumes, step rate, max steps, volume shadows, volume in Eevee-equivalent (tile size, samples, volumetric shadows)
-- [ ] Hair rendering: curve subdivisions, shape (ribbon/3D), root/tip radius, transparent BSDF handling
-- [ ] Subsurface scattering: random walk (fixed radius / skin), Christensen-Burley, anisotropy, IOR
-- [ ] Caustics: reflective/refractive, MNEE shadow caustics with caster/receiver flags
-- [ ] Render jobs server-side: queue, progress per tile/sample, cancel, resume, frame streaming to image editor, render farm node list
-- [ ] Render slots in image editor, compare renders, render metadata stamp (time, date, frame, camera, scene, notes, memory)
-- [ ] Sound: audio device settings, mixdown to file, sequencer audio sync, speaker doppler
+- [ ] Eevee-equivalent realtime engine: shadow mapping (cube/cascade, soft shadows, light bleeding bias), ambient occlusion, bloom, depth of field, motion blur, screen-space refraction/reflection, volumetrics, hair, transparent film, overscan (slice 33: settings modelled (shadows/AO/bloom/DOF/motion blur/SSR/refraction/volumetrics/hair/overscan); rasteriser remains viewport)
+- [ ] Cycles-equivalent path tracer: CPU/GPU device selection, samples, adaptive sampling (noise threshold, min samples), time limit, seed, animated seed (slice 33: device/samples/adaptive/time-limit/seed modelled + sample estimate; path tracer backend remains)
+- [ ] Path-tracing light paths: max bounces per type, clamp direct/indirect, caustics (reflective/refractive, filter glossy), multiple importance sampling, light portals, path guiding (slice 33: bounces/clamp/caustics/filter-glossy/MIS/portals/guiding modelled)
+- [ ] Denoising: viewport + render, OpenImageDenoise-equivalent, albedo/normal passes, prefilter modes, temporal stability for animation (slice 33: viewport+render/prefilter/passes modelled)
+- [ ] Workbench engine: studio lighting, matcap, colour modes, cavity, shadow, anti-aliasing (TAA/FXAA equivalents), outline (slice 33: studio/matcap/colour-mode/cavity/shadow/AA/outline modelled)
+- [ ] Render resolution, percentage scale, aspect ratio, border render, crop to border, render region in viewport (slice 33: resolution/%/aspect/border/crop + effective-size plan live)
+- [ ] Frame range/step, frame mapping, output path with `####` pattern, file formats (PNG, JPEG, TIFF, OpenEXR single/multilayer, DPX, Cineon, HDR, WebP, BMP, TGA), colour depth, compression (slice 33: range/step/mapping, #### paths, formats/depth/compression live in plan)
+- [ ] Video output: FFmpeg container/codec presets (H.264/H.265/VP9/AV1 equivalents), rate control, audio codec/mixdown, metadata (slice 33: FFmpeg container/codec/rate-control/audio/metadata modelled + plan warning)
+- [ ] Colour management: display device, view transform (AgX, Filmic, Standard, Khronos PBR Neutral, Raw, False Colour), look, exposure, gamma, sequencer colour space, OpenColorIO config support (slice 33: display/view-transform/look/exposure/gamma live (AgX/Filmic/PBR-Neutral/Raw/False-Colour curves); OCIO parse remains)
+- [ ] Film: transparent, exposure, pixel filter (Blackman-Harris/Gaussian/box, width), overscan, motion blur shutter/rolling shutter (slice 33: transparent/exposure/pixel-filter/overscan/shutter modelled)
+- [ ] Performance: tiles, persistent data, simplify (subdiv/texture/child particles/AO bounces), memory limits, render queue with priorities (slice 33: tiles/persistent-data/simplify/memory/queue-priority modelled + tile/memory plan)
+- [ ] Freestyle line rendering: line sets, line styles (colour/alpha/thickness modifiers), chaining, splitting, SVG export (slice 33: line sets/styles modelled + SVG export live)
+- [ ] Light linking: include/exclude collections per light and shadow linking (slice 33: include/exclude/shadow collection links modelled + toggle operator)
+- [ ] Shadow catcher, holdout, light groups with per-group passes (slice 33: shadow-catcher/holdout/light-group lists modelled + toggles)
+- [ ] Render passes: combined, Z, mist, normal, vector, UV, diffuse/glossy/transmission/volume direct/indirect/colour, emission, environment, shadow, AO, cryptomatte (object/material/asset), denoising data, AOVs (colour/value) (slice 33: full pass catalogue per view layer + AOVs live)
+- [ ] View layers with pass selection, override collections/materials, use for rendering toggle (slice 33: pass selection/AOVs/overrides/use-for-rendering live)
+- [ ] Stereoscopy: multiview cameras (left/right/centre), convergence, spherical stereo, output side-by-side/anaglyph (slice 33: mode/convergence/interocular modelled)
+- [ ] Camera: panoramic types (equirectangular, fisheye, mirror ball), depth of field (f-stop, focus object/distance, aperture blades/rotation/ratio), shift, sensor fit (slice 33: panoramic/DOF/f-stop/focus/aperture/shift/sensor-fit modelled)
+- [ ] Motion blur: shutter, shutter type/curve, deformation steps, hair/particle blur (slice 33: shutter/rolling-shutter modelled (Eevee + film))
+- [ ] Volumetrics: homogeneous/heterogeneous volumes, step rate, max steps, volume shadows, volume in Eevee-equivalent (tile size, samples, volumetric shadows) (slice 33: settings modelled (shadows/AO/bloom/DOF/motion blur/SSR/refraction/volumetrics/hair/overscan); rasteriser remains viewport)
+- [ ] Hair rendering: curve subdivisions, shape (ribbon/3D), root/tip radius, transparent BSDF handling (slice 33: subdivisions/shape/root-tip radius modelled)
+- [ ] Subsurface scattering: random walk (fixed radius / skin), Christensen-Burley, anisotropy, IOR (slice 33: method/anisotropy/IOR modelled)
+- [ ] Caustics: reflective/refractive, MNEE shadow caustics with caster/receiver flags (slice 33: reflective/refractive/MNEE flags modelled)
+- [ ] Render jobs server-side: queue, progress per tile/sample, cancel, resume, frame streaming to image editor, render farm node list (slice 33: queue/priority/tile-progress/cancel/resume state machine live; farm transport remains)
+- [ ] Render slots in image editor, compare renders, render metadata stamp (time, date, frame, camera, scene, notes, memory) (slice 33: slots + metadata stamp + mean-colour compare data live)
+- [ ] Sound: audio device settings, mixdown to file, sequencer audio sync, speaker doppler (slice 33: device/mixdown/sync/doppler modelled)
 
 ### Compositor
 
-- [ ] Compositor node editor with backdrop, viewer node, preview in image editor
-- [ ] Input nodes: Render Layers, Image, Movie Clip, Mask, RGB, Value, Time, Scene Time, Bokeh Image, Texture
-- [ ] Output nodes: Composite, Viewer, File Output (multilayer EXR, per-slot paths/formats), Split Viewer
-- [ ] Colour nodes: Alpha Over, Colour Balance (lift/gamma/gain, offset/power/slope), Colour Correction, Curves (RGB/hue), Hue Correct, Hue/Saturation/Value, Invert, Mix, Tonemap, Z Combine, Combine/Separate Colour, Set Alpha, Premultiply Key
-- [ ] Filter nodes: Bilateral Blur, Blur, Bokeh Blur, Defocus, Denoise, Despeckle, Dilate/Erode, Directional Blur, Filter (Soften/Sharpen/Laplace/Sobel/Prewitt/Kirsch/Shadow), Glare (streaks/ghost/fog glow/simple star), Inpaint, Kuwahara, Pixelate, Sun Beams, Vector Blur, Anti-Aliasing
-- [ ] Vector nodes: Map UV, Map Value, Normal, Normalise, Vector Curves, Combine/Separate XYZ, Map Range, Rotate, Scale, Translate, Transform, Flip, Crop, Lens Distortion, Movie Distortion, Plane Track Deform, Corner Pin, Displace, ID Mask, Cryptomatte, Double Edge Mask, Box/Ellipse Mask, Keying, Keying Screen, Colour Spill, Channel Key, Chroma Key, Colour Key, Difference Key, Distance Key, Luminance Key
-- [ ] Converter nodes: Math, Switch, Set Alpha, Alpha Convert, Colour Ramp, Combine/Separate Colour, RGB to BW, ID Mask
-- [ ] Group nodes, reroutes, frames shared with shader/geometry editors (§8, §9)
-- [ ] Real-time compositor preview in viewport (camera view) with pass selection
-- [ ] Compositor executes server-side per frame with tile progress (§11 job model)
+- [ ] Compositor node editor with backdrop, viewer node, preview in image editor (slice 33: graph model + evaluation + sidebar node list live; backdrop/viewer surface remains)
+- [ ] Input nodes: Render Layers, Image, Movie Clip, Mask, RGB, Value, Time, Scene Time, Bokeh Image, Texture (slice 33: Render Layers/Image/RGB/Value/Time/Scene Time evaluate; clip/mask/bokeh/texture catalogue)
+- [ ] Output nodes: Composite, Viewer, File Output (multilayer EXR, per-slot paths/formats), Split Viewer (slice 33: Composite/Viewer/File Output/Split Viewer evaluate)
+- [ ] Colour nodes: Alpha Over, Colour Balance (lift/gamma/gain, offset/power/slope), Colour Correction, Curves (RGB/hue), Hue Correct, Hue/Saturation/Value, Invert, Mix, Tonemap, Z Combine, Combine/Separate Colour, Set Alpha, Premultiply Key (slice 33: Alpha Over/Balance/Correction/Curves/HSV/Invert/Mix/Tonemap/Combine-Separate/Set Alpha/Premultiply evaluate; Hue Correct/Z Combine catalogue)
+- [ ] Filter nodes: Bilateral Blur, Blur, Bokeh Blur, Defocus, Denoise, Despeckle, Dilate/Erode, Directional Blur, Filter (Soften/Sharpen/Laplace/Sobel/Prewitt/Kirsch/Shadow), Glare (streaks/ghost/fog glow/simple star), Inpaint, Kuwahara, Pixelate, Sun Beams, Vector Blur, Anti-Aliasing (slice 33: Blur/Dilate-Erode/Glare/Pixelate evaluate; rest catalogue with warnings)
+- [ ] Vector nodes: Map UV, Map Value, Normal, Normalise, Vector Curves, Combine/Separate XYZ, Map Range, Rotate, Scale, Translate, Transform, Flip, Crop, Lens Distortion, Movie Distortion, Plane Track Deform, Corner Pin, Displace, ID Mask, Cryptomatte, Double Edge Mask, Box/Ellipse Mask, Keying, Keying Screen, Colour Spill, Channel Key, Chroma Key, Colour Key, Difference Key, Distance Key, Luminance Key (slice 33: Map Value/Normalise/Map Range/Rotate/Scale/Translate/Transform/Flip/Crop evaluate; tracking/keying/distortion catalogue)
+- [ ] Converter nodes: Math, Switch, Set Alpha, Alpha Convert, Colour Ramp, Combine/Separate Colour, RGB to BW, ID Mask (slice 33: Math/Switch/Alpha Convert/Colour Ramp/RGB-to-BW evaluate)
+- [ ] Group nodes, reroutes, frames shared with shader/geometry editors (§8, §9) (slice 33: catalogue shared with shader/geometry editors remains)
+- [ ] Real-time compositor preview in viewport (camera view) with pass selection (slice 33: realtime-preview flag + capped-buffer evaluation live; viewport camera preview remains)
+- [ ] Compositor executes server-side per frame with tile progress (§11 job model) (slice 33: server-side evaluation per frame live (capped buffer); tile progress via job model)
 
 ## 16. Video Sequencer
 
