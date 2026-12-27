@@ -22,7 +22,13 @@ export function multiViewLayout(sources: string[], focusIndex = 0) {
     .filter((s): s is string => typeof s === 'string' && s.trim().length > 0)
     .slice(0, 4);
   if (clean.length < 2)
-    return { ok: false as const, reason: 'multi-view needs 2-4 streams', cells: [] as MultiViewCell[], columns: 0, rows: 0 };
+    return {
+      ok: false as const,
+      reason: 'multi-view needs 2-4 streams',
+      cells: [] as MultiViewCell[],
+      columns: 0,
+      rows: 0,
+    };
   const columns = clean.length === 2 ? 2 : 2;
   const rows = clean.length === 2 ? 1 : 2;
   const focus = clamp(Math.trunc(focusIndex) || 0, 0, clean.length - 1);
@@ -66,13 +72,17 @@ export function evaluateProfileDefaults(
   action: { kind: 'play' | 'sout' | 'convert'; rating?: string; volume?: number },
 ) {
   const refusals: string[] = [];
-  if (action.kind === 'sout' && profile.allowSout === false) refusals.push('stream output disabled for this profile');
-  if (action.kind === 'convert' && profile.allowConvert === false) refusals.push('convert disabled for this profile');
+  if (action.kind === 'sout' && profile.allowSout === false)
+    refusals.push('stream output disabled for this profile');
+  if (action.kind === 'convert' && profile.allowConvert === false)
+    refusals.push('convert disabled for this profile');
   if (profile.ratingsCap && action.rating) {
     const cap = RATING_ORDER.indexOf(profile.ratingsCap.toUpperCase());
     const rating = RATING_ORDER.indexOf(action.rating.toUpperCase());
-    if (cap >= 0 && rating > cap) refusals.push(`rating ${action.rating} exceeds cap ${profile.ratingsCap}`);
-    if (cap >= 0 && rating < 0) refusals.push(`unknown rating ${action.rating} blocked by cap ${profile.ratingsCap}`);
+    if (cap >= 0 && rating > cap)
+      refusals.push(`rating ${action.rating} exceeds cap ${profile.ratingsCap}`);
+    if (cap >= 0 && rating < 0)
+      refusals.push(`unknown rating ${action.rating} blocked by cap ${profile.ratingsCap}`);
   }
   const maxVolume = clamp(profile.maxVolume ?? 1, 0, 1);
   return {
@@ -83,7 +93,12 @@ export function evaluateProfileDefaults(
   };
 }
 
-export interface TrackedEpisode { show: string; season: number; episode: number; airDate: string }
+export interface TrackedEpisode {
+  show: string;
+  season: number;
+  episode: number;
+  airDate: string;
+}
 
 export function releaseCalendar(episodes: TrackedEpisode[], now = Date.now()) {
   const day = 86_400_000;
@@ -105,7 +120,11 @@ export function releaseCalendar(episodes: TrackedEpisode[], now = Date.now()) {
 }
 
 export function hdrAnalysis(input: {
-  maxCll?: number; maxFall?: number; minLuminance?: number; transfer?: string; dolbyVision?: boolean;
+  maxCll?: number;
+  maxFall?: number;
+  minLuminance?: number;
+  transfer?: string;
+  dolbyVision?: boolean;
 }) {
   const maxCll = clamp(input.maxCll ?? 0, 0, 10000);
   const maxFall = clamp(input.maxFall ?? 0, 0, 10000);
@@ -122,19 +141,35 @@ export function hdrAnalysis(input: {
     maxCll,
     maxFall,
     minLuminance: clamp(input.minLuminance ?? 0, 0, 1),
-    toneMapTargetNits: format === 'SDR/unknown' ? 100 : maxCll > 4000 ? 1000 : maxCll > 1000 ? 600 : 400,
-    note: format === 'SDR/unknown' ? 'no HDR metadata present' : maxFall > maxCll && maxCll > 0 ? 'MaxFALL exceeds MaxCLL (metadata suspect)' : '',
+    toneMapTargetNits:
+      format === 'SDR/unknown' ? 100 : maxCll > 4000 ? 1000 : maxCll > 1000 ? 600 : 400,
+    note:
+      format === 'SDR/unknown'
+        ? 'no HDR metadata present'
+        : maxFall > maxCll && maxCll > 0
+          ? 'MaxFALL exceeds MaxCLL (metadata suspect)'
+          : '',
   };
 }
 
 export function smartDownloadPlan(input: {
-  durationSec: number; sourceHeight: number; sourceBitrateKbps?: number;
+  durationSec: number;
+  sourceHeight: number;
+  sourceBitrateKbps?: number;
   device: { maxHeight: number; maxBitrateKbps: number; codecs?: string[] };
   sourceCodec?: string;
 }) {
-  const height = Math.min(clamp(input.sourceHeight, 144, 4320), clamp(input.device.maxHeight, 144, 4320));
-  const bitrate = Math.min(clamp(input.sourceBitrateKbps ?? 8000, 200, 100000), clamp(input.device.maxBitrateKbps, 200, 100000));
-  const codecOk = !input.sourceCodec || !input.device.codecs?.length ||
+  const height = Math.min(
+    clamp(input.sourceHeight, 144, 4320),
+    clamp(input.device.maxHeight, 144, 4320),
+  );
+  const bitrate = Math.min(
+    clamp(input.sourceBitrateKbps ?? 8000, 200, 100000),
+    clamp(input.device.maxBitrateKbps, 200, 100000),
+  );
+  const codecOk =
+    !input.sourceCodec ||
+    !input.device.codecs?.length ||
     input.device.codecs.map((c) => c.toLowerCase()).includes(input.sourceCodec.toLowerCase());
   const copy = height >= input.sourceHeight && bitrate >= (input.sourceBitrateKbps ?? 0) && codecOk;
   return {
@@ -142,17 +177,39 @@ export function smartDownloadPlan(input: {
     height,
     bitrateKbps: bitrate,
     estimatedBytes: Math.round((clamp(input.durationSec, 0, 86400) * bitrate * 1000) / 8),
-    reason: copy ? 'source already fits device profile' : !codecOk ? 'codec not supported by device' : 'source exceeds device profile',
+    reason: copy
+      ? 'source already fits device profile'
+      : !codecOk
+        ? 'codec not supported by device'
+        : 'source exceeds device profile',
   };
 }
 
-export const REMOTE_COMMANDS = ['play', 'pause', 'seek', 'next', 'previous', 'volume', 'mute', 'fullscreen', 'queue-add'] as const;
+export const REMOTE_COMMANDS = [
+  'play',
+  'pause',
+  'seek',
+  'next',
+  'previous',
+  'volume',
+  'mute',
+  'fullscreen',
+  'queue-add',
+] as const;
 
 export function phoneRemotePairing(now = Date.now(), seed = '') {
   let hash = 2166136261;
-  for (const ch of `${seed}:${now}`) { hash ^= ch.codePointAt(0) ?? 0; hash = Math.imul(hash, 16777619); }
+  for (const ch of `${seed}:${now}`) {
+    hash ^= ch.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 16777619);
+  }
   const code = String(Math.abs(hash) % 1_000_000).padStart(6, '0');
-  return { code, expiresAt: now + 5 * 60_000, commands: [...REMOTE_COMMANDS], transport: 'pending' as const };
+  return {
+    code,
+    expiresAt: now + 5 * 60_000,
+    commands: [...REMOTE_COMMANDS],
+    transport: 'pending' as const,
+  };
 }
 
 export function validateRemoteCommand(command: string, expiresAt: number, now = Date.now()) {

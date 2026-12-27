@@ -35,6 +35,7 @@ import { continueWatchingRow, storagePolicyPlan } from '../src/lib/video-home';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
 import { classifyAccess, mapAccessError } from '../src/lib/video-access';
 import { recoverSession, sleepTimerPlan, stateKeyFor } from '../src/lib/video-session';
+import { multiViewLayout, evaluateProfileDefaults } from '../src/lib/video-and-more';
 import { evaluateMenus, VIDEO_MENUS } from '../src/lib/video-menus';
 import {
   classifyLibraryView,
@@ -1924,6 +1925,13 @@ check(
       'sessionSleepTimer' in videoRouter._def.procedures &&
       'sessionExport' in videoRouter._def.procedures,
   );
+  check(
+    'and-more multi-view + profile defaults (§32)',
+    multiViewLayout(['a', 'b'], 0).ok &&
+      !evaluateProfileDefaults({ name: 'kids', ratingsCap: 'PG' }, { kind: 'play', rating: 'R' }).allowed &&
+      'moreMultiView' in videoRouter._def.procedures &&
+      'moreHdr' in videoRouter._def.procedures,
+  );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 
   // DVD folder with IFO tables: region 2, one title, 2 chapters,
@@ -2058,6 +2066,13 @@ check(
         'conflict' &&
       'hotkeyCatalogue' in videoRouter._def.procedures &&
       'hotkeyConflicts' in videoRouter._def.procedures,
+  );
+  check(
+    'and-more multi-view + profile defaults (§32)',
+    multiViewLayout(['a', 'b'], 0).ok &&
+      !evaluateProfileDefaults({ name: 'kids', ratingsCap: 'PG' }, { kind: 'play', rating: 'R' }).allowed &&
+      'moreMultiView' in videoRouter._def.procedures &&
+      'moreHdr' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 }
