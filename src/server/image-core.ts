@@ -2,6 +2,7 @@ import { initializeCanvas, type Layer as PsdLayer, readPsd, writePsdBuffer } fro
 import sharp from 'sharp';
 import type { BitDepth, ColorMode, DuotoneInk, ProofSetup, WorkingProfile } from './image-color';
 import { applyFilterRaw, type SmartFilter } from './image-filters';
+import type { RawMask, RawPreset, RawSettings } from './image-raw';
 import type { FrameParams, ShapeParams, TextParams, WorkPath } from './image-type-shape';
 
 export type { FilterId, FilterParams, SmartFilter } from './image-filters';
@@ -177,6 +178,10 @@ export interface ImageLayer {
   smartSourcePngBase64?: string;
   /** Non-destructive filter stack (slice 4), applied in order at composite. */
   smartFilters?: SmartFilter[];
+  /** Camera Raw develop state (slice 7): untouched source + settings. */
+  rawSourcePngBase64?: string;
+  rawSettings?: RawSettings;
+  rawMasks?: RawMask[];
   groupId?: string | null;
   groupName?: string;
   locked?: boolean;
@@ -215,6 +220,9 @@ export interface ImageDocument {
   duotoneInks?: DuotoneInk[];
   /** Saved work paths (slice 6). */
   paths?: WorkPath[];
+  /** Camera Raw presets + snapshots (slice 7). */
+  rawPresets?: RawPreset[];
+  rawSnapshots?: { id: string; name: string; settings: RawSettings; masks: RawMask[] }[];
 }
 export const newId = () => crypto.randomUUID();
 const blankPng = async (w: number, h: number, rgba = { r: 0, g: 0, b: 0, alpha: 0 }) =>

@@ -53,6 +53,20 @@ import {
   patchLayer,
 } from './image-filters';
 import {
+  focusStackLayers,
+  importRawImage,
+  mergeHdrLayers,
+  photomergeLayers,
+  stackStatisticsLayers,
+} from './image-merge';
+import { developLayer, type RawMask, type RawSettings } from './image-raw';
+import {
+  BUILTIN_RAW_PRESETS,
+  clippingStats,
+  parseXmpSettings,
+  settingsToXmp,
+} from './image-raw-presets';
+import {
   listFonts,
   listGlyphs,
   renderFrameLayer,
@@ -288,6 +302,168 @@ const frameParamsInput = z.object({
   offsetX: z.number().min(-16384).max(16384).optional(),
   offsetY: z.number().min(-16384).max(16384).optional(),
   scale: z.number().min(0.01).max(20).optional(),
+});
+
+const rawNum = z.number().min(-1000).max(1000).optional();
+const curvePointsInput = z
+  .array(z.object({ x: z.number().min(0).max(255), y: z.number().min(0).max(255) }))
+  .max(32)
+  .optional();
+const gradeWheelInput = z.object({ hue: rawNum, saturation: rawNum, luminance: rawNum }).optional();
+const mixerRangeInput = z.object({ hue: rawNum, saturation: rawNum, luminance: rawNum }).optional();
+const rawSettingsInput = z.object({
+  profile: z.enum(['color', 'monochrome', 'landscape', 'portrait', 'vivid', 'flat']).optional(),
+  profileAmount: rawNum,
+  whiteBalance: z
+    .enum([
+      'as-shot',
+      'auto',
+      'daylight',
+      'cloudy',
+      'shade',
+      'tungsten',
+      'fluorescent',
+      'flash',
+      'custom',
+    ])
+    .optional(),
+  temperature: z.number().min(2000).max(50000).optional(),
+  tint: rawNum,
+  exposure: z.number().min(-5).max(5).optional(),
+  contrast: rawNum,
+  highlights: rawNum,
+  shadows: rawNum,
+  whites: rawNum,
+  blacks: rawNum,
+  texture: rawNum,
+  clarity: rawNum,
+  dehaze: rawNum,
+  vibrance: rawNum,
+  saturation: rawNum,
+  curveShadows: rawNum,
+  curveDarks: rawNum,
+  curveLights: rawNum,
+  curveHighlights: rawNum,
+  curvePoints: curvePointsInput,
+  curveRed: curvePointsInput,
+  curveGreen: curvePointsInput,
+  curveBlue: curvePointsInput,
+  colorMixer: z
+    .object({
+      red: mixerRangeInput,
+      orange: mixerRangeInput,
+      yellow: mixerRangeInput,
+      green: mixerRangeInput,
+      aqua: mixerRangeInput,
+      blue: mixerRangeInput,
+      purple: mixerRangeInput,
+      magenta: mixerRangeInput,
+    })
+    .optional(),
+  grading: z
+    .object({
+      shadows: gradeWheelInput,
+      midtones: gradeWheelInput,
+      highlights: gradeWheelInput,
+      global: gradeWheelInput,
+      blending: rawNum,
+      balance: rawNum,
+    })
+    .optional(),
+  detail: z
+    .object({
+      sharpenAmount: rawNum,
+      sharpenRadius: rawNum,
+      sharpenDetail: rawNum,
+      sharpenMasking: rawNum,
+      noiseLuminance: rawNum,
+      noiseColor: rawNum,
+      noiseDetail: rawNum,
+      noiseContrast: rawNum,
+      noiseSmoothness: rawNum,
+    })
+    .optional(),
+  optics: z
+    .object({
+      chromaticAberration: z.boolean().optional(),
+      caRedCyan: rawNum,
+      caBlueYellow: rawNum,
+      defringePurpleAmount: rawNum,
+      defringePurpleHue: z.tuple([z.number(), z.number()]).optional(),
+      defringeGreenAmount: rawNum,
+      defringeGreenHue: z.tuple([z.number(), z.number()]).optional(),
+      lensDistortion: rawNum,
+      vignetteCorrection: rawNum,
+    })
+    .optional(),
+  geometry: z
+    .object({
+      upright: z.enum(['off', 'auto', 'level', 'vertical', 'full', 'guided']).optional(),
+      distortion: rawNum,
+      vertical: rawNum,
+      horizontal: rawNum,
+      rotate: rawNum,
+      scale: rawNum,
+      aspect: rawNum,
+      xOffset: rawNum,
+      yOffset: rawNum,
+      constrainCrop: z.boolean().optional(),
+    })
+    .optional(),
+  effects: z
+    .object({
+      grainAmount: rawNum,
+      grainSize: rawNum,
+      grainRoughness: rawNum,
+      vignetteAmount: rawNum,
+      vignetteMidpoint: rawNum,
+      vignetteRoundness: rawNum,
+      vignetteFeather: rawNum,
+      vignetteHighlights: rawNum,
+    })
+    .optional(),
+  calibration: z
+    .object({
+      processVersion: rawNum,
+      shadowTint: rawNum,
+      redPrimaryHue: rawNum,
+      redPrimarySaturation: rawNum,
+      greenPrimaryHue: rawNum,
+      greenPrimarySaturation: rawNum,
+      bluePrimaryHue: rawNum,
+      bluePrimarySaturation: rawNum,
+    })
+    .optional(),
+  seed: z.number().int().optional(),
+});
+const rawMaskInput = z.object({
+  id: z.string().max(64).optional(),
+  name: z.string().max(100).optional(),
+  kind: z.enum(['linear', 'radial', 'brush', 'color-range', 'luminance-range']),
+  mode: z.enum(['add', 'subtract', 'intersect']).optional(),
+  invert: z.boolean().optional(),
+  feather: rawNum,
+  x0: rawNum,
+  y0: rawNum,
+  x1: rawNum,
+  y1: rawNum,
+  radiusX: rawNum,
+  radiusY: rawNum,
+  rotation: rawNum,
+  strokes: z
+    .array(
+      z.object({
+        points: z.array(z.object({ x: z.number(), y: z.number() })).max(2000),
+        radius: z.number().min(1).max(2000),
+        flow: z.number().min(0).max(1).optional(),
+      }),
+    )
+    .max(64)
+    .optional(),
+  color: rgbInput.optional(),
+  range: rawNum,
+  luminance: rawNum,
+  settings: rawSettingsInput,
 });
 
 export const imageRouter = t.router({
@@ -1435,6 +1611,235 @@ export const imageRouter = t.router({
         if (!path) throw new TRPCError({ code: 'BAD_REQUEST', message: 'No selection' });
         if (input.name) path.name = input.name;
         doc.paths = [...(doc.paths ?? []), path];
+        return doc;
+      }),
+    ),
+
+  rawDevelop: protectedProcedure
+    .input(
+      layerInput.extend({
+        settings: rawSettingsInput,
+        masks: z.array(rawMaskInput).max(32).default([]),
+        asNewLayer: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layer = layerOf(doc, input.layerId);
+        const developed = await developLayer(
+          doc,
+          layer,
+          input.settings as RawSettings,
+          input.masks as RawMask[],
+        );
+        if (input.asNewLayer)
+          doc.layers.push({
+            ...developed,
+            id: crypto.randomUUID(),
+            name: `${layer.name} (Camera Raw)`,
+          });
+        else Object.assign(layer, developed);
+        return doc;
+      }),
+    ),
+  rawReset: protectedProcedure.input(layerInput).mutation(({ ctx, input }) =>
+    mutate(ctx.session.user.id, input.id, (doc) => {
+      const layer = layerOf(doc, input.layerId);
+      if (layer.rawSourcePngBase64) layer.pngBase64 = layer.rawSourcePngBase64;
+      layer.rawSettings = undefined;
+      layer.rawMasks = undefined;
+      return doc;
+    }),
+  ),
+  rawClipping: protectedProcedure.input(layerInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    const layer = layerOf(doc, input.layerId);
+    const sharp = (await import('sharp')).default;
+    const { data } = await sharp(Buffer.from(layer.pngBase64, 'base64'))
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return clippingStats(data);
+  }),
+  rawPresets: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    return [...BUILTIN_RAW_PRESETS, ...(doc.rawPresets ?? [])];
+  }),
+  rawSavePreset: protectedProcedure
+    .input(
+      z.object({ id: z.string(), name: z.string().min(1).max(100), settings: rawSettingsInput }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        doc.rawPresets = [
+          ...(doc.rawPresets ?? []),
+          { id: crypto.randomUUID(), name: input.name, settings: input.settings as RawSettings },
+        ];
+        return doc;
+      }),
+    ),
+  rawSnapshot: protectedProcedure
+    .input(layerInput.extend({ name: z.string().min(1).max(100) }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        const layer = layerOf(doc, input.layerId);
+        doc.rawSnapshots = [
+          ...(doc.rawSnapshots ?? []),
+          {
+            id: crypto.randomUUID(),
+            name: input.name,
+            settings: layer.rawSettings ?? {},
+            masks: layer.rawMasks ?? [],
+          },
+        ];
+        return doc;
+      }),
+    ),
+  rawApplySnapshot: protectedProcedure
+    .input(layerInput.extend({ snapshotId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const snapshot = doc.rawSnapshots?.find((snap) => snap.id === input.snapshotId);
+        if (!snapshot) throw new TRPCError({ code: 'NOT_FOUND', message: 'Snapshot not found' });
+        const layer = layerOf(doc, input.layerId);
+        Object.assign(layer, await developLayer(doc, layer, snapshot.settings, snapshot.masks));
+        return doc;
+      }),
+    ),
+  rawExportXmp: protectedProcedure.input(layerInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    const layer = layerOf(doc, input.layerId);
+    return { xmp: settingsToXmp(layer.rawSettings ?? {}) };
+  }),
+  rawImportXmp: protectedProcedure
+    .input(layerInput.extend({ xmp: z.string().max(1024 * 1024) }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layer = layerOf(doc, input.layerId);
+        const settings = parseXmpSettings(input.xmp);
+        Object.assign(layer, await developLayer(doc, layer, settings, layer.rawMasks ?? []));
+        return doc;
+      }),
+    ),
+  importRaw: protectedProcedure
+    .input(z.object({ name: z.string().max(200), dataBase64: b64 }))
+    .mutation(async ({ ctx, input }) => {
+      const { doc, format } = await importRawImage(
+        input.name,
+        Buffer.from(input.dataBase64, 'base64'),
+      );
+      await store(ctx.session.user.id, doc);
+      return { ...doc, format };
+    }),
+  mergeHdr: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        layerIds: z.array(z.string()).min(2).max(16),
+        exposuresEv: z.array(z.number().min(-10).max(10)).max(16).optional(),
+        align: z.boolean().default(true),
+        deghost: z.boolean().default(true),
+        exposure: z.number().min(-5).max(5).optional(),
+        gamma: z.number().min(0.2).max(3).optional(),
+        detail: rawNum,
+        shadow: rawNum,
+        highlight: rawNum,
+        vibrance: rawNum,
+        saturation: rawNum,
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layers = input.layerIds.map((layerId) => layerOf(doc, layerId));
+        const merged = await mergeHdrLayers(layers, input);
+        doc.bitDepth = 32;
+        doc.layers.push({
+          id: crypto.randomUUID(),
+          name: 'HDR Merge',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: merged.pngBase64,
+        });
+        return doc;
+      }),
+    ),
+  photomerge: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        layerIds: z.array(z.string()).min(2).max(16),
+        layout: z
+          .enum(['auto', 'perspective', 'cylindrical', 'spherical', 'collage', 'reposition'])
+          .default('auto'),
+        direction: z.enum(['horizontal', 'vertical']).default('horizontal'),
+        blend: z.boolean().default(true),
+        vignetteRemoval: z.boolean().default(false),
+        contentAwareFill: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layers = input.layerIds.map((layerId) => layerOf(doc, layerId));
+        const merged = await photomergeLayers(layers, input);
+        for (const layer of doc.layers) layer.visible = false;
+        doc.width = merged.width;
+        doc.height = merged.height;
+        doc.layers.push({
+          id: crypto.randomUUID(),
+          name: 'Photomerge Panorama',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: merged.pngBase64,
+        });
+        return doc;
+      }),
+    ),
+  focusStack: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        layerIds: z.array(z.string()).min(2).max(32),
+        align: z.boolean().default(true),
+        seamless: z.boolean().default(true),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layers = input.layerIds.map((layerId) => layerOf(doc, layerId));
+        const merged = await focusStackLayers(layers, input);
+        doc.layers.push({
+          id: crypto.randomUUID(),
+          name: 'Focus Stack',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: merged.pngBase64,
+        });
+        return doc;
+      }),
+    ),
+  stackStatistics: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        layerIds: z.array(z.string()).min(1).max(32),
+        mode: z.enum(['mean', 'median', 'minimum', 'maximum', 'stddev', 'range', 'sum']),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layers = input.layerIds.map((layerId) => layerOf(doc, layerId));
+        const merged = await stackStatisticsLayers(layers, input.mode);
+        doc.layers.push({
+          id: crypto.randomUUID(),
+          name: `Stack ${input.mode}`,
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: merged.pngBase64,
+        });
         return doc;
       }),
     ),
