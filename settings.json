@@ -782,6 +782,13 @@
           ]
         },
         {
+          "key": "general.pinnedDockMinimizeIntoIcon",
+          "label": "Minimise into dock icon",
+          "description": "When a window minimises, animate it into its button on the dock, taskbar, activity bar or pinned list. Off animates in place; panels without a pinned button always animate in place.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "general.pinnedDockMagnificationScale",
           "label": "Dock magnification scale",
           "description": "How large the icon under the pointer grows, as a multiple of the dock icon size (macOS magnification slider).",
@@ -1626,6 +1633,18 @@
             { "label": "Slide", "value": "slide" },
             { "label": "Fade", "value": "fade" },
             { "label": "Fade + zoom", "value": "fade-zoom" },
+            { "label": "None", "value": "none" }
+          ]
+        },
+        {
+          "key": "appearance.windowMinimizeEffect",
+          "label": "Window minimize effect",
+          "description": "Animation when a window minimises and restores: scale shrinks uniformly, genie squeezes into the dock icon macOS-style, none is instant. Duration, final scale and genie skew come from the Motion theme variables; reduced motion always wins.",
+          "type": "select",
+          "default": "scale",
+          "options": [
+            { "label": "Scale", "value": "scale" },
+            { "label": "Genie", "value": "genie" },
             { "label": "None", "value": "none" }
           ]
         },
@@ -2852,6 +2871,10 @@
           "key": "files.associations",
           "label": "Files associations",
           "description": "Editor language for matching files: comma-separated pattern=language pairs (e.g. *.tpl=html, Dockerfile*=dockerfile). A per-file language override from the status bar wins.",
+          "type": "text",
+          "default": ""
+        },
+        {
           "key": "files.encoding",
           "label": "Files encoding",
           "description": "Default encoding for reading and writing files in the editor. UTF-8 keeps BOM and strict UTF-8 detection; the status-bar encoding picker overrides per file.",
@@ -3120,6 +3143,8 @@
           "max": 1440,
           "step": 1,
           "unit": "min"
+        },
+        {
           "key": "git.blameEditorDecorationEnabled",
           "label": "Git blame editor decoration",
           "description": "Show author, age and commit summary for the current line at the end of the line in the editor.",
@@ -3395,6 +3420,10 @@
             {
               "label": "Cmd/Ctrl+Enter sends",
               "value": "mod-enter"
+            }
+          ]
+        },
+        {
           "key": "chat.messageAlignment",
           "label": "Message alignment",
           "description": "Bubble puts your messages in a right-aligned bubble with answers full width; full width stretches both; bubbles gives answers a left bubble too.",

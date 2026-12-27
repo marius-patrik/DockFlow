@@ -58,6 +58,8 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.pinnedDockOffset': 4,
   'general.pinnedDockSize': 44,
   'general.pinnedDockMagnification': true,
+  'general.pinnedDockMinimizeIntoIcon': true,
+  'appearance.windowMinimizeEffect': 'scale',
   'general.pinnedDockMagnificationScale': 1.55,
   'general.pinnedDockAutoHide': false,
   'general.pinnedDockShowLabels': false,

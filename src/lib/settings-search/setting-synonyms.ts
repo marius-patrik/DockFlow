@@ -58,6 +58,9 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'appearance.windowControls':
     'traffic lights minimise minimize maximise maximize close buttons mac windows ovladacie prvky',
   'appearance.motion': 'animation animations transitions pohyb animacie animace',
+  'appearance.windowMinimizeEffect':
+    'minimize minimise genie scale window animation minimalizovat minimalizacia',
+  'general.pinnedDockMinimizeIntoIcon': 'minimize minimise dock icon genie taskbar minimalizovat',
   'appearance.material':
     'glass blur acrylic mica vibrancy wallpaper transparency priehladnost pruhlednost',
   'appearance.reduceTransparency': 'transparency blur glass solid priehladnost pruhlednost',

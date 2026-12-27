@@ -38,12 +38,12 @@ import {
 } from '@/lib/context-menu-config';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
+import { migrateThemeVars } from '@/lib/migrate-theme-vars';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import type { ImportedTheme } from '@/lib/theme-import/imported-theme';
 import { parseItermColors } from '@/lib/theme-import/parse-iterm-colors';
 import { parseWindowsTerminalScheme } from '@/lib/theme-import/parse-windows-terminal-scheme';
 import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
-import { migrateThemeVars } from '@/lib/migrate-theme-vars';
 import chatgptColor from '../../profiles/chatgpt/color.json';
 import chatgptContextMenu from '../../profiles/chatgpt/context-menu.json';
 import chatgptFileIcons from '../../profiles/chatgpt/file-icons.json';
@@ -300,6 +300,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'appearance.dialogMotion',
   'appearance.toastMotion',
   'general.pinnedDockAttention',
+  'appearance.windowMinimizeEffect',
+  'general.pinnedDockMinimizeIntoIcon',
   'appearance.tabPlusAlignment',
   'appearance.titlebarPlacement',
   'appearance.statusbarPlacement',
