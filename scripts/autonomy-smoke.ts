@@ -7,13 +7,14 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
+import { decideRecovery, validateDeadLetter } from './failure-recovery';
 import { checkFile } from './import-boundaries';
 import { classifyRisk } from './risk-tier';
 import { credentialFilenameRule, scanText } from './secret-scan';
 import { adoptedFlags, countDiagnostics } from './strict-plus';
 import { decodePng, diffPng, encodePng, evaluateVisual } from './visual-regression';
-import { evaluateGuard } from './worktree-guard';
 import { classifyWorktree, parseWorktreePorcelain } from './worktree-audit';
+import { evaluateGuard } from './worktree-guard';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -263,6 +264,22 @@ check(
     classifyWorktree({ ...base, merged: true, dirty: false, ageDays: 0 }) === 'safe-remove' &&
       classifyWorktree({ ...base, merged: true, dirty: true, ageDays: 0 }) === 'merged-dirty' &&
       classifyWorktree({ ...base, merged: false, dirty: null, ageDays: 9 }) === 'stale',
+  );
+}
+
+// Failure recovery (autonomy item 15): retry the step, not the run.
+{
+  const transient = decideRecovery({ log: 'HTTP 503 service unavailable', attempt: 1 });
+  check(
+    'failure-recovery transient retries with backoff',
+    transient.retry && transient.backoffSeconds === 5,
+  );
+  const loop = decideRecovery({ log: 'error TS2304: Cannot find name x', attempt: 1 });
+  check('failure-recovery identical retry refused', !loop.retry && loop.deadLetter !== null);
+  const dead = decideRecovery({ log: '403 Forbidden', attempt: 1, task: 't', step: 's' });
+  check(
+    'failure-recovery permanent dead-letters validly',
+    !dead.retry && validateDeadLetter(dead.deadLetter).length === 0,
   );
 }
 
