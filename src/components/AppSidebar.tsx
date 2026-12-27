@@ -88,10 +88,7 @@ export function AppSidebar() {
       : railWidth
     : undefined;
   const rail = sidebar.rail ? (
-    <PinnedActivityBar
-      side={sidebar.side}
-      showAccountFoot={!showContent || !hasAccountElement}
-    />
+    <PinnedActivityBar side={sidebar.side} showAccountFoot={!showContent || !hasAccountElement} />
   ) : null;
   const content = showContent ? (
     <div
@@ -102,8 +99,7 @@ export function AppSidebar() {
     </div>
   ) : null;
   // Rail order inside the one sidebar: window edge or content edge.
-  const railFirst =
-    sidebar.side === 'left' ? sidebar.railOnWindowEdge : !sidebar.railOnWindowEdge;
+  const railFirst = sidebar.side === 'left' ? sidebar.railOnWindowEdge : !sidebar.railOnWindowEdge;
 
   return (
     <Sidebar
