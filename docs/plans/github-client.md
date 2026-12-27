@@ -1,0 +1,128 @@
+# Plan + contract: GitHub client (full parity)
+
+Status: slices 1-2 implemented 2026-12-27 (slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; smoke-verified, live verification after API restart); remainder tracked in
+`docs/parity/github.md`. Positive statements only; this file is the contract
+the code is built against.
+
+## Goal
+
+Dockflow contains a complete GitHub client. Every GitHub surface Patrik uses
+— repositories, code, issues, pull requests, reviews, checks, Actions,
+releases, notifications, search, gists, organisations, projects — opens,
+reads, and writes inside the GitHub tab. The external website is an explicit
+user choice only: a context-menu action "Open in browser tab" hands the URL
+to Dockflow's own Browser tab. Nothing navigates to an external browser by
+default, and no row is a bare external link.
+
+## Current state (2026-12-27, before slice 1)
+
+- Auth: `gh` CLI device flow, token encrypted per account, Octokit
+  server-side (`src/server/github.ts`, `src/server/github-auth.ts`); Better
+  Auth OAuth provider token preferred when linked.
+- Reads: viewer, repositories (`per_page: 10` — the truncation bug), issues
+  and PRs for one repo (50, external links). Sidebar + tab share
+  `GitHubBrowser` (compact/comfortable density).
+
+## Contract
+
+### 1. Server (`src/server/github.ts`, tRPC `integrations.*`)
+
+All GitHub traffic is server-side through Octokit with the signed-in user's
+token. The client is frontend only. Inputs are zod-validated; owner/repo
+match GitHub's naming rules; bodies are length-capped; list endpoints are
+paginated with `octokit.paginate` or explicit `page`/`perPage` and report
+`hasMore`. Errors map to tRPC codes with the GitHub status in the message;
+rate-limit responses surface the reset time.
+
+Procedures (slice 1 ✅, later slices in parity checklist):
+
+| Procedure | Shape |
+| --- | --- |
+| `githubViewer` ✅ | login, name, avatar, counts (repos/followers/following) |
+| `githubRepos` ✅ | **all** accessible repos via pagination (affiliation owner/collaborator/organization_member), sort/direction/visibility inputs, rich row fields (description, language, stars, forks, open issues, default branch, pushedAt, topics, archived/fork/template flags, owner avatar) |
+| `githubRepo` ✅ | repo detail + README markdown (null when absent) + license/topics/homepage/counts |
+| `githubRepoContents` ✅ | directory listing or file content (base64 decoded server-side, 512 KiB cap, binary flagged) at optional ref |
+| `githubBranches` ✅ | all branches, protected flag, head sha |
+| `githubCommits` ✅ | paged commits for ref/path, author, message, verification |
+| `githubIssues` ✅ | paged, state filter, labels/assignees/comments count |
+| `githubIssue` ✅ | issue detail + all comments (paginated, capped) |
+| `githubCreateIssue` ✅ | title/body/labels/assignees |
+| `githubComment` ✅ | comment on issue or PR (same endpoint) |
+| `githubUpdateIssue` ✅ | state/title/body |
+| `githubPullRequests` ✅ | paged, state filter, head/base refs, draft |
+| `githubPullRequest` ✅ | PR detail + comments + reviews + changed files (patch capped) + check runs for head sha |
+| `githubCreatePullRequest` ✅ | title/body/head/base/draft |
+| `githubMergePullRequest` ✅ | merge/squash/rebase |
+| `githubActionRuns` ✅ | workflow runs for repo, status/conclusion/branch/event |
+| `githubActionRun` ✅ | run detail + jobs + steps |
+| `githubReleases` ✅ | releases with assets, draft/prerelease flags |
+| `githubNotifications` ✅ | paged notifications, unread/participating filters, subject type/repo/reason |
+| `githubMarkNotificationRead` ✅ / `githubMarkAllNotificationsRead` ✅ | thread / all |
+| `githubSearch` ✅ | repositories + issues/PRs search (GitHub search API) |
+
+Slice 2 procedures: githubSubmitReview/CreatePendingReview/SubmitPendingReview/DeletePendingReview/RequestReviewers/ReviewComments/ReplyReviewComment/ResolveReviewThread; githubGists/Gist/CreateGist/UpdateGist/DeleteGist/StarGist/ForkGist/CommentGist; githubOrgs/Org/CreateTeam/UpdateTeam/DeleteTeam/TeamMembers/AddTeamMember/RemoveTeamMember/TeamRepos/SetTeamRepo/RemoveTeamRepo/OrgMemberRole/RemoveOrgMember; githubDiscussions/Discussion/CreateDiscussion/CommentDiscussion/MarkDiscussionAnswer/UpdateDiscussion (GraphQL); githubSecurityAlerts/DismissSecurityAlert (dependabot/code-scanning/secret-scanning unified, unavailable state). Routes add gists/gist/orgs/org/discussion + repo discussions/security tabs.
+
+Later slices add: reactions, check annotations + re-run, workflow
+dispatch/cancel, release create/edit, stars/watch, forks, projects
+(GraphQL), code search, blame, compare, tags, milestones, labels CRUD,
+branch protection, webhooks, deploy keys, secrets/variables, environments,
+wiki, profile pages, follow, sponsors. Each lands with its parity boxes
+flipped only after verification.
+
+### 2. Client (`src/components/GitHubBrowser.tsx` + `src/components/github/`)
+
+One unified component, two densities (sidebar compact, tab comfortable),
+same state model. Navigation is an in-app route stack:
+
+```ts
+type GitHubRoute =
+  | { kind: 'home' }                                   // repo list + notifications entry
+  | { kind: 'repo'; tab: RepoTab }                     // overview/files/branches/commits/issues/pulls/actions/releases
+  | { kind: 'issue'; number: number }
+  | { kind: 'pull'; number: number }
+  | { kind: 'file'; path: string; ref?: string }
+  | { kind: 'notifications' };
+```
+
+- Repo list: search (name/description/language/topic), sort (updated/
+  pushed/name/stars/forks/issues), filters (visibility, fork/archived,
+  owner/org), count of all repos, virtualised when large.
+- Repo detail tabs: Overview (description, stats, topics, README rendered
+  markdown), Files (tree browsing + file view with syntax/plain rendering),
+  Branches, Commits, Issues, Pull requests, Actions, Releases.
+- Issue/PR detail: body + comments rendered markdown, labels, assignees,
+  state actions (close/reopen), comment composer, PR checks + reviews +
+  changed files with patches, merge controls.
+- Create flows: new issue, new PR (head/base pickers from branches).
+- Notifications: list, unread filter, mark read / mark all, click routes
+  in-app to the issue/PR/repo.
+- Markdown links: `github.com` URLs route in-app when they name a repo/
+  issue/PR/file; other links open in Dockflow's Browser tab. External
+  system-browser navigation happens only from the explicit context-menu
+  action, which itself targets the Browser tab.
+- Context targets: `github-repo`, `github-issue`, `github-pull`,
+  `github-notification` with in-app actions first (Open, Copy name/URL),
+  "Open in browser tab" last.
+- Omnibar: repos + issues/PRs of the selected repo + GitHub search;
+  selecting routes in-app.
+- Toolbar contributions follow the focused route (refresh, new issue/PR,
+  notifications, back).
+- Empty/loading/error states per surface; optimistic comment posting with
+  server reconciliation; query invalidation after mutations.
+
+### 3. Verification
+
+- `scripts/github-smoke.ts`: pagination merge, URL→route parsing, markdown
+  link routing, input validation — pure-logic, no credentials.
+- Headless: signed-out/connect states and, with a test account, panel
+  rendering; live data verified by Patrik's connected account (his token
+  never leaves the server; agents never use his credentials).
+- Parity boxes in `docs/parity/github.md` flip only after the item works
+  end-to-end in the live client.
+
+## Non-goals
+
+- Replacing the local Git tab (Source Control stays the working-copy UI;
+  the context-bus plan joins them: branch PR status, create-PR from branch).
+- GitHub Enterprise Server in slice 1 (hostname becomes a setting when
+  needed; device flow already parameterises hostname).

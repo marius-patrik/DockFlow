@@ -1,0 +1,139 @@
+/**
+ * GitHub URL -> in-app route parsing (contract: docs/plans/github-client.md).
+ * Markdown links, notification subjects and pasted github.com URLs route
+ * inside the GitHub tab; anything unrecognised falls back to Dockflow's
+ * Browser tab, never the external system browser.
+ */
+
+export type GitHubRepoTab =
+  | 'overview'
+  | 'files'
+  | 'branches'
+  | 'commits'
+  | 'issues'
+  | 'pulls'
+  | 'discussions'
+  | 'actions'
+  | 'releases'
+  | 'security';
+
+export type GitHubRoute =
+  | { kind: 'home' }
+  | { kind: 'repo'; repo: string; tab: GitHubRepoTab }
+  | { kind: 'issue'; repo: string; number: number }
+  | { kind: 'pull'; repo: string; number: number }
+  | { kind: 'file'; repo: string; path: string; ref?: string }
+  | { kind: 'notifications' }
+  | { kind: 'gists' }
+  | { kind: 'gist'; id: string }
+  | { kind: 'orgs' }
+  | { kind: 'org'; org: string }
+  | { kind: 'discussion'; repo: string; number: number };
+
+const REPO_TABS: Record<string, GitHubRepoTab> = {
+  '': 'overview',
+  tree: 'files',
+  blob: 'files',
+  branches: 'branches',
+  commits: 'commits',
+  issues: 'issues',
+  pulls: 'pulls',
+  discussions: 'discussions',
+  actions: 'actions',
+  releases: 'releases',
+  security: 'security',
+};
+
+/** Parse a github.com (or api.github.com) URL into an in-app route. */
+export function parseGitHubUrl(raw: string): GitHubRoute | null {
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    return null;
+  }
+  const parts = url.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  if (url.hostname === 'api.github.com') {
+    // /repos/{owner}/{repo}/issues|pulls/{number}
+    if (parts[0] === 'repos' && parts.length >= 3) {
+      const repo = `${parts[1]}/${parts[2]}`;
+      const number = Number(parts[4]);
+      if (parts[3] === 'issues' && Number.isInteger(number) && number > 0)
+        return { kind: 'issue', repo, number };
+      if (parts[3] === 'pulls' && Number.isInteger(number) && number > 0)
+        return { kind: 'pull', repo, number };
+      return { kind: 'repo', repo, tab: 'overview' };
+    }
+    return null;
+  }
+  if (url.hostname === 'gist.github.com') {
+    // /{user}/{id} (or bare /{id}); the id is the last path segment.
+    const id = parts[parts.length - 1];
+    if (id && parts.length >= 2) return { kind: 'gist', id };
+    // Anonymous gists live at gist.github.com/{id}; a lone username is a list.
+    if (id && /^[0-9a-f]{16,}$/i.test(id)) return { kind: 'gist', id };
+    return { kind: 'gists' };
+  }
+  if (url.hostname !== 'github.com' && url.hostname !== 'www.github.com') return null;
+  if (parts.length === 1 && parts[0] === 'notifications') return { kind: 'notifications' };
+  if (parts[0] === 'gists') {
+    // github.com/gists is not a real page, but pasted links use it; a
+    // trailing segment is treated as a gist id.
+    return parts[1] ? { kind: 'gist', id: parts[1] } : { kind: 'gists' };
+  }
+  if (parts[0] === 'orgs' && parts[1]) return { kind: 'org', org: parts[1] };
+  if (parts.length === 1 && parts[0] === 'orgs') return { kind: 'orgs' };
+  if (parts.length < 2) return null;
+  const repo = `${parts[0]}/${parts[1]}`;
+  const section = parts[2] ?? '';
+  const number = Number(parts[3]);
+  if (section === 'issues' && Number.isInteger(number) && number > 0)
+    return { kind: 'issue', repo, number };
+  if (section === 'pull' && Number.isInteger(number) && number > 0)
+    return { kind: 'pull', repo, number };
+  if (section === 'discussions' && Number.isInteger(number) && number > 0)
+    return { kind: 'discussion', repo, number };
+  if (section === 'blob' && parts.length >= 5)
+    return { kind: 'file', repo, ref: parts[3], path: parts.slice(4).join('/') };
+  if (section === 'tree' && parts.length >= 4) return { kind: 'repo', repo, tab: 'files' };
+  const tab = REPO_TABS[section];
+  if (tab) return { kind: 'repo', repo, tab };
+  return { kind: 'repo', repo, tab: 'overview' };
+}
+
+/** Canonical github.com URL for a route (copy / browser-tab handoff). */
+export function gitHubRouteUrl(route: GitHubRoute): string {
+  switch (route.kind) {
+    case 'home':
+      return 'https://github.com';
+    case 'notifications':
+      return 'https://github.com/notifications';
+    case 'gists':
+      return 'https://gist.github.com';
+    case 'gist':
+      return `https://gist.github.com/${route.id}`;
+    case 'orgs':
+      return 'https://github.com/settings/organizations';
+    case 'org':
+      return `https://github.com/orgs/${route.org}`;
+    case 'discussion':
+      return `https://github.com/${route.repo}/discussions/${route.number}`;
+    case 'issue':
+      return `https://github.com/${route.repo}/issues/${route.number}`;
+    case 'pull':
+      return `https://github.com/${route.repo}/pull/${route.number}`;
+    case 'file':
+      return `https://github.com/${route.repo}/blob/${route.ref ?? 'HEAD'}/${route.path}`;
+    case 'repo': {
+      const suffix =
+        route.tab === 'overview'
+          ? ''
+          : route.tab === 'files'
+            ? ''
+            : route.tab === 'pulls'
+              ? '/pulls'
+              : `/${route.tab}`;
+      return `https://github.com/${route.repo}${suffix}`;
+    }
+  }
+}

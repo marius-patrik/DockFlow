@@ -1,42 +1,47 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CircleDot, ExternalLink, Unplug } from 'lucide-react';
-import { useState } from 'react';
-import { siGithub } from 'simple-icons';
-import { Copy, Github, GitPullRequest, Lock, RefreshCw } from '@/components/AnimatedIcon';
+import { cn } from 'cn';
+import { Bell, Building2, Code2, ExternalLink, Home, Unplug } from 'lucide-react';
+import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { Copy, Github } from '@/components/AnimatedIcon';
 import { GitHubConnectDialog } from '@/components/GitHubConnectDialog';
-import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
-import { Tip } from '@/components/Tip';
+import { isUnauthorized, PanelEmpty, SignInRequired } from '@/components/PanelStates';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger,
-} from '@/components/ui/context-menu';
-import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { toast } from '@/components/ui/toast';
 import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
+import { siGithub } from '@/lib/brand-icons';
+import { openBrowserTab } from '@/lib/browser-engine';
 import { writeClipboardText } from '@/lib/clipboard';
+import { useContextActions } from '@/lib/context-target';
 import { BrandIcon } from '@/lib/file-icons';
+import {
+  type GitHubRepoTab,
+  type GitHubRoute,
+  gitHubRouteUrl,
+  parseGitHubUrl,
+} from '@/lib/github-route';
+import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
+import { useAppStore } from '@/store/app-store';
+import { DiscussionDetail } from './github/discussions';
+import { GistDetail, GistList } from './github/gists';
+import { OrgDetail, OrgList } from './github/orgs';
+import { RepoDetail } from './github/repo-detail';
+import { RepoList } from './github/repo-list';
+import { FileDetail, IssueDetail, Notifications, PullDetail } from './github/thread-detail';
 
-export type GitHubTab = 'issues' | 'pulls';
+export type GitHubTab = GitHubRepoTab;
 
 /**
- * Unified GitHub browser: ONE component behind the GitHub tab
- * (density="comfortable": repository column + issues/PRs) and the
- * sidebar GitHub view (density="compact": stacked repository list, then
- * issues/PRs with a segmented switch, since the sidebar has no toolbar).
- * Repository/issue/PR rows, connect/disconnect and empty states are
- * shared; selection + tab are controlled by the caller (the tab's
- * toolbar/omnibar drive the same state).
+ * Unified GitHub client: ONE component behind the GitHub tab
+ * (density="comfortable": repository column + detail) and the sidebar
+ * GitHub view (density="compact": stacked). Everything opens in-app —
+ * repositories, files, issues, PRs, actions, releases, notifications.
+ * The external website is reachable only through the explicit
+ * "Open in browser tab" context action, which targets Dockflow's own
+ * Browser tab (contract: docs/plans/github-client.md).
  */
 export function GitHubBrowser({
   density = 'comfortable',
@@ -59,14 +64,17 @@ export function GitHubBrowser({
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const [connectOpen, setConnectOpen] = useState(false);
+  const [route, setRoute] = useState<GitHubRoute>(() =>
+    selectedRepo ? { kind: 'repo', repo: selectedRepo, tab } : { kind: 'home' },
+  );
+  const routeRef = useRef(route);
+  routeRef.current = route;
 
   const status = useQuery({
     ...trpc.integrations.status.queryOptions(),
     enabled: Boolean(session),
   });
   const oauthLinked = status.data?.some((account) => account.providerId === 'github') ?? false;
-  // GitHub CLI device-flow connection (no OAuth app needed); the server
-  // falls back to its stored token when no provider token exists.
   const githubAuth = useQuery({
     ...trpc.githubAuth.me.queryOptions(),
     enabled: Boolean(session),
@@ -86,27 +94,150 @@ export function GitHubBrowser({
     }),
   );
 
-  const repos = useQuery({
-    ...trpc.integrations.githubRepos.queryOptions(),
-    enabled: Boolean(session) && linked,
-  });
-  const [owner, repo] = selectedRepo?.split('/') ?? [];
-  const issues = useQuery({
-    ...trpc.integrations.githubIssues.queryOptions({ owner: owner ?? '', repo: repo ?? '' }),
-    enabled: Boolean(session) && linked && Boolean(owner && repo),
-  });
-  const pullRequests = useQuery({
-    ...trpc.integrations.githubPullRequests.queryOptions({
-      owner: owner ?? '',
-      repo: repo ?? '',
-    }),
-    enabled: Boolean(session) && linked && Boolean(owner && repo),
+  const navigate = useCallback(
+    (next: GitHubRoute) => {
+      setRoute(next);
+      if (next.kind === 'repo') {
+        onSelectRepo(next.repo);
+        onTabChange(next.tab);
+      } else if (
+        next.kind === 'issue' ||
+        next.kind === 'pull' ||
+        next.kind === 'file' ||
+        next.kind === 'discussion'
+      ) {
+        onSelectRepo(next.repo);
+      }
+    },
+    [onSelectRepo, onTabChange],
+  );
+
+  // Omnibar/toolbar deep links arrive as route events.
+  useEffect(() => {
+    const listener = (event: Event) => {
+      const detail = (event as CustomEvent<GitHubRoute>).detail;
+      if (detail) navigate(detail);
+    };
+    window.addEventListener('dockflow:github-route', listener);
+    return () => window.removeEventListener('dockflow:github-route', listener);
+  }, [navigate]);
+
+  // Repo selector drives selection: the active repo's GitHub identity,
+  // or an explicit open-in-app request for an uncloned repo. Each
+  // distinct target applies once, so manual selection afterwards sticks.
+  const activeRepoFullName = useAppStore((state) => state.activeRepo.fullName);
+  const githubRepoRequest = useAppStore((state) => state.githubRepoRequest);
+  const appliedRepoTarget = useRef<string | null>(null);
+  useEffect(() => {
+    const target = githubRepoRequest
+      ? `request:${githubRepoRequest.nonce}:${githubRepoRequest.fullName}`
+      : activeRepoFullName
+        ? `active:${activeRepoFullName}`
+        : null;
+    if (!target || appliedRepoTarget.current === target) return;
+    appliedRepoTarget.current = target;
+    const fullName = githubRepoRequest?.fullName ?? activeRepoFullName;
+    if (fullName && fullName !== selectedRepo) onSelectRepo(fullName);
+  }, [activeRepoFullName, githubRepoRequest, onSelectRepo, selectedRepo]);
+
+  // External selection (omnibar/toolbar/sidebar) drives the route.
+  useEffect(() => {
+    const current = routeRef.current;
+    if (!selectedRepo) return;
+    const currentRepo = 'repo' in current ? current.repo : null;
+    if (currentRepo !== selectedRepo) {
+      setRoute({ kind: 'repo', repo: selectedRepo, tab });
+    } else if (current.kind === 'repo' && current.tab !== tab) {
+      setRoute({ ...current, tab });
+    }
+  }, [selectedRepo, tab]);
+
+  useToolbarContributions('github', {
+    menus: {
+      panel: {
+        label: 'GitHub',
+        items: [
+          {
+            id: 'github.notifications',
+            label: 'Notifications',
+            icon: Bell,
+            disabled: !linked,
+            onSelect: () => navigate({ kind: 'notifications' }),
+          },
+          {
+            id: 'github.gists',
+            label: 'Gists',
+            icon: Code2,
+            disabled: !linked,
+            onSelect: () => navigate({ kind: 'gists' }),
+          },
+          {
+            id: 'github.orgs',
+            label: 'Organizations',
+            icon: Building2,
+            disabled: !linked,
+            onSelect: () => navigate({ kind: 'orgs' }),
+          },
+          {
+            id: 'github.disconnect',
+            label: 'Disconnect GitHub',
+            icon: Unplug,
+            destructive: true,
+            separatorBefore: true,
+            disabled: !ghConnected || disconnect.isPending,
+            onSelect: () => disconnect.mutate(),
+          },
+        ],
+      },
+    },
   });
 
-  const refresh = () => {
-    void repos.refetch();
-    void issues.refetch();
-    void pullRequests.refetch();
+  useContextActions(['github-repo', 'github-issue', 'github-pull'], (target) => {
+    const repo = target.payload['full-name'] ?? target.payload.repo;
+    if (!repo) return null;
+    const number = Number(target.payload.number);
+    const routeForTarget: GitHubRoute =
+      target.type === 'github-issue' && number > 0
+        ? { kind: 'issue', repo, number }
+        : target.type === 'github-pull' && number > 0
+          ? { kind: 'pull', repo, number }
+          : { kind: 'repo', repo, tab: 'overview' };
+    const url = gitHubRouteUrl(routeForTarget);
+    return [
+      {
+        id: 'github.open',
+        label: 'Open',
+        onSelect: () => {
+          navigate(routeForTarget);
+          onOpenPanel?.();
+        },
+      },
+      {
+        id: 'github.copy-url',
+        label: 'Copy GitHub URL',
+        icon: Copy,
+        onSelect: () => void writeClipboardText(url, { source: 'GitHub' }),
+      },
+      {
+        id: 'github.open-browser-tab',
+        label: 'Open in browser tab',
+        icon: ExternalLink,
+        separatorBefore: true,
+        onSelect: () => openBrowserTab({ url, title: target.payload.label ?? repo }),
+      },
+    ];
+  });
+
+  // Markdown/README links: github.com routes in-app, everything else
+  // opens in Dockflow's Browser tab. Never the external system browser.
+  const interceptLinks = (event: MouseEvent) => {
+    const anchor = (event.target as HTMLElement).closest('a');
+    const href = anchor?.getAttribute('href');
+    if (!href || href.startsWith('#')) return;
+    event.preventDefault();
+    const parsed = parseGitHubUrl(href);
+    if (parsed) navigate(parsed);
+    else if (/^https?:\/\//i.test(href)) openBrowserTab({ url: href });
   };
 
   if (!session || isUnauthorized(status.error)) {
@@ -131,8 +262,8 @@ export function GitHubBrowser({
         {compact ? (
           <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 px-2 py-2">
             <p className="text-xs text-muted-foreground">
-              GitHub not connected. Connect with a one-time device code to see repositories, issues
-              and pull requests here.
+              GitHub not connected. Connect with a one-time device code to browse repositories,
+              issues, pull requests and notifications here.
             </p>
             <Button
               size="sm"
@@ -147,7 +278,7 @@ export function GitHubBrowser({
           <PanelEmpty
             icon={<BrandIcon icon={siGithub} className="size-6" />}
             title="GitHub not connected"
-            description="Connect with a one-time device code (no OAuth app needed), or link GitHub from the account menu. Your repositories, issues and pull requests will show up here."
+            description="Connect with a one-time device code (no OAuth app needed), or link GitHub from the account menu. Repositories, code, issues, pull requests, actions, releases and notifications all open here, in-app."
           >
             <Button onClick={() => setConnectOpen(true)}>
               <BrandIcon icon={siGithub} className="size-4" />
@@ -160,313 +291,122 @@ export function GitHubBrowser({
     );
   }
 
-  const repoList = (
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5 p-1">
-      {repos.isPending ? (
+  const identity = (
+    <div
+      className={cn(
+        'flex w-full min-w-0 shrink-0 flex-wrap items-center gap-2 text-xs',
+        compact ? 'px-2 pt-2' : 'border-b px-3 py-1.5',
+      )}
+    >
+      {ghConnected ? (
         <>
-          <Skeleton className="h-4 w-3/4" />
-          <Skeleton className="h-4 w-1/2" />
-          <Skeleton className="h-4 w-2/3" />
+          <Avatar className="size-5 rounded-md">
+            {githubAuth.data?.avatarUrl ? (
+              <AvatarImage src={githubAuth.data.avatarUrl} alt="" />
+            ) : null}
+            <AvatarFallback className="rounded-md text-[9px]">
+              {githubAuth.data?.login?.slice(0, 2).toUpperCase() ?? 'GH'}
+            </AvatarFallback>
+          </Avatar>
+          <span className="min-w-0 truncate font-medium">@{githubAuth.data?.login}</span>
+          {!compact ? <span className="text-muted-foreground">via GitHub CLI</span> : null}
         </>
-      ) : repos.isError ? (
-        <PanelError title="Could not load repositories" error={repos.error} />
-      ) : repos.data.length === 0 ? (
-        <p className="px-1.5 py-1 text-xs text-muted-foreground">No repositories.</p>
       ) : (
-        repos.data.map((item) => {
-          const active = selectedRepo === item.fullName;
-          return (
-            <ContextMenu key={item.fullName}>
-              <ContextMenuTrigger
-                render={
-                  <button
-                    type="button"
-                    data-highlight-active={active || undefined}
-                    onClick={() => onSelectRepo(item.fullName)}
-                    className={cn(
-                      'flex w-full min-w-0 items-center gap-1.5 rounded-md px-1.5 text-left hover:bg-accent',
-                      compact ? 'py-1 text-[13px]' : 'py-1.5 text-sm',
-                      active && 'bg-accent text-accent-foreground',
-                    )}
-                  >
-                    {item.private ? (
-                      <Lock className="size-3.5 shrink-0 text-muted-foreground" />
-                    ) : (
-                      <Github className="size-3.5 shrink-0 text-muted-foreground" />
-                    )}
-                    <span className="min-w-0 truncate">{item.fullName}</span>
-                    {item.private ? (
-                      <Badge variant="outline" className="ml-auto shrink-0 px-1 text-[10px]">
-                        private
-                      </Badge>
-                    ) : null}
-                  </button>
-                }
-              />
-              <ContextMenuContent>
-                <ContextMenuItem onClick={() => onSelectRepo(item.fullName)}>
-                  Show issues &amp; pull requests
-                </ContextMenuItem>
-                {onOpenPanel ? (
-                  <ContextMenuItem
-                    onClick={() => {
-                      onSelectRepo(item.fullName);
-                      onOpenPanel();
-                    }}
-                  >
-                    Open in GitHub tab
-                  </ContextMenuItem>
-                ) : null}
-                <ContextMenuSeparator />
-                <ContextMenuItem
-                  onClick={() =>
-                    window.open(`https://github.com/${item.fullName}`, '_blank', 'noreferrer')
-                  }
-                >
-                  <ExternalLink /> Open on GitHub
-                </ContextMenuItem>
-                <ContextMenuItem
-                  onClick={() => void writeClipboardText(item.fullName, { source: 'Repository' })}
-                >
-                  <Copy /> Copy repository name
-                </ContextMenuItem>
-              </ContextMenuContent>
-            </ContextMenu>
-          );
-        })
+        <span className="font-medium">GitHub</span>
       )}
-    </div>
-  );
-
-  const issueList = (
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5 p-1">
-      {issues.isPending ? (
-        <Skeleton className="h-16 w-full" />
-      ) : issues.isError ? (
-        <PanelError title="Could not load issues" error={issues.error} />
-      ) : issues.data.length === 0 ? (
-        <p className="px-1.5 py-1 text-xs text-muted-foreground">No open issues.</p>
-      ) : (
-        issues.data.map((issue) => (
-          <a
-            key={issue.id}
-            href={issue.url}
-            target="_blank"
-            rel="noreferrer"
-            className={cn(
-              'flex min-w-0 items-start gap-2 rounded-md px-1.5 hover:bg-accent',
-              compact ? 'py-1' : 'py-2',
-            )}
-          >
-            <CircleDot className="mt-0.5 size-4 shrink-0 text-green-500" />
-            <span className="min-w-0 flex-1">
-              <span className={cn('block truncate', compact ? 'text-[13px]' : 'text-sm')}>
-                {issue.title}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                #{issue.number} · {issue.author} · {new Date(issue.updatedAt).toLocaleDateString()}
-              </span>
-            </span>
-            {!compact ? <Badge variant="outline">{issue.state}</Badge> : null}
-            <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
-          </a>
-        ))
-      )}
-    </div>
-  );
-
-  const pullList = (
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-0.5 p-1">
-      {pullRequests.isPending ? (
-        <Skeleton className="h-16 w-full" />
-      ) : pullRequests.isError ? (
-        <PanelError title="Could not load pull requests" error={pullRequests.error} />
-      ) : pullRequests.data.length === 0 ? (
-        <p className="px-1.5 py-1 text-xs text-muted-foreground">No open pull requests.</p>
-      ) : (
-        pullRequests.data.map((pr) => (
-          <a
-            key={pr.id}
-            href={pr.url}
-            target="_blank"
-            rel="noreferrer"
-            className={cn(
-              'flex min-w-0 items-start gap-2 rounded-md px-1.5 hover:bg-accent',
-              compact ? 'py-1' : 'py-2',
-            )}
-          >
-            <GitPullRequest className="mt-0.5 size-4 shrink-0 text-purple-400" />
-            <span className="min-w-0 flex-1">
-              <span className={cn('block truncate', compact ? 'text-[13px]' : 'text-sm')}>
-                {pr.title}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                #{pr.number} · {pr.author} · {new Date(pr.updatedAt).toLocaleDateString()}
-              </span>
-            </span>
-            {pr.draft ? <Badge variant="secondary">draft</Badge> : null}
-            {!compact ? <Badge variant="outline">{pr.state}</Badge> : null}
-            <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
-          </a>
-        ))
-      )}
-    </div>
-  );
-
-  const identity = ghConnected ? (
-    <div
-      className={cn(
-        'flex w-full min-w-0 shrink-0 items-center gap-2 text-xs',
-        compact ? 'px-1.5 pt-1' : 'border-b px-3 py-1.5',
-      )}
-    >
-      <Avatar className="size-5 rounded-md">
-        {githubAuth.data?.avatarUrl ? <AvatarImage src={githubAuth.data.avatarUrl} alt="" /> : null}
-        <AvatarFallback className="rounded-md text-[9px]">
-          {githubAuth.data?.login?.slice(0, 2).toUpperCase() ?? 'GH'}
-        </AvatarFallback>
-      </Avatar>
-      <span className="min-w-0 truncate font-medium">@{githubAuth.data?.login}</span>
-      {!compact ? <span className="text-muted-foreground">via GitHub CLI</span> : null}
-      <Tip content="Refresh GitHub data">
+      <span className="ml-auto flex shrink-0 items-center gap-1">
         <Button
-          size="icon"
-          variant="ghost"
-          className="ml-auto size-6 shrink-0"
-          aria-label="Refresh GitHub data"
-          onClick={refresh}
-        >
-          <RefreshCw className="size-3.5" />
-        </Button>
-      </Tip>
-      {compact ? (
-        <Tip content="Disconnect GitHub">
-          <Button
-            size="icon"
-            variant="ghost"
-            className="size-6 shrink-0 text-muted-foreground"
-            aria-label="Disconnect GitHub"
-            disabled={disconnect.isPending}
-            onClick={() => disconnect.mutate()}
-          >
-            <Unplug className="size-3.5" />
-          </Button>
-        </Tip>
-      ) : (
-        <Button
-          variant="ghost"
           size="sm"
-          className="h-6 px-2 text-xs text-muted-foreground"
-          disabled={disconnect.isPending}
-          onClick={() => disconnect.mutate()}
-        >
-          <Unplug className="size-3.5" />
-          Disconnect
-        </Button>
-      )}
-    </div>
-  ) : (
-    <div
-      className={cn(
-        'flex w-full min-w-0 shrink-0 items-center text-xs',
-        compact ? 'px-1.5 pt-1' : 'px-3 py-1.5',
-      )}
-    >
-      <Tip content="Refresh GitHub data">
-        <Button
-          size="icon"
           variant="ghost"
-          className="ml-auto size-6 shrink-0"
-          aria-label="Refresh GitHub data"
-          onClick={refresh}
+          className="h-7 px-1.5"
+          onClick={() => navigate({ kind: 'home' })}
         >
-          <RefreshCw className="size-3.5" />
+          <Home className="size-3.5" /> Repositories
         </Button>
-      </Tip>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5"
+          onClick={() => navigate({ kind: 'notifications' })}
+        >
+          <Bell className="size-3.5" /> Notifications
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5"
+          onClick={() => navigate({ kind: 'gists' })}
+        >
+          <Code2 className="size-3.5" /> Gists
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5"
+          onClick={() => navigate({ kind: 'orgs' })}
+        >
+          <Building2 className="size-3.5" /> Orgs
+        </Button>
+        {compact && onOpenPanel ? (
+          <Button size="sm" variant="ghost" className="h-7 px-1.5" onClick={onOpenPanel}>
+            Open tab
+          </Button>
+        ) : null}
+      </span>
     </div>
   );
+
+  const detail =
+    route.kind === 'notifications' ? (
+      <Notifications navigate={navigate} />
+    ) : route.kind === 'gists' ? (
+      <GistList navigate={navigate} />
+    ) : route.kind === 'gist' ? (
+      <GistDetail id={route.id} navigate={navigate} />
+    ) : route.kind === 'orgs' ? (
+      <OrgList navigate={navigate} />
+    ) : route.kind === 'org' ? (
+      <OrgDetail org={route.org} navigate={navigate} />
+    ) : route.kind === 'discussion' ? (
+      <DiscussionDetail fullName={route.repo} number={route.number} navigate={navigate} />
+    ) : route.kind === 'issue' ? (
+      <IssueDetail fullName={route.repo} number={route.number} navigate={navigate} />
+    ) : route.kind === 'pull' ? (
+      <PullDetail fullName={route.repo} number={route.number} navigate={navigate} />
+    ) : route.kind === 'file' ? (
+      <FileDetail fullName={route.repo} path={route.path} refName={route.ref} navigate={navigate} />
+    ) : route.kind === 'repo' ? (
+      <RepoDetail fullName={route.repo} tab={route.tab} navigate={navigate} />
+    ) : null;
 
   if (compact) {
     return (
-      <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
+      <div className="flex h-full min-h-0 w-full min-w-0 flex-col" onClickCapture={interceptLinks}>
         {identity}
-        <ScrollArea className="min-h-0 min-w-0 flex-1">
-          <p className="px-2.5 pt-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-            Repositories
-          </p>
-          {repoList}
-          {selectedRepo ? (
-            <>
-              <div className="flex min-w-0 items-center gap-1 px-2 pt-2">
-                {(
-                  [
-                    ['issues', 'Issues'],
-                    ['pulls', 'Pull requests'],
-                  ] as Array<[GitHubTab, string]>
-                ).map(([value, label]) => (
-                  <button
-                    key={value}
-                    type="button"
-                    data-highlight-active={tab === value || undefined}
-                    aria-pressed={tab === value}
-                    onClick={() => onTabChange(value)}
-                    className={cn(
-                      'shrink-0 rounded-md px-2 py-1 text-xs hover:bg-accent',
-                      tab === value
-                        ? 'bg-accent font-medium text-accent-foreground'
-                        : 'text-muted-foreground',
-                    )}
-                  >
-                    {label}
-                  </button>
-                ))}
-                <span className="ml-auto min-w-0 truncate text-[11px] text-muted-foreground">
-                  {selectedRepo}
-                </span>
-              </div>
-              {tab === 'issues' ? issueList : pullList}
-            </>
-          ) : (
-            <p className="px-2.5 py-1 text-xs text-muted-foreground">
-              Pick a repository to see its issues and pull requests.
-            </p>
-          )}
-        </ScrollArea>
+        {route.kind === 'home' ? (
+          <RepoList compact selectedRepo={selectedRepo} navigate={navigate} />
+        ) : (
+          detail
+        )}
         <GitHubConnectDialog open={connectOpen} onOpenChange={setConnectOpen} />
       </div>
     );
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
+    <div className="flex h-full min-h-0 w-full min-w-0 flex-col" onClickCapture={interceptLinks}>
       {identity}
       <div className="flex min-h-0 min-w-0 flex-1">
-        <div className="flex w-64 shrink-0 flex-col border-r border-border">
-          <p className="px-2.5 pt-2 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-            Repositories
-          </p>
-          <ScrollArea className="min-h-0 min-w-0 flex-1">{repoList}</ScrollArea>
+        <div className="flex w-80 shrink-0 flex-col border-r border-border">
+          <RepoList compact={false} selectedRepo={selectedRepo} navigate={navigate} />
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
-          {!selectedRepo ? (
+          {detail ?? (
             <PanelEmpty
-              icon={<CircleDot />}
+              icon={<Github className="size-6" />}
               title="Select a repository"
-              description="Pick a repository on the left, or from the GitHub menu in the toolbar."
+              description="Every repository you can access is listed on the left. Open one for its code, issues, pull requests, actions and releases — all in-app."
             />
-          ) : (
-            <Tabs
-              value={tab}
-              onValueChange={(value) => onTabChange(value as GitHubTab)}
-              className="flex min-h-0 flex-1 flex-col"
-            >
-              <TabsContent value="issues" className="min-h-0 flex-1">
-                <ScrollArea className="h-full min-w-0">{issueList}</ScrollArea>
-              </TabsContent>
-              <TabsContent value="pulls" className="min-h-0 flex-1">
-                <ScrollArea className="h-full min-w-0">{pullList}</ScrollArea>
-              </TabsContent>
-            </Tabs>
           )}
         </div>
       </div>

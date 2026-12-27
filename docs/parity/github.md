@@ -1,0 +1,238 @@
+# GitHub — Full Client Parity Checklist
+
+> **Parity = every box below checked + verified.** Each item works
+> end-to-end in the live client, in-app. Nothing opens an external website
+> by default; "Open in browser tab" is an explicit context-menu choice that
+> targets Dockflow's own Browser tab.
+>
+> Contract: `docs/plans/github-client.md`. Flip boxes in the same change
+> that lands + verifies the item, with verification method/date.
+> All processing is server-side (Octokit + device-flow token); the client
+> is frontend only.
+
+## 1. Account / connection
+
+- [x] Connect via `gh` device flow, no OAuth app — verified 2026-12-27 (Patrik)
+- [x] Disconnect (local token removal)
+- [x] Viewer identity (login, avatar) in panel + status bar
+- [ ] Viewer profile page (bio, company, location, links, pinned repos)
+- [ ] Contribution graph / activity feed
+- [ ] Followers / following lists, follow/unfollow
+- [ ] Starred repositories list
+- [ ] Watching / subscriptions list, watch/unwatch repo
+- [ ] Sponsors: sponsoring list, sponsor button state
+- [ ] SSH keys, GPG keys management
+- [ ] Personal access tokens (list/create/revoke where API allows)
+- [ ] Sessions / security log
+- [ ] Email addresses management
+- [ ] Blocked users
+- [ ] Rate-limit status display (remaining, reset)
+- [ ] GitHub Enterprise hostname setting
+
+## 2. Repository list / discovery
+
+- [x] **All** accessible repos (pagination; owner+collaborator+org) — slice 1
+- [x] Search by name/description/language/topic — slice 1
+- [x] Sort: updated/pushed/name/stars/forks/open issues — slice 1
+- [x] Filter: visibility, fork, archived, owner/org — slice 1
+- [x] Rich rows: description, language, stars, forks, issues, private/fork/archived badges — slice 1
+- [ ] Create repository (name, description, visibility, init options, template, .gitignore/license)
+- [ ] Import repository
+- [ ] Fork repository (into account/org, branch selection)
+- [ ] Star/unstar from list and detail
+- [ ] Pin/unpin repositories
+- [ ] Transfer repository
+- [ ] Archive/unarchive, delete repository (typed confirmation)
+- [ ] Rename, change visibility, default branch setting
+- [ ] Topics edit
+- [ ] Social preview image
+- [ ] Explore/trending, marketplace, topics browse
+
+## 3. Repository home / code browsing
+
+- [x] Overview: description, homepage, topics, license, counts, default branch — slice 1
+- [x] README rendered markdown (relative links/images resolved) — slice 1 (links route in-app/browser tab)
+- [x] File tree browsing at any ref/path — slice 1
+- [x] File view (text rendering, size, download) — slice 1
+- [ ] Syntax highlighting in file view (Monaco read-only)
+- [ ] Line numbers, line permalinks, blame view
+- [ ] Raw view, copy raw, copy permalink
+- [ ] Edit file in-app (commit dialog), create file, delete file, rename/move
+- [ ] Upload files (drag-drop, commit)
+- [ ] Image/media preview, CSV/TSV table preview, PDF preview, notebook (.ipynb) preview
+- [ ] GeoJSON/3D (STL) preview
+- [ ] Code search within repo (and global code search)
+- [ ] Symbol navigation / definitions (where API provides)
+- [ ] Latest commit banner, contributors, languages bar, releases/packages sidebar
+- [ ] About sidebar edit, environments, deployments list
+- [ ] Clone URLs (HTTPS/SSH/CLI) with copy; open in local Git tab (clone to workspace)
+- [ ] Download ZIP/tarball of ref
+- [ ] Insights: pulse, contributors, traffic, commits, code frequency, dependency graph, network, forks
+- [ ] Community standards checklist, licence detection
+
+## 4. Branches / tags / commits
+
+- [x] Branch list (protected flag, head sha) — slice 1
+- [ ] Create/delete branch, rename branch
+- [ ] Branch protection rules view/edit
+- [ ] Compare branches/commits (ahead/behind, diff)
+- [x] Commit list for ref/path (paged) — slice 1
+- [ ] Commit detail (message, author/committer, parents, diff, checks, comments)
+- [ ] Commit comments create/reply, reactions
+- [ ] Verified signature badges
+- [ ] Tags list, create/delete tag
+- [ ] Revert commit (creates PR), cherry-pick guidance
+
+## 5. Issues
+
+- [x] Issue list (paged, state filter, labels, assignees, comment counts) — slice 1
+- [ ] Issue filters: label/assignee/author/mentioned/milestone/search syntax
+- [x] Issue detail: body + comments rendered markdown — slice 1
+- [x] Create issue (title/body) — slice 1
+- [ ] Issue templates / forms support
+- [x] Comment on issue — slice 1
+- [ ] Edit/delete own comments, edit issue title/body
+- [x] Close/reopen issue — slice 1
+- [ ] Close as completed/not planned, reopen reasons
+- [ ] Labels: apply/remove, create/edit/delete labels
+- [ ] Assignees: assign/unassign (incl. Copilot)
+- [ ] Milestones: assign, create/edit/close, progress
+- [ ] Projects: add to project, field values
+- [ ] Issue types, sub-issues, dependencies (blocked by/blocking)
+- [ ] Pin/unpin issue, lock/unlock conversation, transfer issue
+- [ ] Reactions on issue/comments
+- [ ] Timeline events (labelled, referenced, cross-referenced, renamed…)
+- [ ] Linked PRs / development branch creation
+- [ ] Convert issue to discussion
+- [ ] Saved replies
+
+## 6. Pull requests
+
+- [x] PR list (paged, state filter, draft, head/base) — slice 1
+- [ ] PR filters: author/assignee/reviewer/label/search syntax
+- [x] PR detail: body + comments — slice 1
+- [x] Create PR (title/body/head/base/draft) — slice 1
+- [ ] PR templates
+- [x] Comment on PR — slice 1
+- [ ] Edit PR title/body, close/reopen, convert to draft / ready for review
+- [x] Changed files list with patches — slice 1
+- [ ] Full diff view (split/unified, whitespace toggle, file tree, viewed checkboxes)
+- [x] Inline review comments (create via pending review/reply) — slice 2 (resolve/suggestions pending)
+- [x] Reviews list (state, author) — slice 1
+- [x] Submit review: comment/approve/request changes, pending review batching — slice 2
+- [x] Request reviewers (users/teams), re-request — slice 2 (Copilot pending)
+- [x] Checks list for head sha (status/conclusion) — slice 1
+- [ ] Check detail: annotations, output, re-run
+- [ ] Mergeability, conflicts guidance, update branch (merge/rebase)
+- [x] Merge: merge commit/squash/rebase, commit message edit — slice 1
+- [ ] Auto-merge enable/disable, merge queue
+- [ ] Delete head branch after merge, restore branch
+- [ ] Labels/assignees/milestone/projects on PR
+- [ ] Linked issues (closing keywords), timeline events
+- [ ] Reactions, lock conversation
+- [ ] CODEOWNERS display, required reviewers state
+
+## 7. Actions / CI
+
+- [x] Workflow runs list (status/conclusion/branch/event/actor) — slice 1
+- [x] Run detail: jobs + steps with status/duration — slice 1
+- [ ] Job logs view/download, log search, annotations
+- [ ] Re-run all/failed jobs, cancel run, delete run
+- [ ] Workflow list, enable/disable workflow
+- [ ] Manual dispatch (workflow_dispatch inputs)
+- [ ] Artifacts list/download/delete
+- [ ] Caches list/delete, usage
+- [ ] Runners (self-hosted) list/status
+- [ ] Secrets & variables (repo/env/org): list/create/update/delete
+- [ ] Environments + protection rules, deployment approvals
+- [ ] Workflow file view/edit, starter workflows
+- [ ] Usage/billing minutes
+
+## 8. Releases / packages
+
+- [x] Release list (tag, name, draft/prerelease, assets) — slice 1
+- [ ] Release detail rendered notes, asset download
+- [ ] Create/edit/delete release, generate notes, draft publish
+- [ ] Compare tags from release
+- [ ] Packages list (container/npm/etc.), versions, delete
+
+## 9. Notifications
+
+- [x] Notification list (unread/participating filters, reason, subject) — slice 1
+- [x] Click routes in-app to issue/PR/repo — slice 1
+- [x] Mark thread read, mark all read — slice 1
+- [ ] Mark done, save, unsubscribe thread
+- [ ] Notification settings (watching, participating, custom)
+- [ ] Unread badge in shell (pinned app/status bar), polling/refresh
+- [ ] Group by repo/date, search notifications
+
+## 10. Search
+
+- [x] Repository + issue/PR search (search API) — slice 1 (server; omnibar)
+- [ ] Global search UI with type tabs (code/repos/issues/PRs/users/orgs/commits/discussions)
+- [ ] Search syntax help, qualifiers, saved searches
+- [ ] Code search results with path/repo context, jump to file/line
+
+## 11. Gists
+
+- [x] Gist list (own/starred), search — slice 2
+- [x] Gist detail (files rendered, comments) — slice 2
+- [x] Create/edit/delete gist, public/secret, star/fork gist — slice 2
+- [x] Gist revisions, embed copy — slice 2
+
+## 12. Organisations / teams
+
+- [x] Org list, org profile (repos, people, teams) — slice 2
+- [x] Members, invitations, roles — slice 2
+- [x] Teams: list/create/edit, members, repo permissions, nested teams — slice 2
+- [x] Outside collaborators — slice 2
+- [ ] Org settings: profile, privileges, Actions, secrets, audit log
+- [ ] SAML/SSO state display
+
+## 13. Projects
+
+- [ ] Project list (user/org/repo), project detail (board/table/roadmap views)
+- [ ] Create/edit/delete project, fields, views, workflows
+- [ ] Add/remove items (issues/PRs/drafts), edit field values, archive items
+
+## 14. Discussions / wiki
+
+- [x] Discussion categories + list, detail, comments/replies, mark answer — slice 2
+- [x] Create/edit discussion — slice 2 (polls/reactions/labels pending)
+- [ ] Wiki pages list/view/edit/history
+
+## 15. Security / quality
+
+- [x] Dependabot alerts list/detail, dismiss — slice 2 (create PR pending)
+- [x] Code scanning alerts, secret scanning alerts — slice 2
+- [ ] Security policy, advisories (create/publish)
+- [ ] Dependency graph + Dependabot config, dependency review on PRs
+- [ ] CodeQL setup state
+- [ ] Secret scanning push protection bypass requests
+
+## 16. Repository settings / admin
+
+- [ ] General settings (features toggles: issues/projects/wiki/discussions)
+- [ ] Collaborators & teams access, pending invitations
+- [ ] Branches/rulesets CRUD
+- [ ] Webhooks CRUD + deliveries/redelivery
+- [ ] Deploy keys CRUD
+- [ ] Actions permissions, secrets/variables (see §7)
+- [ ] Pages settings + deployment status
+- [ ] Codespaces settings, Copilot settings
+- [ ] Moderation: interaction limits, blocked users
+- [ ] Danger zone: transfer/archive/delete (see §2)
+
+## 17. Shell integration (Dockflow)
+
+- [x] Everything in-app; external open only via explicit "Open in browser tab" — slice 1
+- [x] Context targets: repo/issue/PR/notification — slice 1 (repo pre-existing)
+- [x] Omnibar search routes in-app — slice 1
+- [ ] Toolbar follows focused route (new issue/PR, notifications, refresh)
+- [ ] Keybindings: back/forward navigation, new issue, notifications
+- [ ] Deep links: github.com URLs pasted/opened route into GitHub tab
+- [ ] Send issue/PR/repo to Chat/Percy/ACP (context bus)
+- [ ] Source Control integration: branch PR status, create PR from branch, checks
+- [ ] Clone repo into workspace from GitHub tab
+- [ ] Persist last route/repo per account
+- [ ] i18n EN/CS/SK for all GitHub strings
