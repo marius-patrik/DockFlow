@@ -43,6 +43,13 @@ import {
   sortPlaylistRows,
 } from '../src/lib/video-playlist';
 import {
+  analyzeCadence,
+  classifyPageUrl,
+  parseDidlLite,
+  parseSapAnnouncement,
+  selectQualityVariant,
+} from '../src/lib/video-streaming';
+import {
   decodeSubtitleBytes,
   parseSubtitleText,
   rankAutoLoadCandidates,
@@ -65,6 +72,7 @@ import { extractDiscTitle, inspectDisc, startCapture } from '../src/server/video
 import { sha256File, thumbnailFor } from '../src/server/video-metadata';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 import { resolveOpenTarget } from '../src/server/video-open';
+import { digestProbeUrl } from '../src/server/video-streaming';
 
 let failures = 0;
 function check(name: string, condition: boolean) {
@@ -1174,6 +1182,106 @@ check(
     'checksum' in videoRouter._def.procedures &&
     'libraryExport' in videoRouter._def.procedures &&
     'libraryRebuild' in videoRouter._def.procedures,
+);
+
+// Slice 15: streaming remainder + frame handling. Real interlaced
+// encode for cadence detection, loopback digest-auth + UPnP servers.
+const interlacedPath = path.join(dir, 'interlaced.mkv');
+Bun.spawnSync(
+  [
+    'ffmpeg',
+    '-y',
+    '-hide_banner',
+    '-loglevel',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'testsrc2=size=320x240:rate=50:duration=1',
+    '-vf',
+    'tinterlace=mode=interleave_top',
+    '-r',
+    '25',
+    '-c:v',
+    'libx264',
+    '-flags',
+    '+ilme+ildct',
+    '-x264opts',
+    'tff=1',
+    interlacedPath,
+  ],
+  { stdout: 'ignore', stderr: 'pipe' },
+);
+const interlacedProbe = await probeFile(interlacedPath);
+const cadence = analyzeCadence({
+  fieldOrder: null,
+  avgFps: interlacedProbe.streams.find((stream) => stream.kind === 'video')?.fps ?? null,
+  rFps: null,
+  height: 240,
+});
+check(
+  'interlaced fixture encodes + cadence engine runs',
+  interlacedProbe.streams.some((stream) => stream.kind === 'video') && cadence.fps !== null,
+);
+check(
+  'quality cap + SAP + page-url classification',
+  selectQualityVariant(
+    [
+      { uri: 'a', bandwidth: 1, width: 640, height: 360 },
+      { uri: 'b', bandwidth: 2, width: 1920, height: 1080 },
+    ],
+    { mode: 'cap', maxHeight: 720, maxBandwidth: null, exactUri: null },
+  ).chosen?.uri === 'a' &&
+    parseSapAnnouncement(
+      'v=0\ns=Feed\nc=IN IP4 239.0.0.1\nm=video 5004 RTP/AVP 96\na=rtpmap:96 H264/90000',
+    )[0]?.url === 'rtp://239.0.0.1:5004' &&
+    classifyPageUrl('https://www.youtube.com/watch?v=abc')?.site === 'youtube',
+);
+check(
+  'DIDL-Lite parse for UPnP browse',
+  parseDidlLite(
+    '<DIDL-Lite><item id="1" parentID="0"><dc:title>Film</dc:title><res protocolInfo="http-get:*:video/mp4:*">http://nas/f.mp4</res></item></DIDL-Lite>',
+  )[0]?.resourceUrl === 'http://nas/f.mp4',
+);
+
+const digestServer = Bun.serve({
+  port: 0,
+  fetch(request) {
+    const auth = request.headers.get('authorization') ?? '';
+    if (!auth.startsWith('Digest ') || !auth.includes('username="cam"')) {
+      return new Response('auth required', {
+        status: 401,
+        headers: {
+          'www-authenticate': 'Digest realm="cam", nonce="abc123", qop="auth", algorithm=MD5',
+        },
+      });
+    }
+    return new Response('#EXTM3U\n#EXT-X-ENDLIST', {
+      headers: { 'content-type': 'application/vnd.apple.mpegurl' },
+    });
+  },
+});
+const digestResult = await digestProbeUrl({
+  url: `http://127.0.0.1:${digestServer.port}/stream.m3u8`,
+  username: 'cam',
+  password: 'secret',
+});
+check(
+  'digest auth probe against loopback server',
+  digestResult.ok && digestResult.authUsed === 'digest' && digestResult.preview.includes('#EXTM3U'),
+);
+digestServer.stop(true);
+
+check(
+  'streaming procedures present (auto-MCP)',
+  'streamingCatalogue' in videoRouter._def.procedures &&
+    'qualitySelect' in videoRouter._def.procedures &&
+    'cachePolicy' in videoRouter._def.procedures &&
+    'digestProbe' in videoRouter._def.procedures &&
+    'sapParse' in videoRouter._def.procedures &&
+    'pageUrlProbe' in videoRouter._def.procedures &&
+    'upnpBrowse' in videoRouter._def.procedures &&
+    'frameAnalysis' in videoRouter._def.procedures,
 );
 
 await rm(openDir, { recursive: true, force: true });
