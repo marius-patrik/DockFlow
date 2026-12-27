@@ -8,7 +8,7 @@
  * `kicad.schematic.*` procedures share this engine, so agents get the
  * identical behaviour through MCP.
  */
-import type { PlacedSymbol, Schematic, SymbolField } from './schematic';
+import type { PlacedSymbol, Schematic } from './schematic';
 
 export const STANDARD_FIELD_NAMES = ['Reference', 'Value', 'Footprint', 'Datasheet'] as const;
 

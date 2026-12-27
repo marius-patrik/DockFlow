@@ -4,7 +4,6 @@ import {
   ccLicenceBadge,
   explicitLabel,
   MUSIC_DELETION_TABLES,
-  MUSIC_RATE_LIMITS,
   REMOTE_SOURCE_LICENCES,
   sniffMusicFormat,
   TokenBucket,

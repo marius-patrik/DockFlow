@@ -447,7 +447,10 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
               </thead>
               <tbody>
                 {chart.categories.map((categoryName, categoryIndex) => (
-                  <tr key={`${categoryIndex}-${categoryName}`}>
+                  <tr
+                    // biome-ignore lint/suspicious/noArrayIndexKey: category rows are positional (hiddenCategories by index)
+                    key={`${categoryIndex}-${categoryName}`}
+                  >
                     <td className="p-0.5">
                       <div className="flex items-center gap-1">
                         <input

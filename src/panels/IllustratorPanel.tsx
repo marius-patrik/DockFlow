@@ -43,6 +43,18 @@ import {
 } from '@/lib/illustrator/appearance';
 import { defaultBlend, makeBlend } from '@/lib/illustrator/containers';
 import {
+  boundingBoxHit,
+  boundsMovingPoints,
+  directHitTest,
+  hoverAnchor,
+  moveDirectionHandle,
+  moveSegment,
+  selectionBoundsOf,
+  selectionOverlay,
+  snappedMoveDelta,
+  toggleAnchorRefs,
+} from '@/lib/illustrator/direct-selection';
+import {
   addAnchorAtPoint,
   blobOutline,
   buildPenSubpath,
@@ -79,18 +91,6 @@ import {
   snapDrawingPointComplete,
   strokePreview,
 } from '@/lib/illustrator/drawing-finish';
-import {
-  boundsMovingPoints,
-  boundingBoxHit,
-  directHitTest,
-  hoverAnchor,
-  moveDirectionHandle,
-  moveSegment,
-  selectionBoundsOf,
-  selectionOverlay,
-  snappedMoveDelta,
-  toggleAnchorRefs,
-} from '@/lib/illustrator/direct-selection';
 import { defaultEffect } from '@/lib/illustrator/effect-catalog';
 import { applyEffectToSelection } from '@/lib/illustrator/effects';
 import { expandAppearance } from '@/lib/illustrator/evaluate';
@@ -1047,7 +1047,7 @@ export function IllustratorPanel() {
         setStatus('Cut with scissors');
       }
     } else if (tool === 'add-anchor' || tool === 'delete-anchor' || tool === 'anchor-point') {
-      const point = snappedPoint(point);
+      const snapped = snappedPoint(point);
       const tol = 12 / view.scale;
       const candidate = [...doc.nodes]
         .reverse()
@@ -1056,17 +1056,17 @@ export function IllustratorPanel() {
             (n.kind === 'path' || n.kind === 'shape') &&
             n.visible &&
             !n.locked &&
-            nearestAnchor(nodeSubpaths(n), point, tol * 2),
+            nearestAnchor(nodeSubpaths(n), snapped, tol * 2),
         );
-      const target = candidate ?? hitNode(doc, point);
+      const target = candidate ?? hitNode(doc, snapped);
       if (target && (target.kind === 'path' || target.kind === 'shape')) {
         if (tool === 'anchor-point') {
-          dragRef.current = { start: point, anchorNodeId: target.id };
+          dragRef.current = { start: snapped, anchorNodeId: target.id };
         } else {
           const next =
             tool === 'add-anchor'
-              ? addAnchorAtPoint(target, point, tol * 2)
-              : deleteAnchorAtPoint(target, point, tol);
+              ? addAnchorAtPoint(target, snapped, tol * 2)
+              : deleteAnchorAtPoint(target, snapped, tol);
           if (next) {
             commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === target.id ? next : n)) });
             selectOnly(target.id);
@@ -3253,7 +3253,7 @@ export function IllustratorPanel() {
                     strokePreviewState.samples,
                   ).outlines.map((outline, i) => (
                     <polygon
-                      key={`stroke-preview-${i}`}
+                      key={`stroke-preview-${outline.anchors[0]?.x ?? 0}-${outline.anchors[0]?.y ?? 0}-${outline.anchors.length}`}
                       points={outline.anchors
                         .map(
                           (a) =>
@@ -3405,7 +3405,7 @@ export function IllustratorPanel() {
                                 const b = px(segment.b);
                                 return (
                                   <line
-                                    key={`seg-${i}-${segment.a.x}-${segment.a.y}`}
+                                    key={`seg-${segment.a.x}-${segment.a.y}-${segment.b.x}-${segment.b.y}`}
                                     x1={a.x}
                                     y1={a.y}
                                     x2={b.x}
@@ -3419,7 +3419,9 @@ export function IllustratorPanel() {
                               const a = px(line.anchor);
                               const b = px(line.handle);
                               return (
-                                <g key={`handle-${i}-${line.handle.x}-${line.handle.y}`}>
+                                <g
+                                  key={`handle-${line.anchor.x}-${line.anchor.y}-${line.handle.x}-${line.handle.y}`}
+                                >
                                   <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#4f8ff7" />
                                   <circle cx={b.x} cy={b.y} r={3.5} fill="white" stroke="#4f8ff7" />
                                 </g>

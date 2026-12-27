@@ -540,21 +540,24 @@ export function MusicPanel() {
     [library.data],
   );
 
-  const queueItemFor = (track: {
-    id: number;
-    title: string;
-    artist: string;
-    artworkUrl: string | null;
-    previewUrl: string | null;
-    durationMs: number | null;
-  }): MusicQueueItem => ({
-    trackId: track.id,
-    title: track.title,
-    artist: track.artist,
-    artworkUrl: track.artworkUrl,
-    url: track.previewUrl,
-    durationMs: track.durationMs,
-  });
+  const queueItemFor = useCallback(
+    (track: {
+      id: number;
+      title: string;
+      artist: string;
+      artworkUrl: string | null;
+      previewUrl: string | null;
+      durationMs: number | null;
+    }): MusicQueueItem => ({
+      trackId: track.id,
+      title: track.title,
+      artist: track.artist,
+      artworkUrl: track.artworkUrl,
+      url: track.previewUrl,
+      durationMs: track.durationMs,
+    }),
+    [],
+  );
 
   const playQueueItem = useCallback(
     (
@@ -725,7 +728,7 @@ export function MusicPanel() {
       const item = queue.items[index];
       if (item) playQueueItem(item);
     },
-    [queue, playQueueItem, trpcClient, t],
+    [queue, playQueueItem, queueItemFor, trpcClient, t],
   );
 
   const enqueue = (item: MusicQueueItem, next: boolean) => {

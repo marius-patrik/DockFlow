@@ -261,11 +261,12 @@ export function DocumentHeaderFooterBar({
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-0.5 text-xs">
+            <label htmlFor="hf-start-at" className="flex flex-col gap-0.5 text-xs">
               <span className="text-muted-foreground">
                 {t('document.hfStartAt', 'Start at (blank = continue)')}
               </span>
               <Input
+                id="hf-start-at"
                 type="number"
                 min={1}
                 max={9999}
@@ -357,7 +358,11 @@ export function DocumentHeaderFooterBar({
           </div>
           <div className="flex flex-wrap items-end gap-2">
             {(['left', 'center', 'right'] as ZoneId[]).map((zone) => (
-              <label key={zone} className="flex flex-col gap-0.5 text-xs">
+              <label
+                key={zone}
+                htmlFor={`hf-${kind}-${zone}`}
+                className="flex flex-col gap-0.5 text-xs"
+              >
                 <span className="text-muted-foreground">
                   {t(
                     `document.hf${zone === 'left' ? 'Left' : zone === 'center' ? 'Center' : 'Right'}`,
@@ -365,6 +370,7 @@ export function DocumentHeaderFooterBar({
                   )}
                 </span>
                 <Input
+                  id={`hf-${kind}-${zone}`}
                   ref={(node) => {
                     zoneRefs.current[zone] = node;
                   }}
@@ -441,7 +447,11 @@ export function DocumentHeaderFooterBar({
 
       <div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
         {preview.map((resolved, index) => (
-          <span key={index} className="rounded-md border border-border px-2 py-1">
+          <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: preview pages are positional
+            key={index}
+            className="rounded-md border border-border px-2 py-1"
+          >
             {t('document.hfPreviewPage', 'Page {{page}}', { page: index + 1 })}:{' '}
             {[
               resolved.header.left,
