@@ -5296,3 +5296,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
+- 2026-12-28: Patrik's Dockflow messages recorded verbatim in
+  `.agents/requests/` (one file per day, format in its README; skill
+  `record_dockflow_requests`); binding rule added to AGENTS.md,
+  Stack paragraph rewrapped to offset lines (475 -> 467, ratchet 460
+  still pre-existing red).

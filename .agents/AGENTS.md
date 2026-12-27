@@ -16,19 +16,7 @@ every commit pushed straight to GitHub (Patrik 2026-12-27).
 
 ## Stack
 
-Bun, React 19, TypeScript, Rsbuild, Tauri (scaffold; builds on Mac, no Rust on
-VM), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase;
-embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query,
-Better Auth, Tailwind 4 + shadcn Base UI Nova (33 ui primitives in use; toast/field are the Base UI forms),
-Biome, Monaco, xterm.js (Bun PTY), Motion, Lucide Animated (UI icons),
-Simple Icons (file/product icons), TanStack Virtual/Table, React Flow + Dagre,
-simple-git + dugite, Octokit, @vscode/ripgrep, @parcel/watcher,
-react-diff-view, mermaid, mysql2, react-colorful, @dnd-kit, Vercel AI SDK +
-LiteLLM gateway, ACP SDK, Scramjet (browser tab), Tiptap + Typst + pandoc
-(document tab), @noble/ciphers+hashes + otpauth + cbor-x (keychain).
-Hairline UI in `src/components/hairline/` (319/343; 24 Pro missing),
-React Bits in `src/components/react-bits/` (242). Vendor dirs lint-exempt.
-Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
+Bun, React 19, TypeScript, Rsbuild, Tauri (scaffold; builds on Mac, no Rust on VM), Dockview, i18next (EN/CS/SK), Zustand, PostgreSQL (plain, never Supabase; embedded cluster, data `.postgres-data/`) + Drizzle, tRPC + TanStack Query, Better Auth, Tailwind 4 + shadcn Base UI Nova (33 ui primitives in use; toast/field are the Base UI forms), Biome, Monaco, xterm.js (Bun PTY), Motion, Lucide Animated (UI icons), Simple Icons (file/product icons), TanStack Virtual/Table, React Flow + Dagre, simple-git + dugite, Octokit, @vscode/ripgrep, @parcel/watcher, react-diff-view, mermaid, mysql2, react-colorful, @dnd-kit, Vercel AI SDK + LiteLLM gateway, ACP SDK, Scramjet (browser tab), Tiptap + Typst + pandoc (document tab), @noble/ciphers+hashes + otpauth + cbor-x (keychain). Hairline UI in `src/components/hairline/` (319/343; 24 Pro missing), React Bits in `src/components/react-bits/` (242). Vendor dirs lint-exempt. Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
 
 ## Rules from Patrik (binding)
 
@@ -54,6 +42,10 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   not appended to. Verify script enforces freshness.
 - **`.agents/TODO.md` is the canonical todo list, symlinked at root as `PLAN.md`** (Patrik 2026-12-27 21:46; table 22:07–22:09; moved 22:54):
   ONE table, columns # | Item | Section | Priority | Active | Branch | Related artefacts | Status/counts. Sections Urgent/Priority/Active/Backlog/Integration/Decisions/Infra/Done (emojis in Section values), Priority P0/P1/P2/P3/— shared, stable globally-unique numbers (moves keep number, never reused). Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
+- **Record Patrik's Dockflow messages verbatim** (Patrik 2026-12-28):
+  every Dockflow-related message appended same-turn to
+  `.agents/requests/YYYY-MM-DD.md` (format + redaction rules in its
+  README; skill `record_dockflow_requests`). Source of truth for asks.
 - **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
   server; agents get exactly human-level control through the same API,
