@@ -37,7 +37,11 @@ const textAttr = (name: string) => ({
   }),
 });
 
-function blockAtom(name: string, className: string, label: (attrs: Record<string, unknown>) => string) {
+function blockAtom(
+  name: string,
+  className: string,
+  label: (attrs: Record<string, unknown>) => string,
+) {
   return Node.create({
     name,
     group: 'block',
@@ -172,11 +176,9 @@ export const CitationNode = inlineAtom(
     style: textAttr('style'),
   }),
   (attrs) =>
-    formatCitation(
-      normalizeSource(attrs.source),
-      (attrs.style as never) ?? 'apa',
-      { pages: String(attrs.pages ?? '') || undefined },
-    ),
+    formatCitation(normalizeSource(attrs.source), (attrs.style as never) ?? 'apa', {
+      pages: String(attrs.pages ?? '') || undefined,
+    }),
 );
 
 export const TocEntryMarkNode = inlineAtom(

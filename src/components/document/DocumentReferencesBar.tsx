@@ -6,8 +6,8 @@ import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
-  analyseReferences,
   AUTHORITY_CATEGORIES,
+  analyseReferences,
   CITATION_STYLES,
   type CitationStyle,
   DEFAULT_TOC_OPTIONS,
@@ -27,12 +27,7 @@ import type { TiptapNode } from '@/lib/document-types';
  */
 
 export type DocumentReferencesTab =
-  | 'contents'
-  | 'footnotes'
-  | 'citations'
-  | 'captions'
-  | 'index'
-  | 'authorities';
+  'contents' | 'footnotes' | 'citations' | 'captions' | 'index' | 'authorities';
 
 const SELECT_CLASS = 'h-7 rounded-md border border-border bg-background px-1 text-xs';
 const LABEL_CLASS = 'flex flex-col gap-0.5 text-xs';
@@ -68,7 +63,11 @@ export function DocumentReferencesBar({
   const analysis = useMemo(() => analyseReferences(doc, toc), [doc, toc]);
   const refresh = () => setTick((n) => n + 1);
   const insert = (content: unknown) => {
-    editor.chain().focus().insertContent(content as never).run();
+    editor
+      .chain()
+      .focus()
+      .insertContent(content as never)
+      .run();
     refresh();
   };
 
@@ -110,14 +109,19 @@ export function DocumentReferencesBar({
               onChange={(e) => setToc({ ...toc, style: e.target.value as TocOptions['style'] })}
             >
               {TOC_STYLES.map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <option key={s} value={s}>
+                  {s}
+                </option>
               ))}
             </select>
           </label>
           <label className={LABEL_CLASS}>
             {t('document.refLevels', 'Levels')}
             <Input
-              type="number" min={1} max={9} className="h-7 w-16"
+              type="number"
+              min={1}
+              max={9}
+              className="h-7 w-16"
               value={toc.levels}
               onChange={(e) => setToc({ ...toc, levels: Number(e.target.value) || 3 })}
             />
@@ -130,31 +134,44 @@ export function DocumentReferencesBar({
               onChange={(e) => setToc({ ...toc, leader: e.target.value as TocOptions['leader'] })}
             >
               {TOC_LEADERS.map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <option key={s} value={s}>
+                  {s}
+                </option>
               ))}
             </select>
           </label>
           <label className="flex items-center gap-1 text-xs">
             <input
-              type="checkbox" checked={toc.hyperlinks}
+              type="checkbox"
+              checked={toc.hyperlinks}
               onChange={(e) => setToc({ ...toc, hyperlinks: e.target.checked })}
             />
             {t('document.refHyperlinks', 'Hyperlinks instead of page numbers')}
           </label>
           {TOC_GALLERY.map((gallery) => (
             <Button
-              key={gallery.id} size="sm" variant="outline"
-              onClick={() => insert({ type: 'documentToc', attrs: { options: { ...toc, ...gallery.options } } })}
+              key={gallery.id}
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                insert({ type: 'documentToc', attrs: { options: { ...toc, ...gallery.options } } })
+              }
             >
               {gallery.id}
             </Button>
           ))}
-          <Button size="sm" onClick={() => insert({ type: 'documentToc', attrs: { options: toc } })}>
+          <Button
+            size="sm"
+            onClick={() => insert({ type: 'documentToc', attrs: { options: toc } })}
+          >
             {t('document.refInsertToc', 'Insert table of contents')}
           </Button>
           <div className="w-full text-xs text-muted-foreground">
             {analysis.toc.map((entry) => (
-              <div key={`${entry.slug}-${entry.text}`} style={{ paddingLeft: (entry.level - 1) * 16 }}>
+              <div
+                key={`${entry.slug}-${entry.text}`}
+                style={{ paddingLeft: (entry.level - 1) * 16 }}
+              >
                 {entry.text}
               </div>
             ))}
@@ -167,7 +184,8 @@ export function DocumentReferencesBar({
           <label className={LABEL_CLASS}>
             {t('document.refNoteKind', 'Kind')}
             <select
-              className={SELECT_CLASS} value={noteKind}
+              className={SELECT_CLASS}
+              value={noteKind}
               onChange={(e) => setNoteKind(e.target.value as 'footnote' | 'endnote')}
             >
               <option value="footnote">{t('document.refFootnote', 'Footnote')}</option>
@@ -191,7 +209,9 @@ export function DocumentReferencesBar({
           </Button>
           <div className="w-full text-xs text-muted-foreground">
             {analysis.notes.map((note) => (
-              <div key={note.id}>{note.mark}. {note.text} ({note.kind})</div>
+              <div key={note.id}>
+                {note.mark}. {note.text} ({note.kind})
+              </div>
             ))}
           </div>
         </div>
@@ -202,19 +222,28 @@ export function DocumentReferencesBar({
           <label className={LABEL_CLASS}>
             {t('document.refStyle', 'Style')}
             <select
-              className={SELECT_CLASS} value={style}
+              className={SELECT_CLASS}
+              value={style}
               onChange={(e) => setStyle(e.target.value as CitationStyle)}
             >
               {CITATION_STYLES.map((s) => (
-                <option key={s} value={s}>{s.toUpperCase()}</option>
+                <option key={s} value={s}>
+                  {s.toUpperCase()}
+                </option>
               ))}
             </select>
           </label>
           <label className={LABEL_CLASS}>
             {t('document.refSourceType', 'Type')}
-            <select className={SELECT_CLASS} value={sourceType} onChange={(e) => setSourceType(e.target.value)}>
+            <select
+              className={SELECT_CLASS}
+              value={sourceType}
+              onChange={(e) => setSourceType(e.target.value)}
+            >
               {SOURCE_TYPES.map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <option key={s} value={s}>
+                  {s}
+                </option>
               ))}
             </select>
           </label>
@@ -245,7 +274,8 @@ export function DocumentReferencesBar({
             {t('document.refInsertCitation', 'Insert citation')}
           </Button>
           <Button
-            size="sm" variant="outline"
+            size="sm"
+            variant="outline"
             onClick={() =>
               insert({
                 type: 'documentBibliography',
@@ -257,7 +287,9 @@ export function DocumentReferencesBar({
           </Button>
           <div className="w-full text-xs text-muted-foreground">
             {analysis.sources.map((source) => (
-              <div key={source.id}>{source.authors.join('; ')} — {source.title} ({source.year})</div>
+              <div key={source.id}>
+                {source.authors.join('; ')} — {source.title} ({source.year})
+              </div>
             ))}
           </div>
         </div>
@@ -267,11 +299,19 @@ export function DocumentReferencesBar({
         <div className="flex flex-wrap items-end gap-2">
           <label className={LABEL_CLASS}>
             {t('document.refCaptionLabel', 'Label')}
-            <Input className="h-7 w-28" value={captionLabel} onChange={(e) => setCaptionLabel(e.target.value)} />
+            <Input
+              className="h-7 w-28"
+              value={captionLabel}
+              onChange={(e) => setCaptionLabel(e.target.value)}
+            />
           </label>
           <label className={`${LABEL_CLASS} flex-1`}>
             {t('document.refCaptionText', 'Caption')}
-            <Input className="h-7" value={captionText} onChange={(e) => setCaptionText(e.target.value)} />
+            <Input
+              className="h-7"
+              value={captionText}
+              onChange={(e) => setCaptionText(e.target.value)}
+            />
           </label>
           <Button
             size="sm"
@@ -293,7 +333,11 @@ export function DocumentReferencesBar({
         <div className="flex flex-wrap items-end gap-2">
           <label className={LABEL_CLASS}>
             {t('document.refIndexMain', 'Main entry')}
-            <Input className="h-7" value={indexMain} onChange={(e) => setIndexMain(e.target.value)} />
+            <Input
+              className="h-7"
+              value={indexMain}
+              onChange={(e) => setIndexMain(e.target.value)}
+            />
           </label>
           <label className={LABEL_CLASS}>
             {t('document.refIndexSub', 'Subentry')}
@@ -305,12 +349,18 @@ export function DocumentReferencesBar({
           >
             {t('document.refMarkEntry', 'Mark entry')}
           </Button>
-          <Button size="sm" variant="outline" onClick={() => insert({ type: 'documentIndex', attrs: { options: {} } })}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => insert({ type: 'documentIndex', attrs: { options: {} } })}
+          >
             {t('document.refInsertIndex', 'Insert index')}
           </Button>
           <div className="w-full text-xs text-muted-foreground">
             {analysis.index.map((entry) => (
-              <div key={entry.main}>{entry.main} ({entry.count})</div>
+              <div key={entry.main}>
+                {entry.main} ({entry.count})
+              </div>
             ))}
           </div>
         </div>
@@ -320,15 +370,25 @@ export function DocumentReferencesBar({
         <div className="flex flex-wrap items-end gap-2">
           <label className={LABEL_CLASS}>
             {t('document.refCategory', 'Category')}
-            <select className={SELECT_CLASS} value={category} onChange={(e) => setCategory(e.target.value)}>
+            <select
+              className={SELECT_CLASS}
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
               {AUTHORITY_CATEGORIES.map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <option key={s} value={s}>
+                  {s}
+                </option>
               ))}
             </select>
           </label>
           <label className={`${LABEL_CLASS} flex-1`}>
             {t('document.refLongCitation', 'Long citation')}
-            <Input className="h-7" value={authority} onChange={(e) => setAuthority(e.target.value)} />
+            <Input
+              className="h-7"
+              value={authority}
+              onChange={(e) => setAuthority(e.target.value)}
+            />
           </label>
           <Button
             size="sm"
@@ -339,7 +399,8 @@ export function DocumentReferencesBar({
             {t('document.refMarkCitation', 'Mark citation')}
           </Button>
           <Button
-            size="sm" variant="outline"
+            size="sm"
+            variant="outline"
             onClick={() => insert({ type: 'documentAuthorities', attrs: { options: {} } })}
           >
             {t('document.refInsertAuthorities', 'Insert table of authorities')}

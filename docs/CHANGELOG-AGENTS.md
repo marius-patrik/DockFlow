@@ -4385,3 +4385,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   Edit Mode/brush-texture/UV/Bake/Shader sections render the
   shared NumericInput/OptionalNumericInput; adoption pins
   extended, unit tests 16/16 with i18n parity.
+- 2026-12-27: Document parity §7 References slice: derived TOC
+  (styles/levels/leader/hyperlinks/TC marks), footnotes/endnotes
+  (formats, custom marks, convert/swap), captions (chapter numbering,
+  table of figures), citations + bibliography (APA/MLA/Chicago/
+  Harvard/IEEE/Turabian, sources carried in-document), index
+  (marks, concordance AutoMark), table of authorities (passim);
+  reference nodes, References bar, server `document.references.*`
+  auto-MCP, Typst export (#outline/#footnote/captions/bibliography,
+  compile-verified), EN/CS/SK. Unit 5/5 new. 30 parity boxes flipped
+  (192 checked / 599 remain on this base). Also repaired fused
+  imports in server/document.ts, WysiwygEditor, settings.ts and a
+  fused JSX fragment in DocumentHeaderFooterBar from parallel merges.

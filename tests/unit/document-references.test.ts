@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import type { TiptapNode } from '../../src/lib/document-types';
 import {
   analyseReferences,
   bibliographyEntries,
@@ -19,6 +18,7 @@ import {
   tableOfFigures,
   tocEntries,
 } from '../../src/lib/document/references';
+import type { TiptapNode } from '../../src/lib/document-types';
 
 const heading = (level: number, text: string): TiptapNode => ({
   type: 'heading',
@@ -48,8 +48,13 @@ const doc: TiptapNode = {
         type: 'citation',
         attrs: {
           source: {
-            id: 'smith2020', type: 'book', authors: ['Smith, John', 'Doe, Jane'],
-            title: 'On Things', year: '2020', publisher: 'Acme', city: 'Praha',
+            id: 'smith2020',
+            type: 'book',
+            authors: ['Smith, John', 'Doe, Jane'],
+            title: 'On Things',
+            year: '2020',
+            publisher: 'Acme',
+            city: 'Praha',
           },
         },
       },
@@ -57,7 +62,10 @@ const doc: TiptapNode = {
         type: 'footnoteReference',
         attrs: { id: 'n2', kind: 'endnote', text: 'End note', customMark: '§' },
       },
-      { type: 'authorityMark', attrs: { category: 'Cases', longCitation: 'Smith v. Doe, 1 U.S. 1' } },
+      {
+        type: 'authorityMark',
+        attrs: { category: 'Cases', longCitation: 'Smith v. Doe, 1 U.S. 1' },
+      },
     ),
   ],
 };
@@ -98,8 +106,11 @@ describe('document references', () => {
 
   test('citations and bibliography styles', () => {
     const source = normalizeSource({
-      authors: 'Smith, John; Doe, Jane', title: 'On Things', year: '2020',
-      publisher: 'Acme', city: 'Praha',
+      authors: 'Smith, John; Doe, Jane',
+      title: 'On Things',
+      year: '2020',
+      publisher: 'Acme',
+      city: 'Praha',
     });
     expect(formatCitation(source, 'apa')).toBe('(Smith & Doe, 2020)');
     expect(formatCitation(source, 'apa', { pages: '12', suppressAuthor: true })).toBe(
@@ -126,7 +137,9 @@ describe('document references', () => {
     expect(marks[1]?.entry).toBe('Introduction');
     const authorities = buildAuthorities(
       Array.from({ length: 5 }, () => ({
-        category: 'Cases', longCitation: 'Smith v. Doe', shortCitation: 'Smith',
+        category: 'Cases',
+        longCitation: 'Smith v. Doe',
+        shortCitation: 'Smith',
       })),
     );
     expect(authorities[0]?.entries[0]?.passim).toBe(true);

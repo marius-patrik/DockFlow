@@ -26,10 +26,7 @@ export function foldText(text: string): string {
 }
 
 /** Walk every node in document order with its ancestor types. */
-export function walkNodes(
-  node: TiptapNode,
-  visit: (node: TiptapNode) => void,
-): void {
+export function walkNodes(node: TiptapNode, visit: (node: TiptapNode) => void): void {
   visit(node);
   for (const child of node.content ?? []) walkNodes(child, visit);
 }
@@ -217,8 +214,19 @@ export function noteMark(index: number, format: NoteFormat, customMark?: string)
 
 export function toRoman(n: number): string {
   const table: Array<[number, string]> = [
-    [1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'],
-    [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I'],
+    [1000, 'M'],
+    [900, 'CM'],
+    [500, 'D'],
+    [400, 'CD'],
+    [100, 'C'],
+    [90, 'XC'],
+    [50, 'L'],
+    [40, 'XL'],
+    [10, 'X'],
+    [9, 'IX'],
+    [5, 'V'],
+    [4, 'IV'],
+    [1, 'I'],
   ];
   let out = '';
   let x = Math.max(1, Math.round(n));
@@ -241,7 +249,10 @@ export interface NoteEntry {
   mark: string;
 }
 
-export function collectNotes(doc: TiptapNode, options: NoteOptions = DEFAULT_NOTE_OPTIONS): NoteEntry[] {
+export function collectNotes(
+  doc: TiptapNode,
+  options: NoteOptions = DEFAULT_NOTE_OPTIONS,
+): NoteEntry[] {
   const notes: NoteEntry[] = [];
   const counters: Record<NoteKind, number> = { footnote: 0, endnote: 0 };
   walkNodes(doc, (node) => {
@@ -371,7 +382,13 @@ export function tableOfFigures(doc: TiptapNode, label = 'Figure'): TocEntry[] {
 export const CITATION_STYLES = ['apa', 'mla', 'chicago', 'harvard', 'ieee', 'turabian'] as const;
 export type CitationStyle = (typeof CITATION_STYLES)[number];
 export const SOURCE_TYPES = [
-  'book', 'journal', 'website', 'report', 'conference', 'film', 'other',
+  'book',
+  'journal',
+  'website',
+  'report',
+  'conference',
+  'film',
+  'other',
 ] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
@@ -395,7 +412,10 @@ export interface SourceRecord {
 export function normalizeSource(value: unknown): SourceRecord {
   const v = (value ?? {}) as Record<string, unknown>;
   const authors = Array.isArray(v.authors)
-    ? v.authors.map((a) => str(a, 200)).filter(Boolean).slice(0, 50)
+    ? v.authors
+        .map((a) => str(a, 200))
+        .filter(Boolean)
+        .slice(0, 50)
     : str(v.authors, 1000)
         .split(/[;\n]/)
         .map((a) => a.trim())
@@ -670,7 +690,12 @@ export function concordanceMarks(
 /* ------------------------------------------------------------------ */
 
 export const AUTHORITY_CATEGORIES = [
-  'Cases', 'Constitutional Provisions', 'Statutes', 'Rules', 'Treatises', 'Other Authorities',
+  'Cases',
+  'Constitutional Provisions',
+  'Statutes',
+  'Rules',
+  'Treatises',
+  'Other Authorities',
 ] as const;
 
 export interface AuthorityMark {
@@ -698,7 +723,10 @@ export function collectAuthorityMarks(doc: TiptapNode): AuthorityMark[] {
 export function buildAuthorities(
   marks: AuthorityMark[],
   categories: string[] = [...AUTHORITY_CATEGORIES],
-): Array<{ category: string; entries: Array<{ citation: string; count: number; passim: boolean }> }> {
+): Array<{
+  category: string;
+  entries: Array<{ citation: string; count: number; passim: boolean }>;
+}> {
   return categories
     .map((category) => {
       const counts = new Map<string, number>();
