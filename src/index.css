@@ -621,18 +621,6 @@ svg.lucide.size-12,
      throughout also keeps the main area integer for Dockview (see
      --main-gap). Element sizing rules: "Chrome bar element sizing"
      block after the density section. */
-  /* Target-size floor (§J): one token floors chrome elements, the
-     collapsed rail and every button; the geometry probe asserts it.
-     Stock 24px (WCAG 2.2 AA); profiles may pin another floor as data
-     (VS Code 22px, a touch profile 44px). */
-  --min-target-size: 24px;
-  /* Floored at the target minimum so bar buttons, rail buttons and
-     tab pills are the SAME square in compact (density small-control is
-     21px there; buttons rendered 24px and overflowed the element box,
-     giving 2.5px margins that matched nothing). */
-  --chrome-element-height: max(
-    var(--min-target-size),
-    round(var(--density-control-height-sm, 1.75rem), 1px)
   /* Floored at the target minimum so bar buttons, rail buttons and
      tab pills are the SAME square in compact (density small-control is
      21px there; buttons rendered 24px and overflowed the element box,
@@ -2426,6 +2414,7 @@ html[data-touch-mode="on"] {
 [data-account-variant="sidebar"] {
   height: var(--account-control-height);
   gap: var(--account-control-gap);
+}
 /* Tree rows (Explorer file/folder): geometry from --tree-* vars;
    left padding is the indent computation inline, right padding here. */
 [data-tree-row] {
