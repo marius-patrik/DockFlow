@@ -1,0 +1,186 @@
+import {
+  normalizeCharacterFormat,
+  openTypeFeatures,
+  typstUnderlineDash,
+} from '../../lib/document/character-format';
+import { normalizeStyleId, typstStyleFunction } from '../../lib/document/styles';
+import type { TiptapNode } from '../../lib/document-types';
+import { getActiveCatalogue } from './active-catalogue';
+import { escapeTypst } from './escape-typst';
+import { escapeTypstString } from './escape-typst-string';
+
+export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
+  if (node.type === 'hardBreak') return ' \\\n';
+  if (node.type === 'image') {
+    const src = String(node.attrs?.src ?? '');
+    const alt = String(node.attrs?.alt ?? '');
+    if (!src) return '';
+    // data: URLs cannot be referenced from a compiled .typ file.
+    if (src.startsWith('data:')) {
+      unsupported.add('image(data-url)');
+      return alt ? escapeTypst(`[image: ${alt}]`) : '';
+    }
+    return `#image("${escapeTypstString(src)}"${alt ? `, alt: "${escapeTypstString(alt)}"` : ''})`;
+  }
+  if (node.type !== 'text') {
+    unsupported.add(node.type);
+    return (node.content ?? []).map((child) => inlineToTypst(child, unsupported)).join('');
+  }
+  // Keep edge whitespace outside mark wrappers: `*bold* ` not `*bold *`.
+  const raw = node.text ?? '';
+  const leading = /^\s*/.exec(raw)?.[0] ?? '';
+  const trailing = /\s*$/.exec(raw)?.[0] ?? '';
+  const core = raw.slice(leading.length, raw.length - trailing.length || undefined);
+  // Tab characters become horizontal spacing (custom tab stops ride
+  // the paragraph marker; Typst has no tab-stop layout).
+  let out = escapeTypst(core).replace(/\t/g, '#h(1.27cm)');
+  const marks = node.marks ?? [];
+  const has = (type: string) => marks.some((mark) => mark.type === type);
+  // Code first: no other markup applies inside raw text.
+  if (has('code')) return `\`${(node.text ?? '').replace(/`/g, '\\`')}\``;
+  if (has('bold')) out = `*${out}*`;
+  if (has('italic')) out = `_${out}_`;
+  const character = normalizeCharacterFormat(
+    marks.find((mark) => mark.type === 'characterFormat')?.attrs,
+  );
+  if (character.underlineStyle) {
+    const dash = typstUnderlineDash(character.underlineStyle);
+    const strokeParts: string[] = [];
+    if (character.underlineColor) strokeParts.push(`paint: rgb("${character.underlineColor}")`);
+    if (dash) strokeParts.push(`dash: "${dash}"`);
+    const stroke = strokeParts.length ? `(stroke: (${strokeParts.join(', ')}))` : '';
+    if (character.underlineStyle === 'double') {
+      out = `#underline(offset: 2.5pt)[#underline${stroke}[${out}]]`;
+    } else if (character.underlineStyle === 'wavy') {
+      // No wave stroke in Typst: densely-dotted renders, marker round-trips.
+      out = `#underline${stroke}[/* underline-style: wavy */${out}]`;
+    } else {
+      out = `#underline${stroke}[${out}]`;
+    }
+  } else if (has('underline')) {
+    out = `#underline[${out}]`;
+  }
+  if (has('strike')) out = `#strike[${out}]`;
+  if (has('doubleStrike')) out = `#strike[#strike[${out}]]`;
+  const highlight = marks.find((mark) => mark.type === 'highlight');
+  if (highlight) {
+    const colour = String(highlight.attrs?.color ?? '');
+    out = /^#[0-9a-f]{6}$/i.test(colour)
+      ? `#highlight(fill: rgb("${colour}"))[${out}]`
+      : `#highlight[${out}]`;
+  }
+  if (has('subscript')) out = `#sub[${out}]`;
+  if (has('superscript')) out = `#super[${out}]`;
+  if (has('allCaps')) out = `#upper[${out}]`;
+  if (has('smallCaps')) out = `#smallcaps[${out}]`;
+  if (has('hiddenText')) out = `#hide[${out}]`;
+  const textArgs: string[] = [];
+  if (character.fontFamily) textArgs.push(`font: "${escapeTypstString(character.fontFamily)}"`);
+  if (character.fontSizePt) textArgs.push(`size: ${character.fontSizePt}pt`);
+  if (character.spacingPt) textArgs.push(`tracking: ${character.spacingPt}pt`);
+  if (character.kerningPt) textArgs.push('kerning: true');
+  const features = openTypeFeatures(character);
+  if (features.length) {
+    textArgs.push(`features: (${features.map(([tag, value]) => `"${tag}": ${value}`).join(', ')})`);
+  }
+  if (character.language) {
+    const [lang, region] = character.language.split('-');
+    textArgs.push(`lang: "${lang}"`);
+    if (region && region.length === 2) textArgs.push(`region: "${region}"`);
+  }
+  const textColour = marks.find((mark) => mark.type === 'textColour');
+  if (textColour) {
+    const colour = String(textColour.attrs?.color ?? '');
+    if (/^#[0-9a-f]{6}$/i.test(colour)) textArgs.push(`fill: rgb("${colour}")`);
+  }
+  if (textArgs.length) out = `#text(${textArgs.join(', ')})[${out}]`;
+  // Character shading/border: inline box around the run.
+  if (character.shadingColor || character.borderColor) {
+    const boxArgs: string[] = [];
+    if (character.shadingColor) boxArgs.push(`fill: rgb("${character.shadingColor}")`);
+    if (character.borderColor) {
+      boxArgs.push(`stroke: (paint: rgb("${character.borderColor}"), thickness: 0.5pt)`);
+    }
+    boxArgs.push('inset: (x: 2pt)', 'outset: (y: 2pt)');
+    out = `#box(${boxArgs.join(', ')})[${out}]`;
+  }
+  if (character.scalePercent) {
+    out = `#scale(x: ${character.scalePercent}%, reflow: true)[${out}]`;
+  }
+  if (character.positionPt) {
+    // Raised text moves up: Typst dy grows downward.
+    out = `#move(dy: ${-character.positionPt}pt)[${out}]`;
+  }
+  if (character.textEffect) {
+    // Typst has no text shadow/glow/reflection/outline: the marker
+    // round-trips the effect; PDF rendering omits it.
+    out = `#box[/* text-effect: ${character.textEffect} ${character.effectColor ?? '#808080'} */${out}]`;
+  }
+  if (character.fitTextWidthCm) {
+    // Fixed-width box + justified paragraph stretches the run to the
+    // Fit Text width; the width arg round-trips.
+    out = `#box(width: ${character.fitTextWidthCm}cm)[#par(justify: true)[${out}]]`;
+  }
+  if (character.enclose) {
+    // Circle/box are native box stroke+radius; triangle/diamond have
+    // no Typst symbol form and render as the box, marker round-trips.
+    const radius = character.enclose === 'circle' ? '50%' : '1pt';
+    const inset = character.encloseStyle === 'enlarge' ? '(x: 6pt, y: 3pt)' : '(x: 4pt, y: 2pt)';
+    out =
+      `#box(stroke: 0.75pt, radius: ${radius}, inset: ${inset})` +
+      `[/* enclose: ${character.enclose} ${character.encloseStyle ?? 'shrink'} */${out}]`;
+  }
+  if (character.eastAsianLayout) {
+    // Typst has no vertical-text / combine-characters layout: the
+    // marker round-trips the mode; PDF renders the run normally.
+    out = `#box[/* east-asian: ${character.eastAsianLayout} */${out}]`;
+  }
+  if (character.rubyText) {
+    // No ruby primitive in Typst: a two-row stack renders the guide
+    // above the base; the marker carries alignment + guide text
+    // (URI-encoded) for exact round-trip.
+    const align = character.rubyAlign ?? 'center';
+    const typstAlign = align === 'distributed' ? 'center' : align;
+    out =
+      `#box[/* ruby: ${align} ${encodeURIComponent(character.rubyText)} */` +
+      `#stack(dir: ttb, spacing: 0pt, align(${typstAlign})` +
+      `[#text(size: 0.55em)[${escapeTypst(character.rubyText)}]], [${out}])]`;
+  }
+  const characterStyleId = normalizeStyleId(
+    marks.find((mark) => mark.type === 'characterStyle')?.attrs?.styleId,
+    'character',
+    getActiveCatalogue(),
+  );
+  if (characterStyleId) out = `#${typstStyleFunction(characterStyleId)}[${out}]`;
+  const link = marks.find((mark) => mark.type === 'link');
+  if (link) {
+    const href = String(link.attrs?.href ?? '');
+    if (href) out = `#link("${escapeTypstString(href)}")[${out}]`;
+  }
+  out = `${leading.replace(/\t/g, '#h(1.27cm)')}${out}${trailing.replace(/\t/g, '#h(1.27cm)')}`;
+  for (const mark of marks) {
+    if (
+      ![
+        'bold',
+        'italic',
+        'underline',
+        'strike',
+        'doubleStrike',
+        'code',
+        'link',
+        'highlight',
+        'subscript',
+        'superscript',
+        'textColour',
+        'allCaps',
+        'smallCaps',
+        'hiddenText',
+        'characterFormat',
+        'characterStyle',
+      ].includes(mark.type)
+    ) {
+      unsupported.add(`mark:${mark.type}`);
+    }
+  }
+  return out;
+}
