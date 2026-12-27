@@ -512,52 +512,52 @@
 
 ### Structure
 
-- [ ] Component hierarchy: nested subassemblies, unlimited depth
-- [ ] Internal components (defined in design) and external referenced components
-- [ ] Insert component: place, rotate, ground on insert option
-- [ ] Copy component: independent copy vs instance of same definition
-- [ ] Replace component with another design, joints remapped where possible
-- [ ] Restructure: drag components between parents, browser reorder
-- [ ] Derive: insert geometry from another design with selective features
-- [ ] Derive updates when source design changes
-- [ ] Assembly BOM structure mirrors component tree (§14)
-- [ ] Phantom/reference component flag excluded from BOM/mass
-- [ ] Suppressed components excluded from solve, mass, drawings
+- [x] Component hierarchy: nested subassemblies, unlimited depth
+- [x] Internal components (defined in design) and external referenced components
+- [ ] Insert component: place, rotate, ground on insert option (partial: insert external design + ground toggle; placement transform is document data, viewport drag/rotate pending)
+- [x] Copy component: independent copy vs instance of same definition
+- [x] Replace component with another design, joints remapped where possible
+- [ ] Restructure: drag components between parents, browser reorder (partial: parent select restructures; drag reorder pending)
+- [x] Derive: insert geometry from another design with selective features
+- [x] Derive updates when source design changes
+- [ ] Assembly BOM structure mirrors component tree (§14) (partial: BOM rows carry hierarchy paths; drawing BOM table pending §14)
+- [x] Phantom/reference component flag excluded from BOM/mass
+- [x] Suppressed components excluded from solve, mass, drawings
 
 ### Joints (full type list)
 
-- [ ] Rigid joint (fixed relative transform)
-- [ ] Revolute joint (rotation about axis, angle limits, rest position)
-- [ ] Slider joint (translation along axis, distance limits, rest position)
-- [ ] Cylindrical joint (rotate + slide about axis, both limit sets)
-- [ ] Pin-slot joint (rotate + slide along slot direction)
-- [ ] Planar joint (slide in plane + rotate about normal)
-- [ ] Ball joint (rotation about point, angular limits)
-- [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis
-- [ ] Joint origin offset/rotation edit after creation
-- [ ] As-built joint (capture current positions, no snap move)
-- [ ] Joint limits: min/max, rest, stiffness/damping for motion study
-- [ ] Joint drive: animate single joint through its range
-- [ ] Contact sets: components collide and push during drag/motion
-- [ ] Ground / pin component, unground
-- [ ] Joint conflict diagnostics: over-constrained assembly report
-- [ ] Edit joint type/origin/limits from timeline or browser
-- [ ] Suppress/delete joint, downstream joints keep solving
+- [x] Rigid joint (fixed relative transform)
+- [x] Revolute joint (rotation about axis, angle limits, rest position)
+- [x] Slider joint (translation along axis, distance limits, rest position)
+- [x] Cylindrical joint (rotate + slide about axis, both limit sets)
+- [x] Pin-slot joint (rotate + slide along slot direction)
+- [x] Planar joint (slide in plane + rotate about normal)
+- [x] Ball joint (rotation about point, angular limits)
+- [ ] Joint origin placement: snap to face centre, edge midpoint, vertex, hole axis (partial: origin/axis are document data; viewport snap picking pending)
+- [ ] Joint origin offset/rotation edit after creation (partial: offset stored and honoured; inspector edit pending)
+- [x] As-built joint (capture current positions, no snap move)
+- [ ] Joint limits: min/max, rest, stiffness/damping for motion study (partial: limits/rest enforced, stiffness/damping stored; motion-study dynamics pending)
+- [x] Joint drive: animate single joint through its range
+- [ ] Contact sets: components collide and push during drag/motion (partial: interference + clearance detection exact; push-apart solving pending)
+- [x] Ground / pin component, unground
+- [x] Joint conflict diagnostics: over-constrained assembly report
+- [ ] Edit joint type/origin/limits from timeline or browser (partial: drive/suppress/delete in browser; type/origin/limits inspector pending)
+- [x] Suppress/delete joint, downstream joints keep solving
 
 ### Motion and analysis
 
-- [ ] Drag component with joints solving live
+- [ ] Drag component with joints solving live (partial: joint drive slider recomputes live; viewport drag pending)
 - [ ] Motion study: joint positions keyframed over time
-- [ ] Motion link: ratio coupling between two joints (gear/belt relation)
+- [x] Motion link: ratio coupling between two joints (gear/belt relation)
 - [ ] Animate model: play joint motion, loop, speed control
-- [ ] Interference check: all-pairs or selected, overlap volume reported
-- [ ] Clearance check: minimum gap below threshold flagged
+- [x] Interference check: all-pairs or selected, overlap volume reported
+- [x] Clearance check: minimum gap below threshold flagged
 - [ ] Section view through assembly (§2)
-- [ ] Exploded view: auto-explode by hierarchy/distance
+- [ ] Exploded view: auto-explode by hierarchy/distance (partial: exploded transforms computed server-side by depth/distance; viewport toggle pending)
 - [ ] Exploded view: manual tweak component along axes, trail lines
 - [ ] Exploded view saved as named view / animation storyboard (§15)
-- [ ] Assembly mass properties: total mass, centroid, inertia (§4)
-- [ ] Centre-of-mass marker follows joint motion
+- [x] Assembly mass properties: total mass, centroid, inertia (§4)
+- [ ] Centre-of-mass marker follows joint motion (partial: assembly centroid readout updates; viewport marker pending)
 
 ## 9. Parametric History, Direct Modelling, Parameters
 

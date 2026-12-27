@@ -1283,3 +1283,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   toolbar menu, `github.com/settings/keys|emails|blocked_users|sponsors`
   URLs route in-app. PATs and sessions/security-log have no user-token
   API — annotated in UI + parity, boxes left open honestly.
+- 2026-12-27: CAD parity slice 7 (assemblies §8): component definitions
+  (own feature programs, external referenced + derived-from-saved-design
+  resolved server-side at recompute), instance hierarchy with
+  ground/suppress/phantom, copy instance vs independent, replace and
+  restructure; joints rigid/revolute/slider/cylindrical/pin-slot/planar/
+  ball with as-built offset, limits/rest, drive, motion-link ratio
+  coupling and over-constraint diagnostics (`src/lib/cad/assembly.ts`);
+  OCCT compound assembly with exact interference volumes, clearances,
+  assembly mass/BOM/exploded transforms (`cad.assemblyAnalysis`,
+  auto-MCP); panel Assembly section. CAD input schemas + assembly
+  expansion split out of the cad router. 24 parity boxes flipped
+  (110 checked), analytic interference/clearance smoke + unit tests.

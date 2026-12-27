@@ -185,7 +185,8 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   mirror/patterns/scale/move), parameters+expressions server-resolved,
   timeline suppress/reorder, feature error states keep previous body.
   Slices 4-6: sweep/loft/coil/pipe/split, construction geometry, surfaces,
-  sheet metal (rule/flange/hem/bend/punch/unfold, flat pattern DXF) (86).
+  sheet metal, assemblies (components/external+derive, 7 joint types,
+  motion links, interference/clearance/BOM) (110).
   Custom LM sketch solver stands in for planegcs (Patrik confirmation
   pending); FEA/CAM dependency choices wait for Patrik.
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names
