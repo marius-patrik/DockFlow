@@ -401,9 +401,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 ## 16. Help, docs & support in-app
 
-- [ ] **P0** Help menu works: keyboard shortcuts, guided tour replay,
+- [x] **P0** Help menu works: keyboard shortcuts, guided tour replay,
   setup checklist, what's new, about/version, report-a-problem with
-  diagnostics bundle (redacted) attached.
+  diagnostics bundle (redacted) attached. (Phase 4, docs/plans/ux-phase4.md;
+  help.* commands + Help centre, diagnostics unit tests 3/3.)
 - [ ] **P0** Contextual help: `?` affordance on complex surfaces
   (keychain, database, diagram, profiles) opening anchored explanations.
 - [ ] **P1** Changelog/what's-new on update with deep links to changed
