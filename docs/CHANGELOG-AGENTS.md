@@ -1612,3 +1612,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   automixSavePlaylist` auto-MCP, Automix view, EN/CS/SK. Parity
   97→100 checked / 388 open.
 - 2026-12-27 code quality: `KeychainPanel.tsx` split 1321 → 830 (contributions hook, dialogs, sidebar extracted to `components/keychain/*`; type-labels + category-count helpers, unit tests 2/2). Behaviour identical.
+- 2026-12-27: Vector parity slice 7 (formats + prepress): colour
+  mode/bleed/Document Info+XMP in the model, pure prepress engine
+  (detection, separations, preflight, print tiling/marks, package
+  report) + EPS/DXF codecs with itemised import reports, server PDF
+  renderer (7 presets incl. PDF/X, trim/bleed boxes, marks,
+  overprint/transparency states), .ai/.ait private-data round-trip,
+  foreign PDF extraction, SVGZ + raster export, print + package,
+  Prepress panel; 12 new illustrator.* procedures auto-MCP;
+  parity 94 -> 112/714.

@@ -1,6 +1,6 @@
 # Plan + contract: Illustrator-parity vector editor panel
 
-Status: slices 1-6 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
+Status: slices 1-7 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
 Clipper2 + HarfBuzz + MuPDF): panel `illustrator` (display name Vector),
 scene model `src/lib/illustrator/` (document version 2: appearance stacks
 with multiple fills/strokes, solid/gradient/pattern paints, per-item
@@ -88,6 +88,30 @@ envelope/repeat/spine handles, puppet pin depth order, effect
 gallery dialog, free-distort corner dialog, raster-effects pipeline
 and Photoshop-style raster effects, SVG filter library/XML, 3D and
 Pathfinder effects, per-fill/stroke effect targeting.
+Slice 7 (Formats + prepress, parity 112/714): document colour mode,
+bleed and Document Info/XMP metadata in the model; pure prepress
+engine `src/lib/illustrator/prepress.ts` (content format detection,
+separations plates + ink readout, preflight, print range/tiling/marks
+geometry, colour-mode conversion with gamut-shift report, statistics,
+XMP build/parse, package report) and EPS/DXF codecs
+`src/lib/illustrator/formats.ts` (DSC EPS write with CMYK/spot/marks,
+operator-subset EPS read incl. legacy AI, R2000 DXF write/read, every
+import returns an itemised conversion report); server
+`src/server/illustrator-formats.ts` renders PDF with pdf-lib (already
+in the stack — no new dependency): seven presets incl. PDF/X-1a/X-3/X-4
+with declared FOGRA39 output intent, trim/bleed boxes, printer's
+marks, overprint/transparency ExtGStates, XMP stream; .ai/.ait write
+is PDF-compatible artwork plus Dockflow private editing data
+attachment and reopens losslessly, foreign PDF artwork extracts from
+the content stream; SVGZ, raster export via sharp, print plan +
+print PDF through the same renderer, package zip; Prepress panel
+(setup/separations/preflight/print/export/import); server
+`illustrator.exportPdf`/`exportAi`/`importFile`/`exportEps`/
+`exportDxf`/`exportSvgz`/`exportRaster`/`separations`/`preflight`/
+`printDocument`/`packageDocument`/`documentSetup` auto-MCP.
+Slice-7 partials: DWG decoder decision, ICC profile stream, PDF
+images/shadings/multi-page, PSD/BMP/TGA raster, canvas tiling +
+flattener highlight previews, physical printer selection.
 Remaining slices per §7. Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every

@@ -51,7 +51,7 @@
 - [ ] New document: bleed on all sides, linked bleed values
 - [ ] New from template gallery with preview thumbnails and categories
 - [ ] New from custom user template (.ait equivalent), save as template
-- [ ] Open local file (every format §26) with format detection by content, not extension alone
+- [ ] Open local file (every format §26) with format detection by content, not extension alone — slice 7 partial: content detection + AI/AIT/PDF/EPS/SVG/SVGZ/DXF open with conversion report; DWG pending decoder decision
 - [ ] Open recent documents: pinned, remove, clear, missing-file handling
 - [ ] Open from server storage / account documents
 - [ ] Open as copy; open read-only with clear status indication
@@ -67,25 +67,25 @@
 - [ ] Recovery snapshot + restore unsaved/crashed document
 - [ ] Version history: list, preview, restore, compare versions
 - [ ] Close document with unsaved-changes prompt; close all
-- [ ] Document info: title, author, description, keywords, copyright status/notice/URL
-- [ ] Document info: XMP metadata read/write round-trip
+- [ ] Document info: title, author, description, keywords, copyright status/notice/URL — slice 7 partial: full model + server documentSetup; panel edits title/author
+- [x] Document info: XMP metadata read/write round-trip — slice 7: buildXmp/parseXmp + PDF Metadata stream, unit round-trip verified
 - [ ] Document setup dialog: units, artboards, bleed, transparency grid, type options
-- [ ] Document colour mode switch RGB ↔ CMYK with conversion warning + preview of shifts
+- [ ] Document colour mode switch RGB ↔ CMYK with conversion warning + preview of shifts — slice 7 partial: switch + gamut-shift report by name; visual preview pending
 - [ ] Assign profile vs convert to profile (working spaces, rendering intent, black point)
-- [ ] Package document: collect links, fonts, report, copy to folder (§21)
-- [ ] Export As: format picker with per-format options (§26)
+- [ ] Package document: collect links, fonts, report, copy to folder (§21) — slice 7 partial: package zip (AI+PDF+report+font notes); font files referenced, links pending §15
+- [x] Export As: format picker with per-format options (§26) — slice 7: Prepress panel export row (PDF preset, AI/AIT/EPS/DXF/SVGZ/raster/package), server-rendered
 - [ ] Export for Screens: artboards and assets tabs (§22)
 - [ ] Export Selection as asset
 - [ ] Asset Export panel: drag artwork to panel, scale/format rows, export (§22)
 - [ ] Save for Web (legacy): GIF/JPEG/PNG-8/PNG-24/SVG/WBMP, slice selection (§22)
-- [ ] Print dialog entry (§21); print preview with tiling/overprint preview
+- [ ] Print dialog entry (§21); print preview with tiling/overprint preview — slice 7 partial: print section (copies/range/scale/marks/output) renders print PDF; canvas tiling preview pending
 - [ ] Share: invite people, view/edit/comment permissions, copy link
 - [ ] Share for review: link generation, comment pins, resolve state (§24)
 - [ ] Invite to edit / co-editing presence entry point
 - [ ] Document fonts list: used fonts, missing-font dialog with substitution/activation path
 - [ ] Find Font dialog: replace document-wide, per-font, with style mapping
 - [ ] Links panel entry: relink, update, embed/unembed (§15)
-- [ ] File info panel: document statistics (objects, paths, points, placed images)
+- [x] File info panel: document statistics (objects, paths, points, placed images) — slice 7: statistics in Prepress panel (placed images pending §15)
 - [ ] Preferences entry from File/app menu (§23)
 - [ ] Keyboard shortcuts entry from File/app menu (§23)
 - [ ] Exit/quit equivalent closes panels with save prompts honoured
@@ -688,25 +688,25 @@
 
 ## 21. Print & Prepress
 
-- [ ] Print dialog: printer/preset selection, copies, collate, reverse order
-- [ ] Print range: all artboards, range syntax, ignore artboards (whole canvas)
-- [ ] Media size/orientation, placement position, scaling fit/custom, tile pages (imageable/full, overlap)
-- [ ] Marks & bleed: trim/registration/colour bars/page info, mark type/weight/offset, bleed values, use document bleed
-- [ ] Output: composite/separations (host-based/in-RIP), mode, resolution, frequency, angle, spot functions
+- [ ] Print dialog: printer/preset selection, copies, collate, reverse order — slice 7 partial: copies/collate/reverse in print plan; physical printer selection is host/Tauri
+- [x] Print range: all artboards, range syntax, ignore artboards (whole canvas) — slice 7: parsePrintRange + planPrintPages, unit-verified
+- [ ] Media size/orientation, placement position, scaling fit/custom, tile pages (imageable/full, overlap) — slice 7 partial: media/orientation/fit/custom/tile+overlap in planPrintPages; panel exposes scale mode
+- [x] Marks & bleed: trim/registration/colour bars/page info, mark type/weight/offset, bleed values, use document bleed — slice 7: printerMarks geometry drawn in PDF + EPS, trim/bleed boxes set
+- [ ] Output: composite/separations (host-based/in-RIP), mode, resolution, frequency, angle, spot functions — slice 7 partial: composite/separations output choice; screening frequency/angle pending
 - [ ] Emulsion, image polarity, printer resolution, convert spot to process toggle
 - [ ] Graphics: flatness, font download (none/subset/complete), PostScript level/language, data format
 - [ ] Colour management print: document/profile handling, print profile, rendering intent, preserve numbers
 - [ ] Advanced: overprint preset (preserve/discard/simulate), transparency flattener preset, overprint black
-- [ ] Summary panel with warnings (missing fonts/links, transparency, spot usage)
+- [ ] Summary panel with warnings (missing fonts/links, transparency, spot usage) — slice 7 partial: preflight list covers fonts/transparency/spot/ink/hairlines
 - [ ] Save/load print presets; preset per account in settings/profile layer
-- [ ] Separations Preview panel: plate toggles CMYK + spots, ink limit readout, overprint preview link
-- [ ] Flattener Preview panel: highlight rasterised regions/complex, refresh, zoom
+- [x] Separations Preview panel: plate toggles CMYK + spots, ink limit readout, overprint preview link — slice 7: plate toggles + coverage + total-ink readout (overprint preview link pending)
+- [ ] Flattener Preview panel: highlight rasterised regions/complex, refresh, zoom — slice 7 partial: flattener preset in print settings + PDF/X-1a flattening; highlight preview pending
 - [ ] Attributes panel overprint/knockout/URL/image map settings (§16/§22)
 - [ ] Package for print (§1) incl. fonts report and link report
-- [ ] PDF/X export presets (PDF/X-1a, X-3, X-4) with output intent (§26)
-- [ ] Preflight checks: missing fonts, low-res images, RGB in CMYK doc, total ink, hairlines, overprint white warnings
+- [x] PDF/X export presets (PDF/X-1a, X-3, X-4) with output intent (§26) — slice 7: presets + FOGRA39 output intent declared (ICC profile stream pending)
+- [x] Preflight checks: missing fonts, low-res images, RGB in CMYK doc, total ink, hairlines, overprint white warnings — slice 7: preflight engine + panel (low-res images pending §15 placed images)
 - [ ] Print tiling preview on canvas with page boundaries
-- [ ] Server-side print rendering identical to PDF export output
+- [x] Server-side print rendering identical to PDF export output — slice 7: printDocument uses the same renderPdf renderer by construction
 
 ## 22. Web, Interactive & Export Assets
 
@@ -805,19 +805,19 @@
 
 ### Formats
 
-- [ ] .ai read: PDF-based AI (modern) full artwork extraction (§plan strategy)
-- [ ] .ai read: legacy EPS-based AI (pre-CS) via server conversion
-- [ ] .ai write: PDF-compatible AI with private editing data strategy documented (§plan)
-- [ ] .ait template read/write
-- [ ] .eps read/write: PostScript interpretation server-side, preview handling, transparency flattening on write
+- [x] .ai read: PDF-based AI (modern) full artwork extraction (§plan strategy) — slice 7: Dockflow .ai reopens losslessly from private data; foreign PDF artwork extracted from content stream
+- [x] .ai read: legacy EPS-based AI (pre-CS) via server conversion — slice 7: EPS operator interpreter, conversion report itemised
+- [x] .ai write: PDF-compatible AI with private editing data strategy documented (§plan) — slice 7: PDF artwork + dockflow-document.json private data attachment
+- [x] .ait template read/write — slice 7: template export + open via the .ai path
+- [x] .eps read/write: PostScript interpretation server-side, preview handling, transparency flattening on write — slice 7: DSC EPS write (CMYK/spot/marks, transparency flattened + stated), operator-subset read
 - [ ] .svg read/write: paths, gradients, patterns, text, symbols, masks, blend modes, CSS
-- [ ] .svgz compressed SVG read/write
-- [ ] .pdf read: place/import pages as editable artwork (text, vectors, images, spot colours)
-- [ ] .pdf write: presets (Illustrator Default, Press Quality, High Quality Print, Smallest File, PDF/X-1a/X-3/X-4), compatibility levels
-- [ ] .pdf write options: preserve editing capabilities, embed page thumbnails, optimise fast web view, create layers from top-level layers, compression/downsampling, marks/bleed, output intent, security (passwords/permissions), tagged PDF
-- [ ] .dxf read/write: AutoCAD versions, scale, lineweights, layers mapping
+- [x] .svgz compressed SVG read/write — slice 7: gzip export + content-detected import
+- [ ] .pdf read: place/import pages as editable artwork (text, vectors, images, spot colours) — slice 7 partial: page-1 content-stream extraction (paths/colour/text); images/shadings approximated, reported
+- [x] .pdf write: presets (Illustrator Default, Press Quality, High Quality Print, Smallest File, PDF/X-1a/X-3/X-4), compatibility levels — slice 7: all seven presets server-rendered (compatibility level fixed by pdf-lib)
+- [ ] .pdf write options: preserve editing capabilities, embed page thumbnails, optimise fast web view, create layers from top-level layers, compression/downsampling, marks/bleed, output intent, security (passwords/permissions), tagged PDF — slice 7 partial: preserve-editing, marks/bleed, output intent, smallest-file object streams; thumbnails/layers/security/tagged pending
+- [x] .dxf read/write: AutoCAD versions, scale, lineweights, layers mapping — slice 7: R2000 LWPOLYLINE/TEXT write, LINE/POLYLINE/CIRCLE/ARC/TEXT/SPLINE read, layers as groups
 - [ ] .dwg read/write status with version support matrix
-- [ ] .png/.jpeg/.tiff/.psd/.gif/.bmp/.tga/.webp raster export with resolution/colour/alpha options
+- [ ] .png/.jpeg/.tiff/.psd/.gif/.bmp/.tga/.webp raster export with resolution/colour/alpha options — slice 7 partial: PNG/JPEG/TIFF/WebP/GIF at scale via sharp; PSD/BMP/TGA pending
 - [ ] .psd write with layers preserved (write layers, maximum editability options)
 - [ ] .emf/.wmf read/write status; .cgm/.dcs/.pict legacy import status documented
 - [ ] .fxg read/write status (legacy Flash XML)
@@ -841,9 +841,9 @@
 - [ ] Masks: clipping + opacity mask artwork and settings
 - [ ] Live effects incl. 3D/envelope/blend/repeat source objects editable after reopen
 - [ ] Variables/data sets, actions, graphic styles, swatch libraries embedded in file
-- [ ] Metadata XMP, document info, colour mode, raster effects resolution
+- [x] Metadata XMP, document info, colour mode, raster effects resolution — slice 7: XMP + Document Info + colour mode/bleed in model, AI/PDF round-trip verified
 - [ ] Unknown/unsupported constructs preserved opaquely where format allows, with import report listing every conversion
-- [ ] Import report dialog: fonts substituted, effects expanded, colours converted, features approximated — itemised, never silent
+- [ ] Import report dialog: fonts substituted, effects expanded, colours converted, features approximated — itemised, never silent — slice 7 partial: itemised conversion report returned by importFile + shown in status; dialog pending
 - [ ] File size/compression options honoured; deterministic output for identical input (diff-friendly)
 
 ## 27. Core Engine & Document Model
