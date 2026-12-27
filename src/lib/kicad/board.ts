@@ -148,6 +148,8 @@ export interface DimensionPayload {
   /** Where the value text sits along the dimension line. */
   textPosition: 'middle' | 'start' | 'end';
   arrowLength: number;
+  /** Orthogonal axis measured. */
+  axis?: 'x' | 'y';
   /** Third point for angular dimensions (vertex is `start`). */
   third?: [number, number];
 }
@@ -775,6 +777,9 @@ function parseGraphic(node: SList, head: string): BoardGraphic {
           ? scalarAt(childList(style ?? node, 'text_position') ?? node, 1)
           : 'middle') as DimensionPayload['textPosition'],
         arrowLength: num(childList(style ?? node, 'arrow_length'), 1) || 1,
+        ...(scalarAt(childList(node, 'orientation') ?? node, 1) === 'vertical'
+          ? { axis: 'y' as const }
+          : {}),
         ...(xy[2] ? { third: pointOf(xy[2]) } : {}),
       },
       ...textProps,
@@ -1218,6 +1223,7 @@ function serializeGraphic(graphic: BoardGraphic): SExpr[] {
           ...(d.third ? [xy('xy', d.third)] : []),
         ),
         list(atom('height'), atom(f(d.height))),
+        ...(d.axis === 'y' ? [list(atom('orientation'), atom('vertical'))] : []),
         list(
           atom('format'),
           list(atom('units'), atom(d.units)),

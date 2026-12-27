@@ -8,6 +8,7 @@
  * output negates Y (Y up), matching KiCad's own plot convention.
  */
 import { type Board, netName, padPosition, ratsnest, runDrc } from './board';
+import { expandGraphicForPlot } from './board-graphics';
 import type { Schematic } from './schematic';
 
 export interface OutputFile {
@@ -187,7 +188,9 @@ function plotLayer(board: Board, layer: string, options: GerberPlotOptions = {})
         writer.region(zone.polygon);
     }
   }
-  for (const graphic of board.graphics.filter((g) => g.layer === layer)) {
+  for (const graphic of board.graphics
+    .filter((g) => g.layer === layer)
+    .flatMap(expandGraphicForPlot)) {
     if (graphic.kind === 'polygon' && graphic.polygon?.length) {
       if (graphic.filled) writer.region(graphic.polygon);
       else

@@ -5,6 +5,7 @@
  * drill table) drawings. Pure functions over the board model.
  */
 import { type Board, LAYER_COLOURS, padPosition } from './board';
+import { expandGraphicForPlot } from './board-graphics';
 import { boardBounds, type OutputFile } from './manufacturing';
 
 const esc = (value: string) =>
@@ -70,8 +71,17 @@ function layerItems(board: Board, layer: string): DrawItem[] {
         items.push({ kind: 'polygon', points: zone.polygon, width: 0.05, filled: true });
     }
   }
-  for (const graphic of board.graphics.filter((g) => g.layer === layer)) {
-    if (graphic.kind === 'text') {
+  for (const graphic of board.graphics
+    .filter((g) => g.layer === layer)
+    .flatMap(expandGraphicForPlot)) {
+    if (graphic.kind === 'polygon' && graphic.polygon?.length) {
+      items.push({
+        kind: 'polygon',
+        points: graphic.polygon,
+        width: graphic.width,
+        filled: graphic.filled,
+      });
+    } else if (graphic.kind === 'text') {
       items.push({
         kind: 'text',
         points: [graphic.start],
@@ -86,7 +96,7 @@ function layerItems(board: Board, layer: string): DrawItem[] {
       });
     } else {
       items.push({
-        kind: graphic.kind,
+        kind: graphic.kind as DrawItem['kind'],
         points: [graphic.start, graphic.end],
         width: graphic.width,
       });
