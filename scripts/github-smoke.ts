@@ -904,5 +904,27 @@ check(
   ),
 );
 
+check(
+  'slice 30 i18n actions surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/actions.tsx',
+      '../src/components/github/workflow-file.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([actions, workflowFile, en, cs, sk]) =>
+      actions.includes('repository.actions.runWorkflow') &&
+      actions.includes('actionsStatusLabel') &&
+      workflowFile.includes('repository.actions.createWorkflow') &&
+      workflowFile.includes('repository.actions.billableMinutes') &&
+      en.includes('actions: {') &&
+      cs.includes('actions: {') &&
+      sk.includes('actions: {'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
