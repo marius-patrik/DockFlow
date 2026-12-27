@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateRequiredText } from '../../src/lib/form-errors/validate-required-text';
 import { validateConnectionDraft } from '../../src/components/database/validate-connection-draft';
 import { validateCreateTableDraft } from '../../src/components/database/validate-create-table-draft';
+import { validateRequiredText } from '../../src/lib/form-errors/validate-required-text';
 import { validateHostDraft } from '../../src/lib/validate-host-draft';
 
 const messages = {
