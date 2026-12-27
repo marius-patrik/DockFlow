@@ -6,6 +6,8 @@
  */
 
 import { evaluateAssembly } from '../src/lib/cad/assembly';
+import { generateCamToolpaths } from '../src/lib/cad/cam';
+import { postProcessCam, simulateCamToolpaths } from '../src/lib/cad/cam-post';
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
 import { outcomeToFeatures, solveGenerative } from '../src/lib/cad/generative';
 import {
@@ -1253,6 +1255,62 @@ check(
   `(${genFeatures.length} boxes)`,
 );
 
+// CAM (§13): setup on the recomputed body, 2D toolpaths, simulation,
+// Fanuc canned cycle vs GRBL expanded post.
+const camSetup = {
+  id: 'smoke-setup',
+  name: 'Smoke setup',
+  stock: { kind: 'from-body' as const, sizeMm: [54, 34, 12] as [number, number, number], offsetMm: [2, 2, 2] as [number, number, number] },
+  wcs: { originMm: [0, 0, 12] as [number, number, number], axes: 'xyz', offsetCode: 'G54' },
+  machineId: 'mill-3axis',
+  materialId: 'aluminium-6061',
+  operations: [
+    {
+      id: 'face', name: 'Face', kind: 'face' as const, toolId: 'em10-flat',
+      geometry: { kind: 'rect' as const, x: -27, y: -17, width: 54, height: 34 },
+      depthMm: 2,
+    },
+    {
+      id: 'pocket', name: 'Pocket', kind: 'pocket' as const, toolId: 'em6-flat',
+      geometry: { kind: 'rect' as const, x: -15, y: -10, width: 30, height: 20 },
+      depthMm: 5, stepdownMm: 2.5,
+    },
+    {
+      id: 'drill', name: 'Drill', kind: 'drill' as const, toolId: 'drill5',
+      geometry: { kind: 'points' as const, points: [[-20, -10], [20, 10]] as Array<[number, number]> },
+      depthMm: 12, drillCycle: 'peck' as const, peckMm: 3,
+    },
+  ],
+};
+const camResult = generateCamToolpaths({
+  design,
+  setup: camSetup,
+  modelBounds: result.mass.bbox,
+});
+check(
+  'cam toolpaths + time',
+  camResult.operations.length === 3 && camResult.totalTimeSeconds > 0 &&
+    camResult.operations.every((op) => op.moves.length > 2),
+  `(${(camResult.totalTimeSeconds / 60).toFixed(2)} min, ${camResult.toolChanges} tools)`,
+);
+const camSim = simulateCamToolpaths({
+  design,
+  setup: camSetup,
+  result: camResult,
+  modelBounds: result.mass.bbox,
+});
+check(
+  'cam simulation removes stock, no gouge',
+  camSim.removedVolumeMm3 > 0 && camSim.gougeCells === 0,
+  `(${(camSim.removedVolumeMm3 / 1000).toFixed(2)} cm3 removed)`,
+);
+const fanucPost = postProcessCam({ setup: camSetup, result: camResult, options: { postId: 'fanuc' } });
+const grblPost = postProcessCam({ setup: camSetup, result: camResult, options: { postId: 'grbl' } });
+check(
+  'cam posts fanuc canned / grbl expanded',
+  fanucPost.gcode.includes('G83') && !grblPost.gcode.includes('G83') && grblPost.gcode.includes('M2'),
+);
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -1292,6 +1350,16 @@ for (const name of [
   'dockflow_cad_generativeFilter',
   'dockflow_cad_generativeScatter',
   'dockflow_cad_generativeOutcomeToDesign',
+  'dockflow_cad_camLibrary',
+  'dockflow_cad_camGenerate',
+  'dockflow_cad_camStart',
+  'dockflow_cad_camJob',
+  'dockflow_cad_camCancel',
+  'dockflow_cad_camSimulate',
+  'dockflow_cad_camPost',
+  'dockflow_cad_camSetupSheet',
+  'dockflow_cad_camImportTools',
+  'dockflow_cad_camExportTools',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

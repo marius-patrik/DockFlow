@@ -590,6 +590,111 @@ export const generativeStudyInput = z.object({
   iterations: z.number().int().min(1).max(20).optional(),
 });
 
+const camBoundsInput = z.object({ min: vec3, max: vec3 });
+export const camToolInput = z.object({
+  id: featureId,
+  name: featureName,
+  kind: z.enum([
+    'flat-endmill', 'ball-endmill', 'bull-nose', 'drill', 'tap',
+    'chamfer', 'v-bit', 'turning', 'boring-bar',
+  ]),
+  diameterMm: num.positive(),
+  cornerRadiusMm: num.min(0).optional(),
+  flutes: z.number().int().min(1).max(12),
+  fluteLengthMm: num.positive(),
+  overallLengthMm: num.positive(),
+  material: z.enum(['carbide', 'hss', 'ceramic']),
+  holderDiameterMm: num.positive(),
+  holderLengthMm: num.positive(),
+  stickOutMm: num.positive(),
+  toolNumber: z.number().int().min(0).max(999),
+  threadPitchMm: num.positive().optional(),
+  angleDeg: num.min(1).max(179).optional(),
+});
+const camGeometryInput = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('rect'), x: num, y: num, width: num.positive(), height: num.positive() }),
+  z.object({ kind: z.literal('circle'), cx: num, cy: num, radius: num.positive() }),
+  z.object({ kind: z.literal('polygon'), points: z.array(z.tuple([num, num])).min(3).max(2000) }),
+  z.object({ kind: z.literal('points'), points: z.array(z.tuple([num, num])).min(1).max(2000) }),
+  z.object({
+    kind: z.literal('polyline'),
+    points: z.array(z.tuple([num, num])).min(2).max(5000),
+    closed: z.boolean().optional(),
+  }),
+]);
+const camOperationParams = {
+  toolId: featureId,
+  topZMm: num.optional(),
+  depthMm: num.positive(),
+  stepdownMm: num.positive().optional(),
+  stepoverFraction: num.min(0.01).max(1).optional(),
+  stockToLeaveMm: num.min(0).optional(),
+  feedMmMin: num.positive().optional(),
+  plungeFeedMmMin: num.positive().optional(),
+  spindleRpm: num.positive().optional(),
+  safeZMm: num.min(0).optional(),
+  compensation: z.enum(['computer', 'control', 'wear', 'none']).optional(),
+  leadInMm: num.min(0).optional(),
+  leadOutMm: num.min(0).optional(),
+  tabs: z
+    .object({
+      count: z.number().int().min(0).max(50),
+      widthMm: num.positive(),
+      heightMm: num.min(0),
+    })
+    .optional(),
+  drillCycle: z
+    .enum(['drill', 'peck', 'chip-break', 'ream', 'bore', 'counterbore', 'tap'])
+    .optional(),
+  peckMm: num.positive().optional(),
+  pitchMm: num.positive().optional(),
+  finishingPasses: z.number().int().min(0).max(10).optional(),
+  rampAngleDeg: num.min(0).max(45).optional(),
+  suppressed: z.boolean().optional(),
+};
+const camOperationKind = z.enum([
+  'face', 'adaptive-clearing', 'pocket', 'contour', 'slot', 'thread-mill',
+  'bore', 'engrave', 'trace', 'chamfer', 'drill',
+]);
+export const camSetupInput = z.object({
+  id: featureId,
+  name: featureName,
+  stock: z.object({
+    kind: z.enum(['box', 'cylinder', 'from-body']),
+    sizeMm: vec3,
+    offsetMm: vec3,
+    originMm: vec3.optional(),
+  }),
+  wcs: z.object({
+    originMm: vec3,
+    axes: z.string().regex(/^[xyz]{3}$/),
+    offsetCode: z.string().max(10).optional(),
+  }),
+  machineId: featureId,
+  materialId: featureId,
+  fixtureName: featureName.optional(),
+  fixtureBounds: z.array(camBoundsInput).max(50).optional(),
+  avoidBounds: z.array(camBoundsInput).max(50).optional(),
+  operations: z
+    .array(
+      z.object({
+        id: featureId,
+        name: featureName,
+        kind: camOperationKind,
+        geometry: camGeometryInput,
+        ...camOperationParams,
+      }),
+    )
+    .max(200),
+  generatedHash: z.string().max(64).optional(),
+});
+export const camTemplateInput = z.object({
+  id: featureId,
+  name: featureName,
+  kind: camOperationKind,
+  params: z.object({ ...camOperationParams, toolId: featureId.optional(), depthMm: num.positive().optional() }),
+});
+
 export const designInput = z
   .object({
     componentDefinitions: z
@@ -812,6 +917,9 @@ export const designInput = z
       .optional(),
     simulationStudies: z.array(simulationStudyInput).max(100).optional(),
     generativeStudies: z.array(generativeStudyInput).max(100).optional(),
+    camSetups: z.array(camSetupInput).max(50).optional(),
+    camTools: z.array(camToolInput).max(500).optional(),
+    camOperationTemplates: z.array(camTemplateInput).max(200).optional(),
     modelParameterNames: z.record(z.string().max(200), z.string().trim().max(100)).optional(),
     features: z.array(featureInput).max(1000),
   })

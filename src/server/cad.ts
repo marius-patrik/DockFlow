@@ -4,6 +4,17 @@ import { z } from 'zod';
 import { cadDesigns } from '../db/schema';
 import { explodeAssembly } from '../lib/cad/assembly';
 import {
+  CAM_CUTTING_PRESETS,
+  CAM_MACHINES,
+  CAM_TOOL_LIBRARY,
+  camSetupStale,
+  camToolsForDesign,
+  exportCamTools,
+  generateCamToolpaths,
+  importCamTools,
+} from '../lib/cad/cam';
+import { camSetupSheet, postProcessCam, simulateCamToolpaths } from '../lib/cad/cam-post';
+import {
   filterOutcomes,
   GENERATIVE_METHODS,
   normalizeGenerativeStudy,
@@ -48,6 +59,9 @@ import {
 import { solveSketch } from '../lib/cad/solve-sketch';
 import type {
   CadConstraint,
+  CadCamBounds,
+  CadCamResult,
+  CadCamSetup,
   CadDesign,
   CadGenerativeOutcome,
   CadGenerativeStudy,
@@ -61,6 +75,7 @@ import {
   constraintInput,
   designInput,
   entityInput,
+  camSetupInput,
   generativeStudyInput,
   num,
   pointRefInput,
@@ -281,6 +296,61 @@ function generativeCombos(study: CadGenerativeStudy) {
     : [{ id: 'unrestricted', method: 'unrestricted' as const }];
   return candidates.flatMap((candidate) => manufacturing.map((method) => ({ candidate, method })));
 }
+
+/** Model bounds from a kernel recompute, for CAM stock-from-body. */
+async function camModelBounds(
+  userId: string,
+  document: CadDesign,
+): Promise<CadCamBounds | null> {
+  if (!cadKernelInstalled() || document.features.length === 0) return null;
+  try {
+    const prepared = prepareDesignWithReport(document);
+    if (hasAssembly(document)) {
+      const { instances } = await assemblyRequest(userId, prepared.document, prepareDesign);
+      const result = await kernel<CadRecomputeResult>({ op: 'assembly', instances });
+      return result.mass.bbox;
+    }
+    const result = await kernel<CadRecomputeResult>({
+      op: 'recompute',
+      design: prepared.document,
+    });
+    return result.mass.bbox;
+  } catch {
+    return null;
+  }
+}
+
+function findCamSetup(document: CadDesign, setupId: string): CadCamSetup {
+  const setup = (document.camSetups ?? []).find((entry) => entry.id === setupId);
+  if (!setup) throw new TRPCError({ code: 'NOT_FOUND', message: `unknown CAM setup ${setupId}` });
+  return setup;
+}
+
+async function runCamGenerate(
+  userId: string,
+  document: CadDesign,
+  setup: CadCamSetup,
+): Promise<{ result: CadCamResult; modelBounds: CadCamBounds | null }> {
+  const modelBounds = await camModelBounds(userId, document);
+  const result = generateCamToolpaths({ design: document, setup, modelBounds });
+  if (setup.stock.kind === 'from-body' && !modelBounds)
+    result.warnings.push('model bounds unavailable (kernel), stock fell back to the setup size');
+  return { result, modelBounds };
+}
+
+/** CAM generation jobs (§13): in-memory, per-account, cancellable. */
+interface CamJob {
+  id: string;
+  userId: string;
+  status: 'running' | 'done' | 'cancelled' | 'failed';
+  done: number;
+  total: number;
+  result: CadCamResult | null;
+  error?: string;
+  cancelRequested: boolean;
+}
+const camJobs = new Map<string, CamJob>();
+let camJobCounter = 0;
 
 export const cadRouter = t.router({
   kernelStatus: protectedProcedure.query(async () => {
@@ -1045,6 +1115,198 @@ export const cadRouter = t.router({
         featureCount: features.length,
       };
     }),
+  /** CAM tool/machine/post library + cutting presets (§13). */
+  camLibrary: protectedProcedure.query(async () => ({
+    tools: CAM_TOOL_LIBRARY,
+    machines: CAM_MACHINES,
+    cuttingPresets: CAM_CUTTING_PRESETS,
+    posts: ['fanuc', 'haas', 'mazak', 'grbl', 'marlin'],
+  })),
+  /** Generate toolpaths for a setup (also reports stale state). */
+  camGenerate: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        setupId: z.string().min(1).max(100).optional(),
+        setup: camSetupInput.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const setup =
+        (input.setup as CadCamSetup | undefined) ?? findCamSetup(document, input.setupId ?? '');
+      const { result, modelBounds } = await runCamGenerate(ctx.session.user.id, document, setup);
+      return {
+        result,
+        modelBounds,
+        stale: camSetupStale(setup, camToolsForDesign(document), modelBounds),
+      };
+    }),
+  /** Start a CAM generation job: progress per operation, cancel. */
+  camStart: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        setupId: z.string().min(1).max(100).optional(),
+        setup: camSetupInput.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const setup =
+        (input.setup as CadCamSetup | undefined) ?? findCamSetup(document, input.setupId ?? '');
+      const active = setup.operations.filter((op) => !op.suppressed);
+      const job: CamJob = {
+        id: `cam-job-${++camJobCounter}`,
+        userId: ctx.session.user.id,
+        status: 'running',
+        done: 0,
+        total: Math.max(active.length, 1),
+        result: null,
+        cancelRequested: false,
+      };
+      camJobs.set(job.id, job);
+      void (async () => {
+        try {
+          const modelBounds = await camModelBounds(job.userId, document);
+          for (let i = 1; i <= active.length; i++) {
+            if (job.cancelRequested) {
+              job.status = 'cancelled';
+              return;
+            }
+            job.result = generateCamToolpaths({
+              design: document,
+              setup: { ...setup, operations: active.slice(0, i) },
+              modelBounds,
+            });
+            job.done = i;
+            await new Promise((resolve) => setImmediate(resolve));
+          }
+          if (!job.result)
+            job.result = generateCamToolpaths({ design: document, setup, modelBounds });
+          job.done = job.total;
+          job.status = job.cancelRequested ? 'cancelled' : 'done';
+        } catch (error) {
+          job.status = 'failed';
+          job.error = error instanceof Error ? error.message : 'CAM generation failed';
+        }
+      })();
+      return { jobId: job.id, total: job.total };
+    }),
+  camJob: protectedProcedure
+    .input(z.object({ jobId: z.string().min(1).max(100) }))
+    .query(async ({ ctx, input }) => {
+      const job = camJobs.get(input.jobId);
+      if (!job || job.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: `unknown job ${input.jobId}` });
+      return {
+        jobId: job.id,
+        status: job.status,
+        done: job.done,
+        total: job.total,
+        progress: job.total ? job.done / job.total : 1,
+        result: job.result,
+        error: job.error ?? null,
+      };
+    }),
+  camCancel: protectedProcedure
+    .input(z.object({ jobId: z.string().min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const job = camJobs.get(input.jobId);
+      if (!job || job.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: `unknown job ${input.jobId}` });
+      job.cancelRequested = true;
+      return { jobId: job.id, status: job.status };
+    }),
+  /** Stock-removal simulation with gouge/collision checks. */
+  camSimulate: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        setupId: z.string().min(1).max(100).optional(),
+        setup: camSetupInput.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const setup =
+        (input.setup as CadCamSetup | undefined) ?? findCamSetup(document, input.setupId ?? '');
+      const { result, modelBounds } = await runCamGenerate(ctx.session.user.id, document, setup);
+      return {
+        result,
+        simulation: simulateCamToolpaths({ design: document, setup, result, modelBounds }),
+      };
+    }),
+  /** Post-process a setup to G-code for a controller. */
+  camPost: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        setupId: z.string().min(1).max(100).optional(),
+        setup: camSetupInput.optional(),
+        postId: z.enum(['fanuc', 'haas', 'mazak', 'grbl', 'marlin']).optional(),
+        programNumber: z.number().int().min(1).max(99999).optional(),
+        comments: z.boolean().optional(),
+        toolChange: z.enum(['auto', 'manual', 'none']).optional(),
+        coolant: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const setup =
+        (input.setup as CadCamSetup | undefined) ?? findCamSetup(document, input.setupId ?? '');
+      const { result } = await runCamGenerate(ctx.session.user.id, document, setup);
+      return {
+        ...postProcessCam({
+          setup,
+          result,
+          options: {
+            postId: input.postId,
+            programNumber: input.programNumber,
+            comments: input.comments,
+            toolChange: input.toolChange,
+            coolant: input.coolant,
+          },
+        }),
+        totalTimeSeconds: result.totalTimeSeconds,
+      };
+    }),
+  /** HTML setup sheet (tools, operations, times, simulation). */
+  camSetupSheet: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        setupId: z.string().min(1).max(100).optional(),
+        setup: camSetupInput.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const setup =
+        (input.setup as CadCamSetup | undefined) ?? findCamSetup(document, input.setupId ?? '');
+      const { result, modelBounds } = await runCamGenerate(ctx.session.user.id, document, setup);
+      const simulation = simulateCamToolpaths({ design: document, setup, result, modelBounds });
+      return { html: camSetupSheet({ design: document, setup, result, simulation }) };
+    }),
+  /** Import a tool-library JSON file into custom tools. */
+  camImportTools: protectedProcedure
+    .input(z.object({ json: z.string().min(2).max(2_000_000) }))
+    .mutation(async ({ input }) => {
+      try {
+        return { tools: importCamTools(input.json) };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'tool import failed',
+        });
+      }
+    }),
+  /** Export the design's tools (library + custom) as JSON. */
+  camExportTools: protectedProcedure
+    .input(z.object({ document: designInput }))
+    .mutation(async ({ input }) => ({
+      json: exportCamTools(camToolsForDesign(input.document as CadDesign)),
+    })),
   sheetMetalRules: protectedProcedure.query(async () => SHEET_METAL_RULE_LIBRARY),
   sheetMetalFlatPattern: protectedProcedure
     .input(
