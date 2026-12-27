@@ -3495,3 +3495,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   Behaviour identical (mechanical extraction; new helper unit
   tests 3/3, Biome clean apart from the pre-existing capture
   complexity warning).
+- 2026-12-27: CAD parity slice 20 §1 versioning & branching
+  (contract `docs/plans/cad-versioning.md`): hidden version snapshot
+  rows, every create/save a version (hash-deduped, author stamped),
+  preview/restore/annotate/milestone, feature+parameter compare with
+  highlight set, copy-on-write branch, feature-level three-way merge
+  with conflict report + ours/theirs resolutions, external-reference
+  version pinning honoured in assembly recompute, out-of-date
+  warning + update-all with diff summary, where-used; purge deletes
+  version rows; `cad.versioning.*` 13 procedures auto-MCP, Versions
+  sidebar section EN/CS/SK. Parity 370 → 381 checked / 338 open;
+  unit tests 9/9, cad-smoke all ok.

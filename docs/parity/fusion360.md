@@ -72,17 +72,17 @@
 
 ### Versioning and branching
 
-- [ ] Version history: every save a version, list with author + timestamp
-- [ ] Version preview (open read-only at version)
-- [ ] Restore / promote an older version to latest
-- [ ] Version comments / milestone flag on a version
-- [ ] Compare versions: geometry diff highlight, parameter diff list
-- [ ] Branch a design (copy-on-write branch, merge back)
-- [ ] Merge branches with conflict report (feature-level)
-- [ ] Referenced-component version pinning (assembly locks child version)
-- [ ] Update referenced components to latest, with change summary
-- [ ] Out-of-date reference warning + one-click update
-- [ ] Where-used: list assemblies/drawings referencing a design
+- [x] Version history: every save a version, list with author + timestamp — slice 20, unit tests + cad-smoke 2026-12-27
+- [x] Version preview (open read-only at version) — slice 20, unit tests + cad-smoke 2026-12-27
+- [x] Restore / promote an older version to latest — slice 20, unit tests + cad-smoke 2026-12-27
+- [x] Version comments / milestone flag on a version — slice 20, unit tests + cad-smoke 2026-12-27
+- [x] Compare versions: geometry diff highlight, parameter diff list — slice 20 (feature-level highlight set + kind deltas + thumbnails; per-face B-rep diff remains), unit tests + cad-smoke 2026-12-27
+- [x] Branch a design (copy-on-write branch, merge back) — slice 20, unit tests + cad-smoke 2026-12-27
+- [x] Merge branches with conflict report (feature-level) — slice 20, unit tests + cad-smoke 2026-12-27
+- [x] Referenced-component version pinning (assembly locks child version) — slice 20, unit tests + cad-smoke 2026-12-27
+- [x] Update referenced components to latest, with change summary — slice 20, unit tests + cad-smoke 2026-12-27
+- [x] Out-of-date reference warning + one-click update — slice 20, unit tests + cad-smoke 2026-12-27
+- [x] Where-used: list assemblies/drawings referencing a design — slice 20, unit tests + cad-smoke 2026-12-27
 
 ### Collaboration
 

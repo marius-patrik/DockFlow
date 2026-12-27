@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'CAD designs now keep a version history: every save is a version you can preview, compare, restore, branch and merge back, with referenced components pinnable to a version',
+    surface: 'CAD → Versions & branches',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'The Actions tab in Repository now follows the app language (English, Czech, Slovak), including workflow runs, logs, caches and billing minutes',
     surface: 'Repository',
   },

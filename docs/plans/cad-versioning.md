@@ -93,3 +93,9 @@ version thumbnails), not a per-face B-rep boolean diff. Merge is
 feature/parameter/top-level-key granularity; sketch-internal entity
 edits conflict as a whole-feature change. Collaboration (§1 next
 subsection) and import/export breadth remain later slices.
+
+## Status
+
+Slice 20 landed 2026-12-27: parity 370 → 381 checked / 338 open
+(§1 versioning & branching complete). Next §1 blocks: collaboration,
+import/export breadth, round-trip fidelity.

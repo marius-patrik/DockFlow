@@ -467,8 +467,14 @@ documents & projects (7 templates incl. direct-modelling/sheet-metal/
 drawing/manufacturing/electronics, searchable library with pinned/
 recent/project/folder/trash, design + custom properties, document
 settings with display units incl. fractional inches, server thumbnails,
-autosave + crash-recovery snapshots, `cad.documents.*` auto-MCP) —
-371/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+autosave + crash-recovery snapshots, `cad.documents.*` auto-MCP),
+versioning & branching (every save a version, preview/restore/
+annotate/milestone, feature+parameter compare, copy-on-write branch,
+feature-level three-way merge with conflict report + resolutions,
+external-reference version pinning honoured at recompute,
+out-of-date warning + update-all with change summary, where-used,
+`cad.versioning.*` auto-MCP) —
+381/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–20 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
