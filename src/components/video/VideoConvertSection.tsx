@@ -468,7 +468,7 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                     ))}
                   </select>
                 </label>
-                <label className="flex flex-col gap-1">
+                <div className="flex flex-col gap-1">
                   CRF
                   <Input
                     value={custom.crf}
@@ -476,8 +476,8 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                     inputMode="numeric"
                     aria-label="Custom CRF"
                   />
-                </label>
-                <label className="flex flex-col gap-1">
+                </div>
+                <div className="flex flex-col gap-1">
                   Video kbps
                   <Input
                     value={custom.videoBitrateKbps}
@@ -485,8 +485,8 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                     inputMode="numeric"
                     aria-label="Custom video bitrate"
                   />
-                </label>
-                <label className="flex flex-col gap-1">
+                </div>
+                <div className="flex flex-col gap-1">
                   Audio kbps
                   <Input
                     value={custom.audioBitrateKbps}
@@ -494,8 +494,8 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                     inputMode="numeric"
                     aria-label="Custom audio bitrate"
                   />
-                </label>
-                <label className="flex flex-col gap-1">
+                </div>
+                <div className="flex flex-col gap-1">
                   Max height
                   <Input
                     value={custom.maxHeight}
@@ -503,8 +503,8 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                     inputMode="numeric"
                     aria-label="Custom max height"
                   />
-                </label>
-                <label className="flex flex-col gap-1">
+                </div>
+                <div className="flex flex-col gap-1">
                   FPS
                   <Input
                     value={custom.fps}
@@ -512,15 +512,15 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                     inputMode="decimal"
                     aria-label="Custom fps"
                   />
-                </label>
-                <label className="flex flex-col gap-1">
+                </div>
+                <div className="flex flex-col gap-1">
                   Preset
                   <Input
                     value={custom.preset}
                     onChange={(e) => setCustom({ ...custom, preset: e.target.value })}
                     aria-label="Custom encoder preset"
                   />
-                </label>
+                </div>
                 <label className="flex items-center gap-2 pt-5">
                   <input
                     type="checkbox"
@@ -546,24 +546,24 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                 {startSec || endSec ? ` · trim ${startSec || '0'}s–${endSec || 'end'}` : ''}
               </p>
             )}
-            <label className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1">
               Destination folder
               <Input
                 value={outputDir}
                 onChange={(e) => setOutputDir(e.target.value)}
                 aria-label="Convert destination folder"
               />
-            </label>
-            <label className="flex flex-col gap-1">
+            </div>
+            <div className="flex flex-col gap-1">
               Watermark text
               <Input
                 value={watermarkText}
                 onChange={(e) => setWatermarkText(e.target.value)}
                 aria-label="Watermark text"
               />
-            </label>
+            </div>
             <div className="grid grid-cols-3 gap-2">
-              <label className="col-span-2 flex flex-col gap-1">
+              <div className="col-span-2 flex flex-col gap-1">
                 Logo image (workspace path)
                 <Input
                   value={logoPath}
@@ -571,7 +571,7 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                   placeholder="assets/logo.png"
                   aria-label="Logo image path"
                 />
-              </label>
+              </div>
               <label className="flex flex-col gap-1">
                 Position
                 <select
@@ -589,7 +589,7 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
               </label>
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <label className="flex flex-col gap-1">
+              <div className="flex flex-col gap-1">
                 Logo opacity
                 <Input
                   value={logoOpacity}
@@ -597,8 +597,8 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                   inputMode="decimal"
                   aria-label="Logo opacity"
                 />
-              </label>
-              <label className="flex flex-col gap-1">
+              </div>
+              <div className="flex flex-col gap-1">
                 Burn subtitle stream #
                 <Input
                   value={burnStream}
@@ -607,7 +607,7 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
                   placeholder="text or bitmap (PGS)"
                   aria-label="Burn subtitle stream index"
                 />
-              </label>
+              </div>
             </div>
           </div>
           <DialogFooter>
