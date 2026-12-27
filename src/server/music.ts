@@ -45,6 +45,7 @@ import {
   foldText,
   searchCatalogue,
 } from './music-catalogue';
+import { musicPodcastProcedures } from './music-podcast';
 import { musicRadioProcedures } from './music-radio';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
@@ -352,6 +353,7 @@ const trackInput = z.object({
 
 export const musicRouter = t.router({
   ...musicRadioProcedures,
+  ...musicPodcastProcedures,
   catalogueSearch: protectedProcedure
     .input(
       z.object({

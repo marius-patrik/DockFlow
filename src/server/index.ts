@@ -16,6 +16,7 @@ import { shellQuote, sshArgs } from './hosts/ssh-args';
 import { type LspSocketData, lspSocketData, lspWebSocketHandlers } from './lsp/websocket';
 import { handleMcpRequest } from './mcp/http';
 import { handleMusicStream } from './music';
+import { handleMusicPodcastEpisode } from './music-podcast';
 import { handleMusicRadioStream } from './music-radio';
 import { handlePdfRequest } from './pdf';
 import { buildTerminalEnv } from './terminal-env';
@@ -213,6 +214,11 @@ const server = Bun.serve<SocketData>({
 
     if (url.pathname.startsWith('/api/music/radio/')) {
       const response = await handleMusicRadioStream(request);
+      if (response) return response;
+    }
+
+    if (url.pathname.startsWith('/api/music/podcast-episode/')) {
+      const response = await handleMusicPodcastEpisode(request);
       if (response) return response;
     }
 
