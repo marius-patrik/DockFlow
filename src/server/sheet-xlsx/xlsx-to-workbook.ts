@@ -44,6 +44,42 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       columnCount: Math.max(26, ws.columnCount),
       cellData,
       mergeData,
+      tables: (ws.getTables?.() ?? []).map((entry) => {
+        const model = (entry as { table?: Record<string, unknown> }).table ?? {};
+        const ref = String(model.tableRef ?? model.ref ?? 'A1');
+        const style = (model.style ?? {}) as Record<string, unknown>;
+        const theme = /^TableStyle(Light|Medium|Dark)(\d+)$/.exec(String(style.theme ?? ''));
+        const columns = ((model.columns ?? []) as Record<string, unknown>[]).map((column) => ({
+          name: String(column.name ?? 'Column'),
+          totalFunction:
+            column.totalsRowFunction && column.totalsRowFunction !== 'none'
+              ? (column.totalsRowFunction as never)
+              : undefined,
+          totalLabel: column.totalsRowLabel as string | undefined,
+          totalFormula:
+            column.totalsRowFunction === 'custom'
+              ? (column.totalsRowFormula as string | undefined)
+              : undefined,
+        }));
+        return {
+          id: `table-${String(model.name ?? 'imported')}`,
+          name: String(model.name ?? 'Table'),
+          range: parseCellRange(ref),
+          headerRow: model.headerRow !== false,
+          totalRow: model.totalsRow === true,
+          styleId: theme
+            ? `${(theme[1] as string).toLowerCase()}-${theme[2]}`
+            : 'medium-2',
+          options: {
+            bandedRows: style.showRowStripes === true,
+            bandedColumns: style.showColumnStripes === true,
+            firstColumn: style.showFirstColumn === true,
+            lastColumn: style.showLastColumn === true,
+            filterButtons: true,
+          },
+          columns: columns.length ? columns : [{ name: 'Column1' }],
+        };
+      }),
       rowData,
       columnData,
       conditionalFormats: (
@@ -139,6 +175,9 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
       language: clean((wb as { language?: string }).language),
     },
     customProperties: [],
+    customLists: [],
+    cellStyles: [],
+    tableStyles: [],
     final: false,
   };
 }

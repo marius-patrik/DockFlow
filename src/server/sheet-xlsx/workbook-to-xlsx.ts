@@ -29,6 +29,51 @@ export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
       const hex = sheet.tabColor.replace('#', '');
       ws.properties.tabColor = { argb: hex.length === 6 ? `FF${hex}` : hex };
     }
+    // Bound Tables (slice 13): addTable first so the cell pass below
+    // overwrites values/styles with the workbook's own (incl. totals
+    // formulas ExcelJS cannot express for column 1).
+    for (const table of sheet.tables ?? []) {
+      const dataStart = table.range.startRow + (table.headerRow ? 1 : 0);
+      const dataEnd = table.range.endRow - (table.totalRow ? 1 : 0);
+      const rows: unknown[][] = [];
+      for (let r = dataStart; r <= dataEnd; r++) {
+        rows.push(
+          table.columns.map((_, i) => {
+            const cell = sheet.cellData[String(r)]?.[String(table.range.startColumn + i)];
+            return cell?.v ?? null;
+          }),
+        );
+      }
+      const themeMatch = /^(light|medium|dark)-(\d+)$/.exec(table.styleId);
+      ws.addTable({
+        name: table.name,
+        ref: `${columnLetters(table.range.startColumn)}${table.range.startRow + 1}`,
+        headerRow: table.headerRow,
+        totalsRow: table.totalRow,
+        style: {
+          theme: themeMatch
+            ? `TableStyle${themeMatch[1] === 'light' ? 'Light' : themeMatch[1] === 'dark' ? 'Dark' : 'Medium'}${themeMatch[2]}`
+            : 'TableStyleMedium2',
+          showRowStripes: table.options.bandedRows,
+          showColumnStripes: table.options.bandedColumns,
+          showFirstColumn: table.options.firstColumn,
+          showLastColumn: table.options.lastColumn,
+        },
+        columns: table.columns.map((column) => ({
+          name: column.name,
+          filterButton: table.options.filterButtons,
+          totalsRowLabel: column.totalLabel,
+          totalsRowFunction:
+            column.totalFunction && column.totalFunction !== 'custom'
+              ? column.totalFunction
+              : column.totalFunction === 'custom'
+                ? 'custom'
+                : 'none',
+          totalsRowFormula: column.totalFormula,
+        })) as never,
+        rows: rows as never,
+      });
+    }
     for (const [colKey, col] of Object.entries(sheet.columnData)) {
       const column = ws.getColumn(Number(colKey) + 1);
       if (col.w) column.width = col.w / 7;

@@ -1,4 +1,5 @@
 import { columnLetters, type SheetWorkbook } from '../lib/sheet-model';
+import { expandStructuredReferences } from '../lib/sheet-tables';
 import {
   cellToText,
   dateToExcelSerial,
@@ -71,7 +72,8 @@ export class SheetCalculator {
     if (this.visiting.has(key)) throw new FormulaError('#CYCLE!');
     this.visiting.add(key);
     try {
-      const formula = cell.f.startsWith('=') ? cell.f.slice(1) : cell.f;
+      const raw = cell.f.startsWith('=') ? cell.f.slice(1) : cell.f;
+      const formula = this.expand(raw, sheetId, row);
       const value = this.eval(new FormulaParser(formula).parse(), sheetId);
       const scalar = Array.isArray(value) ? (value[0] ?? null) : value;
       this.cache.set(key, scalar);
@@ -81,8 +83,18 @@ export class SheetCalculator {
     }
   }
 
+  /** Structured table references expand to A1 before parsing (slice 13). */
+  private expand(formula: string, sheetId: string, row?: number): string {
+    try {
+      return expandStructuredReferences(formula, this.workbook, sheetId, row);
+    } catch {
+      throw new FormulaError('#REF!');
+    }
+  }
+
   evaluateFormula(formula: string, sheetId: string): CellValue {
-    const src = formula.startsWith('=') ? formula.slice(1) : formula;
+    const raw = formula.startsWith('=') ? formula.slice(1) : formula;
+    const src = this.expand(raw, sheetId);
     const v = this.eval(new FormulaParser(src).parse(), sheetId);
     return Array.isArray(v) ? (v[0] ?? null) : v;
   }
@@ -127,9 +139,10 @@ export class SheetCalculator {
         if (this.visitingNames.has(key)) throw new FormulaError('#CYCLE!');
         this.visitingNames.add(key);
         try {
-          const src = defined.refersTo.startsWith('=')
+          const raw = defined.refersTo.startsWith('=')
             ? defined.refersTo.slice(1)
             : defined.refersTo;
+          const src = this.expand(raw, defined.scopeSheetId ?? sheetId);
           return this.eval(new FormulaParser(src).parse(), defined.scopeSheetId ?? sheetId);
         } finally {
           this.visitingNames.delete(key);

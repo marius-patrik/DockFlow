@@ -99,6 +99,47 @@ export function isValidDefinedName(name: string): boolean {
     !/^(TRUE|FALSE)$/i.test(name)
   );
 }
+/** Bound Excel Table object (slice 13, docs/plans/sheet-tables.md). */
+export const sheetTableColumnSchema = z.object({
+  name: z.string().min(1).max(255),
+  totalFunction: z
+    .enum(['none', 'average', 'count', 'countNums', 'max', 'min', 'sum', 'stdDev', 'var', 'custom'])
+    .optional(),
+  totalLabel: z.string().max(255).optional(),
+  totalFormula: z.string().max(8192).optional(),
+  calculatedFormula: z.string().max(8192).optional(),
+});
+export type SheetTableColumn = z.infer<typeof sheetTableColumnSchema>;
+
+export const sheetTableSchema = z.object({
+  id: z.string().min(1).max(128),
+  /** Workbook-unique, defined-name rules; structured refs use it. */
+  name: z.string().min(1).max(255),
+  /** Whole table incl. header row and totals row when present. */
+  range: sheetRangeSchema,
+  headerRow: z.boolean().default(true),
+  totalRow: z.boolean().default(false),
+  /** Slice-12 gallery id (`medium-2`) or `custom:<name>`. */
+  styleId: z.string().min(1).max(255).default('medium-2'),
+  options: z
+    .object({
+      bandedRows: z.boolean().default(true),
+      bandedColumns: z.boolean().default(false),
+      firstColumn: z.boolean().default(false),
+      lastColumn: z.boolean().default(false),
+      filterButtons: z.boolean().default(true),
+    })
+    .default({
+      bandedRows: true,
+      bandedColumns: false,
+      firstColumn: false,
+      lastColumn: false,
+      filterButtons: true,
+    }),
+  columns: z.array(sheetTableColumnSchema).min(1).max(16384),
+});
+export type SheetTable = z.infer<typeof sheetTableSchema>;
+
 export const sheetWorksheetSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(255),
@@ -124,6 +165,8 @@ export const sheetWorksheetSchema = z.object({
     .record(z.string(), z.object({ w: z.number().optional(), hd: z.number().optional() }))
     .default({}),
   conditionalFormats: z.array(sheetConditionalFormatSchema).max(512).default([]),
+  /** Bound Table objects on this sheet (slice 13). */
+  tables: z.array(sheetTableSchema).max(1024).default([]),
   dataValidations: z.array(sheetDataValidationSchema).max(512).default([]),
   freeze: z
     .object({
@@ -273,6 +316,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
         rowData: {},
         columnData: {},
         conditionalFormats: [],
+        tables: [],
         dataValidations: [],
       },
     },
