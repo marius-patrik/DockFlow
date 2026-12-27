@@ -135,6 +135,12 @@ const HostAccessAdmin = lazy(() =>
     default: module.HostAccessAdmin,
   })),
 );
+const LanguageServersSettings = lazy(() =>
+  import('@/components/LanguageServersSettings').then((module) => ({
+    default: module.LanguageServersSettings,
+  })),
+);
+const prefetchLanguageServers = () => void import('@/components/LanguageServersSettings');
 const prefetchThemeEditor = () => void import('@/components/ThemeEditor');
 const prefetchContextMenuEditor = () => void import('@/components/ContextMenuEditor');
 const prefetchProfileEditor = () => void import('@/components/ProfileStackEditor');
@@ -695,6 +701,14 @@ export function SettingsPanel() {
         ]
       : []),
     {
+      id: 'view-language-servers',
+      group: 'Advanced',
+      label: 'Language servers',
+      active: tab === 'language-servers',
+      onSelect: () => setTab('language-servers'),
+      prefetch: prefetchLanguageServers,
+    },
+    {
       id: 'view-shell-layout',
       group: 'Advanced',
       label: 'Edit shell layout',
@@ -822,6 +836,12 @@ export function SettingsPanel() {
           <ScrollArea className="min-h-0 flex-1">
             <Suspense fallback={<ViewFallback label="Loading host access…" />}>
               <HostAccessAdmin />
+            </Suspense>
+          </ScrollArea>
+        ) : tab === 'language-servers' ? (
+          <ScrollArea className="min-h-0 flex-1">
+            <Suspense fallback={<ViewFallback label="Loading language servers…" />}>
+              <LanguageServersSettings />
             </Suspense>
           </ScrollArea>
         ) : tab === 'json' ? (
