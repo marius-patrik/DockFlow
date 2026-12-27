@@ -3,7 +3,14 @@ import { createHash } from 'node:crypto';
 import { access, chmod, constants, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { eq } from 'drizzle-orm';
+import { z } from 'zod';
 import { githubConnections } from '../db/github-auth-schema';
+import {
+  GITHUB_DOTCOM,
+  githubApiBaseUrl,
+  githubDeviceUrl,
+  normalizeGithubHostname,
+} from '../lib/github-enterprise';
 import { decryptPassword, encryptPassword } from './db-drivers';
 import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -43,8 +50,7 @@ import { protectedProcedure, requireDb, t } from './procedure';
  */
 
 const ROOT = process.cwd();
-const GH_HOSTNAME = 'github.com';
-const DEVICE_URL = 'https://github.com/login/device';
+const GH_HOSTNAME = GITHUB_DOTCOM;
 /** GitHub device codes live 15 minutes; gh polls until then. */
 const CODE_LIFETIME_MS = 15 * 60 * 1000;
 /** How long `start` waits for gh to print the one-time code. */
@@ -63,9 +69,12 @@ export interface GithubAuthStatus {
   expiresAt: string | null;
   error: string | null;
   ghAvailable: boolean;
+  /** Connected (or connecting) host: github.com or GHES hostname. */
+  hostname: string;
 }
 
 interface Flow {
+  hostname: string;
   proc: ChildProcess | null;
   state: 'pending' | 'connected' | 'expired' | 'error';
   code: string | null;
@@ -226,10 +235,20 @@ async function getConnectionRow(userId: string) {
  * github.ts), or null when the user has not connected via device flow.
  */
 export async function getStoredGitHubToken(userId: string): Promise<string | null> {
+  return (await getStoredGitHubConnection(userId))?.token ?? null;
+}
+
+/** Stored token + its host (github.com or GHES), for Octokit/clone URLs. */
+export async function getStoredGitHubConnection(
+  userId: string,
+): Promise<{ token: string; hostname: string } | null> {
   const row = await getConnectionRow(userId);
   if (!row) return null;
   try {
-    return decryptPassword(row.tokenEncrypted);
+    return {
+      token: decryptPassword(row.tokenEncrypted),
+      hostname: normalizeGithubHostname(row.hostname),
+    };
   } catch {
     return null;
   }
@@ -242,12 +261,12 @@ interface GithubIdentity {
   scopes: string | null;
 }
 
-async function fetchIdentity(token: string): Promise<GithubIdentity> {
+async function fetchIdentity(token: string, hostname: string): Promise<GithubIdentity> {
   // Shared fetcher: Authorization is stripped if a redirect ever leaves
   // api.github.com, body capped while streaming. Egress proxy passed
   // explicitly so identity confirmation works even when the service env
   // has none (see egressProxy).
-  const result = await fetchUpstream('https://api.github.com/user', {
+  const result = await fetchUpstream(`${githubApiBaseUrl(hostname)}/user`, {
     headers: [
       ['authorization', `Bearer ${token}`],
       ['accept', 'application/vnd.github+json'],
@@ -278,7 +297,12 @@ async function fetchIdentity(token: string): Promise<GithubIdentity> {
   };
 }
 
-async function persistConnection(userId: string, token: string, identity: GithubIdentity) {
+async function persistConnection(
+  userId: string,
+  token: string,
+  identity: GithubIdentity,
+  hostname: string,
+) {
   const db = requireDb();
   const now = new Date();
   const values = {
@@ -288,6 +312,7 @@ async function persistConnection(userId: string, token: string, identity: Github
     avatarUrl: identity.avatarUrl,
     tokenEncrypted: encryptPassword(token),
     scopes: identity.scopes,
+    hostname,
     updatedAt: now,
   };
   try {
@@ -311,20 +336,35 @@ async function persistConnection(userId: string, token: string, identity: Github
  * succeeded but persisting failed, or the row was deleted), adopt it:
  * confirm identity and store the connection without a new device flow.
  */
-async function adoptExistingToken(userId: string): Promise<GithubIdentity | null> {
+async function adoptExistingToken(
+  userId: string,
+): Promise<(GithubIdentity & { hostname: string }) | null> {
   const dir = configDirFor(userId);
+  let hostsYml: string;
   try {
-    await access(path.join(dir, 'hosts.yml'), constants.R_OK);
+    const { readFile } = await import('node:fs/promises');
+    hostsYml = await readFile(path.join(dir, 'hosts.yml'), 'utf8');
   } catch {
     return null;
   }
   if (!(await ghAvailable())) return null;
-  const { code, stdout } = await runGh(['auth', 'token', '--hostname', GH_HOSTNAME], dir);
-  const token = stdout.trim();
-  if (code !== 0 || !token) return null;
-  const identity = await fetchIdentity(token);
-  await persistConnection(userId, token, identity);
-  return identity;
+  // Top-level hosts.yml keys are the hosts gh holds tokens for.
+  const hosts = [...hostsYml.matchAll(/^([A-Za-z0-9.-]+(?::\d+)?):\s*$/gm)].map((m) => m[1]);
+  for (const rawHost of hosts.length ? hosts : [GH_HOSTNAME]) {
+    let hostname: string;
+    try {
+      hostname = normalizeGithubHostname(rawHost);
+    } catch {
+      continue;
+    }
+    const { code, stdout } = await runGh(['auth', 'token', '--hostname', hostname], dir);
+    const token = stdout.trim();
+    if (code !== 0 || !token) continue;
+    const identity = await fetchIdentity(token, hostname);
+    await persistConnection(userId, token, identity, hostname);
+    return { ...identity, hostname };
+  }
+  return null;
 }
 
 async function statusShape(
@@ -339,6 +379,7 @@ async function statusShape(
     expiresAt: null,
     error: null,
     ghAvailable: await ghAvailable(),
+    hostname: GH_HOSTNAME,
     ...partial,
   };
 }
@@ -353,6 +394,7 @@ function flowStatus(flow: Flow): Promise<GithubAuthStatus> {
     url: flow.state === 'pending' ? flow.url : null,
     expiresAt: flow.state === 'pending' ? new Date(flow.expiresAt).toISOString() : null,
     error: flow.error,
+    hostname: flow.hostname,
   });
 }
 
@@ -368,6 +410,7 @@ async function currentStatus(userId: string): Promise<GithubAuthStatus> {
       login: row.login,
       avatarUrl: row.avatarUrl,
       scopes: row.scopes,
+      hostname: normalizeGithubHostname(row.hostname),
     });
   }
   try {
@@ -379,6 +422,7 @@ async function currentStatus(userId: string): Promise<GithubAuthStatus> {
         login: adopted.login,
         avatarUrl: adopted.avatarUrl,
         scopes: adopted.scopes,
+        hostname: adopted.hostname,
       });
     }
   } catch {
@@ -411,7 +455,7 @@ function killFlow(flow: Flow) {
 }
 
 /** Last meaningful output line, with the one-time code scrubbed out. */
-function extractError(output: string): string {
+function extractError(output: string, hostname: string): string {
   const lines = output
     .split(/\r?\n/)
     .map((line) => line.replace(/^!\s*/, '').trim())
@@ -419,7 +463,7 @@ function extractError(output: string): string {
       (line) =>
         line &&
         !/one-time code/i.test(line) &&
-        !line.includes(DEVICE_URL) &&
+        !line.includes(githubDeviceUrl(hostname)) &&
         !/clipboard/i.test(line) &&
         !/press enter/i.test(line),
     );
@@ -430,7 +474,7 @@ function extractError(output: string): string {
   // Network/TLS failures (the usual cause: server egress proxy missing
   // from the service env) get an actionable prefix, raw detail kept.
   if (/tls|handshake|dial tcp|connection refused|no such host|i\/o timeout|proxy/i.test(last)) {
-    return `GitHub CLI could not reach github.com from the server (network/TLS error — check the egress proxy in the API service env). Detail: ${last}`.slice(
+    return `GitHub CLI could not reach ${hostname} from the server (network/TLS error — check the egress proxy in the API service env). Detail: ${last}`.slice(
       0,
       400,
     );
@@ -441,14 +485,14 @@ function extractError(output: string): string {
 async function finalizeFlow(userId: string, flow: Flow, configDir: string) {
   flow.finalizing = true;
   try {
-    const { code, stdout } = await runGh(['auth', 'token', '--hostname', GH_HOSTNAME], configDir);
+    const { code, stdout } = await runGh(['auth', 'token', '--hostname', flow.hostname], configDir);
     const token = stdout.trim();
     if (code !== 0 || !token) {
       throw new Error('GitHub CLI finished but no token was stored; try connecting again.');
     }
-    const identity = await fetchIdentity(token);
+    const identity = await fetchIdentity(token, flow.hostname);
     if (flow.cancelled || flows.get(userId) !== flow) return;
-    await persistConnection(userId, token, identity);
+    await persistConnection(userId, token, identity, flow.hostname);
     flow.state = 'connected';
     flow.login = identity.login;
     flow.avatarUrl = identity.avatarUrl;
@@ -465,7 +509,7 @@ async function finalizeFlow(userId: string, flow: Flow, configDir: string) {
   }
 }
 
-async function doStart(userId: string): Promise<GithubAuthStatus> {
+async function doStart(userId: string, hostname: string): Promise<GithubAuthStatus> {
   const existing = flows.get(userId);
   if (existing?.state === 'pending') {
     // Concurrent start: hand back the same pending code.
@@ -481,10 +525,11 @@ async function doStart(userId: string): Promise<GithubAuthStatus> {
 
   const configDir = await ensureConfigDir(userId);
   const flow: Flow = {
+    hostname,
     proc: null,
     state: 'pending',
     code: null,
-    url: DEVICE_URL,
+    url: githubDeviceUrl(hostname),
     expiresAt: Date.now() + CODE_LIFETIME_MS,
     login: null,
     avatarUrl: null,
@@ -505,7 +550,7 @@ async function doStart(userId: string): Promise<GithubAuthStatus> {
       'login',
       '--web',
       '--hostname',
-      GH_HOSTNAME,
+      hostname,
       '--git-protocol',
       'https',
       '--insecure-storage',
@@ -536,7 +581,7 @@ async function doStart(userId: string): Promise<GithubAuthStatus> {
       const match = flow.outputTail.match(/one-time code:\s*([A-Z0-9]{4}-[A-Z0-9]{4})/i);
       if (match) {
         flow.code = match[1].toUpperCase();
-        const url = flow.outputTail.match(/https:\/\/github\.com\/login\/device\S*/);
+        const url = flow.outputTail.match(/https:\/\/\S+\/login\/device\S*/);
         if (url) flow.url = url[0];
         wakeCodeWaiters(flow);
       }
@@ -584,7 +629,7 @@ async function doStart(userId: string): Promise<GithubAuthStatus> {
     flow.state = expired ? 'expired' : 'error';
     flow.error = expired
       ? 'The one-time code expired. Start again to get a new code.'
-      : extractError(flow.outputTail);
+      : extractError(flow.outputTail, flow.hostname);
     flow.code = null;
     wakeCodeWaiters(flow);
   });
@@ -632,14 +677,25 @@ export const githubAuthRouter = t.router({
    * Start (or join) the device flow. Returns the pending one-time code,
    * or the already-connected state without spawning gh.
    */
-  start: protectedProcedure.mutation(async ({ ctx }) => {
-    const userId = ctx.session.user.id;
-    const inFlight = startLocks.get(userId);
-    if (inFlight) return inFlight;
-    const promise = doStart(userId).finally(() => startLocks.delete(userId));
-    startLocks.set(userId, promise);
-    return promise;
-  }),
+  start: protectedProcedure
+    .input(z.object({ hostname: z.string().trim().max(300).optional() }).optional())
+    .mutation(async ({ ctx, input }) => {
+      const userId = ctx.session.user.id;
+      let hostname: string;
+      try {
+        hostname = normalizeGithubHostname(input?.hostname);
+      } catch (error) {
+        return statusShape({
+          state: 'error',
+          error: error instanceof Error ? error.message : 'Invalid hostname',
+        });
+      }
+      const inFlight = startLocks.get(userId);
+      if (inFlight) return inFlight;
+      const promise = doStart(userId, hostname).finally(() => startLocks.delete(userId));
+      startLocks.set(userId, promise);
+      return promise;
+    }),
 
   /** Cancel a pending device flow (kills the gh process). */
   cancel: protectedProcedure.mutation(async ({ ctx }) => {
@@ -664,7 +720,12 @@ export const githubAuthRouter = t.router({
 
     const configDir = configDirFor(userId);
     if (await ghAvailable()) {
-      const args = ['auth', 'logout', '--hostname', GH_HOSTNAME];
+      const args = [
+        'auth',
+        'logout',
+        '--hostname',
+        normalizeGithubHostname(row?.hostname ?? flow?.hostname),
+      ];
       if (login) args.push('--user', login);
       await runGh(args, configDir).catch(() => {});
     }

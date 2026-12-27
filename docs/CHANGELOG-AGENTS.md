@@ -2857,3 +2857,34 @@ Older entries: `docs/maintenance-log-archive.md`.
   sidebar + hover face/edge highlight; 12 new `illustrator.*`
   procedures auto-MCP; unit tests 9/9 (44 expectations, real
   Clipper2) + illustrator-smoke all ok.
+
+- 2026-12-27 Repository parity slice 24: revert commit (creates PR) +
+  cherry-pick guidance (§4, parity 167→168/176, 8 open). Pure engine
+  `src/lib/github-commit-ops.ts` (branch naming, PR title/body, local
+  guidance for both operations incl. merge `-m 1` and empty-commit
+  handling, conflict parsing/message). Server
+  `src/server/github-commit-ops.ts`: `githubRevertCommit` /
+  `githubCherryPickCommit` (host-access gated, auto-MCP) partial-clone
+  into a throwaway `data/github-commit-ops/` directory, fetch the
+  source commit, `git revert --no-edit` / `git cherry-pick -x` onto
+  the target branch, push `revert-…`/`cherry-pick-…` and open the PR;
+  conflicts abort naming the conflicting files and create nothing,
+  already-applied and no-push-access report plainly, token via
+  askpass env only. Commit dialog gains target-branch picker, both
+  actions, PR navigation and guidance. Unit tests 6/6 new
+  (`github-commit-ops`), github smoke wiring check, git flow
+  validated against a local bare repo (revert, cherry-pick -x trailer,
+  conflict detection).
+
+- 2026-12-27 Repository parity slice 25: GitHub Enterprise hostname
+  (§1, parity 168→169/176, 7 open). Pure engine
+  `src/lib/github-enterprise.ts` (hostname normalisation/validation,
+  web/API/GraphQL/device/clone/wiki URL derivation, loopback/private
+  literal refusal). Connection row gains `hostname` (db:push);
+  device flow runs `gh auth login --hostname`, identity confirms via
+  `https://HOST/api/v3/user`, Octokit baseUrl follows the host, and
+  clone/wiki/import/commit-op git URLs are host-derived. Connect
+  dialog gains the hostname field (no auto-start, so Enterprise can
+  be chosen first) and shows the connected host. Unit tests 5/5 new
+  (`github-enterprise`), github smoke wiring check. Enterprise
+  deep-link routing and provider-token connections remain github.com.

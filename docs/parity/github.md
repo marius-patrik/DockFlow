@@ -27,7 +27,7 @@
 - [x] Email addresses management — slice 10 (list/add/delete, primary + verified badges, primary-email privacy toggle)
 - [x] Blocked users — slice 10 (list, block by username, unblock)
 - [x] Rate-limit status display (remaining, reset) — slice 4
-- [ ] GitHub Enterprise hostname setting
+- [x] GitHub Enterprise hostname setting — slice 25 (connect dialog hostname field, per-account `hostname` column on the connection, `gh auth login --hostname`, identity via `https://HOST/api/v3/user`, Octokit baseUrl `https://HOST/api/v3`, clone/wiki/import/commit-op URLs follow the host, loopback/private literal hosts refused; enterprise deep-link routing and provider-token connections remain github.com)
 
 ## 2. Repository list / discovery
 
@@ -81,7 +81,7 @@
 - [x] Commit comments create/reply, reactions — slice 5
 - [x] Verified signature badges — slice 5
 - [x] Tags list, create/delete tag — slice 5
-- [ ] Revert commit (creates PR), cherry-pick guidance
+- [x] Revert commit (creates PR), cherry-pick guidance — slice 24 (commit dialog target-branch picker; server partial-clones, runs real `git revert`/`git cherry-pick -x` with `-m 1` for merge commits, pushes a branch and opens the PR in-app; conflicts abort with the conflicting files named and create nothing; local-command guidance for both operations in the dialog; host-access gated, askpass token)
 
 ## 5. Issues
 

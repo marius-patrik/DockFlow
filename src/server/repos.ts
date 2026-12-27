@@ -5,6 +5,7 @@ import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';
 import { z } from 'zod';
+import { githubApiBaseUrl, githubCloneUrl } from '../lib/github-enterprise';
 import {
   CLONES_DIR,
   githubFullNameOf,
@@ -14,7 +15,7 @@ import {
   resolveRepoRoot,
   writeActiveRepo,
 } from './active-repo';
-import { getStoredGitHubToken } from './github-auth';
+import { getStoredGitHubConnection } from './github-auth';
 import { activeHost } from './hosts/active-host';
 import { cloneRemoteRepo, listRemoteRepos, remoteRepoExists } from './hosts/remote-repos';
 import { hostProcedure, protectedProcedure, providerAccessToken, t } from './procedure';
@@ -26,11 +27,14 @@ import { WORKSPACE_ROOT } from './workspace-path';
  * pagination), public GitHub search, clone-and-activate.
  */
 
-async function githubToken(headers: Headers, userId: string): Promise<string | null> {
+async function githubToken(
+  headers: Headers,
+  userId: string,
+): Promise<{ token: string; hostname: string } | null> {
   try {
-    return await providerAccessToken(headers, 'github');
+    return { token: await providerAccessToken(headers, 'github'), hostname: 'github.com' };
   } catch {
-    return getStoredGitHubToken(userId);
+    return getStoredGitHubConnection(userId);
   }
 }
 
@@ -154,14 +158,17 @@ export const reposRouter = t.router({
 
   /** ALL of the user's GitHub repos: every page, every affiliation. */
   mine: protectedProcedure.query(async ({ ctx }) => {
-    const token = await githubToken(ctx.headers, ctx.session.user.id);
-    if (!token) {
+    const connection = await githubToken(ctx.headers, ctx.session.user.id);
+    if (!connection) {
       throw new TRPCError({
         code: 'PRECONDITION_FAILED',
         message: 'GitHub is not connected. Use Connect GitHub from the account menu.',
       });
     }
-    const octokit = new Octokit({ auth: token });
+    const octokit = new Octokit({
+      auth: connection.token,
+      baseUrl: githubApiBaseUrl(connection.hostname),
+    });
     const repos = await runGithub(() =>
       octokit.paginate(octokit.rest.repos.listForAuthenticatedUser, {
         per_page: 100,
@@ -177,8 +184,12 @@ export const reposRouter = t.router({
   search: protectedProcedure
     .input(z.object({ query: z.string().trim().min(1).max(200) }))
     .query(async ({ ctx, input }) => {
-      const token = await githubToken(ctx.headers, ctx.session.user.id);
-      const octokit = new Octokit(token ? { auth: token } : {});
+      const connection = await githubToken(ctx.headers, ctx.session.user.id);
+      const octokit = new Octokit(
+        connection
+          ? { auth: connection.token, baseUrl: githubApiBaseUrl(connection.hostname) }
+          : {},
+      );
       const { data } = await runGithub(() =>
         octokit.rest.search.repos({
           q: input.query,
@@ -222,7 +233,7 @@ export const reposRouter = t.router({
     if (existing) {
       return writeActiveRepo(ctx.session.user.id, { id, label: input.repo, fullName });
     }
-    const token = await githubToken(ctx.headers, ctx.session.user.id);
+    const connection = await githubToken(ctx.headers, ctx.session.user.id);
     const destination = path.join(CLONES_DIR, input.owner, input.repo);
     await mkdir(path.dirname(destination), { recursive: true });
     const bundled = path.join(WORKSPACE_ROOT, 'node_modules', 'dugite', 'git', 'bin', 'git');
@@ -239,7 +250,12 @@ export const reposRouter = t.router({
       await new Promise<void>((resolve, reject) => {
         execFile(
           gitBinary,
-          ['clone', '--', `https://github.com/${fullName}.git`, destination],
+          [
+            'clone',
+            '--',
+            githubCloneUrl(connection?.hostname ?? 'github.com', input.owner, input.repo),
+            destination,
+          ],
           {
             timeout: 180_000,
             maxBuffer: 4 * 1024 * 1024,
@@ -247,7 +263,7 @@ export const reposRouter = t.router({
               ...process.env,
               GIT_TERMINAL_PROMPT: '0',
               GIT_ASKPASS: askpass,
-              DOCKFLOW_GH_TOKEN: token ?? '',
+              DOCKFLOW_GH_TOKEN: connection?.token ?? '',
             },
           },
           (error, _stdout, stderr) => {
