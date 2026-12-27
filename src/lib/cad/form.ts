@@ -110,7 +110,8 @@ export function normalizeFormBody(input: unknown): { body: CadFormBody; warnings
     for (const face of raw.faces.slice(0, 20000)) {
       if (!Array.isArray(face)) continue;
       const indices = face.filter(
-        (i): i is number => Number.isInteger(i) && (i as number) >= 0 && (i as number) < vertices.length,
+        (i): i is number =>
+          Number.isInteger(i) && (i as number) >= 0 && (i as number) < vertices.length,
       );
       if (indices.length >= 3 && new Set(indices).size === indices.length) faces.push(indices);
     }
@@ -122,7 +123,9 @@ export function normalizeFormBody(input: unknown): { body: CadFormBody; warnings
       if (
         Array.isArray(pair) &&
         pair.length === 2 &&
-        pair.every((i) => Number.isInteger(i) && (i as number) >= 0 && (i as number) < vertices.length)
+        pair.every(
+          (i) => Number.isInteger(i) && (i as number) >= 0 && (i as number) < vertices.length,
+        )
       ) {
         creases.push([pair[0] as number, pair[1] as number]);
       }
@@ -239,7 +242,13 @@ export function formPrimitive(
         }
       }
     }
-    body = weldCoincident({ vertices, faces, creases: [], symmetry: null, displayMode: 'smoothBox' });
+    body = weldCoincident({
+      vertices,
+      faces,
+      creases: [],
+      symmetry: null,
+      displayMode: 'smoothBox',
+    });
     if (kind === 'quadball') {
       body = {
         ...body,
@@ -249,12 +258,17 @@ export function formPrimitive(
   } else if (kind === 'cylinder' || kind === 'pipe') {
     const radial = Math.max(4, seg * 2);
     const bend = kind === 'pipe' ? extent * 0.6 : 0;
-    const side = gridBody(seg + 1, radial, (r, c) => {
-      const t = r / seg;
-      const angle = (2 * Math.PI * c) / radial;
-      const centre: Vec3 = [bend * t * t, 0, -half + extent * t];
-      return add(centre, [half * 0.5 * Math.cos(angle), half * 0.5 * Math.sin(angle), 0]);
-    }, true);
+    const side = gridBody(
+      seg + 1,
+      radial,
+      (r, c) => {
+        const t = r / seg;
+        const angle = (2 * Math.PI * c) / radial;
+        const centre: Vec3 = [bend * t * t, 0, -half + extent * t];
+        return add(centre, [half * 0.5 * Math.cos(angle), half * 0.5 * Math.sin(angle), 0]);
+      },
+      true,
+    );
     if (kind === 'pipe') {
       body = side;
     } else {
@@ -272,25 +286,36 @@ export function formPrimitive(
     }
   } else if (kind === 'sphere') {
     const radial = Math.max(4, seg * 2);
-    body = gridBody(seg + 1, radial, (r, c) => {
-      const phi = (Math.PI * r) / seg;
-      const theta = (2 * Math.PI * c) / radial;
-      return [
-        half * Math.sin(phi) * Math.cos(theta),
-        half * Math.sin(phi) * Math.sin(theta),
-        half * Math.cos(phi),
-      ];
-    }, true);
+    body = gridBody(
+      seg + 1,
+      radial,
+      (r, c) => {
+        const phi = (Math.PI * r) / seg;
+        const theta = (2 * Math.PI * c) / radial;
+        return [
+          half * Math.sin(phi) * Math.cos(theta),
+          half * Math.sin(phi) * Math.sin(theta),
+          half * Math.cos(phi),
+        ];
+      },
+      true,
+    );
   } else if (kind === 'torus') {
     const radial = Math.max(4, seg * 2);
     const major = half * 0.7;
     const minor = half * 0.3;
-    body = gridBody(radial, radial, (r, c) => {
-      const theta = (2 * Math.PI * c) / radial;
-      const phi = (2 * Math.PI * r) / radial;
-      const ring = major + minor * Math.cos(phi);
-      return [ring * Math.cos(theta), ring * Math.sin(theta), minor * Math.sin(phi)];
-    }, true, true);
+    body = gridBody(
+      radial,
+      radial,
+      (r, c) => {
+        const theta = (2 * Math.PI * c) / radial;
+        const phi = (2 * Math.PI * r) / radial;
+        const ring = major + minor * Math.cos(phi);
+        return [ring * Math.cos(theta), ring * Math.sin(theta), minor * Math.sin(phi)];
+      },
+      true,
+      true,
+    );
   } else {
     warnings.push(`unknown form primitive: ${String(kind)}`);
     body = formPrimitive('box', extent, seg).body;
@@ -441,7 +466,9 @@ export function insertFormPoint(
   const vertices = [...body.vertices, centroid(face.map((i) => body.vertices[i] as Vec3))];
   const centre = vertices.length - 1;
   const faces = body.faces.filter((_, i) => i !== faceIndex);
-  face.forEach((a, i) => faces.push([a, face[(i + 1) % face.length] as number, centre]));
+  face.forEach((a, i) => {
+    faces.push([a, face[(i + 1) % face.length] as number, centre]);
+  });
   return { body: { ...cloneBody(body), vertices, faces }, warnings: [] };
 }
 
@@ -469,10 +496,7 @@ export function subdivideForm(body: CadFormBody, levels = 1): CadFormBody {
           : scale(
               add(
                 add(a, b),
-                edge.faces.reduce<Vec3>(
-                  (sum, f) => add(sum, facePoints[f] as Vec3),
-                  [0, 0, 0],
-                ),
+                edge.faces.reduce<Vec3>((sum, f) => add(sum, facePoints[f] as Vec3), [0, 0, 0]),
               ),
               1 / (2 + edge.faces.length),
             );
@@ -508,9 +532,7 @@ export function subdivideForm(body: CadFormBody, levels = 1): CadFormBody {
         ),
       );
       const n = Math.max(1, (vertexFaces.get(index) ?? []).length);
-      return pushVertex(
-        scale(add(add(faceAvg, scale(edgeAvg, 2)), scale(vertex, n - 3)), 1 / n),
-      );
+      return pushVertex(scale(add(add(faceAvg, scale(edgeAvg, 2)), scale(vertex, n - 3)), 1 / n));
     });
     const faces: number[][] = [];
     current.faces.forEach((face, faceIndex) => {
@@ -571,8 +593,7 @@ export function fillFormHole(body: CadFormBody): { body: CadFormBody; warnings: 
   let current = boundary[0]?.a as number;
   for (let guard = 0; guard <= boundary.length; guard++) {
     const next = boundary.find(
-      (edge) =>
-        !used.has(edgeKey(edge.a, edge.b)) && (edge.a === current || edge.b === current),
+      (edge) => !used.has(edgeKey(edge.a, edge.b)) && (edge.a === current || edge.b === current),
     );
     if (!next) break;
     used.add(edgeKey(next.a, next.b));
@@ -584,7 +605,9 @@ export function fillFormHole(body: CadFormBody): { body: CadFormBody; warnings: 
   const vertices = [...body.vertices, centroid(loop.map((i) => body.vertices[i] as Vec3))];
   const centre = vertices.length - 1;
   const faces = [...body.faces];
-  loop.forEach((a, i) => faces.push([loop[(i + 1) % loop.length] as number, a, centre]));
+  loop.forEach((a, i) => {
+    faces.push([loop[(i + 1) % loop.length] as number, a, centre]);
+  });
   return { body: { ...cloneBody(body), vertices, faces }, warnings: [] };
 }
 
@@ -650,8 +673,10 @@ export function expandFormSymmetry(body: CadFormBody): CadFormBody {
   const transforms: Array<(point: Vec3) => Vec3> =
     symmetry.kind === 'mirror'
       ? [(p) => p, (p) => reflect(p, symmetry.plane)]
-      : Array.from({ length: symmetry.count }, (_, i) => (p: Vec3) =>
-          rotateAbout(p, [0, 0, 0], symmetry.axis, (360 * i) / symmetry.count),
+      : Array.from(
+          { length: symmetry.count },
+          (_, i) => (p: Vec3) =>
+            rotateAbout(p, [0, 0, 0], symmetry.axis, (360 * i) / symmetry.count),
         );
   const vertices: Vec3[] = [];
   const faces: number[][] = [];
@@ -677,7 +702,10 @@ function vertexNormals(body: CadFormBody): Vec3[] {
   const normals = body.vertices.map((): Vec3 => [0, 0, 0]);
   for (const face of body.faces) {
     const points = face.map((i) => body.vertices[i] as Vec3);
-    const normal = cross(sub(points[1] as Vec3, points[0] as Vec3), sub(points[2] as Vec3, points[0] as Vec3));
+    const normal = cross(
+      sub(points[1] as Vec3, points[0] as Vec3),
+      sub(points[2] as Vec3, points[0] as Vec3),
+    );
     for (const index of face) normals[index] = add(normals[index] as Vec3, normal);
   }
   return normals.map(unit);
@@ -693,11 +721,11 @@ export function thickenForm(
   if (!wall) return { body: cloneBody(body), warnings: ['thicken needs a wall thickness'] };
   const normals = vertexNormals(body);
   const offset = (sign: number, amount: number): Vec3[] =>
-    body.vertices.map((vertex, index) =>
-      add(vertex, scale(normals[index] as Vec3, sign * amount)),
-    );
-  const outer = direction === 'inside' ? body.vertices : offset(1, direction === 'both' ? wall / 2 : wall);
-  const inner = direction === 'outside' ? body.vertices : offset(-1, direction === 'both' ? wall / 2 : wall);
+    body.vertices.map((vertex, index) => add(vertex, scale(normals[index] as Vec3, sign * amount)));
+  const outer =
+    direction === 'inside' ? body.vertices : offset(1, direction === 'both' ? wall / 2 : wall);
+  const inner =
+    direction === 'outside' ? body.vertices : offset(-1, direction === 'both' ? wall / 2 : wall);
   const vertices = [...outer, ...inner];
   const base = outer.length;
   const faces = [
@@ -788,8 +816,10 @@ function segmentIntersectsTriangle(p: Vec3, q: Vec3, tri: Vec3[]): boolean {
 
 function trianglesIntersect(first: Vec3[], second: Vec3[]): boolean {
   for (let i = 0; i < 3; i++) {
-    if (segmentIntersectsTriangle(first[i] as Vec3, first[(i + 1) % 3] as Vec3, second)) return true;
-    if (segmentIntersectsTriangle(second[i] as Vec3, second[(i + 1) % 3] as Vec3, first)) return true;
+    if (segmentIntersectsTriangle(first[i] as Vec3, first[(i + 1) % 3] as Vec3, second))
+      return true;
+    if (segmentIntersectsTriangle(second[i] as Vec3, second[(i + 1) % 3] as Vec3, first))
+      return true;
   }
   return false;
 }

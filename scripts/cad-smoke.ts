@@ -63,6 +63,7 @@ import {
 } from '../src/lib/cad/electronics';
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
 import { bodiesToStlBinary, bomRows, bomToCsv, type CadExportBody } from '../src/lib/cad/export';
+import { formPrimitive, validateForm } from '../src/lib/cad/form';
 import { outcomeToFeatures, solveGenerative } from '../src/lib/cad/generative';
 import {
   applyCadHistory,
@@ -3015,6 +3016,59 @@ check(
   );
 }
 
+// Slice 33 (§6 form / T-spline sculpting): primitives finish to
+// solid/surface/thickened wall in the kernel; validation readout.
+{
+  const formBox = formPrimitive('box', 40, 2).body;
+  check('form box net closed', validateForm(formBox).closed);
+  const solid = await volumeOf([
+    {
+      id: 'fo33',
+      kind: 'form',
+      name: 'Form box',
+      body: formBox,
+      finish: 'solid',
+      subdivision: 1,
+      operation: 'new',
+    },
+  ]);
+  check(
+    'form finish solid volume',
+    solid.mass.volume > 40000 && solid.mass.volume < 64000,
+    `(${solid.mass.volume})`,
+  );
+  const sheet = await volumeOf([
+    {
+      id: 'fo33b',
+      kind: 'form',
+      name: 'Form sheet',
+      body: formPrimitive('plane', 40, 2).body,
+      finish: 'surface',
+      subdivision: 1,
+      operation: 'new',
+    },
+  ]);
+  check(
+    'form finish surface area',
+    Math.abs(sheet.mass.area - 1500) < 1e-6,
+    `(${sheet.mass.area})`,
+  );
+  const thick = await volumeOf([
+    {
+      id: 'fo33c',
+      kind: 'form',
+      name: 'Form thick',
+      body: formPrimitive('plane', 40, 2).body,
+      finish: 'solid',
+      thickenMm: 3,
+      thickenDirection: 'both',
+      subdivision: 1,
+      operation: 'new',
+    },
+  ]);
+  check('form thicken volume', Math.abs(thick.mass.volume - 4500) < 1e-6, `(${thick.mass.volume})`);
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -3216,6 +3270,17 @@ for (const name of [
   'dockflow_cad_surface_wrap',
   'dockflow_cad_surface_silhouette',
   'dockflow_cad_surface_browser',
+  'dockflow_cad_form_catalogue',
+  'dockflow_cad_form_primitive',
+  'dockflow_cad_form_resolve',
+  'dockflow_cad_form_edit',
+  'dockflow_cad_form_topology',
+  'dockflow_cad_form_thicken',
+  'dockflow_cad_form_pull',
+  'dockflow_cad_form_interpolate',
+  'dockflow_cad_form_convertFace',
+  'dockflow_cad_form_validate',
+  'dockflow_cad_form_browser',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

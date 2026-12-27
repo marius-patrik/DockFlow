@@ -37,7 +37,10 @@ const vec3 = z.tuple([num, num, num]);
 const bodyInput = z.object({
   vertices: z.array(vec3).max(20000),
   faces: z.array(z.array(z.number().int().min(0).max(20000)).min(3).max(64)).max(20000),
-  creases: z.array(z.tuple([z.number().int().min(0), z.number().int().min(0)])).max(20000).optional(),
+  creases: z
+    .array(z.tuple([z.number().int().min(0), z.number().int().min(0)]))
+    .max(20000)
+    .optional(),
   symmetry: z
     .union([
       z.object({ kind: z.literal('mirror'), plane: z.enum(['XY', 'XZ', 'YZ']) }),

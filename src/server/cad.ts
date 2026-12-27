@@ -171,13 +171,10 @@ import {
   resolveCadDesignAccess,
 } from './cad-collaboration';
 import { cadDocumentsRouter } from './cad-documents';
-import { createCadExportRouter } from './cad-export';
 import { cadDressUpRouter } from './cad-dress-up';
-import { cadHoleThreadRouter } from './cad-hole-thread';
-import { cadModifyRouter } from './cad-modify';
+import { createCadExportRouter } from './cad-export';
 import { cadFormRouter } from './cad-form';
-import { cadSurfaceRouter } from './cad-surface';
-import { cadPatternRouter } from './cad-pattern';
+import { cadHoleThreadRouter } from './cad-hole-thread';
 import { cadImportRouter } from './cad-import';
 import {
   accessibilityInput,
@@ -198,6 +195,8 @@ import {
   storyboardInput,
 } from './cad-input';
 import { cadKernelInstalled, callCadKernel } from './cad-kernel';
+import { cadModifyRouter } from './cad-modify';
+import { cadPatternRouter } from './cad-pattern';
 import {
   cadRenderJobs,
   instanceCentres,
@@ -208,6 +207,7 @@ import {
   storyboardRenderOptions,
 } from './cad-render';
 import { cadSketchRouter } from './cad-sketch';
+import { cadSurfaceRouter } from './cad-surface';
 import { cadVersioningRouter, snapshotCadVersion } from './cad-versioning';
 import { cadViewportRouter } from './cad-viewport';
 import { protectedProcedure, requireDb, t } from './procedure';

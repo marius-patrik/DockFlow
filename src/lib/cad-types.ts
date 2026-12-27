@@ -697,13 +697,7 @@ export interface CadThickenFeature extends CadSolidFeatureBase {
 }
 
 export type CadFormPrimitive =
-  | 'box'
-  | 'cylinder'
-  | 'sphere'
-  | 'torus'
-  | 'quadball'
-  | 'plane'
-  | 'pipe';
+  'box' | 'cylinder' | 'sphere' | 'torus' | 'quadball' | 'plane' | 'pipe';
 export type CadFormDisplayMode = 'smooth' | 'box' | 'smoothBox';
 export type CadFormSelectionMode = 'face' | 'edge' | 'vertex';
 export type CadFormSymmetry =
