@@ -877,6 +877,46 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_transfer_importDxf'),
 );
 
+const libraries17 = await import('../src/lib/kicad/library-manager');
+const symTable17 = libraries17.parseLibraryTable(
+  '(sym_lib_table (lib (name "Device")(type "KiCad")(uri "${KICAD9_SYMBOL_DIR}/Device.kicad_sym")(options "")(descr "")))',
+  'symbol',
+  'global',
+);
+const catalogue17 = libraries17.buildCatalogue(
+  (await import('../src/lib/kicad/symbol-editor')).builtinEditableSymbols(),
+  (await import('../src/lib/kicad/footprint-editor')).builtinEditableFootprints(),
+);
+const repo17 = libraries17.parsePcmRepository(
+  JSON.stringify({
+    packages: [
+      {
+        identifier: 'org.example.symbols',
+        name: 'Example',
+        type: 'symbol',
+        license: 'CC-BY-SA-4.0',
+        versions: [{ version: '1.0.0', kicad_version: '8.0' }],
+      },
+    ],
+  }),
+);
+check(
+  'library tables + catalogue search + PCM plan (slice 17)',
+  symTable17[0]?.nickname === 'Device' &&
+    libraries17.serializeLibraryTable(symTable17, 'symbol').includes('sym_lib_table') &&
+    libraries17.searchCatalogue(catalogue17, 'resistor')[0]?.libId === 'Device:R' &&
+    libraries17.officialLibraryIndex().length > 30 &&
+    libraries17.planPcmOperation([], repo17.packages[0]).action === 'install' &&
+    libraries17.migrateLegacySymbolLibrary('DEF R R 0 40 N Y 1 F N\nENDDEF').symbols.length === 1,
+);
+check(
+  'MCP libraries tools projected (slice 17)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_libraries_search') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_libraries_fetchRepository') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_libraries_applyPackage') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_libraries_migrateLegacy'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);
