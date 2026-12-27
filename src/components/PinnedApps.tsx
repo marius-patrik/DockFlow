@@ -253,8 +253,10 @@ function ExtraButton({
  * bound the row, giving a zero difference).
  */
 const verticalSurfacePadding: CSSProperties = {
-  paddingTop: 'calc(var(--titlebar-height-px) - var(--shell-sidebar-top, 0px) + 4px)',
-  paddingBottom: 'calc(var(--statusbar-height-px) - var(--shell-sidebar-bottom, 0px) + 4px)',
+  paddingTop:
+    'calc(var(--titlebar-height-px) - var(--shell-sidebar-top, 0px) + var(--shell-spacing))',
+  paddingBottom:
+    'calc(var(--statusbar-height-px) - var(--shell-sidebar-bottom, 0px) + var(--shell-spacing))',
 };
 
 function useEditOutline() {
@@ -274,8 +276,13 @@ export function PinnedActivityBar() {
       aria-label="Pinned apps"
       data-pinned-surface="activity-bar"
       data-shell-element="pinned-list"
-      className={`flex w-12 shrink-0 flex-col items-center gap-1 bg-(--shell-background) py-1 ${outline}`}
-      style={verticalSurfacePadding}
+      className={`flex shrink-0 flex-col items-center gap-(--shell-spacing) bg-(--shell-background) ${outline}`}
+      style={{
+        ...verticalSurfacePadding,
+        width: 'calc(40px + var(--shell-spacing))',
+        paddingLeft: side === 'left' ? 'var(--shell-spacing)' : 0,
+        paddingRight: side === 'right' ? 'var(--shell-spacing)' : 0,
+      }}
     >
       {pinned.map((id) => (
         <PinnedAppButton
@@ -358,7 +365,7 @@ export function PinnedFloatingDock() {
       data-shell-element="pinned-list"
       onMouseMove={onMouseMove}
       onMouseLeave={() => setScales({})}
-      className={`fixed z-40 flex items-end gap-1 rounded-2xl border border-border bg-popover/80 p-1.5 text-popover-foreground shadow-xl backdrop-blur-md ${positionClass} ${outline}`}
+      className={`fixed z-40 flex items-end gap-(--shell-spacing) rounded-2xl border border-border bg-popover/80 p-(--shell-spacing) text-popover-foreground shadow-xl backdrop-blur-md ${positionClass} ${outline}`}
     >
       {pinned.map((id) => (
         <PinnedAppButton
@@ -406,10 +413,23 @@ export function PinnedEdgeDock() {
       aria-label="Pinned apps taskbar"
       data-pinned-surface="dock-edge"
       data-shell-element="pinned-list"
-      className={`flex shrink-0 items-center gap-1 bg-(--shell-background) px-1.5 py-1 ${
+      className={`flex shrink-0 items-center gap-(--shell-spacing) bg-(--shell-background) ${
         horizontal ? 'w-full flex-row justify-center' : 'flex-col'
       } ${outline}`}
-      style={horizontal ? undefined : verticalSurfacePadding}
+      style={
+        horizontal
+          ? {
+              paddingInline: 'var(--shell-spacing)',
+              paddingTop: 0,
+              paddingBottom: 'var(--shell-spacing)',
+            }
+          : {
+              ...verticalSurfacePadding,
+              width: `calc(${buttonSize}px + var(--shell-spacing))`,
+              paddingLeft: position === 'left' ? 'var(--shell-spacing)' : 0,
+              paddingRight: position === 'right' ? 'var(--shell-spacing)' : 0,
+            }
+      }
     >
       <ExtraButton
         label="Search / command palette"

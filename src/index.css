@@ -411,7 +411,7 @@
      padding: card perimeter gap, titlebar/statusbar padding + element
      margins + sibling gaps, sidebar content margin, tab strip inset.
      Documented multiples only: --tab-spacing = 1.5x (tab/menu inline
-     inset), menubar trigger gap = 0.5x. Density scales element HEIGHTS
+     inset). Density scales element HEIGHTS
      (--density-control-height-sm etc.), never this token, so spacing
      stays identical across densities and follows --main-inset alone.
      Per-container ownership (single source, no stacking) is documented
@@ -431,18 +431,29 @@
      fractional offsets with 1.75px margins in a 28px status bar, and
      0.25px in compact, whose bar shrank with density while trigger-
      wrapped buttons — data-slot overwritten by Base UI, so the density
-     button rules miss them — did not). Both bars are element height +
-     2 * --main-gap, so every chrome element sits centred with exactly
-     --main-gap above and below, matching the card perimeter gap on
-     every side including corners. The --titlebar-height /
+     button rules miss them — did not). ONE owner per junction: the main
+     card's perimeter gap (--main-gap) already separates card from bar,
+     so a bar adds spacing on its WINDOW side only — bar height is
+     element height + 1 * --shell-spacing, elements flush to the
+     card-facing edge. Element-to-card = card gap, element-to-window =
+     bar padding, both exactly --shell-spacing; the old element + 2x
+     model stacked bar padding on the card gap for 2x at every junction
+     (measured 8px button-to-card vs 4px button-to-edge). Same rule in
+     the sidebar (inner padding 0, outer 1x) and between chrome regions
+     (footer/titlebar inline padding 1x, rail inner padding 0).
+     The --titlebar-height /
      --statusbar-height theme vars above are retained for the theme
      editor's variable list but no longer size the bars; density and
      --main-inset drive the height through this formula. Integer px
      throughout also keeps the main area integer for Dockview (see
      --main-gap). Element sizing rules: "Chrome bar element sizing"
      block after the density section. */
-  --chrome-element-height: round(var(--density-control-height-sm, 1.75rem), 1px);
-  --chrome-bar-height: calc(var(--chrome-element-height) + 2 * var(--shell-spacing));
+  /* Floored at the 24px target minimum so bar buttons, rail buttons and
+     tab pills are the SAME square in compact (density small-control is
+     21px there; buttons rendered 24px and overflowed the element box,
+     giving 2.5px margins that matched nothing). */
+  --chrome-element-height: max(24px, round(var(--density-control-height-sm, 1.75rem), 1px));
+  --chrome-bar-height: calc(var(--chrome-element-height) + var(--shell-spacing));
   --titlebar-height-px: var(--chrome-bar-height);
   --statusbar-height-px: var(--chrome-bar-height);
   --tab-background: var(--muted);
@@ -1103,14 +1114,17 @@ html[data-density="spacious"] {
 
 /* --- Collapsed (icon) sidebar centering ------------------------------------
    Exact geometry, identical for left/right sidebars: the rail is one
-   chrome element wide plus the spacing token per side — exactly the
+   chrome element wide plus ONE spacing token — exactly the
    statusbar's height — and every rail button is a chrome-element
-   square, so the account row at the rail's foot occupies the same
-   band as statusbar elements (same centre line at the corner
-   junction) and the app-grid row above it keeps the same pitch.
-   The account avatar is inset by one spacing token inside its
-   button (fully inside, equal padding on every side, 2x spacing to
-   the window edges) instead of filling the button edge to edge.
+   square. One owner per junction: the card gap separates button from
+   card, so rail padding lives on the WINDOW side only (inner 0,
+   outer 1x); button-to-card = button-to-window = button-to-button
+   (menu/region gap) = --shell-spacing, and the account row at the
+   rail's foot occupies the same band as statusbar elements (same
+   centre line at the corner junction, footer inline padding owning
+   the horizontal separation). The account avatar is inset by one
+   spacing token inside its button (fully inside, equal padding on
+   every side) instead of filling the button edge to edge.
    This block exists because the density group padding above is unlayered
    and therefore beat the p-0 utility on SidebarGroup, stacking a second
    inset inside the first: the pinned button landed at 16..48px
@@ -1128,18 +1142,36 @@ html[data-density="spacious"] {
 [data-collapsible="icon"] {
   --rail-button-size: max(var(--chrome-element-height), 24px);
 }
-/* Rail width derived from the chrome geometry (element + 2x spacing,
+/* Rail width derived from the chrome geometry (element + 1x spacing,
    the statusbar height), never --sidebar-width-icon: a theme value
-   narrower than button + insets pushed icons off-centre and clipped
+   narrower than button + inset pushed icons off-centre and clipped
    them, and a wider one broke the corner junction alignment. */
 [data-collapsible="icon"] [data-slot="sidebar-container"],
 [data-collapsible="icon"] [data-slot="sidebar-gap"] {
-  width: calc(var(--rail-button-size) + 2 * var(--shell-spacing));
+  width: calc(var(--rail-button-size) + var(--shell-spacing));
 }
 /* AppSidebar's column: own the collapsed inset here instead of relying on
-   the group-data px-2 utility alone. */
+   the group-data px-2 utility alone. Asymmetric by junction ownership:
+   card-facing side 0 (the card gap is the spacing), window side 1x,
+   top/bottom 1x (window edge, or the bar element across the junction —
+   bar elements are flush to their card-facing edge). */
 [data-collapsible="icon"] [data-sidebar-column] {
-  padding-inline: var(--shell-spacing);
+  padding-block: var(--shell-spacing);
+}
+[data-side="right"][data-collapsible="icon"] [data-sidebar-column] {
+  padding-left: 0;
+  padding-right: var(--shell-spacing);
+}
+[data-side="left"][data-collapsible="icon"] [data-sidebar-column] {
+  padding-left: var(--shell-spacing);
+  padding-right: 0;
+}
+/* Rail icon pitch = bar icon pitch: menu items (pinned list, account
+   stack) separate by the spacing token, exactly like statusbar/titlebar
+   siblings. The density menu gap (0 at comfortable) made rail buttons
+   touch (pitch = button) while bar buttons sat 1x apart. */
+[data-collapsible="icon"] [data-slot="sidebar-menu"] {
+  gap: var(--shell-spacing);
 }
 /* Shell-layout wrappers carry inline instance padding/align; collapsed,
    neither may offset the rail column. */
@@ -1204,7 +1236,9 @@ html[data-density="spacious"] {
    its chrome-element button on every side (never edge-to-edge, where
    the button's overflow clip ate its border ring and hover surface),
    so its distance to the window corner equals its distance to the
-   app-grid row above. Floor keeps two initials legible in compact. */
+   app-grid row above (both 2x: button margin 1x + avatar inset 1x,
+   the same 2x a 16px glyph in a chrome button measures to card and
+   to window edge). Floor keeps two initials legible in compact. */
 [data-collapsible="icon"] [data-shell-element="account-menu"] [data-slot="avatar"] {
   width: max(1rem, calc(var(--rail-button-size) - 2 * var(--shell-spacing)));
   height: max(1rem, calc(var(--rail-button-size) - 2 * var(--shell-spacing)));
@@ -1433,11 +1467,19 @@ html[data-density="spacious"] {
      uniform-gap block below). No margins anywhere in that chain.
    - Titlebar/statusbar: container padding-inline 1x (TitleBar/
      AppFooter), region flex gap 1x between siblings only, bar height
-     element + 2x (derived at :root), elements centred, no element
-     margins (multiline omnibar mt/mb removed for the same reason).
-   - Sidebar: column padding 1x is the ONLY content margin; group/
-     header/footer padding zeroed below, region flex gap 1x between
-     elements. Menu/label inline inset 1.5x (= --tab-spacing).
+     element + 1x (derived at :root), elements flush to the card-facing
+     edge (titlebar bottom, statusbar top) so the card gap alone
+     separates element from card; the bar's 1x sits on the window side.
+     No element margins (multiline omnibar mt/mb removed likewise).
+     Junction rule, everywhere: ONE owner — card gap OR chrome
+     padding, never both (the stacked model measured 2x at every
+     card/chrome and chrome/chrome junction).
+   - Sidebar: column padding is the ONLY content margin, asymmetric
+     by junction ownership: window side 1x, card-facing side 0 (card
+     gap owns it), top/bottom 1x (window edge or the flush bar element
+     across the junction). Group/header/footer padding zeroed below,
+     region flex gap 1x between elements, collapsed menu gap 1x.
+     Menu/label inline inset 1.5x (= --tab-spacing).
    - Tab strip (pill/flat): container padding-inline + gap 1x, pill
      height = chrome element height, tab bar = element + 2x; inside a
      tab, --tab-spacing (1.5x) is padding-inline AND flex gap.
@@ -1451,10 +1493,12 @@ html[data-density="spacious"] {
    1px divider gap), content-level padding inside panels/file tree. */
 /* --- Chrome bar element sizing (titlebar + statusbar) ---------------------
    Bar height is derived at :root (--chrome-bar-height = element height +
-   2 * --main-gap); this block makes the premise true: every element
-   wrapper in a bar is exactly --chrome-element-height tall and centred,
-   so its outer margins are --main-gap top and bottom — the same value
-   as the card perimeter gap, corners included. Controls that paint a
+   --shell-spacing); this block makes the premise true: every element
+   wrapper in a bar is exactly --chrome-element-height tall and flush
+   to the card-facing edge (titlebar bottom, statusbar top), so its
+   margin to the card is the card gap alone and its margin to the
+   window edge is the bar's one spacing token — equal, corners
+   included. Controls that paint a
    surface (buttons, menubar + triggers, omnibar pill) fill that height;
    text-only elements (git status, clock, label) centre inside it.
    Selectors key on the region + height class, not data-slot="button":
@@ -1464,15 +1508,36 @@ html[data-density="spacious"] {
    (collapsed-rail centering above owns it). Explicit per-instance
    align/padding from shell-layout edit mode is inline style and still
    wins over these defaults. */
-[data-shell-region="titlebar"],
+[data-shell-region="titlebar"] {
+  align-items: flex-end;
+}
 [data-shell-region="statusbar"] {
+  align-items: flex-start;
+}
+[data-shell-region="titlebar"] > [data-shell-element] {
+  height: var(--chrome-element-height);
+  align-self: flex-end;
   align-items: center;
 }
-[data-shell-region="titlebar"] > [data-shell-element],
 [data-shell-region="statusbar"] > [data-shell-element] {
   height: var(--chrome-element-height);
-  align-self: center;
+  align-self: flex-start;
   align-items: center;
+}
+/* Icon-button groups inside a bar element separate by the spacing
+   token, same pitch as region siblings and rail menu items: toolbar
+   actions, pinned list in a bar, signed-out account cluster, window
+   controls (region gap owns their outer separation, so no padding). */
+[data-shell-region="titlebar"] [data-shell-element="toolbar-actions"] > div,
+[data-shell-region="statusbar"] [data-shell-element="toolbar-actions"] > div,
+[data-shell-region="titlebar"] [data-shell-element="pinned-list"] > div,
+[data-shell-region="statusbar"] [data-shell-element="pinned-list"] > div,
+[data-shell-element="account-menu"] > span,
+[data-shell-element="window-controls"] > span {
+  gap: var(--shell-spacing);
+}
+[data-shell-element="window-controls"] > span {
+  padding-inline: 0;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: shell spacing geometry; no cascade conflict with earlier rules */
 [data-shell-region="titlebar"] > [data-shell-element] > div,
@@ -1517,10 +1582,11 @@ html[data-density="spacious"] {
 }
 
 /* Menubar insets on the token: trigger text inset 1.5x (aligns tab and
-   sidebar menu insets), trigger-to-trigger gap 0.5x. */
+   sidebar menu insets), trigger-to-trigger gap 1x (same sibling pitch
+   as every other chrome element). */
 [data-shell-region="titlebar"] [data-slot="menubar"],
 [data-shell-region="statusbar"] [data-slot="menubar"] {
-  gap: calc(var(--shell-spacing) / 2);
+  gap: var(--shell-spacing);
 }
 [data-shell-region="titlebar"] [data-slot="menubar-trigger"],
 [data-shell-region="statusbar"] [data-slot="menubar-trigger"] {
@@ -1562,15 +1628,27 @@ html[data-density="spacious"] {
   padding-inline: var(--shell-spacing);
 }
 
-/* Sidebar: column padding (1x) is the only content margin. The density
+/* Sidebar: column padding is the only content margin. The density
    group padding (7px comfortable) stacked on the column's 3.5px for a
    10.5px margin that matched nothing else; groups now pad 0 and the
    region flex gap (1x) is the only separation between elements.
-   Content margin therefore equals the card gap and the bar element
-   margins on both sides, whichever side the sidebar is on. */
+   Asymmetric by junction ownership: window side 1x, card-facing side
+   0 — the card gap already separates content from card, so padding
+   there stacked to 2x (measured 8px content-to-card vs 4px
+   content-to-window). Top/bottom 1x: window edge when the sidebar
+   spans full height, or the flush bar element across the junction
+   when it sits between full-width bars. Whichever side it is on. */
 /* biome-ignore lint/style/noDescendingSpecificity: shell spacing geometry; no cascade conflict with earlier rules */
 [data-sidebar-column] {
-  padding: var(--shell-spacing);
+  padding-block: var(--shell-spacing);
+}
+[data-side="right"] [data-sidebar-column] {
+  padding-left: 0;
+  padding-right: var(--shell-spacing);
+}
+[data-side="left"] [data-sidebar-column] {
+  padding-left: var(--shell-spacing);
+  padding-right: 0;
 }
 [data-shell-region="sidebar"] {
   gap: var(--shell-spacing);
@@ -1584,19 +1662,15 @@ html[data-density="spacious"] {
 [data-shell-region="sidebar"] [data-slot="sidebar-group-label"] {
   padding-inline: calc(var(--shell-spacing) * 1.5);
 }
-/* Collapsed rail: same 1x margin. Rail width is derived (chrome
-   element + 2x spacing = the statusbar height) instead of
+/* Collapsed rail: same junction ownership. Rail width is derived
+   (chrome element + 1x spacing = the statusbar height) instead of
    --sidebar-width-icon, so the rail foot and the statusbar form one
    square corner with the account button centred on the statusbar
-   element band. Column padding is the spacing token; button padding
-   re-zeroed after the menu-button inset above. Centering contract
-   otherwise unchanged (collapsed-centering block). */
+   element band. Column padding asymmetric (above + collapsed block);
+   button padding re-zeroed after the menu-button inset above. */
 [data-collapsible="icon"] [data-slot="sidebar-container"],
 [data-collapsible="icon"] [data-slot="sidebar-gap"] {
-  width: calc(var(--rail-button-size) + 2 * var(--shell-spacing));
-}
-[data-collapsible="icon"] [data-sidebar-column] {
-  padding-inline: var(--shell-spacing);
+  width: calc(var(--rail-button-size) + var(--shell-spacing));
 }
 [data-collapsible="icon"] [data-sidebar="menu-button"] {
   padding: 0;
@@ -1945,7 +2019,10 @@ html[data-tab-style="filled"]
    card border, bottom 0; controls 24.5px at top 4 / bottom 3; gaps
    0/1/4px by style). Highlight style never touches geometry. */
 html[data-tab-style] {
-  --tabbar-height: var(--chrome-bar-height);
+  /* Tab bar sits INSIDE the card, so both its margins are card
+     interior: element + 2x, decoupled from the chrome bar height
+     (element + 1x, junction-owned). */
+  --tabbar-height: calc(var(--chrome-element-height) + 2 * var(--shell-spacing));
   --tab-pill-height: var(--chrome-element-height);
   --tabbar-control-size: var(--chrome-element-height);
   --tabbar-control-gap: var(--shell-spacing);
@@ -1955,7 +2032,7 @@ html[data-tab-style="pill"] {
      tab bar = element + 2 * --shell-spacing, pill margins 1x on every
      side (was tabbar 31.5px - 2 * 3.5px density inset = 24.5px pill
      with 3.5px margins at comfortable). */
-  --tabbar-height: var(--chrome-bar-height);
+  --tabbar-height: calc(var(--chrome-element-height) + 2 * var(--shell-spacing));
   --tab-pill-height: var(--chrome-element-height);
   /* Block-axis (vertical) padding of the pill's inner row only; the
      inline axis is the uniform --tab-spacing minus the 1px border

@@ -489,7 +489,7 @@ function PinnedListElement({ region }: ShellElementProps) {
   // shows a placeholder in shell-layout edit mode so it stays findable.
   if (placement !== 'sidebar') {
     return editMode ? (
-      <p className="px-1.5 py-1 text-xs text-muted-foreground">
+      <p className="px-(--tab-spacing) py-1 text-xs text-muted-foreground">
         Pinned apps: {placement} (Settings → Pinned apps placement)
       </p>
     ) : null;
@@ -497,7 +497,7 @@ function PinnedListElement({ region }: ShellElementProps) {
 
   if (region !== 'sidebar') {
     return (
-      <div className="flex items-center gap-0.5">
+      <div className="flex items-center gap-(--shell-spacing)">
         {pinned.map((id) => {
           const Icon = PANEL_ICONS[id];
           return (
@@ -531,7 +531,7 @@ function PinnedListElement({ region }: ShellElementProps) {
   return (
     <SidebarGroup className="w-full min-w-0 shrink-0 p-0">
       <SidebarGroupContent>
-        <SidebarMenu className="gap-0.5">
+        <SidebarMenu>
           {pinned.map((id) => {
             const Icon = PANEL_ICONS[id];
             return (
@@ -559,7 +559,7 @@ function PinnedListElement({ region }: ShellElementProps) {
             );
           })}
           {pinned.length === 0 ? (
-            <p className="px-1.5 py-1 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+            <p className="px-(--tab-spacing) py-1 text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
               Nothing pinned — pin panels in Settings.
             </p>
           ) : null}
@@ -595,8 +595,8 @@ function GitStatusElement({ region }: ShellElementProps) {
     <button
       type="button"
       onClick={() => openPanel('git')}
-      className={`flex items-center gap-1.5 text-xs whitespace-nowrap hover:text-foreground max-[720px]:[&>span]:hidden ${
-        region === 'sidebar' ? 'w-full px-1.5 py-1' : ''
+      className={`flex items-center gap-(--tab-spacing) text-xs whitespace-nowrap hover:text-foreground max-[720px]:[&>span]:hidden ${
+        region === 'sidebar' ? 'w-full px-(--tab-spacing) py-1' : ''
       }`}
     >
       <GitBranch className="size-3.5 shrink-0" />
@@ -634,8 +634,8 @@ function DbHealthElement({ region }: ShellElementProps) {
     <button
       type="button"
       onClick={() => openPanel('data')}
-      className={`flex items-center gap-1.5 text-xs whitespace-nowrap hover:text-foreground ${
-        region === 'sidebar' ? 'w-full px-1.5 py-1' : ''
+      className={`flex items-center gap-(--tab-spacing) text-xs whitespace-nowrap hover:text-foreground ${
+        region === 'sidebar' ? 'w-full px-(--tab-spacing) py-1' : ''
       }`}
     >
       <Database className="size-3.5 shrink-0" />
@@ -654,11 +654,11 @@ function PanelStatusElement({ region }: ShellElementProps) {
   return (
     <div
       className={`flex gap-3 text-xs whitespace-nowrap ${
-        region === 'sidebar' ? 'flex-col gap-1 px-1.5 py-1' : 'items-center'
+        region === 'sidebar' ? 'flex-col gap-(--shell-spacing) px-(--tab-spacing) py-(--shell-spacing)' : 'items-center'
       }`}
     >
       {contributions.status.map((item) => (
-        <span key={item.id} className="flex items-center gap-1.5">
+        <span key={item.id} className="flex items-center gap-(--tab-spacing)">
           {item.icon ? <item.icon className="size-3.5" /> : null}
           {item.label}
         </span>
@@ -672,8 +672,8 @@ function ActivePanelElement({ region }: ShellElementProps) {
   const panelIds = useAppStore((state) => state.panelIds);
   return (
     <span
-      className={`flex items-center gap-1.5 text-xs whitespace-nowrap ${
-        region === 'sidebar' ? 'px-1.5 py-1' : ''
+      className={`flex items-center gap-(--tab-spacing) text-xs whitespace-nowrap ${
+        region === 'sidebar' ? 'px-(--tab-spacing) py-1' : ''
       }`}
     >
       <LayoutGrid className="size-3.5 shrink-0" />
@@ -708,7 +708,7 @@ function EditLayoutButtonElement({ region }: ShellElementProps) {
       <Button
         variant="ghost"
         size="sm"
-        className="h-7 gap-1.5 px-1.5 text-xs whitespace-nowrap"
+        className="h-7 gap-(--tab-spacing) px-(--tab-spacing) text-xs whitespace-nowrap"
         aria-label="Edit shell layout"
         onClick={() => setShellEditMode(true)}
       >
@@ -727,8 +727,8 @@ function ClockElement({ region }: ShellElementProps) {
   }, []);
   return (
     <span
-      className={`flex items-center gap-1.5 text-xs whitespace-nowrap tabular-nums ${
-        region === 'sidebar' ? 'px-1.5 py-1' : ''
+      className={`flex items-center gap-(--tab-spacing) text-xs whitespace-nowrap tabular-nums ${
+        region === 'sidebar' ? 'px-(--tab-spacing) py-1' : ''
       }`}
     >
       <Clock className="size-3.5 shrink-0" />
@@ -889,7 +889,7 @@ function WindowControlsElement() {
   if (style === 'macos') {
     const dot = 'size-3 rounded-full shrink-0';
     return (
-      <span className="flex items-center gap-2 self-center px-1" aria-label="Window controls">
+      <span className="flex items-center gap-(--shell-spacing) self-center" aria-label="Window controls">
         <button
           type="button"
           aria-label="Close panel"
@@ -981,7 +981,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
     ),
   spacer: () => <span aria-hidden="true" className="block min-h-1 min-w-1 flex-1 self-stretch" />,
   label: ({ instance, region }) => (
-    <span className={`text-xs whitespace-nowrap ${region === 'sidebar' ? 'px-1.5 py-1' : ''}`}>
+    <span className={`text-xs whitespace-nowrap ${region === 'sidebar' ? 'px-(--tab-spacing) py-1' : ''}`}>
       {instance.props?.text ?? 'Label'}
     </span>
   ),

@@ -120,12 +120,18 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   even px) governs card gaps, bar padding/element margins/sibling gaps,
   sidebar content margin, tab strip inset/gap and omnibar internals;
   `--tab-spacing` = 1.5x is the one documented multiple. One owner per
-  container (container padding OR flex gap, never stacked margin+padding+
-  gap). Bar/tab-bar height is derived: element height
-  (`--chrome-element-height`, density small-control snapped to px) +
-  2x spacing; theme-editor titlebar/statusbar height vars no longer size
-  the bars. Density scales element heights, never the spacing token.
-  Ownership table: index.css "Shell spacing" block.
+  container AND per junction (Patrik 2026-12-27: spacings must match
+  everywhere; main-card margin + chrome padding stacked to 2x at every
+  junction): card gap OR chrome padding, never both. Chrome padding
+  lives on the window side only — bar height = element height
+  (`--chrome-element-height`, density small-control snapped to px,
+  24px floor) + 1x spacing, elements flush to the card-facing edge;
+  sidebar column padding window side 1x / card side 0; collapsed rail
+  width = button + 1x; icon pitch everywhere = button + 1x (region,
+  menu, toolbar, pinned, menubar gaps all 1x). Tab bar inside the card
+  keeps element + 2x. Theme-editor titlebar/statusbar height vars no
+  longer size the bars. Density scales element heights, never the
+  spacing token. Ownership table: index.css "Shell spacing" block.
 - Tab style = shape only; highlight style = active indication, consistent
   across the whole UI (enum setting).
 - Tab pill spacing: equal gaps edge→icon→text→close→edge; solid button
@@ -550,6 +556,20 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   layers (`src/lib/icon-theme.ts`); panel/file icons resolve dynamically.
 
 ## Maintenance log
+
+- 2026-12-27: shell spacing junction de-stacked (Patrik screenshot,
+  "the spacings have to match"): main-card gap + chrome padding measured
+  2x at every junction (8px button-to-card / corner button-to-button vs
+  4px button-to-window) and rail menu pitch was button+0 vs bar
+  button+4px. One owner per junction now: bar height element + 1x with
+  elements flush to the card-facing edge, sidebar column padding
+  window-side 1x / card-side 0, rail width button + 1x, collapsed menu
+  + toolbar + pinned + menubar + dock/activity gaps all 1x,
+  `--chrome-element-height` floored at 24px (compact buttons overflowed
+  the 21px element box), tab bar decoupled at element + 2x. Verified
+  headless geometry at compact/comfortable/spacious + expanded sidebar:
+  every measured spacing = 4px, pitch = button + 4px, account row on
+  the statusbar band.
 
 - 2026-12-27: shell corner junction fixed (Patrik screenshot):
   collapsed rail width = `--rail-button-size` (chrome element height,
