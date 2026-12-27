@@ -54,21 +54,21 @@
 - [x] README rendered markdown (relative links/images resolved) — slice 1 (links route in-app/browser tab)
 - [x] File tree browsing at any ref/path — slice 1
 - [x] File view (text rendering, size, download) — slice 1
-- [ ] Syntax highlighting in file view (Monaco read-only)
-- [ ] Line numbers, line permalinks, blame view
-- [ ] Raw view, copy raw, copy permalink
-- [ ] Edit file in-app (commit dialog), create file, delete file, rename/move
-- [ ] Upload files (drag-drop, commit)
-- [ ] Image/media preview, CSV/TSV table preview, PDF preview, notebook (.ipynb) preview
+- [x] Syntax highlighting in file view (Monaco read-only) — slice 8 (lazy Monaco, language by path)
+- [x] Line numbers, line permalinks, blame view — slice 8 (blame ranges via GraphQL; permalink copy)
+- [x] Raw view, copy raw, copy permalink — slice 8 (+ raw URL copy)
+- [x] Edit file in-app (commit dialog), create file, delete file, rename/move — slice 8
+- [x] Upload files (drag-drop, commit) — slice 8 (picker + drop, 8 MiB/file cap)
+- [x] Image/media preview, CSV/TSV table preview, PDF preview, notebook (.ipynb) preview — slice 8
 - [ ] GeoJSON/3D (STL) preview
-- [ ] Code search within repo (and global code search)
+- [x] Code search within repo (and global code search) — slice 8 (repo-scoped UI; server supports global)
 - [ ] Symbol navigation / definitions (where API provides)
-- [ ] Latest commit banner, contributors, languages bar, releases/packages sidebar
-- [ ] About sidebar edit, environments, deployments list
-- [ ] Clone URLs (HTTPS/SSH/CLI) with copy; open in local Git tab (clone to workspace)
-- [ ] Download ZIP/tarball of ref
+- [ ] Latest commit banner, contributors, languages bar, releases/packages sidebar — latest commit/contributors/languages/latest release slice 8; packages pending
+- [ ] About sidebar edit, environments, deployments list — deployments list slice 8; about edit pending
+- [ ] Clone URLs (HTTPS/SSH/CLI) with copy; open in local Git tab (clone to workspace) — clone URLs+copy slice 8; clone-to-workspace pending
+- [x] Download ZIP/tarball of ref — slice 8 (32 MiB cap)
 - [ ] Insights: pulse, contributors, traffic, commits, code frequency, dependency graph, network, forks
-- [ ] Community standards checklist, licence detection
+- [x] Community standards checklist, licence detection — slice 8 (health % + checklist; licence slice 1)
 
 ## 4. Branches / tags / commits
 

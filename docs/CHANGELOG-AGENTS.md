@@ -844,3 +844,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   Parity 87 -> 100/176. Smoke 29/29 incl. sealed-box round-trip;
   tsc clean in touched files (pre-existing IllustratorPanel syntax
   error on HEAD). Live GitHub data not exercised (no test token).
+
+- 2026-12-27: Repository parity slice 8 (code browsing, parity
+  100→109/176): `src/server/github-code.ts` (repo-home aggregate,
+  GraphQL blame, code search, file write/upload/delete/rename,
+  ZIP/tarball archive; auto-MCP), pure `src/lib/github-code.ts`
+  (language/preview/permalink helpers, 7 unit tests), Monaco
+  read-only file view (lazy `code-editor.tsx`) with blame/history/
+  raw modes and image/CSV/PDF/notebook previews, repo-home sidebar
+  (clone URLs, languages bar, contributors, community checklist),
+  Files-tab code search + create/upload (drag-drop). Based on
+  unmerged slice 7. Live GitHub data not exercised (no test token).

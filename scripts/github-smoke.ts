@@ -298,5 +298,28 @@ check(
   );
 }
 
+check(
+  'slice 8 code procedures wired (repo home/blame/search/write/upload/rename/archive)',
+  await Promise.all(
+    ['../src/server/github-code.ts', '../src/server/trpc.ts', '../src/components/github/code.tsx'].map(
+      (path) => Bun.file(new URL(path, import.meta.url)).text(),
+    ),
+  ).then(
+    ([code, trpc, ui]) =>
+      [
+        'githubRepoHome',
+        'githubFileBlame',
+        'githubCodeSearch',
+        'githubWriteFile',
+        'githubUploadFile',
+        'githubDeleteFile',
+        'githubRenameFile',
+        'githubRepoArchive',
+      ].every((name) => code.includes(name)) &&
+      trpc.includes('...githubCodeProcedures') &&
+      ui.includes('GitHubCodeEditor'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
