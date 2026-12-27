@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_VARIABLES } from '@/lib/theme-registry';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
@@ -122,7 +123,7 @@ describe('window minimize effect (§H/§N)', () => {
   });
 
   test('settings schema, defaults and theme-managed keys agree', () => {
-    const schema = JSON.parse(read('settings.json')) as {
+    const schema = parseYaml(read('settings.yaml')) as {
       sections: { fields: { key: string; default: unknown; options?: { value: string }[] }[] }[];
     };
     const fields = schema.sections.flatMap((section) => section.fields);
@@ -138,9 +139,9 @@ describe('window minimize effect (§H/§N)', () => {
   });
 
   test('profile data: macOS genie, Windows scale, VS Code none', () => {
-    const macos = JSON.parse(read('profiles/macos/layout.json'));
-    const windows = JSON.parse(read('profiles/windows/layout.json'));
-    const vscode = JSON.parse(read('profiles/vscode/layout.json'));
+    const macos = parseYaml(read('profiles/macos/layout.yaml'));
+    const windows = parseYaml(read('profiles/windows/layout.yaml'));
+    const vscode = parseYaml(read('profiles/vscode/layout.yaml'));
     expect(macos.settings['appearance.windowMinimizeEffect']).toBe('genie');
     expect(macos.settings['general.pinnedDockMinimizeIntoIcon']).toBe(true);
     expect(windows.settings['appearance.windowMinimizeEffect']).toBe('scale');

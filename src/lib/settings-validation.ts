@@ -1,5 +1,5 @@
 /**
- * Settings form validation (zod schema built from settings.json).
+ * Settings form validation (zod schema built from settings.yaml).
  * Split from settings.ts: only the Settings panel validates, so zod
  * stays out of the shell chunk (perf budget).
  */
@@ -46,7 +46,7 @@ function fieldSchema(field: SettingField): z.ZodType {
 
 let cachedSettingsSchema: z.ZodType<SettingsValues> | null = null;
 
-/** Zod schema for the whole values record, built from settings.json (cached:
+/** Zod schema for the whole values record, built from settings.yaml (cached:
  *  validateSettings runs per keystroke in the Settings form). */
 export function buildSettingsSchema(): z.ZodType<SettingsValues> {
   cachedSettingsSchema ??= z.object(

@@ -22,7 +22,6 @@ import { useSession } from '@/lib/auth-client';
 import { dangerousSettingChange } from '@/lib/dangerous-setting/dangerous-setting-change';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import {
-
   consumePendingSettingsField,
   SETTINGS_FIELD_EVENT,
   type SettingsFieldRequest,
@@ -118,7 +117,7 @@ function ViewFallback({ label }: { label: string }) {
 }
 
 /**
- * Settings panel: the form is rendered dynamically from `settings.json`
+ * Settings panel: the form is rendered dynamically from `settings.yaml`
  * (project root). Values persist in localStorage instantly and, when
  * signed in, per-account in Postgres via the `settings` tRPC router.
  * On sign-in the newer copy (by updatedAt) wins.

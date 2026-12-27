@@ -14,6 +14,7 @@ import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { parseYaml } from '../src/lib/parse-yaml';
 import { collectParityCounts, totalParityCounts } from './parity-count';
 import { PERF_BUDGET } from './perf-budget';
 
@@ -143,14 +144,14 @@ await run('typecheck', ['bun', 'run', 'typecheck']);
 await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 300_000 });
 
 // --- Frozen acceptance tests (docs/plans/autonomy.md): spec-derived,
-// hash-pinned in tests/acceptance/manifest.json; editing them or the
+// hash-pinned in tests/acceptance/manifest.yaml; editing them or the
 // manifest is risk tier 3. Hash mismatch fails before they even run. ---
 {
-  const manifestPath = path.join(root, 'tests/acceptance/manifest.json');
+  const manifestPath = path.join(root, 'tests/acceptance/manifest.yaml');
   if (!existsSync(manifestPath)) {
-    record('frozen acceptance hashes', 'fail', 'manifest.json missing');
+    record('frozen acceptance hashes', 'fail', 'manifest.yaml missing');
   } else {
-    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, string>;
+    const manifest = parseYaml<Record<string, string>>(readFileSync(manifestPath, 'utf8'));
     const onDisk = globSync('tests/acceptance/*.test.ts', { cwd: root }).sort();
     const drift = onDisk.filter(
       (f) =>
@@ -176,7 +177,7 @@ await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 3
 // --- Quality ratchets + docs drift (docs/plans/autonomy.md) --------------
 await run('quality ratchets', ['bun', 'scripts/ratchets.ts']);
 // Coverage floor (autonomy phase 2 item 7): weighted unit-test coverage
-// of the files tests import may only rise; baseline coverage-baseline.json.
+// of the files tests import may only rise; baseline coverage-baseline.yaml.
 await run('coverage ratchet', ['bun', 'scripts/coverage-ratchet.ts'], {
   timeoutMs: 300_000,
 });
@@ -193,14 +194,14 @@ await run('secret scan', ['bun', 'scripts/secret-scan.ts']);
 // owner + reason + expiry <= 30 days; expired/stale/unregistered fail.
 await run('flaky quarantine', ['bun', 'scripts/flaky-quarantine.ts']);
 
-// --- Dead code (knip vs knip-baseline.json) -------------------------------
+// --- Dead code (knip vs knip-baseline.yaml) -------------------------------
 // Baseline holds intentional exports (shadcn/ui primitives etc.). New dead
 // files/deps/exports beyond baseline fail; fewer warn (shrink the baseline).
 {
   const knip = path.join(root, 'node_modules/.bin/knip');
-  const baselinePath = path.join(root, 'knip-baseline.json');
+  const baselinePath = path.join(root, 'knip-baseline.yaml');
   if (!existsSync(knip) || !existsSync(baselinePath)) {
-    record('dead code (knip)', 'fail', 'knip or knip-baseline.json missing');
+    record('dead code (knip)', 'fail', 'knip or knip-baseline.yaml missing');
   } else {
     const proc = Bun.spawn([knip, '--no-progress', '--reporter', 'json'], {
       cwd: root,
@@ -209,9 +210,7 @@ await run('flaky quarantine', ['bun', 'scripts/flaky-quarantine.ts']);
     });
     const [out] = await Promise.all([new Response(proc.stdout).text(), proc.exited]);
     try {
-      const baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as {
-        items: string[];
-      };
+      const baseline = parseYaml<{ items: string[] }>(readFileSync(baselinePath, 'utf8'));
       const known = new Set(baseline.items);
       const current: string[] = [];
       for (const issue of JSON.parse(out).issues ?? []) {
@@ -228,7 +227,7 @@ await run('flaky quarantine', ['bun', 'scripts/flaky-quarantine.ts']);
         record(
           'dead code (knip)',
           'warn',
-          `${gone.length} baseline items gone — shrink knip-baseline.json`,
+          `${gone.length} baseline items gone — shrink knip-baseline.yaml`,
         );
       } else {
         record('dead code (knip)', 'pass', `${current.length} baseline items, no new dead code`);

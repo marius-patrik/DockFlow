@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { parseYaml } from '@/lib/parse-yaml';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import { resolveEditorActionsLocation } from '@/lib/workbench-options/resolve-editor-actions-location';
@@ -7,7 +8,9 @@ import { resolveEditorShowTabs } from '@/lib/workbench-options/resolve-editor-sh
 import { resolveProductIconTheme } from '@/lib/workbench-options/resolve-product-icon-theme';
 import { resolveTitleBarStyle } from '@/lib/workbench-options/resolve-title-bar-style';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
-import schemaJson from '../../settings.json';
+import schemaJsonYaml from '../../settings.yaml';
+
+const schemaJson: any = parseYaml(schemaJsonYaml);
 
 const KEYS = [
   'window.titleBarStyle',
