@@ -718,6 +718,23 @@ export default {
     perfScanDone: 'Skenování hotovo: importováno {{count}} z {{total}} souborů',
     perfScanProgress:
       'Zpracováno {{done}}/{{total}}, importováno {{imported}}, chyb {{errors}}, zbývá {{eta}}',
+    formats: 'Formáty',
+    formatsHint:
+      'Každý formát, který Dockflow přehraje, jak ho přehrává, a stažení ve formátu a kvalitě podle vašeho výběru.',
+    formatsCurrent: 'Aktuální skladba',
+    formatsNoTrack:
+      'Přehrávejte skladbu z knihovny a uvidíte její kodek, odznak kvality, kapitoly a stažení.',
+    formatsLoading: 'Načítám informace o formátu…',
+    formatsDownmix: 'smícháno do sterea pro přehrávání v prohlížeči',
+    formatsAdaptive: 'Adaptivní kvalita',
+    formatsPreferred: 'Preferovaná',
+    formatsAdaptiveResult: 'Toto připojení dostane {{profile}} — {{reason}}',
+    formatsCatalogue: 'Katalog formátů',
+    formatsLossless: 'Bezeztrátové',
+    formatsRoute_native: 'Nativní',
+    formatsRoute_transcode: 'Serverový převod',
+    formatsRoute_render: 'Serverové vykreslení',
+    formatsRoute_status: 'Stav',
     privacy: 'Soukromí',
     privacyHint:
       'Co chrání vaši knihovnu, jaké licence nesou vzdálené zdroje a plná kontrola nad vašimi hudebními daty.',

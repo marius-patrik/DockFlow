@@ -715,6 +715,23 @@ export const resources = {
         perfScanDone: 'Scan complete: {{count}} imported of {{total}} files',
         perfScanProgress:
           '{{done}}/{{total}} processed, {{imported}} imported, {{errors}} errors, ETA {{eta}}',
+        formats: 'Formats',
+        formatsHint:
+          'Every format Dockflow plays, how it plays it, and downloads in the format and quality you choose.',
+        formatsCurrent: 'Current track',
+        formatsNoTrack:
+          'Play a library track to see its codec, quality badge, chapters and downloads.',
+        formatsLoading: 'Reading format info…',
+        formatsDownmix: 'downmixed to stereo for browser playback',
+        formatsAdaptive: 'Adaptive quality',
+        formatsPreferred: 'Preferred',
+        formatsAdaptiveResult: 'This connection gets {{profile}} — {{reason}}',
+        formatsCatalogue: 'Format catalogue',
+        formatsLossless: 'Lossless',
+        formatsRoute_native: 'Native',
+        formatsRoute_transcode: 'Server transcode',
+        formatsRoute_render: 'Server render',
+        formatsRoute_status: 'Status',
         privacy: 'Privacy',
         privacyHint:
           'What protects your library, which licences remote sources carry, and full control over your music data.',

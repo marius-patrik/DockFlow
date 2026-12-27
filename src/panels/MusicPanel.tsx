@@ -33,6 +33,7 @@ import { MusicCreationView } from '@/components/music/music-creation-view';
 import { MusicDevicesView } from '@/components/music/music-devices-view';
 import { MusicDiscoveryView } from '@/components/music/music-discovery-view';
 import { MusicEnrichmentView } from '@/components/music/music-enrichment-view';
+import { MusicFormatsView } from '@/components/music/music-formats-view';
 import {
   type MusicLibrarySection,
   type MusicLibraryTrack,
@@ -196,6 +197,7 @@ export function MusicPanel() {
     | 'accessibility'
     | 'performance'
     | 'privacy'
+    | 'formats'
     | 'offline'
     | 'settings'
     | 'now'
@@ -1839,6 +1841,12 @@ export function MusicPanel() {
           </Suspense>
         )}
         {view === 'privacy' && <MusicPrivacyView privateMode={privateMode} />}
+        {view === 'formats' && (
+          <MusicFormatsView
+            trackId={nowPlaying?.trackId ?? null}
+            trackTitle={nowPlaying?.title ?? ''}
+          />
+        )}
         {view === 'offline' && <MusicOfflineView />}
         {view === 'settings' && (
           <MusicSettingsView

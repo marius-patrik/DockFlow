@@ -720,6 +720,23 @@ export default {
     perfScanDone: 'Skenovanie hotové: importovaných {{count}} z {{total}} súborov',
     perfScanProgress:
       'Spracovaných {{done}}/{{total}}, importovaných {{imported}}, chýb {{errors}}, zostáva {{eta}}',
+    formats: 'Formáty',
+    formatsHint:
+      'Každý formát, ktorý Dockflow prehrá, ako ho prehráva, a stiahnutie vo formáte a kvalite podľa vášho výberu.',
+    formatsCurrent: 'Aktuálna skladba',
+    formatsNoTrack:
+      'Prehrávajte skladbu z knižnice a uvidíte jej kodek, odznak kvality, kapitoly a stiahnutia.',
+    formatsLoading: 'Načítavam informácie o formáte…',
+    formatsDownmix: 'zmiešané do sterea pre prehrávanie v prehliadači',
+    formatsAdaptive: 'Adaptívna kvalita',
+    formatsPreferred: 'Preferovaná',
+    formatsAdaptiveResult: 'Toto pripojenie dostane {{profile}} — {{reason}}',
+    formatsCatalogue: 'Katalóg formátov',
+    formatsLossless: 'Bezstratové',
+    formatsRoute_native: 'Natívne',
+    formatsRoute_transcode: 'Serverový prevod',
+    formatsRoute_render: 'Serverové vykreslenie',
+    formatsRoute_status: 'Stav',
     privacy: 'Súkromie',
     privacyHint:
       'Čo chráni vašu knižnicu, aké licencie nesú vzdialené zdroje a plná kontrola nad vašimi hudobnými dátami.',
