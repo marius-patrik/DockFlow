@@ -1,6 +1,18 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 12 (automix / harmonic mixing) implemented 2026-12-27:
+Status: slice 13 (DJ creation tools) implemented 2026-12-27:
+server-side ffmpeg trim/convert (MP3/M4A/FLAC/OGG/Opus/WAV, bitrate,
+fade in/out, loudnorm normalisation to -14 LUFS), sample (<=120s) and
+ringtone (<=40s) clips with optional save-back to the library, and
+playlist-to-mixtape export (single file, equal-power crossfades,
+per-track normalise, embedded chapters on MP3/M4A plus a CUE sheet,
+non-server-resident tracks skipped and reported);
+`music.clipExport/convertTrack/mixtapeExport` auto-MCP, Create panel
+view, EN/CS/SK strings. Pure logic `src/lib/music-creation.ts`,
+verified `scripts/music-creation-smoke.ts` (real renders, chapters
+probed back) + unit tests. 4 parity boxes flipped (104 checked / 384
+open); DJ decks/hot cues/beatgrid/record-mix remain. Slice 12
+(automix / harmonic mixing) implemented 2026-12-27:
 transition scoring over slice-11 analysis (Camelot key relation incl.
 relative/adjacent/energy-boost/mood-shift, BPM folded for half/double
 time, energy-arc fit, loudness step) with a crossfade plan per pair

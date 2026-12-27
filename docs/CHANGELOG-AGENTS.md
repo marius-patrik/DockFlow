@@ -1620,3 +1620,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   instantly (live preview, per-profile snapshots, no special
   cases); pure ordering in `src/lib/profile-picker/`, unit tests
   3/3, EN/CS/SK copy, §1 P1 box flipped.
+- 2026-12-27 music slice 13: DJ creation tools — server ffmpeg
+  trim/convert (6 formats, fades, loudnorm -14 LUFS), sample/ringtone
+  clips with save-to-library, playlist-to-mixtape (crossfades,
+  embedded chapters + CUE); `music.clipExport/convertTrack/
+  mixtapeExport` auto-MCP, Create view, EN/CS/SK. Parity
+  100→104 checked / 384 open.

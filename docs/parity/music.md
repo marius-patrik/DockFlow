@@ -513,10 +513,10 @@
 - [x] Key-mix suggestions (harmonic mixing) — `music.harmonicNext` ranks Camelot/BPM/energy-compatible next tracks (slice 12)
 - [x] Setlist builder with energy curve — Automix view: build/peak/flat/cooldown arcs, greedy harmonic ordering, play-as-queue + save-as-playlist (slice 12)
 - [ ] Record mix to file (server/client capture)
-- [ ] Sample/slice a track region to new file
-- [ ] Trim/convert tool (format, fade in/out, normalise) server-side
-- [ ] Ringtone maker (clip export)
-- [ ] Playlist-to-mixtape export (single file with chapters/cue)
+- [x] Sample/slice a track region to new file — Create view + `music.clipExport` kind=sample (≤120s, fades/normalise, optional save to library) (slice 13)
+- [x] Trim/convert tool (format, fade in/out, normalise) server-side — `music.clipExport`/`music.convertTrack`, MP3/M4A/FLAC/OGG/Opus/WAV, loudnorm -14 LUFS (slice 13)
+- [x] Ringtone maker (clip export) — kind=ringtone capped at 40s (slice 13)
+- [x] Playlist-to-mixtape export (single file with chapters/cue) — `music.mixtapeExport`: equal-power crossfades, per-track normalise, embedded chapters (MP3/M4A) + CUE sheet (slice 13)
 
 ## Settings & customisation
 
