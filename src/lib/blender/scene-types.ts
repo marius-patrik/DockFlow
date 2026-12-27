@@ -1334,6 +1334,138 @@ export interface BlenderAnimationData {
   keyingSets: BlenderKeyingSet[];
 }
 
+export type BlenderGreasePencilPreset = 'blank' | 'stroke' | 'monkey' | 'lineArt';
+export type BlenderGreasePencilBlend =
+  'regular' | 'hardLight' | 'add' | 'subtract' | 'multiply' | 'divide';
+export type BlenderGreasePencilKeyframeType =
+  'keyframe' | 'breakdown' | 'extreme' | 'jitter' | 'movingHold';
+export type BlenderGreasePencilModifierType =
+  | 'array'
+  | 'build'
+  | 'colour'
+  | 'dash'
+  | 'envelope'
+  | 'hook'
+  | 'lattice'
+  | 'length'
+  | 'lineArt'
+  | 'mirror'
+  | 'multiply'
+  | 'noise'
+  | 'offset'
+  | 'opacity'
+  | 'outline'
+  | 'simplify'
+  | 'smooth'
+  | 'subdivision'
+  | 'textureMapping'
+  | 'thickness'
+  | 'timeOffset'
+  | 'tint'
+  | 'weightAngle'
+  | 'weightProximity';
+export type BlenderGreasePencilEffectType =
+  'blur' | 'flip' | 'glow' | 'pixelate' | 'rim' | 'shadow' | 'swirl' | 'wave';
+
+export interface BlenderGreasePencilPoint {
+  position: Vec3;
+  radius: number;
+  opacity: number;
+  rotation: number;
+  uv: [number, number];
+  /** RGBA 0..1 vertex colour. */
+  color: [number, number, number, number];
+  weight: number;
+}
+export interface BlenderGreasePencilStroke {
+  id: string;
+  materialId: string;
+  cyclic: boolean;
+  capStart: 'round' | 'flat';
+  capEnd: 'round' | 'flat';
+  selected: boolean;
+  fill: boolean;
+  points: BlenderGreasePencilPoint[];
+}
+export interface BlenderGreasePencilKeyframe {
+  frame: number;
+  type: BlenderGreasePencilKeyframeType;
+  blank: boolean;
+  selected: boolean;
+  strokes: BlenderGreasePencilStroke[];
+}
+export interface BlenderGreasePencilLayer {
+  id: string;
+  name: string;
+  hide: boolean;
+  lock: boolean;
+  opacity: number;
+  blendMode: BlenderGreasePencilBlend;
+  maskLayerIds: string[];
+  invertMask: boolean;
+  parentObjectId?: string | undefined;
+  parentBone: string;
+  useInViewLayer: boolean;
+  onionSkinning: boolean;
+  keyframes: BlenderGreasePencilKeyframe[];
+}
+export interface BlenderGreasePencilMaterial {
+  id: string;
+  name: string;
+  showStroke: boolean;
+  strokeColor: [number, number, number, number];
+  strokeStyle: 'solid' | 'texture' | 'dots' | 'dashes';
+  showFill: boolean;
+  fillColor: [number, number, number, number];
+  fillStyle: 'solid' | 'gradient' | 'texture' | 'hatch';
+  holdout: boolean;
+  selfOverlap: boolean;
+}
+export interface BlenderGreasePencilModifier {
+  id: string;
+  type: BlenderGreasePencilModifierType;
+  name: string;
+  mute: boolean;
+  /** Empty = all layers. */
+  layerId: string;
+  params: number[];
+}
+export interface BlenderGreasePencilEffect {
+  id: string;
+  type: BlenderGreasePencilEffectType;
+  name: string;
+  mute: boolean;
+  params: number[];
+}
+export interface BlenderGreasePencil {
+  id: string;
+  name: string;
+  activeLayerId?: string | undefined;
+  activeMaterialId?: string | undefined;
+  drawSettings: {
+    placement: 'view' | 'cursor' | 'surface' | 'origin';
+    depthOrder: '3d' | '2d';
+    alignToView: boolean;
+    addCaps: boolean;
+    autoMerge: boolean;
+    pinMaterial: boolean;
+    interpolate: boolean;
+  };
+  onionSkinning: {
+    enabled: boolean;
+    before: number;
+    after: number;
+    opacity: number;
+    beforeColor: [number, number, number];
+    afterColor: [number, number, number];
+    ghostTypes: BlenderGreasePencilKeyframeType[];
+  };
+  layers: BlenderGreasePencilLayer[];
+  materials: BlenderGreasePencilMaterial[];
+  modifiers: BlenderGreasePencilModifier[];
+  effects: BlenderGreasePencilEffect[];
+}
+
 export interface BlenderSceneDocument {
   schemaVersion: 1;
   objects: BlenderObject[];
@@ -1359,6 +1491,8 @@ export interface BlenderSceneDocument {
   armatures?: BlenderArmature[] | undefined;
   /** Animation data (slice 31, §13); absent on older scenes. */
   animation?: BlenderAnimationData | undefined;
+  /** Grease Pencil data-blocks (slice 32, §14); absent on older scenes. */
+  greasePencils?: BlenderGreasePencil[] | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({
