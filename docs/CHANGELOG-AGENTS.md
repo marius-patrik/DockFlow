@@ -2215,3 +2215,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   dialogs (`SettingsDialogs`) extracted verbatim to
   `src/components/settings/*`; behaviour identical (Biome clean apart
   from pre-existing panel warnings; settings/theme unit tests 28/28).
+- 2026-12-27 code quality: `GlobalContextMenu.tsx` 1042 → 532 — window/
+  clipboard/builtin-target/custom/shell-element/scoped action builders,
+  submenu renderer and `MenuState` type (previously undefined) extracted
+  to `src/components/context-menu/*`; behaviour identical (builder unit
+  tests 4/4, Biome clean apart from pre-existing naming warnings).
