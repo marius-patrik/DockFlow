@@ -1,6 +1,6 @@
 # Video Performance & Reliability — Contract (parity §29, slice 26)
 
-Status: implemented (slice 26; parity counts in `docs/parity/video.md`).
+Status: implemented (slice 26; parity 267 checked / 207 open).
 
 ## Goal
 

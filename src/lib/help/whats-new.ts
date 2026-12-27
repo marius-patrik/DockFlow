@@ -112,6 +112,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Video performance & reliability: startup and seek budgets with sample assessment, live segment-cache usage against its cap, a 4K ladder fallback readout that states its reason, and a transcode cost estimate in CPU-seconds and watt-hours — all in the new Performance & reliability section',
+    surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Video privacy & safety: network poster/subtitle/CDDB fetching is opt-in and off by default, stream URLs in recents are stored with credentials masked, watch history clears per account, and a parental rating cap with PIN locks higher-rated items — all in the new Privacy & safety section',
     surface: 'Video',
   },

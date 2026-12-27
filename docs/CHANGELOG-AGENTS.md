@@ -4605,3 +4605,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   SHA-256 PIN per account, privacy catalogue/status procedures
   (auto-MCP), Privacy sidebar section EN/CS/SK, malformed-media
   smoke containment. Unit 8/8, video-smoke all ok.
+- 2026-12-27: Video parity slice 26 (§29 Performance & Reliability,
+  parity 267/207, stacked on slice 25): budget/p95 sample assessment,
+  realtime-factor ladder fallback, memory caps + LRU eviction, fair
+  per-account transcode queue + cancel, crash recovery plan,
+  heap-slope session health, transcode CPU/Wh cost; performance
+  procedures (auto-MCP), Performance sidebar section EN/CS/SK.
+  Measured tailnet/8 h claims annotated partial. Unit 8/8.

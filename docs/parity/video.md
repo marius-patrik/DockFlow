@@ -507,16 +507,16 @@ video-smoke all ok).
 
 ## 29. Performance & Reliability
 
-- [ ] Direct-play starts < 500 ms on tailnet for browser-native codecs
-- [ ] Remux starts < 1 s; transcode first segment < 3 s (measured, §plan)
-- [ ] Seek in direct/remux < 300 ms to first frame at target
-- [ ] 4K HEVC transcode realtime on VM CPU or honest quality ladder fallback
-- [ ] Panel chunk lazy + prefetched; zero video code in initial bundle
-- [ ] Memory caps: segment cache, storyboard cache, job concurrency limits
-- [ ] Multiple simultaneous transcodes queued with fairness + cancel
-- [ ] Pipeline crash recovery: restart at position, user-visible notice
-- [ ] Long-session stability (8 h playback, no leak/growth) verified
-- [ ] Battery/thermal honesty: transcode cost surfaced in job UI
+- [ ] Direct-play starts < 500 ms on tailnet for browser-native codecs — partial slice 26: budget + p95 sample assessment (`video.performanceAssess`, Performance section); tailnet measurement pending
+- [ ] Remux starts < 1 s; transcode first segment < 3 s (measured, §plan) — partial slice 26: budgets + p95 assessment; live measurement pending
+- [ ] Seek in direct/remux < 300 ms to first frame at target — partial slice 26: budget + p95 assessment; live measurement pending
+- [ ] 4K HEVC transcode realtime on VM CPU or honest quality ladder fallback — partial slice 26: realtime-factor ladder cap with stated reason (`video.ladderFallback`); VM realtime factor unmeasured
+- [x] Panel chunk lazy + prefetched; zero video code in initial bundle — slice 26 verified: dynamic import in panel registry + idle prefetch, perf-budget gate
+- [x] Memory caps: segment cache, storyboard cache, job concurrency limits — slice 26: VIDEO_MEMORY_CAPS + LRU eviction plan, live cache usage in Performance section
+- [x] Multiple simultaneous transcodes queued with fairness + cancel — slice 26: round-robin per account (`video.transcodeQueuePlan`), queued drop / running cooperative cancel
+- [x] Pipeline crash recovery: restart at position, user-visible notice — slice 26: recoveryPlan restarts at position−2 s, queue preserved, notice text
+- [ ] Long-session stability (8 h playback, no leak/growth) verified — partial slice 26: heap-slope health check + 8 h projection (`video.sessionHealth`); 8 h soak pending
+- [x] Battery/thermal honesty: transcode cost surfaced in job UI — slice 26: CPU-seconds + Wh estimate with assumptions stated, in Performance section
 
 ## 30. Hard Limits Stated In-App (status, not silent gaps)
 
