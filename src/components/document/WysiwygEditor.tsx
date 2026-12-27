@@ -24,6 +24,7 @@ import {
   UndoIcon,
   XIcon,
 } from 'lucide-animated';
+import {
   AlignJustify,
   ArrowDownAZ,
   Baseline,
@@ -56,18 +57,22 @@ import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
 import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
+import {
   DocumentFindBar,
   type DocumentFindMode,
   FindHighlightExtension,
   findEditorMatches,
 } from '@/components/document/DocumentFindBar';
+import {
   DocumentHeaderFooterBar,
   type HeaderFooterTab,
 } from '@/components/document/DocumentHeaderFooterBar';
+import {
   DocumentInsertBar,
   insertBlankPage,
   insertPageBreak,
 } from '@/components/document/DocumentInsertBar';
+import {
   DocumentLinksBar,
   type DocumentLinksTab,
   followDocumentLink,
@@ -75,11 +80,13 @@ import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
+import {
   DocumentSymbolsBar,
   type DocumentSymbolsTab,
 } from '@/components/document/DocumentSymbolsBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
 import { DocumentTextBar, type DocumentTextTab } from '@/components/document/DocumentTextBar';
+import {
   autoFormatDocument,
   EditingHighlightExtension,
   type EditingRange,
@@ -92,7 +99,12 @@ import { DocumentTextBar, type DocumentTextTab } from '@/components/document/Doc
   setEditingHighlight,
 } from '@/components/document/document-editing';
 import { DocumentDrawingNode } from '@/components/document/drawing-extension';
+import {
+  type DocumentReferencesTab,
+  DocumentReferencesBar,
+} from '@/components/document/DocumentReferencesBar';
 import { EquationNode } from '@/components/document/equation-extension';
+import { REFERENCE_NODES } from '@/components/document/references-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
@@ -104,6 +116,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import type { PageSetup } from '@/lib/document';
+import {
   type AutoCorrectOptions,
   autoCorrectBeforeCursor,
   EXTEND_LEVELS,
@@ -114,6 +127,7 @@ import type { PageSetup } from '@/lib/document';
   wordRangeAt,
 } from '@/lib/document/autocorrect';
 import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
+import {
   characterFormatStyle,
   ENCLOSE_SHAPES,
   type EncloseShape,
@@ -135,12 +149,14 @@ import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
 } from '@/lib/document/character-format';
 import { DEFAULT_FIND_OPTIONS } from '@/lib/document/find-replace';
 import { headerFooterConfig, resolveHeaderFooter } from '@/lib/document/header-footer';
+import {
   BULLET_STYLES,
   BULLET_SYMBOLS,
   listFormatStyle,
   NUMBER_FORMATS,
   normalizeListFormat,
 } from '@/lib/document/list-format';
+import {
   ADD_SPACE_AFTER_PT,
   ADD_SPACE_BEFORE_PT,
   BORDER_PRESETS,
@@ -162,11 +178,13 @@ import { headerFooterConfig, resolveHeaderFooter } from '@/lib/document/header-f
   type TabLeader,
   type TabStopAlignment,
 } from '@/lib/document/paragraph-format';
+import {
   SORT_KEY_TYPES,
   type SortDirection,
   type SortKeyType,
   sortIndices,
 } from '@/lib/document/sort-paragraphs';
+import {
   type CapturedFormatting,
   characterStyleCss,
   customStyleCssRules,
@@ -914,6 +932,7 @@ export function WysiwygEditor({
   const [headerFooterTab, setHeaderFooterTab] = useState<HeaderFooterTab | null>(null);
   const [textTab, setTextTab] = useState<DocumentTextTab | null>(null);
   const [symbolsTab, setSymbolsTab] = useState<DocumentSymbolsTab | null>(null);
+  const [referencesTab, setReferencesTab] = useState<DocumentReferencesTab | null>(null);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -972,6 +991,7 @@ export function WysiwygEditor({
       DocumentLink.configure({ openOnClick: false, autolink: true, linkOnPaste: true }),
       BookmarkNode,
       EquationNode,
+      ...REFERENCE_NODES,
       Highlight.configure({ multicolor: true }),
       DoubleStrike,
       SubscriptMark,
@@ -3252,6 +3272,46 @@ export function WysiwygEditor({
                 checked: symbolsTab === 'emoji',
                 onSelect: () => setSymbolsTab('emoji'),
               },
+              {
+                id: 'document.references.contents',
+                label: t('document.refContents', 'Contents'),
+                separatorBefore: true,
+                checked: referencesTab === 'contents',
+                onSelect: () => setReferencesTab('contents'),
+              },
+              {
+                id: 'document.references.footnote',
+                label: t('document.refFootnote', 'Footnote'),
+                shortcut: 'Ctrl+Alt+F',
+                checked: referencesTab === 'footnotes',
+                onSelect: () => setReferencesTab('footnotes'),
+              },
+              {
+                id: 'document.references.citations',
+                label: t('document.refCitations', 'Citations'),
+                checked: referencesTab === 'citations',
+                onSelect: () => setReferencesTab('citations'),
+              },
+              {
+                id: 'document.references.caption',
+                label: t('document.refCaptions', 'Captions'),
+                checked: referencesTab === 'captions',
+                onSelect: () => setReferencesTab('captions'),
+              },
+              {
+                id: 'document.references.index',
+                label: t('document.refIndex', 'Index'),
+                shortcut: 'Alt+Shift+X',
+                checked: referencesTab === 'index',
+                onSelect: () => setReferencesTab('index'),
+              },
+              {
+                id: 'document.references.authorities',
+                label: t('document.refAuthorities', 'Authorities'),
+                shortcut: 'Alt+Shift+I',
+                checked: referencesTab === 'authorities',
+                onSelect: () => setReferencesTab('authorities'),
+              },
             ],
           },
           {
@@ -3712,6 +3772,15 @@ export function WysiwygEditor({
       ) : null}
       {drawOpen && editor ? (
         <DocumentDrawBar editor={editor} onClose={() => setDrawOpen(false)} />
+      ) : null}
+      {referencesTab && editor ? (
+        <DocumentReferencesBar
+          key={referencesTab}
+          editor={editor}
+          initialTab={referencesTab}
+          onClose={() => setReferencesTab(null)}
+        />
+      ) : null}
       {symbolsTab && editor ? (
         <DocumentSymbolsBar
           key={symbolsTab}

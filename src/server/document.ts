@@ -17,6 +17,7 @@ import {
 } from '../lib/document/chart';
 import { chartSvg } from '../lib/document/chart-svg';
 import { dictationLanguages, parseDictation } from '../lib/document/dictation';
+import {
   BUILTIN_PENS,
   DRAWING_WRAPS,
   drawingSvg,
@@ -28,6 +29,7 @@ import { dictationLanguages, parseDictation } from '../lib/document/dictation';
   parseInkMl,
 } from '../lib/document/draw';
 import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
+import {
   FOOTER_GALLERY,
   HEADER_GALLERY,
   headerFooterTypst,
@@ -35,10 +37,12 @@ import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
   PAGE_NUMBER_GALLERY,
   resolveHeaderFooter,
 } from '../lib/document/header-footer';
+import {
   buildCoverPage,
   COVER_TEMPLATES,
   normalizeCoverProperties,
 } from '../lib/document/insert-pages';
+import {
   buildEmptyTable,
   buildQuickTable,
   buildTableBlock,
@@ -47,6 +51,7 @@ import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
   tableBlockToText,
   textToTableRows,
 } from '../lib/document/insert-tables';
+import {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
   DATE_TIME_FORMATS,
@@ -68,6 +73,7 @@ import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
   WORDART_GALLERY,
   WORDART_TRANSFORMS,
 } from '../lib/document/insert-text';
+import {
   CROSS_REFERENCE_MODES,
   collectCrossReferenceTargets,
   crossReferenceDisplay,
@@ -78,7 +84,24 @@ import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
   validateBookmarkName,
 } from '../lib/document/links';
 import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
+import {
+  analyseReferences,
+  AUTHORITY_CATEGORIES,
+  bibliographyEntries,
+  CAPTION_LABELS,
+  CITATION_STYLES,
+  concordanceMarks,
+  convertNotes,
+  formatCitation,
+  normalizeNoteOptions,
+  normalizeSource,
+  normalizeTocOptions,
+  SOURCE_TYPES,
+  TOC_GALLERY,
+  TOC_STYLES,
+} from '../lib/document/references';
 import { analyzeProofing } from '../lib/document/proofing';
+import {
   ICON_CATALOGUE,
   normalizeDocumentShape,
   SHAPE_CATALOGUE,
@@ -87,6 +110,7 @@ import { analyzeProofing } from '../lib/document/proofing';
   searchIcons,
   shapeSvg,
 } from '../lib/document/shapes';
+import {
   normalizeSmartArt,
   SMARTART_CATEGORIES,
   SMARTART_COLOUR_SCHEMES,
@@ -97,6 +121,7 @@ import { analyzeProofing } from '../lib/document/proofing';
   smartArtToText,
 } from '../lib/document/smartart';
 import { normalizeCustomStyles } from '../lib/document/styles';
+import {
   EMOJI_CATEGORIES,
   EQUATION_GALLERY,
   equationPreview,
@@ -112,6 +137,7 @@ import { normalizeCustomStyles } from '../lib/document/styles';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
 import { preparePicture } from './document-picture';
+import {
   convertToPdf,
   DocumentToolError,
   isBinaryPandocFormat,
@@ -122,6 +148,7 @@ import { preparePicture } from './document-picture';
 } from './document-tools';
 import { effectiveHost } from './hosts/effective-host';
 import { remoteExists, remoteReadBytes, remoteWriteBytes } from './hosts/remote-source';
+import {
   fillPdfForm,
   listPdfFormFields,
   mergePdfs,
@@ -1013,6 +1040,40 @@ export const documentRouter = t.router({
           input.other,
         ),
       })),
+  }),
+  /** References §7 (docs/plans/document-references.md). */
+  references: t.router({
+    catalogue: protectedProcedure.query(() => ({
+      tocStyles: TOC_STYLES,
+      tocGallery: TOC_GALLERY,
+      citationStyles: CITATION_STYLES,
+      sourceTypes: SOURCE_TYPES,
+      captionLabels: CAPTION_LABELS,
+      authorityCategories: AUTHORITY_CATEGORIES,
+    })),
+    analyse: protectedProcedure
+      .input(z.object({ doc: z.unknown(), tocOptions: z.unknown().optional(), noteOptions: z.unknown().optional() }))
+      .mutation(({ input }) =>
+        analyseReferences(
+          input.doc as never,
+          normalizeTocOptions(input.tocOptions),
+          normalizeNoteOptions(input.noteOptions),
+        ),
+      ),
+    formatCitation: protectedProcedure
+      .input(z.object({ source: z.unknown(), style: z.enum(CITATION_STYLES), pages: z.string().max(100).optional() }))
+      .mutation(({ input }) => ({
+        citation: formatCitation(normalizeSource(input.source), input.style, { pages: input.pages }),
+      })),
+    bibliography: protectedProcedure
+      .input(z.object({ doc: z.unknown(), style: z.enum(CITATION_STYLES) }))
+      .mutation(({ input }) => ({ entries: bibliographyEntries(input.doc as never, input.style) })),
+    convertNotes: protectedProcedure
+      .input(z.object({ doc: z.unknown(), to: z.enum(['footnote', 'endnote']), ids: z.array(z.string().max(100)).max(1000).optional() }))
+      .mutation(({ input }) => convertNotes(input.doc as never, input.to, input.ids)),
+    concordance: protectedProcedure
+      .input(z.object({ doc: z.unknown(), concordance: z.string().max(100000) }))
+      .mutation(({ input }) => ({ marks: concordanceMarks(input.doc as never, input.concordance) })),
   }),
   tools: protectedProcedure.query(() => toolVersions()),
 
