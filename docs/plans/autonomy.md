@@ -36,6 +36,7 @@ main stays green — that is what makes max parallel survivable.)
 | Dependency cooldown + tiered automerge config | `renovate.json` (activates on GitHub) |
 | Task brief template | `docs/templates/task-brief.md` |
 | Golden-task eval set + rubric | `docs/eval/golden-tasks.md` |
+| Worktree/branch lifetime audit (safe-remove/stale/orphan) | `scripts/worktree-audit.ts` |
 | Smoke for all of the above | `scripts/autonomy-smoke.ts` (verify glob) |
 | Rules in agent instructions | `.agents/AGENTS.md` § Autonomy & gates |
 | Worktree-by-default dispatch + serial merge queue + main-commit guard/hook | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
@@ -292,6 +293,20 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     blob reachable from any ref (deduped) + commit messages: the
     mandatory pre-push check, run clean 2026-12-27 (11,867 blobs,
     0 findings) ahead of the public DockFlow push.
+14. **Worktree/branch lifetime audit** — DONE 2026-12-27:
+    `scripts/worktree-audit.ts`, no dependency. Classifies every
+    worktree + local branch against main (active / stale-unmerged /
+    safe-remove = merged+clean / merged-dirty / orphan-merged /
+    orphan-unmerged / prunable / detached) with age and ahead/behind;
+    report-only by default, `--apply-safe` removes only merged+clean
+    worktrees and orphan-merged branches (git refuses if a tree went
+    dirty since the audit), `--json`, `--stale-days`, `--strict`.
+    Deliberately not a verify gate — the inventory legitimately
+    changes while agents run; it is a dispatch/integration-time tool.
+    First live run: 247 worktrees — 174 safe-remove, 37
+    orphan-merged, 13 merged-dirty, 58 active. (Items 12-13,
+    hotspot-rank and flaky-quarantine, are built on unmerged
+    branches; numbering to reconcile at merge.)
 
 ## Hard rules (also in AGENTS.md)
 

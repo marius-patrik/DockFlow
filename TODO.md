@@ -41,8 +41,9 @@ Priority tracks, ahead of Active.
 - [ ] **6** Code-quality next split (github + video splits built
       merge-pending; browser-engine split merged)
 - [ ] **7** Autonomy next slice (visual regression, import
-      boundaries, nested per-area AGENTS.md merged;
-      `docs/plans/autonomy.md`)
+      boundaries, nested AGENTS.md, secret scan merged;
+      hotspot-rank + flaky-quarantine + worktree-audit built
+      merge-pending; `docs/plans/autonomy.md`)
 - [ ] **8** Integration verify 5 (`agent/integration-verify-5`)
 - [ ] **9** Merge-backlog lander (49 branches landed 21:56;
       land the rest serially)
@@ -105,8 +106,9 @@ merge.
       (max-file-lines ratchet), `App.tsx` panel extraction;
       one-function-per-file everywhere
 - [ ] **29** Autonomy: Stryker/fast-check/type-aware lint (Patrik
-      dependency picks), Renovate/CI activation on first GitHub
-      push
+      dependency picks), Renovate/CI activation on push;
+      worktree/branch audit done merge-pending (174 safe-remove
+      worktrees at first run — apply after merge)
 - [ ] **30** Strict-plus: exact-optional mass → adopt flag; then
       `noUncheckedIndexedAccess` baseline 13,286
 - [ ] **31** Sheet 58/796 merged — largest
