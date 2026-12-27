@@ -8,6 +8,7 @@ import { AppSidebar } from '@/components/AppSidebar';
 import { ClipboardSync } from '@/components/ClipboardSync';
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { ContextProducers } from '@/components/ContextProducers';
+import { EmptyWorkspace } from '@/components/EmptyWorkspace';
 import { GlobalContextMenu } from '@/components/GlobalContextMenu';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
@@ -15,7 +16,6 @@ import { MruSwitcher } from '@/components/MruSwitcher';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
-import { SetupChecklist } from '@/components/SetupChecklist';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
 import { TitleBar } from '@/components/TitleBar';
 import { Button } from '@/components/ui/button';
@@ -63,17 +63,7 @@ const KeychainBridgeHost = lazy(() =>
   })),
 );
 
-import {
-  bindingLabel,
-  handleKeybindingEvent,
-  registerCommand,
-  useKeybindingsVersion,
-} from '@/lib/keybindings';
-
-function useKeybindingsVersionLabel(commandId: string): string {
-  useKeybindingsVersion();
-  return bindingLabel(commandId);
-}
+import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import {
@@ -221,86 +211,6 @@ function useLayoutSync() {
       if (local) enqueueLayoutSave(local);
     }
   }, [userId, serverLayout.data, serverLayout.isPending, enqueueLayoutSave]);
-}
-
-/**
- * Empty main area: the tab bar never disappears — an empty grid group
- * stays (lib/layout ensureMainGroup) and paints the card + header, so
- * this hint is only the centred content below that header, inset half
- * --main-inset from the main slot boundary on every side. The slot
- * boundary moves with the secondary area: when it is visible (expanded
- * or collapsed strip) the hint stops half an inset short of it, so it
- * stays centred in the main card while the secondary has tabs. Pointer
- * events pass through (except the buttons) so tab drags land on the grid.
- */
-function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
-  const paletteBinding = useKeybindingsVersionLabel('palette.open');
-  const sidebarBinding = useKeybindingsVersionLabel('view.toggle-sidebar');
-  const terminalBinding = useKeybindingsVersionLabel('view.toggle-secondary-panel');
-  const zenBinding = useKeybindingsVersionLabel('view.toggle-zen');
-  const location = useAppStore((state) => state.secondaryLocation);
-  const sidebarSide = useAppStore((state) => state.secondarySidebarSide);
-  const { secondarySlotSize, secondarySidebarSlotSize } = useDockAreaState();
-  const halfInset = 'calc(var(--main-gap) / 2)';
-  // Each side's inset stops half a gap short of whichever edge area
-  // occupies it (panel and secondary sidebar never share a side).
-  const sideInset = (side: 'top' | 'bottom' | 'left' | 'right') => {
-    const slot =
-      location === side ? secondarySlotSize : sidebarSide === side ? secondarySidebarSlotSize : 0;
-    return slot > 0 ? `calc(${slot}px + var(--main-gap) / 2)` : halfInset;
-  };
-  const style: React.CSSProperties = {
-    // Below the always-present empty-group tab bar (header height
-    // includes its border, like EdgeAreaEmptyHint's content box).
-    top: `calc(${sideInset('top')} + var(--tabbar-height))`,
-    bottom: sideInset('bottom'),
-    left: sideInset('left'),
-    right: sideInset('right'),
-  };
-  return (
-    <div
-      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-3 overflow-hidden px-4 text-center text-(--main-foreground)"
-      style={style}
-    >
-      <div className="flex max-h-full flex-col items-center gap-3 overflow-y-auto py-4">
-        <p className="text-2xl font-semibold tracking-tight">Welcome to Dockflow</p>
-        <p className="max-w-md text-sm text-balance text-muted-foreground">
-          Your files, code, git, GitHub, chat, browser, documents and keychain in one workspace.
-          Start with one of these, or search everything.
-        </p>
-        <div className="pointer-events-auto flex flex-wrap justify-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => openPanel('files')}>
-            Open Files
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => openPanel('chat')}>
-            Start a chat
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => openPanel('document')}>
-            New document
-          </Button>
-          <Button variant="outline" size="sm" onClick={onOpenPalette}>
-            Search… <kbd className="ml-1 text-xs text-muted-foreground">{paletteBinding}</kbd>
-          </Button>
-        </div>
-        <SetupChecklist />
-      </div>
-      <div
-        data-empty-watermark
-        className="grid grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-left text-xs text-muted-foreground/70"
-      >
-        <span>Show All Commands</span>
-        <kbd>{paletteBinding}</kbd>
-        <span>Go to File</span>
-        <kbd>{paletteBinding}</kbd>
-        <span>Toggle Terminal</span>
-        <kbd>{terminalBinding}</kbd>
-        <span>Toggle Sidebar</span>
-        <kbd>{sidebarBinding}</kbd>
-        <span>Zen Mode</span>
-        <kbd>{zenBinding}</kbd>
-      </div>
-    </div>
-  );
 }
 
 /**

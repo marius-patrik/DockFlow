@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'Empty workspace is a launchpad: recent files, conversations and pinned apps',
+    surface: 'Empty workspace',
+  },
+  {
+    date: '2026-12-27',
     title: 'UI zoom 80-150% in Settings, on its own shortcuts',
     surface: 'Settings → Appearance',
   },
