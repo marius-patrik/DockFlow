@@ -34,6 +34,23 @@ export interface EditModeSidebarProps {
   bisectClear: 'none' | 'inner' | 'outer';
   setBisectClear: (value: 'none' | 'inner' | 'outer') => void;
   runMeshOperator: (operator: MeshOperator) => void;
+  knife: {
+    active: boolean;
+    points: number;
+    /** Total path length + last segment, the measure display. */
+    measure: string;
+    cutThrough: boolean;
+    setCutThrough: (value: boolean) => void;
+    snap: 'none' | 'vertex' | 'midpoint';
+    setSnap: (value: 'none' | 'vertex' | 'midpoint') => void;
+    angleSnap: boolean;
+    setAngleSnap: (value: boolean) => void;
+    axis: 0 | 1 | 2 | null;
+    setAxis: (value: 0 | 1 | 2 | null) => void;
+    toggle: () => void;
+    commit: () => void;
+    cancel: () => void;
+  };
 }
 
 /** Edit-mode operator parameters in the 3D panel sidebar: extrude,
@@ -70,6 +87,7 @@ export function EditModeSidebar(props: EditModeSidebarProps) {
     bisectClear,
     setBisectClear,
     runMeshOperator,
+    knife,
   } = props;
   return (
     <div className="shrink-0 space-y-2 border-t border-border p-3">
@@ -251,9 +269,81 @@ export function EditModeSidebar(props: EditModeSidebarProps) {
           </Button>
         ))}
       </div>
+      <div className="space-y-2 border-t border-border pt-2">
+        <Button
+          variant={knife.active ? 'default' : 'outline'}
+          size="sm"
+          className="w-full"
+          onClick={knife.toggle}
+        >
+          Knife (K){knife.active ? ` · ${knife.points} points` : ''}
+        </Button>
+        {knife.active && (
+          <>
+            <p className="text-xs text-muted-foreground">
+              Click the surface to place cut points. Enter cuts, Esc cancels, Backspace removes the
+              last point.
+            </p>
+            <p className="text-xs text-muted-foreground">{knife.measure}</p>
+            <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={knife.cutThrough}
+                  onChange={(event) => knife.setCutThrough(event.target.checked)}
+                />
+                Cut through
+              </label>
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={knife.angleSnap}
+                  onChange={(event) => knife.setAngleSnap(event.target.checked)}
+                />
+                Angle constrain 15°
+              </label>
+            </div>
+            <label className="block text-xs text-muted-foreground" htmlFor="knife-snap">
+              Snap points
+              <select
+                id="knife-snap"
+                className="mt-1 w-full rounded-md border border-border bg-background px-2 py-1 text-xs"
+                value={knife.snap}
+                onChange={(event) =>
+                  knife.setSnap(event.target.value as 'none' | 'vertex' | 'midpoint')
+                }
+              >
+                <option value="none">No snap</option>
+                <option value="midpoint">Edge midpoints</option>
+                <option value="vertex">Vertices</option>
+              </select>
+            </label>
+            <div className="grid grid-cols-4 gap-1">
+              {([null, 0, 1, 2] as const).map((axis) => (
+                <Button
+                  key={axis ?? 'free'}
+                  variant={knife.axis === axis ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => knife.setAxis(axis)}
+                >
+                  {axis === null ? 'Free' : `Axis ${'XYZ'[axis]}`}
+                </Button>
+              ))}
+            </div>
+            <div className="grid grid-cols-2 gap-1">
+              <Button size="sm" disabled={knife.points < 2} onClick={knife.commit}>
+                Cut (Enter)
+              </Button>
+              <Button variant="outline" size="sm" onClick={knife.cancel}>
+                Cancel (Esc)
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
       <p className="text-xs text-muted-foreground">
         Tab object/edit · 1/2/3 select mode · E extrude · I inset · Ctrl+B bevel · Ctrl+Shift+B
-        vertex bevel · Ctrl+R loop cut · X delete · A all · Shift-click adds
+        vertex bevel · Ctrl+R loop cut · K knife · X delete · A all · Shift-click adds
       </p>
     </div>
   );

@@ -164,9 +164,9 @@ describe('knifeCut', () => {
   });
 
   test('rejects degenerate and missing paths', () => {
-    expect(() =>
-      applyMeshOperator(cube, { type: 'knifeCut', points: [[0, 0.5, 0]] }),
-    ).toThrow(/at least two/);
+    expect(() => applyMeshOperator(cube, { type: 'knifeCut', points: [[0, 0.5, 0]] })).toThrow(
+      /at least two/,
+    );
     expect(() =>
       applyMeshOperator(cube, {
         type: 'knifeCut',

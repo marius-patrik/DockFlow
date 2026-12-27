@@ -193,6 +193,39 @@ check(
   'loop cut even+smoothness manifold',
   meshStatistics(evenLooped).nonManifoldEdges === 0 && meshStatistics(evenLooped).faces === 10,
 );
+// Slice 6 knife: occluded cut keeps the bottom whole, cut-through
+// splits it; both manifold at unit volume.
+const knifed = applyMeshOperator(cube, {
+  type: 'knifeCut',
+  points: [
+    [-0.5, 0.5, 0],
+    [0.5, 0.5, 0],
+  ],
+  viewDirection: [0, -1, 0],
+});
+check(
+  'knife occluded 10v/7f manifold volume 1',
+  meshStatistics(knifed).vertices === 10 &&
+    meshStatistics(knifed).faces === 7 &&
+    meshStatistics(knifed).nonManifoldEdges === 0 &&
+    Math.abs(meshStatistics(knifed).volume - 1) < 1e-9,
+);
+const knifedThrough = applyMeshOperator(cube, {
+  type: 'knifeCut',
+  points: [
+    [-0.5, 0.5, 0],
+    [0.5, 0.5, 0],
+  ],
+  viewDirection: [0, -1, 0],
+  cutThrough: true,
+});
+check(
+  'knife cut-through 12v/8f manifold volume 1',
+  meshStatistics(knifedThrough).vertices === 12 &&
+    meshStatistics(knifedThrough).faces === 8 &&
+    meshStatistics(knifedThrough).nonManifoldEdges === 0 &&
+    Math.abs(meshStatistics(knifedThrough).volume - 1) < 1e-9,
+);
 // Edited mesh exports through glTF.
 const editedDocument = defaultSceneDocument();
 const editedCube = editedDocument.objects[0] as (typeof editedDocument.objects)[number];

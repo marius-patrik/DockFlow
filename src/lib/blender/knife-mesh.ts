@@ -136,8 +136,7 @@ function segmentPolygonIntervals(a: Vec2, b: Vec2, polygon: Vec2[]): Array<[numb
       const e: Vec2 = [q[0] - p[0], q[1] - p[1]];
       const edgeLength = Math.hypot(e[0], e[1]);
       if (edgeLength > EPS) {
-        const distance =
-          Math.abs((point[0] - p[0]) * e[1] - (point[1] - p[1]) * e[0]) / edgeLength;
+        const distance = Math.abs((point[0] - p[0]) * e[1] - (point[1] - p[1]) * e[0]) / edgeLength;
         const along = ((point[0] - p[0]) * e[0] + (point[1] - p[1]) * e[1]) / edgeLength;
         if (distance < TOL && along >= -TOL && along <= edgeLength + TOL) return true;
       }
@@ -334,11 +333,7 @@ function splitPolygon(cut: CutMesh, polygon: number[], chord: Chord): number[][]
     const located = locateOnBoundary(cut, triangle, chord.b);
     if (located.index >= 0) return splitPolygon(cut, located.polygon, chord);
     // Inside test in the triangle plane via barycentric signs.
-    const [p0, p1, p2] = triangle.map((index) => cut.vertices[index] as Vec3) as [
-      Vec3,
-      Vec3,
-      Vec3,
-    ];
+    const [p0, p1, p2] = triangle.map((index) => cut.vertices[index] as Vec3) as [Vec3, Vec3, Vec3];
     const normal = cross(sub(p1, p0), sub(p2, p0));
     const signs = [p0, p1, p2].map((corner, i) => {
       const next = [p0, p1, p2][(i + 1) % 3] as Vec3;
@@ -378,8 +373,7 @@ function splitFace(cut: CutMesh, face: number[], chords: Chord[]): number[][] {
             };
             if (length(sub(subChord.a, subChord.b)) < TOL) continue;
             const split = splitPolygon(cut, polygon, subChord);
-            const isExistingEdge =
-              split.length === 1 && split[0]?.length === polygon.length;
+            const isExistingEdge = split.length === 1 && split[0]?.length === polygon.length;
             if (isExistingEdge) continue;
             polygons = [...polygons.slice(0, i), ...split, ...polygons.slice(i + 1)];
             // Whatever lies outside this polygon still needs cutting.
