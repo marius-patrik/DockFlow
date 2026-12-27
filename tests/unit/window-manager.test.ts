@@ -46,6 +46,14 @@ import {
 } from '@/lib/window-manager/scratchpad';
 import { clampWindowRect, snapRect, snapZoneAtPoint } from '@/lib/window-manager/snap-rect';
 import {
+  applyStackingOp,
+  normalizeStackingOrder,
+  parseStackingOrder,
+  STACKING_BASE_Z,
+  stackingPosition,
+  stackingZIndex,
+} from '@/lib/window-manager/stacking-order';
+import {
   interpretWindowModeKey,
   nextWindowModeState,
   WINDOW_MODE_COARSE_STEP,
@@ -680,5 +688,48 @@ describe('modal move/resize mode (slice 10)', () => {
     expect(nextWindowModeState(move, 'resize', 'a')).toEqual({ kind: 'resize', panelId: 'a' });
     expect(nextWindowModeState(move, 'move', 'b')).toEqual({ kind: 'move', panelId: 'b' });
     expect(nextWindowModeState(null, 'move', 'a')).toEqual(move);
+  });
+});
+
+describe('floating stacking order (slice 11)', () => {
+  test('parse dedupes junk, normalize prunes stale and appends new on top', () => {
+    expect(parseStackingOrder(['a', 'a', 3, '', 'b'])).toEqual(['a', 'b']);
+    expect(parseStackingOrder('junk')).toEqual([]);
+    expect(normalizeStackingOrder(['b', 'gone', 'a'], ['a', 'b', 'c'])).toEqual(['b', 'a', 'c']);
+    expect(normalizeStackingOrder([], ['x', 'y'])).toEqual(['x', 'y']);
+  });
+  test('raise/lower swap neighbours, front/back move to ends, edges no-op', () => {
+    const order = ['a', 'b', 'c'];
+    expect(applyStackingOp(order, 'a', 'raise')).toEqual(['b', 'a', 'c']);
+    expect(applyStackingOp(order, 'c', 'lower')).toEqual(['a', 'c', 'b']);
+    expect(applyStackingOp(order, 'a', 'front')).toEqual(['b', 'c', 'a']);
+    expect(applyStackingOp(order, 'c', 'back')).toEqual(['c', 'a', 'b']);
+    expect(applyStackingOp(order, 'c', 'raise')).toEqual(order);
+    expect(applyStackingOp(order, 'a', 'lower')).toEqual(order);
+    expect(order).toEqual(['a', 'b', 'c']); // input untouched
+  });
+  test('unknown window joins top on raise/front, bottom on lower/back', () => {
+    expect(applyStackingOp(['a'], 'z', 'raise')).toEqual(['a', 'z']);
+    expect(applyStackingOp(['a'], 'z', 'front')).toEqual(['a', 'z']);
+    expect(applyStackingOp(['a'], 'z', 'lower')).toEqual(['z', 'a']);
+    expect(applyStackingOp(['a'], 'z', 'back')).toEqual(['z', 'a']);
+  });
+  test('always-on-top band sits above every normal window, order kept inside', () => {
+    const order = ['a', 'pin1', 'b', 'pin2'];
+    const onTop = new Set(['pin1', 'pin2']);
+    expect(stackingZIndex(order, 'a', onTop)).toBe(STACKING_BASE_Z);
+    expect(stackingZIndex(order, 'b', onTop)).toBe(STACKING_BASE_Z + 1);
+    expect(stackingZIndex(order, 'pin1', onTop)).toBe(STACKING_BASE_Z + 2);
+    expect(stackingZIndex(order, 'pin2', onTop)).toBe(STACKING_BASE_Z + 3);
+    expect(stackingZIndex(order, 'missing', onTop)).toBe(STACKING_BASE_Z);
+    // Raising a normal window never crosses into the on-top band.
+    const raised = applyStackingOp(order, 'b', 'front');
+    expect(stackingZIndex(raised, 'b', onTop)).toBeLessThan(
+      stackingZIndex(raised, 'pin1', onTop),
+    );
+  });
+  test('position readout is 1-based bottom to top', () => {
+    expect(stackingPosition(['a', 'b', 'c'], 'b')).toEqual({ position: 2, count: 3 });
+    expect(stackingPosition(['a'], 'z')).toBeNull();
   });
 });
