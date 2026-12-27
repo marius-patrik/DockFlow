@@ -18,6 +18,15 @@ export interface TailscalePeer {
   txBytes: number;
 }
 
+export interface TailscaleServeMapping {
+  /** host:port key from serve status, e.g. node.tailnet.ts.net:443 */
+  hostPort: string;
+  httpsPort: number | null;
+  path: string;
+  target: string;
+  funnel: boolean;
+}
+
 export interface TailscaleStatus {
   /** Binary found (managed, system, or env override). */
   available: boolean;
@@ -51,6 +60,10 @@ export interface TailscaleStatus {
   socks5: string | null;
   keyExpiryState: 'none' | 'ok' | 'soon' | 'expired';
   keyExpiryDaysLeft: number | null;
+  /** Slice 3: serve/funnel mappings detail + advertised exit node. */
+  serveMappings: TailscaleServeMapping[];
+  advertiseExitNode: boolean;
+  sshServer: boolean;
 }
 
 export const EMPTY_TAILSCALE_STATUS: TailscaleStatus = {
@@ -81,4 +94,7 @@ export const EMPTY_TAILSCALE_STATUS: TailscaleStatus = {
   socks5: null,
   keyExpiryState: 'none',
   keyExpiryDaysLeft: null,
+  serveMappings: [],
+  advertiseExitNode: false,
+  sshServer: false,
 };

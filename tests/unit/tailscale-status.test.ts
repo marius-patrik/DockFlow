@@ -64,12 +64,12 @@ describe('parseTailscaleStatus', () => {
     expect(parseTailscaleStatus({ Peer: { x: 42 } }).peers[0]?.hostname).toBe('');
   });
   test('serve/funnel flags', () => {
-    expect(parseServeStatus({})).toEqual({ serve: false, funnel: false });
+    expect(parseServeStatus({})).toEqual({ serve: false, funnel: false, mappings: [] });
     expect(
       parseServeStatus({
         TCP: { '443': { HTTPS: true } },
         AllowFunnel: { 'node.ts.net:443': true },
       }),
-    ).toEqual({ serve: true, funnel: true });
+    ).toEqual({ serve: true, funnel: true, mappings: [] });
   });
 });
