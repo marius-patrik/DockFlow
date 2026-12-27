@@ -45,7 +45,7 @@
     "editor.minimap": true,
     "terminal.fontSize": 14,
     "general.shellLayout": {
-      "version": 6,
+      "version": 8,
       "regions": {
         "titlebar": [
           {
@@ -99,6 +99,14 @@
           {
             "instanceId": "secondary-sidebar-toggle@titlebar",
             "elementId": "secondary-sidebar-toggle",
+            "flexGrow": 0,
+            "flexShrink": 1,
+            "flexBasis": "auto",
+            "align": "auto"
+          },
+          {
+            "instanceId": "layout-controls@titlebar",
+            "elementId": "layout-controls",
             "flexGrow": 0,
             "flexShrink": 1,
             "flexBasis": "auto",

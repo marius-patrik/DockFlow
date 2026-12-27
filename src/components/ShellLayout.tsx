@@ -38,6 +38,7 @@ import {
 } from '@/components/ui/select';
 import { useSidebar } from '@/components/ui/sidebar';
 import { Slider } from '@/components/ui/slider';
+import { applyShellLayout } from '@/lib/apply-shell-layout';
 import {
   SETTINGS_SCHEMA,
   type SettingField,
@@ -55,6 +56,7 @@ import {
   type ShellElementInstance,
   type ShellLayoutConfig,
   type ShellRegionId,
+  withShellRegionVisible,
 } from '@/lib/shell-layout';
 import { useAppStore } from '@/store/app-store';
 
@@ -76,19 +78,10 @@ const COLLAPSED_VISIBLE = new Set([
   'sidebar-toggle',
   'omnibar',
   'edit-layout-button',
+  'layout-controls',
 ]);
 
-let persistTimer: ReturnType<typeof setTimeout> | null = null;
-
-/** Apply a layout change live; persist (debounced) into the settings record. */
-export function applyShellLayout(config: ShellLayoutConfig, persist = true) {
-  useAppStore.getState().setShellLayout(config, true);
-  if (!persist) return;
-  if (persistTimer) clearTimeout(persistTimer);
-  persistTimer = setTimeout(() => {
-    updateSettingsValues({ 'general.shellLayout': config });
-  }, 400);
-}
+export { applyShellLayout };
 
 function updateInstance(instanceId: string, patch: Partial<ShellElementInstance>) {
   const config = useAppStore.getState().shellLayout;
@@ -659,8 +652,7 @@ function RegionVisibility() {
   const config = useAppStore((state) => state.shellLayout);
   const hidden = config.hiddenRegions ?? [];
   const toggle = (region: ShellRegionId, show: boolean) => {
-    const next = show ? hidden.filter((entry) => entry !== region) : [...hidden, region];
-    applyShellLayout({ ...config, hiddenRegions: next.length ? next : undefined });
+    applyShellLayout(withShellRegionVisible(config, region, show));
   };
   return (
     <div className="grid gap-1.5">

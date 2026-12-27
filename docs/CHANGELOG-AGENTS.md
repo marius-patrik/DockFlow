@@ -870,3 +870,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   + root config), host-switch teardown in `hosts.setActive`, editor
   client reconnects per workspace root. Live-verified on Patrik's
   Mac; remote managed installs remain slice 3.
+
+- 2026-12-27: Customize Layout menu (VS Code parity slice 5): general
+  `layout-controls` shell element (`src/components/LayoutControls.tsx`)
+  show/hide + position for primary/secondary sidebar, panel, activity
+  bar, title/status bars via existing settings + `hiddenRegions`
+  (`withShellRegionVisible` pure helper); shell-layout v8 migration,
+  VS Code profile titlebar placement, `applyShellLayout` moved to
+  `src/lib/apply-shell-layout.ts` (one function per file, no cycle).
