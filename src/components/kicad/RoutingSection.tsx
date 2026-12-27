@@ -1,6 +1,6 @@
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { Board } from '@/lib/kicad/board';
 import { netName } from '@/lib/kicad/board';
 import type { BoardDesignSetup } from '@/lib/kicad/board-setup';
@@ -143,12 +143,13 @@ export function RoutingSection({
         className="flex items-center justify-between gap-2 text-xs"
       >
         <span>Tune target (mm)</span>
-        <Input
+        <NumericInput
           id="kicad-tune-target"
-          type="number"
           className="h-7 w-20"
+          min={0}
+          step={0.01}
           value={targetLength}
-          onChange={(event) => setTargetLength(Number(event.target.value))}
+          onChange={setTargetLength}
         />
       </label>
       <div className="flex flex-wrap gap-1">

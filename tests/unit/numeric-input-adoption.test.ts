@@ -10,7 +10,7 @@ const read = (path: string) => readFileSync(join(import.meta.dir, '../..', path)
  * bars, Keychain OTP, canvas inspectors) renders it with real
  * bounds instead of raw number inputs writing on every keystroke.
  */
-describe('numeric input adoption (phases 34-39)', () => {
+describe('numeric input adoption (phases 34-41)', () => {
   test('shared component carries the phase 32 behaviour', () => {
     const source = read('src/components/NumericInput.tsx');
     expect(source).toContain('commitNumericInput');
@@ -149,5 +149,49 @@ describe('numeric input adoption (phases 34-39)', () => {
     expect(chart).toContain('{ min: -100, max: 100, step: 1 }');
     expect(chart).toContain('{ min: 4, max: 40, step: 0.1 }');
     expect(chart).toContain('{ min: 3, max: 30, step: 0.1 }');
+  });
+
+  test('PCB sections render NumericInput, no raw number input (phase 41)', () => {
+    for (const name of [
+      'BoardSetupSection',
+      'GraphicsSection',
+      'PlacementSection',
+      'PreferencesPanel',
+      'RoutingSection',
+      'SchematicSymbolsSection',
+      'ZonesSection',
+    ]) {
+      const source = read(`src/components/kicad/${name}.tsx`);
+      expect(source).toContain('<NumericInput');
+      expect(source).not.toContain('type="number"');
+    }
+    expect(read('src/components/kicad/BoardSetupSection.tsx')).toContain('max={32}');
+    expect(read('src/components/kicad/BoardSetupSection.tsx')).not.toContain('|| 2');
+    expect(read('src/components/kicad/PlacementSection.tsx')).toContain('step={0.25}');
+    expect(read('src/components/kicad/PlacementSection.tsx')).not.toContain(
+      'defaultValue={primary[key]}',
+    );
+    expect(read('src/components/kicad/SchematicSymbolsSection.tsx')).toContain('step={1.27}');
+    expect(read('src/components/kicad/ZonesSection.tsx')).not.toContain(
+      'Number(event.target.value) || 0',
+    );
+  });
+
+  test('Image sections render NumericInput, no raw number input (phase 41)', () => {
+    for (const name of [
+      'AnalysisSection',
+      'CollaborationSection',
+      'OptionsSection',
+      'TimelineSection',
+      'TypeShapeSection',
+    ]) {
+      const source = read(`src/components/image/${name}.tsx`);
+      expect(source).toContain('<NumericInput');
+      expect(source).not.toContain('type="number"');
+    }
+    expect(read('src/components/image/CollaborationSection.tsx')).toContain('max={100}');
+    expect(read('src/components/image/OptionsSection.tsx')).toContain('min={field.min}');
+    expect(read('src/components/image/TimelineSection.tsx')).toContain('unit="ms"');
+    expect(read('src/components/image/TypeShapeSection.tsx')).not.toContain('num(e.target.value)');
   });
 });

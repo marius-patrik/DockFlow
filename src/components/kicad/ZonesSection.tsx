@@ -1,5 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type { Board, Zone } from '@/lib/kicad/board';
@@ -35,6 +36,7 @@ export function ZonesSection({
   const trpc = useTRPC();
   const refill = useMutation(trpc.kicad.zones.refill.mutationOptions());
   const [selectedUuid, setSelectedUuid] = useState<string | null>(null);
+  const uid = useId();
   const [message, setMessage] = useState('');
   const [policy, setPolicy] = useState(() =>
     normalizeRefillPolicy(
@@ -102,13 +104,13 @@ export function ZonesSection({
   const number = (label: string, value: number, set: (value: number) => void, step = 0.05) => (
     <div className="flex items-center justify-between gap-2 text-xs">
       <span>{label}</span>
-      <Input
+      <NumericInput
+        id={`${uid}-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
         aria-label={label}
-        type="number"
         step={step}
         className="h-7 w-24 text-xs"
         value={value}
-        onChange={(event) => set(Number(event.target.value) || 0)}
+        onChange={set}
       />
     </div>
   );
