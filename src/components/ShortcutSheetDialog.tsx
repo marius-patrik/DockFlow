@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { ShortcutChips } from '@/components/ShortcutChips';
 import { Input } from '@/components/ui/input';
 import {
   bindingFor,
@@ -89,9 +90,7 @@ export function ShortcutSheetDialog({
                         </span>
                       ) : null}
                     </span>
-                    <kbd className="shrink-0 rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
-                      {entry.bindingLabel}
-                    </kbd>
+                    <ShortcutChips label={entry.bindingLabel} />
                   </li>
                 ))}
               </ul>

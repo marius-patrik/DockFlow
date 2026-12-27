@@ -23,6 +23,7 @@ import {
   X,
 } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
+import { ShortcutChips } from '@/components/ShortcutChips';
 import {
   Command,
   CommandDialog,
@@ -337,9 +338,7 @@ export function CommandPalette({
                     {action.label}
                   </span>
                   {bindingLabel(action.id) || action.shortcut ? (
-                    <span className="text-xs text-muted-foreground">
-                      {bindingLabel(action.id) || action.shortcut}
-                    </span>
+                    <ShortcutChips label={bindingLabel(action.id) || action.shortcut || ''} />
                   ) : null}
                 </CommandItem>
               ))}
@@ -358,9 +357,7 @@ export function CommandPalette({
                     {command.category}: {command.label}
                   </span>
                   {bindingLabel(command.id) ? (
-                    <span className="text-xs text-muted-foreground">
-                      {bindingLabel(command.id)}
-                    </span>
+                    <ShortcutChips label={bindingLabel(command.id)} />
                   ) : null}
                 </CommandItem>
               ))}

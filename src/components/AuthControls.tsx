@@ -215,13 +215,13 @@ export function AccountMenu({
       }
       align="end"
       sideOffset={4}
-      className="w-60"
+      className="w-(--account-menu-width)"
     >
       <DropdownMenuGroup>
         <DropdownMenuLabel className="font-normal">
-          <span className="grid text-sm leading-tight">
-            <span className="font-medium">{session.user.name}</span>
-            <span className="text-xs text-muted-foreground">{session.user.email}</span>
+          <span className="grid min-w-0 text-sm leading-tight">
+            <span className="truncate font-medium">{session.user.name}</span>
+            <span className="truncate text-xs text-muted-foreground">{session.user.email}</span>
           </span>
         </DropdownMenuLabel>
       </DropdownMenuGroup>

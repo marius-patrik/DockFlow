@@ -5179,3 +5179,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   under load): server chunk 186 -> 0 diagnostics; baseline held
   at 347 pending a quiet-tree full measurement. Unit tests
   225/225 targeted.
+- 2026-12-27: Settings menu + shortcut chips polish: `ShortcutChips` (pure `splitShortcutLabel`, unit-tested) renders per-key chips in dropdown/menubar/context shortcuts, account Settings item, command palette, tooltips and shortcut sheet; new adjustable `--kbd-border/shadow/gap/chord-gap`, `--menu-shortcut-gap/border-color`, `--account-menu-width` theme vars (registry + usage index regenerated), coordinating with shell compact polish (account rows already compact on main).
