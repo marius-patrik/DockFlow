@@ -828,6 +828,12 @@ export interface PerspectiveGrid {
   lockStationPoint: boolean;
   presetName?: string;
 }
+/** Named saved selection (parity §5): node ids, resolved live on apply. */
+export interface SavedSelection {
+  id: string;
+  name: string;
+  nodeIds: string[];
+}
 export interface GuideDef {
   id: string;
   orientation: 'horizontal' | 'vertical';
@@ -871,6 +877,8 @@ export interface VectorDocument {
   dimensions: DimensionSpec[];
   perspective: PerspectiveGrid;
   guides: GuideDef[];
+  /** Named saved selections (parity §5). */
+  savedSelections: SavedSelection[];
   /** Web slices, collected assets, export history (parity §22). */
   slices: SliceDef[];
   assets: ExportAsset[];
@@ -891,6 +899,14 @@ export interface VectorDocument {
     showArtboardNames: boolean;
     globalRulers: boolean;
     viewRotation: number;
+    /** Selection tolerance in screen px for hit testing (parity §5). */
+    selectionTolerance: number;
+    /** Object selection by path only: fill clicks do not select (§5). */
+    objectSelectionByPathOnly: boolean;
+    /** Highlight anchor points on mouse-over (§5). */
+    highlightAnchorsOnHover: boolean;
+    /** Scale strokes & effects with bounding-box transforms (§5). */
+    scaleStrokesAndEffects: boolean;
   };
 }
 let counter = 0;
@@ -1225,6 +1241,7 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
       lockStationPoint: false,
     },
     guides: [],
+    savedSelections: [],
     slices: [],
     assets: [],
     exportHistory: [],
@@ -1244,6 +1261,10 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
       showArtboardNames: true,
       globalRulers: true,
       viewRotation: 0,
+      selectionTolerance: 3,
+      objectSelectionByPathOnly: false,
+      highlightAnchorsOnHover: true,
+      scaleStrokesAndEffects: false,
     },
   };
 }
@@ -1335,6 +1356,7 @@ export function normalizeDocument(input: unknown): VectorDocument {
     'graphs',
     'dimensions',
     'guides',
+    'savedSelections',
     'slices',
     'assets',
     'exportHistory',
