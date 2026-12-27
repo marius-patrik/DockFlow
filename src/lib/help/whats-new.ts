@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Video now speaks VLC hotkeys: Space/S/F, arrow jumps (short, medium, long), volume and rate keys, aspect/crop/fit/zoom cycles, subtitle and audio track cycling with delay keys, Ctrl+T go-to-time, Ctrl+B bookmark, Ctrl+L A-B loop, Shift+S snapshot, Shift+R record and 0-9 percent seek — all rebindable in Settings, listed with conflict checks in the new Hotkeys section',
+    surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Video interface is yours to arrange: normal/minimal/fullscreen-controller view modes, toolbar control order and visibility, playlist columns with widths, docked sidebar sections, a codec/buffer/rate status line, and reduced-motion, high-contrast and colour-blind-safe options in the new Interface section',
     surface: 'Video',
   },

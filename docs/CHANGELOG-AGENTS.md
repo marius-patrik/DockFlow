@@ -3884,3 +3884,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   accessibility classes, docked sections hide sidebar sections;
   EN/CS/SK `video.interface.*`. Parity 235 -> 242 checked.
   Contract `docs/plans/video-interface-customisation.md`.
+
+- Video slice 24 (§27 VLC hotkeys): 51-command catalogue as data
+  (`src/lib/video-hotkeys.ts`) registered in the shared keybinding
+  registry gated to the active Video panel (Space/S/F/Esc, short/
+  medium/long arrow jumps with new medium jump tier, volume/mute,
+  rate presets/fine steps, N/P/L/R, aspect/crop/fit/zoom/deinterlace/
+  time-display cycles, subtitle/audio track cycling + G/H/J/K delays,
+  E frame step, Ctrl+T go-to focus, Ctrl+B bookmark, Ctrl+L A-B loop,
+  Shift+S snapshot, Shift+R record toggle via convert section,
+  0-9 percent seek); hard-coded panel keydown handler deleted;
+  registry dispatch now prefers panel-scoped bindings over ungated
+  shell bindings; sidebar Hotkeys reference (search, live bindings,
+  conflict readout, numpad/global status) EN/CS/SK;
+  `video.hotkeyCatalogue/hotkeyConflicts` auto-MCP. Parity
+  242 -> 254 checked. Contract `docs/plans/video-hotkeys.md`.

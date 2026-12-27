@@ -1,6 +1,6 @@
 # Video Hotkeys — Contract (parity §27, slice 24)
 
-Status: implementing.
+Status: implemented (slice 24; parity 254/474).
 
 ## Goal
 

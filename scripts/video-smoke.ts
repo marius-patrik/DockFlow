@@ -28,6 +28,7 @@ import {
   validateExtensionManifest,
   validateFilterChain,
 } from '../src/lib/video-extensions';
+import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
 import {
   classifyLibraryView,
   describeStream,
