@@ -831,20 +831,20 @@
 
 ## 16. Equations
 
-- [ ] Insert equation (Alt+=) inline and display
-- [ ] Equation gallery: built-in equations, save selection to gallery
-- [ ] Professional vs linear format toggle
-- [ ] Structures: fraction (stacked/skewed/linear/small), script (sub/superscript), radical, integral, large operator, bracket, function, accent, limit/log, operator, matrix
-- [ ] Symbols galleries: basic math, Greek, letters, operators, arrows, negated relations, scripts, geometry
-- [ ] Math AutoCorrect (\alpha, \frac, etc.) + options
-- [ ] Equation options: justification (left/center/right/centered as group), line breaking, operator spacing
-- [ ] Equation numbering (right/left, chapter-based via SEQ)
-- [ ] Ink equation (§4)
-- [ ] Convert equation to normal text / back
-- [ ] OMML round-trip in docx; MathML import/export
-- [ ] LaTeX input conversion to equation (linear format)
-- [ ] Equation in table, text box, header/footer, footnote
-- [ ] Chemical / physics notation via structures + symbols
+- [x] Insert equation (Alt+=) inline and display
+- [x] Equation gallery: built-in equations, save selection to gallery
+- [x] Professional vs linear format toggle
+- [x] Structures: fraction (stacked/skewed/linear/small), script (sub/superscript), radical, integral, large operator, bracket, function, accent, limit/log, operator, matrix
+- [x] Symbols galleries: basic math, Greek, letters, operators, arrows, negated relations, scripts, geometry
+- [x] Math AutoCorrect (\alpha, \frac, etc.) + options
+- [x] Equation options: justification (left/center/right/centered as group), line breaking, operator spacing
+- [x] Equation numbering (right/left, chapter-based via SEQ)
+- [x] Ink equation (§4)
+- [x] Convert equation to normal text / back
+- [x] OMML round-trip in docx; MathML import/export
+- [x] LaTeX input conversion to equation (linear format)
+- [x] Equation in table, text box, header/footer, footnote
+- [x] Chemical / physics notation via structures + symbols
 
 
 ## 17. Accessibility
