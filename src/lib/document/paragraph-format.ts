@@ -129,6 +129,7 @@ export interface ParagraphFormat {
   /** Word default is on; explicit false disables widow/orphan control. */
   widowControl: boolean | null;
   pageBreakBefore: boolean | null;
+  columnBreakBefore: boolean | null;
   /** Outline level 1–9; null = body text. */
   outlineLevel: number | null;
   dontHyphenate: boolean | null;
@@ -172,6 +173,7 @@ export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
   keepLines: null,
   widowControl: null,
   pageBreakBefore: null,
+  columnBreakBefore: null,
   outlineLevel: null,
   dontHyphenate: null,
   suppressLineNumbers: null,
@@ -242,6 +244,7 @@ export function normalizeParagraphFormat(
     keepLines: boolOrNull(attrs?.keepLines),
     widowControl: boolOrNull(attrs?.widowControl),
     pageBreakBefore: boolOrNull(attrs?.pageBreakBefore),
+    columnBreakBefore: boolOrNull(attrs?.columnBreakBefore),
     outlineLevel: (() => {
       const level = finiteIn(attrs?.outlineLevel, 1, 9);
       return level === null ? null : Math.round(level);
@@ -293,6 +296,7 @@ export function paragraphFormatStyle(format: ParagraphFormat): string {
     parts.push(`text-indent: ${format.firstLineIndentCm.toFixed(2)}cm`);
   }
   if (format.pageBreakBefore) parts.push('break-before: page');
+  if (format.columnBreakBefore) parts.push('break-before: column');
   if (format.keepWithNext) parts.push('break-after: avoid');
   if (format.keepLines) parts.push('break-inside: avoid');
   if (format.widowControl !== null) {

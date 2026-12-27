@@ -5,6 +5,17 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { documentStates } from '../db/document-schema';
 import {
+  alignRects,
+  arrangeCatalogue,
+  arrangeCssStyle,
+  arrangeTypst,
+  collectDocumentObjects,
+  distributeRects,
+  groupObjects,
+  moveZOrder,
+  normalizeObjectArrange,
+} from '../lib/document/arrange';
+import {
   CHART_CATEGORIES,
   CHART_COLOUR_SCHEMES,
   CHART_QUICK_LAYOUTS,
@@ -29,6 +40,13 @@ import {
   parseInkMl,
 } from '../lib/document/draw';
 import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
+import {
+  collectFields,
+  evaluateField,
+  fieldCatalogue,
+  parseFieldInstruction,
+  updateAllFields,
+} from '../lib/document/fields';
 import {
   FOOTER_GALLERY,
   HEADER_GALLERY,
@@ -74,6 +92,12 @@ import {
   WORDART_TRANSFORMS,
 } from '../lib/document/insert-text';
 import {
+  hyphenationCandidates,
+  layoutCatalogue,
+  layoutTypst,
+  resolveLayout,
+} from '../lib/document/layout';
+import {
   CROSS_REFERENCE_MODES,
   collectCrossReferenceTargets,
   crossReferenceDisplay,
@@ -85,6 +109,19 @@ import {
 } from '../lib/document/links';
 import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
 import { analyzeProofing } from '../lib/document/proofing';
+import {
+  applyCommentOp,
+  canEdit,
+  combineRevisions,
+  compareDocuments,
+  normalizeComment,
+  normalizeProtect,
+  normalizeRevision,
+  reviewCatalogue,
+  reviewingSummary,
+  thesaurusLookup,
+  wordCountStats,
+} from '../lib/document/review';
 import {
   ICON_CATALOGUE,
   normalizeDocumentShape,
@@ -118,6 +155,18 @@ import {
   searchEmoji,
   searchSymbols,
 } from '../lib/document/symbols';
+import {
+  browseTargets,
+  immersiveTransform,
+  navigationSearch,
+  normalizeViewSettings,
+  outlineEntries,
+  pageEstimates,
+  statusStats,
+  viewCatalogue,
+  visibleOutline,
+  zoomFitPercent,
+} from '../lib/document/view';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
 import { preparePicture } from './document-picture';
@@ -585,6 +634,297 @@ export const documentRouter = t.router({
       .mutation(({ input }) => {
         const drawing = parseInkMl(input.inkMl);
         return { drawing, svg: drawingSvg(drawing) };
+      }),
+  }),
+  /** Layout tab (docs/plans/document-layout.md); pure computation. */
+  layout: t.router({
+    catalogue: protectedProcedure.query(() => layoutCatalogue()),
+    resolve: protectedProcedure
+      .input(z.object({ pageSetup: z.record(z.string(), z.unknown()) }))
+      .mutation(({ input }) => {
+        const setup = input.pageSetup as never;
+        return { layout: resolveLayout(setup), typst: layoutTypst(setup) };
+      }),
+    hyphenationCandidates: protectedProcedure
+      .input(
+        z.object({
+          text: z.string().max(200_000),
+          hyphenateCaps: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        hyphenationCandidates(input.text, { hyphenateCaps: input.hyphenateCaps }),
+      ),
+  }),
+  /** Layout > Arrange (docs/plans/document-arrange.md); pure computation. */
+  arrange: t.router({
+    catalogue: protectedProcedure.query(() => arrangeCatalogue()),
+    resolve: protectedProcedure
+      .input(
+        z.object({
+          arrange: z.record(z.string(), z.unknown()),
+          content: z.string().max(100_000).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const arrange = normalizeObjectArrange(input.arrange);
+        return {
+          arrange,
+          css: arrangeCssStyle(arrange),
+          typst: arrangeTypst(arrange, input.content ?? '[]'),
+        };
+      }),
+    objects: protectedProcedure
+      .input(
+        z.object({
+          document: z.record(z.string(), z.unknown()),
+          op: z
+            .object({
+              kind: z.enum(['z-order', 'group', 'align', 'distribute']),
+              indexes: z.array(z.number().int().min(0).max(10_000)).max(500),
+              move: z.enum(['forward', 'front', 'backward', 'back']).optional(),
+              groupMode: z.enum(['group', 'ungroup', 'regroup']).optional(),
+              alignMode: z.enum(['left', 'centre', 'right', 'top', 'middle', 'bottom']).optional(),
+              axis: z.enum(['horizontal', 'vertical']).optional(),
+            })
+            .optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const objects = collectDocumentObjects(input.document);
+        if (!input.op) return { objects };
+        const { op } = input;
+        if (op.kind === 'z-order') {
+          const arranges = moveZOrder(objects, op.indexes[0] ?? -1, op.move ?? 'forward');
+          return { objects: objects.map((o, i) => ({ ...o, arrange: arranges[i] })) };
+        }
+        if (op.kind === 'group') {
+          const result = groupObjects(objects, op.indexes, op.groupMode ?? 'group');
+          return {
+            groupId: result.groupId,
+            objects: objects.map((o, i) => ({ ...o, arrange: result.arranges[i] })),
+          };
+        }
+        const rects = op.indexes.flatMap((index) => {
+          const object = objects[index];
+          return object
+            ? [
+                {
+                  index,
+                  xCm: object.arrange.horizontal.offsetCm,
+                  yCm: object.arrange.vertical.offsetCm,
+                  widthCm: object.arrange.widthCm ?? 8,
+                  heightCm: object.arrange.heightCm ?? 5,
+                },
+              ]
+            : [];
+        });
+        const positions =
+          op.kind === 'align'
+            ? alignRects(rects, op.alignMode ?? 'left', 'selected')
+            : distributeRects(rects, op.axis ?? 'horizontal');
+        return {
+          objects: objects.map((object) => {
+            const position = positions.get(object.index);
+            return position
+              ? {
+                  ...object,
+                  arrange: normalizeObjectArrange({
+                    ...object.arrange,
+                    horizontal: {
+                      relativeTo: 'margin',
+                      align: 'left',
+                      offsetCm: position.xCm,
+                    },
+                    vertical: { relativeTo: 'margin', align: 'top', offsetCm: position.yCm },
+                  }),
+                }
+              : object;
+          }),
+        };
+      }),
+  }),
+  /** Review tab (docs/plans/document-review.md); pure computation. */
+  review: t.router({
+    catalogue: protectedProcedure.query(() => reviewCatalogue()),
+    wordCount: protectedProcedure
+      .input(
+        z.object({
+          paragraphs: z.array(z.string().max(100_000)).max(5000),
+          includeFootnotes: z.boolean().optional(),
+          footnoteParagraphs: z.array(z.string().max(100_000)).max(1000).optional(),
+        }),
+      )
+      .mutation(({ input }) => wordCountStats(input.paragraphs, input)),
+    thesaurus: protectedProcedure
+      .input(z.object({ word: z.string().max(80) }))
+      .query(({ input }) => thesaurusLookup(input.word)),
+    comments: protectedProcedure
+      .input(
+        z.object({
+          comments: z.array(z.unknown()).max(2000),
+          op: z.record(z.string(), z.unknown()),
+        }),
+      )
+      .mutation(({ input }) =>
+        applyCommentOp(input.comments.map(normalizeComment), input.op as never),
+      ),
+    revisions: protectedProcedure
+      .input(
+        z.object({
+          sets: z.array(z.array(z.unknown()).max(2000)).max(20),
+          comments: z.array(z.unknown()).max(2000).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const revisions = combineRevisions(input.sets.map((set) => set.map(normalizeRevision)));
+        return {
+          revisions,
+          summary: reviewingSummary(revisions, (input.comments ?? []).map(normalizeComment)),
+        };
+      }),
+    compare: protectedProcedure
+      .input(
+        z.object({
+          original: z.string().max(500_000),
+          revised: z.string().max(500_000),
+          author: z.string().max(120).optional(),
+          ignoreCase: z.boolean().optional(),
+          ignoreWhitespace: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) => compareDocuments(input.original, input.revised, input)),
+    protect: protectedProcedure
+      .input(
+        z.object({
+          settings: z.record(z.string(), z.unknown()),
+          action: z.enum(['edit', 'comment', 'revise', 'fill-form', 'format']),
+          pos: z.number().optional(),
+          author: z.string().max(120).optional(),
+          styleId: z.string().max(80).optional(),
+        }),
+      )
+      .mutation(({ input }) => canEdit(normalizeProtect(input.settings), input.action, input)),
+  }),
+  /** View tab (docs/plans/document-view.md); pure computation. */
+  view: t.router({
+    catalogue: protectedProcedure.query(() => viewCatalogue()),
+    normalize: protectedProcedure
+      .input(z.object({ settings: z.record(z.string(), z.unknown()) }))
+      .mutation(({ input }) => normalizeViewSettings(input.settings)),
+    zoomFit: protectedProcedure
+      .input(
+        z.object({
+          mode: z.enum([
+            'percent',
+            'fit-page',
+            'text-width',
+            'whole-page',
+            'many-pages',
+            'page-width',
+            'one-page',
+            'multiple-pages',
+          ]),
+          viewportWidth: z.number().max(100_000),
+          viewportHeight: z.number().max(100_000),
+          pageWidth: z.number().max(100_000),
+          pageHeight: z.number().max(100_000),
+          textWidth: z.number().max(100_000).optional(),
+          manyPages: z.number().optional(),
+          percent: z.number().optional(),
+        }),
+      )
+      .mutation(({ input }) => ({ percent: zoomFitPercent(input) })),
+    outline: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          showLevels: z.number().optional(),
+          collapsed: z.array(z.number()).max(5000).optional(),
+          query: z.string().max(500).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const entries = outlineEntries(input.doc);
+        return {
+          entries,
+          visible: visibleOutline(entries, input.showLevels ?? 9, new Set(input.collapsed ?? [])),
+          pages: pageEstimates(entries),
+          navigation: navigationSearch(entries, input.query ?? ''),
+        };
+      }),
+    immersive: protectedProcedure
+      .input(
+        z.object({
+          text: z.string().max(500_000),
+          settings: z.record(z.string(), z.unknown()).optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        immersiveTransform(
+          input.text,
+          normalizeViewSettings({ immersive: input.settings ?? {} }).immersive,
+        ),
+      ),
+    status: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          selectionIndex: z.number().optional(),
+          language: z.string().max(40).optional(),
+          trackChanges: z.boolean().optional(),
+          browseKind: z
+            .enum([
+              'page',
+              'section',
+              'comment',
+              'footnote',
+              'endnote',
+              'field',
+              'table',
+              'graphic',
+              'heading',
+              'edit',
+            ])
+            .optional(),
+        }),
+      )
+      .mutation(({ input }) => ({
+        status: statusStats({
+          entries: outlineEntries(input.doc),
+          selectionIndex: input.selectionIndex,
+          language: input.language,
+          trackChanges: input.trackChanges,
+        }),
+        browseTargets: browseTargets(input.doc, input.browseKind ?? 'page'),
+      })),
+  }),
+  /** Fields (docs/plans/document-fields.md); pure computation. */
+  fields: t.router({
+    catalogue: protectedProcedure.query(() => fieldCatalogue()),
+    parse: protectedProcedure
+      .input(z.object({ instruction: z.string().max(2000) }))
+      .query(({ input }) => parseFieldInstruction(input.instruction)),
+    evaluate: protectedProcedure
+      .input(
+        z.object({
+          instruction: z.string().max(2000),
+          context: z.record(z.string(), z.unknown()).optional(),
+        }),
+      )
+      .mutation(({ input }) => ({
+        result: evaluateField(input.instruction, (input.context ?? {}) as never),
+      })),
+    update: protectedProcedure
+      .input(
+        z.object({
+          doc: z.unknown(),
+          context: z.record(z.string(), z.unknown()).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const { doc, report } = updateAllFields(input.doc, (input.context ?? {}) as never);
+        return { doc, report, fields: collectFields(doc) };
       }),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */

@@ -1,9 +1,18 @@
 import { headerFooterTypst, normalizeHeaderFooter } from '../../lib/document/header-footer';
+import { gutterMarginAdjust, layoutTypst } from '../../lib/document/layout';
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '../../lib/document-types';
 import { escapeTypst } from './escape-typst';
 import { escapeTypstString } from './escape-typst-string';
 
 export function typstPreamble(setup: PageSetup = DEFAULT_PAGE_SETUP): string {
+  const { pageClauses, lines: layoutLines } = layoutTypst(setup);
+  const gutter = gutterMarginAdjust(setup);
+  const margin =
+    gutter.leftCm || gutter.topCm
+      ? `(top: ${setup.marginCm + gutter.topCm}cm, bottom: ${setup.marginCm}cm, left: ${setup.marginCm + gutter.leftCm}cm, right: ${setup.marginCm}cm)`
+      : `${setup.marginCm}cm`;
+  const paperClause = setup.customPaperCm ? '' : `paper: "${setup.paper}", `;
+  const layoutClause = pageClauses.length ? `${pageClauses.join(', ')}, ` : '';
   // Insert > Header & Footer config (docs/plans/document-header-footer.md):
   // three-zone grids, variant selection and page-number formats via the
   // shared engine. Without a config the legacy centred strings emit
@@ -14,9 +23,10 @@ export function typstPreamble(setup: PageSetup = DEFAULT_PAGE_SETUP): string {
       escapeTypst,
     );
     return [
-      `#set page(paper: "${setup.paper}", margin: ${setup.marginCm}cm, ${clauses})`,
+      `#set page(${paperClause}${layoutClause}margin: ${margin}, ${clauses})`,
       `#set text(font: "${escapeTypstString(setup.fontFamily)}", size: ${setup.fontSizePt}pt)`,
       '#set par(justify: true)',
+      ...layoutLines,
       ...(counterStart ? [counterStart] : []),
       '',
     ].join('\n');
@@ -33,9 +43,10 @@ export function typstPreamble(setup: PageSetup = DEFAULT_PAGE_SETUP): string {
       }],`
     : '';
   return [
-    `#set page(paper: "${setup.paper}", margin: ${setup.marginCm}cm, ${numbering} ${header} ${footer})`,
+    `#set page(${paperClause}${layoutClause}margin: ${margin}, ${numbering} ${header} ${footer})`,
     `#set text(font: "${escapeTypstString(setup.fontFamily)}", size: ${setup.fontSizePt}pt)`,
     '#set par(justify: true)',
+    ...layoutLines,
     '',
   ].join('\n');
 }

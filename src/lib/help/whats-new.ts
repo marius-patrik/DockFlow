@@ -22,8 +22,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Document Fields: the full Word field system — field dialog with categories and every field type, instruction editor with live preview, date/time, page and section numbers, references, sequences, conditionals, formulas, mail-merge fields, document properties and user information, numeric/date/general format switches, update all (F9), field codes (Alt+F9), shading options, lock/unlock/unlink, and previous/next field navigation',
+    surface: 'Document → Insert → Field',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Image gains Colour management & ICC: binary ICC profiles for sRGB, Adobe RGB, ProPhoto and Display P3 embedded into JPEG/PNG exports, assign-vs-convert policy, proof presets and gamut checks — all processed server-side',
     surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document View: print/read/web/outline/draft/focus/immersive modes with page dark mode, rulers and gridlines with snap settings, navigation pane (headings, pages, results with search), outline promote/demote/move/collapse, zoom fit modes with Ctrl+wheel and pinch, split view, immersive column/colour/line-focus/spacing/syllables/parts-of-speech options, a customisable status strip with view buttons and zoom, and a browse-object selector',
+    surface: 'Document → View',
   },
   {
     date: '2026-12-27',
@@ -39,8 +51,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Document Review: threaded comments on selections (reply, resolve, like, @mentions, previous/next), track changes with accept/reject and a reviewing pane, markup display modes and filters, document compare, restrict-editing modes, custom proofing dictionaries, thesaurus (Shift+F7) and a full word count',
+    surface: 'Document → Review',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB design-rule settings: full global constraint fields (via, annular ring, silk, text), net class colours with visibility toggles, teardrop settings globally, per net class and per pad/via with a live plan count, tuning profiles with per-layer delay and per-net delay readout, and via protection (tenting, covering, plugging, filling) front/back with per-class overrides',
     surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document Arrange: position presets and more layout options, wrap text (square, tight, through, top and bottom, behind, in front) with wrap points and distance from text, bring forward/send backward, a Selection pane with z-order and visibility, align and distribute, group/ungroup/regroup, rotate and flip, numeric and relative size, and anchor controls — one shared engine for pictures, shapes, drawings, charts, SmartArt, tables and text boxes, with a floating Layout Options button on selection',
+    surface: 'Document → Layout → Arrange',
   },
   {
     date: '2026-12-27',
@@ -332,6 +356,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Sheet gains a Name Manager plus conditional formatting and data validation editors in its sidebar: define names (workbook or sheet scope, with comments), create names from a header row, add highlight/top-10/duplicate/formula rules, set validation criteria with prompts and error alerts, and circle invalid data using server evaluation',
     surface: 'Sheet',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document Layout tab: Page Setup with margins/gutter, orientation and custom paper size, columns (presets, widths, line between), page/column/wrapping breaks, line numbers, hyphenation with manual review, and numeric indent/spacing controls — editor and PDF export follow',
+    surface: 'Document → Layout',
   },
   {
     date: '2026-12-27',

@@ -48,6 +48,33 @@ export interface HeaderFooterConfig {
   pageNumber: PageNumberSettings;
 }
 
+/** Layout > Columns (docs/plans/document-layout.md). */
+export interface ColumnSettings {
+  count: number;
+  spacingCm: number;
+  equalWidth: boolean;
+  /** Per-column widths when not equal; resolved against text width. */
+  widthsCm: number[];
+  lineBetween: boolean;
+}
+
+/** Layout > Line Numbers. */
+export interface LineNumberSettings {
+  mode: 'none' | 'continuous' | 'restart-page' | 'restart-section';
+  startAt: number;
+  countBy: number;
+  distanceCm: number;
+}
+
+/** Layout > Hyphenation. */
+export interface HyphenationSettings {
+  mode: 'none' | 'automatic' | 'manual';
+  zoneCm: number;
+  /** 0 = no limit. */
+  limitConsecutive: number;
+  hyphenateCaps: boolean;
+}
+
 export interface PageSetup {
   /** Typst paper name: a4, us-letter, a5, … */
   paper: 'a4' | 'us-letter' | 'a5' | 'a3';
@@ -58,6 +85,17 @@ export interface PageSetup {
   footer: string;
   pageNumbers: boolean;
   headerFooter?: HeaderFooterConfig | undefined;
+  /** Layout tab fields; absent = Word defaults (portrait, 1 column…). */
+  orientation?: 'portrait' | 'landscape' | undefined;
+  customPaperCm?: { widthCm: number; heightCm: number } | null | undefined;
+  gutterCm?: number | undefined;
+  gutterPosition?: 'left' | 'top' | undefined;
+  columns?: ColumnSettings | undefined;
+  lineNumbers?: LineNumberSettings | undefined;
+  hyphenation?: HyphenationSettings | undefined;
+  verticalAlign?: 'top' | 'center' | 'justified' | 'bottom' | undefined;
+  headerDistanceCm?: number | undefined;
+  footerDistanceCm?: number | undefined;
 }
 
 export const DEFAULT_PAGE_SETUP: PageSetup = {

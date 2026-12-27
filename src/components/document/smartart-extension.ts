@@ -6,6 +6,7 @@ import {
   smartArtSvg,
   smartArtToText,
 } from '@/lib/document/smartart';
+import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**
  * SmartArt block (Word parity §3 Illustrations): atom node carrying
@@ -22,6 +23,7 @@ export const DocumentSmartArtNode = Node.create({
   draggable: true,
   addAttributes() {
     return {
+      ...arrangeAttribute(),
       smartart: {
         default: null,
         parseHTML: (element: HTMLElement) => {
@@ -37,7 +39,7 @@ export const DocumentSmartArtNode = Node.create({
           const graphic = normalizeSmartArt(attributes.smartart);
           return {
             'data-document-smartart': JSON.stringify(graphic),
-            style: smartArtBoxStyle(graphic),
+            style: withArrangeStyle(smartArtBoxStyle(graphic), attributes.arrange),
             role: 'img',
             'aria-label': graphic.altText || smartArtToText(graphic),
           };
@@ -62,7 +64,7 @@ export const DocumentSmartArtNode = Node.create({
       dom.className = 'dockflow-document-smartart';
       const render = (attrs: Record<string, unknown>) => {
         const graphic = normalizeSmartArt(attrs.smartart);
-        dom.setAttribute('style', smartArtBoxStyle(graphic));
+        dom.setAttribute('style', withArrangeStyle(smartArtBoxStyle(graphic), attrs.arrange));
         dom.setAttribute('role', 'img');
         dom.setAttribute('aria-label', graphic.altText || smartArtToText(graphic));
         dom.innerHTML = smartArtSvg(graphic);

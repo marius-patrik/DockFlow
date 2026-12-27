@@ -2602,7 +2602,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   diff; fixes pad/property UUID regeneration, dropped board setup
   children (stackup), worksheet tbtext name; `kicad.verify.*` auto-MCP
   (229 kicad tools), Verification tab; unit 8/8 + smoke; parity
-  213 checked / 318 open.
+  212 checked / 318 open.
 
 - 2026-12-27: PCB slice 21 project lifecycle §1: pure
   `src/lib/kicad/project-lifecycle.ts` (new-project wizard validation,
@@ -3165,7 +3165,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   Music keybindings in the shell registry. Pure
   `src/lib/music-settings-depth.ts`, EN/CS/SK, unit 9/9,
   `scripts/music-settings-depth-smoke.ts` all ok. 4 parity boxes
-  flipped (213 checked / 275 open).
+  flipped (212 checked / 275 open).
 - 2026-12-27: UX phase 34 numeric-input adoption
   (`docs/plans/ux-phase34.md`): phase 32 control extracted to shared
   `src/components/NumericInput.tsx` (Settings delegates); adopted in
@@ -5055,3 +5055,56 @@ Older entries: `docs/maintenance-log-archive.md`.
   sidebar section EN/CS/SK, xlsx style round-trip incl. borders and
   flat ht/vt/tb alignment (fixes nested-al shape Univer never read).
   39 parity boxes flipped (112 checked / 742 open).
+
+- 2026-12-27 Document §6 Layout slice: PageSetup layout contract
+  (orientation/custom paper/gutter/columns/line numbers/hyphenation/
+  vertical align/header-footer distance), engine
+  `src/lib/document/layout.ts`, Layout bar + Page Setup sub-tabs,
+  column breaks, `document.layout.*` auto-MCP, EN/CS/SK. Parity
+  160 checked / 631 open. Arrange remains.
+
+- 2026-12-27 Document §6 Arrange slice: shared `ObjectArrange` engine
+  (`src/lib/document/arrange.ts`) — position presets + more layout
+  options, wrap modes/side/points/distance, z-order + Selection pane,
+  align/distribute, group/ungroup/regroup, rotate/flip, numeric +
+  relative size, anchor — as the `arrange` attribute on picture/shape/
+  drawing/chart/SmartArt/table nodes, Arrange section in the Layout
+  bar, floating Layout Options button, `document.arrange.*` auto-MCP,
+  Typst float/place export + marker round-trip, EN/CS/SK. Parity
+  173 checked / 616 open (grep). Stacked on `agent/document-layout`.
+
+- 2026-12-27 Document §9 Review slice: shared review engine
+  (`src/lib/document/review.ts`) — word-count stats, thesaurus,
+  threaded comments, revisions + markup modes/filters + reviewing
+  summary, word-diff compare/combine, proofing options/dictionaries,
+  restrict-editing `canEdit`; comment/revision marks persist in the
+  document JSON, Review bar (toolbar submenu, Ctrl+Alt+M,
+  Ctrl+Shift+E, Shift+F7), tracked typing marks insertions,
+  `document.review.*` auto-MCP, EN/CS/SK. Parity 189 checked /
+  600 open (grep). Stacked on `agent/document-arrange`.
+
+- 2026-12-27 Document §10 View slice: shared view engine
+  (`src/lib/document/view.ts`) — modes (print/read/web/outline/draft/
+  focus/immersive), page dark, rulers, gridlines+settings, navigation
+  pane, outline ops, zoom-fit maths, immersive transforms, status
+  stats, browse targets; View bar (toolbar View submenu), editor
+  surface styling, Ctrl+wheel/pinch zoom, split read pane, status
+  strip, `document.view.*` auto-MCP, EN/CS/SK. View settings persist
+  in localStorage only. Parity 212 checked / 577 open (grep).
+  Stacked on `agent/document-review`.
+
+- 2026-12-27 Document §11 Fields slice: shared fields engine
+  (`src/lib/document/fields.ts` + catalogue) — 84 field types with
+  categories/switches/honest status, instruction parser (quoted args,
+  nested fields), evaluator (dates, properties, counts, REF/PAGEREF/
+  NOTEREF/STYLEREF, SEQ/LISTNUM/AUTONUM, IF/COMPARE/SET/ASK/FILLIN,
+  FORMULA aggregates, merge fields/blocks, hidden TA/TC/XE/RD,
+  status-only OLE/external/printer), format switches (`\#` numeric
+  picture, `\@` date picture, `\*` caps/roman/alphabetic/ordinal/
+  cardtext/mergeformat), doc-JSON collect/update-all respecting locks;
+  inline field atom node, Fields bar (Insert → Field dialog, preview,
+  shading, codes, lock/unlock/unlink, navigation), F9/Alt+F9/Ctrl+F9/
+  F11/Ctrl+F11/Ctrl+Shift+F9 keys, `document.fields.*` auto-MCP,
+  EN/CS/SK, unit tests 14/14. Parity 285 checked / 504 open (grep);
+  content controls + legacy form protection remain open. Stacked on
+  `agent/document-view`.

@@ -1,4 +1,11 @@
 import { normalizeHeaderFooter } from '@/lib/document/header-footer';
+import {
+  gutterMarginAdjust,
+  layoutTypst,
+  normalizeColumns,
+  normalizeHyphenation,
+  normalizeLineNumbers,
+} from '@/lib/document/layout';
 import type { DocumentStyle } from '@/lib/document/styles';
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 import { useAppStore } from '@/store/app-store';
@@ -328,6 +335,26 @@ export function normalizePageSetup(value: unknown): DocumentPageSetup {
     header: typeof raw.header === 'string' ? raw.header : '',
     footer: typeof raw.footer === 'string' ? raw.footer : '',
     pageNumbers: raw.pageNumbers !== false,
+    orientation: raw.orientation === 'landscape' ? 'landscape' : 'portrait',
+    customPaperCm:
+      raw.customPaperCm && typeof raw.customPaperCm === 'object'
+        ? {
+            widthCm: clampedNumber(raw.customPaperCm.widthCm, 21, 5, 100),
+            heightCm: clampedNumber(raw.customPaperCm.heightCm, 29.7, 5, 100),
+          }
+        : null,
+    gutterCm: clampedNumber(raw.gutterCm, 0, 0, 5),
+    gutterPosition: raw.gutterPosition === 'top' ? 'top' : 'left',
+    columns: normalizeColumns(raw.columns),
+    lineNumbers: normalizeLineNumbers(raw.lineNumbers),
+    hyphenation: normalizeHyphenation(raw.hyphenation),
+    verticalAlign: (['top', 'center', 'justified', 'bottom'] as const).includes(
+      raw.verticalAlign as 'top',
+    )
+      ? raw.verticalAlign
+      : 'top',
+    headerDistanceCm: clampedNumber(raw.headerDistanceCm, 1.27, 0, 10),
+    footerDistanceCm: clampedNumber(raw.footerDistanceCm, 1.27, 0, 10),
     headerFooter: raw.headerFooter
       ? normalizeHeaderFooter(raw.headerFooter, {
           header: typeof raw.header === 'string' ? raw.header : '',
@@ -369,15 +396,43 @@ function typstCm(value: number): string {
  */
 export function applyPageSetupToTypstSource(source: string, setup: DocumentPageSetup): string {
   const margins = pageMargins(setup);
+  const gutter = gutterMarginAdjust(setup);
+  const top = margins.topCm + gutter.topCm;
+  const left = margins.leftCm + gutter.leftCm;
   const marginClause = setup.mirroredMargins
-    ? `margin: (top: ${typstCm(margins.topCm)}, bottom: ${typstCm(margins.bottomCm)}, inside: ${typstCm(margins.leftCm)}, outside: ${typstCm(margins.rightCm)})`
-    : `margin: (top: ${typstCm(margins.topCm)}, bottom: ${typstCm(margins.bottomCm)}, left: ${typstCm(margins.leftCm)}, right: ${typstCm(margins.rightCm)})`;
-  return source.replace(/#set page\(([^)]*)\)/, (_match, clauses: string) => {
-    const next = clauses
-      .replace(/paper:\s*"[^"]*"/, `paper: "${setup.paper}"`)
-      .replace(/margin:\s*[0-9.]+cm/, marginClause);
-    return `#set page(${next})`;
-  });
+    ? `margin: (top: ${typstCm(top)}, bottom: ${typstCm(margins.bottomCm)}, inside: ${typstCm(left)}, outside: ${typstCm(margins.rightCm)})`
+    : `margin: (top: ${typstCm(top)}, bottom: ${typstCm(margins.bottomCm)}, left: ${typstCm(left)}, right: ${typstCm(margins.rightCm)})`;
+  const paper = PAPER_SIZES[setup.paper];
+  const { pageClauses, lines } = layoutTypst(setup, paper);
+  const marker = '#set page(';
+  const at = source.indexOf(marker);
+  if (at === -1) return source;
+  let depth = 0;
+  let end = -1;
+  for (let i = at + marker.length - 1; i < source.length; i += 1) {
+    if (source[i] === '(') depth += 1;
+    else if (source[i] === ')') {
+      depth -= 1;
+      if (depth === 0) {
+        end = i;
+        break;
+      }
+    }
+  }
+  if (end === -1) return source;
+  let clauses = source.slice(at + marker.length, end);
+  clauses = clauses.replace(/margin:\s*(\([^)]*\)|[0-9.]+cm)/, marginClause);
+  if (setup.customPaperCm) {
+    clauses = clauses.replace(/paper:\s*"[^"]*",?\s*/, '');
+  } else {
+    clauses = clauses.replace(/paper:\s*"[^"]*"/, `paper: "${setup.paper}"`);
+  }
+  const extra = pageClauses.filter((clause) => !clauses.includes(clause.split(':')[0] ?? ''));
+  if (extra.length) clauses = `${clauses.replace(/,?\s*$/, '')}, ${extra.join(', ')}`;
+  const rewritten = `${source.slice(0, at)}${marker}${clauses})${source.slice(end + 1)}`;
+  if (!lines.length || lines.every((line) => rewritten.includes(line))) return rewritten;
+  const firstBreak = rewritten.indexOf('\n');
+  return `${rewritten.slice(0, firstBreak)}\n${lines.join('\n')}${rewritten.slice(firstBreak)}`;
 }
 
 export interface DocumentComment {

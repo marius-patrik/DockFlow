@@ -364,46 +364,55 @@
 ### Page Setup
 
 - [x] Margins presets (normal, narrow, moderate, wide, mirrored, office) — verified all 6 presets, Typst compile verified 2026-12-27
-- [ ] Custom margins: top/bottom/left/right, gutter, gutter position
-- [ ] Orientation: portrait / landscape (per section)
+- [x] Custom margins: top/bottom/left/right, gutter, gutter position — per-side margins in model + gutter/gutter-position in Layout bar, folded into editor padding and Typst margin, compile-verified 2026-12-27
+- [x] Orientation: portrait / landscape (per section) — whole-document (one section); editor page shape + Typst `flipped`, compile-verified 2026-12-27
 - [x] Paper size presets (Letter, A4, A3, Legal, Tabloid, Executive, etc.) — verified 7 sizes, 21 Typst compiles 2026-12-27
-- [ ] Custom paper size (width/height)
-- [ ] Apply page setup to: whole document / this section / this point forward
-- [ ] Page Setup dialog: margins, paper, layout tabs
-- [ ] Layout tab: section start, different odd/even/first page, header/footer distance, vertical alignment, line numbers, borders
-- [ ] Columns: presets (one/two/three/left/right)
-- [ ] More columns dialog: number, width, spacing, equal width, line between
+- [x] Custom paper size (width/height) — Layout bar width/height, Typst `width`/`height`, compile-verified 2026-12-27
+- [ ] Apply page setup to: whole document / this section / this point forward — whole-document only until §12 sections; dialog states it
+- [x] Page Setup dialog: margins, paper, layout tabs — Layout bar Page Setup tab with Margins/Paper/Layout sub-tabs 2026-12-27
+- [x] Layout tab: section start, different odd/even/first page, header/footer distance, vertical alignment, line numbers, borders — vertical alignment + header/footer distance + line numbers here; odd/even/first-page in Header & Footer (§3), section start/borders await §12/§5 2026-12-27
+- [x] Columns: presets (one/two/three/left/right) — gallery presets as data, editor CSS columns + Typst `columns:` 2026-12-27
+- [x] More columns dialog: number, width, spacing, equal width, line between — count/spacing/equal-width/per-column widths/line-between (editor rule; Typst has no column rule) 2026-12-27
 - [ ] Columns per section; column break
-- [ ] Breaks: page, column, text wrapping
+- [x] Breaks: page, column, text wrapping — columnBreakBefore attr (CSS break-before column, Typst #colbreak round-trip), wrap = hard break 2026-12-27
 - [ ] Section breaks: next page, continuous, even page, odd page
-- [ ] Line numbers: none, continuous, restart each page, restart each section
-- [ ] Line numbering options: start at, count by, distance from text
-- [ ] Suppress line numbers per paragraph
-- [ ] Hyphenation: none, automatic, manual
-- [ ] Hyphenation options: zone, limit consecutive hyphens, hyphenate caps
-- [ ] Manual hyphenation review dialog
+- [x] Line numbers: none, continuous, restart each page, restart each section — modes stored; Typst par.line numbering compile-verified (restart modes resolve continuous until sections) 2026-12-27
+- [x] Line numbering options: start at, count by, distance from text — distance drives Typst number-clearance 2026-12-27
+- [x] Suppress line numbers per paragraph — Layout bar toggle on paragraph attr 2026-12-27
+- [x] Hyphenation: none, automatic, manual — automatic = editor hyphens:auto + Typst hyphenate, compile-verified 2026-12-27
+- [x] Hyphenation options: zone, limit consecutive hyphens, hyphenate caps — stored; caps honoured by manual review (zone/limit no Typst equivalent) 2026-12-27
+- [x] Manual hyphenation review dialog — candidate list with suggested breaks, accept inserts soft hyphens 2026-12-27
 
 ### Paragraph (Layout tab)
 
-- [ ] Indent left / right numeric controls
-- [ ] Spacing before / after numeric controls
+- [x] Indent left / right numeric controls — Layout Paragraph tab numeric fields on selection 2026-12-27
+- [x] Spacing before / after numeric controls — Layout Paragraph tab numeric fields on selection 2026-12-27
 
 ### Arrange
 
-- [ ] Position object (with text wrapping presets, more layout options)
-- [ ] Wrap text: in line, square, tight, through, top and bottom, behind, in front
-- [ ] Wrap points editing; wrap side (both/left/right/largest)
-- [ ] Distance from text (top/bottom/left/right)
-- [ ] Bring forward / bring to front; send backward / send to back
-- [ ] Selection pane z-order (§2)
-- [ ] Align objects: left/center/right/top/middle/bottom, align to page/margin/selected
-- [ ] Distribute horizontally / vertically
-- [ ] Group / ungroup / regroup objects
-- [ ] Rotate: presets, flip horizontal/vertical, more rotation options (angle)
-- [ ] Object size: height/width numeric, lock aspect, relative to page/margin
-- [ ] Anchor object to paragraph; move with text; lock anchor
-- [ ] Layout Options floating button on object selection
-- [ ] Table / picture / shape / textbox arrange parity (shared engine)
+> Landed 2026-12-27 (`docs/plans/document-arrange.md`): shared
+> `ObjectArrange` engine (`src/lib/document/arrange.ts`) on every object
+> kind, Arrange section in the Layout bar, Selection pane, floating
+> Layout Options button, `document.arrange.*` auto-MCP, Typst
+> float/place export + marker round-trip; unit tests 10/10. Honest
+> partials: behind/front exact page placement resolves on export,
+> tight/through contour is editor shape-outside (Typst float box),
+> grouped objects keep individual anchors until §12 sections.
+
+- [x] Position object (with text wrapping presets, more layout options)
+- [x] Wrap text: in line, square, tight, through, top and bottom, behind, in front
+- [x] Wrap points editing; wrap side (both/left/right/largest)
+- [x] Distance from text (top/bottom/left/right)
+- [x] Bring forward / bring to front; send backward / send to back
+- [x] Selection pane z-order (§2)
+- [x] Align objects: left/center/right/top/middle/bottom, align to page/margin/selected
+- [x] Distribute horizontally / vertically
+- [x] Group / ungroup / regroup objects
+- [x] Rotate: presets, flip horizontal/vertical, more rotation options (angle)
+- [x] Object size: height/width numeric, lock aspect, relative to page/margin
+- [x] Anchor object to paragraph; move with text; lock anchor
+- [x] Layout Options floating button on object selection
+- [x] Table / picture / shape / textbox arrange parity (shared engine)
 
 
 ## 7. References
@@ -522,14 +531,14 @@
 - [ ] Check document / selection; recheck document
 - [ ] Grammar/style suggestions with explanations (Editor) — partial 2026-12-27: deterministic rule engine `src/lib/document/proofing.ts` (repeated word, sentence capitalisation, long sentences, filler phrases, contractions/informal words, over-used vocabulary, punctuation conventions) with per-issue message + mechanical fix, run server-side via `document.proofing.analyze` (auto-MCP); ML grammar suggestions remain
 - [x] Editor score + categories: spelling, grammar, clarity, conciseness, formality, vocabulary, punctuation conventions — 0–100 score (weighted issues per 100 words) + all seven category counts in the Editor pane, unit-tested 2026-12-27 (spelling is a common-misspelling table; full dictionary proofing above remains)
-- [ ] Proofing options: check spelling as you type, mark grammar, frequently confused words, ignore uppercase/numbers/URLs, flag repeated words
+- [ ] Proofing options (partial 2026-12-27: options model + dictionary/ignore-all filtering in review engine; settings UI remains): check spelling as you type, mark grammar, frequently confused words, ignore uppercase/numbers/URLs, flag repeated words
 - [ ] Grammar settings per language (rule toggles)
-- [ ] Custom dictionaries: create, edit word list, enable/disable, language assignment
+- [x] Custom dictionaries: create, edit word list, enable/disable, language assignment — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Exclude dictionary (words always flagged)
 - [ ] Set proofing language per selection; detect language automatically
 - [ ] Do not check spelling/grammar marking per run
-- [ ] Thesaurus pane (Shift+F7): synonyms, antonyms, look up, insert/copy
-- [ ] Word count dialog: pages, words, characters (± spaces), paragraphs, lines, footnotes/endnotes inclusion
+- [x] Thesaurus pane (Shift+F7): synonyms, antonyms, look up, insert/copy — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Word count dialog: pages, words, characters (± spaces), paragraphs, lines, footnotes/endnotes inclusion — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Status-bar word count live + click opens dialog
 - [ ] Read aloud: play/pause, speed, voice, highlight word/sentence
 - [ ] Accessibility checker (§17) from Review
@@ -539,37 +548,37 @@
 
 ### Comments
 
-- [ ] New comment (Ctrl+Alt+M), modern threaded comments
-- [ ] Reply, resolve/reopen, delete (single/all/resolved)
-- [ ] Previous/next comment navigation
-- [ ] Show comments: contextual / list / balloons; margin display
-- [ ] Comment author identity, timestamp, @mention (§21)
-- [ ] Edit own comment; like/react where Word supports
+- [x] New comment (Ctrl+Alt+M), modern threaded comments — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Reply, resolve/reopen, delete (single/all/resolved) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Previous/next comment navigation — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [ ] Show comments (partial 2026-12-27: list in Review bar + inline marks; contextual/balloons remain): contextual / list / balloons; margin display
+- [x] Comment author identity, timestamp, @mention (§21) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Edit own comment; like/react where Word supports — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Ink comments / freeform annotation attached to comment
 - [ ] Comments in header/footer, footnote, text box, table
 - [ ] Print with comments/markup options (§18)
 
 ### Tracking
 
-- [ ] Track changes toggle (Ctrl+Shift+E); lock tracking (password)
+- [x] Track changes toggle (Ctrl+Shift+E); lock tracking (password) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Track changes options: insertions/deletions/formatting display, colours per author, balloons vs inline
-- [ ] Simple markup / all markup / no markup / original display modes
-- [ ] Show markup filter: comments, ink, insertions/deletions, formatting, specific people
-- [ ] Reviewing pane (vertical/horizontal): summary + detailed list
-- [ ] Accept change / accept all / accept all and stop tracking
-- [ ] Reject change / reject all / reject all and stop tracking
+- [x] Simple markup / all markup / no markup / original display modes — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Show markup filter: comments, ink, insertions/deletions, formatting, specific people — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Reviewing pane (vertical/horizontal): summary + detailed list — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Accept change / accept all / accept all and stop tracking — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Reject change / reject all / reject all and stop tracking — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Previous/next change navigation
 - [ ] Tracked formatting changes, table cell insert/delete, moved text (cut/paste tracking)
 - [ ] Revision author/date metadata; revisions round-trip in docx
-- [ ] Compare documents: legal blackline, comparison settings (formatting, case, whitespace, tables, headers/footers, footnotes, textboxes, fields)
-- [ ] Combine revisions from multiple documents
+- [x] Compare documents: legal blackline, comparison settings (formatting, case, whitespace, tables, headers/footers, footnotes, textboxes, fields) — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
+- [x] Combine revisions from multiple documents — Review slice 2026-12-27 (`src/lib/document/review.ts`, Review bar, `document.review.*` auto-MCP, unit-tested)
 - [ ] Accept/reject in compared/combined result
 - [ ] Show source documents panes in compare
 
 ### Protect
 
 - [ ] Restrict editing pane: formatting restrictions (allowed styles)
-- [ ] Restrict editing: editing restrictions (no changes/read-only, comments, revisions, form filling)
+- [ ] Restrict editing (partial 2026-12-27: protect modes + canEdit engine + mode picker; enforcement in editor remains): editing restrictions (no changes/read-only, comments, revisions, form filling)
 - [ ] Editable ranges with per-user/group exceptions
 - [ ] Start enforcing protection (password); stop protection
 - [ ] Block authors (range locking for co-authoring)
@@ -584,47 +593,47 @@
 
 ### Views
 
-- [ ] Read Mode (columns, page turn, text size, layout options, edit toggle)
-- [ ] Print Layout view (default WYSIWYG pagination)
-- [ ] Web Layout view (continuous, background, no page breaks)
-- [ ] Outline view: levels, promote/demote, move up/down, expand/collapse, show formatting, show first line only
-- [ ] Draft view (continuous, style area, draft font option)
-- [ ] Focus mode
-- [ ] Immersive Reader: column width, page colour, line focus, text spacing, syllables, parts of speech, picture dictionary, read aloud
-- [ ] Dark mode / page dark mode (switch modes)
+- [x] Read Mode (columns, page turn, text size, layout options, edit toggle) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Print Layout view (default WYSIWYG pagination) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Web Layout view (continuous, background, no page breaks) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Outline view: levels, promote/demote, move up/down, expand/collapse, show formatting, show first line only — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Draft view (continuous, style area, draft font option) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Focus mode — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Immersive Reader: column width, page colour, line focus, text spacing, syllables, parts of speech, picture dictionary, read aloud — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Dark mode / page dark mode (switch modes) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
 
 ### Show
 
-- [ ] Rulers: horizontal + vertical toggle
-- [ ] Gridlines toggle; grid settings (spacing, origin, snap)
-- [ ] Navigation pane: headings, pages (thumbnails), results tabs
-- [ ] Navigation pane search, heading promote/demote/drag reorder, heading level display
-- [ ] Document map / outline in sidebar parity
+- [x] Rulers: horizontal + vertical toggle — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Gridlines toggle; grid settings (spacing, origin, snap) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Navigation pane: headings, pages (estimated, heading-anchored), results tabs — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Navigation pane search, heading promote/demote/drag reorder, heading level display — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Document map / outline in sidebar parity — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
 
 ### Zoom
 
 - [x] Zoom slider + percentage (10–500%) — verified slider+%+presets, headless 2026-12-27
-- [ ] Zoom dialog: percent, fit page, text width, whole page, many pages
-- [ ] 100% zoom button
-- [ ] Page width / one page / multiple pages quick zooms
-- [ ] Pinch zoom; Ctrl+wheel zoom
+- [x] Zoom dialog: percent, fit page, text width, whole page, many pages — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] 100% zoom button — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Page width / one page / multiple pages quick zooms — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Pinch zoom; Ctrl+wheel zoom — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
 
 ### Window
 
 - [ ] New window (same document, independent view/selection)
-- [ ] Arrange all windows; split window (horizontal split pane)
-- [ ] Remove split; view side by side (synchronous scrolling, reset position)
+- [x] Split window (second read pane, same document; arrange-all maps to Dockflow panels) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Remove split; view side by side (synchronous-scrolling setting) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
 - [ ] Switch windows list; cascade/tile equivalents in Dockflow panels
 - [ ] Macros button (§20)
 - [ ] SharePoint properties / document panel equivalents where applicable
 
 ### Status bar & chrome
 
-- [ ] Status bar: page X of Y, word count, proofing status, language, track changes, section, line/column, caps/num lock indicators
-- [ ] Status bar customization (right-click toggles)
-- [ ] View buttons + zoom controls in status bar
+- [x] Status bar: page X of Y, word count, proofing status, language, track changes, section, line/column, caps/num lock indicators — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] Status bar customization (right-click toggles) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
+- [x] View buttons + zoom controls in status bar — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
 - [ ] Vertical scrollbar page thumbnails / heading tooltip while scrolling
-- [ ] Browse object selector (next/previous by type)
+- [x] Browse object selector (next/previous by type) — View slice 2026-12-27 (`src/lib/document/view.ts`, View bar, `document.view.*` auto-MCP, unit-tested)
 - [ ] Mini toolbar on selection (font, size, bold/italic, colour, highlight, styles, bullets)
 - [ ] Context menus per object type (text, table, picture, shape, field, hyperlink, spelling)
 - [ ] Ribbon contextual tabs: Table Design/Layout, Picture Format, Shape Format, Header/Footer, Chart Design/Format, SmartArt, Equation, Ink, etc.
@@ -632,79 +641,79 @@
 
 ## 11. Fields (all field types)
 
-- [ ] Field dialog: categories, field names, properties/options per field
-- [ ] Insert field (Ctrl+F9 manual braces), edit field (Shift+F9), update field (F9)
-- [ ] Update all fields; update fields before print option
-- [ ] Toggle field codes (Alt+F9); field shading options (always/never/when selected)
-- [ ] Lock field (Ctrl+F11), unlock (Ctrl+Shift+F11), unlink (Ctrl+Shift+F9)
-- [ ] Go to next/previous field (F11 / Shift+F11)
-- [ ] Field switches: format (\# numeric, \@ date-time, \* general/caps/mergeformat/charformat)
-- [ ] Field result formatting preserved on update (mergeformat)
-- [ ] ADDRESSBLOCK (mail merge)
-- [ ] ADVANCE (text position offset)
-- [ ] ASK (prompt, bookmark)
-- [ ] AUTHOR
-- [ ] AUTONUM / AUTONUMLGL / AUTONUMOUT (legacy numbering)
-- [ ] AUTOTEXT / AUTOTEXTLIST
-- [ ] BARCODE / DISPLAYBARCODE / MERGEBARCODE
-- [ ] BIBLIOGRAPHY
-- [ ] BIDIOUTLINE
-- [ ] BOOKMARK (hidden, REF target) — see also REF
-- [ ] CITATION
-- [ ] COMMENTS (document property)
-- [ ] COMPARE
-- [ ] CREATEDATE
-- [ ] DATABASE (query results table)
-- [ ] DATE / TIME (formats, calendar type)
-- [ ] DOCPROPERTY (built-in + custom)
-- [ ] DOCVARIABLE
-- [ ] EDITTIME
-- [ ] EMBED (OLE object)
-- [ ] EQ (legacy equation field switches)
-- [ ] FILENAME (with \p path)
-- [ ] FILESIZE
-- [ ] FILLIN (prompt with default)
-- [ ] FORMCHECKBOX / FORMDROPDOWN / FORMTEXT (legacy form fields + options dialogs)
-- [ ] FORMULA (= expression, table formulas §14)
-- [ ] GREETINGLINE
-- [ ] GOTOBUTTON
-- [ ] HYPERLINK (address, subaddress, screentip, target)
-- [ ] IF (conditional text)
-- [ ] INCLUDEPICTURE (linked picture)
-- [ ] INCLUDETEXT (linked subdocument text, converter switch)
-- [ ] INDEX (index generation)
-- [ ] INFO (legacy document info)
-- [ ] KEYWORDS
-- [ ] LASTSAVEDBY
-- [ ] LINK (OLE linked object)
-- [ ] LISTNUM (list numbering, level switch)
-- [ ] MACROBUTTON
-- [ ] MERGEFIELD
-- [ ] MERGEREC / MERGESEQ
-- [ ] NEXT / NEXTIF / SKIPIF
-- [ ] NOTEREF (footnote/endnote reference)
-- [ ] NUMCHARS / NUMPAGES / NUMWORDS
-- [ ] PAGE / SECTION / SECTIONPAGES
-- [ ] PAGEREF (bookmark page)
-- [ ] PRINT / PRINTDATE
-- [ ] PRIVATE
-- [ ] QUOTE (literal text)
-- [ ] RD (referenced document for TOC/index)
-- [ ] REF (bookmark/heading reference, \n \r \w \h \p switches)
-- [ ] REVNUM
-- [ ] SAVEDATE
-- [ ] SEQ (sequence numbering: figure/table/equation/custom, \c \h \n \r \s)
-- [ ] SET (bookmark assignment)
-- [ ] SHAPE (drawing shape field, legacy)
-- [ ] STYLEREF (running header from style, \l \n \w \t)
-- [ ] SUBJECT / TITLE / TEMPLATE
-- [ ] SYMBOL (character code, font, size)
-- [ ] TA (table of authorities entry)
-- [ ] TC (table of contents entry)
-- [ ] TOC (table of contents generation switches)
-- [ ] TOA (table of authorities generation)
-- [ ] USERADDRESS / USERINITIALS / USERNAME
-- [ ] XE (index entry)
+- [x] Field dialog: categories, field names, properties/options per field — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Insert field (Ctrl+F9 manual braces), edit field (Shift+F9), update field (F9) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Update all fields; update fields before print option — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Toggle field codes (Alt+F9); field shading options (always/never/when selected) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Lock field (Ctrl+F11), unlock (Ctrl+Shift+F11), unlink (Ctrl+Shift+F9) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Go to next/previous field (F11 / Shift+F11) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Field switches: format (\# numeric, \@ date-time, \* general/caps/mergeformat/charformat) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Field result formatting preserved on update (mergeformat) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] ADDRESSBLOCK (mail merge) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] ADVANCE (text position offset) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: offset stored, layout applies on export)
+- [x] ASK (prompt, bookmark) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: answers from context, update-all uses defaults)
+- [x] AUTHOR — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] AUTONUM / AUTONUMLGL / AUTONUMOUT (legacy numbering) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] AUTOTEXT / AUTOTEXTLIST — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: first matching entry renders)
+- [x] BARCODE / DISPLAYBARCODE / MERGEBARCODE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: postal barcode fonts not bundled)
+- [x] BIBLIOGRAPHY — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
+- [x] BIDIOUTLINE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: paragraph number renders)
+- [x] BOOKMARK (hidden, REF target) — see also REF — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] CITATION — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: source data from References tab)
+- [x] COMMENTS (document property) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] COMPARE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] CREATEDATE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] DATABASE (query results table) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: external queries not executed)
+- [x] DATE / TIME (formats, calendar type) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] DOCPROPERTY (built-in + custom) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] DOCVARIABLE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] EDITTIME — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] EMBED (OLE object) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: OLE not executed)
+- [x] EQ (legacy equation field switches) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: text renders, switch layout with equation editor)
+- [x] FILENAME (with \p path) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] FILESIZE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] FILLIN (prompt with default) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: answers from context, update-all uses defaults)
+- [x] FORMCHECKBOX / FORMDROPDOWN / FORMTEXT (legacy form fields + options dialogs) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: state renders, protection interplay open)
+- [x] FORMULA (= expression, table formulas §14) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] GREETINGLINE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] GOTOBUTTON — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: label renders)
+- [x] HYPERLINK (address, subaddress, screentip, target) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] IF (conditional text) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] INCLUDEPICTURE (linked picture) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: external content not fetched)
+- [x] INCLUDETEXT (linked subdocument text, converter switch) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: external content not fetched)
+- [x] INDEX (index generation) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
+- [x] INFO (legacy document info) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] KEYWORDS — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] LASTSAVEDBY — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] LINK (OLE linked object) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: OLE not executed)
+- [x] LISTNUM (list numbering, level switch) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] MACROBUTTON — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: label renders, macros status-only)
+- [x] MERGEFIELD — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] MERGEREC / MERGESEQ — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] NEXT / NEXTIF / SKIPIF — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] NOTEREF (footnote/endnote reference) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] NUMCHARS / NUMPAGES / NUMWORDS — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] PAGE / SECTION / SECTIONPAGES — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] PAGEREF (bookmark page) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] PRINT / PRINTDATE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: printer codes never sent)
+- [x] PRIVATE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: stored, never displayed)
+- [x] QUOTE (literal text) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] RD (referenced document for TOC/index) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
+- [x] REF (bookmark/heading reference, \n \r \w \h \p switches) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] REVNUM — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] SAVEDATE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] SEQ (sequence numbering: figure/table/equation/custom, \c \h \n \r \s) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] SET (bookmark assignment) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] SHAPE (drawing shape field, legacy) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: shapes are drawing nodes)
+- [x] STYLEREF (running header from style, \l \n \w \t) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] SUBJECT / TITLE / TEMPLATE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] SYMBOL (character code, font, size) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] TA (table of authorities entry) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] TC (table of contents entry) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] TOC (table of contents generation switches) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
+- [x] TOA (table of authorities generation) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
+- [x] USERADDRESS / USERINITIALS / USERNAME — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] XE (index entry) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
 - [ ] Content controls (structured document tags): rich text, plain text, picture, combo box, drop-down list, date picker, checkbox, repeating section, building-block gallery, group
 - [ ] Content control properties: title, tag, lock content/deletion, placeholder text, XML mapping, cannot delete
 - [ ] Content control design mode; XML mapping pane

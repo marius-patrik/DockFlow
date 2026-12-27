@@ -1,3 +1,4 @@
+import { arrangeTypst, isDefaultArrange, normalizeObjectArrange } from '../../lib/document/arrange';
 import { chartToText, normalizeChart } from '../../lib/document/chart';
 import { drawingTypst, normalizeDocumentDrawing } from '../../lib/document/draw';
 import { coverTemplate } from '../../lib/document/insert-pages';
@@ -17,6 +18,20 @@ import { inlinesToTypst } from './inlines-to-typst';
 import { listToTypst } from './list-to-typst';
 import { paragraphFormatted } from './paragraph-formatted';
 import { tableToTypst } from './table-to-typst';
+
+/** Arrange marker (round-trip) + Typst wrap clause around an object. */
+function arranged(node: TiptapNode, body: string): string {
+  const arrange = normalizeObjectArrange(node.attrs?.arrange);
+  if (isDefaultArrange(arrange)) return body;
+  const lines = body.split('\n');
+  const markers: string[] = [];
+  while (lines[0]?.startsWith('// dockflow-')) markers.push(lines.shift() as string);
+  return [
+    `// dockflow-arrange: ${JSON.stringify(arrange)}`,
+    ...markers,
+    arrangeTypst(arrange, lines.join('\n')),
+  ].join('\n');
+}
 
 export function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: number): string {
   switch (node.type) {
@@ -77,7 +92,7 @@ export function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: 
     case 'horizontalRule':
       return '#line(length: 100%)';
     case 'image':
-      return inlineToTypst(node, unsupported);
+      return arranged(node, inlineToTypst(node, unsupported));
     case 'documentShape': {
       // Shape/icon: marker carries the full model for round-trip;
       // the box fallback shows text in a bordered box in PDF.
@@ -87,39 +102,45 @@ export function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: 
           ? `, fill: rgb("${shape.fill}")`
           : '';
       const label = shape.text || shape.altText || shape.shapeId;
-      return (
+      return arranged(
+        node,
         `// dockflow-shape: ${JSON.stringify(shape)}\n` +
-        `#box(width: ${shape.widthCm}cm, height: ${shape.heightCm}cm, ` +
-        `stroke: ${shape.outlineWidthPt}pt + rgb("${shape.outline}")${fill}, inset: ${shape.marginCm}cm)` +
-        `[#align(center + horizon)[${escapeTypst(label)}]]`
+          `#box(width: ${shape.widthCm}cm, height: ${shape.heightCm}cm, ` +
+          `stroke: ${shape.outlineWidthPt}pt + rgb("${shape.outline}")${fill}, inset: ${shape.marginCm}cm)` +
+          `[#align(center + horizon)[${escapeTypst(label)}]]`,
       );
     }
     case 'documentDrawing': {
       // Drawing canvas: marker carries the full ink model for
       // round-trip; the box fallback draws real ink curves in PDF.
       const drawing = normalizeDocumentDrawing(node.attrs?.drawing);
-      return `// dockflow-drawing: ${JSON.stringify(drawing)}\n${drawingTypst(drawing)}`;
+      return arranged(
+        node,
+        `// dockflow-drawing: ${JSON.stringify(drawing)}\n${drawingTypst(drawing)}`,
+      );
     }
     case 'documentSmartArt': {
       // SmartArt: marker carries the full model for round-trip; the
       // box fallback lists the text-pane outline in PDF.
       const graphic = normalizeSmartArt(node.attrs?.smartart);
-      return (
+      return arranged(
+        node,
         `// dockflow-smartart: ${JSON.stringify(graphic)}\n` +
-        `#box(width: ${graphic.widthCm}cm, height: ${graphic.heightCm}cm, ` +
-        `stroke: 1pt + rgb("#2f5597"), inset: 0.3cm)` +
-        `[${escapeTypst(smartArtToText(graphic).replaceAll('\t', '  ')).replaceAll('\n', ' \\ ')}]`
+          `#box(width: ${graphic.widthCm}cm, height: ${graphic.heightCm}cm, ` +
+          `stroke: 1pt + rgb("#2f5597"), inset: 0.3cm)` +
+          `[${escapeTypst(smartArtToText(graphic).replaceAll('\t', '  ')).replaceAll('\n', ' \\ ')}]`,
       );
     }
     case 'documentChart': {
       // Chart: marker carries the full model for round-trip; the
       // box fallback lists title + data table in PDF.
       const chart = normalizeChart(node.attrs?.chart);
-      return (
+      return arranged(
+        node,
         `// dockflow-chart: ${JSON.stringify(chart)}\n` +
-        `#box(width: ${chart.widthCm}cm, height: ${chart.heightCm}cm, ` +
-        `stroke: 1pt + rgb("#4472c4"), inset: 0.3cm)` +
-        `[${escapeTypst(chartToText(chart)).replaceAll('\n', ' \\ ')}]`
+          `#box(width: ${chart.widthCm}cm, height: ${chart.heightCm}cm, ` +
+          `stroke: 1pt + rgb("#4472c4"), inset: 0.3cm)` +
+          `[${escapeTypst(chartToText(chart)).replaceAll('\n', ' \\ ')}]`,
       );
     }
     case 'documentTextBox': {

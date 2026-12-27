@@ -78,6 +78,7 @@ export function paragraphFormatted(node: TiptapNode, body: string): string {
     const markers = blockMarkers.map((entry) => ` /* ${entry} */`).join('');
     out = `#block(${blockArgs.join(', ')}${markers})[${out}]`;
   }
+  if (format.columnBreakBefore) out = `#colbreak()\n${out}`;
   if (format.pageBreakBefore) out = `#pagebreak()\n${out}`;
   return out;
 }
