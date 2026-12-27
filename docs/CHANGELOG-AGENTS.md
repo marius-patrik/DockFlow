@@ -3776,3 +3776,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   `kicad.schematicWiring.*` auto-MCP (348 kicad tools), Wiring
   sidebar section, unit tests 10/10, kicad-smoke all ok.
   19 parity boxes flipped (330 checked / 201 open).
+- 2026-12-27 PCB slice 29 schematic hierarchy: sheet instances/pins +
+  embedded subsheet documents in the schematic model with `(sheet …)`
+  round-trip, hierarchy engine (tree/search, sheet + pin operations,
+  create-from-selection, import, pin↔label rename propagation + sync,
+  project-wide nets, intersheet references, reused-subsheet
+  per-instance annotation, cross-sheet net highlight),
+  `kicad.schematicHierarchy.*` auto-MCP (365 kicad tools), Hierarchy
+  sidebar section + canvas sheet boxes + enter/leave navigation,
+  unit tests 8/8, kicad-smoke all ok. 13 parity boxes flipped
+  (343 checked / 188 open).

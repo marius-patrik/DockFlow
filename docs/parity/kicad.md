@@ -124,7 +124,7 @@
 - [x] Align and distribute selected items — slice 26 six align modes + horizontal/vertical distribute over item bounds
 - [x] Block operations: move, copy, delete, rotate selection block — slice 26 move/rotate/mirror/copy/duplicate/delete over multi-selection, engine + `kicad.schematicEditor.block`
 - [x] Inspector / properties panel for the current selection — slice 26 editable rows (reference/value/footprint/datasheet/position/angle/mirror/unit/flags/custom fields; label text/position), duplicate reference refused
-- [ ] Sheet navigator sidebar with hierarchy tree and search
+- [x] Sheet navigator sidebar with hierarchy tree and search — slice 29 Hierarchy section tree (reused/missing/page/symbol counts) + diacritics-folded search, `kicad.schematicHierarchy.tree`
 
 ### Symbols
 
@@ -160,7 +160,7 @@
 - [x] Bus alias definitions (member list, e.g. `DATA[0..7]`) — slice 28 alias editor + `setBusAlias`, `(bus_alias …)` round-trip
 - [x] Bus member naming: vector `NET[0..7]`, group `{SDA SCL}` syntax — slice 28 `expandBusMembers` vector either direction + group + alias, junk refused
 - [x] Bus-to-wire connections via labels and bus entries — slice 28 member nets in `compileNets`, labelled wire + entry joins member
-- [ ] Net highlighting across sheets from any wire/label/pin — partial slice 28: wire/label/pin highlight + readout on one sheet; multi-sheet lands with hierarchy slice
+- [x] Net highlighting across sheets from any wire/label/pin — slice 29 `netHighlightAcrossSheets` locations per sheet + `kicad.schematicHierarchy.netHighlight`
 - [x] Highlight net colour assignment per net — slice 28 net colour list, assignment stamps wire stroke colour/width
 - [x] Wire net name readout on hover / status bar — slice 26 hover highlight + slice 28 `netAtPoint` readout with colour
 - [x] Drag wire segment, drag endpoint, break wire at point — slice 28 engine + procedures + Wiring section break-at-cursor
@@ -172,20 +172,20 @@
 
 - [x] Local label (L): attaches net name within sheet — slice 28 L tool, same-name local labels join in `compileNets`
 - [x] Global label (Ctrl+L): shape input/output/bidirectional/tri-state/passive — slice 28 kind + shape pickers, `(shape …)` round-trip
-- [ ] Hierarchical label (H) on subsheet, matching sheet pin on parent — partial slice 28: hierarchical kind + shape + naming; sheet-pin matching lands with hierarchy slice
-- [ ] Sheet pins: place, rename, reorder, direction shapes
-- [ ] Hierarchical sheet placement: file, sheet name, page number
-- [ ] Create sheet from selection / import sheet file
-- [ ] Enter/leave sheet navigation (double-click, breadcrumb, tree)
-- [ ] Multi-sheet projects: flat (multiple root sheets) and hierarchical
-- [ ] Reused subsheet instances with per-instance annotation
-- [ ] Sheet properties: filename, sheet name, page, fields
+- [x] Hierarchical label (H) on subsheet, matching sheet pin on parent — slice 29 project nets join label↔pin, mismatch issues reported, pins sync from labels
+- [x] Sheet pins: place, rename, reorder, direction shapes — slice 29 Hierarchy section pin add/rename (propagates to label)/reorder/remove, shapes round-trip `(pin …)`
+- [x] Hierarchical sheet placement: file, sheet name, page number — slice 29 sheet boxes on canvas + `(sheet …)` round-trip with Sheetname/Sheetfile/page
+- [x] Create sheet from selection / import sheet file — slice 29 selection moves into subsheet with generated hierarchical labels + pins; `.kicad_sch` import attaches document
+- [x] Enter/leave sheet navigation (double-click, breadcrumb, tree) — slice 29 double-click sheet box, breadcrumb, tree Enter; edits fold back into parent document
+- [x] Multi-sheet projects: flat (multiple root sheets) and hierarchical — slice 29 embedded subsheet documents keyed by file, nested hierarchy, project-wide nets
+- [x] Reused subsheet instances with per-instance annotation — slice 29 same file instantiated repeatedly, `instanceRefs` per instance path, Annotate instances
+- [x] Sheet properties: filename, sheet name, page, fields — slice 29 Hierarchy section name/file/page editors, fields model + round-trip
 - [x] Net naming rules: local vs global vs hierarchical precedence — slice 28 global > hierarchical > local > power > generated in `compileNets`
 - [x] Implicit power net naming from power symbols — power symbols name their net in `compileNets` (PWR_FLAG excluded, slice 27)
 - [x] Label text properties: font, size, justify, orientation — slice 28 angle/justify/font size/bold/italic/colour model, canvas + round-trip
 - [x] Label autoplace / rotate with wire direction — slice 28 autoplace angle from wire under label point
-- [ ] Intersheet references: auto-generated sheet/page refs on labels
-- [ ] Pin-sheet label synchronisation (rename propagates)
+- [x] Intersheet references: auto-generated sheet/page refs on labels — slice 29 `intersheetRefs` page lists per global/hierarchical label + section readout
+- [x] Pin-sheet label synchronisation (rename propagates) — slice 29 rename pin ↔ hierarchical label both ways, sync pins from labels with orphan pruning
 
 ### Annotation
 
@@ -195,7 +195,7 @@
 - [ ] Annotate multi-unit symbols as one reference — partial slice 5: engine/API done, editor/sheet aspects pending
 - [ ] Manual reference editing with duplicate detection
 - [x] Re-annotate after deletions (fill gaps option) — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
-- [ ] Annotation state persisted per sheet instance path
+- [x] Annotation state persisted per sheet instance path — slice 29 `PlacedSymbol.instanceRefs` keyed by instance path, stable first-free numbering
 
 ### Electrical rules check (ERC)
 
