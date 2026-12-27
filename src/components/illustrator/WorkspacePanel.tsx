@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/button';
 import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
 import {
   announcementText,
-  controlPanelContents,
   type CustomWorkspace,
+  controlPanelContents,
   DEFAULT_SHORTCUTS,
   defaultVectorPreferences,
   deleteCustomWorkspace,

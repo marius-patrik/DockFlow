@@ -75,7 +75,7 @@ async function renderPlan(document: VectorDocument, plan: PlannedExport): Promis
   });
   if (plan.row.format === 'svg') return Buffer.from(svg);
   const density = Math.min(1200, Math.max(18, 72 * plan.size.scale));
-  let pipeline = sharp(Buffer.from(svg), { density }).resize({
+  const pipeline = sharp(Buffer.from(svg), { density }).resize({
     width: plan.size.width,
     height: plan.size.height,
     fit: 'fill',

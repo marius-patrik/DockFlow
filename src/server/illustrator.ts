@@ -85,8 +85,8 @@ import { jsonObjectWithinBytes } from './bounded-json';
 import { illustratorAutomationProcedures } from './illustrator-automation';
 import { illustratorEffectsProcedures } from './illustrator-effects';
 import { illustratorFormatsProcedures } from './illustrator-formats';
-import { illustratorWebProcedures } from './illustrator-web';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
+import { illustratorWebProcedures } from './illustrator-web';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**

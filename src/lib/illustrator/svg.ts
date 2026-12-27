@@ -1,7 +1,6 @@
 import { paintBaseColor } from './appearance';
 import { expandStrokeItem } from './brushes';
 import { evaluateDocument } from './evaluate';
-import { svgSlug } from './web-export';
 import {
   type Anchor,
   type Appearance,
@@ -24,6 +23,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from './model';
+import { svgSlug } from './web-export';
 
 /** SVG import/export for the Vector scene model: path/rect/circle/ellipse/
  * line/polygon/polyline/text/groups, transforms, appearance stacks
