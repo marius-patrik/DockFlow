@@ -593,8 +593,7 @@ export function exportSvg(doc: VectorDocument): string {
     if (!node.visible) return [];
     // Live effects and envelope/blend/repeat containers export as their
     // evaluated artwork (parameters stay in the Dockflow document).
-    const isLiveContainer =
-      node.kind === 'group' && (node.envelope || node.blend || node.repeat);
+    const isLiveContainer = node.kind === 'group' && (node.envelope || node.blend || node.repeat);
     if (isLiveContainer || (node.appearance.effects ?? []).some((effect) => effect.visible)) {
       return evaluateDocument({ ...doc, nodes: [node] }).flatMap((entry) =>
         renderNode(entry.node, indent),

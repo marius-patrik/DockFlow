@@ -226,7 +226,10 @@ export function densifySubpaths(subpaths: Subpath[], maxSegment: number): Subpat
       const dist = Math.hypot(b.x - a.x, b.y - a.y);
       const steps = Math.min(64, Math.floor(dist / Math.max(maxSegment, 0.5)));
       for (let s = 1; s <= steps; s++) {
-        points.push({ x: a.x + ((b.x - a.x) * s) / (steps + 1), y: a.y + ((b.y - a.y) * s) / (steps + 1) });
+        points.push({
+          x: a.x + ((b.x - a.x) * s) / (steps + 1),
+          y: a.y + ((b.y - a.y) * s) / (steps + 1),
+        });
       }
     }
     if (!sp.closed && flat.length > 0) points.push(flat[flat.length - 1]);
@@ -315,7 +318,7 @@ export function warpPoint(
       break;
     case 'twist': {
       const r = Math.hypot(cu, cv);
-      const angle = ((bend / 100) * Math.PI) / 2 * Math.max(0, 1 - r);
+      const angle = (((bend / 100) * Math.PI) / 2) * Math.max(0, 1 - r);
       const cos = Math.cos(angle);
       const sin = Math.sin(angle);
       x = 0.5 + cu * cos - cv * sin;
@@ -504,7 +507,10 @@ function roundCornersSubpaths(subpaths: Subpath[], radius: number): Subpath[] {
   });
 }
 
-function scribbleSubpaths(subpaths: Subpath[], effect: Extract<LiveEffect, { kind: 'scribble' }>): Subpath[] {
+function scribbleSubpaths(
+  subpaths: Subpath[],
+  effect: Extract<LiveEffect, { kind: 'scribble' }>,
+): Subpath[] {
   const bounds = subpathsBounds(subpaths);
   const expand = (effect.overlap / 100) * Math.min(bounds.width, bounds.height) * 0.25;
   const box = {
@@ -578,7 +584,13 @@ function arrowheadSubpaths(
     const uy = dy / len;
     const px = -uy;
     const py = ux;
-    if (kind === 'circle') return ellipseSubpaths({ x: tip.x - size / 2, y: tip.y - size / 2, width: size, height: size })[0];
+    if (kind === 'circle')
+      return ellipseSubpaths({
+        x: tip.x - size / 2,
+        y: tip.y - size / 2,
+        width: size,
+        height: size,
+      })[0];
     if (kind === 'bar') {
       return {
         closed: false,
@@ -592,8 +604,17 @@ function arrowheadSubpaths(
     const spread = kind === 'diamond' ? size * 0.45 : size * 0.4;
     const points =
       kind === 'diamond'
-        ? [tip, { x: back.x + px * spread, y: back.y + py * spread }, { x: tip.x - ux * size * 2, y: tip.y - uy * size * 2 }, { x: back.x - px * spread, y: back.y - py * spread }]
-        : [tip, { x: back.x + px * spread, y: back.y + py * spread }, { x: back.x - px * spread, y: back.y - py * spread }];
+        ? [
+            tip,
+            { x: back.x + px * spread, y: back.y + py * spread },
+            { x: tip.x - ux * size * 2, y: tip.y - uy * size * 2 },
+            { x: back.x - px * spread, y: back.y - py * spread },
+          ]
+        : [
+            tip,
+            { x: back.x + px * spread, y: back.y + py * spread },
+            { x: back.x - px * spread, y: back.y - py * spread },
+          ];
     return { closed: true, anchors: points.map((point) => ({ point })) };
   };
   for (const sp of subpaths) {
@@ -756,9 +777,15 @@ export function applyGeometryEffect(
         line({ x: bounds.x, y: y1 - length }, { x: bounds.x, y: y1 }),
         line({ x: x2, y: bounds.y }, { x: x2 + length, y: bounds.y }),
         line({ x: bounds.x + bounds.width, y: y1 - length }, { x: bounds.x + bounds.width, y: y1 }),
-        line({ x: x1 - length, y: bounds.y + bounds.height }, { x: x1, y: bounds.y + bounds.height }),
+        line(
+          { x: x1 - length, y: bounds.y + bounds.height },
+          { x: x1, y: bounds.y + bounds.height },
+        ),
         line({ x: bounds.x, y: y2 }, { x: bounds.x, y: y2 + length }),
-        line({ x: x2, y: bounds.y + bounds.height }, { x: x2 + length, y: bounds.y + bounds.height }),
+        line(
+          { x: x2, y: bounds.y + bounds.height },
+          { x: x2 + length, y: bounds.y + bounds.height },
+        ),
         line({ x: bounds.x + bounds.width, y: y2 }, { x: bounds.x + bounds.width, y: y2 + length }),
       ];
     }
@@ -778,7 +805,11 @@ export function applyGeometryEffect(
         },
       }));
       const step =
-        effect.density === 'more' ? segment / 2 : effect.density === 'fewer' ? segment * 2 : segment;
+        effect.density === 'more'
+          ? segment / 2
+          : effect.density === 'fewer'
+            ? segment * 2
+            : segment;
       return mapSubpathPoints(densifySubpaths(subpaths, step), (p) => {
         let weightSum = 0;
         let dx = 0;
@@ -811,7 +842,7 @@ export function transformEffectCopies(
   let current = subpaths;
   for (let i = 0; i < effect.copies; i++) {
     const jitter = effect.random ? 0.5 + random() : 1;
-    const angle = ((effect.rotate * jitter * Math.PI) / 180);
+    const angle = (effect.rotate * jitter * Math.PI) / 180;
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
     const sx = (effect.scaleX / 100) * (effect.reflectX ? -1 : 1);
@@ -830,14 +861,7 @@ export function transformEffectCopies(
 }
 
 export type WarpBrushTool =
-  | 'warp'
-  | 'twirl'
-  | 'pucker'
-  | 'bloat'
-  | 'scallop'
-  | 'crystallize'
-  | 'wrinkle'
-  | 'reshape';
+  'warp' | 'twirl' | 'pucker' | 'bloat' | 'scallop' | 'crystallize' | 'wrinkle' | 'reshape';
 
 /**
  * Warp tool group + Reshape (parity §14): deform path geometry inside
@@ -1015,4 +1039,3 @@ export function applyWarpBrushToSelection(
     }),
   };
 }
-

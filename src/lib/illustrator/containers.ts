@@ -71,7 +71,10 @@ function takeSelection(
 ): { selected: VectorNode[]; rest: VectorNode[]; index: number } {
   const selected = doc.nodes.filter((node) => ids.includes(node.id));
   const rest = doc.nodes.filter((node) => !ids.includes(node.id));
-  const index = Math.max(0, doc.nodes.findIndex((node) => ids.includes(node.id)));
+  const index = Math.max(
+    0,
+    doc.nodes.findIndex((node) => ids.includes(node.id)),
+  );
   return { selected, rest, index };
 }
 
@@ -198,11 +201,7 @@ function topObjectPoint(spec: EnvelopeSpec, bounds: EffectBounds, u: number, v: 
 }
 
 /** Map one contents point through the envelope. */
-export function envelopeMapPoint(
-  spec: EnvelopeSpec,
-  bounds: EffectBounds,
-  point: Vec,
-): Vec {
+export function envelopeMapPoint(spec: EnvelopeSpec, bounds: EffectBounds, point: Vec): Vec {
   const u = (point.x - bounds.x) / bounds.width;
   const v = (point.y - bounds.y) / bounds.height;
   if (spec.mode === 'top-object') return topObjectPoint(spec, bounds, u, v);
@@ -336,7 +335,12 @@ function resamplePolygon(points: Vec[], count: number, closed: boolean): Vec[] {
   return result;
 }
 
-function interpolateAppearance(a: Appearance, b: Appearance, t: number, doc: VectorDocument): Appearance {
+function interpolateAppearance(
+  a: Appearance,
+  b: Appearance,
+  t: number,
+  doc: VectorDocument,
+): Appearance {
   const items = a.items.map((item, index) => {
     const other = b.items[index] ?? b.items[b.items.length - 1];
     if (!other) return item;
@@ -361,7 +365,10 @@ function interpolateAppearance(a: Appearance, b: Appearance, t: number, doc: Vec
       opacity: item.opacity + (other.opacity - item.opacity) * t,
       stroke:
         item.stroke && other.stroke
-          ? { ...item.stroke, weight: item.stroke.weight + (other.stroke.weight - item.stroke.weight) * t }
+          ? {
+              ...item.stroke,
+              weight: item.stroke.weight + (other.stroke.weight - item.stroke.weight) * t,
+            }
           : item.stroke,
     };
   });
@@ -436,7 +443,11 @@ export function makeRepeat(doc: VectorDocument, ids: string[], spec: RepeatSpec)
   const { selected, rest, index } = takeSelection(doc, ids);
   if (selected.length === 0) return doc;
   const name =
-    spec.mode === 'radial' ? 'Radial Repeat' : spec.mode === 'grid' ? 'Grid Repeat' : 'Mirror Repeat';
+    spec.mode === 'radial'
+      ? 'Radial Repeat'
+      : spec.mode === 'grid'
+        ? 'Grid Repeat'
+        : 'Mirror Repeat';
   return {
     ...doc,
     nodes: insertAt(rest, index, containerGroup(name, selected, { repeat: spec })),
@@ -488,7 +499,10 @@ export function repeatTransforms(spec: RepeatSpec, bounds: EffectBounds): Matrix
         rotateMatrix(spec.angle, { x: 0, y: 0 }),
         multiplyMatrix(
           reflectMatrix('vertical', { x: 0, y: 0 }),
-          multiplyMatrix(rotateMatrix(-spec.angle, { x: 0, y: 0 }), translateMatrix(-axisPoint.x, -axisPoint.y)),
+          multiplyMatrix(
+            rotateMatrix(-spec.angle, { x: 0, y: 0 }),
+            translateMatrix(-axisPoint.x, -axisPoint.y),
+          ),
         ),
       ),
     );
@@ -499,11 +513,8 @@ export function repeatTransforms(spec: RepeatSpec, bounds: EffectBounds): Matrix
   for (let i = 0; i < count; i++) {
     const angle = count === 1 ? 0 : (spec.angle / (spec.angle >= 360 ? count : count - 1 || 1)) * i;
     const shift =
-      spec.radius > 0
-        ? translateMatrix(spec.radius, 0)
-        : { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
+      spec.radius > 0 ? translateMatrix(spec.radius, 0) : { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
     matrices.push(multiplyMatrix(rotateMatrix(angle, centre), shift));
   }
   return matrices;
 }
-

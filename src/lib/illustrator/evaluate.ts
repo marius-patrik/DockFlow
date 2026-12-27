@@ -101,7 +101,6 @@ function maskShapesOf(nodes: VectorNode[], doc: VectorDocument): MaskShape[] {
   return shapes;
 }
 
-
 type LeafNode = Exclude<VectorNode, { kind: 'group' } | { kind: 'symbol' }>;
 
 function toPathNode(node: LeafNode, subpaths: Subpath[], appearance?: Appearance): LeafNode {
@@ -135,16 +134,10 @@ function silhouetteNode(
  * multiplies copies. The result re-enters withContext with effects
  * stripped, so brush strokes and blend modes still compose.
  */
-function applyEffects(
-  doc: VectorDocument,
-  node: LeafNode,
-  ctx: Context,
-): EvaluatedNode[] | null {
+function applyEffects(doc: VectorDocument, node: LeafNode, ctx: Context): EvaluatedNode[] | null {
   const effects = (node.appearance.effects ?? []).filter((effect) => effect.visible);
   if (effects.length === 0) return null;
-  let current: LeafNode[] = [
-    { ...node, appearance: { ...node.appearance, effects: undefined } },
-  ];
+  let current: LeafNode[] = [{ ...node, appearance: { ...node.appearance, effects: undefined } }];
   for (const effect of effects) {
     const next: LeafNode[] = [];
     for (const item of current) {
@@ -203,9 +196,7 @@ function applyOneEffect(node: LeafNode, effect: LiveEffect): LeafNode[] {
   }
   switch (effect.kind) {
     case 'transform':
-      return transformEffectCopies(subpaths, effect, bounds).map((copy) =>
-        toPathNode(node, copy),
-      );
+      return transformEffectCopies(subpaths, effect, bounds).map((copy) => toPathNode(node, copy));
     case 'drop-shadow': {
       const shifted = mapSubpathPoints(subpaths, (p) => ({
         x: p.x + effect.offsetX,
@@ -223,14 +214,29 @@ function applyOneEffect(node: LeafNode, effect: LiveEffect): LeafNode[] {
     }
     case 'outer-glow':
       return [
-        silhouetteNode(node, offsetSubpaths(subpaths, effect.blur), effect.color, effect.opacity * 0.6),
-        silhouetteNode(node, offsetSubpaths(subpaths, effect.blur / 2), effect.color, effect.opacity * 0.5),
+        silhouetteNode(
+          node,
+          offsetSubpaths(subpaths, effect.blur),
+          effect.color,
+          effect.opacity * 0.6,
+        ),
+        silhouetteNode(
+          node,
+          offsetSubpaths(subpaths, effect.blur / 2),
+          effect.color,
+          effect.opacity * 0.5,
+        ),
         node,
       ];
     case 'inner-glow':
       return [
         node,
-        silhouetteNode(node, offsetSubpaths(subpaths, -effect.blur), effect.color, effect.opacity * 0.45),
+        silhouetteNode(
+          node,
+          offsetSubpaths(subpaths, -effect.blur),
+          effect.color,
+          effect.opacity * 0.45,
+        ),
       ];
     case 'feather':
       return [
@@ -463,14 +469,9 @@ function evaluateSymbol(
   );
 }
 
-
 type GroupNodeT = Extract<VectorNode, { kind: 'group' }>;
 
-function evaluateEnvelope(
-  doc: VectorDocument,
-  node: GroupNodeT,
-  ctx: Context,
-): EvaluatedNode[] {
+function evaluateEnvelope(doc: VectorDocument, node: GroupNodeT, ctx: Context): EvaluatedNode[] {
   const spec = node.envelope;
   if (!spec) return evaluateNodes(doc, node.children, ctx);
   const bounds = nodeBounds({ ...node, envelope: undefined });
@@ -527,9 +528,7 @@ function evaluateRepeat(doc: VectorDocument, node: GroupNodeT, ctx: Context): Ev
   const source = evaluateNodes(doc, node.children, ctx);
   const result: EvaluatedNode[] = [];
   for (const matrix of repeatTransforms(spec, bounds)) {
-    result.push(
-      ...mapEvaluatedGeometry(source, (point) => applyMatrix(matrix, point), 100000),
-    );
+    result.push(...mapEvaluatedGeometry(source, (point) => applyMatrix(matrix, point), 100000));
   }
   return result;
 }
