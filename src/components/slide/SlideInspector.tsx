@@ -4,16 +4,16 @@ import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SlideDrawingSection } from '@/components/slide/SlideDrawingSection';
 import {
-  SlideEditingSection,
   type SlideEditingPrefs,
+  SlideEditingSection,
 } from '@/components/slide/SlideEditingSection';
 import { SlideFileSection } from '@/components/slide/SlideFileSection';
 import { SlideFontSection } from '@/components/slide/SlideFontSection';
 import { type DrawTableState, SlideInsertSection } from '@/components/slide/SlideInsertSection';
 import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
+import type { SlideTextMatch } from '@/lib/slide-editing';
 import { SLIDE_LAYOUTS, SLIDE_SIZES, SLIDE_THEMES } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
-import type { SlideTextMatch } from '@/lib/slide-editing';
 import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';

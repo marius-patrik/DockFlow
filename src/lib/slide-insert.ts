@@ -56,12 +56,8 @@ export function drawnTableShape(
   colDividers: number[],
   rowDividers: number[],
 ): SlideShape {
-  const cols = [...new Set(colDividers.filter((d) => d > 0.02 && d < 0.98))].sort(
-    (a, b) => a - b,
-  );
-  const rows = [...new Set(rowDividers.filter((d) => d > 0.02 && d < 0.98))].sort(
-    (a, b) => a - b,
-  );
+  const cols = [...new Set(colDividers.filter((d) => d > 0.02 && d < 0.98))].sort((a, b) => a - b);
+  const rows = [...new Set(rowDividers.filter((d) => d > 0.02 && d < 0.98))].sort((a, b) => a - b);
   const spans = (dividers: number[], total: number) => {
     const edges = [0, ...dividers, 1];
     return edges.slice(1).map((edge, i) => Math.max(0.05, (edge - edges[i]) * total));
@@ -124,7 +120,11 @@ export function evaluateSheetCells(rows: string[][]): string[][] {
     };
     const values: number[] = [];
     for (let r = Math.min(+pa[2], +pb[2]); r <= Math.max(+pa[2], +pb[2]); r++) {
-      for (let c = Math.min(colOf(pa[1]), colOf(pb[1])); c <= Math.max(colOf(pa[1]), colOf(pb[1])); c++) {
+      for (
+        let c = Math.min(colOf(pa[1]), colOf(pb[1]));
+        c <= Math.max(colOf(pa[1]), colOf(pb[1]));
+        c++
+      ) {
         let letters = '';
         for (let n = c; n > 0; n = Math.floor((n - 1) / 26)) {
           letters = String.fromCharCode(65 + ((n - 1) % 26)) + letters;
@@ -173,9 +173,7 @@ export function evaluateSheetCells(rows: string[][]): string[][] {
   );
 }
 
-export function makeEmbeddedSheetShape(
-  deck: Pick<SlideDeck, 'widthIn' | 'heightIn'>,
-): SlideShape {
+export function makeEmbeddedSheetShape(deck: Pick<SlideDeck, 'widthIn' | 'heightIn'>): SlideShape {
   const shape = makeInsertTable(5, 4, deck);
   return {
     ...shape,
@@ -253,8 +251,7 @@ function stockSvg(from: string, to: string, motif: string): string {
     waves:
       '<path d="M0 300 Q200 220 400 300 T800 300 L800 500 L0 500 Z" fill="#ffffff" opacity="0.35"/><path d="M0 370 Q200 300 400 370 T800 370 L800 500 L0 500 Z" fill="#000000" opacity="0.22"/>',
     grid: '<g stroke="#ffffff" stroke-opacity="0.4"><path d="M100 0V500M200 0V500M300 0V500M400 0V500M500 0V500M600 0V500M700 0V500M0 100H800M0 200H800M0 300H800M0 400H800"/></g><circle cx="400" cy="250" r="90" fill="#ffffff" opacity="0.8"/>',
-    bars:
-      '<g fill="#ffffff" opacity="0.85"><rect x="140" y="300" width="70" height="150"/><rect x="250" y="230" width="70" height="220"/><rect x="360" y="160" width="70" height="290"/><rect x="470" y="90" width="70" height="360"/></g>',
+    bars: '<g fill="#ffffff" opacity="0.85"><rect x="140" y="300" width="70" height="150"/><rect x="250" y="230" width="70" height="220"/><rect x="360" y="160" width="70" height="290"/><rect x="470" y="90" width="70" height="360"/></g>',
     orbit:
       '<g fill="none" stroke="#ffffff" stroke-opacity="0.6"><circle cx="400" cy="250" r="70"/><circle cx="400" cy="250" r="140"/><circle cx="400" cy="250" r="210"/></g><circle cx="400" cy="250" r="34" fill="#ffffff"/><circle cx="540" cy="250" r="16" fill="#ffffff"/>',
     leaf: '<path d="M400 440 C220 340 200 160 400 60 C600 160 580 340 400 440 Z" fill="#ffffff" opacity="0.75"/><path d="M400 440 L400 90" stroke="#000000" stroke-opacity="0.25" stroke-width="8"/>',
@@ -264,16 +261,58 @@ function stockSvg(from: string, to: string, motif: string): string {
 }
 
 const STOCK_DEFS: [string, string, string, string, string, string][] = [
-  ['mountain-dawn', 'Mountain dawn', 'Nature', 'mountain sunrise landscape peak', '#f59e0b', '#7c2d12'],
+  [
+    'mountain-dawn',
+    'Mountain dawn',
+    'Nature',
+    'mountain sunrise landscape peak',
+    '#f59e0b',
+    '#7c2d12',
+  ],
   ['ocean-waves', 'Ocean waves', 'Nature', 'sea ocean water waves coast', '#0ea5e9', '#164e63'],
   ['forest-leaf', 'Forest leaf', 'Nature', 'leaf forest green plant', '#22c55e', '#14532d'],
-  ['growth-chart', 'Growth chart', 'Business', 'growth chart bars success finance', '#2563eb', '#172554'],
+  [
+    'growth-chart',
+    'Growth chart',
+    'Business',
+    'growth chart bars success finance',
+    '#2563eb',
+    '#172554',
+  ],
   ['team-grid', 'Team grid', 'Business', 'team people network collaboration', '#8b5cf6', '#2e1065'],
-  ['orbit-tech', 'Orbit tech', 'Technology', 'orbit space technology network', '#06b6d4', '#083344'],
+  [
+    'orbit-tech',
+    'Orbit tech',
+    'Technology',
+    'orbit space technology network',
+    '#06b6d4',
+    '#083344',
+  ],
   ['circuit-grid', 'Circuit grid', 'Technology', 'circuit chip grid digital', '#334155', '#020617'],
-  ['sunset-hills', 'Sunset hills', 'Nature', 'sunset hills evening landscape', '#f97316', '#581c87'],
-  ['abstract-waves', 'Abstract waves', 'Abstract', 'abstract waves gradient background', '#ec4899', '#500724'],
-  ['abstract-orbit', 'Abstract orbit', 'Abstract', 'abstract circles orbit background', '#6366f1', '#1e1b4b'],
+  [
+    'sunset-hills',
+    'Sunset hills',
+    'Nature',
+    'sunset hills evening landscape',
+    '#f97316',
+    '#581c87',
+  ],
+  [
+    'abstract-waves',
+    'Abstract waves',
+    'Abstract',
+    'abstract waves gradient background',
+    '#ec4899',
+    '#500724',
+  ],
+  [
+    'abstract-orbit',
+    'Abstract orbit',
+    'Abstract',
+    'abstract circles orbit background',
+    '#6366f1',
+    '#1e1b4b',
+  ],
   ['city-bars', 'City skyline', 'Business', 'city skyline buildings urban', '#475569', '#0f172a'],
   ['leaf-light', 'Leaf light', 'Abstract', 'leaf light minimal background', '#84cc16', '#365314'],
 ];
@@ -291,11 +330,7 @@ export const STOCK_IMAGES: StockImage[] = STOCK_DEFS.map(
   }),
 );
 
-const fold = (s: string) =>
-  s
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
+const fold = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 export function searchStockImages(query: string, category = 'All'): StockImage[] {
   const q = fold(query.trim());
@@ -319,13 +354,38 @@ function iconSvg(path: string, color: string): string {
 }
 
 export const ICON_PICTURES: IconPicture[] = [
-  ['star', 'Star', '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/>', '#f59e0b'],
-  ['heart', 'Heart', '<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>', '#ef4444'],
+  [
+    'star',
+    'Star',
+    '<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8z"/>',
+    '#f59e0b',
+  ],
+  [
+    'heart',
+    'Heart',
+    '<path d="M12 20s-7-4.5-9-9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c-2 4.5-9 9-9 9z"/>',
+    '#ef4444',
+  ],
   ['check', 'Check', '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9"/>', '#22c55e'],
-  ['idea', 'Idea', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10c-.7.6-1 1.2-1 2h-6c0-.8-.3-1.4-1-2a6 6 0 0 1 4-10z"/>', '#eab308'],
+  [
+    'idea',
+    'Idea',
+    '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 4 10c-.7.6-1 1.2-1 2h-6c0-.8-.3-1.4-1-2a6 6 0 0 1 4-10z"/>',
+    '#eab308',
+  ],
   ['chart', 'Chart', '<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>', '#2563eb'],
-  ['globe', 'Globe', '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>', '#0891b2'],
-  ['mail', 'Mail', '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>', '#7c3aed'],
+  [
+    'globe',
+    'Globe',
+    '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/>',
+    '#0891b2',
+  ],
+  [
+    'mail',
+    'Mail',
+    '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+    '#7c3aed',
+  ],
   ['shield', 'Shield', '<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>', '#0f766e'],
 ].map(([id, title, path, color]) => ({ id, title, dataUrl: iconSvg(path, color) }));
 
@@ -374,7 +434,8 @@ export function parseOnlinePictureResults(json: unknown): OnlinePicture[] {
       url,
       thumbnail: typeof r.thumbnail === 'string' ? r.thumbnail : url,
       creator: String(r.creator ?? '').slice(0, 120),
-      licence: `CC ${String(r.license ?? '').toUpperCase()} ${String(r.license_version ?? '')}`.trim(),
+      licence:
+        `CC ${String(r.license ?? '').toUpperCase()} ${String(r.license_version ?? '')}`.trim(),
       width: typeof r.width === 'number' ? r.width : 800,
       height: typeof r.height === 'number' ? r.height : 600,
     });
@@ -511,9 +572,7 @@ export function buildPhotoAlbumDeck(
   return deck;
 }
 
-export function makePicturePlaceholder(
-  deck: Pick<SlideDeck, 'widthIn' | 'heightIn'>,
-): SlideShape {
+export function makePicturePlaceholder(deck: Pick<SlideDeck, 'widthIn' | 'heightIn'>): SlideShape {
   return makeSlideShape({
     kind: 'image',
     name: 'Picture placeholder',

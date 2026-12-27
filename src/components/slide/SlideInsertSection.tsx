@@ -13,8 +13,8 @@ import {
   ONLINE_PICTURE_PROVIDERS,
   type PhotoAlbumImage,
   replacePicture,
-  searchStockImages,
   STOCK_CATEGORIES,
+  searchStockImages,
   TABLE_GRID_COLS,
   TABLE_GRID_ROWS,
 } from '@/lib/slide-insert';
@@ -413,7 +413,9 @@ export function SlideInsertSection(props: SlideInsertSectionProps) {
             type="button"
             title={`${img.title} (${img.category})`}
             onClick={() =>
-              props.onInsertShape(makePictureShape(img.dataUrl, img.title, { w: 800, h: 500 }, deck))
+              props.onInsertShape(
+                makePictureShape(img.dataUrl, img.title, { w: 800, h: 500 }, deck),
+              )
             }
           >
             <img src={img.dataUrl} alt={img.title} className="w-full rounded border" />

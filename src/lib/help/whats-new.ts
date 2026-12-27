@@ -724,4 +724,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Slide Editing: Find/Replace with highlighting, undo history, Repeat, AutoCorrect and AutoFormat as you type',
     surface: 'Slide panel',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
+    surface: 'Slide panel',
+  },
 ];

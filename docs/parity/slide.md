@@ -172,18 +172,18 @@
 
 ### 3.1 Slides / Tables / Images
 
-- [ ] New Slide (Insert tab entry, same as Home)
-- [ ] Table: insert via grid picker (rows × columns preview) (slice 2: insert table + TSV cell edit, pptx round-trip)
-- [ ] Table: Insert Table dialog (exact rows/columns)
-- [ ] Table: Draw Table (freeform grid drawing, eraser)
-- [ ] Table: Excel spreadsheet embed (insert/edit embedded workbook)
-- [ ] Pictures: from device (all common image formats, multi-select)
-- [ ] Pictures: stock images library (search, categories, licence-safe)
-- [ ] Pictures: online pictures search (Bing, Creative Commons filter)
-- [ ] Pictures: icons-as-pictures / insert from cloud (OneDrive/SharePoint)
-- [ ] Screenshot: full window gallery, screen clipping region capture
-- [ ] Photo album: create from images (layout, frame shape, captions, order, rotate, contrast/brightness, B&W)
-- [ ] Image placeholder insert + replace picture keeping crop/format
+- [x] New Slide (Insert tab entry, same as Home) (slice 10, Insert section New Slide)
+- [x] Table: insert via grid picker (rows × columns preview) (slice 10, 10×8 hover grid picker, slide-insert unit + slide-smoke)
+- [x] Table: Insert Table dialog (exact rows/columns) (slice 10, exact rows/columns inputs)
+- [x] Table: Draw Table (freeform grid drawing, eraser) (slice 10, drag border + divider clicks + eraser, unequal geometry PPTX round-trip)
+- [x] Table: Excel spreadsheet embed (insert/edit embedded workbook) (slice 10, embedded sheet with formula evaluation; PPTX writes computed table, OLE container open)
+- [x] Pictures: from device (all common image formats, multi-select) (slice 10, multi-select, aspect fit + cascade)
+- [x] Pictures: stock images library (search, categories, licence-safe) (slice 10, built-in generated licence-safe catalogue, search + categories)
+- [x] Pictures: online pictures search (Bing, Creative Commons filter) (slice 10, Openverse Creative Commons server search; Bing needs-key stated in-app)
+- [ ] Pictures: icons-as-pictures / insert from cloud (OneDrive/SharePoint) (slice 10: built-in icon catalogue inserts as pictures; cloud needs a Microsoft account connection, stated in-app)
+- [x] Screenshot: full window gallery, screen clipping region capture (slice 10, display-media capture + drag-region clipping; OS picker chooses window)
+- [x] Photo album: create from images (layout, frame shape, captions, order, rotate, contrast/brightness, B&W) (slice 10, 1/2/4 per slide, frame, captions, reorder, rotate, corrections)
+- [x] Image placeholder insert + replace picture keeping crop/format (slice 10, placeholder + replace keeps geometry/crop/frame, PPTX srcRect round-trip)
 
 ### 3.2 Illustrations: Shapes, Icons, SmartArt, Charts
 

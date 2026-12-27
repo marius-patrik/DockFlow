@@ -35,13 +35,10 @@ import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { pasteModeLabel, SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
 import {
   loadEditingPrefs,
-  saveEditingPrefs,
   type SlideEditingPrefs,
+  saveEditingPrefs,
 } from '@/components/slide/SlideEditingSection';
-import {
-  type DrawTableState,
-  IDLE_DRAW_TABLE,
-} from '@/components/slide/SlideInsertSection';
+import { type DrawTableState, IDLE_DRAW_TABLE } from '@/components/slide/SlideInsertSection';
 import { SlideInspector } from '@/components/slide/SlideInspector';
 import { SlideShapeView } from '@/components/slide/SlideShapeView';
 import { toast } from '@/components/ui/toast';
@@ -69,14 +66,14 @@ import {
   autoFormatLine,
   autoFormatText,
   detectHyperlink,
+  type SlideTextMatch,
   selectAllShapeIds,
   selectObjectIds,
   smartPasteSpacing,
-  type SlideTextMatch,
 } from '@/lib/slide-editing';
 import { shouldOfferRecovery } from '@/lib/slide-file';
-import { drawnTableShape, eraseNearestDivider } from '@/lib/slide-insert';
 import { stepFontSize } from '@/lib/slide-font';
+import { drawnTableShape, eraseNearestDivider } from '@/lib/slide-insert';
 import {
   applyLayoutToSlide,
   applyThemeToDeck,
@@ -1414,8 +1411,14 @@ export function SlidePanel() {
               if (drawTable.eraser) {
                 setDrawTable(
                   nearestCol < nearestRow
-                    ? { ...drawTable, colDividers: eraseNearestDivider(drawTable.colDividers, relX) }
-                    : { ...drawTable, rowDividers: eraseNearestDivider(drawTable.rowDividers, relY) },
+                    ? {
+                        ...drawTable,
+                        colDividers: eraseNearestDivider(drawTable.colDividers, relX),
+                      }
+                    : {
+                        ...drawTable,
+                        rowDividers: eraseNearestDivider(drawTable.rowDividers, relY),
+                      },
                 );
               } else if (nearestCol < nearestRow) {
                 setDrawTable({ ...drawTable, colDividers: [...drawTable.colDividers, relX] });

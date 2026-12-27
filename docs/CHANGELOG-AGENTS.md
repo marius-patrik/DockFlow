@@ -4137,3 +4137,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   selection; `presentations.findText`/`replaceText`/`autoCorrect`/
   `editingCatalogue` auto-MCP. 9 parity boxes flipped (86/510).
   Unit slide-editing 10/10, slide-smoke ok.
+- 2026-12-27: Slide slice 10 Insert §3.1 (plan `docs/plans/slide-insert.md`):
+  New Slide entry, table grid picker + dialog, Draw Table (drag border,
+  divider clicks, eraser, unequal col/row geometry in model + PPTX),
+  embedded spreadsheet with formula evaluation (PPTX computed table,
+  OLE open), pictures multi-select aspect-fit, built-in licence-safe
+  stock catalogue, Openverse CC online search (Bing needs-key stated),
+  icons-as-pictures (cloud open), screenshot + screen clipping, photo
+  album builder, picture placeholder + replace keeping crop/format
+  (crop/filters/frame in model, canvas + PPTX srcRect round-trip);
+  `presentations.insertCatalogue`/`insertTable`/`insertPicture`/
+  `photoAlbum`/`onlinePictures` auto-MCP. 11 parity boxes flipped
+  (97 checked / 499 open). Unit slide-insert 9/9, slide-smoke ok.

@@ -26,6 +26,16 @@ import {
 import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
 import { changeCase, clearFormatting, missingFonts, stepFontSize } from '../src/lib/slide-font';
 import {
+  buildPhotoAlbumDeck,
+  drawnTableShape,
+  evaluateSheetCells,
+  makeEmbeddedSheetShape,
+  makeInsertTable,
+  makePicturePlaceholder,
+  replacePicture,
+  searchStockImages,
+} from '../src/lib/slide-insert';
+import {
   applyLayoutToSlide,
   applyThemeToDeck,
   createSlideFromLayout,
@@ -44,16 +54,6 @@ import {
   slideStatistics,
   visibleSlideIndexes,
 } from '../src/lib/slide-operations';
-import {
-  buildPhotoAlbumDeck,
-  drawnTableShape,
-  evaluateSheetCells,
-  makeEmbeddedSheetShape,
-  makeInsertTable,
-  makePicturePlaceholder,
-  replacePicture,
-  searchStockImages,
-} from '../src/lib/slide-insert';
 import { formatListNumber, paragraphLines } from '../src/lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '../src/lib/slide-templates';
 import { exportDeckToPdf } from '../src/server/slide-pdf';
@@ -501,7 +501,16 @@ const placeholder = { ...makePicturePlaceholder(pitch), cropLeftPct: 25 };
 const replacedPic = replacePicture(placeholder, searchStockImages('ocean')[0].dataUrl, 'Ocean');
 assert(replacedPic.cropLeftPct === 25 && !replacedPic.picturePlaceholder, 'replace keeps crop');
 const album = buildPhotoAlbumDeck(
-  [{ dataUrl: replacedPic.imageDataUrl ?? '', caption: 'Ocean', rotation: 0, brightness: 0, contrast: 0, grayscale: false }],
+  [
+    {
+      dataUrl: replacedPic.imageDataUrl ?? '',
+      caption: 'Ocean',
+      rotation: 0,
+      brightness: 0,
+      contrast: 0,
+      grayscale: false,
+    },
+  ],
   { title: 'Album', perSlide: 1, frameShape: 'rounded', captions: true },
 );
 assert(album.slides.length === 2, 'photo album slides');

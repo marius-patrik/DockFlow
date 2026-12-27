@@ -22,6 +22,13 @@ import {
   ungroupShapes,
 } from '../lib/slide-drawing';
 import {
+  autoCorrectText,
+  DEFAULT_AUTOCORRECT,
+  EDITING_CATALOGUE,
+  findSlideText,
+  replaceSlideMatches,
+} from '../lib/slide-editing';
+import {
   cleanSlideDeck,
   inspectSlideDeck,
   slideDeckInfo,
@@ -37,13 +44,6 @@ import {
   stepFontSize,
 } from '../lib/slide-font';
 import {
-  autoCorrectText,
-  DEFAULT_AUTOCORRECT,
-  EDITING_CATALOGUE,
-  findSlideText,
-  replaceSlideMatches,
-} from '../lib/slide-editing';
-import {
   buildPhotoAlbumDeck,
   drawnTableShape,
   evaluateSheetCells,
@@ -56,8 +56,8 @@ import {
   ONLINE_PICTURE_PROVIDERS,
   parseOnlinePictureResults,
   replacePicture,
-  searchStockImages,
   STOCK_CATEGORIES,
+  searchStockImages,
   TABLE_GRID_COLS,
   TABLE_GRID_ROWS,
 } from '../lib/slide-insert';
@@ -72,8 +72,8 @@ import {
 } from '../lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '../lib/slide-templates';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
-import { fetchUpstream } from './fetch-upstream';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
+import { fetchUpstream } from './fetch-upstream';
 import { protectedProcedure, requireDb, t } from './procedure';
 import { exportDeckToPdf } from './slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from './slide-pptx';
@@ -819,7 +819,10 @@ export const presentationsRouter = t.router({
   insertCatalogue: protectedProcedure
     .input(
       z
-        .object({ query: z.string().max(200).default(''), category: z.string().max(50).default('All') })
+        .object({
+          query: z.string().max(200).default(''),
+          category: z.string().max(50).default('All'),
+        })
         .default({ query: '', category: 'All' }),
     )
     .query(({ input }) => ({

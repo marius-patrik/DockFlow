@@ -12,8 +12,8 @@ import {
   makePicturePlaceholder,
   parseOnlinePictureResults,
   replacePicture,
-  searchStockImages,
   STOCK_IMAGES,
+  searchStockImages,
 } from '../../src/lib/slide-insert';
 import { blankDeck } from '../../src/lib/slide-model';
 
@@ -140,11 +140,13 @@ describe('photo album', () => {
     expect(first[0].imageGrayscale).toBe(true);
     expect(first[0].rotation).toBe(90);
     expect(album.slides[1].shapes.some((s) => s.text === 'One')).toBe(true);
-    expect(buildPhotoAlbumDeck([], {
-      title: '',
-      perSlide: 1,
-      frameShape: 'rect',
-      captions: false,
-    }).slides).toHaveLength(1);
+    expect(
+      buildPhotoAlbumDeck([], {
+        title: '',
+        perSlide: 1,
+        frameShape: 'rect',
+        captions: false,
+      }).slides,
+    ).toHaveLength(1);
   });
 });

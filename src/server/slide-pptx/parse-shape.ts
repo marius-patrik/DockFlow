@@ -132,7 +132,10 @@ export function parseShape(
     if (dataUrl) {
       const srcRect = xml.match(/<a:srcRect([^>]*)\/>/)?.[1] ?? '';
       const pct = (attr: string) =>
-        Math.min(90, Math.max(0, Number(srcRect.match(new RegExp(`${attr}="(-?\\d+)"`))?.[1] ?? 0) / 1000));
+        Math.min(
+          90,
+          Math.max(0, Number(srcRect.match(new RegExp(`${attr}="(-?\\d+)"`))?.[1] ?? 0) / 1000),
+        );
       return {
         ...shape,
         kind: 'image',

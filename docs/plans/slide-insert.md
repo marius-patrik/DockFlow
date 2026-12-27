@@ -1,7 +1,7 @@
 # Slide slice 10 — Insert: Slides / Tables / Images (§3.1)
 
-Status: building (2026-12-27), stacked on slice 9.
-Parity 86 checked / 510 open before. No new dependencies, no profile
+Status: built (2026-12-27), merge-pending stacked on slice 9.
+Parity 97 checked / 499 open. No new dependencies, no profile
 special cases.
 
 ## Scope

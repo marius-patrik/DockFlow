@@ -136,13 +136,16 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
             },
           })),
         );
-        s.addTable(rows as never, {
-          ...base,
-          colW: shape.table.colWidthsIn.length
-            ? shape.table.colWidthsIn
-            : shape.w / Math.max(1, shape.table.rows[0]?.length ?? 1),
-          ...(shape.table.rowHeightsIn.length ? { rowH: shape.table.rowHeightsIn } : {}),
-        } as never);
+        s.addTable(
+          rows as never,
+          {
+            ...base,
+            colW: shape.table.colWidthsIn.length
+              ? shape.table.colWidthsIn
+              : shape.w / Math.max(1, shape.table.rows[0]?.length ?? 1),
+            ...(shape.table.rowHeightsIn.length ? { rowH: shape.table.rowHeightsIn } : {}),
+          } as never,
+        );
       } else if (shape.kind === 'chart' && shape.chart) {
         const data = shape.chart.series.map((series) => ({
           name: series.name,
