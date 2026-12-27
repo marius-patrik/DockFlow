@@ -275,7 +275,11 @@ export function VideoLibrarySidebar({
       {displaySection}
       {audioSection}
       {subtitlesSection}
-      <VideoNetworkSection onPlayUrl={onPlayUrl} onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
+      <VideoNetworkSection
+        currentPath={currentPath}
+        onPlayUrl={onPlayUrl}
+        onPlayPath={(itemPath) => onPlay(itemPath, 0)}
+      />
       <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
       <VideoConvertSection currentPath={currentPath} />
       <VideoMoreSection

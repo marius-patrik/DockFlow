@@ -1,10 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Download, Globe, Play, Radio, Square } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { useTRPC } from '@/lib/trpc';
+import {
+  DEFAULT_CACHE,
+  DEFAULT_RECONNECT,
+  normalizeCacheSettings,
+  normalizeReconnectPolicy,
+  selectQualityVariant,
+} from '@/lib/video-streaming';
 
 /**
  * Video slice 5 network section: probe any stream/feed URL (HLS/DASH
@@ -13,9 +20,11 @@ import { useTRPC } from '@/lib/trpc';
  * routing itself lives in the panel's openNetworkUrl.
  */
 export function VideoNetworkSection({
+  currentPath,
   onPlayUrl,
   onPlayPath,
 }: {
+  currentPath: string;
   onPlayUrl: (url: string) => void;
   onPlayPath: (path: string) => void;
 }) {
@@ -44,6 +53,77 @@ export function VideoNetworkSection({
     }),
   );
   const result = probe.data;
+  // Slice 15: advanced-open options + cache/reconnect settings.
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [referrer, setReferrer] = useState('');
+  const [cookie, setCookie] = useState('');
+  const [userAgent, setUserAgent] = useState('');
+  const [proxyUrl, setProxyUrl] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [cache, setCache] = useState(DEFAULT_CACHE);
+  const [reconnect, setReconnect] = useState(DEFAULT_RECONNECT);
+  const [qualityCap, setQualityCap] = useState<number | null>(null);
+  const [sapText, setSapText] = useState('');
+  const [upnpUrl, setUpnpUrl] = useState('');
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('dockflow.video.streamingSettings');
+      if (raw) {
+        const parsed = JSON.parse(raw) as { cache?: unknown; reconnect?: unknown };
+        setCache(normalizeCacheSettings(parsed.cache as never));
+        setReconnect(normalizeReconnectPolicy(parsed.reconnect as never));
+      }
+    } catch {
+      // Junk settings fall back to stock defaults.
+    }
+  }, []);
+  const persistSettings = (nextCache: typeof cache, nextReconnect: typeof reconnect) => {
+    setCache(nextCache);
+    setReconnect(nextReconnect);
+    localStorage.setItem(
+      'dockflow.video.streamingSettings',
+      JSON.stringify({ cache: nextCache, reconnect: nextReconnect }),
+    );
+  };
+  const advancedHeaders = () => ({
+    ...(referrer ? { referer: referrer } : {}),
+    ...(cookie ? { cookie } : {}),
+    ...(userAgent ? { 'user-agent': userAgent } : {}),
+  });
+  const digestProbe = useMutation(
+    trpc.video.digestProbe.mutationOptions({
+      onSuccess: (data) =>
+        toast.add({
+          title: `HTTP ${data.status}${data.authUsed !== 'none' ? ` (${data.authUsed} auth)` : ''}${data.proxyApplied ? ' via proxy' : ''}`,
+        }),
+      onError: (error) => toast.add({ title: error.message }),
+    }),
+  );
+  const pageProbe = useMutation(
+    trpc.video.pageUrlProbe.mutationOptions({
+      onError: (error) => toast.add({ title: error.message }),
+    }),
+  );
+  const sap = useMutation(trpc.video.sapParse.mutationOptions());
+  const upnp = useMutation(
+    trpc.video.upnpBrowse.mutationOptions({
+      onError: (error) => toast.add({ title: error.message }),
+    }),
+  );
+  const frame = useMutation(
+    trpc.video.frameAnalysis.mutationOptions({
+      onError: (error) => toast.add({ title: error.message }),
+    }),
+  );
+  const quality = result?.hls
+    ? selectQualityVariant(result.hls.variants, {
+        mode: qualityCap ? 'cap' : 'auto',
+        maxHeight: qualityCap,
+        maxBandwidth: null,
+        exactUri: null,
+      })
+    : null;
 
   return (
     <section>
@@ -62,7 +142,7 @@ export function VideoNetworkSection({
           size="sm"
           variant="outline"
           disabled={!url.trim() || probe.isPending}
-          onClick={() => probe.mutate({ url: url.trim(), headers: {} })}
+          onClick={() => probe.mutate({ url: url.trim(), headers: advancedHeaders() })}
         >
           Probe
         </Button>
@@ -84,12 +164,44 @@ export function VideoNetworkSection({
               : ''}
           </p>
           {result.hls?.variants.map((variant) => (
-            <p key={variant.uri} className="tabular-nums">
+            <button
+              key={variant.uri}
+              type="button"
+              className="block w-full text-left tabular-nums hover:bg-accent"
+              title="Play this variant only (manual quality override)"
+              onClick={() => onPlayUrl(variant.uri)}
+            >
               {variant.height ? `${variant.height}p` : 'variant'}
               {variant.bandwidth ? ` · ${Math.round(variant.bandwidth / 1000)} kbps` : ''}
               {variant.codecs ? ` · ${variant.codecs}` : ''}
-            </p>
+              {quality?.chosen?.uri === variant.uri ? ' · capped pick' : ''}
+            </button>
           ))}
+          {result.hls && result.hls.variants.length > 1 ? (
+            <label className="mt-1 flex items-center gap-1">
+              Quality cap
+              <select
+                aria-label="Manual quality cap"
+                className="bg-transparent"
+                value={qualityCap ?? ''}
+                onChange={(event) =>
+                  setQualityCap(event.target.value ? Number(event.target.value) : null)
+                }
+              >
+                <option value="">Auto (ABR)</option>
+                {[360, 480, 720, 1080, 2160].map((height) => (
+                  <option key={height} value={height}>
+                    ≤{height}p
+                  </option>
+                ))}
+              </select>
+              {quality?.chosen ? (
+                <Button size="sm" variant="outline" onClick={() => onPlayUrl(quality.chosen!.uri)}>
+                  Play capped
+                </Button>
+              ) : null}
+            </label>
+          ) : null}
           {result.podcast ? (
             <div className="mt-1">
               <p className="font-medium text-foreground">{result.podcast.title}</p>
@@ -160,6 +272,261 @@ export function VideoNetworkSection({
           ))}
         </div>
       ) : null}
+
+      <div className="mt-2">
+        <button
+          type="button"
+          className="text-xs font-medium text-muted-foreground hover:text-foreground"
+          onClick={() => setAdvancedOpen((open) => !open)}
+        >
+          {advancedOpen ? '▾' : '▸'} Advanced open, cache & frame handling
+        </button>
+        {advancedOpen ? (
+          <div className="mt-1 flex flex-col gap-1 text-xs">
+            <Input
+              value={referrer}
+              onChange={(e) => setReferrer(e.target.value)}
+              placeholder="Referrer override"
+              aria-label="Referrer override"
+            />
+            <Input
+              value={cookie}
+              onChange={(e) => setCookie(e.target.value)}
+              placeholder="Cookie header (per-open, never stored)"
+              aria-label="Cookie header"
+            />
+            <Input
+              value={userAgent}
+              onChange={(e) => setUserAgent(e.target.value)}
+              placeholder="User-Agent override"
+              aria-label="User-Agent override"
+            />
+            <Input
+              value={proxyUrl}
+              onChange={(e) => setProxyUrl(e.target.value)}
+              placeholder="Proxy http:// or socks5:// (optional)"
+              aria-label="Proxy URL"
+            />
+            <div className="flex gap-1">
+              <Input
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Username (basic/digest)"
+                aria-label="Stream username"
+              />
+              <Input
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Password"
+                type="password"
+                aria-label="Stream password"
+              />
+            </div>
+            <div className="flex gap-1">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!url.trim() || digestProbe.isPending}
+                onClick={() =>
+                  digestProbe.mutate({
+                    url: url.trim(),
+                    headers: advancedHeaders(),
+                    referrer: referrer || undefined,
+                    cookie: cookie || undefined,
+                    userAgent: userAgent || undefined,
+                    proxyUrl: proxyUrl || undefined,
+                    username: username || undefined,
+                    password: password || undefined,
+                  })
+                }
+              >
+                Test auth/proxy
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!url.trim() || pageProbe.isPending}
+                onClick={() => pageProbe.mutate({ url: url.trim() })}
+              >
+                Page URL formats
+              </Button>
+            </div>
+            {pageProbe.data ? (
+              <div>
+                <p className="text-muted-foreground">
+                  {pageProbe.data.title ?? pageProbe.data.site} · {pageProbe.data.note}
+                </p>
+                {pageProbe.data.formats
+                  .filter((format) => format.height)
+                  .slice(-8)
+                  .map((format) => (
+                    <button
+                      key={format.formatId + format.url}
+                      type="button"
+                      className="block w-full truncate text-left hover:bg-accent"
+                      onClick={() => onPlayUrl(format.url)}
+                    >
+                      {format.height}p {format.ext ?? ''} {format.vcodec ?? ''}
+                      {format.acodec && format.acodec !== 'none' ? ' + audio' : ' (video only)'}
+                    </button>
+                  ))}
+              </div>
+            ) : null}
+            {(
+              [
+                ['liveMs', 'Live cache ms'],
+                ['fileMs', 'File cache ms'],
+                ['discMs', 'Disc cache ms'],
+                ['networkMs', 'Network cache ms'],
+              ] as const
+            ).map(([key, label]) => (
+              <label key={key} className="flex items-center gap-1">
+                <span className="w-28 shrink-0">{label}</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={10000}
+                  step={100}
+                  value={cache[key]}
+                  aria-label={label}
+                  onChange={(e) =>
+                    persistSettings(
+                      normalizeCacheSettings({ ...cache, [key]: Number(e.target.value) }),
+                      reconnect,
+                    )
+                  }
+                />
+                <span className="tabular-nums">{cache[key]}</span>
+              </label>
+            ))}
+            <label className="flex items-center gap-1">
+              <span className="w-28 shrink-0">Reconnect retries</span>
+              <input
+                type="range"
+                min={0}
+                max={20}
+                value={reconnect.maxRetries}
+                aria-label="Reconnect retries"
+                onChange={(e) =>
+                  persistSettings(
+                    cache,
+                    normalizeReconnectPolicy({ ...reconnect, maxRetries: Number(e.target.value) }),
+                  )
+                }
+              />
+              <span className="tabular-nums">{reconnect.maxRetries}</span>
+            </label>
+            <div className="flex gap-1">
+              <Input
+                value={upnpUrl}
+                onChange={(e) => setUpnpUrl(e.target.value)}
+                placeholder="UPnP device description URL"
+                aria-label="UPnP device description URL"
+              />
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!upnpUrl.trim() || upnp.isPending}
+                onClick={() => upnp.mutate({ descriptionUrl: upnpUrl.trim(), objectId: '0' })}
+              >
+                Browse DLNA
+              </Button>
+            </div>
+            {upnp.data ? (
+              <div>
+                <p className="text-muted-foreground">
+                  {upnp.data.device.friendlyName ?? 'UPnP device'}
+                  {upnp.data.note ? ` · ${upnp.data.note}` : ''}
+                </p>
+                {upnp.data.items.map((item) =>
+                  item.kind === 'container' ? (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="block w-full truncate text-left hover:bg-accent"
+                      onClick={() =>
+                        upnp.mutate({ descriptionUrl: upnpUrl.trim(), objectId: item.id })
+                      }
+                    >
+                      📁 {item.title}
+                      {item.childCount != null ? ` (${item.childCount})` : ''}
+                    </button>
+                  ) : item.resourceUrl ? (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className="block w-full truncate text-left hover:bg-accent"
+                      onClick={() => onPlayUrl(item.resourceUrl!)}
+                    >
+                      {item.title}
+                    </button>
+                  ) : (
+                    <p key={item.id} className="truncate">
+                      {item.title}
+                    </p>
+                  ),
+                )}
+              </div>
+            ) : null}
+            <textarea
+              value={sapText}
+              onChange={(e) => setSapText(e.target.value)}
+              placeholder="Paste a SAP/SDP announcement"
+              aria-label="SAP SDP announcement"
+              className="min-h-14 rounded border bg-transparent p-1"
+            />
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!sapText.trim() || sap.isPending}
+              onClick={() => sap.mutate({ text: sapText })}
+            >
+              Parse SAP sessions
+            </Button>
+            {(sap.data?.sessions ?? []).map((session) => (
+              <button
+                key={session.url + session.name}
+                type="button"
+                className="block w-full truncate text-left hover:bg-accent"
+                onClick={() => onPlayUrl(session.url)}
+              >
+                {session.name} · {session.url}
+                {session.codec ? ` · ${session.codec}` : ''}
+              </button>
+            ))}
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!currentPath || frame.isPending}
+              onClick={() =>
+                frame.mutate({
+                  path: currentPath,
+                  deinterlace: 'auto',
+                  fieldOrderOverride: 'auto',
+                  doubleRate: false,
+                  decimate: false,
+                  refreshHz: 60,
+                  driftMs: 0,
+                })
+              }
+            >
+              Analyse cadence of current file
+            </Button>
+            {frame.data ? (
+              <p className="text-muted-foreground">
+                {frame.data.analysis.recommendation} Decision: {frame.data.decision.mode} (
+                {frame.data.decision.reason}).
+                {frame.data.filters.length ? ` Filters: ${frame.data.filters.join(', ')}.` : ''}
+                {frame.data.refresh ? ` ${frame.data.refresh.verdict}` : ''}
+              </p>
+            ) : null}
+            <p className="text-muted-foreground">
+              Chromecast/AirPlay output is not available in the web shell; DLNA renderer push is
+              pending (browse + play works above).
+            </p>
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }
