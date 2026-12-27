@@ -44,7 +44,11 @@ const id = z.string().min(1).max(200);
 const num = z.number().finite();
 const paintInput = jsonObjectWithinBytes(1024 * 1024).optional();
 
-function paintOf(input: { paint?: unknown }, document: VectorDocument, nodeId?: string): GradientPaint {
+function paintOf(
+  input: { paint?: unknown },
+  document: VectorDocument,
+  nodeId?: string,
+): GradientPaint {
   if (input.paint) {
     const paint = normalizePaint(input.paint);
     if (paint.type === 'gradient') return paint;
@@ -98,7 +102,10 @@ export const illustratorGradientProcedures = {
         vector: z.object({ x1: num, y1: num, x2: num, y2: num }).optional(),
         from: z.object({ x: num, y: num }).optional(),
         to: z.object({ x: num, y: num }).optional(),
-        focal: z.object({ x: num.min(0).max(1), y: num.min(0).max(1) }).nullable().optional(),
+        focal: z
+          .object({ x: num.min(0).max(1), y: num.min(0).max(1) })
+          .nullable()
+          .optional(),
         gradientType: z.enum(['linear', 'radial', 'freeform', 'mesh']).optional(),
         angle: num.optional(),
         aspectRatio: num.min(0.05).max(10).optional(),
@@ -135,7 +142,8 @@ export const illustratorGradientProcedures = {
           paint = reverseGradient(paint);
           break;
         case 'set-vector':
-          if (!input.vector) throw new TRPCError({ code: 'BAD_REQUEST', message: 'vector is required' });
+          if (!input.vector)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'vector is required' });
           paint = setGradientVector(paint, input.vector);
           break;
         case 'drag':
@@ -178,7 +186,15 @@ export const illustratorGradientProcedures = {
         nodeId: id.optional(),
         itemId: id.optional(),
         paint: paintInput,
-        op: z.enum(['add-point', 'update-point', 'delete-point', 'add-line', 'delete-line', 'set-mode', 'set-spread']),
+        op: z.enum([
+          'add-point',
+          'update-point',
+          'delete-point',
+          'add-line',
+          'delete-line',
+          'set-mode',
+          'set-spread',
+        ]),
         pointId: id.optional(),
         lineId: id.optional(),
         point: z
@@ -214,18 +230,21 @@ export const illustratorGradientProcedures = {
           paint = addFreeformPoint(paint, input.point ?? {});
           break;
         case 'update-point':
-          if (!input.pointId) throw new TRPCError({ code: 'BAD_REQUEST', message: 'pointId is required' });
+          if (!input.pointId)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'pointId is required' });
           paint = updateFreeformPoint(paint, input.pointId, input.point ?? {});
           break;
         case 'delete-point':
-          if (!input.pointId) throw new TRPCError({ code: 'BAD_REQUEST', message: 'pointId is required' });
+          if (!input.pointId)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'pointId is required' });
           paint = deleteFreeformPoint(paint, input.pointId);
           break;
         case 'add-line':
           paint = addFreeformLine(paint, input.stops ?? []);
           break;
         case 'delete-line':
-          if (!input.lineId) throw new TRPCError({ code: 'BAD_REQUEST', message: 'lineId is required' });
+          if (!input.lineId)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'lineId is required' });
           paint = deleteFreeformLine(paint, input.lineId);
           break;
         case 'set-mode':
@@ -249,7 +268,16 @@ export const illustratorGradientProcedures = {
         nodeId: id.optional(),
         itemId: id.optional(),
         paint: paintInput,
-        op: z.enum(['create', 'update-point', 'add-row', 'add-col', 'delete-row', 'delete-col', 'expand', 'release']),
+        op: z.enum([
+          'create',
+          'update-point',
+          'add-row',
+          'add-col',
+          'delete-row',
+          'delete-col',
+          'expand',
+          'release',
+        ]),
         rows: z.number().int().min(1).max(32).optional(),
         cols: z.number().int().min(1).max(32).optional(),
         appearance: z.enum(['flat', 'to-center', 'to-edge']).optional(),
@@ -274,7 +302,8 @@ export const illustratorGradientProcedures = {
       const document = doc(input);
       let paint = paintOf(input, document, input.nodeId);
       if (input.op === 'expand') {
-        if (!input.nodeId) throw new TRPCError({ code: 'BAD_REQUEST', message: 'nodeId is required' });
+        if (!input.nodeId)
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'nodeId is required' });
         return { document: expandMesh(document, input.nodeId), paint };
       }
       switch (input.op) {
@@ -285,8 +314,13 @@ export const illustratorGradientProcedures = {
           });
           break;
         case 'update-point':
-          if (!input.pointId) throw new TRPCError({ code: 'BAD_REQUEST', message: 'pointId is required' });
-          paint = meshPointOp(paint, { kind: 'update', pointId: input.pointId, patch: input.point ?? {} });
+          if (!input.pointId)
+            throw new TRPCError({ code: 'BAD_REQUEST', message: 'pointId is required' });
+          paint = meshPointOp(paint, {
+            kind: 'update',
+            pointId: input.pointId,
+            patch: input.point ?? {},
+          });
           break;
         case 'add-row':
           paint = meshPointOp(paint, { kind: 'add-row' });
@@ -344,6 +378,9 @@ export const illustratorGradientProcedures = {
     .mutation(async ({ input }) => {
       const document = doc(input);
       const paint = paintOf(input, document);
-      return { document: applyGradientToSelection(document, input.nodeIds, paint, input.target), paint };
+      return {
+        document: applyGradientToSelection(document, input.nodeIds, paint, input.target),
+        paint,
+      };
     }),
 };

@@ -90,10 +90,20 @@ export function sampleGradientStops(
   return gradientColorToRgba(gradientStopColor(last, swatches), last.opacity);
 }
 const rgbaToHex = (c: Rgba01): string =>
-  `#${[c.r, c.g, c.b].map((v) => Math.round(clamp01(v) * 255).toString(16).padStart(2, '0')).join('')}`;
+  `#${[c.r, c.g, c.b]
+    .map((v) =>
+      Math.round(clamp01(v) * 255)
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 
 // --- Stop operations -------------------------------------------------------
-export function addGradientStop(paint: GradientPaint, offset: number, swatches: Swatch[] = []): GradientPaint {
+export function addGradientStop(
+  paint: GradientPaint,
+  offset: number,
+  swatches: Swatch[] = [],
+): GradientPaint {
   const at = clamp01(offset);
   const sampled = sampleGradientStops(paint.stops, at, swatches);
   const stops = [...paint.stops, { offset: at, color: rgbaToHex(sampled), opacity: sampled.a }]
@@ -105,7 +115,11 @@ export function removeGradientStop(paint: GradientPaint, index: number): Gradien
   if (paint.stops.length <= 2 || index < 0 || index >= paint.stops.length) return paint;
   return { ...paint, stops: paint.stops.filter((_, i) => i !== index) };
 }
-export function moveGradientStop(paint: GradientPaint, index: number, offset: number): GradientPaint {
+export function moveGradientStop(
+  paint: GradientPaint,
+  index: number,
+  offset: number,
+): GradientPaint {
   const stops = paint.stops.map((s, i) => (i === index ? { ...s, offset: clamp01(offset) } : s));
   stops.sort((a, b) => a.offset - b.offset);
   return { ...paint, stops };
@@ -152,8 +166,14 @@ export function gradientVector(
 ): { start: Vec; end: Vec } {
   if (paint.vector) {
     return {
-      start: { x: bounds.x + paint.vector.x1 * bounds.width, y: bounds.y + paint.vector.y1 * bounds.height },
-      end: { x: bounds.x + paint.vector.x2 * bounds.width, y: bounds.y + paint.vector.y2 * bounds.height },
+      start: {
+        x: bounds.x + paint.vector.x1 * bounds.width,
+        y: bounds.y + paint.vector.y1 * bounds.height,
+      },
+      end: {
+        x: bounds.x + paint.vector.x2 * bounds.width,
+        y: bounds.y + paint.vector.y2 * bounds.height,
+      },
     };
   }
   const rad = (paint.angle * Math.PI) / 180;
@@ -170,7 +190,8 @@ export function setGradientVector(
   paint: GradientPaint,
   vector: { x1: number; y1: number; x2: number; y2: number },
 ): GradientPaint {
-  const angle = ((Math.atan2(vector.y2 - vector.y1, vector.x2 - vector.x1) * 180) / Math.PI + 360) % 360;
+  const angle =
+    ((Math.atan2(vector.y2 - vector.y1, vector.x2 - vector.x1) * 180) / Math.PI + 360) % 360;
   return { ...paint, vector, angle };
 }
 /** Gradient tool (G) drag in document coordinates over object bounds. */
@@ -236,18 +257,38 @@ export function defaultFreeform(paint: GradientPaint): NonNullable<GradientPaint
     mode: 'points',
     spread: 50,
     points: [
-      { id: newId('ff'), x: 0.2, y: 0.5, color: a?.color ?? '#000000', opacity: a?.opacity ?? 1, swatchId: a?.swatchId },
-      { id: newId('ff'), x: 0.8, y: 0.5, color: b?.color ?? '#ffffff', opacity: b?.opacity ?? 1, swatchId: b?.swatchId },
+      {
+        id: newId('ff'),
+        x: 0.2,
+        y: 0.5,
+        color: a?.color ?? '#000000',
+        opacity: a?.opacity ?? 1,
+        swatchId: a?.swatchId,
+      },
+      {
+        id: newId('ff'),
+        x: 0.8,
+        y: 0.5,
+        color: b?.color ?? '#ffffff',
+        opacity: b?.opacity ?? 1,
+        swatchId: b?.swatchId,
+      },
     ],
     lines: [],
   };
 }
-const withFreeform = (paint: GradientPaint, freeform: NonNullable<GradientPaint['freeform']>): GradientPaint => ({
+const withFreeform = (
+  paint: GradientPaint,
+  freeform: NonNullable<GradientPaint['freeform']>,
+): GradientPaint => ({
   ...paint,
   gradientType: 'freeform',
   freeform,
 });
-export function addFreeformPoint(paint: GradientPaint, point: Partial<FreeformPoint>): GradientPaint {
+export function addFreeformPoint(
+  paint: GradientPaint,
+  point: Partial<FreeformPoint>,
+): GradientPaint {
   const ff = defaultFreeform(paint);
   return withFreeform(paint, {
     ...ff,
@@ -272,7 +313,13 @@ export function updateFreeformPoint(
   const ff = defaultFreeform(paint);
   const apply = (p: FreeformPoint): FreeformPoint =>
     p.id === pointId
-      ? { ...p, ...patch, x: clamp01(patch.x ?? p.x), y: clamp01(patch.y ?? p.y), opacity: clamp01(patch.opacity ?? p.opacity) }
+      ? {
+          ...p,
+          ...patch,
+          x: clamp01(patch.x ?? p.x),
+          y: clamp01(patch.y ?? p.y),
+          opacity: clamp01(patch.opacity ?? p.opacity),
+        }
       : p;
   return withFreeform(paint, {
     ...ff,
@@ -290,7 +337,10 @@ export function deleteFreeformPoint(paint: GradientPaint, pointId: string): Grad
       .filter((line) => line.stops.length >= 2),
   });
 }
-export function addFreeformLine(paint: GradientPaint, stops: Partial<FreeformPoint>[]): GradientPaint {
+export function addFreeformLine(
+  paint: GradientPaint,
+  stops: Partial<FreeformPoint>[],
+): GradientPaint {
   const ff = defaultFreeform(paint);
   const lineStops = stops.map((s, i) => ({
     id: s.id ?? newId('ff'),
@@ -311,7 +361,12 @@ export function deleteFreeformLine(paint: GradientPaint, lineId: string): Gradie
   const ff = defaultFreeform(paint);
   return withFreeform(paint, { ...ff, lines: ff.lines.filter((l) => l.id !== lineId) });
 }
-function segmentDistance(u: number, v: number, a: FreeformPoint, b: FreeformPoint): { d: number; t: number } {
+function segmentDistance(
+  u: number,
+  v: number,
+  a: FreeformPoint,
+  b: FreeformPoint,
+): { d: number; t: number } {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const len2 = dx * dx + dy * dy || 1e-9;
@@ -319,7 +374,12 @@ function segmentDistance(u: number, v: number, a: FreeformPoint, b: FreeformPoin
   return { d: Math.hypot(u - (a.x + dx * t), v - (a.y + dy * t)), t };
 }
 /** Inverse-distance freeform sampling; spread 1..100 sharpens falloff. */
-export function sampleFreeform(paint: GradientPaint, u: number, v: number, swatches: Swatch[]): Rgba01 {
+export function sampleFreeform(
+  paint: GradientPaint,
+  u: number,
+  v: number,
+  swatches: Swatch[],
+): Rgba01 {
   const ff = defaultFreeform(paint);
   const power = 1 + (ff.spread / 100) * 5;
   const sources: { color: Rgba01; d: number }[] = [];
@@ -345,10 +405,18 @@ export function sampleFreeform(paint: GradientPaint, u: number, v: number, swatc
     for (const p of ff.points) push(p, Math.hypot(u - p.x, v - p.y));
   }
   if (sources.length === 0) return sampleGradientStops(paint.stops, u, swatches);
-  let r = 0, g = 0, b = 0, a = 0, total = 0;
+  let r = 0,
+    g = 0,
+    b = 0,
+    a = 0,
+    total = 0;
   for (const s of sources) {
     const w = 1 / (s.d ** power + 1e-6);
-    r += s.color.r * w; g += s.color.g * w; b += s.color.b * w; a += s.color.a * w; total += w;
+    r += s.color.r * w;
+    g += s.color.g * w;
+    b += s.color.b * w;
+    a += s.color.a * w;
+    total += w;
   }
   return { r: r / total, g: g / total, b: b / total, a: a / total };
 }
@@ -375,7 +443,10 @@ export function createGradientMesh(
       if (options.appearance === 'to-edge') f = 1 - centre;
       const sampled = sampleGradientStops(paint.stops, f, []);
       const highlight = (options.highlight ?? 0) / 100;
-      const lit = highlight > 0 ? mix(sampled, { r: 1, g: 1, b: 1, a: sampled.a }, centre * highlight) : sampled;
+      const lit =
+        highlight > 0
+          ? mix(sampled, { r: 1, g: 1, b: 1, a: sampled.a }, centre * highlight)
+          : sampled;
       points.push({
         id: newId('mesh'),
         x: u,
@@ -408,7 +479,13 @@ export function meshPointOp(
         ...mesh,
         points: mesh.points.map((p) =>
           p.id === op.pointId
-            ? { ...p, ...op.patch, x: clamp01(op.patch.x ?? p.x), y: clamp01(op.patch.y ?? p.y), opacity: clamp01(op.patch.opacity ?? p.opacity) }
+            ? {
+                ...p,
+                ...op.patch,
+                x: clamp01(op.patch.x ?? p.x),
+                y: clamp01(op.patch.y ?? p.y),
+                opacity: clamp01(op.patch.opacity ?? p.opacity),
+              }
             : p,
         ),
       },
@@ -424,7 +501,13 @@ export function meshPointOp(
         const u = col / newCols;
         const v = row / newRows;
         const sampled = sampleMesh(paint, u, v, []);
-        points.push({ id: newId('mesh'), x: u, y: v, color: rgbaToHex(sampled), opacity: sampled.a });
+        points.push({
+          id: newId('mesh'),
+          x: u,
+          y: v,
+          color: rgbaToHex(sampled),
+          opacity: sampled.a,
+        });
       }
     }
     void at;
@@ -463,13 +546,19 @@ export function sampleMesh(paint: GradientPaint, u: number, v: number, swatches:
   if (bx > 0) fu = clamp01(fu + Math.sin(fu * Math.PI) * bx * 0.5);
   if (by > 0) fv = clamp01(fv + Math.sin(fv * Math.PI) * by * 0.5);
   const c = (p: MeshPoint) => gradientColorToRgba(gradientStopColor(p, swatches), p.opacity);
-  return mix(mix(c(at(row, col)), c(at(row, col + 1)), fu), mix(c(at(row + 1, col)), c(at(row + 1, col + 1)), fu), fv);
+  return mix(
+    mix(c(at(row, col)), c(at(row, col + 1)), fu),
+    mix(c(at(row + 1, col)), c(at(row + 1, col + 1)), fu),
+    fv,
+  );
 }
 /** Expand a mesh-painted node into filled cell paths (parity §8). */
 export function expandMesh(doc: VectorDocument, nodeId: string): VectorDocument {
   const node = doc.nodes.find((n) => n.id === nodeId);
   if (!node) return doc;
-  const item = node.appearance.items.find((i) => i.paint.type === 'gradient' && i.paint.gradientType === 'mesh');
+  const item = node.appearance.items.find(
+    (i) => i.paint.type === 'gradient' && i.paint.gradientType === 'mesh',
+  );
   if (!item || item.paint.type !== 'gradient' || !item.paint.mesh) return doc;
   const paint = item.paint;
   const bounds = nodeBounds(node);
@@ -546,12 +635,13 @@ export function sampleGradientAt(
   } else if (paint.gradientType === 'mesh') {
     sampled = sampleMesh(paint, clamp01(u), clamp01(v), swatches);
   } else if (paint.gradientType === 'radial') {
-    const centre = paint.vector
-      ? { x: paint.vector.x1, y: paint.vector.y1 }
-      : { x: 0.5, y: 0.5 };
+    const centre = paint.vector ? { x: paint.vector.x1, y: paint.vector.y1 } : { x: 0.5, y: 0.5 };
     const focal = paint.focal ?? centre;
     const radius = paint.vector
-      ? Math.max(0.01, Math.hypot(paint.vector.x2 - paint.vector.x1, paint.vector.y2 - paint.vector.y1))
+      ? Math.max(
+          0.01,
+          Math.hypot(paint.vector.x2 - paint.vector.x1, paint.vector.y2 - paint.vector.y1),
+        )
       : 0.5;
     const aspect = paint.aspectRatio || 1;
     const d = Math.hypot((u - focal.x) / radius, ((v - focal.y) / radius) * aspect);

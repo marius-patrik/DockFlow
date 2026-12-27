@@ -2,7 +2,12 @@ import { omitUndefined } from '../omit-undefined';
 import { paintBaseColor } from './appearance';
 import { expandStrokeItem } from './brushes';
 import { evaluateDocument } from './evaluate';
-import { gradientStopColor, gradientVector, sampleGradientAt, sampleGradientStops } from './gradients';
+import {
+  gradientStopColor,
+  gradientVector,
+  sampleGradientAt,
+  sampleGradientStops,
+} from './gradients';
 import {
   type Anchor,
   type Appearance,
@@ -13,8 +18,8 @@ import {
   fillItem,
   newId,
   nodeBounds,
-  normalizePaint,
   nodeSubpaths,
+  normalizePaint,
   type Paint,
   round,
   type StrokeStyle,
@@ -44,7 +49,11 @@ const num = (v: string | undefined, fallback = 0) => {
 function attrs(tag: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const m of tag.matchAll(/([\w:-]+)\s*=\s*"([^"]*)"|([\w:-]+)\s*=\s*'([^']*)'/g)) {
-    out[m[1] ?? m[3]] = m[2] ?? m[4];
+    out[m[1] ?? m[3]] = (m[2] ?? m[4])
+      .replace(/&quot;/g, '"')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&');
   }
   return out;
 }
@@ -606,7 +615,13 @@ export function exportSvg(doc: VectorDocument, options: ExportSvgOptions = {}): 
         if (next && stop.midpoint !== undefined && Math.abs(stop.midpoint - 0.5) > 0.001) {
           const midT = stop.offset + (next.offset - stop.offset) * stop.midpoint;
           const sampled = sampleGradientStops(paint.stops, midT, doc.swatches);
-          const hex = `#${[sampled.r, sampled.g, sampled.b].map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')}`;
+          const hex = `#${[sampled.r, sampled.g, sampled.b]
+            .map((v) =>
+              Math.round(Math.min(1, Math.max(0, v)) * 255)
+                .toString(16)
+                .padStart(2, '0'),
+            )
+            .join('')}`;
           withMid.push({ offset: midT, color: hex, opacity: sampled.a });
         }
       });
@@ -627,7 +642,13 @@ export function exportSvg(doc: VectorDocument, options: ExportSvgOptions = {}): 
           for (let col = 0; col < cells; col++) {
             const pt = { x: bounds.x + (col + 0.5) * cw, y: bounds.y + (row + 0.5) * ch };
             const c = sampleGradientAt(paint, pt, bounds, doc.swatches);
-            const hex = `#${[c.r, c.g, c.b].map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')}`;
+            const hex = `#${[c.r, c.g, c.b]
+              .map((v) =>
+                Math.round(Math.min(1, Math.max(0, v)) * 255)
+                  .toString(16)
+                  .padStart(2, '0'),
+              )
+              .join('')}`;
             rects += `<rect x="${round(col * cw)}" y="${round(row * ch)}" width="${round(cw + 0.5)}" height="${round(ch + 0.5)}" fill="${hex}" fill-opacity="${round(c.a)}"/>`;
           }
         }

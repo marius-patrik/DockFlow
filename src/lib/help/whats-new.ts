@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector gradients go deep: draggable stops with midpoint diamonds, on-canvas annotator with the Gradient tool (G), radial focal point, freeform point/line gradients with spread, gradient mesh with the Mesh tool (U) and expand/release, stroke gradients within/along/across, dither, and global/spot stops with tint',
+    surface: 'Vector → Appearance / Gradient',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Global search, notifications and GitHub account settings in Repository now follow the app language (English, Czech, Slovak), including syntax help, notification grouping and SSH/GPG keys',
     surface: 'Repository',
   },

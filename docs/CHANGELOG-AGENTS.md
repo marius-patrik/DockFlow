@@ -3940,3 +3940,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   states section; 6 new `image.*` auto-MCP, 329 image tools).
   Verified unit tests 9/9 new, verification probes 23/23, smoke
   slice-24 checks. Compound parity boxes stay unchecked (602 open).
+- 2026-12-27: Vector parity slice 22 gradients depth (§8 complete):
+  stop add/remove/drag + midpoint diamonds, annotator vector/focal,
+  Gradient tool (G), freeform points/lines + spread, gradient mesh
+  (rows/cols/appearance/highlight, Mesh tool (U), expand/release),
+  stroke within/along/across, deterministic dither, global/spot
+  stops + tint; pure `src/lib/illustrator/gradients.ts`, sampling in
+  `paintColorAt` (WebGPU/canvas/SVG agree, SVG exact round-trip via
+  `data-dockflow-gradient`), Gradient editor panel, 5 new
+  `illustrator.*` auto-MCP procedures. Verified unit tests 12/12 new
+  (38/38 combined), illustrator smoke all ok incl. slice-22 checks.
+  Parity 361 → 372/714 checked.

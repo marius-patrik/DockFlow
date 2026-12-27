@@ -1,7 +1,7 @@
 import { parseCssColor } from '../color/parse-css-color';
 import { rgbaToHex } from '../color/rgba-to-hex';
 import { grayscaleHex, invertHex, saturateHex, tintHex } from './colour';
-import { sampleGradientAt, sampleGradientStops, type GradientSampleContext } from './gradients';
+import { type GradientSampleContext, sampleGradientAt, sampleGradientStops } from './gradients';
 import {
   type Appearance,
   type AppearanceItem,

@@ -112,16 +112,50 @@ export function GradientEditor({
           <option value="mesh">Mesh</option>
         </select>
         {paint.gradientType === 'linear' && (
-          <Num label="Angle" value={paint.angle} min={-360} max={360} onChange={(angle) => onChange({ ...paint, angle })} />
+          <Num
+            label="Angle"
+            value={paint.angle}
+            min={-360}
+            max={360}
+            onChange={(angle) => onChange({ ...paint, angle })}
+          />
         )}
         {paint.gradientType === 'radial' && (
           <>
-            <Num label="Aspect" value={paint.aspectRatio} min={0.1} max={4} step={0.1} onChange={(aspectRatio) => onChange({ ...paint, aspectRatio })} />
-            <Num label="Focal X %" value={(paint.focal?.x ?? 0.5) * 100} min={0} max={100} onChange={(x) => onChange({ ...paint, focal: { x: x / 100, y: paint.focal?.y ?? 0.5 } })} />
-            <Num label="Focal Y %" value={(paint.focal?.y ?? 0.5) * 100} min={0} max={100} onChange={(y) => onChange({ ...paint, focal: { x: paint.focal?.x ?? 0.5, y: y / 100 } })} />
+            <Num
+              label="Aspect"
+              value={paint.aspectRatio}
+              min={0.1}
+              max={4}
+              step={0.1}
+              onChange={(aspectRatio) => onChange({ ...paint, aspectRatio })}
+            />
+            <Num
+              label="Focal X %"
+              value={(paint.focal?.x ?? 0.5) * 100}
+              min={0}
+              max={100}
+              onChange={(x) =>
+                onChange({ ...paint, focal: { x: x / 100, y: paint.focal?.y ?? 0.5 } })
+              }
+            />
+            <Num
+              label="Focal Y %"
+              value={(paint.focal?.y ?? 0.5) * 100}
+              min={0}
+              max={100}
+              onChange={(y) =>
+                onChange({ ...paint, focal: { x: paint.focal?.x ?? 0.5, y: y / 100 } })
+              }
+            />
           </>
         )}
-        <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onChange(reverseGradient(paint))}>
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 text-xs"
+          onClick={() => onChange(reverseGradient(paint))}
+        >
           Reverse
         </Button>
         {/* biome-ignore lint/a11y/noLabelWithoutControl: label wraps checkbox */}
@@ -139,7 +173,9 @@ export function GradientEditor({
             className="h-7 rounded border bg-background px-1 text-xs"
             aria-label="Stroke gradient mode"
             value={paint.strokeMode ?? 'within'}
-            onChange={(e) => onChange({ ...paint, strokeMode: e.target.value as GradientPaint['strokeMode'] })}
+            onChange={(e) =>
+              onChange({ ...paint, strokeMode: e.target.value as GradientPaint['strokeMode'] })
+            }
           >
             <option value="within">Within stroke</option>
             <option value="along">Along stroke</option>
@@ -167,8 +203,10 @@ export function GradientEditor({
         }}
         onKeyDown={(event) => {
           if (!stop) return;
-          if (event.key === 'ArrowLeft') onChange(moveGradientStop(paint, selectedStop, stop.offset - 0.01));
-          if (event.key === 'ArrowRight') onChange(moveGradientStop(paint, selectedStop, stop.offset + 0.01));
+          if (event.key === 'ArrowLeft')
+            onChange(moveGradientStop(paint, selectedStop, stop.offset - 0.01));
+          if (event.key === 'ArrowRight')
+            onChange(moveGradientStop(paint, selectedStop, stop.offset + 0.01));
         }}
       >
         {sorted.map((s, index) => (
@@ -212,19 +250,43 @@ export function GradientEditor({
             label={`Stop ${selectedStop + 1} colour`}
             className="min-w-0 flex-1"
             inputClassName="hidden"
-            onChange={(color) => onChange(setGradientStop(paint, selectedStop, { color, swatchId: undefined }))}
+            onChange={(color) =>
+              onChange(setGradientStop(paint, selectedStop, { color, swatchId: undefined }))
+            }
           />
-          <Num label="Loc %" value={stop.offset * 100} min={0} max={100} onChange={(v) => onChange(moveGradientStop(paint, selectedStop, v / 100))} />
-          <Num label="α%" value={stop.opacity * 100} min={0} max={100} onChange={(v) => onChange(setGradientStop(paint, selectedStop, { opacity: v / 100 }))} />
+          <Num
+            label="Loc %"
+            value={stop.offset * 100}
+            min={0}
+            max={100}
+            onChange={(v) => onChange(moveGradientStop(paint, selectedStop, v / 100))}
+          />
+          <Num
+            label="α%"
+            value={stop.opacity * 100}
+            min={0}
+            max={100}
+            onChange={(v) => onChange(setGradientStop(paint, selectedStop, { opacity: v / 100 }))}
+          />
           {selectedStop < sorted.length - 1 && (
-            <Num label="Mid %" value={(stop.midpoint ?? 0.5) * 100} min={1} max={99} onChange={(v) => onChange(setGradientStop(paint, selectedStop, { midpoint: v / 100 }))} />
+            <Num
+              label="Mid %"
+              value={(stop.midpoint ?? 0.5) * 100}
+              min={1}
+              max={99}
+              onChange={(v) =>
+                onChange(setGradientStop(paint, selectedStop, { midpoint: v / 100 }))
+              }
+            />
           )}
           <select
             className="h-7 max-w-32 rounded border bg-background px-1 text-xs"
             aria-label="Stop swatch link"
             value={stop.swatchId ?? ''}
             onChange={(e) =>
-              onChange(setGradientStop(paint, selectedStop, { swatchId: e.target.value || undefined }))
+              onChange(
+                setGradientStop(paint, selectedStop, { swatchId: e.target.value || undefined }),
+              )
             }
           >
             <option value="">No swatch link</option>
@@ -238,7 +300,13 @@ export function GradientEditor({
               ))}
           </select>
           {stop.swatchId && (
-            <Num label="Tint %" value={stop.tint ?? 100} min={0} max={100} onChange={(tint) => onChange(setGradientStop(paint, selectedStop, { tint }))} />
+            <Num
+              label="Tint %"
+              value={stop.tint ?? 100}
+              min={0}
+              max={100}
+              onChange={(tint) => onChange(setGradientStop(paint, selectedStop, { tint }))}
+            />
           )}
           <Button
             size="sm"
@@ -259,13 +327,29 @@ export function GradientEditor({
               className="h-7 rounded border bg-background px-1 text-xs"
               aria-label="Freeform mode"
               value={ff.mode}
-              onChange={(e) => onChange({ ...paint, freeform: { ...ff, mode: e.target.value as 'points' | 'lines' } })}
+              onChange={(e) =>
+                onChange({
+                  ...paint,
+                  freeform: { ...ff, mode: e.target.value as 'points' | 'lines' },
+                })
+              }
             >
               <option value="points">Points</option>
               <option value="lines">Lines</option>
             </select>
-            <Num label="Spread" value={ff.spread} min={1} max={100} onChange={(spread) => onChange({ ...paint, freeform: { ...ff, spread } })} />
-            <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onChange(addFreeformPoint(paint, {}))}>
+            <Num
+              label="Spread"
+              value={ff.spread}
+              min={1}
+              max={100}
+              onChange={(spread) => onChange({ ...paint, freeform: { ...ff, spread } })}
+            />
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 text-xs"
+              onClick={() => onChange(addFreeformPoint(paint, {}))}
+            >
               Add point
             </Button>
             <Button
@@ -292,11 +376,31 @@ export function GradientEditor({
                 label="Freeform point colour"
                 className="min-w-0 flex-1"
                 inputClassName="hidden"
-                onChange={(color) => onChange(updateFreeformPoint(paint, point.id, { color, swatchId: undefined }))}
+                onChange={(color) =>
+                  onChange(updateFreeformPoint(paint, point.id, { color, swatchId: undefined }))
+                }
               />
-              <Num label="X %" value={point.x * 100} min={0} max={100} onChange={(v) => onChange(updateFreeformPoint(paint, point.id, { x: v / 100 }))} />
-              <Num label="Y %" value={point.y * 100} min={0} max={100} onChange={(v) => onChange(updateFreeformPoint(paint, point.id, { y: v / 100 }))} />
-              <Button size="sm" variant="ghost" className="h-7 px-1 text-xs" aria-label="Delete freeform point" onClick={() => onChange(deleteFreeformPoint(paint, point.id))}>
+              <Num
+                label="X %"
+                value={point.x * 100}
+                min={0}
+                max={100}
+                onChange={(v) => onChange(updateFreeformPoint(paint, point.id, { x: v / 100 }))}
+              />
+              <Num
+                label="Y %"
+                value={point.y * 100}
+                min={0}
+                max={100}
+                onChange={(v) => onChange(updateFreeformPoint(paint, point.id, { y: v / 100 }))}
+              />
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 px-1 text-xs"
+                aria-label="Delete freeform point"
+                onClick={() => onChange(deleteFreeformPoint(paint, point.id))}
+              >
                 −
               </Button>
             </div>
@@ -312,10 +416,18 @@ export function GradientEditor({
                   value={gradientStopColor(point, swatches)}
                   label="Freeform line stop colour"
                   inputClassName="hidden"
-                  onChange={(color) => onChange(updateFreeformPoint(paint, point.id, { color, swatchId: undefined }))}
+                  onChange={(color) =>
+                    onChange(updateFreeformPoint(paint, point.id, { color, swatchId: undefined }))
+                  }
                 />
               ))}
-              <Button size="sm" variant="ghost" className="h-7 px-1 text-xs" aria-label={`Delete line ${li + 1}`} onClick={() => onChange(deleteFreeformLine(paint, line.id))}>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-7 px-1 text-xs"
+                aria-label={`Delete line ${li + 1}`}
+                onClick={() => onChange(deleteFreeformLine(paint, line.id))}
+              >
                 −
               </Button>
             </div>
@@ -326,8 +438,20 @@ export function GradientEditor({
       {paint.gradientType === 'mesh' && paint.mesh && (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <Num label="Rows" value={paint.mesh.rows} min={1} max={32} onChange={(rows) => onChange(createGradientMesh(paint, rows, paint.mesh?.cols ?? 2))} />
-            <Num label="Cols" value={paint.mesh.cols} min={1} max={32} onChange={(cols) => onChange(createGradientMesh(paint, paint.mesh?.rows ?? 2, cols))} />
+            <Num
+              label="Rows"
+              value={paint.mesh.rows}
+              min={1}
+              max={32}
+              onChange={(rows) => onChange(createGradientMesh(paint, rows, paint.mesh?.cols ?? 2))}
+            />
+            <Num
+              label="Cols"
+              value={paint.mesh.cols}
+              min={1}
+              max={32}
+              onChange={(cols) => onChange(createGradientMesh(paint, paint.mesh?.rows ?? 2, cols))}
+            />
             <select
               className="h-7 rounded border bg-background px-1 text-xs"
               aria-label="Mesh appearance"
@@ -350,16 +474,35 @@ export function GradientEditor({
               min={0}
               max={100}
               onChange={(highlight) =>
-                onChange(createGradientMesh(paint, paint.mesh?.rows ?? 2, paint.mesh?.cols ?? 2, { highlight }))
+                onChange(
+                  createGradientMesh(paint, paint.mesh?.rows ?? 2, paint.mesh?.cols ?? 2, {
+                    highlight,
+                  }),
+                )
               }
             />
-            <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onChange(meshPointOp(paint, { kind: 'add-row' }))}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 text-xs"
+              onClick={() => onChange(meshPointOp(paint, { kind: 'add-row' }))}
+            >
               Add row
             </Button>
-            <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onChange(meshPointOp(paint, { kind: 'add-col' }))}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 text-xs"
+              onClick={() => onChange(meshPointOp(paint, { kind: 'add-col' }))}
+            >
               Add column
             </Button>
-            <Button size="sm" variant="outline" className="h-7 text-xs" onClick={() => onChange(releaseMesh(paint))}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7 text-xs"
+              onClick={() => onChange(releaseMesh(paint))}
+            >
               Release mesh
             </Button>
           </div>
@@ -374,7 +517,13 @@ export function GradientEditor({
                 label="Mesh point colour"
                 inputClassName="hidden"
                 onChange={(color) =>
-                  onChange(meshPointOp(paint, { kind: 'update', pointId: point.id, patch: { color, swatchId: undefined } }))
+                  onChange(
+                    meshPointOp(paint, {
+                      kind: 'update',
+                      pointId: point.id,
+                      patch: { color, swatchId: undefined },
+                    }),
+                  )
                 }
               />
             ))}

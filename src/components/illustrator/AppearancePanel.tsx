@@ -37,7 +37,6 @@ import {
   setGraphicStyleOptions,
 } from '@/lib/illustrator/appearance-stack';
 import { WIDTH_PROFILES } from '@/lib/illustrator/brushes';
-import { GradientEditor } from './GradientEditor';
 import {
   contrastRatio,
   type HarmonyRule,
@@ -59,6 +58,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@/lib/illustrator/model';
+import { GradientEditor } from './GradientEditor';
 
 const BLEND_MODES: BlendMode[] = [
   'normal',

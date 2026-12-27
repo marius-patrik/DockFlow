@@ -928,8 +928,12 @@ export class IllustratorRenderer {
       } else {
         const cx = bounds.x + (paint.vector ? paint.vector.x1 : 0.5) * bounds.width;
         const cy = bounds.y + (paint.vector ? paint.vector.y1 : 0.5) * bounds.height;
-        const fx = bounds.x + (paint.focal ? paint.focal.x : paint.vector ? paint.vector.x1 : 0.5) * bounds.width;
-        const fy = bounds.y + (paint.focal ? paint.focal.y : paint.vector ? paint.vector.y1 : 0.5) * bounds.height;
+        const fx =
+          bounds.x +
+          (paint.focal ? paint.focal.x : paint.vector ? paint.vector.x1 : 0.5) * bounds.width;
+        const fy =
+          bounds.y +
+          (paint.focal ? paint.focal.y : paint.vector ? paint.vector.y1 : 0.5) * bounds.height;
         gradient = ctx.createRadialGradient(
           fx,
           fy,
