@@ -8,7 +8,11 @@ import { z } from 'zod';
 import { applyReplacement } from '../lib/workspace-search/apply-replacement';
 import { applyReplacementOnLine } from '../lib/workspace-search/apply-replacement-on-line';
 import { parseGlobList } from '../lib/workspace-search/parse-glob-list';
-import type { WorkspaceSearchOptions } from '../lib/workspace-search/search-options';
+import { parseRipgrepSearchOutput } from '../lib/workspace-search/parse-ripgrep-search-output';
+import type {
+  SearchMatchResult,
+  WorkspaceSearchOptions,
+} from '../lib/workspace-search/search-options';
 import { activeRepoRoot } from './active-repo';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import {
@@ -168,11 +172,7 @@ function rgExclusions(root: string): string[] {
   ];
 }
 
-interface SearchResult {
-  path: string;
-  line: number | null;
-  preview: string;
-}
+type SearchResult = SearchMatchResult;
 
 const searchOptionsInput = z.object({
   caseSensitive: z.boolean().optional(),
@@ -183,6 +183,7 @@ const searchOptionsInput = z.object({
   useIgnoreFiles: z.boolean().optional(),
   followSymlinks: z.boolean().optional(),
   maxResults: z.number().int().min(1).max(2000).optional(),
+  contextLines: z.number().int().min(0).max(10).optional(),
 });
 
 function rgOptionArgs(options: WorkspaceSearchOptions): string[] {
@@ -229,13 +230,17 @@ async function searchFiles(
     }
   }
 
-  // Then content matches, filling up to the cap.
+  // Then content matches, filling up to the cap. Context lines (search
+  // editor) ride ripgrep's JSON context events, attached by the pure
+  // parser; the same env/internal guards apply to context paths.
   if (results.length < cap) {
+    const contextLines = Math.min(10, Math.max(0, Math.round(options.contextLines ?? 0)));
     const output = await runRipgrep(
       [
         '--json',
         '--hidden',
         ...rgOptionArgs(options),
+        ...(contextLines > 0 ? ['-C', String(contextLines)] : []),
         '--max-count',
         '20',
         '--max-filesize',
@@ -248,35 +253,14 @@ async function searchFiles(
       ],
       root,
     );
-    for (const line of output.split('\n')) {
-      if (!line) continue;
-      let parsed: {
-        type?: string;
-        data?: {
-          path?: { text?: string };
-          lines?: { text?: string };
-          line_number?: number;
-        };
-      };
-      try {
-        parsed = JSON.parse(line);
-      } catch {
-        continue;
-      }
-      if (parsed.type !== 'match') continue;
-      const filePath = parsed.data?.path?.text?.replace(/^\.\//, '');
-      if (!filePath || isEnvFile(filePath) || isInternalWorkspacePath(filePath, root)) continue;
-      if (results.length >= cap) {
-        truncated = true;
-        break;
-      }
-      const preview = (parsed.data?.lines?.text ?? '').trim().slice(0, 200);
-      results.push({
-        path: filePath,
-        line: parsed.data?.line_number ?? null,
-        preview,
-      });
-    }
+    const parsed = parseRipgrepSearchOutput(
+      output,
+      cap - results.length,
+      contextLines,
+      (filePath) => !isEnvFile(filePath) && !isInternalWorkspacePath(filePath, root),
+    );
+    results.push(...parsed.results);
+    truncated = parsed.truncated;
   }
 
   return { results, truncated };
