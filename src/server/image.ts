@@ -84,6 +84,58 @@ import {
   upsertPresence,
 } from '../lib/image-collaboration';
 import {
+  applyMenuCustomisation,
+  blendModeForLetter,
+  cycleBlendMode,
+  cycleTool,
+  menuSummary,
+  numberKeyPercent,
+  SHORTCUT_CATALOGUE,
+  searchMenus,
+  searchShortcuts,
+  shortcutConflicts as engineShortcutConflicts,
+  shortcutForPlatform,
+  TOOL_GROUPS,
+  validateShortcutSet,
+} from '../lib/image-engine';
+import {
+  alignRects,
+  brushDynamics,
+  combineSelectionMask,
+  cropRectForRatio,
+  DIALOG_CATALOGUE,
+  diffToolOptions,
+  distributeRects,
+  imageSizeEstimate,
+  PRESET_TYPES,
+  presetManagerOp,
+  resetToolOptions,
+  resolutionPlan,
+  searchDialogs,
+  searchToolOptions,
+  sliceRect,
+  smoothStrokePoints,
+  straightenAngle,
+  symmetryPoints,
+  TOOL_OPTIONS_CATALOGUE,
+  zoomScale,
+} from '../lib/image-options';
+import {
+  BUILTIN_PRESET_SETS,
+  exportPresetFile,
+  importPresetFile,
+  PRESET_CONTENT_TYPES,
+  type PresetContentOp,
+  type PresetContentType,
+  presetApplyPlan,
+  presetCatalogueSummary,
+  presetContentOp,
+  presetThumbnail,
+  SAMPLE_IMAGES,
+  searchPresets,
+  TUTORIALS,
+} from '../lib/image-presets';
+import {
   adjacentKeyframeTime,
   cinemagraphPlan,
   clampTimeline,
@@ -214,6 +266,19 @@ import {
   trimDocument,
 } from './image-core';
 import {
+  cancelJob,
+  dirtyTiles,
+  documentChecksum,
+  engineReport,
+  jobResult,
+  journalFor,
+  listJobs,
+  queueBackgroundExport,
+  recordJournal,
+  renderMip,
+  renderTile,
+} from './image-engine';
+import {
   applyFilterToLayer,
   applyRetouchStroke,
   contentAwareFillLayer,
@@ -235,6 +300,13 @@ import {
   photomergeLayers,
   stackStatisticsLayers,
 } from './image-merge';
+import {
+  loadPresetLibrary,
+  loadToolOptions,
+  savePresetLibrary,
+  saveToolOptions,
+} from './image-options';
+import { loadPresetContent, renderSamplePng, savePresetContent } from './image-presets';
 import { developLayer, type RawMask, type RawSettings } from './image-raw';
 import {
   BUILTIN_RAW_PRESETS,
@@ -262,34 +334,6 @@ import {
   renderTextLayer,
   selectionToPath,
 } from './image-type-shape';
-import {
-  applyMenuCustomisation,
-  blendModeForLetter,
-  cycleBlendMode,
-  cycleTool,
-  menuSummary,
-  numberKeyPercent,
-  searchMenus,
-  searchShortcuts,
-  SHORTCUT_CATALOGUE,
-  shortcutConflicts,
-  shortcutForPlatform,
-  TOOL_GROUPS,
-  validateShortcutSet,
-} from '../lib/image-engine';
-import {
-  cancelJob,
-  dirtyTiles,
-  documentChecksum,
-  engineReport,
-  jobResult,
-  journalFor,
-  listJobs,
-  queueBackgroundExport,
-  recordJournal,
-  renderMip,
-  renderTile,
-} from './image-engine';
 import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from './image-workspace';
 import { protectedProcedure, t } from './procedure';
 
@@ -5403,7 +5447,7 @@ export const imageRouter = t.router({
         })),
         total: SHORTCUT_CATALOGUE.length,
         toolGroups: TOOL_GROUPS,
-        conflicts: shortcutConflicts(),
+        conflicts: engineShortcutConflicts(),
       };
     }),
   validateShortcutSet: protectedProcedure
@@ -5429,4 +5473,316 @@ export const imageRouter = t.router({
   blendModeForLetter: protectedProcedure
     .input(z.object({ letter: z.string().length(1) }))
     .query(({ input }) => ({ blendMode: blendModeForLetter(input.letter) })),
+
+  // --- Slice 16: options bar & dialogs (§30/§31) ---
+  toolOptionsCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      tools: searchToolOptions(input?.query ?? ''),
+      total: TOOL_OPTIONS_CATALOGUE.length,
+    })),
+  toolOptionsState: protectedProcedure.query(async ({ ctx }) => {
+    const state = await loadToolOptions(ctx.session.user.id);
+    return { state, changed: diffToolOptions(state) };
+  }),
+  saveToolOptions: protectedProcedure
+    .input(z.object({ state: z.record(z.string(), z.record(z.string(), z.unknown())) }))
+    .mutation(async ({ ctx, input }) => saveToolOptions(ctx.session.user.id, input.state)),
+  resetToolOptions: protectedProcedure
+    .input(z.object({ tool: z.string().max(64).optional() }).optional())
+    .mutation(async ({ ctx, input }) => {
+      const current = await loadToolOptions(ctx.session.user.id);
+      return saveToolOptions(ctx.session.user.id, resetToolOptions(current, input?.tool));
+    }),
+  toolBehaviour: protectedProcedure
+    .input(
+      z.object({
+        canvas: z.object({ width: z.number().min(1), height: z.number().min(1) }),
+        cropPreset: z.string().max(32).optional(),
+        selectionOperation: z.enum(['new', 'add', 'subtract', 'intersect']).optional(),
+        currentMask: z.array(z.number()).max(1_000_000).optional(),
+        nextMask: z.array(z.number()).max(1_000_000).optional(),
+        straightenFrom: z.object({ x: z.number(), y: z.number() }).optional(),
+        straightenTo: z.object({ x: z.number(), y: z.number() }).optional(),
+        brush: z.record(z.string(), z.unknown()).optional(),
+        pressure: z.number().min(0).max(1).optional(),
+        strokePoints: z
+          .array(z.object({ x: z.number(), y: z.number() }))
+          .max(10000)
+          .optional(),
+        smoothing: z.number().min(0).max(100).optional(),
+        symmetry: z.string().max(16).optional(),
+        rects: z
+          .array(
+            z.object({
+              x: z.number(),
+              y: z.number(),
+              width: z.number(),
+              height: z.number(),
+            }),
+          )
+          .max(1000)
+          .optional(),
+        align: z.string().max(16).optional(),
+        distribute: z.string().max(16).optional(),
+        zoomMode: z.string().max(16).optional(),
+        viewport: z.object({ width: z.number().min(1), height: z.number().min(1) }).optional(),
+        resolutionPpi: z.number().min(1).max(2400).optional(),
+        sliceStart: z.object({ x: z.number(), y: z.number() }).optional(),
+        sliceOptions: z.record(z.string(), z.unknown()).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      cropRect: input.cropPreset ? cropRectForRatio(input.canvas, input.cropPreset) : undefined,
+      selectionMask:
+        input.currentMask && input.nextMask
+          ? Array.from(
+              combineSelectionMask(
+                input.currentMask,
+                input.nextMask,
+                input.selectionOperation ?? 'new',
+              ),
+            )
+          : undefined,
+      straightenAngle:
+        input.straightenFrom && input.straightenTo
+          ? straightenAngle(input.straightenFrom, input.straightenTo)
+          : undefined,
+      brush: input.brush
+        ? brushDynamics(
+            input.brush as Record<string, boolean | number | string>,
+            input.pressure ?? 1,
+          )
+        : undefined,
+      smoothedStroke: input.strokePoints
+        ? smoothStrokePoints(input.strokePoints, input.smoothing ?? 0)
+        : undefined,
+      symmetryPoints:
+        input.symmetry && input.strokePoints?.[0]
+          ? symmetryPoints(input.strokePoints[0], input.canvas, input.symmetry)
+          : undefined,
+      aligned: input.rects && input.align ? alignRects(input.rects, input.align) : undefined,
+      distributed:
+        input.rects && input.distribute
+          ? distributeRects(input.rects, input.distribute)
+          : undefined,
+      zoomScale:
+        input.zoomMode && input.viewport
+          ? zoomScale(input.zoomMode, input.canvas, input.viewport, input.resolutionPpi)
+          : undefined,
+      sliceRect:
+        input.sliceStart && input.sliceOptions
+          ? sliceRect(
+              input.sliceStart,
+              input.sliceOptions as Record<string, boolean | number | string>,
+              input.canvas,
+            )
+          : undefined,
+    })),
+  dialogCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      dialogs: searchDialogs(input?.query ?? ''),
+      total: DIALOG_CATALOGUE.length,
+      available: DIALOG_CATALOGUE.filter((d) => d.available).length,
+    })),
+  imageSizeEstimate: protectedProcedure
+    .input(
+      z.object({
+        width: z.number().min(1).max(300000),
+        height: z.number().min(1).max(300000),
+        channels: z.number().int().min(1).max(64).optional(),
+        bitDepth: z.number().int().min(1).max(32).optional(),
+        layers: z.number().int().min(1).max(8000).optional(),
+      }),
+    )
+    .query(({ input }) => imageSizeEstimate(input)),
+  presetLibrary: protectedProcedure.query(async ({ ctx }) => ({
+    library: await loadPresetLibrary(ctx.session.user.id),
+    types: [...PRESET_TYPES],
+  })),
+  presetManager: protectedProcedure
+    .input(
+      z.object({
+        type: z.enum(PRESET_TYPES),
+        action: z.enum(['load', 'append', 'replace', 'reset', 'rename', 'delete']),
+        items: z
+          .array(
+            z.object({
+              name: z.string().max(200),
+              data: z.record(z.string(), z.unknown()).optional(),
+            }),
+          )
+          .max(1000)
+          .optional(),
+        name: z.string().max(200).optional(),
+        newName: z.string().max(200).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const library = await loadPresetLibrary(ctx.session.user.id);
+      try {
+        const next = presetManagerOp(library, input);
+        return { library: await savePresetLibrary(ctx.session.user.id, next) };
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  resolutionPlan: protectedProcedure
+    .input(
+      z.object({
+        missing: z
+          .array(
+            z.object({
+              kind: z.enum(['font', 'link', 'profile']),
+              name: z.string().max(500),
+              suggestion: z.string().max(500).optional(),
+            }),
+          )
+          .max(1000),
+        policy: z.record(z.string(), z.string().max(500)).optional(),
+        overrides: z.record(z.string(), z.string().max(500)).optional(),
+      }),
+    )
+    .query(({ input }) =>
+      resolutionPlan(
+        input.missing,
+        input.policy as Partial<Record<'font' | 'link' | 'profile', string>> | undefined,
+        input.overrides,
+      ),
+    ),
+
+  // --- Slice 17: presets & content libraries (§32) ---
+  presetCatalogue: protectedProcedure
+    .input(
+      z
+        .object({
+          query: z.string().max(200).optional(),
+          type: z.enum(PRESET_CONTENT_TYPES).optional(),
+        })
+        .optional(),
+    )
+    .query(async ({ ctx, input }) => {
+      const state = await loadPresetContent(ctx.session.user.id);
+      return {
+        summary: presetCatalogueSummary(),
+        sets: BUILTIN_PRESET_SETS.filter((s) => !input?.type || s.type === input.type).map((s) => ({
+          id: s.id,
+          type: s.type,
+          name: s.name,
+          description: s.description,
+          count: s.items.length,
+        })),
+        matches: searchPresets(input?.query ?? '', {
+          type: input?.type,
+          userItems: state.items,
+        }).map((hit) => ({ ...hit, thumbnail: presetThumbnail(hit, state.thumbnailSize) })),
+      };
+    }),
+  presetContentState: protectedProcedure.query(async ({ ctx }) => ({
+    state: await loadPresetContent(ctx.session.user.id),
+  })),
+  presetContentOp: protectedProcedure
+    .input(
+      z.object({
+        action: z.enum([
+          'add',
+          'rename',
+          'delete',
+          'duplicate',
+          'create-group',
+          'rename-group',
+          'delete-group',
+          'move',
+          'load-set',
+          'reset-type',
+          'set-thumbnail-size',
+        ]),
+        type: z.enum(PRESET_CONTENT_TYPES).optional(),
+        id: z.string().max(300).optional(),
+        name: z.string().max(200).optional(),
+        newName: z.string().max(200).optional(),
+        group: z.string().max(200).optional(),
+        index: z.number().int().min(0).max(10000).optional(),
+        setId: z.string().max(300).optional(),
+        mode: z.enum(['append', 'replace']).optional(),
+        size: z.enum(['small', 'medium', 'large', 'list']).optional(),
+        tags: z.array(z.string().max(64)).max(20).optional(),
+        data: z.record(z.string(), z.unknown()).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadPresetContent(ctx.session.user.id);
+      const op = (
+        input.action === 'add'
+          ? {
+              action: 'add',
+              item: {
+                type: input.type as PresetContentType,
+                name: input.name ?? 'Untitled preset',
+                group: input.group ?? 'Ungrouped',
+                tags: input.tags ?? [],
+                data: input.data ?? {},
+              },
+            }
+          : input
+      ) as PresetContentOp;
+      try {
+        return { state: await savePresetContent(ctx.session.user.id, presetContentOp(state, op)) };
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  exportPresetFile: protectedProcedure
+    .input(z.object({ type: z.enum(PRESET_CONTENT_TYPES).optional() }).optional())
+    .query(async ({ ctx, input }) =>
+      exportPresetFile(await loadPresetContent(ctx.session.user.id), input?.type),
+    ),
+  importPresetFile: protectedProcedure
+    .input(
+      z.object({
+        content: z.string().max(5_000_000),
+        mode: z.enum(['append', 'replace']).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const result = importPresetFile(
+          await loadPresetContent(ctx.session.user.id),
+          input.content,
+          input.mode ?? 'append',
+        );
+        return {
+          state: await savePresetContent(ctx.session.user.id, result.state),
+          added: result.added,
+          renamed: result.renamed,
+        };
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  presetApplyPlan: protectedProcedure
+    .input(z.object({ id: z.string().max(300) }))
+    .query(async ({ ctx, input }) => {
+      const state = await loadPresetContent(ctx.session.user.id);
+      const hit = searchPresets('', { userItems: state.items, limit: 5000 }).find(
+        (i) => i.id === input.id,
+      );
+      if (!hit) throw new TRPCError({ code: 'NOT_FOUND', message: `Unknown preset ${input.id}` });
+      return presetApplyPlan(hit);
+    }),
+  sampleContent: protectedProcedure.query(() => ({
+    samples: SAMPLE_IMAGES,
+    tutorials: TUTORIALS,
+  })),
+  openSample: protectedProcedure
+    .input(z.object({ sampleId: z.string().max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      try {
+        const { name, png } = await renderSamplePng(input.sampleId);
+        return store(ctx.session.user.id, await importImage(name, png));
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
 });

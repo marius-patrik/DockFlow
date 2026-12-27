@@ -21,12 +21,14 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
+import { AccessFormatsSection } from '@/components/image/AccessFormatsSection';
 import { AiSection } from '@/components/image/AiSection';
 import { AnalysisSection } from '@/components/image/AnalysisSection';
 import { AutomationSection } from '@/components/image/AutomationSection';
-import { AccessFormatsSection } from '@/components/image/AccessFormatsSection';
-import { EngineSection } from '@/components/image/EngineSection';
 import { CollaborationSection } from '@/components/image/CollaborationSection';
+import { EngineSection } from '@/components/image/EngineSection';
+import { OptionsSection } from '@/components/image/OptionsSection';
+import { PresetsSection } from '@/components/image/PresetsSection';
 import { RawSection } from '@/components/image/RawSection';
 import { TimelineSection } from '@/components/image/TimelineSection';
 import { TypeShapeSection } from '@/components/image/TypeShapeSection';
@@ -1782,6 +1784,8 @@ export function ImagePanel() {
             <CollaborationSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
             <AccessFormatsSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
             <EngineSection doc={doc} />
+            <OptionsSection doc={doc} />
+            <PresetsSection doc={doc} onDone={invalidate} />
           </>
         )}
         {doc && (
