@@ -53,7 +53,9 @@ const fold = (value: string) =>
 export function normalizeRecipientTable(value: unknown): RecipientTable {
   const raw = (value ?? {}) as Partial<RecipientTable>;
   const fields = Array.isArray(raw.fields)
-    ? [...new Set(raw.fields.filter((f): f is string => typeof f === 'string' && !!f.trim()))].slice(0, 64)
+    ? [
+        ...new Set(raw.fields.filter((f): f is string => typeof f === 'string' && !!f.trim())),
+      ].slice(0, 64)
     : [];
   const records = Array.isArray(raw.records)
     ? raw.records.slice(0, 5000).map((record) => {
@@ -102,9 +104,9 @@ export function parseRecipientText(text: string): RecipientTable {
   row.push(cell.trim());
   if (row.some(Boolean)) rows.push(row);
   const fields = (rows[0] ?? []).map((f, i) => f || `Field${i + 1}`);
-  const records = rows.slice(1).map((cells) =>
-    Object.fromEntries(fields.map((field, i) => [field, cells[i] ?? ''])),
-  );
+  const records = rows
+    .slice(1)
+    .map((cells) => Object.fromEntries(fields.map((field, i) => [field, cells[i] ?? ''])));
   return normalizeRecipientTable({ fields, records });
 }
 
@@ -197,10 +199,18 @@ export function addressBlock(
   mapping: Record<string, string | null>,
   options: { company?: boolean; country?: boolean } = {},
 ): string {
-  const name = [get(record, mapping, 'Title'), get(record, mapping, 'FirstName'), get(record, mapping, 'LastName')]
+  const name = [
+    get(record, mapping, 'Title'),
+    get(record, mapping, 'FirstName'),
+    get(record, mapping, 'LastName'),
+  ]
     .filter(Boolean)
     .join(' ');
-  const cityLine = [get(record, mapping, 'PostalCode'), get(record, mapping, 'City'), get(record, mapping, 'State')]
+  const cityLine = [
+    get(record, mapping, 'PostalCode'),
+    get(record, mapping, 'City'),
+    get(record, mapping, 'State'),
+  ]
     .filter(Boolean)
     .join(' ');
   return [
@@ -220,7 +230,8 @@ export function greetingLine(
   mapping: Record<string, string | null>,
   options: { style?: 'dear' | 'hello' | 'none'; fallback?: string } = {},
 ): string {
-  const name = [get(record, mapping, 'Title'), get(record, mapping, 'LastName')].filter(Boolean).join(' ') ||
+  const name =
+    [get(record, mapping, 'Title'), get(record, mapping, 'LastName')].filter(Boolean).join(' ') ||
     get(record, mapping, 'FirstName');
   if (!name) return options.fallback ?? 'Dear Sir or Madam,';
   if (options.style === 'hello') return `Hello ${name},`;
@@ -239,7 +250,11 @@ export function validateRecipients(table: RecipientTable): RecipientIssue[] {
   table.records.forEach((record, index) => {
     if (!table.included[index]) return;
     const problems: string[] = [];
-    if (!get(record, mapping, 'FirstName') && !get(record, mapping, 'LastName') && !get(record, mapping, 'Company'))
+    if (
+      !get(record, mapping, 'FirstName') &&
+      !get(record, mapping, 'LastName') &&
+      !get(record, mapping, 'Company')
+    )
       problems.push('missing-name');
     if (mapping.Address1 && !get(record, mapping, 'Address1')) problems.push('missing-address');
     const email = get(record, mapping, 'Email');
@@ -329,10 +344,42 @@ export interface LabelSize {
   rows: number;
 }
 export const LABELS: LabelSize[] = [
-  { id: 'avery-l7160', vendor: 'Avery', product: 'L7160', widthMm: 63.5, heightMm: 38.1, columns: 3, rows: 7 },
-  { id: 'avery-l7163', vendor: 'Avery', product: 'L7163', widthMm: 99.1, heightMm: 38.1, columns: 2, rows: 7 },
-  { id: 'avery-5160', vendor: 'Avery', product: '5160', widthMm: 66.7, heightMm: 25.4, columns: 3, rows: 10 },
-  { id: 'avery-5163', vendor: 'Avery', product: '5163', widthMm: 101.6, heightMm: 50.8, columns: 2, rows: 5 },
+  {
+    id: 'avery-l7160',
+    vendor: 'Avery',
+    product: 'L7160',
+    widthMm: 63.5,
+    heightMm: 38.1,
+    columns: 3,
+    rows: 7,
+  },
+  {
+    id: 'avery-l7163',
+    vendor: 'Avery',
+    product: 'L7163',
+    widthMm: 99.1,
+    heightMm: 38.1,
+    columns: 2,
+    rows: 7,
+  },
+  {
+    id: 'avery-5160',
+    vendor: 'Avery',
+    product: '5160',
+    widthMm: 66.7,
+    heightMm: 25.4,
+    columns: 3,
+    rows: 10,
+  },
+  {
+    id: 'avery-5163',
+    vendor: 'Avery',
+    product: '5163',
+    widthMm: 101.6,
+    heightMm: 50.8,
+    columns: 2,
+    rows: 5,
+  },
 ];
 
 export function labelSheet(
@@ -360,7 +407,17 @@ export function mailingsCatalogue() {
     canonicalFields: [...CANONICAL_FIELDS],
     envelopes: ENVELOPES,
     labels: LABELS,
-    rules: ['ask', 'fill-in', 'if-then-else', 'merge-record', 'merge-sequence', 'next-record', 'next-record-if', 'set-bookmark', 'skip-record-if'],
+    rules: [
+      'ask',
+      'fill-in',
+      'if-then-else',
+      'merge-record',
+      'merge-sequence',
+      'next-record',
+      'next-record-if',
+      'set-bookmark',
+      'skip-record-if',
+    ],
     statusOnly: ['send-email', 'print', 'docx-mergefield-roundtrip', 'contacts-source'],
   };
 }

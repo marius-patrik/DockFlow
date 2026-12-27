@@ -14,7 +14,8 @@ import {
   validateRecipients,
 } from '../../src/lib/document/mailings';
 
-const csv = 'FirstName,LastName,City,Email\n"Ján","Novák, Jr.",Bratislava,jan@example.sk\nEva,Horváthová,Košice,bad-email\nJán,"Novák, Jr.",Bratislava,jan@example.sk';
+const csv =
+  'FirstName,LastName,City,Email\n"Ján","Novák, Jr.",Bratislava,jan@example.sk\nEva,Horváthová,Košice,bad-email\nJán,"Novák, Jr.",Bratislava,jan@example.sk';
 
 describe('document mailings', () => {
   test('parses quoted CSV and matches fields', () => {
@@ -27,14 +28,21 @@ describe('document mailings', () => {
   });
   test('filter sort duplicates validate', () => {
     const table = parseRecipientText(csv);
-    expect(filterRecipients(table, [{ field: 'City', operator: 'equals', value: 'bratislava' }])).toEqual([0, 2]);
+    expect(
+      filterRecipients(table, [{ field: 'City', operator: 'equals', value: 'bratislava' }]),
+    ).toEqual([0, 2]);
     expect(sortRecipients(table, 'FirstName')[0]).toBe(1);
     expect(findDuplicates(table)).toEqual([[0, 2]]);
     expect(validateRecipients(table)).toEqual([{ index: 1, problems: ['invalid-email'] }]);
   });
   test('merge render rules and skip', () => {
     const table = parseRecipientText(csv);
-    expect(renderMerge('«GreetingLine» {{City}} {{#if City=Košice}}east{{else}}west{{/if}}', table.records[1]!)).toContain('east');
+    expect(
+      renderMerge(
+        '«GreetingLine» {{City}} {{#if City=Košice}}east{{else}}west{{/if}}',
+        table.records[1]!,
+      ),
+    ).toContain('east');
     const result = runMerge('{{SkipIf City=Košice}}Hi «FirstName» #{{MergeRecord}}', table);
     expect(result.documents).toHaveLength(2);
     expect(result.skipped).toEqual([1]);

@@ -83,6 +83,19 @@ import {
   suggestBookmarkName,
   validateBookmarkName,
 } from '../lib/document/links';
+import {
+  addressBlock,
+  ENVELOPES,
+  greetingLine,
+  LABELS,
+  labelSheet,
+  mailingsCatalogue,
+  matchFields,
+  normalizeRecipientTable,
+  parseRecipientText,
+  runMerge,
+  validateRecipients,
+} from '../lib/document/mailings';
 import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
 import { analyzeProofing } from '../lib/document/proofing';
 import {
@@ -522,6 +535,61 @@ export const documentRouter = t.router({
       .mutation(({ input }) =>
         analyzeProofing(input.paragraphs, { longSentenceWords: input.longSentenceWords }),
       ),
+  }),
+  /** Mailings §8 (docs/plans/document-mailings.md), server-side merge. */
+  mailings: t.router({
+    catalogue: protectedProcedure.query(() => mailingsCatalogue()),
+    parseRecipients: protectedProcedure
+      .input(z.object({ text: z.string().max(2_000_000) }))
+      .mutation(({ input }) => parseRecipientText(input.text)),
+    validate: protectedProcedure
+      .input(z.object({ table: z.unknown() }))
+      .mutation(({ input }) => validateRecipients(normalizeRecipientTable(input.table))),
+    preview: protectedProcedure
+      .input(z.object({ table: z.unknown(), index: z.number().int().min(0).max(4999) }))
+      .mutation(({ input }) => {
+        const table = normalizeRecipientTable(input.table);
+        const record = table.records[input.index] ?? {};
+        const mapping = matchFields(table.fields);
+        return {
+          addressBlock: addressBlock(record, mapping, { country: true }),
+          greetingLine: greetingLine(record, mapping),
+          mapping,
+        };
+      }),
+    merge: protectedProcedure
+      .input(z.object({ template: z.string().max(2_000_000), table: z.unknown() }))
+      .mutation(({ input }) => runMerge(input.template, normalizeRecipientTable(input.table))),
+    envelope: protectedProcedure
+      .input(
+        z.object({
+          table: z.unknown(),
+          sizeId: z.string().max(32),
+          returnAddress: z.string().max(2000).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const table = normalizeRecipientTable(input.table);
+        const mapping = matchFields(table.fields);
+        return {
+          size: ENVELOPES.find((e) => e.id === input.sizeId) ?? ENVELOPES[0],
+          returnAddress: input.returnAddress ?? '',
+          addresses: table.records
+            .filter((_, i) => table.included[i])
+            .map((r) => addressBlock(r, mapping, { country: true })),
+        };
+      }),
+    labels: protectedProcedure
+      .input(z.object({ table: z.unknown(), labelId: z.string().max(32) }))
+      .mutation(({ input }) => {
+        const table = normalizeRecipientTable(input.table);
+        const mapping = matchFields(table.fields);
+        const label = LABELS.find((l) => l.id === input.labelId) ?? LABELS[0];
+        const addresses = table.records
+          .filter((_, i) => table.included[i])
+          .map((r) => addressBlock(r, mapping));
+        return { label, sheet: label ? labelSheet(label, addresses) : [] };
+      }),
   }),
   /** Dictation command parsing, identical to the Dictate bar. */
   dictation: t.router({
