@@ -28,8 +28,9 @@ const toastManager = ToastPrimitive.createToastManager();
  * close/update on a suppressed id never leak a toast. Opt-in sound
  * cues (UX phase 24) announce only toasts that pass this gate, on
  * add and on type change (the promise loading → success path).
- * Every add also records into the notification centre history
- * (status-bar bell), including toasts this gate suppresses. Opt-in
+ * Every add/update also records into the notification centre history
+ * (status-bar bell) keyed by toast id, including toasts this gate
+ * suppresses; loading never records, its outcome does (phase 26). Opt-in
  * OS notifications (UX phase 25) banner the same gate-passing
  * toasts when the window is away; the bell record is their
  * in-app mirror.
@@ -44,24 +45,33 @@ const liveToastTypes = new Map<string, string | undefined>();
 const liveToastContent = new Map<string, { title?: unknown; description?: unknown }>();
 let suppressedCount = 0;
 
+/** Mirror one toast state into the notification centre (phase 26). */
+function recordToast(
+  id: string,
+  options: { title?: unknown; description?: unknown; type?: string },
+): void {
+  if (typeof options.title !== 'string') return;
+  recordNotification({
+    toastId: id,
+    title: options.title,
+    ...(typeof options.description === 'string' ? { description: options.description } : {}),
+    ...(options.type ? { type: options.type } : {}),
+  });
+}
+
 const toast: typeof toastManager = {
   ' subscribe': (listener) => toastManager[' subscribe'](listener),
   add: (options) => {
-    if (typeof options.title === 'string') {
-      recordNotification({
-        title: options.title,
-        ...(typeof options.description === 'string' ? { description: options.description } : {}),
-        ...(options.type ? { type: options.type } : {}),
-      });
-    }
     if (!notificationAllowed(options.type)) {
       const id = options.id ?? `suppressed-notification-${++suppressedCount}`;
       suppressedToasts.set(id, options);
+      recordToast(id, options);
       return id;
     }
     if (options.id) suppressedToasts.delete(options.id);
     announceToast(options.type);
     const id = toastManager.add(options);
+    recordToast(id, options);
     liveToastTypes.set(id, options.type);
     liveToastContent.set(id, { title: options.title, description: options.description });
     announceOsNotification({
@@ -85,6 +95,7 @@ const toast: typeof toastManager = {
     if (suppressed) {
       if (typeof updates === 'function') return;
       const merged = { ...suppressed, ...updates };
+      recordToast(id, merged);
       if (notificationAllowed(merged.type)) {
         suppressedToasts.delete(id);
         announceToast(merged.type);
@@ -107,6 +118,12 @@ const toast: typeof toastManager = {
       updates.type !== undefined &&
       !notificationAllowed(updates.type)
     ) {
+      const previous = liveToastContent.get(id) ?? {};
+      recordToast(id, {
+        title: updates.title !== undefined ? updates.title : previous.title,
+        description: updates.description !== undefined ? updates.description : previous.description,
+        type: updates.type,
+      });
       liveToastTypes.delete(id);
       liveToastContent.delete(id);
       toastManager.close(id);
@@ -119,6 +136,10 @@ const toast: typeof toastManager = {
         description: updates.description !== undefined ? updates.description : previous.description,
       };
       liveToastContent.set(id, content);
+      recordToast(id, {
+        ...content,
+        type: updates.type !== undefined ? updates.type : liveToastTypes.get(id),
+      });
       if (updates.type !== undefined) {
         if (liveToastTypes.get(id) !== updates.type) {
           announceToast(updates.type);

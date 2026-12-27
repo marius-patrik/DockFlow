@@ -323,7 +323,7 @@ export function NotificationsStatusElement({ region }: StatusElementProps) {
         {notifications.length === 0 ? (
           <DropdownMenuItem disabled>No notifications</DropdownMenuItem>
         ) : (
-          notifications.slice(0, 12).map((entry) => (
+          notifications.map((entry) => (
             <DropdownMenuItem key={entry.id} className="items-start whitespace-normal">
               <span className="flex min-w-0 flex-col">
                 <span className="font-medium">{entry.title}</span>
