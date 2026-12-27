@@ -1,0 +1,55 @@
+/**
+ * App-internal tables in the built-in database (auth, keychain, saved
+ * connection passwords, per-user app data). Hidden from the Database
+ * panel by default — a fresh account must not enumerate or read them
+ * (audit 2026-12-27, Broken #8). Reveal requires BOTH the machine-owner
+ * account (same rule as the Percy bridge: PERCY_BRIDGE_EMAIL or first
+ * registered user) AND the explicit `database.showInternalTables`
+ * setting read server-side from stored settings — the setting alone is
+ * self-settable through the generic settings router, so it must never
+ * be sufficient on its own (code review 2026-12-27, critical #3).
+ * Raw SQL on the built-in connection additionally runs under the
+ * restricted `dockflow_panel` role whenever internal tables are not
+ * revealed, so the guard holds against arbitrary SQL, not just the
+ * table-shaped endpoints.
+ */
+export const INTERNAL_TABLES = new Set([
+  'user',
+  'session',
+  'account',
+  'verification',
+  'keychain_vaults',
+  'keychain_items',
+  'github_connections',
+  'db_connections',
+  'clipboard_items',
+  'browser_history',
+  'browser_bookmarks',
+  'browser_downloads',
+  'browser_sessions',
+  'document_states',
+  'pdf_annotations',
+  'layouts',
+  'user_settings',
+  'conversations',
+  'chat_messages',
+  'diagrams',
+  'blender_scenes',
+  'presentations',
+  'sheet_workbooks',
+  'cad_designs',
+  'music_tracks',
+  'music_playlists',
+  'music_acquisitions',
+  'music_queue',
+  'music_history',
+  'music_stations',
+  'music_podcasts',
+  'music_podcast_episodes',
+  'music_podcast_bookmarks',
+  'video_library_items',
+  'video_playlists',
+  'video_bookmarks',
+  'ssh_hosts',
+  'user_active_host',
+]);

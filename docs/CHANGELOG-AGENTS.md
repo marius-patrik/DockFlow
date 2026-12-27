@@ -2617,3 +2617,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   `kicad.project.lifecycle.*` auto-MCP (248 kicad tools), Project
   sub-editor tab. Verified unit tests 18/18 + `scripts/kicad-smoke.ts`
   all ok. Parity 232 checked / 299 open.
+- 2026-12-27: Code quality — `src/server/database.ts` (519 → 24)
+  split one function per file into `src/server/database/` (inputs,
+  connection helpers, internal-table guard, SSH-routed config,
+  driver resolution, procedure groups in original order);
+  migration barrel keeps importers untouched, procedure
+  names/order identical (21). Behaviour identical (mechanical
+  extraction; new `database-helpers` unit tests 2/2, Biome clean
+  on touched files).

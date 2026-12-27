@@ -136,6 +136,15 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   sync); original path is a migration barrel, importers untouched,
   procedure names/order identical (19). Behaviour identical (new
   validator unit tests 4/4).
+- [x] `src/server/database.ts` (519 → 24) split one function per file
+  into `src/server/database/` (input schemas, connection row/public
+  view/config/ownership, internal-table guard + reveal check,
+  SSH-routed config, driver resolution) with procedure groups in
+  original order (connections/inspection/rows/schema/query);
+  original path is a migration barrel re-exporting `databaseRouter`,
+  `INTERNAL_TABLES` and `isInternalTable`, importers untouched,
+  procedure names/order identical (21). Behaviour identical
+  (mechanical extraction; new helper unit tests 2/2).
 
 ## Worst offenders (multi-function / oversized)
 
@@ -168,8 +177,8 @@ consider raising to error.
 1. Leaf libs with few importers (`color/`, `browser-url/`,
    `keychain-otp/` done; `document-pdf.ts` no longer exists) —
    mechanical, low risk.
-2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`
-   done; next
+2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`,
+   `database.ts` done; next
    `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
    branches, split once those land) — server-processing rule makes
    these grow.
