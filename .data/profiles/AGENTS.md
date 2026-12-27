@@ -1,6 +1,6 @@
 # profiles — agent notes
 
-Root rules: [`../.agents/AGENTS.md`](../.agents/AGENTS.md) (binding).
+Root rules: [`../../.agents/AGENTS.md`](../../.agents/AGENTS.md) (binding).
 This file adds only profile-local gotchas; keep it short.
 
 - A profile is a folder of JSON layers (layout/color/ui-icons/

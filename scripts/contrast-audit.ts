@@ -182,7 +182,7 @@ function auditProfile(
 
 const all: Failure[] = [];
 for (const mode of ['dark', 'light'] as const) all.push(...auditProfile('defaults', mode, {}));
-const profilesDir = path.join(root, 'profiles');
+const profilesDir = path.join(root, '.data', 'profiles');
 for (const name of readdirSync(profilesDir).sort()) {
   const file = path.join(profilesDir, name, 'color.json');
   if (!existsSync(file)) continue;

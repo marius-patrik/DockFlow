@@ -54,14 +54,14 @@ describe('account control size vars (STYLING-ENGINE §M)', () => {
 
   test('profiles ship avatar shape/size as data in both modes, no branches', () => {
     for (const profile of ['macos', 'chatgpt'] as const) {
-      const color = json(`profiles/${profile}/color.json`);
+      const color = json(`.data/profiles/${profile}/color.json`);
       for (const mode of ['dark', 'light'] as const) {
         expect(color.settings['appearance.themeVars'][mode]['--account-avatar-radius']).toBe(
           '999px',
         );
       }
     }
-    const vscode = json('profiles/vscode/color.json');
+    const vscode = json('.data/profiles/vscode/color.json');
     for (const mode of ['dark', 'light'] as const) {
       const vars = vscode.settings['appearance.themeVars'][mode];
       expect(vars['--account-control-height']).toBe('2.5rem');

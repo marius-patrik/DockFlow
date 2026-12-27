@@ -130,7 +130,7 @@ describe('command aliases', () => {
 
   test('keybindings are theme-managed and VS Code profile ships the keymap as data', () => {
     expect(THEME_MANAGED_KEYS).toContain('keybindings.overrides');
-    const layout = JSON.parse(readFileSync('profiles/vscode/keybindings.json', 'utf8')) as {
+    const layout = JSON.parse(readFileSync('.data/profiles/vscode/keybindings.json', 'utf8')) as {
       settings: Record<string, Record<string, string>>;
     };
     const keymap = layout.settings['keybindings.overrides'];

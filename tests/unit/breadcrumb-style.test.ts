@@ -71,7 +71,7 @@ describe('breadcrumb vars (STYLING-ENGINE §T)', () => {
   });
 
   test('VS Code values are profile data in both modes, no branch', () => {
-    const colour = json('profiles/vscode/color.json');
+    const colour = json('.data/profiles/vscode/color.json');
     for (const mode of ['dark', 'light'] as const) {
       const vars = colour.settings['appearance.themeVars'][mode];
       expect(vars['--breadcrumb-height']).toBe('22px');

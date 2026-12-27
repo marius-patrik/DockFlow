@@ -80,7 +80,7 @@ export function measureThemeDrift(): string[] {
   }
 
   const registered = new Set(THEME_VARIABLES.map((v) => v.name));
-  for (const file of globSync('profiles/**/*.json', { cwd: root })) {
+  for (const file of globSync('.data/profiles/**/*.json', { cwd: root })) {
     const text = readFileSync(path.join(root, file), 'utf8');
     for (const match of text.matchAll(/"(--[\w-]+)"\s*:/g)) {
       if (!registered.has(match[1])) drift.push(`unregistered-profile-var ${file} ${match[1]}`);
