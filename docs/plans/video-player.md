@@ -1,7 +1,7 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 38 contract** (video codecs §3, stacked on slice 37;
-354/474 parity at start): pure `src/lib/video-codecs.ts` is the single
+Status: **slice 38 implemented** (video codecs §3, stacked on slice 37;
+367/474 parity): pure `src/lib/video-codecs.ts` is the single
 catalogue of every §3 video codec family (H.264 incl. Hi10P, HEVC,
 AV1/VP9/VP8, MPEG-4 Part 2/MPEG-2/MPEG-1/H.263, VC-1/WMV + RealVideo
 status, Theora, Dirac, ProRes, DNxHD/DNxHR, CineForm, FFV1, MJPEG,

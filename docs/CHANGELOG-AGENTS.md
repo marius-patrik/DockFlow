@@ -5181,3 +5181,15 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27: Video parity slice 36 playback/timeline depth (§5/§6): stop keep/clear, seeded shuffle + loop next-item, master volume, OSD style/message plan, renderer status, live-DVR window, timeshift buffer plan, timeline bookmarks, seek-strategy decision; `src/lib/video-playback-depth.ts`, `video.playback*` auto-MCP (12 procedures), Playback & timeline sidebar section, EN/CS/SK; parity 328/146 → 336/138 (8 boxes); unit 10/10 new + i18n-parity, smoke checks added.
 
 - 2026-12-28: Video parity slice 37 containers & formats (§2): 23-family catalogue, ffprobe-sniffing-wins classification (matroska/webm + ISO-BMFF/3GP disambiguation), playback plan with moov-at-end faststart + broken-AVI index repairs, animated-image loop plan, numbered image-sequence planner, SWF/Smooth-Streaming/torrent status in-app; `src/lib/video-containers.ts`, `video.containersCatalogue/container*` auto-MCP (5 procedures), Containers sidebar section, EN/CS/SK; parity 336/138 → 354/120 (18 boxes; image-sequence session wiring + archive streaming partial); unit 9/9 new + i18n-parity, video-smoke all ok.
+
+- 2026-12-28: Video parity slice 38 video codecs (§3): 22-family
+  catalogue (H.264/Hi10P, HEVC, AV1/VP9/VP8, MPEG-4/2/1, H.263,
+  VC-1/WMV, RealVideo/Dirac/CineForm/Lagarith/Flash status, Theora,
+  ProRes, DNx, FFV1, MJPEG, JPEG 2000, lossless), pix_fmt
+  bit-depth/chroma/alpha classification, direct-vs-transparent-
+  transcode plan, HDR10/HDR10+/HLG/Dolby-Vision plan, BT.601/709/2020
+  primaries, 4K/8K/HFR caps, anamorphic/rotation/3D geometry;
+  `src/lib/video-codecs.ts`, `video.codecsCatalogue/codec*` auto-MCP
+  (5 procedures), Codecs sidebar section, EN/CS/SK; parity 354/120 →
+  367/107 (13 boxes; HDR dynamic metadata, frame-packed MVC and
+  alpha-preserving transport partial); unit 7/7 new, smoke check added.
