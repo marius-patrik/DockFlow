@@ -195,21 +195,28 @@ for (const name of readdirSync(profilesDir).sort()) {
 all.sort((a, b) => a.key.localeCompare(b.key));
 
 const baselinePath = path.join(root, 'scripts/contrast-baseline.json');
+const baseline: Failure[] = existsSync(baselinePath)
+  ? JSON.parse(readFileSync(baselinePath, 'utf8'))
+  : [];
 if (process.argv.includes('--write-baseline')) {
+  // Shrink-only: keep baseline keys that still fail, with current ratios.
+  // Alias failures (same colours as a pinned pair) are not added, so
+  // writing the baseline can never grow it.
+  const pinnedKeys = new Set(baseline.map((f) => f.key));
+  const kept = all.filter((f) => pinnedKeys.has(f.key));
   writeFileSync(
     baselinePath,
     `${JSON.stringify(
-      all.map(({ key, ratio, threshold }) => ({ key, ratio, threshold })),
+      kept.map(({ key, ratio, threshold }) => ({ key, ratio, threshold })),
       null,
       2,
     )}\n`,
   );
-  console.log(`contrast-audit: baseline written (${all.length} pinned failures)`);
+  console.log(
+    `contrast-audit: baseline written (${kept.length} pinned failures, was ${baseline.length})`,
+  );
   process.exit(0);
 }
-const baseline: Failure[] = existsSync(baselinePath)
-  ? JSON.parse(readFileSync(baselinePath, 'utf8'))
-  : [];
 const pinned = new Map(baseline.map((f) => [f.key, f.ratio]));
 // A new var that merely aliases a pinned pair's exact colours in the same
 // profile/mode (e.g. --checkbox-checked-* = --primary*) is not a new
@@ -229,18 +236,9 @@ if (fixed.length)
   console.log(
     `contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`,
   );
-for (const f of all) {
-  console.log(
-    `  ${pinned.has(f.key) ? 'pinned' : 'NEW   '} ${f.key}: ${f.ratio}:1 < ${f.threshold}:1`,
-  );
-}
-if (fixed.length) {
-  console.log(
-    `contrast-audit: ${fixed.length} pinned failure(s) fixed — shrink baseline (--write-baseline)`,
-  );
-}
 if (fresh.length) {
   console.error(`contrast-audit: ${fresh.length} new/worsened contrast failure(s)`);
   process.exit(1);
 }
-console.log(`contrast-audit: ok (${all.length} pinned, 0 new)`);
+const aliasCount = all.filter((f) => !pinned.has(f.key)).length;
+console.log(`contrast-audit: ok (${all.length - aliasCount} pinned, ${aliasCount} alias, 0 new)`);
