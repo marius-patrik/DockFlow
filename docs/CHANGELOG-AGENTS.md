@@ -4892,3 +4892,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   canvas rulers/grid/trim/outline overlay, Shift+P/Ctrl+Shift+I,
   illustrator.viewCatalogue/viewInfo/viewOp auto-MCP; parity
   420→431 checked / 283 open; unit tests 11/11.
+
+- 2026-12-27: Video slice 29 (§32): continue-watching home row (`video.homeRow/homeRemove`, progress/remaining/next-up) + storage prune policies (`video.storagePolicy`, age/budget, cache-only, dry-run default); pure `src/lib/video-home.ts`, sidebar section EN/CS/SK, unit 4/4. Parity 291 checked / 183 open.

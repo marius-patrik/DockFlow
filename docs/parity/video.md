@@ -547,7 +547,7 @@ video-smoke all ok).
 - [x] MCP tools auto-projected from `video.*` tRPC (play/seek/queue/convert…)
 - [x] Context-bus producer: current media/position/selection sendable to Chat
 
-## 32. And More (Dockflow beyond VLC)
+## 32. And More (Dockflow beyond VLC) — slice 29: continue-watching home row + storage prune policies
 
 - [x] Storyboard seek thumbnails + scene-detection chapter index
 - [ ] Skip intro/credits detection (audio fingerprint + chapter heuristics) — partial slice 7: chapter-title + conservative first-chapter heuristic, skip buttons in More section; audio fingerprint pending
@@ -559,7 +559,7 @@ video-smoke all ok).
 - [ ] HDR analysis: MaxCLL/FALL readout, tone-map preview compare
 - [x] Watch-together rooms: synchronised play/pause/seek, chat, host controls — slice 19 (see §21)
 - [ ] Phone-as-remote: QR pair, transport + queue control
-- [ ] Continue watching across devices/accounts surfaces (home row)
+- [x] Continue watching across devices/accounts surfaces (home row) — slice 29: per-account server home row (progress %, remaining, next-up episode, remove), same on every surface
 - [ ] Smart download/offline: pre-transcode to device profile (Tauri/web cache)
 - [ ] Clip sharing: mark in/out, export/share clip with link (access-controlled) — partial slice 7: `video.clipExport` in/out GIF/WebP/MP4 to video-output/clips; share link pending
 - [x] GIF/WebP clip export with caption text
@@ -571,7 +571,7 @@ video-smoke all ok).
 - [ ] Library enrichment: cast/crew/ratings providers (opt-in, key-gated)
 - [ ] Release calendar / new-episode tracking for shows in library
 - [x] Duplicate/quality upgrade detection (same title, better encode exists)
-- [ ] Storage manager: cache/transcode disk usage, prune policies — partial slice 7: `video.storageUsage`/`storagePrune` (oldest-cache-first, outputs never deleted, dry-run default); prune UI + scheduled policies pending
+- [x] Storage manager: cache/transcode disk usage, prune policies — slice 29: usage + largest (slice 7) plus prune-policy UI/engine (max cache age and/or budget, oldest-first, outputs never deleted, dry-run default)
 - [ ] Per-profile video defaults (kids profile: ratings cap, no sout/convert)
 - [x] Ambient mode: blurred colour bleed around video (theme-aware)
 - [ ] Theatre mode: dim shell chrome, centred video, queue rail — partial slice 7: sidebar hidden + exit affordance; queue rail pending
