@@ -2694,6 +2694,14 @@ html[data-wrap-tabs="on"] .dv-tabs-container {
 html[data-wrap-tabs="on"] .dv-tabs-container .dv-tab {
   height: var(--tabbar-height);
 }
+/* Editor tabs visibility (workbench.editor.showTabs): single keeps
+   only each group's active tab; none collapses the whole tab bar. */
+html[data-show-tabs="single"] .dv-tabs-container .dv-tab.dv-inactive-tab {
+  display: none;
+}
+html[data-show-tabs="none"] .dv-tabs-and-actions-container {
+  display: none;
+}
 /* biome-ignore lint/style/noDescendingSpecificity: pill container rule later in file wins for pill style */
 html[data-tab-style] .dv-tabs-and-actions-container {
   background-color: var(--tab-group-header-background);

@@ -47,9 +47,11 @@ import { sendItemsToComposer } from '@/lib/context-bus';
 import { useKeyCommand } from '@/lib/keybindings';
 import { useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { useSetting } from '@/lib/settings';
 import { suggestBranchName } from '@/lib/smart-defaults/suggest-branch-name';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import { resolveAutofetchPeriodMs } from '@/lib/workbench-options/resolve-git-autofetch';
 import { useAppStore } from '@/store/app-store';
 
 type SelectedDiff = GitDiffSelection;
@@ -164,6 +166,24 @@ export function GitPanel() {
     }),
   );
   const fetchRemote = useMutation(trpc.git.fetch.mutationOptions(remoteAction('Fetched')));
+  // git.autofetch: silent interval fetch while this panel is mounted;
+  // errors stay silent so an offline remote cannot spam toasts.
+  const autofetch = useSetting<boolean>('git.autofetch') === true;
+  const autofetchPeriodMs = resolveAutofetchPeriodMs(useSetting<unknown>('git.autofetchPeriod'));
+  const silentFetch = useMutation(
+    trpc.git.fetch.mutationOptions({
+      onSuccess: async () => {
+        await invalidateGit();
+      },
+      onError: () => {},
+    }),
+  );
+  const silentFetchRef = silentFetch.mutate;
+  useEffect(() => {
+    if (!autofetch || !enabled) return;
+    const timer = setInterval(() => silentFetchRef(), autofetchPeriodMs);
+    return () => clearInterval(timer);
+  }, [autofetch, autofetchPeriodMs, enabled, silentFetchRef]);
   const pull = useMutation(trpc.git.pull.mutationOptions(remoteAction('Pulled')));
   const push = useMutation(trpc.git.push.mutationOptions(remoteAction('Pushed')));
   const remoteBusy = fetchRemote.isPending || pull.isPending || push.isPending;

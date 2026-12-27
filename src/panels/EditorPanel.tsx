@@ -52,6 +52,11 @@ import {
   applyFileSaveOptions,
   resolveFileSaveOptions,
 } from '@/lib/workbench-options/apply-file-save-options';
+import {
+  associatedLanguage,
+  parseFileAssociations,
+} from '@/lib/workbench-options/match-file-associations';
+import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
 import { findMatchRanges } from '@/lib/workspace-search/find-match-ranges';
 import { useAppStore } from '@/store/app-store';
 
@@ -242,6 +247,8 @@ function RealFileEditor({ path }: { path: string }) {
   const tabSize = useSetting<number>('editor.tabSize');
   const insertSpaces = useSetting<boolean>('editor.insertSpaces') !== false;
   const languageOverrides = parseLanguageOverrides(useSetting<unknown>('editor.languageOverrides'));
+  const fileAssociations = parseFileAssociations(useSetting<unknown>('files.associations'));
+  const defaultEncoding = resolveFilesEncoding(useSetting<unknown>('files.encoding'));
   const detectIndentation = useSetting<boolean>('editor.detectIndentation') === true;
   const formatOnSave = useSetting<boolean>('editor.formatOnSave');
   const autoSave = useSetting<string>('files.autoSave');
@@ -267,13 +274,23 @@ function RealFileEditor({ path }: { path: string }) {
   const file = useQuery({
     ...trpc.files.read.queryOptions({
       path,
-      ...(reopenEncoding ? { encoding: reopenEncoding } : {}),
+      // files.encoding: utf8 keeps server detection; anything else is
+      // the default decoding until the picker reopens explicitly.
+      ...(reopenEncoding
+        ? { encoding: reopenEncoding }
+        : defaultEncoding !== 'utf8'
+          ? { encoding: defaultEncoding }
+          : {}),
     }),
     enabled: Boolean(session),
   });
   const fileEncoding = saveEncoding ?? file.data?.encoding ?? 'utf8';
   const editorLanguage = file.data
-    ? resolveEditorLanguage(languageOverrides, path, file.data.language)
+    ? resolveEditorLanguage(
+        languageOverrides,
+        path,
+        associatedLanguage(path, fileAssociations) ?? file.data.language,
+      )
     : 'plaintext';
   const lspEnabled = useSetting<boolean>('lsp.enabled');
   const lspServers = useQuery({

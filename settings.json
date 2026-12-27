@@ -1045,6 +1045,18 @@
           ]
         },
         {
+          "key": "workbench.editor.showTabs",
+          "label": "Editor tabs",
+          "description": "Show all editor tabs, only the active tab of each group, or no tab bars.",
+          "type": "select",
+          "default": "multiple",
+          "options": [
+            { "value": "multiple", "label": "Multiple" },
+            { "value": "single", "label": "Single (active only)" },
+            { "value": "none", "label": "None" }
+          ]
+        },
+        {
           "key": "window.title",
           "label": "Window title",
           "description": "Browser tab title template. ${activeEditorShort}, ${rootName} and ${appName} are substituted; empty uses the default.",
@@ -1157,6 +1169,17 @@
             { "value": "auto", "label": "Auto" },
             { "value": "never", "label": "Never" },
             { "value": "windowed", "label": "Windowed only" }
+          ]
+        },
+        {
+          "key": "window.titleBarStyle",
+          "label": "Title bar style",
+          "description": "Custom shows Dockflow's title bar; native hides it so the OS or browser chrome is the title bar. Shell layout edit mode always shows it.",
+          "type": "select",
+          "default": "custom",
+          "options": [
+            { "value": "custom", "label": "Custom" },
+            { "value": "native", "label": "Native" }
           ]
         }
       ]
@@ -2642,6 +2665,30 @@
           "default": ""
         },
         {
+          "key": "files.associations",
+          "label": "File associations",
+          "description": "Glob to language mappings for the editor, e.g. *.foo: json; **/Dockerfile.*: dockerfile. A JSON object string works too. Later entries win; the status-bar language picker overrides per file.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "files.encoding",
+          "label": "File encoding",
+          "description": "Default decoding for opened files. UTF-8 keeps automatic detection; any other value forces that decoding unless you reopen with the encoding picker.",
+          "type": "select",
+          "default": "utf8",
+          "options": [
+            { "value": "utf8", "label": "UTF-8 (detect)" },
+            { "value": "utf8bom", "label": "UTF-8 with BOM" },
+            { "value": "utf16le", "label": "UTF-16 LE" },
+            { "value": "utf16be", "label": "UTF-16 BE" },
+            { "value": "windows1250", "label": "Windows 1250" },
+            { "value": "windows1252", "label": "Windows 1252" },
+            { "value": "iso88591", "label": "ISO 8859-1" },
+            { "value": "iso88592", "label": "ISO 8859-2" }
+          ]
+        },
+        {
           "key": "explorer.sortOrder",
           "label": "Explorer sort order",
           "description": "How Explorer orders files and folders.",
@@ -2831,6 +2878,24 @@
           "description": "Ask before syncing (pull then push) from Source Control.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "git.autofetch",
+          "label": "Git autofetch",
+          "description": "Silently fetch from the remote on an interval while Source Control is open.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "git.autofetchPeriod",
+          "label": "Git autofetch period",
+          "description": "Seconds between automatic fetches (30-3600).",
+          "type": "number",
+          "unit": "s",
+          "default": 180,
+          "min": 30,
+          "max": 3600,
+          "step": 30
         }
       ]
     },

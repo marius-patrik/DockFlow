@@ -24,6 +24,7 @@ import {
 } from '@/lib/theme-stack';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
+import { resolveShowTabs } from '@/lib/workbench-options/resolve-show-tabs';
 import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import {
   activeFilePathFromPanelId,
@@ -524,6 +525,11 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const wrapTabsRaw =
     'editor.wrapTabs' in values ? merged['editor.wrapTabs'] : previousValues['editor.wrapTabs'];
   document.documentElement.dataset.wrapTabs = wrapTabsRaw === true ? 'on' : 'off';
+  const showTabsRaw =
+    'workbench.editor.showTabs' in values
+      ? merged['workbench.editor.showTabs']
+      : previousValues['workbench.editor.showTabs'];
+  document.documentElement.dataset.showTabs = resolveShowTabs(showTabsRaw);
   const tabHeightRaw =
     'editor.tabHeight' in values ? merged['editor.tabHeight'] : previousValues['editor.tabHeight'];
   document.documentElement.dataset.tabHeight = resolveTabHeight(tabHeightRaw);
