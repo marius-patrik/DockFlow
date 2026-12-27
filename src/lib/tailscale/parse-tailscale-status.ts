@@ -43,6 +43,20 @@ function peer(raw: unknown): TailscalePeer {
     tags: strList(p.Tags),
     rxBytes: num(p.RxBytes),
     txBytes: num(p.TxBytes),
+    curAddr: str(p.CurAddr),
+    lastHandshake:
+      str(p.LastHandshake) && !str(p.LastHandshake).startsWith('0001-')
+        ? str(p.LastHandshake)
+        : null,
+    allowedIps: strList(p.AllowedIPs),
+    shareeNode: bool(p.ShareeNode),
+    connection: !bool(p.Online)
+      ? 'offline'
+      : str(p.CurAddr)
+        ? 'direct'
+        : bool(p.Active)
+          ? 'relay'
+          : 'idle',
   };
 }
 
@@ -95,6 +109,8 @@ export function parseTailscaleStatus(raw: unknown): TailscaleStatus {
     approvedRoutes: approval.approvedRoutes,
     pendingRoutes: approval.pendingRoutes,
     keyExpiry: selfRaw?.keyExpiry ?? null,
+    health: strList(s.Health).filter(Boolean),
+    certDomains: strList(s.CertDomains),
   };
 }
 

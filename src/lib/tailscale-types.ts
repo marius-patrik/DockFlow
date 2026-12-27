@@ -16,6 +16,12 @@ export interface TailscalePeer {
   tags: string[];
   rxBytes: number;
   txBytes: number;
+  /** Slice 5: live connection detail from status --json. */
+  curAddr: string;
+  lastHandshake: string | null;
+  allowedIps: string[];
+  shareeNode: boolean;
+  connection: 'direct' | 'relay' | 'idle' | 'offline';
 }
 
 export interface TailscaleServeMapping {
@@ -67,6 +73,9 @@ export interface TailscaleStatus {
   /** Slice 4: advertised routes by admin-console approval state. */
   approvedRoutes: string[];
   pendingRoutes: string[];
+  /** Slice 5: daemon health warnings + HTTPS cert domains. */
+  health: string[];
+  certDomains: string[];
 }
 
 export const EMPTY_TAILSCALE_STATUS: TailscaleStatus = {
@@ -102,4 +111,6 @@ export const EMPTY_TAILSCALE_STATUS: TailscaleStatus = {
   sshServer: false,
   approvedRoutes: [],
   pendingRoutes: [],
+  health: [],
+  certDomains: [],
 };
