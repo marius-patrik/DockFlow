@@ -1,6 +1,6 @@
 # Plan + contract: Illustrator-parity vector editor panel
 
-Status: slices 1-3 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
+Status: slices 1-4 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
 Clipper2 + HarfBuzz + MuPDF): panel `illustrator` (display name Vector),
 scene model `src/lib/illustrator/` (document version 2: appearance stacks
 with multiple fills/strokes, solid/gradient/pattern paints, per-item
@@ -28,8 +28,21 @@ Canvas2D; panel multi-select (Shift-click), pencil/curvature/shaper/
 scissors tools, Pathfinder/Path/Transform/Align menus, transform-again,
 arrow-key move. Slice-3 partials: Live Paint/Shape Builder, compound
 shapes (live operands), offset as live effect, outline dashes/variable
-width, simplify dialog, transform tools drag/pivot, knife. Remaining
-slices per §7. Positive statements only; this file is the
+width, simplify dialog, transform tools drag/pivot, knife. Slice 4
+(Type, parity 53/714): character/paragraph attrs + styles in the model,
+pure `src/lib/illustrator/text.ts` (case, smart punctuation,
+hyphenation, wrap, type-on-path placement with all five effects,
+create-outlines, threading), server `src/server/illustrator-text.ts`
+(font registry over system fonts, HarfBuzz shaping with OpenType
+features + variable axes, paragraph layout wrap/justify/align/indents/
+lists/overflow, glyph browser) behind `illustrator.fonts`/`glyphs`/
+`layoutText`/`layoutThread`/`createOutlines`/`textOp` (auto-MCP),
+Type panel (Character/Paragraph/OpenType/Styles/Glyphs), point/area/
+path/vertical tools, SVG live-text attrs round-trip; panel menus wired
+into the toolbar contribution (they were built but unmounted).
+Slice-4 partials: type inside closed path, touch type, text wrap,
+area auto-size/rows-columns, spellcheck, tabs/keep options, style
+redefine dialogs. Remaining slices per §7. Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every
 box checked + verified. Dependency picks marked **DECISION (Patrik)**
