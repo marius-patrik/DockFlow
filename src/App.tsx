@@ -121,6 +121,7 @@ import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
 import { useFileWatch } from '@/lib/watch';
 import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
+import { useWindowTitle } from '@/lib/window-title/use-window-title';
 import type { AppRouter } from '@/server/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
 
@@ -383,6 +384,7 @@ function DockflowShell() {
   const client = useTRPCClient();
   useLayoutSync();
   useFileWatch();
+  useWindowTitle();
 
   // Apply persisted settings (theme, language, omnibar location, …) on load.
   useEffect(() => {

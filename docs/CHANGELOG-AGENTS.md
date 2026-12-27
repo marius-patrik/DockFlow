@@ -4090,3 +4090,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   colour-only profiles (`src/lib/theme-import/`, recognised by content
   in `profileFromFiles`; single-file import no longer routed through
   unzip). STYLING-ENGINE 189 → 190 done / 46 open. Unit tests 5/5.
+- UX phase 8 (2026-12-27): window identity — document title
+  `[● ]panel — workspace — Dockflow` from active panel/workspace/dirty
+  state, theme-coloured SVG favicon with dirty dot, `beforeunload`
+  confirmation while editor files are unsaved. Pure logic in
+  `src/lib/window-title/`, contract `docs/plans/ux-phase8.md`,
+  unit tests 4/4.

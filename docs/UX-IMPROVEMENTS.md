@@ -371,6 +371,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   clear-on-send writes through so sent text never resurrects,
   "Draft restored" notice EN/CS/SK, unit tests 9/9. Remaining:
   unsaved editor buffers, terminal scrollback, form inputs.)
+  (Phase 8: reload/close confirms while editor files are dirty, so the
+  window-close path no longer loses edits silently; buffer restore
+  itself remains.)
 - [ ] **P0** Sync conflicts surfaced with diff/choice; local copy always
   kept until resolved; sync status visible (synced/syncing/offline/
   conflict) in statusbar.
@@ -658,7 +661,10 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   at narrow widths; customisable.
 - [ ] **P1** Sidebar sections remember scroll/expansion per workspace;
   drag between sections where meaningful.
-- [ ] **P2** Window title/favicon reflect active panel + dirty state.
+- [x] **P2** Window title/favicon reflect active panel + dirty state.
+  (Phase 8, docs/plans/ux-phase8.md: title `[● ]panel — workspace —
+  Dockflow`, theme-coloured SVG favicon with dirty dot, beforeunload
+  guard while editor files are unsaved — unit tests 4/4.)
 
 ### Files
 - [ ] **P0** Create/rename/delete/move with inline editing, validation,
