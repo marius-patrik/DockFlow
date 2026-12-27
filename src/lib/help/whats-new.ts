@@ -16,7 +16,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
-      'Profiles now live in the .data folder (.data/profiles), with an empty .data/resourcepacks folder beside them; your own profile files mirror to .data/user-profiles',
+      'Profiles are now resource packs in .data/resourcepacks: each pack holds languages, layouts, profiles, file and UI icons, and themes, with files named per pack and room for multiple options in each; your own profile files mirror to .data/user-profiles',
     surface: 'Settings → Profiles',
   },
   {

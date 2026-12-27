@@ -34,7 +34,7 @@ describe('preview tab label vars (STYLING-ENGINE §O)', () => {
   });
 
   test('VS Code profile ships italic preview tabs as data in both modes', () => {
-    const color = json('.data/profiles/vscode/color.json');
+    const color = json('.data/resourcepacks/vscode/themes/vscode.json');
     const themeVars = color.settings['appearance.themeVars'] as Record<
       string,
       Record<string, string>

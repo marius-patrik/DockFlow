@@ -95,10 +95,10 @@ describe('settings and profile data', () => {
     expect(SETTING_DEFAULTS['general.activityBarLabels']).toBe('never');
   });
   test('macOS ships recents, Windows ships when-full labels, as data', () => {
-    const macos = JSON.parse(readFileSync('.data/profiles/macos/layout.json', 'utf8'));
+    const macos = JSON.parse(readFileSync('.data/resourcepacks/macos/layouts/macos.json', 'utf8'));
     expect(macos.settings['general.pinnedDockShowRecents']).toBe(true);
     expect(macos.settings['general.pinnedDockSeparator']).toBe('both');
-    const windows = JSON.parse(readFileSync('.data/profiles/windows/layout.json', 'utf8'));
+    const windows = JSON.parse(readFileSync('.data/resourcepacks/windows/layouts/windows.json', 'utf8'));
     expect(windows.settings['general.activityBarLabels']).toBe('when-full');
   });
 });

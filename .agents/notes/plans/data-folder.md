@@ -1,24 +1,39 @@
-# `.data/` folder
+# `.data/` folder and resource packs
 
-Patrik 2026-12-28: add a `.data` folder, move profiles under it, and add
-an empty `resourcepacks` subfolder.
+Patrik 2026-12-28: add a `.data` folder and move profiles under it
+with an empty `resourcepacks` subfolder; then profiles are renamed to
+resource packs — subfolders languages/layouts/profiles/icons
+(file + ui)/themes, files named per pack, multiple options each.
 
 ## Layout
 
-- `.data/profiles/<id>/` — built-in profile folders (manifest + JSON
-  layers), imported by `src/lib/theme-stack.ts`; non-default profiles
-  lazy-load exactly as before. Tracked in git.
-- `.data/resourcepacks/` — empty (`.gitkeep` so git tracks it), reserved
-  for resource packs.
+- `.data/resourcepacks/<pack>/` — one built-in resource pack per
+  profile (dockflow, vscode, claude, chatgpt, macos, windows,
+  windows-xp), tracked in git:
+  - `languages/` — language options the pack ships (empty today,
+    `.gitkeep`; app locales stay in `src/i18n/` until a pack ships one).
+  - `layouts/<pack>.json` — layout layer (`kind:'layout'`).
+  - `profiles/<pack>.json` — profile manifest
+    `{id,label,description,stack}`; the context-menu, keybindings and
+    video layers sit beside it as `profiles/<pack>-context-menu.json`,
+    `profiles/<pack>-keybindings.json`, `profiles/<pack>-video.json`.
+  - `icons/file/<pack>.json` — file-icon layer (`kind:'file-icons'`).
+  - `icons/ui/<pack>.json` — UI-icon layer (`kind:'ui-icons'`).
+  - `themes/<pack>.json` — colour layer (`kind:'color'`).
+  - Files are named per pack. `<pack>.json` is the default option in
+    each subfolder; a pack ships further options as
+    `<pack>-<option>.json` beside it (multiple options each), wired in
+    `src/lib/theme-stack.ts` when a surface offers the choice.
 - `.data/user-profiles/<userId>/<id>/` — server mirror of an account's
   user profiles (`src/server/profiles.ts`), gitignored runtime data.
-  Kept apart from `.data/profiles/` so a user id can never collide with
-  or overwrite a built-in profile folder; the settings record
-  (Postgres, per account) stays the sync source of truth.
+  Kept apart from the shipped packs so a user id can never collide
+  with or overwrite a built-in pack; the settings record (Postgres,
+  per account) stays the sync source of truth.
 
 ## Contract
 
-- Profile folder shape, layer kinds, resolution order and settings
-  semantics are unchanged; only paths move.
+- Layer kinds, manifest shape, resolution order, lazy loading of
+  non-default packs and settings semantics are unchanged; only the
+  on-disk layout and names move.
 - Every code, script, test and current-doc reference points at the new
   paths; historical changelog entries keep the path that was true then.

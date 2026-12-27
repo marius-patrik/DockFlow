@@ -55,7 +55,7 @@ describe('tree row style vars', () => {
   });
 
   test('VS Code ships 22px square rows + guide stroke in both modes', () => {
-    const color = JSON.parse(read('.data/profiles/vscode/color.json'));
+    const color = JSON.parse(read('.data/resourcepacks/vscode/themes/vscode.json'));
     const themeVars = color.settings['appearance.themeVars'] as Record<
       string,
       Record<string, string>

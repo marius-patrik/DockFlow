@@ -9,7 +9,7 @@ import { protectedProcedure, t } from './procedure';
 /**
  * User profile folders on disk: .data/user-profiles/<userId>/<profileId>/
  * {profile,layout,color,ui-icons,file-icons,context-menu,keybindings,video}.json — the same folder
- * shape as the built-ins in repo .data/profiles/. The settings record
+ * shape as the built-ins in repo .data/resourcepacks/. The settings record
  * (Postgres, per account) is the sync source of truth; `sync` mirrors
  * it to folders so profiles are real files the user can inspect/copy,
  * and `list` reads folders back (e.g. dropped in by hand).

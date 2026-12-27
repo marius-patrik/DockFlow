@@ -82,7 +82,7 @@ describe('workbench chrome settings contract', () => {
   });
 
   test('VS Code profile ships simple incremental naming as layout data', () => {
-    const layout = JSON.parse(readFileSync('.data/profiles/vscode/layout.json', 'utf8')) as {
+    const layout = JSON.parse(readFileSync('.data/resourcepacks/vscode/layouts/vscode.json', 'utf8')) as {
       settings: Record<string, unknown>;
     };
     expect(layout.settings['explorer.incrementalNaming']).toBe('simple');
