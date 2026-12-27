@@ -50,9 +50,9 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
         'editor.background': 42,
       },
     });
-    expect(profile).not.toBeNull();
+    if (!profile?.layers.color) throw new Error('expected colour profile');
     const vars = (
-      profile?.layers.color?.settings['appearance.themeVars'] as {
+      profile.layers.color.settings['appearance.themeVars'] as {
         dark: Record<string, string>;
       }
     ).dark;

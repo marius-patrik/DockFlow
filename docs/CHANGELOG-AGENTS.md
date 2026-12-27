@@ -4072,3 +4072,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   ERC sidebar section with live debounced server ERC, unit tests
   9/9, kicad-smoke all ok. 11 parity boxes flipped
   (354 checked / 177 open).
+- 2026-12-27 VS Code colour keys batch (§29): extracted
+  `VSCODE_COLOR_MAP` to `src/lib/vscode-color-map.ts`, expanded
+  35 -> 107 keys (activity bar/badge, sidebar, editor/find, tabs,
+  panel/status/title bars, list, input/button/badge, scrollbar,
+  terminal + 16 ANSI, diff, menu/notifications/quick-input/
+  breadcrumb, git decorations, global); VS Code profile colour
+  layer gained exact Dark Modern ANSI/diff/menu-separator/link/
+  activity-bar-active values; unit tests 5/5
+  (`tests/unit/vscode-color-keys.test.ts`: every mapped var real in
+  index.css + set by profile, import conversion). 73 §29 boxes
+  flipped where exact; mapped-but-shared and no-var keys annotated
+  open. Parity 170 -> 243 checked / 408 open.
