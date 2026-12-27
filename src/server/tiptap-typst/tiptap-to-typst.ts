@@ -8,6 +8,7 @@ import {
 } from '../../lib/document/styles';
 import type { TiptapNode } from '../../lib/document-types';
 import { getActiveCatalogue, setActiveCatalogue } from './active-catalogue';
+import { resetHeadingLabels } from './active-heading-labels';
 import { blockToTypst } from './block-to-typst';
 
 export interface TypstSerializeResult {
@@ -21,6 +22,7 @@ export function tiptapToTypst(
 ): TypstSerializeResult {
   const custom = normalizeCustomStyles(customStyles);
   setActiveCatalogue(styleCatalogue(custom));
+  resetHeadingLabels();
   try {
     const unsupported = new Set<string>();
     const root = doc as TiptapNode | null;

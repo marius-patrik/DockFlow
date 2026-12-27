@@ -27,14 +27,34 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         handle: () => out.push(textNode('\t')),
       },
       {
-        re: /^#link\("((?:[^"\\]|\\.)*)"\)\[([^\]]*)\]/,
-        handle: (m) =>
+        // Bookmark anchor emitted by the serializer.
+        re: /^#metadata\(none\) <([\p{L}_][\p{L}\p{N}_]*)>/u,
+        handle: (m) => out.push({ type: 'bookmark', attrs: { name: m[1] } }),
+      },
+      {
+        // External link, or place link to a heading/bookmark label;
+        // the ScreenTip tooltip rides a marker comment.
+        re: /^#link\((?:"((?:[^"\\]|\\.)*)"|<([\p{L}_][\p{L}\p{N}_-]*)>)\)\[(?:\/\* link-title: ([^*]*) \*\/)?([^\]]*)\]/u,
+        handle: (m) => {
+          const href = m[1] ?? `#${m[2]}`;
+          let title: string | undefined;
+          if (m[3]) {
+            try {
+              title = decodeURIComponent(m[3].trim());
+            } catch {
+              title = undefined;
+            }
+          }
           out.push(
-            ...parseTypstInlines(m[2]).map((node) => ({
+            ...parseTypstInlines(m[4]).map((node) => ({
               ...node,
-              marks: [...(node.marks ?? []), { type: 'link', attrs: { href: m[1] } }],
+              marks: [
+                ...(node.marks ?? []),
+                { type: 'link', attrs: title ? { href, title } : { href } },
+              ],
             })),
-          ),
+          );
+        },
       },
       {
         // Character style call emitted by the serializer.

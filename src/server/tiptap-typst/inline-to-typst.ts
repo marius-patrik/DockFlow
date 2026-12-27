@@ -11,6 +11,11 @@ import { escapeTypstString } from './escape-typst-string';
 
 export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
   if (node.type === 'hardBreak') return ' \\\n';
+  if (node.type === 'bookmark') {
+    const name = String(node.attrs?.name ?? '');
+    // Bookmark anchor: metadata element carrying the label.
+    return /^[\p{L}_][\p{L}\p{N}_]*$/u.test(name) ? `#metadata(none) <${name}>` : '';
+  }
   if (node.type === 'image') {
     const src = String(node.attrs?.src ?? '');
     const alt = String(node.attrs?.alt ?? '');
@@ -160,7 +165,14 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
   const link = marks.find((mark) => mark.type === 'link');
   if (link) {
     const href = String(link.attrs?.href ?? '');
-    if (href) out = `#link("${escapeTypstString(href)}")[${out}]`;
+    const title = typeof link.attrs?.title === 'string' ? link.attrs.title : '';
+    const marker = title ? `/* link-title: ${encodeURIComponent(title)} */` : '';
+    if (href.startsWith('#') && /^[\p{L}_][\p{L}\p{N}_-]*$/u.test(href.slice(1))) {
+      // Place in this document: link to the heading/bookmark label.
+      out = `#link(<${href.slice(1)}>)[${marker}${out}]`;
+    } else if (href) {
+      out = `#link("${escapeTypstString(href)}")[${marker}${out}]`;
+    }
   }
   out = `${leading.replace(/\t/g, '#h(1.27cm)')}${out}${trailing.replace(/\t/g, '#h(1.27cm)')}`;
   for (const mark of marks) {

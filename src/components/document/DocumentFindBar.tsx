@@ -286,6 +286,9 @@ function collectGoToEntries(editor: Editor): Record<GoToTarget, GoToEntry[]> {
     if (name === 'heading' && Number(node.attrs?.level ?? 1) === 1 && pos > 0) {
       entries.section.push({ pos: pos + 1, label });
     }
+    if (name === 'bookmark' && node.attrs?.name) {
+      entries.bookmark.push({ pos, label: String(node.attrs.name) });
+    }
     const leaf = name === 'image' || name === 'horizontalRule';
     for (const target of NODE_GO_TO_TARGETS[name] ?? []) {
       entries[target].push({

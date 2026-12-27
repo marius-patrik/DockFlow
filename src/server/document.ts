@@ -19,6 +19,16 @@ import {
   tableBlockToText,
   textToTableRows,
 } from '../lib/document/insert-tables';
+import {
+  CROSS_REFERENCE_MODES,
+  collectCrossReferenceTargets,
+  crossReferenceDisplay,
+  HYPERLINK_KINDS,
+  normalizeHyperlink,
+  sortBookmarks,
+  suggestBookmarkName,
+  validateBookmarkName,
+} from '../lib/document/links';
 import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
 import { analyzeProofing } from '../lib/document/proofing';
 import { normalizeCustomStyles } from '../lib/document/styles';
@@ -511,6 +521,63 @@ export const documentRouter = t.router({
     pictureFormat: protectedProcedure
       .input(z.object({ format: z.unknown() }))
       .mutation(({ input }) => ({ format: normalizePictureFormat(input.format) })),
+    /** Insert > Links (docs/plans/document-links.md). */
+    hyperlink: protectedProcedure
+      .input(
+        z.object({
+          kind: z.enum(HYPERLINK_KINDS).optional(),
+          address: z.string().max(4000),
+          displayText: z.string().max(1000).optional(),
+          tooltip: z.string().max(300).optional(),
+          targetFrame: z.string().max(64).optional(),
+          subject: z.string().max(300).optional(),
+        }),
+      )
+      .mutation(({ input }) => normalizeHyperlink(input)),
+    bookmarks: protectedProcedure
+      .input(
+        z.object({
+          name: z.string().max(200).optional(),
+          suggestFrom: z.string().max(1000).optional(),
+          list: z
+            .array(
+              z.object({
+                name: z.string().max(64),
+                hidden: z.boolean(),
+                order: z.number().int().min(0),
+              }),
+            )
+            .max(1000)
+            .optional(),
+          sortBy: z.enum(['name', 'location']).optional(),
+        }),
+      )
+      .mutation(({ input }) => ({
+        validation: input.name === undefined ? null : validateBookmarkName(input.name),
+        suggestion: input.suggestFrom ? suggestBookmarkName(input.suggestFrom) : null,
+        sorted: input.list ? sortBookmarks(input.list, input.sortBy ?? 'name') : null,
+      })),
+    crossReferences: protectedProcedure
+      .input(
+        z.object({
+          document: z.unknown(),
+          mode: z.enum(CROSS_REFERENCE_MODES).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        if (JSON.stringify(input.document ?? null).length > 2_000_000) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Document is too large.' });
+        }
+        const targets = collectCrossReferenceTargets(
+          input.document as Parameters<typeof collectCrossReferenceTargets>[0],
+        );
+        return {
+          targets: targets.map((target) => ({
+            ...target,
+            display: crossReferenceDisplay(target, input.mode ?? 'full'),
+          })),
+        };
+      }),
     convertTableToText: protectedProcedure
       .input(
         z.object({

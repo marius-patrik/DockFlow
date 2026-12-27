@@ -261,12 +261,12 @@
 
 ### Links
 
-- [ ] Hyperlink insert/edit/remove (Ctrl+K): web, file, place in document, email
-- [ ] Hyperlink display text, tooltip (ScreenTip), target frame
-- [ ] Auto-hyperlink URLs/emails as typed; remove hyperlink, follow Ctrl+click
-- [ ] Bookmark insert, go to, delete, hidden bookmarks, sort by name/location
-- [ ] Cross-reference: heading, bookmark, footnote, endnote, equation, figure, table, numbered item
-- [ ] Cross-reference insert as hyperlink; relative position (above/below)
+- [x] Hyperlink insert/edit/remove (Ctrl+K): web, file, place in document, email — Links bar Hyperlink tab (kind picker, place offers bookmarks + headings), editor-scoped Ctrl+K, Insert > Hyperlink, remove link; engine `src/lib/document/links.ts` normalises (bare domain gains https, javascript:/data: refused, Windows/POSIX/relative file paths, mailto + subject) unit-tested, server `document.insert.hyperlink` auto-MCP 2026-12-27
+- [x] Hyperlink display text, tooltip (ScreenTip), target frame — display-text field (edits replace the selection keeping marks), tooltip stored as link `title` attr (Typst marker round-trip), target frame _self/_blank/_parent/_top 2026-12-27
+- [x] Auto-hyperlink URLs/emails as typed; remove hyperlink, follow Ctrl+click — link extension autolink + linkOnPaste, remove in the Links bar, Ctrl+click follows (place scrolls to bookmark/heading, external opens in target frame, unsafe schemes refused) 2026-12-27
+- [x] Bookmark insert, go to, delete, hidden bookmarks, sort by name/location — bookmark inline node (bracket marker, hidden `_` names invisible), Links bar Bookmark tab (Word name rules, re-adding moves it, hidden toggle, sort), Go To > Bookmark finds explicit bookmarks, Typst `#metadata(none) <name>` round-trip + real compile verified 2026-12-27
+- [x] Cross-reference: heading, bookmark, footnote, endnote, equation, figure, table, numbered item — targets extracted from the document (headings slug-deduped, figures/tables numbered with alt/first-cell text, ordered-list items with start offset; footnote/endnote/equation node kinds counted as they land), server `document.insert.crossReferences` auto-MCP 2026-12-27
+- [x] Cross-reference insert as hyperlink; relative position (above/below) — insert-as modes full/label-number/text-only/above-below, optional hyperlink to the target anchor (heading `<slug>` labels emitted so PDF links resolve) 2026-12-27
 
 ### Comments
 
