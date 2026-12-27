@@ -14,6 +14,94 @@ export const sheetCellSchema = z.object({
 });
 export type SheetCell = z.infer<typeof sheetCellSchema>;
 
+export const sheetRangeSchema = z.object({
+  startRow: z.number().int().min(0),
+  startColumn: z.number().int().min(0),
+  endRow: z.number().int().min(0),
+  endColumn: z.number().int().min(0),
+});
+export const sheetConditionalFormatSchema = z.object({
+  range: sheetRangeSchema,
+  type: z.enum([
+    'cellIs',
+    'containsText',
+    'duplicate',
+    'unique',
+    'top10',
+    'aboveAverage',
+    'expression',
+  ]),
+  operator: z
+    .enum([
+      'greaterThan',
+      'lessThan',
+      'between',
+      'notBetween',
+      'equal',
+      'notEqual',
+      'greaterThanOrEqual',
+      'lessThanOrEqual',
+    ])
+    .optional(),
+  formulae: z.array(z.string().max(512)).max(2).default([]),
+  text: z.string().max(512).optional(),
+  rank: z.number().int().min(1).max(1000).optional(),
+  percent: z.boolean().optional(),
+  bottom: z.boolean().optional(),
+  aboveAverage: z.boolean().optional(),
+  priority: z.number().int().min(1).default(1),
+  stopIfTrue: z.boolean().optional(),
+  style: z
+    .object({
+      bg: z.string().max(32).optional(),
+      color: z.string().max(32).optional(),
+      bold: z.boolean().optional(),
+    })
+    .default({}),
+});
+export type SheetConditionalFormat = z.infer<typeof sheetConditionalFormatSchema>;
+export const sheetDataValidationSchema = z.object({
+  range: sheetRangeSchema,
+  type: z.enum(['any', 'whole', 'decimal', 'list', 'date', 'time', 'textLength', 'custom']),
+  operator: z
+    .enum([
+      'between',
+      'notBetween',
+      'equal',
+      'notEqual',
+      'greaterThan',
+      'lessThan',
+      'greaterThanOrEqual',
+      'lessThanOrEqual',
+    ])
+    .optional(),
+  formulae: z.array(z.string().max(2048)).max(2).default([]),
+  allowBlank: z.boolean().default(true),
+  showDropDown: z.boolean().optional(),
+  promptTitle: z.string().max(255).optional(),
+  prompt: z.string().max(1024).optional(),
+  errorTitle: z.string().max(255).optional(),
+  error: z.string().max(1024).optional(),
+  errorStyle: z.enum(['stop', 'warning', 'information']).optional(),
+});
+export type SheetDataValidation = z.infer<typeof sheetDataValidationSchema>;
+export const sheetDefinedNameSchema = z.object({
+  name: z.string().min(1).max(255),
+  refersTo: z.string().min(1).max(2048),
+  scopeSheetId: z.string().max(128).optional(),
+  comment: z.string().max(1024).optional(),
+  hidden: z.boolean().optional(),
+});
+export type SheetDefinedName = z.infer<typeof sheetDefinedNameSchema>;
+/** Excel defined-name rules: letter/_/\\ start, no cell-ref-like names. */
+export function isValidDefinedName(name: string): boolean {
+  return (
+    /^[A-Za-z_\\][A-Za-z0-9_.?\\]*$/.test(name) &&
+    !/^\$?[A-Za-z]{1,3}\$?\d+$/.test(name) &&
+    !/^[Rr][0-9]+[Cc][0-9]+$/.test(name) &&
+    !/^(TRUE|FALSE)$/i.test(name)
+  );
+}
 export const sheetWorksheetSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(255),
@@ -38,6 +126,8 @@ export const sheetWorksheetSchema = z.object({
   columnData: z
     .record(z.string(), z.object({ w: z.number().optional(), hd: z.number().optional() }))
     .default({}),
+  conditionalFormats: z.array(sheetConditionalFormatSchema).max(512).default([]),
+  dataValidations: z.array(sheetDataValidationSchema).max(512).default([]),
   freeze: z
     .object({
       xSplit: z.number().int().min(0),
@@ -57,6 +147,7 @@ export const sheetWorkbookSchema = z.object({
   styles: z.record(z.string(), z.unknown()).default({}),
   sheetOrder: z.array(z.string()).min(1).max(256),
   sheets: z.record(z.string(), sheetWorksheetSchema),
+  definedNames: z.array(sheetDefinedNameSchema).max(4096).default([]),
 });
 export type SheetWorkbook = z.infer<typeof sheetWorkbookSchema>;
 
@@ -69,6 +160,7 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     locale: 'enUS',
     styles: {},
     sheetOrder: [sheetId],
+    definedNames: [],
     sheets: {
       [sheetId]: {
         id: sheetId,
@@ -79,6 +171,8 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
         mergeData: [],
         rowData: {},
         columnData: {},
+        conditionalFormats: [],
+        dataValidations: [],
       },
     },
   };

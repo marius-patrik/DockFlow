@@ -107,3 +107,89 @@ const budget = workbookFromTemplate('budget');
 assert(budget.sheets['sheet-1'].cellData['7']?.['2']?.v === 1056, 'budget template calculates');
 assert(workbookStatistics(budget).formulas >= 6, 'statistics counts formulas');
 console.log('sheet slice2 smoke: all ok');
+
+// Slice 3: defined names, conditional formatting, data validation
+import { isValidDefinedName } from '../src/lib/sheet-model';
+import { evaluateConditionalFormats, evaluateDataValidations } from '../src/server/sheet-rules';
+
+const wb3 = blankWorkbook('Slice3');
+const s3 = wb3.sheets['sheet-1'];
+s3.cellData = {
+  '0': {
+    '0': { v: 10, t: 2 },
+    '1': { v: 3, t: 2 },
+    '2': { f: '=SUM(Prices)+TaxRate' },
+    '3': { f: '=Local*2' },
+  },
+  '1': { '0': { v: 20, t: 2 }, '1': { v: 'x', t: 1 } },
+};
+wb3.definedNames = [
+  { name: 'Prices', refersTo: 'Sheet1!$A$1:$A$2' },
+  { name: 'TaxRate', refersTo: '0.5' },
+  {
+    name: 'Local',
+    refersTo: 'Sheet1!$B$1',
+    scopeSheetId: 'sheet-1',
+    comment: 'scoped',
+    hidden: true,
+  },
+];
+const c3 = new Map(calculateWorkbook(wb3).map((c) => [c.ref, c]));
+assert(c3.get('C1')?.value === 30.5, 'defined names range+constant');
+assert(c3.get('D1')?.value === 6, 'sheet-scoped defined name');
+assert(
+  isValidDefinedName('My_Name1') && !isValidDefinedName('A1') && !isValidDefinedName('1Bad'),
+  'name rules',
+);
+s3.conditionalFormats = [
+  {
+    range: { startRow: 0, startColumn: 0, endRow: 1, endColumn: 0 },
+    type: 'cellIs',
+    operator: 'greaterThan',
+    formulae: ['15'],
+    priority: 1,
+    style: { bg: '#ff0000' },
+  },
+  {
+    range: { startRow: 0, startColumn: 0, endRow: 1, endColumn: 1 },
+    type: 'expression',
+    formulae: ['$A1>15'],
+    priority: 2,
+    style: {},
+  },
+];
+const cf = evaluateConditionalFormats(wb3);
+assert(
+  cf.some((m) => m.ref === 'A2' && m.priority === 1),
+  'CF cellIs',
+);
+assert(
+  cf.some((m) => m.ref === 'B2' && m.priority === 2),
+  'CF expression relative shift',
+);
+s3.dataValidations = [
+  {
+    range: { startRow: 0, startColumn: 1, endRow: 1, endColumn: 1 },
+    type: 'whole',
+    operator: 'between',
+    formulae: ['1', '10'],
+    allowBlank: true,
+  },
+  {
+    range: { startRow: 0, startColumn: 0, endRow: 1, endColumn: 0 },
+    type: 'list',
+    formulae: ['"10,20"'],
+    allowBlank: false,
+  },
+];
+const invalid = evaluateDataValidations(wb3);
+assert(invalid.length === 1 && invalid[0].ref === 'B2', 'validation whole+list');
+const bytes3 = await workbookToXlsx(wb3);
+const rt3 = await xlsxToWorkbook(bytes3, 'Slice3');
+assert(
+  rt3.definedNames.some((d) => d.name === 'Prices'),
+  'xlsx defined name round-trips',
+);
+assert(rt3.sheets[rt3.sheetOrder[0]].dataValidations.length >= 1, 'xlsx validation round-trips');
+assert(rt3.sheets[rt3.sheetOrder[0]].conditionalFormats.length >= 1, 'xlsx CF round-trips');
+console.log('sheet slice3 smoke: all ok');

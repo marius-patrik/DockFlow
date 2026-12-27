@@ -46,6 +46,7 @@ function truthy(value: CellValue): boolean {
 export class SheetCalculator {
   private cache = new Map<string, CellValue>();
   private visiting = new Set<string>();
+  private visitingNames = new Set<string>();
   private byName = new Map<string, string>();
 
   constructor(private workbook: SheetWorkbook) {
@@ -81,6 +82,15 @@ export class SheetCalculator {
     }
   }
 
+  evaluateFormula(formula: string, sheetId: string): CellValue {
+    const src = formula.startsWith('=') ? formula.slice(1) : formula;
+    const v = this.eval(new FormulaParser(src).parse(), sheetId);
+    return Array.isArray(v) ? (v[0] ?? null) : v;
+  }
+  evaluateNode(node: FormulaNode, sheetId: string): CellValue[] {
+    const v = this.eval(node, sheetId);
+    return Array.isArray(v) ? v : [v];
+  }
   private eval(node: FormulaNode, sheetId: string): CellValue | CellValue[] {
     switch (node.kind) {
       case 'num':
@@ -104,6 +114,28 @@ export class SheetCalculator {
         return this.binary(node, sheetId);
       case 'call':
         return this.call(node, sheetId);
+      case 'name': {
+        const scopeId = node.sheet ? this.sheetId(node.sheet, sheetId) : sheetId;
+        const defined =
+          this.workbook.definedNames.find(
+            (d) => d.scopeSheetId === scopeId && d.name.toLowerCase() === node.name.toLowerCase(),
+          ) ??
+          this.workbook.definedNames.find(
+            (d) => !d.scopeSheetId && d.name.toLowerCase() === node.name.toLowerCase(),
+          );
+        if (!defined) throw new FormulaError('#NAME?');
+        const key = `${defined.scopeSheetId ?? ''}:${defined.name.toLowerCase()}`;
+        if (this.visitingNames.has(key)) throw new FormulaError('#CYCLE!');
+        this.visitingNames.add(key);
+        try {
+          const src = defined.refersTo.startsWith('=')
+            ? defined.refersTo.slice(1)
+            : defined.refersTo;
+          return this.eval(new FormulaParser(src).parse(), defined.scopeSheetId ?? sheetId);
+        } finally {
+          this.visitingNames.delete(key);
+        }
+      }
     }
   }
 
@@ -164,7 +196,8 @@ export class SheetCalculator {
       return rows;
     }
     const v = this.eval(node, sheetId);
-    return [[Array.isArray(v) ? (v[0] ?? null) : v]];
+    if (Array.isArray(v)) return [v];
+    return [[v]];
   }
   private flatArgs(args: FormulaNode[], sheetId: string): CellValue[] {
     const out: CellValue[] = [];

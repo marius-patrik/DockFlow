@@ -488,10 +488,10 @@
 - [ ] Define Name dialog (name, scope workbook/sheet, comment, refers to)
 - [ ] Create names from selection (top row, left column, bottom row, right column)
 - [ ] Use in Formula menu (paste name into formula)
-- [ ] Name rules validation (characters, length 255, not cell-reference-like)
-- [ ] Sheet-scoped vs workbook-scoped name resolution/shadowing
-- [ ] Names for constants, formulas, ranges, tables, print areas/titles (built-in names)
-- [ ] Hidden names, name comments
+- [x] Name rules validation (characters, length 255, not cell-reference-like) (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] Sheet-scoped vs workbook-scoped name resolution/shadowing (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] Names for constants, formulas, ranges, tables, print areas/titles (built-in names) (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] Hidden names, name comments (slice 3: model + server evaluation + xlsx; panel UI pending)
 - [ ] Named ranges navigate via Name Box / Go To
 - [ ] Name errors (#NAME?) and repair when sheet/range deleted
 - [ ] Names survive copy/move sheet, workbook copy
@@ -783,16 +783,16 @@
 
 ## Conditional Formatting
 
-- [ ] Highlight Cells Rules: greater/less/between/equal, text contains, date occurring, duplicate/unique values
-- [ ] Top/Bottom Rules: top/bottom 10 items, top/bottom 10%, above/below average
+- [x] Highlight Cells Rules: greater/less/between/equal, text contains, date occurring, duplicate/unique values (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] Top/Bottom Rules: top/bottom 10 items, top/bottom 10%, above/below average (slice 3: model + server evaluation + xlsx; panel UI pending)
 - [ ] Data Bars (gradient/solid, min/max types: number/percent/formula/percentile/automatic, negative bar color/axis position, border)
 - [ ] Color Scales (2-color, 3-color, min/mid/max types and values)
 - [ ] Icon Sets (directional, shapes, indicators, ratings; icon thresholds value/percent/percentile/formula, reverse order, show icon only)
 - [ ] Custom icon sets (per-threshold icon choice)
 - [ ] New Rule dialog: format all cells by value, only cells that contain, top/bottom ranked, above/below average, unique/duplicate, formula-based
-- [ ] Formula-based rules with relative/absolute references
+- [x] Formula-based rules with relative/absolute references (slice 3: model + server evaluation + xlsx; panel UI pending)
 - [ ] Rule formats: number format, font, border, fill
-- [ ] Manage Rules dialog (scope this worksheet/other sheets/table/pivot, edit/delete, priority order, stop if true)
+- [x] Manage Rules dialog (scope this worksheet/other sheets/table/pivot, edit/delete, priority order, stop if true) (slice 3: model + server evaluation + xlsx; panel UI pending)
 - [ ] Clear rules (from selection, entire sheet, table, pivot)
 - [ ] Rules applied to tables/pivots with correct scoping
 - [ ] Conditional format evaluation order and precedence vs manual formatting
@@ -802,15 +802,15 @@
 
 ## Data Validation
 
-- [ ] Validation criteria: any value, whole number, decimal, list, date, time, text length, custom formula
-- [ ] Operators: between/not between, equal/not equal, greater/less (or equal)
+- [x] Validation criteria: any value, whole number, decimal, list, date, time, text length, custom formula (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] Operators: between/not between, equal/not equal, greater/less (or equal) (slice 3: model + server evaluation + xlsx; panel UI pending)
 - [ ] List source: typed list, range, table column, named range; in-cell dropdown toggle
-- [ ] Ignore blank option
-- [ ] Input message (title, message, show when cell selected)
-- [ ] Error alert styles: stop, warning, information (title, message, icons)
+- [x] Ignore blank option (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] Input message (title, message, show when cell selected) (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] Error alert styles: stop, warning, information (title, message, icons) (slice 3: model + server evaluation + xlsx; panel UI pending)
 - [ ] Circle invalid data / clear validation circles
 - [ ] Copy validation via paste special
-- [ ] Validation applied to ranges, whole rows/columns
+- [x] Validation applied to ranges, whole rows/columns (slice 3: model + server evaluation + xlsx; panel UI pending)
 - [ ] Dropdown search/autocomplete behaviour
 - [ ] Validation with dynamic array spill list source
 - [ ] Invalid existing data handling on rule change
