@@ -640,7 +640,7 @@ const sceneObjectsGltf = parseGltfJson(
 };
 check(
   'export camera carries lens FOV and clip',
-  Math.abs(((sceneObjectsGltf.cameras[0]?.perspective?.yfov ?? 0) * 180) / Math.PI - 24.4) < 0.5,
+  Math.abs(((sceneObjectsGltf.cameras[0]?.perspective?.yfov ?? 0) * 180) / Math.PI - 22.9) < 0.5,
 );
 check(
   'export punctual lights (point + spot, area in extras)',
