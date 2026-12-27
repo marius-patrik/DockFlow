@@ -379,19 +379,19 @@
 - [x] Chamfer: tangent propagation along edge chains — slice 29 `tangentChain` shared with fillet
 - [x] Shell: hollow body, wall thickness, faces to remove
 - [x] Shell: inside/outside/both thickness direction
-- [ ] Draft: face draft about plane/edge, angle, parting line
-- [ ] Draft: split-face draft (both directions from parting line)
+- [x] Draft: face draft about plane/edge, angle, parting line — slice 31 pull axis/flip + parting plane offset, planar side-face set (`cad.modify.*`; click-picked faces/edge neutral pending)
+- [x] Draft: split-face draft (both directions from parting line) — slice 31 body halved at parting plane, opposite drafts fused, angle2 second side
 - [x] Thicken: surface to solid, thickness, side, join/cut
 - [x] Offset face: push/pull face distance, tangent chain option
 - [x] Replace face with surface/plane
 - [ ] Delete face with heal (patch gap)
 - [x] Split face by sketch/curve/plane
 - [x] Split body by plane, keep both sides option (face/sketch split open)
-- [ ] Combine: join, cut, intersect between bodies, keep-tool option
+- [x] Combine: join, cut, intersect between bodies, keep-tool option — slice 31 primitive tool body, keepTool compound (named second body pending multi-body)
 - [ ] Boundary fill: enclosed volumes from surfaces/planes become solid (slice 5: stitch closes a shell into a solid; multi-surface boundary fill pending)
 - [x] Scale body: uniform, non-uniform XYZ, about point/origin
-- [ ] Move/copy body: translate, rotate, point-to-point, free drag triad
-- [ ] Align bodies/components (face-to-face, axis alignment)
+- [x] Move/copy body: translate, rotate, point-to-point, free drag triad — slice 31 point-to-point + rotation point (free-drag triad pending)
+- [x] Align bodies/components (face-to-face, axis alignment) — slice 31 bbox min/max/centre face onto target coordinate per axis (click-picked face pairs pending)
 - [ ] Press-pull direct edit: face offset, fillet radius, hole diameter (slice 5: offsetFace press-pull on planar top/bottom; fillet/hole press-pull pending)
 - [ ] Remove features: delete feature keeps downstream references healed
 

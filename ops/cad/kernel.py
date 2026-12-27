@@ -869,7 +869,7 @@ def shell_body(shape, feature):
     return maker.Shape()
 
 
-def draft_side(shape, angle, pull, parting):
+def draft_side(shape, angle, pull, parting, axis=None):
     """Draft planar side faces (normal perpendicular to pull) about
     the neutral/parting plane at `parting` along the pull axis."""
     maker = BRepOffsetAPI_DraftAngle(shape)
@@ -882,7 +882,9 @@ def draft_side(shape, angle, pull, parting):
         normal = surface.Plane().Axis().Direction()
         if abs(normal.X() * pull[0] + normal.Y() * pull[1] + normal.Z() * pull[2]) > 0.001:
             continue
-        plane_point = tuple(parting * c for c in pull)
+        # Neutral plane sits at coordinate `parting` along the axis,
+        # whichever way the pull points.
+        plane_point = tuple(parting * c for c in (axis or pull))
         maker.Add(
             face,
             gp_Dir(*pull),
@@ -914,7 +916,7 @@ def draft_body(shape, feature):
     parting = feature.get("partingOffset")
     parting = float(parting) if parting is not None else lo[axis_index]
     if not feature.get("split"):
-        return draft_side(shape, angle, pull, parting)
+        return draft_side(shape, angle, pull, parting, axis=AXES[axis_name])
     angle2 = float(feature.get("angle2", angle))
     if angle2 == 0 or abs(angle2) >= 89:
         raise ValueError("second-side draft angle must be within \u00b189 degrees")
@@ -932,9 +934,13 @@ def draft_body(shape, feature):
     # Upper side tapers along +axis, lower side along -axis; the
     # pull flip swaps which angle belongs to which side.
     upper_angle, lower_angle = (angle2, angle) if sign < 0 else (angle, angle2)
-    upper = draft_side(upper, upper_angle, AXES[axis_name], parting)
+    upper = draft_side(upper, upper_angle, AXES[axis_name], parting, axis=AXES[axis_name])
     lower = draft_side(
-        lower, lower_angle, tuple(-c for c in AXES[axis_name]), parting
+        lower,
+        lower_angle,
+        tuple(-c for c in AXES[axis_name]),
+        parting,
+        axis=AXES[axis_name],
     )
     return fuse_all([lower, upper])
 

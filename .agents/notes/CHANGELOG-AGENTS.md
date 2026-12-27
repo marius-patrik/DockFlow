@@ -5288,3 +5288,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   EN/CS/SK, pure `src/lib/cad/patterns.ts`. Unit 6/6 new, cad-smoke
   analytic volumes. 6 parity boxes flipped (528 checked / 190 open
   of 718).
+- 2026-12-27: CAD parity slice 31 draft/combine/move/align depth
+  (§4, off main tip 416524ff since dev lags 105 commits): draft pull
+  axis/flip + parting plane + split-face both-ways (halve, opposite
+  drafts, fuse), combine join/cut/intersect vs primitive tool with
+  keepTool compound, move point-to-point + rotation point, align
+  bbox min/max/centre onto target; `cad.modify.catalogue/
+  resolveDraft/resolveMove/resolveAlign/resolveCombine` (auto-MCP),
+  Draft & modify sidebar section EN/CS/SK, pure
+  `src/lib/cad/modify.ts`. Unit 5/5 new + i18n parity, cad-smoke
+  analytic volumes. 5 parity boxes flipped (533 checked / 185 open
+  of 718).

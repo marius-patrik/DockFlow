@@ -18,7 +18,10 @@ describe('cad draft/combine/move/align (slice 31)', () => {
   });
 
   test('draft pull direction, flip, parting defaults and warnings', () => {
-    const bbox = { min: [0, 0, 0] as [number, number, number], max: [50, 30, 10] as [number, number, number] };
+    const bbox = {
+      min: [0, 0, 0] as [number, number, number],
+      max: [50, 30, 10] as [number, number, number],
+    };
     const plain = resolveDraft({ angle: 5 }, bbox);
     expect(plain.pullDirection).toEqual([0, 0, 1]);
     expect(plain.partingOffset).toBe(0);
@@ -85,8 +88,8 @@ describe('cad draft/combine/move/align (slice 31)', () => {
     });
     expect(combine.keepTool).toBe(true);
     expect(combine.toolVolume).toBeCloseTo(Math.PI * 500);
-    expect(
-      resolveCombine({ operation: 'join', keepTool: true }).warnings.length,
-    ).toBeGreaterThan(0);
+    expect(resolveCombine({ operation: 'join', keepTool: true }).warnings.length).toBeGreaterThan(
+      0,
+    );
   });
 });

@@ -62,10 +62,7 @@ export interface ResolvedDraft {
   warnings: string[];
 }
 
-export function resolveDraft(
-  feature: Partial<CadDraftFeature>,
-  bbox?: BBox,
-): ResolvedDraft {
+export function resolveDraft(feature: Partial<CadDraftFeature>, bbox?: BBox): ResolvedDraft {
   const warnings: string[] = [];
   const pullAxis = PULL_AXES.includes(feature.pullAxis as CadAxis)
     ? (feature.pullAxis as CadAxis)
@@ -139,10 +136,7 @@ export interface ResolvedAlign {
   warnings: string[];
 }
 
-export function resolveAlign(
-  feature: Partial<CadAlignFeature>,
-  bbox?: BBox,
-): ResolvedAlign {
+export function resolveAlign(feature: Partial<CadAlignFeature>, bbox?: BBox): ResolvedAlign {
   const warnings: string[] = [];
   const axis = PULL_AXES.includes(feature.axis as CadAxis) ? (feature.axis as CadAxis) : 'z';
   const face = ALIGN_FACES.includes(feature.face as CadAlignFace)
