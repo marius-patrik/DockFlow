@@ -201,7 +201,29 @@ selectSame/selectObject/magicWand/selectRegion/selectionQuery/
 savedSelections/lockHide/deleteSelection/clipboard/transformSelection`
 auto-MCP. Slice-11 partials: canvas anchor/handle dragging, renderer
 anchor highlight + hover states, snap wiring into drags, named history
-in the panel stacks, history as saved versions. Remaining slices
+in the panel stacks, history as saved versions. Slice 12
+(File/Home lifecycle, parity 253/714): pure engines
+`src/lib/illustrator/lifecycle.ts` + `lifecycle-templates.ts`
+(intent presets Print/Web/Mobile/Film/Art, unit conversion incl.
+ft/in + pica, new-document spec with artboard grid/orientation/
+colour mode/raster/preview/linked bleed, template gallery with
+categories + preview swatches + user templates, recent documents
+pin/remove/clear/missing reconciliation, open-as-copy/read-only
+sessions, save plans in-place/As/Copy with PDF-compatible/ICC/
+linked-files/font-subset options and size/fidelity notes,
+autosave due + recovery snapshot offer, close-prompt decision,
+version snapshots + compare diff, document setup, assign-vs-
+convert colour profiles with gamut-shift warning, document fonts
+with missing flag + Find Font replace); File sidebar (new/
+templates/recents/account documents/save/versions/info/setup/
+fonts), dirty + read-only session state in the panel, autosave +
+recovery snapshot wiring, unsaved-changes prompt on open; server
+`illustrator.lifecycleCatalogue/newDocument/templateDocument/
+savePlan/documentVersion/documentSetupFull/colourProfile/
+documentFonts` auto-MCP. Slice-12 partials: share/co-editing
+entry points, Export for Screens/Asset Export/Save for Web (§22),
+modal New/Setup dialogs (sidebar surface), version preview
+thumbnails, missing-font activation service. Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every

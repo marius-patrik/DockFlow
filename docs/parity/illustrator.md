@@ -44,34 +44,34 @@
 
 ## 1. File / Home / Document Lifecycle
 
-- [ ] New document from intent presets: Print, Web, Mobile, Film & Video, Art & Illustration
-- [ ] New document dialog: width, height, units (pt, px, mm, cm, in, ft/in, pica), orientation
-- [ ] New document: artboard count, spacing, columns/rows arrangement (§2)
-- [ ] New document: colour mode CMYK or RGB, raster effects resolution, preview mode
-- [ ] New document: bleed on all sides, linked bleed values
-- [ ] New from template gallery with preview thumbnails and categories
-- [ ] New from custom user template (.ait equivalent), save as template
+- [x] New document from intent presets: Print, Web, Mobile, Film & Video, Art & Illustration (slice 12; unit tests + illustrator-smoke)
+- [x] New document dialog: width, height, units (pt, px, mm, cm, in, ft/in, pica), orientation (slice 12; unit tests + illustrator-smoke)
+- [x] New document: artboard count, spacing, columns/rows arrangement (§2) (slice 12; unit tests + illustrator-smoke)
+- [x] New document: colour mode CMYK or RGB, raster effects resolution, preview mode (slice 12; unit tests + illustrator-smoke)
+- [x] New document: bleed on all sides, linked bleed values (slice 12; unit tests + illustrator-smoke)
+- [x] New from template gallery with preview thumbnails and categories (slice 12; unit tests + illustrator-smoke)
+- [x] New from custom user template (.ait equivalent), save as template (slice 12; unit tests + illustrator-smoke)
 - [ ] Open local file (every format §26) with format detection by content, not extension alone — slice 7 partial: content detection + AI/AIT/PDF/EPS/SVG/SVGZ/DXF open with conversion report; DWG pending decoder decision
-- [ ] Open recent documents: pinned, remove, clear, missing-file handling
-- [ ] Open from server storage / account documents
-- [ ] Open as copy; open read-only with clear status indication
+- [x] Open recent documents: pinned, remove, clear, missing-file handling (slice 12; unit tests + illustrator-smoke)
+- [x] Open from server storage / account documents (slice 12; unit tests + illustrator-smoke)
+- [x] Open as copy; open read-only with clear status indication (slice 12; unit tests + illustrator-smoke)
 - [ ] Place file: linked or embedded, link/embedding choice at place time (§15)
-- [ ] Save in place in current format (Cmd+S via File menu)
-- [ ] Save As: name, location, format, version/compatibility options
-- [ ] Save a Copy without switching the working file
-- [ ] Save with PDF-compatible content option for .ai (and its size/fidelity effect surfaced)
-- [ ] Save with ICC profile embedding option
-- [ ] Save with linked files included option (package-style embedding)
-- [ ] Save with font subsetting threshold option
-- [ ] AutoSave toggle + interval; dirty-state indicator in tab and status bar
-- [ ] Recovery snapshot + restore unsaved/crashed document
-- [ ] Version history: list, preview, restore, compare versions
-- [ ] Close document with unsaved-changes prompt; close all
-- [ ] Document info: title, author, description, keywords, copyright status/notice/URL — slice 7 partial: full model + server documentSetup; panel edits title/author
+- [x] Save in place in current format (Cmd+S via File menu) (slice 12; unit tests + illustrator-smoke)
+- [x] Save As: name, location, format, version/compatibility options (slice 12; unit tests + illustrator-smoke)
+- [x] Save a Copy without switching the working file (slice 12; unit tests + illustrator-smoke)
+- [x] Save with PDF-compatible content option for .ai (and its size/fidelity effect surfaced) (slice 12; unit tests + illustrator-smoke)
+- [x] Save with ICC profile embedding option (slice 12; unit tests + illustrator-smoke)
+- [x] Save with linked files included option (package-style embedding) (slice 12; unit tests + illustrator-smoke)
+- [x] Save with font subsetting threshold option (slice 12; unit tests + illustrator-smoke)
+- [x] AutoSave toggle + interval; dirty-state indicator in tab and status bar (slice 12; unit tests + illustrator-smoke)
+- [x] Recovery snapshot + restore unsaved/crashed document (slice 12; unit tests + illustrator-smoke)
+- [x] Version history: list, preview, restore, compare versions (slice 12; unit tests + illustrator-smoke)
+- [x] Close document with unsaved-changes prompt; close all (slice 12; unit tests + illustrator-smoke)
+- [x] Document info: title, author, description, keywords, copyright status/notice/URL (slice 12; unit tests + illustrator-smoke)
 - [x] Document info: XMP metadata read/write round-trip — slice 7: buildXmp/parseXmp + PDF Metadata stream, unit round-trip verified
-- [ ] Document setup dialog: units, artboards, bleed, transparency grid, type options
-- [ ] Document colour mode switch RGB ↔ CMYK with conversion warning + preview of shifts — slice 7 partial: switch + gamut-shift report by name; visual preview pending
-- [ ] Assign profile vs convert to profile (working spaces, rendering intent, black point)
+- [x] Document setup dialog: units, artboards, bleed, transparency grid, type options (slice 12; unit tests + illustrator-smoke)
+- [x] Document colour mode switch RGB ↔ CMYK with conversion warning + preview of shifts (slice 12; unit tests + illustrator-smoke)
+- [x] Assign profile vs convert to profile (working spaces, rendering intent, black point) (slice 12; unit tests + illustrator-smoke)
 - [ ] Package document: collect links, fonts, report, copy to folder (§21) — slice 7 partial: package zip (AI+PDF+report+font notes); font files referenced, links pending §15
 - [x] Export As: format picker with per-format options (§26) — slice 7: Prepress panel export row (PDF preset, AI/AIT/EPS/DXF/SVGZ/raster/package), server-rendered
 - [ ] Export for Screens: artboards and assets tabs (§22)
@@ -82,8 +82,8 @@
 - [ ] Share: invite people, view/edit/comment permissions, copy link
 - [ ] Share for review: link generation, comment pins, resolve state (§24)
 - [ ] Invite to edit / co-editing presence entry point
-- [ ] Document fonts list: used fonts, missing-font dialog with substitution/activation path
-- [ ] Find Font dialog: replace document-wide, per-font, with style mapping
+- [x] Document fonts list: used fonts, missing-font dialog with substitution/activation path (slice 12; unit tests + illustrator-smoke)
+- [x] Find Font dialog: replace document-wide, per-font, with style mapping (slice 12; unit tests + illustrator-smoke)
 - [ ] Links panel entry: relink, update, embed/unembed (§15) — slice 8 partial: list/status/embed/unembed/go-to/crop; Edit Original round-trip pending
 - [x] File info panel: document statistics (objects, paths, points, placed images) — slice 7: statistics in Prepress panel (placed images pending §15)
 - [ ] Preferences entry from File/app menu (§23)

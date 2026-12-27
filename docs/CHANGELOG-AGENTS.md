@@ -2095,3 +2095,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   named-step history), Direct/Group/Wand/Lasso tools + marquee/Alt-copy
   + Select sidebar + shortcuts, 11 new `illustrator.*` procedures
   auto-MCP; unit tests 17/17, illustrator smoke all ok.
+- 2026-12-27: Vector slice 12 file/home lifecycle (parity
+  226→253/714): intent presets + new-document spec (units incl.
+  ft/in/pica, artboard grid, colour mode, raster, preview, linked
+  bleed), template gallery + user templates, recents
+  pin/remove/clear/missing, open copy/read-only, save plans
+  (in-place/As/Copy, PDF-compatible/ICC/linked/font-subset notes),
+  autosave + recovery, close prompt, version snapshots/compare,
+  document info/setup, assign-vs-convert profiles, document fonts
+  + Find Font; File sidebar + dirty/read-only session wiring;
+  8 new `illustrator.*` procedures auto-MCP; unit tests 13/13.
