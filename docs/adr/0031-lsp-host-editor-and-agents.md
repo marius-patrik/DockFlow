@@ -1,6 +1,7 @@
 # ADR-0031: One server-side LSP host for editor and agents
 
-Status: Proposed 2026-12-27 (dependency picks pending Patrik).
+Status: Accepted 2026-12-27 (Patrik approved native MonacoLspClient +
+`vscode-languageserver-protocol` types; slice 0+1 building).
 Contract: `docs/plans/lsp.md`.
 
 ## Decision
@@ -36,7 +37,7 @@ client.
 - Editor and agents can never disagree about diagnostics or symbol
   locations; the edit → diagnostics → fix loop works with no editor
   open.
-- No new editor dependency; one small types dependency proposed
+- No new editor dependency; one small types dependency
   (`vscode-languageserver-protocol`) for the server host, framing
   hand-rolled. `monaco-languageclient`/VS Code API emulation is
   rejected: version-locked, heavy, fights Dockflow theming.

@@ -1,8 +1,8 @@
 # LSP — plan & contract (editor + agents)
 
-Status: planned 2026-12-27 (Patrik: "plan full proper lsp support for
-both editor and agents"). Decision record: ADR-0031. Dependency picks
-below need Patrik's go-ahead before slice 1 installs anything.
+Status: slice 0+1 building 2026-12-27 (Patrik approved native
+MonacoLspClient + `vscode-languageserver-protocol` types). Decision
+record: ADR-0031.
 
 ## Goal
 
