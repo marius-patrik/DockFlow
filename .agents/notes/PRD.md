@@ -287,8 +287,8 @@ transitions/animations; MCP tools automatic), Postgres + localStorage
 persistence. Contract `docs/plans/slide-app.md`; 596-item checklist
 `docs/parity/slide.md` (19 checked).
 
-### 5.13b Image (Photoshop parity) — slices 1–30 built
-652-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
+### 5.13b Image (Photoshop parity) — slices 1–35 built
+712-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
 when every clause verifies); plan+contract `docs/plans/photoshop-editor.md`
 (panel `image`, WebGPU tile renderer, server document, latency tiers).
 Patrik chose WebGPU + ag-psd + sharp + custom brush. Slices: 1 layers/
@@ -353,7 +353,31 @@ policy, proof presets, gamut statistics, probes 12/12),
 30 selection & masking verification (selection algebra, feather/
 expand/contract/smooth, refine edge + decontaminate, colour/focus
 range, channel calculations, alpha channels, marching ants,
-mask density + quick mask, probes 12/12; 368 image tools).
+mask density + quick mask, probes 12/12),
+31 layers & compositing verification (27 blend modes, Porter-Duff,
+opacity/fill, clipping chains, groups pass-through vs isolated,
+adjustment scoping, merge equivalence, blend-if, channel
+restrictions, knockout, probes 12/12),
+32 transform & warp verification (affine compose/invert, reference
+point, numeric fields, nearest/bilinear/bicubic resampling, flips,
+perspective homography, 10 warp presets, puppet pins, seam-carving
+content-aware scale, repeat transform, probes 12/12),
+33 type & shape verification (point/paragraph wrap + overflow,
+character metrics, paragraph justify/indents, hyphenation,
+type on a path, warp text, live shape outlines, path-operation
+coverage, frame fit, copy SVG/CSS, probes 12/12),
+34 painting & brush verification (tip profile, dab spacing, seeded
+shape/colour dynamics, scattering, texture + dual brush, transfer
+build-up, pulled-string smoothing, symmetry transforms, mixer
+reservoir, eraser/bucket tolerance, gradient/pattern, probes
+12/12),
+35 adjustments & tone verification (brightness/contrast modern +
+legacy, levels/curves LUTs + auto/eyedroppers, exposure HDR float,
+hue/saturation ranges + colourize + vibrance, colour balance,
+black & white/photo filter, channel mixer/selective colour/LUT,
+invert/posterize/threshold/gradient map, shadows/highlights +
+HDR toning, match/replace/equalize/auto/variations, apply image/
+calculations, probes 12/12; 393 image tools).
 All `image.*` tRPC procedures auto-expose as MCP tools; verified by
 `scripts/image-smoke.ts` + unit tests.
 

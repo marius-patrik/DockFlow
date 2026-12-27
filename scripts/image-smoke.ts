@@ -2020,6 +2020,111 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     feather: 0,
   });
   assert(refined.previewPngBase64.length > 100, 'refine preview PNG');
+  // Slice 31: layers & compositing verification (§46)
+  const layersCatalogue = await caller.layersCatalogue();
+  assert(layersCatalogue.summary.total >= 12, 'layers catalogue');
+  const layersSearch = await caller.layersCatalogue({ query: 'knockout' });
+  assert(
+    layersSearch.cases.some((item) => item.id === 'knockout'),
+    'layers catalogue search',
+  );
+  const layersResults = await caller.verifyLayers();
+  assert(layersResults.passed === layersResults.total, 'every layers check passes');
+  const layersProbe = await caller.layersProbe({ id: 'blend-modes' });
+  assert(layersProbe.pass, 'single layers probe evidence');
+  const layersReport = await caller.layersReport({ id: rawDoc.id });
+  assert(layersReport.layers > 0, 'layers report over real document');
+  const blendPreview = await caller.blendPreview({
+    id: rawDoc.id,
+    mode: 'multiply',
+    opacity: 0.6,
+    color: { r: 64, g: 128, b: 255 },
+  });
+  assert(blendPreview.previewPngBase64.length > 100, 'blend preview PNG');
+  // Slice 32: transform & warp verification (§47)
+  const transformCatalogue = await caller.transformCatalogue();
+  assert(transformCatalogue.summary.total >= 12, 'transform catalogue');
+  const transformSearch = await caller.transformCatalogue({ query: 'puppet' });
+  assert(
+    transformSearch.cases.some((item) => item.id === 'puppet-pins'),
+    'transform catalogue search',
+  );
+  const transformResults = await caller.verifyTransform();
+  assert(transformResults.passed === transformResults.total, 'every transform check passes');
+  const transformProbe = await caller.transformProbe({ id: 'warp-presets' });
+  assert(transformProbe.pass, 'single transform probe evidence');
+  const transformReport = await caller.transformReport({ id: rawDoc.id });
+  assert(transformReport.width > 0, 'transform report over real document');
+  const warpPreview = await caller.warpPreview({ id: rawDoc.id, preset: 'bulge', bend: 0.6 });
+  assert(warpPreview.previewPngBase64.length > 100, 'warp preview PNG');
+  // Slice 33: type & shape verification (§48)
+  const typeShapeCatalogue = await caller.typeShapeCatalogue();
+  assert(typeShapeCatalogue.summary.total >= 12, 'type/shape catalogue');
+  const typeShapeSearch = await caller.typeShapeCatalogue({ query: 'hyphenation' });
+  assert(
+    typeShapeSearch.cases.some((item) => item.id === 'hyphenation'),
+    'type/shape catalogue search',
+  );
+  const typeShapeResults = await caller.verifyTypeShape();
+  assert(typeShapeResults.passed === typeShapeResults.total, 'every type/shape check passes');
+  const typeShapeProbe = await caller.typeShapeProbe({ id: 'path-operations' });
+  assert(typeShapeProbe.pass, 'single type/shape probe evidence');
+  const typeShapeReport = await caller.typeShapeReport({ id: rawDoc.id });
+  assert(typeShapeReport.width > 0, 'type/shape report over real document');
+  const typeShapePreview = await caller.typeShapePreview({
+    id: rawDoc.id,
+    shape: 'star',
+    warp: 'arc',
+    bend: 40,
+  });
+  assert(typeShapePreview.shapePngBase64.length > 100, 'shape preview PNG');
+  assert(typeShapePreview.textPngBase64.length > 100, 'warped text preview PNG');
+  // Slice 34: painting & brush verification (§49)
+  const paintingCatalogue = await caller.paintingCatalogue();
+  assert(paintingCatalogue.summary.total >= 12, 'painting catalogue');
+  const paintingSearch = await caller.paintingCatalogue({ query: 'symmetry' });
+  assert(
+    paintingSearch.cases.some((item) => item.id === 'symmetry'),
+    'painting catalogue search',
+  );
+  const paintingResults = await caller.verifyPainting();
+  assert(paintingResults.passed === paintingResults.total, 'every painting check passes');
+  const paintingProbe = await caller.paintingProbe({ id: 'mixer-brush' });
+  assert(paintingProbe.pass, 'single painting probe evidence');
+  const paintingReport = await caller.paintingReport({ id: rawDoc.id });
+  assert(paintingReport.width > 0, 'painting report over real document');
+  const paintingPreview = await caller.paintingPreview({
+    id: rawDoc.id,
+    symmetry: 'mandala',
+    hardness: 0.6,
+    size: 36,
+  });
+  assert(paintingPreview.previewPngBase64.length > 100, 'painting preview PNG');
+  assert(paintingPreview.stamped > paintingPreview.dabs, 'symmetry stamps multiply dabs');
+  // Slice 35: adjustments & tone verification (§50)
+  const adjustmentsCatalogue = await caller.adjustmentsCatalogue();
+  assert(adjustmentsCatalogue.summary.total >= 12, 'adjustments catalogue');
+  const adjustmentsSearch = await caller.adjustmentsCatalogue({ query: 'curves' });
+  assert(
+    adjustmentsSearch.cases.some((item) => item.id === 'curves'),
+    'adjustments catalogue search',
+  );
+  const adjustmentsResults = await caller.verifyAdjustments();
+  assert(adjustmentsResults.passed === adjustmentsResults.total, 'every adjustments check passes');
+  const adjustmentsProbe = await caller.adjustmentsProbe({ id: 'levels' });
+  assert(adjustmentsProbe.pass, 'single adjustments probe evidence');
+  const adjustmentsReport = await caller.adjustmentsReport({ id: rawDoc.id });
+  assert(adjustmentsReport.width > 0, 'adjustments report over real document');
+  const adjustmentsPreview = await caller.adjustmentsPreview({
+    id: rawDoc.id,
+    adjustment: 'curves',
+    amount: 40,
+  });
+  assert(adjustmentsPreview.previewPngBase64.length > 100, 'adjustments preview PNG');
+  assert(
+    adjustmentsPreview.meanAfter > adjustmentsPreview.meanBefore,
+    'curves lift mean luminance',
+  );
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
