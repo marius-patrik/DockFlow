@@ -106,6 +106,7 @@ const REPO_TABS = new Set<string>([
   'issues',
   'pulls',
   'discussions',
+  'wiki',
   'actions',
   'releases',
   'security',

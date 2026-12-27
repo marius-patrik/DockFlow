@@ -729,5 +729,31 @@ check(
   ),
 );
 
+check(
+  'slice 22 wiki wired',
+  await Promise.all(
+    [
+      '../src/lib/github-wiki.ts',
+      '../src/server/github-wiki.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/wiki.tsx',
+      '../src/components/github/repo-detail.tsx',
+      '../src/lib/github-route.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([lib, server, trpc, ui, detail, route]) =>
+      lib.includes('rewriteWikiLinks') &&
+      lib.includes('parseWikiHistory') &&
+      server.includes('githubWikiSavePage') &&
+      server.includes('.wiki.git') &&
+      server.includes('GIT_ASKPASS') &&
+      trpc.includes('...githubWikiProcedures') &&
+      ui.includes('New page') &&
+      ui.includes('History') &&
+      detail.includes('<WikiTab') &&
+      route.includes("wiki: 'wiki'"),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
