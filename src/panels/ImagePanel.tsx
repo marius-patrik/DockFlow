@@ -24,10 +24,11 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { AiSection } from '@/components/image/AiSection';
 import { AnalysisSection } from '@/components/image/AnalysisSection';
 import { AutomationSection } from '@/components/image/AutomationSection';
-import { WorkspaceSection } from '@/components/image/WorkspaceSection';
+import { CollaborationSection } from '@/components/image/CollaborationSection';
 import { RawSection } from '@/components/image/RawSection';
 import { TimelineSection } from '@/components/image/TimelineSection';
 import { TypeShapeSection } from '@/components/image/TypeShapeSection';
+import { WorkspaceSection } from '@/components/image/WorkspaceSection';
 import { PanelEmpty, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
@@ -313,6 +314,9 @@ export function ImagePanel() {
   const doc = docQuery.data;
   const composite = useQuery(
     trpc.image.composite.queryOptions({ id: docId ?? '' }, { enabled: !!docId, staleTime: 0 }),
+  );
+  const collab = useQuery(
+    trpc.image.collaborationState.queryOptions({ id: docId ?? '' }, { enabled: !!docId }),
   );
   useEffect(() => {
     if (!docId && list.data?.[0]) setDocId(list.data[0].id);
@@ -657,6 +661,19 @@ export function ImagePanel() {
       ctx.stroke();
       ctx.restore();
     }
+    // unresolved comment pins (slice 13 collaboration)
+    for (const pin of collab.data?.state.comments ?? []) {
+      if (pin.resolved) continue;
+      ctx.save();
+      ctx.fillStyle = '#f59e0b';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(px(pin.x * doc.width), py(pin.y * doc.height), 6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
     const drag = dragRef.current;
     if (
       drag &&
@@ -713,7 +730,7 @@ export function ImagePanel() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: redraw overlay when doc/view change
   useEffect(() => {
     drawPreview();
-  }, [doc, view]);
+  }, [doc, view, collab.data]);
   if (!session) return <SignInRequired />;
   if (list.isLoading) return <PanelLoading label="Loading images…" />;
   return (
@@ -1758,6 +1775,7 @@ export function ImagePanel() {
             <TimelineSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
             <AutomationSection doc={doc} onDone={invalidate} />
             <WorkspaceSection doc={doc} onDone={invalidate} />
+            <CollaborationSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
           </>
         )}
         {doc && (
