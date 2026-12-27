@@ -19,6 +19,7 @@ import {
   videoPreferencesFromSettings,
 } from '@/lib/video-preferences';
 import { LOGO_POSITIONS, type LogoPosition, validateCustomProfile } from '@/lib/video-recording';
+import { VideoWatchSection } from './VideoWatchSection';
 
 /** Video sidebar section: convert (dialog + custom profile editor,
  * logo/bitmap burn-in), record with §17 directory/pattern settings,
@@ -103,8 +104,14 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
   const [timeshiftId, setTimeshiftId] = useState<string | null>(null);
   const [windowMin, setWindowMin] = useState('30');
   const [behindSec, setBehindSec] = useState('');
+  const [alsoRecord, setAlsoRecord] = useState(false);
+  const [duplicatePush, setDuplicatePush] = useState(false);
+  const [sapAnnounce, setSapAnnounce] = useState(false);
+  const [ttl, setTtl] = useState('');
+  const [lastSoutUrl, setLastSoutUrl] = useState<string | null>(null);
 
   const profiles = useQuery(trpc.video.convertProfiles.queryOptions());
+  const soutCatalogue = useQuery(trpc.video.soutCatalogue.queryOptions());
   const jobs = useQuery(trpc.video.jobs.queryOptions(undefined, { refetchInterval: 2000 }));
   const timeshift = useQuery(
     trpc.video.timeshiftStatus.queryOptions(
@@ -137,6 +144,7 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
   const sout = useMutation(
     trpc.video.soutStart.mutationOptions({
       onSuccess: (job) => {
+        if (job.soutUrl) setLastSoutUrl(job.soutUrl);
         toast.success(
           job.soutUrl ? `Streaming: ${window.location.origin}${job.soutUrl}` : 'Stream-out started',
         );
@@ -170,6 +178,13 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
     }),
   );
   const disabled = !currentPath;
+  const soutOptions = {
+    alsoRecord,
+    alsoPushUrl: duplicatePush && pushUrl.trim() ? pushUrl.trim() : null,
+    ttl: ttl.trim() === '' ? null : Math.min(255, Math.max(1, Math.round(Number(ttl) || 1))),
+    sapAnnounce,
+    sapName: currentPath.split('/').pop() ?? 'Dockflow stream',
+  };
   const num = (value: string) => (value.trim() === '' ? null : Number(value));
   const customProfile = {
     container: custom.container,
@@ -260,9 +275,21 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
           size="sm"
           variant="outline"
           disabled={disabled || sout.isPending}
-          onClick={() => sout.mutate({ path: currentPath, destination: { kind: 'hls' } })}
+          onClick={() =>
+            sout.mutate({ path: currentPath, destination: { kind: 'hls' }, ...soutOptions })
+          }
         >
           <Radio /> Stream HLS
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={disabled || sout.isPending}
+          onClick={() =>
+            sout.mutate({ path: currentPath, destination: { kind: 'http' }, ...soutOptions })
+          }
+        >
+          <Radio /> Stream HTTP
         </Button>
       </div>
       <div className="flex gap-2">
@@ -354,17 +381,65 @@ export function VideoConvertSection({ currentPath }: { currentPath: string }) {
           variant="outline"
           disabled={disabled || !pushUrl || sout.isPending}
           onClick={() =>
-            sout.mutate({ path: currentPath, destination: { kind: 'push', url: pushUrl } })
+            sout.mutate({
+              path: currentPath,
+              destination: { kind: 'push', url: pushUrl },
+              ...soutOptions,
+              alsoPushUrl: null,
+            })
           }
         >
           Push
         </Button>
       </div>
+      <div className="flex flex-wrap items-center gap-3 text-xs">
+        <label className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            checked={alsoRecord}
+            onChange={(e) => setAlsoRecord(e.target.checked)}
+          />
+          Also record
+        </label>
+        <label className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            checked={duplicatePush}
+            onChange={(e) => setDuplicatePush(e.target.checked)}
+          />
+          Duplicate to push URL
+        </label>
+        <label className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            checked={sapAnnounce}
+            onChange={(e) => setSapAnnounce(e.target.checked)}
+          />
+          SAP announce (multicast)
+        </label>
+        <Input
+          className="w-20"
+          value={ttl}
+          onChange={(e) => setTtl(e.target.value)}
+          placeholder="TTL"
+          inputMode="numeric"
+          aria-label="Multicast TTL for udp/rtp stream-out"
+        />
+      </div>
+      {soutCatalogue.data ? (
+        <p className="text-xs text-muted-foreground">
+          Hardware encoders:{' '}
+          {soutCatalogue.data.hardwareEncoders
+            .map((family) => `${family.label} — ${family.status}`)
+            .join(' · ')}
+        </p>
+      ) : null}
       {disabled ? (
         <p className="text-xs text-muted-foreground">
           Open a file to convert, record or stream it.
         </p>
       ) : null}
+      <VideoWatchSection currentPath={currentPath} lastSoutUrl={lastSoutUrl} />
       <ul className="flex flex-col gap-1" aria-label="Video jobs">
         {(jobs.data ?? []).slice(0, 8).map((job) => (
           <li key={job.id} className="flex items-center gap-2 text-xs">

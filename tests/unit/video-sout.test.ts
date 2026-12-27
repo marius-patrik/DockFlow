@@ -13,8 +13,8 @@ import {
   parseSoutDestination,
   projectedWatchPosition,
   validateWatchChat,
-  watchDriftAction,
   type WatchState,
+  watchDriftAction,
 } from '../../src/lib/video-sout';
 
 describe('sout destination + TTL', () => {

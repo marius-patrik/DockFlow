@@ -49,6 +49,20 @@ import {
   searchVideoPreferences,
 } from '../src/lib/video-preferences';
 import {
+  recordingFileStem,
+  timeshiftBufferStats,
+  timeshiftExportSegments,
+  validateCustomProfile,
+} from '../src/lib/video-recording';
+import {
+  applySoutUrlOptions,
+  buildSapPacket,
+  buildSdp,
+  buildTeeOutput,
+  hardwareEncoderStatus,
+  parseSapHeader,
+} from '../src/lib/video-sout';
+import {
   analyzeCadence,
   classifyPageUrl,
   parseDidlLite,
@@ -81,12 +95,6 @@ import { sha256File, thumbnailFor } from '../src/server/video-metadata';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 import { resolveOpenTarget } from '../src/server/video-open';
 import { digestProbeUrl } from '../src/server/video-streaming';
-import {
-  recordingFileStem,
-  timeshiftBufferStats,
-  timeshiftExportSegments,
-  validateCustomProfile,
-} from '../src/lib/video-recording';
 
 let failures = 0;
 function check(name: string, condition: boolean) {
@@ -1459,6 +1467,81 @@ check(
     'timeshiftExport' in videoRouter._def.procedures &&
     'recordingNamePreview' in videoRouter._def.procedures &&
     'customProfileValidate' in videoRouter._def.procedures,
+);
+
+// Slice 19 §21: tee duplicate output (real ffmpeg, file + matroska
+// recording slave needs +global_header), SAP packet round-trip,
+// TTL options, hardware-encoder status, procedure presence.
+const teeTs = path.join(dir, 'tee-out.ts');
+const teeMkv = path.join(dir, 'tee-out.mkv');
+const teeRun = Bun.spawnSync([
+  'ffmpeg',
+  '-hide_banner',
+  '-loglevel',
+  'error',
+  '-y',
+  '-i',
+  mkvPath,
+  '-map',
+  '0:v:0',
+  '-map',
+  '0:a:0',
+  '-c:v',
+  'libx264',
+  '-crf',
+  '28',
+  '-g',
+  '60',
+  '-c:a',
+  'aac',
+  '-flags',
+  '+global_header',
+  '-f',
+  'tee',
+  buildTeeOutput([
+    { format: 'mpegts', target: teeTs },
+    { format: 'matroska', target: teeMkv },
+  ]),
+]);
+check(
+  'tee duplicate output renders both slaves (§21)',
+  teeRun.exitCode === 0 &&
+    (await Bun.file(teeTs).exists()) &&
+    Bun.file(teeTs).size > 1000 &&
+    (await Bun.file(teeMkv).exists()) &&
+    Bun.file(teeMkv).size > 1000,
+);
+const sapSdp = buildSdp({
+  name: 'Smoke stream',
+  host: '239.1.2.3',
+  port: 1234,
+  originIp: '127.0.0.1',
+  ttl: 5,
+});
+const sapParsed = parseSapHeader(buildSapPacket({ sdp: sapSdp, originIp: '127.0.0.1' }));
+check(
+  'SAP packet + SDP + TTL options (§21)',
+  sapParsed?.sdp === sapSdp &&
+    sapParsed.payloadType === 'application/sdp' &&
+    applySoutUrlOptions('udp://239.1.2.3:1234', { ttl: 5 }).url.includes('ttl=5') &&
+    applySoutUrlOptions('rtmp://example.com/live/k', { ttl: 5 }).warnings.length === 1,
+);
+check(
+  'hardware encoder status parse (§20)',
+  hardwareEncoderStatus(' V....D h264_nvenc  NVENC (codec h264)', false)
+    .find((f) => f.id === 'nvenc')
+    ?.status.includes('no GPU device') === true,
+);
+check(
+  'sout/watch procedures present (auto-MCP)',
+  'soutCatalogue' in videoRouter._def.procedures &&
+    'sapPreview' in videoRouter._def.procedures &&
+    'watchRoomCreate' in videoRouter._def.procedures &&
+    'watchRoomJoin' in videoRouter._def.procedures &&
+    'watchRoomState' in videoRouter._def.procedures &&
+    'watchRoomCommand' in videoRouter._def.procedures &&
+    'watchRoomChat' in videoRouter._def.procedures &&
+    'watchRoomLeave' in videoRouter._def.procedures,
 );
 
 await rm(openDir, { recursive: true, force: true });

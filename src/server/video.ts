@@ -64,6 +64,7 @@ import { videoOpenProcedures } from './video-open';
 import { videoPlaylistProcedures } from './video-playlist';
 import { videoPreferenceProcedures } from './video-preferences';
 import { videoRecordingProcedures } from './video-recording';
+import { videoSoutProcedures } from './video-sout';
 import { videoStreamingProcedures } from './video-streaming';
 import { videoSubtitleProcedures } from './video-subtitles';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
@@ -1383,6 +1384,7 @@ export const videoRouter = t.router({
   ...videoPlaylistProcedures,
   ...videoPreferenceProcedures,
   ...videoRecordingProcedures,
+  ...videoSoutProcedures,
   ...videoSubtitleProcedures,
   ...videoStreamingProcedures,
   capabilities: protectedProcedure.query(async () => {
