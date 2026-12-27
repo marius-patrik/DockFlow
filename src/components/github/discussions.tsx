@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ArrowLeft, ArrowUp, CheckCircle2, MessageSquare, Plus } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -49,6 +50,7 @@ export function DiscussionsTab({
   fullName: string;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const { owner, repo } = splitRepo(fullName);
@@ -63,14 +65,14 @@ export function DiscussionsTab({
   const create = useMutation(
     trpc.integrations.githubCreateDiscussion.mutationOptions({
       onSuccess: (data) => {
-        toast.add({ title: `Discussion #${data.number} created` });
+        toast.add({ title: t('repository.discussion.created', { number: data.number }) });
         invalidate();
         setCreateOpen(false);
         setTitle('');
         setBody('');
         navigate({ kind: 'discussion', repo: fullName, number: data.number });
       },
-      onError: githubErrorToast('Could not create discussion'),
+      onError: githubErrorToast(t('repository.discussion.couldNotCreate')),
     }),
   );
 
@@ -78,7 +80,7 @@ export function DiscussionsTab({
   if (discussions.isError)
     return (
       <PanelError
-        title="Could not load discussions"
+        title={t('repository.discussion.couldNotLoadDiscussions')}
         error={discussions.error}
         onRetry={() => void discussions.refetch()}
       />
@@ -99,7 +101,7 @@ export function DiscussionsTab({
             !categoryId ? 'bg-accent font-medium text-accent-foreground' : 'text-muted-foreground',
           )}
         >
-          All categories
+          {t('repository.discussion.allCategories')}
         </button>
         {data.categories.map((category) => (
           <button
@@ -125,7 +127,7 @@ export function DiscussionsTab({
           disabled={data.categories.length === 0}
           onClick={() => setCreateOpen(true)}
         >
-          <Plus className="size-3.5" /> New discussion
+          <Plus className="size-3.5" /> {t('repository.discussion.newDiscussion')}
         </Button>
       </div>
       <ScrollArea className="min-h-0 min-w-0 flex-1">
@@ -133,10 +135,10 @@ export function DiscussionsTab({
           {data.items.length === 0 ? (
             <p className="px-2 py-2 text-sm text-muted-foreground">
               {data.categories.length === 0
-                ? 'Discussions are not enabled for this repository.'
+                ? t('repository.discussion.notEnabled')
                 : categoryId
-                  ? 'No discussions in this category yet.'
-                  : 'No discussions yet. Start the first one.'}
+                  ? t('repository.discussion.noneInCategory')
+                  : t('repository.discussion.noneYet')}
             </p>
           ) : (
             data.items.map((item) => (
@@ -162,14 +164,17 @@ export function DiscussionsTab({
                     ) : null}
                     {item.answerChosenAt ? (
                       <Badge variant="outline" className="border-success/50 text-success">
-                        <CheckCircle2 className="size-3" /> answered
+                        <CheckCircle2 className="size-3" /> {t('repository.discussion.answered')}
                       </Badge>
                     ) : null}
-                    {item.closed ? <Badge variant="secondary">closed</Badge> : null}
+                    {item.closed ? (
+                      <Badge variant="secondary">{t('repository.stateClosed')}</Badge>
+                    ) : null}
                   </span>
                   <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                     #{item.number} · <UserChip user={item.author} /> ·{' '}
-                    {relativeTime(item.updatedAt)} · {item.comments} comments
+                    {relativeTime(item.updatedAt)} ·{' '}
+                    {t('repository.discussion.commentsCount', { count: item.comments })}
                     <span className="inline-flex items-center gap-0.5">
                       <ArrowUp className="size-3" /> {item.upvotes}
                     </span>
@@ -184,11 +189,11 @@ export function DiscussionsTab({
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>New discussion</DialogTitle>
+            <DialogTitle>{t('repository.discussion.newDiscussion')}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-2">
             <select
-              aria-label="Discussion category"
+              aria-label={t('repository.discussion.category')}
               className={cn(selectClassName, 'h-8 w-fit')}
               value={effectiveCreateCategory}
               onChange={(event) => setCreateCategoryId(event.target.value)}
@@ -204,20 +209,20 @@ export function DiscussionsTab({
             <Input
               value={title}
               onChange={(event) => setTitle(event.target.value)}
-              placeholder="Title"
-              aria-label="Discussion title"
+              placeholder={t('repository.discussion.title')}
+              aria-label={t('repository.discussion.discussionTitle')}
             />
             <Textarea
               value={body}
               onChange={(event) => setBody(event.target.value)}
-              placeholder="Start the discussion… (markdown supported)"
-              aria-label="Discussion body"
+              placeholder={t('repository.discussion.startPlaceholder')}
+              aria-label={t('repository.discussion.body')}
               rows={6}
             />
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setCreateOpen(false)}>
-              Cancel
+              {t('repository.cancel')}
             </Button>
             <Button
               disabled={
@@ -232,7 +237,9 @@ export function DiscussionsTab({
                 })
               }
             >
-              {create.isPending ? 'Creating…' : 'Start discussion'}
+              {create.isPending
+                ? t('repository.creating')
+                : t('repository.discussion.startDiscussion')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -250,6 +257,7 @@ export function DiscussionDetail({
   number: number;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const { owner, repo } = splitRepo(fullName);
@@ -266,26 +274,30 @@ export function DiscussionDetail({
         setReplyTo(null);
         invalidate();
       },
-      onError: githubErrorToast('Could not post comment'),
+      onError: githubErrorToast(t('repository.couldNotPostComment')),
     }),
   );
   const markAnswer = useMutation(
     trpc.integrations.githubMarkDiscussionAnswer.mutationOptions({
       onSuccess: (_data, variables) => {
-        toast.add({ title: variables.unmark ? 'Answer unmarked' : 'Marked as answer' });
+        toast.add({
+          title: variables.unmark
+            ? t('repository.discussion.answerUnmarked')
+            : t('repository.discussion.markedAsAnswer'),
+        });
         invalidate();
       },
-      onError: githubErrorToast('Could not update answer'),
+      onError: githubErrorToast(t('repository.discussion.couldNotUpdateAnswer')),
     }),
   );
   const update = useMutation(
     trpc.integrations.githubUpdateDiscussion.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Discussion updated' });
+        toast.add({ title: t('repository.discussion.updated') });
         setEditing(false);
         invalidate();
       },
-      onError: githubErrorToast('Could not update discussion'),
+      onError: githubErrorToast(t('repository.discussion.couldNotUpdate')),
     }),
   );
 
@@ -293,7 +305,7 @@ export function DiscussionDetail({
   if (discussion.isError)
     return (
       <PanelError
-        title="Could not load discussion"
+        title={t('repository.discussion.couldNotLoadDiscussion')}
         error={discussion.error}
         onRetry={() => void discussion.refetch()}
       />
@@ -308,7 +320,8 @@ export function DiscussionDetail({
       disabled={markAnswer.isPending}
       onClick={() => markAnswer.mutate({ commentId, unmark: isAnswer || undefined })}
     >
-      <CheckCircle2 className="size-3.5" /> {isAnswer ? 'Answer — unmark' : 'Mark as answer'}
+      <CheckCircle2 className="size-3.5" />{' '}
+      {isAnswer ? t('repository.discussion.answerUnmark') : t('repository.discussion.markAsAnswer')}
     </Button>
   );
 
@@ -323,7 +336,7 @@ export function DiscussionDetail({
         >
           <ArrowLeft className="size-3.5" /> {fullName}
         </Button>
-        {data.closed ? <Badge variant="secondary">closed</Badge> : null}
+        {data.closed ? <Badge variant="secondary">{t('repository.stateClosed')}</Badge> : null}
         {!editing ? (
           <Button
             size="sm"
@@ -335,7 +348,7 @@ export function DiscussionDetail({
               setEditing(true);
             }}
           >
-            Edit
+            {t('repository.edit')}
           </Button>
         ) : null}
       </div>
@@ -346,17 +359,17 @@ export function DiscussionDetail({
               <Input
                 value={draftTitle}
                 onChange={(event) => setDraftTitle(event.target.value)}
-                aria-label="Discussion title"
+                aria-label={t('repository.discussion.discussionTitle')}
               />
               <Textarea
                 value={draftBody}
                 onChange={(event) => setDraftBody(event.target.value)}
-                aria-label="Discussion body"
+                aria-label={t('repository.discussion.body')}
                 rows={6}
               />
               <span className="flex justify-end gap-1.5">
                 <Button size="sm" variant="outline" onClick={() => setEditing(false)}>
-                  Cancel
+                  {t('repository.cancel')}
                 </Button>
                 <Button
                   size="sm"
@@ -369,7 +382,7 @@ export function DiscussionDetail({
                     })
                   }
                 >
-                  {update.isPending ? 'Saving…' : 'Save changes'}
+                  {update.isPending ? t('repository.saving') : t('repository.saveChanges')}
                 </Button>
               </span>
             </div>
@@ -380,7 +393,8 @@ export function DiscussionDetail({
                 <span className="font-normal text-muted-foreground">#{data.number}</span>
               </h2>
               <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <UserChip user={data.author} /> started {relativeTime(data.createdAt)}
+                <UserChip user={data.author} />{' '}
+                {t('repository.discussion.started', { time: relativeTime(data.createdAt) })}
                 {categoryLabel(data.category) ? (
                   <Badge variant="outline">{categoryLabel(data.category)}</Badge>
                 ) : null}
@@ -414,7 +428,7 @@ export function DiscussionDetail({
                     className="h-7 px-1.5"
                     onClick={() => setReplyTo(replyTo === item.id ? null : item.id)}
                   >
-                    Reply
+                    {t('repository.reply')}
                   </Button>
                 </span>
               </div>
@@ -432,7 +446,7 @@ export function DiscussionDetail({
                 <div className="ml-6 border-l border-border pl-3">
                   <CommentComposer
                     pending={comment.isPending}
-                    placeholder="Write a reply… (markdown supported)"
+                    placeholder={t('repository.discussion.replyPlaceholder')}
                     onSubmit={(body) =>
                       comment.mutate({ discussionId: data.id, body, replyToId: item.id })
                     }
@@ -442,11 +456,13 @@ export function DiscussionDetail({
             </div>
           ))}
           {data.comments.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No comments yet. Join the discussion.</p>
+            <p className="text-sm text-muted-foreground">
+              {t('repository.discussion.noCommentsJoin')}
+            </p>
           ) : null}
           <CommentComposer
             pending={comment.isPending}
-            placeholder="Add to the discussion… (markdown supported)"
+            placeholder={t('repository.discussion.addPlaceholder')}
             onSubmit={(body) => comment.mutate({ discussionId: data.id, body })}
           />
         </div>

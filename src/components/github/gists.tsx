@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -64,6 +65,7 @@ function FilesEditor({
   files: FileDraft[];
   onChange: (files: FileDraft[]) => void;
 }) {
+  const { t } = useTranslation();
   const update = (key: string, patch: Partial<FileDraft>) =>
     onChange(files.map((file) => (file.key === key ? { ...file, ...patch } : file)));
   return (
@@ -76,10 +78,12 @@ function FilesEditor({
               disabled={file.original !== null || file.removed}
               onChange={(event) => update(file.key, { filename: event.target.value })}
               placeholder="filename.ext"
-              aria-label="Filename"
+              aria-label={t('repository.gist.filename')}
               className="h-7 min-w-0 flex-1 font-mono text-xs"
             />
-            {file.removed ? <Badge variant="destructive">will be deleted</Badge> : null}
+            {file.removed ? (
+              <Badge variant="destructive">{t('repository.gist.willBeDeleted')}</Badge>
+            ) : null}
             <Button
               size="sm"
               variant="ghost"
@@ -90,15 +94,17 @@ function FilesEditor({
                   : update(file.key, { removed: !file.removed })
               }
             >
-              {file.removed ? 'Undo' : 'Remove'}
+              {file.removed ? t('repository.gist.undo') : t('repository.gist.remove')}
             </Button>
           </span>
           {!file.removed ? (
             <Textarea
               value={file.content}
               onChange={(event) => update(file.key, { content: event.target.value })}
-              placeholder="File content…"
-              aria-label={`Content of ${file.filename || 'new file'}`}
+              placeholder={t('repository.gist.fileContent')}
+              aria-label={t('repository.gist.contentOf', {
+                filename: file.filename || t('repository.gist.newFile'),
+              })}
               rows={6}
               className="min-w-0 font-mono text-xs"
             />
@@ -111,7 +117,7 @@ function FilesEditor({
         className="h-7 justify-self-start"
         onClick={() => onChange([...files, newDraft()])}
       >
-        <Plus className="size-3.5" /> Add file
+        <Plus className="size-3.5" /> {t('repository.gist.addFile')}
       </Button>
     </div>
   );
@@ -126,6 +132,7 @@ function CreateGistDialog({
   onClose: () => void;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [description, setDescription] = useState('');
@@ -134,12 +141,12 @@ function CreateGistDialog({
   const create = useMutation(
     trpc.integrations.githubCreateGist.mutationOptions({
       onSuccess: (data) => {
-        toast.add({ title: 'Gist created' });
+        toast.add({ title: t('repository.gist.created') });
         invalidate();
         onClose();
         navigate(data.id ? { kind: 'gist', id: data.id } : { kind: 'gists' });
       },
-      onError: githubErrorToast('Could not create gist'),
+      onError: githubErrorToast(t('repository.gist.couldNotCreate')),
     }),
   );
   const valid =
@@ -150,14 +157,14 @@ function CreateGistDialog({
     <Dialog open={open} onOpenChange={(next) => !next && onClose()}>
       <DialogContent className="max-h-[85vh] max-w-2xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>New gist</DialogTitle>
+          <DialogTitle>{t('repository.gist.newGist')}</DialogTitle>
         </DialogHeader>
         <div className="grid gap-2">
           <Input
             value={description}
             onChange={(event) => setDescription(event.target.value)}
-            placeholder="Description (optional)"
-            aria-label="Description"
+            placeholder={t('repository.gist.descriptionOptional')}
+            aria-label={t('repository.description')}
           />
           <FilesEditor files={files} onChange={setFiles} />
           <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -166,12 +173,12 @@ function CreateGistDialog({
               checked={isPublic}
               onChange={(event) => setIsPublic(event.target.checked)}
             />
-            Public gist (anyone with the link can see a secret gist too)
+            {t('repository.gist.publicGistNote')}
           </label>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t('repository.cancel')}
           </Button>
           <Button
             disabled={!valid || create.isPending}
@@ -187,10 +194,10 @@ function CreateGistDialog({
             }
           >
             {create.isPending
-              ? 'Creating…'
+              ? t('repository.creating')
               : isPublic
-                ? 'Create public gist'
-                : 'Create secret gist'}
+                ? t('repository.gist.createPublic')
+                : t('repository.gist.createSecret')}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -199,6 +206,7 @@ function CreateGistDialog({
 }
 
 export function GistList({ navigate }: { navigate: (route: GitHubRoute) => void }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const [filter, setFilter] = useState<GistFilter>('own');
   const [search, setSearch] = useState('');
@@ -218,12 +226,12 @@ export function GistList({ navigate }: { navigate: (route: GitHubRoute) => void 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-2 px-3 pt-3">
-        <h2 className="text-base font-semibold">Gists</h2>
+        <h2 className="text-base font-semibold">{t('repository.gist.gists')}</h2>
         <ToggleChips
-          ariaLabel="Gist filter"
+          ariaLabel={t('repository.gist.filterLabel')}
           options={[
-            ['own', 'Your gists'],
-            ['starred', 'Starred'],
+            ['own', t('repository.gist.yourGists')],
+            ['starred', t('repository.gist.starred')],
           ]}
           value={filter}
           onChange={setFilter}
@@ -231,12 +239,12 @@ export function GistList({ navigate }: { navigate: (route: GitHubRoute) => void 
         <Input
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Filter gists…"
-          aria-label="Filter gists"
+          placeholder={t('repository.gist.filterPlaceholder')}
+          aria-label={t('repository.gist.filterGists')}
           className="h-7 w-44"
         />
         <Button size="sm" className="ml-auto h-7" onClick={() => setCreateOpen(true)}>
-          <Plus className="size-3.5" /> New gist
+          <Plus className="size-3.5" /> {t('repository.gist.newGist')}
         </Button>
       </div>
       <ScrollArea className="min-h-0 min-w-0 flex-1">
@@ -245,17 +253,17 @@ export function GistList({ navigate }: { navigate: (route: GitHubRoute) => void 
             <Skeleton className="h-24 w-full" />
           ) : gists.isError ? (
             <PanelError
-              title="Could not load gists"
+              title={t('repository.gist.couldNotLoadGists')}
               error={gists.error}
               onRetry={() => void gists.refetch()}
             />
           ) : items.length === 0 ? (
             <p className="px-2 py-2 text-sm text-muted-foreground">
               {search.trim()
-                ? `No gists match “${search.trim()}”.`
+                ? t('repository.gist.noMatch', { query: search.trim() })
                 : filter === 'starred'
-                  ? 'No starred gists yet. Star a gist and it will show up here.'
-                  : 'No gists yet. Create one to share a snippet.'}
+                  ? t('repository.gist.noStarredYet')
+                  : t('repository.gist.noneYet')}
             </p>
           ) : (
             items.map((gist) => (
@@ -269,19 +277,28 @@ export function GistList({ navigate }: { navigate: (route: GitHubRoute) => void 
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="min-w-0 truncate text-sm font-medium">
-                      {gist.description?.trim() || gist.files[0]?.filename || 'Untitled gist'}
+                      {gist.description?.trim() ||
+                        gist.files[0]?.filename ||
+                        t('repository.gist.untitled')}
                     </span>
                     {!gist.public ? (
                       <Badge variant="outline">
-                        <Lock className="size-3" /> secret
+                        <Lock className="size-3" /> {t('repository.gist.secret')}
                       </Badge>
                     ) : null}
                   </span>
                   <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                     <UserChip user={gist.owner} />
                     <span>
-                      · updated {relativeTime(gist.updatedAt)} · {gist.files.length}{' '}
-                      {gist.files.length === 1 ? 'file' : 'files'}
+                      {t('repository.gist.updatedFiles', {
+                        time: relativeTime(gist.updatedAt),
+                        count: gist.files.length,
+                        files: t(
+                          gist.files.length === 1
+                            ? 'repository.gist.fileOne'
+                            : 'repository.gist.fileMany',
+                        ),
+                      })}
                     </span>
                     <span className="inline-flex items-center gap-0.5">
                       <MessageSquare className="size-3" /> {gist.comments}
@@ -322,6 +339,7 @@ export function GistDetail({
   id: string;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [editing, setEditing] = useState(false);
@@ -333,46 +351,50 @@ export function GistDetail({
   const update = useMutation(
     trpc.integrations.githubUpdateGist.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Gist updated' });
+        toast.add({ title: t('repository.gist.updated') });
         setEditing(false);
         invalidate();
       },
-      onError: githubErrorToast('Could not update gist'),
+      onError: githubErrorToast(t('repository.gist.couldNotUpdate')),
     }),
   );
   const remove = useMutation(
     trpc.integrations.githubDeleteGist.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Gist deleted' });
+        toast.add({ title: t('repository.gist.deleted') });
         invalidate();
         navigate({ kind: 'gists' });
       },
-      onError: githubErrorToast('Could not delete gist'),
+      onError: githubErrorToast(t('repository.gist.couldNotDelete')),
     }),
   );
   const star = useMutation(
     trpc.integrations.githubStarGist.mutationOptions({
       onSuccess: (_data, variables) => {
-        toast.add({ title: variables.starred ? 'Gist starred' : 'Gist unstarred' });
+        toast.add({
+          title: variables.starred
+            ? t('repository.gist.starredToast')
+            : t('repository.gist.unstarredToast'),
+        });
         invalidate();
       },
-      onError: githubErrorToast('Could not update star'),
+      onError: githubErrorToast(t('repository.gist.couldNotUpdateStar')),
     }),
   );
   const fork = useMutation(
     trpc.integrations.githubForkGist.mutationOptions({
       onSuccess: (data) => {
-        toast.add({ title: 'Gist forked' });
+        toast.add({ title: t('repository.gist.forked') });
         invalidate();
         navigate({ kind: 'gist', id: data.id });
       },
-      onError: githubErrorToast('Could not fork gist'),
+      onError: githubErrorToast(t('repository.gist.couldNotFork')),
     }),
   );
   const comment = useMutation(
     trpc.integrations.githubCommentGist.mutationOptions({
       onSuccess: invalidate,
-      onError: githubErrorToast('Could not post comment'),
+      onError: githubErrorToast(t('repository.couldNotPostComment')),
     }),
   );
 
@@ -380,7 +402,7 @@ export function GistDetail({
   if (gist.isError)
     return (
       <PanelError
-        title="Could not load gist"
+        title={t('repository.gist.couldNotLoadGist')}
         error={gist.error}
         onRetry={() => void gist.refetch()}
       />
@@ -410,7 +432,7 @@ export function GistDetail({
           className="h-7 px-1.5"
           onClick={() => navigate({ kind: 'gists' })}
         >
-          <ArrowLeft className="size-3.5" /> Gists
+          <ArrowLeft className="size-3.5" /> {t('repository.gist.gists')}
         </Button>
         <span className="ml-auto flex flex-wrap items-center gap-1">
           <Button
@@ -421,7 +443,7 @@ export function GistDetail({
             onClick={() => star.mutate({ id, starred: !data.starred })}
           >
             <Star className={data.starred ? 'size-3.5 fill-warning text-warning' : 'size-3.5'} />
-            {data.starred ? 'Unstar' : 'Star'}
+            {data.starred ? t('repository.gist.unstar') : t('repository.gist.star')}
           </Button>
           <Button
             size="sm"
@@ -430,16 +452,16 @@ export function GistDetail({
             disabled={fork.isPending}
             onClick={() => fork.mutate({ id })}
           >
-            <GitFork className="size-3.5" /> Fork
+            <GitFork className="size-3.5" /> {t('repository.gist.fork')}
           </Button>
           <Button
             size="sm"
             variant="ghost"
             className="h-7 px-1.5"
             disabled={!data.url}
-            onClick={() => data.url && void copy(data.url, 'Gist URL copied')}
+            onClick={() => data.url && void copy(data.url, t('repository.gist.urlCopied'))}
           >
-            <Copy className="size-3.5" /> Copy URL
+            <Copy className="size-3.5" /> {t('repository.gist.copyUrl')}
           </Button>
           <Button
             size="sm"
@@ -447,14 +469,14 @@ export function GistDetail({
             className="h-7 px-1.5"
             onClick={() =>
               data.url &&
-              void copy(`<script src="${data.url}.js"></script>`, 'Embed snippet copied')
+              void copy(`<script src="${data.url}.js"></script>`, t('repository.gist.embedCopied'))
             }
           >
-            <Code2 className="size-3.5" /> Copy embed
+            <Code2 className="size-3.5" /> {t('repository.gist.copyEmbed')}
           </Button>
           {!editing ? (
             <Button size="sm" variant="outline" className="h-7" onClick={startEditing}>
-              Edit
+              {t('repository.edit')}
             </Button>
           ) : null}
           <Button
@@ -463,7 +485,7 @@ export function GistDetail({
             className="h-7 px-1.5 text-destructive"
             onClick={() => setDeleteOpen(true)}
           >
-            <Trash2 className="size-3.5" /> Delete
+            <Trash2 className="size-3.5" /> {t('repository.delete')}
           </Button>
         </span>
       </div>
@@ -471,18 +493,21 @@ export function GistDetail({
         <div className="grid gap-3 px-3 py-3">
           <div className="grid gap-1">
             <h2 className="text-base font-semibold break-words">
-              {data.description?.trim() || data.files[0]?.filename || 'Untitled gist'}
+              {data.description?.trim() || data.files[0]?.filename || t('repository.gist.untitled')}
             </h2>
             <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <UserChip user={data.owner} />
               <span>
-                created {relativeTime(data.createdAt)} · updated {relativeTime(data.updatedAt)}
+                {t('repository.gist.createdUpdated', {
+                  created: relativeTime(data.createdAt),
+                  updated: relativeTime(data.updatedAt),
+                })}
               </span>
               {data.public ? (
-                <Badge variant="outline">public</Badge>
+                <Badge variant="outline">{t('repository.gist.publicBadge')}</Badge>
               ) : (
                 <Badge variant="outline">
-                  <Lock className="size-3" /> secret
+                  <Lock className="size-3" /> {t('repository.gist.secret')}
                 </Badge>
               )}
             </span>
@@ -493,13 +518,13 @@ export function GistDetail({
               <Input
                 value={draftDescription}
                 onChange={(event) => setDraftDescription(event.target.value)}
-                placeholder="Description"
-                aria-label="Description"
+                placeholder={t('repository.description')}
+                aria-label={t('repository.description')}
               />
               <FilesEditor files={draftFiles} onChange={setDraftFiles} />
               <span className="flex justify-end gap-1.5">
                 <Button size="sm" variant="outline" onClick={() => setEditing(false)}>
-                  Cancel
+                  {t('repository.cancel')}
                 </Button>
                 <Button
                   size="sm"
@@ -515,7 +540,7 @@ export function GistDetail({
                     })
                   }
                 >
-                  {update.isPending ? 'Saving…' : 'Save changes'}
+                  {update.isPending ? t('repository.saving') : t('repository.saveChanges')}
                 </Button>
               </span>
             </div>
@@ -533,11 +558,14 @@ export function GistDetail({
                 <div className="min-w-0 px-3 py-2">
                   {file.truncated ? (
                     <p className="mb-2 text-xs text-muted-foreground">
-                      This file is truncated by GitHub.
+                      {t('repository.gist.truncated')}
                     </p>
                   ) : null}
                   {file.filename.toLowerCase().endsWith('.md') ? (
-                    <MarkdownBody text={file.content ?? ''} empty="Empty file." />
+                    <MarkdownBody
+                      text={file.content ?? ''}
+                      empty={t('repository.gist.emptyFile')}
+                    />
                   ) : (
                     <pre className="overflow-auto font-mono text-xs leading-relaxed">
                       {file.content}
@@ -550,7 +578,7 @@ export function GistDetail({
 
           {data.history.length ? (
             <div className="grid gap-1">
-              <h3 className="text-sm font-medium">Revisions</h3>
+              <h3 className="text-sm font-medium">{t('repository.gist.revisions')}</h3>
               {data.history.map((revision, index) => (
                 <span
                   key={revision.version ?? index}
@@ -565,9 +593,9 @@ export function GistDetail({
           ) : null}
 
           <div className="grid gap-2">
-            <h3 className="text-sm font-medium">Comments</h3>
+            <h3 className="text-sm font-medium">{t('repository.comments')}</h3>
             {data.commentsList.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No comments yet.</p>
+              <p className="text-sm text-muted-foreground">{t('repository.noCommentsYet')}</p>
             ) : (
               data.commentsList.map((item) => (
                 <CommentCard
@@ -589,21 +617,19 @@ export function GistDetail({
       <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Delete this gist?</DialogTitle>
+            <DialogTitle>{t('repository.gist.deleteQuestion')}</DialogTitle>
           </DialogHeader>
-          <p className="text-sm text-muted-foreground">
-            The gist and its comments are deleted permanently. This cannot be undone.
-          </p>
+          <p className="text-sm text-muted-foreground">{t('repository.gist.deleteDescription')}</p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setDeleteOpen(false)}>
-              Cancel
+              {t('repository.cancel')}
             </Button>
             <Button
               variant="destructive"
               disabled={remove.isPending}
               onClick={() => remove.mutate({ id })}
             >
-              {remove.isPending ? 'Deleting…' : 'Delete gist'}
+              {remove.isPending ? t('repository.deleting') : t('repository.gist.deleteGist')}
             </Button>
           </DialogFooter>
         </DialogContent>
