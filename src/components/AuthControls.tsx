@@ -1,5 +1,6 @@
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { siApple, siGithub, siGoogle } from 'simple-icons';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,10 +22,28 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { signIn, signOut, signUp, useSession } from '@/lib/auth-client';
+import { linkSocial, signIn, signOut, signUp, useSession } from '@/lib/auth-client';
+import { useTRPC } from '@/lib/trpc';
+
+const providers = [
+  { id: 'github', label: 'GitHub', icon: siGithub },
+  { id: 'google', label: 'Google', icon: siGoogle },
+  { id: 'apple', label: 'Apple', icon: siApple },
+] as const;
+
+function ProviderIcon({ path }: { path: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden="true">
+      <path d={path} />
+    </svg>
+  );
+}
 
 export function AuthControls() {
   const { data: session, isPending } = useSession();
+  const trpc = useTRPC();
+  const { data: configured } = useQuery(trpc.authProviders.queryOptions());
+  const availableProviders = providers.filter((provider) => configured?.[provider.id]);
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in');
@@ -59,6 +78,16 @@ export function AuthControls() {
         />
         <DropdownMenuContent align="end">
           <DropdownMenuLabel>{session.user.email}</DropdownMenuLabel>
+          {availableProviders.length > 0 ? <DropdownMenuSeparator /> : null}
+          {availableProviders.map((provider) => (
+            <DropdownMenuItem
+              key={provider.id}
+              onClick={() => void linkSocial({ provider: provider.id, callbackURL: '/' })}
+            >
+              <ProviderIcon path={provider.icon.path} />
+              Link {provider.label}
+            </DropdownMenuItem>
+          ))}
           <DropdownMenuSeparator />
           <DropdownMenuItem
             onClick={async () => {
@@ -102,6 +131,25 @@ export function AuthControls() {
               : 'Sign in to your Dockflow account.'}
           </DialogDescription>
         </DialogHeader>
+        {availableProviders.length > 0 ? (
+          <div className="grid gap-2">
+            {availableProviders.map((provider) => (
+              <Button
+                key={provider.id}
+                variant="outline"
+                onClick={() => void signIn.social({ provider: provider.id, callbackURL: '/' })}
+              >
+                <ProviderIcon path={provider.icon.path} />
+                Continue with {provider.label}
+              </Button>
+            ))}
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <span className="h-px flex-1 bg-border" />
+              or with email
+              <span className="h-px flex-1 bg-border" />
+            </div>
+          </div>
+        ) : null}
         <div className="grid gap-3">
           {mode === 'sign-up' ? (
             <div className="grid gap-1.5">

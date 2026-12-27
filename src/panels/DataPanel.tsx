@@ -28,6 +28,23 @@ export function DataPanel() {
       },
     }),
   );
+  const integrations = useQuery({
+    ...trpc.integrations.status.queryOptions(),
+    enabled: Boolean(session),
+  });
+  const linked = new Set(integrations.data?.map((account) => account.providerId));
+  const githubRepos = useQuery({
+    ...trpc.integrations.githubRepos.queryOptions(),
+    enabled: Boolean(session) && linked.has('github'),
+  });
+  const driveFiles = useQuery({
+    ...trpc.integrations.googleDriveFiles.queryOptions(),
+    enabled: Boolean(session) && linked.has('google'),
+  });
+  const calendarEvents = useQuery({
+    ...trpc.integrations.googleCalendarEvents.queryOptions(),
+    enabled: Boolean(session) && linked.has('google'),
+  });
   const deleteNote = useMutation(
     trpc.notes.delete.mutationOptions({
       onSuccess: async () => {
@@ -73,6 +90,63 @@ export function DataPanel() {
               {t('addNote')}
             </Button>
           </div>
+          {session ? (
+            <div className="grid gap-3 border-t border-border pt-4">
+              <p className="text-sm font-medium">Connected services</p>
+              {!integrations.data || integrations.data.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No GitHub/Google/Apple account linked yet. Use the account menu (top right) to
+                  link one.
+                </p>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Linked: {integrations.data.map((account) => account.providerId).join(', ')}
+                </p>
+              )}
+              {githubRepos.data ? (
+                <div className="grid gap-1">
+                  <p className="text-sm font-medium">GitHub — recent repositories</p>
+                  {githubRepos.data.map((repo) => (
+                    <a
+                      key={repo.id}
+                      href={repo.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-sm text-primary hover:underline"
+                    >
+                      {repo.fullName}
+                      {repo.private ? ' (private)' : ''}
+                    </a>
+                  ))}
+                </div>
+              ) : null}
+              {driveFiles.data ? (
+                <div className="grid gap-1">
+                  <p className="text-sm font-medium">Google Drive — recent files</p>
+                  {driveFiles.data.map((file) => (
+                    <p key={file.id} className="text-sm">
+                      {file.name}
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+              {calendarEvents.data ? (
+                <div className="grid gap-1">
+                  <p className="text-sm font-medium">Google Calendar — upcoming</p>
+                  {calendarEvents.data.map((event) => (
+                    <p key={event.id} className="text-sm">
+                      {event.summary}
+                      {event.start ? (
+                        <span className="ml-2 text-xs text-muted-foreground">
+                          {new Date(event.start).toLocaleString()}
+                        </span>
+                      ) : null}
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
           {!notes.data || notes.data.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t('noNotes')}</p>
           ) : (

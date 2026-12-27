@@ -43,6 +43,7 @@ const server = Bun.serve<TerminalSession>({
         router: appRouter,
         createContext: async ({ req }) => ({
           session: await auth.api.getSession({ headers: req.headers }),
+          headers: req.headers,
         }),
       });
     }

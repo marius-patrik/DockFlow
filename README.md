@@ -7,8 +7,14 @@ A starter workbench app scaffolded by Percy (Muse) for Patrik.
 - **Client:** Rsbuild + React 19 + TypeScript, packaged with Tauri 2
 - **Package manager / API runtime:** Bun
 - **API:** tRPC (`@trpc/server` fetch adapter on Bun) + TanStack Query client
-- **Auth:** Better Auth (email + password, Drizzle adapter on PostgreSQL,
-  sessions gate the notes API and the terminal)
+- **Auth:** Better Auth (email + password plus GitHub/Google/Apple social
+  sign-in when their OAuth credentials are set in `.env`, Drizzle adapter on
+  PostgreSQL, sessions gate the notes API and the terminal). Social scopes
+  cover using the services (GitHub repos, Google Drive/Calendar/Gmail
+  read-only) via stored, auto-refreshed OAuth tokens; the Data panel shows
+  linked accounts and live service data. OAuth callback URLs are
+  `http://127.0.0.1:5173/api/auth/callback/<provider>` (Apple additionally
+  requires a verified HTTPS domain, so it cannot complete on localhost).
 - **Layout:** Dockview (`dockview-react`)
 - **Graph:** React Flow (`@xyflow/react`) with Dagre auto-layout
 - **Editor / terminal:** Monaco (`@monaco-editor/react`), xterm.js with a
