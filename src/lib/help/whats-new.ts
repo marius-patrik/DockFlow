@@ -435,6 +435,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Preview tab labels are themeable: font style, weight, colour and opacity vars (set font style normal to remove the italic slant)',
+    surface: 'Settings \u2192 Theme',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Codespaces and Copilot in Repository account settings: create/start/stop codespaces, manage their secrets, assign Copilot seats',
     surface: 'Repository → Account settings',
   },

@@ -1272,6 +1272,40 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'var(--tab-border)',
   ),
   length('Tabs', 'tab-group-header-border-width', 'Group header border width', '0px', 0, 4, 1),
+  // Preview (ephemeral) tab label: stock italic, inherited weight and
+  // colour, full opacity — set font-style normal to remove the slant.
+  {
+    group: 'Tabs',
+    name: '--tab-preview-font-style',
+    label: 'Preview tab font style',
+    type: 'text',
+    dark: 'italic',
+    light: 'italic',
+  },
+  {
+    group: 'Tabs',
+    name: '--tab-preview-font-weight',
+    label: 'Preview tab font weight',
+    type: 'text',
+    dark: 'inherit',
+    light: 'inherit',
+  },
+  {
+    group: 'Tabs',
+    name: '--tab-preview-foreground',
+    label: 'Preview tab foreground',
+    type: 'text',
+    dark: 'inherit',
+    light: 'inherit',
+  },
+  {
+    group: 'Tabs',
+    name: '--tab-preview-opacity',
+    label: 'Preview tab opacity',
+    type: 'text',
+    dark: '1',
+    light: '1',
+  },
   // Status bar items: padding/gap default to the shell spacing token
   // multiples already in use, so stock geometry is unchanged.
   {

@@ -676,6 +676,8 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Preview-tab italic toggle (`editor.previewTabItalic`, default on,
   theme-managed; stamps `html[data-preview-tab-italic]`, off keeps
   preview labels upright)
+- [x] Preview-tab label vars (`--tab-preview-font-style/-weight/
+  -foreground/-opacity`, stock italic; VS Code ships italic as data)
 - [x] Tab separator width/colour vars (`--tab-separator-*`, molded)
 - [x] Group header (split) styling vars (`--tab-group-header-*`
   background/foreground/border/width)
