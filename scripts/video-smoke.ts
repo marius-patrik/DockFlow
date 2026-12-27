@@ -12,6 +12,7 @@ import {
   profileById,
   validateSoutUrl,
 } from '../src/lib/video-convert';
+import { DEFAULT_EFFECTS, normalizeEffects } from '../src/lib/video-display';
 import {
   buildClipArgs,
   parseCues,
@@ -41,6 +42,7 @@ import {
   probeFile,
   snapshotFrame,
   storyboard,
+  videoFilterGraph,
   videoRouter,
 } from '../src/server/video';
 import { extractDiscTitle, inspectDisc, startCapture } from '../src/server/video-disc';
@@ -787,6 +789,138 @@ check(
     'subtitleSave' in videoRouter._def.procedures &&
     'subtitleSearch' in videoRouter._def.procedures &&
     'subtitleDownload' in videoRouter._def.procedures,
+);
+
+// Slice 11: display & effects — real ffmpeg renders of the effect
+// chain, graph stages, deinterlace modes, tone mapping, overlays and
+// a geometry-honouring snapshot.
+const displayDir = path.join(dir, 'display');
+await mkdir(displayDir, { recursive: true });
+const logoPath = path.join(displayDir, 'logo.png');
+const logoRun = Bun.spawnSync([
+  'ffmpeg',
+  '-hide_banner',
+  '-v',
+  'error',
+  '-y',
+  '-f',
+  'lavfi',
+  '-i',
+  'color=c=red:s=64x64:d=0.1',
+  '-frames:v',
+  '1',
+  logoPath,
+]);
+check('logo fixture generated', logoRun.exitCode === 0);
+const renderGraph = async (
+  name: string,
+  options: typeof DEFAULT_VIDEO_OPTIONS,
+  logo: string | null = null,
+) => {
+  const built = videoFilterGraph(options, null, '0:v:0', logo);
+  const filterArgs =
+    'complex' in built ? ['-filter_complex', built.complex, '-map', '[vout]'] : ['-vf', built.vf];
+  const out = path.join(displayDir, `${name}.mp4`);
+  const run = Bun.spawnSync([
+    'ffmpeg',
+    '-hide_banner',
+    '-v',
+    'error',
+    '-y',
+    '-f',
+    'lavfi',
+    '-i',
+    'testsrc2=size=320x180:rate=10:duration=1',
+    '-frames:v',
+    '5',
+    ...filterArgs,
+    '-c:v',
+    'libx264',
+    '-pix_fmt',
+    'yuv420p',
+    out,
+  ]);
+  return run.exitCode === 0 && Bun.file(out).size > 0;
+};
+check(
+  'effect chain renders (sharpen/blur/grain/sepia/posterize/chroma/edge/emboss/water/psychedelic)',
+  await renderGraph('effects', {
+    ...DEFAULT_VIDEO_OPTIONS,
+    effects: normalizeEffects({
+      sharpen: 1,
+      blur: 1,
+      grain: 10,
+      sepia: 0.5,
+      posterize: 8,
+      chromaKeyEnabled: true,
+      motionBlur: 3,
+      edgeDetect: false,
+      emboss: true,
+      water: true,
+      psychedelic: true,
+    }),
+  }),
+);
+check(
+  'edge detect renders',
+  await renderGraph('edge', {
+    ...DEFAULT_VIDEO_OPTIONS,
+    effects: normalizeEffects({ edgeDetect: true, invert: true }),
+  }),
+);
+check(
+  'graph stages render (mirror/kaleidoscope/puzzle/gradient/scope/logo/marquee/timecode)',
+  await renderGraph(
+    'graph',
+    {
+      ...DEFAULT_VIDEO_OPTIONS,
+      effects: normalizeEffects({
+        mirror: true,
+        kaleidoscope: true,
+        puzzle: true,
+        gradient: true,
+        overlay: {
+          ...DEFAULT_EFFECTS.overlay,
+          logoPath: 'logo.png',
+          marqueeText: 'Dockflow',
+          timecode: true,
+          scope: 'histogram',
+        },
+      }),
+    },
+    logoPath,
+  ),
+);
+for (const mode of ['blend', 'bob', 'discard', 'linear', 'mean', 'x', 'phosphor'] as const) {
+  check(
+    `deinterlace ${mode} renders`,
+    await renderGraph(`deint-${mode}`, { ...DEFAULT_VIDEO_OPTIONS, deinterlace: mode }),
+  );
+}
+check(
+  'HDR tone map + colour space render',
+  await renderGraph('tonemap', {
+    ...DEFAULT_VIDEO_OPTIONS,
+    effects: normalizeEffects({ toneMap: 'hable', colourSpace: 'smpte170m' }),
+  }),
+);
+check(
+  'detelecine + frame-rate conversion render',
+  await renderGraph('cadence', {
+    ...DEFAULT_VIDEO_OPTIONS,
+    effects: normalizeEffects({ detelecine: true, frameRate: 24 }),
+  }),
+);
+check(
+  'effects force transcode pipeline',
+  decidePipeline(probe, caps, {
+    ...DEFAULT_VIDEO_OPTIONS,
+    effects: normalizeEffects({ invert: true }),
+  }).kind === 'transcode',
+);
+check(
+  'display catalogue procedure present (auto-MCP)',
+  'displayCatalogue' in videoRouter._def.procedures,
 );
 
 await rm(openDir, { recursive: true, force: true });
