@@ -70,25 +70,24 @@ import {
 } from '@/lib/palette/settings-field-request';
 import { PINNED_PLACEMENTS } from '@/lib/pinned-placement';
 import {
-  ALL_FIELDS,
   applySettings,
   defaultValues,
   getSettingsValues,
   loadLocalSettings,
   mergeWithDefaults,
-  SETTINGS_SCHEMA,
   type SettingField,
   type SettingsValues,
   saveLocalSettings,
   updateSettingsValues,
   useSetting,
-  validateSettings,
 } from '@/lib/settings';
 import {
   noteSettingsServerUpdatedAt,
   settingsSaveQueue,
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
+import { ALL_FIELDS, SETTINGS_SCHEMA } from '@/lib/settings-schema';
+import { validateSettings } from '@/lib/settings-validation';
 import { findProfile, parseProfileState } from '@/lib/theme-stack';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';

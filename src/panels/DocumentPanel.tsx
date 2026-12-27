@@ -68,7 +68,6 @@ import {
   downloadText,
   EXPORT_MIME,
   isDocumentPath,
-  loadDocumentMirror,
   MARGIN_PRESETS,
   type MarginPresetId,
   marginPresetFor,
@@ -86,7 +85,6 @@ import {
   pandocFormatForExtension,
   registerDocumentCommandHandler,
   runDocumentCommand,
-  saveDocumentMirror,
   sourceStatistics,
   takePendingDocumentSource,
   templatePreviewBlocks,
@@ -94,6 +92,7 @@ import {
   wirePageSetup,
   withPageMargins,
 } from '@/lib/document';
+import { loadDocumentMirror, saveDocumentMirror } from '@/lib/document-mirror';
 import { nodePlainText, outlineFromDoc, outlineFromSource } from '@/lib/document-outline';
 import type { TiptapNode } from '@/lib/document-types';
 import { useKeyCommand } from '@/lib/keybindings';

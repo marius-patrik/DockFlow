@@ -1,7 +1,6 @@
-import { z } from 'zod';
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 import { useAppStore } from '@/store/app-store';
-import type { RouterInputs, RouterOutputs } from './trpc';
+import type { RouterInputs } from './trpc';
 
 export { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 
@@ -394,56 +393,6 @@ export interface DocumentStateData {
   updatedAt: string;
 }
 
-// localStorage mirror: instant restore / offline, Postgres is truth once
-// the state query lands (same pattern as PDF annotations).
-const MIRROR_PREFIX = 'dockflow-document-state:';
-
-const documentMirrorSchema = z.object({
-  mode: z.enum(['wysiwyg', 'typst', 'latex', 'markdown', 'pdf']),
-  doc: z.unknown().nullable(),
-  source: z.string().nullable(),
-  pageSetup: z.object({
-    paper: z.enum(['a4', 'us-letter', 'a5', 'a3']),
-    marginCm: z.number(),
-    fontFamily: z.string(),
-    fontSizePt: z.number(),
-    header: z.string(),
-    footer: z.string(),
-    pageNumbers: z.boolean(),
-  }),
-  comments: z.array(
-    z.object({
-      id: z.string(),
-      quote: z.string(),
-      text: z.string(),
-      author: z.string(),
-      createdAt: z.string(),
-      resolved: z.boolean(),
-    }),
-  ),
-  title: z.string(),
-  updatedAt: z.string(),
-});
-
-export function loadDocumentMirror(fileKey: string): DocumentStateData | null {
-  try {
-    const raw = localStorage.getItem(MIRROR_PREFIX + fileKey);
-    if (!raw) return null;
-    const parsed = documentMirrorSchema.safeParse(JSON.parse(raw));
-    return parsed.success ? (parsed.data as DocumentStateData) : null;
-  } catch {
-    return null;
-  }
-}
-
-export function saveDocumentMirror(fileKey: string, state: DocumentStateData): void {
-  try {
-    localStorage.setItem(MIRROR_PREFIX + fileKey, JSON.stringify(state));
-  } catch {
-    // Quota / private mode: mirror is best-effort.
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Open handoff (files / browser / omnibar -> Document panel)
 // ---------------------------------------------------------------------------
@@ -461,8 +410,8 @@ let pendingSource: { source: DocumentSource; at: number } | null = null;
  * ({path} | {url} | {template}) for the layout listener (opens/focuses
  * the `document:<path>` tab) and stashes the source so a freshly-mounted
  * generic DocumentPanel can consume it even if it missed the event.
- * PDFs additionally dispatch the legacy `dockflow:open-pdf` event shape
- * via `openPdf` in `@/lib/pdf`; the Document panel listens to both.
+ * The Document panel also listens for the legacy `dockflow:open-pdf`
+ * event shape ({path} | {url}).
  */
 export function openDocument(source: DocumentSource): void {
   pendingSource = { source, at: Date.now() };
@@ -770,8 +719,6 @@ export function sourceStatistics(source: string): DocumentStatistics {
 export type PandocFormat = RouterInputs['document']['convert']['to'];
 /** Formats pandoc can read (convert output additionally includes pdf). */
 export type PandocInputFormat = RouterInputs['document']['convert']['from'];
-export type ConvertResult = RouterOutputs['document']['convert'];
-export type PdfOperationResult = RouterOutputs['document']['pdf']['merge'];
 
 export function downloadBytes(bytes: Uint8Array, filename: string, mime: string): void {
   const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mime }));

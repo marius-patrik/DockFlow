@@ -33,47 +33,20 @@ import type { DensityVariant } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
 import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
+import type { GitDiffSelection } from '@/lib/git-diff-request';
+
+export {
+  consumePendingGitDiff,
+  GIT_DIFF_EVENT,
+  type GitDiffSelection,
+} from '@/lib/git-diff-request';
+
 import { FileTypeIcon } from '@/lib/file-icons';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
-
-export interface GitDiffSelection {
-  path: string;
-  staged: boolean;
-  untracked?: boolean;
-}
-
-type ChangeKind = 'staged' | 'unstaged' | 'untracked';
-
-/** Untracked files are added (git add), not staged — label it so. */
-const STAGE_VERB: Record<ChangeKind, string> = {
-  staged: 'Unstage',
-  unstaged: 'Stage',
-  untracked: 'Add',
-};
-
-/**
- * Pending diff request for the Git panel: the sidebar Source Control view
- * parks the selection here and opens the panel, which consumes it on
- * mount (or via the broadcast when already open) — same pattern as the
- * editor line-reveal request in lib/outline.ts.
- */
-export const GIT_DIFF_EVENT = 'dockflow:git-diff';
-let pendingDiff: GitDiffSelection | null = null;
-
-export function requestGitDiff(selection: GitDiffSelection): void {
-  pendingDiff = selection;
-  window.dispatchEvent(new CustomEvent<GitDiffSelection>(GIT_DIFF_EVENT, { detail: selection }));
-}
-
-export function consumePendingGitDiff(): GitDiffSelection | null {
-  const selection = pendingDiff;
-  pendingDiff = null;
-  return selection;
-}
 
 /**
  * Unified Source Control: ONE component behind the Git tab

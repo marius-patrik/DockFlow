@@ -84,8 +84,7 @@ import { useAppStore } from '@/store/app-store';
  *
  * - Generic panel (`pdf`): empty state with upload / URL / workspace-path
  *   openers, plus the browser handoff — it listens for
- *   `dockflow:open-pdf` ({url} | {path}) and consumes the pending source
- *   stashed by `openPdf()` in `@/lib/pdf` on mount.
+ *   `dockflow:open-pdf` ({url} | {path}).
  * - Per-file panel (`pdf:<path>`, component `pdf-file`): fixed workspace
  *   file, mirroring EditorPanel's `editor:<path>` pattern.
  *

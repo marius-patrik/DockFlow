@@ -28,13 +28,7 @@ export { browserAssetPaths } from './browser/browser-assets';
 export { browserRouter } from './browser/browser-router';
 export type { BrowserSocketData } from './browser/browser-socket-data';
 export { browserWebSocketHandlers } from './browser/browser-websocket-handlers';
-export { downloadToWorkspace } from './browser/download-to-workspace';
-export { BROWSER_DOWNLOADS_DIR } from './browser/downloads-dir';
 export { filenameFromUrl } from './browser/filename-from-url';
-export {
-  type BrowserRequestContext,
-  handleBrowserRequest,
-} from './browser/handle-browser-request';
+export { handleBrowserRequest } from './browser/handle-browser-request';
 export { resolveDownloadPath } from './browser/resolve-download-path';
 export { safeDownloadFilename } from './browser/safe-download-filename';
-export { type UpstreamFetchResult, upstreamFetch } from './browser/upstream-fetch';

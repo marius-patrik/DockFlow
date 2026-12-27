@@ -1638,3 +1638,24 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+- 2026-12-27: bundle/CSS/knip fix (branch `agent/bundle-css-knip`):
+  initial CSS 1046→421 KiB (430,745 B, gzip 53,296 B) (Tailwind `@source not` Hairline/React Bits
+  vendor dirs + explicit `@source` for the 7 used Hairline files;
+  xyflow/xterm CSS panel-imported only; repaired `":root` stray quote
+  and a `*/` inside a comment that silently dropped rule blocks).
+  Initial JS 2806→2293 KiB raw (2,348,142 B) / 685→569 KiB gzip
+  (582,279 B) after merging current main, all perf budgets pass: CS/SK locales lazy (`ensureLanguage`), non-default builtin
+  profile layers lazy (`ensureBuiltinProfile`, manifests static),
+  theme registry/presets split to `theme-registry.ts`, zod moved out
+  of shell graph (`settings-validation.ts`, `document-mirror.ts`),
+  shell edit panel lazy (`ShellEditPanel.tsx` +
+  `lib/shell-layout-actions.ts`), settings schema metadata split
+  (`settings-schema.ts` lazy, generated `settings-defaults.ts` in shell,
+  drift-tested), global context menu lazy behind
+  `GlobalContextMenuHost` (first right-click captured, idle prefetch),
+  GitHub connect dialog lazy, sidebar Source Control/Repository views
+  lazy (`lib/git-diff-request.ts` split out). Knip 61 fresh → 0 (dead exports/
+  types pruned, baseline shrunk by 6 already-gone items, missing
+  `dashArray` import wired in diagram `to-rf-edges`, Palette export +
+  SHAPE_OPTIONS wiring restored — build was broken on main). Phantom
+  deps declared: sharp/jszip/ag-psd/pptxgenjs.

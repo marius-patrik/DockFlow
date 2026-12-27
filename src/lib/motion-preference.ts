@@ -14,11 +14,7 @@ import {
 } from '@/lib/motion-preference/resolve-motion-preference';
 import { useSetting } from '@/lib/settings';
 
-export { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
-export {
-  type MotionPreference,
-  resolveMotionPreference,
-} from '@/lib/motion-preference/resolve-motion-preference';
+export type { MotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 let reducedMotionQuery: MediaQueryList | null = null;

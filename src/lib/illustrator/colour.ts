@@ -71,15 +71,6 @@ export function hexToCmyk(color: string): Cmyk {
     k: k * 100,
   };
 }
-export function cmykToHex({ c, m, y, k }: Cmyk): string {
-  const kk = clamp(k, 0, 100) / 100;
-  return rgbaToHex({
-    r: 255 * (1 - clamp(c, 0, 100) / 100) * (1 - kk),
-    g: 255 * (1 - clamp(m, 0, 100) / 100) * (1 - kk),
-    b: 255 * (1 - clamp(y, 0, 100) / 100) * (1 - kk),
-    a: 1,
-  });
-}
 export function hexToLab(color: string): Lab {
   const rgba = parseCssColor(color) ?? { r: 0, g: 0, b: 0, a: 1 };
   const linear = [rgba.r, rgba.g, rgba.b].map((v) => {

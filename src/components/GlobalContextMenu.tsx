@@ -20,7 +20,7 @@ import {
   TextSelect,
   Trash2,
 } from 'lucide-react';
-import { type ReactNode, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import {
   Copy,
   LayoutGrid,
@@ -69,6 +69,7 @@ import {
 } from '@/lib/context-menu-config';
 import {
   type ContextTarget,
+  type MenuContext,
   resolveContextActions,
   resolveContextTarget,
 } from '@/lib/context-target';
@@ -143,37 +144,24 @@ import { useAppStore } from '@/store/app-store';
  * see `groupContextActions`), Window, Layout, View, App.
  */
 
-type MenuContext = 'generic' | 'tab' | 'editor' | 'input' | 'chrome';
-
-interface MenuState {
+/** One right-click, captured by the host before this chunk loads. */
+export interface ContextMenuRequest {
+  nonce: number;
   x: number;
   y: number;
   context: MenuContext;
-  targetInfo: ContextTarget;
-  provider: ClipboardContextProvider | null;
-  editable: HTMLElement | null;
-  selection: string;
-  selectionHtml: string;
-  sensitive: boolean;
   target: HTMLElement | null;
+  provider?: ClipboardContextProvider | null;
+  targetInfo?: ContextTarget;
 }
 
-function detectContext(target: HTMLElement): MenuContext | null {
-  // Defer to remaining specific menus that don't declare a ctx target.
-  if (target.closest('[data-slot="context-menu-trigger"]') && !target.closest('[data-ctx-type]'))
-    return null;
-  if (target.closest('input, textarea, [contenteditable="true"], [contenteditable=""]'))
-    return 'input';
-  if (target.closest('.monaco-editor')) return 'editor';
-  if (target.closest('.dv-tab, .dv-default-tab, .dv-tabs-and-actions-container')) return 'tab';
-  if (target.closest('[data-context="editor"]')) return 'editor';
-  // Shell chrome (titlebar / status bar / sidebar regions): generic menu
-  // with "Edit shell layout" pinned on top.
-  if (target.closest('[data-shell-region]')) return 'chrome';
-  return 'generic';
-}
-
-export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void }) {
+export function GlobalContextMenu({
+  onOpenPalette,
+  request,
+}: {
+  onOpenPalette: () => void;
+  request: ContextMenuRequest | null;
+}) {
   const { toggleSidebar } = useSidebar();
   const activePanelId = useAppStore((state) => state.activePanelId);
   useKeybindingsVersion();
@@ -186,8 +174,8 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
   const rawMenuConfig = useSetting<unknown>('general.contextMenu');
   const menuConfig = parseContextMenuConfig(rawMenuConfig);
 
-  useEffect(() => {
-    const openMenu = (
+  const openMenu = useCallback(
+    (
       x: number,
       y: number,
       context: MenuContext,
@@ -208,35 +196,23 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
         sensitive: isSensitiveTarget(target),
         target,
       });
-    };
-    const onContextMenu = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      if (!target) return;
-      const context = detectContext(target);
-      if (context === null) return; // specific menu handles it
-      event.preventDefault();
-      openMenu(event.clientX, event.clientY, context, target);
-    };
-    // Browser panel iframes live in another document; they forward
-    // right-clicks here with a provider for the page inside.
-    const onForwarded = (event: Event) => {
-      const detail = (
-        event as CustomEvent<{
-          x: number;
-          y: number;
-          provider: ClipboardContextProvider;
-          targetInfo?: ContextTarget;
-        }>
-      ).detail;
-      if (detail) openMenu(detail.x, detail.y, 'generic', null, detail.provider, detail.targetInfo);
-    };
-    window.addEventListener('contextmenu', onContextMenu);
-    window.addEventListener('dockflow:context-menu', onForwarded);
-    return () => {
-      window.removeEventListener('contextmenu', onContextMenu);
-      window.removeEventListener('dockflow:context-menu', onForwarded);
-    };
-  }, []);
+    },
+    [],
+  );
+
+  const handledNonce = useRef(0);
+  useEffect(() => {
+    if (!request || request.nonce === handledNonce.current) return;
+    handledNonce.current = request.nonce;
+    openMenu(
+      request.x,
+      request.y,
+      request.context,
+      request.target,
+      request.provider,
+      request.targetInfo,
+    );
+  }, [request, openMenu]);
 
   const targetPanelId = menu?.targetInfo.panelId ?? activePanelId;
   const split = (direction: 'right' | 'below') => {

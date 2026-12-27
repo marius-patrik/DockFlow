@@ -6,7 +6,7 @@ import { applyFilterRaw, type SmartFilter } from './image-filters';
 import type { RawMask, RawPreset, RawSettings } from './image-raw';
 import type { FrameParams, ShapeParams, TextParams, WorkPath } from './image-type-shape';
 
-export type { FilterId, FilterParams, SmartFilter } from './image-filters';
+export type { SmartFilter } from './image-filters';
 
 /** Photoshop slice 1 core: document model, brush engine, PSD, sharp ops.
  * Layers are full-canvas RGBA PNGs in slice 1; tile store replaces the

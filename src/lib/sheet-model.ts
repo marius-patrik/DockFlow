@@ -59,7 +59,6 @@ export const sheetConditionalFormatSchema = z.object({
     })
     .default({}),
 });
-export type SheetConditionalFormat = z.infer<typeof sheetConditionalFormatSchema>;
 export const sheetDataValidationSchema = z.object({
   range: sheetRangeSchema,
   type: z.enum(['any', 'whole', 'decimal', 'list', 'date', 'time', 'textLength', 'custom']),
@@ -84,7 +83,6 @@ export const sheetDataValidationSchema = z.object({
   error: z.string().max(1024).optional(),
   errorStyle: z.enum(['stop', 'warning', 'information']).optional(),
 });
-export type SheetDataValidation = z.infer<typeof sheetDataValidationSchema>;
 export const sheetDefinedNameSchema = z.object({
   name: z.string().min(1).max(255),
   refersTo: z.string().min(1).max(2048),
@@ -92,7 +90,6 @@ export const sheetDefinedNameSchema = z.object({
   comment: z.string().max(1024).optional(),
   hidden: z.boolean().optional(),
 });
-export type SheetDefinedName = z.infer<typeof sheetDefinedNameSchema>;
 /** Excel defined-name rules: letter/_/\\ start, no cell-ref-like names. */
 export function isValidDefinedName(name: string): boolean {
   return (

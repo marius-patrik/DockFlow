@@ -27,14 +27,6 @@ export async function remoteWriteDocument(
   );
 }
 
-export async function remoteDocumentExists(host: HostInfo, relPath: string): Promise<boolean> {
-  const out = await remoteExec(
-    host,
-    `[ -e ${remotePathExpr(host, relPath)} ] && echo yes || echo no`,
-  );
-  return out.trim() === 'yes';
-}
-
 export async function remoteCreateDocument(
   host: HostInfo,
   relPath: string,

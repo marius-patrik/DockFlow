@@ -246,7 +246,3 @@ export function languageServersForLanguage(languageId: string): LanguageServerDe
     (a, b) => a.priority - b.priority,
   );
 }
-
-export function languageServerForLanguage(languageId: string): LanguageServerDefinition | null {
-  return languageServersForLanguage(languageId)[0] ?? null;
-}

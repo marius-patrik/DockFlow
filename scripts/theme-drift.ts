@@ -18,7 +18,7 @@
  */
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { THEME_VARIABLES } from '../src/lib/theme';
+import { THEME_VARIABLES } from '../src/lib/theme-registry';
 
 const root = path.resolve(import.meta.dir, '..');
 const baselinePath = path.join(root, 'theme-drift-baseline.json');

@@ -6,7 +6,6 @@
 export { defaultNodeSize } from './diagram/default-node-size';
 export { detectDiagramType } from './diagram/detect-diagram-type';
 export { emptyModel } from './diagram/empty-model';
-export { fitGroups } from './diagram/fit-groups';
 export { generateMermaid } from './diagram/generate-mermaid';
 export { layoutModel } from './diagram/layout-model';
 export { newNodeId } from './diagram/new-node-id';
@@ -19,7 +18,6 @@ export type {
   Direction,
   EdgeLine,
   EdgeRouting,
-  ParseResult,
   ShapeKind,
   VisualModel,
 } from './diagram/types';

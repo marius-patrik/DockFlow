@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { defaultCharacterAttrs } from '../lib/illustrator/text';
 import { listFonts, listGlyphs, shapeRun } from './illustrator-text';
-import type { ImageDocument, ImageLayer } from './image-core';
+import type { ImageDocument } from './image-core';
 
 /** Photoshop slice 6: type + shapes + paths + frames.
  * Type/shape/frame layers store parameters on the layer and a rendered
@@ -456,5 +456,4 @@ export function selectionToPath(doc: ImageDocument): WorkPath | null {
   return { id: crypto.randomUUID(), name: 'Work Path', points, closed: true };
 }
 
-export type { ImageLayer };
 export { listFonts, listGlyphs };

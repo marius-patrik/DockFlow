@@ -29,7 +29,6 @@ import {
 import {
   BLEND_MODES,
   type BrushDef,
-  flattenSubpath,
   nodeSubpaths,
   normalizeDocument,
   type Subpath,
@@ -939,11 +938,3 @@ export const illustratorRouter = t.router({
     })),
   ...illustratorEffectsProcedures,
 });
-
-/** Flatten helper for MCP/agent callers building boolean inputs from nodes. */
-export function nodeRings(node: VectorNode, subpaths: Subpath[]): Ring[] {
-  void node;
-  return subpaths
-    .filter((sp) => sp.closed)
-    .map((sp) => flattenSubpath(sp).map((p) => [p.x, p.y] as [number, number]));
-}

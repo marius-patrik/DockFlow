@@ -1,23 +1,23 @@
 import { useSyncExternalStore } from 'react';
-import { z } from 'zod';
-import i18n from '@/i18n';
+import i18n, { ensureLanguage } from '@/i18n';
 import { resolveAccentPreset } from '@/lib/accessibility/resolve-accent-preset';
 import { resolveFontSize } from '@/lib/accessibility/resolve-font-size';
 import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
 import type { SettingDanger } from '@/lib/dangerous-setting/setting-danger';
 import { setBindingOverrides } from '@/lib/keybindings';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
+import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
 import { resolveTabHeight, resolveTabSizing } from '@/lib/tab-sizing';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
 import {
+  ensureStackProfiles,
   migrateLegacyProfileSettings,
   parseProfileState,
   resolveThemedValues,
 } from '@/lib/theme-stack';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { type OmnibarLocation, type TabDisplay, useAppStore } from '@/store/app-store';
-import schemaJson from '../../settings.json';
 
 /**
  * Dynamic settings: the form schema lives in `settings.json` at the project
@@ -103,16 +103,8 @@ const LEGACY_TAB_HIGHLIGHT: Record<string, HighlightStyle> = {
   'top-line': 'top-line',
 };
 
-export const SETTINGS_SCHEMA: { sections: SettingSection[] } = schemaJson as {
-  sections: SettingSection[];
-};
-
-export const ALL_FIELDS: SettingField[] = SETTINGS_SCHEMA.sections.flatMap(
-  (section) => section.fields,
-);
-
 export function defaultValues(): SettingsValues {
-  return Object.fromEntries(ALL_FIELDS.map((field) => [field.key, field.default]));
+  return { ...SETTING_DEFAULTS };
 }
 
 /** Keep only known keys, filling missing ones from schema defaults. */
@@ -120,8 +112,8 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
   const values = rawValues ? migrateSettingKeys(rawValues) : rawValues;
   const merged = defaultValues();
   if (values) {
-    for (const field of ALL_FIELDS) {
-      if (field.key in values) merged[field.key] = values[field.key];
+    for (const key of Object.keys(SETTING_DEFAULTS)) {
+      if (key in values) merged[key] = values[key];
     }
     // Non-schema extras that ride along in the same record (account-synced):
     // pinned panels + keybinding overrides.
@@ -210,65 +202,6 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
   // profile's snapshot from its current values (docs/plans/
   // settings-per-profile.md). Every load path passes through here.
   return migrateLegacyProfileSettings(merged);
-}
-
-function fieldSchema(field: SettingField): z.ZodType {
-  switch (field.type) {
-    case 'boolean':
-      return z.boolean();
-    case 'number':
-    case 'slider': {
-      let schema = z.number();
-      if (field.min !== undefined) schema = schema.min(field.min);
-      if (field.max !== undefined) schema = schema.max(field.max);
-      return schema;
-    }
-    case 'select': {
-      const values = (field.options ?? []).map((option) => option.value);
-      return values.length > 0 ? z.enum(values as [string, ...string[]]) : z.string();
-    }
-    case 'multiselect':
-      return z.array(z.string());
-    case 'color':
-      return z
-        .string()
-        .regex(
-          /^(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|oklch\([^)]+\)|transparent)$/,
-          'Use a hex, rgba() or oklch() colour',
-        );
-    case 'date':
-      return field.required
-        ? z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a valid date')
-        : z.union([z.literal(''), z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a valid date')]);
-    default: {
-      let schema = z.string();
-      if (field.required) schema = schema.min(1, 'Required');
-      return schema;
-    }
-  }
-}
-
-let cachedSettingsSchema: z.ZodType<SettingsValues> | null = null;
-
-/** Zod schema for the whole values record, built from settings.json (cached:
- *  validateSettings runs per keystroke in the Settings form). */
-export function buildSettingsSchema(): z.ZodType<SettingsValues> {
-  cachedSettingsSchema ??= z.object(
-    Object.fromEntries(ALL_FIELDS.map((field) => [field.key, fieldSchema(field)])),
-  ) as z.ZodType<SettingsValues>;
-  return cachedSettingsSchema;
-}
-
-/** Returns {fieldKey: message} for invalid values, empty when valid. */
-export function validateSettings(values: SettingsValues): Record<string, string> {
-  const result = buildSettingsSchema().safeParse(values);
-  if (result.success) return {};
-  const errors: Record<string, string> = {};
-  for (const issue of result.error.issues) {
-    const key = String(issue.path[0] ?? '');
-    if (key && !errors[key]) errors[key] = issue.message;
-  }
-  return errors;
 }
 
 // --- localStorage persistence ------------------------------------------------
@@ -384,10 +317,13 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const rawValues = migrateSettingKeys(unmigratedValues);
   // Theme stack resolution: defaults -> stack layers -> user overrides
   // (diff vs the stack base). Everything below reads the effective values.
-  const values = resolveThemedValues(
-    rawValues,
-    parseProfileState(rawValues['appearance.profileState']),
-  );
+  const profileState = parseProfileState(rawValues['appearance.profileState']);
+  // Lazy built-in profile layers: stored live values carry the resolved
+  // look until they arrive, then re-resolve against the real documents.
+  void ensureStackProfiles(profileState).then((loaded) => {
+    if (loaded) applySettings(rawValues);
+  });
+  const values = resolveThemedValues(rawValues, profileState);
   const merged = mergeWithDefaults(values);
   // A patch that doesn't mention the shell layout (e.g. Settings form state
   // captured before an edit) must not wipe a stored layout.
@@ -408,7 +344,7 @@ export function applySettings(unmigratedValues: SettingsValues): void {
 
   const language = values['general.language'];
   if (typeof language === 'string' && language && i18n.language !== language) {
-    void i18n.changeLanguage(language);
+    void ensureLanguage(language);
   }
 
   // Theme: dark / light / system (resolved into the store + document class).

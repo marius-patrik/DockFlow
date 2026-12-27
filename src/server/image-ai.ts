@@ -56,7 +56,6 @@ export const AI_MODELS: AiModelInfo[] = [
     description: 'Lanczos upscale + detail enhancement (2x/3x/4x)',
   },
 ];
-export type { GenerativeParams, ProvenanceRecord } from './image-ai-types';
 
 import type { GenerativeParams, ProvenanceRecord } from './image-ai-types';
 
@@ -965,4 +964,4 @@ export function extractCredentials(png: Buffer): unknown | null {
   }
   return null;
 }
-export { maskPng as aiMaskPng, pngOf as aiPngOf, rawOf as aiRawOf };
+export { pngOf as aiPngOf, rawOf as aiRawOf };

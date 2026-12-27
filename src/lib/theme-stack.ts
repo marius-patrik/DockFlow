@@ -33,43 +33,18 @@ import {
 } from '@/lib/context-menu-config';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
-import chatgptColor from '../../profiles/chatgpt/color.json';
-import chatgptContextMenu from '../../profiles/chatgpt/context-menu.json';
-import chatgptFileIcons from '../../profiles/chatgpt/file-icons.json';
-import chatgptLayout from '../../profiles/chatgpt/layout.json';
+import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import chatgptManifest from '../../profiles/chatgpt/profile.json';
-import chatgptUiIcons from '../../profiles/chatgpt/ui-icons.json';
-import claudeColor from '../../profiles/claude/color.json';
-import claudeContextMenu from '../../profiles/claude/context-menu.json';
-import claudeFileIcons from '../../profiles/claude/file-icons.json';
-import claudeLayout from '../../profiles/claude/layout.json';
 import claudeManifest from '../../profiles/claude/profile.json';
-import claudeUiIcons from '../../profiles/claude/ui-icons.json';
 import dockflowColor from '../../profiles/dockflow/color.json';
 import dockflowContextMenu from '../../profiles/dockflow/context-menu.json';
 import dockflowFileIcons from '../../profiles/dockflow/file-icons.json';
 import dockflowLayout from '../../profiles/dockflow/layout.json';
 import dockflowManifest from '../../profiles/dockflow/profile.json';
 import dockflowUiIcons from '../../profiles/dockflow/ui-icons.json';
-import macosColor from '../../profiles/macos/color.json';
-import macosContextMenu from '../../profiles/macos/context-menu.json';
-import macosFileIcons from '../../profiles/macos/file-icons.json';
-import macosLayout from '../../profiles/macos/layout.json';
 import macosManifest from '../../profiles/macos/profile.json';
-import macosUiIcons from '../../profiles/macos/ui-icons.json';
-import vscodeColor from '../../profiles/vscode/color.json';
-import vscodeContextMenu from '../../profiles/vscode/context-menu.json';
-import vscodeFileIcons from '../../profiles/vscode/file-icons.json';
-import vscodeLayout from '../../profiles/vscode/layout.json';
 import vscodeManifest from '../../profiles/vscode/profile.json';
-import vscodeUiIcons from '../../profiles/vscode/ui-icons.json';
-import windowsColor from '../../profiles/windows/color.json';
-import windowsContextMenu from '../../profiles/windows/context-menu.json';
-import windowsFileIcons from '../../profiles/windows/file-icons.json';
-import windowsLayout from '../../profiles/windows/layout.json';
 import windowsManifest from '../../profiles/windows/profile.json';
-import windowsUiIcons from '../../profiles/windows/ui-icons.json';
-import settingsSchema from '../../settings.json';
 
 export type ThemeLayerKind = 'layout' | 'color' | 'ui-icons' | 'file-icons' | 'context-menu';
 export const THEME_LAYER_KINDS: ThemeLayerKind[] = [
@@ -164,40 +139,94 @@ export const BUILTIN_PROFILES: ProfileFolder[] = [
     dockflowFileIcons,
     dockflowContextMenu,
   ),
-  folder(
-    vscodeManifest,
-    vscodeLayout,
-    vscodeColor,
-    vscodeUiIcons,
-    vscodeFileIcons,
-    vscodeContextMenu,
-  ),
-  folder(
-    claudeManifest,
-    claudeLayout,
-    claudeColor,
-    claudeUiIcons,
-    claudeFileIcons,
-    claudeContextMenu,
-  ),
-  folder(
-    chatgptManifest,
-    chatgptLayout,
-    chatgptColor,
-    chatgptUiIcons,
-    chatgptFileIcons,
-    chatgptContextMenu,
-  ),
-  folder(macosManifest, macosLayout, macosColor, macosUiIcons, macosFileIcons, macosContextMenu),
-  folder(
-    windowsManifest,
-    windowsLayout,
-    windowsColor,
-    windowsUiIcons,
-    windowsFileIcons,
-    windowsContextMenu,
-  ),
+  // Non-default profiles ship manifests only in the initial chunk; their
+  // layer documents lazy-load via ensureBuiltinProfile (perf budget).
+  // Stored live values already carry the resolved look, so a stack that
+  // references an unloaded profile renders correctly before it arrives;
+  // applySettings re-resolves once loaded.
+  { manifest: vscodeManifest as ProfileManifest, layers: {}, builtin: true },
+  { manifest: claudeManifest as ProfileManifest, layers: {}, builtin: true },
+  { manifest: chatgptManifest as ProfileManifest, layers: {}, builtin: true },
+  { manifest: macosManifest as ProfileManifest, layers: {}, builtin: true },
+  { manifest: windowsManifest as ProfileManifest, layers: {}, builtin: true },
 ];
+
+const builtinLayerLoaders: Record<
+  string,
+  () => Promise<Partial<Record<ThemeLayerKind, ThemeLayerDoc>>>
+> = {
+  vscode: async () => ({
+    layout: (await import('../../profiles/vscode/layout.json')).default as ThemeLayerDoc,
+    color: (await import('../../profiles/vscode/color.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../profiles/vscode/ui-icons.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../profiles/vscode/file-icons.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../profiles/vscode/context-menu.json'))
+      .default as ThemeLayerDoc,
+  }),
+  claude: async () => ({
+    layout: (await import('../../profiles/claude/layout.json')).default as ThemeLayerDoc,
+    color: (await import('../../profiles/claude/color.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../profiles/claude/ui-icons.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../profiles/claude/file-icons.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../profiles/claude/context-menu.json'))
+      .default as ThemeLayerDoc,
+  }),
+  chatgpt: async () => ({
+    layout: (await import('../../profiles/chatgpt/layout.json')).default as ThemeLayerDoc,
+    color: (await import('../../profiles/chatgpt/color.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../profiles/chatgpt/ui-icons.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../profiles/chatgpt/file-icons.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../profiles/chatgpt/context-menu.json'))
+      .default as ThemeLayerDoc,
+  }),
+  macos: async () => ({
+    layout: (await import('../../profiles/macos/layout.json')).default as ThemeLayerDoc,
+    color: (await import('../../profiles/macos/color.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../profiles/macos/ui-icons.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../profiles/macos/file-icons.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../profiles/macos/context-menu.json'))
+      .default as ThemeLayerDoc,
+  }),
+  windows: async () => ({
+    layout: (await import('../../profiles/windows/layout.json')).default as ThemeLayerDoc,
+    color: (await import('../../profiles/windows/color.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../profiles/windows/ui-icons.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../profiles/windows/file-icons.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../profiles/windows/context-menu.json'))
+      .default as ThemeLayerDoc,
+  }),
+};
+
+const builtinLoadPromises = new Map<string, Promise<boolean>>();
+
+export function builtinProfileLoaded(id: string): boolean {
+  const profile = BUILTIN_PROFILES.find((p) => p.manifest.id === id);
+  return !profile || Object.keys(profile.layers).length > 0;
+}
+
+/** Load a built-in profile's layer documents. Resolves true when this
+ * call loaded them (false when already loaded / not a lazy built-in). */
+export function ensureBuiltinProfile(id: string): Promise<boolean> {
+  const loader = builtinLayerLoaders[id];
+  if (!loader || builtinProfileLoaded(id)) return Promise.resolve(false);
+  let promise = builtinLoadPromises.get(id);
+  if (!promise) {
+    promise = loader().then((layers) => {
+      const profile = BUILTIN_PROFILES.find((p) => p.manifest.id === id);
+      if (profile) profile.layers = layers;
+      return true;
+    });
+    builtinLoadPromises.set(id, promise);
+  }
+  return promise;
+}
+
+/** Load every lazy built-in referenced by a stack. True if any loaded. */
+export async function ensureStackProfiles(state: ProfileState): Promise<boolean> {
+  const ids = [...new Set(state.stack.map((ref) => ref.profileId))];
+  const results = await Promise.all(ids.map((id) => ensureBuiltinProfile(id)));
+  return results.some(Boolean);
+}
 
 /**
  * Settings keys a theme layer may set (and the user layer is diffed on).
@@ -307,11 +336,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
 const MANAGED = new Set(THEME_MANAGED_KEYS);
 
 /** Schema defaults: the diff baseline before any stack was ever applied. */
-const SCHEMA_DEFAULTS: Record<string, unknown> = Object.fromEntries(
-  (
-    settingsSchema as { sections: { fields: { key: string; default: unknown }[] }[] }
-  ).sections.flatMap((section) => section.fields.map((field) => [field.key, field.default])),
-);
+const SCHEMA_DEFAULTS: Record<string, unknown> = SETTING_DEFAULTS;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

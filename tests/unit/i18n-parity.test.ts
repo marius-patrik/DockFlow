@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import cs from '../../src/i18n/cs';
 import { resources } from '../../src/i18n/index';
+import sk from '../../src/i18n/sk';
 import { findI18nParityIssues } from '../../src/lib/i18n-parity/find-i18n-parity-issues';
 import { flattenTranslations } from '../../src/lib/i18n-parity/flatten-translations';
 
@@ -30,12 +32,12 @@ describe('i18n parity', () => {
   test('shipped EN/CS/SK resources are in full parity (UX §19)', () => {
     const issues = findI18nParityIssues({
       en: resources.en.translation,
-      cs: resources.cs.translation,
-      sk: resources.sk.translation,
+      cs,
+      sk,
     });
     expect(issues).toEqual([]);
-    const counts = ['en', 'cs', 'sk'].map(
-      (locale) => Object.keys(flattenTranslations(resources[locale as 'en'].translation)).length,
+    const counts = [resources.en.translation, cs, sk].map(
+      (translation) => Object.keys(flattenTranslations(translation)).length,
     );
     expect(new Set(counts).size).toBe(1);
     expect(counts[0]).toBeGreaterThan(700);

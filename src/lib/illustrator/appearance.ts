@@ -147,6 +147,10 @@ export function paintColorAt(
   return paint.background ? colorToRgba01(paint.background, opacity) : { r: 0, g: 0, b: 0, a: 0 };
 }
 
+export function rgba01ToHex(color: Rgba01): string {
+  return rgbaToHex({ r: color.r * 255, g: color.g * 255, b: color.b * 255, a: color.a });
+}
+
 // --- Stack operations -----------------------------------------------------
 export const cloneAppearance = (appearance: Appearance): Appearance => structuredClone(appearance);
 export function addAppearanceItem(appearance: Appearance, kind: 'fill' | 'stroke'): Appearance {
@@ -432,6 +436,3 @@ export const BUILTIN_GRAPHIC_STYLES: GraphicStyle[] = [
     },
   },
 ];
-export function rgba01ToHex(color: Rgba01): string {
-  return rgbaToHex({ r: color.r * 255, g: color.g * 255, b: color.b * 255, a: color.a });
-}

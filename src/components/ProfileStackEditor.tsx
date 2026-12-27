@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -33,6 +33,8 @@ import { unzipFiles, zipFiles } from '@/lib/profile-zip';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   allProfiles,
+  BUILTIN_PROFILES,
+  ensureBuiltinProfile,
   findProfile,
   type ProfileFolder,
   type ProfileState,
@@ -87,6 +89,15 @@ export function ProfileStackEditor() {
   const svgInput = useRef<HTMLInputElement>(null);
   const syncMutation = useMutation(trpc.profiles.sync.mutationOptions());
 
+  // Built-in layer documents lazy-load; the editor needs every folder
+  // complete (stack edits, export), so load them all on mount.
+  const [, setBuiltinsLoaded] = useState(0);
+  useEffect(() => {
+    void Promise.all(BUILTIN_PROFILES.map((p) => ensureBuiltinProfile(p.manifest.id))).then(() =>
+      setBuiltinsLoaded((n) => n + 1),
+    );
+  }, []);
+
   const values = () => getSettingsValues();
 
   const persistState = (next: ProfileState, patch: Record<string, unknown> = {}) => {
@@ -102,7 +113,8 @@ export function ProfileStackEditor() {
     }
   };
 
-  const activate = (profileId: string) => {
+  const activate = async (profileId: string) => {
+    await ensureBuiltinProfile(profileId);
     const patch = profileActivationPatch(values(), state, profileId);
     if (!patch) return;
     const nextState = patch['appearance.profileState'] as ProfileState;
@@ -113,7 +125,10 @@ export function ProfileStackEditor() {
   // Stack edits are edits within the active profile (its settings bucket
   // stays); clearing the stack switches to the no-profile bucket and
   // restores its settings.
-  const applyStack = (stack: ProfileState['stack']) => {
+  const applyStack = async (stack: ProfileState['stack']) => {
+    await Promise.all(
+      [...new Set(stack.map((ref) => ref.profileId))].map((id) => ensureBuiltinProfile(id)),
+    );
     const patch = stackPatch(values(), state, stack);
     persistState(patch['appearance.profileState'] as ProfileState, patch);
   };

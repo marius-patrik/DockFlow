@@ -54,13 +54,14 @@ import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnib
 import { fuzzyScore } from '@/lib/palette/fuzzy-score';
 import { frecencyBoost, loadPaletteUsage, recordPaletteUse } from '@/lib/palette/palette-usage';
 import { requestSettingsField } from '@/lib/palette/settings-field-request';
+import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
+import { SETTINGS_SCHEMA } from '@/lib/settings-schema';
 import {
-  getSettingsValues,
-  SETTINGS_SCHEMA,
-  updateSettingsValues,
-  useSetting,
-} from '@/lib/settings';
-import { allProfiles, parseProfileState, profileActivationPatch } from '@/lib/theme-stack';
+  allProfiles,
+  ensureBuiltinProfile,
+  parseProfileState,
+  profileActivationPatch,
+} from '@/lib/theme-stack';
 import { flattenToolbarActions, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -354,7 +355,8 @@ export function CommandPalette({
                     key={profile.manifest.id}
                     value={`profile-${profile.manifest.id}`}
                     onSelect={() =>
-                      run(`profile-${profile.manifest.id}`, () => {
+                      run(`profile-${profile.manifest.id}`, async () => {
+                        await ensureBuiltinProfile(profile.manifest.id);
                         const patch = profileActivationPatch(
                           getSettingsValues(),
                           profileState,

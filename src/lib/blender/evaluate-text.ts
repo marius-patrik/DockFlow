@@ -425,10 +425,6 @@ function triangulateContour(contour: Contour, idOf: (ring: number, i: number) =>
   return triangles;
 }
 
-export interface FollowPathPoint {
-  co: Vec3;
-}
-
 /** Bend placed points along a sampled curve path: x = arc length,
  * y = offset along the path normal in the XY plane. */
 function bendAlongPath(points: Pt[], path: Vec3[]): Vec3[] {

@@ -68,14 +68,6 @@ export interface ListFormat {
   start: number | null;
 }
 
-export const EMPTY_LIST_FORMAT: ListFormat = {
-  bulletStyle: null,
-  bulletSymbol: null,
-  numberFormat: null,
-  multilevel: false,
-  start: null,
-};
-
 function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T | null {
   return typeof value === 'string' && (allowed as readonly string[]).includes(value)
     ? (value as T)

@@ -9,7 +9,7 @@ import { ClipboardSync } from '@/components/ClipboardSync';
 import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { ContextProducers } from '@/components/ContextProducers';
 import { EmptyWorkspace } from '@/components/EmptyWorkspace';
-import { GlobalContextMenu } from '@/components/GlobalContextMenu';
+import { GlobalContextMenuHost } from '@/components/GlobalContextMenuHost';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
@@ -63,9 +63,8 @@ const KeychainBridgeHost = lazy(() =>
   })),
 );
 
-import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
-
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
+import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 import {
   applyEditorGroupLayout,
   applySecondaryEnabledSettings,
@@ -848,7 +847,7 @@ function DockflowShell() {
         <ShellLayoutProvider>
           {titlebarFull && !zenMode ? <TitleBar /> : null}
           {zenMode ? null : <PinnedAppsHost position="top" />}
-          <GlobalContextMenu onOpenPalette={() => setPaletteOpen(true)} />
+          <GlobalContextMenuHost onOpenPalette={() => setPaletteOpen(true)} />
           <div
             className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
           >

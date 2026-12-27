@@ -1,8 +1,19 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "dockview-react/dist/styles/dockview.css";
-@import "@xyflow/react/dist/style.css";
-@import "@xterm/xterm/css/xterm.css";
+/* Tailwind scans vendor dirs by default: Hairline/React Bits are excluded,
+   with explicit @source lines for the Hairline components actually used
+   (chat). Add a line when adopting another; xyflow/xterm CSS is imported
+   by their panels, never here (perf budget). */
+@source not "./components/hairline";
+@source not "./components/react-bits";
+@source "./components/hairline/code-block.tsx";
+@source "./components/hairline/number-roll.tsx";
+@source "./components/hairline/prompt-composer.tsx";
+@source "./components/hairline/status-button.tsx";
+@source "./components/hairline/streaming-answer.tsx";
+@source "./components/hairline/text-morph.tsx";
+@source "./components/hairline/tool-call.tsx";
 
 @custom-variant dark (&:is(.dark *));
 /* shadcn Base UI components style orientation via data-horizontal:/data-vertical:
@@ -453,7 +464,7 @@ svg.lucide.size-12,
   }
 }
 
-":root {
+:root {
   --radius: 0.625rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -748,7 +759,11 @@ svg.lucide.size-12,
   --palette-row-padding-x: 0.5rem;
   --palette-row-padding-y: var(--density-list-pad-y);
   --palette-radius: var(--dialog-radius, 0.75rem);
-  --palette-shadow: var(--dialog-shadow, 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1));
+  --palette-shadow: var(
+    --dialog-shadow,
+    0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1)
+  );
   --palette-group-header-padding-x: 0.5rem;
   --palette-group-header-padding-y: 0.375rem;
   --palette-group-header-font-size: 0.75rem;
@@ -937,23 +952,9 @@ svg.lucide.size-12,
   /* Shape scale + transient/control surfaces (STYLING-ENGINE §G),
      registered in lib/theme.ts group "Shape". Menu item radius is
      concentric: outer radius minus menu padding, computed. */
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
-  --radius-full: 999px;
-  --menu-radius: var(--radius-lg);
   --menu-padding: calc(var(--density-pad-x) * 0.4);
   --menu-item-radius: max(0px, calc(var(--menu-radius) - var(--menu-padding)));
-  --dialog-radius: var(--radius-xl);
-  --popover-radius: var(--radius-lg);
-  --button-radius: var(--radius-lg);
-  --input-radius: var(--radius-lg);
-  --menu-shadow: var(--shadow-md);
-  --dialog-shadow: var(--shadow-lg);
-  --popover-shadow: var(--shadow-md);
-  --border-style: solid;
   --transient-border-style: solid;
   --border-width: 1px;
   --ring-width: 3px;
@@ -4528,7 +4529,9 @@ html[data-material="liquid-glass"] {
 [data-material-surface] {
   background: var(--material-tint);
   backdrop-filter: blur(var(--material-blur)) saturate(var(--material-saturation));
-  box-shadow: inset 0 1px 0 var(--material-edge-highlight), var(--shadow-lg);
+  box-shadow:
+    inset 0 1px 0 var(--material-edge-highlight),
+    var(--shadow-lg);
 }
 @media (prefers-reduced-transparency: reduce) {
   html:not([data-reduce-transparency="off"]) {
@@ -4577,13 +4580,19 @@ html[data-increase-contrast="on"] {
   }
 }
 /* Per-surface font families (§E): default to --font-sans. */
-[data-shell-region="sidebar"] { font-family: var(--font-sidebar); }
-[data-shell-region="statusbar"] { font-family: var(--font-statusbar); }
-.dv-tabs-and-actions-container { font-family: var(--font-tabs); }
+[data-shell-region="sidebar"] {
+  font-family: var(--font-sidebar);
+}
+[data-shell-region="statusbar"] {
+  font-family: var(--font-statusbar);
+}
+.dv-tabs-and-actions-container {
+  font-family: var(--font-tabs);
+}
 
 /* Shape vars consumption (STYLING-ENGINE §G): transient surfaces and
    controls take radius/shadow/border-style from theme vars, whatever
-   rounded-*/shadow-* utility the primitive ships with. Unlayered, so it
+   rounded/shadow utility the primitive ships with. Unlayered, so it
    wins over Tailwind's layered utilities; defaults reproduce stock. */
 [data-slot="dropdown-menu-content"],
 [data-slot="dropdown-menu-sub-content"],

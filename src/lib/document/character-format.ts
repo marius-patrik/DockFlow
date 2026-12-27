@@ -145,33 +145,6 @@ export interface CharacterFormat {
   eastAsianLayout: EastAsianLayout | null;
 }
 
-export const EMPTY_CHARACTER_FORMAT: CharacterFormat = {
-  fontFamily: null,
-  fontSizePt: null,
-  underlineStyle: null,
-  underlineColor: null,
-  scalePercent: null,
-  spacingPt: null,
-  positionPt: null,
-  kerningPt: null,
-  textEffect: null,
-  effectColor: null,
-  shadingColor: null,
-  borderColor: null,
-  ligatures: null,
-  numberForm: null,
-  numberSpacing: null,
-  stylisticSet: null,
-  contextualAlternates: null,
-  language: null,
-  enclose: null,
-  encloseStyle: null,
-  rubyText: null,
-  rubyAlign: null,
-  fitTextWidthCm: null,
-  eastAsianLayout: null,
-};
-
 function clampedNumber(value: unknown, min: number, max: number): number | null {
   return typeof value === 'number' && Number.isFinite(value)
     ? Math.min(max, Math.max(min, value))

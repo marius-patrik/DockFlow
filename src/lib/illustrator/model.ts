@@ -538,7 +538,6 @@ export type VectorNode =
       locked: boolean;
     };
 export type TextNode = Extract<VectorNode, { kind: 'text' }>;
-export type GroupNode = Extract<VectorNode, { kind: 'group' }>;
 export type SymbolNode = Extract<VectorNode, { kind: 'symbol' }>;
 export interface Artboard {
   id: string;

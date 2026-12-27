@@ -7,8 +7,6 @@ import {
 } from './sheet-criteria';
 import { FormulaError, type FormulaNode, FormulaParser } from './sheet-formula-parser';
 
-export { dateToExcelSerial, excelSerialToDate, matchesCriteria } from './sheet-criteria';
-
 /**
  * Server formula engine (docs/plans/sheet-app.md): recursive-descent parser
  * + dependency-resolving evaluator. Supports arithmetic, comparison,

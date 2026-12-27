@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Check,
@@ -15,9 +15,8 @@ import {
   X,
 } from '@/components/AnimatedIcon';
 import { FileTree } from '@/components/FileTree';
-import { GitHubBrowser, type GitHubTab } from '@/components/GitHubBrowser';
+import type { GitHubTab } from '@/components/GitHubBrowser';
 import { PanelError } from '@/components/PanelStates';
-import { type GitDiffSelection, requestGitDiff, SourceControl } from '@/components/SourceControl';
 import { Tip } from '@/components/Tip';
 import {
   DropdownMenu,
@@ -41,11 +40,21 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
 import { FileTypeIcon } from '@/lib/file-icons';
+import { type GitDiffSelection, requestGitDiff } from '@/lib/git-diff-request';
 import { closePanelById, openPanel } from '@/lib/layout';
 import { requestLineReveal, scanSymbols } from '@/lib/outline';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
+
+// Non-default sidebar views lazy-load on first selection (perf budget:
+// GitHubBrowser pulls the whole Repository component tree).
+const GitHubBrowser = lazy(() =>
+  import('@/components/GitHubBrowser').then((m) => ({ default: m.GitHubBrowser })),
+);
+const SourceControl = lazy(() =>
+  import('@/components/SourceControl').then((m) => ({ default: m.SourceControl })),
+);
 
 /**
  * Sidebar lower section: the old static "Files" group label is now a
@@ -195,24 +204,28 @@ export function SidebarSection() {
             <FileTree density="compact" />
           )
         ) : view === 'source-control' ? (
-          <SourceControl
-            density="compact"
-            selected={gitSelection}
-            onSelect={(selection) => {
-              setGitSelection(selection);
-              requestGitDiff(selection);
-              openPanel('git');
-            }}
-          />
+          <Suspense fallback={<Skeleton className="m-2 h-24" />}>
+            <SourceControl
+              density="compact"
+              selected={gitSelection}
+              onSelect={(selection) => {
+                setGitSelection(selection);
+                requestGitDiff(selection);
+                openPanel('git');
+              }}
+            />
+          </Suspense>
         ) : view === 'github' ? (
-          <GitHubBrowser
-            density="compact"
-            selectedRepo={githubRepo}
-            onSelectRepo={setGithubRepo}
-            tab={githubTab}
-            onTabChange={setGithubTab}
-            onOpenPanel={() => openPanel('github')}
-          />
+          <Suspense fallback={<Skeleton className="m-2 h-24" />}>
+            <GitHubBrowser
+              density="compact"
+              selectedRepo={githubRepo}
+              onSelectRepo={setGithubRepo}
+              tab={githubTab}
+              onTabChange={setGithubTab}
+              onOpenPanel={() => openPanel('github')}
+            />
+          </Suspense>
         ) : view === 'outline' ? (
           <OutlineView />
         ) : (

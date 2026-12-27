@@ -619,27 +619,3 @@ export function recogniseShape(points: Vec[]): {
   if (corners >= 5 && ratio > 0.82) return { shape: 'polygon', sides: corners };
   return { shape: 'ellipse', sides: 0 };
 }
-
-/** Split into grid: rows/columns of rectangles with gutters over the bounds. */
-export function splitIntoGrid(
-  bounds: { x: number; y: number; width: number; height: number },
-  rows: number,
-  columns: number,
-  gutterX: number,
-  gutterY: number,
-): { x: number; y: number; width: number; height: number }[] {
-  const cellW = (bounds.width - gutterX * (columns - 1)) / columns;
-  const cellH = (bounds.height - gutterY * (rows - 1)) / rows;
-  const cells = [];
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < columns; c++) {
-      cells.push({
-        x: bounds.x + c * (cellW + gutterX),
-        y: bounds.y + r * (cellH + gutterY),
-        width: cellW,
-        height: cellH,
-      });
-    }
-  }
-  return cells;
-}

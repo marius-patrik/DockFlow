@@ -166,21 +166,6 @@ export async function assertWorkspacePathAllowed(
   }
 }
 
-/** True when `abs` exists and symlink-resolves to an env file. */
-export async function resolvesToEnvFile(
-  abs: string,
-  rootDir: string = WORKSPACE_ROOT,
-): Promise<boolean> {
-  try {
-    const root = await getRootRealPath(rootDir);
-    const real = await realpath(abs);
-    const realRel = path.relative(root, real).split(path.sep).join('/');
-    return isEnvFile(realRel);
-  } catch {
-    return false;
-  }
-}
-
 /**
  * True when `abs` exists and symlink-resolves to a forbidden target
  * (env file, internal directory, or outside the project root). Listings

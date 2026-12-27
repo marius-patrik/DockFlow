@@ -1,8 +1,13 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleUserRound, LogIn } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { ChevronsUpDown, Eye, EyeOff, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
-import { GitHubConnectDialog } from '@/components/GitHubConnectDialog';
+
+// GitHub connect dialog loads on first open (perf budget).
+const GitHubConnectDialog = lazy(() =>
+  import('@/components/GitHubConnectDialog').then((m) => ({ default: m.GitHubConnectDialog })),
+);
+
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
 import { AccountSettingsItem, SignedOutSettingsButton } from '@/components/SettingsButton';
 import { Tip } from '@/components/Tip';
@@ -49,7 +54,12 @@ import { siApple, siGithub, siGoogle } from '@/lib/brand-icons';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
-import { allProfiles, parseProfileState, profileActivationPatch } from '@/lib/theme-stack';
+import {
+  allProfiles,
+  ensureBuiltinProfile,
+  parseProfileState,
+  profileActivationPatch,
+} from '@/lib/theme-stack';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -250,7 +260,8 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
           {allProfiles(profileState).map((profile) => (
             <DropdownMenuItem
               key={profile.manifest.id}
-              onClick={() => {
+              onClick={async () => {
+                await ensureBuiltinProfile(profile.manifest.id);
                 const patch = profileActivationPatch(
                   getSettingsValues(),
                   profileState,
@@ -314,7 +325,11 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
           </DropdownMenuTrigger>
           {menuContent}
         </DropdownMenu>
-        <GitHubConnectDialog open={githubDialogOpen} onOpenChange={setGithubDialogOpen} />
+        {githubDialogOpen ? (
+          <Suspense fallback={null}>
+            <GitHubConnectDialog open={githubDialogOpen} onOpenChange={setGithubDialogOpen} />
+          </Suspense>
+        ) : null}
       </>
     );
   }
@@ -366,7 +381,11 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
           </DropdownMenu>
         </SidebarMenuItem>
       </SidebarMenu>
-      <GitHubConnectDialog open={githubDialogOpen} onOpenChange={setGithubDialogOpen} />
+      {githubDialogOpen ? (
+        <Suspense fallback={null}>
+          <GitHubConnectDialog open={githubDialogOpen} onOpenChange={setGithubDialogOpen} />
+        </Suspense>
+      ) : null}
     </>
   );
 }
