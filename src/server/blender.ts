@@ -57,6 +57,7 @@ import {
   speakerInput,
 } from './blender-scene-objects-input';
 import { loadObject, loadScene, saveDocument, toClient, uniqueName } from './blender-scene-store';
+import { sculptProcedures } from './blender-sculpt';
 import { surfaceProcedures } from './blender-surface';
 import { surfaceInput, surfacePresetInput } from './blender-surface-input';
 import { refreshAllTextMeshes, refreshTextMesh, textProcedures } from './blender-text';
@@ -84,6 +85,13 @@ const meshInput = z.object({
   vertices: z.array(vec3).max(200000),
   faces: z.array(z.array(z.number().int().min(0)).min(3).max(1000)).max(200000),
   shadeSmooth: z.boolean().optional(),
+  sculpt: z
+    .object({
+      mask: z.array(z.number().finite().min(0).max(1)).max(200000),
+      faceSets: z.array(z.number().int().min(0).max(100000)).max(200000),
+      colors: z.array(vec3).max(200000),
+    })
+    .optional(),
 });
 
 const axesInput = z.tuple([z.boolean(), z.boolean(), z.boolean()]);
@@ -878,6 +886,7 @@ export const blenderRouter = t.router({
   ...metaballProcedures,
   ...textProcedures,
   ...volumeProcedures,
+  ...sculptProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {

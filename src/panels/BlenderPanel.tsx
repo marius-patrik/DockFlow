@@ -27,6 +27,7 @@ import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
 import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
+import { SculptProperties } from '@/components/blender/SculptProperties';
 import { SurfaceProperties } from '@/components/blender/SurfaceProperties';
 import { TextProperties } from '@/components/blender/TextProperties';
 import { VolumeProperties } from '@/components/blender/VolumeProperties';
@@ -50,6 +51,7 @@ import type {
   PrimitiveKind,
   Vec3,
 } from '@/lib/blender/scene-types';
+import { defaultSculptBrush, type SculptBrush } from '@/lib/blender/sculpt';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
@@ -67,6 +69,8 @@ export function BlenderPanel() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [gizmoMode, setGizmoMode] = useState<GizmoMode>('translate');
   const [editMode, setEditMode] = useState(false);
+  const [sculptMode, setSculptMode] = useState(false);
+  const [sculptBrush, setSculptBrush] = useState<SculptBrush>(() => defaultSculptBrush());
   const [editSelectMode, setEditSelectMode] = useState<EditSelectMode>('face');
   const [editSelection, setEditSelection] = useState<EditSelection>({
     vertices: [],
@@ -140,6 +144,11 @@ export function BlenderPanel() {
   const updateConstraint = useMutation(trpc.blender.updateConstraint.mutationOptions());
   const removeConstraint = useMutation(trpc.blender.removeConstraint.mutationOptions());
   const moveConstraint = useMutation(trpc.blender.moveConstraint.mutationOptions());
+  const sculptStroke = useMutation(trpc.blender.sculptStroke.mutationOptions());
+  const sculptFilter = useMutation(trpc.blender.sculptFilter.mutationOptions());
+  const sculptMaskOperator = useMutation(trpc.blender.sculptMaskOperator.mutationOptions());
+  const sculptFaceSetOperator = useMutation(trpc.blender.sculptFaceSetOperator.mutationOptions());
+  const sculptRemesh = useMutation(trpc.blender.sculptRemesh.mutationOptions());
 
   // Open the most recent scene, or create the default scene on first run.
   // biome-ignore lint/correctness/useExhaustiveDependencies: open once when session+list settle
@@ -517,20 +526,36 @@ export function BlenderPanel() {
       },
       {
         id: 'blender.mode',
-        label: editMode ? 'Edit Mode' : 'Object Mode',
+        label: sculptMode ? 'Sculpt Mode' : editMode ? 'Edit Mode' : 'Object Mode',
         submenu: [
           {
             id: 'blender.mode.object',
             label: 'Object Mode',
-            checked: !editMode,
-            onSelect: () => setEditMode(false),
+            checked: !editMode && !sculptMode,
+            onSelect: () => {
+              setEditMode(false);
+              setSculptMode(false);
+            },
           },
           {
             id: 'blender.mode.edit',
             label: 'Edit Mode',
             checked: editMode,
             disabled: !selectedMesh,
-            onSelect: () => setEditMode(true),
+            onSelect: () => {
+              setEditMode(true);
+              setSculptMode(false);
+            },
+          },
+          {
+            id: 'blender.mode.sculpt',
+            label: 'Sculpt Mode',
+            checked: sculptMode,
+            disabled: !selectedMesh,
+            onSelect: () => {
+              setSculptMode(true);
+              setEditMode(false);
+            },
           },
           ...(['vertex', 'edge', 'face'] as EditSelectMode[]).map((mode) => ({
             id: `blender.select.${mode}`,
@@ -538,6 +563,7 @@ export function BlenderPanel() {
             checked: editMode && editSelectMode === mode,
             onSelect: () => {
               setEditMode(true);
+              setSculptMode(false);
               setEditSelectMode(mode);
             },
           })),
@@ -868,6 +894,19 @@ export function BlenderPanel() {
         editSelectMode={editSelectMode}
         editSelection={editSelection}
         onEditSelect={setEditSelection}
+        sculptActive={sculptMode}
+        sculptRadius={sculptBrush.radius}
+        onSculptStroke={(points) => {
+          if (sceneId === null || !selected) return;
+          void runOperator(() =>
+            sculptStroke.mutateAsync({
+              sceneId,
+              objectId: selected.id,
+              brush: sculptBrush,
+              points,
+            }),
+          );
+        }}
         knifeActive={editMode && knifeActive}
         knifePoints={knifePoints}
         onKnifePoint={(point, viewDirection) => {
@@ -977,6 +1016,54 @@ export function BlenderPanel() {
                 if (/^#[0-9a-fA-F]{6}$/.test(color)) updateSelected({ color });
               }}
             />
+            {sceneId !== null && sculptMode && selectedMesh && (
+              <SculptProperties
+                mesh={selectedMesh}
+                brush={sculptBrush}
+                onBrush={setSculptBrush}
+                onMaskOperator={(operator) =>
+                  void runOperator(() =>
+                    sculptMaskOperator.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      operator,
+                    }),
+                  )
+                }
+                onFaceSetOperator={(operator) =>
+                  void runOperator(() =>
+                    sculptFaceSetOperator.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      operator,
+                      activeId: sculptBrush.faceSetId,
+                    }),
+                  )
+                }
+                onFilter={(filter, strength, iterations) =>
+                  void runOperator(() =>
+                    sculptFilter.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      filter,
+                      strength,
+                      iterations,
+                    }),
+                  )
+                }
+                onRemesh={(mode, size) =>
+                  void runOperator(() =>
+                    sculptRemesh.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      mode,
+                      voxelSize: size,
+                      detailSize: size,
+                    }),
+                  )
+                }
+              />
+            )}
             {sceneId !== null && selected.kind === 'curve' && selected.curve && (
               <CurveProperties
                 curve={selected.curve}

@@ -1,0 +1,50 @@
+import { z } from 'zod';
+import { SCULPT_BRUSHES, SCULPT_FILTERS } from '../lib/blender/sculpt';
+
+/** Zod inputs for sculpt procedures (slice 14), bounded so a stroke
+ * or filter from the panel or an MCP agent cannot allocate without
+ * limit. */
+
+const vec3 = z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]);
+
+export const sculptBrushInput = z.object({
+  type: z.enum(SCULPT_BRUSHES as [string, ...string[]]),
+  radius: z.number().finite().min(0.001).max(100),
+  strength: z.number().finite().min(0).max(2),
+  falloff: z.enum(['smooth', 'sharp', 'root', 'linear', 'constant', 'custom']),
+  falloffCurve: z.array(z.number().finite().min(0).max(1)).max(32).optional(),
+  invert: z.boolean(),
+  spacing: z.number().finite().min(0.01).max(2),
+  planeOffset: z.number().finite().min(-10).max(10),
+  autosmooth: z.number().finite().min(0).max(1),
+  symmetry: z.tuple([z.boolean(), z.boolean(), z.boolean()]),
+  faceSetId: z.number().int().min(0).max(100000),
+  color: vec3,
+});
+
+export const sculptDabInput = z.object({
+  co: vec3,
+  normal: vec3,
+  pressure: z.number().finite().min(0).max(1),
+  delta: vec3.optional(),
+});
+
+export const sculptFilterInput = z.enum(SCULPT_FILTERS as [string, ...string[]]);
+
+export const sculptMaskOperatorInput = z.enum([
+  'invert',
+  'clear',
+  'blur',
+  'sharpen',
+  'expand',
+  'contract',
+  'fill',
+]);
+
+export const sculptFaceSetOperatorInput = z.enum([
+  'byNormals',
+  'randomColors',
+  'clear',
+  'expand',
+  'shrink',
+]);

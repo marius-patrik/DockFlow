@@ -48,6 +48,7 @@ function parametricMesh(
   nv: number,
   wrapU: boolean,
   wrapV = false,
+  flip = false,
 ): BlenderMesh {
   const vertices: Vec3[] = [];
   const cols = wrapU ? nu : nu + 1;
@@ -60,7 +61,8 @@ function parametricMesh(
   const faces: number[][] = [];
   for (let j = 0; j < nv; j++) {
     for (let i = 0; i < nu; i++) {
-      faces.push([at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)]);
+      const face = [at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)];
+      faces.push(flip ? face.reverse() : face);
     }
   }
   return { vertices, faces };
@@ -86,6 +88,8 @@ export function primitiveMesh(kind: PrimitiveKind): BlenderMesh {
         24,
         16,
         true,
+        false,
+        true,
       );
     case 'cylinder': {
       const side = parametricMesh(
@@ -95,6 +99,8 @@ export function primitiveMesh(kind: PrimitiveKind): BlenderMesh {
         },
         24,
         1,
+        true,
+        false,
         true,
       );
       const bottom = side.vertices.length;

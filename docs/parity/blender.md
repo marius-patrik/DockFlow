@@ -459,30 +459,30 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ### Sculpt mode
 
-- [ ] Sculpt mode entry with multires/dyntopo/remesh status in header
-- [ ] Brushes: Draw, Draw Sharp, Clay, Clay Strips, Layer, Inflate/Deflate, Blob, Crease, Smooth, Flatten/Contrast, Fill/Deepen, Scrape, Multiplane Scrape, Pinch/Magnify, Grab, Elastic Deform, Snake Hook, Thumb, Pose, Nudge, Rotate, Slide Relax, Boundary, Cloth, Mask, Face Set Edit, Draw Face Sets, Simplify, Topology, Plane, Trim (box/lasso/line), Project Line
-- [ ] Brush settings: radius (F), strength (Shift+F), autosmooth, plane offset, normal radius, hardness, spacing, jitter, stroke method (space, airbrush, anchored, line, curve)
-- [ ] Falloff curve editor + presets; texture-masked brushes (image/procedural, stencil, tiled, 3D)
+- [ ] Sculpt mode entry with multires/dyntopo/remesh status in header — partial slice 14: Sculpt mode in the panel mode menu + SculptProperties sidebar (brush/mask/face-set/filter/remesh readouts); multires remains
+- [ ] Brushes: Draw, Draw Sharp, Clay, Clay Strips, Layer, Inflate/Deflate, Blob, Crease, Smooth, Flatten/Contrast, Fill/Deepen, Scrape, Multiplane Scrape, Pinch/Magnify, Grab, Elastic Deform, Snake Hook, Thumb, Pose, Nudge, Rotate, Slide Relax, Boundary, Cloth, Mask, Face Set Edit, Draw Face Sets, Simplify, Topology, Plane, Trim (box/lasso/line), Project Line — partial slice 14: Draw/Draw Sharp/Clay/Clay Strips/Layer/Inflate/Blob/Crease/Smooth/Flatten/Fill/Scrape/Pinch/Grab/Snake Hook/Thumb/Nudge/Rotate/Slide Relax/Mask/Face Set + sculpt paint live server-side; Elastic Deform/Pose/Boundary/Cloth/Trim/Project Line remain
+- [ ] Brush settings: radius (F), strength (Shift+F), autosmooth, plane offset, normal radius, hardness, spacing, jitter, stroke method (space, airbrush, anchored, line, curve) — partial slice 14: radius/strength/autosmooth/plane offset/spacing (space stroke resample) + pressure live; F/Shift+F modal sizing, jitter, airbrush/anchored/line/curve stroke methods remain
+- [ ] Falloff curve editor + presets; texture-masked brushes (image/procedural, stencil, tiled, 3D) — partial slice 14: smooth/sharp/root/linear/constant presets + custom curve values in the brush contract; curve editor UI + texture masking remain
 - [ ] Stroke smoothing (lazy mouse), stabilizer, pressure sensitivity (radius/strength curves)
-- [ ] Symmetry: mirror X/Y/Z, radial symmetry count, tile symmetry offsets, symmetry lock per axis
-- [ ] Masking: paint mask, box/lasso mask, mask by cavity/normal/face sets/vertex colour, invert, clear, blur, sharpen, expand/contract, slice by mask
-- [ ] Face sets: draw, assign from visible/materials/normals/UV seams/sharp edges, expand, hide, auto-hide, randomize colours, face-set boundary smoothing
+- [ ] Symmetry: mirror X/Y/Z, radial symmetry count, tile symmetry offsets, symmetry lock per axis — partial slice 14: mirror X/Y/Z dab mirroring live; radial/tile symmetry remain
+- [ ] Masking: paint mask, box/lasso mask, mask by cavity/normal/face sets/vertex colour, invert, clear, blur, sharpen, expand/contract, slice by mask — partial slice 14: paint/erase mask brush (protects displacement, darkens viewport), invert/clear/blur/sharpen/expand/contract operators live; box/lasso + mask-by-* + slice remain
+- [ ] Face sets: draw, assign from visible/materials/normals/UV seams/sharp edges, expand, hide, auto-hide, randomize colours, face-set boundary smoothing — partial slice 14: draw face-set brush, assign by normals, seeded random sets, expand/shrink, tinted viewport live; hide/auto-hide/boundary smoothing remain
 - [ ] Hide by box/lasso/face set; invert hidden; show all
-- [ ] Dyntopo: constant/detail-size/brush-detail modes, detail flood fill, simplify brush, preserve UVs/sharp edges settings
+- [ ] Dyntopo: constant/detail-size/brush-detail modes, detail flood fill, simplify brush, preserve UVs/sharp edges settings — partial slice 14: detail flood (split long edges in range, triangulating, mask/colour interpolated, face sets carried) via sculptRemesh dyntopo; per-dab dyntopo during strokes + collapse/simplify remain
 - [ ] Multiresolution sculpting: levels, sculpt at level, propagate to higher/lower, reshape, rebuild subdivisions
-- [ ] Voxel remesh (Ctrl+R): voxel size (R picker), adaptivity, fix poles, preserve volume/paint/masks/face sets
+- [ ] Voxel remesh (Ctrl+R): voxel size (R picker), adaptivity, fix poles, preserve volume/paint/masks/face sets — partial slice 14: voxel size occupancy remesh to manifold welded quads (analytic cube volume verified); adaptivity/fix-poles/attribute preservation remain
 - [ ] Quadriflow remesh: target faces, symmetry, preserve sharp/paint/mesh boundary, seed
-- [ ] Sculpt filters: smooth, inflate, scale, random, relax, surface smooth, sharpen, enhance details, erase displacement, cloth filter modes
+- [ ] Sculpt filters: smooth, inflate, scale, random, relax, surface smooth, sharpen, enhance details, erase displacement, cloth filter modes — partial slice 14: smooth/inflate/scale/seeded random/relax/surface smooth/sharpen/enhance details/erase displacement live (mask-protected); cloth filter remains
 - [ ] Cloth brush/filter simulation settings: mass, damping, gravity, collision with sculpt object
 - [ ] Pose brush: IK segments, origin, scale/rotate/squash modes, connected topology falloff
 - [ ] Trim tools boolean-cut the mesh; project line cuts silhouette
-- [ ] Sculpt paint (colour attribute painting): brushes, blend modes, smear, blur, fill, gradient
+- [ ] Sculpt paint (colour attribute painting): brushes, blend modes, smear, blur, fill, gradient — partial slice 14: paint brush over per-vertex colour attribute, rendered as vertex colours; blend modes/smear/blur/fill/gradient remain
 - [ ] Vertex paint mode: brushes, palette, weight/colour sampling, dirty vertex colours, vertex-colour from material
 - [ ] Weight paint mode: brushes, gradient, blur, smear, sample weight, normalize, lock groups (§12)
 - [ ] Texture paint mode (§8): 2D/3D painting, stencil, clone, fill, smear, blur, mask layers
 - [ ] Paint palettes: colour palette data-blocks, gradient palette, brush asset shelf
 - [ ] Brush assets: save/load brush presets, asset browser integration, per-mode brush sets
-- [ ] Undo per stroke; stroke replay determinism for verification
+- [ ] Undo per stroke; stroke replay determinism for verification — partial slice 14: strokes are deterministic (seeded random filter, spacing resample) and replayable via MCP; per-stroke undo stack remains
 - [ ] Sculpt performance: partial redraw, threaded brush evaluation server-side, stroke coalescing
 
 ### Retopology

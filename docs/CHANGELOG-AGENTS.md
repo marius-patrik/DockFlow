@@ -2051,3 +2051,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   non-printing; SVG round-trips artboards + layers; Artboard tool
   (Shift+O) + canvas overlay + Artboards/Layers panel; 28 new
   illustrator.* procedures auto-MCP. Parity 176 -> 204/714 (28 boxes).
+- 2026-12-27: 3D parity slice 14 sculpt mode (§6 core): 22 brushes
+  (draw/clay/layer/inflate/crease/smooth/flatten/fill/scrape/pinch/
+  grab/snake-hook/rotate/slide-relax/mask/face-set/paint + variants)
+  over deterministic server strokes (spacing resample, falloff
+  presets + custom curve, pressure, plane offset, autosmooth, XYZ
+  mirror symmetry), per-vertex mask + paint colour and per-face
+  face sets on the mesh rendered as vertex colours, mask operators
+  (invert/clear/blur/sharpen/expand/contract), face sets by
+  normals/random/expand/shrink, 9 whole-mesh filters, voxel remesh
+  (occupancy grid, manifold welded quads, analytic cube volume),
+  dyntopo detail flood (edge splits, interpolated mask/colour);
+  Sculpt mode in the panel mode menu, viewport stroke capture +
+  brush ring, SculptProperties sidebar; 6 new blender MCP tools;
+  sphere/cylinder primitive winding corrected to outward normals.
+  Parity boxes stay unchecked per convention (715 open, §6 items
+  annotated partial); unit tests 11/11 + blender-smoke.

@@ -33,6 +33,15 @@ export interface BlenderMesh {
   vertices: Vec3[];
   faces: number[][];
   shadeSmooth?: boolean;
+  /** Sculpt data (slice 14): per-vertex mask (0 = free, 1 = fully
+   * protected), per-face face-set id (0 = none), per-vertex paint
+   * colour (linear RGB 0..1). Arrays stay aligned with
+   * vertices/faces; sculpt.ts normalises lengths on every operator. */
+  sculpt?: {
+    mask: number[];
+    faceSets: number[];
+    colors: Vec3[];
+  };
 }
 
 /** Curve data (slice 7): splines evaluated server-side by
