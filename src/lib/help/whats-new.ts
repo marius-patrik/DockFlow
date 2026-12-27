@@ -689,4 +689,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'PCB symbols: chooser with favourites, multi-unit parts, De Morgan bodies, properties dialog',
     surface: 'PCB panel',
   },
+  {
+    date: '2026-12-27',
+    title: 'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
+    surface: 'Sheet panel',
+  },
 ];

@@ -253,14 +253,16 @@ search (client rendering) + server pdf-lib form fill/merge/split/reorder/redact 
 page setup + header/footer, autosave workspace + account. Word parity
 tracked in `docs/parity/document.md` (789 items, 143 checked). ADR-0016.
 
-### 5.12 Sheet (Excel parity) — slices 1-5
+### 5.12 Sheet (Excel parity) — slices 1-6
 Univer grid panel, server formula engine (core + criteria/lookup/text/
 date/statistical functions slice 2, defined names + conditional
 formatting + data validation slice 3, Name Manager/rules editors
 slice 4, extended function library + Insert Function catalogue
-slice 5), xlsx/CSV/TSV round-trip, templates, Postgres persistence,
+slice 5, workbook properties/custom properties/Mark as Final/
+Inspect/Accessibility/Compatibility/Save As slice 6), xlsx/CSV/TSV
+round-trip, templates, Postgres persistence,
 `sheet.*` auto-MCP. 854-item checklist in `docs/parity/sheet.md`
-(24 checked / 830 open). Contract `docs/plans/sheet-app.md`.
+(31 checked / 823 open). Contract `docs/plans/sheet-app.md`.
 
 ### 5.13 Slide (PowerPoint parity) — slices 1-2
 Custom canvas editor panel (`slide`): slide list + sorter, drag/resize

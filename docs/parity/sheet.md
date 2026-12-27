@@ -41,23 +41,23 @@
 - [ ] Open from recent files list (with pin/unpin, remove)
 - [ ] Open from cloud storage / shared locations
 - [x] Save (in place, preserving format)
-- [ ] Save As (new name/location/format)
+- [x] Save As (new name/location/format) (slice 6: sheet.saveAs new saved workbook under new name, original untouched; format via exportXlsx/exportDelimited)
 - [x] Save a Copy
 - [ ] AutoSave toggle (cloud-backed workbooks)
 - [ ] AutoRecover: periodic recovery snapshot + recover unsaved workbooks
 - [ ] Recover previous versions / version history browse + restore
 - [ ] Rename workbook in title bar
-- [ ] Workbook properties: title, author, tags, category, comments, status
-- [ ] Custom document properties (text/number/date/yes-no)
+- [x] Workbook properties: title, author, tags, category, comments, status (slice 6: model + sidebar editor + xlsx core/app properties round-trip)
+- [x] Custom document properties (text/number/date/yes-no) (slice 6: model + editor + server validation; kept in Dockflow, xlsx export does not write them — ExcelJS has no custom-properties writer)
 - [x] Document statistics (sheets, cells used, etc.)
 - [ ] Protect Workbook entry point (structure/windows, password)
 - [ ] Encrypt with password (open password)
-- [ ] Mark as Final (read-only final status)
+- [x] Mark as Final (read-only final status) (slice 6: final flag, server rejects updates until cleared via sheet.setFinal)
 - [ ] Restrict access / information rights management hooks
 - [ ] Add digital signature; view signatures
-- [ ] Inspect Document: remove personal info, hidden rows/cols/sheets, comments, metadata
-- [ ] Check Accessibility entry point
-- [ ] Check Compatibility (features unsupported in older Excel versions)
+- [x] Inspect Document: remove personal info, hidden rows/cols/sheets, comments, metadata (slice 6: sheet.inspect report + removePersonalInfo transform)
+- [x] Check Accessibility entry point (slice 6: sheet.accessibility — default sheet names, merged ranges, blank sheets, small text)
+- [x] Check Compatibility (features unsupported in older Excel versions) (slice 6: sheet.compatibility — post-2007 functions, .xls row/column limits, sheet-name length)
 - [ ] Share: invite people, copy link, permission levels (view/edit)
 - [ ] Export to PDF
 - [ ] Export to XPS / other fixed formats

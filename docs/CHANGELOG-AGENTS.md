@@ -4077,3 +4077,14 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27: Sheet parity slice 4 (docs/plans/sheet-rules-ui.md): Name Manager + conditional formatting + data validation panel UI wiring slice-3 model/server evaluation; A1 range + rule-edit helpers, EN/CS/SK sheet.rules.* (38 keys). Parity 19 -> 23 checked / 831 open.
 
 - 2026-12-27: Sheet parity slice 5 (docs/plans/sheet-functions.md, stacked on slice 4): extended function library in src/server/sheet-functions.ts (math/statistical/text/date/lookup/financial/engineering/information/database breadth), shared catalogue src/lib/sheet-function-catalogue.ts, sheet.functionCatalogue auto-MCP, Insert Function sidebar section EN/CS/SK sheet.functions.*. Parity 23 -> 24 checked / 830 open (Insert Function flipped; category boxes annotated, distributions/securities/cube/spill/LAMBDA remain).
+
+- 2026-12-27: Sheet slice 6 workbook file / Backstage core (stacked on
+  slice 5): properties + custom properties (text/number/date/yes-no,
+  server-validated) on the model with xlsx core/app-properties
+  round-trip, Mark as Final enforced server-side, Inspect Document +
+  remove-personal-info, accessibility + compatibility reports,
+  Save As; pure `src/lib/sheet-workbook-file.ts`, `sheet.inspect/
+  accessibility/compatibility/removePersonalInfo/setFinal/saveAs`
+  auto-MCP, Workbook file sidebar section, EN/CS/SK. 7 parity boxes
+  flipped (31 checked / 823 open). Custom properties stay in Dockflow
+  (ExcelJS has no custom-properties writer).
