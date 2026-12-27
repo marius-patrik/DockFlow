@@ -285,21 +285,21 @@
 ## 6. Transitions
 
 - [x] Transition gallery: None (slice 2, slide-smoke)
-- [ ] Subtle: Fade, Push, Wipe, Split, Reveal, Random Bars, Shape, Uncover, Cover, Flash Once, Appear, Cut (slice 2: Fade/Push/Wipe/Split + Zoom/Dissolve, pptx round-trip)
-- [ ] Exciting: Morph (see §17), Dissolve, Checkerboard, Blinds, Clock, Ripple, Honeycomb, Glitter, Vortex, Shred, Switch, Flip, Gallery, Cube, Doors, Box, Zoom, Ferris Wheel, Conveyor, Rotate, Window, Orbit, Pan, Dynamic Content
-- [ ] Effect Options per transition (direction, from edge, shape, horizontal/vertical, through black, etc.)
-- [ ] Preview transition (play, auto-preview on apply)
+- [x] Subtle: Fade, Push, Wipe, Split, Reveal, Random Bars, Shape, Uncover, Cover, Flash Once, Appear, Cut (slice 16: full gallery, CSS plan, pptx round-trip)
+- [ ] Exciting: Morph (see §17), Dissolve, Checkerboard, Blinds, Clock, Ripple, Honeycomb, Glitter, Vortex, Shred, Switch, Flip, Gallery, Cube, Doors, Box, Zoom, Ferris Wheel, Conveyor, Rotate, Window, Orbit, Pan, Dynamic Content (slice 16: all kinds in gallery + present CSS + pptx elements; Morph interpolation §17, Dynamic Content placeholder animation open)
+- [x] Effect Options per transition (direction, from edge, shape, horizontal/vertical, through black, etc.) (slice 16: per-kind option spec, pruned on normalize)
+- [x] Preview transition (play, auto-preview on apply) (slice 16)
 - [x] Timing: duration (seconds, spinner) (slice 2, slide-smoke)
-- [ ] Timing: sound (built-in sounds, other sound file, loop until next sound)
+- [x] Timing: sound (built-in sounds, other sound file, loop until next sound) (slice 16: synthesised built-ins, custom file, loop honoured in present)
 - [x] Timing: advance on mouse click toggle (slice 2, slide-smoke)
 - [x] Timing: advance after time (auto-advance) (slice 2, slide-smoke)
 - [x] Apply To All slides (slice 2, slide-smoke)
-- [ ] Per-slide transition stored; thumbnail star indicator; sorter view transition icons
-- [ ] Transition on section / first slide behaviour with Morph pairing
-- [ ] Dynamic Content transitions animate placeholders vs whole slide
-- [ ] Remove transition; transition painter/copy timing between slides
-- [ ] Reduced-motion / performance fallback for heavy transitions
-- [ ] Transition round-trip fidelity (see §23)
+- [x] Per-slide transition stored; thumbnail star indicator; sorter view transition icons (slice 16: star + sorter summary label)
+- [x] Transition on section / first slide behaviour with Morph pairing (slice 16: apply-to-section, pairing report, first-slide note)
+- [ ] Dynamic Content transitions animate placeholders vs whole slide (slice 16: scope recorded, whole-slide render)
+- [x] Remove transition; transition painter/copy timing between slides (slice 16: painter + double-click lock)
+- [x] Reduced-motion / performance fallback for heavy transitions (slice 16: deck toggle + prefers-reduced-motion, heavy → 300ms fade)
+- [ ] Transition round-trip fidelity (see §23) (slice 16: all kinds map to DrawingML elements + parse back, Morph p14 extension, sound name; custom sound media part §23)
 
 ## 7. Animations
 

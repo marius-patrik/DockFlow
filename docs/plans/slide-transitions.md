@@ -1,7 +1,7 @@
 # Plan + contract: Slide §6 Transitions (slice 16)
 
-Status: building (2026-12-28), stacked on slice 15.
-Parity before: 158 checked / 438 open.
+Status: built (2026-12-28), merge-pending stacked on slice 15.
+Parity 166 checked / 430 open.
 No new dependencies, no profile special cases.
 
 ## Scope

@@ -4202,3 +4202,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   selected vs all, rule-based Design Ideas; `presentations.designCatalogue`/
   `designOp`/`importTheme` auto-MCP. 17 parity boxes flipped
   (158 checked / 438 open). Unit slide-design 7/7, i18n-parity 3/3.
+
+- 2026-12-28 Slide slice 16 Transitions (§6, plan
+  `docs/plans/slide-transitions.md`, stacked on slice 15):
+  Subtle 12 + Exciting 24 gallery, per-kind Effect Options,
+  preview/auto-preview, sound (synthesised built-ins/custom/loop),
+  apply all/section, remove, Transition Painter + lock, thumbnail
+  star + sorter label, Morph pairing, reduced-motion fallback;
+  `presentations.transitionsCatalogue`/`transitionOp` auto-MCP;
+  PPTX DrawingML all kinds + Morph p14 extension + sound.
+  8 parity boxes flipped (166 checked / 430 open).
+  Unit slide-transitions 4/4, i18n-parity 3/3, slide-smoke ok.
