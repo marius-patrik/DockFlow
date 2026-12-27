@@ -1116,3 +1116,11 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   `host-switcher` shell element (status bar first, layout v7
   migration) + manage dialog. Next slices route Explorer/git/repos/
   watch/DB/document/music/video/ACP through run-on-host.
+- 2026-12-27 LSP plan (Patrik: full proper LSP for editor + agents):
+  contract `docs/plans/lsp.md`, ADR-0031 (Proposed, dependency picks
+  pending Patrik). One server-side LSP host per (user, host incl.
+  SSH, workspace, server), shared by Monaco native `MonacoLspClient`
+  (in monaco-editor 0.58, zero new client deps) over WS proxy and
+  agents via `lsp.*` tRPC auto-MCP. Registry + pinned managed
+  installs, trust prompt, pull+push diagnostics (TS7 `tsc --lsp`;
+  TS<=6 `typescript-language-server`).
