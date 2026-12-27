@@ -89,6 +89,7 @@ import {
   type DocumentLinksTab,
   followDocumentLink,
 } from '@/components/document/DocumentLinksBar';
+import { DocumentAccessibilityBar } from '@/components/document/DocumentAccessibilityBar';
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import {
   DocumentReviewBar,
@@ -944,6 +945,7 @@ export function WysiwygEditor({
   const fieldsSettingsRef = useRef(fieldsSettings);
   fieldsSettingsRef.current = fieldsSettings;
   const [viewOpen, setViewOpen] = useState(false);
+  const [accessibilityOpen, setAccessibilityOpen] = useState(false);
   const [viewSettings, setViewSettings] = useState<ViewSettings>(() => {
     try {
       return normalizeViewSettings(JSON.parse(localStorage.getItem(VIEW_SETTINGS_KEY) ?? '{}'));
@@ -3295,7 +3297,14 @@ export function WysiwygEditor({
               label,
               checked: reviewTab === id,
               onSelect: () => setReviewTab(id),
-            })),
+            })).concat([
+              {
+                id: 'document.review.accessibility',
+                label: t('document.a11yTitle', 'Accessibility'),
+                checked: accessibilityOpen,
+                onSelect: () => setAccessibilityOpen((open) => !open),
+              },
+            ]),
           },
           {
             id: 'document.insert',
@@ -3764,6 +3773,9 @@ export function WysiwygEditor({
           onZoom={(value) => setZoom(clampZoom(value))}
           onClose={() => setViewOpen(false)}
         />
+      ) : null}
+      {accessibilityOpen && editor ? (
+        <DocumentAccessibilityBar editor={editor} onClose={() => setAccessibilityOpen(false)} />
       ) : null}
       {insertOpen && editor ? (
         <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
@@ -4286,6 +4298,9 @@ export function WysiwygEditor({
             {t('document.proofing', 'Proofing')}: {viewStatus.proofingIssues}
           </button>
         ) : null}
+        <button type="button" onClick={() => setAccessibilityOpen((open) => !open)}>
+          {t('document.a11yTitle', 'Accessibility')}
+        </button>
         {viewSettings.statusItems.includes('language') ? <span>{viewStatus.language}</span> : null}
         {viewSettings.statusItems.includes('track-changes') ? (
           <span>
