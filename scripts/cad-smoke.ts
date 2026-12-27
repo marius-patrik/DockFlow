@@ -51,14 +51,6 @@ import {
   searchCadLibrary,
 } from '../src/lib/cad/documents';
 import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../src/lib/cad/drawing-export';
-import {
-  analyseMesh,
-  encodeMeshForFeature,
-  healMesh,
-  parseDxf,
-  parseStl,
-  standardPartDesign,
-} from '../src/lib/cad/import';
 import { createDefaultDrawing, generateDrawing, verifyPrintScale } from '../src/lib/cad/drawings';
 import {
   coolingStudy,
@@ -69,6 +61,7 @@ import {
   pullOutlineToBoard,
 } from '../src/lib/cad/electronics';
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
+import { bodiesToStlBinary, bomRows, bomToCsv, type CadExportBody } from '../src/lib/cad/export';
 import { outcomeToFeatures, solveGenerative } from '../src/lib/cad/generative';
 import {
   applyCadHistory,
@@ -78,6 +71,14 @@ import {
   parametersFromCsv,
   parametersToCsv,
 } from '../src/lib/cad/history';
+import {
+  analyseMesh,
+  encodeMeshForFeature,
+  healMesh,
+  parseDxf,
+  parseStl,
+  standardPartDesign,
+} from '../src/lib/cad/import';
 import {
   calibrateCanvas,
   copyMaterialToCustom,
@@ -89,6 +90,13 @@ import { defaultRenderScene } from '../src/lib/cad/render';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
 import { bendAllowance, sheetMetalFlatPattern } from '../src/lib/cad/sheet-metal';
 import { solveSimulation } from '../src/lib/cad/simulation';
+import {
+  buildPolygon,
+  buildRectangle,
+  buildSlot,
+  circularPattern,
+  sketchHealth,
+} from '../src/lib/cad/sketch-geometry';
 import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
@@ -105,6 +113,12 @@ import {
   diffCadDesigns,
   mergeCadDesigns,
 } from '../src/lib/cad/versioning';
+import {
+  defaultCadViewport,
+  inspectMesh,
+  sectionAnalysis,
+  standardViewPose,
+} from '../src/lib/cad/viewport';
 import {
   type CadDesign,
   type CadFeature,
@@ -2087,6 +2101,185 @@ check(
   );
 }
 
+// Export (§1): per-body tessellation, STEP schemas/names/colours,
+// selected-instance export, STL + BOM from kernel bodies.
+{
+  const plateFeatures = [
+    {
+      id: 'plate-box',
+      kind: 'primitive',
+      name: 'Plate body',
+      shape: 'box',
+      size: [40, 20, 4],
+      origin: [0, 0, 2],
+      operation: 'new',
+    },
+  ];
+  const instances = [
+    {
+      instanceId: 'a',
+      name: 'Plate A',
+      definitionId: 'plate',
+      features: plateFeatures,
+      matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      phantom: false,
+      color: '#3366cc',
+    },
+    {
+      instanceId: 'b',
+      name: 'Plate B',
+      definitionId: 'plate',
+      features: plateFeatures,
+      matrix: [1, 0, 0, 60, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1],
+      phantom: false,
+      color: '#cc3333',
+    },
+  ];
+  const exported = await callCadKernel<{
+    bodies: Array<{
+      instanceId: string;
+      name: string;
+      definitionId: string;
+      phantom: boolean;
+      mesh: { positions: number[]; indices: number[] };
+      mass: CadMassProperties;
+    }>;
+  }>({ op: 'exportBodies', instances, deflectionMm: 0.2, angleDegrees: 28.65 });
+  check(
+    'export bodies per-instance mass vs analytic',
+    exported.bodies.length === 2 &&
+      exported.bodies.every((body) => Math.abs(body.mass.volume - 3200) < 3.2) &&
+      exported.bodies.every((body) => body.mesh.indices.length >= 36),
+  );
+
+  const bodies: CadExportBody[] = exported.bodies.map((body) => ({
+    id: body.instanceId,
+    definitionId: body.definitionId,
+    name: body.name,
+    color: body.instanceId === 'a' ? '#3366cc' : '#cc3333',
+    roughness: 0.4,
+    metalness: 0.1,
+    opacity: 1,
+    materialId: 'aluminium-6061',
+    materialName: 'Aluminium 6061',
+    positions: body.mesh.positions,
+    indices: body.mesh.indices,
+    mass: body.mass,
+  }));
+  const stl = parseStl(bodiesToStlBinary(bodies));
+  const healedStl = healMesh(stl.positions, stl.indices, 0.001);
+  check(
+    'export STL from kernel bodies round-trips volume',
+    Math.abs(Math.abs(analyseMesh(healedStl.positions, healedStl.indices).volumeMm3) - 6400) < 6.4,
+  );
+
+  const bomDesign: CadDesign = {
+    ...defaultCadDesign(),
+    componentDefinitions: [{ id: 'plate', name: 'Plate', features: [] }],
+    components: [
+      {
+        id: 'a',
+        name: 'Plate A',
+        definitionId: 'plate',
+        transform: { translation: [0, 0, 0], rotation: [0, 0, 0] },
+      },
+      {
+        id: 'b',
+        name: 'Plate B',
+        definitionId: 'plate',
+        transform: { translation: [60, 0, 0], rotation: [0, 0, 0] },
+      },
+    ],
+  };
+  const rows = bomRows(bomDesign, evaluateAssembly(bomDesign), bodies);
+  check(
+    'export BOM quantity/mass from kernel bodies',
+    rows.length === 1 &&
+      rows[0].quantity === 2 &&
+      Math.abs((rows[0].massTotalGrams ?? 0) - 17.28) < 0.02 &&
+      bomToCsv(rows).includes('Plate,2,Aluminium 6061'),
+  );
+
+  for (const [schema, marker] of [
+    ['AP203', 'CONFIG_CONTROL_DESIGN'],
+    ['AP214', 'AUTOMOTIVE_DESIGN'],
+    ['AP242', 'AP242_MANAGED_MODEL_BASED_3D_ENGINEERING'],
+  ] as const) {
+    const step = await callCadKernel<{ dataBase64: string; mass: { volume: number } }>({
+      op: 'exportAssemblyStep',
+      instances,
+      schema,
+      name: 'Plate assembly',
+    });
+    const text = Buffer.from(step.dataBase64, 'base64').toString('utf8');
+    check(
+      `export STEP ${schema} assembly structure/names/colours`,
+      text.includes(marker) &&
+        text.includes("PRODUCT('Plate assembly'") &&
+        text.includes("PRODUCT('Plate A'") &&
+        text.includes("PRODUCT('Plate B'") &&
+        text.includes('NEXT_ASSEMBLY_USAGE_OCCURRENCE') &&
+        text.includes('COLOUR_RGB') &&
+        Math.abs(step.mass.volume - 6400) < 6.4,
+    );
+  }
+
+  const selected = await callCadKernel<{ dataBase64: string; mass: { volume: number } }>({
+    op: 'exportAssemblyStep',
+    instances: [instances[0]],
+    schema: 'AP214',
+    name: 'Plate A only',
+  });
+  const selectedText = Buffer.from(selected.dataBase64, 'base64').toString('utf8');
+  check(
+    'export STEP selected instance only',
+    Math.abs(selected.mass.volume - 3200) < 3.2 &&
+      selectedText.includes("PRODUCT('Plate A'") &&
+      !selectedText.includes("PRODUCT('Plate B'"),
+  );
+
+  const igesAssembly = await callCadKernel<{ dataBase64: string; mass: { volume: number } }>({
+    op: 'exportIges',
+    instances,
+  });
+  check(
+    'export IGES assembly volume',
+    Math.abs(igesAssembly.mass.volume - 6400) < 6.4 && igesAssembly.dataBase64.length > 1000,
+  );
+}
+
+// Slice 24 (§2 viewport): camera poses, mesh inspect, section area.
+{
+  const state = defaultCadViewport();
+  check('viewport front view', standardViewPose('front', state.pose).direction[1] === -1);
+  const cubePositions = [
+    0, 0, 0, 10, 0, 0, 10, 10, 0, 0, 10, 0, 0, 0, 10, 10, 0, 10, 10, 10, 10, 0, 10, 10,
+  ];
+  const cubeIndices = [
+    0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 2, 3, 7, 2, 7, 6, 0, 4, 7, 0, 7, 3, 1, 2,
+    6, 1, 6, 5,
+  ];
+  const report = inspectMesh(cubePositions, cubeIndices);
+  check('viewport inspect cube volume', Math.abs(report.volume - 1000) < 1);
+  const section = sectionAnalysis(cubePositions, cubeIndices, 'z', 5);
+  check('viewport section area', Math.abs(section.area - 100) < 1);
+}
+
+// Slice 25 (§3 sketch geometry): builders, pattern, health.
+{
+  const rect = buildRectangle('three-point', [0, 0], [10, 0], [10, 4]);
+  check(
+    'sketch rectangle area',
+    Math.abs(Math.abs(sketchHealth(rect).profiles[0]?.area ?? 0) - 40) < 0.01,
+  );
+  const slot = buildSlot('overall', [0, 0], [30, 0], 10);
+  check('sketch slot closed', sketchHealth(slot).profiles[0]?.closed === true);
+  check(
+    'sketch polygon pattern',
+    circularPattern(buildPolygon('inscribed', 6, [0, 0], [10, 0]), [0, 0], 4).length === 24,
+  );
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -2232,6 +2425,29 @@ for (const name of [
   'dockflow_cad_import_insertStandardPart',
   'dockflow_cad_exportIges',
   'dockflow_cad_importIges',
+  'dockflow_cad_export_catalogue',
+  'dockflow_cad_export_model',
+  'dockflow_cad_export_batch',
+  'dockflow_cad_export_sketchDxf',
+  'dockflow_cad_export_flatPattern',
+  'dockflow_cad_export_bom',
+  'dockflow_cad_export_parameters',
+  'dockflow_cad_export_camSetupSheet',
+  'dockflow_cad_export_simulationReport',
+  'dockflow_cad_export_drawingPdf',
+  'dockflow_cad_viewport_catalogue',
+  'dockflow_cad_viewport_resolve',
+  'dockflow_cad_viewport_namedView',
+  'dockflow_cad_viewport_visibility',
+  'dockflow_cad_viewport_selectionSet',
+  'dockflow_cad_viewport_measure',
+  'dockflow_cad_viewport_section',
+  'dockflow_cad_viewport_selectBy',
+  'dockflow_cad_sketch_catalogue',
+  'dockflow_cad_sketch_build',
+  'dockflow_cad_sketch_transform',
+  'dockflow_cad_sketch_health',
+  'dockflow_cad_sketch_snap',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

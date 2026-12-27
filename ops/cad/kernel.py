@@ -2,8 +2,10 @@
 """Dockflow CAD kernel worker: OpenCascade (OCCT via OCP) over JSON lines.
 
 Protocol: one JSON request per stdin line {id, op, ...}, one JSON response
-per stdout line {id, ok, result|error}. Ops: health, recompute,
-exportStep, importStep, exportIges, importIges. Units are mm.
+per stdout line {id, ok, result|error}. Ops: health, recompute, assembly,
+exportStep, exportAssemblyStep, exportBodies, importStep, exportIges,
+importIges. Units are mm. STEP export is XCAF (assembly structure,
+names, colours) with AP203/AP214/AP242 schema selection (parity §1).
 
 The design document is a feature program (docs/plans/fusion360-editor.md):
 sketch, extrude, revolve, primitive, fillet, chamfer, shell, draft, hole,
@@ -66,11 +68,15 @@ from OCP.GeomAbs import GeomAbs_Circle, GeomAbs_Line, GeomAbs_Plane
 from OCP.GProp import GProp_GProps
 from OCP.IFSelect import IFSelect_ReturnStatus
 from OCP.Interface import Interface_Static
-from OCP.STEPControl import (
-    STEPControl_AsIs,
-    STEPControl_Reader,
-    STEPControl_Writer,
-)
+from OCP.Quantity import Quantity_Color, Quantity_TOC_RGB
+from OCP.STEPCAFControl import STEPCAFControl_Writer
+from OCP.STEPControl import STEPControl_AsIs, STEPControl_Reader
+from OCP.TCollection import TCollection_ExtendedString
+from OCP.TDataStd import TDataStd_Name
+from OCP.TDocStd import TDocStd_Document
+from OCP.TopLoc import TopLoc_Location
+from OCP.XCAFApp import XCAFApp_Application
+from OCP.XCAFDoc import XCAFDoc_ColorType, XCAFDoc_DocumentTool
 from OCP.IGESControl import IGESControl_Reader, IGESControl_Writer
 from OCP.ShapeFix import ShapeFix_Shape
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
@@ -1654,8 +1660,9 @@ def recompute_shape(design):
     return shape, states
 
 
-def tessellate(shape, deflection=0.2):
-    BRepMesh_IncrementalMesh(shape, deflection, False, 0.5, True)
+def tessellate(shape, deflection=0.2, angle_degrees=28.65):
+    angle = max(0.01, min(90.0, float(angle_degrees))) * math.pi / 180.0
+    BRepMesh_IncrementalMesh(shape, float(deflection), False, angle, True)
     positions, indices = [], []
     explorer = TopExp_Explorer(shape, TopAbs_FACE)
     while explorer.More():
@@ -1710,21 +1717,80 @@ def shape_result(shape, states=None, reference=None):
     }
 
 
-def export_step(shape):
-    Interface_Static.SetCVal_s("write.step.schema", "AP214")
+STEP_SCHEMAS = {"AP203": "AP203", "AP214": "AP214IS", "AP242": "AP242DIS"}
+
+
+def _srgb_to_linear(channel):
+    return channel / 12.92 if channel <= 0.04045 else ((channel + 0.055) / 1.055) ** 2.4
+
+
+def _hex_colour(hex_value):
+    text = str(hex_value or "").lstrip("#")
+    if len(text) != 6:
+        return None
+    try:
+        rgb = [int(text[i : i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    except ValueError:
+        return None
+    return Quantity_Color(
+        _srgb_to_linear(rgb[0]),
+        _srgb_to_linear(rgb[1]),
+        _srgb_to_linear(rgb[2]),
+        Quantity_TOC_RGB,
+    )
+
+
+def export_step_bodies(bodies, schema="AP214", assembly_name=None):
+    """XCAF STEP: one labelled, coloured product per body under an
+    assembly root when there are several (parity §1). The writer must
+    exist before the schema static is set, or OCCT ignores it."""
+    schema_value = STEP_SCHEMAS.get(str(schema or "AP214").upper())
+    if schema_value is None:
+        raise ValueError(f"unknown STEP schema: {schema} (use AP203, AP214 or AP242)")
+    if not bodies:
+        raise ValueError("STEP export has no bodies")
+    app = XCAFApp_Application.GetApplication_s()
+    doc = TDocStd_Document(TCollection_ExtendedString("MDTV-XCAF"))
+    app.NewDocument(TCollection_ExtendedString("MDTV-XCAF"), doc)
+    shape_tool = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main())
+    colour_tool = XCAFDoc_DocumentTool.ColorTool_s(doc.Main())
+    assembly = None
+    if len(bodies) > 1 or assembly_name:
+        assembly = shape_tool.NewShape()
+        TDataStd_Name.Set_s(
+            assembly, TCollection_ExtendedString(str(assembly_name or "Assembly"))
+        )
+    for body in bodies:
+        label = shape_tool.AddShape(body["shape"], False)
+        TDataStd_Name.Set_s(
+            label, TCollection_ExtendedString(str(body.get("name") or "Body"))
+        )
+        colour = _hex_colour(body.get("color"))
+        if colour is not None:
+            colour_tool.SetColor(label, colour, XCAFDoc_ColorType.XCAFDoc_ColorSurf)
+        if assembly is not None:
+            shape_tool.AddComponent(assembly, label, TopLoc_Location())
+    shape_tool.UpdateAssemblies()
+    writer = STEPCAFControl_Writer()
+    Interface_Static.SetCVal_s("write.step.schema", schema_value)
     Interface_Static.SetCVal_s("write.step.unit", "MM")
-    writer = STEPControl_Writer()
-    writer.Transfer(shape, STEPControl_AsIs)
+    if not writer.Transfer(doc, STEPControl_AsIs):
+        raise ValueError("STEP export failed in kernel (transfer)")
     with tempfile.NamedTemporaryFile(suffix=".step", delete=False) as tmp:
         path = tmp.name
     try:
-        status = writer.Write(path)
-        if status != IFSelect_ReturnStatus.IFSelect_RetDone:
+        if writer.Write(path) != IFSelect_ReturnStatus.IFSelect_RetDone:
             raise ValueError("STEP export failed in kernel")
         with open(path, "rb") as fh:
             return base64.b64encode(fh.read()).decode("ascii")
     finally:
         os.unlink(path)
+
+
+def export_step(shape, schema="AP214", name=None, color=None):
+    return export_step_bodies(
+        [{"shape": shape, "name": name or "Body", "color": color}], schema
+    )
 
 
 def import_step(data_base64):
@@ -1853,18 +1919,12 @@ def import_tool(feature):
     return shape
 
 
-def assembly_shape(request):
-    """Assembly (parity §8): each instance recomputes its definition
-    feature program once (cached by definition id), is placed by its
-    world matrix, and joins a compound — bodies stay separate so
-    interference (common volume) and clearance (minimum distance)
-    are exact kernel queries. Phantom instances render but are
-    excluded from mass, interference and clearance."""
+def assembly_placed(request):
+    """Placed instance shapes (parity §8/§1): each definition recomputes
+    once (cached), instances are placed by world matrix. Shared by the
+    assembly analysis, STEP/IGES export and per-body tessellation."""
     cache = {}
     placed = []
-    builder = BRep_Builder()
-    compound = TopoDS_Compound()
-    builder.MakeCompound(compound)
     for instance in request.get("instances", []):
         definition_id = instance["definitionId"]
         if definition_id not in cache:
@@ -1877,10 +1937,23 @@ def assembly_shape(request):
         trsf = gp_Trsf()
         trsf.SetValues(m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7], m[8], m[9], m[10], m[11])
         shape = BRepBuilderAPI_Transform(cache[definition_id], trsf, True).Shape()
-        builder.Add(compound, shape)
         placed.append((instance, shape))
     if not placed:
         raise ValueError("assembly has no component instances")
+    return placed
+
+
+def assembly_shape(request):
+    """Assembly (parity §8): placed bodies join a compound — bodies stay
+    separate so interference (common volume) and clearance (minimum
+    distance) are exact kernel queries. Phantom instances render but
+    are excluded from mass, interference and clearance."""
+    placed = assembly_placed(request)
+    builder = BRep_Builder()
+    compound = TopoDS_Compound()
+    builder.MakeCompound(compound)
+    for _instance, shape in placed:
+        builder.Add(compound, shape)
     instances = []
     total_volume = 0.0
     weighted = [0.0, 0.0, 0.0]
@@ -1956,11 +2029,66 @@ def handle(request):
         result["assembly"] = assembly
         return result
     if op == "exportAssemblyStep":
-        shape, assembly, mass = assembly_shape(request)
-        return {"dataBase64": export_step(shape), "mass": mass, "assembly": assembly}
+        placed = assembly_placed(request)
+        bodies = [
+            {
+                "shape": shape,
+                "name": instance.get("name") or instance["instanceId"],
+                "color": instance.get("color"),
+            }
+            for instance, shape in placed
+        ]
+        data = export_step_bodies(
+            bodies, request.get("schema"), request.get("name") or "Assembly"
+        )
+        _compound, assembly, mass = assembly_shape(request)
+        return {"dataBase64": data, "mass": mass, "assembly": assembly}
     if op == "exportStep":
         shape, _ = recompute_shape(request["design"])
-        return {"dataBase64": export_step(shape), "mass": mass_properties(shape)}
+        data = export_step(
+            shape, request.get("schema"), request.get("name"), request.get("color")
+        )
+        return {"dataBase64": data, "mass": mass_properties(shape)}
+    if op == "exportBodies":
+        deflection = float(request.get("deflectionMm") or 0.2)
+        angle = float(request.get("angleDegrees") or 28.65)
+        if request.get("instances") is not None:
+            placed = assembly_placed(request)
+            entries = [
+                {
+                    "instanceId": instance["instanceId"],
+                    "name": instance.get("name") or instance["instanceId"],
+                    "definitionId": instance["definitionId"],
+                    "phantom": bool(instance.get("phantom")),
+                    "shape": shape,
+                }
+                for instance, shape in placed
+            ]
+        else:
+            shape, _ = recompute_shape(request["design"])
+            entries = [
+                {
+                    "instanceId": "__root__",
+                    "name": request.get("name") or "Root body",
+                    "definitionId": "__root__",
+                    "phantom": False,
+                    "shape": shape,
+                }
+            ]
+        bodies = []
+        for entry in entries:
+            positions, indices = tessellate(entry["shape"], deflection, angle)
+            bodies.append(
+                {
+                    "instanceId": entry["instanceId"],
+                    "name": entry["name"],
+                    "definitionId": entry["definitionId"],
+                    "phantom": entry["phantom"],
+                    "mesh": {"positions": positions, "indices": indices},
+                    "mass": mass_properties(entry["shape"]),
+                }
+            )
+        return {"bodies": bodies}
     if op == "importStep":
         shape = import_step(request["dataBase64"])
         if request.get("heal"):
@@ -1976,6 +2104,17 @@ def handle(request):
         result["igesBase64"] = export_iges(shape)
         return result
     if op == "exportIges":
+        if request.get("instances") is not None:
+            placed = assembly_placed(request)
+            builder = BRep_Builder()
+            compound = TopoDS_Compound()
+            builder.MakeCompound(compound)
+            for _instance, placed_shape in placed:
+                builder.Add(compound, placed_shape)
+            return {
+                "dataBase64": export_iges(compound),
+                "mass": mass_properties(compound),
+            }
         shape, _ = recompute_shape(request["design"])
         return {"dataBase64": export_iges(shape), "mass": mass_properties(shape)}
     raise ValueError(f"unknown op: {op}")

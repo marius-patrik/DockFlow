@@ -170,6 +170,9 @@ import {
   resolveCadDesignAccess,
 } from './cad-collaboration';
 import { cadDocumentsRouter } from './cad-documents';
+import { createCadExportRouter } from './cad-export';
+import { cadViewportRouter } from './cad-viewport';
+import { cadSketchRouter } from './cad-sketch';
 import { cadImportRouter } from './cad-import';
 import {
   accessibilityInput,
@@ -516,6 +519,70 @@ async function recomputeForDrawing(
       referenceGeometry: [],
     },
     warning: 'kernel recompute unavailable; drawing shows the bounding box',
+  };
+}
+
+/** Drawing PDF for the export router (§1/§14): generate + render. */
+async function drawingPdfForExport(
+  userId: string,
+  document: CadDesign,
+  designName: string | undefined,
+): Promise<{ filename: string; base64: string }> {
+  const drawing = findDrawing(document, undefined, undefined);
+  const { result } = await recomputeForDrawing(userId, document);
+  const generated = generateDrawing({ design: document, drawing, result, designName });
+  return {
+    filename: `${drawing.name}.pdf`,
+    base64: Buffer.from(drawingToPdf(generated)).toString('base64'),
+  };
+}
+
+/** Simulation report PDF (§1/§11), shared by the procedure + export. */
+async function simulationReportPdf(userId: string, document: CadDesign, studyId: string) {
+  const study = findStudy(document, studyId);
+  const result = await runStudy(userId, document, study);
+  const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage([595, 842]);
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const lines = [
+    `Simulation report: ${study.name}`,
+    `Type: ${study.type}  Material: ${result.materialId}`,
+    `Mesh: ${result.mesh.elements} elements, ${result.mesh.nodes} nodes`,
+    `Max von Mises: ${result.maxVonMisesMpa?.toFixed(2) ?? '-'} MPa`,
+    `Max displacement: ${result.maxDisplacementMm?.toFixed(4) ?? '-'} mm`,
+    `Min safety factor: ${result.minSafetyFactor?.toFixed(2) ?? '-'}`,
+    `Reactions (N): ${result.reactionsN?.map((v) => v.toFixed(1)).join(', ') ?? '-'}`,
+    `Max temperature: ${result.maxTemperatureC?.toFixed(1) ?? '-'} C`,
+    `Modal frequencies (Hz): ${result.modalFrequenciesHz?.map((v) => v.toFixed(1)).join(', ') ?? '-'}`,
+    `Buckling load factor: ${result.bucklingLoadFactor?.toFixed(3) ?? '-'}`,
+    ...result.warnings.map((warning) => `Warning: ${warning}`),
+  ];
+  lines.forEach((line, index) => {
+    page.drawText(line.slice(0, 110), {
+      x: 48,
+      y: 790 - index * 22,
+      size: index === 0 ? 16 : 11,
+      font,
+      color: rgb(0.1, 0.1, 0.1),
+    });
+  });
+  const bytes = await pdf.save();
+  return { pdfBase64: Buffer.from(bytes).toString('base64'), result };
+}
+
+/** CAM setup sheet (§1/§13), shared by the procedure + export. */
+async function camSetupSheetForExport(
+  userId: string,
+  document: CadDesign,
+  setup: CadCamSetup,
+): Promise<{ html: string; setupName: string; toolIds: string[] }> {
+  const { result, modelBounds } = await runCamGenerate(userId, document, setup);
+  const simulation = simulateCamToolpaths({ design: document, setup, result, modelBounds });
+  return {
+    html: camSetupSheet({ design: document, setup, result, simulation }),
+    setupName: setup.name,
+    toolIds: [...new Set(result.operations.map((op) => op.toolId))],
   };
 }
 
@@ -1156,39 +1223,9 @@ export const cadRouter = t.router({
   /** PDF report for a solved study (base64). */
   simulationReport: protectedProcedure
     .input(z.object({ document: designInput, studyId: z.string().min(1).max(100) }))
-    .mutation(async ({ ctx, input }) => {
-      const document = input.document as CadDesign;
-      const study = findStudy(document, input.studyId);
-      const result = await runStudy(ctx.session.user.id, document, study);
-      const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
-      const pdf = await PDFDocument.create();
-      const page = pdf.addPage([595, 842]);
-      const font = await pdf.embedFont(StandardFonts.Helvetica);
-      const lines = [
-        `Simulation report: ${study.name}`,
-        `Type: ${study.type}  Material: ${result.materialId}`,
-        `Mesh: ${result.mesh.elements} elements, ${result.mesh.nodes} nodes`,
-        `Max von Mises: ${result.maxVonMisesMpa?.toFixed(2) ?? '-'} MPa`,
-        `Max displacement: ${result.maxDisplacementMm?.toFixed(4) ?? '-'} mm`,
-        `Min safety factor: ${result.minSafetyFactor?.toFixed(2) ?? '-'}`,
-        `Reactions (N): ${result.reactionsN?.map((v) => v.toFixed(1)).join(', ') ?? '-'}`,
-        `Max temperature: ${result.maxTemperatureC?.toFixed(1) ?? '-'} C`,
-        `Modal frequencies (Hz): ${result.modalFrequenciesHz?.map((v) => v.toFixed(1)).join(', ') ?? '-'}`,
-        `Buckling load factor: ${result.bucklingLoadFactor?.toFixed(3) ?? '-'}`,
-        ...result.warnings.map((warning) => `Warning: ${warning}`),
-      ];
-      lines.forEach((line, index) => {
-        page.drawText(line.slice(0, 110), {
-          x: 48,
-          y: 790 - index * 22,
-          size: index === 0 ? 16 : 11,
-          font,
-          color: rgb(0.1, 0.1, 0.1),
-        });
-      });
-      const bytes = await pdf.save();
-      return { pdfBase64: Buffer.from(bytes).toString('base64'), result };
-    }),
+    .mutation(async ({ ctx, input }) =>
+      simulationReportPdf(ctx.session.user.id, input.document as CadDesign, input.studyId),
+    ),
   /** Generative manufacturing methods (§12). */
   generativeMethods: protectedProcedure.query(async () => GENERATIVE_METHODS),
   /** Solve a generative study synchronously (all outcomes). */
@@ -1666,9 +1703,8 @@ export const cadRouter = t.router({
       const document = input.document as CadDesign;
       const setup =
         (input.setup as CadCamSetup | undefined) ?? findCamSetup(document, input.setupId ?? '');
-      const { result, modelBounds } = await runCamGenerate(ctx.session.user.id, document, setup);
-      const simulation = simulateCamToolpaths({ design: document, setup, result, modelBounds });
-      return { html: camSetupSheet({ design: document, setup, result, simulation }) };
+      const sheet = await camSetupSheetForExport(ctx.session.user.id, document, setup);
+      return { html: sheet.html };
     }),
   /** Import a tool-library JSON file into custom tools. */
   camImportTools: protectedProcedure
@@ -2514,4 +2550,24 @@ export const cadRouter = t.router({
   /** Collaboration (§1): shares, links, presence, comments, lock, offline sync. */
   collaboration: cadCollaborationRouter,
   import: cadImportRouter,
+  /** Viewport/navigation/selection (§2): views, display, section,
+   * visibility, selection sets, measure/inspect. */
+  viewport: cadViewportRouter,
+  /** Sketch geometry (§3): builders, transforms, health, snaps. */
+  sketch: cadSketchRouter,
+  /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
+   * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
+  export: createCadExportRouter({
+    prepareDesign,
+    drawingPdf: drawingPdfForExport,
+    simulationReport: simulationReportPdf,
+    camSetupSheet: async (userId, document, setupId) =>
+      camSetupSheetForExport(
+        userId,
+        document,
+        setupId
+          ? findCamSetup(document, setupId)
+          : (document.camSetups?.[0] ?? findCamSetup(document, '')),
+      ),
+  }),
 });

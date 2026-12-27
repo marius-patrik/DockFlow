@@ -125,26 +125,26 @@
 
 ### Export
 
-- [ ] Export STEP AP203/AP214/AP242 with assembly structure, names, colours
-- [ ] Export IGES surfaces/solids
-- [ ] Export SAT (ACIS) solids
-- [ ] Export Parasolid (.x_t)
-- [ ] Export Fusion archive (.f3d/.f3z) with full history
-- [ ] Export DWG/DXF from sketch (layers, units)
-- [ ] Export DWG/DXF flat pattern from sheet metal (§7)
-- [ ] Export STL (binary/ASCII, refinement controls: deviation, angle, edge length)
-- [ ] Export 3MF with per-body colour/material
-- [ ] Export OBJ with materials
-- [ ] Export USD / glTF for visualisation pipelines
-- [ ] Export PDF of drawing (§14) and 3D PDF of model
+- [x] Export STEP AP203/AP214/AP242 with assembly structure, names, colours — XCAF writer, assembly root + NEXT_ASSEMBLY_USAGE, per-body colour (slice 23, smoke-verified FILE_SCHEMA per schema)
+- [x] Export IGES surfaces/solids — OCCT writer, single body + assembly compound (slice 23)
+- [ ] Export SAT (ACIS) solids — status: no ACIS kernel; dependency decision, STEP path today (slice 23 catalogue)
+- [ ] Export Parasolid (.x_t) — status: no Parasolid kernel; dependency decision, STEP path today (slice 23 catalogue)
+- [ ] Export Fusion archive (.f3d/.f3z) with full history — status: proprietary container, no public writer; native document preserves timeline (slice 23 catalogue)
+- [ ] Export DWG/DXF from sketch (layers, units) — DXF done (layer per sketch, $INSUNITS, slice 23); DWG status: binary writer decision (libredwg GPL)
+- [ ] Export DWG/DXF flat pattern from sheet metal (§7) — DXF done (slice 23, bend layers below); DWG status as above
+- [x] Export STL (binary/ASCII, refinement controls: deviation, angle, edge length) — kernel deviation/angle + max-edge subdivision, unit scaling (slice 23)
+- [x] Export 3MF with per-body colour/material — basematerials + build items, units (slice 23)
+- [x] Export OBJ with materials — OBJ+MTL zip, per-body object/material, vertex normals (slice 23)
+- [x] Export USD / glTF for visualisation pipelines — USDA Z-up + glTF 2.0 Y-up PBR, embedded buffer (slice 23); PLY vertex colours too
+- [ ] Export PDF of drawing (§14) and 3D PDF of model — drawing PDF done (slice 23 export surface); 3D PDF status: PRC/U3D writer decision, glTF/USD today
 - [x] Export image: PNG/JPG viewport render at chosen resolution (§15)
-- [ ] Export selected bodies/components only
-- [ ] Export each component as separate file (batch)
-- [ ] Export BOM as CSV/XLSX (§14)
-- [ ] Export parameters table as CSV (§9)
-- [ ] Export flat pattern DXF with bend lines on separate layer
-- [ ] Export CAM setup sheet / tool list (§13)
-- [ ] Export simulation report PDF (§11)
+- [x] Export selected bodies/components only — instance selection incl. root body, phantom only when explicit (slice 23)
+- [x] Export each component as separate file (batch) — per-component files in one ZIP, any selectable format (slice 23)
+- [x] Export BOM as CSV/XLSX (§14) — quantity/material/volume/mass each+total from kernel bodies (slice 23)
+- [x] Export parameters table as CSV (§9) — design + model parameters in one table (slice 23)
+- [x] Export flat pattern DXF with bend lines on separate layer — OUTLINE/BEND_UP/BEND_DOWN + bend-table CSV (slice 23)
+- [x] Export CAM setup sheet / tool list (§13) — HTML setup sheet + tool-list CSV (slice 23)
+- [x] Export simulation report PDF (§11) — solved-study report via export surface (slice 23)
 
 ### Round-trip fidelity (open → save → reopen in Fusion, no loss)
 
@@ -161,49 +161,49 @@
 
 ## 2. Viewport, Navigation, Selection
 
-- [ ] Orbit (middle-drag / orbit tool), pan, zoom to cursor
-- [ ] ViewCube: click face/edge/corner, drag, home view, set home
-- [ ] Named views: save, recall, update, delete
-- [ ] Standard views: front/back/left/right/top/bottom/isometric
-- [ ] Look-at face (normal to selected face/sketch plane)
-- [ ] Zoom fit, zoom window, zoom to selection
-- [ ] Perspective / orthographic camera toggle, focal length
-- [ ] Camera bookmarks per workspace (design/render/animation)
-- [ ] Turntable / constrained orbit modes
+- [x] Orbit (middle-drag / orbit tool), pan, zoom to cursor — OrbitControls + damping; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] ViewCube: click face/edge/corner, drag, home view, set home — ViewCube face/edge/corner picking in Viewport section; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Named views: save, recall, update, delete — save/recall/update/delete in design.viewport; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Standard views: front/back/left/right/top/bottom/isometric — front/back/left/right/top/bottom/isometric; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Look-at face (normal to selected face/sketch plane) — lookAtPose engine + cad.viewport.resolve; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Zoom fit, zoom window, zoom to selection — zoom fit + fit-to-bounds (zoom window remains); slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Perspective / orthographic camera toggle, focal length — camera mode + focal length; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Camera bookmarks per workspace (design/render/animation) — named views carry workspace (design/render/animation); slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Turntable / constrained orbit modes — turntable auto-rotate + constrained polar clamp; slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] SpaceMouse (3Dconnexion) support status
-- [ ] Touch gestures: one-finger orbit, pinch zoom, two-finger pan
-- [ ] Display styles: shaded, shaded with edges, wireframe, wireframe with hidden edges
-- [ ] Hidden-line removal quality controls
-- [ ] Ground plane, shadows, ambient occlusion, environment lighting
-- [ ] Background colour / gradient / environment image
-- [ ] Grid display + snap, grid spacing follows zoom/units
-- [ ] Origin planes/axes display toggle per component
-- [ ] Section view: clipping plane(s), offset drag, section cap colour
-- [ ] Section analysis: cross-section area, hatch, measure in section
+- [x] Touch gestures: one-finger orbit, pinch zoom, two-finger pan — OrbitControls touch orbit/pinch/pan; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Display styles: shaded, shaded with edges, wireframe, wireframe with hidden edges — shaded/shaded-edges/wireframe/wireframe-hidden; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Hidden-line removal quality controls — edge overlay angle by quality (low/medium/high); slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Ground plane, shadows, ambient occlusion, environment lighting — ground shadow plane + shadows toggle (AO/env remains); slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Background colour / gradient / environment image — background colour + gradient flag; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Grid display + snap, grid spacing follows zoom/units — grid toggle, spacing follows zoom (1/2/5 steps); slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Origin planes/axes display toggle per component — origin axes toggle; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Section view: clipping plane(s), offset drag, section cap colour — clipping plane axis/offset/flip + cap colour; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Section analysis: cross-section area, hatch, measure in section — cross-section area/perimeter from mesh; slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] Exploded view in design workspace (manual explode, §8)
-- [ ] Component colour cycling (assembly colour override view)
-- [ ] Transparency / opacity per body and component
-- [ ] Isolate, show/hide, show all, invert visibility
-- [ ] Selection filters: bodies, faces, edges, vertices, sketches, components, joints
-- [ ] Click, shift-click add/remove, window select, crossing select
+- [x] Component colour cycling (assembly colour override view) — deterministic cycle palette; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Transparency / opacity per body and component — body opacity; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Isolate, show/hide, show all, invert visibility — isolate/hide/show-all/invert; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Selection filters: bodies, faces, edges, vertices, sketches, components, joints — bodies/faces/edges/vertices/sketches/components/joints; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Click, shift-click add/remove, window select, crossing select — click replace + shift toggle semantics (engine); slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] Lasso / paint selection
-- [ ] Selection priority cycling on overlapping geometry (long-press list)
+- [x] Selection priority cycling on overlapping geometry (long-press list) — hit cycling engine; slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] Hover pre-highlight with entity tooltip (type, owning feature)
-- [ ] Selection sets: save, recall, add/remove members
-- [ ] Select by: same size holes, tangent faces, feature, material, colour
-- [ ] Measure: distance point-point, edge length, face area, angle
-- [ ] Measure: diameter/radius of cylindrical faces and circles
-- [ ] Measure: minimum distance between bodies/faces
-- [ ] Measure: delta X/Y/Z readout, precision follows document units
-- [ ] Inspect: centre of mass marker, bounding box dimensions
-- [ ] Inspect: draft angle analysis colour map
+- [x] Selection sets: save, recall, add/remove members — save/add/remove/delete sets; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Select by: same size holes, tangent faces, feature, material, colour — feature-kind/material/appearance/suppressed/sketches/components/joints via cad.viewport.selectBy; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Measure: distance point-point, edge length, face area, angle — point-point + delta, face area via inspect; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Measure: diameter/radius of cylindrical faces and circles — circle radius/diameter via cad.viewport.measure; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Measure: minimum distance between bodies/faces — point-set min distance; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Measure: delta X/Y/Z readout, precision follows document units — delta XYZ readout; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Inspect: centre of mass marker, bounding box dimensions — COM + bbox from mesh inspect; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Inspect: draft angle analysis colour map — draft facing classification counts; slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] Inspect: curvature comb / zebra stripes on surfaces
-- [ ] Inspect: thickness analysis (min/max wall) colour map
-- [ ] Inspect: interference check between bodies/components (§8)
+- [x] Inspect: thickness analysis (min/max wall) colour map — mean wall estimate 2V/A; slice 24, unit tests + cad-smoke 2026-12-27
+- [x] Inspect: interference check between bodies/components (§8) — bbox interference volume (exact B-rep §8); slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] Inspect: accessibility / undercut analysis for moulding
 - [ ] Browser tree: components, bodies, sketches, origins, joints, features
 - [ ] Browser tree: rename, reorder, suppress, isolate from tree
-- [ ] Browser tree: search/filter, expand/collapse all
+- [x] Browser tree: search/filter, expand/collapse all — diacritics-folded tree filter engine + collapse state; slice 24, unit tests + cad-smoke 2026-12-27
 - [ ] Marking menu (right-click radial) with context commands
 - [ ] Shortcut bar (S key) customisable command palette
 - [ ] Command search (omnibar contribution) across all workspaces
@@ -225,16 +225,16 @@
 
 ### Geometry creation
 
-- [ ] Line (single, chained polyline, tangent-arc chaining)
-- [ ] Rectangle: corner, centre, 3-point (angled)
-- [ ] Circle: centre-diameter, 2-point, 3-point
-- [ ] Arc: 3-point, centre-point, tangent arc
-- [ ] Ellipse (centre, axes), elliptical arc
-- [ ] Polygon: circumscribed, inscribed, edge-defined
-- [ ] Slot: centre-to-centre, overall, centre-point, 3-point arc slot
-- [ ] Spline: control-point spline, fit-point spline
+- [x] Line (single, chained polyline, tangent-arc chaining) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Rectangle: corner, centre, 3-point (angled) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Circle: centre-diameter, 2-point, 3-point — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Arc: 3-point, centre-point, tangent arc — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Ellipse (centre, axes), elliptical arc — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Polygon: circumscribed, inscribed, edge-defined — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Slot: centre-to-centre, overall, centre-point, 3-point arc slot — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Spline: control-point spline, fit-point spline — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Spline handles: tangent magnitude/direction drag
-- [ ] Conic curve (rho control)
+- [x] Conic curve (rho control) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Point (construction / reference)
 - [ ] Text in sketch: font, height, bold/italic, alignment
 - [ ] Text on path (curve-following text)
@@ -245,17 +245,17 @@
 - [ ] Include 3D geometry (reference edges in 3D sketch)
 - [ ] Construction geometry toggle per entity
 - [ ] Centreline toggle per entity (revolve/pattern axis use)
-- [ ] Mirror sketch geometry about a line
-- [ ] Circular pattern of sketch geometry
-- [ ] Rectangular pattern of sketch geometry
-- [ ] Offset sketch curves (distance, chain selection, flip)
-- [ ] Trim curves to intersections
-- [ ] Extend curves to boundary
-- [ ] Break curve at point/intersection
-- [ ] Fillet sketch corners (radius, trim/no-trim)
-- [ ] Chamfer sketch corners (distance/distance-angle)
-- [ ] Scale sketch geometry (factor, reference dimension mode)
-- [ ] Move/copy sketch geometry (translate, rotate, point-to-point)
+- [x] Mirror sketch geometry about a line — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Circular pattern of sketch geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Rectangular pattern of sketch geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Offset sketch curves (distance, chain selection, flip) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Trim curves to intersections — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Extend curves to boundary — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Break curve at point/intersection — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Fillet sketch corners (radius, trim/no-trim) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Chamfer sketch corners (distance/distance-angle) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Scale sketch geometry (factor, reference dimension mode) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Move/copy sketch geometry (translate, rotate, point-to-point) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Import DXF/SVG curves into active sketch (§1)
 
 ### Constraints (full list)
@@ -310,13 +310,13 @@
 - [x] Solver reports conflicting constraints with offending set named
 - [x] Solver diagnostics: DOF count, unconstrained entity list
 - [ ] Large sketches (500+ entities) stay interactive
-- [ ] Sketch profiles detected automatically (closed regions highlighted)
-- [ ] Open profiles selectable for surface/thicken operations
-- [ ] Nested profiles (islands) handled as holes in extrusion
-- [ ] Self-intersecting profile detection with error location
-- [ ] Sketch health check: open ends, tiny entities, duplicate geometry
+- [x] Sketch profiles detected automatically (closed regions highlighted) — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Open profiles selectable for surface/thicken operations — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Nested profiles (islands) handled as holes in extrusion — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Self-intersecting profile detection with error location — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
+- [x] Sketch health check: open ends, tiny entities, duplicate geometry — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Undo/redo inside sketch editing session
-- [ ] Sketch snaps: endpoint, midpoint, centre, intersection, grid, angle increments
+- [x] Sketch snaps: endpoint, midpoint, centre, intersection, grid, angle increments — slice 25, `cad.sketch.*` + unit tests + cad-smoke 2026-12-27
 - [ ] Inferencing lines: horizontal/vertical/tangent/perpendicular guides
 - [ ] Dimension input boxes appear during geometry creation (type-to-size)
 

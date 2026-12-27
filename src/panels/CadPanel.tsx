@@ -25,6 +25,7 @@ import { CustomisationSection } from '@/components/cad/CustomisationSection';
 import { DocumentsSection } from '@/components/cad/DocumentsSection';
 import { DrawingSection } from '@/components/cad/DrawingSection';
 import { ElectronicsSection } from '@/components/cad/ElectronicsSection';
+import { ExportSection } from '@/components/cad/ExportSection';
 import { GenerativeSection } from '@/components/cad/GenerativeSection';
 import { HistorySection } from '@/components/cad/HistorySection';
 import { ImportSection } from '@/components/cad/ImportSection';
@@ -32,8 +33,10 @@ import { MaterialsSection } from '@/components/cad/MaterialsSection';
 import { RenderSection } from '@/components/cad/RenderSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { SimulationSection } from '@/components/cad/SimulationSection';
+import { SketchSection } from '@/components/cad/SketchSection';
 import { VerificationSection } from '@/components/cad/VerificationSection';
 import { VersionsSection } from '@/components/cad/VersionsSection';
+import { ViewportSection } from '@/components/cad/ViewportSection';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
@@ -50,6 +53,7 @@ import { CAD_COMMANDS, normalizeCustomisation } from '@/lib/cad/customisation';
 import { normalizeCadDocumentMeta } from '@/lib/cad/documents';
 import { deleteFeatureWithHealing } from '@/lib/cad/history';
 import { findAppearance, resolveAppearance } from '@/lib/cad/materials';
+import { cycleColour, focalToFov, normalizeCadViewport } from '@/lib/cad/viewport';
 import {
   type CadConstraint,
   type CadDesign,
@@ -124,11 +128,20 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
   const hostRef = useRef<HTMLDivElement>(null);
   const meshRef = useRef<Three.Object3D | null>(null);
   const sceneRef = useRef<Three.Scene | null>(null);
+  const cameraRef = useRef<Three.PerspectiveCamera | Three.OrthographicCamera | null>(null);
+  const controlsRef = useRef<OrbitControls | null>(null);
+  const rendererRef = useRef<Three.WebGLRenderer | null>(null);
+  const gridRef = useRef<Three.GridHelper | null>(null);
+  const axesRef = useRef<Three.AxesHelper | null>(null);
+  const groundRef = useRef<Three.Mesh | null>(null);
 
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
     const renderer = new Three.WebGLRenderer({ antialias: true });
+    renderer.localClippingEnabled = true;
+    renderer.shadowMap.enabled = true;
+    rendererRef.current = renderer;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     host.appendChild(renderer.domElement);
     const scene = new Three.Scene();
@@ -138,19 +151,35 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
     camera.position.set(90, -110, 80);
     camera.up.set(0, 0, 1);
     const controls = new OrbitControls(camera, renderer.domElement);
+    cameraRef.current = camera;
+    controlsRef.current = controls;
+    controls.enableDamping = true;
     scene.add(new Three.AmbientLight(0xffffff, 0.7));
     const sun = new Three.DirectionalLight(0xffffff, 1.6);
     sun.position.set(80, -60, 140);
     scene.add(sun);
     const grid = new Three.GridHelper(200, 20, 0x3f3f46, 0x27272a);
     grid.rotation.x = Math.PI / 2;
+    gridRef.current = grid;
     scene.add(grid);
+    const axes = new Three.AxesHelper(60);
+    axesRef.current = axes;
+    scene.add(axes);
+    const ground = new Three.Mesh(
+      new Three.PlaneGeometry(400, 400),
+      new Three.ShadowMaterial({ opacity: 0.25 }),
+    );
+    ground.receiveShadow = true;
+    ground.visible = false;
+    groundRef.current = ground;
+    scene.add(ground);
     const resize = () => {
       const { clientWidth: w, clientHeight: h } = host;
       if (w === 0 || h === 0) return;
       renderer.setSize(w, h);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      const active = cameraRef.current ?? camera;
+      if (active instanceof Three.PerspectiveCamera) active.aspect = w / h;
+      active.updateProjectionMatrix();
     };
     resize();
     const observer = new ResizeObserver(resize);
@@ -159,7 +188,7 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
     const loop = () => {
       frame = requestAnimationFrame(loop);
       controls.update();
-      renderer.render(scene, camera);
+      renderer.render(scene, cameraRef.current ?? camera);
     };
     loop();
     return () => {
@@ -172,6 +201,58 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
       meshRef.current = null;
     };
   }, []);
+
+  // Viewport (§2): pose, camera mode/focal, background, grid/origin/
+  // ground, orbit mode from design.viewport.
+  useEffect(() => {
+    const scene = sceneRef.current;
+    const renderer = rendererRef.current;
+    const controls = controlsRef.current;
+    if (!scene || !renderer || !controls) return;
+    const viewport = normalizeCadViewport(design.viewport);
+    scene.background = new Three.Color(viewport.background);
+    if (gridRef.current) gridRef.current.visible = viewport.gridVisible;
+    if (axesRef.current) axesRef.current.visible = viewport.originVisible;
+    if (groundRef.current) groundRef.current.visible = viewport.groundVisible;
+    controls.autoRotate = viewport.orbitMode === 'turntable';
+    controls.maxPolarAngle = viewport.orbitMode === 'constrained' ? Math.PI / 2 : Math.PI;
+    const host = hostRef.current;
+    const aspect = host && host.clientHeight > 0 ? host.clientWidth / host.clientHeight : 1;
+    const { pose } = viewport;
+    const position = new Three.Vector3(
+      pose.target[0] + pose.direction[0] * pose.distance,
+      pose.target[1] + pose.direction[1] * pose.distance,
+      pose.target[2] + pose.direction[2] * pose.distance,
+    );
+    let camera = cameraRef.current;
+    if (viewport.cameraMode === 'orthographic') {
+      const half = pose.distance / 2;
+      const ortho =
+        camera instanceof Three.OrthographicCamera
+          ? camera
+          : new Three.OrthographicCamera(-half * aspect, half * aspect, half, -half, 0.1, 10000);
+      ortho.left = -half * aspect;
+      ortho.right = half * aspect;
+      ortho.top = half;
+      ortho.bottom = -half;
+      camera = ortho;
+    } else {
+      const persp =
+        camera instanceof Three.PerspectiveCamera
+          ? camera
+          : new Three.PerspectiveCamera(45, aspect, 0.1, 10000);
+      persp.fov = focalToFov(viewport.focalLength);
+      persp.aspect = aspect;
+      camera = persp;
+    }
+    camera.position.copy(position);
+    camera.up.set(pose.up[0], pose.up[1], pose.up[2]);
+    camera.updateProjectionMatrix();
+    cameraRef.current = camera;
+    controls.object = camera;
+    controls.target.set(pose.target[0], pose.target[1], pose.target[2]);
+    controls.update();
+  }, [design.viewport]);
 
   // Appearance (§10): the viewport renders the same resolved PBR
   // appearance agents read via cad.resolveAppearance — body material,
@@ -202,14 +283,31 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
         texture.rotation = (appearance.texture.rotation * Math.PI) / 180;
         texture.center.set(0.5, 0.5);
       }
+      const viewport = normalizeCadViewport(design.viewport);
+      const clippingPlanes = viewport.sectionEnabled
+        ? [
+            new Three.Plane(
+              new Three.Vector3(
+                viewport.sectionAxis === 'x' ? 1 : 0,
+                viewport.sectionAxis === 'y' ? 1 : 0,
+                viewport.sectionAxis === 'z' ? 1 : 0,
+              ).multiplyScalar(viewport.sectionFlipped ? 1 : -1),
+              viewport.sectionFlipped ? -viewport.sectionOffset : viewport.sectionOffset,
+            ),
+          ]
+        : undefined;
       return new Three.MeshStandardMaterial(
         omitUndefined({
-          color: new Three.Color(appearance.color),
+          color: new Three.Color(
+            viewport.componentColourCycling ? cycleColour(0) : appearance.color,
+          ),
+          wireframe: viewport.displayStyle.startsWith('wireframe'),
+          clippingPlanes,
           metalness: appearance.metalness,
           roughness: appearance.roughness,
           envMapIntensity: appearance.reflectivity,
-          transparent: (appearance.opacity ?? 1) < 1,
-          opacity: appearance.opacity ?? 1,
+          transparent: (appearance.opacity ?? 1) * viewport.bodyOpacity < 1,
+          opacity: (appearance.opacity ?? 1) * viewport.bodyOpacity,
           map: texture,
           bumpMap: texture,
           bumpScale: appearance.texture?.bumpScale ?? 0,
@@ -250,6 +348,24 @@ function CadViewport({ result, design }: { result: CadRecomputeResult | null; de
         group.add(new Three.Mesh(geometry, materials));
       } else {
         group.add(new Three.Mesh(geometry, toMaterial(undefined)));
+      }
+      const viewport = normalizeCadViewport(design.viewport);
+      if (
+        viewport.displayStyle === 'shaded-edges' ||
+        viewport.displayStyle === 'wireframe-hidden'
+      ) {
+        const edges = new Three.LineSegments(
+          new Three.EdgesGeometry(
+            geometry,
+            viewport.hiddenLineQuality === 'high'
+              ? 10
+              : viewport.hiddenLineQuality === 'low'
+                ? 45
+                : 25,
+          ),
+          new Three.LineBasicMaterial({ color: 0x27272a }),
+        );
+        group.add(edges);
       }
     }
     const loader = new Three.TextureLoader();
@@ -2222,6 +2338,14 @@ export function CadPanel() {
             void list.refetch();
           }}
         />
+        <SketchSection design={design} onChange={applyDesign} />
+        <ViewportSection
+          design={design}
+          result={result}
+          selectedFeatureId={selectedFeatureId}
+          onChange={applyDesign}
+        />
+        <ExportSection design={design} designName={name} onNotice={setError} />
         <VerificationSection onNotice={setError} />
         {(list.data?.length ?? 0) > 1 && (
           <div>

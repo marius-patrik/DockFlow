@@ -1324,6 +1324,67 @@ export const documentMetaInput = z.object({
   }),
 });
 
+const poseInput = z.object({
+  direction: vec3,
+  up: vec3,
+  target: vec3,
+  distance: num.positive(),
+});
+export const viewportInput = z.object({
+  pose: poseInput,
+  homePose: poseInput,
+  namedViews: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(100),
+        name: z.string().max(120),
+        pose: poseInput,
+        workspace: z.enum(['design', 'render', 'animation']),
+      }),
+    )
+    .max(100),
+  cameraMode: z.enum(['perspective', 'orthographic']),
+  focalLength: num.min(10).max(300),
+  orbitMode: z.enum(['free', 'turntable', 'constrained']),
+  displayStyle: z.enum(['shaded', 'shaded-edges', 'wireframe', 'wireframe-hidden']),
+  hiddenLineQuality: z.enum(['low', 'medium', 'high']),
+  background: z.string().max(16),
+  backgroundGradient: z.boolean(),
+  gridVisible: z.boolean(),
+  gridSpacing: num.positive(),
+  originVisible: z.boolean(),
+  groundVisible: z.boolean(),
+  shadowsVisible: z.boolean(),
+  componentColourCycling: z.boolean(),
+  bodyOpacity: num.min(0.05).max(1),
+  sectionEnabled: z.boolean(),
+  sectionAxis: z.enum(['x', 'y', 'z']),
+  sectionOffset: num,
+  sectionFlipped: z.boolean(),
+  sectionCapColour: z.string().max(16),
+  hiddenIds: z.array(z.string().max(200)).max(1000),
+  selectionFilter: z.enum([
+    'bodies',
+    'faces',
+    'edges',
+    'vertices',
+    'sketches',
+    'components',
+    'joints',
+  ]),
+  selectionSets: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(100),
+        name: z.string().max(120),
+        memberIds: z.array(z.string().max(200)).max(1000),
+      }),
+    )
+    .max(100),
+  treeFilter: z.string().max(200),
+  treeCollapsedIds: z.array(z.string().max(200)).max(1000),
+});
+
 export const designInput = z
   .object({
     componentDefinitions: z
@@ -1590,6 +1651,7 @@ export const designInput = z
     electronicsLinks: z.array(electronicsLinkInput).max(50).optional(),
     customisation: customisationInput.optional(),
     accessibility: accessibilityInput.optional(),
+    viewport: viewportInput.optional(),
     modelParameterNames: z.record(z.string().max(200), z.string().trim().max(100)).optional(),
     features: z.array(featureInput).max(1000),
   })

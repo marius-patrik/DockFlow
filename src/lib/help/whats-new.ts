@@ -45,6 +45,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'CAD export: STEP AP203/AP214/AP242 with assembly structure, names and colours, IGES, refined STL, 3MF/OBJ/glTF/USD/PLY meshes, selected-component and per-component batch export, sketch and flat-pattern DXF, BOM CSV/XLSX, parameters, CAM setup sheet and simulation/drawing reports',
+    surface: 'CAD → Export',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'CAD import: open STEP/IGES solids, DXF/SVG sketches and STL/OBJ/PLY/3MF mesh bodies as editable base features (unit detection, healing, import as body/component/new design), insert a linked component from another design, or drop in an ISO standard part (screws, bolts, nuts, washers, dowel pins) generated as editable features',
     surface: 'CAD → Import',
   },
@@ -922,6 +928,17 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'Profiles keep their own settings; VS Code, macOS, Windows, ChatGPT looks',
     surface: 'Settings → Profiles',
     target: { kind: 'panel', panelId: 'settings' },
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD viewport: standard views, ViewCube, named views, section plane, measure and selection sets',
+    surface: 'CAD panel',
+  },
+  {
+    date: '2026-12-27',
+    title: 'CAD sketch geometry: builders, patterns, offset, fillet, health checks and snaps',
+    surface: 'CAD panel',
   },
   {
     date: '2026-12-27',
