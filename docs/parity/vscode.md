@@ -259,7 +259,7 @@
 - [ ] Files settings: autoSave modes + delay, exclude, associations, encoding, EOL, trim trailing whitespace, final newline, hot exit, watcher exclude, simple file dialog
 - [ ] Explorer settings: compact folders, file nesting, sort order, auto reveal, decorations, confirm delete/drag-drop, open editors visible
 - [ ] Search settings: exclude, use ignore files, follow symlinks, max results, smart case, seed from editor
-- [ ] Terminal settings: profiles, default profile, font, cursor, scrollback, copy on selection, shell integration, env, tabs
+- [ ] Terminal settings: profiles, default profile, font, cursor, scrollback, copy on selection, shell integration, env, tabs (2026-12-27: profiles/default profile/shell integration/font/cursor/scrollback/copy-on-selection done as general keys; env + tabs remain)
 - [ ] SCM/git settings: autofetch, confirm sync, enable smart commit, decorations, blame, graph
 - [ ] Debug settings, extensions settings, telemetry/privacy settings, update channel
 - [ ] Customisation settings VS Code itself offers are all present and functional (see section 19)
@@ -315,8 +315,8 @@
 ## 20. Terminal
 
 - [ ] Integrated terminal panel + editor-area terminals, tabs list, split terminals, terminal groups
-- [ ] Shell profiles per OS (PowerShell, cmd, Git Bash, bash, zsh, fish), default profile picker
-- [ ] Shell integration: command decorations, cwd detection, command navigation, sticky scroll commands
+- [ ] Shell profiles per OS (PowerShell, cmd, Git Bash, bash, zsh, fish), default profile picker (2026-12-27: `terminal.profiles` + `terminal.defaultProfile` + panel-menu launcher for local POSIX shells; per-OS catalogue remains)
+- [ ] Shell integration: command decorations, cwd detection, command navigation, sticky scroll commands (2026-12-27: OSC 633 injection bash/zsh/fish + cwd/exit readout; decorations/navigation/sticky remain)
 - [ ] Terminal find, links (file:line, URLs), copy on selection, paste protection, bracketed paste
 - [ ] ANSI colours from theme (terminal.*), font, cursor styles, scrollback, ligatures
 - [ ] Tasks integration: run task in terminal, problem matchers
@@ -488,14 +488,14 @@
 - [x] Setting `search.maxResults` — 2026-12-27 slice 9 as general `search.maxResults` (theme-managed; VS Code profile ships 20000); workspace search results capped
 - [x] Setting `search.smartCase` (2026-12-27: general theme-managed setting, Settings UI + JSON, consumed by Search view defaults/smart-case/seed; VS Code profile ships differing values as layout data where applicable)
 - [x] Setting `search.seedOnFocus` (2026-12-27: general theme-managed setting, Settings UI + JSON, consumed by Search view defaults/smart-case/seed; VS Code profile ships differing values as layout data where applicable)
-- [ ] Setting `terminal.integrated.defaultProfile.linux`
-- [ ] Setting `terminal.integrated.profiles.linux`
+- [x] Setting `terminal.integrated.defaultProfile.linux` — 2026-12-27 slice 9 long tail 4 as general `terminal.defaultProfile` (theme-managed); named profile wins over `terminal.shell`, unknown names fall through
+- [x] Setting `terminal.integrated.profiles.linux` — 2026-12-27 slice 9 long tail 4 as general `terminal.profiles` text form `name=path [args...]` (theme-managed); panel-menu launcher per profile, argv-only spawn with validated args, local terminals
 - [x] Setting `terminal.integrated.fontFamily` — 2026-12-27 slice 9 as general `terminal.fontFamily` (empty = theme mono; theme-managed); applied live to xterm
 - [x] Setting `terminal.integrated.fontSize` — 2026-12-27 slice 9 as general `terminal.fontSize` (theme-managed; VS Code profile ships 14); applied live to xterm
 - [x] Setting `terminal.integrated.cursorStyle` — 2026-12-27 slice 9 as general `terminal.cursorStyle` block/bar/underline; applied live to xterm
 - [x] Setting `terminal.integrated.scrollback` — 2026-12-27 slice 9 as general `terminal.scrollback` (capped 100-50000); applied live to xterm
 - [x] Setting `terminal.integrated.copyOnSelection` — 2026-12-27 slice 9 as general `terminal.copyOnSelection` (theme-managed); selection copies via the clipboard system
-- [ ] Setting `terminal.integrated.shellIntegration.enabled`
+- [x] Setting `terminal.integrated.shellIntegration.enabled` — 2026-12-27 slice 9 long tail 4 as general `terminal.shellIntegration` (theme-managed, VS Code profile ships true); server prompt-hook injection for local bash/zsh/fish (OSC 633), client OSC 633/7 parsing with cwd + last-exit readout
 - [ ] Setting `terminal.integrated.tabs.enabled`
 - [ ] Setting `git.autofetch`
 - [x] Setting `git.confirmSync` — 2026-12-27 slice 9 as general `git.confirmSync` (theme-managed); Source Control Sync (pull then push) asks first

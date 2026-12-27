@@ -3533,3 +3533,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   passing through raw. Smoke slice-31 wiring check added (57/57);
   unit github-i18n + i18n-parity 10/10. Remaining deep surfaces
   annotated in parity; box stays open. Parity 170/176, 6 open.
+- 2026-12-27: VS Code slice 9 long tail 4 — terminal profiles +
+  shell integration (contract `docs/plans/vscode-terminal-profiles.md`):
+  general theme-managed `terminal.profiles` (text form
+  `name=path [args...]`, panel-menu launcher, validated argv spawn),
+  `terminal.defaultProfile` (precedence pick > default > shell >
+  server), `terminal.shellIntegration` (OSC 633 prompt-hook injection
+  for local bash/zsh/fish via generated init files, client OSC 633/7
+  cwd + last-exit readout; VS Code profile ships it on). EN/CS/SK
+  `terminalPanel.*`. Unit 9/9 + hooks verified against real bash/zsh.
+  Parity 155 -> 158 checked / 493 open.

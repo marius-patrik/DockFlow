@@ -39,4 +39,7 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'git.confirmSync',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
+  'terminal.profiles',
+  'terminal.defaultProfile',
+  'terminal.shellIntegration',
 ];

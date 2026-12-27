@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Terminal profiles: define named shells in Settings, pick a default or launch one from the Terminal menu; shell integration shows the working directory and last exit code (on in the VS Code profile)',
+    surface: 'Terminal',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'The Security tab in Repository now follows the app language (English, Czech, Slovak), including alerts, advisories, dependency graph and bypass requests',
     surface: 'Repository',
   },

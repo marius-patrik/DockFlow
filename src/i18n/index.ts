@@ -2575,6 +2575,12 @@ export const resources = {
         switchToGlobal: 'Switch to global search',
         terminalPlaceholder: 'Run command in terminal…',
       },
+      terminalPanel: {
+        newWithProfile: 'New terminal: {{name}}',
+        newDefault: 'New terminal: Default',
+        clear: 'Clear terminal',
+        exitCode: 'exit {{code}}',
+      },
       pdf: {
         addNote: 'Add sticky note',
         annotationLocalOnly: 'Annotation saved locally',
