@@ -508,3 +508,12 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `workbench.walkthroughsOpenOnInstall`; all general theme-managed
   settings, stock defaults reproduce Dockflow.
   Parity 170 -> 175 checked / 476 open.
+- 2026-12-27: slice 9 long tail 8 (panel alignment + preferred
+  colour themes, contract `docs/plans/vscode-panel-preferred-themes.md`)
+  — `workbench.panelAlignment` justify/center/left/right (theme-managed;
+  bottom/top secondary panel insets to 75% aligned),
+  `workbench.preferredDarkColorTheme` /
+  `workbench.preferredLightColorTheme` profile ids activated by
+  auto-detect colour scheme (account-level meta keys outside profile
+  buckets, with auto-detect itself now surviving profile switches).
+  Parity 170 -> 173 checked / 478 open.

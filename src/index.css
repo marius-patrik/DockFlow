@@ -3695,6 +3695,36 @@ html[data-tab-style="flat"]
   overflow: visible;
   filter: none;
 }
+/* workbench.panelAlignment: bottom/top secondary panel insets to
+   75% aligned center/left/right; justify (stock) is full width.
+   Only the tagged panel edge group moves, never the sidebar. */
+html[data-panel-alignment="center"][data-secondary-panel-location="bottom"]
+  .dockflow-main-card
+  .dv-edge-group[data-dockflow-edge-area="panel"]:not(.dv-edge-collapsed),
+html[data-panel-alignment="center"][data-secondary-panel-location="top"]
+  .dockflow-main-card
+  .dv-edge-group[data-dockflow-edge-area="panel"]:not(.dv-edge-collapsed) {
+  width: 75%;
+  margin-inline: auto;
+}
+html[data-panel-alignment="left"][data-secondary-panel-location="bottom"]
+  .dockflow-main-card
+  .dv-edge-group[data-dockflow-edge-area="panel"]:not(.dv-edge-collapsed),
+html[data-panel-alignment="left"][data-secondary-panel-location="top"]
+  .dockflow-main-card
+  .dv-edge-group[data-dockflow-edge-area="panel"]:not(.dv-edge-collapsed) {
+  width: 75%;
+  margin-right: auto;
+}
+html[data-panel-alignment="right"][data-secondary-panel-location="bottom"]
+  .dockflow-main-card
+  .dv-edge-group[data-dockflow-edge-area="panel"]:not(.dv-edge-collapsed),
+html[data-panel-alignment="right"][data-secondary-panel-location="top"]
+  .dockflow-main-card
+  .dv-edge-group[data-dockflow-edge-area="panel"]:not(.dv-edge-collapsed) {
+  width: 75%;
+  margin-left: auto;
+}
 /* Card chrome, split header/content (header is always on top for
    the secondary; main groups follow their header position). The
    header keeps its opaque tab-bar surface and clips its children to

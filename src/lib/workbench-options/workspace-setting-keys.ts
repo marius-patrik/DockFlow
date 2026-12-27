@@ -29,6 +29,7 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'workbench.editorActionsLocation',
   'workbench.productIconTheme',
   'workbench.walkthroughsOpenOnInstall',
+  'workbench.panelAlignment',
   'files.autoSave',
   'files.autoSaveDelay',
   'files.trimTrailingWhitespace',

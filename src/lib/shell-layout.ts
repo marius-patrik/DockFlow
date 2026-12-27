@@ -122,6 +122,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'general.secondaryPanelEnabled',
       'general.secondaryPanelLocation',
       'general.secondaryPanelToggleLocation',
+      'workbench.panelAlignment',
     ],
   },
   {
@@ -262,6 +263,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'window.customTitleBarVisibility',
       'window.titleBarStyle',
       'workbench.editorShowTabs',
+      'workbench.panelAlignment',
     ],
   },
   {

@@ -396,7 +396,7 @@
 - [x] Setting `workbench.activityBar.compact` — 2026-12-27 slice 9 long tail 6 as general `workbench.activityBarCompact` (theme-managed); vertical + horizontal activity bars shrink to 0.75x themed geometry
 - [x] Setting `workbench.sideBar.location` — 2026-12-27 slice 9 as general `appearance.sidebarPosition` left/right (theme-managed; VS Code profile ships left)
 - [x] Setting `workbench.panel.defaultLocation` — 2026-12-27 slice 9 as general `general.secondaryPanelLocation` bottom/right/left/top (theme-managed; VS Code profile ships bottom)
-- [ ] Setting `workbench.panel.alignment`
+- [x] Setting `workbench.panel.alignment` — 2026-12-27 slice 9 long tail 8 as general `workbench.panelAlignment` justify/center/left/right (theme-managed); bottom/top secondary panel insets to 75% aligned, justify is stock full width
 - [x] Setting `workbench.statusBar.visible` — 2026-12-27 slice 9 long tail 5 as general `workbench.statusBarVisible` (theme-managed); status bar footer master switch, edit mode still shows it
 - [x] Setting `workbench.editor.showTabs` — 2026-12-27 slice 9 long tail 7 as general `workbench.editorShowTabs` multiple/single/none (theme-managed); html data attr + CSS, single keeps active + pinned, none collapses the strip
 - [x] Setting `workbench.editor.tabSizing` — 2026-12-27 as general `editor.tabSizing` fit/shrink/fixed (theme-managed; VS Code profile ships fit as layout data)
@@ -415,8 +415,8 @@
 - [x] Setting `window.commandCenter` — 2026-12-27 slice 9 long tail 5 as general `window.commandCenter` (theme-managed); master switch over the placed command-centre element
 - [x] Setting `window.customTitleBarVisibility` — 2026-12-27 slice 9 long tail 6 as general `window.customTitleBarVisibility` auto/never/windowed (theme-managed); windowed hides while fullscreen, edit mode still shows it
 - [x] Setting `window.autoDetectColorScheme` — 2026-12-27 slice 9 as general `window.autoDetectColorScheme` (theme-managed); overrides Theme to follow the OS scheme
-- [ ] Setting `workbench.preferredDarkColorTheme`
-- [ ] Setting `workbench.preferredLightColorTheme`
+- [x] Setting `workbench.preferredDarkColorTheme` — 2026-12-27 slice 9 long tail 8 as general `workbench.preferredDarkColorTheme` (profile id, account-level outside profile buckets); auto-detect dark activates that profile
+- [x] Setting `workbench.preferredLightColorTheme` — 2026-12-27 slice 9 long tail 8 as general `workbench.preferredLightColorTheme` (profile id, account-level outside profile buckets); auto-detect light activates that profile
 - [x] Setting `editor.fontFamily` — 2026-12-27 slice 9 as general `editor.fontFamily` (empty = theme mono; VS Code profile mono stack in color layer); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.fontSize` — 2026-12-27 slice 9 as general `editor.fontSize` (VS Code profile ships 14 as layout data); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.fontLigatures` — 2026-12-27 slice 9 as general `editor.fontLigatures`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver

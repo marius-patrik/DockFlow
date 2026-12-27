@@ -1269,6 +1269,33 @@
           "default": true
         },
         {
+          "key": "workbench.panelAlignment",
+          "label": "Panel alignment",
+          "description": "Horizontal extent of the secondary panel at the bottom or top: justify spans the full width, center/left/right inset it to three quarters aligned accordingly.",
+          "type": "select",
+          "default": "justify",
+          "options": [
+            { "value": "justify", "label": "Justify (full width)" },
+            { "value": "center", "label": "Center" },
+            { "value": "left", "label": "Left" },
+            { "value": "right", "label": "Right" }
+          ]
+        },
+        {
+          "key": "workbench.preferredDarkColorTheme",
+          "label": "Preferred dark colour theme",
+          "description": "Profile id (for example vscode, dockflow, macos) activated when auto-detect colour scheme resolves dark. Empty keeps the active profile.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "workbench.preferredLightColorTheme",
+          "label": "Preferred light colour theme",
+          "description": "Profile id (for example vscode, dockflow, macos) activated when auto-detect colour scheme resolves light. Empty keeps the active profile.",
+          "type": "text",
+          "default": ""
+        },
+        {
           "key": "window.customTitleBarVisibility",
           "label": "Custom title bar visibility",
           "description": "Show the title bar always, never, or only when not fullscreen. Shell layout edit mode always shows it.",
