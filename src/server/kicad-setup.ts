@@ -47,6 +47,18 @@ import {
   TECHNICAL_LAYERS,
   validateBoardDesignSetup,
 } from '../lib/kicad/board-setup';
+import {
+  boardRuleItems,
+  CONDITION_FUNCTIONS,
+  CONDITION_PROPERTIES,
+  CUSTOM_RULE_CONSTRAINTS,
+  CUSTOM_RULES_EXAMPLE,
+  customClearanceMm,
+  emptyRuleItem,
+  parseCustomRules,
+  resolveCustomConstraints,
+  serializeCustomRules,
+} from '../lib/kicad/custom-rules';
 import { omitUndefined } from '../lib/omit-undefined';
 import { boardInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';
@@ -149,6 +161,7 @@ export const setupInput = z
         }),
       })
       .optional(),
+    customRules: z.string().max(200_000).optional(),
     origin: z.tuple([z.number(), z.number()]).optional(),
     auxOrigin: z.tuple([z.number(), z.number()]).optional(),
     gridOrigin: z.tuple([z.number(), z.number()]).optional(),
@@ -164,6 +177,25 @@ export function toSetup(input: z.infer<typeof setupInput>): BoardDesignSetup {
     constraints: { ...defaults.constraints, ...input.constraints },
   } as BoardDesignSetup;
 }
+
+const ruleItemInput = z
+  .object({
+    type: z
+      .enum(['track', 'via', 'pad', 'zone', 'footprint', 'graphic', 'text', 'hole'])
+      .default('track'),
+    net: z.string().max(200).default(''),
+    netClass: z.string().max(64).default('Default'),
+    layer: z.string().max(20).default('F.Cu'),
+    reference: z.string().max(64).default(''),
+    value: z.string().max(200).default(''),
+    widthMm: z.number().min(0).max(100).default(0),
+    holeMm: z.number().min(0).max(100).default(0),
+    diameterMm: z.number().min(0).max(100).default(0),
+    x: z.number().default(0),
+    y: z.number().default(0),
+  })
+  .partial()
+  .default({});
 
 const setupSummary = (setup: BoardDesignSetup) => ({
   setup,
@@ -339,6 +371,72 @@ export const kicadSetupRouter = t.router({
           ? removeStackupEntry(setup, input.index)
           : updateStackupEntry(setup, input.index, omitUndefined(input.patch ?? {})),
       );
+    }),
+
+  customRulesCatalogue: protectedProcedure.query(() => ({
+    constraints: CUSTOM_RULE_CONSTRAINTS,
+    properties: CONDITION_PROPERTIES,
+    functions: CONDITION_FUNCTIONS,
+    example: CUSTOM_RULES_EXAMPLE,
+  })),
+  customRulesParse: protectedProcedure
+    .input(z.object({ text: z.string().max(200_000) }))
+    .mutation(({ input }) => {
+      const parsed = parseCustomRules(input.text);
+      return { ...parsed, canonical: serializeCustomRules(parsed.rules) };
+    }),
+  customRulesTest: protectedProcedure
+    .input(
+      z.object({
+        text: z.string().max(200_000),
+        a: ruleItemInput,
+        b: ruleItemInput.optional(),
+        board: boardInput.optional(),
+        setup: setupInput,
+      }),
+    )
+    .mutation(({ input }) => {
+      const parsed = parseCustomRules(input.text);
+      const board = input.board ? toBoard(input.board) : undefined;
+      const resolution = resolveCustomConstraints(
+        parsed.rules,
+        emptyRuleItem(input.a),
+        input.b ? emptyRuleItem(input.b) : undefined,
+        board,
+      );
+      return {
+        errors: parsed.errors,
+        ...resolution,
+        ...(board
+          ? { boardItems: boardRuleItems(board, toSetup(input.setup)).map((entry) => entry.label) }
+          : {}),
+      };
+    }),
+  customRulesResolve: protectedProcedure
+    .input(
+      z.object({
+        setup: setupInput,
+        netA: z.string().max(200),
+        netB: z.string().max(200),
+        layer: z.string().max(20).default('F.Cu'),
+      }),
+    )
+    .mutation(({ input }) => {
+      const setup = toSetup(input.setup);
+      const floor = effectiveClearanceMm(setup, input.netA, input.netB);
+      const parsed = parseCustomRules(setup.customRules ?? '');
+      const item = (net: string) =>
+        emptyRuleItem({
+          type: 'track',
+          net,
+          netClass: resolveNetClass(setup, net).name,
+          layer: input.layer,
+        });
+      return {
+        floorMm: floor,
+        errors: parsed.errors,
+        ...customClearanceMm(parsed.rules, item(input.netA), item(input.netB), floor),
+      };
     }),
   statistics: protectedProcedure.input(z.object({ board: boardInput })).mutation(({ input }) => {
     const board = toBoard(input.board);
