@@ -1636,3 +1636,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   exportPlaylistFile/mergePlaylists/dedupePlaylist/sortPlaylist/
   playlistStats` auto-MCP, Playlist tools view, EN/CS/SK. Parity
   104→111 checked / 377 open.
+
+- 2026-12-27 Music slice 15 (global search + discovery): typo-tolerant
+  ranked library search with filters/facets, recent searches, browse
+  home sections, local explained recommendations, similar artists,
+  artist top tracks, audio-feature neighbours; `music.globalSearch/
+  home/recommendations/similarArtists/artistTopTracks/audioNeighbours`
+  auto-MCP, Discover view, EN/CS/SK. Parity 111→118 checked / 370 open.

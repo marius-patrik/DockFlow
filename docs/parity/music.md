@@ -355,16 +355,16 @@
 
 ## Search & discovery
 
-- [ ] Global search (tracks, albums, artists, playlists, lyrics)
-- [ ] Instant search with typo tolerance and ranking
-- [ ] Search filters (type, genre, year, lossless, source)
-- [ ] Search history and recent searches
+- [ ] Global search (tracks, albums, artists, playlists, lyrics) (slice 15: tracks/albums/artists/playlists in Discover; lyric text is not stored locally, lyric-line search pending)
+- [x] Instant search with typo tolerance and ranking — debounced Discover search, diacritics-folded, edit-distance typo tolerance, field-weighted ranking (slice 15)
+- [x] Search filters (type, genre, year, lossless, source) — `music.globalSearch` type/genre/year-range/lossless/source filters with facets; genre/source/lossless in the Discover UI (slice 15)
+- [x] Search history and recent searches — deduped capped recent-search chips, clearable, persisted locally (slice 15)
 - [ ] Voice search where platform supports
-- [ ] Browse home (quick picks, jump back in, made for you, new releases from sources)
+- [ ] Browse home (quick picks, jump back in, made for you, new releases from sources) (slice 15: quick picks/jump back in/made for you/because-you-listened/new in library; new releases from external sources pending)
 - [ ] Charts from free sources (e.g. ListenBrainz/Last.fm charts, Jamendo)
 - [ ] New releases from followed artists (MusicBrainz/free sources)
-- [ ] Similar artists graph exploration
-- [ ] Audio-feature discovery (tempo/energy/key similarity from local analysis) (slice 12: harmonic-next ranking from analysis; browse surface pending)
+- [x] Similar artists graph exploration — `music.similarArtists` from shared genre + audio-feature centroid distance (slice 15)
+- [x] Audio-feature discovery (tempo/energy/key similarity from local analysis) — `music.audioNeighbours` tempo (half/double folded)/energy/danceability/valence/key neighbours (slice 15)
 - [ ] Sample/cover/original relationship browsing (MusicBrainz relationships)
 - [ ] Concerts/events for followed artists (free listings where available, links out)
 - [ ] Podcast discovery (free RSS directories)
@@ -379,7 +379,7 @@
 - [ ] Artist bio, images, discography completeness vs MusicBrainz
 - [ ] Missing-album detection (in discography, not in library)
 - [ ] Follow artist (new-release alerts from free sources)
-- [ ] Artist top tracks from own play counts
+- [x] Artist top tracks from own play counts — `music.artistTopTracks` ranked by plays, favourite/rating tie-break (slice 15)
 - [ ] Related/similar artists (ListenBrainz/MusicBrainz)
 - [ ] Album credits and liner notes (booklet images)
 - [ ] Release variants grouping (deluxe/remaster/regional)
@@ -443,8 +443,8 @@
 - [ ] Year-in-review (Wrapped equivalent, shareable cards) (slice 7: last-year period dashboard + milestones; shareable cards pending)
 - [x] Streaks and milestones
 - [x] Taste profile (genre/artist affinity, audio-feature averages)
-- [ ] Recommendation engine from local history + ListenBrainz similar users
-- [ ] Because-you-listened rows with explanations
+- [ ] Recommendation engine from local history + ListenBrainz similar users (slice 15: local engine — artist/genre affinity, audio-feature centroid fit, favourite/rating, unplayed + recency rotation, explained; ListenBrainz pending keys)
+- [x] Because-you-listened rows with explanations — top-artist rows with per-track reason labels in Discover (slice 15)
 - [ ] Skip-feedback learning (dislike/hide artist/track)
 - [x] Private listening mode (no history/scrobble)
 - [x] Delete history range / reset stats

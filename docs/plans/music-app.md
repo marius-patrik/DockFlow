@@ -1,6 +1,21 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 14 (playlist import/export + tools) implemented
+Status: slice 15 (global search + discovery) implemented 2026-12-27:
+instant typo-tolerant diacritics-folded search across tracks/albums/
+artists/playlists with type/genre/year/lossless/source filters and
+facets, recent searches (local, deduped/capped), browse home (quick
+picks, jump back in, made for you, because-you-listened rows, new in
+library), a local recommendation engine (artist/genre affinity,
+audio-feature centroid fit, favourite/rating, unplayed boost, recency
+rotation) with per-track reasons, similar artists, artist top tracks
+and audio-feature neighbours; `music.globalSearch/home/
+recommendations/similarArtists/artistTopTracks/audioNeighbours`
+auto-MCP, Discover panel view, EN/CS/SK strings. Pure logic
+`src/lib/music-discovery.ts`, verified
+`scripts/music-discovery-smoke.ts` + unit tests. 7 parity boxes
+flipped (118 checked / 370 open); lyric-line search (lyrics not stored
+locally), external new releases and ListenBrainz remain. Slice 14
+(playlist import/export + tools) implemented
 2026-12-27: import M3U/M3U8/PLS/XSPF (relative paths resolved against
 a base folder), Spotify/Apple CSV/TSV + JSON + plain-text tracklists,
 and iTunes/Music library XML (every embedded playlist, master lists
