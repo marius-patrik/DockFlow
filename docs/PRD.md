@@ -623,7 +623,15 @@ pattern/offset/trim/extend/break/fillet/chamfer/scale/move-copy,
 profile/health analysis, snap candidates, `cad.sketch.*`
 auto-MCP) — 481/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–31 built
+### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–32 built
+Slice 32 (§14 grease pencil core): blank/stroke/monkey/line-art
+presets, 10 brushes + draw capture (stabilizer/jitter/pressure),
+eraser point/stroke/soft, sculpt/vertex/weight paint strokes,
+layers/materials, keyframes + interpolation + onion skinning,
+24 modifiers + 8 shader effects evaluated, convert curve/mesh,
+SVG import/export, Grease Pencil sidebar section with draw pad;
+`blender.greasePencils/greasePencilEvaluate/greasePencilOperator`
+auto-MCP.
 Slice 31 (§13 animation core, stacked on 30): actions/F-curves
 (constant/linear/Bézier + easings, modifiers, extrapolation),
 keying sets + auto-key, NLA tracks/strips blending, drivers

@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      '3D Model Grease Pencil: add a blank, stroke, monkey or scene line-art grease pencil, draw on the pad with pencil, pen, ink, marker, airbrush, chalk, fill and eraser brushes, organise layers and materials, insert and duplicate keyframes with onion skinning, stack mirror, array and other modifiers plus shader effects, and export SVG',
+    surface: '3D Model sidebar → Grease Pencil',
+  },
+  {
+    date: '2026-12-27',
+    title:
       '3D Model Rigging & Armature: add an armature, extrude/subdivide/duplicate/dissolve bones, organise bone collections, pose with a pose library and blend, symmetrize and auto-name L/R, add IK and other bone constraints, and skin a mesh with automatic, envelope or empty weights plus weight tools',
     surface: '3D Model sidebar → Rigging & Armature',
   },

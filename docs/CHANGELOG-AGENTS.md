@@ -5018,3 +5018,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   (full smoke blocked by pre-existing CAD `componentMaterial`
   export breakage on base). Compound parity boxes stay
   unchecked (715 open), §13 annotated.
+- 2026-12-27: 3D parity slice 32 grease pencil core
+  (`docs/plans/blender-grease-pencil.md`): pure engine
+  `grease-pencil.ts` (blank/stroke/monkey/line-art presets,
+  10-brush catalogue + capture with stabilizer/seeded jitter/
+  pressure curves, fill, eraser point/stroke/soft, sculpt
+  smooth/thickness/strength/grab/push/twist/pinch/randomize/
+  clone, vertex + weight paint, layers blend/mask/parent/lock,
+  materials stroke/fill styles, keyframes hold/blank/duplicate/
+  interpolation, onion-skin ghosts, all 24 modifiers + 8 shader
+  effects evaluated, convert curve/mesh, SVG import/export),
+  `blender.greasePencils/greasePencilEvaluate/
+  greasePencilOperator` auto-MCP, Grease Pencil sidebar section
+  with draw pad. Unit tests 9/9; blender-smoke grease-pencil +
+  MCP checks added. Compound parity boxes stay unchecked
+  (715 open), §14 annotated.

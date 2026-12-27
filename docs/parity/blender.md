@@ -686,22 +686,22 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 14. Grease Pencil 2D
 
-- [ ] Grease Pencil object add: blank, stroke, monkey, scene line art
-- [ ] Draw mode: brushes (pencil, pen, ink, marker, airbrush, chalk, fill, eraser point/stroke/soft), radius, strength, hardness, aspect, angle, jitter, stabilizer, pressure curves
-- [ ] Draw settings: placement (view, cursor, surface, origin), stroke depth order, align to view, add caps, auto-merge, material pinning
-- [ ] Fill tool: threshold, extend, dilate/erode, invert, unoccluded, transparent areas, leakage fix
-- [ ] Edit mode strokes: select points/strokes, transform, extrude, subdivide, dissolve, separate, copy/paste, convert to curve/mesh
-- [ ] Sculpt strokes mode: smooth, thickness, strength, grab, push, twist, pinch, randomize, clone brushes with falloff
-- [ ] Weight paint strokes; vertex paint strokes with colour/alpha brushes
-- [ ] Layers: add, reorder, hide, lock, opacity, blend mode, mask layers (invert), parent to object/bone, view-layer use, line change, onion skinning per layer
-- [ ] Materials for strokes/fills: stroke colour/style (solid, texture, dots/dashes), fill colour/style (solid, gradient, texture, hatch), holdout, self-overlap
-- [ ] Keyframes: insert/delete keyframe, blank keyframe, duplicate, breakdown, interpolation between strokes, multiframe editing (falloff, selected keys)
-- [ ] Onion skinning: before/after frames, colours, opacity, ghost keyframe types
-- [ ] Modifiers: Array, Build, Colour, Dash, Envelope, Hook, Lattice, Length, Line Art, Mirror, Multiply, Noise, Offset, Opacity, Outline, Simplify, Smooth, Subdivision, Texture Mapping, Thickness, Time Offset, Tint, Weight Angle, Weight Proximity
-- [ ] Effects (shader FX): Blur, Flip, Glow, Pixelate, Rim, Shadow, Swirl, Wave
-- [ ] Line Art modifier: source collection/object/scene, crease angle, material, occlusion levels, intersection, shadow, chaining, silhouette filtering, camera clip
-- [ ] Stroke geometry: cyclic, caps (round/flat), point radius/opacity/rotation/UV editing, simplify adaptive
-- [ ] Convert: curve/mesh to grease pencil, grease pencil to curve/mesh, SVG import/export, PDF export of frames
+- [ ] Grease Pencil object add: blank, stroke, monkey, scene line art (slice 32: blank/stroke/monkey/scene line-art presets; compound box stays open)
+- [ ] Draw mode: brushes (pencil, pen, ink, marker, airbrush, chalk, fill, eraser point/stroke/soft), radius, strength, hardness, aspect, angle, jitter, stabilizer, pressure curves (slice 32: 10-brush catalogue + capture with radius/strength/hardness/aspect/angle/jitter/stabilizer/pressure curves; compound box stays open)
+- [ ] Draw settings: placement (view, cursor, surface, origin), stroke depth order, align to view, add caps, auto-merge, material pinning (slice 32: placement/depth-order/align/caps/auto-merge/material-pin settings; compound box stays open)
+- [ ] Fill tool: threshold, extend, dilate/erode, invert, unoccluded, transparent areas, leakage fix (slice 32: fill brush closes + fills stroke; raster threshold/leakage open; compound box stays open)
+- [ ] Edit mode strokes: select points/strokes, transform, extrude, subdivide, dissolve, separate, copy/paste, convert to curve/mesh (slice 32: select/convert curve-mesh; transform/extrude/subdivide open; compound box stays open)
+- [ ] Sculpt strokes mode: smooth, thickness, strength, grab, push, twist, pinch, randomize, clone brushes with falloff (slice 32: smooth/thickness/strength/grab/push/twist/pinch/randomize/clone with falloff; compound box stays open)
+- [ ] Weight paint strokes; vertex paint strokes with colour/alpha brushes (slice 32: per-point vertex colour + weight paint; compound box stays open)
+- [ ] Layers: add, reorder, hide, lock, opacity, blend mode, mask layers (invert), parent to object/bone, view-layer use, line change, onion skinning per layer (slice 32: add/reorder/hide/lock/opacity/blend/mask/invert/parent/onion; compound box stays open)
+- [ ] Materials for strokes/fills: stroke colour/style (solid, texture, dots/dashes), fill colour/style (solid, gradient, texture, hatch), holdout, self-overlap (slice 32: stroke/fill colour+style, holdout, self-overlap; compound box stays open)
+- [ ] Keyframes: insert/delete keyframe, blank keyframe, duplicate, breakdown, interpolation between strokes, multiframe editing (falloff, selected keys) (slice 32: insert/blank/duplicate/delete, breakdown types, interpolation; multiframe open; compound box stays open)
+- [ ] Onion skinning: before/after frames, colours, opacity, ghost keyframe types (slice 32: before/after ghosts, colours, opacity, ghost types; compound box stays open)
+- [ ] Modifiers: Array, Build, Colour, Dash, Envelope, Hook, Lattice, Length, Line Art, Mirror, Multiply, Noise, Offset, Opacity, Outline, Simplify, Smooth, Subdivision, Texture Mapping, Thickness, Time Offset, Tint, Weight Angle, Weight Proximity (slice 32: all 24 modifiers evaluated; compound box stays open)
+- [ ] Effects (shader FX): Blur, Flip, Glow, Pixelate, Rim, Shadow, Swirl, Wave (slice 32: 8 effects catalogue + descriptors, flip transforms; raster FX open; compound box stays open)
+- [ ] Line Art modifier: source collection/object/scene, crease angle, material, occlusion levels, intersection, shadow, chaining, silhouette filtering, camera clip (slice 32: scene bounds line-art generation; crease/occlusion open; compound box stays open)
+- [ ] Stroke geometry: cyclic, caps (round/flat), point radius/opacity/rotation/UV editing, simplify adaptive (slice 32: cyclic/caps/point radius/opacity/rotation/UV, simplify modifier; compound box stays open)
+- [ ] Convert: curve/mesh to grease pencil, grease pencil to curve/mesh, SVG import/export, PDF export of frames (slice 32: GP to curve/mesh summary, SVG import/export; PDF open; compound box stays open)
 - [ ] 2D animation template workspace with dopesheet + timeline layout (§19)
 - [ ] Grease pencil in geometry nodes and compositor (§9, §15)
 
