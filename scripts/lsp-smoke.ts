@@ -7,7 +7,12 @@
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { languageServerById } from '../src/server/lsp/registry';
+import {
+  LANGUAGE_SERVERS,
+  languageServerById,
+  languageServersForLanguage,
+} from '../src/server/lsp/registry';
+import { resolveServerCommand } from '../src/server/lsp/resolve-server-command';
 import { LspSession } from '../src/server/lsp/session';
 
 let failures = 0;
@@ -153,6 +158,46 @@ try {
 
   await session.stop();
   check('shutdown', session.state === 'stopped');
+
+  // Slice 3: registry breadth + resolution.
+  check(
+    'tier-1 registry breadth',
+    LANGUAGE_SERVERS.length >= 16,
+    `${LANGUAGE_SERVERS.length} servers`,
+  );
+  check(
+    'priority selection',
+    languageServersForLanguage('typescript')[0]?.id === 'typescript' &&
+      languageServersForLanguage('python')[0]?.id === 'pyright' &&
+      languageServersForLanguage('json')[0]?.id === 'json',
+  );
+  const biome = languageServerById('biome');
+  const biomeResolved = biome ? resolveServerCommand(biome, root) : null;
+  check('biome resolves (bundled/workspace)', Boolean(biomeResolved), biomeResolved?.source);
+  if (biome && biomeResolved) {
+    await writeFile(
+      path.join(root, 'biome.json'),
+      JSON.stringify({ formatter: { enabled: true } }),
+    );
+    await writeFile(path.join(root, 'src', 'lint.ts'), 'export const unused = 1;\ndebugger;\n');
+    const biomeSession = new LspSession('smoke-user', root, biome);
+    await biomeSession.ensureStarted();
+    check('biome initialize', biomeSession.running);
+    const biomeDiagnostics = await biomeSession.diagnosticsFor('src/lint.ts');
+    check(
+      'biome diagnostics push',
+      (biomeDiagnostics[0]?.items.length ?? 0) > 0,
+      biomeDiagnostics[0]?.items.map((item) => String(item.message)).join('; '),
+    );
+    await biomeSession.stop();
+  }
+  const marksman = languageServerById('marksman');
+  check(
+    'uninstalled server resolves null or PATH',
+    marksman !== null &&
+      (resolveServerCommand(marksman, root) === null ||
+        resolveServerCommand(marksman, root)?.source === 'PATH'),
+  );
 } finally {
   await rm(root, { recursive: true, force: true });
 }

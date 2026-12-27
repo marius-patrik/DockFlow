@@ -2,7 +2,13 @@ import { z } from 'zod';
 import { hostProcedure, t } from '../procedure';
 import { resolveWorkspacePath } from '../workspace-path';
 import { fileUriToPath, relativeToRoot } from './file-uri';
-import { languageServerStatuses, restartLanguageServer, sessionForPath } from './host';
+import {
+  installServer,
+  languageServerStatuses,
+  restartLanguageServer,
+  sessionById,
+  sessionForPath,
+} from './host';
 import { summariseWorkspaceEdit, type WorkspaceEditLike } from './workspace-edit';
 
 /**
@@ -137,6 +143,13 @@ export const lspRouter = t.router({
     servers: await languageServerStatuses(ctx.session.user.id),
   })),
 
+  install: hostProcedure
+    .input(z.object({ serverId: z.string().min(1).max(64) }))
+    .mutation(async ({ ctx, input }) => {
+      const result = await installServer(ctx.session.user.id, input.serverId);
+      return { ...result, servers: await languageServerStatuses(ctx.session.user.id) };
+    }),
+
   restart: hostProcedure
     .input(z.object({ serverId: z.string().min(1).max(64) }))
     .mutation(async ({ ctx, input }) => {
@@ -148,17 +161,17 @@ export const lspRouter = t.router({
     .input(
       z.object({
         path: pathInput.optional(),
+        serverId: z.string().min(1).max(64).optional(),
         severity: z.enum(['error', 'warning', 'all']).default('all'),
       }),
     )
     .query(async ({ ctx, input }) => {
       const userId = ctx.session.user.id;
-      // Without a path, report the active workspace's TypeScript
-      // session cache (the only slice-1 server).
-      const { session, workspaceRoot } = await sessionForPath(
-        userId,
-        input.path ? checkedPath(input.path) : 'index.ts',
-      );
+      // Without a path, report one server's session cache
+      // (serverId, defaulting to TypeScript).
+      const { session, workspaceRoot } = input.path
+        ? await sessionForPath(userId, checkedPath(input.path))
+        : await sessionById(userId, input.serverId ?? 'typescript');
       const groups = await session.diagnosticsFor(input.path ? checkedPath(input.path) : undefined);
       const maxSeverity = input.severity === 'error' ? 1 : input.severity === 'warning' ? 2 : 4;
       let total = 0;
@@ -240,9 +253,14 @@ export const lspRouter = t.router({
   }),
 
   workspaceSymbols: hostProcedure
-    .input(z.object({ query: z.string().max(200) }))
+    .input(
+      z.object({
+        query: z.string().max(200),
+        serverId: z.string().min(1).max(64).default('typescript'),
+      }),
+    )
     .query(async ({ ctx, input }) => {
-      const { session, workspaceRoot } = await sessionForPath(ctx.session.user.id, 'index.ts');
+      const { session, workspaceRoot } = await sessionById(ctx.session.user.id, input.serverId);
       await session.ensureStarted();
       const result = await session.request('workspace/symbol', { query: input.query });
       return compactSymbols(workspaceRoot, result);

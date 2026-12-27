@@ -9,11 +9,29 @@ import { requestLineReveal } from '@/lib/outline';
  * by file:// URI. The host owns initialize/documents/diagnostics.
  */
 
+// Primary registry server per Monaco languageId (slice 3 tier-1).
+// When that server is not installed the socket fails and Monaco's
+// built-in workers remain the fallback; lsp.install adds it.
 const LSP_LANGUAGES: Record<string, string> = {
   typescript: 'typescript',
   typescriptreact: 'typescript',
   javascript: 'typescript',
   javascriptreact: 'typescript',
+  json: 'json',
+  jsonc: 'json',
+  html: 'html',
+  css: 'css',
+  scss: 'css',
+  less: 'css',
+  python: 'pyright',
+  rust: 'rust-analyzer',
+  go: 'gopls',
+  c: 'clangd',
+  cpp: 'clangd',
+  yaml: 'yaml',
+  toml: 'taplo',
+  shellscript: 'bash',
+  markdown: 'marksman',
 };
 
 const clients = new Map<string, Promise<boolean>>();
