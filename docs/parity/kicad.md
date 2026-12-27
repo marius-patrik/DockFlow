@@ -43,10 +43,10 @@
 - [x] Schematic file `.kicad_sch` read/write (s-expression)
 - [ ] Board file `.kicad_pcb` read/write (s-expression)
 - [x] Project-local settings file `.kicad_prl` read/write — slice 6, verified scripts/kicad-smoke.ts
-- [ ] Symbol library `.kicad_sym` read/write
-- [ ] Footprint library `.pretty/` directory of `.kicad_mod` read/write
-- [ ] Design rules file `.kicad_dru` read/write (custom rule language)
-- [ ] Worksheet / drawing sheet `.kicad_wks` read/write
+- [x] Symbol library `.kicad_sym` read/write — slice 8, verified tests/unit/kicad-library-files.test.ts + scripts/kicad-smoke.ts
+- [x] Footprint library `.pretty/` directory of `.kicad_mod` read/write — slice 8, verified tests/unit/kicad-library-files.test.ts + scripts/kicad-smoke.ts
+- [x] Design rules file `.kicad_dru` read/write (custom rule language) — slice 8, verified tests/unit/kicad-library-files.test.ts + scripts/kicad-smoke.ts
+- [x] Worksheet / drawing sheet `.kicad_wks` read/write — slice 8, verified tests/unit/kicad-library-files.test.ts + scripts/kicad-smoke.ts
 - [ ] Legacy formats read: `.pro`, `.sch`, `.brd`, `.lib`, `.dcm`, `.mod`
 - [ ] Legacy project migration to current formats with report
 - [ ] Open project from workspace file tree, omnibar, and recent list
@@ -65,7 +65,7 @@
 - [x] Project text variables (title block + field substitution) — slice 6 engine + API, verified scripts/kicad-smoke.ts
 - [x] Environment variables in paths (`${KICAD9_3DMODEL_DIR}` etc.) — slice 6 incl. `${KIPRJMOD}`, verified scripts/kicad-smoke.ts
 - [ ] Path variables editor (global + project scope)
-- [ ] Title block / page settings per sheet and board (size, rev, date)
+- [ ] Title block / page settings per sheet and board (size, rev, date) — partial (slice 8): paper sizes + title_block parse/serialize engine + `kicad.files.*` API; per-sheet/board panel UI pending
 - [ ] Drawing sheet editor entry point (§3 worksheet items)
 - [ ] Project notes / README shown in project home
 

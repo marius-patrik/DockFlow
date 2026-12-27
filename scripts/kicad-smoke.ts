@@ -5,6 +5,18 @@
  */
 
 import {
+  defaultWorksheet,
+  parseDesignRules,
+  parseFootprint,
+  parseSymbolLibraryText,
+  parseWorksheet,
+  serializeDesignRules,
+  serializeFootprint,
+  serializeSymbolLibrary,
+  serializeWorksheet,
+  validateDesignRules,
+} from '../src/lib/kicad/library-files';
+import {
   archiveManifest,
   defaultProject,
   defaultProjectLocal,
@@ -406,10 +418,10 @@ check(
 );
 
 // Slice 7: templates + archive safety + recent projects.
-const { BUILTIN_TEMPLATES, instantiateTemplate, templateById, addRecentProject } =
-  await import('../src/lib/kicad/project-templates');
-const { checkArchiveEntries, safeArchivePath } =
-  await import('../src/lib/kicad/project-archive');
+const { BUILTIN_TEMPLATES, instantiateTemplate, templateById, addRecentProject } = await import(
+  '../src/lib/kicad/project-templates'
+);
+const { checkArchiveEntries, safeArchivePath } = await import('../src/lib/kicad/project-archive');
 check('template gallery populated', BUILTIN_TEMPLATES.length >= 8);
 const hatFiles = instantiateTemplate(templateById('raspberry-pi-hat'), 'hat demo', {
   VENDOR: 'Acme',
@@ -432,6 +444,28 @@ check(
   'recent projects dedupe',
   addRecentProject(addRecentProject([], { path: '/a', name: 'a' }, 1), { path: '/a', name: 'a' }, 2)
     .length === 1,
+);
+
+// Slice 8 library/rule/worksheet file formats.
+check(
+  '.kicad_sym round-trip',
+  parseSymbolLibraryText(serializeSymbolLibrary(searchSymbols('resistor'))).symbols.length > 0,
+);
+const fp = parseFootprint(
+  '(footprint "R_0603" (layer "F.Cu") (attr smd) (pad "1" smd rect (at -0.8 0) (size 0.8 0.95) (layers "F.Cu")))',
+);
+check('.kicad_mod round-trip', parseFootprint(serializeFootprint(fp)).pads.length === 1);
+const dru = parseDesignRules(
+  '(version 1) (rule "hv" (condition "A.NetClass == \'HV\'") (constraint clearance (min 2.5mm)))',
+);
+check(
+  '.kicad_dru round-trip + validate',
+  parseDesignRules(serializeDesignRules(dru)).rules[0]?.name === 'hv' &&
+    validateDesignRules(dru).ok,
+);
+check(
+  '.kicad_wks round-trip',
+  parseWorksheet(serializeWorksheet(defaultWorksheet())).items.length > 0,
 );
 
 // MCP projection: kicad procedures become dockflow_kicad_* tools.
@@ -459,6 +493,12 @@ check(
   kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_instantiateTemplate') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_archive') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_project_unarchive'),
+);
+check(
+  'MCP library-file tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_files_parseFootprint') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_files_parseDesignRules') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_files_parseWorksheet'),
 );
 check(
   'MCP output tools projected',

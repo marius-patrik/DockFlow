@@ -1050,3 +1050,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   suffix block args without commas (previous `, /*...*/,` was invalid
   Typst when more args followed). 1 parity box flipped (32 checked /
   757 remain), indents + outline annotated partial.
+- 2026-12-27: PCB parity slice 8 (library/rule/worksheet formats):
+  `src/lib/kicad/library-files.ts` — `.kicad_sym` symbol library
+  read/write, `.kicad_mod` footprint + `.pretty/` directory parse/serialize
+  (pads incl. drill/oval/roundrect, fp graphics/text, 3D models, courtyard,
+  unknown nodes preserved), `.kicad_dru` custom design rules
+  parse/serialize/validate (constraint catalogue, dimension + min<=max
+  checks), `.kicad_wks` drawing sheet parse/serialize + default sheet,
+  paper-size table + title_block engine. Server `kicad.files.*`
+  (`src/server/kicad-library.ts`) auto-projected as MCP tools (85
+  `dockflow_kicad_*` total). Parity 46->51 checked / 482 open; title-block
+  box annotated partial (panel UI pending). Verified unit tests 6/6 +
+  kicad-smoke all ok.
