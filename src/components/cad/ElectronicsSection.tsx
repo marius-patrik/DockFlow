@@ -1,9 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { CircuitBoard, Download, Plus, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ELECTRONICS_SCOPE } from '@/lib/cad/electronics';
 import type { CadDesign, CadElectronicsLink } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
@@ -361,18 +360,22 @@ export function ElectronicsSection({
                     {component.reference} {component.value} · {component.bodyHeightMm.toFixed(1)} mm
                     · {component.side}
                   </span>
-                  <Input
-                    type="number"
-                    className="h-6 w-16 text-xs"
+                  <OptionalNumericInput
+                    id={`cad-component-power-${component.reference}`}
+                    className="h-6 w-20 text-xs"
                     aria-label={`${component.reference} power watts`}
                     placeholder="W"
-                    value={component.powerW ?? ''}
-                    onChange={(event) =>
+                    min={0}
+                    max={10000}
+                    step={0.1}
+                    unit="W"
+                    value={component.powerW ?? null}
+                    onChange={(powerW) =>
                       updateLink({
                         ...link,
                         components: link.components.map((c) =>
                           c.reference === component.reference
-                            ? { ...c, powerW: Number(event.target.value) || undefined }
+                            ? { ...c, powerW: powerW ?? undefined }
                             : c,
                         ),
                       })

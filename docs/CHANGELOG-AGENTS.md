@@ -3750,3 +3750,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   slice 20 check updated from English literals to i18n keys); unit
   github-i18n + i18n-parity 13/13. Remaining deep surfaces annotated
   in parity; box stays open. Parity 170/176, 6 open.
+- 2026-12-27: UX phase 42 numeric-input adoption wave 9 (contract
+  `docs/plans/ux-phase42.md`): CAD optional/panel fields —
+  Electronics component power + Generative max-mass filter render
+  `OptionalNumericInput` (empty = unset/no filter, power bounds
+  0–10000 W from the server schema), Materials face index +
+  canvas calibration are number state rendering `NumericInput`,
+  `CadPanel` feature scalar/tuple fields + extrude depth render
+  the shared control (committed 0 depth still refused). No raw
+  `type="number"` remains in CAD; sliders/selects unchanged.
+  Client-only.

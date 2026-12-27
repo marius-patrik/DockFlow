@@ -589,8 +589,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   overlap/size/explosion and data-sheet cells render
   `NumericInput` with normaliser-matching bounds; clearing a
   picture width or data cell no longer commits mid-edit.
-  Remaining: PCB/Image/Video/Music helpers and the CAD optional
-  fields, which can now adopt the variant.)
+  Phase 42, docs/plans/ux-phase42.md: adoption wave 9 — CAD
+  optional/panel fields: component power and the generative
+  max-mass filter render `OptionalNumericInput` (empty = unset /
+  no filter), face index and canvas calibration are number state
+  rendering `NumericInput`, and `CadPanel` feature scalar/tuple
+  fields + extrude depth render the shared control; no raw
+  `type="number"` remains in CAD. Remaining: PCB/Image/Video/
+  Music helpers (phases 40/41 merge-pending) and the 3D sidebar
+  (phase 37 merge-pending).)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

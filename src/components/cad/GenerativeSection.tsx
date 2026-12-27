@@ -1,9 +1,8 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Play, Plus, Square, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { NumericInput } from '@/components/NumericInput';
+import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { GENERATIVE_METHODS } from '@/lib/cad/generative';
 import { PHYSICAL_MATERIAL_LIBRARY } from '@/lib/cad/materials';
 import type {
@@ -111,7 +110,7 @@ export function GenerativeSection({
   const [detailId, setDetailId] = useState<string | null>(null);
   const [methodFilter, setMethodFilter] = useState<string>('all');
   const [materialFilter, setMaterialFilter] = useState<string>('all');
-  const [maxMass, setMaxMass] = useState<string>('');
+  const [maxMass, setMaxMass] = useState<number | null>(null);
   const study = studies.find((entry) => entry.id === selectedId) ?? studies[0] ?? null;
 
   const job = useQuery({
@@ -124,7 +123,7 @@ export function GenerativeSection({
     (outcome) =>
       (methodFilter === 'all' || outcome.method === methodFilter) &&
       (materialFilter === 'all' || outcome.materialId === materialFilter) &&
-      (!maxMass || outcome.massGrams <= Number(maxMass)),
+      (maxMass === null || outcome.massGrams <= maxMass),
   );
   const detail = outcomes.find((outcome) => outcome.id === detailId) ?? outcomes[0] ?? null;
 
@@ -483,13 +482,15 @@ export function GenerativeSection({
                     </option>
                   ))}
                 </select>
-                <Input
-                  type="number"
+                <OptionalNumericInput
+                  id="cad-generative-max-mass"
                   min={0}
+                  step={1}
+                  unit="g"
                   placeholder="Max mass g"
                   aria-label="Filter by maximum mass"
                   value={maxMass}
-                  onChange={(event) => setMaxMass(event.target.value)}
+                  onChange={setMaxMass}
                 />
               </div>
               <div className="grid grid-cols-2 gap-1">
