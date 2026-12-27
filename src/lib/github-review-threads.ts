@@ -189,9 +189,7 @@ export type ReviewReactionSummary = Partial<Record<ReviewCommentReaction, number
 };
 
 /** All eight reactions in canonical order, counts clamped, junk dropped. */
-export function normalizeReviewCommentReactions(
-  summary: ReviewReactionSummary | null | undefined,
-) {
+export function normalizeReviewCommentReactions(summary: ReviewReactionSummary | null | undefined) {
   return REVIEW_COMMENT_REACTIONS.map((content) => ({
     content,
     emoji: REVIEW_REACTION_EMOJI[content],
