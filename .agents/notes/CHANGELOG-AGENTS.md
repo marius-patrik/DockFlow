@@ -5304,3 +5304,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   normal-text, OMML/MathML round-trip, LaTeX input, contexts, chem/physics
   presets), `document.equations.*` auto-MCP, Symbols-bar equation controls,
   EN/CS/SK. 14 parity boxes flipped (318 checked / 471 open on branch).
+
+- 2026-12-28: Document Accessibility §17 (`agent/document-parity-slice17`,
+  stacked on §16 Equations): pure `src/lib/document/accessibility.ts`
+  (checker errors/warnings/tips + guidance over 18 rules, alt-text model
+  for picture/shape/textbox/chart/SmartArt/ink/table/equation/video/
+  audio/3D, generated descriptions, heading tree, reading order,
+  table-header designation, title/language metadata, tagged structure
+  manifest, WebVTT captions, announcements, save/export gate),
+  `document.accessibility.*` auto-MCP, Accessibility bar (Review menu +
+  status bar), high-contrast/focus CSS, EN/CS/SK. 9 parity boxes flipped
+  (327 checked / 462 open on branch); 6 honest partials annotated
+  (vision-AI alt, tagged-PDF binary, app-wide keyboard/announcements,
+  captions node, save/export gate wiring).
