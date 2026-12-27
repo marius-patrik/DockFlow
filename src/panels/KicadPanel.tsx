@@ -14,6 +14,7 @@ import {
   Waypoints,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Board3dView } from '@/components/kicad/Board3dView';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
 import { CalculatorsPanel } from '@/components/kicad/CalculatorsPanel';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -70,7 +71,7 @@ export function KicadPanel() {
   const { data: session, isPending } = useSession();
   const [schematic, setSchematic] = useState<Schematic>(() => emptySchematic());
   const [board, setBoard] = useState<Board>(() => emptyBoard());
-  const [subEditor, setSubEditor] = useState<'schematic' | 'pcb' | 'calculators'>('schematic');
+  const [subEditor, setSubEditor] = useState<'schematic' | 'pcb' | '3d' | 'calculators'>('schematic');
   const [tool, setTool] = useState<Tool>('select');
   const [placing, setPlacing] = useState<SymbolDef | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
@@ -515,7 +516,7 @@ export function KicadPanel() {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 gap-1 border-b p-1" role="tablist" aria-label="PCB sub-editors">
-        {(['schematic', 'pcb', 'calculators'] as const).map((mode) => (
+        {(['schematic', 'pcb', '3d', 'calculators'] as const).map((mode) => (
           <Button
             key={mode}
             size="sm"
@@ -524,7 +525,7 @@ export function KicadPanel() {
             variant={subEditor === mode ? 'default' : 'ghost'}
             onClick={() => setSubEditor(mode)}
           >
-            {mode === 'schematic' ? 'Schematic' : mode === 'pcb' ? 'PCB' : 'Calculators'}
+            {mode === 'schematic' ? 'Schematic' : mode === 'pcb' ? 'PCB' : mode === '3d' ? '3D' : 'Calculators'}
           </Button>
         ))}
         <Button size="sm" variant="ghost" onClick={updatePcb}>
@@ -560,6 +561,10 @@ export function KicadPanel() {
             setSubEditor('schematic');
           }}
         />
+      ) : subEditor === '3d' ? (
+        <div className="min-h-0 flex-1">
+          <Board3dView board={board} />
+        </div>
       ) : subEditor === 'pcb' ? (
         <div className="min-h-0 flex-1">
           <BoardEditor board={board} onChange={setBoard} onUpdateFromSchematic={updatePcb} />
