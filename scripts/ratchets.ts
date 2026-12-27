@@ -1,6 +1,6 @@
 /**
  * Quality ratchets (docs/plans/autonomy.md): counts that may only move
- * one way. Baseline in ratchets-baseline.json; increase fails verify,
+ * one way. Baseline in ratchets-baseline.yaml; increase fails verify,
  * decrease warns to shrink the baseline. Scope: src/ minus vendored
  * hairline/react-bits.
  *
@@ -8,9 +8,11 @@
  */
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { parseYaml } from '../src/lib/parse-yaml';
+import { stringifyYaml } from '../src/lib/stringify-yaml';
 
 const root = path.resolve(import.meta.dir, '..');
-const baselinePath = path.join(root, 'ratchets-baseline.json');
+const baselinePath = path.join(root, 'ratchets-baseline.yaml');
 
 export const PATTERNS: Record<string, RegExp> = {
   asAny: /\bas any\b/g,
@@ -102,11 +104,11 @@ export function measureRatchets(): Record<string, number> {
 if (import.meta.main) {
   const current = measureRatchets();
   if (process.argv.includes('--write-baseline')) {
-    writeFileSync(baselinePath, `${JSON.stringify(current, null, 2)}\n`);
+    writeFileSync(baselinePath, stringifyYaml(current));
     console.log(`ratchets baseline written: ${JSON.stringify(current)}`);
     process.exit(0);
   }
-  const baseline = JSON.parse(readFileSync(baselinePath, 'utf8')) as Record<string, number>;
+  const baseline = parseYaml<Record<string, number>>(readFileSync(baselinePath, 'utf8'));
   let failed = false;
   for (const [name, value] of Object.entries(current)) {
     const base = baseline[name] ?? 0;

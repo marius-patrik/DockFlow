@@ -47,7 +47,7 @@ import {
 } from '@/store/app-store';
 
 /**
- * Dynamic settings: the form schema lives in `settings.json` at the project
+ * Dynamic settings: the form schema lives in `settings.yaml` at the project
  * root and is rendered by the Settings panel. Values are a flat key/value
  * record persisted in localStorage AND per-account in Postgres
  * (`user_settings` table via the `settings` tRPC router). Settings are
@@ -212,7 +212,7 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
       merged['general.shellLayout'] = values['general.shellLayout'];
     }
     // Tab style + highlight style ride along even before/without a
-    // settings.json field, so a stored value is never dropped by the
+    // settings.yaml field, so a stored value is never dropped by the
     // schema merge. Migration: legacy tabStyle 'bottom-line'/'top-line'
     // (shape + active line in one value) becomes shape 'flat' — the flat
     // full-height geometry those styles always had — plus the matching
