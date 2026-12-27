@@ -1604,3 +1604,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   full-chain/mono/crossfeed/binaural renders and ReplayGain
   write/read-back on FLAC. 12 parity boxes flipped (155/474);
   gapless/crossfade annotated partial (dual-deck pending).
+- 2026-12-27: Video slice 13 playlist & queue (§11) + chapters/
+  bookmarks (§14): pure `src/lib/video-playlist.ts` (column sort
+  nulls-last, diacritics filter, drag-reorder, seeded shuffle,
+  dedupe/dead scan, totals, repeat/shuffle/skip-watched next index,
+  play-next insertion, virtual window, chapter step/markers,
+  bookmark JSON + XSPF interchange, metadata patch), server
+  `video.playlistTable/AddItems/RemoveEntries/Clear/Reorder/
+  SortEntries/Clean/ItemMetadata/Export/Import`, `queuePlan`,
+  `bookmarkRename/Export/Import` auto-MCP (no schema change),
+  Playlist sidebar section (virtualised table, queue with context
+  menu, chapter menu, bookmark file) + chapter-name timeline hover.
+  Verified unit 8/8 + video-smoke all ok. 13 parity boxes flipped
+  (168/474); chapter hotkeys/editions/manual skip markers pending.

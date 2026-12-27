@@ -257,21 +257,21 @@
 
 ## 11. Playlist & Queue
 
-- [ ] Playlist view: table (title, duration, artist/album, track, rating…)
-- [ ] Add files/folders/URLs; remove, clear, duplicate entries
-- [ ] Drag-reorder, sort by column, shuffle order materialised
-- [ ] Search/filter within playlist; jump to playing item
-- [ ] Play queue (play next / add to queue) distinct from playlist
+- [x] Playlist view: table (title, duration, artist/album, track, rating…) (slice 13)
+- [x] Add files/folders/URLs; remove, clear, duplicate entries (slice 13)
+- [x] Drag-reorder, sort by column, shuffle order materialised (slice 13)
+- [x] Search/filter within playlist; jump to playing item (slice 13)
+- [x] Play queue (play next / add to queue) distinct from playlist (slice 13)
 - [x] Save/load playlists (M3U/XSPF export-import, Dockflow native sync) (slice 3; M3U only for save/load, scan-on-demand for folders)
 - [x] Multiple named playlists per account, synced localStorage+Postgres (slice 3)
 - [x] Smart playlists (rules: genre, rating, unwatched, folder, duration…) (slice 3)
-- [ ] Playlist item metadata edit; remove dead entries scan
-- [ ] Loop/shuffle/repeat modes with visible state
-- [ ] Preload next item (gapless/near-gapless video transition)
-- [ ] Random/sequential next respecting watched state option
+- [x] Playlist item metadata edit; remove dead entries scan (slice 13)
+- [x] Loop/shuffle/repeat modes with visible state (slice 13)
+- [x] Preload next item (gapless/near-gapless video transition) (slice 13)
+- [x] Random/sequential next respecting watched state option (slice 13)
 - [x] Playlist total duration + remaining time readout (slice 3)
-- [ ] Context menu per item (play, enqueue, info, reveal file, remove, rate)
-- [ ] Virtualised rendering for 10k+ item playlists
+- [x] Context menu per item (play, enqueue, info, reveal file, remove, rate) (slice 13)
+- [x] Virtualised rendering for 10k+ item playlists (slice 13)
 
 ## 12. Media Library
 
@@ -305,14 +305,14 @@
 
 ## 14. Chapters, Bookmarks & Editions
 
-- [ ] Chapter next/previous hotkeys + menu with names
-- [ ] Chapter markers + names on timeline hover
+- [ ] Chapter next/previous hotkeys + menu with names — partial slice 13: chapter menu + transport step + restart-current behaviour; dedicated hotkey bindings pending
+- [x] Chapter markers + names on timeline hover (slice 13)
 - [x] Bookmarks: add at position, name, list, jump, delete, per-file persist (slice 3)
-- [ ] Bookmark export/import; bookmarks synced per account
+- [x] Bookmark export/import; bookmarks synced per account (slice 13)
 - [ ] MKV editions / ordered chapters (segment linking) playback
 - [ ] DVD titles/chapters/angles menus (§22)
-- [ ] Skip intro/recap/credits markers (chapter-name heuristics + manual, §32)
-- [ ] Scene index: auto chapter thumbnails every N seconds (§32)
+- [ ] Skip intro/recap/credits markers (chapter-name heuristics + manual, §32) — partial slice 7: chapter-title heuristic + skip buttons; manual marker editing pending
+- [ ] Scene index: auto chapter thumbnails every N seconds (§32) — partial slices 2/7: storyboard seek thumbnails + scene-detection chapter index; combined scene-index view pending
 
 ## 15. Network Streaming (input)
 

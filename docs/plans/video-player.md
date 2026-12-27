@@ -1,6 +1,16 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 12 implemented** (audio output & effects §10:
+Status: **slice 13 implemented** (playlist & queue §11 + chapters/
+bookmarks §14: virtualised playlist table with column sort/filter,
+drag-reorder, duplicates, dead-entry + duplicate clean, metadata
+edit, M3U/XSPF export + M3U/PLS/XSPF/ASX/WPL/CUE import, seeded
+shuffle materialised; play queue distinct from playlists with
+play-next insertion, repeat/shuffle/skip-watched visible state,
+context menu per item, totals/remaining; chapter menu + timeline
+markers with name hover; bookmark rename + JSON export/import,
+Postgres-synced; `video.playlist*`/`queuePlan`/`bookmark*` auto-MCP;
+168/474 parity. Chapter hotkeys, MKV editions, manual skip markers
+pending). **slice 12 implemented** (audio output & effects §10:
 ordered server -af chain — loudnorm normalisation targets, 10-band
 EQ + 11 presets + preamp, compressor/night presets, spatial
 widen/mono/reverse/bs2b crossfeed/binaural, rubberband pitch,
