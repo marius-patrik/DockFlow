@@ -60,7 +60,14 @@ export const auth = betterAuth({
   appName: 'Dockflow',
   baseURL: process.env.BETTER_AUTH_URL ?? 'http://127.0.0.1:5173',
   secret: process.env.BETTER_AUTH_SECRET,
-  trustedOrigins: ['http://127.0.0.1:5173', 'http://127.0.0.1:3001'],
+  trustedOrigins: [
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:3001',
+    // Extra origins (e.g. Tailscale Serve HTTPS) via comma-separated env.
+    ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS?.split(',')
+      .map((o) => o.trim())
+      .filter(Boolean) ?? []),
+  ],
   database: drizzleAdapter(db, {
     provider: 'pg',
     schema: authSchema,

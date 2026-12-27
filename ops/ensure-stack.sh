@@ -10,6 +10,9 @@ PROJECT=/home/hatch/workspace/projects/dockflow
 chmod o+x /home/hatch /home/hatch/workspace /home/hatch/workspace/projects "$PROJECT" 2>/dev/null || true
 chmod -R o+rX "$PROJECT/node_modules/@embedded-postgres" 2>/dev/null || true
 
+# VM replacement wipes system users; embedded Postgres needs a postgres user.
+id -u postgres >/dev/null 2>&1 || useradd --create-home --shell /bin/bash postgres 2>/dev/null || true
+
 changed=0
 for unit in dockflow-db dockflow-api dockflow-dev dockflow-tunnel; do
   if ! cmp -s "$PROJECT/ops/systemd/$unit.service" "/etc/systemd/system/$unit.service"; then

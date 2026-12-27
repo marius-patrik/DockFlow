@@ -4,7 +4,7 @@ Description=Dockflow embedded PostgreSQL
 After=network.target
 
 [Service]
-Environment=PATH=/opt/hatch-image/bin:/usr/local/bin:/usr/bin:/bin
+Environment=PATH=/opt/hatch-image/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 Type=simple
 WorkingDirectory=/home/hatch/workspace/projects/dockflow
 UMask=0022
