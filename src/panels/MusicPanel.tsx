@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MusicAccessibilityView } from '@/components/music/music-accessibility-view';
 import { MusicAnalysisView } from '@/components/music/music-analysis-view';
 import { MusicAutomationView } from '@/components/music/music-automation-view';
 import { MusicAutomixView } from '@/components/music/music-automix-view';
@@ -60,6 +61,12 @@ import { useSession } from '@/lib/auth-client';
 import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { useKeyCommand } from '@/lib/keybindings';
+import {
+  foldDiacritics,
+  type MusicAccessibilityPrefs,
+  type MusicVoiceCommand,
+  parseAccessibilityPrefs,
+} from '@/lib/music-accessibility';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import {
   type AbLoop,
@@ -171,6 +178,7 @@ export function MusicPanel() {
     | 'social'
     | 'devices'
     | 'automation'
+    | 'accessibility'
     | 'offline'
     | 'settings'
     | 'now'
@@ -195,6 +203,12 @@ export function MusicPanel() {
   const [privateMode, setPrivateMode] = useState(
     () => localStorage.getItem('dockflow.music.private') === '1',
   );
+  const [a11yPrefs, setA11yPrefs] = useState<MusicAccessibilityPrefs>(() =>
+    parseAccessibilityPrefs(localStorage.getItem('dockflow.music.accessibility')),
+  );
+  useEffect(() => {
+    localStorage.setItem('dockflow.music.accessibility', JSON.stringify(a11yPrefs));
+  }, [a11yPrefs]);
   const queueHydrated = useRef(false);
   // Slice 20: canonical music.* shell settings, re-read when the view
   // changes so edits in Music → Settings apply without a reload.
@@ -582,6 +596,69 @@ export function MusicPanel() {
       return { ...current, items };
     });
     toast.add({ type: 'success', title: next ? t('music.playNext') : t('music.addedToQueue') });
+  };
+
+  const runVoiceCommand = (command: MusicVoiceCommand) => {
+    switch (command.kind) {
+      case 'play':
+        void audioRef.current?.play();
+        break;
+      case 'pause':
+        audioRef.current?.pause();
+        break;
+      case 'next':
+        stepQueue(1);
+        break;
+      case 'previous':
+        stepQueue(-1);
+        break;
+      case 'shuffle':
+        setQueue({ ...queue, shuffle: !queue.shuffle });
+        break;
+      case 'repeat':
+        setQueue({ ...queue, repeat: nextRepeatMode(queue.repeat) });
+        break;
+      case 'volume-up':
+        setPrefs((current) => ({
+          ...current,
+          volume: Math.min(1, current.volume + 0.1),
+          muted: false,
+        }));
+        break;
+      case 'volume-down':
+        setPrefs((current) => ({ ...current, volume: Math.max(0, current.volume - 0.1) }));
+        break;
+      case 'set-volume':
+        setPrefs((current) => ({ ...current, volume: command.percent / 100, muted: false }));
+        break;
+      case 'seek':
+        seekBy(command.seconds);
+        break;
+      case 'whats-playing':
+        toast.add({
+          type: 'info',
+          title: nowPlaying
+            ? t('music.a11yNowPlayingAnnounce', {
+                title: nowPlaying.title,
+                artist: nowPlaying.artist,
+              })
+            : t('music.devicesNothingPlaying'),
+        });
+        break;
+      case 'play-query': {
+        const query = foldDiacritics(command.query);
+        const tracks = (library.data ?? []).filter((track) =>
+          foldDiacritics(`${track.title} ${track.artist} ${track.album}`).includes(query),
+        );
+        if (tracks.length) playContext(tracks.map(queueItemFor), 0, command.query);
+        else {
+          setQuery(command.query);
+          setSubmitted(command.query);
+          setView('browse');
+        }
+        break;
+      }
+    }
   };
 
   const transferPlayback = useMutation(trpc.music.transferPlayback.mutationOptions());
@@ -1254,6 +1331,14 @@ export function MusicPanel() {
       </PanelSidebar>
 
       <main className="flex min-w-0 flex-1 flex-col overflow-y-auto p-4">
+        <div aria-live="polite" role="status" className="sr-only">
+          {a11yPrefs.announceTrackChanges && nowPlaying
+            ? t('music.a11yNowPlayingAnnounce', {
+                title: nowPlaying.title,
+                artist: nowPlaying.artist,
+              })
+            : ''}
+        </div>
         {nowPlaying && (
           <div className="mb-4 flex items-center gap-3 rounded-lg border p-3">
             <button type="button" aria-label={t('music.now')} onClick={() => setView('now')}>
@@ -1333,18 +1418,32 @@ export function MusicPanel() {
                 <button
                   type="button"
                   aria-label={t('music.previous')}
+                  className={
+                    a11yPrefs.largeTargets
+                      ? 'flex min-h-12 min-w-12 items-center justify-center'
+                      : undefined
+                  }
                   onClick={() => stepQueue(-1)}
                 >
                   <SkipBack className="size-4" />
                 </button>
-                <button type="button" aria-label={t('music.next')} onClick={() => stepQueue(1)}>
+                <button
+                  type="button"
+                  aria-label={t('music.next')}
+                  className={
+                    a11yPrefs.largeTargets
+                      ? 'flex min-h-12 min-w-12 items-center justify-center'
+                      : undefined
+                  }
+                  onClick={() => stepQueue(1)}
+                >
                   <SkipForward className="size-4" />
                 </button>
                 <button
                   type="button"
                   aria-label={t('music.shuffle')}
                   aria-pressed={queue.shuffle}
-                  className={queue.shuffle ? 'text-primary' : 'text-muted-foreground'}
+                  className={`${queue.shuffle ? 'text-primary' : 'text-muted-foreground'} ${a11yPrefs.largeTargets ? 'flex min-h-12 min-w-12 items-center justify-center' : ''}`}
                   onClick={() => setQueue({ ...queue, shuffle: !queue.shuffle })}
                 >
                   <Shuffle className="size-4" />
@@ -1353,7 +1452,7 @@ export function MusicPanel() {
                   type="button"
                   aria-label={t('music.repeat')}
                   aria-pressed={queue.repeat !== 'off'}
-                  className={queue.repeat !== 'off' ? 'text-primary' : 'text-muted-foreground'}
+                  className={`${queue.repeat !== 'off' ? 'text-primary' : 'text-muted-foreground'} ${a11yPrefs.largeTargets ? 'flex min-h-12 min-w-12 items-center justify-center' : ''}`}
                   onClick={() =>
                     setQueue({
                       ...queue,
@@ -1584,6 +1683,13 @@ export function MusicPanel() {
           />
         )}
         {view === 'automation' && <MusicAutomationView />}
+        {view === 'accessibility' && (
+          <MusicAccessibilityView
+            prefs={a11yPrefs}
+            onPrefs={setA11yPrefs}
+            onVoiceCommand={runVoiceCommand}
+          />
+        )}
         {view === 'offline' && <MusicOfflineView />}
         {view === 'settings' && (
           <MusicSettingsView

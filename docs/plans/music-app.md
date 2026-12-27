@@ -1,6 +1,22 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 23 (MCP & automation) implemented
+Status: slice 24 (accessibility & input) implemented
+2026-12-27: Accessibility sidebar section (announcements,
+large targets, high-contrast computed-scrim Now Playing,
+Okabe–Ito/Tol-bright/monochrome visualizer palettes,
+system/reduced/full motion, captions toggle), roving-tabindex
+keyboard track lists with typeahead, polite aria-live
+track-change announcements, EN/CS/SK voice commands (Web Speech
+API where provided, typed fallback, same parser), podcast
+captions (feed transcript fetch SSRF-guarded, VTT/SRT/
+Podcasting-2.0-JSON parser, active-cue follow, click-to-seek).
+Pure `src/lib/music-accessibility.ts`, server
+`music.accessibilityCatalogue/episodeCaptions/parseCaptions/
+voiceCommand` auto-MCP, EN/CS/SK strings, unit tests 12/12,
+`scripts/music-accessibility-smoke.ts` all ok. 9 parity boxes
+flipped (193 checked / 295 open); Accessibility & input section
+complete. Contract `docs/plans/music-accessibility.md`.
+Slice 23 (MCP & automation) implemented
 2026-12-27: agent playback control (`music.playbackControl`,
 `music.playTracks` by ids or library search, `music.nowPlaying`),
 MCP resources `dockflow://state/music/{now-playing,queue,stats}` and

@@ -465,9 +465,9 @@ all auto-projected as MCP tools.
 Remaining: knife project/modal tools, UV/shading,
 geometry nodes, rigging/animation, physics, rendering.
 
-### 5.16b Music (Spotify + Apple Music parity) — slices 1-23 live in code
-Panel `music`; 488-item checklist in `docs/parity/music.md` (184 checked
-/ 304 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+### 5.16b Music (Spotify + Apple Music parity) — slices 1-24 live in code
+Panel `music`; 488-item checklist in `docs/parity/music.md` (193 checked
+/ 295 open); plan + contract in `docs/plans/music-app.md`. Catalogue
 search (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, YouTube matching,
 magnet/YouTube/HTTP acquisition with rights attestation, client-device
 or server-DB residency, queue/playlists/smart playlists, library
@@ -505,7 +505,14 @@ and MCP & automation (agent playback control + queue-by-search,
 now-playing/queue/stats MCP resources, build-playlist/rediscover/
 focus-mix prompts, confirmation gating for tag write-back and
 playlist replacement, natural-language smart playlists EN/CS/SK,
-HMAC-signed webhook hooks for track/playlist/queue changes).
+HMAC-signed webhook hooks for track/playlist/queue changes),
+and accessibility & input (roving-tabindex keyboard lists +
+typeahead, aria-live track announcements, shell focus ring,
+reduced-motion pref, high-contrast computed-scrim Now Playing,
+large-target transport + car mode, EN/CS/SK voice commands via
+Web Speech API with typed fallback, podcast captions/transcripts
+with active-cue follow, Okabe–Ito/Tol/monochrome visualizer
+palettes).
 Every `music.*` procedure is an MCP tool. Acceptance verified:
 catalogue search finds Yzomandias with metadata and lyrics.
 

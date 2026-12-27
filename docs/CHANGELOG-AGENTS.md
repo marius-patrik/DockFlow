@@ -2735,3 +2735,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   dialog required markers + `aria-required`, submit disabled only
   while busy, failed submit summarises and focuses the first
   invalid field; unit tests 5/5 + i18n parity green.
+- 2026-12-27: Music slice 24 accessibility & input: Accessibility
+  sidebar section + prefs (announcements, large targets,
+  high-contrast computed-scrim Now Playing, Okabe–Ito/Tol-bright/
+  monochrome visualizer palettes, system/reduced/full motion,
+  captions toggle), roving-tabindex keyboard track lists with
+  typeahead, aria-live track announcements, EN/CS/SK voice
+  commands (Web Speech API + typed fallback, one parser), podcast
+  captions (SSRF-guarded transcript fetch, VTT/SRT/Podcasting-2.0
+  JSON parser, active-cue follow + click-to-seek). Pure
+  `src/lib/music-accessibility.ts`, server
+  `src/server/music-accessibility.ts` (4 procedures, auto-MCP),
+  EN/CS/SK strings, unit tests 12/12, smoke all ok. 9 parity
+  boxes flipped (193 checked / 295 open).

@@ -570,15 +570,15 @@
 
 ## Accessibility & input
 
-- [ ] Full keyboard navigation of lists/player
-- [ ] Screen-reader labels and live region for track changes
-- [ ] Focus ring consistent with shell
-- [ ] Reduced motion honoured (visualizers, transitions)
-- [ ] High-contrast artwork-independent text
-- [ ] Large-target car/touch mode
-- [ ] Voice control commands where platform supports
-- [ ] Captions/transcripts for podcasts and music videos
-- [ ] Colour-blind safe visualizer palettes
+- [x] Full keyboard navigation of lists/player (slice 24: roving-tabindex track rows, arrows/Home/End/PageUp/PageDown, Enter plays, typeahead; transport is native buttons + rebindable shell commands)
+- [x] Screen-reader labels and live region for track changes (slice 24: polite aria-live now-playing announcement, labelled transport/rows, toggleable)
+- [x] Focus ring consistent with shell (slice 24: shell global 2px var(--ring) :focus-visible ring, no music override)
+- [x] Reduced motion honoured (visualizers, transitions) (slice 24: system/reduced/full pref over the shell motion setting, visualizer fps-capped + pulse off)
+- [x] High-contrast artwork-independent text (slice 24: computed scrim over artwork dominant colour to ≥4.5:1, blurred wash dropped)
+- [x] Large-target car/touch mode (slice 18 car mode + slice 24 large-target transport sizing)
+- [x] Voice control commands where platform supports (slice 24: Web Speech API where provided, typed fallback, same EN/CS/SK parser; no wake word)
+- [x] Captions/transcripts for podcasts and music videos (slice 24: feed transcript fetch + VTT/SRT/Podcasting-2.0-JSON parser, active-cue follow + click-to-seek; paste parser for videos; no STT generation)
+- [x] Colour-blind safe visualizer palettes (slice 24: Okabe–Ito, Tol bright, monochrome luminance ramp)
 
 ## Performance & scale
 

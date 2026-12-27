@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bookmark,
+  Captions,
   Check,
   Download,
   Play,
@@ -14,6 +15,7 @@ import {
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from '@/components/ui/toast';
+import { activeCueIndex, parseAccessibilityPrefs } from '@/lib/music-accessibility';
 import { episodeResumeSec } from '@/lib/music-podcast';
 import { useTRPC } from '@/lib/trpc';
 
@@ -65,6 +67,14 @@ export function MusicPodcastView({
   const [search, setSearch] = useState('');
   const [submittedSearch, setSubmittedSearch] = useState('');
   const [bookmarkNote, setBookmarkNote] = useState('');
+  const [captionsFor, setCaptionsFor] = useState<number | null>(null);
+  const captionsEnabled = parseAccessibilityPrefs(
+    localStorage.getItem('dockflow.music.accessibility'),
+  ).captionsEnabled;
+  const captions = useQuery({
+    ...trpc.music.episodeCaptions.queryOptions({ episodeId: captionsFor ?? 0 }),
+    enabled: captionsFor !== null,
+  });
   const opmlRef = useRef<HTMLInputElement | null>(null);
 
   const subscriptions = useQuery(trpc.music.podcastSubscriptions.queryOptions());
@@ -358,6 +368,19 @@ export function MusicPodcastView({
                       </span>
                     ) : null}
                   </span>
+                  {captionsEnabled && episode.transcriptUrl ? (
+                    <button
+                      type="button"
+                      className="rounded-md border px-2 py-1"
+                      aria-label={t('music.a11yCaptionsToggle')}
+                      aria-pressed={captionsFor === episode.id}
+                      onClick={() => setCaptionsFor(captionsFor === episode.id ? null : episode.id)}
+                    >
+                      <Captions
+                        className={`size-4 ${captionsFor === episode.id ? 'text-primary' : 'text-muted-foreground'}`}
+                      />
+                    </button>
+                  ) : null}
                   <button
                     type="button"
                     className="rounded-md border px-2 py-1"
@@ -381,6 +404,56 @@ export function MusicPodcastView({
                 </li>
               ))}
             </ul>
+          )}
+          {captionsFor !== null && (
+            <div className="mt-3 max-h-72 overflow-y-auto rounded-md border p-3" aria-live="off">
+              {captions.isFetching ? (
+                <p className="text-sm text-muted-foreground">{t('music.a11yCaptionsLoading')}</p>
+              ) : captions.isError ? (
+                <p className="text-sm text-muted-foreground">{t('music.a11yCaptionsNone')}</p>
+              ) : (
+                <ol className="flex flex-col gap-1">
+                  {(captions.data?.cues ?? []).map((cue, index) => {
+                    const active =
+                      captionsFor === nowPlayingEpisodeId &&
+                      index === activeCueIndex(captions.data?.cues ?? [], currentPositionSec);
+                    return (
+                      // biome-ignore lint/suspicious/noArrayIndexKey: cue order is the identity; timestamps can repeat
+                      <li key={`${cue.startSec}-${index}`}>
+                        <button
+                          type="button"
+                          aria-current={active || undefined}
+                          className={`w-full rounded px-2 py-1 text-left text-sm ${active ? 'bg-muted font-medium' : 'text-muted-foreground'}`}
+                          onClick={() => {
+                            if (captionsFor === nowPlayingEpisodeId) {
+                              onSeekCurrent(cue.startSec);
+                            } else {
+                              const episode = (episodes.data ?? []).find(
+                                (item) => item.id === captionsFor,
+                              );
+                              if (episode && selected)
+                                onPlayEpisode({
+                                  episodeId: episode.id,
+                                  title: episode.title,
+                                  podcastTitle: selected.title,
+                                  artworkUrl: selected.artworkUrl || null,
+                                  resumeSec: cue.startSec,
+                                });
+                            }
+                          }}
+                        >
+                          <span className="mr-2 text-xs tabular-nums">
+                            {formatClock(cue.startSec)}
+                          </span>
+                          {cue.speaker ? `${cue.speaker}: ` : ''}
+                          {cue.text}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </div>
           )}
         </div>
       )}

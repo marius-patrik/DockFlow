@@ -1,9 +1,10 @@
 import { Disc3, Heart, ListPlus, Pencil, Play, SkipForward, Star, Trash2 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { ctxAttrs } from '@/lib/context-target';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
+import { nextListIndex, typeaheadIndex } from '@/lib/music-accessibility';
 import {
   groupAlbums,
   groupArtists,
@@ -55,11 +56,46 @@ function TrackRows({
 }: Omit<Props, 'section' | 'history'> & { label: string }) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<Set<number>>(new Set());
+  // Slice 24: roving-tabindex keyboard navigation over the play
+  // buttons (arrows/Home/End/PageUp/PageDown + typeahead); the shell
+  // global :focus-visible ring is the focus indication.
+  const [focusIndex, setFocusIndex] = useState(0);
+  const playRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const typeahead = useRef<{ buffer: string; at: number }>({ buffer: '', at: 0 });
+  const focusRow = (index: number) => {
+    setFocusIndex(index);
+    playRefs.current[index]?.focus();
+  };
+  const onListKeyDown = (event: React.KeyboardEvent) => {
+    const target = event.target as HTMLElement;
+    const row = target.closest<HTMLElement>('[data-music-row]');
+    if (!row) return;
+    const current = Number(row.dataset.musicRow ?? focusIndex);
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp'].includes(event.key)) {
+      event.preventDefault();
+      focusRow(nextListIndex(current, event.key, tracks.length));
+      return;
+    }
+    if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      const now = Date.now();
+      typeahead.current = {
+        buffer: now - typeahead.current.at > 800 ? event.key : typeahead.current.buffer + event.key,
+        at: now,
+      };
+      const found = typeaheadIndex(
+        tracks.map((track) => track.title),
+        typeahead.current.buffer,
+        current,
+      );
+      if (found >= 0) focusRow(found);
+    }
+  };
   if (tracks.length === 0) {
     return <p className="text-sm text-muted-foreground">{t('music.libraryEmpty')}</p>;
   }
   return (
-    <div className="flex flex-col gap-1">
+    // biome-ignore lint/a11y/noStaticElementInteractions: key handler delegates from the focusable row buttons (roving tabindex)
+    <div className="flex flex-col gap-1" onKeyDown={onListKeyDown}>
       {selected.size > 0 && (
         <div className="flex items-center gap-2 px-2 py-1 text-xs">
           <span>
@@ -119,7 +155,14 @@ function TrackRows({
           )}
           <button
             type="button"
+            data-music-row={index}
+            ref={(element) => {
+              playRefs.current[index] = element;
+            }}
+            tabIndex={index === Math.min(focusIndex, tracks.length - 1) ? 0 : -1}
+            aria-label={`${t('music.play')}: ${track.title} — ${track.artist}`}
             className="min-w-0 flex-1 text-left"
+            onFocus={() => setFocusIndex(index)}
             onClick={() => onPlayContext(tracks, index, label)}
           >
             <span className="block truncate text-sm font-medium">{track.title}</span>
