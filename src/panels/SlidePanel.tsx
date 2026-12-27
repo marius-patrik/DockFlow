@@ -119,6 +119,12 @@ import {
 } from '@/lib/slide-operations';
 import { shiftListLevels } from '@/lib/slide-paragraph';
 import { createDeckFromTemplate, SLIDE_TEMPLATES } from '@/lib/slide-templates';
+import {
+  paintTransition,
+  transitionPlan,
+  transitionSound,
+  transitionSummary,
+} from '@/lib/slide-transitions';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
@@ -126,14 +132,6 @@ import { useTRPC } from '@/lib/trpc';
 const LOCAL_KEY = 'dockflow-slide-deck';
 const RECOVERY_KEY = 'dockflow-slide-recovery';
 const PASTE_MODE_KEY = 'dockflow-slide-default-paste-mode';
-const TRANSITION_CSS: Record<string, string> = {
-  fade: 'slide-fade',
-  push: 'slide-push',
-  wipe: 'slide-wipe',
-  zoom: 'slide-zoom',
-  dissolve: 'slide-fade',
-  split: 'slide-split',
-};
 
 function loadLocal(): SlideDeck {
   try {
@@ -164,6 +162,11 @@ export function SlidePanel() {
   const [zoomReturn, setZoomReturn] = useState<number | null>(null);
   const [blankScreen, setBlankScreen] = useState<'black' | 'white' | null>(null);
   const [sorter, setSorter] = useState(false);
+  const [transitionPreviewNonce, setTransitionPreviewNonce] = useState(0);
+  const [transitionPainter, setTransitionPainter] = useState<{
+    from: number;
+    locked: boolean;
+  } | null>(null);
   const [selectedSlides, setSelectedSlides] = useState<number[]>([]);
   const [clipboardHistory, setClipboardHistory] = useState<SlideClipboardPayload[]>([]);
   const [clipboardOpen, setClipboardOpen] = useState(false);
@@ -475,6 +478,48 @@ export function SlidePanel() {
     const timer = setTimeout(() => presentAdvance(1), slide.transition.advanceAfterMs);
     return () => clearTimeout(timer);
   }, [presenting, slide, presentAdvance]);
+
+  // Transition sound in present mode (slice 16): built-in synth or
+  // custom file; loop until the next slide's sound replaces it.
+  useEffect(() => {
+    if (!presenting || slide.transition.sound === 'none') return;
+    let audio: HTMLAudioElement | null = null;
+    let ctx: AudioContext | null = null;
+    let osc: OscillatorNode | null = null;
+    if (slide.transition.sound === 'custom' && slide.transition.soundDataUrl) {
+      audio = new Audio(slide.transition.soundDataUrl);
+      audio.loop = slide.transition.soundLoop;
+      void audio.play().catch(() => {});
+    } else {
+      const snd = transitionSound(slide.transition.sound);
+      if (snd && snd.seconds > 0) {
+        ctx = new AudioContext();
+        osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = snd.wave;
+        osc.frequency.setValueAtTime(snd.fromHz, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(
+          Math.max(1, snd.toHz),
+          ctx.currentTime + snd.seconds,
+        );
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + snd.seconds);
+        osc.connect(gain).connect(ctx.destination);
+        osc.loop = slide.transition.soundLoop;
+        osc.start();
+        if (!slide.transition.soundLoop) osc.stop(ctx.currentTime + snd.seconds);
+      }
+    }
+    return () => {
+      audio?.pause();
+      try {
+        osc?.stop();
+      } catch {
+        /* already stopped */
+      }
+      void ctx?.close().catch(() => {});
+    };
+  }, [presenting, slide]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1378,10 +1423,18 @@ export function SlidePanel() {
               .filter(Boolean)
               .join(', ') || undefined,
           backgroundSize: interactive && showGrid ? `${scale / 2}px ${scale / 2}px` : undefined,
-          animation:
-            presenting && target.transition.kind !== 'none'
-              ? `${TRANSITION_CSS[target.transition.kind]} ${target.transition.durationMs}ms ease both`
-              : undefined,
+          animation: (() => {
+            const plan = transitionPlan(target.transition, {
+              reducedMotion:
+                deck.transitionReducedMotion ||
+                (typeof window !== 'undefined' &&
+                  window.matchMedia('(prefers-reduced-motion: reduce)').matches),
+            });
+            const active = presenting || (interactive && transitionPreviewNonce > 0);
+            return active && plan.animation
+              ? `${plan.animation} ${plan.durationMs}ms ease both`
+              : undefined;
+          })(),
         }}
         onPointerDown={
           interactive
@@ -1392,7 +1445,7 @@ export function SlidePanel() {
             : undefined
         }
       >
-        <style>{`@keyframes slide-fade{from{opacity:0}to{opacity:1}}@keyframes slide-push{from{transform:translateX(6%);opacity:.4}to{transform:none;opacity:1}}@keyframes slide-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes slide-zoom{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}@keyframes slide-split{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0 0 0 0)}}`}</style>
+        <style>{transitionPlan(target.transition).keyframes}</style>
         {visibleSlideShapes(target).map((rawShape) => {
           const shape =
             interactive && draw.replayAtMs !== null && isInk(rawShape)
@@ -1654,6 +1707,12 @@ export function SlidePanel() {
       className={`rounded-md border p-1 text-left ${i === slideIndex || selectedSlides.includes(i) ? 'border-[var(--ring)]' : ''} ${selectedSlides.includes(i) ? 'bg-accent/60' : ''} ${s.hidden ? 'opacity-50' : ''}`}
       onClick={(e) => {
         setSelectedId(null);
+        if (transitionPainter && i !== transitionPainter.from) {
+          mutate(paintTransition(deck, transitionPainter.from, i));
+          if (!transitionPainter.locked) setTransitionPainter(null);
+          setSlideIndex(i);
+          return;
+        }
         if (e.shiftKey) {
           const from = Math.min(slideIndex, i);
           const to = Math.max(slideIndex, i);
@@ -1722,6 +1781,9 @@ export function SlidePanel() {
       <span className="flex items-center gap-1 text-xs text-muted-foreground">
         {i + 1}
         {s.transition.kind !== 'none' && <Star className="h-3 w-3" aria-label="Has transition" />}
+        {sorter && s.transition.kind !== 'none' && (
+          <span className="truncate">{transitionSummary(s.transition)}</span>
+        )}
         {s.hidden && <EyeOff className="h-3 w-3" aria-label="Hidden slide" />}
       </span>
     </button>
@@ -1924,7 +1986,11 @@ export function SlidePanel() {
           </div>
         ) : (
           <>
-            <div className="mx-auto w-full" style={{ maxWidth: `${zoom * 100}%` }}>
+            <div
+              key={transitionPreviewNonce}
+              className="mx-auto w-full"
+              style={{ maxWidth: `${zoom * 100}%` }}
+            >
               {renderSlide(slide, slideIndex, true)}
             </div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
@@ -1964,12 +2030,11 @@ export function SlidePanel() {
         onSlide={(patch) => mutateSlide((s) => ({ ...s, ...patch }))}
         onShape={mutateShape}
         onApplyLayout={(layout) => mutateSlide((s) => applyLayoutToSlide(s, layout, deck))}
-        onTransitionToAll={() =>
-          mutate({
-            ...deck,
-            slides: deck.slides.map((s) => ({ ...s, transition: slide.transition })),
-          })
+        onTransitionPreview={() => setTransitionPreviewNonce((n) => n + 1)}
+        onArmTransitionPainter={(locked) =>
+          setTransitionPainter((prev) => (prev && !locked ? null : { from: slideIndex, locked }))
         }
+        transitionPainterArmed={transitionPainter !== null}
         onArrange={(mode: ArrangeMode) => {
           if (selected)
             mutateSlide((s) => ({ ...s, shapes: arrangeShape(s.shapes, selected.id, mode) }));

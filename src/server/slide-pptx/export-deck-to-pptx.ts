@@ -588,7 +588,15 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
       return next;
     });
     const injection = transitionXml(slide.transition) + timingXml(slide, spids);
-    if (injection) xml = xml.replace('</p:sld>', `${injection}</p:sld>`);
+    if (injection) {
+      if (injection.includes('mc:AlternateContent') && !xml.includes('xmlns:mc=')) {
+        xml = xml.replace(
+          /<p:sld([^>]*)>/,
+          '<p:sld$1 xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">',
+        );
+      }
+      xml = xml.replace('</p:sld>', `${injection}</p:sld>`);
+    }
     zip.file(path, xml);
   }
   return zip.generateAsync({ type: 'nodebuffer' });

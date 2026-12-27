@@ -128,6 +128,7 @@ import {
   slideSchema,
   slideShapeSchema,
   slideThemeSchema,
+  slideTransitionSchema,
 } from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
 import {
@@ -138,6 +139,18 @@ import {
   shiftListLevels,
 } from '../lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '../lib/slide-templates';
+import {
+  applyTransition,
+  applyTransitionToAll,
+  applyTransitionToSection,
+  morphPairing,
+  normalizeTransition,
+  paintTransition,
+  removeTransition,
+  transitionPlan,
+  transitionSummary,
+  transitionsCatalogue,
+} from '../lib/slide-transitions';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { fetchUpstream } from './fetch-upstream';
@@ -1339,6 +1352,47 @@ export const presentationsRouter = t.router({
         if (xml?.includes('clrScheme')) return { theme: parseThemeXml(xml, input.name) };
       }
       throw new TRPCError({ code: 'BAD_REQUEST', message: 'No theme found in file' });
+    }),
+  /** Transitions catalogue (slice 16): subtle + exciting kinds, sounds. */
+  transitionsCatalogue: protectedProcedure
+    .input(z.object({}).default({}))
+    .query(() => transitionsCatalogue()),
+  /** Transition operation (slice 16): apply/remove/paint/all/section/plan. */
+  transitionOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum(['apply', 'remove', 'paint', 'applyAll', 'applySection', 'plan', 'pairing'])
+          .default('plan'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        toIndex: z.number().int().min(0).max(500).default(0),
+        transition: slideTransitionSchema.optional(),
+        reducedMotion: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => {
+      const deck = input.deck;
+      const current =
+        input.transition ??
+        deck.slides[input.slideIndex]?.transition ??
+        slideTransitionSchema.parse({});
+      let next = deck;
+      if (input.op === 'apply') next = applyTransition(deck, input.slideIndex, current);
+      else if (input.op === 'remove') next = removeTransition(deck, input.slideIndex);
+      else if (input.op === 'paint') next = paintTransition(deck, input.slideIndex, input.toIndex);
+      else if (input.op === 'applyAll') next = applyTransitionToAll(deck, current);
+      else if (input.op === 'applySection')
+        next = applyTransitionToSection(deck, input.slideIndex, current);
+      return {
+        deck: next,
+        transition: normalizeTransition(current),
+        plan: transitionPlan(current, {
+          reducedMotion: input.reducedMotion || deck.transitionReducedMotion,
+        }),
+        summary: transitionSummary(current),
+        pairing: morphPairing(next),
+      };
     }),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))

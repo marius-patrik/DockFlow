@@ -20,6 +20,17 @@ import {
   setCommentResolved,
 } from '../src/lib/slide-comments-text';
 import {
+  applyDesignIdea,
+  backgroundCss,
+  backgroundStyleFill,
+  DESIGN_THEMES,
+  designIdeas,
+  parseThemeXml,
+  resizeDeck,
+  themeColors,
+  themeToXml,
+} from '../src/lib/slide-design';
+import {
   alignShapes,
   distributeShapes,
   groupShapes,
@@ -81,17 +92,6 @@ import {
   mediaInventory,
   parseWebVtt,
 } from '../src/lib/slide-media';
-import {
-  applyDesignIdea,
-  backgroundCss,
-  backgroundStyleFill,
-  DESIGN_THEMES,
-  designIdeas,
-  parseThemeXml,
-  resizeDeck,
-  themeColors,
-  themeToXml,
-} from '../src/lib/slide-design';
 import { blankDeck, makeSlideShape, slideDeckSchema } from '../src/lib/slide-model';
 import {
   alignShapeToSlide,
@@ -106,6 +106,14 @@ import {
 } from '../src/lib/slide-operations';
 import { formatListNumber, paragraphLines } from '../src/lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '../src/lib/slide-templates';
+import {
+  applyTransition,
+  blankTransition,
+  morphPairing,
+  paintTransition,
+  transitionPlan,
+  transitionsCatalogue,
+} from '../src/lib/slide-transitions';
 import { exportDeckToPdf } from '../src/server/slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../src/server/slide-pptx';
 
@@ -731,14 +739,66 @@ assert(mediaXml?.includes('Clip') ?? false, 'pptx media shape exported');
 const designTheme = DESIGN_THEMES[1];
 assert(themeColors(parseThemeXml(themeToXml(designTheme))).length === 12, 'theme xml round-trip');
 const resized = resizeDeck(pitch as never, 10, 7.5, 'fit');
-assert(resized.widthIn === 10 && resized.slides[0].shapes[0].w < pitch.slides[0].shapes[0].w, 'resize fit scales');
 assert(
-  (backgroundCss(backgroundStyleFill(pitch.theme as never, 'accent-gradient')).backgroundImage ?? '').includes('linear-gradient'),
+  resized.widthIn === 10 && resized.slides[0].shapes[0].w < pitch.slides[0].shapes[0].w,
+  'resize fit scales',
+);
+assert(
+  (
+    backgroundCss(backgroundStyleFill(pitch.theme as never, 'accent-gradient')).backgroundImage ??
+    ''
+  ).includes('linear-gradient'),
   'gradient background css',
 );
 const idea = designIdeas(pitch as never, 0).find((i) => i.kind === 'theme');
 assert(idea !== undefined, 'design idea offered');
-assert(applyDesignIdea(pitch as never, 0, idea).theme.name === idea.themeName, 'design idea applies');
+assert(
+  applyDesignIdea(pitch as never, 0, idea).theme.name === idea.themeName,
+  'design idea applies',
+);
+
+// --- Slice 16: Transitions --------------------------------------------------
+const trCatalogue = transitionsCatalogue();
+assert(
+  trCatalogue.subtle.length === 12 && trCatalogue.exciting.length === 24,
+  'transition catalogue',
+);
+assert(
+  transitionPlan({ ...blankTransition(), kind: 'cube', durationMs: 2000 }, { reducedMotion: true })
+    .degraded,
+  'reduced motion degrades cube',
+);
+let trDeck = applyTransition(pitch as never, 0, {
+  ...blankTransition(),
+  kind: 'morph',
+  durationMs: 1500,
+  sound: 'whoosh',
+  soundLoop: true,
+});
+trDeck = paintTransition(trDeck as never, 0, 1);
+assert(trDeck.slides[1].transition.kind === 'morph', 'transition painter copies');
+assert(morphPairing(trDeck as never).length === 2, 'morph pairing reported');
+const trBytes = await exportDeckToPptx(trDeck as never);
+const trZip = await JSZip.loadAsync(trBytes);
+const trXml = await trZip.file('ppt/slides/slide1.xml')?.async('string');
+assert(trXml?.includes('p14:morph') ?? false, 'pptx morph extension exported');
+assert(trXml?.includes('xmlns:mc=') ?? false, 'pptx mc namespace declared');
+assert(trXml?.includes('name="whoosh"') ?? false, 'pptx transition sound exported');
+const trBack = await importPptxToDeck(trBytes);
+assert(trBack.slides[0].transition.kind === 'morph', 'pptx morph round-trip');
+assert(trBack.slides[0].transition.sound === 'whoosh', 'pptx sound round-trip');
+const wipeDeck = applyTransition(pitch as never, 0, {
+  ...blankTransition(),
+  kind: 'wipe',
+  direction: 'bottomRight',
+  durationMs: 800,
+});
+const wipeBack = await importPptxToDeck(await exportDeckToPptx(wipeDeck as never));
+assert(
+  wipeBack.slides[0].transition.kind === 'wipe' &&
+    wipeBack.slides[0].transition.direction === 'bottomRight',
+  'pptx wipe direction round-trip',
+);
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,

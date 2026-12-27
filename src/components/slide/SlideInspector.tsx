@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SlideCommentsTextSection } from '@/components/slide/SlideCommentsTextSection';
+import { SlideDesignSection } from '@/components/slide/SlideDesignSection';
 import { SlideDrawingSection } from '@/components/slide/SlideDrawingSection';
 import { type DrawState, SlideDrawSection } from '@/components/slide/SlideDrawSection';
 import {
@@ -14,6 +15,7 @@ import { SlideIllustrationsSection } from '@/components/slide/SlideIllustrations
 import { type DrawTableState, SlideInsertSection } from '@/components/slide/SlideInsertSection';
 import { SlideMediaSection } from '@/components/slide/SlideMediaSection';
 import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
+import { SlideTransitionsSection } from '@/components/slide/SlideTransitionsSection';
 import type { SlideTextMatch } from '@/lib/slide-editing';
 import { CHART_TYPES } from '@/lib/slide-illustrations';
 import { SLIDE_LAYOUTS } from '@/lib/slide-layouts';
@@ -91,7 +93,9 @@ export interface SlideInspectorProps {
   onSlide: (patch: Partial<Slide>) => void;
   onShape: (id: string, patch: Partial<SlideShape>) => void;
   onApplyLayout: (layout: SlideLayout) => void;
-  onTransitionToAll: () => void;
+  onTransitionPreview: () => void;
+  onArmTransitionPainter: (locked: boolean) => void;
+  transitionPainterArmed: boolean;
   onArrange: (mode: ArrangeMode) => void;
   onAlign: (mode: AlignMode) => void;
   selectedIds: string[];
@@ -192,6 +196,19 @@ export function SlideInspector(props: SlideInspectorProps) {
         onSlide={props.onSlide}
         onShape={props.onShape}
       />
+      <SlideTransitionsSection
+        deck={deck}
+        slide={slide}
+        slideIndex={Math.max(
+          0,
+          deck.slides.findIndex((s) => s.id === slide.id),
+        )}
+        onReplaceDeck={props.onReplaceDeck}
+        onSlide={props.onSlide}
+        onPreview={props.onTransitionPreview}
+        onArmPainter={props.onArmTransitionPainter}
+        painterArmed={props.transitionPainterArmed}
+      />
       <SlideDrawSection
         slide={slide}
         selected={selected}
@@ -236,64 +253,6 @@ export function SlideInspector(props: SlideInspectorProps) {
           checked={slide.hidden}
           onChange={(v) => props.onSlide({ hidden: v })}
         />
-        <Field label="Transition">
-          <select
-            className={inputClass}
-            value={slide.transition.kind}
-            onChange={(e) =>
-              props.onSlide({
-                transition: {
-                  ...slide.transition,
-                  kind: e.target.value as Slide['transition']['kind'],
-                },
-              })
-            }
-          >
-            {['none', 'fade', 'push', 'wipe', 'zoom', 'dissolve', 'split'].map((kind) => (
-              <option key={kind} value={kind}>
-                {kind[0].toUpperCase() + kind.slice(1)}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Num
-          label="Transition duration"
-          step={0.1}
-          min={0}
-          unit="s"
-          value={slide.transition.durationMs / 1000}
-          onChange={(v) =>
-            props.onSlide({
-              transition: { ...slide.transition, durationMs: v * 1000 },
-            })
-          }
-        />
-        <Num
-          label="Advance after (0 = manual)"
-          step={0.5}
-          min={0}
-          unit="s"
-          value={slide.transition.advanceAfterMs / 1000}
-          onChange={(v) =>
-            props.onSlide({
-              transition: { ...slide.transition, advanceAfterMs: v * 1000 },
-            })
-          }
-        />
-        <Check
-          label="Advance on click"
-          checked={slide.transition.advanceOnClick}
-          onChange={(v) =>
-            props.onSlide({ transition: { ...slide.transition, advanceOnClick: v } })
-          }
-        />
-        <button
-          type="button"
-          className="rounded-md border px-2 py-1"
-          onClick={props.onTransitionToAll}
-        >
-          Apply transition to all
-        </button>
       </section>
 
       <section className="flex flex-col gap-2 border-t pt-3">
