@@ -130,7 +130,12 @@ function parseTimedText(text: string): TranscriptCue[] {
       body = speakerMatch[2] ?? body;
     }
     if (!body) continue;
-    cues.push({ startSec, endSec: parseTimestamp(endRaw ?? ''), speaker, text: body.slice(0, 2000) });
+    cues.push({
+      startSec,
+      endSec: parseTimestamp(endRaw ?? ''),
+      speaker,
+      text: body.slice(0, 2000),
+    });
   }
   return cues;
 }
@@ -161,7 +166,10 @@ function parseTranscriptJson(text: string): TranscriptCue[] | null {
 }
 
 /** SRT / WebVTT / Podcasting 2.0 JSON transcript, auto-detected. */
-export function parseTranscript(text: string): { format: 'srt' | 'vtt' | 'json' | 'unknown'; cues: TranscriptCue[] } {
+export function parseTranscript(text: string): {
+  format: 'srt' | 'vtt' | 'json' | 'unknown';
+  cues: TranscriptCue[];
+} {
   const trimmed = text.trim();
   if (trimmed.startsWith('{')) {
     const cues = parseTranscriptJson(trimmed);
@@ -173,10 +181,7 @@ export function parseTranscript(text: string): { format: 'srt' | 'vtt' | 'json' 
 }
 
 export function foldForSearch(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 export interface TranscriptHit {
@@ -187,7 +192,11 @@ export interface TranscriptHit {
 }
 
 /** Diacritics-folded transcript search; hits carry the seek target. */
-export function searchTranscript(cues: TranscriptCue[], query: string, limit = 50): TranscriptHit[] {
+export function searchTranscript(
+  cues: TranscriptCue[],
+  query: string,
+  limit = 50,
+): TranscriptHit[] {
   const needle = foldForSearch(query.trim());
   if (!needle) return [];
   const hits: TranscriptHit[] = [];
@@ -243,16 +252,22 @@ export function retentionPlan(
     .sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? ''));
   return downloaded.map((episode, index) => {
     const base = { id: episode.id, title: episode.title };
-    if (index < keepLatest) return { ...base, action: 'keep' as const, reason: `within latest ${keepLatest}` };
+    if (index < keepLatest)
+      return { ...base, action: 'keep' as const, reason: `within latest ${keepLatest}` };
     if (!episode.played && rules.keepUnplayed !== false)
       return { ...base, action: 'keep' as const, reason: 'unplayed' };
     if (episode.bookmarked && rules.keepBookmarked !== false)
       return { ...base, action: 'keep' as const, reason: 'bookmarked' };
     const published = episode.publishedAt ? Date.parse(episode.publishedAt) : Number.NaN;
     const ageDays = Number.isFinite(published) ? (now.getTime() - published) / 86_400_000 : 0;
-    if (ageDays <= keepDays) return { ...base, action: 'keep' as const, reason: `within ${keepDays} days` };
+    if (ageDays <= keepDays)
+      return { ...base, action: 'keep' as const, reason: `within ${keepDays} days` };
     if (!episode.played) return { ...base, action: 'keep' as const, reason: 'unplayed' };
-    return { ...base, action: 'delete' as const, reason: `played, ${Math.floor(ageDays)}d old, beyond latest ${keepLatest}` };
+    return {
+      ...base,
+      action: 'delete' as const,
+      reason: `played, ${Math.floor(ageDays)}d old, beyond latest ${keepLatest}`,
+    };
   });
 }
 
