@@ -289,8 +289,14 @@ parameter values. Every row must be a Dockflow parameter:
   (`--sash-line-width` painted line, `--sash-hit-extent` grab area,
   `--sash-color`/`--sash-hover-color` feeding Dockview's sash vars)
 - [ ] Window edge resize zone + snap distance (Tauri shell)
-- [ ] Zoom level setting scaling all geometry (VS Code
-  `window.zoomLevel` equivalent)
+- [x] Zoom level setting scaling all geometry (VS Code
+  `window.zoomLevel` equivalent): general theme-managed
+  `appearance.uiScale` 50–200% slider, CSS `zoom` on the root
+  scales px + rem independent of browser zoom, step ladder
+  50/67/75/80/90/100/110/125/150/175/200 on
+  `view.zoom-in/out/reset` (`mod+alt+=/-/0`); resolver clamp and
+  slider bounds pinned equal by unit test;
+  `docs/plans/styling-zoom-level.md`)
 - [ ] Per-region density override (compact sidebar, comfortable
   content)
 
