@@ -13,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -61,6 +62,37 @@ export function RunIcon({
   return <PlayCircle className="size-4 text-muted-foreground" />;
 }
 
+const STATUS_KEYS: Record<string, string> = {
+  active: 'stateActive',
+  deleted: 'stateDeleted',
+  disabled_fork: 'stateDisabledFork',
+  disabled_inactivity: 'stateDisabledInactivity',
+  disabled_manually: 'stateDisabledManually',
+  success: 'statusSuccess',
+  failure: 'statusFailure',
+  cancelled: 'statusCancelled',
+  skipped: 'statusSkipped',
+  timed_out: 'statusTimedOut',
+  action_required: 'statusActionRequired',
+  neutral: 'statusNeutral',
+  stale: 'statusStale',
+  startup_failure: 'statusStartupFailure',
+  queued: 'statusQueued',
+  in_progress: 'statusInProgress',
+  completed: 'statusCompleted',
+  waiting: 'statusWaiting',
+  requested: 'statusRequested',
+  pending: 'statusPending',
+  online: 'statusOnline',
+  offline: 'statusOffline',
+};
+
+/** Localised GitHub state/conclusion/status label; unknown values pass through. */
+export function actionsStatusLabel(t: (key: string) => string, value: string): string {
+  const key = STATUS_KEYS[value];
+  return key ? t(`repository.actions.${key}`) : value;
+}
+
 function Loading() {
   return (
     <div className="grid gap-2 p-3">
@@ -79,6 +111,7 @@ export function ActionsTab({
   fullName: string;
   defaultBranch: string;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const { owner, repo } = splitRepo(fullName);
@@ -110,36 +143,48 @@ export function ActionsTab({
     enabled: showRunners,
   });
 
-  const done = (title: string) => ({
+  const done = (successKey: string, failureKey: string) => ({
     onSuccess: () => {
-      toast.add({ title });
+      toast.add({ title: t(`repository.actions.${successKey}`) });
       invalidate();
     },
-    onError: githubErrorToast(`${title.replace(/d$/, '')} failed`),
+    onError: githubErrorToast(t(`repository.actions.${failureKey}`)),
   });
   const setWorkflowState = useMutation(
-    trpc.integrations.githubSetWorkflowState.mutationOptions(done('Workflow updated')),
+    trpc.integrations.githubSetWorkflowState.mutationOptions(
+      done('workflowUpdated', 'workflowUpdateFailed'),
+    ),
   );
   const rerun = useMutation(
-    trpc.integrations.githubRerunWorkflowRun.mutationOptions(done('Re-run requested')),
+    trpc.integrations.githubRerunWorkflowRun.mutationOptions(
+      done('rerunRequested', 'rerunRequestFailed'),
+    ),
   );
   const cancel = useMutation(
-    trpc.integrations.githubCancelWorkflowRun.mutationOptions(done('Cancel requested')),
+    trpc.integrations.githubCancelWorkflowRun.mutationOptions(
+      done('cancelRequested', 'cancelRequestFailed'),
+    ),
   );
   const deleteRun = useMutation(
-    trpc.integrations.githubDeleteWorkflowRun.mutationOptions(done('Run deleted')),
+    trpc.integrations.githubDeleteWorkflowRun.mutationOptions(
+      done('runDeleted', 'runDeleteFailed'),
+    ),
   );
   const downloadArtifact = useMutation(
     trpc.integrations.githubDownloadArtifact.mutationOptions({
       onSuccess: (data) => saveBase64Download(data.filename, data.dataBase64),
-      onError: githubErrorToast('Could not download artifact'),
+      onError: githubErrorToast(t('repository.actions.couldNotDownloadArtifact')),
     }),
   );
   const deleteArtifact = useMutation(
-    trpc.integrations.githubDeleteArtifact.mutationOptions(done('Artifact deleted')),
+    trpc.integrations.githubDeleteArtifact.mutationOptions(
+      done('artifactDeleted', 'artifactDeleteFailed'),
+    ),
   );
   const deleteCache = useMutation(
-    trpc.integrations.githubDeleteActionsCache.mutationOptions(done('Cache deleted')),
+    trpc.integrations.githubDeleteActionsCache.mutationOptions(
+      done('cacheDeleted', 'cacheDeleteFailed'),
+    ),
   );
 
   return (
@@ -147,14 +192,19 @@ export function ActionsTab({
       <div className="grid gap-3 p-2">
         <section className="grid gap-0.5">
           <h3 className="px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            Workflows
+            {t('repository.actions.workflows')}
           </h3>
           {workflows.isPending ? (
             <Loading />
           ) : workflows.isError ? (
-            <PanelError title="Could not load workflows" error={workflows.error} />
+            <PanelError
+              title={t('repository.actions.couldNotLoadWorkflows')}
+              error={workflows.error}
+            />
           ) : workflows.data.items.length === 0 ? (
-            <p className="px-2 py-1 text-sm text-muted-foreground">No workflows.</p>
+            <p className="px-2 py-1 text-sm text-muted-foreground">
+              {t('repository.actions.noWorkflows')}
+            </p>
           ) : (
             workflows.data.items.map((workflow) => (
               <div
@@ -164,18 +214,21 @@ export function ActionsTab({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-medium">{workflow.name}</span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    {workflow.path} · updated {relativeTime(workflow.updatedAt)}
+                    {t('repository.actions.updated', {
+                      path: workflow.path,
+                      time: relativeTime(workflow.updatedAt),
+                    })}
                   </span>
                 </span>
                 <Badge variant={workflow.state === 'active' ? 'outline' : 'secondary'}>
-                  {workflow.state}
+                  {actionsStatusLabel(t, workflow.state)}
                 </Badge>
                 <Button
                   size="sm"
                   variant="ghost"
                   onClick={() => setWorkflowDraft({ path: workflow.path, yaml: '', isNew: false })}
                 >
-                  View / edit
+                  {t('repository.actions.viewEdit')}
                 </Button>
                 <Button
                   size="sm"
@@ -183,7 +236,7 @@ export function ActionsTab({
                   disabled={workflow.state !== 'active'}
                   onClick={() => setDispatchPath(workflow.path)}
                 >
-                  <Play className="size-3.5" /> Run workflow
+                  <Play className="size-3.5" /> {t('repository.actions.runWorkflow')}
                 </Button>
                 <Button
                   size="sm"
@@ -197,7 +250,9 @@ export function ActionsTab({
                     })
                   }
                 >
-                  {workflow.state === 'active' ? 'Disable' : 'Enable'}
+                  {workflow.state === 'active'
+                    ? t('repository.actions.disable')
+                    : t('repository.actions.enable')}
                 </Button>
               </div>
             ))
@@ -206,14 +261,16 @@ export function ActionsTab({
 
         <section className="grid gap-0.5">
           <h3 className="px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-            Workflow runs
+            {t('repository.actions.workflowRuns')}
           </h3>
           {runs.isPending ? (
             <Loading />
           ) : runs.isError ? (
-            <PanelError title="Could not load workflow runs" error={runs.error} />
+            <PanelError title={t('repository.actions.couldNotLoadRuns')} error={runs.error} />
           ) : runs.data.items.length === 0 ? (
-            <p className="px-2 py-1 text-sm text-muted-foreground">No workflow runs.</p>
+            <p className="px-2 py-1 text-sm text-muted-foreground">
+              {t('repository.actions.noRuns')}
+            </p>
           ) : (
             runs.data.items.map((item) => (
               <div key={item.id} className="min-w-0">
@@ -235,7 +292,9 @@ export function ActionsTab({
                         <UserChip user={item.actor} /> · {relativeTime(item.createdAt)}
                       </span>
                     </span>
-                    <Badge variant="outline">{item.conclusion ?? item.status}</Badge>
+                    <Badge variant="outline">
+                      {actionsStatusLabel(t, item.conclusion ?? item.status)}
+                    </Badge>
                     <ChevronDown
                       className={`size-4 shrink-0 text-muted-foreground transition-transform ${runId === item.id ? 'rotate-180' : ''}`}
                     />
@@ -248,7 +307,7 @@ export function ActionsTab({
                         disabled={cancel.isPending}
                         onClick={() => cancel.mutate({ ...base, runId: item.id })}
                       >
-                        <Ban className="size-3.5" /> Cancel
+                        <Ban className="size-3.5" /> {t('repository.actions.cancel')}
                       </Button>
                     ) : (
                       <>
@@ -260,7 +319,7 @@ export function ActionsTab({
                             rerun.mutate({ ...base, runId: item.id, failedOnly: false })
                           }
                         >
-                          <RotateCcw className="size-3.5" /> Re-run
+                          <RotateCcw className="size-3.5" /> {t('repository.actions.rerun')}
                         </Button>
                         {item.conclusion === 'failure' ? (
                           <Button
@@ -271,7 +330,7 @@ export function ActionsTab({
                               rerun.mutate({ ...base, runId: item.id, failedOnly: true })
                             }
                           >
-                            Re-run failed
+                            {t('repository.actions.rerunFailedJobs')}
                           </Button>
                         ) : null}
                       </>
@@ -279,7 +338,7 @@ export function ActionsTab({
                     <Button
                       size="sm"
                       variant="ghost"
-                      aria-label={`Delete run ${item.runNumber}`}
+                      aria-label={t('repository.actions.deleteRun', { number: item.runNumber })}
                       disabled={deleteRun.isPending}
                       onClick={() => {
                         if (runId === item.id) setRunId(null);
@@ -295,7 +354,10 @@ export function ActionsTab({
                     {run.isPending ? (
                       <Skeleton className="h-10 w-full" />
                     ) : run.isError ? (
-                      <PanelError title="Could not load run" error={run.error} />
+                      <PanelError
+                        title={t('repository.actions.couldNotLoadRun')}
+                        error={run.error}
+                      />
                     ) : (
                       run.data.jobs.map((job) => (
                         <JobDetail key={job.id} fullName={fullName} job={job} />
@@ -303,13 +365,20 @@ export function ActionsTab({
                     )}
                     <PendingDeployments fullName={fullName} runId={item.id} />
                     <div className="grid gap-1 py-1">
-                      <h4 className="text-xs font-semibold text-muted-foreground">Artifacts</h4>
+                      <h4 className="text-xs font-semibold text-muted-foreground">
+                        {t('repository.actions.artifacts')}
+                      </h4>
                       {artifacts.isPending ? (
                         <Skeleton className="h-6 w-1/2" />
                       ) : artifacts.isError ? (
-                        <PanelError title="Could not load artifacts" error={artifacts.error} />
+                        <PanelError
+                          title={t('repository.actions.couldNotLoadArtifacts')}
+                          error={artifacts.error}
+                        />
                       ) : artifacts.data.items.length === 0 ? (
-                        <p className="text-xs text-muted-foreground">No artifacts.</p>
+                        <p className="text-xs text-muted-foreground">
+                          {t('repository.actions.noArtifacts')}
+                        </p>
                       ) : (
                         artifacts.data.items.map((artifact) => (
                           <div
@@ -320,7 +389,7 @@ export function ActionsTab({
                               {artifact.name}
                               <span className="ml-2 text-xs text-muted-foreground">
                                 {formatBytes(artifact.size)}
-                                {artifact.expired ? ' · expired' : ''}
+                                {artifact.expired ? ` · ${t('repository.actions.expired')}` : ''}
                               </span>
                             </span>
                             <Button
@@ -335,12 +404,14 @@ export function ActionsTab({
                                 })
                               }
                             >
-                              <Download className="size-3.5" /> Download
+                              <Download className="size-3.5" /> {t('repository.actions.download')}
                             </Button>
                             <Button
                               size="sm"
                               variant="ghost"
-                              aria-label={`Delete artifact ${artifact.name}`}
+                              aria-label={t('repository.actions.deleteArtifact', {
+                                name: artifact.name,
+                              })}
                               disabled={deleteArtifact.isPending}
                               onClick={() =>
                                 deleteArtifact.mutate({ ...base, artifactId: artifact.id })
@@ -365,7 +436,7 @@ export function ActionsTab({
             className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             onClick={() => setShowStarters(!showStarters)}
           >
-            New workflow
+            {t('repository.actions.newWorkflow')}
             <ChevronDown
               className={`size-3.5 transition-transform ${showStarters ? 'rotate-180' : ''}`}
             />
@@ -379,7 +450,7 @@ export function ActionsTab({
             className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             onClick={() => setShowUsage(!showUsage)}
           >
-            Usage / billing minutes
+            {t('repository.actions.usageBilling')}
             <ChevronDown
               className={`size-3.5 transition-transform ${showUsage ? 'rotate-180' : ''}`}
             />
@@ -393,7 +464,7 @@ export function ActionsTab({
             className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             onClick={() => setShowCaches(!showCaches)}
           >
-            Caches
+            {t('repository.actions.caches')}
             <ChevronDown
               className={`size-3.5 transition-transform ${showCaches ? 'rotate-180' : ''}`}
             />
@@ -402,17 +473,21 @@ export function ActionsTab({
             caches.isPending ? (
               <Loading />
             ) : caches.isError ? (
-              <PanelError title="Could not load caches" error={caches.error} />
+              <PanelError title={t('repository.actions.couldNotLoadCaches')} error={caches.error} />
             ) : (
               <>
                 <p className="px-2 text-xs text-muted-foreground">
-                  {caches.data.usageCount ?? caches.data.total} active caches
+                  {t('repository.actions.activeCaches', {
+                    count: caches.data.usageCount ?? caches.data.total,
+                  })}
                   {caches.data.usageBytes !== null
-                    ? ` · ${formatBytes(caches.data.usageBytes)} used`
+                    ? ` · ${t('repository.actions.cacheUsed', { size: formatBytes(caches.data.usageBytes) })}`
                     : ''}
                 </p>
                 {caches.data.items.length === 0 ? (
-                  <p className="px-2 py-1 text-sm text-muted-foreground">No caches.</p>
+                  <p className="px-2 py-1 text-sm text-muted-foreground">
+                    {t('repository.actions.noCaches')}
+                  </p>
                 ) : (
                   caches.data.items.map((cache) => (
                     <div
@@ -422,14 +497,17 @@ export function ActionsTab({
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-mono text-xs">{cache.key}</span>
                         <span className="block text-xs text-muted-foreground">
-                          {cache.ref} · {formatBytes(cache.size ?? 0)} · accessed{' '}
-                          {relativeTime(cache.lastAccessedAt)}
+                          {t('repository.actions.cacheAccessed', {
+                            ref: cache.ref,
+                            size: formatBytes(cache.size ?? 0),
+                            time: relativeTime(cache.lastAccessedAt),
+                          })}
                         </span>
                       </span>
                       <Button
                         size="sm"
                         variant="ghost"
-                        aria-label={`Delete cache ${cache.key}`}
+                        aria-label={t('repository.actions.deleteCache', { key: cache.key })}
                         disabled={deleteCache.isPending || cache.id === undefined}
                         onClick={() => {
                           if (cache.id !== undefined) {
@@ -453,7 +531,7 @@ export function ActionsTab({
             className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             onClick={() => setShowRunners(!showRunners)}
           >
-            Self-hosted runners
+            {t('repository.actions.selfHostedRunners')}
             <ChevronDown
               className={`size-3.5 transition-transform ${showRunners ? 'rotate-180' : ''}`}
             />
@@ -462,9 +540,14 @@ export function ActionsTab({
             runners.isPending ? (
               <Loading />
             ) : runners.isError ? (
-              <PanelError title="Could not load runners" error={runners.error} />
+              <PanelError
+                title={t('repository.actions.couldNotLoadRunners')}
+                error={runners.error}
+              />
             ) : runners.data.items.length === 0 ? (
-              <p className="px-2 py-1 text-sm text-muted-foreground">No self-hosted runners.</p>
+              <p className="px-2 py-1 text-sm text-muted-foreground">
+                {t('repository.actions.noRunners')}
+              </p>
             ) : (
               runners.data.items.map((runner) => (
                 <div
@@ -479,7 +562,9 @@ export function ActionsTab({
                     </Badge>
                   ))}
                   <Badge variant={runner.status === 'online' ? 'outline' : 'secondary'}>
-                    {runner.busy ? 'busy' : runner.status}
+                    {runner.busy
+                      ? t('repository.actions.busy')
+                      : actionsStatusLabel(t, runner.status)}
                   </Badge>
                 </div>
               ))
@@ -514,6 +599,7 @@ interface JobShape {
 
 /** Pending deployment approvals for the expanded run (slice 7, §7). */
 function PendingDeployments({ fullName, runId }: { fullName: string; runId: number }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -523,23 +609,25 @@ function PendingDeployments({ fullName, runId }: { fullName: string; runId: numb
   const review = useMutation(
     trpc.integrations.githubReviewPendingDeployments.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Deployment review submitted' });
+        toast.add({ title: t('repository.actions.deploymentReviewSubmitted') });
         invalidate();
       },
-      onError: githubErrorToast('Could not review deployment'),
+      onError: githubErrorToast(t('repository.actions.couldNotReviewDeployment')),
     }),
   );
   if (!pending.data?.items.length) return null;
   return (
     <div className="grid gap-1 py-1">
-      <h4 className="text-xs font-semibold text-muted-foreground">Pending deployments</h4>
+      <h4 className="text-xs font-semibold text-muted-foreground">
+        {t('repository.actions.pendingDeployments')}
+      </h4>
       {pending.data.items.map((item) => (
         <div key={item.environmentId} className="flex flex-wrap items-center gap-2 text-sm">
           <span className="min-w-0 flex-1 truncate">
             {item.environmentName}
             {item.waitTimer > 0 ? (
               <span className="ml-2 text-xs text-muted-foreground">
-                wait timer {item.waitTimer}m
+                {t('repository.actions.waitTimer', { minutes: item.waitTimer })}
               </span>
             ) : null}
           </span>
@@ -555,7 +643,7 @@ function PendingDeployments({ fullName, runId }: { fullName: string; runId: numb
               })
             }
           >
-            Approve
+            {t('repository.actions.approve')}
           </Button>
           <Button
             size="sm"
@@ -570,7 +658,7 @@ function PendingDeployments({ fullName, runId }: { fullName: string; runId: numb
               })
             }
           >
-            Reject
+            {t('repository.actions.reject')}
           </Button>
         </div>
       ))}
@@ -579,6 +667,7 @@ function PendingDeployments({ fullName, runId }: { fullName: string; runId: numb
 }
 
 function JobDetail({ fullName, job }: { fullName: string; job: JobShape }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const base = splitRepo(fullName);
   const [showLogs, setShowLogs] = useState(false);
@@ -606,9 +695,11 @@ function JobDetail({ fullName, job }: { fullName: string; job: JobShape }) {
       <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
         <RunIcon status={job.status} conclusion={job.conclusion} />
         {job.name}
-        <span className="text-xs text-muted-foreground">{job.conclusion ?? job.status}</span>
+        <span className="text-xs text-muted-foreground">
+          {actionsStatusLabel(t, job.conclusion ?? job.status)}
+        </span>
         <Button size="sm" variant="ghost" onClick={() => setShowLogs(!showLogs)}>
-          {showLogs ? 'Hide logs' : 'Logs'}
+          {showLogs ? t('repository.actions.hideLogs') : t('repository.actions.logs')}
         </Button>
       </span>
       {job.steps.map((step) => (
@@ -633,7 +724,13 @@ function JobDetail({ fullName, job }: { fullName: string; job: JobShape }) {
                     variant={annotation.level === 'failure' ? 'destructive' : 'secondary'}
                     className="mr-2 px-1.5 text-[10px]"
                   >
-                    {annotation.level}
+                    {annotation.level === 'failure'
+                      ? t('repository.actions.levelFailure')
+                      : annotation.level === 'warning'
+                        ? t('repository.actions.levelWarning')
+                        : annotation.level === 'notice'
+                          ? t('repository.actions.levelNotice')
+                          : annotation.level}
                   </Badge>
                   <span className="font-mono">
                     {annotation.path}:{annotation.startLine}
@@ -652,8 +749,8 @@ function JobDetail({ fullName, job }: { fullName: string; job: JobShape }) {
               <Input
                 value={logSearch}
                 onChange={(event) => setLogSearch(event.target.value)}
-                placeholder="Search logs…"
-                aria-label="Search logs"
+                placeholder={t('repository.actions.searchLogsPlaceholder')}
+                aria-label={t('repository.actions.searchLogs')}
                 className="h-7 pl-7 text-xs"
               />
             </span>
@@ -669,23 +766,24 @@ function JobDetail({ fullName, job }: { fullName: string; job: JobShape }) {
                 )
               }
             >
-              <Download className="size-3.5" /> Download log
+              <Download className="size-3.5" /> {t('repository.actions.downloadLog')}
             </Button>
           </div>
           {logs.isPending ? (
             <Skeleton className="h-24 w-full" />
           ) : logs.isError ? (
-            <PanelError title="Could not load logs" error={logs.error} />
+            <PanelError title={t('repository.actions.couldNotLoadLogs')} error={logs.error} />
           ) : (
             <>
               {logs.data.truncated ? (
                 <p className="text-xs text-muted-foreground">
-                  Log truncated in view ({formatCount(logs.data.totalChars, i18n.language)}{' '}
-                  characters total).
+                  {t('repository.actions.logTruncated', {
+                    count: formatCount(logs.data.totalChars, i18n.language),
+                  })}
                 </p>
               ) : null}
               <pre className="max-h-96 min-w-0 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-[11px] break-all whitespace-pre-wrap">
-                {visibleLog || 'No matching log lines.'}
+                {visibleLog || t('repository.actions.noMatchingLogLines')}
               </pre>
             </>
           )}
@@ -706,6 +804,7 @@ function DispatchDialog({
   path: string | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -721,11 +820,11 @@ function DispatchDialog({
   const dispatch = useMutation(
     trpc.integrations.githubDispatchWorkflow.mutationOptions({
       onSuccess: () => {
-        toast.add({ title: 'Workflow run requested' });
+        toast.add({ title: t('repository.actions.workflowRunRequested') });
         invalidate();
         onClose();
       },
-      onError: githubErrorToast('Could not run workflow'),
+      onError: githubErrorToast(t('repository.actions.couldNotRunWorkflow')),
     }),
   );
   const inputs = definition.data?.inputs ?? [];
@@ -737,22 +836,25 @@ function DispatchDialog({
     <Dialog open={path !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>Run workflow</DialogTitle>
+          <DialogTitle>{t('repository.actions.runWorkflow')}</DialogTitle>
         </DialogHeader>
         <div className="grid gap-2">
           <p className="truncate text-xs text-muted-foreground">{path}</p>
           {definition.isPending ? (
             <Skeleton className="h-16 w-full" />
           ) : definition.isError ? (
-            <PanelError title="Could not load workflow inputs" error={definition.error} />
+            <PanelError
+              title={t('repository.actions.couldNotLoadInputs')}
+              error={definition.error}
+            />
           ) : !definition.data.dispatchable ? (
             <p className="text-sm text-muted-foreground">
-              This workflow has no workflow_dispatch trigger, so it cannot be run manually.
+              {t('repository.actions.notDispatchable')}
             </p>
           ) : (
             <>
               <div className="grid gap-1 text-xs">
-                Branch or tag
+                {t('repository.actions.branchOrTag')}
                 <Input value={ref} onChange={(event) => setRef(event.target.value)} />
               </div>
               {inputs.map((input) => (
@@ -804,7 +906,7 @@ function DispatchDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t('repository.actions.cancel')}
           </Button>
           <Button
             disabled={
@@ -826,7 +928,9 @@ function DispatchDialog({
               })
             }
           >
-            {dispatch.isPending ? 'Running…' : 'Run workflow'}
+            {dispatch.isPending
+              ? t('repository.actions.running')
+              : t('repository.actions.runWorkflow')}
           </Button>
         </DialogFooter>
       </DialogContent>
