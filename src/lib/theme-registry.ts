@@ -859,6 +859,38 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     0.0625,
     'rem',
   ),
+  // Desktop window manager: snap preview + overview.
+  color(
+    'Window manager',
+    'window-snap-background',
+    'Snap preview fill',
+    'color-mix(in srgb, var(--ring) 18%, transparent)',
+    'color-mix(in srgb, var(--ring) 18%, transparent)',
+  ),
+  color(
+    'Window manager',
+    'window-snap-border',
+    'Snap preview border',
+    'var(--ring)',
+    'var(--ring)',
+  ),
+  length(
+    'Window manager',
+    'window-snap-radius',
+    'Snap preview radius',
+    '0.5rem',
+    0,
+    2,
+    0.0625,
+    'rem',
+  ),
+  color(
+    'Window manager',
+    'window-overview-background',
+    'Overview backdrop',
+    'color-mix(in srgb, var(--background) 82%, transparent)',
+    'color-mix(in srgb, var(--background) 82%, transparent)',
+  ),
   // Window controls: one parameter set; macos/windows are presets
   // (index.css bundles + profile colour layers pinning these vars).
   color(

@@ -140,6 +140,20 @@ export default {
     importConfig: 'Importovať ~/.ssh/config',
     add: 'Pridať host',
   },
+  windowManager: {
+    overview: 'Prehľad okien',
+    workspaces: 'Pracovné plochy',
+    newWorkspace: 'Nová pracovná plocha',
+    deleteWorkspace: 'Zmazať pracovnú plochu {{name}}',
+    noWindows: 'Žiadne otvorené okná',
+    alwaysOnTop: 'Vždy navrchu',
+    mode: {
+      tiled: 'Dlaždicové',
+      floating: 'Plávajúce',
+      edge: 'Okrajová oblasť',
+      minimized: 'Minimalizované',
+    },
+  },
   mruSwitcher: { label: 'Prepnúť editor', unsaved: 'Neuložené zmeny' },
   pcbPrefs: {
     keymap: 'Klávesová mapa a motívy',

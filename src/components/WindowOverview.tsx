@@ -14,6 +14,7 @@ import {
   useWindowsMeta,
   type WindowInfo,
 } from '@/lib/layout';
+import { getSettingsValues } from '@/lib/settings';
 import { snapRect, snapZoneAtPoint } from '@/lib/window-manager/snap-rect';
 import type { SnapZone, WindowRect } from '@/lib/window-manager/window-types';
 
@@ -51,6 +52,7 @@ export function WindowOverview() {
       height: window.innerHeight,
     });
     const onPointerDown = (event: PointerEvent) => {
+      if (getSettingsValues()['general.windowSnapEnabled'] === false) return;
       const target = event.target as HTMLElement;
       if (target.closest('.dv-floating-overlay-host .dv-tabs-and-actions-container')) {
         dragging = true;
