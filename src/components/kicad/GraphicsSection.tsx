@@ -188,7 +188,7 @@ export function GraphicsSection({
     drill: [0, 0] as [number, number],
   };
   const originInput = (label: string, which: 'board' | 'drill', axis: 0 | 1) => (
-    <label className="flex items-center gap-1 text-xs">
+    <div className="flex items-center gap-1 text-xs">
       <span>{label}</span>
       <Input
         aria-label={`${label} ${axis === 0 ? 'X' : 'Y'}`}
@@ -204,7 +204,7 @@ export function GraphicsSection({
           onChange({ ...board, origins: next });
         }}
       />
-    </label>
+    </div>
   );
 
   return (
