@@ -35,6 +35,7 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'general.pinnedDockRunningIndicator': 'dock dot running open indicator bodka tecka',
   'general.omnibarLocation': 'search bar address bar command palette vyhladavanie vyhledavani',
   'general.toolbarLabels': 'toolbar text labels icons popisky',
+  'general.appVersionFormat': 'version about release build verzia verze cislo verze',
   'general.panelToolbar': 'toolbar per panel fallback nastrojova lista',
   'general.centeredLayout': 'center centre zen focus writing centred vycentrovane',
   'general.zenCenterLayout': 'zen focus centre center',

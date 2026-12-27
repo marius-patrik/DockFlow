@@ -333,6 +333,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.languageMenuLocation',
   'general.shellLayout',
   'general.toolbarLabels',
+  'general.appVersionFormat',
   'general.panelToolbar',
   'general.centeredLayout',
   'general.centeredLayoutWidth',

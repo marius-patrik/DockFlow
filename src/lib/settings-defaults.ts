@@ -93,6 +93,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'general.pinnedHoverDelay': 600,
   'general.omnibarLocation': 'statusbar',
   'general.toolbarLabels': 'icons',
+  'general.appVersionFormat': 'name-version',
   'general.panelToolbar': 'auto',
   'general.centeredLayout': false,
   'general.centeredLayoutWidth': 900,
