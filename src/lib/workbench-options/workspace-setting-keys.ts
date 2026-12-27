@@ -63,4 +63,10 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'terminal.profiles',
   'terminal.defaultProfile',
   'terminal.shellIntegration',
+  'workbench.panel.alignment',
+  'workbench.editor.editorActionsLocation',
+  'workbench.preferredDarkColorTheme',
+  'workbench.preferredLightColorTheme',
+  'files.hotExit',
+  'terminal.integrated.tabs.enabled',
 ];

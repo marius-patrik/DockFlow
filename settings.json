@@ -1057,6 +1057,66 @@
           ]
         },
         {
+          "key": "workbench.panel.alignment",
+          "label": "Panel alignment",
+          "description": "Alignment of the bottom panel tab strip: left, centre, right, or justify (stretch evenly).",
+          "type": "select",
+          "default": "justify",
+          "options": [
+            {
+              "value": "left",
+              "label": "Left"
+            },
+            {
+              "value": "center",
+              "label": "Centre"
+            },
+            {
+              "value": "right",
+              "label": "Right"
+            },
+            {
+              "value": "justify",
+              "label": "Justify"
+            }
+          ]
+        },
+        {
+          "key": "workbench.editor.editorActionsLocation",
+          "label": "Editor actions location",
+          "description": "Where editor group actions live: in the tab bar (default), title bar only, or hidden.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            {
+              "value": "default",
+              "label": "Tab bar"
+            },
+            {
+              "value": "titleBar",
+              "label": "Title bar"
+            },
+            {
+              "value": "hidden",
+              "label": "Hidden"
+            }
+          ]
+        },
+        {
+          "key": "workbench.preferredDarkColorTheme",
+          "label": "Preferred dark colour theme",
+          "description": "Theme name used when auto-detect colour scheme resolves dark.",
+          "type": "text",
+          "default": "Default Dark Modern"
+        },
+        {
+          "key": "workbench.preferredLightColorTheme",
+          "label": "Preferred light colour theme",
+          "description": "Theme name used when auto-detect colour scheme resolves light.",
+          "type": "text",
+          "default": "Default Light Modern"
+        },
+        {
           "key": "window.title",
           "label": "Window title",
           "description": "Browser tab title template. ${activeEditorShort}, ${rootName} and ${appName} are substituted; empty uses the default.",
@@ -2689,6 +2749,27 @@
           ]
         },
         {
+          "key": "files.hotExit",
+          "label": "Hot exit",
+          "description": "Off prompts before leaving with unsaved editors; onExit restores dirty state silently.",
+          "type": "select",
+          "default": "onExit",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off (prompt)"
+            },
+            {
+              "value": "onExit",
+              "label": "On exit"
+            },
+            {
+              "value": "onExitAndWindowClose",
+              "label": "On exit and window close"
+            }
+          ]
+        },
+        {
           "key": "explorer.sortOrder",
           "label": "Explorer sort order",
           "description": "How Explorer orders files and folders.",
@@ -3014,6 +3095,13 @@
           "description": "Inject prompt hooks into local bash, zsh and fish terminals so the panel can show the working directory and last command exit status (OSC 633). Changing it reconnects the terminal.",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "terminal.integrated.tabs.enabled",
+          "label": "Terminal tabs",
+          "description": "Show the Terminal panel tab in tab strips.",
+          "type": "boolean",
+          "default": true
         }
       ]
     },

@@ -470,6 +470,12 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'terminal.profiles',
   'terminal.defaultProfile',
   'terminal.shellIntegration',
+  'workbench.panel.alignment',
+  'workbench.editor.editorActionsLocation',
+  'workbench.preferredDarkColorTheme',
+  'workbench.preferredLightColorTheme',
+  'files.hotExit',
+  'terminal.integrated.tabs.enabled',
   'terminal.fontSize',
   // color
   'appearance.theme',

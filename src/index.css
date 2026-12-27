@@ -2702,6 +2702,16 @@ html[data-show-tabs="single"] .dv-tabs-container .dv-tab.dv-inactive-tab {
 html[data-show-tabs="none"] .dv-tabs-and-actions-container {
   display: none;
 }
+/* Panel alignment (workbench.panel.alignment): bottom panel tab strip. */
+html[data-panel-alignment="left"] .dv-edge-group .dv-tabs-container { justify-content: flex-start; }
+html[data-panel-alignment="center"] .dv-edge-group .dv-tabs-container { justify-content: center; }
+html[data-panel-alignment="right"] .dv-edge-group .dv-tabs-container { justify-content: flex-end; }
+html[data-panel-alignment="justify"] .dv-edge-group .dv-tabs-container .dv-tab { flex: 1 1 0; }
+/* Editor actions location: hidden/titleBar remove group right actions. */
+html[data-editor-actions-location="hidden"] .dv-right-actions-container,
+html[data-editor-actions-location="titleBar"] .dv-right-actions-container { display: none; }
+/* Terminal tabs off: hide Terminal panel tab (palette/rail still open it). */
+html[data-terminal-tabs="off"] .dv-tab:has([data-ctx-panel-id="terminal"]) { display: none; }
 /* biome-ignore lint/style/noDescendingSpecificity: pill container rule later in file wins for pill style */
 html[data-tab-style] .dv-tabs-and-actions-container {
   background-color: var(--tab-group-header-background);
