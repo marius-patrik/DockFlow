@@ -9,6 +9,14 @@ import {
   shapesPayload,
   slidesPayload,
 } from '../src/lib/slide-clipboard';
+import {
+  alignShapes,
+  distributeShapes,
+  groupShapes,
+  makeGalleryShape,
+  quickStylePatch,
+  SHAPE_GALLERY,
+} from '../src/lib/slide-drawing';
 import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
 import { changeCase, clearFormatting, missingFonts, stepFontSize } from '../src/lib/slide-font';
 import {
@@ -406,6 +414,56 @@ assert(bulletRoundTrip?.listType === 'bullet', 'pptx bullet round-trip');
 assert(bulletRoundTrip?.bulletChar === '➢', 'pptx bullet char round-trip');
 assert(bulletRoundTrip?.bulletColor === '#00b050', 'pptx bullet colour round-trip');
 assert(bulletRoundTrip?.bulletSizePct === 150, 'pptx bullet size round-trip');
+
+// --- Slice 8: drawing -------------------------------------------------------
+assert(SHAPE_GALLERY.length > 90, 'shape gallery breadth');
+const chevron = {
+  ...makeGalleryShape('chevron', pitch.theme),
+  text: 'Go',
+  ...quickStylePatch('gradient', pitch.theme),
+  dash: 'dashDot' as const,
+  lineColor: '#111111',
+  lineCap: 'round' as const,
+  lineJoin: 'bevel' as const,
+  arrowEnd: 'stealth' as const,
+  shapeShadow: true,
+  shapeGlow: true,
+  shapeBevel: true,
+  shapeRotation3d: 12,
+  shapeRotation3dY: -18,
+};
+const drawAligned = alignShapes(
+  [chevron, makeGalleryShape('star5', pitch.theme)],
+  [chevron.id],
+  'left',
+  'slide',
+  pitch,
+);
+assert(drawAligned[0].x === 0, 'align to slide');
+const spread = distributeShapes(
+  [0, 3, 9].map((x, i) => ({ ...makeGalleryShape('rect', pitch.theme), id: `d${i}`, x, w: 2 })),
+  ['d0', 'd1', 'd2'],
+  'horizontal',
+);
+assert(spread[1].x === 4.5, 'distribute equal gaps');
+assert(groupShapes(spread, ['d0', 'd1']).groupId !== '', 'group shapes');
+const drawDeck = {
+  ...pitch,
+  slides: [{ ...pitch.slides[0], shapes: [chevron] }, ...pitch.slides.slice(1)],
+};
+const drawBack = await importPptxToDeck(await exportDeckToPptx(drawDeck));
+const drawRoundTrip = drawBack.slides[0].shapes.find((sh) => sh.text === 'Go');
+assert(drawRoundTrip?.geometry === 'chevron', 'pptx geometry round-trip');
+assert(drawRoundTrip?.fillType === 'gradient', 'pptx gradient round-trip');
+assert(drawRoundTrip?.gradientFrom === chevron.gradientFrom, 'pptx gradient stop round-trip');
+assert(drawRoundTrip?.dash === 'dashDot', 'pptx dash round-trip');
+assert(drawRoundTrip?.lineCap === 'round', 'pptx line cap round-trip');
+assert(drawRoundTrip?.lineJoin === 'bevel', 'pptx line join round-trip');
+assert(drawRoundTrip?.arrowEnd === 'stealth', 'pptx arrowhead round-trip');
+assert(drawRoundTrip?.shapeShadow === true, 'pptx shadow round-trip');
+assert(drawRoundTrip?.shapeGlow === true, 'pptx glow round-trip');
+assert(drawRoundTrip?.shapeBevel === true, 'pptx bevel round-trip');
+assert(drawRoundTrip?.shapeRotation3d === 12, 'pptx 3d rotation round-trip');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,

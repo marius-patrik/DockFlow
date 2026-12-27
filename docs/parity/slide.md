@@ -142,18 +142,19 @@
 
 ### 2.5 Drawing (Home)
 
-- [ ] Shape gallery (recently used, lines, rectangles, basic, block arrows, equation, flowchart, stars/banners, callouts)
+- [x] Shape gallery (recently used, lines, rectangles, basic, block arrows, equation, flowchart, stars/banners, callouts) (slice 8, slide-drawing unit + slide-smoke; 100+ presets, search, recently used)
 - [x] Arrange: bring forward/to front, send backward/to back (slice 2, slide-smoke)
-- [ ] Arrange: selection pane entry
-- [ ] Arrange: align (left/centre/right/top/middle/bottom, relative to slide/selection)
-- [ ] Arrange: distribute horizontally/vertically
-- [ ] Arrange: rotate (90° L/R, flip horizontal/vertical, free rotate handle, exact angle)
-- [ ] Arrange: group / ungroup / regroup
-- [ ] Quick Styles gallery for shapes
-- [ ] Shape Fill (theme, standard, custom, picture, gradient, texture, no fill)
-- [ ] Shape Outline (colour, weight, dashes, arrows, no outline)
-- [ ] Shape Effects (preset, shadow, reflection, glow, soft edges, bevel, 3-D rotation)
-- [ ] Shape Format pane entry (see §13)
+- [x] Arrange: selection pane entry (slice 8, slide-drawing unit + slide-smoke)
+- [x] Arrange: align (left/centre/right/top/middle/bottom, relative to slide/selection) (slice 8, slide-drawing unit + slide-smoke; slide/selection)
+- [x] Arrange: distribute horizontally/vertically (slice 8, slide-drawing unit + slide-smoke)
+- [x] Arrange: rotate (90° L/R, flip horizontal/vertical, free rotate handle, exact angle) (slice 8, slide-drawing unit + slide-smoke; free-rotate handle + exact angle field)
+- [x] Arrange: group / ungroup / regroup (slice 8, slide-drawing unit + slide-smoke)
+- [x] Quick Styles gallery for shapes (slice 8, slide-drawing unit + slide-smoke; 12 theme-derived styles)
+- [x] Shape Fill (theme, standard, custom, picture, gradient, texture, no fill) (slice 8, slide-drawing unit + slide-smoke; picture/texture canvas, PPTX solid fallback)
+- [x] Shape Outline (colour, weight, dashes, arrows, no outline) (slice 8, slide-drawing unit + slide-smoke; cap/join/arrows PPTX round-trip)
+- [x] Shape Effects (preset, shadow, reflection, glow, soft edges, bevel, 3-D rotation) (slice 8, slide-drawing unit + slide-smoke; PPTX effectLst/scene3d round-trip)
+- [x] Shape Format pane entry (see §13) (slice 8, Drawing section in inspector)
+
 
 ### 2.6 Editing
 

@@ -101,9 +101,7 @@ export const slideShapeSchema = z.object({
   texture: z.enum(['none', 'dots', 'diagonal', 'grid', 'cross', 'waves']).default('none'),
   lineCap: z.enum(['flat', 'round', 'square']).default('flat'),
   lineJoin: z.enum(['miter', 'round', 'bevel']).default('miter'),
-  arrowStart: z
-    .enum(['none', 'arrow', 'stealth', 'diamond', 'oval', 'triangle'])
-    .default('none'),
+  arrowStart: z.enum(['none', 'arrow', 'stealth', 'diamond', 'oval', 'triangle']).default('none'),
   arrowEnd: z.enum(['none', 'arrow', 'stealth', 'diamond', 'oval', 'triangle']).default('none'),
   effectPreset: z.string().max(40).default(''),
   shapeShadow: z.boolean().default(false),

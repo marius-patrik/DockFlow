@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ColorPicker } from '@/components/ColorPicker';
-import type { Slide, SlideDeck, SlideShape } from '@/lib/slide-model';
 import {
   alignShapes,
   distributeShapes,
@@ -19,6 +18,7 @@ import {
   selectionPaneRows,
   ungroupShapes,
 } from '@/lib/slide-drawing';
+import type { Slide, SlideDeck, SlideShape } from '@/lib/slide-model';
 import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
 
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
@@ -96,8 +96,33 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
   const gallery = query
     ? searchShapeGallery(query)
     : searchShapeGallery('').filter((s) => s.category === category);
-  const themeColors = [deck.theme.accent, deck.theme.text, deck.theme.background, '#16a34a', '#f59e0b', '#dc2626', '#9333ea', '#0891b2'];
-  const standardColors = ['#000000', '#404040', '#808080', '#c0c0c0', '#ffffff', '#c00000', '#ff0000', '#ffc000', '#ffff00', '#92d050', '#00b050', '#00b0f0', '#0070c0', '#002060', '#7030a0'];
+  const themeColors = [
+    deck.theme.accent,
+    deck.theme.text,
+    deck.theme.background,
+    '#16a34a',
+    '#f59e0b',
+    '#dc2626',
+    '#9333ea',
+    '#0891b2',
+  ];
+  const standardColors = [
+    '#000000',
+    '#404040',
+    '#808080',
+    '#c0c0c0',
+    '#ffffff',
+    '#c00000',
+    '#ff0000',
+    '#ffc000',
+    '#ffff00',
+    '#92d050',
+    '#00b050',
+    '#00b0f0',
+    '#0070c0',
+    '#002060',
+    '#7030a0',
+  ];
 
   return (
     <section className="flex flex-col gap-2 border-t pt-3">
@@ -128,7 +153,12 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
           <span className="text-xs text-muted-foreground">Recently used</span>
           <div className="flex flex-wrap gap-1">
             {recent.map((preset) => (
-              <button key={preset} type="button" className={btnClass} onClick={() => insert(preset)}>
+              <button
+                key={preset}
+                type="button"
+                className={btnClass}
+                onClick={() => insert(preset)}
+              >
                 {galleryShape(preset)?.label ?? preset}
               </button>
             ))}
@@ -149,7 +179,8 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
               style={{
                 background: entry.kind === 'line' ? 'transparent' : deck.theme.accent,
                 borderTop: entry.kind === 'line' ? `2px solid ${deck.theme.accent}` : undefined,
-                borderRadius: entry.kind === 'ellipse' ? '50%' : entry.preset.includes('round') ? 6 : undefined,
+                borderRadius:
+                  entry.kind === 'ellipse' ? '50%' : entry.preset.includes('round') ? 6 : undefined,
                 clipPath: entry.clip,
               }}
             />
@@ -183,7 +214,10 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                           : patch.fillType === 'none'
                             ? 'transparent'
                             : patch.fill,
-                      border: patch.lineColor && patch.lineColor !== 'transparent' ? `2px solid ${patch.lineColor}` : undefined,
+                      border:
+                        patch.lineColor && patch.lineColor !== 'transparent'
+                          ? `2px solid ${patch.lineColor}`
+                          : undefined,
                       boxShadow: patch.shapeShadow ? '3px 3px 4px rgba(0,0,0,0.4)' : undefined,
                     }}
                   />
@@ -247,10 +281,16 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
             <>
               <div className="grid grid-cols-2 gap-2">
                 <Field label="Gradient from">
-                  <ColorPicker value={selected.gradientFrom} onChange={(c) => shape({ gradientFrom: c })} />
+                  <ColorPicker
+                    value={selected.gradientFrom}
+                    onChange={(c) => shape({ gradientFrom: c })}
+                  />
                 </Field>
                 <Field label="Gradient to">
-                  <ColorPicker value={selected.gradientTo} onChange={(c) => shape({ gradientTo: c })} />
+                  <ColorPicker
+                    value={selected.gradientTo}
+                    onChange={(c) => shape({ gradientTo: c })}
+                  />
                 </Field>
               </div>
               <Field label={`Gradient angle (${selected.gradientAngle}°)`}>
@@ -317,7 +357,11 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                 {w} pt
               </button>
             ))}
-            <button type="button" className={btnClass} onClick={() => shape({ lineColor: 'transparent' })}>
+            <button
+              type="button"
+              className={btnClass}
+              onClick={() => shape({ lineColor: 'transparent' })}
+            >
               No outline
             </button>
           </div>
@@ -404,11 +448,31 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
             </select>
           </Field>
           <div className="flex flex-wrap gap-x-3 gap-y-1">
-            <Check label="Shadow" checked={selected.shapeShadow} onChange={(v) => shape({ shapeShadow: v })} />
-            <Check label="Reflection" checked={selected.shapeReflection} onChange={(v) => shape({ shapeReflection: v })} />
-            <Check label="Glow" checked={selected.shapeGlow} onChange={(v) => shape({ shapeGlow: v })} />
-            <Check label="Soft edges" checked={selected.shapeSoftEdges} onChange={(v) => shape({ shapeSoftEdges: v })} />
-            <Check label="Bevel" checked={selected.shapeBevel} onChange={(v) => shape({ shapeBevel: v })} />
+            <Check
+              label="Shadow"
+              checked={selected.shapeShadow}
+              onChange={(v) => shape({ shapeShadow: v })}
+            />
+            <Check
+              label="Reflection"
+              checked={selected.shapeReflection}
+              onChange={(v) => shape({ shapeReflection: v })}
+            />
+            <Check
+              label="Glow"
+              checked={selected.shapeGlow}
+              onChange={(v) => shape({ shapeGlow: v })}
+            />
+            <Check
+              label="Soft edges"
+              checked={selected.shapeSoftEdges}
+              onChange={(v) => shape({ shapeSoftEdges: v })}
+            />
+            <Check
+              label="Bevel"
+              checked={selected.shapeBevel}
+              onChange={(v) => shape({ shapeBevel: v })}
+            />
           </div>
           <div className="grid grid-cols-2 gap-2">
             <Field label={`3-D rotation X (${selected.shapeRotation3d}°)`}>
@@ -445,7 +509,12 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
                 ['back', 'Send to back'],
               ] as Array<[ArrangeMode, string]>
             ).map(([mode, label]) => (
-              <button key={mode} type="button" className={btnClass} onClick={() => props.onArrange(mode)}>
+              <button
+                key={mode}
+                type="button"
+                className={btnClass}
+                onClick={() => props.onArrange(mode)}
+              >
                 {label}
               </button>
             ))}
@@ -498,16 +567,32 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
             </button>
           </div>
           <div className="grid grid-cols-2 gap-1">
-            <button type="button" className={btnClass} onClick={() => props.onShapes(rotateShapes(slide.shapes, ids, 'right90'))}>
+            <button
+              type="button"
+              className={btnClass}
+              onClick={() => props.onShapes(rotateShapes(slide.shapes, ids, 'right90'))}
+            >
               Rotate right 90°
             </button>
-            <button type="button" className={btnClass} onClick={() => props.onShapes(rotateShapes(slide.shapes, ids, 'left90'))}>
+            <button
+              type="button"
+              className={btnClass}
+              onClick={() => props.onShapes(rotateShapes(slide.shapes, ids, 'left90'))}
+            >
               Rotate left 90°
             </button>
-            <button type="button" className={btnClass} onClick={() => props.onShapes(rotateShapes(slide.shapes, ids, 'flipH'))}>
+            <button
+              type="button"
+              className={btnClass}
+              onClick={() => props.onShapes(rotateShapes(slide.shapes, ids, 'flipH'))}
+            >
               Flip horizontal
             </button>
-            <button type="button" className={btnClass} onClick={() => props.onShapes(rotateShapes(slide.shapes, ids, 'flipV'))}>
+            <button
+              type="button"
+              className={btnClass}
+              onClick={() => props.onShapes(rotateShapes(slide.shapes, ids, 'flipV'))}
+            >
               Flip vertical
             </button>
             <button
@@ -545,7 +630,12 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
         </>
       )}
 
-      <button type="button" className={btnClass} aria-expanded={paneOpen} onClick={() => setPaneOpen(!paneOpen)}>
+      <button
+        type="button"
+        className={btnClass}
+        aria-expanded={paneOpen}
+        onClick={() => setPaneOpen(!paneOpen)}
+      >
         {t('slide.selectionPane', { defaultValue: 'Selection Pane' })} {paneOpen ? '▾' : '▸'}
       </button>
       {paneOpen && (
@@ -598,7 +688,9 @@ export function SlideDrawingSection(props: SlideDrawingSectionProps) {
               </button>
             </li>
           ))}
-          {slide.shapes.length === 0 && <li className="text-xs text-muted-foreground">No shapes on this slide.</li>}
+          {slide.shapes.length === 0 && (
+            <li className="text-xs text-muted-foreground">No shapes on this slide.</li>
+          )}
         </ul>
       )}
     </section>

@@ -60,17 +60,17 @@ export function parseShape(
               ? 'dot'
               : 'solid',
     geometry: prst ?? '',
-    fillType: /<a:gradFill/.test(xml)
-      ? 'gradient'
-      : /<a:noFill\/>/.test(xml)
-        ? 'none'
-        : 'solid',
+    fillType: /<a:gradFill/.test(xml) ? 'gradient' : /<a:noFill\/>/.test(xml) ? 'none' : 'solid',
     gradientFrom: (() => {
-      const c = xml.match(/<a:gradFill[\s\S]*?<a:gs pos="0"><a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1];
+      const c = xml.match(
+        /<a:gradFill[\s\S]*?<a:gs pos="0"><a:srgbClr val="([0-9A-Fa-f]{6})"/,
+      )?.[1];
       return c ? `#${c.toLowerCase()}` : '#2563eb';
     })(),
     gradientTo: (() => {
-      const c = xml.match(/<a:gradFill[\s\S]*?<a:gs pos="100000"><a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1];
+      const c = xml.match(
+        /<a:gradFill[\s\S]*?<a:gs pos="100000"><a:srgbClr val="([0-9A-Fa-f]{6})"/,
+      )?.[1];
       return c ? `#${c.toLowerCase()}` : '#93c5fd';
     })(),
     gradientAngle: (() => {

@@ -397,9 +397,7 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
               ? '<a:bevel/>'
               : '';
         const arrows =
-          (shape.arrowStart !== 'none'
-            ? `<a:headEnd type="${shape.arrowStart}"/>`
-            : '') +
+          (shape.arrowStart !== 'none' ? `<a:headEnd type="${shape.arrowStart}"/>` : '') +
           (shape.arrowEnd !== 'none' ? `<a:tailEnd type="${shape.arrowEnd}"/>` : '');
         if (join || arrows) next = next.replace('</a:ln>', `${join}${arrows}</a:ln>`);
         const effects =
@@ -413,7 +411,8 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
             ? '<a:reflection blurRad="6350" stA="50000" endA="300" endPos="90000" dist="0" dir="5400000" fadeDir="5400000"/>'
             : '') +
           (shape.shapeSoftEdges ? '<a:softEdge rad="38100"/>' : '');
-        if (effects) next = next.replace('</p:spPr>', `<a:effectLst>${effects}</a:effectLst></p:spPr>`);
+        if (effects)
+          next = next.replace('</p:spPr>', `<a:effectLst>${effects}</a:effectLst></p:spPr>`);
         if (shape.shapeBevel || shape.shapeRotation3d || shape.shapeRotation3dY) {
           const scene =
             `<a:scene3d><a:camera prst="perspectiveFront" rotLat="${Math.round(shape.shapeRotation3d * 60000)}" rotLon="${Math.round(shape.shapeRotation3dY * 60000)}"/>` +

@@ -166,7 +166,11 @@ export interface SlideShapeViewProps {
   editing?: boolean;
   interactive?: boolean;
   style?: CSSProperties;
-  onPointerDown?: (e: React.PointerEvent, shape: SlideShape, mode: 'move' | 'resize' | 'rotate') => void;
+  onPointerDown?: (
+    e: React.PointerEvent,
+    shape: SlideShape,
+    mode: 'move' | 'resize' | 'rotate',
+  ) => void;
   onDoubleClick?: (shape: SlideShape) => void;
   onTextChange?: (shape: SlideShape, text: string) => void;
   onShapePatch?: (shape: SlideShape, patch: Partial<SlideShape>) => void;
@@ -293,11 +297,31 @@ export function SlideShapeView(props: SlideShapeViewProps) {
       {shape.kind === 'line' && (
         <svg className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
           <defs>
-            <marker id={`arrow-end-${shape.id}`} markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
-              <path d="M0 0 L7 3 L0 6 Z" fill={shape.lineColor === 'transparent' ? shape.color : shape.lineColor} />
+            <marker
+              id={`arrow-end-${shape.id}`}
+              markerWidth="8"
+              markerHeight="8"
+              refX="6"
+              refY="3"
+              orient="auto"
+            >
+              <path
+                d="M0 0 L7 3 L0 6 Z"
+                fill={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
+              />
             </marker>
-            <marker id={`arrow-start-${shape.id}`} markerWidth="8" markerHeight="8" refX="1" refY="3" orient="auto">
-              <path d="M7 0 L0 3 L7 6 Z" fill={shape.lineColor === 'transparent' ? shape.color : shape.lineColor} />
+            <marker
+              id={`arrow-start-${shape.id}`}
+              markerWidth="8"
+              markerHeight="8"
+              refX="1"
+              refY="3"
+              orient="auto"
+            >
+              <path
+                d="M7 0 L0 3 L7 6 Z"
+                fill={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
+              />
             </marker>
           </defs>
           <line
@@ -307,7 +331,15 @@ export function SlideShapeView(props: SlideShapeViewProps) {
             y2="50%"
             stroke={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
             strokeWidth={shape.lineWidth}
-            strokeDasharray={shape.dash === 'solid' ? undefined : shape.dash === 'dot' || shape.dash === 'roundDot' ? '0.1 4' : shape.dash === 'dashDot' ? '8 3 1 3' : '10 4'}
+            strokeDasharray={
+              shape.dash === 'solid'
+                ? undefined
+                : shape.dash === 'dot' || shape.dash === 'roundDot'
+                  ? '0.1 4'
+                  : shape.dash === 'dashDot'
+                    ? '8 3 1 3'
+                    : '10 4'
+            }
             strokeLinecap={shape.lineCap === 'flat' ? 'butt' : shape.lineCap}
             markerStart={shape.arrowStart !== 'none' ? `url(#arrow-start-${shape.id})` : undefined}
             markerEnd={shape.arrowEnd !== 'none' ? `url(#arrow-end-${shape.id})` : undefined}
@@ -318,7 +350,10 @@ export function SlideShapeView(props: SlideShapeViewProps) {
         <>
           <div
             className="absolute -top-7 left-1/2 h-3.5 w-3.5 -translate-x-1/2 cursor-grab rounded-full border-2 border-[var(--ring)] bg-background"
+            role="slider"
+            tabIndex={0}
             aria-label="Rotate shape"
+            aria-valuenow={Math.round(shape.rotation)}
             onPointerDown={(e) => props.onPointerDown?.(e, shape, 'rotate')}
           />
           <div
@@ -347,9 +382,16 @@ export function SlideShapeView(props: SlideShapeViewProps) {
         ? `${shape.lineWidth}px ${shape.dash === 'dot' || shape.dash === 'roundDot' ? 'dotted' : shape.dash === 'solid' ? 'solid' : 'dashed'} ${shape.lineColor}`
         : undefined,
     borderRadius:
-      shape.kind === 'ellipse' || shape.geometry === 'ellipse' || shape.geometry === 'flowChartConnector'
+      shape.kind === 'ellipse' ||
+      shape.geometry === 'ellipse' ||
+      shape.geometry === 'flowChartConnector'
         ? '50%'
-        : shape.geometry.includes('round') || shape.geometry === 'flowChartTerminator' || shape.geometry === 'can' || shape.geometry === 'cloud' || shape.geometry === 'cloudCallout' || shape.geometry === 'wedgeEllipseCallout'
+        : shape.geometry.includes('round') ||
+            shape.geometry === 'flowChartTerminator' ||
+            shape.geometry === 'can' ||
+            shape.geometry === 'cloud' ||
+            shape.geometry === 'cloudCallout' ||
+            shape.geometry === 'wedgeEllipseCallout'
           ? '18% / 28%'
           : undefined,
     clipPath,

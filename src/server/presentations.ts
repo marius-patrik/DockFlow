@@ -590,12 +590,19 @@ export const presentationsRouter = t.router({
   /** Shape gallery + categories + Quick Styles (slice 8, §2.5). */
   shapeGallery: protectedProcedure.query(() => ({
     categories: SHAPE_CATEGORIES,
-    shapes: SHAPE_GALLERY.map((s) => ({ preset: s.preset, label: s.label, category: s.category, kind: s.kind })),
+    shapes: SHAPE_GALLERY.map((s) => ({
+      preset: s.preset,
+      label: s.label,
+      category: s.category,
+      kind: s.kind,
+    })),
     quickStyles: QUICK_STYLES,
   })),
   /** Insert a gallery shape onto a slide, server-side (slice 8). */
   insertShape: protectedProcedure
-    .input(z.object({ deck: slideDeckSchema, slideId: z.string().max(64), preset: z.string().max(40) }))
+    .input(
+      z.object({ deck: slideDeckSchema, slideId: z.string().max(64), preset: z.string().max(40) }),
+    )
     .mutation(({ input }) => {
       const shape = makeGalleryShape(input.preset, input.deck.theme);
       return {
@@ -632,7 +639,9 @@ export const presentationsRouter = t.router({
               ? {
                   ...slide,
                   shapes: slide.shapes.map((shape) =>
-                    input.shapeIds.includes(shape.id) ? { ...shape, ...patch, id: shape.id } : shape,
+                    input.shapeIds.includes(shape.id)
+                      ? { ...shape, ...patch, id: shape.id }
+                      : shape,
                   ),
                 }
               : slide,
@@ -648,10 +657,20 @@ export const presentationsRouter = t.router({
         slideId: z.string().max(64),
         shapeIds: z.array(z.string().max(64)).max(500),
         op: z.enum([
-          'align-left', 'align-center', 'align-right', 'align-top', 'align-middle', 'align-bottom',
-          'distribute-horizontal', 'distribute-vertical',
-          'rotate-right90', 'rotate-left90', 'flip-horizontal', 'flip-vertical',
-          'group', 'ungroup',
+          'align-left',
+          'align-center',
+          'align-right',
+          'align-top',
+          'align-middle',
+          'align-bottom',
+          'distribute-horizontal',
+          'distribute-vertical',
+          'rotate-right90',
+          'rotate-left90',
+          'flip-horizontal',
+          'flip-vertical',
+          'group',
+          'ungroup',
         ]),
         relativeTo: z.enum(['slide', 'selection']).default('selection'),
       }),
@@ -663,7 +682,13 @@ export const presentationsRouter = t.router({
           if (slide.id !== input.slideId) return slide;
           const ids = input.shapeIds;
           const shapes = input.op.startsWith('align-')
-            ? alignShapes(slide.shapes, ids, input.op.slice(6) as 'left', input.relativeTo, input.deck)
+            ? alignShapes(
+                slide.shapes,
+                ids,
+                input.op.slice(6) as 'left',
+                input.relativeTo,
+                input.deck,
+              )
             : input.op === 'distribute-horizontal'
               ? distributeShapes(slide.shapes, ids, 'horizontal')
               : input.op === 'distribute-vertical'

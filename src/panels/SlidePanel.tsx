@@ -1049,7 +1049,11 @@ export function SlidePanel() {
 
   const scale = canvasWidth / deck.widthIn;
   const snap = (v: number) => (showGrid ? Math.round(v * 10) / 10 : v);
-  const onPointerDown = (e: React.PointerEvent, shape: SlideShape, mode: 'move' | 'resize' | 'rotate') => {
+  const onPointerDown = (
+    e: React.PointerEvent,
+    shape: SlideShape,
+    mode: 'move' | 'resize' | 'rotate',
+  ) => {
     e.stopPropagation();
     if (painter && mode === 'move') {
       mutateShape(shape.id, applyFormat(shape, painter.paint));
@@ -1100,8 +1104,7 @@ export function SlidePanel() {
                                 rotation:
                                   Math.round(
                                     ((Math.atan2(
-                                      ev.clientY -
-                                        (drag.startY + (drag.orig.h / 2) * scale + 24),
+                                      ev.clientY - (drag.startY + (drag.orig.h / 2) * scale + 24),
                                       ev.clientX - drag.startX,
                                     ) *
                                       180) /

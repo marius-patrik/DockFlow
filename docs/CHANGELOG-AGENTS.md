@@ -4115,3 +4115,12 @@ Older entries: `docs/maintenance-log-archive.md`.
 - Slide parity slice 5 (§2.1 Clipboard + §2.2 thumbnails): clipboard engine (`src/lib/slide-clipboard.ts`), Paste Special modes, paste options + default mode, Format Painter (lock/Esc), clipboard pane (24-item history, paste/clear all), copy as picture (SVG), Ctrl-drag copy, cross-app text/HTML/image paste, thumbnail Ctrl/Shift multi-select + block drag + context entry, slides between presentations with destination-theme remap; server `presentations.paste`/`clipboardProbe` (auto-MCP). Parity 31→39 checked / 557 open. Unit 9/9, slide-smoke ok.
 - Slide parity slice 6 (§2.3 Font): character-format model fields (baseline/highlight/spacing/caps/effects/kerning/ligatures/number forms/stylistic sets), pure `src/lib/slide-font.ts`, Font inspector section + Font dialog, Ctrl+]/[ size ladder, missing-font substitution warning, Format Painter carries character format; server `presentations.fontCatalogue`/`missingFonts`/`applyCharacterFormat`/`changeCase`/`clearFormatting`/`stepFontSize` (auto-MCP); PPTX baseline/spacing/highlight/shadow/glow/outline export + baseline/spc/cap/highlight import. Parity 39→52 checked / 544 open. Unit slide-font 6/6, slide-smoke ok.
 - Slide parity slice 7 (§2.4 Paragraph): paragraph model fields (list type/levels, bullet char/colour/size/indent/picture, number style/start/custom format, spacing, direction, columns, indents, tab stops, AutoFit, wrap, margins, RTL), pure `src/lib/slide-paragraph.ts`, Paragraph inspector section + dialog + ruler, Ctrl+L/E/R/J, Tab/Alt+Shift+arrow levels; server `presentations.paragraphCatalogue`/`listMarkers`/`applyParagraphFormat`/`setListLevel` (auto-MCP); PPTX per-paragraph runs (buChar/buAutoNum/lvl) + XML injection (columns/distributed/tabLst/indents/buClr/buSzPct) and import parsing; decodeXml numeric entities. Parity 52→66 checked / 530 open. Unit slide-paragraph 9/9, slide-smoke ok.
+- 2026-12-27: Slide parity slice 8 (§2.5 Drawing): 100+ shape gallery
+  by category with search + recently used, Quick Styles, fill
+  (solid/gradient/picture/texture/none), outline (dashes/cap/join/
+  arrows), effects (shadow/reflection/glow/soft edges/bevel/3-D),
+  align/distribute/rotate/group/regroup, selection pane, Shift-click
+  multi-select, free-rotate handle; `presentations.shapeGallery`/
+  `insertShape`/`applyShapeStyle`/`arrangeShapes` auto-MCP; PPTX
+  prst/gradFill/dash/cap/join/arrowheads/effectLst/scene3d
+  round-trip in slide-smoke. 11 parity boxes flipped (77/519).

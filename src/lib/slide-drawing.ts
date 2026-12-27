@@ -122,107 +122,838 @@ export const SHAPE_GALLERY: GalleryShape[] = [
   // Lines
   g('line', 'Line', 'lines', undefined, 'line'),
   g('straightConnector1', 'Line Arrow', 'lines', undefined, 'line'),
-  g('bentConnector3', 'Elbow Connector', 'lines', polygon([[0, 0], [55, 0], [55, 45], [100, 45], [100, 100], [45, 100], [45, 55], [0, 55]])),
-  g('curvedConnector3', 'Curved Connector', 'lines', polygon([[0, 100], [0, 40], [40, 0], [100, 0], [100, 60], [60, 100]])),
-  g('arc', 'Arc', 'lines', polygon([[50, 0], [100, 50], [85, 50], [50, 15], [15, 50], [0, 50]])),
+  g(
+    'bentConnector3',
+    'Elbow Connector',
+    'lines',
+    polygon([
+      [0, 0],
+      [55, 0],
+      [55, 45],
+      [100, 45],
+      [100, 100],
+      [45, 100],
+      [45, 55],
+      [0, 55],
+    ]),
+  ),
+  g(
+    'curvedConnector3',
+    'Curved Connector',
+    'lines',
+    polygon([
+      [0, 100],
+      [0, 40],
+      [40, 0],
+      [100, 0],
+      [100, 60],
+      [60, 100],
+    ]),
+  ),
+  g(
+    'arc',
+    'Arc',
+    'lines',
+    polygon([
+      [50, 0],
+      [100, 50],
+      [85, 50],
+      [50, 15],
+      [15, 50],
+      [0, 50],
+    ]),
+  ),
   // Rectangles
   g('rect', 'Rectangle', 'rectangles'),
   g('roundRect', 'Rounded Rectangle', 'rectangles'),
-  g('snip1Rect', 'Snip Single Corner Rectangle', 'rectangles', polygon([[0, 0], [82, 0], [100, 18], [100, 100], [0, 100]])),
-  g('snip2SameRect', 'Snip Same Side Corner Rectangle', 'rectangles', polygon([[18, 0], [82, 0], [100, 18], [100, 100], [0, 100], [0, 18]])),
-  g('snip2DiagRect', 'Snip Diagonal Corner Rectangle', 'rectangles', polygon([[18, 0], [100, 0], [100, 82], [82, 100], [0, 100], [0, 18]])),
-  g('snipRoundRect', 'Snip and Round Single Corner Rectangle', 'rectangles', polygon([[0, 0], [82, 0], [100, 18], [100, 100], [0, 100]])),
+  g(
+    'snip1Rect',
+    'Snip Single Corner Rectangle',
+    'rectangles',
+    polygon([
+      [0, 0],
+      [82, 0],
+      [100, 18],
+      [100, 100],
+      [0, 100],
+    ]),
+  ),
+  g(
+    'snip2SameRect',
+    'Snip Same Side Corner Rectangle',
+    'rectangles',
+    polygon([
+      [18, 0],
+      [82, 0],
+      [100, 18],
+      [100, 100],
+      [0, 100],
+      [0, 18],
+    ]),
+  ),
+  g(
+    'snip2DiagRect',
+    'Snip Diagonal Corner Rectangle',
+    'rectangles',
+    polygon([
+      [18, 0],
+      [100, 0],
+      [100, 82],
+      [82, 100],
+      [0, 100],
+      [0, 18],
+    ]),
+  ),
+  g(
+    'snipRoundRect',
+    'Snip and Round Single Corner Rectangle',
+    'rectangles',
+    polygon([
+      [0, 0],
+      [82, 0],
+      [100, 18],
+      [100, 100],
+      [0, 100],
+    ]),
+  ),
   g('round1Rect', 'Round Single Corner Rectangle', 'rectangles'),
   g('round2SameRect', 'Round Same Side Corner Rectangle', 'rectangles'),
   g('round2DiagRect', 'Round Diagonal Corner Rectangle', 'rectangles'),
   // Basic shapes
   g('ellipse', 'Oval', 'basic', undefined, 'ellipse'),
-  g('triangle', 'Isosceles Triangle', 'basic', polygon([[50, 0], [100, 100], [0, 100]]), 'triangle'),
-  g('rtTriangle', 'Right Triangle', 'basic', polygon([[0, 0], [100, 100], [0, 100]])),
-  g('parallelogram', 'Parallelogram', 'basic', polygon([[25, 0], [100, 0], [75, 100], [0, 100]])),
-  g('trapezoid', 'Trapezoid', 'basic', polygon([[20, 0], [80, 0], [100, 100], [0, 100]])),
-  g('diamond', 'Diamond', 'basic', polygon([[50, 0], [100, 50], [50, 100], [0, 50]]), 'diamond'),
+  g(
+    'triangle',
+    'Isosceles Triangle',
+    'basic',
+    polygon([
+      [50, 0],
+      [100, 100],
+      [0, 100],
+    ]),
+    'triangle',
+  ),
+  g(
+    'rtTriangle',
+    'Right Triangle',
+    'basic',
+    polygon([
+      [0, 0],
+      [100, 100],
+      [0, 100],
+    ]),
+  ),
+  g(
+    'parallelogram',
+    'Parallelogram',
+    'basic',
+    polygon([
+      [25, 0],
+      [100, 0],
+      [75, 100],
+      [0, 100],
+    ]),
+  ),
+  g(
+    'trapezoid',
+    'Trapezoid',
+    'basic',
+    polygon([
+      [20, 0],
+      [80, 0],
+      [100, 100],
+      [0, 100],
+    ]),
+  ),
+  g(
+    'diamond',
+    'Diamond',
+    'basic',
+    polygon([
+      [50, 0],
+      [100, 50],
+      [50, 100],
+      [0, 50],
+    ]),
+    'diamond',
+  ),
   g('pentagon', 'Regular Pentagon', 'basic', regularPolygon(5)),
   g('hexagon', 'Hexagon', 'basic', regularPolygon(6, 0)),
   g('heptagon', 'Heptagon', 'basic', regularPolygon(7)),
   g('octagon', 'Octagon', 'basic', regularPolygon(8, -67.5)),
   g('decagon', 'Decagon', 'basic', regularPolygon(10)),
   g('dodecagon', 'Dodecagon', 'basic', regularPolygon(12)),
-  g('pie', 'Pie', 'basic', polygon([[50, 50], [50, 0], [100, 0], [100, 100], [0, 100], [0, 50]])),
-  g('chord', 'Chord', 'basic', polygon([[0, 50], [50, 0], [100, 50], [100, 100], [0, 100]])),
-  g('teardrop', 'Teardrop', 'basic', polygon([[50, 0], [100, 50], [85, 90], [50, 100], [15, 90], [0, 50]])),
-  g('frame', 'Frame', 'basic', polygon([[0, 0], [100, 0], [100, 100], [0, 100], [0, 18], [82, 18], [82, 82], [18, 82], [18, 18], [0, 18]])),
-  g('halfFrame', 'Half Frame', 'basic', polygon([[0, 0], [100, 0], [100, 100], [82, 100], [82, 18], [18, 18], [18, 100], [0, 100]])),
-  g('corner', 'Corner', 'basic', polygon([[0, 0], [45, 0], [45, 55], [100, 55], [100, 100], [0, 100]])),
-  g('diagStripe', 'Diagonal Stripe', 'basic', polygon([[55, 0], [100, 0], [45, 100], [0, 100]])),
-  g('plus', 'Cross', 'basic', polygon([[35, 0], [65, 0], [65, 35], [100, 35], [100, 65], [65, 65], [65, 100], [35, 100], [35, 65], [0, 65], [0, 35], [35, 35]])),
-  g('plaque', 'Plaque', 'basic', polygon([[12, 0], [88, 0], [100, 12], [100, 88], [88, 100], [12, 100], [0, 88], [0, 12]])),
+  g(
+    'pie',
+    'Pie',
+    'basic',
+    polygon([
+      [50, 50],
+      [50, 0],
+      [100, 0],
+      [100, 100],
+      [0, 100],
+      [0, 50],
+    ]),
+  ),
+  g(
+    'chord',
+    'Chord',
+    'basic',
+    polygon([
+      [0, 50],
+      [50, 0],
+      [100, 50],
+      [100, 100],
+      [0, 100],
+    ]),
+  ),
+  g(
+    'teardrop',
+    'Teardrop',
+    'basic',
+    polygon([
+      [50, 0],
+      [100, 50],
+      [85, 90],
+      [50, 100],
+      [15, 90],
+      [0, 50],
+    ]),
+  ),
+  g(
+    'frame',
+    'Frame',
+    'basic',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [100, 100],
+      [0, 100],
+      [0, 18],
+      [82, 18],
+      [82, 82],
+      [18, 82],
+      [18, 18],
+      [0, 18],
+    ]),
+  ),
+  g(
+    'halfFrame',
+    'Half Frame',
+    'basic',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [100, 100],
+      [82, 100],
+      [82, 18],
+      [18, 18],
+      [18, 100],
+      [0, 100],
+    ]),
+  ),
+  g(
+    'corner',
+    'Corner',
+    'basic',
+    polygon([
+      [0, 0],
+      [45, 0],
+      [45, 55],
+      [100, 55],
+      [100, 100],
+      [0, 100],
+    ]),
+  ),
+  g(
+    'diagStripe',
+    'Diagonal Stripe',
+    'basic',
+    polygon([
+      [55, 0],
+      [100, 0],
+      [45, 100],
+      [0, 100],
+    ]),
+  ),
+  g(
+    'plus',
+    'Cross',
+    'basic',
+    polygon([
+      [35, 0],
+      [65, 0],
+      [65, 35],
+      [100, 35],
+      [100, 65],
+      [65, 65],
+      [65, 100],
+      [35, 100],
+      [35, 65],
+      [0, 65],
+      [0, 35],
+      [35, 35],
+    ]),
+  ),
+  g(
+    'plaque',
+    'Plaque',
+    'basic',
+    polygon([
+      [12, 0],
+      [88, 0],
+      [100, 12],
+      [100, 88],
+      [88, 100],
+      [12, 100],
+      [0, 88],
+      [0, 12],
+    ]),
+  ),
   g('can', 'Can', 'basic'),
-  g('cube', 'Cube', 'basic', polygon([[25, 0], [100, 0], [100, 75], [75, 100], [0, 100], [0, 25]])),
-  g('bevel', 'Bevel', 'basic', polygon([[15, 15], [85, 15], [100, 0], [100, 100], [0, 100], [0, 0]])),
+  g(
+    'cube',
+    'Cube',
+    'basic',
+    polygon([
+      [25, 0],
+      [100, 0],
+      [100, 75],
+      [75, 100],
+      [0, 100],
+      [0, 25],
+    ]),
+  ),
+  g(
+    'bevel',
+    'Bevel',
+    'basic',
+    polygon([
+      [15, 15],
+      [85, 15],
+      [100, 0],
+      [100, 100],
+      [0, 100],
+      [0, 0],
+    ]),
+  ),
   g('donut', 'Donut', 'basic'),
   g('noSmoking', 'No Symbol', 'basic'),
-  g('blockArc', 'Block Arc', 'basic', polygon([[50, 0], [100, 50], [70, 50], [50, 30], [30, 50], [0, 50]])),
-  g('foldedCorner', 'Folded Corner', 'basic', polygon([[0, 0], [75, 0], [100, 25], [100, 100], [0, 100]])),
+  g(
+    'blockArc',
+    'Block Arc',
+    'basic',
+    polygon([
+      [50, 0],
+      [100, 50],
+      [70, 50],
+      [50, 30],
+      [30, 50],
+      [0, 50],
+    ]),
+  ),
+  g(
+    'foldedCorner',
+    'Folded Corner',
+    'basic',
+    polygon([
+      [0, 0],
+      [75, 0],
+      [100, 25],
+      [100, 100],
+      [0, 100],
+    ]),
+  ),
   g('smileyFace', 'Smiley Face', 'basic', undefined, 'ellipse'),
-  g('heart', 'Heart', 'basic', polygon([[50, 100], [0, 55], [0, 25], [25, 0], [50, 18], [75, 0], [100, 25], [100, 55]])),
-  g('lightningBolt', 'Lightning Bolt', 'basic', polygon([[55, 0], [100, 0], [60, 45], [90, 45], [35, 100], [45, 55], [15, 55]])),
+  g(
+    'heart',
+    'Heart',
+    'basic',
+    polygon([
+      [50, 100],
+      [0, 55],
+      [0, 25],
+      [25, 0],
+      [50, 18],
+      [75, 0],
+      [100, 25],
+      [100, 55],
+    ]),
+  ),
+  g(
+    'lightningBolt',
+    'Lightning Bolt',
+    'basic',
+    polygon([
+      [55, 0],
+      [100, 0],
+      [60, 45],
+      [90, 45],
+      [35, 100],
+      [45, 55],
+      [15, 55],
+    ]),
+  ),
   g('sun', 'Sun', 'basic', star(12, 0.72)),
-  g('moon', 'Moon', 'basic', polygon([[75, 0], [40, 25], [40, 75], [75, 100], [25, 85], [0, 50], [25, 15]])),
+  g(
+    'moon',
+    'Moon',
+    'basic',
+    polygon([
+      [75, 0],
+      [40, 25],
+      [40, 75],
+      [75, 100],
+      [25, 85],
+      [0, 50],
+      [25, 15],
+    ]),
+  ),
   g('cloud', 'Cloud', 'basic'),
   // Block arrows
   g('rightArrow', 'Right Arrow', 'block-arrows', ARROW_RIGHT, 'arrow'),
   g('leftArrow', 'Left Arrow', 'block-arrows', ARROW_LEFT),
   g('upArrow', 'Up Arrow', 'block-arrows', ARROW_UP),
   g('downArrow', 'Down Arrow', 'block-arrows', ARROW_DOWN),
-  g('leftRightArrow', 'Left-Right Arrow', 'block-arrows', polygon([[0, 50], [22, 15], [22, 35], [78, 35], [78, 15], [100, 50], [78, 85], [78, 65], [22, 65], [22, 85]])),
-  g('upDownArrow', 'Up-Down Arrow', 'block-arrows', polygon([[50, 0], [85, 22], [65, 22], [65, 78], [85, 78], [50, 100], [15, 78], [35, 78], [35, 22], [15, 22]])),
+  g(
+    'leftRightArrow',
+    'Left-Right Arrow',
+    'block-arrows',
+    polygon([
+      [0, 50],
+      [22, 15],
+      [22, 35],
+      [78, 35],
+      [78, 15],
+      [100, 50],
+      [78, 85],
+      [78, 65],
+      [22, 65],
+      [22, 85],
+    ]),
+  ),
+  g(
+    'upDownArrow',
+    'Up-Down Arrow',
+    'block-arrows',
+    polygon([
+      [50, 0],
+      [85, 22],
+      [65, 22],
+      [65, 78],
+      [85, 78],
+      [50, 100],
+      [15, 78],
+      [35, 78],
+      [35, 22],
+      [15, 22],
+    ]),
+  ),
   g('quadArrow', 'Quad Arrow', 'block-arrows', star(4, 0.38)),
-  g('bentArrow', 'Bent Arrow', 'block-arrows', polygon([[0, 0], [55, 0], [55, 35], [75, 35], [75, 15], [100, 50], [75, 85], [75, 65], [35, 65], [35, 100], [0, 100]])),
-  g('uTurnArrow', 'U-Turn Arrow', 'block-arrows', polygon([[25, 100], [25, 30], [50, 0], [75, 30], [75, 55], [90, 55], [65, 85], [40, 55], [55, 55], [55, 100]])),
-  g('circularArrow', 'Circular Arrow', 'block-arrows', polygon([[50, 0], [100, 25], [80, 25], [80, 60], [50, 85], [15, 60], [35, 40], [50, 55], [65, 40], [65, 25], [40, 25]])),
+  g(
+    'bentArrow',
+    'Bent Arrow',
+    'block-arrows',
+    polygon([
+      [0, 0],
+      [55, 0],
+      [55, 35],
+      [75, 35],
+      [75, 15],
+      [100, 50],
+      [75, 85],
+      [75, 65],
+      [35, 65],
+      [35, 100],
+      [0, 100],
+    ]),
+  ),
+  g(
+    'uTurnArrow',
+    'U-Turn Arrow',
+    'block-arrows',
+    polygon([
+      [25, 100],
+      [25, 30],
+      [50, 0],
+      [75, 30],
+      [75, 55],
+      [90, 55],
+      [65, 85],
+      [40, 55],
+      [55, 55],
+      [55, 100],
+    ]),
+  ),
+  g(
+    'circularArrow',
+    'Circular Arrow',
+    'block-arrows',
+    polygon([
+      [50, 0],
+      [100, 25],
+      [80, 25],
+      [80, 60],
+      [50, 85],
+      [15, 60],
+      [35, 40],
+      [50, 55],
+      [65, 40],
+      [65, 25],
+      [40, 25],
+    ]),
+  ),
   g('stripedRightArrow', 'Striped Right Arrow', 'block-arrows', ARROW_RIGHT),
-  g('notchedRightArrow', 'Notched Right Arrow', 'block-arrows', polygon([[0, 25], [62, 25], [62, 0], [100, 50], [62, 100], [62, 75], [0, 75], [18, 50]])),
-  g('homePlate', 'Pentagon Arrow', 'block-arrows', polygon([[0, 0], [65, 0], [100, 50], [65, 100], [0, 100]])),
-  g('chevron', 'Chevron', 'block-arrows', polygon([[0, 0], [65, 0], [100, 50], [65, 100], [0, 100], [35, 50]])),
+  g(
+    'notchedRightArrow',
+    'Notched Right Arrow',
+    'block-arrows',
+    polygon([
+      [0, 25],
+      [62, 25],
+      [62, 0],
+      [100, 50],
+      [62, 100],
+      [62, 75],
+      [0, 75],
+      [18, 50],
+    ]),
+  ),
+  g(
+    'homePlate',
+    'Pentagon Arrow',
+    'block-arrows',
+    polygon([
+      [0, 0],
+      [65, 0],
+      [100, 50],
+      [65, 100],
+      [0, 100],
+    ]),
+  ),
+  g(
+    'chevron',
+    'Chevron',
+    'block-arrows',
+    polygon([
+      [0, 0],
+      [65, 0],
+      [100, 50],
+      [65, 100],
+      [0, 100],
+      [35, 50],
+    ]),
+  ),
   g('rightArrowCallout', 'Right Arrow Callout', 'block-arrows', ARROW_RIGHT),
-  g('leftRightUpArrow', 'Left-Right-Up Arrow', 'block-arrows', polygon([[50, 0], [75, 25], [60, 25], [60, 40], [85, 40], [85, 25], [100, 50], [85, 75], [85, 60], [15, 60], [15, 75], [0, 50], [15, 25], [15, 40], [40, 40], [40, 25], [25, 25]])),
+  g(
+    'leftRightUpArrow',
+    'Left-Right-Up Arrow',
+    'block-arrows',
+    polygon([
+      [50, 0],
+      [75, 25],
+      [60, 25],
+      [60, 40],
+      [85, 40],
+      [85, 25],
+      [100, 50],
+      [85, 75],
+      [85, 60],
+      [15, 60],
+      [15, 75],
+      [0, 50],
+      [15, 25],
+      [15, 40],
+      [40, 40],
+      [40, 25],
+      [25, 25],
+    ]),
+  ),
   // Equation
-  g('mathPlus', 'Plus', 'equation', polygon([[38, 0], [62, 0], [62, 38], [100, 38], [100, 62], [62, 62], [62, 100], [38, 100], [38, 62], [0, 62], [0, 38], [38, 38]])),
-  g('mathMinus', 'Minus', 'equation', polygon([[0, 38], [100, 38], [100, 62], [0, 62]])),
+  g(
+    'mathPlus',
+    'Plus',
+    'equation',
+    polygon([
+      [38, 0],
+      [62, 0],
+      [62, 38],
+      [100, 38],
+      [100, 62],
+      [62, 62],
+      [62, 100],
+      [38, 100],
+      [38, 62],
+      [0, 62],
+      [0, 38],
+      [38, 38],
+    ]),
+  ),
+  g(
+    'mathMinus',
+    'Minus',
+    'equation',
+    polygon([
+      [0, 38],
+      [100, 38],
+      [100, 62],
+      [0, 62],
+    ]),
+  ),
   g('mathMultiply', 'Multiply', 'equation', star(4, 0.3)),
   g('mathDivide', 'Divide', 'equation'),
-  g('mathEqual', 'Equal', 'equation', polygon([[0, 25], [100, 25], [100, 42], [0, 42], [0, 58], [100, 58], [100, 75], [0, 75]])),
-  g('mathNotEqual', 'Not Equal', 'equation', polygon([[0, 25], [100, 25], [100, 42], [0, 42], [0, 58], [100, 58], [100, 75], [0, 75]])),
+  g(
+    'mathEqual',
+    'Equal',
+    'equation',
+    polygon([
+      [0, 25],
+      [100, 25],
+      [100, 42],
+      [0, 42],
+      [0, 58],
+      [100, 58],
+      [100, 75],
+      [0, 75],
+    ]),
+  ),
+  g(
+    'mathNotEqual',
+    'Not Equal',
+    'equation',
+    polygon([
+      [0, 25],
+      [100, 25],
+      [100, 42],
+      [0, 42],
+      [0, 58],
+      [100, 58],
+      [100, 75],
+      [0, 75],
+    ]),
+  ),
   // Flowchart
   g('flowChartProcess', 'Process', 'flowchart'),
   g('flowChartAlternateProcess', 'Alternate Process', 'flowchart'),
-  g('flowChartDecision', 'Decision', 'flowchart', polygon([[50, 0], [100, 50], [50, 100], [0, 50]])),
-  g('flowChartInputOutput', 'Data', 'flowchart', polygon([[25, 0], [100, 0], [75, 100], [0, 100]])),
+  g(
+    'flowChartDecision',
+    'Decision',
+    'flowchart',
+    polygon([
+      [50, 0],
+      [100, 50],
+      [50, 100],
+      [0, 50],
+    ]),
+  ),
+  g(
+    'flowChartInputOutput',
+    'Data',
+    'flowchart',
+    polygon([
+      [25, 0],
+      [100, 0],
+      [75, 100],
+      [0, 100],
+    ]),
+  ),
   g('flowChartPredefinedProcess', 'Predefined Process', 'flowchart'),
   g('flowChartInternalStorage', 'Internal Storage', 'flowchart'),
-  g('flowChartDocument', 'Document', 'flowchart', polygon([[0, 0], [100, 0], [100, 82], [75, 100], [50, 84], [25, 100], [0, 84]])),
-  g('flowChartMultidocument', 'Multidocument', 'flowchart', polygon([[8, 8], [100, 8], [100, 90], [75, 100], [50, 88], [25, 100], [8, 90]])),
+  g(
+    'flowChartDocument',
+    'Document',
+    'flowchart',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [100, 82],
+      [75, 100],
+      [50, 84],
+      [25, 100],
+      [0, 84],
+    ]),
+  ),
+  g(
+    'flowChartMultidocument',
+    'Multidocument',
+    'flowchart',
+    polygon([
+      [8, 8],
+      [100, 8],
+      [100, 90],
+      [75, 100],
+      [50, 88],
+      [25, 100],
+      [8, 90],
+    ]),
+  ),
   g('flowChartTerminator', 'Terminator', 'flowchart'),
-  g('flowChartPreparation', 'Preparation', 'flowchart', polygon([[25, 0], [75, 0], [100, 50], [75, 100], [25, 100], [0, 50]])),
-  g('flowChartManualInput', 'Manual Input', 'flowchart', polygon([[0, 22], [100, 0], [100, 100], [0, 100]])),
-  g('flowChartManualOperation', 'Manual Operation', 'flowchart', polygon([[0, 0], [100, 0], [80, 100], [20, 100]])),
+  g(
+    'flowChartPreparation',
+    'Preparation',
+    'flowchart',
+    polygon([
+      [25, 0],
+      [75, 0],
+      [100, 50],
+      [75, 100],
+      [25, 100],
+      [0, 50],
+    ]),
+  ),
+  g(
+    'flowChartManualInput',
+    'Manual Input',
+    'flowchart',
+    polygon([
+      [0, 22],
+      [100, 0],
+      [100, 100],
+      [0, 100],
+    ]),
+  ),
+  g(
+    'flowChartManualOperation',
+    'Manual Operation',
+    'flowchart',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [80, 100],
+      [20, 100],
+    ]),
+  ),
   g('flowChartConnector', 'Connector', 'flowchart', undefined, 'ellipse'),
-  g('flowChartOffpageConnector', 'Off-page Connector', 'flowchart', polygon([[0, 0], [100, 0], [100, 65], [50, 100], [0, 65]])),
-  g('flowChartPunchedCard', 'Card', 'flowchart', polygon([[22, 0], [100, 0], [100, 100], [0, 100], [0, 22]])),
-  g('flowChartPunchedTape', 'Punched Tape', 'flowchart', polygon([[0, 12], [25, 0], [50, 12], [75, 0], [100, 12], [100, 88], [75, 100], [50, 88], [25, 100], [0, 88]])),
+  g(
+    'flowChartOffpageConnector',
+    'Off-page Connector',
+    'flowchart',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [100, 65],
+      [50, 100],
+      [0, 65],
+    ]),
+  ),
+  g(
+    'flowChartPunchedCard',
+    'Card',
+    'flowchart',
+    polygon([
+      [22, 0],
+      [100, 0],
+      [100, 100],
+      [0, 100],
+      [0, 22],
+    ]),
+  ),
+  g(
+    'flowChartPunchedTape',
+    'Punched Tape',
+    'flowchart',
+    polygon([
+      [0, 12],
+      [25, 0],
+      [50, 12],
+      [75, 0],
+      [100, 12],
+      [100, 88],
+      [75, 100],
+      [50, 88],
+      [25, 100],
+      [0, 88],
+    ]),
+  ),
   g('flowChartSummingJunction', 'Summing Junction', 'flowchart', undefined, 'ellipse'),
   g('flowChartOr', 'Or', 'flowchart', undefined, 'ellipse'),
-  g('flowChartCollate', 'Collate', 'flowchart', polygon([[0, 0], [100, 0], [50, 50], [100, 100], [0, 100], [50, 50]])),
-  g('flowChartSort', 'Sort', 'flowchart', polygon([[50, 0], [100, 50], [0, 50], [50, 100], [100, 50], [0, 50]])),
-  g('flowChartExtract', 'Extract', 'flowchart', polygon([[50, 0], [100, 100], [0, 100]])),
-  g('flowChartMerge', 'Merge', 'flowchart', polygon([[0, 0], [100, 0], [50, 100]])),
-  g('flowChartOnlineStorage', 'Stored Data', 'flowchart', polygon([[18, 0], [100, 0], [82, 50], [100, 100], [18, 100], [0, 50]])),
+  g(
+    'flowChartCollate',
+    'Collate',
+    'flowchart',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [50, 50],
+      [100, 100],
+      [0, 100],
+      [50, 50],
+    ]),
+  ),
+  g(
+    'flowChartSort',
+    'Sort',
+    'flowchart',
+    polygon([
+      [50, 0],
+      [100, 50],
+      [0, 50],
+      [50, 100],
+      [100, 50],
+      [0, 50],
+    ]),
+  ),
+  g(
+    'flowChartExtract',
+    'Extract',
+    'flowchart',
+    polygon([
+      [50, 0],
+      [100, 100],
+      [0, 100],
+    ]),
+  ),
+  g(
+    'flowChartMerge',
+    'Merge',
+    'flowchart',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [50, 100],
+    ]),
+  ),
+  g(
+    'flowChartOnlineStorage',
+    'Stored Data',
+    'flowchart',
+    polygon([
+      [18, 0],
+      [100, 0],
+      [82, 50],
+      [100, 100],
+      [18, 100],
+      [0, 50],
+    ]),
+  ),
   g('flowChartMagneticTape', 'Sequential Access Storage', 'flowchart', undefined, 'ellipse'),
   g('flowChartMagneticDisk', 'Magnetic Disk', 'flowchart'),
   g('flowChartMagneticDrum', 'Direct Access Storage', 'flowchart'),
-  g('flowChartDisplay', 'Display', 'flowchart', polygon([[22, 0], [78, 0], [100, 50], [78, 100], [22, 100], [0, 50]])),
-  g('flowChartDelay', 'Delay', 'flowchart', polygon([[0, 0], [60, 0], [100, 50], [60, 100], [0, 100]])),
+  g(
+    'flowChartDisplay',
+    'Display',
+    'flowchart',
+    polygon([
+      [22, 0],
+      [78, 0],
+      [100, 50],
+      [78, 100],
+      [22, 100],
+      [0, 50],
+    ]),
+  ),
+  g(
+    'flowChartDelay',
+    'Delay',
+    'flowchart',
+    polygon([
+      [0, 0],
+      [60, 0],
+      [100, 50],
+      [60, 100],
+      [0, 100],
+    ]),
+  ),
   // Stars and banners
   g('star4', '4-Point Star', 'stars-banners', star(4, 0.32)),
   g('star5', '5-Point Star', 'stars-banners', star(5), 'star'),
@@ -235,23 +966,197 @@ export const SHAPE_GALLERY: GalleryShape[] = [
   g('star32', '32-Point Star', 'stars-banners', star(32, 0.88)),
   g('irregularSeal1', 'Explosion 1', 'stars-banners', star(11, 0.62)),
   g('irregularSeal2', 'Explosion 2', 'stars-banners', star(14, 0.55)),
-  g('ribbon', 'Down Ribbon', 'stars-banners', polygon([[0, 0], [100, 0], [100, 55], [82, 42], [82, 100], [50, 78], [18, 100], [18, 42], [0, 55]])),
-  g('ribbon2', 'Up Ribbon', 'stars-banners', polygon([[18, 0], [50, 22], [82, 0], [82, 58], [100, 45], [100, 100], [0, 100], [0, 45], [18, 58]])),
-  g('ellipseRibbon', 'Curved Down Ribbon', 'stars-banners', polygon([[0, 18], [50, 0], [100, 18], [100, 72], [82, 58], [82, 100], [50, 82], [18, 100], [18, 58], [0, 72]])),
+  g(
+    'ribbon',
+    'Down Ribbon',
+    'stars-banners',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [100, 55],
+      [82, 42],
+      [82, 100],
+      [50, 78],
+      [18, 100],
+      [18, 42],
+      [0, 55],
+    ]),
+  ),
+  g(
+    'ribbon2',
+    'Up Ribbon',
+    'stars-banners',
+    polygon([
+      [18, 0],
+      [50, 22],
+      [82, 0],
+      [82, 58],
+      [100, 45],
+      [100, 100],
+      [0, 100],
+      [0, 45],
+      [18, 58],
+    ]),
+  ),
+  g(
+    'ellipseRibbon',
+    'Curved Down Ribbon',
+    'stars-banners',
+    polygon([
+      [0, 18],
+      [50, 0],
+      [100, 18],
+      [100, 72],
+      [82, 58],
+      [82, 100],
+      [50, 82],
+      [18, 100],
+      [18, 58],
+      [0, 72],
+    ]),
+  ),
   g('verticalScroll', 'Vertical Scroll', 'stars-banners'),
   g('horizontalScroll', 'Horizontal Scroll', 'stars-banners'),
-  g('wave', 'Wave', 'stars-banners', polygon([[0, 22], [25, 0], [50, 22], [75, 0], [100, 22], [100, 78], [75, 100], [50, 78], [25, 100], [0, 78]])),
-  g('doubleWave', 'Double Wave', 'stars-banners', polygon([[0, 18], [20, 0], [40, 18], [60, 0], [80, 18], [100, 0], [100, 82], [80, 100], [60, 82], [40, 100], [20, 82], [0, 100]])),
+  g(
+    'wave',
+    'Wave',
+    'stars-banners',
+    polygon([
+      [0, 22],
+      [25, 0],
+      [50, 22],
+      [75, 0],
+      [100, 22],
+      [100, 78],
+      [75, 100],
+      [50, 78],
+      [25, 100],
+      [0, 78],
+    ]),
+  ),
+  g(
+    'doubleWave',
+    'Double Wave',
+    'stars-banners',
+    polygon([
+      [0, 18],
+      [20, 0],
+      [40, 18],
+      [60, 0],
+      [80, 18],
+      [100, 0],
+      [100, 82],
+      [80, 100],
+      [60, 82],
+      [40, 100],
+      [20, 82],
+      [0, 100],
+    ]),
+  ),
   // Callouts
-  g('wedgeRectCallout', 'Rectangular Callout', 'callouts', polygon([[0, 0], [100, 0], [100, 72], [55, 72], [32, 100], [38, 72], [0, 72]])),
-  g('wedgeRoundRectCallout', 'Rounded Rectangular Callout', 'callouts', polygon([[0, 0], [100, 0], [100, 72], [55, 72], [32, 100], [38, 72], [0, 72]])),
+  g(
+    'wedgeRectCallout',
+    'Rectangular Callout',
+    'callouts',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [100, 72],
+      [55, 72],
+      [32, 100],
+      [38, 72],
+      [0, 72],
+    ]),
+  ),
+  g(
+    'wedgeRoundRectCallout',
+    'Rounded Rectangular Callout',
+    'callouts',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [100, 72],
+      [55, 72],
+      [32, 100],
+      [38, 72],
+      [0, 72],
+    ]),
+  ),
   g('wedgeEllipseCallout', 'Oval Callout', 'callouts'),
   g('cloudCallout', 'Cloud Callout', 'callouts'),
-  g('borderCallout1', 'Line Callout 1', 'callouts', polygon([[0, 0], [100, 0], [100, 72], [45, 72], [20, 100], [30, 72], [0, 72]])),
-  g('borderCallout2', 'Line Callout 2', 'callouts', polygon([[0, 0], [100, 0], [100, 72], [60, 72], [45, 88], [20, 100], [38, 72], [0, 72]])),
-  g('borderCallout3', 'Line Callout 3', 'callouts', polygon([[0, 0], [100, 0], [100, 72], [65, 72], [55, 86], [35, 92], [20, 100], [42, 72], [0, 72]])),
-  g('accentCallout1', 'Accent Line Callout 1', 'callouts', polygon([[0, 0], [100, 0], [100, 72], [45, 72], [20, 100], [30, 72], [0, 72]])),
-  g('accentBorderCallout1', 'Accent Border Callout 1', 'callouts', polygon([[0, 0], [100, 0], [100, 72], [45, 72], [20, 100], [30, 72], [0, 72]])),
+  g(
+    'borderCallout1',
+    'Line Callout 1',
+    'callouts',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [100, 72],
+      [45, 72],
+      [20, 100],
+      [30, 72],
+      [0, 72],
+    ]),
+  ),
+  g(
+    'borderCallout2',
+    'Line Callout 2',
+    'callouts',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [100, 72],
+      [60, 72],
+      [45, 88],
+      [20, 100],
+      [38, 72],
+      [0, 72],
+    ]),
+  ),
+  g(
+    'borderCallout3',
+    'Line Callout 3',
+    'callouts',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [100, 72],
+      [65, 72],
+      [55, 86],
+      [35, 92],
+      [20, 100],
+      [42, 72],
+      [0, 72],
+    ]),
+  ),
+  g(
+    'accentCallout1',
+    'Accent Line Callout 1',
+    'callouts',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [100, 72],
+      [45, 72],
+      [20, 100],
+      [30, 72],
+      [0, 72],
+    ]),
+  ),
+  g(
+    'accentBorderCallout1',
+    'Accent Border Callout 1',
+    'callouts',
+    polygon([
+      [0, 0],
+      [100, 0],
+      [100, 72],
+      [45, 72],
+      [20, 100],
+      [30, 72],
+      [0, 72],
+    ]),
+  ),
 ];
 
 export function galleryShape(preset: string): GalleryShape | undefined {
@@ -265,13 +1170,14 @@ export function searchShapeGallery(query: string): GalleryShape[] {
     .toLowerCase()
     .trim();
   if (!needle) return SHAPE_GALLERY;
-  return SHAPE_GALLERY.filter((s) =>
-    `${s.label} ${s.preset} ${s.category}`
+  const terms = needle.split(/\s+/);
+  return SHAPE_GALLERY.filter((s) => {
+    const haystack = `${s.label} ${s.preset} ${s.category}`
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .includes(needle),
-  );
+      .toLowerCase();
+    return terms.every((term) => haystack.includes(term));
+  });
 }
 
 /** Recently-used gallery presets, most recent first, capped. */
@@ -352,11 +1258,29 @@ export function quickStylePatch(styleId: string, theme: SlideTheme): Partial<Sli
   };
   switch (styleId) {
     case 'accent-outline':
-      return { ...base, fill: 'transparent', fillType: 'none', lineColor: theme.accent, lineWidth: 2.25, color: theme.text };
+      return {
+        ...base,
+        fill: 'transparent',
+        fillType: 'none',
+        lineColor: theme.accent,
+        lineWidth: 2.25,
+        color: theme.text,
+      };
     case 'accent-light':
-      return { ...base, fill: shade(theme.accent, 2.6), lineColor: theme.accent, lineWidth: 1.5, color: theme.text };
+      return {
+        ...base,
+        fill: shade(theme.accent, 2.6),
+        lineColor: theme.accent,
+        lineWidth: 1.5,
+        color: theme.text,
+      };
     case 'dark-filled':
-      return { ...base, fill: shade(theme.accent, 0.45), lineColor: 'transparent', color: '#ffffff' };
+      return {
+        ...base,
+        fill: shade(theme.accent, 0.45),
+        lineColor: 'transparent',
+        color: '#ffffff',
+      };
     case 'gradient':
       return {
         ...base,
@@ -380,15 +1304,51 @@ export function quickStylePatch(styleId: string, theme: SlideTheme): Partial<Sli
         color: '#ffffff',
       };
     case 'shadow':
-      return { ...base, fill: theme.accent, lineColor: 'transparent', color: '#ffffff', shapeShadow: true, effectPreset: 'shadow' };
+      return {
+        ...base,
+        fill: theme.accent,
+        lineColor: 'transparent',
+        color: '#ffffff',
+        shapeShadow: true,
+        effectPreset: 'shadow',
+      };
     case 'glow':
-      return { ...base, fill: theme.accent, lineColor: 'transparent', color: '#ffffff', shapeGlow: true, effectPreset: 'glow' };
+      return {
+        ...base,
+        fill: theme.accent,
+        lineColor: 'transparent',
+        color: '#ffffff',
+        shapeGlow: true,
+        effectPreset: 'glow',
+      };
     case 'bevel':
-      return { ...base, fill: theme.accent, lineColor: shade(theme.accent, 0.6), lineWidth: 1, color: '#ffffff', shapeBevel: true, effectPreset: 'bevel' };
+      return {
+        ...base,
+        fill: theme.accent,
+        lineColor: shade(theme.accent, 0.6),
+        lineWidth: 1,
+        color: '#ffffff',
+        shapeBevel: true,
+        effectPreset: 'bevel',
+      };
     case 'reflection':
-      return { ...base, fill: theme.accent, lineColor: 'transparent', color: '#ffffff', shapeReflection: true, effectPreset: 'reflection' };
+      return {
+        ...base,
+        fill: theme.accent,
+        lineColor: 'transparent',
+        color: '#ffffff',
+        shapeReflection: true,
+        effectPreset: 'reflection',
+      };
     case 'soft':
-      return { ...base, fill: theme.accent, lineColor: 'transparent', color: '#ffffff', shapeSoftEdges: true, effectPreset: 'soft-edges' };
+      return {
+        ...base,
+        fill: theme.accent,
+        lineColor: 'transparent',
+        color: '#ffffff',
+        shapeSoftEdges: true,
+        effectPreset: 'soft-edges',
+      };
     case 'intense':
       return {
         ...base,
@@ -409,15 +1369,39 @@ export function quickStylePatch(styleId: string, theme: SlideTheme): Partial<Sli
 }
 
 export const EFFECT_PRESETS: Array<{ id: string; label: string; patch: Partial<SlideShape> }> = [
-  { id: '', label: 'None', patch: { shapeShadow: false, shapeReflection: false, shapeGlow: false, shapeSoftEdges: false, shapeBevel: false, shapeRotation3d: 0, shapeRotation3dY: 0 } },
+  {
+    id: '',
+    label: 'None',
+    patch: {
+      shapeShadow: false,
+      shapeReflection: false,
+      shapeGlow: false,
+      shapeSoftEdges: false,
+      shapeBevel: false,
+      shapeRotation3d: 0,
+      shapeRotation3dY: 0,
+    },
+  },
   { id: 'shadow', label: 'Shadow', patch: { shapeShadow: true } },
   { id: 'reflection', label: 'Reflection', patch: { shapeReflection: true } },
   { id: 'glow', label: 'Glow', patch: { shapeGlow: true } },
   { id: 'soft-edges', label: 'Soft Edges', patch: { shapeSoftEdges: true } },
   { id: 'bevel', label: 'Bevel', patch: { shapeBevel: true } },
-  { id: 'perspective', label: '3-D Rotation: Perspective', patch: { shapeRotation3d: 12, shapeRotation3dY: -18 } },
-  { id: 'isometric', label: '3-D Rotation: Isometric', patch: { shapeRotation3d: 24, shapeRotation3dY: 24 } },
-  { id: 'intense', label: 'Intense (shadow + bevel)', patch: { shapeShadow: true, shapeBevel: true } },
+  {
+    id: 'perspective',
+    label: '3-D Rotation: Perspective',
+    patch: { shapeRotation3d: 12, shapeRotation3dY: -18 },
+  },
+  {
+    id: 'isometric',
+    label: '3-D Rotation: Isometric',
+    patch: { shapeRotation3d: 24, shapeRotation3dY: 24 },
+  },
+  {
+    id: 'intense',
+    label: 'Intense (shadow + bevel)',
+    patch: { shapeShadow: true, shapeBevel: true },
+  },
 ];
 
 // --- Fill / effects projection ----------------------------------------------
@@ -425,8 +1409,7 @@ export const EFFECT_PRESETS: Array<{ id: string; label: string; patch: Partial<S
 export const TEXTURE_PATTERNS: Record<SlideShape['texture'], string> = {
   none: '',
   dots: 'radial-gradient(circle, rgba(255,255,255,0.45) 1.5px, transparent 1.6px)',
-  diagonal:
-    'repeating-linear-gradient(45deg, rgba(255,255,255,0.35) 0 4px, transparent 4px 10px)',
+  diagonal: 'repeating-linear-gradient(45deg, rgba(255,255,255,0.35) 0 4px, transparent 4px 10px)',
   grid: 'linear-gradient(rgba(255,255,255,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.35) 1px, transparent 1px)',
   cross:
     'repeating-linear-gradient(45deg, rgba(255,255,255,0.3) 0 3px, transparent 3px 9px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.3) 0 3px, transparent 3px 9px)',
@@ -462,13 +1445,15 @@ export function fillCss(shape: SlideShape): { background: string; backgroundSize
 export function shapeEffectCss(shape: SlideShape): Record<string, string> {
   const filters: string[] = [];
   if (shape.shapeShadow) filters.push('drop-shadow(4px 5px 4px rgba(0,0,0,0.45))');
-  if (shape.shapeGlow) filters.push(`drop-shadow(0 0 10px ${shape.fill === 'transparent' ? shape.color : shape.fill})`);
+  if (shape.shapeGlow)
+    filters.push(
+      `drop-shadow(0 0 10px ${shape.fill === 'transparent' ? shape.color : shape.fill})`,
+    );
   if (shape.shapeSoftEdges) filters.push('blur(1.2px)');
   const css: Record<string, string> = {};
   if (filters.length) css.filter = filters.join(' ');
   if (shape.shapeBevel)
-    css.boxShadow =
-      'inset 2px 2px 4px rgba(255,255,255,0.55), inset -3px -3px 5px rgba(0,0,0,0.4)';
+    css.boxShadow = 'inset 2px 2px 4px rgba(255,255,255,0.55), inset -3px -3px 5px rgba(0,0,0,0.4)';
   if (shape.shapeReflection)
     css.WebkitBoxReflect = 'below 2px linear-gradient(transparent 62%, rgba(255,255,255,0.35))';
   return css;
@@ -518,6 +1503,8 @@ export function alignShapes(
         return { ...shape, y: box.y + (box.h - shape.h) / 2 };
       case 'bottom':
         return { ...shape, y: box.y + box.h - shape.h };
+      default:
+        return shape;
     }
   });
 }
@@ -565,6 +1552,8 @@ export function rotateShapes(shapes: SlideShape[], ids: string[], mode: RotateMo
         return { ...shape, flipH: !shape.flipH };
       case 'flipV':
         return { ...shape, flipV: !shape.flipV };
+      default:
+        return shape;
     }
   });
 }

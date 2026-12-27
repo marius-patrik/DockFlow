@@ -1,7 +1,8 @@
 # Slide slice 8 — Drawing (Home) (§2.5)
 
-Status: building (2026-12-27), stacked on slice 7 (66 checked /
-530 open). No new dependencies, no profile special cases.
+Status: built (2026-12-27), merge-pending stacked on slice 7.
+Parity 77 checked / 519 open. Picture/texture fills render on
+canvas; PPTX carries the solid fallback colour. No new dependencies, no profile special cases.
 
 ## Scope
 
