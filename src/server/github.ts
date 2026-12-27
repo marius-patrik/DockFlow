@@ -599,6 +599,8 @@ export const githubProcedures = {
         author: mapUser(pull.user),
         labels: mapLabels(pull.labels),
         assignees: (pull.assignees ?? []).map(mapUser).filter(Boolean),
+        milestone: pull.milestone?.title ?? null,
+        locked: pull.locked ?? false,
         requestedReviewers: (pull.requested_reviewers ?? []).map(mapUser).filter(Boolean),
         headRef: pull.head.ref,
         headSha: pull.head.sha,

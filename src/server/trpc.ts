@@ -23,6 +23,7 @@ import { githubActionsProcedures } from './github-actions';
 import { githubAuthRouter } from './github-auth';
 import { githubRefsProcedures } from './github-refs';
 import { githubSocialProcedures } from './github-social';
+import { githubThreadsProcedures } from './github-threads';
 import { hostsRouter } from './hosts';
 import { illustratorRouter } from './illustrator';
 import { imageRouter } from './image';
@@ -139,6 +140,7 @@ export const appRouter = t.router({
     ...githubActionsProcedures,
     ...githubSocialProcedures,
     ...githubRefsProcedures,
+    ...githubThreadsProcedures,
     googleDriveFiles: protectedProcedure.query(async ({ ctx }) => {
       const accessToken = await providerAccessToken(ctx.headers, 'google');
       const data = await providerFetch<{
