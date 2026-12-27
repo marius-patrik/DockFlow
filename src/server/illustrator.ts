@@ -88,6 +88,7 @@ import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { illustratorAppearanceProcedures } from './illustrator-appearance';
 import { illustratorAutomationProcedures } from './illustrator-automation';
+import { illustratorColourProcedures } from './illustrator-colour';
 import { illustratorDrawingProcedures } from './illustrator-drawing';
 import { illustratorEffectsProcedures } from './illustrator-effects';
 import { illustratorFormatsProcedures } from './illustrator-formats';
@@ -991,4 +992,5 @@ export const illustratorRouter = t.router({
   ...illustratorLivePaintProcedures,
   ...illustratorPathOperationsProcedures,
   ...illustratorAppearanceProcedures,
+  ...illustratorColourProcedures,
 });
