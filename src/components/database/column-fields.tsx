@@ -1,3 +1,4 @@
+import { RequiredMark } from '@/components/FormErrorSummary';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -16,22 +17,40 @@ export function ColumnFields({
   value,
   onChange,
   showPrimaryKey = true,
+  nameId,
+  nameError,
 }: {
   engine: Engine;
   value: NewColumn;
   onChange: (next: NewColumn) => void;
   showPrimaryKey?: boolean;
+  /** DOM id for the name field (form summary focus target). */
+  nameId?: string;
+  /** Inline name error after a failed submit (UX phase 31). */
+  nameError?: string;
 }) {
   return (
     <div className="grid gap-3">
       <div className="grid gap-1">
-        <Label>Name</Label>
+        <Label htmlFor={nameId}>
+          Name
+          {nameId ? <RequiredMark /> : null}
+        </Label>
         <Input
+          id={nameId}
+          aria-required={nameId ? true : undefined}
+          aria-invalid={nameError ? true : undefined}
+          aria-describedby={nameError && nameId ? `${nameId}-error` : undefined}
           value={value.name}
           onChange={(event) => onChange({ ...value, name: event.target.value })}
           className="font-mono text-xs"
           placeholder="column_name"
         />
+        {nameError && nameId ? (
+          <p id={`${nameId}-error`} className="text-xs text-destructive">
+            {nameError}
+          </p>
+        ) : null}
       </div>
       <div className="grid gap-1">
         <Label>Type</Label>

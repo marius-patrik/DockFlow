@@ -1,7 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Plus } from '@/components/AnimatedIcon';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -14,11 +16,13 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { useTRPC } from '@/lib/trpc';
 import { ColumnFields } from './column-fields';
 import type { Engine, NewColumn } from './database-types';
 import { mutationToast } from './mutation-toast';
 import { useInvalidateDb } from './use-invalidate-db';
+import { validateCreateTableDraft } from './validate-create-table-draft';
 
 export function CreateTableDialog({
   open,
@@ -35,6 +39,7 @@ export function CreateTableDialog({
   schema: string;
   onCreated: (name: string) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateDb();
   const [name, setName] = useState('');
@@ -49,6 +54,20 @@ export function CreateTableDialog({
     { name: '', type: 'text', nullable: true, primaryKey: false, default: '' },
   ]);
 
+  const [submitted, setSubmitted] = useState(false);
+  const validationMessages = {
+    required: t('formFieldRequired'),
+    tableNameLabel: 'Table name',
+    columnLabel: (index: number) => `Column ${index + 1} name`,
+  };
+  const formErrors = submitted
+    ? validateCreateTableDraft(
+        { name, columnNames: columns.map((column) => column.name) },
+        validationMessages,
+      )
+    : [];
+  const errorFor = (fieldId: string) =>
+    formErrors.find((error) => error.fieldId === fieldId)?.message;
   const createTable = useMutation(
     trpc.db.createTable.mutationOptions({
       ...mutationToast('Table created', invalidate),
@@ -68,14 +87,27 @@ export function CreateTableDialog({
           <DialogTitle>Create table</DialogTitle>
           <DialogDescription>In schema {schema}.</DialogDescription>
         </DialogHeader>
+        <FormErrorSummary errors={formErrors} />
         <div className="grid gap-1">
-          <Label>Table name</Label>
+          <Label htmlFor="create-table-name">
+            Table name
+            <RequiredMark />
+          </Label>
           <Input
+            id="create-table-name"
+            aria-required
+            aria-invalid={errorFor('create-table-name') ? true : undefined}
+            aria-describedby={errorFor('create-table-name') ? 'create-table-name-error' : undefined}
             value={name}
             onChange={(event) => setName(event.target.value)}
             className="font-mono text-xs"
             placeholder="my_table"
           />
+          {errorFor('create-table-name') ? (
+            <p id="create-table-name-error" className="text-xs text-destructive">
+              {errorFor('create-table-name')}
+            </p>
+          ) : null}
         </div>
         <div className="grid gap-4">
           {columns.map((column, index) => (
@@ -96,6 +128,8 @@ export function CreateTableDialog({
                 </Button>
               </div>
               <ColumnFields
+                nameId={`create-table-column-${index}`}
+                nameError={errorFor(`create-table-column-${index}`)}
                 engine={engine}
                 value={column}
                 onChange={(next) =>
@@ -122,17 +156,25 @@ export function CreateTableDialog({
             Cancel
           </Button>
           <Button
-            disabled={
-              !name.trim() || columns.some((column) => !column.name.trim()) || createTable.isPending
-            }
-            onClick={() =>
+            disabled={createTable.isPending}
+            onClick={() => {
+              setSubmitted(true);
+              const errors = validateCreateTableDraft(
+                { name, columnNames: columns.map((column) => column.name) },
+                validationMessages,
+              );
+              const first = firstFormErrorFieldId(errors);
+              if (first) {
+                focusFormField(first);
+                return;
+              }
               createTable.mutate({
                 connectionId,
                 schema,
                 name: name.trim(),
                 columns: columns.map((column) => ({ ...column, name: column.name.trim() })),
-              })
-            }
+              });
+            }}
           >
             Create table
           </Button>

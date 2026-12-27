@@ -1,6 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -21,9 +23,11 @@ import {
 } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { useTRPC } from '@/lib/trpc';
 import type { Engine, SavedConnection } from './database-types';
 import { useInvalidateDb } from './use-invalidate-db';
+import { validateConnectionDraft } from './validate-connection-draft';
 
 export function ConnectionDialog({
   initial,
@@ -36,6 +40,7 @@ export function ConnectionDialog({
   onSaved: (id: number) => void;
   onDeleted: () => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateDb();
   const [name, setName] = useState(initial?.name ?? '');
@@ -50,6 +55,37 @@ export function ConnectionDialog({
   const [ssl, setSsl] = useState(initial?.ssl ?? false);
   const [filePath, setFilePath] = useState(initial?.filePath ?? 'app.db');
   const [testResult, setTestResult] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  const validationMessages = {
+    required: t('formFieldRequired'),
+    portRange: t('formPortRange'),
+    labels: {
+      name: 'Name',
+      file: 'File (inside data/)',
+      host: 'Host',
+      port: 'Port',
+      database: 'Database',
+      username: 'Username',
+    },
+  };
+  const formErrors = submitted
+    ? validateConnectionDraft(
+        { name, engine, host, port, database, username, filePath },
+        validationMessages,
+      )
+    : [];
+  const errorFor = (fieldId: string) =>
+    formErrors.find((error) => error.fieldId === fieldId)?.message;
+  const validateOrFocus = () => {
+    setSubmitted(true);
+    const errors = validateConnectionDraft(
+      { name, engine, host, port, database, username, filePath },
+      validationMessages,
+    );
+    const first = firstFormErrorFieldId(errors);
+    if (first) focusFormField(first);
+    return errors.length === 0;
+  };
 
   const draft = {
     name: name.trim() || 'Untitled',
@@ -113,13 +149,26 @@ export function ConnectionDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-3">
+          <FormErrorSummary errors={formErrors} />
           <div className="grid gap-1">
-            <Label>Name</Label>
+            <Label htmlFor="connection-name">
+              Name
+              <RequiredMark />
+            </Label>
             <Input
+              id="connection-name"
+              aria-required
+              aria-invalid={errorFor('connection-name') ? true : undefined}
+              aria-describedby={errorFor('connection-name') ? 'connection-name-error' : undefined}
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="Production"
             />
+            {errorFor('connection-name') ? (
+              <p id="connection-name-error" className="text-xs text-destructive">
+                {errorFor('connection-name')}
+              </p>
+            ) : null}
           </div>
           <div className="grid gap-1">
             <Label>Engine</Label>
@@ -145,8 +194,15 @@ export function ConnectionDialog({
           </div>
           {engine === 'sqlite' ? (
             <div className="grid gap-1">
-              <Label>File (inside data/)</Label>
+              <Label htmlFor="connection-file">
+                File (inside data/)
+                <RequiredMark />
+              </Label>
               <Input
+                id="connection-file"
+                aria-required
+                aria-invalid={errorFor('connection-file') ? true : undefined}
+                aria-describedby={errorFor('connection-file') ? 'connection-file-error' : undefined}
                 value={filePath}
                 onChange={(event) => setFilePath(event.target.value)}
                 className="font-mono text-xs"
@@ -157,29 +213,91 @@ export function ConnectionDialog({
             <>
               <div className="grid grid-cols-[1fr_6rem] gap-2">
                 <div className="grid gap-1">
-                  <Label>Host</Label>
-                  <Input value={host} onChange={(event) => setHost(event.target.value)} />
+                  <Label htmlFor="connection-host">
+                    Host
+                    <RequiredMark />
+                  </Label>
+                  <Input
+                    id="connection-host"
+                    aria-required
+                    aria-invalid={errorFor('connection-host') ? true : undefined}
+                    aria-describedby={
+                      errorFor('connection-host') ? 'connection-host-error' : undefined
+                    }
+                    value={host}
+                    onChange={(event) => setHost(event.target.value)}
+                  />
+                  {errorFor('connection-file') ? (
+                    <p id="connection-file-error" className="text-xs text-destructive">
+                      {errorFor('connection-file')}
+                    </p>
+                  ) : null}
                 </div>
                 <div className="grid gap-1">
-                  <Label>Port</Label>
+                  <Label htmlFor="connection-port">
+                    Port
+                    <RequiredMark />
+                  </Label>
                   <Input
+                    id="connection-port"
+                    aria-required
+                    aria-invalid={errorFor('connection-port') ? true : undefined}
+                    aria-describedby={
+                      errorFor('connection-port') ? 'connection-port-error' : undefined
+                    }
                     value={port}
                     onChange={(event) => setPort(event.target.value)}
                     inputMode="numeric"
                   />
+                  {errorFor('connection-host') ? (
+                    <p id="connection-host-error" className="text-xs text-destructive">
+                      {errorFor('connection-host')}
+                    </p>
+                  ) : null}
                 </div>
               </div>
               <div className="grid gap-1">
-                <Label>Database</Label>
-                <Input value={database} onChange={(event) => setDatabase(event.target.value)} />
+                <Label htmlFor="connection-database">
+                  Database
+                  <RequiredMark />
+                </Label>
+                <Input
+                  id="connection-database"
+                  aria-required
+                  aria-invalid={errorFor('connection-database') ? true : undefined}
+                  aria-describedby={
+                    errorFor('connection-database') ? 'connection-database-error' : undefined
+                  }
+                  value={database}
+                  onChange={(event) => setDatabase(event.target.value)}
+                />
+                {errorFor('connection-port') ? (
+                  <p id="connection-port-error" className="text-xs text-destructive">
+                    {errorFor('connection-port')}
+                  </p>
+                ) : null}
               </div>
               <div className="grid gap-1">
-                <Label>Username</Label>
+                <Label htmlFor="connection-username">
+                  Username
+                  <RequiredMark />
+                </Label>
                 <Input
+                  id="connection-username"
+                  aria-required
+                  aria-invalid={errorFor('connection-username') ? true : undefined}
+                  aria-describedby={
+                    errorFor('connection-username') ? 'connection-username-error' : undefined
+                  }
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
                   autoComplete="off"
                 />
+                {errorFor('connection-database') ? (
+                  <p id="connection-database-error" className="text-xs text-destructive">
+                    {errorFor('connection-database')}
+                  </p>
+                ) : null}
               </div>
               <div className="grid gap-1">
                 <Label>
@@ -191,6 +309,11 @@ export function ConnectionDialog({
                   onChange={(event) => setPassword(event.target.value)}
                   autoComplete="new-password"
                 />
+                {errorFor('connection-username') ? (
+                  <p id="connection-username-error" className="text-xs text-destructive">
+                    {errorFor('connection-username')}
+                  </p>
+                ) : null}
               </div>
               <span className="flex items-center gap-2 text-sm">
                 <Switch id="connection-ssl" checked={ssl} onCheckedChange={setSsl} />
@@ -214,6 +337,7 @@ export function ConnectionDialog({
             variant="outline"
             disabled={test.isPending}
             onClick={() => {
+              if (!validateOrFocus()) return;
               setTestResult(null);
               test.mutate({ draft });
             }}
@@ -224,10 +348,12 @@ export function ConnectionDialog({
             Cancel
           </Button>
           <Button
-            disabled={busy || !name.trim()}
-            onClick={() =>
-              initial ? update.mutate({ ...draft, id: initial.id }) : create.mutate(draft)
-            }
+            disabled={busy}
+            onClick={() => {
+              if (!validateOrFocus()) return;
+              if (initial) update.mutate({ ...draft, id: initial.id });
+              else create.mutate(draft);
+            }}
           >
             Save
           </Button>

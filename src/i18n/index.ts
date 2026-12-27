@@ -802,6 +802,8 @@ export const resources = {
       draftRestored: 'Draft restored — it was saved on this device.',
       formErrorSummary: 'Please fix the following:',
       formRequired: 'required',
+      formFieldRequired: 'Enter a value.',
+      formPortRange: 'Enter a port between 1 and 65535.',
       rename: 'Rename',
       delete: 'Delete',
       gatewayDown: 'Model gateway unreachable',

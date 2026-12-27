@@ -15,6 +15,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Connection, create-table and SSH host forms explain what is missing instead of a dead button',
+    surface: 'Database / Hosts',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Failed sign-in explains itself: error summary, required markers, focus lands on the first problem',
     surface: 'Sign in',
   },

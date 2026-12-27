@@ -804,6 +804,8 @@ export default {
   draftRestored: 'Koncept obnoven — byl uložen v tomto zařízení.',
   formErrorSummary: 'Opravte prosím následující:',
   formRequired: 'povinné',
+  formFieldRequired: 'Zadejte hodnotu.',
+  formPortRange: 'Zadejte port mezi 1 a 65535.',
   rename: 'Přejmenovat',
   delete: 'Smazat',
   gatewayDown: 'Brána modelů není dostupná',

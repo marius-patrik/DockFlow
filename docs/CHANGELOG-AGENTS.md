@@ -2801,3 +2801,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   heading `<slug>` labels + `#metadata(none) <name>` bookmarks
   (real typst compile verified), Links bar EN/CS/SK. Contract
   `docs/plans/document-links.md`.
+- 2026-12-27: UX phase 31 form summary adoption (§18 P0):
+  database connection + create-table + SSH-host forms get pure
+  validators, required markers, associated labels, error summary
+  + focus-first-error on failed submit, port range explained;
+  EN/CS/SK `formFieldRequired`/`formPortRange`; unit tests 5/5.
