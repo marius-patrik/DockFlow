@@ -124,8 +124,6 @@ export const deleteCustomWorkspace = (
   id: string,
 ): CustomWorkspace[] => workspaces.filter((w) => w.id !== id);
 
-export type PanelDockState = 'docked' | 'floating' | 'collapsed-icons';
-
 /** Illustrator default shortcut set (tools + headline commands). */
 export const DEFAULT_SHORTCUTS: Record<string, string> = {
   'tool.selection': 'v',

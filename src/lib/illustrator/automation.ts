@@ -632,4 +632,4 @@ export function runScript(
   return { document: current, log, errors };
 }
 
-export { createGraph, graphArtwork, parseGraphData, regenerateGraph, transposeGraphData };
+export { createGraph, parseGraphData, regenerateGraph, transposeGraphData };

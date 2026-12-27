@@ -20,7 +20,6 @@ import {
 
 export type TraceMode = 'color' | 'grayscale' | 'black-white';
 export type TraceMethod = 'abutting' | 'overlapping';
-export type TracePreview = 'result' | 'source' | 'outlines' | 'outlines-source' | 'none';
 
 export interface TraceOptions {
   mode: TraceMode;
