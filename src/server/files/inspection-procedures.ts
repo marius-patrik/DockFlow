@@ -1,0 +1,107 @@
+import type { Dirent } from 'node:fs';
+import { readdir, readFile, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { TRPCError } from '@trpc/server';
+import { z } from 'zod';
+import { activeRepoRoot } from '../active-repo';
+import { decodeFileBuffer, detectFileEncoding, FILE_ENCODINGS } from '../file-encoding';
+import { effectiveHost } from '../hosts/effective-host';
+import { remoteList, remoteRead } from '../hosts/remote-files';
+import { hostProcedure } from '../procedure';
+import {
+  assertWorkspacePathAllowed,
+  isEnvFile,
+  isInternalWorkspacePath,
+  resolvesToForbiddenWorkspacePath,
+  resolveWorkspacePath,
+} from '../workspace-path';
+import { MAX_READ_BYTES } from './files-constants';
+import { pathInput } from './files-inputs';
+import { fsError } from './fs-error';
+import { isIgnoredName } from './is-ignored-name';
+import { languageForFile } from './language-for-file';
+
+export const inspectionProcedures = {
+  list: hostProcedure
+    .input(z.object({ path: z.string().max(1024).optional() }).optional())
+    .query(async ({ ctx, input }) => {
+      const host = await effectiveHost(ctx.session.user.id);
+      if (host.kind === 'ssh') return remoteList(host, input?.path ?? '');
+      const root = await activeRepoRoot(ctx.session.user.id);
+      const { abs, rel } = resolveWorkspacePath(input?.path ?? '', root);
+      await assertWorkspacePathAllowed(abs, { root });
+      let dirents: Dirent[];
+      try {
+        dirents = await readdir(abs, { withFileTypes: true });
+      } catch (error) {
+        throw fsError(error, rel);
+      }
+      const entries = await Promise.all(
+        dirents
+          .filter(
+            (dirent) =>
+              !isIgnoredName(dirent.name) &&
+              !isEnvFile(dirent.name) &&
+              !isInternalWorkspacePath(rel ? `${rel}/${dirent.name}` : dirent.name, root),
+          )
+          .map(async (dirent) => {
+            const entryRel = rel ? `${rel}/${dirent.name}` : dirent.name;
+            try {
+              if (await resolvesToForbiddenWorkspacePath(path.join(abs, dirent.name), root))
+                return null;
+              const info = await stat(path.join(abs, dirent.name));
+              return {
+                name: dirent.name,
+                path: entryRel,
+                type: info.isDirectory() ? ('directory' as const) : ('file' as const),
+                size: info.isDirectory() ? 0 : info.size,
+                modifiedAt: info.mtime.toISOString(),
+              };
+            } catch {
+              return null; // Broken symlink or vanished entry.
+            }
+          }),
+      );
+      const visible = entries.filter((entry) => entry !== null);
+      visible.sort((a, b) => {
+        if (a.type !== b.type) return a.type === 'directory' ? -1 : 1;
+        return a.name.localeCompare(b.name, undefined, { sensitivity: 'base' });
+      });
+      return { path: rel, entries: visible };
+    }),
+
+  read: hostProcedure
+    .input(z.object({ path: pathInput, encoding: z.enum(FILE_ENCODINGS).optional() }))
+    .query(async ({ ctx, input }) => {
+      const host = await effectiveHost(ctx.session.user.id);
+      if (host.kind === 'ssh') {
+        const result = await remoteRead(host, input.path, input.encoding);
+        return { ...result, language: languageForFile(result.path) };
+      }
+      const root = await activeRepoRoot(ctx.session.user.id);
+      const { abs, rel } = resolveWorkspacePath(input.path, root);
+      await assertWorkspacePathAllowed(abs, { root });
+      let buffer: Buffer;
+      try {
+        const info = await stat(abs);
+        if (info.isDirectory()) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: `Is a directory: ${rel}` });
+        }
+        if (info.size > MAX_READ_BYTES) {
+          throw new TRPCError({
+            code: 'PAYLOAD_TOO_LARGE',
+            message: `File is larger than 1 MB: ${rel}`,
+          });
+        }
+        buffer = await readFile(abs);
+      } catch (error) {
+        throw fsError(error, rel);
+      }
+      const encoding = input.encoding ?? detectFileEncoding(buffer);
+      const content = decodeFileBuffer(buffer, encoding);
+      if (content.slice(0, 8192).includes('\0')) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: `Binary file: ${rel}` });
+      }
+      return { path: rel, content, encoding, language: languageForFile(rel) };
+    }),
+};

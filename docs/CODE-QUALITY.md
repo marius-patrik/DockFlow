@@ -237,6 +237,15 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   and `isTypingTarget` one function per file (unit-tested); missing
   `NodeData`/`EdgeData`/`EditorContextValue`/`marker`/`dashArray`
   imports restored. Behaviour identical (mechanical extraction).
+- [x] `src/server/files.ts` (688 -> 15) split one function per file
+  into `src/server/files/` (constants, ignored-name, fs-error mapping,
+  language detection, input schemas, ripgrep runner/exclusions/option
+  args, workspace search, mutable-path guard) with procedure groups in
+  original order (inspection/mutation/search); original path is a
+  migration barrel, importers untouched, procedure names/order
+  identical (10). Helpers renamed descriptively (`ripgrepExclusions`,
+  `ripgrepOptionArgs`, `assertMutablePath`). Behaviour identical
+  (mechanical extraction; new helper unit tests 6/6).
 
 ## Worst offenders (multi-function / oversized)
 
@@ -272,6 +281,7 @@ consider raising to error.
 2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`,
    `database.ts`, `tiptap-typst.ts`, `context-bus.ts`, `pdf.ts`,
    `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts` done; next
+   `database.ts`, `tiptap-typst.ts`, `files.ts` done; next
    `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
    branches, split once those land) — server-processing rule makes
    these grow.
