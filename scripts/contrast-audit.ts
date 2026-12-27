@@ -162,7 +162,11 @@ function auditProfile(
   };
   for (const fgVar of vars.keys()) {
     if (!fgVar.endsWith('-foreground') && fgVar !== '--foreground') continue;
-    const base = fgVar === '--foreground' ? '--background' : fgVar.slice(0, -'-foreground'.length);
+    const rawBase =
+      fgVar === '--foreground' ? '--background' : fgVar.slice(0, -'-foreground'.length);
+    // An inactive foreground sits on its surface's background
+    // (--activitybar-inactive-foreground on --activitybar-background).
+    const base = rawBase.replace(/-inactive$/, '');
     if (fgVar.includes('-glyph-')) continue; // glyph sits on coloured disc, close-hover pair covers it
     const bgVar = vars.has(`${base}-background`)
       ? `${base}-background`

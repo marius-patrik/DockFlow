@@ -183,6 +183,27 @@ export const VIDEO_PREFERENCES: VideoPreferenceDefinition[] = [
     'Resume files where you left them (privacy).',
     true,
   ),
+  bool(
+    'networkMetadataFetch',
+    'interface',
+    'Network metadata fetching',
+    'Opt-in: allow poster, subtitle-provider and CDDB-class lookups over the network. Off keeps metadata local/embedded only.',
+    false,
+  ),
+  sel(
+    'parentalRatingCap',
+    'interface',
+    'Parental rating cap',
+    'Library items rated above this need the parental PIN (set in Video → Privacy). Off disables the lock.',
+    'off',
+    [
+      ['off', 'Off'],
+      ['g', 'G'],
+      ['pg', 'PG'],
+      ['pg13', 'PG-13'],
+      ['r', 'R'],
+    ],
+  ),
   sel(
     'viewMode',
     'interface',

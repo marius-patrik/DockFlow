@@ -41,6 +41,21 @@ import {
 } from '../lib/document/draw';
 import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
 import {
+  applyMathAutoCorrect,
+  convertEquationFormat,
+  equationsCatalogue,
+  equationToMathMl,
+  equationToNormalText,
+  equationToOmml,
+  latexToEquation,
+  mathMlToEquation,
+  normalizeEquationOptions,
+  normalTextToEquation,
+  numberEquations,
+  ommlToEquation,
+  validateEquation,
+} from '../lib/document/equations';
+import {
   collectFields,
   evaluateField,
   fieldCatalogue,
@@ -926,6 +941,59 @@ export const documentRouter = t.router({
         const { doc, report } = updateAllFields(input.doc, (input.context ?? {}) as never);
         return { doc, report, fields: collectFields(doc) };
       }),
+  }),
+  /** Equations §16 (docs/plans/document-equations.md); auto-MCP. */
+  equations: t.router({
+    catalogue: protectedProcedure.query(() => equationsCatalogue()),
+    convert: protectedProcedure
+      .input(
+        z.object({
+          source: z.string().max(5000),
+          format: z.enum(['professional', 'linear']).optional(),
+          display: z.boolean().optional(),
+          options: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const linear = latexToEquation(input.source);
+        return {
+          linear,
+          professional: convertEquationFormat(linear, 'professional'),
+          converted: convertEquationFormat(linear, input.format ?? 'professional'),
+          normalText: equationToNormalText(linear),
+          fromNormalText: normalTextToEquation(input.source),
+          omml: equationToOmml(linear),
+          mathMl: equationToMathMl(linear, input.display),
+          options: normalizeEquationOptions(input.options),
+          validation: validateEquation(linear),
+        };
+      }),
+    importMarkup: protectedProcedure
+      .input(
+        z.object({ markup: z.string().max(100_000), kind: z.enum(['omml', 'mathml', 'latex']) }),
+      )
+      .mutation(({ input }) => ({
+        source:
+          input.kind === 'omml'
+            ? ommlToEquation(input.markup)
+            : input.kind === 'mathml'
+              ? mathMlToEquation(input.markup)
+              : latexToEquation(input.markup),
+      })),
+    validate: protectedProcedure
+      .input(z.object({ source: z.string().max(5000), context: z.string().max(32).optional() }))
+      .query(({ input }) => validateEquation(input.source, input.context)),
+    number: protectedProcedure
+      .input(
+        z.object({
+          sources: z.array(z.string().max(500)).max(1000),
+          options: z.unknown().optional(),
+        }),
+      )
+      .mutation(({ input }) => ({ numbered: numberEquations(input.sources, input.options) })),
+    autoCorrect: protectedProcedure
+      .input(z.object({ source: z.string().max(5000), options: z.unknown().optional() }))
+      .mutation(({ input }) => ({ corrected: applyMathAutoCorrect(input.source, input.options) })),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
   insert: t.router({

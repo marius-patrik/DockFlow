@@ -9,9 +9,11 @@
  * Branch model (Patrik 2026-12-27): worktrees branch off dev and
  * merge into dev; main is the release/promotion branch, updated
  * only by promoting dev (PR dev -> main), never by slice merges.
- * On GitHub dev is protected (PR-merge only, no direct/force push,
- * no deletion, admins included), so the local merge-queue result
- * reaches GitHub dev via a PR, not a direct push.
+ * ALL merges go through GitHub PRs (Patrik 2026-12-27 23:03):
+ * main + dev are branch-protected (PR required, no direct/force
+ * push, no deletion, admins included). The local merge here only
+ * verifies the merged tree; the real merge is the PR into dev,
+ * after which local dev fast-forwards to GitHub dev.
  *
  * Usage:
  *   bun scripts/merge-queue.ts <branch> [--dry-run] [--skip-gates]
@@ -81,6 +83,7 @@ try {
     console.log('merge-queue: dry run — no merge performed');
     process.exit(0);
   }
+  const preMerge = (await git(['rev-parse', 'dev'], true)).out.trim();
   const merge = await git(['merge', '--no-edit', branch]);
   if (merge.code !== 0) {
     console.error(
@@ -103,7 +106,39 @@ try {
       }
     }
   }
-  console.log(`merge-queue: ${branch} integrated into dev, gates green`);
+  // Gates green on the merged tree. The local merge is verification
+  // only: undo it, push the branch, merge via PR into dev on GitHub
+  // (all merges through PRs, Patrik 2026-12-27 23:03), then
+  // fast-forward local dev to the GitHub result.
+  await git(['reset', '--hard', preMerge]);
+  const push = Bun.spawn(['bun', 'scripts/github-push.ts', branch], {
+    cwd: root,
+    stdout: 'inherit',
+    stderr: 'inherit',
+  });
+  if ((await push.exited) !== 0) {
+    console.error('merge-queue: GitHub push FAILED — branch is local only, push before reporting done');
+    process.exit(1);
+  }
+  const sshConfig = `${process.env.HOME}/.ssh/config`;
+  const macHost = process.env.DOCKFLOW_PUSH_HOST ?? 'patrik-mac';
+  const prScript = [
+    'export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH',
+    `gh pr create --repo marius-patrik/DockFlow --base dev --head ${branch} --title "merge: ${branch} into dev" --body "Integrated via merge-queue: local merged-tree gates green." 2>/dev/null || true`,
+    `gh pr merge --repo marius-patrik/DockFlow ${branch} --merge`,
+  ].join(' && ');
+  const pr = Bun.spawn(['ssh', '-F', sshConfig, macHost, prScript], {
+    cwd: root,
+    stdout: 'inherit',
+    stderr: 'inherit',
+  });
+  if ((await pr.exited) !== 0) {
+    console.error('merge-queue: PR create/merge FAILED — branch is pushed, merge the PR manually');
+    process.exit(1);
+  }
+  await git(['fetch', 'origin', 'dev']);
+  await git(['reset', '--hard', 'origin/dev']);
+  console.log(`merge-queue: ${branch} merged into dev via PR, gates green, local dev synced`);
   console.log(
     'merge-queue: release the slot (bun scripts/agent-slot.ts release <n>) and remove its worktree',
   );
