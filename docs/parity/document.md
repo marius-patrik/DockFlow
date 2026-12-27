@@ -275,12 +275,12 @@
 
 ### Header & Footer
 
-- [ ] Header gallery + insert; edit header
-- [ ] Footer gallery + insert; edit footer
-- [ ] Page number: top/bottom/margins/current position
-- [ ] Page number formats, start at, continue, chapter numbering
-- [ ] Remove page numbers / header / footer
-- [ ] Different first page, different odd/even, link to previous (§12)
+- [x] Header gallery + insert; edit header — 6-preset gallery (blank/title/date/author/chapter/page) as data, three-zone (left/centre/right) editor per variant, field tokens {page}/{pages}/{title}/{author}/{chapter}/{date}/{time} inserted at the cursor, engine `src/lib/document/header-footer.ts` unit-tested, server `document.insert.headerFooterCatalogue/headerFooter` auto-MCP, Typst three-zone grid export compile-verified 2026-12-27
+- [x] Footer gallery + insert; edit footer — 6-preset gallery (blank/page/X of Y/title/date/author), same zone editor and tokens as the header 2026-12-27
+- [x] Page number: top/bottom/margins/current position — position top/bottom/left-margin/right-margin with alignment, gallery presets, current position = {page} field inserted at the cursor in a zone; margin numbers fold into the header grid on Typst export (no margin content area) 2026-12-27
+- [x] Page number formats, start at, continue, chapter numbering — decimal/roman/letter formats, start-at (Typst page-counter update, physical-page variant selection) or continue (blank), chapter prefix with separator (heading counter on export) 2026-12-27
+- [x] Remove page numbers / header / footer — remove actions clear every variant; legacy sidebar fields stay synced with centre zones/enablement 2026-12-27
+- [x] Different first page, different odd/even, link to previous (§12) — first-page and even-page variants edited and resolved per physical page (automatic number lives in the primary variant, first/even carry {page} explicitly, as Word), link-to-previous stored and resolved; multiple sections (§12) remain the follow-up 2026-12-27
 
 ### Text
 
