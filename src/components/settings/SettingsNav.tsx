@@ -1,0 +1,61 @@
+import { cn } from 'cn';
+
+export interface SettingsNavItem {
+  id: string;
+  label: string;
+  group: string;
+  modifiedCount?: number;
+  active: boolean;
+  onSelect: () => void;
+  prefetch?: () => void;
+}
+
+/** Settings section navigation: grouped items with modified-count badges. */
+export function SettingsNav({ items }: { items: SettingsNavItem[] }) {
+  const navItems = items;
+  return (
+    <nav
+      aria-label="Settings sections"
+      className="flex w-44 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border p-2"
+    >
+      {navItems.map((item, index) => (
+        <div key={item.id} className="contents">
+          {item.group !== navItems[index - 1]?.group ? (
+            <p
+              className={cn(
+                'px-2 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase',
+                index > 0 && 'pt-3',
+              )}
+            >
+              {item.group}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            aria-current={item.active || undefined}
+            className={cn(
+              'flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground',
+              item.active
+                ? 'bg-accent font-medium text-accent-foreground'
+                : 'text-muted-foreground',
+            )}
+            onClick={item.onSelect}
+            onMouseEnter={item.prefetch}
+            onFocus={item.prefetch}
+          >
+            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+            {item.modifiedCount ? (
+              <span
+                role="img"
+                className="shrink-0 rounded-full bg-primary/15 px-1.5 text-[11px] font-medium text-primary"
+                aria-label={`${item.modifiedCount} modified`}
+              >
+                {item.modifiedCount}
+              </span>
+            ) : null}
+          </button>
+        </div>
+      ))}
+    </nav>
+  );
+}

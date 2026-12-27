@@ -2165,3 +2165,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   editor gallery/shortcuts/Find style filter are catalogue-aware;
   EN/CS/SK strings; parity 67→74 checked / 715 remain (style sets
   in §13 remain). Contract `docs/plans/document-user-styles.md`.
+- 2026-12-27 code quality: `SettingsPanel.tsx` 996 → 807 — nav
+  (`SettingsNav`), schema form (`SettingsForm`) and search/danger
+  dialogs (`SettingsDialogs`) extracted verbatim to
+  `src/components/settings/*`; behaviour identical (Biome clean apart
+  from pre-existing panel warnings; settings/theme unit tests 28/28).
