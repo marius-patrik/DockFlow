@@ -305,10 +305,10 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
               <DropdownMenuItem
                 onClick={() => {
                   resetLayout();
-                  toast.add({ title: 'Layout reset' });
+                  toast.add({ title: 'Layout reset — workspace empty' });
                 }}
               >
-                <RotateCcw /> Reset layout
+                <RotateCcw /> Reset layout (close all)
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={toggleSidebar}>

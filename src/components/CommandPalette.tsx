@@ -114,11 +114,11 @@ export function CommandPalette({
       },
     },
     {
-      label: 'Reset layout',
+      label: 'Reset layout (close all)',
       icon: RotateCcw,
       action: () => {
         resetLayout();
-        toast.add({ title: 'Layout reset' });
+        toast.add({ title: 'Layout reset — workspace empty' });
       },
     },
   ].filter((item) => matches(item.label));

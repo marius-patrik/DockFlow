@@ -21,7 +21,6 @@ import {
   X,
 } from 'lucide-react';
 import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -77,7 +76,6 @@ function openSettings() {
 }
 
 export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
-  const { t } = useTranslation();
   const { toggleSidebar } = useSidebar();
   const activePanelId = useAppStore((state) => state.activePanelId);
   const selectedFile = useAppStore((state) => state.selectedFile);
@@ -108,8 +106,6 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
 
   return (
     <header className="relative z-20 flex h-9 shrink-0 items-center gap-2 border-b border-border bg-sidebar px-2 text-sidebar-foreground select-none">
-      <span className="pr-1 text-sm font-semibold">{t('title')}</span>
-
       <Menubar className="h-7 border-none bg-transparent p-0 shadow-none">
         <MenubarMenu>
           <MenubarTrigger>File</MenubarTrigger>
@@ -254,10 +250,10 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
             <MenubarItem
               onClick={() => {
                 resetLayout();
-                toast.add({ title: 'Layout reset' });
+                toast.add({ title: 'Layout reset — workspace empty' });
               }}
             >
-              <RotateCcw /> Reset layout
+              <RotateCcw /> Reset layout (close all)
             </MenubarItem>
           </MenubarContent>
         </MenubarMenu>

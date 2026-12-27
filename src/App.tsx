@@ -10,6 +10,7 @@ import { CommandPalette } from '@/components/CommandPalette';
 import { GlobalContextMenu } from '@/components/GlobalContextMenu';
 import { FloatingOmnibar } from '@/components/Omnibar';
 import { TitleBar } from '@/components/TitleBar';
+import { Button } from '@/components/ui/button';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -21,6 +22,7 @@ import {
   ensureLayoutWiring,
   initLayout,
   loadLayout,
+  openPanel,
   setLayoutSyncHandler,
 } from '@/lib/layout';
 import { applySettings, loadLocalSettings } from '@/lib/settings';
@@ -73,7 +75,18 @@ function useLayoutSync() {
   }, [userId, client]);
 
   useEffect(() => {
-    if (!userId || !serverLayout.data?.data || !serverLayout.data.updatedAt) return;
+    if (!userId || serverLayout.isPending) return;
+    if (!serverLayout.data?.data || !serverLayout.data.updatedAt) {
+      const local = useAppStore.getState().layoutBlob;
+      if (local && appliedFor.current !== `${userId}:empty`) {
+        appliedFor.current = `${userId}:empty`;
+        client.layouts.save
+          .mutate({ data: local })
+          .then((result) => useAppStore.setState({ layoutUpdatedAt: result.updatedAt }))
+          .catch(() => {});
+      }
+      return;
+    }
     const key = `${userId}:${serverLayout.data.updatedAt}`;
     if (appliedFor.current === key) return;
     appliedFor.current = key;
@@ -85,12 +98,48 @@ function useLayoutSync() {
       useAppStore
         .getState()
         .setLayoutBlob(serverLayout.data.data as LayoutBlob, serverLayout.data.updatedAt);
+    } else if (!serverNewer) {
+      // Local copy is newer: push it up so the account catches up.
+      const local = useAppStore.getState().layoutBlob;
+      if (local) {
+        client.layouts.save
+          .mutate({ data: local })
+          .then((result) => useAppStore.setState({ layoutUpdatedAt: result.updatedAt }))
+          .catch(() => {});
+      }
     }
-  }, [userId, serverLayout.data]);
+  }, [userId, serverLayout.data, serverLayout.isPending, client]);
+}
+
+function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 text-center">
+      <p className="text-2xl font-semibold tracking-tight text-muted-foreground/60">Dockflow</p>
+      <p className="max-w-sm text-sm text-muted-foreground">
+        Nothing open. Pick a panel from the sidebar, or search files and commands.
+      </p>
+      <div className="pointer-events-auto flex gap-2">
+        <Button variant="outline" size="sm" onClick={onOpenPalette}>
+          Search… <kbd className="ml-1 text-xs text-muted-foreground">⌘K</kbd>
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => openPanel('files')}>
+          Open Files
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => openPanel('settings')}>
+          Settings
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground/70">
+        ⌘K palette · ⌘B sidebar · right-click for actions
+      </p>
+    </div>
+  );
 }
 
 function DockflowShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [layoutReady, setLayoutReady] = useState(false);
+  const panelIds = useAppStore((state) => state.panelIds);
   useLayoutSync();
   useFileWatch();
 
@@ -130,15 +179,21 @@ function DockflowShell() {
           <AppSidebar />
           <SidebarInset className="min-h-0 min-w-0">
             <AppHeader />
-            <main className="min-h-0 flex-1">
+            <main className="relative min-h-0 flex-1">
               <DockviewReact
                 className="dockview-theme-dark h-full"
                 theme={themeDark}
                 components={dockviewComponents}
                 tabComponents={dockviewTabComponents}
                 defaultTabComponent={dockviewDefaultTabComponent}
-                onReady={initLayout}
+                onReady={(event) => {
+                  initLayout(event);
+                  setLayoutReady(true);
+                }}
               />
+              {layoutReady && panelIds.length === 0 ? (
+                <EmptyWorkspace onOpenPalette={() => setPaletteOpen(true)} />
+              ) : null}
             </main>
             <AppFooter />
           </SidebarInset>

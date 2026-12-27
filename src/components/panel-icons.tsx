@@ -1,11 +1,9 @@
 import {
-  BlocksIcon,
   DatabaseIcon,
   FilePenLineIcon,
   FolderTreeIcon,
   GitBranchIcon,
   GithubIcon,
-  LayoutGridIcon,
   ListIcon,
   SettingsIcon,
   TerminalIcon,
@@ -21,7 +19,6 @@ export type AnimatedIcon = ComponentType<{
 }>;
 
 export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = {
-  overview: LayoutGridIcon,
   files: FolderTreeIcon,
   git: GitBranchIcon,
   github: GithubIcon,
@@ -29,7 +26,6 @@ export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = {
   flow: WorkflowIcon,
   data: DatabaseIcon,
   terminal: TerminalIcon,
-  components: BlocksIcon,
   virtual: ListIcon,
   settings: SettingsIcon,
 };

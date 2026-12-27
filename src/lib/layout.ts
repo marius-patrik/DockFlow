@@ -9,7 +9,6 @@ import { DockviewTab } from '@/components/DockviewTab';
 import i18n from '@/i18n';
 import { FileExplorerPanel } from '@/panels/FileExplorerPanel';
 import { GitHubPanel } from '@/panels/GitHubPanel';
-import { OverviewPanel } from '@/panels/OverviewPanel';
 import { TerminalPanel } from '@/panels/TerminalPanel';
 import { VirtualPanel } from '@/panels/VirtualPanel';
 import { type LayoutBlob, registerEditorOpener, useAppStore } from '@/store/app-store';
@@ -40,7 +39,6 @@ export function pathFromPanelId(id: string | null | undefined): string | null {
 }
 
 export const PANEL_IDS = [
-  'overview',
   'files',
   'git',
   'github',
@@ -48,7 +46,6 @@ export const PANEL_IDS = [
   'flow',
   'data',
   'terminal',
-  'components',
   'virtual',
   'settings',
 ] as const;
@@ -62,7 +59,6 @@ export interface PanelDefinition {
 }
 
 export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
-  overview: { id: 'overview', titleKey: 'overview', component: OverviewPanel },
   files: { id: 'files', titleKey: 'files', component: FileExplorerPanel },
   git: {
     id: 'git',
@@ -98,17 +94,6 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     ),
   },
   terminal: { id: 'terminal', titleKey: 'terminal', component: TerminalPanel },
-  components: {
-    id: 'components',
-    titleKey: 'components',
-    component: lazyPanel(
-      () =>
-        import('@/panels/ComponentsPanel').then((module) => ({
-          default: module.ComponentsPanel,
-        })),
-      'Loading components…',
-    ),
-  },
   virtual: { id: 'virtual', titleKey: 'virtual', component: VirtualPanel },
   settings: {
     id: 'settings',
@@ -227,29 +212,121 @@ function isValidBlob(value: unknown): value is LayoutBlob {
   return blob.version === 1 && Boolean(blob.layout) && typeof blob.layout === 'object';
 }
 
-/** Apply a layout blob; returns false (leaving the default) on any failure. */
+const KNOWN_COMPONENTS = new Set<string>([...PANEL_IDS, EDITOR_FILE_COMPONENT]);
+
+type SerializedNode = {
+  type?: string;
+  data?: unknown;
+  [key: string]: unknown;
+};
+
+/**
+ * Drop panels whose component no longer exists (e.g. removed Overview /
+ * Components panels in old saved layouts) from a serialized Dockview layout.
+ * Returns a pruned copy, or null when nothing recognisable remains.
+ */
+function pruneSerializedLayout(layout: unknown): SerializedDockview | null {
+  if (!layout || typeof layout !== 'object') return null;
+  const source = structuredClone(layout) as {
+    grid?: { root?: SerializedNode };
+    panels?: Record<string, { contentComponent?: string }>;
+    floatingGroups?: Array<{ data?: SerializedNode }>;
+    popoutGroups?: Array<{ data?: SerializedNode }>;
+    activeGroup?: string;
+  };
+  if (!source.panels || typeof source.panels !== 'object') return null;
+
+  const kept = new Set<string>();
+  for (const [id, panel] of Object.entries(source.panels)) {
+    if (panel?.contentComponent && KNOWN_COMPONENTS.has(panel.contentComponent)) {
+      kept.add(id);
+    } else {
+      delete source.panels[id];
+    }
+  }
+  if (kept.size === 0) return null;
+
+  // Grid leaves / floating / popout groups hold `views: panelId[]`.
+  const pruneNode = (node: SerializedNode | undefined): boolean => {
+    if (!node || typeof node !== 'object') return false;
+    if (Array.isArray(node.data)) {
+      node.data = (node.data as SerializedNode[]).filter((child) => pruneNode(child));
+      return (node.data as SerializedNode[]).length > 0;
+    }
+    const leaf = node.data as { views?: string[]; activeView?: string } | undefined;
+    if (leaf && Array.isArray(leaf.views)) {
+      leaf.views = leaf.views.filter((id) => kept.has(id));
+      if (leaf.activeView && !leaf.views.includes(leaf.activeView)) {
+        leaf.activeView = leaf.views[0];
+      }
+      return leaf.views.length > 0;
+    }
+    return false;
+  };
+
+  const rootOk = pruneNode(source.grid?.root);
+  if (source.floatingGroups) {
+    source.floatingGroups = source.floatingGroups.filter((group) => pruneNode(group.data));
+  }
+  if (source.popoutGroups) {
+    source.popoutGroups = source.popoutGroups.filter((group) => pruneNode(group.data));
+  }
+  // Panels only referenced by pruned-away groups would break fromJSON.
+  const referenced = new Set<string>();
+  const collect = (node: SerializedNode | undefined) => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node.data)) {
+      for (const child of node.data as SerializedNode[]) collect(child);
+      return;
+    }
+    const leaf = node.data as { views?: string[] } | undefined;
+    for (const id of leaf?.views ?? []) referenced.add(id);
+  };
+  collect(source.grid?.root);
+  for (const group of source.floatingGroups ?? []) collect(group.data);
+  for (const group of source.popoutGroups ?? []) collect(group.data);
+  for (const id of Object.keys(source.panels)) {
+    if (!referenced.has(id)) delete source.panels[id];
+  }
+  if (!rootOk && referenced.size === 0) return null;
+  return source as unknown as SerializedDockview;
+}
+
+/** Apply a layout blob; empty/corrupt blobs recover to an empty workspace. */
 export function loadLayout(blob: unknown): boolean {
   if (!api || !isValidBlob(blob)) return false;
+  const pruned = pruneSerializedLayout(blob.layout);
   applying = true;
   try {
-    api.fromJSON(blob.layout as SerializedDockview);
-    if (api.panels.length === 0) throw new Error('empty layout');
+    if (!pruned) {
+      // Nothing recognisable left (fresh/corrupt/removed panels only):
+      // recover to the empty workspace instead of crashing.
+      api.clear();
+    } else {
+      api.fromJSON(pruned);
+    }
     retitlePanels();
     syncStore();
     return true;
   } catch {
+    try {
+      api.clear();
+      syncStore();
+    } catch {
+      // Dockview itself is broken; leave whatever is on screen.
+    }
     return false;
   } finally {
     applying = false;
   }
 }
 
+/** Reset = back to the empty workspace (the default layout). */
 export function resetLayout() {
   if (!api) return;
   applying = true;
   try {
     api.clear();
-    applyDefaultLayout(api);
   } finally {
     applying = false;
   }
@@ -275,25 +352,6 @@ function addPanel(id: PanelId, position?: Parameters<DockviewApi['addPanel']>[0]
   });
 }
 
-function applyDefaultLayout(dockview: DockviewApi) {
-  const overview = addPanel('overview');
-  if (!overview) return;
-  addPanel('components', { referencePanel: overview, direction: 'within' });
-  const flow = addPanel('flow', { referencePanel: overview, direction: 'right' });
-  const files = addPanel('files', { referencePanel: overview, direction: 'below' });
-  if (files) {
-    addPanel('git', { referencePanel: files, direction: 'within' });
-    addPanel('github', { referencePanel: files, direction: 'within' });
-  }
-  if (flow) {
-    const data = addPanel('data', { referencePanel: flow, direction: 'below' });
-    if (data) addPanel('terminal', { referencePanel: data, direction: 'within' });
-  }
-  if (files) addPanel('virtual', { referencePanel: files, direction: 'below' });
-  overview.api.setActive();
-  void dockview;
-}
-
 /** Wire a ready Dockview instance: restore layout, mirror state, persist changes. */
 export function initLayout(event: DockviewReadyEvent) {
   for (const disposable of disposables) disposable.dispose();
@@ -303,24 +361,35 @@ export function initLayout(event: DockviewReadyEvent) {
 
   registerEditorOpener((path) => openFileInEditor(path));
 
+  // Restore the remembered layout; with none/corrupt, start empty.
   const stored = useAppStore.getState().layoutBlob;
   if (!loadLayout(stored)) {
     applying = true;
     try {
       api.clear();
-      applyDefaultLayout(api);
     } finally {
       applying = false;
     }
   }
   syncStore();
 
+  const onChange = () => {
+    syncStore();
+    schedulePersist();
+  };
   disposables.push(
-    api.onDidActivePanelChange(() => syncStore()),
-    api.onDidAddPanel(() => syncStore()),
-    api.onDidRemovePanel(() => syncStore()),
-    api.onDidLayoutChange(() => schedulePersist()),
+    api.onDidActivePanelChange(onChange),
+    api.onDidAddPanel(onChange),
+    api.onDidRemovePanel(onChange),
+    api.onDidLayoutChange(onChange),
   );
+
+  // Flush the local copy synchronously before the tab goes away.
+  const flush = () => saveLayout();
+  window.addEventListener('beforeunload', flush);
+  disposables.push({
+    dispose: () => window.removeEventListener('beforeunload', flush),
+  });
 }
 
 export function openPanel(id: PanelId) {

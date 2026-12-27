@@ -11,8 +11,6 @@ export type OmnibarLocation = 'header' | 'statusbar' | 'sidebar' | 'hidden' | 'f
 export type TabDisplay = 'icon' | 'icon-text' | 'text';
 
 interface AppState {
-  counter: number;
-  selectedNode: string | null;
   /** Id of the currently active Dockview panel, mirrored from Dockview events. */
   activePanelId: string | null;
   /** Ids of all currently open Dockview panels. */
@@ -34,9 +32,6 @@ interface AppState {
   omnibarLocation: OmnibarLocation;
   /** Dockview tab label mode. Mirrors `appearance.tabDisplay`; persisted locally. */
   tabDisplay: TabDisplay;
-  increment: () => void;
-  reset: () => void;
-  selectNode: (id: string | null) => void;
   setActivePanelId: (id: string | null) => void;
   setPanelIds: (ids: string[]) => void;
   setSelectedFile: (path: string | null) => void;
@@ -63,8 +58,6 @@ export function registerEditorOpener(opener: ((path: string) => void) | null) {
 export const useAppStore = create<AppState>()(
   persist(
     (set) => ({
-      counter: 0,
-      selectedNode: null,
       activePanelId: null,
       panelIds: [],
       selectedFile: null,
@@ -75,9 +68,6 @@ export const useAppStore = create<AppState>()(
       authDialogOpen: false,
       omnibarLocation: 'header',
       tabDisplay: 'icon-text',
-      increment: () => set((state) => ({ counter: state.counter + 1 })),
-      reset: () => set({ counter: 0 }),
-      selectNode: (id) => set({ selectedNode: id }),
       setActivePanelId: (id) => set({ activePanelId: id }),
       setPanelIds: (ids) => set({ panelIds: ids }),
       setSelectedFile: (path) => set({ selectedFile: path }),
