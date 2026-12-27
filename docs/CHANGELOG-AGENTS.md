@@ -1639,3 +1639,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   picture package, PDF presentation; panel Actions & automation
   section, `image.*` auto-MCP, unit tests 8/8 + `scripts/image-smoke.ts`
   all ok. Compound parity boxes stay unchecked (602 open).
+- 2026-12-27: Image slice 12 workspace/preferences/performance
+  §22/§23/§25: seven built-in workspaces + custom save/delete/reset,
+  39-panel catalogue with per-workspace visibility, lock/presentation/
+  touch flags, menu hide/colour, shortcut sets + conflict detection +
+  `.kys` round-trip, 15-category preferences model (clamp/diff/reset),
+  performance readout (memory budget/cache pyramid/scratch/efficiency),
+  units + ruler ticks, colour-blind proof simulation, home recents;
+  per-account `_workspace.json`, panel Workspace & preferences section,
+  `image.*` auto-MCP, unit tests 8/8 + `scripts/image-smoke.ts` all ok.
+  Compound parity boxes stay unchecked (602 open).
