@@ -682,6 +682,13 @@ svg.lucide.size-12,
   --dock-indicator-background: var(--primary);
   --dock-indicator-size: 4px;
   --dock-separator: var(--border);
+  --pinned-hover-width: 224px;
+  --pinned-hover-radius: 0.75rem;
+  --pinned-hover-padding: 8px;
+  --pinned-hover-gap: 8px;
+  --pinned-hover-thumbnail-height: 96px;
+  --pinned-hover-thumbnail-background: var(--muted);
+  --pinned-hover-thumbnail-foreground: var(--muted-foreground);
   /* Window controls: ONE parameter set, macOS traffic lights and
      Windows caption buttons are presets (bundles below keyed off
      html[data-window-controls]; profiles pin the same vars as data).

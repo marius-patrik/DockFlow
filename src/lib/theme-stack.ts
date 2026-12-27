@@ -337,6 +337,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.pinnedDockRecentsCount',
   'general.pinnedDockSeparator',
   'general.pinnedDockShowSettings',
+  'general.pinnedHoverPreview',
+  'general.pinnedHoverDelay',
   'general.activityBarLabels',
   'editor.fontSize',
   'editor.tabSize',

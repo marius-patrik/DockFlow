@@ -534,7 +534,14 @@ parameter values. Every row must be a Dockflow parameter:
   separator before-settings/before-recents/both/none; macOS ships
   recents on as layout data; `docs/plans/styling-dock-recents.md`)
 - [ ] Dock minimise-into-icon + open-app bounce (§H)
-- [ ] Taskbar thumbnail previews / jump lists on hover
+- [x] Taskbar thumbnail previews / jump lists on hover
+  (`general.pinnedHoverPreview` off/preview/jump-list/both +
+  `general.pinnedHoverDelay`, theme-managed; shared pinned button on
+  dock/activity bars/sidebar list shows a PreviewCard with schematic
+  thumbnail, open/active state, badge and Open/Focus, Close panel,
+  Pin/Unpin jump actions; `--pinned-hover-*` vars; Windows ships
+  `both`, macOS ships `preview` as layout data;
+  `docs/plans/styling-hover-preview.md`)
 - [x] Taskbar labels mode never/always/when-full
   (`general.activityBarLabels` select; legacy booleans resolve
   true->always/false->never; when-full hides labels once labelled
