@@ -908,4 +908,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'Repository fully localised EN/CS/SK, including repo home, profile and create dialogs',
     surface: 'Repository panel',
   },
+  {
+    date: '2026-12-27',
+    title: 'Canonical TODO list: active work, backlog, decisions, done',
+    surface: 'TODO.md',
+  },
+  {
+    date: '2026-12-27',
+    title: 'TODO list lettered sections with stable item IDs (A1, B3…)',
+    surface: 'TODO.md',
+  },
 ];

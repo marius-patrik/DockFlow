@@ -4581,3 +4581,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   placeholders/aria/empty states. Hardcoded-chrome audit leaves only
   proper nouns, closing the i18n parity box. Parity 171/176 (other
   5 open boxes have no GitHub API).
+- 2026-12-27: TODO.md canonicalised per Patrik 21:46 — backlog+active
+  reorganised into one structured todo (Active / Backlog by category
+  with measured parity counts / Decisions / Infra / Done recently);
+  rule added: every completion/merge/request/decision updates TODO.md
+  same-change, todo answers read from it complete. Duplicate stacking-
+  themes paragraph in AGENTS.md merged to make room.
+- 2026-12-27: TODO.md format per Patrik 21:53 — sections lettered
+  A–I, every item numbered within its section with a stable ID
+  (A1, B3…); moving an item keeps its ID, IDs never reused, new items
+  take the next unused number. AGENTS TODO rule updated to match.

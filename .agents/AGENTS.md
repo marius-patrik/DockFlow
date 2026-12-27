@@ -52,6 +52,10 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   rules and docs state what the system does/is (positive statements), kept
   up to date in the same change; stale/negative framing gets rewritten,
   not appended to. Verify script enforces freshness.
+- **TODO.md is the canonical todo list** (Patrik 2026-12-27 21:46/21:53):
+  backlog + active in `TODO.md`, lettered sections, stable IDs (A1, B3…;
+  moves keep ID, never reused). Every completion/merge/request/decision
+  updates it same-change; todo answers read from it complete, no sample.
 - **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
   server; agents get exactly human-level control through the same API,
@@ -459,16 +463,11 @@ reference/history load just-in-time). Update it same-change.
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
   Settings per profile: snapshots, switch captures/restores, no leakage;
   manifest `extends` stacks parents first, `keybindings.json` is a layer kind.
-  Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`);
-  standalone packs import/export via `src/lib/icon-pack/` (native + VS Code themes).
-- Stacking themes (ADR-0024): profile = folder of JSONs in repo `profiles/<id>/` (built-ins)
-  or settings record + `data/profiles/` mirror (user). Resolution defaults -> stack layers
-  -> user overrides; only `THEME_MANAGED_KEYS` in layers. Settings per profile: snapshots,
-  switch captures/restores, no leakage; manifest `extends` stacks parents first,
-  `keybindings.json` is a layer kind. Icon packs/mappings/custom SVGs are settings layers.
-  Theme editor: structured control per var shape (shadow/font/enum/easing/filter/features/
-  length-expression, raw escape) + where-used index (`scripts/theme-var-usage.ts`).
-  Icon packs/mappings/SVGs are layers; dock/rail previews live in Settings.
+  Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`,
+  `src/lib/icon-pack/` native + VS Code themes); dock/rail previews in Settings.
+  Theme editor: structured control per var shape (shadow/font/enum/easing/
+  filter/features/length-expression, raw escape) + where-used index
+  (`scripts/theme-var-usage.ts`).
 
 ## Maintenance log
 
