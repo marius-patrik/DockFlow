@@ -1116,11 +1116,19 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   `host-switcher` shell element (status bar first, layout v7
   migration) + manage dialog. Next slices route Explorer/git/repos/
   watch/DB/document/music/video/ACP through run-on-host.
-- 2026-12-27 LSP plan (Patrik: full proper LSP for editor + agents):
-  contract `docs/plans/lsp.md`, ADR-0031 (Proposed, dependency picks
-  pending Patrik). One server-side LSP host per (user, host incl.
-  SSH, workspace, server), shared by Monaco native `MonacoLspClient`
-  (in monaco-editor 0.58, zero new client deps) over WS proxy and
-  agents via `lsp.*` tRPC auto-MCP. Registry + pinned managed
-  installs, trust prompt, pull+push diagnostics (TS7 `tsc --lsp`;
-  TS<=6 `typescript-language-server`).
+- 2026-12-27 LSP slice 0+1 live (contract `docs/plans/lsp.md`,
+  ADR-0031 Accepted; Patrik approved native Monaco client +
+  `vscode-languageserver-protocol` types): server host
+  `src/server/lsp/` (one process per user/workspace/server, initialize
+  once, document registry, push+pull diagnostics cache, applyEdit
+  broker for closed files), TypeScript via project/bundled
+  `tsc --lsp --stdio`, editor native `MonacoLspClient` over
+  `/api/lsp/ws` (file-URI models, cross-file definition opener,
+  built-in TS worker retired, `lsp.enabled` setting), agents via
+  `lsp.*` tRPC auto-MCP (servers/restart/diagnostics/hover/
+  definition/typeDefinition/implementation/references/symbols/
+  workspaceSymbols/completion). Verified `scripts/lsp-smoke.ts`.
+  Monaco lowercases didOpen URIs: registry identity is
+  case-insensitive, canonical URI stored. Next: slice 2 rename/code
+  actions/formatting/Problems panel, slice 3 registry breadth +
+  managed installs, slice 4 SSH spawn.

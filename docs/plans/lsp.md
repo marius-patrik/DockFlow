@@ -1,8 +1,12 @@
 # LSP — plan & contract (editor + agents)
 
-Status: slice 0+1 building 2026-12-27 (Patrik approved native
+Status: slice 0+1 shipped 2026-12-27 (Patrik approved native
 MonacoLspClient + `vscode-languageserver-protocol` types). Decision
-record: ADR-0031.
+record: ADR-0031. Shipped: host/session/document registry,
+push+pull diagnostics, TypeScript `tsc --lsp`, editor client +
+definition opener, agent `lsp.*` read tools, `scripts/lsp-smoke.ts`.
+Slice 2 next: rename/code actions/formatting agent+editor polish,
+Problems panel, Settings → Language Servers, trust prompt.
 
 ## Goal
 
