@@ -672,7 +672,7 @@ check(
       ui.includes('WorkflowFileDialog') &&
       ui.includes('StarterWorkflows') &&
       ui.includes('ActionsUsage') &&
-      actions.includes('View / edit') &&
+      actions.includes('repository.actions.viewEdit') &&
       releases.includes('ReleaseCompare') &&
       releases.includes('defaultCompareTag'),
   ),
