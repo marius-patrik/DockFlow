@@ -1,0 +1,452 @@
+import { useMutation } from '@tanstack/react-query';
+import { Play, SlidersHorizontal } from 'lucide-react';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  CAD_COMMANDS,
+  CAD_SCRIPT_HELP,
+  CAD_WORKSPACES,
+  MOUSE_PRESETS,
+  normalizeCustomisation,
+} from '@/lib/cad/customisation';
+import type { CadCustomisation, CadDesign, CadMousePreset, CadWorkspaceId } from '@/lib/cad-types';
+import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import { useTRPC } from '@/lib/trpc';
+
+/**
+ * Customisation sidebar section (Fusion parity §17): toolbar pins
+ * per workspace, shortcut bar (S) set, marking menus per context,
+ * Fusion-default keybindings (rebindable in Settings → Keybindings,
+ * conflict-checked), mouse/navigation presets, preferences, add-in
+ * manifests, sandboxed script console, macro recording/replay and
+ * batch operations. Workspace layouts persist per account via the
+ * shell layout system.
+ */
+
+const selectClass = 'h-7 w-full rounded-md border border-border bg-background px-1 text-xs';
+
+export function CustomisationSection({
+  design,
+  designName,
+  onChange,
+  onNotice,
+}: {
+  design: CadDesign;
+  designName: string;
+  onChange: (design: CadDesign) => void;
+  onNotice: (message: string | null) => void;
+}) {
+  useKeybindingsVersion();
+  const trpc = useTRPC();
+  const scriptRun = useMutation(trpc.cad.scriptRun.mutationOptions());
+  const addInParse = useMutation(trpc.cad.customisationAddIn.mutationOptions());
+  const batch = useMutation(trpc.cad.batchPlan.mutationOptions());
+  const customisation = normalizeCustomisation(design.customisation);
+  const [workspace, setWorkspace] = useState<CadWorkspaceId>('solid');
+  const [context, setContext] = useState('face');
+  const [script, setScript] = useState(
+    "design.add_box('Plate', 40, 30, 5)\nprint(design.features)",
+  );
+  const [manifest, setManifest] = useState('');
+  const [output, setOutput] = useState('');
+
+  const update = (next: CadCustomisation) => onChange({ ...design, customisation: next });
+  const toggleIn = (ids: string[], id: string) =>
+    ids.includes(id) ? ids.filter((entry) => entry !== id) : [...ids, id];
+  const pins = customisation.toolbarPins[workspace] ?? [];
+  const marking = customisation.markingMenus[context] ?? [];
+  const prefs = customisation.preferences;
+
+  const commandRow = (
+    command: (typeof CAD_COMMANDS)[number],
+    checked: boolean,
+    onToggle: () => void,
+  ) => (
+    <li key={command.id} className="flex items-center gap-1 text-xs">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={onToggle}
+        aria-label={`Toggle ${command.label}`}
+      />
+      <span className="min-w-0 flex-1 truncate">{command.label}</span>
+      <span className="text-muted-foreground">{bindingLabel(command.id)}</span>
+    </li>
+  );
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center gap-1 text-xs font-medium text-muted-foreground">
+        <SlidersHorizontal className="size-3.5" /> Customisation & API
+      </div>
+
+      <label className="block text-[11px] text-muted-foreground">
+        Toolbar pins — workspace
+        <select
+          className={selectClass}
+          value={workspace}
+          onChange={(event) => setWorkspace(event.target.value as CadWorkspaceId)}
+        >
+          {CAD_WORKSPACES.map((entry) => (
+            <option key={entry.id} value={entry.id}>
+              {entry.label}
+            </option>
+          ))}
+        </select>
+      </label>
+      <ul className="max-h-36 space-y-0.5 overflow-auto">
+        {CAD_COMMANDS.filter((c) => c.workspace === workspace).map((command) =>
+          commandRow(command, pins.includes(command.id), () =>
+            update({
+              ...customisation,
+              toolbarPins: {
+                ...customisation.toolbarPins,
+                [workspace]: toggleIn(pins, command.id),
+              },
+            }),
+          ),
+        )}
+      </ul>
+
+      <div className="text-[11px] font-medium text-muted-foreground">
+        Shortcut bar (S) — {customisation.shortcutBar.length} commands
+      </div>
+      <ul className="max-h-28 space-y-0.5 overflow-auto">
+        {CAD_COMMANDS.map((command) =>
+          commandRow(command, customisation.shortcutBar.includes(command.id), () =>
+            update({
+              ...customisation,
+              shortcutBar: toggleIn(customisation.shortcutBar, command.id),
+            }),
+          ),
+        )}
+      </ul>
+
+      <label className="block text-[11px] text-muted-foreground">
+        Marking menu — context
+        <select
+          className={selectClass}
+          value={context}
+          onChange={(event) => setContext(event.target.value)}
+        >
+          {Object.keys(customisation.markingMenus).map((entry) => (
+            <option key={entry} value={entry}>
+              {entry}
+            </option>
+          ))}
+        </select>
+      </label>
+      <ul className="max-h-28 space-y-0.5 overflow-auto">
+        {CAD_COMMANDS.map((command) =>
+          commandRow(command, marking.includes(command.id), () =>
+            update({
+              ...customisation,
+              markingMenus: {
+                ...customisation.markingMenus,
+                [context]: toggleIn(marking, command.id),
+              },
+            }),
+          ),
+        )}
+      </ul>
+
+      <label className="block text-[11px] text-muted-foreground">
+        Mouse / navigation preset
+        <select
+          className={selectClass}
+          value={customisation.mousePreset}
+          onChange={(event) =>
+            update({ ...customisation, mousePreset: event.target.value as CadMousePreset })
+          }
+        >
+          {Object.entries(MOUSE_PRESETS).map(([id, preset]) => (
+            <option key={id} value={id}>
+              {preset.label} — orbit {preset.orbit}, pan {preset.pan}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <div className="grid grid-cols-2 gap-1">
+        <label className="text-[11px] text-muted-foreground">
+          Units
+          <select
+            className={selectClass}
+            value={prefs.units}
+            onChange={(event) =>
+              update({
+                ...customisation,
+                preferences: { ...prefs, units: event.target.value as typeof prefs.units },
+              })
+            }
+          >
+            {['mm', 'cm', 'm', 'in', 'ft'].map((unit) => (
+              <option key={unit} value={unit}>
+                {unit}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label htmlFor="cad-pref-precision" className="text-[11px] text-muted-foreground">
+          Precision
+          <Input
+            type="number"
+            className="h-7 text-xs"
+            id="cad-pref-precision"
+            value={prefs.precision}
+            onChange={(event) =>
+              update({
+                ...customisation,
+                preferences: { ...prefs, precision: Number(event.target.value) || 0 },
+              })
+            }
+          />
+        </label>
+        <label className="text-[11px] text-muted-foreground">
+          Graphics quality
+          <select
+            className={selectClass}
+            value={prefs.graphicsQuality}
+            onChange={(event) =>
+              update({
+                ...customisation,
+                preferences: {
+                  ...prefs,
+                  graphicsQuality: event.target.value as typeof prefs.graphicsQuality,
+                },
+              })
+            }
+          >
+            {['low', 'medium', 'high'].map((quality) => (
+              <option key={quality} value={quality}>
+                {quality}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label htmlFor="cad-pref-autosave" className="text-[11px] text-muted-foreground">
+          Autosave (s)
+          <Input
+            type="number"
+            className="h-7 text-xs"
+            id="cad-pref-autosave"
+            value={prefs.autosaveIntervalSec}
+            onChange={(event) =>
+              update({
+                ...customisation,
+                preferences: { ...prefs, autosaveIntervalSec: Number(event.target.value) || 0 },
+              })
+            }
+          />
+        </label>
+        <label htmlFor="cad-pref-material" className="text-[11px] text-muted-foreground">
+          Default material
+          <Input
+            className="h-7 text-xs"
+            id="cad-pref-material"
+            value={prefs.defaultMaterialId}
+            onChange={(event) =>
+              update({
+                ...customisation,
+                preferences: { ...prefs, defaultMaterialId: event.target.value },
+              })
+            }
+          />
+        </label>
+        <label className="text-[11px] text-muted-foreground">
+          Thread standard
+          <select
+            className={selectClass}
+            value={prefs.threadStandard}
+            onChange={(event) =>
+              update({
+                ...customisation,
+                preferences: {
+                  ...prefs,
+                  threadStandard: event.target.value as typeof prefs.threadStandard,
+                },
+              })
+            }
+          >
+            <option value="iso-metric">ISO metric</option>
+            <option value="ansi-unified">ANSI unified</option>
+            <option value="bspt">BSPT</option>
+          </select>
+        </label>
+        <label htmlFor="cad-pref-snap" className="text-[11px] text-muted-foreground">
+          Snap increment mm
+          <Input
+            type="number"
+            className="h-7 text-xs"
+            id="cad-pref-snap"
+            value={prefs.snapIncrementMm}
+            onChange={(event) =>
+              update({
+                ...customisation,
+                preferences: { ...prefs, snapIncrementMm: Number(event.target.value) || 1 },
+              })
+            }
+          />
+        </label>
+        <label htmlFor="cad-pref-viewport-bg" className="text-[11px] text-muted-foreground">
+          Viewport background (blank = theme)
+          <Input
+            className="h-7 text-xs"
+            id="cad-pref-viewport-bg"
+            value={prefs.viewportBackground}
+            placeholder="theme"
+            onChange={(event) =>
+              update({
+                ...customisation,
+                preferences: { ...prefs, viewportBackground: event.target.value },
+              })
+            }
+          />
+        </label>
+      </div>
+      <div className="flex gap-3 text-xs">
+        <label className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            checked={prefs.sketchInference}
+            onChange={(event) =>
+              update({
+                ...customisation,
+                preferences: { ...prefs, sketchInference: event.target.checked },
+              })
+            }
+          />
+          Sketch inference
+        </label>
+        <label className="flex items-center gap-1">
+          <input
+            type="checkbox"
+            checked={prefs.sketchSnapping}
+            onChange={(event) =>
+              update({
+                ...customisation,
+                preferences: { ...prefs, sketchSnapping: event.target.checked },
+              })
+            }
+          />
+          Snapping
+        </label>
+      </div>
+      <p className="text-[11px] text-muted-foreground">
+        Keybindings use Fusion defaults (L/C/E/Q/S…) and rebind in Settings → Keybindings with
+        conflict detection. Workspace layouts persist per account via the shell layout system.
+      </p>
+
+      <div className="text-[11px] font-medium text-muted-foreground">
+        Add-ins ({customisation.addIns.length})
+      </div>
+      <textarea
+        className="h-20 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px]"
+        aria-label="Add-in manifest JSON"
+        placeholder='{"id":"gear-tools","name":"Gear Tools","commands":[{"id":"gear.create","label":"Create gear","workspace":"solid"}]}'
+        value={manifest}
+        onChange={(event) => setManifest(event.target.value)}
+      />
+      <Button
+        size="sm"
+        variant="outline"
+        className="h-7 text-xs"
+        disabled={!manifest.trim()}
+        onClick={async () => {
+          const result = await addInParse.mutateAsync({ manifestText: manifest });
+          if (!result.addIn) {
+            onNotice(result.errors.join('; '));
+            return;
+          }
+          update({
+            ...customisation,
+            addIns: [
+              ...customisation.addIns.filter((a) => a.id !== result.addIn?.id),
+              result.addIn as CadCustomisation['addIns'][number],
+            ],
+          });
+          setOutput(
+            `add-in ${result.addIn.name} registered: ${result.addIn.commands.length} toolbar commands`,
+          );
+        }}
+      >
+        Register add-in
+      </Button>
+
+      <div className="text-[11px] font-medium text-muted-foreground">
+        Script console (sandboxed)
+      </div>
+      <pre className="whitespace-pre-wrap text-[10px] text-muted-foreground">{CAD_SCRIPT_HELP}</pre>
+      <textarea
+        className="h-24 w-full rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px]"
+        aria-label="CAD script"
+        value={script}
+        onChange={(event) => setScript(event.target.value)}
+      />
+      <div className="flex flex-wrap gap-1">
+        <Button
+          size="sm"
+          className="h-7 text-xs"
+          onClick={async () => {
+            try {
+              const result = await scriptRun.mutateAsync({
+                document: design,
+                script,
+                recordMacro: customisation.macroRecording,
+              });
+              onChange(result.design as CadDesign);
+              setOutput([...result.output, ...result.errors.map((e) => `error: ${e}`)].join('\n'));
+            } catch (e) {
+              onNotice(e instanceof Error ? e.message : 'Script failed');
+            }
+          }}
+        >
+          <Play className="size-3" /> Run script
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 text-xs"
+          onClick={() =>
+            update({ ...customisation, macroRecording: !customisation.macroRecording })
+          }
+        >
+          {customisation.macroRecording ? 'Stop recording' : 'Record macro'} (
+          {customisation.macro.length})
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 text-xs"
+          disabled={customisation.macro.length === 0}
+          onClick={() => setScript(customisation.macro.map((step) => step.script).join('\n'))}
+        >
+          Macro → script
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          className="h-7 text-xs"
+          onClick={async () => {
+            const plan = await batch.mutateAsync({ document: design, designName });
+            setOutput(
+              [
+                ...plan.configurationExports.map((e) => `export ${e.filename}`),
+                ...plan.camRegenerations.map((c) => `regen CAM ${c.name} (${c.operations} ops)`),
+                ...plan.drawingExports.map((d) => `drawing ${d.name}: ${d.formats.join('/')}`),
+              ].join('\n') || 'nothing to batch',
+            );
+          }}
+        >
+          Batch plan
+        </Button>
+      </div>
+      {output && (
+        <pre className="whitespace-pre-wrap rounded-md bg-muted/50 px-2 py-1 text-[11px]">
+          {output}
+        </pre>
+      )}
+    </div>
+  );
+}

@@ -171,7 +171,22 @@ easing, joint capture, trail lines, timeline scrub frame preview,
 MP4/WebM publish via ffmpeg, storyboard-driven drawing exploded
 views; `cad.render*`/`cad.animation*` auto-MCP; panel Render &
 animation section; 294 parity boxes checked, unit tests 10/10 +
-cad-smoke render/publish checks). Remaining depth: exact-curve OCCT
+cad-smoke render/publish checks); slice 16 landed 2026-12-27
+(Electronics §16 + Customisation/Keyboard/API §17: linked PCB in the
+design document — outline from sketch/body face/.kicad_pcb import,
+components as bodies, keep-outs, enclosure fit + wall clearance,
+pull outline back to Edge.Cuts, cooling handoff to a §11 thermal
+study, STEP/IDF ECAD exchange, scope stated in-product;
+customisation persists with the design — toolbar pins per workspace,
+shortcut bar (S), marking menus, Fusion-default keybindings in the
+shell registry (rebindable, conflict-checked, gated to the CAD
+panel), mouse presets, preferences, add-in manifests, sandboxed
+Python-style script console, macro record/replay, batch plan,
+viewport colours follow theme stack with CAD overrides;
+`cad.electronics*`/`cad.customisation*`/`cad.scriptRun`/
+`cad.macroScript`/`cad.batchPlan` auto-MCP; panel Electronics +
+Customisation sections; 317 parity boxes checked, unit tests 15/15
++ cad-smoke checks). Remaining depth: exact-curve OCCT
 HLR, DWG binary writing, revision rows bound to version history,
 true HDRI image-based lighting, gallery share links, per-instance
 mesh attribution for component-level animation rendering; CAM B-rep

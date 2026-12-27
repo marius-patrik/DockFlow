@@ -2716,3 +2716,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   `kicad.schematic.fields.*` auto-MCP (256 kicad tools), Fields
   sub-editor tab. Verified unit tests 10/10 new +
   `scripts/kicad-smoke.ts` all ok. Parity 240 checked / 291 open.
+- 2026-12-27: CAD parity slice 16 (Electronics §16 + Customisation/
+  Keyboard/API §17): linked PCB persists with the design (outline
+  from sketch/body face/.kicad_pcb, components as bodies, keep-outs,
+  enclosure fit + wall clearance, pull outline to Edge.Cuts, cooling
+  thermal-study handoff, STEP/IDF exchange, scope in-product);
+  customisation persists with the design (toolbar pins per workspace,
+  shortcut bar, marking menus, Fusion-default keybindings rebindable
+  + conflict-checked, mouse presets, preferences, add-in manifests,
+  sandboxed script console, macro record/replay, batch plan, theme
+  viewport colours); `cad.electronics*`/`cad.customisation*`/
+  `cad.scriptRun`/`cad.macroScript`/`cad.batchPlan` auto-MCP; panel
+  Electronics + Customisation sections. 23 parity boxes flipped
+  (317 checked / 403 open); unit tests 15/15 + cad-smoke checks.

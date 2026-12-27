@@ -30,6 +30,19 @@ import {
 } from '../lib/cad/cam-additive';
 import { camSetupSheet, postProcessCam, simulateCamToolpaths } from '../lib/cad/cam-post';
 import { probeWorkOffsetUpdate } from '../lib/cad/cam-turning';
+import {
+  batchPlan,
+  CAD_COMMANDS,
+  CAD_SCRIPT_HELP,
+  CAD_WORKSPACES,
+  cadBindingConflicts,
+  defaultCustomisation,
+  MOUSE_PRESETS,
+  macroToScript,
+  normalizeCustomisation,
+  parseAddInManifest,
+  runCadScript,
+} from '../lib/cad/customisation';
 import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../lib/cad/drawing-export';
 import {
   DRAWING_GDT_SYMBOLS,
@@ -38,6 +51,18 @@ import {
   renumberBalloons,
   verifyPrintScale,
 } from '../lib/cad/drawings';
+import {
+  coolingStudy,
+  ELECTRONICS_SCOPE,
+  ecadExchange,
+  enclosureFit,
+  findElectronicsLink,
+  linkFromBoard,
+  normalizeElectronicsLink,
+  outlineFromBodyFace,
+  outlineFromSketch,
+  pullOutlineToBoard,
+} from '../lib/cad/electronics';
 import {
   filterOutcomes,
   GENERATIVE_METHODS,
@@ -102,6 +127,7 @@ import type {
   CadSimulationStudy,
   CadStoryboard,
 } from '../lib/cad-types';
+import { parseBoard } from '../lib/kicad/board';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
 import {
@@ -109,8 +135,10 @@ import {
   camSetupInput,
   camSurfaceInput,
   constraintInput,
+  customisationInput,
   designInput,
   drawingInput,
+  electronicsLinkInput,
   entityInput,
   generativeStudyInput,
   num,
@@ -2004,4 +2032,158 @@ export const cadRouter = t.router({
         });
       }
     }),
+
+  /** Electronics integration (§16): linked PCB, fit, cooling, ECAD. */
+  electronicsScope: protectedProcedure.query(async () => ({ scope: ELECTRONICS_SCOPE })),
+  electronicsImportBoard: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().trim().min(1).max(200),
+        boardText: z.string().min(1).max(8_000_000),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      try {
+        return { link: linkFromBoard(parseBoard(input.boardText), input.name) };
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'board parse failed',
+        });
+      }
+    }),
+  electronicsOutline: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        source: z.enum(['sketch', 'body-face']),
+        sketchId: z.string().max(100).optional(),
+        insetMm: num.min(0).max(1000).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      if (input.source === 'sketch') {
+        const sketch = document.features.find(
+          (f) => f.kind === 'sketch' && (!input.sketchId || f.id === input.sketchId),
+        );
+        if (!sketch || sketch.kind !== 'sketch')
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'design has no sketch' });
+        return { outline: outlineFromSketch(sketch.entities), source: 'sketch' as const };
+      }
+      const bounds = await camModelBounds(ctx.session.user.id, document);
+      if (!bounds)
+        throw new TRPCError({
+          code: 'PRECONDITION_FAILED',
+          message: 'model bounds unavailable (kernel); outline from a sketch instead',
+        });
+      return {
+        outline: outlineFromBodyFace(bounds, input.insetMm ?? 0),
+        source: 'body-face' as const,
+      };
+    }),
+  electronicsFit: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        link: electronicsLinkInput.optional(),
+        linkId: z.string().max(100).optional(),
+        enclosure: z
+          .object({ min: z.tuple([num, num, num]), max: z.tuple([num, num, num]) })
+          .optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const link = input.link
+        ? normalizeElectronicsLink(input.link as never)
+        : findElectronicsLink(document, input.linkId);
+      if (!link) throw new TRPCError({ code: 'NOT_FOUND', message: 'design has no PCB link' });
+      const enclosure =
+        input.enclosure ?? (await camModelBounds(ctx.session.user.id, document)) ?? null;
+      return { report: enclosureFit(link, enclosure), enclosure };
+    }),
+  electronicsPullOutline: protectedProcedure
+    .input(
+      z.object({
+        link: electronicsLinkInput,
+        previousOutline: z
+          .array(z.tuple([num, num]))
+          .min(3)
+          .max(2000),
+      }),
+    )
+    .mutation(async ({ input }) =>
+      pullOutlineToBoard(normalizeElectronicsLink(input.link as never), input.previousOutline),
+    ),
+  electronicsCooling: protectedProcedure
+    .input(z.object({ link: electronicsLinkInput }))
+    .mutation(async ({ input }) => ({
+      study: coolingStudy(normalizeElectronicsLink(input.link as never)),
+    })),
+  electronicsExchange: protectedProcedure
+    .input(
+      z.object({
+        link: electronicsLinkInput,
+        boardText: z.string().max(8_000_000).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const link = normalizeElectronicsLink(input.link as never);
+      return ecadExchange(link, input.boardText ? parseBoard(input.boardText) : null);
+    }),
+  /** Customisation (§17): catalogue, preferences, add-ins, script. */
+  customisationCatalogue: protectedProcedure.query(async () => ({
+    commands: CAD_COMMANDS,
+    workspaces: CAD_WORKSPACES,
+    mousePresets: MOUSE_PRESETS,
+    defaults: defaultCustomisation(),
+    scriptHelp: CAD_SCRIPT_HELP,
+  })),
+  customisationNormalize: protectedProcedure
+    .input(
+      z.object({
+        customisation: customisationInput.optional(),
+        bindingOverrides: z.record(z.string().max(100), z.string().max(60)).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => ({
+      customisation: normalizeCustomisation(input.customisation as never),
+      conflicts: cadBindingConflicts(input.bindingOverrides ?? {}),
+    })),
+  customisationAddIn: protectedProcedure
+    .input(z.object({ manifestText: z.string().min(1).max(200_000) }))
+    .mutation(async ({ input }) => parseAddInManifest(input.manifestText)),
+  scriptRun: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        script: z.string().min(1).max(200_000),
+        recordMacro: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const result = runCadScript(input.document as CadDesign, input.script);
+      if (input.recordMacro && result.operations.length) {
+        const customisation = normalizeCustomisation(result.design.customisation);
+        customisation.macro = [
+          ...customisation.macro,
+          ...result.operations.map((script) => ({
+            commandId: 'cad.script',
+            script,
+            at: new Date().toISOString(),
+          })),
+        ];
+        result.design.customisation = customisation;
+      }
+      return result;
+    }),
+  macroScript: protectedProcedure
+    .input(z.object({ document: designInput }))
+    .mutation(async ({ input }) => ({
+      script: macroToScript(normalizeCustomisation((input.document as CadDesign).customisation)),
+    })),
+  batchPlan: protectedProcedure
+    .input(z.object({ document: designInput, designName: z.string().trim().min(1).max(200) }))
+    .mutation(async ({ input }) => batchPlan(input.document as CadDesign, input.designName)),
 });

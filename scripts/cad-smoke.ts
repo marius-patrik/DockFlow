@@ -16,8 +16,22 @@ import {
   stockVerification,
 } from '../src/lib/cad/cam-additive';
 import { postProcessCam, simulateCamToolpaths } from '../src/lib/cad/cam-post';
+import {
+  cadBindingConflicts,
+  normalizeCustomisation,
+  parseAddInManifest,
+  runCadScript,
+} from '../src/lib/cad/customisation';
 import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../src/lib/cad/drawing-export';
 import { createDefaultDrawing, generateDrawing, verifyPrintScale } from '../src/lib/cad/drawings';
+import {
+  coolingStudy,
+  ecadExchange,
+  enclosureFit,
+  linkFromBoard,
+  outlineFromSketch,
+  pullOutlineToBoard,
+} from '../src/lib/cad/electronics';
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
 import { outcomeToFeatures, solveGenerative } from '../src/lib/cad/generative';
 import {
@@ -45,6 +59,7 @@ import {
   type CadRecomputeResult,
   defaultCadDesign,
 } from '../src/lib/cad-types';
+import { emptyBoard } from '../src/lib/kicad/board';
 import { cadKernelInstalled, callCadKernel } from '../src/server/cad-kernel';
 import { publishStoryboard, renderDesignPng, renderTurntable } from '../src/server/cad-render';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
@@ -1603,6 +1618,56 @@ check(
     Buffer.from(turntableZip.base64, 'base64').subarray(0, 2).toString() === 'PK',
 );
 
+// Electronics + customisation (§16/§17): linked PCB fit/cooling/ECAD,
+// Fusion keybindings, script console, add-ins.
+const smokeBoard = emptyBoard();
+smokeBoard.graphics.push({
+  uuid: 'edge',
+  kind: 'rect',
+  layer: 'Edge.Cuts',
+  start: [0, 0],
+  end: [100, 80],
+  width: 0.1,
+});
+smokeBoard.footprints.push({
+  uuid: 'u1',
+  libId: 'Package_SO:SOIC-8',
+  reference: 'U1',
+  value: 'MCU',
+  x: 50,
+  y: 40,
+  angle: 0,
+  layer: 'F.Cu',
+  pads: [],
+  courtyardWidth: 6,
+  courtyardHeight: 5,
+});
+const pcbLink = linkFromBoard(smokeBoard, 'Smoke board');
+pcbLink.components[0].powerW = 2;
+check(
+  'electronics outline/fit/cooling/exchange',
+  outlineFromSketch(design.features[0].kind === 'sketch' ? design.features[0].entities : [])
+    .length === 4 &&
+    enclosureFit(pcbLink, { min: [-10, -10, -10], max: [110, 90, 30] }).fits &&
+    coolingStudy(pcbLink).loads?.length === 1 &&
+    pullOutlineToBoard(pcbLink, pcbLink.outline).graphics.length === 4 &&
+    ecadExchange(pcbLink, smokeBoard).step?.content.includes('ISO-10303') === true,
+);
+const scriptResult = runCadScript(design, "design.add_box('Scripted', 10, 10, 10)");
+check(
+  'customisation script/add-in/bindings',
+  scriptResult.design.features.some((f) => f.name === 'Scripted') &&
+    cadBindingConflicts({}).length === 0 &&
+    normalizeCustomisation(undefined).mousePreset === 'fusion' &&
+    parseAddInManifest(
+      JSON.stringify({
+        id: 'smoke',
+        name: 'Smoke',
+        commands: [{ id: 'smoke.run', label: 'Run', workspace: 'solid' }],
+      }),
+    ).addIn !== null,
+);
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -1671,6 +1736,19 @@ for (const name of [
   'dockflow_cad_animationFrame',
   'dockflow_cad_animationPublish',
   'dockflow_cad_animationCaptureJoint',
+  'dockflow_cad_electronicsScope',
+  'dockflow_cad_electronicsImportBoard',
+  'dockflow_cad_electronicsOutline',
+  'dockflow_cad_electronicsFit',
+  'dockflow_cad_electronicsPullOutline',
+  'dockflow_cad_electronicsCooling',
+  'dockflow_cad_electronicsExchange',
+  'dockflow_cad_customisationCatalogue',
+  'dockflow_cad_customisationNormalize',
+  'dockflow_cad_customisationAddIn',
+  'dockflow_cad_scriptRun',
+  'dockflow_cad_macroScript',
+  'dockflow_cad_batchPlan',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

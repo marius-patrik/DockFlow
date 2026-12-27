@@ -411,8 +411,12 @@ balloon annotations, BOM/hole/bend tables, out-of-date update, PDF/DXF/
 SVG export, print calibration), render & animation (render scenes,
 environments, ground shadow/reflections, focal/DOF camera, batch
 queue, turntable, gallery, storyboards with transform/explode/camera/
-visibility/joint actions, trail lines, MP4/WebM publish) —
-294/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+visibility/joint actions, trail lines, MP4/WebM publish), electronics
+(linked PCB outline/components/keep-outs/enclosure fit/cooling/ECAD
+STEP+IDF), customisation (toolbar pins, shortcut bar, marking menus,
+Fusion keybindings, mouse presets, preferences, add-ins, script
+console, macros, batch) —
+317/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–18 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in

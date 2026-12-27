@@ -5,10 +5,14 @@
  * Units are millimetres.
  */
 
+import type { CadCustomisation } from './cad/customisation-types';
 import type { CadDrawing } from './cad/drawing-types';
+import type { CadElectronicsLink } from './cad/electronics-types';
 import type { CadRenderGalleryEntry, CadRenderScene, CadStoryboard } from './cad/render-types';
 
+export type * from './cad/customisation-types';
 export type * from './cad/drawing-types';
+export type * from './cad/electronics-types';
 export type * from './cad/render-types';
 
 export type CadSketchEntity =
@@ -864,6 +868,10 @@ export interface CadDesign {
   renderGallery?: CadRenderGalleryEntry[];
   /** Animation storyboards (parity §15). */
   storyboards?: CadStoryboard[];
+  /** Linked PCB designs (parity §16), multiple per design. */
+  electronicsLinks?: CadElectronicsLink[];
+  /** Customisation: toolbar/shortcut/marking/preferences (parity §17). */
+  customisation?: CadCustomisation;
   features: CadFeature[];
   componentDefinitions?: CadComponentDefinition[];
   components?: CadComponentInstance[];
