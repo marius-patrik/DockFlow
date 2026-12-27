@@ -202,6 +202,27 @@
           ]
         },
         {
+          "key": "general.explorerOpenEditors",
+          "label": "Explorer: Open Editors section",
+          "description": "Stack an Open Editors section (open files, dirty dots, close buttons) above the Explorer tree in the sidebar.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.explorerOutline",
+          "label": "Explorer: Outline section",
+          "description": "Stack an Outline section (symbols of the active file) below the Explorer tree in the sidebar.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.explorerTimeline",
+          "label": "Explorer: Timeline section",
+          "description": "Stack a Timeline section (git commits for the active file) below the Explorer tree in the sidebar.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "appearance.sidebarPosition",
           "label": "Sidebar position",
           "description": "Which edge the main sidebar sits on.",

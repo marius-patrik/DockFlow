@@ -166,14 +166,23 @@ export const gitRouter = t.router({
   }),
 
   log: hostProcedure
-    .input(z.object({ limit: z.number().int().min(1).max(500).optional() }).optional())
+    .input(
+      z
+        .object({
+          limit: z.number().int().min(1).max(500).optional(),
+          path: repoPathInput.optional(),
+        })
+        .optional(),
+    )
     .query(async ({ ctx, input }) => {
       const remote = await remoteHost(ctx.session.user.id);
       if (remote) {
         return { commits: await remoteGitLog(remote, [`--max-count=${input?.limit ?? 50}`]) };
       }
       const { git } = await gitForUser(ctx.session.user.id);
-      const log = await runGit(() => git.log({ maxCount: input?.limit ?? 50 }));
+      const log = await runGit(() =>
+        git.log({ maxCount: input?.limit ?? 50, ...(input?.path ? { file: input.path } : {}) }),
+      );
       return {
         commits: log.all.map((commit) => ({
           hash: commit.hash,

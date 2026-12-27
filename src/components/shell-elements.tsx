@@ -42,7 +42,7 @@ import { GlobalToolbar } from '@/components/GlobalToolbar';
 import { HostSwitcher } from '@/components/HostSwitcher';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
-import { ActivityBarOmnibar, ShellOmnibar } from '@/components/Omnibar';
+import { ActivityBarOmnibar, CommandCentre, ShellOmnibar } from '@/components/Omnibar';
 import { usePinnedDragReorder, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { RepoSelector } from '@/components/RepoSelector';
@@ -999,6 +999,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'repo-selector': ({ region }) => <RepoSelector region={region} />,
   'location-switcher': () => <LocationSwitcher />,
   omnibar: ({ region }) => <ShellOmnibar region={region} />,
+  'command-centre': () => <CommandCentre />,
   'toolbar-actions': ToolbarActionsElement,
   'settings-button': ({ region }) => <ShellSettingsButton region={region} />,
   'language-menu': ({ region }) => <ShellLanguageMenu region={region} />,
