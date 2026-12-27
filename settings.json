@@ -3147,6 +3147,8 @@
           "max": 1440,
           "step": 1,
           "unit": "min"
+        },
+        {
           "key": "git.blameEditorDecorationEnabled",
           "label": "Git blame editor decoration",
           "description": "Show author, age and commit summary for the current line at the end of the line in the editor.",
@@ -3422,6 +3424,10 @@
             {
               "label": "Cmd/Ctrl+Enter sends",
               "value": "mod-enter"
+            }
+          ]
+        },
+        {
           "key": "chat.messageAlignment",
           "label": "Message alignment",
           "description": "Bubble puts your messages in a right-aligned bubble with answers full width; full width stretches both; bubbles gives answers a left bubble too.",
