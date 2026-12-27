@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Create dialogs suggest a name from context: untitled.ts beside your TypeScript files, a branch name from your commit message, a free table name',
+    surface: 'Explorer / Source Control / Database',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Icon packs: import a Dockflow pack or a VS Code file/product icon theme with its SVGs, export your current icons',
     surface: 'Settings → Profiles',
   },
