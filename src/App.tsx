@@ -121,6 +121,7 @@ import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/syn
 import { runActiveToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useFileWatch } from '@/lib/watch';
+import { useWindowTitle } from '@/lib/window-title/use-window-title';
 import type { AppRouter } from '@/server/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
 
@@ -457,6 +458,7 @@ function DockflowShell() {
   const client = useTRPCClient();
   useLayoutSync();
   useFileWatch();
+  useWindowTitle();
 
   // Apply persisted settings (theme, language, omnibar location, …) on load.
   useEffect(() => {

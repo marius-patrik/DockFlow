@@ -17,9 +17,9 @@ describe('window title', () => {
     expect(buildWindowTitle({ panelTitle: null, workspaceLabel: null, dirtyCount: 0 })).toBe(
       'Dockflow',
     );
-    expect(
-      buildWindowTitle({ panelTitle: '  ', workspaceLabel: 'dockflow', dirtyCount: 0 }),
-    ).toBe('dockflow — Dockflow');
+    expect(buildWindowTitle({ panelTitle: '  ', workspaceLabel: 'dockflow', dirtyCount: 0 })).toBe(
+      'dockflow — Dockflow',
+    );
     expect(
       buildWindowTitle({ panelTitle: 'Dockflow', workspaceLabel: 'Dockflow', dirtyCount: 0 }),
     ).toBe('Dockflow');

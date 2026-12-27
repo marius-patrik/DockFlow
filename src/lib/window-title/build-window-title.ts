@@ -11,7 +11,11 @@ export interface WindowTitleParts {
  * `[● ]<panel> — <workspace> — Dockflow`; empty and duplicate segments
  * drop out so the title never stutters ("Dockflow — Dockflow").
  */
-export function buildWindowTitle({ panelTitle, workspaceLabel, dirtyCount }: WindowTitleParts): string {
+export function buildWindowTitle({
+  panelTitle,
+  workspaceLabel,
+  dirtyCount,
+}: WindowTitleParts): string {
   const segments: string[] = [];
   for (const segment of [panelTitle, workspaceLabel, 'Dockflow']) {
     const trimmed = segment?.trim();
