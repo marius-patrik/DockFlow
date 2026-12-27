@@ -5229,3 +5229,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   Console, red close + blue caption buttons, taskbar labels always,
   omnibar hidden, sound cues on at 35% (`general.soundEnabled/Volume`
   now theme-managed). No profile special-case components.
+- 2026-12-27: Canonical todo is now a table (#/Item/Section/Priority/Active/Branch/Related/Status, rows 1–100) at `.agents/TODO.md`, symlinked at root as `PLAN.md`; AGENTS rule updated same-change.
