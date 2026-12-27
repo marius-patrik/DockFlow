@@ -4890,3 +4890,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   swallowed, badge indicator EN/CS/SK; move swaps tiled / translates
   floating, mode follows its window; unit tests 3 new (55/55).
   Client-only.
+
+- 2026-12-27: Desktop tiling slice 11 stacking order
+  (`stacking-order.ts`): persisted `stackingOrder` in windows meta
+  replaces the unbounded z-counter; raise/lower/front/back commands
+  (mod+alt+PageUp/PageDown, +Shift for ends) + context-menu actions,
+  always-on-top as a band above normal windows, overview stack
+  position EN/CS/SK; unit tests 5 new (60/60). Client-only.

@@ -1,6 +1,6 @@
 # Desktop tiling + floating windows — plan & contract
 
-Status: slices 1–9 built (2026-12-27). Patrik: "make the tiling work like
+Status: slices 1–11 built (2026-12-27). Patrik: "make the tiling work like
 a proper desktop" + clarification: **first-class tiling AND first-class
 floating — both peers, neither a fallback.**
 
@@ -206,5 +206,17 @@ groups/floating/serialisation compatibility; a WM library for floating
     same gesture), resize grows floating rect / tiled split. Mode
     follows its window if focus drifts, exits if it closes; badge
     indicator while active, EN/CS/SK. Transient state, not persisted.
-11. Next: multi-monitor/Tauri native window parity when desktop
+11. **This slice**: floating stacking order (`stacking-order.ts`) —
+    z-order as persisted data (windows meta `stackingOrder`,
+    bottom -> top) instead of an unbounded counter: raise/lower
+    swap with the neighbour (`window.raise`/`lower`
+    mod+alt+PageUp/PageDown), bring-to-front/send-to-back
+    (`window.bring-to-front`/`send-to-back` mod+alt+shift+PageUp/
+    PageDown), context-menu window actions, overview stack
+    position readout EN/CS/SK. Always-on-top windows form a band
+    above every normal window, ordered among themselves; raising a
+    normal window never crosses into that band. Activation brings
+    a window to the front of its band; new windows join on top,
+    stale keys prune on normalisation.
+12. Next: multi-monitor/Tauri native window parity when desktop
     build lands.
