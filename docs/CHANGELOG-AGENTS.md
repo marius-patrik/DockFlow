@@ -4198,3 +4198,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   srgb/srgb-linear/oklab/oklch). Unit tests 19/19 (aliases + colour),
   theme-stack 28/28, drift baseline shrunk (disc-size). STYLING-ENGINE
   173→175 done / 61 open on this branch.
+- 2026-12-27: Code-quality DiagramVisualEditor split (1170 → 926):
+  context-actions/toolbar-focus/Edit-View-status contributions extracted
+  verbatim to `components/diagram/use-diagram-contributions.ts`;
+  `absolutePosition`/`isTypingTarget` one function per file
+  (absolute-position unit tests 3/3); missing type/marker/dash imports
+  restored. Behaviour identical.
