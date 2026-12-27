@@ -2,11 +2,7 @@ import { defaultConstraint, evaluateTransform } from '../src/lib/blender/evaluat
 import { defaultModifier, evaluateModifiers } from '../src/lib/blender/evaluate-modifiers';
 import { exportGltf } from '../src/lib/blender/export-gltf';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
-import {
-  applyMeshOperator,
-  meshEdges,
-  meshStatistics,
-} from '../src/lib/blender/mesh-operators';
+import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import { defaultSceneDocument } from '../src/lib/blender/scene-types';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
@@ -161,6 +157,41 @@ check(
     meshStatistics(looped).faces === 18 &&
     meshStatistics(looped).nonManifoldEdges === 0 &&
     Math.abs(meshStatistics(looped).volume - 1) < 1e-9,
+);
+// Slice 5 vertex bevel + bisect + loop-cut options.
+const vertexBevelled = applyMeshOperator(cube, {
+  type: 'bevelVertices',
+  vertexIndices: [6],
+  width: 0.1,
+  segments: 2,
+});
+check(
+  'vertex bevel manifold, volume between chamfer and cube',
+  meshStatistics(vertexBevelled).nonManifoldEdges === 0 &&
+    meshStatistics(vertexBevelled).volume > 1 - 0.001 / 6 &&
+    meshStatistics(vertexBevelled).volume < 1,
+);
+const bisected = applyMeshOperator(cube, {
+  type: 'bisect',
+  point: [0, 0, 0],
+  normal: [1, 1, 1],
+  clearOuter: true,
+});
+check(
+  'bisect diagonal clear outer fill manifold volume 0.5',
+  meshStatistics(bisected).nonManifoldEdges === 0 &&
+    Math.abs(meshStatistics(bisected).volume - 0.5) < 1e-9,
+);
+const evenLooped = applyMeshOperator(cube, {
+  type: 'loopCut',
+  edge: [1, 5],
+  factor: 0.25,
+  even: true,
+  smoothness: 0.5,
+});
+check(
+  'loop cut even+smoothness manifold',
+  meshStatistics(evenLooped).nonManifoldEdges === 0 && meshStatistics(evenLooped).faces === 10,
 );
 // Edited mesh exports through glTF.
 const editedDocument = defaultSceneDocument();
