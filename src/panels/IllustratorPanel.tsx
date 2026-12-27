@@ -79,6 +79,18 @@ import {
   snapDrawingPointComplete,
   strokePreview,
 } from '@/lib/illustrator/drawing-finish';
+import {
+  boundsMovingPoints,
+  boundingBoxHit,
+  directHitTest,
+  hoverAnchor,
+  moveDirectionHandle,
+  moveSegment,
+  selectionBoundsOf,
+  selectionOverlay,
+  snappedMoveDelta,
+  toggleAnchorRefs,
+} from '@/lib/illustrator/direct-selection';
 import { defaultEffect } from '@/lib/illustrator/effect-catalog';
 import { applyEffectToSelection } from '@/lib/illustrator/effects';
 import { expandAppearance } from '@/lib/illustrator/evaluate';
@@ -121,20 +133,26 @@ import {
 } from '@/lib/illustrator/path-ops';
 import { perspectiveGridLines } from '@/lib/illustrator/perspective';
 import {
+  type AnchorRef,
   type ClipboardPayload,
   copyNodes,
   cutNodes,
+  deleteAnchors,
   deleteNodes,
+  deleteSegment,
   flattenNodes,
   groupSelectionAscend,
   lassoSelect,
   magicWand,
   marqueeSelect,
+  moveAnchors,
   pasteClipboard,
   selectAll,
 } from '@/lib/illustrator/selection';
 import {
   applyTransformSpec,
+  type BoundsHandle,
+  boundingBoxTransform,
   type TransformSpec,
   zoomToSelection,
 } from '@/lib/illustrator/selection-transform';
@@ -301,6 +319,8 @@ export function IllustratorPanel() {
   const [tool, setTool] = useState<Tool>('select');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [anchorSelection, setAnchorSelection] = useState<AnchorRef[]>([]);
+  const [selectedSegment, setSelectedSegment] = useState<AnchorRef | null>(null);
   const [view, setView] = useState<ViewTransform>({ scale: 0.8, offsetX: 40, offsetY: 30 });
   const [backend, setBackend] = useState<string>('…');
   const [status, setStatus] = useState('');
@@ -412,22 +432,44 @@ export function IllustratorPanel() {
     shapeWidget?:
       | { nodeId: string; widget: ShapeWidget; startNode: Extract<VectorNode, { kind: 'shape' }> }
       | undefined;
+    direct?:
+      | {
+          kind: 'anchor' | 'handle-in' | 'handle-out' | 'segment';
+          ref: AnchorRef;
+          refs: AnchorRef[];
+        }
+      | undefined;
+    boundsDrag?:
+      | {
+          handle: BoundsHandle | 'rotate';
+          ids: string[];
+          bounds: NonNullable<ReturnType<typeof selectionBoundsOf>>;
+        }
+      | undefined;
+    objectIds?: string[] | undefined;
+    recordUndo?: boolean | undefined;
+    undoLabel?: string | undefined;
   } | null>(null);
-  const undoRef = useRef<VectorDocument[]>([]);
-  const redoRef = useRef<VectorDocument[]>([]);
+  const undoRef = useRef<{ label: string; document: VectorDocument }[]>([]);
+  const redoRef = useRef<{ label: string; document: VectorDocument }[]>([]);
+  const pushHistory = (label: string, document: VectorDocument) => {
+    undoRef.current.push({ label, document });
+    if (undoRef.current.length > 100) undoRef.current.shift();
+    redoRef.current = [];
+  };
 
   const listQuery = useQuery({ ...trpc.illustrator.list.queryOptions(), retry: false });
   const createMutation = useMutation(trpc.illustrator.create.mutationOptions());
   const updateMutation = useMutation(trpc.illustrator.update.mutationOptions());
 
-  const commit = useCallback((next: VectorDocument) => {
+  const commit = useCallback((next: VectorDocument, label = 'Edit') => {
     if (sessionRef.current.readOnly) {
       setStatus('Read-only document: Save As to edit a copy');
       return;
     }
     setSessionFlags((flags) => ({ ...flags, dirty: true }));
     setDoc((prev) => {
-      undoRef.current.push(prev);
+      undoRef.current.push({ label, document: prev });
       if (undoRef.current.length > 100) undoRef.current.shift();
       redoRef.current = [];
       return next;
@@ -517,11 +559,15 @@ export function IllustratorPanel() {
     setPreviousIds(selectedIds);
     setSelectedId(id);
     setSelectedIds(id ? [id] : []);
+    setAnchorSelection([]);
+    setSelectedSegment(null);
   };
   const selectMany = (ids: string[]) => {
     setPreviousIds(selectedIds);
     setSelectedIds(ids);
     setSelectedId(ids[ids.length - 1] ?? null);
+    setAnchorSelection([]);
+    setSelectedSegment(null);
   };
   const applyAppearance = (appearance: Appearance) => {
     if (!selected) return;
@@ -1164,15 +1210,74 @@ export function IllustratorPanel() {
       };
       setStatus(`Live Shape: ${widget.label}`);
     } else if (tool === 'direct') {
-      const hit = hitNode(doc, point);
-      selectOnly(hit?.id ?? null);
-      if (hit)
-        setStatus(
-          hit.kind === 'path'
-            ? `Direct Selection: ${hit.subpaths.reduce((n, sp) => n + sp.anchors.length, 0)} anchors`
-            : `Direct Selection: ${hit.name}`,
-        );
-      dragRef.current = { start: point, nodeId: hit?.id };
+      const directHit = directHitTest(doc, point, 8 / view.scale);
+      if (directHit) {
+        const nodeIds = [directHit.ref.nodeId];
+        setSelectedId(directHit.ref.nodeId);
+        setSelectedIds(nodeIds);
+        if (directHit.kind === 'anchor') {
+          const already = anchorSelection.some(
+            (r) =>
+              r.nodeId === directHit.ref.nodeId &&
+              r.subpath === directHit.ref.subpath &&
+              r.anchor === directHit.ref.anchor,
+          );
+          const refs = event.shiftKey
+            ? toggleAnchorRefs(anchorSelection, [directHit.ref])
+            : already
+              ? anchorSelection
+              : [directHit.ref];
+          setAnchorSelection(refs);
+          setSelectedSegment(null);
+          dragRef.current = {
+            start: point,
+            startDoc: doc,
+            direct: { kind: 'anchor', ref: directHit.ref, refs },
+            undoLabel: 'Move anchors',
+          };
+          setStatus(`Direct Selection: ${refs.length} anchor${refs.length === 1 ? '' : 's'}`);
+        } else if (directHit.kind === 'segment') {
+          setSelectedSegment(directHit.ref);
+          setAnchorSelection([]);
+          dragRef.current = {
+            start: point,
+            startDoc: doc,
+            direct: { kind: 'segment', ref: directHit.ref, refs: [directHit.ref] },
+            undoLabel: 'Move segment',
+          };
+          setStatus('Direct Selection: segment (drag to move, Delete removes it)');
+        } else {
+          setAnchorSelection([directHit.ref]);
+          setSelectedSegment(null);
+          dragRef.current = {
+            start: point,
+            startDoc: doc,
+            direct: { kind: directHit.kind, ref: directHit.ref, refs: [directHit.ref] },
+            undoLabel: 'Move direction handle',
+          };
+          setStatus('Direct Selection: direction handle (Alt breaks smooth mirroring)');
+        }
+      } else {
+        const hit = hitNode(doc, point);
+        if (hit) {
+          selectOnly(hit.id);
+          dragRef.current = {
+            start: point,
+            startDoc: doc,
+            nodeId: hit.id,
+            objectIds: [hit.id],
+            undoLabel: 'Move object',
+          };
+          setStatus(`Direct Selection: ${hit.name}`);
+        } else {
+          if (!event.shiftKey) {
+            setAnchorSelection([]);
+            setSelectedSegment(null);
+            selectOnly(null);
+          }
+          dragRef.current = { start: point, creating: 'direct-marquee' };
+        }
+      }
     } else if (tool === 'group-select') {
       const candidates = flattenNodes(doc)
         .filter((f) => f.selectable)
@@ -1194,6 +1299,27 @@ export function IllustratorPanel() {
     } else if (tool === 'lasso') {
       dragRef.current = { start: point, pen: [point] };
     } else if (tool === 'select') {
+      const bounds = selectionBoundsOf(doc, selectedIds);
+      const boundsHit = bounds ? boundingBoxHit(bounds, point, 8 / view.scale) : null;
+      if (bounds && boundsHit && !event.shiftKey) {
+        dragRef.current = {
+          start: point,
+          startDoc: doc,
+          boundsDrag: { handle: boundsHit, ids: [...selectedIds], bounds },
+          undoLabel:
+            boundsHit === 'rotate'
+              ? 'Rotate selection'
+              : event.ctrlKey || event.metaKey
+                ? 'Shear selection'
+                : 'Resize selection',
+        };
+        setStatus(
+          boundsHit === 'rotate'
+            ? 'Rotate (Shift = 15° steps)'
+            : 'Resize (Shift proportional, Alt from centre, Ctrl side = shear)',
+        );
+        return;
+      }
       const hit = hitNode(doc, point);
       if (event.detail === 2 && hit?.kind === 'symbol') {
         editSymbol(hit.symbolId);
@@ -1208,17 +1334,37 @@ export function IllustratorPanel() {
           ids.includes(hit.id) ? ids.filter((id) => id !== hit.id) : [...ids, hit.id],
         );
         setSelectedId(hit.id);
-        dragRef.current = { start: point, nodeId: hit.id };
+        dragRef.current = {
+          start: point,
+          startDoc: doc,
+          nodeId: hit.id,
+          objectIds: selectedIds.includes(hit.id) ? selectedIds : [hit.id],
+          undoLabel: 'Move selection',
+        };
       } else if (hit && event.altKey) {
         const ids = selectedIds.includes(hit.id) ? selectedIds : [hit.id];
         const pasted = pasteClipboard(doc, copyNodes(doc, ids), 'in-place');
         commit(pasted.document);
         selectMany(pasted.nodeIds);
-        dragRef.current = { start: point, nodeId: pasted.nodeIds[0] };
+        dragRef.current = {
+          start: point,
+          startDoc: pasted.document,
+          nodeId: pasted.nodeIds[0],
+          objectIds: pasted.nodeIds,
+          recordUndo: false,
+          undoLabel: 'Alt-drag copy',
+        };
         setStatus('Alt-drag copy');
       } else if (hit) {
-        selectOnly(hit.id);
-        dragRef.current = { start: point, nodeId: hit.id };
+        const ids = selectedIds.includes(hit.id) ? selectedIds : [hit.id];
+        if (!selectedIds.includes(hit.id)) selectOnly(hit.id);
+        dragRef.current = {
+          start: point,
+          startDoc: doc,
+          nodeId: hit.id,
+          objectIds: ids,
+          undoLabel: ids.length > 1 ? 'Move selection' : 'Move object',
+        };
       } else {
         dragRef.current = { start: point, creating: 'marquee' };
       }
@@ -1670,7 +1816,9 @@ export function IllustratorPanel() {
       tool === 'rect' ||
       tool === 'ellipse' ||
       tool === 'line' ||
-      tool === 'free-transform'
+      tool === 'free-transform' ||
+      tool === 'select' ||
+      tool === 'direct'
     )
       setHoverPoint(rawPoint);
     if (!drag) return;
@@ -1858,6 +2006,68 @@ export function IllustratorPanel() {
       widthToolDrag(point, event.altKey);
       return;
     }
+    if (drag.direct && drag.startDoc) {
+      const startDoc = drag.startDoc;
+      const delta = { x: point.x - drag.start.x, y: point.y - drag.start.y };
+      if (drag.direct.kind === 'handle-in' || drag.direct.kind === 'handle-out') {
+        setDoc(
+          moveDirectionHandle(
+            startDoc,
+            drag.direct.ref,
+            drag.direct.kind === 'handle-in' ? 'in' : 'out',
+            snappedPoint(point),
+            { breakHandles: event.altKey },
+          ),
+        );
+      } else {
+        const refs = drag.direct.refs;
+        const anchorPoints = refs.flatMap((ref) => {
+          const node = flattenNodes(startDoc).find((f) => f.node.id === ref.nodeId)?.node;
+          const anchor =
+            node?.kind === 'path' ? node.subpaths[ref.subpath]?.anchors[ref.anchor] : undefined;
+          return anchor ? [anchor.point] : [];
+        });
+        const snapped = snappedMoveDelta(startDoc, anchorPoints, delta, 6 / view.scale, [
+          ...new Set(refs.map((r) => r.nodeId)),
+        ]);
+        if (snapped.snap) setStatus(`Snapped to ${snapped.snap.kind}`);
+        setDoc(
+          drag.direct.kind === 'segment'
+            ? moveSegment(startDoc, drag.direct.ref, snapped.delta.x, snapped.delta.y)
+            : moveAnchors(startDoc, refs, snapped.delta.x, snapped.delta.y),
+        );
+      }
+      return;
+    }
+    if (drag.boundsDrag && drag.startDoc) {
+      const spec = boundingBoxTransform(drag.boundsDrag.bounds, drag.boundsDrag.handle, point, {
+        alt: event.altKey,
+        shift: event.shiftKey,
+        ctrl: event.ctrlKey || event.metaKey,
+        startPoint: drag.start,
+      });
+      if (drag.boundsDrag.handle === 'rotate' && event.shiftKey)
+        spec.rotation = Math.round(spec.rotation / 15) * 15;
+      setDoc(applyTransformSpec(drag.startDoc, drag.boundsDrag.ids, spec).document);
+      return;
+    }
+    if (drag.objectIds && drag.startDoc) {
+      const startDoc = drag.startDoc;
+      const ids = drag.objectIds;
+      const delta = { x: point.x - drag.start.x, y: point.y - drag.start.y };
+      const bounds = selectionBoundsOf(startDoc, ids);
+      const snapped = bounds
+        ? snappedMoveDelta(startDoc, boundsMovingPoints(bounds), delta, 6 / view.scale, ids)
+        : { delta, snap: null };
+      if (snapped.snap) setStatus(`Snapped to ${snapped.snap.kind}`);
+      setDoc({
+        ...startDoc,
+        nodes: startDoc.nodes.map((n) =>
+          ids.includes(n.id) ? translateNode(n, snapped.delta.x, snapped.delta.y) : n,
+        ),
+      });
+      return;
+    }
     if (drag.nodeId) {
       const dx = point.x - drag.start.x;
       const dy = point.y - drag.start.y;
@@ -1873,6 +2083,60 @@ export function IllustratorPanel() {
   const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const drag = dragRef.current;
     setStrokePreviewState(null);
+    if (drag?.creating === 'direct-marquee') {
+      const end = toCanvas(event);
+      const rect = {
+        x: Math.min(drag.start.x, end.x),
+        y: Math.min(drag.start.y, end.y),
+        width: Math.abs(end.x - drag.start.x),
+        height: Math.abs(end.y - drag.start.y),
+      };
+      if (rect.width > 2 || rect.height > 2) {
+        const result = marqueeSelect(doc, rect, 'anchors');
+        const refs = event.shiftKey
+          ? [
+              ...anchorSelection,
+              ...result.anchors.filter(
+                (r) =>
+                  !anchorSelection.some(
+                    (a) =>
+                      a.nodeId === r.nodeId && a.subpath === r.subpath && a.anchor === r.anchor,
+                  ),
+              ),
+            ]
+          : result.anchors;
+        setAnchorSelection(refs);
+        setSelectedSegment(null);
+        setSelectedIds([...new Set(refs.map((r) => r.nodeId))]);
+        setSelectedId(refs[refs.length - 1]?.nodeId ?? null);
+        setStatus(`Direct Selection: ${refs.length} anchors`);
+      }
+      dragRef.current = null;
+      return;
+    }
+    if (drag?.startDoc && (drag.direct || drag.boundsDrag || drag.objectIds)) {
+      const end = toCanvas(event);
+      const moved = Math.hypot(end.x - drag.start.x, end.y - drag.start.y) > 0.5 / view.scale;
+      if (moved && drag.recordUndo !== false) {
+        pushHistory(drag.undoLabel ?? 'Edit', drag.startDoc);
+        setSessionFlags((flags) => ({ ...flags, dirty: true }));
+      } else if (!moved) {
+        setDoc(drag.startDoc);
+      }
+      if (drag.boundsDrag) {
+        const spec = boundingBoxTransform(drag.boundsDrag.bounds, drag.boundsDrag.handle, end, {
+          alt: event.altKey,
+          shift: event.shiftKey,
+          ctrl: event.ctrlKey || event.metaKey,
+          startPoint: drag.start,
+        });
+        if (drag.boundsDrag.handle === 'rotate' && event.shiftKey)
+          spec.rotation = Math.round(spec.rotation / 15) * 15;
+        setLastTransform(spec);
+      }
+      dragRef.current = null;
+      return;
+    }
     if (drag?.shapeWidget && drag.startDoc) {
       const end = toCanvas(event);
       const moved = Math.hypot(end.x - drag.start.x, end.y - drag.start.y);
@@ -1885,25 +2149,19 @@ export function IllustratorPanel() {
         }));
         setStatus('Corner type cycled (round → inverted → chamfer)');
       }
-      undoRef.current.push(drag.startDoc);
-      if (undoRef.current.length > 100) undoRef.current.shift();
-      redoRef.current = [];
+      pushHistory('Live Shape widget', drag.startDoc);
       setSessionFlags((flags) => ({ ...flags, dirty: true }));
       dragRef.current = null;
       return;
     }
     if (tool === 'free-transform' && drag?.freeTransform && drag.startDoc) {
-      undoRef.current.push(drag.startDoc);
-      if (undoRef.current.length > 100) undoRef.current.shift();
-      redoRef.current = [];
+      pushHistory('Free Transform', drag.startDoc);
       setSessionFlags((flags) => ({ ...flags, dirty: true }));
       dragRef.current = null;
       return;
     }
     if (drag?.startDoc && (tool === 'warp' || tool === 'reshape' || tool === 'puppet')) {
-      undoRef.current.push(drag.startDoc);
-      if (undoRef.current.length > 100) undoRef.current.shift();
-      redoRef.current = [];
+      pushHistory(tool === 'puppet' ? 'Puppet Warp' : 'Warp brush', drag.startDoc);
       dragRef.current = null;
       return;
     }
@@ -2047,10 +2305,7 @@ export function IllustratorPanel() {
       }
       dragRef.current = null;
     } else if (tool === 'artboard' && drag?.creating?.startsWith('artboard-move:')) {
-      if (drag.startDoc) {
-        undoRef.current.push(drag.startDoc);
-        redoRef.current = [];
-      }
+      if (drag.startDoc) pushHistory('Move artboard', drag.startDoc);
       dragRef.current = null;
     } else if (drag?.creating === 'text-area') {
       const end = snappedPoint(toCanvas(event));
@@ -2290,16 +2545,18 @@ export function IllustratorPanel() {
   const undo = () => {
     const prev = undoRef.current.pop();
     if (prev) {
-      redoRef.current.push(doc);
-      setDoc(prev);
-    }
+      redoRef.current.push({ label: prev.label, document: doc });
+      setDoc(prev.document);
+      setStatus(`Undo: ${prev.label}`);
+    } else setStatus('Nothing to undo');
   };
   const redo = () => {
     const next = redoRef.current.pop();
     if (next) {
-      undoRef.current.push(doc);
-      setDoc(next);
-    }
+      undoRef.current.push({ label: next.label, document: doc });
+      setDoc(next.document);
+      setStatus(`Redo: ${next.label}`);
+    } else setStatus('Nothing to redo');
   };
 
   const typeServerOp = async (
@@ -2586,11 +2843,33 @@ export function IllustratorPanel() {
           }
           return;
         }
-        if ((event.key === 'Delete' || event.key === 'Backspace') && selectedIds.length) {
-          event.preventDefault();
-          commit(deleteNodes(doc, selectedIds));
-          selectMany([]);
-          return;
+        if (event.key === 'Delete' || event.key === 'Backspace') {
+          if (selectedSegment) {
+            event.preventDefault();
+            commit(
+              deleteSegment(
+                doc,
+                selectedSegment.nodeId,
+                selectedSegment.subpath,
+                selectedSegment.anchor,
+              ),
+              'Delete segment',
+            );
+            setSelectedSegment(null);
+            return;
+          }
+          if (anchorSelection.length) {
+            event.preventDefault();
+            commit(deleteAnchors(doc, anchorSelection), 'Delete anchors');
+            setAnchorSelection([]);
+            return;
+          }
+          if (selectedIds.length) {
+            event.preventDefault();
+            commit(deleteNodes(doc, selectedIds), 'Delete selection');
+            selectMany([]);
+            return;
+          }
         }
         const key = event.key.toLowerCase();
         if (dragRef.current?.creating && (key === '~' || key === '`')) {
@@ -2613,18 +2892,25 @@ export function IllustratorPanel() {
           );
           return;
         }
-        if (key.startsWith('arrow') && selection.length) {
+        if (key.startsWith('arrow') && (selection.length || anchorSelection.length)) {
           event.preventDefault();
           const step = event.shiftKey ? 10 : 1;
           const dx = key === 'arrowleft' ? -step : key === 'arrowright' ? step : 0;
           const dy = key === 'arrowup' ? -step : key === 'arrowdown' ? step : 0;
+          if (anchorSelection.length) {
+            commit(moveAnchors(doc, anchorSelection, dx, dy), 'Nudge anchors');
+            return;
+          }
           const ids = new Set(selection.map((n) => n.id));
-          commit({
-            ...doc,
-            nodes: doc.nodes.map((n) =>
-              ids.has(n.id) ? transformNode(n, translateMatrix(dx, dy)) : n,
-            ),
-          });
+          commit(
+            {
+              ...doc,
+              nodes: doc.nodes.map((n) =>
+                ids.has(n.id) ? transformNode(n, translateMatrix(dx, dy)) : n,
+              ),
+            },
+            'Nudge selection',
+          );
           return;
         }
         if (key === '=') setTool('add-anchor');
@@ -3061,6 +3347,139 @@ export function IllustratorPanel() {
                     })}
                   </g>
                 )}
+                {(tool === 'select' || tool === 'direct') &&
+                  (selectedIds.length > 0 || anchorSelection.length > 0) &&
+                  (() => {
+                    const overlay = selectionOverlay(doc, selectedIds, anchorSelection);
+                    const px = (v: Vec) => ({
+                      x: v.x * view.scale + view.offsetX,
+                      y: v.y * view.scale + view.offsetY,
+                    });
+                    const hover =
+                      tool === 'direct' && hoverPoint
+                        ? hoverAnchor(doc, hoverPoint, 8 / view.scale)
+                        : null;
+                    const hoverPoint2 = hover
+                      ? overlay.anchors.find(
+                          (a) =>
+                            a.ref.nodeId === hover.nodeId &&
+                            a.ref.subpath === hover.subpath &&
+                            a.ref.anchor === hover.anchor,
+                        )?.point
+                      : undefined;
+                    const singleShape = selectedIds.length === 1 && selected?.kind === 'shape';
+                    return (
+                      <g pointerEvents="none">
+                        {tool === 'select' && overlay.bounds && (
+                          <g>
+                            <rect
+                              x={overlay.bounds.x * view.scale + view.offsetX}
+                              y={overlay.bounds.y * view.scale + view.offsetY}
+                              width={overlay.bounds.width * view.scale}
+                              height={overlay.bounds.height * view.scale}
+                              fill="none"
+                              stroke="#4f8ff7"
+                              strokeDasharray={doc.viewPrefs.usePreviewBounds ? '5 3' : undefined}
+                            />
+                            {!singleShape &&
+                              overlay.handles.map((h) => {
+                                const c = px(h.point);
+                                return (
+                                  <rect
+                                    key={`bbox-${h.handle}`}
+                                    x={c.x - 4}
+                                    y={c.y - 4}
+                                    width={8}
+                                    height={8}
+                                    fill="white"
+                                    stroke="#4f8ff7"
+                                  />
+                                );
+                              })}
+                          </g>
+                        )}
+                        {tool === 'direct' && (
+                          <g>
+                            {overlay.segments
+                              .filter((segment) => segment.highlighted)
+                              .map((segment, i) => {
+                                const a = px(segment.a);
+                                const b = px(segment.b);
+                                return (
+                                  <line
+                                    key={`seg-${i}-${segment.a.x}-${segment.a.y}`}
+                                    x1={a.x}
+                                    y1={a.y}
+                                    x2={b.x}
+                                    y2={b.y}
+                                    stroke="#4f8ff7"
+                                    strokeWidth={segment.bothEnds ? 2.5 : 1.5}
+                                  />
+                                );
+                              })}
+                            {overlay.handleLines.map((line, i) => {
+                              const a = px(line.anchor);
+                              const b = px(line.handle);
+                              return (
+                                <g key={`handle-${i}-${line.handle.x}-${line.handle.y}`}>
+                                  <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#4f8ff7" />
+                                  <circle cx={b.x} cy={b.y} r={3.5} fill="white" stroke="#4f8ff7" />
+                                </g>
+                              );
+                            })}
+                            {overlay.anchors.map((anchor) => {
+                              const c = px(anchor.point);
+                              return (
+                                <rect
+                                  key={`anchor-${anchor.ref.nodeId}-${anchor.ref.subpath}-${anchor.ref.anchor}`}
+                                  x={c.x - 3.5}
+                                  y={c.y - 3.5}
+                                  width={7}
+                                  height={7}
+                                  fill={anchor.selected ? '#4f8ff7' : 'white'}
+                                  stroke="#4f8ff7"
+                                />
+                              );
+                            })}
+                            {hoverPoint2 &&
+                              (() => {
+                                const c = px(hoverPoint2);
+                                return (
+                                  <rect
+                                    x={c.x - 5.5}
+                                    y={c.y - 5.5}
+                                    width={11}
+                                    height={11}
+                                    fill="none"
+                                    stroke="#e8590c"
+                                    strokeWidth={2}
+                                  />
+                                );
+                              })()}
+                          </g>
+                        )}
+                      </g>
+                    );
+                  })()}
+                {dragRef.current?.creating &&
+                  (dragRef.current.creating === 'marquee' ||
+                    dragRef.current.creating === 'direct-marquee') &&
+                  hoverPoint && (
+                    <rect
+                      x={
+                        Math.min(dragRef.current.start.x, hoverPoint.x) * view.scale + view.offsetX
+                      }
+                      y={
+                        Math.min(dragRef.current.start.y, hoverPoint.y) * view.scale + view.offsetY
+                      }
+                      width={Math.abs(hoverPoint.x - dragRef.current.start.x) * view.scale}
+                      height={Math.abs(hoverPoint.y - dragRef.current.start.y) * view.scale}
+                      fill="rgba(79,143,247,0.12)"
+                      stroke="#4f8ff7"
+                      strokeDasharray="4 3"
+                      pointerEvents="none"
+                    />
+                  )}
                 {penSession && penSession.anchors.length > 0 && (
                   <g stroke="#4f8ff7" fill="none">
                     <polyline
@@ -3365,6 +3784,7 @@ export function IllustratorPanel() {
                 doc={doc}
                 selection={selection}
                 selectedIds={selectedIds}
+                anchorCount={anchorSelection.length}
                 previousIds={previousIds}
                 clipboard={clipboard}
                 lastTransform={lastTransform}
