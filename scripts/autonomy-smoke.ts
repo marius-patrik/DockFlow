@@ -8,6 +8,8 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
 import { classifyRisk } from './risk-tier';
+import { adoptedFlags, countDiagnostics } from './strict-plus';
+import { evaluateGuard } from './worktree-guard';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -73,14 +75,43 @@ check('no-weaken passes honest diff', findTestWeakening('+ expect(x).toBe(2)').l
     await proc.exited;
     return out;
   };
-  const s1 = JSON.parse(await run(['claim', 'alpha']));
-  const s2 = JSON.parse(await run(['claim', 'beta']));
+  const s1 = JSON.parse(await run(['claim', 'alpha', '--no-worktree']));
+  const s2 = JSON.parse(await run(['claim', 'beta', '--no-worktree']));
   check('slots distinct with port blocks', s1.slot !== s2.slot && s1.devPort !== s2.devPort);
   await run(['release', String(s1.slot)]);
-  const s3 = JSON.parse(await run(['claim', 'gamma']));
+  const s3 = JSON.parse(await run(['claim', 'gamma', '--no-worktree']));
   check('released slot reclaimed', s3.slot === s1.slot);
   rmSync(dir, { recursive: true, force: true });
 }
+
+// Worktree-by-default guard (phase 2)
+check(
+  'guard blocks direct main commit',
+  !evaluateGuard({ branch: 'main', allowMainCommit: false }).ok,
+);
+check(
+  'guard allows slot branch',
+  evaluateGuard({ branch: 'agent/slot-1-x', allowMainCommit: false }).ok,
+);
+check(
+  'guard allows explicit integration escape',
+  evaluateGuard({ branch: 'main', allowMainCommit: true }).ok,
+);
+check('guard passes outside git', evaluateGuard({ branch: null, allowMainCommit: false }).ok);
+
+// Strict-plus ratchet helpers (phase 2)
+check(
+  'strict-plus counts diagnostics',
+  countDiagnostics('a.ts(1,2): error TS1234: x\nb.ts(3,4): error TS5: y') === 2,
+);
+check(
+  'strict-plus detects adopted flag',
+  adoptedFlags('{"verbatimModuleSyntax": true}').has('verbatimModuleSyntax'),
+);
+check(
+  'strict-plus ignores absent flag',
+  !adoptedFlags('{"strict": true}').has('noUncheckedIndexedAccess'),
+);
 
 if (failures) {
   console.log(`autonomy-smoke: ${failures} failure(s)`);
