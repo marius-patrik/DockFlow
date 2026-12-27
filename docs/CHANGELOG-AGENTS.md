@@ -1363,3 +1363,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   contact links) and PR templates (`githubTemplates`), filter bars +
   template picker/form in create dialogs; pure logic unit-tested
   (8/8). Parity 131→135/176.
+
+- 2026-12-27: Repository parity slice 15 (PR merge readiness):
+  mergeability/conflicts guidance + behind-by, update branch,
+  GraphQL auto-merge enable/disable + merge queue enqueue/dequeue,
+  CODEOWNERS owners for changed files + required-review state from
+  branch protection, linked closing issues (GraphQL + keyword-parse
+  fallback), check detail (output + annotations) with re-request /
+  workflow / failed-jobs re-run; pure logic unit-tested (11/11),
+  Octokit method names verified against the installed package.
+  Parity 135→140/176. Live GitHub data not exercised (no test token;
+  Patrik's account untouched).

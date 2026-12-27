@@ -527,5 +527,35 @@ check(
   ),
 );
 
+check(
+  'slice 15 PR merge readiness wired',
+  await Promise.all(
+    [
+      '../src/server/github-pr-readiness.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/pr-readiness.tsx',
+      '../src/components/github/thread-detail.tsx',
+      '../src/lib/github-pr-readiness.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, detail, lib]) =>
+      [
+        'githubPullRequestReadiness',
+        'githubUpdatePullRequestBranch',
+        'githubSetPullRequestAutoMerge',
+        'githubSetPullRequestMergeQueue',
+        'githubCheckDetail',
+        'githubRerunCheck',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubPrReadinessProcedures') &&
+      ui.includes('MergeReadiness') &&
+      ui.includes('CheckRow') &&
+      detail.includes('MergeReadiness') &&
+      detail.includes('CheckRow') &&
+      lib.includes('parseCodeowners') &&
+      lib.includes('mergeGuidance'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

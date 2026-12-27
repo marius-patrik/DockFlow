@@ -122,15 +122,15 @@
 - [x] Submit review: comment/approve/request changes, pending review batching — slice 2
 - [x] Request reviewers (users/teams), re-request — slice 2 (Copilot pending)
 - [x] Checks list for head sha (status/conclusion) — slice 1
-- [ ] Check detail: annotations, output, re-run
-- [ ] Mergeability, conflicts guidance, update branch (merge/rebase)
+- [x] Check detail: annotations, output, re-run — slice 15 (expandable check rows: output title/summary/text, annotations with level counts, re-request check + Actions workflow/failed-jobs re-run)
+- [x] Mergeability, conflicts guidance, update branch (merge/rebase) — slice 15 (merge-state guidance card with behind-by count, update-branch via API with expected head sha; conflicts explain local merge/rebase resolution, which the API cannot do)
 - [x] Merge: merge commit/squash/rebase, commit message edit — slice 1
-- [ ] Auto-merge enable/disable, merge queue
+- [x] Auto-merge enable/disable, merge queue — slice 15 (GraphQL enable/disable auto-merge with method choice, enqueue/dequeue merge queue with position/state readout)
 - [x] Delete head branch after merge, restore branch — slice 6
 - [ ] Labels/assignees/milestone/projects on PR — labels/assignees/milestone slice 6; projects via project view slice 11, PR-detail project picker pending
-- [ ] Linked issues (closing keywords), timeline events — timeline slice 6; linked issues pending
+- [x] Linked issues (closing keywords), timeline events — timeline slice 6; linked closing issues slice 15 (GraphQL closingIssuesReferences, body keyword parse fallback, in-app navigation)
 - [x] Reactions, lock conversation — slice 6
-- [ ] CODEOWNERS display, required reviewers state
+- [x] CODEOWNERS display, required reviewers state — slice 15 (CODEOWNERS from .github/root/docs matched against changed files, last rule wins; required approvals + code-owner review state from branch protection, awaiting reviewers/teams)
 
 ## 7. Actions / CI
 
