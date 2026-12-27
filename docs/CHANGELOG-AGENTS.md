@@ -2704,3 +2704,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   is a migration barrel, importers untouched. Behaviour identical
   (document unit suites 63/63, new barrel tests 4/4, Biome warnings
   pre-existing complexity class only).
+- 2026-12-27: Styling §L window title: general `window-title` shell
+  element (window.title template / active panel, Configure… owns the
+  template, grows by default) + 9 `--window-title-*` vars (align/font/
+  size/weight/colour/spacing/transform/max-width/opacity); macOS profile
+  centres it in the titlebar, Windows left-aligns as data. Plan
+  `docs/plans/styling-window-title.md`; STYLING-ENGINE §L complete,
+  179 done / 57 open on this base; unit tests window-title 4/4.

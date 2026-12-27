@@ -462,9 +462,10 @@ parameter values. Every row must be a Dockflow parameter:
   status-bar menubar keeps `--statusbar-item-padding-x`)
 - [x] Traffic-light glyph colour/size/opacity/stroke + hover vars
 - [x] Caption button width/height/radius vars (Windows preset 46px × full height)
-- [ ] Title text alignment/font vars (centre macOS, left Windows;
-  no window-title element exists yet — titlebar carries shell
-  elements, so this lands with that element)
+- [x] Title text alignment/font vars (`window-title` shell element
+  over the `window.title` template / active panel; `--window-title-*`
+  align/font/size/weight/colour/spacing/transform/max-width/opacity;
+  macOS profile centres and Windows left-aligns as data)
 - [x] Layout-controls cluster styling vars
   (`--layout-controls-size/-icon-size/-radius`; in title/status bars
   the button box follows `--chrome-element-height` per the spacing

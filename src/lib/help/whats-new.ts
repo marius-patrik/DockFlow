@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Window title element: place the title text in any bar, centred or left, with its own font vars',
+    surface: 'Edit shell layout',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Fields ask for the right keyboard: email, URL, search and numbers, no autocapitalised passwords or tokens',
     surface: 'Everywhere',
   },
