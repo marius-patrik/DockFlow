@@ -107,7 +107,12 @@ function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
       unsupported.add('image(data-url)');
       return alt ? escapeTypst(`[image: ${alt}]`) : '';
     }
-    return `#image("${escapeTypstString(src)}"${alt ? `, alt: "${escapeTypstString(alt)}"` : ''})`;
+    const format = node.attrs?.pictureFormat as { widthCm?: number | null } | null | undefined;
+    const width =
+      format && typeof format.widthCm === 'number' && format.widthCm > 0
+        ? `, width: ${format.widthCm}cm`
+        : '';
+    return `#image("${escapeTypstString(src)}"${width}${alt ? `, alt: "${escapeTypstString(alt)}"` : ''})`;
   }
   if (node.type !== 'text') {
     unsupported.add(node.type);

@@ -19,10 +19,12 @@ import {
   tableBlockToText,
   textToTableRows,
 } from '../lib/document/insert-tables';
+import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
 import { analyzeProofing } from '../lib/document/proofing';
 import { normalizeCustomStyles } from '../lib/document/styles';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
+import { preparePicture } from './document-picture';
 import {
   convertToPdf,
   DocumentToolError,
@@ -480,6 +482,35 @@ export const documentRouter = t.router({
           autoFit: 'window',
         }),
       })),
+    /** Insert > Illustrations > Pictures (docs/plans/document-insert-pictures.md). */
+    pictureFormats: protectedProcedure.query(() => PICTURE_FORMATS),
+    picturePrepare: protectedProcedure
+      .input(
+        z.object({
+          name: z.string().max(300),
+          // ~25 MB decoded cap, enforced again in preparePicture.
+          base64: z.string().max(36 * 1024 * 1024),
+          compress: z
+            .object({
+              widthCm: z.number().min(0.1).max(100).nullable(),
+              ppi: z.number().int().min(36).max(600),
+            })
+            .optional(),
+        }),
+      )
+      .mutation(async ({ input }) => {
+        try {
+          return await preparePicture(input);
+        } catch (error) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: error instanceof Error ? error.message : 'Picture could not be prepared.',
+          });
+        }
+      }),
+    pictureFormat: protectedProcedure
+      .input(z.object({ format: z.unknown() }))
+      .mutation(({ input }) => ({ format: normalizePictureFormat(input.format) })),
     convertTableToText: protectedProcedure
       .input(
         z.object({
