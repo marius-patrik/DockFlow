@@ -47,6 +47,7 @@ import { latticeInput } from './blender-lattice-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
 import { metaballElementTypeInput, metaballInput } from './blender-metaball-input';
+import { paintProcedures } from './blender-paint';
 import { sceneObjectProcedures } from './blender-scene-objects';
 import {
   cameraInput,
@@ -887,6 +888,7 @@ export const blenderRouter = t.router({
   ...textProcedures,
   ...volumeProcedures,
   ...sculptProcedures,
+  ...paintProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {

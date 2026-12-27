@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { meshStatistics } from '../lib/blender/mesh-operators';
+import { paintStatistics } from '../lib/blender/paint';
 import { primitiveMesh } from '../lib/blender/primitive-mesh';
 import type { BlenderMesh, BlenderObject } from '../lib/blender/scene-types';
 import {
@@ -48,12 +49,12 @@ import { protectedProcedure } from './procedure';
  * server-side on the editable mesh (primitives materialise first,
  * as with mesh operators). */
 
-const objectRef = z.object({
+export const objectRef = z.object({
   sceneId: z.number().int(),
   objectId: z.string().min(1).max(100),
 });
 
-function editableMesh(object: BlenderObject): BlenderMesh {
+export function editableMesh(object: BlenderObject): BlenderMesh {
   if (object.mesh) return object.mesh;
   if (object.kind === 'primitive' && object.primitive) {
     object.mesh = primitiveMesh(object.primitive);
@@ -65,7 +66,7 @@ function editableMesh(object: BlenderObject): BlenderMesh {
   });
 }
 
-async function mutateMesh(
+export async function mutateMesh(
   userId: string,
   sceneId: number,
   objectId: string,
@@ -87,6 +88,7 @@ async function mutateMesh(
     scene: saved,
     statistics: meshStatistics(object.mesh),
     sculpt: sculptStatistics(object.mesh),
+    paint: paintStatistics(object.mesh),
     multires: multiresStatistics(object.mesh),
   };
 }
