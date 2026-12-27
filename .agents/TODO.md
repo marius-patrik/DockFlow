@@ -126,3 +126,12 @@ Last reorganised: 2026-12-27 23:14 CET. Canonical file `.agents/TODO.md`, symlin
 | 98 | Remove special-case Percy implementation — app is for anyone | ✨ Active | P1 | yes | `agent/assistant-generalise` | Chat/bridge/owner-only surfaces | Running 23:09 |
 | 99 | Audit: places app is not designed for anyone (hardcoded Patrik/Percy/Mac/tailnet/account/paths, single-user) | ✨ Active | P1 | yes | `agent/anyone-audit` | Audit doc + PLAN queue | Running 23:10 |
 | 100 | Setup modal + panel menu + Settings menu/shortcut chips redesign; Setup readability fix (unreadable 23:13) | ✨ Active | P1 | yes | `agent/setup-panel-redesign`, `agent/settings-menu-chips` | Screenshots in pwtest | Built merge-pending; readability fix running |
+| 114 | Database design research integrated — plan, audit, slice 1 indexes/pool/db-audit | ✨ Active | P1 | yes | `agent/database-design-integration` | `docs/plans/database-design.md`, `scripts/db-audit.ts` | 46 tables audited; slice 1 built merge-pending, db:push + API restart on merge |
+| 115 | DB slice 2: schema_version on jsonb document tables + inside-JSONB query test | 📦 Backlog | P2 | no | — | `docs/plans/database-design.md` | After #114 lands |
+| 116 | DB slice 3: audit_events + outbox (same-txn writes, NOTIFY poke) | 📦 Backlog | P2 | no | — | `docs/plans/database-design.md` | History only where it is the product |
+| 117 | DB slice 4: chat per-conversation seq + read cursors, keyset pagination | 📦 Backlog | P2 | no | — | `docs/plans/database-design.md` | Fixes cursor-skip risk |
+| 118 | DB slice 5: workspaces + workspace_id + RLS defense-in-depth + cross-tenant tests | 🙋 Decisions | P1 | no | — | `docs/plans/database-design.md` | Gated on sharing/collaboration call; user_id is tenant key until then |
+| 119 | DB slice 6: nodes identity table for new doc types; playlist join tables | 📦 Backlog | P2 | no | — | `docs/plans/database-design.md` | No polymorphic refs; existing types backfill opportunistically |
+| 120 | DB slice 7: search projection (search_chunks, tsvector/GIN, pg_trgm; pgvector when picked) | 📦 Backlog | P2 | no | — | `docs/plans/database-design.md` | Permission filter in-query |
+| 121 | DB slice 8: production migrations (generate+migrate, expand-contract) + PITR backup/restore drill | 🛠️ Infra | P1 | no | — | `docs/plans/database-design.md`, #65 | Never db:push in production |
+| 122 | DB: UUIDv7 for new user-visible tables (33 serial PKs ratchet in db-audit) | 📦 Backlog | P3 | no | — | `scripts/db-audit.ts` | Migrate existing only when touched |
