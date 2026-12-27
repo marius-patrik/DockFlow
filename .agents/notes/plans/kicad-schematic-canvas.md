@@ -27,7 +27,7 @@ procedures auto-MCP. Stacked on slice 41 tip
   `screenToSheet` / `sheetToScreen`, `zoomPercent` (100% = 96/25.4).
 - **Grid** — `gridStepMm(spacing, unit)` / `gridSpacingInUnit(mm, unit)`
   (mil/mm/inch), `visibleGrid(view, viewport, spacingMm)` returns the
-  effective step (doubled until ≥6 px apart, capped count) and the
+  effective step (doubled until ≥4 px apart, capped count) and the
   viewport-clipped x/y line positions in sheet mm with major flags
   (every 5th), for dots or lines rendering at any pan/zoom.
 - **Snap** — `snapSheetPoint(point, spacingMm, enabled, override)`:
