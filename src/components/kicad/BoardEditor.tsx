@@ -1,6 +1,7 @@
 import { cn } from 'cn';
 import {
   Cable,
+  CircuitBoard,
   Download,
   FlipHorizontal2,
   MousePointer2,
@@ -705,6 +706,7 @@ export function BoardEditor({
         {board.footprints.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <PanelEmpty
+              icon={<CircuitBoard />}
               title="PCB layout"
               description="Update PCB from schematic (File menu) to import footprints with nets, or place footprints from the library. Route tracks pad to pad; ratsnest and DRC update live."
             />

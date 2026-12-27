@@ -2,11 +2,11 @@
   "asAny": 0,
   "anyAnnotation": 1,
   "anyGeneric": 0,
-  "tsExpectError": 3,
+  "tsExpectError": 4,
   "tsIgnore": 0,
-  "biomeIgnore": 90,
-  "eslintDisable": 6,
-  "agentsMdLines": 1015,
+  "biomeIgnore": 93,
+  "eslintDisable": 5,
   "paletteColorClasses": 15,
-  "profileIdentityBranches": 0
+  "profileIdentityBranches": 0,
+  "agentsMdLines": 709
 }

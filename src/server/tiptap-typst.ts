@@ -1,3 +1,9 @@
+import {
+  INDENT_STEP_CM,
+  lineSpacingFromTypstLeading,
+  normalizeParagraphFormat,
+  typstLeading,
+} from '../lib/document/paragraph-format';
 import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '../lib/document-types';
 
 /**
@@ -139,6 +145,24 @@ function aligned(node: TiptapNode, body: string): string {
   return body;
 }
 
+/** Wrap a block body in its paragraph format (line spacing, space
+ * before/after, indent) as Typst par/block calls; inverse is
+ * unwrapParagraphFormat in the parser below. */
+function paragraphFormatted(node: TiptapNode, body: string): string {
+  const format = normalizeParagraphFormat(node.attrs);
+  let out = aligned(node, body);
+  const leading = typstLeading(format);
+  if (leading) out = `#par(leading: ${leading})[${out}]`;
+  const blockArgs: string[] = [];
+  if (format.spaceBeforePt) blockArgs.push(`above: ${format.spaceBeforePt}pt`);
+  if (format.spaceAfterPt) blockArgs.push(`below: ${format.spaceAfterPt}pt`);
+  if (format.indentLevel) {
+    blockArgs.push(`inset: (left: ${(format.indentLevel * INDENT_STEP_CM).toFixed(2)}cm)`);
+  }
+  if (blockArgs.length) out = `#block(${blockArgs.join(', ')})[${out}]`;
+  return out;
+}
+
 function listToTypst(node: TiptapNode, unsupported: Set<string>, depth: number): string {
   const ordered = node.type === 'orderedList';
   const task = node.type === 'taskList';
@@ -195,11 +219,11 @@ function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: number)
   switch (node.type) {
     case 'paragraph': {
       const body = inlinesToTypst(node, unsupported);
-      return body ? aligned(node, body) : '';
+      return body ? paragraphFormatted(node, body) : '';
     }
     case 'heading': {
       const level = Math.min(6, Math.max(1, Number(node.attrs?.level ?? 1)));
-      return `${'='.repeat(level)} ${inlinesToTypst(node, unsupported)}`;
+      return paragraphFormatted(node, `${'='.repeat(level)} ${inlinesToTypst(node, unsupported)}`);
     }
     case 'blockquote': {
       const body = (node.content ?? [])
@@ -407,6 +431,49 @@ function paragraphNode(text: string): TiptapNode {
   return content.length ? { type: 'paragraph', content } : { type: 'paragraph' };
 }
 
+/**
+ * Peel serializer paragraph-format wrappers (#block above/below/inset,
+ * #par leading, #align) off one line, returning inner text + attrs.
+ * Null when the line carries no wrapper.
+ */
+function unwrapParagraphFormat(
+  line: string,
+): { text: string; attrs: Record<string, unknown> } | null {
+  let text = line;
+  const attrs: Record<string, unknown> = {};
+  let wrapped = false;
+  for (;;) {
+    const block = /^#block\((.*?)\)\[(.*)\]\s*$/.exec(text);
+    if (block) {
+      const above = /above:\s*([0-9.]+)pt/.exec(block[1]);
+      const below = /below:\s*([0-9.]+)pt/.exec(block[1]);
+      const inset = /inset:\s*\(left:\s*([0-9.]+)cm\)/.exec(block[1]);
+      if (above) attrs.spaceBeforePt = Number(above[1]);
+      if (below) attrs.spaceAfterPt = Number(below[1]);
+      if (inset) attrs.indentLevel = Math.round(Number(inset[1]) / INDENT_STEP_CM);
+      text = block[2];
+      wrapped = true;
+      continue;
+    }
+    const par = /^#par\(leading:\s*([0-9.]+)(em|pt)\)\[(.*)\]\s*$/.exec(text);
+    if (par) {
+      Object.assign(attrs, lineSpacingFromTypstLeading(Number(par[1]), par[2] as 'em' | 'pt'));
+      text = par[3];
+      wrapped = true;
+      continue;
+    }
+    const align = /^#align\((center|right|justify)\)\[(.*)\]\s*$/.exec(text);
+    if (align) {
+      attrs.textAlign = align[1];
+      text = align[2];
+      wrapped = true;
+      continue;
+    }
+    break;
+  }
+  return wrapped ? { text, attrs } : null;
+}
+
 export function typstToTiptap(source: string): { doc: TiptapNode; unsupported: string[] } {
   const unsupported = new Set<string>();
   const blocks: TiptapNode[] = [];
@@ -462,10 +529,17 @@ export function typstToTiptap(source: string): { doc: TiptapNode; unsupported: s
       i += 1;
       continue;
     }
-    const align = /^#align\((center|right|justify)\)\[(.*)\]\s*$/.exec(line.trim());
-    if (align) {
-      const node = paragraphNode(align[2]);
-      node.attrs = { textAlign: align[1] };
+    const unwrapped = unwrapParagraphFormat(line.trim());
+    if (unwrapped) {
+      const innerHeading = /^(={1,6})\s+(.*)$/.exec(unwrapped.text);
+      const node: TiptapNode = innerHeading
+        ? {
+            type: 'heading',
+            attrs: { level: innerHeading[1].length },
+            content: parseTypstInlines(innerHeading[2].trim()),
+          }
+        : paragraphNode(unwrapped.text);
+      node.attrs = { ...node.attrs, ...unwrapped.attrs };
       blocks.push(node);
       i += 1;
       continue;

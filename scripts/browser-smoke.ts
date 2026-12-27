@@ -7,7 +7,9 @@
  *  - omnibox normalisation + proxy codec round-trip
  *  - download filename/path safety
  *  - upstream SSRF guard rejects loopback/metadata
- *  - wisp protocol end-to-end over a Bun websocket (auth shimmed)
+ *  - wisp protocol over a Bun websocket (auth shimmed): connection opens,
+ *    loopback stream refused (wisp options are fixed strict — private/
+ *    loopback unreachable even with allowLocalNetwork; see server/browser.ts)
  * Run: bun run scripts/browser-smoke.ts
  */
 import { existsSync } from 'node:fs';
@@ -146,9 +148,16 @@ for (const target of [
   check(`ssrf guard rejects ${target}`, rejected);
 }
 
-// Wisp end-to-end through the Bun websocket handlers (session shimmed by
-// constructing socket data directly, as handleBrowserRequest would).
-const echo = net.createServer((socket) => socket.pipe(socket));
+// Wisp through the Bun websocket handlers (session shimmed by constructing
+// socket data directly, as handleBrowserRequest would). The wisp endpoint
+// must refuse loopback streams: wisp-js options are process-global and fixed
+// strict (allow_private_ips/allow_loopback_ips false), so per-request local
+// access lives only in the fetch/WS transport, never in wisp.
+let echoConnections = 0;
+const echo = net.createServer((socket) => {
+  echoConnections += 1;
+  socket.pipe(socket);
+});
 await new Promise<void>((resolve) => echo.listen(0, '127.0.0.1', resolve));
 const echoPort = (echo.address() as net.AddressInfo).port;
 const server = Bun.serve<BrowserSocketData>({
@@ -174,12 +183,23 @@ try {
   });
   check('wisp: connection opens', true);
   const stream = connection.create_stream('127.0.0.1', echoPort);
-  const echoed = await new Promise<string>((resolve, reject) => {
-    stream.onmessage = (data: Uint8Array) => resolve(new TextDecoder().decode(data));
-    setTimeout(() => reject(new Error('wisp echo timeout')), 5000);
+  const refusal = await new Promise<{ closed: boolean; echoed: boolean }>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('wisp loopback refusal timeout')), 5000);
+    stream.onmessage = () => {
+      clearTimeout(timer);
+      resolve({ closed: false, echoed: true });
+    };
+    stream.onclose = () => {
+      clearTimeout(timer);
+      resolve({ closed: true, echoed: false });
+    };
     stream.send(new TextEncoder().encode('hello-dockflow-wisp'));
   });
-  check('wisp: TCP stream echoes', echoed === 'hello-dockflow-wisp', echoed);
+  check(
+    'wisp: loopback stream refused, echo server untouched',
+    refusal.closed && !refusal.echoed && echoConnections === 0,
+    `closed=${refusal.closed} echoed=${refusal.echoed} echoConnections=${echoConnections}`,
+  );
   connection.close();
 } catch (error) {
   check('wisp end-to-end', false, error instanceof Error ? error.message : String(error));

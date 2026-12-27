@@ -804,7 +804,9 @@ export function PullDetail({
                             key={key}
                             className={cn(
                               line.startsWith('+') && !line.startsWith('+++') && 'bg-success/10',
-                              line.startsWith('-') && !line.startsWith('---') && 'bg-destructive/10',
+                              line.startsWith('-') &&
+                                !line.startsWith('---') &&
+                                'bg-destructive/10',
                               line.startsWith('@@') && 'text-info',
                             )}
                           >

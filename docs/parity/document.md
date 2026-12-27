@@ -139,14 +139,14 @@
 - [ ] Bullets: toggle, library, define new bullet (symbol/picture/font)
 - [ ] Numbering: toggle, library, define new number format
 - [ ] Multilevel list (§15)
-- [ ] Decrease / increase indent
+- [x] Decrease / increase indent — toolbar + Ctrl+M/Ctrl+Shift+M, 0.5in steps, Typst inset round-trip unit-tested 2026-12-27
 - [ ] Sort paragraphs / table rows (text, number, date; ascending/descending; header row)
 - [ ] Show/hide formatting marks (¶, Ctrl+Shift+8)
 - [ ] Align left / center / right / justify (Ctrl+L/E/R/J)
 - [ ] Distributed alignment
-- [ ] Line spacing: single, 1.15, 1.5, double, exact, at least, multiple
-- [ ] Space before / after paragraph
-- [ ] Add/remove space before/after commands
+- [x] Line spacing: single, 1.15, 1.5, double, exact, at least, multiple — toolbar presets (multiple 1–3, exact/at-least pt), Typst leading round-trip unit-tested 2026-12-27 (at-least approximates exact in Typst)
+- [x] Space before / after paragraph — toolbar pt presets, Typst block above/below round-trip unit-tested 2026-12-27
+- [x] Add/remove space before/after commands — toolbar toggles 12pt, unit-tested round-trip 2026-12-27
 - [ ] Shading: fill colour, pattern, no fill
 - [ ] Borders: presets (bottom, top, left, right, all, outside, inside, none)
 - [ ] Borders and Shading dialog: style, colour, width, apply to text/paragraph

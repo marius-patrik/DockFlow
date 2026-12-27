@@ -77,7 +77,9 @@ export const bodyInput = z.string().max(65_536).default('');
 
 type OctoUser = { login?: string; avatar_url?: string } | Record<string, never> | null | undefined;
 export const mapUser = (user: OctoUser) =>
-  'login' in user && user.login ? { login: user.login, avatarUrl: user.avatar_url ?? '' } : null;
+  user && 'login' in user && user.login
+    ? { login: user.login, avatarUrl: user.avatar_url ?? '' }
+    : null;
 const mapLabels = (labels: Array<string | { name?: string; color?: string | null }> | undefined) =>
   (labels ?? []).map((label) =>
     typeof label === 'string'

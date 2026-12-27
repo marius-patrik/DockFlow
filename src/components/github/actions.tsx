@@ -46,8 +46,7 @@ export function RunIcon({
   status: string | null;
   conclusion: string | null;
 }) {
-  if (status !== 'completed')
-    return <LoaderCircle className="size-4 animate-spin text-warning" />;
+  if (status !== 'completed') return <LoaderCircle className="size-4 animate-spin text-warning" />;
   if (conclusion === 'success') return <CheckCircle2 className="size-4 text-success" />;
   if (conclusion === 'failure' || conclusion === 'timed_out')
     return <XCircle className="size-4 text-destructive" />;
@@ -376,7 +375,7 @@ export function ActionsTab({
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-mono text-xs">{cache.key}</span>
                         <span className="block text-xs text-muted-foreground">
-                          {cache.ref} · {formatBytes(cache.size)} · accessed{' '}
+                          {cache.ref} · {formatBytes(cache.size ?? 0)} · accessed{' '}
                           {relativeTime(cache.lastAccessedAt)}
                         </span>
                       </span>
@@ -384,8 +383,12 @@ export function ActionsTab({
                         size="sm"
                         variant="ghost"
                         aria-label={`Delete cache ${cache.key}`}
-                        disabled={deleteCache.isPending}
-                        onClick={() => deleteCache.mutate({ ...base, cacheId: cache.id })}
+                        disabled={deleteCache.isPending || cache.id === undefined}
+                        onClick={() => {
+                          if (cache.id !== undefined) {
+                            deleteCache.mutate({ ...base, cacheId: cache.id });
+                          }
+                        }}
                       >
                         <Trash2 className="size-3.5" />
                       </Button>

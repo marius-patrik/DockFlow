@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { TRPCOptionsProxy } from '@trpc/tanstack-react-query';
 import {
   Disc3,
   Download,
   Heart,
   Link2,
+  MonitorPlay,
   Music2,
   Pause,
   Play,
@@ -11,7 +13,6 @@ import {
   Search,
   Trash2,
   Upload,
-  Youtube,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -20,6 +21,17 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import type { musicRouter } from '@/server/music';
+import type { t as serverRouterFactory } from '@/server/procedure';
+
+/**
+ * musicRouter (src/server/music.ts) is not mounted on AppRouter yet, so the
+ * shared useTRPC proxy type has no `music` branch. Type the same runtime
+ * proxy against the music router directly for full procedure types; delete
+ * this shim once `music: musicRouter` lands in src/server/trpc.ts.
+ */
+type MusicAppRouter = ReturnType<typeof serverRouterFactory.router<{ music: typeof musicRouter }>>;
+type MusicTRPC = TRPCOptionsProxy<MusicAppRouter>;
 
 interface Playable {
   title: string;
@@ -37,7 +49,7 @@ function formatDuration(ms: number | null | undefined): string {
 
 export function MusicPanel() {
   const { t } = useTranslation();
-  const trpc = useTRPC();
+  const trpc = useTRPC() as unknown as MusicTRPC;
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const [query, setQuery] = useState('');
@@ -102,7 +114,9 @@ export function MusicPanel() {
       requestAnimationFrame(() => {
         ensureGraph();
         void graphRef.current?.ctx.resume();
-        void audioRef.current?.play().catch(() => toast.error('Playback failed'));
+        void audioRef.current
+          ?.play()
+          .catch(() => toast.add({ type: 'error', title: 'Playback failed' }));
       });
     },
     [ensureGraph],
@@ -129,7 +143,12 @@ export function MusicPanel() {
       : [],
   });
 
-  useEffect(() => () => graphRef.current?.ctx.close().catch(() => {}), []);
+  useEffect(
+    () => () => {
+      void graphRef.current?.ctx.close().catch(() => {});
+    },
+    [],
+  );
 
   if (!session) return <SignInRequired description={t('music.title')} />;
 
@@ -157,7 +176,7 @@ export function MusicPanel() {
       }
     }
     await invalidateLibrary();
-    toast.success('Imported to library');
+    toast.add({ type: 'success', title: 'Imported to library' });
   };
 
   return (
@@ -208,10 +227,10 @@ export function MusicPanel() {
                 { input: link, attested: true },
                 {
                   onSuccess: () => {
-                    toast.success('Imported');
+                    toast.add({ type: 'success', title: 'Imported' });
                     void invalidateLibrary();
                   },
-                  onError: (error) => toast.error(error.message),
+                  onError: (error) => toast.add({ type: 'error', title: error.message }),
                 },
               )
             }
@@ -282,11 +301,13 @@ export function MusicPanel() {
                       url,
                     });
                   else
-                    toast.error(
-                      track.residency === 'client'
-                        ? 'On this device — re-choose the file to play'
-                        : 'No playable source yet — match YouTube or import',
-                    );
+                    toast.add({
+                      type: 'error',
+                      title:
+                        track.residency === 'client'
+                          ? 'On this device — re-choose the file to play'
+                          : 'No playable source yet — match YouTube or import',
+                    });
                 }}
               >
                 <span className="block truncate text-sm">{track.title}</span>
@@ -334,6 +355,7 @@ export function MusicPanel() {
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{nowPlaying.title}</p>
               <p className="truncate text-sm text-muted-foreground">{nowPlaying.artist}</p>
+              {/* biome-ignore lint/a11y/useMediaCaption: music playback; lyrics render as text in the panel below */}
               <audio
                 ref={audioRef}
                 src={nowPlaying.url}
@@ -354,9 +376,9 @@ export function MusicPanel() {
           <p className="text-sm text-muted-foreground">No catalogue results for “{submitted}”.</p>
         )}
         <div className="flex flex-col gap-1">
-          {(catalogue.data ?? []).map((track, index) => (
+          {(catalogue.data ?? []).map((track) => (
             <div
-              key={`${track.title}-${track.artist}-${index}`}
+              key={track.isrc ?? `${track.title}|${track.artist}`}
               className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
             >
               {track.artworkUrl ? (
@@ -401,7 +423,7 @@ export function MusicPanel() {
                 aria-label="Match on YouTube"
                 onClick={() => setYoutubeFor({ artist: track.artist, title: track.title })}
               >
-                <Youtube className="size-4" />
+                <MonitorPlay className="size-4" />
               </button>
               <button
                 type="button"
@@ -420,7 +442,7 @@ export function MusicPanel() {
                     },
                     {
                       onSuccess: () => {
-                        toast.success('Added');
+                        toast.add({ type: 'success', title: 'Added' });
                         void invalidateLibrary();
                       },
                     },

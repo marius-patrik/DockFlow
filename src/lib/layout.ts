@@ -91,6 +91,7 @@ export const PANEL_IDS = [
   'blender',
   'kicad',
   'cad',
+  'music',
   'video',
   'settings',
 ] as const;
@@ -365,6 +366,9 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   cad: () => import('@/panels/CadPanel'),
   blender: () => import('@/panels/BlenderPanel'),
   sheet: () => import('@/panels/SheetPanel'),
+  slide: () => import('@/panels/SlidePanel'),
+  music: () => import('@/panels/MusicPanel'),
+  video: () => import('@/panels/VideoPanel'),
 };
 
 const prefetchedPanels = new Set<PanelId>();

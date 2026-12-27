@@ -505,8 +505,13 @@
   --dock-indicator-background: var(--primary);
   --dock-indicator-size: 4px;
   --dock-separator: var(--border);
-  /* Window controls (traffic lights / Windows buttons): theme vars so
-     every profile recolours them; defaults chain into the palette. */
+  /* Window controls: ONE parameter set, macOS traffic lights and
+     Windows caption buttons are presets (bundles below keyed off
+     html[data-window-controls]; profiles pin the same vars as data).
+     Model: cluster -> button box (hit area) -> disc (painted shape) ->
+     glyph. Defaults are the custom/disc look and chain into the
+     palette, so every theme recolours them. All vars registered in
+     lib/theme.ts (group "Window controls"). */
   --window-control-close: var(--destructive);
   --window-control-minimize: var(--warning);
   --window-control-maximize: var(--success);
@@ -515,6 +520,39 @@
   --window-control-hover-background: var(--shell-accent);
   --window-control-size: 12px;
   --window-control-gap: calc(var(--shell-spacing) * 2);
+  --window-control-cluster-gap: 0px;
+  --window-control-cluster-align-self: center;
+  --window-control-button-width: var(--chrome-element-height);
+  --window-control-button-height: var(--chrome-element-height);
+  --window-control-button-radius: 999px;
+  --window-control-button-background: transparent;
+  --window-control-button-hover-background: transparent;
+  --window-control-close-hover-background: transparent;
+  --window-control-minimize-hover-background: var(--window-control-button-hover-background);
+  --window-control-maximize-hover-background: var(--window-control-button-hover-background);
+  --window-control-close-hover-foreground: var(--window-control-foreground);
+  --window-control-button-margin-inline: calc(
+    (
+      var(--window-control-disc-size) +
+      var(--window-control-gap) -
+      var(--window-control-button-width)
+    ) /
+    2
+  );
+  --window-control-disc-size: var(--window-control-size);
+  --window-control-disc-radius: 999px;
+  --window-control-disc-hover-filter: brightness(1.1);
+  --window-control-glyph-foreground: var(--window-control-foreground);
+  --window-control-glyph-size: calc(var(--window-control-disc-size) * 0.65);
+  --window-control-maximize-glyph-size: var(--window-control-glyph-size);
+  --window-control-glyph-opacity: 0;
+  --window-control-glyph-hover-opacity: 1;
+  --window-control-glyph-stroke-width: 2.5;
+  --window-control-disabled-opacity: 0.6;
+  --window-control-disabled-button-opacity: 1;
+  --window-control-order-close: 1;
+  --window-control-order-minimize: 2;
+  --window-control-order-maximize: 3;
   --tab-active-border-top: transparent;
   --tab-active-border-top-width: 0px;
   --tab-background: var(--muted);
@@ -560,7 +598,19 @@
   --editor-line-number-active: #c6c6c6;
   --editor-indent-guide: #404040;
   --editor-widget-background: #252526;
+  --editor-widget-foreground: var(--popover-foreground);
   --editor-widget-border: #454545;
+  --editor-keyword: var(--terminal-magenta);
+  --editor-keyword-control: var(--editor-keyword);
+  --editor-string: var(--terminal-green);
+  --editor-number: var(--terminal-yellow);
+  --editor-comment: var(--muted-foreground);
+  --editor-type: var(--terminal-cyan);
+  --editor-function: var(--terminal-blue);
+  --editor-variable: var(--editor-foreground);
+  --editor-operator: var(--muted-foreground);
+  --editor-tag: var(--terminal-red);
+  --editor-attribute: var(--terminal-yellow);
   --terminal-background: #0a0a0a;
   --terminal-foreground: #e5e5e5;
   --terminal-cursor: #e5e5e5;
@@ -603,6 +653,20 @@
   --shadow-lg: 0 12px 32px oklch(0 0 0 / 50%);
   --overlay-blur: 4px;
   --disabled-opacity: 0.5;
+  /* Motion tokens: registered theme vars (group "Motion"), so profiles
+     pin custom durations/easings as data. appearance.motion reduced/off
+     and the OS reduced-motion query collapse durations with !important
+     (Motion + focus section), which always wins over these values. */
+  --motion-duration-fast: 120ms;
+  --motion-duration-base: 180ms;
+  --motion-duration-slow: 260ms;
+  --motion-duration-sidebar: var(--motion-duration-base);
+  --motion-duration-dock: var(--motion-duration-base);
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-ease-dock: var(--motion-ease-spring);
+  --motion-skeleton-duration: 2s;
 }
 
 @layer base {
@@ -950,7 +1014,19 @@ html[data-tab-style] .tab-plus-after-tabs {
   --editor-line-number-active: #0b216f;
   --editor-indent-guide: #d3d3d3;
   --editor-widget-background: #f3f3f3;
+  --editor-widget-foreground: var(--popover-foreground);
   --editor-widget-border: #c8c8c8;
+  --editor-keyword: var(--terminal-magenta);
+  --editor-keyword-control: var(--editor-keyword);
+  --editor-string: var(--terminal-green);
+  --editor-number: var(--terminal-yellow);
+  --editor-comment: var(--muted-foreground);
+  --editor-type: var(--terminal-cyan);
+  --editor-function: var(--terminal-blue);
+  --editor-variable: var(--editor-foreground);
+  --editor-operator: var(--muted-foreground);
+  --editor-tag: var(--terminal-red);
+  --editor-attribute: var(--terminal-yellow);
   --terminal-background: #ffffff;
   --terminal-foreground: #171717;
   --terminal-cursor: #171717;
@@ -1621,12 +1697,8 @@ html[data-density="spacious"] {
 [data-shell-region="statusbar"] [data-shell-element="toolbar-actions"] > div,
 [data-shell-region="titlebar"] [data-shell-element="pinned-list"] > div,
 [data-shell-region="statusbar"] [data-shell-element="pinned-list"] > div,
-[data-shell-element="account-menu"] > span,
-[data-shell-element="window-controls"] > span {
+[data-shell-element="account-menu"] > span {
   gap: var(--shell-spacing);
-}
-[data-shell-element="window-controls"] > span {
-  padding-inline: 0;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: shell spacing geometry; no cascade conflict with earlier rules */
 [data-shell-region="titlebar"] > [data-shell-element] > div,
@@ -3318,7 +3390,6 @@ html[data-tab-style] .dv-tab.dv-active-tab {
   box-shadow: inset 0 var(--tab-active-border-top-width) 0 var(--tab-active-border-top) !important;
 }
 
-
 [data-pinned-surface="activity-bar-horizontal"] button {
   color: var(--activitybar-inactive-foreground);
   border-radius: 0;
@@ -3331,7 +3402,9 @@ html[data-tab-style] .dv-tab.dv-active-tab {
   color: var(--activitybar-foreground);
   background-color: transparent;
 }
-html[data-highlight-style] [data-pinned-surface="activity-bar-horizontal"] button[data-highlight-active] {
+html[data-highlight-style]
+  [data-pinned-surface="activity-bar-horizontal"]
+  button[data-highlight-active] {
   color: var(--activitybar-foreground);
   background-color: transparent;
   /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list specificity outranks surface rules */
@@ -3344,6 +3417,171 @@ html[data-highlight-style] [data-pinned-surface="activity-bar-horizontal"] butto
 }
 [data-sidebar-section-header] svg {
   display: var(--sidebar-header-icon-display, inline-block);
+}
+
+[data-slot="skeleton"] {
+  animation-duration: var(--motion-skeleton-duration);
+}
+
+/* --- Window controls: presets + the one renderer -------------------------
+   appearance.windowControls stamps html[data-window-controls]. macos and
+   windows are variable bundles over the shared parameter set (the macos/
+   windows profiles also pin these values in their colour layers, so the
+   look is data a user can edit per profile); custom keeps the :root
+   defaults. Inline theme-var overrides beat these bundles. */
+html[data-window-controls="macos"] {
+  --window-control-cluster-align-self: center;
+  --window-control-button-width: var(--chrome-element-height);
+  --window-control-button-height: var(--chrome-element-height);
+  --window-control-button-radius: 999px;
+  --window-control-button-background: transparent;
+  --window-control-button-hover-background: transparent;
+  --window-control-close-hover-background: transparent;
+  --window-control-disc-size: var(--window-control-size);
+  --window-control-disc-radius: 999px;
+  --window-control-disc-hover-filter: brightness(1.1);
+  --window-control-glyph-foreground: var(--window-control-foreground);
+  --window-control-glyph-size: calc(var(--window-control-disc-size) * 0.65);
+  --window-control-maximize-glyph-size: var(--window-control-glyph-size);
+  --window-control-glyph-opacity: 0;
+  --window-control-glyph-hover-opacity: 1;
+  --window-control-glyph-stroke-width: 2.5;
+  --window-control-disabled-opacity: 0.6;
+  --window-control-disabled-button-opacity: 1;
+  --window-control-order-close: 1;
+  --window-control-order-minimize: 2;
+  --window-control-order-maximize: 3;
+}
+html[data-window-controls="windows"] {
+  --window-control-cluster-align-self: stretch;
+  --window-control-button-width: 46px;
+  --window-control-button-height: 100%;
+  --window-control-button-radius: 0px;
+  --window-control-button-background: transparent;
+  --window-control-button-hover-background: var(--window-control-hover-background);
+  --window-control-close-hover-background: var(--window-control-close);
+  --window-control-close-hover-foreground: oklch(1 0 0);
+  --window-control-button-margin-inline: 0px;
+  --window-control-disc-size: 16px;
+  --window-control-disc-radius: 0px;
+  --window-control-disc-hover-filter: none;
+  --window-control-close: var(--destructive);
+  --window-control-minimize: transparent;
+  --window-control-maximize: transparent;
+  --window-control-disabled: transparent;
+  --window-control-glyph-foreground: var(--titlebar-foreground);
+  --window-control-glyph-size: 16px;
+  --window-control-maximize-glyph-size: 14px;
+  --window-control-glyph-opacity: 1;
+  --window-control-glyph-hover-opacity: 1;
+  --window-control-glyph-stroke-width: 2;
+  --window-control-disabled-opacity: 1;
+  --window-control-disabled-button-opacity: 0.4;
+  --window-control-order-close: 3;
+  --window-control-order-minimize: 1;
+  --window-control-order-maximize: 2;
+}
+/* Windows disc is transparent: the close colour paints the button hover,
+   not a disc. The close disc itself stays transparent in that preset. */
+html[data-window-controls="windows"] [data-window-control="close"] [data-window-control-disc] {
+  background: transparent;
+}
+.window-controls-cluster {
+  display: flex;
+  align-items: center;
+  align-self: var(--window-control-cluster-align-self);
+  gap: var(--window-control-cluster-gap);
+  padding-inline: 0;
+}
+.window-controls-cluster [data-window-control] {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: var(--window-control-button-width);
+  height: var(--window-control-button-height);
+  margin-inline: var(--window-control-button-margin-inline);
+  border-radius: var(--window-control-button-radius);
+  background: var(--window-control-button-background);
+  color: var(--window-control-glyph-foreground);
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-ease-standard),
+    color var(--motion-duration-fast) var(--motion-ease-standard),
+    opacity var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.window-controls-cluster [data-window-control="close"] {
+  order: var(--window-control-order-close);
+}
+.window-controls-cluster [data-window-control="minimize"] {
+  order: var(--window-control-order-minimize);
+}
+.window-controls-cluster [data-window-control="maximize"] {
+  order: var(--window-control-order-maximize);
+}
+.window-controls-cluster [data-window-control]:hover:not([aria-disabled="true"]) {
+  background: var(--window-control-button-hover-background);
+}
+.window-controls-cluster [data-window-control="minimize"]:hover:not([aria-disabled="true"]) {
+  background: var(--window-control-minimize-hover-background);
+}
+.window-controls-cluster [data-window-control="maximize"]:hover:not([aria-disabled="true"]) {
+  background: var(--window-control-maximize-hover-background);
+}
+.window-controls-cluster [data-window-control="close"]:hover:not([aria-disabled="true"]) {
+  background: var(--window-control-close-hover-background);
+  color: var(--window-control-close-hover-foreground);
+}
+.window-controls-cluster [data-window-control][aria-disabled="true"] {
+  opacity: var(--window-control-disabled-button-opacity);
+  cursor: not-allowed;
+}
+.window-controls-cluster [data-window-control-disc] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--window-control-disc-size);
+  height: var(--window-control-disc-size);
+  border-radius: var(--window-control-disc-radius);
+  color: inherit;
+  transition:
+    filter var(--motion-duration-fast) var(--motion-ease-standard),
+    opacity var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.window-controls-cluster [data-window-control="close"] [data-window-control-disc] {
+  background: var(--window-control-close);
+}
+.window-controls-cluster [data-window-control="minimize"] [data-window-control-disc] {
+  background: var(--window-control-minimize);
+}
+.window-controls-cluster [data-window-control="maximize"] [data-window-control-disc] {
+  background: var(--window-control-maximize);
+}
+.window-controls-cluster [data-window-control][aria-disabled="true"] [data-window-control-disc] {
+  background: var(--window-control-disabled);
+  opacity: var(--window-control-disabled-opacity);
+}
+.window-controls-cluster:hover
+  [data-window-control]:not([aria-disabled="true"])
+  [data-window-control-disc],
+.window-controls-cluster:focus-within
+  [data-window-control]:not([aria-disabled="true"])
+  [data-window-control-disc] {
+  filter: var(--window-control-disc-hover-filter);
+}
+.window-controls-cluster [data-window-control-disc] svg {
+  width: var(--window-control-glyph-size);
+  height: var(--window-control-glyph-size);
+  opacity: var(--window-control-glyph-opacity);
+  stroke-width: var(--window-control-glyph-stroke-width);
+  transition: opacity var(--motion-duration-fast) var(--motion-ease-standard);
+}
+.window-controls-cluster [data-window-control="maximize"] [data-window-control-disc] svg {
+  width: var(--window-control-maximize-glyph-size);
+  height: var(--window-control-maximize-glyph-size);
+}
+.window-controls-cluster:hover [data-window-control-disc] svg,
+.window-controls-cluster:focus-within [data-window-control-disc] svg {
+  opacity: var(--window-control-glyph-hover-opacity);
 }
 
 /* --- Motion + focus (docs/plans/motion-and-focus.md) -----------------------
@@ -3526,38 +3764,38 @@ html .monaco-editor .find-widget {
 }
 /* Inline composer layout (chat.composerLayout): single-row pill —
    attach, text, tools, send on one line; folds/attachments wrap above. */
-[data-chat-composer-layout='inline'] form {
+[data-chat-composer-layout="inline"] form {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   padding: 0.625rem;
 }
-[data-chat-composer-layout='inline'] form > div:nth-of-type(4) button {
+[data-chat-composer-layout="inline"] form > div:nth-of-type(4) button {
   width: 2.25rem;
   height: 2.25rem;
 }
-[data-chat-composer-layout='inline'] form > div:nth-of-type(3) {
+[data-chat-composer-layout="inline"] form > div:nth-of-type(3) {
   order: 2;
   flex: 1 1 auto;
   min-width: 0;
 }
-[data-chat-composer-layout='inline'] form > div:nth-of-type(4) {
+[data-chat-composer-layout="inline"] form > div:nth-of-type(4) {
   display: contents;
 }
-[data-chat-composer-layout='inline'] form > div:nth-of-type(4) > button:first-child {
+[data-chat-composer-layout="inline"] form > div:nth-of-type(4) > button:first-child {
   order: 1;
 }
-[data-chat-composer-layout='inline'] form > div:nth-of-type(4) > div {
+[data-chat-composer-layout="inline"] form > div:nth-of-type(4) > div {
   order: 3;
 }
-[data-chat-composer-layout='inline'] form > div:nth-of-type(4) > div:last-child {
+[data-chat-composer-layout="inline"] form > div:nth-of-type(4) > div:last-child {
   order: 4;
 }
-[data-chat-composer-layout='inline'] textarea {
+[data-chat-composer-layout="inline"] textarea {
   padding: 0.375rem 0.5rem;
 }
 /* Empty chat centres in the column (composer stays at the bottom). */
-[data-chat-column]:has([data-slot='empty']) {
+[data-chat-column]:has([data-slot="empty"]) {
   min-height: 100%;
   justify-content: center;
 }

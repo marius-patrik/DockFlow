@@ -498,7 +498,8 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   currentValues['appearance.highlightStyle'] = highlightStyle;
   document.documentElement.dataset.windowControls =
     values['appearance.windowControls'] === 'macos' ||
-    values['appearance.windowControls'] === 'windows'
+    values['appearance.windowControls'] === 'windows' ||
+    values['appearance.windowControls'] === 'custom'
       ? (values['appearance.windowControls'] as string)
       : 'none';
 

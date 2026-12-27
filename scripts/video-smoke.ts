@@ -6,7 +6,16 @@
  */
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { decidePipeline, ensureSegments, probeFile } from '../src/server/video';
+import {
+  DEFAULT_VIDEO_OPTIONS,
+  decidePipeline,
+  ensureSegments,
+  filterChain,
+  ladderFor,
+  probeFile,
+  snapshotFrame,
+  storyboard,
+} from '../src/server/video';
 
 let failures = 0;
 function check(name: string, condition: boolean) {
@@ -112,6 +121,8 @@ const outDir = await ensureSegments({
   cacheKey: `smoke-${Date.now()}`,
   positionSec: 0,
   createdAt: Date.now(),
+  options: DEFAULT_VIDEO_OPTIONS,
+  renditions: [],
 } as never);
 const playlist = await Bun.file(path.join(outDir, 'index.m3u8')).text();
 check(
@@ -145,6 +156,75 @@ const convert = Bun.spawn(
 );
 check('ASS -> WebVTT converts', (await convert.exited) === 0);
 check('WebVTT carries cue text', (await Bun.file(vttPath).text()).includes('Hello Yzomandias'));
+
+// Slice 2: ladder, burn-in decision, ABR segments, snapshot, storyboard.
+const ladder = ladderFor(
+  {
+    ...probe,
+    streams: probe.streams.map((x) =>
+      x.kind === 'video' ? { ...x, width: 1920, height: 1080 } : x,
+    ),
+  },
+  null,
+);
+check(
+  'ladder 1080/720/480/360/240',
+  ladder.map((r) => r.height).join(',') === '1080,720,480,360,240',
+);
+check(
+  'ladder capped by maxHeight',
+  ladderFor(probe, 360).every((r) => r.height <= 360),
+);
+check(
+  'burn-in decision',
+  decidePipeline(probe, caps, { ...DEFAULT_VIDEO_OPTIONS, burnSubtitle: subIndex }).kind ===
+    'burn-in',
+);
+check(
+  'deinterlace forces transcode',
+  decidePipeline(probe, caps, { ...DEFAULT_VIDEO_OPTIONS, deinterlace: 'bwdif' }).kind ===
+    'transcode',
+);
+check(
+  'filter chain eq+hue+scale',
+  filterChain(
+    {
+      ...DEFAULT_VIDEO_OPTIONS,
+      adjustments: { brightness: 0.1, contrast: 1.1, saturation: 1, gamma: 1, hue: 10 },
+    },
+    ladder[1]!,
+  ).includes('eq=brightness=0.1'),
+);
+const burnSession = {
+  id: 'smoke2',
+  userId: 'smoke',
+  absPath: mkvPath,
+  relPath: 'data/video-smoke/smoke.mkv',
+  probe,
+  pipeline: 'burn-in',
+  reason: 'smoke',
+  cacheKey: `smoke-burn-${Date.now()}`,
+  positionSec: 0,
+  createdAt: Date.now(),
+  options: { ...DEFAULT_VIDEO_OPTIONS, burnSubtitle: subIndex },
+  renditions: ladderFor(probe, null),
+} as never;
+const burnDir = await ensureSegments(burnSession);
+check(
+  'ABR master playlist',
+  (await Bun.file(path.join(burnDir, 'master.m3u8')).text()).includes('RESOLUTION='),
+);
+check('ABR variant segment', await Bun.file(path.join(burnDir, 'v0', 'seg00000.m4s')).exists());
+const snapName = await snapshotFrame(burnSession, 1);
+check(
+  'snapshot frame',
+  (await Bun.file(path.join(burnDir, 'snapshots', snapName)).arrayBuffer()).byteLength > 1000,
+);
+const board = await storyboard(burnSession);
+check(
+  'storyboard thumbs',
+  board.count >= 1 && (await Bun.file(path.join(burnDir, 'storyboard', 'sb001.jpg')).exists()),
+);
 
 await rm(dir, { recursive: true, force: true });
 console.log(failures === 0 ? 'video smoke: all ok' : `video smoke: ${failures} FAILURES`);

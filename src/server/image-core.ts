@@ -609,9 +609,11 @@ export async function mergeLayers(
   };
 }
 
+type SharpInstance = ReturnType<typeof sharp>;
+
 async function transformLayerPng(
   pngBase64: string,
-  fn: (s: sharp.Sharp) => sharp.Sharp,
+  fn: (s: SharpInstance) => SharpInstance,
 ): Promise<string> {
   return (
     await fn(sharp(Buffer.from(pngBase64, 'base64')))
@@ -621,7 +623,7 @@ async function transformLayerPng(
 }
 async function mapLayers(
   doc: ImageDocument,
-  fn: (s: sharp.Sharp) => sharp.Sharp,
+  fn: (s: SharpInstance) => SharpInstance,
   width: number,
   height: number,
 ): Promise<ImageDocument> {

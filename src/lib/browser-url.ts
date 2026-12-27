@@ -112,9 +112,7 @@ export function displayUrl(url: string): string {
 }
 
 /** Proxied URL (absolute or path) -> real URL, or null when not proxied. */
-export function unproxiedUrl(
-  url: string,
-): { url: string; profile: BrowserProfile } | null {
+export function unproxiedUrl(url: string): { url: string; profile: BrowserProfile } | null {
   let path = url;
   try {
     path = new URL(url).pathname;

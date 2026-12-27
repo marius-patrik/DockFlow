@@ -12,8 +12,8 @@ import {
 } from '@/lib/context-bus';
 import type { ContextTargetType } from '@/lib/context-target';
 import { useOmnibarSubmitBridge } from '@/lib/omnibar';
-import { getToolbarFocus } from '@/lib/toolbar-focus';
 import { useSetting } from '@/lib/settings';
+import { getToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;

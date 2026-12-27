@@ -66,3 +66,55 @@ check(
 
 if (failures) process.exit(1);
 console.log('hosts smoke all ok');
+
+// Slice 2: remote files/git/search against a temp workspace (Local
+// transport stands in for ssh; same shell scripts run remotely).
+import { mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { remoteGit, remoteGitStatus } from '../src/server/hosts/remote-git';
+import {
+  remoteList,
+  remoteRead,
+  remoteSearch,
+  remoteWrite,
+} from '../src/server/hosts/remote-files';
+
+const ws = mkdtempSync(path.join(tmpdir(), 'dockflow-remote-'));
+writeFileSync(path.join(ws, 'hello.txt'), 'needle here\n');
+writeFileSync(path.join(ws, '.env'), 'SECRET=1\n');
+const fakeRemote = { ...LOCAL_HOST, defaultPath: ws };
+await remoteGit(fakeRemote, ['init', '-q']);
+await remoteGit(fakeRemote, ['config', 'user.email', 't@t']);
+await remoteGit(fakeRemote, ['config', 'user.name', 't']);
+const listing = await remoteList(fakeRemote, '');
+check(
+  'remote list hides .env',
+  listing.entries.some((e) => e.name === 'hello.txt') &&
+    !listing.entries.some((e) => e.name === '.env'),
+);
+check('remote read', (await remoteRead(fakeRemote, 'hello.txt')).content.includes('needle'));
+await remoteWrite(fakeRemote, 'sub/new.txt', 'written remotely\n');
+check(
+  'remote write+read',
+  (await remoteRead(fakeRemote, 'sub/new.txt')).content.includes('written'),
+);
+const found = await remoteSearch(fakeRemote, 'needle');
+check(
+  'remote search',
+  found.some((r) => r.path === 'hello.txt' && r.line === 1),
+);
+await remoteGit(fakeRemote, ['add', '--', 'hello.txt']);
+const status = await remoteGitStatus(fakeRemote);
+check(
+  'remote git status staged',
+  status.staged.some((f) => f.path === 'hello.txt'),
+);
+let envBlocked = false;
+try {
+  await remoteRead(fakeRemote, '.env');
+} catch {
+  envBlocked = true;
+}
+check('remote .env refused', envBlocked);
+console.log('hosts slice2 smoke ok');

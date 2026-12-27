@@ -378,7 +378,7 @@ export function BlenderViewport(props: Props) {
                 ? (hit.object.geometry.userData.triFace as number[] | undefined)
                 : undefined;
             const faceIndex =
-              hit && hit.faceIndex !== undefined && triFace ? triFace[hit.faceIndex] : undefined;
+              hit && hit.faceIndex != null && triFace ? triFace[hit.faceIndex] : undefined;
             if (faceIndex !== undefined) {
               const faces = additive
                 ? current.faces.includes(faceIndex)

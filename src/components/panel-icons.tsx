@@ -30,8 +30,8 @@ import {
   Music2,
   PenTool,
   Presentation,
-  Table2,
   Settings,
+  Table2,
   Terminal,
   Workflow,
 } from 'lucide-react';

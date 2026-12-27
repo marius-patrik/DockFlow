@@ -51,7 +51,6 @@ const MAX_WRITE_BYTES = 2_000_000;
 const EVENT_BUFFER_CAP = 1000;
 const PERMISSION_TIMEOUT_MS = 10 * 60 * 1000;
 const TERMINAL_TIMEOUT_MS = 5 * 60 * 1000;
-const TERMINAL_OUTPUT_CAP = 1024 * 1024;
 /** Agent stdout: one NDJSON line may not exceed this (runaway guard). */
 const MAX_AGENT_LINE_BYTES = 8 * 1024 * 1024;
 
@@ -220,6 +219,20 @@ async function resolveAgentPath(input: string, _write: boolean): Promise<string>
 // ---------------------------------------------------------------------------
 // Session lifecycle (module functions; tRPC below adds auth/ownership)
 // ---------------------------------------------------------------------------
+
+/** The SDK request overloads surface session/new's response as unknown. */
+function createdSessionId(created: unknown): string {
+  if (
+    created &&
+    typeof created === 'object' &&
+    'sessionId' in created &&
+    typeof created.sessionId === 'string' &&
+    created.sessionId
+  ) {
+    return created.sessionId;
+  }
+  throw new Error('Agent did not return a session id from session/new');
+}
 
 export async function startAcpSession(options: {
   agentId: string;
@@ -470,7 +483,7 @@ export async function startAcpSession(options: {
   });
   const stream = ndJsonStream(
     Writable.toWeb(proc.stdin) as unknown as WritableStream<Uint8Array>,
-    (Readable.toWeb(proc.stdout) as ReadableStream<Uint8Array>).pipeThrough(lineCap),
+    (Readable.toWeb(proc.stdout) as unknown as ReadableStream<Uint8Array>).pipeThrough(lineCap),
   );
   const connection = app.connect(stream);
   session.connection = connection;
@@ -524,7 +537,7 @@ export async function startAcpSession(options: {
       }),
       'session/new',
     );
-    session.acpSessionId = created.sessionId;
+    session.acpSessionId = createdSessionId(created);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const detail = session.stderrTail.trim().split('\n').slice(-3).join(' ');

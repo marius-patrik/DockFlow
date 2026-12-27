@@ -406,6 +406,7 @@ export function SettingsPanel() {
   };
   // Deep-link from the command palette: jump to the exact field, whether
   // this panel was already open (event) or mounts after the request.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: jumpToField only sets state + queries the DOM
   useEffect(() => {
     const pending = consumePendingSettingsField();
     if (pending) jumpToField(pending.sectionId, pending.fieldKey);
@@ -415,8 +416,6 @@ export function SettingsPanel() {
     };
     window.addEventListener(SETTINGS_FIELD_EVENT, onRequest);
     return () => window.removeEventListener(SETTINGS_FIELD_EVENT, onRequest);
-    // jumpToField only sets state + queries the DOM.
-    // biome-ignore lint/correctness/useExhaustiveDependencies: stable setters
   }, []);
 
   useOmnibarContribution('settings', {
@@ -689,7 +688,6 @@ export function SettingsPanel() {
           {
             id: 'view-host-access',
             group: 'Advanced',
-            group: 'Advanced',
             label: 'Host access',
             active: tab === 'host-access',
             onSelect: () => setTab('host-access'),
@@ -747,6 +745,7 @@ export function SettingsPanel() {
               <span className="min-w-0 flex-1 truncate">{item.label}</span>
               {item.modifiedCount ? (
                 <span
+                  role="img"
                   className="shrink-0 rounded-full bg-primary/15 px-1.5 text-[11px] font-medium text-primary"
                   aria-label={`${item.modifiedCount} modified`}
                 >
@@ -1210,6 +1209,7 @@ const SettingFieldControl = memo(function SettingFieldControl({
           {modified ? (
             <>
               <span
+                role="img"
                 className="size-1.5 shrink-0 rounded-full bg-primary"
                 aria-label="Modified from default"
               />

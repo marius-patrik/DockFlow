@@ -13,6 +13,7 @@ import { activeHost } from './hosts/active-host';
 import { shellQuote, sshArgs } from './hosts/ssh-args';
 import { type LspSocketData, lspSocketData, lspWebSocketHandlers } from './lsp/websocket';
 import { handleMcpRequest } from './mcp/http';
+import { handleMusicStream } from './music';
 import { handlePdfRequest } from './pdf';
 import { buildTerminalEnv } from './terminal-env';
 import { appRouter } from './trpc';
@@ -105,7 +106,7 @@ function ensureWatcher(): void {
 const server = Bun.serve<SocketData>({
   hostname: '127.0.0.1',
   port,
-  // @ts-expect-error Bun fetch may return undefined after WS upgrade
+  // @ts-expect-error Bun fetch returns undefined after a successful WS upgrade
   async fetch(request, bunServer) {
     const url = new URL(request.url);
 

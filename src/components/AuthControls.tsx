@@ -177,7 +177,15 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
 
   const menuContent = (
     <DropdownMenuContent
-      side={variant === 'activity' ? 'right' : variant === 'bar' ? 'bottom' : isMobile ? 'bottom' : 'right'}
+      side={
+        variant === 'activity'
+          ? 'right'
+          : variant === 'bar'
+            ? 'bottom'
+            : isMobile
+              ? 'bottom'
+              : 'right'
+      }
       align="end"
       sideOffset={4}
       className="w-60"
@@ -283,7 +291,11 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
             }
           >
             <Avatar className={activity ? 'size-6 rounded-full' : 'size-6 rounded-md'}>
-              <AvatarFallback className={activity ? 'rounded-full text-[10px]' : 'rounded-md text-[10px]'}>{initials}</AvatarFallback>
+              <AvatarFallback
+                className={activity ? 'rounded-full text-[10px]' : 'rounded-md text-[10px]'}
+              >
+                {initials}
+              </AvatarFallback>
             </Avatar>
             {activity ? null : (
               <>
