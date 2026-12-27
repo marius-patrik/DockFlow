@@ -451,18 +451,18 @@
 
 ## Social & sharing
 
-- [ ] Profile page (public playlists, top artists, recent plays opt-in)
-- [ ] Follow other accounts, activity feed (opt-in)
-- [ ] Share track/album/playlist link
-- [ ] Share with timestamp (start at mm:ss)
-- [ ] Share card image generation (artwork + title)
+- [x] Profile page (public playlists, top artists, recent plays opt-in) — Share & social view: per-account profile page, each surface opt-in, defaults private (slice 17)
+- [x] Follow other accounts, activity feed (opt-in) — follow/unfollow + feed of public shares and opted-in recent plays (slice 17)
+- [x] Share track/album/playlist link — token share links with metadata snapshot, visibility, expiry, revocation; save-to-library copies metadata only (slice 17)
+- [x] Share with timestamp (start at mm:ss) — start-at offset in the link (`t=`) and on the share (slice 17)
+- [x] Share card image generation (artwork + title) — 1200×630 PNG via server SVG + sharp, artwork embedded when fetchable (slice 17)
 - [ ] Collaborative queue / group session (Jam equivalent, host controls)
 - [ ] Listening party (synchronised playback across accounts)
-- [ ] Friend activity sidebar (opt-in, privacy controls)
-- [ ] Comments on shared playlists
-- [ ] Playlist likes/followers
-- [ ] Block/report for shared content
-- [ ] Privacy controls per surface (history, top artists, activity)
+- [ ] Friend activity sidebar (opt-in, privacy controls) (slice 17: activity feed in the Share & social view with per-surface privacy; dedicated sidebar surface pending)
+- [x] Comments on shared playlists — comments on any share, author/owner delete (slice 17)
+- [x] Playlist likes/followers — likes on shares + follower/following counts (slice 17)
+- [x] Block/report for shared content — blocks hide shares/feed both ways and sever follows; share/comment reports stored (slice 17)
+- [x] Privacy controls per surface (history, top artists, activity) — profile/top-artists/recent-plays/public-playlists toggles, all default off (slice 17)
 
 ## Devices & remote control
 

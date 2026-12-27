@@ -333,9 +333,9 @@ all auto-projected as MCP tools.
 Remaining: knife project/modal tools, text/surfaces/lattice, UV/shading,
 sculpt, geometry nodes, rigging/animation, physics, rendering.
 
-### 5.16b Music (Spotify + Apple Music parity) — slices 1-16 live in code
-Panel `music`; 488-item checklist in `docs/parity/music.md` (125 checked
-/ 363 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+### 5.16b Music (Spotify + Apple Music parity) — slices 1-17 live in code
+Panel `music`; 488-item checklist in `docs/parity/music.md` (134 checked
+/ 354 open); plan + contract in `docs/plans/music-app.md`. Catalogue
 search (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, YouTube matching,
 magnet/YouTube/HTTP acquisition with rights attestation, client-device
 or server-DB residency, queue/playlists/smart playlists, library
@@ -359,7 +359,10 @@ stats), global search + discovery (typo-tolerant ranked search, browse
 home, explained local recommendations), and artist/album enrichment
 (Wikipedia/Wikidata artist pages, MusicBrainz discography completeness
 + missing albums, follow alerts, credits/booklet images, release
-variants, explicit/clean badges, own-stats popularity).
+variants, explicit/clean badges, own-stats popularity), and social &
+sharing (per-surface privacy profile, token share links with
+timestamps/expiry/revocation, share-card PNGs, follows + activity
+feed, likes/comments/reports/blocks, save-shared-to-library).
 Every `music.*` procedure is an MCP tool. Acceptance verified:
 catalogue search finds Yzomandias with metadata and lyrics.
 

@@ -1653,3 +1653,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   followedNewReleases/albumCredits/releaseVariants/trackPopularity`
   auto-MCP, Enrichment view, EN/CS/SK. Parity 118→125 checked /
   363 open.
+
+- 2026-12-27 Music slice 17 (social & sharing): per-surface privacy
+  profile (defaults private), token share links for
+  track/album/playlist with start-at timestamps, visibility, expiry,
+  revocation, save-shared-to-library (metadata only), 1200×630
+  share-card PNGs, follows + activity feed, likes/comments/reports/
+  blocks; `music.social*/createShare/resolveShare/shareCard/
+  activityFeed` etc. auto-MCP, Share & social view, EN/CS/SK, 7 new
+  tables (db:push on merge). Parity 125→134 checked / 354 open.

@@ -1,6 +1,23 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 16 (artist/album enrichment) implemented 2026-12-27:
+Status: slice 17 (social & sharing) implemented 2026-12-27:
+per-surface privacy profile (profile page, top artists, recent plays,
+public playlists — all default private), token share links for
+tracks/albums/playlists with start-at timestamps, link/public
+visibility, expiry and revocation, save-shared-to-library (metadata
+copy only, deduped by ISRC/title+artist), 1200×630 share-card PNGs
+(server SVG + sharp, artwork embedded best-effort), follows +
+activity feed (public shares + opted-in plays), likes, comments,
+reports and blocks (sever follows, hide both ways);
+`music.socialProfile/updateSocialProfile/socialDirectory/
+socialProfilePage/followAccount/blockAccount/createShare/myShares/
+revokeShare/resolveShare/likeShare/commentShare/deleteShareComment/
+reportShare/saveSharedToLibrary/shareCard/activityFeed` auto-MCP,
+Share & social panel view, EN/CS/SK strings, 7 new tables
+(db:push on merge). Pure logic `src/lib/music-social.ts`, verified
+`scripts/music-social-smoke.ts` + unit tests. 9 parity boxes flipped
+(134 checked / 354 open); collaborative queue/listening party remain.
+Slice 16 (artist/album enrichment) implemented 2026-12-27:
 artist pages with Wikipedia bio + Wikidata/Commons image, MusicBrainz
 discography completeness + missing-album detection (variant-suffix
 insensitive), follow-artist new-release alerts, related artists
