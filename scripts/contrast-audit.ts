@@ -50,7 +50,8 @@ function parseColor(raw: string, vars: Map<string, string>, depth = 0): RGBA | n
     if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join('');
     if (h.length === 6) h += 'ff';
     if (h.length !== 8) return null;
-    return [0, 2, 4, 6].map((i) => Number.parseInt(h.slice(i, i + 2), 16)) as RGBA;
+    const [r, g, b, a] = [0, 2, 4, 6].map((i) => Number.parseInt(h.slice(i, i + 2), 16));
+    return [r, g, b, a / 255] as RGBA;
   }
   const oklch = s.match(
     /^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/i,
@@ -136,8 +137,16 @@ function auditProfile(
     const bgRaw = vars.get(bgVar);
     if (!fgRaw || !bgRaw) return;
     const fg = parseColor(fgRaw, vars);
-    const bg = parseColor(bgRaw, vars);
+    let bg = parseColor(bgRaw, vars);
     if (!fg || !bg || bg[3] === 0) return;
+    // A translucent surface (e.g. search-match highlight #ea5c0055) is
+    // seen composited over the app background, not as its opaque hue.
+    if (bg[3] < 1 && bgVar !== '--background') {
+      const surfaceRaw = vars.get('--background');
+      const surface = surfaceRaw ? parseColor(surfaceRaw, vars) : null;
+      if (surface)
+        bg = bg.map((v, i) => (i < 3 ? v * bg![3] + surface[i] * (1 - bg![3]) : 1)) as RGBA;
+    }
     const r = ratio(fg, bg);
     if (r < threshold)
       failures.push({

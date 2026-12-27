@@ -824,7 +824,7 @@ svg.lucide.size-12,
   --segmented-background: var(--muted);
   --segmented-radius: var(--radius-lg);
   --segmented-padding: 3px;
-  --segmented-foreground: color-mix(in oklch, var(--foreground) 60%, transparent);
+  --segmented-foreground: color-mix(in oklch, var(--foreground) 75%, transparent);
   --segmented-trigger-radius: var(--radius-md);
   --segmented-active-background: var(--background);
   --segmented-active-foreground: var(--foreground);

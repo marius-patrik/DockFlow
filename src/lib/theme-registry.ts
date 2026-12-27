@@ -1984,8 +1984,8 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'Controls',
     'segmented-foreground',
     'Segmented foreground',
-    'color-mix(in oklch, var(--foreground) 60%, transparent)',
-    'color-mix(in oklch, var(--foreground) 60%, transparent)',
+    'color-mix(in oklch, var(--foreground) 75%, transparent)',
+    'color-mix(in oklch, var(--foreground) 75%, transparent)',
   ),
   {
     group: 'Controls',
