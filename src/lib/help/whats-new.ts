@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Remote tab: daemon health warnings, HTTPS cert domains, per-peer direct-or-relay connection detail with traffic and last-seen, and a one-click Tailscale bug report ID',
+    surface: 'Remote',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Remote tab: switch between tailnet accounts, check Tailnet Lock state, see subnet routes still waiting for admin approval, toggle the Tailscale SSH server, and serve mappings under a path',
     surface: 'Remote',
   },

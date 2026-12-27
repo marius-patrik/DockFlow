@@ -27,6 +27,13 @@ import { useTRPC } from '@/lib/trpc';
  * tailnet, share its MagicDNS HTTPS URL (link + QR) to open it on any
  * tailnet device, turn peers into SSH hosts, switch the active host.
  */
+function formatBytes(bytes: number): string {
+  if (!bytes) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  const i = Math.min(units.length - 1, Math.floor(Math.log(bytes) / Math.log(1024)));
+  return `${(bytes / 1024 ** i).toFixed(i ? 1 : 0)} ${units[i]}`;
+}
+
 export function RemotePanel() {
   const { t } = useTranslation();
   const trpc = useTRPC();
@@ -196,6 +203,15 @@ export function RemotePanel() {
       onError,
     }),
   );
+  const bugReport = useMutation(
+    trpc.remote.tailscaleBugReport.mutationOptions({
+      onSuccess: (d) => {
+        if (d.id) navigator.clipboard.writeText(d.id);
+        toast.add({ title: d.id ? `${t('remote.bugReportCopied')}: ${d.id}` : d.output });
+      },
+      onError,
+    }),
+  );
   const whois = useMutation(
     trpc.remote.tailscaleWhois.mutationOptions({
       onSuccess: (d) =>
@@ -317,6 +333,21 @@ export function RemotePanel() {
                 ) : null}
               </div>
               {ts.note ? <p className="text-xs text-muted-foreground">{ts.note}</p> : null}
+              {ts.health.length ? (
+                <div className="rounded-lg border border-destructive/40 p-3">
+                  <p className="text-sm font-medium">{t('remote.health')}</p>
+                  {ts.health.map((warning) => (
+                    <p key={warning} className="text-sm text-destructive">
+                      {warning}
+                    </p>
+                  ))}
+                </div>
+              ) : null}
+              {ts.certDomains.length ? (
+                <p className="text-xs text-muted-foreground">
+                  {t('remote.certDomains')}: {ts.certDomains.join(', ')}
+                </p>
+              ) : null}
               {ts.keyExpiryState === 'soon' || ts.keyExpiryState === 'expired' ? (
                 <p className="text-sm text-destructive">
                   {t('remote.keyExpiryWarning', { days: ts.keyExpiryDaysLeft ?? 0 })}
@@ -479,6 +510,14 @@ export function RemotePanel() {
                       {netcheck ? (
                         <span className="text-sm text-muted-foreground">{netcheck}</span>
                       ) : null}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        disabled={bugReport.isPending}
+                        onClick={() => bugReport.mutate()}
+                      >
+                        {t('remote.bugReport')}
+                      </Button>
                     </div>
                     <h3 className="text-sm font-semibold">{t('remote.taildrop')}</h3>
                     <div className="flex flex-wrap items-center gap-2">
@@ -699,6 +738,33 @@ export function RemotePanel() {
                           <span className="text-muted-foreground">{peer.dnsName}</span>
                           <span className="text-muted-foreground">{peer.ips[0] ?? ''}</span>
                           <span className="text-muted-foreground">{peer.os}</span>
+                          <span className="text-muted-foreground">
+                            {peer.connection === 'direct'
+                              ? `${t('remote.direct')} ${peer.curAddr}`
+                              : peer.connection === 'relay'
+                                ? t('remote.relayVia', { relay: peer.relay || 'DERP' })
+                                : peer.connection === 'idle'
+                                  ? t('remote.idle')
+                                  : peer.lastSeen
+                                    ? t('remote.lastSeen', {
+                                        date: peer.lastSeen.slice(0, 16).replace('T', ' '),
+                                      })
+                                    : ''}
+                          </span>
+                          {peer.rxBytes || peer.txBytes ? (
+                            <span className="text-muted-foreground">
+                              {t('remote.traffic', {
+                                rx: formatBytes(peer.rxBytes),
+                                tx: formatBytes(peer.txBytes),
+                              })}
+                            </span>
+                          ) : null}
+                          {peer.tags.length ? (
+                            <span className="text-muted-foreground">{peer.tags.join(' ')}</span>
+                          ) : null}
+                          {peer.shareeNode ? (
+                            <span className="text-muted-foreground">{t('remote.sharedNode')}</span>
+                          ) : null}
                           <span className="ml-auto flex gap-1">
                             <Button
                               variant="ghost"

@@ -135,3 +135,13 @@ split by self `AllowedIPs`/`PrimaryRoutes`), and the panel warns on
 routes waiting for admin approval, lists accounts with one-click
 switch, shows Tailnet Lock state, toggles the Tailscale SSH server,
 and takes a path for new serve mappings. EN/CS/SK.
+
+## Slice 5 additions
+
+Status carries daemon `health` warnings and HTTPS `certDomains`;
+peers carry live connection detail (`curAddr`, `lastHandshake`,
+`allowedIps`, `shareeNode`, derived `connection`
+direct/relay/idle/offline). Panel shows health warnings, cert
+domains, and per-peer direct address or DERP relay, traffic,
+tags, shared-node and last-seen. `remote.tailscaleBugReport`
+runs `bugreport` and returns/copies the support ID. EN/CS/SK.

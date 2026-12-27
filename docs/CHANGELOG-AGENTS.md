@@ -3956,3 +3956,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   `pendingRoutes` from self AllowedIPs), SSH-server toggle, serve
   mapping path input; EN/CS/SK +11 keys; unit 5/5 new,
   remote-smoke all ok.
+
+- 2026-12-27 remote slice 5: daemon health warnings + cert domains in
+  status, per-peer connection detail (direct CurAddr / DERP relay /
+  idle / offline, last handshake, allowed IPs, sharee, traffic/tags/
+  last-seen panel readout), `remote.tailscaleBugReport` support ID;
+  EN/CS/SK +10 keys; unit 3/3 new, remote-smoke all ok.
