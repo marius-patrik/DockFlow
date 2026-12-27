@@ -22,8 +22,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector transforms: Rotate/Reflect (including angle axis)/Scale/Shear dialogs about a 3×3 reference point with copy and scale-strokes, Transform Each with preview and seeded random, pattern/gradient-only transforms, free/perspective distort, Smart Guide snap hints, and unit expressions like 10mm+5pt in numeric fields',
+    surface: 'Vector → Select',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB design blocks: save a schematic selection or whole sheet as a reusable block with preview, keep a project/account block library with search and JSON export/import, place instances with fresh references and per-instance field values, clean up dangling wires and labels with a report, and align off-grid items to the grid',
     surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector type depth: type inside a closed path, text wrap with offset/invert, type-area rows/columns/gutters/inset/first-baseline/auto-size, Fit Headline, paragraph composer with hyphenation and justification options, tabs with leaders, keep options, Touch Type per-character transforms, spellcheck, missing-font substitution, stylistic sets 1–20 and text variables',
+    surface: 'Vector → Type',
   },
   {
     date: '2026-12-27',
@@ -35,6 +47,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       sectionId: 'appearance',
       fieldKey: 'appearance.densitySidebar',
     },
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector patterns: grid, brick and hex tile types with tile width/height and overlap, pattern editing options, transform-tile-only controls, library presets, pattern maker from selection, and expand pattern fill to objects',
+    surface: 'Vector → Appearance',
   },
   {
     date: '2026-12-27',
@@ -142,6 +160,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'PCB board sync: Update PCB from schematic now shows a change report first (added, removed, changed, warnings) with match-by-reference or UUID-path, reassign-footprints and delete-extra options; back-annotate reference/value/footprint changes to the schematic, and cross-probe between symbol and footprint both ways',
     surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector strokes: align dashes to corners and path ends (lengths adjust to fit), preview bounds include stroke weight, caps, arrowheads and width profiles, and Outline Stroke expands dashes, arrowheads and variable width faithfully',
+    surface: 'Vector → Appearance',
   },
   {
     date: '2026-12-27',
@@ -1054,5 +1078,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'PCB variant/field and 3D group import forms explain blank, duplicate and invalid JSON',
     surface: 'PCB / 3D Model',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Vector Align: key object/artboard, distribute spacing, pixel grid, glyph bounds',
+    surface: 'Vector panel',
   },
 ];

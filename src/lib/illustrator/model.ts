@@ -109,6 +109,7 @@ export interface GradientPaint {
   mesh?: { rows: number; cols: number; points: MeshPoint[] } | undefined;
 }
 export type PatternMotif = 'stripes' | 'dots' | 'checker' | 'crosshatch' | 'grid';
+export type PatternTileType = 'grid' | 'brick-row' | 'brick-column' | 'hex-column' | 'hex-row';
 export interface PatternPaint {
   type: 'pattern';
   motif: PatternMotif;
@@ -118,6 +119,20 @@ export interface PatternPaint {
   rotation: number; // degrees
   offsetX: number;
   offsetY: number;
+  /** Pattern Options tile type (§8); absent = grid. */
+  tileType?: PatternTileType | undefined;
+  tileWidth?: number | undefined;
+  tileHeight?: number | undefined;
+  /** Overlap: front copies paint over neighbours (default true). */
+  overlapFront?: boolean | undefined;
+  /** Pattern swatch this paint references; swatch edits propagate. */
+  swatchId?: string | undefined;
+  /** Pattern-maker artwork snapshot (tile-local nodes). */
+  artwork?: VectorNode[] | undefined;
+  scaleX?: number | undefined;
+  scaleY?: number | undefined;
+  /** Pattern editing mode options. */
+  editing?: { dimCopies: boolean; showTileEdge: boolean; copies: number; fade: number } | undefined;
 }
 export type Paint =
   | { type: 'none' }
@@ -141,6 +156,8 @@ export interface StrokeStyle {
   miterLimit: number;
   dash: number[]; // dash/gap sequence, empty = solid
   dashOffset: number;
+  /** Align dashes to corners/endpoints, adjusting lengths to fit (§9). */
+  dashAlign?: 'none' | 'corners' | undefined;
   align: 'center' | 'inside' | 'outside';
   arrowStart: Arrowhead;
   arrowEnd: Arrowhead;
@@ -258,6 +275,8 @@ export type LiveEffect = { id: string; visible: boolean } & (
       reflectY: boolean;
       random: boolean;
       seed: number;
+      /** 3×3 reference point 0..8 (§14); absent = centre. */
+      referencePoint?: number | undefined;
     }
   | { kind: 'free-distort'; corners: [Vec, Vec, Vec, Vec] } // normalised TL TR BR BL
   | {
@@ -298,7 +317,7 @@ export type LiveEffect = { id: string; visible: boolean } & (
   | {
       kind: 'puppet-warp';
       /** Pins in normalised bounds coords: rest position → moved position. */
-      pins: { from: Vec; to: Vec }[];
+      pins: { from: Vec; to: Vec; depth?: number | undefined }[];
       density: 'fewer' | 'normal' | 'more';
       expansion: number;
       showMesh: boolean;
@@ -439,6 +458,12 @@ export interface CharacterAttrs {
   position: 'normal' | 'superscript' | 'subscript';
   underline: boolean;
   strikethrough: boolean;
+  /** Named style within the family (Regular/Bold/…), searchable in panel. */
+  fontStyle?: string | undefined;
+  underlineColor?: string | undefined;
+  underlineOffset?: number | undefined; // points below baseline
+  strikethroughColor?: string | undefined;
+  strikethroughOffset?: number | undefined; // points above baseline
   kerning: 'metrics' | 'optical' | 'manual';
   /** OpenType feature tags forced on/off, e.g. { liga: true, frac: true }. */
   features: Record<string, boolean>;
@@ -466,6 +491,81 @@ export interface ParagraphAttrs {
   list: 'none' | 'bullet' | 'number';
   /** Optical margin alignment (Roman hanging punctuation). */
   hangingPunctuation: boolean;
+  /** Adobe Paragraph Composer (optimum-fit) vs Single-line (greedy). */
+  composer?: 'paragraph' | 'single-line' | undefined;
+  hyphenation?: HyphenationOptions | undefined;
+  justification?: JustificationOptions | undefined;
+  keep?: KeepOptions | undefined;
+  tabs?: TabStop[] | undefined;
+}
+export interface HyphenationOptions {
+  wordsLongerThan: number;
+  afterFirst: number;
+  beforeLast: number;
+  hyphenLimit: number; // max consecutive hyphenated lines, 0 = no limit
+  hyphenationZone: number; // points
+  /** 0 = better spacing … 1 = fewer hyphens. */
+  slider: number;
+  hyphenateCapitalised: boolean;
+}
+export interface JustificationOptions {
+  wordSpacingMin: number; // percent
+  wordSpacingDesired: number;
+  wordSpacingMax: number;
+  letterSpacingMin: number; // percent of em ×100
+  letterSpacingDesired: number;
+  letterSpacingMax: number;
+  glyphScalingMin: number; // percent
+  glyphScalingDesired: number;
+  glyphScalingMax: number;
+  autoLeadingPercent: number;
+  singleWordJustify: 'left' | 'center' | 'right' | 'justify-all';
+}
+export interface KeepOptions {
+  keepWithNext: number; // lines
+  keepLinesTogether: boolean;
+  widowControl: number; // min lines at top of next frame
+  orphanControl: number; // min lines at bottom of frame
+}
+export interface TabStop {
+  position: number; // points from left indent
+  align: 'left' | 'center' | 'right' | 'decimal';
+  leader?: string | undefined;
+  repeat?: boolean | undefined;
+}
+/** Type Area Options dialog state (parity §10). */
+export interface TypeAreaOptions {
+  rows: number;
+  columns: number;
+  rowGutter: number;
+  columnGutter: number;
+  insetSpacing: number;
+  firstBaseline: 'ascent' | 'cap-height' | 'leading' | 'x-height' | 'em-box' | 'fixed';
+  firstBaselineMin: number;
+  autoSize: 'none' | 'height' | 'width' | 'both';
+  flow: 'rows-first' | 'columns-first';
+}
+/** Text wrap around an object (parity §10). */
+export interface TextWrapOptions {
+  /** Node id of the wrap object; absent = wrap around own frame exclusions. */
+  aroundNodeId?: string | undefined;
+  offset: number; // points
+  invert: boolean;
+}
+/** Touch Type per-character transform (parity §10). */
+export interface TouchTypeChar {
+  index: number;
+  dx: number;
+  dy: number;
+  scaleX: number; // percent
+  scaleY: number;
+  rotation: number; // degrees
+}
+/** Story panel options (parity §10). */
+export interface StoryOptions {
+  opticalAlignment: boolean;
+  textDirection: 'ltr' | 'rtl';
+  storyDirection: 'horizontal' | 'vertical';
 }
 export interface CharacterStyle {
   id: string;
@@ -682,6 +782,16 @@ export type VectorNode =
       threadNextId?: string | undefined;
       /** Text that did not fit the area (threading source / overset marker). */
       overflowText?: string | undefined;
+      /** Area type inside a closed path: host geometry snapshot (canvas coords). */
+      areaPathSubpaths?: Subpath[] | undefined;
+      typeArea?: TypeAreaOptions | undefined;
+      wrap?: TextWrapOptions | undefined;
+      touchType?: TouchTypeChar[] | undefined;
+      story?: StoryOptions | undefined;
+      /** Path-type spacing (points between glyphs) + bracket offsets. */
+      pathSpacing?: number | undefined;
+      pathStartBracket?: number | undefined;
+      pathEndBracket?: number | undefined;
       /** Server-shaped glyph outlines (HarfBuzz), in em units scaled by fontSize. */
       glyphSubpaths?: Subpath[] | undefined;
       appearance: Appearance;
@@ -1706,7 +1816,43 @@ const finiteOr = (n: unknown, fallback: number): number =>
 export function normalizePaint(input: unknown): Paint {
   const raw = (input ?? {}) as Record<string, unknown>;
   if (raw.type === 'none') return { type: 'none' };
-  if (raw.type === 'pattern') return raw as unknown as PatternPaint;
+  if (raw.type === 'pattern') {
+    const motifs = ['stripes', 'dots', 'checker', 'crosshatch', 'grid'];
+    const tileTypes = ['grid', 'brick-row', 'brick-column', 'hex-column', 'hex-row'];
+    const ed = (raw.editing ?? null) as Record<string, unknown> | null;
+    return {
+      type: 'pattern',
+      motif: (motifs.includes(raw.motif as string) ? raw.motif : 'dots') as PatternMotif,
+      foreground: typeof raw.foreground === 'string' ? raw.foreground : '#000000',
+      background: typeof raw.background === 'string' ? raw.background : null,
+      scale: Math.min(2000, Math.max(2, finiteOr(raw.scale, 24))),
+      rotation: finiteOr(raw.rotation, 0),
+      offsetX: finiteOr(raw.offsetX, 0),
+      offsetY: finiteOr(raw.offsetY, 0),
+      tileType: tileTypes.includes(raw.tileType as string)
+        ? (raw.tileType as PatternTileType)
+        : undefined,
+      tileWidth:
+        typeof raw.tileWidth === 'number' ? Math.min(2000, Math.max(2, raw.tileWidth)) : undefined,
+      tileHeight:
+        typeof raw.tileHeight === 'number'
+          ? Math.min(2000, Math.max(2, raw.tileHeight))
+          : undefined,
+      overlapFront: typeof raw.overlapFront === 'boolean' ? raw.overlapFront : undefined,
+      swatchId: typeof raw.swatchId === 'string' ? raw.swatchId : undefined,
+      artwork: Array.isArray(raw.artwork) ? (raw.artwork as VectorNode[]).slice(0, 256) : undefined,
+      scaleX: typeof raw.scaleX === 'number' ? Math.min(20, Math.max(0.05, raw.scaleX)) : undefined,
+      scaleY: typeof raw.scaleY === 'number' ? Math.min(20, Math.max(0.05, raw.scaleY)) : undefined,
+      editing: ed
+        ? {
+            dimCopies: ed.dimCopies !== false,
+            showTileEdge: ed.showTileEdge !== false,
+            copies: Math.min(9, Math.max(1, Math.round(finiteOr(ed.copies, 5)))),
+            fade: clamp01(ed.fade, 0.5),
+          }
+        : undefined,
+    };
+  }
   if (raw.type !== 'gradient') {
     return {
       type: 'solid',

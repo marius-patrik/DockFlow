@@ -4776,3 +4776,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   backlog order Styling, Repository, God-files, Autonomy,
   Strict-plus, then rest. Counts/slices refreshed from tonight's
   merges (parity 2,298/5,012 merged). AGENTS rule updated.
+
+- 2026-12-27: Vector slice 23 stroke system (§9): dashAlign corners, strokePreviewBounds, outlineStrokeFull, illustrator.strokeProbe/outlineStrokeFull auto-MCP, renderer + Appearance panel; parity 372→377 checked / 337 open; unit tests 6/6.
+
+- 2026-12-27: Vector slice 24 patterns (§8): tile types grid/brick/hex, Pattern Options editor, maker/libraries/expand/propagation, illustrator.pattern* auto-MCP; parity 377→384 checked / 330 open; unit tests 6/6.
+
+- 2026-12-27: Vector slice 25 type depth (§10): area-in-path scanline layout, wrap exclusions, type-area cells, optimum-fit paragraph composer, hyphenation/justification/keep/tabs, Touch Type, selection ranges, spellcheck EN/CS/SK + user dictionary, font status/substitution, ss01–ss20, named instances, CJK vertical metrics, text variables, style redefine; illustrator.typeLayout/typeOp/typeCheck auto-MCP; parity 384→410 checked / 304 open; unit tests 10/10.
+
+- 2026-12-27: Vector slice 26 transforms (§14): `transform-system.ts` dialog/each/fills-only/free-distort/hints/unit-expressions/spine/repeat-handles/puppet-depth, Transform panel, `illustrator.transform*` auto-MCP, puppet expansion+depth and envelope options honoured in evaluation, transform-effect reference point; 8 boxes flipped (418/296), unit tests 11/11.
+
+- 2026-12-27: Vector slice 27 align depth (§13): align-system engine (selection/key-object/artboard, distribute centres/edges/fixed spacing, pixel grid, glyph bounds, locked anchors), TransformPanel Align section, illustrator.alignOp/alignCatalogue auto-MCP; parity 418→420 checked / 294 open; unit tests 5/5.

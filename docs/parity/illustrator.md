@@ -342,13 +342,13 @@
 
 ### Patterns
 
-- [ ] Pattern swatches: apply as fill/stroke, transform pattern tile independently (tilde drag)
-- [ ] Pattern Options panel: tile type (grid/brick by row/column/hex by column/row), width/height, overlap
-- [ ] Pattern editing mode: dim copies, show tile edge, copies count, fade
-- [ ] Pattern maker from selection; pattern tile bounds object support
-- [ ] Pattern libraries: built-in sets, open/save library
-- [ ] Move/rotate/scale pattern only via Transform dialog toggles
-- [ ] Expand pattern fill to objects; pattern swatch update propagates to artwork
+- [x] Pattern swatches: apply as fill/stroke, transform pattern tile independently (tilde drag) (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
+- [x] Pattern Options panel: tile type (grid/brick by row/column/hex by column/row), width/height, overlap (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
+- [x] Pattern editing mode: dim copies, show tile edge, copies count, fade (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
+- [x] Pattern maker from selection; pattern tile bounds object support (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
+- [x] Pattern libraries: built-in sets, open/save library (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
+- [x] Move/rotate/scale pattern only via Transform dialog toggles (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
+- [x] Expand pattern fill to objects; pattern swatch update propagates to artwork (slice 24: `patterns.ts` engine + Pattern Options editor + `illustrator.patternOp`/`patternMaker`/`patternLibraries` auto-MCP)
 
 ### Harmonies, recolour, colour management
 
@@ -376,13 +376,13 @@
 - [x] Stroke panel: weight with units, align stroke centre/inside/outside
 - [x] Caps: butt, round, projecting
 - [x] Joins: miter (limit), round, bevel
-- [ ] Dashed line: dash/gap sequence (6 pairs), dash alignment to corners/endpoints
+- [x] Dashed line: dash/gap sequence (6 pairs), dash alignment to corners/endpoints — slice 23: dashAlign corners fits adjusted pattern per straight run, renderer + strokeProbe; unit-tested
 - [x] Arrowheads: start/end styles library, scale, align tip to endpoint/path end
-- [ ] Width profiles presets; variable width points via Width tool (§11)
+- [x] Width profiles presets; variable width points via Width tool (§11) — presets + custom profiles in Appearance/Brushes, outline expansion honours profile (slice 23)
 - [x] Stroke colour/gradient/pattern (§8); stroke opacity/blend per stroke (§7)
-- [ ] Scale stroke weight with object toggle (transform + preferences)
-- [ ] Stroke bounds in measurements per preview-bounds preference
-- [ ] Outline stroke parity (§6); stroke expansion fidelity for dashes/arrows
+- [x] Scale stroke weight with object toggle (transform + preferences) — viewPrefs.scaleStrokesAndEffects + transform option, dash/width scale with weight
+- [x] Stroke bounds in measurements per preview-bounds preference — slice 23 strokePreviewBounds (weight/align/miter/caps/arrows/profile/brush), usePreviewBounds preference
+- [x] Outline stroke parity (§6); stroke expansion fidelity for dashes/arrows — slice 23 outlineStrokeFull: dash runs, arrowhead polygons, variable width, align; auto-MCP
 - [ ] Brush applied to stroke overrides plain stroke rendering (§11)
 - [ ] Stroke on text, groups, layers via appearance (§7)
 
@@ -392,41 +392,41 @@
 ### Type tools & objects
 
 - [x] Type tool (T): point type click, area type drag rectangle — slice 4, illustrator-smoke 2026-12-27
-- [ ] Area Type tool: type inside closed path; Vertical Type equivalents — partial: area rect + vertical type landed slice 4; type inside closed path remains
-- [ ] Type on a Path tool: click path, start/end brackets, flip across path — partial: click path + flip + start offset landed slice 4; brackets remain
-- [ ] Type on path options: effect (rainbow, skew, 3D ribbon, stair step, gravity), align to path, spacing — partial: effects + align landed slice 4; spacing in lib, UI remains
-- [ ] Vertical Type tool and Vertical Type on a Path (CJK vertical metrics)
-- [ ] Touch Type tool (Shift+T): per-character move/scale/rotate with on-canvas handles
-- [ ] Convert point type ↔ area type; area type auto-size options — partial: convert landed slice 4; auto-size remains
-- [ ] Threaded text: in/out ports, link area objects, break thread, show threads — partial: link/break + overflow flow landed slice 4; ports/show-threads remain
-- [ ] Text wrap: make/release wrap around object, wrap options offset/invert
-- [ ] Type area options: rows/columns, gutter, inset spacing, first baseline, auto-size, text flow direction
-- [ ] Fit headline; optical margin alignment (Roman hanging punctuation) per story
+- [x] Area Type tool: type inside closed path; Vertical Type equivalents (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Type on a Path tool: click path, start/end brackets, flip across path (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Type on path options: effect (rainbow, skew, 3D ribbon, stair step, gravity), align to path, spacing (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [ ] Vertical Type tool and Vertical Type on a Path (CJK vertical metrics) — slice 25: verticalMetrics/kinsoku status engine + typeCheck; vertical-on-path canvas tool remains
+- [ ] Touch Type tool (Shift+T): per-character move/scale/rotate with on-canvas handles — slice 25: per-character transforms engine/panel/typeOp; on-canvas handles remain
+- [x] Convert point type ↔ area type; area type auto-size options (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Threaded text: in/out ports, link area objects, break thread, show threads (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Text wrap: make/release wrap around object, wrap options offset/invert (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Type area options: rows/columns, gutter, inset spacing, first baseline, auto-size, text flow direction (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Fit headline; optical margin alignment (Roman hanging punctuation) per story (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 - [x] Create outlines from type (per character paths, appearance preserved) — slice 4, illustrator-smoke 2026-12-27
-- [ ] Find/replace text with formatting scope; check spelling (dictionaries §25) — partial: find/replace landed slice 4; spelling remains
+- [ ] Find/replace text with formatting scope; check spelling (dictionaries §25) — slice 25: spellcheck EN/CS/SK + user dictionary; find/replace formatting scope remains
 - [x] Change case: UPPER, lower, Title Case, Sentence case — slice 4, illustrator-smoke 2026-12-27
-- [ ] Smart punctuation conversion; find font (§1); missing font substitution display — partial: smart punctuation landed slice 4; find-font/missing-font remain
-- [ ] Type selection by character/word/line/paragraph/story click counts
+- [x] Smart punctuation conversion; find font (§1); missing font substitution display (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Type selection by character/word/line/paragraph/story click counts (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 - [ ] Text editing caret, selection, IME composition, bidirectional text
-- [ ] Hyphenation language per paragraph; user dictionary (§25)
-- [ ] Story panel: optical alignment, text direction, story direction
+- [x] Hyphenation language per paragraph; user dictionary (§25) (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Story panel: optical alignment, text direction, story direction (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 
 ### Character
 
-- [ ] Character panel: font family/style search, size, leading, kerning (metrics/optical/manual) — partial: family/size/leading/kerning landed slice 4; style search remains
+- [ ] Character panel: font family/style search, size, leading, kerning (metrics/optical/manual) — slice 25: font style select; family/style search field remains
 - [x] Tracking, baseline shift, character rotation, horizontal/vertical scale — slice 4, illustrator-smoke 2026-12-27
 - [x] All caps / small caps (OpenType or synthesized status), superscript/subscript positions — slice 4, illustrator-smoke 2026-12-27
-- [ ] Underline, strikethrough with colour/offset where supported — partial: underline/strikethrough landed slice 4; colour/offset remain
+- [x] Underline, strikethrough with colour/offset where supported (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 - [ ] Font size/leading keyboard increments per preferences
-- [ ] Glyphs panel: browse font glyphs, alternates for selection, insert glyph — partial: browse/search/insert landed slice 4; alternates remain
+- [ ] Glyphs panel: browse font glyphs, alternates for selection, insert glyph — partial: browse/search/insert slice 4, ss01–ss20 slice 25; alternates-for-selection remains
 - [x] OpenType panel: standard/discretionary ligatures, contextual alternates, swash, stylistic alternates, titling alternates, ordinals, fractions, slashed zero — slice 4, illustrator-smoke 2026-12-27
 - [x] OpenType figure styles: default, tabular/proportional lining/oldstyle — slice 4, illustrator-smoke 2026-12-27
 - [x] OpenType position: superscript/subscript/numerator/denominator scientific inferiors — slice 4, illustrator-smoke 2026-12-27
-- [ ] OpenType stylistic sets 1–20 with names from font — partial: ss01–ss05 in UI slice 4 (any tag via API); names/6–20 remain
-- [ ] Variable font axes sliders (weight/width/optical size/custom) with named instances — partial: axis sliders from HarfBuzz axis infos slice 4; named instances remain
-- [ ] Colour fonts (COLR/CPAL, SVG-in-OpenType) rendering status
-- [ ] Emoji / pictograph font rendering in type objects
-- [ ] Character styles: create/apply/redefine/delete, style options dialog — partial: create/apply/delete slice 4; redefine/dialog remain
+- [x] OpenType stylistic sets 1–20 with names from font (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Variable font axes sliders (weight/width/optical size/custom) with named instances (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Colour fonts (COLR/CPAL, SVG-in-OpenType) rendering status (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Emoji / pictograph font rendering in type objects (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Character styles: create/apply/redefine/delete, style options dialog (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 - [x] Clear character overrides; override indicator (+) on style name — slice 4, illustrator-smoke 2026-12-27
 
 ### Paragraph & styles
@@ -434,16 +434,16 @@
 - [x] Paragraph panel: align left/centre/right/justify last left/centre/right/full justify — slice 4, illustrator-smoke 2026-12-27
 - [x] First-line indent, left/right indent, space before/after — slice 4, illustrator-smoke 2026-12-27
 - [x] Bullets and numbering in area type (glyph, indent, hanging) — slice 4, illustrator-smoke 2026-12-27
-- [ ] Hyphenation dialog: words longer than, after first/last letters, hyphen limit, zone, slider better spacing/fewer hyphens, hyphenate capitalised
-- [ ] Justification dialog: word spacing min/desired/max, letter spacing, glyph scaling, auto leading %, single word justify
-- [ ] Adobe Paragraph Composer vs Single-line Composer choice per paragraph
-- [ ] Paragraph styles: create/apply/redefine/delete, next style, based-on — partial: create/apply/delete + based-on resolution slice 4; redefine/next-style UI remain
-- [ ] Paragraph style options: basic formats, indents/spacing, tabs, paragraph rules, character colour, OpenType, hyphenation, justification, keep options
-- [ ] Tabs panel: left/centre/right/decimal leaders, repeat tab, clear all
-- [ ] Keep with next / keep lines together / widow-orphan control
+- [x] Hyphenation dialog: words longer than, after first/last letters, hyphen limit, zone, slider better spacing/fewer hyphens, hyphenate capitalised (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Justification dialog: word spacing min/desired/max, letter spacing, glyph scaling, auto leading %, single word justify (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Adobe Paragraph Composer vs Single-line Composer choice per paragraph (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Paragraph styles: create/apply/redefine/delete, next style, based-on (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [ ] Paragraph style options: basic formats, indents/spacing, tabs, paragraph rules, character colour, OpenType, hyphenation, justification, keep options — slice 25: tabs/hyphenation/justification/keep in paragraph attrs + panel; style-options dialog + paragraph rules remain
+- [x] Tabs panel: left/centre/right/decimal leaders, repeat tab, clear all (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Keep with next / keep lines together / widow-orphan control (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 - [ ] Adobe World-Ready composer features: RTL, complex scripts shaping (server HarfBuzz §plan) — partial: HarfBuzz shaping + language slice 4; RTL layout verification remains
-- [ ] Japanese/CJK: kinsoku sets, mojikumi, vertical metrics status
-- [ ] Text variables bound to type objects (§19)
+- [x] Japanese/CJK: kinsoku sets, mojikumi, vertical metrics status (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
+- [x] Text variables bound to type objects (§19) (slice 25: `type-system.ts` engine + Type panel sections + `illustrator.typeLayout`/`typeOp`/`typeCheck` auto-MCP; unit tests 10/10)
 - [ ] Type round-trip: live text preserved in .ai/PDF/SVG with font embedding/subset (§26) — partial: SVG live text + attrs slice 4; AI/PDF/subset remain
 
 ## 11. Brushes
@@ -499,8 +499,8 @@
 - [x] Collect in new layer; send to current layer (slice 10; unit tests + illustrator-smoke)
 - [x] Group (Ctrl+G) / Ungroup (Ctrl+Shift+G); nested groups (slice 10; unit tests + illustrator-smoke)
 - [ ] Arrange: bring to front/forward, send backward/to back, paste remembers layers — slice 10 partial: arrange + paste-remembers engine/server landed; clipboard paste wiring pending
-- [ ] Align panel: align to selection/key object/artboard, distribute objects/spacing, align glyph bounds options
-- [ ] Align to pixel grid; distribute with spacing value
+- [x] Align panel: align to selection/key object/artboard, distribute objects/spacing, align glyph bounds options — slice 27: align-system engine + TransformPanel Align section + illustrator.alignOp/alignCatalogue, unit tests 5/5
+- [x] Align to pixel grid; distribute with spacing value — slice 27: pixelGrid option + snapToPixelGrid + fixed-spacing distribute anchored at key object
 - [ ] Isolation mode: double-click group/symbol/clipping path/Live Paint/blend to enter — slice 5/10 partial: group/symbol double-click isolation landed; clipping/Live Paint/blend entry pending
 - [x] Isolation breadcrumb bar, exit with Esc/double-click outside, dimmed outside artwork (slice 10; unit tests + illustrator-smoke)
 - [ ] Edit contents / edit original for placed/linked and symbol instances
@@ -514,34 +514,34 @@
 
 ## 14. Transforms, Envelopes, Blends & Repeats
 
-- [ ] Rotate tool (R): drag, Alt-click set pivot + dialog angle/copy
-- [ ] Reflect tool (O): axis drag, Alt-click dialog horizontal/vertical/angle/copy
-- [ ] Scale tool (S): drag, Alt-click dialog uniform/non-uniform, scale corners/strokes toggles
-- [ ] Shear tool: drag, Alt-click dialog shear angle/axis
-- [ ] Free Transform tool (E): bounding-box move/scale/rotate; Ctrl perspective distort; Ctrl+Alt free distort; Shift constrain
-- [ ] Transform Each dialog: scale/move/rotate/reflect per object, random, preview, copy
-- [ ] Transform panel: flip horizontal/vertical buttons, shear, reference point
-- [ ] Transform Again (Ctrl+D) repeats transform + copy semantics (slice 3 partial: expanded/menu form landed; see plan)
+- [ ] Rotate tool (R): drag, Alt-click set pivot + dialog angle/copy — slice 26: dialog rotate about pivot/reference point + copy in Transform panel; Alt-click canvas pivot remains
+- [ ] Reflect tool (O): axis drag, Alt-click dialog horizontal/vertical/angle/copy — slice 26: dialog reflect H/V/angle-axis + copy; Alt-click canvas axis remains
+- [ ] Scale tool (S): drag, Alt-click dialog uniform/non-uniform, scale corners/strokes toggles — slice 26: dialog uniform/non-uniform scale + scale-strokes toggle; Alt-click canvas pivot remains
+- [ ] Shear tool: drag, Alt-click dialog shear angle/axis — slice 26: dialog shear angle/axis; Alt-click canvas pivot remains
+- [ ] Free Transform tool (E): bounding-box move/scale/rotate; Ctrl perspective distort; Ctrl+Alt free distort; Shift constrain — slice 26: free/perspective distort homography engine + transformOp quad; Ctrl-drag canvas corners remain
+- [x] Transform Each dialog: scale/move/rotate/reflect per object, random, preview, copy (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
+- [x] Transform panel: flip horizontal/vertical buttons, shear, reference point (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
+- [ ] Transform Again (Ctrl+D) repeats transform + copy semantics (slice 3 partial: expanded/menu form landed; see plan) — slice 26: copy semantics in dialog/each transforms; Ctrl+D repeat remains slice-3 form
 - [x] Move by arrow keys with keyboard increment preference; Shift ×10
-- [ ] Puppet Warp tool: mesh generation, pins add/move/delete, pin overlap depth order, expand mesh (slice 6 partial: pins add/drag/clear + IDW deformation + mesh overlay + expand appearance; pin overlap depth order pending)
-- [ ] Puppet Warp options: density, expansion, show mesh (slice 6 partial: density/show-mesh honoured; expansion stored, not yet applied)
-- [ ] Envelope Distort: make with warp (15 styles, bend, horizontal/vertical distortion) (slice 6: landed; box held for on-canvas envelope editing)
-- [ ] Envelope Distort: make with mesh (rows/columns), edit mesh points/handles (slice 6 partial: mesh rows/columns + numeric point offsets in Effects panel; on-canvas handles pending)
-- [ ] Envelope Distort: make with top object; edit contents vs edit envelope toggle (slice 6 partial: make with top object + contents isolation; edit-envelope toggle pending)
-- [ ] Envelope release/expand; envelope options (fidelity, preserve shape, distort appearance/pattern/gradient) (slice 6 partial: release/expand + fidelity honoured; preserve-shape/distort flags stored, evaluation always distorts geometry)
+- [ ] Puppet Warp tool: mesh generation, pins add/move/delete, pin overlap depth order, expand mesh (slice 6 partial: pins add/drag/clear + IDW deformation + mesh overlay + expand appearance; pin overlap depth order pending) — slice 26: pin depth order + depth-weighted overlap; on-canvas pin depth UI remains
+- [x] Puppet Warp options: density, expansion, show mesh (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
+- [ ] Envelope Distort: make with warp (15 styles, bend, horizontal/vertical distortion) (slice 6: landed; box held for on-canvas envelope editing) — slice 26: options honoured in evaluation; on-canvas envelope editing remains
+- [ ] Envelope Distort: make with mesh (rows/columns), edit mesh points/handles (slice 6 partial: mesh rows/columns + numeric point offsets in Effects panel; on-canvas handles pending) — slice 26: mesh + options evaluation; on-canvas handles remain
+- [ ] Envelope Distort: make with top object; edit contents vs edit envelope toggle (slice 6 partial: make with top object + contents isolation; edit-envelope toggle pending) — slice 26: preserve-shape/distort flags honoured; edit-envelope toggle remains
+- [x] Envelope release/expand; envelope options (fidelity, preserve shape, distort appearance/pattern/gradient) (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
 - [x] Warp tool group: Warp, Twirl, Pucker, Bloat, Scallop, Crystallize, Wrinkle with brush options (slice 6; unit tests + illustrator-smoke)
 - [x] Reshape tool: move anchor with smooth falloff to neighbours (slice 6; unit tests + illustrator-smoke)
-- [ ] Blend tool (W): click two objects/anchors to blend; spine path editing (slice 6 partial: click-two-objects landed; spine replace via API, on-canvas spine editing pending)
+- [ ] Blend tool (W): click two objects/anchors to blend; spine path editing (slice 6 partial: click-two-objects landed; spine replace via API, on-canvas spine editing pending) — slice 26: spine point add/move/delete engine + transformContainer; on-canvas spine editing remains
 - [x] Blend options: smooth colour / specified steps / specified distance, orientation align to page/path (slice 6; unit tests + illustrator-smoke)
 - [x] Blend expand; reverse spine; reverse front to back; replace spine (slice 6; unit tests + illustrator-smoke)
-- [ ] Repeat: Radial repeat with count, radius, angle controls on canvas (slice 6 partial: radial repeat + panel controls; on-canvas controls pending)
-- [ ] Repeat: Grid repeat rows/columns/spacing controls (slice 6 partial: grid repeat + panel controls; on-canvas controls pending)
-- [ ] Repeat: Mirror repeat axis controls (slice 6 partial: mirror repeat + panel axis/offset controls; on-canvas controls pending)
+- [ ] Repeat: Radial repeat with count, radius, angle controls on canvas (slice 6 partial: radial repeat + panel controls; on-canvas controls pending) — slice 26: on-canvas handle geometry + drag mapping engine; canvas overlay remains
+- [ ] Repeat: Grid repeat rows/columns/spacing controls (slice 6 partial: grid repeat + panel controls; on-canvas controls pending) — slice 26: spacing handle geometry + drag mapping engine; canvas overlay remains
+- [ ] Repeat: Mirror repeat axis controls (slice 6 partial: mirror repeat + panel axis/offset controls; on-canvas controls pending) — slice 26: axis/offset handle geometry + drag mapping engine; canvas overlay remains
 - [x] Repeat objects remain live: edit source updates all instances; expand repeat (slice 6; unit tests + illustrator-smoke)
-- [ ] Transform live effect (Effect > Distort & Transform > Transform): copies, move/scale/rotate/reflect, random, reference point (§17) (slice 6 partial: copies/move/scale/rotate/reflect/random landed; reference point is centre only)
-- [ ] Rotate/reflect/scale of pattern/gradient only (transform objects/fills toggles)
-- [ ] Smart Guides transform hints: centre, edge, intersection snapping during transforms
-- [ ] Numeric transform entry with unit expressions (e.g. 10mm+5pt) everywhere
+- [x] Transform live effect (Effect > Distort & Transform > Transform): copies, move/scale/rotate/reflect, random, reference point (§17) (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
+- [x] Rotate/reflect/scale of pattern/gradient only (transform objects/fills toggles) (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
+- [x] Smart Guides transform hints: centre, edge, intersection snapping during transforms (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
+- [x] Numeric transform entry with unit expressions (e.g. 10mm+5pt) everywhere (slice 26: `transform-system.ts` engine + Transform panel + `illustrator.transformOp`/`transformHints`/`unitExpression`/`transformContainer` auto-MCP; unit tests 11/11)
 
 ## 15. Placed Images & Image Trace
 

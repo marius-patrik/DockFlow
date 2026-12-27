@@ -190,6 +190,32 @@ check(
     doc21.swatches.length,
 );
 
+// Slice 24: patterns (§8).
+const patterns24 = await import('../src/lib/illustrator/patterns');
+const { illustratorPatternProcedures: patternProcs24 } = await import(
+  '../src/server/illustrator-patterns'
+);
+check(
+  'slice24 procedures present (auto-MCP)',
+  'patternOp' in patternProcs24 &&
+    'patternMaker' in patternProcs24 &&
+    'patternLibraries' in patternProcs24,
+);
+check(
+  'slice24 hex pitch',
+  patterns24.patternPitch(patterns24.defaultPatternPaint({ tileType: 'hex-row', tileHeight: 40 }))
+    .pitchY === 30,
+);
+check(
+  'slice24 placements + libraries',
+  patterns24.patternPlacements(patterns24.defaultPatternPaint(), {
+    x: 0,
+    y: 0,
+    width: 100,
+    height: 100,
+  }).length > 9 && patterns24.builtinPatternLibraries().length >= 2,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
 
@@ -437,6 +463,7 @@ check(
   fancyBack.nodes.some((n) => n.appearance.items.some((i) => i.paint.type === 'pattern')),
 );
 check('svg round-trip keeps swatches', fancyBack.swatches.length === fancy.swatches.length);
+
 if (failures) process.exit(1);
 console.log('illustrator slice 2 smoke: all ok');
 
@@ -619,6 +646,7 @@ check(
   'selection centre',
   Math.abs(selectionCentre([rectNode('a', 0, 0), rectNode('b', 60, 0)]).x - 50) < 0.01,
 );
+
 if (failures) process.exit(1);
 console.log('illustrator slice 3 smoke: all ok');
 
@@ -1873,6 +1901,90 @@ check(
 );
 const mesh22 = gradients22.createGradientMesh(paint22, 2, 2, { appearance: 'to-center' });
 check('slice22 mesh create/sample', mesh22.mesh?.points.length === 9);
+
+// Slice 25: type depth (§10).
+const type25 = await import('../src/lib/illustrator/type-system');
+const { illustratorTypeProcedures: typeProcs25 } = await import('../src/server/illustrator-type');
+check(
+  'slice25 procedures present (auto-MCP)',
+  'typeLayout' in typeProcs25 && 'typeOp' in typeProcs25 && 'typeCheck' in typeProcs25,
+);
+check(
+  'slice25 paragraph composer + spellcheck',
+  type25.composeParagraph('aaaa bbbb cccc dddd', (t: string) => t.length * 10, 95).length > 1 &&
+    type25.spellcheck('the quik', 'en').length === 1,
+);
+check(
+  'slice25 area-in-path + wrap spans',
+  type25.scanlineSpans(
+    [
+      {
+        closed: true,
+        anchors: [
+          { point: { x: 0, y: 0 } },
+          { point: { x: 100, y: 0 } },
+          { point: { x: 100, y: 50 } },
+          { point: { x: 0, y: 50 } },
+        ],
+      },
+    ],
+    25,
+  )[0].x1 === 100,
+);
+
+// Slice 26: transforms (§14).
+const transform26 = await import('../src/lib/illustrator/transform-system');
+const { illustratorTransformProcedures: transformProcs26 } = await import(
+  '../src/server/illustrator-transforms'
+);
+check(
+  'slice26 procedures present (auto-MCP)',
+  'transformOp' in transformProcs26 &&
+    'transformHints' in transformProcs26 &&
+    'unitExpression' in transformProcs26 &&
+    'transformContainer' in transformProcs26,
+);
+check(
+  'slice26 unit expression + reflect angle',
+  Math.abs((transform26.parseUnitExpression('10mm+5pt') ?? 0) - (10 * (72 / 25.4) + 5)) < 0.01 &&
+    transform26.dialogTransformMatrix({ kind: 'reflect', axis: 'angle', angle: 45 }, { x: 0, y: 0 })
+      .a < 0.01,
+);
+
+// Slice 27: align panel depth (§13).
+const align27 = await import('../src/lib/illustrator/align-system');
+check(
+  'slice27 procedures present (auto-MCP)',
+  'alignOp' in transformProcs26 && 'alignCatalogue' in transformProcs26,
+);
+{
+  const createDoc27 = createDocument;
+  const fill27 = fillItem;
+  const solid27 = solidPaint;
+  const shape27 = (id: string, x: number) => ({
+    kind: 'shape' as const,
+    id,
+    name: id,
+    shape: 'rect' as const,
+    x,
+    y: 0,
+    width: 40,
+    height: 20,
+    appearance: { items: [fill27(solid27('#ff0000'))], opacity: 1 },
+    visible: true,
+    locked: false,
+  });
+  const doc27 = { ...createDoc27(), nodes: [shape27('a', 0), shape27('b', 60), shape27('c', 200)] };
+  const distributed27 = align27.distributeObjects(doc27, ['a', 'b', 'c'], 'horizontal', {
+    by: 'edges',
+  });
+  check(
+    'slice27 distribute spacing + align to artboard',
+    Math.abs((distributed27.gap ?? 0) - 60) < 0.01 &&
+      align27.alignObjects(doc27, ['a'], 'centre-x', { target: 'artboard' }).reference?.width ===
+        800,
+  );
+}
 
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

@@ -36,6 +36,7 @@ import {
 } from '@/lib/illustrator/selection-transform';
 import { boundsOf } from '@/lib/illustrator/structure';
 import { Num, panelHeading } from './panel-controls';
+import { TransformPanel } from './TransformPanel';
 
 const SectionTitle = ({ children }: { children: string }) => (
   <h3 className={panelHeading}>{children}</h3>
@@ -480,6 +481,14 @@ export function SelectionPanel(props: {
           Find
         </PanelButton>
       </div>
+
+      <TransformPanel
+        doc={doc}
+        selectedIds={selectedIds}
+        onDoc={props.onDoc}
+        onSelect={props.onSelect}
+        onStatus={props.onStatus}
+      />
 
       <SectionTitle>Selection preferences</SectionTitle>
       <NumField
