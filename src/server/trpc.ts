@@ -31,6 +31,7 @@ import { githubRefsProcedures } from './github-refs';
 import { githubSearchNotificationsProcedures } from './github-search-notifications';
 import { githubSecurityProcedures } from './github-security';
 import { githubSocialProcedures } from './github-social';
+import { githubThreadDiscoveryProcedures } from './github-thread-discovery';
 import { githubThreadsProcedures } from './github-threads';
 import { hostsRouter } from './hosts';
 import { illustratorRouter } from './illustrator';
@@ -157,6 +158,7 @@ export const appRouter = t.router({
     ...githubProjectsProcedures,
     ...githubSecurityProcedures,
     ...githubInsightsProcedures,
+    ...githubThreadDiscoveryProcedures,
     googleDriveFiles: protectedProcedure.query(async ({ ctx }) => {
       const accessToken = await providerAccessToken(ctx.headers, 'google');
       const data = await providerFetch<{
