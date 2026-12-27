@@ -19,6 +19,9 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'files.insertFinalNewline',
   'files.eol',
   'files.exclude',
+  'files.encoding',
+  'files.hotExit',
+  'files.watcherExclude',
   'explorer.sortOrder',
   'explorer.confirmDelete',
   'explorer.confirmDragAndDrop',
@@ -37,6 +40,7 @@ export const WORKSPACE_SETTING_KEYS: readonly string[] = [
   'git.enableSmartCommit',
   'git.decorationsEnabled',
   'git.confirmSync',
+  'git.blameEditorDecorationEnabled',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
 ];

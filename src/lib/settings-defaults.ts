@@ -236,6 +236,9 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'files.insertFinalNewline': false,
   'files.eol': 'auto',
   'files.exclude': '',
+  'files.encoding': 'utf8',
+  'files.hotExit': 'off',
+  'files.watcherExclude': '',
   'explorer.sortOrder': 'default',
   'explorer.confirmDelete': true,
   'explorer.confirmDragAndDrop': true,
@@ -254,6 +257,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'git.enableSmartCommit': false,
   'git.decorationsEnabled': true,
   'git.confirmSync': true,
+  'git.blameEditorDecorationEnabled': false,
   'terminal.fontFamily': '',
   'terminal.copyOnSelection': false,
 };

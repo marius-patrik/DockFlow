@@ -2390,6 +2390,75 @@
           "default": ""
         },
         {
+          "key": "files.encoding",
+          "label": "Files encoding",
+          "description": "Default encoding for reading and writing files in the editor. UTF-8 keeps BOM and strict UTF-8 detection; the status-bar encoding picker overrides per file.",
+          "type": "select",
+          "default": "utf8",
+          "options": [
+            {
+              "value": "utf8",
+              "label": "UTF-8"
+            },
+            {
+              "value": "utf8bom",
+              "label": "UTF-8 with BOM"
+            },
+            {
+              "value": "utf16le",
+              "label": "UTF-16 LE"
+            },
+            {
+              "value": "utf16be",
+              "label": "UTF-16 BE"
+            },
+            {
+              "value": "windows1250",
+              "label": "Windows 1250"
+            },
+            {
+              "value": "windows1252",
+              "label": "Windows 1252"
+            },
+            {
+              "value": "iso88591",
+              "label": "ISO 8859-1"
+            },
+            {
+              "value": "iso88592",
+              "label": "ISO 8859-2"
+            }
+          ]
+        },
+        {
+          "key": "files.hotExit",
+          "label": "Files hot exit",
+          "description": "Restore unsaved editor drafts when a file is reopened or the app reloads. Both on-exit modes restore in the web shell.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "onExit",
+              "label": "On exit"
+            },
+            {
+              "value": "onExitAndWindowClose",
+              "label": "On exit and window close"
+            }
+          ]
+        },
+        {
+          "key": "files.watcherExclude",
+          "label": "Files watcher exclude",
+          "description": "Glob patterns whose file changes do not refresh Explorer or Source Control (comma-separated, same syntax as Files exclude).",
+          "type": "text",
+          "default": ""
+        },
+        {
           "key": "explorer.sortOrder",
           "label": "Explorer sort order",
           "description": "How Explorer orders files and folders.",
@@ -2545,6 +2614,13 @@
           "description": "Ask before syncing (pull then push) from Source Control.",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "git.blameEditorDecorationEnabled",
+          "label": "Git blame editor decoration",
+          "description": "Show author, age and commit summary for the current line at the end of the line in the editor.",
+          "type": "boolean",
+          "default": false
         }
       ]
     },
