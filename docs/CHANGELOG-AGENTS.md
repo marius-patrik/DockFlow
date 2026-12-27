@@ -4137,3 +4137,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   VS Code default patterns, profile ships VS Code defaults), pure
   `nest-explorer-entries.ts` + twistie parent rows in FileTree;
   parity 298 -> 302 checked / 349 open.
+- 2026-12-27: VS Code next13 settings batch 2 (§28, plan
+  `docs/plans/vscode-settings-batch2.md`, stacked on next12): general
+  `files.associations` (pure `match-file-associations`, editor
+  resolution picker > association > detected), `files.encoding`
+  (utf8 = server detection, else forced default decoding),
+  `window.titleBarStyle` custom/native, `workbench.editor.showTabs`
+  multiple/single/none (`data-show-tabs` CSS), `git.autofetch` +
+  `git.autofetchPeriod` (silent interval fetch while Source Control
+  mounted). All theme-managed, VS Code profile ships VS Code
+  defaults. Unit tests 10/10 vscode-settings-batch2. Parity
+  302 -> 307 checked / 344 open.

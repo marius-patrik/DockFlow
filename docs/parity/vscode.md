@@ -398,7 +398,7 @@
 - [x] Setting `workbench.panel.defaultLocation` — 2026-12-27 slice 9 as general `general.secondaryPanelLocation` bottom/right/left/top (theme-managed; VS Code profile ships bottom)
 - [ ] Setting `workbench.panel.alignment`
 - [x] Setting `workbench.statusBar.visible` — 2026-12-27 slice 9 long tail 5 as general `workbench.statusBarVisible` (theme-managed); status bar footer master switch, edit mode still shows it
-- [ ] Setting `workbench.editor.showTabs`
+- [x] Setting `workbench.editor.showTabs` — 2026-12-27 settings batch 2 as general `workbench.editor.showTabs` multiple/single/none (theme-managed; VS Code profile ships multiple); `data-show-tabs` CSS hides inactive tabs or whole tab bars
 - [x] Setting `workbench.editor.tabSizing` — 2026-12-27 as general `editor.tabSizing` fit/shrink/fixed (theme-managed; VS Code profile ships fit as layout data)
 - [x] Setting `workbench.editor.wrapTabs` — 2026-12-27 as general `editor.wrapTabs` (theme-managed; VS Code profile ships off as layout data)
 - [x] Setting `workbench.editor.labelFormat` — 2026-12-27 slice 9 as general `workbench.editorLabelFormat` short/medium/long (theme-managed); Dockview file tabs render it
@@ -410,7 +410,7 @@
 - [x] Setting `workbench.fontAliasing` — 2026-12-27 slice 9 as general `workbench.fontAliasing` default/antialiased/none (theme-managed; VS Code profile ships antialiased); applied as shell font smoothing
 - [x] Setting `workbench.zoomLevel` — 2026-12-27 slice 9 as general `appearance.uiScale` 80-150% slider + zoom commands (theme-managed)
 - [x] Setting `window.title` — 2026-12-27 slice 9 as general `window.title` template with ${activeEditorShort}/${activeEditorMedium}/${activeEditorLong}/${rootName}/${appName} (theme-managed; VS Code profile ships its default template); re-expands on tab switch
-- [ ] Setting `window.titleBarStyle`
+- [x] Setting `window.titleBarStyle` — 2026-12-27 settings batch 2 as general `window.titleBarStyle` custom/native (theme-managed; VS Code profile ships custom); native hides Dockflow titlebar chrome, edit mode still shows it
 - [x] Setting `window.menuBarVisibility` — 2026-12-27 slice 9 long tail 5 as general `window.menuBarVisibility` classic/compact/toggle/hidden (theme-managed); menubar element renders accordingly, Alt toggles, edit mode shows classic
 - [x] Setting `window.commandCenter` — 2026-12-27 slice 9 long tail 5 as general `window.commandCenter` (theme-managed); master switch over the placed command-centre element
 - [x] Setting `window.customTitleBarVisibility` — 2026-12-27 slice 9 long tail 6 as general `window.customTitleBarVisibility` auto/never/windowed (theme-managed); windowed hides while fullscreen, edit mode still shows it
@@ -465,8 +465,8 @@
 - [x] Setting `files.autoSave` — 2026-12-27 slice 9 as general `files.autoSave` off/afterDelay/onFocusChange/onWindowChange (theme-managed); editor panel saves dirty files accordingly
 - [x] Setting `files.autoSaveDelay` — 2026-12-27 slice 9 as general `files.autoSaveDelay` ms (theme-managed); after-delay debounce
 - [x] Setting `files.exclude` — 2026-12-27 slice 9 long tail as general `files.exclude` comma-separated globs (theme-managed, VS Code profile ships **/.git,**/.DS_Store,**/node_modules); Explorer tree filter, pure `match-files-exclude` unit-tested
-- [ ] Setting `files.associations`
-- [ ] Setting `files.encoding`
+- [x] Setting `files.associations` — 2026-12-27 settings batch 2 as general `files.associations` glob->language text/JSON (theme-managed); pure `match-file-associations`, editor resolution picker override > association > detected
+- [x] Setting `files.encoding` — 2026-12-27 settings batch 2 as general `files.encoding` picker ids (theme-managed; VS Code profile ships utf8); utf8 keeps server detection, other values force default decoding
 - [x] Setting `files.eol` — 2026-12-27 slice 9 as general `files.eol` auto/lf/crlf (theme-managed); applied on every editor save, auto keeps existing endings
 - [x] Setting `files.trimTrailingWhitespace` — 2026-12-27 slice 9 as general `files.trimTrailingWhitespace` (theme-managed); applied on every editor save
 - [x] Setting `files.insertFinalNewline` — 2026-12-27 slice 9 as general `files.insertFinalNewline` (theme-managed); applied on every editor save
@@ -497,7 +497,7 @@
 - [x] Setting `terminal.integrated.copyOnSelection` — 2026-12-27 slice 9 as general `terminal.copyOnSelection` (theme-managed); selection copies via the clipboard system
 - [x] Setting `terminal.integrated.shellIntegration.enabled` — 2026-12-27 slice 9 long tail 4 as general `terminal.shellIntegration` (theme-managed, VS Code profile ships true); server prompt-hook injection for local bash/zsh/fish (OSC 633), client OSC 633/7 parsing with cwd + last-exit readout
 - [ ] Setting `terminal.integrated.tabs.enabled`
-- [ ] Setting `git.autofetch`
+- [x] Setting `git.autofetch` — 2026-12-27 settings batch 2 as general `git.autofetch` + `git.autofetchPeriod` (theme-managed; VS Code profile ships true/180s); silent interval fetch while Source Control panel mounted, errors silent
 - [x] Setting `git.confirmSync` — 2026-12-27 slice 9 as general `git.confirmSync` (theme-managed); Source Control Sync (pull then push) asks first
 - [x] Setting `git.enableSmartCommit` — 2026-12-27 slice 9 as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first
 - [x] Setting `git.decorations.enabled` — 2026-12-27 slice 9 long tail as general `git.decorationsEnabled` (theme-managed); master switch ANDed with explorer decoration badges/colours in Explorer
