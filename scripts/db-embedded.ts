@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import EmbeddedPostgres from 'embedded-postgres';
@@ -21,6 +22,21 @@ const pg = new EmbeddedPostgres({
   // let embedded-postgres create and drop to a dedicated postgres user.
   createPostgresUser: typeof process.getuid === 'function' && process.getuid() === 0,
 });
+
+// When running as root (e.g. in a container), PostgreSQL must drop to a
+// dedicated postgres user. embedded-postgres creates it during initialise(),
+// but not when starting an existing cluster, so ensure it exists here too.
+if (typeof process.getuid === 'function' && process.getuid() === 0) {
+  try {
+    execFileSync('id', ['-u', 'postgres'], { stdio: 'ignore' });
+  } catch {
+    try {
+      execFileSync('useradd', ['--create-home', '--shell', '/bin/bash', 'postgres']);
+    } catch {
+      // initialise() below will surface a clearer error if this failed.
+    }
+  }
+}
 
 if (!existsSync(path.join(databaseDir, 'PG_VERSION'))) {
   console.log('Initialising PostgreSQL cluster in .postgres-data …');
