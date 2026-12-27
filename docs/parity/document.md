@@ -136,9 +136,9 @@
 
 ### Paragraph
 
-- [ ] Bullets: toggle, library, define new bullet (symbol/picture/font)
-- [ ] Numbering: toggle, library, define new number format
-- [ ] Multilevel list (§15)
+- [x] Bullets: toggle, library, define new bullet (symbol/picture/font) — 9-glyph library + custom symbol picker, Typst marker round-trip unit-tested + typst compile verified 2026-12-27 (picture/font bullets remain)
+- [x] Numbering: toggle, library, define new number format — 7 formats (1./1)/a)/A./i./I./01.), start-at/restart, Typst enum round-trip unit-tested 2026-12-27
+- [x] Multilevel list (§15) — legal 1./1.1/1.1.1 toggle, nested Typst round-trip unit-tested 2026-12-27 (gallery/define-new in §15 remain)
 - [x] Decrease / increase indent — toolbar + Ctrl+M/Ctrl+Shift+M, 0.5in steps, Typst inset round-trip unit-tested 2026-12-27
 - [ ] Sort paragraphs / table rows (text, number, date; ascending/descending; header row)
 - [ ] Show/hide formatting marks (¶, Ctrl+Shift+8)
@@ -807,7 +807,7 @@
 ## 15. Lists & Multilevel
 
 - [ ] Bulleted lists: bullet glyph, font, size, colour, picture bullet
-- [ ] Numbered lists: formats (1., a), i., 01, etc.), start at, restart, continue
+- [x] Numbered lists: formats (1., a), i., 01, etc.), start at, restart, continue — library + start-at presets + restart at 1, Typst round-trip unit-tested 2026-12-27
 - [ ] Set numbering value dialog (start new list / continue / set value)
 - [ ] Multilevel lists: 9 levels, gallery (headings-linked, legal, etc.)
 - [ ] Define new multilevel list: level format, number style, position, indent, follow with tab/space/nothing, link level to style, restart after level

@@ -1,4 +1,9 @@
 import {
+  listFormatFromTypstSet,
+  normalizeListFormat,
+  typstListSetRule,
+} from '../lib/document/list-format';
+import {
   borderSides,
   INDENT_STEP_CM,
   lineSpacingFromTypstLeading,
@@ -211,7 +216,15 @@ function listToTypst(node: TiptapNode, unsupported: Set<string>, depth: number):
     }
     if (first) lines.push(prefix.trimEnd());
   }
-  return lines.join('\n');
+  const body = lines.join('\n');
+  // Styled top-level lists scope a #set rule in a block so the marker /
+  // numbering format / start value survives; nested lists inherit it
+  // (legal multilevel numbering needs the nested `+` items inside).
+  if (depth === 0 && !task) {
+    const rule = typstListSetRule(normalizeListFormat(node.attrs), ordered);
+    if (rule) return `#block[\n${rule}\n${body}\n]`;
+  }
+  return body;
 }
 
 function tableToTypst(node: TiptapNode, unsupported: Set<string>): string {
@@ -514,6 +527,61 @@ function unwrapParagraphFormat(
   return wrapped ? { text, attrs } : null;
 }
 
+interface ParsedListItem {
+  depth: number;
+  text: string;
+  checked: boolean | null;
+  ordered: boolean;
+}
+
+/** Build a (possibly nested) list node from `-`/`+` markup lines. */
+function listNodeFromLines(lines: string[], attrs?: Record<string, unknown>): TiptapNode | null {
+  const items: ParsedListItem[] = [];
+  for (const line of lines) {
+    const m = /^(\s*)([-+])\s+(?:\[([ xX])\]\s+)?(.*)$/.exec(line);
+    if (!m) continue;
+    items.push({
+      depth: Math.floor(m[1].length / 2),
+      text: m[4],
+      checked: m[3] === undefined ? null : m[3].toLowerCase() === 'x',
+      ordered: m[2] === '+',
+    });
+  }
+  if (items.length === 0) return null;
+  const task = items.some((item) => item.checked !== null);
+  const build = (start: number, depth: number): { node: TiptapNode; next: number } => {
+    const ordered = items[start]?.ordered === true;
+    const content: TiptapNode[] = [];
+    let index = start;
+    while (index < items.length && items[index].depth >= depth) {
+      if (items[index].depth > depth) {
+        // Nested list belongs to the previous item.
+        const nested = build(index, items[index].depth);
+        const parent = content[content.length - 1];
+        if (parent) parent.content = [...(parent.content ?? []), nested.node];
+        index = nested.next;
+        continue;
+      }
+      const item = items[index];
+      content.push({
+        type: task ? 'taskItem' : 'listItem',
+        ...(task ? { attrs: { checked: item.checked === true } } : {}),
+        content: [paragraphNode(item.text)],
+      });
+      index += 1;
+    }
+    return {
+      node: {
+        type: task ? 'taskList' : ordered ? 'orderedList' : 'bulletList',
+        ...(depth === 0 && attrs && Object.keys(attrs).length ? { attrs } : {}),
+        content,
+      },
+      next: index,
+    };
+  };
+  return build(0, items[0].depth).node;
+}
+
 export function typstToTiptap(source: string): { doc: TiptapNode; unsupported: string[] } {
   const unsupported = new Set<string>();
   const blocks: TiptapNode[] = [];
@@ -525,6 +593,29 @@ export function typstToTiptap(source: string): { doc: TiptapNode; unsupported: s
     if (isBlank(line)) {
       i += 1;
       continue;
+    }
+    // Styled list wrapper emitted by the serializer:
+    // #block[ / #set list|enum(…) / - items / ]
+    if (line.trim() === '#block[' && i + 1 < lines.length) {
+      const format = listFormatFromTypstSet(lines[i + 1].trim());
+      if (format) {
+        const listLines: string[] = [];
+        let j = i + 2;
+        while (j < lines.length && lines[j].trim() !== ']') {
+          listLines.push(lines[j]);
+          j += 1;
+        }
+        const attrs: Record<string, unknown> = {};
+        if (format.bulletStyle) attrs.listStyle = format.bulletStyle;
+        if (format.bulletSymbol) attrs.bulletSymbol = format.bulletSymbol;
+        if (format.numberFormat) attrs.listStyle = format.numberFormat;
+        if (format.multilevel) attrs.multilevel = true;
+        if (format.start !== null && format.start !== undefined) attrs.start = format.start;
+        const node = listNodeFromLines(listLines, attrs);
+        if (node) blocks.push(node);
+        i = j + 1;
+        continue;
+      }
     }
     // Preamble / set rules: page setup lives in settings, not content.
     if (/^\s*#(set|show|import|let)\b/.test(line)) {
@@ -604,30 +695,15 @@ export function typstToTiptap(source: string): { doc: TiptapNode; unsupported: s
       i += 1;
       continue;
     }
-    // Lists (flat + one indent level; deeper nesting flattens).
+    // Lists, nested by two-space indent levels.
     if (/^\s*[-+]\s+/.test(line)) {
-      const items: Array<{ text: string; checked: boolean | null; ordered: boolean }> = [];
+      const listLines: string[] = [];
       while (i < lines.length && /^\s*[-+]\s+/.test(lines[i])) {
-        const m = /^\s*([-+])\s+(?:\[([ xX])\]\s+)?(.*)$/.exec(lines[i]);
-        if (m) {
-          items.push({
-            text: m[3],
-            checked: m[2] === undefined ? null : m[2].toLowerCase() === 'x',
-            ordered: m[1] === '+',
-          });
-        }
+        listLines.push(lines[i]);
         i += 1;
       }
-      const task = items.some((item) => item.checked !== null);
-      const ordered = items[0]?.ordered === true;
-      blocks.push({
-        type: task ? 'taskList' : ordered ? 'orderedList' : 'bulletList',
-        content: items.map((item) => ({
-          type: task ? 'taskItem' : 'listItem',
-          ...(task ? { attrs: { checked: item.checked === true } } : {}),
-          content: [paragraphNode(item.text)],
-        })),
-      });
+      const node = listNodeFromLines(listLines);
+      if (node) blocks.push(node);
       continue;
     }
     // Plain paragraph: gather until blank line / block starter.

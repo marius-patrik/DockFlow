@@ -773,3 +773,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   seek jumps, A-B loop, sleep timer, buffering + error-skip, next-track
   preload. Pure `src/lib/music-playback.ts` + smoke (21 checks);
   41 parity boxes checked / 447 open.
+
+- 2026-12-27: Document list formatting slice: bullet glyph library
+  (9 styles) + define-new-bullet symbol picker, numbering formats
+  (1./1)/a)/A./i./I./01.), start-at/restart, legal multilevel
+  (1./1.1/1.1.1) as `listStyle`/`bulletSymbol`/`multilevel` node attrs
+  (`src/lib/document/list-format.ts`, editor extension + toolbar
+  submenus). Typst serializer scopes styled lists in
+  `#block[#set list/enum(…) …]`; parser reads it back and now builds
+  truly nested lists from indent levels (previously flattened).
+  Unit-tested round-trips + real typst compile verified. Parity
+  22→26 checked.
