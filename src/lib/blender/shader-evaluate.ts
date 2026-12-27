@@ -21,13 +21,7 @@ import { normalizeShaderTree, shaderNodeDef } from './shader-nodes';
  * noise), so previews and agents see identical results. */
 
 export type ShaderRayType =
-  | 'camera'
-  | 'shadow'
-  | 'diffuse'
-  | 'glossy'
-  | 'reflection'
-  | 'transmission'
-  | 'singular';
+  'camera' | 'shadow' | 'diffuse' | 'glossy' | 'reflection' | 'transmission' | 'singular';
 
 export interface ShaderSample {
   uv?: Vec2;

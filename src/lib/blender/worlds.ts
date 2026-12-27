@@ -126,7 +126,10 @@ export function createWorld(name = 'World'): BlenderWorld {
   return world;
 }
 
-export function normalizeWorld(value: unknown, document: BlenderSceneDocument): BlenderWorld | null {
+export function normalizeWorld(
+  value: unknown,
+  document: BlenderSceneDocument,
+): BlenderWorld | null {
   const raw = (value ?? {}) as Partial<BlenderWorld>;
   if (typeof raw.id !== 'string' || !raw.id) return null;
   const world: BlenderWorld = {
@@ -138,8 +141,7 @@ export function normalizeWorld(value: unknown, document: BlenderSceneDocument): 
     strength: clampNum(raw.strength, 0, 100000, 1),
     mist: normalizeMist(raw.mist),
   };
-  if (raw.nodeTree)
-    world.nodeTree = normalizeShaderTree(raw.nodeTree, document.nodeGroups ?? []);
+  if (raw.nodeTree) world.nodeTree = normalizeShaderTree(raw.nodeTree, document.nodeGroups ?? []);
   return world;
 }
 
@@ -161,8 +163,7 @@ export function normalizeWorlds(document: BlenderSceneDocument): BlenderWorld[] 
     worlds.push(world);
   }
   document.worlds = worlds;
-  if (!worlds.some((w) => w.id === document.activeWorldId))
-    document.activeWorldId = worlds[0]?.id;
+  if (!worlds.some((w) => w.id === document.activeWorldId)) document.activeWorldId = worlds[0]?.id;
   return worlds;
 }
 
@@ -370,8 +371,7 @@ export function applyWorldOperator(
       const world = requireWorld();
       if (worlds.length <= 1) throw new Error('Cannot delete the last world');
       document.worlds = worlds.filter((w) => w.id !== world.id);
-      if (document.activeWorldId === world.id)
-        document.activeWorldId = document.worlds[0]?.id;
+      if (document.activeWorldId === world.id) document.activeWorldId = document.worlds[0]?.id;
       return { world: activeWorld(document) };
     }
     case 'setActive': {
@@ -404,10 +404,15 @@ export function applyWorldOperator(
       const world = requireWorld();
       if (!options.treeOperator || options.treeOperator === 'reset')
         throw new Error('Tree operator required');
-      applyShaderNodeOperator(world, options.treeOperator, {
-        ...options.treeOptions,
-        defaultTree: defaultWorldTree(world),
-      }, document.nodeGroups ?? []);
+      applyShaderNodeOperator(
+        world,
+        options.treeOperator,
+        {
+          ...options.treeOptions,
+          defaultTree: defaultWorldTree(world),
+        },
+        document.nodeGroups ?? [],
+      );
       world.useNodes = true;
       return { world };
     }
@@ -437,10 +442,15 @@ export function applyLightTreeOperator(
     light.nodeTree = defaultLightTree(light.color);
     light.useNodes = true;
   } else {
-    applyShaderNodeOperator(light, operator, {
-      ...options,
-      defaultTree: defaultLightTree(light.color),
-    }, document.nodeGroups ?? []);
+    applyShaderNodeOperator(
+      light,
+      operator,
+      {
+        ...options,
+        defaultTree: defaultLightTree(light.color),
+      },
+      document.nodeGroups ?? [],
+    );
     light.useNodes = true;
   }
   if (light.nodeTree)

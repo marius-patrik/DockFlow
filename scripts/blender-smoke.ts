@@ -115,6 +115,13 @@ import {
   uvLayoutSvg,
   uvStatistics,
 } from '../src/lib/blender/uv-unwrap';
+import {
+  activeWorld,
+  applyLightTreeOperator,
+  applyWorldOperator,
+  evaluateLight,
+  evaluateWorld,
+} from '../src/lib/blender/worlds';
 import { sceneObjectStatistics } from '../src/server/blender-scene-objects';
 import { refreshTextMesh } from '../src/server/blender-text';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
@@ -1222,6 +1229,37 @@ check(
     smokeAsset.format === 'dockflow-node-group',
 );
 
+// World + light shader nodes (slice 26): background strength,
+// light-path split, light falloff distance.
+const smokeWorld = activeWorld(materialDoc);
+applyWorldOperator(materialDoc, 'update', {
+  worldId: smokeWorld?.id,
+  color: [0.25, 0.5, 0.75],
+  strength: 2,
+  useNodes: false,
+});
+const smokeLight = materialDoc.objects.find((o) => o.kind === 'light');
+if (smokeLight) {
+  applyLightTreeOperator(materialDoc, smokeLight, 'setUseNodes', { useNodes: true });
+  applyLightTreeOperator(materialDoc, smokeLight, 'add', { nodeType: 'lightFalloff' });
+  const falloff = smokeLight.light?.nodeTree?.nodes.find((n) => n.type === 'lightFalloff');
+  const emission = smokeLight.light?.nodeTree?.nodes.find((n) => n.type === 'emission');
+  applyLightTreeOperator(materialDoc, smokeLight, 'link', {
+    link: {
+      fromNode: falloff?.id as string,
+      fromSocket: 'Quadratic',
+      toNode: emission?.id as string,
+      toSocket: 'Strength',
+    },
+  });
+}
+check(
+  'world background + light falloff evaluation',
+  JSON.stringify(evaluateWorld(materialDoc).radiance) === JSON.stringify([0.5, 1, 1.5]) &&
+    smokeLight !== undefined &&
+    Math.abs(evaluateLight(materialDoc, smokeLight, { distance: 10 }).nodeStrength - 1) < 1e-9,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1318,6 +1356,11 @@ for (const expected of [
   'dockflow_blender_nodeGroups',
   'dockflow_blender_nodeGroupExport',
   'dockflow_blender_nodeGroupOperator',
+  'dockflow_blender_worlds',
+  'dockflow_blender_worldEvaluate',
+  'dockflow_blender_worldOperator',
+  'dockflow_blender_lightEvaluate',
+  'dockflow_blender_lightTreeOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

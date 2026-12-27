@@ -29,12 +29,12 @@ import { ModifierConstraintStack } from '@/components/blender/ModifierConstraint
 import { PaintProperties } from '@/components/blender/PaintProperties';
 import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
 import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
-import { WorldLightProperties } from '@/components/blender/WorldLightProperties';
 import { SculptProperties } from '@/components/blender/SculptProperties';
 import { SurfaceProperties } from '@/components/blender/SurfaceProperties';
 import { TextProperties } from '@/components/blender/TextProperties';
 import { UvProperties } from '@/components/blender/UvProperties';
 import { VolumeProperties } from '@/components/blender/VolumeProperties';
+import { WorldLightProperties } from '@/components/blender/WorldLightProperties';
 import { ColorPicker } from '@/components/ColorPicker';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
@@ -1207,9 +1207,7 @@ export function BlenderPanel() {
                     sceneId,
                     objectId: selected.id,
                     operator,
-                    ...(options?.useNodes !== undefined
-                      ? { useNodes: options.useNodes }
-                      : {}),
+                    ...(options?.useNodes !== undefined ? { useNodes: options.useNodes } : {}),
                     ...(options && operator !== 'setUseNodes' && operator !== 'resetTree'
                       ? { treeOptions: options }
                       : {}),

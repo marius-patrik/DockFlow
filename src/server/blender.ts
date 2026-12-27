@@ -78,13 +78,13 @@ import { refreshAllTextMeshes, refreshTextMesh, textProcedures } from './blender
 import { textInput } from './blender-text-input';
 import { uvProcedures } from './blender-uv';
 import { volumeProcedures } from './blender-volume';
-import { worldInput, worldProcedures } from './blender-worlds';
 import {
   pointCloudInput,
   pointCloudPresetInput,
   volumeInput,
   volumePresetInput,
 } from './blender-volume-input';
+import { worldInput, worldProcedures } from './blender-worlds';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /** Blender editor scenes + operators (docs/plans/blender-editor.md).

@@ -346,7 +346,7 @@ export function WorldLightProperties({
                 onWorldOperator('update', { worldId: world.id, color: hexToLinear(color) });
             }}
           />
-          <label className="block text-xs text-muted-foreground">
+          <label htmlFor="world-strength" className="block text-xs text-muted-foreground">
             Strength
             <NumericInput
               id="world-strength"
@@ -370,7 +370,11 @@ export function WorldLightProperties({
           {world.mist.use && (
             <div className="grid grid-cols-3 gap-1">
               {(['start', 'depth', 'height'] as const).map((field) => (
-                <label key={field} className="block text-xs text-muted-foreground">
+                <label
+                  key={field}
+                  htmlFor={`world-mist-${field}`}
+                  className="block text-xs text-muted-foreground"
+                >
                   {field}
                   <NumericInput
                     id={`world-mist-${field}`}
@@ -431,7 +435,7 @@ export function WorldLightProperties({
           )}
         </>
       )}
-      <label className="block text-xs text-muted-foreground">
+      <label htmlFor="world-eval-distance" className="block text-xs text-muted-foreground">
         Evaluation distance (m)
         <NumericInput
           id="world-eval-distance"
@@ -444,17 +448,13 @@ export function WorldLightProperties({
       </label>
       {light?.light && lightEvaluation && (
         <div className="space-y-2 border-t border-border pt-2">
-          <p className="text-xs font-medium text-muted-foreground">
-            Light shader · {light.name}
-          </p>
+          <p className="text-xs font-medium text-muted-foreground">Light shader · {light.name}</p>
           <label className="flex items-center justify-between text-xs text-muted-foreground">
             Use nodes
             <input
               type="checkbox"
               checked={light.light.useNodes === true}
-              onChange={(e) =>
-                onLightTreeOperator('setUseNodes', { useNodes: e.target.checked })
-              }
+              onChange={(e) => onLightTreeOperator('setUseNodes', { useNodes: e.target.checked })}
             />
           </label>
           <p className="text-xs text-muted-foreground">
