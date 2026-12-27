@@ -223,7 +223,11 @@ export function serializeFootprint(def: FootprintDef): string {
   const xy = (head: string, p: [number, number]) =>
     list(atom(head), atom(formatNumber(p[0])), atom(formatNumber(p[1])));
   const stroke = (width: number) =>
-    list(atom('stroke'), list(atom('width'), atom(formatNumber(width))), list(atom('type'), atom('solid')));
+    list(
+      atom('stroke'),
+      list(atom('width'), atom(formatNumber(width))),
+      list(atom('type'), atom('solid')),
+    );
   const graphicNode = (g: FootprintGraphicDef): SList => {
     const layer = list(atom('layer'), str(g.layer));
     if (g.kind === 'fp_text') {
@@ -235,7 +239,11 @@ export function serializeFootprint(def: FootprintDef): string {
         layer,
         list(
           atom('effects'),
-          list(atom('font'), list(atom('size'), atom(1), atom(1)), list(atom('thickness'), atom('0.15'))),
+          list(
+            atom('font'),
+            list(atom('size'), atom(1), atom(1)),
+            list(atom('thickness'), atom('0.15')),
+          ),
         ),
       );
     }
@@ -249,10 +257,24 @@ export function serializeFootprint(def: FootprintDef): string {
       );
     }
     if (g.kind === 'fp_circle') {
-      return list(atom('fp_circle'), xy('center', g.start), xy('end', g.end), stroke(g.width), list(atom('fill'), atom(g.fill ?? 'none')), layer);
+      return list(
+        atom('fp_circle'),
+        xy('center', g.start),
+        xy('end', g.end),
+        stroke(g.width),
+        list(atom('fill'), atom(g.fill ?? 'none')),
+        layer,
+      );
     }
     if (g.kind === 'fp_arc') {
-      return list(atom('fp_arc'), xy('start', g.start), xy('mid', g.mid ?? g.start), xy('end', g.end), stroke(g.width), layer);
+      return list(
+        atom('fp_arc'),
+        xy('start', g.start),
+        xy('mid', g.mid ?? g.start),
+        xy('end', g.end),
+        stroke(g.width),
+        layer,
+      );
     }
     return list(
       atom(g.kind),
@@ -277,7 +299,14 @@ export function serializeFootprint(def: FootprintDef): string {
       ),
       list(atom('size'), atom(formatNumber(pad.width)), atom(formatNumber(pad.height))),
       ...(pad.drillOval
-        ? [list(atom('drill'), atom('oval'), atom(formatNumber(pad.drillOval[0])), atom(formatNumber(pad.drillOval[1])))]
+        ? [
+            list(
+              atom('drill'),
+              atom('oval'),
+              atom(formatNumber(pad.drillOval[0])),
+              atom(formatNumber(pad.drillOval[1])),
+            ),
+          ]
         : pad.drill
           ? [list(atom('drill'), atom(formatNumber(pad.drill)))]
           : []),
@@ -310,7 +339,9 @@ export interface PrettyLibraryResult {
 }
 
 /** Parse a `.pretty` directory given as path/text pairs. */
-export function parsePrettyLibrary(files: Array<{ path: string; text: string }>): PrettyLibraryResult {
+export function parsePrettyLibrary(
+  files: Array<{ path: string; text: string }>,
+): PrettyLibraryResult {
   const footprints: FootprintDef[] = [];
   const errors: PrettyLibraryResult['errors'] = [];
   for (const file of files) {
@@ -318,7 +349,10 @@ export function parsePrettyLibrary(files: Array<{ path: string; text: string }>)
     try {
       footprints.push(parseFootprint(file.text));
     } catch (error) {
-      errors.push({ path: file.path, message: error instanceof Error ? error.message : String(error) });
+      errors.push({
+        path: file.path,
+        message: error instanceof Error ? error.message : String(error),
+      });
     }
   }
   footprints.sort((a, b) => a.name.localeCompare(b.name));
@@ -339,13 +373,32 @@ export function serializePrettyLibrary(
 /* ------------------------------------------------------------------ */
 
 export const DRU_CONSTRAINT_TYPES = [
-  'clearance', 'creepage', 'hole_clearance', 'hole_size', 'edge_clearance',
-  'courtyard_clearance', 'silk_clearance', 'text_height', 'text_thickness',
-  'track_width', 'annular_width', 'via_diameter', 'via_hole', 'diff_pair_gap',
-  'diff_pair_uncoupled', 'length', 'skew', 'physical_clearance',
-  'physical_hole_clearance', 'hole_to_hole', 'min_resolved_spokes',
-  'solder_mask_expansion', 'solder_paste_abs_margin', 'solder_paste_rel_margin',
-  'zone_connection', 'disallow',
+  'clearance',
+  'creepage',
+  'hole_clearance',
+  'hole_size',
+  'edge_clearance',
+  'courtyard_clearance',
+  'silk_clearance',
+  'text_height',
+  'text_thickness',
+  'track_width',
+  'annular_width',
+  'via_diameter',
+  'via_hole',
+  'diff_pair_gap',
+  'diff_pair_uncoupled',
+  'length',
+  'skew',
+  'physical_clearance',
+  'physical_hole_clearance',
+  'hole_to_hole',
+  'min_resolved_spokes',
+  'solder_mask_expansion',
+  'solder_paste_abs_margin',
+  'solder_paste_rel_margin',
+  'zone_connection',
+  'disallow',
 ] as const;
 
 export interface DruConstraint {
@@ -445,7 +498,9 @@ export function validateDesignRules(file: DruFile): DruValidation {
       for (const bound of ['min', 'opt', 'max'] as const) {
         const value = constraint[bound];
         if (value && !DIMENSION.test(value)) {
-          errors.push(`Rule "${rule.name}": ${constraint.type} ${bound} "${value}" is not a dimension`);
+          errors.push(
+            `Rule "${rule.name}": ${constraint.type} ${bound} "${value}" is not a dimension`,
+          );
         }
       }
       const toMm = (value?: string) => {
@@ -453,7 +508,15 @@ export function validateDesignRules(file: DruFile): DruValidation {
         const match = /^(-?[\d.]+)(mm|mil|in|um|nm)?$/.exec(value);
         if (!match) return undefined;
         const n = Number(match[1]);
-        return match[2] === 'mil' ? n * 0.0254 : match[2] === 'in' ? n * 25.4 : match[2] === 'um' ? n / 1000 : match[2] === 'nm' ? n / 1e6 : n;
+        return match[2] === 'mil'
+          ? n * 0.0254
+          : match[2] === 'in'
+            ? n * 25.4
+            : match[2] === 'um'
+              ? n / 1000
+              : match[2] === 'nm'
+                ? n / 1e6
+                : n;
       };
       const min = toMm(constraint.min);
       const max = toMm(constraint.max);
@@ -555,7 +618,13 @@ export function serializeWorksheet(sheet: Worksheet): string {
         list(
           atom('font'),
           ...(item.fontSize
-            ? [list(atom('size'), atom(formatNumber(item.fontSize[0])), atom(formatNumber(item.fontSize[1])))]
+            ? [
+                list(
+                  atom('size'),
+                  atom(formatNumber(item.fontSize[0])),
+                  atom(formatNumber(item.fontSize[1])),
+                ),
+              ]
             : []),
           ...(item.bold ? [list(atom('bold'))] : []),
           ...(item.italic ? [list(atom('italic'))] : []),
@@ -594,7 +663,15 @@ export function defaultWorksheet(): Worksheet {
     preserved: [],
   });
   return {
-    setup: { textsize: 1.5, linewidth: 0.15, textlinewidth: 0.15, left_margin: 10, right_margin: 10, top_margin: 10, bottom_margin: 10 },
+    setup: {
+      textsize: 1.5,
+      linewidth: 0.15,
+      textlinewidth: 0.15,
+      left_margin: 10,
+      right_margin: 10,
+      top_margin: 10,
+      bottom_margin: 10,
+    },
     items: [
       { kind: 'rect', name: '', start: [0, 0], end: [0, 0], comment: 'page border', preserved: [] },
       tb('${TITLE}', 110, 7),

@@ -54,7 +54,9 @@ describe('kicad library files', () => {
   });
 
   test('.pretty directory parse/serialize with per-file errors', () => {
-    const def = parseFootprint('(footprint "LED_0805" (layer "F.Cu") (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu")))');
+    const def = parseFootprint(
+      '(footprint "LED_0805" (layer "F.Cu") (pad "1" smd rect (at 0 0) (size 1 1) (layers "F.Cu")))',
+    );
     const files = serializePrettyLibrary([def]);
     expect(files[0]?.path).toBe('LED_0805.kicad_mod');
     const result = parsePrettyLibrary([
@@ -79,7 +81,9 @@ describe('kicad library files', () => {
     const again = parseDesignRules(serializeDesignRules(file));
     expect(again.rules).toEqual(file.rules);
     expect(validateDesignRules(file).ok).toBe(true);
-    const bad = parseDesignRules('(version 1) (rule "x" (constraint bogus (min 5mm) (max 1mm))) (rule "x" (constraint clearance (min soon)))');
+    const bad = parseDesignRules(
+      '(version 1) (rule "x" (constraint bogus (min 5mm) (max 1mm))) (rule "x" (constraint clearance (min soon)))',
+    );
     const validation = validateDesignRules(bad);
     expect(validation.ok).toBe(false);
     expect(validation.errors.length).toBeGreaterThanOrEqual(3);
@@ -89,14 +93,21 @@ describe('kicad library files', () => {
     const sheet = defaultWorksheet();
     const parsed = parseWorksheet(serializeWorksheet(sheet));
     expect(parsed.setup.textsize).toBe(1.5);
-    expect(parsed.items.filter((i) => i.kind === 'tbtext').map((i) => i.text)).toContain('${TITLE}');
+    expect(parsed.items.filter((i) => i.kind === 'tbtext').map((i) => i.text)).toContain(
+      '${TITLE}',
+    );
     expect(() => parseWorksheet('(kicad_sch)')).toThrow();
   });
 
   test('paper + title block round-trip', () => {
     const block = {
-      paper: 'A3', portrait: true, title: 'PSU', date: '2026-12-27',
-      revision: 'B', company: 'Dockflow', comments: ['first', '', 'third'],
+      paper: 'A3',
+      portrait: true,
+      title: 'PSU',
+      date: '2026-12-27',
+      revision: 'B',
+      company: 'Dockflow',
+      comments: ['first', '', 'third'],
     };
     const parsed = parseTitleBlock(`(kicad_sch ${serializeTitleBlock(block)})`);
     expect(parsed).toEqual(block);

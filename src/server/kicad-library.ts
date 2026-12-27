@@ -85,12 +85,10 @@ export const kicadLibraryRouter = t.router({
         input.footprints.map((fp) => ({ ...fp, preserved: [] }) as FootprintDef),
       ),
     })),
-  parseDesignRules: protectedProcedure
-    .input(z.object({ text }))
-    .mutation(({ input }) => {
-      const file = parseDesignRules(input.text);
-      return { ...file, validation: validateDesignRules(file) };
-    }),
+  parseDesignRules: protectedProcedure.input(z.object({ text })).mutation(({ input }) => {
+    const file = parseDesignRules(input.text);
+    return { ...file, validation: validateDesignRules(file) };
+  }),
   serializeDesignRules: protectedProcedure
     .input(
       z.object({
