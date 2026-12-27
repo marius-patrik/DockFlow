@@ -27,7 +27,9 @@ describe('parseIssueReference', () => {
       repo: 'lib',
       number: 3,
     });
-    expect(parseIssueReference('https://github.com/other/lib/issues/9#issuecomment-1', current)).toEqual({
+    expect(
+      parseIssueReference('https://github.com/other/lib/issues/9#issuecomment-1', current),
+    ).toEqual({
       owner: 'other',
       repo: 'lib',
       number: 9,
@@ -45,9 +47,9 @@ describe('parseIssueReference', () => {
 describe('subIssueProgress', () => {
   test('counts closed and rounds percent', () => {
     expect(subIssueProgress([])).toEqual({ total: 0, closed: 0, percent: 0 });
-    expect(
-      subIssueProgress([{ state: 'open' }, { state: 'closed' }, { state: 'closed' }]),
-    ).toEqual({ total: 3, closed: 2, percent: 67 });
+    expect(subIssueProgress([{ state: 'open' }, { state: 'closed' }, { state: 'closed' }])).toEqual(
+      { total: 3, closed: 2, percent: 67 },
+    );
   });
 });
 

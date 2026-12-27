@@ -169,10 +169,7 @@ interface IssueTypeNode {
 }
 
 /** Issue types are organisation-defined; user repos have none. */
-async function organisationIssueTypes(
-  octokit: Octokit,
-  owner: string,
-): Promise<IssueTypeNode[]> {
+async function organisationIssueTypes(octokit: Octokit, owner: string): Promise<IssueTypeNode[]> {
   try {
     const data = await runGithub(() =>
       octokit.graphql<{
@@ -234,9 +231,7 @@ export const githubIssueRelationsProcedures = {
           repoFullName: node?.repository?.nameWithOwner ?? `${input.owner}/${input.repo}`,
         })),
       linkedPullRequests: normaliseLinkedPullRequests(
-        (issue?.timelineItems?.nodes ?? []) as Parameters<
-          typeof normaliseLinkedPullRequests
-        >[0],
+        (issue?.timelineItems?.nodes ?? []) as Parameters<typeof normaliseLinkedPullRequests>[0],
       ),
     };
   }),
@@ -260,7 +255,10 @@ export const githubIssueRelationsProcedures = {
         }),
       );
       if (sub.pull_request) {
-        throw new TRPCError({ code: 'BAD_REQUEST', message: 'A pull request cannot be a sub-issue' });
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: 'A pull request cannot be a sub-issue',
+        });
       }
       const { data } = await runGithub(() =>
         octokit.rest.issues.addSubIssue({
@@ -416,8 +414,7 @@ export const githubIssueRelationsProcedures = {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const base = { owner: input.owner, repo: input.repo };
       const baseRef =
-        input.baseRef ??
-        (await runGithub(() => octokit.rest.repos.get(base))).data.default_branch;
+        input.baseRef ?? (await runGithub(() => octokit.rest.repos.get(base))).data.default_branch;
       const [{ data: branch }, issueId, repo] = await Promise.all([
         runGithub(() => octokit.rest.repos.getBranch({ ...base, branch: baseRef })),
         issueNodeId(octokit, input.owner, input.repo, input.number),
@@ -498,7 +495,10 @@ export const githubIssueRelationsProcedures = {
       );
       const discussion = created.createDiscussion?.discussion;
       if (!discussion) {
-        throw new TRPCError({ code: 'BAD_GATEWAY', message: 'Discussion creation returned nothing' });
+        throw new TRPCError({
+          code: 'BAD_GATEWAY',
+          message: 'Discussion creation returned nothing',
+        });
       }
       // Cross-link + close; failures here leave a usable discussion,
       // so they surface as warnings instead of failing the conversion.

@@ -21,6 +21,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { IssueRelations } from './issue-relations';
 import { CheckRow, MergeReadiness } from './pr-readiness';
 import {
   CommentCard,
@@ -159,6 +160,13 @@ export function IssueDetail({
             assignees={data.assignees}
             milestoneTitle={data.milestone}
             locked={data.locked}
+          />
+          <IssueRelations
+            owner={owner}
+            repo={repo}
+            number={number}
+            title={data.title}
+            navigate={navigate}
           />
           <CommentCard author={data.author} createdAt={data.createdAt} body={data.body} />
           {data.comments.map((item) => (
