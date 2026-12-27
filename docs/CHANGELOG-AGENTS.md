@@ -2910,3 +2910,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   (287 kicad tools), Routing sidebar section driving canvas
   route/via tools; unit tests 22/22, `scripts/kicad-smoke.ts`
   all ok. Parity 260 checked / 271 open.
+- 2026-12-27: VS Code slice 9 keybindings.json — `src/lib/keybindings-json/`
+  engine (JSONC, schema, key normalisation, removal form, when
+  validation, apply/export round-trip, unit tests 11/11) + Settings →
+  Keybindings JSON view. Parity 148 checked / 503 open.

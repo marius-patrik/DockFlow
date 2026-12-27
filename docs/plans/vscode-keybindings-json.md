@@ -68,3 +68,8 @@ Unit tests: JSONC comments/trailing commas, key normalisation both
 ways incl. chords, removal form, when validation, unknown/args/
 duplicate warnings, apply-over-stack, export->parse->apply round-trip.
 Parity §16 keybindings.json box flips when the editor ships.
+
+## Status
+
+- 2026-12-27: shipped — engine + Settings JSON view, unit tests 11/11,
+  parity §16 keybindings.json box flipped (147 -> 148 checked / 503 open).

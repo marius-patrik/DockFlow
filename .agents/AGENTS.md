@@ -78,7 +78,7 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
 - Panels/apps are content-focused: **no secondary headers/toolbars inside
   panels**. Tools live in the titlebar via hook/contribution systems:
   toolbar registry (`src/lib/toolbar.ts`), context-menu contributions,
-  keybinding registry (`src/lib/keybindings.ts`, rebindable, when-clauses over context keys), custom tooltips
+  keybinding registry (`src/lib/keybindings.ts`, rebindable, when-clauses over context keys, VS Code-format keybindings.json editor `src/lib/keybindings-json/`), custom tooltips
   (`src/components/Tip.tsx`, never native `title=`), omnibar contributions
   (`useOmnibarContribution`).
 - **One global toolbar for every tab** (Patrik 2026-12-27, ADR-0026,

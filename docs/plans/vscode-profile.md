@@ -422,3 +422,14 @@ Nothing installed by this plan; picks needed before slices 3/11.
   slice 9: long-tail settings keys + keybindings.json schema/editor.
   Remaining slices: 3 (Codicon/Seti dependency pick), 10 remainder
   (debug/testing/extensions), 11.
+- 2026-12-27: slice 9 continued (keybindings.json schema/editor,
+  contract `docs/plans/vscode-keybindings-json.md`) — general
+  `src/lib/keybindings-json/` engine (JSONC parse, JSON Schema,
+  VS Code key normalisation both ways incl. chords/oem/numpad,
+  `-command` removal, when validation, unknown/args/duplicate
+  warnings, apply-over-stack, export round-trip) + Settings →
+  Keybindings JSON view (live validation, apply/format/download/
+  import/copy-schema). Parity 147 -> 148 checked / 503 open.
+  Remaining slice 9: long-tail settings keys. Remaining slices:
+  3 (Codicon/Seti dependency pick), 10 remainder
+  (debug/testing/extensions), 11.
