@@ -561,7 +561,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   delegates); adopted in the database-connection and SSH-host port
   fields (only valid clamped ports commit) and the Document Insert
   Table columns/rows/width fields (clearing no longer writes 0) —
-  unit tests 4/4. Remaining: the long tail of panel numeric fields.)
+  unit tests 4/4. Phase 35, docs/plans/ux-phase35.md: adoption
+  wave 2 — Document Shapes bar (width/height/rotation/outline/
+  margin, bounds matching the shape normaliser), Document SmartArt
+  bar (width/height) and Keychain OTP digits/period/counter now
+  render the shared control; clearing a size no longer commits 0
+  and clearing OTP digits no longer commits the fallback 6 —
+  adoption pins extended. Remaining: the long tail of panel
+  numeric fields (canvas-editor inspectors).)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

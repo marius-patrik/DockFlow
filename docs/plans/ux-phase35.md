@@ -29,7 +29,7 @@ change handler.
   0–12 pt, margin 0–2 cm; rotation 0–359 step 5 (the normaliser
   wraps, the field clamps to the same circle).
 - **Document SmartArt bar**: same helper swap; width 4–40 cm and
-  height 3–40 cm, matching `normalizeDocumentSmartArt`.
+  height 3–40 cm, matching `normalizeSmartArt`.
 - **Keychain OTP editor**: digits (4–10), period (5–300 s, unit
   `s`) and counter (≥0) render `NumericInput` with a visible
   label, replacing the `EditField type="number"` fields; the

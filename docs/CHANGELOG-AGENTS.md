@@ -3120,3 +3120,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   move), git.decorationsEnabled; all general theme-managed keys,
   VS Code profile data, pure engines unit-tested. Parity
   148 -> 155 checked / 496 open.
+- 2026-12-27: UX phase 35 numeric-input adoption wave 2
+  (docs/plans/ux-phase35.md): Document Shapes/SmartArt bars and
+  Keychain OTP digits/period/counter render the shared
+  NumericInput with normaliser-matching bounds; no raw
+  type=number left in those files; adoption pins extended.
