@@ -456,6 +456,12 @@ export interface CharacterAttrs {
   position: 'normal' | 'superscript' | 'subscript';
   underline: boolean;
   strikethrough: boolean;
+  /** Named style within the family (Regular/Bold/…), searchable in panel. */
+  fontStyle?: string | undefined;
+  underlineColor?: string | undefined;
+  underlineOffset?: number | undefined; // points below baseline
+  strikethroughColor?: string | undefined;
+  strikethroughOffset?: number | undefined; // points above baseline
   kerning: 'metrics' | 'optical' | 'manual';
   /** OpenType feature tags forced on/off, e.g. { liga: true, frac: true }. */
   features: Record<string, boolean>;
@@ -483,6 +489,81 @@ export interface ParagraphAttrs {
   list: 'none' | 'bullet' | 'number';
   /** Optical margin alignment (Roman hanging punctuation). */
   hangingPunctuation: boolean;
+  /** Adobe Paragraph Composer (optimum-fit) vs Single-line (greedy). */
+  composer?: 'paragraph' | 'single-line' | undefined;
+  hyphenation?: HyphenationOptions | undefined;
+  justification?: JustificationOptions | undefined;
+  keep?: KeepOptions | undefined;
+  tabs?: TabStop[] | undefined;
+}
+export interface HyphenationOptions {
+  wordsLongerThan: number;
+  afterFirst: number;
+  beforeLast: number;
+  hyphenLimit: number; // max consecutive hyphenated lines, 0 = no limit
+  hyphenationZone: number; // points
+  /** 0 = better spacing … 1 = fewer hyphens. */
+  slider: number;
+  hyphenateCapitalised: boolean;
+}
+export interface JustificationOptions {
+  wordSpacingMin: number; // percent
+  wordSpacingDesired: number;
+  wordSpacingMax: number;
+  letterSpacingMin: number; // percent of em ×100
+  letterSpacingDesired: number;
+  letterSpacingMax: number;
+  glyphScalingMin: number; // percent
+  glyphScalingDesired: number;
+  glyphScalingMax: number;
+  autoLeadingPercent: number;
+  singleWordJustify: 'left' | 'center' | 'right' | 'justify-all';
+}
+export interface KeepOptions {
+  keepWithNext: number; // lines
+  keepLinesTogether: boolean;
+  widowControl: number; // min lines at top of next frame
+  orphanControl: number; // min lines at bottom of frame
+}
+export interface TabStop {
+  position: number; // points from left indent
+  align: 'left' | 'center' | 'right' | 'decimal';
+  leader?: string | undefined;
+  repeat?: boolean | undefined;
+}
+/** Type Area Options dialog state (parity §10). */
+export interface TypeAreaOptions {
+  rows: number;
+  columns: number;
+  rowGutter: number;
+  columnGutter: number;
+  insetSpacing: number;
+  firstBaseline: 'ascent' | 'cap-height' | 'leading' | 'x-height' | 'em-box' | 'fixed';
+  firstBaselineMin: number;
+  autoSize: 'none' | 'height' | 'width' | 'both';
+  flow: 'rows-first' | 'columns-first';
+}
+/** Text wrap around an object (parity §10). */
+export interface TextWrapOptions {
+  /** Node id of the wrap object; absent = wrap around own frame exclusions. */
+  aroundNodeId?: string | undefined;
+  offset: number; // points
+  invert: boolean;
+}
+/** Touch Type per-character transform (parity §10). */
+export interface TouchTypeChar {
+  index: number;
+  dx: number;
+  dy: number;
+  scaleX: number; // percent
+  scaleY: number;
+  rotation: number; // degrees
+}
+/** Story panel options (parity §10). */
+export interface StoryOptions {
+  opticalAlignment: boolean;
+  textDirection: 'ltr' | 'rtl';
+  storyDirection: 'horizontal' | 'vertical';
 }
 export interface CharacterStyle {
   id: string;
@@ -699,6 +780,16 @@ export type VectorNode =
       threadNextId?: string | undefined;
       /** Text that did not fit the area (threading source / overset marker). */
       overflowText?: string | undefined;
+      /** Area type inside a closed path: host geometry snapshot (canvas coords). */
+      areaPathSubpaths?: Subpath[] | undefined;
+      typeArea?: TypeAreaOptions | undefined;
+      wrap?: TextWrapOptions | undefined;
+      touchType?: TouchTypeChar[] | undefined;
+      story?: StoryOptions | undefined;
+      /** Path-type spacing (points between glyphs) + bracket offsets. */
+      pathSpacing?: number | undefined;
+      pathStartBracket?: number | undefined;
+      pathEndBracket?: number | undefined;
       /** Server-shaped glyph outlines (HarfBuzz), in em units scaled by fontSize. */
       glyphSubpaths?: Subpath[] | undefined;
       appearance: Appearance;
