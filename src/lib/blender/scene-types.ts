@@ -4,7 +4,7 @@
 export type Vec3 = [number, number, number];
 
 export type PrimitiveKind = 'cube' | 'sphere' | 'cylinder' | 'cone' | 'plane' | 'torus';
-export type BlenderObjectKind = 'primitive' | 'mesh' | 'camera' | 'light' | 'empty';
+export type BlenderObjectKind = 'primitive' | 'mesh' | 'curve' | 'camera' | 'light' | 'empty';
 
 export interface BlenderTransform {
   position: Vec3;
@@ -20,6 +20,50 @@ export interface BlenderMesh {
   vertices: Vec3[];
   faces: number[][];
   shadeSmooth?: boolean;
+}
+
+
+/** Curve data (slice 7): splines evaluated server-side by
+ * evaluate-curve.ts into a tube (bevel depth), an extruded filled
+ * profile (extrude depth on a cyclic spline), or a viewport line. */
+export type CurveHandleType = 'free' | 'aligned' | 'vector' | 'auto';
+export type CurveSplineType = 'bezier' | 'nurbs' | 'poly';
+
+export interface BlenderCurvePoint {
+  co: Vec3;
+  handleLeft?: Vec3;
+  handleRight?: Vec3;
+  handleType: CurveHandleType;
+  /** Bevel radius multiplier at this point (Alt+S in Blender). */
+  radius: number;
+  /** Twist of the bevel profile at this point, radians (Ctrl+T). */
+  tilt: number;
+  /** NURBS weight. */
+  weight: number;
+}
+
+export interface BlenderSpline {
+  type: CurveSplineType;
+  cyclic: boolean;
+  /** NURBS order (degree + 1), 2..6. */
+  order: number;
+  /** NURBS endpoint interpolation (clamped knots). */
+  useEndpoint: boolean;
+  points: BlenderCurvePoint[];
+}
+
+export interface BlenderCurve {
+  splines: BlenderSpline[];
+  /** Samples per segment when evaluating. */
+  resolutionU: number;
+  /** Tube radius; 0 = no bevel. */
+  bevelDepth: number;
+  /** Bevel profile resolution; ring segments = 4 * (bevelResolution + 1). */
+  bevelResolution: number;
+  /** Extrusion depth for cyclic filled splines (along local Y). */
+  extrudeDepth: number;
+  fillCaps: boolean;
+  twistMethod: 'minimum' | 'zUp';
 }
 
 /** Modifier stack entry (slice 3): non-destructive, evaluated in order
@@ -112,6 +156,7 @@ export interface BlenderObject {
   primitive?: PrimitiveKind;
   /** Editable mesh; materialised from the primitive on first edit. */
   mesh?: BlenderMesh;
+  curve?: BlenderCurve;
   /** Imported glTF asset id for kind 'mesh'. */
   assetId?: string;
   parentId?: string | null;
