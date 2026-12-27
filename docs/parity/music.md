@@ -291,7 +291,7 @@
 - [x] Playlists section in sidebar
 - [x] Recently added
 - [x] Recently played
-- [ ] Most played / top tracks (period selectable)
+- [x] Most played / top tracks (period selectable)
 - [x] Favourites/liked songs
 - [ ] Downloaded/offline section
 - [ ] Local files section distinct from remote sources
@@ -434,20 +434,20 @@
 
 ## Recommendations & stats
 
-- [ ] Listening history (full, searchable, exportable)
-- [ ] Play counts, skip counts, completion rate per track
+- [x] Listening history (full, searchable, exportable)
+- [ ] Play counts, skip counts, completion rate per track (slice 7: play counts + top tracks by period; skip/completion need playback-outcome recording)
 - [ ] Last.fm scrobbling
 - [ ] ListenBrainz submission
-- [ ] Stats dashboard (top artists/albums/tracks/genres, by period)
-- [ ] Listening clock / heatmap (hour, weekday)
-- [ ] Year-in-review (Wrapped equivalent, shareable cards)
-- [ ] Streaks and milestones
-- [ ] Taste profile (genre/artist affinity, audio-feature averages)
+- [x] Stats dashboard (top artists/albums/tracks/genres, by period)
+- [x] Listening clock / heatmap (hour, weekday)
+- [ ] Year-in-review (Wrapped equivalent, shareable cards) (slice 7: last-year period dashboard + milestones; shareable cards pending)
+- [x] Streaks and milestones
+- [x] Taste profile (genre/artist affinity, audio-feature averages)
 - [ ] Recommendation engine from local history + ListenBrainz similar users
 - [ ] Because-you-listened rows with explanations
 - [ ] Skip-feedback learning (dislike/hide artist/track)
-- [ ] Private listening mode (no history/scrobble)
-- [ ] Delete history range / reset stats
+- [x] Private listening mode (no history/scrobble)
+- [x] Delete history range / reset stats
 
 ## Social & sharing
 
@@ -603,4 +603,4 @@
 - [ ] Upload type/size validation and malware-safe handling (no exec)
 - [ ] Rate limits on remote source APIs with caching
 - [ ] Explicit-content labelling from metadata
-- [ ] Data export (history, playlists, favourites) and account deletion cascade
+- [ ] Data export (history, playlists, favourites) and account deletion cascade (slice 7: history CSV/JSON export; library/playlist export earlier; favourites + deletion cascade pending)
