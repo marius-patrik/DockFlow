@@ -6,6 +6,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { WebGPURenderer } from 'three/webgpu';
 import { evaluateTransform } from '@/lib/blender/evaluate-constraints';
 import { evaluateCurveMesh, sampleSpline } from '@/lib/blender/evaluate-curve';
+import {
+  evaluateMetaballFamilyMesh,
+  metaballBounds,
+  metaballFamily,
+} from '@/lib/blender/evaluate-metaball';
 import { evaluateModifiers } from '@/lib/blender/evaluate-modifiers';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
@@ -53,10 +58,17 @@ export function displayMesh(object: BlenderObject): BlenderMesh | null {
 
 /** Object-mode display: modifier stack evaluated (client echo of the
  * server evaluation); edit mode keeps the base cage. */
-export function evaluatedMesh(object: BlenderObject): BlenderMesh | null {
+export function evaluatedMesh(
+  object: BlenderObject,
+  document?: BlenderSceneDocument,
+): BlenderMesh | null {
   const base =
     displayMesh(object) ??
-    (object.kind === 'curve' && object.curve ? evaluateCurveMesh(object.curve) : null);
+    (object.kind === 'curve' && object.curve
+      ? evaluateCurveMesh(object.curve)
+      : object.kind === 'metaball' && document && object.metaball?.display !== 'bounds'
+        ? evaluateMetaballFamilyMesh(document, object)
+        : null);
   if (!base) return null;
   return (object.modifiers?.length ?? 0) > 0 ? evaluateModifiers(base, object.modifiers) : base;
 }
@@ -211,8 +223,16 @@ export function BlenderViewport(props: Props) {
         node.scale.set(...evaluated.scale);
         // Rebuild children when kind/asset/colour changes.
         const meshData =
-          editing && object.id === selected ? displayMesh(object) : evaluatedMesh(object);
-        const signature = `${editing}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
+          editing && object.id === selected ? displayMesh(object) : evaluatedMesh(object, doc);
+        const familySignature =
+          object.kind === 'metaball'
+            ? JSON.stringify(
+                doc.objects
+                  .filter((candidate) => candidate.kind === 'metaball')
+                  .map((candidate) => [candidate.name, candidate.transform, candidate.metaball]),
+              )
+            : '';
+        const signature = `${editing}:${familySignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;
@@ -233,6 +253,7 @@ export function BlenderViewport(props: Props) {
                     ? new Three.Color(palette.selection).multiplyScalar(0.25)
                     : new Three.Color(0x000000),
                 side: Three.DoubleSide,
+                wireframe: object.kind === 'metaball' && object.metaball?.display === 'wire',
               }),
             );
             mesh.userData.blenderId = object.id;
@@ -289,6 +310,46 @@ export function BlenderViewport(props: Props) {
                   new Three.PointsMaterial({ color: palette.foreground, size: 0.06 }),
                 ),
               );
+            }
+          } else if (object.kind === 'metaball' && object.metaball) {
+            // Basis in bounds display, or a non-basis family member:
+            // element influence wire spheres (+ family bounds box).
+            const family = metaballFamily(doc, object);
+            if (family?.basis.id === object.id && object.metaball.display === 'bounds') {
+              const bounds = metaballBounds(family.elements);
+              const size: Vec3 = [
+                bounds.max[0] - bounds.min[0],
+                bounds.max[1] - bounds.min[1],
+                bounds.max[2] - bounds.min[2],
+              ];
+              const box = new Three.LineSegments(
+                new Three.EdgesGeometry(new Three.BoxGeometry(...size)),
+                new Three.LineBasicMaterial({
+                  color: object.id === selected ? palette.selection : object.color,
+                }),
+              );
+              box.position.set(
+                (bounds.min[0] + bounds.max[0]) / 2,
+                (bounds.min[1] + bounds.max[1]) / 2,
+                (bounds.min[2] + bounds.max[2]) / 2,
+              );
+              box.userData.blenderId = object.id;
+              node.add(box);
+            }
+            for (const element of object.metaball.elements) {
+              const helper = new Three.LineSegments(
+                new Three.EdgesGeometry(new Three.SphereGeometry(element.radius, 12, 8)),
+                new Three.LineBasicMaterial({
+                  color: element.negative
+                    ? palette.cameraHelper
+                    : object.id === selected
+                      ? palette.selection
+                      : object.color,
+                }),
+              );
+              helper.position.set(...element.co);
+              helper.userData.blenderId = object.id;
+              node.add(helper);
             }
           } else if (object.kind === 'light') {
             const light = new Three.PointLight(object.color, 30);

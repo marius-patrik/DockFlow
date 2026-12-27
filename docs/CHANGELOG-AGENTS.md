@@ -1526,3 +1526,24 @@ Older entries: `docs/maintenance-log-archive.md`.
   analysis fields + 2 templates, per-account queue with
   pause/resume/cancel, Analysis view; `music.analyze*` auto-MCP.
   8 parity boxes flipped (97 checked / 391 open), smoke-verified.
+
+- 2026-12-27: 3D slice 8 metaball objects (plan §5, parity §5
+  partials): `BlenderMetaball` model (ball/capsule/plane/ellipsoid/
+  cube elements, radius/stiffness/size/rotation/negative), pure
+  implicit-field evaluation in `evaluate-metaball.ts` (compact
+  polynomial kernel, marching tetrahedra with welded vertices and
+  field-gradient winding, grid point cap), name-prefix family
+  sharing (basis owns threshold/resolution/display and the surface;
+  member centres carried through world space), element operators
+  (add/delete/duplicate/retype/move), server
+  `blender.updateMetaball/metaballOperator/metaballStatistics`
+  (auto-MCP; scene-store helpers extracted from the router),
+  convert-to-mesh + modifier/evaluated/statistics family-aware, glTF
+  export of the basis at render resolution, viewport mesh/wire/
+  bounds + non-basis element helpers, MetaballProperties sidebar,
+  Add-metaball menu. Verified: unit 9/9 (analytic isosurface volume
+  0.445 vs 0.448, manifold blend/carve/all element types, family
+  sharing, operator guards), blender-smoke all ok incl. MCP
+  projection of the three new tools. Remaining §5: text/surfaces/
+  lattice/empties, bevel profile/taper objects, pen/draw tools,
+  modal radius/tilt, mesh→curve, metaball edit-mode dragging.
