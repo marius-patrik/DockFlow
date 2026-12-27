@@ -51,6 +51,7 @@ import { videoMoreProcedures } from './video-more';
 import { handleNetworkRequest, videoNetworkProcedures } from './video-network';
 import { videoOpenProcedures } from './video-open';
 import { videoPlaylistProcedures } from './video-playlist';
+import { videoPreferenceProcedures } from './video-preferences';
 import { videoStreamingProcedures } from './video-streaming';
 import { videoSubtitleProcedures } from './video-subtitles';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
@@ -679,6 +680,7 @@ export async function snapshotFrame(
   session: VideoSession,
   positionSec: number,
   displayOverride?: DisplayState,
+  format: 'jpeg' | 'png' = 'jpeg',
 ): Promise<string> {
   const dir = path.join(CACHE_DIR, session.cacheKey, 'snapshots');
   await mkdir(dir, { recursive: true });
@@ -687,7 +689,7 @@ export async function snapshotFrame(
     .update(JSON.stringify({ display, effects: session.options.effects }))
     .digest('hex')
     .slice(0, 8);
-  const name = `snap-${Math.round(positionSec * 1000)}-${stateHash}.jpg`;
+  const name = `snap-${Math.round(positionSec * 1000)}-${stateHash}.${format === 'png' ? 'png' : 'jpg'}`;
   const file = path.join(dir, name);
   if (!(await Bun.file(file).exists())) {
     const built = videoFilterGraph(
@@ -713,8 +715,7 @@ export async function snapshotFrame(
         '-frames:v',
         '1',
         ...filterArgs,
-        '-q:v',
-        '2',
+        ...(format === 'png' ? [] : ['-q:v', '2']),
         file,
       ],
       60_000,
@@ -1034,6 +1035,7 @@ export const videoRouter = t.router({
   ...videoMoreProcedures,
   ...videoOpenProcedures,
   ...videoPlaylistProcedures,
+  ...videoPreferenceProcedures,
   ...videoSubtitleProcedures,
   ...videoStreamingProcedures,
   capabilities: protectedProcedure.query(async () => {
@@ -1119,6 +1121,7 @@ export const videoRouter = t.router({
           .min(0)
           .max(7 * 24 * 3600),
         display: displayInput.optional(),
+        format: z.enum(['jpeg', 'png']).default('jpeg'),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -1129,6 +1132,7 @@ export const videoRouter = t.router({
         session,
         input.positionSec,
         input.display as DisplayState | undefined,
+        input.format,
       );
       return { url: `/api/video/snapshot/${session.id}/${name}`, positionSec: input.positionSec };
     }),
@@ -1238,14 +1242,17 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
 
   if (kind === 'snapshot' || kind === 'storyboard') {
     const name = parts[4] ?? '';
-    if (!/^(snap-\d+(-[0-9a-f]{8})?\.jpg|sb\d{3}\.jpg)$/.test(name))
+    if (!/^(snap-\d+(-[0-9a-f]{8})?\.(jpg|png)|sb\d{3}\.jpg)$/.test(name))
       return Response.json({ error: 'bad image name' }, { status: 400 });
     const file = Bun.file(
       path.join(CACHE_DIR, video.cacheKey, kind === 'snapshot' ? 'snapshots' : 'storyboard', name),
     );
     if (!(await file.exists())) return Response.json({ error: 'image not ready' }, { status: 404 });
     return new Response(file, {
-      headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=3600' },
+      headers: {
+        'content-type': name.endsWith('.png') ? 'image/png' : 'image/jpeg',
+        'cache-control': 'private, max-age=3600',
+      },
     });
   }
 
