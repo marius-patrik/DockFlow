@@ -5,6 +5,7 @@ import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
 import {
   SCULPT_BRUSHES,
   SCULPT_FILTERS,
+  SCULPT_STROKE_METHODS,
   type SculptBrush,
   type SculptFaceSetOperator,
   type SculptFilterType,
@@ -181,7 +182,45 @@ export function SculptProperties({
           step="0.05"
           onChange={(clothDamping) => set({ clothDamping })}
         />
+        <NumberField
+          label="Jitter"
+          value={brush.jitter ?? 0}
+          step="0.05"
+          onChange={(jitter) => set({ jitter })}
+        />
+        <NumberField
+          label="Lazy mouse"
+          value={brush.lazyRadius ?? 0}
+          step="0.05"
+          onChange={(lazyRadius) => set({ lazyRadius })}
+        />
+        <NumberField
+          label="Hardness"
+          value={brush.hardness ?? 0}
+          step="0.05"
+          onChange={(hardness) => set({ hardness })}
+        />
+        <NumberField
+          label="Detail size"
+          value={brush.detailSize ?? 0.05}
+          step="0.01"
+          onChange={(detailSize) => set({ detailSize })}
+        />
       </div>
+      <label className="block text-xs text-muted-foreground">
+        Stroke method
+        <select
+          className={selectClass}
+          value={brush.strokeMethod ?? 'space'}
+          onChange={(e) => set({ strokeMethod: e.target.value as SculptBrush['strokeMethod'] })}
+        >
+          {SCULPT_STROKE_METHODS.map((method) => (
+            <option key={method} value={method}>
+              {brushLabel(method)}
+            </option>
+          ))}
+        </select>
+      </label>
       <label className="block text-xs text-muted-foreground">
         Pose mode
         <select
@@ -220,6 +259,24 @@ export function SculptProperties({
           />
           Invert
         </label>
+        {(['X', 'Y', 'Z'] as const).map((axis, i) => (
+          <label key={axis} className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              checked={brush.symmetryLock?.[i] ?? false}
+              onChange={(e) => {
+                const symmetryLock = [...(brush.symmetryLock ?? [false, false, false])] as [
+                  boolean,
+                  boolean,
+                  boolean,
+                ];
+                symmetryLock[i] = e.target.checked;
+                set({ symmetryLock });
+              }}
+            />
+            Lock {axis}
+          </label>
+        ))}
         {(['X', 'Y', 'Z'] as const).map((axis, i) => (
           <label key={axis} className="flex items-center gap-1">
             <input
@@ -276,6 +333,7 @@ export function SculptProperties({
             ['byFaceSet', 'Mask face set'],
             ['byColor', 'Mask colour'],
             ['sliceByMask', 'Slice by mask'],
+            ['box', 'Mask box (top)'],
           ] as Array<[SculptMaskByOperator, string]>
         ).map(([operator, label]) => (
           <Button key={operator} size="sm" variant="outline" onClick={() => onMaskBy(operator)}>
@@ -288,6 +346,7 @@ export function SculptProperties({
         {(
           [
             ['hideFaceSet', 'Hide face set'],
+            ['hideOtherFaceSets', 'Hide others'],
             ['invertHidden', 'Invert hidden'],
             ['showAll', 'Show all'],
           ] as Array<[SculptHideOperator, string]>
@@ -313,6 +372,8 @@ export function SculptProperties({
         {(
           [
             ['byNormals', 'By normals'],
+            ['bySharpEdges', 'By sharp edges'],
+            ['boundarySmooth', 'Smooth boundary'],
             ['randomColors', 'Random'],
             ['expand', 'Expand'],
             ['shrink', 'Shrink'],

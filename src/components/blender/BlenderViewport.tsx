@@ -58,6 +58,9 @@ interface Props {
    * Blender weight colour ramp for this vertex group. */
   paintWeightGroup?: string | null;
   onSculptStroke?: (points: SculptDab[]) => void;
+  /** Alt-drag in sculpt mode (slice 18): lasso polygon in object
+   * space + view normal, for lasso mask/hide. */
+  onSculptLasso?: (polygon: Vec3[], normal: Vec3) => void;
   onTransform: (id: string, transform: BlenderObject['transform']) => void;
   onRendererKind: (kind: 'webgpu' | 'webgl') => void;
 }
@@ -760,6 +763,7 @@ export function BlenderViewport(props: Props) {
     brushRing.renderOrder = 4;
     scene.add(brushRing);
     let sculptPoints: SculptDab[] | null = null;
+    let lassoPoints: SculptDab[] | null = null;
     const sculptHit = (event: PointerEvent) => {
       const state = stateRef.current;
       if (!state.sculptActive || !state.selectedId) return null;
@@ -785,6 +789,7 @@ export function BlenderViewport(props: Props) {
           co: [local.x, local.y, local.z] as Vec3,
           normal: [localNormal.x, localNormal.y, localNormal.z] as Vec3,
           pressure: event.pressure > 0 ? event.pressure : 1,
+          time: performance.now(),
         },
         worldPoint: hit.point,
         worldNormal,
@@ -806,6 +811,18 @@ export function BlenderViewport(props: Props) {
       } else {
         brushRing.visible = false;
       }
+      if (lassoPoints && hit) {
+        const last = lassoPoints[lassoPoints.length - 1] as SculptDab;
+        if (
+          Math.hypot(
+            hit.dab.co[0] - last.co[0],
+            hit.dab.co[1] - last.co[1],
+            hit.dab.co[2] - last.co[2],
+          ) > 0.01
+        ) {
+          lassoPoints.push(hit.dab);
+        }
+      }
       if (sculptPoints && hit) {
         const last = sculptPoints[sculptPoints.length - 1] as SculptDab;
         const delta: Vec3 = [
@@ -819,6 +836,19 @@ export function BlenderViewport(props: Props) {
       }
     };
     const onSculptUp = () => {
+      if (lassoPoints) {
+        const points = lassoPoints;
+        lassoPoints = null;
+        if (orbit) orbit.enabled = true;
+        if (points.length >= 3) {
+          const normal = points[0]?.normal ?? [0, 0, 1];
+          stateRef.current.onSculptLasso?.(
+            points.map((point) => point.co),
+            normal as Vec3,
+          );
+        }
+        return;
+      }
       if (!sculptPoints) return;
       const points = sculptPoints;
       sculptPoints = null;
@@ -833,7 +863,11 @@ export function BlenderViewport(props: Props) {
       const state = stateRef.current;
       if (state.sculptActive) {
         const hit = sculptHit(event);
-        if (hit) {
+        if (hit && event.altKey) {
+          lassoPoints = [hit.dab];
+          if (orbit) orbit.enabled = false;
+          host.setPointerCapture(event.pointerId);
+        } else if (hit) {
           sculptPoints = [hit.dab];
           if (orbit) orbit.enabled = false;
           host.setPointerCapture(event.pointerId);
