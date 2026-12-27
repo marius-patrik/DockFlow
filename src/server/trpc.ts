@@ -20,6 +20,7 @@ import { filesRouter } from './files';
 import { gitRouter } from './git';
 import { githubProcedures } from './github';
 import { githubActionsProcedures } from './github-actions';
+import { githubSocialProcedures } from './github-social';
 import { githubAuthRouter } from './github-auth';
 import { hostsRouter } from './hosts';
 import { illustratorRouter } from './illustrator';
@@ -131,6 +132,7 @@ export const appRouter = t.router({
     }),
     ...githubProcedures,
     ...githubActionsProcedures,
+    ...githubSocialProcedures,
     googleDriveFiles: protectedProcedure.query(async ({ ctx }) => {
       const accessToken = await providerAccessToken(ctx.headers, 'google');
       const data = await providerFetch<{
