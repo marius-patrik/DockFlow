@@ -124,8 +124,10 @@ export interface ResolvedLayout {
 }
 
 export function resolveLayout(
-  setup: Omit<PageSetup, 'paper'> & { paper?: PageSetup['paper'] | undefined },
-  paperCm: { widthCm: number; heightCm: number } = CONTRACT_PAPER_CM[setup.paper ?? 'a4'],
+  setup: Omit<PageSetup, 'paper'> & { paper?: string | undefined },
+  paperCm: { widthCm: number; heightCm: number } = CONTRACT_PAPER_CM[
+    (setup.paper as PageSetup['paper'] | undefined) ?? 'a4'
+  ] ?? CONTRACT_PAPER_CM.a4,
   marginsCm: { leftCm: number; rightCm: number } = {
     leftCm: setup.marginCm,
     rightCm: setup.marginCm,
@@ -192,7 +194,7 @@ function cm(value: number): string {
  * `gutterMarginAdjust`.
  */
 export function layoutTypst(
-  setup: Omit<PageSetup, 'paper'> & { paper?: PageSetup['paper'] | undefined },
+  setup: Omit<PageSetup, 'paper'> & { paper?: string | undefined },
   paperCm?: { widthCm: number; heightCm: number },
 ) {
   const layout = resolveLayout(setup, paperCm);

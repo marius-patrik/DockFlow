@@ -217,7 +217,9 @@ export const schematicInput: z.ZodType<SchematicInput> = schematicBase.extend({
     .default({}),
 }) as z.ZodType<SchematicInput>;
 
-function isSchematicGraphic(value: unknown): value is SchematicGraphic {
+type GraphicInput = SchematicInput['graphics'][number];
+
+function isSchematicGraphic(value: GraphicInput): value is GraphicInput & SchematicGraphic {
   if (!value || typeof value !== 'object') return false;
   const graphic = value as Record<string, unknown>;
   if (typeof graphic.uuid !== 'string') return false;

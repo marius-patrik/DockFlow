@@ -1307,7 +1307,7 @@ check(
   'star live geometry',
   star13 !== null &&
     star13.kind === 'shape' &&
-    shapes13.shapeSvgElement(star13).includes('<polygon'),
+    (shapes13.shapeSvgElement(star13)?.includes('<polygon') ?? false),
 );
 check(
   'drag centre + tilde',

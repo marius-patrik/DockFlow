@@ -72,8 +72,8 @@ describe('keychain server helpers', () => {
       createdAt: at,
       updatedAt: at,
     } as never);
-    expect(item.urls).toEqual([]);
-    expect(item.tags).toEqual([]);
+    expect(item.urls.length).toBe(0);
+    expect(item.tags.length).toBe(0);
     expect(item.trashedAt).toBeNull();
     expect(item.createdAt).toBe('2026-12-27T00:00:00.000Z');
   });
