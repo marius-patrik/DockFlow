@@ -1496,5 +1496,102 @@ check(
   nodeBounds(rect17 as never, 'preview').width >= nodeBounds(rect17 as never).width,
 );
 
+// Slice 18: direct selection + bounding box canvas completion.
+const direct18 = await import('../src/lib/illustrator/direct-selection');
+const { illustratorSelectionProcedures: selectionProcs18 } = await import(
+  '../src/server/illustrator-selection'
+);
+check(
+  'slice18 procedures present (auto-MCP)',
+  'directSelection' in selectionProcs18 && 'directEdit' in selectionProcs18,
+);
+const doc18 = createDocument('Direct smoke');
+doc18.nodes = [
+  {
+    kind: 'path',
+    id: 'curve18',
+    name: 'curve18',
+    subpaths: [
+      {
+        closed: false,
+        anchors: [
+          { point: { x: 0, y: 0 }, outHandle: { x: 40, y: 0 } },
+          {
+            point: { x: 100, y: 0 },
+            inHandle: { x: 60, y: 0 },
+            outHandle: { x: 140, y: 0 },
+            smooth: true,
+          },
+          { point: { x: 200, y: 0 }, inHandle: { x: 160, y: 0 } },
+        ],
+      },
+    ],
+    appearance: defaultAppearance(),
+    visible: true,
+    locked: false,
+    layerId: doc18.activeLayerId,
+  },
+  {
+    kind: 'path',
+    id: 'target18',
+    name: 'target18',
+    subpaths: [
+      {
+        closed: false,
+        anchors: [{ point: { x: 400, y: 300 } }, { point: { x: 500, y: 300 } }],
+      },
+    ],
+    appearance: defaultAppearance(),
+    visible: true,
+    locked: false,
+    layerId: doc18.activeLayerId,
+  },
+];
+check(
+  'slice18 direct hit anchor/handle/segment',
+  direct18.directHitTest(doc18, { x: 100, y: 0 }, 6)?.kind === 'anchor' &&
+    direct18.directHitTest(doc18, { x: 140, y: 0 }, 6)?.kind === 'handle-out' &&
+    direct18.directHitTest(doc18, { x: 50, y: 2 }, 6)?.kind === 'segment',
+);
+const handle18 = direct18.moveDirectionHandle(
+  doc18,
+  { nodeId: 'curve18', subpath: 0, anchor: 1 },
+  'out',
+  { x: 100, y: 40 },
+);
+const anchor18 = (
+  handle18.nodes[0] as never as { subpaths: { anchors: { inHandle?: { y: number } }[] }[] }
+).subpaths[0].anchors[1];
+check('slice18 smooth handle mirrors', Math.abs((anchor18.inHandle?.y ?? 0) + 40) < 1e-9);
+const overlay18 = direct18.selectionOverlay(
+  doc18,
+  ['curve18'],
+  [
+    { nodeId: 'curve18', subpath: 0, anchor: 0 },
+    { nodeId: 'curve18', subpath: 0, anchor: 1 },
+  ],
+);
+check(
+  'slice18 overlay handles/anchors/highlights',
+  overlay18.handles.length === 8 &&
+    overlay18.rotateZones.length === 4 &&
+    overlay18.anchors.filter((a) => a.selected).length === 2 &&
+    overlay18.segments[0].bothEnds,
+);
+check(
+  'slice18 bounding box hit + rotate zone',
+  direct18.boundingBoxHit({ x: 0, y: 0, width: 200, height: 100 }, { x: 200, y: 100 }, 6) ===
+    'se' &&
+    direct18.boundingBoxHit({ x: 0, y: 0, width: 200, height: 100 }, { x: 212, y: 112 }, 6) ===
+      'rotate',
+);
+const snapped18 = direct18.snappedMoveDelta(doc18, [{ x: 0, y: 0 }], { x: 397, y: 297 }, 8, [
+  'curve18',
+]);
+check(
+  'slice18 smart-snapped drag delta',
+  snapped18.snap?.kind === 'anchor' && snapped18.delta.x === 400 && snapped18.delta.y === 300,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
