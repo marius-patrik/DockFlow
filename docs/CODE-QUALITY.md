@@ -114,6 +114,11 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   identical (36 core procedures, same names/order; 109 total with the
   flat `music-*.ts` slice modules; music unit tests 52/52, devices
   smoke pass). `filesOver800Lines` drops by one.
+- [x] `src/server/slide-pptx.ts` (606) split one function per file into
+  `src/server/slide-pptx/` (export/import, transition/timing/effect XML,
+  shape/table/chart/notes parsers, xml helpers renamed descriptively:
+  `hexColor`, `isSolidColor`, `xmlAttr`); original path is a migration
+  barrel. Behaviour identical (`scripts/slide-smoke.ts` round-trip ok).
 - [x] `src/components/GlobalContextMenu.tsx` split (1042 → 532): action
   builders extracted to `src/components/context-menu/*`
   (`window-actions`, `clipboard-actions` incl. the clipboard runner,

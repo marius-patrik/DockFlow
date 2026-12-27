@@ -2440,3 +2440,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   (195 checked / 336 open), unit tests 9/9 + when-gate test +
   i18n parity 1091 keys/locale + kicad-smoke all ok. Keyboard
   routing and full older-sub-editor i18n remain.
+- 2026-12-27 code quality: `src/server/slide-pptx.ts` split one function per file into `src/server/slide-pptx/` (barrel keeps API); slide-smoke round-trip ok.

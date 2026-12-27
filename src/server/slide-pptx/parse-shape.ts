@@ -1,0 +1,92 @@
+import { makeSlideShape, type SlideShape } from '../../lib/slide-model';
+import { decodeXml } from './decode-xml';
+import { EMU_PER_INCH } from './emu-per-inch';
+import { textRuns } from './text-runs';
+import { xmlAttr } from './xml-attr';
+
+export function parseShape(
+  xml: string,
+  rels: Map<string, string>,
+  media: Map<string, string>,
+): SlideShape | null {
+  const off = xml.match(/<a:off x="(-?\d+)" y="(-?\d+)"/);
+  const ext = xml.match(/<a:ext cx="(\d+)" cy="(\d+)"/);
+  if (!off || !ext) return null;
+  const prst = xmlAttr(xml, 'prst');
+  const kind =
+    prst === 'ellipse'
+      ? 'ellipse'
+      : prst === 'triangle'
+        ? 'triangle'
+        : prst === 'diamond'
+          ? 'diamond'
+          : prst === 'rightArrow'
+            ? 'arrow'
+            : prst?.startsWith('star')
+              ? 'star'
+              : prst === 'line'
+                ? 'line'
+                : 'rect';
+  const fillMatch = xml.match(/<p:spPr>[\s\S]*?<a:solidFill><a:srgbClr val="([0-9A-Fa-f]{6})"/);
+  const lineBlock = xml.match(/<a:ln([^>]*)>([\s\S]*?)<\/a:ln>/);
+  const lineColor = lineBlock?.[2].match(/<a:srgbClr val="([0-9A-Fa-f]{6})"/)?.[1];
+  const alpha = xml.match(/<a:alpha val="(\d+)"/)?.[1];
+  const cNvPr = xml.match(/<p:cNvPr[^>]*>/)?.[0] ?? '';
+  const hlinkId = xml.match(/<a:hlinkClick r:id="(rId\d+)"/)?.[1];
+  const shape = makeSlideShape({
+    kind: kind as SlideShape['kind'],
+    x: Number(off[1]) / EMU_PER_INCH,
+    y: Number(off[2]) / EMU_PER_INCH,
+    w: Math.max(0.05, Number(ext[1]) / EMU_PER_INCH),
+    h: Math.max(0.02, Number(ext[2]) / EMU_PER_INCH),
+    rotation: Number(xmlAttr(xml, 'rot') ?? 0) / 60000,
+    flipH: xmlAttr(xml, 'flipH') === '1',
+    flipV: xmlAttr(xml, 'flipV') === '1',
+    name: decodeXml(xmlAttr(cNvPr, 'name') ?? ''),
+    altText: decodeXml(xmlAttr(cNvPr, 'descr') ?? ''),
+    hidden: xmlAttr(cNvPr, 'hidden') === '1',
+    fill: fillMatch ? `#${fillMatch[1].toLowerCase()}` : 'transparent',
+    lineColor: lineColor ? `#${lineColor.toLowerCase()}` : 'transparent',
+    lineWidth: lineBlock ? Number(xmlAttr(lineBlock[1], 'w') ?? 12700) / 12700 : 1.5,
+    dash: /prstDash val="(dash|lgDash)"/.test(xml)
+      ? 'dash'
+      : /prstDash val="(dot|sysDot)"/.test(xml)
+        ? 'dot'
+        : 'solid',
+    opacity: alpha ? Number(alpha) / 100000 : 1,
+    hyperlink: hlinkId ? (rels.get(hlinkId) ?? '') : '',
+    italic: /i="1"/.test(xml),
+    underline: /u="sng"/.test(xml),
+    strike: /strike="sngStrike"/.test(xml),
+    fontFamily: decodeXml(xml.match(/<a:latin typeface="([^"]+)"/)?.[1] ?? 'Calibri'),
+  });
+  const phType = xml.match(/<p:ph type="([^"]+)"/)?.[1];
+  if (phType === 'title' || phType === 'ctrTitle') shape.role = 'title';
+  else if (phType === 'body' || phType === 'subTitle') shape.role = 'body';
+  const blip = xml.match(/r:embed="(rId\d+)"/);
+  if (blip) {
+    const target = rels.get(blip[1]);
+    const dataUrl = target ? media.get(target.split('/').pop() ?? '') : undefined;
+    if (dataUrl) return { ...shape, kind: 'image', imageDataUrl: dataUrl };
+  }
+  const text = textRuns(xml);
+  if (text) {
+    if (shape.fill === 'transparent' && shape.kind === 'rect') shape.kind = 'text';
+    shape.text = text;
+    const sz = xml.match(/sz="(\d+)"/);
+    shape.fontSize = sz ? Number(sz[1]) / 100 : 24;
+    shape.bold = /b="1"/.test(xml);
+    const runColor = xml.match(
+      /<a:rPr[^>]*>[\s\S]*?<a:solidFill><a:srgbClr val="([0-9A-Fa-f]{6})"/,
+    )?.[1];
+    if (runColor) shape.color = `#${runColor.toLowerCase()}`;
+    const algn = xmlAttr(xml, 'algn');
+    shape.align =
+      algn === 'ctr' ? 'center' : algn === 'r' ? 'right' : algn === 'just' ? 'justify' : 'left';
+    const anchor = xml.match(/<a:bodyPr[^>]*anchor="([^"]+)"/)?.[1];
+    shape.valign = anchor === 'ctr' ? 'middle' : anchor === 'b' ? 'bottom' : 'top';
+    const lnSpc = xml.match(/<a:lnSpc><a:spcPct val="(\d+)"/)?.[1];
+    if (lnSpc) shape.lineHeight = Number(lnSpc) / 100000;
+  }
+  return shape;
+}
