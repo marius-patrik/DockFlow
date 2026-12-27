@@ -50,8 +50,8 @@
 - [ ] Missing-file detection with relink suggestions (moved/renamed)
 - [ ] Duplicate detection (same recording, multiple files) with keep-best flow
 - [ ] Corrupt/unreadable file quarantine list with reasons
-- [ ] Library statistics (tracks, albums, artists, hours, size, formats)
-- [ ] Export library catalogue (CSV/JSON)
+- [x] Library statistics (tracks, albums, artists, hours, size, formats)
+- [x] Export library catalogue (CSV/JSON)
 - [ ] Backup/restore library database + playlists
 - [ ] Multi-account libraries (per-account isolation, host-access gated roots)
 - [ ] Shared library (owner shares read/play access to another account)
@@ -210,7 +210,7 @@
 - [x] Reorder queue by drag
 - [x] Remove from queue
 - [x] Clear queue
-- [ ] Queue history (previously played, replay from history)
+- [x] Queue history (previously played, replay from history)
 - [x] Queue persistence across reload/restart
 - [ ] Queue from album/playlist/artist/radio with context label
 - [ ] Context-aware next (continues album/playlist after queued items)
@@ -226,8 +226,8 @@
 - [ ] Full now-playing view (artwork, title, artist, album)
 - [ ] Mini player bar (shell-level, always available when playing)
 - [ ] Mini player window / picture-in-picture artwork player
-- [ ] Lock-screen / OS media controls (Media Session API)
-- [ ] Media keys (play/pause/next/prev/seek) global
+- [x] Lock-screen / OS media controls (Media Session API)
+- [x] Media keys (play/pause/next/prev/seek) global
 - [ ] Tray/menu-bar controls (Tauri)
 - [ ] Notification on track change (optional, artwork + actions)
 - [ ] Animated artwork / canvas loops where provided
@@ -247,12 +247,12 @@
 
 - [ ] Synced lyrics with line highlighting and auto-scroll
 - [ ] Word-by-word (karaoke) synced lyrics where available
-- [ ] Plain lyrics display
+- [x] Plain lyrics display
 - [ ] Lyrics from embedded tags
 - [ ] Lyrics from sidecar .lrc files
 - [x] Lyrics fetch (LRCLIB) with manual search override
 - [ ] Lyrics offset adjustment (+/- ms, remembered per track)
-- [ ] Click lyric line to seek
+- [x] Click lyric line to seek
 - [ ] Lyrics translation display (side-by-side where available)
 - [ ] Romanisation/transliteration toggle
 - [ ] Lyrics in mini player / PiP
@@ -280,19 +280,19 @@
 
 ## Library browsing
 
-- [ ] Songs view (all tracks, sortable columns)
-- [ ] Albums grid/list with artwork
-- [ ] Artists list with images
+- [x] Songs view (all tracks, sortable columns)
+- [x] Albums grid/list with artwork
+- [x] Artists list with images
 - [ ] Album artists vs track artists toggle
 - [ ] Genres view
 - [ ] Composers view
 - [ ] Years/decades view
 - [ ] Folders view (filesystem tree playback)
 - [x] Playlists section in sidebar
-- [ ] Recently added
-- [ ] Recently played
+- [x] Recently added
+- [x] Recently played
 - [ ] Most played / top tracks (period selectable)
-- [ ] Favourites/liked songs
+- [x] Favourites/liked songs
 - [ ] Downloaded/offline section
 - [ ] Local files section distinct from remote sources
 - [ ] Sort by title/artist/album/year/duration/date added/play count/rating
@@ -307,7 +307,7 @@
 - [ ] Genre page (albums, artists, playlists, radio)
 - [ ] Composer page (works, recordings)
 - [ ] Playlist page (cover collage, description, stats, collaborators)
-- [ ] Search within library page
+- [x] Search within library page
 - [ ] Empty-library onboarding (add folder, import, sample tracks)
 
 ## Playlists

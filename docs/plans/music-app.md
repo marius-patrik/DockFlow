@@ -1,6 +1,16 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 2 (queue/playlists) implemented 2026-12-27: persisted
+Status: slice 3 (library browsing/history) implemented 2026-12-27:
+songs/albums/artists/favourites/recent views with in-library
+diacritics-insensitive search + sort (title/artist/album/duration/date
+added), album/artist grouping with play-context, `music_history` table
++ `recordPlay`/`history`/`statistics`/`exportLibrary`/`exportPlaylist`
+(auto-MCP), statistics view (counts/hours/size/residency, most-played,
+recently played/added), M3U8/CSV/JSON export, Media Session lock-screen
+controls, synced LRC lyrics with active-line highlight + click-to-seek.
+Pure logic in `src/lib/music-library.ts`, verified
+`scripts/music-library-smoke.ts` (17 checks). Slice 2 (queue/playlists)
+implemented 2026-12-27: persisted
 `music_queue` per account (item snapshots, context label, shuffle/repeat,
 debounced write-back, survives reload), queue view (play-next/append,
 drag+button reorder, jump, remove, clear, shuffle-in-place, dedupe,
