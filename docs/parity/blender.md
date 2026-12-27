@@ -252,6 +252,10 @@
 
 ### Constraints (full list)
 
+Slice 3 partial (2026-12-27, boxes stay unchecked until full behaviour
+verifies): stack UI add/reorder/mute/influence, Copy Location/Rotation/
+Scale/Transforms, Limit Location/Rotation/Scale, Damped Track.
+
 - [ ] Constraint stack UI: add, reorder, copy to selected, mute, influence slider, expand/collapse
 - [ ] Constraint spaces: world, local, local with parent, custom space object/bone
 - [ ] Camera Solver constraint; Object Solver constraint; Follow Track constraint
@@ -269,6 +273,11 @@
 - [ ] Bake constraint result to keyframes (visual keying)
 
 ### Modifiers (full stack)
+
+Slice 3 partial (2026-12-27, boxes stay unchecked until full behaviour
+verifies): stack UI add/reorder/duplicate/mute/apply, Array, Mirror,
+Subdivision (Catmull-Clark/Simple), Solidify, Simple Deform, Triangulate,
+Smooth; evaluated viewport + glTF export.
 
 - [ ] Modifier stack UI: add menu by category, reorder (drag/buttons), apply, apply as shape key, duplicate, copy to selected, move to first/last
 - [ ] Per-modifier: show in viewport, show in render, show in edit mode, on-cage display, realtime toggle

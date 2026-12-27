@@ -4,6 +4,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { WebGPURenderer } from 'three/webgpu';
+import { evaluateTransform } from '@/lib/blender/evaluate-constraints';
+import { evaluateModifiers } from '@/lib/blender/evaluate-modifiers';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
 import type { BlenderMesh, BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
@@ -37,6 +39,14 @@ export function displayMesh(object: BlenderObject): BlenderMesh | null {
   if (object.mesh) return object.mesh;
   if (object.kind === 'primitive' && object.primitive) return primitiveMesh(object.primitive);
   return null;
+}
+
+/** Object-mode display: modifier stack evaluated (client echo of the
+ * server evaluation); edit mode keeps the base cage. */
+export function evaluatedMesh(object: BlenderObject): BlenderMesh | null {
+  const base = displayMesh(object);
+  if (!base) return null;
+  return (object.modifiers?.length ?? 0) > 0 ? evaluateModifiers(base, object.modifiers) : base;
 }
 
 function meshGeometry(mesh: BlenderMesh, smooth: boolean): Three.BufferGeometry {
@@ -165,12 +175,14 @@ export function BlenderViewport(props: Props) {
         }
         node.name = object.name;
         node.visible = object.visible;
-        node.position.set(...object.transform.position);
-        node.rotation.set(...object.transform.rotation);
-        node.scale.set(...object.transform.scale);
+        const evaluated = evaluateTransform(object, doc.objects);
+        node.position.set(...evaluated.position);
+        node.rotation.set(...evaluated.rotation);
+        node.scale.set(...evaluated.scale);
         // Rebuild children when kind/asset/colour changes.
-        const meshData = displayMesh(object);
-        const signature = `${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
+        const meshData =
+          editing && object.id === selected ? displayMesh(object) : evaluatedMesh(object);
+        const signature = `${editing}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;

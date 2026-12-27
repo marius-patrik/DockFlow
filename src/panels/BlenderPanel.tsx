@@ -9,6 +9,7 @@ import {
   type EditSelectMode,
   type GizmoMode,
 } from '@/components/blender/BlenderViewport';
+import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { ColorPicker } from '@/components/ColorPicker';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
@@ -57,6 +58,16 @@ export function BlenderPanel() {
   const deleteObject = useMutation(trpc.blender.deleteObject.mutationOptions());
   const importGltf = useMutation(trpc.blender.importGltf.mutationOptions());
   const meshOperator = useMutation(trpc.blender.meshOperator.mutationOptions());
+  const addModifier = useMutation(trpc.blender.addModifier.mutationOptions());
+  const updateModifier = useMutation(trpc.blender.updateModifier.mutationOptions());
+  const removeModifier = useMutation(trpc.blender.removeModifier.mutationOptions());
+  const moveModifier = useMutation(trpc.blender.moveModifier.mutationOptions());
+  const duplicateModifier = useMutation(trpc.blender.duplicateModifier.mutationOptions());
+  const applyModifier = useMutation(trpc.blender.applyModifier.mutationOptions());
+  const addConstraint = useMutation(trpc.blender.addConstraint.mutationOptions());
+  const updateConstraint = useMutation(trpc.blender.updateConstraint.mutationOptions());
+  const removeConstraint = useMutation(trpc.blender.removeConstraint.mutationOptions());
+  const moveConstraint = useMutation(trpc.blender.moveConstraint.mutationOptions());
 
   // Open the most recent scene, or create the default scene on first run.
   // biome-ignore lint/correctness/useExhaustiveDependencies: open once when session+list settle
@@ -578,7 +589,7 @@ export function BlenderPanel() {
           )}
         </div>
         {selected && (
-          <div className="shrink-0 space-y-2 border-t border-border p-3">
+          <div className="max-h-[60%] shrink-0 space-y-2 overflow-y-auto border-t border-border p-3">
             <p className="text-xs font-medium text-muted-foreground">Properties</p>
             <Input
               value={selected.name}
@@ -619,6 +630,72 @@ export function BlenderPanel() {
                 if (/^#[0-9a-fA-F]{6}$/.test(color)) updateSelected({ color });
               }}
             />
+            {sceneId !== null && (
+              <ModifierConstraintStack
+                object={selected}
+                objects={document.objects}
+                onAddModifier={(type) =>
+                  void runOperator(() =>
+                    addModifier.mutateAsync({ sceneId, objectId: selected.id, type }),
+                  )
+                }
+                onUpdateModifier={(modifier) =>
+                  void runOperator(() =>
+                    updateModifier.mutateAsync({ sceneId, objectId: selected.id, modifier }),
+                  )
+                }
+                onRemoveModifier={(modifierId) =>
+                  void runOperator(() =>
+                    removeModifier.mutateAsync({ sceneId, objectId: selected.id, modifierId }),
+                  )
+                }
+                onMoveModifier={(modifierId, direction) =>
+                  void runOperator(() =>
+                    moveModifier.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      modifierId,
+                      direction,
+                    }),
+                  )
+                }
+                onDuplicateModifier={(modifierId) =>
+                  void runOperator(() =>
+                    duplicateModifier.mutateAsync({ sceneId, objectId: selected.id, modifierId }),
+                  )
+                }
+                onApplyModifier={(modifierId) =>
+                  void runOperator(() =>
+                    applyModifier.mutateAsync({ sceneId, objectId: selected.id, modifierId }),
+                  )
+                }
+                onAddConstraint={(type) =>
+                  void runOperator(() =>
+                    addConstraint.mutateAsync({ sceneId, objectId: selected.id, type }),
+                  )
+                }
+                onUpdateConstraint={(constraint) =>
+                  void runOperator(() =>
+                    updateConstraint.mutateAsync({ sceneId, objectId: selected.id, constraint }),
+                  )
+                }
+                onRemoveConstraint={(constraintId) =>
+                  void runOperator(() =>
+                    removeConstraint.mutateAsync({ sceneId, objectId: selected.id, constraintId }),
+                  )
+                }
+                onMoveConstraint={(constraintId, direction) =>
+                  void runOperator(() =>
+                    moveConstraint.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      constraintId,
+                      direction,
+                    }),
+                  )
+                }
+              />
+            )}
           </div>
         )}
         {editMode && selected && statistics && (

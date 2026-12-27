@@ -1,4 +1,7 @@
+import { evaluateTransform } from './evaluate-constraints';
+import { evaluateModifiers } from './evaluate-modifiers';
 import { faceNormal } from './mesh-operators';
+import { primitiveMesh } from './primitive-mesh';
 import type { BlenderMesh, BlenderSceneDocument, PrimitiveKind, Vec3 } from './scene-types';
 
 /** Server-side glTF 2.0 export of the scene document: primitives become
@@ -245,9 +248,13 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
   const meshIndexByObject = new Map<string, number>();
   for (const object of document.objects) {
     if (!object.mesh && (object.kind !== 'primitive' || !object.primitive)) continue;
-    const geometry = object.mesh
-      ? meshGeometry(object.mesh)
-      : primitiveGeometry(object.primitive as PrimitiveKind);
+    const baseMesh = object.mesh ?? (object.primitive ? primitiveMesh(object.primitive) : null);
+    const geometry =
+      baseMesh && (object.modifiers?.length ?? 0) > 0
+        ? meshGeometry(evaluateModifiers(baseMesh, object.modifiers))
+        : object.mesh
+          ? meshGeometry(object.mesh)
+          : primitiveGeometry(object.primitive as PrimitiveKind);
     const posView = addBuffer(Buffer.from(new Float32Array(geometry.positions).buffer), 34962);
     const normView = addBuffer(Buffer.from(new Float32Array(geometry.normals).buffer), 34962);
     const idxView = addBuffer(Buffer.from(new Uint32Array(geometry.indices).buffer), 34963);
@@ -314,18 +321,21 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
     });
   }
   const nodeIndexByObject = new Map(document.objects.map((o, i) => [o.id, i]));
-  const nodes = document.objects.map((object) => ({
-    name: object.name,
-    translation: object.transform.position,
-    rotation: eulerToQuaternion(object.transform.rotation),
-    scale: object.transform.scale,
-    ...(meshIndexByObject.has(object.id) ? { mesh: meshIndexByObject.get(object.id) } : {}),
-    ...(cameraIndexByObject.has(object.id) ? { camera: cameraIndexByObject.get(object.id) } : {}),
-    children: document.objects
-      .filter((child) => child.parentId === object.id)
-      .map((child) => nodeIndexByObject.get(child.id)),
-    extras: { dockflowKind: object.kind, dockflowId: object.id },
-  }));
+  const nodes = document.objects.map((object) => {
+    const transform = evaluateTransform(object, document.objects);
+    return {
+      name: object.name,
+      translation: transform.position,
+      rotation: eulerToQuaternion(transform.rotation),
+      scale: transform.scale,
+      ...(meshIndexByObject.has(object.id) ? { mesh: meshIndexByObject.get(object.id) } : {}),
+      ...(cameraIndexByObject.has(object.id) ? { camera: cameraIndexByObject.get(object.id) } : {}),
+      children: document.objects
+        .filter((child) => child.parentId === object.id)
+        .map((child) => nodeIndexByObject.get(child.id)),
+      extras: { dockflowKind: object.kind, dockflowId: object.id },
+    };
+  });
   const roots = document.objects
     .filter((o) => !o.parentId || !nodeIndexByObject.has(o.parentId))
     .map((o) => nodeIndexByObject.get(o.id));
