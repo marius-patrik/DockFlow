@@ -6,6 +6,8 @@ import {
   GraphicStylesPanel,
   SwatchesPanel,
 } from '@/components/illustrator/AppearancePanel';
+import { useVectorOps } from '@/components/illustrator/use-vector-ops';
+import { buildVectorMenuItems } from '@/components/illustrator/vector-menus';
 import { IllustratorRenderer, type ViewTransform } from '@/components/illustrator/webgpu-renderer';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
@@ -32,13 +34,54 @@ import {
   type VectorDocument,
   type VectorNode,
 } from '@/lib/illustrator/model';
+import {
+  addAnchorPoints,
+  alignNodes,
+  averageAnchors,
+  cleanUpNodes,
+  distributeNodes,
+  fitAnchors,
+  joinNodes,
+  type Matrix,
+  makeCompoundPath,
+  recogniseShape,
+  reflectMatrix,
+  releaseCompoundPath,
+  reverseSubpaths,
+  rotateMatrix,
+  scaleMatrix,
+  scissorsCut,
+  selectionCentre,
+  shearMatrix,
+  simplifyPolyline,
+  simplifySubpaths,
+  transformEach,
+  transformNode,
+  translateMatrix,
+} from '@/lib/illustrator/path-ops';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
-type Tool = 'select' | 'pen' | 'rect' | 'ellipse' | 'line' | 'polygon' | 'text' | 'eyedropper';
+type Tool =
+  | 'select'
+  | 'pen'
+  | 'pencil'
+  | 'curvature'
+  | 'shaper'
+  | 'scissors'
+  | 'rect'
+  | 'ellipse'
+  | 'line'
+  | 'polygon'
+  | 'text'
+  | 'eyedropper';
 const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'select', label: 'Selection', shortcut: 'V' },
   { id: 'pen', label: 'Pen', shortcut: 'P' },
+  { id: 'pencil', label: 'Pencil', shortcut: 'N' },
+  { id: 'curvature', label: 'Curvature', shortcut: 'Shift+`' },
+  { id: 'shaper', label: 'Shaper', shortcut: 'Shift+N' },
+  { id: 'scissors', label: 'Scissors', shortcut: 'C' },
   { id: 'rect', label: 'Rectangle', shortcut: 'M' },
   { id: 'ellipse', label: 'Ellipse', shortcut: 'L' },
   { id: 'line', label: 'Line', shortcut: '\\' },
@@ -76,6 +119,7 @@ export function IllustratorPanel() {
   const [doc, setDoc] = useState<VectorDocument>(loadLocal);
   const [tool, setTool] = useState<Tool>('select');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [view, setView] = useState<ViewTransform>({ scale: 0.8, offsetX: 40, offsetY: 30 });
   const [backend, setBackend] = useState<string>('…');
   const [status, setStatus] = useState('');
@@ -136,6 +180,11 @@ export function IllustratorPanel() {
   }, [doc, view, selectedId]);
 
   const selected = doc.nodes.find((n) => n.id === selectedId) ?? null;
+  const selection = doc.nodes.filter((n) => selectedIds.includes(n.id));
+  const selectOnly = (id: string | null) => {
+    setSelectedId(id);
+    setSelectedIds(id ? [id] : []);
+  };
   const applyAppearance = (appearance: Appearance) => {
     if (!selected) return;
     const fill = paintBaseColor(proxyPaint(appearance, 'fill'), doc.swatches);
@@ -158,7 +207,7 @@ export function IllustratorPanel() {
   };
   const addNode = (node: VectorNode) => {
     commit({ ...doc, nodes: [...doc.nodes, node] });
-    setSelectedId(node.id);
+    selectOnly(node.id);
   };
   const shapeNode = (
     shape: 'rect' | 'ellipse' | 'line' | 'polygon',
@@ -195,12 +244,37 @@ export function IllustratorPanel() {
           setStatus(colour ? `Sampled ${colour}` : 'Nothing to sample');
         }
       } else if (hit) {
-        setSelectedId(hit.id);
+        selectOnly(hit.id);
         setStatus(`Eyedropper: ${hit.name} (Alt-click artwork to apply its appearance)`);
       }
+    } else if (tool === 'scissors') {
+      const hit = hitNode(doc, point);
+      const pieces = hit ? scissorsCut(hit, point) : null;
+      if (hit && pieces) {
+        commit({
+          ...doc,
+          nodes: [...doc.nodes.filter((n) => n.id !== hit.id), ...pieces],
+        });
+        selectOnly(pieces[0].id);
+        setStatus('Cut with scissors');
+      }
+    } else if (tool === 'pencil' || tool === 'shaper') {
+      dragRef.current = { start: point, pen: [point] };
+    } else if (tool === 'curvature') {
+      const pen = dragRef.current?.pen ?? [];
+      pen.push(point);
+      dragRef.current = { start: point, pen };
+      if (event.detail === 2 && pen.length > 2) finishCurvature(pen);
     } else if (tool === 'select') {
       const hit = hitNode(doc, point);
-      setSelectedId(hit?.id ?? null);
+      if (event.shiftKey && hit) {
+        setSelectedIds((ids) =>
+          ids.includes(hit.id) ? ids.filter((id) => id !== hit.id) : [...ids, hit.id],
+        );
+        setSelectedId(hit.id);
+      } else {
+        selectOnly(hit?.id ?? null);
+      }
       dragRef.current = { start: point, nodeId: hit?.id };
     } else if (tool === 'pen') {
       const pen = dragRef.current?.pen ?? [];
@@ -226,6 +300,79 @@ export function IllustratorPanel() {
     });
     dragRef.current = null;
   };
+
+  const finishCurvature = (points: Vec[]) => {
+    addNode({
+      kind: 'path',
+      id: newId(),
+      name: 'Curvature path',
+      subpaths: [{ closed: false, anchors: fitAnchors(points, false) }],
+      appearance: { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 },
+      visible: true,
+      locked: false,
+    });
+    dragRef.current = null;
+  };
+  const finishFreehand = (points: Vec[], kind: 'pencil' | 'shaper') => {
+    const close =
+      points.length > 3 &&
+      Math.hypot(
+        points[0].x - points[points.length - 1].x,
+        points[0].y - points[points.length - 1].y,
+      ) <
+        12 / view.scale;
+    if (kind === 'shaper' && close) {
+      const recognised = recogniseShape(points);
+      const xs = points.map((pt) => pt.x);
+      const ys = points.map((pt) => pt.y);
+      addNode({
+        kind: 'shape',
+        id: newId(),
+        name: recognised.shape,
+        shape: recognised.shape,
+        x: Math.min(...xs),
+        y: Math.min(...ys),
+        width: Math.max(...xs) - Math.min(...xs),
+        height: Math.max(...ys) - Math.min(...ys),
+        sides: recognised.sides || 6,
+        appearance: defaultAppearance(),
+        visible: true,
+        locked: false,
+      });
+      setStatus(`Shaper recognised ${recognised.shape}`);
+      return;
+    }
+    const simplified = simplifyPolyline(points, 1.5 / view.scale);
+    addNode({
+      kind: 'path',
+      id: newId(),
+      name: 'Pencil path',
+      subpaths: [{ closed: close, anchors: fitAnchors(simplified, close) }],
+      appearance: close
+        ? defaultAppearance()
+        : { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 },
+      visible: true,
+      locked: false,
+    });
+  };
+  const {
+    applyToSelection,
+    transformSelection,
+    promptNumber,
+    pathfinderOp,
+    offsetSelection,
+    outlineStrokeSelection,
+    lastTransformRef,
+  } = useVectorOps({
+    doc,
+    commit,
+    selection,
+    selected,
+    setSelectedIds,
+    setSelectedId,
+    setStatus,
+    client,
+  });
   const addText = async (text: string, point: Vec) => {
     const node: VectorNode = {
       kind: 'text',
@@ -257,18 +404,29 @@ export function IllustratorPanel() {
     const drag = dragRef.current;
     if (!drag) return;
     const point = toCanvas(event);
+    if ((tool === 'pencil' || tool === 'shaper') && drag.pen) {
+      drag.pen.push(point);
+      return;
+    }
     if (drag.nodeId) {
       const dx = point.x - drag.start.x;
       const dy = point.y - drag.start.y;
       drag.start = point;
       setDoc((prev) => ({
         ...prev,
-        nodes: prev.nodes.map((n) => (n.id === drag.nodeId ? translateNode(n, dx, dy) : n)),
+        nodes: prev.nodes.map((n) =>
+          selectedIds.includes(n.id) || n.id === drag.nodeId ? translateNode(n, dx, dy) : n,
+        ),
       }));
     }
   };
   const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const drag = dragRef.current;
+    if ((tool === 'pencil' || tool === 'shaper') && drag?.pen && drag.pen.length > 2) {
+      finishFreehand(drag.pen, tool);
+      dragRef.current = null;
+      return;
+    }
     if (drag?.creating) {
       const node = shapeNode(drag.creating as 'rect', drag.start, toCanvas(event));
       if (node.kind === 'shape' && node.width > 2 && node.height > 2) addNode(node);
@@ -278,43 +436,6 @@ export function IllustratorPanel() {
     }
   };
 
-  const booleanOp = async (op: 'union' | 'intersect' | 'difference' | 'xor') => {
-    const closed = doc.nodes.filter((n) => nodeSubpaths(n).some((sp) => sp.closed));
-    if (closed.length < 2) {
-      setStatus('Select artwork: boolean needs two closed shapes');
-      return;
-    }
-    const [a, b] = closed.slice(-2);
-    const rings = (node: VectorNode) =>
-      nodeSubpaths(node)
-        .filter((sp) => sp.closed)
-        .map((sp) => flattenSubpath(sp).map((p) => [p.x, p.y] as [number, number]));
-    try {
-      const result = await client.illustrator.boolean.mutate({
-        op,
-        subject: rings(a),
-        clip: rings(b),
-      });
-      commit({
-        ...doc,
-        nodes: [
-          ...doc.nodes.filter((n) => n.id !== a.id && n.id !== b.id),
-          {
-            kind: 'path',
-            id: newId(),
-            name: `${op} result`,
-            subpaths: result.subpaths,
-            appearance: cloneAppearance(a.appearance),
-            visible: true,
-            locked: false,
-          },
-        ],
-      });
-      setStatus(`${op} via Clipper2`);
-    } catch {
-      setStatus('Boolean needs sign-in (server Clipper2)');
-    }
-  };
   const save = async () => {
     try {
       if (savedId) {
@@ -412,57 +533,6 @@ export function IllustratorPanel() {
       panel: {
         label: 'Vector',
         items: [
-          { id: 'illustrator.save', label: 'Save', shortcut: 'mod+s', onSelect: () => void save() },
-          { id: 'illustrator.import-svg', label: 'Import SVG…', onSelect: importSvgFile },
-          {
-            id: 'illustrator.export-svg',
-            label: 'Export SVG',
-            onSelect: () => void exportSvgFile(),
-          },
-          { id: 'illustrator.undo', label: 'Undo', shortcut: 'mod+z', onSelect: undo },
-          { id: 'illustrator.redo', label: 'Redo', shortcut: 'mod+shift+z', onSelect: redo },
-          {
-            id: 'illustrator.recolor',
-            label: 'Recolour artwork',
-            submenu: (
-              [
-                ['invert', 'Invert'],
-                ['grayscale', 'Convert to grayscale'],
-                ['saturate', 'Saturate'],
-                ['desaturate', 'Desaturate'],
-              ] as const
-            ).map(([mode, label]) => ({
-              id: `illustrator.recolor-${mode}`,
-              label,
-              onSelect: () => void recolor(mode),
-            })),
-          },
-          {
-            id: 'illustrator.add-used-colours',
-            label: 'Add used colours to swatches',
-            onSelect: () => void swatchMaintenance('add-used'),
-          },
-          {
-            id: 'illustrator.delete-unused-swatches',
-            label: 'Delete unused swatches',
-            onSelect: () => void swatchMaintenance('delete-unused'),
-          },
-          {
-            id: 'illustrator.swap-fill-stroke',
-            label: 'Swap fill and stroke',
-            shortcut: 'X',
-            onSelect: swapFillStroke,
-          },
-          {
-            id: 'illustrator.pathfinder',
-            label: 'Pathfinder',
-            submenu: (['union', 'intersect', 'difference', 'xor'] as const).map((op) => ({
-              id: `illustrator.boolean-${op}`,
-              label: op[0].toUpperCase() + op.slice(1),
-              onSelect: () => void booleanOp(op),
-            })),
-          },
-        ],
       },
     },
     actions: TOOLS.map((t) => ({
@@ -492,8 +562,27 @@ export function IllustratorPanel() {
           target.tagName === 'SELECT'
         )
           return;
-        if (!selected || event.metaKey || event.ctrlKey) return;
+        if (event.metaKey || event.ctrlKey) return;
         const key = event.key.toLowerCase();
+        if (key.startsWith('arrow') && selection.length) {
+          event.preventDefault();
+          const step = event.shiftKey ? 10 : 1;
+          const dx = key === 'arrowleft' ? -step : key === 'arrowright' ? step : 0;
+          const dy = key === 'arrowup' ? -step : key === 'arrowdown' ? step : 0;
+          const ids = new Set(selection.map((n) => n.id));
+          commit({
+            ...doc,
+            nodes: doc.nodes.map((n) =>
+              ids.has(n.id) ? transformNode(n, translateMatrix(dx, dy)) : n,
+            ),
+          });
+          return;
+        }
+        if (key === 'v') setTool('select');
+        else if (key === 'p') setTool('pen');
+        else if (key === 'n') setTool(event.shiftKey ? 'shaper' : 'pencil');
+        else if (key === 'c') setTool('scissors');
+        if (!selected) return;
         if (key === 'x') swapFillStroke();
         else if (key === 'd') applyAppearance(defaultAppearance());
         else if (key === '/')
@@ -638,9 +727,18 @@ export function IllustratorPanel() {
                 type="button"
                 className={cn(
                   'flex w-full items-center justify-between rounded px-2 py-1 text-left text-sm',
-                  node.id === selectedId && 'bg-accent',
+                  selectedIds.includes(node.id) && 'bg-accent',
                 )}
-                onClick={() => setSelectedId(node.id)}
+                onClick={(event) => {
+                  if (event.shiftKey) {
+                    setSelectedIds((ids) =>
+                      ids.includes(node.id)
+                        ? ids.filter((id) => id !== node.id)
+                        : [...ids, node.id],
+                    );
+                    setSelectedId(node.id);
+                  } else selectOnly(node.id);
+                }}
               >
                 <span className="truncate">{node.name}</span>
                 <span className="text-xs text-muted-foreground">{node.kind}</span>
