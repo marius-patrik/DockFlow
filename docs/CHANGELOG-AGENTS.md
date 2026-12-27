@@ -5132,3 +5132,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   actual selection with preview, probes 12/12), 5 image.* auto-MCP
   (368 image tools), Selection & masking panel section; unit tests
   7/7 new. Compound boxes stay unchecked (0/652 by convention).
+
+- 2026-12-27: Repository parity slice 47 comment minimize/hide
+  (`docs/plans/github-comment-minimize.md`): pure classifier/state
+  engine (`src/lib/github-comment-minimize.ts`), GraphQL
+  minimizeComment/unminimizeComment procedures (auto-MCP), minimized
+  state in issue/PR/review detail via batched `nodes(ids:)`
+  Minimizable fetch and discussion detail directly, shared
+  `CommentMinimize` collapsed rendering with peek + reason picker,
+  EN/CS/SK. Parity stays 171/5 (remaining boxes have no GitHub API).
