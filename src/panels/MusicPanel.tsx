@@ -25,6 +25,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MusicAnalysisView } from '@/components/music/music-analysis-view';
 import { MusicAutomixView } from '@/components/music/music-automix-view';
+import { MusicCreationView } from '@/components/music/music-creation-view';
 import {
   type MusicLibrarySection,
   type MusicLibraryTrack,
@@ -120,6 +121,7 @@ export function MusicPanel() {
     | 'podcasts'
     | 'analysis'
     | 'automix'
+    | 'creation'
     | 'now'
     | MusicLibrarySection
     | number
@@ -731,6 +733,7 @@ export function MusicPanel() {
               'podcasts',
               'analysis',
               'automix',
+              'creation',
               'stats',
             ] as const
           ).map((section) => (
@@ -1110,6 +1113,7 @@ export function MusicPanel() {
             }
           />
         )}
+        {view === 'creation' && <MusicCreationView />}
         {view === 'stats' && (
           <MusicStatsView
             data={statistics.data}
