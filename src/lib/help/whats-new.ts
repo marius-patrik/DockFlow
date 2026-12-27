@@ -18,6 +18,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document equations: structure palette (fractions, scripts, radicals, integrals, matrices), math symbol galleries, Math AutoCorrect, professional/linear formats, justification and numbering, save-to-gallery, normal-text conversion, OMML/MathML and LaTeX interchange, chemical/physics notation',
     surface: 'Document → Insert → Equation',
+      'Video gains Codecs: every video codec family with direct-vs-transcode route, Hi10P and 10/12-bit handling, HDR10/HLG/Dolby Vision status, anamorphic/rotation/3D geometry, and honest RealVideo/Lagarith/Flash status',
+    surface: 'Video sidebar → Video codecs',
   },
   {
     date: '2026-12-28',
