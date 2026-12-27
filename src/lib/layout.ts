@@ -28,7 +28,12 @@ import {
 import { motionAllowsAnimation } from '@/lib/motion-preference/motion-allows-animation';
 import { resolveMotionPreference } from '@/lib/motion-preference/resolve-motion-preference';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
-import { closableTabIds, popClosedFile, pushClosedFile } from '@/lib/pinned-tabs';
+import {
+  closableTabIds,
+  popClosedFile,
+  pushClosedFile,
+  savedClosableTabIds,
+} from '@/lib/pinned-tabs';
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
@@ -1454,6 +1459,33 @@ export function closePanelsToRight(id: string) {
     ),
   );
   for (const other of panels.slice(index + 1)) {
+    if (closable.has(other.id)) {
+      recordClosedEditor(other);
+      other.api.close();
+    }
+  }
+  syncStore();
+}
+
+/** Close every saved (clean, unpinned) editor tab in the group of the
+ * tab `id` was invoked on. Dirty editors, pinned tabs and non-editor
+ * panels stay; each closed editor joins the recently-closed stack. */
+export function closeSavedPanels(id: string) {
+  const panel = api?.getPanel(id);
+  if (!panel) return;
+  const dirtyPaths = new Set(
+    Object.entries(useAppStore.getState().dirtyFiles)
+      .filter(([, dirty]) => dirty)
+      .map(([path]) => path),
+  );
+  const closable = new Set(
+    savedClosableTabIds(
+      panel.group.panels.map((p) => p.id),
+      loadPinnedPanelIds(),
+      dirtyPaths,
+    ),
+  );
+  for (const other of [...panel.group.panels]) {
     if (closable.has(other.id)) {
       recordClosedEditor(other);
       other.api.close();
