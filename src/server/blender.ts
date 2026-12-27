@@ -493,6 +493,16 @@ export const blenderRouter = t.router({
             clampOverlap: z.boolean().optional(),
           }),
           z.object({
+            type: z.literal('knifeCut'),
+            points: z.array(vec3).min(2).max(1000),
+            viewDirection: vec3.optional(),
+            cutThrough: z.boolean().optional(),
+            snap: z.enum(['none', 'vertex', 'midpoint']).optional(),
+            snapDistance: z.number().finite().min(0).max(100).optional(),
+            angleSnapDegrees: z.number().finite().min(0).max(180).optional(),
+            axis: z.union([z.literal(0), z.literal(1), z.literal(2)]).nullable().optional(),
+          }),
+          z.object({
             type: z.literal('bisect'),
             point: vec3,
             normal: vec3,
