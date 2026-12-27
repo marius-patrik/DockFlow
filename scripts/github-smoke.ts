@@ -1240,5 +1240,23 @@ check(
   ),
 );
 
+check(
+  'slice 44 dependabot fix PR wired',
+  await Promise.all(
+    [
+      '../src/server/github-security.ts',
+      '../src/components/github/security.tsx',
+      '../src/lib/github-dependabot-fix.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, ui, lib]) =>
+      server.includes('githubDependabotCreateFixPr') &&
+      server.includes('bumpManifestDependency') &&
+      ui.includes('githubDependabotCreateFixPr') &&
+      lib.includes('dependabotFixBranchName'),
+  ),
+);
+
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

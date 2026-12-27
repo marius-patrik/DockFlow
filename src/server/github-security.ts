@@ -9,6 +9,11 @@ import {
   summariseDependencyChanges,
   validateDependabotConfig,
 } from '../lib/github-security';
+import {
+  bumpManifestDependency,
+  dependabotFixBranchName,
+  dependabotFixPrText,
+} from '../lib/github-dependabot-fix';
 import { omitUndefined } from '../lib/omit-undefined';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
@@ -577,5 +582,119 @@ export const githubSecurityProcedures = {
         ),
       );
       return { reviewed: true, decision: input.decision };
+    }),
+
+  /**
+   * Create a fix PR for an open Dependabot alert (slice 44): re-fetch
+   * the alert server-side, bump its manifest to the first patched
+   * version on a new branch, open the PR. Refusals are plain errors.
+   */
+  githubDependabotCreateFixPr: protectedProcedure
+    .input(ownerRepoInput.extend({ number: z.number().int().positive() }))
+    .mutation(async ({ ctx, input }) => {
+      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      return runGithub(async () => {
+        const { data: alert } = await octokit.rest.dependabot.getAlert({
+          owner: input.owner,
+          repo: input.repo,
+          alert_number: input.number,
+        });
+        if (alert.state !== 'open') {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: `Alert #${input.number} is ${alert.state}, not open.`,
+          });
+        }
+        const packageName = alert.dependency?.package?.name ?? '';
+        const ecosystem = alert.dependency?.package?.ecosystem ?? '';
+        const manifestPath = alert.dependency?.manifest_path ?? '';
+        const patchedVersion =
+          alert.security_vulnerability?.first_patched_version?.identifier ?? '';
+        if (!packageName || !manifestPath || !patchedVersion) {
+          throw new TRPCError({
+            code: 'BAD_REQUEST',
+            message: 'Alert has no package, manifest or patched version to fix.',
+          });
+        }
+        const manifest = await readRepoFile(octokit, input.owner, input.repo, manifestPath);
+        if (!manifest) {
+          throw new TRPCError({
+            code: 'NOT_FOUND',
+            message: `Manifest ${manifestPath} not found on the default branch.`,
+          });
+        }
+        const bump = bumpManifestDependency({
+          ecosystem,
+          manifestPath,
+          content: manifest.content,
+          packageName,
+          patchedVersion,
+        });
+        if (!bump.ok) throw new TRPCError({ code: 'BAD_REQUEST', message: bump.reason });
+        const { data: repoInfo } = await octokit.rest.repos.get({
+          owner: input.owner,
+          repo: input.repo,
+        });
+        const base = repoInfo.default_branch;
+        const { data: baseRef } = await octokit.rest.git.getRef({
+          owner: input.owner,
+          repo: input.repo,
+          ref: `heads/${base}`,
+        });
+        const branch = dependabotFixBranchName(packageName, patchedVersion);
+        try {
+          await octokit.rest.git.createRef({
+            owner: input.owner,
+            repo: input.repo,
+            ref: `refs/heads/${branch}`,
+            sha: baseRef.object.sha,
+          });
+        } catch (error) {
+          if (statusOf(error) === 422) {
+            throw new TRPCError({
+              code: 'CONFLICT',
+              message: `Branch ${branch} already exists — a fix PR may already be open.`,
+            });
+          }
+          throw error;
+        }
+        const text = dependabotFixPrText({
+          alertNumber: input.number,
+          packageName,
+          ecosystem,
+          manifestPath,
+          vulnerableRange: alert.security_vulnerability?.vulnerable_version_range ?? null,
+          patchedVersion,
+          from: bump.from,
+          to: bump.to,
+          summary: alert.security_advisory?.summary ?? null,
+          ghsaId: alert.security_advisory?.ghsa_id ?? null,
+          cveId: alert.security_advisory?.cve_id ?? null,
+        });
+        await octokit.rest.repos.createOrUpdateFileContents({
+          owner: input.owner,
+          repo: input.repo,
+          path: manifestPath,
+          branch,
+          sha: manifest.sha,
+          message: text.title,
+          content: Buffer.from(bump.content, 'utf8').toString('base64'),
+        });
+        const { data: pull } = await octokit.rest.pulls.create({
+          owner: input.owner,
+          repo: input.repo,
+          title: text.title,
+          body: text.body,
+          head: branch,
+          base,
+        });
+        return {
+          number: pull.number,
+          url: pull.html_url,
+          branch,
+          from: bump.from,
+          to: bump.to,
+        };
+      });
     }),
 };
