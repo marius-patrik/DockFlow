@@ -210,12 +210,12 @@
 ### Tables
 
 - [x] Insert table grid picker (rows × columns) — verified 10×8 picker, headless 2×4 insert 2026-12-27
-- [ ] Insert Table dialog (columns, rows, AutoFit behaviour, remember dimensions)
+- [x] Insert Table dialog (columns, rows, AutoFit behaviour, remember dimensions) — table bar dialog fields (columns 1–63, rows, fixed-width/fit-contents/fit-window AutoFit as real cell `colwidth` geometry, remember-dimensions localStorage), engine `src/lib/document/insert-tables.ts` unit-tested 2026-12-27
 - [ ] Draw table (freehand cell boundaries)
-- [ ] Convert text to table (separator choice)
-- [ ] Convert table to text
+- [x] Convert text to table (separator choice) — paragraphs/tabs/quote-aware commas/other character, header-row toggle, converts the selection (or current paragraph); server `document.insert.convertTextToTable` auto-MCP, round-trip unit-tested 2026-12-27
+- [x] Convert table to text — same separator choice replaces the table with paragraphs; server `document.insert.convertTableToText` auto-MCP, tab/comma round-trips unit-tested 2026-12-27
 - [ ] Excel spreadsheet embedded object insert
-- [ ] Quick Tables gallery (calendars, tabular lists, etc.)
+- [x] Quick Tables gallery (calendars, tabular lists, etc.) — month calendar (generated Monday-first, localised weekday header), tabular list, invoice, meeting agenda, comparison as data in the engine; server `document.insert.quickTables/quickTable` auto-MCP 2026-12-27
 - [ ] Full table feature set (§14)
 
 ### Illustrations

@@ -2487,3 +2487,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP, EN/CS/SK strings. Unit tests 11/11 incl. Typst
   round-trip; parity 78→83 checked / 706 remain. Contract
   `docs/plans/document-insert-pages.md`.
+- 2026-12-27: Document Insert > Tables remainder (parity §3): Insert
+  Table dialog fields (columns/rows, fixed/contents/window AutoFit as
+  cell `colwidth` geometry, remember dimensions), Convert Text to
+  Table / Table to Text (paragraphs/tabs/quote-aware commas/other,
+  header-row toggle, round-trips), Quick Tables gallery (generated
+  Monday-first month calendar with localised weekdays, tabular list,
+  invoice, agenda, comparison) — pure engine
+  `src/lib/document/insert-tables.ts`, transient `DocumentTableBar`
+  replacing the inline grid picker (no in-panel toolbar), server
+  `document.insert.table/quickTables/quickTable/convertTextToTable/
+  convertTableToText` auto-MCP, EN/CS/SK strings. Unit tests 8/8 +
+  i18n parity; parity 83→87 checked / 702 remain. Draw Table, embedded
+  Excel object and the §14 full table set remain. Contract
+  `docs/plans/document-insert-tables.md`.
