@@ -2,6 +2,12 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { cadDesigns } from '../db/schema';
+import {
+  captureJointAction,
+  explodeOffsets,
+  normalizeStoryboard,
+  sampleStoryboard,
+} from '../lib/cad/animation';
 import { explodeAssembly } from '../lib/cad/assembly';
 import {
   CAM_CUTTING_PRESETS,
@@ -61,6 +67,12 @@ import {
   PHYSICAL_MATERIAL_LIBRARY,
   resolveAppearance,
 } from '../lib/cad/materials';
+import {
+  defaultRenderScene,
+  focalLengthToFovDeg,
+  RENDER_ENVIRONMENTS,
+  RENDER_RESOLUTION_PRESETS,
+} from '../lib/cad/render';
 import { resolveDesignParameters } from '../lib/cad/resolve-design-parameters';
 import {
   nestFlatPattern,
@@ -86,7 +98,9 @@ import type {
   CadGenerativeStudy,
   CadMassProperties,
   CadRecomputeResult,
+  CadRenderScene,
   CadSimulationStudy,
+  CadStoryboard,
 } from '../lib/cad-types';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
@@ -101,9 +115,20 @@ import {
   generativeStudyInput,
   num,
   pointRefInput,
+  renderSceneInput,
   simulationStudyInput,
+  storyboardInput,
 } from './cad-input';
 import { cadKernelInstalled, callCadKernel } from './cad-kernel';
+import {
+  cadRenderJobs,
+  instanceCentres,
+  publishStoryboard,
+  renderDesignPng,
+  renderTurntable,
+  runRenderQueue,
+  storyboardRenderOptions,
+} from './cad-render';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -421,6 +446,60 @@ async function recomputeForDrawing(
     },
     warning: 'kernel recompute unavailable; drawing shows the bounding box',
   };
+}
+
+function findRenderScene(
+  document: CadDesign,
+  scene: CadRenderScene | undefined,
+  sceneId: string | undefined,
+): CadRenderScene {
+  if (scene) return scene;
+  return (
+    (document.renderScenes ?? []).find((entry) => entry.id === sceneId) ??
+    document.renderScenes?.[0] ??
+    defaultRenderScene()
+  );
+}
+
+function findStoryboard(
+  document: CadDesign,
+  storyboard: CadStoryboard | undefined,
+  storyboardId: string | undefined,
+): CadStoryboard {
+  if (storyboard) return normalizeStoryboard(storyboard);
+  const found =
+    (document.storyboards ?? []).find((entry) => entry.id === storyboardId) ??
+    document.storyboards?.[0];
+  if (!found) throw new TRPCError({ code: 'NOT_FOUND', message: 'design has no storyboard' });
+  return normalizeStoryboard(found);
+}
+
+/** Bbox box mesh so renders still show the model envelope when the
+ * kernel recompute is unavailable (warning carried to the caller). */
+function ensureRenderMesh(result: CadRecomputeResult): CadRecomputeResult {
+  if (result.mesh.positions.length > 0) return result;
+  const { min, max } = result.mass.bbox;
+  const corners: Array<[number, number, number]> = [
+    [min[0], min[1], min[2]],
+    [max[0], min[1], min[2]],
+    [max[0], max[1], min[2]],
+    [min[0], max[1], min[2]],
+    [min[0], min[1], max[2]],
+    [max[0], min[1], max[2]],
+    [max[0], max[1], max[2]],
+    [min[0], max[1], max[2]],
+  ];
+  const faces = [
+    [0, 1, 2, 3],
+    [4, 7, 6, 5],
+    [0, 4, 5, 1],
+    [1, 5, 6, 2],
+    [2, 6, 7, 3],
+    [3, 7, 4, 0],
+  ];
+  const indices: number[] = [];
+  for (const [a, b, c, d] of faces) indices.push(a, b, c, a, c, d);
+  return { ...result, mesh: { positions: corners.flat(), indices } };
 }
 
 export const cadRouter = t.router({
@@ -1633,6 +1712,270 @@ export const cadRouter = t.router({
   drawingPrintCheck: protectedProcedure
     .input(z.object({ expectedMm: num.positive(), measuredMm: num.positive() }))
     .mutation(async ({ input }) => verifyPrintScale(input)),
+
+  /** Render library: environments, resolution presets (§15). */
+  renderLibrary: protectedProcedure.query(async () => ({
+    environments: RENDER_ENVIRONMENTS.map(({ id, name }) => ({ id, name })),
+    resolutionPresets: RENDER_RESOLUTION_PRESETS,
+    defaultScene: defaultRenderScene(),
+  })),
+  /** Render one scene server-side (preview or final, same engine). */
+  renderScene: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        scene: renderSceneInput.optional(),
+        sceneId: z.string().min(1).max(100).optional(),
+        designName: z.string().max(200).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const scene = findRenderScene(
+        document,
+        input.scene as CadRenderScene | undefined,
+        input.sceneId,
+      );
+      const { result, warning } = await recomputeForDrawing(ctx.session.user.id, document);
+      const rendered = await renderDesignPng(document, ensureRenderMesh(result), scene);
+      const { rgba: _rgba, ...rest } = rendered;
+      return {
+        ...rest,
+        filename: `${input.designName ?? 'design'}-${scene.name}.png`,
+        fovDeg: focalLengthToFovDeg(scene.camera.focalLengthMm),
+        warning,
+        galleryEntry: {
+          id: `render-${Date.now().toString(36)}`,
+          name: `${input.designName ?? 'Design'} — ${scene.name}`,
+          sceneName: scene.name,
+          width: rendered.width,
+          height: rendered.height,
+          createdAt: new Date().toISOString(),
+          dataUrl:
+            rendered.base64.length <= 1_400_000
+              ? `data:image/png;base64,${rendered.base64}`
+              : undefined,
+        },
+      };
+    }),
+  /** Batch render queue: multiple scenes/views, progress + cancel. */
+  renderStart: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        scenes: z.array(renderSceneInput).min(1).max(24).optional(),
+        sceneIds: z.array(z.string().min(1).max(100)).max(24).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const scenes =
+        (input.scenes as CadRenderScene[] | undefined) ??
+        (input.sceneIds?.length
+          ? input.sceneIds.map((id) => findRenderScene(document, undefined, id))
+          : (document.renderScenes ?? [defaultRenderScene()]));
+      const { result } = await recomputeForDrawing(ctx.session.user.id, document);
+      const job = {
+        id: `render-job-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+        userId: ctx.session.user.id,
+        status: 'running' as const,
+        progress: 0,
+        total: scenes.length,
+        completed: 0,
+        cancelled: false,
+        results: [],
+      };
+      cadRenderJobs.set(job.id, job);
+      void runRenderQueue(job, document, ensureRenderMesh(result), scenes);
+      return { jobId: job.id, total: job.total };
+    }),
+  renderJob: protectedProcedure
+    .input(z.object({ jobId: z.string().min(1).max(100) }))
+    .query(async ({ ctx, input }) => {
+      const job = cadRenderJobs.get(input.jobId);
+      if (!job || job.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'render job not found' });
+      return {
+        status: job.status,
+        progress: job.progress,
+        total: job.total,
+        completed: job.completed,
+        error: job.error ?? null,
+        results: job.status === 'done' || job.status === 'cancelled' ? job.results : [],
+      };
+    }),
+  renderCancel: protectedProcedure
+    .input(z.object({ jobId: z.string().min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const job = cadRenderJobs.get(input.jobId);
+      if (!job || job.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'render job not found' });
+      job.cancelled = true;
+      return { jobId: job.id, cancelling: true };
+    }),
+  /** Turntable: frame sequence zip or MP4/WebM video. */
+  renderTurntable: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        scene: renderSceneInput.optional(),
+        sceneId: z.string().min(1).max(100).optional(),
+        frames: z.number().int().min(2).max(120).optional(),
+        format: z.enum(['mp4', 'webm', 'png-sequence']).optional(),
+        width: z.number().int().min(64).max(1280).optional(),
+        height: z.number().int().min(64).max(1280).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const scene = findRenderScene(
+        document,
+        input.scene as CadRenderScene | undefined,
+        input.sceneId,
+      );
+      const { result, warning } = await recomputeForDrawing(ctx.session.user.id, document);
+      const turntable = await renderTurntable(
+        document,
+        ensureRenderMesh(result),
+        scene,
+        input.frames ?? 36,
+        input.format ?? 'mp4',
+        input.width ?? 640,
+        input.height ?? 400,
+      );
+      return { ...turntable, warning };
+    }),
+  /** Sample a storyboard at a time (transforms/explode/camera/joints). */
+  animationSample: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        storyboard: storyboardInput.optional(),
+        storyboardId: z.string().min(1).max(100).optional(),
+        timeSec: num.min(0).max(600),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const storyboard = findStoryboard(
+        document,
+        input.storyboard as CadStoryboard | undefined,
+        input.storyboardId,
+      );
+      const sample = sampleStoryboard(storyboard, input.timeSec);
+      const { result } = await recomputeForDrawing(ctx.session.user.id, document);
+      const centres = instanceCentres(result);
+      return {
+        sample,
+        explodeOffsets: explodeOffsets(centres, sample.explodeFactor),
+        instances: centres,
+      };
+    }),
+  /** Render one animation frame at a storyboard time. */
+  animationFrame: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        scene: renderSceneInput.optional(),
+        sceneId: z.string().min(1).max(100).optional(),
+        storyboard: storyboardInput.optional(),
+        storyboardId: z.string().min(1).max(100).optional(),
+        timeSec: num.min(0).max(600),
+        width: z.number().int().min(64).max(1920).optional(),
+        height: z.number().int().min(64).max(1920).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const scene = findRenderScene(
+        document,
+        input.scene as CadRenderScene | undefined,
+        input.sceneId,
+      );
+      const storyboard = findStoryboard(
+        document,
+        input.storyboard as CadStoryboard | undefined,
+        input.storyboardId,
+      );
+      const { result, warning } = await recomputeForDrawing(ctx.session.user.id, document);
+      const meshResult = ensureRenderMesh(result);
+      const options = storyboardRenderOptions(storyboard, meshResult, input.timeSec);
+      const rendered = await renderDesignPng(
+        document,
+        meshResult,
+        {
+          ...scene,
+          resolution: {
+            preset: 'custom',
+            width: input.width ?? 640,
+            height: input.height ?? 400,
+          },
+          samples: 1,
+        },
+        options,
+      );
+      const { rgba: _rgba, ...rest } = rendered;
+      return { ...rest, sample: options.sample, warning };
+    }),
+  /** Publish a storyboard as MP4/WebM. */
+  animationPublish: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        scene: renderSceneInput.optional(),
+        sceneId: z.string().min(1).max(100).optional(),
+        storyboard: storyboardInput.optional(),
+        storyboardId: z.string().min(1).max(100).optional(),
+        format: z.enum(['mp4', 'webm']).optional(),
+        width: z.number().int().min(64).max(1280).optional(),
+        height: z.number().int().min(64).max(1280).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const scene = findRenderScene(
+        document,
+        input.scene as CadRenderScene | undefined,
+        input.sceneId,
+      );
+      const storyboard = findStoryboard(
+        document,
+        input.storyboard as CadStoryboard | undefined,
+        input.storyboardId,
+      );
+      const { result, warning } = await recomputeForDrawing(ctx.session.user.id, document);
+      const published = await publishStoryboard(
+        document,
+        ensureRenderMesh(result),
+        scene,
+        storyboard,
+        input.format ?? 'mp4',
+        input.width ?? 640,
+        input.height ?? 400,
+      );
+      return { ...published, warning };
+    }),
+  /** Capture current joint values as a storyboard action. */
+  animationCaptureJoint: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        jointId: z.string().min(1).max(100),
+        startSec: num.min(0).max(600).optional(),
+        durationSec: num.min(0.1).max(600).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      const action = captureJointAction(
+        input.document as CadDesign,
+        input.jointId,
+        `action-${Date.now().toString(36)}`,
+        input.startSec ?? 0,
+        input.durationSec ?? 2,
+      );
+      if (!action) throw new TRPCError({ code: 'NOT_FOUND', message: 'joint not found' });
+      return { action };
+    }),
   sheetMetalRules: protectedProcedure.query(async () => SHEET_METAL_RULE_LIBRARY),
   sheetMetalFlatPattern: protectedProcedure
     .input(

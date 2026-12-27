@@ -7,6 +7,7 @@ import type {
   CadDrawingView,
   CadRecomputeResult,
 } from '../cad-types';
+import { sampleStoryboard } from './animation';
 import {
   drawingBendRows,
   drawingBomRows,
@@ -815,7 +816,17 @@ function renderView(
     const instances = result.assembly?.instances ?? [];
     if (instances.length === 0)
       warnings.push(`exploded view ${view.id} needs an assembly; showing the design body`);
-    const factor = view.exploded?.factor ?? 1.5;
+    let factor = view.exploded?.factor ?? 1.5;
+    const storyboard = view.exploded?.storyboardId
+      ? (design.storyboards ?? []).find((entry) => entry.id === view.exploded?.storyboardId)
+      : undefined;
+    if (storyboard) {
+      const sample = sampleStoryboard(
+        storyboard,
+        view.exploded?.storyboardTimeSec ?? storyboard.durationSec,
+      );
+      factor = 1 + sample.explodeFactor * Math.max(0.1, factor - 1);
+    }
     const centreModel = result.mass.centroid;
     for (const instance of instances) {
       const offset = view.exploded?.offsets?.[instance.instanceId] ?? [0, 0, 0];

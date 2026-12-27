@@ -924,6 +924,8 @@ export const drawingInput = z.object({
           .object({
             factor: num.min(0).max(10),
             offsets: z.record(featureId, vec3).optional(),
+            storyboardId: featureId.optional(),
+            storyboardTimeSec: num.min(0).max(600).optional(),
           })
           .optional(),
         flatPattern: z.object({ bendAnnotations: z.boolean().optional() }).optional(),
@@ -1038,6 +1040,95 @@ export const drawingInput = z.object({
   generalTolerance: z.enum(['fine', 'medium', 'coarse', 'very-coarse']).optional(),
   generatedHash: z.string().max(64).optional(),
   generatedAt: z.string().max(40).optional(),
+});
+
+const vec3Input = z.tuple([num, num, num]);
+export const renderSceneInput = z.object({
+  id: featureId,
+  name: featureName,
+  environmentId: z.enum([
+    'studio',
+    'outdoor',
+    'workshop',
+    'sunset',
+    'dark-room',
+    'white-room',
+    'custom',
+  ]),
+  customEnvironmentImage: z.string().max(2_000_000).optional(),
+  customEnvironmentName: z.string().max(200).optional(),
+  environmentRotation: num.min(-360).max(360),
+  exposure: num.min(0.05).max(8),
+  backgroundVisible: z.boolean(),
+  ground: z.object({
+    enabled: z.boolean(),
+    shadowCatcher: z.boolean(),
+    reflections: z.boolean(),
+    offsetMm: num.min(0).max(10000),
+  }),
+  camera: z.object({
+    azimuthDeg: num.min(-720).max(720),
+    elevationDeg: num.min(-89).max(89),
+    distanceScale: num.min(1.05).max(30),
+    focalLengthMm: num.min(8).max(400),
+    focusScale: num.min(0.1).max(10),
+    aperture: num.min(0.7).max(64),
+  }),
+  resolution: z.object({
+    preset: z.string().max(50),
+    width: z.number().int().min(16).max(4096),
+    height: z.number().int().min(16).max(4096),
+  }),
+  transparentBackground: z.boolean(),
+  samples: z.number().int().min(1).max(3),
+});
+export const renderGalleryInput = z.object({
+  id: featureId,
+  name: featureName,
+  sceneName: z.string().max(200),
+  width: z.number().int().min(1).max(4096),
+  height: z.number().int().min(1).max(4096),
+  createdAt: z.string().max(50),
+  dataUrl: z.string().max(1_500_000).optional(),
+});
+const animationCameraInput = z.object({
+  azimuthDeg: num.min(-720).max(720),
+  elevationDeg: num.min(-89).max(89),
+  distanceScale: num.min(1.05).max(30),
+});
+export const storyboardInput = z.object({
+  id: featureId,
+  name: featureName,
+  kind: z.enum(['assembly', 'exploded', 'presentation']),
+  durationSec: num.min(0.1).max(600),
+  fps: z.number().int().min(1).max(60),
+  trailLines: z.boolean(),
+  actions: z
+    .array(
+      z.object({
+        id: featureId,
+        name: featureName,
+        kind: z.enum(['transform', 'explode', 'camera', 'visibility', 'joint']),
+        startSec: num.min(0).max(600),
+        durationSec: num.min(0).max(600),
+        easing: z.enum(['linear', 'ease-in', 'ease-out', 'ease-in-out', 'smooth']),
+        targetId: featureId.optional(),
+        fromTranslation: vec3Input.optional(),
+        toTranslation: vec3Input.optional(),
+        fromRotation: vec3Input.optional(),
+        toRotation: vec3Input.optional(),
+        fromFactor: num.min(-2).max(5).optional(),
+        toFactor: num.min(-2).max(5).optional(),
+        fromOpacity: num.min(0).max(1).optional(),
+        toOpacity: num.min(0).max(1).optional(),
+        jointId: featureId.optional(),
+        fromJointValues: vec3Input.optional(),
+        toJointValues: vec3Input.optional(),
+        fromCamera: animationCameraInput.optional(),
+        toCamera: animationCameraInput.optional(),
+      }),
+    )
+    .max(500),
 });
 
 export const designInput = z
@@ -1266,6 +1357,9 @@ export const designInput = z
     camTools: z.array(camToolInput).max(500).optional(),
     camOperationTemplates: z.array(camTemplateInput).max(200).optional(),
     drawings: z.array(drawingInput).max(50).optional(),
+    renderScenes: z.array(renderSceneInput).max(50).optional(),
+    renderGallery: z.array(renderGalleryInput).max(24).optional(),
+    storyboards: z.array(storyboardInput).max(50).optional(),
     modelParameterNames: z.record(z.string().max(200), z.string().trim().max(100)).optional(),
     features: z.array(featureInput).max(1000),
   })
