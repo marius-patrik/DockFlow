@@ -12,6 +12,7 @@ import {
   Waypoints,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -454,7 +455,12 @@ export function BoardEditor({
 
   return (
     <div className="flex h-full min-h-0">
-      <aside className="flex w-56 shrink-0 flex-col gap-2 overflow-y-auto border-r p-2">
+      <PanelSidebar
+        id="kicad-board"
+        side="left"
+        defaultWidth={224}
+        className="flex flex-col gap-2 overflow-y-auto border-r p-2"
+      >
         <p className="text-xs font-medium text-muted-foreground">Layers</p>
         {board.layers
           .filter((l) => LAYER_COLOURS[l.name])
@@ -545,7 +551,7 @@ export function BoardEditor({
             </button>
           ))}
         </div>
-      </aside>
+      </PanelSidebar>
       <div className="relative min-w-0 flex-1 overflow-hidden">
         <canvas
           ref={canvasRef}

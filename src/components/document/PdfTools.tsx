@@ -10,6 +10,7 @@ import {
 import { Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PanelSidebar } from '@/components/PanelSidebar';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -268,7 +269,12 @@ export function PdfTools({
   const sectionTitle = 'px-1 pt-3 text-[11px] font-semibold uppercase tracking-wide opacity-60';
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col overflow-y-auto border-l border-border bg-(--shell-background) p-2 text-(--shell-foreground)">
+    <PanelSidebar
+      id="pdf-tools"
+      side="right"
+      defaultWidth={256}
+      className="flex flex-col overflow-y-auto border-l border-border bg-(--shell-background) p-2 text-(--shell-foreground)"
+    >
       <div className="flex items-center gap-1 px-1">
         <span className="text-sm font-medium">{t('document.pdfTools', 'PDF tools')}</span>
         <span className="flex-1" />
@@ -563,6 +569,6 @@ export function PdfTools({
           </Button>
         </div>
       ) : null}
-    </aside>
+    </PanelSidebar>
   );
 }

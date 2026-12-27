@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
+import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -416,7 +417,12 @@ export function KicadPanel() {
         </div>
       ) : (
         <div className="flex min-h-0 flex-1">
-          <aside className="flex w-56 shrink-0 flex-col gap-2 border-r p-2">
+          <PanelSidebar
+            id="kicad"
+            side="left"
+            defaultWidth={224}
+            className="flex flex-col gap-2 border-r p-2"
+          >
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
@@ -458,7 +464,7 @@ export function KicadPanel() {
                 </p>
               )}
             </div>
-          </aside>
+          </PanelSidebar>
           <div className="relative min-w-0 flex-1 overflow-hidden">
             <canvas
               ref={canvasRef}

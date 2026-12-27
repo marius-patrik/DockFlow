@@ -491,6 +491,10 @@
      blur, hairline border, large radius) with data only. Behaviour
      (position/align/offset/size/magnification/auto-hide/labels) is
      general.* settings; see docs/STYLING-ENGINE.md dock section. */
+  /* Panel sidebars: shared PanelSidebar resize handle. */
+  --panel-sidebar-handle-width: 6px;
+  --panel-sidebar-handle-background: transparent;
+  --panel-sidebar-handle-hover-background: var(--ring);
   --dock-background: var(--popover);
   --dock-foreground: var(--popover-foreground);
   --dock-border: var(--border);

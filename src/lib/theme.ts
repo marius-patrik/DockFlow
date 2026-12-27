@@ -347,6 +347,22 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   ),
   // Floating dock (pinned placement): painted surface only; behaviour
   // is general.pinnedDock* settings. Defaults chain into the palette.
+  // Panel sidebars (shared PanelSidebar component): resize-handle paint.
+  length('Panel sidebar', 'panel-sidebar-handle-width', 'Resize handle width', '6px', 2, 16, 1),
+  color(
+    'Panel sidebar',
+    'panel-sidebar-handle-background',
+    'Resize handle',
+    'transparent',
+    'transparent',
+  ),
+  color(
+    'Panel sidebar',
+    'panel-sidebar-handle-hover-background',
+    'Resize handle hover',
+    'var(--ring)',
+    'var(--ring)',
+  ),
   color('Dock', 'dock-background', 'Dock background', 'var(--popover)', 'var(--popover)'),
   color(
     'Dock',
