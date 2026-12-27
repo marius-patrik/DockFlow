@@ -15,6 +15,7 @@ import { NumericInput } from '@/components/NumericInput';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
   Dialog,
   DialogContent,
   DialogFooter,
@@ -26,6 +27,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import {
   type CommitOpTarget,
   cherryPickGuidance,
   commitSubject,
@@ -392,13 +394,8 @@ function ProtectionDialog({
           <p className="text-sm text-muted-foreground">{t('repository.refs.noProtection')}</p>
         )}
         <div className="grid gap-2 text-sm">
-          <label htmlFor="branch-protection-reviews" className="flex items-center gap-2">
-            {t('repository.refs.requiredApprovingReviews')}
-            <Input
-              id="branch-protection-reviews"
-              type="number"
           <label className="flex items-center gap-2" htmlFor="branch-required-reviews">
-            Required approving reviews
+            {t('repository.refs.requiredApprovingReviews')}
             <NumericInput
               id="branch-required-reviews"
               min={0}
