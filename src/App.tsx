@@ -443,7 +443,7 @@ function DockflowShell() {
   useEffect(() => installClipboardCapture(), []);
 
   // Warm panel chunks on idle so first panel opens are instant;
-  // general.prefetchStrategy picks pinned (default) / recents / all / off.
+  // general.prefetchStrategy picks all (default) / pinned / recents / off.
   const prefetchStrategy = useSetting<string>('general.prefetchStrategy');
   // biome-ignore lint/correctness/useExhaustiveDependencies: once per launch, launch strategy value
   useEffect(() => {
@@ -451,9 +451,9 @@ function DockflowShell() {
     const layoutText = state.layoutBlob ? JSON.stringify(state.layoutBlob) : '';
     const recents = PANEL_IDS.filter((id) => layoutText.includes(`"${id}"`));
     const strategy =
-      prefetchStrategy === 'recents' || prefetchStrategy === 'all' || prefetchStrategy === 'off'
+      prefetchStrategy === 'recents' || prefetchStrategy === 'pinned' || prefetchStrategy === 'off'
         ? prefetchStrategy
-        : 'pinned';
+        : 'all';
     prefetchPanelsOnIdle(strategy, state.pinnedPanels, recents);
   }, []);
 
