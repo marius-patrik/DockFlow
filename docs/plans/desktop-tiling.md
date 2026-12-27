@@ -1,6 +1,6 @@
 # Desktop tiling + floating windows — plan & contract
 
-Status: slices 1–2 built (2026-12-27). Patrik: "make the tiling work like
+Status: slices 1–4 built (2026-12-27). Patrik: "make the tiling work like
 a proper desktop" + clarification: **first-class tiling AND first-class
 floating — both peers, neither a fallback.**
 
@@ -146,5 +146,13 @@ groups/floating/serialisation compatibility; a WM library for floating
    reorder for tie-breaking, match tester showing the winning rule,
    validation for empty/duplicate match and snap-on-tiled; same data
    the context menu and `window.rule-*` commands write, EN/CS/SK).
-4. Next: multi-monitor/Tauri native window parity when desktop
+4. **This slice**: workspace management (rename in overview,
+   reorder, next/previous switching with wrap `mod+ctrl+arrows`,
+   move-window-to-adjacent-and-follow `mod+ctrl+shift+arrows`,
+   delete clears rule workspace refs instead of retargeting;
+   `workspace-ops.ts`) + floating arrangement (cascade all floating
+   windows, centre active, cycle floating focus both ways;
+   `floating-arrange.ts`, `window.cascade-floating` /
+   `centre-floating` / `cycle-floating(-reverse)` commands).
+5. Next: multi-monitor/Tauri native window parity when desktop
    build lands.

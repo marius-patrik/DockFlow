@@ -4535,3 +4535,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   `validateWindowRule`/`normalizeWindowRule`/`replaceWindowRule`/
   `moveWindowRule`; unit tests 23/23 window-manager. Contract
   `docs/plans/desktop-tiling.md` slice 3. Client-only.
+
+- 2026-12-27: Desktop tiling slice 4 (stacked on slice 3):
+  workspace rename/reorder/adjacent-switch/move-and-follow + delete
+  clearing rule workspace refs (`workspace-ops.ts`), floating
+  cascade/centre/cycle (`floating-arrange.ts`), commands
+  `workspace.next/previous/move-window-next/move-window-previous`,
+  `window.cascade-floating/centre-floating/cycle-floating(-reverse)`,
+  overview rename/reorder controls, EN/CS/SK. Unit 31/31.

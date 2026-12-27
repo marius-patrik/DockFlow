@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Workspaces grew up: rename and reorder them in the window overview, jump to the next or previous workspace with Ctrl+arrows, send a window to the neighbouring workspace and follow it, and cascade, centre or cycle your floating windows from the command palette',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Window rules editor in Settings: decide how any panel opens — floating or tiled, snapped, always on top, or on a chosen workspace — with glob matches like editor:* and a tester that shows which rule wins',
     surface: 'Window manager',
   },
