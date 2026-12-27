@@ -212,9 +212,7 @@ export const illustratorLivePaintProcedures = {
   /** Release a Live Paint group back to source paths. */
   livePaintRelease: protectedProcedure
     .input(z.object({ document: documentInput, groupId: z.string().max(128) }))
-    .mutation(({ input }) =>
-      releaseLivePaint(normalizeDocument(input.document), input.groupId),
-    ),
+    .mutation(({ input }) => releaseLivePaint(normalizeDocument(input.document), input.groupId)),
   /** Alt-pick the fill paint under a point. */
   paintPick: protectedProcedure
     .input(z.object({ document: documentInput, point: vec }))

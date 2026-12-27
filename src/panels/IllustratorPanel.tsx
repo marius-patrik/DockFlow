@@ -16,6 +16,11 @@ import {
   buildEnvelopeBlendRepeatMenuItems,
 } from '@/components/illustrator/effects-menus';
 import { FilePanel } from '@/components/illustrator/FilePanel';
+import {
+  defaultPaintOptions,
+  type PaintOptions,
+  PaintPanel,
+} from '@/components/illustrator/PaintPanel';
 import { PrepressPanel } from '@/components/illustrator/PrepressPanel';
 import { SelectionPanel } from '@/components/illustrator/SelectionPanel';
 import { ShapesPanel } from '@/components/illustrator/ShapesPanel';
@@ -81,6 +86,7 @@ import {
   recoveryOffer,
   type SaveOptions,
 } from '@/lib/illustrator/lifecycle';
+import { livePaintHit, pickPaintAt } from '@/lib/illustrator/live-paint';
 import { makeClippingMask, makeOpacityMask, releaseClippingMask } from '@/lib/illustrator/masks';
 import {
   type Appearance,
@@ -171,6 +177,9 @@ type Tool =
   | 'eraser'
   | 'knife'
   | 'shaper'
+  | 'shape-builder'
+  | 'live-paint'
+  | 'live-paint-select'
   | 'scissors'
   | 'rect'
   | 'ellipse'
@@ -214,6 +223,9 @@ const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'pencil', label: 'Pencil', shortcut: 'N' },
   { id: 'curvature', label: 'Curvature', shortcut: 'Shift+`' },
   { id: 'shaper', label: 'Shaper', shortcut: 'Shift+N' },
+  { id: 'shape-builder', label: 'Shape Builder', shortcut: 'Shift+M' },
+  { id: 'live-paint', label: 'Live Paint Bucket', shortcut: 'K' },
+  { id: 'live-paint-select', label: 'Live Paint Selection', shortcut: 'Shift+L' },
   { id: 'scissors', label: 'Scissors', shortcut: 'C' },
   { id: 'rect', label: 'Rectangle', shortcut: 'M' },
   { id: 'ellipse', label: 'Ellipse', shortcut: 'L' },
@@ -301,6 +313,7 @@ export function IllustratorPanel() {
     | 'select'
     | 'shapes'
     | 'drawing'
+    | 'paint'
     | 'file'
   >('appearance');
   const [tabOrder, setTabOrder] = useState<string[]>([]);
@@ -324,6 +337,21 @@ export function IllustratorPanel() {
     }
   });
   const [drawingMode, setDrawingMode] = useState<DrawingMode>('normal');
+  const [paintOptions, setPaintOptions] = useState<PaintOptions>(() => {
+    try {
+      return {
+        ...defaultPaintOptions(),
+        ...JSON.parse(localStorage.getItem('dockflow:illustrator:paint') ?? 'null'),
+      };
+    } catch {
+      return defaultPaintOptions();
+    }
+  });
+  const [paintSelection, setPaintSelection] = useState<{
+    groupId: string;
+    faceId: string | null;
+    edgeId: string | null;
+  } | null>(null);
   const [penSession, setPenSession] = useState<{
     anchors: PenAnchorInput[];
     continueFrom?: { nodeId: string; subpathIndex: number; atStart: boolean };
@@ -384,7 +412,8 @@ export function IllustratorPanel() {
   }, [doc]);
   useEffect(() => {
     localStorage.setItem('dockflow:illustrator:drawing', JSON.stringify(drawingOptions));
-  }, [drawingOptions]);
+    localStorage.setItem('dockflow:illustrator:paint', JSON.stringify(paintOptions));
+  }, [drawingOptions, paintOptions]);
   // Recovery: offer a snapshot newer than the last explicit save (§1).
   useEffect(() => {
     try {
@@ -505,6 +534,211 @@ export function IllustratorPanel() {
       : filled
         ? defaultAppearance()
         : { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 };
+
+  // --- Shape Builder / Live Paint / Shaper (parity §3, slice 15) ---
+  const livePaintGroup = selected?.kind === 'group' && selected.livePaint ? selected : null;
+  const shaperGroup = selected?.kind === 'group' && selected.shaper ? selected : null;
+  const paintServerError = () =>
+    setStatus('Shape Builder / Live Paint needs sign-in (server Clipper2)');
+  const runShapeBuilder = async (gesture: Vec[], alt: boolean, shift: boolean) => {
+    const operands = selection.length ? selection : doc.nodes;
+    if (alt && shift) {
+      const picked = pickPaintAt(doc, gesture[0]);
+      const color = picked ? paintBaseColor(picked, doc.swatches) : null;
+      if (color) {
+        setPaintOptions({ ...paintOptions, fillColor: color });
+        setStatus(`Picked fill ${color}`);
+      } else setStatus('No fill to pick there');
+      return;
+    }
+    try {
+      const result = await client.illustrator.shapeBuilder.mutate({
+        document: doc as never,
+        ids: operands.map((n) => n.id),
+        gesture,
+        mode: alt ? 'delete' : 'merge',
+        fill: solidPaint(paintOptions.fillColor),
+        gap: paintOptions.builderGap,
+      });
+      if (!result.mergedFaces) {
+        setStatus('Shape Builder: drag across faces of selected shapes');
+        return;
+      }
+      commit(result.document as VectorDocument);
+      selectMany(result.nodeIds);
+      setStatus(
+        alt ? 'Shape Builder: face deleted' : `Shape Builder: merged ${result.mergedFaces} faces`,
+      );
+    } catch {
+      paintServerError();
+    }
+  };
+  const makeLivePaintFromSelection = async () => {
+    const operands = selection.length ? selection : doc.nodes;
+    try {
+      const result = await client.illustrator.livePaintMake.mutate({
+        document: doc as never,
+        ids: operands.map((n) => n.id),
+        gapSize: paintOptions.gapSize,
+        gap: paintOptions.gap,
+      });
+      if (result.groupId) {
+        commit(result.document as VectorDocument);
+        selectOnly(result.groupId);
+        setStatus('Live Paint group created: click faces to fill, edges to stroke');
+      } else setStatus('Live Paint: select overlapping artwork first');
+    } catch {
+      paintServerError();
+    }
+  };
+  const livePaintClick = async (point: Vec) => {
+    try {
+      let document = doc;
+      let groupId = livePaintGroup?.id ?? null;
+      if (!groupId) {
+        const hit = hitNode(doc, point);
+        const operands =
+          selection.length >= 2
+            ? selection
+            : doc.nodes.filter((n) => {
+                if (!hit) return false;
+                const a = nodeBounds(n);
+                const b = nodeBounds(hit);
+                return (
+                  a.x < b.x + b.width &&
+                  a.x + a.width > b.x &&
+                  a.y < b.y + b.height &&
+                  a.y + a.height > b.y
+                );
+              });
+        if (operands.length < 1) {
+          setStatus('Live Paint: click overlapping artwork');
+          return;
+        }
+        const made = await client.illustrator.livePaintMake.mutate({
+          document: doc as never,
+          ids: operands.map((n) => n.id),
+          gapSize: paintOptions.gapSize,
+          gap: paintOptions.gap,
+        });
+        if (!made.groupId) return;
+        document = made.document as VectorDocument;
+        groupId = made.groupId;
+      }
+      const hit = livePaintHit(document, groupId, point, 6 / view.scale);
+      const result = hit.edgeId
+        ? await client.illustrator.livePaintPaintEdge.mutate({
+            document: document as never,
+            groupId,
+            edgeId: hit.edgeId,
+            stroke: solidPaint(paintOptions.fillColor),
+          })
+        : await client.illustrator.livePaintPaintFace.mutate({
+            document: document as never,
+            groupId,
+            point,
+            fill: solidPaint(paintOptions.fillColor),
+          });
+      commit(result.document as VectorDocument);
+      selectOnly(groupId);
+      setStatus(hit.edgeId ? 'Live Paint edge stroked' : 'Live Paint face filled');
+    } catch {
+      paintServerError();
+    }
+  };
+  const livePaintSelectClick = (point: Vec) => {
+    const group =
+      livePaintGroup ??
+      doc.nodes.find(
+        (n) =>
+          n.kind === 'group' &&
+          n.livePaint &&
+          livePaintHit(doc, n.id, point, 6 / view.scale).faceId,
+      );
+    if (!group || group.kind !== 'group') {
+      setStatus('Live Paint Selection: click a Live Paint group face or edge');
+      return;
+    }
+    const hit = livePaintHit(doc, group.id, point, 6 / view.scale);
+    setPaintSelection({ groupId: group.id, ...hit });
+    selectOnly(group.id);
+    setStatus(
+      hit.edgeId
+        ? 'Live Paint edge selected'
+        : hit.faceId
+          ? 'Live Paint face selected'
+          : 'Nothing there',
+    );
+  };
+  const recolourPaintSelection = async () => {
+    if (!paintSelection) return;
+    try {
+      const result = paintSelection.edgeId
+        ? await client.illustrator.livePaintPaintEdge.mutate({
+            document: doc as never,
+            groupId: paintSelection.groupId,
+            edgeId: paintSelection.edgeId,
+            stroke: solidPaint(paintOptions.fillColor),
+          })
+        : await client.illustrator.livePaintPaintFace.mutate({
+            document: doc as never,
+            groupId: paintSelection.groupId,
+            faceId: paintSelection.faceId ?? undefined,
+            fill: solidPaint(paintOptions.fillColor),
+          });
+      commit(result.document as VectorDocument);
+      setStatus('Recoloured');
+    } catch {
+      paintServerError();
+    }
+  };
+  const shaperScribbleGesture = async (points: Vec[]): Promise<boolean> => {
+    // Scribble over a Shaper group, or over plain shapes (grouped first).
+    const group =
+      shaperGroup ??
+      doc.nodes.find(
+        (n) =>
+          n.kind === 'group' &&
+          n.shaper &&
+          points.some((p) => {
+            const b = nodeBounds(n);
+            return p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
+          }),
+      );
+    try {
+      let document = doc;
+      let groupId = group?.id ?? null;
+      if (!groupId) {
+        const touched = doc.nodes.filter((n) => {
+          const b = nodeBounds(n);
+          return points.some(
+            (p) => p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height,
+          );
+        });
+        if (!touched.length) return false;
+        const made = await client.illustrator.shaperGroup.mutate({
+          document: doc as never,
+          ids: touched.map((n) => n.id),
+        });
+        if (!made.groupId) return false;
+        document = made.document as VectorDocument;
+        groupId = made.groupId;
+      }
+      const result = await client.illustrator.shaperScribble.mutate({
+        document: document as never,
+        groupId,
+        points,
+      });
+      if (result.action === 'none') return false;
+      commit(result.document as VectorDocument);
+      selectOnly(groupId);
+      setStatus(result.action === 'combine' ? 'Shaper: shapes combined' : 'Shaper: region deleted');
+      return true;
+    } catch {
+      paintServerError();
+      return true;
+    }
+  };
   const snappedPoint = (point: Vec): Vec =>
     snapDrawingPoint(doc, point, {
       tolerance: 6 / view.scale,
@@ -739,7 +973,11 @@ export function IllustratorPanel() {
       setStatus(`Symbolism: ${symbolismTool}`);
     } else if (tool === 'width') {
       widthToolDown(point, event);
-    } else if (tool === 'pencil' || tool === 'shaper') {
+    } else if (tool === 'live-paint') {
+      void livePaintClick(point);
+    } else if (tool === 'live-paint-select') {
+      livePaintSelectClick(point);
+    } else if (tool === 'pencil' || tool === 'shaper' || tool === 'shape-builder') {
       dragRef.current = { start: point, pen: [point] };
     } else if (tool === 'curvature') {
       const snapped = snappedPoint(point);
@@ -1030,7 +1268,7 @@ export function IllustratorPanel() {
       const recognised = recogniseShape(points);
       const xs = points.map((pt) => pt.x);
       const ys = points.map((pt) => pt.y);
-      addNode({
+      const recognisedNode: VectorNode = {
         kind: 'shape',
         id: newId(),
         name: recognised.shape,
@@ -1043,19 +1281,52 @@ export function IllustratorPanel() {
         appearance: currentAppearance(true),
         visible: true,
         locked: false,
-      });
+      };
+      const existingGroup = doc.nodes.find(
+        (n) =>
+          n.kind === 'group' &&
+          n.shaper &&
+          recognisedNode.kind === 'shape' &&
+          (() => {
+            const b = nodeBounds(n);
+            return (
+              recognisedNode.x < b.x + b.width &&
+              recognisedNode.x + recognisedNode.width > b.x &&
+              recognisedNode.y < b.y + b.height &&
+              recognisedNode.y + recognisedNode.height > b.y
+            );
+          })(),
+      );
+      if (existingGroup?.kind === 'group') {
+        commit({
+          ...doc,
+          nodes: doc.nodes.map((n) =>
+            n.id === existingGroup.id
+              ? { ...existingGroup, children: [...existingGroup.children, recognisedNode] }
+              : n,
+          ),
+        });
+        selectOnly(existingGroup.id);
+      } else {
+        void client.illustrator.shaperGroup
+          .mutate({
+            document: { ...doc, nodes: [...doc.nodes, recognisedNode] } as never,
+            ids: [recognisedNode.id],
+          })
+          .then((result) => {
+            if (result.groupId) {
+              commit(result.document as VectorDocument);
+              selectOnly(result.groupId);
+            } else addNode(recognisedNode);
+          })
+          .catch(() => addNode(recognisedNode));
+      }
       setStatus(`Shaper recognised ${recognised.shape}`);
       return;
     }
-    const simplified = simplifyPolyline(points, 1.5 / view.scale);
-    addNode({
-      kind: 'path',
-      id: newId(),
-      name: 'Pencil path',
-      subpaths: [{ closed: false, anchors: fitAnchors(simplified, false) }],
-      appearance: currentAppearance(false),
-      visible: true,
-      locked: false,
+    // Open scribble across shapes: combine/delete via the Shaper group.
+    void shaperScribbleGesture(points).then((handled) => {
+      if (!handled) setStatus('Shaper: draw a closed shape, or scribble across shapes');
     });
   };
   const finishDrawingStroke = (
@@ -1252,9 +1523,12 @@ export function IllustratorPanel() {
       tool === 'pencil' ||
       tool === 'blob' ||
       tool === 'eraser' ||
-      tool === 'knife'
+      tool === 'knife' ||
+      tool === 'live-paint' ||
+      tool === 'live-paint-select' ||
+      tool === 'shape-builder'
     )
-      setHoverPoint(snappedPoint(rawPoint));
+      setHoverPoint(rawPoint);
     if (!drag) return;
     const point =
       drag.creating === 'pen-anchor' && event.shiftKey
@@ -1306,7 +1580,8 @@ export function IllustratorPanel() {
         tool === 'join' ||
         tool === 'blob' ||
         tool === 'eraser' ||
-        tool === 'knife') &&
+        tool === 'knife' ||
+        tool === 'shape-builder') &&
       drag.pen
     ) {
       drag.pen.push(point);
@@ -1492,6 +1767,11 @@ export function IllustratorPanel() {
     }
     if (tool === 'paintbrush' && drag?.pen && drag.pen.length > 2) {
       finishPaintbrush(drag.pen, drag.pressures ?? []);
+      dragRef.current = null;
+      return;
+    }
+    if (tool === 'shape-builder' && drag?.pen) {
+      void runShapeBuilder(drag.pen, event.altKey, event.shiftKey);
       dragRef.current = null;
       return;
     }
@@ -2130,6 +2410,9 @@ export function IllustratorPanel() {
         else if (key === 'y') setTool('magic-wand');
         else if (key === 'p') setTool('pen');
         else if (key === 'n') setTool(event.shiftKey ? 'shaper' : 'pencil');
+        else if (key === 'm' && event.shiftKey) setTool('shape-builder');
+        else if (key === 'k') setTool('live-paint');
+        else if (key === 'l' && event.shiftKey) setTool('live-paint-select');
         else if (key === 'c') setTool('scissors');
         if (!selected) return;
         if (key === 'x') swapFillStroke();
@@ -2479,6 +2762,40 @@ export function IllustratorPanel() {
                     ))}
                   </g>
                 )}
+                {(tool === 'live-paint' || tool === 'live-paint-select') &&
+                  hoverPoint &&
+                  (() => {
+                    const group =
+                      livePaintGroup ?? doc.nodes.find((n) => n.kind === 'group' && n.livePaint);
+                    if (!group || group.kind !== 'group' || !group.livePaint) return null;
+                    const hit = livePaintHit(doc, group.id, hoverPoint, 6 / view.scale);
+                    const face = group.livePaint.faces.find((f) => f.id === hit.faceId);
+                    const edge = group.livePaint.edges.find((e) => e.id === hit.edgeId);
+                    const toScreen = (pt: Vec) =>
+                      `${pt.x * view.scale + view.offsetX},${pt.y * view.scale + view.offsetY}`;
+                    return (
+                      <g pointerEvents="none">
+                        {face?.rings.map((ring, i) => (
+                          <polygon
+                            key={`lp-face-${i}`}
+                            points={ring.map(toScreen).join(' ')}
+                            fill={paintOptions.fillColor}
+                            fillOpacity={0.35}
+                            stroke="#e8590c"
+                            strokeWidth={1.5}
+                          />
+                        ))}
+                        {edge && (
+                          <polyline
+                            points={edge.points.map(toScreen).join(' ')}
+                            fill="none"
+                            stroke="#e8590c"
+                            strokeWidth={Math.max(2, edge.weight * view.scale)}
+                          />
+                        )}
+                      </g>
+                    );
+                  })()}
                 {doc.guides.map((guide) =>
                   guide.orientation === 'horizontal' ? (
                     <line
@@ -2528,6 +2845,7 @@ export function IllustratorPanel() {
               ['select', 'Select'],
               ['shapes', 'Shapes'],
               ['drawing', 'Drawing'],
+              ['paint', 'Paint'],
             ] as const
           )
             .slice()
@@ -2720,6 +3038,74 @@ export function IllustratorPanel() {
                 onFinishPath={() => {
                   if (penSession) finishPen(false);
                   if (curvatureSession) finishCurvature();
+                }}
+              />
+            )}
+            {sidebarTab === 'paint' && (
+              <PaintPanel
+                options={paintOptions}
+                onOptions={setPaintOptions}
+                hasSelection={selection.length > 0}
+                livePaintGroupId={livePaintGroup?.id ?? null}
+                shaperChildren={
+                  shaperGroup?.children.map((child) => ({ id: child.id, name: child.name })) ?? []
+                }
+                paintSelection={paintSelection}
+                onMakeLivePaint={() => void makeLivePaintFromSelection()}
+                onExpandLivePaint={() => {
+                  if (!livePaintGroup) return;
+                  void client.illustrator.livePaintExpand
+                    .mutate({
+                      document: doc as never,
+                      groupId: livePaintGroup.id,
+                      mergeSameFill: paintOptions.mergeSameFill,
+                    })
+                    .then((result) => {
+                      commit(result.document as VectorDocument);
+                      selectMany(result.nodeIds);
+                      setStatus('Live Paint expanded');
+                    })
+                    .catch(paintServerError);
+                }}
+                onReleaseLivePaint={() => {
+                  if (!livePaintGroup) return;
+                  void client.illustrator.livePaintRelease
+                    .mutate({ document: doc as never, groupId: livePaintGroup.id })
+                    .then((result) => {
+                      commit(result.document as VectorDocument);
+                      selectMany(result.nodeIds);
+                      setStatus('Live Paint released');
+                    })
+                    .catch(paintServerError);
+                }}
+                onGapChange={(gapSize, gap) => {
+                  if (!livePaintGroup) return;
+                  void client.illustrator.livePaintGap
+                    .mutate({ document: doc as never, groupId: livePaintGroup.id, gapSize, gap })
+                    .then((result) => {
+                      commit(result.document as VectorDocument);
+                      setStatus(`Live Paint gap: ${gapSize}`);
+                    })
+                    .catch(paintServerError);
+                }}
+                onRecolourSelection={() => void recolourPaintSelection()}
+                onEditShaperChild={(childId, edit) => {
+                  if (!shaperGroup) return;
+                  void client.illustrator.shaperEdit
+                    .mutate({
+                      document: doc as never,
+                      groupId: shaperGroup.id,
+                      childId,
+                      dx: edit.dx,
+                      dy: edit.dy,
+                      scale: edit.scale,
+                      fill: edit.recolour ? solidPaint(paintOptions.fillColor) : undefined,
+                    })
+                    .then((result) => {
+                      commit(result.document as VectorDocument);
+                      setStatus('Shaper shape edited');
+                    })
+                    .catch(paintServerError);
                 }}
               />
             )}

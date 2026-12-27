@@ -1500,10 +1500,7 @@ function normalizeNode(node: VectorNode): VectorNode {
       livePaint: normalizeLivePaint(base.livePaint),
       shaper: base.shaper
         ? {
-            scribbleWidth: Math.min(
-              200,
-              Math.max(1, Number(base.shaper.scribbleWidth) || 24),
-            ),
+            scribbleWidth: Math.min(200, Math.max(1, Number(base.shaper.scribbleWidth) || 24)),
           }
         : undefined,
       children: (base.children ?? []).map(normalizeNode),

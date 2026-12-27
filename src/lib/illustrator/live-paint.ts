@@ -11,8 +11,8 @@ import {
   nodeBounds,
   nodeSubpaths,
   type Paint,
-  strokeItem,
   type Subpath,
+  strokeItem,
   type Vec,
   type VectorDocument,
   type VectorNode,
@@ -36,9 +36,7 @@ export const LIVE_PAINT_GAPS: Record<Exclude<LivePaintGapSize, 'custom'>, number
   large: 12,
 };
 export function resolveGap(gapSize: LivePaintGapSize, customGap = 0): number {
-  return gapSize === 'custom'
-    ? Math.min(500, Math.max(0, customGap))
-    : LIVE_PAINT_GAPS[gapSize];
+  return gapSize === 'custom' ? Math.min(500, Math.max(0, customGap)) : LIVE_PAINT_GAPS[gapSize];
 }
 
 const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -76,7 +74,8 @@ function pointSegmentDistance(point: Vec, a: Vec, b: Vec): { d: number; t: numbe
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const len2 = dx * dx + dy * dy;
-  const t = len2 === 0 ? 0 : Math.min(1, Math.max(0, ((point.x - a.x) * dx + (point.y - a.y) * dy) / len2));
+  const t =
+    len2 === 0 ? 0 : Math.min(1, Math.max(0, ((point.x - a.x) * dx + (point.y - a.y) * dy) / len2));
   return { d: Math.hypot(point.x - (a.x + dx * t), point.y - (a.y + dy * t)), t };
 }
 function segmentsCross(a: Vec, b: Vec, c: Vec, d: Vec): Vec | null {
@@ -255,9 +254,7 @@ export function computeEdges(nodes: VectorNode[], gap = 0): LivePaintEdge[] {
   // Dedupe coincident edges (shared borders appear from both operands).
   const seen = new Set<string>();
   return edges.filter((edge) => {
-    const key = edge.points
-      .map((p) => `${Math.round(p.x * 10)},${Math.round(p.y * 10)}`)
-      .join(' ');
+    const key = edge.points.map((p) => `${Math.round(p.x * 10)},${Math.round(p.y * 10)}`).join(' ');
     const reversed = [...edge.points]
       .reverse()
       .map((p) => `${Math.round(p.x * 10)},${Math.round(p.y * 10)}`)
@@ -360,8 +357,7 @@ export function paintLivePaintFace(
   fill: Paint | null,
 ): { document: VectorDocument; faceId: string | null } {
   const faceId =
-    target.faceId ??
-    (target.point ? livePaintHit(doc, groupId, target.point, 0).faceId : null);
+    target.faceId ?? (target.point ? livePaintHit(doc, groupId, target.point, 0).faceId : null);
   if (!faceId) return { document: doc, faceId: null };
   return {
     document: updateLivePaint(doc, groupId, (spec) => ({
@@ -383,9 +379,7 @@ export function paintLivePaintEdge(
 ): { document: VectorDocument; edgeId: string | null } {
   const edgeId =
     target.edgeId ??
-    (target.point
-      ? livePaintHit(doc, groupId, target.point, target.tolerance ?? 6).edgeId
-      : null);
+    (target.point ? livePaintHit(doc, groupId, target.point, target.tolerance ?? 6).edgeId : null);
   if (!edgeId) return { document: doc, edgeId: null };
   return {
     document: updateLivePaint(doc, groupId, (spec) => ({
@@ -417,7 +411,10 @@ export function setLivePaintGap(
   const old = group.livePaint;
   const faces: LivePaintFace[] = computeFaces(c, group.children, gap).map((face) => {
     const centre = face.rings[0].reduce(
-      (acc, p) => ({ x: acc.x + p.x / face.rings[0].length, y: acc.y + p.y / face.rings[0].length }),
+      (acc, p) => ({
+        x: acc.x + p.x / face.rings[0].length,
+        y: acc.y + p.y / face.rings[0].length,
+      }),
       { x: 0, y: 0 },
     );
     const previous = old.faces.find((f) => pointInFace(centre, f.rings));
@@ -430,12 +427,16 @@ export function setLivePaintGap(
       fill: !fill || fill.type === 'none' ? null : structuredClone(fill),
     };
   });
-  return replaceNodes(doc, [groupId], [
-    {
-      ...group,
-      livePaint: { gapSize, gap, faces, edges: computeEdges(group.children, gap) },
-    },
-  ]);
+  return replaceNodes(
+    doc,
+    [groupId],
+    [
+      {
+        ...group,
+        livePaint: { gapSize, gap, faces, edges: computeEdges(group.children, gap) },
+      },
+    ],
+  );
 }
 /**
  * Expand a Live Paint group to regular paths: painted faces become
@@ -462,8 +463,7 @@ export function expandLivePaint(
     let rings: Ring[] = groupFaces.flatMap((f) =>
       f.rings.map((ring) => ring.map((p) => [p.x, p.y] as [number, number])),
     );
-    if (mergeSameFill && groupFaces.length > 1)
-      rings = boolRings(c, 'union', rings, []);
+    if (mergeSameFill && groupFaces.length > 1) rings = boolRings(c, 'union', rings, []);
     nodes.push({
       kind: 'path',
       id: newId(),
@@ -547,8 +547,7 @@ export function shapeBuilder(
   options: ShapeBuilderOptions = {},
 ): { document: VectorDocument; nodeIds: string[]; mergedFaces: number } {
   const nodes = doc.nodes.filter((n) => ids.includes(n.id) && !n.locked);
-  if (nodes.length < 1 || gesture.length < 1)
-    return { document: doc, nodeIds: [], mergedFaces: 0 };
+  if (nodes.length < 1 || gesture.length < 1) return { document: doc, nodeIds: [], mergedFaces: 0 };
   const faces = computeFaces(c, nodes, options.gap ?? 0);
   const touched = new Set<number>();
   faces.forEach((face, i) => {
@@ -625,7 +624,14 @@ export function pickPaintAt(doc: VectorDocument, point: Vec): Paint | null {
     const node = doc.nodes[i];
     if (!node.visible) continue;
     const rings = nodeFaceRings(node);
-    if (rings.some((ring) => pointInRing(point, ring.map(([x, y]) => ({ x, y }))))) {
+    if (
+      rings.some((ring) =>
+        pointInRing(
+          point,
+          ring.map(([x, y]) => ({ x, y })),
+        ),
+      )
+    ) {
       const fill = proxyPaint(node.appearance, 'fill');
       return fill.type === 'none' ? null : structuredClone(fill);
     }
@@ -667,15 +673,11 @@ export function shaperScribble(
   width?: number,
 ): { document: VectorDocument; action: 'combine' | 'delete' | 'none'; childIds: string[] } {
   const group = findGroup(doc, groupId);
-  if (!group?.shaper || points.length < 2)
-    return { document: doc, action: 'none', childIds: [] };
+  if (!group?.shaper || points.length < 2) return { document: doc, action: 'none', childIds: [] };
   const ribbon = blobOutline(points, { brushSize: width ?? group.shaper.scribbleWidth });
   const ribbonRing = flattenSubpath(ribbon).map((p) => [p.x, p.y] as [number, number]);
   const touched = group.children.filter((child) =>
-    nodeFaceRings(child).some(
-      (ring) =>
-        boolRings(c, 'intersect', [ring], [ribbonRing]).length > 0,
-    ),
+    nodeFaceRings(child).some((ring) => boolRings(c, 'intersect', [ring], [ribbonRing]).length > 0),
   );
   if (!touched.length) return { document: doc, action: 'none', childIds: [] };
   const touchedIds = new Set(touched.map((n) => n.id));

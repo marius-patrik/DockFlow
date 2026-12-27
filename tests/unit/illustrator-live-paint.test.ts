@@ -36,7 +36,14 @@ const clipperModule = (await import(clipperSpecifier)) as {
 };
 const c = await clipperModule.default();
 
-const rect = (id: string, x: number, y: number, w: number, h: number, fill: string): VectorNode => ({
+const rect = (
+  id: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  fill: string,
+): VectorNode => ({
   kind: 'path',
   id,
   name: id,
@@ -51,7 +58,10 @@ const rect = (id: string, x: number, y: number, w: number, h: number, fill: stri
       ],
     },
   ],
-  appearance: { items: [strokeItem(solidPaint('#111111')), fillItem(solidPaint(fill))], opacity: 1 },
+  appearance: {
+    items: [strokeItem(solidPaint('#111111')), fillItem(solidPaint(fill))],
+    opacity: 1,
+  },
   visible: true,
   locked: false,
 });
@@ -60,7 +70,8 @@ const docWith = (...nodes: VectorNode[]): VectorDocument => ({
   nodes,
 });
 /** Two overlapping 100×100 squares offset by (50, 50): 3 faces. */
-const overlapDoc = () => docWith(rect('a', 0, 0, 100, 100, '#ff0000'), rect('b', 50, 50, 100, 100, '#0000ff'));
+const overlapDoc = () =>
+  docWith(rect('a', 0, 0, 100, 100, '#ff0000'), rect('b', 50, 50, 100, 100, '#0000ff'));
 
 describe('illustrator live paint / shape builder / shaper (slice 15, parity §3)', () => {
   test('gap sizes resolve and closeGaps bridges near-closed paths', () => {
@@ -174,13 +185,7 @@ describe('illustrator live paint / shape builder / shaper (slice 15, parity §3)
     expect(facesOf(noGap.document)).toBe(0);
     expect(facesOf(withGap.document)).toBe(1);
     // Switching gap options recomputes and keeps the group.
-    const switched = setLivePaintGap(
-      c,
-      withGap.document,
-      withGap.groupId as string,
-      'custom',
-      0,
-    );
+    const switched = setLivePaintGap(c, withGap.document, withGap.groupId as string, 'custom', 0);
     expect(facesOf(switched)).toBe(0);
   });
 
@@ -228,7 +233,10 @@ describe('illustrator live paint / shape builder / shaper (slice 15, parity §3)
   });
 
   test('shape builder gap detection joins near faces; alt-pick reads fill', () => {
-    const doc = docWith(rect('a', 0, 0, 100, 100, '#ff0000'), rect('b', 104, 0, 100, 100, '#0000ff'));
+    const doc = docWith(
+      rect('a', 0, 0, 100, 100, '#ff0000'),
+      rect('b', 104, 0, 100, 100, '#0000ff'),
+    );
     const noGap = shapeBuilder(c, doc, ['a', 'b'], [{ x: 50, y: 50 }], {});
     expect(noGap.mergedFaces).toBe(1);
     const withGap = shapeBuilder(c, doc, ['a', 'b'], [{ x: 50, y: 50 }], { gap: 6 });
