@@ -1441,6 +1441,52 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   }
 }
 
+// Slice 16: options bar & dialogs (§30/§31) via the router.
+{
+  const { imageRouter } = await import('../src/server/image');
+  const stamp = Date.now().toString(36);
+  const caller = imageRouter.createCaller({
+    session: { user: { id: `smoke-options-${stamp}`, email: 'options@example.com', name: 'Options' } },
+    headers: new Headers(),
+  } as never);
+  const catalogue = await caller.toolOptionsCatalogue({ query: 'wand' });
+  assert(catalogue.total >= 60 && catalogue.tools[0]?.tool === 'Magic Wand', 'tool options catalogue');
+  const saved = await caller.saveToolOptions({
+    state: { Brush: { size: 120, symmetry: 'vertical' }, Crop: { ratioPreset: '16:9' } },
+  });
+  assert(saved.state.Brush.size === 120 && saved.persisted.Brush.size === 120, 'tool options persist diff');
+  const reloaded = await caller.toolOptionsState();
+  assert(reloaded.state.Brush.symmetry === 'vertical' && reloaded.state.Crop.ratioPreset === '16:9', 'tool options survive reload');
+  const behaviour = await caller.toolBehaviour({
+    canvas: { width: 1600, height: 900 },
+    cropPreset: '1:1',
+    selectionOperation: 'add',
+    currentMask: [1, 0],
+    nextMask: [0, 1],
+    brush: { size: 100, opacity: 80, pressureSize: true },
+    pressure: 0.5,
+    zoomMode: 'fit',
+    viewport: { width: 800, height: 600 },
+  });
+  assert(behaviour.cropRect?.width === 900, 'crop ratio rect');
+  assert(behaviour.selectionMask?.join(',') === '1,1', 'selection add operation');
+  assert(behaviour.brush?.size === 50, 'brush pressure dynamics');
+  assert(Math.abs((behaviour.zoomScale ?? 0) - 0.5) < 0.001, 'zoom fit scale');
+  const reset = await caller.resetToolOptions({ tool: 'Brush' });
+  assert(reset.state.Brush.size === 30 && reset.state.Crop.ratioPreset === '16:9', 'reset tool only');
+  const dialogs = await caller.dialogCatalogue({ query: 'liquify' });
+  assert(dialogs.total >= 50 && dialogs.dialogs[0]?.id === 'liquify', 'dialog catalogue search');
+  const estimate = await caller.imageSizeEstimate({ width: 1000, height: 1000, layers: 2 });
+  assert(estimate.uncompressedBytes === 8_000_000, 'image size estimate');
+  await caller.presetManager({ type: 'brushes', action: 'append', items: [{ name: 'Smoke Brush' }] });
+  const lib = await caller.presetLibrary();
+  assert(lib.library.brushes.some((i) => i.name === 'Smoke Brush'), 'preset manager append');
+  const plan = await caller.resolutionPlan({
+    missing: [{ kind: 'font', name: 'Fancy', suggestion: 'Inter' }, { kind: 'font', name: 'X' }],
+  });
+  assert(plan.resolved === 1 && plan.skipped === 1, 'missing-resource resolution plan');
+}
+
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
@@ -1612,6 +1658,16 @@ for (const name of [
   'dockflow_image_numberKeyPercent',
   'dockflow_image_cycleBlendMode',
   'dockflow_image_blendModeForLetter',
+  'dockflow_image_toolOptionsCatalogue',
+  'dockflow_image_toolOptionsState',
+  'dockflow_image_saveToolOptions',
+  'dockflow_image_resetToolOptions',
+  'dockflow_image_toolBehaviour',
+  'dockflow_image_dialogCatalogue',
+  'dockflow_image_imageSizeEstimate',
+  'dockflow_image_presetLibrary',
+  'dockflow_image_presetManager',
+  'dockflow_image_resolutionPlan',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),
