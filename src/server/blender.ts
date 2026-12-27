@@ -1,10 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { blenderScenes } from '../db/schema';
 import { defaultConstraint, evaluateTransform } from '../lib/blender/evaluate-constraints';
-import { defaultModifier, evaluateModifiers } from '../lib/blender/evaluate-modifiers';
 import {
   applyCurveOperator,
   type CurveOperator,
@@ -12,6 +11,8 @@ import {
   defaultCurve,
   evaluateCurveMesh,
 } from '../lib/blender/evaluate-curve';
+import { defaultMetaball, evaluateMetaballFamilyMesh } from '../lib/blender/evaluate-metaball';
+import { defaultModifier, evaluateModifiers } from '../lib/blender/evaluate-modifiers';
 import { exportGltf } from '../lib/blender/export-gltf';
 import { importGltfObjects } from '../lib/blender/import-gltf';
 import {
@@ -31,6 +32,9 @@ import {
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { curveInput, curveOperatorInput } from './blender-curve-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
+import { metaballProcedures } from './blender-metaball';
+import { metaballElementTypeInput, metaballInput } from './blender-metaball-input';
+import { loadObject, loadScene, saveDocument, toClient, uniqueName } from './blender-scene-store';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /** Blender editor scenes + operators (docs/plans/blender-editor.md).
@@ -120,10 +124,11 @@ const constraintInput = z.object({
 const objectInput = z.object({
   id: z.string().min(1).max(100),
   name: z.string().trim().min(1).max(200),
-  kind: z.enum(['primitive', 'mesh', 'curve', 'camera', 'light', 'empty']),
+  kind: z.enum(['primitive', 'mesh', 'curve', 'metaball', 'camera', 'light', 'empty']),
   primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
   mesh: meshInput.optional(),
   curve: curveInput.optional(),
+  metaball: metaballInput.optional(),
   assetId: z.string().max(100).optional(),
   parentId: z.string().max(100).nullable().optional(),
   transform: transformInput,
@@ -150,58 +155,11 @@ const documentInput = z
     message: 'Scene document exceeds 16 MB',
   });
 
-function toClient(row: typeof blenderScenes.$inferSelect) {
-  return {
-    id: row.id,
-    name: row.name,
-    document: row.document as BlenderSceneDocument,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
-  };
-}
-
-async function loadScene(userId: string, id: number) {
-  const db = requireDb();
-  const [row] = await db
-    .select()
-    .from(blenderScenes)
-    .where(and(eq(blenderScenes.id, id), eq(blenderScenes.userId, userId)))
-    .limit(1);
-  if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Scene not found' });
-  return row;
-}
-
-async function saveDocument(userId: string, id: number, document: BlenderSceneDocument) {
-  const db = requireDb();
-  const [row] = await db
-    .update(blenderScenes)
-    .set({ document, updatedAt: new Date() })
-    .where(and(eq(blenderScenes.id, id), eq(blenderScenes.userId, userId)))
-    .returning();
-  if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Scene not found' });
-  return toClient(row);
-}
-
-function uniqueName(document: BlenderSceneDocument, base: string): string {
-  const names = new Set(document.objects.map((o) => o.name));
-  if (!names.has(base)) return base;
-  for (let i = 1; ; i++) {
-    const candidate = `${base}.${String(i).padStart(3, '0')}`;
-    if (!names.has(candidate)) return candidate;
-  }
-}
-
-async function loadObject(userId: string, sceneId: number, objectId: string) {
-  const row = await loadScene(userId, sceneId);
-  const document = row.document as BlenderSceneDocument;
-  const object = document.objects.find((o) => o.id === objectId);
-  if (!object) throw new TRPCError({ code: 'NOT_FOUND', message: 'Object not found' });
-  return { document, object };
-}
-function baseMeshOf(object: BlenderObject) {
+function baseMeshOf(object: BlenderObject, document?: BlenderSceneDocument) {
   if (object.mesh) return object.mesh;
   if (object.kind === 'primitive' && object.primitive) return primitiveMesh(object.primitive);
   if (object.kind === 'curve' && object.curve) return evaluateCurveMesh(object.curve);
+  if (object.kind === 'metaball' && document) return evaluateMetaballFamilyMesh(document, object);
   return null;
 }
 
@@ -277,7 +235,8 @@ export const blenderRouter = t.router({
     .input(
       z.object({
         sceneId: z.number().int(),
-        kind: z.enum(['primitive', 'curve', 'camera', 'light', 'empty']),
+        kind: z.enum(['primitive', 'curve', 'metaball', 'camera', 'light', 'empty']),
+        metaballPreset: metaballElementTypeInput.optional(),
         curvePreset: z.enum(['bezier', 'circle', 'nurbs', 'poly']).optional(),
         primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
         name: z.string().trim().min(1).max(200).optional(),
@@ -297,13 +256,18 @@ export const blenderRouter = t.router({
           ? (input.primitive ?? 'cube').replace(/^./, (c) => c.toUpperCase())
           : input.kind === 'curve'
             ? (input.curvePreset ?? 'bezier').replace(/^./, (c) => c.toUpperCase())
-            : input.kind.replace(/^./, (c) => c.toUpperCase()));
+            : input.kind === 'metaball'
+              ? 'Mball'
+              : input.kind.replace(/^./, (c) => c.toUpperCase()));
       const object: BlenderObject = {
         id: randomUUID(),
         name: uniqueName(document, baseName),
         kind: input.kind,
         ...(input.kind === 'primitive' ? { primitive: input.primitive ?? 'cube' } : {}),
         ...(input.kind === 'curve' ? { curve: defaultCurve(input.curvePreset ?? 'bezier') } : {}),
+        ...(input.kind === 'metaball'
+          ? { metaball: defaultMetaball(input.metaballPreset ?? 'ball') }
+          : {}),
         transform: input.transform ?? identityTransform(),
         color: input.color ?? '#8a8f98',
         visible: true,
@@ -449,7 +413,7 @@ export const blenderRouter = t.router({
       const document = row.document as BlenderSceneDocument;
       const object = document.objects.find((o) => o.id === input.objectId);
       if (!object) throw new TRPCError({ code: 'NOT_FOUND', message: 'Object not found' });
-      const mesh = baseMeshOf(object);
+      const mesh = baseMeshOf(object, document);
       if (!mesh) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Object has no mesh' });
       return meshStatistics(mesh);
     }),
@@ -587,7 +551,7 @@ export const blenderRouter = t.router({
         input.sceneId,
         input.objectId,
       );
-      const base = baseMeshOf(object);
+      const base = baseMeshOf(object, document);
       if (!base) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Object has no mesh' });
       const stack = object.modifiers ?? [];
       const upto = input.modifierId
@@ -751,16 +715,18 @@ export const blenderRouter = t.router({
         input.sceneId,
         input.objectId,
       );
-      const mesh = baseMeshOf(object);
+      const mesh = baseMeshOf(object, document);
       if (!mesh) {
         throw new TRPCError({
           code: 'BAD_REQUEST',
-          message: 'No evaluated mesh to convert (set bevel or extrude depth first)',
+          message:
+            'No evaluated mesh to convert (set bevel/extrude depth, or convert the metaball family basis)',
         });
       }
       object.kind = 'mesh';
       object.mesh = mesh;
       delete object.curve;
+      delete object.metaball;
       delete object.primitive;
       const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
       return { object, scene: saved, statistics: meshStatistics(mesh) };
@@ -773,7 +739,7 @@ export const blenderRouter = t.router({
         input.sceneId,
         input.objectId,
       );
-      const base = baseMeshOf(object);
+      const base = baseMeshOf(object, document);
       const mesh = base ? evaluateModifiers(base, object.modifiers ?? []) : null;
       return {
         objectId: object.id,
@@ -782,6 +748,7 @@ export const blenderRouter = t.router({
         statistics: mesh ? meshStatistics(mesh) : null,
       };
     }),
+  ...metaballProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {
