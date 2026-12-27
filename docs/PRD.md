@@ -367,7 +367,7 @@ Slices 2–6 add ABR ladder/burn-in/effects, library/playlists, convert/
 record/stream-out, network relay/podcast/radio, and disc (DVD/Blu-ray/
 VCD/SVCD/audio-CD + ISO9660/Joliet, title extraction, freedb) + capture
 (browser camera/screen/mic, server device capture to HLS).
-474-item checklist in `docs/parity/video.md` (211 checked); smoke
+474-item checklist in `docs/parity/video.md` (216 checked); smoke
 `scripts/video-smoke.ts`. Remaining: DLNA/cast, AI subs/transcript,
 watch-together, menu execution, fetched poster art, MKV editions.
 

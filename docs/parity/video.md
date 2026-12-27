@@ -377,22 +377,22 @@
 - [x] Record button: record current stream to file (original mux copy) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Record with transcode profile choice (§20 profiles) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Scheduled recording (start/stop time, channel/URL, recurrence) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] Timeshift buffer for live streams (pause/rewind live, §6)
-- [ ] Recording directory + filename pattern settings — partial slice 4: outputDir per job + timestamped names; settings UI pending
+- [x] Timeshift buffer for live streams (pause/rewind live, §6) — slice 18: rolling MPEG-TS segment ring (window/segment settings, behind-live clamp, buffer readout), export buffered range stream-copy; panel start/stop/export; verified 2026-12-27 (unit + video-smoke). Player-side seek into the ring remains
+- [x] Recording directory + filename pattern settings — slice 18: §17 recordingDirectory/recordingPattern wired into Record + scheduled recording + timeshift export, pattern preview procedure; verified 2026-12-27
 - [x] Recording indicator + elapsed/size readout; stop without interrupting playback — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Split recording by size/duration option — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 
 ## 20. Convert / Save (transcode)
 
-- [ ] Convert dialog: source, profile, destination, start/cancel, progress — partial slice 4: sidebar Convert section (profile/trim/progress/cancel); full dialog pending
+- [x] Convert dialog: source, profile, destination, start/cancel, progress — slice 18: modal dialog (source/destination/profile-or-custom/trim/watermark/logo/burn stream), job list progress + cancel; verified 2026-12-27
 - [x] Profiles: MP4 H.264, WebM VP9/AV1, MKV, MP3, FLAC, GIF, custom — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] Custom profile editor: container, vcodec, bitrate/CRF, fps, scale, acodec — partial slice 4: customProfile API/MCP with codec allowlists; editor UI pending
+- [x] Custom profile editor: container, vcodec, bitrate/CRF, fps, scale, acodec — slice 18: editor UI with container/codec compatibility validation shared client+server (errors block, warnings shown); verified 2026-12-27
 - [x] Batch conversion queue with per-job progress + logs — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Remux-only (stream copy) fast path with track selection — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Trim/cut: start/end, split by chapters, extract segment losslessly — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Merge/concatenate files (same-codec copy + re-encode fallback) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [x] Extract audio track; extract subtitles; extract frames (§18) — slice 4, verified 2026-12-27 (video-smoke + unit tests)
-- [ ] Burn-in subtitles / logo / watermark on convert — partial slice 4: text-subtitle burn-in + text watermark; bitmap burn-in/logo image pending
+- [x] Burn-in subtitles / logo / watermark on convert — slice 18: text + bitmap (PGS/VobSub overlay) subtitle burn, logo image overlay (position/opacity/scale), text watermark, composited in one filter_complex; verified 2026-12-27 (unit graph + real logo convert smoke)
 - [x] Loudness normalisation on convert; two-pass encode option — slice 4, verified 2026-12-27 (video-smoke + unit tests)
 - [ ] Hardware encoder selection status (NVENC/QSV/VAAPI/VideoToolbox, §30) — partial: capabilities reports software encoders; HW status pending (no GPU on VM)
 - [x] Conversion jobs survive panel close (server jobs, notification on done) — slice 4, verified 2026-12-27 (video-smoke + unit tests)

@@ -1,6 +1,15 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 17 implemented** (snapshot & frame capture §18:
+Status: **slice 18 implemented** (recording/timeshift §19 +
+convert remainder §20: rolling MPEG-TS timeshift ring with
+behind-live clamp + buffered-range export, §17 recording
+directory/pattern wired into record/schedule/export, convert
+dialog with custom-profile editor (shared container/codec
+validation), logo overlay + bitmap-subtitle burn-in via
+filter_complex; pure `src/lib/video-recording.ts`,
+`video.timeshiftStart/Status/Stop/Export/recordingNamePreview/
+customProfileValidate` auto-MCP; 216/474 parity).
+**slice 17 implemented** (snapshot & frame capture §18:
 PNG/JPEG snapshot with subtitles/adjustments/crop toggles, original
 vs display resolution, sequential {seq} naming into a workspace
 save folder (shared path guard, never overwrites; empty folder

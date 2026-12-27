@@ -1678,3 +1678,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   `video.snapshotCatalogue/snapshot/frameExtraction` auto-MCP.
   Verified unit 12/12 + video-smoke all ok (133 checks). 6 parity
   boxes flipped (211/474).
+
+- 2026-12-27 video slice 18 (§19 recording/timeshift + §20 convert remainder): timeshift segment ring + export, recording directory/pattern settings wired, convert dialog + custom-profile editor with shared validation, logo overlay + bitmap-subtitle burn-in; 5 parity boxes flipped (216/474); unit 7/7 new, video-smoke all ok.
