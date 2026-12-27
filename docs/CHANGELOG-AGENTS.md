@@ -1687,3 +1687,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   clipboard history, shortcuts, UI zoom, context menus, Problems)
   with Try-it destinations (panel/palette/command), EN/CS/SK copy;
   unit tests 6/6 (9/9 with i18n parity). §2 P2 box flipped.
+
+- 2026-12-27: UX phase 23 notification preferences + quiet hours
+  (`docs/plans/ux-phase23.md`, stacked on phase 22): per-category
+  toggles (success/info/warning/error; untyped + loading count as
+  info) and a wrap-aware quiet-hours window in Settings → General,
+  pure engine in `src/lib/notification-preferences/` (category map,
+  quiet-window test, junk-tolerant resolve, decision, live gate
+  registry fed by `applySettings`). Enforced by wrapping the one
+  toast manager in `ui/toast.tsx` — suppressed adds return synthetic
+  ids, updates into an allowed category revive, promise routes
+  through the gate — so all ~314 call sites inherit the preferences
+  with no changes. Quiet hours hide success/info only; warning and
+  error always break through. Defaults reproduce stock behaviour;
+  not theme-managed (personal, not profile look). Unit tests 8/8.
+  §13 P1 box annotated partial (badge counts await a notifications
+  centre).

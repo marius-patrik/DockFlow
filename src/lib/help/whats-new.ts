@@ -8,6 +8,12 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title:
+      'Notification preferences per category and quiet hours — warnings and errors still get through',
+    surface: 'Settings → General',
+  },
+  {
+    date: '2026-12-27',
     title: 'A did-you-know tip on the empty workspace, one a day, dismissible forever',
     surface: 'Empty workspace',
   },

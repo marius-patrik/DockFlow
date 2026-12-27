@@ -388,7 +388,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Agent/background task completion notifies with deep link;
   permission requests queue visibly with context.
 - [ ] **P1** Notification preferences per category; quiet hours; badge
-  counts accurate and clearable.
+  counts accurate and clearable. (Partial, phase 23,
+  docs/plans/ux-phase23.md: per-category toggles
+  success/info/warning/error plus a wrap-aware quiet-hours window in
+  Settings → General, enforced at the one toast manager so every call
+  site inherits them; quiet hours hide success/info only, warning and
+  error always break through. Badge counts remain — no notifications
+  centre/bell on this base yet.)
 - [ ] **P2** OS notifications (Tauri/browser permission) for long tasks,
   opt-in, with in-app mirror.
 
