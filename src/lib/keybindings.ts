@@ -152,7 +152,9 @@ export function bindingFromEvent(event: KeyboardEvent): string | null {
   if (event.metaKey || event.ctrlKey) parts.push('mod');
   if (event.altKey) parts.push('alt');
   if (event.shiftKey) parts.push('shift');
-  parts.push(key === ' ' ? 'space' : key);
+  // `?` is Shift+/ on most layouts; normalise so `shift+/` (the cheat
+  // sheet) matches the physical key the user pressed.
+  parts.push(key === ' ' ? 'space' : key === '?' ? '/' : key);
   return parts.join('+');
 }
 

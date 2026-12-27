@@ -6,6 +6,7 @@ import { Plus } from '@/components/AnimatedIcon';
 import { AppFooter } from '@/components/AppFooter';
 import { AppSidebar } from '@/components/AppSidebar';
 import { ClipboardSync } from '@/components/ClipboardSync';
+import { ConnectionBanner } from '@/components/ConnectionBanner';
 import { ContextProducers } from '@/components/ContextProducers';
 import { GlobalContextMenu } from '@/components/GlobalContextMenu';
 import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
@@ -46,6 +47,9 @@ const ClipboardManagerDialog = lazy(() =>
 );
 const CommandPalette = lazy(() =>
   import('@/components/CommandPalette').then((m) => ({ default: m.CommandPalette })),
+);
+const ShortcutSheetDialog = lazy(() =>
+  import('@/components/ShortcutSheetDialog').then((m) => ({ default: m.ShortcutSheetDialog })),
 );
 // Keychain bridge host: owns every page→vault request; lazy so vault
 // crypto stays out of the shell chunk.
@@ -383,6 +387,7 @@ function SecondaryEmptyHints() {
 
 function DockflowShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [layoutReady, setLayoutReady] = useState(false);
   // Main-area emptiness keys on grid panels only (lib/layout), never on
   // the total panel list: tabs living in the secondary area must not
@@ -655,6 +660,13 @@ function DockflowShell() {
         },
       }),
       registerCommand({
+        id: 'help.shortcuts',
+        label: 'Keyboard shortcuts',
+        category: 'Help',
+        defaultBinding: 'shift+/',
+        handler: () => setShortcutsOpen((open) => !open),
+      }),
+      registerCommand({
         id: 'general.settings',
         label: 'Open settings',
         category: 'General',
@@ -784,6 +796,7 @@ function DockflowShell() {
         </ShellLayoutProvider>
       </SidebarProvider>
       <FloatingOmnibar />
+      <ConnectionBanner />
       <ClipboardSync />
       <McpUiCommandHost />
       <ContextProducers />
@@ -791,6 +804,11 @@ function DockflowShell() {
         <KeychainBridgeHost />
       </Suspense>
       <LazyDialogs paletteOpen={paletteOpen} setPaletteOpen={setPaletteOpen} />
+      {shortcutsOpen ? (
+        <Suspense fallback={null}>
+          <ShortcutSheetDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+        </Suspense>
+      ) : null}
       <Toaster />
     </div>
   );
