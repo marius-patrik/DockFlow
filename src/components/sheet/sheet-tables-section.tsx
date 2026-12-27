@@ -1,0 +1,365 @@
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from '@/components/ui/toast';
+import type { SheetWorkbook } from '@/lib/sheet-model';
+import { BUILTIN_TABLE_STYLES } from '@/lib/sheet-styles';
+import { listTables, type TableInfo, type TableTotalFunction } from '@/lib/sheet-tables';
+
+const inputCls = 'w-full rounded-md border bg-transparent px-2 py-1 text-xs';
+const headCls = 'px-1 pt-3 text-xs font-medium text-muted-foreground';
+const btnCls = 'rounded-md border px-2 py-1 text-xs hover:bg-accent';
+
+type Result = Promise<{ workbook: SheetWorkbook }>;
+
+interface Props {
+  snapshot: () => SheetWorkbook | null;
+  peek: () => SheetWorkbook | null;
+  apply: (workbook: SheetWorkbook) => void;
+  createTable: (
+    workbook: SheetWorkbook,
+    input: { range: string; hasHeaders: boolean; name?: string; styleId: string },
+  ) => Result;
+  renameTable: (workbook: SheetWorkbook, tableName: string, newName: string) => Result;
+  resizeTable: (workbook: SheetWorkbook, tableName: string, range: string) => Result;
+  convertTableToRange: (workbook: SheetWorkbook, tableName: string) => Result;
+  setTableOptions: (
+    workbook: SheetWorkbook,
+    input: {
+      tableName: string;
+      styleId?: string;
+      headerRow?: boolean;
+      totalRow?: boolean;
+      options?: Partial<TableInfo['options']>;
+    },
+  ) => Result;
+  setTableTotal: (
+    workbook: SheetWorkbook,
+    input: { tableName: string; column: string; totalFunction: TableTotalFunction },
+  ) => Result;
+  setCalculatedColumn: (
+    workbook: SheetWorkbook,
+    input: { tableName: string; column: string; formula: string },
+  ) => Promise<{ workbook: SheetWorkbook; exceptions: string[] }>;
+  removeTableDuplicates: (
+    workbook: SheetWorkbook,
+    tableName: string,
+  ) => Promise<{ workbook: SheetWorkbook; removed: number }>;
+}
+
+const TOTAL_FUNCTIONS: TableTotalFunction[] = [
+  'none',
+  'average',
+  'count',
+  'countNums',
+  'max',
+  'min',
+  'sum',
+  'stdDev',
+  'var',
+];
+
+/**
+ * Insert > Tables for the Sheet sidebar (slice 13): create a bound
+ * Table from a range, then rename/resize/convert, style options,
+ * total-row aggregates, calculated columns, remove duplicates.
+ * All processing runs server-side.
+ */
+export function SheetTablesSection(props: Props) {
+  const { t } = useTranslation();
+  const [range, setRange] = useState('A1:C4');
+  const [hasHeaders, setHasHeaders] = useState(true);
+  const [newTableName, setNewTableName] = useState('');
+  const [styleId, setStyleId] = useState('medium-2');
+  const [selected, setSelected] = useState('');
+  const [renameTo, setRenameTo] = useState('');
+  const [resizeTo, setResizeTo] = useState('');
+  const [column, setColumn] = useState('');
+  const [totalFunction, setTotalFunction] = useState<TableTotalFunction>('sum');
+  const [formula, setFormula] = useState('=[@Qty]*[@Price]');
+  const [refresh, setRefresh] = useState(0);
+  const tables = useMemo(() => {
+    void refresh;
+    const wb = props.peek();
+    return wb ? listTables(wb).tables : [];
+  }, [props, refresh]);
+  const table = tables.find((entry) => entry.name === selected) ?? tables[0];
+
+  const run = (action: (wb: SheetWorkbook) => Result, done?: (wb: SheetWorkbook) => void) => {
+    const wb = props.snapshot();
+    if (!wb) return;
+    void (async () => {
+      try {
+        const result = await action(wb);
+        props.apply(result.workbook);
+        setRefresh((n) => n + 1);
+        done?.(result.workbook);
+        toast.add({ type: 'success', title: t('sheet.tables.done') });
+      } catch (error) {
+        toast.add({ type: 'error', title: error instanceof Error ? error.message : 'Failed' });
+      }
+    })();
+  };
+
+  const optionToggles: { key: keyof TableInfo['options']; label: string }[] = [
+    { key: 'bandedRows', label: 'bandedRows' },
+    { key: 'bandedColumns', label: 'bandedColumns' },
+    { key: 'firstColumn', label: 'firstColumn' },
+    { key: 'lastColumn', label: 'lastColumn' },
+    { key: 'filterButtons', label: 'filterButtons' },
+  ];
+
+  return (
+    <div className="flex flex-col gap-1.5 px-1">
+      <p className={headCls}>{t('sheet.tables.title')}</p>
+      <input
+        className={inputCls}
+        value={range}
+        onChange={(e) => setRange(e.target.value)}
+        aria-label={t('sheet.tables.range')}
+        placeholder={t('sheet.tables.range')}
+      />
+      <div className="flex gap-1.5">
+        <input
+          className={inputCls}
+          value={newTableName}
+          onChange={(e) => setNewTableName(e.target.value)}
+          aria-label={t('sheet.tables.name')}
+          placeholder={t('sheet.tables.name')}
+        />
+        <button
+          type="button"
+          className={`${btnCls} ${hasHeaders ? 'bg-accent' : ''}`}
+          aria-pressed={hasHeaders}
+          onClick={() => setHasHeaders((v) => !v)}
+        >
+          {t('sheet.tables.hasHeaders')}
+        </button>
+      </div>
+      <select
+        className={inputCls}
+        value={styleId}
+        onChange={(e) => setStyleId(e.target.value)}
+        aria-label={t('sheet.tables.style')}
+      >
+        {BUILTIN_TABLE_STYLES.map((style) => (
+          <option key={style.id} value={style.id}>
+            {style.name}
+          </option>
+        ))}
+      </select>
+      <button
+        type="button"
+        className={btnCls}
+        onClick={() =>
+          run((wb) =>
+            props.createTable(wb, {
+              range,
+              hasHeaders,
+              name: newTableName || undefined,
+              styleId,
+            }),
+          )
+        }
+      >
+        {t('sheet.tables.create')}
+      </button>
+      {table ? (
+        <>
+          <select
+            className={inputCls}
+            value={table.name}
+            onChange={(e) => setSelected(e.target.value)}
+            aria-label={t('sheet.tables.select')}
+          >
+            {tables.map((entry) => (
+              <option key={entry.name} value={entry.name}>
+                {entry.name} · {entry.sheetName}!{entry.range}
+              </option>
+            ))}
+          </select>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              className={`${btnCls} ${table.headerRow ? 'bg-accent' : ''}`}
+              aria-pressed={table.headerRow}
+              onClick={() =>
+                run((wb) =>
+                  props.setTableOptions(wb, {
+                    tableName: table.name,
+                    headerRow: !table.headerRow,
+                  }),
+                )
+              }
+            >
+              {t('sheet.tables.headerRow')}
+            </button>
+            <button
+              type="button"
+              className={`${btnCls} ${table.totalRow ? 'bg-accent' : ''}`}
+              aria-pressed={table.totalRow}
+              onClick={() =>
+                run((wb) =>
+                  props.setTableOptions(wb, { tableName: table.name, totalRow: !table.totalRow }),
+                )
+              }
+            >
+              {t('sheet.tables.totalRow')}
+            </button>
+            {optionToggles.map(({ key, label }) => (
+              <button
+                key={key}
+                type="button"
+                className={`${btnCls} ${table.options[key] ? 'bg-accent' : ''}`}
+                aria-pressed={table.options[key]}
+                onClick={() =>
+                  run((wb) =>
+                    props.setTableOptions(wb, {
+                      tableName: table.name,
+                      options: { [key]: !table.options[key] },
+                    }),
+                  )
+                }
+              >
+                {t(`sheet.tables.${label}`)}
+              </button>
+            ))}
+          </div>
+          <div className="flex gap-1.5">
+            <input
+              className={inputCls}
+              value={renameTo}
+              onChange={(e) => setRenameTo(e.target.value)}
+              aria-label={t('sheet.tables.renameTo')}
+              placeholder={t('sheet.tables.renameTo')}
+            />
+            <button
+              type="button"
+              className={btnCls}
+              onClick={() => run((wb) => props.renameTable(wb, table.name, renameTo))}
+            >
+              {t('sheet.tables.rename')}
+            </button>
+          </div>
+          <div className="flex gap-1.5">
+            <input
+              className={inputCls}
+              value={resizeTo}
+              onChange={(e) => setResizeTo(e.target.value)}
+              aria-label={t('sheet.tables.resizeTo')}
+              placeholder={table.range}
+            />
+            <button
+              type="button"
+              className={btnCls}
+              onClick={() => run((wb) => props.resizeTable(wb, table.name, resizeTo))}
+            >
+              {t('sheet.tables.resize')}
+            </button>
+          </div>
+          <select
+            className={inputCls}
+            value={column || table.columns[0]?.name || ''}
+            onChange={(e) => setColumn(e.target.value)}
+            aria-label={t('sheet.tables.column')}
+          >
+            {table.columns.map((entry) => (
+              <option key={entry.name} value={entry.name}>
+                {entry.name}
+              </option>
+            ))}
+          </select>
+          <div className="flex gap-1.5">
+            <select
+              className={inputCls}
+              value={totalFunction}
+              onChange={(e) => setTotalFunction(e.target.value as TableTotalFunction)}
+              aria-label={t('sheet.tables.totalFunction')}
+            >
+              {TOTAL_FUNCTIONS.map((fn) => (
+                <option key={fn} value={fn}>
+                  {t(`sheet.tables.total.${fn}`)}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              className={btnCls}
+              onClick={() =>
+                run((wb) =>
+                  props.setTableTotal(wb, {
+                    tableName: table.name,
+                    column: column || (table.columns[0]?.name as string),
+                    totalFunction,
+                  }),
+                )
+              }
+            >
+              {t('sheet.tables.setTotal')}
+            </button>
+          </div>
+          <div className="flex gap-1.5">
+            <input
+              className={inputCls}
+              value={formula}
+              onChange={(e) => setFormula(e.target.value)}
+              aria-label={t('sheet.tables.calculatedFormula')}
+              placeholder={t('sheet.tables.calculatedFormula')}
+            />
+            <button
+              type="button"
+              className={btnCls}
+              onClick={() =>
+                run(async (wb) => {
+                  const result = await props.setCalculatedColumn(wb, {
+                    tableName: table.name,
+                    column: column || (table.columns[0]?.name as string),
+                    formula,
+                  });
+                  if (result.exceptions.length) {
+                    toast.add({
+                      type: 'success',
+                      title: t('sheet.tables.exceptions', {
+                        count: result.exceptions.length,
+                        refs: result.exceptions.join(', '),
+                      }),
+                    });
+                  }
+                  return result;
+                })
+              }
+            >
+              {t('sheet.tables.setCalculated')}
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              className={btnCls}
+              onClick={() =>
+                run(async (wb) => {
+                  const result = await props.removeTableDuplicates(wb, table.name);
+                  toast.add({
+                    type: 'success',
+                    title: t('sheet.tables.duplicatesRemoved', { count: result.removed }),
+                  });
+                  return result;
+                })
+              }
+            >
+              {t('sheet.tables.removeDuplicates')}
+            </button>
+            <button
+              type="button"
+              className={btnCls}
+              onClick={() => run((wb) => props.convertTableToRange(wb, table.name))}
+            >
+              {t('sheet.tables.convert')}
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="px-1 text-xs text-muted-foreground">{t('sheet.tables.empty')}</p>
+      )}
+    </div>
+  );
+}

@@ -10,6 +10,8 @@
     "db:studio": "drizzle-kit studio",
     "dev": "rsbuild dev",
     "format": "biome check --write .",
+    "format:check": "biome format .",
+    "dead-code": "bun run scripts/dead-code.ts",
     "lint": "biome check .",
     "preview": "rsbuild preview",
     "server": "bun run src/server/index.ts",
@@ -24,7 +26,8 @@
     "verify": "bun run scripts/verify.ts",
     "dispatch": "bun run scripts/dispatch.ts",
     "merge-queue": "bun run scripts/merge-queue.ts",
-    "strict-plus": "bun scripts/heavy-gate.ts -- bun scripts/strict-plus.ts"
+    "strict-plus": "bun scripts/heavy-gate.ts -- bun scripts/strict-plus.ts",
+    "cleanup:branches": "bun run scripts/cleanup-branches.ts"
   },
   "type": "module",
   "version": "0.1.0",

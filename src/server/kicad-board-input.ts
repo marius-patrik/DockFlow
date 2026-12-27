@@ -26,6 +26,13 @@ export const boardInput = z.object({
         layer: z.string().max(20),
         locked: z.boolean().optional(),
         symbolPath: z.string().max(200).optional(),
+        fields: z.record(z.string().max(100), z.string().max(500)).optional(),
+        dnp: z.boolean().optional(),
+        excludeFromBom: z.boolean().optional(),
+        excludeFromPos: z.boolean().optional(),
+        excludeFromSim: z.boolean().optional(),
+        boardOnly: z.boolean().optional(),
+        propertyUuids: z.record(z.string().max(100), z.string().max(64)).optional(),
         courtyardWidth: z.number(),
         courtyardHeight: z.number(),
         pads: z
@@ -41,6 +48,7 @@ export const boardInput = z.object({
               drill: z.number().optional(),
               layers: z.array(z.string().max(20)).max(8),
               netId: z.number(),
+              uuid: z.string().max(64).optional(),
             }),
           )
           .max(2000),
@@ -56,6 +64,7 @@ export const boardInput = z.object({
         width: z.number(),
         layer: z.string().max(20),
         netId: z.number(),
+        locked: z.boolean().optional(),
       }),
     )
     .max(100000),
@@ -69,6 +78,7 @@ export const boardInput = z.object({
         drill: z.number(),
         layers: z.tuple([z.string().max(20), z.string().max(20)]),
         netId: z.number(),
+        locked: z.boolean().optional(),
       }),
     )
     .max(50000),
@@ -179,6 +189,7 @@ export const boardInput = z.object({
           })
           .optional(),
         image: z.object({ dataUrl: z.string().max(2_000_000), opacity: z.number() }).optional(),
+        locked: z.boolean().optional(),
         table: z
           .object({
             rows: z.array(z.array(z.string().max(200)).max(50)).max(200),
@@ -196,5 +207,29 @@ export const boardInput = z.object({
     viaDrill: z.number(),
   }),
   origins: z.object({ board: pointInput, drill: pointInput }).optional(),
+  groups: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        name: z.string().max(200),
+        members: z.array(z.string().max(64)).max(100000),
+      }),
+    )
+    .max(10000)
+    .optional(),
+  pageSetup: z
+    .object({
+      paper: z.string().max(20),
+      portrait: z.boolean(),
+      marginsMm: z.number().min(0).max(50),
+      titleBlock: z.object({
+        title: z.string().max(200),
+        date: z.string().max(50),
+        revision: z.string().max(50),
+        company: z.string().max(200),
+        comments: z.array(z.string().max(200)).max(9),
+      }),
+    })
+    .optional(),
 });
 export const toBoard = (input: z.infer<typeof boardInput>): Board => ({ ...input, preserved: [] });

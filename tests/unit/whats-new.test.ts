@@ -58,9 +58,10 @@ describe('resolveWhatsNewTarget', () => {
       }),
     ).toBeNull();
     expect(resolveWhatsNewTarget({ target: { kind: 'help', section: 'nope' } })).toBeNull();
-    // @ts-expect-error deliberate malformed target
     expect(
-      resolveWhatsNewTarget({ target: { kind: 'url', href: 'https://example.com' } }),
+      resolveWhatsNewTarget({
+        target: { kind: 'url', href: 'https://example.com' } as never,
+      }),
     ).toBeNull();
   });
 });
