@@ -125,12 +125,15 @@ export const boardInput = z.object({
     .array(
       z.object({
         uuid: z.string().max(64),
-        kind: z.enum(['line', 'rect', 'circle', 'text']),
+        kind: z.enum(['line', 'rect', 'circle', 'text', 'polygon']),
         layer: z.string().max(20),
         start: pointInput,
         end: pointInput,
         width: z.number(),
         text: z.string().max(500).optional(),
+        polygon: z.array(pointInput).max(10000).optional(),
+        filled: z.boolean().optional(),
+        netId: z.number().optional(),
       }),
     )
     .max(50000),

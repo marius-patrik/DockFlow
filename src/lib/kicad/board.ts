@@ -126,7 +126,12 @@ export interface Zone {
 }
 export interface BoardGraphic {
   uuid: string;
-  kind: 'line' | 'rect' | 'circle' | 'text';
+  kind: 'line' | 'rect' | 'circle' | 'text' | 'polygon';
+  /** Polygon points for copper/graphic shapes (`gr_poly`). */
+  polygon?: Array<[number, number]>;
+  filled?: boolean;
+  /** Net a copper shape / net tie belongs to. */
+  netId?: number;
   layer: string;
   start: [number, number];
   end: [number, number];
@@ -670,6 +675,7 @@ const KNOWN_HEADS = new Set([
   'gr_rect',
   'gr_circle',
   'gr_text',
+  'gr_poly',
   'embedded_fonts',
 ]);
 
@@ -727,6 +733,21 @@ export function parseBoard(text: string): Board {
       });
     } else if (head === 'zone') {
       board.zones.push(parseZone(node));
+    } else if (head === 'gr_poly') {
+      const pts = childList(childList(node, 'pts') ? node : node, 'pts');
+      const polygon = (pts ? childLists(pts, 'xy') : []).map(
+        (xy) => [num(xy, 1), num(xy, 2)] as [number, number],
+      );
+      board.graphics.push({
+        uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+        kind: 'polygon',
+        layer: scalarAt(childList(node, 'layer') ?? node, 1) ?? 'F.Cu',
+        start: polygon[0] ?? [0, 0],
+        end: polygon[1] ?? [0, 0],
+        width: num(childList(childList(node, 'stroke') ?? node, 'width'), 1),
+        polygon,
+        filled: scalarAt(childList(node, 'fill') ?? node, 1) === 'solid',
+      });
     } else if (head.startsWith('gr_')) {
       const start = childList(node, 'start') ?? childList(node, 'center') ?? childList(node, 'at');
       const end = childList(node, 'end');
@@ -1071,45 +1092,61 @@ export function serializeBoard(board: Board): string {
       );
     }),
     ...board.graphics.map((graphic) =>
-      graphic.kind === 'text'
+      graphic.kind === 'polygon'
         ? list(
-            atom('gr_text'),
-            str(graphic.text ?? ''),
-            list(atom('at'), atom(f(graphic.start[0])), atom(f(graphic.start[1])), atom(0)),
-            list(atom('layer'), str(graphic.layer)),
-            list(atom('uuid'), str(graphic.uuid)),
+            atom('gr_poly'),
             list(
-              atom('effects'),
-              list(
-                atom('font'),
-                list(atom('size'), atom(1), atom(1)),
-                list(atom('thickness'), atom('0.15')),
-              ),
+              atom('pts'),
+              ...(graphic.polygon ?? []).map(([x, y]) => list(atom('xy'), atom(f(x)), atom(f(y)))),
             ),
-          )
-        : list(
-            atom(
-              graphic.kind === 'rect'
-                ? 'gr_rect'
-                : graphic.kind === 'circle'
-                  ? 'gr_circle'
-                  : 'gr_line',
-            ),
-            list(
-              atom(graphic.kind === 'circle' ? 'center' : 'start'),
-              atom(f(graphic.start[0])),
-              atom(f(graphic.start[1])),
-            ),
-            list(atom('end'), atom(f(graphic.end[0])), atom(f(graphic.end[1]))),
             list(
               atom('stroke'),
               list(atom('width'), atom(f(graphic.width))),
               list(atom('type'), atom('solid')),
             ),
-            list(atom('fill'), atom('none')),
+            list(atom('fill'), atom(graphic.filled ? 'solid' : 'none')),
             list(atom('layer'), str(graphic.layer)),
             list(atom('uuid'), str(graphic.uuid)),
-          ),
+          )
+        : graphic.kind === 'text'
+          ? list(
+              atom('gr_text'),
+              str(graphic.text ?? ''),
+              list(atom('at'), atom(f(graphic.start[0])), atom(f(graphic.start[1])), atom(0)),
+              list(atom('layer'), str(graphic.layer)),
+              list(atom('uuid'), str(graphic.uuid)),
+              list(
+                atom('effects'),
+                list(
+                  atom('font'),
+                  list(atom('size'), atom(1), atom(1)),
+                  list(atom('thickness'), atom('0.15')),
+                ),
+              ),
+            )
+          : list(
+              atom(
+                graphic.kind === 'rect'
+                  ? 'gr_rect'
+                  : graphic.kind === 'circle'
+                    ? 'gr_circle'
+                    : 'gr_line',
+              ),
+              list(
+                atom(graphic.kind === 'circle' ? 'center' : 'start'),
+                atom(f(graphic.start[0])),
+                atom(f(graphic.start[1])),
+              ),
+              list(atom('end'), atom(f(graphic.end[0])), atom(f(graphic.end[1]))),
+              list(
+                atom('stroke'),
+                list(atom('width'), atom(f(graphic.width))),
+                list(atom('type'), atom('solid')),
+              ),
+              list(atom('fill'), atom('none')),
+              list(atom('layer'), str(graphic.layer)),
+              list(atom('uuid'), str(graphic.uuid)),
+            ),
     ),
     ...board.preserved,
     list(atom('embedded_fonts'), atom('no')),
