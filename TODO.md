@@ -53,7 +53,7 @@ Last reorganised: 2026-12-27 21:53 CET.
       420/298 on stack)
 - [ ] **C6** PCB 32 (slice 31 built: 361/170, board sync)
 - [ ] **C7** Music 32 (slice 31 built: 262/226, queue context)
-- [ ] **C8** Video 24 (`agent/video-parity-slice24`; 23 built: 242/232)
+- [ ] **C8** Video 25 (`agent/video-parity-slice25`; §28 privacy built: 262/212, merge-pending)
 - [ ] **C9** Image 25 — §40 Print & Prepress (merging)
 - [ ] **C10** VS Code next7 (`agent/vscode-next7`; next5/next6 built)
 - [ ] **C11** Sheet 5 (slice 4 built: 23/831, rules UI)

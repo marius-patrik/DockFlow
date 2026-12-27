@@ -112,6 +112,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Video privacy & safety: network poster/subtitle/CDDB fetching is opt-in and off by default, stream URLs in recents are stored with credentials masked, watch history clears per account, and a parental rating cap with PIN locks higher-rated items — all in the new Privacy & safety section',
+    surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Video now speaks VLC hotkeys: Space/S/F, arrow jumps (short, medium, long), volume and rate keys, aspect/crop/fit/zoom cycles, subtitle and audio track cycling with delay keys, Ctrl+T go-to-time, Ctrl+B bookmark, Ctrl+L A-B loop, Shift+S snapshot, Shift+R record and 0-9 percent seek — all rebindable in Settings, listed with conflict checks in the new Hotkeys section',
     surface: 'Video',
   },

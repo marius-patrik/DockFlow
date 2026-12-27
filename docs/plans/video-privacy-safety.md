@@ -1,6 +1,6 @@
 # Video Privacy & Safety — Contract (parity §28, slice 25)
 
-Status: implemented (slice 25; parity 262/474).
+Status: implemented (slice 25; parity 262 checked / 212 open).
 
 ## Goal
 

@@ -4598,3 +4598,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   root-pointer, local gotchas only, capped by
   `tests/unit/nested-agents.test.ts`; duplicate stacking-themes
   paragraph pruned from root AGENTS.md.
+- 2026-12-27: Video parity slice 25 (§28 Privacy & Safety, parity
+  262/212): network-metadata opt-in setting (default off) gating
+  subtitle-provider fetch, stream-credential redaction engine +
+  redacted recents, clearWatchHistory, parental rating cap + salted
+  SHA-256 PIN per account, privacy catalogue/status procedures
+  (auto-MCP), Privacy sidebar section EN/CS/SK, malformed-media
+  smoke containment. Unit 8/8, video-smoke all ok.

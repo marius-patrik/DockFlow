@@ -484,14 +484,26 @@ verified 2026-12-27 (unit catalogue/conflict/scope + smoke).
 
 ## 28. Privacy & Safety
 
-- [ ] Metadata/network fetching opt-in (posters, subtitles, CDDB) with clear toggle
-- [ ] No telemetry; watch history local/account only, clearable
-- [ ] Stream URL credentials never logged/shown in UI/history raw
-- [ ] SSRF guard on server stream fetching (private ranges, redirects, §28)
-- [ ] Host-access gating: local files, recording, convert output, sout, DLNA serve
-- [ ] Per-account isolation: library, history, playlists, jobs
-- [ ] Content ratings / parental lock PIN for library items (optional)
-- [ ] Malformed media cannot crash server pipeline (worker isolation, caps)
+Slice 25: `video.networkMetadataFetch` opt-in (default off) gates
+poster/subtitle/CDDB provider fetching in the panel; recents persist
+only redacted stream URLs (`redactStreamUrl` masks userinfo passwords
++ sensitive query values); `video.clearWatchHistory` zeroes the
+caller's watch state; parental rating cap (`video.parentalRatingCap`,
+g<pg<pg13<r<nc17) + PIN stored only as salted SHA-256 per account
+(`video.parentalPin*`); SSRF guard (`assertUpstreamUrlAllowed`),
+host-access gating and per-account isolation audited as the
+`VIDEO_PRIVACY_CATALOGUE`/`video.privacyStatus` data; malformed-media
+probe contained in video-smoke. Verified 2026-12-27 (unit 8/8 +
+video-smoke all ok).
+
+- [x] Metadata/network fetching opt-in (posters, subtitles, CDDB) with clear toggle
+- [x] No telemetry; watch history local/account only, clearable
+- [x] Stream URL credentials never logged/shown in UI/history raw
+- [x] SSRF guard on server stream fetching (private ranges, redirects, §28)
+- [x] Host-access gating: local files, recording, convert output, sout, DLNA serve
+- [x] Per-account isolation: library, history, playlists, jobs
+- [x] Content ratings / parental lock PIN for library items (optional)
+- [x] Malformed media cannot crash server pipeline (worker isolation, caps)
 
 ## 29. Performance & Reliability
 
