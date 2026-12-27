@@ -81,6 +81,7 @@ import { DocumentPictureBar, preparePictureNode } from '@/components/document/Do
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
+import { DocumentTextBar, type DocumentTextTab } from '@/components/document/DocumentTextBar';
 import {
   autoFormatDocument,
   EditingHighlightExtension,
@@ -98,6 +99,7 @@ import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
 import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
+import { DocumentTextBoxNode } from '@/components/document/text-object-extension';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -577,6 +579,10 @@ const PARAGRAPH_FORMAT_ATTRS = [
   'tabStops',
   'coverField',
   'coverTemplate',
+  'dropCapMode',
+  'dropCapLines',
+  'dropCapDistanceCm',
+  'dropCapFont',
 ] as const;
 const STRING_FORMAT_ATTRS = new Set([
   'styleId',
@@ -589,6 +595,8 @@ const STRING_FORMAT_ATTRS = new Set([
   'lineBreakRules',
   'coverField',
   'coverTemplate',
+  'dropCapMode',
+  'dropCapFont',
 ]);
 const BOOLEAN_FORMAT_ATTRS = new Set([
   'keepWithNext',
@@ -911,6 +919,7 @@ export function WysiwygEditor({
   const [chartOpen, setChartOpen] = useState(false);
   const [drawOpen, setDrawOpen] = useState(false);
   const [headerFooterTab, setHeaderFooterTab] = useState<HeaderFooterTab | null>(null);
+  const [textTab, setTextTab] = useState<DocumentTextTab | null>(null);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -989,6 +998,7 @@ export function WysiwygEditor({
       DocumentDrawingNode,
       DocumentSmartArtNode,
       DocumentChartNode,
+      DocumentTextBoxNode,
       TableKit.configure({ table: { resizable: true } }),
       TaskList,
       TaskItem.configure({ nested: true }),
@@ -3173,6 +3183,49 @@ export function WysiwygEditor({
                 checked: headerFooterTab === 'page-number',
                 onSelect: () => setHeaderFooterTab('page-number'),
               },
+              {
+                id: 'document.insert.text-box',
+                label: t('document.textBox', 'Text box'),
+                separatorBefore: true,
+                checked: textTab === 'textbox',
+                onSelect: () => setTextTab('textbox'),
+              },
+              {
+                id: 'document.insert.quick-parts',
+                label: t('document.quickParts', 'Quick Parts'),
+                checked: textTab === 'quickparts',
+                onSelect: () => setTextTab('quickparts'),
+              },
+              {
+                id: 'document.insert.wordart',
+                label: t('document.wordArt', 'WordArt'),
+                checked: textTab === 'wordart',
+                onSelect: () => setTextTab('wordart'),
+              },
+              {
+                id: 'document.insert.drop-cap',
+                label: t('document.dropCap', 'Drop cap'),
+                checked: textTab === 'dropcap',
+                onSelect: () => setTextTab('dropcap'),
+              },
+              {
+                id: 'document.insert.signature-line',
+                label: t('document.signatureLine', 'Signature line'),
+                checked: textTab === 'signature',
+                onSelect: () => setTextTab('signature'),
+              },
+              {
+                id: 'document.insert.date-time',
+                label: t('document.dateTime', 'Date & time'),
+                checked: textTab === 'datetime',
+                onSelect: () => setTextTab('datetime'),
+              },
+              {
+                id: 'document.insert.object',
+                label: t('document.object', 'Object'),
+                checked: textTab === 'object',
+                onSelect: () => setTextTab('object'),
+              },
             ],
           },
           {
@@ -3646,6 +3699,15 @@ export function WysiwygEditor({
           editor={editor}
           initialTab={shapesTab}
           onClose={() => setShapesTab(null)}
+        />
+      ) : null}
+      {textTab && editor ? (
+        <DocumentTextBar
+          key={textTab}
+          editor={editor}
+          initialTab={textTab}
+          documentTitle={documentTitle}
+          onClose={() => setTextTab(null)}
         />
       ) : null}
       {toolBar === 'zoom' ? (

@@ -1,5 +1,6 @@
 import { normalizeChart } from '../../lib/document/chart';
 import { normalizeDocumentDrawing } from '../../lib/document/draw';
+import { normalizeTextObject } from '../../lib/document/insert-text';
 import { coverTemplate } from '../../lib/document/insert-pages';
 import { listFormatFromTypstSet } from '../../lib/document/list-format';
 import { normalizeDocumentShape } from '../../lib/document/shapes';
@@ -122,6 +123,22 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
         });
       } catch {
         unsupported.add('dockflow-chart');
+      }
+      i += 1;
+      if (i < lines.length && /^#box\(/.test(lines[i].trim())) i += 1;
+      continue;
+    }
+    // Text-object marker emitted by the serializer; the following
+    // #box fallback line is its PDF rendering, not a paragraph.
+    const textObjectMarker = /^\/\/ dockflow-text-object: (\{.*\})$/.exec(line.trim());
+    if (textObjectMarker) {
+      try {
+        blocks.push({
+          type: 'documentTextBox',
+          attrs: { object: normalizeTextObject(JSON.parse(textObjectMarker[1])) },
+        });
+      } catch {
+        unsupported.add('dockflow-text-object');
       }
       i += 1;
       if (i < lines.length && /^#box\(/.test(lines[i].trim())) i += 1;

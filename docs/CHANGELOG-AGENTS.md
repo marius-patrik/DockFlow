@@ -4324,3 +4324,24 @@ Older entries: `docs/maintenance-log-archive.md`.
   profile ships onExit + watcher defaults as data. Unit 6/6 new,
   17/17 with long-tail/settings-defaults/i18n-parity; real
   git blame --porcelain parse verified. Parity 155 -> 159/492 on base.
+- 2026-12-27: Document parity Insert > Text slice
+  (`docs/plans/document-insert-text.md`): pure engine
+  `src/lib/document/insert-text.ts` (text-object model + SVG renderer,
+  text-box/WordArt galleries, linked-box flow with overflow report,
+  Quick Parts/Building Blocks catalogue + organizer ops, document
+  properties + fields, date/time formats + update-automatically token,
+  signature line sign-by-typing, embedded-object types + convert,
+  horizontal-line styles, drop-cap model); Tiptap `documentTextBox`
+  atom node + transient `DocumentTextBar` (7 tabs, draw-to-size,
+  formatting/linking, organizer with save-selection, WordArt
+  transforms, drop cap paragraph attrs, signature, date/time,
+  object create/from-file/edit/convert) wired into Insert submenu;
+  drop-cap `::first-letter` rendering; server
+  `document.insert.textCatalogue/textObject/buildingBlocks/dateTime`
+  (auto-MCP); Typst marker + box fallback round-trip and drop-cap
+  paragraph marker, unit-tested incl. real Typst compile of the
+  fallback. EN/CS/SK strings. 14 parity boxes flipped
+  (140 checked / 649 remain). Partials: embedded objects are text
+  payloads (native OLE not executed), signature is typed name + date
+  (no certificate crypto), linked flow is a capacity estimate,
+  WordArt PDF fallback is boxed text.

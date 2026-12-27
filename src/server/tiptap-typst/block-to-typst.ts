@@ -1,6 +1,7 @@
 import { chartToText, normalizeChart } from '../../lib/document/chart';
 import { drawingTypst, normalizeDocumentDrawing } from '../../lib/document/draw';
 import { coverTemplate } from '../../lib/document/insert-pages';
+import { normalizeTextObject, textObjectToText } from '../../lib/document/insert-text';
 import { documentNodeText } from '../../lib/document/links';
 import { normalizeParagraphFormat } from '../../lib/document/paragraph-format';
 import { normalizeDocumentShape } from '../../lib/document/shapes';
@@ -119,6 +120,25 @@ export function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: 
         `#box(width: ${chart.widthCm}cm, height: ${chart.heightCm}cm, ` +
         `stroke: 1pt + rgb("#4472c4"), inset: 0.3cm)` +
         `[${escapeTypst(chartToText(chart)).replaceAll('\n', ' \\ ')}]`
+      );
+    }
+    case 'documentTextBox': {
+      // Text object: marker carries the full model for round-trip;
+      // the box fallback shows its text in PDF.
+      const object = normalizeTextObject(node.attrs?.object);
+      const fill =
+        object.fillKind === 'solid' || object.fillKind === 'gradient'
+          ? `, fill: rgb("${object.fill}")`
+          : '';
+      const stroke =
+        object.outlineWidthPt > 0
+          ? `stroke: ${object.outlineWidthPt}pt + rgb("${object.outline}"), `
+          : '';
+      return (
+        `// dockflow-text-object: ${JSON.stringify(object)}\n` +
+        `#box(width: ${object.widthCm}cm, height: ${object.heightCm}cm, ` +
+        `${stroke}inset: ${object.marginTopCm}cm${fill})` +
+        `[${escapeTypst(textObjectToText(object)).replaceAll('\n', ' \\ ')}]`
       );
     }
     case 'table':
