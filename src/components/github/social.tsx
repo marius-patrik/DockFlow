@@ -15,6 +15,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -56,6 +57,7 @@ function RepoRows({
   navigate: Navigate;
   empty: string;
 }) {
+  const { t } = useTranslation();
   if (!items.length) return <p className="px-3 py-2 text-sm text-muted-foreground">{empty}</p>;
   return (
     <div className="grid gap-0.5 p-2">
@@ -70,7 +72,7 @@ function RepoRows({
             <span className="truncate">{repo.fullName}</span>
             {repo.private ? (
               <Badge variant="outline">
-                <Lock className="size-3" /> private
+                <Lock className="size-3" /> {t('repository.socialPage.private')}
               </Badge>
             ) : null}
           </span>
@@ -85,7 +87,7 @@ function RepoRows({
             <span className="inline-flex items-center gap-1">
               <GitFork className="size-3" /> {repo.forks}
             </span>
-            {repo.pushedAt ? <span>pushed {relativeTime(repo.pushedAt)}</span> : null}
+            {repo.pushedAt ? <span>{t('repository.socialPage.pushed', { time: relativeTime(repo.pushedAt) })}</span> : null}
           </span>
         </button>
       ))}
@@ -128,6 +130,7 @@ function UserRows({
 
 /** Profile page: identity, pinned repos, contributions, social lists. */
 export function ProfileView({ login, navigate }: { login: string; navigate: Navigate }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState('overview');
@@ -159,7 +162,7 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
     trpc.integrations.githubSetFollowing.mutationOptions({
       onSuccess: () => void queryClient.invalidateQueries(trpc.integrations.pathFilter()),
       onError: (error) =>
-        toast.add({ title: 'Could not update follow', description: error.message }),
+        toast.add({ title: t('repository.socialPage.followUpdateFailed'), description: error.message }),
     }),
   );
 
@@ -171,7 +174,7 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
         <Skeleton className="h-4 w-1/2" />
       </div>
     );
-  if (profile.isError) return <PanelError title="Could not load profile" error={profile.error} />;
+  if (profile.isError) return <PanelError title={t('repository.socialPage.profileFailed')} error={profile.error} />;
   const info = profile.data;
   const maxWeek = Math.max(1, ...(info.contributions?.weeks ?? [1]));
 
@@ -206,8 +209,10 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
                 ) : null}
               </div>
               <p className="text-xs text-muted-foreground">
-                {info.followers} followers · {info.following} following · {info.publicRepos} public
-                repos · {info.publicGists} gists
+                {t('repository.socialPage.followersCount', { count: info.followers })} ·
+                {t('repository.socialPage.followingCount', { count: info.following })} ·
+                {t('repository.socialPage.publicRepos', { count: info.publicRepos })} ·
+                {t('repository.socialPage.gistsCount', { count: info.publicGists })}
               </p>
             </div>
             {!info.isViewer ? (
@@ -222,11 +227,11 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
               >
                 {info.viewerIsFollowing ? (
                   <>
-                    <UserMinus className="size-3.5" /> Unfollow
+                    <UserMinus className="size-3.5" /> {t('repository.socialPage.unfollow')}
                   </>
                 ) : (
                   <>
-                    <UserPlus className="size-3.5" /> Follow
+                    <UserPlus className="size-3.5" /> {t('repository.socialPage.follow')}
                   </>
                 )}
               </Button>
@@ -236,7 +241,7 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
           {info.contributions ? (
             <div className="grid gap-1">
               <p className="text-xs text-muted-foreground">
-                {info.contributions.total} contributions in the last year
+                {t('repository.socialPage.contributionsYear', { count: info.contributions.total })}
               </p>
               <div className="flex h-10 items-end gap-px" aria-hidden>
                 {info.contributions.weeks.map((count, index) => (
@@ -245,7 +250,7 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
                     key={index}
                     className="min-w-0 flex-1 rounded-sm bg-success/70"
                     style={{ height: `${Math.max(4, (count / maxWeek) * 100)}%` }}
-                    title={`${count} contributions`}
+                    title={t('repository.socialPage.contributions', { count })}
                   />
                 ))}
               </div>
@@ -254,39 +259,44 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
 
           {info.isViewer && rateLimit.data ? (
             <p className="text-xs text-muted-foreground">
-              API rate limit: {rateLimit.data.core.remaining}/{rateLimit.data.core.limit} core,{' '}
-              {rateLimit.data.search.remaining}/{rateLimit.data.search.limit} search,{' '}
-              {rateLimit.data.graphql.remaining}/{rateLimit.data.graphql.limit} GraphQL · resets{' '}
-              {new Date(rateLimit.data.core.resetAt).toLocaleTimeString()}
+              {t('repository.socialPage.rateLimit', {
+                coreRemaining: rateLimit.data.core.remaining,
+                coreLimit: rateLimit.data.core.limit,
+                searchRemaining: rateLimit.data.search.remaining,
+                searchLimit: rateLimit.data.search.limit,
+                graphqlRemaining: rateLimit.data.graphql.remaining,
+                graphqlLimit: rateLimit.data.graphql.limit,
+                time: new Date(rateLimit.data.core.resetAt).toLocaleTimeString(),
+              })}
             </p>
           ) : null}
 
           <Tabs value={tab} onValueChange={setTab}>
             <TabsList className="w-fit max-w-full flex-wrap justify-start">
-              <TabsTrigger value="overview">Pinned</TabsTrigger>
-              <TabsTrigger value="starred">Starred</TabsTrigger>
-              {info.isViewer ? <TabsTrigger value="watching">Watching</TabsTrigger> : null}
-              <TabsTrigger value="followers">Followers</TabsTrigger>
-              <TabsTrigger value="following">Following</TabsTrigger>
+              <TabsTrigger value="overview">{t('repository.socialPage.pinned')}</TabsTrigger>
+              <TabsTrigger value="starred">{t('repository.socialPage.starred')}</TabsTrigger>
+              {info.isViewer ? <TabsTrigger value="watching">{t('repository.socialPage.watching')}</TabsTrigger> : null}
+              <TabsTrigger value="followers">{t('repository.socialPage.followers')}</TabsTrigger>
+              <TabsTrigger value="following">{t('repository.socialPage.following')}</TabsTrigger>
             </TabsList>
             <TabsContent value="overview">
               {info.isViewer ? <PinnedItemsNote login={info.login} /> : null}
               <RepoRows
                 items={info.pinned.map((repo) => ({ ...repo, pushedAt: null }))}
                 navigate={navigate}
-                empty="No pinned repositories."
+                empty={t('repository.socialPage.noPinned')}
               />
             </TabsContent>
             <TabsContent value="starred">
               {starred.isPending ? (
                 <Skeleton className="m-2 h-16" />
               ) : starred.isError ? (
-                <PanelError title="Could not load starred" error={starred.error} />
+                <PanelError title={t('repository.socialPage.starredFailed')} error={starred.error} />
               ) : (
                 <RepoRows
                   items={starred.data.items}
                   navigate={navigate}
-                  empty="No starred repositories."
+                  empty={t('repository.socialPage.noStarred')}
                 />
               )}
             </TabsContent>
@@ -294,12 +304,12 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
               {watching.isPending ? (
                 <Skeleton className="m-2 h-16" />
               ) : watching.isError ? (
-                <PanelError title="Could not load watching" error={watching.error} />
+                <PanelError title={t('repository.socialPage.watchingFailed')} error={watching.error} />
               ) : (
                 <RepoRows
                   items={watching.data.items}
                   navigate={navigate}
-                  empty="Not watching any repositories."
+                  empty={t('repository.socialPage.noWatching')}
                 />
               )}
             </TabsContent>
@@ -307,21 +317,21 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
               {followers.isPending ? (
                 <Skeleton className="m-2 h-16" />
               ) : followers.isError ? (
-                <PanelError title="Could not load followers" error={followers.error} />
+                <PanelError title={t('repository.socialPage.followersFailed')} error={followers.error} />
               ) : (
-                <UserRows items={followers.data.items} navigate={navigate} empty="No followers." />
+                <UserRows items={followers.data.items} navigate={navigate} empty={t('repository.socialPage.noFollowers')} />
               )}
             </TabsContent>
             <TabsContent value="following">
               {following.isPending ? (
                 <Skeleton className="m-2 h-16" />
               ) : following.isError ? (
-                <PanelError title="Could not load following" error={following.error} />
+                <PanelError title={t('repository.socialPage.followingFailed')} error={following.error} />
               ) : (
                 <UserRows
                   items={following.data.items}
                   navigate={navigate}
-                  empty="Not following anyone."
+                  empty={t('repository.socialPage.noFollowing')}
                 />
               )}
             </TabsContent>
@@ -340,6 +350,7 @@ export function RepoSocialActions({
   fullName: string;
   navigate: Navigate;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const base = splitRepo(fullName);
@@ -354,13 +365,13 @@ export function RepoSocialActions({
   const setStarred = useMutation(
     trpc.integrations.githubSetStarred.mutationOptions({
       onSuccess: invalidate,
-      onError: onError('Could not update star'),
+      onError: onError(t('repository.socialPage.starUpdateFailed')),
     }),
   );
   const setWatching = useMutation(
     trpc.integrations.githubSetWatching.mutationOptions({
       onSuccess: invalidate,
-      onError: onError('Could not update watch'),
+      onError: onError(t('repository.socialPage.watchUpdateFailed')),
     }),
   );
   const fork = useMutation(
@@ -368,10 +379,10 @@ export function RepoSocialActions({
       onSuccess: (data) => {
         setForkOpen(false);
         invalidate();
-        toast.add({ title: `Forked to ${data.fullName}` });
+        toast.add({ title: t('repository.socialPage.forkedTo', { name: data.fullName }) });
         navigate({ kind: 'repo', repo: data.fullName, tab: 'overview' });
       },
-      onError: onError('Could not fork repository'),
+      onError: onError(t('repository.socialPage.forkFailed')),
     }),
   );
   const state = social.data;
@@ -387,7 +398,7 @@ export function RepoSocialActions({
           onClick={() => state && setStarred.mutate({ ...base, starred: !state.starred })}
         >
           <Star className={cn('size-3.5', state?.starred && 'fill-current text-warning')} />
-          {state?.starred ? 'Starred' : 'Star'}
+          {state?.starred ? t('repository.socialPage.starred') : t('repository.socialPage.star')}
         </Button>
         <Button
           size="sm"
@@ -398,27 +409,27 @@ export function RepoSocialActions({
           onClick={() => state && setWatching.mutate({ ...base, watching: !state.watching })}
         >
           {state?.watching ? <EyeOff className="size-3.5" /> : <Eye className="size-3.5" />}
-          {state?.watching ? 'Unwatch' : 'Watch'}
+          {state?.watching ? t('repository.socialPage.unwatch') : t('repository.socialPage.watch')}
         </Button>
         <Button size="sm" variant="outline" className="h-7 px-2" onClick={() => setForkOpen(true)}>
-          <GitFork className="size-3.5" /> Fork
+          <GitFork className="size-3.5" /> {t('repository.socialPage.fork')}
         </Button>
       </span>
       <Dialog open={forkOpen} onOpenChange={setForkOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Fork {fullName}</DialogTitle>
+            <DialogTitle>{t('repository.socialPage.forkTitle', { name: fullName })}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-2">
             <Input
               value={forkOrg}
               onChange={(event) => setForkOrg(event.target.value)}
-              placeholder="Organization (optional, defaults to your account)"
+              placeholder={t('repository.socialPage.orgOptional')}
             />
             <Input
               value={forkName}
               onChange={(event) => setForkName(event.target.value)}
-              placeholder="Fork name (optional)"
+              placeholder={t('repository.socialPage.forkNameOptional')}
             />
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -426,12 +437,12 @@ export function RepoSocialActions({
                 checked={defaultBranchOnly}
                 onChange={(event) => setDefaultBranchOnly(event.target.checked)}
               />
-              Copy the default branch only
+              {t('repository.socialPage.defaultBranchOnly')}
             </label>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setForkOpen(false)}>
-              Cancel
+              {t('repository.cancel')}
             </Button>
             <Button
               disabled={fork.isPending}
@@ -444,7 +455,7 @@ export function RepoSocialActions({
                 })
               }
             >
-              Fork repository
+              {t('repository.socialPage.forkRepository')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -455,6 +466,7 @@ export function RepoSocialActions({
 
 /** Topics editor button + dialog for the repository header. */
 export function TopicsEditor({ fullName, topics }: { fullName: string; topics: string[] }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -464,10 +476,10 @@ export function TopicsEditor({ fullName, topics }: { fullName: string; topics: s
       onSuccess: () => {
         setOpen(false);
         void queryClient.invalidateQueries(trpc.integrations.pathFilter());
-        toast.add({ title: 'Topics updated' });
+        toast.add({ title: t('repository.socialPage.topicsUpdated') });
       },
       onError: (error) =>
-        toast.add({ title: 'Could not update topics', description: error.message }),
+        toast.add({ title: t('repository.socialPage.topicsUpdateFailed'), description: error.message }),
     }),
   );
   return (
@@ -481,12 +493,12 @@ export function TopicsEditor({ fullName, topics }: { fullName: string; topics: s
           setOpen(true);
         }}
       >
-        <Pencil className="size-3" /> Topics
+        <Pencil className="size-3" /> {t('repository.socialPage.topics')}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Topics for {fullName}</DialogTitle>
+            <DialogTitle>{t('repository.socialPage.topicsFor', { name: fullName })}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-2">
             <Input
@@ -495,12 +507,12 @@ export function TopicsEditor({ fullName, topics }: { fullName: string; topics: s
               placeholder="topic-one, topic-two"
             />
             <p className="text-xs text-muted-foreground">
-              Comma-separated, up to 20. Lowercase letters, numbers and hyphens.
+              {t('repository.socialPage.topicsHint')}
             </p>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
+              {t('repository.cancel')}
             </Button>
             <Button
               disabled={update.isPending}
@@ -514,7 +526,7 @@ export function TopicsEditor({ fullName, topics }: { fullName: string; topics: s
                 })
               }
             >
-              Save topics
+              {t('repository.socialPage.saveTopics')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -525,6 +537,7 @@ export function TopicsEditor({ fullName, topics }: { fullName: string; topics: s
 
 /** Create-repository button + dialog for the repository list. */
 export function CreateRepoButton({ navigate }: { navigate: Navigate }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -540,50 +553,50 @@ export function CreateRepoButton({ navigate }: { navigate: Navigate }) {
       onSuccess: (data) => {
         setOpen(false);
         void queryClient.invalidateQueries(trpc.integrations.pathFilter());
-        toast.add({ title: `Created ${data.fullName}` });
+        toast.add({ title: t('repository.socialPage.created', { name: data.fullName }) });
         navigate({ kind: 'repo', repo: data.fullName, tab: 'overview' });
       },
       onError: (error) =>
-        toast.add({ title: 'Could not create repository', description: error.message }),
+        toast.add({ title: t('repository.socialPage.createFailed'), description: error.message }),
     }),
   );
   return (
     <>
       <Button size="sm" variant="outline" className="h-7 px-2" onClick={() => setOpen(true)}>
-        <Plus className="size-3.5" /> New
+        <Plus className="size-3.5" /> {t('repository.socialPage.new')}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Create repository</DialogTitle>
+            <DialogTitle>{t('repository.socialPage.createRepository')}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-2">
             <Input
               value={name}
               onChange={(event) => setName(event.target.value)}
-              placeholder="Repository name"
+              placeholder={t('repository.socialPage.repositoryName')}
             />
             <Textarea
               value={description}
               onChange={(event) => setDescription(event.target.value)}
-              placeholder="Description (optional)"
+              placeholder={t('repository.socialPage.descriptionOptional')}
               rows={2}
             />
             <Input
               value={org}
               onChange={(event) => setOrg(event.target.value)}
-              placeholder="Organization (optional, defaults to your account)"
+              placeholder={t('repository.socialPage.orgOptional')}
             />
             <div className="grid grid-cols-2 gap-2">
               <Input
                 value={gitignore}
                 onChange={(event) => setGitignore(event.target.value)}
-                placeholder=".gitignore template (e.g. Node)"
+                placeholder={t('repository.socialPage.gitignoreTemplate')}
               />
               <Input
                 value={license}
                 onChange={(event) => setLicense(event.target.value)}
-                placeholder="License template (e.g. mit)"
+                placeholder={t('repository.socialPage.licenseTemplate')}
               />
             </div>
             <label className="flex items-center gap-2 text-sm">
@@ -592,7 +605,7 @@ export function CreateRepoButton({ navigate }: { navigate: Navigate }) {
                 checked={isPrivate}
                 onChange={(event) => setIsPrivate(event.target.checked)}
               />
-              Private repository
+              {t('repository.socialPage.privateRepository')}
             </label>
             <label className="flex items-center gap-2 text-sm">
               <input
@@ -600,12 +613,12 @@ export function CreateRepoButton({ navigate }: { navigate: Navigate }) {
                 checked={autoInit}
                 onChange={(event) => setAutoInit(event.target.checked)}
               />
-              Initialize with a README
+              {t('repository.socialPage.initReadme')}
             </label>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancel
+              {t('repository.cancel')}
             </Button>
             <Button
               disabled={!name.trim() || create.isPending}
@@ -621,7 +634,7 @@ export function CreateRepoButton({ navigate }: { navigate: Navigate }) {
                 })
               }
             >
-              Create repository
+              {t('repository.socialPage.createRepository')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -632,6 +645,7 @@ export function CreateRepoButton({ navigate }: { navigate: Navigate }) {
 
 /** Star toggle for repository list rows (state fetched per row). */
 export function StarToggle({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const base = splitRepo(fullName);
@@ -639,7 +653,7 @@ export function StarToggle({ fullName }: { fullName: string }) {
   const setStarred = useMutation(
     trpc.integrations.githubSetStarred.mutationOptions({
       onSuccess: () => void queryClient.invalidateQueries(trpc.integrations.pathFilter()),
-      onError: (error) => toast.add({ title: 'Could not update star', description: error.message }),
+      onError: (error) => toast.add({ title: t('repository.socialPage.starUpdateFailed'), description: error.message }),
     }),
   );
   const starred = social.data?.starred;
@@ -650,7 +664,7 @@ export function StarToggle({ fullName }: { fullName: string }) {
       className="h-6 shrink-0 px-1"
       disabled={starred === undefined || setStarred.isPending}
       aria-pressed={starred}
-      aria-label={starred ? `Unstar ${fullName}` : `Star ${fullName}`}
+      aria-label={starred ? t('repository.socialPage.unstarAria', { name: fullName }) : t('repository.socialPage.starAria', { name: fullName })}
       onClick={() => starred !== undefined && setStarred.mutate({ ...base, starred: !starred })}
     >
       <Star className={cn('size-3.5', starred && 'fill-current text-warning')} />

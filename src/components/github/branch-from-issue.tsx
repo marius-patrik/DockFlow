@@ -110,7 +110,7 @@ export function BranchFromIssueHost({ defaultBranch }: { defaultBranch: string }
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-2">
-          <Label htmlFor="issue-branch-name">Branch name</Label>
+          <Label htmlFor="issue-branch-name">{t('repository.detailPage.branchName')}</Label>
           <Input
             id="issue-branch-name"
             value={name}

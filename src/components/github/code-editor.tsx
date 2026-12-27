@@ -1,4 +1,5 @@
 import Editor from '@monaco-editor/react';
+import { useTranslation } from 'react-i18next';
 import { Skeleton } from '@/components/ui/skeleton';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 
@@ -23,6 +24,7 @@ export function GitHubCodeEditor({
   /** 1-based line to centre + select on mount / when it changes. */
   revealLine?: number | null;
 }) {
+  const { t } = useTranslation();
   const monacoTheme = useMonacoTheme();
   const monacoOptions = useMonacoOptions({
     readOnly,
@@ -51,7 +53,7 @@ export function GitHubCodeEditor({
         }
       }}
       loading={
-        <div className="flex h-full flex-col gap-2 p-3" role="status" aria-label="Loading editor…">
+        <div className="flex h-full flex-col gap-2 p-3" role="status" aria-label={t('repository.detailPage.loadingEditor')}>
           <Skeleton className="h-4 w-2/3" />
           <Skeleton className="h-4 w-1/2" />
           <Skeleton className="h-4 w-3/5" />
