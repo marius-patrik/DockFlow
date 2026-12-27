@@ -8,8 +8,12 @@
 export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> = {
   "--accent": [
     {
+      "area": "lib",
+      "count": 10
+    },
+    {
       "area": "index.css",
-      "count": 6
+      "count": 7
     },
     {
       "area": "components",
@@ -19,6 +23,18 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--accent-foreground": [
     {
       "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--account-control-gap": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--account-control-height": [
+    {
+      "area": "index.css",
       "count": 1
     }
   ],
@@ -26,12 +42,22 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "components",
+      "count": 1
     }
   ],
   "--activitybar-active-border": [
     {
       "area": "index.css",
       "count": 4
+    }
+  ],
+  "--activitybar-background": [
+    {
+      "area": "components",
+      "count": 1
     }
   ],
   "--activitybar-badge-background": [
@@ -70,30 +96,38 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "components",
+      "count": 1
     }
   ],
   "--activitybar-button-size": [
     {
       "area": "components",
-      "count": 10
+      "count": 9
     }
   ],
   "--activitybar-foreground": [
     {
       "area": "index.css",
       "count": 4
+    },
+    {
+      "area": "components",
+      "count": 1
     }
   ],
   "--activitybar-gap": [
     {
       "area": "components",
-      "count": 2
+      "count": 3
     }
   ],
   "--activitybar-horizontal-height": [
     {
       "area": "components",
-      "count": 7
+      "count": 8
     }
   ],
   "--activitybar-horizontal-icon-size": [
@@ -112,6 +146,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "components",
+      "count": 1
     }
   ],
   "--activitybar-inactive-foreground": [
@@ -135,21 +173,21 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--activitybar-width": [
     {
       "area": "components",
-      "count": 4
+      "count": 3
     }
   ],
   "--background": [
     {
+      "area": "lib",
+      "count": 14
+    },
+    {
       "area": "index.css",
-      "count": 7
+      "count": 8
     },
     {
       "area": "components",
-      "count": 3
-    },
-    {
-      "area": "lib",
-      "count": 2
+      "count": 4
     },
     {
       "area": "panels",
@@ -159,41 +197,65 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--badge-font-size": [
     {
       "area": "index.css",
-      "count": 1
+      "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--badge-min-size": [
     {
       "area": "index.css",
-      "count": 3
+      "count": 4
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--badge-offset-x": [
     {
+      "area": "lib",
+      "count": 4
+    },
+    {
       "area": "index.css",
-      "count": 1
+      "count": 3
     }
   ],
   "--badge-offset-y": [
     {
+      "area": "lib",
+      "count": 4
+    },
+    {
       "area": "index.css",
-      "count": 1
+      "count": 3
     }
   ],
   "--badge-radius": [
     {
       "area": "index.css",
-      "count": 1
+      "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--border": [
     {
+      "area": "lib",
+      "count": 22
+    },
+    {
       "area": "index.css",
-      "count": 18
+      "count": 19
     },
     {
       "area": "components",
-      "count": 6
+      "count": 8
     }
   ],
   "--border-style": [
@@ -205,11 +267,99 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--border-width": [
     {
       "area": "index.css",
-      "count": 16
+      "count": 17
     },
     {
       "area": "App.tsx",
       "count": 3
+    },
+    {
+      "area": "lib",
+      "count": 2
+    }
+  ],
+  "--breadcrumb-active-foreground": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--breadcrumb-font": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--breadcrumb-font-size": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--breadcrumb-font-weight": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--breadcrumb-foreground": [
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--breadcrumb-gap": [
+    {
+      "area": "index.css",
+      "count": 3
+    }
+  ],
+  "--breadcrumb-height": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--breadcrumb-hover-background": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--breadcrumb-hover-foreground": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--breadcrumb-item-padding-x": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--breadcrumb-item-radius": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--breadcrumb-padding-x": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--breadcrumb-separator-color": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--breadcrumb-separator-size": [
+    {
+      "area": "index.css",
+      "count": 2
     }
   ],
   "--button-font-size": [
@@ -240,6 +390,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 3
+    },
+    {
+      "area": "lib",
+      "count": 1
     }
   ],
   "--card": [
@@ -421,13 +575,13 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--chat-user-bubble-padding-x": [
     {
       "area": "index.css",
-      "count": 1
+      "count": 2
     }
   ],
   "--chat-user-bubble-padding-y": [
     {
       "area": "index.css",
-      "count": 1
+      "count": 2
     }
   ],
   "--chat-user-bubble-radius": [
@@ -500,6 +654,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 10
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--density-control-height-lg": [
@@ -523,7 +681,11 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--density-gap": [
     {
       "area": "index.css",
-      "count": 10
+      "count": 9
+    },
+    {
+      "area": "lib",
+      "count": 4
     }
   ],
   "--density-item-pad-y": [
@@ -536,9 +698,17 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--density-menu-item-pad-x": [
+    {
+      "area": "lib",
+      "count": 2
+    },
     {
       "area": "index.css",
       "count": 1
@@ -548,12 +718,20 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 3
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--density-pad-x": [
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 1
     }
   ],
   "--density-pad-y": [
@@ -565,16 +743,28 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--density-row-height": [
     {
       "area": "index.css",
-      "count": 2
+      "count": 5
+    },
+    {
+      "area": "lib",
+      "count": 4
     }
   ],
   "--density-row-height-lg": [
+    {
+      "area": "lib",
+      "count": 2
+    },
     {
       "area": "index.css",
       "count": 1
     }
   ],
   "--density-row-height-sm": [
+    {
+      "area": "lib",
+      "count": 2
+    },
     {
       "area": "index.css",
       "count": 1
@@ -607,7 +797,15 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--destructive": [
     {
       "area": "index.css",
-      "count": 7
+      "count": 9
+    },
+    {
+      "area": "lib",
+      "count": 4
+    },
+    {
+      "area": "components",
+      "count": 1
     },
     {
       "area": "panels",
@@ -618,12 +816,20 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--dialog-radius": [
     {
       "area": "index.css",
       "count": 5
+    },
+    {
+      "area": "lib",
+      "count": 2
     },
     {
       "area": "components",
@@ -634,6 +840,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 3
+    },
+    {
+      "area": "lib",
+      "count": 2
     },
     {
       "area": "components",
@@ -667,16 +877,22 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--dock-background": [
     {
       "area": "components",
-      "count": 1
+      "count": 2
     }
   ],
   "--dock-border": [
     {
       "area": "components",
-      "count": 1
+      "count": 2
     }
   ],
   "--dock-border-width": [
+    {
+      "area": "components",
+      "count": 2
+    }
+  ],
+  "--dock-button-hover-background": [
     {
       "area": "components",
       "count": 1
@@ -685,7 +901,11 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--dock-button-radius": [
     {
       "area": "components",
-      "count": 1
+      "count": 3
+    },
+    {
+      "area": "lib",
+      "count": 2
     },
     {
       "area": "index.css",
@@ -695,13 +915,13 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--dock-foreground": [
     {
       "area": "components",
-      "count": 1
+      "count": 2
     }
   ],
   "--dock-gap": [
     {
       "area": "components",
-      "count": 1
+      "count": 2
     }
   ],
   "--dock-indicator-background": [
@@ -719,25 +939,33 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--dock-padding": [
     {
       "area": "components",
+      "count": 2
+    },
+    {
+      "area": "index.css",
       "count": 1
     }
   ],
   "--dock-radius": [
     {
       "area": "components",
+      "count": 2
+    },
+    {
+      "area": "index.css",
       "count": 1
     }
   ],
   "--dock-separator": [
     {
       "area": "components",
-      "count": 1
+      "count": 2
     }
   ],
   "--dock-shadow": [
     {
       "area": "components",
-      "count": 1
+      "count": 2
     }
   ],
   "--drag-ghost-opacity": [
@@ -764,22 +992,90 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 3
     }
   ],
+  "--editor-attribute": [
+    {
+      "area": "index.css",
+      "count": 4
+    }
+  ],
   "--editor-background": [
     {
       "area": "index.css",
       "count": 1
     }
   ],
+  "--editor-constant": [
+    {
+      "area": "index.css",
+      "count": 4
+    }
+  ],
   "--editor-foreground": [
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 2
+    }
+  ],
+  "--editor-function": [
+    {
+      "area": "index.css",
+      "count": 4
     }
   ],
   "--editor-keyword": [
     {
       "area": "index.css",
+      "count": 6
+    },
+    {
+      "area": "lib",
       "count": 2
+    }
+  ],
+  "--editor-number": [
+    {
+      "area": "index.css",
+      "count": 6
+    }
+  ],
+  "--editor-operator": [
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--editor-property": [
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--editor-string": [
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--editor-tag": [
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--editor-type": [
+    {
+      "area": "index.css",
+      "count": 8
+    }
+  ],
+  "--editor-variable": [
+    {
+      "area": "index.css",
+      "count": 4
     }
   ],
   "--editor-widget-border": [
@@ -791,7 +1087,11 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--empty-state-icon-size": [
     {
       "area": "index.css",
-      "count": 2
+      "count": 3
+    },
+    {
+      "area": "lib",
+      "count": 1
     }
   ],
   "--empty-state-opacity": [
@@ -821,7 +1121,11 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--font-sans": [
     {
       "area": "index.css",
-      "count": 9
+      "count": 10
+    },
+    {
+      "area": "lib",
+      "count": 8
     }
   ],
   "--font-sidebar": [
@@ -845,10 +1149,38 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--foreground": [
     {
       "area": "index.css",
-      "count": 20
+      "count": 25
+    },
+    {
+      "area": "lib",
+      "count": 22
     },
     {
       "area": "components",
+      "count": 3
+    }
+  ],
+  "--form-content-gap": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--form-field-gap": [
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--form-group-gap": [
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--form-set-gap": [
+    {
+      "area": "index.css",
       "count": 3
     }
   ],
@@ -886,6 +1218,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 20
+    },
+    {
+      "area": "lib",
+      "count": 6
     }
   ],
   "--highlight-fill": [
@@ -985,6 +1321,12 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--input-padding-x": [
     {
       "area": "index.css",
+      "count": 3
+    }
+  ],
+  "--input-padding-y": [
+    {
+      "area": "index.css",
       "count": 1
     }
   ],
@@ -1038,8 +1380,16 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   ],
   "--main-background": [
     {
+      "area": "lib",
+      "count": 4
+    },
+    {
       "area": "index.css",
       "count": 3
+    },
+    {
+      "area": "components",
+      "count": 1
     }
   ],
   "--main-border": [
@@ -1049,6 +1399,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     }
   ],
   "--main-foreground": [
+    {
+      "area": "lib",
+      "count": 2
+    },
     {
       "area": "index.css",
       "count": 1
@@ -1068,11 +1422,19 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "App.tsx",
       "count": 1
+    },
+    {
+      "area": "components",
+      "count": 1
     }
   ],
   "--material-blur": [
     {
       "area": "index.css",
+      "count": 2
+    },
+    {
+      "area": "lib",
       "count": 1
     }
   ],
@@ -1085,6 +1447,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--material-saturation": [
     {
       "area": "index.css",
+      "count": 2
+    },
+    {
+      "area": "lib",
       "count": 1
     }
   ],
@@ -1097,7 +1463,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--menu-item-radius": [
     {
       "area": "components",
-      "count": 1
+      "count": 3
     },
     {
       "area": "index.css",
@@ -1108,12 +1474,20 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 1
     }
   ],
   "--menu-radius": [
     {
       "area": "index.css",
       "count": 3
+    },
+    {
+      "area": "lib",
+      "count": 1
     }
   ],
   "--menu-row-font-size": [
@@ -1206,6 +1580,16 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 1
     }
   ],
+  "--min-target-size": [
+    {
+      "area": "index.css",
+      "count": 5
+    },
+    {
+      "area": "lib",
+      "count": 1
+    }
+  ],
   "--motion-duration-base": [
     {
       "area": "index.css",
@@ -1215,11 +1599,11 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--motion-duration-fast": [
     {
       "area": "index.css",
-      "count": 9
+      "count": 21
     },
     {
       "area": "components",
-      "count": 1
+      "count": 2
     }
   ],
   "--motion-duration-slow": [
@@ -1228,13 +1612,27 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 2
     }
   ],
+  "--motion-ease-dock": [
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
   "--motion-ease-emphasized": [
+    {
+      "area": "index.css",
+      "count": 6
+    },
     {
       "area": "components",
       "count": 1
     }
   ],
   "--motion-ease-spring": [
+    {
+      "area": "lib",
+      "count": 2
+    },
     {
       "area": "index.css",
       "count": 1
@@ -1243,7 +1641,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--motion-ease-standard": [
     {
       "area": "index.css",
-      "count": 9
+      "count": 15
     }
   ],
   "--motion-skeleton-duration": [
@@ -1254,8 +1652,12 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   ],
   "--muted": [
     {
+      "area": "lib",
+      "count": 14
+    },
+    {
       "area": "index.css",
-      "count": 7
+      "count": 9
     },
     {
       "area": "components",
@@ -1268,16 +1670,20 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   ],
   "--muted-foreground": [
     {
-      "area": "components",
-      "count": 13
+      "area": "index.css",
+      "count": 18
     },
     {
-      "area": "index.css",
-      "count": 10
+      "area": "lib",
+      "count": 18
+    },
+    {
+      "area": "components",
+      "count": 16
     },
     {
       "area": "panels",
-      "count": 4
+      "count": 5
     }
   ],
   "--omnibar-max-width": [
@@ -1290,6 +1696,12 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "components",
       "count": 2
+    }
+  ],
+  "--omnibar-radius": [
+    {
+      "area": "index.css",
+      "count": 1
     }
   ],
   "--omnibar-width-header": [
@@ -1464,13 +1876,21 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 7
     },
     {
+      "area": "lib",
+      "count": 4
+    },
+    {
       "area": "components",
-      "count": 2
+      "count": 3
     }
   ],
   "--popover-foreground": [
     {
       "area": "index.css",
+      "count": 4
+    },
+    {
+      "area": "lib",
       "count": 4
     }
   ],
@@ -1494,18 +1914,26 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   ],
   "--primary": [
     {
+      "area": "lib",
+      "count": 26
+    },
+    {
       "area": "index.css",
       "count": 22
     },
     {
       "area": "components",
-      "count": 4
+      "count": 14
     }
   ],
   "--primary-foreground": [
     {
       "area": "index.css",
-      "count": 9
+      "count": 10
+    },
+    {
+      "area": "lib",
+      "count": 10
     }
   ],
   "--radius": [
@@ -1514,8 +1942,12 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 22
     },
     {
+      "area": "lib",
+      "count": 7
+    },
+    {
       "area": "components",
-      "count": 3
+      "count": 6
     }
   ],
   "--radius-2xl": [
@@ -1528,48 +1960,68 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--radius-lg": [
     {
       "area": "index.css",
-      "count": 6
+      "count": 9
+    },
+    {
+      "area": "lib",
+      "count": 8
     }
   ],
   "--radius-md": [
     {
       "area": "components",
-      "count": 5
+      "count": 6
     },
     {
       "area": "index.css",
-      "count": 3
+      "count": 4
+    },
+    {
+      "area": "lib",
+      "count": 4
     }
   ],
   "--radius-sm": [
     {
       "area": "index.css",
-      "count": 3
+      "count": 5
+    },
+    {
+      "area": "lib",
+      "count": 4
     }
   ],
   "--radius-xl": [
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 1
     }
   ],
   "--ring": [
     {
       "area": "components",
-      "count": 9
+      "count": 12
     },
     {
       "area": "index.css",
-      "count": 8
+      "count": 11
     },
     {
-      "area": "panels",
-      "count": 1
+      "area": "lib",
+      "count": 6
     }
   ],
   "--sash-color": [
@@ -1632,6 +2084,12 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 2
     }
   ],
+  "--search-context-foreground": [
+    {
+      "area": "components",
+      "count": 1
+    }
+  ],
   "--search-icon-size": [
     {
       "area": "components",
@@ -1642,6 +2100,38 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 2
     }
   ],
+  "--search-match-background": [
+    {
+      "area": "components",
+      "count": 1
+    },
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--search-match-border": [
+    {
+      "area": "components",
+      "count": 1
+    },
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--search-match-foreground": [
+    {
+      "area": "components",
+      "count": 1
+    }
+  ],
+  "--search-results-info-foreground": [
+    {
+      "area": "panels",
+      "count": 1
+    }
+  ],
   "--secondary": [
     {
       "area": "index.css",
@@ -1649,7 +2139,7 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     },
     {
       "area": "lib",
-      "count": 2
+      "count": 8
     },
     {
       "area": "components",
@@ -1660,6 +2150,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 5
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--segmented-active-background": [
@@ -1704,7 +2198,23 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 1
     }
   ],
+  "--select-padding-x": [
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--select-padding-y": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
   "--selection": [
+    {
+      "area": "lib",
+      "count": 2
+    },
     {
       "area": "index.css",
       "count": 1
@@ -1714,11 +2224,23 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 8
+    },
+    {
+      "area": "lib",
+      "count": 8
+    },
+    {
+      "area": "components",
+      "count": 1
     }
   ],
   "--shadow-md": [
     {
       "area": "index.css",
+      "count": 4
+    },
+    {
+      "area": "lib",
       "count": 4
     }
   ],
@@ -1754,11 +2276,23 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   ],
   "--shell-background": [
     {
+      "area": "lib",
+      "count": 10
+    },
+    {
       "area": "index.css",
-      "count": 6
+      "count": 8
+    },
+    {
+      "area": "components",
+      "count": 1
     }
   ],
   "--shell-foreground": [
+    {
+      "area": "lib",
+      "count": 10
+    },
     {
       "area": "index.css",
       "count": 6
@@ -1766,15 +2300,9 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   ],
   "--sidebar": [
     {
-      "area": "index.css",
-      "count": 2
-    },
-    {
       "area": "lib",
-      "count": 2
-    }
-  ],
-  "--sidebar-accent": [
+      "count": 4
+    },
     {
       "area": "index.css",
       "count": 2
@@ -1784,16 +2312,38 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 1
     }
   ],
+  "--sidebar-accent": [
+    {
+      "area": "components",
+      "count": 2
+    },
+    {
+      "area": "index.css",
+      "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 2
+    }
+  ],
   "--sidebar-accent-foreground": [
     {
       "area": "index.css",
+      "count": 2
+    },
+    {
+      "area": "lib",
       "count": 2
     }
   ],
   "--sidebar-border": [
     {
       "area": "index.css",
-      "count": 3
+      "count": 4
+    },
+    {
+      "area": "lib",
+      "count": 2
     },
     {
       "area": "components",
@@ -1816,15 +2366,31 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 2
+    },
+    {
+      "area": "components",
+      "count": 1
     }
   ],
   "--sidebar-header-font-size": [
     {
       "area": "index.css",
       "count": 1
+    },
+    {
+      "area": "lib",
+      "count": 1
     }
   ],
   "--sidebar-header-font-weight": [
+    {
+      "area": "lib",
+      "count": 2
+    },
     {
       "area": "index.css",
       "count": 1
@@ -1838,6 +2404,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   ],
   "--sidebar-header-letter-spacing": [
     {
+      "area": "lib",
+      "count": 2
+    },
+    {
       "area": "index.css",
       "count": 1
     }
@@ -1848,8 +2418,30 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 2
     },
     {
+      "area": "lib",
+      "count": 2
+    },
+    {
       "area": "index.css",
       "count": 1
+    }
+  ],
+  "--sidebar-material-background": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--sidebar-material-blur": [
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--sidebar-material-saturation": [
+    {
+      "area": "index.css",
+      "count": 2
     }
   ],
   "--sidebar-primary": [
@@ -2080,6 +2672,14 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 5
     },
     {
+      "area": "components",
+      "count": 3
+    },
+    {
+      "area": "lib",
+      "count": 2
+    },
+    {
       "area": "panels",
       "count": 1
     }
@@ -2136,9 +2736,17 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 8
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--tab-border": [
+    {
+      "area": "lib",
+      "count": 4
+    },
     {
       "area": "index.css",
       "count": 2
@@ -2160,6 +2768,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 3
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--tab-group-header-background": [
@@ -2246,6 +2858,30 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 17
     }
   ],
+  "--tab-preview-font-style": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--tab-preview-font-weight": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--tab-preview-foreground": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--tab-preview-opacity": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
   "--tab-radius": [
     {
       "area": "index.css",
@@ -2288,11 +2924,19 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--terminal-cyan": [
     {
       "area": "index.css",
+      "count": 2
+    },
+    {
+      "area": "lib",
       "count": 2
     }
   ],
@@ -2300,11 +2944,19 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--terminal-magenta": [
     {
       "area": "index.css",
+      "count": 2
+    },
+    {
+      "area": "lib",
       "count": 2
     }
   ],
@@ -2324,18 +2976,42 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--terminal-yellow": [
     {
       "area": "index.css",
       "count": 4
+    },
+    {
+      "area": "lib",
+      "count": 4
     }
   ],
   "--text-sm": [
     {
       "area": "index.css",
-      "count": 4
+      "count": 5
+    },
+    {
+      "area": "lib",
+      "count": 5
+    }
+  ],
+  "--textarea-padding-x": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--textarea-padding-y": [
+    {
+      "area": "index.css",
+      "count": 1
     }
   ],
   "--titlebar-align": [
@@ -2360,6 +3036,12 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "components",
       "count": 1
+    }
+  ],
+  "--toast-offset": [
+    {
+      "area": "index.css",
+      "count": 7
     }
   ],
   "--toast-padding": [
@@ -2416,14 +3098,120 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 3
     }
   ],
+  "--tree-guide-color": [
+    {
+      "area": "components",
+      "count": 2
+    },
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--tree-guide-offset": [
+    {
+      "area": "components",
+      "count": 1
+    }
+  ],
+  "--tree-guide-width": [
+    {
+      "area": "components",
+      "count": 2
+    },
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--tree-row-font-size": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--tree-row-font-size-compact": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--tree-row-gap": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--tree-row-height": [
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--tree-row-height-compact": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--tree-row-padding-x": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--tree-row-radius": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
   "--warning": [
     {
       "area": "index.css",
       "count": 7
     },
     {
+      "area": "lib",
+      "count": 7
+    },
+    {
       "area": "panels",
+      "count": 3
+    },
+    {
+      "area": "components",
       "count": 2
+    }
+  ],
+  "--window-backdrop-image": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-backdrop-position": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-backdrop-size": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-backdrop-tint": [
+    {
+      "area": "index.css",
+      "count": 2
+    }
+  ],
+  "--window-backdrop-tint-strength": [
+    {
+      "area": "index.css",
+      "count": 1
     }
   ],
   "--window-control-button-background": [
@@ -2439,6 +3227,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     }
   ],
   "--window-control-button-hover-background": [
+    {
+      "area": "lib",
+      "count": 4
+    },
     {
       "area": "index.css",
       "count": 3
@@ -2459,6 +3251,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--window-control-button-width": [
     {
       "area": "index.css",
+      "count": 2
+    },
+    {
+      "area": "lib",
       "count": 2
     }
   ],
@@ -2526,15 +3322,17 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 5
-    }
-  ],
-  "--window-control-foreground": [
+    },
     {
-      "area": "index.css",
-      "count": 3
+      "area": "lib",
+      "count": 4
     }
   ],
   "--window-control-gap": [
+    {
+      "area": "lib",
+      "count": 2
+    },
     {
       "area": "index.css",
       "count": 1
@@ -2543,7 +3341,11 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   "--window-control-glyph-foreground": [
     {
       "area": "index.css",
-      "count": 1
+      "count": 2
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--window-control-glyph-hover-opacity": [
@@ -2562,15 +3364,13 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     {
       "area": "index.css",
       "count": 4
+    },
+    {
+      "area": "lib",
+      "count": 2
     }
   ],
   "--window-control-glyph-stroke-width": [
-    {
-      "area": "index.css",
-      "count": 1
-    }
-  ],
-  "--window-control-hover-background": [
     {
       "area": "index.css",
       "count": 1
@@ -2624,10 +3424,82 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
       "count": 1
     }
   ],
-  "--window-control-size": [
+  "--window-overview-background": [
+    {
+      "area": "components",
+      "count": 1
+    }
+  ],
+  "--window-snap-background": [
+    {
+      "area": "components",
+      "count": 1
+    }
+  ],
+  "--window-snap-border": [
+    {
+      "area": "components",
+      "count": 1
+    }
+  ],
+  "--window-snap-radius": [
+    {
+      "area": "components",
+      "count": 1
+    }
+  ],
+  "--window-title-align": [
     {
       "area": "index.css",
-      "count": 2
+      "count": 1
+    }
+  ],
+  "--window-title-color": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-title-font": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-title-font-size": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-title-font-weight": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-title-letter-spacing": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-title-max-width": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-title-opacity": [
+    {
+      "area": "index.css",
+      "count": 1
+    }
+  ],
+  "--window-title-transform": [
+    {
+      "area": "index.css",
+      "count": 1
     }
   ]
 };
