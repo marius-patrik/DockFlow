@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Download, Package, Pencil, Plus, Sparkles, Tag, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -52,40 +53,47 @@ interface ReleaseShape {
 /** Releases tab: detail with rendered notes + asset download, and full
  * create/edit/delete with generated notes and draft publish. */
 export function ReleasesTab({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
   const [editing, setEditing] = useState<ReleaseShape | 'new' | null>(null);
   const releases = useQuery(trpc.integrations.githubReleases.queryOptions(base));
 
-  const done = (title: string) => ({
+  const done = (title: string, failure: string) => ({
     onSuccess: () => {
       toast.add({ title });
       invalidate();
     },
-    onError: githubErrorToast(`${title} failed`),
+    onError: githubErrorToast(failure),
   });
   const update = useMutation(
-    trpc.integrations.githubUpdateRelease.mutationOptions(done('Release updated')),
+    trpc.integrations.githubUpdateRelease.mutationOptions(
+      done(t('repository.releases.releaseUpdated'), t('repository.releases.releaseUpdateFailed')),
+    ),
   );
   const remove = useMutation(
-    trpc.integrations.githubDeleteRelease.mutationOptions(done('Release deleted')),
+    trpc.integrations.githubDeleteRelease.mutationOptions(
+      done(t('repository.releases.releaseDeleted'), t('repository.releases.releaseDeleteFailed')),
+    ),
   );
   const downloadAsset = useMutation(
     trpc.integrations.githubDownloadReleaseAsset.mutationOptions({
       onSuccess: (data) => saveBase64Download(data.filename, data.dataBase64),
-      onError: githubErrorToast('Could not download asset'),
+      onError: githubErrorToast(t('repository.releases.couldNotDownloadAsset')),
     }),
   );
   const deleteAsset = useMutation(
-    trpc.integrations.githubDeleteReleaseAsset.mutationOptions(done('Asset deleted')),
+    trpc.integrations.githubDeleteReleaseAsset.mutationOptions(
+      done(t('repository.releases.assetDeleted'), t('repository.releases.assetDeleteFailed')),
+    ),
   );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex items-center px-3 pt-2">
         <Button size="sm" className="ml-auto" onClick={() => setEditing('new')}>
-          <Plus className="size-3.5" /> New release
+          <Plus className="size-3.5" /> {t('repository.releases.newRelease')}
         </Button>
       </div>
       <ScrollArea className="min-h-0 min-w-0 flex-1">
@@ -96,9 +104,9 @@ export function ReleasesTab({ fullName }: { fullName: string }) {
               <Skeleton className="h-24 w-full" />
             </>
           ) : releases.isError ? (
-            <PanelError title="Could not load releases" error={releases.error} />
+            <PanelError title={t('repository.releases.couldNotLoad')} error={releases.error} />
           ) : releases.data.items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No releases yet.</p>
+            <p className="text-sm text-muted-foreground">{t('repository.releases.noReleases')}</p>
           ) : (
             releases.data.items.map((release) => (
               <div key={release.id} className="grid gap-2 rounded-md border border-border p-3">
@@ -106,13 +114,21 @@ export function ReleasesTab({ fullName }: { fullName: string }) {
                   <Tag className="size-4 text-muted-foreground" />
                   <span className="font-medium">{release.name || release.tag}</span>
                   <Badge variant="outline">{release.tag}</Badge>
-                  {release.draft ? <Badge variant="secondary">draft</Badge> : null}
-                  {release.prerelease ? <Badge variant="secondary">pre-release</Badge> : null}
+                  {release.draft ? (
+                    <Badge variant="secondary">{t('repository.releases.draftBadge')}</Badge>
+                  ) : null}
+                  {release.prerelease ? (
+                    <Badge variant="secondary">{t('repository.releases.prereleaseBadge')}</Badge>
+                  ) : null}
                   <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
                     <UserChip user={release.author} /> ·{' '}
                     {release.publishedAt
-                      ? `published ${relativeTime(release.publishedAt)}`
-                      : `created ${relativeTime(release.createdAt)}`}
+                      ? t('repository.releases.published', {
+                          time: relativeTime(release.publishedAt),
+                        })
+                      : t('repository.releases.created', {
+                          time: relativeTime(release.createdAt),
+                        })}
                   </span>
                   <span className="ml-auto flex items-center gap-1">
                     {release.draft ? (
@@ -124,13 +140,13 @@ export function ReleasesTab({ fullName }: { fullName: string }) {
                           update.mutate({ ...base, releaseId: release.id, draft: false })
                         }
                       >
-                        Publish
+                        {t('repository.releases.publish')}
                       </Button>
                     ) : null}
                     <Button
                       size="sm"
                       variant="ghost"
-                      aria-label={`Edit release ${release.tag}`}
+                      aria-label={t('repository.releases.editRelease', { tag: release.tag })}
                       onClick={() => setEditing(release)}
                     >
                       <Pencil className="size-3.5" />
@@ -138,7 +154,7 @@ export function ReleasesTab({ fullName }: { fullName: string }) {
                     <Button
                       size="sm"
                       variant="ghost"
-                      aria-label={`Delete release ${release.tag}`}
+                      aria-label={t('repository.releases.deleteRelease', { tag: release.tag })}
                       disabled={remove.isPending}
                       onClick={() => remove.mutate({ ...base, releaseId: release.id })}
                     >
@@ -146,7 +162,7 @@ export function ReleasesTab({ fullName }: { fullName: string }) {
                     </Button>
                   </span>
                 </div>
-                <MarkdownBody text={release.body} empty="No release notes." />
+                <MarkdownBody text={release.body} empty={t('repository.releases.noNotes')} />
                 <ReleaseCompare
                   fullName={fullName}
                   release={release}
@@ -162,7 +178,8 @@ export function ReleasesTab({ fullName }: { fullName: string }) {
                         <Package className="size-3.5 shrink-0 text-muted-foreground" />
                         <span className="min-w-0 flex-1 truncate">{asset.name}</span>
                         <span className="text-xs text-muted-foreground">
-                          {formatBytes(asset.size)} · {asset.downloads} downloads
+                          {formatBytes(asset.size)} ·{' '}
+                          {t('repository.releases.downloads', { count: asset.downloads })}
                         </span>
                         <Button
                           size="sm"
@@ -176,12 +193,12 @@ export function ReleasesTab({ fullName }: { fullName: string }) {
                             })
                           }
                         >
-                          <Download className="size-3.5" /> Download
+                          <Download className="size-3.5" /> {t('repository.releases.download')}
                         </Button>
                         <Button
                           size="sm"
                           variant="ghost"
-                          aria-label={`Delete asset ${asset.name}`}
+                          aria-label={t('repository.releases.deleteAsset', { name: asset.name })}
                           disabled={deleteAsset.isPending}
                           onClick={() => deleteAsset.mutate({ ...base, assetId: asset.id })}
                         >
@@ -211,6 +228,7 @@ function ReleaseCompare({
   release: ReleaseShape;
   releases: ReleaseShape[];
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const base = splitRepo(fullName);
   const [open, setOpen] = useState(false);
@@ -229,13 +247,13 @@ function ReleaseCompare({
     <div className="grid gap-1.5 border-t border-border pt-2">
       <div className="flex flex-wrap items-center gap-1.5 text-xs">
         <Button size="sm" variant="ghost" onClick={() => setOpen(!open)}>
-          {open ? 'Hide comparison' : 'Compare tags'}
+          {open ? t('repository.releases.hideComparison') : t('repository.releases.compareTags')}
         </Button>
         {open ? (
           <>
-            <span className="text-muted-foreground">Changes since</span>
+            <span className="text-muted-foreground">{t('repository.releases.changesSince')}</span>
             <select
-              aria-label="Tag to compare against"
+              aria-label={t('repository.releases.tagToCompare')}
               className={selectClassName}
               value={effective ?? ''}
               onChange={(event) => setCompareTag(event.target.value)}
@@ -245,7 +263,7 @@ function ReleaseCompare({
                 .map((other) => (
                   <option key={other.id} value={other.tag}>
                     {other.tag}
-                    {other.draft ? ' (draft)' : ''}
+                    {other.draft ? t('repository.releases.draftSuffix') : ''}
                   </option>
                 ))}
             </select>
@@ -255,18 +273,22 @@ function ReleaseCompare({
       </div>
       {open ? (
         effective === null ? (
-          <p className="text-xs text-muted-foreground">No earlier release to compare against.</p>
+          <p className="text-xs text-muted-foreground">{t('repository.releases.noEarlier')}</p>
         ) : compare.isPending ? (
           <Skeleton className="h-10 w-full" />
         ) : compare.isError ? (
-          <PanelError title="Could not compare tags" error={compare.error} />
+          <PanelError title={t('repository.releases.couldNotCompare')} error={compare.error} />
         ) : (
           <div className="grid gap-1 text-sm">
             <p className="text-xs text-muted-foreground">
-              {compare.data.totalCommits} commits · {compare.data.aheadBy} ahead ·{' '}
-              {compare.data.behindBy} behind · {compare.data.files.length} files changed (+
-              {compare.data.files.reduce((sum, file) => sum + file.additions, 0)} −
-              {compare.data.files.reduce((sum, file) => sum + file.deletions, 0)})
+              {t('repository.releases.compareSummary', {
+                total: compare.data.totalCommits,
+                ahead: compare.data.aheadBy,
+                behind: compare.data.behindBy,
+                files: compare.data.files.length,
+                additions: compare.data.files.reduce((sum, file) => sum + file.additions, 0),
+                deletions: compare.data.files.reduce((sum, file) => sum + file.deletions, 0),
+              })}
             </p>
             {compare.data.commits.slice(0, 20).map((commit) => (
               <div key={commit.sha} className="flex min-w-0 items-center gap-2 text-xs">
@@ -280,7 +302,7 @@ function ReleaseCompare({
             ))}
             {compare.data.totalCommits > 20 ? (
               <p className="text-xs text-muted-foreground">
-                …and {compare.data.totalCommits - 20} more commits
+                {t('repository.releases.moreCommits', { count: compare.data.totalCommits - 20 })}
               </p>
             ) : null}
             <div className="flex flex-wrap gap-1">
@@ -310,6 +332,7 @@ function ReleaseDialog({
   release: ReleaseShape | 'new' | null;
   onClose: () => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const base = splitRepo(fullName);
@@ -336,28 +359,32 @@ function ReleaseDialog({
     setGenerateNotes(false);
   }
 
-  const finish = (title: string) => ({
+  const finish = (title: string, failure: string) => ({
     onSuccess: () => {
       toast.add({ title });
       invalidate();
       onClose();
     },
-    onError: githubErrorToast(`${title} failed`),
+    onError: githubErrorToast(failure),
   });
   const create = useMutation(
-    trpc.integrations.githubCreateRelease.mutationOptions(finish('Release created')),
+    trpc.integrations.githubCreateRelease.mutationOptions(
+      finish(t('repository.releases.releaseCreated'), t('repository.releases.releaseCreateFailed')),
+    ),
   );
   const update = useMutation(
-    trpc.integrations.githubUpdateRelease.mutationOptions(finish('Release updated')),
+    trpc.integrations.githubUpdateRelease.mutationOptions(
+      finish(t('repository.releases.releaseUpdated'), t('repository.releases.releaseUpdateFailed')),
+    ),
   );
   const generate = useMutation(
     trpc.integrations.githubGenerateReleaseNotes.mutationOptions({
       onSuccess: (data) => {
         if (data.name && !name.trim()) setName(data.name);
         setBody(data.body);
-        toast.add({ title: 'Release notes generated' });
+        toast.add({ title: t('repository.releases.notesGenerated') });
       },
-      onError: githubErrorToast('Could not generate release notes'),
+      onError: githubErrorToast(t('repository.releases.couldNotGenerateNotes')),
     }),
   );
   const pending = create.isPending || update.isPending;
@@ -366,12 +393,16 @@ function ReleaseDialog({
     <Dialog open={release !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle>{existing ? `Edit release ${existing.tag}` : 'New release'}</DialogTitle>
+          <DialogTitle>
+            {existing
+              ? t('repository.releases.editRelease', { tag: existing.tag })
+              : t('repository.releases.newRelease')}
+          </DialogTitle>
         </DialogHeader>
         <div className="grid gap-2">
           <div className="flex flex-wrap gap-2">
             <div className="grid min-w-0 flex-1 gap-1 text-xs">
-              Tag *
+              {t('repository.releases.tag')}
               <Input
                 value={tag}
                 onChange={(event) => setTag(event.target.value)}
@@ -379,20 +410,20 @@ function ReleaseDialog({
               />
             </div>
             <div className="grid min-w-0 flex-1 gap-1 text-xs">
-              Target branch/commit
+              {t('repository.releases.target')}
               <Input
                 value={target}
                 onChange={(event) => setTarget(event.target.value)}
-                placeholder="Default branch"
+                placeholder={t('repository.releases.defaultBranch')}
               />
             </div>
           </div>
           <div className="grid gap-1 text-xs">
-            Release title
+            {t('repository.releases.releaseTitle')}
             <Input value={name} onChange={(event) => setName(event.target.value)} />
           </div>
           <div className="grid gap-1 text-xs">
-            Release notes (markdown)
+            {t('repository.releases.releaseNotes')}
             <Textarea
               value={body}
               onChange={(event) => setBody(event.target.value)}
@@ -407,7 +438,7 @@ function ReleaseDialog({
                 checked={draft}
                 onChange={(event) => setDraft(event.target.checked)}
               />
-              Draft
+              {t('repository.releases.draft')}
             </label>
             <label className="flex items-center gap-1">
               <input
@@ -415,7 +446,7 @@ function ReleaseDialog({
                 checked={prerelease}
                 onChange={(event) => setPrerelease(event.target.checked)}
               />
-              Pre-release
+              {t('repository.releases.prerelease')}
             </label>
             {!existing ? (
               <label className="flex items-center gap-1">
@@ -424,7 +455,7 @@ function ReleaseDialog({
                   checked={generateNotes}
                   onChange={(event) => setGenerateNotes(event.target.checked)}
                 />
-                Generate notes automatically
+                {t('repository.releases.generateAutomatically')}
               </label>
             ) : null}
             <Button
@@ -436,13 +467,13 @@ function ReleaseDialog({
                 generate.mutate({ ...base, tag: tag.trim(), target: target.trim() || undefined })
               }
             >
-              <Sparkles className="size-3.5" /> Generate notes
+              <Sparkles className="size-3.5" /> {t('repository.releases.generateNotes')}
             </Button>
           </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t('repository.cancel')}
           </Button>
           <Button
             disabled={pending || !tag.trim()}
@@ -471,12 +502,12 @@ function ReleaseDialog({
             }
           >
             {pending
-              ? 'Saving…'
+              ? t('repository.saving')
               : existing
-                ? 'Save release'
+                ? t('repository.releases.saveRelease')
                 : draft
-                  ? 'Save draft'
-                  : 'Publish release'}
+                  ? t('repository.releases.saveDraft')
+                  : t('repository.releases.publishRelease')}
           </Button>
         </DialogFooter>
       </DialogContent>
