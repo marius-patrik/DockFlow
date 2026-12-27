@@ -47,10 +47,16 @@ import { imageProcedures } from './blender-images';
 import { latticeProcedures } from './blender-lattice';
 import { latticeInput } from './blender-lattice-input';
 import { materialProcedures } from './blender-materials';
-import { imageInput, materialInput, materialSlotInput } from './blender-materials-input';
+import {
+  imageInput,
+  materialInput,
+  materialSlotInput,
+  nodeGroupInput,
+} from './blender-materials-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
 import { metaballElementTypeInput, metaballInput } from './blender-metaball-input';
+import { nodeGroupProcedures } from './blender-node-groups';
 import { paintProcedures } from './blender-paint';
 import { paintBrushInput } from './blender-paint-input';
 import { sceneObjectProcedures } from './blender-scene-objects';
@@ -264,6 +270,7 @@ const documentInput = z
       .optional(),
     materials: z.array(materialInput).max(10000).optional(),
     images: z.array(imageInput).max(64).optional(),
+    nodeGroups: z.array(nodeGroupInput).max(256).optional(),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
     message: 'Scene document exceeds 16 MB',
@@ -935,6 +942,7 @@ export const blenderRouter = t.router({
   ...uvProcedures,
   ...materialProcedures,
   ...shaderNodeProcedures,
+  ...nodeGroupProcedures,
   ...imageProcedures,
   ...bakingProcedures,
   exportGltf: protectedProcedure

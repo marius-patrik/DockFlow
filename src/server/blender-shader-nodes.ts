@@ -39,7 +39,8 @@ async function loadMaterial(userId: string, sceneId: number, materialId: string)
   normalizeMaterials(document);
   const material = (document.materials ?? []).find((m) => m.id === materialId);
   if (!material) throw new TRPCError({ code: 'NOT_FOUND', message: 'Material not found' });
-  if (material.nodeTree) material.nodeTree = normalizeShaderTree(material.nodeTree);
+  if (material.nodeTree)
+    material.nodeTree = normalizeShaderTree(material.nodeTree, document.nodeGroups ?? []);
   return { document, material };
 }
 
@@ -51,12 +52,21 @@ export const shaderNodeProcedures = {
       total: SHADER_NODE_CATALOGUE.length,
     })),
   materialNodeTree: protectedProcedure.input(materialRef).query(async ({ ctx, input }) => {
-    const { material } = await loadMaterial(ctx.session.user.id, input.sceneId, input.materialId);
+    const { document, material } = await loadMaterial(
+      ctx.session.user.id,
+      input.sceneId,
+      input.materialId,
+    );
     return {
       material,
       tree: material.nodeTree ?? defaultShaderTree(material),
       persisted: Boolean(material.nodeTree),
-      evaluation: evaluateShaderTree(material, {}, document.images ?? []),
+      evaluation: evaluateShaderTree(
+        material,
+        {},
+        document.images ?? [],
+        document.nodeGroups ?? [],
+      ),
     };
   }),
   materialNodeOperator: protectedProcedure
@@ -79,6 +89,7 @@ export const shaderNodeProcedures = {
         ]),
         nodeId: z.string().max(100).optional(),
         nodeType: z.string().max(100).optional(),
+        groupId: z.string().max(100).optional(),
         x: z.number().finite().optional(),
         y: z.number().finite().optional(),
         name: z.string().max(100).optional(),
@@ -110,22 +121,28 @@ export const shaderNodeProcedures = {
       );
       let tree: BlenderShaderNodeTree;
       try {
-        tree = applyShaderNodeOperator(material, input.operator, {
-          ...(input.nodeId ? { nodeId: input.nodeId } : {}),
-          ...(input.nodeType ? { nodeType: input.nodeType } : {}),
-          ...(input.x !== undefined ? { x: input.x } : {}),
-          ...(input.y !== undefined ? { y: input.y } : {}),
-          ...(input.name ? { name: input.name } : {}),
-          ...(input.socket ? { socket: input.socket } : {}),
-          ...(input.value !== undefined ? { value: input.value as number | Vec3 } : {}),
-          ...(input.prop ? { prop: input.prop } : {}),
-          ...(input.propValue !== undefined ? { propValue: input.propValue } : {}),
-          ...(input.stops
-            ? { stops: input.stops as Array<{ position: number; color: Vec3 }> }
-            : {}),
-          ...(input.link ? { link: input.link } : {}),
-          ...(input.linkId ? { linkId: input.linkId } : {}),
-        });
+        tree = applyShaderNodeOperator(
+          material,
+          input.operator,
+          {
+            ...(input.nodeId ? { nodeId: input.nodeId } : {}),
+            ...(input.nodeType ? { nodeType: input.nodeType } : {}),
+            ...(input.x !== undefined ? { x: input.x } : {}),
+            ...(input.y !== undefined ? { y: input.y } : {}),
+            ...(input.name ? { name: input.name } : {}),
+            ...(input.socket ? { socket: input.socket } : {}),
+            ...(input.value !== undefined ? { value: input.value as number | Vec3 } : {}),
+            ...(input.prop ? { prop: input.prop } : {}),
+            ...(input.propValue !== undefined ? { propValue: input.propValue } : {}),
+            ...(input.stops
+              ? { stops: input.stops as Array<{ position: number; color: Vec3 }> }
+              : {}),
+            ...(input.link ? { link: input.link } : {}),
+            ...(input.linkId ? { linkId: input.linkId } : {}),
+            ...(input.groupId ? { groupId: input.groupId } : {}),
+          },
+          document.nodeGroups ?? [],
+        );
       } catch (error) {
         throw new TRPCError({
           code: 'BAD_REQUEST',
@@ -138,7 +155,12 @@ export const shaderNodeProcedures = {
         scene,
         material,
         tree,
-        evaluation: evaluateShaderTree(material, {}, document.images ?? []),
+        evaluation: evaluateShaderTree(
+          material,
+          {},
+          document.images ?? [],
+          document.nodeGroups ?? [],
+        ),
       };
     }),
   materialNodeEvaluate: protectedProcedure
@@ -150,7 +172,12 @@ export const shaderNodeProcedures = {
         input.materialId,
       );
       return {
-        evaluation: evaluateShaderTree(material, input.sample ?? {}, document.images ?? []),
+        evaluation: evaluateShaderTree(
+          material,
+          input.sample ?? {},
+          document.images ?? [],
+          document.nodeGroups ?? [],
+        ),
       };
     }),
   materialNodePreview: protectedProcedure
@@ -162,8 +189,19 @@ export const shaderNodeProcedures = {
         input.materialId,
       );
       return {
-        svg: shaderPreviewSvg(material, input.size, 16, document.images ?? []),
-        evaluation: evaluateShaderTree(material, {}, document.images ?? []),
+        svg: shaderPreviewSvg(
+          material,
+          input.size,
+          16,
+          document.images ?? [],
+          document.nodeGroups ?? [],
+        ),
+        evaluation: evaluateShaderTree(
+          material,
+          {},
+          document.images ?? [],
+          document.nodeGroups ?? [],
+        ),
       };
     }),
 };

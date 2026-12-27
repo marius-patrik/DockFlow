@@ -136,6 +136,29 @@ export const imageInput = z.object({
   pixelsBase64: z.string().max(1_500_000).optional(),
 });
 
+export const nodeGroupSocketInput = z.object({
+  name: z.string().trim().min(1).max(100),
+  type: z.enum(['shader', 'color', 'float', 'vector']),
+  default: z.union([z.number().finite(), vec3]).optional(),
+  tooltip: z.string().max(500).optional(),
+  panel: z.string().max(100).optional(),
+  min: z.number().finite().optional(),
+  max: z.number().finite().optional(),
+});
+
+export const nodeGroupInput = z.object({
+  id: z.string().min(1).max(100),
+  name: z.string().trim().min(1).max(200),
+  description: z.string().max(1000).optional(),
+  fakeUser: z.boolean(),
+  linked: z.object({ source: z.string().max(500) }).optional(),
+  interface: z.object({
+    inputs: z.array(nodeGroupSocketInput).max(64),
+    outputs: z.array(nodeGroupSocketInput).max(64),
+  }),
+  tree: shaderNodeTreeInput,
+});
+
 export const materialSlotInput = z.object({
   materialId: z.string().max(100).nullable(),
   link: z.enum(['data', 'object']),
