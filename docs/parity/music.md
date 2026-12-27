@@ -204,21 +204,21 @@
 
 ## Queue
 
-- [ ] Play next (insert after current)
-- [ ] Add to queue (append)
-- [ ] Queue view (up next list with artwork/durations)
-- [ ] Reorder queue by drag
-- [ ] Remove from queue
-- [ ] Clear queue
+- [x] Play next (insert after current)
+- [x] Add to queue (append)
+- [x] Queue view (up next list with artwork/durations)
+- [x] Reorder queue by drag
+- [x] Remove from queue
+- [x] Clear queue
 - [ ] Queue history (previously played, replay from history)
-- [ ] Queue persistence across reload/restart
+- [x] Queue persistence across reload/restart
 - [ ] Queue from album/playlist/artist/radio with context label
 - [ ] Context-aware next (continues album/playlist after queued items)
-- [ ] Save queue as playlist
+- [x] Save queue as playlist
 - [ ] Queue total duration and end time
-- [ ] Jump to queue item
-- [ ] Shuffle queue in place
-- [ ] Deduplicate queue action
+- [x] Jump to queue item
+- [x] Shuffle queue in place
+- [x] Deduplicate queue action
 - [ ] Queue survives panel close (playback is shell-level, not panel-bound)
 
 ## Now playing & player surfaces
@@ -288,7 +288,7 @@
 - [ ] Composers view
 - [ ] Years/decades view
 - [ ] Folders view (filesystem tree playback)
-- [ ] Playlists section in sidebar
+- [x] Playlists section in sidebar
 - [ ] Recently added
 - [ ] Recently played
 - [ ] Most played / top tracks (period selectable)
@@ -312,12 +312,12 @@
 
 ## Playlists
 
-- [ ] Create/rename/delete playlist
+- [x] Create/rename/delete playlist
 - [ ] Playlist description and custom cover image
 - [ ] Add tracks/albums/artists to playlist (menus, drag)
 - [ ] Remove/reorder tracks (drag, multi-select)
 - [ ] Playlist folders (nested organisation)
-- [ ] Duplicate playlist
+- [x] Duplicate playlist
 - [ ] Merge playlists
 - [ ] Playlist deduplication tool
 - [ ] Sort playlist by field (permanent reorder with undo)
