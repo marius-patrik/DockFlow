@@ -630,6 +630,7 @@ svg.lucide.size-12,
      density cannot shrink the bars. --min-target-size is 24px stock
      (WCAG 2.2 AA), 44px in touch mode. */
   --chrome-control-height: 1.75rem;
+  --min-target-size: 24px;
   --chrome-element-height: max(
     var(--min-target-size),
     round(var(--chrome-control-height, 1.75rem), 1px)
@@ -831,9 +832,6 @@ svg.lucide.size-12,
   --window-control-disc-radius: 999px;
   --window-control-disc-hover-filter: brightness(1.1);
   --window-control-glyph-foreground: var(--foreground);
-  --window-control-foreground: var(--foreground);
-  --window-control-hover-background: var(--shell-accent);
-  --window-control-size: 12px;
   --window-control-glyph-size: calc(var(--window-control-disc-size) * 0.65);
   --window-control-maximize-glyph-size: var(--window-control-glyph-size);
   --window-control-glyph-opacity: 0;
