@@ -217,5 +217,19 @@ export const boardInput = z.object({
     )
     .max(10000)
     .optional(),
+  pageSetup: z
+    .object({
+      paper: z.string().max(20),
+      portrait: z.boolean(),
+      marginsMm: z.number().min(0).max(50),
+      titleBlock: z.object({
+        title: z.string().max(200),
+        date: z.string().max(50),
+        revision: z.string().max(50),
+        company: z.string().max(200),
+        comments: z.array(z.string().max(200)).max(9),
+      }),
+    })
+    .optional(),
 });
 export const toBoard = (input: z.infer<typeof boardInput>): Board => ({ ...input, preserved: [] });

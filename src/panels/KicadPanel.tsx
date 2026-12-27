@@ -1167,6 +1167,8 @@ export function KicadPanel() {
           board={board}
           schematic={schematic}
           accountKey={session?.user?.id ?? 'anonymous'}
+          onSchematicChange={(next) => commitSchematic('Title block', next)}
+          onBoardChange={setBoard}
         />
       ) : subEditor === 'verification' ? (
         <VerificationPanel />

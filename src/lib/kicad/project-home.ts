@@ -15,17 +15,9 @@ import {
   type RecentProject,
 } from './project-templates';
 import type { Schematic } from './schematic';
-import {
-  normalizePageSetup,
-  type PageSetup,
-  type TitleBlockFields,
-} from './schematic-graphics';
+import { normalizePageSetup, type PageSetup, type TitleBlockFields } from './schematic-graphics';
 
-const fold = (value: string) =>
-  value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const fold = (value: string) => value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 // --- Recent projects ---------------------------------------------------------
 
@@ -42,10 +34,7 @@ function nameFromPath(path: string): string {
  * `missing` when the existing-paths set is supplied, pinned first then
  * most recent, capped.
  */
-export function normalizeRecentProjects(
-  input: unknown,
-  existingPaths?: string[],
-): RecentProject[] {
+export function normalizeRecentProjects(input: unknown, existingPaths?: string[]): RecentProject[] {
   if (!Array.isArray(input)) return [];
   const existing = existingPaths ? new Set(existingPaths) : null;
   const byPath = new Map<string, RecentProject>();
@@ -55,9 +44,7 @@ export function normalizeRecentProjects(
     const path = typeof record.path === 'string' ? record.path.trim() : '';
     if (!path) continue;
     const openedAt =
-      typeof record.openedAt === 'number' && Number.isFinite(record.openedAt)
-        ? record.openedAt
-        : 0;
+      typeof record.openedAt === 'number' && Number.isFinite(record.openedAt) ? record.openedAt : 0;
     const entry: RecentProject = {
       path,
       name:
@@ -134,9 +121,7 @@ const GROUP_ORDER: ProjectTreeGroupId[] = [
 
 /** Classified project files grouped for the project-home tree view. */
 export function projectTreeGroups(paths: string[]): ProjectTreeGroup[] {
-  const groups = new Map<ProjectTreeGroupId, ProjectFileEntry[]>(
-    GROUP_ORDER.map((id) => [id, []]),
-  );
+  const groups = new Map<ProjectTreeGroupId, ProjectFileEntry[]>(GROUP_ORDER.map((id) => [id, []]));
   for (const entry of projectTree([...new Set(paths)])) {
     groups.get(GROUP_OF_KIND[entry.kind])?.push(entry);
   }
@@ -222,11 +207,9 @@ function toCard(template: ProjectTemplate, source: TemplateCard['source']): Temp
   };
 }
 
-export function templateGallery(options: {
-  query?: string;
-  category?: string;
-  userTemplates?: ProjectTemplate[];
-} = {}): {
+export function templateGallery(
+  options: { query?: string; category?: string; userTemplates?: ProjectTemplate[] } = {},
+): {
   cards: TemplateCard[];
   categories: Array<{ category: string; count: number }>;
 } {
@@ -315,9 +298,7 @@ export function scanUserTemplates(files: ProjectFileText[]): UserTemplateScan {
       directory: directory || '.',
       template,
       hasIcon: entries.some((entry) => entry.path === `${prefix}icon.svg`),
-      hasInfo: files.some(
-        (file) => file.path.replace(/\\/g, '/') === `${prefix}meta/info.html`,
-      ),
+      hasInfo: files.some((file) => file.path.replace(/\\/g, '/') === `${prefix}meta/info.html`),
       fileCount: files.filter((file) =>
         directory ? file.path.replace(/\\/g, '/').startsWith(prefix) : true,
       ).length,
