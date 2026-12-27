@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { OptionalNumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -306,22 +307,15 @@ export function DocumentPictureBar({ editor, onClose }: { editor: Editor; onClos
             className="flex items-center gap-1 text-xs text-muted-foreground"
           >
             {t('document.pictureWidth', 'Width (cm)')}
-            <Input
+            <OptionalNumericInput
               id="document-picture-width"
-              type="number"
               min={0.1}
               max={100}
               step={0.1}
               className="h-7 w-16 text-xs"
-              value={picture.format.widthCm ?? ''}
-              onChange={(event) =>
-                applyFormat(
-                  resizePicture(
-                    picture.format,
-                    { widthCm: Number(event.target.value) || null },
-                    aspect,
-                  ),
-                )
+              value={picture.format.widthCm}
+              onChange={(widthCm) =>
+                applyFormat(resizePicture(picture.format, { widthCm }, aspect))
               }
             />
           </label>
@@ -330,22 +324,15 @@ export function DocumentPictureBar({ editor, onClose }: { editor: Editor; onClos
             className="flex items-center gap-1 text-xs text-muted-foreground"
           >
             {t('document.pictureHeight', 'Height (cm)')}
-            <Input
+            <OptionalNumericInput
               id="document-picture-height"
-              type="number"
               min={0.1}
               max={100}
               step={0.1}
               className="h-7 w-16 text-xs"
-              value={picture.format.heightCm ?? ''}
-              onChange={(event) =>
-                applyFormat(
-                  resizePicture(
-                    picture.format,
-                    { heightCm: Number(event.target.value) || null },
-                    aspect,
-                  ),
-                )
+              value={picture.format.heightCm}
+              onChange={(heightCm) =>
+                applyFormat(resizePicture(picture.format, { heightCm }, aspect))
               }
             />
           </label>
