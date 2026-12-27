@@ -1374,3 +1374,6 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/lib/music-visualizer.ts`, verified
   `scripts/music-visualizer-smoke.ts`. 16 parity boxes flipped
   (89 checked / 399 open).
+- 2026-12-27 code quality: `FlowPanel.tsx` split 1137 → 763 lines;
+  storage/mermaid-loader/loading/export/contributions extracted to
+  `src/components/flow/*`, behaviour identical.

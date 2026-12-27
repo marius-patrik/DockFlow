@@ -62,6 +62,13 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   Behaviour identical (mechanical extraction; Biome clean on touched
   files, no typecheck errors in touched files).
 
+- [x] `src/panels/FlowPanel.tsx` split (1137 → 763): diagram type/storage
+  (`components/flow/diagram-item.ts`, `diagram-storage.ts`), mermaid loader,
+  loading state, export/copy hook and omnibar+toolbar contributions hook
+  extracted to `src/components/flow/*`. Behaviour identical (mechanical
+  extraction; Biome clean on touched files apart from pre-existing
+  complexity/function-length warnings).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -96,7 +103,7 @@ consider raising to error.
 2. Server splits (`db-drivers.ts`, `browser.ts` done; next `github.ts`,
    `image-core.ts`, `music.ts`) — server-processing rule makes these grow.
 3. Panel component extraction, one panel per change, verified headlessly
-   (Database, Diagram, Browser done; next untouched: Flow, Slide, Chat).
+   (Database, Diagram, Browser, Flow done; next untouched: Slide, Chat).
 4. `layout.ts` last (most importers, actively changing).
 5. Raise Biome warn rules to error per rule as counts reach zero;
    add a verify check that no `utils/helpers/misc` file reappears.

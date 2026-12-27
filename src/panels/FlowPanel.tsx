@@ -1,8 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Code2, FilePlus2, ImageDown, Minus, Shapes, Trash2 } from 'lucide-react';
 import { type ComponentType, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Copy, Download, Maximize, Plus, SquarePen, Workflow } from '@/components/AnimatedIcon';
+import { DiagramLoading } from '@/components/flow/DiagramLoading';
+import type { DiagramItem } from '@/components/flow/diagram-item';
+import {
+  blankDiagram,
+  isUntouchedBlank,
+  isUntouchedSample,
+  loadLocalDiagrams,
+  newDiagramKey,
+  saveLocalDiagrams,
+} from '@/components/flow/diagram-storage';
+import { loadMermaid } from '@/components/flow/load-mermaid';
+import { useDiagramExport } from '@/components/flow/use-diagram-export';
+import { useFlowContributions } from '@/components/flow/use-flow-contributions';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,25 +26,17 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
-import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import { writeClipboardText } from '@/lib/clipboard';
-import {
-  generateMermaid,
-  parseMermaid,
-  VISUAL_TEMPLATES,
-  type VisualModel,
-} from '@/lib/diagram-model';
-import { DEFAULT_DIAGRAM_CODE, DEFAULT_DIAGRAM_NAME, MERMAID_TEMPLATES } from '@/lib/mermaid-lang';
-import { useOmnibarContribution } from '@/lib/omnibar';
+import { generateMermaid, parseMermaid, type VisualModel } from '@/lib/diagram-model';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import type { RevisionedSaveQueue } from '@/lib/save-queue/save-queue-types';
-import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
+import { useSetting } from '@/lib/settings';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
-import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
+
+export { BLANK_DIAGRAM_CODE } from '@/components/flow/diagram-storage';
 
 /**
  * Diagram editor (user-visible title "Diagram"; panel id stays 'flow' for
@@ -56,109 +59,6 @@ import { useAppStore } from '@/store/app-store';
  * added); code edits re-parse into the visual model on switching back.
  */
 
-interface DiagramItem {
-  key: string;
-  serverId: number | null;
-  name: string;
-  code: string;
-  updatedAt: string;
-}
-
-const LOCAL_KEY = 'dockflow-diagrams';
-
-function newKey(): string {
-  return Math.random().toString(36).slice(2, 10);
-}
-
-export const BLANK_DIAGRAM_CODE = 'flowchart TD\n';
-
-function blankDiagram(): DiagramItem {
-  return {
-    key: newKey(),
-    serverId: null,
-    name: 'Untitled diagram',
-    code: BLANK_DIAGRAM_CODE,
-    updatedAt: new Date().toISOString(),
-  };
-}
-
-function isUntouchedSample(item: DiagramItem): boolean {
-  return item.name === DEFAULT_DIAGRAM_NAME && item.code === DEFAULT_DIAGRAM_CODE;
-}
-
-function isUntouchedBlank(item: DiagramItem): boolean {
-  return (
-    item.serverId === null && item.name === 'Untitled diagram' && item.code === BLANK_DIAGRAM_CODE
-  );
-}
-
-function loadLocal(): { diagrams: DiagramItem[]; currentKey: string | null } {
-  try {
-    const raw = localStorage.getItem(LOCAL_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as {
-        diagrams?: DiagramItem[];
-        currentKey?: string | null;
-      };
-      if (Array.isArray(parsed.diagrams) && parsed.diagrams.length > 0) {
-        const diagrams = parsed.diagrams;
-        const current = diagrams.find((d) => d.key === parsed.currentKey) ?? null;
-        // Never auto-open the seeded sample (or first saved diagram): only a
-        // diagram the user actually had open stays current. The sample stays
-        // in the list untouched for them to pick explicitly.
-        if (current && !isUntouchedSample(current)) {
-          return { diagrams, currentKey: current.key };
-        }
-        const blank = diagrams.find(isUntouchedBlank) ?? blankDiagram();
-        const next = diagrams.some((d) => d.key === blank.key) ? diagrams : [blank, ...diagrams];
-        return { diagrams: next, currentKey: blank.key };
-      }
-    }
-  } catch {
-    // fall through to default
-  }
-  // No diagram opened yet: start on an empty untitled diagram, immediately
-  // editable; edits autosave it as a new diagram (local + server).
-  const item = blankDiagram();
-  return { diagrams: [item], currentKey: item.key };
-}
-
-function saveLocal(diagrams: DiagramItem[], currentKey: string | null): void {
-  try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify({ diagrams, currentKey }));
-  } catch {
-    // storage blocked: server copy still persists when signed in
-  }
-}
-
-type MermaidApi = typeof import('mermaid').default;
-let mermaidPromise: Promise<MermaidApi> | null = null;
-function loadMermaid(): Promise<MermaidApi> {
-  if (!mermaidPromise) {
-    mermaidPromise = import('mermaid').then((module) => module.default);
-  }
-  return mermaidPromise;
-}
-
-/** Shared diagram-shaped loading state (visual editor + preview render). */
-function DiagramLoading({ label }: { label: string }) {
-  return (
-    <div
-      className="flex w-2/3 max-w-sm flex-col items-center gap-3"
-      role="status"
-      aria-label={label}
-    >
-      <Skeleton className="h-10 w-40" />
-      <Skeleton className="h-6 w-px" />
-      <div className="flex w-full justify-center gap-6">
-        <Skeleton className="h-10 w-32" />
-        <Skeleton className="h-10 w-32" />
-      </div>
-      <p className="text-sm text-muted-foreground">{label}</p>
-    </div>
-  );
-}
-
 export function FlowPanel() {
   const { t } = useTranslation();
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
@@ -166,7 +66,7 @@ export function FlowPanel() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
-  const initial = useMemo(loadLocal, []);
+  const initial = useMemo(loadLocalDiagrams, []);
   const [diagrams, setDiagrams] = useState<DiagramItem[]>(initial.diagrams);
   const [currentKey, setCurrentKey] = useState<string | null>(
     initial.currentKey ?? initial.diagrams[0]?.key ?? null,
@@ -297,7 +197,7 @@ export function FlowPanel() {
   const deleteMutation = useMutation(trpc.diagrams.delete.mutationOptions());
 
   const persistLocal = useCallback((next: DiagramItem[], key: string | null) => {
-    saveLocal(next, key);
+    saveLocalDiagrams(next, key);
   }, []);
 
   // On sign-in: import local-only diagrams, then mirror the server list.
@@ -334,7 +234,7 @@ export function FlowPanel() {
         if (localItem) serverBaseRef.current.set(localItem.key, d.updatedAt);
       }
       const serverItems: DiagramItem[] = server.map((d) => ({
-        key: local.find((item) => item.serverId === d.id)?.key ?? newKey(),
+        key: local.find((item) => item.serverId === d.id)?.key ?? newDiagramKey(),
         serverId: d.id,
         name: d.name,
         code: d.code,
@@ -609,306 +509,32 @@ export function FlowPanel() {
       if (idleId !== null) window.cancelIdleCallback(idleId);
     };
   }, [code, renderMermaidSvg]);
-
-  const download = (blob: Blob, filename: string) => {
-    const url = URL.createObjectURL(blob);
-    const anchor = document.createElement('a');
-    anchor.href = url;
-    anchor.download = filename;
-    anchor.click();
-    URL.revokeObjectURL(url);
-  };
-
-  // Export renders fresh from the current code (flushing pending visual
-  // edits first) instead of reusing a possibly stale preview SVG.
-  const freshSvg = async (): Promise<string | null> => {
-    visualFlushRef.current?.();
-    try {
-      return await renderMermaidSvg(latestCodeRef.current, `export-${Date.now()}`);
-    } catch {
-      return svg || null;
-    }
-  };
-
-  const exportSvg = async () => {
-    if (!current) return;
-    const fresh = await freshSvg();
-    if (!fresh) return;
-    download(new Blob([fresh], { type: 'image/svg+xml' }), `${current.name}.svg`);
-  };
-
-  const exportPng = async () => {
-    if (!current) return;
-    const fresh = await freshSvg();
-    if (!fresh) return;
-    const url = URL.createObjectURL(new Blob([fresh], { type: 'image/svg+xml' }));
-    const image = new Image();
-    image.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = image.naturalWidth * 2;
-      canvas.height = image.naturalHeight * 2;
-      const context = canvas.getContext('2d');
-      if (!context) return;
-      context.fillStyle = themeColorHex('--background', '#111113');
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      URL.revokeObjectURL(url);
-      canvas.toBlob((blob) => {
-        if (blob) download(blob, `${current.name}.png`);
-        else toast.add({ title: 'PNG export failed' });
-      }, 'image/png');
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-      toast.add({ title: 'PNG export failed', description: 'Could not rasterise the SVG.' });
-    };
-    image.src = url;
-  };
-
-  const copyCode = () => {
-    if (!current) return;
-    visualFlushRef.current?.();
-    void writeClipboardText(latestCodeRef.current || current.code, { source: 'Diagram code' });
-    toast.add({ title: 'Code copied' });
-  };
-
-  // Omnibar: diagram search; selecting opens the diagram.
-  const openDiagram = (key: string) => {
-    visualFlushRef.current?.();
-    setCurrentKey(key);
-    persistLocal(diagrams, key);
-  };
-  useOmnibarContribution('flow', {
-    placeholder: t('omnibar.flowPlaceholder', { defaultValue: 'Search diagrams…' }),
-    modeLabel: t('diagram'),
-    icon: Workflow,
-    emptySuggestionsLabel: t('omnibar.noSuggestions', { defaultValue: 'No diagrams match' }),
-    suggestions: (query) => {
-      const needle = query.trim().toLowerCase();
-      return diagrams
-        .filter(
-          (diagram) =>
-            !needle ||
-            diagram.name.toLowerCase().includes(needle) ||
-            diagram.code.toLowerCase().includes(needle),
-        )
-        .slice(0, 12)
-        .map((diagram) => ({
-          id: `diagram:${diagram.key}`,
-          label: diagram.name,
-          description: diagram.key === current?.key ? 'Open now' : undefined,
-          icon: Workflow,
-          group: t('diagrams'),
-          onSelect: () => openDiagram(diagram.key),
-        }));
-    },
-    onSubmit: (value) => {
-      const needle = value.trim().toLowerCase();
-      const match = diagrams.find((diagram) => diagram.name.toLowerCase().includes(needle));
-      if (match) openDiagram(match.key);
-    },
+  const { exportSvg, exportPng, copyCode } = useDiagramExport({
+    current,
+    svg,
+    visualFlushRef,
+    latestCodeRef,
+    renderMermaidSvg,
   });
-
-  // No library pane / in-panel tools: everything registers in the toolbar.
-  useToolbarContributions('flow', {
-    menus: {
-      panel: {
-        label: t('diagram'),
-        items: [
-          {
-            id: 'diagram.mode-visual',
-            label: 'Visual editor',
-            icon: Shapes,
-            checked: effectiveMode === 'visual',
-            onSelect: () => switchMode('visual'),
-          },
-          {
-            id: 'diagram.mode-code',
-            label: 'Code editor',
-            icon: Code2,
-            checked: effectiveMode === 'code',
-            onSelect: () => switchMode('code'),
-          },
-          {
-            id: 'mermaid.diagrams',
-            separatorBefore: true,
-            label: 'Diagrams',
-            submenu:
-              diagrams.length > 0
-                ? diagrams.map((diagram) => ({
-                    id: `mermaid.diagram.${diagram.key}`,
-                    label: diagram.name,
-                    checked: diagram.key === current?.key,
-                    onSelect: () => {
-                      visualFlushRef.current?.();
-                      setCurrentKey(diagram.key);
-                      persistLocal(diagrams, diagram.key);
-                    },
-                  }))
-                : [{ id: 'mermaid.diagrams.empty', label: 'No diagrams', disabled: true }],
-          },
-          {
-            id: 'mermaid.new',
-            label: 'New diagram',
-            icon: FilePlus2,
-            submenu: [
-              {
-                id: 'mermaid.new.blank',
-                label: 'Blank flowchart',
-                onSelect: () => {
-                  createDiagram('Untitled diagram', BLANK_DIAGRAM_CODE);
-                  setMode('visual');
-                },
-              },
-              ...VISUAL_TEMPLATES.filter((template) => template.model.nodes.length > 0).map(
-                (template) => ({
-                  id: `diagram.template.${template.name}`,
-                  label: `${template.name} (visual)`,
-                  onSelect: () => {
-                    createDiagram(template.name, generateMermaid(template.model));
-                    setMode('visual');
-                  },
-                }),
-              ),
-              ...MERMAID_TEMPLATES.map((template) => ({
-                id: `mermaid.template.${template.name}`,
-                label: template.name,
-                onSelect: () => createDiagram(template.name, template.code),
-              })),
-            ],
-          },
-          {
-            id: 'mermaid.duplicate',
-            label: 'Duplicate diagram',
-            icon: Copy,
-            disabled: !current,
-            onSelect: () => current && createDiagram(`${current.name} copy`, current.code),
-          },
-          {
-            id: 'mermaid.rename',
-            label: 'Rename diagram…',
-            icon: SquarePen,
-            disabled: !current,
-            onSelect: () => {
-              if (!current) return;
-              setRenameTarget(current);
-              setRenameValue(current.name);
-            },
-          },
-          {
-            id: 'mermaid.delete',
-            label: 'Delete diagram',
-            icon: Trash2,
-            destructive: true,
-            disabled: !current,
-            onSelect: () => {
-              if (!current) return;
-              if (confirmDestructiveEnabled()) setDeleteTarget(current);
-              else void deleteDiagram(current);
-            },
-          },
-          {
-            id: 'mermaid.copy-code',
-            label: 'Copy diagram code',
-            icon: Copy,
-            disabled: !current,
-            separatorBefore: true,
-            onSelect: copyCode,
-          },
-          {
-            id: 'mermaid.export-svg',
-            label: 'Export as SVG',
-            icon: Download,
-            disabled: !current,
-            onSelect: () => void exportSvg(),
-          },
-          {
-            id: 'mermaid.export-png',
-            label: 'Export as PNG',
-            icon: ImageDown,
-            disabled: !current,
-            onSelect: () => void exportPng(),
-          },
-          {
-            id: 'mermaid.zoom-in',
-            label: 'Zoom in',
-            icon: Plus,
-            separatorBefore: true,
-            onSelect: () => setView((v) => ({ ...v, scale: Math.min(8, v.scale * 1.2) })),
-          },
-          {
-            id: 'mermaid.zoom-out',
-            label: 'Zoom out',
-            icon: Minus,
-            onSelect: () => setView((v) => ({ ...v, scale: Math.max(0.1, v.scale / 1.2) })),
-          },
-          {
-            id: 'mermaid.zoom-fit',
-            label: 'Fit / reset view',
-            icon: Maximize,
-            onSelect: () => setView({ x: 0, y: 0, scale: 1 }),
-          },
-        ],
-      },
-    },
-    actions: [
-      {
-        id: 'diagram.mode-toggle',
-        label: effectiveMode === 'visual' ? 'Edit code' : 'Visual editor',
-        icon: effectiveMode === 'visual' ? Code2 : Shapes,
-        onSelect: () => switchMode(effectiveMode === 'visual' ? 'code' : 'visual'),
-      },
-      {
-        id: 'mermaid.new.blank',
-        label: 'New diagram',
-        icon: FilePlus2,
-        onSelect: () => createDiagram('Untitled diagram', BLANK_DIAGRAM_CODE),
-      },
-      {
-        id: 'mermaid.export-svg',
-        label: 'Export as SVG',
-        icon: Download,
-        disabled: !current,
-        onSelect: () => void exportSvg(),
-      },
-      {
-        id: 'mermaid.export-png',
-        label: 'Export as PNG',
-        icon: ImageDown,
-        disabled: !current,
-        onSelect: () => void exportPng(),
-      },
-    ],
-    context: [
-      {
-        id: 'mermaid.new.blank',
-        label: 'New diagram',
-        icon: FilePlus2,
-        onSelect: () => createDiagram('Untitled diagram', BLANK_DIAGRAM_CODE),
-      },
-      {
-        id: 'mermaid.export-svg',
-        label: 'Export as SVG',
-        icon: Download,
-        disabled: !current,
-        onSelect: () => void exportSvg(),
-      },
-      {
-        id: 'mermaid.copy-code',
-        label: 'Copy diagram code',
-        icon: Copy,
-        disabled: !current,
-        onSelect: copyCode,
-      },
-    ],
-    status: [
-      {
-        id: 'mermaid.current',
-        label: current
-          ? `${current.name} · ${effectiveMode} · ${session ? 'synced' : 'browser only'}`
-          : 'No diagram',
-      },
-    ],
+  useFlowContributions({
+    diagrams,
+    current,
+    effectiveMode,
+    session,
+    visualFlushRef,
+    setCurrentKey,
+    persistLocal,
+    switchMode,
+    setMode,
+    createDiagram,
+    deleteDiagram,
+    setRenameTarget,
+    setRenameValue,
+    setDeleteTarget,
+    setView,
+    copyCode,
+    exportSvg,
+    exportPng,
   });
 
   const showVisualNotice =
