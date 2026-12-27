@@ -45,6 +45,9 @@ try {
   process.exit(1);
 }
 
+// process.exit() inside the try bypasses finally — release on exit too.
+process.on('exit', () => rmSync(lockDir, { recursive: true, force: true }));
+
 try {
   const current = (await git(['branch', '--show-current'], true)).out.trim();
   if (current !== 'main') {
