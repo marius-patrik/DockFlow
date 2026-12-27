@@ -86,6 +86,7 @@ import { illustratorEffectsProcedures } from './illustrator-effects';
 import { illustratorFormatsProcedures } from './illustrator-formats';
 import { illustratorLifecycleProcedures } from './illustrator-lifecycle';
 import { illustratorSelectionProcedures } from './illustrator-selection';
+import { illustratorShapeProcedures } from './illustrator-shapes';
 import { illustratorStructureProcedures } from './illustrator-structure';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { illustratorWebProcedures } from './illustrator-web';
@@ -949,4 +950,5 @@ export const illustratorRouter = t.router({
   ...illustratorStructureProcedures,
   ...illustratorSelectionProcedures,
   ...illustratorLifecycleProcedures,
+  ...illustratorShapeProcedures,
 });
