@@ -353,8 +353,10 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
                 />
               }
             >
-              <Avatar className="size-8 rounded-lg">
-                <AvatarFallback className="rounded-lg text-xs">{initials}</AvatarFallback>
+              <Avatar className="size-(--account-avatar-size) rounded-(--account-avatar-radius)">
+                <AvatarFallback className="rounded-(--account-avatar-radius) text-xs">
+                  {initials}
+                </AvatarFallback>
               </Avatar>
               <span className="grid flex-1 text-left text-sm leading-tight">
                 <span className="truncate font-medium">{session.user.name}</span>

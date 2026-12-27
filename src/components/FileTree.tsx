@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ClipboardPaste, Copy, FilePlus2, Scissors, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { type CSSProperties, useEffect, useState } from 'react';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -341,6 +341,7 @@ export function FileTree({
           key={entry.path}
           type="button"
           {...ctxAttrs('file', { path: entry.path, name: entry.name, label: entry.name })}
+          data-tree-row
           data-highlight-active={selectedFile === entry.path || undefined}
           onClick={() => {
             setFocusedEntry(entry);
@@ -352,7 +353,12 @@ export function FileTree({
             compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
             selectedFile === entry.path && 'bg-accent text-accent-foreground',
           )}
-          style={{ paddingLeft: `${depth * 14 + 22}px` }}
+          style={
+            {
+              paddingLeft: `calc(var(--tree-indent) * ${depth} + 22px)`,
+              '--tree-depth': depth,
+            } as CSSProperties
+          }
         >
           <FileTypeIcon name={entry.name} />
           <span className="min-w-0 truncate">{entry.name}</span>
@@ -533,13 +539,19 @@ function DirectoryNode({
         render={
           <button
             type="button"
+            data-tree-row
             {...ctxAttrs('folder', { path: entry.path, name: entry.name, label: entry.name })}
             onClick={() => onFocusEntry(entry)}
             className={cn(
               'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
               compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
             )}
-            style={{ paddingLeft: `${depth * 14 + 8}px` }}
+            style={
+              {
+                paddingLeft: `calc(var(--tree-indent) * ${depth} + 8px)`,
+                '--tree-depth': depth,
+              } as CSSProperties
+            }
           >
             <ChevronRight
               className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
@@ -557,7 +569,7 @@ function DirectoryNode({
         ) : children.data.entries.length === 0 ? (
           <p
             className="py-1 text-xs text-muted-foreground"
-            style={{ paddingLeft: `${depth * 14 + 36}px` }}
+            style={{ paddingLeft: `calc(var(--tree-indent) * ${depth} + 36px)` }}
           >
             empty
           </p>

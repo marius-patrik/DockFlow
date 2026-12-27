@@ -113,6 +113,7 @@ import {
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
+import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import { runActiveToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
@@ -350,6 +351,7 @@ function DockflowShell() {
   const centeredLayoutWidth = useSetting<number>('general.centeredLayoutWidth');
   const zenCenterLayout = useSetting<boolean>('general.zenCenterLayout') !== false;
   const zenSilentNotifications = useSetting<boolean>('general.zenSilentNotifications') !== false;
+  const toastDuration = useSetting<number>('appearance.toastDuration');
   const mainCentered = centeredLayout || (zenMode && zenCenterLayout);
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
@@ -968,7 +970,9 @@ function DockflowShell() {
           />
         </Suspense>
       ) : null}
-      {zenMode && zenSilentNotifications ? null : <Toaster />}
+      {zenMode && zenSilentNotifications ? null : (
+        <Toaster timeout={resolveToastDurationMs(toastDuration)} />
+      )}
     </div>
   );
 }

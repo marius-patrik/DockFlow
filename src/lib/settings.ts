@@ -15,6 +15,7 @@ import {
   parseProfileState,
   resolveThemedValues,
 } from '@/lib/theme-stack';
+import { resolveToastPosition } from '@/lib/toast/resolve-toast-position';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { type OmnibarLocation, type TabDisplay, useAppStore } from '@/store/app-store';
 import schemaJson from '../../settings.json';
@@ -539,6 +540,16 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const tabHeightRaw =
     'editor.tabHeight' in values ? merged['editor.tabHeight'] : previousValues['editor.tabHeight'];
   document.documentElement.dataset.tabHeight = resolveTabHeight(tabHeightRaw);
+  const toastPositionRaw =
+    'appearance.toastPosition' in values
+      ? merged['appearance.toastPosition']
+      : previousValues['appearance.toastPosition'];
+  document.documentElement.dataset.toastPosition = resolveToastPosition(toastPositionRaw);
+  const previewTabItalicRaw =
+    'editor.previewTabItalic' in values
+      ? merged['editor.previewTabItalic']
+      : previousValues['editor.previewTabItalic'];
+  document.documentElement.dataset.previewTabItalic = previewTabItalicRaw === false ? 'off' : 'on';
 
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.
