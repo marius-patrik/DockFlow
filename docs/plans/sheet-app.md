@@ -1,6 +1,6 @@
 # Sheet app — contract
 
-Status: slice 1 implemented 2026-12-27. Parity: `docs/parity/sheet.md`.
+Status: slice 2 implemented 2026-12-27 (criteria/lookup/text/date/statistical functions, CSV/TSV import+export, built-in templates, duplicate/save-a-copy, statistics). Parity: `docs/parity/sheet.md`.
 
 ## Architecture
 
@@ -22,9 +22,11 @@ Status: slice 1 implemented 2026-12-27. Parity: `docs/parity/sheet.md`.
 
 Server evaluator: arithmetic/comparison/concatenation/percent, cell and
 range refs incl. cross-sheet, dependency recursion with cycle detection,
-core functions (SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, COUNTBLANK,
-PRODUCT, ABS, SQRT, POWER, ROUND, INT, MOD, LEN, UPPER, LOWER, TRIM,
-CONCAT, AND, OR, NOT, IF, IFERROR, PI, TODAY, NOW). Excel error codes
+core + slice-2 functions (SUMIF/S, COUNTIF/S, AVERAGEIF/S, MAXIFS/MINIFS,
+SUMPRODUCT, VLOOKUP/HLOOKUP/XLOOKUP, INDEX/MATCH/XMATCH, CHOOSE, IFS/SWITCH/
+IFNA/XOR, TEXTJOIN, LEFT/RIGHT/MID/FIND/SEARCH/SUBSTITUTE/REPLACE/REPT/EXACT/
+PROPER/VALUE, DATE/TIME/YEAR..SECOND/WEEKDAY/EDATE/EOMONTH/DAYS, MEDIAN/MODE/
+LARGE/SMALL/STDEV/VAR, ROUNDUP/DOWN/TRUNC/SIGN/EXP/LN/LOG/trig, IS*). Excel error codes
 per cell. Export writes server-computed cached results alongside formulas.
 
 ## xlsx round-trip
