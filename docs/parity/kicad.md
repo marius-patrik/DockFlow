@@ -227,7 +227,7 @@
 
 - [ ] Symbol fields table editor (spreadsheet over all symbols)
 - [ ] Field grouping by value/footprint, bulk edit, regex replace
-- [ ] BOM export: CSV/TSV with configurable columns and grouping
+- [x] BOM export: CSV/TSV with configurable columns and grouping — slice 3, verified scripts/kicad-smoke.ts
 - [ ] BOM grouping rules (value, footprint, fields; DNP handling)
 - [ ] BOM preset templates (fab/assembly house formats)
 - [ ] Interactive HTML BOM (board view + table, highlight on hover)
@@ -548,15 +548,15 @@
 
 ## 9. Manufacturing Outputs
 
-- [ ] Gerber (RS-274X) plot: layer selection, naming presets per fab
+- [x] Gerber (RS-274X) plot: layer selection, KiCad naming — slice 3, verified scripts/kicad-smoke.ts (fab naming presets pending §9)
 - [ ] Gerber options: aperture macros, coordinate format, units
-- [ ] Gerber X2 attributes (file function, netlist attributes)
-- [ ] Drill files: Excellon, separate/combined PTH+NPTH, slots
+- [x] Gerber X2 attributes (file function, netlist attributes) — slice 3, verified scripts/kicad-smoke.ts
+- [x] Drill files: Excellon, separate/combined PTH+NPTH — slice 3, verified scripts/kicad-smoke.ts (slots pending pad model)
 - [ ] Drill options: zeros format, units, origin, minimal header
-- [ ] Gerber + drill job file (`.gbrjob`) generation
-- [ ] Pick-and-place (position) files: CSV, ASCII, Gerber formats
-- [ ] Position options: units, side, SMD only, DNP/variant filtering
-- [ ] IPC-D-356 netlist export (bare-board test)
+- [x] Gerber + drill job file (`.gbrjob`) generation — slice 3, verified scripts/kicad-smoke.ts
+- [ ] Pick-and-place (position) files: CSV, ASCII, Gerber formats — partial slice 3: CSV+ASCII, units/side/SMD-only done; Gerber format + DNP/variant pending
+- [ ] Position options: units, side, SMD only, DNP/variant filtering — partial slice 3: CSV+ASCII, units/side/SMD-only done; Gerber format + DNP/variant pending
+- [x] IPC-D-356 netlist export (bare-board test) — slice 3, verified scripts/kicad-smoke.ts
 - [ ] IPC-2581 export (design + manufacturing data)
 - [ ] ODB++ export (compressed archive)
 - [ ] Assembly drawings: PDF/SVG per side with reference designators
@@ -567,7 +567,7 @@
 - [ ] BOM export (§2) and interactive HTML BOM (§2)
 - [ ] Output presets / job sets: named bundles run in one click
 - [ ] Output directory management and zip packaging for fab upload
-- [ ] Preflight checklist: DRC clean, zones filled, outputs current
+- [ ] Preflight checklist: DRC clean, zones filled, outputs current — partial slice 3: DRC/unrouted/outline/footprints preflight done; stale-output pending
 - [ ] Stale-output detection (board changed since last plot)
 - [ ] Fab preset packs (JLCPCB, PCBWay, Aisler, Eurocircuits naming)
 - [ ] Assembly variant output bundles with DNP reports
