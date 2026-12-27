@@ -31,6 +31,15 @@ import {
 } from '../lib/document/links';
 import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
 import { analyzeProofing } from '../lib/document/proofing';
+import {
+  ICON_CATALOGUE,
+  normalizeDocumentShape,
+  SHAPE_CATALOGUE,
+  SHAPE_CATEGORIES,
+  SHAPE_STYLES,
+  searchIcons,
+  shapeSvg,
+} from '../lib/document/shapes';
 import { normalizeCustomStyles } from '../lib/document/styles';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
@@ -578,6 +587,23 @@ export const documentRouter = t.router({
           })),
         };
       }),
+    /** Insert > Illustrations > Shapes & Icons (docs/plans/document-shapes-icons.md). */
+    shapeCatalogue: protectedProcedure.query(() => ({
+      categories: SHAPE_CATEGORIES,
+      shapes: SHAPE_CATALOGUE,
+      styles: SHAPE_STYLES,
+      icons: ICON_CATALOGUE,
+    })),
+    shape: protectedProcedure.input(z.object({ shape: z.unknown() })).mutation(({ input }) => {
+      if (JSON.stringify(input.shape ?? null).length > 20_000) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Shape is too large.' });
+      }
+      const shape = normalizeDocumentShape(input.shape);
+      return { shape, svg: shapeSvg(shape) };
+    }),
+    icons: protectedProcedure
+      .input(z.object({ query: z.string().max(200).optional() }))
+      .query(({ input }) => ({ icons: searchIcons(input.query ?? '') })),
     convertTableToText: protectedProcedure
       .input(
         z.object({

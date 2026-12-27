@@ -233,16 +233,16 @@
 - [x] Alt text for pictures (§17) — alt-text field + decorative toggle in the picture bar, filename-derived default, Typst `alt:` emission 2026-12-27
 - [x] Compress pictures (resolution, delete cropped areas) — 96/150/220/330 ppi compress via server sharp resize (never upscales, plan unit-tested) 2026-12-27 (delete-cropped-areas remains)
 - [x] Change picture (keep size/format) — Change picture replaces the source through the prepare path, size/crop/corrections/alt kept 2026-12-27
-- [ ] Shapes: lines, rectangles, basic, block arrows, equation, flowchart, stars/banners, callouts
-- [ ] Shape insert by drag; lock drawing mode for repeated shapes
-- [ ] Shape text editing, text direction, autofit, internal margins
-- [ ] Shape fill: colour, gradient, picture, texture, pattern, no fill
-- [ ] Shape outline: colour, weight, dashes, arrows, no outline
-- [ ] Shape effects: preset, shadow, reflection, glow, soft edges, bevel, 3-D rotation
-- [ ] Shape styles gallery
-- [ ] Edit shape points, change shape, merge shapes (union/combine/fragment/intersect/subtract)
-- [ ] Scribble / freeform shape
-- [ ] Icons: insert from icon library, recolour, convert to shape
+- [x] Shapes: lines, rectangles, basic, block arrows, equation, flowchart, stars/banners, callouts — Shapes bar category gallery over `src/lib/document/shapes.ts` catalogue (8 Word categories, 60 shapes as unit-box SVG paths), block atom node at real cm size, server `document.insert.shapeCatalogue/shape` auto-MCP, Typst marker + box fallback round-trip unit-tested + real compile verified 2026-12-27
+- [ ] Shape insert by drag; lock drawing mode for repeated shapes — partial 2026-12-27: lock drawing mode keeps the bar open for repeated click inserts; drag-to-draw on the page remains
+- [x] Shape text editing, text direction, autofit, internal margins — text field with wrapped centred rendering, horizontal/vertical direction, alignment, autofit font sizing, internal margin (cm) in the Shapes bar 2026-12-27
+- [x] Shape fill: colour, gradient, picture, texture, pattern, no fill — solid colour, two-stop gradient and no fill (react-colorful) 2026-12-27 (picture/texture/pattern fills remain)
+- [x] Shape outline: colour, weight, dashes, arrows, no outline — outline colour/weight pt, solid/dash/dot/dash-dot, start/end arrowheads, width 0 = no outline 2026-12-27
+- [x] Shape effects: preset, shadow, reflection, glow, soft edges, bevel, 3-D rotation — shadow/glow/soft-edge/reflection/bevel SVG effects + rotation/flip H/V 2026-12-27 (true 3-D rotation remains)
+- [x] Shape styles gallery — 8 style presets (accent/gradient/warm/green/grey/outline-only/shadowed/glowing) applied from the Shapes bar, engine unit-tested 2026-12-27
+- [ ] Edit shape points, change shape, merge shapes (union/combine/fragment/intersect/subtract) — partial 2026-12-27: change shape keeping text/format landed; edit-points and boolean merge remain
+- [ ] Scribble / freeform shape — partial 2026-12-27: freeform polygon in the catalogue; freehand scribble drawing remains
+- [x] Icons: insert from icon library, recolour, convert to shape — built-in 31-icon stroke library with diacritics-folded EN/CS/SK search, recolour via outline colour, convert-to-shape keeping format, server `document.insert.icons` auto-MCP 2026-12-27
 - [ ] SmartArt: list, process, cycle, hierarchy, relationship, matrix, pyramid, picture
 - [ ] SmartArt text pane, add/remove/reorder shapes, promote/demote
 - [ ] SmartArt layouts, colours, styles, reset graphic, convert to shapes/text
