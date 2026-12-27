@@ -558,33 +558,33 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 9. Geometry Nodes
 
-- [ ] Geometry node editor space with modifier integration (§3) and tool node groups
+- [ ] Geometry node editor space with modifier integration (§3) and tool node groups (slice 27: geometryNodes modifier in the stack with exposed interface inputs, Geometry Nodes sidebar section with searchable add + node list/socket editors/link pickers; tool groups + canvas drag-links remain)
 - [ ] Node groups as tools: run from toolbar with exposed inputs, selection input
-- [ ] Sockets typed: geometry, float, int, bool, vector, colour, string, material, image, object, collection, texture, menu, rotation, matrix, bundle/closure equivalents
-- [ ] Field evaluation: fields on point/edge/face/face-corner/curve/instance domains, implicit conversion rules
-- [ ] Input nodes: Group Input, Object Info, Collection Info, Image Info, Is Viewport, Scene Time, Self Object, Named Attribute, ID, Index, Position, Normal, Radius, Material Index, Face Area, Edge Angle/Length, Vertex Neighbours, Face Neighbours
-- [ ] Output nodes: Group Output, Viewer (geometry/attribute preview in viewport + spreadsheet), Warning node
-- [ ] Geometry ops: Join Geometry, Transform Geometry, Set Position, Separate Geometry, Delete Geometry, Duplicate Elements, Merge by Distance, Bounding Box, Convex Hull, Geometry to Instance, Realize Instances, Bake node
-- [ ] Mesh nodes: Cube, Cone, Cylinder, Grid, Ico Sphere, UV Sphere, Circle, Line, Mesh to Points/Curve/Volume, Extrude Mesh, Flip Faces, Triangulate, Subdivide Mesh, Dual Mesh, Split Edges, Edge Paths to Curves, Shortest Edge Paths, Scale Elements, Mesh Boolean, Set Shade Smooth, Set Material/Index
+- [ ] Sockets typed: geometry, float, int, bool, vector, colour, string, material, image, object, collection, texture, menu, rotation, matrix, bundle/closure equivalents (slice 27: geometry/float/int/bool/vector/colour/string/material/object typed sockets + interface defaults/tooltips, link type validation with implicit numeric conversion; image/collection/texture/menu/rotation/matrix/bundle remain)
+- [ ] Field evaluation: fields on point/edge/face/face-corner/curve/instance domains, implicit conversion rules (slice 27: point/face/instance field contexts with position/normal/index/attributes, broadcast + float→vector/colour, bool→float conversion; edge/corner/curve domains remain)
+- [ ] Input nodes: Group Input, Object Info, Collection Info, Image Info, Is Viewport, Scene Time, Self Object, Named Attribute, ID, Index, Position, Normal, Radius, Material Index, Face Area, Edge Angle/Length, Vertex Neighbours, Face Neighbours (slice 27: Group Input/Object Info/Is Viewport/Scene Time/Named Attribute/ID/Index/Position/Normal live; collection/image/self/radius/material-index/face-area/edge/neighbour inputs remain)
+- [ ] Output nodes: Group Output, Viewer (geometry/attribute preview in viewport + spreadsheet), Warning node (slice 27: all three — Viewer captures geometry for the spreadsheet readout, Warning surfaces messages in evaluation warnings)
+- [ ] Geometry ops: Join Geometry, Transform Geometry, Set Position, Separate Geometry, Delete Geometry, Duplicate Elements, Merge by Distance, Bounding Box, Convex Hull, Geometry to Instance, Realize Instances, Bake node (slice 27: all except Convex Hull + Bake node)
+- [ ] Mesh nodes: Cube, Cone, Cylinder, Grid, Ico Sphere, UV Sphere, Circle, Line, Mesh to Points/Curve/Volume, Extrude Mesh, Flip Faces, Triangulate, Subdivide Mesh, Dual Mesh, Split Edges, Edge Paths to Curves, Shortest Edge Paths, Scale Elements, Mesh Boolean, Set Shade Smooth, Set Material/Index (slice 27: Cube/Cone/Cylinder/Grid/UV Sphere/Circle/Set Shade Smooth/Set Material Index; rest remain)
 - [ ] Curve nodes: Bézier Segment, Quadratic Bézier, Arc, Spiral, Star, Curve Line, Curve Circle, Curve Primitive types, Resample Curve, Trim Curve, Fill Curve, Curve to Mesh/Points, Curve to Grease Pencil, Set Curve Radius/Tilt/Normal, Spline Length/Parameter, Sample Curve, Curve of Point, Offset Point in Curve
-- [ ] Point nodes: Points, Distribute Points on Faces, Points to Vertices/Volume/Curves, Set Point Radius
-- [ ] Instance nodes: Instance on Points, Rotate/Scale/Translate Instances, Instance Transform, Pick Instance, Instances to Points, Set Instance Transform
+- [ ] Point nodes: Points, Distribute Points on Faces, Points to Vertices/Volume/Curves, Set Point Radius (slice 27: Points + seeded area-weighted Distribute Points on Faces with normal/id attributes; conversions + radius remain)
+- [ ] Instance nodes: Instance on Points, Rotate/Scale/Translate Instances, Instance Transform, Pick Instance, Instances to Points, Set Instance Transform (slice 27: Instance on Points with selection/rotation/scale fields, Rotate/Scale/Translate Instances, Instances to Points; pick/transform nodes remain)
 - [ ] Volume nodes: Cube Volume, Mesh to Volume, Points to Volume, Volume to Mesh, Distribute Points in Volume, Sample Grid, Grid Info, Set Grid Transform, Volume Cube/Grid primitives
 - [ ] Grease Pencil nodes: Grease Pencil to Curves, Curves to Grease Pencil, Set Grease Pencil Colour/Depth (§14)
-- [ ] Attribute nodes: Store Named Attribute, Remove Named Attribute, Capture Attribute, Attribute Statistic, Sample Index/Nearest/Nearest Surface, Raycast, Proximity, Blur Attribute, Accumulate Field
+- [ ] Attribute nodes: Store Named Attribute, Remove Named Attribute, Capture Attribute, Attribute Statistic, Sample Index/Nearest/Nearest Surface, Raycast, Proximity, Blur Attribute, Accumulate Field (slice 27: Store/Remove/Capture/Statistic/Sample Index; nearest/raycast/proximity/blur/accumulate remain)
 - [ ] Material nodes: Set Material, Material Selection, Replace Material, Set Material Index
 - [ ] Texture nodes in geometry context: Image Texture, Noise, Voronoi, Wave, Magic, Brick, Checker, Gradient, White Noise, Gabor, Environment
-- [ ] Utilities: Math, Vector Math, Boolean Math, Compare, Switch, Menu Switch, Index Switch, Random Value, Map Range, Clamp, Float/Vector/Colour Curves, Colour Ramp, Combine/Separate XYZ/Colour, Rotate Vector, Align Euler to Vector, Axes to Rotation, Invert Rotation, Multiply Matrices, Transform Point/Direction, Project Point, Sort Elements, Points of Curve, String nodes (join, slice, replace, length, to value, special characters)
+- [ ] Utilities: Math, Vector Math, Boolean Math, Compare, Switch, Menu Switch, Index Switch, Random Value, Map Range, Clamp, Float/Vector/Colour Curves, Colour Ramp, Combine/Separate XYZ/Colour, Rotate Vector, Align Euler to Vector, Axes to Rotation, Invert Rotation, Multiply Matrices, Transform Point/Direction, Project Point, Sort Elements, Points of Curve, String nodes (join, slice, replace, length, to value, special characters) (slice 27: Math full set/Vector Math/Boolean Math/Compare/Switch/Random Value/Map Range/Clamp/Combine-Separate XYZ+Colour; curves/ramp/rotation/matrix/sort/string remain)
 - [ ] Simulation zone: simulation input/output, state items, bake simulation, frame stepping, substeps
 - [ ] Repeat zone: iterations, state items, inspection of intermediate iterations
 - [ ] Foreach geometry element zone: per-element processing with index/element outputs
 - [ ] Closure/bundle zones for reusable node sub-graphs with typed interfaces
 - [ ] Named attributes flow to shader (Attribute node), spreadsheet, and export
-- [ ] Spreadsheet editor: geometry domains, attribute columns, instance rows, pinning, filter
-- [ ] Node warnings and socket value inspection (field statistics, single values)
+- [ ] Spreadsheet editor: geometry domains, attribute columns, instance rows, pinning, filter (slice 27: point/face/instance spreadsheet readout with attribute columns in the Geometry Nodes section + evaluate procedure; pinning/filter remain)
+- [ ] Node warnings and socket value inspection (field statistics, single values) (slice 27: evaluation warnings + per-node element counts + Attribute Statistic; socket inspection UI remains)
 - [ ] Performance: node timing overlay, instance counts, attribute memory readout
 - [ ] Geometry nodes on curves/hair/grease-pencil/volume data with domain conversion rules
-- [ ] Modifier inputs exposed in properties with animation/drivers support
+- [ ] Modifier inputs exposed in properties with animation/drivers support (slice 27: interface inputs exposed + editable per modifier in the stack; animation/drivers remain)
 
 ## 10. Particles & Hair
 

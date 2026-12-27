@@ -1,6 +1,6 @@
 # Plan + contract: Geometry Nodes core (slice 27, parity §9)
 
-Status: implementing 2026-12-27. Stacked on slice 26
+Status: implemented 2026-12-27 (unit tests 11/11, blender-smoke geometry + MCP checks ok). Stacked on slice 26
 (`agent/blender-parity-slice26`, world + light shader nodes).
 
 ## Goal

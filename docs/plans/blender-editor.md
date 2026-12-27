@@ -1,6 +1,20 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 26 implemented 2026-12-27 (§8 world + light shader
+Status: slice 27 implemented 2026-12-27 (§9 geometry nodes core.
+Contract: `docs/plans/blender-geometry-nodes.md` — geometry node
+group data-blocks + geometryNodes modifier with exposed interface
+inputs, 56-node catalogue (input/output/primitives/geometry/
+points/instances/attributes/utilities), point/face/instance field
+evaluation with implicit conversion, seeded distribute-points +
+instance-on-points + realize, named attributes, viewer/warning
+nodes, spreadsheet + per-node counts readout, Geometry Nodes
+sidebar section. Procedures
+`blender.geometryNodeGroups/geometryNodeEvaluate/
+geometryNodeOperator` auto-MCP. Curve/volume breadth, zones, tool
+groups and raycast/proximity remain. Verified unit tests 11/11 +
+blender-smoke geometry checks incl. MCP projection; the slice-26
+world/light smoke check fails on the slice-26 base too
+(pre-existing). Slice 26 implemented 2026-12-27 (§8 world + light shader
 nodes. Contract: `docs/plans/blender-world-light.md` — scene
 document `worlds` data-blocks + `activeWorldId` (multiple worlds,
 fake user, mist settings), Background/World Output + Light

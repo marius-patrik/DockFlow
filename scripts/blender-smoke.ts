@@ -42,6 +42,10 @@ import {
 } from '../src/lib/blender/evaluate-volume';
 import { exportGltf } from '../src/lib/blender/export-gltf';
 import {
+  applyGeometryNodeOperator,
+  evaluateGeometryGroup,
+} from '../src/lib/blender/geometry-nodes';
+import {
   applyPaintSlotOperator,
   defaultImage,
   paintTextureStroke,
@@ -1260,6 +1264,57 @@ check(
     Math.abs(evaluateLight(materialDoc, smokeLight, { distance: 10 }).nodeStrength - 1) < 1e-9,
 );
 
+// Geometry Nodes (slice 27): scatter instances on the cube, realize.
+const { group: smokeGeoGroup } = applyGeometryNodeOperator(materialDoc, 'create', {
+  name: 'Smoke Scatter',
+});
+if (smokeGeoGroup) {
+  applyGeometryNodeOperator(materialDoc, 'addNode', {
+    groupId: smokeGeoGroup.id,
+    nodeType: 'distributePointsOnFaces',
+  });
+  applyGeometryNodeOperator(materialDoc, 'addNode', {
+    groupId: smokeGeoGroup.id,
+    nodeType: 'cube',
+  });
+  applyGeometryNodeOperator(materialDoc, 'addNode', {
+    groupId: smokeGeoGroup.id,
+    nodeType: 'instanceOnPoints',
+  });
+  applyGeometryNodeOperator(materialDoc, 'addNode', {
+    groupId: smokeGeoGroup.id,
+    nodeType: 'realizeInstances',
+  });
+  const freshGroup = () =>
+    materialDoc.geometryNodeGroups?.find((g) => g.id === smokeGeoGroup.id) as typeof smokeGeoGroup;
+  const byType = (type: string) => freshGroup().nodes.find((n) => n.type === type)?.id as string;
+  const linkGeo = (fromNode: string, fromSocket: string, toNode: string, toSocket: string) =>
+    applyGeometryNodeOperator(materialDoc, 'link', {
+      groupId: smokeGeoGroup.id,
+      link: { fromNode, fromSocket, toNode, toSocket },
+    });
+  linkGeo('group-input', 'Geometry', byType('distributePointsOnFaces'), 'Mesh');
+  linkGeo(byType('distributePointsOnFaces'), 'Points', byType('instanceOnPoints'), 'Points');
+  linkGeo(byType('cube'), 'Mesh', byType('instanceOnPoints'), 'Instance');
+  linkGeo(byType('instanceOnPoints'), 'Instances', byType('realizeInstances'), 'Geometry');
+  linkGeo(byType('realizeInstances'), 'Geometry', 'group-output', 'Geometry');
+}
+const smokeGeoEval = smokeGeoGroup
+  ? evaluateGeometryGroup(
+      materialDoc,
+      materialDoc.geometryNodeGroups?.find(
+        (g) => g.id === smokeGeoGroup.id,
+      ) as typeof smokeGeoGroup,
+      primitiveMesh('cube'),
+    )
+  : null;
+check(
+  'geometry nodes scatter + realize evaluation',
+  smokeGeoEval !== null &&
+    smokeGeoEval.mesh.vertices.length > 8 &&
+    smokeGeoEval.warnings.length === 0,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1361,6 +1416,9 @@ for (const expected of [
   'dockflow_blender_worldOperator',
   'dockflow_blender_lightEvaluate',
   'dockflow_blender_lightTreeOperator',
+  'dockflow_blender_geometryNodeGroups',
+  'dockflow_blender_geometryNodeEvaluate',
+  'dockflow_blender_geometryNodeOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

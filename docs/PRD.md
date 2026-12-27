@@ -501,14 +501,14 @@ out-of-date warning + update-all with change summary, where-used,
 `cad.versioning.*` auto-MCP) —
 381/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–26 live
+### 5.16 3D Model (Blender parity) — slices 1–27 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
 inset, subdivide, bridge, edge + vertex bevel, loop cut with
 smoothness/even/flipped, bisect plane cut, knife (occlusion/cut-through/snap/axis/angle), proportional transform,
 mirror, normals, statistics), modifier stack (Array/Mirror/
-Subdivision/Solidify/Simple Deform/Triangulate/Smooth) and constraint
+Subdivision/Solidify/Simple Deform/Triangulate/Smooth/Geometry Nodes) and constraint
 stack evaluated server-side, curve objects (Bézier/NURBS/poly,
 bevel tube + extruded profile evaluation, curve operators,
 convert-to-mesh), metaball objects (five element types, implicit-field
@@ -579,10 +579,14 @@ data-blocks with active/multiple worlds, Background/Sky/volume
 graph, Light Path camera-vs-shadow split, mist settings,
 viewport + bake environment from the active world; node-based
 lights with Emission/Light Falloff/IES driving colour/energy
-per distance),
+per distance), geometry nodes core (node-group data-blocks +
+geometryNodes modifier with exposed interface inputs, 56-node
+catalogue, point/face/instance field evaluation, seeded
+distribute-points + instance-on-points + realize, named
+attributes, spreadsheet + warnings readout),
 all auto-projected as MCP tools.
 Remaining: knife project/modal tools,
-image editor scopes, geometry nodes, rigging/animation,
+image editor scopes, geometry-node breadth/zones, rigging/animation,
 physics, rendering, quadriflow/retopology.
 
 ### 5.16b Music (Spotify + Apple Music parity) — slices 1-27 in code

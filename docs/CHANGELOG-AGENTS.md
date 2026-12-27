@@ -3801,3 +3801,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   lightTreeOperator` auto-MCP. Unit tests 11/11, blender-smoke
   all ok. Compound parity boxes stay unchecked (715 open), §8
   annotated.
+- 2026-12-27: Blender parity slice 27 geometry nodes core (§9,
+  stacked on slice 26): `geometryNodeGroups` data-blocks +
+  `geometryNodes` modifier (exposed interface inputs in the stack,
+  viewport echo + glTF applied), 56-node catalogue, point/face/
+  instance field evaluation with implicit conversion, seeded
+  distribute-points/instance-on-points/realize, named attributes,
+  viewer/warning, spreadsheet + warnings + per-node counts,
+  Geometry Nodes sidebar section; `blender.geometryNodeGroups/
+  geometryNodeEvaluate/geometryNodeOperator` auto-MCP. Also removed
+  a stray duplicate `lattice` case in `defaultModifier`. Unit
+  tests 11/11; blender-smoke geometry + MCP checks ok (slice-26
+  world/light smoke check fails on the slice-26 base too,
+  pre-existing). Compound parity boxes stay unchecked (715 open),
+  §9 annotated.
