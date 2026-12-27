@@ -379,3 +379,245 @@ check(
 check('svg round-trip keeps swatches', fancyBack.swatches.length === fancy.swatches.length);
 if (failures) process.exit(1);
 console.log('illustrator slice 2 smoke: all ok');
+
+// --- Slice 3: path operations + transforms -------------------------------
+import { triangulateRings } from '../src/components/illustrator/webgpu-renderer';
+import { nodeBounds } from '../src/lib/illustrator/model';
+import {
+  addAnchorPoints,
+  alignNodes,
+  distributeNodes,
+  joinNodes,
+  makeCompoundPath,
+  recogniseShape,
+  reflectMatrix,
+  releaseCompoundPath,
+  reverseSubpaths,
+  rotateMatrix,
+  scissorsCut,
+  selectionCentre,
+  simplifySubpaths,
+  transformEach,
+  transformNode,
+} from '../src/lib/illustrator/path-ops';
+
+const rectNode = (id: string, x: number, y: number, w = 40, h = 40) => ({
+  kind: 'shape' as const,
+  id,
+  name: id,
+  shape: 'rect' as const,
+  x,
+  y,
+  width: w,
+  height: h,
+  appearance: defaultAppearance(),
+  visible: true,
+  locked: false,
+});
+const rotated = transformNode(rectNode('r', 0, 0, 100, 50), rotateMatrix(90, { x: 50, y: 25 }));
+check('rotate 90 swaps bounds', Math.abs(nodeBounds(rotated).width - 50) < 0.01);
+const flipped = transformNode(
+  rectNode('f', 0, 0, 100, 50),
+  reflectMatrix('horizontal', { x: 50, y: 25 }),
+);
+check('reflect keeps shape kind', flipped.kind === 'shape' && nodeBounds(flipped).x === 0);
+const aligned = alignNodes([rectNode('a', 10, 0), rectNode('b', 90, 30)], 'left');
+check(
+  'align left',
+  aligned.every((n) => Math.abs(nodeBounds(n).x - 10) < 0.01),
+);
+const distributed = distributeNodes(
+  [rectNode('a', 0, 0), rectNode('b', 30, 0), rectNode('c', 200, 0)],
+  'horizontal',
+);
+const centres = distributed.map((n) => nodeBounds(n).x + 20).sort((x, y) => x - y);
+check('distribute centres even', Math.abs(centres[1] - (centres[0] + centres[2]) / 2) < 0.01);
+const each = transformEach([rectNode('a', 0, 0), rectNode('b', 100, 0)], { rotate: 45 });
+check(
+  'transform each rotates in place',
+  each.every((n) => nodeBounds(n).width > 40),
+);
+const curve = [
+  {
+    closed: false,
+    anchors: [
+      { point: { x: 0, y: 0 }, outHandle: { x: 30, y: 60 } },
+      { point: { x: 100, y: 0 }, inHandle: { x: 70, y: 60 } },
+    ],
+  },
+];
+const subdivided = addAnchorPoints(curve);
+check('add anchors subdivides', subdivided[0].anchors.length === 3);
+check(
+  'subdivision preserves curve midpoint',
+  Math.abs(subdivided[0].anchors[1].point.y - 45) < 0.01,
+);
+check('reverse direction', reverseSubpaths(curve)[0].anchors[0].point.x === 100);
+const openPath = (id: string, pts: [number, number][]) => ({
+  kind: 'path' as const,
+  id,
+  name: id,
+  subpaths: [{ closed: false, anchors: pts.map(([x, y]) => ({ point: { x, y } })) }],
+  appearance: defaultAppearance(),
+  visible: true,
+  locked: false,
+});
+const joined = joinNodes([
+  openPath('p1', [
+    [0, 0],
+    [50, 0],
+  ]),
+  openPath('p2', [
+    [60, 0],
+    [100, 0],
+  ]),
+]);
+check(
+  'join connects endpoints',
+  joined?.kind === 'path' && joined.subpaths[0].anchors.length === 4,
+);
+const joinedAvg = joinNodes(
+  [
+    openPath('p1', [
+      [0, 0],
+      [50, 0],
+    ]),
+    openPath('p2', [
+      [60, 0],
+      [100, 0],
+    ]),
+  ],
+  true,
+);
+check(
+  'average+join merges endpoint',
+  joinedAvg?.kind === 'path' &&
+    joinedAvg.subpaths[0].anchors.length === 3 &&
+    joinedAvg.subpaths[0].anchors[1].point.x === 55,
+);
+const compound = makeCompoundPath([
+  rectNode('outer', 0, 0, 100, 100),
+  rectNode('inner', 25, 25, 50, 50),
+]);
+check('compound even-odd', compound?.kind === 'path' && compound.fillRule === 'evenodd');
+check('compound release', compound ? releaseCompoundPath(compound).length === 2 : false);
+const holeTris = triangulateRings(
+  [
+    [
+      { x: 0, y: 0 },
+      { x: 100, y: 0 },
+      { x: 100, y: 100 },
+      { x: 0, y: 100 },
+    ],
+    [
+      { x: 25, y: 25 },
+      { x: 75, y: 25 },
+      { x: 75, y: 75 },
+      { x: 25, y: 75 },
+    ],
+  ],
+  'evenodd',
+);
+let holeArea = 0;
+for (let i = 0; i < holeTris.length; i += 3) {
+  const [a, b, c] = [holeTris[i], holeTris[i + 1], holeTris[i + 2]];
+  holeArea += Math.abs((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2;
+}
+check('compound hole area 7500', Math.abs(holeArea - 7500) < 1);
+const wiggly = [
+  {
+    closed: false,
+    anchors: Array.from({ length: 21 }, (_, i) => ({
+      point: { x: i * 5, y: Math.sin(i) * 2 },
+    })),
+  },
+];
+check('simplify reduces anchors', simplifySubpaths(wiggly, 50)[0].anchors.length < 21);
+const cut = scissorsCut(
+  openPath('line', [
+    [0, 0],
+    [100, 0],
+  ]),
+  { x: 40, y: 1 },
+);
+check('scissors splits open path', cut?.length === 2);
+const circlePts = Array.from({ length: 40 }, (_, i) => {
+  const a = (i / 40) * Math.PI * 2;
+  return { x: 50 + 40 * Math.cos(a), y: 50 + 40 * Math.sin(a) };
+});
+check('shaper recognises ellipse', recogniseShape(circlePts).shape === 'ellipse');
+const rectPts = [
+  ...Array.from({ length: 10 }, (_, i) => ({ x: i * 10, y: 0 })),
+  ...Array.from({ length: 10 }, (_, i) => ({ x: 100, y: i * 10 })),
+  ...Array.from({ length: 10 }, (_, i) => ({ x: 100 - i * 10, y: 100 })),
+  ...Array.from({ length: 10 }, (_, i) => ({ x: 0, y: 100 - i * 10 })),
+];
+check('shaper recognises rect', recogniseShape(rectPts).shape === 'rect');
+check(
+  'selection centre',
+  Math.abs(selectionCentre([rectNode('a', 0, 0), rectNode('b', 60, 0)]).x - 50) < 0.01,
+);
+if (failures) process.exit(1);
+console.log('illustrator slice 3 smoke: all ok');
+
+// Pathfinder full set through the server implementation + Clipper2.
+import { pathfinder } from '../src/lib/illustrator/pathfinder';
+
+const sq = (x: number, y: number, s: number): [number, number][][] => [
+  [
+    [x, y],
+    [x + s, y],
+    [x + s, y + s],
+    [x, y + s],
+  ],
+];
+const area = (rings: [number, number][][]) =>
+  rings.reduce((sum, ring) => {
+    let a = 0;
+    ring.forEach(([x, y], i) => {
+      const [nx, ny] = ring[(i + 1) % ring.length];
+      a += x * ny - nx * y;
+    });
+    return sum + a / 2;
+  }, 0);
+const operands = [sq(0, 0, 40), sq(20, 20, 40)];
+check(
+  'pathfinder unite area',
+  Math.abs(area(pathfinder(c as never, 'unite', operands)[0].rings) - 2800) < 1,
+);
+check(
+  'pathfinder intersect area',
+  Math.abs(area(pathfinder(c as never, 'intersect', operands)[0].rings) - 400) < 1,
+);
+check(
+  'pathfinder minusFront area',
+  Math.abs(area(pathfinder(c as never, 'minusFront', operands)[0].rings) - 1200) < 1,
+);
+check(
+  'pathfinder exclude area',
+  Math.abs(Math.abs(area(pathfinder(c as never, 'exclude', operands)[0].rings)) - 2400) < 1,
+);
+const divided = pathfinder(c as never, 'divide', operands);
+check('pathfinder divide faces', divided.length === 3);
+check(
+  'pathfinder divide topmost appearance',
+  divided.some((piece) => piece.operand === 1 && Math.abs(area(piece.rings) - 400) < 1),
+);
+const trimmed = pathfinder(c as never, 'trim', operands);
+check(
+  'pathfinder trim keeps visible parts',
+  trimmed.length === 2 && Math.abs(area(trimmed[0].rings) - 1200) < 1,
+);
+const cropped = pathfinder(c as never, 'crop', operands);
+check(
+  'pathfinder crop to front',
+  cropped.length === 1 && Math.abs(area(cropped[0].rings) - 400) < 1,
+);
+const merged = pathfinder(c as never, 'merge', operands, ['red', 'red']);
+check(
+  'pathfinder merge same colour unites',
+  merged.length === 1 && Math.abs(area(merged[0].rings) - 2800) < 1,
+);
+check('pathfinder outline faces', pathfinder(c as never, 'outline', operands).length === 3);
+if (failures) process.exit(1);
+console.log('illustrator pathfinder smoke: all ok');

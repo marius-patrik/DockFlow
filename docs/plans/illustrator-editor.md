@@ -1,6 +1,6 @@
 # Plan + contract: Illustrator-parity vector editor panel
 
-Status: slices 1-2 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
+Status: slices 1-3 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
 Clipper2 + HarfBuzz + MuPDF): panel `illustrator` (display name Vector),
 scene model `src/lib/illustrator/` (document version 2: appearance stacks
 with multiple fills/strokes, solid/gradient/pattern paints, per-item
@@ -14,7 +14,22 @@ HarfBuzz shaping, SVG import/export with gradient/pattern defs + metadata
 round-trip, recolor/remap/harmony/used-colours) auto-exposed as MCP
 tools, smoke `scripts/illustrator-smoke.ts`. Slice-2 partials: appearance
 effects rows, drag reorder, gradient midpoint/annotator, pattern tilde
-transform, eyedropper options, swatch list view, colour-panel sliders. Remaining slices per §7. Positive statements only; this file is the
+transform, eyedropper options, swatch list view, colour-panel sliders.
+Slice 3 (path operations + transforms, parity 42/716): pure
+`src/lib/illustrator/path-ops.ts` (affine transforms, align/distribute,
+transform-each, add-anchor subdivision, join/average, reverse, simplify
+RDP+Catmull-Rom refit, clean-up, compound make/release, scissors,
+shaper recognition, split-into-grid) + `pathfinder.ts` (full Pathfinder
+set over Clipper2: unite/minus-front/minus-back/intersect/exclude/
+divide/trim/merge/crop/outline with topmost-appearance pieces);
+server `illustrator.pathfinder`/`outlineStroke`/`pathOp` + offset joins
+(auto-MCP); compound `fillRule` in model/SVG/WebGPU hole triangulation/
+Canvas2D; panel multi-select (Shift-click), pencil/curvature/shaper/
+scissors tools, Pathfinder/Path/Transform/Align menus, transform-again,
+arrow-key move. Slice-3 partials: Live Paint/Shape Builder, compound
+shapes (live operands), offset as live effect, outline dashes/variable
+width, simplify dialog, transform tools drag/pivot, knife. Remaining
+slices per §7. Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every
 box checked + verified. Dependency picks marked **DECISION (Patrik)**
