@@ -1,15 +1,23 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
 Status: plan + prep only (2026-12-27). No implementation, no dependencies
-installed. Checklist: `docs/parity/music.md` (443 boxes, all unchecked).
-Dependency choices D1–D12 below need Patrik's picks before slice 1
-(standing rule: discuss dependencies before adding features).
+installed. Checklist: `docs/parity/music.md` (488 boxes, all unchecked). Dependency choices D1–D16 below need Patrik's picks before
+slice 1 (standing rule: discuss dependencies before adding features).
+Patrik decisions recorded 2026-12-27: the library lives **either on the
+client device or in the server DB/storage, both first-class** (§2.1);
+full catalogue search for any song with metadata/lyrics, streaming and
+downloading from free providers, paste-a-magnet / paste-a-YouTube-link
+download+import, and automatic YouTube source matching (§6.1).
 
 ## Goal
 
 A Dockflow panel that is a full music player at Spotify + Apple Music
-parity and beyond, built only on OSS/free components and the user's own
-files: local library with rich metadata, playlists (manual, smart,
+parity and beyond, built only on OSS/free components: a library that
+lives on the client device, in the server DB/storage, or both at once
+(one logical library over every copy), full catalogue search for any
+song (MusicBrainz/Discogs/Deezer/iTunes metadata, LRCLIB/Genius
+lyrics), streaming/downloading from free providers, user-pasted
+magnet/YouTube-link acquisition, rich metadata, playlists (manual, smart,
 collaborative), queue, synced lyrics, visualizers, podcasts/audiobooks,
 internet radio, legal free/CC remote catalogues (Jamendo, Internet
 Archive), the user's own servers (Subsonic/Navidrome, Jellyfin, WebDAV,
@@ -33,8 +41,11 @@ not in licensed content.
   requests on a dedicated route (see §5), not tRPC.
 - Every `music.*` tRPC procedure becomes an MCP tool automatically
   (ADR-0028); destructive ops get confirmation gates.
-- Host-access flag exists: filesystem roots, uploads, downloads, and
-  tag write-back are host-gated; registration stays open.
+- Host-access flag exists: server filesystem roots, uploads, downloads,
+  acquisition jobs, and tag write-back are host-gated; registration
+  stays open. Client-device folders are the user's own device: the
+  browser/Tauri permission prompt is the gate, handles never leave the
+  device (see §2.1).
 
 ## 1. Panel + shell contract
 
@@ -63,19 +74,24 @@ not in licensed content.
 - Explorer integration: open-with for audio files/folders, send-to
   Music library; context-bus item kinds for track/playlist (send to
   Chat/Percy/ACP).
-- Persistence: library/queue/playlists/history in Postgres per account
-  + localStorage mirror ("data everywhere"); queue and playback
-  position survive reload; revisioned saves (ADR-0027).
+- Persistence: library catalogue/queue/playlists/history in Postgres
+  per account + localStorage mirror ("data everywhere"); audio bytes
+  live wherever their source lives (client device, server object
+  store, remote provider — §2.1). Queue and playback position survive
+  reload; revisioned saves (ADR-0027).
 
 ## 2. Data model (server-authoritative)
 
 Postgres tables (all per-account unless noted):
 
 ```ts
-music_sources      { id, kind: folder|upload|subsonic|jellyfin|webdav|s3|jamendo|archive|radio|podcast,
-                     name, config (encrypted where secret), enabled, lastScanAt, stats }
-music_tracks       { id, sourceId, pathOrUri, format, codec, bitrate, sampleRate, bitDepth,
-                     durationMs, sizeBytes, mtime, fingerprint?, waveformPeaks?,
+music_sources      { id, kind: client-folder|client-files|server-library|server-folder|upload|
+                           subsonic|jellyfin|webdav|s3|jamendo|archive|radio|podcast|youtube|magnet,
+                     residency: client|server|remote, deviceId? (client sources),
+                     name, config (encrypted where secret), enabled, lastScanAt, stats,
+                     permissionState?: granted|prompt|denied|unknown, available }
+music_tracks       { id, /* logical recording; bytes live in locations */
+                     durationMs, fingerprint?, waveformPeaks?,
                      loudnessLufs?, truePeak?, bpm?, musicalKey?, energy?,
                      title, artist, albumArtist, album, genre, year, trackNo, discNo,
                      composer, isrc, explicit, compilation, artworkId?, lyricsId?,
@@ -95,21 +111,124 @@ music_podcasts     { id, feedUrl, title, image, autoDownload, retention }
 music_episodes     { id, podcastId, guid, title, audioUrl, durationMs, positionMs, played, chapters }
 music_devices      { id, accountId, name, kind, lastSeenAt, capabilities }
 music_cues         { id, trackId, kind: hotcue|loop|bookmark, atMs, endMs?, label, colour }
+music_track_locations { id, trackId, sourceId, pathOrUri, format, codec, bitrate, sampleRate,
+                     bitDepth, sizeBytes, mtime, contentHash?, cueOffsetMs?, cueEndMs?,
+                     availability: available|device-offline|permission-needed|missing|remote,
+                     lastSeenAt, isPreferred }
+music_catalogue_refs { id, trackId?, provider: musicbrainz|discogs|deezer|itunes|genius|lrclib|
+                     youtube|jamendo|archive, externalId, url, matchScore, matchedBy, payloadCache }
+music_acquisitions { id, kind: magnet|youtube|free-provider|http|upload, input, status:
+                     queued|downloading|probing|matching|awaiting-confirm|importing|done|failed|cancelled,
+                     progress, targetResidency: client|server, targetSourceId, deviceId?,
+                     matchedTrackId?, rightsAttestedAt, error?, createdAt, updatedAt }
+music_uploads      { id, sourceId, filename, sizeBytes, chunkState, contentHash?, expiresAt }
 ```
 
 Rules:
 
-- A track is one audio file or one remote stream reference; CUE-sheet
-  albums materialise as virtual tracks pointing at file + offset range.
+- A track is one logical recording; **locations** are its copies (a
+  client-device file, a server object, a remote stream reference, a
+  YouTube source). Playlists/queue/history/favourites reference the
+  logical track, never a copy, so migrating or adding a copy changes
+  nothing user-visible. CUE-sheet albums materialise as virtual tracks
+  whose location carries the file + offset range.
+- The playback resolver picks the best available location per play:
+  same-device client file (zero network) → server original → server
+  transcode → free-provider stream → online owner-device relay →
+  YouTube embed. Quality preference and data-saver settings reorder
+  the middle of that list; unavailable locations explain themselves
+  ("on Patrik's Mac — device offline", "permission needed").
 - Metadata overrides live in the DB; tag write-back to files is an
   explicit, host-gated, undoable operation — scanning never mutates
   files.
-- Artwork bytes live on disk under `data/music/artwork/<hash>` with
-  server-generated thumbnails (64/128/256/512); DB holds hashes only.
+- Server-resident audio bytes live in a content-addressed object store
+  (`data/music/objects/<hash>`, deduped by content hash, reference
+  counted); Postgres holds the catalogue/metadata — "in the DB" from
+  the user's seat, object files underneath (blobs in Postgres would
+  bloat backups and defeat range streaming). Artwork likewise under
+  `data/music/artwork/<hash>` with server-generated thumbnails
+  (64/128/256/512); DB holds hashes only.
 - Remote catalogue items are references (`remoteRef` = source + id +
   licence), resolved to stream URLs at play time; they join playlists
   and history exactly like local tracks.
 - Schema versioned; migrations forward-only, one step per version.
+
+### 2.1 Residency: client device ⇄ server DB (Patrik, 2026-12-27)
+
+Both residencies are equal, mixable per source and per track, and
+interconvertible. One library UI over all of them; every track/album
+shows where its copies live (device / server / remote badges).
+
+**Client-device library** — files stay on the user's device:
+
+- Browser: File System Access API (`showDirectoryPicker`, Chromium);
+  directory/file handles persist in IndexedDB on that device only,
+  permission re-granted per browser rules (one-click re-grant prompt
+  in the panel, never a silent failure). Firefox/Safari fallback:
+  `<input webkitdirectory>` / drag-and-drop import (session files, or
+  upload-to-server offered), OPFS as an in-browser library store.
+- Tauri: native dialog + fs + watcher; paths registered per device,
+  bit-perfect/exclusive output possible (§4).
+- Scan protocol: the client enumerates the folder and sends a manifest
+  (relative path, size, mtime) — never absolute paths or handles; the
+  server diffs against known locations and requests bytes only for
+  new/changed files, which stream up **transiently** for tag/artwork/
+  fingerprint/analysis and are discarded after processing unless the
+  user chooses "also keep on server". Metadata therefore stays
+  server-computed (server-processing rule) while bytes stay home.
+  A lightweight client-side tag pre-read is allowed only as optimistic
+  display while the server scan runs.
+- Playback: local object URL / Tauri asset protocol straight into the
+  WebAudio graph — instant start, no upload, works with the server
+  unreachable for already-catalogued tracks. Exotic codecs the browser
+  cannot decode: transient upload → server transcode (cached; keeping
+  the transcode creates a server location, offered explicitly), or
+  Tauri native decode.
+- Other devices see the catalogue; playback there resolves to a server
+  copy if one exists, else an **owner-device relay** (the owning
+  client streams ranges through the server over websocket while online,
+  consent + bandwidth caps in settings), else a clear unavailable
+  state with one-click "copy to server" next time the device is online.
+- Tag write-back writes through the handle (FSA writable / Tauri fs),
+  host-equivalent confirmation, undo snapshot kept server-side.
+
+**Server DB/storage library** — files uploaded/imported to Dockflow:
+
+- Ingest: browser upload (resumable chunks, `music_uploads`), Explorer
+  send-to, acquisition pipeline (§6.1), server folder roots
+  (host-gated), own-server mirrors (Subsonic/Jellyfin/WebDAV/S3).
+- Bytes in the content-addressed object store; catalogue in Postgres;
+  range streaming + transcode profiles to every signed-in device;
+  per-account quota + usage; backup/restore covers objects + DB.
+- This is the always-available copy: handoff, DLNA, multi-room,
+  offline downloads and analysis all read from it.
+
+**Unified source abstraction** — every source implements one contract,
+whatever its residency:
+
+```ts
+interface MusicSource {
+  residency: 'client' | 'server' | 'remote'
+  capabilities: { scan, watch, openRange, writeTags, delete, download,
+                  stream, relay }  // booleans, UI/API adapt
+  listManifest(): AsyncIterable<{ relPath, sizeBytes, mtime }>
+  openRange(location, start, end): AsyncIterable<Uint8Array>
+  availability(): 'available' | 'device-offline' | 'permission-needed'
+}
+```
+
+Client sources are implemented by the owning client and driven by the
+server over the scan/relay protocol; server/remote sources run
+server-side. Scan, match, enrich, dedupe, playlist and MCP surfaces
+only ever see the abstraction.
+
+**Migration** — copy/move between residencies is a first-class job:
+client → server (upload + hash verify), server → client (download into
+a granted folder via FSA/Tauri write), both directions dedupe by
+content hash + fingerprint, progress/cancel, source copy kept or
+removed per user choice. "Make available everywhere" = ensure a server
+location; "keep only on this device" = delete server locations
+(confirmation-gated).
 
 ## 3. Server processing split (ADR-0017 tiers)
 
@@ -127,6 +246,12 @@ Server (authoritative, heavy):
   computation, Wrapped generation.
 - Stream serving: range requests, transcode-on-demand with cache,
   DLNA push, multi-room coordination, device handoff state.
+- Catalogue search/matching across MusicBrainz/Discogs/Deezer/iTunes/
+  Genius/LRCLIB/YouTube (§6.1), acquisition jobs (yt-dlp, torrent,
+  free-provider download) into quarantine staging, then import.
+- Client-source coordination: manifest diffing, transient-byte
+  analysis, owner-device relay brokering (bytes pass through, capped,
+  never stored unless the user keeps a server copy).
 
 Client (frontend only):
 
@@ -137,13 +262,19 @@ Client (frontend only):
 - Optimistic echo: queue/playlist/favourite edits apply instantly,
   reconcile on server revision; playback position reported throttled.
 - Offline cache: downloaded files + artwork in Cache Storage/OPFS,
-  eviction by quota; server remains authoritative.
+  eviction by quota; server remains authoritative for the catalogue.
+- Custodian of client-resident bytes: FSA/Tauri handles, folder
+  enumeration + manifest, local playback, transient upload for
+  analysis/transcode, relay serving to the user's other devices,
+  write-back through the handle. The client never computes catalogue
+  metadata authoritatively — it supplies bytes and renders results.
 
 Latency tiers:
 
 - Tier 0 (instant, client): transport, seek within buffer, volume, EQ.
-- Tier 1 (<300 ms LAN): play start from local file (range stream),
-  queue edits, search (server index + client cache).
+- Tier 1 (<300 ms LAN): play start from a client-device file (local,
+  effectively tier 0) or server range stream, queue edits, search
+  (server index + client cache), catalogue search (cached providers).
 - Tier 2 (seconds, async jobs): scan, transcode, analysis, enrichment,
   stem separation — progress via websocket/SSE, cancellable.
 
@@ -158,10 +289,16 @@ Latency tiers:
   (visualizers) → destination. Gapless = sample-accurate deck handoff
   with preloaded next track; automix aligns crossfade to analysed
   outro/intro energy.
-- Stream URL per track: `GET /api/music/stream/:trackId?profile=…`
-  with Range support; original file when codec is browser-playable,
-  ffmpeg transcode otherwise (cached). Signed, session-scoped,
-  host-access aware; no path leakage.
+- Source resolution per play (§2 rules): client-device location plays
+  from a local object URL/Tauri asset; server location streams
+  `GET /api/music/stream/:locationId?profile=…` with Range support
+  (original when browser-playable, ffmpeg transcode otherwise, cached);
+  free-provider location streams the provider URL via server proxy
+  (attribution + licence shown); YouTube location plays through the
+  official embed player as a deck source; owner-device relay streams
+  ranges brokered by the server. Signed, session-scoped, host-access
+  aware; no path leakage. The deck graph is identical for every
+  residency — only the byte source differs.
 - Position/queue sync: server holds canonical queue + position per
   account; active device reports position every 5 s and on pause;
   handoff transfers queue + position + shuffle/repeat to target device.
@@ -170,8 +307,17 @@ Latency tiers:
 
 ## 5. API surface (tRPC `music.*` → MCP tools)
 
-- Library: `sources.list/add/remove/scan`, `tracks.search/list/get`,
-  `albums.*`, `artists.*`, `genres.*`, `folders.*`, `stats`.
+- Library: `sources.list/add/remove/scan` (incl. `addClientFolder`
+  registration — handle stays on device), `tracks.search/list/get`,
+  `albums.*`, `artists.*`, `genres.*`, `folders.*`, `stats`,
+  `locations.list/prefer/remove`, `migrate.copy/move` (client ⇄ server),
+  `uploads.init/chunk/complete` (resumable server ingest).
+- Catalogue & acquisition: `catalogue.search` (any song: MusicBrainz +
+  Discogs + Deezer + iTunes merged, diacritics-insensitive),
+  `catalogue.get` (metadata/artwork/lyrics/YouTube matches),
+  `acquire.fromLink` (magnet / YouTube / free-provider / HTTP),
+  `acquire.jobs/cancel/confirmMatch`, `youtube.match` (auto-match a
+  track/catalogue entry to YouTube sources).
 - Metadata: `tracks.updateTags` (DB override), `tracks.writeTags`
   (host-gated, confirmation), `enrich.lookup/apply`, `artwork.set`.
 - Playlists: `playlists.list/get/create/update/delete`,
@@ -191,18 +337,76 @@ Latency tiers:
 
 ## 6. Remote sources & legality boundary
 
-- Allowed: user's files; user's own servers (Subsonic/Navidrome,
-  Jellyfin, WebDAV, S3, SMB/NFS mounts); CC/free catalogues with
-  licence display (Jamendo, Internet Archive, Free Music Archive);
-  internet radio streams; podcast RSS; metadata APIs (MusicBrainz,
-  Cover Art Archive, LRCLIB, ListenBrainz, Radio Browser).
-- Link-out only: Bandcamp/SoundCloud/YouTube pages (no scraping, no
-  stream extraction contrary to terms).
-- Never: commercial catalogue ripping, DRM circumvention, credential
-  sharing for streaming services. Spotify/Apple parity is feature
-  parity over personal + free content.
+- Allowed: user's files (client-device or server-resident); user's own
+  servers (Subsonic/Navidrome, Jellyfin, WebDAV, S3, SMB/NFS mounts);
+  CC/free catalogues with licence display (Jamendo, Internet Archive,
+  Free Music Archive, Audius); internet radio streams; podcast RSS;
+  metadata APIs (MusicBrainz, Discogs, Deezer, iTunes Search, Cover
+  Art Archive, LRCLIB, Genius metadata, ListenBrainz, Radio Browser).
+- Catalogue search covers **any song** at metadata level (that is what
+  MusicBrainz/Discogs/Deezer/iTunes publish); audio itself comes only
+  from the user's library, free/CC providers, or user-initiated
+  acquisition (§6.1). A catalogue hit with no playable source offers:
+  stream from a free provider if matched, YouTube embed/match, import
+  local file, or acquire via pasted link.
+- Never: DRM circumvention, credential sharing for streaming
+  services, bundled piracy indexes/search, bulk catalogue ripping.
+  Spotify/Apple parity is feature parity over personal + free content
+  plus the user's own acquisition choices.
 - Source plugin API: a source implements `search/browse/resolveStream/
   licence` so new legal catalogues land without core changes.
+
+### 6.1 Acquisition pipeline (Patrik, 2026-12-27)
+
+Paste a magnet link, a YouTube link, a free-provider link, or pick
+"download" on a free-provider/catalogue match → one pipeline:
+
+1. **Classify + attest**: input type detected (magnet / YouTube /
+   Jamendo/Archive/Audius / direct HTTP audio); host-access required;
+   the user confirms they have the right to download/import this
+   content (attestation + timestamp stored on the job, §2). Per-item,
+   explicit — no silent bulk acquisition.
+2. **Download to quarantine staging** (server job, progress/cancel/
+   resume): magnet via torrent client (D14, seeding off by default,
+   ratio/time caps if enabled, peer count + speed shown); YouTube via
+   yt-dlp (D13, best audio format, metadata + thumbnail sidecars);
+   free providers via direct HTTPS. Size caps, disk quota, timeouts.
+3. **Probe + sanitise**: ffprobe validation, format/codec inventory,
+   embedded-artwork/lyrics extraction; nothing executes; archives
+   (album torrents) unpacked with path-traversal + zip-bomb guards;
+   multi-file results become an album import set.
+4. **Match**: fingerprint (Chromaprint) + tag/title/duration matching
+   against MusicBrainz (recording/release) and the existing library
+   (dedupe: same recording already owned → offer skip/replace/add
+   copy). YouTube auto-match runs the same matcher in reverse for
+   catalogue/library tracks: title/artist/duration/channel heuristics
+   + MusicBrainz URL relations, scored candidates, user confirms low-
+   confidence matches; matched YouTube source is stored as a location
+   (embed-playable immediately, downloadable via this pipeline).
+5. **Enrich**: canonical tags, artwork (Cover Art Archive / provider /
+   video thumbnail), lyrics (LRCLIB → Genius), ReplayGain/loudness,
+   BPM/key analysis queued.
+6. **Import to chosen residency**: server object store (default,
+   available everywhere) or pushed to a client-device folder (FSA/
+   Tauri write, device must be online; otherwise queued until it is).
+   Added to library + optionally a playlist; job history retained.
+
+Legality notes (stated plainly in UI copy at the attest step):
+downloading from YouTube and torrenting copyrighted music can breach
+platform terms and copyright law depending on the content and
+jurisdiction — Dockflow ships the neutral tool (yt-dlp/torrent are
+general-purpose OSS), provides no infringing index or catalogue of
+pirated content, and the user is responsible for only acquiring
+content they have rights to (own uploads, CC/free releases, public
+domain, purchased downloads). Free/CC provider downloads carry their
+licence into the track record and are always allowed. Official
+YouTube embed playback is the default YouTube path; download is the
+explicit user-initiated exception.
+
+Catalogue coverage requirement: CZ/SK artists are first-class —
+diacritics-insensitive search (folded + exact ranking), alias/“feat.”
+handling, MusicBrainz + Discogs + Deezer + iTunes merged results,
+LRCLIB/Genius lyrics. Acceptance test in §9 (Yzomandias).
 
 ## 7. Dependency options (Patrik picks; recommendations first)
 
@@ -276,21 +480,70 @@ Latency tiers:
 - **Recommended: ListenBrainz** (open, no key friction) + Last.fm
   optional (API key, Patrik's account).
 
+### D13. YouTube / link acquisition
+- **Recommended: yt-dlp binary** in `~/workspace/tools/` (Unlicense,
+  spawned per job like ffmpeg; best-audio format selection, metadata/
+  thumbnail sidecars, playlist expansion with caps). Self-updates
+  matter (YouTube changes often) — pinned version + update check in
+  setup status.
+- YouTube Data API v3 (official search/match + embed; quota + API key,
+  Patrik's) for **matching/search**, yt-dlp only for user-pasted-link
+  download. Recommended combination: API for match, yt-dlp for fetch;
+  yt-dlp `ytsearch` as no-key fallback.
+- youtubei.js (Innertube client) — no binary, breaks with YouTube
+  changes, ToS-grey; fallback only.
+
+### D14. Torrent client (magnet acquisition)
+- **Recommended: aria2 binary** (`aria2c`, GPL-2.0, server-side):
+  magnet + torrent + HTTP in one engine, JSON-RPC control, resume,
+  seeding caps/off, mature. Licence noted if commercialising.
+- libtorrent-rasterbar (BSD) via a Python worker (CAD-kernel pattern):
+  best protocol fidelity (DHT/PEX/uTP), more moving parts to package.
+- WebTorrent (MIT, JS): runs in Bun, WebRTC-first heritage — TCP peer
+  support in Node exists but tracker/DHT robustness trails aria2/
+  libtorrent for arbitrary magnets. Client-side WebTorrent in the
+  browser is a later option for client-resident downloads.
+- Transmission daemon (GPL) — full client, heavier than needed.
+
+### D15. Catalogue metadata providers
+- **Recommended: MusicBrainz primary** (open, recordings/releases/
+  artists/URL relations incl. YouTube links, 1 req/s etiquette +
+  cache) + **Discogs** (releases/credits, token) + **Deezer public
+  API** (search/previews/charts, no key for basic) + **iTunes Search
+  API** (catalogue breadth, artwork, 30s previews where terms allow).
+  Merged + deduped by ISRC/MBID/title-duration; every field attributed
+  to its provider. All hand-written REST clients (D9 pattern).
+- TheAudioDB / Fanart.tv — artist imagery extras, optional keys.
+
+### D16. Lyrics providers (catalogue level)
+- **Recommended: LRCLIB primary** (synced, free, D5) + **Genius**
+  (search/metadata/annotations via API; full-lyrics display only
+  within Genius terms — link/embed where required) + Musixmatch
+  optional (commercial terms, key). CZ/SK coverage checked in §9
+  acceptance test; embedded/sidecar lyrics always win.
+
 ## 8. Slices (each: contract-first, smoke test, atomic commit)
 
-1. **Library + playback core** — folder source + scan (music-metadata),
-   tracks/albums/artists, range streaming (original + ffmpeg transcode
-   fallback), shell engine + mini player + panel browse, queue,
-   playlists manual, favourites, history. Flips first parity boxes.
+1. **Library + playback core** — both residencies from day one:
+   client-folder source (FSA handles + manifest scan + local playback)
+   and server library (resumable upload + object store + range
+   streaming, ffmpeg transcode fallback), unified source abstraction +
+   locations + resolver, tracks/albums/artists, shell engine + mini
+   player + panel browse, queue, playlists manual, favourites,
+   history, client ⇄ server migration. Flips first parity boxes.
 2. **Player polish** — gapless/crossfade, EQ, ReplayGain/loudness,
    lyrics (embedded/LRCLIB, synced), now-playing fullscreen, Media
    Session, visualizers v1 (spectrum/waveform/WebGPU).
 3. **Metadata power** — tag editor + batch + write-back, MusicBrainz/
    Cover Art enrichment, fingerprint dedupe, smart playlists, search
    filters/columns.
-4. **Remote sources** — radio (Radio Browser), podcasts RSS,
-   Jamendo + Internet Archive catalogues, Subsonic/Jellyfin/WebDAV/S3
-   sources, unified search.
+4. **Catalogue, acquisition & remote sources** — any-song catalogue
+   search (MusicBrainz/Discogs/Deezer/iTunes, diacritics-insensitive),
+   lyrics (LRCLIB/Genius), free-provider stream/download (Jamendo/
+   Archive/Audius), acquisition pipeline (paste magnet/YouTube link →
+   quarantine → match → enrich → import to either residency), YouTube
+   auto-match + embed location, radio (Radio Browser), podcasts RSS,
+   Subsonic/Jellyfin/WebDAV/S3 sources, unified search.
 5. **Stats & social** — dashboard, Wrapped, ListenBrainz/Last.fm,
    profiles/follow, collaborative playlists, group session/Jam.
 6. **Devices & offline** — handoff/remote control, DLNA, downloads/
@@ -305,6 +558,15 @@ Latency tiers:
   queue ops, stream range + transcode profile, MCP tool projection.
 - Headless: panel browse, play/pause/seek with test account, queue
   persistence across reload, mini player after panel close.
+- **Acceptance (Patrik, 2026-12-27): catalogue search finds
+  Yzomandias** (Czech rapper) — searching `yzomandias` and the
+  diacritics-folded variants returns the artist with discography
+  (MusicBrainz/Discogs/Deezer/iTunes merged), a track page shows
+  metadata + artwork + lyrics (LRCLIB/Genius), and YouTube source
+  matching returns scored candidates for a known track with the
+  official-channel upload ranked first. Same check for one SK artist.
+  Provider responses fixture-cached in smoke so CI stays offline;
+  live check run manually per slice.
 - Parity boxes flip only after end-to-end verification; verify counts
   `docs/parity/music.md` once added to its parity list (slice 1).
 - Bundle budget: panel + visualizers lazy; shell initial JS unchanged.
@@ -315,8 +577,10 @@ Latency tiers:
 - AcoustID + Last.fm + Jamendo API keys (free) — needed at slices 3–5,
   stored in `.env`, never chat.
 - ffmpeg build licence (LGPL vs GPL codecs) if Dockflow commercialises.
-- Where the personal library lives (Mac folder over tunnel? VM disk?
-  desktop?) — scan/stream performance and host-access roots depend on
-  it; server-side path must be reachable from the VM.
+- Library residency answered (Patrik, 2026-12-27): client device
+  and/or server DB, both first-class (§2.1) — no single home folder
+  assumed; each device registers its own client sources.
+- Acquisition legality posture (§6.1): attestation copy, seeding
+  default off, YouTube Data API key (optional; ytsearch fallback).
 - Multi-room sync and Chromecast are the least certain parity items;
   DLNA + handoff cover most real use first.

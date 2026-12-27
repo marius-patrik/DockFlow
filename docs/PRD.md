@@ -281,11 +281,19 @@ service, `.blend` bridge, sculpt structures — options with trade-offs in
 plan §7).
 
 ### 5.16b Music (Spotify + Apple Music parity) — planned
-Not built. Plan + prep only (2026-12-27): 443-item checklist in
-`docs/parity/music.md`; plan + contract in `docs/plans/music-app.md`
-(personal-files library, OSS/free only, legal free/CC remote sources +
-own servers, server-side scan/tags/transcode/analysis, shell-level
-playback engine, `music.*` MCP tools). Dependency choices D1–D12
+Not built. Plan + prep only (2026-12-27): 488-item checklist in
+`docs/parity/music.md`; plan + contract in `docs/plans/music-app.md`.
+Library lives on the client device (File System Access/Tauri) and/or
+in the server DB/storage (Postgres catalogue + object store), one
+logical library over every copy with a unified source abstraction and
+location resolver; full catalogue search for any song
+(MusicBrainz/Discogs/Deezer/iTunes metadata, LRCLIB/Genius lyrics),
+stream/download from free providers, paste-magnet/paste-YouTube-link
+acquisition pipeline with rights attestation (user responsibility, no
+DRM circumvention or piracy index), automatic YouTube source matching,
+server-side scan/tags/transcode/analysis, shell-level playback engine,
+`music.*` MCP tools. Acceptance: catalogue search finds Yzomandias
+with metadata/lyrics/YouTube matches. Dependency choices D1–D16
 pending Patrik; no implementation/deps until picks land.
 
 ### 5.16c Video (VLC parity) — planned

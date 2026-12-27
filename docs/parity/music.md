@@ -6,18 +6,24 @@
 > merely when UI exists. Implementation works through this list
 > **top-down**; update boxes as each item lands.
 >
-> Scope rule (Patrik, 2026-12-27): OSS/free based, personal-files library.
-> No commercial catalogue, no DRM circumvention. Remote sources are
-> legal free/CC catalogues, internet radio, podcasts, and the user's own
-> servers (Subsonic/Navidrome, Jellyfin, WebDAV, S3).
+> Scope rule (Patrik, 2026-12-27): OSS/free based. The library lives
+> **on the client device, in the server DB/storage, or both** — one
+> logical library over every copy. Full catalogue search for any song
+> (metadata/lyrics), stream/download from free providers, paste-a-magnet
+> and paste-a-YouTube-link download+import, automatic YouTube source
+> matching. No DRM circumvention, no bundled piracy index; acquisition
+> is user-initiated and the user's responsibility (see plan §6.1).
+> Remote sources also include legal free/CC catalogues, internet radio,
+> podcasts, and the user's own servers (Subsonic/Navidrome, Jellyfin,
+> WebDAV, S3).
 
 ## Architecture (Patrik rule)
 
-- **All processing is server-side; the client is frontend only** (playback rendering and visualizers are the client exception, like terminal rendering).
-- Library scanning, tag parsing/writing, artwork extraction/thumbnails, fingerprinting, loudness/BPM/key analysis, transcoding, stem separation, lyrics fetching, and recommendation computation run on the server.
-- The client renders lists/player/visualizers, captures commands, and plays the audio stream the server serves (range-requested original or transcoded).
+> **All processing is server-side; the client is frontend only** (playback rendering, visualizers, and custody of client-resident files are the client exceptions, like terminal rendering).
+- Library scanning decisions, tag parsing/writing, artwork extraction/thumbnails, fingerprinting, loudness/BPM/key analysis, transcoding, stem separation, lyrics fetching, catalogue matching, acquisition jobs, and recommendation computation run on the server.
+- Residency is per copy: client-device files (File System Access / Tauri) play locally and stream bytes to the server only transiently for analysis; server-DB files (Postgres catalogue + content-addressed object store) range-stream/transcode to every device; remote/free-provider and YouTube locations resolve at play time. One unified source abstraction + location resolver hides residency from library, playlists, queue and MCP.
 - Latency strategy: shell-level playback engine survives panel close; next-track preload for gapless/crossfade; optimistic queue/playlist edits reconciled with server revision; artwork/list virtualisation; search served from server index with client cache.
-- Offline downloads are a client cache of server-served files; the server library remains authoritative.
+- Offline downloads are a client cache of server-served files; the server catalogue remains authoritative, client folders remain the user's bytes.
 
 ---
 
@@ -31,7 +37,7 @@
 - [ ] Scan progress with counts, ETA, cancel, and error list
 - [ ] Import from Explorer panel (send-to Music)
 - [ ] Import from browser downloads / clipboard audio files
-- [ ] Upload audio files from client device to server library
+- [ ] Upload audio files from client device to server library (resumable, chunked)
 - [ ] Import M3U/M3U8/PLS/XSPF playlists with relative-path resolution
 - [ ] Import iTunes/Music library XML
 - [ ] Import Spotify/Apple Music playlist exports (CSV/JSON/text tracklists, matched to local files)
@@ -49,6 +55,55 @@
 - [ ] Backup/restore library database + playlists
 - [ ] Multi-account libraries (per-account isolation, host-access gated roots)
 - [ ] Shared library (owner shares read/play access to another account)
+
+## Library residency — client device ⇄ server DB
+
+- [ ] Client-device folder source via File System Access API (handles persisted in IndexedDB, permission re-grant flow)
+- [ ] Client-device files source (picked files / drag-and-drop, session or OPFS library)
+- [ ] Tauri native folder source (dialog, fs watch, native paths per device)
+- [ ] Firefox/Safari fallback (directory input import, upload-to-server offer)
+- [ ] Server library source (uploaded files, Postgres catalogue + content-addressed object store, dedupe by hash)
+- [ ] Resumable chunked upload to server library with progress/cancel
+- [ ] Mixed library: client + server + remote copies in one browse/search/playlists
+- [ ] Track locations model (multiple copies per recording, preferred copy, availability states)
+- [ ] Playback resolver picks best available copy (same-device, server original/transcode, free stream, relay, YouTube embed)
+- [ ] Residency badges per track/album (this device / server / remote) and storage filters
+- [ ] Client scan via manifest diff; bytes uploaded transiently for analysis only, discarded unless kept
+- [ ] Client-device playback with server unreachable (catalogued tracks)
+- [ ] Exotic codec on client file via transient server transcode (keep-transcode offered)
+- [ ] Owner-device relay: other devices stream from the owning client while it is online (consent, caps)
+- [ ] Device-offline / permission-needed states with one-click recovery actions
+- [ ] Copy/move client -> server ("make available everywhere") with hash verify
+- [ ] Copy/move server -> client folder (FSA/Tauri write, queued until device online)
+- [ ] Delete server copies keeping client originals (and vice versa), confirmation-gated
+- [ ] Per-device source registry (each device registers its own folders, named devices)
+- [ ] Tag write-back through client handle and to server objects, undoable
+- [ ] Server quota/usage per account; client storage estimate display
+- [ ] Unified source abstraction (scan/openRange/watch/writeTags capabilities) for client/server/remote
+
+## Catalogue search & acquisition
+
+- [ ] Catalogue search for any song (MusicBrainz + Discogs + Deezer + iTunes merged, deduped)
+- [ ] Diacritics-insensitive catalogue search with exact-match ranking (CZ/SK artists first-class)
+- [ ] Artist catalogue page (discography, aliases, credits) even with nothing owned
+- [ ] Album/track catalogue page (metadata, artwork, ISRC, credits, lyrics)
+- [ ] Lyrics for catalogue tracks (LRCLIB synced, Genius metadata/link within terms)
+- [ ] Catalogue hit actions: stream free provider, YouTube match/embed, import local, acquire via link, add to playlist/wishlist
+- [ ] Wishlist / wanted list from catalogue (notify when a source appears)
+- [ ] Stream from free providers (Jamendo, Internet Archive, Audius) with licence display
+- [ ] Download from free providers into chosen residency (client folder or server)
+- [ ] Paste magnet link to download + import (torrent client, progress, seeding off by default/caps)
+- [ ] Paste YouTube link to download + import (yt-dlp best audio, metadata/thumbnail sidecars)
+- [ ] Paste direct HTTP audio / free-provider link to download + import
+- [ ] Auto-match YouTube sources for catalogue/library tracks (scored candidates, official channel ranked, confirm low confidence)
+- [ ] YouTube embed playback as a track location (official player)
+- [ ] Acquisition pipeline: classify, rights attestation, quarantine download, probe/sanitise, match, enrich, import
+- [ ] Album acquisition (multi-file torrent/playlist) imported as album set with per-track matching
+- [ ] Dedupe on import (fingerprint + hash; skip/replace/add-copy choices)
+- [ ] Import target choice per acquisition (server DB or client-device folder, queued if device offline)
+- [ ] Acquisition job history with status, errors, retry, cancel, resume
+- [ ] Safety guards: size/quota caps, archive path-traversal/zip-bomb protection, no-exec probe
+- [ ] Acceptance: search finds Yzomandias with discography, metadata, lyrics and matched YouTube sources (plus one SK artist)
 
 ## Formats & codecs
 
@@ -367,7 +422,7 @@
 - [ ] Free Music Archive where available
 - [ ] Bandcamp artist pages link-out / owned purchases import guidance
 - [ ] SoundCloud public streams where terms allow (link-out fallback)
-- [ ] YouTube link-out for music videos (no scraping)
+- [ ] YouTube embed playback + auto-matched sources; download only via user-pasted link acquisition (plan §6.1)
 - [ ] Magnatune/CC catalogue sources pluggable via source plugins
 - [ ] Source plugin API (new legal free sources without core changes)
 - [ ] Per-source enable/disable and attribution display
@@ -538,7 +593,9 @@
 
 ## Privacy, safety & legal
 
-- [ ] No DRM circumvention; only personal files and legal free sources
+- [ ] No DRM circumvention; no bundled piracy index/search
+- [ ] Acquisition is user-initiated per item with rights attestation; user responsibility stated in UI (plan §6.1)
+- [ ] Client folder handles/absolute paths never leave the device; server sees relative manifest only
 - [ ] Licence/attribution shown for remote CC content
 - [ ] Private session and history controls
 - [ ] Per-account isolation of library/history/playlists

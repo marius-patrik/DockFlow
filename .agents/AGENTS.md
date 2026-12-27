@@ -841,13 +841,22 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   GitHub -> Repository (display names only, EN/CS/SK; internal ids
   `files`/`git`/`github` unchanged; GitHub client stays separate).
 
-- 2026-12-27 Music app plan+prep only: `docs/parity/music.md` (443 boxes,
-  Spotify + Apple Music parity and more over personal files + legal
-  free/CC sources, no commercial catalogue/DRM) and
-  `docs/plans/music-app.md` (panel/shell contract, data model, server
-  processing split, playback engine, `music.*` MCP surface, dependency
-  options D1–D12 with recommendations, 7 slices). No implementation or
-  deps until Patrik picks D1–D12.
+- 2026-12-27 Music app plan+prep only: `docs/parity/music.md` (488 boxes,
+  Spotify + Apple Music parity and more) and `docs/plans/music-app.md`.
+  Patrik decisions: library lives on client device (FSA/Tauri, handles
+  never leave device, transient-byte server analysis, local playback,
+  owner-device relay) and/or server DB/storage (Postgres catalogue +
+  content-addressed objects), unified source abstraction + track
+  locations + resolver, migration both ways; full catalogue search any
+  song (MusicBrainz/Discogs/Deezer/iTunes, LRCLIB/Genius lyrics,
+  diacritics-insensitive, CZ/SK first-class), free-provider
+  stream/download, paste-magnet/YouTube-link acquisition pipeline
+  (quarantine -> probe -> match -> enrich -> import to either
+  residency; rights attestation, user responsibility, no DRM/piracy
+  index), YouTube auto-match + embed. Acceptance: Yzomandias found
+  with metadata/lyrics/YouTube sources. Dependency options D1–D16
+  (adds yt-dlp, torrent client, catalogue/lyrics providers); no
+  implementation/deps until Patrik picks.
 - 2026-12-27 Video player plan+prep only: `docs/parity/video.md` (474
   boxes, VLC parity and more) and `docs/plans/video-player.md` (panel
   `video` contract, server ffmpeg direct/remux/audio-transcode/
