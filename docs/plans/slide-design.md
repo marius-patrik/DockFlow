@@ -1,6 +1,7 @@
 # Plan + contract: Slide §5 Design (slice 15)
 
-Status: building (2026-12-27), stacked on slice 14.
+Status: built (2026-12-27), merge-pending stacked on slice 14.
+Parity 158 checked / 438 open.
 No new dependencies, no profile special cases.
 
 ## Scope

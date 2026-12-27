@@ -260,27 +260,27 @@
 
 ## 5. Design
 
-- [ ] Themes gallery (built-in themes with live slide preview) (slice 2: 6 built-in themes in inspector)
-- [ ] Browse for themes (`.thmx` / `.potx`), save current theme
-- [ ] Variants gallery (colour/font/effect variants of current theme)
-- [ ] Variant: colours picker + customise colours (12 theme colours dialog)
-- [ ] Variant: fonts picker + customise fonts (heading/body, scripts)
-- [ ] Variant: effects picker (line/fill effect styles)
-- [ ] Variant: background styles gallery
+- [x] Themes gallery (built-in themes with live slide preview) (slice 15: 12 themes + custom, mini-slide previews, slide-smoke)
+- [x] Browse for themes (`.thmx` / `.potx`), save current theme (slice 15: server unzip + theme XML parse, theme XML download, custom themes on deck)
+- [x] Variants gallery (colour/font/effect variants of current theme) (slice 15)
+- [x] Variant: colours picker + customise colours (12 theme colours dialog) (slice 15: 12 slots dk1..folHlink)
+- [x] Variant: fonts picker + customise fonts (heading/body, scripts) (slice 15)
+- [x] Variant: effects picker (line/fill effect styles) (slice 15: none/subtle/moderate/intense recorded on theme)
+- [x] Variant: background styles gallery (slice 15: light/dark/accent/gradient/pattern)
 - [x] Slide Size: standard 4:3, widescreen 16:9, widescreen 16:10 (slice 2, slide-smoke)
-- [ ] Slide Size: custom width/height, orientation portrait/landscape, maximize/fit on resize prompt
-- [ ] Slide Size: presets (A4, Letter, banner, overhead, 35mm, custom shows sizes)
-- [ ] Format Background pane: solid fill (colour, transparency)
-- [ ] Format Background: gradient fill (stops, type, direction, angle)
-- [ ] Format Background: picture/texture fill (file, clipboard, texture, tiling offsets/scale, alignment)
-- [ ] Format Background: pattern fill (pattern, foreground/background)
-- [ ] Hide background graphics toggle (per slide)
+- [x] Slide Size: custom width/height, orientation portrait/landscape, maximize/fit on resize prompt (slice 15: maximize/fit/none geometry scaling)
+- [x] Slide Size: presets (A4, Letter, banner, overhead, 35mm, custom shows sizes) (slice 15: 12 presets)
+- [x] Format Background pane: solid fill (colour, transparency) (slice 15)
+- [x] Format Background: gradient fill (stops, type, direction, angle) (slice 15)
+- [x] Format Background: picture/texture fill (file, clipboard, texture, tiling offsets/scale, alignment) (slice 15: file + named textures; clipboard paste open)
+- [x] Format Background: pattern fill (pattern, foreground/background) (slice 15)
+- [x] Hide background graphics toggle (per slide) (slice 15: backgroundGraphic shapes)
 - [x] Apply background to all slides (slice 2, slide-smoke)
-- [ ] Reset slide background to theme
-- [ ] Design Ideas pane (AI layout suggestions, apply, dismiss, refresh)
-- [ ] Designer: title/section/closing slide suggestions, picture layout suggestions
-- [ ] Theme applied to selected slides vs all slides (right-click apply scope)
-- [ ] Multiple slide masters / themes in one presentation preserved
+- [x] Reset slide background to theme (slice 15)
+- [ ] Design Ideas pane (AI layout suggestions, apply, dismiss, refresh) (slice 15: rule-based suggestions with apply/dismiss/refresh; AI provider not faked)
+- [x] Designer: title/section/closing slide suggestions, picture layout suggestions (slice 15)
+- [x] Theme applied to selected slides vs all slides (right-click apply scope) (slice 15: scope picker, per-slide override)
+- [ ] Multiple slide masters / themes in one presentation preserved (slice 15: per-slide theme override preserved in model; PPTX export single theme, §12/§23)
 
 ## 6. Transitions
 

@@ -2209,7 +2209,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   down), compare tags from a release (previous release default);
   `githubWorkflowFile/SaveWorkflowFile/StarterWorkflows/ActionsUsage`
   auto-MCP, pure `src/lib/github-actions.ts`, 3 parity boxes flipped
-  (159 checked / 17 open), unit tests 8/8 + github-smoke.
+  (158 checked / 17 open), unit tests 8/8 + github-smoke.
 - 2026-12-27 code quality: `SettingsPanel.tsx` 996 → 807 — nav
   (`SettingsNav`), schema form (`SettingsForm`) and search/danger
   dialogs (`SettingsDialogs`) extracted verbatim to
@@ -4193,3 +4193,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   `insertMedia`/`mediaOp` auto-MCP; PPTX addMedia.
   9 parity boxes flipped (141 checked / 455 open).
   Unit slide-media 4/4, i18n-parity 3/3, slide-smoke ok.
+
+- 2026-12-27 Slide slice 15 Design: 12-theme gallery + custom themes,
+  .thmx/.potx browse (server unzip/theme-XML parse) + save, colour/font/
+  effect/background variants, 12 theme colours, slide-size presets +
+  custom/orientation/maximize-fit, Format Background solid/gradient/
+  picture/texture/pattern, hide background graphics, reset, theme scope
+  selected vs all, rule-based Design Ideas; `presentations.designCatalogue`/
+  `designOp`/`importTheme` auto-MCP. 17 parity boxes flipped
+  (158 checked / 438 open). Unit slide-design 7/7, i18n-parity 3/3.
