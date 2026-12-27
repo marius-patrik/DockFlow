@@ -45,6 +45,23 @@ Priority tracks, ahead of Active.
       hotspot-rank + flaky-quarantine + worktree-audit built
       merge-pending; `docs/plans/autonomy.md`)
 - [ ] **8** Integration verify 6 merged; slice 5 branch also unmerged
+      boundaries, nested per-area AGENTS.md, secret scan merged;
+      hotspot-rank + flaky-quarantine built merge-pending;
+      `docs/plans/autonomy.md`)
+      boundaries, nested AGENTS.md, secret scan merged; hotspot
+      rank + flaky quarantine + evidence bundle built
+      merge-pending; remaining Stryker/fast-check/type-aware lint
+      are Patrik dependency picks; `docs/plans/autonomy.md`)
+      merge-pending; failure-recovery built
+      (`agent/autonomy-failure-recovery`); `docs/plans/autonomy.md`)
+      boundaries, nested AGENTS.md, secret scan, worktree-audit
+      merged; hotspot-rank + flaky-quarantine + evidence-bundle +
+      autonomy-metrics built merge-pending; `docs/plans/autonomy.md`)
+      boundaries, nested AGENTS.md, secret scan, worktree-audit
+      merged; hotspot-rank + flaky-quarantine + evidence-bundle +
+      metrics + merge-forecast built merge-pending;
+      `docs/plans/autonomy.md`)
+- [ ] **8** Integration verify 5 (`agent/integration-verify-5`)
 - [ ] **9** Merge-backlog lander (49 branches landed 21:56;
       land the rest serially)
 - [ ] **10** Strict exact-optional slice 8 (slice 7 landed:
@@ -115,6 +132,7 @@ order.
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)
 - [ ] **17** 3D 32 (29 physics + 30 rigging + 31 animation merged; §14 grease pencil next)
 - [ ] **16** Vector 31 (28 merged, 29+30+31 built merge-pending: 458/256, §23 preferences + §24 accessibility + §25 i18n)
+- [ ] **16** Vector 33 (28 merged, 29+30+31+32+33 built merge-pending: 468/246, §23 preferences + §24 accessibility + §25 i18n + §26 formats + §27 core engine)
 - [ ] **17** 3D 29 (25–28 merged, geometry nodes + particles/world)
 - [ ] **18** CAD 26 (21–25 merged: 481/237)
 - [ ] **19** PCB 37 (36 merged: 400/131, design-rule settings)
@@ -149,6 +167,13 @@ merge.
       dependency picks), Renovate/CI activation on push;
       worktree/branch audit done merge-pending (174 safe-remove
       worktrees at first run — apply after merge)
+      dependency picks), Renovate/CI activation on first GitHub
+      push; flaky-quarantine gate built merge-pending
+      (`agent/autonomy-flaky-quarantine`)
+      worktree/branch audit merged (174 safe-remove worktrees at
+      first run — apply); autonomy metrics built merge-pending
+      merge-forecast done merge-pending (land cleanest first —
+      `bun scripts/merge-forecast.ts` before integrating)
 - [ ] **30** Strict-plus: exact-optional mass → adopt flag; then
       `noUncheckedIndexedAccess` baseline 13,286
 - [ ] **31** Sheet 112/742 — largest
@@ -165,7 +190,7 @@ merge.
 - [ ] **36** VS Code 186/467 merged (272/379 on stack) — long-tail
       keys, debug/testing/extensions, Light Modern + visual suite,
       Codicons/Seti decision
-- [ ] **37** Vector 458/256 — file formats, customisation,
+- [ ] **37** Vector 468/246 — verification, customisation,
       effects raster gallery, perspective draw/handles
 - [ ] **38** CAD 481/237 — sketch remainder, solid modelling;
       native-format decoders are licence decisions
@@ -287,3 +312,5 @@ Waiting on Patrik.
       (388/143)
 - [x] **87** Styling region-density + code-quality theme catalogue
       merged; pinned-shell fix merged
+- [x] **95** `docs/` renamed to `.agents/notes/`, root `docs` symlink
+      kept so existing `docs/…` references resolve (Patrik 22:54)
