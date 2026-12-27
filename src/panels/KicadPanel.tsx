@@ -25,6 +25,7 @@ import { LibrariesPanel } from '@/components/kicad/LibrariesPanel';
 import { OutputsPanel } from '@/components/kicad/OutputsPanel';
 import { PreferencesPanel } from '@/components/kicad/PreferencesPanel';
 import { ProjectPanel } from '@/components/kicad/ProjectPanel';
+import { SchematicCanvasSection } from '@/components/kicad/SchematicCanvasSection';
 import { SchematicChecksSection } from '@/components/kicad/SchematicChecksSection';
 import { SchematicDirectivesSection } from '@/components/kicad/SchematicDirectivesSection';
 import { SchematicEditSection } from '@/components/kicad/SchematicEditSection';
@@ -66,7 +67,6 @@ import {
   type PcbPreferences,
   searchPcbOmnibar,
   selectionAnnouncement,
-  snapValue,
   themeById,
 } from '@/lib/kicad/customisation';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
@@ -105,6 +105,16 @@ import {
   undoHistory,
   zoomPreset,
 } from '@/lib/kicad/schematic-editor';
+import {
+  coordinateReadout,
+  cursorGeometry,
+  pinchView,
+  rulerTicks,
+  snapSheetPoint,
+  visibleGrid,
+  wheelView,
+  zoomPercent,
+} from '@/lib/kicad/schematic-canvas';
 import { displayReference, placeSymbolUnit } from '@/lib/kicad/schematic-symbols';
 import {
   addWire,
@@ -310,6 +320,9 @@ export function KicadPanel() {
     | null
   >(null);
   const [view, setView] = useState({ x: 40, y: 40, scale: 4 });
+  const [relativeOrigin, setRelativeOrigin] = useState<[number, number]>([0, 0]);
+  const [spaceHeld, setSpaceHeld] = useState(false);
+  const [cursorActive, setCursorActive] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ uuid: string; dx: number; dy: number } | null>(null);
   const panRef = useRef<{ x: number; y: number; viewX: number; viewY: number } | null>(null);
@@ -340,23 +353,32 @@ export function KicadPanel() {
     }
   }, []);
   const grid = preferences.gridMm.schematic ?? DEFAULT_GRID;
-  const snap = useCallback(
-    (value: number) => snapValue(value, grid, preferences.snapToGrid),
-    [grid, preferences.snapToGrid],
-  );
   const nets = useMemo(() => compileNets(schematic), [schematic]);
   const erc = useMemo(() => runErcProject(hierarchyRoot).markers, [hierarchyRoot]);
   const selectedSymbol = schematic.symbols.find((symbol) => symbol.uuid === selected);
 
+  // Alt is the snap-override modifier (KiCad): placement, wire
+  // endpoints and dragging all route through here (slice 42).
   const toSheet = useCallback(
-    (event: { clientX: number; clientY: number; currentTarget: EventTarget }): [number, number] => {
+    (event: {
+      clientX: number;
+      clientY: number;
+      currentTarget: EventTarget;
+      altKey?: boolean;
+    }): [number, number] => {
       const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
-      return [
-        snap((event.clientX - rect.left - view.x) / view.scale),
-        snap((event.clientY - rect.top - view.y) / view.scale),
-      ];
+      const snapped = snapSheetPoint(
+        {
+          x: (event.clientX - rect.left - view.x) / view.scale,
+          y: (event.clientY - rect.top - view.y) / view.scale,
+        },
+        grid,
+        preferences.snapToGrid,
+        event.altKey ?? false,
+      );
+      return [snapped.x, snapped.y];
     },
-    [view, snap],
+    [view, grid, preferences.snapToGrid],
   );
 
   const placeSymbol = useCallback(
@@ -833,7 +855,15 @@ export function KicadPanel() {
             { id: 'kicad.erc', label: erc.length === 0 ? 'ERC clean' : `ERC ${erc.length}` },
             {
               id: 'kicad.cursor',
-              label: `${formatMeasurement(cursor[0], preferences.unit, i18n.language, preferences.decimals)}, ${formatMeasurement(cursor[1], preferences.unit, i18n.language, preferences.decimals)}`,
+              label: (() => {
+                const readout = coordinateReadout(
+                  { x: cursor[0], y: cursor[1] },
+                  { x: relativeOrigin[0], y: relativeOrigin[1] },
+                );
+                const fmt = (value: number) =>
+                  formatMeasurement(value, preferences.unit, i18n.language, preferences.decimals);
+                return `${t('pcbCanvas.absolute')} ${fmt(readout.absolute.x)}, ${fmt(readout.absolute.y)} · ${t('pcbCanvas.relative')} ${fmt(readout.relative.x)}, ${fmt(readout.relative.y)} · ${t('pcbCanvas.zoom', { percent: Math.round(zoomPercent(view)) })}`;
+              })(),
             },
           ],
         },
@@ -910,14 +940,43 @@ export function KicadPanel() {
     ctx.clearRect(0, 0, parent.clientWidth, parent.clientHeight);
     ctx.fillStyle = theme.background;
     ctx.fillRect(0, 0, parent.clientWidth, parent.clientHeight);
-    ctx.fillStyle = muted;
-    ctx.globalAlpha = 0.9;
-    for (let gx = 0; gx < 300; gx += grid * 2) {
-      for (let gy = 0; gy < 220; gy += grid * 2) {
-        ctx.fillRect(toScreenX(gx), toScreenY(gy), 1, 1);
+    // Grid (slice 42): viewport-clipped dots or lines at the
+    // configured spacing, major every 5th, show/hide + style prefs.
+    if (preferences.showGrid) {
+      const visible = visibleGrid(
+        view,
+        { width: parent.clientWidth, height: parent.clientHeight },
+        grid,
+      );
+      ctx.globalAlpha = 0.9;
+      if (preferences.gridStyle === 'lines') {
+        ctx.strokeStyle = muted;
+        ctx.lineWidth = 1;
+        for (const line of visible.xs) {
+          ctx.globalAlpha = line.major ? 0.55 : 0.25;
+          ctx.beginPath();
+          ctx.moveTo(toScreenX(line.at), 0);
+          ctx.lineTo(toScreenX(line.at), parent.clientHeight);
+          ctx.stroke();
+        }
+        for (const line of visible.ys) {
+          ctx.globalAlpha = line.major ? 0.55 : 0.25;
+          ctx.beginPath();
+          ctx.moveTo(0, toScreenY(line.at));
+          ctx.lineTo(parent.clientWidth, toScreenY(line.at));
+          ctx.stroke();
+        }
+      } else {
+        ctx.fillStyle = muted;
+        for (const xLine of visible.xs) {
+          for (const yLine of visible.ys) {
+            ctx.globalAlpha = xLine.major && yLine.major ? 0.95 : 0.6;
+            ctx.fillRect(toScreenX(xLine.at), toScreenY(yLine.at), 1, 1);
+          }
+        }
       }
+      ctx.globalAlpha = 1;
     }
-    ctx.globalAlpha = 1;
     for (const wire of schematic.wires) {
       const highlighted = hoverNet?.wireUuids.includes(wire.uuid);
       const isSelectedWire = selectedIds.includes(wire.uuid);
@@ -1092,6 +1151,74 @@ export function KicadPanel() {
       ctx.strokeRect(toScreenX(cursor[0]) - 10, toScreenY(cursor[1]) - 10, 20, 20);
       ctx.globalAlpha = 1;
     }
+    // Relative origin marker (slice 42).
+    if (relativeOrigin[0] !== 0 || relativeOrigin[1] !== 0) {
+      const ox = toScreenX(relativeOrigin[0]);
+      const oy = toScreenY(relativeOrigin[1]);
+      ctx.strokeStyle = theme.selection;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(ox, oy, 6, 0, Math.PI * 2);
+      ctx.moveTo(ox - 9, oy);
+      ctx.lineTo(ox + 9, oy);
+      ctx.moveTo(ox, oy - 9);
+      ctx.lineTo(ox, oy + 9);
+      ctx.stroke();
+    }
+    // Rulers (slice 42): top + left strips with nice-step ticks.
+    if (preferences.showRulers) {
+      const viewport = { width: parent.clientWidth, height: parent.clientHeight };
+      ctx.fillStyle = theme.background;
+      ctx.fillRect(0, 0, viewport.width, 18);
+      ctx.fillRect(0, 0, 18, viewport.height);
+      ctx.strokeStyle = muted;
+      ctx.fillStyle = theme.text;
+      ctx.lineWidth = 1;
+      ctx.font = '9px sans-serif';
+      for (const tick of rulerTicks(view, viewport, 'x')) {
+        ctx.beginPath();
+        ctx.moveTo(tick.px, tick.major ? 8 : 13);
+        ctx.lineTo(tick.px, 18);
+        ctx.stroke();
+        if (tick.major) ctx.fillText(tick.label, tick.px + 2, 9);
+      }
+      for (const tick of rulerTicks(view, viewport, 'y')) {
+        ctx.beginPath();
+        ctx.moveTo(tick.major ? 8 : 13, tick.px);
+        ctx.lineTo(18, tick.px);
+        ctx.stroke();
+        if (tick.major) {
+          ctx.save();
+          ctx.translate(9, tick.px - 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.fillText(tick.label, 0, 0);
+          ctx.restore();
+        }
+      }
+    }
+    // Drawn cursor per preference (slice 42).
+    if (cursorActive) {
+      const geometry = cursorGeometry(
+        preferences.cursor,
+        { x: cursor[0], y: cursor[1] },
+        view,
+        { width: parent.clientWidth, height: parent.clientHeight },
+      );
+      ctx.strokeStyle = theme.selection;
+      ctx.lineWidth = 1.2;
+      for (const segment of geometry.segments) {
+        ctx.beginPath();
+        ctx.moveTo(segment.x1, segment.y1);
+        ctx.lineTo(segment.x2, segment.y2);
+        ctx.stroke();
+      }
+      if (geometry.dotRadius > 0) {
+        ctx.fillStyle = theme.selection;
+        ctx.beginPath();
+        ctx.arc(toScreenX(cursor[0]), toScreenY(cursor[1]), geometry.dotRadius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
   }, [
     schematic,
     view,
@@ -1105,6 +1232,8 @@ export function KicadPanel() {
     preferences,
     grid,
     routeMode,
+    relativeOrigin,
+    cursorActive,
   ]);
 
   if (isPending) return <PanelEmpty icon={<CircuitBoard />} title="PCB" description="Loading…" />;
@@ -1313,6 +1442,15 @@ export function KicadPanel() {
               }}
               onFilterChange={setSelectionFilter}
             />
+            <SchematicCanvasSection
+              preferences={preferences}
+              onPreferencesChange={updatePreferences}
+              cursor={cursor}
+              relativeOrigin={relativeOrigin}
+              onSetOrigin={() => setRelativeOrigin(cursor)}
+              onResetOrigin={() => setRelativeOrigin([0, 0])}
+              view={view}
+            />
             <SchematicWiringSection
               schematic={schematic}
               tool={tool}
@@ -1405,15 +1543,27 @@ export function KicadPanel() {
               {...ctxAttrs('kicad-canvas', { label: 'Schematic canvas' })}
               className="h-full w-full touch-none focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
               style={{
-                cursor:
-                  preferences.cursor === 'arrow'
+                cursor: spaceHeld
+                  ? 'grab'
+                  : preferences.cursor === 'arrow'
                     ? 'default'
-                    : preferences.cursor === 'dot'
-                      ? 'cell'
-                      : 'crosshair',
+                    : 'none',
               }}
+              onPointerEnter={() => setCursorActive(true)}
+              onPointerLeave={() => setCursorActive(false)}
               onKeyDown={(event) => {
-                if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
+                if (event.key === ' ') {
+                  event.preventDefault();
+                  setSpaceHeld(true);
+                } else if (
+                  !event.metaKey &&
+                  !event.ctrlKey &&
+                  !event.altKey &&
+                  event.key.toLowerCase() === 'o'
+                ) {
+                  if (event.shiftKey) setRelativeOrigin([0, 0]);
+                  else setRelativeOrigin(cursor);
+                } else if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'z') {
                   event.preventDefault();
                   if (event.shiftKey) redoSchematic();
                   else undoSchematic();
@@ -1452,22 +1602,28 @@ export function KicadPanel() {
                   if (!event.shiftKey) setPlacing(null);
                 }
               }}
+              onKeyUp={(event) => {
+                if (event.key === ' ') setSpaceHeld(false);
+              }}
+              onBlur={() => setSpaceHeld(false)}
               onWheel={(event) => {
-                if (preferences.wheelAction === 'pan') {
-                  setView((current) => ({
-                    ...current,
-                    x: current.x - event.deltaX,
-                    y: current.y - event.deltaY,
-                  }));
-                } else {
-                  setView((current) => ({
-                    ...current,
-                    scale: Math.min(
-                      20,
-                      Math.max(1, current.scale * (event.deltaY < 0 ? 1.1 : 0.9)),
-                    ),
-                  }));
-                }
+                const rect = event.currentTarget.getBoundingClientRect();
+                setView((current) =>
+                  wheelView(
+                    current,
+                    {
+                      deltaX: event.deltaX,
+                      deltaY: event.deltaY,
+                      deltaMode: event.deltaMode,
+                      ctrlKey: event.ctrlKey,
+                      metaKey: event.metaKey,
+                      anchorPx: { x: event.clientX - rect.left, y: event.clientY - rect.top },
+                      viewport: { width: rect.width, height: rect.height },
+                    },
+                    preferences.wheelAction,
+                    event.shiftKey,
+                  ),
+                );
               }}
               onPointerMove={(event) => {
                 if (event.pointerType === 'touch' && !preferences.touchEnabled) return;
@@ -1477,23 +1633,33 @@ export function KicadPanel() {
                 if (pointersRef.current.size === 2 && pinchRef.current) {
                   const [a, b] = [...pointersRef.current.values()];
                   const distance = Math.hypot(a!.x - b!.x, a!.y - b!.y);
-                  if (preferences.pinchZoom && pinchRef.current.distance > 0) {
-                    const scale = Math.min(
-                      20,
-                      Math.max(1, pinchRef.current.scale * (distance / pinchRef.current.distance)),
-                    );
-                    setView((current) => ({ ...current, scale }));
-                  }
-                  if (preferences.twoFingerPan) {
-                    const midX = (a!.x + b!.x) / 2;
-                    const midY = (a!.y + b!.y) / 2;
-                    setView((current) => ({
-                      ...current,
-                      x: current.x + (midX - pinchRef.current!.x),
-                      y: current.y + (midY - pinchRef.current!.y),
-                    }));
-                    pinchRef.current = { ...pinchRef.current, x: midX, y: midY };
-                  }
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  const previousMid = {
+                    x: pinchRef.current.x - rect.left,
+                    y: pinchRef.current.y - rect.top,
+                  };
+                  const nextMid = {
+                    x: (a!.x + b!.x) / 2 - rect.left,
+                    y: (a!.y + b!.y) / 2 - rect.top,
+                  };
+                  const ratio =
+                    preferences.pinchZoom && pinchRef.current.distance > 0
+                      ? distance / pinchRef.current.distance
+                      : 1;
+                  setView((current) =>
+                    pinchView(
+                      current,
+                      previousMid,
+                      preferences.twoFingerPan ? nextMid : previousMid,
+                      ratio,
+                    ),
+                  );
+                  pinchRef.current = {
+                    distance,
+                    scale: view.scale,
+                    x: (a!.x + b!.x) / 2,
+                    y: (a!.y + b!.y) / 2,
+                  };
                   return;
                 }
                 const point = toSheet(event);
@@ -1548,7 +1714,8 @@ export function KicadPanel() {
                   return;
                 }
                 const point = toSheet(event);
-                if (event.button === 1 || event.altKey) {
+                if (event.button === 1 || spaceHeld) {
+                  event.preventDefault();
                   panRef.current = {
                     x: event.clientX,
                     y: event.clientY,
@@ -1730,6 +1897,20 @@ export function KicadPanel() {
                 </Button>
               </form>
             )}
+            <div
+              className="pointer-events-none absolute bottom-2 left-2 rounded-md border bg-popover/90 px-2 py-1 font-mono text-xs"
+              role="status"
+            >
+              {(() => {
+                const readout = coordinateReadout(
+                  { x: cursor[0], y: cursor[1] },
+                  { x: relativeOrigin[0], y: relativeOrigin[1] },
+                );
+                const fmt = (value: number) =>
+                  formatMeasurement(value, preferences.unit, i18n.language, preferences.decimals);
+                return `${t('pcbCanvas.absolute')} ${fmt(readout.absolute.x)}, ${fmt(readout.absolute.y)} · ${t('pcbCanvas.relative')} ${fmt(readout.relative.x)}, ${fmt(readout.relative.y)} · ${t('pcbCanvas.zoom', { percent: Math.round(zoomPercent(view)) })}`;
+              })()}
+            </div>
             <div className="absolute right-2 bottom-2 flex gap-1">
               <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
                 Import
