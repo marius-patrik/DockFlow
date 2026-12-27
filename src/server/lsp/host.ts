@@ -1,6 +1,6 @@
 import { activeRepoRoot } from '../active-repo';
+import { type InstallResult, installLanguageServer } from './install-server';
 import { languageIdForPath } from './language-id-for-path';
-import { installLanguageServer, type InstallResult } from './install-server';
 import {
   LANGUAGE_SERVERS,
   type LanguageServerDefinition,
@@ -109,6 +109,13 @@ export async function restartLanguageServer(userId: string, serverId: string): P
   sessions.delete(session.key);
   const { session: fresh } = await sessionById(userId, serverId);
   await fresh.ensureStarted();
+}
+
+/** Stop a running server; next matching file/agent call restarts it. */
+export async function stopLanguageServer(userId: string, serverId: string): Promise<void> {
+  const { session } = await sessionById(userId, serverId);
+  await session.stop();
+  sessions.delete(session.key);
 }
 
 /** Explicit managed install for a registry server (slice 3). */
