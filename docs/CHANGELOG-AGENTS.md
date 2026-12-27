@@ -2560,3 +2560,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   editor, history/revision view; wiki URLs route in-app).
   Unit tests 8/8 new, github-smoke 48/48, git transport
   commands validated against a local bare wiki repo.
+
+- 2026-12-27: UX phase 28 send-key setting (docs/plans/ux-phase28.md):
+  `chat.sendKey` (enter | mod-enter, default stock) in Settings → Chat,
+  pure `src/lib/send-key/` decision engine (IME composition, Alt+Enter
+  and Shift+Enter never send), capture-phase gate in the one
+  `ChatComposer` wrapper so Chat/ACP/Percy inherit it and vendor
+  PromptComposer is untouched; personal preference, not theme-managed.
+  Unit tests 7/7 + settings-defaults drift gate.

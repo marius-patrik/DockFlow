@@ -637,8 +637,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   visibility, error retry preserving the prompt.
 - [ ] **P0** Composer: attachments with previews/limits, @-context chips,
   draft persistence per conversation, send-key setting. (Draft
-  persistence done phase 27 — see §12; attachments/chips are not
-  persisted, send-key setting remains.)
+  persistence done phase 27 — see §12; send-key setting done
+  phase 28, docs/plans/ux-phase28.md: `chat.sendKey` Enter vs
+  Cmd/Ctrl+Enter in Settings → Chat, pure `src/lib/send-key/`
+  decision engine gating all three composers, IME/Alt/Shift
+  never send, not theme-managed — unit tests 7/7.
+  Attachments/chips are not persisted.)
 - [ ] **P1** Conversation search/rename/archive/export; message actions
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
 - [ ] **P1** Agent permission requests: exact action, scope, remember
