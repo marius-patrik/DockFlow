@@ -41,6 +41,8 @@ export interface BlenderMesh {
     mask: number[];
     faceSets: number[];
     colors: Vec3[];
+    /** Hidden faces (slice 16 hide operators); viewport skips them. */
+    hiddenFaces?: boolean[];
     /** Multiresolution stack (slice 15): every subdivision level's
      * geometry + sculpt arrays; the mesh itself mirrors the sculpt
      * level. sculpt-multires.ts owns the operators. */
