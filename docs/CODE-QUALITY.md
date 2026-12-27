@@ -164,6 +164,15 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   script); original path is a migration barrel re-exporting the same
   public API, importers untouched. Behaviour identical (mechanical
   extraction; new barrel unit tests 5/5, keychain-bridge-smoke ok).
+- [x] `src/server/context-bus.ts` (351 → 11) split one function per
+  file into `src/server/context-bus/` (input schemas, language
+  detection renamed `languageForContextFile`, prepare/owned-
+  conversation/append-message helpers renamed descriptively, and
+  the prepare/capture/mentions/send procedures in original order
+  composed by `context-router.ts`); original path is a migration
+  barrel re-exporting the same public API, importers untouched,
+  procedure names/order identical (4). Behaviour identical
+  (mechanical extraction; new helper unit tests 3/3).
 
 ## Worst offenders (multi-function / oversized)
 
@@ -197,7 +206,7 @@ consider raising to error.
    `keychain-otp/`, `keychain-passkey/` done; `document-pdf.ts` no longer exists) —
    mechanical, low risk.
 2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`,
-   `database.ts`, `tiptap-typst.ts` done; next
+   `database.ts`, `tiptap-typst.ts`, `context-bus.ts` done; next
    `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
    branches, split once those land) — server-processing rule makes
    these grow.

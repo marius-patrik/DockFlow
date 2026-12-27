@@ -3485,3 +3485,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   category name. Smoke slice-30 wiring check added; unit
   github-i18n + i18n-parity. Remaining deep surfaces annotated in
   parity; box stays open. Parity 170/176, 6 open.
+- 2026-12-27: code-quality split `src/server/context-bus.ts`
+  (351 → 11) one function per file into `src/server/context-bus/`
+  (input schemas, `languageForContextFile`, prepare/owned-
+  conversation/append-message helpers, prepare/capture/mentions/
+  send procedures in original order composed by
+  `context-router.ts`); original path is a migration barrel,
+  importers untouched, procedure names/order identical (4).
+  Behaviour identical (mechanical extraction; new helper unit
+  tests 3/3, Biome clean apart from the pre-existing capture
+  complexity warning).
