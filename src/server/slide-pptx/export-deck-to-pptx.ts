@@ -119,9 +119,9 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
           {
             ...base,
             points: [
-            ...shape.inkPoints.map((pt) => ({ x: pt.x - shape.x, y: pt.y - shape.y })),
-            ...(shape.inkClosed ? [{ close: true }] : []),
-          ],
+              ...shape.inkPoints.map((pt) => ({ x: pt.x - shape.x, y: pt.y - shape.y })),
+              ...(shape.inkClosed ? [{ close: true }] : []),
+            ],
             fill: { type: 'none' },
             line: {
               color: hexColor(shape.lineColor === 'transparent' ? shape.color : shape.lineColor),

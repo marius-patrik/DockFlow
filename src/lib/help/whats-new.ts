@@ -730,4 +730,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
     surface: 'Slide panel',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Draw: pen/highlighter/pencil ink with pressure, erasers, lasso, ruler, Ink to Shape, Ink Replay',
+    surface: 'Slide panel',
+  },
 ];

@@ -4149,3 +4149,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   `presentations.insertCatalogue`/`insertTable`/`insertPicture`/
   `photoAlbum`/`onlinePictures` auto-MCP. 11 parity boxes flipped
   (97 checked / 499 open). Unit slide-insert 9/9, slide-smoke ok.
+
+- 2026-12-27: Slide slice 11 Draw (§4): ink shape kind + points
+  (pressure/tilt/time), pure `src/lib/slide-ink.ts` (simplify, stroke/
+  point erase, lasso, recognise line/rect/ellipse/triangle, replay,
+  ruler snap), canvas draw overlay + Draw inspector section, PPTX
+  custGeom export/import round-trip; verified `scripts/slide-smoke.ts`.
+  12 parity boxes flipped (110 checked / 487 open).

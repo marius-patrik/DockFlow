@@ -241,22 +241,22 @@
 
 ## 4. Draw
 
-- [ ] Drawing tools: pen (colour, thickness), highlighter, pencil
-- [ ] Eraser: stroke eraser, point eraser, erase all ink on slide
-- [ ] Lasso select ink strokes; move/resize/delete ink
-- [ ] Ruler tool (on-canvas, rotate, draw straight lines against edge, degrees)
-- [ ] Ink to Shape (recognise freeform → geometric shape)
+- [x] Drawing tools: pen (colour, thickness), highlighter, pencil (slice 11, slide-smoke)
+- [x] Eraser: stroke eraser, point eraser, erase all ink on slide (slice 11, slide-smoke)
+- [x] Lasso select ink strokes; move/resize/delete ink (slice 11, slide-smoke)
+- [x] Ruler tool (on-canvas, rotate, draw straight lines against edge, degrees) (slice 11, slide-smoke)
+- [x] Ink to Shape (recognise freeform → geometric shape) (slice 11, slide-smoke)
 - [ ] Ink to Text (handwriting recognition)
 - [ ] Ink to Math (handwritten equation → typeset equation)
-- [ ] Ink Replay (replay strokes, pause/speed)
-- [ ] Draw with touch / stylus / mouse toggle; pressure sensitivity, tilt
-- [ ] Ink colour picker, thickness presets, custom pen sets, add/remove pen
-- [ ] Convert ink to freeform shape objects for formatting
+- [x] Ink Replay (replay strokes, pause/speed) (slice 11, slide-smoke)
+- [x] Draw with touch / stylus / mouse toggle; pressure sensitivity, tilt (slice 11, slide-smoke)
+- [x] Ink colour picker, thickness presets, custom pen sets, add/remove pen (slice 11, slide-smoke)
+- [x] Convert ink to freeform shape objects for formatting (slice 11, slide-smoke)
 - [ ] Ink annotations during slideshow saved/kept/discarded prompt
-- [ ] Ink formatting: colour, width, transparency, line style after drawing
-- [ ] Freeform shape drawing (polygon / scribble / curve) — also Insert > Shapes
+- [x] Ink formatting: colour, width, transparency, line style after drawing (slice 11, slide-smoke)
+- [x] Freeform shape drawing (polygon / scribble / curve) — also Insert > Shapes (slice 11, slide-smoke)
 - [ ] Edit points of freeform / shape (add/delete point, smooth/corner, Bezier handles)
-- [ ] Touch mode toggle (larger ribbon spacing)
+- [x] Touch mode toggle (larger ribbon spacing) (slice 11, slide-smoke)
 
 ## 5. Design
 

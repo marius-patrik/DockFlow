@@ -243,7 +243,10 @@ export function recogniseInk(points: InkPoint[]): RecognisedShape | null {
   // Drop the near-duplicate closing point, then count corners wrapping.
   if (
     coarse.length > 2 &&
-    Math.hypot(coarse[coarse.length - 1].x - coarse[0].x, coarse[coarse.length - 1].y - coarse[0].y) <
+    Math.hypot(
+      coarse[coarse.length - 1].x - coarse[0].x,
+      coarse[coarse.length - 1].y - coarse[0].y,
+    ) <
       diag * 0.1
   )
     coarse = coarse.slice(0, -1);

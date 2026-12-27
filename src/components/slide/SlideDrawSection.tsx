@@ -76,7 +76,7 @@ export function SlideDrawSection(props: {
     };
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // biome-ignore lint/correctness/useExhaustiveDependencies: replay loop reads latest draw via closure restart
   }, [playing, speed, duration]);
 
   const setPen = (pen: PenPreset) => props.onDraw({ ...draw, pen, tool: pen.tool });
@@ -110,7 +110,7 @@ export function SlideDrawSection(props: {
       {draw.tool && <p className="text-xs text-muted-foreground">Draw on the slide canvas.</p>}
       {draw.rulerReadout && <p className="text-xs">{draw.rulerReadout}</p>}
 
-      <div className="flex flex-wrap gap-1" aria-label="Pen sets">
+      <div className="flex flex-wrap gap-1" role="group" aria-label="Pen sets">
         {[...PEN_PRESETS, ...draw.customPens].map((pen) => (
           <button
             key={pen.id}
