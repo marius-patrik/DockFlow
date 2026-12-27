@@ -184,8 +184,7 @@ export function maskStats(mask: Mask): MaskStats {
     coverage: mask.data.length ? total / mask.data.length : 0,
     selectedPixels: selected,
     partialPixels: partial,
-    bounds:
-      maxX < 0 ? null : { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 },
+    bounds: maxX < 0 ? null : { x: minX, y: minY, width: maxX - minX + 1, height: maxY - minY + 1 },
     centroid: total > 0 ? { x: cx / total, y: cy / total } : null,
     histogram,
   };

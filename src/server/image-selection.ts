@@ -198,7 +198,8 @@ export function selectionProbe(id: string) {
         clusterRadius: 30,
       });
       const skin = colourRangeMask(rgba, 40, 40, SKIN_TONE_SAMPLES, { fuzziness: 10 });
-      pass = mask.data[20 * 40 + 20]! > 0.9 && mask.data[0]! < 0.1 && maskStats(skin).coverage < 0.05;
+      pass =
+        mask.data[20 * 40 + 20]! > 0.9 && mask.data[0]! < 0.1 && maskStats(skin).coverage < 0.05;
       evidence = `centre ${mask.data[20 * 40 + 20]!.toFixed(2)}, corner ${mask.data[0]!.toFixed(2)}, skin coverage ${maskStats(skin).coverage.toFixed(3)}`;
       break;
     }
@@ -215,7 +216,9 @@ export function selectionProbe(id: string) {
       const screened = calculateChannels(half, half, { mode: 'screen' });
       const added = calculateChannels(half, half, { mode: 'add', scale: 2, offset: 0 });
       pass =
-        near(multiplied.data[0]!, 0.25) && near(screened.data[0]!, 0.75) && near(added.data[0]!, 0.5);
+        near(multiplied.data[0]!, 0.25) &&
+        near(screened.data[0]!, 0.75) &&
+        near(added.data[0]!, 0.5);
       evidence = `0.5 multiply ${multiplied.data[0]!.toFixed(2)}, screen ${screened.data[0]!.toFixed(2)}, add/2 ${added.data[0]!.toFixed(2)}`;
       break;
     }
@@ -223,7 +226,8 @@ export function selectionProbe(id: string) {
       const bytes = maskToBytes(a);
       const restored = maskFromBytes(20, 20, bytes);
       const stats = maskStats(restored);
-      pass = stats.selectedPixels === 100 && stats.bounds?.width === 10 && near(stats.centroid!.x, 6.5);
+      pass =
+        stats.selectedPixels === 100 && stats.bounds?.width === 10 && near(stats.centroid!.x, 6.5);
       evidence = `round-trip ${stats.selectedPixels}px, bounds ${stats.bounds?.width}x${stats.bounds?.height}, centroid ${stats.centroid?.x.toFixed(1)},${stats.centroid?.y.toFixed(1)}`;
       break;
     }
@@ -242,8 +246,7 @@ export function selectionProbe(id: string) {
         opacity: 0.5,
         indicate: 'masked-areas',
       });
-      pass =
-        near(density.data[0]!, 0.5) && density.data[5 * 20 + 5] === 1 && overlay[1] === 128;
+      pass = near(density.data[0]!, 0.5) && density.data[5 * 20 + 5] === 1 && overlay[1] === 128;
       evidence = `density 50% outside ${density.data[0]!.toFixed(2)}, quick-mask green channel outside ${overlay[1]} (expect 128)`;
       break;
     }

@@ -6684,12 +6684,10 @@ export const imageRouter = t.router({
         throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
       }
     }),
-  selectionReport: protectedProcedure
-    .input(idInput)
-    .query(async ({ ctx, input }) => {
-      const doc = await load(ctx.session.user.id, input.id);
-      return { ...selectionReport(doc), ranges: await rangeReport(doc) };
-    }),
+  selectionReport: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    return { ...selectionReport(doc), ranges: await rangeReport(doc) };
+  }),
   refineSelection: protectedProcedure
     .input(
       idInput.extend({

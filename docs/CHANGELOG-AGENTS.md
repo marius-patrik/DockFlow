@@ -5055,3 +5055,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   sidebar section EN/CS/SK, xlsx style round-trip incl. borders and
   flat ht/vt/tb alignment (fixes nested-al shape Univer never read).
   39 parity boxes flipped (112 checked / 742 open).
+- 2026-12-27: Image slice 30 selection & masking verification §45
+  (docs/plans/image-selection-masking.md): pure engine
+  src/lib/image-selection/ (12-case catalogue, selection algebra,
+  feather/expand/contract/smooth, refine edge + decontaminate,
+  colour/focus range, channel calculations, alpha channels,
+  marching-ants contour, mask density + quick mask), server
+  src/server/image-selection.ts (live selection report, refine over
+  actual selection with preview, probes 12/12), 5 image.* auto-MCP
+  (368 image tools), Selection & masking panel section; unit tests
+  7/7 new. Compound boxes stay unchecked (0/652 by convention).

@@ -3,13 +3,7 @@
  * decontaminate colours, colour range, focus area, marching ants.
  * Pure functions over alpha masks + RGBA buffers.
  */
-import {
-  clamp01,
-  expandContractMask,
-  featherMask,
-  type Mask,
-  makeMask,
-} from './mask-maths';
+import { clamp01, expandContractMask, featherMask, type Mask, makeMask } from './mask-maths';
 
 export interface RefineOptions {
   radius: number;

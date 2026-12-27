@@ -63,8 +63,7 @@ describe('image selection & masking (§45)', () => {
     const refined = refineEdge(soft, { radius: 4, smartRadius: true, contrast: 0.5 });
     expect(maskStats(refined).partialPixels).toBeLessThan(maskStats(soft).partialPixels);
     expect(
-      maskStats(refineEdge(rect(20, 20, 5, 5, 10, 10), { radius: 0, shiftEdge: 2 }))
-        .selectedPixels,
+      maskStats(refineEdge(rect(20, 20, 5, 5, 10, 10), { radius: 0, shiftEdge: 2 })).selectedPixels,
     ).toBe(196);
     const fixed = decontaminateColours(new Uint8Array([150, 100, 100, 255]), makeMask(1, 1, 0.5), {
       r: 200,
