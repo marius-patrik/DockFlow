@@ -4073,3 +4073,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   9/9, kicad-smoke all ok. 11 parity boxes flipped
   (354 checked / 177 open).
 - 2026-12-27: UX phase 46 form-error adoption wave 4 (docs/plans/ux-phase46.md): Keychain OTP paste-URI, Document create-style and Document new comment gain visible labels, required markers, inline + summary errors and focus-to-first-error; submit no longer silently disabled/no-op. New EN/CS/SK keys `keychain.otp.invalidUri`, `document.createStyleNoSelection`. Unit tests form-adoption/form-errors/i18n-parity 16/16.
+
+- 2026-12-27: Sheet parity slice 4 (docs/plans/sheet-rules-ui.md): Name Manager + conditional formatting + data validation panel UI wiring slice-3 model/server evaluation; A1 range + rule-edit helpers, EN/CS/SK sheet.rules.* (38 keys). Parity 19 -> 23 checked / 831 open.

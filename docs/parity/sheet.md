@@ -484,14 +484,14 @@
 
 ### Defined Names
 
-- [ ] Name Manager dialog (list, filter scope, edit, delete, refers-to editing)
-- [ ] Define Name dialog (name, scope workbook/sheet, comment, refers to)
-- [ ] Create names from selection (top row, left column, bottom row, right column)
+- [x] Name Manager dialog (list, filter scope, edit, delete, refers-to editing) (slice 4: sidebar Name Manager)
+- [x] Define Name dialog (name, scope workbook/sheet, comment, refers to) (slice 4)
+- [ ] Create names from selection (top row, left column, bottom row, right column) (slice 4: top row done)
 - [ ] Use in Formula menu (paste name into formula)
-- [x] Name rules validation (characters, length 255, not cell-reference-like) (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Sheet-scoped vs workbook-scoped name resolution/shadowing (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Names for constants, formulas, ranges, tables, print areas/titles (built-in names) (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Hidden names, name comments (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] Name rules validation (characters, length 255, not cell-reference-like) (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Sheet-scoped vs workbook-scoped name resolution/shadowing (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Names for constants, formulas, ranges, tables, print areas/titles (built-in names) (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Hidden names, name comments (slice 3: model + server evaluation + xlsx; panel UI slice 4)
 - [ ] Named ranges navigate via Name Box / Go To
 - [ ] Name errors (#NAME?) and repair when sheet/range deleted
 - [ ] Names survive copy/move sheet, workbook copy
@@ -783,17 +783,17 @@
 
 ## Conditional Formatting
 
-- [x] Highlight Cells Rules: greater/less/between/equal, text contains, date occurring, duplicate/unique values (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Top/Bottom Rules: top/bottom 10 items, top/bottom 10%, above/below average (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] Highlight Cells Rules: greater/less/between/equal, text contains, date occurring, duplicate/unique values (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Top/Bottom Rules: top/bottom 10 items, top/bottom 10%, above/below average (slice 3: model + server evaluation + xlsx; panel UI slice 4)
 - [ ] Data Bars (gradient/solid, min/max types: number/percent/formula/percentile/automatic, negative bar color/axis position, border)
 - [ ] Color Scales (2-color, 3-color, min/mid/max types and values)
 - [ ] Icon Sets (directional, shapes, indicators, ratings; icon thresholds value/percent/percentile/formula, reverse order, show icon only)
 - [ ] Custom icon sets (per-threshold icon choice)
-- [ ] New Rule dialog: format all cells by value, only cells that contain, top/bottom ranked, above/below average, unique/duplicate, formula-based
-- [x] Formula-based rules with relative/absolute references (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] New Rule dialog: format all cells by value, only cells that contain, top/bottom ranked, above/below average, unique/duplicate, formula-based (slice 4: sidebar New Rule form)
+- [x] Formula-based rules with relative/absolute references (slice 3: model + server evaluation + xlsx; panel UI slice 4)
 - [ ] Rule formats: number format, font, border, fill
-- [x] Manage Rules dialog (scope this worksheet/other sheets/table/pivot, edit/delete, priority order, stop if true) (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [ ] Clear rules (from selection, entire sheet, table, pivot)
+- [x] Manage Rules dialog (scope this worksheet/other sheets/table/pivot, edit/delete, priority order, stop if true) (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [ ] Clear rules (from selection, entire sheet, table, pivot) (slice 4: entire sheet done)
 - [ ] Rules applied to tables/pivots with correct scoping
 - [ ] Conditional format evaluation order and precedence vs manual formatting
 - [ ] CF with text, dates, errors, blanks handling matching Excel
@@ -802,15 +802,15 @@
 
 ## Data Validation
 
-- [x] Validation criteria: any value, whole number, decimal, list, date, time, text length, custom formula (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Operators: between/not between, equal/not equal, greater/less (or equal) (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [ ] List source: typed list, range, table column, named range; in-cell dropdown toggle
-- [x] Ignore blank option (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Input message (title, message, show when cell selected) (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Error alert styles: stop, warning, information (title, message, icons) (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [ ] Circle invalid data / clear validation circles
+- [x] Validation criteria: any value, whole number, decimal, list, date, time, text length, custom formula (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Operators: between/not between, equal/not equal, greater/less (or equal) (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] List source: typed list, range, table column, named range; in-cell dropdown toggle (slice 4: typed/range/named via formula field)
+- [x] Ignore blank option (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Input message (title, message, show when cell selected) (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Error alert styles: stop, warning, information (title, message, icons) (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [ ] Circle invalid data / clear validation circles (slice 4: server readout list; grid circles pending)
 - [ ] Copy validation via paste special
-- [x] Validation applied to ranges, whole rows/columns (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] Validation applied to ranges, whole rows/columns (slice 3: model + server evaluation + xlsx; panel UI slice 4)
 - [ ] Dropdown search/autocomplete behaviour
 - [ ] Validation with dynamic array spill list source
 - [ ] Invalid existing data handling on rule change
