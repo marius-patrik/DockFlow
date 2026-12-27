@@ -2,12 +2,14 @@ import { Columns2, PictureInPicture2, Rows2 } from 'lucide-react';
 import { Maximize2, X } from '@/components/AnimatedIcon';
 import { bindingLabel } from '@/lib/keybindings';
 import {
+  clearWindowRule,
   closePanelById,
   getWindowsMeta,
   maximizePanelById,
   minimizePanelById,
   movePanelToWorkspace,
   pictureInPicturePanelById,
+  setWindowRule,
   snapPanelById,
   toggleAlwaysOnTopById,
   toggleFloatPanelById,
@@ -90,6 +92,21 @@ export function buildWindowActions(
         label: `Move window to workspace ${slot.name}`,
         onSelect: () => targetPanelId && movePanelToWorkspace(targetPanelId, slot.id),
       })),
+    {
+      id: 'window.rule-float',
+      label: 'Always open floating (window rule)',
+      onSelect: () => targetPanelId && setWindowRule({ match: targetPanelId, mode: 'floating' }),
+    },
+    {
+      id: 'window.rule-tile',
+      label: 'Always open tiled (window rule)',
+      onSelect: () => targetPanelId && setWindowRule({ match: targetPanelId, mode: 'tiled' }),
+    },
+    {
+      id: 'window.rule-clear',
+      label: 'Clear window rule',
+      onSelect: () => targetPanelId && clearWindowRule(targetPanelId),
+    },
     {
       id: 'window.close',
       label: 'Close panel',

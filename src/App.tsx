@@ -69,15 +69,18 @@ import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-con
 import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
   applyEditorGroupLayout,
   applyTilingLayout,
+  clearWindowRule,
   createWorkspace,
   cycleTilingLayout,
   equalizeSplits,
   focusWindowDirection,
   getWindowsMeta,
   minimizePanelById,
+  moveActiveWindow,
   movePanelToWorkspace,
   pictureInPicturePanelById,
   resizeActiveWindow,
+  setWindowRule,
   snapActivePanel,
   switchWorkspaceByIndex,
   swapWindowDirection,
@@ -758,6 +761,36 @@ function DockflowShell() {
         },
       }),
       registerCommand({
+        id: 'window.rule-float-active',
+        label: 'Window rule: always open this panel floating',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) setWindowRule({ match: id, mode: 'floating' });
+        },
+      }),
+      registerCommand({
+        id: 'window.rule-tile-active',
+        label: 'Window rule: always open this panel tiled',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) setWindowRule({ match: id, mode: 'tiled' });
+        },
+      }),
+      registerCommand({
+        id: 'window.rule-clear-active',
+        label: 'Window rule: clear rule for this panel',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) clearWindowRule(id);
+        },
+      }),
+      registerCommand({
         id: 'window.overview',
         label: 'Window overview',
         category: 'Window',
@@ -792,6 +825,13 @@ function DockflowShell() {
           category: 'Window',
           defaultBinding: binding.replace('mod+alt+', 'mod+alt+ctrl+'),
           handler: () => resizeActiveWindow(direction),
+        }),
+        registerCommand({
+          id: `window.move-${direction}`,
+          label: `Move floating window ${direction}`,
+          category: 'Window',
+          defaultBinding: '',
+          handler: () => moveActiveWindow(direction),
         }),
       ]),
       ...(

@@ -225,6 +225,7 @@ export const resources = {
         newWorkspace: 'New workspace',
         deleteWorkspace: 'Delete workspace {{name}}',
         noWindows: 'No windows open',
+        tilingLayout: 'Tiling: {{layout}}',
         alwaysOnTop: 'Always on top',
         mode: { tiled: 'Tiled', floating: 'Floating', edge: 'Edge area', minimized: 'Minimized' },
       },

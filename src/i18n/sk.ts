@@ -241,6 +241,7 @@ export default {
     newWorkspace: 'Nová pracovná plocha',
     deleteWorkspace: 'Zmazať pracovnú plochu {{name}}',
     noWindows: 'Žiadne otvorené okná',
+    tilingLayout: 'Dlaždicové: {{layout}}',
     alwaysOnTop: 'Vždy navrchu',
     mode: {
       tiled: 'Dlaždicové',
