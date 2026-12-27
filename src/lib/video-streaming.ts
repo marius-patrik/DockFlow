@@ -236,13 +236,6 @@ export interface QualityOverride {
   exactUri: string | null;
 }
 
-export const DEFAULT_QUALITY_OVERRIDE: QualityOverride = {
-  mode: 'auto',
-  maxHeight: null,
-  maxBandwidth: null,
-  exactUri: null,
-};
-
 /**
  * Manual quality override over a probed HLS ladder: exact pins one
  * variant playlist; cap picks the best variant within the caps (and

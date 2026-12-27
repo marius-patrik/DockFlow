@@ -45,14 +45,6 @@ export interface ZoneClipper extends ClipperLike {
   };
 }
 
-export const DEFAULT_KEEPOUT: ZoneKeepout = {
-  tracks: false,
-  vias: false,
-  pads: false,
-  copperPour: false,
-  footprints: false,
-};
-
 export function zoneLayers(zone: Zone): string[] {
   return zone.layers?.length ? [...zone.layers] : [zone.layer];
 }
