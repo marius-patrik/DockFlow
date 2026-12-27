@@ -7,7 +7,7 @@ import net from 'node:net';
  *
  * Policy:
  * - http(s) only; cloud-metadata hostnames/IPs always blocked.
- * - `allowLocalNetwork: false` (browser default): any private, loopback,
+ * - `allowLocalNetwork: false` (browser default) — private, loopback,
  *   link-local, CGNAT, documentation, multicast or unspecified address
  *   is blocked, whether given as a literal or resolved via DNS.
  * - `allowLocalNetwork: true` (browser opt-in / PDF proxy, where LAN and
