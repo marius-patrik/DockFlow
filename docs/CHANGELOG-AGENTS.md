@@ -2118,3 +2118,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   procedure groups + one-function-per-file helpers in
   `src/server/music/`, router composition only in `music.ts`;
   behaviour identical (109 procedures, same names/order).
+- 2026-12-27: PCB slice 19 customisation/keyboard/accessibility/
+  i18n §13: 60-command catalogue in the global keybinding registry
+  with a general `when`-gate (same binding per sub-editor),
+  Dockflow + KiCad-default presets (A/W/L/X/V/B/F8), per-editor
+  conflict detection, rebindable in Settings; schematic/board
+  themes incl. high-contrast + Okabe-Ito colour-blind-safe with
+  WCAG contrast reports; per-editor grid/snap/cursor/selection/
+  font preferences, wheel/pinch/two-finger/touch gestures,
+  reduced-motion + announcement toggles per account; context-menu
+  targets, omnibar (symbols/footprints/nets/sheets/commands),
+  locale mm/mil/inch formatting, EN/CS/SK Preferences surface +
+  screen-reader announcements, keyboard Tab-cycle/nudge/place;
+  Preferences tab; 222 kicad MCP tools, 15 parity boxes flipped
+  (195 checked / 336 open), unit tests 9/9 + when-gate test +
+  i18n parity 1091 keys/locale + kicad-smoke all ok. Keyboard
+  routing and full older-sub-editor i18n remain.

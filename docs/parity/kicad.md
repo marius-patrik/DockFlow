@@ -626,25 +626,25 @@
 
 ## 13. Customisation, Keyboard, Accessibility, i18n
 
-- [ ] Keybinding registry entries for every editor command
-- [ ] Rebindable hotkeys per editor with conflict detection
-- [ ] KiCad-default hotkey preset (A, W, L, X, V, B, F8, …)
-- [ ] Toolbar contributions via Dockflow titlebar (global toolbar)
-- [ ] Context-menu contributions per target type (symbol, pad, track, …)
-- [ ] Omnibar contributions: symbols, footprints, nets, sheets, commands
-- [ ] Colour themes for schematic and board, theme editor integration
-- [ ] Font settings: schematic/board text font, UI font scaling
-- [ ] Cursor, grid, snap, and selection preferences per editor
-- [ ] Mouse/touchpad/trackpad gesture settings, touch support
-- [ ] High-contrast themes and colour-blind-safe layer palettes
-- [ ] Keyboard-only operation of placement, routing, and dialogs
-- [ ] Screen-reader announcements: selection, net, ERC/DRC markers
-- [ ] Focus ring and reduced-motion compliance (Dockflow contract)
-- [ ] i18n: full EN strings for every panel, dialog, and message
-- [ ] i18n: full CS translation, reviewed terminology
-- [ ] i18n: full SK translation, reviewed terminology
-- [ ] Locale number/unit formatting follows account language
-- [ ] Help: in-app command search, hotkey reference, manual links
+- [x] Keybinding registry entries for every editor command
+- [x] Rebindable hotkeys per editor with conflict detection
+- [x] KiCad-default hotkey preset (A, W, L, X, V, B, F8, …)
+- [x] Toolbar contributions via Dockflow titlebar (global toolbar)
+- [x] Context-menu contributions per target type (symbol, pad, track, …)
+- [x] Omnibar contributions: symbols, footprints, nets, sheets, commands
+- [x] Colour themes for schematic and board, theme editor integration
+- [x] Font settings: schematic/board text font, UI font scaling
+- [x] Cursor, grid, snap, and selection preferences per editor
+- [x] Mouse/touchpad/trackpad gesture settings, touch support
+- [x] High-contrast themes and colour-blind-safe layer palettes
+- [ ] Keyboard-only operation of placement, routing, and dialogs — partial (slice 19: Tab cycles symbols/footprints, arrows nudge, R/F/Delete act, Enter places at cursor, Escape cancels; keyboard routing remains)
+- [x] Screen-reader announcements: selection, net, ERC/DRC markers
+- [x] Focus ring and reduced-motion compliance (Dockflow contract)
+- [ ] i18n: full EN strings for every panel, dialog, and message — partial (slice 19: Preferences surface + announcements EN/CS/SK at full 1091-key parity; older sub-editor strings remain EN)
+- [ ] i18n: full CS translation, reviewed terminology — partial (slice 19 Preferences/announcements; older sub-editors remain)
+- [ ] i18n: full SK translation, reviewed terminology — partial (slice 19 Preferences/announcements; older sub-editors remain)
+- [x] Locale number/unit formatting follows account language
+- [x] Help: in-app command search, hotkey reference, manual links
 
 ## 14. File Formats and Round-Trip Fidelity
 
