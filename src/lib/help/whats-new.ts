@@ -14,6 +14,12 @@ export interface WhatsNewEntry {
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    date: '2026-12-28',
+    title:
+      'Right-click menus now match what you clicked: sidebar, shell chrome and layout editing no longer show the active panel’s tools (e.g. Diagram export)',
+    surface: 'Context menu',
+  },
+  {
     date: '2026-12-27',
     title:
       'Windows XP profile: Luna blue gradient taskbar and title bars, green labelled Start button, beige surfaces, Tahoma type, red close button, taskbar labels always on and sound cues enabled — pick it in Settings or the welcome look picker',
@@ -241,7 +247,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Evidence bundles for slice review: one command prints a branch\'s risk tier, diff by area and same-change checks (tests, docs, no profile special-cases, no secrets), blocking merge on missing evidence',
+      "Evidence bundles for slice review: one command prints a branch's risk tier, diff by area and same-change checks (tests, docs, no profile special-cases, no secrets), blocking merge on missing evidence",
     surface: 'Autonomy tooling',
   },
   {
