@@ -5184,3 +5184,42 @@ Older entries: `docs/maintenance-log-archive.md`.
 
 - 2026-12-27: Vector slice 30 §24 accessibility depth: keyboard nav stops (layer-panel Tab order, wrap, letter jump), accessibility tree (roles/names/decorative), EN/CS/SK announcements (selection position/tool/colour/transform/artboard/layer/severity/comment/anchor), alt-text audit, 5 contrast presets + guide-colour validation, keyboard anchor/handle editing, comment-pin list; `accessibilityCatalogue`/`accessibilityOp` auto-MCP; WorkspacePanel Accessibility section; unit 7/7, illustrator-smoke all ok; parity 442→449 checked / 265 open.
 - 2026-12-27: Vector slice 31 §25 i18n EN/CS/SK: term catalogue, locale format/parse, smart quotes, spell/hyphenate, collation, QWERTZ display, language metadata, RTL detection (`src/lib/illustrator/i18n.ts`, `illustrator.i18nCatalogue/i18nOp` auto-MCP, WorkspacePanel Language section, vectorI18n keys); 9 parity boxes flipped (458 checked / 256 open).
+
+- Slide parity slice 4 (§1 File/Backstage): properties/final/pin in deck model, PPTX core-properties round-trip, presentations.info/inspect/clean/setPinned/clearRecent/rename/saveAs/exportPdf (auto-MCP), server PDF export, mark-final server enforcement, File section in inspector, AutoRecover snapshots. Parity 23→31 checked / 565 open. slide-smoke + slide-file unit 5/5.
+- Slide parity slice 5 (§2.1 Clipboard + §2.2 thumbnails): clipboard engine (`src/lib/slide-clipboard.ts`), Paste Special modes, paste options + default mode, Format Painter (lock/Esc), clipboard pane (24-item history, paste/clear all), copy as picture (SVG), Ctrl-drag copy, cross-app text/HTML/image paste, thumbnail Ctrl/Shift multi-select + block drag + context entry, slides between presentations with destination-theme remap; server `presentations.paste`/`clipboardProbe` (auto-MCP). Parity 31→39 checked / 557 open. Unit 9/9, slide-smoke ok.
+- Slide parity slice 6 (§2.3 Font): character-format model fields (baseline/highlight/spacing/caps/effects/kerning/ligatures/number forms/stylistic sets), pure `src/lib/slide-font.ts`, Font inspector section + Font dialog, Ctrl+]/[ size ladder, missing-font substitution warning, Format Painter carries character format; server `presentations.fontCatalogue`/`missingFonts`/`applyCharacterFormat`/`changeCase`/`clearFormatting`/`stepFontSize` (auto-MCP); PPTX baseline/spacing/highlight/shadow/glow/outline export + baseline/spc/cap/highlight import. Parity 39→52 checked / 544 open. Unit slide-font 6/6, slide-smoke ok.
+- Slide parity slice 7 (§2.4 Paragraph): paragraph model fields (list type/levels, bullet char/colour/size/indent/picture, number style/start/custom format, spacing, direction, columns, indents, tab stops, AutoFit, wrap, margins, RTL), pure `src/lib/slide-paragraph.ts`, Paragraph inspector section + dialog + ruler, Ctrl+L/E/R/J, Tab/Alt+Shift+arrow levels; server `presentations.paragraphCatalogue`/`listMarkers`/`applyParagraphFormat`/`setListLevel` (auto-MCP); PPTX per-paragraph runs (buChar/buAutoNum/lvl) + XML injection (columns/distributed/tabLst/indents/buClr/buSzPct) and import parsing; decodeXml numeric entities. Parity 52→66 checked / 530 open. Unit slide-paragraph 9/9, slide-smoke ok.
+- 2026-12-27: Slide parity slice 8 (§2.5 Drawing): 100+ shape gallery
+  by category with search + recently used, Quick Styles, fill
+  (solid/gradient/picture/texture/none), outline (dashes/cap/join/
+  arrows), effects (shadow/reflection/glow/soft edges/bevel/3-D),
+  align/distribute/rotate/group/regroup, selection pane, Shift-click
+  multi-select, free-rotate handle; `presentations.shapeGallery`/
+  `insertShape`/`applyShapeStyle`/`arrangeShapes` auto-MCP; PPTX
+  prst/gradFill/dash/cap/join/arrowheads/effectLst/scene3d
+  round-trip in slide-smoke. 11 parity boxes flipped (77/519).
+- 2026-12-27: Slide parity slice 9 (§2.6 Editing): find/replace
+  engine (`src/lib/slide-editing.ts`, shapes/tables/notes, match
+  case/whole word, replace one/all), Editing inspector section with
+  results navigation + canvas highlighting, context-aware Select All /
+  Select Objects, labelled undo history dropdown + Repeat (F4/Ctrl+Y),
+  spellcheck as-you-type toggle, AutoCorrect (capitalisation, two
+  initial capitals, days, replace-as-you-type table + user entries +
+  exceptions, smart quotes/dashes/ellipsis/symbols), AutoFormat
+  (bullets/numbering/fractions/ordinals/hyperlinks), smart cut/paste
+  spacing, drag text move/copy, double/triple-click word/paragraph
+  selection; `presentations.findText`/`replaceText`/`autoCorrect`/
+  `editingCatalogue` auto-MCP. 9 parity boxes flipped (86/510).
+  Unit slide-editing 10/10, slide-smoke ok.
+- 2026-12-27: Slide slice 10 Insert §3.1 (plan `docs/plans/slide-insert.md`):
+  New Slide entry, table grid picker + dialog, Draw Table (drag border,
+  divider clicks, eraser, unequal col/row geometry in model + PPTX),
+  embedded spreadsheet with formula evaluation (PPTX computed table,
+  OLE open), pictures multi-select aspect-fit, built-in licence-safe
+  stock catalogue, Openverse CC online search (Bing needs-key stated),
+  icons-as-pictures (cloud open), screenshot + screen clipping, photo
+  album builder, picture placeholder + replace keeping crop/format
+  (crop/filters/frame in model, canvas + PPTX srcRect round-trip);
+  `presentations.insertCatalogue`/`insertTable`/`insertPicture`/
+  `photoAlbum`/`onlinePictures` auto-MCP. 11 parity boxes flipped
+  (97 checked / 499 open). Unit slide-insert 9/9, slide-smoke ok.

@@ -22,6 +22,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Slide Drawing: a searchable shape gallery (lines, rectangles, basic shapes, block arrows, equation, flowchart, stars and banners, callouts) with recently used shapes, Quick Styles, gradient/picture/texture fill, outline dashes and arrowheads, shape effects, align/distribute/group, and a selection pane — Shift-click to select several shapes',
+    surface: 'Slide',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Vector language depth: tool/effect/blend/harmony names in English/Czech/Slovak, decimal-comma number and measurement formatting with both-separator parsing, smart quotes (EN “ ” / CS/SK „ “), spelling and hyphenation checks, locale sorting, QWERTZ shortcut display and PDF/SVG language metadata',
     surface: 'Vector → Workspace',
   },
@@ -427,6 +433,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document Layout tab: Page Setup with margins/gutter, orientation and custom paper size, columns (presets, widths, line between), page/column/wrapping breaks, line numbers, hyphenation with manual review, and numeric indent/spacing controls — editor and PDF export follow',
     surface: 'Document → Layout',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide File section: document properties (author, keywords, category…) that round-trip through .pptx, Info readout, Save As to Dockflow/.pptx/PDF, mark as final, Document Inspector with remove-all, pinned Recent presentations, and AutoRecover restore offers',
+    surface: 'Slide',
   },
   {
     date: '2026-12-27',
@@ -1359,9 +1371,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
+    title: 'Slide clipboard: Paste Special, Format Painter, clipboard pane, thumbnail multi-select',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
     title:
       'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Font: family/size pickers, text effects, change case, highlight, Font dialog, missing-font warning',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
@@ -1387,8 +1410,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
+    surface: 'Slide panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Editing: Find/Replace with highlighting, undo history, Repeat, AutoCorrect and AutoFormat as you type',
+    surface: 'Slide panel',
   },
   {
     date: '2026-12-27',
@@ -1406,5 +1441,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video Effects & filters: named catalogue, chain editor with presets and CPU cost, threshold, channel matrix, live adjustments',
     surface: 'Video panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Insert: table grid/dialog/draw/embedded spreadsheet, pictures, stock + online search, screenshot, photo album, placeholder',
+    surface: 'Slide panel',
   },
 ];

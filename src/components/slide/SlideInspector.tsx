@@ -1,20 +1,21 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
+import { SlideDrawingSection } from '@/components/slide/SlideDrawingSection';
+import {
+  type SlideEditingPrefs,
+  SlideEditingSection,
+} from '@/components/slide/SlideEditingSection';
+import { SlideFileSection } from '@/components/slide/SlideFileSection';
+import { SlideFontSection } from '@/components/slide/SlideFontSection';
+import { type DrawTableState, SlideInsertSection } from '@/components/slide/SlideInsertSection';
+import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
+import type { SlideTextMatch } from '@/lib/slide-editing';
 import { SLIDE_LAYOUTS, SLIDE_SIZES, SLIDE_THEMES } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
-import { type AlignMode, type ArrangeMode, countSlideTextMatches } from '@/lib/slide-operations';
+import type { AlignMode, ArrangeMode } from '@/lib/slide-operations';
 
-const FONTS = [
-  'Calibri',
-  'Arial',
-  'Georgia',
-  'Times New Roman',
-  'Courier New',
-  'Verdana',
-  'Helvetica',
-];
 const inputClass = 'w-full rounded-md border bg-transparent px-2 py-1 text-sm';
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
@@ -91,14 +92,32 @@ export interface SlideInspectorProps {
   onTransitionToAll: () => void;
   onArrange: (mode: ArrangeMode) => void;
   onAlign: (mode: AlignMode) => void;
-  onReplaceAll: (query: string, replacement: string) => void;
+  selectedIds: string[];
+  onShapes: (shapes: SlideShape[]) => void;
+  onInsertShape: (preset: string) => void;
+  onSelectShapes: (ids: string[]) => void;
+  editingPrefs: SlideEditingPrefs;
+  onEditingPrefs: (prefs: SlideEditingPrefs) => void;
+  findQuery: string;
+  onFindQuery: (query: string) => void;
+  onJumpToMatch: (match: SlideTextMatch) => void;
+  historyLabels: { past: string[]; future: string[] };
+  onHistoryJump: (steps: number) => void;
+  repeatLabel: string;
+  onRepeat: () => void;
+  deckId: number | null;
+  onNewSlide: () => void;
+  onInsertShapeObject: (shape: SlideShape) => void;
+  drawTable: DrawTableState;
+  onDrawTable: (state: DrawTableState) => void;
+  onFinishDrawTable: () => void;
+  onReplaceDeck: (deck: SlideDeck) => void;
+  onOpenPresentation: (id: number) => void;
+  onSavedCopy: (id: number, updatedAt: string) => void;
 }
 
 export function SlideInspector(props: SlideInspectorProps) {
   const { deck, slide, selected } = props;
-  const [find, setFind] = useState('');
-  const [replace, setReplace] = useState('');
-  const matches = countSlideTextMatches(deck, find);
   const shape = (patch: Partial<SlideShape>) => {
     if (selected) props.onShape(selected.id, patch);
   };
@@ -110,29 +129,40 @@ export function SlideInspector(props: SlideInspectorProps) {
       defaultWidth={240}
       className="flex flex-col gap-4 overflow-y-auto border-l p-3 text-sm"
     >
-      <section className="flex flex-col gap-2">
-        <h3 className="font-medium">Find &amp; replace</h3>
-        <input
-          className={inputClass}
-          placeholder="Find"
-          value={find}
-          onChange={(e) => setFind(e.target.value)}
-        />
-        <input
-          className={inputClass}
-          placeholder="Replace with"
-          value={replace}
-          onChange={(e) => setReplace(e.target.value)}
-        />
-        <button
-          type="button"
-          className="rounded-md border px-2 py-1 disabled:opacity-50"
-          disabled={!find || matches === 0}
-          onClick={() => props.onReplaceAll(find, replace)}
-        >
-          Replace all{matches ? ` (${matches})` : ''}
-        </button>
-      </section>
+      <SlideFileSection
+        deck={deck}
+        deckId={props.deckId}
+        onDeck={props.onDeck}
+        onReplaceDeck={props.onReplaceDeck}
+        onOpen={props.onOpenPresentation}
+        onSavedCopy={props.onSavedCopy}
+      />
+      <SlideInsertSection
+        deck={deck}
+        selected={selected}
+        onNewSlide={props.onNewSlide}
+        onInsertShape={props.onInsertShapeObject}
+        onShape={props.onShape}
+        onReplaceDeck={props.onReplaceDeck}
+        drawTable={props.drawTable}
+        onDrawTable={props.onDrawTable}
+        onFinishDrawTable={props.onFinishDrawTable}
+      />
+      <SlideEditingSection
+        deck={deck}
+        slide={slide}
+        prefs={props.editingPrefs}
+        onPrefs={props.onEditingPrefs}
+        findQuery={props.findQuery}
+        onFindQuery={props.onFindQuery}
+        onJumpToMatch={props.onJumpToMatch}
+        onReplaceDeck={props.onReplaceDeck}
+        onSelectShapes={props.onSelectShapes}
+        historyLabels={props.historyLabels}
+        onHistoryJump={props.onHistoryJump}
+        repeatLabel={props.repeatLabel}
+        onRepeat={props.onRepeat}
+      />
 
       <section className="flex flex-col gap-2 border-t pt-3">
         <h3 className="font-medium">Slide</h3>
@@ -286,6 +316,17 @@ export function SlideInspector(props: SlideInspectorProps) {
         />
       </section>
 
+      <SlideDrawingSection
+        deck={deck}
+        slide={slide}
+        selected={selected}
+        selectedIds={props.selectedIds}
+        onShape={props.onShape}
+        onShapes={props.onShapes}
+        onInsertShape={props.onInsertShape}
+        onSelectShapes={props.onSelectShapes}
+        onArrange={props.onArrange}
+      />
       {selected ? (
         <section className="flex flex-col gap-2 border-t pt-3">
           <h3 className="font-medium capitalize">{selected.name || selected.kind}</h3>
@@ -413,64 +454,9 @@ export function SlideInspector(props: SlideInspectorProps) {
               onChange={(v) => shape({ opacity: v })}
             />
           </div>
-          <Field label="Font">
-            <select
-              className={inputClass}
-              value={selected.fontFamily}
-              onChange={(e) => shape({ fontFamily: e.target.value })}
-            >
-              {FONTS.map((font) => (
-                <option key={font} value={font}>
-                  {font}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <SlideFontSection deck={deck} selected={selected} onShape={shape} />
+          <SlideParagraphSection selected={selected} onShape={shape} />
           <div className="grid grid-cols-2 gap-2">
-            <Num
-              label="Font size"
-              step={1}
-              value={selected.fontSize}
-              onChange={(v) => shape({ fontSize: v })}
-            />
-            <Num
-              label="Line height"
-              step={0.1}
-              value={selected.lineHeight}
-              onChange={(v) => shape({ lineHeight: v })}
-            />
-          </div>
-          <div className="flex flex-wrap gap-x-3 gap-y-1">
-            <Check label="Bold" checked={selected.bold} onChange={(v) => shape({ bold: v })} />
-            <Check
-              label="Italic"
-              checked={selected.italic}
-              onChange={(v) => shape({ italic: v })}
-            />
-            <Check
-              label="Underline"
-              checked={selected.underline}
-              onChange={(v) => shape({ underline: v })}
-            />
-            <Check
-              label="Strike"
-              checked={selected.strike}
-              onChange={(v) => shape({ strike: v })}
-            />
-          </div>
-          <div className="grid grid-cols-3 gap-2">
-            <Field label="Align">
-              <select
-                className={inputClass}
-                value={selected.align}
-                onChange={(e) => shape({ align: e.target.value as SlideShape['align'] })}
-              >
-                <option value="left">Left</option>
-                <option value="center">Centre</option>
-                <option value="right">Right</option>
-                <option value="justify">Justify</option>
-              </select>
-            </Field>
             <Field label="Vertical">
               <select
                 className={inputClass}
@@ -482,40 +468,7 @@ export function SlideInspector(props: SlideInspectorProps) {
                 <option value="bottom">Bottom</option>
               </select>
             </Field>
-            <Field label="Dash">
-              <select
-                className={inputClass}
-                value={selected.dash}
-                onChange={(e) => shape({ dash: e.target.value as SlideShape['dash'] })}
-              >
-                <option value="solid">Solid</option>
-                <option value="dash">Dash</option>
-                <option value="dot">Dot</option>
-              </select>
-            </Field>
           </div>
-          <Field label="Text colour">
-            <ColorPicker value={selected.color} onChange={(c) => shape({ color: c })} />
-          </Field>
-          <Field label="Fill">
-            <ColorPicker
-              value={selected.fill === 'transparent' ? '#2563eb' : selected.fill}
-              onChange={(c) => shape({ fill: c })}
-            />
-          </Field>
-          <Field label="Outline">
-            <ColorPicker
-              value={selected.lineColor === 'transparent' ? '#111111' : selected.lineColor}
-              onChange={(c) => shape({ lineColor: c })}
-            />
-          </Field>
-          <Num
-            label="Outline width (pt)"
-            step={0.5}
-            min={0}
-            value={selected.lineWidth}
-            onChange={(v) => shape({ lineWidth: v })}
-          />
           <Field label="Hyperlink">
             <input
               className={inputClass}
@@ -533,16 +486,6 @@ export function SlideInspector(props: SlideInspectorProps) {
           </Field>
           <div className="flex flex-wrap gap-x-3 gap-y-1">
             <Check
-              label="Flip horizontal"
-              checked={selected.flipH}
-              onChange={(v) => shape({ flipH: v })}
-            />
-            <Check
-              label="Flip vertical"
-              checked={selected.flipV}
-              onChange={(v) => shape({ flipV: v })}
-            />
-            <Check
               label="Locked"
               checked={selected.locked}
               onChange={(v) => shape({ locked: v })}
@@ -552,45 +495,6 @@ export function SlideInspector(props: SlideInspectorProps) {
               checked={selected.hidden}
               onChange={(v) => shape({ hidden: v })}
             />
-          </div>
-          <h4 className="mt-1 font-medium">Arrange</h4>
-          <div className="grid grid-cols-2 gap-1">
-            {(
-              [
-                ['front', 'Bring to front'],
-                ['forward', 'Bring forward'],
-                ['backward', 'Send backward'],
-                ['back', 'Send to back'],
-              ] as [ArrangeMode, string][]
-            ).map(([mode, label]) => (
-              <button
-                key={mode}
-                type="button"
-                className="rounded-md border px-2 py-1 text-xs"
-                onClick={() => props.onArrange(mode)}
-              >
-                {label}
-              </button>
-            ))}
-            {(
-              [
-                ['left', 'Align left'],
-                ['center', 'Align centre'],
-                ['right', 'Align right'],
-                ['top', 'Align top'],
-                ['middle', 'Align middle'],
-                ['bottom', 'Align bottom'],
-              ] as [AlignMode, string][]
-            ).map(([mode, label]) => (
-              <button
-                key={mode}
-                type="button"
-                className="rounded-md border px-2 py-1 text-xs"
-                onClick={() => props.onAlign(mode)}
-              >
-                {label}
-              </button>
-            ))}
           </div>
           <h4 className="mt-1 font-medium">Entrance animation</h4>
           <div className="grid grid-cols-2 gap-2">
