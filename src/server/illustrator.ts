@@ -101,6 +101,7 @@ import { illustratorSelectionProcedures } from './illustrator-selection';
 import { illustratorShapeProcedures } from './illustrator-shapes';
 import { illustratorStrokeProcedures } from './illustrator-stroke';
 import { illustratorStructureProcedures } from './illustrator-structure';
+import { illustratorTypeProcedures } from './illustrator-type';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
 import { illustratorWebProcedures } from './illustrator-web';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -999,4 +1000,5 @@ export const illustratorRouter = t.router({
   ...illustratorGradientProcedures,
   ...illustratorStrokeProcedures,
   ...illustratorPatternProcedures,
+  ...illustratorTypeProcedures,
 });
