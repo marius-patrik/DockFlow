@@ -55,6 +55,13 @@ import {
   validateCustomProfile,
 } from '../src/lib/video-recording';
 import {
+  buildRendererTranscodeArgs,
+  buildSsdpSearch,
+  decideRendererPlayback,
+  parseSinkProtocolInfo,
+  rendererProfileById,
+} from '../src/lib/video-cast';
+import {
   applySoutUrlOptions,
   buildSapPacket,
   buildSdp,
