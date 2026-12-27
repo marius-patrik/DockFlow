@@ -7,6 +7,7 @@ import { Calculator, Download, FilePlus2, Save, Table2, Trash2, Upload } from 'l
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
@@ -82,6 +83,7 @@ export function SheetPanel() {
   const templates = useQuery({ ...trpc.sheet.templates.queryOptions(), enabled: Boolean(session) });
   const createFromTemplate = useMutation(trpc.sheet.createFromTemplate.mutationOptions());
   const exportXlsx = useMutation(trpc.sheet.exportXlsx.mutationOptions());
+  const evaluateRules = useMutation(trpc.sheet.evaluateRules.mutationOptions());
 
   useEffect(() => {
     if (!containerRef.current || univerRef.current) return;
@@ -354,6 +356,20 @@ export function SheetPanel() {
             No saved workbooks. Save this one or open an .xlsx file.
           </p>
         )}
+        <SheetRulesSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          evaluate={async (workbook) => {
+            const r = await evaluateRules.mutateAsync({ workbook });
+            return {
+              matches: r.conditionalMatches.length,
+              invalid: r.invalidCells.map((c) => `${c.sheet}!${c.ref}`),
+            };
+          }}
+        />
       </aside>
       <div ref={containerRef} className="min-w-0 flex-1" onInput={() => setDirty(true)} />
       <input
