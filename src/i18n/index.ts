@@ -7,7 +7,6 @@ const resources = {
       hosts: {
         switch: 'Switch host — every host-bound feature follows',
         manage: 'Manage SSH hosts',
-        manageShort: 'Hosts',
         switched: 'Host: {{name}}',
         imported: 'Imported {{count}} hosts from ~/.ssh/config',
         test: 'Test',
@@ -543,7 +542,6 @@ const resources = {
       hosts: {
         switch: 'Přepnout host — všechny funkce vázané na host následují',
         manage: 'Spravovat SSH hosty',
-        manageShort: 'Hosty',
         switched: 'Host: {{name}}',
         imported: 'Importováno {{count}} hostů z ~/.ssh/config',
         test: 'Test',
@@ -1081,7 +1079,6 @@ const resources = {
       hosts: {
         switch: 'Prepnúť host — všetky funkcie viazané na host nasledujú',
         manage: 'Spravovať SSH hosty',
-        manageShort: 'Hosty',
         switched: 'Host: {{name}}',
         imported: 'Importovaných {{count}} hostov z ~/.ssh/config',
         test: 'Test',
