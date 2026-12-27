@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Video interface is yours to arrange: normal/minimal/fullscreen-controller view modes, toolbar control order and visibility, playlist columns with widths, docked sidebar sections, a codec/buffer/rate status line, and reduced-motion, high-contrast and colour-blind-safe options in the new Interface section',
+    surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Account control size is themeable: avatar size and shape, name and email text, row height and chevron are theme variables (macOS and ChatGPT get circular avatars, VS Code a tighter row)',
     surface: 'Settings → Theme / sidebar footer',
   },

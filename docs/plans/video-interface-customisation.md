@@ -46,3 +46,5 @@ Honest partials: transport-bar internal buttons keep their layout
 (toolbar customisation drives the global toolbar contribution order/
 visibility set + section editor); playlist table columns apply to the
 section editor readout until the queue renders as a table.
+
+Status: built slice 23 (2026-12-27), parity 235 → 242 checked.

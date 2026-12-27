@@ -3873,3 +3873,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   contract `docs/plans/styling-account-control.md`). STYLING-ENGINE
   188 -> 189 done / 47 open. Unit tests 3/3 new + theme-stack green;
   theme-drift only the 3 known pre-existing FAILs. Client-only.
+
+- Video slice 23 (§26 interface & customisation): 8 new `video.*`
+  interface keys (view mode, toolbar controls, playlist columns,
+  docked sections, status readout, reduced motion, high contrast,
+  colour-blind safe) in settings.json + generated defaults +
+  preference catalogue; pure engine `src/lib/video-interface.ts`;
+  `video.interfaceCatalogue/interfaceResolve` auto-MCP; Interface
+  sidebar section with editors, panel consumes view mode/status/
+  accessibility classes, docked sections hide sidebar sections;
+  EN/CS/SK `video.interface.*`. Parity 235 -> 242 checked.
+  Contract `docs/plans/video-interface-customisation.md`.
