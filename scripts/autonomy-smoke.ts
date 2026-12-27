@@ -10,13 +10,14 @@ import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
 import { isRankable, parseNumstat, scoreHotspots } from './hotspot-rank';
 import { evaluateQuarantine, findSkips } from './flaky-quarantine';
 import { buildBundle, parseNumstat } from './evidence-bundle';
+import { decideRecovery, validateDeadLetter } from './failure-recovery';
 import { checkFile } from './import-boundaries';
 import { classifyRisk } from './risk-tier';
 import { credentialFilenameRule, scanText } from './secret-scan';
 import { adoptedFlags, countDiagnostics } from './strict-plus';
 import { decodePng, diffPng, encodePng, evaluateVisual } from './visual-regression';
-import { evaluateGuard } from './worktree-guard';
 import { classifyWorktree, parseWorktreePorcelain } from './worktree-audit';
+import { evaluateGuard } from './worktree-guard';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -334,6 +335,22 @@ check(
     diff: "+if (profile === 'vscode') return null;\n",
   });
   check('evidence bundle blocks profile special-case', !blocked.mergeReady);
+}
+
+// Failure recovery (autonomy item 15): retry the step, not the run.
+{
+  const transient = decideRecovery({ log: 'HTTP 503 service unavailable', attempt: 1 });
+  check(
+    'failure-recovery transient retries with backoff',
+    transient.retry && transient.backoffSeconds === 5,
+  );
+  const loop = decideRecovery({ log: 'error TS2304: Cannot find name x', attempt: 1 });
+  check('failure-recovery identical retry refused', !loop.retry && loop.deadLetter !== null);
+  const dead = decideRecovery({ log: '403 Forbidden', attempt: 1, task: 't', step: 's' });
+  check(
+    'failure-recovery permanent dead-letters validly',
+    !dead.retry && validateDeadLetter(dead.deadLetter).length === 0,
+  );
 }
 
 if (failures) {

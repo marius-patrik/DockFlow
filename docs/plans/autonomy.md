@@ -51,6 +51,7 @@ main stays green — that is what makes max parallel survivable.)
 | Hotspot rank (churn × complexity × coverage gap for debt slots) | `scripts/hotspot-rank.ts` |
 | Flaky-test quarantine (skips only via owner+reason+expiry registry, in verify) | `scripts/flaky-quarantine.ts`, `flaky-quarantine.json` |
 | Evidence bundle: deterministic review packet per branch (tier/gate, areas, same-change checks, blockers) | `scripts/evidence-bundle.ts` |
+| Failure recovery: transient/model-fixable/permanent/budget, changed-approach rule, dead-letter | `scripts/failure-recovery.ts` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -365,6 +366,20 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     `--check`; warnings make missing evidence visible. It never
     claims tests passed — verify decides; the bundle stops review
     capacity being spent re-deriving facts.
+15. **Failure recovery** — DONE 2026-12-27:
+    `scripts/failure-recovery.ts`, no dependency. Classifies a
+    failed step transient (429/5xx/network/resource — retry the
+    step after capped exponential backoff 5s→300s) /
+    model-fixable (type/test/lint/merge — retry only with a
+    changed approach note; identical retry refused as a loop) /
+    permanent (auth/spec-conflict/human decision — fail fast) /
+    budget-exhausted. Non-retry verdicts emit a validated
+    dead-letter record (task, step, class, reason, attempts,
+    checkpoint, next action); exit 0 retry / 2 dead-letter.
+    Decides only — never re-runs anything itself, so it cannot
+    become a silent infinite requeue. (Items 12-13 hotspot-rank /
+    flaky-quarantine and evidence/metrics/merge-forecast are built
+    on unmerged branches; numbering to reconcile at merge.)
 
 ## Hard rules (also in AGENTS.md)
 
