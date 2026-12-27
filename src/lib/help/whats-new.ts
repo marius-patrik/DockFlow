@@ -431,4 +431,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'Keyboard shortcut cheat sheet and offline banner',
     surface: 'Help menu',
   },
+  {
+    date: '2026-12-27',
+    title: 'PCB symbols: chooser with favourites, multi-unit parts, De Morgan bodies, properties dialog',
+    surface: 'PCB panel',
+  },
 ];

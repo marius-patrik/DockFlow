@@ -3485,3 +3485,20 @@ Older entries: `docs/maintenance-log-archive.md`.
   category name. Smoke slice-30 wiring check added; unit
   github-i18n + i18n-parity. Remaining deep surfaces annotated in
   parity; box stays open. Parity 170/176, 6 open.
+- 2026-12-27: PCB slice 27 schematic symbols depth (§2 Symbols):
+  multi-unit/body-style model (`SymbolPin.unit/bodyStyle/graphicStyle/
+  hidden/alternates`, per-unit graphics, `PlacedSymbol.bodyStyle`,
+  KiCad 9 `(convert N)` + `(body_style N)` parse, sub-symbol suffix
+  regrouping on serialise), built-ins `Logic:74HC00` (4 NAND gates +
+  De Morgan bodies + power unit), `power:PWR_FLAG`, net-tie, jumper,
+  test point, mounting hole, logo (17 built-ins); engine
+  `src/lib/kicad/schematic-symbols.ts` (chooser ranking/recents/
+  favourites, place-next-unit, unit/gate swap, pin table with nets,
+  change symbol + update from library merge modes, link status,
+  properties validation/reorder/flags) and `kicad.schematicSymbols.*`
+  auto-MCP (332 kicad tools); panel chooser with SVG preview and
+  unit/body pickers, properties modal, pin table, edit-in-symbol-
+  editor seeding (editor conversions preserve units/body styles),
+  U1A canvas labels, annotate/ERC package-aware. Verified unit
+  tests 12/12 (74 expectations) + `scripts/kicad-smoke.ts` slice-27
+  checks; 17 parity boxes flipped (311 checked / 220 open).

@@ -1365,6 +1365,50 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicEditor_netHighlight'),
 );
 
+// --- Slice 27: schematic symbols depth ---
+const symbols27 = await import('../src/lib/kicad/schematic-symbols');
+const library27 = await import('../src/lib/kicad/symbol-library');
+const hc00 = library27.BUILTIN_SYMBOLS.find((def) => def.libId === 'Logic:74HC00');
+if (!hc00) throw new Error('Logic:74HC00 built-in missing');
+let schematic27 = emptySchematic();
+const placedA = symbols27.placeSymbolUnit(schematic27, hc00, { x: 25.4, y: 25.4, unit: 1 });
+schematic27 = placedA.schematic;
+const placedB = symbols27.placeSymbolUnit(schematic27, hc00, {
+  x: 50.8,
+  y: 25.4,
+  unit: placedA.nextUnit ?? 2,
+  reference: placedA.placed.reference,
+  bodyStyle: 2,
+});
+schematic27 = placedB.schematic;
+check(
+  'multi-unit place + De Morgan + suffixes (slice 27)',
+  placedA.placed.reference === 'U1' &&
+    placedA.nextUnit === 2 &&
+    symbols27.displayReference(schematic27, placedA.placed) === 'U1A' &&
+    symbols27.displayReference(schematic27, placedB.placed) === 'U1B' &&
+    placedB.placed.bodyStyle === 2 &&
+    symbols27.remainingUnits(schematic27, hc00, 'U1').join(',') === '3,4,5',
+);
+check(
+  'chooser recents/favourites + pin table (slice 27)',
+  symbols27
+    .chooserEntries(library27.BUILTIN_SYMBOLS, '74hc', {
+      recents: ['Logic:74HC00'],
+      favourites: [],
+    })
+    .some((entry) => entry.def.libId === 'Logic:74HC00' && entry.recent) &&
+    symbols27.pinTable(schematic27, placedA.placed.uuid).length === 3,
+);
+check(
+  'MCP schematic symbols tools projected (slice 27)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicSymbols_chooser') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicSymbols_place') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicSymbols_pinTable') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicSymbols_swapUnits') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicSymbols_properties'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

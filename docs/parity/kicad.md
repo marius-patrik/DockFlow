@@ -128,27 +128,27 @@
 
 ### Symbols
 
-- [ ] Place symbol (A): library browser with search, preview, fields
-- [ ] Symbol chooser: recently used, favourites, footprint preview
-- [ ] Multi-unit symbols: place unit A/B/C, unit swap, gate swap
-- [ ] Symbol properties dialog: reference, value, footprint, datasheet — partial slice 22: all four editable in Fields table; modal dialog pending
-- [ ] Custom fields per symbol instance (add, edit, reorder, visibility) — partial slice 22: add/edit/visibility + file-order round-trip live; reorder UI pending
+- [x] Place symbol (A): library browser with search, preview, fields — slice 27 chooser: ranked search, SVG preview, reference/value/footprint/datasheet readout, click-to-place
+- [x] Symbol chooser: recently used, favourites, footprint preview — slice 27 per-account recents/favourites persisted, footprint shown in preview
+- [x] Multi-unit symbols: place unit A/B/C, unit swap, gate swap — slice 27 `Logic:74HC00` (4 gates + power unit), placement arms next unplaced unit, swap units/gates engine + panel + `kicad.schematicSymbols.swapUnits`
+- [x] Symbol properties dialog: reference, value, footprint, datasheet — slice 27 modal dialog with validation and duplicate-reference refusal
+- [x] Custom fields per symbol instance (add, edit, reorder, visibility) — slice 27 dialog add/edit/remove/reorder/show-on-sheet, order round-trips
 - [ ] Field text properties: font, size, bold/italic, justify, colour
-- [ ] Symbol position, orientation, mirror in properties
-- [ ] Exclude from simulation / board / BOM flags per symbol — partial slice 22: all flags parse/serialize + BOM honoured, DNP/in-BOM toggles in Fields tab; sim/board toggles pending
+- [x] Symbol position, orientation, mirror in properties — slice 27 dialog X/Y, 0/90/180/270, mirror X/Y, unit and body style
+- [x] Exclude from simulation / board / BOM flags per symbol — slice 27 dialog toggles for DNP, in-BOM, on-board, exclude-from-simulation
 - [x] Do-not-populate (DNP) flag per symbol and per variant (§2 variants) — slice 22, verified tests/unit/kicad-schematic-fields.test.ts + scripts/kicad-smoke.ts (256 kicad tools)
-- [ ] Alternate body style (De Morgan) selection per unit
-- [ ] Pin table view for placed symbol (names, numbers, types, net)
-- [ ] Change symbol (replace library symbol, keep fields/position)
-- [ ] Update symbols from library (per symbol / all, field merge options)
-- [ ] Edit symbol in symbol editor from schematic (library or copy)
+- [x] Alternate body style (De Morgan) selection per unit — slice 27 Normal/De Morgan pickers in chooser, properties and selected-symbol tools; `(convert N)` round-trip
+- [x] Pin table view for placed symbol (names, numbers, types, net) — slice 27 panel table with graphic style, alternates, hidden and no-connect, nets from compiled connectivity
+- [x] Change symbol (replace library symbol, keep fields/position) — slice 27 keep/library/reset field merge modes, position/unit/body style preserved
+- [x] Update symbols from library (per symbol / all, field merge options) — slice 27 this/all with merge mode, updated/unchanged/missing report
+- [x] Edit symbol in symbol editor from schematic (library or copy) — slice 27 seeds Symbol sub-editor; editor conversions preserve units/body styles
 - [x] Embedded symbol copy in schematic file (self-contained sheets)
-- [ ] Symbol library link status: current, changed, missing
+- [x] Symbol library link status: current, changed, missing — slice 27 embedded-vs-library comparison readout + `kicad.schematicSymbols.linkStatus`
 - [x] Power symbols with hidden power pin net naming
-- [ ] Power flag (PWR_FLAG) placement and ERC semantics
-- [ ] Net tie symbols, jumper symbols (pin jumper groups)
-- [ ] Test point, mounting hole, logo/graphic symbols
-- [ ] Reference designator prefix handling and unit suffixes
+- [x] Power flag (PWR_FLAG) placement and ERC semantics — slice 27 `power:PWR_FLAG` built-in drives its net in ERC, excluded from power net naming
+- [x] Net tie symbols, jumper symbols (pin jumper groups) — slice 27 `Jumper:NetTie_2` and `Jumper:Jumper_2_Bridged` built-ins place and connect
+- [x] Test point, mounting hole, logo/graphic symbols — slice 27 `TestPoint:TestPoint`, `Mechanical:MountingHole`, `Graphic:Logo` built-ins
+- [x] Reference designator prefix handling and unit suffixes — slice 27 prefix from symbol definition, U1A/U1B suffixes on canvas, annotate keeps package units together
 
 ### Wires, buses, and connections
 
