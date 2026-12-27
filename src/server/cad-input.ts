@@ -433,6 +433,96 @@ const featureInput = z.discriminatedUnion('kind', [
   z.object({ ...solidBase, kind: z.literal('unfold') }),
 ]);
 const transformInput = z.object({ translation: vec3, rotation: vec3 });
+
+const simulationSelectorInput = z.object({
+  kind: z.enum(['face', 'sphere', 'all']),
+  axis: z.number().int().min(0).max(2).optional(),
+  side: z.enum(['min', 'max']).optional(),
+  centre: vec3.optional(),
+  radius: num.positive().optional(),
+});
+export const simulationStudyInput = z.object({
+  id: featureId,
+  name: featureName,
+  type: z.enum([
+    'static',
+    'nonlinear',
+    'modal',
+    'thermal',
+    'thermal-transient',
+    'thermal-stress',
+    'buckling',
+    'fatigue',
+    'shape-optimisation',
+  ]),
+  materialId: featureId.optional(),
+  divisions: z.number().int().min(2).max(14).optional(),
+  loads: z
+    .array(
+      z.object({
+        id: featureId,
+        kind: z.enum([
+          'force',
+          'pressure',
+          'moment',
+          'gravity',
+          'remote-force',
+          'bearing',
+          'temperature',
+          'heat-flux',
+          'heat-source',
+        ]),
+        selector: simulationSelectorInput,
+        vector: vec3.optional(),
+        magnitude: num.optional(),
+      }),
+    )
+    .max(100)
+    .optional(),
+  constraints: z
+    .array(
+      z.object({
+        id: featureId,
+        kind: z.enum(['fixed', 'pinned', 'frictionless', 'prescribed']),
+        selector: simulationSelectorInput,
+        displacement: vec3.optional(),
+      }),
+    )
+    .max(100)
+    .optional(),
+  contacts: z
+    .array(
+      z.object({
+        id: featureId,
+        kind: z.enum(['bonded', 'separation', 'sliding', 'shrink-fit']),
+        a: simulationSelectorInput,
+        b: simulationSelectorInput,
+      }),
+    )
+    .max(50)
+    .optional(),
+  connectors: z
+    .array(
+      z.object({
+        id: featureId,
+        kind: z.enum(['bolt', 'pin', 'spring', 'rigid-link']),
+        a: simulationSelectorInput,
+        b: simulationSelectorInput,
+        stiffness: num.min(0).optional(),
+      }),
+    )
+    .max(50)
+    .optional(),
+  suppressFeatureIds: z.array(featureId).max(1000).optional(),
+  ambientC: num.optional(),
+  timeSteps: z.number().int().min(1).max(100).optional(),
+  durationS: num.positive().optional(),
+  cycles: num.positive().optional(),
+  massTargetFraction: num.min(0).max(1).optional(),
+  preserveSelectors: z.array(simulationSelectorInput).max(50).optional(),
+  deformedScale: num.min(0).optional(),
+});
+
 export const designInput = z
   .object({
     componentDefinitions: z
@@ -653,6 +743,7 @@ export const designInput = z
       )
       .max(50)
       .optional(),
+    simulationStudies: z.array(simulationStudyInput).max(100).optional(),
     modelParameterNames: z.record(z.string().max(200), z.string().trim().max(100)).optional(),
     features: z.array(featureInput).max(1000),
   })

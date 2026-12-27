@@ -18,11 +18,13 @@ import {
 import {
   calibrateCanvas,
   copyMaterialToCustom,
+  findMaterial,
   massAnalysis,
   resolveAppearance,
 } from '../src/lib/cad/materials';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
 import { bendAllowance, sheetMetalFlatPattern } from '../src/lib/cad/sheet-metal';
+import { solveSimulation } from '../src/lib/cad/simulation';
 import {
   type CadDesign,
   type CadFeature,
@@ -1127,6 +1129,70 @@ check(
   ) < 1e-9,
 );
 
+// Simulation (§11): static solve on the recomputed default body,
+// reactions balance the applied force; thermal endpoints exact.
+const simMaterial = findMaterial(materialDesign, 'steel-mild');
+if (!simMaterial) throw new Error('steel-mild missing');
+const simStatic = solveSimulation({
+  mesh: result.mesh,
+  material: simMaterial,
+  study: {
+    id: 'smoke-static',
+    name: 'smoke static',
+    type: 'static',
+    divisions: 8,
+    constraints: [{ id: 'c', kind: 'fixed', selector: { kind: 'face', axis: 0, side: 'min' } }],
+    loads: [
+      {
+        id: 'l',
+        kind: 'force',
+        selector: { kind: 'face', axis: 0, side: 'max' },
+        vector: [0, 0, -50],
+      },
+    ],
+  },
+});
+check(
+  'simulation reactions balance',
+  Math.abs((simStatic.reactionsN?.[2] ?? 0) - 50) < 1e-3,
+  `(${simStatic.reactionsN?.join(',')})`,
+);
+check(
+  'simulation stress + safety factor',
+  (simStatic.maxVonMisesMpa ?? 0) > 0 && (simStatic.minSafetyFactor ?? 0) > 0,
+  `(VM ${simStatic.maxVonMisesMpa?.toFixed(2)} MPa)`,
+);
+const simThermal = solveSimulation({
+  mesh: result.mesh,
+  material: simMaterial,
+  study: {
+    id: 'smoke-thermal',
+    name: 'smoke thermal',
+    type: 'thermal',
+    divisions: 6,
+    ambientC: 20,
+    loads: [
+      {
+        id: 'a',
+        kind: 'temperature',
+        selector: { kind: 'face', axis: 0, side: 'min' },
+        magnitude: 20,
+      },
+      {
+        id: 'b',
+        kind: 'temperature',
+        selector: { kind: 'face', axis: 0, side: 'max' },
+        magnitude: 80,
+      },
+    ],
+  },
+});
+check(
+  'simulation thermal endpoints',
+  Math.abs((simThermal.minTemperatureC ?? 0) - 20) < 1e-4 &&
+    Math.abs((simThermal.maxTemperatureC ?? 0) - 80) < 1e-4,
+);
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -1152,6 +1218,12 @@ for (const name of [
   'dockflow_cad_resolveAppearance',
   'dockflow_cad_massAnalysis',
   'dockflow_cad_calibrateCanvas',
+  'dockflow_cad_simulationStudyTypes',
+  'dockflow_cad_simulationSolve',
+  'dockflow_cad_simulationConvergence',
+  'dockflow_cad_simulationCompare',
+  'dockflow_cad_simulationProbe',
+  'dockflow_cad_simulationReport',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

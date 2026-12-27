@@ -30,16 +30,31 @@ import {
   SHEET_METAL_RULE_LIBRARY,
   sheetMetalFlatPattern,
 } from '../lib/cad/sheet-metal';
+import {
+  compareResults,
+  probeResult,
+  SIMULATION_STUDY_TYPES,
+  solveSimulation,
+  studyMaterial,
+} from '../lib/cad/simulation';
 import { solveSketch } from '../lib/cad/solve-sketch';
 import type {
   CadConstraint,
   CadDesign,
   CadMassProperties,
   CadRecomputeResult,
+  CadSimulationStudy,
 } from '../lib/cad-types';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
-import { constraintInput, designInput, entityInput, num, pointRefInput } from './cad-input';
+import {
+  constraintInput,
+  designInput,
+  entityInput,
+  num,
+  pointRefInput,
+  simulationStudyInput,
+} from './cad-input';
 import { cadKernelInstalled, callCadKernel } from './cad-kernel';
 import { protectedProcedure, requireDb, t } from './procedure';
 
@@ -172,6 +187,48 @@ function withHistoryStates(
         : []),
     ],
   };
+}
+
+/** Recompute (with study simplification suppressions) → mesh for §11. */
+async function simulationMesh(
+  userId: string,
+  document: CadDesign,
+  study: CadSimulationStudy,
+): Promise<{ positions: number[]; indices: number[] }> {
+  const suppressed = new Set(study.suppressFeatureIds ?? []);
+  const simplified: CadDesign = suppressed.size
+    ? { ...document, features: document.features.filter((f) => !suppressed.has(f.id)) }
+    : document;
+  const prepared = prepareDesignWithReport(simplified);
+  if (hasAssembly(simplified)) {
+    const { instances } = await assemblyRequest(userId, prepared.document, prepareDesign);
+    const result = await kernel<CadRecomputeResult>({ op: 'assembly', instances });
+    return result.mesh;
+  }
+  const result = await kernel<CadRecomputeResult>({
+    op: 'recompute',
+    design: prepared.document,
+  });
+  return result.mesh;
+}
+
+async function runStudy(userId: string, document: CadDesign, study: CadSimulationStudy) {
+  try {
+    const mesh = await simulationMesh(userId, document, study);
+    return solveSimulation({ mesh, study, material: studyMaterial(document, study) });
+  } catch (error) {
+    if (error instanceof TRPCError) throw error;
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: error instanceof Error ? error.message : 'simulation failed',
+    });
+  }
+}
+
+function findStudy(document: CadDesign, studyId: string): CadSimulationStudy {
+  const study = (document.simulationStudies ?? []).find((entry) => entry.id === studyId);
+  if (!study) throw new TRPCError({ code: 'NOT_FOUND', message: `unknown study ${studyId}` });
+  return study;
 }
 
 export const cadRouter = t.router({
@@ -640,6 +697,118 @@ export const cadRouter = t.router({
           message: error instanceof Error ? error.message : 'canvas calibration failed',
         });
       }
+    }),
+
+  /** Simulation study types (§11). */
+  simulationStudyTypes: protectedProcedure.query(async () => SIMULATION_STUDY_TYPES),
+  /** Solve one study (by id from the design, or an ad-hoc study). */
+  simulationSolve: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        studyId: z.string().min(1).max(100).optional(),
+        study: simulationStudyInput.optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const study =
+        (input.study as CadSimulationStudy | undefined) ?? findStudy(document, input.studyId ?? '');
+      return runStudy(ctx.session.user.id, document, study);
+    }),
+  /** Mesh convergence: same study at increasing refinement. */
+  simulationConvergence: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        studyId: z.string().min(1).max(100),
+        divisions: z.array(z.number().int().min(2).max(14)).min(2).max(5),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const study = findStudy(document, input.studyId);
+      const rows = [];
+      for (const divisions of input.divisions) {
+        const result = await runStudy(ctx.session.user.id, document, { ...study, divisions });
+        rows.push({
+          divisions,
+          elements: result.mesh.elements,
+          maxVonMisesMpa: result.maxVonMisesMpa ?? null,
+          maxDisplacementMm: result.maxDisplacementMm ?? null,
+          maxTemperatureC: result.maxTemperatureC ?? null,
+        });
+      }
+      return rows;
+    }),
+  /** Headline comparison between two studies / design versions. */
+  simulationCompare: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        studyIdA: z.string().min(1).max(100),
+        studyIdB: z.string().min(1).max(100),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const a = await runStudy(ctx.session.user.id, document, findStudy(document, input.studyIdA));
+      const b = await runStudy(ctx.session.user.id, document, findStudy(document, input.studyIdB));
+      return compareResults(a, b);
+    }),
+  /** Probe solved values at a point. */
+  simulationProbe: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        studyId: z.string().min(1).max(100),
+        point: z.tuple([num, num, num]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const result = await runStudy(
+        ctx.session.user.id,
+        document,
+        findStudy(document, input.studyId),
+      );
+      return probeResult(result, input.point);
+    }),
+  /** PDF report for a solved study (base64). */
+  simulationReport: protectedProcedure
+    .input(z.object({ document: designInput, studyId: z.string().min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const document = input.document as CadDesign;
+      const study = findStudy(document, input.studyId);
+      const result = await runStudy(ctx.session.user.id, document, study);
+      const { PDFDocument, StandardFonts, rgb } = await import('pdf-lib');
+      const pdf = await PDFDocument.create();
+      const page = pdf.addPage([595, 842]);
+      const font = await pdf.embedFont(StandardFonts.Helvetica);
+      const lines = [
+        `Simulation report: ${study.name}`,
+        `Type: ${study.type}  Material: ${result.materialId}`,
+        `Mesh: ${result.mesh.elements} elements, ${result.mesh.nodes} nodes`,
+        `Max von Mises: ${result.maxVonMisesMpa?.toFixed(2) ?? '-'} MPa`,
+        `Max displacement: ${result.maxDisplacementMm?.toFixed(4) ?? '-'} mm`,
+        `Min safety factor: ${result.minSafetyFactor?.toFixed(2) ?? '-'}`,
+        `Reactions (N): ${result.reactionsN?.map((v) => v.toFixed(1)).join(', ') ?? '-'}`,
+        `Max temperature: ${result.maxTemperatureC?.toFixed(1) ?? '-'} C`,
+        `Modal frequencies (Hz): ${result.modalFrequenciesHz?.map((v) => v.toFixed(1)).join(', ') ?? '-'}`,
+        `Buckling load factor: ${result.bucklingLoadFactor?.toFixed(3) ?? '-'}`,
+        ...result.warnings.map((warning) => `Warning: ${warning}`),
+      ];
+      lines.forEach((line, index) => {
+        page.drawText(line.slice(0, 110), {
+          x: 48,
+          y: 790 - index * 22,
+          size: index === 0 ? 16 : 11,
+          font,
+          color: rgb(0.1, 0.1, 0.1),
+        });
+      });
+      const bytes = await pdf.save();
+      return { pdfBase64: Buffer.from(bytes).toString('base64'), result };
     }),
   sheetMetalRules: protectedProcedure.query(async () => SHEET_METAL_RULE_LIBRARY),
   sheetMetalFlatPattern: protectedProcedure
