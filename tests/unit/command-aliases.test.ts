@@ -161,11 +161,21 @@ describe('command aliases', () => {
     ]) {
       expect(ids).toContain(id);
     }
-    // No-handler commands are not faked.
+    // Batch 4: extensions/open-folder/tasks/snippets/sync/updates/symbols.
+    for (const id of [
+      'workbench.view.extensions',
+      'workbench.action.files.openFolder',
+      'workbench.action.tasks.runTask',
+      'workbench.action.configureSnippets',
+      'workbench.action.sync.configure',
+      'workbench.action.checkForUpdates',
+      'workbench.action.showAllSymbols',
+    ]) {
+      expect(ids).toContain(id);
+    }
+    // No-handler commands are not faked (no debug-adapter surface).
     expect(ids).not.toContain('workbench.action.debug.start');
-    expect(ids).not.toContain('workbench.view.extensions');
-    expect(ids).not.toContain('workbench.action.showAllSymbols');
-    expect(ids).not.toContain('workbench.action.files.openFolder');
+    expect(ids).not.toContain('workbench.view.debug');
   });
 
   test('keybindings are theme-managed and VS Code profile ships the keymap as data', () => {

@@ -46,6 +46,11 @@ import {
   scanSymbols,
 } from '@/lib/outline';
 import { getSettingsValues, useSetting } from '@/lib/settings';
+import { parseCodeSnippets, SNIPPETS_PATH } from '@/lib/snippets/parse-code-snippets';
+import {
+  registerSnippetCompletions,
+  setUserSnippets,
+} from '@/lib/snippets/register-snippet-completions';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import {
@@ -100,6 +105,24 @@ function publishEditorActions(editor: MountedEditor, panelId: string) {
     return true;
   });
   editor.onDidDispose(dispose);
+}
+
+/**
+ * User snippets (`.vscode/dockflow.code-snippets`): refresh the
+ * completion-provider cache from the files API; absent file = none.
+ */
+function useUserSnippets(enabled: boolean) {
+  const trpc = useTRPC();
+  const snippets = useQuery({
+    ...trpc.files.read.queryOptions({ path: SNIPPETS_PATH }),
+    enabled,
+    retry: false,
+    staleTime: 30_000,
+  });
+  const content = snippets.data?.content;
+  useEffect(() => {
+    setUserSnippets(parseCodeSnippets(content ?? null));
+  }, [content]);
 }
 
 /**
@@ -304,6 +327,7 @@ function RealFileEditor({ path }: { path: string }) {
   useEffect(() => {
     if (lspActive && lspServer) void ensureLspClient(lspServer, workspaceRoot);
   }, [lspActive, lspServer, workspaceRoot]);
+  useUserSnippets(Boolean(session));
   const [draft, setDraft] = useState<string | null>(null);
   const [cursor, setCursor] = useState<CursorState>({ line: 1, column: 1, selected: 0 });
   const loadedPath = useRef<string | null>(null);
@@ -523,8 +547,9 @@ function RealFileEditor({ path }: { path: string }) {
           theme={monacoTheme}
           value={content}
           onChange={(value) => setDraft(value ?? '')}
-          onMount={(editor) => {
+          onMount={(editor, monaco) => {
             editorRef.current = editor;
+            registerSnippetCompletions(monaco);
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
             publishEditorActions(editor, editorPanelId(path));
@@ -565,6 +590,7 @@ function UntitledEditor() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session, isPending: isSessionPending } = useSession();
+  useUserSnippets(Boolean(session));
   const [content, setContent] = useState(() => {
     try {
       return localStorage.getItem(UNTITLED_KEY) ?? '';
@@ -676,8 +702,9 @@ function UntitledEditor() {
               // ignore
             }
           }}
-          onMount={(editor) => {
+          onMount={(editor, monaco) => {
             editorRef.current = editor;
+            registerSnippetCompletions(monaco);
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
             publishEditorActions(editor, 'editor');

@@ -3,8 +3,8 @@ import { type CommandAlias, registerCommandAlias } from '@/lib/keybindings';
 /**
  * VS Code command catalogue (parity §30): VS Code id/title/category as
  * alias data over existing Dockflow commands. Only commands with a real
- * Dockflow handler are listed — debug/tasks/extensions commands stay
- * out until their handlers exist, never faked. Editor actions need no
+ * Dockflow handler are listed — the debug commands stay out until a
+ * debug-adapter surface exists, never faked. Editor actions need no
  * alias: the shell registers them canonically under their Monaco /
  * VS Code ids (`EDITOR_ACTION_COMMANDS` in lib/editor-actions.ts).
  *
@@ -312,6 +312,48 @@ export const VSCODE_COMMAND_ALIASES: readonly CommandAlias[] = [
   },
   { id: 'git.stash', label: 'Stash', category: 'Git', targetId: 'git.stash-command' },
   { id: 'git.merge', label: 'Merge Branch...', category: 'Git', targetId: 'git.merge-command' },
+  {
+    id: 'workbench.view.extensions',
+    label: 'Show Extensions',
+    category: 'View',
+    targetId: 'general.extensions',
+  },
+  {
+    id: 'workbench.action.files.openFolder',
+    label: 'Open Folder...',
+    category: 'File',
+    targetId: 'file.open-folder',
+  },
+  {
+    id: 'workbench.action.tasks.runTask',
+    label: 'Run Task',
+    category: 'Tasks',
+    targetId: 'tasks.run',
+  },
+  {
+    id: 'workbench.action.configureSnippets',
+    label: 'Configure Snippets',
+    category: 'Preferences',
+    targetId: 'editor.configure-snippets',
+  },
+  {
+    id: 'workbench.action.sync.configure',
+    label: 'Settings Sync: Configure...',
+    category: 'Preferences',
+    targetId: 'general.sync-configure',
+  },
+  {
+    id: 'workbench.action.checkForUpdates',
+    label: 'Check for Updates...',
+    category: 'Help',
+    targetId: 'general.check-for-updates',
+  },
+  {
+    id: 'workbench.action.showAllSymbols',
+    label: 'Go to Symbol in Workspace...',
+    category: 'Go',
+    targetId: 'editor.show-all-symbols',
+  },
 ];
 
 export function registerVscodeCommandAliases(): () => void {

@@ -63,7 +63,11 @@
       "workbench.action.navigateBack": "ctrl+-",
       "workbench.action.navigateForward": "ctrl+shift+-",
       "workbench.action.openRecent": "mod+r",
-      "workbench.action.newWindow": "mod+shift+n"
+      "workbench.action.newWindow": "mod+shift+n",
+      "workbench.view.extensions": "mod+shift+x",
+      "workbench.action.files.openFolder": "mod+k mod+o",
+      "workbench.action.tasks.runTask": "mod+shift+b",
+      "workbench.action.showAllSymbols": "mod+t"
     }
   }
 }

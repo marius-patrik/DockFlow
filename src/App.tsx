@@ -63,8 +63,10 @@ const KeychainBridgeHost = lazy(() =>
   })),
 );
 
+import i18n from '@/i18n';
 import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
+import { APP_VERSION } from '@/lib/help/app-version';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
 import { handleKeybindingEvent, registerCommand, runCommandById } from '@/lib/keybindings';
 import {
@@ -104,6 +106,9 @@ import {
   toggleSecondarySidebar,
   useDockAreaState,
 } from '@/lib/layout';
+import { requestLineReveal } from '@/lib/outline';
+import { PALETTE_OPEN_EVENT, requestPaletteOpen } from '@/lib/palette/palette-open-request';
+import { replaceDynamicCommands } from '@/lib/palette/replace-dynamic-commands';
 import { navigateShellPanelHistory, recordShellPanelActivation } from '@/lib/panel-history';
 import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
@@ -120,13 +125,20 @@ import {
   settingsSaveQueue,
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
+import { SNIPPETS_PATH, SNIPPETS_TEMPLATE } from '@/lib/snippets/parse-code-snippets';
+import {
+  parseWorkspaceSymbolResults,
+  WORKSPACE_SYMBOL_QUERY,
+} from '@/lib/symbols/parse-workspace-symbol-results';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
+import { parseWorkspaceTasks } from '@/lib/tasks/parse-workspace-tasks';
 import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
 import { useFileWatch } from '@/lib/watch';
 import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
+import { resolveUpdateChannel } from '@/lib/workbench-options/resolve-settings-batch4';
 import type { AppRouter } from '@/server/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
 
@@ -882,6 +894,8 @@ function DockflowShell() {
           ['general.keybindings-json', 'Open keybindings JSON', 'keybindings'],
           ['general.select-icon-theme', 'Select icon theme / profile', 'profiles'],
           ['general.manage-profiles', 'Manage profiles', 'profiles'],
+          ['general.extensions', 'Show extensions (language servers)', 'language-servers'],
+          ['general.sync-configure', 'Configure settings sync', 'form'],
         ] as const
       ).map(([id, label, tab]) =>
         registerCommand({
@@ -1028,6 +1042,160 @@ function DockflowShell() {
           },
         }),
       ),
+      // Batch-4 canonicals (docs/plans/vscode-commands-batch4.md):
+      // open folder, updates, snippets, tasks, workspace symbols.
+      registerCommand({
+        id: 'file.open-folder',
+        label: 'Open folder / workspace',
+        category: 'File',
+        defaultBinding: '',
+        handler: () => {
+          openPanel('files');
+          requestAnimationFrame(() =>
+            window.dispatchEvent(new CustomEvent('dockflow:open-folder')),
+          );
+        },
+      }),
+      registerCommand({
+        id: 'general.check-for-updates',
+        label: 'Check for updates',
+        category: 'General',
+        defaultBinding: '',
+        handler: () => {
+          const channel = resolveUpdateChannel(loadLocalSettings().values['update.channel']);
+          if (channel === 'none') {
+            toast.add({
+              title: i18n.t('workbenchCommands.updatesOff'),
+              description: i18n.t('workbenchCommands.updatesOffHint'),
+            });
+            return;
+          }
+          void fetch('/api/health')
+            .then((response) => {
+              if (!response.ok) throw new Error(String(response.status));
+              toast.add({
+                title: i18n.t('workbenchCommands.upToDate', { version: APP_VERSION }),
+                description: i18n.t('workbenchCommands.upToDateHint', { channel }),
+              });
+            })
+            .catch((error: unknown) =>
+              toast.add({
+                title: i18n.t('workbenchCommands.updateCheckFailed'),
+                description: error instanceof Error ? error.message : String(error),
+              }),
+            );
+        },
+      }),
+      registerCommand({
+        id: 'editor.configure-snippets',
+        label: 'Configure user snippets',
+        category: 'Editor',
+        defaultBinding: '',
+        handler: () => {
+          void (async () => {
+            try {
+              await client.files.read.query({ path: SNIPPETS_PATH });
+            } catch {
+              await client.files.write.mutate({
+                path: SNIPPETS_PATH,
+                content: SNIPPETS_TEMPLATE,
+              });
+            }
+            useAppStore.getState().openFile(SNIPPETS_PATH);
+          })().catch((error: unknown) =>
+            toast.add({
+              title: i18n.t('workbenchCommands.snippetsFailed'),
+              description: error instanceof Error ? error.message : String(error),
+            }),
+          );
+        },
+      }),
+      registerCommand({
+        id: 'tasks.run',
+        label: 'Run task',
+        category: 'Tasks',
+        defaultBinding: '',
+        handler: () => {
+          void (async () => {
+            const read = async (path: string) => {
+              try {
+                return (await client.files.read.query({ path })).content;
+              } catch {
+                return null;
+              }
+            };
+            const tasks = parseWorkspaceTasks(
+              await read('package.json'),
+              await read('.vscode/tasks.json'),
+            );
+            if (tasks.length === 0) {
+              toast.add({
+                title: i18n.t('workbenchCommands.noTasks'),
+                description: i18n.t('workbenchCommands.noTasksHint'),
+              });
+              return;
+            }
+            replaceDynamicCommands(
+              'workspace-tasks',
+              tasks.map((task) => ({
+                id: `tasks.run.${task.id}`,
+                label: i18n.t('workbenchCommands.runTask', { label: task.label }),
+                category: 'Tasks',
+                defaultBinding: '',
+                handler: () => {
+                  openPanel('terminal');
+                  requestAnimationFrame(() =>
+                    window.dispatchEvent(
+                      new CustomEvent('dockflow:terminal-run', {
+                        detail: { command: task.command },
+                      }),
+                    ),
+                  );
+                },
+              })),
+            );
+            requestPaletteOpen(i18n.t('workbenchCommands.runTask', { label: '' }).trim());
+          })();
+        },
+      }),
+      registerCommand({
+        id: 'editor.show-all-symbols',
+        label: 'Go to symbol in workspace',
+        category: 'Editor',
+        defaultBinding: '',
+        handler: () => {
+          void (async () => {
+            const { results } = await client.files.search.query({
+              query: WORKSPACE_SYMBOL_QUERY,
+              options: { regex: true, caseSensitive: true, maxResults: 1000 },
+            });
+            const symbols = parseWorkspaceSymbolResults(results);
+            if (symbols.length === 0) {
+              toast.add({ title: i18n.t('workbenchCommands.noSymbols') });
+              return;
+            }
+            replaceDynamicCommands(
+              'workspace-symbols',
+              symbols.map((symbol) => ({
+                id: `symbol.${symbol.path}:${symbol.line}`,
+                label: `${i18n.t('workbenchCommands.symbol', { name: symbol.name })} — ${symbol.kind} · ${symbol.path}:${symbol.line}`,
+                category: 'Symbols',
+                defaultBinding: '',
+                handler: () => {
+                  useAppStore.getState().openFile(symbol.path);
+                  requestLineReveal(symbol.path, symbol.line);
+                },
+              })),
+            );
+            requestPaletteOpen(i18n.t('workbenchCommands.symbol', { name: '' }).trim());
+          })().catch((error: unknown) =>
+            toast.add({
+              title: i18n.t('workbenchCommands.noSymbols'),
+              description: error instanceof Error ? error.message : String(error),
+            }),
+          );
+        },
+      }),
       registerVscodeCommandAliases(),
     ];
     const unsubscribeHistory = useAppStore.subscribe((state, previous) => {
@@ -1075,14 +1243,16 @@ function DockflowShell() {
     };
     window.addEventListener('keydown', onKeyDown, true);
     window.addEventListener('dockflow:open-palette', onOpenPalette);
+    window.addEventListener(PALETTE_OPEN_EVENT, onOpenPalette);
     window.addEventListener('dockflow:help', onHelp);
     return () => {
       for (const dispose of disposers) dispose();
       window.removeEventListener('keydown', onKeyDown, true);
       window.removeEventListener('dockflow:open-palette', onOpenPalette);
+      window.removeEventListener(PALETTE_OPEN_EVENT, onOpenPalette);
       window.removeEventListener('dockflow:help', onHelp);
     };
-  }, []);
+  }, [client]);
 
   return (
     <div
