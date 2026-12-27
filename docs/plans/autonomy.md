@@ -1,6 +1,9 @@
 # Autonomy plan — agentic coding at maximum, self-maintaining long term
 
-Status: phase 1 implemented 2026-12-27 (Patrik: "apply everything
+Status: phase 1 implemented 2026-12-27; phase 2 (worktree-by-default
+ dispatch enforcement, AGENTS.md split, strict-plus TS ratchet)
+ implemented 2026-12-27 — Stryker/fast-check/type-aware lint still
+ pending Patrik dependency picks (Patrik: "apply everything
 you've learned where relevant"). Source: three-track deep research
 (orchestration / self-maintenance / context), report in Percy's
 research notes 2026-12-27; key evidence: DORA 2025 (AI amplifies,
@@ -35,6 +38,9 @@ main stays green — that is what makes max parallel survivable.)
 | Golden-task eval set + rubric | `docs/eval/golden-tasks.md` |
 | Smoke for all of the above | `scripts/autonomy-smoke.ts` (verify glob) |
 | Rules in agent instructions | `.agents/AGENTS.md` § Autonomy & gates |
+| Worktree-by-default dispatch + serial merge queue + main-commit guard/hook | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
+| AGENTS.md split (rules+gotchas stay; reference/history just-in-time) | `docs/agents/architecture.md`, `docs/CHANGELOG-AGENTS.md` |
+| Strict-plus TS per-flag error ratchet | `scripts/strict-plus.ts`, `strict-plus-baseline.json` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -129,16 +135,21 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    Needs dependency approval; heavy-gate the runs.
 2. **fast-check** to replace hand-rolled property RNG (shrinking +
    seed replay). Dependency approval.
-3. **Strict-plus TS**: `noUncheckedIndexedAccess`,
-   `exactOptionalPropertyTypes`, `verbatimModuleSyntax` — enable per
-   directory behind ratchet counts, not big-bang. Ban new `any`/`as`/`!`
-   without written reason (ratchet already counts `any` forms).
+3. **Strict-plus TS** — DONE (ratchet form): `scripts/strict-plus.ts`
+   measures per-flag tsc error counts vs `strict-plus-baseline.json`,
+   only shrinking; flag at zero is enabled in `tsconfig.json`.
+   Baselines 2026-12-27: verbatimModuleSyntax 99 (first target),
+   exactOptionalPropertyTypes 693, noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** (typescript-eslint
    type-checked rules / boundary plugin) alongside Biome; Biome stays
    formatter + fast lint.
-5. **Worktree-by-default dispatch**: coordinator claims slot +
-   worktree per agent, serial merge queue script (merge → affected
-   verify → next), slot env files (ports/schema) injected.
+5. **Worktree-by-default dispatch** — DONE: `scripts/dispatch.ts`
+   (slot + worktree + `.slot.env`, no shared-checkout mode; slot claim
+   creates the worktree by default, `--no-worktree` explicit opt-out),
+   `scripts/merge-queue.ts` (integration lock, clean-main refusal,
+   merge → fast gates), `scripts/worktree-guard.ts` +
+   `.githooks/pre-commit` blocking direct main commits
+   (`scripts/install-hooks.ts`, explicit integration escape).
 6. **Golden eval runner**: scripted scoring of `docs/eval/` tasks,
    run on model/prompt/AGENTS change; track merge-ready/revert/cost.
 7. **Coverage ratchet** once a coverage runner is chosen (bun test
@@ -147,7 +158,11 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    updated only via reviewed change, never auto-accept.
 9. **Renovate + merge queue** activate on first GitHub push
    (Patrik declined push 2026-12-27; config ready).
-10. **AGENTS.md split/prune** per audit above; nested per-area files.
+10. **AGENTS.md split/prune** — DONE: maintenance log →
+    `docs/CHANGELOG-AGENTS.md`, architecture notes →
+    `docs/agents/architecture.md`; AGENTS.md 1,118 → ~456 lines
+    (binding rules + gotchas only), line ratchet baseline shrunk.
+    Nested per-area AGENTS.md files remain future work.
 
 ## Hard rules (also in AGENTS.md)
 

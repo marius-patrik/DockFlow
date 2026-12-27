@@ -238,149 +238,9 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 ## Architecture notes
 
-- Dev: Rsbuild 127.0.0.1:5173 proxies `/api` → Bun API 127.0.0.1:3001 (ws).
-  LiteLLM gateway 127.0.0.1:4000. All bind VM localhost only.
-- Self-recovery: systemd `dockflow-db/api/dev/tunnel/litellm`
-  (Restart=always, canonical units `ops/systemd/`), tunnel retry loop heals
-  Mac sleep/wake, 10-min watchdog cron runs `ops/ensure-stack.sh` on health
-  failure. Manual recovery: `ops/ensure-stack.sh`. VM replacements wipe /etc
-  and perms; ensure-stack heals (worst ~10 min).
-- Panels: Files, Git (Source Control), GitHub, Code, Diagram (ex-Mermaid),
-  Database, Terminal, Settings, Chat, Browser (+`browser:<id>`), Keychain,
-  Document (+`document:<path>`, legacy `pdf:` aliases). Two secondary tab
-  areas, both native Dockview edge groups with tabs draggable to/from main
-  and each other: secondary panel (bottom/right/left/top, `mod+j`) and
-  secondary sidebar (left/right, side independent of main sidebar,
-  `mod+alt+b`, width setting). Dockview allows one edge group per
-  position: if both want the same side, the area being opened/moved takes
-  it and the other flips to the opposite side (setting updated). Shared
-  machinery in `src/lib/layout.ts` (`EdgeArea`); shell-layout config is
-  version 2 (v1→v2 migration appends the secondary-sidebar toggle).
-- Diagram: interactive-first React Flow visual editor (lazy chunk
-  `DiagramVisualEditor.tsx`) + Monaco code view; bidirectional sync in
-  `src/lib/diagram-model.ts` (flowchart subset parse/generate). Persisted
-  source of truth stays Mermaid `code` (localStorage + Postgres `diagrams`,
-  name/code only — no JSON column/migration); layout/actor/note/routing ride
-  in a trailing `%% dockflow:visual {json}` comment. Non-flowchart types stay
-  code+preview with a notice; unparsed lines are preserved verbatim
-  (`extraLines`) and warned about, never silently dropped.
-- Settings: schema repo-root `settings.json` (sections General/Layout/
-  Appearance/per-app; every field described; cleanup contract
-  `docs/plans/settings-cleanup.md`), custom renderer, shadcn field +
-  zod, values localStorage + Postgres, per profile. Renamed keys keep
-  permanent read aliases (`src/lib/setting-key-aliases.ts`, migrated at
-  every ingress by `migrateSettingKeys`); write current names only. Parametric theming `src/lib/theme.ts`
-  (125+ vars); Monaco/xterm/Mermaid/Dockview follow vars. Colour parsing
-  `src/lib/color/` (one function per file); `themeColorHex()` normalises for Monaco/xterm.
-  Monaco: `--editor-*` vars default to shell var() chains (syntax rides the
-  terminal palette; profiles set editor+syntax+`--font-mono` explicitly);
-  `buildMonacoTheme` derives every chrome surface (widgets/minimap/
-  scrollbars/brackets/diff/peek) from the palette, `useMonacoOptions`
-  (font/density/motion) is the one options source for all Monaco surfaces,
-  widget radius/shadow/font CSS in index.css. Re-derives on theme-stack,
-  accent, density, highlight and <html> attribute changes.
-- Shell layout edit mode: element registry `src/lib/shell-layout.ts`,
-  config persisted `general.shellLayout`; seeded from location settings
-  until first edit. Right-clicking any shell element (instance wrapper
-  `data-shell-instance`, or a pinned-apps surface) offers Configure…
-  (edit mode, element selected; inspector shows instance flex/style
-  plus every global setting the element owns via `settingsKeys` on its
-  registry def) and Remove element (pinned surfaces hide via
-  `general.pinnedPlacement: hidden`); re-add from the edit palette.
-- Pinned apps placement (`general.pinnedPlacement`, ADR-0025): sidebar |
-  activity-bar (left/right/top/bottom/hidden, independent of main
-  sidebar) | dock-floating (macOS, bottom/left/right, magnification
-  setting). The Windows taskbar is the bottom activity bar with
-  `general.activityBarAlign: center`, `general.activityBarStartButton`,
-  labels setting and `--activitybar-*` geometry — general options, no
-  taskbar/edge-dock component (stored `dock-edge` migrates to
-  `activity-bar-bottom`). Omnibar location `activity-bar` (replaced
-  `sidebar`) renders the search field/button inside the pinned surface.
-  Surfaces in `src/components/PinnedApps.tsx` share button/badges/
-  drag-reorder/context actions (`pinned-app` target, Placement submenu)
-  and `data-highlight-active`; `pinned-list` shell element is the sidebar
-  surface (placeholder in edit mode otherwise, inspector carries the
-  placement selects). Profile defaults: VS Code activity bar, macOS
-  floating dock, Windows bottom activity bar (titlebar+statusbar hidden
-  via `hiddenRegions`), Dockflow/Claude/ChatGPT sidebar.
-- Sidebar lower section (element id `file-tree`): header dropdown
-  switches Files / Source Control / GitHub / Outline / Search
-  (`general.sidebarSection`, `src/components/SidebarSection.tsx`).
-  Unified components, density variant only: `FileTree`,
-  `SourceControl`, `GitHubBrowser`, `WorkspaceSearchResults`
-  (compact = sidebar, comfortable = tab; tab wrappers keep
-  toolbar/omnibar/diff). Sidebar diff click parks a pending selection
-  (`requestGitDiff`) and opens the Git tab; Outline/Search line jumps
-  park a reveal request (`src/lib/outline.ts`, editor consumes it).
-  `git.discard` endpoint: worktree/staged/untracked modes.
-- Chat: AI SDK → LiteLLM; ACP agents stdio, fs/terminal restricted to project
-  root; Percy bridge via `~/workspace/percy-bridge/{inbox,outbox,processed}`
-  (protocol `ops/percy-bridge.md`) — inbox messages are Patrik's own
-  authenticated messages.
-- Browser: Scramjet rewriting proxy, native iframes, SW scope `/scramjet/`,
-  server-mediated transport, auth-gated wisp endpoint. Hard limits accepted:
-  Widevine DRM origin-binding, antibot (VM IP/TLS fingerprint). Companion
-  extension deferred (build later). Iframe permissions default-deny:
-  sandbox `allow-scripts allow-same-origin allow-forms allow-popups
-  allow-downloads`, `allow="autoplay; fullscreen"` only.
-- Keychain: client-side envelope crypto (Argon2id KEK → wrapped vault key →
-  per-item XChaCha20-Poly1305), virtual passkey authenticator (ES256,
-  fmt-none). Metadata plaintext for search (documented trade-off).
-  Page→vault requests go through the one shell-mounted
-  `KeychainBridgeHost` (lazy chunk): source binds to a registered
-  Browser iframe (`src/lib/browser-frame-registry.ts`), page identity is
-  the panel-read proxied URL, rpId/autofill host validate against it
-  (`src/lib/keychain-bridge-validation.ts`), user confirms every secret
-  release, responses are origin-pinned. Contract:
-  `docs/plans/browser-keychain-trust-boundary.md`.
-- Document: one editor any file type; Tiptap WYSIWYG + Typst source +
-  LaTeX/Markdown; pandoc `--sandbox` conversions. Processing is
-  server-side (`document.pdf.*` pdf-lib ops + pdf.js text extraction,
-  `document.typst.*` Tiptap↔Typst serialization; contract
-  `docs/plans/server-processing-phase-1.md`); client keeps PDF
-  rendering/search, redaction-box drawing + page rasterisation, and
-  outline/plain-text UI derivation. Shared contract types:
-  `src/lib/document-types.ts` (import-free, server-safe).
-  Full Word parity is not achievable custom — gaps documented to Patrik.
-- Database: Postgres/MySQL/SQLite, saved connections, AES-256-GCM encrypted
-  passwords, SQL console read-only toggle default ON (engine-enforced).
-- Auth: Better Auth email/password live. GitHub via `gh` CLI device flow
-  (no OAuth app): per-user `GH_CONFIG_DIR=data/gh/<user>/` (0700,
-  `--insecure-storage` for isolation), token encrypted in
-  `github_connections` (db-connection encryption), Octokit falls back to
-  it; `GH_BIN` override. Logout is local only, no GitHub revocation.
-  Google/Apple providers env-gated, unconfigured; Apple needs paid dev
-  account + verified HTTPS domain. Registration open; host access is
-  the `user.host_access` flag (default false, read fresh per gated
-  call): terminal/watch WS, files, git, database writes, ACP and
-  gated MCP tools require it (`hostProcedure`,
-  `src/server/host-access.ts`, contract `docs/plans/host-access.md`).
-  Owner grants per account in Settings → Host access.
-- Clipboard: one API `src/lib/clipboard.ts` (migration barrel;
-  implementations one function per file in `src/lib/clipboard/`, shared
-  state in named `*-state.ts` modules; same pattern for
-  `src/lib/keychain-crypto/` and `src/server/db-drivers/` — god-file
-  splits phase 1, 2026-12-27) (write/read text/rich/image,
-  execCommand fallback, permission-denied toasts); never call
-  `navigator.clipboard` ad hoc. History localStorage + Postgres
-  (`clipboard_items`), manager dialog + shell element + `mod+shift+v`;
-  sensitive copies (keychain, password fields,
-  `[data-clipboard-sensitive]`) never enter history. Context-menu
-  clipboard section everywhere; per-surface providers (Monaco, xterm,
-  DB grid, file tree, browser iframe via inject bridge).
-
-- Async ownership (ADR-0027, contract `docs/plans/async-ownership.md`):
-  every save sequences through `createRevisionedSaveQueue`
-  (`src/lib/save-queue/`, single-flight + coalescing + revisions +
-  generation tombstone) — Document per document, Diagram per diagram
-  key, Settings one shared queue (`settings-save-queue.ts`), Layout in
-  App. Whole-record server saves accept `baseUpdatedAt` (CONFLICT when
-  stale). Account epoch (`src/lib/account-epoch.ts`) guards async
-  completions; settings/clipboard mirrors are per-account keys
-  (`<base>:<userId|anonymous>`, legacy claimed once by first account).
-  Vault epoch: lock/unlock/vault-change bump it, key+plaintext exist
-  only in one epoch of one vault. Shell-layout instance ids are
-  deterministic; applySettings reuses an unchanged layout object.
+Moved to [`docs/agents/architecture.md`](../docs/agents/architecture.md)
+(autonomy phase 2 split: this file holds binding rules + gotchas;
+reference/history load just-in-time). Update it same-change.
 
 ## Gotchas (do not regress)
 
@@ -555,17 +415,30 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   `tests/acceptance/` or baselines to make your own change pass.
 - Heavy commands (full typecheck/build/e2e) go through the semaphore:
   `bun scripts/heavy-gate.ts -- bun run typecheck` (max 2 concurrent;
-  editing/reading unlimited). Parallel work claims a slot first:
-  `bun scripts/agent-slot.ts claim <task> [--worktree]` — one agent =
-  one slot/worktree/branch/port-block/schema; never share a checkout
-  for parallel implementation; integrate serially, main stays green.
+  editing/reading unlimited).
+- Worktree-by-default (phase 2, enforced): coordinator dispatches via
+  `bun scripts/dispatch.ts <task>` (slot + worktree/branch + `.slot.env`
+  always; no shared-checkout mode). One agent = one slot/worktree/
+  branch/port-block/schema. Direct commits on main are blocked by
+  `scripts/worktree-guard.ts` + `.githooks/pre-commit`
+  (`bun scripts/install-hooks.ts` once per clone; integration escape
+  `DOCKFLOW_ALLOW_MAIN_COMMIT=1`). Integrate serially via
+  `bun scripts/merge-queue.ts <branch>` (lock, clean-main check, fast
+  gates); main stays green; release slot + remove worktree after merge.
 - Never weaken tests to pass: no added skip/retry/timeout inflation
   (`bun scripts/ci-classify.ts <log> --diff <patch>` detects it).
   Every bug fix lands with a regression test; new pure lib gets unit +
   property tests where an invariant exists.
 - Ratchets only shrink (`scripts/ratchets.ts`: any/as/suppressions +
   this file's line count — adding a rule means deleting/pruning
-  elsewhere; rule added only after the same mistake twice).
+  elsewhere; rule added only after the same mistake twice). This file
+  holds binding rules + gotchas only; architecture reference is
+  `docs/agents/architecture.md`, history `docs/CHANGELOG-AGENTS.md`.
+- Strict-plus TS (`scripts/strict-plus.ts`, baseline
+  `strict-plus-baseline.json`): error counts per flag
+  (verbatimModuleSyntax / exactOptionalPropertyTypes /
+  noUncheckedIndexedAccess) only shrink; a flag at zero gets enabled
+  in `tsconfig.json` and leaves the baseline.
 - Task briefs use `docs/templates/task-brief.md` (owned/forbidden
   globs, done-command, risk tier, budget, stop rule). Evidence bundle
   on completion: diff stat, tests run, screenshots where visual.
@@ -582,169 +455,5 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 ## Maintenance log
 
-- 2026-12-27: Document parity Paragraph slice: line spacing
-  (multiple/exact/at-least), space before/after + add/remove toggles,
-  indent steps (Ctrl+M/Ctrl+Shift+M) as paragraph/heading node attrs
-  (`src/lib/document/paragraph-format.ts`, pure + unit-tested); server
-  Typst serializer/parser round-trips them via par/block wrappers
-  (at-least approximates exact in Typst). 4 parity boxes flipped
-  (20 checked, 769 remain).
-
-- 2026-12-27: ChatGPT profile exact-match rebuild (plan
-  `docs/plans/chatgpt-profile.md`): exact dark/light surfaces
-  (#212121/#171717/#2f2f2f, light #fff/#f9f9f9), 260px conversations
-  sidebar as the one sidebar (shell sidebar + status bar hidden
-  regions — `hiddenRegions` now honoured for sidebar in AppSidebar),
-  768px column, 16px/1.75 messages, 24px user bubble, 28px inline
-  composer pill (`chat.composerLayout` general setting, theme-managed
-  with `general.startPanel`), Chat theme-var group in theme.ts +
-  index.css defaults via `data-chat-*` hooks. Headless geometry/
-  colour verified (sidebar 260 #171717, composer 768x62 r28 #2f2f2f,
-  row 36/14/r10). Remaining deltas: titlebar+tabbar double header,
-  account name in titlebar, model picker in composer, sidebar
-  header/search/gateway footer content.
-
-- 2026-12-27: settings cleanup (plan above): Layout section split from
-  General, misnamed keys renamed with aliases, start-panel/sidebar
-  labels current, grouped Settings nav + modified dots/counts +
-  per-field reset. macOS profile hides omnibar/status bar, disables
-  secondary panel/sidebar via `hiddenRegions` + `general.secondary*Enabled`.
-
-- 2026-12-27: VS Code profile exact-match rebuild (plan
-  `docs/plans/vscode-profile.md`, parity `docs/parity/vscode.md`):
-  Dark/Light Modern layers, 48px activity bar/300px sidebar/35px
-  title+tab bars/22px blue status bar, Codicon-like ui-icons,
-  activity-bar top/bottom/hidden general placements, general theme
-  vars (activity bar, tab top border, sidebar header, omnibar, bar
-  heights); fixed sidebar painting over same-side activity bar and
-  over horizontal bars. Headless geometry/colour verified.
-
-- 2026-12-27: shell spacing junction de-stacked (Patrik screenshot,
-  "the spacings have to match"): main-card gap + chrome padding measured
-  2x at every junction (8px button-to-card / corner button-to-button vs
-  4px button-to-window) and rail menu pitch was button+0 vs bar
-  button+4px. One owner per junction now: bar height element + 1x with
-  elements flush to the card-facing edge, sidebar column padding
-  window-side 1x / card-side 0, rail width button + 1x, collapsed menu
-  + toolbar + pinned + menubar + dock/activity gaps all 1x,
-  `--chrome-element-height` floored at 24px (compact buttons overflowed
-  the 21px element box), tab bar decoupled at element + 2x. Verified
-  headless geometry at compact/comfortable/spacious + expanded sidebar:
-  every measured spacing = 4px, pitch = button + 4px, account row on
-  the statusbar band.
-
-- 2026-12-27: shell corner junction fixed (Patrik screenshot):
-  collapsed rail width = `--rail-button-size` (chrome element height,
-  24px floor) + 2x spacing = statusbar height, rail buttons are that
-  square (utilities-layer restatement beats `size-8!`), account avatar
-  inset one spacing token inside its button with equal padding, main
-  grid clip radius concentric with the card corner (card radius +
-  half gap). Verified headless geometry + screenshot, compact and
-  comfortable: card gap 4px to rail and statusbar, avatar margins
-  equal to both window edges, account row on the statusbar band.
-
-- 2026-12-27: CAD slice 2 (constraints solver): `CadConstraint` contract
-  in `src/lib/cad-types.ts`, LM solver `src/lib/cad/solve-sketch.ts`
-  (DOF/redundant/conflicting diagnostics, drag targets, driven
-  dimensions), `cad.solveSketch` MCP tool + solve-before-recompute in
-  `src/server/cad.ts`, panel constraint glyphs/list/dimension editing.
-  27 fusion360 parity boxes flipped; smoke `scripts/cad-solver-smoke.ts`.
-  API restart required for `cad.solveSketch`.
-
-- 2026-12-27: context bus slices 3-5 + create-PR flow (contract
-  `docs/plans/context-bus.md`, ADR-0030): Source Control GitHub section
-  (`src/components/source-control/GitHubSection.tsx` — branch card with
-  PR/checks/review, create-PR dialog push-first + commit prefill +
-  labels/reviewers + draft-with-agent, send-failing-checks), per-hunk
-  review (`HunkReview.tsx`, `git.hunks`/`git.applyHunk` server-derived
-  single-hunk patches), branch-from-issue context action, composer
-  @diff/@selection/@terminal/@page mentions + pending-message prefill,
-  omnibar/palette (`mod+shift+p`)/toolbar create-PR + send-staged-diff
-  actions. Server: `integrations.githubBranchPullRequest`/
-  `githubRepoMeta`, create-PR labels/reviewers/dryRun, `git.pushBranch`/
-  `branchCommits`, `context.capture` branch-diff. Pure helpers
-  `src/lib/github-remote.ts` + `src/lib/diff-hunks.ts` (unit-tested);
-  smoke covers scratch-repo hunk reject/accept. API restart required.
-
-- 2026-12-27: Image slice 2 (painting core): selections/masks/gradient/fill/
-  eyedropper/history/duplicate-merge-flatten/crop-resize-rotate-trim/
-  adjustments/multi-format export/new-doc presets/zoom-pan, all server-side
-  `image.*` (MCP auto-exposed), smoke `scripts/image-smoke.ts`. History is
-  per-document JSON snapshots (30) beside the document in `data/image-docs/`.
-
-- 2026-12-27: Document parity Font slice: subscript/superscript marks
-  (Ctrl+= / Ctrl+Shift+=, mutually exclusive), font colour (standard
-  palette + Automatic + custom react-colorful bar), Change Case submenu
-  (pure `src/lib/document/change-case.ts`, unit-tested), all-caps /
-  small-caps / hidden-text marks (Ctrl+Shift+A/K/H), clear-all-formatting
-  command. Server Typst serializer/parser now round-trips doubleStrike
-  (nested strike), highlight colour, subscript/superscript, textColour,
-  allCaps/smallCaps/hiddenText. 4 parity boxes flipped (772 remain).
-
-- 2026-12-27: MCP app API (docs/plans/mcp-app-api.md, ADR-0028):
-  `src/server/mcp/` projects the whole tRPC router into MCP tools by
-  introspection at `/api/mcp` (`@modelcontextprotocol/server` 2.6.0,
-  promoted from transitive; mcp.* polling router excluded), UI-intent
-  tools queue panel/command/toolbar actions for the client
-  (`McpUiCommandHost` polls `mcp.pendingUiCommands`), state resources +
-  workflow prompts, session-cookie or `DOCKFLOW_MCP_TOKEN` bearer
-  (owner) auth, destructive/secret tools two-step confirmation-gated
-  (token bound to user+tool+input). Chat search/call meta-tools, ACP
-  `mcpServers`, Percy bridge payload consume it. Smoke:
-  `scripts/mcp-smoke.ts`. Needs API restart + hard reload; set
-  `DOCKFLOW_MCP_TOKEN` in `.env` for headless agents.
-- 2026-12-27: UX P0 phase 1 (docs/plans/ux-p0-phase1.md): empty
-  workspace is a welcome launchpad + persistent setup checklist
-  (`SetupChecklist`, localStorage), one `<main id="main-content">` +
-  skip link, `html lang` follows i18n, integer type scale via
-  `--text-*` tokens (12/13/14/16/20/24 at 14px root), 24px button
-  target floor. Headless audit: lang en, 1 main, sizes 12/13/14/24.
-
-- 2026-12-27: test floor landed (see Verification): 63 unit tests +
-  headless flow tests wired into verify. Unit tests caught pinned-
-  placement keys missing from `THEME_MANAGED_KEYS` (profile pinned
-  defaults were silently dropped by stack resolution/import) — fixed.
-- 2026-12-27: browser/keychain trust boundary (code-review criticals 1, 2,
-  14): iframe sensitive permissions default-denied; bridge command ids
-  random, results/events origin+source bound, no `'*'` postMessage
-  anywhere in the bridge/inject/passkey script; keychain bridge moved
-  from KeychainPanel to shell-mounted KeychainBridgeHost with frame
-  registry binding, registry-URL page identity, rpId registrable-suffix
-  validation, autofill exact/page-subdomain matching with public-suffix
-  set (github.io tenants isolated), confirmation before secret release;
-  credentials-request relay wired end to end (inject rebuilds
-  PublicKeyCredential shape). `scripts/keychain-bridge-smoke.ts`.
-
-- 2026-12-27: production-grade UX programme written:
-  `docs/UX-IMPROVEMENTS.md` (206 P0/P1/P2 checkboxes with acceptance
-  criteria, screenshot-audit evidence in `~/workspace/tools/pwtest/
-  ux-programme/`); PRD principle 9 records the bar. Boxes flip only with
-  verification evidence.
-
-
-Older entries: `docs/maintenance-log-archive.md`.
-- 2026-12-27 Video slice 2: ABR ladder, burn-in, deinterlace/adjustments, snapshot/storyboard.
-- 2026-12-27 Music slice 2 (queue/playlists, slot-6 worktree):
-  `music_queue` table (per account, item snapshots so catalogue
-  previews queue, context label, shuffle/repeat; internal-table
-  guard), `music.queue/setQueue` + playlist rename/delete/duplicate/
-  setPlaylistTracks/addToPlaylist (owned-id validation) auto-MCP.
-  Pure queue ops `src/lib/music-queue.ts` + smoke
-  `scripts/music-queue-smoke.ts` (19 checks). Panel: playlists
-  sidebar + detail, queue view (drag/button reorder, jump, dedupe,
-  shuffle-in-place, save-as-playlist), play-next/append from library
-  + catalogue, transport next/prev/shuffle/repeat (panel + toolbar),
-  auto-advance on ended, debounced queue persistence. Views in
-  `src/components/music/music-queue-playlist-views.tsx`. EN/CS/SK.
-  14 parity boxes flipped (17/467 remain open). Needs `music_queue`
-  table created + API restart on merge.
-- 2026-12-27 LSP slice 0+1 live (contract `docs/plans/lsp.md`, ADR-0031
-  Accepted; native Monaco client + `vscode-languageserver-protocol`
-  types): server host `src/server/lsp/` (one process per
-  user/workspace/server, initialize once, document registry, push+pull
-  diagnostics, applyEdit broker for closed files), TypeScript via
-  project/bundled `tsc --lsp --stdio`, editor `MonacoLspClient` over
-  `/api/lsp/ws` (file-URI models, definition opener, built-in TS worker
-  retired, `lsp.enabled`), agents via `lsp.*` tRPC auto-MCP.
-  Verified `scripts/lsp-smoke.ts`. Monaco lowercases didOpen URIs:
-  registry identity case-insensitive, canonical URI stored.
+Moved to [`docs/CHANGELOG-AGENTS.md`](../docs/CHANGELOG-AGENTS.md).
+Append entries there, not here; this file only shrinks (ratchet).
