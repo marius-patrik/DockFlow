@@ -240,20 +240,20 @@
 
 ## 10. Audio Output & Effects
 
-- [ ] Output device selection (browser setSinkId / Tauri native status)
-- [ ] Volume normalised across sources; loudness (EBU R128) analysis server-side
-- [ ] Equalizer: 10-band, presets (flat, rock, pop, classical, jazz, custom…)
-- [ ] Preamp gain; EQ per-file/global persistence
-- [ ] Compressor / dynamic range compression (night mode)
-- [ ] Spatializer / stereo widening; mono downmix; reverse stereo
-- [ ] Headphone virtualisation (binaural/HRTF) status + basic crossfeed
-- [ ] Pitch shift independent of rate; karaoke vocal removal (centre cut)
-- [ ] Audio filters chain order + bypass all
-- [ ] Sample-rate conversion quality setting (server resampler)
-- [ ] Audio visualisation for audio-only: spectrum, scope, VU meters, cover art
-- [ ] Gapless audio-track transitions in playlist (audio files)
-- [ ] Crossfade between playlist items (configurable seconds)
-- [ ] ReplayGain tags read/write; scan library loudness (§32)
+- [x] Output device selection (browser setSinkId / Tauri native status) (slice 12: enumerate + setSinkId on element/WebAudio graph, persisted, unsupported stated)
+- [x] Volume normalised across sources; loudness (EBU R128) analysis server-side (slice 12: loudnorm chain stage, broadcast/podcast/streaming/loud targets; scan slice 7)
+- [x] Equalizer: 10-band, presets (flat, rock, pop, classical, jazz, custom…) (slice 12: 31 Hz–16 kHz, 11 presets + custom sliders)
+- [x] Preamp gain; EQ per-file/global persistence (slice 12: whole chain global/per-file scope like Display)
+- [x] Compressor / dynamic range compression (night mode) (slice 12: gentle/night/strong/broadcast + custom threshold/ratio/makeup)
+- [x] Spatializer / stereo widening; mono downmix; reverse stereo (slice 12)
+- [x] Headphone virtualisation (binaural/HRTF) status + basic crossfeed (slice 12: bs2b cmoy/jmeier crossfeed + binaural mode; true HRTF pending)
+- [x] Pitch shift independent of rate; karaoke vocal removal (centre cut) (slice 12: rubberband ±12 st formant-preserved, centre-cut strength)
+- [x] Audio filters chain order + bypass all (slice 12: reorderable 8 stages, resample last, bypass toggle)
+- [x] Sample-rate conversion quality setting (server resampler) (slice 12: 22.05–96 kHz, standard/high precision+dither)
+- [x] Audio visualisation for audio-only: spectrum, scope, VU meters, cover art (slice 12: WebAudio analyser overlay, same-origin sources; cover = title/artist/album card, embedded-art extraction pending)
+- [ ] Gapless audio-track transitions in playlist (audio files) — partial slice 12: next item's server session/segments preloaded 30 s ahead; sample-accurate dual-deck transition pending
+- [ ] Crossfade between playlist items (configurable seconds) — partial slice 12: equal-power fade-out/fade-in 0–12 s; overlapping dual-deck crossfade pending
+- [x] ReplayGain tags read/write; scan library loudness (§32) (slice 12: track/album apply with peak cap, scan+write up to 25 files via API with album gain, current-file UI)
 
 ## 11. Playlist & Queue
 

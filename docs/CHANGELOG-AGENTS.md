@@ -1584,3 +1584,23 @@ Older entries: `docs/maintenance-log-archive.md`.
   touch/pinch, A/C/Z/O hotkeys). Verified unit 11/11 + video-smoke
   all ok incl. real ffmpeg renders of every effect/graph stage/
   deinterlace mode/tone-map. 34 parity boxes flipped (143/474).
+- 2026-12-27: Video slice 12 audio output & effects (§10): pure
+  `src/lib/video-audio.ts` (10-band EQ + 11 presets + preamp,
+  compressor/night presets, spatial widen/mono/reverse/bs2b
+  crossfeed/binaural, rubberband pitch, karaoke centre cut,
+  loudnorm targets, ReplayGain parse/apply/tag generation,
+  resample rate/quality, reorderable 8-stage chain + bypass,
+  global/per-file prefs, crossfade factors, spectrum/VU maths),
+  server chain in pipeline decision + ffmpeg args (audio-transcode
+  when non-default, mono channel count, resample rate),
+  `video.audioCatalogue` + `video.replayGainScan` (EBU R128 scan,
+  optional tag write via stream-copy remux + rename, album gain)
+  auto-MCP, Audio sidebar section (output-device setSinkId,
+  chain UI, ReplayGain scan/write, visualisation mode, crossfade/
+  preload) + spectrum/scope/VU/cover overlay (WebAudio analyser,
+  same-origin only so cross-origin streams cannot mute), queue
+  equal-power crossfade fades + next-item session preload.
+  Verified unit 11/11 + video-smoke all ok incl. real ffmpeg
+  full-chain/mono/crossfeed/binaural renders and ReplayGain
+  write/read-back on FLAC. 12 parity boxes flipped (155/474);
+  gapless/crossfade annotated partial (dual-deck pending).

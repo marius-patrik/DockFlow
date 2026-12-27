@@ -1,6 +1,19 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 11 implemented** (display & adjustments §8 + window
+Status: **slice 12 implemented** (audio output & effects §10:
+ordered server -af chain — loudnorm normalisation targets, 10-band
+EQ + 11 presets + preamp, compressor/night presets, spatial
+widen/mono/reverse/bs2b crossfeed/binaural, rubberband pitch,
+karaoke centre cut, dialogue stage, ReplayGain track/album with
+peak cap, resample rate/quality last; reorderable stages + bypass
+all, global/per-file persistence, audio-transcode pipeline when the
+chain is non-default; `video.audioCatalogue` + `video.replayGainScan`
+(scan/write tags, album gain) auto-MCP; client output-device
+setSinkId, spectrum/scope/VU/cover visualisation overlay
+(same-origin only), queue crossfade fades + gapless preload;
+155/474 parity. Overlapping dual-deck crossfade, sample-accurate
+gapless, true HRTF, embedded cover-art extraction pending).
+**slice 11 implemented** (display & adjustments §8 + window
 §9: client-live aspect/crop incl. interactive rect/zoom+pan/fit/
 rotate/flip with A/C/Z hotkeys, server effect chain — sharpen/blur/
 grain/sepia/invert/posterize/chroma-key/motion-blur/gradient/edge/
