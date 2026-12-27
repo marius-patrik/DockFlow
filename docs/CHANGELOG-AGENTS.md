@@ -878,3 +878,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`withShellRegionVisible` pure helper); shell-layout v8 migration,
   VS Code profile titlebar placement, `applyShellLayout` moved to
   `src/lib/apply-shell-layout.ts` (one function per file, no cycle).
+- 2026-12-27: PCB slice 7 (templates + archive + recent projects):
+  `src/lib/kicad/project-templates.ts` (8 built-in templates, variable
+  substitution, save-as-template bundle, recent-projects engine) +
+  `project-archive.ts` (zip path/size safety); server
+  `kicad.project.templates/instantiateTemplate/saveAsTemplate/
+  parseUserTemplate/archive/unarchive/recent` auto-MCP (71 kicad tools),
+  panel File-menu New-from-template + Archive project (.zip). Unit tests
+  7/7, kicad-smoke all ok, parity 46 checked / 485 open. Based on
+  slice 6 branch (unmerged); merge slice 6 then slice 7, API restart
+  after merge.
