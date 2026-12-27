@@ -40,15 +40,15 @@ import {
   volumeStatistics,
 } from '../src/lib/blender/evaluate-volume';
 import { exportGltf } from '../src/lib/blender/export-gltf';
-import {
-  applyUvEditOperator,
-  applyUvMapOperator,
-  applyUvSeamOperator,
-  unwrapMesh,
-  uvLayoutSvg,
-  uvStatistics,
-} from '../src/lib/blender/uv-unwrap';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
+import {
+  applySlotOperator,
+  assignFacesToSlot,
+  defaultMaterial,
+  materialLibrary,
+  materialPreviewSvg,
+  materialStatistics,
+} from '../src/lib/blender/materials';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
 import {
   applyPaintOperator,
@@ -89,6 +89,14 @@ import {
   applySculptMultiresOperator,
   multiresStatistics,
 } from '../src/lib/blender/sculpt-multires';
+import {
+  applyUvEditOperator,
+  applyUvMapOperator,
+  applyUvSeamOperator,
+  unwrapMesh,
+  uvLayoutSvg,
+  uvStatistics,
+} from '../src/lib/blender/uv-unwrap';
 import { sceneObjectStatistics } from '../src/server/blender-scene-objects';
 import { refreshTextMesh } from '../src/server/blender-text';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
@@ -1060,6 +1068,47 @@ check(
     uvLayoutSvg(uvMesh).includes('<polygon'),
 );
 
+// Materials (slice 21).
+const materialDoc = defaultSceneDocument();
+const materialCube = {
+  id: 'mat-cube',
+  name: 'Material Cube',
+  kind: 'mesh' as const,
+  mesh: primitiveMesh('cube'),
+  transform: identityTransform(),
+  color: '#ffffff',
+  visible: true,
+};
+materialDoc.objects = [materialCube];
+materialDoc.materials = [
+  defaultMaterial('red', 'Red'),
+  defaultMaterial('glass', 'Glass', {
+    blendMode: 'alphaBlend',
+    principled: {
+      ...defaultMaterial('x', 'x').principled,
+      transmissionWeight: 1,
+    },
+  }),
+];
+applySlotOperator(materialDoc, materialCube, 'add', { materialId: 'red' });
+applySlotOperator(materialDoc, materialCube, 'add', { materialId: 'glass' });
+assignFacesToSlot(materialCube, 1, [0, 1]);
+const materialStats = materialStatistics(materialDoc);
+const materialGltf = JSON.parse(exportGltf(materialDoc, 'material-smoke')) as {
+  materials: Array<{ name: string; extensions?: Record<string, unknown> }>;
+  meshes: Array<{ primitives: unknown[] }>;
+};
+check(
+  'materials slots + face assignment + glTF primitives/extensions + preview',
+  materialLibrary().length >= 12 &&
+    materialStats.materials.find((m) => m.id === 'glass')?.faces === 2 &&
+    materialGltf.meshes[0]?.primitives.length === 2 &&
+    materialGltf.materials.some(
+      (m) => m.name === 'Glass' && m.extensions?.KHR_materials_transmission !== undefined,
+    ) &&
+    materialPreviewSvg(materialDoc.materials[0] as never).includes('<svg'),
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1127,6 +1176,15 @@ for (const expected of [
   'dockflow_blender_uvOperator',
   'dockflow_blender_uvStatistics',
   'dockflow_blender_uvLayout',
+  'dockflow_blender_materials',
+  'dockflow_blender_materialCreate',
+  'dockflow_blender_materialUpdate',
+  'dockflow_blender_materialOperator',
+  'dockflow_blender_materialSlot',
+  'dockflow_blender_materialAssignFaces',
+  'dockflow_blender_materialSelectFaces',
+  'dockflow_blender_materialPreview',
+  'dockflow_blender_materialStatistics',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
