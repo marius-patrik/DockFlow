@@ -84,6 +84,7 @@ import {
   upsertPresence,
 } from '../lib/image-collaboration';
 import { detailSummary, PROOF_PRESETS, searchDetailCases } from '../lib/image-detail';
+import { interactiveSummary, searchInteractiveCases } from '../lib/image-interactive';
 import { edgeSummary, searchEdgeCases } from '../lib/image-edge-states';
 import {
   applyMenuCustomisation,
@@ -297,6 +298,12 @@ import {
   shapeExport,
   verifyDetail,
 } from './image-detail';
+import {
+  interactiveProbe,
+  interactiveReport,
+  mixerStroke,
+  verifyInteractive,
+} from './image-interactive';
 import {
   conflictPlanForDocs,
   edgeProbe,
@@ -6533,6 +6540,43 @@ export const imageRouter = t.router({
   parseSvgPaste: protectedProcedure
     .input(z.object({ svg: z.string().max(2 * 1024 * 1024) }))
     .query(({ input }) => parseSvgPasteReport(input.svg)),
+  // --- Slice 27: interactive surfaces & session verification (§42) ---
+  interactiveCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchInteractiveCases(input?.query ?? ''),
+      summary: interactiveSummary(),
+    })),
+  verifyInteractive: protectedProcedure.query(() => verifyInteractive()),
+  interactiveProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return interactiveProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  interactiveReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => interactiveReport(await load(ctx.session.user.id, input.id))),
+  mixerStroke: protectedProcedure
+    .input(
+      idInput.extend({
+        wet: z.number().min(0).max(1).optional(),
+        mix: z.number().min(0).max(1).optional(),
+        flow: z.number().min(0).max(1).optional(),
+        load: z.number().min(0).max(1).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      mixerStroke(await load(ctx.session.user.id, input.id), {
+        wet: input.wet ?? 0.5,
+        mix: input.mix ?? 0.5,
+        flow: input.flow ?? 0.8,
+        load: input.load ?? 0.8,
+      }),
+    ),
   verifyMatrices: protectedProcedure
     .input(
       z
