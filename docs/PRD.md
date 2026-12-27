@@ -280,7 +280,7 @@ compiler, basic ERC, `.kicad_sch` import/export, and `kicad.*` tRPC
 procedures auto-projected as MCP tools. Verified by
 `scripts/kicad-smoke.ts`.
 
-### 5.15 CAD (Fusion 360 parity) — slices 1-2 done
+### 5.15 CAD (Fusion 360 parity) — slices 1-5 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
 `docs/plans/fusion360-editor.md`. Patrik approved the recommended stack
 (OpenCascade server-native, planegcs solver, CalculiX, three.js viewport;

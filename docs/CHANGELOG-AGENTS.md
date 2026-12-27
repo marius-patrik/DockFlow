@@ -715,3 +715,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   retired, `lsp.enabled`), agents via `lsp.*` tRPC auto-MCP.
   Verified `scripts/lsp-smoke.ts`. Monaco lowercases didOpen URIs:
   registry identity case-insensitive, canonical URI stored.
+- 2026-12-27 CAD slice 5 (Fusion parity 49→71/720): construction
+  plane (offset/angle/three-points/midplane) hosting sketches via
+  `planeId`, construction axis/point, `referenceGeometry` in every
+  recompute + panel reference browser with visibility; surface
+  extrude/revolve/loft, patch, offset surface, reverse normal, stitch
+  (closed shell becomes solid), unstitch, thicken inside/outside/both;
+  extrude thin-wall/through-all/to-object, rib/web, offset/replace/
+  split face, spotface hole. Kernel splitter now calls Build (split
+  keep-both previously error-kept the body). Verified analytic
+  volumes/areas in `scripts/cad-smoke.ts` (66 checks).

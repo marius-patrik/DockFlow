@@ -331,22 +331,22 @@
 - [x] Torus primitive
 - [x] Coil primitive (revolutions, height, taper, section shape)
 - [x] Pipe primitive (path, section diameter, hollow option)
-- [ ] Construction plane: offset from face/plane
-- [ ] Construction plane: at angle to face/edge
-- [ ] Construction plane: tangent to cylindrical face
-- [ ] Construction plane: through two edges / three points
-- [ ] Construction plane: midplane between two faces
-- [ ] Construction axis: through cylinder/cone, two points, edge, face normal
-- [ ] Construction point: vertex, edge midpoint, face centre, offset
-- [ ] Reference geometry visibility + browser entries
+- [x] Construction plane: offset from face/plane
+- [x] Construction plane: at angle to face/edge
+- [ ] Construction plane: tangent to cylindrical face (slice 5: offset/angle/three-points/midplane planes host sketches via planeId; tangent pending)
+- [x] Construction plane: through two edges / three points
+- [x] Construction plane: midplane between two faces
+- [x] Construction axis: through cylinder/cone, two points, edge, face normal
+- [x] Construction point: vertex, edge midpoint, face centre, offset
+- [x] Reference geometry visibility + browser entries
 
 ### Sketch-based features
 
 - [x] Extrude: distance, symmetric, two-sided extents
-- [ ] Extrude: to object / to face / through all extents
+- [x] Extrude: to object / to face / through all extents
 - [x] Extrude: taper angle (draft on extrude walls)
 - [x] Extrude operations: new body, join, cut, intersect
-- [ ] Extrude thin feature (wall thickness, side selection)
+- [x] Extrude thin feature (wall thickness, side selection)
 - [ ] Revolve: angle, full, symmetric (done, slice 4), to-object extents
 - [x] Revolve operations: new body, join, cut, intersect
 - [ ] Sweep: profile along path (done, slice 4), guide rail, guide surface
@@ -355,11 +355,11 @@
 - [ ] Loft: multiple profiles (done, slice 4: sections at heights, scale, ruled), guide rails, centreline
 - [ ] Loft: tangent/smooth condition at start/end profiles
 - [ ] Loft: closed loft (wrap-around), ruled vs smooth surface
-- [ ] Rib: profile to walls, thickness, direction, draft
-- [ ] Web: network of profiles, thickness, depth type
+- [x] Rib: profile to walls, thickness, direction, draft
+- [ ] Web: network of profiles, thickness, depth type (slice 5: rib/web share the thickened-sheet mechanism; multi-profile network pending)
 - [ ] Emboss: sketch/profile onto curved face, depth, taper
 - [ ] Deboss (engrave) counterpart of emboss
-- [ ] Hole: simple, counterbore, countersink, spotface
+- [ ] Hole: simple, counterbore, countersink, spotface (slice 5: spotface added; box stays open for placement variants)
 - [ ] Hole: clearance/tapped/threaded, thread standard + size + class
 - [ ] Hole: depth types (distance, through all, to object), drill point angle
 - [ ] Hole placement: on face point, sketch points, concentric reference
@@ -381,18 +381,18 @@
 - [x] Shell: inside/outside/both thickness direction
 - [ ] Draft: face draft about plane/edge, angle, parting line
 - [ ] Draft: split-face draft (both directions from parting line)
-- [ ] Thicken: surface to solid, thickness, side, join/cut
-- [ ] Offset face: push/pull face distance, tangent chain option
-- [ ] Replace face with surface/plane
+- [x] Thicken: surface to solid, thickness, side, join/cut
+- [x] Offset face: push/pull face distance, tangent chain option
+- [x] Replace face with surface/plane
 - [ ] Delete face with heal (patch gap)
-- [ ] Split face by sketch/curve/plane
+- [x] Split face by sketch/curve/plane
 - [x] Split body by plane, keep both sides option (face/sketch split open)
 - [ ] Combine: join, cut, intersect between bodies, keep-tool option
-- [ ] Boundary fill: enclosed volumes from surfaces/planes become solid
+- [ ] Boundary fill: enclosed volumes from surfaces/planes become solid (slice 5: stitch closes a shell into a solid; multi-surface boundary fill pending)
 - [x] Scale body: uniform, non-uniform XYZ, about point/origin
 - [ ] Move/copy body: translate, rotate, point-to-point, free drag triad
 - [ ] Align bodies/components (face-to-face, axis alignment)
-- [ ] Press-pull direct edit: face offset, fillet radius, hole diameter
+- [ ] Press-pull direct edit: face offset, fillet radius, hole diameter (slice 5: offsetFace press-pull on planar top/bottom; fillet/hole press-pull pending)
 - [ ] Remove features: delete feature keeps downstream references healed
 
 ### Patterns and mirror
@@ -420,25 +420,25 @@
 
 ## 5. Surface Modelling
 
-- [ ] Extrude surface (open profile, sheet body)
-- [ ] Revolve surface
+- [x] Extrude surface (open profile, sheet body)
+- [x] Revolve surface
 - [ ] Sweep surface with rails
-- [ ] Loft surface between profiles
-- [ ] Patch surface: fill boundary loop, tangent/curvature edge conditions
+- [x] Loft surface between profiles
+- [ ] Patch surface: fill boundary loop, tangent/curvature edge conditions (slice 5: planar patch fill; tangent/curvature conditions pending)
 - [ ] Patch with internal guide curves / points
-- [ ] Offset surface (distance, flip)
-- [ ] Ruled surface between edges (normal/tangent/sweep direction types)
+- [x] Offset surface (distance, flip)
+- [ ] Ruled surface between edges (normal/tangent/sweep direction types) (slice 5: ruled surface loft between open profiles; direction types pending)
 - [ ] Trim surface by curve/sketch/face, keep sides selection
 - [ ] Untrim surface (restore original boundary)
 - [ ] Extend surface (distance, to object, natural/linear extension type)
-- [ ] Stitch surfaces into quilt/solid with tolerance control
-- [ ] Unstitch solid into faces
-- [ ] Reverse surface normal
+- [x] Stitch surfaces into quilt/solid with tolerance control
+- [x] Unstitch solid into faces
+- [x] Reverse surface normal
 - [ ] Surface fillet between sheets
 - [ ] Surface chamfer between sheets
 - [ ] Split surface body (§4 split applies to sheets)
-- [ ] Boundary fill from stitched surfaces (§4)
-- [ ] Thicken sheet to solid (§4)
+- [ ] Boundary fill from stitched surfaces (§4) (slice 5: stitch-to-solid; see §4 note)
+- [x] Thicken sheet to solid (§4)
 - [ ] Surface continuity analysis: G0/G1/G2 deviation readout at edges
 - [ ] Zebra/curvature-comb analysis on surfaces (§2)
 - [ ] Project curve to surface, wrap curve onto cylinder

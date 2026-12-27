@@ -19,7 +19,16 @@ verified by analytic volumes in `scripts/cad-smoke.ts`); slice 4 landed
 sections at heights with ruled option, coil with taper/section
 shape/handedness, hollow pipe along path, split body by origin plane
 keep both/positive/negative, extrude taper angle, revolve symmetric;
-49 parity boxes checked, analytic smoke volumes). Implementation tracked in
+49 parity boxes checked, analytic smoke volumes); slice 5 landed
+2026-12-27 (construction plane offset/angle/three-points/midplane
+hosting sketches via `planeId`, construction axis/point, reference
+geometry in every recompute + panel browser with visibility; surface
+extrude/revolve/loft, patch, offset surface, reverse normal, stitch
+closed shell to solid, unstitch, thicken inside/outside/both; extrude
+thin-wall, through-all and to-object extents, rib/web, offset/replace/
+split face, spotface hole; splitter Build fix so split keep-both truly
+splits; 71 parity boxes checked, analytic smoke volumes/areas).
+Implementation tracked in
 `docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency
 choice below is flagged for Patrik** — recommendations carry trade-offs and

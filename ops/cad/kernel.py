@@ -956,7 +956,7 @@ def split_body(shape, feature):
         tools.Append(face)
         splitter.SetArguments(arguments)
         splitter.SetTools(tools)
-        splitter.Perform()
+        splitter.Build()
         result = splitter.Shape()
     else:
         raise ValueError(f"unknown split keep mode: {keep}")
@@ -1142,7 +1142,7 @@ def split_face_body(shape, feature):
     tools.Append(face)
     splitter.SetArguments(arguments)
     splitter.SetTools(tools)
-    splitter.Perform()
+    splitter.Build()
     result = splitter.Shape()
     props = GProp_GProps()
     BRepGProp.VolumeProperties_s(result, props)

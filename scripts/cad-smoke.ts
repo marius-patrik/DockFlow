@@ -129,7 +129,9 @@ const boxFeature: CadFeature = {
   operation: 'new',
 };
 async function volumeOf(features: CadFeature[]): Promise<CadRecomputeResult> {
-  const result = await callCadKernel<Pick<CadRecomputeResult, 'mass' | 'featureStates'>>({
+  const result = await callCadKernel<
+    Pick<CadRecomputeResult, 'mass' | 'featureStates' | 'referenceGeometry'>
+  >({
     op: 'recompute',
     massOnly: true,
     design: { version: 1, units: 'mm', features },
@@ -439,6 +441,303 @@ expectVolume(
   revolvedSymmetric.mass.volume,
   (Math.PI * (400 - 100) * 10) / 2,
 );
+
+// Slice 5: reference geometry, surfaces + thicken, thin/through-all/
+// to-object extrude, rib, offset/replace/split face, spotface.
+const onOffsetPlane = await volumeOf([
+  {
+    id: 'pl',
+    kind: 'constructionPlane',
+    name: 'Offset plane',
+    mode: 'offset',
+    basePlane: 'XY',
+    offset: 20,
+  },
+  { ...rectSketch, planeId: 'pl' } as CadFeature,
+  { id: 'ex', kind: 'extrude', name: 'Extrude', sketchId: 'rs', depth: 10, operation: 'new' },
+  {
+    id: 'ax',
+    kind: 'constructionAxis',
+    name: 'Axis',
+    mode: 'two-points',
+    origin: [0, 0, 0],
+    end: [0, 0, 50],
+  },
+  { id: 'pt', kind: 'constructionPoint', name: 'Point', position: [1, 2, 3] },
+]);
+expectVolume('extrude on offset construction plane', onOffsetPlane.mass.volume, 4000);
+check(
+  'construction plane lifts centroid',
+  Math.abs(onOffsetPlane.mass.centroid[2] - 25) < 1e-6,
+  `(${onOffsetPlane.mass.centroid[2]})`,
+);
+check(
+  'reference geometry returned',
+  onOffsetPlane.referenceGeometry.length === 3 &&
+    onOffsetPlane.referenceGeometry[0].origin[2] === 20 &&
+    onOffsetPlane.referenceGeometry[1].direction?.[2] === 1,
+);
+const threePoints = await volumeOf([
+  {
+    id: 'pl',
+    kind: 'constructionPlane',
+    name: 'Three points',
+    mode: 'three-points',
+    basePlane: 'XY',
+    offset: 0,
+    points: [
+      [0, 0, 5],
+      [10, 0, 5],
+      [0, 10, 5],
+    ],
+  },
+  { ...rectSketch, planeId: 'pl' } as CadFeature,
+  { id: 'ex', kind: 'extrude', name: 'Extrude', sketchId: 'rs', depth: 10, operation: 'new' },
+]);
+check(
+  'three-points plane centroid',
+  Math.abs(threePoints.mass.centroid[2] - 10) < 1e-6,
+  `(${threePoints.mass.centroid[2]})`,
+);
+const angled = await volumeOf([
+  {
+    id: 'pl',
+    kind: 'constructionPlane',
+    name: 'Angled',
+    mode: 'angle',
+    basePlane: 'XY',
+    offset: 0,
+    angle: 45,
+    rotationAxis: 'x',
+  },
+  { ...rectSketch, planeId: 'pl' } as CadFeature,
+  { id: 'ex', kind: 'extrude', name: 'Extrude', sketchId: 'rs', depth: 10, operation: 'new' },
+]);
+expectVolume('extrude on angled plane keeps volume', angled.mass.volume, 4000);
+check(
+  'angled plane normal',
+  Math.abs((angled.referenceGeometry[0].normal?.[1] ?? 0) + Math.SQRT1_2) < 1e-9,
+  `(${angled.referenceGeometry[0].normal})`,
+);
+const midplane = await volumeOf([
+  {
+    id: 'pl',
+    kind: 'constructionPlane',
+    name: 'Midplane',
+    mode: 'midplane',
+    basePlane: 'XY',
+    offset: 0,
+    offset2: 20,
+  },
+  boxFeature,
+]);
+check('midplane halfway', midplane.referenceGeometry[0].origin[2] === 10);
+
+const lineSketch: CadFeature = {
+  id: 'ls',
+  kind: 'sketch',
+  name: 'Line',
+  plane: 'XY',
+  entities: [{ type: 'line', x1: 0, y1: 0, x2: 10, y2: 0 }],
+};
+const sheet = await volumeOf([
+  lineSketch,
+  {
+    id: 'se',
+    kind: 'surfaceExtrude',
+    name: 'Surface extrude',
+    sketchId: 'ls',
+    depth: 5,
+    operation: 'new',
+  },
+]);
+check('surface extrude area', Math.abs(sheet.mass.area - 50) < 1e-6, `(${sheet.mass.area})`);
+check('surface extrude zero volume', Math.abs(sheet.mass.volume) < 1e-9);
+const thickened = await volumeOf([
+  lineSketch,
+  {
+    id: 'se',
+    kind: 'surfaceExtrude',
+    name: 'Surface extrude',
+    sketchId: 'ls',
+    depth: 5,
+    operation: 'new',
+  },
+  { id: 'th', kind: 'thicken', name: 'Thicken', thickness: 2, side: 'both' },
+]);
+expectVolume('thicken both sides', thickened.mass.volume, 100);
+const patchOffset = await volumeOf([
+  rectSketch,
+  { id: 'pa', kind: 'patch', name: 'Patch', sketchId: 'rs', z: 3, operation: 'new' },
+  { id: 'of', kind: 'offsetSurface', name: 'Offset', distance: 2 },
+  { id: 'rn', kind: 'reverseNormal', name: 'Reverse' },
+]);
+check('patch area', Math.abs(patchOffset.mass.area - 400) < 1e-6, `(${patchOffset.mass.area})`);
+check(
+  'offset surface height',
+  Math.abs(patchOffset.mass.bbox.max[2] - 5) < 1e-6,
+  `(${patchOffset.mass.bbox.max[2]})`,
+);
+const surfaceRevolved = await volumeOf([
+  {
+    id: 'vs',
+    kind: 'sketch',
+    name: 'Vertical',
+    plane: 'XY',
+    entities: [{ type: 'line', x1: 5, y1: 0, x2: 5, y2: 10 }],
+  },
+  {
+    id: 'sr',
+    kind: 'surfaceRevolve',
+    name: 'Surface revolve',
+    sketchId: 'vs',
+    axis: 'y',
+    angle: 360,
+    operation: 'new',
+  },
+  { id: 'th', kind: 'thicken', name: 'Thicken', thickness: 1, side: 'outside' },
+]);
+expectVolume(
+  'surface revolve thickened tube',
+  surfaceRevolved.mass.volume,
+  Math.PI * (36 - 25) * 10,
+);
+const surfaceLofted = await volumeOf([
+  lineSketch,
+  {
+    id: 'sl',
+    kind: 'surfaceLoft',
+    name: 'Surface loft',
+    sections: [
+      { sketchId: 'ls', z: 0, scale: 1 },
+      { sketchId: 'ls', z: 5, scale: 2 },
+    ],
+    ruled: true,
+    operation: 'new',
+  },
+]);
+check(
+  'ruled surface loft area',
+  Math.abs(surfaceLofted.mass.area - 75) < 1e-6,
+  `(${surfaceLofted.mass.area})`,
+);
+const unstitched = await volumeOf([
+  { ...boxFeature, size: [10, 10, 10], origin: [0, 0, 5] },
+  { id: 'un', kind: 'unstitch', name: 'Unstitch' },
+]);
+check('unstitch area', Math.abs(unstitched.mass.area - 600) < 1e-6, `(${unstitched.mass.area})`);
+const restitched = await volumeOf([
+  { ...boxFeature, size: [10, 10, 10], origin: [0, 0, 5] },
+  { id: 'un', kind: 'unstitch', name: 'Unstitch' },
+  { id: 'st', kind: 'stitch', name: 'Stitch', tolerance: 0.001 },
+]);
+expectVolume('stitch closed shell to solid', restitched.mass.volume, 1000);
+
+const thinInside = await volumeOf([
+  rectSketch,
+  {
+    id: 'ex',
+    kind: 'extrude',
+    name: 'Thin',
+    sketchId: 'rs',
+    depth: 10,
+    thinWall: 2,
+    thinSide: 'inside',
+    operation: 'new',
+  },
+]);
+expectVolume('thin extrude inside', thinInside.mass.volume, 4000 - 16 * 16 * 10);
+const throughAll = await volumeOf([
+  boxFeature,
+  {
+    id: 'cs',
+    kind: 'sketch',
+    name: 'Circle',
+    plane: 'XY',
+    entities: [{ type: 'circle', cx: 0, cy: 0, r: 5 }],
+  },
+  {
+    id: 'ex',
+    kind: 'extrude',
+    name: 'Cut',
+    sketchId: 'cs',
+    depth: 1,
+    extent: 'through-all',
+    operation: 'cut',
+  },
+]);
+expectVolume('extrude through-all cut', throughAll.mass.volume, 15000 - Math.PI * 25 * 10);
+const toObject = await volumeOf([
+  rectSketch,
+  {
+    id: 'ex',
+    kind: 'extrude',
+    name: 'To object',
+    sketchId: 'rs',
+    depth: 1,
+    extent: 'to-object',
+    targetZ: 25,
+    operation: 'new',
+  },
+]);
+expectVolume('extrude to-object', toObject.mass.volume, 400 * 25);
+const ribbed = await volumeOf([
+  {
+    id: 'ls2',
+    kind: 'sketch',
+    name: 'Rib line',
+    plane: 'XY',
+    entities: [{ type: 'line', x1: -20, y1: 0, x2: 20, y2: 0 }],
+  },
+  {
+    id: 'rb',
+    kind: 'rib',
+    name: 'Rib',
+    sketchId: 'ls2',
+    ribType: 'rib',
+    thickness: 2,
+    depth: 10,
+    operation: 'new',
+  },
+]);
+expectVolume('rib wall', ribbed.mass.volume, 40 * 2 * 10);
+const offsetFace = await volumeOf([
+  boxFeature,
+  { id: 'of', kind: 'offsetFace', name: 'Offset face', face: 'top', distance: 5 },
+]);
+expectVolume('offset top face', offsetFace.mass.volume, 15000 + 50 * 30 * 5);
+const replacedFace = await volumeOf([
+  boxFeature,
+  { id: 'rf', kind: 'replaceFace', name: 'Replace face', face: 'top', targetZ: 7 },
+]);
+expectVolume('replace top face at z=7', replacedFace.mass.volume, 50 * 30 * 7);
+const splitFace = await volumeOf([
+  boxFeature,
+  { id: 'sf', kind: 'splitFace', name: 'Split face', plane: 'XY', offset: 5 },
+]);
+expectVolume('split face keeps volume', splitFace.mass.volume, 15000);
+check('split face adds area', splitFace.mass.area > 4600, `(${splitFace.mass.area})`);
+check(
+  'split face state ok',
+  splitFace.featureStates.every((state) => state.status === 'ok'),
+  `(${JSON.stringify(splitFace.featureStates)})`,
+);
+const spotfaced = await volumeOf([
+  boxFeature,
+  {
+    id: 'h',
+    kind: 'hole',
+    name: 'Spotface hole',
+    position: [0, 0],
+    diameter: 6,
+    depth: 10,
+    throughAll: true,
+    holeType: 'spotface',
+    counterboreDiameter: 12,
+    counterboreDepth: 3,
+  },
+]);
+expectVolume('spotface hole', spotfaced.mass.volume, 15000 - (Math.PI * 9 * 10 + Math.PI * 27 * 3));
 
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
