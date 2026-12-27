@@ -1,5 +1,5 @@
 import { CircleAlert, LogIn } from 'lucide-react';
-import { Component, type ReactNode } from 'react';
+import { Component, type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Lock } from '@/components/AnimatedIcon';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
@@ -12,6 +12,7 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from '@/components/ui/empty';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAppStore } from '@/store/app-store';
 
 /** True when a tRPC error is an auth failure (signed out / session expired). */
@@ -34,28 +35,103 @@ export function SignInRequired({ description }: { description?: string }) {
           <Lock />
         </EmptyMedia>
         <EmptyTitle>{t('signInRequired')}</EmptyTitle>
-        <EmptyDescription>{description ?? 'Sign in and this panel will load.'}</EmptyDescription>
+        <EmptyDescription>
+          {description ??
+            t('signInRequiredDescription', {
+              defaultValue: 'Sign in and this panel will load.',
+            })}
+        </EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
         <Button onClick={() => setAuthDialogOpen(true)}>
           <LogIn />
-          Sign in
+          {t('signIn', { defaultValue: 'Sign in' })}
         </Button>
       </EmptyContent>
     </Empty>
   );
 }
 
-export function PanelError({ title, error }: { title: string; error: unknown }) {
-  const message =
-    error instanceof Error ? error.message : 'Something went wrong loading this panel.';
+function ErrorDetails({ title, message }: { title: string; message: string }) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+  const copyReport = async () => {
+    const report = `${title}\n${message}\n${new Date().toISOString()}`;
+    try {
+      await navigator.clipboard.writeText(report);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
   return (
-    <div className="p-4">
-      <Alert variant="destructive">
+    <div className="mt-2 flex flex-wrap items-center gap-2">
+      <details className="min-w-0 flex-1">
+        <summary className="cursor-pointer text-xs font-medium">
+          {t('errorDetails', { defaultValue: 'Details' })}
+        </summary>
+        <pre className="mt-1 max-h-32 overflow-auto whitespace-pre-wrap break-words rounded-md bg-muted p-2 font-mono text-xs">
+          {message}
+        </pre>
+      </details>
+      <Button size="sm" variant="ghost" onClick={() => void copyReport()}>
+        {copied
+          ? t('copied', { defaultValue: 'Copied' })
+          : t('copyReport', { defaultValue: 'Copy report' })}
+      </Button>
+    </div>
+  );
+}
+
+export function PanelError({
+  title,
+  error,
+  onRetry,
+}: {
+  title: string;
+  error: unknown;
+  onRetry?: () => void;
+}) {
+  const { t } = useTranslation();
+  const message =
+    error instanceof Error
+      ? error.message
+      : t('panelErrorFallback', { defaultValue: 'Something went wrong loading this panel.' });
+  return (
+    <div className="flex h-full items-start justify-center p-4">
+      <Alert variant="destructive" className="w-full max-w-xl">
         <CircleAlert />
         <AlertTitle>{title}</AlertTitle>
-        <AlertDescription>{message}</AlertDescription>
+        <AlertDescription className="break-words">
+          {t('panelErrorHint', {
+            defaultValue: 'Your work elsewhere in Dockflow is unaffected.',
+          })}
+        </AlertDescription>
+        <ErrorDetails title={title} message={message} />
+        {onRetry ? (
+          <Button size="sm" variant="outline" className="mt-2" onClick={onRetry}>
+            {t('retry', { defaultValue: 'Retry' })}
+          </Button>
+        ) : null}
       </Alert>
+    </div>
+  );
+}
+
+/** Shared panel loading state: labelled skeleton rows, never a bare block. */
+export function PanelLoading({ label }: { label?: string }) {
+  const { t } = useTranslation();
+  const text = label ?? t('loadingPanel', { defaultValue: 'Loading…' });
+  return (
+    <div
+      role="status"
+      aria-label={text}
+      className="box-border flex h-full min-h-0 flex-col gap-3 overflow-hidden p-4"
+    >
+      <Skeleton className="h-8 w-56 max-w-full" />
+      <Skeleton className="min-h-24 min-w-0 flex-1" />
+      <p className="shrink-0 text-sm text-muted-foreground">{text}</p>
     </div>
   );
 }
@@ -64,11 +140,14 @@ export function PanelEmpty({
   icon,
   title,
   description,
+  shortcutHint,
   children,
 }: {
   icon: ReactNode;
   title: string;
   description?: string;
+  /** Keyboard shortcut that performs the primary action, e.g. "⌘N". */
+  shortcutHint?: string;
   children?: ReactNode;
 }) {
   return (
@@ -78,7 +157,16 @@ export function PanelEmpty({
         <EmptyTitle>{title}</EmptyTitle>
         {description ? <EmptyDescription>{description}</EmptyDescription> : null}
       </EmptyHeader>
-      {children}
+      {children || shortcutHint ? (
+        <EmptyContent>
+          {children}
+          {shortcutHint ? (
+            <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
+              {shortcutHint}
+            </kbd>
+          ) : null}
+        </EmptyContent>
+      ) : null}
     </Empty>
   );
 }
@@ -105,7 +193,13 @@ export class PanelErrorBoundary extends Component<
           <Alert variant="destructive">
             <CircleAlert />
             <AlertTitle>{this.props.label ?? 'Panel'} crashed</AlertTitle>
-            <AlertDescription>{this.state.error.message}</AlertDescription>
+            <AlertDescription>
+              The rest of Dockflow is unaffected. Retry this panel, or copy the report.
+            </AlertDescription>
+            <ErrorDetails
+              title={`${this.props.label ?? 'Panel'} crashed`}
+              message={this.state.error.message}
+            />
           </Alert>
           <Button size="sm" variant="outline" onClick={() => this.setState({ error: null })}>
             Retry

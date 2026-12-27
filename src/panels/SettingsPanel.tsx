@@ -57,6 +57,11 @@ import {
 } from '@/lib/keybindings';
 import { PANEL_IDS, panelTitle } from '@/lib/layout';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import {
+  consumePendingSettingsField,
+  SETTINGS_FIELD_EVENT,
+  type SettingsFieldRequest,
+} from '@/lib/palette/settings-field-request';
 import { PINNED_PLACEMENTS } from '@/lib/pinned-placement';
 import {
   applySettings,
@@ -360,6 +365,21 @@ export function SettingsPanel() {
       setTimeout(() => element?.classList.remove('ring-2', 'ring-ring/60'), 1600);
     });
   };
+  // Deep-link from the command palette: jump to the exact field, whether
+  // this panel was already open (event) or mounts after the request.
+  useEffect(() => {
+    const pending = consumePendingSettingsField();
+    if (pending) jumpToField(pending.sectionId, pending.fieldKey);
+    const onRequest = (event: Event) => {
+      const detail = (event as CustomEvent<SettingsFieldRequest>).detail;
+      if (detail) jumpToField(detail.sectionId, detail.fieldKey);
+    };
+    window.addEventListener(SETTINGS_FIELD_EVENT, onRequest);
+    return () => window.removeEventListener(SETTINGS_FIELD_EVENT, onRequest);
+    // jumpToField only sets state + queries the DOM.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: stable setters
+  }, []);
+
   useOmnibarContribution('settings', {
     placeholder: t('omnibar.settingsPlaceholder', { defaultValue: 'Search settings…' }),
     modeLabel: t('settings'),

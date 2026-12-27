@@ -1,5 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ClipboardList, Columns2, PanelBottom, PictureInPicture2, Rows2, Save } from 'lucide-react';
+import {
+  ClipboardList,
+  Columns2,
+  PanelBottom,
+  PanelLeft,
+  PictureInPicture2,
+  Rows2,
+  Save,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -39,8 +47,19 @@ import {
   saveLayout,
   splitPanel,
   toggleSecondaryPanel,
+  toggleSecondarySidebar,
 } from '@/lib/layout';
 import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
+import { fuzzyScore } from '@/lib/palette/fuzzy-score';
+import { frecencyBoost, loadPaletteUsage, recordPaletteUse } from '@/lib/palette/palette-usage';
+import { requestSettingsField } from '@/lib/palette/settings-field-request';
+import {
+  getSettingsValues,
+  SETTINGS_SCHEMA,
+  updateSettingsValues,
+  useSetting,
+} from '@/lib/settings';
+import { allProfiles, parseProfileState, profileActivationPatch } from '@/lib/theme-stack';
 import { flattenToolbarActions, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -62,10 +81,26 @@ export function CommandPalette({
   const omnibarContribution = useActiveOmnibarContribution();
   useKeybindingsVersion();
   const [input, setInput] = useState('');
+  const profileState = parseProfileState(useSetting<unknown>('appearance.profileState'));
   const [debounced, setDebounced] = useState('');
+  const [usage, setUsage] = useState(loadPaletteUsage);
+  useEffect(() => {
+    if (open) setUsage(loadPaletteUsage());
+  }, [open]);
 
   useEffect(() => {
     if (!open) setInput('');
+  }, [open]);
+
+  // The palette stays mounted after first open, so autoFocus alone is
+  // not enough: explicitly take focus on every open, otherwise typing
+  // leaks into the previously focused surface (terminal shell).
+  useEffect(() => {
+    if (!open) return;
+    const frame = requestAnimationFrame(() => {
+      document.querySelector<HTMLInputElement>('[data-slot="command-input"]')?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
   }, [open]);
 
   // Cmd+K / omnibar click opens the palette in global mode; closing it
@@ -98,15 +133,37 @@ export function CommandPalette({
   const pull = useMutation(trpc.git.pull.mutationOptions(gitAction('Pulled')));
   const push = useMutation(trpc.git.push.mutationOptions(gitAction('Pushed')));
 
-  const run = (action: () => void) => {
+  const run = (id: string, action: () => void) => {
+    recordPaletteUse(id);
     onOpenChange(false);
     action();
   };
 
-  const query = input.trim().toLowerCase();
-  const matches = (label: string) => !query || label.toLowerCase().includes(query);
-
-  const panelItems = PANEL_IDS.filter((id) => matches(panelTitle(id)));
+  const query = input.trim();
+  // Fuzzy subsequence matching + frecency (UX phase 2): exact/prefix first,
+  // word-boundary next; recent/frequent entries rise within their group.
+  // Commands and panels still outrank file results (files render last).
+  const scoreOf = (id: string, label: string) => {
+    const fuzzy = fuzzyScore(query, label);
+    return fuzzy === null ? null : fuzzy + frecencyBoost(usage[id]);
+  };
+  const matches = (label: string) => fuzzyScore(query, label) !== null;
+  const byScore = <T,>(items: T[], idOf: (item: T) => string, labelOf: (item: T) => string) =>
+    items
+      .map((item) => ({ item, score: scoreOf(idOf(item), labelOf(item)) }))
+      .filter((entry): entry is { item: T; score: number } => entry.score !== null)
+      .sort((a, b) => b.score - a.score)
+      .map((entry) => entry.item);
+  const profileItems = byScore(
+    allProfiles(profileState),
+    (profile) => `profile-${profile.manifest.id}`,
+    (profile) => `Profile ${profile.manifest.label}`,
+  );
+  const panelItems = byScore(
+    [...PANEL_IDS],
+    (id) => `panel-${id}`,
+    (id) => `Open ${panelTitle(id)}`,
+  );
   const layoutActions = [
     {
       label: 'Edit shell layout',
@@ -119,6 +176,7 @@ export function CommandPalette({
     { label: 'Maximize / restore panel', icon: Maximize2, action: maximizeActivePanel },
     { label: 'Close active panel', icon: X, action: closeActivePanel },
     { label: 'Toggle secondary panel', icon: PanelBottom, action: toggleSecondaryPanel },
+    { label: 'Toggle secondary sidebar', icon: PanelLeft, action: toggleSecondarySidebar },
     { label: 'Clipboard history', icon: ClipboardList, action: openClipboardManager },
     {
       label: 'Save layout',
@@ -136,27 +194,51 @@ export function CommandPalette({
         toast.add({ title: 'Layout reset — workspace empty' });
       },
     },
-  ].filter((item) => matches(item.label));
+  ];
+  const layoutItems = byScore(
+    layoutActions,
+    (item) => `layout-${item.label}`,
+    (item) => item.label,
+  );
 
   const gitActions = session
     ? [
         { label: 'Git fetch', icon: RefreshCw, action: () => fetchRemote.mutate() },
         { label: 'Git pull', icon: ArrowDown, action: () => pull.mutate() },
         { label: 'Git push', icon: ArrowUp, action: () => push.mutate() },
-      ].filter((item) => matches(item.label))
+      ]
     : [];
+  const gitItems = byScore(
+    gitActions,
+    (item) => `git-${item.label}`,
+    (item) => item.label,
+  );
 
+  const settingsItems = query
+    ? byScore(
+        SETTINGS_SCHEMA.sections.flatMap((section) =>
+          section.fields.map((field) => ({ section, field })),
+        ),
+        ({ field }) => `setting-${field.key}`,
+        ({ section, field }) =>
+          `${field.label} ${field.key} ${section.title} ${field.description ?? ''}`,
+      ).slice(0, 8)
+    : [];
   const fileResults = fileSearch.data?.results ?? [];
-  const panelActions = flattenToolbarActions(contributions).filter(
-    ({ action, path }) => !action.disabled && matches([...path, action.label].join(' ')),
+  const panelActions = byScore(
+    flattenToolbarActions(contributions).filter(({ action }) => !action.disabled),
+    ({ action }) => `action-${action.id}`,
+    ({ action, path }) => [...path, action.label].join(' '),
   );
 
   const nothing =
     panelActions.length === 0 &&
     panelItems.length === 0 &&
-    layoutActions.length === 0 &&
-    gitActions.length === 0 &&
+    layoutItems.length === 0 &&
+    gitItems.length === 0 &&
+    settingsItems.length === 0 &&
     fileResults.length === 0 &&
+    profileItems.length === 0 &&
     !(session && matches('Sign out'));
 
   return (
@@ -184,6 +266,10 @@ export function CommandPalette({
           </div>
         ) : null}
         <CommandInput
+          // autoFocus is load-bearing: without it focus stays in the
+          // previously focused surface (e.g. xterm textarea) and the
+          // typed query goes there — into the shell — instead.
+          autoFocus
           value={input}
           onValueChange={setInput}
           placeholder="Search files, panels and commands…"
@@ -195,36 +281,13 @@ export function CommandPalette({
             </CommandEmpty>
           ) : null}
 
-          {fileResults.length > 0 ? (
-            <CommandGroup heading="Files">
-              {fileResults.map((result) => (
-                <CommandItem
-                  key={`${result.path}-${result.line ?? 'file'}-${result.preview}`}
-                  value={`file-${result.path}-${result.line ?? ''}-${result.preview}`}
-                  onSelect={() => run(() => openFile(result.path))}
-                >
-                  <FileTypeIcon name={result.path.split('/').pop() ?? result.path} />
-                  <span className="min-w-0 flex-1 truncate">
-                    {result.path}
-                    {result.line ? `:${result.line}` : ''}
-                  </span>
-                  {result.preview ? (
-                    <span className="max-w-56 truncate font-mono text-xs text-muted-foreground">
-                      {result.preview}
-                    </span>
-                  ) : null}
-                </CommandItem>
-              ))}
-            </CommandGroup>
-          ) : null}
-
           {panelActions.length > 0 ? (
             <CommandGroup heading={activePanelId ? panelTitle(activePanelId) : 'Panel'}>
               {panelActions.map(({ action, path }) => (
                 <CommandItem
                   key={action.id}
                   value={`action-${action.id}`}
-                  onSelect={() => run(() => action.onSelect?.())}
+                  onSelect={() => run(`action-${action.id}`, () => action.onSelect?.())}
                 >
                   {action.icon ? <action.icon /> : null}
                   <span className="min-w-0 flex-1 truncate">
@@ -249,7 +312,7 @@ export function CommandPalette({
                   <CommandItem
                     key={id}
                     value={`panel-${id}`}
-                    onSelect={() => run(() => openPanel(id))}
+                    onSelect={() => run(`panel-${id}`, () => openPanel(id))}
                   >
                     <Icon size={16} animateOnHover />
                     Open {panelTitle(id)}
@@ -259,15 +322,15 @@ export function CommandPalette({
             </CommandGroup>
           ) : null}
 
-          {layoutActions.length > 0 ? (
+          {layoutItems.length > 0 ? (
             <>
               <CommandSeparator />
               <CommandGroup heading="Layout">
-                {layoutActions.map((item) => (
+                {layoutItems.map((item) => (
                   <CommandItem
                     key={item.label}
                     value={`layout-${item.label}`}
-                    onSelect={() => run(item.action)}
+                    onSelect={() => run(`layout-${item.label}`, item.action)}
                   >
                     <item.icon /> {item.label}
                   </CommandItem>
@@ -276,15 +339,45 @@ export function CommandPalette({
             </>
           ) : null}
 
-          {gitActions.length > 0 ? (
+          {profileItems.length > 0 ? (
+            <>
+              <CommandSeparator />
+              <CommandGroup heading="Profiles">
+                {profileItems.map((profile) => (
+                  <CommandItem
+                    key={profile.manifest.id}
+                    value={`profile-${profile.manifest.id}`}
+                    onSelect={() =>
+                      run(`profile-${profile.manifest.id}`, () => {
+                        const patch = profileActivationPatch(
+                          getSettingsValues(),
+                          profileState,
+                          profile.manifest.id,
+                        );
+                        if (patch) updateSettingsValues(patch);
+                        toast.add({ title: `Profile: ${profile.manifest.label}` });
+                      })
+                    }
+                  >
+                    <Maximize2 /> Profile: {profile.manifest.label}
+                    {profileState.activeProfileId === profile.manifest.id ? (
+                      <span className="text-xs text-muted-foreground">active</span>
+                    ) : null}
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </>
+          ) : null}
+
+          {gitItems.length > 0 ? (
             <>
               <CommandSeparator />
               <CommandGroup heading="Git">
-                {gitActions.map((item) => (
+                {gitItems.map((item) => (
                   <CommandItem
                     key={item.label}
                     value={`git-${item.label}`}
-                    onSelect={() => run(item.action)}
+                    onSelect={() => run(`git-${item.label}`, item.action)}
                   >
                     <item.icon /> {item.label}
                   </CommandItem>
@@ -300,7 +393,7 @@ export function CommandPalette({
                 <CommandItem
                   value="sign-out"
                   onSelect={() =>
-                    run(() => {
+                    run('sign-out', () => {
                       void signOut().then(() => queryClient.invalidateQueries());
                     })
                   }
@@ -309,6 +402,50 @@ export function CommandPalette({
                 </CommandItem>
               </CommandGroup>
             </>
+          ) : null}
+          {settingsItems.length > 0 ? (
+            <>
+              <CommandSeparator />
+              <CommandGroup heading="Settings">
+                {settingsItems.map(({ section, field }) => (
+                  <CommandItem
+                    key={field.key}
+                    value={`setting-${field.key}`}
+                    onSelect={() =>
+                      run(`setting-${field.key}`, () => {
+                        requestSettingsField({ sectionId: section.id, fieldKey: field.key });
+                        openPanel('settings');
+                      })
+                    }
+                  >
+                    <span className="min-w-0 flex-1 truncate">{field.label}</span>
+                    <span className="text-xs text-muted-foreground">{section.title}</span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </>
+          ) : null}
+          {fileResults.length > 0 ? (
+            <CommandGroup heading="Files">
+              {fileResults.map((result) => (
+                <CommandItem
+                  key={`${result.path}-${result.line ?? 'file'}-${result.preview}`}
+                  value={`file-${result.path}-${result.line ?? ''}-${result.preview}`}
+                  onSelect={() => run(`file-${result.path}`, () => openFile(result.path))}
+                >
+                  <FileTypeIcon name={result.path.split('/').pop() ?? result.path} />
+                  <span className="min-w-0 flex-1 truncate">
+                    {result.path}
+                    {result.line ? `:${result.line}` : ''}
+                  </span>
+                  {result.preview ? (
+                    <span className="max-w-56 truncate font-mono text-xs text-muted-foreground">
+                      {result.preview}
+                    </span>
+                  ) : null}
+                </CommandItem>
+              ))}
+            </CommandGroup>
           ) : null}
         </CommandList>
       </Command>
