@@ -16,7 +16,7 @@ import {
 } from '@/lib/document/header-footer';
 import { DEFAULT_PAGE_SETUP } from '@/lib/document-types';
 
-const escape = (text: string) => text.replace(/([#[\]*_])/g, '\\$1');
+const escapeTypstText = (text: string) => text.replace(/([#[\]*_])/g, '\\$1');
 
 describe('normalizeHeaderFooter', () => {
   test('legacy strings derive centre zones and page numbers', () => {
@@ -166,7 +166,7 @@ describe('headerFooterTypst', () => {
       differentOddEven: true,
       pageNumber: { format: 'roman-lower', startAt: 3, position: 'bottom' },
     });
-    const { clauses, counterStart } = headerFooterTypst(config, escape);
+    const { clauses, counterStart } = headerFooterTypst(config, escapeTypstText);
     expect(clauses).toContain('header: context { if here().page() == 1');
     expect(clauses).toContain('calc.even(here().page())');
     expect(clauses).toContain('A \\# B');
@@ -180,7 +180,7 @@ describe('headerFooterTypst', () => {
     const config = normalizeHeaderFooter({
       pageNumber: { position: 'margin-left', chapter: true, chapterSeparator: '.' },
     });
-    const { clauses, counterStart } = headerFooterTypst(config, escape);
+    const { clauses, counterStart } = headerFooterTypst(config, escapeTypstText);
     expect(clauses).toContain('#counter(heading).display("1").#counter(page).display("1")');
     expect(counterStart).toBe('');
   });

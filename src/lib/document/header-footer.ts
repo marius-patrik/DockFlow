@@ -30,13 +30,7 @@ export const DEFAULT_PAGE_NUMBER: PageNumberSettings = {
 const ZONE_MAX = 500;
 const POSITIONS = ['top', 'bottom', 'margin-left', 'margin-right'] as const;
 const ALIGNMENTS = ['left', 'center', 'right'] as const;
-const FORMATS = [
-  'decimal',
-  'roman-lower',
-  'roman-upper',
-  'letter-lower',
-  'letter-upper',
-] as const;
+const FORMATS = ['decimal', 'roman-lower', 'roman-upper', 'letter-lower', 'letter-upper'] as const;
 const SEPARATORS = ['-', '.', ':', '–'] as const;
 
 function zoneText(value: unknown): string {
@@ -50,14 +44,12 @@ function normalizeZones(value: unknown): HeaderFooterZones {
 }
 
 function normalizeVariant(value: unknown): HeaderFooterVariant {
-  const raw =
-    value && typeof value === 'object' ? (value as Partial<HeaderFooterVariant>) : {};
+  const raw = value && typeof value === 'object' ? (value as Partial<HeaderFooterVariant>) : {};
   return { header: normalizeZones(raw.header), footer: normalizeZones(raw.footer) };
 }
 
 function normalizePageNumber(value: unknown, legacyEnabled: boolean): PageNumberSettings {
-  const raw =
-    value && typeof value === 'object' ? (value as Partial<PageNumberSettings>) : {};
+  const raw = value && typeof value === 'object' ? (value as Partial<PageNumberSettings>) : {};
   const startAt =
     typeof raw.startAt === 'number' && Number.isFinite(raw.startAt)
       ? Math.min(9999, Math.max(1, Math.round(raw.startAt)))
@@ -89,8 +81,7 @@ export function normalizeHeaderFooter(
   value: unknown,
   legacy?: { header: string; footer: string; pageNumbers: boolean },
 ): HeaderFooterConfig {
-  const raw =
-    value && typeof value === 'object' ? (value as Partial<HeaderFooterConfig>) : null;
+  const raw = value && typeof value === 'object' ? (value as Partial<HeaderFooterConfig>) : null;
   if (!raw) {
     return {
       header: { ...EMPTY_ZONES, center: zoneText(legacy?.header) },
@@ -121,10 +112,7 @@ export function headerFooterConfig(setup: PageSetup): HeaderFooterConfig {
 }
 
 /** Write a config into a page setup, syncing the legacy summary fields. */
-export function withHeaderFooter<T extends PageSetup>(
-  setup: T,
-  config: HeaderFooterConfig,
-): T {
+export function withHeaderFooter<T extends PageSetup>(setup: T, config: HeaderFooterConfig): T {
   const normalized = normalizeHeaderFooter(config, setup);
   return {
     ...setup,
@@ -356,10 +344,7 @@ export interface ResolvedHeaderFooter {
 }
 
 /** Displayed page number for a physical page (startAt offset applied). */
-export function displayedPageNumber(
-  config: HeaderFooterConfig,
-  physicalPage: number,
-): number {
+export function displayedPageNumber(config: HeaderFooterConfig, physicalPage: number): number {
   const start = config.pageNumber.startAt;
   return start === null ? physicalPage : start + physicalPage - 1;
 }
@@ -391,8 +376,9 @@ function renderTokens(
     date: new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date),
     time: new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(date),
   };
-  return text.replace(/\{(page|pages|title|author|chapter|date|time)\}/g, (_m, key: string) =>
-    values[key] ?? '',
+  return text.replace(
+    /\{(page|pages|title|author|chapter|date|time)\}/g,
+    (_m, key: string) => values[key] ?? '',
   );
 }
 
@@ -451,9 +437,7 @@ export function resolveHeaderFooter(
       const zones = settings.position === 'top' ? header : footer;
       const existing = zones[settings.alignment];
       // A {page} token already in the zone is the number; don't double it.
-      const raw = (settings.position === 'top' ? source.header : source.footer)[
-        settings.alignment
-      ];
+      const raw = (settings.position === 'top' ? source.header : source.footer)[settings.alignment];
       if (!raw.includes('{page}')) {
         zones[settings.alignment] = existing ? `${existing} · ${number}` : number;
       }
@@ -518,9 +502,7 @@ function typstZones(
   if (pageNumberHere && config.pageNumber.enabled) {
     const alignment = config.pageNumber.alignment;
     if (!rendered[alignment].includes('{page}')) {
-      rendered[alignment] = rendered[alignment]
-        ? `${rendered[alignment]} · {page}`
-        : '{page}';
+      rendered[alignment] = rendered[alignment] ? `${rendered[alignment]} · {page}` : '{page}';
     }
   }
   if (!rendered.left && !rendered.center && !rendered.right) return '[]';
@@ -569,8 +551,7 @@ export function headerFooterTypst(
 ): { clauses: string; counterStart: string } {
   const marginConfig: HeaderFooterConfig =
     config.pageNumber.enabled &&
-    (config.pageNumber.position === 'margin-left' ||
-      config.pageNumber.position === 'margin-right')
+    (config.pageNumber.position === 'margin-left' || config.pageNumber.position === 'margin-right')
       ? {
           ...config,
           pageNumber: {

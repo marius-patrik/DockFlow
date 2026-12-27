@@ -18,6 +18,14 @@ import {
 import { chartSvg } from '../lib/document/chart-svg';
 import { dictationLanguages, parseDictation } from '../lib/document/dictation';
 import {
+  FOOTER_GALLERY,
+  HEADER_GALLERY,
+  headerFooterTypst,
+  normalizeHeaderFooter,
+  PAGE_NUMBER_GALLERY,
+  resolveHeaderFooter,
+} from '../lib/document/header-footer';
+import {
   buildCoverPage,
   COVER_TEMPLATES,
   normalizeCoverProperties,
@@ -41,14 +49,6 @@ import {
   suggestBookmarkName,
   validateBookmarkName,
 } from '../lib/document/links';
-import {
-  FOOTER_GALLERY,
-  HEADER_GALLERY,
-  headerFooterTypst,
-  normalizeHeaderFooter,
-  PAGE_NUMBER_GALLERY,
-  resolveHeaderFooter,
-} from '../lib/document/header-footer';
 import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
 import { analyzeProofing } from '../lib/document/proofing';
 import {

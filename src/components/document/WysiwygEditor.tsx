@@ -63,6 +63,10 @@ import {
   findEditorMatches,
 } from '@/components/document/DocumentFindBar';
 import {
+  DocumentHeaderFooterBar,
+  type HeaderFooterTab,
+} from '@/components/document/DocumentHeaderFooterBar';
+import {
   DocumentInsertBar,
   insertBlankPage,
   insertPageBreak,
@@ -129,6 +133,7 @@ import {
   type UnderlineStyle,
 } from '@/lib/document/character-format';
 import { DEFAULT_FIND_OPTIONS } from '@/lib/document/find-replace';
+import { headerFooterConfig, resolveHeaderFooter } from '@/lib/document/header-footer';
 import {
   BULLET_STYLES,
   BULLET_SYMBOLS,
@@ -210,6 +215,10 @@ interface Props {
   panelId: string;
   initialDoc: unknown;
   pageSetup: PageSetup;
+  /** Page-setup edits from the Header & Footer bar. */
+  onPageSetup?: ((setup: PageSetup) => void) | undefined;
+  /** Document title for {title} header/footer fields. */
+  documentTitle?: string | undefined;
   /** Increment to open the find bar (Cmd+F / omnibar). */
   findSignal: number;
   onChange: (doc: unknown, html: string) => void;
@@ -851,6 +860,8 @@ export function WysiwygEditor({
   panelId,
   initialDoc,
   pageSetup,
+  onPageSetup,
+  documentTitle,
   findSignal,
   onChange,
   onReady,
@@ -896,6 +907,7 @@ export function WysiwygEditor({
   const [shapesTab, setShapesTab] = useState<'shapes' | 'icons' | null>(null);
   const [smartArtOpen, setSmartArtOpen] = useState(false);
   const [chartOpen, setChartOpen] = useState(false);
+  const [headerFooterTab, setHeaderFooterTab] = useState<HeaderFooterTab | null>(null);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -3132,6 +3144,25 @@ export function WysiwygEditor({
                 checked: shapesTab === 'icons',
                 onSelect: () => setShapesTab('icons'),
               },
+              {
+                id: 'document.insert.header',
+                label: t('document.header', 'Header'),
+                separatorBefore: true,
+                checked: headerFooterTab === 'header',
+                onSelect: () => setHeaderFooterTab('header'),
+              },
+              {
+                id: 'document.insert.footer',
+                label: t('document.footer', 'Footer'),
+                checked: headerFooterTab === 'footer',
+                onSelect: () => setHeaderFooterTab('footer'),
+              },
+              {
+                id: 'document.insert.page-number',
+                label: t('document.hfPageNumber', 'Page number'),
+                checked: headerFooterTab === 'page-number',
+                onSelect: () => setHeaderFooterTab('page-number'),
+              },
             ],
           },
           {
@@ -3584,6 +3615,15 @@ export function WysiwygEditor({
       {chartOpen && editor ? (
         <DocumentChartBar editor={editor} onClose={() => setChartOpen(false)} />
       ) : null}
+      {headerFooterTab && onPageSetup ? (
+        <DocumentHeaderFooterBar
+          pageSetup={pageSetup}
+          title={documentTitle ?? ''}
+          initialTab={headerFooterTab}
+          onPageSetup={onPageSetup}
+          onClose={() => setHeaderFooterTab(null)}
+        />
+      ) : null}
       {smartArtOpen && editor ? (
         <DocumentSmartArtBar editor={editor} onClose={() => setSmartArtOpen(false)} />
       ) : null}
@@ -3653,15 +3693,36 @@ export function WysiwygEditor({
             zoom: zoom / 100,
           }}
         >
-          {pageSetup.header ? (
-            <div className="mb-6 text-center text-[0.85em] opacity-60">{pageSetup.header}</div>
-          ) : null}
-          <EditorContent editor={editor} />
-          {pageSetup.footer || pageSetup.pageNumbers ? (
-            <div className="mt-6 text-center text-[0.85em] opacity-60">
-              {[pageSetup.footer, pageSetup.pageNumbers ? '1' : ''].filter(Boolean).join(' · ')}
-            </div>
-          ) : null}
+          {(() => {
+            const resolved = resolveHeaderFooter(headerFooterConfig(pageSetup), {
+              page: 1,
+              title: documentTitle ?? '',
+            });
+            const zoneRow = (zones: typeof resolved.header, className: string) =>
+              zones.left || zones.center || zones.right ? (
+                <div
+                  className={`grid grid-cols-[1fr_auto_1fr] text-[0.85em] opacity-60 ${className}`}
+                >
+                  <span>{zones.left}</span>
+                  <span className="text-center">{zones.center}</span>
+                  <span className="text-right">{zones.right}</span>
+                </div>
+              ) : null;
+            return (
+              <>
+                {resolved.marginPageNumber ? (
+                  <div
+                    className={`text-[0.85em] opacity-60 ${resolved.marginSide === 'right' ? 'text-right' : ''}`}
+                  >
+                    {resolved.marginPageNumber}
+                  </div>
+                ) : null}
+                {zoneRow(resolved.header, 'mb-6')}
+                <EditorContent editor={editor} />
+                {zoneRow(resolved.footer, 'mt-6')}
+              </>
+            );
+          })()}
         </div>
       </div>
     </div>
