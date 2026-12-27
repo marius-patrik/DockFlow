@@ -4,7 +4,8 @@ import { mergeIconPack } from '@/lib/icon-pack/merge-icon-pack';
 import { parseIconPack } from '@/lib/icon-pack/parse-icon-pack';
 import { resolveFolderIconMapping } from '@/lib/icon-pack/resolve-folder-icon-mapping';
 
-const svg = (body: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">${body}</svg>`;
+const svg = (body: string) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">${body}</svg>`;
 
 describe('icon pack (STYLING-ENGINE §F)', () => {
   test('native pack: slugify, dedupe, sanitise, junk dropped', () => {

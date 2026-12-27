@@ -258,7 +258,9 @@ export function FolderTypeIcon({
   if (mapping?.icon.startsWith('brand:')) {
     const brand = BRAND_ICONS[mapping.icon.slice(6)];
     if (brand) {
-      return <BrandIcon icon={brand} className={className} color={mapping.color} size={theme.size} />;
+      return (
+        <BrandIcon icon={brand} className={className} color={mapping.color} size={theme.size} />
+      );
     }
   }
   const Icon = open ? FolderOpen : Folder;

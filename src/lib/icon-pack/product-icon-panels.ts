@@ -34,6 +34,6 @@ export const PRODUCT_ICON_PANELS: Record<string, string> = {
   search: 'files',
   account: 'settings',
   'remote-explorer': 'repository',
-  'repo': 'repository',
-  'github': 'repository',
+  repo: 'repository',
+  github: 'repository',
 };
