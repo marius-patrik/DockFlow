@@ -13,7 +13,7 @@ export function PaletteGlyph({ shape }: { shape: ShapeKind }) {
   );
 }
 
-function _Palette({
+export function Palette({
   prefs,
   onPrefsChange,
   onAdd,
@@ -88,7 +88,7 @@ function _Palette({
   );
 }
 
-const _SHAPE_OPTIONS: Array<{ value: ShapeKind; label: string }> = [
+export const SHAPE_OPTIONS: Array<{ value: ShapeKind; label: string }> = [
   { value: 'rect', label: 'Rectangle' },
   { value: 'rounded', label: 'Rounded' },
   { value: 'stadium', label: 'Stadium' },
