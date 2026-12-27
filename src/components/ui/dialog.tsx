@@ -59,7 +59,7 @@ function DialogContent({
           // spills out of the dialog. minmax(0,…) + min-w-0 children +
           // viewport-capped max-w/max-h (callers may widen via sm:max-w-*)
           // make overflow impossible; tall content scrolls instead.
-          'fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm break-words text-popover-foreground ring-1 ring-foreground/10 duration-(--motion-duration-fast) outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 [&>*]:min-w-0',
+          'fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto rounded-xl bg-popover p-(--dialog-padding) text-sm break-words text-popover-foreground ring-1 ring-foreground/10 duration-(--motion-duration-fast) outline-none sm:max-w-[calc(24rem*var(--dialog-width-scale))] data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 [&>*]:min-w-0',
           className,
         )}
         {...props}
@@ -105,8 +105,8 @@ function DialogFooter({
         // flex-wrap + shrinkable, wrapping buttons (height growth for
         // wrapped labels is in index.css): a long label wraps inside
         // its button / onto its own row instead of pushing the footer
-        // past the dialog edge. -mx-4 assumes DialogContent's p-4.
-        '-mx-4 -mb-4 flex min-w-0 flex-col-reverse flex-wrap gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end [&_[data-slot=button]]:max-w-full [&_[data-slot=button]]:min-w-0 [&_[data-slot=button]]:shrink [&_[data-slot=button]]:whitespace-normal',
+        // past the dialog edge; negative margins track --dialog-padding.
+        '-mx-(--dialog-padding) -mb-(--dialog-padding) flex min-w-0 flex-col-reverse flex-wrap gap-2 rounded-b-xl border-t bg-muted/50 p-(--dialog-padding) sm:flex-row sm:justify-end [&_[data-slot=button]]:max-w-full [&_[data-slot=button]]:min-w-0 [&_[data-slot=button]]:shrink [&_[data-slot=button]]:whitespace-normal',
         className,
       )}
       {...props}
