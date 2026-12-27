@@ -3362,3 +3362,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   slice-29 wiring check added; unit github-i18n + i18n-parity.
   Remaining deep surfaces annotated in parity; box stays open.
   Parity 170/176, 6 open.
+- 2026-12-27: Styling form controls (docs/plans/styling-form-controls.md):
+  §C form control padding/gap vars — `--input-padding-y`,
+  `--textarea-padding-x/-y`, `--select-padding-x/-y` (x chains input
+  padding, chevron inset preserved), `--form-field/-group/-set/
+  -content-gap`, consumed by data-slot rules beside the input/button
+  rules; VS Code profile ships tighter form geometry as colour-layer
+  data both modes. STYLING-ENGINE 183 done / 53 open.
