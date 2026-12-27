@@ -1609,7 +1609,41 @@ export function flattenSubpath(sp: Subpath, steps = 24): Vec[] {
   if (segments === 0) pts.push(sp.anchors[0].point);
   return pts;
 }
-export function nodeBounds(node: VectorNode): {
+export type BoundsMode = 'geometric' | 'preview';
+
+/** Widest visible stroke on a node (preview bounds pad by half of it). */
+export function widestStrokeWidth(node: VectorNode): number {
+  const own = Math.max(
+    0,
+    ...node.appearance.items
+      .filter((item) => item.kind === 'stroke' && item.visible)
+      .map((item) => item.stroke?.weight ?? 0),
+  );
+  if (node.kind !== 'group') return own;
+  return Math.max(own, ...node.children.filter((c) => c.visible).map(widestStrokeWidth));
+}
+
+export function nodeBounds(
+  node: VectorNode,
+  mode: BoundsMode = 'geometric',
+): {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+} {
+  const geometric = geometricNodeBounds(node);
+  if (mode !== 'preview') return geometric;
+  const pad = widestStrokeWidth(node) / 2;
+  return {
+    x: geometric.x - pad,
+    y: geometric.y - pad,
+    width: geometric.width + pad * 2,
+    height: geometric.height + pad * 2,
+  };
+}
+
+function geometricNodeBounds(node: VectorNode): {
   x: number;
   y: number;
   width: number;
@@ -1622,7 +1656,7 @@ export function nodeBounds(node: VectorNode): {
     return { x: node.x, y: node.y, width: node.width, height: node.height };
   }
   if (node.kind === 'group') {
-    const boxes = node.children.filter((c) => c.visible).map(nodeBounds);
+    const boxes = node.children.filter((c) => c.visible).map(geometricNodeBounds);
     if (boxes.length === 0) return { x: 0, y: 0, width: 0, height: 0 };
     const x = Math.min(...boxes.map((b) => b.x));
     const y = Math.min(...boxes.map((b) => b.y));

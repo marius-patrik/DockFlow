@@ -313,7 +313,27 @@ Slice-16 partials: perspective/distort is the affine map
 through the dragged corner (exact at that corner, not a true
 projective warp of interior points); freehand stroke interiors
 do not snap point-by-point (discrete points and stroke
-endpoints' tools do). Remaining slices
+endpoints' tools do). Slice 17 (§4 Shapes completion):
+canvas Live Shape widgets as a pure engine
+(`src/lib/illustrator/shape-widgets.ts`) — widget descriptors
++ hit-test + drag application shared client/server: rectangle
+corner widgets (drag sets per-corner radius, click cycles
+round/inverted/chamfer, linked radii follow), ellipse pie
+start/end widgets (Alt mirrors symmetrically), polygon
+side-count + corner-radius widgets, star inner-radius widget
+(Alt snaps to straight sides), line endpoint length/angle
+widgets (Shift constrains 45°), and bounding-box transform
+widgets on the shape (corner/side scale, Shift proportional,
+Alt from centre, flip past edge; radii scale, shape stays
+live). Star creation: Ctrl-drag freezes the outer radius and
+sets the inner radius from pointer distance, Alt gives
+straight sides. Preview/geometric bounds preference
+(`viewPrefs.usePreviewBounds`) feeds the shared bounds
+consumers: `nodeBounds`/`boundsOf` accept a bounds mode
+(preview pads by half the widest visible stroke), selection
+bounds + free-transform handles honour it. Server
+`illustrator.shapeWidgets/shapeWidgetDrag` auto-MCP.
+Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every

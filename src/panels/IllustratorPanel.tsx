@@ -139,6 +139,14 @@ import {
   zoomToSelection,
 } from '@/lib/illustrator/selection-transform';
 import {
+  applyShapeWidgetDrag,
+  cycleShapeCornerType,
+  hitShapeWidget,
+  type ShapeWidget,
+  shapeWidgets,
+  starCreationRatio,
+} from '@/lib/illustrator/shape-widgets';
+import {
   arrowAdjustShape,
   constrainAngle,
   createShapeNode,
@@ -401,6 +409,9 @@ export function IllustratorPanel() {
     pressures?: number[] | undefined;
     widthPoint?: { nodeId: string; position: number } | undefined;
     freeTransform?: { handle: FreeTransformHandle; ids: string[] } | undefined;
+    shapeWidget?:
+      | { nodeId: string; widget: ShapeWidget; startNode: Extract<VectorNode, { kind: 'shape' }> }
+      | undefined;
   } | null>(null);
   const undoRef = useRef<VectorDocument[]>([]);
   const redoRef = useRef<VectorDocument[]>([]);
@@ -768,7 +779,9 @@ export function IllustratorPanel() {
   const selectionBounds = () => {
     const nodes = selection.length ? selection : selected ? [selected] : [];
     if (!nodes.length) return null;
-    const boxes = nodes.map(nodeBounds);
+    const boxes = nodes.map((n) =>
+      nodeBounds(n, doc.viewPrefs.usePreviewBounds ? 'preview' : 'geometric'),
+    );
     const x = Math.min(...boxes.map((b) => b.x));
     const y = Math.min(...boxes.map((b) => b.y));
     return {
@@ -800,10 +813,17 @@ export function IllustratorPanel() {
   ): VectorNode => {
     const kind = ToolKind[creating as Tool] ?? 'rectangle';
     const constrainedEnd = kind === 'line' && event.shiftKey ? constrainAngle(start, end) : end;
-    const bounds = dragShapeBounds(start, constrainedEnd, {
-      fromCentre: event.altKey,
-      constrain: event.shiftKey && kind !== 'line',
-    });
+    const bounds =
+      kind === 'star' && spec?.frozenBounds
+        ? spec.frozenBounds
+        : dragShapeBounds(start, constrainedEnd, {
+            fromCentre: event.altKey,
+            constrain: event.shiftKey && kind !== 'line',
+          });
+    const starRatio =
+      kind === 'star'
+        ? (spec?.starInnerRatio ?? starCreationRatio(spec?.sides ?? 5, { alt: event.altKey }))
+        : undefined;
     return createShapeNode(
       {
         kind,
@@ -811,6 +831,7 @@ export function IllustratorPanel() {
         cornerRadius: kind === 'rounded-rectangle' ? 16 : undefined,
         ...spec,
         ...bounds,
+        ...(starRatio !== undefined ? { starInnerRatio: starRatio } : {}),
         ...(kind === 'line'
           ? {
               x: start.x,
@@ -1130,6 +1151,18 @@ export function IllustratorPanel() {
         selectMany(ids);
         setStatus(`Magic Wand: ${ids.length} selected`);
       }
+    } else if (
+      (tool === 'select' || tool === 'direct') &&
+      selected?.kind === 'shape' &&
+      hitShapeWidget(selected, point, 10 / view.scale)
+    ) {
+      const widget = hitShapeWidget(selected, point, 10 / view.scale) as ShapeWidget;
+      dragRef.current = {
+        start: point,
+        startDoc: doc,
+        shapeWidget: { nodeId: selected.id, widget, startNode: structuredClone(selected) },
+      };
+      setStatus(`Live Shape: ${widget.label}`);
     } else if (tool === 'direct') {
       const hit = hitNode(doc, point);
       selectOnly(hit?.id ?? null);
@@ -1652,6 +1685,44 @@ export function IllustratorPanel() {
       };
     }
     drag.lastPoint = point;
+    if (drag.shapeWidget) {
+      const { nodeId, widget, startNode } = drag.shapeWidget;
+      const next = applyShapeWidgetDrag(startNode, widget, point, drag.start, {
+        alt: event.altKey,
+        shift: event.shiftKey,
+      });
+      setDoc((prev) => ({
+        ...prev,
+        nodes: prev.nodes.map((n) => (n.id === nodeId ? next : n)),
+      }));
+      return;
+    }
+    if (tool === 'star' && drag.creating === 'star' && drag.shapeSpec) {
+      if (event.ctrlKey || event.metaKey) {
+        if (!drag.shapeSpec.frozenBounds) {
+          drag.shapeSpec = {
+            ...drag.shapeSpec,
+            frozenBounds: dragShapeBounds(drag.start, point, {
+              fromCentre: event.altKey,
+              constrain: event.shiftKey,
+            }),
+          };
+        }
+        const frozen = drag.shapeSpec.frozenBounds;
+        drag.shapeSpec = {
+          ...drag.shapeSpec,
+          starInnerRatio: starCreationRatio(drag.shapeSpec.sides ?? 5, {
+            ctrl: true,
+            centre: { x: frozen.x + frozen.width / 2, y: frozen.y + frozen.height / 2 },
+            outerRadius: Math.min(frozen.width, frozen.height) / 2,
+            point,
+          }),
+        };
+        setStatus('Star: Ctrl-drag inner radius (outer radius frozen)');
+      } else if (drag.shapeSpec.frozenBounds) {
+        drag.shapeSpec = { ...drag.shapeSpec, frozenBounds: undefined };
+      }
+    }
     if (tool === 'free-transform' && drag.freeTransform && drag.startDoc) {
       const result = freeTransformNodes(
         drag.startDoc,
@@ -1802,6 +1873,25 @@ export function IllustratorPanel() {
   const onPointerUp = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const drag = dragRef.current;
     setStrokePreviewState(null);
+    if (drag?.shapeWidget && drag.startDoc) {
+      const end = toCanvas(event);
+      const moved = Math.hypot(end.x - drag.start.x, end.y - drag.start.y);
+      if (drag.shapeWidget.widget.kind === 'corner' && moved <= 3 / view.scale) {
+        const { nodeId, widget, startNode } = drag.shapeWidget;
+        const next = cycleShapeCornerType(startNode, widget.index ?? 0);
+        setDoc((prev) => ({
+          ...prev,
+          nodes: prev.nodes.map((n) => (n.id === nodeId ? next : n)),
+        }));
+        setStatus('Corner type cycled (round → inverted → chamfer)');
+      }
+      undoRef.current.push(drag.startDoc);
+      if (undoRef.current.length > 100) undoRef.current.shift();
+      redoRef.current = [];
+      setSessionFlags((flags) => ({ ...flags, dirty: true }));
+      dragRef.current = null;
+      return;
+    }
     if (tool === 'free-transform' && drag?.freeTransform && drag.startDoc) {
       undoRef.current.push(drag.startDoc);
       if (undoRef.current.length > 100) undoRef.current.shift();
@@ -2925,6 +3015,52 @@ export function IllustratorPanel() {
                       </g>
                     );
                   })()}
+                {(tool === 'select' || tool === 'direct') && selected?.kind === 'shape' && (
+                  <g pointerEvents="none">
+                    {(() => {
+                      const bounds = nodeBounds(
+                        selected,
+                        doc.viewPrefs.usePreviewBounds ? 'preview' : 'geometric',
+                      );
+                      return (
+                        <rect
+                          x={bounds.x * view.scale + view.offsetX}
+                          y={bounds.y * view.scale + view.offsetY}
+                          width={bounds.width * view.scale}
+                          height={bounds.height * view.scale}
+                          fill="none"
+                          stroke="#4f8ff7"
+                          strokeDasharray={doc.viewPrefs.usePreviewBounds ? '5 3' : undefined}
+                        />
+                      );
+                    })()}
+                    {shapeWidgets(selected).map((widget) => {
+                      const cx = widget.point.x * view.scale + view.offsetX;
+                      const cy = widget.point.y * view.scale + view.offsetY;
+                      return widget.kind === 'transform' ? (
+                        <rect
+                          key={widget.id}
+                          x={cx - 4}
+                          y={cy - 4}
+                          width={8}
+                          height={8}
+                          fill="white"
+                          stroke="#4f8ff7"
+                        />
+                      ) : (
+                        <circle
+                          key={widget.id}
+                          cx={cx}
+                          cy={cy}
+                          r={5}
+                          fill="#e8590c"
+                          stroke="white"
+                          strokeWidth={1.5}
+                        />
+                      );
+                    })}
+                  </g>
+                )}
                 {penSession && penSession.anchors.length > 0 && (
                   <g stroke="#4f8ff7" fill="none">
                     <polyline

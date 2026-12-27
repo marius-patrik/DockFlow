@@ -176,11 +176,11 @@
 - [x] Rounded Rectangle: corner radius dialog, arrow keys adjust radius while dragging (slice 13; unit tests + illustrator-smoke)
 - [x] Ellipse tool (L): drag, Alt from centre, Shift circle, click dialog (slice 13; unit tests + illustrator-smoke)
 - [x] Polygon tool: sides via arrow keys/dialog, radius, star inset n/a (slice 13; unit tests + illustrator-smoke)
-- [ ] Star tool: points, radius 1/2, Ctrl-drag inner radius, Alt straight sides (slice 13 partial: points + inner/outer radius dialog/panel; Ctrl-drag inner radius + Alt straight sides remain)
-- [ ] Live Shapes: rectangle corner widgets drag per-corner radius + corner type (round/inverted/chamfer) (slice 13 partial: per-corner radius/type in Shapes panel + server; canvas widget dragging remains)
-- [ ] Live Shapes: ellipse pie widget (start/end angle, Alt symmetric) (slice 13 partial: pie start/end in Shapes panel + server; canvas widget + Alt symmetric remain)
-- [ ] Live Shapes: polygon side-count widget + corner radius (slice 13 partial: sides + corner radius in Shapes panel + server; canvas widget remains)
-- [ ] Live Shapes: line length/angle widgets; transform widgets on shape (slice 13 partial: length/angle properties + rotation in Shapes panel; canvas transform widgets remain)
+- [x] Star tool: points, radius 1/2, Ctrl-drag inner radius, Alt straight sides (slice 17: Ctrl freezes outer radius, Alt straight sides + inner widget; unit tests + illustrator-smoke)
+- [x] Live Shapes: rectangle corner widgets drag per-corner radius + corner type (round/inverted/chamfer) (slice 17: canvas widgets, click cycles type; unit tests + illustrator-smoke)
+- [x] Live Shapes: ellipse pie widget (start/end angle, Alt symmetric) (slice 17; unit tests + illustrator-smoke)
+- [x] Live Shapes: polygon side-count widget + corner radius (slice 17; unit tests + illustrator-smoke)
+- [x] Live Shapes: line length/angle widgets; transform widgets on shape (slice 17: endpoint + bounding-box widgets, Shift/Alt/flip; unit tests + illustrator-smoke)
 - [x] Live Shape properties in Properties/Transform panel (W/H, radii, angles, sides) (slice 13; unit tests + illustrator-smoke)
 - [x] Convert Live Shape to regular path (Expand Shape) preserving appearance (slice 13; unit tests + illustrator-smoke)
 - [x] Shape remains live after move/scale/rotate/reflect within transform rules (slice 13; unit tests + illustrator-smoke)
@@ -191,7 +191,7 @@
 - [x] ~ (tilde) drag duplicates shape repeatedly along drag (slice 13; unit tests + illustrator-smoke)
 - [x] Grid tools produce grouped lines with fill option (§3) (slice 13; unit tests + illustrator-smoke)
 - [x] Primitive shapes round-trip to SVG as rect/circle/ellipse/polygon where exact (§26) (slice 13; unit tests + illustrator-smoke)
-- [ ] Shape bounds use preview bounds vs geometric bounds preference consistently (slice 13 partial: geometric/preview bounds engine + viewPrefs.usePreviewBounds + readout; shell-wide bounds consumers remain)
+- [x] Shape bounds use preview bounds vs geometric bounds preference consistently (slice 17: nodeBounds/boundsOf mode, selection/free-transform/zoom/transform/readouts honour viewPrefs.usePreviewBounds, Shapes toggle; unit tests)
 
 ## 5. Selection & Path Editing
 

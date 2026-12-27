@@ -105,7 +105,7 @@ export function SelectionPanel(props: {
   const [savedName, setSavedName] = useState('');
   const [find, setFind] = useState('');
   const [move, setMove] = useState({ dx: 0, dy: 0, distance: 0, angle: 0, copy: false });
-  const bounds = boundsOf(selection);
+  const bounds = boundsOf(selection, doc.viewPrefs.usePreviewBounds ? 'preview' : 'geometric');
   const [numeric, setNumeric] = useState({ rotation: 0, shear: 0, referencePoint: 0 });
   const highlights = selectionHighlights(doc, selectedIds);
   const anchorCount = highlights.reduce((sum, h) => sum + h.anchors.length, 0);

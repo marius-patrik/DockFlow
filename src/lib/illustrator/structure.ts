@@ -1,5 +1,6 @@
 import {
   type Artboard,
+  type BoundsMode,
   defaultAppearance,
   defaultLayer,
   type LayerDef,
@@ -57,10 +58,10 @@ export function cloneNodeWithNewIds(node: VectorNode): VectorNode {
   };
   return reid(copy);
 }
-export function boundsOf(nodes: VectorNode[]): Rect | null {
+export function boundsOf(nodes: VectorNode[], mode: BoundsMode = 'geometric'): Rect | null {
   const visible = nodes.filter((n) => n.visible);
   if (visible.length === 0) return null;
-  const boxes = visible.map(nodeBounds).filter((b) => b.width > 0 || b.height > 0);
+  const boxes = visible.map((n) => nodeBounds(n, mode)).filter((b) => b.width > 0 || b.height > 0);
   if (boxes.length === 0) return null;
   const x = Math.min(...boxes.map((b) => b.x));
   const y = Math.min(...boxes.map((b) => b.y));
