@@ -33,7 +33,7 @@ export function AccountSettingsItem() {
   if (placed || location !== 'account') return null;
   return (
     <DropdownMenuItem onClick={() => openPanel('settings')}>
-      <Settings /> Settings
+      <Settings className="text-muted-foreground" /> Settings
       <span className="ml-auto text-xs text-muted-foreground">
         {bindingLabel('general.settings')}
       </span>
@@ -48,8 +48,8 @@ export function SignedOutSettingsButton() {
   if (placed) return null;
   if (location !== 'account') return null;
   return (
-    <SidebarMenuButton tooltip="Settings" onClick={() => openPanel('settings')}>
-      <Settings />
+    <SidebarMenuButton size="sm" tooltip="Settings" onClick={() => openPanel('settings')}>
+      <Settings className="text-muted-foreground" />
       <span>Settings</span>
     </SidebarMenuButton>
   );
@@ -60,7 +60,7 @@ export function ShellSettingsButton({ region }: { region: ShellRegionId }) {
   useKeybindingsVersion();
   if (region === 'sidebar') {
     return (
-      <SidebarMenuButton tooltip="Settings" onClick={() => openPanel('settings')}>
+      <SidebarMenuButton size="sm" tooltip="Settings" onClick={() => openPanel('settings')}>
         <Settings />
         <span>Settings</span>
       </SidebarMenuButton>

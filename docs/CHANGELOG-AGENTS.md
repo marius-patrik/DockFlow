@@ -5132,3 +5132,6 @@ Older entries: `docs/maintenance-log-archive.md`.
   actual selection with preview, probes 12/12), 5 image.* auto-MCP
   (368 image tools), Selection & masking panel section; unit tests
   7/7 new. Compound boxes stay unchecked (0/652 by convention).
+- 2026-12-27: Sidebar account footer rows compacted (sm row size,
+  muted icons, tighter menu gap, language value right-aligned)
+  after Patrik screenshot feedback.
