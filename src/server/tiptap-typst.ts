@@ -182,14 +182,24 @@ function aligned(node: TiptapNode, body: string): string {
 }
 
 /** Wrap a block body in its paragraph format (line spacing, space
- * before/after, indent) as Typst par/block calls; inverse is
- * unwrapParagraphFormat in the parser below. */
+ * before/after, indents, keep/widow/page-break controls) as Typst
+ * par/block calls; inverse is unwrapParagraphFormat below. Fields
+ * Typst cannot express (widow control, outline level, suppress line
+ * numbers, dialog left indent vs indent steps) ride a marker comment
+ * in the block args, like double border style. */
 function paragraphFormatted(node: TiptapNode, body: string): string {
   const format = normalizeParagraphFormat(node.attrs);
   let out = aligned(node, body);
+  if (format.dontHyphenate) out = `#text(hyphenate: false)[${out}]`;
+  const parArgs: string[] = [];
   const leading = typstLeading(format);
-  if (leading) out = `#par(leading: ${leading})[${out}]`;
+  if (leading) parArgs.push(`leading: ${leading}`);
+  if (format.firstLineIndentCm) {
+    parArgs.push(`first-line-indent: ${format.firstLineIndentCm.toFixed(2)}cm`);
+  }
+  if (parArgs.length) out = `#par(${parArgs.join(', ')})[${out}]`;
   const blockArgs: string[] = [];
+  const blockMarkers: string[] = [];
   if (format.spaceBeforePt) blockArgs.push(`above: ${format.spaceBeforePt}pt`);
   if (format.spaceAfterPt) blockArgs.push(`below: ${format.spaceAfterPt}pt`);
   if (format.shadingColor) blockArgs.push(`fill: rgb("${format.shadingColor}")`);
@@ -205,14 +215,27 @@ function paragraphFormatted(node: TiptapNode, body: string): string {
         ? `stroke: ${stroke}`
         : `stroke: (${sides.map((side) => `${side}: ${stroke}`).join(', ')})`,
     );
-    if (format.borderStyle === 'double') blockArgs.push('/* border-style: double */');
+    if (format.borderStyle === 'double') blockMarkers.push('border-style: double');
   }
+  if (format.keepWithNext) blockArgs.push('sticky: true');
+  if (format.keepLines) blockArgs.push('breakable: false');
   const insetParts: string[] = [];
-  if (format.indentLevel)
-    insetParts.push(`left: ${(format.indentLevel * INDENT_STEP_CM).toFixed(2)}cm`);
+  const insetLeftCm = (format.indentLevel ?? 0) * INDENT_STEP_CM + (format.indentLeftCm ?? 0);
+  if (insetLeftCm) insetParts.push(`left: ${insetLeftCm.toFixed(2)}cm`);
+  if (format.indentRightCm) insetParts.push(`right: ${format.indentRightCm.toFixed(2)}cm`);
   if (format.shadingColor || sides.length) insetParts.push('rest: 6pt');
   if (insetParts.length) blockArgs.push(`inset: (${insetParts.join(', ')})`);
-  if (blockArgs.length) out = `#block(${blockArgs.join(', ')})[${out}]`;
+  const marker: string[] = [];
+  if (format.indentLeftCm) marker.push(`indent-left=${format.indentLeftCm.toFixed(2)}`);
+  if (format.widowControl !== null) marker.push(`widow=${format.widowControl}`);
+  if (format.outlineLevel) marker.push(`outline=${format.outlineLevel}`);
+  if (format.suppressLineNumbers) marker.push('suppress-line-numbers=true');
+  if (marker.length) blockMarkers.push(`paragraph: ${marker.join('; ')}`);
+  if (blockArgs.length || blockMarkers.length) {
+    const markers = blockMarkers.map((entry) => ` /* ${entry} */`).join('');
+    out = `#block(${blockArgs.join(', ')}${markers})[${out}]`;
+  }
+  if (format.pageBreakBefore) out = `#pagebreak()\n${out}`;
   return out;
 }
 
@@ -590,8 +613,9 @@ function paragraphNode(text: string): TiptapNode {
 }
 
 /**
- * Peel serializer paragraph-format wrappers (#block above/below/inset,
- * #par leading, #align) off one line, returning inner text + attrs.
+ * Peel serializer paragraph-format wrappers (#block above/below/inset/
+ * sticky/breakable + paragraph marker, #par leading/first-line-indent,
+ * #text hyphenate, #align) off one line, returning inner text + attrs.
  * Null when the line carries no wrapper.
  */
 function unwrapParagraphFormat(
@@ -606,9 +630,25 @@ function unwrapParagraphFormat(
       const above = /above:\s*([0-9.]+)pt/.exec(block[1]);
       const below = /below:\s*([0-9.]+)pt/.exec(block[1]);
       const inset = /inset:\s*\(left:\s*([0-9.]+)cm/.exec(block[1]);
+      const insetRight = /right:\s*([0-9.]+)cm/.exec(block[1]);
+      const markerIndentLeft = /indent-left=([0-9.]+)/.exec(block[1]);
       if (above) attrs.spaceBeforePt = Number(above[1]);
       if (below) attrs.spaceAfterPt = Number(below[1]);
-      if (inset) attrs.indentLevel = Math.round(Number(inset[1]) / INDENT_STEP_CM);
+      if (markerIndentLeft) attrs.indentLeftCm = Number(markerIndentLeft[1]);
+      if (inset) {
+        const level = Math.round(
+          (Number(inset[1]) - Number(markerIndentLeft?.[1] ?? 0)) / INDENT_STEP_CM,
+        );
+        if (level > 0) attrs.indentLevel = level;
+      }
+      if (insetRight) attrs.indentRightCm = Number(insetRight[1]);
+      if (/sticky:\s*true/.test(block[1])) attrs.keepWithNext = true;
+      if (/breakable:\s*false/.test(block[1])) attrs.keepLines = true;
+      const markerWidow = /widow=(true|false)/.exec(block[1]);
+      if (markerWidow) attrs.widowControl = markerWidow[1] === 'true';
+      const markerOutline = /outline=([1-9])/.exec(block[1]);
+      if (markerOutline) attrs.outlineLevel = Number(markerOutline[1]);
+      if (block[1].includes('suppress-line-numbers=true')) attrs.suppressLineNumbers = true;
       const fill = /fill:\s*rgb\("(#[0-9a-fA-F]{6})"\)/.exec(block[1]);
       if (fill) attrs.shadingColor = fill[1].toLowerCase();
       const strokeSide =
@@ -635,10 +675,25 @@ function unwrapParagraphFormat(
       wrapped = true;
       continue;
     }
-    const par = /^#par\(leading:\s*([0-9.]+)(em|pt)\)\[(.*)\]\s*$/.exec(text);
+    const par = /^#par\((.*?)\)\[(.*)\]\s*$/.exec(text);
     if (par) {
-      Object.assign(attrs, lineSpacingFromTypstLeading(Number(par[1]), par[2] as 'em' | 'pt'));
-      text = par[3];
+      const leading = /leading:\s*([0-9.]+)(em|pt)/.exec(par[1]);
+      if (leading) {
+        Object.assign(
+          attrs,
+          lineSpacingFromTypstLeading(Number(leading[1]), leading[2] as 'em' | 'pt'),
+        );
+      }
+      const firstLine = /first-line-indent:\s*(-?[0-9.]+)cm/.exec(par[1]);
+      if (firstLine) attrs.firstLineIndentCm = Number(firstLine[1]);
+      text = par[2];
+      wrapped = true;
+      continue;
+    }
+    const hyphenate = /^#text\(hyphenate:\s*false\)\[(.*)\]\s*$/.exec(text);
+    if (hyphenate) {
+      attrs.dontHyphenate = true;
+      text = hyphenate[1];
       wrapped = true;
       continue;
     }
@@ -714,6 +769,8 @@ export function typstToTiptap(source: string): { doc: TiptapNode; unsupported: s
   const blocks: TiptapNode[] = [];
   const lines = source.split('\n');
   let i = 0;
+  // Serializer emits `#pagebreak()` before a pageBreakBefore block.
+  let pendingPageBreak = false;
   const isBlank = (line: string) => line.trim() === '';
   while (i < lines.length) {
     const line = lines[i];
@@ -750,13 +807,22 @@ export function typstToTiptap(source: string): { doc: TiptapNode; unsupported: s
       i += 1;
       continue;
     }
+    if (line.trim() === '#pagebreak()') {
+      pendingPageBreak = true;
+      i += 1;
+      continue;
+    }
     const heading = /^(={1,6})\s+(.*)$/.exec(line);
     if (heading) {
       blocks.push({
         type: 'heading',
-        attrs: { level: heading[1].length },
+        attrs: {
+          level: heading[1].length,
+          ...(pendingPageBreak ? { pageBreakBefore: true } : {}),
+        },
         content: parseTypstInlines(heading[2].trim()),
       });
+      pendingPageBreak = false;
       i += 1;
       continue;
     }
@@ -797,7 +863,12 @@ export function typstToTiptap(source: string): { doc: TiptapNode; unsupported: s
             content: parseTypstInlines(innerHeading[2].trim()),
           }
         : paragraphNode(unwrapped.text);
-      node.attrs = { ...node.attrs, ...unwrapped.attrs };
+      node.attrs = {
+        ...node.attrs,
+        ...unwrapped.attrs,
+        ...(pendingPageBreak ? { pageBreakBefore: true } : {}),
+      };
+      pendingPageBreak = false;
       blocks.push(node);
       i += 1;
       continue;
@@ -850,7 +921,10 @@ export function typstToTiptap(source: string): { doc: TiptapNode; unsupported: s
       blocks.push(...inlines.filter((node) => node.type === 'image'));
     } else {
       if (text.includes('#')) unsupported.add('typst-inline-function');
-      blocks.push(paragraphNode(text));
+      const node = paragraphNode(text);
+      if (pendingPageBreak) node.attrs = { ...node.attrs, pageBreakBefore: true };
+      pendingPageBreak = false;
+      blocks.push(node);
     }
   }
   if (blocks.length === 0) blocks.push({ type: 'paragraph' });

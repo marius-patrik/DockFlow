@@ -1,8 +1,9 @@
 /**
- * Paragraph formatting (Word Home > Paragraph): line spacing, space
- * before/after and indent level, stored as node attrs on paragraph and
- * heading nodes. Pure helpers shared by the editor extension and the
- * server Typst serializer/parser.
+ * Paragraph formatting (Word Home > Paragraph + Paragraph dialog): line
+ * spacing, space before/after, indents (level, left/right, first-line /
+ * hanging), keep/widow/page-break controls and outline level, stored as
+ * node attrs on paragraph and heading nodes. Pure helpers shared by the
+ * editor extension and the server Typst serializer/parser.
  */
 
 export type LineSpacingMode = 'multiple' | 'exact' | 'atLeast';
@@ -52,6 +53,20 @@ export interface ParagraphFormat {
   borderColor: string | null;
   borderWidthPt: number | null;
   borderStyle: BorderStyle | null;
+  /** Paragraph-dialog indents in cm, on top of indentLevel steps. */
+  indentLeftCm: number | null;
+  indentRightCm: number | null;
+  /** Positive = first-line indent, negative = hanging indent (cm). */
+  firstLineIndentCm: number | null;
+  keepWithNext: boolean | null;
+  keepLines: boolean | null;
+  /** Word default is on; explicit false disables widow/orphan control. */
+  widowControl: boolean | null;
+  pageBreakBefore: boolean | null;
+  /** Outline level 1–9; null = body text. */
+  outlineLevel: number | null;
+  dontHyphenate: boolean | null;
+  suppressLineNumbers: boolean | null;
 }
 
 export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
@@ -66,6 +81,16 @@ export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
   borderColor: null,
   borderWidthPt: null,
   borderStyle: null,
+  indentLeftCm: null,
+  indentRightCm: null,
+  firstLineIndentCm: null,
+  keepWithNext: null,
+  keepLines: null,
+  widowControl: null,
+  pageBreakBefore: null,
+  outlineLevel: null,
+  dontHyphenate: null,
+  suppressLineNumbers: null,
 };
 
 export const LINE_SPACING_MULTIPLES = [1, 1.15, 1.5, 2, 2.5, 3] as const;
@@ -75,6 +100,16 @@ export const ADD_SPACE_BEFORE_PT = 12;
 export const ADD_SPACE_AFTER_PT = 12;
 export const MAX_INDENT_LEVEL = 8;
 export const INDENT_STEP_CM = 1.27;
+/** Paragraph-dialog indent presets (cm): none / 0.5in / 1in. */
+export const INDENT_PRESETS_CM = [0, 1.27, 2.54] as const;
+export const FIRST_LINE_INDENT_CM = 1.27;
+export const OUTLINE_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const;
+
+function boolOrNull(value: unknown): boolean | null {
+  if (value === true || value === 'true') return true;
+  if (value === false || value === 'false') return false;
+  return null;
+}
 
 function finiteIn(value: unknown, min: number, max: number): number | null {
   return typeof value === 'number' && Number.isFinite(value)
@@ -106,6 +141,19 @@ export function normalizeParagraphFormat(
     borderStyle: BORDER_STYLES.includes(attrs?.borderStyle as BorderStyle)
       ? (attrs?.borderStyle as BorderStyle)
       : null,
+    indentLeftCm: finiteIn(attrs?.indentLeftCm, 0, 10),
+    indentRightCm: finiteIn(attrs?.indentRightCm, 0, 10),
+    firstLineIndentCm: finiteIn(attrs?.firstLineIndentCm, -5, 5),
+    keepWithNext: boolOrNull(attrs?.keepWithNext),
+    keepLines: boolOrNull(attrs?.keepLines),
+    widowControl: boolOrNull(attrs?.widowControl),
+    pageBreakBefore: boolOrNull(attrs?.pageBreakBefore),
+    outlineLevel: (() => {
+      const level = finiteIn(attrs?.outlineLevel, 1, 9);
+      return level === null ? null : Math.round(level);
+    })(),
+    dontHyphenate: boolOrNull(attrs?.dontHyphenate),
+    suppressLineNumbers: boolOrNull(attrs?.suppressLineNumbers),
   };
 }
 
@@ -125,9 +173,19 @@ export function paragraphFormatStyle(format: ParagraphFormat): string {
   }
   if (format.spaceBeforePt !== null) parts.push(`margin-top: ${format.spaceBeforePt}pt`);
   if (format.spaceAfterPt !== null) parts.push(`margin-bottom: ${format.spaceAfterPt}pt`);
-  if (format.indentLevel) {
-    parts.push(`margin-left: ${(format.indentLevel * INDENT_STEP_CM).toFixed(2)}cm`);
+  const marginLeftCm = (format.indentLevel ?? 0) * INDENT_STEP_CM + (format.indentLeftCm ?? 0);
+  if (marginLeftCm) parts.push(`margin-left: ${marginLeftCm.toFixed(2)}cm`);
+  if (format.indentRightCm) parts.push(`margin-right: ${format.indentRightCm.toFixed(2)}cm`);
+  if (format.firstLineIndentCm) {
+    parts.push(`text-indent: ${format.firstLineIndentCm.toFixed(2)}cm`);
   }
+  if (format.pageBreakBefore) parts.push('break-before: page');
+  if (format.keepWithNext) parts.push('break-after: avoid');
+  if (format.keepLines) parts.push('break-inside: avoid');
+  if (format.widowControl !== null) {
+    parts.push(format.widowControl ? 'widows: 2; orphans: 2' : 'widows: 1; orphans: 1');
+  }
+  if (format.dontHyphenate) parts.push('hyphens: none');
   if (format.shadingColor) parts.push(`background-color: ${format.shadingColor}`);
   const sides = borderSides(format.borderPreset);
   if (sides.length) {

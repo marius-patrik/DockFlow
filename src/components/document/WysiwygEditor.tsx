@@ -76,9 +76,12 @@ import {
   BORDER_PRESETS,
   BORDER_STYLES,
   BORDER_WIDTHS_PT,
+  FIRST_LINE_INDENT_CM,
+  INDENT_PRESETS_CM,
   LINE_SPACING_MULTIPLES,
   MAX_INDENT_LEVEL,
   normalizeParagraphFormat,
+  OUTLINE_LEVELS,
   type ParagraphFormat,
   paragraphFormatStyle,
   SHADING_COLOURS,
@@ -341,6 +344,16 @@ const PARAGRAPH_FORMAT_ATTRS = [
   'borderColor',
   'borderWidthPt',
   'borderStyle',
+  'indentLeftCm',
+  'indentRightCm',
+  'firstLineIndentCm',
+  'keepWithNext',
+  'keepLines',
+  'widowControl',
+  'pageBreakBefore',
+  'outlineLevel',
+  'dontHyphenate',
+  'suppressLineNumbers',
 ] as const;
 const STRING_FORMAT_ATTRS = new Set([
   'lineSpacingMode',
@@ -348,6 +361,14 @@ const STRING_FORMAT_ATTRS = new Set([
   'borderPreset',
   'borderColor',
   'borderStyle',
+]);
+const BOOLEAN_FORMAT_ATTRS = new Set([
+  'keepWithNext',
+  'keepLines',
+  'widowControl',
+  'pageBreakBefore',
+  'dontHyphenate',
+  'suppressLineNumbers',
 ]);
 const ParagraphFormatExtension = Extension.create({
   name: 'paragraphFormat',
@@ -363,6 +384,7 @@ const ParagraphFormatExtension = Extension.create({
               parseHTML: (element: HTMLElement) => {
                 const raw = element.getAttribute(`data-${attr}`);
                 if (raw === null) return null;
+                if (BOOLEAN_FORMAT_ATTRS.has(attr)) return raw === 'true';
                 return STRING_FORMAT_ATTRS.has(attr) ? raw : Number(raw);
               },
               renderHTML: (attributes: Record<string, unknown>) => {
@@ -1373,6 +1395,92 @@ export function WysiwygEditor({
                   label: `${t('document.borderColour', 'Border colour')}: ${name}`,
                   checked: (format.borderColor ?? '#000000') === hex,
                   onSelect: () => setFormat({ borderColor: hex }),
+                })),
+                ...INDENT_PRESETS_CM.map((cm) => ({
+                  id: `document.indent-left.${cm}`,
+                  label: `${t('document.indentLeft', 'Left indent')} ${cm}cm`,
+                  separatorBefore: cm === INDENT_PRESETS_CM[0],
+                  checked: (format.indentLeftCm ?? 0) === cm,
+                  onSelect: () => setFormat({ indentLeftCm: cm === 0 ? null : cm }),
+                })),
+                ...INDENT_PRESETS_CM.map((cm) => ({
+                  id: `document.indent-right.${cm}`,
+                  label: `${t('document.indentRight', 'Right indent')} ${cm}cm`,
+                  checked: (format.indentRightCm ?? 0) === cm,
+                  onSelect: () => setFormat({ indentRightCm: cm === 0 ? null : cm }),
+                })),
+                {
+                  id: 'document.first-line.none',
+                  label: t('document.firstLineNone', 'First line: none'),
+                  checked: !format.firstLineIndentCm,
+                  onSelect: () => setFormat({ firstLineIndentCm: null }),
+                },
+                {
+                  id: 'document.first-line.indent',
+                  label: t('document.firstLineIndent', 'First line: indent'),
+                  checked: format.firstLineIndentCm === FIRST_LINE_INDENT_CM,
+                  onSelect: () => setFormat({ firstLineIndentCm: FIRST_LINE_INDENT_CM }),
+                },
+                {
+                  id: 'document.first-line.hanging',
+                  label: t('document.firstLineHanging', 'First line: hanging'),
+                  checked: format.firstLineIndentCm === -FIRST_LINE_INDENT_CM,
+                  onSelect: () => setFormat({ firstLineIndentCm: -FIRST_LINE_INDENT_CM }),
+                },
+                {
+                  id: 'document.keep-with-next',
+                  label: t('document.keepWithNext', 'Keep with next'),
+                  separatorBefore: true,
+                  checked: format.keepWithNext === true,
+                  onSelect: () => setFormat({ keepWithNext: format.keepWithNext ? null : true }),
+                },
+                {
+                  id: 'document.keep-lines',
+                  label: t('document.keepLines', 'Keep lines together'),
+                  checked: format.keepLines === true,
+                  onSelect: () => setFormat({ keepLines: format.keepLines ? null : true }),
+                },
+                {
+                  id: 'document.widow-control',
+                  label: t('document.widowControl', 'Widow/orphan control'),
+                  checked: format.widowControl !== false,
+                  onSelect: () =>
+                    setFormat({ widowControl: format.widowControl === false ? true : false }),
+                },
+                {
+                  id: 'document.page-break-before',
+                  label: t('document.pageBreakBefore', 'Page break before'),
+                  checked: format.pageBreakBefore === true,
+                  onSelect: () =>
+                    setFormat({ pageBreakBefore: format.pageBreakBefore ? null : true }),
+                },
+                {
+                  id: 'document.dont-hyphenate',
+                  label: t('document.dontHyphenate', "Don't hyphenate"),
+                  checked: format.dontHyphenate === true,
+                  onSelect: () => setFormat({ dontHyphenate: format.dontHyphenate ? null : true }),
+                },
+                {
+                  id: 'document.suppress-line-numbers',
+                  label: t('document.suppressLineNumbers', 'Suppress line numbers'),
+                  checked: format.suppressLineNumbers === true,
+                  onSelect: () =>
+                    setFormat({
+                      suppressLineNumbers: format.suppressLineNumbers ? null : true,
+                    }),
+                },
+                {
+                  id: 'document.outline-level.body',
+                  label: t('document.outlineBodyText', 'Outline level: body text'),
+                  separatorBefore: true,
+                  checked: !format.outlineLevel,
+                  onSelect: () => setFormat({ outlineLevel: null }),
+                },
+                ...OUTLINE_LEVELS.map((level) => ({
+                  id: `document.outline-level.${level}`,
+                  label: `${t('document.outlineLevel', 'Outline level')} ${level}`,
+                  checked: format.outlineLevel === level,
+                  onSelect: () => setFormat({ outlineLevel: level }),
                 })),
               ],
             };
