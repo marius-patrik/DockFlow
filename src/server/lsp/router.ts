@@ -8,6 +8,7 @@ import {
   restartLanguageServer,
   sessionById,
   sessionForPath,
+  stopLanguageServer,
 } from './host';
 import { summariseWorkspaceEdit, type WorkspaceEditLike } from './workspace-edit';
 
@@ -154,6 +155,13 @@ export const lspRouter = t.router({
     .input(z.object({ serverId: z.string().min(1).max(64) }))
     .mutation(async ({ ctx, input }) => {
       await restartLanguageServer(ctx.session.user.id, input.serverId);
+      return { servers: await languageServerStatuses(ctx.session.user.id) };
+    }),
+
+  stop: hostProcedure
+    .input(z.object({ serverId: z.string().min(1).max(64) }))
+    .mutation(async ({ ctx, input }) => {
+      await stopLanguageServer(ctx.session.user.id, input.serverId);
       return { servers: await languageServerStatuses(ctx.session.user.id) };
     }),
 

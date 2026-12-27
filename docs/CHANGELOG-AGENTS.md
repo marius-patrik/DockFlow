@@ -856,3 +856,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   Verified `scripts/image-smoke.ts` (clone/dodge/sponge, blur bleed,
   seeded noise, selection-confined filter, CAF inpaint, patch, smart
   filter enable/disable, liquify).
+- 2026-12-27: LSP slice 5 (Settings → Language Servers): lazy
+  registry browser over `lsp.servers` (search, state/source/version,
+  diagnostics totals, stderr logs, explicit install, restart) plus
+  new host-gated `lsp.stop` (auto-MCP). Remaining: trust prompt,
+  user-defined servers, multi-server sessions, settings schemas.

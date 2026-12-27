@@ -15,8 +15,11 @@ Marksman) with priority selection among resolvable servers, generic
 resolution workspace-local -> managed -> bundled -> PATH, pinned
 managed npm installs via explicit `lsp.install` (hint recipes for
 native binaries), editor language map for the tier-1 primaries,
-push-diagnostics wait. Remaining: Settings → Language Servers UI,
-trust prompt, user-defined servers, multi-server sessions.
+push-diagnostics wait. Slice 5 shipped 2026-12-27: Settings → Language Servers registry
+browser (search, state/source/version, diagnostics totals, stderr
+logs, explicit install, restart, new `lsp.stop` auto-MCP tool).
+Remaining: trust prompt, user-defined servers, multi-server
+sessions, per-server settings schemas, progress UI.
 
 ## Goal
 
@@ -354,9 +357,10 @@ approving the tier-1 list and install-on-demand model.
 4. **SSH hosts**: spawn over SSH, remote managed installs, watched
    -files polling, host-switch session teardown; acceptance on
    Patrik's Mac + desktop.
-5. **Polish/parity**: VS Code parity boxes (IntelliSense section),
-   trust prompt UX, progress UI, per-server settings schemas in
-   Settings UI, frozen acceptance tests per server.
+5. **Polish/parity** (Settings → Language Servers shipped): VS Code
+   parity boxes (IntelliSense section), trust prompt UX, progress
+   UI, per-server settings schemas in Settings UI, frozen
+   acceptance tests per server.
 
 ## Verification
 
