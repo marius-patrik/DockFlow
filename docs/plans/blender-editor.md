@@ -1,6 +1,15 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 10 implemented 2026-12-27 (NURBS surface objects §5:
+Status: slice 11 implemented 2026-12-27 (lattice objects §5 + Lattice
+deform modifier §3: U/V/W resolution control grid spanning the unit
+box in lattice-object local space, per-axis linear/cardinal/B-spline
+interpolation, outside flag with extrapolation, operators
+move-point/set-resolution (shape-preserving resample)/set-interpolation/
+set-outside/mirror/reset, statistics; modifier deforms through both
+objects' evaluated transforms with strength blend, evaluated in
+viewport echo, evaluatedObject, applyModifier and glTF export;
+LatticeProperties sidebar + always-visible cage, Add > Lattice; all
+auto-MCP). Slice 10 implemented 2026-12-27 (NURBS surface objects §5:
 tensor-product rational B-spline control net, U/V order + resolution
 + cyclic + endpoint interpolation + per-point weights, patch/
 cylinder/sphere/torus presets (evaluated radii/areas analytic-
@@ -67,7 +76,7 @@ menu, operator parameters + statistics in the sidebar, E/I/X/A keys);
 edited meshes render in the viewport and export through glTF.
 Remaining slice-2 scope: knife project, modal tools (bevel/loop-cut drag),
 loop-cut falloff type, bevel loop slide + miter types,
-proportional/mirror compose in modal tools, lattice/empties
+proportional/mirror compose in modal tools, empties
 (§5 remainder), bevel profile/taper objects, curve pen/draw tools,
 multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
 slice-1/2 items partial, none flipped until full parity behaviour

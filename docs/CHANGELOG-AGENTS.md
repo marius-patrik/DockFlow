@@ -1651,3 +1651,20 @@ Older entries: `docs/maintenance-log-archive.md`.
   SurfaceProperties sidebar, selected control-cage overlay,
   convert-to-mesh + glTF export; unit tests 8/8, smoke incl. MCP
   tools. Parity boxes stay unchecked (715 open), partial annotated.
+- 2026-12-27: Blender slice 11 lattice objects + Lattice deform
+  modifier (§5/§3): `BlenderLattice` U/V/W control grid over the unit
+  box in lattice-object local space, per-axis linear/cardinal
+  (Catmull-Rom)/B-spline interpolation, outside flag with
+  extrapolation, operators move-point/set-resolution (trilinear
+  shape-preserving resample, 32768-point cap)/set-interpolation/
+  set-outside/mirror/reset, statistics — pure
+  `src/lib/blender/evaluate-lattice.ts`; modifier evaluation gained
+  scene context so lattice deform maps through both objects'
+  evaluated transforms (Euler XYZ) with strength blend, wired into
+  viewport echo, `evaluatedObject`, `applyModifier` and glTF export;
+  `blender.updateLattice/latticeOperator/latticeStatistics` auto-MCP;
+  Add > Lattice, LatticeProperties sidebar, always-visible cage,
+  modifier object picker + strength. Unit tests 12/12 (identity,
+  analytic lift/strength/outside/transform), smoke incl. glTF
+  deformation + MCP tools. Parity boxes stay unchecked (715 open),
+  partials annotated (vertex group, edit-mode point dragging).

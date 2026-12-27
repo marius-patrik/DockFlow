@@ -159,7 +159,7 @@
 ### Add & primitives
 
 - [ ] Add mesh primitives: plane, cube, circle, UV sphere, ico sphere, cylinder, cone, torus, grid, monkey (Suzanne)
-- [ ] Add curve, surface, metaball, text, armature, lattice, empty, image, light, camera, speaker, force field, collection instance, Grease Pencil (§5, §12, §14) — partial slice 7: curve presets (Bézier/circle/NURBS/poly) in Add menu
+- [ ] Add curve, surface, metaball, text, armature, lattice, empty, image, light, camera, speaker, force field, collection instance, Grease Pencil (§5, §12, §14) — partial slice 7: curve presets (Bézier/circle/NURBS/poly) in Add menu; partial slice 11: Lattice in Add menu
 - [ ] Primitive creation options in redo panel: segments, radius, depth, fill type, location, rotation, enter-edit-mode toggle
 - [ ] Add objects at 3D cursor with cursor orientation option
 - [ ] Add-ons' extra objects surface in the Add menu (§18)
@@ -308,7 +308,7 @@ Smooth; evaluated viewport + glTF export.
 - [ ] Deform — Displace (texture, direction, strength, midlevel, vertex group, UV/local coords)
 - [ ] Deform — Hook (object/bone, falloff, vertex group, reset/recenter, bind)
 - [ ] Deform — Laplacian Deform (anchors vertex group, iterations, bind)
-- [ ] Deform — Lattice (lattice object, strength, vertex group)
+- [ ] Deform — Lattice (lattice object, strength, vertex group) — partial slice 11: lattice object + strength live (both evaluated transforms, viewport/evaluated/apply/glTF); vertex group remains (no vertex groups in the model yet)
 - [ ] Deform — Mesh Deform (cage object, precision, bind, dynamic)
 - [ ] Deform — Shrinkwrap (nearest surface/project/target normal modes, offset, cull, auxiliary target)
 - [ ] Deform — Simple Deform (twist/bend/taper/stretch, axis, limits, origin object)
@@ -446,7 +446,7 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] Text: bold/italic/underline materials per character range, alignment, text boxes (multiple, overflow) — partial slice 9: whole-object bold/italic font styles, align X (incl. justify)/Y, single text-box wrap live; per-range materials, multiple boxes + overflow remain
 - [ ] Text: extrude, bevel, offset, resolution, fill mode, character info panel — partial slice 9: extrude/bevel depth+resolution/offset/resolution/fill mode live (hole-aware triangulation, analytic volume verified); character info panel remains
 - [ ] Text on curve (follow curve), text to mesh/curve conversion, special character insert — partial slice 9: follow-curve bend, convert to mesh + to curve, special-character insert live; follow-curve uses curve position offset only (parent/constraint transform remains)
-- [ ] Lattice object: U/V/W resolution, interpolation types, edit points, outside flag
+- [ ] Lattice object: U/V/W resolution, interpolation types, edit points, outside flag — partial slice 11: U/V/W resolution grid (shape-preserving resample), per-axis linear/cardinal/B-spline interpolation, outside flag with extrapolation, point editing in sidebar + mirror/reset operators, cage viewport live; edit-mode viewport point dragging remains
 - [ ] Empty display types: plain axes, arrows, single arrow, circle, cube, sphere, cone, image
 - [ ] Empty image: transparency, offset, depth (front/back), show in ortho/persp/side views
 - [ ] Speaker object: sound data, volume, pitch, distance attenuation, cone
