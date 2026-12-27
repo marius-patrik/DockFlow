@@ -75,6 +75,8 @@ export function routeLabel(route: GitHubRoute): string {
       return `@${route.login}`;
     case 'account':
       return 'Account settings';
+    case 'explore':
+      return 'Explore GitHub';
     case 'projects':
       return route.repo ? `${route.repo} projects` : 'Projects';
     case 'project':
@@ -142,6 +144,11 @@ export function parsePersistedRoute(raw: string | null): GitHubRoute | null {
     case 'orgs':
     case 'account':
       return { kind: route.kind };
+    case 'explore':
+      return {
+        kind: 'explore',
+        ...(typeof route.section === 'string' ? { section: route.section } : {}),
+      };
     case 'search':
       return {
         kind: 'search',

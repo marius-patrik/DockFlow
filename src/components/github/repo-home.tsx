@@ -17,6 +17,7 @@ import { toast } from '@/components/ui/toast';
 import { cloneCommands, languageColor } from '@/lib/github-code';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { SocialPreviewSection } from './explore';
 import { relativeTime, saveBase64Download, splitRepo, UserChip } from './shared';
 
 async function copyText(text: string, label: string) {
@@ -104,6 +105,8 @@ export function RepoHomeSidebar({
           }}
         />
       ) : null}
+
+      <SocialPreviewSection fullName={fullName} />
 
       <section className="grid gap-1.5">
         <h3 className="text-xs font-semibold">Clone</h3>

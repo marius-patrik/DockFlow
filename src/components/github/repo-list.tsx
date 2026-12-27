@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/context-target';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { ImportRepoButton } from './explore';
 import { selectClassName } from './shared';
 import { CreateRepoButton, StarToggle } from './social';
 
@@ -85,6 +86,7 @@ export function RepoList({
             />
           </div>
           <CreateRepoButton navigate={navigate} />
+          {!compact ? <ImportRepoButton navigate={navigate} /> : null}
         </div>
         {!compact ? (
           <div className="flex flex-wrap items-center gap-1.5">
