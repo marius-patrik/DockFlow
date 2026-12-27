@@ -61,9 +61,10 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
 - **Final architecture first** (Patrik 2026-12-27): build the end-state
   architecture immediately (e.g. WebGPU renderer), never a throwaway
   interim that will be replaced.
-- **Commit per atomic change** (Patrik 2026-12-27): every completed atomic
-  change gets its own commit immediately; working tree stays clean between
-  changes; commit messages state the change plainly.
+- **Commit per atomic change, push straight to GitHub** (Patrik
+  2026-12-27 22:55): every completed atomic change gets its own commit
+  immediately, then `bun scripts/github-push.ts` pushes the branch;
+  working tree stays clean between changes. Failed push = not done.
 - **Production commercial grade** (Patrik 2026-12-27): Dockflow targets
   Anthropic/OpenAI-grade production quality in UX, polish, reliability,
   onboarding, error/empty/loading states, microcopy and accessibility.
