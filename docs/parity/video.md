@@ -408,21 +408,21 @@
 
 ## 22. Disc & Physical Media
 
-- [ ] DVD-Video: menus, titles, chapters, angles, subtitles, audio, region status
-- [ ] Blu-ray: menus status (BD-J limits §30), titles, playlists, PGS subs
-- [ ] Audio CD playback + track list + CDDB/metadata lookup
-- [ ] VCD/SVCD playback
-- [ ] ISO image mounting server-side for all disc types
-- [ ] CSS/AACS decryption status documented plainly (legal/keys, §30)
-- [ ] Disc eject / drive selection (host/Tauri status)
+- [ ] DVD-Video: menus, titles, chapters, angles, subtitles, audio, region status — partial slice 6: titles listed (main feature marked) + extracted stream-copy with audio/subtitle streams, menus/region status stated plainly; IFO menu execution + angle selection pending
+- [ ] Blu-ray: menus status (BD-J limits §30), titles, playlists, PGS subs — partial slice 6: streams + playlists listed, main feature marked, BD-J status stated, stream extraction preserves PGS for burn-in; playlist playback order pending
+- [ ] Audio CD playback + track list + CDDB/metadata lookup — partial slice 6: CUE image track list + per-track FLAC extraction + freedb lookup, .cda listing; physical-drive playback pending host/Tauri
+- [x] VCD/SVCD playback — slice 6: MPEGAV/MPEG2 tracks classified, extracted and played (verified classification unit tests + DVD/ISO extraction smoke)
+- [x] ISO image mounting server-side for all disc types — slice 6: ISO9660/Joliet parsed server-side (no mount/root needed), titles extracted from image; verified hand-built ISO smoke
+- [x] CSS/AACS decryption status documented plainly (legal/keys, §30) — slice 6: per-disc encryption status in inspect result + panel, no circumvention
+- [ ] Disc eject / drive selection (host/Tauri status) — partial slice 6: drive enumeration + eject procedure + honest no-drive status; unverified on physical hardware (VM has none)
 
 ## 23. Capture Devices
 
-- [ ] Camera capture (getUserMedia / server V4L2 status) preview + record
-- [ ] Screen capture (display/window/tab) preview + record
-- [ ] Microphone capture with level meter; audio-only recording
-- [ ] Capture format/profile settings; device selection + permission UX
-- [ ] Desktop streaming (screencast to sout, §21)
+- [x] Camera capture (getUserMedia / server V4L2 status) preview + record — slice 6: browser preview + record + server upload; server V4L2 capture to live HLS with device status
+- [x] Screen capture (display/window/tab) preview + record — slice 6: getDisplayMedia preview + record + upload; server x11grab/gdigrab argv
+- [x] Microphone capture with level meter; audio-only recording — slice 6: level meter + audio-only record/upload; server ALSA/AVFoundation/dshow
+- [ ] Capture format/profile settings; device selection + permission UX — partial slice 6: server capture profiles (480p–1080p60/audio) + device validation/status + permission error UX; browser profile/device picker pending
+- [ ] Desktop streaming (screencast to sout, §21) — partial slice 6: server screen capture streams live HLS; feeding capture into slice-4 sout push pending
 
 ## 24. UPnP/DLNA, Cast & Renderers
 

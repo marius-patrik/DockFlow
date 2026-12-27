@@ -1107,3 +1107,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`src/components/image/TypeShapeSection.tsx`). All `image.*` auto-MCP;
   verified `scripts/image-smoke.ts`. Compound parity boxes stay unchecked
   (602 open) until every clause verifies.
+
+- 2026-12-27 video slice 6 (disc + capture, plan §9.6): pure
+  `src/lib/video-disc.ts` (DVD/Blu-ray/VCD/SVCD/audio-CD classification,
+  ISO9660/Joliet directory parsing, CUE + freedb disc-id, extract/capture
+  argv, capture profiles) + unit tests 10/10; server
+  `src/server/video-disc.ts` (`discInspect/discExtractTitle/
+  audioCdLookup/discDrives/discEject/captureDevices/captureStart/
+  captureStop/captureSessions/captureUpload`, auto-MCP, host-gated;
+  capture HLS at `/api/video/capture/<id>/…`); sidebar Disc & capture
+  section (browser camera/screen/mic preview, level meter, record
+  upload). CSS/AACS/BD+ reported plainly, never circumvented; VOB
+  extraction needs `-fflags +genpts` or Matroska muxing fails on
+  unknown timestamps. Parity 51→57/474. Verified `scripts/video-smoke.ts`
+  all ok (generated DVD structure, hand-built ISO9660 image, CUE track
+  split, capture missing-device error).
