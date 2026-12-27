@@ -856,3 +856,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   Verified `scripts/image-smoke.ts` (clone/dodge/sponge, blur bleed,
   seeded noise, selection-confined filter, CAF inpaint, patch, smart
   filter enable/disable, liquify).
+- 2026-12-27: Music slice 6 (metadata power): metadata columns on
+  `music_tracks` (album artist/composer/genre/year/track/disc/rating/
+  BPM/key; db:push on merge), ffprobe tag + filename-pattern import,
+  single/batch tag editor, Genres/Composers/Years views, metadata
+  search/sort/stats/export, smart fields + Top rated template,
+  `music.updateTrackMetadata`/`metadataFacets` auto-MCP. Verified
+  `scripts/music-metadata-smoke.ts` (7 checks). Parity 55/488.

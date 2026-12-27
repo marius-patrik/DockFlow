@@ -316,21 +316,17 @@ tiers, viewport+modelling first slice). Dependency choices pending Patrik
 service, `.blend` bridge, sculpt structures — options with trade-offs in
 plan §7).
 
-### 5.16b Music (Spotify + Apple Music parity) — planned
-Not built. Plan + prep only (2026-12-27): 488-item checklist in
-`docs/parity/music.md`; plan + contract in `docs/plans/music-app.md`.
-Library lives on the client device (File System Access/Tauri) and/or
-in the server DB/storage (Postgres catalogue + object store), one
-logical library over every copy with a unified source abstraction and
-location resolver; full catalogue search for any song
-(MusicBrainz/Discogs/Deezer/iTunes metadata, LRCLIB/Genius lyrics),
-stream/download from free providers, paste-magnet/paste-YouTube-link
-acquisition pipeline with rights attestation (user responsibility, no
-DRM circumvention or piracy index), automatic YouTube source matching,
-server-side scan/tags/transcode/analysis, shell-level playback engine,
-`music.*` MCP tools. Acceptance: catalogue search finds Yzomandias
-with metadata/lyrics/YouTube matches. Dependency choices D1–D16
-pending Patrik; no implementation/deps until picks land.
+### 5.16b Music (Spotify + Apple Music parity) — slices 1-6 live in code
+Panel `music`; 488-item checklist in `docs/parity/music.md` (55 checked
+/ 433 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+search (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, YouTube matching,
+magnet/YouTube/HTTP acquisition with rights attestation, client-device
+or server-DB residency, queue/playlists/smart playlists, library
+browsing/history/statistics/export, WebAudio EQ/speed/A-B loop/sleep
+timer, and metadata power (album artist/composer/genre/year/track/disc/
+rating/BPM/key tags, single + batch editor, genre/composer/year views).
+Every `music.*` procedure is an MCP tool. Acceptance verified:
+catalogue search finds Yzomandias with metadata and lyrics.
 
 ### 5.16c Video (VLC parity) — slice 1 live in code
 Panel `video` (2026-12-27): Shaka Player (HLS+DASH+DRM; hls.js

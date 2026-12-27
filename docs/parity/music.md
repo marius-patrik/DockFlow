@@ -137,28 +137,28 @@
 - [ ] Read Vorbis comments (FLAC/Ogg/Opus)
 - [ ] Read MP4/M4A atoms
 - [ ] Read APE tags
-- [ ] Title/artist/album/album-artist/composer/genre/year/track/disc fields
+- [x] Title/artist/album/album-artist/composer/genre/year/track/disc fields
 - [ ] Multiple artists (feat./&/comma splitting rules, configurable)
 - [ ] Embedded artwork extraction (front cover + booklet images)
 - [ ] Folder artwork (cover.jpg/folder.png) fallback
 - [ ] Artist images from library folders
 - [ ] Lyrics embedded in tags (plain + synced LRC)
 - [ ] ReplayGain tags read (track + album gain/peak)
-- [ ] BPM, musical key, rating, play count from tags where present
+- [ ] BPM, musical key, rating, play count from tags where present (slice 6: BPM/key/rating from ffprobe tags; play count remains history-derived)
 - [ ] ISRC, barcode, catalogue number, label, copyright fields
 - [ ] MusicBrainz IDs in tags honoured
-- [ ] Tag editor (single track, all fields)
-- [ ] Batch tag editor (multi-select, common fields, per-field clear)
+- [x] Tag editor (single track, all fields)
+- [x] Batch tag editor (multi-select, common fields, per-field clear)
 - [ ] Tag write-back to files (server-side, format-correct, atomic)
 - [ ] Artwork replace/remove/embed from file or URL
-- [ ] Filename-to-tag and tag-to-filename patterns
+- [ ] Filename-to-tag and tag-to-filename patterns (slice 6: filename-to-tag import fallback for common patterns; tag-to-filename pending)
 - [ ] Auto-tag from MusicBrainz (release lookup by fingerprint/metadata)
 - [ ] Acoustic fingerprint identification (Chromaprint/AcoustID)
 - [ ] Cover art fetch from MusicBrainz Cover Art Archive
 - [x] Lyrics fetch from LRCLIB (synced where available)
 - [ ] Artist bio/image fetch from MusicBrainz/Wikipedia (cached, attributed)
 - [ ] Genre normalisation / genre tree editing
-- [ ] Album grouping rules (album artist, compilation flag, disc handling)
+- [ ] Album grouping rules (album artist, compilation flag, disc handling) (slice 6: album-artist grouping + disc/track order; compilation flag pending)
 - [ ] Various-artists/compilation handling
 - [ ] Classical metadata (work, movement, conductor, orchestra, soloist)
 - [ ] Sort-name fields (artist/album sort order)
@@ -284,9 +284,9 @@
 - [x] Albums grid/list with artwork
 - [x] Artists list with images
 - [ ] Album artists vs track artists toggle
-- [ ] Genres view
-- [ ] Composers view
-- [ ] Years/decades view
+- [x] Genres view
+- [x] Composers view
+- [x] Years/decades view
 - [ ] Folders view (filesystem tree playback)
 - [x] Playlists section in sidebar
 - [x] Recently added
@@ -295,8 +295,8 @@
 - [x] Favourites/liked songs
 - [ ] Downloaded/offline section
 - [ ] Local files section distinct from remote sources
-- [ ] Sort by title/artist/album/year/duration/date added/play count/rating
-- [ ] Group by album/artist/genre/year
+- [ ] Sort by title/artist/album/year/duration/date added/play count/rating (slice 6: all except play count; genre sort too)
+- [x] Group by album/artist/genre/year
 - [ ] Column chooser (bitrate, format, plays, rating, BPM, key, size, path)
 - [ ] Filter chips (lossless, favourites, downloaded, explicit, decade)
 - [ ] Infinite scroll / virtualised lists for 100k+ tracks
@@ -338,7 +338,7 @@
 ## Smart playlists & rules
 
 - [x] Rule builder (field/operator/value, AND/OR groups)
-- [ ] Rules: artist, album, genre, year, rating, plays, last played, date added, duration, BPM, key, format, lossless, favourite, source (slice 5: title/artist/album/favourite/residency/source/format/lossless/duration/plays/last-played/date-added; genre/year/rating/BPM/key await metadata+analysis)
+- [x] Rules: artist, album, genre, year, rating, plays, last played, date added, duration, BPM, key, format, lossless, favourite, source
 - [x] Limit rules (N tracks, by most/least recent, random)
 - [x] Live updating smart playlists
 - [x] Smart playlist templates (never played, forgotten favourites, new this month, top rated)
