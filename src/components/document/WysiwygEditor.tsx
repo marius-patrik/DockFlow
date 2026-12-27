@@ -122,6 +122,7 @@ import { FieldNode } from '@/components/document/field-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { CommentMark, RevisionMark } from '@/components/document/review-extension';
+import { SectionBreakNode } from '@/components/document/section-break-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
 import { DocumentSmartArtNode } from '@/components/document/smartart-extension';
 import { DocumentTextBoxNode } from '@/components/document/text-object-extension';
@@ -1051,6 +1052,7 @@ export function WysiwygEditor({
       BookmarkNode,
       EquationNode,
       FieldNode,
+      SectionBreakNode,
       CommentMark,
       RevisionMark,
       Highlight.configure({ multicolor: true }),
