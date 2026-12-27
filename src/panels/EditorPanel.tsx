@@ -15,7 +15,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
   Empty,
   EmptyContent,
   EmptyDescription,
@@ -27,18 +26,17 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import {
   type CursorState,
   type EditorEncoding,
   formatCursor,
   parseLanguageOverrides,
   resolveEditorLanguage,
 } from '@/lib/editor-status';
+import { formatBlameDecoration } from '@/lib/git-blame/format-blame-decoration';
 import { closePanelById, editorPanelId, openFileInEditor } from '@/lib/layout';
 import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
 import { fileSearchSuggestions, focusOmnibar, useOmnibarContribution } from '@/lib/omnibar';
-import {
   consumePendingReveal,
   REVEAL_LINE_EVENT,
   type RevealLineRequest,
@@ -47,12 +45,17 @@ import {
 import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
-import {
   applyFileSaveOptions,
   resolveFileSaveOptions,
 } from '@/lib/workbench-options/apply-file-save-options';
 import { associatedLanguage } from '@/lib/workbench-options/associated-language';
 import { parseFileAssociations } from '@/lib/workbench-options/parse-file-associations';
+  hotExitEnabled,
+  hotExitRestore,
+  hotExitStorageKey,
+  serializeHotExitDraft,
+} from '@/lib/workbench-options/hot-exit-draft';
+import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
 import { findMatchRanges } from '@/lib/workspace-search/find-match-ranges';
 import { useAppStore } from '@/store/app-store';
 
@@ -239,6 +242,9 @@ function RealFileEditor({ path }: { path: string }) {
   const rulers = useSetting<string[]>('editor.rulers');
   const readonly = useAppStore((state) => state.readonlyFiles.includes(path));
   const breadcrumbsEnabled = useSetting<boolean>('breadcrumbs.enabled') === true;
+  const defaultEncoding = resolveFilesEncoding(useSetting<unknown>('files.encoding'));
+  const hotExit = hotExitEnabled(useSetting<unknown>('files.hotExit'));
+  const blameEnabled = useSetting<boolean>('git.blameEditorDecorationEnabled') === true;
   const toggleReadonlyFile = useAppStore((state) => state.toggleReadonlyFile);
   const monacoOptions = useMonacoOptions({
     readOnly: readonly,
@@ -255,7 +261,11 @@ function RealFileEditor({ path }: { path: string }) {
   const file = useQuery({
     ...trpc.files.read.queryOptions({
       path,
-      ...(reopenEncoding ? { encoding: reopenEncoding } : {}),
+      // files.encoding: non-UTF-8 default reads with that encoding
+      // until the status-bar picker overrides it per file.
+      ...((reopenEncoding ?? (defaultEncoding !== 'utf8' ? defaultEncoding : null))
+        ? { encoding: reopenEncoding ?? defaultEncoding }
+        : {}),
     }),
     enabled: Boolean(session),
   });
@@ -297,9 +307,32 @@ function RealFileEditor({ path }: { path: string }) {
     ((draft !== null && draft !== file.data.content) ||
       (saveEncoding !== null && saveEncoding !== file.data.encoding));
 
+  // files.hotExit: restore a persisted dirty draft once per file, then
+  // keep it updated while dirty and clear it when clean/saved.
+  const hotExitRestoredFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!hotExit || !file.data || hotExitRestoredFor.current === path) return;
+    hotExitRestoredFor.current = path;
+    const restored = hotExitRestore(
+      window.localStorage.getItem(hotExitStorageKey(path)),
+      file.data.content,
+    );
+    if (restored !== null) setDraft(restored);
+  }, [hotExit, file.data, path]);
+  useEffect(() => {
+    if (!hotExit || !file.data || draft === null) return;
+    if (draft === file.data.content) {
+      window.localStorage.removeItem(hotExitStorageKey(path));
+      return;
+    }
+    const serialized = serializeHotExitDraft(draft, Date.now());
+    if (serialized) window.localStorage.setItem(hotExitStorageKey(path), serialized);
+  }, [hotExit, file.data, draft, path]);
+
   const save = useMutation(
     trpc.files.write.mutationOptions({
       onSuccess: async () => {
+        window.localStorage.removeItem(hotExitStorageKey(path));
         toast.add({ title: 'Saved', description: path });
         setSaveEncoding(null);
         await queryClient.invalidateQueries(trpc.files.read.queryFilter({ path }));
@@ -364,6 +397,39 @@ function RealFileEditor({ path }: { path: string }) {
       return () => disposable?.dispose();
     }
   }, [autoSave, autoSaveDelay, dirty, readonly, content]);
+
+  // git.blameEditorDecorationEnabled: current-line blame annotation.
+  const blame = useQuery({
+    ...trpc.git.blame.queryOptions({ path }),
+    enabled: Boolean(session) && blameEnabled,
+    staleTime: 30_000,
+  });
+  const blameDecorations = useRef<{ clear: () => void } | null>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: content re-anchors the decoration after edits
+  useEffect(() => {
+    const editor = editorRef.current;
+    blameDecorations.current?.clear();
+    blameDecorations.current = null;
+    if (!blameEnabled || !editor || !blame.data) return;
+    const entry = blame.data.lines.find((line) => line.line === cursor.line);
+    const text = formatBlameDecoration(entry, Math.floor(Date.now() / 1000));
+    const model = editor.getModel();
+    if (!text || !model || cursor.line > model.getLineCount()) return;
+    const column = model.getLineMaxColumn(cursor.line);
+    blameDecorations.current = editor.createDecorationsCollection([
+      {
+        range: {
+          startLineNumber: cursor.line,
+          startColumn: column,
+          endLineNumber: cursor.line,
+          endColumn: column,
+        },
+        options: {
+          after: { content: `  ${text}`, inlineClassName: 'dockflow-git-blame' },
+        },
+      },
+    ]);
+  }, [blameEnabled, blame.data, cursor.line, content]);
 
   // Tools live in the toolbar: Save/Undo/Redo register as contributions
   // for this file's tab (and the legacy 'editor' panel serving it).
