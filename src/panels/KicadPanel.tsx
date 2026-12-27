@@ -23,6 +23,7 @@ import { LibrariesPanel } from '@/components/kicad/LibrariesPanel';
 import { OutputsPanel } from '@/components/kicad/OutputsPanel';
 import { PreferencesPanel } from '@/components/kicad/PreferencesPanel';
 import { ProjectPanel } from '@/components/kicad/ProjectPanel';
+import { SchematicChecksSection } from '@/components/kicad/SchematicChecksSection';
 import { SchematicEditSection } from '@/components/kicad/SchematicEditSection';
 import { SchematicHierarchySection } from '@/components/kicad/SchematicHierarchySection';
 import {
@@ -84,12 +85,8 @@ import {
   serializeSchematic,
   symbolDefFor,
 } from '@/lib/kicad/schematic';
-import {
-  annotateSchematic,
-  ercReport,
-  exportNetlist,
-  runErcFull,
-} from '@/lib/kicad/schematic-checks';
+import { runErcProject } from '@/lib/kicad/schematic-annotation-erc';
+import { annotateSchematic, ercReport, exportNetlist } from '@/lib/kicad/schematic-checks';
 import {
   boxSelect,
   deleteSelection,
@@ -261,6 +258,40 @@ export function KicadPanel() {
     setSelectedIds(ids);
     setSelected(primary);
   }, []);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const commitRoot = useCallback(
+    (label: string, next: Schematic) => {
+      // Annotation/ERC settings live on the root document; applying
+      // them returns to the root sheet so the fold-back stays exact.
+      setSheetStack([]);
+      commitSchematic(label, next);
+    },
+    [commitSchematic],
+  );
+  const locateMarker = useCallback(
+    (marker: { uuid?: string; x?: number; y?: number; sheetName?: string }) => {
+      if (
+        marker.uuid &&
+        schematicRef.current.symbols.some((symbol) => symbol.uuid === marker.uuid)
+      ) {
+        selectIds([marker.uuid], marker.uuid);
+      }
+      if (marker.x !== undefined && marker.y !== undefined) {
+        const parent = canvasRef.current?.parentElement;
+        if (parent) {
+          setView((current) => ({
+            ...current,
+            x: parent.clientWidth / 2 - (marker.x as number) * current.scale,
+            y: parent.clientHeight / 2 - (marker.y as number) * current.scale,
+          }));
+        }
+      }
+      if (marker.sheetName && marker.sheetName !== 'Root') {
+        setAnnouncement(`ERC marker on sheet ${marker.sheetName}`);
+      }
+    },
+    [selectIds],
+  );
   const [wireStart, setWireStart] = useState<[number, number] | null>(null);
   const [cursor, setCursor] = useState<[number, number]>([0, 0]);
   const [inlineEdit, setInlineEdit] = useState<
@@ -269,7 +300,6 @@ export function KicadPanel() {
     | null
   >(null);
   const [view, setView] = useState({ x: 40, y: 40, scale: 4 });
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ uuid: string; dx: number; dy: number } | null>(null);
   const panRef = useRef<{ x: number; y: number; viewX: number; viewY: number } | null>(null);
@@ -305,7 +335,7 @@ export function KicadPanel() {
     [grid, preferences.snapToGrid],
   );
   const nets = useMemo(() => compileNets(schematic), [schematic]);
-  const erc = useMemo(() => runErcFull(schematic), [schematic]);
+  const erc = useMemo(() => runErcProject(hierarchyRoot).markers, [hierarchyRoot]);
   const selectedSymbol = schematic.symbols.find((symbol) => symbol.uuid === selected);
 
   const toSheet = useCallback(
@@ -1270,6 +1300,15 @@ export function KicadPanel() {
               onCommit={commitSchematic}
               onEnter={enterSheet}
               onLeave={leaveSheet}
+            />
+            <SchematicChecksSection
+              schematic={schematic}
+              root={hierarchyRoot}
+              selectedUuid={selected}
+              selectedUuids={selectedIds.length > 0 ? selectedIds : selected ? [selected] : []}
+              onCommit={commitSchematic}
+              onCommitRoot={commitRoot}
+              onLocate={locateMarker}
             />
             <div className="border-t pt-2 text-xs text-muted-foreground">
               <p>
