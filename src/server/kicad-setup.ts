@@ -59,6 +59,19 @@ import {
   resolveCustomConstraints,
   serializeCustomRules,
 } from '../lib/kicad/custom-rules';
+import {
+  defaultDesignRuleSettings,
+  designRuleSettingsReport,
+  FALLBACK_DELAY_PS_PER_MM,
+  netDelayPs,
+  normalizeDesignRuleSettings,
+  resolveNetDisplay,
+  resolveTeardropSettings,
+  resolveTuningProfile,
+  resolveViaProtection,
+  VIA_PROTECTION_FIELDS,
+  validateDesignRuleSettings,
+} from '../lib/kicad/design-rule-settings';
 import { omitUndefined } from '../lib/omit-undefined';
 import { boardInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';
@@ -72,6 +85,7 @@ const netClassInput = z.object({
   diffPairWidth: z.number().min(0).max(50),
   diffPairGap: z.number().min(0).max(50),
   colour: z.string().max(32).optional(),
+  visible: z.boolean().optional(),
   priority: z.number().int().min(-100).max(100).default(0),
   patterns: z.array(z.string().max(200)).max(1000).default([]),
   members: z.array(z.string().max(200)).max(10000).default([]),
@@ -162,6 +176,92 @@ export const setupInput = z
       })
       .optional(),
     customRules: z.string().max(200_000).optional(),
+    designRules: z
+      .object({
+        teardrops: z
+          .object({
+            enabled: z.boolean(),
+            pads: z.boolean(),
+            vias: z.boolean(),
+            lengthRatio: z.number().min(0.1).max(10),
+            widthRatio: z.number().min(0.1).max(2),
+            maxLengthMm: z.number().min(0.05).max(20),
+            curved: z.boolean(),
+            perNetClass: z
+              .record(
+                z.string().max(64),
+                z
+                  .object({
+                    enabled: z.boolean().optional(),
+                    pads: z.boolean().optional(),
+                    vias: z.boolean().optional(),
+                    lengthRatio: z.number().min(0.1).max(10).optional(),
+                    widthRatio: z.number().min(0.1).max(2).optional(),
+                    maxLengthMm: z.number().min(0.05).max(20).optional(),
+                    curved: z.boolean().optional(),
+                  })
+                  .strict(),
+              )
+              .default({}),
+            perPad: z.record(z.string().max(128), z.boolean()).default({}),
+            perVia: z.record(z.string().max(128), z.boolean()).default({}),
+          })
+          .strict(),
+        tuningProfiles: z
+          .array(
+            z.object({
+              name: z.string().min(1).max(64),
+              netClasses: z.array(z.string().max(64)).max(100).default([]),
+              defaultDelayPsPerMm: z.number().min(0.1).max(100),
+              layerDelayPsPerMm: z
+                .record(z.string().max(20), z.number().min(0.1).max(100))
+                .default({}),
+            }),
+          )
+          .max(100)
+          .default([]),
+        viaProtection: z
+          .object({
+            front: z.object({
+              tenting: z.boolean(),
+              covering: z.boolean(),
+              plugging: z.boolean(),
+              filling: z.boolean(),
+            }),
+            back: z.object({
+              tenting: z.boolean(),
+              covering: z.boolean(),
+              plugging: z.boolean(),
+              filling: z.boolean(),
+            }),
+            perNetClass: z
+              .record(
+                z.string().max(64),
+                z.object({
+                  front: z
+                    .object({
+                      tenting: z.boolean().optional(),
+                      covering: z.boolean().optional(),
+                      plugging: z.boolean().optional(),
+                      filling: z.boolean().optional(),
+                    })
+                    .optional(),
+                  back: z
+                    .object({
+                      tenting: z.boolean().optional(),
+                      covering: z.boolean().optional(),
+                      plugging: z.boolean().optional(),
+                      filling: z.boolean().optional(),
+                    })
+                    .optional(),
+                }),
+              )
+              .default({}),
+          })
+          .strict(),
+      })
+      .strict()
+      .optional(),
     origin: z.tuple([z.number(), z.number()]).optional(),
     auxOrigin: z.tuple([z.number(), z.number()]).optional(),
     gridOrigin: z.tuple([z.number(), z.number()]).optional(),
@@ -198,10 +298,10 @@ const ruleItemInput = z
   .default({});
 
 const setupSummary = (setup: BoardDesignSetup) => ({
-  setup,
+  setup: { ...setup, designRules: normalizeDesignRuleSettings(setup.designRules) },
   layers: boardLayersForSetup(setup),
   thicknessMm: stackupThicknessMm(setup.stackup),
-  problems: validateBoardDesignSetup(setup),
+  problems: [...validateBoardDesignSetup(setup), ...validateDesignRuleSettings(setup)],
 });
 
 export const kicadSetupRouter = t.router({
@@ -438,6 +538,34 @@ export const kicadSetupRouter = t.router({
         ...customClearanceMm(parsed.rules, item(input.netA), item(input.netB), floor),
       };
     }),
+  designRulesCatalogue: protectedProcedure.query(() => ({
+    defaults: defaultDesignRuleSettings(),
+    viaProtectionFields: VIA_PROTECTION_FIELDS,
+    fallbackDelayPsPerMm: FALLBACK_DELAY_PS_PER_MM,
+  })),
+  designRulesResolve: protectedProcedure
+    .input(
+      z.object({
+        setup: setupInput,
+        net: z.string().max(200),
+        pad: z.string().max(128).optional(),
+        via: z.string().max(128).optional(),
+        board: boardInput.optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const setup = toSetup(input.setup);
+      return {
+        display: resolveNetDisplay(setup, input.net),
+        teardrop: resolveTeardropSettings(setup, input.net, omitUndefined(input)),
+        tuningProfile: resolveTuningProfile(setup, input.net),
+        viaProtection: resolveViaProtection(setup, input.net),
+        ...(input.board ? { delay: netDelayPs(toBoard(input.board), setup, input.net) } : {}),
+      };
+    }),
+  designRulesReport: protectedProcedure
+    .input(z.object({ board: boardInput, setup: setupInput }))
+    .mutation(({ input }) => designRuleSettingsReport(toBoard(input.board), toSetup(input.setup))),
   statistics: protectedProcedure.input(z.object({ board: boardInput })).mutation(({ input }) => {
     const board = toBoard(input.board);
     return {
