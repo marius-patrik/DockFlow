@@ -36,11 +36,13 @@ import {
 } from '@/components/music/music-library-views';
 import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
 import { MusicNowPlayingView } from '@/components/music/music-now-playing';
+import { MusicOfflineView } from '@/components/music/music-offline-view';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPlaylistIoView } from '@/components/music/music-playlist-io-view';
 import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music-podcast-view';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { MusicRadioView, type PlayableStation } from '@/components/music/music-radio-view';
+import { MusicSettingsView } from '@/components/music/music-settings-view';
 import {
   MusicSmartPlaylistBuilder,
   MusicSmartPlaylistTemplates,
@@ -71,9 +73,16 @@ import {
   nextQueueIndex,
   previousQueueIndex,
 } from '@/lib/music-queue';
+import {
+  effectiveStreamQuality,
+  filterExplicit,
+  type MusicSidebarSection,
+  musicStreamUrl,
+  resolveMusicSettings,
+} from '@/lib/music-settings';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
 import type { MusicStatsPeriod } from '@/lib/music-stats';
-import { parseVisualizerPrefs } from '@/lib/music-visualizer';
+import { getSettingsValues } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
@@ -134,6 +143,8 @@ export function MusicPanel() {
     | 'enrichment'
     | 'social'
     | 'devices'
+    | 'offline'
+    | 'settings'
     | 'now'
     | MusicLibrarySection
     | number
@@ -155,6 +166,28 @@ export function MusicPanel() {
     () => localStorage.getItem('dockflow.music.private') === '1',
   );
   const queueHydrated = useRef(false);
+  // Slice 20: canonical music.* shell settings, re-read when the view
+  // changes so edits in Music → Settings apply without a reload.
+  const musicSettings = useMemo(
+    () => resolveMusicSettings(getSettingsValues()),
+    // biome-ignore lint/correctness/useExhaustiveDependencies: re-read on view change by design
+    [view],
+  );
+  const streamUrlFor = useCallback(
+    (trackId: number) =>
+      musicStreamUrl(
+        trackId,
+        effectiveStreamQuality(
+          musicSettings,
+          (
+            navigator as Navigator & {
+              connection?: { saveData?: boolean; effectiveType?: string; type?: string };
+            }
+          ).connection,
+        ),
+      ),
+    [musicSettings],
+  );
 
   const catalogue = useQuery({
     ...trpc.music.catalogueSearch.queryOptions({ query: submitted, limit: 25 }),
@@ -333,7 +366,7 @@ export function MusicPanel() {
         document.hidden &&
         'Notification' in window &&
         Notification.permission === 'granted' &&
-        parseVisualizerPrefs(localStorage.getItem('dockflow.music.visualizer')).notifyOnTrackChange
+        resolveMusicSettings(getSettingsValues()).notifications
       )
         new Notification(track.title, {
           body: track.artist,
@@ -394,7 +427,7 @@ export function MusicPanel() {
   const playQueueItem = useCallback(
     (item: MusicQueueItem, opts?: { resumeSec?: number; autoplay?: boolean }) => {
       const track = item.trackId != null ? libraryById.get(item.trackId) : undefined;
-      const url = track?.residency === 'server' ? `/api/music/stream/${track.id}` : item.url;
+      const url = track?.residency === 'server' ? streamUrlFor(track.id) : item.url;
       if (!url) {
         toast.add({
           type: 'error',
@@ -821,40 +854,19 @@ export function MusicPanel() {
 
         <div className="flex flex-col gap-1">
           <p className="text-sm font-medium">{t('music.library')}</p>
-          {(
-            [
-              'now',
-              'browse',
-              'songs',
-              'albums',
-              'artists',
-              'genres',
-              'composers',
-              'years',
-              'favourites',
-              'recent',
-              'radio',
-              'podcasts',
-              'analysis',
-              'automix',
-              'creation',
-              'playlistTools',
-              'discover',
-              'enrichment',
-              'social',
-              'devices',
-              'stats',
-            ] as const
-          ).map((section) => (
-            <button
-              key={section}
-              type="button"
-              onClick={() => setView(section)}
-              className={`rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === section ? 'bg-muted font-medium' : ''}`}
-            >
-              {section === 'browse' ? t('music.browse') : t(`music.${section}`)}
-            </button>
-          ))}
+          {musicSettings.sidebarSections
+            .filter((section) => section.visible)
+            .map((section) => section.id as MusicSidebarSection)
+            .map((section) => (
+              <button
+                key={section}
+                type="button"
+                onClick={() => setView(section)}
+                className={`rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === section ? 'bg-muted font-medium' : ''}`}
+              >
+                {section === 'browse' ? t('music.browse') : t(`music.${section}`)}
+              </button>
+            ))}
         </div>
 
         <div className="flex items-center justify-between">
@@ -1078,9 +1090,7 @@ export function MusicPanel() {
                 const nextTrack =
                   nextItem?.trackId != null ? libraryById.get(nextItem.trackId) : undefined;
                 const nextUrl =
-                  nextTrack?.residency === 'server'
-                    ? `/api/music/stream/${nextTrack.id}`
-                    : nextItem?.url;
+                  nextTrack?.residency === 'server' ? streamUrlFor(nextTrack.id) : nextItem?.url;
                 return nextUrl ? (
                   <audio key={nextUrl} src={nextUrl} preload="auto" className="hidden" />
                 ) : null;
@@ -1265,6 +1275,13 @@ export function MusicPanel() {
             onLocalNext={() => stepQueue(1)}
             onLocalPrevious={() => stepQueue(-1)}
             onTransfer={transferTo}
+          />
+        )}
+        {view === 'offline' && <MusicOfflineView />}
+        {view === 'settings' && (
+          <MusicSettingsView
+            eqGains={prefs.eqGains}
+            onApplyEqPreset={(gains) => setPrefs((p) => ({ ...p, eqGains: gains }))}
           />
         )}
         {view === 'stats' && (
@@ -1480,7 +1497,7 @@ export function MusicPanel() {
           )}
         <div className="flex flex-col gap-1">
           {view === 'browse' &&
-            (catalogue.data ?? []).map((track) => (
+            filterExplicit(catalogue.data ?? [], musicSettings.explicitFilter).map((track) => (
               <div
                 key={track.isrc ?? `${track.title}|${track.artist}`}
                 className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"

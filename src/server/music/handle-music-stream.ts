@@ -1,6 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 import { musicTracks } from '../../db/schema';
 import { auth } from '../auth';
+import { isOfflineQuality, transcodeCacheFile } from '../music-offline';
 import { requireDb } from '../procedure';
 
 /** Range streaming for server-resident tracks: GET /api/music/stream/:id */
@@ -19,7 +20,13 @@ export async function handleMusicStream(request: Request): Promise<Response | nu
   if (!track?.location || track.residency !== 'server') {
     return Response.json({ error: 'not server-resident' }, { status: 404 });
   }
-  const file = Bun.file(track.location);
+  // Slice 19: ?quality=high|normal|low serves a cached AAC transcode
+  // (rendered once into data/music/transcode-cache/); originals untouched.
+  const quality = url.searchParams.get('quality');
+  const file =
+    quality && quality !== 'original' && isOfflineQuality(quality)
+      ? Bun.file(await transcodeCacheFile(track.location, quality))
+      : Bun.file(track.location);
   if (!(await file.exists())) return Response.json({ error: 'missing' }, { status: 404 });
   const range = request.headers.get('range');
   const rangeMatch = range?.match(/bytes=(\d+)-(\d*)/);

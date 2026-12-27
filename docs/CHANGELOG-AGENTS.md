@@ -2215,3 +2215,23 @@ Older entries: `docs/maintenance-log-archive.md`.
   dialogs (`SettingsDialogs`) extracted verbatim to
   `src/components/settings/*`; behaviour identical (Biome clean apart
   from pre-existing panel warnings; settings/theme unit tests 28/28).
+- 2026-12-27: Music slice 19 offline & downloads: Offline view
+  (Cache Storage downloads of albums/artists/playlists/smart
+  playlists/favourites, localStorage index), quality tiers
+  original/high-256/normal-128/low-64 AAC via `?quality=` stream
+  transcodes cached in `data/music/transcode-cache/`, storage
+  summary + cap/eviction + clear, auto-download favourites/smart,
+  unmetered-only gate, offline banner + downloaded-only filter,
+  portable ZIP export (Artist/Album paths + M3U8), phone-sync
+  manifest + QR; `music.offline*`/`portableExport`/`syncManifest`
+  auto-MCP, EN/CS/SK, pure `src/lib/music-offline.ts`, verified
+  `scripts/music-offline-smoke.ts` + unit tests. Parity
+  139 -> 148/488 (9 boxes).
+
+- 2026-12-27: Music slice 20 settings & customisation: `music.*`
+  shell settings section (23 fields) + Music → Settings view,
+  quality per network wired into stream URLs, explicit filter,
+  sidebar section order/visibility, custom EQ presets, source
+  priorities, scrobble config. Pure `src/lib/music-settings.ts`,
+  unit tests 9/9 + settings-defaults + i18n parity green.
+  13 parity boxes flipped (161 checked / 327 open).

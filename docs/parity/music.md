@@ -480,15 +480,15 @@
 
 ## Offline & downloads
 
-- [ ] Download album/playlist/artist for offline (client cache)
-- [ ] Download quality selection
-- [ ] Storage management (usage, per-playlist, clear)
-- [ ] Auto-download favourites / smart playlists
-- [ ] Download only on unmetered connection setting
-- [ ] Offline mode indicator and library filter
-- [ ] Server-side transcode cache management
-- [ ] Portable export (copy files + playlists to folder/USB structure)
-- [ ] Sync library to phone via local network (server endpoint + QR)
+- [x] Download album/playlist/artist for offline (client cache) — Offline view downloads albums/artists/playlists/smart playlists/favourites into Cache Storage with a localStorage index (slice 19)
+- [x] Download quality selection — original / high 256 / normal 128 / low 64 kbps AAC server transcodes via `?quality=` on the stream endpoint (slice 19)
+- [x] Storage management (usage, per-playlist, clear) — device usage + per-collection counts, size cap with oldest-first eviction, remove per track / clear all (slice 19)
+- [x] Auto-download favourites / smart playlists — toggle downloads missing tracks when the set or quality changes (slice 19)
+- [x] Download only on unmetered connection setting — save-data / cellular / slow effective-type block downloads (slice 19)
+- [x] Offline mode indicator and library filter — online/offline banner + downloaded-only filter (slice 19)
+- [x] Server-side transcode cache management — `data/music/transcode-cache/` usage readout + clear (slice 19)
+- [x] Portable export (copy files + playlists to folder/USB structure) — ZIP with `Artist/Album/01 - Title` paths + M3U8 playlist (slice 19)
+- [x] Sync library to phone via local network (server endpoint + QR) — `music.syncManifest` + QR payload (origin, quality, collections); phone signs in and downloads from Offline (slice 19)
 
 ## Audio analysis (server)
 
@@ -520,24 +520,24 @@
 
 ## Settings & customisation
 
-- [ ] Audio quality settings (stream/download, per network)
-- [ ] Normalisation, crossfade, gapless, automix toggles
-- [ ] EQ presets management
-- [ ] Library roots and scan schedule settings
-- [ ] Metadata sources and auto-tag behaviour settings
-- [ ] Lyrics source priority settings
-- [ ] Visualizer defaults
-- [ ] Home screen section customisation (show/hide/reorder)
-- [ ] Sidebar section customisation
-- [ ] Density, artwork size, column defaults
-- [ ] Explicit content filter
-- [ ] Autoplay similar after queue ends toggle
-- [ ] Notifications settings
-- [ ] Scrobble service connections
-- [ ] Storage/cache limits
-- [ ] Keyboard shortcut customisation (via shell registry)
-- [ ] Theme/profile integration (artwork accent on/off)
-- [ ] Language (EN/CS/SK) for all Music strings
+- [x] Audio quality settings (stream/download, per network) — `music.streamQuality`/`meteredStreamQuality`/`downloadQuality`; metered = save-data/cellular/slow type, stream URL carries `?quality=` (slice 20)
+- [x] Normalisation, crossfade, gapless, automix toggles — `music.normalise`/`crossfadeSec`/`gapless`/`automix` settings (slice 20; dual-deck crossfade execution remains, slice 12)
+- [x] EQ presets management — custom presets save/apply/delete in Music → Settings, built-ins protected (slice 20)
+- [ ] Library roots and scan schedule settings — scan interval setting landed (`music.scanIntervalHours`, slice 20); roots editor remains
+- [x] Metadata sources and auto-tag behaviour settings — `music.metadataSources` priority + `music.autoTag` (slice 20)
+- [x] Lyrics source priority settings — `music.lyricsSources` priority (slice 20)
+- [x] Visualizer defaults — `music.visualizerDefault` (slice 20)
+- [x] Home screen section customisation (show/hide/reorder) — `music.homeSections` order/visibility editor (slice 20)
+- [x] Sidebar section customisation — `music.sidebarSections` order/visibility, wired into the panel sidebar (slice 20)
+- [ ] Density, artwork size, column defaults — density + artwork size settings landed (slice 20); column defaults remain
+- [x] Explicit content filter — `music.explicitFilter` hides explicit-marked catalogue results (slice 20)
+- [ ] Autoplay similar after queue ends toggle — `music.autoplaySimilar` setting landed (slice 20); queue-end engine wiring remains
+- [x] Notifications settings — `music.notifications` gates track-change notifications (slice 20)
+- [ ] Scrobble service connections — Last.fm/ListenBrainz/Libre.fm config + readiness in Music → Settings (slice 20); token flow + scrobble submission remain (keys)
+- [x] Storage/cache limits — `music.storageLimitMb` + offline cap/eviction (slices 19–20)
+- [ ] Keyboard shortcut customisation (via shell registry) — shell keybinding registry is rebindable; Music-specific bindings remain
+- [x] Theme/profile integration (artwork accent on/off) — `music.artworkAccent` toggle; profile theme vars otherwise honoured (slice 20)
+- [x] Language (EN/CS/SK) for all Music strings — i18n parity enforced in verify (slice 20 settings strings included)
 
 ## Shell integration (Dockflow)
 

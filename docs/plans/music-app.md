@@ -1,6 +1,37 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 18 (devices & remote control) implemented 2026-12-27:
+Status: slice 20 (settings & customisation) implemented 2026-12-27:
+canonical `music.*` shell settings section (23 fields in
+settings.json, synced per account, shown in Settings → Music) +
+Music → Settings view editing the same values: stream/download
+quality per network (metered detection, `?quality=` stream URLs),
+normalisation/crossfade/gapless/automix/autoplay toggles, explicit
+filter wired into catalogue results, notifications gate, visualizer
+default, density/artwork size/accent, storage limit, scan interval,
+auto-tag, lyrics/metadata source priorities, sidebar + home section
+order/visibility (sidebar wired), custom EQ presets
+(save/apply/delete), scrobble service config (Last.fm/ListenBrainz/
+Libre.fm; token flow + submission remain, keys). Pure logic
+`src/lib/music-settings.ts`, EN/CS/SK strings, unit tests 9/9.
+13 parity boxes flipped (161 checked / 327 open). Slice 19
+(offline & downloads) implemented 2026-12-27:
+Offline panel view downloads albums/artists/playlists/smart
+playlists/favourites into the client Cache Storage (index in
+localStorage) at original/high-256/normal-128/low-64 quality —
+transcode tiers are AAC renders cached server-side in
+`data/music/transcode-cache/` and served by `?quality=` on
+`/api/music/stream/:id`; storage summary per collection, size cap
+with oldest-first eviction, remove/clear, auto-download
+favourites + smart playlists, unmetered-only gate (save-data /
+cellular / slow effective-type), offline banner + downloaded-only
+filter, portable ZIP export (`Artist/Album/01 - Title` + M3U8),
+phone-sync manifest + QR (phone signs in on the same network and
+downloads from Offline). `music.offlineCollections/offlinePlan/
+offlineStorage/clearTranscodeCache/portableExport/syncManifest`
+auto-MCP, EN/CS/SK strings. Pure logic `src/lib/music-offline.ts`,
+verified `scripts/music-offline-smoke.ts` (real ffmpeg transcode
+cache) + unit tests. 9 parity boxes flipped (148 checked / 340
+open). Slice 18 (devices & remote control) implemented 2026-12-27:
 Connect-style per-account device registry (in-memory; survives panel
 close, not API restart) — every signed-in client heartbeats name/
 kind/playback state every 4 s and drains its remote-command queue;
