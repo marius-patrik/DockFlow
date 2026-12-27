@@ -20,6 +20,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Document → Insert → Equation',
       'Video gains Containers & formats: every container family with its playback route, ffprobe sniffing that wins over file extension, moov-at-end and broken-AVI repair plans, and honest SWF/Smooth Streaming/torrent status',
     surface: 'Video sidebar → Containers & formats',
+      'Image gains Adjustments & tone verification: brightness/contrast, levels and monotone curves with auto and eyedroppers, HDR exposure, hue/saturation ranges with colourize and vibrance, colour balance, black & white and photo filter, channel mixer and selective colour, shadows/highlights and HDR toning, match/replace colour and apply image — with a server-rendered split test-chart preview',
+    surface: 'Image',
   },
   {
     date: '2026-12-27',
@@ -30,6 +32,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Settings',
       'Video gains Playback & timeline: stop keep/clear position, loop and shuffle modes, master volume, OSD position/duration, renderer status, live-DVR readout and timeline bookmarks',
     surface: 'Video sidebar → Playback & timeline',
+      'Image gains Painting & brush verification: tip profile with hardness/roundness/wet edges, dab spacing, seeded shape and colour dynamics, scattering, texture and dual brush, transfer build-up, pulled-string smoothing, ten symmetry modes, mixer brush reservoir and gradient/pattern maths — with a server-rendered symmetry stroke preview',
+    surface: 'Image',
   },
   {
     date: '2026-12-27',
@@ -38,12 +42,16 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Settings → Profiles',
       'Video gains And more: multi-view grid with audio focus, theatre mode with queue rail, per-profile defaults, HDR readout and phone-remote pairing code',
     surface: 'Video sidebar → And more',
+      'Image gains Type & shape verification: point/paragraph wrap with overflow, character metrics, justified paragraph layout, hyphenation, type on a path, warp text, live shape outlines with per-corner radii and arrowheads, path operations, frame fit and copy-as-SVG/CSS — with a server-rendered shape + warped-text preview',
+    surface: 'Image',
   },
   {
     date: '2026-12-27',
     title:
       'CAD patterns and mirror completed: mirror about a face or arbitrary plane, rectangular patterns by extent or spacing in two directions, patterns along a path with tangent or fixed orientation, feature/body/component targets, optimised/identical/adjust compute types, and nested patterns',
     surface: 'CAD',
+      'Image gains Transform & warp: affine compose/invert with reference-point anchors, numeric W/H/angle/skew fields, nearest/bilinear/bicubic resampling, perspective quad, ten warp presets, puppet pins and seam-carving content-aware scale — with a live warp preview processed server-side',
+    surface: 'Image',
   },
   {
     date: '2026-12-27',
@@ -96,6 +104,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'Autonomy',
       'Video gains Access modules: every protocol with honest ready/partial/host status, an address classifier that hides credentials, and human error messages with Retry and Edit URL actions',
     surface: 'Video sidebar → Access modules',
+      'Image gains Layers & compositing: all 27 blend modes verified, opacity vs fill, clipping chains, groups pass-through vs isolated, adjustment scoping, blend-if and knockout — with a live layer-stack report and blend preview processed server-side',
+    surface: 'Image',
   },
   {
     date: '2026-12-27',

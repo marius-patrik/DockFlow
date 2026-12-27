@@ -5538,3 +5538,49 @@ Older entries: `docs/maintenance-log-archive.md`.
   Compound parity boxes stay unchecked (715 open), §18 annotated.
   No CPython/remote add-on download yet — interpreter and
   management model are real over scene data.
+- 2026-12-27: Image slice 31 layers & compositing verification §46
+  (docs/plans/image-layers-compositing.md): pure engine
+  src/lib/image-layers/ (12-case catalogue, 27 blend modes +
+  behind/clear, Porter-Duff, opacity/fill, dissolve, clipping
+  chains, groups pass-through vs isolated, adjustment scoping,
+  merge/flatten equivalence, blend-if, channel restrictions,
+  knockout), server src/server/image-layers.ts (live stack report,
+  blend preview over real composite, probes 12/12), 5 image.*
+  auto-MCP (373 image tools), Layers & compositing panel section;
+  unit tests 8/8 new. Compound boxes stay unchecked (0/664).
+- 2026-12-27: Image slice 32 transform & warp verification (§47):
+  affine compose/invert/reference-point/numeric fields, nearest/
+  bilinear/bicubic resampling, lossless flips, perspective
+  homography, 10 warp presets, puppet pins (IDW), seam-carving
+  content-aware scale, repeat transform; `image.transform*` +
+  `image.warpPreview` auto-MCP (378 image tools), Transform panel
+  section, probes 12/12, unit tests 10/10. Compound boxes 0/676.
+- 2026-12-27: Image slice 33 type & shape verification (§48):
+  point/paragraph wrap + overflow, character metrics, paragraph
+  justify/indents, hyphenation + justification limits, type on a
+  path, warp text fields, live shape outlines (per-corner radii,
+  star, arrowheads), path-operation grid coverage, frame fit,
+  copy SVG/CSS; `image.typeShape*` auto-MCP (383 image tools),
+  Type & shape verification panel section, probes 12/12, unit
+  tests 11/11. Compound boxes 0/688.
+- 2026-12-27: Image slice 34 painting & brush verification (§49):
+  tip profile (hardness/roundness/angle/flip, pencil, wet edges),
+  dab spacing arc-length, seeded shape/colour dynamics + scattering,
+  texture modes + dual brush, transfer build-up, pulled-string
+  smoothing, symmetry transforms, mixer reservoir, eraser/bucket
+  tolerance flood, gradient/pattern maths; `image.painting*`
+  auto-MCP (388 image tools), Painting & brush verification panel
+  section (EN/CS/SK strings), probes 12/12, unit tests 13/13.
+  Compound boxes 0/700.
+- 2026-12-28: Image slice 35 adjustments & tone verification (§50):
+  brightness/contrast modern + legacy, levels LUT/auto clip/
+  eyedropper solve, monotone curves + presets + pencil-to-points,
+  exposure HDR float, hue/saturation ranges + colourize + vibrance,
+  colour balance preserve-luminosity, black & white mix/tint +
+  photo filter, channel mixer/selective colour/trilinear LUT,
+  invert/posterize/threshold/gradient map, shadows/highlights +
+  HDR toning, match/replace/equalize/auto/variations, apply image/
+  calculations + adjustment-layer mix; `image.adjustments*`
+  auto-MCP (393 image tools), Adjustments & tone verification panel
+  section (EN/CS/SK strings), probes 12/12, unit tests 15/15.
+  Compound boxes 0/712.
