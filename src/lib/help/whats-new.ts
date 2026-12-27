@@ -115,6 +115,18 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Sheet gains Insert Links & Symbols: hyperlink cells to web pages, files, e-mail addresses with a subject, places in the workbook or a new document, follow them from the sidebar, auto-detect URL and e-mail cells, and insert symbols or emoji from a searchable catalogue with recently used',
+    surface: 'Sheet sidebar → Links & symbols',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Sheet gains Data Outline & Subtotals: group and ungroup rows or columns into outline levels, collapse detail or show to a level, auto-outline from summary formulas, and insert subtotal rows at each change in a column with a grand total — SUBTOTAL now ignores hidden and nested subtotal rows like Excel',
+    surface: 'Sheet sidebar → Outline & subtotals',
+  },
+  {
+    date: '2026-12-27',
+    title:
       '3D Model Rigging & Armature: add an armature, extrude/subdivide/duplicate/dissolve bones, organise bone collections, pose with a pose library and blend, symmetrize and auto-name L/R, add IK and other bone constraints, and skin a mesh with automatic, envelope or empty weights plus weight tools',
     surface: '3D Model sidebar → Rigging & Armature',
   },
@@ -1518,6 +1530,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Autonomy metrics: merge/revert/fix/conflict-repair rates + integration backlog from git history',
+    title:
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
   },
   {
@@ -1536,6 +1550,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video Effects & filters: named catalogue, chain editor with presets and CPU cost, threshold, channel matrix, live adjustments',
     surface: 'Video panel',
+      'Sheet Styles: Excel cell-style gallery, custom styles from selection, merge styles, Format as Table light/medium/dark with banding options',
+    surface: 'Sheet panel',
   },
   {
     date: '2026-12-27',
@@ -1544,5 +1560,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     surface: 'CAD panel',
     title: 'Vector Verification: fixture corpus, round-trip/visual/colour/type diffs, performance fixtures',
     surface: 'Vector panel',
+      'Sheet Tables: insert bound Excel tables with headers choice, total-row aggregates, calculated columns, structured references like Sales[Qty], remove duplicates, xlsx table round-trip',
+    surface: 'Sheet panel',
   },
 ];

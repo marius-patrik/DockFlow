@@ -255,7 +255,7 @@ search (client rendering) + server pdf-lib form fill/merge/split/reorder/redact 
 page setup + header/footer, autosave workspace + account. Word parity
 tracked in `docs/parity/document.md` (789 items, 318 checked on agent/document-equations; §6 Layout + Arrange, §9 Review, §10 View, §11 Fields landed, §16 Equations merge-pending). ADR-0016.
 
-### 5.12 Sheet (Excel parity) — slices 1-11
+### 5.12 Sheet (Excel parity) — slices 1-13
 Univer grid panel, server formula engine (core + criteria/lookup/text/
 date/statistical functions slice 2, defined names + conditional
 formatting + data validation slice 3, Name Manager/rules editors
@@ -266,10 +266,14 @@ Find & Replace/Go To/Go To Special slice 7,
 Sort & Filter/Advanced Filter/Remove Duplicates/Text to Columns slice 8,
 Clipboard/Paste Special/Fill/Series/AutoSum slice 9,
 Cells structural operations + reference rewriting slice 10,
-Home Font/Alignment/Number formatting + merge slice 11), xlsx/CSV/TSV
+Home Font/Alignment/Number formatting + merge slice 11,
+Home Styles cell/table styles slice 12,
+Insert Tables bound objects + structured references slice 13,
+Data Outline groups/subtotals + SUBTOTAL hidden-row semantics slice 14,
+Insert Links & Symbols hyperlinks/symbol-emoji catalogue slice 15), xlsx/CSV/TSV
 round-trip, templates, Postgres persistence,
 `sheet.*` auto-MCP. 854-item checklist in `docs/parity/sheet.md`
-(112 checked / 742 open). Contract `docs/plans/sheet-app.md`.
+(144 checked / 710 open). Contract `docs/plans/sheet-app.md`.
 
 ### 5.13 Slide (PowerPoint parity) — slices 1-2
 Custom canvas editor panel (`slide`): slide list + sorter, drag/resize
