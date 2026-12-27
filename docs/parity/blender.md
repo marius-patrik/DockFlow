@@ -549,12 +549,12 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ### Baking
 
-- [ ] Bake types: combined, diffuse, glossy, transmission, emission, environment, shadow, AO, normal, roughness, metallic, UV, position, vector displacement, baking passes per light path
-- [ ] Bake settings: margin/extrusion, ray distance, cage object, selected-to-active, clear image, UDIM tiles
-- [ ] Bake to image data-block with progress, cancel, server job queue (§15)
+- [ ] Bake types: combined, diffuse, glossy, transmission, emission, environment, shadow, AO, normal, roughness, metallic, UV, position, vector displacement, baking passes per light path (slice 24: all 14 types rasterised in UV space from evaluated shader graph + paint slots + scene lights, direct/indirect/colour pass toggles; Cycles path-traced light paths remain — documented approximation)
+- [ ] Bake settings: margin/extrusion, ray distance, cage object, selected-to-active, clear image, UDIM tiles (slice 24: margin dilation, extrusion + ray distance, cage UVs, selected-to-active nearest-source, clear/composite, UDIM tile selection, named/render UV map with smart-unwrap fallback)
+- [ ] Bake to image data-block with progress, cancel, server job queue (§15) (slice 24: writes into image data-blocks with coverage/duration/warnings readout, synchronous server bake; progress/cancel job queue remains)
 - [ ] Bake geometry-nodes attributes and simulation caches (§9, §11)
-- [ ] Multires bake: displacement/normal from multires levels
-- [ ] Bake all maps for a material set in one job with naming pattern
+- [ ] Multires bake: displacement/normal from multires levels (slice 24: highest multires level delta drives vector displacement + normal perturbation when topology matches)
+- [ ] Bake all maps for a material set in one job with naming pattern (slice 24: bakeAll over a type list, naming pattern {object}/{material}/{type}/{tile}, one image per map)
 
 ## 9. Geometry Nodes
 

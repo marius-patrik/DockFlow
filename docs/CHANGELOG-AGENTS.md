@@ -3109,3 +3109,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   properties. Unit tests 10/10 (`tests/unit/blender-images.test.ts`),
   blender-smoke all ok. Parity boxes stay unchecked per convention
   (715 open), §8 annotated. Baking + node groups remain.
+- 2026-12-27 3D slice 24 (§8 baking): 14 bake types
+  (combined/diffuse/glossy/transmission/emission/environment/
+  shadow/AO/normal/roughness/metallic/UV/position/vector
+  displacement) rasterised in UV space server-side from the
+  evaluated shader graph + paint slots + scene lights; BVH
+  shadow rays + hemisphere AO, gradient environment, pass
+  toggles, margin dilation, clear/composite, UDIM tile,
+  selected-to-active + cage, multires normal/displacement,
+  deterministic; `blender.bakeCatalogue/bake/bakeAll` auto-MCP
+  write image data-blocks (naming pattern), Baking section in
+  Material properties. Unit tests 7/7
+  (`tests/unit/blender-baking.test.ts`), blender-smoke all ok.
+  Parity boxes stay unchecked per convention (715 open), §8
+  annotated. Node groups + bake job queue remain.

@@ -1,6 +1,24 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 23 implemented 2026-12-27 (§8 image data-blocks +
+Status: slice 24 implemented 2026-12-27 (§8 baking. Contract:
+`src/lib/blender/baking.ts` — 14 bake types (combined/diffuse/
+glossy/transmission/emission/environment/shadow/AO/normal/
+roughness/metallic/UV/position/vector displacement) rasterised
+in UV space server-side from the evaluated shader graph + paint
+slots + scene lights; BVH shadow rays + hemisphere AO from scene
+geometry, gradient environment, direct/indirect/colour pass
+toggles, margin dilation, clear/composite, named/render UV map
+(smart-unwrap fallback with warning), UDIM tile selection,
+selected-to-active (nearest source surface, extrusion/ray
+distance, cage UVs), multires normal/vector-displacement delta,
+deterministic pixels, data bakes nonColor / colour bakes sRGB.
+Procedures `blender.bakeCatalogue/bake/bakeAll` auto-MCP write
+into image data-blocks (naming pattern {object}/{material}/
+{type}/{tile}); Baking section in Material properties.
+Lighting is a documented Cycles approximation, not a path
+tracer; progress/cancel job queue + geometry-node attribute
+bake remain. Verified unit tests 7/7 + blender-smoke all ok
+incl. MCP projection). Slice 23 implemented 2026-12-27 (§8 image data-blocks +
 texture paint slots. Contract: scene document
 `images: BlenderImage[]` data-blocks (id/name, width/height
 <=512, source generated|packed|external, generatedType
