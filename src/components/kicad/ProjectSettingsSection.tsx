@@ -125,7 +125,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
                 ['priority', 'priority'],
               ] as const
             ).map(([key, label]) => (
-              <label key={key} className="flex flex-col gap-0.5 text-xs">
+              <div key={key} className="flex flex-col gap-0.5 text-xs">
                 {t(`kicadProjectSettings.${label}`)}
                 <NumericInput
                   value={cls[key]}
@@ -138,7 +138,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
                     )
                   }
                 />
-              </label>
+              </div>
             ))}
             {cls.name !== 'Default' ? (
               <Button
@@ -175,7 +175,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
         <h4 className="font-medium">{t('kicadProjectSettings.constraints')}</h4>
         <div className="flex flex-wrap gap-2">
           {CONSTRAINT_LABELS.map(([key, label]) => (
-            <label key={key} className="flex flex-col gap-0.5 text-xs">
+            <div key={key} className="flex flex-col gap-0.5 text-xs">
               {t(`kicadProjectSettings.${label}`)}
               <NumericInput
                 value={settings.constraints[key]}
@@ -186,7 +186,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
                   })
                 }
               />
-            </label>
+            </div>
           ))}
         </div>
       </div>
@@ -194,7 +194,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
       <div className="space-y-2">
         <h4 className="font-medium">{t('kicadProjectSettings.textDefaults')}</h4>
         <div className="flex flex-wrap gap-2">
-          <label className="flex flex-col gap-0.5 text-xs">
+          <div className="flex flex-col gap-0.5 text-xs">
             {t('kicadProjectSettings.schematicTextSize')}
             <NumericInput
               value={settings.schematicDefaults.textSizeMm}
@@ -205,8 +205,8 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
                 })
               }
             />
-          </label>
-          <label className="flex flex-col gap-0.5 text-xs">
+          </div>
+          <div className="flex flex-col gap-0.5 text-xs">
             {t('kicadProjectSettings.schematicLineThickness')}
             <NumericInput
               value={settings.schematicDefaults.lineThickness}
@@ -217,8 +217,8 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
                 })
               }
             />
-          </label>
-          <label className="flex flex-col gap-0.5 text-xs">
+          </div>
+          <div className="flex flex-col gap-0.5 text-xs">
             {t('kicadProjectSettings.boardTextSize')}
             <NumericInput
               value={settings.boardDefaults.textSizeMm}
@@ -229,8 +229,8 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
                 })
               }
             />
-          </label>
-          <label className="flex flex-col gap-0.5 text-xs">
+          </div>
+          <div className="flex flex-col gap-0.5 text-xs">
             {t('kicadProjectSettings.boardLineWidth')}
             <NumericInput
               value={settings.boardDefaults.lineWidthMm}
@@ -241,7 +241,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
                 })
               }
             />
-          </label>
+          </div>
         </div>
       </div>
 
@@ -311,7 +311,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
           ['pinnedFootprintLibs', 'pinnedFootprintLibs'],
         ] as const
       ).map(([key, label]) => (
-        <label key={key} className="flex flex-col gap-1">
+        <div key={key} className="flex flex-col gap-1">
           <span className="font-medium">{t(`kicadProjectSettings.${label}`)}</span>
           <textarea
             aria-label={t(`kicadProjectSettings.${label}`)}
@@ -319,9 +319,9 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
             value={lines(settings[key])}
             onChange={(event) => setSettings({ ...settings, [key]: fromLines(event.target.value) })}
           />
-        </label>
+        </div>
       ))}
-      <label className="flex flex-col gap-1">
+      <div className="flex flex-col gap-1">
         <span className="font-medium">{t('kicadProjectSettings.spiceCommand')}</span>
         <Input
           aria-label={t('kicadProjectSettings.spiceCommand')}
@@ -330,7 +330,7 @@ export function ProjectSettingsSection({ projectName }: { projectName: string })
             setSettings({ ...settings, spiceExternalCommand: event.target.value })
           }
         />
-      </label>
+      </div>
     </section>
   );
 }
