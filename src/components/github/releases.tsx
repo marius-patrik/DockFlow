@@ -16,6 +16,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import { defaultCompareTag } from '@/lib/github-actions';
 import { useTRPC } from '@/lib/trpc';
 import {
   formatBytes,
@@ -23,6 +24,7 @@ import {
   MarkdownBody,
   relativeTime,
   saveBase64Download,
+  selectClassName,
   splitRepo,
   UserChip,
   useInvalidateGitHub,
@@ -145,6 +147,11 @@ export function ReleasesTab({ fullName }: { fullName: string }) {
                   </span>
                 </div>
                 <MarkdownBody text={release.body} empty="No release notes." />
+                <ReleaseCompare
+                  fullName={fullName}
+                  release={release}
+                  releases={releases.data.items}
+                />
                 {release.assets.length ? (
                   <div className="grid gap-1 border-t border-border pt-2">
                     {release.assets.map((asset) => (
@@ -190,6 +197,106 @@ export function ReleasesTab({ fullName }: { fullName: string }) {
         </div>
       </ScrollArea>
       <ReleaseDialog fullName={fullName} release={editing} onClose={() => setEditing(null)} />
+    </div>
+  );
+}
+
+/** Compare this release's tag against another tag (default: previous release). */
+function ReleaseCompare({
+  fullName,
+  release,
+  releases,
+}: {
+  fullName: string;
+  release: ReleaseShape;
+  releases: ReleaseShape[];
+}) {
+  const trpc = useTRPC();
+  const base = splitRepo(fullName);
+  const [open, setOpen] = useState(false);
+  const [compareTag, setCompareTag] = useState<string | null>(null);
+  const effective = compareTag ?? defaultCompareTag(releases, release.tag);
+  const compare = useQuery({
+    ...trpc.integrations.githubCompare.queryOptions({
+      ...base,
+      base: effective ?? release.tag,
+      head: release.tag,
+    }),
+    enabled: open && effective !== null,
+  });
+  if (releases.length < 2) return null;
+  return (
+    <div className="grid gap-1.5 border-t border-border pt-2">
+      <div className="flex flex-wrap items-center gap-1.5 text-xs">
+        <Button size="sm" variant="ghost" onClick={() => setOpen(!open)}>
+          {open ? 'Hide comparison' : 'Compare tags'}
+        </Button>
+        {open ? (
+          <>
+            <span className="text-muted-foreground">Changes since</span>
+            <select
+              aria-label="Tag to compare against"
+              className={selectClassName}
+              value={effective ?? ''}
+              onChange={(event) => setCompareTag(event.target.value)}
+            >
+              {releases
+                .filter((other) => other.tag !== release.tag)
+                .map((other) => (
+                  <option key={other.id} value={other.tag}>
+                    {other.tag}
+                    {other.draft ? ' (draft)' : ''}
+                  </option>
+                ))}
+            </select>
+            <span className="text-muted-foreground">→ {release.tag}</span>
+          </>
+        ) : null}
+      </div>
+      {open ? (
+        effective === null ? (
+          <p className="text-xs text-muted-foreground">No earlier release to compare against.</p>
+        ) : compare.isPending ? (
+          <Skeleton className="h-10 w-full" />
+        ) : compare.isError ? (
+          <PanelError title="Could not compare tags" error={compare.error} />
+        ) : (
+          <div className="grid gap-1 text-sm">
+            <p className="text-xs text-muted-foreground">
+              {compare.data.totalCommits} commits · {compare.data.aheadBy} ahead ·{' '}
+              {compare.data.behindBy} behind · {compare.data.files.length} files changed (+
+              {compare.data.files.reduce((sum, file) => sum + file.additions, 0)} −
+              {compare.data.files.reduce((sum, file) => sum + file.deletions, 0)})
+            </p>
+            {compare.data.commits.slice(0, 20).map((commit) => (
+              <div key={commit.sha} className="flex min-w-0 items-center gap-2 text-xs">
+                <span className="shrink-0 font-mono text-muted-foreground">
+                  {commit.sha.slice(0, 7)}
+                </span>
+                <span className="min-w-0 flex-1 truncate">{commit.message.split('\n')[0]}</span>
+                <UserChip user={commit.author} />
+                <span className="shrink-0 text-muted-foreground">{relativeTime(commit.date)}</span>
+              </div>
+            ))}
+            {compare.data.totalCommits > 20 ? (
+              <p className="text-xs text-muted-foreground">
+                …and {compare.data.totalCommits - 20} more commits
+              </p>
+            ) : null}
+            <div className="flex flex-wrap gap-1">
+              {compare.data.files.slice(0, 30).map((file) => (
+                <Badge
+                  key={file.filename}
+                  variant="outline"
+                  className="px-1.5 font-mono text-[10px]"
+                >
+                  {file.filename} +{file.additions} −{file.deletions}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        )
+      ) : null}
     </div>
   );
 }
