@@ -1479,3 +1479,6 @@ Older entries: `docs/maintenance-log-archive.md`.
   demosaicing pending decoder decision), panel Camera Raw & Merge
   section, `image.raw*`/`mergeHdr`/`photomerge`/`focusStack`/
   `stackStatistics` auto-MCP; verified `scripts/image-smoke.ts`.
+- 2026-12-27 code quality: `ChatPanel.tsx` split 910 → 364 lines;
+  conversations sidebar, contributions hook, dialogs and empty state
+  extracted to `src/components/chat/*`, behaviour identical.
