@@ -2077,6 +2077,11 @@ export const resources = {
       'image.retouchVerify.report': 'Retouch report',
       'image.retouchVerify.verify': 'Verify retouching',
       'image.retouchVerify.preview': 'Synthetic-scene preview',
+      'image.historyVerify.title': 'History, undo & snapshots verification',
+      'image.historyVerify.search': 'Search history/undo checks',
+      'image.historyVerify.report': 'History report',
+      'image.historyVerify.verify': 'Verify history',
+      'image.historyVerify.preview': 'State-timeline preview',
       settings: 'Settings',
       settingsProfileScope:
         'Settings for the {{profile}} profile — each profile keeps its own settings.',

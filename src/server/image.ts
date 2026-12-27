@@ -32,7 +32,6 @@ import {
   toolTooltip,
 } from '../lib/image-access-formats';
 import { adjustmentsSummary, searchAdjustmentsCases } from '../lib/image-adjustments';
-import { retouchSummary, searchRetouchCases } from '../lib/image-retouch';
 import {
   angleDegrees,
   clampHistoryOptions,
@@ -104,6 +103,7 @@ import {
   validateShortcutSet,
 } from '../lib/image-engine';
 import { searchFilters } from '../lib/image-filter-catalogue';
+import { historySummary, searchHistoryCases } from '../lib/image-history';
 import {
   clipboardProfileDecision,
   ILLUSTRATOR_PASTE_OPTIONS,
@@ -153,6 +153,7 @@ import {
   searchPresets,
   TUTORIALS,
 } from '../lib/image-presets';
+import { retouchSummary, searchRetouchCases } from '../lib/image-retouch';
 import {
   pluginLifecycle,
   SCRIPT_API_AREAS,
@@ -221,13 +222,6 @@ import {
   type PreviewAdjustment,
   verifyAdjustments,
 } from './image-adjustments-verify';
-import {
-  type PreviewRetouchTool,
-  retouchPreview,
-  retouchProbe,
-  retouchReport,
-  verifyRetouch,
-} from './image-retouch-verify';
 import {
   AI_MODELS,
   aiGenerativeExpand,
@@ -369,6 +363,7 @@ import {
   lutLayerPng,
   saveAccessibilityPrefs,
 } from './image-formats';
+import { historyPreview, historyProbe, historyReport, verifyHistory } from './image-history-verify';
 import {
   importFromUrl,
   importProbe,
@@ -435,6 +430,13 @@ import {
   verifyRawPanel,
   verifyRawPanels,
 } from './image-raw-verification';
+import {
+  type PreviewRetouchTool,
+  retouchPreview,
+  retouchProbe,
+  retouchReport,
+  verifyRetouch,
+} from './image-retouch-verify';
 import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
 import {
   rangeReport,
@@ -6966,6 +6968,39 @@ export const imageRouter = t.router({
       retouchPreview(await load(ctx.session.user.id, input.id), {
         tool: input.tool as PreviewRetouchTool,
         amount: input.amount,
+      }),
+    ),
+  // --- Slice 37: history, undo & snapshots verification (§52) ---
+  historyCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchHistoryCases(input?.query ?? ''),
+      summary: historySummary(),
+    })),
+  verifyHistory: protectedProcedure.query(() => verifyHistory()),
+  historyProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return historyProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  historyReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => historyReport(await load(ctx.session.user.id, input.id))),
+  historyPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        steps: z.number().int().min(-10).max(10),
+        nonLinear: z.boolean(),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      historyPreview(await load(ctx.session.user.id, input.id), {
+        steps: input.steps,
+        nonLinear: input.nonLinear,
       }),
     ),
   verifyMatrices: protectedProcedure

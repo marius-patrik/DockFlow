@@ -2028,6 +2028,11 @@ export default {
   'image.retouchVerify.report': 'Zpráva o retuši',
   'image.retouchVerify.verify': 'Ověřit retuš',
   'image.retouchVerify.preview': 'Náhled syntetické scény',
+  'image.historyVerify.title': 'Ověření historie, vrácení a snímků',
+  'image.historyVerify.search': 'Hledat kontroly historie/vrácení',
+  'image.historyVerify.report': 'Zpráva o historii',
+  'image.historyVerify.verify': 'Ověřit historii',
+  'image.historyVerify.preview': 'Náhled časové osy stavů',
   settings: 'Nastavení',
   settingsProfileScope: 'Nastavení pro profil {{profile}} — každý profil má vlastní nastavení.',
   settingsNoProfileScope:

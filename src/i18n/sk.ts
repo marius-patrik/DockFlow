@@ -2033,6 +2033,11 @@ export default {
   'image.retouchVerify.report': 'Správa o retuši',
   'image.retouchVerify.verify': 'Overiť retuš',
   'image.retouchVerify.preview': 'Náhľad syntetickej scény',
+  'image.historyVerify.title': 'Overenie histórie, vrátenia a snímok',
+  'image.historyVerify.search': 'Hľadať kontroly histórie/vrátenia',
+  'image.historyVerify.report': 'Správa o histórii',
+  'image.historyVerify.verify': 'Overiť históriu',
+  'image.historyVerify.preview': 'Náhľad časovej osi stavov',
   settings: 'Nastavenia',
   settingsProfileScope: 'Nastavenia pre profil {{profile}} — každý profil má vlastné nastavenia.',
   settingsNoProfileScope:
