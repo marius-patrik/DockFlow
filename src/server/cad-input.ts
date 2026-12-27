@@ -6,8 +6,9 @@ import { z } from 'zod';
 const MAX_DOCUMENT_BYTES = 16 * 1024 * 1024;
 
 export const num = z.number().finite().min(-1e6).max(1e6);
+const entityRole = z.enum(['normal', 'construction', 'centreline', 'reference']).optional();
 export const entityInput = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('line'), x1: num, y1: num, x2: num, y2: num }),
+  z.object({ type: z.literal('line'), x1: num, y1: num, x2: num, y2: num, role: entityRole }),
   z.object({
     type: z.literal('arc'),
     x1: num,
@@ -16,8 +17,24 @@ export const entityInput = z.discriminatedUnion('type', [
     ym: num,
     x2: num,
     y2: num,
+    role: entityRole,
   }),
-  z.object({ type: z.literal('circle'), cx: num, cy: num, r: num.positive() }),
+  z.object({ type: z.literal('circle'), cx: num, cy: num, r: num.positive(), role: entityRole }),
+]);
+export const sketchHostInput = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('origin'), plane: z.enum(['XY', 'XZ', 'YZ']) }),
+  z.object({ kind: z.literal('construction'), planeId: z.string().min(1).max(100) }),
+  z.object({
+    kind: z.literal('planar-face'),
+    face: z.enum(['top', 'bottom']),
+    offset: num,
+  }),
+  z.object({
+    kind: z.literal('tangent-cylinder'),
+    centre: z.tuple([num, num]),
+    radius: num.positive(),
+    angleDeg: num,
+  }),
 ]);
 export const pointRefInput = z.object({
   entity: z.number().int().min(0).max(9999),
@@ -135,10 +152,54 @@ const featureInput = z.discriminatedUnion('kind', [
     id: featureId,
     kind: z.literal('sketch'),
     name: featureName,
-    plane: z.literal('XY'),
+    plane: z.enum(['XY', 'XZ', 'YZ']),
     planeId: featureId.optional(),
+    host: sketchHostInput.optional(),
+    orientation: z
+      .object({ flipNormal: z.boolean().optional(), swapAxes: z.boolean().optional() })
+      .optional(),
+    visible: z.boolean().optional(),
+    componentId: featureId.optional(),
     entities: z.array(entityInput).max(10000),
     constraints: z.array(constraintInput).max(10000).optional(),
+    points: z
+      .array(
+        z.object({
+          id: featureId,
+          x: num,
+          y: num,
+          role: z.enum(['construction', 'reference']),
+        }),
+      )
+      .max(10000)
+      .optional(),
+    texts: z
+      .array(
+        z.object({
+          id: featureId,
+          text: z.string().max(200),
+          x: num,
+          y: num,
+          height: num.positive(),
+          font: z.string().max(100),
+          bold: z.boolean().optional(),
+          italic: z.boolean().optional(),
+          align: z.enum(['left', 'centre', 'right']),
+          pathEntityIndex: z.number().int().min(0).max(9999).optional(),
+        }),
+      )
+      .max(1000)
+      .optional(),
+    reference3d: z
+      .array(
+        z.object({
+          id: featureId,
+          kind: z.enum(['point', 'line', 'polyline']),
+          points: z.array(z.tuple([num, num, num])).max(10000),
+        }),
+      )
+      .max(1000)
+      .optional(),
   }),
   z.object({
     ...solidBase,
