@@ -25,6 +25,15 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import {
+  type CursorState,
+  convertEol,
+  detectEol,
+  formatCursor,
+  indentationLabel,
+  languageDisplayName,
+  nextTabSize,
+} from '@/lib/editor-status';
 import { closePanelById, editorPanelId, openFileInEditor } from '@/lib/layout';
 import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
 import { registerMonacoClipboard, useMonacoOptions, useMonacoTheme } from '@/lib/monaco';
@@ -35,7 +44,7 @@ import {
   type RevealLineRequest,
   scanSymbols,
 } from '@/lib/outline';
-import { useSetting } from '@/lib/settings';
+import { updateSettingsValues, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -187,6 +196,7 @@ function RealFileEditor({ path }: { path: string }) {
     if (lspActive && lspServer) void ensureLspClient(lspServer, workspaceRoot);
   }, [lspActive, lspServer, workspaceRoot]);
   const [draft, setDraft] = useState<string | null>(null);
+  const [cursor, setCursor] = useState<CursorState>({ line: 1, column: 1, selected: 0 });
   const loadedPath = useRef<string | null>(null);
 
   // Reset the draft whenever a different file is opened.
@@ -321,13 +331,38 @@ function RealFileEditor({ path }: { path: string }) {
       },
     ],
     status: [
-      { id: 'editor.file', label: dirty ? `${path} •` : path },
       ...(readonly ? [{ id: 'editor.readonly', label: 'Readonly' }] : []),
-      ...(lspActive
+      {
+        id: 'editor.cursor',
+        label: formatCursor(cursor),
+        tooltip: 'Go to Line/Column',
+        onSelect: () => editorRef.current?.trigger('statusbar', 'editor.action.gotoLine', null),
+      },
+      {
+        id: 'editor.indentation',
+        label: indentationLabel(typeof tabSize === 'number' ? tabSize : 2),
+        tooltip: 'Select Indentation (click cycles tab size)',
+        onSelect: () =>
+          updateSettingsValues({
+            'editor.tabSize': nextTabSize(typeof tabSize === 'number' ? tabSize : 2),
+          }),
+      },
+      { id: 'editor.encoding', label: 'UTF-8', tooltip: 'Select Encoding' },
+      {
+        id: 'editor.eol',
+        label: detectEol(content),
+        tooltip: 'Select End of Line Sequence (click converts)',
+        onSelect: () => {
+          if (readonly) return;
+          setDraft(convertEol(content, detectEol(content) === 'LF' ? 'CRLF' : 'LF'));
+        },
+      },
+      ...(file.data
         ? [
             {
-              id: 'editor.lsp',
-              label: `LSP ${lspServers.data?.servers[0]?.diagnostics.errors ?? 0} errors`,
+              id: 'editor.language',
+              label: languageDisplayName(file.data.language),
+              tooltip: 'Select Language Mode',
             },
           ]
         : []),
@@ -360,6 +395,15 @@ function RealFileEditor({ path }: { path: string }) {
             editorRef.current = editor;
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
+            const cursorSub = editor.onDidChangeCursorSelection((event) => {
+              const model = editor.getModel();
+              setCursor({
+                line: event.selection.positionLineNumber,
+                column: event.selection.positionColumn,
+                selected: model ? model.getValueLengthInRange(event.selection) : 0,
+              });
+            });
+            editor.onDidDispose(() => cursorSub.dispose());
           }}
           options={monacoOptions}
         />

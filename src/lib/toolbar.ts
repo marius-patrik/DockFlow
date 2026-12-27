@@ -106,6 +106,10 @@ export interface ToolbarStatusItem {
   id: string;
   label: string;
   icon?: ToolbarIcon;
+  /** Click action; items with one render as status-bar buttons. */
+  onSelect?: () => void;
+  /** Custom tooltip text (never native title=). */
+  tooltip?: string;
 }
 
 export interface ToolbarContributions {
