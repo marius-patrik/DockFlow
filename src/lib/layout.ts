@@ -45,6 +45,13 @@ import {
   resizeWindowRect,
   windowIndexAtPoint,
 } from '@/lib/window-manager/resize-window-rect';
+import {
+  removeFromScratchpad,
+  scratchpadRect,
+  scratchpadTogglePlan,
+  sendToScratchpad,
+  setScratchpadShown,
+} from '@/lib/window-manager/scratchpad';
 import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
 import {
   matchWindowRule,
@@ -1793,6 +1800,7 @@ export interface WindowInfo {
   rect: WindowRect | null;
   alwaysOnTop: boolean;
   sticky: boolean;
+  scratchpad: boolean;
 }
 
 function mainCardRect(): WindowRect {
@@ -1830,6 +1838,9 @@ export function listWindows(): WindowInfo[] {
       rect: groupRect(group),
       alwaysOnTop: group.panels.some((panel) => windowsMeta.alwaysOnTop.includes(panel.id)),
       sticky: group.panels.some((panel) => windowsMeta.sticky.includes(panel.id)),
+      scratchpad: group.panels.some((panel) =>
+        windowsMeta.scratchpad.some((entry) => entry.panelId === panel.id),
+      ),
     }));
   for (const minimized of windowsMeta.minimized) {
     if (!windows.some((entry) => entry.panelIds.includes(minimized.panelId))) {
@@ -1841,6 +1852,21 @@ export function listWindows(): WindowInfo[] {
         rect: minimized.rect,
         alwaysOnTop: windowsMeta.alwaysOnTop.includes(minimized.panelId),
         sticky: windowsMeta.sticky.includes(minimized.panelId),
+        scratchpad: windowsMeta.scratchpad.some((entry) => entry.panelId === minimized.panelId),
+      });
+    }
+  }
+  for (const entry of windowsMeta.scratchpad) {
+    if (!windows.some((item) => item.panelIds.includes(entry.panelId))) {
+      windows.push({
+        groupId: `scratchpad:${entry.panelId}`,
+        panelIds: [entry.panelId],
+        activePanelId: entry.panelId,
+        mode: 'minimized',
+        rect: entry.rect,
+        alwaysOnTop: windowsMeta.alwaysOnTop.includes(entry.panelId),
+        sticky: windowsMeta.sticky.includes(entry.panelId),
+        scratchpad: true,
       });
     }
   }
@@ -2515,6 +2541,96 @@ export function arrangeFloatingGrid(): boolean {
   const activeId = api?.activePanel?.id;
   if (activeId) raiseFloatingWindow(activeId);
   applyAlwaysOnTop();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+// --- scratchpad / special workspace (slice 6) -------------------------------
+
+/** Hide a shown scratchpad panel, keeping its entry + geometry. */
+function hideScratchpadPanel(id: string): boolean {
+  const panel = api?.getPanel(id);
+  const rect = panel ? groupRect(panel.group) : null;
+  if (panel && !minimizePanelById(id)) return false;
+  setWindowsMeta({
+    ...windowsMeta,
+    minimized: windowsMeta.minimized.filter((entry) => entry.panelId !== id),
+    scratchpad: setScratchpadShown(windowsMeta.scratchpad, id, false, rect ?? undefined),
+  });
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+/** Show a scratchpad panel as a centred floating peer. */
+export function showScratchpadPanel(id: string): boolean {
+  const entry = windowsMeta.scratchpad.find((item) => item.panelId === id);
+  if (!entry) return false;
+  if (!api?.getPanel(id)) openPanelByWindowId(id);
+  const panel = api?.getPanel(id);
+  if (!api || !panel) return false;
+  if (panel.api.location.type !== 'floating') toggleFloatPanelById(id);
+  const floated = api.getPanel(id);
+  if (!floated) return false;
+  const floating = api.groups.filter((group) => group.api.location.type === 'floating');
+  const index = floating.findIndex((group) => group.panels.some((item) => item.id === id));
+  const element = floatingElements()[index];
+  if (element) element.style.display = '';
+  const rect = scratchpadRect(entry.rect, viewportRect());
+  placeFloatingGroup(floated.group, rect);
+  setWindowsMeta({
+    ...windowsMeta,
+    minimized: windowsMeta.minimized.filter((item) => item.panelId !== id),
+    scratchpad: setScratchpadShown(windowsMeta.scratchpad, id, true, rect),
+  });
+  floated.api.setActive();
+  raiseFloatingWindow(id);
+  applyAlwaysOnTop();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+/**
+ * Send a panel to the scratchpad: it hides away and toggles back over
+ * any workspace. Sending a shown scratchpad panel hides it again.
+ */
+export function sendPanelToScratchpad(id: string): boolean {
+  const existing = windowsMeta.scratchpad.find((entry) => entry.panelId === id);
+  if (existing?.shown) return hideScratchpadPanel(id);
+  const panel = api?.getPanel(id);
+  const minimized = windowsMeta.minimized.find((entry) => entry.panelId === id);
+  if (!panel && !minimized) return false;
+  const rect = panel ? groupRect(panel.group) : (minimized?.rect ?? null);
+  if (panel && !minimizePanelById(id)) return false;
+  setWindowsMeta({
+    ...windowsMeta,
+    minimized: windowsMeta.minimized.filter((entry) => entry.panelId !== id),
+    scratchpad: sendToScratchpad(windowsMeta.scratchpad, id, rect),
+  });
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+/**
+ * Toggle the scratchpad: hide shown entries, else show the
+ * longest-waiting hidden one (repeated toggles cycle through all).
+ */
+export function toggleScratchpad(): boolean {
+  const plan = scratchpadTogglePlan(windowsMeta.scratchpad);
+  if (!plan.show && plan.hide.length === 0) return false;
+  setWindowsMeta({ ...windowsMeta, scratchpad: plan.entries });
+  if (plan.show) return showScratchpadPanel(plan.show);
+  for (const id of plan.hide) hideScratchpadPanel(id);
+  return true;
+}
+
+/** Remove a panel from the scratchpad, back to a normal window. */
+export function removePanelFromScratchpad(id: string): boolean {
+  if (!windowsMeta.scratchpad.some((entry) => entry.panelId === id)) return false;
+  setWindowsMeta({ ...windowsMeta, scratchpad: removeFromScratchpad(windowsMeta.scratchpad, id) });
   syncStore();
   saveLayout();
   return true;

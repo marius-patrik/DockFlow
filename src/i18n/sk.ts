@@ -249,6 +249,7 @@ export default {
     tilingLayout: 'Dlaždicové: {{layout}}',
     alwaysOnTop: 'Vždy navrchu',
     sticky: 'Pripnuté na všetkých plochách',
+    scratchpad: 'Scratchpad',
     rules: {
       title: 'Pravidlá okien',
       description:

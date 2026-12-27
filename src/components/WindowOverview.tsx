@@ -11,6 +11,7 @@ import {
   renameWorkspace,
   reorderWorkspace,
   restoreMinimizedPanel,
+  showScratchpadPanel,
   snapActivePanel,
   snapPanelById,
   swapWindowsByPanelId,
@@ -205,7 +206,8 @@ export function WindowOverview() {
     setOpen(false);
     const panelId = entry.activePanelId ?? entry.panelIds[0];
     if (!panelId) return;
-    if (entry.mode === 'minimized') restoreMinimizedPanel(panelId);
+    if (entry.scratchpad && entry.mode === 'minimized') showScratchpadPanel(panelId);
+    else if (entry.mode === 'minimized') restoreMinimizedPanel(panelId);
     else {
       activatePanelById(panelId);
       raiseFloatingWindow(panelId);
@@ -419,6 +421,9 @@ export function WindowOverview() {
                         : ''}
                       {entry.sticky
                         ? ` · ${t('windowManager.sticky', { defaultValue: 'Sticky (all workspaces)' })}`
+                        : ''}
+                      {entry.scratchpad
+                        ? ` · ${t('windowManager.scratchpad', { defaultValue: 'Scratchpad' })}`
                         : ''}
                       {entry.rect
                         ? ` · ${Math.round(entry.rect.width)}×${Math.round(entry.rect.height)}`

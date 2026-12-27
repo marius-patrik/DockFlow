@@ -9,6 +9,8 @@ import {
   minimizePanelById,
   movePanelToWorkspace,
   pictureInPicturePanelById,
+  removePanelFromScratchpad,
+  sendPanelToScratchpad,
   setWindowRule,
   snapPanelById,
   toggleAlwaysOnTopById,
@@ -56,6 +58,17 @@ export function buildWindowActions(
       label: 'Minimize window',
       shortcut: shortcutLabel('window.minimize'),
       onSelect: () => targetPanelId && minimizePanelById(targetPanelId),
+    },
+    {
+      id: 'window.scratchpad-send',
+      label: 'Send to scratchpad',
+      shortcut: shortcutLabel('window.scratchpad-send'),
+      onSelect: () => targetPanelId && sendPanelToScratchpad(targetPanelId),
+    },
+    {
+      id: 'window.scratchpad-remove',
+      label: 'Remove from scratchpad',
+      onSelect: () => targetPanelId && removePanelFromScratchpad(targetPanelId),
     },
     {
       id: 'window.always-on-top',

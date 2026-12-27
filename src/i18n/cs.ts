@@ -249,6 +249,7 @@ export default {
     tilingLayout: 'Dlaždicové: {{layout}}',
     alwaysOnTop: 'Vždy navrchu',
     sticky: 'Připnuté na všech plochách',
+    scratchpad: 'Scratchpad',
     rules: {
       title: 'Pravidla oken',
       description:

@@ -78,6 +78,9 @@ import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
   clearWindowRule,
   createWorkspace,
   cycleFloatingWindow,
+  removePanelFromScratchpad,
+  sendPanelToScratchpad,
+  toggleScratchpad,
   toggleShowDesktop,
   toggleStickyPanelById,
   cycleTilingLayout,
@@ -940,6 +943,33 @@ function DockflowShell() {
         category: 'Window',
         defaultBinding: 'mod+alt+d',
         handler: () => toggleShowDesktop(),
+      }),
+      registerCommand({
+        id: 'window.scratchpad-send',
+        label: 'Send window to scratchpad',
+        category: 'Window',
+        defaultBinding: 'mod+alt+shift+s',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) sendPanelToScratchpad(id);
+        },
+      }),
+      registerCommand({
+        id: 'window.scratchpad-toggle',
+        label: 'Toggle scratchpad window',
+        category: 'Window',
+        defaultBinding: 'mod+alt+`',
+        handler: () => toggleScratchpad(),
+      }),
+      registerCommand({
+        id: 'window.scratchpad-remove',
+        label: 'Remove window from scratchpad',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) removePanelFromScratchpad(id);
+        },
       }),
       registerCommand({
         id: 'window.arrange-floating-grid',

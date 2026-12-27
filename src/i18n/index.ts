@@ -233,6 +233,7 @@ export const resources = {
         tilingLayout: 'Tiling: {{layout}}',
         alwaysOnTop: 'Always on top',
         sticky: 'Sticky (all workspaces)',
+        scratchpad: 'Scratchpad',
         rules: {
           title: 'Window rules',
           description:
