@@ -17,6 +17,7 @@ import {
   Shuffle,
   SkipBack,
   SkipForward,
+  Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -25,10 +26,26 @@ import { useTranslation } from 'react-i18next';
 import { type MusicLibrarySection, MusicLibraryView } from '@/components/music/music-library-views';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
+import {
+  MusicSmartPlaylistBuilder,
+  MusicSmartPlaylistTemplates,
+} from '@/components/music/music-smart-playlist';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
+import {
+  type AbLoop,
+  abLoopJump,
+  advanceAbLoop,
+  EQ_FREQUENCIES,
+  type PlaybackPrefs,
+  parsePlaybackPrefs,
+  type SleepTimer,
+  seekTarget,
+  sleepTimerExpired,
+} from '@/lib/music-playback';
 import {
   emptyQueue,
   type MusicQueueItem,
@@ -36,18 +53,7 @@ import {
   nextQueueIndex,
   previousQueueIndex,
 } from '@/lib/music-queue';
-import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
-import {
-  type AbLoop,
-  abLoopJump,
-  advanceAbLoop,
-  EQ_FREQUENCIES,
-  parsePlaybackPrefs,
-  type PlaybackPrefs,
-  seekTarget,
-  type SleepTimer,
-  sleepTimerExpired,
-} from '@/lib/music-playback';
+import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
@@ -99,6 +105,7 @@ export function MusicPanel() {
   const [sleepTimer, setSleepTimer] = useState<SleepTimer>(null);
   const [buffering, setBuffering] = useState(false);
   const [newPlaylist, setNewPlaylist] = useState('');
+  const [smartBuilder, setSmartBuilder] = useState<'new' | number | null>(null);
   const queueHydrated = useRef(false);
 
   const catalogue = useQuery({
@@ -138,6 +145,10 @@ export function MusicPanel() {
   const recordPlay = useMutation(trpc.music.recordPlay.mutationOptions());
   const exportLibrary = useMutation(trpc.music.exportLibrary.mutationOptions());
   const exportPlaylist = useMutation(trpc.music.exportPlaylist.mutationOptions());
+  const createSmartPlaylist = useMutation(trpc.music.createSmartPlaylist.mutationOptions());
+  const updateSmartRules = useMutation(trpc.music.updateSmartPlaylistRules.mutationOptions());
+  const previewSmart = useMutation(trpc.music.previewSmartPlaylist.mutationOptions());
+  const snapshotSmart = useMutation(trpc.music.snapshotSmartPlaylist.mutationOptions());
   const history = useQuery({
     ...trpc.music.history.queryOptions({ limit: 50 }),
     enabled: Boolean(session),
@@ -626,7 +637,11 @@ export function MusicPanel() {
                 onClick={() => setView(playlist.id)}
                 className={`flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === playlist.id ? 'bg-muted font-medium' : ''}`}
               >
-                <ListMusic className="size-4 shrink-0" />
+                {playlist.kind === 'smart' ? (
+                  <Sparkles className="size-4 shrink-0" />
+                ) : (
+                  <ListMusic className="size-4 shrink-0" />
+                )}
                 <span className="min-w-0 flex-1 truncate">{playlist.name}</span>
                 <span className="text-xs text-muted-foreground">{ids.length}</span>
               </button>
@@ -635,6 +650,23 @@ export function MusicPanel() {
           {playlists.data?.length === 0 && (
             <p className="text-sm text-muted-foreground">{t('music.noPlaylists')}</p>
           )}
+          <button
+            type="button"
+            onClick={() => setSmartBuilder('new')}
+            className="flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted"
+          >
+            <Sparkles className="size-4 shrink-0" />
+            <span className="min-w-0 flex-1 truncate">{t('music.smartPlaylist')}</span>
+            <Plus className="size-4" />
+          </button>
+          <MusicSmartPlaylistTemplates
+            onCreate={(templateId, name) =>
+              createSmartPlaylist.mutate(
+                { name, templateId },
+                { onSuccess: () => void invalidatePlaylists() },
+              )
+            }
+          />
         </div>
       </PanelSidebar>
 
@@ -866,6 +898,70 @@ export function MusicPanel() {
             }
             onBrowse={() => setView('browse')}
           />
+        )}
+
+        {smartBuilder != null && (
+          <MusicSmartPlaylistBuilder
+            key={String(smartBuilder)}
+            initialName={typeof smartBuilder === 'number' ? (activePlaylist?.name ?? '') : ''}
+            initialRules={
+              typeof smartBuilder === 'number'
+                ? (parseSmartPlaylistRules(activePlaylist?.rules) ?? undefined)
+                : undefined
+            }
+            onPreview={async (rules) => (await previewSmart.mutateAsync({ rules })).count}
+            onCancel={() => setSmartBuilder(null)}
+            onSave={(name, rules) => {
+              if (typeof smartBuilder === 'number') {
+                updateSmartRules.mutate(
+                  { id: smartBuilder, rules },
+                  {
+                    onSuccess: () => {
+                      setSmartBuilder(null);
+                      void invalidatePlaylists();
+                    },
+                  },
+                );
+              } else {
+                createSmartPlaylist.mutate(
+                  { name, rules },
+                  {
+                    onSuccess: (row) => {
+                      setSmartBuilder(null);
+                      setView(row.id);
+                      void invalidatePlaylists();
+                    },
+                  },
+                );
+              }
+            }}
+          />
+        )}
+
+        {activePlaylist?.kind === 'smart' && (
+          <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            <Sparkles className="size-4" />
+            <span>{t('music.smartLive')}</span>
+            <button
+              type="button"
+              className="text-xs underline"
+              onClick={() => setSmartBuilder(activePlaylist.id)}
+            >
+              {t('music.smartEditRules')}
+            </button>
+            <button
+              type="button"
+              className="text-xs underline"
+              onClick={() =>
+                snapshotSmart.mutate(
+                  { id: activePlaylist.id },
+                  { onSuccess: () => void invalidatePlaylists() },
+                )
+              }
+            >
+              {t('music.smartSnapshot')}
+            </button>
+          </div>
         )}
 
         {activePlaylist && (
