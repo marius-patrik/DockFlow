@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { dangerousSettingChange } from '../../src/lib/dangerous-setting/dangerous-setting-change';
 import schemaJson from '../../settings.json';
+import { dangerousSettingChange } from '../../src/lib/dangerous-setting/dangerous-setting-change';
 import type { SettingDanger } from '../../src/lib/dangerous-setting/setting-danger';
 
 function field(danger?: SettingDanger): { danger?: SettingDanger } {
@@ -49,7 +49,8 @@ describe('dangerousSettingChange', () => {
       expect((f as { danger: SettingDanger }).danger.consequence.length).toBeGreaterThan(40);
       // The safe default must not itself be the dangerous value, except
       // clipboard.persist which ships on and prompts when re-enabled.
-      if (f.key !== 'clipboard.persist') expect(f.default).not.toBe((f as { danger: SettingDanger }).danger.when);
+      if (f.key !== 'clipboard.persist')
+        expect(f.default).not.toBe((f as { danger: SettingDanger }).danger.when);
     }
   });
 });
