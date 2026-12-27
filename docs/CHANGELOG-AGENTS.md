@@ -757,3 +757,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   panel multi-select + pencil/curvature/shaper/scissors tools +
   Pathfinder/Path/Transform/Align menus. Smoke extended (areas, hole
   triangulation, join/average, shaper recognition).
+- 2026-12-27: Image slice 4 (retouch + filters, plan
+  `docs/plans/photoshop-editor.md` §8): `src/server/image-filters.ts`
+  (45 classic filters, retouch stroke engine, diffusion content-aware
+  fill, patch), smart-filter stack on `ImageLayer.smartFilters` applied
+  in `renderLayerWithStyles`, router `image.applyFilter` +
+  smart-filter CRUD/reorder + `retouchStroke`/`contentAwareFill`/`patch`
+  (auto-MCP), panel retouch tools + Retouch & Filters section. Slice 3
+  branch merged into the slice-4 worktree first (it was unmerged).
+  Verified `scripts/image-smoke.ts` (clone/dodge/sponge, blur bleed,
+  seeded noise, selection-confined filter, CAF inpaint, patch, smart
+  filter enable/disable, liquify).
