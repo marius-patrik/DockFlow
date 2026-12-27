@@ -4214,3 +4214,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   workspace trust, port forwarding, inline chat, simple dialog).
   Unit tests 5/5 vscode-settings-batch4, i18n-parity + settings
   defaults green. Parity 370 -> 376 checked / 275 open.
+- 2026-12-28: VS Code next20 commands batch 4 (§30, plan
+  `docs/plans/vscode-commands-batch4.md`, stacked on next19): seven
+  more §30 commands with real handlers — view.extensions (Settings
+  language-servers tab), files.openFolder (Explorer + repo/workspace
+  picker via dockflow:open-folder), tasks.runTask (package.json
+  scripts + .vscode/tasks.json parsed purely, dynamic palette
+  commands running in the terminal), configureSnippets
+  (.vscode/dockflow.code-snippets opened/created, Monaco snippet
+  completions scope-filtered), sync.configure (Settings sync state),
+  checkForUpdates (update.channel + server health + version),
+  showAllSymbols (server definition search, dynamic palette
+  commands, reveal-line). General mechanisms: palette open-with-query
+  and replaceable dynamic command groups. EN/CS/SK strings. The
+  seven debug commands stay open (no debug-adapter surface). Unit
+  tests 6/6 vscode-commands-batch4, command-aliases + i18n-parity
+  green. Parity 376 -> 383 checked / 268 open.

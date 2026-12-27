@@ -696,10 +696,10 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.view.search`
 - [x] Command `workbench.view.scm`
 - [ ] Command `workbench.view.debug`
-- [ ] Command `workbench.view.extensions`
+- [x] Command `workbench.view.extensions` — 2026-12-28 commands batch 4 (docs/plans/vscode-commands-batch4.md): Settings → Language servers (install/manage language tooling, Dockflow's extension surface); no VS Code extension host
 - [x] Command `workbench.action.files.newUntitledFile` (opens Code panel untitled buffer)
 - [x] Command `workbench.action.files.openFile`
-- [ ] Command `workbench.action.files.openFolder`
+- [x] Command `workbench.action.files.openFolder` — 2026-12-28 commands batch 4: opens Explorer + the workspace/repo picker (workspace folders, clones, GitHub repos); switching sets the active workspace context
 - [x] Command `workbench.action.files.save`
 - [x] Command `workbench.action.files.saveAs`
 - [x] Command `workbench.action.files.saveAll`
@@ -725,7 +725,7 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `editor.action.deleteLines`
 - [x] Command `workbench.action.terminal.toggleTerminal`
 - [x] Command `workbench.action.terminal.new` (opens terminal panel in editor area; one terminal panel)
-- [ ] Command `workbench.action.tasks.runTask`
+- [x] Command `workbench.action.tasks.runTask` — 2026-12-28 commands batch 4: package.json scripts + .vscode/tasks.json as dynamic palette commands, run in the terminal panel; mod+shift+b in VS Code profile (VS Code's build-task binding; runTask is unbound there)
 - [ ] Command `workbench.action.debug.start`
 - [ ] Command `workbench.action.debug.stop`
 - [ ] Command `workbench.action.debug.continue`
@@ -738,12 +738,12 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.action.openKeybindingsJson`
 - [x] Command `workbench.action.selectTheme` (Settings → Profiles picker)
 - [x] Command `workbench.action.selectIconTheme`
-- [ ] Command `workbench.action.configureSnippets`
+- [x] Command `workbench.action.configureSnippets` — 2026-12-28 commands batch 4: opens/creates `.vscode/dockflow.code-snippets` (VS Code format); snippets expand as Monaco completions, scope-filtered
 - [x] Command `workbench.action.openWalkthrough`
 - [x] Command `workbench.action.manageProfiles`
 - [x] Command `workbench.profiles.switchProfile`
-- [ ] Command `workbench.action.sync.configure`
-- [ ] Command `workbench.action.checkForUpdates`
+- [x] Command `workbench.action.sync.configure` — 2026-12-28 commands batch 4: Settings form where account sync state is shown (per-account/profile sync when signed in, browser-local when signed out)
+- [x] Command `workbench.action.checkForUpdates` — 2026-12-28 commands batch 4: honours update.channel (none = off), checks server health and reports running version/channel; self-hosted, no self-updater
 - [x] Command `workbench.action.about`
 - [x] Command `workbench.action.customizeLayout`
 - [x] Command `workbench.action.toggleActivityBarVisibility`
@@ -766,7 +766,7 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `editor.action.marker.prev`
 - [x] Command `workbench.action.gotoLine` (Monaco goto-line quick access)
 - [x] Command `workbench.action.gotoSymbol` (Monaco quick outline)
-- [ ] Command `workbench.action.showAllSymbols`
+- [x] Command `workbench.action.showAllSymbols` — 2026-12-28 commands batch 4: server definition search across the workspace as dynamic palette commands; picking one opens the file at the line
 - [x] Command `workbench.action.findInFiles` (Search view)
 - [x] Command `workbench.action.replaceInFiles` (Search view replace row, focused)
 - [x] Command `workbench.action.openRecent` (palette, frecency-ordered)
