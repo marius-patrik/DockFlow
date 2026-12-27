@@ -108,7 +108,6 @@ export function normalizeDrawingOptions(raw: unknown): DrawingOptions {
   };
 }
 
-
 /** RDP for a closed ring: split at the farthest point so chains simplify. */
 function simplifyClosedRing(points: Vec[], tolerance: number): Vec[] {
   if (points.length < 4) return points;
@@ -157,8 +156,13 @@ export function findOpenEndpoint(
   point: Vec,
   tolerance: number,
 ): { nodeId: string; subpathIndex: number; atStart: boolean; point: Vec } | null {
-  let best: { nodeId: string; subpathIndex: number; atStart: boolean; point: Vec; d: number } | null =
-    null;
+  let best: {
+    nodeId: string;
+    subpathIndex: number;
+    atStart: boolean;
+    point: Vec;
+    d: number;
+  } | null = null;
   for (const node of doc.nodes) {
     if (node.kind !== 'path' || !node.visible || node.locked) continue;
     node.subpaths.forEach((sp, subpathIndex) => {
@@ -175,7 +179,12 @@ export function findOpenEndpoint(
     });
   }
   return best
-    ? { nodeId: best.nodeId, subpathIndex: best.subpathIndex, atStart: best.atStart, point: best.point }
+    ? {
+        nodeId: best.nodeId,
+        subpathIndex: best.subpathIndex,
+        atStart: best.atStart,
+        point: best.point,
+      }
     : null;
 }
 /**
@@ -317,11 +326,7 @@ const asPath = (node: VectorNode): Extract<VectorNode, { kind: 'path' }> | null 
         }
       : null;
 /** Add Anchor Point: insert on the nearest segment, curve preserved. */
-export function addAnchorAtPoint(
-  node: VectorNode,
-  point: Vec,
-  tolerance = 12,
-): VectorNode | null {
+export function addAnchorAtPoint(node: VectorNode, point: Vec, tolerance = 12): VectorNode | null {
   const path = asPath(node);
   if (!path) return null;
   const hit = nearestSegment(path.subpaths, point, tolerance);
@@ -479,8 +484,7 @@ export function pencilSubpath(
   closeTolerance = 12,
 ): { subpath: Subpath; closed: boolean } {
   const opts = normalizeDrawingOptions({ ...defaultDrawingOptions(), ...options });
-  const closed =
-    points.length > 3 && dist(points[0], points[points.length - 1]) <= closeTolerance;
+  const closed = points.length > 3 && dist(points[0], points[points.length - 1]) <= closeTolerance;
   const raw = closed ? points.slice(0, -1) : points;
   const tolerance = Math.max(0.05, ((100 - opts.fidelity) / 100) * 8);
   let pts = simplifyPolyline(raw, tolerance);
@@ -599,11 +603,7 @@ function eraseRuns(sp: Subpath, stroke: Vec[], radius: number): Subpath[] {
     .map((run) => ({ closed: false, anchors: fitAnchors(run, false) }));
 }
 /** Path Eraser: drag to erase path sections under the brush. */
-export function erasePathSections(
-  node: VectorNode,
-  stroke: Vec[],
-  radius: number,
-): VectorNode[] {
+export function erasePathSections(node: VectorNode, stroke: Vec[], radius: number): VectorNode[] {
   const path = asPath(node);
   if (!path) return [node];
   const subpaths = path.subpaths.flatMap((sp) => eraseRuns(sp, stroke, radius));
@@ -641,9 +641,7 @@ export function joinWithBrush(
     if (node.kind !== 'path') return { document: doc, joinedIds: [] };
     const closedNode: VectorNode = {
       ...node,
-      subpaths: node.subpaths.map((sp) =>
-        sp.closed ? sp : { closed: true, anchors: sp.anchors },
-      ),
+      subpaths: node.subpaths.map((sp) => (sp.closed ? sp : { closed: true, anchors: sp.anchors })),
     };
     return {
       document: {
@@ -696,11 +694,7 @@ function splitPolygon(polygon: Vec[], cut: Vec[]): Vec[][] | null {
   hits.sort((x, y) => x.cutIndex + x.u - (y.cutIndex + y.u));
   const first = hits[0];
   const last = hits[hits.length - 1];
-  const cutMiddle = [
-    first.point,
-    ...cut.slice(first.cutIndex + 1, last.cutIndex + 1),
-    last.point,
-  ];
+  const cutMiddle = [first.point, ...cut.slice(first.cutIndex + 1, last.cutIndex + 1), last.point];
   const walk = (from: typeof first, to: typeof last): Vec[] => {
     const out = [from.point];
     let i = (from.edge + 1) % polygon.length;
@@ -721,11 +715,7 @@ function splitPolygon(polygon: Vec[], cut: Vec[]): Vec[][] | null {
  * the drag endpoints). Closed shapes split into two filled pieces;
  * open paths split at crossings.
  */
-export function knifeCut(
-  node: VectorNode,
-  cutPoints: Vec[],
-  straight = false,
-): VectorNode[] {
+export function knifeCut(node: VectorNode, cutPoints: Vec[], straight = false): VectorNode[] {
   const path = asPath(node);
   if (!path || cutPoints.length < 2) return [node];
   const cut = straight
@@ -756,8 +746,7 @@ export function knifeCut(
       const split = splitPolygon(polygon, cut);
       if (split) {
         changed = true;
-        for (const side of split)
-          pieces.push([{ closed: true, anchors: fitAnchors(side, true) }]);
+        for (const side of split) pieces.push([{ closed: true, anchors: fitAnchors(side, true) }]);
         continue;
       }
       pieces.push([sp]);
@@ -780,9 +769,7 @@ export function knifeCut(
         current.push(flat[i + 1]);
       }
       runs.push(current);
-      for (const run of runs.filter(
-        (r) => r.length >= 2 && dist(r[0], r[r.length - 1]) > 0.01,
-      ))
+      for (const run of runs.filter((r) => r.length >= 2 && dist(r[0], r[r.length - 1]) > 0.01))
         pieces.push([{ closed: false, anchors: fitAnchors(simplifyPolyline(run, 0.5), false) }]);
     }
   }
@@ -858,7 +845,8 @@ export function mergeBlob(
   doc: VectorDocument,
   blob: VectorNode,
 ): { document: VectorDocument; mergedInto: string | null } {
-  if (blob.kind !== 'path') return { document: { ...doc, nodes: [...doc.nodes, blob] }, mergedInto: null };
+  if (blob.kind !== 'path')
+    return { document: { ...doc, nodes: [...doc.nodes, blob] }, mergedInto: null };
   const blobBounds = nodeBounds(blob);
   const target = [...doc.nodes].reverse().find((n) => {
     if (n.kind !== 'path' || n.locked || !n.visible) return false;
@@ -910,7 +898,10 @@ export function eraserStroke(
       locked: false,
     });
     const overlaps =
-      hb.x < b.x + b.width && hb.x + hb.width > b.x && hb.y < b.y + b.height && hb.y + hb.height > b.y;
+      hb.x < b.x + b.width &&
+      hb.x + hb.width > b.x &&
+      hb.y < b.y + b.height &&
+      hb.y + hb.height > b.y;
     if (!overlaps) {
       nodes.push(node);
       continue;
@@ -1043,11 +1034,7 @@ export interface SmartGuide {
   label: string;
 }
 /** Smart Guides while drawing: alignment/anchor/intersection hints. */
-export function smartGuides(
-  doc: VectorDocument,
-  point: Vec,
-  tolerance = 6,
-): SmartGuide[] {
+export function smartGuides(doc: VectorDocument, point: Vec, tolerance = 6): SmartGuide[] {
   const guides: SmartGuide[] = [];
   for (const node of doc.nodes) {
     if (!node.visible) continue;
@@ -1067,7 +1054,12 @@ export function smartGuides(
         guides.push({ orientation: 'vertical', position: x, kind, label: `${node.name} ${kind}` });
     for (const [y, kind] of ys)
       if (Math.abs(y - point.y) <= tolerance)
-        guides.push({ orientation: 'horizontal', position: y, kind, label: `${node.name} ${kind}` });
+        guides.push({
+          orientation: 'horizontal',
+          position: y,
+          kind,
+          label: `${node.name} ${kind}`,
+        });
     for (const sp of nodeSubpaths(node))
       for (const a of sp.anchors)
         if (dist(point, a.point) <= tolerance)

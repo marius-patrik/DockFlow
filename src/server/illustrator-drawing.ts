@@ -6,12 +6,13 @@ import {
   continuePenPath,
   convertAnchorAtPoint,
   curvatureSubpath,
+  type DrawingMode,
   defaultDrawingOptions,
   deleteAnchorAtPoint,
   editCurvaturePath,
   editPathWithPencil,
-  eraserStroke,
   erasePathSections,
+  eraserStroke,
   findOpenEndpoint,
   insertWithDrawingMode,
   joinWithBrush,
@@ -22,7 +23,6 @@ import {
   smartGuides,
   smoothSubpaths,
   snapDrawingPoint,
-  type DrawingMode,
 } from '../lib/illustrator/drawing';
 import {
   defaultAppearance,
@@ -85,9 +85,7 @@ const samplesInput = z
 function appearanceFor(doc: VectorDocument, fromNodeId: string | undefined, filled: boolean) {
   const source = fromNodeId ? doc.nodes.find((n) => n.id === fromNodeId) : undefined;
   if (source) return structuredClone(source.appearance);
-  return filled
-    ? defaultAppearance()
-    : { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 };
+  return filled ? defaultAppearance() : { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 };
 }
 function insert(
   doc: VectorDocument,
@@ -235,7 +233,9 @@ export const illustratorDrawingProcedures = {
         kind: 'path',
         id: newId(),
         name: 'Curvature path',
-        subpaths: [curvatureSubpath(input.points, input.cornerIndices ?? [], input.closed ?? false)],
+        subpaths: [
+          curvatureSubpath(input.points, input.cornerIndices ?? [], input.closed ?? false),
+        ],
         appearance: appearanceFor(doc, input.appearanceFromNodeId, false),
         visible: true,
         locked: false,
@@ -271,11 +271,7 @@ export const illustratorDrawingProcedures = {
         id: newId(),
         name: 'Pencil path',
         subpaths: [subpath],
-        appearance: appearanceFor(
-          doc,
-          input.appearanceFromNodeId,
-          closed || options.pencilFillNew,
-        ),
+        appearance: appearanceFor(doc, input.appearanceFromNodeId, closed || options.pencilFillNew),
         visible: true,
         locked: false,
       };

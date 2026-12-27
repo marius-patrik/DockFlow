@@ -12,8 +12,8 @@ import {
   deleteAnchorAtPoint,
   editCurvaturePath,
   editPathWithPencil,
-  eraserStroke,
   erasePathSections,
+  eraserStroke,
   findOpenEndpoint,
   insertWithDrawingMode,
   joinWithBrush,
@@ -149,16 +149,22 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
       kind: 'path',
       id: 'cv',
       name: 'cv',
-      subpaths: [curvatureSubpath([
-        { x: 0, y: 0 },
-        { x: 50, y: -30 },
-        { x: 100, y: 0 },
-      ])],
+      subpaths: [
+        curvatureSubpath([
+          { x: 0, y: 0 },
+          { x: 50, y: -30 },
+          { x: 100, y: 0 },
+        ]),
+      ],
       appearance: defaultAppearance(),
       visible: true,
       locked: false,
     };
-    const moved = editCurvaturePath(node, 0, { action: 'move', anchorIndex: 1, to: { x: 50, y: 30 } });
+    const moved = editCurvaturePath(node, 0, {
+      action: 'move',
+      anchorIndex: 1,
+      to: { x: 50, y: 30 },
+    });
     expect(moved?.kind === 'path' && moved.subpaths[0].anchors[1].point.y).toBe(30);
     const added = moved && editCurvaturePath(moved, 0, { action: 'add', point: { x: 75, y: 10 } });
     expect(added?.kind === 'path' && added.subpaths[0].anchors.length).toBe(4);
@@ -287,7 +293,16 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
       true,
     );
     expect(split.length).toBe(2);
-    expect(knifeCut(rect, [{ x: 200, y: 0 }, { x: 200, y: 100 }], true).length).toBe(1);
+    expect(
+      knifeCut(
+        rect,
+        [
+          { x: 200, y: 0 },
+          { x: 200, y: 100 },
+        ],
+        true,
+      ).length,
+    ).toBe(1);
   });
 
   test('blob outline nib maths, merge overlapping, eraser hole', () => {
@@ -311,7 +326,15 @@ describe('illustrator drawing (slice 14, parity §3)', () => {
       kind: 'path',
       id: 'blob',
       name: 'Blob',
-      subpaths: [blobOutline([{ x: 50, y: 50 }, { x: 90, y: 50 }], { brushSize: 30 })],
+      subpaths: [
+        blobOutline(
+          [
+            { x: 50, y: 50 },
+            { x: 90, y: 50 },
+          ],
+          { brushSize: 30 },
+        ),
+      ],
       appearance: defaultAppearance(),
       visible: true,
       locked: false,
