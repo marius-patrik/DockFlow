@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
+import { SlideFileSection } from '@/components/slide/SlideFileSection';
 import { SLIDE_LAYOUTS, SLIDE_SIZES, SLIDE_THEMES } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
 import { type AlignMode, type ArrangeMode, countSlideTextMatches } from '@/lib/slide-operations';
@@ -92,6 +93,10 @@ export interface SlideInspectorProps {
   onArrange: (mode: ArrangeMode) => void;
   onAlign: (mode: AlignMode) => void;
   onReplaceAll: (query: string, replacement: string) => void;
+  deckId: number | null;
+  onReplaceDeck: (deck: SlideDeck) => void;
+  onOpenPresentation: (id: number) => void;
+  onSavedCopy: (id: number, updatedAt: string) => void;
 }
 
 export function SlideInspector(props: SlideInspectorProps) {
@@ -110,6 +115,14 @@ export function SlideInspector(props: SlideInspectorProps) {
       defaultWidth={240}
       className="flex flex-col gap-4 overflow-y-auto border-l p-3 text-sm"
     >
+      <SlideFileSection
+        deck={deck}
+        deckId={props.deckId}
+        onDeck={props.onDeck}
+        onReplaceDeck={props.onReplaceDeck}
+        onOpen={props.onOpenPresentation}
+        onSavedCopy={props.onSavedCopy}
+      />
       <section className="flex flex-col gap-2">
         <h3 className="font-medium">Find &amp; replace</h3>
         <input

@@ -34,6 +34,7 @@ import { SlideShapeView } from '@/components/slide/SlideShapeView';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { shouldOfferRecovery } from '@/lib/slide-file';
 import {
   applyLayoutToSlide,
   applyThemeToDeck,
@@ -70,6 +71,7 @@ import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 
 const LOCAL_KEY = 'dockflow-slide-deck';
+const RECOVERY_KEY = 'dockflow-slide-recovery';
 const TRANSITION_CSS: Record<string, string> = {
   fade: 'slide-fade',
   push: 'slide-push',
@@ -101,6 +103,7 @@ export function SlidePanel() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
+  const [recovery, setRecovery] = useState<SlideDeck | null>(null);
   const [presenting, setPresenting] = useState(false);
   const [presentStep, setPresentStep] = useState(0);
   const [blankScreen, setBlankScreen] = useState<'black' | 'white' | null>(null);
@@ -142,7 +145,21 @@ export function SlidePanel() {
     return () => observer.disconnect();
   }, [presenting, sorter]);
 
+  // AutoRecover: snapshot unsaved work every 30s; offered on open when newer.
+  useEffect(() => {
+    const timer = setInterval(() => {
+      if (dirty) {
+        localStorage.setItem(
+          RECOVERY_KEY,
+          JSON.stringify({ deckId, savedAt: Date.now(), deck: deckRef.current }),
+        );
+      }
+    }, 30_000);
+    return () => clearInterval(timer);
+  }, [dirty, deckId]);
+
   const mutate = useCallback((next: SlideDeck, recordHistory = true) => {
+    if (recordHistory && deckRef.current.final && next.final) return;
     if (recordHistory) {
       historyRef.current.past.push(deckRef.current);
       if (historyRef.current.past.length > 100) historyRef.current.past.shift();
@@ -444,6 +461,24 @@ export function SlidePanel() {
     setBaseUpdatedAt(row.updatedAt);
     setSlideIndex(0);
     setDirty(false);
+    try {
+      const raw = localStorage.getItem(RECOVERY_KEY);
+      const snapshot = raw ? JSON.parse(raw) : null;
+      if (
+        snapshot?.deckId === row.id &&
+        shouldOfferRecovery(
+          { ...snapshot, deck: slideDeckSchema.parse(snapshot.deck) },
+          slideDeckSchema.parse(row.deck),
+          row.updatedAt,
+        )
+      ) {
+        setRecovery(slideDeckSchema.parse(snapshot.deck));
+      } else {
+        setRecovery(null);
+      }
+    } catch {
+      setRecovery(null);
+    }
   };
   useOmnibarContribution('slide', {
     placeholder: t('slide.search', { defaultValue: 'Search presentations…' }),
@@ -974,6 +1009,7 @@ export function SlidePanel() {
         <input
           className="w-full rounded-md border bg-transparent px-2 py-1 text-sm"
           value={deck.title}
+          disabled={deck.final}
           onChange={(e) => mutate({ ...deck, title: e.target.value }, false)}
           aria-label="Presentation title"
         />
@@ -1036,6 +1072,37 @@ export function SlidePanel() {
         </label>
       </aside>
       <main className="flex min-w-0 flex-1 flex-col gap-2 overflow-auto bg-muted/40 p-6">
+        {recovery && (
+          <div className="flex items-center gap-2 rounded-md border bg-background px-3 py-2 text-sm">
+            <span className="flex-1">AutoRecover found a newer unsaved version.</span>
+            <button
+              type="button"
+              className="rounded border px-2 py-1"
+              onClick={() => {
+                mutate(recovery, false);
+                setRecovery(null);
+                setDirty(true);
+              }}
+            >
+              Restore
+            </button>
+            <button
+              type="button"
+              className="rounded border px-2 py-1"
+              onClick={() => {
+                localStorage.removeItem(RECOVERY_KEY);
+                setRecovery(null);
+              }}
+            >
+              Discard
+            </button>
+          </div>
+        )}
+        {deck.final && (
+          <div className="rounded-md border bg-background px-3 py-2 text-sm">
+            Marked as final — this presentation is read-only.
+          </div>
+        )}
         {sorter ? (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3">
             {deck.slides.map(thumbnail)}
@@ -1112,6 +1179,14 @@ export function SlidePanel() {
             }));
         }}
         onReplaceAll={(query, replacement) => mutate(replaceSlideText(deck, query, replacement))}
+        deckId={deckId}
+        onReplaceDeck={(next) => mutate(next)}
+        onOpenPresentation={(id) => void openDeck(id)}
+        onSavedCopy={(id, updatedAt) => {
+          setDeckId(id);
+          setBaseUpdatedAt(updatedAt);
+          setDirty(false);
+        }}
       />
     </div>
   );

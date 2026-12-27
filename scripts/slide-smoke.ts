@@ -19,6 +19,8 @@ import {
   visibleSlideIndexes,
 } from '../src/lib/slide-operations';
 import { createDeckFromTemplate, searchSlideTemplates } from '../src/lib/slide-templates';
+import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
+import { exportDeckToPdf } from '../src/server/slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../src/server/slide-pptx';
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -248,6 +250,33 @@ assert(
 );
 const stats = slideStatistics(pitch);
 assert(stats.slides === 6 && stats.words > 10 && stats.shapes > 6, 'statistics');
+
+// --- Slice 4: properties / info / inspector / PDF --------------------------
+const propsDeck = {
+  ...pitch,
+  properties: {
+    author: 'Ada Lovelace',
+    subject: 'Engines',
+    keywords: 'math;engines',
+    comments: 'Draft for review',
+    category: 'Talk',
+    status: 'Final draft',
+    company: 'Analytical Engines Ltd',
+  },
+};
+const propsBytes = await exportDeckToPptx(propsDeck);
+const propsBack = await importPptxToDeck(propsBytes, 'props.pptx');
+assert(propsBack.properties.author === 'Ada Lovelace', 'pptx author round-trip');
+assert(propsBack.properties.subject === 'Engines', 'pptx subject round-trip');
+assert(propsBack.properties.keywords === 'math;engines', 'pptx keywords round-trip');
+assert(propsBack.properties.comments === 'Draft for review', 'pptx comments round-trip');
+assert(propsBack.properties.category === 'Talk', 'pptx category round-trip');
+assert(propsBack.properties.status === 'Final draft', 'pptx status round-trip');
+assert(propsBack.properties.company === 'Analytical Engines Ltd', 'pptx company round-trip');
+assert(slideDeckInfo(propsDeck).slideCount === 6, 'deck info');
+assert(inspectSlideDeck(propsDeck).some((f) => f.kind === 'property' && f.count === 7), 'inspector properties');
+const pdfBytes = await exportDeckToPdf(propsDeck);
+assert(pdfBytes.subarray(0, 4).toString() === '%PDF' && pdfBytes.length > 1000, 'pdf export');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,
