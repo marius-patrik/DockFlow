@@ -596,6 +596,32 @@ export const slidePropertiesSchema = z.object({
 });
 export type SlideProperties = z.infer<typeof slidePropertiesSchema>;
 
+/** Set Up Slide Show (slice 18, §8). */
+export const slideShowSettingsSchema = z.object({
+  type: z.enum(['speaker', 'individual', 'kiosk']).default('speaker'),
+  loop: z.boolean().default(false),
+  withoutNarration: z.boolean().default(false),
+  withoutAnimation: z.boolean().default(false),
+  disableHardwareAcceleration: z.boolean().default(false),
+  slidesMode: z.enum(['all', 'range', 'custom']).default('all'),
+  rangeFrom: z.number().int().min(1).max(500).default(1),
+  rangeTo: z.number().int().min(1).max(500).default(500),
+  customShowName: z.string().max(100).default(''),
+  advanceMode: z.enum(['manual', 'timings']).default('timings'),
+  presenterView: z.boolean().default(false),
+  showOnDisplay: z.string().max(100).default('primary'),
+  resolution: z.string().max(32).default('auto'),
+  playNarrations: z.boolean().default(true),
+  useTimings: z.boolean().default(true),
+  showMediaControls: z.boolean().default(true),
+  captions: z.boolean().default(false),
+  captionLanguage: z.string().max(35).default('en'),
+  spokenLanguage: z.string().max(35).default('en'),
+  captionPosition: z.enum(['bottom', 'top', 'below']).default('bottom'),
+  captionFontSize: z.enum(['small', 'medium', 'large']).default('medium'),
+});
+export type SlideShowSettings = z.infer<typeof slideShowSettingsSchema>;
+
 export const slideDeckSchema = z.object({
   title: z.string().max(300).default('Untitled presentation'),
   properties: slidePropertiesSchema.prefault({}),
@@ -627,6 +653,8 @@ export const slideDeckSchema = z.object({
   /** Transitions (slice 16, §6): replay on apply; heavy kinds → fade. */
   transitionAutoPreview: z.boolean().default(true),
   transitionReducedMotion: z.boolean().default(false),
+  /** Slide Show setup (slice 18, §8). */
+  showSettings: slideShowSettingsSchema.prefault({}),
   slides: z.array(slideSchema).min(1).max(500),
 });
 export type SlideDeck = z.infer<typeof slideDeckSchema>;
