@@ -270,10 +270,11 @@ Clipboard/Paste Special/Fill/Series/AutoSum slice 9,
 Cells structural operations + reference rewriting slice 10,
 Home Font/Alignment/Number formatting + merge slice 11,
 Home Styles cell/table styles slice 12,
-Insert Tables bound objects + structured references slice 13), xlsx/CSV/TSV
+Insert Tables bound objects + structured references slice 13,
+Data Outline groups/subtotals + SUBTOTAL hidden-row semantics slice 14), xlsx/CSV/TSV
 round-trip, templates, Postgres persistence,
 `sheet.*` auto-MCP. 854-item checklist in `docs/parity/sheet.md`
-(126 checked / 728 open). Contract `docs/plans/sheet-app.md`.
+(134 checked / 720 open). Contract `docs/plans/sheet-app.md`.
 
 ### 5.13 Slide (PowerPoint parity) — slices 1-2
 Custom canvas editor panel (`slide`): slide list + sorter, drag/resize

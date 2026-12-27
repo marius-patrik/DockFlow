@@ -5080,3 +5080,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   preserved across Univer snapshots, xlsx table round-trip via
   ExcelJS addTable/getTables. 7 parity boxes flipped
   (126 checked / 728 open).
+- 2026-12-27: Sheet slice 14 Data > Outline & Subtotal
+  (docs/plans/sheet-outline.md): worksheet outline model
+  (summaryBelow/Right, showSymbols, row/column levels 1-7,
+  collapsed summaries, row page breaks), pure engine
+  src/lib/sheet-outline.ts (group/ungroup, collapse/expand,
+  show-to-level 1-8, settings, auto outline from summary formulas,
+  subtotal insertion with SUBTOTAL(10x) + grand total + outline
+  levels + page breaks + summary below/above + replace, remove
+  subtotals), sheet-calc SUBTOTAL/AGGREGATE hidden/filtered/nested
+  semantics, 10 sheet.* procedures auto-MCP, Outline sidebar
+  section EN/CS/SK, outline preserved across Univer snapshots,
+  xlsx outlineLevel/outlineProperties/rowBreaks round-trip.
+  8 parity boxes flipped (134 checked / 720 open).

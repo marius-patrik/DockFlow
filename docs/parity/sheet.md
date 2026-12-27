@@ -608,7 +608,7 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [x] Advanced Filter (list range, criteria range, copy to location, unique records only) (slice 8: sheet.advancedFilter, OR rows/AND columns, operators, wildcards)
 - [x] Clear filter (all / per column), Reapply filter (slice 8: sheet.clearFilter + reapply on criteria change)
 - [x] Filter state persistence in file, hidden rows from filtering (slice 8: autoFilter on worksheet model, rowData.hd; xlsx autoFilter round-trip open)
-- [ ] SUBTOTAL/AGGREGATE ignore filtered rows correctly
+- [x] SUBTOTAL/AGGREGATE ignore filtered rows correctly (slice 14: calc ignores filter-hidden rows for SUBTOTAL, 10x codes also manually hidden, nested SUBTOTAL/AGGREGATE cells ignored, AGGREGATE options table)
 - [ ] Sort warning: expand selection vs continue with current selection; sort with merged cells handling
 
 ### Data Tools
@@ -637,13 +637,13 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Outline
 
-- [ ] Group rows/columns (outline levels, +/- buttons, level buttons 1-8)
-- [ ] Ungroup
-- [ ] Auto Outline (from formulas/summary rows)
-- [ ] Subtotal dialog (at each change in, use function, add subtotal to, replace, page break between groups, summary below data)
-- [ ] Remove subtotals
-- [ ] Show/hide detail, outline symbols toggle
-- [ ] Outline settings (summary rows below/right)
+- [x] Group rows/columns (outline levels, +/- buttons, level buttons 1-8) (slice 14: levels 1-7 rows+columns, sidebar group list with collapse/expand + level buttons; grid-gutter +/- rendering open — Univer surface)
+- [x] Ungroup (slice 14: sheet.ungroupRange lowers levels, stale collapse state pruned)
+- [x] Auto Outline (from formulas/summary rows) (slice 14: sheet.autoOutline groups blocks aggregated by SUM/AVERAGE/SUBTOTAL/… summary formulas, nested summaries nest)
+- [x] Subtotal dialog (at each change in, use function, add subtotal to, replace, page break between groups, summary below data) (slice 14: sheet.applySubtotals, SUBTOTAL(10x) rows + grand total, detail level 2 / subtotal level 1 outline, replace, row page breaks, summary below/above)
+- [x] Remove subtotals (slice 14: sheet.removeSubtotals recognises SUBTOTAL+Total rows incl. xlsx round-tripped, removes outline/breaks)
+- [x] Show/hide detail, outline symbols toggle (slice 14: collapse/expand per group + show-to-level, showSymbols setting stored/reported; gutter symbol rendering open)
+- [x] Outline settings (summary rows below/right) (slice 14: summaryBelow/summaryRight/showSymbols settings, xlsx outlineProperties + outlineLevel + rowBreaks round-trip)
 
 ## Review
 
