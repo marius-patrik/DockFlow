@@ -1638,3 +1638,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+- 2026-12-27: Code-quality DiagramVisualEditor split (1170 → 926):
+  context-actions/toolbar-focus/Edit-View-status contributions extracted
+  verbatim to `components/diagram/use-diagram-contributions.ts`;
+  `absolutePosition`/`isTypingTarget` one function per file
+  (absolute-position unit tests 3/3); missing type/marker/dash imports
+  restored. Behaviour identical.

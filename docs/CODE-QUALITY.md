@@ -86,6 +86,14 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   Behaviour identical (mechanical extraction; Biome clean on touched
   files apart from pre-existing complexity/function-length warnings).
 
+- [x] `src/panels/DiagramVisualEditor.tsx` contributions extraction
+  (1170 → 926): target-aware context actions, toolbar-focus target and
+  Edit/View/status contributions moved verbatim to
+  `components/diagram/use-diagram-contributions.ts`; `absolutePosition`
+  and `isTypingTarget` one function per file (unit-tested); missing
+  `NodeData`/`EdgeData`/`EditorContextValue`/`marker`/`dashArray`
+  imports restored. Behaviour identical (mechanical extraction).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -93,7 +101,7 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
 | `src/lib/layout.ts` | 1430 | 54 | Phase 2 started: panel registry extracted to `layout/panel-registry.ts` (407). Next: `open-panel.ts`, `float-group.ts`, `secondary-panel.ts`, … one function per file. |
 | `src/panels/DiagramVisualEditor.tsx` | 2089 | 1 | Extract node/edge components, palette, inspector. |
 | `src/panels/DatabasePanel.tsx` | 2410 | 1 | Extract grid/toolbar/dialogs into `components/database/*`, hooks into `hooks/*`. |
-| `src/panels/DiagramVisualEditor.tsx` | 1170 | 1 | Node/edge/palette/inspector extracted to `components/diagram/*` (2026-12-27, was 2228). Next: extract context-actions/toolbar hooks from the inner component. |
+| `src/panels/DiagramVisualEditor.tsx` | 926 | 1 | Node/edge/palette/inspector + contributions hook extracted to `components/diagram/*` (2026-12-27, was 2228). Next: extract history/clipboard/grouping hooks from the inner component. |
 | `src/panels/PdfPanel.tsx` | 1863 | 3 | Merge into Document panel components; extract annotation layer. |
 | `src/panels/DocumentPanel.tsx` | 1739 | 2 | Extract modes (wysiwyg/source/pdf) into `components/document/*`. |
 | `src/lib/theme.ts` | 778 | 10 | Registry exception for variables; split apply/parse/presets functions out. |
@@ -119,7 +127,7 @@ consider raising to error.
 2. Server splits (`db-drivers.ts`, `browser.ts` done; next `github.ts`,
    `image-core.ts`, `music.ts`) — server-processing rule makes these grow.
 3. Panel component extraction, one panel per change, verified headlessly
-   (Database, Diagram, Browser, Flow, Chat, Keychain done; next untouched: Slide).
+   (Database, Browser, Flow, Chat, Keychain, Diagram contributions done; Slide split on `agent/code-quality-next`; next: Diagram history/clipboard hooks).
 4. `layout.ts` last (most importers, actively changing).
 5. Raise Biome warn rules to error per rule as counts reach zero;
    add a verify check that no `utils/helpers/misc` file reappears.
