@@ -6,9 +6,11 @@
  * its strings; the toolbar `?` affordance and the Help centre section
  * pick it up with no component changes.
  */
+import type { PanelId } from '@/lib/layout/panel-registry';
+
 export interface ContextualHelpTopic {
   /** Panel id that owns the surface (exact match, never a prefix). */
-  panelId: string;
+  panelId: PanelId;
   /** Number of `pointN` strings the topic carries in i18n. */
   pointCount: number;
 }

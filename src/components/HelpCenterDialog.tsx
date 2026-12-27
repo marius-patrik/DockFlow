@@ -12,27 +12,32 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { APP_VERSION } from '@/lib/help/app-version';
+import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { buildDiagnosticsBundle } from '@/lib/help/diagnostics-bundle';
 import { WHATS_NEW } from '@/lib/help/whats-new';
 import { openPanel } from '@/lib/layout';
 import { useAppStore } from '@/store/app-store';
 
-export type HelpSection = 'tour' | 'setup' | 'whats-new' | 'about' | 'report';
+export type HelpSection = 'context' | 'tour' | 'setup' | 'whats-new' | 'about' | 'report';
 
-const SECTIONS: HelpSection[] = ['tour', 'setup', 'whats-new', 'about', 'report'];
+const SECTIONS: HelpSection[] = ['context', 'tour', 'setup', 'whats-new', 'about', 'report'];
 
 /**
- * Help centre (UX phase 4, §16): guided tour replay, setup checklist,
- * what's new, about/version and report-a-problem with a redacted
- * diagnostics bundle. Opened by the `help.*` commands and the menubar
- * Help menu at the requested section.
+ * Help centre (UX phases 4 + 10, §16): contextual explanation for the
+ * active complex surface, guided tour replay, setup checklist, what's
+ * new, about/version and report-a-problem with a redacted diagnostics
+ * bundle. Opened by the `help.*` commands, the menubar Help menu and
+ * the toolbar `?` affordance at the requested section.
  */
 export function HelpCenterDialog({
   section,
+  contextPanelId,
   onSectionChange,
   onOpenChange,
 }: {
   section: HelpSection;
+  /** Panel whose contextual topic the `context` section explains. */
+  contextPanelId?: string | null;
   onSectionChange: (section: HelpSection) => void;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -55,6 +60,7 @@ export function HelpCenterDialog({
     [activePanelId, i18n.language, note, openPanelCount],
   );
   const bundleText = JSON.stringify(bundle, null, 2);
+  const topic = contextualHelpTopic(contextPanelId ?? activePanelId);
 
   const tourSteps: { title: string; body: string; actionLabel: string; action: () => void }[] = [
     {
@@ -126,6 +132,48 @@ export function HelpCenterDialog({
           ))}
         </div>
         <div className="max-h-[60vh] overflow-y-auto">
+          {section === 'context' ? (
+            topic ? (
+              <div className="grid gap-3" data-contextual-help={topic.panelId}>
+                <div className="grid gap-1">
+                  <p className="text-base font-semibold">
+                    {t(`help.context.${topic.panelId}.title`)}
+                  </p>
+                  <p className="text-sm text-muted-foreground">
+                    {t(`help.context.${topic.panelId}.summary`)}
+                  </p>
+                </div>
+                <ul className="grid gap-2">
+                  {Array.from({ length: topic.pointCount }, (_, index) => `point${index + 1}`).map(
+                    (pointKey) => (
+                      <li
+                        key={pointKey}
+                        className="rounded-lg border border-border p-3 text-sm text-muted-foreground"
+                      >
+                        {t(`help.context.${topic.panelId}.${pointKey}`)}
+                      </li>
+                    ),
+                  )}
+                </ul>
+                <div className="flex justify-end">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      onOpenChange(false);
+                      openPanel(topic.panelId);
+                    }}
+                  >
+                    {t('help.contextOpen', {
+                      surface: t(`help.context.${topic.panelId}.title`),
+                    })}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t('help.contextEmpty')}</p>
+            )
+          ) : null}
           {section === 'tour' ? (
             <ol className="grid gap-3">
               {tourSteps.map((step, index) => (

@@ -1,5 +1,6 @@
-import { ChevronDown, Ellipsis } from 'lucide-react';
+import { ChevronDown, CircleHelp, Ellipsis } from 'lucide-react';
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
 import { ToolbarDropdownItems } from '@/components/toolbar-items';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
+import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { useSetting } from '@/lib/settings';
 import { isShellElementVisible } from '@/lib/shell-layout';
 import {
@@ -74,18 +76,23 @@ function ToolbarButton({ action, showLabel }: { action: ToolbarAction; showLabel
 
 export function GlobalToolbar({ region }: { region: 'titlebar' | 'statusbar' | 'sidebar' }) {
   const contributions = useActiveToolbarContributions();
-  return <ToolbarRow contributions={contributions} region={region} />;
+  const activePanelId = useAppStore((state) => state.activePanelId);
+  return <ToolbarRow contributions={contributions} region={region} helpPanelId={activePanelId} />;
 }
 
 function ToolbarRow({
   contributions,
   region,
   extraActions = [],
+  helpPanelId,
 }: {
   contributions: MergedContributions;
   region: 'titlebar' | 'statusbar' | 'sidebar' | 'panel';
   extraActions?: ToolbarAction[];
+  /** Panel the contextual-help `?` explains, when it has a topic. */
+  helpPanelId?: string | null;
 }) {
+  const { t } = useTranslation();
   const labels = useSetting<string>('general.toolbarLabels');
   const editMode = useAppStore((state) => state.shellEditMode);
   const showLabel = labels === 'icons-labels' && region !== 'sidebar';
@@ -117,7 +124,8 @@ function ToolbarRow({
     );
   }, [actions, showLabel, focus]);
 
-  if (actions.length === 0 && !focus) {
+  const helpTopic = contextualHelpTopic(helpPanelId);
+  if (actions.length === 0 && !focus && !helpTopic) {
     return editMode && region !== 'panel' ? (
       <span className="px-1.5 py-1 text-xs whitespace-nowrap text-muted-foreground">
         Global toolbar
@@ -127,7 +135,8 @@ function ToolbarRow({
 
   let visibleCount = actions.length;
   if (region !== 'sidebar' && widths.length === actions.length && Number.isFinite(available)) {
-    let used = focus ? 132 : 0; // target chip budget (max-w-32 + gap)
+    // Target chip budget (max-w-32 + gap) plus the always-visible `?`.
+    let used = (focus ? 132 : 0) + (helpTopic ? 32 : 0);
     visibleCount = 0;
     for (const width of widths) {
       const next = used + (visibleCount > 0 ? GAP_PX : 0) + width;
@@ -195,6 +204,26 @@ function ToolbarRow({
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}
+      {helpTopic ? (
+        <Tip content={t('help.contextButton')}>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-7 shrink-0"
+            aria-label={t('help.contextButton')}
+            data-contextual-help-button={helpTopic.panelId}
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent('dockflow:help', {
+                  detail: { section: 'context', panelId: helpTopic.panelId },
+                }),
+              )
+            }
+          >
+            <CircleHelp className="size-4" />
+          </Button>
+        </Tip>
+      ) : null}
       {/* Hidden measuring row: same buttons, off-flow, for overflow math. */}
       <div
         ref={measureRef}
@@ -246,7 +275,12 @@ export function PanelToolbar({ panelId }: { panelId: string }) {
       label,
       submenu: items,
     }));
-  if (menus.length === 0 && contributions.actions.length === 0 && !contributions.focus) {
+  if (
+    menus.length === 0 &&
+    contributions.actions.length === 0 &&
+    !contributions.focus &&
+    !contextualHelpTopic(panelId)
+  ) {
     return null;
   }
   return (
@@ -260,7 +294,12 @@ export function PanelToolbar({ panelId }: { panelId: string }) {
         borderColor: 'var(--panel-toolbar-border)',
       }}
     >
-      <ToolbarRow contributions={contributions} region="panel" extraActions={menus} />
+      <ToolbarRow
+        contributions={contributions}
+        region="panel"
+        extraActions={menus}
+        helpPanelId={panelId}
+      />
     </div>
   );
 }
