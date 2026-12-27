@@ -706,3 +706,4 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 
 Older entries: `docs/maintenance-log-archive.md`.
+- 2026-12-27 Video slice 2: ABR ladder, burn-in, deinterlace/adjustments, snapshot/storyboard.

@@ -133,7 +133,7 @@
 - [ ] Frame-by-frame step forward; step backward (server frame fetch)
 - [ ] Slow motion / fast playback rate 0.1x–31.25x, fine steps + presets
 - [ ] Rate change keeps pitch (time-stretch) toggle
-- [ ] Position slider scrub with time tooltip + thumbnail preview (§32)
+- [x] Position slider scrub with time tooltip + thumbnail preview (§32)
 - [ ] Scrub while paused shows frame at position
 - [ ] Time display: elapsed / remaining / total, click to toggle, ms option
 - [ ] Go to time dialog (hh:mm:ss, %, chapter)
@@ -145,7 +145,7 @@
 - [ ] Audio delay +/- (ms, hotkeys, per-file remembered)
 - [ ] Subtitle delay +/- (ms, hotkeys, per-file remembered)
 - [ ] Synchronisation dialog: audio/subtitle delay, subtitle speed/fps resync
-- [ ] Deinterlace toggle + mode (§16) from playback menu
+- [x] Deinterlace toggle + mode (§16) from playback menu
 - [ ] Video track enable/disable (audio-only mode)
 - [ ] Renderer/output selection status (browser surface, Tauri native §30)
 - [ ] Buffering indicator with buffered-range bar; stall recovery without restart
@@ -160,19 +160,19 @@
 - [ ] Keyframe-accurate vs frame-accurate seek (server GOP handling)
 - [ ] Seek in transcoded stream without full re-encode restart delay
 - [ ] Seek beyond buffered range restarts pipeline at target (fast)
-- [ ] Chapter markers on timeline, click to jump, chapter list menu
+- [x] Chapter markers on timeline, click to jump, chapter list menu
 - [ ] Bookmarks on timeline (§19)
 - [ ] Live stream: seek within DVR window, "live edge" indicator + jump-to-live
 - [ ] Timeshift/pause live stream with growing buffer
 - [ ] Precise seek input (type timestamp in omnibar/command)
-- [ ] Seek preview thumbnails (storyboard) generated server-side
-- [ ] Hover scrub preview without committing seek
+- [x] Seek preview thumbnails (storyboard) generated server-side
+- [x] Hover scrub preview without committing seek
 - [ ] Negative/overflow seek clamps gracefully
 
 ## 7. Subtitles & Captions
 
 - [ ] Embedded text subtitles: SRT-in-MKV, mov_text, WebVTT, ASS/SSA, MicroDVD
-- [ ] Embedded bitmap subtitles: PGS (Blu-ray), VobSub, DVB subtitles (burn-in path)
+- [x] Embedded bitmap subtitles: PGS (Blu-ray), VobSub, DVB subtitles (burn-in path)
 - [ ] External subtitle file load (SRT, ASS/SSA, VTT, SUB, SBV, TTML, MPL2)
 - [ ] Auto-load external subtitles matching filename/language patterns
 - [ ] Subtitle track switch/disable mid-playback, forced-subtitle rules
@@ -202,7 +202,7 @@
 - [ ] Zoom: 1:2, 1:1, 2:1, interactive zoom + pan (magnifier)
 - [ ] Fit modes: fit, fill, stretch, original size; window-size coupling setting
 - [ ] Rotate 90/180/270 + flip horizontal/vertical (transform filter)
-- [ ] Image adjustments: brightness, contrast, hue, saturation, gamma
+- [x] Image adjustments: brightness, contrast, hue, saturation, gamma
 - [ ] Sharpen, blur, film grain, sepia, invert, posterize filters
 - [ ] Colour threshold / chroma key (green screen) with tolerance
 - [ ] Motion blur, gradient, edge detection, emboss, water surface effects
@@ -217,7 +217,7 @@
 - [ ] Colour space conversion + ICC/display profile awareness (§30)
 - [ ] Effects persist per-file / globally per setting; reset all
 - [ ] Adjustments apply live without pipeline restart where possible
-- [ ] Snapshot honours current adjustments/crop/rotation (§18)
+- [x] Snapshot honours current adjustments/crop/rotation (§18)
 
 ## 9. Window, Fullscreen & Mini-Player
 

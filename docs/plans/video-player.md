@@ -1,6 +1,6 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 1 implemented** (2026-12-27, Patrik approved the
+Status: **slice 2 implemented** (ABR ladder 1080–240 + master playlist + quality menu, burn-in bitmap/text subtitles, deinterlace bwdif/yadif/w3fdif, eq/hue adjustments via server filter chain, audio-track switching, snapshot, storyboard seek preview, chapter markers/menu; smoke covers ladder/burn/ABR/snapshot/storyboard). Slice 1 (2026-12-27, Patrik approved the
 researched picks + explicitly approved proceeding past the install
 execution-risk flag). Parity target: `docs/parity/video.md` (474 items).
 Server-processing rule (ADR-0017): the server probes, remuxes,

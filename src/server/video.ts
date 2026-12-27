@@ -53,7 +53,80 @@ export interface VideoProbe {
   tags: Record<string, string>;
 }
 
-export type PipelineKind = 'direct' | 'remux' | 'audio-transcode' | 'transcode';
+export type PipelineKind = 'direct' | 'remux' | 'audio-transcode' | 'transcode' | 'burn-in';
+
+export interface VideoAdjustments {
+  brightness: number;
+  contrast: number;
+  saturation: number;
+  gamma: number;
+  hue: number;
+}
+export interface VideoOptions {
+  audioStream: number | null;
+  burnSubtitle: number | null;
+  deinterlace: 'off' | 'bwdif' | 'yadif' | 'w3fdif';
+  adjustments: VideoAdjustments;
+  maxHeight: number | null;
+}
+export const DEFAULT_VIDEO_OPTIONS: VideoOptions = {
+  audioStream: null,
+  burnSubtitle: null,
+  deinterlace: 'off',
+  adjustments: { brightness: 0, contrast: 1, saturation: 1, gamma: 1, hue: 0 },
+  maxHeight: null,
+};
+export interface Rendition {
+  id: string;
+  width: number;
+  height: number;
+  videoBitrate: number;
+  audioBitrate: number;
+}
+const LADDER: Array<{ height: number; videoBitrate: number; audioBitrate: number }> = [
+  { height: 1080, videoBitrate: 8_000_000, audioBitrate: 192_000 },
+  { height: 720, videoBitrate: 4_000_000, audioBitrate: 160_000 },
+  { height: 480, videoBitrate: 1_500_000, audioBitrate: 128_000 },
+  { height: 360, videoBitrate: 800_000, audioBitrate: 96_000 },
+  { height: 240, videoBitrate: 400_000, audioBitrate: 64_000 },
+];
+/** ABR ladder capped by source (and maxHeight), pure for smoke. */
+export function ladderFor(probe: VideoProbe, maxHeight: number | null): Rendition[] {
+  const v = probe.streams.find((x) => x.kind === 'video');
+  const srcH = v?.height ?? 720;
+  const srcW = v?.width ?? 1280;
+  const cap = Math.min(srcH, maxHeight ?? srcH);
+  const rungs = LADDER.filter((r) => r.height <= cap);
+  const list = rungs.length
+    ? rungs
+    : [{ height: cap, videoBitrate: 800_000, audioBitrate: 96_000 }];
+  // Always include source height as top rung when below 1080 and not a rung.
+  if (cap < 1080 && !list.some((r) => r.height === cap))
+    list.unshift({ height: cap, videoBitrate: 4_000_000, audioBitrate: 160_000 });
+  return list.map((r, i) => ({
+    id: `v${i}`,
+    height: r.height,
+    width: Math.max(2, Math.round((srcW * r.height) / srcH / 2) * 2),
+    videoBitrate: r.videoBitrate,
+    audioBitrate: r.audioBitrate,
+  }));
+}
+export function filterChain(options: VideoOptions, rendition: Rendition | null): string {
+  const f: string[] = [];
+  if (options.deinterlace !== 'off')
+    f.push(`${options.deinterlace}=mode=send_frame:parity=auto:deint=all`);
+  const a = options.adjustments;
+  if (a.brightness !== 0 || a.contrast !== 1 || a.saturation !== 1 || a.gamma !== 1)
+    f.push(
+      `eq=brightness=${a.brightness}:contrast=${a.contrast}:saturation=${a.saturation}:gamma=${a.gamma}`,
+    );
+  if (a.hue !== 0) f.push(`hue=h=${a.hue}`);
+  if (rendition) f.push(`scale=${rendition.width}:${rendition.height}:flags=lanczos`);
+  f.push('format=yuv420p');
+  return f.join(',');
+}
+const BITMAP_SUBS = new Set(['hdmv_pgs_subtitle', 'dvd_subtitle', 'dvb_subtitle', 'xsub']);
+export const isBitmapSubtitle = (codec: string) => BITMAP_SUBS.has(codec);
 
 interface VideoSession {
   id: string;
@@ -66,6 +139,8 @@ interface VideoSession {
   cacheKey: string;
   positionSec: number;
   createdAt: number;
+  options: VideoOptions;
+  renditions: Rendition[];
 }
 
 const sessions = new Map<string, VideoSession>();
@@ -198,7 +273,29 @@ const AUDIO_CODEC_CAP: Record<string, keyof Capabilities> = {
 export function decidePipeline(
   probe: VideoProbe,
   caps: Capabilities,
+  options: VideoOptions = DEFAULT_VIDEO_OPTIONS,
 ): { kind: PipelineKind; reason: string } {
+  if (options.burnSubtitle !== null) {
+    const sub = probe.streams.find((s) => s.index === options.burnSubtitle);
+    return {
+      kind: 'burn-in',
+      reason: `Subtitle stream ${options.burnSubtitle} (${sub?.codec ?? 'unknown'}) burned in server-side; ABR ladder applies.`,
+    };
+  }
+  const a = options.adjustments;
+  if (
+    options.deinterlace !== 'off' ||
+    a.brightness !== 0 ||
+    a.contrast !== 1 ||
+    a.saturation !== 1 ||
+    a.gamma !== 1 ||
+    a.hue !== 0
+  ) {
+    return {
+      kind: 'transcode',
+      reason: 'Deinterlace/adjustments requested; server filter chain + ABR ladder.',
+    };
+  }
   const video = probe.streams.find((s) => s.kind === 'video');
   const audio =
     probe.streams.find((s) => s.kind === 'audio' && s.isDefault) ??
@@ -236,17 +333,57 @@ export function decidePipeline(
   };
 }
 
-function ffmpegArgs(session: VideoSession, outDir: string): string[] {
+function selectedAudio(session: VideoSession) {
+  const audios = session.probe.streams.filter((s) => s.kind === 'audio');
+  return (
+    audios.find((s) => s.index === session.options.audioStream) ??
+    audios.find((s) => s.isDefault) ??
+    audios[0]
+  );
+}
+function ffmpegArgs(
+  session: VideoSession,
+  outDir: string,
+  rendition: Rendition | null = null,
+): string[] {
   const probe = session.probe;
   const video = probe.streams.find((s) => s.kind === 'video');
-  const audio =
-    probe.streams.find((s) => s.kind === 'audio' && s.isDefault) ??
-    probe.streams.find((s) => s.kind === 'audio');
+  const audio = selectedAudio(session);
   const args = [FFMPEG, '-hide_banner', '-loglevel', 'error', '-i', session.absPath];
-  if (video) args.push('-map', `0:${video.index}`);
+  const burn = session.options.burnSubtitle;
+  const burnStream = burn !== null ? probe.streams.find((s) => s.index === burn) : undefined;
+  const reencode = session.pipeline === 'transcode' || session.pipeline === 'burn-in';
+  if (reencode && video) {
+    if (burnStream && isBitmapSubtitle(burnStream.codec)) {
+      args.push(
+        '-filter_complex',
+        `[0:${video.index}]${filterChain(session.options, rendition)}[base];[base][0:${burn}]overlay[vout]`,
+        '-map',
+        '[vout]',
+      );
+    } else if (burnStream) {
+      const esc = session.absPath.replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
+      args.push(
+        '-vf',
+        `${filterChain(session.options, rendition)},subtitles='${esc}':si=${probe.streams.filter((s) => s.kind === 'subtitle').findIndex((s) => s.index === burn)}`,
+        '-map',
+        `0:${video.index}`,
+      );
+    } else {
+      args.push('-vf', filterChain(session.options, rendition), '-map', `0:${video.index}`);
+    }
+  } else if (video) args.push('-map', `0:${video.index}`);
   if (audio) args.push('-map', `0:${audio.index}`);
-  if (session.pipeline === 'transcode') {
-    args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p');
+  if (reencode) {
+    args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20');
+    if (rendition)
+      args.push(
+        '-maxrate',
+        String(rendition.videoBitrate),
+        '-bufsize',
+        String(rendition.videoBitrate * 2),
+      );
+    args.push('-g', '120', '-keyint_min', '120', '-sc_threshold', '0');
   } else {
     args.push('-c:v', 'copy');
   }
@@ -254,7 +391,7 @@ function ffmpegArgs(session: VideoSession, outDir: string): string[] {
     if (session.pipeline === 'remux' && (audio.codec === 'aac' || audio.codec === 'mp3')) {
       args.push('-c:a', 'copy');
     } else {
-      args.push('-c:a', 'aac', '-b:a', '192k', '-ac', '2');
+      args.push('-c:a', 'aac', '-b:a', String(rendition?.audioBitrate ?? 192_000), '-ac', '2');
     }
   }
   args.push(
@@ -275,31 +412,65 @@ function ffmpegArgs(session: VideoSession, outDir: string): string[] {
   return args;
 }
 
-/** Start (or join) the segment job for a session; resolves when playable. */
+/** Start (or join) segment jobs; resolves when playable. Transcode/burn-in
+ * produce an ABR ladder + master playlist; remux/audio single variant. */
 export async function ensureSegments(session: VideoSession): Promise<string> {
   const outDir = path.join(CACHE_DIR, session.cacheKey);
   await mkdir(outDir, { recursive: true });
-  const playlist = path.join(outDir, 'index.m3u8');
+  session.renditions ??= [];
+  session.options ??= DEFAULT_VIDEO_OPTIONS;
+  const multi = session.renditions.length > 1;
+  const firstDir = multi ? path.join(outDir, session.renditions[0]!.id) : outDir;
   if (await Bun.file(path.join(outDir, '.complete')).exists()) return outDir;
   let job = segmentJobs.get(session.cacheKey);
   if (!job) {
     job = (async () => {
-      const result = await run(ffmpegArgs(session, outDir), 6 * 60 * 60 * 1000);
-      if (result.code !== 0)
-        throw new Error(`ffmpeg segmenting failed: ${result.stderr.slice(0, 500)}`);
+      const variants = multi ? session.renditions : [null];
+      // Two encoder slots: renditions run in pairs, not all at once.
+      for (let i = 0; i < variants.length; i += 2) {
+        await Promise.all(
+          variants.slice(i, i + 2).map(async (rendition) => {
+            const dir = rendition && multi ? path.join(outDir, rendition.id) : outDir;
+            await mkdir(dir, { recursive: true });
+            const result = await run(ffmpegArgs(session, dir, rendition), 6 * 60 * 60 * 1000);
+            if (result.code !== 0)
+              throw new Error(`ffmpeg segmenting failed: ${result.stderr.slice(0, 500)}`);
+          }),
+        );
+      }
+      if (multi) {
+        const master = [
+          '#EXTM3U',
+          '#EXT-X-VERSION:7',
+          ...session.renditions.flatMap((r) => [
+            `#EXT-X-STREAM-INF:BANDWIDTH=${r.videoBitrate + r.audioBitrate},RESOLUTION=${r.width}x${r.height},CODECS="avc1.640028,mp4a.40.2"`,
+            `${r.id}/index.m3u8`,
+          ]),
+        ].join('\n');
+        await Bun.write(path.join(outDir, 'master.m3u8'), master + '\n');
+      }
       await Bun.write(path.join(outDir, '.complete'), new Date().toISOString());
     })();
     segmentJobs.set(session.cacheKey, job);
     job.catch(() => segmentJobs.delete(session.cacheKey));
   }
-  // Playable once the playlist + init + first segment exist; the job
-  // keeps segmenting ahead of the playhead (remux is near-instant,
-  // transcode runs faster than realtime at slice-1 rungs or buffers).
-  for (let attempt = 0; attempt < 600; attempt++) {
+  for (let attempt = 0; attempt < 900; attempt++) {
     if (
-      (await Bun.file(playlist).exists()) &&
-      (await Bun.file(path.join(outDir, 'seg00000.m4s')).exists())
+      (await Bun.file(path.join(firstDir, 'index.m3u8')).exists()) &&
+      (await Bun.file(path.join(firstDir, 'seg00000.m4s')).exists()) &&
+      (!multi || (await Bun.file(path.join(outDir, 'master.m3u8')).exists()) || attempt > 50)
     ) {
+      if (multi && !(await Bun.file(path.join(outDir, 'master.m3u8')).exists())) {
+        const master = [
+          '#EXTM3U',
+          '#EXT-X-VERSION:7',
+          ...session.renditions.flatMap((r) => [
+            `#EXT-X-STREAM-INF:BANDWIDTH=${r.videoBitrate + r.audioBitrate},RESOLUTION=${r.width}x${r.height},CODECS="avc1.640028,mp4a.40.2"`,
+            `${r.id}/index.m3u8`,
+          ]),
+        ].join('\n');
+        await Bun.write(path.join(outDir, 'master.m3u8'), master + '\n');
+      }
       return outDir;
     }
     await Bun.sleep(200);
@@ -308,6 +479,79 @@ export async function ensureSegments(session: VideoSession): Promise<string> {
     code: 'INTERNAL_SERVER_ERROR',
     message: 'Segmenting did not produce a playable playlist',
   });
+}
+
+export async function snapshotFrame(session: VideoSession, positionSec: number): Promise<string> {
+  const dir = path.join(CACHE_DIR, session.cacheKey, 'snapshots');
+  await mkdir(dir, { recursive: true });
+  const name = `snap-${Math.round(positionSec * 1000)}.jpg`;
+  const file = path.join(dir, name);
+  if (!(await Bun.file(file).exists())) {
+    const vf = filterChain(session.options, null);
+    const result = await run(
+      [
+        FFMPEG,
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-y',
+        '-ss',
+        String(positionSec),
+        '-i',
+        session.absPath,
+        '-frames:v',
+        '1',
+        '-vf',
+        vf,
+        '-q:v',
+        '2',
+        file,
+      ],
+      60_000,
+    );
+    if (result.code !== 0)
+      throw new TRPCError({
+        code: 'INTERNAL_SERVER_ERROR',
+        message: `snapshot failed: ${result.stderr.slice(0, 300)}`,
+      });
+  }
+  return name;
+}
+
+export async function storyboard(
+  session: VideoSession,
+): Promise<{ intervalSec: number; count: number }> {
+  const duration = session.probe.durationSec ?? 0;
+  const intervalSec = Math.max(5, Math.ceil(duration / 60 / 5) * 5 || 5);
+  const count = Math.max(1, Math.min(60, Math.ceil(duration / intervalSec)));
+  const dir = path.join(CACHE_DIR, session.cacheKey, 'storyboard');
+  await mkdir(dir, { recursive: true });
+  if (!(await Bun.file(path.join(dir, '.complete')).exists())) {
+    const result = await run(
+      [
+        FFMPEG,
+        '-hide_banner',
+        '-loglevel',
+        'error',
+        '-y',
+        '-i',
+        session.absPath,
+        '-vf',
+        `fps=1/${intervalSec},scale=160:-2`,
+        '-frames:v',
+        String(count),
+        path.join(dir, 'sb%03d.jpg'),
+      ],
+      300_000,
+    );
+    if (result.code !== 0)
+      throw new TRPCError({
+        code: 'INTERNAL_SERVER_ERROR',
+        message: `storyboard failed: ${result.stderr.slice(0, 300)}`,
+      });
+    await Bun.write(path.join(dir, '.complete'), 'ok');
+  }
+  return { intervalSec, count };
 }
 
 function publicSession(session: VideoSession) {
@@ -321,6 +565,7 @@ function publicSession(session: VideoSession) {
       isDefault: s.isDefault,
       isForced: s.isForced,
       ass: s.codec === 'ass' || s.codec === 'ssa',
+      bitmap: isBitmapSubtitle(s.codec),
       vttUrl: `/api/video/sub/${session.id}/${s.index}.vtt`,
       assUrl:
         s.codec === 'ass' || s.codec === 'ssa'
@@ -334,7 +579,23 @@ function publicSession(session: VideoSession) {
     probe: session.probe,
     pipeline: session.pipeline,
     reason: session.reason,
-    manifestUrl: session.pipeline === 'direct' ? null : `/api/video/hls/${session.id}/index.m3u8`,
+    manifestUrl:
+      session.pipeline === 'direct'
+        ? null
+        : `/api/video/hls/${session.id}/${session.renditions.length > 1 ? 'master.m3u8' : 'index.m3u8'}`,
+    renditions: session.renditions,
+    options: session.options,
+    audioTracks: session.probe.streams
+      .filter((s) => s.kind === 'audio')
+      .map((s) => ({
+        index: s.index,
+        codec: s.codec,
+        language: s.language,
+        title: s.title,
+        channels: s.channels,
+        isDefault: s.isDefault,
+      })),
+    chapters: session.probe.chapters,
     streamUrl: session.pipeline === 'direct' ? `/api/video/stream/${session.id}` : null,
     subtitles,
     positionSec: session.positionSec,
@@ -345,6 +606,7 @@ async function openSession(
   userId: string,
   relPath: string,
   caps: Capabilities,
+  options: VideoOptions = DEFAULT_VIDEO_OPTIONS,
 ): Promise<VideoSession> {
   const { abs, rel } = resolveWorkspacePath(relPath);
   await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true });
@@ -352,7 +614,7 @@ async function openSession(
   if (!info?.isFile())
     throw new TRPCError({ code: 'NOT_FOUND', message: `Not a file: ${relPath}` });
   const probe = await probeFile(abs);
-  const decision = decidePipeline(probe, caps);
+  const decision = decidePipeline(probe, caps, options);
   const mine = [...sessions.values()].filter((s) => s.userId === userId);
   if (mine.length >= MAX_SESSIONS_PER_USER) {
     const oldest = mine.sort((a, b) => a.createdAt - b.createdAt)[0];
@@ -367,11 +629,16 @@ async function openSession(
     pipeline: decision.kind,
     reason: decision.reason,
     cacheKey: createHash('sha256')
-      .update(`${abs}:${info.mtimeMs}:${info.size}:${decision.kind}`)
+      .update(`${abs}:${info.mtimeMs}:${info.size}:${decision.kind}:${JSON.stringify(options)}`)
       .digest('hex')
       .slice(0, 32),
     positionSec: 0,
     createdAt: Date.now(),
+    options,
+    renditions:
+      decision.kind === 'transcode' || decision.kind === 'burn-in'
+        ? ladderFor(probe, options.maxHeight)
+        : [],
   };
   sessions.set(session.id, session);
   if (session.pipeline !== 'direct') await ensureSegments(session);
@@ -396,7 +663,7 @@ export const videoRouter = t.router({
         aac: has('aac'),
         libopus: has('libopus'),
       },
-      pipelines: ['direct', 'remux', 'audio-transcode', 'transcode'] as PipelineKind[],
+      pipelines: ['direct', 'remux', 'audio-transcode', 'transcode', 'burn-in'] as PipelineKind[],
     };
   }),
   probe: hostProcedure
@@ -407,10 +674,65 @@ export const videoRouter = t.router({
       return probeFile(abs);
     }),
   open: hostProcedure
-    .input(z.object({ path: z.string().min(1).max(1024), capabilities: capabilitiesInput }))
+    .input(
+      z.object({
+        path: z.string().min(1).max(1024),
+        capabilities: capabilitiesInput,
+        options: z
+          .object({
+            audioStream: z.number().int().min(0).nullable().default(null),
+            burnSubtitle: z.number().int().min(0).nullable().default(null),
+            deinterlace: z.enum(['off', 'bwdif', 'yadif', 'w3fdif']).default('off'),
+            adjustments: z
+              .object({
+                brightness: z.number().min(-1).max(1).default(0),
+                contrast: z.number().min(0).max(2).default(1),
+                saturation: z.number().min(0).max(3).default(1),
+                gamma: z.number().min(0.1).max(10).default(1),
+                hue: z.number().min(-180).max(180).default(0),
+              })
+              .default({}),
+            maxHeight: z.number().int().min(144).max(4320).nullable().default(null),
+          })
+          .default({}),
+      }),
+    )
     .mutation(async ({ ctx, input }) =>
-      publicSession(await openSession(ctx.session.user.id, input.path, input.capabilities)),
+      publicSession(
+        await openSession(
+          ctx.session.user.id,
+          input.path,
+          input.capabilities,
+          input.options as VideoOptions,
+        ),
+      ),
     ),
+  snapshot: protectedProcedure
+    .input(
+      z.object({
+        id: z.string().uuid(),
+        positionSec: z
+          .number()
+          .min(0)
+          .max(7 * 24 * 3600),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const session = sessions.get(input.id);
+      if (!session || session.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Unknown video session' });
+      const name = await snapshotFrame(session, input.positionSec);
+      return { url: `/api/video/snapshot/${session.id}/${name}`, positionSec: input.positionSec };
+    }),
+  storyboard: protectedProcedure
+    .input(z.object({ id: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const session = sessions.get(input.id);
+      if (!session || session.userId !== ctx.session.user.id)
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Unknown video session' });
+      const board = await storyboard(session);
+      return { ...board, urlTemplate: `/api/video/storyboard/${session.id}/sb{index}.jpg` };
+    }),
   session: protectedProcedure.input(z.object({ id: z.string().uuid() })).query(({ ctx, input }) => {
     const session = sessions.get(input.id);
     if (!session || session.userId !== ctx.session.user.id) {
@@ -500,13 +822,31 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
     });
   }
 
+  if (kind === 'snapshot' || kind === 'storyboard') {
+    const name = parts[4] ?? '';
+    if (!/^(snap-\d+\.jpg|sb\d{3}\.jpg)$/.test(name))
+      return Response.json({ error: 'bad image name' }, { status: 400 });
+    const file = Bun.file(
+      path.join(CACHE_DIR, video.cacheKey, kind === 'snapshot' ? 'snapshots' : 'storyboard', name),
+    );
+    if (!(await file.exists())) return Response.json({ error: 'image not ready' }, { status: 404 });
+    return new Response(file, {
+      headers: { 'content-type': 'image/jpeg', 'cache-control': 'private, max-age=3600' },
+    });
+  }
+
   if (kind === 'hls') {
-    const name = parts[4] ?? 'index.m3u8';
-    if (!/^(index\.m3u8|init\.mp4|seg\d{5}\.m4s)$/.test(name)) {
+    const rel = parts.slice(4).join('/') || 'index.m3u8';
+    if (
+      !/^(master\.m3u8|index\.m3u8|init\.mp4|seg\d{5}\.m4s|v\d+\/(index\.m3u8|init\.mp4|seg\d{5}\.m4s))$/.test(
+        rel,
+      )
+    ) {
       return Response.json({ error: 'bad segment name' }, { status: 400 });
     }
+    const name = rel;
     const outDir = await ensureSegments(video);
-    const file = Bun.file(path.join(outDir, name));
+    const file = Bun.file(path.join(outDir, rel));
     if (!(await file.exists()))
       return Response.json({ error: 'segment not ready' }, { status: 404 });
     return new Response(file, {
