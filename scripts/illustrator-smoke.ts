@@ -2083,5 +2083,18 @@ check(
     fmt32.placedFileMatrix().find((e) => e.format === 'dwg')?.link === false,
 );
 
+
+// Slice 33: core engine (§27).
+const core33 = await import('../src/lib/illustrator/core-engine');
+const { illustratorCoreProcedures: coreProcs33 } = await import('../src/server/illustrator-core');
+check('slice33 procedures present (auto-MCP)', 'coreCatalogue' in coreProcs33 && 'coreOp' in coreProcs33);
+check(
+  'slice33 audit/index/coalesce/conflicts/budget',
+  core33.CORE_CATALOGUE.length === 13 &&
+    core33.sceneGraphAudit(createDocument()).stableIds === true &&
+    core33.coalesceHistory([{ name: 'Move', coalesceKey: 'd' }, { name: 'Move', coalesceKey: 'd' }]).stepCount === 1 &&
+    core33.performanceBudget(createDocument()).budgetMs === 16,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
