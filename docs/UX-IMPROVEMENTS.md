@@ -127,9 +127,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   panel, file path, branch, database — one click each to navigate.
 - [ ] **P1** Recently used + favourites across panels (files, chats,
   diagrams, tables, sites) in one switcher (`mod+tab`-style hold UI).
-- [ ] **P1** Settings discoverability: every setting searchable by synonym
+- [x] **P1** Settings discoverability: every setting searchable by synonym
   ("dark", "font size", "dock"), deep-linkable, "changed from default"
-  indicator + per-setting reset.
+  indicator + per-setting reset. (Phase 16, docs/plans/ux-phase16.md:
+  curated synonym map + diacritics-insensitive multi-token matcher in
+  `src/lib/settings-search/`, wired into the Settings filter, omnibar
+  suggestions/submit and command palette; CS/SK headline terms included;
+  unit tests 8/8 against the shipped schema. Deep links, changed dot and
+  per-setting reset predate this phase. Headless screenshot pending.)
 - [ ] **P2** Feature discovery rotation: subtle "did you know" in empty
   states, capped frequency, never modal.
 

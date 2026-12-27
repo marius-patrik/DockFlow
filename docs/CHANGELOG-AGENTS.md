@@ -1638,3 +1638,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+- 2026-12-27: UX phase 16 settings synonym search
+  (`docs/plans/ux-phase16.md`): curated concept synonyms per setting
+  key/section (EN + CS/SK headline terms) with a diacritics-insensitive
+  multi-token matcher + ranking in `src/lib/settings-search/`, wired
+  into the Settings panel filter, omnibar suggestions/submit and the
+  command-palette settings haystack; "dark"/"taskbar"/"tmavý" find
+  their setting. Unit tests 8/8 against the shipped schema; §2 P1
+  settings-discoverability box flipped.
