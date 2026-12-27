@@ -59,7 +59,7 @@ const effective = resolveThemedValues(
   mixedValues,
   parseProfileState(mixedValues['appearance.profileState']),
 );
-check('mixed stack layout from vscode', effective['appearance.tabStyle'] === 'flat');
+check('mixed stack layout from vscode', effective['appearance.tabStyle'] === 'pill');
 check('mixed stack colour from claude', effective['appearance.accentColor'] === '#d97757');
 
 // Disabled layer does not apply.

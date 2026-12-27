@@ -524,6 +524,16 @@
   --tab-hover-background: var(--accent);
   --tab-border: var(--border);
   --tab-dirty-indicator: var(--warning);
+  /* Pill tab shape colours/radius: parameters so any profile can restyle
+     pills (e.g. VS Code rounded tabs) without a special-case component.
+     Defaults preserve the primary/secondary pill look. */
+  --tab-radius: var(--radius);
+  --tab-pill-background: var(--secondary);
+  --tab-pill-foreground: var(--secondary-foreground);
+  --tab-pill-active-background: var(--primary);
+  --tab-pill-active-foreground: var(--primary-foreground);
+  --tab-pill-border: var(--border);
+  --tab-pill-active-border: var(--primary);
   --group-control-foreground: var(--muted-foreground);
   --group-control-hover-background: var(--accent);
   --group-control-hover-foreground: var(--foreground);
@@ -2129,16 +2139,16 @@ html[data-tab-style="pill"] {
 html[data-tab-style="pill"] .dockview-theme-dark,
 html[data-tab-style="pill"] .dockview-theme-light {
   --dv-tabs-and-actions-container-background-color: var(--tab-background);
-  --dv-activegroup-visiblepanel-tab-background-color: var(--primary);
-  --dv-inactivegroup-visiblepanel-tab-background-color: var(--primary);
-  --dv-activegroup-hiddenpanel-tab-background-color: var(--secondary);
-  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--secondary);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--tab-pill-active-background);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--tab-pill-active-background);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--tab-pill-background);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--tab-pill-background);
   /* No divider remnants between pills, whatever renders them. */
   --dv-tab-divider-color: transparent;
-  --dv-activegroup-visiblepanel-tab-color: var(--primary-foreground);
-  --dv-inactivegroup-visiblepanel-tab-color: var(--primary-foreground);
-  --dv-activegroup-hiddenpanel-tab-color: var(--secondary-foreground);
-  --dv-inactivegroup-hiddenpanel-tab-color: var(--secondary-foreground);
+  --dv-activegroup-visiblepanel-tab-color: var(--tab-pill-active-foreground);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--tab-pill-active-foreground);
+  --dv-activegroup-hiddenpanel-tab-color: var(--tab-pill-foreground);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--tab-pill-foreground);
 }
 /* One uniform bar surface: the container paints it, every child slot
    (tab strip, void/drag area, left/right actions) is transparent, so
@@ -2188,8 +2198,8 @@ html[data-tab-style] .dv-tab {
 }
 /* biome-ignore lint/style/noDescendingSpecificity: shell spacing geometry; no cascade conflict with earlier rules */
 html[data-tab-style="pill"] .dv-tab {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+  border: 1px solid var(--tab-pill-border);
+  border-radius: var(--tab-radius);
 }
 html[data-tab-style]
   .dv-groupview:not(.dv-groupview-header-left):not(.dv-groupview-header-right)
@@ -2223,18 +2233,31 @@ html[data-tab-style="pill"]
   > .dv-tabs-and-actions-container
   .dv-tabs-container
   > .dv-tab.dv-inactive-tab:hover {
-  background-color: color-mix(in oklch, var(--secondary), var(--foreground) 5%);
+  background-color: color-mix(in oklch, var(--tab-pill-background), var(--foreground) 5%);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: border colour only, geometry set above */
 html[data-tab-style="pill"] .dv-tab.dv-inactive-tab:hover {
-  border-color: var(--border);
+  border-color: var(--tab-pill-border);
 }
 html[data-tab-style="pill"] .dv-tab.dv-active-tab,
 html[data-tab-style="pill"] .dv-tab.dv-tab-dragging {
-  border-color: var(--primary);
+  border-color: var(--tab-pill-active-border);
 }
 html[data-tab-style="pill"] .dv-groupview:not(.dv-active-group) .dv-tab.dv-active-tab {
-  border-color: var(--primary);
+  border-color: var(--tab-pill-active-border);
+}
+/* Pill shape owns its active fill: highlight styles mark other surfaces,
+   they must not repaint the pill (specificity beats the highlight :is()). */
+html[data-tab-style="pill"]
+  :is(.dockview-theme-dark, .dockview-theme-light)
+  .dv-groupview
+  > .dv-tabs-and-actions-container
+  .dv-tabs-container
+  > .dv-tab.dv-active-tab {
+  background-color: var(--tab-pill-active-background);
+  background-image: none;
+  box-shadow: none;
+  color: var(--tab-pill-active-foreground);
 }
 /* "+" and layout controls: identical box to a pill — same height,
    radius, 1px border (transparent until hover, then the pill hover

@@ -147,10 +147,9 @@ motion/transparency).
   bottom/hidden, 48px, 24px Codicons, active 2px edge border,
   badges), primary sidebar (300px default, view headers 11px
   uppercase, sections Open Editors/Outline/Timeline), editor groups
-  with 35px tab bar (flat square tabs, active top border, dirty
+  with 35px tab bar (rounded pill tabs, dirty
   dot, preview italic), panel bottom (terminal/problems/output),
-  secondary sidebar, status bar 22px (classic blue `#007acc` or
-  Dark Modern `#181818`, 12px), minimap, breadcrumbs.
+  secondary sidebar, status bar 22px (Dark Modern `#181818`, 12px), minimap, breadcrumbs.
 - **Material:** flat opaque surfaces, 1px borders `#2b2b2b`, no
   blur/shadow except menus/popovers, focus border accent `#0078d4`.
 - **Type:** Segoe WPC/Segoe UI 13px UI, Consolas/Cascadia mono,

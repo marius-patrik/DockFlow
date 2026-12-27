@@ -146,7 +146,7 @@
 
 ## 6. Tabs & editor groups
 
-- [ ] Tab bar: 35px height, flat square tabs, active tab blends with editor background, inactive dimmed, 1px separators
+- [ ] Tab bar: 35px height, rounded pill tabs (28px, 6px radius), active pill editor background, inactive transparent dimmed
 - [ ] Tab close X on hover/active, dirty dot replaces X, middle-click close, pin tab (compact pinned area)
 - [ ] Preview tab italic title, preview replaced on next open, double-click/ edit makes permanent
 - [ ] Tab icons from file icon theme, label with path disambiguation for same-name files
@@ -175,7 +175,7 @@
 
 ## 8. Status bar
 
-- [ ] Status bar 22px, theme colour (Dark Modern blue #007acc family / dark grey in newer themes), white text
+- [ ] Status bar 22px, Dark Modern dark #181818 (not classic blue), #cccccc text
 - [ ] Left items: remote indicator, branch name + sync ahead/behind, errors/warnings counts, accounts/sync where applicable
 - [ ] Right items: line/column, indentation (spaces/tabs + size), encoding, EOL, language mode, feedback/bell
 - [ ] Item hover background, click actions (branch picker, problems panel, go to line, indentation picker, encoding picker, language picker)

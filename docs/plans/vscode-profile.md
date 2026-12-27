@@ -174,7 +174,7 @@ Nothing installed by this plan; picks needed before slices 3/11.
 - 2026-12-27: plan + checklist created (652 boxes, all unchecked).
 - 2026-12-27: profile layers rebuilt (slices 1/2/4 core): Dark/Light
   Modern colour layers, layout metrics (48px activity bar, 300px
-  sidebar, 35px title/tab bars, 22px blue status bar, 13px Segoe
+  sidebar, 35px title/tab bars, 22px dark status bar (#181818 Dark Modern, not classic blue), 13px Segoe
   stack), Codicon-like SVG ui-icons, activity-bar top/bottom/hidden
   as general placements, general theme vars for activity bar / tab
   top border / sidebar header / omnibar / bar heights. Headless
@@ -182,3 +182,6 @@ Nothing installed by this plan; picks needed before slices 3/11.
   signed-in tabs). Remaining: file-tree rows (host-access fixture),
   Seti file icons + Codicons dependency pick, command centre element,
   menubar-as-data, Customize Layout, parity boxes flip per item.
+- 2026-12-27: pill (rounded) tabs per Patrik reference + dark status
+  bar; general `--tab-radius`/`--tab-pill-*` parameters added, pill
+  shape owns its active fill over highlight styles.
