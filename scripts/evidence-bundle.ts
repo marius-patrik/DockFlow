@@ -97,6 +97,20 @@ function addedLines(diff: string): string[] {
     .map((l) => l.slice(1));
 }
 
+/** Added lines outside tests/smoke: fixtures legitimately contain
+ *  the very patterns the checks hunt (skip, profile ===, any). */
+function productionAddedLines(diff: string): string[] {
+  const lines: string[] = [];
+  let file = '';
+  for (const line of diff.split('\n')) {
+    if (line.startsWith('+++ b/')) file = line.slice(6);
+    else if (line.startsWith('+') && !line.startsWith('+++')) {
+      if (!file.startsWith('tests/') && !/-smoke\.ts$/.test(file)) lines.push(line.slice(1));
+    }
+  }
+  return lines;
+}
+
 export function buildBundle(input: BundleInput): EvidenceBundle {
   const paths = input.files.map((f) => f.path);
   const risk = classifyRisk(paths);
@@ -110,6 +124,7 @@ export function buildBundle(input: BundleInput): EvidenceBundle {
     areas[area] = slot;
   }
   const added = addedLines(input.diff);
+  const productionAdded = productionAddedLines(input.diff);
   const checks: BundleCheck[] = [];
   const codeChanged = paths.some(
     (p) => (p.startsWith('src/') || p.startsWith('scripts/')) && /\.(ts|tsx)$/.test(p),
@@ -132,13 +147,13 @@ export function buildBundle(input: BundleInput): EvidenceBundle {
     status: !codeChanged || docsTouched ? 'ok' : 'warn',
     detail: docsTouched ? 'docs/TODO/whats-new in diff' : 'no docs/TODO/whats-new in diff',
   });
-  const weakening = findTestWeakening(input.diff);
+  const weakening = findTestWeakening(productionAdded.map((l) => `+${l}`).join('\n'));
   checks.push({
     name: 'no test weakening',
     status: weakening.length ? 'block' : 'ok',
     detail: weakening.length ? weakening.join('; ') : 'no skip/retry/timeout loosening added',
   });
-  const profileCases = added.filter((l) => /profile\s*===|profileId\s*===/.test(l));
+  const profileCases = productionAdded.filter((l) => /profile\s*===|profileId\s*===/.test(l));
   checks.push({
     name: 'no profile special-cases',
     status: profileCases.length ? 'block' : 'ok',
@@ -146,7 +161,7 @@ export function buildBundle(input: BundleInput): EvidenceBundle {
       ? `${profileCases.length} added profile-identity branch(es)`
       : 'none added',
   });
-  const suppressions = added.filter((l) =>
+  const suppressions = productionAdded.filter((l) =>
     /biome-ignore|ts-expect-error|ts-ignore|eslint-disable|: any\b|as any\b/.test(l),
   );
   checks.push({

@@ -61,6 +61,17 @@ describe('buildBundle', () => {
     expect(formatBundle(bundle)).toContain('BLOCKED');
   });
 
+  test('test fixtures containing hunted patterns do not block', () => {
+    const bundle = buildBundle({
+      branch: 'agent/f',
+      base: 'main',
+      commits: ['abc test: f'],
+      files: [{ path: 'tests/unit/f.test.ts', added: 2, deleted: 0 }],
+      diff: "+++ b/tests/unit/f.test.ts\n+const d = \"+if (profile === 'vscode') x;\\n+test.skip('x')\";\n",
+    });
+    expect(bundle.mergeReady).toBe(true);
+  });
+
   test('secret in added lines blocks without leaking the value', () => {
     const token = ['gh', 'p_', 'A1b2C3d4'.repeat(5)].join('');
     const bundle = buildBundle({
