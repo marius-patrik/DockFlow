@@ -1055,4 +1055,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'PCB variant/field and 3D group import forms explain blank, duplicate and invalid JSON',
     surface: 'PCB / 3D Model',
   },
+  {
+    date: '2026-12-27',
+    title: '3D Animation: timeline, keyframes, actions, NLA, drivers, shape keys and bake',
+    surface: '3D Model panel',
+  },
 ];

@@ -4796,3 +4796,21 @@ Older entries: `docs/maintenance-log-archive.md`.
   added (full smoke blocked by pre-existing CAD
   `componentMaterial` export breakage on base). Compound parity
   boxes stay unchecked (715 open), §12 annotated.
+- 2026-12-27: 3D parity slice 31 animation core
+  (`docs/plans/blender-animation.md`, stacked on slice 30): pure
+  engine `animation.ts` (F-curve constant/linear/Bézier + easing
+  equations, extrapolation, generator/built-in/cycles/noise/
+  limits/stepped modifiers, keying sets + auto-key insert from
+  object transforms, dope-sheet key ops move/scale/snap/clean/
+  sample/decimate/duplicate, actions duplicate/stash/push-down,
+  NLA blend modes/influence/extrapolation/repeat/scale/reverse
+  + solo/mute/lock, drivers scripted (parsed expression, frame/pi
+  + whitelisted math) /averaged/sum/min/max with distance +
+  rotational-difference variables, markers + camera bind, shape
+  keys value/mute/pin/mirror, bake action, time remapping),
+  `blender.animation/animationEvaluate/animationOperator`
+  auto-MCP, Animation sidebar section (timeline scrub/play).
+  Unit tests 7/7; blender-smoke animation + MCP checks added
+  (full smoke blocked by pre-existing CAD `componentMaterial`
+  export breakage on base). Compound parity boxes stay
+  unchecked (715 open), §13 annotated.

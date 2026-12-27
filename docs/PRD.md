@@ -594,7 +594,13 @@ pattern/offset/trim/extend/break/fillet/chamfer/scale/move-copy,
 profile/health analysis, snap candidates, `cad.sketch.*`
 auto-MCP) — 481/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–28 live
+### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–31 built
+Slice 31 (§13 animation core, stacked on 30): actions/F-curves
+(constant/linear/Bézier + easings, modifiers, extrapolation),
+keying sets + auto-key, NLA tracks/strips blending, drivers
+(scripted expression parser + variables), markers, shape keys,
+bake action, timeline Animation section; `blender.animation/
+animationEvaluate/animationOperator` auto-MCP.
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
