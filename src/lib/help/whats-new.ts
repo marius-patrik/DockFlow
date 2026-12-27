@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'Repository PRs: split diffs, viewed files, Copilot assignee, project picker',
+    surface: 'Repository panel',
+  },
+  {
+    date: '2026-12-27',
     title:
       'Repository Actions: edit workflow files, start from templates, see billing minutes, compare release tags',
     surface: 'Repository → Actions',

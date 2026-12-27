@@ -2235,3 +2235,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   priorities, scrobble config. Pure `src/lib/music-settings.ts`,
   unit tests 9/9 + settings-defaults + i18n parity green.
   13 parity boxes flipped (161 checked / 327 open).
+- 2026-12-27: Repository slice 20 PR detail completion §5-6: full diff
+  view (split/unified, ignore-whitespace, file tree + filter, viewed
+  checkboxes synced via GraphQL markFileAsViewed/viewerViewedState,
+  collapse on viewed, progress; pure engine `src/lib/github-diff.ts`),
+  Copilot assignee (suggestedActors CAN_BE_ASSIGNED +
+  addAssigneesToAssignable; issue assignment starts a coding-agent
+  session), PR-detail project picker (projectItems + repo projectsV2,
+  add/remove item). Server `src/server/github-pr-files.ts` (6
+  procedures, auto-MCP), panel `pr-files.tsx` + thread-meta sections.
+  Parity 159→162 checked / 14 open; unit tests 7/7 new
+  (`github-diff`), github-smoke 46/46. Live GitHub data not exercised
+  (no test token).

@@ -95,7 +95,7 @@
 - [x] Close/reopen issue — slice 1
 - [x] Close as completed/not planned, reopen reasons — slice 6
 - [x] Labels: apply/remove, create/edit/delete labels — slice 6
-- [ ] Assignees: assign/unassign (incl. Copilot) — assign/unassign slice 6; Copilot pending
+- [x] Assignees: assign/unassign (incl. Copilot) — assign/unassign slice 6; slice 20 Copilot via suggestedActors + addAssigneesToAssignable (Assign Copilot button where the repo offers it; assigning on an issue starts a coding-agent session)
 - [x] Milestones: assign, create/edit/close, progress — slice 6
 - [x] Projects: add to project, field values — slice 11 (add issue/PR by repo+number in project view, inline field editors)
 - [x] Issue types, sub-issues, dependencies (blocked by/blocking) — dependencies slice 6; slice 16 sub-issues (parent link, list + progress, add existing by #n/owner/repo#n/URL, create, remove) and issue types (organisation-defined list, set/clear via GraphQL; user repos answer no types)
@@ -116,7 +116,7 @@
 - [x] Comment on PR — slice 1
 - [x] Edit PR title/body, close/reopen, convert to draft / ready for review — slice 6
 - [x] Changed files list with patches — slice 1
-- [ ] Full diff view (split/unified, whitespace toggle, file tree, viewed checkboxes)
+- [x] Full diff view (split/unified, whitespace toggle, file tree, viewed checkboxes) — slice 20 (pure diff engine src/lib/github-diff.ts, file tree + filter, viewed state synced via markFileAsViewed/viewerViewedState, collapse on viewed, progress)
 - [x] Inline review comments (create via pending review/reply) — slice 2 (resolve/suggestions pending)
 - [x] Reviews list (state, author) — slice 1
 - [x] Submit review: comment/approve/request changes, pending review batching — slice 2
@@ -127,7 +127,7 @@
 - [x] Merge: merge commit/squash/rebase, commit message edit — slice 1
 - [x] Auto-merge enable/disable, merge queue — slice 15 (GraphQL enable/disable auto-merge with method choice, enqueue/dequeue merge queue with position/state readout)
 - [x] Delete head branch after merge, restore branch — slice 6
-- [ ] Labels/assignees/milestone/projects on PR — labels/assignees/milestone slice 6; projects via project view slice 11, PR-detail project picker pending
+- [x] Labels/assignees/milestone/projects on PR — labels/assignees/milestone slice 6; projects via project view slice 11 + slice 20 PR-detail project picker (linked projects, add/remove item)
 - [x] Linked issues (closing keywords), timeline events — timeline slice 6; linked closing issues slice 15 (GraphQL closingIssuesReferences, body keyword parse fallback, in-app navigation)
 - [x] Reactions, lock conversation — slice 6
 - [x] CODEOWNERS display, required reviewers state — slice 15 (CODEOWNERS from .github/root/docs matched against changed files, last rule wins; required approvals + code-owner review state from branch protection, awaiting reviewers/teams)
