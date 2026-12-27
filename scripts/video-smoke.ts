@@ -34,6 +34,7 @@ import { assessHardLimits, VIDEO_HARD_LIMITS } from '../src/lib/video-hard-limit
 import { continueWatchingRow, storagePolicyPlan } from '../src/lib/video-home';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
 import { classifyAccess, mapAccessError } from '../src/lib/video-access';
+import { recoverSession, sleepTimerPlan, stateKeyFor } from '../src/lib/video-session';
 import { evaluateMenus, VIDEO_MENUS } from '../src/lib/video-menus';
 import {
   classifyLibraryView,
@@ -1912,6 +1913,16 @@ check(
       'accessCatalogue' in videoRouter._def.procedures &&
       'accessClassify' in videoRouter._def.procedures &&
       'accessError' in videoRouter._def.procedures,
+  );
+  check(
+    'session recovery + sleep timer + state key (§37)',
+    recoverSession({ savedAt: 0, players: [{ source: '/a.mkv', playing: true }] }, 1000)
+      .players[0].playing === false &&
+      sleepTimerPlan({ mode: 'minutes', minutes: 10 }).fireInSec === 600 &&
+      stateKeyFor('https://u:p@h/a') === stateKeyFor('https://h/a') &&
+      'sessionRecover' in videoRouter._def.procedures &&
+      'sessionSleepTimer' in videoRouter._def.procedures &&
+      'sessionExport' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 
