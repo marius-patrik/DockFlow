@@ -50,6 +50,7 @@ import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rul
 import { sheetStructureProcedures } from './sheet-structure-procedures';
 import { sheetStylesProcedures } from './sheet-styles-procedures';
 import { sheetTablesProcedures } from './sheet-tables-procedures';
+import { sheetThemesProcedures } from './sheet-themes-procedures';
 import { SHEET_TEMPLATES, workbookFromTemplate, workbookStatistics } from './sheet-templates';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
@@ -611,6 +612,7 @@ export const sheetRouter = t.router({
   ...sheetOutlineProcedures,
   ...sheetLinksProcedures,
   ...sheetPageSetupProcedures,
+  ...sheetThemesProcedures,
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))

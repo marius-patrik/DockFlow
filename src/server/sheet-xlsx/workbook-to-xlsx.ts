@@ -3,6 +3,7 @@ import JSZip from 'jszip';
 import { formatA1Range } from '../../lib/sheet-a1-range';
 import { columnLetters, type SheetWorkbook } from '../../lib/sheet-model';
 import { paperSizeCode, printTitlesRefs } from '../../lib/sheet-page-setup';
+import { themeToXml } from '../../lib/sheet-theme-xml';
 import { withComputedValues } from '../sheet-calc';
 import { applySheetStyleToExcelCell } from './apply-sheet-style-to-excel-cell';
 import { cellRangeRef } from './cell-range-ref';
@@ -293,8 +294,10 @@ async function postProcessPageSetup(workbook: SheetWorkbook, buffer: Buffer): Pr
   const multiPrintArea = workbook.sheetOrder.some(
     (id) => (workbook.sheets[id]?.pageSetup?.printArea.length ?? 0) > 1,
   );
-  if (!multiPrintArea && !breaksBySheet.some((breaks) => breaks.length)) return buffer;
   const zip = await JSZip.loadAsync(buffer);
+  // Workbook theme (slice 17): ExcelJS writes its default theme part;
+  // overwrite it with ours (content type + rel already present).
+  if (workbook.theme) zip.file('xl/theme/theme1.xml', themeToXml(workbook.theme));
   const workbookXml = await zip.file('xl/workbook.xml')?.async('string');
   const relsXml = await zip.file('xl/_rels/workbook.xml.rels')?.async('string');
   if (!workbookXml || !relsXml) return buffer;

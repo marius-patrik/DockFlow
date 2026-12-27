@@ -413,6 +413,65 @@ export const sheetTableStyleSchema = z.object({
 });
 export type SheetTableStyle = z.infer<typeof sheetTableStyleSchema>;
 
+/** Workbook theme (slice 17, docs/plans/sheet-themes.md). */
+export const sheetThemeColorSlotSchema = z.enum([
+  'lt1',
+  'dk1',
+  'lt2',
+  'dk2',
+  'accent1',
+  'accent2',
+  'accent3',
+  'accent4',
+  'accent5',
+  'accent6',
+  'hlink',
+  'folHlink',
+]);
+export type SheetThemeColorSlot = z.infer<typeof sheetThemeColorSlotSchema>;
+const themeHex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+export const sheetThemeSchema = z.object({
+  name: z.string().trim().min(1).max(255),
+  colors: z.object({
+    lt1: themeHex,
+    dk1: themeHex,
+    lt2: themeHex,
+    dk2: themeHex,
+    accent1: themeHex,
+    accent2: themeHex,
+    accent3: themeHex,
+    accent4: themeHex,
+    accent5: themeHex,
+    accent6: themeHex,
+    hlink: themeHex,
+    folHlink: themeHex,
+  }),
+  majorFont: z.string().trim().min(1).max(128),
+  minorFont: z.string().trim().min(1).max(128),
+  effects: z.enum(['office', 'subtle', 'moderate', 'intense']).default('office'),
+});
+export type SheetTheme = z.infer<typeof sheetThemeSchema>;
+export const officeTheme = (): SheetTheme => ({
+  name: 'Office',
+  colors: {
+    lt1: '#ffffff',
+    dk1: '#000000',
+    lt2: '#e7e6e6',
+    dk2: '#44546a',
+    accent1: '#4472c4',
+    accent2: '#ed7d31',
+    accent3: '#a5a5a5',
+    accent4: '#ffc000',
+    accent5: '#5b9bd5',
+    accent6: '#70ad47',
+    hlink: '#0563c1',
+    folHlink: '#954f72',
+  },
+  majorFont: 'Calibri Light',
+  minorFont: 'Calibri',
+  effects: 'office',
+});
+
 export const sheetWorkbookSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(300),
@@ -437,6 +496,10 @@ export const sheetWorkbookSchema = z.object({
   tableStyles: z.array(sheetTableStyleSchema).max(256).default([]),
   /** Recently inserted symbols, most recent first (slice 15). */
   recentSymbols: z.array(z.string().min(1).max(16)).max(64).default([]),
+  /** Workbook theme: colours, fonts, effects (slice 17). */
+  theme: sheetThemeSchema.default(officeTheme),
+  /** Saved custom themes (slice 17); .thmx export covers files. */
+  customThemes: z.array(sheetThemeSchema).max(64).default([]),
 });
 export type SheetWorkbook = z.infer<typeof sheetWorkbookSchema>;
 
@@ -457,6 +520,8 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     cellStyles: [],
     tableStyles: [],
     recentSymbols: [],
+    theme: officeTheme(),
+    customThemes: [],
     sheets: {
       [sheetId]: {
         id: sheetId,

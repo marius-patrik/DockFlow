@@ -2,6 +2,7 @@ import ExcelJS from 'exceljs';
 import JSZip from 'jszip';
 import {
   blankPageSetup,
+  officeTheme,
   columnLetters,
   type SheetHyperlink,
   type SheetPageSetup,
@@ -9,6 +10,7 @@ import {
   type SheetWorksheet,
 } from '../../lib/sheet-model';
 import { paperSizeFromCode } from '../../lib/sheet-page-setup';
+import { themeFromXml } from '../../lib/sheet-theme-xml';
 import { excelCellToSheetCell } from './excel-cell-to-sheet-cell';
 import { parseCellRange } from './parse-cell-range';
 
@@ -25,6 +27,8 @@ interface SheetXmlExtras {
   printAreas: Map<number, string>;
   /** ref -> tooltip/display/location attrs ExcelJS drops on import. */
   hyperlinkAttrs: Map<string, { tooltip?: string; display?: string; location?: string }>[];
+  /** Workbook theme from xl/theme/theme1.xml (slice 17). */
+  theme?: SheetWorkbook['theme'];
 }
 
 async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
@@ -69,12 +73,19 @@ async function readSheetXmlExtras(bytes: Buffer): Promise<SheetXmlExtras> {
       }
       hyperlinkAttrs.push(attrs);
     }
+    const themeXml = await zip.file('xl/theme/theme1.xml')?.async('string');
     const printAreas = new Map<number, string>();
     for (const match of workbookXml.matchAll(
       /<definedName[^>]*name="_xlnm\.Print_Area"[^>]*localSheetId="(\d+)"[^>]*>([^<]*)<\/definedName>/g,
     ))
       printAreas.set(Number(match[1]), match[2] as string);
-    return { rowBreaks: breaks, colBreaks, printAreas, hyperlinkAttrs };
+    return {
+      rowBreaks: breaks,
+      colBreaks,
+      printAreas,
+      hyperlinkAttrs,
+      theme: themeXml ? themeFromXml(themeXml) : undefined,
+    };
   } catch {
     return { rowBreaks: [], colBreaks: [], printAreas: new Map(), hyperlinkAttrs: [] };
   }
@@ -418,6 +429,8 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     cellStyles: [],
     tableStyles: [],
     recentSymbols: [],
+    theme: xmlExtras.theme ?? officeTheme(),
+    customThemes: [],
     final: false,
   };
 }
