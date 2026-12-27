@@ -13,6 +13,7 @@
  * same state and applies geometry + effects to the still server-side.
  */
 
+import { thresholdFilter } from './video-effects';
 import { validateFilterChain } from './video-extensions';
 
 // ---------------------------------------------------------------- geometry
@@ -311,6 +312,8 @@ export interface EffectsState {
   invert: boolean;
   /** 0 = off, otherwise ELBG posterize levels 2..64. */
   posterize: number;
+  /** 0 = off, otherwise luma threshold level 1..254 (§34). */
+  threshold: number;
   chromaKeyEnabled: boolean;
   chromaKeyColour: string;
   chromaKeyTolerance: number;
@@ -342,6 +345,7 @@ export const DEFAULT_EFFECTS: EffectsState = {
   sepia: 0,
   invert: false,
   posterize: 0,
+  threshold: 0,
   chromaKeyEnabled: false,
   chromaKeyColour: '#00ff00',
   chromaKeyTolerance: 0.3,
@@ -374,6 +378,7 @@ export function normalizeEffects(input: Partial<EffectsState> | null | undefined
     sepia: clamp(raw.sepia ?? 0, 0, 1, 0),
     invert: Boolean(raw.invert),
     posterize: raw.posterize && raw.posterize >= 2 ? Math.round(clamp(raw.posterize, 2, 64, 0)) : 0,
+    threshold: raw.threshold ? Math.round(clamp(raw.threshold, 1, 254, 0)) : 0,
     chromaKeyEnabled: Boolean(raw.chromaKeyEnabled),
     chromaKeyColour: /^#[0-9a-fA-F]{6}$/.test(raw.chromaKeyColour ?? '')
       ? (raw.chromaKeyColour as string)
@@ -486,6 +491,8 @@ export function effectFilters(effects: EffectsState): string[] {
     );
   }
   if (effects.posterize >= 2) f.push(`elbg=l=${effects.posterize}`);
+  const threshold = thresholdFilter(effects.threshold);
+  if (threshold) f.push(threshold);
   if (effects.edgeDetect) f.push('edgedetect=mode=colormix');
   if (effects.emboss) {
     const kernel = '-2 -1 0 -1 1 1 0 1 2';
