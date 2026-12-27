@@ -90,7 +90,7 @@ export function MusicCreationView() {
       void queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
     }
   };
-  const onError = (error: Error) =>
+  const onError = (error: { message: string }) =>
     toast.add({ type: 'error', title: error.message || t('music.creationFailed') });
 
   return (

@@ -571,7 +571,7 @@ function FileActionDialog({
   const [message, setMessage] = useState(
     kind === 'edit' ? `Update ${path}` : kind === 'rename' ? `Rename ${path}` : `Delete ${path}`,
   );
-  const fail = (error: Error) =>
+  const fail = (error: { message: string }) =>
     toast.add({ title: 'GitHub write failed', description: error.message });
   const write = useMutation(
     trpc.integrations.githubWriteFile.mutationOptions({

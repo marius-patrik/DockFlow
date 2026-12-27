@@ -122,7 +122,7 @@ export interface Zone {
   /** Rule-area restrictions; a true flag means "not allowed" in the zone. */
   keepout?: ZoneKeepout | undefined;
   /** Computed fill per layer, from the last refill. */
-  filledPolygons?: Array<{ layer: string; polygon: Array<[number, number]> }>;
+  filledPolygons?: Array<{ layer: string; polygon: Array<[number, number]> }> | undefined;
 }
 export type BoardGraphicKind =
   | 'line'
@@ -211,7 +211,7 @@ export interface Board {
   /** Unknown `(setup …)` children (stackup, …) re-emitted verbatim (§14). */
   setupPreserved?: SExpr[] | undefined;
   /** Board (auxiliary) and drill/place origins, mm (slice 25). */
-  origins?: { board: [number, number]; drill: [number, number] };
+  origins?: { board: [number, number]; drill: [number, number] } | undefined;
 }
 
 export const DEFAULT_LAYERS: BoardLayer[] = [

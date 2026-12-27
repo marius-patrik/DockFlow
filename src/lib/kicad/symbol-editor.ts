@@ -5,6 +5,7 @@
  * tree/search, fields table, and copy/export between libraries.
  * Coordinates are KiCad millimetres, Y up, 1.27 mm grid.
  */
+import type { PartialUndefined } from '../omit-undefined';
 import { serializeSymbolLibrary } from './library-files';
 import { parseSexpr } from './sexpr';
 import {
@@ -499,7 +500,7 @@ export function wizardSymbol(options: WizardOptions): EditableSymbol {
 export function deriveSymbol(
   parent: EditableSymbol,
   name: string,
-  overrides: Partial<
+  overrides: PartialUndefined<
     Pick<
       EditableSymbol,
       'description' | 'keywords' | 'datasheet' | 'footprint' | 'footprintFilters'
