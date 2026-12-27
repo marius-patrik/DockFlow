@@ -5317,3 +5317,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   (327 checked / 462 open on branch); 6 honest partials annotated
   (vision-AI alt, tagged-PDF binary, app-wide keyboard/announcements,
   captions node, save/export gate wiring).
+
+- 2026-12-28: Document §18 Printing slice 18 (stacked on §17):
+  printing engine (`src/lib/document/printing.ts` — printer
+  catalogue/capabilities, settings normalisation, page-range parser
+  incl. section ranges p1s2, job planner with copies/collate,
+  duplex side pairing, pages-per-sheet + booklet saddle-stitch
+  imposition, scale-to-paper, print-what listings, print
+  preparation with field/linked update + hidden-text stripping,
+  render manifest shared with PDF pagination, preview model),
+  `document.printing.*` auto-MCP, Print bar (toolbar + status bar)
+  with Backstage-style preview, EN/CS/SK. 9 parity boxes flipped
+  (336 checked / 453 open on branch); 5 honest partials annotated
+  (OS printer enumeration, per-section sources, booklet page-setup
+  integration, imposed-PDF binary, Print-to-PDF binary parity).
