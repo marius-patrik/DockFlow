@@ -473,8 +473,14 @@ with KiCad node round-trip, hyperlinks opening in the Browser panel,
 drawing-sheet frame + title block, paper/orientation/margins, plot to
 PDF/SVG/DXF/HPGL/PostScript colour or BW per-sheet or all sheets with
 scale; Graphics & page setup sidebar section, 379 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (371 checked /
-160 open).
+Slice 33: board setup + stackup §5 (layer types/user names, technical
+toggles, per-layer opacity/solo/favourites, colour themes with JSON
+import/export, high-contrast dimming, layer presets, per-entry stackup
+editor with finish/mask/silk, board/aux/grid origins, grid presets and
+magnetic pad/track-end/graphic/origin snapping; Board setup section,
+386 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (383 checked /
+148 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

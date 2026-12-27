@@ -325,21 +325,21 @@
 
 ### Board setup and stackup
 
-- [ ] Board setup dialog: layers, stackup, rules, defaults in one place
-- [ ] Copper layer count 1–32, enable/disable technical layers — partial slice 9: count 1–32 engine/API/panel + technical disable in setup model/API; panel toggle pending
-- [ ] Layer names, types (signal/power/mixed/jumper), user layer names
-- [ ] Physical stackup editor: material, thickness, dielectric constant — partial slice 9: stackup model/presets/`(setup (stackup …))` round-trip + API; per-entry editor UI pending
-- [ ] Stackup: copper thickness, solder mask colour/thickness, finish
+- [x] Board setup dialog: layers, stackup, rules, defaults in one place — slice 33, verified tests/unit/kicad-board-appearance.test.ts + scripts/kicad-smoke.ts slice-33 checks
+- [x] Copper layer count 1–32, enable/disable technical layers — slice 33, verified tests/unit/kicad-board-appearance.test.ts + scripts/kicad-smoke.ts slice-33 checks
+- [x] Layer names, types (signal/power/mixed/jumper), user layer names — slice 33, verified tests/unit/kicad-board-appearance.test.ts + scripts/kicad-smoke.ts slice-33 checks
+- [x] Physical stackup editor: material, thickness, dielectric constant — slice 33, verified tests/unit/kicad-board-appearance.test.ts + scripts/kicad-smoke.ts slice-33 checks
+- [x] Stackup: copper thickness, solder mask colour/thickness, finish — slice 33, verified tests/unit/kicad-board-appearance.test.ts + scripts/kicad-smoke.ts slice-33 checks
 - [x] Impedance-controlled stackup presets (fab presets) — slice 9, verified tests/unit/kicad-board-setup.test.ts (4L/6L impedance presets)
 - [x] Board thickness total computed from stackup — slice 9, verified tests/unit/kicad-board-setup.test.ts
-- [ ] Layer presets / favourites and layer set switching
-- [ ] Appearance panel: layer visibility, opacity, colour themes — partial slice 2: layer visibility + active layer done; opacity/themes pending
-- [ ] Colour themes: KiCad default, custom themes, import/export
-- [ ] High-contrast mode (dim inactive layers), layer solo
-- [ ] Board origin, grid origin, auxiliary origin placement
+- [x] Layer presets / favourites and layer set switching — slice 33, verified tests/unit/kicad-board-appearance.test.ts + scripts/kicad-smoke.ts slice-33 checks
+- [x] Appearance panel: layer visibility, opacity, colour themes — slice 33, verified tests/unit/kicad-board-appearance.test.ts + scripts/kicad-smoke.ts slice-33 checks
+- [x] Colour themes: KiCad default, custom themes, import/export — slice 33, verified tests/unit/kicad-board-appearance.test.ts + scripts/kicad-smoke.ts slice-33 checks
+- [x] High-contrast mode (dim inactive layers), layer solo — slice 33, verified tests/unit/kicad-board-appearance.test.ts + scripts/kicad-smoke.ts slice-33 checks
+- [x] Board origin, grid origin, auxiliary origin placement — slice 33, verified tests/unit/kicad-board-appearance.test.ts + scripts/kicad-smoke.ts slice-33 checks
 - [x] Units: mm, mil, inch; per-field unit parsing (e.g. `0.2mm`, `8mil`) — slice 9, verified tests/unit/kicad-board-setup.test.ts + panel constraint fields
-- [ ] Grid presets and custom grids, snap to grid/pads/tracks
-- [ ] Magnetic points: pads, track ends, graphics, origin
+- [x] Grid presets and custom grids, snap to grid/pads/tracks — slice 33, verified tests/unit/kicad-board-appearance.test.ts + scripts/kicad-smoke.ts slice-33 checks
+- [x] Magnetic points: pads, track ends, graphics, origin — slice 33, verified tests/unit/kicad-board-appearance.test.ts + scripts/kicad-smoke.ts slice-33 checks
 
 ### Design rules and constraints
 

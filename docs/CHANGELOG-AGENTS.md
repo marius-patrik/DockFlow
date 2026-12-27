@@ -4591,3 +4591,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   A–I, every item numbered within its section with a stable ID
   (A1, B3…); moving an item keeps its ID, IDs never reused, new items
   take the next unused number. AGENTS TODO rule updated to match.
+
+- 2026-12-27: PCB parity slice 33 board setup + stackup
+  (`docs/plans/kicad-board-setup.md`): appearance engine
+  (`board-appearance.ts` — themes JSON import/export, opacity/solo/
+  high-contrast display resolution, layer presets/favourites, grid
+  presets, magnetic snap, stackup ops), 7 new `kicad.setup.*`
+  procedures (386 kicad tools), Board setup panel editors (layer
+  types/user names/technical toggles, stackup entries, finish/mask/
+  silk, origins, grid/magnetic), editor solo/contrast/custom colours
+  + magnetic cursor snap. Parity 383/148.
