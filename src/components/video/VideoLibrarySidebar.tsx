@@ -5,6 +5,7 @@ import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { VideoCastSection } from '@/components/video/VideoCastSection';
 import { VideoConvertSection } from '@/components/video/VideoConvertSection';
 import { VideoDiscCaptureSection } from '@/components/video/VideoDiscCaptureSection';
 import { VideoMetadataSection } from '@/components/video/VideoMetadataSection';
@@ -283,6 +284,7 @@ export function VideoLibrarySidebar({
         onPlayUrl={onPlayUrl}
         onPlayPath={(itemPath) => onPlay(itemPath, 0)}
       />
+      <VideoCastSection currentPath={currentPath} onPlayUrl={onPlayUrl} />
       <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
       {snapshotSection}
       <VideoConvertSection currentPath={currentPath} />

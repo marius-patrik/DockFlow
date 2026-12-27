@@ -521,8 +521,8 @@ export function VideoNetworkSection({
               </p>
             ) : null}
             <p className="text-muted-foreground">
-              Chromecast/AirPlay output is not available in the web shell; DLNA renderer push is
-              pending (browse + play works above).
+              Discovery, renderer push and Chromecast/AirPlay pickers live in Cast &amp; DLNA
+              below.
             </p>
           </div>
         ) : null}

@@ -1,5 +1,6 @@
 import {
   AudioLines,
+  Cast,
   Camera,
   Captions,
   Gauge,
@@ -170,6 +171,48 @@ export function buildVideoToolbarContributions(params: VideoToolbarParams): Tool
         icon: PictureInPicture2,
         disabled: !opened,
         onSelect: onPip,
+      },
+      {
+        id: 'video.cast',
+        label: 'Cast',
+        icon: Cast,
+        disabled: !opened,
+        submenu: (() => {
+          try {
+            const parsed = JSON.parse(
+              localStorage.getItem('dockflow.video.renderers') ?? '[]',
+            ) as Array<{ descriptionUrl?: string; friendlyName?: string | null; canRender?: boolean }>;
+            const renderers = parsed.filter((entry) => entry.canRender && entry.descriptionUrl);
+            if (renderers.length === 0)
+              return [
+                {
+                  id: 'video.cast.none',
+                  label: 'Discover devices in Cast & DLNA first',
+                  disabled: true,
+                  onSelect: () => undefined,
+                },
+              ];
+            return renderers.map((entry) => ({
+              id: `video.cast.${entry.descriptionUrl}`,
+              label: entry.friendlyName ?? (entry.descriptionUrl as string),
+              onSelect: () =>
+                window.dispatchEvent(
+                  new CustomEvent('dockflow-video-cast', {
+                    detail: { descriptionUrl: entry.descriptionUrl },
+                  }),
+                ),
+            }));
+          } catch {
+            return [
+              {
+                id: 'video.cast.none',
+                label: 'Discover devices in Cast & DLNA first',
+                disabled: true,
+                onSelect: () => undefined,
+              },
+            ];
+          }
+        })(),
       },
       {
         id: 'video.rate',

@@ -94,6 +94,7 @@ import { extractDiscTitle, inspectDisc, startCapture } from '../src/server/video
 import { sha256File, thumbnailFor } from '../src/server/video-metadata';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 import { resolveOpenTarget } from '../src/server/video-open';
+import { handleDlnaRequest } from '../src/server/video-cast';
 import { digestProbeUrl } from '../src/server/video-streaming';
 
 let failures = 0;
@@ -1542,6 +1543,41 @@ check(
     'watchRoomCommand' in videoRouter._def.procedures &&
     'watchRoomChat' in videoRouter._def.procedures &&
     'watchRoomLeave' in videoRouter._def.procedures,
+);
+
+// Slice 20 (§24): cast/DLNA engine + token refusal + real transcode pipe.
+check(
+  'SSDP search + sink decision (§24)',
+  buildSsdpSearch('urn:schemas-upnp-org:device:MediaRenderer:1').includes('M-SEARCH') &&
+    decideRendererPlayback(
+      { container: 'mkv', videoCodec: 'hevc', height: 2160, bitrateKbps: null, mimeType: 'video/x-matroska' },
+      parseSinkProtocolInfo('<Sink>http-get:*:video/mp4:*</Sink>'),
+      'auto',
+    ).profile.id === '1080p',
+);
+const dlnaRefused = await handleDlnaRequest(
+  new Request('http://127.0.0.1/api/video/dlna/unknown-token/device.xml'),
+);
+check('DLNA share token refusal (§24)', dlnaRefused?.status === 403);
+const castTranscode = Bun.spawn(
+  ['ffmpeg', ...buildRendererTranscodeArgs(mkvPath, rendererProfileById('480p'))],
+  { stdout: 'pipe', stderr: 'ignore' },
+);
+const castBytes = (await new Response(castTranscode.stdout).arrayBuffer()).byteLength;
+check(
+  'renderer transcode pipe renders MPEG-TS (§24)',
+  (await castTranscode.exited) === 0 && castBytes > 1000,
+);
+check(
+  'cast procedures present (auto-MCP)',
+  'castCatalogue' in videoRouter._def.procedures &&
+    'upnpDiscover' in videoRouter._def.procedures &&
+    'rendererProtocolInfo' in videoRouter._def.procedures &&
+    'rendererPlay' in videoRouter._def.procedures &&
+    'rendererControl' in videoRouter._def.procedures &&
+    'dlnaShareCreate' in videoRouter._def.procedures &&
+    'dlnaShareRevoke' in videoRouter._def.procedures &&
+    'dlnaShareStatus' in videoRouter._def.procedures,
 );
 
 await rm(openDir, { recursive: true, force: true });
