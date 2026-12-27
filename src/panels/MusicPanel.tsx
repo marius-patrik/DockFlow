@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Disc3,
   Download,
+  Heart,
   Link2,
   ListMusic,
   ListPlus,
@@ -19,6 +20,7 @@ import {
   SkipBack,
   SkipForward,
   Sparkles,
+  Trash2,
   Upload,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
