@@ -21,11 +21,27 @@ import {
   SCOPE_OVERLAYS,
   TONE_MAP_CURVES,
 } from '../lib/video-display';
+import {
+  AUDIO_STAGES,
+  audioFilterChain,
+  audioOutputChannels,
+  COMPRESSOR_PRESET_NAMES,
+  CROSSFEED_PROFILES,
+  DEFAULT_AUDIO_EFFECTS,
+  EQ_PRESET_NAMES,
+  normalizeAudioEffects,
+  REPLAYGAIN_MODES,
+  replayGainDbFor,
+  RESAMPLE_QUALITIES,
+  SPATIAL_MODES,
+  type AudioEffectsState,
+} from '../lib/video-audio';
 import { auth } from './auth';
 import { hasHostAccess } from './host-access';
 import { effectiveHost } from './hosts/effective-host';
 import { fetchRemoteToCache } from './hosts/remote-source';
 import { hostProcedure, protectedProcedure, t } from './procedure';
+import { videoAudioProcedures } from './video-audio';
 import { handleSoutRequest, videoConvertProcedures } from './video-convert';
 import { handleCaptureRequest, videoDiscProcedures } from './video-disc';
 import { videoLibraryProcedures } from './video-library';
@@ -102,6 +118,8 @@ export interface VideoOptions {
   maxHeight: number | null;
   /** A/V sync: positive delays audio, negative advances it (slice 9). */
   audioDelayMs: number;
+  /** Slice 12 §10 ordered audio effects chain. */
+  audio: AudioEffectsState;
 }
 export const DEFAULT_VIDEO_OPTIONS: VideoOptions = {
   audioStream: null,
@@ -112,6 +130,7 @@ export const DEFAULT_VIDEO_OPTIONS: VideoOptions = {
   display: DEFAULT_DISPLAY,
   maxHeight: null,
   audioDelayMs: 0,
+  audio: DEFAULT_AUDIO_EFFECTS,
 };
 export interface Rendition {
   id: string;
@@ -389,18 +408,34 @@ export function decidePipeline(
       reason: 'Deinterlace/adjustments/effects requested; server filter chain + ABR ladder.',
     };
   }
-  if (options.audioDelayMs !== 0) {
+  const audioEffects = normalizeAudioEffects(options.audio);
+  const replayGainDb = replayGainDbFor(
+    probe.tags,
+    audioEffects.replayGainMode,
+    audioEffects.replayGainPreventClipping,
+  );
+  const audioChain = audioFilterChain(audioEffects, {
+    channels: probe.streams.find((s) => s.kind === 'audio')?.channels ?? null,
+    replayGainDb,
+  });
+  if (options.audioDelayMs !== 0 || audioChain !== null) {
     const videoStream = probe.streams.find((s) => s.kind === 'video');
     const videoCap = videoStream ? VIDEO_CODEC_CAP[videoStream.codec] : undefined;
     const videoOk = !videoStream || (videoCap !== undefined && caps[videoCap]);
+    const what =
+      audioChain !== null && options.audioDelayMs !== 0
+        ? `Audio effects chain + ${options.audioDelayMs} ms delay`
+        : audioChain !== null
+          ? 'Audio effects chain'
+          : `Audio delay ${options.audioDelayMs} ms`;
     return videoOk
       ? {
           kind: 'audio-transcode',
-          reason: `Audio delay ${options.audioDelayMs} ms applied server-side; copy video, encode AAC.`,
+          reason: `${what} applied server-side; copy video, encode AAC.`,
         }
       : {
           kind: 'transcode',
-          reason: `Audio delay ${options.audioDelayMs} ms + undecodable video; encode H.264/AAC ladder.`,
+          reason: `${what} + undecodable video; encode H.264/AAC ladder.`,
         };
   }
   const video = probe.streams.find((s) => s.kind === 'video');
@@ -504,16 +539,35 @@ function ffmpegArgs(
     args.push('-c:v', 'copy');
   }
   if (audio) {
+    const audioEffects = normalizeAudioEffects(session.options.audio);
+    const chain = audioFilterChain(audioEffects, {
+      channels: audio.channels,
+      replayGainDb: replayGainDbFor(
+        probe.tags,
+        audioEffects.replayGainMode,
+        audioEffects.replayGainPreventClipping,
+      ),
+    });
     const delayFilter = audioDelayFilter(session.options.audioDelayMs ?? 0);
-    if (delayFilter) args.push('-af', delayFilter);
+    const combined = [chain, delayFilter].filter(Boolean).join(',');
+    if (combined) args.push('-af', combined);
     if (
-      !delayFilter &&
+      !combined &&
       session.pipeline === 'remux' &&
       (audio.codec === 'aac' || audio.codec === 'mp3')
     ) {
       args.push('-c:a', 'copy');
     } else {
-      args.push('-c:a', 'aac', '-b:a', String(rendition?.audioBitrate ?? 192_000), '-ac', '2');
+      args.push(
+        '-c:a',
+        'aac',
+        '-b:a',
+        String(rendition?.audioBitrate ?? 192_000),
+        '-ac',
+        String(audioOutputChannels(audioEffects)),
+      );
+      if (audioEffects.resampleRate > 0 && !audioEffects.bypassAll)
+        args.push('-ar', String(audioEffects.resampleRate));
     }
   }
   args.push(
@@ -788,6 +842,7 @@ async function openSession(
     ...options,
     effects: normalizeEffects(options.effects),
     display: normalizeDisplay(options.display),
+    audio: normalizeAudioEffects(options.audio),
   };
   let logoAbsPath: string | null = null;
   if (options.effects.overlay.logoPath) {
@@ -917,7 +972,39 @@ const effectsInput = z
   })
   .prefault({});
 
+const audioInput = z
+  .object({
+    bypassAll: z.boolean().default(false),
+    order: z.array(z.enum(AUDIO_STAGES)).max(8).default([...AUDIO_STAGES]),
+    normalizeEnabled: z.boolean().default(false),
+    normalizeTargetLufs: z.number().min(-36).max(-5).default(-14),
+    eqEnabled: z.boolean().default(false),
+    eqPreset: z.enum(EQ_PRESET_NAMES as [string, ...string[]]).default('flat'),
+    eqBands: z.array(z.number().min(-20).max(20)).max(10).default([]),
+    preampDb: z.number().min(-20).max(20).default(0),
+    compressorEnabled: z.boolean().default(false),
+    compressorPreset: z.enum(COMPRESSOR_PRESET_NAMES as [string, ...string[]]).default('night'),
+    compThresholdDb: z.number().min(-60).max(0).default(-26),
+    compRatio: z.number().min(1).max(20).default(8),
+    compAttackMs: z.number().min(0.01).max(2000).default(5),
+    compReleaseMs: z.number().min(1).max(9000).default(500),
+    compMakeupDb: z.number().min(0).max(24).default(6),
+    spatialMode: z.enum(SPATIAL_MODES).default('off'),
+    stereoWidth: z.number().min(0).max(2.5).default(1.5),
+    crossfeedProfile: z.enum(CROSSFEED_PROFILES).default('cmoy'),
+    pitchSemitones: z.number().min(-12).max(12).default(0),
+    karaokeEnabled: z.boolean().default(false),
+    karaokeStrength: z.number().min(0).max(1).default(0.9),
+    dialogueEnabled: z.boolean().default(false),
+    replayGainMode: z.enum(REPLAYGAIN_MODES).default('off'),
+    replayGainPreventClipping: z.boolean().default(true),
+    resampleRate: z.number().int().min(0).max(192000).default(0),
+    resampleQuality: z.enum(RESAMPLE_QUALITIES).default('standard'),
+  })
+  .prefault({});
+
 export const videoRouter = t.router({
+  ...videoAudioProcedures,
   ...videoLibraryProcedures,
   ...videoConvertProcedures,
   ...videoNetworkProcedures,
@@ -984,6 +1071,7 @@ export const videoRouter = t.router({
               .prefault({}),
             maxHeight: z.number().int().min(144).max(4320).nullable().default(null),
             audioDelayMs: z.number().int().min(-60000).max(60000).default(0),
+            audio: audioInput,
           })
           .prefault({}),
       }),
