@@ -1,6 +1,5 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { MetaballOperator } from '@/lib/blender/evaluate-metaball';
 import { metaballStatistics } from '@/lib/blender/evaluate-metaball';
 import type {
@@ -9,6 +8,7 @@ import type {
   MetaballElementType,
   Vec3,
 } from '@/lib/blender/scene-types';
+import { NumberField } from './NumberField';
 
 /** Metaball properties (slice 8): threshold/resolution/display for
  * the family basis, per-element type/position/radius/stiffness/size/

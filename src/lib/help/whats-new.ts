@@ -280,6 +280,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      '3D Model inspector number fields behave like numeric settings: clear safely, Esc undoes, values format on blur',
+    surface: '3D Model',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Slide and Vector inspector number fields behave like numeric settings: clear safely, Esc undoes, values clamp and format on blur',
     surface: 'Slide / Vector',
   },

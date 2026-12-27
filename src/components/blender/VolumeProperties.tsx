@@ -1,9 +1,9 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { VolumeOperator, VolumePreset } from '@/lib/blender/evaluate-volume';
 import { volumeSlice, volumeStatistics } from '@/lib/blender/evaluate-volume';
 import type { BlenderVolume, Vec3, VolumeDisplay } from '@/lib/blender/scene-types';
+import { NumberField } from './NumberField';
 
 /** Volume properties (slice 13): resolution/domain, grid list with
  * operators (fill/clear/scale/invert/blur/paint), clipping, step

@@ -630,6 +630,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   `type="number"` remains in CAD. Remaining: PCB/Image/Video/
   Music helpers (phases 40/41 merge-pending) and the 3D sidebar
   (phase 37 merge-pending).)
+  Phase 37, docs/plans/ux-phase37.md: adoption wave 4 — the
+  eleven copied private `NumberField` helpers in the 3D Model
+  sidebar (121 fields) are one shared component rendering the
+  shared control; clearing a bevel/brush/scale field no longer
+  commits 0 mid-edit.
+  Remaining: the long tail of panel numeric fields (per-panel
+  helpers in CAD/PCB/Image/Video/Music/Document bars).)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

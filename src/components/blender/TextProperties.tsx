@@ -1,7 +1,7 @@
 import { useId } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { BlenderObject, BlenderText } from '@/lib/blender/scene-types';
+import { NumberField } from './NumberField';
 
 /** Text properties (slice 9): body, font, alignment, spacing,
  * shear, extrude/bevel/offset/resolution, fill, text-box wrap and

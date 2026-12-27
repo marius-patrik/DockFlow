@@ -1,9 +1,9 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { LatticeOperator } from '@/lib/blender/evaluate-lattice';
 import { latticeStatistics } from '@/lib/blender/evaluate-lattice';
 import type { BlenderLattice, LatticeInterpolation, Vec3 } from '@/lib/blender/scene-types';
+import { NumberField } from './NumberField';
 
 /** Lattice properties (slice 11): U/V/W resolution (resampling
  * operators preserve the deformed shape), per-axis interpolation,

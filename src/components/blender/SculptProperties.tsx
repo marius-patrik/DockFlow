@@ -3,7 +3,6 @@ import { BrushAssetShelf } from '@/components/blender/BrushAssetShelf';
 import { BrushTextureControls } from '@/components/blender/BrushTextureControls';
 import { FalloffCurveEditor } from '@/components/blender/FalloffCurveEditor';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { BrushAsset } from '@/lib/blender/brush-assets';
 import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
 import {
@@ -22,6 +21,7 @@ import type {
   SculptTrimMode,
 } from '@/lib/blender/sculpt-advanced';
 import { multiresStatistics, type SculptMultiresOperator } from '@/lib/blender/sculpt-multires';
+import { NumberField } from './NumberField';
 
 /** Sculpt properties (slice 14): brush picker + radius/strength/
  * falloff/spacing/plane/autosmooth, symmetry, mask + face-set

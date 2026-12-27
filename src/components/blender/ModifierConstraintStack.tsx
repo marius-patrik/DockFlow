@@ -1,13 +1,12 @@
 import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, Trash2 } from 'lucide-react';
-import { useId } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type {
   BlenderConstraint,
   BlenderConstraintType,
   BlenderModifier,
   BlenderObject,
 } from '@/lib/blender/scene-types';
+import { NumberField } from './NumberField';
 
 const MODIFIER_TYPES: BlenderModifier['type'][] = [
   'array',
@@ -86,16 +85,19 @@ function ModifierParams(props: {
           />
           <NumberField
             label="Offset X"
+            step="0.1"
             value={m.offset[0]}
             onChange={(v) => set({ offset: [v, m.offset[1], m.offset[2]] })}
           />
           <NumberField
             label="Offset Y"
+            step="0.1"
             value={m.offset[1]}
             onChange={(v) => set({ offset: [m.offset[0], v, m.offset[2]] })}
           />
           <NumberField
             label="Offset Z"
+            step="0.1"
             value={m.offset[2]}
             onChange={(v) => set({ offset: [m.offset[0], m.offset[1], v] })}
           />

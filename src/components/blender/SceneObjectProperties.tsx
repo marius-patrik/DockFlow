@@ -1,6 +1,4 @@
-import { useId } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
-import { Input } from '@/components/ui/input';
 import {
   cameraFieldOfView,
   defaultCamera,
@@ -17,6 +15,7 @@ import type {
   BlenderObject,
   BlenderSpeaker,
 } from '@/lib/blender/scene-types';
+import { NumberField } from './NumberField';
 
 /** Empty/light/camera/speaker properties (slice 12). Mutations go
  * through the server procedures (the same API agents use over MCP);

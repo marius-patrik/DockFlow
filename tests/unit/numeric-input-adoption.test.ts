@@ -11,6 +11,7 @@ const read = (path: string) => readFileSync(join(import.meta.dir, '../..', path)
  * bounds instead of raw number inputs writing on every keystroke.
  */
 describe('numeric input adoption (phases 34-39)', () => {
+describe('numeric input adoption (phases 34-37)', () => {
   test('shared component carries the phase 32 behaviour', () => {
     const source = read('src/components/NumericInput.tsx');
     expect(source).toContain('commitNumericInput');
@@ -176,5 +177,32 @@ describe('numeric input adoption (phases 34-39)', () => {
     expect(panel).toContain('id="cad-extrude-depth"');
     expect(panel).not.toContain('type="number"');
     expect(panel).not.toContain('Number(event.target.value)');
+  test('3D inspector fields share one NumberField rendering NumericInput (phase 37)', () => {
+    const shared = read('src/components/blender/NumberField.tsx');
+    expect(shared).toContain('<NumericInput');
+    expect(shared).toContain('useId');
+    expect(shared).toContain('htmlFor={id}');
+    expect(shared).not.toContain('type="number"');
+    for (const name of [
+      'CurveProperties',
+      'MetaballProperties',
+      'TextProperties',
+      'LatticeProperties',
+      'ModifierConstraintStack',
+      'PointCloudProperties',
+      'SceneObjectProperties',
+      'SurfaceProperties',
+      'VolumeProperties',
+      'PaintProperties',
+      'SculptProperties',
+    ]) {
+      const source = read(`src/components/blender/${name}.tsx`);
+      expect(source).toContain("from './NumberField'");
+      expect(source).not.toContain('function NumberField');
+      expect(source).not.toContain('Number(e.target.value) || 0');
+    }
+    // The modifier stack copy defaulted to step 0.1; its step-less
+    // array-offset fields keep that stepping explicitly.
+    expect(read('src/components/blender/ModifierConstraintStack.tsx')).toContain('step="0.1"');
   });
 });

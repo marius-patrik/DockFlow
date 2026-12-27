@@ -4305,3 +4305,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   explorer.fileNesting.enabled/patterns, git.autofetch/autofetchPeriod;
   all general theme-managed keys, VS Code profile data, pure engines
   unit-tested. Parity 155 -> 159 checked / 492 open.
+
+- 2026-12-27 UX phase 37 (docs/plans/ux-phase37.md): numeric-input
+  adoption wave 4 — the eleven copied private `NumberField`
+  helpers in the 3D Model sidebar (Curve/Metaball/Text/Lattice/
+  Modifier-Constraint/PointCloud/SceneObject/Surface/Volume/
+  Paint/Sculpt, 121 fields) are one shared
+  `src/components/blender/NumberField.tsx` rendering the shared
+  `NumericInput`; clearing a field no longer commits 0 mid-edit,
+  decimal commas parse, Esc undoes. Modifier-stack step-less
+  fields keep their 0.1 stepping explicitly. Adoption pins
+  extended (20/20 with the engine suite).

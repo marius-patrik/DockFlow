@@ -1,9 +1,9 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { CurveOperator } from '@/lib/blender/evaluate-curve';
 import { curveStatistics } from '@/lib/blender/evaluate-curve';
 import type { BlenderCurve, CurveHandleType, CurveSplineType } from '@/lib/blender/scene-types';
+import { NumberField } from './NumberField';
 
 /** Curve properties (slice 7): geometry (bevel/extrude/resolution),
  * per-spline type/cyclic/order, point radius/tilt/handle, and the
