@@ -1,4 +1,10 @@
 import { defaultConstraint, evaluateTransform } from '../src/lib/blender/evaluate-constraints';
+import {
+  applyCurveOperator,
+  curveLength,
+  defaultCurve,
+  evaluateCurveMesh,
+} from '../src/lib/blender/evaluate-curve';
 import { defaultModifier, evaluateModifiers } from '../src/lib/blender/evaluate-modifiers';
 import { exportGltf } from '../src/lib/blender/export-gltf';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
@@ -303,6 +309,40 @@ const modGltf = parseGltfJson(Buffer.from(exportGltf(modDoc, 'Mod'), 'utf8')) as
 };
 check('export applies modifiers (48 flat verts)', modGltf.accessors[0]?.count === 48);
 
+// Slice 7 curves: bevelled circle tube, extruded profile, operators,
+// and glTF export of the evaluated curve mesh.
+const circle = defaultCurve('circle');
+const circleTube = evaluateCurveMesh(circle);
+check(
+  'curve circle tube manifold with volume',
+  circleTube !== null &&
+    meshStatistics(circleTube).nonManifoldEdges === 0 &&
+    meshStatistics(circleTube).volume > 0,
+);
+const bezier = defaultCurve('bezier');
+check('curve bezier length 2', Math.abs(curveLength(bezier) - 2) < 1e-9);
+const curveSubdivided = applyCurveOperator(circle, { type: 'subdivide', splineIndex: 0 });
+check('curve subdivide doubles points', curveSubdivided.splines[0]?.points.length === 8);
+const curveDoc = defaultSceneDocument();
+curveDoc.objects.push({
+  id: 'curve-1',
+  name: 'Circle',
+  kind: 'curve',
+  curve: circle,
+  transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+  color: '#8a8f98',
+  visible: true,
+});
+const curveGltf = parseGltfJson(Buffer.from(exportGltf(curveDoc, 'Curve'), 'utf8')) as {
+  nodes: Array<{ name: string; mesh?: number }>;
+  meshes: unknown[];
+};
+check(
+  'export evaluates curve to mesh',
+  curveGltf.nodes.find((node) => node.name === 'Circle')?.mesh !== undefined &&
+    curveGltf.meshes.length === 2,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -317,6 +357,10 @@ for (const expected of [
   'dockflow_blender_applyModifier',
   'dockflow_blender_addConstraint',
   'dockflow_blender_evaluatedObject',
+  'dockflow_blender_updateCurve',
+  'dockflow_blender_curveOperator',
+  'dockflow_blender_curveStatistics',
+  'dockflow_blender_convertToMesh',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

@@ -173,11 +173,11 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   (`src/lib/kicad/`, s-expression round-trip, ERC/DRC, manufacturing
   outputs, calculators), `kicad.*` auto-MCP; `scripts/kicad-smoke.ts`.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
-  contract `docs/plans/blender-editor.md`; slice 3 live 2026-12-27:
-  modifier stack (Array/Mirror/Subdivision/Solidify/Simple Deform/
-  Triangulate/Smooth, apply/reorder/mute) + constraint stack (Copy/
-  Limit/Damped Track) evaluated server-side (`evaluate-modifiers.ts`,
-  `evaluate-constraints.ts`), viewport echo + glTF export applied.
+  contract `docs/plans/blender-editor.md`; slices 1–7 live 2026-12-27:
+  mesh operators (bevel/loop-cut/bisect/knife), modifier + constraint
+  stacks, curve objects (Bézier/NURBS/poly, bevel/extrude evaluation,
+  convert-to-mesh) — all server-side (`src/lib/blender/`), viewport
+  echo + glTF export applied, auto-MCP.
   Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (720 items),
   contract `docs/plans/fusion360-editor.md`. Slice 3 (2026-12-27): solid
   core in OCCT worker (primitives/revolve/fillet/chamfer/shell/draft/hole/

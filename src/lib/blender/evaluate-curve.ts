@@ -32,12 +32,22 @@ const normalize = (a: Vec3): Vec3 => {
 };
 const lerp = (a: Vec3, b: Vec3, t: number): Vec3 => add(a, scale(sub(b, a), t));
 
+let curveIdCounter = 0;
+function nextCurveId(prefix: string): string {
+  curveIdCounter += 1;
+  return `${prefix}-${curveIdCounter}-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 function point(
   co: Vec3,
   handleType: CurveHandleType = 'auto',
   extra: Partial<BlenderCurvePoint> = {},
 ): BlenderCurvePoint {
-  return { co, handleType, radius: 1, tilt: 0, weight: 1, ...extra };
+  return { id: nextCurveId('point'), co, handleType, radius: 1, tilt: 0, weight: 1, ...extra };
+}
+
+function splineWithId(spline: BlenderSpline): BlenderSpline {
+  return { id: nextCurveId('spline'), ...spline };
 }
 
 export function defaultCurve(preset: CurvePreset): BlenderCurve {
@@ -53,13 +63,13 @@ export function defaultCurve(preset: CurvePreset): BlenderCurve {
   switch (preset) {
     case 'bezier':
       base.splines = [
-        {
+        splineWithId({
           type: 'bezier',
           cyclic: false,
           order: 4,
           useEndpoint: true,
           points: [point([-1, 0, 0]), point([1, 0, 0])],
-        },
+        }),
       ];
       return base;
     case 'circle': {
@@ -72,20 +82,20 @@ export function defaultCurve(preset: CurvePreset): BlenderCurve {
         [0, 0, -1],
       ];
       base.splines = [
-        {
+        splineWithId({
           type: 'bezier',
           cyclic: true,
           order: 4,
           useEndpoint: true,
           points: pts.map((co) => point(co)),
-        },
+        }),
       ];
       base.bevelDepth = 0.05;
       return base;
     }
     case 'nurbs':
       base.splines = [
-        {
+        splineWithId({
           type: 'nurbs',
           cyclic: false,
           order: 4,
@@ -96,12 +106,12 @@ export function defaultCurve(preset: CurvePreset): BlenderCurve {
             point([0.5, 0, -1]),
             point([1.5, 0, 0]),
           ],
-        },
+        }),
       ];
       return base;
     case 'poly':
       base.splines = [
-        {
+        splineWithId({
           type: 'poly',
           cyclic: false,
           order: 2,
@@ -111,7 +121,7 @@ export function defaultCurve(preset: CurvePreset): BlenderCurve {
             point([0, 0, 1], 'vector'),
             point([1, 0, 0], 'vector'),
           ],
-        },
+        }),
       ];
       return base;
   }

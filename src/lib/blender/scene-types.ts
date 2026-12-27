@@ -29,6 +29,7 @@ export type CurveHandleType = 'free' | 'aligned' | 'vector' | 'auto';
 export type CurveSplineType = 'bezier' | 'nurbs' | 'poly';
 
 export interface BlenderCurvePoint {
+  id?: string;
   co: Vec3;
   handleLeft?: Vec3;
   handleRight?: Vec3;
@@ -42,6 +43,7 @@ export interface BlenderCurvePoint {
 }
 
 export interface BlenderSpline {
+  id?: string;
   type: CurveSplineType;
   cyclic: boolean;
   /** NURBS order (degree + 1), 2..6. */

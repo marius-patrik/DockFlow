@@ -6,6 +6,7 @@ import { z } from 'zod';
 const vec3 = z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]);
 
 const curvePointInput = z.object({
+  id: z.string().max(100).optional(),
   co: vec3,
   handleLeft: vec3.optional(),
   handleRight: vec3.optional(),
@@ -16,6 +17,7 @@ const curvePointInput = z.object({
 });
 
 const splineInput = z.object({
+  id: z.string().max(100).optional(),
   type: z.enum(['bezier', 'nurbs', 'poly']),
   cyclic: z.boolean(),
   order: z.number().int().min(2).max(6),

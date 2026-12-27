@@ -1,6 +1,15 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 6 implemented 2026-12-27 (knife tool K: view-space
+Status: slice 7 implemented 2026-12-27 (curve objects §5: Bézier /
+NURBS / poly splines with handle types, radius/tilt/weight, cyclic,
+order + endpoint interpolation; server evaluation to bevel tube
+(parallel-transport/Z-up twist, fill caps) or extruded filled cyclic
+profile (ear-clipped caps), line display when unbevelled; curve
+operators subdivide (de Casteljau-exact) / switch direction / toggle
+cyclic / extrude+delete point / handle type / spline-type conversion /
+radius/tilt/move point / add+delete spline; convert-to-mesh,
+statistics, glTF export of evaluated mesh, Add-curve presets +
+CurveProperties sidebar; all auto-MCP). Slice 6 implemented 2026-12-27 (knife tool K: view-space
 ribbon cut server operator `knifeCut` — occlusion depth test,
 cut-through, snap to vertices/edge midpoints, axis cut, angle
 constrain, measure display; panel click-to-place path with overlay,
@@ -34,8 +43,9 @@ menu, operator parameters + statistics in the sidebar, E/I/X/A keys);
 edited meshes render in the viewport and export through glTF.
 Remaining slice-2 scope: knife project, modal tools (bevel/loop-cut drag),
 loop-cut falloff type, bevel loop slide + miter types,
-proportional/mirror compose in modal tools, curves/text/metaballs
-(§5), multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
+proportional/mirror compose in modal tools, text/metaballs/surfaces
+(§5 remainder), bevel profile/taper objects, curve pen/draw tools,
+multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
 slice-1/2 items partial, none flipped until full parity behaviour
 verifies).
 

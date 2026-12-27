@@ -1099,3 +1099,21 @@ Older entries: `docs/maintenance-log-archive.md`.
   fixture relay with segments written. Remaining §15/§24/§36: DLNA/
   cast, manual remote quality override, SAP, digest auth, header-editor
   UI, network cache settings, YouTube extraction decision.
+
+- 2026-12-27: 3D slice 7 curve objects (plan §5, parity §5 partials):
+  `BlenderCurve` model (Bézier/NURBS/poly splines, handle types
+  free/aligned/vector/auto, per-point radius/tilt/weight, cyclic,
+  NURBS order + endpoint interpolation), pure evaluation in
+  `evaluate-curve.ts` (parallel-transport/Z-up frames, bevel tube with
+  fill caps, extruded filled cyclic profile with ear-clipped caps,
+  line when unbevelled), curve operators (de Casteljau subdivide,
+  switch direction, toggle cyclic, extrude/delete point, handle type,
+  spline-type conversion, radius/tilt/move, add/delete spline),
+  server `blender.updateCurve/curveOperator/curveStatistics/
+  convertToMesh` + Add-curve presets (auto-MCP), glTF export and
+  viewport echo of the evaluated mesh, CurveProperties sidebar.
+  Verified: unit 11/11 (analytic tube/extrude volumes, manifold,
+  NURBS endpoint/weight, operator guards), blender-smoke all ok incl.
+  MCP projection of the four new tools. Remaining §5: text/metaballs/
+  surfaces, bevel profile/taper objects, pen/draw tools, modal
+  radius/tilt, mesh→curve.

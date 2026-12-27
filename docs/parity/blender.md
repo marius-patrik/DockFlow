@@ -159,7 +159,7 @@
 ### Add & primitives
 
 - [ ] Add mesh primitives: plane, cube, circle, UV sphere, ico sphere, cylinder, cone, torus, grid, monkey (Suzanne)
-- [ ] Add curve, surface, metaball, text, armature, lattice, empty, image, light, camera, speaker, force field, collection instance, Grease Pencil (§5, §12, §14)
+- [ ] Add curve, surface, metaball, text, armature, lattice, empty, image, light, camera, speaker, force field, collection instance, Grease Pencil (§5, §12, §14) — partial slice 7: curve presets (Bézier/circle/NURBS/poly) in Add menu
 - [ ] Primitive creation options in redo panel: segments, radius, depth, fill type, location, rotation, enter-edit-mode toggle
 - [ ] Add objects at 3D cursor with cursor orientation option
 - [ ] Add-ons' extra objects surface in the Add menu (§18)
@@ -197,7 +197,7 @@
 - [ ] Duplicate (Shift+D), linked duplicate (Alt+D) sharing data-block
 - [ ] Delete (X) with confirm options; delete hierarchy
 - [ ] Join objects (Ctrl+J), separate by material/loose parts/selection (edit mode P)
-- [ ] Convert object type: mesh ↔ curve ↔ text ↔ metaball ↔ Grease Pencil, evaluated conversion
+- [ ] Convert object type: mesh ↔ curve ↔ text ↔ metaball ↔ Grease Pencil, evaluated conversion — partial slice 7: curve→mesh evaluated conversion live
 - [ ] Parent (Ctrl+P): object, armature deform, bone, bone relative, vertex, vertex triangle, curve deform, lattice deform, path constraint
 - [ ] Clear parent (Alt+P): keep transform / clear transform / clear inverse
 - [ ] Parent inverse matrix editing; make parent without inverse
@@ -423,15 +423,15 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ### Curves
 
-- [ ] Bézier curve add: control points, handle types (free, aligned, vector, auto), handle length/angle editing
-- [ ] NURBS curve: order, endpoints, resolution, weights, cyclic, knot modes
-- [ ] Poly spline curves; spline types convertible per spline
-- [ ] Curve edit tools: extrude, subdivide, switch direction, make cyclic, separate, duplicate, delete segment
-- [ ] Tilt (Ctrl+T), radius (Alt+S), mean radius/tilt clear; twist methods (minimum, tangent, Z-up)
-- [ ] Bevel depth/profile object, taper object, fill caps, bevel resolution
-- [ ] Extrude depth, offset, fill mode (full/back/front/none), resolution U/V
+- [ ] Bézier curve add: control points, handle types (free, aligned, vector, auto), handle length/angle editing — partial slice 7: presets + handle types + point move/radius/tilt in sidebar; viewport handle dragging remains
+- [ ] NURBS curve: order, endpoints, resolution, weights, cyclic, knot modes — partial slice 7: order/endpoint/weights/cyclic/resolution evaluated server-side; knot modes remain
+- [ ] Poly spline curves; spline types convertible per spline — partial slice 7: poly splines + per-spline type conversion live
+- [ ] Curve edit tools: extrude, subdivide, switch direction, make cyclic, separate, duplicate, delete segment — partial slice 7: extrude point/subdivide/switch direction/toggle cyclic/delete point live; separate/duplicate/delete segment remain
+- [ ] Tilt (Ctrl+T), radius (Alt+S), mean radius/tilt clear; twist methods (minimum, tangent, Z-up) — partial slice 7: per-point radius/tilt fields + minimum/Z-up twist; modal Ctrl+T/Alt+S + tangent method remain
+- [ ] Bevel depth/profile object, taper object, fill caps, bevel resolution — partial slice 7: bevel depth/resolution + fill caps live; profile/taper objects remain
+- [ ] Extrude depth, offset, fill mode (full/back/front/none), resolution U/V — partial slice 7: extrude depth on cyclic splines + resolution U live; offset/fill modes/resolution V remain
 - [ ] Curve deform follow path with radius/offset animation (§13)
-- [ ] Convert curve to mesh with evaluated resolution; mesh to curve
+- [ ] Convert curve to mesh with evaluated resolution; mesh to curve — partial slice 7: curve→mesh at evaluated resolution live; mesh→curve remains
 - [ ] Draw curve tool (freehand Bézier/NURBS/poly with error threshold, refit)
 - [ ] Curve pen tool: click-place points, drag handles, close spline
 - [ ] Hair curves object: sculpt-brush grooming (§10), curve attributes (radius, UV)

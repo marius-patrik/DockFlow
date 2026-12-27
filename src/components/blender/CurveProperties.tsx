@@ -113,7 +113,7 @@ export function CurveProperties({ curve, onUpdateCurve, onCurveOperator, onConve
               }}
             >
               {curve.splines.map((s, index) => (
-                <option key={`${s.type}-${s.points.length}-${index}`} value={index}>
+                <option key={s.id ?? `${s.type}-${s.points.length}`} value={index}>
                   Spline {index + 1} ({s.type})
                 </option>
               ))}
@@ -223,7 +223,7 @@ export function CurveProperties({ curve, onUpdateCurve, onCurveOperator, onConve
                   onChange={(e) => setPointIndex(Number(e.target.value))}
                 >
                   {spline.points.map((cp, index) => (
-                    <option key={`${cp.co.join(',')}-${index}`} value={index}>
+                    <option key={cp.id ?? cp.co.join(',')} value={index}>
                       Point {index + 1}
                     </option>
                   ))}
