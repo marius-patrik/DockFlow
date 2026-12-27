@@ -24,6 +24,7 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { AiSection } from '@/components/image/AiSection';
 import { AnalysisSection } from '@/components/image/AnalysisSection';
 import { RawSection } from '@/components/image/RawSection';
+import { TimelineSection } from '@/components/image/TimelineSection';
 import { TypeShapeSection } from '@/components/image/TypeShapeSection';
 import { PanelEmpty, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -1752,6 +1753,7 @@ export function ImagePanel() {
             <RawSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
             <AiSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
             <AnalysisSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
+            <TimelineSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
           </>
         )}
         {doc && (
