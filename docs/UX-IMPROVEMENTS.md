@@ -396,8 +396,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Every setting: label, one-line consequence description,
   live preview/apply, changed-from-default dot, per-setting reset,
   validation inline with recovery (never silent clamp).
-- [ ] **P0** Dangerous settings (read-only SQL off, show internal tables,
+- [x] **P0** Dangerous settings (read-only SQL off, show internal tables,
   clipboard persist) carry consequence copy + confirm on enable.
+  (Phase 9, docs/plans/ux-phase9.md: schema `danger: {when,
+  consequence}` blocks; entering the dangerous value in the Settings
+  panel asks first — show internal tables, allow local network,
+  clipboard persist, confirmations off, keychain never-lock/never-clear
+  — unit tests 5/5. Read-only SQL is a per-connection toggle, not a
+  setting, and keeps its own confirmation.)
 - [ ] **P1** Settings profiles/stack editor: visual layer list, diff
   preview before apply, conflict explanation, export/import with
   validation report.

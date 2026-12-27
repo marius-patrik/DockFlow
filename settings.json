@@ -156,14 +156,22 @@
           "label": "Confirm destructive actions",
           "description": "Ask before dropping tables, deleting files and similar irreversible actions.",
           "type": "boolean",
-          "default": true
+          "default": true,
+          "danger": {
+            "when": false,
+            "consequence": "Dropping tables, deleting files and similar irreversible actions happen immediately, with no confirmation step."
+          }
         },
         {
           "key": "general.confirmCloseDirty",
           "label": "Confirm closing unsaved files",
           "description": "Ask before closing an editor tab with unsaved changes.",
           "type": "boolean",
-          "default": true
+          "default": true,
+          "danger": {
+            "when": false,
+            "consequence": "Closing an editor tab discards unsaved changes immediately, with no confirmation step."
+          }
         }
       ]
     },
@@ -1491,7 +1499,11 @@
           "label": "Allow local network sites",
           "description": "Allow browsing localhost / LAN addresses. Off blocks private and loopback destinations (SSRF guard).",
           "type": "boolean",
-          "default": false
+          "default": false,
+          "danger": {
+            "when": true,
+            "consequence": "Pages in the Browser panel can reach localhost and LAN addresses, including services that assume only you can connect to them."
+          }
         },
         {
           "key": "browser.pdfHandoff",
@@ -1651,7 +1663,11 @@
           "label": "Show app-internal tables",
           "description": "Machine-owner account only: reveal Dockflow's own tables (auth, keychain, saved connections, per-user app data) in the built-in database. Off hides them and blocks access (raw SQL runs under a restricted role); saved external connections are unaffected.",
           "type": "boolean",
-          "default": false
+          "default": false,
+          "danger": {
+            "when": true,
+            "consequence": "Dockflow's own tables \u2014 accounts, keychain items, saved connections \u2014 become visible and editable in the Database panel, and raw SQL stops running under the restricted role."
+          }
         }
       ]
     },
@@ -1667,7 +1683,11 @@
           "type": "number",
           "default": 15,
           "min": 0,
-          "max": 240
+          "max": 240,
+          "danger": {
+            "when": 0,
+            "consequence": "The vault stays unlocked until you lock it yourself, so anyone at this machine can read its items."
+          }
         },
         {
           "key": "keychain.clipboardClearSeconds",
@@ -1676,7 +1696,11 @@
           "type": "number",
           "default": 30,
           "min": 0,
-          "max": 600
+          "max": 600,
+          "danger": {
+            "when": 0,
+            "consequence": "Copied secrets stay on the clipboard until something else replaces them, readable by any app you paste into."
+          }
         }
       ]
     },
@@ -1706,7 +1730,11 @@
           "label": "Persist history",
           "description": "Store clipboard history in this browser and sync it to your account. Off keeps it in memory for the session only.",
           "type": "boolean",
-          "default": true
+          "default": true,
+          "danger": {
+            "when": true,
+            "consequence": "Clipboard history is stored in this browser and synced to your account, so copied text survives restarts and is readable wherever you sign in."
+          }
         },
         {
           "key": "clipboard.clearOnLogout",

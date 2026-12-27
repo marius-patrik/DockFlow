@@ -1157,3 +1157,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   bars keep chrome element height per spacing contract.
   STYLING-ENGINE 155→162 done / 74 open; breadcrumb + title-text
   boxes annotated (no such elements yet). Client-only, hard-reload.
+
+- 2026-12-27: UX phase 9 (dangerous settings, §15 P0): settings.json
+  fields may carry `danger: {when, consequence}`; entering the
+  dangerous value in the Settings panel holds the change behind a
+  confirmation dialog naming the consequence (cancel is default
+  focus, value unchanged; confirm applies through the normal
+  autosave/persist path). Covered: show internal tables, allow local
+  network, clipboard persist, destructive/unsaved confirmations off,
+  keychain auto-lock/clipboard-clear = never. Pure decision logic
+  `src/lib/dangerous-setting/`, unit tests 5/5. JSON-tab/profile/MCP
+  writes are data and stay unprompted.

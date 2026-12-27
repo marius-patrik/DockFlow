@@ -44,6 +44,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { currentAccountEpoch, isCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
+import { dangerousSettingChange } from '@/lib/dangerous-setting/dangerous-setting-change';
 import { findDuplicateBindings } from '@/lib/keybinding-conflict/find-duplicate-bindings';
 import {
   type BindingConflictResolution,
@@ -69,6 +70,7 @@ import {
 } from '@/lib/palette/settings-field-request';
 import { PINNED_PLACEMENTS } from '@/lib/pinned-placement';
 import {
+  ALL_FIELDS,
   applySettings,
   defaultValues,
   getSettingsValues,
@@ -180,6 +182,13 @@ export function SettingsPanel() {
   const [search, setSearch] = useState('');
   const [tab, setTab] = useState('form');
   const [searchOpen, setSearchOpen] = useState(false);
+  // A change entering a field's dangerous value, held until the user
+  // confirms the consequence (docs/plans/ux-phase9.md).
+  const [pendingDanger, setPendingDanger] = useState<{
+    field: SettingField;
+    value: unknown;
+    consequence: string;
+  } | null>(null);
   const serverAppliedFor = useRef<string | null>(null);
   const formAccountRef = useRef<string | null | undefined>(undefined);
   const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -344,7 +353,7 @@ export function SettingsPanel() {
     persistRef.current = persist;
   }, [values, autosave, persist]);
 
-  const updateValue = useCallback((key: string, value: unknown) => {
+  const applyValue = useCallback((key: string, value: unknown) => {
     const next = { ...valuesRef.current, [key]: value };
     valuesRef.current = next;
     setValues(next);
@@ -356,6 +365,21 @@ export function SettingsPanel() {
       }, 600);
     }
   }, []);
+
+  // Entering a dangerous value asks first with the consequence copy;
+  // every other change applies immediately (docs/plans/ux-phase9.md).
+  const updateValue = useCallback(
+    (key: string, value: unknown) => {
+      const field = ALL_FIELDS.find((candidate) => candidate.key === key);
+      const danger = field ? dangerousSettingChange(field, valuesRef.current[key], value) : null;
+      if (field && danger) {
+        setPendingDanger({ field, value, consequence: danger.consequence });
+        return;
+      }
+      applyValue(key, value);
+    },
+    [applyValue],
+  );
 
   const resetField = useCallback(
     (key: string) => updateValue(key, defaultValues()[key]),
@@ -953,6 +977,59 @@ export function SettingsPanel() {
               }}
             >
               Show matches
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={pendingDanger !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDanger(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {pendingDanger
+                ? pendingDanger.value === true
+                  ? t('settings.dangerTurnOn', {
+                      label: pendingDanger.field.label,
+                      defaultValue: 'Turn on “{{label}}”?',
+                    })
+                  : pendingDanger.value === false
+                    ? t('settings.dangerTurnOff', {
+                        label: pendingDanger.field.label,
+                        defaultValue: 'Turn off “{{label}}”?',
+                      })
+                    : t('settings.dangerSetNever', {
+                        label: pendingDanger.field.label,
+                        defaultValue: 'Set “{{label}}” to never?',
+                      })
+                : ''}
+            </DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-muted-foreground">{pendingDanger?.consequence}</p>
+          <p className="text-sm text-muted-foreground">
+            {t('settings.dangerReversible', {
+              defaultValue: 'You can change this back at any time.',
+            })}
+          </p>
+          <DialogFooter>
+            <Button variant="ghost" autoFocus onClick={() => setPendingDanger(null)}>
+              {t('settings.dangerCancel', { defaultValue: 'Cancel' })}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (pendingDanger) applyValue(pendingDanger.field.key, pendingDanger.value);
+                setPendingDanger(null);
+              }}
+            >
+              {pendingDanger?.value === false
+                ? t('settings.dangerConfirmOff', { defaultValue: 'Turn it off' })
+                : pendingDanger?.value === true
+                  ? t('settings.dangerConfirmOn', { defaultValue: 'Turn it on' })
+                  : t('settings.dangerConfirmNever', { defaultValue: 'Set to never' })}
             </Button>
           </DialogFooter>
         </DialogContent>
