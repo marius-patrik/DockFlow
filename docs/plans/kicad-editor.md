@@ -60,7 +60,19 @@ graphics, fields with visibility/position, derived symbols with resolve,
 DIP/QFP/BGA wizards, pin-table TSV bulk edit, datasheet pin-list import,
 pin + KLC-style checker, library tree/search, fields table, copy/export/
 import `.kicad_sym`; `src/lib/kicad/symbol-editor.ts`, `kicad.symbol.*`
-MCP tools, Symbol sub-editor tab with SVG preview) implemented
+MCP tools, Symbol sub-editor tab with SVG preview) + slice 13
+(footprint editor §4: editable model over `.kicad_mod` with pad
+margins/clearance/zone-connection/custom primitives and 3D model
+offset/scale/rotate round-trip (`src/lib/kicad/footprint-file.ts` split
+out of library-files), chip/SOIC/QFP/QFN/BGA/DIP/header wizards with
+QFN exposed pad + thermal via array and BGA ball-map depopulation, pad
+arrays with row/column/serpentine/alphanumeric numbering, courtyard +
+silkscreen pin-1/polarity generators, checker (courtyard/silk-over-pad/
+numbering/drill/annular/overlap), IPC-7351 naming, pin/pad mapping,
+pad-table TSV, import-from-board, copy/export/import `.pretty`;
+`src/lib/kicad/footprint-editor.ts` + footprint-checks/library-tree/
+pad-table/bounds, `kicad.footprint.*` MCP tools (148 kicad tools),
+Footprint sub-editor tab with SVG preview) implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency

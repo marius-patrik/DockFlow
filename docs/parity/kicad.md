@@ -295,31 +295,31 @@
 
 ## 4. Footprint Editor
 
-- [ ] Library tree: `.pretty` libraries, footprints, search/filter
-- [ ] New footprint wizard: SMD/BGA/QFN/through-hole generators
-- [ ] Footprint properties: name, description, keywords, type (SMD/THT)
-- [ ] Attributes: exclude from BOM/position files, board-only, DNP
-- [ ] Pad placement: SMD, through-hole, edge connector, NPTH, aperture
-- [ ] Pad shapes: circle, rectangle, oval, trapezoid, roundrect, custom
-- [ ] Pad properties: number, size, drill (round/slot), layers, net
-- [ ] Pad properties: solder mask/paste margins, clearance, zone connection
-- [ ] Pad arrays: grid/linear/circular placement with numbering schemes
-- [ ] Custom pad shapes from graphic polygon primitives
-- [ ] Graphic items on silk, fab, courtyard, assembly, user layers
-- [ ] Lines, rectangles, circles, arcs, polygons, Bézier, text, dimensions
-- [ ] Reference/value text placement and properties
-- [ ] Courtyard generation with clearance setting
-- [ ] 3D model assignment: STEP/WRL path, offset, rotation, scale
-- [ ] 3D preview of footprint with models (§6)
-- [ ] Footprint checker: courtyard, silk-over-pad, pad numbering rules
-- [ ] IPC-7351 naming helper and land-pattern calculators (§8)
-- [ ] Import footprint from board / copy between libraries
-- [ ] Export footprint to new library; save with permission handling
-- [ ] Pin/pad mapping check against associated symbol
-- [ ] Footprint wizard: QFN/DFN exposed pad with thermal via array
-- [ ] Footprint wizard: BGA ball map editor with depopulation
-- [ ] Silkscreen polarity and pin-1 marker generators
-- [ ] Undo/redo, grid/snap, zoom/pan parity with PCB canvas
+- [x] Library tree: `.pretty` libraries, footprints, search/filter — slice 13, verified tests/unit/kicad-footprint-editor.test.ts + scripts/kicad-smoke.ts
+- [x] New footprint wizard: SMD/BGA/QFN/through-hole generators — slice 13 chip/SOIC/QFP/QFN/BGA/DIP/header wizards, verified unit tests
+- [x] Footprint properties: name, description, keywords, type (SMD/THT) — slice 13 properties in Footprint tab + `kicad.footprint.*` API
+- [x] Attributes: exclude from BOM/position files, board-only, DNP — slice 13 attribute flags round-trip via `.kicad_mod` attr
+- [ ] Pad placement: SMD, through-hole, edge connector, NPTH, aperture — partial slice 13: all pad types in model/table/wizards; canvas pad placement pending
+- [x] Pad shapes: circle, rectangle, oval, trapezoid, roundrect, custom — slice 13 pad model + `.kicad_mod` round-trip incl. rect_delta/custom primitives
+- [x] Pad properties: number, size, drill (round/slot), layers, net — slice 13 pad table + API, drill oval slot round-trip
+- [x] Pad properties: solder mask/paste margins, clearance, zone connection — slice 13 margins/clearance/zone_connect/paste-ratio round-trip, verified unit tests
+- [x] Pad arrays: grid/linear/circular placement with numbering schemes — slice 13 row/column/serpentine/alphanumeric numbering, verified unit tests
+- [ ] Custom pad shapes from graphic polygon primitives — partial slice 13: primitives model + `.kicad_mod` round-trip; canvas polygon drawing pending
+- [ ] Graphic items on silk, fab, courtyard, assembly, user layers — partial slice 13: graphics model/preview/generators; canvas graphic tools pending
+- [ ] Lines, rectangles, circles, arcs, polygons, Bézier, text, dimensions — partial slice 13: line/rect/circle/arc/poly/text model+preview; Bézier/dimensions pending
+- [x] Reference/value text placement and properties — slice 13 wizards place REF**/value clear of courtyard
+- [x] Courtyard generation with clearance setting — slice 13 generateCourtyard(clearance), verified unit tests
+- [x] 3D model assignment: STEP/WRL path, offset, rotation, scale — slice 13 modelDefs offset/scale/rotate `.kicad_mod` round-trip, verified unit tests
+- [ ] 3D preview of footprint with models (§6) — partial slice 13: model assignment + 2D preview; §6 board 3D renders placed footprints
+- [x] Footprint checker: courtyard, silk-over-pad, pad numbering rules — slice 13 checker + drill/annular/overlap/mask rules, verified unit tests
+- [x] IPC-7351 naming helper and land-pattern calculators (§8) — slice 13 ipc7351Name + §8 land-pattern calculators (slice 4)
+- [x] Import footprint from board / copy between libraries — slice 13 footprintFromBoardInstance + copyToLibrary, verified unit tests
+- [ ] Export footprint to new library; save with permission handling — partial slice 13: `.kicad_mod`/`.pretty` export + copy to library; in-place save permissions pending
+- [x] Pin/pad mapping check against associated symbol — slice 13 pinPadMapping (EP/MP excluded), verified unit tests
+- [x] Footprint wizard: QFN/DFN exposed pad with thermal via array — slice 13 EP + thermal via grid + paste ratio, verified unit tests + smoke
+- [x] Footprint wizard: BGA ball map editor with depopulation — slice 13 ballMap/depopulate + JEDEC letters, verified unit tests
+- [x] Silkscreen polarity and pin-1 marker generators — slice 13 generateSilkscreen pin-1 dot + polarityMarker, verified unit tests
+- [ ] Undo/redo, grid/snap, zoom/pan parity with PCB canvas — partial slice 13: SVG preview + pad table; canvas editing parity pending
 
 ## 5. PCB Editor
 

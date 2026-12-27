@@ -1597,3 +1597,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   credentials; `image.ai*` auto-MCP, panel AI section, smoke-verified.
   Deterministic classical-CV/procedural engines, no new dependencies;
   hosted/ONNX model quality pending Patrik's dependency pick.
+- 2026-12-27: PCB parity slice 13 (footprint editor §4): editable model
+  over `.kicad_mod` (pad margins/clearance/zone-connection/custom
+  primitives, 3D model offset/scale/rotate round-trip;
+  `footprint-file.ts` split from library-files), chip/SOIC/QFP/QFN/
+  BGA/DIP/header wizards (QFN exposed pad + thermal vias, BGA ball-map
+  depopulation), pad arrays (row/column/serpentine/alphanumeric),
+  courtyard/silkscreen pin-1/polarity generators, checker
+  (courtyard/silk-over-pad/numbering/drill/annular/overlap), IPC-7351
+  naming, pin/pad mapping, pad-table TSV, import-from-board,
+  copy/export/import `.pretty`; `kicad.footprint.*` auto-MCP (148
+  kicad tools), Footprint sub-editor tab with SVG preview. 18 parity
+  boxes flipped (109 checked / 422 open); verified unit tests 8/8 +
+  `scripts/kicad-smoke.ts` all ok. Canvas pad/graphic drawing,
+  Bézier/dimensions and in-place save permissions remain partial.

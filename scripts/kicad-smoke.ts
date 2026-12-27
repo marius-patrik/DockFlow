@@ -567,8 +567,7 @@ const arrayed10 = placementLib.arrayFootprint(board10, board10.footprints[0]!.uu
 });
 check(
   'placement array numbering',
-  arrayed10.created.length === 3 &&
-    arrayed10.board.footprints.some((fp) => fp.reference === 'R6'),
+  arrayed10.created.length === 3 && arrayed10.board.footprints.some((fp) => fp.reference === 'R6'),
 );
 check(
   'MCP placement tools projected',
@@ -602,13 +601,56 @@ check(
 );
 check(
   'symbol library export/import round-trip',
-  symbolEditor.importSymbolLibrary(symbolEditor.exportSymbolLibrary([wizard12]))[0]?.pins.length === 32,
+  symbolEditor.importSymbolLibrary(symbolEditor.exportSymbolLibrary([wizard12]))[0]?.pins.length ===
+    32,
 );
 check(
   'MCP symbol tools projected',
   kicadTools.some((tool) => tool.name === 'dockflow_kicad_symbol_wizard') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_symbol_check') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_symbol_applyPinTable'),
+);
+// Slice 13: footprint editor engine.
+const footprintEditor = await import('../src/lib/kicad/footprint-editor');
+const qfn13 = footprintEditor.wizardFootprint({
+  kind: 'qfn',
+  name: 'QFN-32',
+  pinCount: 32,
+  bodyWidth: 5,
+  exposedPad: 3.1,
+});
+check(
+  'footprint qfn exposed pad + thermal vias',
+  qfn13.pads.filter((pad) => pad.number === 'EP').length === 10 &&
+    footprintEditor.checkFootprint(qfn13).every((issue) => issue.severity !== 'error'),
+);
+check(
+  'footprint bga depopulation + ipc7351 name',
+  footprintEditor.wizardFootprint({
+    kind: 'bga',
+    name: 'BGA',
+    rows: 8,
+    cols: 8,
+    depopulate: ['A1'],
+  }).pads.length === 63 &&
+    footprintEditor.ipc7351Name({
+      family: 'QFN',
+      pinCount: 32,
+      bodyWidth: 5,
+      bodyLength: 5,
+      pitch: 0.5,
+    }) === 'QFN-32-0500X0500-P0050-N',
+);
+check(
+  'footprint .pretty export/import round-trip',
+  footprintEditor.importFootprintLibrary(footprintEditor.exportFootprintLibrary([qfn13]))
+    .footprints[0]?.pads.length === qfn13.pads.length,
+);
+check(
+  'MCP footprint tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_footprint_wizard') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_footprint_check') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_footprint_pinPadMapping'),
 );
 check(
   'MCP output tools projected',
