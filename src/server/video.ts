@@ -13,6 +13,7 @@ import { handleCaptureRequest, videoDiscProcedures } from './video-disc';
 import { videoLibraryProcedures } from './video-library';
 import { videoMoreProcedures } from './video-more';
 import { handleNetworkRequest, videoNetworkProcedures } from './video-network';
+import { videoOpenProcedures } from './video-open';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /**
@@ -682,6 +683,7 @@ export const videoRouter = t.router({
   ...videoNetworkProcedures,
   ...videoDiscProcedures,
   ...videoMoreProcedures,
+  ...videoOpenProcedures,
   capabilities: protectedProcedure.query(async () => {
     const [version, encoders] = await Promise.all([
       run([FFMPEG, '-version'], 10_000),
