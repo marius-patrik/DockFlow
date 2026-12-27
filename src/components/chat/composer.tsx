@@ -12,6 +12,8 @@ import {
 } from '@/lib/context-bus';
 import type { ContextTargetType } from '@/lib/context-target';
 import { useOmnibarSubmitBridge } from '@/lib/omnibar';
+import { decideComposerEnter } from '@/lib/send-key/decide-composer-enter';
+import { resolveSendKeyMode } from '@/lib/send-key/resolve-send-key-mode';
 import { useSetting } from '@/lib/settings';
 import { getToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPCClient } from '@/lib/trpc';
@@ -228,6 +230,7 @@ export function ChatComposer({
   useOmnibarSubmitBridge('chat', disabled ? null : onSubmit);
   const client = useTRPCClient();
   const composerLayout = useSetting<string>('chat.composerLayout');
+  const sendKeyMode = resolveSendKeyMode(useSetting<string>('chat.sendKey'));
   const addChips = useContextBus((state) => state.addChips);
   const pendingMessage = useContextBus((state) => state.pendingMessage);
   const setPendingMessage = useContextBus((state) => state.setPendingMessage);
@@ -314,6 +317,21 @@ export function ChatComposer({
       data-chat-composer
       data-chat-composer-layout={composerLayout === 'inline' ? 'inline' : 'stacked'}
       className="shrink-0 px-3 pt-1 pb-3"
+      onKeyDownCapture={(event) => {
+        // Send-key gate (UX phase 28): a newline decision stops the
+        // vendor composer's Enter-to-send and lets the textarea
+        // insert the line; send falls through to its submit path.
+        if (!(event.target instanceof HTMLTextAreaElement)) return;
+        const decision = decideComposerEnter(sendKeyMode, {
+          key: event.key,
+          shiftKey: event.shiftKey,
+          ctrlKey: event.ctrlKey,
+          metaKey: event.metaKey,
+          altKey: event.altKey,
+          isComposing: event.nativeEvent.isComposing || event.keyCode === 229,
+        });
+        if (decision === 'newline') event.stopPropagation();
+      }}
       onPaste={(event) => {
         const files = [...event.clipboardData.files];
         if (files.length > 0 && attachments) {

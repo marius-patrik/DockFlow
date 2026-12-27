@@ -45,7 +45,9 @@ describe('decideComposerEnter — mod-enter mode', () => {
     expect(decideComposerEnter('mod-enter', key({ shiftKey: true }))).toBe('newline');
     expect(decideComposerEnter('mod-enter', key({ metaKey: true }))).toBe('send');
     expect(decideComposerEnter('mod-enter', key({ ctrlKey: true }))).toBe('send');
-    expect(decideComposerEnter('mod-enter', key({ metaKey: true, shiftKey: true }))).toBe('newline');
+    expect(decideComposerEnter('mod-enter', key({ metaKey: true, shiftKey: true }))).toBe(
+      'newline',
+    );
   });
 });
 
