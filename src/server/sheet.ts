@@ -45,6 +45,7 @@ import { delimitedToWorkbook, workbookToDelimited } from './sheet-csv';
 import { evaluateConditionalFormats, evaluateDataValidations } from './sheet-rules';
 import { sheetFormatProcedures } from './sheet-format-procedures';
 import { sheetStructureProcedures } from './sheet-structure-procedures';
+import { sheetStylesProcedures } from './sheet-styles-procedures';
 import { SHEET_TEMPLATES, workbookFromTemplate, workbookStatistics } from './sheet-templates';
 import { workbookToXlsx, xlsxToWorkbook } from './sheet-xlsx';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
@@ -601,6 +602,7 @@ export const sheetRouter = t.router({
     .mutation(({ input }) => autoSum(input.workbook, input)),
   ...sheetStructureProcedures,
   ...sheetFormatProcedures,
+  ...sheetStylesProcedures,
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))

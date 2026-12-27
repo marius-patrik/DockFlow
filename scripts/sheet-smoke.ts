@@ -447,3 +447,62 @@ assert(
   'slice11 border xlsx round-trips',
 );
 console.log('sheet slice11 smoke: all ok');
+
+// Slice 12: Home Styles (cell styles + table styles).
+import {
+  applyCellStyle,
+  applyTableStyle,
+  cellStyleCatalogue,
+  mergeCellStyles,
+  tableStyleCatalogue,
+  upsertCellStyle,
+  upsertTableStyle,
+} from '../src/lib/sheet-styles';
+
+const wb12 = blankWorkbook('Slice12');
+const sheet12 = wb12.sheets[wb12.sheetOrder[0]];
+sheet12.cellData = {
+  '0': { '0': { v: 'Item', t: 1 }, '1': { v: 'Qty', t: 1 } },
+  '1': { '0': { v: 'a', t: 1 }, '1': { v: 2, t: 2 } },
+  '2': { '0': { v: 'b', t: 1 }, '1': { v: 3, t: 2 } },
+};
+assert(cellStyleCatalogue().styles.length >= 40, 'slice12 cell style catalogue');
+assert(tableStyleCatalogue().styles.length === 60, 'slice12 table style gallery');
+const good12 = applyCellStyle(wb12, { range: 'A2', styleName: 'Good' }).workbook;
+const goodStyle = good12.sheets[wb12.sheetOrder[0]]?.cellData['1']?.['0']?.s as Record<
+  string,
+  unknown
+>;
+assert((goodStyle.bg as { rgb: string }).rgb === '#c6efce', 'slice12 apply Good style');
+const custom12 = upsertCellStyle(good12, { name: 'Mine', fromRange: 'A2' }).workbook;
+assert(
+  custom12.cellStyles.some((s) => s.name === 'Mine'),
+  'slice12 new style from selection',
+);
+const merged12 = mergeCellStyles(wb12, { source: custom12 });
+assert(merged12.added.includes('Mine'), 'slice12 merge styles');
+const table12 = applyTableStyle(wb12, {
+  range: 'A1:B3',
+  styleId: 'medium-2',
+  options: { filterButtons: true },
+}).workbook;
+const header12 = table12.sheets[wb12.sheetOrder[0]]?.cellData['0']?.['0']?.s as Record<
+  string,
+  unknown
+>;
+assert((header12.bg as { rgb: string }).rgb === '#4472c4', 'slice12 table header');
+assert(Boolean(table12.sheets[wb12.sheetOrder[0]]?.autoFilter), 'slice12 filter buttons');
+const brand12 = upsertTableStyle(wb12, {
+  name: 'Brand',
+  headerFill: '#123456',
+  headerColor: '#ffffff',
+  bandFill: '#ddeeff',
+}).workbook;
+assert(brand12.tableStyles.length === 1, 'slice12 custom table style');
+const styleBytes = await workbookToXlsx(table12);
+const styleRoundTrip = await xlsxToWorkbook(styleBytes, 'Slice12');
+const rtHeader = styleRoundTrip.sheets[styleRoundTrip.sheetOrder[0]]?.cellData['0']?.['0']?.s as
+  | Record<string, unknown>
+  | undefined;
+assert(rtHeader?.bl === 1, 'slice12 table formatting xlsx round-trips');
+console.log('sheet slice12 smoke: all ok');

@@ -18,6 +18,7 @@ import {
   type SheetStructureOp,
   SheetStructureSection,
 } from '@/components/sheet/sheet-structure-section';
+import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
@@ -80,6 +81,20 @@ export function SheetPanel() {
   const [workbookId, setWorkbookId] = useState<number | null>(null);
   const [name, setName] = useState('Untitled workbook');
   const [dirty, setDirty] = useState(false);
+  // Workbook-level extras Univer's snapshot does not carry (slice 12
+  // styles, properties, custom lists, final flag): preserved across
+  // grid snapshots so they survive edits and saves.
+  const extrasRef = useRef<Partial<SheetWorkbook>>({});
+  const rememberExtras = useCallback((workbook: SheetWorkbook) => {
+    extrasRef.current = {
+      properties: workbook.properties,
+      customProperties: workbook.customProperties,
+      customLists: workbook.customLists,
+      final: workbook.final,
+      cellStyles: workbook.cellStyles,
+      tableStyles: workbook.tableStyles,
+    };
+  }, []);
 
   const list = useQuery({ ...trpc.sheet.list.queryOptions(), enabled: Boolean(session) });
   const create = useMutation(trpc.sheet.create.mutationOptions());
@@ -118,6 +133,14 @@ export function SheetPanel() {
   const autoSumCells = useMutation(trpc.sheet.autoSum.mutationOptions());
   const formatCells = useMutation(trpc.sheet.format.mutationOptions());
   const mergeCellsMut = useMutation(trpc.sheet.mergeCells.mutationOptions());
+  const applyCellStyleMut = useMutation(trpc.sheet.applyCellStyle.mutationOptions());
+  const upsertCellStyleMut = useMutation(trpc.sheet.upsertCellStyle.mutationOptions());
+  const duplicateCellStyleMut = useMutation(trpc.sheet.duplicateCellStyle.mutationOptions());
+  const deleteCellStyleMut = useMutation(trpc.sheet.deleteCellStyle.mutationOptions());
+  const mergeCellStylesMut = useMutation(trpc.sheet.mergeCellStyles.mutationOptions());
+  const applyTableStyleMut = useMutation(trpc.sheet.applyTableStyle.mutationOptions());
+  const upsertTableStyleMut = useMutation(trpc.sheet.upsertTableStyle.mutationOptions());
+  const deleteTableStyleMut = useMutation(trpc.sheet.deleteTableStyle.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
     SheetStructureOp,
@@ -152,11 +175,12 @@ export function SheetPanel() {
       // Corrupt local mirror: start blank, server copy is authoritative.
     }
     setName(initial.name);
+    rememberExtras(initial);
     const handle = mountUniver(containerRef.current, initial);
     univerRef.current = handle;
     const timer = window.setInterval(() => {
       try {
-        localStorage.setItem(LOCAL_KEY, JSON.stringify(handle.save()));
+        localStorage.setItem(LOCAL_KEY, JSON.stringify({ ...handle.save(), ...extrasRef.current }));
       } catch {
         // Snapshot mid-edit can be transiently invalid; next tick retries.
       }
@@ -166,24 +190,38 @@ export function SheetPanel() {
       handle.dispose();
       univerRef.current = null;
     };
-  }, []);
+  }, [rememberExtras]);
 
   const snapshot = useCallback((): SheetWorkbook | null => {
     try {
-      return univerRef.current?.save() ?? null;
+      const saved = univerRef.current?.save();
+      return saved ? { ...saved, ...extrasRef.current } : null;
     } catch {
       toast.add({ type: 'error', title: 'Workbook is not ready yet' });
       return null;
     }
   }, []);
 
-  const loadWorkbook = useCallback((workbook: SheetWorkbook, id: number | null) => {
-    univerRef.current?.load(workbook);
-    setWorkbookId(id);
-    setName(workbook.name);
-    setDirty(false);
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
+  const peek = useCallback((): SheetWorkbook | null => {
+    try {
+      const saved = univerRef.current?.save();
+      return saved ? { ...saved, ...extrasRef.current } : null;
+    } catch {
+      return null;
+    }
   }, []);
+
+  const loadWorkbook = useCallback(
+    (workbook: SheetWorkbook, id: number | null) => {
+      rememberExtras(workbook);
+      univerRef.current?.load(workbook);
+      setWorkbookId(id);
+      setName(workbook.name);
+      setDirty(false);
+      localStorage.setItem(LOCAL_KEY, JSON.stringify(workbook));
+    },
+    [rememberExtras],
+  );
 
   const save = useCallback(async () => {
     const workbook = snapshot();
@@ -528,6 +566,38 @@ export function SheetPanel() {
             );
             return result.preview;
           }}
+        />
+        <SheetStylesSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          applyCellStyle={async (workbook, range, styleName) =>
+            applyCellStyleMut.mutateAsync({ workbook, range, styleName })
+          }
+          upsertCellStyle={async (workbook, styleName, fromRange) =>
+            upsertCellStyleMut.mutateAsync({ workbook, name: styleName, fromRange })
+          }
+          duplicateCellStyle={async (workbook, styleName) =>
+            duplicateCellStyleMut.mutateAsync({ workbook, styleName })
+          }
+          deleteCellStyle={async (workbook, styleName) =>
+            deleteCellStyleMut.mutateAsync({ workbook, styleName })
+          }
+          mergeCellStyles={async (workbook, source, overwrite) =>
+            mergeCellStylesMut.mutateAsync({ workbook, source, overwrite })
+          }
+          applyTableStyle={async (workbook, range, styleId, options) =>
+            applyTableStyleMut.mutateAsync({ workbook, range, styleId, options })
+          }
+          upsertTableStyle={async (workbook, style) =>
+            upsertTableStyleMut.mutateAsync({ workbook, ...style })
+          }
+          deleteTableStyle={async (workbook, styleName) =>
+            deleteTableStyleMut.mutateAsync({ workbook, name: styleName })
+          }
         />
         <SheetStructureSection
           snapshot={snapshot}
