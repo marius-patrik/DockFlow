@@ -66,7 +66,6 @@ const CORNERS = [
 ] as const;
 
 function cornerPoint(node: ShapeNode, index: number): Vec {
-  const corner = CORNERS[index];
   const cx = index === 1 || index === 2 ? node.x + node.width : node.x;
   const cy = index >= 2 ? node.y + node.height : node.y;
   return { x: cx, y: cy };
@@ -259,6 +258,28 @@ function dragPie(
     : updateLiveShape(node, { pieStart: start, pieEnd: angle });
 }
 
+/** One axis of a transform-widget drag: scale + new origin. */
+function transformAxis(
+  handleSide: boolean,
+  negativeSide: boolean,
+  anchor: number,
+  startHandle: number,
+  point: number,
+  size: number,
+  origin: number,
+  centreOrigin: number,
+  fromCentre: boolean,
+): { scale: number; origin: number; size: number } {
+  const scale = handleSide ? (point - anchor) / (startHandle - anchor || 1) : 1;
+  const nextSize = Math.max(0.01, size * Math.abs(scale));
+  if (fromCentre) return { scale, origin: centreOrigin - nextSize / 2, size: nextSize };
+  if (!handleSide) return { scale, origin, size: nextSize };
+  // Anchor edge stays put; flipping past it mirrors the box across it.
+  const flipped = scale < 0;
+  const nextOrigin = negativeSide !== flipped ? anchor - nextSize : anchor;
+  return { scale, origin: nextOrigin, size: nextSize };
+}
+
 function dragTransform(
   start: ShapeNode,
   handle: string,
@@ -273,14 +294,30 @@ function dragTransform(
         y: handle.includes('n') ? start.y + start.height : handle.includes('s') ? start.y : c.y,
       };
   const startHandle = shapeWidgets(start).find((w) => w.handle === handle)?.point ?? c;
-  let scaleX =
-    handle.includes('e') || handle.includes('w')
-      ? (point.x - anchor.x) / (startHandle.x - anchor.x || 1)
-      : 1;
-  let scaleY =
-    handle.includes('n') || handle.includes('s')
-      ? (point.y - anchor.y) / (startHandle.y - anchor.y || 1)
-      : 1;
+  const axisX = transformAxis(
+    handle.includes('e') || handle.includes('w'),
+    handle.includes('w'),
+    anchor.x,
+    startHandle.x,
+    point.x,
+    start.width,
+    start.x,
+    c.x,
+    options.alt === true,
+  );
+  const axisY = transformAxis(
+    handle.includes('n') || handle.includes('s'),
+    handle.includes('n'),
+    anchor.y,
+    startHandle.y,
+    point.y,
+    start.height,
+    start.y,
+    c.y,
+    options.alt === true,
+  );
+  let { scale: scaleX } = axisX;
+  let { scale: scaleY } = axisY;
   if (options.shift && handle.length === 2) {
     const uniform = Math.abs(scaleX) > Math.abs(scaleY) ? scaleX : scaleY;
     scaleX = uniform;
@@ -292,37 +329,22 @@ function dragTransform(
     reflectX: scaleX < 0,
     reflectY: scaleY < 0,
   });
-  const width = Math.max(0.01, start.width * Math.abs(scaleX));
-  const height = Math.max(0.01, start.height * Math.abs(scaleY));
-  return {
-    ...scaled,
-    width,
-    height,
-    // The anchor edge/corner stays put; flipping past it mirrors the
-    // box to the other side of the anchor.
-    x: options.alt
-      ? c.x - width / 2
-      : handle.includes('w')
-        ? scaleX >= 0
-          ? anchor.x - width
-          : anchor.x
-        : handle.includes('e')
-          ? scaleX >= 0
-            ? anchor.x
-            : anchor.x - width
-          : start.x,
-    y: options.alt
-      ? c.y - height / 2
-      : handle.includes('n')
-        ? scaleY >= 0
-          ? anchor.y - height
-          : anchor.y
-        : handle.includes('s')
-          ? scaleY >= 0
-            ? anchor.y
-            : anchor.y - height
-          : start.y,
-  };
+  if (options.shift && handle.length === 2) {
+    const width = Math.max(0.01, start.width * Math.abs(scaleX));
+    const height = Math.max(0.01, start.height * Math.abs(scaleY));
+    return {
+      ...scaled,
+      width,
+      height,
+      x: options.alt
+        ? c.x - width / 2
+        : axisX.origin + (axisX.size - width) * (handle.includes('w') ? 1 : 0),
+      y: options.alt
+        ? c.y - height / 2
+        : axisY.origin + (axisY.size - height) * (handle.includes('n') ? 1 : 0),
+    };
+  }
+  return { ...scaled, width: axisX.size, height: axisY.size, x: axisX.origin, y: axisY.origin };
 }
 
 /**
