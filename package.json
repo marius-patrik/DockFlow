@@ -10,6 +10,8 @@
     "db:studio": "drizzle-kit studio",
     "dev": "rsbuild dev",
     "format": "biome check --write .",
+    "format:check": "biome format .",
+    "dead-code": "bun run scripts/dead-code.ts",
     "lint": "biome check .",
     "preview": "rsbuild preview",
     "server": "bun run src/server/index.ts",
