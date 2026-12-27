@@ -1,11 +1,21 @@
 # Maintenance log (moved from AGENTS.md, autonomy phase 2 split)
 
+- 2026-12-27 autonomy: golden eval runner (`scripts/golden-eval.ts`) — validates/aggregates `docs/eval` results (20 tasks × 3, must-not regression, >10% drop), appends `docs/eval/runs.md`; unit tests 5/5.
 Append-only history of what landed, newest last. Rules live in
 `.agents/AGENTS.md`; this file is evidence, not instructions —
 do not load it as context unless tracing when something changed.
 
 ## Maintenance log
 
+- 2026-12-27: Document parity Font slice: run-level font family
+  (recent/theme/server-installed picker + custom entry), font size
+  (Word list + arbitrary pt, Ctrl+]/Ctrl+[ grow/shrink), underline
+  styles (single/double/dotted/dashed/wavy) + underline colour, as
+  `characterFormat` mark attrs (`src/lib/document/character-format.ts`,
+  pure + unit-tested); server Typst serializer/parser round-trips
+  `#text(font:/size:/fill:)` + `#underline(stroke:)` (wavy renders
+  densely-dotted with a round-trip marker). 5 parity boxes flipped
+  (31 checked / 758 remain).
 - 2026-12-27: ChatGPT profile exact-match rebuild (plan
   `docs/plans/chatgpt-profile.md`): exact dark/light surfaces
   (#212121/#171717/#2f2f2f, light #fff/#f9f9f9), 260px conversations
@@ -916,3 +926,144 @@ Older entries: `docs/maintenance-log-archive.md`.
   sheet/kbd vars live in the primitives where unlayered CSS would
   clobber caller utilities. Toast position/duration settings remain
   open. Branch also merges main + §O/§P/§Q styling slices.
+- 2026-12-27: Image slice 5 (colour + print, plan
+  `docs/plans/photoshop-editor.md` §8): `src/server/image-color.ts` —
+  colour modes (RGB/grayscale/CMYK/Lab/indexed median-cut palette +
+  diffusion/pattern dither/duotone inks+curves/bitmap
+  threshold/diffusion/pattern/halftone/multichannel; forced flatten for
+  bitmap/indexed/duotone/grayscale), bit-depth field, working-space
+  assign vs convert (sRGB/Adobe RGB/ProPhoto/Display P3 primaries +
+  Bradford XYZ matrices, 4 rendering intents), CMYK soft proof +
+  gamut warning + paper/black-ink simulation + ink stats, histogram
+  (channels/luminance/mean/median/σ/clipping), CMYK separations +
+  coverage/ink-limit, Save for Web (jpeg/png-indexed/gif/webp, resize,
+  matte, convert-to-sRGB, size readout), print PDF (resolution-sized
+  page, crop + registration marks, output-intent metadata), recorded
+  actions (adjust/filter/resize/convert/flatten steps) + batch export
+  with name template/serial. Router `image.convertMode/setBitDepth/
+  assignProfile/convertProfile/setProof/proofPreview/histogram/
+  colorReadout/separations/saveForWeb/exportPdf/runAction/batchExport`
+  (auto-MCP), panel Colour & Print section. No new dependencies
+  (sharp + pdf-lib). Honest scope: backing store stays RGBA8 (CMYK/Lab
+  stored as RGB preview round-trip), built-in RGB spaces only (no
+  binary .icc engine, no PDF/X validation claim). Based on unmerged
+  slice-4 branch. Verified `scripts/image-smoke.ts` (Lab/CMYK
+  round-trips, ink limit, mode conversions, profile round-trip,
+  assign-no-pixel-change, proof/histogram/separations, web export,
+  PDF signature, action steps, MCP projection).
+- 2026-12-27 autonomy: coverage ratchet live (`scripts/coverage-ratchet.ts`
+  in verify; floor lines 72.87% / functions 76.85% over 92 unit-tested
+  files, 0.25pp slack; scratch dir under repo because VM /tmp tmpfs
+  ENOSPCs on lcov). AGENTS.md pruned 472→459 lines: duplicated stale
+  Fusion/Blender "planned" paragraphs removed, KiCad slice detail
+  condensed — `agentsMdLines` ratchet green again.
+
+- 2026-12-27: UX phase 5 motion honoured everywhere (plan
+  `docs/plans/ux-phase5.md`, §9 P0 flipped): one pure resolver
+  `resolveMotionPreference` (appearance.motion × OS reduced-motion)
+  in `src/lib/motion-preference/` + hooks in
+  `src/lib/motion-preference.ts`; AnimatedIcon's private listener
+  retired onto it, dock magnification gated on the resolved
+  preference (setting untouched). Unit tests 5/5
+  (`tests/unit/motion-preference.test.ts`), Biome clean on touched
+  files; headless screenshot pending a quieter VM.
+
+- 2026-12-27: styling §O/§P tab strip + status bar slice
+  (`agent/styling-tab-status`): `--tab-min/max-width`,
+  `--tab-separator-*`, `--tab-group-header-*` vars;
+  `appearance.tabCloseVisibility` (always/hover/never, theme-managed,
+  slot width constant, VS Code profile = hover);
+  `--statusbar-item-padding-x/-gap/-hover/-active-background` and
+  `--statusbar-remote-*/-attention-*` segment vars consumed via
+  `data-status-segment` (SSH host switcher, setup attention badge;
+  VS Code remote blue as profile data). Defaults reproduce stock.
+  STYLING-ENGINE 119→126 done / 105 open; preview-tab italic stays
+  open (no preview tabs yet).
+- 2026-12-27: Styling §Q omnibar/palette parameters: omnibar
+  width per location + min/max, palette width/list height/row
+  height+padding/radius/shadow (chaining into dialog vars),
+  group-header and shortcut styling, search icon/clear sizes —
+  24 vars registered in the theme editor (Omnibar group) with
+  matching index.css defaults, consumed centrally by data-slot;
+  stock geometry unchanged, no profile special cases.
+- 2026-12-27: preview editor tabs (VS Code parity slice 8): general
+  `editor.previewTabs` setting (theme-managed, default off; VS Code
+  profile enables as data) — single italic preview slot replaced on
+  next open, dirty preview protected, double-click/edit/Keep Open
+  permanent. Pure `src/lib/preview-tabs.ts` + unit tests 8/8.
+
+- 2026-12-27: Video parity slice 4 (convert/record/sout, plan
+  `docs/plans/video-player.md` §9.4): pure profile/argv engine
+  `src/lib/video-convert.ts` (12 profiles + custom codec-allowlisted
+  profiles, trim/burn-in/watermark/loudnorm/two-pass/scale/crop/pad),
+  server jobs `src/server/video-convert.ts` (queue 2, progress from
+  ffmpeg -progress, log tail, cancel; merge copy→re-encode fallback;
+  extract frames/subs/audio; realtime record + split + scheduled
+  daily/weekly; tokenised HLS sout with tee-to-file, RTMP/SRT/UDP/RTP
+  push), sidebar Convert·Record·Stream section. All host-gated,
+  auto-MCP via `video.*`. Parity 23→42 checked. Jobs in-memory
+  (survive panel close, not API restart). Verified: unit tests 5/5,
+  video-smoke all ok (real ffmpeg convert/trim/extract/gif).
+- 2026-12-27: 3D slice 5 (vertex bevel + bisect + loop-cut options):
+  `bevelVertices` (Ctrl+Shift+B, width/segments/profile/clamp,
+  closed-fan caps, boundary corners) in `bevel-vertices.ts`,
+  `bisectMesh` (arbitrary plane, fill caps chained from intersection
+  segments, clear inner/outer) in `bisect-mesh.ts`, loop cut
+  smoothness/even/flipped; server schema + Mesh menu + sidebar
+  controls, edit sidebar extracted to `EditModeSidebar.tsx` (panel
+  999→846 lines). Unit tests 12/12 new + blender-smoke all ok,
+  manifold/analytic-volume verified. Parity boxes annotated partial
+  (modal drag, miter types, falloff type, knife remain).
+
+- 2026-12-27: Repository parity slice 7 (Settings/admin, parity
+  `docs/parity/github.md` §16 + §7): new Settings repo tab
+  (`settings.tsx`/`settings-actions.tsx`/`settings-more.tsx`) over
+  `src/server/github-admin.ts` + `github-admin-actions.ts` (auto-MCP):
+  general/feature/merge settings, rename/visibility/default branch,
+  collaborators/invitations/teams, rulesets CRUD, webhooks +
+  deliveries/redelivery/ping, deploy keys, Actions + workflow-token
+  permissions, secrets/variables at repo/org/environment scope
+  (sealed-box encryption in `github-sealed-box.ts`: Node X25519 +
+  HSalsa20/XSalsa20-Poly1305 + BLAKE2b nonce, no new dependency;
+  values never returned), environments with wait timer/reviewers/
+  branch policy, pending-deployment approve/reject in Actions run
+  detail, Pages, interaction limits, danger zone
+  transfer/archive/delete (typed confirmation, server-enforced).
+  Parity 87 -> 100/176. Smoke 29/29 incl. sealed-box round-trip;
+  tsc clean in touched files (pre-existing IllustratorPanel syntax
+  error on HEAD). Live GitHub data not exercised (no test token).
+- 2026-12-27: UX phase 7 (auth form, §17 P0): pure
+  `src/lib/auth-form/` (email/password validation, strength estimate,
+  honest error mapping with no account-existence leak on sign-in) +
+  AuthDialog inline per-field errors (aria-invalid/describedby,
+  role=alert form error), show/hide password (new animated EyeOff),
+  caps-lock hint, sign-up four-segment strength meter with text label,
+  close clears password/errors. Unit tests 4/4
+  (`tests/unit/auth-form.test.ts`), Biome clean on touched files
+  (pre-existing AccountMenu complexity warning only), bun build ok.
+  Contract `docs/plans/ux-phase7.md`; §17 box annotated partial
+  (OTP paste awaits an OTP flow; headless screenshot pending).
+  Client-only, hard-reload after merge.
+- 2026-12-27: Music slice 6 (metadata power): metadata columns on
+  `music_tracks` (album artist/composer/genre/year/track/disc/rating/
+  BPM/key; db:push on merge), ffprobe tag + filename-pattern import,
+  single/batch tag editor, Genres/Composers/Years views, metadata
+  search/sort/stats/export, smart fields + Top rated template,
+  `music.updateTrackMetadata`/`metadataFacets` auto-MCP. Verified
+  `scripts/music-metadata-smoke.ts` (7 checks). Parity 55/488.
+
+- UX phase 6 (2026-12-27): shortcut conflict resolution — rebinding
+  to a taken binding offers Replace (unbind conflicts), Swap (single
+  conflict), Press different keys, or Cancel; commands sharing a
+  binding carry an "Also bound to …" marker in Settings →
+  Keybindings. Pure logic in `src/lib/keybinding-conflict/`,
+  contract `docs/plans/ux-phase6.md`.
+- 2026-12-27: Music slice 7 (listening stats + history, based on
+  unmerged slice 6): pure `src/lib/music-stats.ts` (period filter,
+  top tracks/artists/albums/genres, weekday x hour heatmap, streaks,
+  milestones, taste profile, diacritics-insensitive history search,
+  CSV/JSON history export), server `music.statistics({period})` +
+  `history({query,period})` + `exportHistory` + `deleteHistory`
+  (all/before/range) auto-MCP, stats dashboard component with period
+  picker + private listening mode (recordPlay gated, localStorage).
+  Verified `scripts/music-stats-smoke.ts`. Parity 63/488.

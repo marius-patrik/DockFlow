@@ -1299,6 +1299,13 @@
           "default": false
         },
         {
+          "key": "editor.previewTabs",
+          "label": "Preview tabs",
+          "description": "Single-click opens a file in a reusable italic preview tab that the next preview replaces; double-click, editing, or Keep Open makes it permanent.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "editor.fontSize",
           "label": "Editor font size",
           "description": "Code editor font size in pixels.",

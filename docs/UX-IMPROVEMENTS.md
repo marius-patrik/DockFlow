@@ -256,8 +256,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   alternatives/summaries.
 - [ ] **P1** Zoom to 200% without loss; text-spacing overrides tolerated;
   forced-colors (Windows HC) mode respected.
-- [ ] **P1** Shortcut conflicts detected on rebind with resolution UI;
+- [x] **P1** Shortcut conflicts detected on rebind with resolution UI;
   shortcut cheat-sheet overlay (`?`) generated from live bindings.
+  (Phase 3 cheat sheet; phase 6 resolution UI — replace/swap/retry/
+  cancel plus duplicate markers in the keybindings list,
+  `docs/plans/ux-phase6.md`.)
 - [ ] **P2** Voice-control-friendly labels (visible text = accessible
   name start); switch-access scanning order sanity.
 
@@ -266,8 +269,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Motion system: named durations/easings (enter/exit/move),
   transform/opacity only, 60 fps on panel/tab/menu transitions —
   accept: frame-time trace in verify.
-- [ ] **P0** `prefers-reduced-motion` + in-app toggle honoured everywhere
-  (icons, dock magnification, panel transitions, chat streaming).
+- [x] **P0** `prefers-reduced-motion` + in-app toggle honoured everywhere
+  (icons, dock magnification, panel transitions, chat streaming) —
+  verified 2026-12-27 (UX phase 5, `docs/plans/ux-phase5.md`): one
+  resolver (`src/lib/motion-preference.ts`) feeds JS motion (dock
+  magnification gated, animated icons via the shared preference),
+  CSS motion collapses via the `html[data-motion]` block in
+  index.css; resolver truth table unit-tested (5/5). Headless
+  screenshot pending a quieter VM.
 - [ ] **P1** Spatial continuity: panels/menus/dialogs animate from their
   origin (tab, button, dock icon); closing reverses.
 - [ ] **P1** Hover/pressed/selected states on every control within one
@@ -419,7 +428,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Sign-in/up: inline validation, password strength + show
   toggle, caps-lock hint, paste-friendly OTP, error copy that
   distinguishes wrong-password/no-account/network without leaking
-  account existence beyond policy.
+  account existence beyond policy. (Phase 7, docs/plans/ux-phase7.md:
+  inline per-field validation with aria wiring, show/hide toggle,
+  caps-lock hint, sign-up strength meter, honest error mapping with
+  no existence leak — unit tests 4/4. Remaining: paste-friendly OTP
+  when an OTP flow exists; headless screenshot.)
 - [ ] **P0** Social/device flows: clear steps, code copy button, waiting
   state with cancel, success confirmation naming the account connected.
 - [ ] **P0** Session expiry: warn before, preserve work, re-auth in place

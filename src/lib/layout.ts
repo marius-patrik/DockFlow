@@ -15,7 +15,8 @@ import {
   panelTitle,
   pathFromPanelId,
 } from '@/lib/layout/panel-registry';
-import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
+import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
+import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import {
   type LayoutBlob,
   registerEditorOpener,
@@ -32,7 +33,7 @@ let api: DockviewApi | null = globalSlot.__dockflowApi ?? null;
 if (api) {
   // Module was hot-reloaded while Dockview stayed mounted: re-register the
   // editor opener (store module may have reloaded too) so openFile works.
-  registerEditorOpener((path) => openFileInEditor(path));
+  registerEditorOpener((path, options) => openFileInEditor(path, options));
 }
 let disposables: Array<{ dispose: () => void }> = [];
 let persistTimer: ReturnType<typeof setTimeout> | null = null;
@@ -512,7 +513,7 @@ export function getDockviewApi(): DockviewApi | null {
 export function ensureLayoutWiring() {
   if (!api && globalSlot.__dockflowApi) api = globalSlot.__dockflowApi;
   if (api) {
-    registerEditorOpener((path) => openFileInEditor(path));
+    registerEditorOpener((path, options) => openFileInEditor(path, options));
     syncStore();
   }
 }
@@ -1127,7 +1128,7 @@ export function initLayout(event: DockviewReadyEvent) {
   api = event.api;
   globalSlot.__dockflowApi = api;
 
-  registerEditorOpener((path) => openFileInEditor(path));
+  registerEditorOpener((path, options) => openFileInEditor(path, options));
 
   // Edge area locations come from settings (live changes via App effect).
   panelArea.setStore({ location: panelArea.settingLocation() });
@@ -1427,11 +1428,33 @@ export function maximizeActivePanel() {
   syncStore();
 }
 
-/** Open (or focus) the editor tab for a file. */
-export function openFileInEditor(path: string) {
+/** Keep the named editor tab open permanently (ends preview state). */
+export function keepEditorTabOpen(path: string) {
+  const store = useAppStore.getState();
+  store.setPreviewFile(keepPreviewOpen(store.previewFile, path));
+}
+
+/** Open (or focus) the editor tab for a file. With `editor.previewTabs`
+ * on (VS Code profile data), a non-permanent open reuses the single
+ * preview slot: the previous clean preview tab closes and this file
+ * shows italic until double-click / edit / Keep Open. */
+export function openFileInEditor(path: string, options?: { permanent?: boolean }) {
   if (!api) return;
   const id = editorPanelId(path);
   const existing = api.getPanel(id);
+  const store = useAppStore.getState();
+  const decision = decidePreviewOpen({
+    enabled: getSettingsValues()['editor.previewTabs'] === true,
+    permanent: options?.permanent === true,
+    currentPreview: store.previewFile,
+    path,
+    previewDirty: store.previewFile ? Boolean(store.dirtyFiles[store.previewFile]) : false,
+    alreadyOpen: Boolean(existing),
+  });
+  store.setPreviewFile(decision.preview);
+  if (decision.closePreview) {
+    api.getPanel(editorPanelId(decision.closePreview))?.api.close();
+  }
   if (existing) {
     existing.api.setTitle(path.split('/').pop() ?? path);
     revealPanel(existing);

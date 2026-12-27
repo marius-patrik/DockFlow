@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bookmark, Clapperboard, ListVideo, Plus, ScanSearch, Star } from 'lucide-react';
 import { useState } from 'react';
 import { PanelSidebar } from '@/components/PanelSidebar';
+import { VideoConvertSection } from '@/components/video/VideoConvertSection';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
@@ -243,6 +244,7 @@ export function VideoLibrarySidebar({
           </Button>
         </section>
       ) : null}
+      <VideoConvertSection currentPath={currentPath} />
     </PanelSidebar>
   );
 }

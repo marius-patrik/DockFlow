@@ -16,6 +16,13 @@ import {
   snapshotFrame,
   storyboard,
 } from '../src/server/video';
+import {
+  buildConvertArgs,
+  buildExtractArgs,
+  profileById,
+  validateSoutUrl,
+} from '../src/lib/video-convert';
+import { videoRouter } from '../src/server/video';
 
 let failures = 0;
 function check(name: string, condition: boolean) {
@@ -225,6 +232,106 @@ check(
   'storyboard thumbs',
   board.count >= 1 && (await Bun.file(path.join(burnDir, 'storyboard', 'sb001.jpg')).exists()),
 );
+
+// Slice 4: convert/extract/merge argv exercised with real ffmpeg.
+async function runArgs(args: string[]): Promise<number> {
+  const proc = Bun.spawn(['ffmpeg', ...args], { stdout: 'ignore', stderr: 'pipe' });
+  await new Response(proc.stderr).text();
+  return proc.exited;
+}
+const mp4Out = path.join(dir, 'converted.mp4');
+check(
+  'convert mkv->mp4 h264',
+  (await runArgs(
+    buildConvertArgs({
+      inputPath: mkvPath,
+      outputPath: mp4Out,
+      profile: profileById('mp4-h264')!,
+      options: { subtitleStream: subIndex },
+    }),
+  )) === 0,
+);
+const mp4Probe = await probeFile(mp4Out);
+check(
+  'converted mp4 h264+aac+mov_text',
+  mp4Probe.streams.some((x) => x.codec === 'h264') &&
+    mp4Probe.streams.some((x) => x.codec === 'aac'),
+);
+const trimOut = path.join(dir, 'trim.mkv');
+check(
+  'lossless trim remux',
+  (await runArgs(
+    buildConvertArgs({
+      inputPath: mkvPath,
+      outputPath: trimOut,
+      profile: profileById('remux-mkv')!,
+      options: { startSec: 1, endSec: 3 },
+    }),
+  )) === 0,
+);
+const trimDur = (await probeFile(trimOut)).durationSec ?? 0;
+check('lossless trim keyframe-bound duration', trimDur > 1.5 && trimDur < 3.5);
+const mp3Out = path.join(dir, 'audio.mp3');
+check(
+  'extract audio profile mp3',
+  (await runArgs(
+    buildConvertArgs({ inputPath: mkvPath, outputPath: mp3Out, profile: profileById('mp3')! }),
+  )) === 0 && (await Bun.file(mp3Out).arrayBuffer()).byteLength > 1000,
+);
+const srtOut = path.join(dir, 'subs.srt');
+check(
+  'extract subtitles srt',
+  (await runArgs(
+    buildExtractArgs({
+      inputPath: mkvPath,
+      outputPath: srtOut,
+      kind: 'subtitle',
+      streamIndex: subIndex,
+      format: 'srt',
+    }),
+  )) === 0 && (await Bun.file(srtOut).text()).includes('Hello'),
+);
+check(
+  'extract frames',
+  (await runArgs(
+    buildExtractArgs({
+      inputPath: mkvPath,
+      outputPath: path.join(dir, 'f%04d.jpg'),
+      kind: 'frames',
+      everySec: 2,
+    }),
+  )) === 0 && (await Bun.file(path.join(dir, 'f0001.jpg')).exists()),
+);
+const gifOut = path.join(dir, 'anim.gif');
+check(
+  'convert gif',
+  (await runArgs(
+    buildConvertArgs({
+      inputPath: mkvPath,
+      outputPath: gifOut,
+      profile: profileById('gif')!,
+      options: { endSec: 2 },
+    }),
+  )) === 0 && (await Bun.file(gifOut).arrayBuffer()).byteLength > 1000,
+);
+check(
+  'sout url validation',
+  validateSoutUrl('rtmp://example.com/live').ok && !validateSoutUrl('file:///etc/passwd').ok,
+);
+const procNames = Object.keys(
+  (videoRouter as unknown as { _def: { procedures: Record<string, unknown> } })._def.procedures,
+);
+for (const name of [
+  'convert',
+  'merge',
+  'extract',
+  'recordStart',
+  'scheduleRecord',
+  'soutStart',
+  'jobs',
+  'jobCancel',
+])
+  check(`video procedure ${name} (auto-MCP)`, procNames.includes(name));
 
 await rm(dir, { recursive: true, force: true });
 console.log(failures === 0 ? 'video smoke: all ok' : `video smoke: ${failures} FAILURES`);

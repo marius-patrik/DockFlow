@@ -41,9 +41,9 @@
 - [x] Fork repository (into account/org, branch selection) — slice 4
 - [x] Star/unstar from list and detail — slice 4
 - [ ] Pin/unpin repositories
-- [ ] Transfer repository
-- [ ] Archive/unarchive, delete repository (typed confirmation)
-- [ ] Rename, change visibility, default branch setting
+- [x] Transfer repository — slice 7 (Settings → Danger zone)
+- [x] Archive/unarchive, delete repository (typed confirmation) — slice 7
+- [x] Rename, change visibility, default branch setting — slice 7
 - [x] Topics edit — slice 4
 - [ ] Social preview image
 - [ ] Explore/trending, marketplace, topics browse
@@ -143,8 +143,8 @@
 - [x] Artifacts list/download/delete — slice 3
 - [x] Caches list/delete, usage — slice 3
 - [x] Runners (self-hosted) list/status — slice 3
-- [ ] Secrets & variables (repo/env/org): list/create/update/delete
-- [ ] Environments + protection rules, deployment approvals
+- [x] Secrets & variables (repo/env/org): list/create/update/delete — slice 7 (sealed-box encryption server-side)
+- [x] Environments + protection rules, deployment approvals — slice 7 (approve/reject in Actions run detail)
 - [ ] Workflow file view/edit, starter workflows
 - [ ] Usage/billing minutes
 
@@ -212,16 +212,16 @@
 
 ## 16. Repository settings / admin
 
-- [ ] General settings (features toggles: issues/projects/wiki/discussions)
-- [ ] Collaborators & teams access, pending invitations
-- [ ] Branches/rulesets CRUD
-- [ ] Webhooks CRUD + deliveries/redelivery
-- [ ] Deploy keys CRUD
-- [ ] Actions permissions, secrets/variables (see §7)
-- [ ] Pages settings + deployment status
+- [x] General settings (features toggles: issues/projects/wiki/discussions) — slice 7 (Settings tab; merge options, template, sign-off, forking)
+- [x] Collaborators & teams access, pending invitations — slice 7 (add/remove, invitation permission edit/delete; teams listed)
+- [x] Branches/rulesets CRUD — slice 7 (create with common rules, enforcement toggle, delete; branch protection slice 5)
+- [x] Webhooks CRUD + deliveries/redelivery — slice 7 (create/enable-disable/delete, ping, deliveries, redeliver)
+- [x] Deploy keys CRUD — slice 7 (list/add/delete, read-only flag)
+- [x] Actions permissions, secrets/variables (see §7) — slice 7 (allowed actions, SHA pinning, workflow token defaults)
+- [x] Pages settings + deployment status — slice 7 (enable/disable, source branch/folder, custom domain, HTTPS, rebuild, status)
 - [ ] Codespaces settings, Copilot settings
-- [ ] Moderation: interaction limits, blocked users
-- [ ] Danger zone: transfer/archive/delete (see §2)
+- [ ] Moderation: interaction limits, blocked users — interaction limits slice 7; blocked users pending
+- [x] Danger zone: transfer/archive/delete (see §2) — slice 7
 
 ## 17. Shell integration (Dockflow)
 

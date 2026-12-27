@@ -54,6 +54,16 @@ import { Slider } from '@/components/ui/slider';
 import type { PageSetup } from '@/lib/document';
 import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
 import {
+  characterFormatStyle,
+  FONT_FAMILIES,
+  FONT_SIZES_PT,
+  growFontSize,
+  isEmptyCharacterFormat,
+  normalizeCharacterFormat,
+  UNDERLINE_STYLES,
+  type UnderlineStyle,
+} from '@/lib/document/character-format';
+import {
   BULLET_STYLES,
   BULLET_SYMBOLS,
   listFormatStyle,
@@ -257,6 +267,58 @@ function capsMark(name: string, dataAttr: string, shortcut: string) {
     },
   });
 }
+/**
+ * Character format (Word Home > Font): run-level font family/size and
+ * underline style/colour. Data attrs carry values through HTML; one
+ * inline style renders them. Ctrl+] / Ctrl+[ grow/shrink like Word.
+ */
+const CharacterFormatMark = Mark.create({
+  name: 'characterFormat',
+  addAttributes() {
+    return {
+      fontFamily: { default: null },
+      fontSizePt: { default: null },
+      underlineStyle: { default: null },
+      underlineColor: { default: null },
+    };
+  },
+  parseHTML() {
+    return [
+      {
+        tag: 'span[data-character-format]',
+        getAttrs: (element) => {
+          const el = element as HTMLElement;
+          return normalizeCharacterFormat({
+            fontFamily: el.getAttribute('data-font-family'),
+            fontSizePt: Number(el.getAttribute('data-font-size-pt')) || null,
+            underlineStyle: el.getAttribute('data-underline-style'),
+            underlineColor: el.getAttribute('data-underline-color'),
+          });
+        },
+      },
+    ];
+  },
+  renderHTML({ mark, HTMLAttributes }) {
+    const format = normalizeCharacterFormat(mark.attrs);
+    const attrs: Record<string, string> = { ...HTMLAttributes, 'data-character-format': '' };
+    if (format.fontFamily) attrs['data-font-family'] = format.fontFamily;
+    if (format.fontSizePt) attrs['data-font-size-pt'] = String(format.fontSizePt);
+    if (format.underlineStyle) attrs['data-underline-style'] = format.underlineStyle;
+    if (format.underlineColor) attrs['data-underline-color'] = format.underlineColor;
+    const style = characterFormatStyle(format);
+    if (style) attrs.style = style;
+    return ['span', attrs, 0];
+  },
+  addKeyboardShortcuts() {
+    const step = (direction: 1 | -1) => () => {
+      const current = normalizeCharacterFormat(this.editor.getAttributes('characterFormat'));
+      const size = growFontSize(current.fontSizePt ?? 11, direction);
+      return this.editor.commands.setMark('characterFormat', { ...current, fontSizePt: size });
+    };
+    return { 'Mod-]': step(1), 'Mod-[': step(-1) };
+  },
+});
+
 const AllCaps = capsMark('allCaps', 'data-all-caps', 'Mod-Shift-a');
 const SmallCaps = capsMark('smallCaps', 'data-small-caps', 'Mod-Shift-k');
 const HiddenText = capsMark('hiddenText', 'data-hidden-text', 'Mod-Shift-h');
@@ -437,9 +499,21 @@ export function WysiwygEditor({
   const [linkOpen, setLinkOpen] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
   // highlight palette, table grid picker, zoom slider.
-  const [toolBar, setToolBar] = useState<'highlight' | 'colour' | 'table' | 'zoom' | null>(null);
+  const [toolBar, setToolBar] = useState<'highlight' | 'colour' | 'table' | 'zoom' | 'font' | null>(
+    null,
+  );
   const [customHighlight, setCustomHighlight] = useState('#ffff00');
   const [customColour, setCustomColour] = useState('#c00000');
+  const [customFamily, setCustomFamily] = useState('');
+  const [customSize, setCustomSize] = useState('');
+  const [recentFamilies, setRecentFamilies] = useState<string[]>(() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem('dockflow-document-recent-fonts') ?? '[]');
+      return Array.isArray(raw) ? raw.filter((v) => typeof v === 'string').slice(0, 5) : [];
+    } catch {
+      return [];
+    }
+  });
   const [tableSize, setTableSize] = useState({ rows: 3, cols: 3 });
   const [zoom, setZoom] = useState(() => {
     try {
@@ -471,6 +545,7 @@ export function WysiwygEditor({
       SubscriptMark,
       SuperscriptMark,
       TextColour,
+      CharacterFormatMark,
       AllCaps,
       SmallCaps,
       HiddenText,
@@ -674,6 +749,107 @@ export function WysiwygEditor({
               },
             ],
           },
+          (() => {
+            const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+            const apply = (patch: Partial<typeof format>) => {
+              const next = normalizeCharacterFormat({ ...format, ...patch });
+              if (isEmptyCharacterFormat(next)) chain().unsetMark('characterFormat').run();
+              else chain().setMark('characterFormat', next).run();
+            };
+            const applyFamily = (family: string | null) => {
+              apply({ fontFamily: family });
+              if (family) {
+                setRecentFamilies((recent) => {
+                  const next = [family, ...recent.filter((f) => f !== family)].slice(0, 5);
+                  try {
+                    localStorage.setItem('dockflow-document-recent-fonts', JSON.stringify(next));
+                  } catch {
+                    // storage unavailable; recents stay session-local
+                  }
+                  return next;
+                });
+              }
+            };
+            const familyItem = (family: string, group: string) => ({
+              id: `document.font-family.${group}.${family}`,
+              label: family,
+              checked: format.fontFamily === family,
+              onSelect: () => applyFamily(family),
+            });
+            return {
+              id: 'document.font-family',
+              label: `${t('document.fontFamily', 'Font')}: ${format.fontFamily ?? t('document.fontDefault', 'Default')}`,
+              separatorBefore: true,
+              submenu: [
+                {
+                  id: 'document.font-family.default',
+                  label: t('document.fontDefault', 'Default'),
+                  checked: !format.fontFamily,
+                  onSelect: () => applyFamily(null),
+                },
+                ...recentFamilies.map((family) => ({
+                  ...familyItem(family, 'recent'),
+                  separatorBefore: family === recentFamilies[0],
+                })),
+                ...FONT_FAMILIES.map((font) => ({
+                  ...familyItem(font.name, font.kind),
+                  separatorBefore: font.name === FONT_FAMILIES[0].name,
+                })),
+                {
+                  id: 'document.font-family.custom',
+                  label: t('document.fontCustom', 'Custom font / size…'),
+                  separatorBefore: true,
+                  onSelect: () => {
+                    setCustomFamily(format.fontFamily ?? '');
+                    setCustomSize(format.fontSizePt ? String(format.fontSizePt) : '');
+                    setToolBar((open) => (open === 'font' ? null : 'font'));
+                  },
+                },
+              ],
+            };
+          })(),
+          (() => {
+            const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+            const applySize = (size: number | null) => {
+              const next = normalizeCharacterFormat({ ...format, fontSizePt: size });
+              if (isEmptyCharacterFormat(next)) chain().unsetMark('characterFormat').run();
+              else chain().setMark('characterFormat', next).run();
+            };
+            return {
+              id: 'document.font-size',
+              label: `${t('document.fontSize', 'Font size')}: ${format.fontSizePt ?? pageSetup.fontSizePt}pt`,
+              submenu: [
+                {
+                  id: 'document.font-size.default',
+                  label: `${t('document.fontDefault', 'Default')} (${pageSetup.fontSizePt}pt)`,
+                  checked: !format.fontSizePt,
+                  onSelect: () => applySize(null),
+                },
+                ...FONT_SIZES_PT.map((size) => ({
+                  id: `document.font-size.${size}`,
+                  label: `${size}pt`,
+                  separatorBefore: size === FONT_SIZES_PT[0],
+                  checked: format.fontSizePt === size,
+                  onSelect: () => applySize(size),
+                })),
+                {
+                  id: 'document.font-grow',
+                  label: t('document.fontGrow', 'Grow font'),
+                  shortcut: '⌃]',
+                  separatorBefore: true,
+                  onSelect: () =>
+                    applySize(growFontSize(format.fontSizePt ?? pageSetup.fontSizePt, 1)),
+                },
+                {
+                  id: 'document.font-shrink',
+                  label: t('document.fontShrink', 'Shrink font'),
+                  shortcut: '⌃[',
+                  onSelect: () =>
+                    applySize(growFontSize(format.fontSizePt ?? pageSetup.fontSizePt, -1)),
+                },
+              ],
+            };
+          })(),
           {
             id: 'document.bold',
             label: t('document.bold', 'Bold'),
@@ -699,6 +875,66 @@ export function WysiwygEditor({
             checked: editor.isActive('underline'),
             onSelect: () => chain().toggleUnderline().run(),
           },
+          (() => {
+            const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+            const apply = (patch: Partial<typeof format>) => {
+              const next = normalizeCharacterFormat({ ...format, ...patch });
+              const c = chain();
+              if (next.underlineStyle) c.setUnderline();
+              if (isEmptyCharacterFormat(next)) c.unsetMark('characterFormat');
+              else c.setMark('characterFormat', next);
+              c.run();
+            };
+            const styleLabels: Record<UnderlineStyle, string> = {
+              single: 'Single',
+              double: 'Double',
+              dotted: 'Dotted',
+              dashed: 'Dashed',
+              wavy: 'Wavy',
+            };
+            return {
+              id: 'document.underline-style',
+              label: t('document.underlineStyle', 'Underline style'),
+              checked: Boolean(format.underlineStyle),
+              submenu: [
+                {
+                  id: 'document.underline-style.none',
+                  label: t('document.underlineNone', 'No underline'),
+                  checked: !editor.isActive('underline') && !format.underlineStyle,
+                  onSelect: () => {
+                    chain().unsetUnderline().run();
+                    apply({ underlineStyle: null, underlineColor: null });
+                  },
+                },
+                ...UNDERLINE_STYLES.map((style) => ({
+                  id: `document.underline-style.${style}`,
+                  label: t(`document.underlineStyleName.${style}`, styleLabels[style]),
+                  separatorBefore: style === 'single',
+                  checked: format.underlineStyle === style,
+                  onSelect: () => apply({ underlineStyle: style }),
+                })),
+                ...FONT_COLOURS.map(([name, colour]) => ({
+                  id: `document.underline-colour.${colour}`,
+                  label: `${t('document.underlineColour', 'Underline colour')}: ${name}`,
+                  icon: swatchIcon(colour),
+                  separatorBefore: colour === FONT_COLOURS[0][1],
+                  checked: format.underlineColor === colour,
+                  onSelect: () =>
+                    apply({
+                      underlineStyle: format.underlineStyle ?? 'single',
+                      underlineColor: colour,
+                    }),
+                })),
+                {
+                  id: 'document.underline-colour.automatic',
+                  label: t('document.fontColourAutomatic', 'Automatic'),
+                  separatorBefore: true,
+                  checked: Boolean(format.underlineStyle) && !format.underlineColor,
+                  onSelect: () => apply({ underlineColor: null }),
+                },
+              ],
+            };
+          })(),
           {
             id: 'document.strike',
             label: t('document.strike', 'Strikethrough'),
@@ -1480,6 +1716,59 @@ export function WysiwygEditor({
             disabled={!/^#[0-9a-f]{6}$/i.test(customColour)}
             onClick={() => {
               chain().setMark('textColour', { color: customColour.toLowerCase() }).run();
+              setToolBar(null);
+            }}
+          >
+            {t('document.apply', 'Apply')}
+          </Button>
+          <span className="flex-1" />
+          <Button
+            size="sm"
+            variant="ghost"
+            className="size-7 p-0"
+            aria-label={t('document.close', 'Close')}
+            onClick={() => setToolBar(null)}
+          >
+            <HoverAnimatedIcon icon={XIcon} size={15} />
+          </Button>
+        </div>
+      ) : null}
+      {toolBar === 'font' ? (
+        <div className="flex h-9 shrink-0 items-center gap-1 border-b border-border bg-(--shell-background) px-2">
+          <Input
+            value={customFamily}
+            autoFocus
+            placeholder={t('document.fontFamilyPlaceholder', 'Font family…')}
+            aria-label={t('document.fontFamily', 'Font')}
+            className="h-7 max-w-56 text-xs"
+            onChange={(event) => setCustomFamily(event.target.value)}
+          />
+          <Input
+            value={customSize}
+            type="number"
+            min={1}
+            max={1638}
+            step="0.5"
+            placeholder="pt"
+            aria-label={t('document.fontSize', 'Font size')}
+            className="h-7 w-20 text-xs"
+            onChange={(event) => setCustomSize(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setToolBar(null);
+            }}
+          />
+          <Button
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() => {
+              const format = normalizeCharacterFormat(editor.getAttributes('characterFormat'));
+              const next = normalizeCharacterFormat({
+                ...format,
+                fontFamily: customFamily.trim() || null,
+                fontSizePt: customSize ? Number(customSize) : null,
+              });
+              if (isEmptyCharacterFormat(next)) chain().unsetMark('characterFormat').run();
+              else chain().setMark('characterFormat', next).run();
               setToolBar(null);
             }}
           >

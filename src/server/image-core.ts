@@ -1,5 +1,6 @@
 import { initializeCanvas, type Layer as PsdLayer, readPsd, writePsdBuffer } from 'ag-psd';
 import sharp from 'sharp';
+import type { BitDepth, ColorMode, DuotoneInk, ProofSetup, WorkingProfile } from './image-color';
 import { applyFilterRaw, type SmartFilter } from './image-filters';
 
 export type { FilterId, FilterParams, SmartFilter } from './image-filters';
@@ -200,6 +201,13 @@ export interface ImageDocument {
     name: string;
     state: Record<string, { visible: boolean; opacity: number }>;
   }[];
+  /** Colour + print state (slice 5). Absent = RGB / 8-bit / sRGB. */
+  colorMode?: ColorMode;
+  bitDepth?: BitDepth;
+  profile?: WorkingProfile;
+  proof?: ProofSetup | null;
+  indexedPalette?: { r: number; g: number; b: number }[];
+  duotoneInks?: DuotoneInk[];
 }
 export const newId = () => crypto.randomUUID();
 const blankPng = async (w: number, h: number, rgba = { r: 0, g: 0, b: 0, alpha: 0 }) =>

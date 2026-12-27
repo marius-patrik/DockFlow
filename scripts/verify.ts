@@ -165,6 +165,11 @@ await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 3
 
 // --- Quality ratchets + docs drift (docs/plans/autonomy.md) --------------
 await run('quality ratchets', ['bun', 'scripts/ratchets.ts']);
+// Coverage floor (autonomy phase 2 item 7): weighted unit-test coverage
+// of the files tests import may only rise; baseline coverage-baseline.json.
+await run('coverage ratchet', ['bun', 'scripts/coverage-ratchet.ts'], {
+  timeoutMs: 300_000,
+});
 await run('theme registry/CSS drift', ['bun', 'scripts/theme-drift.ts']);
 await run('WCAG contrast audit', ['bun', 'scripts/contrast-audit.ts']);
 await run('docs drift', ['bun', 'scripts/docs-drift.ts']);

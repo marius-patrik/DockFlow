@@ -12,6 +12,13 @@ export const SMART_FIELDS = [
   'title',
   'artist',
   'album',
+  'albumArtist',
+  'composer',
+  'genre',
+  'musicalKey',
+  'year',
+  'rating',
+  'bpm',
   'favourite',
   'residency',
   'source',
@@ -102,6 +109,10 @@ function matchRule(track: SmartTrackLike, rule: SmartRule, nowMs: number): boole
     case 'title':
     case 'artist':
     case 'album':
+    case 'albumArtist':
+    case 'composer':
+    case 'genre':
+    case 'musicalKey':
     case 'residency':
     case 'source':
     case 'format': {
@@ -116,6 +127,12 @@ function matchRule(track: SmartTrackLike, rule: SmartRule, nowMs: number): boole
       return track.favourite === Boolean(rule.value);
     case 'lossless':
       return isLosslessFormat(track.format) === Boolean(rule.value);
+    case 'year':
+      return compareNumber(track.year ?? 0, rule.operator, Number(rule.value));
+    case 'rating':
+      return compareNumber(track.rating ?? 0, rule.operator, Number(rule.value));
+    case 'bpm':
+      return compareNumber(track.bpm ?? 0, rule.operator, Number(rule.value));
     case 'durationMinutes':
       return compareNumber((track.durationMs ?? 0) / 60_000, rule.operator, Number(rule.value));
     case 'plays':
@@ -259,6 +276,16 @@ export const SMART_PLAYLIST_TEMPLATES: SmartPlaylistTemplate[] = [
       match: 'all',
       rules: [{ field: 'plays', operator: 'atLeast', value: 1 }],
       limit: 50,
+      limitBy: 'mostPlayed',
+    },
+  },
+  {
+    id: 'top-rated',
+    name: 'Top rated',
+    rules: {
+      match: 'all',
+      rules: [{ field: 'rating', operator: 'atLeast', value: 4 }],
+      limit: 100,
       limitBy: 'mostPlayed',
     },
   },

@@ -202,6 +202,15 @@ export const musicTracks = pgTable('music_tracks', {
   source: text('source').notNull().default('catalogue'),
   externalRefs: jsonb('external_refs').notNull().default([]),
   favourite: boolean('favourite').notNull().default(false),
+  albumArtist: text('album_artist').notNull().default(''),
+  composer: text('composer').notNull().default(''),
+  genre: text('genre').notNull().default(''),
+  year: integer('year'),
+  trackNo: integer('track_no'),
+  discNo: integer('disc_no'),
+  rating: integer('rating').notNull().default(0),
+  bpm: integer('bpm'),
+  musicalKey: text('musical_key').notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 export const musicPlaylists = pgTable('music_playlists', {

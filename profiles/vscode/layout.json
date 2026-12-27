@@ -44,6 +44,7 @@
     ],
     "editor.fontSize": 14,
     "editor.minimap": true,
+    "editor.previewTabs": true,
     "terminal.fontSize": 14,
     "general.shellLayout": {
       "version": 8,

@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   musicAcquisitions,
@@ -13,6 +13,14 @@ import {
 } from '../db/schema';
 import { exportTrackList, libraryStatistics, rankByPlays } from '../lib/music-library';
 import {
+  groupMusicFacet,
+  MUSIC_METADATA_FIELDS,
+  metadataFromFilename,
+  metadataFromProbeTags,
+  normalizeMusicMetadata,
+  normalizeMusicMetadataPatch,
+} from '../lib/music-metadata';
+import {
   evaluateSmartPlaylist,
   parseSmartPlaylistRules,
   SMART_FIELDS,
@@ -20,6 +28,12 @@ import {
   SMART_PLAYLIST_TEMPLATES,
   type SmartPlaylistRules,
 } from '../lib/music-smart-playlist';
+import {
+  exportMusicHistory,
+  filterMusicHistory,
+  MUSIC_STATS_PERIODS,
+  musicListeningStats,
+} from '../lib/music-stats';
 import { auth } from './auth';
 import { fetchUpstream } from './fetch-upstream';
 import { effectiveHost } from './hosts/effective-host';
@@ -81,41 +95,27 @@ async function runCommand(
   return { code, stdout, stderr };
 }
 
-async function probeAudio(file: string): Promise<{
-  title?: string;
-  artist?: string;
-  album?: string;
-  durationMs?: number;
-  format?: string;
-}> {
+async function probeAudio(file: string) {
   const result = await runCommand(
-    ['ffprobe', '-v', 'quiet', '-print_format', 'json', '-show_format', file],
+    ['ffprobe', '-v', 'quiet', '-print_format', 'json', '-show_format', '-show_streams', file],
     30_000,
   );
-  if (result.code !== 0) return {};
+  if (result.code !== 0) return null;
   try {
     const parsed = JSON.parse(result.stdout) as {
       format?: { duration?: string; format_name?: string; tags?: Record<string, string> };
+      streams?: Array<{ codec_type?: string; tags?: Record<string, string> }>;
     };
-    const tags = parsed.format?.tags ?? {};
-    const pick = (...keys: string[]) => {
-      for (const key of keys) {
-        const found = Object.entries(tags).find(([k]) => k.toLowerCase() === key);
-        if (found) return found[1];
-      }
-      return undefined;
-    };
+    const streamTags = parsed.streams?.find((stream) => stream.codec_type === 'audio')?.tags ?? {};
     return {
-      title: pick('title'),
-      artist: pick('artist'),
-      album: pick('album'),
+      ...metadataFromProbeTags({ ...streamTags, ...(parsed.format?.tags ?? {}) }),
       durationMs: parsed.format?.duration
         ? Math.round(Number(parsed.format.duration) * 1000)
         : undefined,
       format: parsed.format?.format_name,
     };
   } catch {
-    return {};
+    return null;
   }
 }
 
@@ -133,18 +133,29 @@ async function importAudioFile(
   const objectPath = path.join(OBJECTS_DIR, `${hash}${ext}`);
   if (!(await Bun.file(objectPath).exists())) await rename(file, objectPath);
   const probe = await probeAudio(objectPath);
+  const fromName = metadataFromFilename(path.basename(file));
   const db = requireDb();
   const [row] = await db
     .insert(musicTracks)
     .values({
       userId,
-      title: probe.title ?? fallback.title,
-      artist: probe.artist ?? fallback.artist ?? '',
-      album: probe.album ?? '',
-      durationMs: probe.durationMs ?? null,
+      title: probe?.title ?? fromName.title ?? fallback.title,
+      artist: probe?.artist ?? fromName.artist ?? fallback.artist ?? '',
+      album: probe?.album ?? fromName.album ?? '',
+      durationMs: probe?.durationMs ?? null,
+      isrc: probe?.isrc ?? null,
+      albumArtist: probe?.albumArtist ?? '',
+      composer: probe?.composer ?? '',
+      genre: probe?.genre ?? '',
+      year: probe?.year ?? null,
+      trackNo: probe?.trackNo ?? fromName.trackNo ?? null,
+      discNo: probe?.discNo ?? null,
+      rating: probe?.rating ?? 0,
+      bpm: probe?.bpm ?? null,
+      musicalKey: probe?.musicalKey ?? '',
       residency: 'server',
       location: objectPath,
-      format: probe.format ?? ext.slice(1),
+      format: probe?.format ?? ext.slice(1),
       sizeBytes: info.size,
       source: fallback.source,
     })
@@ -324,6 +335,15 @@ const trackInput = z.object({
   isrc: z.string().max(32).nullable().optional(),
   artworkUrl: z.string().max(2000).nullable().optional(),
   previewUrl: z.string().max(4000).nullable().optional(),
+  albumArtist: z.string().max(500).default(''),
+  composer: z.string().max(500).default(''),
+  genre: z.string().max(500).default(''),
+  year: z.number().int().min(1000).max(9999).nullable().optional(),
+  trackNo: z.number().int().min(1).max(9999).nullable().optional(),
+  discNo: z.number().int().min(1).max(999).nullable().optional(),
+  rating: z.number().int().min(0).max(5).default(0),
+  bpm: z.number().int().min(20).max(400).nullable().optional(),
+  musicalKey: z.string().max(32).default(''),
   externalRefs: z
     .array(z.object({ provider: z.string(), id: z.string(), url: z.string() }))
     .default([]),
@@ -423,6 +443,8 @@ export const musicRouter = t.router({
           album: input.album,
           durationMs: input.durationMs ?? null,
           artworkUrl: input.artworkUrl ?? null,
+          isrc: input.isrc ?? null,
+          ...normalizeMusicMetadata(input),
           residency: 'client',
           location: input.relPath,
           sizeBytes: input.sizeBytes ?? null,
@@ -544,6 +566,50 @@ export const musicRouter = t.router({
         .where(and(eq(musicTracks.id, input.id), eq(musicTracks.userId, ctx.session.user.id)));
       return { ok: true };
     }),
+  updateTrackMetadata: protectedProcedure
+    .input(
+      z.object({
+        ids: z.array(z.number().int()).min(1).max(500),
+        patch: z.record(
+          z.enum(MUSIC_METADATA_FIELDS),
+          z.union([z.string().max(2000), z.number(), z.null()]),
+        ),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const ids = await ownedTrackIds(ctx.session.user.id, input.ids);
+      if (!ids.length) throw new TRPCError({ code: 'NOT_FOUND', message: 'Tracks not found' });
+      const patch = normalizeMusicMetadataPatch(input.patch);
+      if (!Object.keys(patch).length)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'No metadata changes' });
+      const db = requireDb();
+      const rows = await db
+        .update(musicTracks)
+        .set(patch)
+        .where(and(eq(musicTracks.userId, ctx.session.user.id), inArray(musicTracks.id, ids)))
+        .returning();
+      return { updated: rows.length, tracks: rows };
+    }),
+  metadataFacets: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    const tracks = await db
+      .select()
+      .from(musicTracks)
+      .where(eq(musicTracks.userId, ctx.session.user.id));
+    const summarise = (facet: 'genre' | 'composer' | 'year' | 'decade') =>
+      groupMusicFacet(tracks, facet).map((group) => ({
+        label: group.label,
+        trackIds: group.tracks.map((track) => track.id),
+        count: group.tracks.length,
+        totalDurationMs: group.totalDurationMs,
+      }));
+    return {
+      genres: summarise('genre'),
+      composers: summarise('composer'),
+      years: summarise('year'),
+      decades: summarise('decade'),
+    };
+  }),
   playlists: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
     const rows = await db
@@ -830,44 +896,118 @@ export const musicRouter = t.router({
       return row;
     }),
   history: protectedProcedure
-    .input(z.object({ limit: z.number().int().min(1).max(200).default(50) }).optional())
+    .input(
+      z
+        .object({
+          limit: z.number().int().min(1).max(500).default(50),
+          query: z.string().max(200).default(''),
+          period: z.enum(MUSIC_STATS_PERIODS).default('all'),
+        })
+        .optional(),
+    )
     .query(async ({ ctx, input }) => {
       const db = requireDb();
-      return db
+      const rows = await db
         .select()
         .from(musicHistory)
         .where(eq(musicHistory.userId, ctx.session.user.id))
         .orderBy(desc(musicHistory.playedAt))
-        .limit(input?.limit ?? 50);
+        .limit(5000);
+      return filterMusicHistory(rows, {
+        period: input?.period ?? 'all',
+        query: input?.query ?? '',
+      }).slice(0, input?.limit ?? 50);
     }),
-  statistics: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const [tracks, history] = await Promise.all([
-      db.select().from(musicTracks).where(eq(musicTracks.userId, ctx.session.user.id)),
-      db
+  exportHistory: protectedProcedure
+    .input(
+      z.object({
+        format: z.enum(['csv', 'json']).default('json'),
+        query: z.string().max(200).default(''),
+        period: z.enum(MUSIC_STATS_PERIODS).default('all'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const rows = await db
         .select()
         .from(musicHistory)
         .where(eq(musicHistory.userId, ctx.session.user.id))
         .orderBy(desc(musicHistory.playedAt))
-        .limit(1000),
-    ]);
-    const plays = new Map<number, number>();
-    for (const entry of history) {
-      if (entry.trackId != null) plays.set(entry.trackId, (plays.get(entry.trackId) ?? 0) + 1);
-    }
-    return {
-      ...libraryStatistics(tracks),
-      totalPlays: history.length,
-      mostPlayed: rankByPlays(tracks, plays, 20).map(({ track, plays: count }) => ({
-        track,
-        plays: count,
-      })),
-      recentlyPlayed: history.slice(0, 20),
-      recentlyAdded: [...tracks]
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-        .slice(0, 20),
-    };
-  }),
+        .limit(20000);
+      const scoped = filterMusicHistory(rows, { period: input.period, query: input.query });
+      return {
+        filename: `dockflow-history.${input.format}`,
+        count: scoped.length,
+        content: exportMusicHistory(scoped, input.format),
+      };
+    }),
+  deleteHistory: protectedProcedure
+    .input(
+      z.object({
+        scope: z.enum(['all', 'before', 'range']),
+        before: z.string().datetime().optional(),
+        from: z.string().datetime().optional(),
+        to: z.string().datetime().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const userId = ctx.session.user.id;
+      let condition = eq(musicHistory.userId, userId);
+      if (input.scope === 'before') {
+        if (!input.before) throw new TRPCError({ code: 'BAD_REQUEST', message: 'before required' });
+        condition = and(condition, lt(musicHistory.playedAt, new Date(input.before))) ?? condition;
+      }
+      if (input.scope === 'range') {
+        if (!input.from || !input.to) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'from and to required' });
+        }
+        condition =
+          and(
+            condition,
+            gte(musicHistory.playedAt, new Date(input.from)),
+            lt(musicHistory.playedAt, new Date(input.to)),
+          ) ?? condition;
+      }
+      const deleted = await db
+        .delete(musicHistory)
+        .where(condition)
+        .returning({ id: musicHistory.id });
+      return { deleted: deleted.length };
+    }),
+  statistics: protectedProcedure
+    .input(z.object({ period: z.enum(MUSIC_STATS_PERIODS).default('all') }).optional())
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const period = input?.period ?? 'all';
+      const [tracks, history] = await Promise.all([
+        db.select().from(musicTracks).where(eq(musicTracks.userId, ctx.session.user.id)),
+        db
+          .select()
+          .from(musicHistory)
+          .where(eq(musicHistory.userId, ctx.session.user.id))
+          .orderBy(desc(musicHistory.playedAt))
+          .limit(20000),
+      ]);
+      const scoped = filterMusicHistory(history, { period });
+      const plays = new Map<number, number>();
+      for (const entry of scoped) {
+        if (entry.trackId != null) plays.set(entry.trackId, (plays.get(entry.trackId) ?? 0) + 1);
+      }
+      return {
+        ...libraryStatistics(tracks),
+        totalPlays: scoped.length,
+        listening: musicListeningStats(history, tracks, period),
+        mostPlayed: rankByPlays(tracks, plays, 20).map(({ track, plays: count }) => ({
+          track,
+          plays: count,
+        })),
+        recentlyPlayed: history.slice(0, 20),
+        recentlyAdded: [...tracks]
+          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+          .slice(0, 20),
+      };
+    }),
   exportLibrary: protectedProcedure
     .input(z.object({ format: z.enum(['m3u8', 'csv', 'json']).default('json') }))
     .mutation(async ({ ctx, input }) => {

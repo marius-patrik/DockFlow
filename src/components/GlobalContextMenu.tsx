@@ -83,6 +83,7 @@ import {
   closePanelById,
   closePanelsToRight,
   floatPanelById,
+  keepEditorTabOpen,
   maximizePanelById,
   openFileInEditor,
   openPanel,
@@ -415,6 +416,14 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
   const builtinTargetActions: ToolbarAction[] = [];
   if (targetInfo?.type === 'tab' && targetInfo.panelId) {
     const id = targetInfo.panelId;
+    const previewPath = useAppStore.getState().previewFile;
+    if (previewPath && id === `editor:${previewPath}`) {
+      builtinTargetActions.push({
+        id: 'tab.keep-open',
+        label: 'Keep Open',
+        onSelect: () => keepEditorTabOpen(previewPath),
+      });
+    }
     builtinTargetActions.push(
       {
         id: 'tab.activate',

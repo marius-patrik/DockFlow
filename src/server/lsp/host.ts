@@ -76,7 +76,7 @@ export async function sessionForPath(
     (localRoot ? candidates.find((entry) => resolveServerCommand(entry, localRoot)) : undefined) ??
     candidates[0];
   if (!definition) throw new Error(`No language server for ${relPath}`);
-  const { host, workspaceRoot } = await activeLspWorkspace(userId, definition);
+  const { workspaceRoot } = await activeLspWorkspace(userId, definition);
   return { session: sessionFor(userId, workspaceRoot, definition, host), workspaceRoot };
 }
 

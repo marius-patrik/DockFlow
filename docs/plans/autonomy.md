@@ -41,6 +41,8 @@ main stays green — that is what makes max parallel survivable.)
 | Worktree-by-default dispatch + serial merge queue + main-commit guard/hook | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
 | AGENTS.md split (rules+gotchas stay; reference/history just-in-time) | `docs/agents/architecture.md`, `docs/CHANGELOG-AGENTS.md` |
 | Strict-plus TS per-flag error ratchet | `scripts/strict-plus.ts`, `strict-plus-baseline.json` |
+| Coverage floor ratchet (bun test --coverage, lcov weighted) | `scripts/coverage-ratchet.ts`, `coverage-baseline.json`, in verify |
+| Golden eval runner (validate/aggregate/regression/append) | `scripts/golden-eval.ts`, `docs/eval/runs.md` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -155,10 +157,23 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    merge → fast gates), `scripts/worktree-guard.ts` +
    `.githooks/pre-commit` blocking direct main commits
    (`scripts/install-hooks.ts`, explicit integration escape).
-6. **Golden eval runner**: scripted scoring of `docs/eval/` tasks,
-   run on model/prompt/AGENTS change; track merge-ready/revert/cost.
-7. **Coverage ratchet** once a coverage runner is chosen (bun test
-   --coverage first, no dep).
+6. **Golden eval runner** — DONE 2026-12-27: `scripts/golden-eval.ts`
+   parses the 20 tasks + must-not/must-ask tags from
+   `docs/eval/golden-tasks.md`, validates a results JSON (every task
+   × 3 attempts, 0–2 per dimension), aggregates total/dimensions/
+   merge-ready rate/review minutes/reverts/escapes/cost per merged
+   slice, flags regression (any must-not-do attempt scoring 0 in any
+   dimension, or total drop >10% vs `--previous` or the last
+   `docs/eval/runs.md` entry), `--template` emits the skeleton,
+   `--append` records the run. Attempts themselves are dispatched
+   per the golden-tasks protocol; the runner is the scorer of record.
+7. **Coverage ratchet** — DONE 2026-12-27: `scripts/coverage-ratchet.ts`
+   runs `bun test tests/unit --coverage` (no dep), parses lcov weighted
+   line/function coverage of the files unit tests import, and fails
+   verify on a drop beyond 0.25pp vs `coverage-baseline.json`
+   (initial floor lines 72.87%, functions 76.85%, 92 files); rises warn
+   to raise the floor. Scope is tested files only — a regression guard,
+   not a whole-repo claim or a target.
 8. **Visual regression** scoped to shell/design-system surfaces,
    updated only via reviewed change, never auto-accept.
 9. **Renovate + merge queue** activate on first GitHub push

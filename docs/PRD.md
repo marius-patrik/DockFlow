@@ -309,30 +309,31 @@ Verified by `scripts/cad-solver-smoke.ts`. Solver note: implemented as
 the plan's LM architecture in TypeScript; planegcs remains the fallback
 if robustness stalls on spline/tangent chains.
 
-### 5.16 3D Model (Blender parity) — planned
-Not built. 715-item checklist in `docs/parity/blender.md`; plan + contract
-in `docs/plans/blender-editor.md` (scene/data-block model, server-side
-evaluation/simulation/baking/path tracing, client viewport interaction
-tiers, viewport+modelling first slice). Dependency choices pending Patrik
-(three.js vs Babylon vs custom WebGPU, mesh kernel, physics, Cycles
-service, `.blend` bridge, sculpt structures — options with trade-offs in
-plan §7).
+### 5.16 3D Model (Blender parity) — slices 1–5 live
+715-item checklist in `docs/parity/blender.md`; plan + contract in
+`docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
+glTF import/export, edit mode with server mesh operators (extrude,
+inset, subdivide, bridge, edge + vertex bevel, loop cut with
+smoothness/even/flipped, bisect plane cut, proportional transform,
+mirror, normals, statistics), modifier stack (Array/Mirror/
+Subdivision/Solidify/Simple Deform/Triangulate/Smooth) and constraint
+stack evaluated server-side, all auto-projected as MCP tools.
+Remaining: knife/modal tools, curves/text/metaballs, UV/shading,
+sculpt, geometry nodes, rigging/animation, physics, rendering.
 
-### 5.16b Music (Spotify + Apple Music parity) — planned
-Not built. Plan + prep only (2026-12-27): 488-item checklist in
-`docs/parity/music.md`; plan + contract in `docs/plans/music-app.md`.
-Library lives on the client device (File System Access/Tauri) and/or
-in the server DB/storage (Postgres catalogue + object store), one
-logical library over every copy with a unified source abstraction and
-location resolver; full catalogue search for any song
-(MusicBrainz/Discogs/Deezer/iTunes metadata, LRCLIB/Genius lyrics),
-stream/download from free providers, paste-magnet/paste-YouTube-link
-acquisition pipeline with rights attestation (user responsibility, no
-DRM circumvention or piracy index), automatic YouTube source matching,
-server-side scan/tags/transcode/analysis, shell-level playback engine,
-`music.*` MCP tools. Acceptance: catalogue search finds Yzomandias
-with metadata/lyrics/YouTube matches. Dependency choices D1–D16
-pending Patrik; no implementation/deps until picks land.
+### 5.16b Music (Spotify + Apple Music parity) — slices 1-7 live in code
+Panel `music`; 488-item checklist in `docs/parity/music.md` (63 checked
+/ 425 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+search (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, YouTube matching,
+magnet/YouTube/HTTP acquisition with rights attestation, client-device
+or server-DB residency, queue/playlists/smart playlists, library
+browsing/history/statistics/export, WebAudio EQ/speed/A-B loop/sleep
+timer, and metadata power (album artist/composer/genre/year/track/disc/
+rating/BPM/key tags, single + batch editor, genre/composer/year views),
+and listening stats/history (period dashboard, heatmap, streaks,
+taste profile, searchable/exportable history, private mode).
+Every `music.*` procedure is an MCP tool. Acceptance verified:
+catalogue search finds Yzomandias with metadata and lyrics.
 
 ### 5.16c Video (VLC parity) — slice 1 live in code
 Panel `video` (2026-12-27): Shaka Player (HLS+DASH+DRM; hls.js
@@ -385,7 +386,10 @@ Document), pop-out windows.
 - Better Auth email/password: **live**. Notes/settings/layouts/etc.
   per-user, session-gated; terminal WS rejects unauthenticated.
 - One account control only: sidebar footer; global sign-in dialog; every
-  SignInRequired panel has a working Sign in button.
+  SignInRequired panel has a working Sign in button. The dialog validates
+  inline per field (pure `src/lib/auth-form/`), offers show/hide password,
+  a caps-lock hint and a sign-up strength meter, and maps server errors to
+  honest copy without revealing account existence (UX phase 7).
 - GitHub: `gh` CLI device flow (no OAuth app) primary; OAuth provider
   wired with service scopes + account linking, env-gated, unconfigured.
 - Google: provider wired (Drive/Calendar/Gmail read scopes), env-gated,

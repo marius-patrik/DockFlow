@@ -23,13 +23,19 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type MusicLibrarySection, MusicLibraryView } from '@/components/music/music-library-views';
+import {
+  type MusicLibrarySection,
+  type MusicLibraryTrack,
+  MusicLibraryView,
+} from '@/components/music/music-library-views';
+import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import {
   MusicSmartPlaylistBuilder,
   MusicSmartPlaylistTemplates,
 } from '@/components/music/music-smart-playlist';
+import { MusicStatsView } from '@/components/music/music-stats-view';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
@@ -54,6 +60,7 @@ import {
   previousQueueIndex,
 } from '@/lib/music-queue';
 import { parseSmartPlaylistRules } from '@/lib/music-smart-playlist';
+import type { MusicStatsPeriod } from '@/lib/music-stats';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 
@@ -106,6 +113,12 @@ export function MusicPanel() {
   const [buffering, setBuffering] = useState(false);
   const [newPlaylist, setNewPlaylist] = useState('');
   const [smartBuilder, setSmartBuilder] = useState<'new' | number | null>(null);
+  const [metadataTracks, setMetadataTracks] = useState<MusicLibraryTrack[] | null>(null);
+  const [statsPeriod, setStatsPeriod] = useState<MusicStatsPeriod>('30d');
+  const [historyQuery, setHistoryQuery] = useState('');
+  const [privateMode, setPrivateMode] = useState(
+    () => localStorage.getItem('dockflow.music.private') === '1',
+  );
   const queueHydrated = useRef(false);
 
   const catalogue = useQuery({
@@ -130,6 +143,7 @@ export function MusicPanel() {
   const acquire = useMutation(trpc.music.acquireFromLink.mutationOptions());
   const remove = useMutation(trpc.music.removeFromLibrary.mutationOptions());
   const favourite = useMutation(trpc.music.toggleFavourite.mutationOptions());
+  const updateMetadata = useMutation(trpc.music.updateTrackMetadata.mutationOptions());
   const playlists = useQuery({
     ...trpc.music.playlists.queryOptions(),
     enabled: Boolean(session),
@@ -144,6 +158,8 @@ export function MusicPanel() {
   const persistQueue = useMutation(trpc.music.setQueue.mutationOptions());
   const recordPlay = useMutation(trpc.music.recordPlay.mutationOptions());
   const exportLibrary = useMutation(trpc.music.exportLibrary.mutationOptions());
+  const exportHistory = useMutation(trpc.music.exportHistory.mutationOptions());
+  const deleteHistory = useMutation(trpc.music.deleteHistory.mutationOptions());
   const exportPlaylist = useMutation(trpc.music.exportPlaylist.mutationOptions());
   const createSmartPlaylist = useMutation(trpc.music.createSmartPlaylist.mutationOptions());
   const updateSmartRules = useMutation(trpc.music.updateSmartPlaylistRules.mutationOptions());
@@ -154,7 +170,11 @@ export function MusicPanel() {
     enabled: Boolean(session),
   });
   const statistics = useQuery({
-    ...trpc.music.statistics.queryOptions(),
+    ...trpc.music.statistics.queryOptions({ period: statsPeriod }),
+    enabled: Boolean(session) && view === 'stats',
+  });
+  const searchedHistory = useQuery({
+    ...trpc.music.history.queryOptions({ limit: 200, query: historyQuery, period: statsPeriod }),
     enabled: Boolean(session) && view === 'stats',
   });
 
@@ -250,6 +270,11 @@ export function MusicPanel() {
     if (audio) audio.currentTime = seekTarget(audio.currentTime, deltaSec, audio.duration);
   }, []);
 
+  useEffect(() => {
+    localStorage.setItem('dockflow.music.private', privateMode ? '1' : '0');
+  }, [privateMode]);
+  const privateRef = useRef(privateMode);
+  privateRef.current = privateMode;
   const recordRef = useRef(recordPlay.mutate);
   recordRef.current = recordPlay.mutate;
   const play = useCallback(
@@ -257,14 +282,15 @@ export function MusicPanel() {
       setNowPlaying(track);
       setPositionMs(0);
       setAbLoop({ aSec: null, bSec: null });
-      recordRef.current({
-        trackId: track.trackId ?? null,
-        title: track.title,
-        artist: track.artist,
-        album: track.album ?? '',
-        artworkUrl: track.artworkUrl ?? null,
-        contextLabel: '',
-      });
+      if (!privateRef.current)
+        recordRef.current({
+          trackId: track.trackId ?? null,
+          title: track.title,
+          artist: track.artist,
+          album: track.album ?? '',
+          artworkUrl: track.artworkUrl ?? null,
+          contextLabel: '',
+        });
       setLyricsFor({ artist: track.artist, title: track.title });
       requestAnimationFrame(() => {
         ensureGraph();
@@ -578,18 +604,29 @@ export function MusicPanel() {
 
         <div className="flex flex-col gap-1">
           <p className="text-sm font-medium">{t('music.library')}</p>
-          {(['browse', 'songs', 'albums', 'artists', 'favourites', 'recent', 'stats'] as const).map(
-            (section) => (
-              <button
-                key={section}
-                type="button"
-                onClick={() => setView(section)}
-                className={`rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === section ? 'bg-muted font-medium' : ''}`}
-              >
-                {section === 'browse' ? t('music.browse') : t(`music.${section}`)}
-              </button>
-            ),
-          )}
+          {(
+            [
+              'browse',
+              'songs',
+              'albums',
+              'artists',
+              'genres',
+              'composers',
+              'years',
+              'favourites',
+              'recent',
+              'stats',
+            ] as const
+          ).map((section) => (
+            <button
+              key={section}
+              type="button"
+              onClick={() => setView(section)}
+              className={`rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === section ? 'bg-muted font-medium' : ''}`}
+            >
+              {section === 'browse' ? t('music.browse') : t(`music.${section}`)}
+            </button>
+          ))}
         </div>
 
         <div className="flex items-center justify-between">
@@ -791,9 +828,31 @@ export function MusicPanel() {
           </div>
         )}
 
+        {metadataTracks && (
+          <MusicMetadataEditor
+            tracks={metadataTracks}
+            saving={updateMetadata.isPending}
+            onClose={() => setMetadataTracks(null)}
+            onSave={(ids, patch) =>
+              updateMetadata.mutate(
+                { ids, patch },
+                {
+                  onSuccess: () => {
+                    setMetadataTracks(null);
+                    void invalidateLibrary();
+                    void invalidatePlaylists();
+                  },
+                },
+              )
+            }
+          />
+        )}
         {(view === 'songs' ||
           view === 'albums' ||
           view === 'artists' ||
+          view === 'genres' ||
+          view === 'composers' ||
+          view === 'years' ||
           view === 'favourites' ||
           view === 'recent') && (
           <MusicLibraryView
@@ -813,64 +872,55 @@ export function MusicPanel() {
             onRemove={(track) =>
               remove.mutate({ id: track.id }, { onSuccess: () => void invalidateLibrary() })
             }
+            onEditMetadata={setMetadataTracks}
           />
         )}
 
         {view === 'stats' && (
-          <section className="mb-4 rounded-lg border p-3">
-            <p className="mb-2 text-sm font-medium">{t('music.stats')}</p>
-            {statistics.isFetching && <p className="text-sm text-muted-foreground">…</p>}
-            {statistics.data && (
-              <>
-                <dl className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-                  <div>
-                    {statistics.data.trackCount} {t('music.songs')}
-                  </div>
-                  <div>
-                    {statistics.data.albumCount} {t('music.albums')}
-                  </div>
-                  <div>
-                    {statistics.data.artistCount} {t('music.artists')}
-                  </div>
-                  <div>
-                    {statistics.data.favouriteCount} {t('music.favourites')}
-                  </div>
-                  <div>{Math.round(statistics.data.totalDurationMs / 3_600_000)} h</div>
-                  <div>{(statistics.data.totalSizeBytes / 1_000_000).toFixed(1)} MB</div>
-                  <div>{statistics.data.totalPlays} plays</div>
-                  <div>
-                    {Object.entries(statistics.data.byResidency)
-                      .map(([key, value]) => `${key}: ${value}`)
-                      .join(' · ')}
-                  </div>
-                </dl>
-                <p className="mb-1 mt-3 text-sm font-medium">{t('music.mostPlayed')}</p>
-                {statistics.data.mostPlayed.map(({ track, plays }) => (
-                  <p key={track.id} className="text-sm">
-                    {track.artist} — {track.title}{' '}
-                    <span className="text-muted-foreground">({plays})</span>
-                  </p>
-                ))}
-                <div className="mt-3 flex gap-2">
-                  {(['m3u8', 'csv', 'json'] as const).map((format) => (
-                    <button
-                      key={format}
-                      type="button"
-                      className="rounded-md border px-2 py-1 text-sm"
-                      onClick={() =>
-                        exportLibrary.mutate(
-                          { format },
-                          { onSuccess: (data) => downloadExport(data.filename, data.content) },
-                        )
-                      }
-                    >
-                      {t('music.exportLibrary')} .{format}
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-          </section>
+          <MusicStatsView
+            data={statistics.data}
+            loading={statistics.isFetching}
+            period={statsPeriod}
+            onPeriod={setStatsPeriod}
+            history={searchedHistory.data ?? []}
+            historyQuery={historyQuery}
+            onHistoryQuery={setHistoryQuery}
+            privateMode={privateMode}
+            onPrivateMode={setPrivateMode}
+            onExportLibrary={(format) =>
+              exportLibrary.mutate(
+                { format },
+                { onSuccess: (data) => downloadExport(data.filename, data.content) },
+              )
+            }
+            onExportHistory={(format) =>
+              exportHistory.mutate(
+                { format, query: historyQuery, period: statsPeriod },
+                { onSuccess: (data) => downloadExport(data.filename, data.content) },
+              )
+            }
+            onDeleteHistory={(scope) =>
+              deleteHistory.mutate(
+                scope === 'all'
+                  ? { scope: 'all' }
+                  : {
+                      scope: 'before',
+                      before: new Date(Date.now() - 30 * 86_400_000).toISOString(),
+                    },
+                {
+                  onSuccess: (data) => {
+                    toast.add({ type: 'success', title: `${data.deleted} deleted` });
+                    void queryClient.invalidateQueries({
+                      queryKey: trpc.music.history.queryKey(),
+                    });
+                    void queryClient.invalidateQueries({
+                      queryKey: trpc.music.statistics.queryKey(),
+                    });
+                  },
+                },
+              )
+            }
+          />
         )}
 
         {view === 'queue' && (
