@@ -38,6 +38,12 @@ import {
   UserChip,
   useInvalidateGitHub,
 } from './shared';
+import {
+  ActionsUsage,
+  StarterWorkflows,
+  type WorkflowDraft,
+  WorkflowFileDialog,
+} from './workflow-file';
 
 export function RunIcon({
   status,
@@ -79,6 +85,9 @@ export function ActionsTab({
   const [dispatchPath, setDispatchPath] = useState<string | null>(null);
   const [showCaches, setShowCaches] = useState(false);
   const [showRunners, setShowRunners] = useState(false);
+  const [showStarters, setShowStarters] = useState(false);
+  const [showUsage, setShowUsage] = useState(false);
+  const [workflowDraft, setWorkflowDraft] = useState<WorkflowDraft | null>(null);
 
   const workflows = useQuery(trpc.integrations.githubWorkflows.queryOptions(base));
   const runs = useQuery(trpc.integrations.githubActionRuns.queryOptions(base));
@@ -159,6 +168,13 @@ export function ActionsTab({
                 <Badge variant={workflow.state === 'active' ? 'outline' : 'secondary'}>
                   {workflow.state}
                 </Badge>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setWorkflowDraft({ path: workflow.path, yaml: '', isNew: false })}
+                >
+                  View / edit
+                </Button>
                 <Button
                   size="sm"
                   variant="outline"
@@ -345,6 +361,34 @@ export function ActionsTab({
           <button
             type="button"
             className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+            onClick={() => setShowStarters(!showStarters)}
+          >
+            New workflow
+            <ChevronDown
+              className={`size-3.5 transition-transform ${showStarters ? 'rotate-180' : ''}`}
+            />
+          </button>
+          {showStarters ? <StarterWorkflows fullName={fullName} onPick={setWorkflowDraft} /> : null}
+        </section>
+
+        <section className="grid gap-0.5">
+          <button
+            type="button"
+            className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+            onClick={() => setShowUsage(!showUsage)}
+          >
+            Usage / billing minutes
+            <ChevronDown
+              className={`size-3.5 transition-transform ${showUsage ? 'rotate-180' : ''}`}
+            />
+          </button>
+          {showUsage ? <ActionsUsage fullName={fullName} /> : null}
+        </section>
+
+        <section className="grid gap-0.5">
+          <button
+            type="button"
+            className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
             onClick={() => setShowCaches(!showCaches)}
           >
             Caches
@@ -442,6 +486,12 @@ export function ActionsTab({
         </section>
       </div>
 
+      <WorkflowFileDialog
+        fullName={fullName}
+        defaultBranch={defaultBranch}
+        draft={workflowDraft}
+        onClose={() => setWorkflowDraft(null)}
+      />
       <DispatchDialog
         fullName={fullName}
         defaultBranch={defaultBranch}

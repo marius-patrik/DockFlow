@@ -2199,3 +2199,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   handlers only), palette Commands group, `keybindings.overrides`
   theme-managed with the VS Code keymap shipped as profile layout data.
   Parity 101 -> 132 checked / 520 open. Unit tests command-aliases 5/5.
+- 2026-12-27: Repository slice 19 Actions completion §7-8: workflow
+  file view/edit dialog (live name/triggers/jobs summary, shape
+  validation client + server, commit to default branch), 10 starter
+  workflows by category + blank (existing filenames marked), usage /
+  billing minutes over last 10/30/50 completed runs (per-job round-up,
+  Linux 1x/Windows 2x/macOS 10x, per-OS breakdown, public-repo free
+  note; aggregated from job timestamps, run-timing endpoint closing
+  down), compare tags from a release (previous release default);
+  `githubWorkflowFile/SaveWorkflowFile/StarterWorkflows/ActionsUsage`
+  auto-MCP, pure `src/lib/github-actions.ts`, 3 parity boxes flipped
+  (159 checked / 17 open), unit tests 8/8 + github-smoke.

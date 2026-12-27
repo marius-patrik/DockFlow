@@ -8,6 +8,12 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title:
+      'Repository Actions: edit workflow files, start from templates, see billing minutes, compare release tags',
+    surface: 'Repository → Actions',
+  },
+  {
+    date: '2026-12-27',
     title: 'Profiles can extend another profile and ship their own keyboard shortcuts',
     surface: 'Settings → Profiles',
   },

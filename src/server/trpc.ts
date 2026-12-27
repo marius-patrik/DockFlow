@@ -21,6 +21,7 @@ import { gitRouter } from './git';
 import { githubProcedures } from './github';
 import { githubAccountProcedures } from './github-account';
 import { githubActionsProcedures } from './github-actions';
+import { githubActionsExtraProcedures } from './github-actions-extra';
 import { githubAdminProcedures } from './github-admin';
 import { githubAdminActionsProcedures } from './github-admin-actions';
 import { githubAuthRouter } from './github-auth';
@@ -149,6 +150,7 @@ export const appRouter = t.router({
     }),
     ...githubProcedures,
     ...githubActionsProcedures,
+    ...githubActionsExtraProcedures,
     ...githubSocialProcedures,
     ...githubRefsProcedures,
     ...githubThreadsProcedures,

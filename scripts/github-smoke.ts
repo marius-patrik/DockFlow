@@ -644,5 +644,35 @@ check(
   ),
 );
 
+check(
+  'slice 19 actions completion wired',
+  await Promise.all(
+    [
+      '../src/lib/github-actions.ts',
+      '../src/server/github-actions-extra.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/workflow-file.tsx',
+      '../src/components/github/actions.tsx',
+      '../src/components/github/releases.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([lib, server, trpc, ui, actions, releases]) =>
+      lib.includes('STARTER_WORKFLOWS') &&
+      lib.includes('aggregateActionsUsage') &&
+      lib.includes('validateWorkflowYaml') &&
+      server.includes('githubWorkflowFile') &&
+      server.includes('githubSaveWorkflowFile') &&
+      server.includes('githubStarterWorkflows') &&
+      server.includes('githubActionsUsage') &&
+      trpc.includes('...githubActionsExtraProcedures') &&
+      ui.includes('WorkflowFileDialog') &&
+      ui.includes('StarterWorkflows') &&
+      ui.includes('ActionsUsage') &&
+      actions.includes('View / edit') &&
+      releases.includes('ReleaseCompare') &&
+      releases.includes('defaultCompareTag'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
