@@ -430,11 +430,11 @@ function MessageViewInner({
       const items = Array.isArray(data?.items) ? data.items : [];
       rendered.push(
         <div key={key} className="flex flex-wrap gap-1.5">
-          {items.map((item, itemIndex) => {
+          {items.map((item) => {
             const record = asRecord(item);
             return (
               <span
-                key={itemIndex}
+                key={JSON.stringify(item)}
                 className="rounded-md border border-border bg-muted/40 px-2 py-1 text-xs"
               >
                 {asString(record?.label) ?? 'context'}{' '}

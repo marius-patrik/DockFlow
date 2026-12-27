@@ -240,13 +240,13 @@ export function ChatComposer({
     }
   }, [pendingMessage, value, onValueChange, setPendingMessage]);
   const [mentionFiles, setMentionFiles] = useState<string[]>([]);
-  const mentionMatch = /(?:^|\s)@([\w./-]*)$/.exec(value);
+  const mentionQuery = /(?:^|\s)@([\w./-]*)$/.exec(value)?.[1];
   useEffect(() => {
-    if (!mentionMatch) {
+    if (mentionQuery === undefined) {
       setMentionFiles([]);
       return;
     }
-    const query = mentionMatch[1] ?? '';
+    const query = mentionQuery;
     if (['selection', 'diff', 'terminal', 'page'].includes(query)) {
       setMentionFiles([`@${query}`]);
       return;
@@ -261,8 +261,7 @@ export function ChatComposer({
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }, [mentionQuery, client]);
   const pickSpecialMention = async (kind: string) => {
     onValueChange(value.replace(/(?:^|\s)@[\w./-]*$/, ' '));
     setMentionFiles([]);

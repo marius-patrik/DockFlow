@@ -16,7 +16,7 @@ import { Separator } from '@/components/ui/separator';
 import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
-import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
+import { updateSettingsValues, useSetting } from '@/lib/settings';
 import {
   parseThemeOverrides,
   THEME_GROUPS,

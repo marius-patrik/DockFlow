@@ -9,7 +9,6 @@ import {
   ExpandIcon,
   FileTextIcon,
   FolderOpenIcon,
-  LinkIcon,
   LoaderCircleIcon,
   LockIcon,
   MessageSquareIcon,
@@ -18,11 +17,10 @@ import {
   PenToolIcon,
   RotateCwIcon,
   SearchIcon,
-  UploadIcon,
   XIcon,
 } from 'lucide-animated';
 import { Printer, ZoomIn, ZoomOut } from 'lucide-react';
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   HoverAnimatedIcon,
@@ -41,14 +39,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -64,20 +54,16 @@ import {
   bytesToBase64,
   loadAnnotationMirror,
   OPEN_PDF_EVENT,
-  type OpenPdfDetail,
   PDF_HIGHLIGHT_COLORS,
-  PDF_PANEL_ID,
   type PdfAnnotation,
   type PdfCommandAction,
   type PdfRect,
   type PdfSource,
   pdfFileKey,
-  pdfPanelId,
   pdfSourceTitle,
   registerPdfCommandHandler,
   runPdfCommand,
   saveAnnotationMirror,
-  takePendingPdfSource,
 } from '@/lib/pdf';
 import {
   loadOutline,

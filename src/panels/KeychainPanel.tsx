@@ -91,7 +91,6 @@ import {
   type KeychainItemType,
   type LoginPayload,
   type OtpPayload,
-  type PasskeyPayload,
   type VaultItemRecord,
 } from '@/lib/keychain-types';
 import {

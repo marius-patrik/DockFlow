@@ -22,7 +22,7 @@ import {
   type StoredMessage,
   useConversationHistory,
 } from './api';
-import { ChatComposer, ContextDestinationPicker, MessageScroll } from './composer';
+import { ChatComposer, MessageScroll } from './composer';
 import { MessageView, TypingIndicator } from './message-view';
 
 /**

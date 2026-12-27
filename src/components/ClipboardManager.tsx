@@ -8,7 +8,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Copy } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
@@ -23,7 +23,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/components/ui/toast';
-import { useSession } from '@/lib/auth-client';
 import {
   type ClipboardHistoryItem,
   clearClipboardHistory,
@@ -31,17 +30,14 @@ import {
   copyHistoryItem,
   getLastEditable,
   insertIntoEditable,
-  mergeServerClipboard,
   openClipboardManager,
   removeClipboardItem,
   setClipboardPinned,
-  setClipboardSyncHandler,
   useClipboardHistory,
   useClipboardManagerOpen,
 } from '@/lib/clipboard';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { useSetting } from '@/lib/settings';
-import { useTRPCClient } from '@/lib/trpc';
 
 /**
  * Clipboard manager: history browser (search / pin / delete / clear /

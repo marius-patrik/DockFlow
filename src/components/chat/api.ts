@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { UIMessage } from 'ai';
 import { useEffect, useRef, useState } from 'react';
-import { useTRPC, type useTRPCClient } from '@/lib/trpc';
+import { useTRPC } from '@/lib/trpc';
 
 /**
  * Chat panel data layer.

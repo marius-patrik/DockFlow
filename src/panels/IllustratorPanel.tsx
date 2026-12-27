@@ -83,6 +83,12 @@ export function IllustratorPanel() {
   const [sidebarTab, setSidebarTab] = useState<'layers' | 'appearance' | 'swatches' | 'styles'>(
     'appearance',
   );
+  const docRef = useRef(doc);
+  docRef.current = doc;
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  const selectedRef = useRef(selectedId);
+  selectedRef.current = selectedId;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<IllustratorRenderer | null>(null);
   const dragRef = useRef<{ start: Vec; nodeId?: string; creating?: string; pen?: Vec[] } | null>(
@@ -113,13 +119,12 @@ export function IllustratorPanel() {
         if (cancelled) return;
         rendererRef.current = renderer;
         setBackend(renderer.backend);
-        renderer.draw(doc, view, selectedId);
+        renderer.draw(docRef.current, viewRef.current, selectedRef.current);
       });
     }
     return () => {
       cancelled = true;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     rendererRef.current?.draw(doc, view, selectedId);

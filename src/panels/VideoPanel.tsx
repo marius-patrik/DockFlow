@@ -678,7 +678,7 @@ export function VideoPanel() {
             />
             {(opened.chapters ?? []).map((chapter, i) => (
               <span
-                key={i}
+                key={`${chapter.startSec}-${chapter.title ?? i}`}
                 className="pointer-events-none absolute top-1/2 h-2 w-px bg-foreground/60"
                 style={{ left: `${duration ? (chapter.startSec / duration) * 100 : 0}%` }}
               />
