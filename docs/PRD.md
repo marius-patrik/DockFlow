@@ -367,8 +367,15 @@ tools). Slice 22: schematic fields/BOM/variants §2 (custom fields +
 flags round-trip, fields table, bulk/regex edits, grouping, named
 variants with DNP/value/field overrides, preset BOMs incl. JLCPCB/
 PCBWay, supplier links; Fields tab, 256 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (240 checked /
-291 open).
+Slice 23: routing + track editing §5 (45°/90°/free corner modes,
+highlight/shove/walk-around router modes, typed vias with stackup span
+rules, width/layer switching, diff pairs + polarity swap + skew,
+length/delay readout + serpentine/sawtooth tuning, chain edit,
+drag/break/heal, unroute scopes, cleanup, fanout, arc tracks,
+teardrops, via stitching/shielding; Routing sidebar section,
+287 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (260 checked /
+271 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

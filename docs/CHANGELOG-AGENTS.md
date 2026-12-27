@@ -2775,3 +2775,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   verified unit tests 12/12 + `scripts/image-smoke.ts`. Fixed duplicate
   `shortcutConflicts` import (workspace vs engine) exposed by Biome
   import reordering. Compound boxes stay unchecked (602 open).
+- 2026-12-27: PCB slice 23 — routing + track editing (§5):
+  `src/lib/kicad/routing.ts` (45°/90°/free corner modes,
+  highlight/shove/walk-around router modes, typed vias with stackup
+  span rules, width/layer switching, diff pairs + polarity + skew,
+  length/delay + serpentine/sawtooth tuning, chain edit,
+  drag/break/heal, unroute scopes, cleanup, fanout, arc tracks,
+  teardrops, stitching/shielding), `kicad.routing.*` auto-MCP
+  (287 kicad tools), Routing sidebar section driving canvas
+  route/via tools; unit tests 22/22, `scripts/kicad-smoke.ts`
+  all ok. Parity 260 checked / 271 open.

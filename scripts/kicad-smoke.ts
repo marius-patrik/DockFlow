@@ -1130,6 +1130,42 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematic_fields_applyVariant'),
 );
 
+// Slice 23: routing + track editing.
+const routing23 = await import('../src/lib/kicad/routing');
+const board23 = (await import('../src/lib/kicad/board')).emptyBoard();
+board23.nets = [
+  { id: 0, name: '' },
+  { id: 1, name: 'SIG' },
+  { id: 2, name: 'GND' },
+];
+board23.tracks = [
+  { uuid: 'blocker', start: [5, -2], end: [5, 2], width: 0.25, layer: 'F.Cu', netId: 2 },
+  { uuid: 'main', start: [0, 10], end: [40, 10], width: 0.25, layer: 'F.Cu', netId: 1 },
+];
+const walk23 = routing23.walkAroundPath(board23, [0, 0], [10, 0], 0.25, 'F.Cu', 1, 0.2);
+const tuned23 = routing23.tuneNetLength(board23, 'main', {
+  targetLengthMm: 50,
+  amplitudeMm: 1,
+  spacingMm: 0.5,
+  style: 'serpentine',
+});
+check(
+  'routing corner modes + walk-around + tuning + cleanup (slice 23)',
+  routing23.routePath([0, 0], [10, 4], '90', true).length === 3 &&
+    routing23.routingCollisions(board23, walk23, 0.25, 'F.Cu', 1, 0.2).length === 0 &&
+    tuned23.achievedMm >= 50 &&
+    routing23.viaSpan('microvia', 'F.Cu', 'In1.Cu', ['F.Cu', 'In1.Cu', 'B.Cu']).valid &&
+    routing23.unroute(board23, { kind: 'net', netId: 1 }).tracksRemoved === 1,
+);
+check(
+  'MCP routing tools projected (slice 23)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_routing_route') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_routing_walkAround') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_routing_diffPair') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_routing_tuneLength') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_routing_cleanup'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);
