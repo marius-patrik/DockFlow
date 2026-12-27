@@ -4138,3 +4138,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   (click-to-search) + per-row contrast badges, measured on effective
   editor values per mode. Unit tests 9/9 (`tests/unit/contrast.test.ts`).
   STYLING-ENGINE 173→176 done / 60 open.
+- 2026-12-27: Code quality: `src/server/acp.ts` (926 → 36) split
+  one-function-per-file into `src/server/acp/` (presets/constants/types/
+  state, client-app builder, local/remote terminals, session lifecycle,
+  SSE, router), migration barrel kept. Mock-agent flow verified.

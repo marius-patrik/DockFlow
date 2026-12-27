@@ -1,33 +1,3 @@
-import { type ChildProcess, spawn } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
-import { createReadStream } from 'node:fs';
-import { mkdir, stat, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import { Readable, Writable } from 'node:stream';
-import {
-  type ClientConnection,
-  client,
-  methods,
-  ndJsonStream,
-  PROTOCOL_VERSION,
-  type RequestPermissionRequest,
-  type RequestPermissionResponse,
-  type SessionUpdate,
-} from '@agentclientprotocol/sdk';
-import { TRPCError } from '@trpc/server';
-import { z } from 'zod';
-import type { HostInfo } from '../lib/host-types';
-import { clampAcpOutputByteLimit } from './clamp-acp-output-byte-limit';
-import { effectiveHost } from './hosts/effective-host';
-import { remoteRead, remoteWrite } from './hosts/remote-files';
-import { remotePathExpr } from './hosts/remote-workspace';
-import { runOnHost } from './hosts/run-on-host';
-import { shellQuote, sshArgs } from './hosts/ssh-args';
-import { dockflowMcpServersForAcp } from './mcp/acp-servers';
-import { hostProcedure, protectedProcedure, t } from './procedure';
-import { readBodyWithCap } from './read-body-with-cap';
-import { assertWorkspacePathAllowed, isEnvFile, isInternalWorkspacePath } from './workspace-path';
-
 /**
  * ACP (Agent Client Protocol) client: spawns coding agents (Claude Code,
  * Codex, Gemini CLI, or the bundled mock) as stdio subprocesses and bridges
@@ -924,3 +894,16 @@ export const acpRouter = t.router({
 
   status: protectedProcedure.query(({ ctx }) => listAcpSessions(ctx.session.user.id)),
 });
+// Split one-function-per-file into src/server/acp/ (code-quality slice,
+// docs/CODE-QUALITY.md); this path remains the migration barrel
+// re-exporting the same public API, so importers are untouched.
+export { acpAgentPresets } from './acp/acp-agent-presets';
+export { acpEventsResponse } from './acp/acp-events-response';
+export { acpRouter } from './acp/acp-router';
+export type { AcpAgentPreset, AcpEvent } from './acp/acp-types';
+export { listAcpSessions } from './acp/list-acp-sessions';
+export { promptAcpSession } from './acp/prompt-acp-session';
+export { resolveAcpPermission } from './acp/resolve-acp-permission';
+export { startAcpSession } from './acp/start-acp-session';
+export { stopAcpSession } from './acp/stop-acp-session';
+export { subscribeAcpEvents } from './acp/subscribe-acp-events';
