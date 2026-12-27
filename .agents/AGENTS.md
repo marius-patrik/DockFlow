@@ -794,3 +794,22 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   secret scanning list/detail/dismiss, unavailable state). Routes:
   gists/gist/orgs/org/discussion + repo discussions/security tabs.
   Smoke `scripts/github-smoke.ts` 18/18. API restart required to go live.
+
+- 2026-12-27 Illustrator slice 1: WebGPU scene renderer, paths/shapes/text (HarfBuzz server shaping), Clipper2 booleans/offset server-side, SVG import/export, panel + MCP tools via `illustrator` tRPC router; deps `clipper2-wasm`, `harfbuzzjs`.
+
+- 2026-12-27 Slide slice 1: custom canvas editor panel (`slide`, pinned),
+  deck model `src/lib/slide-model.ts`, server `presentations` tRPC router
+  (CRUD + pptx import/export via PptxGenJS/JSZip in
+  `src/server/slide-pptx.ts`; MCP tools automatic), Postgres
+  `presentations` table (internal), localStorage mirror, present mode.
+  Contract `docs/plans/slide-app.md`; smoke `scripts/slide-smoke.ts`.
+  Deps added: `pptxgenjs`, `jszip` (Patrik-approved stack). API restart
+  required to go live.
+- 2026-12-27 Blender slice 1: `blender` panel, three.js WebGPURenderer
+  viewport (WebGL capability fallback, identical scene), orbit +
+  transform gizmo + click select, outliner/properties sidebar, server
+  scene document (`blender_scenes`, db:push required) with operator
+  mutations (add/update/duplicate/delete object), server glTF
+  import (.gltf/.glb, asset kept for viewport geometry) + export
+  (primitives as indexed meshes, cameras), MCP tools auto-projected
+  as `dockflow_blender_*`. Smoke `scripts/blender-smoke.ts`.

@@ -33,13 +33,13 @@
 
 ## 1. File / Backstage
 
-- [ ] New presentation (blank)
+- [x] New presentation (blank) (slice 1, slide-smoke)
 - [ ] New from template gallery (built-in templates, search, categories)
 - [ ] New from custom / organisation templates
 - [ ] Open local file (`.pptx`, `.pptm`, `.ppt`, `.odp`, `.potx`, `.ppsx`, `.thmx`)
 - [ ] Open from cloud / recent / shared-with-me
 - [ ] Recent presentations list (pin, remove, clear, last-modified, path)
-- [ ] Save (in-place, dirty indicator, Ctrl+S)
+- [x] Save (in-place, dirty indicator, Ctrl+S) (slice 1, slide-smoke)
 - [ ] Save As (name, location, format picker)
 - [ ] Save a Copy
 - [ ] AutoSave toggle + status (cloud documents)

@@ -46,6 +46,66 @@ export const diagrams = pgTable('diagrams', {
 
 export type Diagram = typeof diagrams.$inferSelect;
 
+/** Illustrator artwork documents, per user. `document` is the scene
+ * model (docs/plans/illustrator-editor.md §2) as jsonb. */
+export const illustratorDocuments = pgTable('illustrator_documents', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  document: jsonb('document').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type IllustratorDocument = typeof illustratorDocuments.$inferSelect;
+
+/** Slide presentations, per user. `deck` is the SlideDeck model jsonb. */
+export const presentations = pgTable('presentations', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  deck: jsonb('deck').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type Presentation = typeof presentations.$inferSelect;
+
+/** Blender editor scenes, per user. `document` is the authoritative
+ * scene document (docs/plans/blender-editor.md §2) as jsonb. */
+export const blenderScenes = pgTable('blender_scenes', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  document: jsonb('document').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type BlenderScene = typeof blenderScenes.$inferSelect;
+
+/** CAD designs, per user. `document` is the feature program
+ * (docs/plans/fusion360-editor.md) as jsonb; geometry is derived by
+ * the OCCT kernel on recompute, never stored. */
+export const cadDesigns = pgTable('cad_designs', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  document: jsonb('document').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type CadDesignRow = typeof cadDesigns.$inferSelect;
+
 /** Saved external database connections (Postgres/MySQL/SQLite), per user.
  *  Passwords are AES-256-GCM encrypted server-side, never sent to clients. */
 export const dbConnections = pgTable('db_connections', {

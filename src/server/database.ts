@@ -150,6 +150,8 @@ export const INTERNAL_TABLES = new Set([
   'conversations',
   'chat_messages',
   'diagrams',
+  'blender_scenes',
+  'presentations',
 ]);
 
 export function isInternalTable(table: string): boolean {
