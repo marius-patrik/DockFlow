@@ -181,7 +181,27 @@ collectInNewLayer/sendToLayer/arrangeNode/groupNodes/ungroupNode/
 lockAllAbove/layerComp/pasteNodes` auto-MCP. Slice-10 partials:
 resize handles, modal options/rearrange dialogs, per-board rulers,
 disclosure collapse, selection-square drag, canvas selection colour,
-clipboard paste wiring, layer fills/effects/knockout. Remaining slices
+clipboard paste wiring, layer fills/effects/knockout. Slice 11
+(Selection & path editing, parity 226/714): pure engines
+`src/lib/illustrator/selection.ts` + `selection-transform.ts` (Select
+menu all/artboard/inverse/reselect, Same 12 criteria, Object 7 criteria,
+Magic Wand tolerance options, marquee/lasso objects+anchors, group
+ascent, saved selections in the document, lock/hide, delete
+object/anchor/segment semantics, anchor move, clipboard
+copy/cut/paste front/back/in-place/centred with paste-remembers-layers,
+move-dialog distance/angle, Transform Again with copy, bounding-box
+handles resize/flip/rotate/shear, Transform-panel numeric X/Y/W/H/
+rotation/shear with 3×3 reference point, scale-strokes preference, hit
+test with tolerance + path-only preferences, smart snap
+anchor/centre/intersection/tangent/path, selection highlights,
+find-by-name, zoom-to-selection, named-step history); Direct/Group/
+Magic Wand/Lasso tools, marquee + Alt-copy drag, Select sidebar,
+clipboard/selection shortcuts; server `illustrator.selectMenu/
+selectSame/selectObject/magicWand/selectRegion/selectionQuery/
+savedSelections/lockHide/deleteSelection/clipboard/transformSelection`
+auto-MCP. Slice-11 partials: canvas anchor/handle dragging, renderer
+anchor highlight + hover states, snap wiring into drags, named history
+in the panel stacks, history as saved versions. Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every

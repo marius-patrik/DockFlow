@@ -2087,3 +2087,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   save-current captures live bindings, editor reset pins defaults over
   stack bindings; built-ins ship the folder file, VS Code keymap data
   remains its slice). STYLING-ENGINE 175→177 done / 59 open; §W complete.
+- 2026-12-27: Vector slice 11 selection & path editing (parity
+  204→226/714): pure selection + selection-transform engines (Select
+  menu, Same/Object criteria, Magic Wand, marquee/lasso, group ascent,
+  saved selections, lock/hide, delete semantics, clipboard variants,
+  bounding-box/Transform-panel maths, smart snap, hit-test preferences,
+  named-step history), Direct/Group/Wand/Lasso tools + marquee/Alt-copy
+  + Select sidebar + shortcuts, 11 new `illustrator.*` procedures
+  auto-MCP; unit tests 17/17, illustrator smoke all ok.

@@ -195,35 +195,35 @@
 
 ## 5. Selection & Path Editing
 
-- [ ] Selection tool (V): click, Shift-add, marquee, drag move, Alt-copy
-- [ ] Direct Selection tool (A): anchors, handles, segments; marquee partial selection
-- [ ] Group Selection tool: click selects group, repeated clicks ascend nesting
-- [ ] Magic Wand tool (Y): select by fill/stroke/opacity/blending with tolerance options
-- [ ] Lasso tool (Q): freeform selection of anchors/objects
-- [ ] Select menu: All, All on Active Artboard, Deselect, Reselect, Inverse
-- [ ] Select > Same: appearance, appearance attribute, blending mode, fill & stroke, fill colour, opacity, stroke colour, stroke weight, graphic style, shape, symbol instance, link block series
-- [ ] Select > Object: all text, point text, area text, brushes, clipping masks, stray points, direction handles
-- [ ] Select > Save Selection named sets; edit/delete saved selections
-- [ ] Selection highlights: anchor filled/hollow states, handle lines, segment highlight
-- [ ] Bounding box: resize handles, rotate outside corners, shear with Ctrl, flip by dragging past edge
-- [ ] Transform panel numeric X/Y/W/H/rotation/shear with reference point grid
-- [ ] Scale strokes & effects toggle honoured in bounding-box transforms
-- [ ] Move dialog (Enter): horizontal/vertical/distance/angle, copy button
-- [ ] Copy/paste: Paste, Paste in Front, Paste in Back, Paste in Place, Paste on All Artboards
-- [ ] Cut/copy preserves appearance, layers (paste remembers layers toggle)
-- [ ] Duplicate (Ctrl+D transform again) repeats last transform including copy
-- [ ] Delete anchor/segment/object semantics per selection type
-- [ ] Isolation-aware selection (§13) and lock/hide interplay
-- [ ] Lock selected / lock all above / unlock all; hide selected / show all
-- [ ] Lock/hide state shown in Layers panel and honoured by selection tools
-- [ ] Smart selection snapping: snap to anchor, path, intersection, centre, tangent
-- [ ] Highlight anchor points on mouse-over preference
-- [ ] Selection tolerance preference (px) for tools
-- [ ] Object selection by path only preference
-- [ ] Zoom to selection command
-- [ ] Find object by name (Layers search) selects and centres
+- [x] Selection tool (V): click, Shift-add, marquee, drag move, Alt-copy
+- [ ] Direct Selection tool (A): anchors, handles, segments; marquee partial selection (slice 11 partial: tool + anchor marquee/move/delete engine + server; canvas anchor dragging remains)
+- [x] Group Selection tool: click selects group, repeated clicks ascend nesting
+- [x] Magic Wand tool (Y): select by fill/stroke/opacity/blending with tolerance options
+- [x] Lasso tool (Q): freeform selection of anchors/objects
+- [x] Select menu: All, All on Active Artboard, Deselect, Reselect, Inverse
+- [x] Select > Same: appearance, appearance attribute, blending mode, fill & stroke, fill colour, opacity, stroke colour, stroke weight, graphic style, shape, symbol instance, link block series
+- [x] Select > Object: all text, point text, area text, brushes, clipping masks, stray points, direction handles
+- [x] Select > Save Selection named sets; edit/delete saved selections
+- [ ] Selection highlights: anchor filled/hollow states, handle lines, segment highlight (slice 11 partial: highlight engine + readout; renderer anchor states remain)
+- [ ] Bounding box: resize handles, rotate outside corners, shear with Ctrl, flip by dragging past edge (slice 11 partial: handle/resize/rotate/shear/flip maths + server; canvas handle dragging remains)
+- [x] Transform panel numeric X/Y/W/H/rotation/shear with reference point grid
+- [x] Scale strokes & effects toggle honoured in bounding-box transforms
+- [x] Move dialog (Enter): horizontal/vertical/distance/angle, copy button
+- [x] Copy/paste: Paste, Paste in Front, Paste in Back, Paste in Place, Paste on All Artboards
+- [x] Cut/copy preserves appearance, layers (paste remembers layers toggle)
+- [x] Duplicate (Ctrl+D transform again) repeats last transform including copy
+- [x] Delete anchor/segment/object semantics per selection type
+- [x] Isolation-aware selection (§13) and lock/hide interplay
+- [x] Lock selected / lock all above / unlock all; hide selected / show all
+- [x] Lock/hide state shown in Layers panel and honoured by selection tools
+- [ ] Smart selection snapping: snap to anchor, path, intersection, centre, tangent (slice 11 partial: anchor/centre/intersection/tangent/path snap engine + server; drag wiring remains)
+- [ ] Highlight anchor points on mouse-over preference (slice 11 partial: preference stored; hover rendering remains)
+- [x] Selection tolerance preference (px) for tools
+- [x] Object selection by path only preference
+- [x] Zoom to selection command
+- [x] Find object by name (Layers search) selects and centres
 - [ ] Edit > Edit Colors entry points (§8); Edit > Edit Original for placed files
-- [ ] Undo/Redo multi-level with named steps; redo invalidation semantics
+- [ ] Undo/Redo multi-level with named steps; redo invalidation semantics (slice 11 partial: named-step history engine; panel stacks unnamed)
 - [ ] History states survive save/reopen as document versions (§1)
 
 ## 6. Path Operations
