@@ -396,7 +396,7 @@
 - [x] Setting `workbench.activityBar.compact` — 2026-12-27 slice 9 long tail 6 as general `workbench.activityBarCompact` (theme-managed); vertical + horizontal activity bars shrink to 0.75x themed geometry
 - [x] Setting `workbench.sideBar.location` — 2026-12-27 slice 9 as general `appearance.sidebarPosition` left/right (theme-managed; VS Code profile ships left)
 - [x] Setting `workbench.panel.defaultLocation` — 2026-12-27 slice 9 as general `general.secondaryPanelLocation` bottom/right/left/top (theme-managed; VS Code profile ships bottom)
-- [ ] Setting `workbench.panel.alignment`
+- [x] Setting `workbench.panel.alignment` (settings batch 3, docs/plans/vscode-settings-batch3.md)
 - [x] Setting `workbench.statusBar.visible` — 2026-12-27 slice 9 long tail 5 as general `workbench.statusBarVisible` (theme-managed); status bar footer master switch, edit mode still shows it
 - [x] Setting `workbench.editor.showTabs` — 2026-12-27 settings batch 2 as general `workbench.editor.showTabs` multiple/single/none (theme-managed; VS Code profile ships multiple); `data-show-tabs` CSS hides inactive tabs or whole tab bars
 - [x] Setting `workbench.editor.tabSizing` — 2026-12-27 as general `editor.tabSizing` fit/shrink/fixed (theme-managed; VS Code profile ships fit as layout data)
@@ -415,8 +415,8 @@
 - [x] Setting `window.commandCenter` — 2026-12-27 slice 9 long tail 5 as general `window.commandCenter` (theme-managed); master switch over the placed command-centre element
 - [x] Setting `window.customTitleBarVisibility` — 2026-12-27 slice 9 long tail 6 as general `window.customTitleBarVisibility` auto/never/windowed (theme-managed); windowed hides while fullscreen, edit mode still shows it
 - [x] Setting `window.autoDetectColorScheme` — 2026-12-27 slice 9 as general `window.autoDetectColorScheme` (theme-managed); overrides Theme to follow the OS scheme
-- [ ] Setting `workbench.preferredDarkColorTheme`
-- [ ] Setting `workbench.preferredLightColorTheme`
+- [x] Setting `workbench.preferredDarkColorTheme` (settings batch 3, docs/plans/vscode-settings-batch3.md)
+- [x] Setting `workbench.preferredLightColorTheme` (settings batch 3, docs/plans/vscode-settings-batch3.md)
 - [x] Setting `editor.fontFamily` — 2026-12-27 slice 9 as general `editor.fontFamily` (empty = theme mono; VS Code profile mono stack in color layer); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.fontSize` — 2026-12-27 slice 9 as general `editor.fontSize` (VS Code profile ships 14 as layout data); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [x] Setting `editor.fontLigatures` — 2026-12-27 slice 9 as general `editor.fontLigatures`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
@@ -470,7 +470,7 @@
 - [x] Setting `files.eol` — 2026-12-27 slice 9 as general `files.eol` auto/lf/crlf (theme-managed); applied on every editor save, auto keeps existing endings
 - [x] Setting `files.trimTrailingWhitespace` — 2026-12-27 slice 9 as general `files.trimTrailingWhitespace` (theme-managed); applied on every editor save
 - [x] Setting `files.insertFinalNewline` — 2026-12-27 slice 9 as general `files.insertFinalNewline` (theme-managed); applied on every editor save
-- [ ] Setting `files.hotExit`
+- [x] Setting `files.hotExit` (settings batch 3, docs/plans/vscode-settings-batch3.md)
 - [ ] Setting `files.watcherExclude`
 - [x] Setting `explorer.compactFolders` — 2026-12-27 slice 9 long tail as general `explorer.compactFolders` (theme-managed, VS Code profile ships true); single-child folder chains render as one a/b/c row, pure `compact-folder-chain` unit-tested
 - [x] Setting `explorer.fileNesting.enabled` — 2026-12-27 general theme-managed key, functional in Explorer (plan `docs/plans/vscode-file-nesting.md`)
@@ -496,7 +496,7 @@
 - [x] Setting `terminal.integrated.scrollback` — 2026-12-27 slice 9 as general `terminal.scrollback` (capped 100-50000); applied live to xterm
 - [x] Setting `terminal.integrated.copyOnSelection` — 2026-12-27 slice 9 as general `terminal.copyOnSelection` (theme-managed); selection copies via the clipboard system
 - [x] Setting `terminal.integrated.shellIntegration.enabled` — 2026-12-27 slice 9 long tail 4 as general `terminal.shellIntegration` (theme-managed, VS Code profile ships true); server prompt-hook injection for local bash/zsh/fish (OSC 633), client OSC 633/7 parsing with cwd + last-exit readout
-- [ ] Setting `terminal.integrated.tabs.enabled`
+- [x] Setting `terminal.integrated.tabs.enabled` (settings batch 3, docs/plans/vscode-settings-batch3.md)
 - [x] Setting `git.autofetch` — 2026-12-27 settings batch 2 as general `git.autofetch` + `git.autofetchPeriod` (theme-managed; VS Code profile ships true/180s); silent interval fetch while Source Control panel mounted, errors silent
 - [x] Setting `git.confirmSync` — 2026-12-27 slice 9 as general `git.confirmSync` (theme-managed); Source Control Sync (pull then push) asks first
 - [x] Setting `git.enableSmartCommit` — 2026-12-27 slice 9 as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first
@@ -517,7 +517,7 @@
 - [ ] Setting `inlineChat.enabled`
 - [x] Setting `editor.inlineSuggest.enabled` — 2026-12-27 slice 9 as general `editor.inlineSuggestEnabled` (theme-managed); wired in `useMonacoOptions`
 - [x] Setting `workbench.secondarySideBar.defaultVisibility` — 2026-12-27 slice 9 long tail 6 as general `workbench.secondarySideBarDefaultVisibility` hidden/visible (theme-managed); restored layout wins on load, changing it shows/hides now
-- [ ] Setting `workbench.editor.editorActionsLocation`
+- [x] Setting `workbench.editor.editorActionsLocation` (settings batch 3, docs/plans/vscode-settings-batch3.md)
 - [x] Setting `workbench.view.alwaysShowHeaderActions` — 2026-12-27 slice 9 long tail 6 as general `workbench.viewAlwaysShowHeaderActions` (theme-managed); hover-revealed view action clusters stay visible
 - [x] Setting `explorer.fileNesting.expand` — 2026-12-27 general theme-managed key, functional in Explorer (plan `docs/plans/vscode-file-nesting.md`)
 - [x] Setting `explorer.incrementalNaming` — 2026-12-27 slice 9 long tail 5 as general `explorer.incrementalNaming` simple/smart/disabled (theme-managed, VS Code profile ships simple); create-dialog prefill mode

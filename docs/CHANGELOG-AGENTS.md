@@ -4148,3 +4148,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   mounted). All theme-managed, VS Code profile ships VS Code
   defaults. Unit tests 10/10 vscode-settings-batch2. Parity
   302 -> 307 checked / 344 open.
+- 2026-12-27: VS Code next14 settings batch 3 (§28, plan
+  `docs/plans/vscode-settings-batch3.md`, stacked on next13): general
+  `workbench.panel.alignment`, `workbench.preferredDark/LightColorTheme`
+  (auto-detect publishes `data-preferred-color-theme`, name implies mode),
+  `workbench.editor.editorActionsLocation`, `terminal.integrated.tabs.enabled`,
+  `files.hotExit` (off prompts on leave with dirty editors). All
+  theme-managed, VS Code profile ships VS Code defaults. Unit tests
+  5/5 vscode-settings-batch3. Parity 307 -> 313 checked / 338 open.
