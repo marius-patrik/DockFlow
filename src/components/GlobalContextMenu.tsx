@@ -117,7 +117,6 @@ export function GlobalContextMenu({
   request: ContextMenuRequest | null;
 }) {
   const { toggleSidebar } = useSidebar();
-  const activePanelId = useAppStore((state) => state.activePanelId);
   useKeybindingsVersion();
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
   const shellEditMode = useAppStore((state) => state.shellEditMode);
@@ -171,7 +170,12 @@ export function GlobalContextMenu({
     );
   }, [request, openMenu]);
 
-  const targetPanelId = menu?.targetInfo.panelId ?? activePanelId;
+  // Scope comes from the click itself (panel content ancestry / tab),
+  // never the active panel: sidebar, shell chrome, dialogs and layout
+  // editing must not inherit the active panel's menu.
+  const targetPanelId = menu?.targetInfo.panelId ?? null;
+  const inPanelContent = Boolean(menu?.targetInfo.inPanelContent);
+  const layoutEditing = shellEditMode && Boolean(menu?.targetInfo.shellElement);
   const split = (direction: 'right' | 'below') => {
     if (!targetPanelId || !splitPanelById(direction, targetPanelId)) {
       toast.add({ title: 'Nothing to split', description: 'Panel is alone in its group.' });
@@ -195,7 +199,9 @@ export function GlobalContextMenu({
 
   // Clipboard actions run via runClipboardAction (context-menu/clipboard-actions).
 
-  const providerExtraActions: ToolbarAction[] = (provider?.extraItems ?? []).map((item) => ({
+  const providerExtraActions: ToolbarAction[] = (
+    layoutEditing ? [] : (provider?.extraItems ?? [])
+  ).map((item) => ({
     id: item.id,
     label: item.label,
     disabled: item.disabled,
@@ -224,7 +230,9 @@ export function GlobalContextMenu({
 
   // Contributions of the TARGET's panel (right-clicking a non-active tab
   // or sidebar item must not show the active panel's tools).
-  const contributions = getToolbarContributions(targetPanelId);
+  const contributions = getToolbarContributions(
+    inPanelContent && !layoutEditing ? targetPanelId : null,
+  );
 
   // Target actions: registered providers for what was clicked, plus
   // built-ins for tab / link / image targets.
@@ -234,9 +242,11 @@ export function GlobalContextMenu({
 
   const targetScope = targetInfo?.type ?? 'empty';
   const customizedTarget = customizeContextActions(
-    targetInfo
-      ? [...resolveContextActions(targetInfo), ...builtinTargetActions, ...customActions]
-      : customActions,
+    layoutEditing
+      ? []
+      : targetInfo
+        ? [...resolveContextActions(targetInfo), ...builtinTargetActions, ...customActions]
+        : customActions,
     targetScope,
     menuConfig,
   );
@@ -252,7 +262,7 @@ export function GlobalContextMenu({
   const targetItems =
     targetActions.length > 0 ? <ToolbarDropdownItems items={targetActions} /> : null;
   const sendToSubmenu =
-    targetInfo && hasContextProducer(targetInfo.type)
+    !layoutEditing && targetInfo && hasContextProducer(targetInfo.type)
       ? submenu(
           'Send to',
           <Command />,
@@ -330,7 +340,9 @@ export function GlobalContextMenu({
       : null;
 
   const pinnableId =
-    targetPanelId !== null && (PANEL_IDS as readonly string[]).includes(targetPanelId)
+    inPanelContent &&
+    targetPanelId !== null &&
+    (PANEL_IDS as readonly string[]).includes(targetPanelId)
       ? targetPanelId
       : null;
   const pinAction: ToolbarAction | null = pinnableId
@@ -397,12 +409,19 @@ export function GlobalContextMenu({
       : null;
   };
 
-  const windowSubmenu = scopedSubmenu('window', 'Window', <AppWindow />, [
-    ...(pinAction ? [pinAction] : []),
-    ...windowActionList.map((action, index) =>
-      pinAction && index === 0 ? { ...action, separatorBefore: true } : action,
-    ),
-  ]);
+  const windowSubmenu = scopedSubmenu(
+    'window',
+    'Window',
+    <AppWindow />,
+    inPanelContent && targetPanelId && !layoutEditing
+      ? [
+          ...(pinAction ? [pinAction] : []),
+          ...windowActionList.map((action, index) =>
+            pinAction && index === 0 ? { ...action, separatorBefore: true } : action,
+          ),
+        ]
+      : [],
+  );
   const layoutSubmenu = scopedSubmenu(
     'layout',
     'Layout',
