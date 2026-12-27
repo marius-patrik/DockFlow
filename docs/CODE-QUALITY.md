@@ -129,6 +129,14 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   layout/store/settings mocked; Biome clean apart from pre-existing
   naming warnings). `filesOver800Lines` drops by one.
 
+- [x] `src/server/git.ts` (622 → 18) split one function per file into
+  `src/server/git/` (remote-host, git instance, git-for-user, run-git,
+  branch/ref/path validators, env-diff filter, input schemas) with
+  procedure groups in original order (inspection/staging/branch/hunk/
+  sync); original path is a migration barrel, importers untouched,
+  procedure names/order identical (19). Behaviour identical (new
+  validator unit tests 4/4).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -160,7 +168,8 @@ consider raising to error.
 1. Leaf libs with few importers (`color/`, `browser-url/`,
    `keychain-otp/` done; `document-pdf.ts` no longer exists) —
    mechanical, low risk.
-2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts` done; next
+2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`
+   done; next
    `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
    branches, split once those land) — server-processing rule makes
    these grow.

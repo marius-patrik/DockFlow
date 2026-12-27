@@ -1,0 +1,86 @@
+import { z } from 'zod';
+import { remoteGit } from '../hosts/remote-git';
+import { hostProcedure } from '../procedure';
+import { gitForUser } from './git-for-user';
+import { pathsInput } from './git-inputs';
+import { remoteHost } from './remote-host';
+import { runGit } from './run-git';
+import { validateRepoPath } from './validate-repo-path';
+
+export const gitStagingProcedures = {
+  stage: hostProcedure.input(z.object({ paths: pathsInput })).mutation(async ({ ctx, input }) => {
+    const remote = await remoteHost(ctx.session.user.id);
+    if (remote) {
+      await remoteGit(remote, ['add', '--', ...input.paths.map((e) => validateRepoPath(e))]);
+      return { ok: true as const };
+    }
+    const { git, root } = await gitForUser(ctx.session.user.id);
+    const paths = input.paths.map((entry) => validateRepoPath(entry, root));
+    await runGit(() => git.add(paths));
+    return { ok: true as const };
+  }),
+
+  unstage: hostProcedure.input(z.object({ paths: pathsInput })).mutation(async ({ ctx, input }) => {
+    const remote = await remoteHost(ctx.session.user.id);
+    if (remote) {
+      await remoteGit(remote, ['reset', '--', ...input.paths.map((e) => validateRepoPath(e))]);
+      return { ok: true as const };
+    }
+    const { git, root } = await gitForUser(ctx.session.user.id);
+    const paths = input.paths.map((entry) => validateRepoPath(entry, root));
+    await runGit(() => git.raw(['reset', '--', ...paths]));
+    return { ok: true as const };
+  }),
+
+  /**
+   * Discard changes: 'worktree' restores unstaged edits (staged copy
+   * kept), 'staged' drops staged + worktree changes back to HEAD,
+   * 'untracked' deletes untracked files (git clean). Destructive — the
+   * client confirms first when general.confirmDestructive is on.
+   */
+  discard: hostProcedure
+    .input(
+      z.object({
+        paths: pathsInput,
+        mode: z.enum(['worktree', 'staged', 'untracked']),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        const paths = input.paths.map((e) => validateRepoPath(e));
+        const args =
+          input.mode === 'untracked'
+            ? ['clean', '-f', '--', ...paths]
+            : input.mode === 'staged'
+              ? ['restore', '--staged', '--worktree', '--', ...paths]
+              : ['restore', '--worktree', '--', ...paths];
+        await remoteGit(remote, args);
+        return { ok: true as const };
+      }
+      const { git, root } = await gitForUser(ctx.session.user.id);
+      const paths = input.paths.map((entry) => validateRepoPath(entry, root));
+      if (input.mode === 'untracked') {
+        await runGit(() => git.raw(['clean', '-f', '--', ...paths]));
+      } else if (input.mode === 'staged') {
+        await runGit(() => git.raw(['restore', '--staged', '--worktree', '--', ...paths]));
+      } else {
+        await runGit(() => git.raw(['restore', '--worktree', '--', ...paths]));
+      }
+      return { ok: true as const };
+    }),
+
+  commit: hostProcedure
+    .input(z.object({ message: z.string().trim().min(1).max(5000) }))
+    .mutation(async ({ ctx, input }) => {
+      const remote = await remoteHost(ctx.session.user.id);
+      if (remote) {
+        await remoteGit(remote, ['commit', '-m', input.message]);
+        const hash = (await remoteGit(remote, ['rev-parse', 'HEAD'])).trim();
+        return { hash, summary: input.message.split('\n')[0] ?? input.message };
+      }
+      const { git } = await gitForUser(ctx.session.user.id);
+      const result = await runGit(() => git.commit(input.message));
+      return { hash: result.commit, summary: input.message.split('\n')[0] ?? input.message };
+    }),
+};
