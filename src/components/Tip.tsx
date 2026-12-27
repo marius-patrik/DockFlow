@@ -47,11 +47,7 @@ export function Tip({
       <TooltipTrigger render={children as ReactElement} />
       <TooltipContent side={side} className="flex items-center gap-2">
         <span>{body}</span>
-        {keys ? (
-          <kbd className="rounded border border-background/30 px-1 font-mono text-[10px] opacity-80">
-            {keys}
-          </kbd>
-        ) : null}
+        {keys ? <kbd data-slot="tooltip-kbd">{keys}</kbd> : null}
       </TooltipContent>
     </Tooltip>
   );
