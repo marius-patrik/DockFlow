@@ -1150,5 +1150,34 @@ check(
     selectionTransform11.findByName(slice7Doc, slice7Doc.nodes[0].name).nodeIds.length >= 1,
 );
 
+// Slice 12: file / home lifecycle.
+const lifecycle12 = await import('../src/lib/illustrator/lifecycle');
+const { illustratorLifecycleProcedures } = await import('../src/server/illustrator-lifecycle');
+check(
+  'slice-12 procedures present for MCP projection',
+  'lifecycleCatalogue' in illustratorLifecycleProcedures &&
+    'newDocument' in illustratorLifecycleProcedures &&
+    'templateDocument' in illustratorLifecycleProcedures &&
+    'savePlan' in illustratorLifecycleProcedures &&
+    'documentVersion' in illustratorLifecycleProcedures &&
+    'documentSetupFull' in illustratorLifecycleProcedures &&
+    'colourProfile' in illustratorLifecycleProcedures &&
+    'documentFonts' in illustratorLifecycleProcedures,
+);
+const grid12 = lifecycle12.createFromSpec({
+  name: 'Smoke grid', width: 210, height: 297, unit: 'mm', artboardCount: 4,
+  columns: 2, spacing: 20, colorMode: 'cmyk',
+  bleed: { top: 9, right: 9, bottom: 9, left: 9 }, bleedLinked: true,
+});
+check('new document grid + bleed', grid12.artboards.length === 4 && grid12.bleed.top === 9);
+check('template instantiate', lifecycle12.instantiateTemplate(lifecycle12.builtinTemplates()[0], 'From template').nodes.length > 0);
+const plan12 = lifecycle12.planSave(grid12,
+  { documentId: 1, name: 'Smoke grid', format: 'ai', readOnly: false, isCopy: false, dirty: true },
+  'save-copy', { pdfCompatible: false });
+check('save copy plan', plan12.action === 'download' && plan12.filename.endsWith('.ai'));
+check('recents + versions',
+  lifecycle12.recordRecent([], { documentId: 1, name: 'A' })[0].name === 'A' &&
+  lifecycle12.addVersion([], grid12, 'V1')[0].label === 'V1');
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

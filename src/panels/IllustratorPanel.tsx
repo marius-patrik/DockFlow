@@ -14,6 +14,7 @@ import {
   buildEffectMenuItem,
   buildEnvelopeBlendRepeatMenuItems,
 } from '@/components/illustrator/effects-menus';
+import { FilePanel } from '@/components/illustrator/FilePanel';
 import { PrepressPanel } from '@/components/illustrator/PrepressPanel';
 import { SelectionPanel } from '@/components/illustrator/SelectionPanel';
 import { StructurePanel } from '@/components/illustrator/StructurePanel';
@@ -37,6 +38,17 @@ import { defaultBlend, makeBlend } from '@/lib/illustrator/containers';
 import { defaultEffect } from '@/lib/illustrator/effect-catalog';
 import { applyEffectToSelection } from '@/lib/illustrator/effects';
 import { expandAppearance } from '@/lib/illustrator/evaluate';
+import {
+  autosaveDue,
+  closeDecision,
+  type DocumentSession,
+  defaultAutosave,
+  makeRecoverySnapshot,
+  normalizeRecovery,
+  planSave,
+  recoveryOffer,
+  type SaveOptions,
+} from '@/lib/illustrator/lifecycle';
 import { makeClippingMask, makeOpacityMask, releaseClippingMask } from '@/lib/illustrator/masks';
 import {
   type Appearance,
@@ -191,6 +203,14 @@ export function IllustratorPanel() {
   const [backend, setBackend] = useState<string>('…');
   const [status, setStatus] = useState('');
   const [savedId, setSavedId] = useState<number | null>(null);
+  const [sessionFlags, setSessionFlags] = useState({
+    readOnly: false,
+    isCopy: false,
+    dirty: false,
+  });
+  const [lastSavedAt, setLastSavedAt] = useState(() => Date.now());
+  const sessionRef = useRef(sessionFlags);
+  sessionRef.current = sessionFlags;
   const [sidebarTab, setSidebarTab] = useState<
     | 'layers'
     | 'appearance'
@@ -206,6 +226,7 @@ export function IllustratorPanel() {
     | 'export'
     | 'workspace'
     | 'select'
+    | 'file'
   >('appearance');
   const [tabOrder, setTabOrder] = useState<string[]>([]);
   const [previousIds, setPreviousIds] = useState<string[]>([]);
@@ -245,6 +266,11 @@ export function IllustratorPanel() {
   const updateMutation = useMutation(trpc.illustrator.update.mutationOptions());
 
   const commit = useCallback((next: VectorDocument) => {
+    if (sessionRef.current.readOnly) {
+      setStatus('Read-only document: Save As to edit a copy');
+      return;
+    }
+    setSessionFlags((flags) => ({ ...flags, dirty: true }));
     setDoc((prev) => {
       undoRef.current.push(prev);
       if (undoRef.current.length > 100) undoRef.current.shift();
@@ -255,6 +281,54 @@ export function IllustratorPanel() {
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(doc));
   }, [doc]);
+  // Recovery: offer a snapshot newer than the last explicit save (§1).
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('dockflow:illustrator:recovery');
+      const offer = recoveryOffer(
+        normalizeRecovery(raw ? JSON.parse(raw) : null),
+        Number(localStorage.getItem('dockflow:illustrator:last-saved') ?? 0),
+      );
+      if (offer && window.confirm(`Restore unsaved recovery snapshot of “${offer.name}”?`)) {
+        setDoc(offer.document);
+        setSessionFlags({ readOnly: false, isCopy: false, dirty: true });
+        setStatus('Recovery snapshot restored');
+      }
+    } catch {
+      /* no recovery snapshot */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Autosave + recovery snapshot while dirty (§1).
+  useEffect(() => {
+    if (!sessionFlags.dirty || sessionFlags.readOnly) return;
+    const timer = window.setInterval(() => {
+      localStorage.setItem(
+        'dockflow:illustrator:recovery',
+        JSON.stringify(makeRecoverySnapshot(docRef.current)),
+      );
+      let settings = defaultAutosave();
+      try {
+        settings = {
+          ...settings,
+          ...JSON.parse(localStorage.getItem('dockflow:illustrator:autosave') ?? '{}'),
+        };
+      } catch {
+        /* defaults */
+      }
+      const session: DocumentSession = {
+        documentId: savedId,
+        name: docRef.current.name,
+        format: 'ai',
+        readOnly: sessionRef.current.readOnly,
+        isCopy: sessionRef.current.isCopy,
+        dirty: sessionRef.current.dirty,
+      };
+      if (autosaveDue(settings, session, lastSavedAt)) void saveRef.current();
+    }, 15_000);
+    return () => window.clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sessionFlags.dirty, sessionFlags.readOnly, savedId, lastSavedAt]);
   useEffect(() => {
     let cancelled = false;
     if (canvasRef.current) {
@@ -950,19 +1024,132 @@ export function IllustratorPanel() {
     }
   };
 
-  const save = async () => {
+  const markSaved = (id: number | null) => {
+    const now = Date.now();
+    setLastSavedAt(now);
+    localStorage.setItem('dockflow:illustrator:last-saved', String(now));
+    localStorage.removeItem('dockflow:illustrator:recovery');
+    setSavedId(id);
+    setSessionFlags((flags) => ({ ...flags, dirty: false, isCopy: false, readOnly: false }));
+  };
+  const downloadCopy = async (options: SaveOptions, filename: string) => {
+    const saveBlob = (blob: Blob) => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(url);
+    };
+    const fromBase64 = (base64: string, type: string) =>
+      saveBlob(new Blob([Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))], { type }));
+    if (options.format === 'pdf') {
+      const result = await client.illustrator.exportPdf.mutate({ document: doc as never });
+      fromBase64(result.base64, 'application/pdf');
+    } else if (options.format === 'eps') {
+      const result = await client.illustrator.exportEps.mutate({ document: doc as never });
+      saveBlob(new Blob([result.text], { type: 'application/postscript' }));
+    } else if (options.format === 'dxf') {
+      const result = await client.illustrator.exportDxf.mutate({ document: doc as never });
+      saveBlob(new Blob([result.text], { type: 'application/dxf' }));
+    } else if (options.format === 'svg') {
+      const result = await client.illustrator.exportSvg.mutate({ document: doc as never });
+      saveBlob(new Blob([result.svg], { type: 'image/svg+xml' }));
+    } else if (options.format === 'svgz') {
+      const result = await client.illustrator.exportSvgz.mutate({ document: doc as never });
+      fromBase64(result.base64, 'image/svg+xml');
+    } else {
+      const result = await client.illustrator.exportAi.mutate({
+        document: doc as never,
+        template: options.format === 'ait',
+      });
+      fromBase64(result.base64, 'application/pdf');
+    }
+  };
+  const saveWith = async (
+    mode: 'save' | 'save-as' | 'save-copy',
+    options?: SaveOptions,
+    name?: string,
+  ) => {
+    const session: DocumentSession = {
+      documentId: savedId,
+      name: name ?? doc.name,
+      format: options?.format ?? 'ai',
+      readOnly: sessionFlags.readOnly,
+      isCopy: sessionFlags.isCopy,
+      dirty: sessionFlags.dirty,
+    };
+    const plan = planSave(doc, session, mode, options, name);
+    if (plan.action === 'refused-read-only') {
+      setStatus('Read-only document: use Save As');
+      return;
+    }
     try {
-      if (savedId) {
-        await updateMutation.mutateAsync({ id: savedId, name: doc.name, document: doc as never });
-      } else {
-        const row = await createMutation.mutateAsync({ name: doc.name, document: doc as never });
-        setSavedId(row.id);
+      if (plan.action === 'download') {
+        await downloadCopy(plan.options, plan.filename);
+        setStatus(`Saved a copy as ${plan.filename}`);
+        return;
       }
-      setStatus('Saved to account');
+      const named = { ...doc, name: name ?? doc.name };
+      if (plan.action === 'update' && savedId) {
+        await updateMutation.mutateAsync({
+          id: savedId,
+          name: named.name,
+          document: named as never,
+        });
+        markSaved(savedId);
+      } else {
+        const row = await createMutation.mutateAsync({
+          name: named.name,
+          document: named as never,
+        });
+        markSaved(row.id);
+      }
+      if (name && name !== doc.name) setDoc(named);
+      setStatus(`Saved ${plan.filename} to account`);
       void listQuery.refetch();
     } catch {
       setStatus('Saved locally (sign in for account save)');
     }
+  };
+  const save = async () => saveWith('save');
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  const openDocument = (
+    next: VectorDocument,
+    opts: { id: number | null; readOnly?: boolean; isCopy?: boolean },
+  ) => {
+    const decision = closeDecision({
+      documentId: savedId,
+      name: doc.name,
+      format: 'ai',
+      readOnly: sessionFlags.readOnly,
+      isCopy: sessionFlags.isCopy,
+      dirty: sessionFlags.dirty,
+    });
+    if (
+      decision !== 'close' &&
+      !window.confirm(
+        decision === 'prompt-read-only'
+          ? 'Discard read-only session changes and open the other document?'
+          : 'Unsaved changes will be lost. Open the other document anyway?',
+      )
+    )
+      return;
+    undoRef.current = [];
+    redoRef.current = [];
+    setDoc(normalizeDocument(next));
+    setSavedId(opts.id);
+    setSessionFlags({ readOnly: !!opts.readOnly, isCopy: !!opts.isCopy, dirty: false });
+    setSelectedId(null);
+    setSelectedIds([]);
+    setStatus(
+      opts.readOnly
+        ? `Opened ${next.name} read-only`
+        : opts.isCopy
+          ? `Opened a copy of ${next.name}`
+          : `Opened ${next.name}`,
+    );
   };
   const exportSvgFile = async () => {
     try {
@@ -1623,6 +1810,7 @@ export function IllustratorPanel() {
         <div className="flex flex-wrap border-b">
           {(
             [
+              ['file', 'File'],
               ['layers', 'Layers'],
               ['appearance', 'Appearance'],
               ['swatches', 'Swatches'],
@@ -1662,6 +1850,29 @@ export function IllustratorPanel() {
         </div>
         {sidebarTab !== 'layers' ? (
           <div className="min-h-0 flex-1 overflow-auto">
+            {sidebarTab === 'file' && (
+              <FilePanel
+                doc={doc}
+                session={{
+                  documentId: savedId,
+                  name: doc.name,
+                  format: 'ai',
+                  readOnly: sessionFlags.readOnly,
+                  isCopy: sessionFlags.isCopy,
+                  dirty: sessionFlags.dirty,
+                }}
+                savedDocs={(listQuery.data ?? []).map((row) => ({
+                  id: row.id,
+                  name: row.name,
+                  document: normalizeDocument(row.document),
+                  updatedAt: row.updatedAt,
+                }))}
+                onOpen={openDocument}
+                onDoc={commit}
+                onSave={(mode, options, name) => void saveWith(mode, options, name)}
+                onStatus={setStatus}
+              />
+            )}
             {sidebarTab === 'appearance' &&
               (selected ? (
                 <AppearanceStack doc={doc} node={selected} onAppearance={applyAppearance} />
@@ -1826,6 +2037,8 @@ export function IllustratorPanel() {
         )}
         <div className="border-t p-2 text-xs text-muted-foreground">
           {selected ? `${selected.name} · ${selected.kind}` : 'Nothing selected'} · {backend}
+          {sessionFlags.dirty ? ' • unsaved' : ''}
+          {sessionFlags.readOnly ? ' • read-only' : ''}
           {status && <div>{status}</div>}
         </div>
       </div>
