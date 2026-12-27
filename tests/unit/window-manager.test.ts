@@ -18,12 +18,12 @@ describe('computeTilingRects', () => {
       { x: 504, y: 0, width: 496, height: 800 },
     ]);
   });
-  test('grid 4 is 2x2, grid 5 last row stretches', () => {
+  test('grid 4 is 2x2, grid 5 last row shares', () => {
     const four = computeTilingRects('grid', 4, area);
     expect(four[3]).toEqual({ x: 500, y: 400, width: 500, height: 400 });
     const five = computeTilingRects('grid', 5, area);
     expect(five).toHaveLength(5);
-    expect(five[4].width).toBe(1000);
+    expect(five[4]).toEqual({ x: 500, y: 400, width: 500, height: 400 });
   });
   test('main-stack ratio and stack split', () => {
     const rects = computeTilingRects('main-stack', 3, area, 0, 0.6);
