@@ -4528,3 +4528,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   Pure engines `window-rules.ts`, `workspace-minimap.ts`,
   `resize-window-rect.ts`; unit tests 20/20 window-manager.
   Contract `docs/plans/desktop-tiling.md` slice 2. Client-only.
+
+- 2026-12-27: Desktop tiling slice 3: window-rules editor UI
+  (Settings → Window rules; CRUD + reorder + match tester +
+  validation over the slice-2 rule data, EN/CS/SK). Pure helpers
+  `validateWindowRule`/`normalizeWindowRule`/`replaceWindowRule`/
+  `moveWindowRule`; unit tests 23/23 window-manager. Contract
+  `docs/plans/desktop-tiling.md` slice 3. Client-only.

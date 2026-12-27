@@ -141,6 +141,10 @@ groups/floating/serialisation compatibility; a WM library for floating
    optional snap zone, always-on-top, workspace; persisted in the
    windows meta, applied on panel open, set/cleared from context menu
    + `window.rule-*` commands).
-3. Next: window-rules editor UI (glob/workspace/snap editing beyond
-   exact-id context actions), multi-monitor/Tauri native window
-   parity when desktop build lands.
+3. **This slice**: window-rules editor UI (Settings → Window rules:
+   full CRUD over glob match/mode/snap zone/always-on-top/workspace,
+   reorder for tie-breaking, match tester showing the winning rule,
+   validation for empty/duplicate match and snap-on-tiled; same data
+   the context menu and `window.rule-*` commands write, EN/CS/SK).
+4. Next: multi-monitor/Tauri native window parity when desktop
+   build lands.
