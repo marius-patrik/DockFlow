@@ -623,7 +623,13 @@ pattern/offset/trim/extend/break/fillet/chamfer/scale/move-copy,
 profile/health analysis, snap candidates, `cad.sketch.*`
 auto-MCP) — 481/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–28 live
+### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–31 built
+Slice 31 (§13 animation core, stacked on 30): actions/F-curves
+(constant/linear/Bézier + easings, modifiers, extrapolation),
+keying sets + auto-key, NLA tracks/strips blending, drivers
+(scripted expression parser + variables), markers, shape keys,
+bake action, timeline Animation section; `blender.animation/
+animationEvaluate/animationOperator` auto-MCP.
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
@@ -709,11 +715,23 @@ attributes, spreadsheet + warnings readout), particles & hair
 core (per-object emitter/hair systems, deterministic seeded
 emission faces/verts/volume, Newtonian/keyed/none physics,
 children + kink, groom brushes, bake cache, convert to
-curves/point cloud, viewport echo),
+curves/point cloud, viewport echo), physics & simulation core
+(rigid-body world: gravity/steps/iterations/split-impulse/time
+scale, active/passive bodies with shape proxies, friction/
+restitution/damping/groups/margin/sleep, 13 force-field types
+with falloff + effector weights, 8 constraint types with
+limits/springs/motor/breakable, presets, deterministic bake
+cache + bake-to-keyframes), rigging & armature core (bones
+edit operators extrude/subdivide/duplicate/dissolve/separate,
+collections solo/hide, pose mode + library with blend, FK
+evaluation, rest/pose toggle, symmetrize/auto-name L/R, bone
+constraint stack modelled, automatic/envelope/empty skinning
+into vertex groups, weight tools, linear-blend deform +
+motion paths),
 all auto-projected as MCP tools.
 Remaining: knife project/modal tools,
 image editor scopes, geometry-node breadth/zones, rigging/animation,
-physics, rendering, quadriflow/retopology.
+soft body/cloth/fluid, IK solving/animation, rendering, quadriflow/retopology.
 
 ### 5.16b Music (Spotify + Apple Music parity) — slices 1-33 in code
 Panel `music`; 488-item checklist in `docs/parity/music.md` (314 checked / 174 open); plan + contract in `docs/plans/music-app.md`. Catalogue

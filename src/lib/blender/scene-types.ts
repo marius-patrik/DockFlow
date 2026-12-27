@@ -819,6 +819,219 @@ export interface BlenderParticleSystem {
   cache?: { baked: boolean; frameStart: number; frameEnd: number; frames: number[] } | undefined;
 }
 
+/** Physics & Simulation (slice 29, §11): rigid-body world, force
+ * fields and constraints evaluated deterministically server-side
+ * by physics.ts; contract docs/plans/blender-physics.md. */
+export type BlenderRigidBodyType = 'active' | 'passive';
+export type BlenderCollisionShape =
+  'box' | 'sphere' | 'capsule' | 'cylinder' | 'cone' | 'convexHull' | 'mesh' | 'compound';
+export type BlenderForceFieldType =
+  | 'force'
+  | 'vortex'
+  | 'magnetic'
+  | 'harmonic'
+  | 'charge'
+  | 'lennardJones'
+  | 'wind'
+  | 'curveGuide'
+  | 'texture'
+  | 'smokeFlow'
+  | 'turbulence'
+  | 'drag'
+  | 'boid';
+export type BlenderRigidConstraintType =
+  'fixed' | 'point' | 'hinge' | 'slider' | 'piston' | 'generic' | 'genericSpring' | 'motor';
+
+export interface BlenderCollisionSettings {
+  damping: number;
+  friction: number;
+  stickiness: number;
+  thicknessOuter: number;
+  thicknessInner: number;
+  killParticles: boolean;
+  absorption: number;
+}
+
+export interface BlenderRigidBody {
+  id: string;
+  objectId: string;
+  type: BlenderRigidBodyType;
+  mass: number;
+  shape: BlenderCollisionShape;
+  friction: number;
+  restitution: number;
+  linearDamping: number;
+  angularDamping: number;
+  collisionMargin: number;
+  collisionGroups: number[];
+  useDeactivation: boolean;
+  deactivateLinearVelocity: number;
+  deactivateAngularVelocity: number;
+  startAsleep: boolean;
+  kinematic: boolean;
+  initialVelocity: Vec3;
+  initialAngularVelocity: Vec3;
+  collision: BlenderCollisionSettings;
+}
+
+export interface BlenderForceField {
+  id: string;
+  objectId: string;
+  type: BlenderForceFieldType;
+  strength: number;
+  flow: number;
+  noise: number;
+  seed: number;
+  falloffPower: number;
+  minDistance: number;
+  maxDistance: number;
+  direction: Vec3;
+  weights: {
+    gravity: number;
+    particles: number;
+    rigidBody: number;
+    cloth: number;
+    softBody: number;
+  };
+}
+
+export interface BlenderRigidConstraint {
+  id: string;
+  name: string;
+  type: BlenderRigidConstraintType;
+  objectA: string;
+  objectB: string;
+  enabled: boolean;
+  breakable: boolean;
+  breakingThreshold: number;
+  collideConnected: boolean;
+  limitMin: number;
+  limitMax: number;
+  springStiffness: number;
+  springDamping: number;
+  motorSpeed: number;
+  motorTorque: number;
+}
+
+export interface BlenderPhysicsWorld {
+  gravity: Vec3;
+  stepsPerSecond: number;
+  solverIterations: number;
+  splitImpulse: boolean;
+  timeScale: number;
+  frameStart: number;
+  frameEnd: number;
+  bodies: BlenderRigidBody[];
+  fields: BlenderForceField[];
+  constraints: BlenderRigidConstraint[];
+  cache?:
+    | {
+        baked: boolean;
+        frameStart: number;
+        frameEnd: number;
+        frames: Array<{ frame: number; positions: Record<string, Vec3>; hash: string }>;
+      }
+    | undefined;
+}
+
+/** Rigging & armature (slice 30, §12): bones, collections, pose
+ * library, bone constraints and skin bindings evaluated by
+ * armature.ts; contract docs/plans/blender-armature.md. Weights
+ * live in mesh vertex groups named after deform bones. */
+export type BlenderArmatureDisplay = 'octahedral' | 'stick' | 'bBone' | 'envelope' | 'wire';
+export type BlenderBoneConstraintType =
+  | 'ik'
+  | 'splineIk'
+  | 'stretchTo'
+  | 'copyLocation'
+  | 'copyRotation'
+  | 'copyScale'
+  | 'copyTransforms'
+  | 'action'
+  | 'limitLocation'
+  | 'limitRotation'
+  | 'dampedTrack'
+  | 'trackTo';
+export type BlenderSkinMode = 'automatic' | 'envelope' | 'empty';
+
+export interface BlenderPoseTransform {
+  location: Vec3;
+  /** Euler XYZ radians. */
+  rotation: Vec3;
+  scale: Vec3;
+}
+
+export interface BlenderBoneConstraint {
+  id: string;
+  type: BlenderBoneConstraintType;
+  targetObjectId?: string | undefined;
+  /** Subtarget bone name on the target armature. */
+  targetBone?: string | undefined;
+  influence: number;
+  chainCount: number;
+  iterations: number;
+}
+
+export interface BlenderBone {
+  id: string;
+  name: string;
+  parentId?: string | undefined;
+  head: Vec3;
+  tail: Vec3;
+  roll: number;
+  envelopeDistance: number;
+  envelopeHeadRadius: number;
+  envelopeTailRadius: number;
+  bboneSegments: number;
+  bboneEasing: number;
+  inheritScale: boolean;
+  inheritRotation: boolean;
+  localLocation: boolean;
+  connected: boolean;
+  deform: boolean;
+  collections: string[];
+  customShapeObjectId?: string | undefined;
+  customShapeScale: number;
+  customShapeWireframe: boolean;
+  pose: BlenderPoseTransform;
+  constraints: BlenderBoneConstraint[];
+}
+
+export interface BlenderBoneCollection {
+  id: string;
+  name: string;
+  solo: boolean;
+  hidden: boolean;
+  color: string;
+}
+
+export interface BlenderPoseAsset {
+  id: string;
+  name: string;
+  transforms: Record<string, BlenderPoseTransform>;
+}
+
+export interface BlenderSkinBinding {
+  objectId: string;
+  mode: BlenderSkinMode;
+}
+
+export interface BlenderArmature {
+  id: string;
+  name: string;
+  objectId?: string | undefined;
+  displayType: BlenderArmatureDisplay;
+  showNames: boolean;
+  showAxes: boolean;
+  inFront: boolean;
+  fadeUnselected: boolean;
+  posePosition: 'pose' | 'rest';
+  bones: BlenderBone[];
+  collections: BlenderBoneCollection[];
+  poseLibrary: BlenderPoseAsset[];
+  skinBindings: BlenderSkinBinding[];
+}
+
 /** Modifier stack entry (slice 3): non-destructive, evaluated in order
  * by evaluate-modifiers.ts; apply bakes the evaluated mesh. */
 export type BlenderModifier =
@@ -964,6 +1177,163 @@ export interface BlenderAsset {
   dataBase64: string;
 }
 
+/** Animation (slice 31, §13): actions/F-curves/drivers/NLA/markers/
+ * shape keys evaluated by animation.ts; contract
+ * docs/plans/blender-animation.md. */
+export type BlenderKeyframeType = 'keyframe' | 'breakdown' | 'extreme' | 'jitter' | 'movingHold';
+export type BlenderInterpolation = 'constant' | 'linear' | 'bezier';
+export type BlenderEasing =
+  | 'auto'
+  | 'sine'
+  | 'quad'
+  | 'cubic'
+  | 'quart'
+  | 'quint'
+  | 'expo'
+  | 'circ'
+  | 'back'
+  | 'bounce'
+  | 'elastic';
+export type BlenderEasingMode = 'in' | 'out' | 'inOut';
+export type BlenderHandleType = 'free' | 'aligned' | 'vector' | 'auto' | 'autoClamped';
+export type BlenderExtrapolation = 'constant' | 'linear';
+export type BlenderFCurveModifierType =
+  'generator' | 'builtIn' | 'cycles' | 'noise' | 'limits' | 'stepped';
+export type BlenderDriverType = 'scripted' | 'averaged' | 'sum' | 'min' | 'max';
+export type BlenderNlaBlend = 'replace' | 'combine' | 'add' | 'subtract' | 'multiply';
+export type BlenderNlaExtrapolation = 'hold' | 'holdForward' | 'nothing';
+
+export interface BlenderKeyframe {
+  frame: number;
+  value: number;
+  type: BlenderKeyframeType;
+  interpolation: BlenderInterpolation;
+  easing: BlenderEasing;
+  easingMode: BlenderEasingMode;
+  handleLeft: [number, number];
+  handleRight: [number, number];
+  handleType: BlenderHandleType;
+}
+export interface BlenderFCurveModifier {
+  id: string;
+  type: BlenderFCurveModifierType;
+  mute: boolean;
+  /** generator coefficients / built-in amplitude,phase / cycles counts /
+   * noise scale,strength,offset,seed / limits minX,maxX,minY,maxY / stepped size,offset */
+  params: number[];
+  mode: string;
+}
+export interface BlenderFCurve {
+  id: string;
+  /** e.g. objects.cube.transform.position */
+  dataPath: string;
+  arrayIndex: number;
+  group: string;
+  mute: boolean;
+  extrapolation: BlenderExtrapolation;
+  keyframes: BlenderKeyframe[];
+  modifiers: BlenderFCurveModifier[];
+}
+export interface BlenderAction {
+  id: string;
+  name: string;
+  fakeUser: boolean;
+  stashed: boolean;
+  slot: string;
+  curves: BlenderFCurve[];
+}
+export interface BlenderDriverVariable {
+  name: string;
+  type:
+    | 'singleProperty'
+    | 'transformChannel'
+    | 'rotationalDifference'
+    | 'distance'
+    | 'contextProperty';
+  objectId?: string | undefined;
+  dataPath: string;
+  arrayIndex: number;
+  targetObjectId?: string | undefined;
+}
+export interface BlenderDriver {
+  id: string;
+  dataPath: string;
+  arrayIndex: number;
+  type: BlenderDriverType;
+  expression: string;
+  variables: BlenderDriverVariable[];
+  mute: boolean;
+}
+export interface BlenderNlaStrip {
+  id: string;
+  name: string;
+  actionId: string;
+  start: number;
+  end: number;
+  actionStart: number;
+  actionEnd: number;
+  blend: BlenderNlaBlend;
+  influence: number;
+  extrapolation: BlenderNlaExtrapolation;
+  repeat: number;
+  scale: number;
+  reverse: boolean;
+  mute: boolean;
+  meta: boolean;
+}
+export interface BlenderNlaTrack {
+  id: string;
+  name: string;
+  mute: boolean;
+  solo: boolean;
+  lock: boolean;
+  strips: BlenderNlaStrip[];
+}
+export interface BlenderMarker {
+  id: string;
+  name: string;
+  frame: number;
+  cameraObjectId?: string | undefined;
+}
+export interface BlenderShapeKey {
+  id: string;
+  name: string;
+  objectId: string;
+  value: number;
+  mute: boolean;
+  pin: boolean;
+  relative: boolean;
+  /** Per-vertex offsets; empty = basis/placeholder. */
+  offsets: Vec3[];
+}
+export interface BlenderKeyingSet {
+  id: string;
+  name: string;
+  paths: string[];
+}
+export interface BlenderAnimationData {
+  frameStart: number;
+  frameEnd: number;
+  frameStep: number;
+  fps: number;
+  previewStart: number;
+  previewEnd: number;
+  usePreviewRange: boolean;
+  timeRemapOld: number;
+  timeRemapNew: number;
+  autoKey: boolean;
+  autoKeyMode: 'addReplace' | 'replace';
+  autoKeyOnlyActiveSet: boolean;
+  activeKeyingSetId: string;
+  activeActionId?: string | undefined;
+  actions: BlenderAction[];
+  drivers: BlenderDriver[];
+  nlaTracks: BlenderNlaTrack[];
+  markers: BlenderMarker[];
+  shapeKeys: BlenderShapeKey[];
+  keyingSets: BlenderKeyingSet[];
+}
+
 export interface BlenderSceneDocument {
   schemaVersion: 1;
   objects: BlenderObject[];
@@ -983,6 +1353,12 @@ export interface BlenderSceneDocument {
   geometryNodeGroups?: BlenderGeometryNodeGroup[] | undefined;
   /** Particle systems (slice 28, §10); absent on older scenes. */
   particleSystems?: BlenderParticleSystem[] | undefined;
+  /** Physics world (slice 29, §11); absent on older scenes. */
+  physics?: BlenderPhysicsWorld | undefined;
+  /** Armatures (slice 30, §12); absent on older scenes. */
+  armatures?: BlenderArmature[] | undefined;
+  /** Animation data (slice 31, §13); absent on older scenes. */
+  animation?: BlenderAnimationData | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({

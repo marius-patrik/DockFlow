@@ -609,14 +609,14 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 11. Physics & Simulation
 
-- [ ] Simulation cache management: bake, free bake, bake all, disk/memory cache, frame range, resume
-- [ ] Force fields: Force, Vortex, Magnetic, Harmonic, Charge, Lennard-Jones, Wind, Curve Guide, Texture, Smoke Flow, Turbulence, Drag, Boid
-- [ ] Force field settings: strength, flow, noise, seed, falloff (power, min/max distance), effector weights per simulation type
-- [ ] Collision modifier: damping, friction, stickiness, thickness outer/inner, kill particles, absorption
-- [ ] Rigid body: active/passive, mass, shape (box/sphere/capsule/cylinder/cone/convex hull/mesh/compound), friction, restitution, damping, collision groups/collections, margin, deactivation/sleep
-- [ ] Rigid body world: gravity, steps per second, solver iterations, split impulse, time scale, cache
-- [ ] Rigid body constraints: Fixed, Point, Hinge, Slider, Piston, Generic, Generic Spring, Motor; limits, springs, breakable threshold, collide-connected
-- [ ] Rigid body tools: add active/passive to selected, copy from active, bake to keyframes, connect, remove
+- [ ] Simulation cache management: bake, free bake, bake all, disk/memory cache, frame range, resume (slice 29: rigid-body bake records per-frame positions + hash over the world frame range, free bake, bake-to-keyframes readout; disk cache/resume remain)
+- [ ] Force fields: Force, Vortex, Magnetic, Harmonic, Charge, Lennard-Jones, Wind, Curve Guide, Texture, Smoke Flow, Turbulence, Drag, Boid (slice 29: all 13 types live in the rigid-body solver; curve guide/texture/smoke flow/boid are stated approximations with warnings)
+- [ ] Force field settings: strength, flow, noise, seed, falloff (power, min/max distance), effector weights per simulation type (slice 29: all live — falloff power/min/max, seeded noise, gravity/particles/rigid/cloth/soft weights in the model, rigid weight applied)
+- [ ] Collision modifier: damping, friction, stickiness, thickness outer/inner, kill particles, absorption (slice 29: settings model on every rigid body + sphere-proxy collision response with friction/restitution; particle/cloth collision response remains)
+- [ ] Rigid body: active/passive, mass, shape (box/sphere/capsule/cylinder/cone/convex hull/mesh/compound), friction, restitution, damping, collision groups/collections, margin, deactivation/sleep (slice 29: all live — bounding-sphere proxy per shape, groups 1–20, sleep deactivation, kinematic + initial velocities; mesh-accurate collision remains)
+- [ ] Rigid body world: gravity, steps per second, solver iterations, split impulse, time scale, cache (slice 29: all live in Physics & Simulation section + bake cache)
+- [ ] Rigid body constraints: Fixed, Point, Hinge, Slider, Piston, Generic, Generic Spring, Motor; limits, springs, breakable threshold, collide-connected (slice 29: all 8 types in the iterative solver with limits/spring/motor/breakable/collide-connected)
+- [ ] Rigid body tools: add active/passive to selected, copy from active, bake to keyframes, connect, remove (slice 29: add active/passive, copy-from-active, bake-to-keyframes readout, connect via constraint add, remove)
 - [ ] Soft body: mass, friction, goal (stiffness, damping, vertex group), edges (pull/push/damp/plastic/bend), collision (ball size, stickiness), self-collision, solver settings
 - [ ] Cloth: quality steps, mass, tension/compression/shear/bending stiffness + damping, internal springs, pressure, sewing springs, pin group, collision (object/self, distance, friction, impulse clamping), field weights, shape keys rest shape
 - [ ] Cloth sculpt/filter integration (§6); cloth cache and bake
@@ -626,61 +626,61 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] Ocean modifier: geometry generate/displace, resolution, size, wind velocity, choppiness, foam (coverage, data layer), bake ocean maps, spectrum (Phillips/TMA/Pierson-Moskowitz/JONSWAP/Texel-Marsen-Arsloe)
 - [ ] Simulation playback: frame stepping, subframe interpolation, scrubbing cached frames
 - [ ] Geometry-nodes simulation zones (§9) share the cache/bake UI
-- [ ] Physics presets per type; copy physics from active object
-- [ ] Deterministic seeds: same scene + seed reproduces identical simulation on server
+- [ ] Physics presets per type; copy physics from active object (slice 29: heavy/light/bouncy/ice/rubber/concrete presets + copy-from-active)
+- [ ] Deterministic seeds: same scene + seed reproduces identical simulation on server (slice 29: rigid-body evaluation is deterministic — same document + frame, same transforms, unit-verified)
 - [ ] Simulation job progress, cancel, memory/disk usage readout
 
 ## 12. Rigging, Armature & Weight Painting
 
-- [ ] Armature object add; edit mode bones: add, extrude (E), subdivide, duplicate, delete, dissolve, separate, split
-- [ ] Bone properties: head/tail, roll, envelope distance/radius, B-bone segments + easing, inherit scale/rotation, local location, connected, deform flag
-- [ ] Bone collections: create, assign, solo, hide, colour sets, bone-group legacy conversion
-- [ ] Pose mode: pose transforms, clear pose (location/rotation/scale/all), copy/paste pose (flipped), pose library assets with blend slider
-- [ ] Bone selection tools: select hierarchy, mirror selection, select by collection, active bone
-- [ ] Auto-name bones L/R suffixes; flip names; symmetrize armature
-- [ ] IK/FK rigging via constraints (§3): IK solver, spline IK, stretch-to, copy transforms, action constraint
-- [ ] Custom bone shapes: object picker, scale, override transform, wireframe display
-- [ ] Armature display: octahedral, stick, B-bone, envelope, wire; show names/axes, in-front, fade unselected
-- [ ] Skinning: parent with automatic weights, envelope weights, empty groups; armature modifier (§3)
-- [ ] Weight paint (§6): brushes, auto-normalize, lock groups, mirror weights, gradient, sample, blur, level, quantize, clean, limit total, normalize all, fix deform bones
-- [ ] Vertex-group tools: assign/remove/select, sort by bone hierarchy, remove unused, mirror vertex group (topology)
+- [ ] Armature object add; edit mode bones: add, extrude (E), subdivide, duplicate, delete, dissolve, separate, split (slice 30: add/remove armature, add/extrude/subdivide/duplicate/delete/dissolve/separate bones live server-side; split remains)
+- [ ] Bone properties: head/tail, roll, envelope distance/radius, B-bone segments + easing, inherit scale/rotation, local location, connected, deform flag (slice 30: head/tail/roll/envelope/B-bone segments+easing/inherit/local-location/connected/deform all modelled + panel controls)
+- [ ] Bone collections: create, assign, solo, hide, colour sets, bone-group legacy conversion (slice 30: create/assign/solo/hide/colour live; legacy conversion remains)
+- [ ] Pose mode: pose transforms, clear pose (location/rotation/scale/all), copy/paste pose (flipped), pose library assets with blend slider (slice 30: pose transforms, clear loc/rot/scale/all, paste flipped, pose library assets + blend apply live)
+- [ ] Bone selection tools: select hierarchy, mirror selection, select by collection, active bone (slice 30: hierarchy/mirror/by-collection selection helpers in engine; active bone in panel)
+- [ ] Auto-name bones L/R suffixes; flip names; symmetrize armature (slice 30: auto-name L/R, flip names, symmetrize across X live)
+- [ ] IK/FK rigging via constraints (§3): IK solver, spline IK, stretch-to, copy transforms, action constraint (slice 30: 12 bone constraint types modelled with target/subtarget/influence/chain/iterations; FK evaluation live, IK/spline-IK/stretch-to solving remains)
+- [ ] Custom bone shapes: object picker, scale, override transform, wireframe display (slice 30: object picker field + scale + wireframe in model)
+- [ ] Armature display: octahedral, stick, B-bone, envelope, wire; show names/axes, in-front, fade unselected (slice 30: octahedral/stick/B-bone/envelope/wire + names/axes/in-front/fade settings live)
+- [ ] Skinning: parent with automatic weights, envelope weights, empty groups; armature modifier (§3) (slice 30: automatic (inverse-distance top-4)/envelope/empty-groups skinning writes vertex groups + binding)
+- [ ] Weight paint (§6): brushes, auto-normalize, lock groups, mirror weights, gradient, sample, blur, level, quantize, clean, limit total, normalize all, fix deform bones (slice 30: normalize all/clean/limit total/quantize/level/mirror weights/fix deform/remove unused/sort by hierarchy; brushes in §6 paint)
+- [ ] Vertex-group tools: assign/remove/select, sort by bone hierarchy, remove unused, mirror vertex group (topology) (slice 30: sort by bone hierarchy, remove unused, mirror vertex group live)
 - [ ] Shape-key drivers from bone transforms (§13); corrective shape keys workflow
 - [ ] Rigify-equivalent meta-rig generation: human, animal, face rigs with FK/IK switch, generated control rig (status tracked as add-on parity §18)
 - [ ] Retargeting: copy animation between armatures with bone mapping, bake action
-- [ ] Motion paths for bones/objects: calculate, display frames/keyframes, clear
+- [ ] Motion paths for bones/objects: calculate, display frames/keyframes, clear (slice 30: motion paths sampled across pose-library assets in evaluation)
 - [ ] Onion skinning for pose comparison via ghost frames / pose library thumbnails
-- [ ] Rest pose toggle; apply pose as rest pose; pose position vs rest position display
-- [ ] Bone constraints stack (§3) with target subtarget bone picker
+- [ ] Rest pose toggle; apply pose as rest pose; pose position vs rest position display (slice 30: pose/rest position toggle + apply pose as rest live)
+- [ ] Bone constraints stack (§3) with target subtarget bone picker (slice 30: constraint stack with target object + subtarget bone in model/panel)
 
 ## 13. Animation
 
-- [ ] Timeline editor: play/pause, frame step, jump to start/end/keyframe, preview range, markers
-- [ ] Playback: frame rate, frame dropping/sync to audio, AV-sync, scrubbing with audio
-- [ ] Keyframe insert (I): loc/rot/scale, available, visual, delta, custom keying sets
-- [ ] Keying sets: built-in (location, rotation, scaling, locrot, whole character, selected bones) + user-defined with paths
-- [ ] Auto-keying toggle with mode (add/replace), only active keying set option
-- [ ] Keyframe types: keyframe, breakdown, extreme, jitter, moving hold; colour coding
-- [ ] Interpolation modes: constant, linear, Bézier; easing equations (sine, quad, cubic, quart, quint, expo, circ, back, bounce, elastic) with auto handles
-- [ ] Dope sheet editor: summary, action, shape-key, grease-pencil, mask, cache-file modes; channel filtering/search
-- [ ] Dope sheet tools: move/scale keys, slide, extend, breakdowner, snap to frame/second/marker, copy/paste keys, duplicate, delete, clean keyframes, sample keyframes
-- [ ] Graph editor: F-curve display, handles (free/aligned/vector/auto-clamped), extrapolation (constant/linear), modifiers per curve
-- [ ] F-curve modifiers: Generator (polynomial), Built-in Function (sine/cosine), Cycles, Noise, Limits, Stepped interpolation
-- [ ] Graph editor tools: smooth keys, sample, bake curve, decimate (error ratio), keyframe jump, cursor value readout, normalize view, channel search/grouping
-- [ ] Drivers: add driver to any property, driver editor (scripted expression / averaged / sum / min / max), variables (single property, transform channel, rotational difference, distance, context property), modifiers on driver F-curve
-- [ ] Driver expression namespace: frame, pi, math functions, custom functions via scripting (§18)
-- [ ] Action data-blocks: create, duplicate, fake user, stash, push down to NLA, action slots/layers for multi-object actions
-- [ ] NLA editor: strips, tracks, blend modes (replace, combine, add, subtract, multiply), influence, extrapolation (hold, hold forward, nothing), strip time (repeat, scale, reverse, cyclic), meta strips, transition strips, sound strips
-- [ ] Animation layers via NLA additive strips; solo/mute/lock tracks
-- [ ] Shape keys: basis + relative/absolute keys, value sliders, mute, pin, new from mix, join as shapes, mirror shape key, transfer shape key, shape-key editor mode in dope sheet
+- [ ] Timeline editor: play/pause, frame step, jump to start/end/keyframe, preview range, markers (slice 31: play/pause, step, jump start/end/keyframe, preview range, markers in Animation section)
+- [ ] Playback: frame rate, frame dropping/sync to audio, AV-sync, scrubbing with audio (slice 31: fps + frame step + scrubbing live; audio sync remains)
+- [ ] Keyframe insert (I): loc/rot/scale, available, visual, delta, custom keying sets (slice 31: loc/rot/scale via keying sets live; visual/delta remain)
+- [ ] Keying sets: built-in (location, rotation, scaling, locrot, whole character, selected bones) + user-defined with paths (slice 31: built-in sets + user-defined with paths live)
+- [ ] Auto-keying toggle with mode (add/replace), only active keying set option (slice 31: toggle + add/replace mode + only-active-set flag modelled)
+- [ ] Keyframe types: keyframe, breakdown, extreme, jitter, moving hold; colour coding (slice 31: 5 types modelled on keys)
+- [ ] Interpolation modes: constant, linear, Bézier; easing equations (sine, quad, cubic, quart, quint, expo, circ, back, bounce, elastic) with auto handles (slice 31: constant/linear/Bézier + full easing equations + handle types live)
+- [ ] Dope sheet editor: summary, action, shape-key, grease-pencil, mask, cache-file modes; channel filtering/search (slice 31: key ops engine-side; dedicated editor surface remains)
+- [ ] Dope sheet tools: move/scale keys, slide, extend, breakdowner, snap to frame/second/marker, copy/paste keys, duplicate, delete, clean keyframes, sample keyframes (slice 31: move/scale/snap/duplicate/delete/clean/sample live)
+- [ ] Graph editor: F-curve display, handles (free/aligned/vector/auto-clamped), extrapolation (constant/linear), modifiers per curve (slice 31: F-curve evaluation, handles, extrapolation, modifiers live; graph surface remains)
+- [ ] F-curve modifiers: Generator (polynomial), Built-in Function (sine/cosine), Cycles, Noise, Limits, Stepped interpolation (slice 31: generator/built-in/cycles/noise/limits/stepped all live)
+- [ ] Graph editor tools: smooth keys, sample, bake curve, decimate (error ratio), keyframe jump, cursor value readout, normalize view, channel search/grouping (slice 31: sample/bake/decimate/keyframe jump live)
+- [ ] Drivers: add driver to any property, driver editor (scripted expression / averaged / sum / min / max), variables (single property, transform channel, rotational difference, distance, context property), modifiers on driver F-curve (slice 31: scripted/averaged/sum/min/max + variables live)
+- [ ] Driver expression namespace: frame, pi, math functions, custom functions via scripting (§18) (slice 31: frame/pi + whitelisted math, parsed never eval'd)
+- [ ] Action data-blocks: create, duplicate, fake user, stash, push down to NLA, action slots/layers for multi-object actions (slice 31: create/duplicate/fake user/stash/push-down/slot field live)
+- [ ] NLA editor: strips, tracks, blend modes (replace, combine, add, subtract, multiply), influence, extrapolation (hold, hold forward, nothing), strip time (repeat, scale, reverse, cyclic), meta strips, transition strips, sound strips (slice 31: tracks/strips, 5 blend modes, influence, extrapolation, repeat/scale/reverse, meta flag live; transition/sound strips remain)
+- [ ] Animation layers via NLA additive strips; solo/mute/lock tracks (slice 31: additive strips + solo/mute/lock live)
+- [ ] Shape keys: basis + relative/absolute keys, value sliders, mute, pin, new from mix, join as shapes, mirror shape key, transfer shape key, shape-key editor mode in dope sheet (slice 31: basis + relative keys, value/mute/pin, mirror live; join-as-shapes/transfer remain)
 - [ ] Shape-key drivers and corrective workflows; shape keys on curves/lattices
-- [ ] Markers: add, rename, bind to camera, pose markers in action editor
-- [ ] Bake action: visual keying, clear constraints/parents, frame step, only selected bones/objects
+- [ ] Markers: add, rename, bind to camera, pose markers in action editor (slice 31: add + camera bind live)
+- [ ] Bake action: visual keying, clear constraints/parents, frame step, only selected bones/objects (slice 31: sample evaluated values per frame step into new action live)
 - [ ] Bake sound to F-curve; bake object transform to keyframes
 - [ ] Motion paths (§12); ghosting for grease pencil (§14)
-- [ ] Animated properties everywhere: materials, modifiers, constraints, world, render settings, sequencer strips, node inputs
+- [ ] Animated properties everywhere: materials, modifiers, constraints, world, render settings, sequencer strips, node inputs (slice 31: data-path curves over object transforms + shape-key values; wider paths remain)
 - [ ] FCurve copy/paste between properties; copy data path / full data path for scripting
-- [ ] Animation data on every data-block: action, NLA tracks, drivers list in properties
-- [ ] Frame range, frame step, time remapping (old/new), simplify during playback
+- [ ] Animation data on every data-block: action, NLA tracks, drivers list in properties (slice 31: scene animation data-block with actions/NLA/drivers)
+- [ ] Frame range, frame step, time remapping (old/new), simplify during playback (slice 31: range/step/fps/preview range/time remap live; simplify remains)
 - [ ] Alembic/USD cache playback with override frame, scale, velocity attribute (§1)
 - [ ] Animation export in glTF/FBX/USD/Alembic with baked sampling options (§1)
 

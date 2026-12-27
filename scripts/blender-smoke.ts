@@ -1,3 +1,5 @@
+import { applyAnimationOperator, evaluateAnimation } from '../src/lib/blender/animation';
+import { applyArmatureOperator, evaluateArmature } from '../src/lib/blender/armature';
 import { BAKE_TYPES, bakeObject } from '../src/lib/blender/baking';
 import {
   builtinBrushAssets,
@@ -75,6 +77,7 @@ import {
   samplePaint,
 } from '../src/lib/blender/paint';
 import { applyParticleOperator, evaluateParticleSystem } from '../src/lib/blender/particles';
+import { applyPhysicsOperator, evaluatePhysics } from '../src/lib/blender/physics';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import {
   cameraFieldOfView,
@@ -1353,6 +1356,66 @@ check(
     ),
 );
 
+// Physics (slice 29): active body falls, bake records frames.
+applyPhysicsOperator(materialDoc, 'addActive', { objectId: 'mat-cube' });
+const smokePhysics = evaluatePhysics(materialDoc, 49);
+check(
+  'physics rigid body falls under gravity',
+  (smokePhysics.bodies[0]?.position[1] ?? 0) < (materialDoc.objects[0]?.transform.position[1] ?? 0),
+);
+if (materialDoc.physics) materialDoc.physics.frameEnd = 10;
+applyPhysicsOperator(materialDoc, 'bake');
+check('physics bake cache', materialDoc.physics?.cache?.frames.length === 10);
+
+// Armature (slice 30): add, extrude, pose evaluation, skinning.
+applyArmatureOperator(materialDoc, 'addArmature', { objectId: 'mat-cube' });
+const smokeArmature = materialDoc.armatures?.[0];
+applyArmatureOperator(materialDoc, 'extrudeBone', {
+  armatureId: smokeArmature?.id,
+  boneId: smokeArmature?.bones[0]?.id,
+});
+check('armature extrude adds bone', (smokeArmature?.bones.length ?? 0) === 2);
+applyArmatureOperator(materialDoc, 'setPose', {
+  armatureId: smokeArmature?.id,
+  boneId: smokeArmature?.bones[0]?.id,
+  pose: { rotation: [0, 0, Math.PI / 2] },
+});
+const smokeEvaluation = smokeArmature ? evaluateArmature(smokeArmature) : null;
+check(
+  'armature FK pose swings child tail',
+  Math.abs(smokeEvaluation?.bones[1]?.tail[1] ?? 0) > 0.5,
+);
+applyArmatureOperator(materialDoc, 'skin', {
+  armatureId: smokeArmature?.id,
+  objectId: 'mat-cube',
+  mode: 'automatic',
+});
+check(
+  'armature skinning writes vertex groups',
+  (materialDoc.objects[0]?.mesh?.paint?.vertexGroups.length ?? 0) >= 1,
+);
+
+applyAnimationOperator(materialDoc, 'insertKeyframe', {
+  objectId: 'mat-cube',
+  frame: 1,
+  keyingSetId: 'location',
+});
+check(
+  'animation keyframe insert + evaluate',
+  evaluateAnimation(materialDoc, 1).values['objects.mat-cube.transform.position[1]'] !== undefined,
+);
+applyAnimationOperator(materialDoc, 'pushDownAction', {});
+check('animation NLA push-down', (materialDoc.animation?.nlaTracks[0]?.strips.length ?? 0) === 1);
+applyAnimationOperator(materialDoc, 'addDriver', {
+  dataPath: 'objects.mat-cube.transform.position',
+  arrayIndex: 1,
+  driver: { type: 'scripted', expression: 'frame * 2', variables: [] },
+});
+check(
+  'animation driver evaluates',
+  evaluateAnimation(materialDoc, 5).values['objects.mat-cube.transform.position[1]'] === 10,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1460,6 +1523,15 @@ for (const expected of [
   'dockflow_blender_particleSystems',
   'dockflow_blender_particleEvaluate',
   'dockflow_blender_particleOperator',
+  'dockflow_blender_physicsWorld',
+  'dockflow_blender_physicsEvaluate',
+  'dockflow_blender_physicsOperator',
+  'dockflow_blender_armatures',
+  'dockflow_blender_armatureEvaluate',
+  'dockflow_blender_armatureOperator',
+  'dockflow_blender_animation',
+  'dockflow_blender_animationEvaluate',
+  'dockflow_blender_animationOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

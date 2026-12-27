@@ -4970,3 +4970,51 @@ Older entries: `docs/maintenance-log-archive.md`.
   174 safe-remove, 37 orphan-merged, 13 merged-dirty. Unit tests
   6/6, autonomy-smoke checks added. Also split a fused whats-new
   tail entry (Vector Align / Sheet) found en route.
+- 2026-12-27: 3D parity slice 29 physics & simulation core
+  (`docs/plans/blender-physics.md`): pure engine `physics.ts`
+  (rigid-body world gravity/steps/iterations/split-impulse/time
+  scale, active/passive bodies, 8 collision shapes as bounding
+  proxies, friction/restitution/damping/groups/margin/sleep,
+  13 force-field types with falloff/flow/noise/seed + effector
+  weights, 8 constraint types iterative solver with limits/
+  spring/motor/breakable, presets, deterministic bake cache +
+  bake-to-keyframes), `blender.physicsWorld/physicsEvaluate/
+  physicsOperator` auto-MCP, Physics & Simulation sidebar
+  section. Unit tests 7/7; blender-smoke physics + MCP checks
+  added (full smoke blocked by pre-existing CAD
+  `componentMaterial` export breakage on base). Compound parity
+  boxes stay unchecked (715 open), §11 annotated.
+- 2026-12-27: 3D parity slice 30 rigging & armature core
+  (`docs/plans/blender-armature.md`, stacked on slice 29): pure
+  engine `armature.ts` (edit operators add/extrude/subdivide/
+  duplicate/delete/dissolve/separate, bone properties incl.
+  envelope/B-bone/inherit/connected/deform, collections
+  solo/hide/colour, pose + library blend + paste flipped +
+  apply-as-rest, auto-name L/R/flip/symmetrize, 12 bone
+  constraint types modelled, automatic/envelope/empty skinning
+  into vertex groups, weight tools normalize/clean/limit/
+  quantize/mirror/fix-deform, FK evaluation + linear-blend
+  deform + motion paths), `blender.armatures/armatureEvaluate/
+  armatureOperator` auto-MCP, Rigging & Armature sidebar
+  section. Unit tests 8/8; blender-smoke armature + MCP checks
+  added (full smoke blocked by pre-existing CAD
+  `componentMaterial` export breakage on base). Compound parity
+  boxes stay unchecked (715 open), §12 annotated.
+- 2026-12-27: 3D parity slice 31 animation core
+  (`docs/plans/blender-animation.md`, stacked on slice 30): pure
+  engine `animation.ts` (F-curve constant/linear/Bézier + easing
+  equations, extrapolation, generator/built-in/cycles/noise/
+  limits/stepped modifiers, keying sets + auto-key insert from
+  object transforms, dope-sheet key ops move/scale/snap/clean/
+  sample/decimate/duplicate, actions duplicate/stash/push-down,
+  NLA blend modes/influence/extrapolation/repeat/scale/reverse
+  + solo/mute/lock, drivers scripted (parsed expression, frame/pi
+  + whitelisted math) /averaged/sum/min/max with distance +
+  rotational-difference variables, markers + camera bind, shape
+  keys value/mute/pin/mirror, bake action, time remapping),
+  `blender.animation/animationEvaluate/animationOperator`
+  auto-MCP, Animation sidebar section (timeline scrub/play).
+  Unit tests 7/7; blender-smoke animation + MCP checks added
+  (full smoke blocked by pre-existing CAD `componentMaterial`
+  export breakage on base). Compound parity boxes stay
+  unchecked (715 open), §13 annotated.
