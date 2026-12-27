@@ -3,6 +3,18 @@ import { join } from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
+  assignProfile,
+  colorReadout,
+  convertColorMode,
+  convertToProfile,
+  exportPdf,
+  histogram,
+  proofPreview,
+  runAction,
+  saveForWeb,
+  separations,
+} from './image-color';
+import {
   addLayerMask,
   adjustLayer,
   adjustmentLayer,
@@ -934,6 +946,218 @@ export const imageRouter = t.router({
         return doc;
       }),
     ),
+  // --- Colour + print (slice 5) ---
+  convertMode: protectedProcedure
+    .input(
+      idInput.extend({
+        mode: z.enum([
+          'rgb',
+          'grayscale',
+          'cmyk',
+          'lab',
+          'indexed',
+          'duotone',
+          'bitmap',
+          'multichannel',
+        ]),
+        flatten: z.boolean().optional(),
+        colors: z.number().int().min(2).max(256).optional(),
+        dither: z.enum(['none', 'diffusion', 'pattern']).optional(),
+        method: z.enum(['threshold', 'diffusion', 'pattern', 'halftone']).optional(),
+        threshold: z.number().min(0).max(255).optional(),
+        inkLimit: z.number().min(100).max(400).optional(),
+        inks: z
+          .array(z.object({ color: rgbInput, gamma: z.number().min(0.1).max(5).optional() }))
+          .max(4)
+          .optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => convertColorMode(doc, input.mode, input)),
+    ),
+  setBitDepth: protectedProcedure
+    .input(idInput.extend({ bitDepth: z.union([z.literal(8), z.literal(16), z.literal(32)]) }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => ({ ...doc, bitDepth: input.bitDepth })),
+    ),
+  assignProfile: protectedProcedure
+    .input(idInput.extend({ profile: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']) }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => assignProfile(doc, input.profile)),
+    ),
+  convertProfile: protectedProcedure
+    .input(
+      idInput.extend({
+        profile: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']),
+        intent: z.enum(['perceptual', 'relative', 'saturation', 'absolute']).optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) =>
+        convertToProfile(doc, input.profile, input.intent),
+      ),
+    ),
+  setProof: protectedProcedure
+    .input(
+      idInput.extend({
+        proof: z
+          .object({
+            simulate: z.enum(['cmyk', 'srgb', 'adobe-rgb', 'prophoto', 'display-p3']),
+            intent: z.enum(['perceptual', 'relative', 'saturation', 'absolute']),
+            simulatePaper: z.boolean(),
+            simulateBlackInk: z.boolean(),
+            gamutWarning: z.boolean(),
+          })
+          .nullable(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => ({ ...doc, proof: input.proof })),
+    ),
+  proofPreview: protectedProcedure.input(idInput).mutation(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    return proofPreview(
+      doc,
+      doc.proof ?? {
+        simulate: 'cmyk',
+        intent: 'relative',
+        simulatePaper: false,
+        simulateBlackInk: false,
+        gamutWarning: false,
+      },
+    );
+  }),
+  histogram: protectedProcedure
+    .input(idInput)
+    .mutation(async ({ ctx, input }) => histogram(await load(ctx.session.user.id, input.id))),
+  colorReadout: protectedProcedure
+    .input(rgbInput)
+    .query(({ input }) => colorReadout(input.r, input.g, input.b)),
+  separations: protectedProcedure
+    .input(idInput.extend({ inkLimit: z.number().min(100).max(400).optional() }))
+    .mutation(async ({ ctx, input }) =>
+      separations(await load(ctx.session.user.id, input.id), input.inkLimit),
+    ),
+  saveForWeb: protectedProcedure
+    .input(
+      idInput.extend({
+        format: z.enum(['jpeg', 'png', 'gif', 'webp']),
+        quality: z.number().int().min(1).max(100).optional(),
+        width: z.number().int().min(1).max(16384).optional(),
+        colors: z.number().int().min(2).max(256).optional(),
+        matte: rgbInput.optional(),
+        convertToSrgb: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const out = await saveForWeb(doc, input);
+      const ext = input.format === 'jpeg' ? 'jpg' : input.format;
+      return {
+        name: `${doc.name.replace(/\.[^.]+$/, '')}.${ext}`,
+        dataBase64: out.buffer.toString('base64'),
+        bytes: out.bytes,
+        width: out.width,
+        height: out.height,
+      };
+    }),
+  exportPdf: protectedProcedure
+    .input(
+      idInput.extend({
+        marks: z.boolean().optional(),
+        outputIntent: z.string().max(120).optional(),
+        quality: z.number().int().min(1).max(100).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      return {
+        name: `${doc.name.replace(/\.[^.]+$/, '')}.pdf`,
+        dataBase64: (await exportPdf(doc, input)).toString('base64'),
+      };
+    }),
+  runAction: protectedProcedure
+    .input(
+      idInput.extend({
+        steps: z
+          .array(
+            z.discriminatedUnion('kind', [
+              z.object({
+                kind: z.literal('adjust'),
+                brightness: z.number().min(-1).max(1).optional(),
+                contrast: z.number().min(-1).max(1).optional(),
+                saturation: z.number().min(-1).max(1).optional(),
+                hue: z.number().min(-180).max(180).optional(),
+                invert: z.boolean().optional(),
+                grayscale: z.boolean().optional(),
+              }),
+              z.object({
+                kind: z.literal('filter'),
+                filter: filterIdInput,
+                params: filterParamsInput.optional(),
+              }),
+              z.object({
+                kind: z.literal('resize'),
+                width: z.number().int().min(1).max(16384),
+                height: z.number().int().min(1).max(16384),
+              }),
+              z.object({
+                kind: z.literal('convertMode'),
+                mode: z.enum([
+                  'rgb',
+                  'grayscale',
+                  'cmyk',
+                  'lab',
+                  'indexed',
+                  'duotone',
+                  'bitmap',
+                  'multichannel',
+                ]),
+                colors: z.number().int().min(2).max(256).optional(),
+              }),
+              z.object({
+                kind: z.literal('convertProfile'),
+                profile: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']),
+                intent: z.enum(['perceptual', 'relative', 'saturation', 'absolute']).optional(),
+              }),
+              z.object({ kind: z.literal('flatten') }),
+            ]),
+          )
+          .min(1)
+          .max(100),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => runAction(doc, input.steps as never)),
+    ),
+  batchExport: protectedProcedure
+    .input(
+      z.object({
+        ids: z.array(z.string()).min(1).max(50),
+        format: z.enum(['jpeg', 'png', 'gif', 'webp']),
+        quality: z.number().int().min(1).max(100).optional(),
+        width: z.number().int().min(1).max(16384).optional(),
+        nameTemplate: z.string().max(200).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const files = [];
+      for (const [index, id] of input.ids.entries()) {
+        const doc = await load(ctx.session.user.id, id);
+        const out = await saveForWeb(doc, input);
+        const ext = input.format === 'jpeg' ? 'jpg' : input.format;
+        const base = doc.name.replace(/\.[^.]+$/, '');
+        const name = (input.nameTemplate ?? '{name}')
+          .replaceAll('{name}', base)
+          .replaceAll('{serial}', String(index + 1).padStart(3, '0'));
+        files.push({
+          name: `${name}.${ext}`,
+          dataBase64: out.buffer.toString('base64'),
+          bytes: out.bytes,
+        });
+      }
+      return { files };
+    }),
   historyState: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
     const history = await loadHistory(ctx.session.user.id, input.id);
     return { undoDepth: history.undo.length, redoDepth: history.redo.length };

@@ -1,5 +1,22 @@
 import sharp from 'sharp';
 import {
+  assignProfile,
+  cmykToRgb,
+  colorReadout,
+  convertColorMode,
+  convertPixelProfile,
+  convertToProfile,
+  exportPdf,
+  histogram,
+  labToRgb,
+  proofPreview,
+  rgbToCmyk,
+  rgbToLab,
+  runAction,
+  saveForWeb,
+  separations,
+} from '../src/server/image-color';
+import {
   addLayerMask,
   adjustLayer,
   adjustmentLayer,
@@ -363,4 +380,98 @@ const liquified = await applyRetouchStroke(d6.layers[1]!, {
   strength: 1,
 });
 assert(liquified.pngBase64 !== d6.layers[1]!.pngBase64, 'liquify warp changes pixels');
+// Slice 5: colour + print.
+const readout = colorReadout(255, 0, 0);
+assert(readout.hex === '#ff0000' && readout.cmyk.m === 100 && readout.cmyk.k === 0, 'readout red');
+const labRound = labToRgb(...rgbToLab(30, 120, 200));
+assert(
+  Math.abs(labRound[0] - 30) <= 2 &&
+    Math.abs(labRound[1] - 120) <= 2 &&
+    Math.abs(labRound[2] - 200) <= 2,
+  `lab roundtrip ${labRound}`,
+);
+const cmykRound = cmykToRgb(...rgbToCmyk(30, 120, 200));
+assert(Math.abs(cmykRound[2] - 200) <= 2, `cmyk roundtrip ${cmykRound}`);
+const inkLimited = rgbToCmyk(0, 0, 0, 0.5, 1.2);
+assert(inkLimited.reduce((s, v) => s + v, 0) <= 1.2001, 'ink limit caps total');
+const d7 = await createDocument('Slice5', 40, 30, {
+  background: 'color',
+  backgroundColor: { r: 200, g: 40, b: 90 },
+});
+const gray = await convertColorMode(d7, 'grayscale');
+assert(gray.colorMode === 'grayscale' && gray.layers.length === 1, 'grayscale flattens');
+const grayPx = await sampleColor(gray, 5, 5, 1);
+assert(grayPx.r === grayPx.g && grayPx.g === grayPx.b, `grayscale pixel ${grayPx.hex}`);
+const indexed = await convertColorMode(d7, 'indexed', { colors: 8, dither: 'diffusion' });
+assert(indexed.indexedPalette && indexed.indexedPalette.length <= 8, 'indexed palette');
+const bitmap = await convertColorMode(d7, 'bitmap', { method: 'halftone' });
+const bmpPx = await sampleColor(bitmap, 5, 5, 1);
+assert([0, 255].includes(bmpPx.r), `bitmap is 1-bit ${bmpPx.hex}`);
+const duotone = await convertColorMode(d7, 'duotone', {
+  inks: [{ color: { r: 0, g: 0, b: 0 } }, { color: { r: 0, g: 80, b: 160 }, gamma: 1.5 }],
+});
+assert(duotone.duotoneInks?.length === 2, 'duotone inks stored');
+const cmykDoc = await convertColorMode(d7, 'cmyk', { flatten: false });
+assert(cmykDoc.colorMode === 'cmyk' && cmykDoc.layers.length === 2, 'cmyk keeps layers');
+// Working-space conversion: sRGB red -> Adobe RGB is a different encoding,
+// converting back restores it; assign changes no pixels.
+const adobeRed = convertPixelProfile(255, 0, 0, 'srgb', 'adobe-rgb');
+assert(adobeRed[0] < 255 && adobeRed[0] > 180, `adobe encoding of srgb red ${adobeRed}`);
+const backRed = convertPixelProfile(...adobeRed, 'adobe-rgb', 'srgb');
+assert(backRed[0] > 245 && backRed[1] < 12, `profile roundtrip ${backRed}`);
+const assigned = assignProfile(d7, 'display-p3');
+assert(
+  assigned.profile === 'display-p3' && assigned.layers[0]!.pngBase64 === d7.layers[0]!.pngBase64,
+  'assign no pixel change',
+);
+const converted = await convertToProfile(d7, 'adobe-rgb');
+assert(
+  converted.profile === 'adobe-rgb' && converted.layers[0]!.pngBase64 !== d7.layers[0]!.pngBase64,
+  'convert changes encoding',
+);
+const proof = await proofPreview(d7, {
+  simulate: 'cmyk',
+  intent: 'relative',
+  simulatePaper: true,
+  simulateBlackInk: true,
+  gamutWarning: true,
+});
+assert(proof.pngBase64.length > 0 && proof.maxInkPct > 0, 'proof preview + ink stats');
+const hist = await histogram(d7);
+assert(hist.pixels === 1200 && hist.bins.r[200] === 1200, `histogram ${hist.pixels}`);
+const seps = await separations(d7, 200);
+assert(seps.plates.length === 4 && seps.plates[3]!.coveragePct > 0, 'separations plates');
+const web = await saveForWeb(d7, { format: 'jpeg', quality: 70, width: 20 });
+assert(web.width === 20 && web.bytes > 0 && web.buffer[0] === 0xff, 'save for web jpeg');
+const webPng = await saveForWeb(d7, { format: 'png', colors: 16 });
+assert(webPng.buffer.subarray(1, 4).toString() === 'PNG', 'save for web indexed png');
+const pdf = await exportPdf(d7, { marks: true, outputIntent: 'FOGRA39' });
+assert(pdf.subarray(0, 4).toString() === '%PDF', 'print pdf');
+const acted = await runAction(d7, [
+  { kind: 'adjust', invert: true },
+  { kind: 'resize', width: 20, height: 15 },
+  { kind: 'flatten' },
+]);
+assert(acted.width === 20 && acted.layers.length === 1, 'action steps run');
+const actedPx = await sampleColor(acted, 5, 5, 1);
+assert(actedPx.r < 80 && actedPx.g > 180, `action invert applied ${actedPx.hex}`);
+// MCP projection: slice-5 procedures become dockflow_image_* tools.
+const { appRouter } = await import('../src/server/trpc');
+const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
+const imageTools = buildToolRegistry(appRouter).filter((tool) =>
+  tool.name.startsWith('dockflow_image_'),
+);
+for (const name of [
+  'dockflow_image_convertMode',
+  'dockflow_image_convertProfile',
+  'dockflow_image_proofPreview',
+  'dockflow_image_saveForWeb',
+  'dockflow_image_exportPdf',
+  'dockflow_image_runAction',
+  'dockflow_image_batchExport',
+])
+  assert(
+    imageTools.some((tool) => tool.name === name),
+    `MCP tool ${name} projected`,
+  );
 console.log('image-smoke: all ok');

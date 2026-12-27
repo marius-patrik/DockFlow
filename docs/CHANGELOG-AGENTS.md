@@ -888,3 +888,28 @@ Older entries: `docs/maintenance-log-archive.md`.
   7/7, kicad-smoke all ok, parity 46 checked / 485 open. Based on
   slice 6 branch (unmerged); merge slice 6 then slice 7, API restart
   after merge.
+- 2026-12-27: Image slice 5 (colour + print, plan
+  `docs/plans/photoshop-editor.md` §8): `src/server/image-color.ts` —
+  colour modes (RGB/grayscale/CMYK/Lab/indexed median-cut palette +
+  diffusion/pattern dither/duotone inks+curves/bitmap
+  threshold/diffusion/pattern/halftone/multichannel; forced flatten for
+  bitmap/indexed/duotone/grayscale), bit-depth field, working-space
+  assign vs convert (sRGB/Adobe RGB/ProPhoto/Display P3 primaries +
+  Bradford XYZ matrices, 4 rendering intents), CMYK soft proof +
+  gamut warning + paper/black-ink simulation + ink stats, histogram
+  (channels/luminance/mean/median/σ/clipping), CMYK separations +
+  coverage/ink-limit, Save for Web (jpeg/png-indexed/gif/webp, resize,
+  matte, convert-to-sRGB, size readout), print PDF (resolution-sized
+  page, crop + registration marks, output-intent metadata), recorded
+  actions (adjust/filter/resize/convert/flatten steps) + batch export
+  with name template/serial. Router `image.convertMode/setBitDepth/
+  assignProfile/convertProfile/setProof/proofPreview/histogram/
+  colorReadout/separations/saveForWeb/exportPdf/runAction/batchExport`
+  (auto-MCP), panel Colour & Print section. No new dependencies
+  (sharp + pdf-lib). Honest scope: backing store stays RGBA8 (CMYK/Lab
+  stored as RGB preview round-trip), built-in RGB spaces only (no
+  binary .icc engine, no PDF/X validation claim). Based on unmerged
+  slice-4 branch. Verified `scripts/image-smoke.ts` (Lab/CMYK
+  round-trips, ink limit, mode conversions, profile round-trip,
+  assign-no-pixel-change, proof/histogram/separations, web export,
+  PDF signature, action steps, MCP projection).
