@@ -1104,3 +1104,15 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   theme-managed), `--dock-*` material vars registered in theme
   editor, right-click Dock submenu, macOS profile pins behaviour +
   material as data. No profile special cases.
+- 2026-12-27 SSH-first hosts slice 1 (Patrik: configure everything,
+  switch host via select): contract `docs/plans/ssh-hosts.md`.
+  Registry `ssh_hosts` + `user_active_host` (null = Local default),
+  transport = system OpenSSH (`src/server/hosts/`: parse-ssh-config,
+  ssh-args, run-on-host, active-host, port-forwards; BatchMode, argv
+  only, imported hosts connect via alias so ProxyCommand/agent apply).
+  `hosts.*` tRPC host-gated (list/create/update/delete/import/test/
+  setActive/exec/listDir/readFile/writeFile/forwards) auto-MCP.
+  Terminal WS routes to `ssh -tt` on remote selected host.
+  `host-switcher` shell element (status bar first, layout v7
+  migration) + manage dialog. Next slices route Explorer/git/repos/
+  watch/DB/document/music/video/ACP through run-on-host.

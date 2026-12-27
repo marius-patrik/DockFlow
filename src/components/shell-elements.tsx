@@ -39,6 +39,7 @@ import { AccountMenu } from '@/components/AuthControls';
 import { ClipboardButton } from '@/components/ClipboardManager';
 import { getFileTreeActions } from '@/components/FileTree';
 import { GlobalToolbar } from '@/components/GlobalToolbar';
+import { HostSwitcher } from '@/components/HostSwitcher';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
 import { ActivityBarOmnibar, ShellOmnibar } from '@/components/Omnibar';
@@ -47,8 +48,8 @@ import { PANEL_ICONS } from '@/components/panel-icons';
 import { RepoSelector } from '@/components/RepoSelector';
 import { ShellSettingsButton } from '@/components/SettingsButton';
 import { SetupStatusElement } from '@/components/SetupStatusElement';
-import { SyncStatusElement } from '@/components/SyncStatusElement';
 import { SidebarSection } from '@/components/SidebarSection';
+import { SyncStatusElement } from '@/components/SyncStatusElement';
 import { Tip } from '@/components/Tip';
 import { ToolbarMenubarItems } from '@/components/toolbar-items';
 import { Badge } from '@/components/ui/badge';
@@ -1034,6 +1035,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'secondary-sidebar-toggle': SecondarySidebarToggleElement,
   'window-controls': () => <WindowControlsElement />,
   menubar: () => <MenubarElement />,
+  'host-switcher': () => <HostSwitcher />,
   'repo-selector': ({ region }) => <RepoSelector region={region} />,
   'location-switcher': () => <LocationSwitcher />,
   omnibar: ({ region }) => <ShellOmnibar region={region} />,

@@ -1,0 +1,210 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Monitor, Server } from 'lucide-react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Tip } from '@/components/Tip';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select';
+import { toast } from '@/components/ui/toast';
+import { useSession } from '@/lib/auth-client';
+import type { HostInfo } from '@/lib/host-types';
+import { useTRPC } from '@/lib/trpc';
+
+/**
+ * Host switcher (shell element `host-switcher`, status bar by default):
+ * one select for the SSH host every host-bound feature follows
+ * (docs/plans/ssh-hosts.md). Local is the built-in default. Manage…
+ * configures hosts: add/edit/delete/test, import ~/.ssh/config.
+ */
+export function HostSwitcher() {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const { data: session } = useSession();
+  const [manageOpen, setManageOpen] = useState(false);
+  const list = useQuery({ ...trpc.hosts.list.queryOptions(), enabled: Boolean(session) });
+  const invalidate = () => queryClient.invalidateQueries(trpc.hosts.pathFilter());
+  const setActive = useMutation(
+    trpc.hosts.setActive.mutationOptions({
+      onSuccess: (_data, variables) => {
+        invalidate();
+        // Host-bound surfaces refetch against the new host.
+        queryClient.invalidateQueries();
+        const host = list.data?.hosts.find((entry) => entry.id === variables.hostId);
+        toast.add({ title: t('hosts.switched', { name: host?.name ?? 'Local' }) });
+      },
+      onError: (error) => toast.add({ title: error.message }),
+    }),
+  );
+  if (!session || !list.data) return null;
+  const active = list.data.hosts.find((host) => host.id === list.data.activeId);
+  return (
+    <span className="flex items-center gap-1">
+      <Tip content={t('hosts.switch')}>
+        <Select
+          value={String(list.data.activeId)}
+          onValueChange={(value) =>
+            setActive.mutate({ hostId: value === 'local' ? 'local' : Number(value) })
+          }
+        >
+          <SelectTrigger className="h-(--chrome-element-height) gap-1 border-none bg-transparent px-1.5 shadow-none">
+            {active?.kind === 'ssh' ? (
+              <Server className="size-3.5" />
+            ) : (
+              <Monitor className="size-3.5" />
+            )}
+            <span>{active?.name ?? 'Local'}</span>
+          </SelectTrigger>
+          <SelectContent>
+            {list.data.hosts.map((host) => (
+              <SelectItem key={String(host.id)} value={String(host.id)}>
+                {host.name}
+                {host.hostname
+                  ? ` · ${host.username ? `${host.username}@` : ''}${host.hostname}`
+                  : ''}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </Tip>
+      <Tip content={t('hosts.manage')}>
+        <Button variant="ghost" size="sm" className="px-1" onClick={() => setManageOpen(true)}>
+          {t('hosts.manageShort')}
+        </Button>
+      </Tip>
+      <ManageHostsDialog open={manageOpen} onOpenChange={setManageOpen} hosts={list.data.hosts} />
+    </span>
+  );
+}
+
+function ManageHostsDialog({
+  open,
+  onOpenChange,
+  hosts,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  hosts: HostInfo[];
+}) {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [form, setForm] = useState({
+    name: '',
+    hostname: '',
+    username: '',
+    port: '22',
+    defaultPath: '',
+  });
+  const invalidate = () => queryClient.invalidateQueries(trpc.hosts.pathFilter());
+  const create = useMutation(
+    trpc.hosts.create.mutationOptions({
+      onSuccess: () => {
+        invalidate();
+        setForm({ name: '', hostname: '', username: '', port: '22', defaultPath: '' });
+      },
+      onError: (error) => toast.add({ title: error.message }),
+    }),
+  );
+  const remove = useMutation(trpc.hosts.delete.mutationOptions({ onSuccess: invalidate }));
+  const test = useMutation(
+    trpc.hosts.test.mutationOptions({
+      onSuccess: (result) =>
+        result.ok
+          ? toast.add({ title: `${result.latencyMs} ms · ${result.output.split('\n')[0]}` })
+          : toast.add({ title: result.error ?? 'Connection failed' }),
+      onError: (error) => toast.add({ title: error.message }),
+    }),
+  );
+  const importConfig = useMutation(
+    trpc.hosts.importSshConfig.mutationOptions({
+      onSuccess: (result) => {
+        invalidate();
+        toast.add({ title: t('hosts.imported', { count: result.imported }) });
+      },
+      onError: (error) => toast.add({ title: error.message }),
+    }),
+  );
+  const field = (key: keyof typeof form, label: string, placeholder: string) => (
+    <label htmlFor={`host-${key}`} className="grid gap-1 text-xs">
+      {label}
+      <Input
+        id={`host-${key}`}
+        value={form[key]}
+        placeholder={placeholder}
+        onChange={(event) => setForm({ ...form, [key]: event.target.value })}
+      />
+    </label>
+  );
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t('hosts.manage')}</DialogTitle>
+        </DialogHeader>
+        <div className="grid gap-2">
+          {hosts
+            .filter((host) => host.kind === 'ssh')
+            .map((host) => (
+              <div key={String(host.id)} className="flex items-center gap-2 text-sm">
+                <Server className="size-4" />
+                <span className="flex-1 truncate">
+                  {host.name} · {host.username ? `${host.username}@` : ''}
+                  {host.hostname}
+                  {host.port !== 22 ? `:${host.port}` : ''}
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => test.mutate({ hostId: host.id as number })}
+                >
+                  {t('hosts.test')}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => remove.mutate({ id: host.id as number })}
+                >
+                  {t('hosts.delete')}
+                </Button>
+              </div>
+            ))}
+          <div className="grid grid-cols-2 gap-2">
+            {field('name', t('hosts.name'), 'mac')}
+            {field('hostname', t('hosts.hostname'), 'mac.tailnet.ts.net')}
+            {field('username', t('hosts.username'), 'patrik')}
+            {field('port', t('hosts.port'), '22')}
+            {field('defaultPath', t('hosts.defaultPath'), '~/projects')}
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => importConfig.mutate()}>
+            {t('hosts.importConfig')}
+          </Button>
+          <Button
+            disabled={!form.name || !form.hostname || create.isPending}
+            onClick={() =>
+              create.mutate({
+                name: form.name,
+                hostname: form.hostname,
+                username: form.username || null,
+                port: Number(form.port) || 22,
+                defaultPath: form.defaultPath || null,
+              })
+            }
+          >
+            {t('hosts.add')}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

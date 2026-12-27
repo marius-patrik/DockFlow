@@ -4,6 +4,22 @@ import { initReactI18next } from 'react-i18next';
 const resources = {
   en: {
     translation: {
+      hosts: {
+        switch: 'Switch host — every host-bound feature follows',
+        manage: 'Manage SSH hosts',
+        manageShort: 'Hosts',
+        switched: 'Host: {{name}}',
+        imported: 'Imported {{count}} hosts from ~/.ssh/config',
+        test: 'Test',
+        delete: 'Delete',
+        name: 'Name',
+        hostname: 'Hostname',
+        username: 'User',
+        port: 'Port',
+        defaultPath: 'Default path',
+        importConfig: 'Import ~/.ssh/config',
+        add: 'Add host',
+      },
       title: 'Dockflow',
       subtitle: 'Rsbuild · React · Tauri · Bun',
       flow: 'Diagram',
@@ -524,6 +540,22 @@ const resources = {
   },
   cs: {
     translation: {
+      hosts: {
+        switch: 'Přepnout host — všechny funkce vázané na host následují',
+        manage: 'Spravovat SSH hosty',
+        manageShort: 'Hosty',
+        switched: 'Host: {{name}}',
+        imported: 'Importováno {{count}} hostů z ~/.ssh/config',
+        test: 'Test',
+        delete: 'Smazat',
+        name: 'Název',
+        hostname: 'Hostname',
+        username: 'Uživatel',
+        port: 'Port',
+        defaultPath: 'Výchozí cesta',
+        importConfig: 'Importovat ~/.ssh/config',
+        add: 'Přidat host',
+      },
       title: 'Dockflow',
       subtitle: 'Rsbuild · React · Tauri · Bun',
       flow: 'Diagram',
@@ -1046,6 +1078,22 @@ const resources = {
   },
   sk: {
     translation: {
+      hosts: {
+        switch: 'Prepnúť host — všetky funkcie viazané na host nasledujú',
+        manage: 'Spravovať SSH hosty',
+        manageShort: 'Hosty',
+        switched: 'Host: {{name}}',
+        imported: 'Importovaných {{count}} hostov z ~/.ssh/config',
+        test: 'Test',
+        delete: 'Zmazať',
+        name: 'Názov',
+        hostname: 'Hostname',
+        username: 'Používateľ',
+        port: 'Port',
+        defaultPath: 'Predvolená cesta',
+        importConfig: 'Importovať ~/.ssh/config',
+        add: 'Pridať host',
+      },
       title: 'Dockflow',
       subtitle: 'Rsbuild · React · Tauri · Bun',
       flow: 'Diagram',

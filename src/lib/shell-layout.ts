@@ -41,8 +41,8 @@ export interface ShellElementInstance {
 }
 
 export interface ShellLayoutConfig {
-  /** 6 = sync-status migration applied (see parseShellLayout). */
-  version: 6;
+  /** 7 = host-switcher migration applied (see parseShellLayout). */
+  version: 7;
   regions: Record<ShellRegionId, ShellElementInstance[]>;
   /**
    * Regions whose chrome bar is not rendered at all (elements stay
@@ -102,6 +102,13 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     label: 'Menu bar',
     description: 'File / Edit / View / panel / Window / Help menus.',
     allowedRegions: BARS,
+  },
+  {
+    id: 'host-switcher',
+    label: 'Host switcher',
+    description:
+      'Select the SSH host every host-bound feature follows (Local is the built-in default). Manage hosts from its dialog.',
+    allowedRegions: ALL,
   },
   {
     id: 'repo-selector',
@@ -310,7 +317,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
     });
   };
   return {
-    version: 6,
+    version: 7,
     regions: {
       titlebar: [
         inst('sidebar-toggle', 'titlebar'),
@@ -330,6 +337,7 @@ export function defaultShellLayout(seed: ShellLayoutSeed = {}): ShellLayoutConfi
           : []),
       ],
       statusbar: [
+        inst('host-switcher', 'statusbar'),
         inst('repo-selector', 'statusbar'),
         inst('location-switcher', 'statusbar'),
         omnibar === 'statusbar'
@@ -464,8 +472,7 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   // save, so removing the button afterwards sticks.
   if (
     !statusbarHidden &&
-    raw.version !== 2 &&
-    raw.version !== 3 &&
+    !(typeof raw.version === 'number' && raw.version >= 2) &&
     !placed.has('secondary-sidebar-toggle')
   ) {
     regions.statusbar.push(
@@ -478,12 +485,7 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   // every tab and lives in the titlebar by default. Layouts saved
   // before it was placed by default get it appended to the titlebar
   // once; removing/moving it afterwards sticks.
-  if (
-    raw.version !== 3 &&
-    raw.version !== 4 &&
-    raw.version !== 5 &&
-    !placed.has('toolbar-actions')
-  ) {
+  if (!(typeof raw.version === 'number' && raw.version >= 3) && !placed.has('toolbar-actions')) {
     regions.titlebar.push(
       createShellInstance('toolbar-actions', 'titlebar', {
         instanceId: 'toolbar-actions@titlebar',
@@ -496,9 +498,7 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   // sticks.
   if (
     !statusbarHidden &&
-    raw.version !== 4 &&
-    raw.version !== 5 &&
-    raw.version !== 6 &&
+    !(typeof raw.version === 'number' && raw.version >= 4) &&
     !placed.has('repo-selector')
   ) {
     regions.statusbar.unshift(
@@ -520,7 +520,19 @@ export function parseShellLayout(raw: unknown): ShellLayoutConfig | null {
   };
   appendOnce('setup-status', 5);
   appendOnce('sync-status', 6);
-  return { version: 6, regions, ...(hiddenRegions.length ? { hiddenRegions } : {}) };
+  // Migration (v6 -> v7): host switcher first in the status bar.
+  if (
+    !statusbarHidden &&
+    !(typeof raw.version === 'number' && raw.version >= 7) &&
+    !placed.has('host-switcher')
+  ) {
+    regions.statusbar.unshift(
+      createShellInstance('host-switcher', 'statusbar', {
+        instanceId: 'host-switcher@statusbar',
+      }),
+    );
+  }
+  return { version: 7, regions, ...(hiddenRegions.length ? { hiddenRegions } : {}) };
 }
 
 export function isShellElementPlaced(config: ShellLayoutConfig, elementId: string): boolean {
