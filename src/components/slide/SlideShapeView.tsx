@@ -1,6 +1,16 @@
 import type { CSSProperties } from 'react';
 import { characterCss } from '@/lib/slide-font';
 import type { SlideShape } from '@/lib/slide-model';
+import {
+  autoFitHeightIn,
+  autoFitScale,
+  expandTabStops,
+  lineSpacingCss,
+  paragraphCss,
+  paragraphLines,
+  shiftListLevels,
+  textAlignCss,
+} from '@/lib/slide-paragraph';
 
 const CLIP_PATHS: Record<string, string> = {
   triangle: 'polygon(50% 0%, 100% 100%, 0% 100%)',
@@ -158,7 +168,68 @@ export interface SlideShapeViewProps {
   onPointerDown?: (e: React.PointerEvent, shape: SlideShape, mode: 'move' | 'resize') => void;
   onDoubleClick?: (shape: SlideShape) => void;
   onTextChange?: (shape: SlideShape, text: string) => void;
+  onShapePatch?: (shape: SlideShape, patch: Partial<SlideShape>) => void;
   onEditEnd?: () => void;
+}
+
+/** Paragraph-formatted text: per-line list markers/levels, spacing,
+ * indents, tab stops (slice 7, §2.4). */
+function ParagraphText({ shape, fontScale }: { shape: SlideShape; fontScale: number }) {
+  const scale = autoFitScale(shape);
+  const charWidthIn = (shape.fontSize * scale * 0.52) / 72;
+  const lines = paragraphLines(shape);
+  return (
+    <div style={paragraphCss(shape) as CSSProperties}>
+      {lines.map((line) => {
+        const indentIn =
+          shape.indentLeftIn + line.level * (shape.listType === 'none' ? 0.25 : shape.bulletIndentIn);
+        const marker = line.marker;
+        return (
+          <div
+            key={line.index}
+            style={{
+              ...(characterCss(shape) as CSSProperties),
+              ...textAlignCss(shape),
+              fontSize: shape.fontSize * fontScale * scale,
+              lineHeight: lineSpacingCss(shape, fontScale * scale),
+              marginLeft: `${indentIn}in`,
+              marginRight: `${shape.indentRightIn}in`,
+              textIndent: line.index === 0 ? `${shape.indentFirstLineIn}in` : undefined,
+              paddingTop: line.index > 0 ? shape.spaceBeforePt * fontScale : undefined,
+              paddingBottom:
+                line.index < lines.length - 1 ? shape.spaceAfterPt * fontScale : undefined,
+              minHeight: '1em',
+            }}
+          >
+            {marker &&
+              (shape.listType === 'bullet' && shape.bulletImageDataUrl ? (
+                <img
+                  src={shape.bulletImageDataUrl}
+                  alt=""
+                  style={{
+                    display: 'inline-block',
+                    height: `${shape.bulletSizePct / 100}em`,
+                    marginRight: '0.35em',
+                    verticalAlign: 'baseline',
+                  }}
+                />
+              ) : (
+                <span
+                  style={{
+                    color: shape.bulletColor || undefined,
+                    fontSize: `${shape.bulletSizePct}%`,
+                    marginRight: '0.35em',
+                  }}
+                >
+                  {marker}
+                </span>
+              ))}
+            {expandTabStops(line.text, shape.tabStops, charWidthIn) || ' '}
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export function SlideShapeView(props: SlideShapeViewProps) {
@@ -168,8 +239,8 @@ export function SlideShapeView(props: SlideShapeViewProps) {
   const textStyle: CSSProperties = {
     ...(characterCss(shape) as CSSProperties),
     fontSize: shape.fontSize * fontScale,
-    textAlign: shape.align,
-    lineHeight: shape.lineHeight,
+    ...(textAlignCss(shape) as CSSProperties),
+    lineHeight: lineSpacingCss(shape, fontScale),
   };
   const justify =
     shape.valign === 'middle' ? 'center' : shape.valign === 'bottom' ? 'flex-end' : 'flex-start';
@@ -195,13 +266,25 @@ export function SlideShapeView(props: SlideShapeViewProps) {
           onChange={(e) => props.onTextChange?.(shape, e.target.value)}
           onBlur={props.onEditEnd}
           onPointerDown={(e) => e.stopPropagation()}
+          onKeyDown={(e) => {
+            // Tab / Shift+Tab promote/demote the caret line in a list
+            // (placeholders and text boxes alike); plain Tab inserts a
+            // tab stop character when there is no list.
+            if (e.key !== 'Tab' || shape.listType === 'none') return;
+            e.preventDefault();
+            const caret = e.currentTarget.selectionStart ?? 0;
+            const lineIndex = shape.text.slice(0, caret).split('\n').length - 1;
+            props.onShapePatch?.(shape, {
+              listLevels: shiftListLevels(shape, [lineIndex], e.shiftKey ? -1 : 1),
+            });
+          }}
         />
       ) : shape.text && shape.kind !== 'table' && shape.kind !== 'chart' ? (
         <div
           className="flex h-full w-full flex-col overflow-hidden whitespace-pre-wrap"
           style={{ justifyContent: justify }}
         >
-          <div style={textStyle}>{shape.text}</div>
+          <ParagraphText shape={shape} fontScale={fontScale} />
         </div>
       ) : null}
       {selected && interactive && !shape.locked && (
@@ -216,7 +299,7 @@ export function SlideShapeView(props: SlideShapeViewProps) {
     left: pct(shape.x, props.deckWidthIn),
     top: pct(shape.y, props.deckHeightIn),
     width: pct(shape.w, props.deckWidthIn),
-    height: pct(shape.h, props.deckHeightIn),
+    height: pct(autoFitHeightIn(shape), props.deckHeightIn),
     transform: `rotate(${shape.rotation}deg) scale(${shape.flipH ? -1 : 1}, ${shape.flipV ? -1 : 1})`,
     background:
       shape.kind === 'image' ||

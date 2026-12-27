@@ -56,6 +56,7 @@ import {
 } from '@/lib/slide-clipboard';
 import { shouldOfferRecovery } from '@/lib/slide-file';
 import { stepFontSize } from '@/lib/slide-font';
+import { shiftListLevels } from '@/lib/slide-paragraph';
 import {
   applyLayoutToSlide,
   applyThemeToDeck,
@@ -461,6 +462,29 @@ export function SlidePanel() {
         e.preventDefault();
         mutateShape(selected.id, {
           fontSize: stepFontSize(selected.fontSize, e.key === ']' ? 1 : -1),
+        });
+      } else if (
+        selected &&
+        (e.metaKey || e.ctrlKey) &&
+        ['l', 'e', 'r', 'j'].includes(e.key.toLowerCase())
+      ) {
+        // Paragraph alignment Ctrl+L/E/R/J (slice 7, §2.4).
+        e.preventDefault();
+        const align = { l: 'left', e: 'center', r: 'right', j: 'justify' }[
+          e.key.toLowerCase()
+        ] as SlideShape['align'];
+        mutateShape(selected.id, { align });
+      } else if (
+        selected &&
+        e.altKey &&
+        e.shiftKey &&
+        (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
+      ) {
+        // Multilevel list promote/demote (slice 7, §2.4).
+        e.preventDefault();
+        const all = selected.text.split('\n').map((_, i) => i);
+        mutateShape(selected.id, {
+          listLevels: shiftListLevels(selected, all, e.key === 'ArrowRight' ? 1 : -1),
         });
       } else if (selected && (e.key === 'Delete' || e.key === 'Backspace')) {
         mutateSlide((s) => ({ ...s, shapes: s.shapes.filter((sh) => sh.id !== selected.id) }));
@@ -1162,6 +1186,7 @@ export function SlidePanel() {
               onPointerDown={onPointerDown}
               onDoubleClick={(s) => setEditingId(s.id)}
               onTextChange={(s, text) => mutateShape(s.id, { text })}
+              onShapePatch={(s, patch) => mutateShape(s.id, patch)}
               onEditEnd={() => setEditingId(null)}
             />
           );

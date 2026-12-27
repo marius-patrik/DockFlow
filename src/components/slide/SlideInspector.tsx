@@ -4,6 +4,7 @@ import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SlideFileSection } from '@/components/slide/SlideFileSection';
 import { SlideFontSection } from '@/components/slide/SlideFontSection';
+import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
 import { SLIDE_LAYOUTS, SLIDE_SIZES, SLIDE_THEMES } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
 import { type AlignMode, type ArrangeMode, countSlideTextMatches } from '@/lib/slide-operations';
@@ -419,19 +420,8 @@ export function SlideInspector(props: SlideInspectorProps) {
             />
           </div>
           <SlideFontSection deck={deck} selected={selected} onShape={shape} />
-          <div className="grid grid-cols-3 gap-2">
-            <Field label="Align">
-              <select
-                className={inputClass}
-                value={selected.align}
-                onChange={(e) => shape({ align: e.target.value as SlideShape['align'] })}
-              >
-                <option value="left">Left</option>
-                <option value="center">Centre</option>
-                <option value="right">Right</option>
-                <option value="justify">Justify</option>
-              </select>
-            </Field>
+          <SlideParagraphSection selected={selected} onShape={shape} />
+          <div className="grid grid-cols-2 gap-2">
             <Field label="Vertical">
               <select
                 className={inputClass}
