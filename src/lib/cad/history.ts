@@ -89,6 +89,8 @@ export function applyActiveConfiguration(document: CadDesign): {
           ? { ...instance, definitionId: configuration.componentChoices[instance.id] }
           : instance,
       ),
+      bodyMaterialId: configuration.materialId ?? document.bodyMaterialId,
+      bodyAppearanceId: configuration.appearanceId ?? document.bodyAppearanceId,
     },
   };
 }
@@ -141,6 +143,8 @@ export function snapshotConfiguration(
     componentChoices: Object.fromEntries(
       (document.components ?? []).map((instance) => [instance.id, instance.definitionId]),
     ),
+    materialId: document.bodyMaterialId,
+    appearanceId: document.bodyAppearanceId,
   };
 }
 

@@ -651,6 +651,89 @@ export interface CadConfiguration {
   parameterValues?: Record<string, number>;
   suppressedFeatureIds?: string[];
   componentChoices?: Record<string, string>;
+  /** Material/appearance variant (parity §10, applied at recompute). */
+  materialId?: string;
+  appearanceId?: string;
+}
+
+/**
+ * Physical material (parity §10). Density g/cm³, strengths MPa,
+ * Young's modulus GPa, thermal conductivity W/(m·K), expansion
+ * µm/(m·K). `appearanceId` is the synced appearance used when the
+ * design's appearance-follows-material option is on.
+ */
+export interface CadPhysicalMaterial {
+  id: string;
+  name: string;
+  category: string;
+  density: number;
+  yieldStrength: number;
+  ultimateStrength: number;
+  youngsModulus: number;
+  poissonRatio: number;
+  thermalConductivity: number;
+  thermalExpansion: number;
+  specificHeat?: number;
+  appearanceId?: string;
+  custom?: boolean;
+}
+
+/** Surface appearance (parity §10): PBR colour/roughness/metalness. */
+export interface CadAppearance {
+  id: string;
+  name: string;
+  category: string;
+  /** sRGB hex `#rrggbb`. */
+  color: string;
+  roughness: number;
+  metalness: number;
+  reflectivity: number;
+  opacity?: number;
+  texture?: {
+    /** Image name or data URL (bounded by the document size cap). */
+    image: string;
+    /** Texture repeat scale (1 = one tile per 100 mm). */
+    scale: number;
+    rotation: number;
+    bumpScale?: number;
+  };
+  custom?: boolean;
+}
+
+/** Decal image placed on a face (parity §10). */
+export interface CadDecal {
+  id: string;
+  name: string;
+  image: string;
+  /** Mesh triangle/face index the decal is anchored to, if picked. */
+  faceIndex?: number;
+  position: [number, number, number];
+  normal: [number, number, number];
+  /** Width in mm; height follows the image aspect in the viewport. */
+  scale: number;
+  rotation: number;
+  opacity: number;
+  /** Continue across adjacent faces (viewport renders one plane). */
+  chainFaces?: boolean;
+}
+
+/** Reference-image canvas on a datum plane (parity §10). */
+export interface CadCanvas {
+  id: string;
+  name: string;
+  image: string;
+  plane: 'XY' | 'XZ' | 'YZ';
+  origin: [number, number, number];
+  /** Calibrated width in mm. */
+  width: number;
+  opacity: number;
+  visible?: boolean;
+  calibration?: {
+    /** Two points in image fractions (0–1 across the width). */
+    from: number;
+    to: number;
+    distanceMm: number;
+  };
 }
 
 /**
@@ -743,6 +826,20 @@ export interface CadDesign {
   modelParameterNames?: Record<string, string>;
   /** Sheet-metal rule defaults for flange/bend features (parity §7). */
   sheetMetalRule?: CadSheetMetalRule;
+  /** Materials & appearance (parity §10). Custom entries are copies
+   * of library items edited in place, persisted with the design. */
+  customMaterials?: CadPhysicalMaterial[];
+  customAppearances?: CadAppearance[];
+  bodyMaterialId?: string;
+  /** Per-component-instance material overrides (instanceId → id). */
+  componentMaterialIds?: Record<string, string>;
+  bodyAppearanceId?: string;
+  /** Per-face appearance overrides (face index → appearance id). */
+  faceAppearanceIds?: Record<string, string>;
+  /** Appearance follows the physical material's synced appearance. */
+  appearanceFollowsMaterial?: boolean;
+  decals?: CadDecal[];
+  canvases?: CadCanvas[];
   features: CadFeature[];
   componentDefinitions?: CadComponentDefinition[];
   components?: CadComponentInstance[];
