@@ -3274,6 +3274,7 @@ export const resources = {
       },
       document: {
         addComment: 'Add comment',
+        splitPages: 'Pages to extract',
         editing: 'Editing',
         undo: 'Undo',
         redo: 'Redo',

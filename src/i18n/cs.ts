@@ -3276,6 +3276,7 @@ export default {
   },
   document: {
     addComment: 'Přidat komentář',
+    splitPages: 'Stránky k extrakci',
     editing: 'Úpravy',
     undo: 'Zpět',
     redo: 'Znovu',
