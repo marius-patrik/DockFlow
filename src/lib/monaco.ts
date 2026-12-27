@@ -1,10 +1,11 @@
 import { loader } from '@monaco-editor/react';
 import * as monaco from 'monaco-editor';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { buildMonacoTheme } from '@/lib/build-monaco-theme';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
+import { resolveEditorSettingsOptions } from '@/lib/editor-options/resolve-editor-settings-options';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
-import { useSetting } from '@/lib/settings';
+import { getSettingsValues, subscribeSettings, useSetting } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
 import { useAppStore } from '@/store/app-store';
 
@@ -104,9 +105,14 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
   const density = useSetting<string>('appearance.density');
   const motion = useSetting<string>('appearance.motion');
   const editorFontSize = useSetting<number>('editor.fontSize');
+  const settingsValues = useSyncExternalStore(
+    subscribeSettings,
+    getSettingsValues,
+    getSettingsValues,
+  );
   const zenMode = useAppStore((state) => state.zenMode);
   const zenHideLineNumbers = useSetting<boolean>('general.zenHideLineNumbers');
-  const { minimap, scrollbar, guides, padding, ...rest } = overrides;
+  const { minimap, scrollbar, guides, padding, suggest, hover, ...rest } = overrides;
   // biome-ignore lint/correctness/useExhaustiveDependencies: themeVars/density re-read CSS vars
   return useMemo<MonacoEditorOptions>(() => {
     const compact = density === 'compact';
@@ -124,42 +130,61 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
       parseThemeVarNumber(computedThemeVar(name), fallback, min, max);
     const lineHeightVar = varNumber('--editor-line-height', 0, 0, 2.5);
     const editorPaddingY = varNumber('--editor-padding-y', shellSpacing, 0, 32);
+    // editor.* settings (general customisation; profiles ship values as
+    // layout data). Precedence: stock defaults < settings < caller.
+    const fromSettings = resolveEditorSettingsOptions(settingsValues);
     const options: MonacoEditorOptions = {
-      fontFamily: computedThemeVar('--font-mono') || 'ui-monospace, monospace',
+      fontFamily:
+        fromSettings.fontFamily ?? (computedThemeVar('--font-mono') || 'ui-monospace, monospace'),
       fontSize: typeof editorFontSize === 'number' ? editorFontSize : 13,
-      lineHeight: lineHeightVar > 0 ? lineHeightVar : compact ? 1.4 : spacious ? 1.7 : 1.55,
+      lineHeight:
+        fromSettings.lineHeight ??
+        (lineHeightVar > 0 ? lineHeightVar : compact ? 1.4 : spacious ? 1.7 : 1.55),
       letterSpacing: varNumber('--editor-letter-spacing', 0, -2, 4),
-      fontLigatures: true,
+      fontLigatures: fromSettings.fontLigatures,
       automaticLayout: true,
-      scrollBeyondLastLine: false,
-      smoothScrolling: !reducedMotion,
+      scrollBeyondLastLine: fromSettings.scrollBeyondLastLine,
+      smoothScrolling: fromSettings.smoothScrolling && !reducedMotion,
       cursorBlinking: reducedMotion ? 'solid' : 'smooth',
-      cursorSmoothCaretAnimation: reducedMotion ? 'off' : 'on',
+      cursorSmoothCaretAnimation: reducedMotion ? 'off' : fromSettings.cursorSmoothCaretAnimation,
       cursorWidth: varNumber('--editor-cursor-width', 2, 1, 8),
       renderLineHighlight: 'gutter',
       lineNumbers: zenMode && zenHideLineNumbers !== false ? 'off' : 'on',
       lineNumbersMinChars: Math.round(varNumber('--editor-line-number-min-chars', 5, 1, 10)),
       lineDecorationsWidth: varNumber('--editor-gutter-width', 10, 0, 40),
-      renderWhitespace: 'selection',
-      renderControlCharacters: false,
-      occurrencesHighlight: 'singleFile',
-      selectionHighlight: true,
-      bracketPairColorization: { enabled: true },
+      renderWhitespace: fromSettings.renderWhitespace,
+      renderControlCharacters: fromSettings.renderControlCharacters,
+      occurrencesHighlight: fromSettings.occurrencesHighlight,
+      selectionHighlight: fromSettings.selectionHighlight,
+      matchBrackets: fromSettings.matchBrackets,
+      folding: fromSettings.folding,
+      showFoldingControls: fromSettings.showFoldingControls,
+      links: fromSettings.links,
+      colorDecorators: fromSettings.colorDecorators,
+      codeLens: fromSettings.codeLens,
+      quickSuggestions: fromSettings.quickSuggestions,
+      formatOnType: fromSettings.formatOnType,
+      formatOnPaste: fromSettings.formatOnPaste,
+      unicodeHighlight: fromSettings.unicodeHighlight,
+      bracketPairColorization: fromSettings.bracketPairColorization,
       guides: {
-        indentation: true,
-        bracketPairs: true,
+        ...fromSettings.guides,
         bracketPairsHorizontal: false,
-        highlightActiveIndentation: true,
         highlightActiveBracketPair: true,
         ...guides,
       },
+      accessibilitySupport: fromSettings.accessibilitySupport,
+      screenReaderAnnounceInlineSuggestion: fromSettings.screenReaderAnnounceInlineSuggestion,
+      inlineSuggest: fromSettings.inlineSuggest,
+      fastScrollSensitivity: fromSettings.fastScrollSensitivity,
+      multiCursorModifier: fromSettings.multiCursorModifier,
       minimap: {
         enabled: false,
         side: 'right',
         showSlider: 'mouseover',
-        renderCharacters: false,
         scale: varNumber('--editor-minimap-scale', 1, 0.5, 3),
         maxColumn: Math.round(varNumber('--editor-minimap-max-column', 120, 40, 240)),
+        ...fromSettings.minimap,
         ...minimap,
       },
       scrollbar: {
@@ -172,14 +197,14 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
         ...scrollbar,
       },
       padding: { top: editorPaddingY, bottom: editorPaddingY, ...padding },
-      stickyScroll: { enabled: true },
+      stickyScroll: fromSettings.stickyScroll,
       contextmenu: false,
-      mouseWheelZoom: false,
-      find: { addExtraSpaceOnTop: false, autoFindInSelection: 'multiline', loop: true },
-      suggest: { showIcons: true, preview: true },
-      hover: { enabled: 'on', delay: 300, sticky: true },
-      parameterHints: { enabled: true, cycle: true },
-      inlayHints: { enabled: 'on' },
+      mouseWheelZoom: fromSettings.mouseWheelZoom,
+      find: { addExtraSpaceOnTop: false, loop: true, ...fromSettings.find },
+      suggest: { showIcons: true, preview: true, ...fromSettings.suggest, ...suggest },
+      hover: { enabled: 'on', sticky: true, ...fromSettings.hover, ...hover },
+      parameterHints: { ...fromSettings.parameterHints, cycle: true },
+      inlayHints: fromSettings.inlayHints,
       ...rest,
     };
     return options;
@@ -189,6 +214,7 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
     density,
     motion,
     editorFontSize,
+    settingsValues,
     zenMode,
     zenHideLineNumbers,
     JSON.stringify(overrides),

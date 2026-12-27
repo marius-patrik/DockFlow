@@ -1,5 +1,11 @@
 import { TRPCError } from '@trpc/server';
 import type { HostInfo } from '../../lib/host-types';
+import {
+  decodeFileBuffer,
+  detectFileEncoding,
+  encodeFileContent,
+  type FileEncoding,
+} from '../file-encoding';
 import { isEnvFile } from '../workspace-path';
 import { remoteExec, remoteGuard, remotePathExpr, validateRemoteRel } from './remote-workspace';
 import { shellQuote } from './ssh-args';
@@ -40,7 +46,7 @@ export async function remoteList(host: HostInfo, inputPath: string) {
   return { path: rel, entries };
 }
 
-export async function remoteRead(host: HostInfo, inputPath: string) {
+export async function remoteRead(host: HostInfo, inputPath: string, requested?: FileEncoding) {
   const rel = validateRemoteRel(inputPath);
   if (!rel) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Is a directory: .' });
   const file = remotePathExpr(host, rel);
@@ -52,9 +58,11 @@ export async function remoteRead(host: HostInfo, inputPath: string) {
       `base64 < ${file}`,
   );
   const buffer = Buffer.from(out.replaceAll(/\s/g, ''), 'base64');
-  if (buffer.subarray(0, 8192).includes(0))
+  const encoding = requested ?? detectFileEncoding(buffer);
+  const content = decodeFileBuffer(buffer, encoding);
+  if (content.slice(0, 8192).includes('\0'))
     throw new TRPCError({ code: 'BAD_REQUEST', message: `Binary file: ${rel}` });
-  return { path: rel, content: buffer.toString('utf8') };
+  return { path: rel, content, encoding };
 }
 
 async function remoteWriteBytes(host: HostInfo, rel: string, base64: string, exclusive: boolean) {
@@ -68,11 +76,25 @@ async function remoteWriteBytes(host: HostInfo, rel: string, base64: string, exc
   );
 }
 
-export async function remoteWrite(host: HostInfo, inputPath: string, content: string) {
+export async function remoteWrite(
+  host: HostInfo,
+  inputPath: string,
+  content: string,
+  encoding: FileEncoding = 'utf8',
+) {
   const rel = validateRemoteRel(inputPath);
   if (!rel) throw new TRPCError({ code: 'FORBIDDEN', message: 'Cannot write the root' });
-  await remoteWriteBytes(host, rel, Buffer.from(content, 'utf8').toString('base64'), false);
-  return { path: rel, bytes: Buffer.byteLength(content, 'utf8') };
+  let bytes: Buffer;
+  try {
+    bytes = encodeFileContent(content, encoding);
+  } catch (error) {
+    throw new TRPCError({
+      code: 'BAD_REQUEST',
+      message: error instanceof Error ? error.message : 'Encoding failed',
+    });
+  }
+  await remoteWriteBytes(host, rel, bytes.toString('base64'), false);
+  return { path: rel, bytes: bytes.length };
 }
 
 export async function remoteCreate(host: HostInfo, inputPath: string, type: 'file' | 'directory') {

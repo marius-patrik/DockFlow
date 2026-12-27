@@ -137,7 +137,24 @@ export function SettingsPanel() {
   const [localUpdatedAt, setLocalUpdatedAt] = useState<string | null>(initial.updatedAt);
   const [sectionId, setSectionId] = useState(SETTINGS_SCHEMA.sections[0]?.id ?? '');
   const [search, setSearch] = useState('');
-  const [tab, setTab] = useState('form');
+  const [tab, setTab] = useState(() => {
+    try {
+      const pending = sessionStorage.getItem('dockflow.pendingSettingsTab');
+      if (pending) sessionStorage.removeItem('dockflow.pendingSettingsTab');
+      return pending ?? 'form';
+    } catch {
+      return 'form';
+    }
+  });
+  // Command deep-links (general.keybindings / general.select-theme).
+  useEffect(() => {
+    const onTab = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (detail) setTab(detail);
+    };
+    window.addEventListener('dockflow:settings-tab', onTab);
+    return () => window.removeEventListener('dockflow:settings-tab', onTab);
+  }, []);
   const [searchOpen, setSearchOpen] = useState(false);
   // A change entering a field's dangerous value, held until the user
   // confirms the consequence (docs/plans/ux-phase9.md).

@@ -43,12 +43,20 @@
       "keychain"
     ],
     "editor.fontSize": 14,
+    "editor.tabSize": 4,
+    "editor.insertSpaces": true,
+    "general.notificationsDoNotDisturb": false,
     "editor.minimap": true,
     "editor.previewTabs": true,
     "editor.pinnedTabSizing": "normal",
     "editor.tabSizing": "fit",
     "editor.wrapTabs": false,
     "editor.tabHeight": "default",
+    "editor.detectIndentation": true,
+    "editor.renderControlCharacters": true,
+    "editor.scrollBeyondLastLine": true,
+    "editor.minimapRenderCharacters": true,
+    "editor.minimapMaxColumn": 120,
     "terminal.fontSize": 14,
     "general.shellLayout": {
       "version": 8,
@@ -167,6 +175,14 @@
             "flexShrink": 1,
             "flexBasis": "auto",
             "align": "auto"
+          },
+          {
+            "instanceId": "notifications-status@statusbar",
+            "elementId": "notifications-status",
+            "flexGrow": 0,
+            "flexShrink": 1,
+            "flexBasis": "auto",
+            "align": "auto"
           }
         ],
         "sidebar": [
@@ -190,6 +206,14 @@
     "general.zenHideLineNumbers": true,
     "general.zenFullScreen": true,
     "general.zenRestore": false,
-    "general.zenSilentNotifications": true
+    "general.zenSilentNotifications": true,
+    "workbench.treeIndent": 8,
+    "workbench.treeRenderIndentGuides": "always",
+    "workbench.fontAliasing": "antialiased",
+    "window.title": "${activeEditorShort} - ${rootName} - ${appName}",
+    "explorer.openEditorsVisible": 9,
+    "search.maxResults": 20000,
+    "git.enableSmartCommit": true,
+    "editor.findAutoFindInSelection": "never"
   }
 }

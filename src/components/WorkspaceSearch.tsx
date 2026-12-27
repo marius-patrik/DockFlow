@@ -8,6 +8,7 @@ import { writeClipboardText } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { requestLineReveal } from '@/lib/outline';
+import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 
@@ -31,6 +32,11 @@ export function WorkspaceSearchResults({
   const openFile = useAppStore((state) => state.openFile);
   const selectedFile = useActiveFilePath();
   const compact = density === 'compact';
+  const maxResultsSetting = useSetting<number>('search.maxResults');
+  const maxResults =
+    typeof maxResultsSetting === 'number' && Number.isFinite(maxResultsSetting)
+      ? Math.min(Math.max(Math.round(maxResultsSetting), 10), 20000)
+      : 200;
 
   const search = useQuery({
     ...trpc.files.search.queryOptions({ query }),
@@ -80,7 +86,7 @@ export function WorkspaceSearchResults({
 
   return (
     <>
-      {search.data.results.map((result) => {
+      {search.data.results.slice(0, maxResults).map((result) => {
         const name = result.path.split('/').pop() ?? result.path;
         const dir = result.path.slice(0, result.path.length - name.length).replace(/\/$/, '');
         const active = selectedFile === result.path;

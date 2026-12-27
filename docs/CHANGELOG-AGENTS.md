@@ -2165,3 +2165,37 @@ Older entries: `docs/maintenance-log-archive.md`.
   editor gallery/shortcuts/Find style filter are catalogue-aware;
   EN/CS/SK strings; parity 67→74 checked / 715 remain (style sets
   in §13 remain). Contract `docs/plans/document-user-styles.md`.
+- 2026-12-27 VS Code slice 6 complete (parity 18 -> 21/652): general
+  status picker menus (branch incl. remote tracking, indentation
+  spaces/tabs+convert, encoding reopen/save with server codec
+  UTF-8/BOM/UTF-16/Windows-1250/1252/ISO-8859, EOL, language per-file
+  override), notifications bell + centre + do-not-disturb, right-click
+  status-item visibility toggles persisted per profile. No profile
+  special cases; status elements extracted to
+  `src/components/status-elements.tsx`.
+- 2026-12-27 VS Code slice 9 (settings data, parity 21 -> 60 checked /
+  591 open): 32 new general `editor.*` settings in settings.json, all
+  theme-managed, resolved by pure
+  `src/lib/editor-options/resolve-editor-settings-options.ts` into
+  `useMonacoOptions` for every Monaco surface (defaults reproduce
+  stock; reduced motion wins; caller overrides still win). VS Code
+  profile ships detect-indentation/control-characters/scroll-beyond/
+  minimap-characters/max-column as layout data. No profile special
+  cases. Unit tests 33/33 with settings-cleanup + theme-stack.
+- 2026-12-27: VS Code slice 9 continued (settings data, workspace
+  namespaces): 31 new general theme-managed settings (workbench tree
+  indent/guides, font aliasing, tab label format; window title
+  template + auto-detect colour scheme; files auto-save/trim/final
+  newline/EOL; explorer sort/confirm-delete/auto-reveal/open-editors
+  cap/git decorations; search max results; git smart commit +
+  confirm sync with a real Source Control Sync action; terminal font
+  family + copy-on-selection; remaining editor Monaco keys), pure
+  resolvers in `src/lib/workbench-options`, VS Code profile ships its
+  differing defaults as layout data, schema defaults = stock.
+  Parity §28: 41 keys flipped, 101 checked / 550 open. Unit tests
+  workbench-options 7/7 + editor-settings 5/5.
+- 2026-12-27: VS Code slice 9 continued (command data + keymap):
+  general command-alias registry, 30-command VS Code catalogue (real
+  handlers only), palette Commands group, `keybindings.overrides`
+  theme-managed with the VS Code keymap shipped as profile layout data.
+  Parity 101 -> 132 checked / 520 open. Unit tests command-aliases 5/5.

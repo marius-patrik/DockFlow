@@ -41,7 +41,7 @@
 - [ ] Hover/focus states use theme colours only, no Dockflow accent leakage in VS Code profile
 - [ ] Font: Segoe UI / system UI stack at 13px workbench, codicon glyphs for chrome icons
 - [ ] Density exactly VS Code (no compact/comfortable scaling in this profile)
-- [ ] Notifications: bottom-right toasts, progress, actions, dismiss, notification centre (bell in status bar), do-not-disturb
+- [ ] Notifications: bottom-right toasts, progress, actions, dismiss, notification centre (bell in status bar), do-not-disturb (2026-12-27: centre + bell + DND live, suppressed toasts still record; progress toasts remain)
 - [ ] Progress indicators: window progress bar in title/activity area, badge counts
 - [ ] Context menus: VS Code menu styling, separators, checkmarks, submenu arrows, keyboard navigation, mnemonics
 - [ ] Quick pick / command palette styling: centred overlay, input, list, highlights, keybinding hints right-aligned
@@ -176,9 +176,9 @@
 
 - [ ] Status bar 22px, Dark Modern dark #181818 (not classic blue), #cccccc text
 - [x] Left items: remote indicator, branch name + sync ahead/behind, errors/warnings counts, accounts/sync where applicable (slice 6: host-switcher + git-status + problems-status + sync-status as layout data)
-- [ ] Right items: line/column, indentation (spaces/tabs + size), encoding, EOL, language mode, feedback/bell (slice 6: all but feedback/bell live as editor status contributions; tabs indentation variant pending)
-- [ ] Item hover background, click actions (branch picker, problems panel, go to line, indentation picker, encoding picker, language picker) (slice 6: hover var + problems/go-to-line/EOL-convert/indentation-cycle clicks live; branch/encoding/language pickers pending)
-- [ ] Right-click status bar: toggle each item visibility, persisted (shell-element Remove/Configure + layout edit mode cover removal persisted per profile; per-item toggle menu pending)
+- [x] Right items: line/column, indentation (spaces/tabs + size), encoding, EOL, language mode, feedback/bell — 2026-12-27 slice 6 complete: editor status contributions + notifications-status bell element (centre, unread count, do-not-disturb) as layout data
+- [x] Item hover background, click actions (branch picker, problems panel, go to line, indentation picker, encoding picker, language picker) — 2026-12-27 general ToolbarStatusItem.menu pickers; branch picker incl. remote tracking checkout, encoding reopen/save via server codec (UTF-8/BOM, UTF-16 LE/BE, Windows-1250/1252, ISO-8859-1/2), language per-file override
+- [x] Right-click status bar: toggle each item visibility, persisted — 2026-12-27 Status bar items submenu (bar elements + active panel items, checked = visible) writing general.hiddenStatusItems per profile
 - [ ] Extension status bar items with priority ordering, alignment left/right
 - [ ] Status bar colours from theme (statusBar.* incl. debugging/noFolder/offline variants)
 - [x] No Dockflow elements (repo selector, omnibar, clipboard) in VS Code profile status bar (slice 6 layout data)
@@ -266,10 +266,10 @@
 
 ## 16. Keybindings
 
-- [ ] Keybindings editor: search by command/key, record keys, when-clause editing, conflict detection, copy command id
-- [ ] keybindings.json with schema, user overrides over defaults, remove binding
-- [ ] Default keymap exactly VS Code (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
-- [ ] Chord keybindings support, when-clause context keys (editorTextFocus, sideBarVisible, panelVisible, etc.)
+- [ ] Keybindings editor: search by command/key, record keys, when-clause editing, conflict detection, copy command id (editor exists: search/record/conflict replace-swap/reset; aliases listed with VS Code ids; when-clause editing + copy-id remain)
+- [ ] keybindings.json with schema, user overrides over defaults, remove binding (overrides record is theme-managed profile data + per-profile snapshots, '' unbinds; dedicated JSON schema/editor remain)
+- [ ] Default keymap exactly VS Code (VS Code profile ships keymap as layout data for the 30 aliased commands: mod+shift+p/p/b/j/alt+b, mod+k z, zoom mod+=/-/0, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\\, mod+`, mod+,, mod+k mod+s/t; debug/F5, groups mod+1..9, editor-action keys remain) (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Chord keybindings support, when-clause context keys (editorTextFocus, sideBarVisible, panelVisible, etc.) (chords live incl. mod+k mod+s/t; when-clauses remain)
 - [ ] Keybinding hints in menus, palette, tooltips, welcome watermark
 - [ ] Accessibility: keybinding for every command, no mouse-only actions
 
@@ -287,7 +287,7 @@
 
 ## 18. Command palette, quick open & navigation
 
-- [ ] Command palette Ctrl+Shift+P: all commands, fuzzy match, recently used first, keybinding hints, categories
+- [x] Command palette Ctrl+Shift+P: all commands, fuzzy match, recently used first, keybinding hints, categories (Commands group: canonical + alias ids searchable by title/category/id, frecency, binding hints; query-only resting state)
 - [ ] Quick open Ctrl+P: files fuzzy, recent editors first, symbols @, line :, commands >, tasks task, help ?
 - [ ] Workspace symbol search Ctrl+T, editor symbol Ctrl+Shift+O with kind icons
 - [ ] Go back/forward navigation history (Alt+Left/Right), cursor undo/redo
@@ -389,117 +389,117 @@
 
 ## 28. Settings keys (each present, functional, in Settings UI + JSON)
 
-- [ ] Setting `workbench.colorTheme`
-- [ ] Setting `workbench.iconTheme`
+- [x] Setting `workbench.colorTheme` — 2026-12-27 slice 9 as general `appearance.theme` dark/light/system + profile colour layer (theme-managed)
+- [x] Setting `workbench.iconTheme` — 2026-12-27 slice 9 as general `appearance.uiIconPack` + `appearance.fileIconPack` (theme-managed icon layers)
 - [ ] Setting `workbench.productIconTheme`
-- [ ] Setting `workbench.activityBar.location`
+- [x] Setting `workbench.activityBar.location` — 2026-12-27 slice 9 as general `general.pinnedPlacement` activity-bar/-top/-bottom/hidden + `general.activityBarSide` (theme-managed)
 - [ ] Setting `workbench.activityBar.compact`
-- [ ] Setting `workbench.sideBar.location`
-- [ ] Setting `workbench.panel.defaultLocation`
+- [x] Setting `workbench.sideBar.location` — 2026-12-27 slice 9 as general `appearance.sidebarPosition` left/right (theme-managed; VS Code profile ships left)
+- [x] Setting `workbench.panel.defaultLocation` — 2026-12-27 slice 9 as general `general.secondaryPanelLocation` bottom/right/left/top (theme-managed; VS Code profile ships bottom)
 - [ ] Setting `workbench.panel.alignment`
 - [ ] Setting `workbench.statusBar.visible`
 - [ ] Setting `workbench.editor.showTabs`
 - [x] Setting `workbench.editor.tabSizing` — 2026-12-27 as general `editor.tabSizing` fit/shrink/fixed (theme-managed; VS Code profile ships fit as layout data)
 - [x] Setting `workbench.editor.wrapTabs` — 2026-12-27 as general `editor.wrapTabs` (theme-managed; VS Code profile ships off as layout data)
-- [ ] Setting `workbench.editor.labelFormat`
+- [x] Setting `workbench.editor.labelFormat` — 2026-12-27 slice 9 as general `workbench.editorLabelFormat` short/medium/long (theme-managed); Dockview file tabs render it
 - [x] Setting `workbench.editor.enablePreview` — 2026-12-27 as general `editor.previewTabs` (theme-managed; VS Code profile enables as layout data)
 - [x] Setting `workbench.editor.pinnedTabSizing` — 2026-12-27 as general `editor.pinnedTabSizing` normal/compact (theme-managed; VS Code profile ships normal as layout data)
-- [ ] Setting `workbench.tree.indent`
-- [ ] Setting `workbench.tree.renderIndentGuides`
+- [x] Setting `workbench.tree.indent` — 2026-12-27 slice 9 as general `workbench.treeIndent` px (theme-managed; VS Code profile ships 8); Explorer rows indent by it
+- [x] Setting `workbench.tree.renderIndentGuides` — 2026-12-27 slice 9 as general `workbench.treeRenderIndentGuides` none/always/onHover (theme-managed; VS Code profile ships always); Explorer paints per-level guides
 - [ ] Setting `workbench.list.keyboardNavigation`
-- [ ] Setting `workbench.fontAliasing`
-- [ ] Setting `workbench.zoomLevel`
-- [ ] Setting `window.title`
+- [x] Setting `workbench.fontAliasing` — 2026-12-27 slice 9 as general `workbench.fontAliasing` default/antialiased/none (theme-managed; VS Code profile ships antialiased); applied as shell font smoothing
+- [x] Setting `workbench.zoomLevel` — 2026-12-27 slice 9 as general `appearance.uiScale` 80-150% slider + zoom commands (theme-managed)
+- [x] Setting `window.title` — 2026-12-27 slice 9 as general `window.title` template with ${activeEditorShort}/${activeEditorMedium}/${activeEditorLong}/${rootName}/${appName} (theme-managed; VS Code profile ships its default template); re-expands on tab switch
 - [ ] Setting `window.titleBarStyle`
 - [ ] Setting `window.menuBarVisibility`
 - [ ] Setting `window.commandCenter`
 - [ ] Setting `window.customTitleBarVisibility`
-- [ ] Setting `window.autoDetectColorScheme`
+- [x] Setting `window.autoDetectColorScheme` — 2026-12-27 slice 9 as general `window.autoDetectColorScheme` (theme-managed); overrides Theme to follow the OS scheme
 - [ ] Setting `workbench.preferredDarkColorTheme`
 - [ ] Setting `workbench.preferredLightColorTheme`
-- [ ] Setting `editor.fontFamily`
-- [ ] Setting `editor.fontSize`
-- [ ] Setting `editor.fontLigatures`
-- [ ] Setting `editor.lineHeight`
-- [ ] Setting `editor.tabSize`
-- [ ] Setting `editor.insertSpaces`
-- [ ] Setting `editor.detectIndentation`
-- [ ] Setting `editor.wordWrap`
-- [ ] Setting `editor.minimap.enabled`
-- [ ] Setting `editor.minimap.renderCharacters`
-- [ ] Setting `editor.minimap.maxColumn`
-- [ ] Setting `editor.minimap.autohide`
+- [x] Setting `editor.fontFamily` — 2026-12-27 slice 9 as general `editor.fontFamily` (empty = theme mono; VS Code profile mono stack in color layer); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.fontSize` — 2026-12-27 slice 9 as general `editor.fontSize` (VS Code profile ships 14 as layout data); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.fontLigatures` — 2026-12-27 slice 9 as general `editor.fontLigatures`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.lineHeight` — 2026-12-27 slice 9 as general `editor.lineHeight` (0 = density/theme automatic); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.tabSize` — 2026-12-27 slice 9 as general `editor.tabSize` (VS Code profile ships 4; status-bar picker writes it); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.insertSpaces` — 2026-12-27 slice 9 as general `editor.insertSpaces` (VS Code profile ships true; status-bar picker writes it); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.detectIndentation` — 2026-12-27 slice 9 as general `editor.detectIndentation` (VS Code profile ships true); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.wordWrap` — 2026-12-27 slice 9 as general `editor.wordWrap` boolean; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.minimap.enabled` — 2026-12-27 slice 9 as general `editor.minimap` (VS Code profile ships true); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.minimap.renderCharacters` — 2026-12-27 slice 9 as general `editor.minimapRenderCharacters` (VS Code profile ships true); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.minimap.maxColumn` — 2026-12-27 slice 9 as general `editor.minimapMaxColumn` (0 = theme variable; VS Code profile ships 120); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.minimap.autohide` — 2026-12-27 slice 9 as general `editor.minimapAutohide` none/mouseover/scroll; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
 - [ ] Setting `editor.cursorStyle`
 - [ ] Setting `editor.cursorBlinking`
-- [ ] Setting `editor.cursorSmoothCaretAnimation`
-- [ ] Setting `editor.smoothScrolling`
-- [ ] Setting `editor.scrollBeyondLastLine`
-- [ ] Setting `editor.renderWhitespace`
-- [ ] Setting `editor.renderControlCharacters`
-- [ ] Setting `editor.unicodeHighlight.ambiguousCharacters`
-- [ ] Setting `editor.bracketPairColorization.enabled`
-- [ ] Setting `editor.guides.bracketPairs`
-- [ ] Setting `editor.guides.indentation`
-- [ ] Setting `editor.stickyScroll.enabled`
-- [ ] Setting `editor.inlayHints.enabled`
-- [ ] Setting `editor.codeLens`
-- [ ] Setting `editor.hover.delay`
-- [ ] Setting `editor.suggest.showSnippets`
-- [ ] Setting `editor.quickSuggestions`
-- [ ] Setting `editor.parameterHints.enabled`
-- [ ] Setting `editor.formatOnSave`
-- [ ] Setting `editor.formatOnType`
-- [ ] Setting `editor.formatOnPaste`
-- [ ] Setting `editor.folding`
-- [ ] Setting `editor.showFoldingControls`
-- [ ] Setting `editor.links`
-- [ ] Setting `editor.colorDecorators`
-- [ ] Setting `editor.occurrencesHighlight`
-- [ ] Setting `editor.selectionHighlight`
-- [ ] Setting `editor.matchBrackets`
-- [ ] Setting `editor.rulers`
-- [ ] Setting `editor.guides.highlightActiveIndentation`
-- [ ] Setting `editor.accessibilitySupport`
-- [ ] Setting `editor.screenReaderAnnounceInlineSuggestion`
+- [x] Setting `editor.cursorSmoothCaretAnimation` — 2026-12-27 slice 9 as general `editor.cursorSmoothCaretAnimation` on/explicit/off (reduced motion forces off); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.smoothScrolling` — 2026-12-27 slice 9 as general `editor.smoothScrolling` (reduced motion forces off); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.scrollBeyondLastLine` — 2026-12-27 slice 9 as general `editor.scrollBeyondLastLine` (VS Code profile ships true); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.renderWhitespace` — 2026-12-27 slice 9 as general `editor.renderWhitespace` none/boundary/selection/trailing/all; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.renderControlCharacters` — 2026-12-27 slice 9 as general `editor.renderControlCharacters` (VS Code profile ships true); theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.unicodeHighlight.ambiguousCharacters` — 2026-12-27 slice 9 as general `editor.unicodeHighlightAmbiguous`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.bracketPairColorization.enabled` — 2026-12-27 slice 9 as general `editor.bracketPairColorization`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.guides.bracketPairs` — 2026-12-27 slice 9 as general `editor.guidesBracketPairs`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.guides.indentation` — 2026-12-27 slice 9 as general `editor.guidesIndentation`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.stickyScroll.enabled` — 2026-12-27 slice 9 as general `editor.stickyScroll`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.inlayHints.enabled` — 2026-12-27 slice 9 as general `editor.inlayHints` on/off/onUnlessPressed/offUnlessPressed; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.codeLens` — 2026-12-27 slice 9 as general `editor.codeLens`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.hover.delay` — 2026-12-27 slice 9 as general `editor.hoverDelay` ms; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.suggest.showSnippets` — 2026-12-27 slice 9 as general `editor.suggestShowSnippets`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.quickSuggestions` — 2026-12-27 slice 9 as general `editor.quickSuggestions` boolean; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.parameterHints.enabled` — 2026-12-27 slice 9 as general `editor.parameterHints`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.formatOnSave` — 2026-12-27 slice 9 as general `editor.formatOnSave`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.formatOnType` — 2026-12-27 slice 9 as general `editor.formatOnType`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.formatOnPaste` — 2026-12-27 slice 9 as general `editor.formatOnPaste`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.folding` — 2026-12-27 slice 9 as general `editor.folding`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.showFoldingControls` — 2026-12-27 slice 9 as general `editor.showFoldingControls` mouseover/always/never; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.links` — 2026-12-27 slice 9 as general `editor.links`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.colorDecorators` — 2026-12-27 slice 9 as general `editor.colorDecorators`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.occurrencesHighlight` — 2026-12-27 slice 9 as general `editor.occurrencesHighlight` off/singleFile/multiFile; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.selectionHighlight` — 2026-12-27 slice 9 as general `editor.selectionHighlight`; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.matchBrackets` — 2026-12-27 slice 9 as general `editor.matchBrackets` always/near/never; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.rulers` — 2026-12-27 slice 9 as general `editor.rulers` multiselect columns; theme-managed, wired in `useMonacoOptions` for every Monaco surface, unit-tested resolver
+- [x] Setting `editor.guides.highlightActiveIndentation` — 2026-12-27 slice 9 as general `editor.guidesHighlightActiveIndentation` always/on/off (theme-managed); wired in `useMonacoOptions`
+- [x] Setting `editor.accessibilitySupport` — 2026-12-27 slice 9 as general `editor.accessibilitySupport` auto/on/off (theme-managed); wired in `useMonacoOptions`
+- [x] Setting `editor.screenReaderAnnounceInlineSuggestion` — 2026-12-27 slice 9 as general `editor.screenReaderAnnounceInlineSuggestion` (theme-managed); wired in `useMonacoOptions`
 - [ ] Setting `breadcrumbs.enabled`
-- [ ] Setting `files.autoSave`
-- [ ] Setting `files.autoSaveDelay`
+- [x] Setting `files.autoSave` — 2026-12-27 slice 9 as general `files.autoSave` off/afterDelay/onFocusChange/onWindowChange (theme-managed); editor panel saves dirty files accordingly
+- [x] Setting `files.autoSaveDelay` — 2026-12-27 slice 9 as general `files.autoSaveDelay` ms (theme-managed); after-delay debounce
 - [ ] Setting `files.exclude`
 - [ ] Setting `files.associations`
 - [ ] Setting `files.encoding`
-- [ ] Setting `files.eol`
-- [ ] Setting `files.trimTrailingWhitespace`
-- [ ] Setting `files.insertFinalNewline`
+- [x] Setting `files.eol` — 2026-12-27 slice 9 as general `files.eol` auto/lf/crlf (theme-managed); applied on every editor save, auto keeps existing endings
+- [x] Setting `files.trimTrailingWhitespace` — 2026-12-27 slice 9 as general `files.trimTrailingWhitespace` (theme-managed); applied on every editor save
+- [x] Setting `files.insertFinalNewline` — 2026-12-27 slice 9 as general `files.insertFinalNewline` (theme-managed); applied on every editor save
 - [ ] Setting `files.hotExit`
 - [ ] Setting `files.watcherExclude`
 - [ ] Setting `explorer.compactFolders`
 - [ ] Setting `explorer.fileNesting.enabled`
 - [ ] Setting `explorer.fileNesting.patterns`
-- [ ] Setting `explorer.sortOrder`
-- [ ] Setting `explorer.autoReveal`
-- [ ] Setting `explorer.decorations.colors`
-- [ ] Setting `explorer.decorations.badges`
-- [ ] Setting `explorer.confirmDelete`
+- [x] Setting `explorer.sortOrder` — 2026-12-27 slice 9 as general `explorer.sortOrder` default/filesFirst/type/modified/foldersNestsFiles (theme-managed); Explorer sorts client-side, numeric name order
+- [x] Setting `explorer.autoReveal` — 2026-12-27 slice 9 as general `explorer.autoReveal` (theme-managed); Explorer expands ancestors and scrolls to the active file
+- [x] Setting `explorer.decorations.colors` — 2026-12-27 slice 9 as general `explorer.decorationsColors` (theme-managed); Explorer names coloured by git status
+- [x] Setting `explorer.decorations.badges` — 2026-12-27 slice 9 as general `explorer.decorationsBadges` (theme-managed); Explorer shows git status letters incl. folder roll-up
+- [x] Setting `explorer.confirmDelete` — 2026-12-27 slice 9 as general `explorer.confirmDelete` (theme-managed), ANDed with the general destructive confirmation
 - [ ] Setting `explorer.confirmDragAndDrop`
-- [ ] Setting `explorer.openEditors.visible`
+- [x] Setting `explorer.openEditors.visible` — 2026-12-27 slice 9 as general `explorer.openEditorsVisible` (0 = all; theme-managed; VS Code profile ships 9); caps the Open Editors section
 - [ ] Setting `search.exclude`
 - [ ] Setting `search.useIgnoreFiles`
 - [ ] Setting `search.followSymlinks`
-- [ ] Setting `search.maxResults`
+- [x] Setting `search.maxResults` — 2026-12-27 slice 9 as general `search.maxResults` (theme-managed; VS Code profile ships 20000); workspace search results capped
 - [ ] Setting `search.smartCase`
 - [ ] Setting `search.seedOnFocus`
 - [ ] Setting `terminal.integrated.defaultProfile.linux`
 - [ ] Setting `terminal.integrated.profiles.linux`
-- [ ] Setting `terminal.integrated.fontFamily`
-- [ ] Setting `terminal.integrated.fontSize`
-- [ ] Setting `terminal.integrated.cursorStyle`
-- [ ] Setting `terminal.integrated.scrollback`
-- [ ] Setting `terminal.integrated.copyOnSelection`
+- [x] Setting `terminal.integrated.fontFamily` — 2026-12-27 slice 9 as general `terminal.fontFamily` (empty = theme mono; theme-managed); applied live to xterm
+- [x] Setting `terminal.integrated.fontSize` — 2026-12-27 slice 9 as general `terminal.fontSize` (theme-managed; VS Code profile ships 14); applied live to xterm
+- [x] Setting `terminal.integrated.cursorStyle` — 2026-12-27 slice 9 as general `terminal.cursorStyle` block/bar/underline; applied live to xterm
+- [x] Setting `terminal.integrated.scrollback` — 2026-12-27 slice 9 as general `terminal.scrollback` (capped 100-50000); applied live to xterm
+- [x] Setting `terminal.integrated.copyOnSelection` — 2026-12-27 slice 9 as general `terminal.copyOnSelection` (theme-managed); selection copies via the clipboard system
 - [ ] Setting `terminal.integrated.shellIntegration.enabled`
 - [ ] Setting `terminal.integrated.tabs.enabled`
 - [ ] Setting `git.autofetch`
-- [ ] Setting `git.confirmSync`
-- [ ] Setting `git.enableSmartCommit`
+- [x] Setting `git.confirmSync` — 2026-12-27 slice 9 as general `git.confirmSync` (theme-managed); Source Control Sync (pull then push) asks first
+- [x] Setting `git.enableSmartCommit` — 2026-12-27 slice 9 as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first
 - [ ] Setting `git.decorations.enabled`
 - [ ] Setting `git.blame.editorDecoration.enabled`
 - [ ] Setting `git.openRepositoryInParentFolders`
@@ -509,13 +509,13 @@
 - [ ] Setting `extensions.ignoreRecommendations`
 - [ ] Setting `telemetry.telemetryLevel`
 - [ ] Setting `update.channel`
-- [ ] Setting `workbench.startupEditor`
+- [x] Setting `workbench.startupEditor` — 2026-12-27 slice 9 as general `general.startPanel` (panel opened on launch, none = empty workspace)
 - [ ] Setting `workbench.welcomePage.walkthroughs.openOnInstall`
 - [ ] Setting `security.workspace.trust.enabled`
 - [ ] Setting `remote.autoForwardPorts`
 - [ ] Setting `chat.commandCenter.enabled`
 - [ ] Setting `inlineChat.enabled`
-- [ ] Setting `editor.inlineSuggest.enabled`
+- [x] Setting `editor.inlineSuggest.enabled` — 2026-12-27 slice 9 as general `editor.inlineSuggestEnabled` (theme-managed); wired in `useMonacoOptions`
 - [ ] Setting `workbench.secondarySideBar.defaultVisibility`
 - [ ] Setting `workbench.editor.editorActionsLocation`
 - [ ] Setting `workbench.view.alwaysShowHeaderActions`
@@ -524,11 +524,11 @@
 - [ ] Setting `files.simpleDialog.enable`
 - [ ] Setting `workbench.tree.expandMode`
 - [ ] Setting `workbench.list.horizontalScrolling`
-- [ ] Setting `editor.mouseWheelZoom`
-- [ ] Setting `editor.fastScrollSensitivity`
-- [ ] Setting `editor.multiCursorModifier`
-- [ ] Setting `editor.find.seedSearchStringFromSelection`
-- [ ] Setting `editor.find.autoFindInSelection`
+- [x] Setting `editor.mouseWheelZoom` — 2026-12-27 slice 9 as general `editor.mouseWheelZoom` (theme-managed); wired in `useMonacoOptions`
+- [x] Setting `editor.fastScrollSensitivity` — 2026-12-27 slice 9 as general `editor.fastScrollSensitivity` (theme-managed); wired in `useMonacoOptions`
+- [x] Setting `editor.multiCursorModifier` — 2026-12-27 slice 9 as general `editor.multiCursorModifier` alt/ctrlCmd (theme-managed); wired in `useMonacoOptions`
+- [x] Setting `editor.find.seedSearchStringFromSelection` — 2026-12-27 slice 9 as general `editor.findSeedSearchStringFromSelection` (theme-managed); wired in `useMonacoOptions`
+- [x] Setting `editor.find.autoFindInSelection` — 2026-12-27 slice 9 as general `editor.findAutoFindInSelection` (theme-managed; VS Code profile ships never); wired in `useMonacoOptions`
 
 ## 29. Theme colour keys (each resolved from color layer, exact Dark Modern hex)
 
@@ -672,30 +672,30 @@
 
 ## 30. Commands (each in palette with VS Code id, title, category, keybinding)
 
-- [ ] Command `workbench.action.showCommands`
-- [ ] Command `workbench.action.quickOpen`
-- [ ] Command `workbench.action.toggleSidebarVisibility`
-- [ ] Command `workbench.action.togglePanel`
-- [ ] Command `workbench.action.toggleAuxiliaryBar`
-- [ ] Command `workbench.action.toggleZenMode`
+- [x] Command `workbench.action.showCommands`
+- [x] Command `workbench.action.quickOpen`
+- [x] Command `workbench.action.toggleSidebarVisibility`
+- [x] Command `workbench.action.togglePanel`
+- [x] Command `workbench.action.toggleAuxiliaryBar`
+- [x] Command `workbench.action.toggleZenMode`
 - [ ] Command `workbench.action.toggleFullScreen`
-- [ ] Command `workbench.action.zoomIn`
-- [ ] Command `workbench.action.zoomOut`
-- [ ] Command `workbench.action.zoomReset`
-- [ ] Command `workbench.view.explorer`
+- [x] Command `workbench.action.zoomIn`
+- [x] Command `workbench.action.zoomOut`
+- [x] Command `workbench.action.zoomReset`
+- [x] Command `workbench.view.explorer`
 - [ ] Command `workbench.view.search`
-- [ ] Command `workbench.view.scm`
+- [x] Command `workbench.view.scm`
 - [ ] Command `workbench.view.debug`
 - [ ] Command `workbench.view.extensions`
-- [ ] Command `workbench.action.files.newUntitledFile`
+- [x] Command `workbench.action.files.newUntitledFile` (opens Code panel untitled buffer)
 - [ ] Command `workbench.action.files.openFile`
 - [ ] Command `workbench.action.files.openFolder`
-- [ ] Command `workbench.action.files.save`
-- [ ] Command `workbench.action.files.saveAs`
+- [x] Command `workbench.action.files.save`
+- [x] Command `workbench.action.files.saveAs`
 - [ ] Command `workbench.action.files.saveAll`
-- [ ] Command `workbench.action.closeActiveEditor`
-- [ ] Command `workbench.action.reopenClosedEditor`
-- [ ] Command `workbench.action.splitEditor`
+- [x] Command `workbench.action.closeActiveEditor`
+- [x] Command `workbench.action.reopenClosedEditor`
+- [x] Command `workbench.action.splitEditor`
 - [ ] Command `workbench.action.focusFirstEditorGroup`
 - [ ] Command `workbench.action.navigateBack`
 - [ ] Command `workbench.action.navigateForward`
@@ -713,7 +713,7 @@
 - [ ] Command `editor.action.copyLinesDownAction`
 - [ ] Command `editor.action.moveLinesDownAction`
 - [ ] Command `editor.action.deleteLines`
-- [ ] Command `workbench.action.terminal.toggleTerminal`
+- [x] Command `workbench.action.terminal.toggleTerminal`
 - [ ] Command `workbench.action.terminal.new`
 - [ ] Command `workbench.action.tasks.runTask`
 - [ ] Command `workbench.action.debug.start`
@@ -722,31 +722,31 @@
 - [ ] Command `workbench.action.debug.stepOver`
 - [ ] Command `workbench.action.debug.stepInto`
 - [ ] Command `workbench.action.debug.stepOut`
-- [ ] Command `workbench.action.openSettings`
+- [x] Command `workbench.action.openSettings`
 - [ ] Command `workbench.action.openSettingsJson`
-- [ ] Command `workbench.action.openKeybindings`
+- [x] Command `workbench.action.openKeybindings`
 - [ ] Command `workbench.action.openKeybindingsJson`
-- [ ] Command `workbench.action.selectTheme`
+- [x] Command `workbench.action.selectTheme` (Settings → Profiles picker)
 - [ ] Command `workbench.action.selectIconTheme`
 - [ ] Command `workbench.action.configureSnippets`
-- [ ] Command `workbench.action.openWalkthrough`
+- [x] Command `workbench.action.openWalkthrough`
 - [ ] Command `workbench.action.manageProfiles`
 - [ ] Command `workbench.profiles.switchProfile`
 - [ ] Command `workbench.action.sync.configure`
 - [ ] Command `workbench.action.checkForUpdates`
-- [ ] Command `workbench.action.about`
-- [ ] Command `workbench.action.customizeLayout`
+- [x] Command `workbench.action.about`
+- [x] Command `workbench.action.customizeLayout`
 - [ ] Command `workbench.action.toggleActivityBarVisibility`
 - [ ] Command `workbench.action.movePanelToSecondarySideBar`
 - [ ] Command `workbench.action.createTerminalEditor`
-- [ ] Command `git.stage`
-- [ ] Command `git.unstage`
-- [ ] Command `git.commit`
+- [x] Command `git.stage` (stage-all; per-file stage in Source Control context actions)
+- [x] Command `git.unstage` (unstage-all)
+- [x] Command `git.commit`
 - [ ] Command `git.checkout`
 - [ ] Command `git.branch`
-- [ ] Command `git.pull`
-- [ ] Command `git.push`
-- [ ] Command `git.sync`
+- [x] Command `git.pull`
+- [x] Command `git.push`
+- [x] Command `git.sync`
 - [ ] Command `git.stash`
 - [ ] Command `git.merge`
 - [ ] Command `editor.action.triggerSuggest`

@@ -42,7 +42,8 @@ export {
 } from '@/lib/git-diff-request';
 
 import { FileTypeIcon } from '@/lib/file-icons';
-import { confirmDestructiveEnabled } from '@/lib/settings';
+import { useKeyCommand } from '@/lib/keybindings';
+import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
@@ -112,6 +113,10 @@ export function SourceControl({
       onError,
     }),
   );
+  const smartCommit = useSetting<boolean>('git.enableSmartCommit') === true;
+  const confirmSync = useSetting<boolean>('git.confirmSync') !== false;
+  const pull = useMutation(trpc.git.pull.mutationOptions(mutationOptions));
+  const push = useMutation(trpc.git.push.mutationOptions(mutationOptions));
   const commit = useMutation(
     trpc.git.commit.mutationOptions({
       onSuccess: async () => {
@@ -123,6 +128,33 @@ export function SourceControl({
       onError,
     }),
   );
+
+  const runCommit = async (stagedPaths: string[], allPaths: string[]) => {
+    const text = message.trim();
+    if (!text) return;
+    if (stagedPaths.length === 0 && smartCommit && allPaths.length > 0) {
+      await stage.mutateAsync({ paths: allPaths });
+    }
+    commit.mutate({ message: text });
+  };
+  const runSync = async () => {
+    if (confirmSync && !window.confirm('Sync changes (pull, then push)?')) return;
+    try {
+      await pull.mutateAsync();
+      await push.mutateAsync();
+      toast.add({ title: 'Synced' });
+    } catch {
+      // mutationOptions onError already toasted.
+    }
+  };
+
+  useKeyCommand({
+    id: 'git.sync-command',
+    label: 'Sync changes',
+    category: 'Source Control',
+    defaultBinding: '',
+    handler: () => void runSync(),
+  });
 
   const changeActions = (path: string, kind: ChangeKind): ToolbarAction[] => [
     {
@@ -398,6 +430,16 @@ export function SourceControl({
             untracked.map((path) => changeRow(path, '?', 'untracked')),
           )}
 
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-7 w-full"
+            disabled={pull.isPending || push.isPending}
+            onClick={() => void runSync()}
+          >
+            Sync changes{ahead > 0 ? ` (↑${ahead})` : ''}
+            {behind > 0 ? ` (↓${behind})` : ''}
+          </Button>
           <GitHubSection branch={branch} upstream={upstream} ahead={ahead} />
 
           <Separator className="my-2" />
@@ -410,8 +452,11 @@ export function SourceControl({
               className={compact ? 'text-[13px]' : undefined}
               onKeyDown={(event) => {
                 if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
-                  if (message.trim() && staged.length > 0) {
-                    commit.mutate({ message: message.trim() });
+                  if (message.trim() && (staged.length > 0 || smartCommit)) {
+                    void runCommit(
+                      staged.map((entry) => entry.path),
+                      [...unstaged.map((entry) => entry.path), ...untracked],
+                    );
                   }
                 }
               }}
@@ -419,11 +464,25 @@ export function SourceControl({
             <Button
               size="sm"
               className="h-7"
-              disabled={!message.trim() || staged.length === 0 || commit.isPending}
-              onClick={() => commit.mutate({ message: message.trim() })}
+              disabled={
+                !message.trim() ||
+                (staged.length === 0 && !(smartCommit && changedCount > 0)) ||
+                commit.isPending
+              }
+              onClick={() =>
+                void runCommit(
+                  staged.map((entry) => entry.path),
+                  [...unstaged.map((entry) => entry.path), ...untracked],
+                )
+              }
             >
               <GitCommitHorizontal className="size-3.5" />
-              Commit{staged.length > 0 ? ` ${staged.length} file(s)` : ''}
+              Commit
+              {staged.length > 0
+                ? ` ${staged.length} file(s)`
+                : smartCommit && changedCount > 0
+                  ? ` all ${changedCount} file(s)`
+                  : ''}
             </Button>
           </div>
 

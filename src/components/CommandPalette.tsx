@@ -36,7 +36,13 @@ import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
 import { openClipboardManager } from '@/lib/clipboard';
 import { FileTypeIcon } from '@/lib/file-icons';
-import { bindingLabel, runCommandById, useKeybindingsVersion } from '@/lib/keybindings';
+import {
+  bindingLabel,
+  listCommands,
+  resolveCommandId,
+  runCommandById,
+  useKeybindingsVersion,
+} from '@/lib/keybindings';
 import {
   closeActivePanel,
   floatActivePanel,
@@ -239,7 +245,26 @@ export function CommandPalette({
     ({ action, path }) => [...path, action.label].join(' '),
   );
 
+  // Registry commands (canonical + aliases, e.g. VS Code ids) are
+  // searchable by title, category and id; aliases whose target is not
+  // currently registered are hidden rather than no-ops. Query-only so
+  // the resting palette stays curated.
+  const registeredIds = new Set(listCommands().map((command) => command.id));
+  const commandItems = query
+    ? byScore(
+        listCommands().filter(
+          (command) =>
+            command.handler &&
+            !command.id.startsWith('panel.open.') &&
+            (!command.aliasOf || registeredIds.has(resolveCommandId(command.id))),
+        ),
+        (command) => `command-${command.id}`,
+        (command) => `${command.category} ${command.label} ${command.id}`,
+      ).slice(0, 12)
+    : [];
+
   const nothing =
+    commandItems.length === 0 &&
     panelActions.length === 0 &&
     panelItems.length === 0 &&
     layoutItems.length === 0 &&
@@ -305,6 +330,27 @@ export function CommandPalette({
                   {bindingLabel(action.id) || action.shortcut ? (
                     <span className="text-xs text-muted-foreground">
                       {bindingLabel(action.id) || action.shortcut}
+                    </span>
+                  ) : null}
+                </CommandItem>
+              ))}
+            </CommandGroup>
+          ) : null}
+
+          {commandItems.length > 0 ? (
+            <CommandGroup heading="Commands">
+              {commandItems.map((command) => (
+                <CommandItem
+                  key={command.id}
+                  value={`command-${command.id}`}
+                  onSelect={() => run(`command-${command.id}`, () => runCommandById(command.id))}
+                >
+                  <span className="min-w-0 flex-1 truncate">
+                    {command.category}: {command.label}
+                  </span>
+                  {bindingLabel(command.id) ? (
+                    <span className="text-xs text-muted-foreground">
+                      {bindingLabel(command.id)}
                     </span>
                   ) : null}
                 </CommandItem>

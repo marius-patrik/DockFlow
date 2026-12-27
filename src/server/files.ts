@@ -7,6 +7,12 @@ import { rgPath } from '@vscode/ripgrep';
 import { z } from 'zod';
 import { activeRepoRoot } from './active-repo';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
+import {
+  decodeFileBuffer,
+  detectFileEncoding,
+  encodeFileContent,
+  FILE_ENCODINGS,
+} from './file-encoding';
 import { effectiveHost } from './hosts/effective-host';
 import {
   remoteCopy,
@@ -294,53 +300,74 @@ export const filesRouter = t.router({
       return { path: rel, entries: visible };
     }),
 
-  read: hostProcedure.input(z.object({ path: pathInput })).query(async ({ ctx, input }) => {
-    const host = await effectiveHost(ctx.session.user.id);
-    if (host.kind === 'ssh') {
-      const result = await remoteRead(host, input.path);
-      return { ...result, language: languageForFile(result.path) };
-    }
-    const root = await activeRepoRoot(ctx.session.user.id);
-    const { abs, rel } = resolveWorkspacePath(input.path, root);
-    await assertWorkspacePathAllowed(abs, { root });
-    let buffer: Buffer;
-    try {
-      const info = await stat(abs);
-      if (info.isDirectory()) {
-        throw new TRPCError({ code: 'BAD_REQUEST', message: `Is a directory: ${rel}` });
+  read: hostProcedure
+    .input(z.object({ path: pathInput, encoding: z.enum(FILE_ENCODINGS).optional() }))
+    .query(async ({ ctx, input }) => {
+      const host = await effectiveHost(ctx.session.user.id);
+      if (host.kind === 'ssh') {
+        const result = await remoteRead(host, input.path, input.encoding);
+        return { ...result, language: languageForFile(result.path) };
       }
-      if (info.size > MAX_READ_BYTES) {
-        throw new TRPCError({
-          code: 'PAYLOAD_TOO_LARGE',
-          message: `File is larger than 1 MB: ${rel}`,
-        });
+      const root = await activeRepoRoot(ctx.session.user.id);
+      const { abs, rel } = resolveWorkspacePath(input.path, root);
+      await assertWorkspacePathAllowed(abs, { root });
+      let buffer: Buffer;
+      try {
+        const info = await stat(abs);
+        if (info.isDirectory()) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: `Is a directory: ${rel}` });
+        }
+        if (info.size > MAX_READ_BYTES) {
+          throw new TRPCError({
+            code: 'PAYLOAD_TOO_LARGE',
+            message: `File is larger than 1 MB: ${rel}`,
+          });
+        }
+        buffer = await readFile(abs);
+      } catch (error) {
+        throw fsError(error, rel);
       }
-      buffer = await readFile(abs);
-    } catch (error) {
-      throw fsError(error, rel);
-    }
-    if (buffer.subarray(0, 8192).includes(0)) {
-      throw new TRPCError({ code: 'BAD_REQUEST', message: `Binary file: ${rel}` });
-    }
-    return { path: rel, content: buffer.toString('utf8'), language: languageForFile(rel) };
-  }),
+      const encoding = input.encoding ?? detectFileEncoding(buffer);
+      const content = decodeFileBuffer(buffer, encoding);
+      if (content.slice(0, 8192).includes('\0')) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: `Binary file: ${rel}` });
+      }
+      return { path: rel, content, encoding, language: languageForFile(rel) };
+    }),
 
   write: hostProcedure
-    .input(z.object({ path: pathInput, content: z.string().max(2_000_000) }))
+    .input(
+      z.object({
+        path: pathInput,
+        content: z.string().max(2_000_000),
+        encoding: z.enum(FILE_ENCODINGS).optional(),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       const host = await effectiveHost(ctx.session.user.id);
-      if (host.kind === 'ssh') return remoteWrite(host, input.path, input.content);
+      if (host.kind === 'ssh') {
+        return remoteWrite(host, input.path, input.content, input.encoding);
+      }
       const root = await activeRepoRoot(ctx.session.user.id);
       const { abs, rel } = resolveWorkspacePath(input.path, root);
       assertMutable(rel, root);
       await assertWorkspacePathAllowed(abs, { forbidInternalDirs: true, root });
+      let bytes: Buffer;
+      try {
+        bytes = encodeFileContent(input.content, input.encoding ?? 'utf8');
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Encoding failed',
+        });
+      }
       try {
         await mkdir(path.dirname(abs), { recursive: true });
-        await writeFile(abs, input.content, 'utf8');
+        await writeFile(abs, bytes);
       } catch (error) {
         throw fsError(error, rel);
       }
-      return { path: rel, bytes: Buffer.byteLength(input.content, 'utf8') };
+      return { path: rel, bytes: bytes.length };
     }),
 
   create: hostProcedure

@@ -4,6 +4,7 @@ import { Save, SaveAll } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilePenLine, FileText, FolderOpen, Lock, Redo, Undo } from '@/components/AnimatedIcon';
+import { buildEditorStatusItems } from '@/components/editor-status-items';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,12 +28,10 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import {
   type CursorState,
-  convertEol,
-  detectEol,
+  type EditorEncoding,
   formatCursor,
-  indentationLabel,
-  languageDisplayName,
-  nextTabSize,
+  parseLanguageOverrides,
+  resolveEditorLanguage,
 } from '@/lib/editor-status';
 import { closePanelById, editorPanelId, openFileInEditor } from '@/lib/layout';
 import { ensureLspClient, lspServerForLanguage, workspaceFileUri } from '@/lib/lsp-client';
@@ -44,9 +43,13 @@ import {
   type RevealLineRequest,
   scanSymbols,
 } from '@/lib/outline';
-import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import {
+  applyFileSaveOptions,
+  resolveFileSaveOptions,
+} from '@/lib/workbench-options/apply-file-save-options';
 import { useAppStore } from '@/store/app-store';
 
 type RevealableEditor = {
@@ -163,9 +166,18 @@ function useEditorOmnibar(
 function RealFileEditor({ path }: { path: string }) {
   const monacoTheme = useMonacoTheme();
   const tabSize = useSetting<number>('editor.tabSize');
+  const insertSpaces = useSetting<boolean>('editor.insertSpaces') !== false;
+  const languageOverrides = parseLanguageOverrides(useSetting<unknown>('editor.languageOverrides'));
   const wordWrap = useSetting<boolean>('editor.wordWrap');
   const minimap = useSetting<boolean>('editor.minimap');
+  const detectIndentation = useSetting<boolean>('editor.detectIndentation') === true;
   const formatOnSave = useSetting<boolean>('editor.formatOnSave');
+  const autoSave = useSetting<string>('files.autoSave');
+  const autoSaveDelay = useSetting<number>('files.autoSaveDelay');
+  // Encoding picker state: reopenEncoding re-reads the file decoded as
+  // that encoding; saveEncoding converts on the next save.
+  const [reopenEncoding, setReopenEncoding] = useState<EditorEncoding | null>(null);
+  const [saveEncoding, setSaveEncoding] = useState<EditorEncoding | null>(null);
   const rulers = useSetting<string[]>('editor.rulers');
   const readonly = useAppStore((state) => state.readonlyFiles.includes(path));
   const toggleReadonlyFile = useAppStore((state) => state.toggleReadonlyFile);
@@ -173,6 +185,8 @@ function RealFileEditor({ path }: { path: string }) {
     readOnly: readonly,
     minimap: { enabled: minimap === true },
     tabSize: typeof tabSize === 'number' ? tabSize : 2,
+    insertSpaces,
+    detectIndentation,
     wordWrap: wordWrap === false ? 'off' : 'on',
     rulers: Array.isArray(rulers) ? rulers.map(Number) : [80],
   });
@@ -180,16 +194,23 @@ function RealFileEditor({ path }: { path: string }) {
   const queryClient = useQueryClient();
   const { data: session, isPending: isSessionPending } = useSession();
   const file = useQuery({
-    ...trpc.files.read.queryOptions({ path }),
+    ...trpc.files.read.queryOptions({
+      path,
+      ...(reopenEncoding ? { encoding: reopenEncoding } : {}),
+    }),
     enabled: Boolean(session),
   });
+  const fileEncoding = saveEncoding ?? file.data?.encoding ?? 'utf8';
+  const editorLanguage = file.data
+    ? resolveEditorLanguage(languageOverrides, path, file.data.language)
+    : 'plaintext';
   const lspEnabled = useSetting<boolean>('lsp.enabled');
   const lspServers = useQuery({
     ...trpc.lsp.servers.queryOptions(),
     enabled: Boolean(session) && lspEnabled !== false,
     staleTime: 30_000,
   });
-  const lspServer = file.data ? lspServerForLanguage(file.data.language) : null;
+  const lspServer = file.data ? lspServerForLanguage(editorLanguage) : null;
   const workspaceRoot = lspServers.data?.servers[0]?.workspaceRoot;
   const lspActive = Boolean(lspServer && workspaceRoot && lspEnabled !== false);
   useEffect(() => {
@@ -208,12 +229,16 @@ function RealFileEditor({ path }: { path: string }) {
   }, [path]);
 
   const content = draft ?? file.data?.content ?? '';
-  const dirty = file.data !== undefined && draft !== null && draft !== file.data.content;
+  const dirty =
+    file.data !== undefined &&
+    ((draft !== null && draft !== file.data.content) ||
+      (saveEncoding !== null && saveEncoding !== file.data.encoding));
 
   const save = useMutation(
     trpc.files.write.mutationOptions({
       onSuccess: async () => {
         toast.add({ title: 'Saved', description: path });
+        setSaveEncoding(null);
         await queryClient.invalidateQueries(trpc.files.read.queryFilter({ path }));
         await queryClient.invalidateQueries(trpc.git.status.queryFilter());
       },
@@ -228,13 +253,18 @@ function RealFileEditor({ path }: { path: string }) {
         .getAction('editor.action.formatDocument')
         ?.run()
         .then(() => {
-          const formatted = editorRef.current?.getValue() ?? content;
+          const formatted = applyFileSaveOptions(
+            editorRef.current?.getValue() ?? content,
+            resolveFileSaveOptions(getSettingsValues()),
+          );
           setDraft(formatted);
-          save.mutate({ path, content: formatted });
+          save.mutate({ path, content: formatted, encoding: fileEncoding });
         });
       return;
     }
-    save.mutate({ path, content });
+    const transformed = applyFileSaveOptions(content, resolveFileSaveOptions(getSettingsValues()));
+    if (transformed !== content) setDraft(transformed);
+    save.mutate({ path, content: transformed, encoding: fileEncoding });
   };
   const editorRef = useRef<
     Parameters<NonNullable<React.ComponentProps<typeof Editor>['onMount']>>[0] | null
@@ -246,6 +276,31 @@ function RealFileEditor({ path }: { path: string }) {
     setDirtyFile(path, dirty);
   }, [path, dirty, setDirtyFile]);
   useEffect(() => () => setDirtyFile(path, false), [path, setDirtyFile]);
+
+  // files.autoSave: afterDelay debounces dirty edits; onFocusChange
+  // saves when focus leaves the editor; onWindowChange on window blur.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: content resets the afterDelay debounce on every edit
+  useEffect(() => {
+    if (!dirty || readonly) return;
+    if (autoSave === 'afterDelay') {
+      const delay =
+        typeof autoSaveDelay === 'number' && Number.isFinite(autoSaveDelay)
+          ? Math.min(Math.max(autoSaveDelay, 100), 60000)
+          : 1000;
+      const timer = setTimeout(() => saveRef.current(), delay);
+      return () => clearTimeout(timer);
+    }
+    if (autoSave === 'onWindowChange') {
+      const onBlur = () => saveRef.current();
+      window.addEventListener('blur', onBlur);
+      return () => window.removeEventListener('blur', onBlur);
+    }
+    if (autoSave === 'onFocusChange') {
+      const editor = editorRef.current;
+      const disposable = editor?.onDidBlurEditorText(() => saveRef.current());
+      return () => disposable?.dispose();
+    }
+  }, [autoSave, autoSaveDelay, dirty, readonly, content]);
 
   // Tools live in the toolbar: Save/Undo/Redo register as contributions
   // for this file's tab (and the legacy 'editor' panel serving it).
@@ -338,33 +393,21 @@ function RealFileEditor({ path }: { path: string }) {
         tooltip: 'Go to Line/Column',
         onSelect: () => editorRef.current?.trigger('statusbar', 'editor.action.gotoLine', null),
       },
-      {
-        id: 'editor.indentation',
-        label: indentationLabel(typeof tabSize === 'number' ? tabSize : 2),
-        tooltip: 'Select Indentation (click cycles tab size)',
-        onSelect: () =>
-          updateSettingsValues({
-            'editor.tabSize': nextTabSize(typeof tabSize === 'number' ? tabSize : 2),
-          }),
-      },
-      { id: 'editor.encoding', label: 'UTF-8', tooltip: 'Select Encoding' },
-      {
-        id: 'editor.eol',
-        label: detectEol(content),
-        tooltip: 'Select End of Line Sequence (click converts)',
-        onSelect: () => {
-          if (readonly) return;
-          setDraft(convertEol(content, detectEol(content) === 'LF' ? 'CRLF' : 'LF'));
-        },
-      },
       ...(file.data
-        ? [
-            {
-              id: 'editor.language',
-              label: languageDisplayName(file.data.language),
-              tooltip: 'Select Language Mode',
-            },
-          ]
+        ? buildEditorStatusItems({
+            path,
+            content,
+            readonly,
+            tabSize: typeof tabSize === 'number' ? tabSize : 2,
+            insertSpaces,
+            fileEncoding,
+            detectedLanguage: file.data.language,
+            editorLanguage,
+            languageOverrides,
+            setDraft,
+            setReopenEncoding,
+            setSaveEncoding,
+          })
         : []),
     ],
   });
@@ -387,7 +430,7 @@ function RealFileEditor({ path }: { path: string }) {
       <div className="min-h-0 flex-1">
         <Editor
           path={lspActive && workspaceRoot ? workspaceFileUri(workspaceRoot, path) : path}
-          language={file.data.language}
+          language={editorLanguage}
           theme={monacoTheme}
           value={content}
           onChange={(value) => setDraft(value ?? '')}

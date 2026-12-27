@@ -34,6 +34,22 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
+    title:
+      'VS Code commands and keymap: Ctrl+Shift+P, Ctrl+P, Ctrl+B/J, terminal and git commands in the palette',
+    surface: 'Command palette',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Workspace settings: file auto-save, Explorer sort/reveal, window title, git sync',
+    surface: 'Settings → Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Editor settings: font, guides, folding, minimap, hints and more in Settings → Editor',
+    surface: 'Settings → Editor',
+  },
+  {
+    date: '2026-12-27',
     title: 'Empty workspace is a launchpad: recent files, conversations and pinned apps',
     surface: 'Empty workspace',
   },

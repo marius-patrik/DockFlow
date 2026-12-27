@@ -323,8 +323,17 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
   {
     id: 'panel-status',
     label: 'Panel status',
-    description: 'Status items contributed by the active panel.',
+    description:
+      'Status items contributed by the active panel (editor cursor, indentation, encoding, EOL, language). Right-click the status bar to toggle items.',
     allowedRegions: ALL,
+  },
+  {
+    id: 'notifications-status',
+    label: 'Notifications bell',
+    description:
+      'Notification centre: recent toasts with unread count and do-not-disturb toggle.',
+    allowedRegions: ALL,
+    settingsKeys: ['general.notificationsDoNotDisturb'],
   },
   {
     id: 'active-panel',

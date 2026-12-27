@@ -26,9 +26,30 @@ export interface KeyCommand {
   handler?: () => void;
   /** Allow firing while typing in inputs/Monaco (default: only mod combos). */
   allowInInput?: boolean;
+  /** Set on alias entries: the canonical command id this entry runs. */
+  aliasOf?: string;
+}
+
+/**
+ * A command alias: another id/title/category (e.g. a VS Code command id)
+ * resolving to an existing Dockflow command. Aliases are data over the
+ * shared registry — any profile/keymap can bind them via
+ * `keybindings.overrides`, and they appear in the palette, shortcut
+ * sheet and keybindings editor like canonical commands. An alias never
+ * invents behaviour: it runs its target's handler, and only exists for
+ * commands with a real handler.
+ */
+export interface CommandAlias {
+  id: string;
+  label: string;
+  category: string;
+  targetId: string;
+  defaultBinding?: string;
+  allowInInput?: boolean;
 }
 
 const commands = new Map<string, KeyCommand>();
+const aliases = new Map<string, CommandAlias>();
 let overrides: Record<string, string> = {};
 const listeners = new Set<() => void>();
 let version = 0;
@@ -86,8 +107,51 @@ export function useKeyCommand(command: KeyCommand) {
   );
 }
 
+export function registerCommandAlias(alias: CommandAlias): () => void {
+  const existing = aliases.get(alias.id);
+  aliases.set(alias.id, alias);
+  if (
+    !existing ||
+    existing.label !== alias.label ||
+    existing.category !== alias.category ||
+    existing.targetId !== alias.targetId ||
+    existing.defaultBinding !== alias.defaultBinding
+  ) {
+    emit();
+  }
+  return () => {
+    if (aliases.get(alias.id) === alias) {
+      aliases.delete(alias.id);
+      emit();
+    }
+  };
+}
+
+/** Canonical command id for an id or alias id (cycle-safe). */
+export function resolveCommandId(commandId: string): string {
+  const seen = new Set<string>();
+  let current = commandId;
+  while (aliases.has(current) && !seen.has(current)) {
+    seen.add(current);
+    current = aliases.get(current)?.targetId ?? current;
+  }
+  return current;
+}
+
+function aliasAsCommand(alias: CommandAlias): KeyCommand {
+  return {
+    id: alias.id,
+    label: alias.label,
+    category: alias.category,
+    defaultBinding: alias.defaultBinding ?? '',
+    allowInInput: alias.allowInInput,
+    aliasOf: alias.targetId,
+    handler: () => runCommandById(alias.targetId),
+  };
+}
+
 export function listCommands(): KeyCommand[] {
-  return [...commands.values()].sort(
+  return [...commands.values(), ...[...aliases.values()].map(aliasAsCommand)].sort(
     (a, b) => a.category.localeCompare(b.category) || a.label.localeCompare(b.label),
   );
 }
@@ -104,7 +168,12 @@ export function getBindingOverrides(): Record<string, string> {
 }
 
 export function bindingFor(commandId: string): string {
-  return overrides[commandId] ?? commands.get(commandId)?.defaultBinding ?? '';
+  return (
+    overrides[commandId] ??
+    commands.get(commandId)?.defaultBinding ??
+    aliases.get(commandId)?.defaultBinding ??
+    ''
+  );
 }
 
 export function isOverridden(commandId: string): boolean {
@@ -172,8 +241,13 @@ export function bindingFromEvent(event: KeyboardEvent): string | null {
 /** Commands (other than `exceptId`) currently bound to `binding`. */
 export function conflictsFor(binding: string, exceptId?: string): KeyCommand[] {
   if (!binding) return [];
+  const exceptCanonical = exceptId ? resolveCommandId(exceptId) : null;
   return listCommands().filter(
-    (command) => command.id !== exceptId && bindingFor(command.id) === binding,
+    (command) =>
+      command.id !== exceptId &&
+      // An alias and its target sharing a binding is one command, not a conflict.
+      resolveCommandId(command.id) !== exceptCanonical &&
+      bindingFor(command.id) === binding,
   );
 }
 
@@ -201,7 +275,7 @@ function clearPendingChord() {
 
 /** True when some command's binding starts with `stroke` as chord prefix. */
 export function isChordPrefix(stroke: string): boolean {
-  for (const command of commands.values()) {
+  for (const command of listCommands()) {
     if (!command.handler) continue;
     const binding = bindingFor(command.id);
     if (binding.startsWith(`${stroke} `)) return true;
@@ -210,8 +284,10 @@ export function isChordPrefix(stroke: string): boolean {
 }
 
 function runBoundCommand(binding: string, typing: boolean): boolean {
-  for (const command of commands.values()) {
+  for (const command of listCommands()) {
     if (!command.handler) continue;
+    // An alias whose target is not currently registered must not swallow the key.
+    if (command.aliasOf && !commands.get(resolveCommandId(command.id))?.handler) continue;
     if (bindingFor(command.id) !== binding) continue;
     if (typing && !binding.includes('mod') && !command.allowInInput) return false;
     command.handler();
@@ -223,7 +299,7 @@ function runBoundCommand(binding: string, typing: boolean): boolean {
 /** Binding strings currently bound to a handler (for iframe key forwarding). */
 export function listActiveBindings(): string[] {
   const bindings = new Set<string>();
-  for (const command of commands.values()) {
+  for (const command of listCommands()) {
     if (!command.handler) continue;
     const binding = bindingFor(command.id);
     if (binding) bindings.add(binding);
@@ -266,7 +342,7 @@ export function handleBinding(binding: string, typing = false): boolean {
 
 /** Run a registered command by id (custom context-menu actions). */
 export function runCommandById(commandId: string): boolean {
-  const command = commands.get(commandId);
+  const command = commands.get(resolveCommandId(commandId));
   if (!command?.handler) return false;
   command.handler();
   return true;

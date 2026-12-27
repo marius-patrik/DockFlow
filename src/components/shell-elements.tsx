@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
 import {
-  CircleAlert,
   CircleHelp,
   ClipboardList,
   Columns2,
@@ -16,17 +15,13 @@ import {
   Rows2,
   Save,
   Square,
-  TriangleAlert,
 } from 'lucide-react';
 import { type ComponentType, useEffect, useState } from 'react';
 import {
-  ArrowDown,
-  ArrowUp,
   Clock,
   Database,
   FolderOpen,
   FolderPlus,
-  GitBranch,
   Keyboard,
   LayoutGrid,
   Maximize2,
@@ -54,9 +49,14 @@ import { ShellSettingsButton } from '@/components/SettingsButton';
 import { SetupStatusElement } from '@/components/SetupStatusElement';
 import { SidebarSection } from '@/components/SidebarSection';
 import { SyncStatusElement } from '@/components/SyncStatusElement';
+import {
+  GitStatusElement,
+  NotificationsStatusElement,
+  PanelStatusElement,
+  ProblemsStatusElement,
+} from '@/components/status-elements';
 import { Tip } from '@/components/Tip';
 import { ToolbarMenubarItems } from '@/components/toolbar-items';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Menubar,
@@ -563,88 +563,6 @@ function FileTreeElement() {
   return <SidebarSection />;
 }
 
-function GitStatusElement({ region }: ShellElementProps) {
-  const trpc = useTRPC();
-  const { data: session } = useSession();
-  const gitStatus = useQuery({
-    ...trpc.git.status.queryOptions(),
-    enabled: Boolean(session),
-  });
-  const dirty = gitStatus.data
-    ? gitStatus.data.staged.length +
-      gitStatus.data.unstaged.length +
-      gitStatus.data.untracked.length
-    : 0;
-  return (
-    <button
-      type="button"
-      onClick={() => openPanel('git')}
-      className={`flex items-center gap-(--tab-spacing) text-xs whitespace-nowrap hover:text-foreground max-[720px]:[&>span]:hidden ${
-        region === 'sidebar' ? 'w-full px-(--tab-spacing) py-1' : ''
-      }`}
-    >
-      <GitBranch className="size-3.5 shrink-0" />
-      {gitStatus.data ? (
-        <>
-          <span className="font-medium text-foreground">{gitStatus.data.branch}</span>
-          {gitStatus.data.ahead > 0 ? (
-            <span className="flex items-center">
-              <ArrowUp className="size-3" />
-              {gitStatus.data.ahead}
-            </span>
-          ) : null}
-          {gitStatus.data.behind > 0 ? (
-            <span className="flex items-center">
-              <ArrowDown className="size-3" />
-              {gitStatus.data.behind}
-            </span>
-          ) : null}
-          {dirty > 0 ? <Badge variant="secondary">{dirty} changed</Badge> : <span>clean</span>}
-        </>
-      ) : (
-        <span>{session ? 'no repository' : 'sign in for git'}</span>
-      )}
-    </button>
-  );
-}
-
-/**
- * Problems count (errors / warnings across LSP sessions); click opens
- * the Problems panel. General shell element — any profile can place it.
- */
-function ProblemsStatusElement({ region }: ShellElementProps) {
-  const trpc = useTRPC();
-  const { data: session } = useSession();
-  const servers = useQuery({
-    ...trpc.lsp.servers.queryOptions(),
-    enabled: Boolean(session),
-    refetchInterval: 5000,
-  });
-  const totals = (servers.data?.servers ?? []).reduce(
-    (sum, server) => ({
-      errors: sum.errors + server.diagnostics.errors,
-      warnings: sum.warnings + server.diagnostics.warnings,
-    }),
-    { errors: 0, warnings: 0 },
-  );
-  return (
-    <Tip content="Problems">
-      <button
-        type="button"
-        onClick={() => openPanel('problems')}
-        className={`flex h-full items-center gap-(--tab-spacing) px-(--statusbar-item-padding-x) text-xs whitespace-nowrap hover:text-foreground ${
-          region === 'sidebar' ? 'w-full py-1' : ''
-        }`}
-      >
-        <CircleAlert className="size-3.5 shrink-0" />
-        {totals.errors}
-        <TriangleAlert className="size-3.5 shrink-0" />
-        {totals.warnings}
-      </button>
-    </Tip>
-  );
-}
-
 function DbHealthElement({ region }: ShellElementProps) {
   const trpc = useTRPC();
   const health = useQuery({
@@ -666,40 +584,6 @@ function DbHealthElement({ region }: ShellElementProps) {
           ? `database: ${health.data.database}`
           : 'checking…'}
     </button>
-  );
-}
-
-function PanelStatusElement({ region }: ShellElementProps) {
-  const contributions = useActiveToolbarContributions();
-  if (contributions.status.length === 0) return null;
-  return (
-    <div
-      className={`flex gap-3 text-xs whitespace-nowrap ${
-        region === 'sidebar'
-          ? 'flex-col gap-(--shell-spacing) px-(--tab-spacing) py-(--shell-spacing)'
-          : 'items-center'
-      }`}
-    >
-      {contributions.status.map((item) =>
-        item.onSelect ? (
-          <Tip key={item.id} content={item.tooltip ?? item.label}>
-            <button
-              type="button"
-              onClick={item.onSelect}
-              className="flex h-full items-center gap-(--tab-spacing) px-(--statusbar-item-padding-x) whitespace-nowrap hover:text-foreground"
-            >
-              {item.icon ? <item.icon className="size-3.5" /> : null}
-              {item.label}
-            </button>
-          </Tip>
-        ) : (
-          <span key={item.id} className="flex items-center gap-(--tab-spacing)">
-            {item.icon ? <item.icon className="size-3.5" /> : null}
-            {item.label}
-          </span>
-        ),
-      )}
-    </div>
   );
 }
 
@@ -1046,6 +930,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'sync-status': () => <SyncStatusElement />,
   'db-health': DbHealthElement,
   'panel-status': PanelStatusElement,
+  'notifications-status': NotificationsStatusElement,
   'active-panel': ActivePanelElement,
   clock: ClockElement,
   // Separator owns no spacing: region flex gap (1x) is the only separation

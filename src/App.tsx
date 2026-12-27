@@ -115,6 +115,7 @@ import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/syn
 import { runActiveToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
+import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
 import { useFileWatch } from '@/lib/watch';
 import type { AppRouter } from '@/server/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
@@ -349,6 +350,8 @@ function DockflowShell() {
   const centeredLayoutWidth = useSetting<number>('general.centeredLayoutWidth');
   const zenCenterLayout = useSetting<boolean>('general.zenCenterLayout') !== false;
   const zenSilentNotifications = useSetting<boolean>('general.zenSilentNotifications') !== false;
+  const notificationsDoNotDisturb =
+    useSetting<boolean>('general.notificationsDoNotDisturb') === true;
   const mainCentered = centeredLayout || (zenMode && zenCenterLayout);
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
@@ -789,6 +792,66 @@ function DockflowShell() {
           handler: () => openPanel(id),
         }),
       ),
+      // Canonical targets for command aliases (VS Code catalogue in
+      // lib/vscode-command-aliases.ts): toolbar-delegating like file.save,
+      // plus settings-tab and terminal toggles.
+      registerCommand({
+        id: 'file.save-as',
+        label: 'Save as',
+        category: 'File',
+        defaultBinding: '',
+        handler: () => runActiveToolbarAction('file.save-as'),
+      }),
+      ...(
+        [
+          ['git.stage-all-command', 'Stage all changes', 'git.stage-all'],
+          ['git.unstage-all-command', 'Unstage all changes', 'git.unstage-all'],
+          ['git.commit-command', 'Commit', 'git.commit'],
+          ['git.pull-command', 'Pull', 'git.pull'],
+          ['git.push-command', 'Push', 'git.push'],
+        ] as const
+      ).map(([id, label, actionId]) =>
+        registerCommand({
+          id,
+          label,
+          category: 'Source Control',
+          defaultBinding: '',
+          handler: () => runActiveToolbarAction(actionId),
+        }),
+      ),
+      registerCommand({
+        id: 'terminal.toggle',
+        label: 'Toggle terminal',
+        category: 'Terminal',
+        defaultBinding: '',
+        handler: () => {
+          if (useAppStore.getState().activePanelId === 'terminal') closeActivePanel();
+          else openPanel('terminal');
+        },
+      }),
+      ...(
+        [
+          ['general.keybindings', 'Open keyboard shortcuts', 'keybindings'],
+          ['general.select-theme', 'Select colour theme / profile', 'profiles'],
+        ] as const
+      ).map(([id, label, tab]) =>
+        registerCommand({
+          id,
+          label,
+          category: 'General',
+          defaultBinding: '',
+          handler: () => {
+            try {
+              sessionStorage.setItem('dockflow.pendingSettingsTab', tab);
+            } catch {
+              // Event below still covers the already-open case.
+            }
+            openPanel('settings');
+            window.dispatchEvent(new CustomEvent('dockflow:settings-tab', { detail: tab }));
+          },
+        }),
+      ),
+      registerVscodeCommandAliases(),
     ];
     const onKeyDown = (event: KeyboardEvent) => handleKeybindingEvent(event);
     const onOpenPalette = () => setPaletteOpen(true);
@@ -967,7 +1030,8 @@ function DockflowShell() {
           />
         </Suspense>
       ) : null}
-      {zenMode && zenSilentNotifications ? null : <Toaster />}
+      {/* Suppressed toasts still record into the notification centre. */}
+      {(zenMode && zenSilentNotifications) || notificationsDoNotDisturb ? null : <Toaster />}
     </div>
   );
 }

@@ -266,3 +266,91 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `src/lib/editor-status.ts` unit-tested 5/5. Remaining slice 6:
   feedback/bell, branch/encoding/language pickers, right-click item
   toggle menu, extension items. Remaining slices: 3, 9, 10, 11.
+- 2026-12-27: slice 6 complete — status pickers + bell + item toggles,
+  all general customisation: `ToolbarStatusItem.menu` picker mechanism
+  rendered by panel-status; branch picker on git-status (local +
+  remote-tracking checkout); indentation picker (spaces/tabs × 2/4/8,
+  convert indentation, `editor.insertSpaces`); encoding picker with
+  real server codec (`src/server/file-encoding.ts`: UTF-8/BOM,
+  UTF-16 LE/BE, Windows-1250/1252, ISO-8859-1/2, detection, local +
+  SSH, unrepresentable = error) for reopen/save; EOL picker; language
+  picker with per-file `editor.languageOverrides`; notifications bell
+  element + centre history (every toast records, DND/zen-suppressed
+  included) with unread count and `general.notificationsDoNotDisturb`;
+  right-click Status bar items toggle submenu persisted in
+  `general.hiddenStatusItems`. VS Code profile: bell at bar right end,
+  tabSize 4 + insertSpaces as layout data. Parity 18 -> 21/652.
+  Remaining slice 6: extension status items only. Remaining slices:
+  3 (Codicon/Seti dependency pick), 9, 10, 11.
+- 2026-12-27: slice 9 (settings data, editor namespace) — 32 new
+  general `editor.*` settings (font family/ligatures, line height,
+  detect indentation, smooth scrolling, scroll beyond last line,
+  render whitespace/control characters, bracket colourisation +
+  guides, sticky scroll, inlay hints, code lens, hover delay,
+  parameter hints, quick/snippet suggestions, folding + controls,
+  links, colour decorators, occurrences/selection highlight, match
+  brackets, format on type/paste, smooth caret, ambiguous-Unicode
+  highlight, minimap characters/max column/autohide), all
+  theme-managed and resolved by the pure, unit-tested
+  `src/lib/editor-options/resolve-editor-settings-options.ts` into
+  `useMonacoOptions` (stock defaults < settings < caller; reduced
+  motion still wins). Schema defaults reproduce stock Dockflow; the
+  VS Code profile ships its differing defaults (detect indentation,
+  control characters, scroll beyond last line, minimap characters,
+  max column 120) as layout data. Parity §28: 39 editor keys flipped
+  (incl. pre-existing fontSize/tabSize/insertSpaces/wordWrap/minimap/
+  formatOnSave/rulers), 21 -> 60 checked / 591 open. Remaining
+  slice 9: workbench/window/files/explorer/search/terminal/scm keys,
+  keybindings editor + VS Code keymap data, command id/title data
+  (§30). Remaining slices: 3 (Codicon/Seti dependency pick), 10, 11.
+- 2026-12-27: slice 9 continued (settings data, workspace namespaces)
+  — 31 new general settings across workbench/window/files/explorer/
+  search/git/terminal plus the remaining editor keys (guides highlight,
+  accessibility, inline suggest, mouse-wheel zoom, fast scroll,
+  multi-cursor modifier, find seeding), all theme-managed with pure
+  unit-tested resolvers (`lib/workbench-options`, editor-options).
+  Consumers are real: file auto-save (delay/focus/window) + save
+  transforms (trim/final-newline/EOL) in the editor panel, Explorer
+  sort/confirm-delete/auto-reveal/git decorations/open-editors cap,
+  tree indent + indent guides, tab label format, window title template
+  + OS colour-scheme detection + font aliasing in `applySettings`,
+  search result cap, terminal font family + copy-on-selection, and
+  Source Control Sync (pull then push, confirmable) + smart commit.
+  Schema defaults reproduce stock Dockflow; the VS Code profile ships
+  its differing defaults (tree indent 8, guides always, antialiased,
+  title template, open editors 9, search 20000, smart commit, find
+  auto-find never) as layout data. Parity §28: 41 keys flipped (incl.
+  pre-existing colour/icon theme, activity-bar/sidebar/panel location,
+  zoom, startup editor, terminal font size/cursor/scrollback now
+  evidenced), 60 -> 101 checked / 550 open. Remaining slice 9:
+  keybindings editor + VS Code keymap data, command id/title data
+  (§30), and the long-tail keys (files.exclude/associations/encoding,
+  explorer nesting, search exclude/ignore, debug/extensions/telemetry).
+  Remaining slices: 3 (Codicon/Seti dependency pick), 10, 11.
+- 2026-12-27: slice 9 continued (command data + keymap) — general
+  command-alias registry (`registerCommandAlias` in
+  `lib/keybindings.ts`: alias id/title/category resolves to an existing
+  command, overrides may bind either id, alias/target sharing a binding
+  is not a conflict, orphan aliases never swallow keys, aliases appear
+  in palette/shortcut sheet/keybindings editor). VS Code catalogue
+  (`lib/vscode-command-aliases.ts`) lists only the 30 §30 commands with
+  real Dockflow handlers (workbench toggles/zoom/views, file
+  save/save-as/new-untitled, close/reopen/split editor, terminal
+  toggle, settings/keybindings/theme/walkthrough/about/customize
+  layout, git stage-all/unstage-all/commit/pull/push/sync); debug,
+  tasks, extensions and editor-action commands stay unlisted until
+  handlers exist. Aliases carry no default binding:
+  `keybindings.overrides` is now theme-managed, so any profile can ship
+  a keymap as layer data; the VS Code profile ships its keymap in
+  `profiles/vscode/keybindings.json` (mod+shift+p, mod+p, mod+b/j/alt+b,
+  mod+k z, zoom, mod+shift+e/g, mod+n/s/shift+s/w/shift+t, mod+\,
+  mod+`, mod+,, mod+k mod+s/t) and unbinds conflicting Dockflow
+  defaults in that profile only. Palette gains a searchable Commands
+  group (title/category/id, frecency, binding hints). New canonical
+  commands: file.save-as, git.*-command toolbar delegations,
+  git.sync-command (Source Control), terminal.toggle,
+  general.keybindings / general.select-theme (Settings tab deep-link).
+  Parity 101 -> 132 checked / 520 open. Remaining slice 9: keybindings
+  editor when-clauses/copy-id + keybindings.json schema, long-tail
+  settings keys, editor/debug/extensions command handlers. Remaining
+  slices: 3 (Codicon/Seti dependency pick), 10, 11.

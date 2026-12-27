@@ -30,10 +30,15 @@ import {
 } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
-import { confirmDestructiveEnabled } from '@/lib/settings';
+import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
+import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
+import {
+  resolveExplorerSortOrder,
+  sortExplorerEntries,
+} from '@/lib/workbench-options/sort-explorer-entries';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 
 let fileTreeActions: { newFile: () => void; newFolder: () => void; refresh: () => void } | null =
@@ -93,11 +98,48 @@ export function FileTree({
   const [searchQuery, setSearchQuery] = useState('');
   const [focusedEntry, setFocusedEntry] = useState<FileEntry | null>(null);
   const fileClipboard = useFileClipboard();
+  const sortOrder = resolveExplorerSortOrder(useSetting('explorer.sortOrder'));
+  const confirmDelete = useSetting<boolean>('explorer.confirmDelete') !== false;
+  const autoReveal = useSetting<boolean>('explorer.autoReveal') !== false;
+  const decorationsBadges = useSetting<boolean>('explorer.decorationsBadges') !== false;
+  const decorationsColors = useSetting<boolean>('explorer.decorationsColors') !== false;
+  const workbench = resolveWorkbenchOptions({
+    'workbench.treeIndent': useSetting('workbench.treeIndent'),
+    'workbench.treeRenderIndentGuides': useSetting('workbench.treeRenderIndentGuides'),
+  });
+  const gitStatus = useQuery({
+    ...trpc.git.status.queryOptions(),
+    enabled: Boolean(session) && (decorationsBadges || decorationsColors),
+  });
+  const gitDecorations = new Map<string, string>();
+  if (gitStatus.data) {
+    for (const entry of gitStatus.data.unstaged) gitDecorations.set(entry.path, entry.status);
+    for (const entry of gitStatus.data.staged) gitDecorations.set(entry.path, entry.status);
+    for (const path of gitStatus.data.untracked) gitDecorations.set(path, 'U');
+  }
+  const decorationFor = (path: string): string | undefined => {
+    const direct = gitDecorations.get(path);
+    if (direct) return direct;
+    for (const changed of gitDecorations.keys()) {
+      if (changed.startsWith(`${path}/`)) return 'M';
+    }
+    return undefined;
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => setSearchQuery(searchInput.trim()), 300);
     return () => clearTimeout(timer);
   }, [searchInput]);
+
+  useEffect(() => {
+    if (!autoReveal || !selectedFile) return;
+    const timer = setTimeout(() => {
+      document
+        .querySelector(`[data-explorer-path="${CSS.escape(selectedFile)}"]`)
+        ?.scrollIntoView({ block: 'nearest' });
+    }, 150);
+    return () => clearTimeout(timer);
+  }, [autoReveal, selectedFile]);
 
   const invalidate = async () => {
     await queryClient.invalidateQueries(trpc.files.list.queryFilter());
@@ -210,7 +252,7 @@ export function FileTree({
   }
 
   const openDialog = (state: NonNullable<DialogState>) => {
-    if (state.kind === 'delete' && !confirmDestructiveEnabled()) {
+    if (state.kind === 'delete' && (!confirmDelete || !confirmDestructiveEnabled())) {
       remove.mutate({ path: state.entry.path });
       return;
     }
@@ -340,6 +382,7 @@ export function FileTree({
         <button
           key={entry.path}
           type="button"
+          data-explorer-path={entry.path}
           {...ctxAttrs('file', { path: entry.path, name: entry.name, label: entry.name })}
           data-highlight-active={selectedFile === entry.path || undefined}
           onClick={() => {
@@ -352,10 +395,38 @@ export function FileTree({
             compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
             selectedFile === entry.path && 'bg-accent text-accent-foreground',
           )}
-          style={{ paddingLeft: `${depth * 14 + 22}px` }}
+          style={{
+            paddingLeft: `${depth * workbench.treeIndent + 22}px`,
+            ...(workbench.treeRenderIndentGuides !== 'none' && depth > 0
+              ? {
+                  backgroundImage: `repeating-linear-gradient(to right, transparent 0, transparent ${workbench.treeIndent - 1}px, var(--border) ${workbench.treeIndent - 1}px, var(--border) ${workbench.treeIndent}px)`,
+                  backgroundSize: `${depth * workbench.treeIndent}px 100%`,
+                  backgroundRepeat: 'no-repeat',
+                  backgroundPosition: '8px 0',
+                }
+              : {}),
+          }}
         >
           <FileTypeIcon name={entry.name} />
-          <span className="min-w-0 truncate">{entry.name}</span>
+          <span
+            className={cn(
+              'min-w-0 truncate',
+              decorationsColors &&
+                decorationFor(entry.path) &&
+                (decorationFor(entry.path) === 'U'
+                  ? 'text-emerald-600 dark:text-emerald-400'
+                  : decorationFor(entry.path) === 'D'
+                    ? 'text-destructive line-through'
+                    : 'text-amber-600 dark:text-amber-400'),
+            )}
+          >
+            {entry.name}
+          </span>
+          {decorationsBadges && decorationFor(entry.path) ? (
+            <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
+              {decorationFor(entry.path)}
+            </span>
+          ) : null}
         </button>
       );
     }
@@ -367,6 +438,10 @@ export function FileTree({
         compact={compact}
         renderEntry={renderEntry}
         onFocusEntry={setFocusedEntry}
+        sortOrder={sortOrder}
+        treeIndent={workbench.treeIndent}
+        autoRevealPath={autoReveal ? selectedFile : null}
+        decoration={decorationsBadges ? decorationFor(entry.path) : undefined}
       />
     );
   };
@@ -441,7 +516,7 @@ export function FileTree({
               </div>
             </PanelEmpty>
           ) : (
-            root.data.entries.map((entry) => renderEntry(entry, 0))
+            sortExplorerEntries(root.data.entries, sortOrder).map((entry) => renderEntry(entry, 0))
           )}
         </div>
       </ScrollArea>
@@ -513,15 +588,27 @@ function DirectoryNode({
   compact,
   renderEntry,
   onFocusEntry,
+  sortOrder,
+  treeIndent,
+  autoRevealPath,
+  decoration,
 }: {
   entry: FileEntry;
   depth: number;
   compact: boolean;
   renderEntry: (entry: FileEntry, depth: number) => React.ReactNode;
   onFocusEntry: (entry: FileEntry) => void;
+  sortOrder: ReturnType<typeof resolveExplorerSortOrder>;
+  treeIndent: number;
+  autoRevealPath: string | null;
+  decoration?: string;
 }) {
   const trpc = useTRPC();
   const [open, setOpen] = useState(false);
+  // explorer.autoReveal: expand ancestors of the active file.
+  useEffect(() => {
+    if (autoRevealPath?.startsWith(`${entry.path}/`)) setOpen(true);
+  }, [autoRevealPath, entry.path]);
   const children = useQuery({
     ...trpc.files.list.queryOptions({ path: entry.path }),
     enabled: open,
@@ -539,13 +626,18 @@ function DirectoryNode({
               'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
               compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',
             )}
-            style={{ paddingLeft: `${depth * 14 + 8}px` }}
+            style={{ paddingLeft: `${depth * treeIndent + 8}px` }}
           >
             <ChevronRight
               className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
             />
             <FolderTypeIcon open={open} />
             <span className="min-w-0 truncate">{entry.name}</span>
+            {decoration ? (
+              <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">
+                {decoration}
+              </span>
+            ) : null}
           </button>
         }
       />
@@ -557,12 +649,14 @@ function DirectoryNode({
         ) : children.data.entries.length === 0 ? (
           <p
             className="py-1 text-xs text-muted-foreground"
-            style={{ paddingLeft: `${depth * 14 + 36}px` }}
+            style={{ paddingLeft: `${depth * treeIndent + 36}px` }}
           >
             empty
           </p>
         ) : (
-          children.data.entries.map((child) => renderEntry(child, depth + 1))
+          sortExplorerEntries(children.data.entries, sortOrder).map((child) =>
+            renderEntry(child, depth + 1),
+          )
         )}
       </CollapsibleContent>
     </Collapsible>
