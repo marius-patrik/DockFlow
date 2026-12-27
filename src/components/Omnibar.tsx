@@ -620,9 +620,12 @@ export function ShellOmnibar({ region }: { region: ShellRegionId }) {
  */
 export function CommandCentre() {
   const { t } = useTranslation();
+  // window.commandCenter: master switch over the placed element.
+  const commandCenter = useSetting<boolean>('window.commandCenter') !== false;
   const binding = usePaletteBinding();
   const activeRepo = useAppStore((state) => state.activeRepo);
   const workspace = activeRepo.fullName ?? activeRepo.label;
+  if (!commandCenter) return null;
   return (
     <div className="flex min-w-0 flex-1 items-center justify-center gap-(--shell-spacing)">
       <Tip
