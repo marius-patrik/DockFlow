@@ -70,6 +70,25 @@ import {
   textToTableRows,
 } from '../lib/document/insert-tables';
 import {
+  autoFitColumnWidths,
+  deleteCells,
+  deleteColumns,
+  deleteRows,
+  distributeColumnWidths,
+  evaluateTableFormula,
+  insertCells,
+  insertColumns,
+  insertRows,
+  mergeCells,
+  normalizeGrid,
+  normalizeTableProperties,
+  resolveTableStyle,
+  sortTable,
+  splitCell,
+  splitTableAtRow,
+  TABLE_STYLES,
+} from '../lib/document/tables';
+import {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
   DATE_TIME_FORMATS,
@@ -1364,6 +1383,101 @@ export const documentRouter = t.router({
           input.other,
         ),
       })),
+  }),
+  /** Tables full feature set (docs/plans/document-tables.md). */
+  tables: t.router({
+    styles: protectedProcedure.query(() => TABLE_STYLES),
+    properties: protectedProcedure
+      .input(
+        z.object({
+          properties: z.record(z.string(), z.unknown()).optional(),
+          rows: z.number().int().min(0).max(200).optional(),
+          cols: z.number().int().min(0).max(63).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const properties = normalizeTableProperties(input.properties as never);
+        return {
+          properties,
+          resolved: resolveTableStyle(properties, input.rows ?? 0, input.cols ?? 0),
+        };
+      }),
+    operate: protectedProcedure
+      .input(
+        z.object({
+          grid: z.array(z.array(z.unknown()).max(63)).max(200),
+          op: z.enum([
+            'insertRows', 'insertColumns', 'deleteRows', 'deleteColumns',
+            'insertCellsRight', 'insertCellsDown', 'deleteCellsLeft', 'deleteCellsUp',
+            'mergeCells', 'splitCell', 'splitTable', 'sort',
+            'distributeWidths', 'autoFitWidths',
+          ]),
+          row: z.number().int().min(0).max(200).optional(),
+          col: z.number().int().min(0).max(63).optional(),
+          rowTo: z.number().int().min(0).max(200).optional(),
+          colTo: z.number().int().min(0).max(63).optional(),
+          count: z.number().int().min(1).max(100).optional(),
+          sortKeys: z
+            .array(
+              z.object({
+                column: z.number().int().min(0).max(62),
+                direction: z.enum(['ascending', 'descending']),
+                type: z.enum(['text', 'number', 'date']),
+              }),
+            )
+            .max(3)
+            .optional(),
+          hasHeader: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const grid = normalizeGrid(input.grid);
+        const row = input.row ?? 0;
+        const col = input.col ?? 0;
+        switch (input.op) {
+          case 'insertRows': return { grid: insertRows(grid, row, input.count) };
+          case 'insertColumns': return { grid: insertColumns(grid, col, input.count) };
+          case 'deleteRows': return { grid: deleteRows(grid, row, input.count) };
+          case 'deleteColumns': return { grid: deleteColumns(grid, col, input.count) };
+          case 'insertCellsRight': return { grid: insertCells(grid, row, col, 'right', input.count) };
+          case 'insertCellsDown': return { grid: insertCells(grid, row, col, 'down', input.count) };
+          case 'deleteCellsLeft': return { grid: deleteCells(grid, row, col, 'left') };
+          case 'deleteCellsUp': return { grid: deleteCells(grid, row, col, 'up') };
+          case 'mergeCells':
+            return { grid: mergeCells(grid, row, col, input.rowTo ?? row, input.colTo ?? col) };
+          case 'splitCell': return { grid: splitCell(grid, row, col) };
+          case 'splitTable': {
+            const [head, tail] = splitTableAtRow(grid, row);
+            return { grid: head, tail };
+          }
+          case 'sort':
+            return { grid: sortTable(grid, input.sortKeys ?? [], input.hasHeader !== false) };
+          case 'distributeWidths':
+            return { grid, widthsCm: distributeColumnWidths(grid[0]?.length ?? 1) };
+          case 'autoFitWidths':
+            return { grid, widthsCm: autoFitColumnWidths(grid) };
+        }
+      }),
+    formula: protectedProcedure
+      .input(
+        z.object({
+          formula: z.string().max(500),
+          grid: z.array(z.array(z.string().max(1000)).max(63)).max(200),
+          row: z.number().int().min(0).max(200).optional(),
+          col: z.number().int().min(0).max(63).optional(),
+          bookmarks: z.record(z.string().max(64), z.number().finite()).optional(),
+          format: z.string().max(64).optional(),
+        }),
+      )
+      .mutation(({ input }) =>
+        evaluateTableFormula(
+          input.formula,
+          input.grid,
+          { row: input.row ?? 0, col: input.col ?? 0 },
+          input.bookmarks ?? {},
+          input.format,
+        ),
+      ),
   }),
   tools: protectedProcedure.query(() => toolVersions()),
 
