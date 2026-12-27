@@ -64,11 +64,11 @@
 - [ ] Firefox/Safari fallback (directory input import, upload-to-server offer)
 - [ ] Server library source (uploaded files, Postgres catalogue + content-addressed object store, dedupe by hash)
 - [ ] Resumable chunked upload to server library with progress/cancel
-- [ ] Mixed library: client + server + remote copies in one browse/search/playlists
-- [ ] Track locations model (multiple copies per recording, preferred copy, availability states)
-- [ ] Playback resolver picks best available copy (same-device, server original/transcode, free stream, relay, YouTube embed)
-- [ ] Residency badges per track/album (this device / server / remote) and storage filters
-- [ ] Client scan via manifest diff; bytes uploaded transiently for analysis only, discarded unless kept
+- [ ] Mixed library: client + server + remote copies in one browse/search/playlists (slice 34: copies unified in Residency view + resolver; browse/search still per-row)
+- [x] Track locations model (multiple copies per recording, preferred copy, availability states) — primary row copy + stored extra copies in external_refs, deduped, one preferred (slice 34)
+- [x] Playback resolver picks best available copy (same-device, server original/transcode, free stream, relay, YouTube embed) — scored candidates with skip reasons, preferred/lossless/bitrate-cap aware (slice 34)
+- [x] Residency badges per track/album (this device / server / remote) and storage filters — Residency section badges + all/this-device/server/remote/multi-copy/unavailable filters (slice 34)
+- [ ] Client scan via manifest diff; bytes uploaded transiently for analysis only, discarded unless kept (slice 34: manifest diff contract + procedure; FSA scan pending)
 - [ ] Client-device playback with server unreachable (catalogued tracks)
 - [ ] Exotic codec on client file via transient server transcode (keep-transcode offered)
 - [ ] Owner-device relay: other devices stream from the owning client while it is online (consent, caps)
@@ -78,8 +78,8 @@
 - [ ] Delete server copies keeping client originals (and vice versa), confirmation-gated
 - [ ] Per-device source registry (each device registers its own folders, named devices)
 - [ ] Tag write-back through client handle and to server objects, undoable
-- [ ] Server quota/usage per account; client storage estimate display
-- [ ] Unified source abstraction (scan/openRange/watch/writeTags capabilities) for client/server/remote
+- [ ] Server quota/usage per account; client storage estimate display (slice 34: usage per kind + quota accounting + client estimate in Residency view; quota setting wiring pending)
+- [ ] Unified source abstraction (scan/openRange/watch/writeTags capabilities) for client/server/remote (slice 34: capability descriptors for all five kinds; executable adapters pending)
 
 ## Catalogue search & acquisition
 

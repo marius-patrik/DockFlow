@@ -604,7 +604,7 @@ geometry nodes, rigging/animation, physics, rendering,
 quadriflow/retopology.
 
 ### 5.16b Music (Spotify + Apple Music parity) — slices 1-33 in code
-Panel `music`; 488-item checklist in `docs/parity/music.md` (281 checked / 207 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+Panel `music`; 488-item checklist in `docs/parity/music.md` (284 checked / 204 open); plan + contract in `docs/plans/music-app.md`. Catalogue
 search (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, YouTube matching,
 magnet/YouTube/HTTP acquisition with rights attestation, client-device
 or server-DB residency, queue/playlists/smart playlists, library
@@ -655,7 +655,7 @@ relink, corrupt quarantine, per-source quota usage and
 backup/restore. Playback engine depth (slice 32) executes
 ReplayGain/loudness gain, tone/balance/mono/night DSP, buffered
 seek bar, resume positions, context sleep timer, intro skip and
-bounded error recovery. Free & legal remote sources (slice 33) add Internet Archive + Audius search/browse/stream, Jamendo (free client id), Bandcamp/SoundCloud/FMA link-outs, per-source toggles, licence badges and licence-verified download. Every `music.*` procedure is an MCP tool. Acceptance verified:
+bounded error recovery. Free & legal remote sources (slice 33) add Internet Archive + Audius search/browse/stream, Jamendo (free client id), Bandcamp/SoundCloud/FMA link-outs, per-source toggles, licence badges and licence-verified download. Library residency (slice 34) adds the track-locations model (multiple copies per recording, preferred copy, availability), the scored playback resolver, residency badges + storage filters, client-scan manifest diff, source-capability descriptors and quota usage, with a Residency section. Every `music.*` procedure is an MCP tool. Acceptance verified:
 catalogue search finds Yzomandias with metadata and lyrics.
 
 ### 5.16c Video (VLC parity) — slices 1–22 live in code

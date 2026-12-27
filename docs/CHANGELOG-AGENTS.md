@@ -4203,3 +4203,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   view with unified local+remote search, source/licence badges,
   per-source toggles, link-outs, EN/CS/SK. Archive + Audius
   live-verified; Jamendo needs `JAMENDO_CLIENT_ID`. 11 boxes (281/207).
+- 2026-12-27: Music slice 34 library residency: track-locations model
+  (primary + stored extra copies, preferred, availability), scored
+  playback resolver with skip reasons, residency badges + storage
+  filters, client manifest diff, source-capability descriptors,
+  quota usage (`music-residency.ts`), `music.residency*` /
+  `trackLocations` / `resolvePlayback` / location mutations auto-MCP,
+  Residency section, EN/CS/SK. 3 boxes flipped (284/204).
