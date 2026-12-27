@@ -1886,3 +1886,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   any-annotation comment false positives (4→0). Remaining verify
   failures: typecheck OOM under parallel load, ratchets
   (biomeIgnore 108/93, god-files, AGENTS 469/460).
+- 2026-12-27: Integration verify typecheck (heavy-gate +
+  GOMEMLIMIT=1536MiB avoids the OOM kill): 174 errors on c3b5e3c,
+  39 of them missing-name (TS2304/2552) runtime ReferenceErrors —
+  restored `MenuState`, `ChangeKind`/`STAGE_VERB`,
+  `WS_CONTROL_PREFIX` (values from git history) and missing imports
+  in ShellEditPanel/DiagramVisualEditor/Inspector/to-rf-nodes/
+  layout/thread-detail, fixed EffectsPanel `envelope` alias and
+  FlowPanel `newKey`. Remaining ~135 type errors are pre-existing
+  (sheet-formula-parser Node shadow 16, github payloads, music
+  views, tests) and need their own slices.
