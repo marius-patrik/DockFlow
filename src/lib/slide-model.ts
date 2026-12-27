@@ -565,6 +565,60 @@ export const slideThemeSchema = z.object({
 });
 export type SlideTheme = z.infer<typeof slideThemeSchema>;
 
+/** Record (slice 19, §9): per-slide narration, ink, captions, cameo. */
+export const slideCaptionCueSchema = z.object({
+  startMs: z.number().min(0).max(3_600_000).default(0),
+  endMs: z.number().min(0).max(3_600_000).default(0),
+  text: z.string().max(500).default(''),
+});
+export type SlideCaptionCue = z.infer<typeof slideCaptionCueSchema>;
+
+export const slideRecordStrokeSchema = z.object({
+  tool: z.enum(['pen', 'highlighter', 'laser']).default('pen'),
+  color: z.string().max(32).default('#e81123'),
+  points: z
+    .array(
+      z.object({
+        x: z.number().min(0).max(1).default(0),
+        y: z.number().min(0).max(1).default(0),
+        tMs: z.number().min(0).max(3_600_000).default(0),
+      }),
+    )
+    .max(2_000)
+    .default([]),
+});
+export type SlideRecordStroke = z.infer<typeof slideRecordStrokeSchema>;
+
+export const slideRecordingSchema = z.object({
+  narrationDataUrl: z.string().max(12_000_000).default(''),
+  narrationMime: z.string().max(100).default(''),
+  narrationDurationMs: z.number().min(0).max(3_600_000).default(0),
+  recordedAt: z.string().max(40).default(''),
+  strokes: z.array(slideRecordStrokeSchema).max(500).default([]),
+  captions: z.array(slideCaptionCueSchema).max(1_000).default([]),
+  cameo: z.boolean().default(false),
+  cameoCorner: z
+    .enum(['bottomRight', 'bottomLeft', 'topRight', 'topLeft'])
+    .default('bottomRight'),
+});
+export type SlideRecording = z.infer<typeof slideRecordingSchema>;
+
+/** Record/export settings (slice 19, §9). */
+export const slideRecordSettingsSchema = z.object({
+  quality: z.enum(['1080p', '720p', '480p']).default('1080p'),
+  format: z.enum(['mp4', 'wmv', 'webm']).default('mp4'),
+  useRecordedTimings: z.boolean().default(true),
+  useRecordedNarrations: z.boolean().default(true),
+  secondsPerSlide: z.number().min(1).max(600).default(5),
+  camera: z.boolean().default(false),
+  microphone: z.boolean().default(true),
+  teleprompter: z.boolean().default(false),
+  teleprompterSpeed: z.number().min(0.25).max(4).default(1),
+  teleprompterFontSize: z.number().int().min(12).max(72).default(24),
+  publishTarget: z.string().max(200).default(''),
+});
+export type SlideRecordSettings = z.infer<typeof slideRecordSettingsSchema>;
+
 export const slideSchema = z.object({
   id: z.string().min(1).max(64),
   background: z.string().max(32).default('#ffffff'),
@@ -580,6 +634,8 @@ export const slideSchema = z.object({
   /** Section name for Section Zoom (slice 12). */
   section: z.string().max(100).default(''),
   transition: slideTransitionSchema.prefault({}),
+  /** Recorded narration/ink/captions (slice 19, §9). */
+  recording: slideRecordingSchema.prefault({}),
   comments: z.array(slideCommentSchema).max(500).default([]),
   shapes: z.array(slideShapeSchema).max(500),
 });
@@ -655,6 +711,8 @@ export const slideDeckSchema = z.object({
   transitionReducedMotion: z.boolean().default(false),
   /** Slide Show setup (slice 18, §8). */
   showSettings: slideShowSettingsSchema.prefault({}),
+  /** Record/export settings (slice 19, §9). */
+  recordSettings: slideRecordSettingsSchema.prefault({}),
   slides: z.array(slideSchema).min(1).max(500),
 });
 export type SlideDeck = z.infer<typeof slideDeckSchema>;
