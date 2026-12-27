@@ -32,6 +32,7 @@ import { TransparencyPanel } from '@/components/illustrator/TransparencyPanel';
 import { TypePanel } from '@/components/illustrator/TypePanel';
 import { useVectorOps } from '@/components/illustrator/use-vector-ops';
 import { type IsolationState, useVectorSlice5 } from '@/components/illustrator/use-vector-slice5';
+import { ViewPanel } from '@/components/illustrator/ViewPanel';
 import { buildVectorMenuItems } from '@/components/illustrator/vector-menus';
 import { WorkspacePanel } from '@/components/illustrator/WorkspacePanel';
 import { IllustratorRenderer, type ViewTransform } from '@/components/illustrator/webgpu-renderer';
@@ -198,6 +199,14 @@ import {
   zoomToFit,
 } from '@/lib/illustrator/structure';
 import { applySymbolismTool, type SymbolismTool } from '@/lib/illustrator/symbols';
+import {
+  gridLines,
+  guideFromRuler,
+  rotateViewPoint,
+  rulerOrigin,
+  rulerTicks,
+  zoomAtPoint,
+} from '@/lib/illustrator/view-system';
 import { applyWarpBrushToSelection, type WarpBrushTool } from '@/lib/illustrator/warp-brush';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
@@ -362,6 +371,7 @@ export function IllustratorPanel() {
     | 'data'
     | 'export'
     | 'workspace'
+    | 'view'
     | 'select'
     | 'shapes'
     | 'drawing'
@@ -601,9 +611,17 @@ export function IllustratorPanel() {
     commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === node.id ? node : n)) });
   const toCanvas = (event: React.PointerEvent): Vec => {
     const rect = (event.currentTarget as HTMLCanvasElement).getBoundingClientRect();
+    let point = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    if (doc.viewPrefs.viewRotation !== 0) {
+      point = rotateViewPoint(
+        point,
+        { x: rect.width / 2, y: rect.height / 2 },
+        -doc.viewPrefs.viewRotation,
+      );
+    }
     return {
-      x: (event.clientX - rect.left - view.offsetX) / view.scale,
-      y: (event.clientY - rect.top - view.offsetY) / view.scale,
+      x: (point.x - view.offsetX) / view.scale,
+      y: (point.y - view.offsetY) / view.scale,
     };
   };
   const point0 = toCanvas;
@@ -2902,6 +2920,24 @@ export function IllustratorPanel() {
           target.tagName === 'SELECT'
         )
           return;
+        if (
+          (event.key.toLowerCase() === 'p' && event.shiftKey && !event.metaKey && !event.ctrlKey) ||
+          ((event.metaKey || event.ctrlKey) && event.shiftKey && event.key.toLowerCase() === 'i')
+        ) {
+          event.preventDefault();
+          commit(
+            { ...doc, perspective: { ...doc.perspective, visible: !doc.perspective.visible } },
+            'Toggle perspective grid',
+          );
+          return;
+        }
+        if (event.key === 'Escape' && doc.viewPrefs.presentationMode) {
+          commit(
+            { ...doc, viewPrefs: { ...doc.viewPrefs, presentationMode: false } },
+            'Exit presentation mode',
+          );
+          return;
+        }
         if (event.key === 'Escape' && isolation) {
           exitIsolation();
           return;
@@ -3069,7 +3105,7 @@ export function IllustratorPanel() {
       }}
     >
       <div
-        className="flex w-12 shrink-0 flex-col items-center gap-1 border-r p-1"
+        className={`flex w-12 shrink-0 flex-col items-center gap-1 border-r p-1 ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
         role="toolbar"
         aria-label="Tools"
       >
@@ -3144,7 +3180,14 @@ export function IllustratorPanel() {
             </Button>
           </div>
         )}
-        <div className="relative flex min-h-0 min-w-0 flex-1">
+        <div
+          className="relative flex min-h-0 min-w-0 flex-1"
+          style={
+            doc.viewPrefs.viewRotation !== 0
+              ? { transform: `rotate(${doc.viewPrefs.viewRotation}deg)` }
+              : undefined
+          }
+        >
           <canvas
             ref={canvasRef}
             style={{
@@ -3153,6 +3196,8 @@ export function IllustratorPanel() {
                 (tool === 'pen' || tool === 'curvature' || tool === 'pencil')
                   ? 'crosshair'
                   : undefined,
+              imageRendering: doc.viewPrefs.pixelPreview ? 'pixelated' : undefined,
+              opacity: doc.viewPrefs.previewMode === 'outline' ? 0.15 : undefined,
             }}
             className="min-h-0 min-w-0 flex-1 touch-none"
             aria-label="Artwork canvas"
@@ -3160,8 +3205,14 @@ export function IllustratorPanel() {
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onWheel={(event) => {
-              const factor = event.deltaY < 0 ? 1.1 : 0.9;
-              setView((v) => ({ ...v, scale: Math.min(64, Math.max(0.05, v.scale * factor)) }));
+              const rect = event.currentTarget.getBoundingClientRect();
+              const anchor = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+              const factor = doc.viewPrefs.scrubbyZoom
+                ? Math.exp(-event.deltaY / 240)
+                : event.deltaY < 0
+                  ? 1.1
+                  : 0.9;
+              setView((v) => zoomAtPoint(v, anchor, factor));
             }}
           />
           {/* Placed-image pixels + perspective grid + guides overlay:
@@ -3847,6 +3898,7 @@ export function IllustratorPanel() {
                       fill="none"
                       stroke={doc.viewPrefs.guideColor}
                       strokeWidth={1}
+                      strokeDasharray={doc.viewPrefs.guideStyle === 'dashed' ? '6 4' : undefined}
                       pointerEvents="none"
                     />
                   ) : guide.orientation === 'horizontal' ? (
@@ -3858,6 +3910,7 @@ export function IllustratorPanel() {
                       y2={guide.position * view.scale + view.offsetY}
                       stroke={doc.viewPrefs.guideColor}
                       strokeWidth={1}
+                      strokeDasharray={doc.viewPrefs.guideStyle === 'dashed' ? '6 4' : undefined}
                     />
                   ) : (
                     <line
@@ -3868,15 +3921,180 @@ export function IllustratorPanel() {
                       x2={guide.position * view.scale + view.offsetX}
                       stroke={doc.viewPrefs.guideColor}
                       strokeWidth={1}
+                      strokeDasharray={doc.viewPrefs.guideStyle === 'dashed' ? '6 4' : undefined}
                     />
                   ),
                 )}
+                {doc.viewPrefs.grid &&
+                  gridLines(
+                    allArtboardsBounds(doc),
+                    doc.viewPrefs.gridSpacing,
+                    doc.viewPrefs.gridSubdivisions,
+                  ).map((line) =>
+                    line.orientation === 'vertical' ? (
+                      <line
+                        key={`grid-v-${line.position}`}
+                        x1={line.position * view.scale + view.offsetX}
+                        x2={line.position * view.scale + view.offsetX}
+                        y1={0}
+                        y2="100%"
+                        stroke={doc.viewPrefs.gridColor}
+                        strokeOpacity={line.major ? 0.55 : 0.25}
+                        strokeWidth={line.major ? 1 : 0.5}
+                      />
+                    ) : (
+                      <line
+                        key={`grid-h-${line.position}`}
+                        x1={0}
+                        x2="100%"
+                        y1={line.position * view.scale + view.offsetY}
+                        y2={line.position * view.scale + view.offsetY}
+                        stroke={doc.viewPrefs.gridColor}
+                        strokeOpacity={line.major ? 0.55 : 0.25}
+                        strokeWidth={line.major ? 1 : 0.5}
+                      />
+                    ),
+                  )}
+                {doc.viewPrefs.previewMode === 'outline' &&
+                  doc.nodes
+                    .filter((n) => n.visible)
+                    .flatMap((n) =>
+                      nodeSubpaths(n).map((sp) => (
+                        <polyline
+                          key={`outline-${n.id}-${sp.anchors[0]?.point.x ?? 0}-${sp.anchors[0]?.point.y ?? 0}-${sp.anchors.length}`}
+                          points={sp.anchors
+                            .map(
+                              (a) =>
+                                `${a.point.x * view.scale + view.offsetX},${a.point.y * view.scale + view.offsetY}`,
+                            )
+                            .join(' ')}
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1}
+                        />
+                      )),
+                    )}
+                {doc.viewPrefs.trimView &&
+                  (() => {
+                    const board =
+                      doc.artboards.find((b) => b.id === doc.activeArtboardId) ?? doc.artboards[0];
+                    if (!board) return null;
+                    const x = board.x * view.scale + view.offsetX;
+                    const y = board.y * view.scale + view.offsetY;
+                    const w = board.width * view.scale;
+                    const h = board.height * view.scale;
+                    const fill = 'var(--background)';
+                    return (
+                      <g opacity={0.92}>
+                        <rect x={0} y={0} width="100%" height={Math.max(0, y)} fill={fill} />
+                        <rect x={0} y={y + h} width="100%" height="100%" fill={fill} />
+                        <rect x={0} y={y} width={Math.max(0, x)} height={h} fill={fill} />
+                        <rect x={x + w} y={y} width="100%" height={h} fill={fill} />
+                      </g>
+                    );
+                  })()}
               </svg>
             }
+            {doc.viewPrefs.rulers && (
+              <>
+                <svg
+                  className="pointer-events-auto absolute top-0 right-0 left-5 h-5 cursor-row-resize bg-muted/60"
+                  aria-label="Horizontal ruler — drag down to add a guide"
+                  onPointerDown={(event) => {
+                    if (doc.viewPrefs.guidesLocked) return;
+                    const container = event.currentTarget.parentElement?.getBoundingClientRect();
+                    const onUp = (up: PointerEvent) => {
+                      window.removeEventListener('pointerup', onUp);
+                      if (!container) return;
+                      const guide = guideFromRuler('horizontal', up.clientY - container.top, view);
+                      commit({ ...doc, guides: [...doc.guides, guide] }, 'Add guide from ruler');
+                    };
+                    window.addEventListener('pointerup', onUp);
+                  }}
+                >
+                  {rulerTicks(
+                    allArtboardsBounds(doc).x - 200,
+                    allArtboardsBounds(doc).x + allArtboardsBounds(doc).width + 200,
+                    doc.viewPrefs.rulerUnit,
+                    rulerOrigin(doc).x,
+                    view.scale,
+                  ).map((tick) => (
+                    <g key={`rx-${tick.position}`}>
+                      <line
+                        x1={tick.position * view.scale + view.offsetX - 20}
+                        x2={tick.position * view.scale + view.offsetX - 20}
+                        y1={tick.major ? 8 : 14}
+                        y2={20}
+                        stroke="currentColor"
+                        strokeOpacity={0.5}
+                      />
+                      {tick.major && (
+                        <text
+                          x={tick.position * view.scale + view.offsetX - 18}
+                          y={8}
+                          fontSize={8}
+                          fill="currentColor"
+                          opacity={0.7}
+                        >
+                          {tick.label}
+                        </text>
+                      )}
+                    </g>
+                  ))}
+                </svg>
+                <svg
+                  className="pointer-events-auto absolute top-5 bottom-0 left-0 w-5 cursor-col-resize bg-muted/60"
+                  aria-label="Vertical ruler — drag right to add a guide"
+                  onPointerDown={(event) => {
+                    if (doc.viewPrefs.guidesLocked) return;
+                    const container = event.currentTarget.parentElement?.getBoundingClientRect();
+                    const onUp = (up: PointerEvent) => {
+                      window.removeEventListener('pointerup', onUp);
+                      if (!container) return;
+                      const guide = guideFromRuler('vertical', up.clientX - container.left, view);
+                      commit({ ...doc, guides: [...doc.guides, guide] }, 'Add guide from ruler');
+                    };
+                    window.addEventListener('pointerup', onUp);
+                  }}
+                >
+                  {rulerTicks(
+                    allArtboardsBounds(doc).y - 200,
+                    allArtboardsBounds(doc).y + allArtboardsBounds(doc).height + 200,
+                    doc.viewPrefs.rulerUnit,
+                    rulerOrigin(doc).y,
+                    view.scale,
+                  ).map((tick) => (
+                    <g key={`ry-${tick.position}`}>
+                      <line
+                        y1={tick.position * view.scale + view.offsetY - 20}
+                        y2={tick.position * view.scale + view.offsetY - 20}
+                        x1={tick.major ? 8 : 14}
+                        x2={20}
+                        stroke="currentColor"
+                        strokeOpacity={0.5}
+                      />
+                      {tick.major && (
+                        <text
+                          y={tick.position * view.scale + view.offsetY - 22}
+                          x={2}
+                          fontSize={8}
+                          fill="currentColor"
+                          opacity={0.7}
+                        >
+                          {tick.label}
+                        </text>
+                      )}
+                    </g>
+                  ))}
+                </svg>
+              </>
+            )}
           </div>
         </div>
       </div>
-      <div className="flex w-72 shrink-0 flex-col border-l">
+      <div
+        className={`flex w-72 shrink-0 flex-col border-l ${doc.viewPrefs.presentationMode ? 'hidden' : ''}`}
+      >
         <div className="flex flex-wrap border-b">
           {(
             [
@@ -3894,6 +4112,7 @@ export function IllustratorPanel() {
               ['data', 'Trace & Data'],
               ['export', 'Export'],
               ['workspace', 'Workspace'],
+              ['view', 'View'],
               ['select', 'Select'],
               ['shapes', 'Shapes'],
               ['drawing', 'Drawing'],
@@ -4059,6 +4278,21 @@ export function IllustratorPanel() {
                   const first = preset.sidebarTabs[0];
                   if (first) setSidebarTab(first as typeof sidebarTab);
                 }}
+              />
+            )}
+            {sidebarTab === 'view' && (
+              <ViewPanel
+                doc={doc}
+                selectedIds={selectedIds}
+                cursor={hoverPoint}
+                view={view}
+                viewport={{
+                  width: canvasRef.current?.clientWidth ?? 900,
+                  height: canvasRef.current?.clientHeight ?? 600,
+                }}
+                onDoc={commit}
+                onView={setView}
+                onStatus={setStatus}
               />
             )}
             {sidebarTab === 'select' && (
