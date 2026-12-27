@@ -58,12 +58,11 @@ const MusicPerformanceView = lazy(() =>
 );
 
 import { MusicCatalogueView } from '@/components/music/music-catalogue-view';
+import { MusicLyricsView } from '@/components/music/music-lyrics-view';
+import { MusicMixesView } from '@/components/music/music-mixes-view';
 import { MusicPagesView } from '@/components/music/music-pages-view';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPlaylistIoView } from '@/components/music/music-playlist-io-view';
-import { MusicMixesView } from '@/components/music/music-mixes-view';
-import { MusicSourcesView } from '@/components/music/music-sources-view';
-import { MusicLyricsView } from '@/components/music/music-lyrics-view';
 import { MusicPlaylistPagesView } from '@/components/music/music-playlist-pages-view';
 import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music-podcast-view';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
@@ -76,6 +75,7 @@ import {
   MusicSmartPlaylistTemplates,
 } from '@/components/music/music-smart-playlist';
 import { MusicSocialView } from '@/components/music/music-social-view';
+import { MusicSourcesView } from '@/components/music/music-sources-view';
 import { MusicStatsView } from '@/components/music/music-stats-view';
 import { useMusicDevices } from '@/components/music/use-music-devices';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -1948,6 +1948,13 @@ export function MusicPanel() {
         {view === 'radio' && (
           <MusicRadioView
             onPlayStation={playStation}
+            onPlayLocalIds={(ids) => {
+              const items = ids
+                .map((id) => libraryById.get(id))
+                .filter(Boolean)
+                .map((track) => queueItemFor(track!));
+              if (items.length) playContext(items, 0, t('music.radioSeeded'));
+            }}
             nowPlayingStationId={nowPlaying?.live ? (nowPlaying.stationId ?? null) : null}
           />
         )}
