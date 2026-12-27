@@ -1757,16 +1757,39 @@ export interface BlenderRenderSettings {
 /** Video Sequencer (slice 34, §16): timeline, strips, markers,
  * preview/scopes settings. Engine in sequencer.ts. */
 export type BlenderStripType =
-  | 'movie' | 'image' | 'imageSequence' | 'sound' | 'scene' | 'mask'
-  | 'meta' | 'adjustment' | 'text' | 'colour' | 'effect';
+  | 'movie'
+  | 'image'
+  | 'imageSequence'
+  | 'sound'
+  | 'scene'
+  | 'mask'
+  | 'meta'
+  | 'adjustment'
+  | 'text'
+  | 'colour'
+  | 'effect';
 export type BlenderEffectType =
-  | 'crossfade' | 'gammaCross' | 'wipe' | 'glow' | 'transform'
-  | 'speedControl' | 'multicam' | 'gaussianBlur' | 'colour' | 'adjustment';
+  | 'crossfade'
+  | 'gammaCross'
+  | 'wipe'
+  | 'glow'
+  | 'transform'
+  | 'speedControl'
+  | 'multicam'
+  | 'gaussianBlur'
+  | 'colour'
+  | 'adjustment';
 export type BlenderStripBlend =
   'replace' | 'alphaOver' | 'alphaUnder' | 'add' | 'subtract' | 'multiply' | 'screen';
 export type BlenderModifierType =
-  | 'colourBalance' | 'curves' | 'hueCorrect' | 'brightContrast'
-  | 'mask' | 'whiteBalance' | 'tonemap' | 'sequencerTonemap';
+  | 'colourBalance'
+  | 'curves'
+  | 'hueCorrect'
+  | 'brightContrast'
+  | 'mask'
+  | 'whiteBalance'
+  | 'tonemap'
+  | 'sequencerTonemap';
 export interface BlenderStripModifier {
   id: string;
   type: BlenderModifierType;

@@ -5052,3 +5052,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   §15 annotated. No rasteriser/path-tracer backend yet —
   settings/plan/compositor/jobs are real, image production
   remains with viewport/baking.
+- 2026-12-27: 3D parity slice 34 video sequencer core
+  (`docs/plans/blender-sequencer.md`): pure engine `sequencer.ts`
+  + `sequencer-operators.ts` (timeline/fps/preview-range/markers/
+  magnetic snap, all strip types with blend/alpha/fades/crop/
+  transform/proxy/cache/colour-space/deinterlace/premultiply,
+  source-frame mapping speed/reverse/freeze/retiming-keys,
+  transitions + effect strips, strip modifiers evaluated, sound
+  volume/pan keyframes + pitch + audio mix, text/scene/mask/meta
+  strips, scopes histogram/waveform/vectorscope/luma, channel
+  overlap conflicts, multicam, copy/paste, render/mixdown plan
+  tied to §15), `blender.sequencer/sequencerEvaluate/
+  sequencerOperator` auto-MCP, Video Sequencer sidebar section.
+  Unit tests 6/6; blender-smoke sequencer + MCP checks green.
+  Compound parity boxes stay unchecked (715 open), §16 annotated.
+  No decoded media playback yet — timeline/blend/audio/scopes
+  model is real, frame production remains with §15 output.

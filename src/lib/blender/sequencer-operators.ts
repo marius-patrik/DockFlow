@@ -1,3 +1,4 @@
+import type { BlenderSceneDocument } from './scene-types';
 import {
   defaultStrip,
   evaluateSequencer,
@@ -11,7 +12,6 @@ import {
   sourceFrameAt,
   stripEnd,
 } from './sequencer';
-import type { BlenderSceneDocument } from './scene-types';
 
 /** Video Sequencer operators (slice 34, §16): strip editing,
  * transitions/effects/modifiers, meta grouping, markers, multicam
@@ -61,10 +61,7 @@ export function applySequencerOperator(
   const strip = () => requireStrip(sequencer, options.stripId);
   switch (operator) {
     case 'updateSettings': {
-      mergePatch(
-        sequencer as unknown as Record<string, unknown>,
-        obj(options.settings),
-      );
+      mergePatch(sequencer as unknown as Record<string, unknown>, obj(options.settings));
       message = 'Sequencer settings updated';
       break;
     }
@@ -143,7 +140,8 @@ export function applySequencerOperator(
     case 'moveStrip': {
       const target = strip();
       if (options.frame !== undefined) target.startFrame = snapFrame(document, options.frame);
-      if (options.channel !== undefined) target.channel = int(options.channel, 1, 128, target.channel);
+      if (options.channel !== undefined)
+        target.channel = int(options.channel, 1, 128, target.channel);
       message = `Moved ${target.name} to channel ${target.channel} frame ${target.startFrame}`;
       break;
     }
@@ -218,7 +216,10 @@ export function applySequencerOperator(
       const frames = int(options.amount, 1, 100000, 12);
       target.fadeInFrames = frames;
       const previous = sequencer.strips
-        .filter((s) => s.id !== target.id && s.channel === target.channel && stripEnd(s) < target.startFrame)
+        .filter(
+          (s) =>
+            s.id !== target.id && s.channel === target.channel && stripEnd(s) < target.startFrame,
+        )
         .sort((a, b) => stripEnd(b) - stripEnd(a))[0];
       if (previous) previous.fadeOutFrames = frames;
       message = `Crossfade ${frames} frames into ${target.name}`;

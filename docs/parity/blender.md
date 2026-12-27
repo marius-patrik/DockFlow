@@ -751,24 +751,24 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ## 16. Video Sequencer
 
-- [ ] Sequencer editor: preview + timeline areas, channel list, strip selection modes
-- [ ] Strip types: movie, image/image sequence, sound, scene, mask, meta, adjustment, text, colour
-- [ ] Add strips from file browser drag-drop, menu, and scene/camera references
-- [ ] Strip editing: cut (soft/hard), slip, slide, split, duplicate, lock, mute, rename, colour tag, move to channel
-- [ ] Retiming: retiming keys, freeze frame, speed factor, reverse, speed control effect strip
-- [ ] Transitions: crossfade, gamma cross, wipe (single/double iris, clock), glow, transform, fade in/out
-- [ ] Effects strips: adjustment, colour, glow, Gaussian blur, transform, speed control, multicam
-- [ ] Strip modifiers: colour balance, curves, hue correct, bright/contrast, mask, white balance, tonemap, sequencer tonemap
-- [ ] Strip properties: blend mode/alpha, crop, transform (position/scale/rotation), crop/offset, proxy settings, cache settings, strip colour space, deinterlace, premultiply
-- [ ] Sound strips: waveform display, volume/pan keyframes, pitch, caching, scrubbing audio
-- [ ] Text strips: font, size, colour, alignment, box, shadow, outline, wrap
-- [ ] Scene strips: scene camera, sequencer/scene time modes, render overrides
-- [ ] Mask strips from tracking masks (§17); meta strips group/ungroup with animation
-- [ ] Preview: scopes (histogram, waveform, vectorscope, luma), safe areas, metadata, proxy render sizes, cache display
-- [ ] Sequencer render output to video/image sequence with audio mixdown (§15)
-- [ ] Markers, preview range, snap to strips/markers/current frame, magnetic timeline snapping
-- [ ] Copy/paste strips with animation; strip animation in dopesheet/graph editors
-- [ ] Multicam selector strips; camera binding to markers
+- [ ] Sequencer editor: preview + timeline areas, channel list, strip selection modes (slice 34: sidebar timeline (strips by channel, selection modes single/box/channel) + frame-scrub evaluation live; preview/timeline areas remain)
+- [ ] Strip types: movie, image/image sequence, sound, scene, mask, meta, adjustment, text, colour (slice 34: all types in model + add-strip picker (movie/image/image-sequence/sound/scene/mask/meta/adjustment/text/colour/effect))
+- [ ] Add strips from file browser drag-drop, menu, and scene/camera references (slice 34: menu add + scene/camera reference fields live; file-browser drag-drop remains)
+- [ ] Strip editing: cut (soft/hard), slip, slide, split, duplicate, lock, mute, rename, colour tag, move to channel (slice 34: soft/hard cut, slip, slide, split, duplicate, lock, mute, rename, colour tag, move channel/frame operators live)
+- [ ] Retiming: retiming keys, freeze frame, speed factor, reverse, speed control effect strip (slice 34: retiming keys, freeze, speed, reverse + speed-control effect type live)
+- [ ] Transitions: crossfade, gamma cross, wipe (single/double iris, clock), glow, transform, fade in/out (slice 34: crossfade fades + gamma-cross/wipe/glow/transform effect types live; iris/clock geometry remains)
+- [ ] Effects strips: adjustment, colour, glow, Gaussian blur, transform, speed control, multicam (slice 34: adjustment/colour/glow/gaussian-blur/transform/speed/multicam effect strips with inputs live)
+- [ ] Strip modifiers: colour balance, curves, hue correct, bright/contrast, mask, white balance, tonemap, sequencer tonemap (slice 34: all modifier types in model; colour-balance/curves/hue/bright-contrast/white-balance/tonemap evaluate, mask reference stored)
+- [ ] Strip properties: blend mode/alpha, crop, transform (position/scale/rotation), crop/offset, proxy settings, cache settings, strip colour space, deinterlace, premultiply (slice 34: blend/alpha/crop/transform/proxy/cache/colour-space/deinterlace/premultiply model + blend evaluation live)
+- [ ] Sound strips: waveform display, volume/pan keyframes, pitch, caching, scrubbing audio (slice 34: volume/pan keyframes + pitch + waveform peaks model, audio mix evaluation live; decoded playback/scrub remains)
+- [ ] Text strips: font, size, colour, alignment, box, shadow, outline, wrap (slice 34: font/size/colour/alignment/box/shadow/outline/wrap model + visible-text evaluation live)
+- [ ] Scene strips: scene camera, sequencer/scene time modes, render overrides (slice 34: scene camera, sequencer/scene time mode, render override fields live)
+- [ ] Mask strips from tracking masks (§17); meta strips group/ungroup with animation (slice 34: mask strip + meta group/ungroup live; tracking masks §17, meta animation remains)
+- [ ] Preview: scopes (histogram, waveform, vectorscope, luma), safe areas, metadata, proxy render sizes, cache display (slice 34: histogram/waveform/vectorscope/luma computed + safe-areas/metadata/proxy/cache settings live; preview surface remains)
+- [ ] Sequencer render output to video/image sequence with audio mixdown (§15) (slice 34: plan ties to §15 render output + audio mixdown plan live; media encode remains)
+- [ ] Markers, preview range, snap to strips/markers/current frame, magnetic timeline snapping (slice 34: markers, preview range, magnetic snap to strips/markers/current frame live)
+- [ ] Copy/paste strips with animation; strip animation in dopesheet/graph editors (slice 34: copy/paste with strip data live; dopesheet/graph strip animation remains)
+- [ ] Multicam selector strips; camera binding to markers (slice 34: multicam select operator + marker camera binding field live)
 
 ## 17. Motion Tracking & Masking
 

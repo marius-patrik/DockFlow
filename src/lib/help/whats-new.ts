@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      '3D Model Video Sequencer: build a timeline with movie, image, sound, scene, text, colour and effect strips across channels, split, slip, slide, duplicate and mute strips, add crossfades, glow effects and markers, scrub the frame to see active strips, mean colour, audio mix and scopes',
+    surface: '3D Model sidebar → Video Sequencer',
+  },
+  {
+    date: '2026-12-27',
+    title:
       '3D Model Rendering & Compositor: choose Eevee, Cycles or Workbench, set resolution, format and AgX/Filmic colour management, toggle render passes per view layer, build a compositor node graph with live mean-colour evaluation, queue render jobs and store render slots',
     surface: '3D Model sidebar → Rendering & Compositor',
   },

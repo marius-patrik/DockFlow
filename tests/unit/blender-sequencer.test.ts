@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { defaultSceneDocument } from '../../src/lib/blender/scene-types';
 import {
   defaultStrip,
   evaluateSequencer,
@@ -9,7 +10,6 @@ import {
   sourceFrameAt,
 } from '../../src/lib/blender/sequencer';
 import { applySequencerOperator } from '../../src/lib/blender/sequencer-operators';
-import { defaultSceneDocument } from '../../src/lib/blender/scene-types';
 
 describe('blender video sequencer', () => {
   test('normalize repairs junk and defaults strips', () => {
@@ -96,9 +96,7 @@ describe('blender video sequencer', () => {
     expect(result.evaluation.warnings.some((w) => w.includes('no inputs'))).toBe(false);
     const orphan = defaultStrip('effect', { name: 'Orphan' });
     document.sequencer?.strips.push(orphan);
-    expect(
-      evaluateSequencer(document, 24).warnings.some((w) => w.includes('Orphan')),
-    ).toBe(true);
+    expect(evaluateSequencer(document, 24).warnings.some((w) => w.includes('Orphan'))).toBe(true);
   });
 
   test('operators: split, slip, slide, transition, meta, clipboard', () => {
@@ -128,7 +126,13 @@ describe('blender video sequencer', () => {
     const sequencer = normalizeSequencer(document);
     sequencer.strips.push(
       defaultStrip('movie', { id: 'm1', name: 'Cam A', channel: 5, durationFrames: 48 }),
-      defaultStrip('movie', { id: 'm2', name: 'Cam B', channel: 5, startFrame: 24, durationFrames: 48 }),
+      defaultStrip('movie', {
+        id: 'm2',
+        name: 'Cam B',
+        channel: 5,
+        startFrame: 24,
+        durationFrames: 48,
+      }),
     );
     const plan = sequencerPlan(document);
     expect(plan.frameCount).toBe(96);

@@ -282,7 +282,11 @@ function normalizeStrip(raw: unknown, seen: Set<string>): BlenderSequencerStrip 
         const m = obj(entry);
         return {
           id: str(m.id, uid('modifier'), 100),
-          type: oneOf(m.type, SEQUENCER_CATALOGUE.modifierTypes, 'colourBalance') as BlenderModifierType,
+          type: oneOf(
+            m.type,
+            SEQUENCER_CATALOGUE.modifierTypes,
+            'colourBalance',
+          ) as BlenderModifierType,
           enabled: bool(m.enabled, true),
           params: params(m.params),
           maskStripId: str(m.maskStripId, '', 100),
@@ -331,9 +335,20 @@ export function normalizeSequencer(document: BlenderSceneDocument): BlenderSeque
     .map((entry) => normalizeStrip(entry, seen));
   if (strips.length === 0) {
     strips = [
-      defaultStrip('colour', { id: 'strip-colour', name: 'Colour', channel: 1, durationFrames: 96 }),
+      defaultStrip('colour', {
+        id: 'strip-colour',
+        name: 'Colour',
+        channel: 1,
+        durationFrames: 96,
+      }),
       defaultStrip('text', { id: 'strip-text', name: 'Title', channel: 3, durationFrames: 48 }),
-      defaultStrip('sound', { id: 'strip-sound', name: 'Sound', channel: 1, startFrame: 1, durationFrames: 96 }),
+      defaultStrip('sound', {
+        id: 'strip-sound',
+        name: 'Sound',
+        channel: 1,
+        startFrame: 1,
+        durationFrames: 96,
+      }),
     ];
     // Sound shares channel 1 in Blender by default layout; move colour below it visually.
     const colour = strips[0];
@@ -366,8 +381,7 @@ export function normalizeSequencer(document: BlenderSceneDocument): BlenderSeque
       scopes: arr(preview.scopes)
         .filter(
           (v): v is BlenderSequencer['preview']['scopes'][number] =>
-            typeof v === 'string' &&
-            (SEQUENCER_CATALOGUE.scopes as readonly string[]).includes(v),
+            typeof v === 'string' && (SEQUENCER_CATALOGUE.scopes as readonly string[]).includes(v),
         )
         .slice(0, 4),
       safeAreas: bool(preview.safeAreas, true),
@@ -538,7 +552,8 @@ export function evaluateSequencer(
   const byChannel = new Map<number, number>();
   for (const strip of active) byChannel.set(strip.channel, (byChannel.get(strip.channel) ?? 0) + 1);
   for (const [channel, count] of byChannel) {
-    if (count > 1) warnings.push(`Channel ${channel} has ${count} overlapping strips at frame ${at}`);
+    if (count > 1)
+      warnings.push(`Channel ${channel} has ${count} overlapping strips at frame ${at}`);
   }
   let composite: [number, number, number, number] = [0, 0, 0, 0];
   const activeStrips: SequencerEvaluation['activeStrips'] = [];
@@ -626,8 +641,7 @@ export function evaluateSequencer(
   const luma = 0.2126 * composite[0] + 0.7152 * composite[1] + 0.0722 * composite[2];
   const histogram = new Array<number>(16).fill(0);
   for (const strip of activeStrips) {
-    const value =
-      0.2126 * strip.color[0] + 0.7152 * strip.color[1] + 0.0722 * strip.color[2];
+    const value = 0.2126 * strip.color[0] + 0.7152 * strip.color[1] + 0.0722 * strip.color[2];
     const bin = Math.min(15, Math.floor(value * 16));
     histogram[bin] = (histogram[bin] ?? 0) + 1;
   }
@@ -741,4 +755,3 @@ export function mergePatch(target: Record<string, unknown>, patch: Record<string
     }
   }
 }
-

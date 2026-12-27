@@ -1,5 +1,6 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import type { BlenderSceneDocument } from '../lib/blender/scene-types';
 import {
   evaluateSequencer,
   normalizeSequencer,
@@ -7,7 +8,6 @@ import {
   sequencerPlan,
 } from '../lib/blender/sequencer';
 import { applySequencerOperator } from '../lib/blender/sequencer-operators';
-import type { BlenderSceneDocument } from '../lib/blender/scene-types';
 import { loadScene, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
 

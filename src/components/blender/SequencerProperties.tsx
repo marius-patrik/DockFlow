@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
+import type { SequencerOperator } from '@/lib/blender/sequencer';
 import {
   evaluateSequencer,
   normalizeSequencer,
@@ -7,9 +9,7 @@ import {
   sequencerPlan,
   stripEnd,
 } from '@/lib/blender/sequencer';
-import type { SequencerOperator } from '@/lib/blender/sequencer';
 import type { SequencerOperatorOptions } from '@/lib/blender/sequencer-operators';
-import type { BlenderSceneDocument } from '@/lib/blender/scene-types';
 
 /** Video Sequencer section (slice 34, §16): timeline strips by
  * channel, frame scrub with evaluation readout (active strips,
@@ -158,8 +158,8 @@ export function SequencerProperties({ document, onOperator }: Props) {
         {evaluation.activeStrips
           .map((strip) => `${strip.name} src ${strip.sourceFrame}`)
           .join(', ') || 'none'}
-        ), mean colour {evaluation.meanColor.map((value) => value.toFixed(3)).join(', ')}, audio
-        mix {evaluation.mixVolume.toFixed(2)}
+        ), mean colour {evaluation.meanColor.map((value) => value.toFixed(3)).join(', ')}, audio mix{' '}
+        {evaluation.mixVolume.toFixed(2)}
         {evaluation.texts.length > 0
           ? `, text “${evaluation.texts.map((text) => text.body).join(' / ')}”`
           : ''}

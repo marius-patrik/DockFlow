@@ -623,7 +623,18 @@ pattern/offset/trim/extend/break/fillet/chamfer/scale/move-copy,
 profile/health analysis, snap candidates, `cad.sketch.*`
 auto-MCP) — 481/718 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–33 built
+### 5.16 3D Model (Blender parity) — slices 1–28 live, 29–34 built
+Slice 34 (§16 video sequencer core, stacked on 33):
+timeline/fps/preview-range/markers/snap settings, all strip types
+(movie/image/sequence/sound/scene/mask/meta/adjustment/text/
+colour/effect) with blend/alpha/fades/crop/transform/proxy/cache/
+colour-space, retiming keys/freeze/speed/reverse, transitions +
+effect strips, strip modifiers evaluated, sound volume/pan
+keyframes + pitch + audio mix, text/scene/mask/meta strips,
+scopes (histogram/waveform/vectorscope/luma), channel-overlap
+conflicts, magnetic snapping, multicam select, copy/paste,
+render/mixdown plan tied to §15, Video Sequencer sidebar section;
+`blender.sequencer/sequencerEvaluate/sequencerOperator` auto-MCP.
 Slice 33 (§15 rendering & compositor core, stacked on 32):
 Eevee/Cycles/Workbench settings, output/colour-management/film/
 performance/freestyle/light-linking/stereoscopy/camera settings,
