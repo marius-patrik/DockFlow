@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { z } from 'zod';
@@ -15,6 +16,9 @@ import {
   MAX_LIMIT,
 } from './db-drivers';
 import { requireHostAccess } from './host-access';
+import { activeHost } from './hosts/active-host';
+import { ensureDbForward, isLoopbackDbHost } from './hosts/db-forward';
+import { fetchRemoteToCache } from './hosts/remote-source';
 import { isPercyOwner } from './percy';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 
@@ -198,10 +202,44 @@ async function assertTableAccessible(
   });
 }
 
+/**
+ * SSH slice 4: on a selected SSH host, a loopback Postgres/MySQL
+ * connection is that host's database, reached through an ssh -L
+ * forward; a SQLite file path is a file on that host, materialised
+ * to a local snapshot cache (writes land in the snapshot). Local and
+ * non-loopback connections keep the direct path.
+ */
+async function routedConfig(
+  userId: string,
+  config: ConnectionConfig,
+): Promise<{ config: ConnectionConfig; cacheSuffix: string }> {
+  const host = await activeHost(userId);
+  if (host.kind !== 'ssh') return { config, cacheSuffix: 'local' };
+  if (config.engine === 'sqlite') {
+    if (!config.filePath) return { config, cacheSuffix: `ssh:${host.id}` };
+    const fetched = await fetchRemoteToCache(host, config.filePath, {
+      cacheDir: path.join(process.cwd(), 'data', 'db-cache'),
+      maxBytes: 2 * 1024 * 1024 * 1024,
+    });
+    return {
+      config: { ...config, filePath: fetched.abs },
+      cacheSuffix: `ssh:${host.id}:${fetched.mtimeMs}:${fetched.size}`,
+    };
+  }
+  if (!isLoopbackDbHost(config.host)) return { config, cacheSuffix: 'direct' };
+  const remotePort = config.port ?? (config.engine === 'mysql' ? 3306 : 5432);
+  const localPort = await ensureDbForward(userId, host, remotePort);
+  return {
+    config: { ...config, host: '127.0.0.1', port: localPort },
+    cacheSuffix: `ssh:${host.id}:${localPort}`,
+  };
+}
+
 async function resolveDriver(userId: string, id: number | null | undefined): Promise<Driver> {
   if (!id) return builtinPostgresDriver();
   const row = await ownedConnection(userId, id);
-  return cachedDriver(`${row.id}:${row.updatedAt.getTime()}`, configOf(row));
+  const routed = await routedConfig(userId, configOf(row));
+  return cachedDriver(`${row.id}:${row.updatedAt.getTime()}:${routed.cacheSuffix}`, routed.config);
 }
 
 export const databaseRouter = t.router({
@@ -288,7 +326,7 @@ export const databaseRouter = t.router({
           const driver = await resolveDriver(ctx.session.user.id, input.id);
           await driver.test();
         } else {
-          const driver = createDriver({
+          const routed = await routedConfig(ctx.session.user.id, {
             engine: input.draft.engine,
             host: input.draft.host,
             port: input.draft.port,
@@ -298,6 +336,7 @@ export const databaseRouter = t.router({
             ssl: input.draft.ssl,
             filePath: input.draft.filePath,
           });
+          const driver = createDriver(routed.config);
           try {
             await driver.test();
           } finally {
