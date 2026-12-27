@@ -1,4 +1,5 @@
 import {
+  borderSides,
   INDENT_STEP_CM,
   lineSpacingFromTypstLeading,
   normalizeParagraphFormat,
@@ -156,9 +157,26 @@ function paragraphFormatted(node: TiptapNode, body: string): string {
   const blockArgs: string[] = [];
   if (format.spaceBeforePt) blockArgs.push(`above: ${format.spaceBeforePt}pt`);
   if (format.spaceAfterPt) blockArgs.push(`below: ${format.spaceAfterPt}pt`);
-  if (format.indentLevel) {
-    blockArgs.push(`inset: (left: ${(format.indentLevel * INDENT_STEP_CM).toFixed(2)}cm)`);
+  if (format.shadingColor) blockArgs.push(`fill: rgb("${format.shadingColor}")`);
+  const sides = borderSides(format.borderPreset);
+  if (sides.length) {
+    const dash =
+      format.borderStyle && format.borderStyle !== 'solid'
+        ? `, dash: "${format.borderStyle === 'double' ? 'solid' : format.borderStyle}"`
+        : '';
+    const stroke = `(paint: rgb("${format.borderColor ?? '#000000'}"), thickness: ${format.borderWidthPt ?? 0.5}pt${dash})`;
+    blockArgs.push(
+      sides.length === 4
+        ? `stroke: ${stroke}`
+        : `stroke: (${sides.map((side) => `${side}: ${stroke}`).join(', ')})`,
+    );
+    if (format.borderStyle === 'double') blockArgs.push('/* border-style: double */');
   }
+  const insetParts: string[] = [];
+  if (format.indentLevel)
+    insetParts.push(`left: ${(format.indentLevel * INDENT_STEP_CM).toFixed(2)}cm`);
+  if (format.shadingColor || sides.length) insetParts.push('rest: 6pt');
+  if (insetParts.length) blockArgs.push(`inset: (${insetParts.join(', ')})`);
   if (blockArgs.length) out = `#block(${blockArgs.join(', ')})[${out}]`;
   return out;
 }
@@ -447,10 +465,32 @@ function unwrapParagraphFormat(
     if (block) {
       const above = /above:\s*([0-9.]+)pt/.exec(block[1]);
       const below = /below:\s*([0-9.]+)pt/.exec(block[1]);
-      const inset = /inset:\s*\(left:\s*([0-9.]+)cm\)/.exec(block[1]);
+      const inset = /inset:\s*\(left:\s*([0-9.]+)cm/.exec(block[1]);
       if (above) attrs.spaceBeforePt = Number(above[1]);
       if (below) attrs.spaceAfterPt = Number(below[1]);
       if (inset) attrs.indentLevel = Math.round(Number(inset[1]) / INDENT_STEP_CM);
+      const fill = /fill:\s*rgb\("(#[0-9a-fA-F]{6})"\)/.exec(block[1]);
+      if (fill) attrs.shadingColor = fill[1].toLowerCase();
+      const strokeSide =
+        /(top|right|bottom|left):\s*\(paint:\s*rgb\("(#[0-9a-fA-F]{6})"\),\s*thickness:\s*([0-9.]+)pt(?:,\s*dash:\s*"(dashed|dotted|solid)")?\)/.exec(
+          block[1],
+        );
+      const strokeAll =
+        /stroke:\s*\(paint:\s*rgb\("(#[0-9a-fA-F]{6})"\),\s*thickness:\s*([0-9.]+)pt(?:,\s*dash:\s*"(dashed|dotted|solid)")?\)/.exec(
+          block[1],
+        );
+      if (strokeSide) {
+        attrs.borderPreset = strokeSide[1];
+        attrs.borderColor = strokeSide[2].toLowerCase();
+        attrs.borderWidthPt = Number(strokeSide[3]);
+        attrs.borderStyle = strokeSide[4] ?? 'solid';
+      } else if (strokeAll) {
+        attrs.borderPreset = 'all';
+        attrs.borderColor = strokeAll[1].toLowerCase();
+        attrs.borderWidthPt = Number(strokeAll[2]);
+        attrs.borderStyle = strokeAll[3] ?? 'solid';
+      }
+      if (block[1].includes('border-style: double')) attrs.borderStyle = 'double';
       text = block[2];
       wrapped = true;
       continue;

@@ -147,9 +147,9 @@
 - [x] Line spacing: single, 1.15, 1.5, double, exact, at least, multiple — toolbar presets (multiple 1–3, exact/at-least pt), Typst leading round-trip unit-tested 2026-12-27 (at-least approximates exact in Typst)
 - [x] Space before / after paragraph — toolbar pt presets, Typst block above/below round-trip unit-tested 2026-12-27
 - [x] Add/remove space before/after commands — toolbar toggles 12pt, unit-tested round-trip 2026-12-27
-- [ ] Shading: fill colour, pattern, no fill
-- [ ] Borders: presets (bottom, top, left, right, all, outside, inside, none)
-- [ ] Borders and Shading dialog: style, colour, width, apply to text/paragraph
+- [x] Shading: fill colour, pattern, no fill — 12-colour palette + no fill, Typst fill round-trip unit-tested 2026-12-27 (pattern remains)
+- [x] Borders: presets (bottom, top, left, right, all, outside, inside, none) — presets + style/width/colour, Typst stroke round-trip unit-tested 2026-12-27 (inside = all for single paragraph)
+- [ ] Borders and Shading dialog: style, colour, width, apply to text/paragraph — partial 2026-12-27: style/width/colour in Paragraph submenu; dialog + apply-to-text remain
 - [ ] Page border (§6)
 - [x] Horizontal line insertion — verified headless <hr> 2026-12-27
 - [ ] Paragraph dialog: indents (left/right/first-line/hanging), spacing, alignment

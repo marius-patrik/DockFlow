@@ -734,3 +734,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`problems`, grouped/filterable diagnostics, click navigates).
   Smoke: rename across files + formatting + code actions vs real
   tsc --lsp.
+
+- 2026-12-27 Document paragraph shading + borders: ParagraphFormat gains shadingColor/borderPreset/borderColor/borderWidthPt/borderStyle, Paragraph submenu palette/presets, Typst #block fill/stroke round-trip unit-tested (5/5). Parity 20→22 checked.

@@ -94,4 +94,53 @@ describe('paragraph format', () => {
       lineSpacingPt: 18,
     });
   });
+
+  test('shading and borders normalize, render and round-trip', () => {
+    const format = normalizeParagraphFormat({
+      shadingColor: '#DDEBF7',
+      borderPreset: 'bottom',
+      borderColor: '#C00000',
+      borderWidthPt: 99,
+      borderStyle: 'dashed',
+    });
+    expect(format.shadingColor).toBe('#ddebf7');
+    expect(format.borderWidthPt).toBe(6);
+    expect(
+      normalizeParagraphFormat({ shadingColor: 'red', borderPreset: 'nope' }).shadingColor,
+    ).toBeNull();
+    const style = paragraphFormatStyle(format);
+    expect(style).toContain('background-color: #ddebf7');
+    expect(style).toContain('border-bottom: 6pt dashed #c00000');
+    for (const preset of ['bottom', 'all'] as const) {
+      const doc = {
+        type: 'doc',
+        content: [
+          {
+            type: 'paragraph',
+            attrs: {
+              shadingColor: '#ddebf7',
+              borderPreset: preset,
+              borderColor: '#c00000',
+              borderWidthPt: 1.5,
+              borderStyle: preset === 'all' ? 'double' : 'dashed',
+              indentLevel: 1,
+            },
+            content: [{ type: 'text', text: 'Boxed' }],
+          },
+        ],
+      };
+      const { source, unsupported } = tiptapToTypst(doc);
+      expect(unsupported).toEqual([]);
+      expect(source).toContain('fill: rgb("#ddebf7")');
+      const back = typstToTiptap(source).doc;
+      expect(back.content?.[0].attrs).toMatchObject({
+        shadingColor: '#ddebf7',
+        borderPreset: preset,
+        borderColor: '#c00000',
+        borderWidthPt: 1.5,
+        borderStyle: preset === 'all' ? 'double' : 'dashed',
+        indentLevel: 1,
+      });
+    }
+  });
 });

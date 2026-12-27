@@ -6,6 +6,36 @@
  */
 
 export type LineSpacingMode = 'multiple' | 'exact' | 'atLeast';
+export type BorderPreset = 'bottom' | 'top' | 'left' | 'right' | 'all' | 'outside';
+export type BorderStyle = 'solid' | 'dashed' | 'dotted' | 'double';
+export const BORDER_PRESETS: BorderPreset[] = ['bottom', 'top', 'left', 'right', 'all', 'outside'];
+export const BORDER_STYLES: BorderStyle[] = ['solid', 'dashed', 'dotted', 'double'];
+export const BORDER_WIDTHS_PT = [0.5, 1, 1.5, 2.25, 3] as const;
+/** Word shading palette (name, hex); null = no fill. */
+export const SHADING_COLOURS: Array<[string, string]> = [
+  ['Light grey', '#f2f2f2'],
+  ['Grey', '#d9d9d9'],
+  ['Light blue', '#ddebf7'],
+  ['Blue', '#bdd7ee'],
+  ['Light green', '#e2efda'],
+  ['Green', '#c6e0b4'],
+  ['Light yellow', '#fff2cc'],
+  ['Yellow', '#ffe699'],
+  ['Light orange', '#fce4d6'],
+  ['Light red', '#f8cbad'],
+  ['Light purple', '#e4dfec'],
+  ['Black', '#000000'],
+];
+export function borderSides(
+  preset: BorderPreset | null,
+): Array<'top' | 'right' | 'bottom' | 'left'> {
+  if (!preset) return [];
+  if (preset === 'all' || preset === 'outside') return ['top', 'right', 'bottom', 'left'];
+  return [preset];
+}
+function hexColour(v: unknown): string | null {
+  return typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v.toLowerCase() : null;
+}
 
 export interface ParagraphFormat {
   lineSpacingMode: LineSpacingMode | null;
@@ -17,6 +47,11 @@ export interface ParagraphFormat {
   spaceAfterPt: number | null;
   /** Indent steps of 0.5 inch (Word Increase Indent), 0–8. */
   indentLevel: number | null;
+  shadingColor: string | null;
+  borderPreset: BorderPreset | null;
+  borderColor: string | null;
+  borderWidthPt: number | null;
+  borderStyle: BorderStyle | null;
 }
 
 export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
@@ -26,6 +61,11 @@ export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
   spaceBeforePt: null,
   spaceAfterPt: null,
   indentLevel: null,
+  shadingColor: null,
+  borderPreset: null,
+  borderColor: null,
+  borderWidthPt: null,
+  borderStyle: null,
 };
 
 export const LINE_SPACING_MULTIPLES = [1, 1.15, 1.5, 2, 2.5, 3] as const;
@@ -57,6 +97,15 @@ export function normalizeParagraphFormat(
       const level = finiteIn(attrs?.indentLevel, 0, MAX_INDENT_LEVEL);
       return level === null ? null : Math.round(level);
     })(),
+    shadingColor: hexColour(attrs?.shadingColor),
+    borderPreset: BORDER_PRESETS.includes(attrs?.borderPreset as BorderPreset)
+      ? (attrs?.borderPreset as BorderPreset)
+      : null,
+    borderColor: hexColour(attrs?.borderColor),
+    borderWidthPt: finiteIn(attrs?.borderWidthPt, 0.25, 6),
+    borderStyle: BORDER_STYLES.includes(attrs?.borderStyle as BorderStyle)
+      ? (attrs?.borderStyle as BorderStyle)
+      : null,
   };
 }
 
@@ -79,6 +128,13 @@ export function paragraphFormatStyle(format: ParagraphFormat): string {
   if (format.indentLevel) {
     parts.push(`margin-left: ${(format.indentLevel * INDENT_STEP_CM).toFixed(2)}cm`);
   }
+  if (format.shadingColor) parts.push(`background-color: ${format.shadingColor}`);
+  const sides = borderSides(format.borderPreset);
+  if (sides.length) {
+    const border = `${format.borderWidthPt ?? 0.5}pt ${format.borderStyle ?? 'solid'} ${format.borderColor ?? '#000000'}`;
+    for (const side of sides) parts.push(`border-${side}: ${border}`);
+  }
+  if (format.shadingColor || sides.length) parts.push('padding: 4pt 6pt');
   return parts.join('; ');
 }
 

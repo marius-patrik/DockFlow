@@ -56,11 +56,15 @@ import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
 import {
   ADD_SPACE_AFTER_PT,
   ADD_SPACE_BEFORE_PT,
+  BORDER_PRESETS,
+  BORDER_STYLES,
+  BORDER_WIDTHS_PT,
   LINE_SPACING_MULTIPLES,
   MAX_INDENT_LEVEL,
   normalizeParagraphFormat,
   type ParagraphFormat,
   paragraphFormatStyle,
+  SHADING_COLOURS,
   SPACE_PRESETS_PT,
 } from '@/lib/document/paragraph-format';
 import type { ToolbarAction } from '@/lib/toolbar';
@@ -263,7 +267,19 @@ const PARAGRAPH_FORMAT_ATTRS = [
   'spaceBeforePt',
   'spaceAfterPt',
   'indentLevel',
+  'shadingColor',
+  'borderPreset',
+  'borderColor',
+  'borderWidthPt',
+  'borderStyle',
 ] as const;
+const STRING_FORMAT_ATTRS = new Set([
+  'lineSpacingMode',
+  'shadingColor',
+  'borderPreset',
+  'borderColor',
+  'borderStyle',
+]);
 const ParagraphFormatExtension = Extension.create({
   name: 'paragraphFormat',
   addGlobalAttributes() {
@@ -278,7 +294,7 @@ const ParagraphFormatExtension = Extension.create({
               parseHTML: (element: HTMLElement) => {
                 const raw = element.getAttribute(`data-${attr}`);
                 if (raw === null) return null;
-                return attr === 'lineSpacingMode' ? raw : Number(raw);
+                return STRING_FORMAT_ATTRS.has(attr) ? raw : Number(raw);
               },
               renderHTML: (attributes: Record<string, unknown>) => {
                 if (attributes[attr] === null || attributes[attr] === undefined) return {};
@@ -944,6 +960,56 @@ export function WysiwygEditor({
                   label: `${t('document.spaceAfter', 'Space after')} ${pt}pt`,
                   checked: (format.spaceAfterPt ?? 0) === pt,
                   onSelect: () => setFormat({ spaceAfterPt: pt === 0 ? null : pt }),
+                })),
+                {
+                  id: 'document.shading-none',
+                  label: t('document.shadingNone', 'Shading: no fill'),
+                  separatorBefore: true,
+                  checked: !format.shadingColor,
+                  onSelect: () => setFormat({ shadingColor: null }),
+                },
+                ...SHADING_COLOURS.map(([name, hex]) => ({
+                  id: `document.shading.${hex}`,
+                  label: `${t('document.shading', 'Shading')}: ${name}`,
+                  checked: format.shadingColor === hex,
+                  onSelect: () => setFormat({ shadingColor: hex }),
+                })),
+                {
+                  id: 'document.border-none',
+                  label: t('document.borderNone', 'Borders: none'),
+                  separatorBefore: true,
+                  checked: !format.borderPreset,
+                  onSelect: () => setFormat({ borderPreset: null }),
+                },
+                ...BORDER_PRESETS.map((preset) => ({
+                  id: `document.border.${preset}`,
+                  label: `${t('document.borders', 'Borders')}: ${preset}`,
+                  checked: format.borderPreset === preset,
+                  onSelect: () =>
+                    setFormat({
+                      borderPreset: preset,
+                      borderColor: format.borderColor ?? '#000000',
+                      borderWidthPt: format.borderWidthPt ?? 0.5,
+                      borderStyle: format.borderStyle ?? 'solid',
+                    }),
+                })),
+                ...BORDER_STYLES.map((style) => ({
+                  id: `document.border-style.${style}`,
+                  label: `${t('document.borderStyle', 'Border style')}: ${style}`,
+                  checked: (format.borderStyle ?? 'solid') === style,
+                  onSelect: () => setFormat({ borderStyle: style }),
+                })),
+                ...BORDER_WIDTHS_PT.map((pt) => ({
+                  id: `document.border-width.${pt}`,
+                  label: `${t('document.borderWidth', 'Border width')} ${pt}pt`,
+                  checked: (format.borderWidthPt ?? 0.5) === pt,
+                  onSelect: () => setFormat({ borderWidthPt: pt }),
+                })),
+                ...FONT_COLOURS.map(([name, hex]) => ({
+                  id: `document.border-colour.${hex}`,
+                  label: `${t('document.borderColour', 'Border colour')}: ${name}`,
+                  checked: (format.borderColor ?? '#000000') === hex,
+                  onSelect: () => setFormat({ borderColor: hex }),
                 })),
               ],
             };
