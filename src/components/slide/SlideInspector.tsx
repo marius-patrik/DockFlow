@@ -16,6 +16,7 @@ import { SlideIllustrationsSection } from '@/components/slide/SlideIllustrations
 import { type DrawTableState, SlideInsertSection } from '@/components/slide/SlideInsertSection';
 import { SlideMediaSection } from '@/components/slide/SlideMediaSection';
 import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
+import { SlideRecordSection } from '@/components/slide/SlideRecordSection';
 import { SlideShowSection } from '@/components/slide/SlideShowSection';
 import { SlideTransitionsSection } from '@/components/slide/SlideTransitionsSection';
 import type { SlideTextMatch } from '@/lib/slide-editing';
@@ -223,11 +224,24 @@ export function SlideInspector(props: SlideInspectorProps) {
       <SlideShowSection
         deck={deck}
         slide={slide}
-        slideIndex={Math.max(0, deck.slides.findIndex((s) => s.id === slide.id))}
+        slideIndex={Math.max(
+          0,
+          deck.slides.findIndex((s) => s.id === slide.id),
+        )}
         onReplaceDeck={props.onReplaceDeck}
         onSlide={props.onSlide}
         onPresent={props.onPresent}
         onRehearse={props.onRehearse}
+      />
+      <SlideRecordSection
+        deck={deck}
+        slide={slide}
+        slideIndex={Math.max(
+          0,
+          deck.slides.findIndex((s) => s.id === slide.id),
+        )}
+        onReplaceDeck={props.onReplaceDeck}
+        onSlide={props.onSlide}
       />
       <SlideDrawSection
         slide={slide}

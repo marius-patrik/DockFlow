@@ -140,11 +140,14 @@ import {
   type SlideDeck,
   slideAnimationEntrySchema,
   slideBackgroundFillSchema,
+  slideCaptionCueSchema,
   slideDeckSchema,
+  slideRecordSettingsSchema,
+  slideRecordStrokeSchema,
   slideSchema,
   slideShapeSchema,
-  slideThemeSchema,
   slideShowSettingsSchema,
+  slideThemeSchema,
   slideTransitionSchema,
 } from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
@@ -155,6 +158,20 @@ import {
   paragraphLines,
   shiftListLevels,
 } from '../lib/slide-paragraph';
+import {
+  addRecordStroke,
+  captionsFromTranscript,
+  clearNarration,
+  clearRecordInk,
+  clearRecordTiming,
+  editCaption,
+  exportVideoPlan,
+  normalizeRecordSettings,
+  recordCatalogue,
+  recordSummary,
+  setCaptions,
+  setNarration,
+} from '../lib/slide-record';
 import {
   clearTimings,
   copyCustomShow,
@@ -1502,9 +1519,7 @@ export const presentationsRouter = t.router({
       };
     }),
   /** Slide Show catalogue (slice 18): types, modes, tools. */
-  showCatalogue: protectedProcedure
-    .input(z.object({}).default({}))
-    .query(() => showCatalogue()),
+  showCatalogue: protectedProcedure.input(z.object({}).default({})).query(() => showCatalogue()),
   /** Slide Show operation (slice 18): settings/custom shows/sequence/
    * rehearse/presenter on a deck. */
   showOp: protectedProcedure
@@ -1512,7 +1527,17 @@ export const presentationsRouter = t.router({
       z.object({
         deck: slideDeckSchema,
         op: z
-          .enum(['settings', 'customCreate', 'customEdit', 'customCopy', 'customRemove', 'sequence', 'rehearseKeep', 'clearTimings', 'presenter'])
+          .enum([
+            'settings',
+            'customCreate',
+            'customEdit',
+            'customCopy',
+            'customRemove',
+            'sequence',
+            'rehearseKeep',
+            'clearTimings',
+            'presenter',
+          ])
           .default('sequence'),
         settings: slideShowSettingsSchema.partial().optional(),
         name: z.string().max(100).default(''),
@@ -1524,14 +1549,20 @@ export const presentationsRouter = t.router({
     .mutation(({ input }) => {
       let deck = input.deck;
       if (input.op === 'settings' && input.settings)
-        deck = { ...deck, showSettings: normalizeShowSettings({ ...deck.showSettings, ...input.settings }) };
-      else if (input.op === 'customCreate') deck = createCustomShow(deck, input.name, input.slideIds);
+        deck = {
+          ...deck,
+          showSettings: normalizeShowSettings({ ...deck.showSettings, ...input.settings }),
+        };
+      else if (input.op === 'customCreate')
+        deck = createCustomShow(deck, input.name, input.slideIds);
       else if (input.op === 'customEdit') deck = editCustomShow(deck, input.name, input.slideIds);
       else if (input.op === 'customCopy') deck = copyCustomShow(deck, input.name);
       else if (input.op === 'customRemove') deck = removeCustomShow(deck, input.name);
       else if (input.op === 'rehearseKeep')
         deck = rehearseKeep(deck, {
-          timings: Object.fromEntries(Object.entries(input.timings).map(([k, v]) => [Number(k), v])),
+          timings: Object.fromEntries(
+            Object.entries(input.timings).map(([k, v]) => [Number(k), v]),
+          ),
           totalMs: Object.values(input.timings).reduce((a, b) => a + b, 0),
         });
       else if (input.op === 'clearTimings') deck = clearTimings(deck);
@@ -1541,6 +1572,74 @@ export const presentationsRouter = t.router({
         summary: showSummary(deck),
         presenter: presenterModel(deck, Math.min(input.slideIndex, deck.slides.length - 1)),
       };
+    }),
+  /** Record catalogue (slice 19): qualities, formats, cameo corners. */
+  recordCatalogue: protectedProcedure
+    .input(z.object({}).default({}))
+    .query(() => recordCatalogue()),
+  /** Record operation (slice 19): narration/timings/ink/captions/
+   * settings/export plan on a deck. */
+  recordOp: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        op: z
+          .enum([
+            'settings',
+            'setNarration',
+            'clearNarration',
+            'clearAllNarration',
+            'clearTiming',
+            'clearAllTimings',
+            'addInk',
+            'clearInk',
+            'captions',
+            'editCaption',
+            'exportPlan',
+          ])
+          .default('exportPlan'),
+        slideIndex: z.number().int().min(0).max(500).default(0),
+        settings: slideRecordSettingsSchema.partial().optional(),
+        narrationDataUrl: z.string().max(12_000_000).default(''),
+        narrationMime: z.string().max(100).default(''),
+        narrationDurationMs: z.number().min(0).max(3_600_000).default(0),
+        stroke: slideRecordStrokeSchema.optional(),
+        transcript: z.string().max(50_000).default(''),
+        captions: z.array(slideCaptionCueSchema).max(1_000).optional(),
+        cueIndex: z.number().int().min(0).max(1_000).default(0),
+        cueText: z.string().max(500).default(''),
+      }),
+    )
+    .mutation(({ input }) => {
+      let deck = input.deck;
+      const i = Math.min(input.slideIndex, deck.slides.length - 1);
+      if (input.op === 'settings' && input.settings)
+        deck = {
+          ...deck,
+          recordSettings: normalizeRecordSettings({ ...deck.recordSettings, ...input.settings }),
+        };
+      else if (input.op === 'setNarration')
+        deck = setNarration(deck, i, {
+          dataUrl: input.narrationDataUrl,
+          mime: input.narrationMime,
+          durationMs: input.narrationDurationMs,
+        });
+      else if (input.op === 'clearNarration') deck = clearNarration(deck, i);
+      else if (input.op === 'clearAllNarration') deck = clearNarration(deck);
+      else if (input.op === 'clearTiming') deck = clearRecordTiming(deck, i);
+      else if (input.op === 'clearAllTimings') deck = clearRecordTiming(deck);
+      else if (input.op === 'addInk' && input.stroke) deck = addRecordStroke(deck, i, input.stroke);
+      else if (input.op === 'clearInk') deck = clearRecordInk(deck, i);
+      else if (input.op === 'captions')
+        deck = setCaptions(
+          deck,
+          i,
+          input.captions ??
+            captionsFromTranscript(input.transcript, deck.slides[i].recording.narrationDurationMs),
+        );
+      else if (input.op === 'editCaption')
+        deck = editCaption(deck, i, input.cueIndex, input.cueText);
+      return { deck, plan: exportVideoPlan(deck), summary: recordSummary(deck) };
     }),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))

@@ -9,15 +9,6 @@ import {
   shapePlayback,
 } from '../src/lib/slide-animations';
 import {
-  createCustomShow,
-  jumpToSlideNumber,
-  normalizeShowSettings,
-  presenterModel,
-  rehearseKeep,
-  showKeyAction,
-  showSequence,
-} from '../src/lib/slide-show';
-import {
   applyFormat,
   captureFormat,
   moveSlides,
@@ -123,6 +114,23 @@ import {
   visibleSlideIndexes,
 } from '../src/lib/slide-operations';
 import { formatListNumber, paragraphLines } from '../src/lib/slide-paragraph';
+import {
+  captionsFromTranscript,
+  clearNarration,
+  exportVideoPlan,
+  recordSummary,
+  setCaptions,
+  setNarration,
+} from '../src/lib/slide-record';
+import {
+  createCustomShow,
+  jumpToSlideNumber,
+  normalizeShowSettings,
+  presenterModel,
+  rehearseKeep,
+  showKeyAction,
+  showSequence,
+} from '../src/lib/slide-show';
 import { createDeckFromTemplate, searchSlideTemplates } from '../src/lib/slide-templates';
 import {
   applyTransition,
@@ -870,7 +878,10 @@ assert(backAnims[0].effect === 'bounce', 'pptx bounce round-trip');
 
 // --- Slide Show (slice 18, §8) ----------------------------------------------
 const showDeck = { ...pitch, slides: pitch.slides.map((sl, i) => ({ ...sl, hidden: i === 1 })) };
-assert(showSequence(showDeck as never).length === pitch.slides.length - 1, 'show sequence excludes hidden');
+assert(
+  showSequence(showDeck as never).length === pitch.slides.length - 1,
+  'show sequence excludes hidden',
+);
 const customDeck = createCustomShow(showDeck as never, 'Short', [pitch.slides[0].id]);
 customDeck.showSettings = normalizeShowSettings({ slidesMode: 'custom', customShowName: 'Short' });
 assert(showSequence(customDeck as never).join(',') === '0', 'custom show sequence');
@@ -878,7 +889,27 @@ assert(showKeyAction('.') === 'black' && showKeyAction('p', true) === 'pen', 'sh
 assert(jumpToSlideNumber(showDeck as never, '2') === 1, 'number jump reaches hidden');
 const rehearsed = rehearseKeep(showDeck as never, { timings: { 0: 4000 }, totalMs: 4000 });
 assert(rehearsed.slides[0].transition.advanceAfterMs === 4000, 'rehearse keep writes timing');
-assert(presenterModel(showDeck as never, 0).total === pitch.slides.length - 1, 'presenter model total');
+assert(
+  presenterModel(showDeck as never, 0).total === pitch.slides.length - 1,
+  'presenter model total',
+);
+
+// --- Record (slice 19, §9) ---------------------------------------------------
+let recordDeck = setNarration(showDeck as never, 0, {
+  dataUrl: 'data:audio/webm;base64,AA',
+  mime: 'audio/webm',
+  durationMs: 4000,
+});
+assert(recordDeck.slides[0].transition.advanceAfterMs === 4000, 'narration writes timing');
+recordDeck = setCaptions(recordDeck, 0, captionsFromTranscript('Hello. Welcome everyone.', 4000));
+const videoPlan = exportVideoPlan(recordDeck);
+assert(videoPlan.slides[0].durationMs === 4000, 'export plan uses recorded timing');
+assert(videoPlan.captionsWebVtt.includes('Hello.'), 'export plan caption track');
+assert(recordSummary(recordDeck).includes('1/'), 'record summary narrated count');
+assert(
+  clearNarration(recordDeck, 0).slides[0].recording.narrationDataUrl === '',
+  'clear narration on slide',
+);
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,

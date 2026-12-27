@@ -30,9 +30,17 @@ describe('slide record engine', () => {
 
   test('narration retake replaces and writes timing; clear slide/all', () => {
     let deck = deck2();
-    deck = setNarration(deck, 0, { dataUrl: 'data:audio/webm;base64,AA', mime: 'audio/webm', durationMs: 4200 });
+    deck = setNarration(deck, 0, {
+      dataUrl: 'data:audio/webm;base64,AA',
+      mime: 'audio/webm',
+      durationMs: 4200,
+    });
     expect(deck.slides[0].transition.advanceAfterMs).toBe(4200);
-    deck = setNarration(deck, 0, { dataUrl: 'data:audio/webm;base64,BB', mime: 'audio/webm', durationMs: 3000 });
+    deck = setNarration(deck, 0, {
+      dataUrl: 'data:audio/webm;base64,BB',
+      mime: 'audio/webm',
+      durationMs: 3000,
+    });
     expect(deck.slides[0].recording.narrationDataUrl).toContain('BB');
     deck = setNarration(deck, 1, { dataUrl: 'data:x', mime: 'audio/webm', durationMs: 2000 });
     deck = clearNarration(deck, 0);
@@ -56,7 +64,11 @@ describe('slide record engine', () => {
     });
     expect(deck.slides[0].recording.strokes[0].points[0].x).toBe(0);
     expect(deck.slides[0].recording.strokes[0].points[1].x).toBe(1);
-    deck = addRecordStroke(deck, 0, { tool: 'pen', color: '#000', points: [{ x: 0, y: 0, tMs: 0 }] });
+    deck = addRecordStroke(deck, 0, {
+      tool: 'pen',
+      color: '#000',
+      points: [{ x: 0, y: 0, tMs: 0 }],
+    });
     expect(deck.slides[0].recording.strokes).toHaveLength(1);
   });
 

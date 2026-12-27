@@ -3,8 +3,8 @@ import {
   type SlideDeck,
   type SlideRecordSettings,
   type SlideRecordStroke,
-  slideRecordSettingsSchema,
   slideRecordingSchema,
+  slideRecordSettingsSchema,
 } from './slide-model';
 import { clearTimings } from './slide-show';
 
@@ -28,7 +28,11 @@ export function recordCatalogue() {
   };
 }
 
-function mapSlide(deck: SlideDeck, index: number, fn: (s: SlideDeck['slides'][number]) => SlideDeck['slides'][number]): SlideDeck {
+function mapSlide(
+  deck: SlideDeck,
+  index: number,
+  fn: (s: SlideDeck['slides'][number]) => SlideDeck['slides'][number],
+): SlideDeck {
   return { ...deck, slides: deck.slides.map((s, i) => (i === index ? fn(s) : s)) };
 }
 
@@ -49,9 +53,7 @@ export function setNarration(
       recordedAt: narration.recordedAt ?? new Date().toISOString(),
     }),
     transition:
-      durationMs > 0
-        ? { ...slide.transition, advanceAfterMs: durationMs }
-        : slide.transition,
+      durationMs > 0 ? { ...slide.transition, advanceAfterMs: durationMs } : slide.transition,
   }));
 }
 
@@ -132,7 +134,11 @@ export function captionsFromTranscript(transcript: string, durationMs = 0): Slid
   let cursor = 0;
   return sentences.map((text, i) => {
     const span = Math.max(400, Math.round((words[i] / totalWords) * totalMs));
-    const cue = { startMs: cursor, endMs: Math.min(totalMs, cursor + span), text: text.slice(0, 500) };
+    const cue = {
+      startMs: cursor,
+      endMs: Math.min(totalMs, cursor + span),
+      text: text.slice(0, 500),
+    };
     cursor = cue.endMs;
     return cue;
   });
@@ -179,7 +185,10 @@ function vttTime(ms: number): string {
 export function captionsToWebVtt(cues: SlideCaptionCue[], offsetMs = 0): string {
   const body = cues
     .filter((c) => c.text.trim())
-    .map((c) => `${vttTime(c.startMs + offsetMs)} --> ${vttTime(Math.max(c.endMs, c.startMs + 1) + offsetMs)}\n${c.text.trim()}`)
+    .map(
+      (c) =>
+        `${vttTime(c.startMs + offsetMs)} --> ${vttTime(Math.max(c.endMs, c.startMs + 1) + offsetMs)}\n${c.text.trim()}`,
+    )
     .join('\n\n');
   return `WEBVTT\n\n${body}${body ? '\n' : ''}`;
 }
@@ -217,7 +226,11 @@ export function recordSessionStep(
     case 'advance':
       return session.state === 'idle'
         ? session
-        : { ...session, slideIndex: Math.min(session.slideIndex + 1, slideCount - 1), elapsedMs: 0 };
+        : {
+            ...session,
+            slideIndex: Math.min(session.slideIndex + 1, slideCount - 1),
+            elapsedMs: 0,
+          };
     case 'stop':
       return { state: 'idle', slideIndex: session.slideIndex, elapsedMs: 0 };
   }
@@ -258,7 +271,8 @@ export function exportVideoPlan(deck: SlideDeck) {
   const cameoW = Math.round(width * 0.22);
   const cameoH = Math.round(cameoW * 0.5625);
   const margin = Math.round(width * 0.02);
-  const corner = deck.slides.find((sl) => sl.recording.cameo)?.recording.cameoCorner ?? 'bottomRight';
+  const corner =
+    deck.slides.find((sl) => sl.recording.cameo)?.recording.cameoCorner ?? 'bottomRight';
   const cameo = {
     enabled: deck.slides.some((sl) => sl.recording.cameo),
     x: corner.endsWith('Right') ? width - cameoW - margin : margin,
@@ -277,7 +291,8 @@ export function exportVideoPlan(deck: SlideDeck) {
     quality: s.quality,
     format: s.format,
     extension: s.format,
-    mimeType: s.format === 'webm' ? 'video/webm' : s.format === 'wmv' ? 'video/x-ms-wmv' : 'video/mp4',
+    mimeType:
+      s.format === 'webm' ? 'video/webm' : s.format === 'wmv' ? 'video/x-ms-wmv' : 'video/mp4',
     width,
     height,
     totalMs: cursor,

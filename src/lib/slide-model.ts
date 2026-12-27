@@ -597,9 +597,7 @@ export const slideRecordingSchema = z.object({
   strokes: z.array(slideRecordStrokeSchema).max(500).default([]),
   captions: z.array(slideCaptionCueSchema).max(1_000).default([]),
   cameo: z.boolean().default(false),
-  cameoCorner: z
-    .enum(['bottomRight', 'bottomLeft', 'topRight', 'topLeft'])
-    .default('bottomRight'),
+  cameoCorner: z.enum(['bottomRight', 'bottomLeft', 'topRight', 'topLeft']).default('bottomRight'),
 });
 export type SlideRecording = z.infer<typeof slideRecordingSchema>;
 
