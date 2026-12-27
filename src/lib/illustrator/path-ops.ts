@@ -245,15 +245,15 @@ export function distributeNodes(
 }
 
 export interface TransformEachOptions {
-  dx?: number;
-  dy?: number;
-  scaleX?: number; // percent, 100 = unchanged
-  scaleY?: number;
-  rotate?: number; // degrees
-  reflectX?: boolean;
-  reflectY?: boolean;
-  random?: boolean;
-  seed?: number;
+  dx?: number | undefined;
+  dy?: number | undefined;
+  scaleX?: number | undefined; // percent, 100 = unchanged
+  scaleY?: number | undefined;
+  rotate?: number | undefined; // degrees
+  reflectX?: boolean | undefined;
+  reflectY?: boolean | undefined;
+  random?: boolean | undefined;
+  seed?: number | undefined;
 }
 /** Transform Each: same transform about every object's own centre. */
 export function transformEach(nodes: VectorNode[], options: TransformEachOptions): VectorNode[] {

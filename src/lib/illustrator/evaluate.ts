@@ -54,18 +54,18 @@ export interface MaskShape {
 export interface EvaluatedNode {
   node: Exclude<VectorNode, { kind: 'group' } | { kind: 'symbol' }>;
   /** Clipping polygons (even-odd); absent = unclipped. */
-  clipPolygons?: Vec[][];
-  maskShapes?: MaskShape[];
-  maskInvert?: boolean;
-  maskClip?: boolean;
+  clipPolygons?: Vec[][] | undefined;
+  maskShapes?: MaskShape[] | undefined;
+  maskInvert?: boolean | undefined;
+  maskClip?: boolean | undefined;
 }
 
 interface Context {
   opacity: number;
-  clipPolygons?: Vec[][];
-  maskShapes?: MaskShape[];
-  maskInvert?: boolean;
-  maskClip?: boolean;
+  clipPolygons?: Vec[][] | undefined;
+  maskShapes?: MaskShape[] | undefined;
+  maskInvert?: boolean | undefined;
+  maskClip?: boolean | undefined;
 }
 
 const mapSubpaths = (subpaths: Subpath[], map: (p: Vec) => Vec): Subpath[] =>

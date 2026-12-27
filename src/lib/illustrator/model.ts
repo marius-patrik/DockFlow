@@ -11,9 +11,9 @@ export interface Vec {
 }
 export interface Anchor {
   point: Vec;
-  inHandle?: Vec;
-  outHandle?: Vec;
-  smooth?: boolean;
+  inHandle?: Vec | undefined;
+  outHandle?: Vec | undefined;
+  smooth?: boolean | undefined;
 }
 export interface Subpath {
   anchors: Anchor[];
@@ -59,7 +59,7 @@ export interface GradientStop {
   offset: number; // 0..1
   color: string;
   opacity: number; // 0..1
-  swatchId?: string;
+  swatchId?: string | undefined;
 }
 export interface GradientPaint {
   type: 'gradient';
@@ -81,7 +81,7 @@ export interface PatternPaint {
 }
 export type Paint =
   | { type: 'none' }
-  | { type: 'solid'; color: string; swatchId?: string; tint?: number }
+  | { type: 'solid'; color: string; swatchId?: string | undefined; tint?: number | undefined }
   | GradientPaint
   | PatternPaint;
 export type Arrowhead = 'none' | 'triangle' | 'circle' | 'diamond' | 'bar';
@@ -91,8 +91,8 @@ export interface WidthPoint {
   /** Total width in points at this position. */
   width: number;
   /** Asymmetric sides (Alt-drag); absent = width split evenly. */
-  leftWidth?: number;
-  rightWidth?: number;
+  leftWidth?: number | undefined;
+  rightWidth?: number | undefined;
 }
 export interface StrokeStyle {
   weight: number;
@@ -106,11 +106,11 @@ export interface StrokeStyle {
   arrowEnd: Arrowhead;
   arrowScale: number;
   /** Variable-width profile points; absent/empty = uniform weight. */
-  widthPoints?: WidthPoint[];
+  widthPoints?: WidthPoint[] | undefined;
   /** Named width profile the points came from (§9 preset). */
-  widthProfile?: string;
+  widthProfile?: string | undefined;
   /** Stylus pressure samples (0..1) captured by the paintbrush tool. */
-  pressureSamples?: number[];
+  pressureSamples?: number[] | undefined;
 }
 /** One row of the appearance stack; items are stored top-first (panel order). */
 export interface AppearanceItem {
@@ -120,11 +120,10 @@ export interface AppearanceItem {
   opacity: number;
   blendMode: BlendMode;
   visible: boolean;
-  stroke?: StrokeStyle;
+  stroke?: StrokeStyle | undefined;
   /** Brush definition applied to this stroke item (parity §11). */
-  brushId?: string;
   /** Overprint this fill/stroke in print output (Attributes panel, §21). */
-  overprint?: boolean;
+  overprint?: boolean | undefined;
 }
 /** Warp styles (parity §14/§17): the 15 Illustrator warp presets. */
 export type WarpStyle =
@@ -195,9 +194,9 @@ export interface ThreeDParams {
   materialRoughness: number;
   materialMetalness: number;
   /** Map-art symbol placed on the front surface (classic 3D). */
-  mapArtSymbolId?: string;
+  mapArtSymbolId?: string | undefined;
   /** Position preset name that produced the rotation (classic 3D). */
-  positionPreset?: string;
+  positionPreset?: string | undefined;
 }
 export type LiveEffect = { id: string; visible: boolean } & (
   | { kind: 'warp'; style: WarpStyle; bend: number; horizontal: number; vertical: number }
@@ -294,7 +293,7 @@ export interface EnvelopeSpec {
   distortPattern: boolean;
   distortGradient: boolean;
   /** Top-object envelope artwork snapshot (canvas coords). */
-  topSubpaths?: Subpath[];
+  topSubpaths?: Subpath[] | undefined;
 }
 /** Blend spec on a group of two source objects (parity §14). */
 export interface BlendSpec {
@@ -303,8 +302,8 @@ export interface BlendSpec {
   distance: number;
   orientation: 'page' | 'path';
   /** Custom spine path (canvas coords); absent = straight centre line. */
-  spine?: Subpath[];
-  reverseSpine?: boolean;
+  spine?: Subpath[] | undefined;
+  reverseSpine?: boolean | undefined;
 }
 /** Repeat spec on a group holding the source artwork (parity §14). */
 export interface RepeatSpec {
@@ -317,6 +316,7 @@ export interface RepeatSpec {
   spacingX: number;
   spacingY: number;
   mirrorOffset: number;
+  brushId?: string | undefined;
 }
 export interface Appearance {
   items: AppearanceItem[];
@@ -324,13 +324,13 @@ export interface Appearance {
   /** Live-effect stack, applied in array order (parity §17). */
   effects?: LiveEffect[];
   /** Object-level blend mode (Transparency panel); items keep their own. */
-  blendMode?: BlendMode;
+  blendMode?: BlendMode | undefined;
   /** Isolate blending: children blend only within the group/layer. */
-  isolateBlending?: boolean;
+  isolateBlending?: boolean | undefined;
   /** Knockout group: children punch through each other. */
-  knockoutGroup?: boolean;
+  knockoutGroup?: boolean | undefined;
   /** Knockout shape: this object knocks out in a knockout group. */
-  knockout?: boolean;
+  knockout?: boolean | undefined;
 }
 export interface Swatch {
   id: string;
@@ -338,14 +338,14 @@ export interface Swatch {
   color: string;
   kind: 'process' | 'spot' | 'gradient' | 'pattern';
   global: boolean;
-  group?: string;
-  paint?: Paint; // gradient/pattern swatches carry their paint
+  group?: string | undefined;
+  paint?: Paint | undefined; // gradient/pattern swatches carry their paint
 }
 export interface GraphicStyle {
   id: string;
   name: string;
   appearance: Appearance;
-  builtin?: boolean;
+  builtin?: boolean | undefined;
 }
 /** Character attributes (slice 4, Type). Sizes in points unless noted. */
 export interface CharacterAttrs {
@@ -400,9 +400,9 @@ export interface ParagraphStyle {
   id: string;
   name: string;
   attrs: Partial<ParagraphAttrs>;
-  character?: Partial<CharacterAttrs>;
-  nextStyleId?: string;
-  basedOnId?: string;
+  character?: Partial<CharacterAttrs> | undefined;
+  nextStyleId?: string | undefined;
+  basedOnId?: string | undefined;
 }
 /** Brush artwork snapshot: geometry + appearance in its own box. */
 export interface BrushArtwork {
@@ -424,8 +424,8 @@ export interface BrushDef {
   id: string;
   name: string;
   kind: BrushKind;
-  builtin?: boolean;
-  library?: string;
+  builtin?: boolean | undefined;
+  library?: string | undefined;
   // Calligraphic + bristle nib.
   angle: number; // degrees
   roundness: number; // percent
@@ -453,11 +453,11 @@ export interface BrushDef {
   paintOpacity: number; // percent
   stiffness: number; // percent
   colorization: BrushColorization;
-  keyColor?: string;
-  artwork?: BrushArtwork;
-  cornerArtwork?: BrushArtwork;
-  startArtwork?: BrushArtwork;
-  endArtwork?: BrushArtwork;
+  keyColor?: string | undefined;
+  artwork?: BrushArtwork | undefined;
+  cornerArtwork?: BrushArtwork | undefined;
+  startArtwork?: BrushArtwork | undefined;
+  endArtwork?: BrushArtwork | undefined;
 }
 /** Symbol definition (parity §12): artwork nodes in canvas coords. */
 export interface SymbolDef {
@@ -468,10 +468,10 @@ export interface SymbolDef {
   /** Registration point, 0..8 reading order over the 3×3 grid. */
   registration: number;
   nodes: VectorNode[];
-  builtin?: boolean;
-  library?: string;
+  builtin?: boolean | undefined;
+  library?: string | undefined;
   /** 9-slice scaling guides, offsets from each edge (points). */
-  sliceGuides?: { left: number; right: number; top: number; bottom: number };
+  sliceGuides?: { left: number; right: number; top: number; bottom: number } | undefined;
 }
 /** Opacity mask on a group (parity §16); mask artwork is luminance. */
 export interface OpacityMask {
@@ -538,7 +538,7 @@ export type VectorNode =
       name: string;
       subpaths: Subpath[];
       /** Compound-path fill rule; absent = nonzero. */
-      fillRule?: 'nonzero' | 'evenodd';
+      fillRule?: 'nonzero' | 'evenodd' | undefined;
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
@@ -558,8 +558,8 @@ export type VectorNode =
       y: number;
       width: number;
       height: number;
-      sides?: number;
-      live?: LiveShape;
+      live?: LiveShape | undefined;
+      sides?: number | undefined;
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
@@ -579,24 +579,24 @@ export type VectorNode =
       y: number;
       fontSize: number;
       /** Point (default), area (wrapped in width×height), path, or vertical. */
-      mode?: TextMode;
-      width?: number;
-      height?: number;
-      character?: Partial<CharacterAttrs>;
-      paragraph?: Partial<ParagraphAttrs>;
-      characterStyleId?: string;
-      paragraphStyleId?: string;
+      mode?: TextMode | undefined;
+      width?: number | undefined;
+      height?: number | undefined;
+      character?: Partial<CharacterAttrs> | undefined;
+      paragraph?: Partial<ParagraphAttrs> | undefined;
+      characterStyleId?: string | undefined;
+      paragraphStyleId?: string | undefined;
       /** Type on a path: snapshot of the host path geometry (canvas coords). */
-      pathSubpaths?: Subpath[];
-      pathEffect?: TypeOnPathEffect;
-      pathFlip?: boolean;
-      pathStartOffset?: number; // points along the path
+      pathSubpaths?: Subpath[] | undefined;
+      pathEffect?: TypeOnPathEffect | undefined;
+      pathFlip?: boolean | undefined;
+      pathStartOffset?: number | undefined; // points along the path
       /** Threaded area text: next area node receiving overflow. */
-      threadNextId?: string;
+      threadNextId?: string | undefined;
       /** Text that did not fit the area (threading source / overset marker). */
-      overflowText?: string;
+      overflowText?: string | undefined;
       /** Server-shaped glyph outlines (HarfBuzz), in em units scaled by fontSize. */
-      glyphSubpaths?: Subpath[];
+      glyphSubpaths?: Subpath[] | undefined;
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
@@ -613,22 +613,22 @@ export type VectorNode =
       name: string;
       children: VectorNode[];
       /** Clipping group: the topmost child clips the rest (§16). */
-      clip?: boolean;
+      clip?: boolean | undefined;
       /** Keep the clipping path's own fill/stroke visible. */
-      clipAppearanceRetained?: boolean;
-      opacityMask?: OpacityMask;
+      clipAppearanceRetained?: boolean | undefined;
+      opacityMask?: OpacityMask | undefined;
       /** Symbol set: children are symbol instances (§12). */
-      symbolSet?: boolean;
       /** Envelope Distort container: children are the contents (§14). */
-      envelope?: EnvelopeSpec;
+      envelope?: EnvelopeSpec | undefined;
       /** Blend container: children are the two source objects (§14). */
-      blend?: BlendSpec;
+      blend?: BlendSpec | undefined;
       /** Repeat container: children are the live source artwork (§14). */
-      repeat?: RepeatSpec;
       /** Live Paint group: children are source paths (§3). */
-      livePaint?: LivePaintSpec;
+      livePaint?: LivePaintSpec | undefined;
       /** Shaper group: children are recognised shapes (§3). */
-      shaper?: ShaperSpec;
+      shaper?: ShaperSpec | undefined;
+      repeat?: RepeatSpec | undefined;
+      symbolSet?: boolean | undefined;
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
@@ -648,9 +648,15 @@ export type VectorNode =
       y: number;
       width: number;
       height: number;
-      rotation?: number; // degrees about the centre
+      rotation?: number | undefined; // degrees about the centre
       /** Dynamic-symbol instance overrides; the link stays live. */
-      overrides?: { fillColor?: string; strokeColor?: string; opacity?: number };
+      overrides?:
+        | {
+            fillColor?: string | undefined;
+            strokeColor?: string | undefined;
+            opacity?: number | undefined;
+          }
+        | undefined;
       appearance: Appearance;
       visible: boolean;
       locked: boolean;

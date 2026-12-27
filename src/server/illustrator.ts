@@ -79,6 +79,7 @@ import {
   threadChain,
   transformDocumentText,
 } from '../lib/illustrator/text';
+import { omitUndefined } from '../lib/omit-undefined';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { illustratorAutomationProcedures } from './illustrator-automation';
@@ -589,10 +590,15 @@ export const illustratorRouter = t.router({
     .mutation(async ({ input }) => {
       const doc = normalizeDocument(input.document);
       if (input.op === 'find-replace') {
-        const result = findReplaceInDocument(doc, input.find ?? '', input.replace ?? '', {
-          caseSensitive: input.caseSensitive,
-          wholeWord: input.wholeWord,
-        });
+        const result = findReplaceInDocument(
+          doc,
+          input.find ?? '',
+          input.replace ?? '',
+          omitUndefined({
+            caseSensitive: input.caseSensitive,
+            wholeWord: input.wholeWord,
+          }),
+        );
         return { document: result.document, count: result.count };
       }
       const fn =
@@ -826,13 +832,13 @@ export const illustratorRouter = t.router({
         normalizeDocument(input.document),
         input.tool,
         { x: input.x, y: input.y },
-        {
+        omitUndefined({
           diameter: input.diameter,
           intensity: input.intensity,
           density: input.density,
           symbolId: input.symbolId,
           color: input.color,
-        },
+        }),
       );
       return { document: result.document, setId: result.setId ?? null };
     }),
@@ -898,11 +904,15 @@ export const illustratorRouter = t.router({
       }),
     )
     .mutation(async ({ input }) => ({
-      document: setOpacityMaskOptions(normalizeDocument(input.document), input.id, {
-        clip: input.clip,
-        invert: input.invert,
-        linked: input.linked,
-      }),
+      document: setOpacityMaskOptions(
+        normalizeDocument(input.document),
+        input.id,
+        omitUndefined({
+          clip: input.clip,
+          invert: input.invert,
+          linked: input.linked,
+        }),
+      ),
     })),
   setTransparency: protectedProcedure
     .input(
@@ -917,13 +927,17 @@ export const illustratorRouter = t.router({
       }),
     )
     .mutation(async ({ input }) => ({
-      document: setTransparency(normalizeDocument(input.document), input.ids, {
-        opacity: input.opacity,
-        blendMode: input.blendMode as never,
-        isolateBlending: input.isolateBlending,
-        knockoutGroup: input.knockoutGroup,
-        knockout: input.knockout,
-      }),
+      document: setTransparency(
+        normalizeDocument(input.document),
+        input.ids,
+        omitUndefined({
+          opacity: input.opacity,
+          blendMode: input.blendMode as never,
+          isolateBlending: input.isolateBlending,
+          knockoutGroup: input.knockoutGroup,
+          knockout: input.knockout,
+        }),
+      ),
     })),
   expandAppearance: protectedProcedure
     .input(
