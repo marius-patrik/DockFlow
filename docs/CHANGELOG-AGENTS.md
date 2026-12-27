@@ -4591,3 +4591,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   A–I, every item numbered within its section with a stable ID
   (A1, B3…); moving an item keeps its ID, IDs never reused, new items
   take the next unused number. AGENTS TODO rule updated to match.
+
+- 2026-12-27: Autonomy nested per-area AGENTS.md (plan item 10
+  remainder): `src/server`, `src/components`, `src/lib`,
+  `src/panels`, `scripts`, `tests`, `profiles` — each ≤45 lines,
+  root-pointer, local gotchas only, capped by
+  `tests/unit/nested-agents.test.ts`; duplicate stacking-themes
+  paragraph pruned from root AGENTS.md.

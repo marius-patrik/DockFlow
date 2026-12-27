@@ -1,0 +1,27 @@
+# src/server — agent notes
+
+Root rules: [`../../.agents/AGENTS.md`](../../.agents/AGENTS.md) (binding).
+This file adds only server-local gotchas; keep it short, prune stale lines.
+
+- Processing lives here, client renders UI (formula calc, parsing,
+  search, git, DB, AI, browser proxy). Exceptions: keychain vault
+  crypto (zero-knowledge) and UI state.
+- Every tRPC procedure auto-projects as an MCP tool — new procedures
+  need host-access gating where they touch host/files/DB/secrets, and
+  destructive/secret tools keep two-step confirmation.
+- Path/SSRF guards are shared, never re-implemented per panel:
+  `workspace-path.ts` (requested + symlink-resolved; `data/`, `.git/`,
+  `.postgres-data/` refused), `upstream-url.ts` (per-hop redirect
+  checks; fake-IP DNS shape exempted exactly), `fetch-upstream.ts`
+  is the one upstream fetch, `readBodyWithCap` before buffering.
+- Terminal PTY env is an allowlist (`terminal-env.ts`), never
+  `process.env`. Secrets stay in `.env`, never in chat or logs.
+- systemd has no HOME and no proxy env: resolve tool binaries
+  relative to source, never `~/...`; outbound TLS needs the egress
+  proxy the units set. After unit edits run `ops/ensure-stack.sh`.
+- Schema change = `db:push` on merge + API restart; new procedures =
+  API restart. Verify `curl -s http://127.0.0.1:5173/api/health`.
+- Read-only SQL stays single-statement engine-enforced on every
+  engine; internal tables hidden unless owner reveals them.
+  Regression checks: `scripts/security-smoke.ts`,
+  `scripts/streaming-caps-smoke.ts`.
