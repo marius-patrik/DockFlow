@@ -277,7 +277,12 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   accent, density, highlight and <html> attribute changes.
 - Shell layout edit mode: element registry `src/lib/shell-layout.ts`,
   config persisted `general.shellLayout`; seeded from location settings
-  until first edit.
+  until first edit. Right-clicking any shell element (instance wrapper
+  `data-shell-instance`, or a pinned-apps surface) offers Configure…
+  (edit mode, element selected; inspector shows instance flex/style
+  plus every global setting the element owns via `settingsKeys` on its
+  registry def) and Remove element (pinned surfaces hide via
+  `general.pinnedPlacement: hidden`); re-add from the edit palette.
 - Pinned apps placement (`general.pinnedPlacement`, ADR-0025): sidebar |
   activity-bar (left/right/top/bottom/hidden, independent of main
   sidebar) | dock-floating (macOS, bottom/left/right, magnification
