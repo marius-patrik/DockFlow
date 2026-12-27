@@ -26,6 +26,12 @@ export default {
         'Zmeny platia okamžite a synchronizujú sa s účtom — Obnoviť vráti predvolené nastavenia.',
     },
   },
+    vectorFormats: {
+    title: 'Formáty a spätný prevod',
+    statusOnly: 'len stav (čaká sa na rozhodnutie o dekodéroch)',
+    deterministicHash: 'Deterministický hash',
+    fidelity: 'vernosť vlastného porovnania',
+  },
   vectorI18n: {
     title: 'Jazyk',
     documentLanguage: 'Jazyk dokumentu',

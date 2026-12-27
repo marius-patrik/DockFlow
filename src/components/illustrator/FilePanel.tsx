@@ -40,6 +40,14 @@ import {
   toggleRecentPin,
   unitToPoints,
 } from '@/lib/illustrator/lifecycle';
+import {
+  bestClipboardFormat,
+  CLIPBOARD_FORMATS,
+  contentHash,
+  FORMAT_MATRIX,
+  placedFileMatrix,
+  roundTripDiff,
+} from '@/lib/illustrator/format-fidelity';
 import type { VectorDocument } from '@/lib/illustrator/model';
 import { Num, panelHeading, panelSection, Sel } from './panel-controls';
 
@@ -640,6 +648,26 @@ export function FilePanel({
       >
         Replace font document-wide
       </button>
+
+      <h3 className={panelHeading}>Formats &amp; round-trip</h3>
+      <p className="text-xs text-muted-foreground">
+        {FORMAT_MATRIX.filter((f) => f.read === 'full' && f.write === 'full').length} full
+        read/write · {FORMAT_MATRIX.filter((f) => f.read === 'partial' || f.write === 'partial').length}{' '}
+        partial · {FORMAT_MATRIX.filter((f) => f.read === 'status-only').length} status-only
+        (decoder decisions pending)
+      </p>
+      {FORMAT_MATRIX.filter((f) => f.gate).map((f) => (
+        <p key={f.id} className="text-xs">
+          {f.label}: {f.read}/{f.write} — {f.gate}
+        </p>
+      ))}
+      <p className="text-xs text-muted-foreground">
+        Deterministic hash {contentHash(doc)} · self-diff fidelity{' '}
+        {roundTripDiff(doc, doc).fidelityScore}% · clipboard{' '}
+        {CLIPBOARD_FORMATS.map((c) => c.id).join(', ')} (best here:{' '}
+        {bestClipboardFormat('dockflow').id}) · placed link/embed for{' '}
+        {placedFileMatrix().filter((e) => e.link).length} formats
+      </p>
     </div>
   );
 }
