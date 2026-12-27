@@ -17,11 +17,88 @@ export interface Subpath {
   anchors: Anchor[];
   closed: boolean;
 }
-export interface Appearance {
-  fill: string | null;
-  stroke: string | null;
-  strokeWidth: number;
+export type BlendMode =
+  | 'normal'
+  | 'multiply'
+  | 'screen'
+  | 'overlay'
+  | 'darken'
+  | 'lighten'
+  | 'difference'
+  | 'hue'
+  | 'saturation'
+  | 'color'
+  | 'luminosity';
+export interface GradientStop {
+  offset: number; // 0..1
+  color: string;
+  opacity: number; // 0..1
+  swatchId?: string;
+}
+export interface GradientPaint {
+  type: 'gradient';
+  gradientType: 'linear' | 'radial';
+  angle: number; // degrees, linear direction
+  aspectRatio: number; // radial ellipse ratio
+  stops: GradientStop[];
+}
+export type PatternMotif = 'stripes' | 'dots' | 'checker' | 'crosshatch' | 'grid';
+export interface PatternPaint {
+  type: 'pattern';
+  motif: PatternMotif;
+  foreground: string;
+  background: string | null;
+  scale: number; // tile size in points
+  rotation: number; // degrees
+  offsetX: number;
+  offsetY: number;
+}
+export type Paint =
+  | { type: 'none' }
+  | { type: 'solid'; color: string; swatchId?: string; tint?: number }
+  | GradientPaint
+  | PatternPaint;
+export type Arrowhead = 'none' | 'triangle' | 'circle' | 'diamond' | 'bar';
+export interface StrokeStyle {
+  weight: number;
+  cap: 'butt' | 'round' | 'projecting';
+  join: 'miter' | 'round' | 'bevel';
+  miterLimit: number;
+  dash: number[]; // dash/gap sequence, empty = solid
+  dashOffset: number;
+  align: 'center' | 'inside' | 'outside';
+  arrowStart: Arrowhead;
+  arrowEnd: Arrowhead;
+  arrowScale: number;
+}
+/** One row of the appearance stack; items are stored top-first (panel order). */
+export interface AppearanceItem {
+  id: string;
+  kind: 'fill' | 'stroke';
+  paint: Paint;
   opacity: number;
+  blendMode: BlendMode;
+  visible: boolean;
+  stroke?: StrokeStyle;
+}
+export interface Appearance {
+  items: AppearanceItem[];
+  opacity: number;
+}
+export interface Swatch {
+  id: string;
+  name: string;
+  color: string;
+  kind: 'process' | 'spot' | 'gradient' | 'pattern';
+  global: boolean;
+  group?: string;
+  paint?: Paint; // gradient/pattern swatches carry their paint
+}
+export interface GraphicStyle {
+  id: string;
+  name: string;
+  appearance: Appearance;
+  builtin?: boolean;
 }
 export type VectorNode =
   | {
@@ -70,29 +147,123 @@ export interface Artboard {
   height: number;
 }
 export interface VectorDocument {
-  version: 1;
+  version: 2;
   name: string;
   artboards: Artboard[];
   nodes: VectorNode[];
+  swatches: Swatch[];
+  graphicStyles: GraphicStyle[];
+  recentColors: string[];
 }
-export const defaultAppearance = (): Appearance => ({
-  fill: '#4f8ff7',
-  stroke: '#1c1c1e',
-  strokeWidth: 1.5,
-  opacity: 1,
-});
 let counter = 0;
 export function newId(prefix = 'node'): string {
   counter += 1;
   return `${prefix}-${Date.now().toString(36)}-${counter}`;
 }
+export const defaultStrokeStyle = (weight = 1.5): StrokeStyle => ({
+  weight,
+  cap: 'butt',
+  join: 'miter',
+  miterLimit: 4,
+  dash: [],
+  dashOffset: 0,
+  align: 'center',
+  arrowStart: 'none',
+  arrowEnd: 'none',
+  arrowScale: 1,
+});
+export const fillItem = (paint: Paint): AppearanceItem => ({
+  id: newId('fill'),
+  kind: 'fill',
+  paint,
+  opacity: 1,
+  blendMode: 'normal',
+  visible: true,
+});
+export const strokeItem = (paint: Paint, weight = 1.5): AppearanceItem => ({
+  id: newId('stroke'),
+  kind: 'stroke',
+  paint,
+  opacity: 1,
+  blendMode: 'normal',
+  visible: true,
+  stroke: defaultStrokeStyle(weight),
+});
+export const solidPaint = (color: string): Paint => ({ type: 'solid', color });
+export const defaultAppearance = (): Appearance => ({
+  items: [strokeItem(solidPaint('#1c1c1e')), fillItem(solidPaint('#4f8ff7'))],
+  opacity: 1,
+});
+export const DEFAULT_SWATCHES: Swatch[] = [
+  ['Black', '#1c1c1e'],
+  ['White', '#ffffff'],
+  ['Red', '#e03131'],
+  ['Orange', '#f08c00'],
+  ['Yellow', '#ffd43b'],
+  ['Green', '#2f9e44'],
+  ['Blue', '#1971c2'],
+  ['Violet', '#7048e8'],
+  ['Pink', '#e64980'],
+  ['Grey', '#868e96'],
+].map(([name, color]) => ({
+  id: `swatch-${name.toLowerCase()}`,
+  name,
+  color,
+  kind: 'process' as const,
+  global: false,
+}));
 export function createDocument(name = 'Untitled artwork'): VectorDocument {
   return {
-    version: 1,
+    version: 2,
     name,
     artboards: [{ id: newId('artboard'), name: 'Artboard 1', x: 0, y: 0, width: 800, height: 600 }],
     nodes: [],
+    swatches: structuredClone(DEFAULT_SWATCHES),
+    graphicStyles: [],
+    recentColors: [],
   };
+}
+/** Migrate a slice-1 (version 1) document or partial input to version 2. */
+export function normalizeDocument(input: unknown): VectorDocument {
+  const raw = (input ?? {}) as Record<string, unknown>;
+  const doc = createDocument(typeof raw.name === 'string' ? raw.name : 'Untitled artwork');
+  if (Array.isArray(raw.artboards) && raw.artboards.length > 0) {
+    doc.artboards = raw.artboards as Artboard[];
+  }
+  if (Array.isArray(raw.swatches)) doc.swatches = raw.swatches as Swatch[];
+  if (Array.isArray(raw.graphicStyles)) doc.graphicStyles = raw.graphicStyles as GraphicStyle[];
+  if (Array.isArray(raw.recentColors)) doc.recentColors = raw.recentColors as string[];
+  const nodes = Array.isArray(raw.nodes) ? (raw.nodes as VectorNode[]) : [];
+  doc.nodes = nodes.map((node) => ({ ...node, appearance: normalizeAppearance(node.appearance) }));
+  return doc;
+}
+export function normalizeAppearance(input: unknown): Appearance {
+  const raw = (input ?? {}) as Record<string, unknown>;
+  if (Array.isArray(raw.items)) {
+    return {
+      opacity: typeof raw.opacity === 'number' ? raw.opacity : 1,
+      items: (raw.items as AppearanceItem[]).map((item) => ({
+        ...item,
+        id: item.id ?? newId(item.kind),
+        opacity: item.opacity ?? 1,
+        blendMode: item.blendMode ?? 'normal',
+        visible: item.visible ?? true,
+        stroke: item.kind === 'stroke' ? { ...defaultStrokeStyle(), ...item.stroke } : undefined,
+      })),
+    };
+  }
+  // Slice-1 flat appearance { fill, stroke, strokeWidth, opacity }.
+  const items: AppearanceItem[] = [];
+  if (typeof raw.stroke === 'string') {
+    items.push(
+      strokeItem(
+        solidPaint(raw.stroke),
+        typeof raw.strokeWidth === 'number' ? raw.strokeWidth : 1.5,
+      ),
+    );
+  }
+  if (typeof raw.fill === 'string') items.push(fillItem(solidPaint(raw.fill)));
+  return { items, opacity: typeof raw.opacity === 'number' ? raw.opacity : 1 };
 }
 const KAPPA = 0.5522847498;
 export function shapeToSubpaths(node: Extract<VectorNode, { kind: 'shape' }>): Subpath[] {

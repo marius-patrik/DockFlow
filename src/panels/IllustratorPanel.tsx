@@ -1,16 +1,32 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  AppearanceStack,
+  GraphicStylesPanel,
+  SwatchesPanel,
+} from '@/components/illustrator/AppearancePanel';
 import { IllustratorRenderer, type ViewTransform } from '@/components/illustrator/webgpu-renderer';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
+  cloneAppearance,
+  paintBaseColor,
+  proxyPaint,
+  setProxyPaint,
+} from '@/lib/illustrator/appearance';
+import {
+  type Appearance,
   createDocument,
   defaultAppearance,
+  fillItem,
   flattenSubpath,
   newId,
   nodeBounds,
   nodeSubpaths,
+  normalizeDocument,
+  solidPaint,
+  strokeItem,
   translateNode,
   type Vec,
   type VectorDocument,
@@ -19,7 +35,7 @@ import {
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
 
-type Tool = 'select' | 'pen' | 'rect' | 'ellipse' | 'line' | 'polygon' | 'text';
+type Tool = 'select' | 'pen' | 'rect' | 'ellipse' | 'line' | 'polygon' | 'text' | 'eyedropper';
 const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'select', label: 'Selection', shortcut: 'V' },
   { id: 'pen', label: 'Pen', shortcut: 'P' },
@@ -28,25 +44,14 @@ const TOOLS: { id: Tool; label: string; shortcut: string }[] = [
   { id: 'line', label: 'Line', shortcut: '\\' },
   { id: 'polygon', label: 'Polygon', shortcut: 'Y' },
   { id: 'text', label: 'Type', shortcut: 'T' },
-];
-const SWATCHES = [
-  '#1c1c1e',
-  '#ffffff',
-  '#e03131',
-  '#f08c00',
-  '#ffd43b',
-  '#2f9e44',
-  '#1971c2',
-  '#7048e8',
-  '#e64980',
-  '#868e96',
+  { id: 'eyedropper', label: 'Eyedropper', shortcut: 'I' },
 ];
 const STORAGE_KEY = 'dockflow:illustrator:document';
 
 function loadLocal(): VectorDocument {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw) as VectorDocument;
+    if (raw) return normalizeDocument(JSON.parse(raw));
   } catch {
     /* fresh document */
   }
@@ -75,6 +80,9 @@ export function IllustratorPanel() {
   const [backend, setBackend] = useState<string>('…');
   const [status, setStatus] = useState('');
   const [savedId, setSavedId] = useState<number | null>(null);
+  const [sidebarTab, setSidebarTab] = useState<'layers' | 'appearance' | 'swatches' | 'styles'>(
+    'appearance',
+  );
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const rendererRef = useRef<IllustratorRenderer | null>(null);
   const dragRef = useRef<{ start: Vec; nodeId?: string; creating?: string; pen?: Vec[] } | null>(
@@ -123,6 +131,19 @@ export function IllustratorPanel() {
   }, [doc, view, selectedId]);
 
   const selected = doc.nodes.find((n) => n.id === selectedId) ?? null;
+  const applyAppearance = (appearance: Appearance) => {
+    if (!selected) return;
+    const fill = paintBaseColor(proxyPaint(appearance, 'fill'), doc.swatches);
+    commit({
+      ...doc,
+      recentColors: fill
+        ? [fill, ...doc.recentColors.filter((c) => c !== fill)].slice(0, 12)
+        : doc.recentColors,
+      nodes: doc.nodes.map((n) => (n.id === selected.id ? { ...n, appearance } : n)),
+    });
+  };
+  const applyNode = (node: VectorNode) =>
+    commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === node.id ? node : n)) });
   const toCanvas = (event: React.PointerEvent): Vec => {
     const rect = (event.currentTarget as HTMLCanvasElement).getBoundingClientRect();
     return {
@@ -156,7 +177,23 @@ export function IllustratorPanel() {
   const onPointerDown = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const point = toCanvas(event);
     (event.currentTarget as HTMLCanvasElement).setPointerCapture(event.pointerId);
-    if (tool === 'select') {
+    if (tool === 'eyedropper') {
+      const hit = hitNode(doc, point);
+      if (hit && selected && hit.id !== selected.id) {
+        if (event.altKey) {
+          applyNode({ ...selected, appearance: cloneAppearance(hit.appearance) });
+          setStatus(`Appearance copied from ${hit.name}`);
+        } else {
+          const colour = paintBaseColor(proxyPaint(hit.appearance, 'fill'), doc.swatches);
+          if (colour)
+            applyAppearance(setProxyPaint(selected.appearance, 'fill', solidPaint(colour)));
+          setStatus(colour ? `Sampled ${colour}` : 'Nothing to sample');
+        }
+      } else if (hit) {
+        setSelectedId(hit.id);
+        setStatus(`Eyedropper: ${hit.name} (Alt-click artwork to apply its appearance)`);
+      }
+    } else if (tool === 'select') {
       const hit = hitNode(doc, point);
       setSelectedId(hit?.id ?? null);
       dragRef.current = { start: point, nodeId: hit?.id };
@@ -178,7 +215,7 @@ export function IllustratorPanel() {
       id: newId(),
       name: 'Path',
       subpaths: [{ closed: false, anchors: pen.map((point) => ({ point })) }],
-      appearance: { ...defaultAppearance(), fill: null },
+      appearance: { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 },
       visible: true,
       locked: false,
     });
@@ -193,7 +230,7 @@ export function IllustratorPanel() {
       x: point.x,
       y: point.y,
       fontSize: 48,
-      appearance: { ...defaultAppearance(), fill: '#1c1c1e', stroke: null },
+      appearance: { items: [fillItem(solidPaint('#1c1c1e'))], opacity: 1 },
       visible: true,
       locked: false,
     };
@@ -262,7 +299,7 @@ export function IllustratorPanel() {
             id: newId(),
             name: `${op} result`,
             subpaths: result.subpaths,
-            appearance: a.appearance,
+            appearance: cloneAppearance(a.appearance),
             visible: true,
             locked: false,
           },
@@ -312,7 +349,7 @@ export function IllustratorPanel() {
           svg: await file.text(),
           name: file.name.replace(/\.svg$/i, ''),
         });
-        commit(document);
+        commit(normalizeDocument(document));
         setSavedId(null);
         setStatus(`Imported ${file.name}`);
       } catch {
@@ -320,6 +357,35 @@ export function IllustratorPanel() {
       }
     };
     input.click();
+  };
+  const recolor = async (mode: 'invert' | 'grayscale' | 'saturate' | 'desaturate') => {
+    try {
+      const result = await client.illustrator.recolor.mutate({ document: doc as never, mode });
+      commit(normalizeDocument(result.document));
+      setStatus(`Recoloured (${mode})`);
+    } catch {
+      setStatus('Recolour needs sign-in (server)');
+    }
+  };
+  const swatchMaintenance = async (kind: 'add-used' | 'delete-unused') => {
+    try {
+      const result =
+        kind === 'add-used'
+          ? await client.illustrator.addUsedColorsToSwatches.mutate({ document: doc as never })
+          : await client.illustrator.deleteUnusedSwatches.mutate({ document: doc as never });
+      commit(normalizeDocument(result.document));
+      setStatus(kind === 'add-used' ? 'Used colours added to swatches' : 'Unused swatches deleted');
+    } catch {
+      setStatus('Swatch maintenance needs sign-in (server)');
+    }
+  };
+  const swapFillStroke = () => {
+    if (!selected) return;
+    const fill = proxyPaint(selected.appearance, 'fill');
+    const stroke = proxyPaint(selected.appearance, 'stroke');
+    applyAppearance(
+      setProxyPaint(setProxyPaint(selected.appearance, 'fill', stroke), 'stroke', fill),
+    );
   };
   const undo = () => {
     const prev = undoRef.current.pop();
@@ -351,6 +417,38 @@ export function IllustratorPanel() {
           { id: 'illustrator.undo', label: 'Undo', shortcut: 'mod+z', onSelect: undo },
           { id: 'illustrator.redo', label: 'Redo', shortcut: 'mod+shift+z', onSelect: redo },
           {
+            id: 'illustrator.recolor',
+            label: 'Recolour artwork',
+            submenu: (
+              [
+                ['invert', 'Invert'],
+                ['grayscale', 'Convert to grayscale'],
+                ['saturate', 'Saturate'],
+                ['desaturate', 'Desaturate'],
+              ] as const
+            ).map(([mode, label]) => ({
+              id: `illustrator.recolor-${mode}`,
+              label,
+              onSelect: () => void recolor(mode),
+            })),
+          },
+          {
+            id: 'illustrator.add-used-colours',
+            label: 'Add used colours to swatches',
+            onSelect: () => void swatchMaintenance('add-used'),
+          },
+          {
+            id: 'illustrator.delete-unused-swatches',
+            label: 'Delete unused swatches',
+            onSelect: () => void swatchMaintenance('delete-unused'),
+          },
+          {
+            id: 'illustrator.swap-fill-stroke',
+            label: 'Swap fill and stroke',
+            shortcut: 'X',
+            onSelect: swapFillStroke,
+          },
+          {
             id: 'illustrator.pathfinder',
             label: 'Pathfinder',
             submenu: (['union', 'intersect', 'difference', 'xor'] as const).map((op) => ({
@@ -378,7 +476,26 @@ export function IllustratorPanel() {
   });
 
   return (
-    <div className="flex h-full min-h-0">
+    // biome-ignore lint/a11y/noStaticElementInteractions: panel-level tool shortcuts
+    <div
+      className="flex h-full min-h-0"
+      onKeyDown={(event) => {
+        const target = event.target as HTMLElement;
+        if (
+          target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT'
+        )
+          return;
+        if (!selected || event.metaKey || event.ctrlKey) return;
+        const key = event.key.toLowerCase();
+        if (key === 'x') swapFillStroke();
+        else if (key === 'd') applyAppearance(defaultAppearance());
+        else if (key === '/')
+          applyAppearance(setProxyPaint(selected.appearance, 'fill', { type: 'none' }));
+        else if (key === 'i') setTool('eyedropper');
+      }}
+    >
       <div
         className="flex w-12 shrink-0 flex-col items-center gap-1 border-r p-1"
         role="toolbar"
@@ -397,29 +514,51 @@ export function IllustratorPanel() {
             </Button>
           </Tip>
         ))}
-        <div className="mt-2 grid grid-cols-2 gap-1">
-          {SWATCHES.map((colour) => (
-            <Tip key={colour} content={`Fill ${colour}`}>
-              <button
-                type="button"
-                aria-label={`Fill ${colour}`}
-                className="h-5 w-5 rounded-sm border"
-                style={{ background: colour }}
-                onClick={() => {
-                  if (!selected) return;
-                  commit({
-                    ...doc,
-                    nodes: doc.nodes.map((n) =>
-                      n.id === selected.id
-                        ? { ...n, appearance: { ...n.appearance, fill: colour } }
-                        : n,
-                    ),
-                  });
-                }}
-              />
-            </Tip>
-          ))}
+        <div className="relative mt-3 h-12 w-10">
+          <Tip content="Stroke (Alt-click a swatch applies here)">
+            <button
+              type="button"
+              aria-label="Stroke colour"
+              className="absolute right-0 bottom-0 size-7 rounded-sm border-4 bg-transparent"
+              style={{
+                borderColor: selected
+                  ? (paintBaseColor(proxyPaint(selected.appearance, 'stroke'), doc.swatches) ??
+                    'transparent')
+                  : 'transparent',
+              }}
+              onClick={() => setSidebarTab('appearance')}
+            />
+          </Tip>
+          <Tip content="Fill">
+            <button
+              type="button"
+              aria-label="Fill colour"
+              className="absolute top-0 left-0 size-7 rounded-sm border"
+              style={{
+                background: selected
+                  ? (paintBaseColor(proxyPaint(selected.appearance, 'fill'), doc.swatches) ??
+                    'transparent')
+                  : 'transparent',
+              }}
+              onClick={() => setSidebarTab('swatches')}
+            />
+          </Tip>
         </div>
+        <Tip content="Swap fill and stroke (X)">
+          <Button size="sm" variant="ghost" className="w-10 text-xs" onClick={swapFillStroke}>
+            ⇄
+          </Button>
+        </Tip>
+        <Tip content="Default fill/stroke (D)">
+          <Button
+            size="sm"
+            variant="ghost"
+            className="w-10 text-xs"
+            onClick={() => selected && applyAppearance(defaultAppearance())}
+          >
+            D
+          </Button>
+        </Tip>
       </div>
       <canvas
         ref={canvasRef}
@@ -433,29 +572,82 @@ export function IllustratorPanel() {
           setView((v) => ({ ...v, scale: Math.min(16, Math.max(0.05, v.scale * factor)) }));
         }}
       />
-      <div className="flex w-52 shrink-0 flex-col border-l">
-        <div className="border-b px-3 py-2 text-sm font-medium">Layers</div>
-        <div className="min-h-0 flex-1 overflow-auto p-1">
-          {[...doc.nodes].reverse().map((node) => (
+      <div className="flex w-72 shrink-0 flex-col border-l">
+        <div className="flex border-b">
+          {(
+            [
+              ['layers', 'Layers'],
+              ['appearance', 'Appearance'],
+              ['swatches', 'Swatches'],
+              ['styles', 'Styles'],
+            ] as const
+          ).map(([id, label]) => (
             <button
-              key={node.id}
+              key={id}
               type="button"
+              aria-pressed={sidebarTab === id}
               className={cn(
-                'flex w-full items-center justify-between rounded px-2 py-1 text-left text-sm',
-                node.id === selectedId && 'bg-accent',
+                'flex-1 px-1 py-2 text-xs font-medium',
+                sidebarTab === id ? 'bg-accent' : 'text-muted-foreground',
               )}
-              onClick={() => setSelectedId(node.id)}
+              onClick={() => setSidebarTab(id)}
             >
-              <span className="truncate">{node.name}</span>
-              <span className="text-xs text-muted-foreground">{node.kind}</span>
+              {label}
             </button>
           ))}
-          {doc.nodes.length === 0 && (
-            <p className="p-2 text-sm text-muted-foreground">
-              Draw with the shape or pen tools, or import an SVG.
-            </p>
-          )}
         </div>
+        {sidebarTab !== 'layers' ? (
+          <div className="min-h-0 flex-1 overflow-auto">
+            {sidebarTab === 'appearance' &&
+              (selected ? (
+                <AppearanceStack doc={doc} node={selected} onAppearance={applyAppearance} />
+              ) : (
+                <p className="p-3 text-sm text-muted-foreground">
+                  Select artwork to edit its appearance stack.
+                </p>
+              ))}
+            {sidebarTab === 'swatches' && (
+              <SwatchesPanel
+                doc={doc}
+                node={selected}
+                onDoc={commit}
+                onAppearance={applyAppearance}
+                onStatus={setStatus}
+              />
+            )}
+            {sidebarTab === 'styles' && (
+              <GraphicStylesPanel
+                doc={doc}
+                node={selected}
+                onDoc={commit}
+                onNode={applyNode}
+                onStatus={setStatus}
+              />
+            )}
+          </div>
+        ) : (
+          <div className="min-h-0 flex-1 overflow-auto p-1">
+            {[...doc.nodes].reverse().map((node) => (
+              <button
+                key={node.id}
+                type="button"
+                className={cn(
+                  'flex w-full items-center justify-between rounded px-2 py-1 text-left text-sm',
+                  node.id === selectedId && 'bg-accent',
+                )}
+                onClick={() => setSelectedId(node.id)}
+              >
+                <span className="truncate">{node.name}</span>
+                <span className="text-xs text-muted-foreground">{node.kind}</span>
+              </button>
+            ))}
+            {doc.nodes.length === 0 && (
+              <p className="p-2 text-sm text-muted-foreground">
+                Draw with the shape or pen tools, or import an SVG.
+              </p>
+            )}
+          </div>
+        )}
         <div className="border-t p-2 text-xs text-muted-foreground">
           {selected ? `${selected.name} · ${selected.kind}` : 'Nothing selected'} · {backend}
           {status && <div>{status}</div>}

@@ -1,11 +1,20 @@
 # Plan + contract: Illustrator-parity vector editor panel
 
-Status: slice 1 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
-Clipper2 + HarfBuzz + MuPDF): panel `illustrator`, scene model
-`src/lib/illustrator/`, WebGPU renderer with Canvas2D fallback, pen/shape/
-text tools, layers, server router `illustrator.*` (CRUD, Clipper2 boolean/
-offset, HarfBuzz shaping, SVG import/export) auto-exposed as MCP tools,
-smoke `scripts/illustrator-smoke.ts`. Remaining slices per §7. Positive statements only; this file is the
+Status: slices 1-2 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
+Clipper2 + HarfBuzz + MuPDF): panel `illustrator` (display name Vector),
+scene model `src/lib/illustrator/` (document version 2: appearance stacks
+with multiple fills/strokes, solid/gradient/pattern paints, per-item
+opacity/blend/visibility, full stroke style, global/spot swatches with
+tints, graphic styles, recent colours; version-1 documents migrate on
+load), WebGPU renderer with Canvas2D fallback (gradient/pattern vertex
+sampling, blend batches, dash/cap/join/align/arrowhead stroke geometry),
+pen/shape/text/eyedropper tools, Layers/Appearance/Swatches/Styles
+inspector, server router `illustrator.*` (CRUD, Clipper2 boolean/offset,
+HarfBuzz shaping, SVG import/export with gradient/pattern defs + metadata
+round-trip, recolor/remap/harmony/used-colours) auto-exposed as MCP
+tools, smoke `scripts/illustrator-smoke.ts`. Slice-2 partials: appearance
+effects rows, drag reorder, gradient midpoint/annotator, pattern tilde
+transform, eyedropper options, swatch list view, colour-panel sliders. Remaining slices per §7. Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every
 box checked + verified. Dependency picks marked **DECISION (Patrik)**

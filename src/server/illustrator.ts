@@ -4,9 +4,17 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { illustratorDocuments } from '../db/schema';
 import {
+  addUsedColorsToSwatches,
+  deleteUnusedSwatches,
+  recolorDocument,
+  remapDocumentColors,
+  usedColors,
+} from '../lib/illustrator/appearance';
+import { harmonyColors } from '../lib/illustrator/colour';
+import {
   flattenSubpath,
+  normalizeDocument,
   type Subpath,
-  type VectorDocument,
   type VectorNode,
 } from '../lib/illustrator/model';
 import { exportSvg, importSvg, parsePathData } from '../lib/illustrator/svg';
@@ -29,7 +37,7 @@ function toClient(row: typeof illustratorDocuments.$inferSelect) {
   return {
     id: row.id,
     name: row.name,
-    document: row.document as VectorDocument,
+    document: normalizeDocument(row.document),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -179,7 +187,11 @@ export const illustratorRouter = t.router({
       const db = requireDb();
       const [row] = await db
         .insert(illustratorDocuments)
-        .values({ userId: ctx.session.user.id, name: input.name, document: input.document })
+        .values({
+          userId: ctx.session.user.id,
+          name: input.name,
+          document: normalizeDocument(input.document),
+        })
         .returning();
       return toClient(row);
     }),
@@ -210,7 +222,7 @@ export const illustratorRouter = t.router({
         .update(illustratorDocuments)
         .set({
           ...(input.name !== undefined ? { name: input.name } : {}),
-          ...(input.document !== undefined ? { document: input.document } : {}),
+          ...(input.document !== undefined ? { document: normalizeDocument(input.document) } : {}),
           updatedAt: new Date(),
         })
         .where(where)
@@ -285,7 +297,53 @@ export const illustratorRouter = t.router({
     .mutation(async ({ input }) => ({ document: importSvg(input.svg, input.name) })),
   exportSvg: protectedProcedure
     .input(z.object({ document: documentInput }))
-    .mutation(async ({ input }) => ({ svg: exportSvg(input.document as VectorDocument) })),
+    .mutation(async ({ input }) => ({ svg: exportSvg(normalizeDocument(input.document)) })),
+  /** Recolor Artwork: invert / grayscale / saturate / desaturate every paint. */
+  recolor: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        mode: z.enum(['invert', 'grayscale', 'saturate', 'desaturate']),
+      }),
+    )
+    .mutation(async ({ input }) => ({
+      document: recolorDocument(normalizeDocument(input.document), input.mode),
+    })),
+  /** Recolor Artwork assign tab: exact colour-to-colour mapping. */
+  remapColors: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        mapping: z.record(z.string().max(64), z.string().max(64)),
+      }),
+    )
+    .mutation(async ({ input }) => ({
+      document: remapDocumentColors(normalizeDocument(input.document), input.mapping),
+    })),
+  /** Colour Guide harmony generation from a base colour. */
+  harmony: protectedProcedure
+    .input(
+      z.object({
+        base: z.string().max(64),
+        rule: z.enum(['complementary', 'analogous', 'monochromatic', 'triad', 'tetrad', 'shades']),
+      }),
+    )
+    .mutation(async ({ input }) => ({ colors: harmonyColors(input.base, input.rule) })),
+  usedColors: protectedProcedure
+    .input(z.object({ document: documentInput }))
+    .mutation(async ({ input }) => ({
+      colors: usedColors(normalizeDocument(input.document)),
+    })),
+  addUsedColorsToSwatches: protectedProcedure
+    .input(z.object({ document: documentInput }))
+    .mutation(async ({ input }) => ({
+      document: addUsedColorsToSwatches(normalizeDocument(input.document)),
+    })),
+  deleteUnusedSwatches: protectedProcedure
+    .input(z.object({ document: documentInput }))
+    .mutation(async ({ input }) => ({
+      document: deleteUnusedSwatches(normalizeDocument(input.document)),
+    })),
 });
 
 /** Flatten helper for MCP/agent callers building boolean inputs from nodes. */

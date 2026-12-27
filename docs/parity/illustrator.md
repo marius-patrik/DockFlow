@@ -1,0 +1,874 @@
+# Illustrator — Adobe Illustrator Parity Checklist
+
+> **Parity = every box below checked + verified.** Not "mostly works", not
+> "looks similar": each item is implemented, exercised end-to-end in the live
+> client, and verified against Illustrator behaviour (including file
+> round-trip where the item touches the document format).
+>
+> **Implementation works through this list top-down.** Do not cherry-pick
+> later sections while earlier ones are unchecked, except where a later item
+> is a hard prerequisite for an earlier one (note the dependency inline).
+>
+> **Update boxes as landed:** flip `- [ ]` to `- [x]` in the same change that
+> lands + verifies the item, and note the verification method/date if it is
+> not obvious (e.g. `— verified 2026-12-27 vs Illustrator .ai fixture`).
+>
+> Plan + contract: `docs/plans/illustrator-editor.md` (panel contract,
+> document model, rendering, server-processing split, dependency options
+> awaiting Patrik's picks, sequencing slices).
+
+## Architecture (Patrik rule)
+
+- **All processing is server-side; the client is frontend only.** No
+  geometry, colour conversion, text shaping, tracing, boolean, effect, or
+  format logic runs in the browser beyond rendering and input capture.
+- **Document conversions / compile on the server** — every import, export,
+  PDF/EPS interpretation, image trace, raster-effect render, separations /
+  flattener computation, and batch/data-set run executes there too.
+- **Client renders the editor, sends edits, receives diffs.** The client
+  holds a renderable view model + selection/tool state; authoritative
+  document state, history, and effect evaluation live on the server.
+- **Latency strategy:** optimistic local echo for direct manipulation
+  (anchor drags, transforms, drawing strokes render immediately, reconcile
+  on server ack), debounced sync of edit batches, and websocket diffs for
+  server-originated changes (co-author edits, trace/effect results,
+  recolour). Conflicts resolve server-side; the client never silently
+  diverges. Latency tiers per interaction class are contracted in
+  `docs/plans/illustrator-editor.md`.
+- Corollaries: offline = queued edits replayed on reconnect (no local-only
+  document engine); large documents stream scene-graph diffs from the
+  server; fonts, colour books, brush/symbol/swatch libraries, and effect
+  renderers are server assets shipped to the client only as rendered
+  output / subsets.
+
+
+## 1. File / Home / Document Lifecycle
+
+- [ ] New document from intent presets: Print, Web, Mobile, Film & Video, Art & Illustration
+- [ ] New document dialog: width, height, units (pt, px, mm, cm, in, ft/in, pica), orientation
+- [ ] New document: artboard count, spacing, columns/rows arrangement (§2)
+- [ ] New document: colour mode CMYK or RGB, raster effects resolution, preview mode
+- [ ] New document: bleed on all sides, linked bleed values
+- [ ] New from template gallery with preview thumbnails and categories
+- [ ] New from custom user template (.ait equivalent), save as template
+- [ ] Open local file (every format §26) with format detection by content, not extension alone
+- [ ] Open recent documents: pinned, remove, clear, missing-file handling
+- [ ] Open from server storage / account documents
+- [ ] Open as copy; open read-only with clear status indication
+- [ ] Place file: linked or embedded, link/embedding choice at place time (§15)
+- [ ] Save in place in current format (Cmd+S via File menu)
+- [ ] Save As: name, location, format, version/compatibility options
+- [ ] Save a Copy without switching the working file
+- [ ] Save with PDF-compatible content option for .ai (and its size/fidelity effect surfaced)
+- [ ] Save with ICC profile embedding option
+- [ ] Save with linked files included option (package-style embedding)
+- [ ] Save with font subsetting threshold option
+- [ ] AutoSave toggle + interval; dirty-state indicator in tab and status bar
+- [ ] Recovery snapshot + restore unsaved/crashed document
+- [ ] Version history: list, preview, restore, compare versions
+- [ ] Close document with unsaved-changes prompt; close all
+- [ ] Document info: title, author, description, keywords, copyright status/notice/URL
+- [ ] Document info: XMP metadata read/write round-trip
+- [ ] Document setup dialog: units, artboards, bleed, transparency grid, type options
+- [ ] Document colour mode switch RGB ↔ CMYK with conversion warning + preview of shifts
+- [ ] Assign profile vs convert to profile (working spaces, rendering intent, black point)
+- [ ] Package document: collect links, fonts, report, copy to folder (§21)
+- [ ] Export As: format picker with per-format options (§26)
+- [ ] Export for Screens: artboards and assets tabs (§22)
+- [ ] Export Selection as asset
+- [ ] Asset Export panel: drag artwork to panel, scale/format rows, export (§22)
+- [ ] Save for Web (legacy): GIF/JPEG/PNG-8/PNG-24/SVG/WBMP, slice selection (§22)
+- [ ] Print dialog entry (§21); print preview with tiling/overprint preview
+- [ ] Share: invite people, view/edit/comment permissions, copy link
+- [ ] Share for review: link generation, comment pins, resolve state (§24)
+- [ ] Invite to edit / co-editing presence entry point
+- [ ] Document fonts list: used fonts, missing-font dialog with substitution/activation path
+- [ ] Find Font dialog: replace document-wide, per-font, with style mapping
+- [ ] Links panel entry: relink, update, embed/unembed (§15)
+- [ ] File info panel: document statistics (objects, paths, points, placed images)
+- [ ] Preferences entry from File/app menu (§23)
+- [ ] Keyboard shortcuts entry from File/app menu (§23)
+- [ ] Exit/quit equivalent closes panels with save prompts honoured
+
+## 2. Artboards
+
+- [ ] Artboard tool: draw new artboard by dragging
+- [ ] Artboard tool: click to create artboard at preset size
+- [ ] Multiple artboards up to Illustrator-class counts (≥1,000 addressable, virtualised rendering)
+- [ ] Artboard presets: A4/A3/A5/Letter/Legal/Tabloid, HD, iPhone/iPad sizes, custom
+- [ ] Artboards panel: list, rename, reorder, delete, duplicate
+- [ ] Artboard options dialog: name, X/Y, width/height, reference point, constrain proportions
+- [ ] Artboard options: show centre mark, cross hairs, video-safe areas, fade region outside
+- [ ] Move artboard with artwork / move artboard only toggle
+- [ ] Resize artboard by dragging handles with live dimension readout
+- [ ] Duplicate artboard with Alt-drag including artwork copy
+- [ ] Delete artboard with/without deleting contained artwork choice
+- [ ] Rearrange All Artboards dialog: grid by row/column, spacing, move artwork with artboards
+- [ ] Fit artboard to artwork bounds; fit to selected artwork
+- [ ] Convert rectangle to artboard; release artboards to rectangles
+- [ ] Active artboard indication, navigation first/prev/next/last
+- [ ] Zoom to fit artboard, fit all artboards, actual size
+- [ ] Artboard rulers origin per artboard; global rulers toggle
+- [ ] Artboard numbering and name shown on canvas (toggleable)
+- [ ] Artboard guides: bleed area, slug area, trim marks per artboard
+- [ ] Copy/paste artwork between artboards preserving position options (paste in place, paste on all artboards)
+- [ ] Paste on All Artboards command
+- [ ] Artboard-aware export: range syntax (all, 1, 1-3, 1,3), prefix naming (§22)
+- [ ] Artboard-aware print range and tiling (§21)
+- [ ] Global objects spanning artboards render/clip correctly per artboard
+- [ ] Artboard presets saved as user presets in settings/profile layer
+- [ ] Snap artboard edges to grid/guides/other artboards
+- [ ] Artboard rotation is expressed as artwork transform with explicit status (parity note)
+
+## 3. Drawing Tools
+
+- [ ] Pen tool: click for corner anchor, drag for smooth anchor with direction handles
+- [ ] Pen tool: continue existing path from endpoint; close path on start anchor
+- [ ] Pen tool: Alt-click converts smooth point to corner / breaks handle symmetry
+- [ ] Pen tool: rubber-band preview toggle; precise cursor
+- [ ] Add Anchor Point tool (=) inserts on segment preserving curve shape
+- [ ] Delete Anchor Point tool (-) removes point reshaping curve
+- [ ] Anchor Point tool (Shift+C): convert corner↔smooth, drag handles independently
+- [ ] Curvature tool: click points, live curve fitting, double-click corner, Esc ends
+- [ ] Curvature tool: edit existing path points by dragging, add/remove points
+- [ ] Pencil tool: freehand path with fidelity/smoothness options dialog
+- [ ] Pencil tool: keep selected, edit selected paths, within-range editing options
+- [ ] Pencil tool: fill new strokes option; close path when near start
+- [ ] Smooth tool: drag over path to smooth, fidelity/precision options
+- [ ] Path Eraser tool: drag to erase path sections
+- [ ] Join tool: brush over two endpoints/gaps to join and trim
+- [ ] Shaper tool: draw rough shapes, recognised as rect/circle/triangle/polygon
+- [ ] Shaper tool: scribble to combine shapes, scribble across to delete region
+- [ ] Shaper tool: edit recognised shape (move, resize, recolour face)
+- [ ] Shape Builder tool (Shift+M): drag across faces to merge
+- [ ] Shape Builder: Alt-click face/edge to delete; gap detection options
+- [ ] Shape Builder: colour faces from current fill, pick colour from artwork (Alt)
+- [ ] Live Paint Bucket (K): create Live Paint group from overlapping paths
+- [ ] Live Paint: fill faces, stroke edges, gap options (small/medium/large/custom paint stops at gaps)
+- [ ] Live Paint Selection tool (Shift+L): select faces/edges, recolour
+- [ ] Live Paint: expand to regular paths; release; merge adjacent same-fill faces on expand
+- [ ] Live Paint face/edge highlighting on hover with cursor feedback
+- [ ] Blob Brush tool (Shift+B): merged filled brush paths, fidelity/smoothness, keep selected
+- [ ] Blob Brush options: size, angle, roundness, pressure variation
+- [ ] Eraser tool (Shift+E): erase artwork, size/angle/roundness/pressure options
+- [ ] Scissors tool (C): cut path at anchor or segment point
+- [ ] Knife tool: freehand/straight cut through objects (Alt for straight)
+- [ ] Line Segment tool (\): drag, Shift constrain 45°, dialog click for length/angle/fill
+- [ ] Arc tool: click dialog (length axes, type open/closed, base axis, slope, fill)
+- [ ] Spiral tool: click dialog (radius, decay, segments, style)
+- [ ] Rectangular Grid tool: rows/columns, skew, use outside rectangle as frame
+- [ ] Polar Grid tool: concentric dividers, radial dividers, skew
+- [ ] Flare tool: centre, halo, rings, rays, path; edit flare components
+- [ ] Measure tool (§18) shared with drawing workflow
+- [ ] Width tool (§11 stroke widths) reachable from drawing tool group
+- [ ] Free Transform tool group (§14) reachable from drawing workflow
+- [ ] Drawing modes: Draw Normal, Draw Behind, Draw Inside (clipping container)
+- [ ] Draw Inside with selected object/group as container; exit restores mode
+- [ ] Touch/stylus drawing: pressure, tilt, rotation input where device provides it
+- [ ] Smart Guides while drawing: alignment, anchor, intersection, tangent hints (§23)
+- [ ] Snap to point/grid/pixel/glyph toggles honoured by every drawing tool
+- [ ] Constrain angle preference applied to Shift-constrained drawing
+- [ ] Preview of stroke/fill while drawing matches final appearance incl. brushes
+
+## 4. Shapes & Primitives
+
+- [ ] Rectangle tool (M): drag, Alt from centre, Shift square, click dialog W/H
+- [ ] Rounded Rectangle: corner radius dialog, arrow keys adjust radius while dragging
+- [ ] Ellipse tool (L): drag, Alt from centre, Shift circle, click dialog
+- [ ] Polygon tool: sides via arrow keys/dialog, radius, star inset n/a
+- [ ] Star tool: points, radius 1/2, Ctrl-drag inner radius, Alt straight sides
+- [ ] Live Shapes: rectangle corner widgets drag per-corner radius + corner type (round/inverted/chamfer)
+- [ ] Live Shapes: ellipse pie widget (start/end angle, Alt symmetric)
+- [ ] Live Shapes: polygon side-count widget + corner radius
+- [ ] Live Shapes: line length/angle widgets; transform widgets on shape
+- [ ] Live Shape properties in Properties/Transform panel (W/H, radii, angles, sides)
+- [ ] Convert Live Shape to regular path (Expand Shape) preserving appearance
+- [ ] Shape remains live after move/scale/rotate/reflect within transform rules
+- [ ] Rectangle/Ellipse/Polygon/Star creation honours current fill/stroke/appearance
+- [ ] Shape corner radius numeric entry per corner with link toggle
+- [ ] Arrow keys during shape drag: sides/points/radius increments per tool
+- [ ] Spacebar while dragging moves shape in progress
+- [ ] ~ (tilde) drag duplicates shape repeatedly along drag
+- [ ] Grid tools produce grouped lines with fill option (§3)
+- [ ] Primitive shapes round-trip to SVG as rect/circle/ellipse/polygon where exact (§26)
+- [ ] Shape bounds use preview bounds vs geometric bounds preference consistently
+
+## 5. Selection & Path Editing
+
+- [ ] Selection tool (V): click, Shift-add, marquee, drag move, Alt-copy
+- [ ] Direct Selection tool (A): anchors, handles, segments; marquee partial selection
+- [ ] Group Selection tool: click selects group, repeated clicks ascend nesting
+- [ ] Magic Wand tool (Y): select by fill/stroke/opacity/blending with tolerance options
+- [ ] Lasso tool (Q): freeform selection of anchors/objects
+- [ ] Select menu: All, All on Active Artboard, Deselect, Reselect, Inverse
+- [ ] Select > Same: appearance, appearance attribute, blending mode, fill & stroke, fill colour, opacity, stroke colour, stroke weight, graphic style, shape, symbol instance, link block series
+- [ ] Select > Object: all text, point text, area text, brushes, clipping masks, stray points, direction handles
+- [ ] Select > Save Selection named sets; edit/delete saved selections
+- [ ] Selection highlights: anchor filled/hollow states, handle lines, segment highlight
+- [ ] Bounding box: resize handles, rotate outside corners, shear with Ctrl, flip by dragging past edge
+- [ ] Transform panel numeric X/Y/W/H/rotation/shear with reference point grid
+- [ ] Scale strokes & effects toggle honoured in bounding-box transforms
+- [ ] Move dialog (Enter): horizontal/vertical/distance/angle, copy button
+- [ ] Copy/paste: Paste, Paste in Front, Paste in Back, Paste in Place, Paste on All Artboards
+- [ ] Cut/copy preserves appearance, layers (paste remembers layers toggle)
+- [ ] Duplicate (Ctrl+D transform again) repeats last transform including copy
+- [ ] Delete anchor/segment/object semantics per selection type
+- [ ] Isolation-aware selection (§13) and lock/hide interplay
+- [ ] Lock selected / lock all above / unlock all; hide selected / show all
+- [ ] Lock/hide state shown in Layers panel and honoured by selection tools
+- [ ] Smart selection snapping: snap to anchor, path, intersection, centre, tangent
+- [ ] Highlight anchor points on mouse-over preference
+- [ ] Selection tolerance preference (px) for tools
+- [ ] Object selection by path only preference
+- [ ] Zoom to selection command
+- [ ] Find object by name (Layers search) selects and centres
+- [ ] Edit > Edit Colors entry points (§8); Edit > Edit Original for placed files
+- [ ] Undo/Redo multi-level with named steps; redo invalidation semantics
+- [ ] History states survive save/reopen as document versions (§1)
+
+## 6. Path Operations
+
+- [ ] Pathfinder panel: Unite (add)
+- [ ] Pathfinder: Minus Front
+- [ ] Pathfinder: Intersect
+- [ ] Pathfinder: Exclude (xor)
+- [ ] Pathfinder: Divide
+- [ ] Pathfinder: Trim
+- [ ] Pathfinder: Merge
+- [ ] Pathfinder: Crop
+- [ ] Pathfinder: Outline
+- [ ] Pathfinder: Minus Back
+- [ ] Pathfinder options: precision, remove redundant points, divide/outline unpainted removal
+- [ ] Pathfinder Alt-click creates compound shape (live, editable operands)
+- [ ] Compound shape expand/release; compound path make/release (Ctrl+8)
+- [ ] Compound path fill rule (even-odd) editing and reversal direction
+- [ ] Offset Path: offset amount, joins (miter/round/bevel), miter limit, as live effect and expanded
+- [ ] Outline Stroke: stroke to filled outline incl. dashes, caps, joins, variable width
+- [ ] Outline Object for text/placed art where applicable
+- [ ] Simplify path: curve precision slider, angle threshold, straight lines, show original
+- [ ] Simplify with auto-simplify and point-count readout
+- [ ] Add Anchor Points (subdivide every segment)
+- [ ] Remove Anchor Points / clean up: stray points, unpainted objects, empty text paths
+- [ ] Average anchors (Ctrl+Alt+J): horizontal, vertical, both
+- [ ] Join anchors (Ctrl+J): connect endpoints, corner/smooth choice, gap join with segment
+- [ ] Join and average combined workflow (Ctrl+Alt+Shift+J)
+- [ ] Reverse path direction; direction indicator in Attributes panel
+- [ ] Split into grid: rows/columns, gutter, guides option, total size
+- [ ] Create guides from path (Make Guides), release guides
+- [ ] Path > Blend make/release/expand (§14)
+- [ ] Envelope distort make/release/expand (§14)
+- [ ] Rasterize object command with resolution/colour/background options (§17)
+- [ ] Flatten Transparency command (§16/§21)
+- [ ] Expand Appearance; Expand (fill/stroke/gradient/mesh toggles)
+- [ ] Expand gradient to mesh / to specified number of objects
+- [ ] Expand pattern, brush stroke, symbol, live effect each to editable paths
+- [ ] Boolean robustness: self-intersecting, coincident edges, tiny slivers, holes, open paths
+- [ ] Boolean result preserves appearance of frontmost/topmost per Illustrator rules
+- [ ] Path operations run server-side with progress + cancel on large selections
+- [ ] Round Corners live effect vs destructive rounding parity (§17)
+- [ ] Zig Zag, Pucker & Bloat, Twist, Roughen as path operations via effects (§17)
+- [ ] Free Distort / transform each as destructive variants (§14)
+- [ ] Slice creation from object/selection (§22)
+- [ ] Trim marks creation (Object > Create Trim Marks) around selection/artboard
+- [ ] Perspective distort of path geometry (§18)
+- [ ] Path text conversion interplay: type on path outline (§10)
+
+## 7. Appearance Panel & Graphic Styles
+
+- [ ] Appearance panel lists fill(s), stroke(s), effects, opacity in stacking order
+- [x] Add new fill / add new stroke (multiple fills and strokes per object)
+- [ ] Reorder fills/strokes/effects by drag; duplicate appearance item
+- [x] Delete appearance item; clear appearance; reduce to basic appearance
+- [ ] Target indicator: object vs group vs layer appearance editing
+- [ ] Appearance on group/layer applies to contained artwork (knockout interplay §16)
+- [x] Each fill/stroke row: colour/gradient/pattern picker, opacity, blend mode
+- [ ] Stroke row expands: weight, cap, join, miter, dash, align, arrowheads, width profile, brush
+- [ ] Effect rows: click to re-edit effect settings live (non-destructive)
+- [x] Show/hide individual appearance rows (eye toggle) without deleting
+- [ ] Copy appearance by Alt-drag in Appearance panel / Eyedropper (§8)
+- [x] Graphic Styles panel: library grid/list, apply on click, Alt-apply adds to appearance
+- [ ] New graphic style from selection; redefine style; delete; duplicate
+- [ ] Graphic style options: name, apply-to selection scope
+- [ ] Graphic style libraries: built-in sets, open library, save library
+- [ ] Break link to graphic style (appearance becomes local)
+- [x] Style preview thumbnails render actual appearance
+- [ ] Appearance search/filter in panel; panel options (thumbnail size)
+- [ ] Default appearance for new art (basic fill/stroke) preference + reset
+- [x] Appearance round-trips through .ai/SVG with documented mapping (§26)
+- [ ] Live effects stack order respected in render, export, print
+- [ ] Appearance panel keyboard navigation and screen-reader labels (§24)
+
+## 8. Colour
+
+
+### Swatches & colour definition
+
+- [ ] Swatches panel: grid/list views, thumbnail sizes, sort by name/kind
+- [x] New swatch: name, colour type (process/spot), colour mode, values, global toggle
+- [x] Global swatch: editing swatch recolours all artwork using it live
+- [ ] Process colour definition in CMYK/RGB/HSB/Web-safe RGB/Lab/Grayscale
+- [ ] Spot colour definition with Lab/CMYK alternate values for proofing
+- [ ] Pantone library access subject to licensing (§26 hard limits) with library browser UI
+- [ ] Colour Books: Pantone solid/coated/uncoated, metallic, pastels/neons, CMYK books, HKS, DIC, Toyo, Trumatch, Focoltone, ANPA
+- [ ] Swatch libraries: built-in (nature, food, web, etc.), open library, save library, persistent libraries
+- [ ] Colour groups: create, add swatches, rename, delete, harmony-linked groups
+- [x] Add used colours to swatches; select all unused; delete unused
+- [ ] Merge swatches; duplicate swatch; swatch options edit
+- [ ] Tint swatches: percentage of global/spot colour, tint slider in Color panel
+- [ ] Registration colour swatch (prints on all plates) + None swatch
+- [ ] Colour panel: sliders per mode, hex entry, spectrum bar, out-of-gamut warning
+- [ ] Colour picker dialog: HSB/RGB/Lab/CMYK fields, hex, gamut/web warnings, colour libraries button
+- [x] Fill/Stroke proxy in toolbar + Color panel, X swap, D default black/white, / none
+- [ ] Eyedropper tool (I): pick fill/stroke/appearance/type attributes with options dialog
+- [ ] Eyedropper Alt applies picked appearance; Shift samples colour only (incl. raster/gradient stop)
+- [ ] Measure/eyedropper sampling from placed images and outside-panel artwork
+- [x] Recent colours strip; colour history per document
+
+### Gradients
+
+- [x] Gradient panel: linear and radial types, angle, aspect ratio, reverse
+- [ ] Gradient stops: add/remove/drag, colour, opacity, location %, midpoint diamond
+- [ ] Gradient annotator on canvas: drag endpoints, midpoint, stop editing in place
+- [ ] Gradient tool (G): drag to set vector, apply to selection
+- [ ] Freeform gradient: point mode, add/move/delete colour points, spread slider
+- [ ] Freeform gradient: lines mode with connected colour stops along lines
+- [ ] Gradient mesh object: create mesh dialog rows/columns/appearance/highlight
+- [ ] Mesh tool (U): add/move/delete mesh points, colour mesh points, handles for falloff
+- [ ] Expand gradient mesh / release mesh object to paths status
+- [x] Gradient swatches saved to Swatches; gradient library sets
+- [ ] Gradient applied to stroke: within stroke / along stroke / across stroke
+- [ ] Gradient dither option; gradient printing smoothness (§21)
+- [ ] Edit gradient stops with global/spot colours preserving spot identity
+
+### Patterns
+
+- [ ] Pattern swatches: apply as fill/stroke, transform pattern tile independently (tilde drag)
+- [ ] Pattern Options panel: tile type (grid/brick by row/column/hex by column/row), width/height, overlap
+- [ ] Pattern editing mode: dim copies, show tile edge, copies count, fade
+- [ ] Pattern maker from selection; pattern tile bounds object support
+- [ ] Pattern libraries: built-in sets, open/save library
+- [ ] Move/rotate/scale pattern only via Transform dialog toggles
+- [ ] Expand pattern fill to objects; pattern swatch update propagates to artwork
+
+### Harmonies, recolour, colour management
+
+- [x] Colour Guide panel: harmony rules (complementary, analogous, monochromatic, triad, tetrad, compound, shades, custom)
+- [ ] Colour Guide: base colour from artwork, variations (tints/shades, warm/cool, vivid/muted), limit to swatch library
+- [ ] Edit Colours / Recolor Artwork dialog: colour wheel + harmony editing
+- [ ] Recolor: assign tab mapping current colours to new, rows, exact/preserve tints options
+- [ ] Recolor: reduce colours (presets, colour count, sort, merge), convert to grayscale, convert to spot, convert to process
+- [ ] Recolor preserves spot/global identity where requested; randomise colour order/brightness/saturation
+- [ ] Edit > Edit Colors: adjust colour balance, blend front to back, blend horizontally/vertically, convert to CMYK/RGB/grayscale, invert, saturate, overprint black
+- [ ] Colour management: working spaces RGB/CMYK/gray/spot, policies, conversion options
+- [ ] Soft proof: proof setup (device, preserve numbers, rendering intent), proof colours toggle
+- [ ] Gamut warning overlay in proof mode
+- [ ] CMYK document mode with RGB objects flagged; RGB mode with CMYK/spot handling
+- [ ] Overprint fill/stroke toggles in Attributes panel; overprint preview mode
+- [ ] Overprint black command with percentage threshold
+- [ ] Trapping: trap presets, choke/spread generation on export/print (§21)
+- [ ] Rich black vs 100K handling, total ink limit warnings
+- [ ] Spot colour management: alternate colour space, ink aliasing in separations (§21)
+- [ ] Colour settings synchronisation via settings/profile layers (§23)
+- [x] Accessible colour contrast checker for selected fills/text (§24)
+
+## 9. Stroke (full)
+
+- [x] Stroke panel: weight with units, align stroke centre/inside/outside
+- [x] Caps: butt, round, projecting
+- [x] Joins: miter (limit), round, bevel
+- [ ] Dashed line: dash/gap sequence (6 pairs), dash alignment to corners/endpoints
+- [x] Arrowheads: start/end styles library, scale, align tip to endpoint/path end
+- [ ] Width profiles presets; variable width points via Width tool (§11)
+- [x] Stroke colour/gradient/pattern (§8); stroke opacity/blend per stroke (§7)
+- [ ] Scale stroke weight with object toggle (transform + preferences)
+- [ ] Stroke bounds in measurements per preview-bounds preference
+- [ ] Outline stroke parity (§6); stroke expansion fidelity for dashes/arrows
+- [ ] Brush applied to stroke overrides plain stroke rendering (§11)
+- [ ] Stroke on text, groups, layers via appearance (§7)
+
+## 10. Type
+
+
+### Type tools & objects
+
+- [ ] Type tool (T): point type click, area type drag rectangle
+- [ ] Area Type tool: type inside closed path; Vertical Type equivalents
+- [ ] Type on a Path tool: click path, start/end brackets, flip across path
+- [ ] Type on path options: effect (rainbow, skew, 3D ribbon, stair step, gravity), align to path, spacing
+- [ ] Vertical Type tool and Vertical Type on a Path (CJK vertical metrics)
+- [ ] Touch Type tool (Shift+T): per-character move/scale/rotate with on-canvas handles
+- [ ] Convert point type ↔ area type; area type auto-size options
+- [ ] Threaded text: in/out ports, link area objects, break thread, show threads
+- [ ] Text wrap: make/release wrap around object, wrap options offset/invert
+- [ ] Type area options: rows/columns, gutter, inset spacing, first baseline, auto-size, text flow direction
+- [ ] Fit headline; optical margin alignment (Roman hanging punctuation) per story
+- [ ] Create outlines from type (per character paths, appearance preserved)
+- [ ] Find/replace text with formatting scope; check spelling (dictionaries §25)
+- [ ] Change case: UPPER, lower, Title Case, Sentence case
+- [ ] Smart punctuation conversion; find font (§1); missing font substitution display
+- [ ] Type selection by character/word/line/paragraph/story click counts
+- [ ] Text editing caret, selection, IME composition, bidirectional text
+- [ ] Hyphenation language per paragraph; user dictionary (§25)
+- [ ] Story panel: optical alignment, text direction, story direction
+
+### Character
+
+- [ ] Character panel: font family/style search, size, leading, kerning (metrics/optical/manual)
+- [ ] Tracking, baseline shift, character rotation, horizontal/vertical scale
+- [ ] All caps / small caps (OpenType or synthesized status), superscript/subscript positions
+- [ ] Underline, strikethrough with colour/offset where supported
+- [ ] Font size/leading keyboard increments per preferences
+- [ ] Glyphs panel: browse font glyphs, alternates for selection, insert glyph
+- [ ] OpenType panel: standard/discretionary ligatures, contextual alternates, swash, stylistic alternates, titling alternates, ordinals, fractions, slashed zero
+- [ ] OpenType figure styles: default, tabular/proportional lining/oldstyle
+- [ ] OpenType position: superscript/subscript/numerator/denominator scientific inferiors
+- [ ] OpenType stylistic sets 1–20 with names from font
+- [ ] Variable font axes sliders (weight/width/optical size/custom) with named instances
+- [ ] Colour fonts (COLR/CPAL, SVG-in-OpenType) rendering status
+- [ ] Emoji / pictograph font rendering in type objects
+- [ ] Character styles: create/apply/redefine/delete, style options dialog
+- [ ] Clear character overrides; override indicator (+) on style name
+
+### Paragraph & styles
+
+- [ ] Paragraph panel: align left/centre/right/justify last left/centre/right/full justify
+- [ ] First-line indent, left/right indent, space before/after
+- [ ] Bullets and numbering in area type (glyph, indent, hanging)
+- [ ] Hyphenation dialog: words longer than, after first/last letters, hyphen limit, zone, slider better spacing/fewer hyphens, hyphenate capitalised
+- [ ] Justification dialog: word spacing min/desired/max, letter spacing, glyph scaling, auto leading %, single word justify
+- [ ] Adobe Paragraph Composer vs Single-line Composer choice per paragraph
+- [ ] Paragraph styles: create/apply/redefine/delete, next style, based-on
+- [ ] Paragraph style options: basic formats, indents/spacing, tabs, paragraph rules, character colour, OpenType, hyphenation, justification, keep options
+- [ ] Tabs panel: left/centre/right/decimal leaders, repeat tab, clear all
+- [ ] Keep with next / keep lines together / widow-orphan control
+- [ ] Adobe World-Ready composer features: RTL, complex scripts shaping (server HarfBuzz §plan)
+- [ ] Japanese/CJK: kinsoku sets, mojikumi, vertical metrics status
+- [ ] Text variables bound to type objects (§19)
+- [ ] Type round-trip: live text preserved in .ai/PDF/SVG with font embedding/subset (§26)
+
+## 11. Brushes
+
+- [ ] Brushes panel: library grid/list, apply to selected path, remove brush stroke
+- [ ] Calligraphic brush: angle, roundness, diameter, variation fixed/random/pressure/tilt/bearing/rotation
+- [ ] Scatter brush: artwork, size/spacing/scatter/rotation variation, rotation relative to path/page
+- [ ] Art brush: artwork stretched along path, direction, scale options, overlap handling
+- [ ] Pattern brush: side/corner/start/end tiles, scale, spacing, fit (stretch/add space/approximate path)
+- [ ] Bristle brush: shape, length, density, thickness, paint opacity, stiffness (raster-rendered stroke status)
+- [ ] Brush options dialogs edit existing brush with apply-to-existing-strokes prompt
+- [ ] New brush from selected artwork (scatter/art/pattern) and from scratch (calligraphic/bristle)
+- [ ] Brush libraries: built-in sets (artistic, borders, decorative, vector packs), open/save library
+- [ ] Brush stroke colourisation: none, tints, tints and shades, hue shift with key colour
+- [ ] Width tool (Shift+W): add/move/delete width points, Alt asymmetric, copy width point
+- [ ] Width points stored per stroke; width profile save as preset (§9)
+- [ ] Paintbrush tool (B): draw with current brush, fidelity/smoothness, keep/edit selected options
+- [ ] Brush stroke expand appearance to paths/raster per brush type
+- [ ] Pressure/tilt/stylus input drives brush variation live with preview
+- [ ] Brushes on text paths and shape strokes via appearance
+- [ ] Unused brushes select/delete; brush name search in panel
+
+## 12. Symbols
+
+- [ ] Symbols panel: library grid/list, place instance by click/drag
+- [ ] Symbol definition from selected artwork (static vs dynamic symbol choice)
+- [ ] Dynamic symbols: instance overrides (colour/appearance edits stay linked)
+- [ ] Edit symbol in isolation; all instances update; exit isolation restores view
+- [ ] Break link to symbol (expand instance to group)
+- [ ] Redefine symbol from selected artwork; duplicate/delete symbol
+- [ ] Symbol options: name, export type (movie clip/graphic), registration point 9-point grid
+- [ ] Replace symbol instance with another symbol preserving transform
+- [ ] Symbolism tools: Symbol Sprayer (Shift+S) sets of instances
+- [ ] Symbol Shifter, Scruncher, Sizer, Spinner, Stainer, Screener, Styler tools with options dialogs (diameter, intensity, density)
+- [ ] Symbol set expand to instances; instances remain individually selectable
+- [ ] Symbol libraries: built-in sets, open/save library, persistent libraries
+- [ ] Symbols export to SVG as <symbol>/<use> with instance transforms (§26)
+- [ ] Symbol instance count + unused symbol cleanup
+- [ ] 9-slice scaling guides for symbols (Flash-era parity status)
+
+## 13. Layers, Groups & Isolation
+
+- [ ] Layers panel: layer/sub-layer/group/object tree with disclosure triangles
+- [ ] New layer, new sublayer, duplicate, delete, merge selected, flatten artwork
+- [ ] Layer options: name, colour, template, lock, show, print, dim images %, preview
+- [ ] Template layers: dimmed, non-printing, locked guide behaviour
+- [ ] Target circle: target layer/group/object for appearance; appearance indicator dot
+- [ ] Selection indicator squares show/move selection between layers by drag
+- [ ] Visibility eye + Alt-click isolate visibility; lock + Alt-click lock others
+- [ ] Outline view per layer (Ctrl-click eye) and document outline mode
+- [ ] Layer colour drives selection colour of contained objects
+- [ ] Release to layers (sequence/build) for animation-style export
+- [ ] Collect in new layer; send to current layer
+- [ ] Group (Ctrl+G) / Ungroup (Ctrl+Shift+G); nested groups
+- [ ] Arrange: bring to front/forward, send backward/to back, paste remembers layers
+- [ ] Align panel: align to selection/key object/artboard, distribute objects/spacing, align glyph bounds options
+- [ ] Align to pixel grid; distribute with spacing value
+- [ ] Isolation mode: double-click group/symbol/clipping path/Live Paint/blend to enter
+- [ ] Isolation breadcrumb bar, exit with Esc/double-click outside, dimmed outside artwork
+- [ ] Edit contents / edit original for placed/linked and symbol instances
+- [ ] Lock/hide per object in Layers panel; lock all artwork above
+- [ ] Object names editable in Layers panel; search/filter layers by name/type
+- [ ] Layers panel options: row size, show layers only, thumbnail scope
+- [ ] Layer appearance (fills/effects on layer) with knockout (§7/§16)
+- [ ] Paste remembers layers on/off; layers preserved on copy between documents
+- [ ] Layer comps-equivalent saved visibility states status (Illustrator has none natively; documented)
+- [ ] Guides layer behaviour: guides selectable/lockable/clearable (§23)
+
+## 14. Transforms, Envelopes, Blends & Repeats
+
+- [ ] Rotate tool (R): drag, Alt-click set pivot + dialog angle/copy
+- [ ] Reflect tool (O): axis drag, Alt-click dialog horizontal/vertical/angle/copy
+- [ ] Scale tool (S): drag, Alt-click dialog uniform/non-uniform, scale corners/strokes toggles
+- [ ] Shear tool: drag, Alt-click dialog shear angle/axis
+- [ ] Free Transform tool (E): bounding-box move/scale/rotate; Ctrl perspective distort; Ctrl+Alt free distort; Shift constrain
+- [ ] Transform Each dialog: scale/move/rotate/reflect per object, random, preview, copy
+- [ ] Transform panel: flip horizontal/vertical buttons, shear, reference point
+- [ ] Transform Again (Ctrl+D) repeats transform + copy semantics
+- [ ] Move by arrow keys with keyboard increment preference; Shift ×10
+- [ ] Puppet Warp tool: mesh generation, pins add/move/delete, pin overlap depth order, expand mesh
+- [ ] Puppet Warp options: density, expansion, show mesh
+- [ ] Envelope Distort: make with warp (15 styles, bend, horizontal/vertical distortion)
+- [ ] Envelope Distort: make with mesh (rows/columns), edit mesh points/handles
+- [ ] Envelope Distort: make with top object; edit contents vs edit envelope toggle
+- [ ] Envelope release/expand; envelope options (fidelity, preserve shape, distort appearance/pattern/gradient)
+- [ ] Warp tool group: Warp, Twirl, Pucker, Bloat, Scallop, Crystallize, Wrinkle with brush options
+- [ ] Reshape tool: move anchor with smooth falloff to neighbours
+- [ ] Blend tool (W): click two objects/anchors to blend; spine path editing
+- [ ] Blend options: smooth colour / specified steps / specified distance, orientation align to page/path
+- [ ] Blend expand; reverse spine; reverse front to back; replace spine
+- [ ] Repeat: Radial repeat with count, radius, angle controls on canvas
+- [ ] Repeat: Grid repeat rows/columns/spacing controls
+- [ ] Repeat: Mirror repeat axis controls
+- [ ] Repeat objects remain live: edit source updates all instances; expand repeat
+- [ ] Transform live effect (Effect > Distort & Transform > Transform): copies, move/scale/rotate/reflect, random, reference point (§17)
+- [ ] Rotate/reflect/scale of pattern/gradient only (transform objects/fills toggles)
+- [ ] Smart Guides transform hints: centre, edge, intersection snapping during transforms
+- [ ] Numeric transform entry with unit expressions (e.g. 10mm+5pt) everywhere
+
+## 15. Placed Images & Image Trace
+
+- [ ] Place raster image (JPEG/PNG/TIFF/PSD/GIF/WebP) linked or embedded
+- [ ] Place vector file (AI/PDF/EPS/SVG) as linked artwork with import options (crop to box choices)
+- [ ] Place multiple files with cursor loading + per-file placement click
+- [ ] Links panel: list, status icons (ok/modified/missing), relink, update, embed/unembed, edit original, go to link
+- [ ] Link info: path, dimensions, resolution (effective ppi), colour space, transform
+- [ ] Missing/modified link warnings on open with relink folder search
+- [ ] Embedded image extraction (unembed to file)
+- [ ] Image crop tool: crop handles, numeric crop, reset crop (non-destructive)
+- [ ] Image colour adjustments status: edit in external editor round-trip (Edit Original)
+- [ ] Placed PSD layers/comp import options status
+- [ ] Image Trace panel: presets (high/low fidelity photo, 3/6/16 colours, grayscale, black & white, outline, sketched art, silhouette, line art, technical drawing)
+- [ ] Image Trace advanced: mode colour/grayscale/B&W, palette (automatic/limited/full tone/document library), colours count
+- [ ] Image Trace: paths slider (tight/loose), corners, noise, method abutting/overlapping
+- [ ] Image Trace options: snap curves to lines, ignore white, create fills/strokes
+- [ ] Image Trace preview modes: tracing result, source, outlines, outlines with source, no image
+- [ ] Expand trace to paths/groups; release tracing object to source image
+- [ ] Trace result colour reduction to swatch library incl. spot colours
+- [ ] Trace runs server-side with progress/cancel; deterministic seed for repeatability
+- [ ] Raster effects resolution interplay with traced/placed art (§17)
+- [ ] Placed image transparency, clipping, opacity mask interplay (§16)
+- [ ] Effective resolution readout + low-resolution warning for print (§21)
+
+## 16. Masks, Transparency & Blend Modes
+
+- [ ] Clipping mask: make (Ctrl+7) top object clips group; release
+- [ ] Edit clipping path / edit contents toggles; clipping path appearance retained option
+- [ ] Clip to artboard option on export/print
+- [ ] Opacity mask: make from Transparency panel, thumbnail editing mode
+- [ ] Opacity mask: clip toggle, invert mask toggle, unlink mask transform
+- [ ] Release opacity mask; mask artwork editable in isolation
+- [ ] Transparency panel: object opacity slider/%, blend mode dropdown
+- [ ] Blend modes: Normal, Darken, Multiply, Colour Burn, Lighten, Screen, Colour Dodge, Overlay, Soft Light, Hard Light, Difference, Exclusion, Hue, Saturation, Colour, Luminosity
+- [ ] Isolate blending toggle (group/layer)
+- [ ] Knockout group toggle + knockout shape per object (Attributes panel)
+- [ ] Opacity/blend per fill, stroke, effect, group, layer (§7)
+- [ ] Transparency grid show/hide + grid size/colours in Document Setup
+- [ ] Flatten transparency: preset (high/medium/low resolution), raster/vector balance, line art/text resolution, gradient/mesh resolution, convert text/outlines, clip complex regions
+- [ ] Transparency flattener preview highlighting affected regions
+- [ ] Alpha channel preservation in raster export (PNG/TIFF/PSD)
+- [ ] Blend mode + spot colour interaction warnings (separations preview §21)
+- [ ] Gradient/pattern opacity stops interplay (§8)
+- [ ] Masked artwork bounds/selection semantics match Illustrator
+
+## 17. Effects (Live, Non-Destructive)
+
+
+### Illustrator effects
+
+- [ ] Effect menu applies live effect to appearance stack; re-edit via Appearance panel
+- [ ] 3D and Materials: Inflate (volume, depth, bevel, lighting, materials status)
+- [ ] 3D: Revolve (angle, offset, cap, surface shading, map art)
+- [ ] 3D: Extrude & Bevel (depth, cap, bevel shape/height, perspective, surface)
+- [ ] 3D classic Extrude/Revolve/Rotate with position presets, lighting, shade artwork, map art to surfaces
+- [ ] 3D render as vector vs raster output choice; expand appearance bakes result
+- [ ] Convert to Shape: rectangle/rounded rectangle/ellipse with absolute/relative sizing
+- [ ] Crop Marks effect; Trim Marks command parity (§6)
+- [ ] Distort & Transform: Free Distort (4 corner points dialog)
+- [ ] Distort & Transform: Pucker & Bloat, Roughen (size/detail/points), Transform, Tweak, Twist, Zig Zag (size/ridges/points)
+- [ ] Path effects: Offset Path, Outline Object, Outline Stroke as live effects
+- [ ] Pathfinder effects: Add, Intersect, Exclude, Subtract, Minus Back, Divide, Trim, Merge, Crop, Outline, Hard/Soft Mix, Trap
+- [ ] Rasterize effect: colour model, resolution, background, anti-alias options
+- [ ] Stylize: Add Arrowheads, Drop Shadow (mode/opacity/offset/blur/colour), Feather, Inner Glow, Outer Glow, Round Corners, Scribble (angle/path overlap/variation/stroke width/curviness/spacing)
+- [ ] SVG Filters effect library (apply, edit XML status)
+- [ ] Warp effects: Arc, Arc Lower/Upper, Arch, Bulge, Flag, Fish, Fisheye, Inflate, Rise, Shell Lower/Upper, Squeeze, Twist, Wave (bend + distortion sliders)
+
+### Photoshop-style (raster) effects
+
+- [ ] Artistic: Coloured Pencil, Cutout, Dry Brush, Film Grain, Fresco, Neon Glow, Paint Daubs, Palette Knife, Plastic Wrap, Poster Edges, Rough Pastels, Smudge Stick, Sponge, Underpainting, Watercolour
+- [ ] Blur: Gaussian Blur, Radial Blur, Smart Blur
+- [ ] Brush Strokes: Accented Edges, Angled Strokes, Crosshatch, Dark Strokes, Ink Outlines, Spatter, Sprayed Strokes, Sumi-e
+- [ ] Distort: Diffuse Glow, Glass, Ocean Ripple
+- [ ] Pixelate: Colour Halftone, Crystallize, Mezzotint, Pointillize
+- [ ] Sharpen: Unsharp Mask
+- [ ] Sketch: Bas Relief, Chalk & Charcoal, Charcoal, Chrome, Conté Crayon, Graphic Pen, Halftone Pattern, Note Paper, Photocopy, Plaster, Reticulation, Stamp, Torn Edges, Water Paper
+- [ ] Stylize: Glowing Edges, Solarize, Tiles
+- [ ] Texture: Craquelure, Grain, Mosaic Tiles, Patchwork, Stained Glass, Texturizer
+- [ ] Video: De-Interlace, NTSC Colours
+- [ ] Document raster effects resolution setting + warning on change (72/150/300/custom ppi)
+- [ ] Raster effects render server-side at document resolution; preview fidelity tiers (§plan)
+- [ ] Effect gallery dialog with live preview + settings persistence per effect instance
+
+## 18. Perspective, Measurement & Dimension
+
+- [ ] Perspective Grid tool (Shift+P): show/hide grid (Ctrl+Shift+I)
+- [ ] Perspective presets: one-point, two-point, three-point
+- [ ] Define Perspective Grid dialog: type, scale, viewing angle/distance, horizon height, grid colour/opacity, gridline spacing
+- [ ] Perspective planes: left/right/horizontal active plane switching (1/2/3 keys, plane widget)
+- [ ] Perspective Selection tool: move/scale objects in perspective plane
+- [ ] Attach object to active plane; move plane to match object; release with perspective
+- [ ] Draw shapes/type directly in perspective with plane snapping
+- [ ] Perspective grid move/rotate vanishing points, horizon, grid extent handles
+- [ ] Save perspective grid as preset; lock grid / lock station point
+- [ ] Measure tool: distance, angle, width/height readout; Shift constrain
+- [ ] Info panel: cursor X/Y, selection W/H, colour values under cursor, angle/distance while measuring
+- [ ] Dimension tools (technical drawing): linear, angular, radius dimension objects (live, editable text)
+- [ ] Dimension style: extension lines, arrowheads, text position, precision, units
+- [ ] Rulers: show/hide, unit change via context menu, origin drag/reset, artboard vs global
+- [ ] Guides: drag from ruler, smart guides, make/release guides, lock/clear guides, guide colour/style prefs
+- [ ] Grid: show/hide, snap to grid, gridline/subdivision/colour prefs, grids in back/front
+- [ ] Snap to pixel, pixel preview mode, align new objects to pixel grid option
+- [ ] Overprint preview, separations preview entry points (§21)
+- [ ] Trim view (hide outside artboard artwork); presentation mode
+- [ ] Outline/GPU/CPU preview modes; preview on CPU fallback status
+- [ ] Zoom tool (Z): click, Alt-click out, drag marquee, scrubby zoom, animated zoom pref
+- [ ] Hand tool (H) pan; spacebar temporary hand; navigator panel thumbnail pan/zoom
+- [ ] View rotation: rotate canvas view (non-destructive) + reset
+- [ ] Multiple document views/windows of same document with independent zoom/scroll
+
+## 19. Variables & Data-Driven Graphics
+
+- [ ] Variables panel: define visibility, text string, linked file, graph data variables
+- [ ] Bind variable to selected object (visibility/text/image swap)
+- [ ] Data sets: create, duplicate, rename, delete, apply data set to artwork
+- [ ] Import variable library XML; export variables as XML
+- [ ] Capture data set from current artwork state
+- [ ] Dynamic text bound to variable updates per data set
+- [ ] Image variable swaps placed file per data set with fit options
+- [ ] Batch export one file per data set (format/artboard options) server-side
+- [ ] Graph data variable feeding chart objects (§20 graphs)
+- [ ] Variables survive .ai round-trip via XMP/preset mapping status (§26)
+
+## 20. Graphs, Actions, Scripts & Automation
+
+- [ ] Graph tools: column, stacked column, bar, stacked bar, line, area, scatter, pie, radar
+- [ ] Graph data editor grid: paste data, import data file, transpose, cell style/precision
+- [ ] Graph type dialog: style, options per type, value axis, category axis, legend position
+- [ ] Graph design: column/marker designs from artwork, sliding/repeating designs
+- [ ] Ungroup graph to editable artwork with warning semantics
+- [ ] Actions panel: record action steps with modal dialog toggles
+- [ ] Actions: play, play single step, insert menu item, insert stop, insert path, conditional actions (if/else on selection/document state)
+- [ ] Action sets: new/save/load (.aia equivalent), duplicate, delete, button mode
+- [ ] Batch command: run action over folder/data sets, source/destination, naming, errors log
+- [ ] Scripting: run script file (JavaScript/ExtendScript-equivalent API status documented)
+- [ ] Dockflow script API: document/selection/path/colour/text object model with sandbox + permissions
+- [ ] Script editor panel (Monaco) with run, console, API autocomplete
+- [ ] Generate objects from prompt (AI vector generation) status + provenance labelling
+- [ ] Recolour/expand/trace batch automation through actions
+- [ ] Keyboard shortcut assignment to actions (function keys + modifiers)
+- [ ] Droplet-equivalent: saved batch preset runnable from Files panel
+- [ ] Automation runs server-side with progress, cancel, per-file error report
+
+## 21. Print & Prepress
+
+- [ ] Print dialog: printer/preset selection, copies, collate, reverse order
+- [ ] Print range: all artboards, range syntax, ignore artboards (whole canvas)
+- [ ] Media size/orientation, placement position, scaling fit/custom, tile pages (imageable/full, overlap)
+- [ ] Marks & bleed: trim/registration/colour bars/page info, mark type/weight/offset, bleed values, use document bleed
+- [ ] Output: composite/separations (host-based/in-RIP), mode, resolution, frequency, angle, spot functions
+- [ ] Emulsion, image polarity, printer resolution, convert spot to process toggle
+- [ ] Graphics: flatness, font download (none/subset/complete), PostScript level/language, data format
+- [ ] Colour management print: document/profile handling, print profile, rendering intent, preserve numbers
+- [ ] Advanced: overprint preset (preserve/discard/simulate), transparency flattener preset, overprint black
+- [ ] Summary panel with warnings (missing fonts/links, transparency, spot usage)
+- [ ] Save/load print presets; preset per account in settings/profile layer
+- [ ] Separations Preview panel: plate toggles CMYK + spots, ink limit readout, overprint preview link
+- [ ] Flattener Preview panel: highlight rasterised regions/complex, refresh, zoom
+- [ ] Attributes panel overprint/knockout/URL/image map settings (§16/§22)
+- [ ] Package for print (§1) incl. fonts report and link report
+- [ ] PDF/X export presets (PDF/X-1a, X-3, X-4) with output intent (§26)
+- [ ] Preflight checks: missing fonts, low-res images, RGB in CMYK doc, total ink, hairlines, overprint white warnings
+- [ ] Print tiling preview on canvas with page boundaries
+- [ ] Server-side print rendering identical to PDF export output
+
+## 22. Web, Interactive & Export Assets
+
+- [ ] Export for Screens: artboards tab with scale/format rows per artboard
+- [ ] Export for Screens: assets tab from Asset Export panel selections
+- [ ] Scales: 0.5x/1x/2x/3x/custom, width/height/scale-to-fit modes, suffix naming
+- [ ] Formats: PNG, JPEG, SVG, PDF (and WebP/AVIF as Dockflow additions labelled as such)
+- [ ] Asset Export panel: collect assets, per-asset format rows, export all/selected
+- [ ] Slices: slice tool, make from selection/guides, slice options (name, URL, alt, background)
+- [ ] Save for Web: optimised file size readout, 2-up/4-up compare, colour table editing
+- [ ] Save for Web: GIF/PNG-8 palette (perceptual/selective/adaptive/web), dither, transparency, matte
+- [ ] Save for Web: JPEG quality, progressive, blur, ICC embed, metadata options
+- [ ] Save for Web: SVG options (fonts, images, CSS properties, decimal places, minify, responsive)
+- [ ] Image maps: rectangle/polygon image map areas with URL/target/alt (Attributes panel)
+- [ ] Hyperlinks on objects/text exported to PDF/SVG
+- [ ] SVG interactivity: object ids/classes from layer names, CSS export modes
+- [ ] Export selection/artboard to clipboard as SVG/PNG with scale choice
+- [ ] Copy as SVG command; paste SVG from clipboard as editable paths
+- [ ] Animated SVG / CSS export status for repeat/blend artwork (documented scope)
+- [ ] Icon export preset sets (favicon, app icon sizes) from artboard/asset
+- [ ] Export naming templates with tokens (artboard, asset, scale, format, date)
+- [ ] Batch export runs server-side with progress + downloadable archive
+- [ ] Exported asset history per document with re-export
+
+## 23. Customisation, Workspace & Keyboard
+
+- [ ] Workspaces: Essentials, Essentials Classic, Layout, Painting, Printing and Proofing, Tracing, Typography, Web presets
+- [ ] Save/delete/reset custom workspace (panel layout, toolbars, shortcuts)
+- [ ] Panels dock/float/collapse to icons; panel groups and tab order
+- [ ] Tools panel: single/double column, advanced toolbar (all tools) vs basic toolbar toggle
+- [ ] Custom toolbars: create, add/remove tools, save with workspace
+- [ ] Control panel (contextual options bar) contents per selection/tool
+- [ ] Properties panel contextual sections per object type
+- [ ] Keyboard Shortcuts dialog: tool shortcuts and menu commands tabs
+- [ ] Rebind any tool/command, conflict detection, save shortcut set, export/import set
+- [ ] Illustrator default shortcut set parity (V/A/Y/Q/M/L/T/B/G/K/I/H/Z etc.)
+- [ ] Single-key tool switching suppressed while typing in text/fields
+- [ ] Preferences: General (keyboard increment, constrain angle, corner radius, tool tips, rich tooltips, anti-aliased artwork, precise cursors, transform pattern tiles, scale strokes, use preview bounds)
+- [ ] Preferences: Selection & Anchor Display (tolerance, anchor/handle size/style, highlight on hover, show handles)
+- [ ] Preferences: Type (size/leading, baseline shift, tracking increments, Greeking, font preview size, missing glyph protection, type object selection by path)
+- [ ] Preferences: Units (general/stroke/type, East Asian units)
+- [ ] Preferences: Guides & Grid (colours, styles, gridline/subdivisions, grids in back)
+- [ ] Preferences: Smart Guides (guides, labels, construction guides, object highlighting, transform tools, anchor/path labels, measurement labels, spacing guides, glyph guides)
+- [ ] Preferences: Slices, Hyphens (language dictionaries), Plug-ins & Scratch Disks equivalents (server storage quotas)
+- [ ] Preferences: User Interface (brightness, canvas colour, auto-collapse panels, touch workspace)
+- [ ] Preferences: Performance (GPU preview, animated zoom, real-time drawing, history states count)
+- [ ] Preferences: File Handling & Clipboard (PDF/AI compatibility, linked file update, clipboard formats AICB/SVG/PDF, copy as)
+- [ ] Preferences: Appearance of Black (rich black display/export), Accessibility options (§24)
+- [ ] Settings persist per account (localStorage + Postgres) and as profile layers (stackable, exportable)
+- [ ] Theme integration: Dockflow theme vars drive panel/canvas chrome; canvas colour independent option
+- [ ] Omnibar contributions: every menu command searchable/runnable by name
+- [ ] Toolbar contributions: tools/actions in global toolbar per panel contract; focused-target actions for selection
+- [ ] Context menus target-aware per object/tool/layer/artboard (customisable via context-menu config)
+- [ ] Tooltips via Tip component with shortcut + rich description; never native title
+- [ ] Animated icons where equivalent exists; reduced-motion respected
+- [ ] Touch workspace: larger hit targets, touch gestures (pinch zoom, two-finger pan/rotate view)
+- [ ] Stylus: pressure/tilt/rotation, barrel button = eraser/right-click mapping options
+
+## 24. Accessibility
+
+- [ ] Full keyboard operation: tools, panels, dialogs, canvas object navigation (Tab through objects)
+- [ ] Screen-reader announcements: selection, tool change, colour, transform values, artboard
+- [ ] Canvas object tree exposed to accessibility tree mirroring layers order
+- [ ] Alt text / title / description per object, group, placed image, artboard (exported to SVG/PDF)
+- [ ] Mark object decorative for export tagging
+- [ ] Tagged PDF export structure from layers/artboards/alt text (§26)
+- [ ] Focus indicators visible on canvas handles, panels, dialogs (2px ring token)
+- [ ] High-contrast UI mode; canvas guide/selection colours customisable for colour-vision deficiency
+- [ ] Colour-vision simulation preview (protanopia/deuteranopia/tritanopia/achromatopsia)
+- [ ] Contrast checker for text vs background fills (§8)
+- [ ] Reduced motion: disable animated zoom/transitions per appearance.motion
+- [ ] Zoom to 6400%+ with crisp vector rendering; UI scaling independent of canvas zoom
+- [ ] Keyboard-only path editing: nudge anchors/handles, numeric entry for every drag
+- [ ] Customisable shortcuts incl. single-key alternatives (§23)
+- [ ] Error/warning messages as text, never colour alone (preflight, links, fonts)
+- [ ] Share-for-review comments accessible: keyboard pins list, resolve state (§1)
+
+## 25. Internationalisation EN/CS/SK
+
+- [ ] All panel/menu/dialog strings in EN, CS, SK via i18next; no hard-coded UI strings
+- [ ] Tool names, effect names, blend modes, harmony rules translated EN/CS/SK
+- [ ] Number/date/unit formatting per locale (decimal comma CS/SK) with pt/mm parsing both separators
+- [ ] Spelling dictionaries EN/CS/SK selectable per document/paragraph
+- [ ] Hyphenation dictionaries EN/CS/SK with correct syllabification
+- [ ] Smart quotes per language (EN “ ”, CS/SK „ “) and punctuation spacing rules
+- [ ] Diacritics input + font fallback for CS/SK glyphs (č ď ě ň ř š ť ů ž á í ý)
+- [ ] Collation/sorting of swatches, layers, fonts per locale
+- [ ] Keyboard shortcut display adapts to layout (QWERTZ CS/SK) without breaking bindings
+- [ ] Template/preset names localised; user content never auto-translated
+- [ ] PDF/SVG language metadata from document language setting
+- [ ] RTL/complex-script text support independent of UI language (§10)
+- [ ] Missing-translation fallback to EN with dev-mode reporting
+
+## 26. File Formats & Round-Trip Fidelity
+
+
+### Formats
+
+- [ ] .ai read: PDF-based AI (modern) full artwork extraction (§plan strategy)
+- [ ] .ai read: legacy EPS-based AI (pre-CS) via server conversion
+- [ ] .ai write: PDF-compatible AI with private editing data strategy documented (§plan)
+- [ ] .ait template read/write
+- [ ] .eps read/write: PostScript interpretation server-side, preview handling, transparency flattening on write
+- [ ] .svg read/write: paths, gradients, patterns, text, symbols, masks, blend modes, CSS
+- [ ] .svgz compressed SVG read/write
+- [ ] .pdf read: place/import pages as editable artwork (text, vectors, images, spot colours)
+- [ ] .pdf write: presets (Illustrator Default, Press Quality, High Quality Print, Smallest File, PDF/X-1a/X-3/X-4), compatibility levels
+- [ ] .pdf write options: preserve editing capabilities, embed page thumbnails, optimise fast web view, create layers from top-level layers, compression/downsampling, marks/bleed, output intent, security (passwords/permissions), tagged PDF
+- [ ] .dxf read/write: AutoCAD versions, scale, lineweights, layers mapping
+- [ ] .dwg read/write status with version support matrix
+- [ ] .png/.jpeg/.tiff/.psd/.gif/.bmp/.tga/.webp raster export with resolution/colour/alpha options
+- [ ] .psd write with layers preserved (write layers, maximum editability options)
+- [ ] .emf/.wmf read/write status; .cgm/.dcs/.pict legacy import status documented
+- [ ] .fxg read/write status (legacy Flash XML)
+- [ ] Clipboard: copy/paste AICB-equivalent, PDF, SVG, PNG with appearance fidelity
+- [ ] Placed-file formats matrix documented per format (link vs embed, edit original)
+
+### Round-trip fidelity (open → save → reopen, no silent loss)
+
+- [ ] Paths: anchors, handles, compound paths/shapes, fill rule, direction
+- [ ] Appearance stacks: multiple fills/strokes, effects order/settings, opacity/blend
+- [ ] Colour: global/process/spot identity, tints, CMYK/RGB/Lab values, ICC profiles
+- [ ] Gradients: linear/radial/freeform/mesh stops, opacity, transforms
+- [ ] Patterns: tile definition, transform, pattern-only transforms
+- [ ] Brushes: definition + stroke application + width profiles
+- [ ] Symbols: definitions, dynamic overrides, instance transforms
+- [ ] Type: live text, character/paragraph attributes, OpenType features, threaded stories, type on path
+- [ ] Layers/groups/isolation structure, names, colours, lock/hide/print/template flags
+- [ ] Artboards: count, names, positions, bleed, active artboard
+- [ ] Guides, grid, ruler origin, view settings (zoom/scroll per artboard)
+- [ ] Placed images: link paths, embedding state, crop, effective resolution
+- [ ] Masks: clipping + opacity mask artwork and settings
+- [ ] Live effects incl. 3D/envelope/blend/repeat source objects editable after reopen
+- [ ] Variables/data sets, actions, graphic styles, swatch libraries embedded in file
+- [ ] Metadata XMP, document info, colour mode, raster effects resolution
+- [ ] Unknown/unsupported constructs preserved opaquely where format allows, with import report listing every conversion
+- [ ] Import report dialog: fonts substituted, effects expanded, colours converted, features approximated — itemised, never silent
+- [ ] File size/compression options honoured; deterministic output for identical input (diff-friendly)
+
+## 27. Core Engine & Document Model
+
+- [ ] Scene graph: document → artboards → layers → groups → objects with stable ids
+- [ ] Non-destructive appearance + live-effect evaluation order (§7/§17)
+- [ ] Geometry kernel: cubic Bézier paths, boolean ops, offsetting, stroking, simplification with precision guarantees
+- [ ] Colour engine: ICC transforms, spot handling, overprint simulation, proofing
+- [ ] Text engine: shaping, line breaking (paragraph composer), hyphenation, OpenType (§10)
+- [ ] Rendering: GPU-accelerated canvas preview matching server export pixel-for-pixel within tolerance
+- [ ] Hit testing: fill/stroke/anchor/handle/text glyph precision at any zoom
+- [ ] Undo/redo command model with named operations and coalescing (drag = one step)
+- [ ] Co-editing: presence, remote selection, server conflict resolution, per-user undo
+- [ ] Large documents: virtualised rendering, spatial index, incremental redraw, server streaming
+- [ ] Autosave/recovery/versioning integrated with account storage (§1)
+- [ ] Deterministic export: same document + settings → byte-stable output where format allows
+- [ ] Performance budgets: tool drag <16ms frame, selection feedback instant, panel open from prefetched chunk
+
+## 28. Verification
+
+- [ ] Fixture corpus: Illustrator-authored .ai/.eps/.svg/.pdf covering every section above
+- [ ] Round-trip harness: fixture → Dockflow → export → structural diff (scene graph level)
+- [ ] Visual diff harness: server render vs Illustrator-exported PNG/PDF page images
+- [ ] Colour verification: spot/CMYK separations compared plate-by-plate
+- [ ] Type verification: shaped glyph positions vs reference renderer fixtures
+- [ ] Each box flipped only with named verification (fixture/test/manual date)
+- [ ] Regression run on every engine change (server-side test suite + headless client checks)
+- [ ] Performance fixtures: 10k-object document, dense mesh/gradient, large placed images

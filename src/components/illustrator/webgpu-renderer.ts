@@ -1,14 +1,23 @@
+import { paintBaseColor, paintColorAt, type Rgba01 } from '@/lib/illustrator/appearance';
 import {
+  type AppearanceItem,
+  type BlendMode,
   flattenSubpath,
+  nodeBounds,
   nodeSubpaths,
+  type StrokeStyle,
   type Vec,
   type VectorDocument,
+  type VectorNode,
 } from '@/lib/illustrator/model';
 
 /**
  * WebGPU scene renderer (final architecture, Patrik 2026-12-27): flattened
- * fills triangulated by ear clipping, strokes as segment quads, one vertex
- * buffer per frame. Canvas2D fallback only when WebGPU is unavailable.
+ * fills triangulated by ear clipping (subdivided for gradient/pattern
+ * paints, sampled per-vertex), strokes as offset quads with caps/joins/
+ * dashes/arrowheads, appearance stack painted bottom-to-top in blend-mode
+ * batches. Canvas2D fallback only when WebGPU is unavailable; it uses
+ * native gradients/patterns/composite operations.
  */
 interface Vertex {
   x: number;
@@ -18,24 +27,9 @@ interface Vertex {
   b: number;
   a: number;
 }
-function parseColour(value: string | null, opacity: number): [number, number, number, number] {
-  if (!value) return [0, 0, 0, 0];
-  const hex = value.match(/^#([0-9a-f]{6})$/i);
-  if (hex) {
-    const n = Number.parseInt(hex[1], 16);
-    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, opacity];
-  }
-  const rgb = value.match(/rgba?\(([^)]+)\)/);
-  if (rgb) {
-    const parts = rgb[1].split(',').map((p) => Number.parseFloat(p));
-    return [
-      (parts[0] ?? 0) / 255,
-      (parts[1] ?? 0) / 255,
-      (parts[2] ?? 0) / 255,
-      (parts[3] ?? 1) * opacity,
-    ];
-  }
-  return [0.2, 0.2, 0.2, opacity];
+export interface VertexBatch {
+  blendMode: BlendMode;
+  vertices: Vertex[];
 }
 function signedArea(pts: Vec[]): number {
   let area = 0;
@@ -71,15 +65,270 @@ function earClip(input: Vec[]): Vec[] {
   if (pts.length === 3) triangles.push(...pts);
   return triangles;
 }
+const midpoint = (a: Vec, b: Vec): Vec => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+function subdivide(triangles: Vec[], maxEdge: number): Vec[] {
+  let current = triangles;
+  for (let depth = 0; depth < 7; depth++) {
+    const next: Vec[] = [];
+    let split = false;
+    for (let i = 0; i < current.length; i += 3) {
+      const [a, b, c] = [current[i], current[i + 1], current[i + 2]];
+      const longest = Math.max(
+        Math.hypot(a.x - b.x, a.y - b.y),
+        Math.hypot(b.x - c.x, b.y - c.y),
+        Math.hypot(c.x - a.x, c.y - a.y),
+      );
+      if (longest <= maxEdge || next.length > 120000) {
+        next.push(a, b, c);
+        continue;
+      }
+      split = true;
+      const ab = midpoint(a, b);
+      const bc = midpoint(b, c);
+      const ca = midpoint(c, a);
+      next.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
+    }
+    current = next;
+    if (!split) break;
+  }
+  return current;
+}
+
+/** Split a polyline into dash sub-polylines (closed paths wrap the pattern). */
+export function dashPolyline(pts: Vec[], closed: boolean, dash: number[], offset: number): Vec[][] {
+  if (dash.length === 0 || pts.length < 2) return [pts];
+  const pattern = dash.length % 2 === 1 ? [...dash, ...dash] : dash;
+  const total = pattern.reduce((sum, v) => sum + Math.max(v, 0), 0);
+  if (total <= 0) return [pts];
+  let patternIndex = 0;
+  let remaining = pattern[0];
+  let skip = ((offset % total) + total) % total;
+  while (skip > 0) {
+    const step = Math.min(skip, remaining);
+    remaining -= step;
+    skip -= step;
+    if (remaining <= 0) {
+      patternIndex = (patternIndex + 1) % pattern.length;
+      remaining = pattern[patternIndex];
+    }
+  }
+  const segments = closed ? pts.length : pts.length - 1;
+  const runs: Vec[][] = [];
+  let run: Vec[] | null = patternIndex % 2 === 0 ? [{ ...pts[0] }] : null;
+  for (let i = 0; i < segments; i++) {
+    let a = pts[i];
+    const b = pts[(i + 1) % pts.length];
+    let length = Math.hypot(b.x - a.x, b.y - a.y);
+    while (length > 0) {
+      const step = Math.min(length, remaining);
+      const t = step / length;
+      const next = { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+      if (run) run.push(next);
+      length -= step;
+      remaining -= step;
+      a = next;
+      if (remaining <= 0) {
+        if (run && run.length > 1) runs.push(run);
+        patternIndex = (patternIndex + 1) % pattern.length;
+        remaining = pattern[patternIndex];
+        run = patternIndex % 2 === 0 ? [{ ...a }] : null;
+      }
+    }
+  }
+  if (run && run.length > 1) runs.push(run);
+  return runs;
+}
+
+const unit = (dx: number, dy: number): Vec => {
+  const len = Math.hypot(dx, dy) || 1;
+  return { x: dx / len, y: dy / len };
+};
+/** Stroke outline polygons (triangulated by caller) for one subpath. */
+export function strokePolygons(pts: Vec[], closed: boolean, style: StrokeStyle): Vec[][] {
+  const polygons: Vec[][] = [];
+  const weight = Math.max(style.weight, 0.01);
+  const inwardSign = closed && signedArea(pts) < 0 ? -1 : 1;
+  // Offsets along the left normal: [outer, inner] band edges.
+  const band: [number, number] =
+    style.align === 'center'
+      ? [weight / 2, -weight / 2]
+      : style.align === 'inside'
+        ? [inwardSign * weight, 0]
+        : [-inwardSign * weight, 0];
+  const runs = dashPolyline(
+    pts,
+    closed && style.dash.length === 0 ? false : closed,
+    style.dash,
+    style.dashOffset,
+  );
+  const effectiveClosed = closed && style.dash.length === 0;
+  for (const run of runs) {
+    const count = effectiveClosed ? run.length : run.length - 1;
+    for (let i = 0; i < count; i++) {
+      const a = run[i];
+      const b = run[(i + 1) % run.length];
+      const dir = unit(b.x - a.x, b.y - a.y);
+      const normal = { x: -dir.y, y: dir.x };
+      polygons.push([
+        { x: a.x + normal.x * band[0], y: a.y + normal.y * band[0] },
+        { x: a.x + normal.x * band[1], y: a.y + normal.y * band[1] },
+        { x: b.x + normal.x * band[1], y: b.y + normal.y * band[1] },
+        { x: b.x + normal.x * band[0], y: b.y + normal.y * band[0] },
+      ]);
+    }
+    // Joins.
+    const joinCount = effectiveClosed ? run.length : run.length - 2;
+    for (let j = 0; j < joinCount; j++) {
+      const i = effectiveClosed ? j : j + 1;
+      const prev = run[(i + run.length - 1) % run.length];
+      const vertex = run[i];
+      const next = run[(i + 1) % run.length];
+      const d1 = unit(vertex.x - prev.x, vertex.y - prev.y);
+      const d2 = unit(next.x - vertex.x, next.y - vertex.y);
+      const n1 = { x: -d1.y, y: d1.x };
+      const n2 = { x: -d2.y, y: d2.x };
+      for (const side of band) {
+        if (side === 0) continue;
+        const p1 = { x: vertex.x + n1.x * side, y: vertex.y + n1.y * side };
+        const p2 = { x: vertex.x + n2.x * side, y: vertex.y + n2.y * side };
+        if (style.join === 'round') {
+          const fan: Vec[] = [{ ...vertex }];
+          const a1 = Math.atan2(p1.y - vertex.y, p1.x - vertex.x);
+          let delta = Math.atan2(p2.y - vertex.y, p2.x - vertex.x) - a1;
+          while (delta > Math.PI) delta -= Math.PI * 2;
+          while (delta < -Math.PI) delta += Math.PI * 2;
+          const steps = Math.max(2, Math.ceil(Math.abs(delta) / (Math.PI / 8)));
+          for (let s = 0; s <= steps; s++) {
+            const angle = a1 + (delta * s) / steps;
+            fan.push({
+              x: vertex.x + Math.cos(angle) * Math.abs(side),
+              y: vertex.y + Math.sin(angle) * Math.abs(side),
+            });
+          }
+          polygons.push(fan);
+        } else if (style.join === 'miter') {
+          const miter = unit(n1.x + n2.x, n1.y + n2.y);
+          const cosHalf = Math.max(miter.x * n1.x + miter.y * n1.y, 0.05);
+          const miterLength = Math.abs(side) / cosHalf;
+          if (miterLength <= style.miterLimit * weight) {
+            polygons.push([
+              p1,
+              {
+                x: vertex.x + miter.x * Math.sign(side) * miterLength,
+                y: vertex.y + miter.y * Math.sign(side) * miterLength,
+              },
+              p2,
+              { ...vertex },
+            ]);
+            continue;
+          }
+          polygons.push([p1, p2, { ...vertex }]);
+        } else {
+          polygons.push([p1, p2, { ...vertex }]);
+        }
+      }
+    }
+    // Caps on open ends.
+    if (!effectiveClosed && run.length >= 2) {
+      const ends: [Vec, Vec][] = [
+        [run[0], unit(run[0].x - run[1].x, run[0].y - run[1].y)],
+        [
+          run[run.length - 1],
+          unit(
+            run[run.length - 1].x - run[run.length - 2].x,
+            run[run.length - 1].y - run[run.length - 2].y,
+          ),
+        ],
+      ];
+      for (const [end, outward] of ends) {
+        const normal = { x: -outward.y, y: outward.x };
+        if (style.cap === 'projecting') {
+          const extend = weight / 2;
+          polygons.push([
+            { x: end.x + normal.x * band[0], y: end.y + normal.y * band[0] },
+            { x: end.x + normal.x * band[1], y: end.y + normal.y * band[1] },
+            {
+              x: end.x + outward.x * extend + normal.x * band[1],
+              y: end.y + outward.y * extend + normal.y * band[1],
+            },
+            {
+              x: end.x + outward.x * extend + normal.x * band[0],
+              y: end.y + outward.y * extend + normal.y * band[0],
+            },
+          ]);
+        } else if (style.cap === 'round') {
+          const fan: Vec[] = [{ ...end }];
+          const radius = weight / 2;
+          const startAngle = Math.atan2(normal.y, normal.x);
+          for (let s = 0; s <= 8; s++) {
+            const angle = startAngle - (Math.PI * s) / 8;
+            fan.push({ x: end.x + Math.cos(angle) * radius, y: end.y + Math.sin(angle) * radius });
+          }
+          polygons.push(fan);
+        }
+      }
+    }
+  }
+  // Arrowheads on the original open path ends.
+  if (!closed && pts.length >= 2) {
+    const size = weight * 4 * Math.max(style.arrowScale, 0.1);
+    const heads: [Vec, Vec, StrokeStyle['arrowStart']][] = [
+      [pts[0], unit(pts[0].x - pts[1].x, pts[0].y - pts[1].y), style.arrowStart],
+      [
+        pts[pts.length - 1],
+        unit(
+          pts[pts.length - 1].x - pts[pts.length - 2].x,
+          pts[pts.length - 1].y - pts[pts.length - 2].y,
+        ),
+        style.arrowEnd,
+      ],
+    ];
+    for (const [tip, outward, kind] of heads) {
+      if (kind === 'none') continue;
+      const normal = { x: -outward.y, y: outward.x };
+      const at = (along: number, side: number): Vec => ({
+        x: tip.x + outward.x * along + normal.x * side,
+        y: tip.y + outward.y * along + normal.y * side,
+      });
+      if (kind === 'triangle')
+        polygons.push([at(size * 0.6, 0), at(-size * 0.6, size / 2), at(-size * 0.6, -size / 2)]);
+      else if (kind === 'diamond')
+        polygons.push([at(size * 0.7, 0), at(0, size / 2), at(-size * 0.7, 0), at(0, -size / 2)]);
+      else if (kind === 'bar')
+        polygons.push([
+          at(weight / 2, size / 2),
+          at(weight / 2, -size / 2),
+          at(-weight / 2, -size / 2),
+          at(-weight / 2, size / 2),
+        ]);
+      else {
+        const circle: Vec[] = [];
+        for (let s = 0; s < 16; s++) {
+          const angle = (s / 16) * Math.PI * 2;
+          circle.push(at(Math.cos(angle) * size * 0.4, Math.sin(angle) * size * 0.4));
+        }
+        polygons.push(circle);
+      }
+    }
+  }
+  return polygons;
+}
+
 export interface ViewTransform {
   scale: number;
   offsetX: number;
   offsetY: number;
 }
-export function buildVertices(doc: VectorDocument, selectedId: string | null): Vertex[] {
-  const vertices: Vertex[] = [];
-  const push = (p: Vec, colour: [number, number, number, number]) =>
-    vertices.push({ x: p.x, y: p.y, r: colour[0], g: colour[1], b: colour[2], a: colour[3] });
+export function buildVertexBatches(doc: VectorDocument, selectedId: string | null): VertexBatch[] {
+  const batches: VertexBatch[] = [];
+  const push = (blendMode: BlendMode, p: Vec, colour: Rgba01) => {
+    let batch = batches[batches.length - 1];
+    if (!batch || batch.blendMode !== blendMode) {
+      batch = { blendMode, vertices: [] };
+      batches.push(batch);
+    }
+    batch.vertices.push({ x: p.x, y: p.y, r: colour.r, g: colour.g, b: colour.b, a: colour.a });
+  };
   for (const board of doc.artboards) {
     const corners = [
       { x: board.x, y: board.y },
@@ -87,40 +336,39 @@ export function buildVertices(doc: VectorDocument, selectedId: string | null): V
       { x: board.x + board.width, y: board.y + board.height },
       { x: board.x, y: board.y + board.height },
     ];
-    for (const p of earClip(corners)) push(p, [1, 1, 1, 1]);
+    for (const p of earClip(corners)) push('normal', p, { r: 1, g: 1, b: 1, a: 1 });
   }
   for (const node of doc.nodes) {
     if (!node.visible) continue;
-    const fill = parseColour(node.appearance.fill, node.appearance.opacity);
-    const stroke = parseColour(node.appearance.stroke, node.appearance.opacity);
-    for (const sp of nodeSubpaths(node)) {
-      const pts = flattenSubpath(sp);
-      if (sp.closed && node.appearance.fill) {
-        for (const p of earClip(pts)) push(p, fill);
-      }
-      if (node.appearance.stroke) {
-        const half = node.appearance.strokeWidth / 2;
-        const segments = sp.closed ? pts.length : pts.length - 1;
-        for (let i = 0; i < segments; i++) {
-          const a = pts[i];
-          const b = pts[(i + 1) % pts.length];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const len = Math.hypot(dx, dy) || 1;
-          const nx = (-dy / len) * half;
-          const ny = (dx / len) * half;
-          const quad = [
-            { x: a.x + nx, y: a.y + ny },
-            { x: a.x - nx, y: a.y - ny },
-            { x: b.x - nx, y: b.y - ny },
-            { x: a.x + nx, y: a.y + ny },
-            { x: b.x - nx, y: b.y - ny },
-            { x: b.x + nx, y: b.y + ny },
-          ];
-          for (const p of quad) push(p, stroke);
+    const bounds = nodeBounds(node);
+    const subpaths = nodeSubpaths(node);
+    // Stack is stored top-first; paint bottom-to-top.
+    for (const item of [...node.appearance.items].reverse()) {
+      if (!item.visible || item.paint.type === 'none') continue;
+      const opacity = node.appearance.opacity * item.opacity;
+      for (const sp of subpaths) {
+        const pts = flattenSubpath(sp);
+        if (item.kind === 'fill') {
+          if (!sp.closed || pts.length < 3) continue;
+          const maxEdge =
+            item.paint.type === 'pattern' ? 6 : item.paint.type === 'gradient' ? 18 : Infinity;
+          const triangles = maxEdge === Infinity ? earClip(pts) : subdivide(earClip(pts), maxEdge);
+          for (const p of triangles) {
+            push(item.blendMode, p, paintColorAt(item.paint, p, bounds, doc.swatches, opacity));
+          }
+        } else if (item.stroke) {
+          for (const polygon of strokePolygons(pts, sp.closed, item.stroke)) {
+            const triangles =
+              item.paint.type === 'solid' ? earClip(polygon) : subdivide(earClip(polygon), 14);
+            for (const p of triangles) {
+              push(item.blendMode, p, paintColorAt(item.paint, p, bounds, doc.swatches, opacity));
+            }
+          }
         }
       }
-      if (node.id === selectedId) {
+    }
+    if (node.id === selectedId) {
+      for (const sp of subpaths) {
         for (const anchor of sp.anchors) {
           const s = 3;
           const square = [
@@ -129,12 +377,12 @@ export function buildVertices(doc: VectorDocument, selectedId: string | null): V
             { x: anchor.point.x + s, y: anchor.point.y + s },
             { x: anchor.point.x - s, y: anchor.point.y + s },
           ];
-          for (const p of earClip(square)) push(p, [0.1, 0.45, 1, 1]);
+          for (const p of earClip(square)) push('normal', p, { r: 0.1, g: 0.45, b: 1, a: 1 });
         }
       }
     }
   }
-  return vertices;
+  return batches.filter((b) => b.vertices.length > 0);
 }
 const SHADER = /* wgsl */ `
 struct Uniforms { scale: f32, offsetX: f32, offsetY: f32, width: f32, height: f32 }
@@ -147,10 +395,54 @@ struct VsOut { @builtin(position) pos: vec4f, @location(0) colour: vec4f }
 }
 @fragment fn fs(in: VsOut) -> @location(0) vec4f { return in.colour; }
 `;
+/** WebGPU blend states per blend mode (overlay/hue-family approximate to
+ * normal on GPU; Canvas2D fallback renders them exactly). */
+function blendState(mode: BlendMode): GPUBlendState {
+  switch (mode) {
+    case 'multiply':
+      return {
+        color: { srcFactor: 'dst', dstFactor: 'one-minus-src-alpha', operation: 'add' },
+        alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' },
+      };
+    case 'screen':
+      return {
+        color: { srcFactor: 'one', dstFactor: 'one-minus-src', operation: 'add' },
+        alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' },
+      };
+    case 'darken':
+      return {
+        color: { srcFactor: 'one', dstFactor: 'one', operation: 'min' },
+        alpha: { srcFactor: 'one', dstFactor: 'one', operation: 'max' },
+      };
+    case 'lighten':
+      return {
+        color: { srcFactor: 'one', dstFactor: 'one', operation: 'max' },
+        alpha: { srcFactor: 'one', dstFactor: 'one', operation: 'max' },
+      };
+    default:
+      return {
+        color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' },
+        alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' },
+      };
+  }
+}
+const COMPOSITE: Record<BlendMode, GlobalCompositeOperation> = {
+  normal: 'source-over',
+  multiply: 'multiply',
+  screen: 'screen',
+  overlay: 'overlay',
+  darken: 'darken',
+  lighten: 'lighten',
+  difference: 'difference',
+  hue: 'hue',
+  saturation: 'saturation',
+  color: 'color',
+  luminosity: 'luminosity',
+};
 export class IllustratorRenderer {
   private device: GPUDevice | null = null;
   private context: GPUCanvasContext | null = null;
-  private pipeline: GPURenderPipeline | null = null;
+  private pipelines = new Map<BlendMode, GPURenderPipeline>();
   private uniformBuffer: GPUBuffer | null = null;
   readonly backend: 'webgpu' | 'canvas2d';
   private constructor(
@@ -175,36 +467,46 @@ export class IllustratorRenderer {
             alphaMode: 'premultiplied',
           });
           const module = renderer.device.createShaderModule({ code: SHADER });
-          renderer.pipeline = renderer.device.createRenderPipeline({
-            layout: 'auto',
-            vertex: {
-              module,
-              entryPoint: 'vs',
-              buffers: [
-                {
-                  arrayStride: 24,
-                  attributes: [
-                    { shaderLocation: 0, offset: 0, format: 'float32x2' },
-                    { shaderLocation: 1, offset: 8, format: 'float32x4' },
+          const modes: BlendMode[] = [
+            'normal',
+            'multiply',
+            'screen',
+            'overlay',
+            'darken',
+            'lighten',
+            'difference',
+            'hue',
+            'saturation',
+            'color',
+            'luminosity',
+          ];
+          for (const mode of modes) {
+            renderer.pipelines.set(
+              mode,
+              renderer.device.createRenderPipeline({
+                layout: 'auto',
+                vertex: {
+                  module,
+                  entryPoint: 'vs',
+                  buffers: [
+                    {
+                      arrayStride: 24,
+                      attributes: [
+                        { shaderLocation: 0, offset: 0, format: 'float32x2' },
+                        { shaderLocation: 1, offset: 8, format: 'float32x4' },
+                      ],
+                    },
                   ],
                 },
-              ],
-            },
-            fragment: {
-              module,
-              entryPoint: 'fs',
-              targets: [
-                {
-                  format,
-                  blend: {
-                    color: { srcFactor: 'src-alpha', dstFactor: 'one-minus-src-alpha' },
-                    alpha: { srcFactor: 'one', dstFactor: 'one-minus-src-alpha' },
-                  },
+                fragment: {
+                  module,
+                  entryPoint: 'fs',
+                  targets: [{ format, blend: blendState(mode) }],
                 },
-              ],
-            },
-            primitive: { topology: 'triangle-list' },
-          });
+                primitive: { topology: 'triangle-list' },
+              }),
+            );
+          }
           renderer.uniformBuffer = renderer.device.createBuffer({
             size: 32,
             usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
@@ -226,23 +528,8 @@ export class IllustratorRenderer {
       canvas.width = width;
       canvas.height = height;
     }
-    const vertices = buildVertices(doc, selectedId);
-    if (
-      this.backend === 'webgpu' &&
-      this.device &&
-      this.context &&
-      this.pipeline &&
-      this.uniformBuffer
-    ) {
-      const data = new Float32Array(vertices.length * 6);
-      vertices.forEach((v, i) => {
-        data.set([v.x, v.y, v.r, v.g, v.b, v.a], i * 6);
-      });
-      const vertexBuffer = this.device.createBuffer({
-        size: Math.max(24, data.byteLength),
-        usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
-      });
-      this.device.queue.writeBuffer(vertexBuffer, 0, data);
+    if (this.backend === 'webgpu' && this.device && this.context && this.uniformBuffer) {
+      const batches = buildVertexBatches(doc, selectedId);
       this.device.queue.writeBuffer(
         this.uniformBuffer,
         0,
@@ -257,10 +544,6 @@ export class IllustratorRenderer {
           0,
         ]),
       );
-      const bindGroup = this.device.createBindGroup({
-        layout: this.pipeline.getBindGroupLayout(0),
-        entries: [{ binding: 0, resource: { buffer: this.uniformBuffer } }],
-      });
       const encoder = this.device.createCommandEncoder();
       const pass = encoder.beginRenderPass({
         colorAttachments: [
@@ -272,15 +555,138 @@ export class IllustratorRenderer {
           },
         ],
       });
-      pass.setPipeline(this.pipeline);
-      pass.setBindGroup(0, bindGroup);
-      pass.setVertexBuffer(0, vertexBuffer);
-      pass.draw(vertices.length);
+      const buffers: GPUBuffer[] = [];
+      for (const batch of batches) {
+        const pipeline = this.pipelines.get(batch.blendMode) ?? this.pipelines.get('normal');
+        if (!pipeline) continue;
+        const data = new Float32Array(batch.vertices.length * 6);
+        batch.vertices.forEach((v, i) => {
+          data.set([v.x, v.y, v.r, v.g, v.b, v.a], i * 6);
+        });
+        const vertexBuffer = this.device.createBuffer({
+          size: Math.max(24, data.byteLength),
+          usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
+        });
+        buffers.push(vertexBuffer);
+        this.device.queue.writeBuffer(vertexBuffer, 0, data);
+        const bindGroup = this.device.createBindGroup({
+          layout: pipeline.getBindGroupLayout(0),
+          entries: [{ binding: 0, resource: { buffer: this.uniformBuffer } }],
+        });
+        pass.setPipeline(pipeline);
+        pass.setBindGroup(0, bindGroup);
+        pass.setVertexBuffer(0, vertexBuffer);
+        pass.draw(batch.vertices.length);
+      }
       pass.end();
       this.device.queue.submit([encoder.finish()]);
-      vertexBuffer.destroy();
+      for (const buffer of buffers) buffer.destroy();
       return;
     }
+    this.drawCanvas2d(doc, view, dpr);
+  }
+  private canvasPaint(
+    ctx: CanvasRenderingContext2D,
+    doc: VectorDocument,
+    node: VectorNode,
+    item: AppearanceItem,
+  ): string | CanvasGradient | CanvasPattern | null {
+    const paint = item.paint;
+    if (paint.type === 'none') return null;
+    if (paint.type === 'solid') return paintBaseColor(paint, doc.swatches);
+    const bounds = nodeBounds(node);
+    if (paint.type === 'gradient') {
+      let gradient: CanvasGradient;
+      if (paint.gradientType === 'linear') {
+        const rad = (paint.angle * Math.PI) / 180;
+        const cx = bounds.x + bounds.width / 2;
+        const cy = bounds.y + bounds.height / 2;
+        const extent =
+          (Math.abs(bounds.width * Math.cos(rad)) + Math.abs(bounds.height * Math.sin(rad))) / 2;
+        gradient = ctx.createLinearGradient(
+          cx - Math.cos(rad) * extent,
+          cy - Math.sin(rad) * extent,
+          cx + Math.cos(rad) * extent,
+          cy + Math.sin(rad) * extent,
+        );
+      } else {
+        const cx = bounds.x + bounds.width / 2;
+        const cy = bounds.y + bounds.height / 2;
+        gradient = ctx.createRadialGradient(
+          cx,
+          cy,
+          0,
+          cx,
+          cy,
+          Math.max(bounds.width, bounds.height) / 2,
+        );
+      }
+      for (const stop of paint.stops) {
+        const swatch = stop.swatchId ? doc.swatches.find((s) => s.id === stop.swatchId) : undefined;
+        const color = swatch?.global ? swatch.color : stop.color;
+        const rgba = paintColorAt(
+          { type: 'solid', color },
+          { x: 0, y: 0 },
+          bounds,
+          doc.swatches,
+          stop.opacity,
+        );
+        gradient.addColorStop(
+          Math.min(1, Math.max(0, stop.offset)),
+          `rgba(${Math.round(rgba.r * 255)},${Math.round(rgba.g * 255)},${Math.round(rgba.b * 255)},${rgba.a})`,
+        );
+      }
+      return gradient;
+    }
+    const tile = document.createElement('canvas');
+    const size = Math.max(4, Math.round(paint.scale));
+    tile.width = size;
+    tile.height = size;
+    const tileCtx = tile.getContext('2d');
+    if (!tileCtx) return paint.foreground;
+    if (paint.background) {
+      tileCtx.fillStyle = paint.background;
+      tileCtx.fillRect(0, 0, size, size);
+    }
+    tileCtx.fillStyle = paint.foreground;
+    if (paint.motif === 'stripes') tileCtx.fillRect(0, 0, size / 2, size);
+    else if (paint.motif === 'checker') {
+      tileCtx.fillRect(0, 0, size / 2, size / 2);
+      tileCtx.fillRect(size / 2, size / 2, size / 2, size / 2);
+    } else if (paint.motif === 'dots') {
+      tileCtx.beginPath();
+      tileCtx.arc(size / 2, size / 2, size * 0.28, 0, Math.PI * 2);
+      tileCtx.fill();
+    } else {
+      tileCtx.fillRect(0, 0, size * 0.12, size);
+      tileCtx.fillRect(0, 0, size, size * 0.12);
+      if (paint.motif === 'crosshatch') {
+        tileCtx.strokeStyle = paint.foreground;
+        tileCtx.lineWidth = size * 0.1;
+        tileCtx.beginPath();
+        tileCtx.moveTo(0, size);
+        tileCtx.lineTo(size, 0);
+        tileCtx.stroke();
+      }
+    }
+    const pattern = ctx.createPattern(tile, 'repeat');
+    if (pattern && (paint.rotation || paint.offsetX || paint.offsetY)) {
+      const rad = (paint.rotation * Math.PI) / 180;
+      pattern.setTransform(
+        new DOMMatrix([
+          Math.cos(rad),
+          Math.sin(rad),
+          -Math.sin(rad),
+          Math.cos(rad),
+          paint.offsetX,
+          paint.offsetY,
+        ]),
+      );
+    }
+    return pattern;
+  }
+  private drawCanvas2d(doc: VectorDocument, view: ViewTransform, dpr: number): void {
+    const { canvas } = this;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -294,28 +700,67 @@ export class IllustratorRenderer {
     }
     for (const node of doc.nodes) {
       if (!node.visible) continue;
-      for (const sp of nodeSubpaths(node)) {
-        const pts = flattenSubpath(sp);
-        ctx.beginPath();
-        pts.forEach((p, i) => {
-          if (i === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
-        });
-        if (sp.closed) ctx.closePath();
-        ctx.globalAlpha = node.appearance.opacity;
-        if (sp.closed && node.appearance.fill) {
-          ctx.fillStyle = node.appearance.fill;
-          ctx.fill();
+      const subpaths = nodeSubpaths(node);
+      for (const item of [...node.appearance.items].reverse()) {
+        if (!item.visible || item.paint.type === 'none') continue;
+        const paint = this.canvasPaint(ctx, doc, node, item);
+        if (!paint) continue;
+        ctx.save();
+        ctx.globalAlpha = node.appearance.opacity * item.opacity;
+        ctx.globalCompositeOperation = COMPOSITE[item.blendMode];
+        for (const sp of subpaths) {
+          const pts = flattenSubpath(sp);
+          if (item.kind === 'fill') {
+            if (!sp.closed) continue;
+            ctx.beginPath();
+            pts.forEach((p, i) => {
+              if (i === 0) ctx.moveTo(p.x, p.y);
+              else ctx.lineTo(p.x, p.y);
+            });
+            ctx.closePath();
+            ctx.fillStyle = paint;
+            ctx.fill();
+          } else if (item.stroke) {
+            const style = item.stroke;
+            if (
+              style.align === 'center' &&
+              style.arrowStart === 'none' &&
+              style.arrowEnd === 'none'
+            ) {
+              ctx.beginPath();
+              pts.forEach((p, i) => {
+                if (i === 0) ctx.moveTo(p.x, p.y);
+                else ctx.lineTo(p.x, p.y);
+              });
+              if (sp.closed) ctx.closePath();
+              ctx.strokeStyle = paint;
+              ctx.lineWidth = style.weight;
+              ctx.lineCap = style.cap;
+              ctx.lineJoin = style.join;
+              ctx.miterLimit = style.miterLimit;
+              ctx.setLineDash(style.dash);
+              ctx.lineDashOffset = style.dashOffset;
+              ctx.stroke();
+              ctx.setLineDash([]);
+            } else {
+              ctx.fillStyle = paint;
+              for (const polygon of strokePolygons(pts, sp.closed, style)) {
+                ctx.beginPath();
+                polygon.forEach((p, i) => {
+                  if (i === 0) ctx.moveTo(p.x, p.y);
+                  else ctx.lineTo(p.x, p.y);
+                });
+                ctx.closePath();
+                ctx.fill();
+              }
+            }
+          }
         }
-        if (node.appearance.stroke) {
-          ctx.strokeStyle = node.appearance.stroke;
-          ctx.lineWidth = node.appearance.strokeWidth;
-          ctx.stroke();
-        }
-        ctx.globalAlpha = 1;
+        ctx.restore();
       }
       if (node.kind === 'text' && !node.glyphSubpaths) {
-        ctx.fillStyle = node.appearance.fill ?? '#000';
+        const fill = node.appearance.items.find((i) => i.kind === 'fill' && i.visible);
+        ctx.fillStyle = (fill && paintBaseColor(fill.paint, doc.swatches)) || '#000';
         ctx.font = `${node.fontSize}px sans-serif`;
         ctx.fillText(node.text, node.x, node.y);
       }
