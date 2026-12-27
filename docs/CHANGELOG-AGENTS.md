@@ -4601,3 +4601,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   types/user names/technical toggles, stackup entries, finish/mask/
   silk, origins, grid/magnetic), editor solo/contrast/custom colours
   + magnetic cursor snap. Parity 383/148.
+
+- 2026-12-27: PCB parity slice 34 design blocks + cleanup
+  (`docs/plans/kicad-design-blocks.md`): engine
+  (`schematic-design-blocks.ts` — origin-normalised capture with SVG
+  preview + embedded defs, place with re-annotation + per-instance
+  fields, library search/upsert/JSON, cleanup dry-run report, grid
+  alignment report/snap), 5 new `kicad.designBlocks.*` procedures
+  (391 kicad tools), Design blocks & cleanup panel section EN/CS/SK.
+  Parity 388/143.

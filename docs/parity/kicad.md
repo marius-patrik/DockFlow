@@ -253,16 +253,16 @@
 - [x] Plot schematic to SVG, DXF, HPGL, PostScript — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
 - [x] Print schematic with page setup and scaling — slice 32, verified tests/unit/kicad-schematic-graphics.test.ts + scripts/kicad-smoke.ts (379 kicad tools)
 - [ ] Export netlist (§2 netlist) and BOM (§2 fields) from toolbar — partial slice 32: schematic plot from Graphics & page setup section; netlist/BOM toolbar buttons pending
-- [ ] Design blocks: save selection as reusable block with preview
-- [ ] Design blocks: place block, library of blocks per project/account
-- [ ] Hierarchical design block reuse with per-instance fields
+- [x] Design blocks: save selection as reusable block with preview — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
+- [x] Design blocks: place block, library of blocks per project/account — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
+- [x] Hierarchical design block reuse with per-instance fields — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
 - [ ] Pin/group editing: swap pins and units from schematic
 - [ ] Symbol unit auto-placement for remaining units of a package
 - [ ] Net class assignment from schematic (net class directive labels)
 - [ ] Custom net class directives with rule parameters on labels
 - [ ] Simulation/spice directives distinguished from net directives
-- [ ] Schematic cleanup: remove unused symbols, dangling wires/labels
-- [ ] Grid alignment tool for off-grid items with report
+- [x] Schematic cleanup: remove unused symbols, dangling wires/labels — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
+- [x] Grid alignment tool for off-grid items with report — slice 34, verified tests/unit/kicad-design-blocks.test.ts + scripts/kicad-smoke.ts slice-34 checks (391 kicad tools)
 
 ## 3. Symbol Editor
 

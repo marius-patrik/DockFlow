@@ -479,8 +479,15 @@ import/export, high-contrast dimming, layer presets, per-entry stackup
 editor with finish/mask/silk, board/aux/grid origins, grid presets and
 magnetic pad/track-end/graphic/origin snapping; Board setup section,
 386 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (383 checked /
-148 open).
+Slice 34: design blocks + cleanup §2 (save selection/sheet as
+origin-normalised block with SVG preview + embedded symbol defs,
+project/account library with search + JSON export/import, place with
+re-annotation and per-instance field overrides, schematic cleanup of
+dangling wires/labels/orphan junctions/no-connects/unused embedded
+defs with dry-run report, grid alignment report + snap; Design
+blocks & cleanup sidebar section EN/CS/SK, 391 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (388 checked /
+143 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
