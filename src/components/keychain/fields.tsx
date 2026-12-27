@@ -198,11 +198,11 @@ export function EditTextArea({
 }
 
 const STRENGTH_COLORS = [
-  'bg-red-500',
-  'bg-orange-500',
-  'bg-yellow-500',
-  'bg-lime-500',
-  'bg-emerald-500',
+  'bg-destructive',
+  'bg-destructive/60',
+  'bg-warning',
+  'bg-success/60',
+  'bg-success',
 ];
 
 /** zxcvbn strength meter (score 0–4) with warning/suggestions. */

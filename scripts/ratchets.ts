@@ -32,7 +32,7 @@ export const PATTERNS: Record<string, RegExp> = {
   // 'macos'/'windows') are not identity and stay legal: the receiver
   // must be named like a profile.
   profileIdentityBranches:
-    /\b\w*[Pp]rofile\w*\s*(?:===|!==|==|!=)\s*'(?:vscode|macos|windows|claude|chatgpt|dockflow)'|'(?:vscode|macos|windows|claude|chatgpt|dockflow)'\s*(?:===|!==|==|!=)\s*\w*[Pp]rofile\w*|\b\w*[Pp]rofile\w*\s*\.\s*(?:includes|indexOf)\s*\(\s*'(?:vscode|macos|windows|claude|chatgpt|dockflow)'/g,
+    /\b\w*[Pp]rofile\w*\s*(?:===|!==|==|!=)\s*'(?:vscode|macos|windows-xp|windows|claude|chatgpt|dockflow)'|'(?:vscode|macos|windows-xp|windows|claude|chatgpt|dockflow)'\s*(?:===|!==|==|!=)\s*\w*[Pp]rofile\w*|\b\w*[Pp]rofile\w*\s*\.\s*(?:includes|indexOf)\s*\(\s*'(?:vscode|macos|windows-xp|windows|claude|chatgpt|dockflow)'/g,
 };
 
 /**

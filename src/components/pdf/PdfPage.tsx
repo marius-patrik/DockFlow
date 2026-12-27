@@ -233,7 +233,7 @@ export const PdfPage = memo(function PdfPage({
                 <HoverAnimatedIcon
                   icon={MessageSquareIcon}
                   size={13}
-                  className="text-neutral-800"
+                  className="text-black/80"
                 />
               </button>
             );

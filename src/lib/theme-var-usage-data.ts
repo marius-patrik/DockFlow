@@ -2510,6 +2510,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
   ],
   '--switch-height': [
     {
+      area: 'components',
+      count: 1,
+    },
+    {
       area: 'index.css',
       count: 1,
     },
@@ -2521,6 +2525,10 @@ export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> 
     },
   ],
   '--switch-width': [
+    {
+      area: 'components',
+      count: 1,
+    },
     {
       area: 'index.css',
       count: 1,
