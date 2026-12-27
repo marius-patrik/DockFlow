@@ -307,14 +307,17 @@ Verified by `scripts/cad-solver-smoke.ts`. Solver note: implemented as
 the plan's LM architecture in TypeScript; planegcs remains the fallback
 if robustness stalls on spline/tangent chains.
 
-### 5.16 3D Model (Blender parity) — planned
-Not built. 715-item checklist in `docs/parity/blender.md`; plan + contract
-in `docs/plans/blender-editor.md` (scene/data-block model, server-side
-evaluation/simulation/baking/path tracing, client viewport interaction
-tiers, viewport+modelling first slice). Dependency choices pending Patrik
-(three.js vs Babylon vs custom WebGPU, mesh kernel, physics, Cycles
-service, `.blend` bridge, sculpt structures — options with trade-offs in
-plan §7).
+### 5.16 3D Model (Blender parity) — slices 1–5 live
+715-item checklist in `docs/parity/blender.md`; plan + contract in
+`docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
+glTF import/export, edit mode with server mesh operators (extrude,
+inset, subdivide, bridge, edge + vertex bevel, loop cut with
+smoothness/even/flipped, bisect plane cut, proportional transform,
+mirror, normals, statistics), modifier stack (Array/Mirror/
+Subdivision/Solidify/Simple Deform/Triangulate/Smooth) and constraint
+stack evaluated server-side, all auto-projected as MCP tools.
+Remaining: knife/modal tools, curves/text/metaballs, UV/shading,
+sculpt, geometry nodes, rigging/animation, physics, rendering.
 
 ### 5.16b Music (Spotify + Apple Music parity) — planned
 Not built. Plan + prep only (2026-12-27): 488-item checklist in

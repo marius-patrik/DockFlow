@@ -829,3 +829,13 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27 Music slice 5 (smart playlists): `kind`/`rules` columns on
   music_playlists (db:push needed), live rule evaluation on read,
   templates/preview/snapshot, rule-builder UI. Parity 47/488.
+- 2026-12-27: 3D slice 5 (vertex bevel + bisect + loop-cut options):
+  `bevelVertices` (Ctrl+Shift+B, width/segments/profile/clamp,
+  closed-fan caps, boundary corners) in `bevel-vertices.ts`,
+  `bisectMesh` (arbitrary plane, fill caps chained from intersection
+  segments, clear inner/outer) in `bisect-mesh.ts`, loop cut
+  smoothness/even/flipped; server schema + Mesh menu + sidebar
+  controls, edit sidebar extracted to `EditModeSidebar.tsx` (panel
+  999→846 lines). Unit tests 12/12 new + blender-smoke all ok,
+  manifold/analytic-volume verified. Parity boxes annotated partial
+  (modal drag, miter types, falloff type, knife remain).
