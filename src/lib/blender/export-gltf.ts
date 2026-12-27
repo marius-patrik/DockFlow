@@ -1,4 +1,6 @@
+import { deflateSync } from 'node:zlib';
 import { evaluateTransform } from './evaluate-constraints';
+import { compositePaintChannel } from './images';
 import { evaluateCurveMesh } from './evaluate-curve';
 import { evaluateMetaballFamilyMesh } from './evaluate-metaball';
 import { evaluateModifiers } from './evaluate-modifiers';
@@ -278,12 +280,54 @@ function eulerToQuaternion([x, y, z]: Vec3): [number, number, number, number] {
   ];
 }
 
+/** Minimal RGBA PNG encoder (slice 23 texture embedding). */
+function encodePngRgba(width: number, height: number, pixels: Uint8Array): Buffer {
+  const crcTable = new Int32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    crcTable[n] = c;
+  }
+  const crc = (buf: Buffer): number => {
+    let c = 0xffffffff;
+    for (const byte of buf) c = (crcTable[(c ^ byte) & 0xff] as number) ^ (c >>> 8);
+    return (c ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const head = Buffer.alloc(8);
+    head.writeUInt32BE(data.length, 0);
+    head.write(type, 4, 'ascii');
+    const tail = Buffer.alloc(4);
+    tail.writeUInt32BE(crc(Buffer.concat([head.subarray(4), data])), 0);
+    return Buffer.concat([head, data, tail]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8; // bit depth
+  ihdr[9] = 6; // RGBA
+  const raw = Buffer.alloc(height * (1 + width * 4));
+  for (let y = 0; y < height; y++) {
+    raw[y * (1 + width * 4)] = 0;
+    raw.set(pixels.subarray(y * width * 4, (y + 1) * width * 4), y * (1 + width * 4) + 1);
+  }
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    chunk('IHDR', ihdr),
+    chunk('IDAT', deflateSync(raw)),
+    chunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
 export function exportGltf(document: BlenderSceneDocument, name: string): string {
   const bufferChunks: Buffer[] = [];
   const bufferViews: unknown[] = [];
   const accessors: unknown[] = [];
   const meshes: unknown[] = [];
   const materials: unknown[] = [];
+  const gltfImages: unknown[] = [];
+  const gltfTextures: unknown[] = [];
+  const textureByMaterial = new Map<string, number>();
   let offset = 0;
   const addBuffer = (data: Buffer, target: number) => {
     const pad = (4 - (offset % 4)) % 4;
@@ -364,8 +408,9 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
     const slotMaterialIndex = (slotIndex: number): number => {
       const slot = object.materialSlots?.[slotIndex];
       const material = slot?.materialId ? materialsById.get(slot.materialId) : undefined;
+      const effective = material ? effectiveMaterial(material, {}, document.images ?? []) : null;
       const gltfMaterial = material
-        ? materialToGltf(effectiveMaterial(material))
+        ? materialToGltf(effective as NonNullable<typeof effective>)
         : {
             name: `${object.name} Material`,
             pbrMetallicRoughness: {
@@ -374,6 +419,32 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
               roughnessFactor: 0.8,
             },
           };
+      if (material && effective) {
+        const composite = compositePaintChannel(
+          document,
+          material,
+          'baseColor',
+          effective.principled.baseColor,
+        );
+        if (composite) {
+          let textureIndex = textureByMaterial.get(material.id);
+          if (textureIndex === undefined) {
+            const png = encodePngRgba(composite.width, composite.height, composite.pixels);
+            gltfImages.push({
+              name: `${material.name} Base Color`,
+              mimeType: 'image/png',
+              uri: `data:image/png;base64,${png.toString('base64')}`,
+            });
+            gltfTextures.push({ source: gltfImages.length - 1, sampler: 0 });
+            textureIndex = gltfTextures.length - 1;
+            textureByMaterial.set(material.id, textureIndex);
+          }
+          const pbr = (gltfMaterial as { pbrMetallicRoughness: Record<string, unknown> })
+            .pbrMetallicRoughness;
+          pbr.baseColorTexture = { index: textureIndex, texCoord: 0 };
+          pbr.baseColorFactor = [1, 1, 1, effective.principled.alpha];
+        }
+      }
       const existing = materials.findIndex(
         (entry) => JSON.stringify(entry) === JSON.stringify(gltfMaterial),
       );
@@ -611,6 +682,13 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
         }
       : {}),
     materials,
+    ...(gltfImages.length
+      ? {
+          images: gltfImages,
+          textures: gltfTextures,
+          samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }],
+        }
+      : {}),
     accessors,
     bufferViews,
     buffers: [

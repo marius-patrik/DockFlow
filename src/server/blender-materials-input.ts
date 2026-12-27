@@ -92,6 +92,48 @@ export const materialInput = z.object({
   preview: z.enum(['sphere', 'cube', 'hair', 'cloth']),
   fakeUser: z.boolean(),
   nodeTree: shaderNodeTreeInput.optional(),
+  paintSlots: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(100),
+        name: z.string().trim().min(1).max(200),
+        channel: z.enum(['baseColor', 'roughness', 'metallic', 'normal', 'emission']),
+        imageId: z.string().max(100).nullable(),
+        blendMode: z.enum([
+          'mix',
+          'multiply',
+          'add',
+          'subtract',
+          'overlay',
+          'screen',
+          'darken',
+          'lighten',
+        ]),
+        opacity: unit,
+        uvMap: z.string().max(100),
+      }),
+    )
+    .max(64)
+    .optional(),
+  activePaintSlot: z.number().int().min(0).max(63).optional(),
+});
+
+export const imageInput = z.object({
+  id: z.string().min(1).max(100),
+  name: z.string().trim().min(1).max(200),
+  width: z.number().int().min(1).max(512),
+  height: z.number().int().min(1).max(512),
+  source: z.enum(['generated', 'packed', 'external']),
+  generatedType: z.enum(['blank', 'uvGrid', 'colorGrid']),
+  generatedColor: z.tuple([unit, unit, unit, unit]),
+  colorSpace: z.enum(['sRGB', 'linear', 'nonColor', 'acescg']),
+  alphaMode: z.enum(['straight', 'premultiplied', 'none']),
+  interpolation: z.enum(['linear', 'closest', 'cubic', 'smart']),
+  extension: z.enum(['repeat', 'clip', 'extend', 'mirror']),
+  fakeUser: z.boolean(),
+  filepath: z.string().max(500).optional(),
+  // 512x512 RGBA base64 ceiling.
+  pixelsBase64: z.string().max(1_500_000).optional(),
 });
 
 export const materialSlotInput = z.object({

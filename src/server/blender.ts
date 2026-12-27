@@ -45,7 +45,8 @@ import { curveInput, curveOperatorInput } from './blender-curve-input';
 import { latticeProcedures } from './blender-lattice';
 import { latticeInput } from './blender-lattice-input';
 import { materialProcedures } from './blender-materials';
-import { materialInput, materialSlotInput } from './blender-materials-input';
+import { imageProcedures } from './blender-images';
+import { imageInput, materialInput, materialSlotInput } from './blender-materials-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
 import { metaballElementTypeInput, metaballInput } from './blender-metaball-input';
@@ -261,6 +262,7 @@ const documentInput = z
       .max(200)
       .optional(),
     materials: z.array(materialInput).max(10000).optional(),
+    images: z.array(imageInput).max(64).optional(),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
     message: 'Scene document exceeds 16 MB',
@@ -932,6 +934,7 @@ export const blenderRouter = t.router({
   ...uvProcedures,
   ...materialProcedures,
   ...shaderNodeProcedures,
+  ...imageProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {
