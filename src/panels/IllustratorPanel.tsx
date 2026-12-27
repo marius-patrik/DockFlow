@@ -1169,7 +1169,7 @@ export function IllustratorPanel() {
             onPointerUp={onPointerUp}
             onWheel={(event) => {
               const factor = event.deltaY < 0 ? 1.1 : 0.9;
-              setView((v) => ({ ...v, scale: Math.min(16, Math.max(0.05, v.scale * factor)) }));
+              setView((v) => ({ ...v, scale: Math.min(64, Math.max(0.05, v.scale * factor)) }));
             }}
           />
           {/* Placed-image pixels + perspective grid + guides overlay:
