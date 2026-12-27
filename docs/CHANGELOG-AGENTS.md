@@ -3514,3 +3514,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   string fields (power W, max-mass filter, face index, canvas
   calibration) annotated as awaiting an optional-value variant.
   Adoption pins extended; client-only.
+- 2026-12-27 code quality: `src/server/pdf.ts` (372 → 20) split one
+  function per file into `src/server/pdf/` (constants, magic check,
+  workspace read, remote fetch, input schemas, annotation serialiser
+  renamed `annotationToClient`, annotation + file procedures,
+  range response, streaming handler); migration barrel keeps the
+  public API and procedure names/order identical (6); unit tests 6/6.
