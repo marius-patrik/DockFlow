@@ -1,6 +1,7 @@
 'use client';
 
-import React, { isValidElement, useEffect, useMemo, useRef, useState } from 'react';
+import type React from 'react';
+import { isValidElement, useEffect, useMemo, useRef, useState } from 'react';
 
 export type GridMotionItem = React.ReactNode | { src: string; alt?: string };
 

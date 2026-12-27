@@ -1,6 +1,6 @@
 'use client';
 
-import { CSSProperties, HTMLAttributes, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, type HTMLAttributes, useEffect, useMemo, useRef, useState } from 'react';
 
 type TileState = {
   current: string;
