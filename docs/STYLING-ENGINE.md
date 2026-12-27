@@ -583,6 +583,18 @@ parameter values. Every row must be a Dockflow parameter:
 - [ ] Rail icon container shape (§F) for dock buttons
 - [ ] Auto-hide reveal delay + hide delay settings
 - [ ] Magnification falloff radius var
+- [ ] Taskbar thumbnail previews / jump lists on hover
+- [ ] Taskbar labels mode never/always/when-full (toggle exists)
+- [x] Activity bar badge position vars (`--activitybar-badge-offset-x/-y`);
+  dock badge vars separate (`--dock-badge-*`, chaining to shared badge)
+- [x] Rail overflow behaviour setting (`general.railOverflow`
+  scroll/shrink on activity bar, taskbar and dock; overflow menu remains)
+- [x] Rail icon container shape (§F) for dock buttons
+  (`--icon-container-radius`/`--icon-shadow` on dock buttons)
+- [x] Auto-hide reveal delay + hide delay settings
+  (`general.pinnedDockAutoHideRevealDelay`/`-HideDelay`, focus immediate)
+- [x] Magnification falloff radius setting
+  (`general.pinnedDockMagnificationFalloff`, icon-width multiples)
 
 ## O. Tab strip
 

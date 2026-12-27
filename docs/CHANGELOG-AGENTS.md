@@ -4102,3 +4102,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   padding/header, assistant bubble) consumed via data-chat-* hooks;
   defaults reproduce stock. STYLING-ENGINE 166 done / 70 open.
 - 2026-12-27 styling §C/§M/§V: spacing scale (`--space-xs…2xl` derived from `--shell-spacing`), list/tree row + indent/guide vars, form gap vars, panel interior padding/section-gap vars (20 vars, Spacing group), consumed centrally by data-slot in index.css + `data-panel-state`; defaults reproduce stock. 5 boxes flipped.
+- Styling §N dock/rail: magnification falloff + auto-hide reveal/hide delay + rail overflow (scroll/shrink) settings (theme-managed, shell-layout inspector keys); separate `--dock-badge-*` vars and `--activitybar-badge-offset-*` position vars, defaults chaining to the shared badge so stock is unchanged. Pure logic in `src/lib/dock-rail/`.

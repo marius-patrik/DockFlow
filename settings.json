@@ -719,11 +719,58 @@
           "step": 0.05
         },
         {
+          "key": "general.pinnedDockMagnificationFalloff",
+          "label": "Dock magnification falloff",
+          "description": "How far magnification spreads from the pointer, as a multiple of the dock icon size. Larger values lift more neighbours.",
+          "type": "number",
+          "default": 2.2,
+          "min": 0.5,
+          "max": 6,
+          "step": 0.1
+        },
+        {
           "key": "general.pinnedDockAutoHide",
           "label": "Dock auto-hide",
           "description": "Slide the floating dock off its edge until the pointer reaches that edge or it gains keyboard focus (macOS / Windows auto-hide).",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "general.pinnedDockAutoHideRevealDelay",
+          "label": "Dock auto-hide reveal delay",
+          "description": "Milliseconds the pointer must rest on the dock edge before an auto-hidden dock slides in. 0 reveals immediately; keyboard focus always reveals immediately.",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 2000,
+          "step": 50
+        },
+        {
+          "key": "general.pinnedDockAutoHideHideDelay",
+          "label": "Dock auto-hide hide delay",
+          "description": "Milliseconds after the pointer leaves before an auto-hidden dock slides away. 0 hides immediately.",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 2000,
+          "step": 50
+        },
+        {
+          "key": "general.railOverflow",
+          "label": "Rail overflow",
+          "description": "What pinned rails (activity bar, taskbar, floating dock) do when pinned apps exceed the available length: scroll keeps icon size and scrolls, shrink compresses buttons to fit.",
+          "type": "select",
+          "default": "scroll",
+          "options": [
+            {
+              "label": "Scroll",
+              "value": "scroll"
+            },
+            {
+              "label": "Shrink to fit",
+              "value": "shrink"
+            }
+          ]
         },
         {
           "key": "general.pinnedDockShowLabels",
