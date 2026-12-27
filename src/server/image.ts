@@ -85,6 +85,8 @@ import {
 } from '../lib/image-collaboration';
 import { detailSummary, PROOF_PRESETS, searchDetailCases } from '../lib/image-detail';
 import { interactiveSummary, searchInteractiveCases } from '../lib/image-interactive';
+import { metadataSummary, searchMetadataCases } from '../lib/image-metadata';
+import { colourSummary, searchColourCases } from '../lib/image-colour';
 import { edgeSummary, searchEdgeCases } from '../lib/image-edge-states';
 import {
   applyMenuCustomisation,
@@ -304,6 +306,20 @@ import {
   mixerStroke,
   verifyInteractive,
 } from './image-interactive';
+import {
+  exportWithMetadata,
+  metadataProbe,
+  metadataReport,
+  parseMetadataFile,
+  verifyMetadata,
+} from './image-metadata';
+import {
+  colourProbe,
+  colourReport,
+  exportWithProfile,
+  parseProfileFile,
+  verifyColour,
+} from './image-colour';
 import {
   conflictPlanForDocs,
   edgeProbe,
@@ -6577,6 +6593,72 @@ export const imageRouter = t.router({
         load: input.load ?? 0.8,
       }),
     ),
+  // --- Slice 28: metadata & File Info verification (§43) ---
+  metadataCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchMetadataCases(input?.query ?? ''),
+      summary: metadataSummary(),
+    })),
+  verifyMetadata: protectedProcedure.query(() => verifyMetadata()),
+  metadataProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(async ({ input }) => {
+      try {
+        return await metadataProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  metadataReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => metadataReport(await load(ctx.session.user.id, input.id))),
+  exportWithMetadata: protectedProcedure
+    .input(
+      idInput.extend({
+        format: z.enum(['jpeg', 'png']),
+        policy: z.enum(['none', 'copyright', 'contact', 'all']),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      exportWithMetadata(await load(ctx.session.user.id, input.id), input.format, input.policy),
+    ),
+  parseMetadata: protectedProcedure
+    .input(z.object({ base64: z.string().max(32 * 1024 * 1024) }))
+    .query(({ input }) => parseMetadataFile(input.base64)),
+  // --- Slice 29: colour management & ICC verification (§44) ---
+  colourCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchColourCases(input?.query ?? ''),
+      summary: colourSummary(),
+    })),
+  verifyColour: protectedProcedure.query(() => verifyColour()),
+  colourProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return colourProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  colourReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => colourReport(await load(ctx.session.user.id, input.id))),
+  exportWithProfile: protectedProcedure
+    .input(
+      idInput.extend({
+        format: z.enum(['jpeg', 'png']),
+        space: z.enum(['srgb', 'adobe-rgb', 'prophoto', 'display-p3']),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      exportWithProfile(await load(ctx.session.user.id, input.id), input.format, input.space),
+    ),
+  parseProfile: protectedProcedure
+    .input(z.object({ base64: z.string().max(32 * 1024 * 1024) }))
+    .query(({ input }) => parseProfileFile(input.base64)),
   verifyMatrices: protectedProcedure
     .input(
       z

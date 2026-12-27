@@ -22,6 +22,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Image gains Colour management & ICC: binary ICC profiles for sRGB, Adobe RGB, ProPhoto and Display P3 embedded into JPEG/PNG exports, assign-vs-convert policy, proof presets and gamut checks — all processed server-side',
+    surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
       '3D Model Physics & Simulation: add active or passive rigid bodies, tune mass, shape, friction and bounce or pick a preset, drop in wind, vortex and other force fields, connect bodies with fixed, hinge, spring and motor constraints, scrub the frame to see the deterministic simulation, and bake it',
     surface: '3D Model sidebar → Physics & Simulation',
   },
@@ -88,6 +94,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video server pipeline, stated and inspectable: probe cache, direct/remux/transcode decision matrix, segment-cache quota, prioritised job queue, worker caps, conditional Range serving, signed expiring stream URLs and revisioned watch-position sync — with a live decision demo in the sidebar',
     surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Image gains Metadata & File Info: XMP, EXIF camera/GPS and IPTC records, JPEG/PNG export with embedded metadata under none/copyright/contact/all policies, metadata templates and a provenance manifest — all processed server-side',
+    surface: 'Image',
   },
   {
     date: '2026-12-27',

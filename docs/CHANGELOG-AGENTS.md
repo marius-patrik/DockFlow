@@ -5018,3 +5018,22 @@ Older entries: `docs/maintenance-log-archive.md`.
   (full smoke blocked by pre-existing CAD `componentMaterial`
   export breakage on base). Compound parity boxes stay
   unchecked (715 open), §13 annotated.
+- 2026-12-27: Image slice 28 metadata & File Info verification
+  (§43): 12-case catalogue, XMP/EXIF/IPTC codecs, JPEG APP1 + PNG
+  iTXt/tEXt embed/extract/strip, export metadata policies,
+  templates, edit log + hash-chained provenance manifest
+  (`src/lib/image-metadata/`, `src/server/image-metadata.ts`),
+  panel Metadata & File Info section, 6 new `image.*` auto-MCP
+  (357 image tools), probes 12/12, unit tests 12/12. Compound
+  boxes 0/628 by convention.
+
+- 2026-12-27: Image slice 29 colour management & ICC verification
+  (§44): 12-case catalogue, binary ICC v2 matrix profile
+  builder/parser (sRGB/Adobe RGB/ProPhoto/Display P3), JPEG APP2 +
+  PNG iCCP embed/extract/strip, assign vs convert through Bradford
+  D50 PCS, mismatch policy + exceptions, intents, proof presets,
+  colour-blindness simulation, gamut stats, Lab/ΔE
+  (`src/lib/image-colour/`, `src/server/image-colour.ts`), panel
+  Colour management & ICC section, 6 new `image.*` auto-MCP
+  (363 image tools), probes 12/12, unit tests 7/7. Compound
+  boxes 0/640 by convention. Stacked on slice 28.
