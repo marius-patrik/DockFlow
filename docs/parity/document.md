@@ -200,11 +200,11 @@
 
 ### Pages
 
-- [ ] Cover page gallery + insert
-- [ ] Cover page building-block properties (title/author/date fields)
-- [ ] Remove current cover page
-- [ ] Blank page insertion
-- [ ] Page break (Ctrl+Enter)
+- [x] Cover page gallery + insert — Insert → Cover page bar with six designs (classic/modern/minimal/report/proposal/academic, data in `src/lib/document/insert-pages.ts`), insert replaces an existing cover (Word behaviour); cover blocks are editable text tagged `coverField`/`coverTemplate`, Typst marker round-trip verified 2026-12-27
+- [x] Cover page building-block properties (title/author/date fields) — title/subtitle/author/company/date fields in the Insert bar, prefilled from the current cover, Update fields rewrites them in place keeping template/formatting; server `document.insert.coverPage` (auto-MCP) builds from the same engine 2026-12-27
+- [x] Remove current cover page — Insert bar Remove cover page drops the cover run incl. its page-break spacer, body untouched (unit-tested) 2026-12-27
+- [x] Blank page insertion — Insert → Blank page inserts break/empty/break at the cursor, serialises to two Typst `#pagebreak()` and parses back 2026-12-27
+- [x] Page break (Ctrl+Enter) — Ctrl+Enter and Insert → Page break split at the cursor and set `pageBreakBefore` on the new block, same representation as the Paragraph toggle + Typst serializer 2026-12-27
 - [ ] Column / section breaks from Insert (see §6)
 
 ### Tables

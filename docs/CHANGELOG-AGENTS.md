@@ -2176,3 +2176,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   `document.dictation.parse` shares the command engine (both
   auto-MCP). Unit tests 9/9 + i18n parity; parity 74→78 checked /
   711 remain. Contract `docs/plans/document-dictate-editor.md`.
+- 2026-12-27: Document Insert > Pages (parity §3 Pages complete):
+  cover page gallery (six designs as data) + building-block
+  properties (title/subtitle/author/company/date, update in place),
+  remove cover page, blank page, page break Ctrl+Enter — pure engine
+  `src/lib/document/insert-pages.ts`, transient Insert bar (no
+  in-panel toolbar), cover identity rides `coverField`/`coverTemplate`
+  attrs + `// dockflow-cover:` Typst marker round-trip (spacers
+  `#v(…)`, accent rule coloured `#line`, blank page two
+  `#pagebreak()`), server `document.insert.coverTemplates/coverPage`
+  auto-MCP, EN/CS/SK strings. Unit tests 11/11 incl. Typst
+  round-trip; parity 78→83 checked / 706 remain. Contract
+  `docs/plans/document-insert-pages.md`.
