@@ -104,6 +104,7 @@ import {
   searchSymbols,
 } from '../lib/kicad/symbol-library';
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
+import { kicadFootprintRouter } from './kicad-footprint';
 import { kicadLibraryRouter } from './kicad-library';
 import { kicadPlacementRouter } from './kicad-placement';
 import { kicadSetupRouter } from './kicad-setup';
@@ -184,6 +185,7 @@ export const kicadRouter = t.router({
   placement: kicadPlacementRouter,
   view3d: kicadView3dRouter,
   symbol: kicadSymbolRouter,
+  footprint: kicadFootprintRouter,
   library: t.router({
     search: protectedProcedure
       .input(z.object({ query: z.string().max(200).default('') }))
