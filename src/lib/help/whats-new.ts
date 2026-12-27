@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Editor breadcrumb bar is themeable: height, font, colours, separator and hover follow the theme; VS Code profile matches its 22px bar',
+    surface: 'Code editor',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Shape, SmartArt and one-time-password number fields behave like numeric settings: clear safely, Esc undoes, values clamp and format on blur',
     surface: 'Document / Keychain',
   },

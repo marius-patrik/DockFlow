@@ -3194,3 +3194,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   Keychain OTP digits/period/counter render the shared
   NumericInput with normaliser-matching bounds; no raw
   type=number left in those files; adoption pins extended.
+- Styling §T breadcrumb vars (2026-12-27,
+  `docs/plans/styling-breadcrumb.md`): 14 `--breadcrumb-*` theme vars
+  (Editor group) parameterise `EditorBreadcrumbs` height/padding/gap/
+  font/colours/separator/hover/item; stock defaults reproduce the
+  slim bar, VS Code ships 22px/13px + breadcrumb colours + transparent
+  hover as data in both modes. STYLING-ENGINE 183 done / 53 open.
