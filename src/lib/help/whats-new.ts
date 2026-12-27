@@ -22,6 +22,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'CAD import: open STEP/IGES solids, DXF/SVG sketches and STL/OBJ/PLY/3MF mesh bodies as editable base features (unit detection, healing, import as body/component/new design), insert a linked component from another design, or drop in an ISO standard part (screws, bolts, nuts, washers, dowel pins) generated as editable features',
+    surface: 'CAD → Import',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Repository settings and admin in Repository now follow the app language (English, Czech, Slovak), including general settings, collaborators, rulesets, webhooks, Actions secrets, environments, deploy keys, Pages, moderation and the danger zone',
     surface: 'Repository → Settings',
   },
@@ -234,6 +240,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document Insert gains Symbols (font/subset/search/recently used, AutoCorrect assignment), Special characters, Emoji, and Equations — gallery, Alt+= linear editor with preview, and draw-a-symbol ink recognition',
     surface: 'Document → Insert',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD collaboration: share a design by email with view/comment/edit/admin roles or an expiring, password or public link; see who is in the design, pin comments with markup to faces, edges and components, check the design out for exclusive editing, and queue offline edits that sync with conflicts surfaced',
+    surface: 'CAD → Collaboration',
   },
   {
     date: '2026-12-27',

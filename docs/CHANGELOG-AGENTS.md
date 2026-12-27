@@ -4411,3 +4411,32 @@ Older entries: `docs/maintenance-log-archive.md`.
   importers untouched, procedure names/order identical (13).
   Behaviour identical (mechanical extraction, bodies verified
   verbatim apart from Biome reflow; new helper unit tests 4/4).
+
+- 2026-12-27: CAD parity slice 21 collaboration (§1 complete):
+  share by email (view/comment/edit/admin, pending accounts, enforced
+  in cad.get/cad.save), expiring/password/public share links (hashed
+  tokens/passwords, guest read-only summary), presence heartbeat with
+  author-coloured remote selection, comments pinned to
+  faces/edges/components with threaded replies, @mention
+  notifications and markup strokes, activity feed, exclusive
+  check-out lock, offline queue sync with stale-base conflict
+  surfacing; state in hidden `__collab__:<id>` rows (no schema
+  change), `cad.collaboration.*` auto-MCP (17 tools), panel
+  Collaboration section, EN/CS/SK. Unit 9/9 new, cad-smoke all ok.
+  12 parity boxes flipped (393 checked / 325 open).
+
+- 2026-12-27: CAD parity slice 22 import (§1, stacked on slice 21):
+  STEP/IGES via OCCT (IGES reader/writer + ShapeFix heal in kernel),
+  DXF/SVG to layer sketches, STL/OBJ/PLY/3MF mesh bodies (groups,
+  materials, colours, components/build transforms), unit detection
+  ($INSUNITS/SVG width/3MF unit) + override, heal (weld/reorient/
+  stitch tolerance), import as base feature/new body/new component/
+  new design as editable `kind:import` timeline feature (mesh binary
+  base64, STEP/IGES source bytes; document bound 4→16 MB), insert
+  linked component from another design, ISO standard-part catalogue
+  (4762/4017/4032/7089/2338, M3–M12) as editable features, honest
+  decoder-status catalogue (SAT/Parasolid/Fusion/native/DWG/Rhino/
+  SketchUp/TraceParts); `cad.import.*` auto-MCP (6 tools) +
+  exportIges/importIges, panel Import section, EN/CS/SK. Unit 14/14
+  new, cad-smoke all ok (IGES round-trip, mesh solid + join, screw).
+  15 parity boxes flipped (408 checked / 312 open).

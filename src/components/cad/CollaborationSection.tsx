@@ -1,0 +1,652 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link2, Lock, MessageSquare, Share2, Unlock, Users } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import type { CadDesign } from '@/lib/cad-types';
+import { useTRPC } from '@/lib/trpc';
+import { cn } from '@/lib/utils';
+
+interface OpenedDesign {
+  id: number;
+  name: string;
+  document: CadDesign;
+  updatedAt: string;
+}
+
+type Role = 'view' | 'comment' | 'edit' | 'admin';
+interface QueuedOp {
+  id: string;
+  kind: 'comment' | 'save';
+  baseUpdatedAt: string;
+  queuedAt: string;
+  body?: string;
+  document?: CadDesign;
+}
+
+/**
+ * Collaboration sidebar section (Fusion parity §1): share by email
+ * with roles, expiring/password/public links, presence with remote
+ * selection colours, comments pinned to components/faces/edges with
+ * replies, @mentions, markup sketch, activity feed, check-out lock,
+ * shared-with-me, and an offline queue that syncs with conflicts
+ * surfaced. Same server procedures agents get via MCP.
+ */
+export function CollaborationSection({
+  design,
+  designId,
+  designName,
+  selectedFeatureId,
+  onOpen,
+  onNotice,
+}: {
+  design: CadDesign;
+  designId: number | null;
+  designName: string;
+  selectedFeatureId: string | null;
+  onOpen: (row: OpenedDesign) => void;
+  onNotice: (message: string | null) => void;
+}) {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [email, setEmail] = useState('');
+  const [shareRole, setShareRole] = useState<Role>('view');
+  const [linkDays, setLinkDays] = useState('7');
+  const [linkPassword, setLinkPassword] = useState('');
+  const [linkPublic, setLinkPublic] = useState(false);
+  const [createdLink, setCreatedLink] = useState<string | null>(null);
+  const [commentBody, setCommentBody] = useState('');
+  const [targetKind, setTargetKind] = useState<'design' | 'component' | 'face' | 'edge'>('design');
+  const [replyBody, setReplyBody] = useState<Record<string, string>>({});
+  const [strokes, setStrokes] = useState<{ x: number; y: number }[][]>([]);
+  const drawing = useRef<{ x: number; y: number }[] | null>(null);
+  const [queue, setQueue] = useState<QueuedOp[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('cad-offline-queue') ?? '[]') as QueuedOp[];
+    } catch {
+      return [];
+    }
+  });
+
+  const enabled = designId !== null;
+  const state = useQuery({
+    ...trpc.cad.collaboration.state.queryOptions({ id: designId ?? -1 }),
+    enabled,
+  });
+  const shared = useQuery(trpc.cad.collaboration.sharedWithMe.queryOptions());
+  const notifications = useQuery(trpc.cad.collaboration.notifications.queryOptions());
+  const presenceMutation = useMutation(trpc.cad.collaboration.presence.mutationOptions());
+  const [presence, setPresence] = useState<
+    {
+      userId: string;
+      userName: string;
+      colour: string;
+      activeComponent: string | null;
+      selection: string[];
+    }[]
+  >([]);
+
+  const selectedFeature = design.features.find((f) => f.id === selectedFeatureId);
+  useEffect(() => {
+    if (!enabled || designId === null) return;
+    let cancelled = false;
+    const beat = () => {
+      presenceMutation
+        .mutateAsync({
+          id: designId,
+          activeComponent: selectedFeature?.name ?? null,
+          selection: selectedFeatureId ? [selectedFeatureId] : [],
+        })
+        .then((result) => {
+          if (!cancelled) setPresence(result.presence);
+        })
+        .catch(() => undefined);
+    };
+    beat();
+    const timer = setInterval(beat, 15_000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [enabled, designId, presenceMutation, selectedFeature?.name, selectedFeatureId]);
+
+  const invalidate = () => {
+    void queryClient.invalidateQueries({
+      queryKey: trpc.cad.collaboration.state.queryKey({ id: designId ?? -1 }),
+    });
+    void queryClient.invalidateQueries({
+      queryKey: trpc.cad.collaboration.sharedWithMe.queryKey(),
+    });
+  };
+  const run = async (action: () => Promise<unknown>) => {
+    try {
+      await action();
+      onNotice(null);
+      invalidate();
+    } catch (error) {
+      onNotice(error instanceof Error ? error.message : t('cadCollab.failed'));
+    }
+  };
+
+  const share = useMutation(trpc.cad.collaboration.share.mutationOptions());
+  const setShareRoleMutation = useMutation(trpc.cad.collaboration.setShareRole.mutationOptions());
+  const revokeShare = useMutation(trpc.cad.collaboration.revokeShare.mutationOptions());
+  const createLink = useMutation(trpc.cad.collaboration.createLink.mutationOptions());
+  const revokeLink = useMutation(trpc.cad.collaboration.revokeLink.mutationOptions());
+  const commentAdd = useMutation(trpc.cad.collaboration.commentAdd.mutationOptions());
+  const commentReply = useMutation(trpc.cad.collaboration.commentReply.mutationOptions());
+  const commentResolve = useMutation(trpc.cad.collaboration.commentResolve.mutationOptions());
+  const commentDelete = useMutation(trpc.cad.collaboration.commentDelete.mutationOptions());
+  const lockAcquire = useMutation(trpc.cad.collaboration.lockAcquire.mutationOptions());
+  const lockRelease = useMutation(trpc.cad.collaboration.lockRelease.mutationOptions());
+  const offlineSync = useMutation(trpc.cad.collaboration.offlineSync.mutationOptions());
+
+  const persistQueue = (next: QueuedOp[]) => {
+    setQueue(next);
+    localStorage.setItem('cad-offline-queue', JSON.stringify(next));
+  };
+
+  const data = state.data;
+  const targetLabel =
+    targetKind === 'design' ? designName : (selectedFeature?.name ?? t('cadCollab.noSelection'));
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <Users className="size-3.5" /> {t('cadCollab.title')}
+        {data && <span className="ml-auto">{t('cadCollab.yourRole', { role: data.role })}</span>}
+      </div>
+      <p className="text-xs text-muted-foreground">{t('cadCollab.hint')}</p>
+      {!enabled && <p className="text-xs text-muted-foreground">{t('cadCollab.saveFirst')}</p>}
+
+      {presence.length > 0 && (
+        <ul className="space-y-1" aria-label={t('cadCollab.presence')}>
+          {presence.map((entry) => (
+            <li key={entry.userId} className="flex items-center gap-1.5 text-xs">
+              <span
+                className="inline-block size-2.5 rounded-full"
+                style={{ background: entry.colour }}
+              />
+              <span className="font-medium">{entry.userName}</span>
+              {entry.activeComponent && (
+                <span className="text-muted-foreground">
+                  {t('cadCollab.inComponent', { component: entry.activeComponent })}
+                </span>
+              )}
+              {entry.selection.length > 0 && (
+                <span style={{ color: entry.colour }}>
+                  {t('cadCollab.selected', { items: entry.selection.join(', ') })}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {(notifications.data?.length ?? 0) > 0 && (
+        <div className="rounded-md border p-2 text-xs">
+          <div className="font-medium">{t('cadCollab.mentions')}</div>
+          {notifications.data?.slice(0, 5).map((n) => (
+            <div
+              key={`${n.designId}-${n.commentId}-${n.createdAt}`}
+              className="text-muted-foreground"
+            >
+              {n.authorName}: {n.body}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {enabled && data?.permissions.share && (
+        <div className="space-y-1.5">
+          <div className="flex gap-1.5">
+            <Input
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder={t('cadCollab.emailPlaceholder')}
+              aria-label={t('cadCollab.emailPlaceholder')}
+            />
+            <select
+              value={shareRole}
+              onChange={(e) => setShareRole(e.target.value as Role)}
+              aria-label={t('cadCollab.role')}
+              className="rounded-md border bg-transparent px-1 text-xs"
+            >
+              {(['view', 'comment', 'edit', 'admin'] as Role[]).map((r) => (
+                <option key={r} value={r}>
+                  {t(`cadCollab.roles.${r}`)}
+                </option>
+              ))}
+            </select>
+            <Button
+              size="sm"
+              disabled={!email.includes('@')}
+              onClick={() =>
+                void run(async () => {
+                  await share.mutateAsync({ id: designId, email, role: shareRole });
+                  setEmail('');
+                })
+              }
+            >
+              <Share2 className="size-3.5" /> {t('cadCollab.share')}
+            </Button>
+          </div>
+          {data.shares.map((s) => (
+            <div key={s.email} className="flex items-center gap-1.5 text-xs">
+              <span className="truncate">
+                {s.email}
+                {!s.userId && ` (${t('cadCollab.pending')})`}
+              </span>
+              <select
+                value={s.role}
+                aria-label={t('cadCollab.role')}
+                className="ml-auto rounded-md border bg-transparent px-1"
+                onChange={(e) =>
+                  void run(() =>
+                    setShareRoleMutation.mutateAsync({
+                      id: designId,
+                      email: s.email,
+                      role: e.target.value as Role,
+                    }),
+                  )
+                }
+              >
+                {(['view', 'comment', 'edit', 'admin'] as Role[]).map((r) => (
+                  <option key={r} value={r}>
+                    {t(`cadCollab.roles.${r}`)}
+                  </option>
+                ))}
+              </select>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  void run(() => revokeShare.mutateAsync({ id: designId, email: s.email }))
+                }
+              >
+                {t('cadCollab.revoke')}
+              </Button>
+            </div>
+          ))}
+          <div className="flex flex-wrap items-center gap-1.5 text-xs">
+            <span className="flex items-center gap-1">
+              {t('cadCollab.expiresDays')}
+              <Input
+                value={linkDays}
+                onChange={(e) => setLinkDays(e.target.value)}
+                className="h-7 w-14"
+                inputMode="numeric"
+                aria-label={t('cadCollab.expiresDays')}
+              />
+            </span>
+            <Input
+              value={linkPassword}
+              onChange={(e) => setLinkPassword(e.target.value)}
+              placeholder={t('cadCollab.linkPassword')}
+              className="h-7 w-28"
+              type="password"
+            />
+            <label className="flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={linkPublic}
+                onChange={(e) => setLinkPublic(e.target.checked)}
+              />
+              {t('cadCollab.publicLink')}
+            </label>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                void run(async () => {
+                  const days = Number.parseInt(linkDays, 10);
+                  const created = await createLink.mutateAsync({
+                    id: designId,
+                    role: 'view',
+                    isPublic: linkPublic,
+                    expiresInDays: Number.isFinite(days) && days > 0 ? days : undefined,
+                    password: linkPassword || undefined,
+                  });
+                  setCreatedLink(`${window.location.origin}${created.path}`);
+                })
+              }
+            >
+              <Link2 className="size-3.5" /> {t('cadCollab.createLink')}
+            </Button>
+          </div>
+          {createdLink && (
+            <div className="flex gap-1.5">
+              <Input value={createdLink} readOnly aria-label={t('cadCollab.createLink')} />
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void navigator.clipboard.writeText(createdLink)}
+              >
+                {t('cadCollab.copy')}
+              </Button>
+            </div>
+          )}
+          {data.links
+            .filter((l) => !l.revokedAt)
+            .map((l) => (
+              <div key={l.id} className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <span>
+                  {l.isPublic ? t('cadCollab.publicLink') : t(`cadCollab.roles.${l.role}`)}
+                  {l.expiresAt &&
+                    ` · ${t('cadCollab.expires', { date: new Date(l.expiresAt).toLocaleDateString() })}`}
+                  {l.hasPassword && ` · ${t('cadCollab.passwordSet')}`}
+                </span>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="ml-auto"
+                  onClick={() =>
+                    void run(() => revokeLink.mutateAsync({ id: designId, linkId: l.id }))
+                  }
+                >
+                  {t('cadCollab.revoke')}
+                </Button>
+              </div>
+            ))}
+          <p className="text-xs text-muted-foreground">{data.guestAccess}</p>
+        </div>
+      )}
+
+      {enabled && data && (
+        <div className="flex items-center gap-1.5 text-xs">
+          {data.lock ? (
+            <>
+              <Lock className="size-3.5" />
+              <span>
+                {t('cadCollab.checkedOutBy', {
+                  name: data.lock.userName,
+                  date: new Date(data.lock.expiresAt).toLocaleString(),
+                })}
+              </span>
+              <Button
+                size="sm"
+                variant="outline"
+                className="ml-auto"
+                onClick={() => void run(() => lockRelease.mutateAsync({ id: designId }))}
+              >
+                <Unlock className="size-3.5" /> {t('cadCollab.releaseLock')}
+              </Button>
+            </>
+          ) : (
+            data.permissions.lock && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => void run(() => lockAcquire.mutateAsync({ id: designId, hours: 8 }))}
+              >
+                <Lock className="size-3.5" /> {t('cadCollab.checkOut')}
+              </Button>
+            )
+          )}
+        </div>
+      )}
+
+      {enabled && data?.permissions.comment && (
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1.5 text-xs">
+            <MessageSquare className="size-3.5" />
+            <select
+              value={targetKind}
+              onChange={(e) => setTargetKind(e.target.value as typeof targetKind)}
+              aria-label={t('cadCollab.pinTo')}
+              className="rounded-md border bg-transparent px-1"
+            >
+              {(['design', 'component', 'face', 'edge'] as const).map((kind) => (
+                <option key={kind} value={kind}>
+                  {t(`cadCollab.targets.${kind}`)}
+                </option>
+              ))}
+            </select>
+            <span className="truncate text-muted-foreground">{targetLabel}</span>
+          </div>
+          <Input
+            value={commentBody}
+            onChange={(e) => setCommentBody(e.target.value)}
+            placeholder={t('cadCollab.commentPlaceholder')}
+            aria-label={t('cadCollab.commentPlaceholder')}
+          />
+          <svg
+            viewBox="0 0 100 40"
+            className="h-16 w-full touch-none rounded-md border bg-muted/30"
+            role="img"
+            aria-label={t('cadCollab.markup')}
+            onPointerDown={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              drawing.current = [
+                {
+                  x: (e.clientX - rect.left) / rect.width,
+                  y: (e.clientY - rect.top) / rect.height,
+                },
+              ];
+            }}
+            onPointerMove={(e) => {
+              if (!drawing.current) return;
+              const rect = e.currentTarget.getBoundingClientRect();
+              drawing.current.push({
+                x: (e.clientX - rect.left) / rect.width,
+                y: (e.clientY - rect.top) / rect.height,
+              });
+            }}
+            onPointerUp={() => {
+              if (drawing.current && drawing.current.length > 1) {
+                const stroke = drawing.current;
+                setStrokes((prev) => [...prev, stroke]);
+              }
+              drawing.current = null;
+            }}
+          >
+            {strokes.map((stroke, i) => (
+              <polyline
+                // biome-ignore lint/suspicious/noArrayIndexKey: strokes are append-only
+                key={i}
+                fill="none"
+                stroke="#e11d48"
+                strokeWidth="1.5"
+                points={stroke.map((p) => `${p.x * 100},${p.y * 40}`).join(' ')}
+              />
+            ))}
+          </svg>
+          <div className="flex gap-1.5">
+            <Button
+              size="sm"
+              disabled={!commentBody.trim()}
+              onClick={() =>
+                void run(async () => {
+                  await commentAdd.mutateAsync({
+                    id: designId,
+                    body: commentBody,
+                    target: {
+                      kind: targetKind,
+                      id: targetKind === 'design' ? '' : (selectedFeatureId ?? ''),
+                      label: targetLabel,
+                    },
+                    markup: strokes.map((points) => ({ colour: '#e11d48', points })),
+                  });
+                  setCommentBody('');
+                  setStrokes([]);
+                })
+              }
+            >
+              {t('cadCollab.addComment')}
+            </Button>
+            {strokes.length > 0 && (
+              <Button size="sm" variant="ghost" onClick={() => setStrokes([])}>
+                {t('cadCollab.clearMarkup')}
+              </Button>
+            )}
+            <Button
+              size="sm"
+              variant="outline"
+              className="ml-auto"
+              disabled={!commentBody.trim() || !data.designUpdatedAt}
+              onClick={() => {
+                persistQueue([
+                  ...queue,
+                  {
+                    id: crypto.randomUUID(),
+                    kind: 'comment',
+                    baseUpdatedAt: data.designUpdatedAt ?? '',
+                    queuedAt: new Date().toISOString(),
+                    body: commentBody,
+                  },
+                ]);
+                setCommentBody('');
+              }}
+            >
+              {t('cadCollab.queueOffline')}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {data?.comments.map((comment) => (
+        <div
+          key={comment.id}
+          className={cn('rounded-md border p-2 text-xs', comment.resolved && 'opacity-60')}
+        >
+          <div className="font-medium">
+            {comment.authorName}
+            <span className="ml-1 font-normal text-muted-foreground">
+              {t(`cadCollab.targets.${comment.target.kind}`)}
+              {comment.target.label && `: ${comment.target.label}`}
+              {comment.markup.length > 0 && ` · ${t('cadCollab.markup')}`}
+            </span>
+          </div>
+          <div>{comment.body}</div>
+          {comment.replies.map((reply) => (
+            <div key={reply.id} className="mt-1 pl-3 text-muted-foreground">
+              <span className="font-medium text-foreground">{reply.authorName}</span> {reply.body}
+            </div>
+          ))}
+          {enabled && data.permissions.comment && (
+            <div className="mt-1.5 flex gap-1.5">
+              <Input
+                value={replyBody[comment.id] ?? ''}
+                onChange={(e) => setReplyBody({ ...replyBody, [comment.id]: e.target.value })}
+                placeholder={t('cadCollab.replyPlaceholder')}
+                aria-label={t('cadCollab.replyPlaceholder')}
+                className="h-7"
+              />
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!(replyBody[comment.id] ?? '').trim()}
+                onClick={() =>
+                  void run(async () => {
+                    await commentReply.mutateAsync({
+                      id: designId,
+                      commentId: comment.id,
+                      body: replyBody[comment.id],
+                    });
+                    setReplyBody({ ...replyBody, [comment.id]: '' });
+                  })
+                }
+              >
+                {t('cadCollab.reply')}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  void run(() =>
+                    commentResolve.mutateAsync({
+                      id: designId,
+                      commentId: comment.id,
+                      resolved: !comment.resolved,
+                    }),
+                  )
+                }
+              >
+                {comment.resolved ? t('cadCollab.reopen') : t('cadCollab.resolve')}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  void run(() => commentDelete.mutateAsync({ id: designId, commentId: comment.id }))
+                }
+              >
+                {t('cadCollab.delete')}
+              </Button>
+            </div>
+          )}
+        </div>
+      ))}
+
+      {queue.length > 0 && enabled && (
+        <div className="flex items-center gap-1.5 text-xs">
+          <span>{t('cadCollab.queued', { count: queue.length })}</span>
+          <Button
+            size="sm"
+            variant="outline"
+            className="ml-auto"
+            onClick={() =>
+              void run(async () => {
+                const result = await offlineSync.mutateAsync({
+                  id: designId,
+                  ops: queue.map((op) => ({
+                    id: op.id,
+                    kind: op.kind,
+                    baseUpdatedAt: op.baseUpdatedAt,
+                    queuedAt: op.queuedAt,
+                    body: op.body,
+                    document: op.document,
+                  })),
+                });
+                persistQueue(queue.filter((op) => !result.applied.includes(op.id)));
+                if (result.conflicts.length > 0) {
+                  onNotice(t('cadCollab.syncConflicts', { count: result.conflicts.length }));
+                }
+              })
+            }
+          >
+            {t('cadCollab.syncNow')}
+          </Button>
+        </div>
+      )}
+
+      {(shared.data?.length ?? 0) > 0 && (
+        <div className="space-y-1">
+          <div className="text-xs font-medium text-muted-foreground">
+            {t('cadCollab.sharedWithMe')}
+          </div>
+          {shared.data?.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              className="block w-full truncate rounded-md px-2 py-1 text-left text-xs hover:bg-muted"
+              onClick={() =>
+                void run(async () => {
+                  const opened = await queryClient.fetchQuery(
+                    trpc.cad.get.queryOptions({ id: entry.id }),
+                  );
+                  onOpen(opened);
+                })
+              }
+            >
+              {entry.name} · {entry.ownerName} · {t(`cadCollab.roles.${entry.role}`)}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {(data?.activity.length ?? 0) > 0 && (
+        <div className="space-y-0.5">
+          <div className="text-xs font-medium text-muted-foreground">{t('cadCollab.activity')}</div>
+          {data?.activity.slice(0, 10).map((entry) => (
+            <div key={entry.id} className="text-xs text-muted-foreground">
+              {new Date(entry.createdAt).toLocaleString()} · {entry.summary}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
