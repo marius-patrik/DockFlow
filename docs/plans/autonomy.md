@@ -46,6 +46,7 @@ main stays green — that is what makes max parallel survivable.)
 | Visual regression, reviewed baselines only | `scripts/visual-regression.ts`, `tests/visual/` |
 | Import boundaries (client/server/db/lib zones, in verify) | `scripts/import-boundaries.ts`, `import-boundaries-baseline.json` |
 | Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `profiles/` |
+| Secret scan (tracked in verify; `--history` pre-push sweep, redacted findings) | `scripts/secret-scan.ts`, `secret-scan-baseline.json` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -271,7 +272,7 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    stabilise; run on a quiet tree (parallel merges legitimately move
    the shell).
 9. **Renovate + merge queue** activate on first GitHub push
-   (Patrik declined push 2026-12-27; config ready).
+   (public DockFlow push instructed 2026-12-27; config ready).
 10. **AGENTS.md split/prune** — DONE: maintenance log →
     `docs/CHANGELOG-AGENTS.md`, architecture notes →
     `docs/agents/architecture.md`; AGENTS.md 1,118 → ~456 lines
@@ -280,6 +281,17 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     lib/panels/scripts/tests/profiles, each ≤45 lines (unit-test
     capped), root rules stay binding, area files add local gotchas
     only — load just-in-time by area touched.
+11. **Secret scan** — DONE 2026-12-27: `scripts/secret-scan.ts`,
+    no dependency. Tracked-files mode runs in verify (provider token
+    formats, private-key material, high-entropy generic assignments,
+    URL credentials, tracked `.env`/credential filenames; placeholders
+    and env refs pass). Findings print rule/path/line + hash
+    fingerprint, never the value; false positives allowlisted in
+    `secret-scan-baseline.json` (shrink-only, stale warns — initial
+    entry: the e2e test-account password). `--history` sweeps every
+    blob reachable from any ref (deduped) + commit messages: the
+    mandatory pre-push check, run clean 2026-12-27 (11,867 blobs,
+    0 findings) ahead of the public DockFlow push.
 
 ## Hard rules (also in AGENTS.md)
 

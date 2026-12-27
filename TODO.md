@@ -37,7 +37,8 @@ Last reorganised: 2026-12-27 21:53 CET.
       zoom-level built merge-pending)
 - [ ] **B2** UX phase 49 (phase 48 built merge-pending)
 - [ ] **B3** Code-quality next split (github-wiki built merge-pending)
-- [ ] **B4** Autonomy next slice (`docs/plans/autonomy.md`)
+- [ ] **B4** Autonomy next slice (`docs/plans/autonomy.md`; secret-scan
+      gate built `agent/autonomy-secret-scan`, history sweep clean)
 - [ ] **B5** Integration verify 5 (`agent/integration-verify-5`)
 - [ ] **B6** Merge-backlog lander (land unmerged branches serially)
 - [ ] **B7** Strict exact-optional slice 8 (slice 7 built: 347 diagnostics,
@@ -91,8 +92,8 @@ Last reorganised: 2026-12-27 21:53 CET.
 - [ ] **E3** Code quality: god-file splits remaining — `github.ts`,
       `image-core.ts` (max-file-lines ratchet), `App.tsx` panel
       extraction; one-function-per-file everywhere
-- [ ] **E4** Autonomy: visual regression, Stryker/fast-check/type-aware lint
-      (Patrik dependency picks), CI activation on first GitHub push
+- [ ] **E4** Autonomy: Stryker/fast-check/type-aware lint (Patrik
+      dependency picks), CI activation on first GitHub push
 - [ ] **E5** Strict-plus: exact-optional mass → adopt flag; then
       `noUncheckedIndexedAccess` baseline 13,286
 
