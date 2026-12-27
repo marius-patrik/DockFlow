@@ -1882,8 +1882,32 @@ export const githubProcedures = {
             category: { id: string; name: string };
             createdAt: string;
             closed: boolean;
+            locked: boolean;
             upvoteCount: number;
+            viewerHasUpvoted: boolean;
+            viewerCanClose: boolean;
+            viewerCanDelete: boolean;
+            viewerCanLabel: boolean;
             url: string;
+            labels: { nodes: Array<{ id: string; name: string; color: string } | null> } | null;
+            reactionGroups: Array<{
+              content: string;
+              viewerHasReacted: boolean;
+              reactors: { totalCount: number };
+            }> | null;
+            poll: {
+              question: string;
+              totalVoteCount: number;
+              viewerHasVoted: boolean;
+              options: {
+                nodes: Array<{
+                  id: string;
+                  option: string;
+                  totalVoteCount: number;
+                  viewerHasVoted: boolean;
+                } | null>;
+              };
+            } | null;
             comments: { nodes: Array<CommentNode | null> };
           } | null;
         } | null;
@@ -1896,7 +1920,14 @@ export const githubProcedures = {
                 id number title body
                 author { login avatarUrl }
                 category { id name }
-                createdAt closed upvoteCount url
+                createdAt closed locked upvoteCount viewerHasUpvoted
+                viewerCanClose viewerCanDelete viewerCanLabel url
+                labels(first: 50) { nodes { id name color } }
+                reactionGroups { content viewerHasReacted reactors { totalCount } }
+                poll {
+                  question totalVoteCount viewerHasVoted
+                  options(first: 20) { nodes { id option totalVoteCount viewerHasVoted } }
+                }
                 comments(first: 100) {
                   nodes {
                     id body createdAt isAnswer upvoteCount
@@ -1928,8 +1959,27 @@ export const githubProcedures = {
         category: discussion.category,
         createdAt: discussion.createdAt,
         closed: discussion.closed,
+        locked: discussion.locked,
         upvotes: discussion.upvoteCount,
+        viewerHasUpvoted: discussion.viewerHasUpvoted,
+        viewerCanClose: discussion.viewerCanClose,
+        viewerCanDelete: discussion.viewerCanDelete,
+        viewerCanLabel: discussion.viewerCanLabel,
         url: discussion.url,
+        labels: compact(discussion.labels?.nodes ?? []),
+        reactions: (discussion.reactionGroups ?? []).map((group) => ({
+          content: group.content,
+          count: group.reactors.totalCount,
+          viewerHasReacted: group.viewerHasReacted,
+        })),
+        poll: discussion.poll
+          ? {
+              question: discussion.poll.question,
+              totalVoteCount: discussion.poll.totalVoteCount,
+              viewerHasVoted: discussion.poll.viewerHasVoted,
+              options: compact(discussion.poll.options.nodes),
+            }
+          : null,
         comments: compact(discussion.comments.nodes).map((comment) => ({
           id: comment.id,
           body: comment.body,

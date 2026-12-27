@@ -42,6 +42,7 @@ import { githubSocialProcedures } from './github-social';
 import { githubThreadDiscoveryProcedures } from './github-thread-discovery';
 import { githubThreadsProcedures } from './github-threads';
 import { githubWikiProcedures } from './github-wiki';
+import { githubDiscussionsProcedures } from './github-discussions';
 import { hostsRouter } from './hosts';
 import { illustratorRouter } from './illustrator';
 import { imageRouter } from './image';
@@ -174,6 +175,7 @@ export const appRouter = t.router({
     ...githubIssueRelationsProcedures,
     ...githubOrgSettingsProcedures,
     ...githubWikiProcedures,
+    ...githubDiscussionsProcedures,
     ...githubDiscoveryProcedures,
     ...githubCommitOpsProcedures,
     ...githubCodespacesProcedures,
