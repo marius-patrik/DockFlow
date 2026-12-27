@@ -1,5 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import type { HostInfo } from '../../lib/host-types';
+import { parseGlobList } from '../../lib/workspace-search/parse-glob-list';
+import type { WorkspaceSearchOptions } from '../../lib/workspace-search/search-options';
 import {
   decodeFileBuffer,
   detectFileEncoding,
@@ -166,15 +168,40 @@ export interface RemoteSearchResult {
   preview: string;
 }
 
-export async function remoteSearch(host: HostInfo, query: string): Promise<RemoteSearchResult[]> {
+export async function remoteSearch(
+  host: HostInfo,
+  query: string,
+  options: WorkspaceSearchOptions = {},
+): Promise<RemoteSearchResult[]> {
   const root = remotePathExpr(host, '');
   const q = shellQuote(query);
+  const cap = Math.min(Math.max(options.maxResults ?? 50, 1), 2000);
+  const globs = [
+    ...parseGlobList(options.include).map((glob) => `-g ${shellQuote(glob)}`),
+    ...parseGlobList(options.exclude).map((glob) => `-g ${shellQuote(`!${glob}`)}`),
+  ].join(' ');
+  const rgFlags = [
+    options.regex ? '' : '--fixed-strings',
+    options.caseSensitive ? '--case-sensitive' : '--ignore-case',
+    options.wholeWord ? '--word-regexp' : '',
+    options.useIgnoreFiles === false ? '--no-ignore' : '',
+    options.followSymlinks ? '--follow' : '--no-follow',
+  ]
+    .filter(Boolean)
+    .join(' ');
+  const grepFlags = [
+    options.regex ? '-E' : '-F',
+    options.caseSensitive ? '' : '-i',
+    options.wholeWord ? '-w' : '',
+  ]
+    .filter(Boolean)
+    .join('');
   const script =
     `cd ${root} || exit 1; if command -v rg >/dev/null 2>&1; then ` +
-    `rg --files --hidden -g '!node_modules' -g '!.git' -g '!dist' -g '!.env' -g '!.env.*' 2>/dev/null | head -2000; echo __CONTENT__; ` +
-    `rg --hidden --fixed-strings --smart-case --max-count 5 --max-filesize 1M -g '!node_modules' -g '!.git' -g '!dist' -g '!.env' -g '!.env.*' -n -e ${q} -- . 2>/dev/null | head -100; ` +
+    `rg --files --hidden -g '!node_modules' -g '!.git' -g '!dist' -g '!.env' -g '!.env.*' ${globs} 2>/dev/null | head -2000; echo __CONTENT__; ` +
+    `rg --hidden ${rgFlags} --max-count 20 --max-filesize 1M -g '!node_modules' -g '!.git' -g '!dist' -g '!.env' -g '!.env.*' ${globs} -n -e ${q} -- . 2>/dev/null | head -${cap}; ` +
     `else find . -type f -not -path '*/node_modules/*' -not -path '*/.git/*' -not -path '*/dist/*' -not -name '.env*' 2>/dev/null | sed 's|^\\./||' | head -2000; echo __CONTENT__; ` +
-    `grep -RInF --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist --exclude='.env*' -e ${q} . 2>/dev/null | head -100; fi; true`;
+    `grep -RIn${grepFlags} --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=dist --exclude='.env*' -e ${q} . 2>/dev/null | head -${cap}; fi; true`;
   const out = await remoteExec(host, script);
   const [filesPart, contentPart = ''] = out.split('__CONTENT__\n');
   const results: RemoteSearchResult[] = [];
@@ -186,7 +213,7 @@ export async function remoteSearch(host: HostInfo, query: string): Promise<Remot
       results.push({ path: clean, line: null, preview: clean });
   }
   for (const line of contentPart.split('\n')) {
-    if (results.length >= 50) break;
+    if (results.length >= cap) break;
     const match = /^\.?\/?(.+?):(\d+):(.*)$/.exec(line);
     if (!match || isEnvFile(match[1])) continue;
     results.push({

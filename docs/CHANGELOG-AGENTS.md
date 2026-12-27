@@ -2408,3 +2408,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   checked / 449 open), unit tests 8/8 new + cad-smoke all ok. Exact-
   curve OCCT HLR, DWG binary, storyboard explode and revision-history
   binding remain partial.
+- 2026-12-27 VS Code §10 Search view: `files.search` options
+  (case/word/regex/include/exclude/ignore/symlinks/maxResults) local +
+  SSH, `files.replaceInFiles` dry-run + guarded writes (auto-MCP),
+  SearchView toggles/replace/filters/grouped highlighted results/
+  dismiss/history; parity 134/518, workspace-search unit tests 8/8.

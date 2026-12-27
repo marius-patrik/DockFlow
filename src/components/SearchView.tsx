@@ -1,0 +1,319 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { cn } from 'cn';
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Search } from '@/components/AnimatedIcon';
+import { Tip } from '@/components/Tip';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { toast } from '@/components/ui/toast';
+import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
+import { useSession } from '@/lib/auth-client';
+import { useTRPC } from '@/lib/trpc';
+import type { WorkspaceSearchOptions } from '@/lib/workspace-search/search-options';
+
+const HISTORY_KEY = 'dockflow-search-history-v1';
+
+function loadHistory(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(HISTORY_KEY) ?? '[]');
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === 'string').slice(0, 20)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function Toggle({
+  label,
+  title,
+  active,
+  onClick,
+}: {
+  label: string;
+  title: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <Tip label={title}>
+      <button
+        type="button"
+        aria-pressed={active}
+        onClick={onClick}
+        className={cn(
+          'rounded px-1 font-mono text-[11px] leading-5 text-muted-foreground hover:bg-accent',
+          active && 'bg-accent text-accent-foreground outline outline-1 outline-ring',
+        )}
+      >
+        {label}
+      </button>
+    </Tip>
+  );
+}
+
+/**
+ * Workspace Search view (VS Code §10): case/whole-word/regex toggles,
+ * files to include/exclude, ignore-files + follow-symlinks switches,
+ * replace with dry-run preview counts, grouped highlighted results with
+ * dismiss, and search history. All processing is server-side
+ * (files.search / files.replaceInFiles, auto-MCP).
+ */
+export function SearchView() {
+  const { t } = useTranslation();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const { data: session } = useSession();
+  const [input, setInput] = useState('');
+  const [query, setQuery] = useState('');
+  const [replacement, setReplacement] = useState('');
+  const [showReplace, setShowReplace] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const [caseSensitive, setCaseSensitive] = useState(false);
+  const [wholeWord, setWholeWord] = useState(false);
+  const [regex, setRegex] = useState(false);
+  const [include, setInclude] = useState('');
+  const [exclude, setExclude] = useState('');
+  const [useIgnoreFiles, setUseIgnoreFiles] = useState(true);
+  const [followSymlinks, setFollowSymlinks] = useState(false);
+  const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
+  const [history, setHistory] = useState<string[]>(loadHistory);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery(input.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [input]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset dismissals per query
+  useEffect(() => setDismissed(new Set()), [query]);
+
+  const options: WorkspaceSearchOptions = useMemo(
+    () => ({
+      caseSensitive,
+      wholeWord,
+      regex,
+      include: include.trim() || undefined,
+      exclude: exclude.trim() || undefined,
+      useIgnoreFiles,
+      followSymlinks,
+      maxResults: 500,
+    }),
+    [caseSensitive, wholeWord, regex, include, exclude, useIgnoreFiles, followSymlinks],
+  );
+
+  const search = useQuery({
+    ...trpc.files.search.queryOptions({ query, options }),
+    enabled: Boolean(session) && query.length >= 2,
+  });
+  const results = search.data?.results ?? [];
+  const matchCount = results.filter(
+    (result) =>
+      result.line !== null &&
+      !dismissed.has(result.path) &&
+      !dismissed.has(`${result.path}:${result.line}`),
+  ).length;
+  const fileCount = new Set(results.map((result) => result.path)).size;
+
+  const replace = useMutation(
+    trpc.files.replaceInFiles.mutationOptions({
+      onSuccess: (result) => {
+        if (result.dryRun) {
+          toast.add({
+            title: t('search.replacePreview', {
+              defaultValue: '{{count}} replacements in {{files}} files',
+              count: result.total,
+              files: result.files.length,
+            }),
+          });
+        } else {
+          toast.add({
+            title: t('search.replaced', {
+              defaultValue: 'Replaced {{count}} occurrences in {{files}} files',
+              count: result.total,
+              files: result.files.length,
+            }),
+          });
+          void queryClient.invalidateQueries();
+        }
+      },
+      onError: (error) =>
+        toast.add({
+          title: t('search.replaceFailed', { defaultValue: 'Replace failed' }),
+          description: error.message,
+        }),
+    }),
+  );
+
+  const runReplace = (dryRun: boolean) => {
+    const paths = [
+      ...new Set(
+        results
+          .filter((result) => result.line !== null && !dismissed.has(result.path))
+          .map((result) => result.path),
+      ),
+    ];
+    replace.mutate({ query, replacement, options, paths, dryRun });
+  };
+
+  const remember = (value: string) => {
+    if (value.length < 2) return;
+    const next = [value, ...history.filter((item) => item !== value)].slice(0, 20);
+    setHistory(next);
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+  };
+
+  if (!session) {
+    return <p className="px-2 py-1 text-xs text-muted-foreground">Sign in to search.</p>;
+  }
+  return (
+    <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
+      <div className="min-w-0 shrink-0 space-y-1 p-1.5 pb-1">
+        <div className="relative min-w-0">
+          <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') remember(input.trim());
+            }}
+            placeholder={t('searchInWorkspace', { defaultValue: 'Search in workspace…' })}
+            className="h-8 pr-20 pl-7 text-[13px]"
+            list="dockflow-search-history"
+          />
+          <datalist id="dockflow-search-history">
+            {history.map((item) => (
+              <option key={item} value={item} />
+            ))}
+          </datalist>
+          <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-0.5">
+            <Toggle
+              label="Aa"
+              title={t('search.matchCase', { defaultValue: 'Match case' })}
+              active={caseSensitive}
+              onClick={() => setCaseSensitive(!caseSensitive)}
+            />
+            <Toggle
+              label="ab|"
+              title={t('search.wholeWord', { defaultValue: 'Match whole word' })}
+              active={wholeWord}
+              onClick={() => setWholeWord(!wholeWord)}
+            />
+            <Toggle
+              label=".*"
+              title={t('search.regex', { defaultValue: 'Use regular expression' })}
+              active={regex}
+              onClick={() => setRegex(!regex)}
+            />
+          </div>
+        </div>
+        <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+          <button
+            type="button"
+            className="rounded px-1 py-0.5 hover:bg-accent"
+            onClick={() => setShowReplace(!showReplace)}
+          >
+            {t('search.replaceToggle', { defaultValue: 'Replace' })}
+          </button>
+          <button
+            type="button"
+            className="rounded px-1 py-0.5 hover:bg-accent"
+            onClick={() => setShowFilters(!showFilters)}
+          >
+            {t('search.filtersToggle', { defaultValue: 'Files to include/exclude' })}
+          </button>
+          {query.length >= 2 && !search.isPending ? (
+            <span className="ml-auto">
+              {t('search.summary', {
+                defaultValue: '{{count}} results in {{files}} files',
+                count: matchCount,
+                files: fileCount,
+              })}
+              {search.data?.truncated ? ' (truncated)' : ''}
+            </span>
+          ) : null}
+        </div>
+        {showReplace ? (
+          <div className="flex min-w-0 items-center gap-1">
+            <Input
+              value={replacement}
+              onChange={(event) => setReplacement(event.target.value)}
+              placeholder={t('search.replacePlaceholder', { defaultValue: 'Replace…' })}
+              className="h-8 min-w-0 flex-1 text-[13px]"
+            />
+            <button
+              type="button"
+              disabled={query.length < 2 || replace.isPending}
+              onClick={() => runReplace(true)}
+              className="shrink-0 rounded-md px-2 py-1 text-xs hover:bg-accent disabled:opacity-50"
+            >
+              {t('search.preview', { defaultValue: 'Preview' })}
+            </button>
+            <button
+              type="button"
+              disabled={query.length < 2 || replace.isPending}
+              onClick={() => runReplace(false)}
+              className="shrink-0 rounded-md bg-primary px-2 py-1 text-xs text-primary-foreground disabled:opacity-50"
+            >
+              {t('search.replaceAll', { defaultValue: 'Replace all' })}
+            </button>
+          </div>
+        ) : null}
+        {showFilters ? (
+          <div className="space-y-1">
+            <Input
+              value={include}
+              onChange={(event) => setInclude(event.target.value)}
+              placeholder={t('search.include', {
+                defaultValue: 'Files to include (e.g. src/**, *.md)',
+              })}
+              className="h-7 text-xs"
+            />
+            <Input
+              value={exclude}
+              onChange={(event) => setExclude(event.target.value)}
+              placeholder={t('search.exclude', {
+                defaultValue: 'Files to exclude (e.g. **/dist/**)',
+              })}
+              className="h-7 text-xs"
+            />
+            <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={useIgnoreFiles}
+                onChange={(event) => setUseIgnoreFiles(event.target.checked)}
+              />
+              {t('search.useIgnore', { defaultValue: 'Use .gitignore / exclude settings' })}
+            </label>
+            <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <input
+                type="checkbox"
+                checked={followSymlinks}
+                onChange={(event) => setFollowSymlinks(event.target.checked)}
+              />
+              {t('search.followSymlinks', { defaultValue: 'Follow symlinks' })}
+            </label>
+          </div>
+        ) : null}
+      </div>
+      <ScrollArea className="min-h-0 min-w-0 flex-1">
+        <div className="min-w-0 p-1">
+          {query.length >= 2 ? (
+            <WorkspaceSearchResults
+              query={query}
+              density="compact"
+              options={options}
+              grouped
+              data={search.data}
+              dismissed={dismissed}
+              onDismiss={(key) => setDismissed(new Set([...dismissed, key]))}
+            />
+          ) : (
+            <p className="px-1.5 py-1 text-xs text-muted-foreground">
+              Type at least 2 characters to search file names and contents.
+            </p>
+          )}
+        </div>
+      </ScrollArea>
+    </div>
+  );
+}

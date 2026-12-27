@@ -354,3 +354,18 @@ Nothing installed by this plan; picks needed before slices 3/11.
   editor when-clauses/copy-id + keybindings.json schema, long-tail
   settings keys, editor/debug/extensions command handlers. Remaining
   slices: 3 (Codicon/Seti dependency pick), 10, 11.
+- 2026-12-27: slice 10 started (§10 Search view) — general workspace
+  search options on `files.search` (case/whole-word/regex,
+  include/exclude globs, use-ignore, follow-symlinks, maxResults,
+  truncated flag; local ripgrep + SSH rg/grep fallback) and
+  `files.replaceInFiles` (dry-run preview counts, path-restricted,
+  same guards as files.write, regex $1 captures, auto-MCP). SearchView
+  extracted from SidebarSection: Aa/ab|/.* toggles, replace +
+  preview/replace-all, include/exclude inputs, grouped highlighted
+  results with dismiss match/file, count summary, persisted history.
+  Pure engine `src/lib/workspace-search/` unit-tested 8/8. Parity
+  132 -> 134 checked / 518 open (§10 partials annotated: open-editors
+  only, collapse/expand all, per-match replace diff/single,
+  clear/refresh, search editors remain). Remaining slices: 3
+  (Codicon/Seti dependency pick), 9 remainder, 10 remainder
+  (debug/testing/extensions), 11.

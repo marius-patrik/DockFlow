@@ -10,6 +10,12 @@ import { FileTypeIcon } from '@/lib/file-icons';
 import { requestLineReveal } from '@/lib/outline';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { groupSearchResults } from '@/lib/workspace-search/group-search-results';
+import { highlightSegments } from '@/lib/workspace-search/highlight-segments';
+import type {
+  SearchMatchResult,
+  WorkspaceSearchOptions,
+} from '@/lib/workspace-search/search-options';
 import { useActiveFilePath, useAppStore } from '@/store/app-store';
 
 export type DensityVariant = 'compact' | 'comfortable';
@@ -23,9 +29,21 @@ export type DensityVariant = 'compact' | 'comfortable';
 export function WorkspaceSearchResults({
   query,
   density = 'comfortable',
+  options,
+  grouped = false,
+  data,
+  dismissed,
+  onDismiss,
 }: {
   query: string;
   density?: DensityVariant;
+  options?: WorkspaceSearchOptions;
+  grouped?: boolean;
+  /** Pre-fetched results (Search view owns the query for counts/replace). */
+  data?: { results: SearchMatchResult[]; truncated?: boolean };
+  /** Dismissed match keys (`path:line`) or file paths. */
+  dismissed?: ReadonlySet<string>;
+  onDismiss?: (key: string) => void;
 }) {
   const trpc = useTRPC();
   const { data: session } = useSession();
@@ -39,9 +57,14 @@ export function WorkspaceSearchResults({
       : 200;
 
   const search = useQuery({
-    ...trpc.files.search.queryOptions({ query }),
-    enabled: Boolean(session) && query.length >= 2,
+    ...trpc.files.search.queryOptions({ query, options }),
+    enabled: !data && Boolean(session) && query.length >= 2,
   });
+  const results = (data ?? search.data)?.results ?? [];
+  const visible = results.filter(
+    (result) =>
+      !dismissed?.has(result.path) && !dismissed?.has(`${result.path}:${result.line ?? ''}`),
+  );
 
   useContextActions(['search-result'], (target) => {
     const path = target.payload.path;
@@ -65,7 +88,7 @@ export function WorkspaceSearchResults({
     ];
   });
   if (query.length < 2) return null;
-  if (search.isPending) {
+  if (!data && search.isPending) {
     return (
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2 p-2">
         <Skeleton className="h-4 w-3/4" />
@@ -74,8 +97,8 @@ export function WorkspaceSearchResults({
       </div>
     );
   }
-  if (search.isError) return <PanelError title="Search failed" error={search.error} />;
-  if (search.data.results.length === 0) {
+  if (!data && search.isError) return <PanelError title="Search failed" error={search.error} />;
+  if (visible.length === 0) {
     return <p className="p-2 text-sm text-muted-foreground">No matches for “{query}”.</p>;
   }
 
@@ -84,29 +107,49 @@ export function WorkspaceSearchResults({
     if (line) requestLineReveal(path, line);
   };
 
-  return (
-    <>
-      {search.data.results.slice(0, maxResults).map((result) => {
-        const name = result.path.split('/').pop() ?? result.path;
-        const dir = result.path.slice(0, result.path.length - name.length).replace(/\/$/, '');
-        const active = selectedFile === result.path;
-        return (
-          <button
-            key={`${result.path}-${result.line ?? 'file'}-${result.preview}`}
-            type="button"
-            {...ctxAttrs('search-result', {
-              path: result.path,
-              line: result.line ? String(result.line) : undefined,
-              label: name,
-            })}
-            data-highlight-active={active || undefined}
-            onClick={() => open(result.path, result.line)}
-            className={cn(
-              'flex w-full min-w-0 flex-col items-start gap-0.5 rounded-md px-2 text-left hover:bg-accent',
-              compact ? 'py-1' : 'py-1.5',
-              active && 'bg-accent text-accent-foreground',
-            )}
-          >
+  const renderPreview = (result: SearchMatchResult) => {
+    let offset = 0;
+    return highlightSegments(result.preview, query, options ?? {}).map((segment) => {
+      const key = `${offset}-${segment.text}`;
+      offset += segment.text.length;
+      return segment.match ? (
+        <mark
+          key={key}
+          className="rounded-[2px] bg-[var(--search-match-background,var(--accent))] text-inherit"
+        >
+          {segment.text}
+        </mark>
+      ) : (
+        <span key={key}>{segment.text}</span>
+      );
+    });
+  };
+
+  const renderMatch = (result: SearchMatchResult) => {
+    const name = result.path.split('/').pop() ?? result.path;
+    const dir = result.path.slice(0, result.path.length - name.length).replace(/\/$/, '');
+    const active = selectedFile === result.path;
+    return (
+      <div
+        key={`${result.path}-${result.line ?? 'file'}-${result.preview}`}
+        className="group relative"
+      >
+        <button
+          type="button"
+          {...ctxAttrs('search-result', {
+            path: result.path,
+            line: result.line ? String(result.line) : undefined,
+            label: name,
+          })}
+          data-highlight-active={active || undefined}
+          onClick={() => open(result.path, result.line)}
+          className={cn(
+            'flex w-full min-w-0 flex-col items-start gap-0.5 rounded-md px-2 text-left hover:bg-accent',
+            compact ? 'py-1' : 'py-1.5',
+            active && 'bg-accent text-accent-foreground',
+          )}
+        >
+          {!grouped ? (
             <span
               className={cn(
                 'flex w-full min-w-0 items-center gap-1.5',
@@ -124,12 +167,71 @@ export function WorkspaceSearchResults({
                 </span>
               ) : null}
             </span>
-            {result.preview && result.preview !== result.path ? (
-              <span className="w-full truncate pl-6 font-mono text-xs text-muted-foreground">
-                {result.preview}
-              </span>
-            ) : null}
+          ) : null}
+          {result.preview && result.preview !== result.path ? (
+            <span
+              className={cn(
+                'w-full truncate font-mono text-xs text-muted-foreground',
+                !grouped && 'pl-6',
+              )}
+            >
+              {result.line ? <span className="mr-1.5 opacity-70">{result.line}</span> : null}
+              {renderPreview(result)}
+            </span>
+          ) : null}
+        </button>
+        {onDismiss ? (
+          <button
+            type="button"
+            aria-label="Dismiss match"
+            onClick={() => onDismiss(`${result.path}:${result.line ?? ''}`)}
+            className="absolute top-0.5 right-0.5 hidden rounded px-1 text-xs text-muted-foreground hover:bg-accent group-hover:block"
+          >
+            ×
           </button>
+        ) : null}
+      </div>
+    );
+  };
+
+  if (!grouped) {
+    return <>{visible.slice(0, maxResults).map(renderMatch)}</>;
+  }
+  return (
+    <>
+      {groupSearchResults(visible.slice(0, maxResults)).map((group) => {
+        const name = group.path.split('/').pop() ?? group.path;
+        const dir = group.path.slice(0, group.path.length - name.length).replace(/\/$/, '');
+        return (
+          <div key={group.path} className="min-w-0">
+            <div className="group flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 py-1">
+              <button
+                type="button"
+                onClick={() => open(group.path, group.matches[0]?.line ?? null)}
+                className="flex min-w-0 flex-1 items-center gap-1.5 text-left text-[13px]"
+              >
+                <FileTypeIcon name={name} />
+                <span className="min-w-0 truncate font-medium">{name}</span>
+                {dir ? (
+                  <span className="min-w-0 truncate text-xs text-muted-foreground">{dir}</span>
+                ) : null}
+                <span className="ml-auto shrink-0 rounded-full bg-muted px-1.5 text-[10px] text-muted-foreground">
+                  {group.matches.length}
+                </span>
+              </button>
+              {onDismiss ? (
+                <button
+                  type="button"
+                  aria-label="Dismiss file"
+                  onClick={() => onDismiss(group.path)}
+                  className="hidden rounded px-1 text-xs text-muted-foreground hover:bg-accent group-hover:block"
+                >
+                  ×
+                </button>
+              ) : null}
+            </div>
+            <div className="pl-6">{group.matches.map(renderMatch)}</div>
+          </div>
         );
       })}
     </>
