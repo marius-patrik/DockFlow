@@ -52,7 +52,7 @@ in one section, in priority order.
 - [ ] **2f** Code-quality next split (github-wiki built merge-pending)
 - [ ] **2g** Autonomy next slice (`docs/plans/autonomy.md`;
       secret-scan gate merged, history sweep clean)
-- [ ] **2h** Integration verify 5 (`agent/integration-verify-5`)
+- [ ] **2h** Integration verify 6 (`agent/integration-verify-6`; slice 5 branch also unmerged)
 - [ ] **2i** Merge-backlog lander (land unmerged branches serially)
 - [ ] **2j** Strict exact-optional slice 8 (slice 7 built: 347 diagnostics,
       zero TS2375/TS2379, baseline 395 → 347)
