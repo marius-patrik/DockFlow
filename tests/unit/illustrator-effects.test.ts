@@ -248,7 +248,9 @@ describe('blend', () => {
   });
 
   test('blend intermediate resamples unlike shapes', () => {
-    const doc = docWith(rect('a', 0, 0), { ...rect('b', 300, 0), shape: 'ellipse' as const });
+    const ellipseNode = rect('b', 300, 0);
+    if (ellipseNode.kind === 'shape') ellipseNode.shape = 'ellipse';
+    const doc = docWith(rect('a', 0, 0), ellipseNode);
     const middle = blendIntermediate(doc, doc.nodes[0], doc.nodes[1], 0.5);
     expect(middle.kind).toBe('path');
     expect(nodeBounds(middle).x).toBeGreaterThan(100);

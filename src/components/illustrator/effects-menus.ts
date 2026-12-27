@@ -99,7 +99,9 @@ export function buildEnvelopeBlendRepeatMenuItems(ctx: EffectMenuContext): Toolb
             if (group)
               commit({
                 ...doc,
-                nodes: doc.nodes.flatMap((n) => (n.id === group.id ? group.children : [n])),
+                nodes: doc.nodes.flatMap((n) =>
+                  n.id === group.id && group.kind === 'group' ? group.children : [n],
+                ),
               });
           },
         },
