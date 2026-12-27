@@ -1,4 +1,9 @@
 import sharp from 'sharp';
+import {
+  applyGalleryFilterRaw,
+  GALLERY_FILTER_IDS,
+  type GalleryFilterId,
+} from './image-filter-gallery';
 import type { ImageLayer } from './image-core';
 
 /**
@@ -8,7 +13,7 @@ import type { ImageLayer } from './image-core';
  * the document model and the compositor can reuse it for smart filters.
  * Every operation is deterministic (seeded noise) and selection-aware.
  */
-export type FilterId =
+export type ClassicFilterId =
   | 'average'
   | 'blur'
   | 'blur-more'
@@ -56,6 +61,9 @@ export type FilterId =
   | 'maximum'
   | 'minimum'
   | 'offset';
+
+/** Every §35 filter: 47 classic + 68 gallery (slice 20). */
+export type FilterId = ClassicFilterId | GalleryFilterId;
 
 export interface FilterParams {
   radius?: number | undefined;
@@ -322,6 +330,8 @@ function clouds(src: Buffer, w: number, h: number, seed: number, difference: boo
 }
 
 function filterRaw(src: Buffer, w: number, h: number, filter: FilterId, p: FilterParams): Buffer {
+  if ((GALLERY_FILTER_IDS as string[]).includes(filter))
+    return applyGalleryFilterRaw(src, w, h, filter as GalleryFilterId, p);
   const radius = p.radius ?? 4;
   const amount = p.amount ?? 1;
   const seed = p.seed ?? 1;
