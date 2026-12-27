@@ -68,6 +68,7 @@ const resources = {
         recentlyPlayed: 'Recently played', recentlyAdded: 'Recently added',
         mostPlayed: 'Most played', noHistory: 'Nothing played yet.',
         exportLibrary: 'Export library', exportPlaylist: 'Export playlist',
+        seekBack: 'Back 10 seconds', seekForward: 'Forward 30 seconds', mute: 'Mute', volume: 'Volume', speed: 'Speed', sleepTimer: 'Sleep timer', sleepOff: 'Off', sleepEndOfTrack: 'End of track', buffering: 'Buffering', equaliser: 'Equaliser', playbackError: 'Playback failed — skipping',
       },
       video: { title: 'Video' },
       problems: {
@@ -667,6 +668,7 @@ const resources = {
         recentlyPlayed: 'Nedávno přehrané', recentlyAdded: 'Nedávno přidané',
         mostPlayed: 'Nejhranější', noHistory: 'Zatím nic nepřehráno.',
         exportLibrary: 'Exportovat knihovnu', exportPlaylist: 'Exportovat playlist',
+        seekBack: 'Zpět o 10 sekund', seekForward: 'Vpřed o 30 sekund', mute: 'Ztlumit', volume: 'Hlasitost', speed: 'Rychlost', sleepTimer: 'Časovač spánku', sleepOff: 'Vypnuto', sleepEndOfTrack: 'Konec skladby', buffering: 'Načítání', equaliser: 'Ekvalizér', playbackError: 'Přehrávání selhalo — přeskakuji',
       },
       video: { title: 'Video' },
       problems: {
@@ -1268,6 +1270,7 @@ const resources = {
         recentlyPlayed: 'Nedávno prehrané', recentlyAdded: 'Nedávno pridané',
         mostPlayed: 'Najhranejšie', noHistory: 'Zatiaľ nič neprehrané.',
         exportLibrary: 'Exportovať knižnicu', exportPlaylist: 'Exportovať playlist',
+        seekBack: 'Späť o 10 sekúnd', seekForward: 'Vpred o 30 sekúnd', mute: 'Stlmiť', volume: 'Hlasitosť', speed: 'Rýchlosť', sleepTimer: 'Časovač spánku', sleepOff: 'Vypnuté', sleepEndOfTrack: 'Koniec skladby', buffering: 'Načítavanie', equaliser: 'Ekvalizér', playbackError: 'Prehrávanie zlyhalo — preskakujem',
       },
       video: { title: 'Video' },
       problems: {
