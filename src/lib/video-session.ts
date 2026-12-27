@@ -75,7 +75,10 @@ export function normalizePlayer(raw: unknown, index = 0): SessionPlayer | null {
   const source = stripCredentials(str(r.source));
   if (!source) return null;
   const queue = Array.isArray(r.queue)
-    ? r.queue.map((q) => stripCredentials(str(q))).filter(Boolean).slice(0, MAX_QUEUE)
+    ? r.queue
+        .map((q) => stripCredentials(str(q)))
+        .filter(Boolean)
+        .slice(0, MAX_QUEUE)
     : [];
   const durationSec = num(r.durationSec, 0, 0, 7 * 24 * 3600);
   return {
@@ -282,7 +285,11 @@ export function exportVideoState(input: {
   };
 }
 
-export function importVideoState(json: string): { ok: boolean; state?: VideoStateExport; error?: string } {
+export function importVideoState(json: string): {
+  ok: boolean;
+  state?: VideoStateExport;
+  error?: string;
+} {
   let parsed: unknown;
   try {
     parsed = JSON.parse(json);
