@@ -894,6 +894,19 @@
           ]
         },
         {
+          "key": "appearance.dropTargetStyle",
+          "label": "Drop target style",
+          "description": "How a drop target is marked while dragging panels, tabs and files: outline, fill, both, or a dashed outline. Colour, width and fill come from the States theme variables. Applies immediately.",
+          "type": "select",
+          "default": "outline-fill",
+          "options": [
+            { "label": "Outline + fill", "value": "outline-fill" },
+            { "label": "Outline", "value": "outline" },
+            { "label": "Fill", "value": "fill" },
+            { "label": "Dashed outline", "value": "dashed" }
+          ]
+        },
+        {
           "key": "appearance.tabStyle",
           "label": "Tab style",
           "description": "Shape of panel tabs only \u2014 how the active tab is marked is the highlight style below. Applies immediately.",

@@ -1334,3 +1334,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   `view.zoom-in/out/reset` commands on mod+alt+=/-/0 (mod+=/-/0 stay
   with Browser/PDF panel zoom), what's-new entry. Unit tests
   `ui-scale.test.ts`. Contract `docs/plans/ux-phase11.md`.
+- 2026-12-27: Styling §I states slice: `appearance.dropTargetStyle`
+  enum (outline/fill/outline-fill/dashed, theme-managed) governing
+  `[data-drop-indicator]` + Dockview drag-over overlay;
+  `--dirty-indicator-size/-radius/-rotation` shape vars;
+  `--status-{error,warning,info,success}-*` surface vars (States
+  theme group) consumed by alert variants (warning/info/success
+  added), typed toasts and the offline banner. STYLING-ENGINE
+  165 done / 71 open on this branch.

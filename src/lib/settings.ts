@@ -513,6 +513,14 @@ export function applySettings(unmigratedValues: SettingsValues): void {
       : previousValues['appearance.tabCloseVisibility'];
   document.documentElement.dataset.tabClose =
     tabCloseRaw === 'hover' || tabCloseRaw === 'never' ? tabCloseRaw : 'always';
+  const dropTargetRaw =
+    'appearance.dropTargetStyle' in values
+      ? merged['appearance.dropTargetStyle']
+      : previousValues['appearance.dropTargetStyle'];
+  document.documentElement.dataset.dropTargetStyle =
+    dropTargetRaw === 'outline' || dropTargetRaw === 'fill' || dropTargetRaw === 'dashed'
+      ? dropTargetRaw
+      : 'outline-fill';
 
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.
