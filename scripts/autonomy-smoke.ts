@@ -13,6 +13,7 @@ import { evaluateQuarantine, findSkips } from './flaky-quarantine';
 import { buildBundle, parseNumstat } from './evidence-bundle';
 import { decideRecovery, validateDeadLetter } from './failure-recovery';
 import { checkFile } from './import-boundaries';
+import { forecastBranch, pairwiseOverlap } from './merge-forecast';
 import { classifyRisk } from './risk-tier';
 import { credentialFilenameRule, scanText } from './secret-scan';
 import { adoptedFlags, countDiagnostics } from './strict-plus';
@@ -365,6 +366,43 @@ check(
   check(
     'autonomy-metrics parses + rates + warns',
     records.length === 2 && m.merges === 1 && m.conflictRepairs === 1 && m.warnings.length > 0,
+  );
+}
+
+// Merge-conflict forecast
+{
+  const clean = forecastBranch({
+    branch: 'agent/a',
+    ahead: 1,
+    behind: 5,
+    branchFiles: ['src/lib/a.ts'],
+    baseFilesSinceBase: ['TODO.md'],
+  });
+  const hotOnly = forecastBranch({
+    branch: 'agent/b',
+    ahead: 1,
+    behind: 5,
+    branchFiles: ['TODO.md'],
+    baseFilesSinceBase: ['TODO.md'],
+  });
+  const code = forecastBranch({
+    branch: 'agent/c',
+    ahead: 1,
+    behind: 90,
+    branchFiles: ['src/lib/a.ts', 'src/lib/b.ts'],
+    baseFilesSinceBase: ['src/lib/a.ts', 'src/lib/b.ts'],
+  });
+  check(
+    'merge-forecast clean/low/high classification',
+    clean.risk === 'clean' && hotOnly.risk === 'low' && code.risk === 'high',
+  );
+  const pairs = pairwiseOverlap([
+    { branch: 'agent/a', files: ['src/lib/x.ts', 'TODO.md'] },
+    { branch: 'agent/b', files: ['src/lib/x.ts', 'TODO.md'] },
+  ]);
+  check(
+    'merge-forecast pairwise overlap excludes hot files',
+    pairs.length === 1 && pairs[0]?.files.join() === 'src/lib/x.ts',
   );
 }
 

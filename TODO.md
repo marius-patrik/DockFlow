@@ -57,6 +57,10 @@ Priority tracks, ahead of Active.
       boundaries, nested AGENTS.md, secret scan, worktree-audit
       merged; hotspot-rank + flaky-quarantine + evidence-bundle +
       autonomy-metrics built merge-pending; `docs/plans/autonomy.md`)
+      boundaries, nested AGENTS.md, secret scan, worktree-audit
+      merged; hotspot-rank + flaky-quarantine + evidence-bundle +
+      metrics + merge-forecast built merge-pending;
+      `docs/plans/autonomy.md`)
 - [ ] **8** Integration verify 5 (`agent/integration-verify-5`)
 - [ ] **9** Merge-backlog lander (49 branches landed 21:56;
       land the rest serially)
@@ -168,6 +172,8 @@ merge.
       (`agent/autonomy-flaky-quarantine`)
       worktree/branch audit merged (174 safe-remove worktrees at
       first run — apply); autonomy metrics built merge-pending
+      merge-forecast done merge-pending (land cleanest first —
+      `bun scripts/merge-forecast.ts` before integrating)
 - [ ] **30** Strict-plus: exact-optional mass → adopt flag; then
       `noUncheckedIndexedAccess` baseline 13,286
 - [ ] **31** Sheet 112/742 — largest

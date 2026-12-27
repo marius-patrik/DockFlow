@@ -38,6 +38,7 @@ main stays green — that is what makes max parallel survivable.)
 | Golden-task eval set + rubric | `docs/eval/golden-tasks.md` |
 | Worktree/branch lifetime audit (safe-remove/stale/orphan) | `scripts/worktree-audit.ts` |
 | Autonomy metrics (merge/revert/fix/conflict-repair rates, backlog) | `scripts/autonomy-metrics.ts` |
+| Merge-conflict forecast (clean/low/medium/high + landing order) | `scripts/merge-forecast.ts` |
 | Smoke for all of the above | `scripts/autonomy-smoke.ts` (verify glob) |
 | Rules in agent instructions | `.agents/AGENTS.md` § Autonomy & gates |
 | Worktree-by-default dispatch + serial merge queue + main-commit guard/hook | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
@@ -329,6 +330,22 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     orphan-merged, 13 merged-dirty, 58 active. (Items 12-13,
     hotspot-rank and flaky-quarantine, are built on unmerged
     branches; numbering to reconcile at merge.)
+16. **Merge-conflict forecast** — DONE 2026-12-27:
+    `scripts/merge-forecast.ts`, no dependency. For every unmerged
+    `agent/*` branch, intersects files changed since merge-base
+    with files main changed since the same base: clean (no overlap,
+    land first), low (overlap only on union-resolve hot files —
+    what's-new/changelog/TODO/i18n/PRD/parity), medium (code
+    overlap), high (≥5 code files, or ≥2 while ≥50 behind).
+    Reports pairwise branch-vs-branch code overlap (the next
+    collision after the first of a pair lands) and a cleanest-first
+    landing order; `--branch`, `--limit`, `--base`, `--json`,
+    `--strict` (exit 1 on any high). Report-only, not a verify
+    gate — the forecast changes while agents run; file-level, not
+    hunk-level, so it is a forecast, not a verdict. First live run
+    correctly flagged all four unmerged autonomy branches colliding
+    on `scripts/autonomy-smoke.ts`. (Item 15, metrics, is built on
+    an unmerged branch; numbering to reconcile at merge.)
 
 12. **Hotspot rank** — DONE 2026-12-27: `scripts/hotspot-rank.ts`,
     no dependency. Ranks tracked `src`/`scripts` TS by churn

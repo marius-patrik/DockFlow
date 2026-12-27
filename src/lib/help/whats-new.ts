@@ -71,6 +71,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       sectionId: 'layout',
       fieldKey: 'general.locationSwitcherIconPosition',
     },
+      'Merge-conflict forecast for parallel agent work: every unmerged branch is rated clean/low/medium/high against main before integration, with pairwise branch collisions and a cleanest-first landing order',
+    surface: 'Autonomy tooling (scripts/merge-forecast.ts)',
   },
   {
     date: '2026-12-27',
