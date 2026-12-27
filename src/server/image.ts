@@ -111,6 +111,12 @@ import {
 } from '../lib/image-import';
 import { interactiveSummary, searchInteractiveCases } from '../lib/image-interactive';
 import { LAYER_BLEND_MODES, layersSummary, searchLayersCases } from '../lib/image-layers';
+import {
+  searchTransformCases,
+  transformSummary,
+  WARP_PRESETS,
+  type WarpPreset,
+} from '../lib/image-transform';
 import { metadataSummary, searchMetadataCases } from '../lib/image-metadata';
 import {
   alignRects,
@@ -362,6 +368,7 @@ import {
   verifyInteractive,
 } from './image-interactive';
 import { blendPreview, layersProbe, layersReport, verifyLayers } from './image-layers';
+import { transformProbe, transformReport, verifyTransform, warpPreview } from './image-transform';
 import {
   focusStackLayers,
   importRawImage,
@@ -6740,6 +6747,39 @@ export const imageRouter = t.router({
         mode: input.mode as (typeof LAYER_BLEND_MODES)[number],
         opacity: input.opacity,
         color: input.color,
+      }),
+    ),
+  // --- Slice 32: transform & warp verification (§47) ---
+  transformCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchTransformCases(input?.query ?? ''),
+      summary: transformSummary(),
+    })),
+  verifyTransform: protectedProcedure.query(() => verifyTransform()),
+  transformProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return transformProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  transformReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => transformReport(await load(ctx.session.user.id, input.id))),
+  warpPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        preset: z.enum(WARP_PRESETS as unknown as [string, ...string[]]),
+        bend: z.number().min(-1).max(1),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      warpPreview(await load(ctx.session.user.id, input.id), {
+        preset: input.preset as WarpPreset,
+        bend: input.bend,
       }),
     ),
   verifyMatrices: protectedProcedure

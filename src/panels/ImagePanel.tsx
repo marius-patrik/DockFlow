@@ -34,6 +34,7 @@ import { FilterGallerySection } from '@/components/image/FilterGallerySection';
 import { ImportSection } from '@/components/image/ImportSection';
 import { InteractiveSection } from '@/components/image/InteractiveSection';
 import { LayersSection } from '@/components/image/LayersSection';
+import { TransformSection } from '@/components/image/TransformSection';
 import { MetadataSection } from '@/components/image/MetadataSection';
 import { OptionsSection } from '@/components/image/OptionsSection';
 import { PrepressSection } from '@/components/image/PrepressSection';
@@ -1791,6 +1792,7 @@ export function ImagePanel() {
             <ColourSection doc={doc} />
             <SelectionSection doc={doc} />
             <LayersSection doc={doc} />
+            <TransformSection doc={doc} />
           </>
         )}
         {doc && (
