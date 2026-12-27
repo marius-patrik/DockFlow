@@ -18,6 +18,18 @@ import {
 import { chartSvg } from '../lib/document/chart-svg';
 import { dictationLanguages, parseDictation } from '../lib/document/dictation';
 import {
+  BUILTIN_PENS,
+  DRAWING_WRAPS,
+  drawingSvg,
+  drawingToInkMl,
+  ERASER_MODES,
+  INK_EFFECTS,
+  normalizeDocumentDrawing,
+  PEN_KINDS,
+  parseInkMl,
+} from '../lib/document/draw';
+import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
+import {
   FOOTER_GALLERY,
   HEADER_GALLERY,
   headerFooterTypst,
@@ -489,6 +501,56 @@ export const documentRouter = t.router({
       .mutation(({ input }) =>
         parseDictation(input.transcript, { capitalizeFirst: input.capitalizeFirst }),
       ),
+  }),
+  /** Draw tab ink (docs/plans/document-draw.md); recognition server-side. */
+  draw: t.router({
+    catalogue: protectedProcedure.query(() => ({
+      pens: BUILTIN_PENS,
+      penKinds: PEN_KINDS,
+      effects: INK_EFFECTS,
+      wraps: DRAWING_WRAPS,
+      erasers: ERASER_MODES,
+    })),
+    drawing: protectedProcedure.input(z.object({ drawing: z.unknown() })).mutation(({ input }) => {
+      if (JSON.stringify(input.drawing ?? null).length > 2_000_000) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Drawing is too large.' });
+      }
+      const drawing = normalizeDocumentDrawing(input.drawing);
+      return { drawing, svg: drawingSvg(drawing), inkMl: drawingToInkMl(drawing) };
+    }),
+    recognize: protectedProcedure
+      .input(
+        z.object({
+          drawing: z.unknown(),
+          mode: z.enum(['text', 'math']),
+          strokeIds: z.array(z.string().max(80)).max(500).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        if (JSON.stringify(input.drawing ?? null).length > 2_000_000) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Drawing is too large.' });
+        }
+        const drawing = normalizeDocumentDrawing(input.drawing);
+        const strokes = input.strokeIds
+          ? drawing.strokes.filter((stroke) => input.strokeIds?.includes(stroke.id))
+          : drawing.strokes;
+        if (input.mode === 'math') {
+          const candidates = recognizeMath(strokes);
+          return { text: candidates[0]?.text ?? '', candidates, characters: [candidates] };
+        }
+        const result = recognizeText(strokes);
+        return {
+          text: result.text,
+          candidates: result.characters[0] ?? [],
+          characters: result.characters,
+        };
+      }),
+    inkMl: protectedProcedure
+      .input(z.object({ inkMl: z.string().max(2_000_000) }))
+      .mutation(({ input }) => {
+        const drawing = parseInkMl(input.inkMl);
+        return { drawing, svg: drawingSvg(drawing) };
+      }),
   }),
   /** Insert > Pages cover gallery (docs/plans/document-insert-pages.md). */
   insert: t.router({

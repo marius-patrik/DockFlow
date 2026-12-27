@@ -1,4 +1,5 @@
 import { normalizeChart } from '../../lib/document/chart';
+import { normalizeDocumentDrawing } from '../../lib/document/draw';
 import { coverTemplate } from '../../lib/document/insert-pages';
 import { listFormatFromTypstSet } from '../../lib/document/list-format';
 import { normalizeDocumentShape } from '../../lib/document/shapes';
@@ -73,6 +74,25 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
       }
       i += 1;
       if (i < lines.length && /^#box\(/.test(lines[i].trim())) i += 1;
+      continue;
+    }
+    // Drawing marker emitted by the serializer; the following #box
+    // fallback (multi-line ink curves) is its PDF rendering.
+    const drawingMarker = /^\/\/ dockflow-drawing: (\{.*\})$/.exec(line.trim());
+    if (drawingMarker) {
+      try {
+        blocks.push({
+          type: 'documentDrawing',
+          attrs: { drawing: normalizeDocumentDrawing(JSON.parse(drawingMarker[1])) },
+        });
+      } catch {
+        unsupported.add('dockflow-drawing');
+      }
+      i += 1;
+      if (i < lines.length && /^#box\(/.test(lines[i].trim())) {
+        while (i < lines.length && lines[i].trim() !== ']') i += 1;
+        i += 1;
+      }
       continue;
     }
     // SmartArt marker emitted by the serializer; the following #box
