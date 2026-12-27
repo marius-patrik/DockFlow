@@ -1,4 +1,5 @@
 import { TRPCError } from '@trpc/server';
+import { parseBlamePorcelain } from '@/lib/git-blame/parse-blame-porcelain';
 import { z } from 'zod';
 import { remoteGit, remoteGitBranches, remoteGitLog, remoteGitStatus } from '../hosts/remote-git';
 import { hostProcedure } from '../procedure';
@@ -142,4 +143,25 @@ export const gitInspectionProcedures = {
       }
       return { path: filePath, ref, content };
     }),
+
+  blame: hostProcedure.input(z.object({ path: repoPathInput })).query(async ({ ctx, input }) => {
+    const remote = await remoteHost(ctx.session.user.id);
+    if (remote) {
+      const filePath = validateRepoPath(input.path);
+      if (isEnvFile(filePath)) return { lines: [] };
+      const out = await remoteGit(remote, ['blame', '--porcelain', '--', filePath]).catch(() => '');
+      return { lines: parseBlamePorcelain(out) };
+    }
+    const { git, root } = await gitForUser(ctx.session.user.id);
+    const filePath = validateRepoPath(input.path, root);
+    if (isEnvFile(filePath) || isInternalWorkspacePath(filePath, root)) return { lines: [] };
+    let out = '';
+    try {
+      out = await git.raw(['blame', '--porcelain', '--', filePath]);
+    } catch {
+      // Untracked or uncommitted file: no blame to show.
+      out = '';
+    }
+    return { lines: parseBlamePorcelain(out) };
+  }),
 };
