@@ -707,6 +707,45 @@ export interface BlenderMetaball {
   display: 'mesh' | 'wire' | 'bounds';
 }
 
+/** Geometry Nodes (slice 27, §9): node-group data-blocks evaluated
+ * server-side as a modifier. Typed sockets, field evaluation,
+ * instances and named attributes live in geometry-nodes.ts; the
+ * contract is docs/plans/blender-geometry-nodes.md. */
+export type BlenderGeometrySocketType =
+  'geometry' | 'float' | 'int' | 'bool' | 'vector' | 'color' | 'string' | 'material' | 'object';
+
+export type BlenderGeometrySocketValue = number | Vec3 | boolean | string;
+
+export interface BlenderGeometryInterfaceSocket {
+  name: string;
+  type: BlenderGeometrySocketType;
+  default?: BlenderGeometrySocketValue | undefined;
+  tooltip?: string | undefined;
+}
+
+export interface BlenderGeometryNode {
+  id: string;
+  type: string;
+  name: string;
+  x: number;
+  y: number;
+  muted?: boolean | undefined;
+  inputs: Record<string, BlenderGeometrySocketValue>;
+  props: Record<string, string | number | boolean>;
+}
+
+export interface BlenderGeometryNodeGroup {
+  id: string;
+  name: string;
+  fakeUser: boolean;
+  interface: {
+    inputs: BlenderGeometryInterfaceSocket[];
+    outputs: BlenderGeometryInterfaceSocket[];
+  };
+  nodes: BlenderGeometryNode[];
+  links: BlenderShaderLink[];
+}
+
 /** Modifier stack entry (slice 3): non-destructive, evaluated in order
  * by evaluate-modifiers.ts; apply bakes the evaluated mesh. */
 export type BlenderModifier =
@@ -777,6 +816,17 @@ export type BlenderModifier =
       type: 'smooth';
       factor: number;
       iterations: number;
+    }
+  | {
+      id: string;
+      name: string;
+      showViewport: boolean;
+      showRender: boolean;
+      type: 'geometryNodes';
+      /** Geometry node group data-block driving this modifier. */
+      groupId: string | null;
+      /** Exposed interface input values, by socket name. */
+      inputs: Record<string, BlenderGeometrySocketValue>;
     };
 
 export type BlenderConstraintType =
@@ -856,6 +906,8 @@ export interface BlenderSceneDocument {
   /** World data-blocks (slice 26, §8); absent on older scenes. */
   worlds?: BlenderWorld[] | undefined;
   activeWorldId?: string | undefined;
+  /** Geometry node group data-blocks (slice 27, §9). */
+  geometryNodeGroups?: BlenderGeometryNodeGroup[] | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({

@@ -1,4 +1,5 @@
 import { type LatticeDeformContext, latticeDeformMesh } from './evaluate-lattice';
+import { evaluateGeometryGroup } from './geometry-nodes';
 import { applyMeshOperator, faceNormal } from './mesh-operators';
 import type { BlenderMesh, BlenderModifier, Vec3 } from './scene-types';
 
@@ -269,6 +270,15 @@ export function evaluateModifier(
         factor: Math.max(0, Math.min(1, modifier.factor)),
         repeat: Math.max(1, Math.min(100, Math.floor(modifier.iterations))),
       });
+    case 'geometryNodes': {
+      const document = context?.document;
+      const group = document?.geometryNodeGroups?.find((g) => g.id === modifier.groupId);
+      if (!document || !group) return clone(mesh);
+      return evaluateGeometryGroup(document, group, mesh, {
+        object: context?.object ?? null,
+        inputs: modifier.inputs,
+      }).mesh;
+    }
   }
 }
 
@@ -301,20 +311,13 @@ export const defaultModifier = (type: BlenderModifier['type'], id: string): Blen
       return { ...base, type, thickness: 0.05, offset: 0 };
     case 'simpleDeform':
       return { ...base, type, mode: 'twist', axis: 2, angle: Math.PI / 2, factor: 0.5 };
-    case 'lattice': {
-      // Needs scene context (the lattice object + both transforms);
-      // without it the modifier is a no-op rather than a guess.
-      const latticeObject = context?.objects.find(
-        (candidate) => candidate.id === modifier.latticeId && candidate.kind === 'lattice',
-      );
-      if (!context || !latticeObject) return clone(mesh);
-      return latticeDeformMesh(mesh, latticeObject, context, modifier.strength);
-    }
     case 'lattice':
       return { ...base, type, latticeId: null, strength: 1 };
     case 'triangulate':
       return { ...base, type };
     case 'smooth':
       return { ...base, type, factor: 0.5, iterations: 1 };
+    case 'geometryNodes':
+      return { ...base, name: 'Geometry Nodes', type, groupId: null, inputs: {} };
   }
 };

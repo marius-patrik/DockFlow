@@ -101,6 +101,7 @@ export function evaluatedMesh(
   const evaluated = evaluateModifiers(base, object.modifiers, {
     object,
     objects: document?.objects ?? [],
+    ...(document ? { document } : {}),
   });
   // Face material assignment survives modifiers that keep face count.
   if (base.faceMaterialIndices && evaluated.faces.length === base.faces.length) {
