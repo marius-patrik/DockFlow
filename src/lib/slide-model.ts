@@ -317,11 +317,70 @@ export const slideShapeSchema = z.object({
 });
 export type SlideShape = z.infer<typeof slideShapeSchema>;
 
+export const TRANSITION_KINDS = [
+  'none',
+  // Subtle
+  'fade',
+  'push',
+  'wipe',
+  'split',
+  'reveal',
+  'randomBars',
+  'shape',
+  'uncover',
+  'cover',
+  'flashOnce',
+  'appear',
+  'cut',
+  // Exciting
+  'morph',
+  'dissolve',
+  'checkerboard',
+  'blinds',
+  'clock',
+  'ripple',
+  'honeycomb',
+  'glitter',
+  'vortex',
+  'shred',
+  'switch',
+  'flip',
+  'gallery',
+  'cube',
+  'doors',
+  'box',
+  'zoom',
+  'ferrisWheel',
+  'conveyor',
+  'rotate',
+  'window',
+  'orbit',
+  'pan',
+  'dynamicContent',
+] as const;
+export type TransitionKind = (typeof TRANSITION_KINDS)[number];
+
 export const slideTransitionSchema = z.object({
-  kind: z.enum(['none', 'fade', 'push', 'wipe', 'zoom', 'dissolve', 'split']).default('none'),
+  kind: z.enum(TRANSITION_KINDS).default('none'),
   durationMs: z.number().min(0).max(60_000).default(700),
   advanceOnClick: z.boolean().default(true),
   advanceAfterMs: z.number().min(0).max(3_600_000).default(0),
+  /** Effect Options (slice 16, §6); pruned per kind by the engine. */
+  direction: z
+    .enum(['left', 'right', 'top', 'bottom', 'topLeft', 'topRight', 'bottomLeft', 'bottomRight'])
+    .default('left'),
+  orientation: z.enum(['horizontal', 'vertical']).default('horizontal'),
+  inOut: z.enum(['in', 'out']).default('out'),
+  shape: z.enum(['circle', 'diamond', 'plus', 'box']).default('circle'),
+  throughBlack: z.boolean().default(false),
+  pattern: z.enum(['horizontal', 'vertical']).default('horizontal'),
+  spokes: z.union([z.literal(1), z.literal(2), z.literal(4), z.literal(8)]).default(1),
+  /** Dynamic Content scope; whole-slide renders until §17. */
+  contentScope: z.enum(['slide', 'placeholders']).default('slide'),
+  /** Built-in sound id, 'none', or 'custom' (soundDataUrl). */
+  sound: z.string().max(64).default('none'),
+  soundDataUrl: z.string().max(8_000_000).default(''),
+  soundLoop: z.boolean().default(false),
 });
 export type SlideTransition = z.infer<typeof slideTransitionSchema>;
 
@@ -497,6 +556,9 @@ export const slideDeckSchema = z.object({
   /** Saved custom themes (slice 15, §5). */
   customThemes: z.array(slideThemeSchema).max(50).default([]),
   designIdeasDismissed: z.array(z.string().max(100)).max(100).default([]),
+  /** Transitions (slice 16, §6): replay on apply; heavy kinds → fade. */
+  transitionAutoPreview: z.boolean().default(true),
+  transitionReducedMotion: z.boolean().default(false),
   slides: z.array(slideSchema).min(1).max(500),
 });
 export type SlideDeck = z.infer<typeof slideDeckSchema>;
