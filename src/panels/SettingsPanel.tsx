@@ -199,6 +199,11 @@ export function SettingsPanel() {
   }, [profileState.activeProfileId]);
 
   const errors = useMemo(() => validateSettings(values), [values]);
+  const defaults = useMemo(defaultValues, []);
+  const isModified = useCallback(
+    (key: string) => JSON.stringify(values[key]) !== JSON.stringify(defaults[key]),
+    [values, defaults],
+  );
   const dirty = useMemo(() => {
     if (values === savedValues) return false;
     const keys = new Set([...Object.keys(values), ...Object.keys(savedValues)]);
@@ -341,6 +346,11 @@ export function SettingsPanel() {
     }
   }, []);
 
+  const resetField = useCallback(
+    (key: string) => updateValue(key, defaultValues()[key]),
+    [updateValue],
+  );
+
   const resetSection = (sectionFields: SettingField[]) => {
     const defaults = defaultValues();
     const next = { ...values };
@@ -361,14 +371,17 @@ export function SettingsPanel() {
       SETTINGS_SCHEMA.sections
         .map((section) => ({
           ...section,
-          fields: query
-            ? section.fields.filter(
-                (field) =>
-                  field.label.toLowerCase().includes(query) ||
-                  field.key.toLowerCase().includes(query) ||
-                  (field.description ?? '').toLowerCase().includes(query),
-              )
-            : section.fields,
+          fields:
+            query &&
+            !section.title.toLowerCase().includes(query) &&
+            !(section.description ?? '').toLowerCase().includes(query)
+              ? section.fields.filter(
+                  (field) =>
+                    field.label.toLowerCase().includes(query) ||
+                    field.key.toLowerCase().includes(query) ||
+                    (field.description ?? '').toLowerCase().includes(query),
+                )
+              : section.fields,
         }))
         .filter((section) => section.fields.length > 0),
     [query],
@@ -615,6 +628,8 @@ export function SettingsPanel() {
   const navItems: {
     id: string;
     label: string;
+    group: string;
+    modifiedCount?: number;
     active: boolean;
     onSelect: () => void;
     prefetch?: () => void;
@@ -622,6 +637,8 @@ export function SettingsPanel() {
     ...SETTINGS_SCHEMA.sections.map((section) => ({
       id: `section-${section.id}`,
       label: section.title,
+      group: 'Settings',
+      modifiedCount: section.fields.filter((field) => isModified(field.key)).length,
       active: tab === 'form' && !query && activeSection?.id === section.id,
       onSelect: () => {
         setSearch('');
@@ -631,6 +648,7 @@ export function SettingsPanel() {
     })),
     {
       id: 'view-profiles',
+      group: 'Customise',
       label: 'Profiles & themes',
       active: tab === 'profiles',
       onSelect: () => setTab('profiles'),
@@ -638,6 +656,7 @@ export function SettingsPanel() {
     },
     {
       id: 'view-theme',
+      group: 'Customise',
       label: 'Theme',
       active: tab === 'theme',
       onSelect: () => setTab('theme'),
@@ -645,18 +664,21 @@ export function SettingsPanel() {
     },
     {
       id: 'view-pinned',
+      group: 'Customise',
       label: 'Pinned panels',
       active: tab === 'pinned',
       onSelect: () => setTab('pinned'),
     },
     {
       id: 'view-keybindings',
+      group: 'Customise',
       label: 'Keybindings',
       active: tab === 'keybindings',
       onSelect: () => setTab('keybindings'),
     },
     {
       id: 'view-context-menu',
+      group: 'Customise',
       label: 'Context menu',
       active: tab === 'context-menu',
       onSelect: () => setTab('context-menu'),
@@ -666,6 +688,8 @@ export function SettingsPanel() {
       ? [
           {
             id: 'view-host-access',
+            group: 'Advanced',
+            group: 'Advanced',
             label: 'Host access',
             active: tab === 'host-access',
             onSelect: () => setTab('host-access'),
@@ -674,12 +698,14 @@ export function SettingsPanel() {
       : []),
     {
       id: 'view-shell-layout',
+      group: 'Advanced',
       label: 'Edit shell layout',
       active: false,
       onSelect: () => useAppStore.getState().setShellEditMode(true),
     },
     {
       id: 'view-json',
+      group: 'Advanced',
       label: 'JSON values',
       active: tab === 'json',
       onSelect: () => setTab('json'),
@@ -693,23 +719,42 @@ export function SettingsPanel() {
         aria-label="Settings sections"
         className="flex w-44 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border p-2"
       >
-        {navItems.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            aria-current={item.active || undefined}
-            className={cn(
-              'rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground',
-              item.active
-                ? 'bg-accent font-medium text-accent-foreground'
-                : 'text-muted-foreground',
-            )}
-            onClick={item.onSelect}
-            onMouseEnter={item.prefetch}
-            onFocus={item.prefetch}
-          >
-            {item.label}
-          </button>
+        {navItems.map((item, index) => (
+          <div key={item.id} className="contents">
+            {item.group !== navItems[index - 1]?.group ? (
+              <p
+                className={cn(
+                  'px-2 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase',
+                  index > 0 && 'pt-3',
+                )}
+              >
+                {item.group}
+              </p>
+            ) : null}
+            <button
+              type="button"
+              aria-current={item.active || undefined}
+              className={cn(
+                'flex items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground',
+                item.active
+                  ? 'bg-accent font-medium text-accent-foreground'
+                  : 'text-muted-foreground',
+              )}
+              onClick={item.onSelect}
+              onMouseEnter={item.prefetch}
+              onFocus={item.prefetch}
+            >
+              <span className="min-w-0 flex-1 truncate">{item.label}</span>
+              {item.modifiedCount ? (
+                <span
+                  className="shrink-0 rounded-full bg-primary/15 px-1.5 text-[11px] font-medium text-primary"
+                  aria-label={`${item.modifiedCount} modified`}
+                >
+                  {item.modifiedCount}
+                </span>
+              ) : null}
+            </button>
+          </div>
         ))}
       </nav>
       {/* min-h-0: without it this column's min-content height can exceed
@@ -837,7 +882,9 @@ export function SettingsPanel() {
                         field={field}
                         value={values[field.key]}
                         error={errors[field.key]}
+                        modified={isModified(field.key)}
                         onChange={updateValue}
+                        onReset={resetField}
                       />
                     ))}
                   </FieldGroup>
@@ -1128,12 +1175,16 @@ const SettingFieldControl = memo(function SettingFieldControl({
   field,
   value,
   error,
+  modified,
   onChange,
+  onReset,
 }: {
   field: SettingField;
   value: unknown;
   error?: string;
+  modified: boolean;
   onChange: (key: string, value: unknown) => void;
+  onReset: (key: string) => void;
 }) {
   const id = `setting-${field.key}`;
   const horizontal = field.type === 'boolean';
@@ -1152,9 +1203,31 @@ const SettingFieldControl = memo(function SettingFieldControl({
           description; it lives in the label tooltip (and the JSON
           view), while search still matches on it. */}
       <FieldContent className="min-w-0">
-        <Tip content={<span className="font-mono text-[11px]">{field.key}</span>}>
-          <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
-        </Tip>
+        <div className="flex items-center gap-1.5">
+          <Tip content={<span className="font-mono text-[11px]">{field.key}</span>}>
+            <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
+          </Tip>
+          {modified ? (
+            <>
+              <span
+                className="size-1.5 shrink-0 rounded-full bg-primary"
+                aria-label="Modified from default"
+              />
+              <Tip content="Reset to default">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="size-5 shrink-0 text-muted-foreground"
+                  aria-label={`Reset ${field.label} to default`}
+                  onClick={() => onReset(field.key)}
+                >
+                  <RotateCcw className="size-3" />
+                </Button>
+              </Tip>
+            </>
+          ) : null}
+        </div>
         {field.description ? <FieldDescription>{field.description}</FieldDescription> : null}
       </FieldContent>
       {/* Switch column never shrinks or overflows: fixed 32px switch

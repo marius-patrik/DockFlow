@@ -7,7 +7,7 @@ import { SETTING_KEY_ALIASES } from '@/lib/setting-key-aliases';
  * storage self-heals on the next save. Returns the input unchanged
  * (same reference) when no alias is present.
  */
-export function migrateSettingKeys<T extends Record<string, unknown>>(values: T): T {
+export function migrateSettingKeys(values: Record<string, unknown>): Record<string, unknown> {
   let migrated: Record<string, unknown> | null = null;
   for (const [alias, current] of Object.entries(SETTING_KEY_ALIASES)) {
     if (!(alias in values)) continue;
@@ -15,5 +15,5 @@ export function migrateSettingKeys<T extends Record<string, unknown>>(values: T)
     if (!(current in migrated)) migrated[current] = migrated[alias];
     delete migrated[alias];
   }
-  return (migrated ?? values) as T;
+  return migrated ?? values;
 }
