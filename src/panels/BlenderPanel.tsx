@@ -44,6 +44,7 @@ import { TextProperties } from '@/components/blender/TextProperties';
 import { TrackingProperties } from '@/components/blender/TrackingProperties';
 import { UvProperties } from '@/components/blender/UvProperties';
 import { VolumeProperties } from '@/components/blender/VolumeProperties';
+import { WorkspacesProperties } from '@/components/blender/WorkspacesProperties';
 import { WorldLightProperties } from '@/components/blender/WorldLightProperties';
 import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
@@ -219,6 +220,7 @@ export function BlenderPanel() {
   const sequencerOperator = useMutation(trpc.blender.sequencerOperator.mutationOptions());
   const trackingOperator = useMutation(trpc.blender.trackingOperator.mutationOptions());
   const scriptingOperator = useMutation(trpc.blender.scriptingOperator.mutationOptions());
+  const workspacesOperator = useMutation(trpc.blender.workspacesOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1558,6 +1560,39 @@ export function BlenderPanel() {
                     ...(input.nodeId ? { nodeId: input.nodeId } : {}),
                     ...(input.expression ? { expression: input.expression } : {}),
                     ...(input.value !== undefined ? { value: input.value } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <WorkspacesProperties
+              document={document}
+              onOperator={(input) =>
+                void runOperator(() =>
+                  workspacesOperator.mutateAsync({
+                    sceneId,
+                    operator: input.operator,
+                    ...(input.workspaceId ? { workspaceId: input.workspaceId } : {}),
+                    ...(input.areaId ? { areaId: input.areaId } : {}),
+                    ...(input.otherAreaId ? { otherAreaId: input.otherAreaId } : {}),
+                    ...(input.name ? { name: input.name } : {}),
+                    ...(input.editorType ? { editorType: input.editorType } : {}),
+                    ...(input.region ? { region: input.region } : {}),
+                    ...(input.direction ? { direction: input.direction } : {}),
+                    ...(input.tab ? { tab: input.tab } : {}),
+                    ...(input.key ? { key: input.key } : {}),
+                    ...(input.value !== undefined ? { value: input.value } : {}),
+                    ...(input.source !== undefined ? { source: input.source } : {}),
+                    ...(input.format ? { format: input.format } : {}),
+                    ...(input.mode ? { mode: input.mode } : {}),
+                    ...(input.pie ? { pie: input.pie } : {}),
+                    ...(input.item ? { item: input.item } : {}),
+                    ...(input.panelId ? { panelId: input.panelId } : {}),
+                    ...(input.query ? { query: input.query } : {}),
+                    ...(input.index !== undefined ? { index: input.index } : {}),
                   }),
                 )
               }
