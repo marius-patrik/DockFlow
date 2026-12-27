@@ -390,9 +390,13 @@ sidebar, 302 kicad MCP tools). Slice 25: board graphics/outline §5
 (arc/textbox/dimension/barcode/image/table model + round-trip, outline
 analysis + DXF/footprint/graphic sources, dimension engine, QR/Code39/
 EAN-13 barcodes, stackup/drill tables, origins; Graphics sidebar,
-313 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (283 checked /
-248 open).
+313 kicad MCP tools). Slice 26: schematic editor depth §2
+(multi/box selection with kind filter, find + replace, block
+move/rotate/mirror/copy/delete, align/distribute, inspector,
+hover net highlight, zoom presets, named undo/redo; Schematic
+edit sidebar section, 322 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (294 checked /
+237 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

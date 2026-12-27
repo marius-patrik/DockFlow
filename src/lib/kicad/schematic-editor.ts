@@ -10,8 +10,8 @@ import {
   compileNets,
   newUuid,
   nextReference,
-  placedPins,
   type PlacedSymbol,
+  placedPins,
   type Schematic,
 } from './schematic';
 

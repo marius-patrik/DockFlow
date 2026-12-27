@@ -2946,3 +2946,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   sidebar section + canvas rendering; unit tests 8/8,
   `scripts/kicad-smoke.ts` slice-25 checks. Parity 283 checked /
   248 open.
+- 2026-12-27: PCB slice 26 schematic editor depth §2: pure
+  `src/lib/kicad/schematic-editor.ts` (item bounds, box selection
+  contain/intersect + kind filter, diacritics-folded find over
+  reference/value/fields/label/net, field replace literal+regex,
+  block move/rotate/mirror/copy/duplicate/delete with incremental
+  re-annotation, align/distribute, inspector rows + validated edits
+  with duplicate-reference refusal, hover net-highlight flood, zoom
+  presets/fit, named undo history cap 100), `kicad.schematicEditor.*`
+  auto-MCP (322 kicad tools), panel shift-click + drag-box selection,
+  Schematic edit sidebar (find/filter/block/align/inspector/replace/
+  undo/redo/zoom), hover net highlight + name readout; unit tests
+  11/11, `scripts/kicad-smoke.ts` slice-26 checks. Parity 294
+  checked / 237 open.

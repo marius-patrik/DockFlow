@@ -207,7 +207,13 @@ DXF/footprint/graphic sources, dimension value/geometry for aligned/
 orthogonal/leader/radial/angular, QR/Code 39/EAN-13 barcodes,
 stackup/drill tables, board/drill origins; `src/lib/kicad/board-graphics.ts`,
 `kicad.graphics.*` MCP tools (313 kicad tools), Graphics sidebar
-section; contract `docs/plans/kicad-board-graphics.md`)
+section; contract `docs/plans/kicad-board-graphics.md`) + slice 26
+(schematic editor depth §2: item bounds, box selection contain/
+intersect with kind filter, find/replace, block operations,
+align/distribute, inspector, net highlight, zoom presets, named
+history; `src/lib/kicad/schematic-editor.ts`,
+`kicad.schematicEditor.*` MCP tools (322 kicad tools), Schematic
+edit sidebar section; contract `docs/plans/kicad-schematic-editor.md`)
 implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;

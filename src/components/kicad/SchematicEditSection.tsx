@@ -210,7 +210,7 @@ export function SchematicEditSection(props: Props) {
         <div className="flex flex-col gap-1">
           <p className="font-medium">Inspector</p>
           {rows.map((row) => (
-            <label key={row.key} className="flex items-center gap-2">
+            <div key={row.key} className="flex items-center gap-2">
               <span className="w-28 shrink-0 text-muted-foreground">{row.label}</span>
               {row.kind === 'boolean' ? (
                 <input
@@ -277,7 +277,7 @@ export function SchematicEditSection(props: Props) {
                   }}
                 />
               )}
-            </label>
+            </div>
           ))}
         </div>
       )}
