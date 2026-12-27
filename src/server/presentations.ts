@@ -2,13 +2,13 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { presentations } from '../db/schema';
-import { type SlideDeck, slideDeckSchema } from '../lib/slide-model';
 import {
   cleanSlideDeck,
   inspectSlideDeck,
   slideDeckInfo,
   sortRecentPresentations,
 } from '../lib/slide-file';
+import { type SlideDeck, slideDeckSchema } from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
 import { createDeckFromTemplate, searchSlideTemplates } from '../lib/slide-templates';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
@@ -345,18 +345,36 @@ export const presentationsRouter = t.router({
       const safe = input.name.replace(/[^\w -]+/g, '').trim() || 'presentation';
       if (input.format === 'pptx') {
         const bytes = await exportDeckToPptx(deck);
-        return { format: input.format, filename: `${safe}.pptx`, dataBase64: bytes.toString('base64'), bytes: bytes.length, presentation: null };
+        return {
+          format: input.format,
+          filename: `${safe}.pptx`,
+          dataBase64: bytes.toString('base64'),
+          bytes: bytes.length,
+          presentation: null,
+        };
       }
       if (input.format === 'pdf') {
         const bytes = await exportDeckToPdf(deck);
-        return { format: input.format, filename: `${safe}.pdf`, dataBase64: bytes.toString('base64'), bytes: bytes.length, presentation: null };
+        return {
+          format: input.format,
+          filename: `${safe}.pdf`,
+          dataBase64: bytes.toString('base64'),
+          bytes: bytes.length,
+          presentation: null,
+        };
       }
       const db = requireDb();
       const [row] = await db
         .insert(presentations)
         .values({ userId: ctx.session.user.id, name: input.name, deck })
         .returning();
-      return { format: input.format, filename: input.name, dataBase64: null, bytes: 0, presentation: toClient(row) };
+      return {
+        format: input.format,
+        filename: input.name,
+        dataBase64: null,
+        bytes: 0,
+        presentation: toClient(row),
+      };
     }),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))

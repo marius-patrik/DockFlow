@@ -90,7 +90,12 @@ export function inspectSlideDeck(deck: SlideDeck): InspectorFinding[] {
     { kind: 'hidden-shape', label: 'Hidden shapes', count: hiddenShapes, removable: true },
     { kind: 'off-slide', label: 'Off-slide content', count: offSlide, removable: true },
     { kind: 'hyperlink', label: 'Hyperlinks', count: hyperlinks, removable: false },
-    { kind: 'missing-alt-text', label: 'Images without alt text', count: missingAlt, removable: false },
+    {
+      kind: 'missing-alt-text',
+      label: 'Images without alt text',
+      count: missingAlt,
+      removable: false,
+    },
     { kind: 'embedded-image', label: 'Embedded images', count: images, removable: false },
     { kind: 'property', label: 'Document properties set', count: propertyCount, removable: true },
   ];
@@ -104,7 +109,10 @@ export function cleanSlideDeck(deck: SlideDeck, kind: InspectorFinding['kind']):
       return { ...deck, slides: deck.slides.map((s) => ({ ...s, notes: '' })) };
     case 'hidden-slide': {
       const kept = deck.slides.filter((s) => !s.hidden);
-      return { ...deck, slides: kept.length ? kept : deck.slides.map((s) => ({ ...s, hidden: false })) };
+      return {
+        ...deck,
+        slides: kept.length ? kept : deck.slides.map((s) => ({ ...s, hidden: false })),
+      };
     }
     case 'hidden-shape':
       return {

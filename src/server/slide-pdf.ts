@@ -16,7 +16,13 @@ export async function exportDeckToPdf(deck: SlideDeck): Promise<Buffer> {
   pdf.setTitle(deck.title);
   if (deck.properties.author) pdf.setAuthor(deck.properties.author);
   if (deck.properties.subject) pdf.setSubject(deck.properties.subject);
-  if (deck.properties.keywords) pdf.setKeywords(deck.properties.keywords.split(/[;,]/).map((k) => k.trim()).filter(Boolean));
+  if (deck.properties.keywords)
+    pdf.setKeywords(
+      deck.properties.keywords
+        .split(/[;,]/)
+        .map((k) => k.trim())
+        .filter(Boolean),
+    );
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
   const pageW = deck.widthIn * 72;
@@ -25,7 +31,8 @@ export async function exportDeckToPdf(deck: SlideDeck): Promise<Buffer> {
     if (slide.hidden) continue;
     const page = pdf.addPage([pageW, pageH]);
     const bg = hexToRgb(slide.background);
-    if (bg) page.drawRectangle({ x: 0, y: 0, width: pageW, height: pageH, color: rgb(bg.r, bg.g, bg.b) });
+    if (bg)
+      page.drawRectangle({ x: 0, y: 0, width: pageW, height: pageH, color: rgb(bg.r, bg.g, bg.b) });
     for (const shape of slide.shapes) {
       if (shape.hidden) continue;
       const x = shape.x * 72;
@@ -36,9 +43,23 @@ export async function exportDeckToPdf(deck: SlideDeck): Promise<Buffer> {
       if (fill && shape.kind !== 'text' && shape.kind !== 'line') {
         const draw = shape.kind === 'ellipse' ? 'ellipse' : 'rect';
         if (draw === 'ellipse')
-          page.drawEllipse({ x: x + w / 2, y: y + h / 2, xScale: w / 2, yScale: h / 2, color: rgb(fill.r, fill.g, fill.b), opacity: shape.opacity });
+          page.drawEllipse({
+            x: x + w / 2,
+            y: y + h / 2,
+            xScale: w / 2,
+            yScale: h / 2,
+            color: rgb(fill.r, fill.g, fill.b),
+            opacity: shape.opacity,
+          });
         else
-          page.drawRectangle({ x, y, width: w, height: h, color: rgb(fill.r, fill.g, fill.b), opacity: shape.opacity });
+          page.drawRectangle({
+            x,
+            y,
+            width: w,
+            height: h,
+            color: rgb(fill.r, fill.g, fill.b),
+            opacity: shape.opacity,
+          });
       }
       const label =
         shape.kind === 'table' && shape.table

@@ -4110,3 +4110,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   profile bounce), editor cursor style/blinking settings; Motion vars
   `--motion-enter-scale/-offset`, `--motion-duration-attention`,
   `--dock-attention-height`. STYLING-ENGINE §H 3 boxes flipped.
+
+- Slide parity slice 4 (§1 File/Backstage): properties/final/pin in deck model, PPTX core-properties round-trip, presentations.info/inspect/clean/setPinned/clearRecent/rename/saveAs/exportPdf (auto-MCP), server PDF export, mark-final server enforcement, File section in inspector, AutoRecover snapshots. Parity 23→31 checked / 565 open. slide-smoke + slide-file unit 5/5.

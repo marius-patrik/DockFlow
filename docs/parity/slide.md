@@ -38,24 +38,24 @@
 - [ ] New from custom / organisation templates
 - [ ] Open local file (`.pptx`, `.pptm`, `.ppt`, `.odp`, `.potx`, `.ppsx`, `.thmx`)
 - [ ] Open from cloud / recent / shared-with-me
-- [ ] Recent presentations list (pin, remove, clear, last-modified, path)
+- [x] Recent presentations list (pin, remove, clear unpinned, slide count/size/final; slice 4, slide-file tests)
 - [x] Save (in-place, dirty indicator, Ctrl+S) (slice 1, slide-smoke)
-- [ ] Save As (name, location, format picker)
+- [x] Save As (name + Dockflow/.pptx/PDF format picker; slice 4, slide-smoke)
 - [x] Save a Copy (slice 3, presentations.duplicate)
 - [ ] AutoSave toggle + status (cloud documents)
-- [ ] AutoRecover: periodic recovery save, recovery pane after crash, discard/keep
-- [ ] Rename document from title bar / backstage
-- [ ] Info: properties (title, author, keywords, comments, category, status)
-- [ ] Info: file size, slide count, created/modified dates, related people
-- [ ] Protect Presentation: mark as final
+- [x] AutoRecover: 30s snapshot while dirty, restore/discard offer on open when newer than saved (slice 4, slide-file tests)
+- [x] Rename document from title bar / backstage (title field + presentations.rename; slice 4)
+- [x] Info: properties (title, author, subject, keywords, comments, category, status, company; PPTX core-props round-trip; slice 4, slide-smoke)
+- [ ] Info: file size, slide count, created/modified dates, related people (slice 4: size/counts in File section, dates via presentations.info; related people open)
+- [x] Protect Presentation: mark as final (server-enforced read-only, banner; slice 4)
 - [ ] Protect Presentation: encrypt with password (open / modify)
 - [ ] Protect Presentation: restrict access / IRM / sensitivity labels
 - [ ] Protect Presentation: add digital signature
-- [ ] Inspect Document (Document Inspector: comments, properties, hidden slides, off-slide content, custom XML, embedded docs)
+- [x] Inspect Document (notes, hidden slides/shapes, off-slide, hyperlinks, alt-text gaps, embedded images, properties + remove-all; custom XML/embedded docs n/a in model; slice 4)
 - [ ] Check Accessibility (entry point from backstage)
 - [ ] Check Compatibility (older PowerPoint versions)
 - [ ] Manage Presentation: recover unsaved, version history, restore version
-- [ ] Export: create PDF/XPS
+- [x] Export: create PDF (server pdf-lib, visible slides; XPS not offered; slice 4, slide-smoke)
 - [ ] Export: create video (see Record / Export)
 - [ ] Export: package for CD / package presentation (linked files, fonts, viewer)
 - [ ] Export: create handouts in Word
