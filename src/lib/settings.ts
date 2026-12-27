@@ -69,6 +69,8 @@ export interface SettingField {
   min?: number;
   max?: number;
   step?: number;
+  /** Display/input unit for numeric fields (px, ms, %, …); UX phase 32. */
+  unit?: string;
   placeholder?: string;
   required?: boolean;
   danger?: SettingDanger;
