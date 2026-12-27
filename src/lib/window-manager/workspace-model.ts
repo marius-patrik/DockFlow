@@ -1,6 +1,7 @@
 import { type DisplayZoneLayoutId, isDisplayZoneLayoutId } from './display-zones';
 import { type LayoutPreset, parseLayoutPresets } from './layout-presets';
 import { parseScratchpad, type ScratchpadEntry } from './scratchpad';
+import { parseStackingOrder } from './stacking-order';
 import { parseWindowRules, type WindowRule } from './window-rules';
 import { isTilingLayoutId, type TilingLayoutId, type WindowRect } from './window-types';
 
@@ -42,6 +43,8 @@ export interface WindowsMeta {
   presets: LayoutPreset[];
   /** Virtual display zones inside the viewport (slice 8). */
   displayZones: DisplayZoneLayoutId;
+  /** Floating-window stacking order, bottom -> top (slice 11). */
+  stackingOrder: string[];
 }
 
 export function defaultWindowsMeta(): WindowsMeta {
@@ -58,6 +61,7 @@ export function defaultWindowsMeta(): WindowsMeta {
     scratchpad: [],
     presets: [],
     displayZones: 'single',
+    stackingOrder: [],
   };
 }
 
@@ -138,6 +142,7 @@ export function parseWindowsMeta(value: unknown): WindowsMeta {
     scratchpad: parseScratchpad(raw.scratchpad),
     presets: parseLayoutPresets(raw.presets),
     displayZones: isDisplayZoneLayoutId(raw.displayZones) ? raw.displayZones : 'single',
+    stackingOrder: parseStackingOrder(raw.stackingOrder),
   };
 }
 
