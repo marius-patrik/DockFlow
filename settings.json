@@ -1306,6 +1306,17 @@
           "default": false
         },
         {
+          "key": "editor.pinnedTabSizing",
+          "label": "Pinned tab sizing",
+          "description": "Pinned tabs stay first in their tab group and are spared by Close others / Close to the right. Compact renders pinned tabs icon-only.",
+          "type": "select",
+          "default": "normal",
+          "options": [
+            { "value": "normal", "label": "Normal" },
+            { "value": "compact", "label": "Compact (icon only)" }
+          ]
+        },
+        {
           "key": "editor.fontSize",
           "label": "Editor font size",
           "description": "Code editor font size in pixels.",

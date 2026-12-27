@@ -70,6 +70,12 @@ interface AppState {
   /** Path of the preview (ephemeral) editor tab, if any
    * (`editor.previewTabs`); transient, never persisted. */
   previewFile: string | null;
+  /** Ids of pinned Dockview panels, mirrored from Dockview's PinnedTabs
+   * module (the flag itself serialises with the layout blob). */
+  pinnedPanelIds: string[];
+  /** Recently closed editor paths, most recent first (Ctrl+Shift+T);
+   * persisted locally. */
+  closedFiles: string[];
   /** Last known layout (localStorage-persisted, account-synced). */
   layoutBlob: LayoutBlob | null;
   /** ISO timestamp of the last layout save (local or server). */
@@ -133,6 +139,8 @@ interface AppState {
    * on, opens as the preview tab unless `permanent` (double-click). */
   openFile: (path: string, options?: { permanent?: boolean }) => void;
   setPreviewFile: (path: string | null) => void;
+  setPinnedPanelIds: (ids: string[]) => void;
+  setClosedFiles: (paths: string[]) => void;
   setLayoutBlob: (blob: LayoutBlob | null, updatedAt?: string | null) => void;
   setAuthDialogOpen: (open: boolean) => void;
   setOmnibarLocation: (location: OmnibarLocation) => void;
@@ -184,6 +192,8 @@ export const useAppStore = create<AppState>()(
       recentFiles: [],
       dirtyFiles: {},
       previewFile: null,
+      pinnedPanelIds: [],
+      closedFiles: [],
       layoutBlob: null,
       layoutUpdatedAt: null,
       authDialogOpen: false,
@@ -229,6 +239,8 @@ export const useAppStore = create<AppState>()(
           previewFile: dirty ? keepPreviewOpen(state.previewFile, path) : state.previewFile,
         })),
       setPreviewFile: (path) => set({ previewFile: path }),
+      setPinnedPanelIds: (ids) => set({ pinnedPanelIds: ids }),
+      setClosedFiles: (paths) => set({ closedFiles: paths }),
       openFile: (path, options) => {
         if (isDocumentPath(path)) {
           openDocumentPath(path);
@@ -292,6 +304,7 @@ export const useAppStore = create<AppState>()(
         tabDisplay: state.tabDisplay,
         pinnedPanels: state.pinnedPanels,
         recentFiles: state.recentFiles,
+        closedFiles: state.closedFiles,
         secondaryOpen: state.secondaryOpen,
         secondaryLocation: state.secondaryLocation,
         secondarySize: state.secondarySize,

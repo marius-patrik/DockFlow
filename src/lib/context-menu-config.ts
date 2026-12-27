@@ -126,6 +126,8 @@ export const CONTEXT_MENU_CATALOG: Record<string, { id: string; label: string }[
     { id: 'tab.float', label: 'Float tab' },
     { id: 'tab.split-right', label: 'Split right' },
     { id: 'tab.split-below', label: 'Split below' },
+    { id: 'tab.pin', label: 'Pin / unpin tab' },
+    { id: 'tab.reopen-closed', label: 'Reopen closed editor' },
     { id: 'tab.close', label: 'Close' },
     { id: 'tab.close-others', label: 'Close others' },
     { id: 'tab.close-right', label: 'Close to the right' },

@@ -90,9 +90,11 @@ import {
   PANEL_IDS,
   type PanelId,
   panelTitle,
+  reopenClosedEditor,
   resetLayout,
   saveLayout,
   splitPanelById,
+  togglePinPanelById,
   toggleSecondaryPanel,
   toggleSecondarySidebar,
 } from '@/lib/layout';
@@ -417,6 +419,8 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
   if (targetInfo?.type === 'tab' && targetInfo.panelId) {
     const id = targetInfo.panelId;
     const previewPath = useAppStore.getState().previewFile;
+    const isPinned = useAppStore.getState().pinnedPanelIds.includes(id);
+    const hasClosed = useAppStore.getState().closedFiles.length > 0;
     if (previewPath && id === `editor:${previewPath}`) {
       builtinTargetActions.push({
         id: 'tab.keep-open',
@@ -450,6 +454,21 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
         icon: Rows2,
         onSelect: () => split('below'),
       },
+      {
+        id: 'tab.pin',
+        label: isPinned ? 'Unpin tab' : 'Pin tab',
+        onSelect: () => togglePinPanelById(id),
+      },
+      ...(hasClosed
+        ? [
+            {
+              id: 'tab.reopen-closed',
+              label: 'Reopen closed editor',
+              shortcut: bindingLabel('window.reopen-closed') ?? undefined,
+              onSelect: reopenClosedEditor,
+            },
+          ]
+        : []),
       { id: 'tab.close', label: 'Close', icon: X, onSelect: () => closePanelById(id) },
       {
         id: 'tab.close-others',

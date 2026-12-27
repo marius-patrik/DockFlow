@@ -1,11 +1,12 @@
 import type { IDockviewPanelHeaderProps } from 'dockview-react';
+import { Pin } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { X } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { FileTypeIcon } from '@/lib/file-icons';
 import type { PanelId } from '@/lib/layout';
-import { keepEditorTabOpen } from '@/lib/layout';
+import { closePanelById, keepEditorTabOpen } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 
@@ -30,6 +31,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
     : (props.params?.path ?? null);
   const dirty = useAppStore((state) => (filePath ? Boolean(state.dirtyFiles[filePath]) : false));
   const preview = useAppStore((state) => Boolean(filePath) && state.previewFile === filePath);
+  const pinned = useAppStore((state) => state.pinnedPanelIds.includes(props.api.id));
   const iconId = props.api.id.startsWith('browser:')
     ? 'browser'
     : props.api.id.startsWith('document:') || props.api.id.startsWith('pdf:')
@@ -54,6 +56,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
         data-ctx-panel-id={props.api.id}
         data-ctx-label={label}
         data-preview-tab={preview || undefined}
+        data-pinned-tab={pinned || undefined}
         role="tab"
         aria-selected={props.api.isActive}
         tabIndex={-1}
@@ -80,29 +83,35 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
         {/* 12px slot = close glyph size, so text→close and close→edge
             measure the same --tab-spacing as edge→icon / icon→text. */}
         <span className="relative flex size-3 shrink-0 items-center justify-center">
-          {dirty ? <span data-dirty-dot className="size-2 rounded-full bg-foreground/70" /> : null}
-          <button
-            type="button"
-            aria-label={`Close ${label}`}
-            /* Dirty swap is CSS-driven (index.css [data-dirty-close]):
+          {pinned && !dirty ? (
+            <Pin className="size-3" aria-label="Pinned" />
+          ) : dirty ? (
+            <span data-dirty-dot className="size-2 rounded-full bg-foreground/70" />
+          ) : null}
+          {pinned && !dirty ? null : (
+            <button
+              type="button"
+              aria-label={`Close ${label}`}
+              /* Dirty swap is CSS-driven (index.css [data-dirty-close]):
                unlayered .dv-tab button display beats Tailwind's
                layered `hidden`, which left dot+button both rendered. */
-            data-dirty-close={dirty || undefined}
-            onPointerDown={(event) => event.stopPropagation()}
-            onClick={(event) => {
-              event.stopPropagation();
-              if (
-                dirty &&
-                getSettingsValues()['general.confirmCloseDirty'] !== false &&
-                !window.confirm(`Close ${label} with unsaved changes?`)
-              ) {
-                return;
-              }
-              props.api.close();
-            }}
-          >
-            <X className="size-3" />
-          </button>
+              data-dirty-close={dirty || undefined}
+              onPointerDown={(event) => event.stopPropagation()}
+              onClick={(event) => {
+                event.stopPropagation();
+                if (
+                  dirty &&
+                  getSettingsValues()['general.confirmCloseDirty'] !== false &&
+                  !window.confirm(`Close ${label} with unsaved changes?`)
+                ) {
+                  return;
+                }
+                closePanelById(props.api.id);
+              }}
+            >
+              <X className="size-3" />
+            </button>
+          )}
         </span>
       </div>
     </Tip>

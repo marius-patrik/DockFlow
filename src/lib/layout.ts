@@ -15,6 +15,7 @@ import {
   panelTitle,
   pathFromPanelId,
 } from '@/lib/layout/panel-registry';
+import { closableTabIds, popClosedFile, pushClosedFile } from '@/lib/pinned-tabs';
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import {
@@ -577,6 +578,10 @@ function syncStore() {
   }
   const panelIds = api.panels.map((panel) => panel.id);
   if (panelIds.join('\n') !== store.panelIds.join('\n')) store.setPanelIds(panelIds);
+  const pinnedPanelIds = api.panels.filter((panel) => panel.api.isPinned).map((panel) => panel.id);
+  if (pinnedPanelIds.join('\n') !== store.pinnedPanelIds.join('\n')) {
+    store.setPinnedPanelIds(pinnedPanelIds);
+  }
   const activePanelId = api.activePanel?.id ?? null;
   if (activePanelId !== store.activePanelId) store.setActivePanelId(activePanelId);
   const openFiles = panelIds
@@ -1192,9 +1197,44 @@ export function initLayout(event: DockviewReadyEvent) {
   });
 }
 
+/** Record an editor tab on the recently-closed stack (Ctrl+Shift+T)
+ * before it closes. Preview replacement bypasses this on purpose:
+ * auto-closed previews are not user closes. */
+function recordClosedEditor(panel: { id: string } | undefined) {
+  if (!panel) return;
+  const path = pathFromPanelId(panel.id);
+  if (!path) return;
+  const store = useAppStore.getState();
+  store.setClosedFiles(pushClosedFile(store.closedFiles, path));
+}
+
 export function closePanelById(id: string) {
+  recordClosedEditor(api?.getPanel(id));
   api?.getPanel(id)?.api.close();
   syncStore();
+}
+
+/** Pin/unpin a tab (Dockview PinnedTabs: pinned tabs render first in
+ * their group and bulk-close operations spare them). Pinning an editor
+ * tab also makes it permanent (ends preview state). */
+export function togglePinPanelById(id: string) {
+  const panel = api?.getPanel(id);
+  if (!panel) return;
+  const next = !panel.api.isPinned;
+  panel.api.setPinned(next);
+  const path = pathFromPanelId(id);
+  if (next && path) keepEditorTabOpen(path);
+  syncStore();
+  saveLayout();
+}
+
+/** Reopen the most recently closed editor (Ctrl+Shift+T), as a
+ * permanent tab. No-op when the stack is empty/all open. */
+export function reopenClosedEditor() {
+  const store = useAppStore.getState();
+  const { path, rest } = popClosedFile(store.closedFiles, new Set(store.openFiles));
+  store.setClosedFiles(rest);
+  if (path) openFileInEditor(path, { permanent: true });
 }
 
 /** Tab context-menu operations, all by panel id so right-clicking a
@@ -1209,8 +1249,19 @@ export function activatePanelById(id: string) {
 export function closeOtherPanels(id: string) {
   const panel = api?.getPanel(id);
   if (!panel) return;
+  const pinned = new Set(panel.group.panels.filter((p) => p.api.isPinned).map((p) => p.id));
+  const closable = new Set(
+    closableTabIds(
+      panel.group.panels.map((p) => p.id),
+      pinned,
+      id,
+    ),
+  );
   for (const other of [...panel.group.panels]) {
-    if (other.id !== id) other.api.close();
+    if (closable.has(other.id)) {
+      recordClosedEditor(other);
+      other.api.close();
+    }
   }
   panel.api.setActive();
   syncStore();
@@ -1221,7 +1272,20 @@ export function closePanelsToRight(id: string) {
   if (!panel) return;
   const panels = panel.group.panels;
   const index = panels.findIndex((entry) => entry.id === id);
-  for (const other of panels.slice(index + 1)) other.api.close();
+  const pinned = new Set(panels.filter((p) => p.api.isPinned).map((p) => p.id));
+  const closable = new Set(
+    closableTabIds(
+      panels.slice(index + 1).map((p) => p.id),
+      pinned,
+      id,
+    ),
+  );
+  for (const other of panels.slice(index + 1)) {
+    if (closable.has(other.id)) {
+      recordClosedEditor(other);
+      other.api.close();
+    }
+  }
   syncStore();
 }
 
@@ -1349,6 +1413,7 @@ export function splitPanel(direction: 'right' | 'below', id?: PanelId): boolean 
 export function closeActivePanel() {
   const active = api?.activePanel;
   if (!active) return;
+  recordClosedEditor(active);
   active.api.close();
   syncStore();
 }

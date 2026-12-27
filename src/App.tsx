@@ -93,11 +93,13 @@ import {
   PANEL_IDS,
   panelTitle,
   prefetchPanelsOnIdle,
+  reopenClosedEditor,
   setLayoutSyncHandler,
   setSecondaryPanelLocation,
   setSecondarySidebarSide,
   setSecondarySidebarWidth,
   splitPanel,
+  togglePinPanelById,
   toggleSecondaryPanel,
   toggleSecondarySidebar,
   useDockAreaState,
@@ -689,6 +691,23 @@ function DockflowShell() {
         handler: closeActivePanel,
       }),
       registerCommand({
+        id: 'window.reopen-closed',
+        label: 'Reopen closed editor',
+        category: 'Window',
+        defaultBinding: 'mod+shift+t',
+        handler: reopenClosedEditor,
+      }),
+      registerCommand({
+        id: 'window.toggle-pin-tab',
+        label: 'Pin / unpin active tab',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => {
+          const activeId = useAppStore.getState().activePanelId;
+          if (activeId) togglePinPanelById(activeId);
+        },
+      }),
+      registerCommand({
         id: 'window.maximize',
         label: 'Maximize / restore panel',
         category: 'Window',
@@ -906,6 +925,11 @@ function DockflowShell() {
                     // which index.css pins to the viewport — without that,
                     // boundedWithinViewport meant bounded within this card.
                     floatingGroupBounds="boundedWithinViewport"
+                    pinnedTabs={{
+                      enabled: true,
+                      compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
+                      contextMenuItem: false,
+                    }}
                     onReady={(event) => {
                       initLayout(event);
                       setLayoutReady(true);
