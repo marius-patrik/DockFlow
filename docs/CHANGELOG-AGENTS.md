@@ -3647,3 +3647,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   github-i18n + i18n-parity + codespaces/enterprise 24/24.
   Remaining deep surfaces annotated in parity; box stays open.
   Parity 170/176, 6 open.
+- 2026-12-27: Image parity slice 23 — import workflows §38
+  (`src/lib/image-import.ts` 15-source catalogue + drop/place/
+  rasterise/profile/stack planners, `src/server/image-import.ts`
+  place embedded/linked smart objects with `placed` provenance,
+  Replace Contents, load-into-stack, ffmpeg video frames,
+  SSRF-guarded URL import, clipboard profile policy, SVG/PDF
+  rasterisation, EPS/scanner honest status; panel Import & place
+  section; 9 new `image.*` auto-MCP, 323 image tools). Verified
+  unit tests 10/10 new, verification probes 12/12, smoke slice-23
+  checks. Compound parity boxes stay unchecked (602 open).
