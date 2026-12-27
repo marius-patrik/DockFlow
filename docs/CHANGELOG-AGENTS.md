@@ -3575,3 +3575,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   mid-edit. Adoption pins extended (22/22 with engine suite);
   client-only. Remaining: PCB/Image/Video/Music helpers, CAD
   optional fields.
+- 2026-12-27: VS Code slice 9 long tail 5 workbench chrome + tree
+  settings (contract `docs/plans/vscode-workbench-chrome.md`):
+  `window.menuBarVisibility` classic/compact/toggle(Alt)/hidden on
+  the menubar element (compact = one hamburger menu with the same
+  submenus, Window/Help unified as item lists), `window.commandCenter`
+  and `workbench.statusBarVisible` master switches (edit mode still
+  shows), `workbench.treeExpandMode` single/double click (twistie
+  always toggles), `workbench.listHorizontalScrolling` Explorer
+  horizontal scroll with untruncated names, `explorer.incrementalNaming`
+  simple/smart/disabled create prefill (VS Code profile ships simple).
+  All theme-managed, stock defaults reproduce Dockflow, pure
+  resolvers in `src/lib/workbench-options/`, shell-layout settingsKeys
+  declared. Parity 158 -> 164 checked / 487 open; unit tests 7/7 new.
+  Client-only.

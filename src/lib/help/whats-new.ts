@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Workbench chrome settings: menu bar classic/compact/toggle/hidden, command centre and status bar switches, Explorer double-click expand, horizontal list scrolling, and simple/smart/off new-file naming (VS Code profile uses simple)',
+    surface: 'Settings → Layout / Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Document picture and chart number fields behave like numeric settings: clear safely, Esc undoes, decimal commas parse, empty means natural size / Auto',
     surface: 'Document → Picture / Chart',
   },
