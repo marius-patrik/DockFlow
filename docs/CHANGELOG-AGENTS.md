@@ -1067,3 +1067,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   (all/before/range) auto-MCP, stats dashboard component with period
   picker + private listening mode (recordPlay gated, localStorage).
   Verified `scripts/music-stats-smoke.ts`. Parity 63/488.
+- 2026-12-27: Styling §T + §L (editor/terminal geometry, menubar,
+  layout controls; stacked on §R/§S branch): 23 vars registered
+  (Editor/Terminal/Shell groups) with matching index.css defaults,
+  stock look unchanged. `--editor-line-height` 0 = density preset,
+  positive overrides; gutter/min-chars/cursor/padding/minimap
+  scale/max-column/opacity read in `useMonacoOptions` + Monaco theme
+  palette, clamped via new pure `parseThemeVarNumber` (unit-tested).
+  Terminal padding/line-height/letter-spacing/cursor-width vars
+  (xterm options live on theme change). `--menubar-item-*` +
+  `--layout-controls-*` consumed by data-slot/shell-element CSS;
+  bars keep chrome element height per spacing contract.
+  STYLING-ENGINE 155→162 done / 74 open; breadcrumb + title-text
+  boxes annotated (no such elements yet). Client-only, hard-reload.

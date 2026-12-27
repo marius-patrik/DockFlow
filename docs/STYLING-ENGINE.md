@@ -434,14 +434,22 @@ parameter values. Every row must be a Dockflow parameter:
   over the `--window-control-*` parameter set (button box, disc,
   glyph, order, hover/disabled), functional actions
 - [x] Menubar as shell element; toolbar-actions element
-- [ ] Menu bar item padding/font vars
+- [x] Menu bar item padding/font vars (`--menubar-item-padding-x`
+  defaults to 1.5x shell spacing, `--menubar-gap`,
+  `--menubar-item-font-size/-weight/-radius/-hover-background`;
+  status-bar menubar keeps `--statusbar-item-padding-x`)
 - [x] Traffic-light glyph colour/size/opacity/stroke + hover vars
 - [x] Caption button width/height/radius vars (Windows preset 46px × full height)
-- [ ] Title text alignment/font vars (centre macOS, left Windows)
-- [ ] Layout-controls cluster styling vars (must match theme;
-  functional toggles)
-- [ ] Command-centre (centred omnibar) width/radius vars —
-  omnibar vars exist, width missing
+- [ ] Title text alignment/font vars (centre macOS, left Windows;
+  no window-title element exists yet — titlebar carries shell
+  elements, so this lands with that element)
+- [x] Layout-controls cluster styling vars
+  (`--layout-controls-size/-icon-size/-radius`; in title/status bars
+  the button box follows `--chrome-element-height` per the spacing
+  contract, the size var governs sidebar/standalone placement)
+- [x] Command-centre (centred omnibar) width/radius vars
+  (`--omnibar-width-header/-min-width/-max-width` §Q + omnibar
+  radius var)
 
 ## M. Sidebar
 
@@ -570,11 +578,23 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Terminal palette (20 vars), cursor style/blink settings
 - [ ] Full VS Code token-colour key coverage (see parity/vscode
   §29) mapped onto editor vars
-- [ ] Editor line height / letter spacing vars
-- [ ] Gutter width / line-number padding vars
-- [ ] Minimap width/opacity vars
-- [ ] Breadcrumb height/font vars
-- [ ] Terminal padding vars
+- [x] Editor line height / letter spacing vars
+  (`--editor-line-height` 0 = density preset, positive overrides;
+  `--editor-letter-spacing`, `--editor-cursor-width`,
+  `--editor-padding-y` defaults to `--main-gap`; all read in
+  `useMonacoOptions`, clamped via `parseThemeVarNumber`)
+- [x] Gutter width / line-number padding vars
+  (`--editor-gutter-width` = Monaco `lineDecorationsWidth`,
+  `--editor-line-number-min-chars` = `lineNumbersMinChars`)
+- [x] Minimap width/opacity vars (`--editor-minimap-max-column`
+  is the width proxy Monaco exposes, `--editor-minimap-scale`,
+  `--editor-minimap-opacity` feeds `minimap.foregroundOpacity`)
+- [ ] Breadcrumb height/font vars (no breadcrumb UI exists yet;
+  lands with that element)
+- [x] Terminal padding vars (`--terminal-padding-x/-y` container
+  inset, FitAddon accounts for it; `--terminal-line-height`/
+  `-letter-spacing`/`-cursor-width` xterm options, live on theme
+  change)
 
 ## U. Chat surfaces
 
