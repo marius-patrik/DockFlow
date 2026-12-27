@@ -576,6 +576,21 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_placement_array') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_placement_setPosition'),
 );
+// Slice 11: 3D viewer scene engine.
+const view3d = await import('../src/lib/kicad/view3d');
+const scene11 = view3d.buildBoardScene(board10);
+check(
+  '3d scene substrate + components',
+  scene11.boxes.some((b) => b.kind === 'substrate') &&
+    scene11.boxes.some((b) => b.kind === 'component'),
+);
+check('3d gltf export', JSON.parse(view3d.exportGltf(board10)).asset.version === '2.0');
+check(
+  'MCP view3d tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_scene') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_collisions') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_exportGltf'),
+);
 check(
   'MCP output tools projected',
   kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_fabricationBundle'),
