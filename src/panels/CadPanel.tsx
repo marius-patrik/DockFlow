@@ -20,6 +20,7 @@ import { AssemblySection } from '@/components/cad/AssemblySection';
 import { HistorySection } from '@/components/cad/HistorySection';
 import { MaterialsSection } from '@/components/cad/MaterialsSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
+import { SimulationSection } from '@/components/cad/SimulationSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -1880,6 +1881,7 @@ export function CadPanel() {
           onChange={applyDesign}
           onNotice={setError}
         />
+        <SimulationSection design={design} onChange={applyDesign} onNotice={setError} />
         <AssemblySection
           design={design}
           savedDesigns={list.data ?? []}
