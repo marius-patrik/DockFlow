@@ -16,6 +16,7 @@ import {
   DownloadIcon,
   EarthIcon,
   EyeIcon,
+  EyeOffIcon,
   FilePenLineIcon,
   FileTextIcon,
   FolderOpenIcon,
@@ -252,6 +253,7 @@ export const Terminal = animatedIcon(TerminalIcon, 'Terminal');
 export const ChevronDown = animatedIcon(ChevronDownIcon, 'ChevronDown');
 export const ChevronLeft = animatedIcon(ChevronLeftIcon, 'ChevronLeft');
 export const Eye = animatedIcon(EyeIcon, 'Eye');
+export const EyeOff = animatedIcon(EyeOffIcon, 'EyeOff');
 export const GitCommitHorizontal = animatedIcon(GitCommitHorizontalIcon, 'GitCommitHorizontal');
 export const PanelLeftClose = animatedIcon(PanelLeftCloseIcon, 'PanelLeftClose');
 export const RefreshCw = animatedIcon(RefreshCwIcon, 'RefreshCw');

@@ -1,10 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleUserRound, LogIn } from 'lucide-react';
 import { useState } from 'react';
-import { ChevronsUpDown, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
+import { ChevronsUpDown, Eye, EyeOff, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
 import { GitHubConnectDialog } from '@/components/GitHubConnectDialog';
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
 import { AccountSettingsItem, SignedOutSettingsButton } from '@/components/SettingsButton';
+import { Tip } from '@/components/Tip';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -37,6 +38,13 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { linkSocial, signIn, signOut, signUp, useSession } from '@/lib/auth-client';
+import { authErrorMessage } from '@/lib/auth-form/auth-error-message';
+import { estimatePasswordStrength } from '@/lib/auth-form/estimate-password-strength';
+import { validateAuthEmail } from '@/lib/auth-form/validate-auth-email';
+import {
+  AUTH_PASSWORD_MIN_LENGTH,
+  validateAuthPassword,
+} from '@/lib/auth-form/validate-auth-password';
 import { siApple, siGithub, siGoogle } from '@/lib/brand-icons';
 import { clearClipboardHistory } from '@/lib/clipboard';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
@@ -363,6 +371,28 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
   );
 }
 
+/** Four-segment sign-up strength meter; the text label carries the meaning. */
+function PasswordStrengthMeter({ password }: { password: string }) {
+  const strength = estimatePasswordStrength(password);
+  return (
+    <div id="auth-password-hint" className="flex items-center gap-2">
+      <div className="flex flex-1 gap-1" aria-hidden="true">
+        {[0, 1, 2, 3].map((segment) => (
+          <span
+            key={segment}
+            className={`h-1 flex-1 rounded-full ${
+              password && segment <= strength.score ? 'bg-primary' : 'bg-muted'
+            }`}
+          />
+        ))}
+      </div>
+      <span className="text-xs text-muted-foreground">
+        {password ? strength.label : `At least ${AUTH_PASSWORD_MIN_LENGTH} characters`}
+      </span>
+    </div>
+  );
+}
+
 /** Global sign-in dialog, mounted once in App and opened via the store. */
 export function AuthDialog() {
   const open = useAppStore((state) => state.authDialogOpen);
@@ -375,26 +405,48 @@ export function AuthDialog() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [touched, setTouched] = useState({ email: false, password: false });
+  const [showPassword, setShowPassword] = useState(false);
+  const [capsLock, setCapsLock] = useState(false);
+
+  const emailError = touched.email ? validateAuthEmail(email) : null;
+  const passwordError = touched.password ? validateAuthPassword(password, mode) : null;
+
+  const close = (next: boolean) => {
+    if (!next) {
+      setPassword('');
+      setError(null);
+      setTouched({ email: false, password: false });
+      setShowPassword(false);
+      setCapsLock(false);
+    }
+    setOpen(next);
+  };
 
   const submit = async () => {
+    setTouched({ email: true, password: true });
+    if (validateAuthEmail(email) || validateAuthPassword(password, mode)) return;
     setBusy(true);
     setError(null);
     const result =
       mode === 'sign-up'
-        ? await signUp.email({ name: name || email.split('@')[0], email, password })
-        : await signIn.email({ email, password });
+        ? await signUp.email({
+            name: name || email.trim().split('@')[0],
+            email: email.trim(),
+            password,
+          })
+        : await signIn.email({ email: email.trim(), password });
     setBusy(false);
     if (result.error) {
-      setError(result.error.message ?? 'Authentication failed');
+      setError(authErrorMessage(result.error, mode));
       return;
     }
-    setOpen(false);
-    setPassword('');
+    close(false);
     await queryClient.invalidateQueries();
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={close}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{mode === 'sign-up' ? 'Create account' : 'Welcome back'}</DialogTitle>
@@ -446,22 +498,80 @@ export function AuthDialog() {
             <Input
               id="auth-email"
               type="email"
+              inputMode="email"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
+              onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
               autoComplete="email"
+              aria-invalid={emailError ? true : undefined}
+              aria-describedby={emailError ? 'auth-email-error' : undefined}
             />
+            {emailError ? (
+              <p id="auth-email-error" className="text-xs text-destructive">
+                {emailError}
+              </p>
+            ) : null}
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor="auth-password">Password</Label>
-            <Input
-              id="auth-password"
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-              autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
-            />
+            <div className="relative">
+              <Input
+                id="auth-password"
+                type={showPassword ? 'text' : 'password'}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                onBlur={() => {
+                  setTouched((prev) => ({ ...prev, password: true }));
+                  setCapsLock(false);
+                }}
+                onKeyDown={(event) => setCapsLock(event.getModifierState('CapsLock'))}
+                onKeyUp={(event) => setCapsLock(event.getModifierState('CapsLock'))}
+                autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
+                aria-invalid={passwordError ? true : undefined}
+                aria-describedby={
+                  passwordError
+                    ? 'auth-password-error'
+                    : mode === 'sign-up'
+                      ? 'auth-password-hint'
+                      : undefined
+                }
+                className="pr-9"
+              />
+              <Tip content={showPassword ? 'Hide password' : 'Show password'}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="absolute top-1/2 right-1 size-7 -translate-y-1/2"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                >
+                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </Button>
+              </Tip>
+            </div>
+            {capsLock ? (
+              <p aria-live="polite" className="text-xs text-muted-foreground">
+                Caps Lock is on.
+              </p>
+            ) : null}
+            {passwordError ? (
+              <p id="auth-password-error" className="text-xs text-destructive">
+                {passwordError}
+              </p>
+            ) : mode === 'sign-up' ? (
+              <PasswordStrengthMeter password={password} />
+            ) : null}
           </div>
-          {error ? <p className="text-sm text-destructive">{error}</p> : null}
+          {error ? (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          ) : null}
           <DialogFooter className="flex-col gap-2 sm:flex-col">
             <Button type="submit" disabled={busy || !email || !password}>
               {busy ? 'Working…' : mode === 'sign-up' ? 'Create account' : 'Sign in'}
@@ -472,6 +582,8 @@ export function AuthDialog() {
               onClick={() => {
                 setMode(mode === 'sign-up' ? 'sign-in' : 'sign-up');
                 setError(null);
+                setTouched({ email: false, password: false });
+                setCapsLock(false);
               }}
             >
               {mode === 'sign-up' ? 'Already have an account? Sign in' : 'New here? Create account'}

@@ -425,7 +425,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Sign-in/up: inline validation, password strength + show
   toggle, caps-lock hint, paste-friendly OTP, error copy that
   distinguishes wrong-password/no-account/network without leaking
-  account existence beyond policy.
+  account existence beyond policy. (Phase 7, docs/plans/ux-phase7.md:
+  inline per-field validation with aria wiring, show/hide toggle,
+  caps-lock hint, sign-up strength meter, honest error mapping with
+  no existence leak — unit tests 4/4. Remaining: paste-friendly OTP
+  when an OTP flow exists; headless screenshot.)
 - [ ] **P0** Social/device flows: clear steps, code copy button, waiting
   state with cancel, success confirmation naming the account connected.
 - [ ] **P0** Session expiry: warn before, preserve work, re-auth in place

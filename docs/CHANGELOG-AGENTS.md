@@ -994,3 +994,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   Parity 87 -> 100/176. Smoke 29/29 incl. sealed-box round-trip;
   tsc clean in touched files (pre-existing IllustratorPanel syntax
   error on HEAD). Live GitHub data not exercised (no test token).
+- 2026-12-27: UX phase 7 (auth form, §17 P0): pure
+  `src/lib/auth-form/` (email/password validation, strength estimate,
+  honest error mapping with no account-existence leak on sign-in) +
+  AuthDialog inline per-field errors (aria-invalid/describedby,
+  role=alert form error), show/hide password (new animated EyeOff),
+  caps-lock hint, sign-up four-segment strength meter with text label,
+  close clears password/errors. Unit tests 4/4
+  (`tests/unit/auth-form.test.ts`), Biome clean on touched files
+  (pre-existing AccountMenu complexity warning only), bun build ok.
+  Contract `docs/plans/ux-phase7.md`; §17 box annotated partial
+  (OTP paste awaits an OTP flow; headless screenshot pending).
+  Client-only, hard-reload after merge.

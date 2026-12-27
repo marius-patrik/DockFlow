@@ -388,7 +388,10 @@ Document), pop-out windows.
 - Better Auth email/password: **live**. Notes/settings/layouts/etc.
   per-user, session-gated; terminal WS rejects unauthenticated.
 - One account control only: sidebar footer; global sign-in dialog; every
-  SignInRequired panel has a working Sign in button.
+  SignInRequired panel has a working Sign in button. The dialog validates
+  inline per field (pure `src/lib/auth-form/`), offers show/hide password,
+  a caps-lock hint and a sign-up strength meter, and maps server errors to
+  honest copy without revealing account existence (UX phase 7).
 - GitHub: `gh` CLI device flow (no OAuth app) primary; OAuth provider
   wired with service scopes + account linking, env-gated, unconfigured.
 - Google: provider wired (Drive/Calendar/Gmail read scopes), env-gated,
