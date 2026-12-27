@@ -309,11 +309,11 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Sidebar header size/weight/transform/letter-spacing vars
 - [x] Status bar font size var; chat font size/line height vars
 - [x] Editor/terminal font size settings
-- [ ] Type scale tokens (xs/sm/base/lg/xl/display) as vars
-- [ ] Font weight tokens (normal/medium/semibold/bold)
-- [ ] Line-height tokens per surface (UI, prose, code, list)
-- [ ] Letter-spacing tokens per role (header, label, body)
-- [ ] Serif/display font var (Claude profile headings)
+- [x] Type scale tokens `--text-xs…--text-4xl`, `--text-display` vars (Typography group, theme editor)
+- [x] Font weight tokens `--font-weight-normal/medium/semibold/bold`
+- [x] Line-height tokens `--leading-ui/prose/code/list`
+- [x] Letter-spacing tokens `--tracking-tighter…widest` + role `--tracking-header/label/body`
+- [x] Serif/display font vars `--font-serif`, `--font-display`
 - [ ] Font feature settings var (ligatures, tabular numbers)
 - [ ] Per-surface font family override (sidebar, tabs, status bar)
 - [ ] Text truncation/fade width var for tab/list labels
@@ -322,7 +322,7 @@ parameter values. Every row must be a Dockflow parameter:
 
 - [x] UI icon packs (animated/static), file icon packs
 - [x] Per-panel + per-file icon mappings, custom SVG icons
-- [x] Icon size + stroke width settings; colour mode + tint
+- [x] Icon size + stroke width settings; colour mode + tint; `--icon-size` (+xs/sm/lg/xl steps) drives every lucide/animated icon at its size-* ratio, `appearance.iconSize` feeds it
 - [x] Animate-icons toggle, reduced-motion respect
 - [x] Activity/dock icon size vars
 - [ ] Icon pack format documented + importable (VS Code product

@@ -55,6 +55,26 @@ const length = (
   unit,
 });
 
+const num = (
+  group: string,
+  name: string,
+  label: string,
+  value: string,
+  min: number,
+  max: number,
+  step = 0.025,
+): ThemeVariable => ({
+  group,
+  name: `--${name}`,
+  label,
+  type: 'number',
+  dark: value,
+  light: value,
+  min,
+  max,
+  step,
+});
+
 export const THEME_VARIABLES: ThemeVariable[] = [
   // --- Core surfaces -------------------------------------------------------
   color('Core', 'background', 'Background', 'oklch(0.145 0 0)', 'oklch(1 0 0)'),
@@ -401,14 +421,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     type: 'text',
     dark: 'calc(var(--shell-spacing) * 1.5)',
     light: 'calc(var(--shell-spacing) * 1.5)',
-  },
-  {
-    group: 'Shape',
-    name: '--text-sm',
-    label: 'Small text size',
-    type: 'text',
-    dark: 'calc(13 / 14 * 1rem)',
-    light: 'calc(13 / 14 * 1rem)',
   },
   length('Shell', 'statusbar-font-size', 'Status bar font size', '12px', 9, 18, 1),
   length('Shell', 'omnibar-radius', 'Omnibar radius', '999px', 0, 999, 1),
@@ -1070,6 +1082,57 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     light: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   },
   length('Shape', 'icon-size', 'Icon size', '1rem', 0.75, 1.5, 0.0625, 'rem'),
+  length('Shape', 'icon-size-xs', 'Icon size XS', '0.75rem', 0.5, 1.25, 0.0625, 'rem'),
+  length('Shape', 'icon-size-sm', 'Icon size SM', '0.875rem', 0.5, 1.25, 0.0625, 'rem'),
+  length('Shape', 'icon-size-lg', 'Icon size LG', '1.25rem', 0.75, 2, 0.0625, 'rem'),
+  length('Shape', 'icon-size-xl', 'Icon size XL', '1.5rem', 0.75, 2.5, 0.0625, 'rem'),
+
+  // --- Typography -----------------------------------------------------------
+  // Type scale / weight / tracking / leading tokens (docs/STYLING-ENGINE.md
+  // §E): Tailwind text-*, font-*, tracking-* and leading-* utilities
+  // resolve through these vars, so profiles re-type the whole UI as data.
+  length('Typography', 'text-xs', 'Text XS', '0.857rem', 0.625, 1.25, 0.0625, 'rem'),
+  length('Typography', 'text-sm', 'Text SM', '0.929rem', 0.625, 1.25, 0.0625, 'rem'),
+  length('Typography', 'text-base', 'Text base', '1rem', 0.75, 1.5, 0.0625, 'rem'),
+  length('Typography', 'text-lg', 'Text LG', '1.143rem', 0.875, 1.75, 0.0625, 'rem'),
+  length('Typography', 'text-xl', 'Text XL', '1.429rem', 1, 2.25, 0.0625, 'rem'),
+  length('Typography', 'text-2xl', 'Text 2XL', '1.714rem', 1.25, 3, 0.0625, 'rem'),
+  length('Typography', 'text-3xl', 'Text 3XL', '2rem', 1.5, 3.5, 0.0625, 'rem'),
+  length('Typography', 'text-4xl', 'Text 4XL', '2.286rem', 1.75, 4, 0.0625, 'rem'),
+  length('Typography', 'text-display', 'Text display', '2.857rem', 2, 5, 0.0625, 'rem'),
+  num('Typography', 'font-weight-normal', 'Weight normal', '400', 100, 900, 50),
+  num('Typography', 'font-weight-medium', 'Weight medium', '500', 100, 900, 50),
+  num('Typography', 'font-weight-semibold', 'Weight semibold', '600', 100, 900, 50),
+  num('Typography', 'font-weight-bold', 'Weight bold', '700', 100, 900, 50),
+  length('Typography', 'tracking-tighter', 'Tracking tighter', '-0.05em', -0.1, 0.1, 0.005, 'em'),
+  length('Typography', 'tracking-tight', 'Tracking tight', '-0.025em', -0.1, 0.1, 0.005, 'em'),
+  length('Typography', 'tracking-normal', 'Tracking normal', '0em', -0.05, 0.1, 0.005, 'em'),
+  length('Typography', 'tracking-wide', 'Tracking wide', '0.025em', -0.05, 0.2, 0.005, 'em'),
+  length('Typography', 'tracking-wider', 'Tracking wider', '0.05em', -0.05, 0.3, 0.005, 'em'),
+  length('Typography', 'tracking-widest', 'Tracking widest', '0.1em', 0, 0.4, 0.005, 'em'),
+  length('Typography', 'tracking-header', 'Tracking header', '0.025em', -0.05, 0.3, 0.005, 'em'),
+  length('Typography', 'tracking-label', 'Tracking label', '0em', -0.05, 0.2, 0.005, 'em'),
+  length('Typography', 'tracking-body', 'Tracking body', '0em', -0.05, 0.1, 0.005, 'em'),
+  num('Typography', 'leading-ui', 'Line height UI', '1.4', 1, 2),
+  num('Typography', 'leading-prose', 'Line height prose', '1.625', 1.2, 2.2),
+  num('Typography', 'leading-code', 'Line height code', '1.5', 1, 2),
+  num('Typography', 'leading-list', 'Line height list', '1.45', 1, 2),
+  {
+    group: 'Typography',
+    name: '--font-serif',
+    label: 'Serif font family',
+    type: 'font',
+    dark: 'Georgia, "Times New Roman", serif',
+    light: 'Georgia, "Times New Roman", serif',
+  },
+  {
+    group: 'Typography',
+    name: '--font-display',
+    label: 'Display font family',
+    type: 'font',
+    dark: 'var(--font-sans)',
+    light: 'var(--font-sans)',
+  },
   {
     group: 'Shape',
     name: '--shadow-sm',
