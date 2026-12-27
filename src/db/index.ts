@@ -18,6 +18,13 @@ export function getDb(): NodePgDatabase<typeof schema> | null {
   return database;
 }
 
+/** Raw pg pool for the database client; null when DATABASE_URL is unset. */
+export function getPool(): Pool | null {
+  if (!process.env.DATABASE_URL) return null;
+  if (!database) getDb();
+  return pool ?? null;
+}
+
 export async function checkDatabase(): Promise<'connected' | 'not-configured' | 'unreachable'> {
   if (!process.env.DATABASE_URL) return 'not-configured';
   try {

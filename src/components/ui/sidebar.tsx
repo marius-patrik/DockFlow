@@ -177,7 +177,7 @@ function Sidebar({
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+          className="top-9 h-[calc(100%-2.25rem)] w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground data-[side=left]:top-9 data-[side=left]:h-[calc(100%-2.25rem)] [&>button]:hidden"
           style={
             {
               '--sidebar-width': SIDEBAR_WIDTH_MOBILE,

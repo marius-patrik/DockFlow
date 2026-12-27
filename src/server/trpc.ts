@@ -1,13 +1,16 @@
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { checkDatabase } from '../db';
-import { layouts, notes } from '../db/schema';
+import { layouts } from '../db/schema';
 import { auth, configuredProviders } from './auth';
+import { databaseRouter } from './database';
+import { diagramsRouter } from './diagrams';
 import { filesRouter } from './files';
 import { gitRouter } from './git';
 import { githubProcedures } from './github';
 import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } from './procedure';
+import { settingsRouter } from './settings';
 
 export type { Context } from './procedure';
 
@@ -21,36 +24,9 @@ export const appRouter = t.router({
   })),
   me: t.procedure.query(({ ctx }) => ctx.session?.user ?? null),
   authProviders: t.procedure.query(() => configuredProviders),
-  notes: t.router({
-    list: protectedProcedure.query(async ({ ctx }) => {
-      const db = requireDb();
-      return db
-        .select()
-        .from(notes)
-        .where(eq(notes.userId, ctx.session.user.id))
-        .orderBy(desc(notes.createdAt))
-        .limit(50);
-    }),
-    create: protectedProcedure
-      .input(z.object({ body: z.string().trim().min(1).max(2000) }))
-      .mutation(async ({ ctx, input }) => {
-        const db = requireDb();
-        const [note] = await db
-          .insert(notes)
-          .values({ body: input.body, userId: ctx.session.user.id })
-          .returning();
-        return note;
-      }),
-    delete: protectedProcedure
-      .input(z.object({ id: z.number().int().positive() }))
-      .mutation(async ({ ctx, input }) => {
-        const db = requireDb();
-        await db
-          .delete(notes)
-          .where(and(eq(notes.id, input.id), eq(notes.userId, ctx.session.user.id)));
-        return { deleted: input.id };
-      }),
-  }),
+  db: databaseRouter,
+  settings: settingsRouter,
+  diagrams: diagramsRouter,
   files: filesRouter,
   git: gitRouter,
   layouts: t.router({

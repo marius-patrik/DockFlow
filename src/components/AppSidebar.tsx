@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { GitBranch } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { siApple, siGithub, siGoogle } from 'simple-icons';
 import { AccountMenu } from '@/components/AuthControls';
+import { SidebarOmnibar } from '@/components/Omnibar';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import {
   Sidebar,
@@ -17,15 +17,11 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
-  SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { useSession } from '@/lib/auth-client';
-import { BrandIcon } from '@/lib/file-icons';
 import { openPanel, PANEL_IDS, panelTitle } from '@/lib/layout';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
-
-const serviceIcons = { github: siGithub, google: siGoogle, apple: siApple } as const;
 
 export function AppSidebar() {
   const { t } = useTranslation();
@@ -44,13 +40,8 @@ export function AppSidebar() {
       gitStatus.data.untracked.length
     : 0;
 
-  const integrations = useQuery({
-    ...trpc.integrations.status.queryOptions(),
-    enabled: Boolean(session),
-  });
-
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" className="inset-y-auto top-9 bottom-0 h-auto">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
@@ -68,6 +59,11 @@ export function AppSidebar() {
       </SidebarHeader>
 
       <SidebarContent>
+        <SidebarGroup className="pb-0">
+          <SidebarGroupContent>
+            <SidebarOmnibar />
+          </SidebarGroupContent>
+        </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel>{t('panels')}</SidebarGroupLabel>
           <SidebarGroupContent>
@@ -95,72 +91,6 @@ export function AppSidebar() {
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
-
-        {session && gitStatus.data ? (
-          <>
-            <SidebarSeparator />
-            <SidebarGroup>
-              <SidebarGroupLabel>{t('git')}</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton
-                      tooltip={gitStatus.data.branch}
-                      onClick={() => openPanel('git')}
-                    >
-                      <GitBranch />
-                      <span className="truncate">{gitStatus.data.branch}</span>
-                    </SidebarMenuButton>
-                    {changedCount > 0 ? <SidebarMenuBadge>{changedCount}</SidebarMenuBadge> : null}
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </>
-        ) : null}
-
-        {session ? (
-          <>
-            <SidebarSeparator />
-            <SidebarGroup>
-              <SidebarGroupLabel>{t('services')}</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {integrations.data && integrations.data.length > 0 ? (
-                    integrations.data.map((account) => {
-                      const icon = serviceIcons[account.providerId as keyof typeof serviceIcons];
-                      return (
-                        <SidebarMenuItem key={`${account.providerId}-${account.accountId}`}>
-                          <SidebarMenuButton
-                            tooltip={account.providerId}
-                            onClick={() =>
-                              account.providerId === 'github'
-                                ? openPanel('github')
-                                : openPanel('data')
-                            }
-                          >
-                            {icon ? <BrandIcon icon={icon} /> : <GitBranch />}
-                            <span className="capitalize">{account.providerId}</span>
-                          </SidebarMenuButton>
-                        </SidebarMenuItem>
-                      );
-                    })
-                  ) : (
-                    <SidebarMenuItem>
-                      <SidebarMenuButton
-                        tooltip="No services linked"
-                        onClick={() => openPanel('data')}
-                      >
-                        <BrandIcon icon={siGithub} />
-                        <span className="text-muted-foreground">None linked yet</span>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  )}
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          </>
-        ) : null}
       </SidebarContent>
 
       <SidebarFooter>

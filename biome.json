@@ -42,8 +42,22 @@
   },
   "overrides": [
     {
-      "includes": ["src/components/ui/**", "src/lib/highlighter.tsx"],
+      "includes": [
+        "src/components/ui/**",
+        "src/lib/highlighter.tsx",
+        "src/components/hairline/**",
+        "src/components/react-bits/**"
+      ],
       "linter": {
+        "enabled": false
+      }
+    },
+    {
+      "includes": ["src/components/hairline/**", "src/components/react-bits/**"],
+      "formatter": {
+        "enabled": false
+      },
+      "assist": {
         "enabled": false
       }
     }

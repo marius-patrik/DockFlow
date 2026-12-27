@@ -6,12 +6,12 @@ import {
   RotateCcw,
   Rows2,
   Save,
-  Search,
   SquareArrowOutUpRight,
   X,
 } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
+import { HeaderOmnibar } from '@/components/Omnibar';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -29,7 +29,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Kbd, KbdGroup } from '@/components/ui/kbd';
 import { Separator } from '@/components/ui/separator';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
@@ -38,38 +37,30 @@ import {
   floatActivePanel,
   maximizeActivePanel,
   panelTitle,
+  pathFromPanelId,
   popoutActivePanel,
   resetLayout,
-  retitlePanels,
   saveLayout,
   splitPanel,
 } from '@/lib/layout';
 import { useAppStore } from '@/store/app-store';
 
-const languages = [
-  { code: 'en', label: 'EN' },
-  { code: 'cs', label: 'CS' },
-  { code: 'sk', label: 'SK' },
-] as const;
-
-export function AppHeader({ onOpenPalette }: { onOpenPalette: () => void }) {
-  const { t, i18n } = useTranslation();
+export function AppHeader() {
+  const { t } = useTranslation();
   const activePanelId = useAppStore((state) => state.activePanelId);
-  const selectedFile = useAppStore((state) => state.selectedFile);
-
-  const changeLanguage = async (code: string) => {
-    await i18n.changeLanguage(code);
-    retitlePanels();
-  };
+  const activeFile = pathFromPanelId(activePanelId);
+  const activeFileDirty = useAppStore((state) =>
+    activeFile ? Boolean(state.dirtyFiles[activeFile]) : false,
+  );
 
   return (
     <motion.header
       initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3"
+      className="flex h-10 shrink-0 items-center gap-2 border-b border-border px-2"
     >
       <SidebarTrigger />
-      <Separator orientation="vertical" className="h-6" />
+      <Separator orientation="vertical" className="h-4" />
       <Breadcrumb>
         <BreadcrumbList>
           <BreadcrumbItem>
@@ -79,31 +70,36 @@ export function AppHeader({ onOpenPalette }: { onOpenPalette: () => void }) {
           <BreadcrumbItem>
             <BreadcrumbPage>
               {activePanelId ? panelTitle(activePanelId) : '—'}
-              {activePanelId === 'editor' && selectedFile ? (
-                <span className="ml-2 text-muted-foreground">{selectedFile}</span>
-              ) : null}
+              {activeFile ? <span className="ml-2 text-muted-foreground">{activeFile}</span> : null}
             </BreadcrumbPage>
           </BreadcrumbItem>
         </BreadcrumbList>
       </Breadcrumb>
 
-      <Button
-        variant="outline"
-        className="mx-auto w-full max-w-md justify-start gap-2 text-muted-foreground"
-        onClick={onOpenPalette}
-      >
-        <Search className="size-4" />
-        <span className="flex-1 truncate text-left">{t('search')}</span>
-        <KbdGroup>
-          <Kbd>⌘</Kbd>
-          <Kbd>K</Kbd>
-        </KbdGroup>
-      </Button>
+      <HeaderOmnibar />
+
+      {activeFile ? (
+        <Button
+          size="sm"
+          variant={activeFileDirty ? 'default' : 'ghost'}
+          disabled={!activeFileDirty}
+          className="h-7 gap-1.5 text-xs"
+          onClick={() =>
+            window.dispatchEvent(
+              new CustomEvent('dockflow:save-file', { detail: { path: activeFile } }),
+            )
+          }
+        >
+          <Save className="size-3.5" />
+          Save
+          {activeFileDirty ? <span className="size-1.5 rounded-full bg-current" /> : null}
+        </Button>
+      ) : null}
 
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" className="h-7 text-xs">
               <LayoutDashboard /> Layout
             </Button>
           }
@@ -177,19 +173,6 @@ export function AppHeader({ onOpenPalette }: { onOpenPalette: () => void }) {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-
-      <div className="flex items-center gap-0.5">
-        {languages.map((language) => (
-          <Button
-            key={language.code}
-            size="sm"
-            variant={i18n.language === language.code ? 'default' : 'ghost'}
-            onClick={() => void changeLanguage(language.code)}
-          >
-            {language.label}
-          </Button>
-        ))}
-      </div>
     </motion.header>
   );
 }

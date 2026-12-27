@@ -1,0 +1,351 @@
+{
+  "sections": [
+    {
+      "description": "Language and behaviour that applies across Dockflow.",
+      "fields": [
+        {
+          "default": "en",
+          "description": "Interface language. Applies immediately.",
+          "key": "general.language",
+          "label": "Language",
+          "options": [
+            {
+              "label": "English",
+              "value": "en"
+            },
+            {
+              "label": "Čeština",
+              "value": "cs"
+            },
+            {
+              "label": "Slovenčina",
+              "value": "sk"
+            }
+          ],
+          "type": "select"
+        },
+        {
+          "default": true,
+          "description": "Save changes automatically instead of waiting for the Save button.",
+          "key": "general.autosave",
+          "label": "Autosave settings",
+          "type": "boolean"
+        },
+        {
+          "default": true,
+          "description": "Ask before dropping tables, deleting files and similar irreversible actions.",
+          "key": "general.confirmDestructive",
+          "label": "Confirm destructive actions",
+          "type": "boolean"
+        },
+        {
+          "default": "overview",
+          "description": "Panel focused when Dockflow opens with a fresh layout.",
+          "key": "general.startPanel",
+          "label": "Start panel",
+          "options": [
+            {
+              "label": "Overview",
+              "value": "overview"
+            },
+            {
+              "label": "Files",
+              "value": "files"
+            },
+            {
+              "label": "Editor",
+              "value": "editor"
+            },
+            {
+              "label": "Terminal",
+              "value": "terminal"
+            },
+            {
+              "label": "Database",
+              "value": "data"
+            }
+          ],
+          "type": "select"
+        },
+        {
+          "default": "header",
+          "description": "Where the command palette button lives. Applies immediately; Cmd+K always works.",
+          "key": "general.omnibarLocation",
+          "label": "Omnibar location",
+          "options": [
+            {
+              "label": "Header",
+              "value": "header"
+            },
+            {
+              "label": "Status bar",
+              "value": "statusbar"
+            },
+            {
+              "label": "Sidebar",
+              "value": "sidebar"
+            },
+            {
+              "label": "Floating (draggable)",
+              "value": "floating"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ],
+          "type": "select"
+        }
+      ],
+      "id": "general",
+      "title": "General"
+    },
+    {
+      "description": "Theme and density of the shell.",
+      "fields": [
+        {
+          "default": "dark",
+          "key": "appearance.theme",
+          "label": "Theme",
+          "options": [
+            {
+              "label": "Dark",
+              "value": "dark"
+            },
+            {
+              "label": "Light",
+              "value": "light"
+            },
+            {
+              "label": "System",
+              "value": "system"
+            }
+          ],
+          "type": "select"
+        },
+        {
+          "default": "#7c6cf0",
+          "description": "Primary accent used for highlights.",
+          "key": "appearance.accentColor",
+          "label": "Accent colour",
+          "type": "color"
+        },
+        {
+          "default": "comfortable",
+          "key": "appearance.density",
+          "label": "Density",
+          "options": [
+            {
+              "label": "Compact",
+              "value": "compact"
+            },
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Spacious",
+              "value": "spacious"
+            }
+          ],
+          "type": "select"
+        },
+        {
+          "default": 14,
+          "key": "appearance.fontSize",
+          "label": "UI font size",
+          "max": 20,
+          "min": 11,
+          "step": 1,
+          "type": "slider"
+        },
+        {
+          "default": false,
+          "key": "appearance.sidebarCollapsed",
+          "label": "Collapse sidebar by default",
+          "type": "boolean"
+        },
+        {
+          "default": "icon-text",
+          "description": "How Dockview panel tabs are labelled. Applies immediately.",
+          "key": "appearance.tabDisplay",
+          "label": "Tab display",
+          "options": [
+            {
+              "label": "Icon + text",
+              "value": "icon-text"
+            },
+            {
+              "label": "Icon only",
+              "value": "icon"
+            },
+            {
+              "label": "Text only",
+              "value": "text"
+            }
+          ],
+          "type": "select"
+        }
+      ],
+      "id": "appearance",
+      "title": "Appearance"
+    },
+    {
+      "description": "Monaco editor preferences.",
+      "fields": [
+        {
+          "default": 2,
+          "key": "editor.tabSize",
+          "label": "Tab size",
+          "max": 8,
+          "min": 1,
+          "step": 1,
+          "type": "number"
+        },
+        {
+          "default": true,
+          "key": "editor.wordWrap",
+          "label": "Word wrap",
+          "type": "boolean"
+        },
+        {
+          "default": false,
+          "key": "editor.minimap",
+          "label": "Minimap",
+          "type": "boolean"
+        },
+        {
+          "default": 13,
+          "key": "editor.fontSize",
+          "label": "Editor font size",
+          "max": 24,
+          "min": 10,
+          "step": 1,
+          "type": "slider"
+        },
+        {
+          "default": true,
+          "key": "editor.formatOnSave",
+          "label": "Format on save",
+          "type": "boolean"
+        },
+        {
+          "default": ["80"],
+          "description": "Column guides to show in the editor.",
+          "key": "editor.rulers",
+          "label": "Rulers",
+          "options": [
+            {
+              "label": "80",
+              "value": "80"
+            },
+            {
+              "label": "100",
+              "value": "100"
+            },
+            {
+              "label": "120",
+              "value": "120"
+            }
+          ],
+          "type": "multiselect"
+        }
+      ],
+      "id": "editor",
+      "title": "Editor"
+    },
+    {
+      "description": "xterm.js terminal preferences.",
+      "fields": [
+        {
+          "default": 13,
+          "key": "terminal.fontSize",
+          "label": "Terminal font size",
+          "max": 24,
+          "min": 10,
+          "step": 1,
+          "type": "slider"
+        },
+        {
+          "default": "block",
+          "key": "terminal.cursorStyle",
+          "label": "Cursor style",
+          "options": [
+            {
+              "label": "Block",
+              "value": "block"
+            },
+            {
+              "label": "Bar",
+              "value": "bar"
+            },
+            {
+              "label": "Underline",
+              "value": "underline"
+            }
+          ],
+          "type": "select"
+        },
+        {
+          "default": true,
+          "key": "terminal.cursorBlink",
+          "label": "Blinking cursor",
+          "type": "boolean"
+        },
+        {
+          "default": 5000,
+          "key": "terminal.scrollback",
+          "label": "Scrollback lines",
+          "max": 100000,
+          "min": 100,
+          "step": 100,
+          "type": "number"
+        },
+        {
+          "default": "",
+          "description": "Leave empty for the server default shell.",
+          "key": "terminal.shell",
+          "label": "Shell",
+          "placeholder": "/bin/bash",
+          "type": "text"
+        }
+      ],
+      "id": "terminal",
+      "title": "Terminal"
+    },
+    {
+      "description": "Details stored with your account settings.",
+      "fields": [
+        {
+          "default": "",
+          "key": "profile.displayName",
+          "label": "Display name",
+          "placeholder": "Your name",
+          "type": "text"
+        },
+        {
+          "default": "",
+          "key": "profile.bio",
+          "label": "Bio",
+          "placeholder": "A sentence about you",
+          "type": "textarea"
+        },
+        {
+          "default": "",
+          "key": "profile.birthday",
+          "label": "Birthday",
+          "type": "date"
+        },
+        {
+          "default": "",
+          "description": "Stored with your settings; treat it like a password.",
+          "key": "profile.apiToken",
+          "label": "Personal API token",
+          "type": "password"
+        }
+      ],
+      "id": "profile",
+      "title": "Profile"
+    }
+  ]
+}

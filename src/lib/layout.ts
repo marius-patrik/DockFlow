@@ -5,29 +5,38 @@ import type {
   SerializedDockview,
 } from 'dockview-react';
 import { type ComponentType, createElement, type FunctionComponent, lazy, Suspense } from 'react';
+import { DockviewTab } from '@/components/DockviewTab';
 import i18n from '@/i18n';
-import { DataPanel } from '@/panels/DataPanel';
 import { FileExplorerPanel } from '@/panels/FileExplorerPanel';
-import { FlowPanel } from '@/panels/FlowPanel';
 import { GitHubPanel } from '@/panels/GitHubPanel';
 import { OverviewPanel } from '@/panels/OverviewPanel';
 import { TerminalPanel } from '@/panels/TerminalPanel';
 import { VirtualPanel } from '@/panels/VirtualPanel';
 import { type LayoutBlob, registerEditorOpener, useAppStore } from '@/store/app-store';
 
-function lazyPanel(
-  loader: () => Promise<{ default: ComponentType }>,
-  label: string,
-): ComponentType {
-  const Lazy = lazy(loader);
+function lazyPanel(loader: () => Promise<{ default: unknown }>, label: string): ComponentType {
+  const Lazy = lazy(loader as () => Promise<{ default: ComponentType<Record<string, unknown>> }>);
   // biome-ignore lint/correctness/noComponentHookFactories: registry is built once at module level
-  return function LazyPanel() {
+  return function LazyPanel(props: Record<string, unknown>) {
     return createElement(
       Suspense,
       { fallback: createElement('div', { className: 'p-4 text-sm text-muted-foreground' }, label) },
-      createElement(Lazy),
+      createElement(Lazy as ComponentType<Record<string, unknown>>, props),
     );
   };
+}
+
+/** Editor files are real Dockview tabs: one panel per file, id `editor:<path>`. */
+export const EDITOR_FILE_PREFIX = 'editor:';
+export const EDITOR_FILE_COMPONENT = 'editor-file';
+export const EDITOR_FILE_TAB = 'editor-file-tab';
+
+export function editorPanelId(path: string): string {
+  return `${EDITOR_FILE_PREFIX}${path}`;
+}
+
+export function pathFromPanelId(id: string | null | undefined): string | null {
+  return id?.startsWith(EDITOR_FILE_PREFIX) ? id.slice(EDITOR_FILE_PREFIX.length) : null;
 }
 
 export const PANEL_IDS = [
@@ -41,6 +50,7 @@ export const PANEL_IDS = [
   'terminal',
   'components',
   'virtual',
+  'settings',
 ] as const;
 
 export type PanelId = (typeof PANEL_IDS)[number];
@@ -71,8 +81,22 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
       'Loading Monaco…',
     ),
   },
-  flow: { id: 'flow', titleKey: 'flow', component: FlowPanel },
-  data: { id: 'data', titleKey: 'data', component: DataPanel },
+  flow: {
+    id: 'flow',
+    titleKey: 'mermaid',
+    component: lazyPanel(
+      () => import('@/panels/FlowPanel').then((module) => ({ default: module.FlowPanel })),
+      'Loading Mermaid…',
+    ),
+  },
+  data: {
+    id: 'data',
+    titleKey: 'database',
+    component: lazyPanel(
+      () => import('@/panels/DatabasePanel').then((module) => ({ default: module.DatabasePanel })),
+      'Loading database…',
+    ),
+  },
   terminal: { id: 'terminal', titleKey: 'terminal', component: TerminalPanel },
   components: {
     id: 'components',
@@ -86,20 +110,45 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     ),
   },
   virtual: { id: 'virtual', titleKey: 'virtual', component: VirtualPanel },
+  settings: {
+    id: 'settings',
+    titleKey: 'settings',
+    component: lazyPanel(
+      () => import('@/panels/SettingsPanel').then((module) => ({ default: module.SettingsPanel })),
+      'Loading settings…',
+    ),
+  },
 };
 
-/** Component map for DockviewReact (component name === panel id). */
-export const dockviewComponents: Record<
-  string,
-  FunctionComponent<IDockviewPanelProps>
-> = Object.fromEntries(
-  PANEL_IDS.map((id) => [
-    id,
-    PANEL_REGISTRY[id].component as FunctionComponent<IDockviewPanelProps>,
-  ]),
-);
+/** Component map for DockviewReact (component name === panel id, plus the
+ * dynamic per-file editor component; saved layouts restore editor:<path>
+ * panels through it, with the path in params). */
+export const dockviewComponents: Record<string, FunctionComponent<IDockviewPanelProps>> = {
+  ...Object.fromEntries(
+    PANEL_IDS.map((id) => [
+      id,
+      PANEL_REGISTRY[id].component as FunctionComponent<IDockviewPanelProps>,
+    ]),
+  ),
+  [EDITOR_FILE_COMPONENT]: lazyPanel(
+    () =>
+      import('@/panels/EditorPanel').then((module) => ({
+        default: module.EditorFilePanel,
+      })),
+    'Loading Monaco…',
+  ) as FunctionComponent<IDockviewPanelProps>,
+};
+
+export const dockviewTabComponents = {
+  [EDITOR_FILE_TAB]: DockviewTab,
+};
+
+/** Default tab renderer for every panel (icon + title per tabDisplay setting). */
+export const dockviewDefaultTabComponent = DockviewTab;
 
 export function panelTitle(id: string): string {
+  const filePath = pathFromPanelId(id);
+  if (filePath) return filePath.split('/').pop() ?? filePath;
   const definition = PANEL_REGISTRY[id as PanelId];
   return definition ? i18n.t(definition.titleKey) : id;
 }
@@ -125,6 +174,13 @@ function syncStore() {
   const store = useAppStore.getState();
   store.setPanelIds(api.panels.map((panel) => panel.id));
   store.setActivePanelId(api.activePanel?.id ?? null);
+  store.setOpenFiles(
+    api.panels
+      .map((panel) => pathFromPanelId(panel.id))
+      .filter((path): path is string => path !== null),
+  );
+  const activeFile = pathFromPanelId(api.activePanel?.id);
+  if (activeFile) store.setSelectedFile(activeFile);
 }
 
 function currentBlob(): LayoutBlob | null {
@@ -189,7 +245,7 @@ export function resetLayout() {
 export function retitlePanels() {
   if (!api) return;
   for (const panel of api.panels) {
-    panel.api.setTitle(panelTitle(panel.id));
+    if (!pathFromPanelId(panel.id)) panel.api.setTitle(panelTitle(panel.id));
   }
 }
 
@@ -208,7 +264,6 @@ function applyDefaultLayout(dockview: DockviewApi) {
   if (!overview) return;
   addPanel('components', { referencePanel: overview, direction: 'within' });
   const flow = addPanel('flow', { referencePanel: overview, direction: 'right' });
-  if (flow) addPanel('editor', { referencePanel: flow, direction: 'within' });
   const files = addPanel('files', { referencePanel: overview, direction: 'below' });
   if (files) {
     addPanel('git', { referencePanel: files, direction: 'within' });
@@ -229,7 +284,7 @@ export function initLayout(event: DockviewReadyEvent) {
   disposables = [];
   api = event.api;
 
-  registerEditorOpener(() => openPanel('editor'));
+  registerEditorOpener((path) => openFileInEditor(path));
 
   const stored = useAppStore.getState().layoutBlob;
   if (!loadLayout(stored)) {
@@ -329,5 +384,27 @@ export function maximizeActivePanel() {
   } else {
     api.maximizeGroup(api.activePanel);
   }
+  syncStore();
+}
+
+/** Open (or focus) the editor tab for a file. */
+export function openFileInEditor(path: string) {
+  if (!api) return;
+  const id = editorPanelId(path);
+  const existing = api.getPanel(id);
+  if (existing) {
+    existing.api.setActive();
+    syncStore();
+    return;
+  }
+  const active = api.activePanel;
+  api.addPanel({
+    id,
+    component: EDITOR_FILE_COMPONENT,
+    tabComponent: EDITOR_FILE_TAB,
+    title: path.split('/').pop() ?? path,
+    params: { path },
+    ...(active ? { position: { referencePanel: active, direction: 'within' as const } } : {}),
+  });
   syncStore();
 }

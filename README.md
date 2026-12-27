@@ -85,3 +85,51 @@ bun run lint         # Biome check
 bun run format       # Biome check --write
 bun run build        # production client build into dist/
 ```
+
+## Settings panel (`settings.json`)
+
+The Settings panel renders its form dynamically from `settings.json` at the
+project root — edit that file (e.g. in the Editor panel) and the form
+follows. Format:
+
+```json
+{
+  "sections": [
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "description": "Optional section blurb",
+      "fields": [
+        {
+          "key": "appearance.theme",
+          "label": "Theme",
+          "description": "Optional field help",
+          "type": "select",
+          "default": "dark",
+          "options": [{ "value": "dark", "label": "Dark" }]
+        }
+      ]
+    }
+  ]
+}
+```
+
+Field `type` is one of `text`, `textarea`, `number`, `boolean`, `select`,
+`multiselect`, `slider`, `color`, `date`, `password`. Optional per field:
+`options` (select/multiselect), `min`/`max`/`step` (number/slider),
+`placeholder`, `required`. Values are a flat `{ "section.field": value }`
+record, validated with a zod schema built from the same file, and persisted
+in localStorage instantly plus per-account in PostgreSQL (`user_settings`
+table, `settings` tRPC router) when signed in; on sign-in the newer copy
+wins. `general.language` applies to i18n immediately.
+
+## Mermaid panel
+
+The former Flow panel is a full Mermaid editor (panel id `flow`, title
+"Mermaid"): Monaco editor with Mermaid syntax highlighting, live preview
+with pan/zoom, templates (flowchart, sequence, class, ER, state, gantt,
+pie, mindmap, gitGraph, journey), SVG/PNG export, and a diagram library.
+Diagrams persist in localStorage and per-account in PostgreSQL (`diagrams`
+table, `diagrams` tRPC router); local-only diagrams are imported to the
+account on sign-in. `mermaid` is dynamically imported so it stays in the
+panel's lazy chunk.

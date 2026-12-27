@@ -1,14 +1,36 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, CircleUser, Database, GitBranch, PanelsTopLeft } from 'lucide-react';
+import { ArrowDown, ArrowUp, Database, GitBranch, Globe, PanelsTopLeft } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { StatusBarOmnibar } from '@/components/Omnibar';
 import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { useSession } from '@/lib/auth-client';
-import { panelTitle } from '@/lib/layout';
+import { panelTitle, retitlePanels } from '@/lib/layout';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
+const languages = [
+  { code: 'en', label: 'English' },
+  { code: 'cs', label: 'Čeština' },
+  { code: 'sk', label: 'Slovenčina' },
+] as const;
+
 export function AppFooter() {
+  const { i18n } = useTranslation();
   const trpc = useTRPC();
+
+  const changeLanguage = async (code: string | null) => {
+    if (!code) return;
+    await i18n.changeLanguage(code);
+    retitlePanels();
+  };
   const { data: session } = useSession();
   const activePanelId = useAppStore((state) => state.activePanelId);
   const panelIds = useAppStore((state) => state.panelIds);
@@ -63,6 +85,8 @@ export function AppFooter() {
             : 'checking…'}
       </span>
 
+      <StatusBarOmnibar />
+
       <div className="ml-auto flex items-center gap-3">
         <span className="flex items-center gap-1.5">
           <PanelsTopLeft className="size-3.5" />
@@ -70,8 +94,22 @@ export function AppFooter() {
         </span>
         <Separator orientation="vertical" className="h-4" />
         <span className="flex items-center gap-1.5">
-          <CircleUser className="size-3.5" />
-          {session ? session.user.name : 'signed out'}
+          <Globe className="size-3.5" />
+          <Select value={i18n.language} onValueChange={(code) => void changeLanguage(code)}>
+            <SelectTrigger
+              size="sm"
+              className="h-6 border-none bg-transparent px-1 text-xs shadow-none"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent side="top" align="end">
+              {languages.map((language) => (
+                <SelectItem key={language.code} value={language.code}>
+                  {language.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </span>
       </div>
     </footer>

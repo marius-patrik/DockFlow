@@ -7,11 +7,22 @@ import { AppHeader } from '@/components/AppHeader';
 import { AppSidebar } from '@/components/AppSidebar';
 import { AuthDialog } from '@/components/AuthControls';
 import { CommandPalette } from '@/components/CommandPalette';
+import { GlobalContextMenu } from '@/components/GlobalContextMenu';
+import { FloatingOmnibar } from '@/components/Omnibar';
+import { TitleBar } from '@/components/TitleBar';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useSession } from '@/lib/auth-client';
-import { dockviewComponents, initLayout, loadLayout, setLayoutSyncHandler } from '@/lib/layout';
+import {
+  dockviewComponents,
+  dockviewDefaultTabComponent,
+  dockviewTabComponents,
+  initLayout,
+  loadLayout,
+  setLayoutSyncHandler,
+} from '@/lib/layout';
+import { applySettings, loadLocalSettings } from '@/lib/settings';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useFileWatch } from '@/lib/watch';
 import type { AppRouter } from '@/server/trpc';
@@ -82,6 +93,11 @@ function DockflowShell() {
   useLayoutSync();
   useFileWatch();
 
+  // Apply persisted settings (language, omnibar location, …) on load.
+  useEffect(() => {
+    applySettings(loadLocalSettings().values);
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
@@ -89,27 +105,39 @@ function DockflowShell() {
         setPaletteOpen((open) => !open);
       }
     };
+    const onOpenPalette = () => setPaletteOpen(true);
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    window.addEventListener('dockflow:open-palette', onOpenPalette);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('dockflow:open-palette', onOpenPalette);
+    };
   }, []);
 
   return (
     <div className="dark h-dvh bg-background text-foreground">
-      <SidebarProvider className="h-full min-h-0">
-        <AppSidebar />
-        <SidebarInset className="min-h-0 min-w-0">
-          <AppHeader onOpenPalette={() => setPaletteOpen(true)} />
-          <main className="min-h-0 flex-1">
-            <DockviewReact
-              className="dockview-theme-dark h-full"
-              theme={themeDark}
-              components={dockviewComponents}
-              onReady={initLayout}
-            />
-          </main>
-          <AppFooter />
-        </SidebarInset>
+      <SidebarProvider className="h-full min-h-0 flex-col">
+        <TitleBar onOpenPalette={() => setPaletteOpen(true)} />
+        <GlobalContextMenu onOpenPalette={() => setPaletteOpen(true)} />
+        <div className="flex min-h-0 w-full flex-1">
+          <AppSidebar />
+          <SidebarInset className="min-h-0 min-w-0">
+            <AppHeader />
+            <main className="min-h-0 flex-1">
+              <DockviewReact
+                className="dockview-theme-dark h-full"
+                theme={themeDark}
+                components={dockviewComponents}
+                tabComponents={dockviewTabComponents}
+                defaultTabComponent={dockviewDefaultTabComponent}
+                onReady={initLayout}
+              />
+            </main>
+            <AppFooter />
+          </SidebarInset>
+        </div>
       </SidebarProvider>
+      <FloatingOmnibar />
       <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
       <AuthDialog />
       <Toaster />

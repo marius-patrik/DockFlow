@@ -7,6 +7,7 @@ import {
   GithubIcon,
   LayoutGridIcon,
   ListIcon,
+  SettingsIcon,
   TerminalIcon,
   WorkflowIcon,
 } from 'lucide-animated';
@@ -30,4 +31,5 @@ export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = {
   terminal: TerminalIcon,
   components: BlocksIcon,
   virtual: ListIcon,
+  settings: SettingsIcon,
 };
