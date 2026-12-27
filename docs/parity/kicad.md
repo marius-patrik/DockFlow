@@ -106,24 +106,24 @@
 ### Canvas and navigation
 
 - [ ] Pan (middle-drag, space-drag, scroll), zoom to cursor (wheel, pinch)
-- [ ] Zoom presets: fit sheet, fit selection, 100%, zoom in/out steps
+- [x] Zoom presets: fit sheet, fit selection, 100%, zoom in/out steps — slice 26 sidebar buttons + `zoomPreset` engine (100% = 96/25.4 px/mm), in/out commands
 - [ ] Grid: configurable spacing (mil/mm), dots/lines, show/hide
 - [ ] Grid snap for placement, wires, and dragging; snap override modifier
 - [ ] Cursor: crosshair / small cross / full-sheet lines, coordinates readout
 - [ ] Rulers or coordinate status readout (absolute + relative origin)
-- [ ] Selection: click, shift-click, drag box (contain/intersect modes)
-- [ ] Selection filter (symbols, wires, labels, text, graphics)
-- [ ] Hover highlight of connected net and connected items
-- [ ] Find (Ctrl+F): reference, value, field, label, net; jump + highlight
-- [ ] Find and replace field values across sheets
-- [ ] Undo/redo with named history steps
+- [x] Selection: click, shift-click, drag box (contain/intersect modes) — slice 26 shift-click toggle, drag right=contain / left=intersect over item bounds
+- [x] Selection filter (symbols, wires, labels, text, graphics) — slice 26 symbol/wire/label toggles gate box selection (text/graphics kinds arrive with §2 graphics)
+- [x] Hover highlight of connected net and connected items — slice 26 hover flood over wire geometry highlights net wires/labels + name readout
+- [x] Find (Ctrl+F): reference, value, field, label, net; jump + highlight — slice 26 sidebar Find (diacritics-folded, ranked), click selects + centres
+- [x] Find and replace field values across sheets — slice 26 replace value/footprint/datasheet/custom field (literal + regex via API); single-sheet document today
+- [x] Undo/redo with named history steps — slice 26 named stack (place/wire/label/move/rotate/mirror/duplicate/delete/annotate/inspector/block), Ctrl+Z/Y + buttons + label readout
 - [ ] Copy/paste within sheet, across sheets, across projects
-- [ ] Paste special: keep annotation / re-annotate pasted symbols
-- [ ] Duplicate (Ctrl+D) with incremental reference
-- [ ] Move, drag (keep connections), rotate, mirror X/Y
-- [ ] Align and distribute selected items
-- [ ] Block operations: move, copy, delete, rotate selection block
-- [ ] Inspector / properties panel for the current selection
+- [ ] Paste special: keep annotation / re-annotate pasted symbols — partial slice 26: `copySelection` keepAnnotation option + API; clipboard paste UI pending
+- [x] Duplicate (Ctrl+D) with incremental reference — slice 26 block duplicate re-annotates to next free references (R1+R2 → R3+R4)
+- [ ] Move, drag (keep connections), rotate, mirror X/Y — partial slice 26: drag/rotate/mirror + block transforms live; drag keeping wire connections pending
+- [x] Align and distribute selected items — slice 26 six align modes + horizontal/vertical distribute over item bounds
+- [x] Block operations: move, copy, delete, rotate selection block — slice 26 move/rotate/mirror/copy/duplicate/delete over multi-selection, engine + `kicad.schematicEditor.block`
+- [x] Inspector / properties panel for the current selection — slice 26 editable rows (reference/value/footprint/datasheet/position/angle/mirror/unit/flags/custom fields; label text/position), duplicate reference refused
 - [ ] Sheet navigator sidebar with hierarchy tree and search
 
 ### Symbols
@@ -408,32 +408,32 @@
 ### Zones, keepouts, and copper
 
 - [x] Copper zone polygon: net, layer(s), priority, fill mode — slice 2, verified scripts/kicad-smoke.ts
-- [ ] Zone fill: solid, hatched (thickness/gap/orientation)
-- [ ] Zone clearance, min thickness, thermal relief settings
-- [ ] Thermal relief: gap, spoke width, spoke count/angle
-- [ ] Pad connection styles: thermal, solid, none, THT thermal
-- [ ] Zone refill (B) all / selected, refill on save/export option
-- [ ] Zone fill islands removal policy (always/never/below area)
-- [ ] Zone corner smoothing (chamfer/fillet radius)
-- [ ] Keepout / rule areas: tracks, vias, pads, copper pour, footprints
-- [ ] Keepout layers and hatch display
-- [ ] Copper graphic shapes (filled polygons on copper layers)
-- [ ] Net ties on board (copper tie points)
-- [ ] Zone manager: list, edit, reorder priorities, copy settings
-- [ ] Filled zone rendering with thermal spokes and clearances cut
+- [x] Zone fill: solid, hatched (thickness/gap/orientation) — slice 24, verified tests/unit/kicad-zones.test.ts + Zones sidebar
+- [x] Zone clearance, min thickness, thermal relief settings — slice 24 (clearance halos, min-thickness opening, thermal gap/spoke width)
+- [x] Thermal relief: gap, spoke width, spoke count/angle — slice 24 engine + panel fields
+- [x] Pad connection styles: thermal, solid, none, THT thermal — slice 24, round-trips `connect_pads`
+- [ ] Zone refill (B) all / selected, refill on save/export option — partial slice 24: B/refill-all + refill-selected via server fill + policy toggles persisted; save/export hooks pending
+- [x] Zone fill islands removal policy (always/never/below area) — slice 24 connected-component island removal
+- [x] Zone corner smoothing (chamfer/fillet radius) — slice 24
+- [x] Keepout / rule areas: tracks, vias, pads, copper pour, footprints — slice 24 + violation list
+- [x] Keepout layers and hatch display — slice 24 multi-layer zones, dashed outline + hatch
+- [x] Copper graphic shapes (filled polygons on copper layers) — slice 24 `gr_poly` round-trip + Gerber region
+- [x] Net ties on board (copper tie points) — slice 24 copper polygon + `kicad.zones.netTie` touched-net report
+- [x] Zone manager: list, edit, reorder priorities, copy settings — slice 24 Zones sidebar
+- [x] Filled zone rendering with thermal spokes and clearances cut — slice 24 even-odd fill rings on canvas, Gerber/plots use filled polygons
 
 ### Board graphics and outline
 
-- [ ] Board outline on Edge.Cuts: lines, arcs, circles, polygons — partial slice 2: rect outline done; arcs/circles/polygons pending
-- [ ] Outline from DXF import, from footprint, from graphic conversion
-- [ ] Graphic shapes on silk/fab/courtyard/user layers
-- [ ] Text items and text boxes with font, size, justify, mirroring
-- [ ] Barcodes / QR codes as board graphics (generated server-side)
-- [ ] Dimension items: aligned, orthogonal, leader, radial, angular
-- [ ] Dimension properties: units, precision, text position, layer
-- [ ] Reference images on board (placement guides)
-- [ ] Tables on board layers (stackup table, drill table)
-- [ ] Drill/place origin marker, board origin marker
+- [x] Board outline on Edge.Cuts: lines, arcs, circles, polygons — slice 25 outline analysis (closed loops/area/perimeter/open ends), `gr_arc` round-trip, canvas + Gerber/plot expansion
+- [x] Outline from DXF import, from footprint, from graphic conversion — slice 25 `kicad.graphics.outlineFromDxf/outlineFromFootprint/convertToOutline` + Graphics sidebar
+- [x] Graphic shapes on silk/fab/courtyard/user layers — slice 25 line/rect/circle/arc/polygon on any layer, stroke types, filled shapes, plot expansion
+- [x] Text items and text boxes with font, size, justify, mirroring — slice 25 `gr_text`/`gr_text_box` effects round-trip (size/thickness/bold/italic/justify/mirror/angle), canvas rendering
+- [x] Barcodes / QR codes as board graphics (generated server-side) — slice 25 QR (server `qrcode` matrix) + Code 39 + EAN-13, manufactured as filled module polygons + caption; Code 128/DataMatrix remain
+- [x] Dimension items: aligned, orthogonal, leader, radial, angular — slice 25 dimension engine (value/geometry/arrows) + `dimension` node round-trip + canvas/plot rendering
+- [x] Dimension properties: units, precision, text position, layer — slice 25 mm/mil/inch, precision, prefix/suffix, text position, arrow length, layer
+- [x] Reference images on board (placement guides) — slice 25 image graphic with opacity, canvas guide rendering, excluded from manufacturing plots
+- [x] Tables on board layers (stackup table, drill table) — slice 25 table graphic round-trip, stackup + drill table builders, plot expansion
+- [x] Drill/place origin marker, board origin marker — slice 25 `board.origins` via `(setup (aux_axis_origin …) (grid_origin …))`, markers + sidebar editors
 
 ### DRC and board analysis
 
@@ -442,7 +442,7 @@
 - [x] Checks: via/hole sizes, annular ring, hole-to-hole, edge clearance — slice 9, verified tests/unit/kicad-board-setup.test.ts
 - [ ] Checks: courtyard overlap, silk over copper, text height/thickness — partial slice 9: courtyard + silk-over-copper + text thickness done; text height pending (no text-height in board model)
 - [ ] Checks: diff pair gap/length, length/skew constraints — partial slice 9: pair detection + length/skew/width checks done; gap check pending
-- [ ] Checks: zone fill completeness, isolated copper, starved thermals
+- [x] Checks: zone fill completeness, isolated copper, starved thermals — slice 24 `kicad.zones.drc`
 - [ ] Checks: footprint library mismatch, missing footprint, DNP state
 - [ ] DRC exclusions per marker with comment, stored in board — partial slice 9: exclusion engine/API done; board persistence + panel UI pending
 - [ ] DRC severity configuration per rule — partial slice 9: severity engine/API done; panel UI pending
@@ -478,7 +478,7 @@
 - [x] Length/delay report per net and per diff pair — slice 23 net readout + diff-pair skew report, verified tests/unit/kicad-routing.test.ts
 - [ ] Impedance readout per track from stackup + geometry
 - [ ] Current-density / voltage-drop estimate per net (PDN view)
-- [ ] Thermal relief and zone connection override per pad
+- [ ] Thermal relief and zone connection override per pad — partial slice 24: per-zone connection style; per-pad override pending
 - [x] Blind/buried via span editing against stackup — slice 23 span validation per via type against copper stack, verified tests/unit/kicad-routing.test.ts
 - [ ] Backdrilling / stub removal markers for high-speed vias
 - [ ] Solder mask expansion and paste aperture ratio per pad

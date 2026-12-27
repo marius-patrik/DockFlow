@@ -389,9 +389,21 @@ rules, width/layer switching, diff pairs + polarity swap + skew,
 length/delay readout + serpentine/sawtooth tuning, chain edit,
 drag/break/heal, unroute scopes, cleanup, fanout, arc tracks,
 teardrops, via stitching/shielding; Routing sidebar section,
-287 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (260 checked /
-271 open).
+287 kicad MCP tools). Slice 24: zones/keepouts/copper §5 (full zone
+settings + filled-polygon round-trip, Clipper2 server fill with
+thermal spokes/clearance cutouts/island removal, hatched fill,
+keepout violations, zone manager, copper shapes/net ties; Zones
+sidebar, 302 kicad MCP tools). Slice 25: board graphics/outline §5
+(arc/textbox/dimension/barcode/image/table model + round-trip, outline
+analysis + DXF/footprint/graphic sources, dimension engine, QR/Code39/
+EAN-13 barcodes, stackup/drill tables, origins; Graphics sidebar,
+313 kicad MCP tools). Slice 26: schematic editor depth §2
+(multi/box selection with kind filter, find + replace, block
+move/rotate/mirror/copy/delete, align/distribute, inspector,
+hover net highlight, zoom presets, named undo/redo; Schematic
+edit sidebar section, 322 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (294 checked /
+237 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

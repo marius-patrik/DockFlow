@@ -1166,6 +1166,205 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_routing_cleanup'),
 );
 
+// Slice 24: zones, keepouts and copper.
+const zones24 = await import('../src/lib/kicad/zones');
+const clipper24 = await (await import('clipper2-wasm/dist/es/clipper2z.js' as string)).default();
+const board24 = (await import('../src/lib/kicad/board')).emptyBoard();
+board24.nets = [
+  { id: 0, name: '' },
+  { id: 1, name: 'GND' },
+  { id: 2, name: 'VCC' },
+];
+board24.footprints = [
+  {
+    uuid: 'f24',
+    libId: 'x',
+    reference: 'R1',
+    value: '',
+    x: 20,
+    y: 20,
+    angle: 0,
+    layer: 'F.Cu',
+    courtyardWidth: 4,
+    courtyardHeight: 4,
+    pads: [
+      {
+        number: '1',
+        type: 'smd',
+        shape: 'rect',
+        x: 0,
+        y: 0,
+        width: 2,
+        height: 2,
+        layers: ['F.Cu'],
+        netId: 1,
+      },
+      {
+        number: '2',
+        type: 'smd',
+        shape: 'rect',
+        x: 10,
+        y: 0,
+        width: 2,
+        height: 2,
+        layers: ['F.Cu'],
+        netId: 2,
+      },
+    ],
+  },
+];
+board24.zones = [
+  zones24.createZone({
+    netId: 1,
+    layers: ['F.Cu'],
+    polygon: [
+      [0, 0],
+      [50, 0],
+      [50, 40],
+      [0, 40],
+    ],
+    name: 'GND pour',
+    settings: { fillMode: 'hatched' },
+  }),
+  zones24.createZone({
+    netId: 0,
+    layers: ['F.Cu'],
+    polygon: [
+      [15, 15],
+      [25, 15],
+      [25, 25],
+      [15, 25],
+    ],
+    name: 'keepout',
+    settings: { keepout: { tracks: true, copperPour: true } },
+  }),
+];
+board24.tracks = [
+  { uuid: 't24', start: [20, 20], end: [30, 20], width: 0.25, layer: 'F.Cu', netId: 2 },
+];
+const refill24 = zones24.refillZones(clipper24, board24);
+check(
+  'zone refill thermals + hatch + keepout violations (slice 24)',
+  refill24.reports[0].thermalPads === 1 &&
+    refill24.reports[0].spokes === 4 &&
+    refill24.reports[0].hatchSegments > 20 &&
+    refill24.board.zones[0].filledPolygons.length >= 2 &&
+    zones24.keepoutViolations(board24).some((v) => v.kind === 'track') &&
+    zones24.zoneManager(board24).length === 2,
+);
+check(
+  'MCP zone tools projected (slice 24)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_zones_refill') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_zones_manager') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_zones_keepoutViolations') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_zones_drc'),
+);
+
+// Slice 25: board graphics, outline and dimensions.
+const graphics25 = await import('../src/lib/kicad/board-graphics');
+const board25 = (await import('../src/lib/kicad/board')).emptyBoard();
+board25.graphics = [
+  graphics25.createGraphic({
+    kind: 'rect',
+    layer: 'Edge.Cuts',
+    start: [0, 0],
+    end: [50, 30],
+    width: 0.1,
+  }),
+  graphics25.createGraphic({
+    kind: 'dimension',
+    layer: 'Dwgs.User',
+    start: [0, 0],
+    end: [50, 0],
+    width: 0.15,
+    dimension: {
+      kind: 'aligned',
+      height: 6,
+      units: 'mm',
+      precision: 1,
+      textPosition: 'middle',
+      arrowLength: 1.5,
+    },
+  }),
+  graphics25.createGraphic({
+    kind: 'barcode',
+    layer: 'F.SilkS',
+    start: [5, 5],
+    end: [35, 13],
+    width: 0,
+    barcode: { format: 'ean13', content: '590123412345', showText: true },
+  }),
+];
+board25.origins = { board: [0, 0], drill: [5, 5] };
+const outline25 = graphics25.analyseOutline(board25);
+const roundTrip25 = parseBoard(serializeBoard(board25));
+check(
+  'graphics outline/dimension/barcode/origins round-trip (slice 25)',
+  outline25.closed &&
+    outline25.areaMm2 === 1500 &&
+    graphics25.dimensionGeometry(board25.graphics[1]).text === '50.0' &&
+    roundTrip25.graphics.some((g) => g.kind === 'dimension') &&
+    roundTrip25.graphics.filter((g) => g.kind === 'polygon' && g.filled).length > 10 &&
+    roundTrip25.origins?.drill[0] === 5,
+);
+check(
+  'MCP graphics tools projected (slice 25)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_graphics_outline') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_graphics_barcode') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_graphics_dimension') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_graphics_table'),
+);
+
+// --- Slice 26: schematic editor depth ---
+const editor26 = await import('../src/lib/kicad/schematic-editor');
+const schematic26 = emptySchematic();
+schematic26.symbols = [
+  {
+    uuid: 'r1',
+    libId: 'Device:R',
+    reference: 'R1',
+    value: '10k',
+    footprint: '',
+    x: 25.4,
+    y: 25.4,
+    angle: 0,
+  },
+  {
+    uuid: 'r2',
+    libId: 'Device:R',
+    reference: 'R2',
+    value: '10k',
+    footprint: '',
+    x: 50.8,
+    y: 25.4,
+    angle: 0,
+  },
+];
+schematic26.wires = [
+  { uuid: 'w1', points: [[25.4, 12.7], [50.8, 12.7]] },
+];
+schematic26.labels = [{ uuid: 'l1', text: 'VCC', x: 25.4, y: 12.7, kind: 'global_label' }];
+check(
+  'schematic editor box/find/block/inspector/net (slice 26)',
+  editor26.boxSelect(schematic26, { minX: 15, minY: 15, maxX: 36, maxY: 36 }).includes('r1') &&
+    editor26.findInSchematic(schematic26, 'vcc').some((hit) => hit.kind === 'net') &&
+    editor26.copySelection(schematic26, ['r1']).schematic.symbols.some(
+      (placed) => placed.reference === 'R3',
+    ) &&
+    editor26.applyInspectorEdit(schematic26, 'r1', 'reference', 'R2').applied === false &&
+    editor26.netHighlight(schematic26, { netName: 'VCC' }).wireUuids.includes('w1') &&
+    editor26.replaceFieldValues(schematic26, { field: 'Value', find: '10k', replace: '1k' })
+      .count === 2,
+);
+check(
+  'MCP schematic editor tools projected (slice 26)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicEditor_boxSelect') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicEditor_find') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicEditor_block') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicEditor_applyEdit') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicEditor_netHighlight'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

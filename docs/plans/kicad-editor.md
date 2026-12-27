@@ -190,7 +190,30 @@ break/merge-collinear/heal, unroute selected/net/net-class/global,
 board cleanup counts + apply, BGA/QFN fanout dog-bones, arc tracks,
 teardrop polygons, via stitching/shielding, net colour/isolated
 view state; `kicad.routing.*` MCP tools (287 kicad tools), Routing
-sidebar section driving the canvas route/via tools)
+sidebar section driving the canvas route/via tools) + slice 24
+(zones, keepouts and copper §5: full zone model round-trip — name,
+multi-layer, hatch, pad connection, min thickness, fill mode,
+thermal gap/spoke width/count/angle, corner smoothing, island
+removal, keepout rule areas, filled polygons; `src/lib/kicad/zones.ts`
+Clipper2 server fill with clearance halos, thermal spokes,
+higher-priority/keepout subtraction, min-thickness opening and
+connected-component island removal, hatched fill lines, keepout
+violations, zone DRC, copper polygon shapes + net ties;
+`kicad.zones.*` MCP tools (302 kicad tools), Zones sidebar section,
+filled rendering + Gerber/plots from filled polygons) + slice 25
+(board graphics and outline §5: arc/textbox/dimension/barcode/image/
+table graphic kinds with file round-trip, outline analysis and
+DXF/footprint/graphic sources, dimension value/geometry for aligned/
+orthogonal/leader/radial/angular, QR/Code 39/EAN-13 barcodes,
+stackup/drill tables, board/drill origins; `src/lib/kicad/board-graphics.ts`,
+`kicad.graphics.*` MCP tools (313 kicad tools), Graphics sidebar
+section; contract `docs/plans/kicad-board-graphics.md`) + slice 26
+(schematic editor depth §2: item bounds, box selection contain/
+intersect with kind filter, find/replace, block operations,
+align/distribute, inspector, net highlight, zoom presets, named
+history; `src/lib/kicad/schematic-editor.ts`,
+`kicad.schematicEditor.*` MCP tools (322 kicad tools), Schematic
+edit sidebar section; contract `docs/plans/kicad-schematic-editor.md`)
 implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;

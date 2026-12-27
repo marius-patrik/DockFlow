@@ -3395,3 +3395,42 @@ Older entries: `docs/maintenance-log-archive.md`.
   `illustrator.directSelection/directEdit` auto-MCP; unit tests 9/9,
   illustrator-smoke slice-18 checks. 6 parity boxes flipped
   (323 checked / 391 open).
+- 2026-12-27: PCB slice 24 — zones, keepouts and copper (§5): full
+  zone model round-trip (name, multi-layer, hatch, pad connection,
+  min thickness, solid/hatched fill, thermal gap/spoke width/count/
+  angle, corner smoothing, island removal, keepout rule areas,
+  filled polygons), `src/lib/kicad/zones.ts` Clipper2 server fill
+  (clearance halos, thermal spokes, higher-priority/keepout
+  subtraction, min-thickness opening, island removal), keepout
+  violations + zone DRC, copper polygon shapes (`gr_poly`) + net
+  ties, `kicad.zones.*` auto-MCP (302 kicad tools), Zones sidebar
+  section with zone manager, filled rendering and Gerber/plots from
+  filled polygons; unit tests 13/13, `scripts/kicad-smoke.ts` slice-24
+  checks. Parity 273 checked / 258 open.
+- 2026-12-27: PCB slice 25 — board graphics and outline (§5):
+  arc/textbox/dimension/barcode/image/table graphic kinds + board/drill
+  origins with `.kicad_pcb` round-trip (`gr_arc`, `gr_text_box`,
+  `dimension`, `image`, `table`, aux/grid origins; barcodes manufacture
+  as filled module polygons + caption), `src/lib/kicad/board-graphics.ts`
+  engine (outline closed-loop/area/perimeter analysis, DXF/footprint/
+  graphic outline sources, dimension value/geometry for aligned/
+  orthogonal/leader/radial/angular with units/precision/text position,
+  Code 39 + EAN-13 encoding, stackup/drill tables, origin markers,
+  plot expansion wired into Gerber + layer plots), `kicad.graphics.*`
+  auto-MCP with server QR generation (313 kicad tools), Graphics
+  sidebar section + canvas rendering; unit tests 8/8,
+  `scripts/kicad-smoke.ts` slice-25 checks. Parity 283 checked /
+  248 open.
+- 2026-12-27: PCB slice 26 schematic editor depth §2: pure
+  `src/lib/kicad/schematic-editor.ts` (item bounds, box selection
+  contain/intersect + kind filter, diacritics-folded find over
+  reference/value/fields/label/net, field replace literal+regex,
+  block move/rotate/mirror/copy/duplicate/delete with incremental
+  re-annotation, align/distribute, inspector rows + validated edits
+  with duplicate-reference refusal, hover net-highlight flood, zoom
+  presets/fit, named undo history cap 100), `kicad.schematicEditor.*`
+  auto-MCP (322 kicad tools), panel shift-click + drag-box selection,
+  Schematic edit sidebar (find/filter/block/align/inspector/replace/
+  undo/redo/zoom), hover net highlight + name readout; unit tests
+  11/11, `scripts/kicad-smoke.ts` slice-26 checks. Parity 294
+  checked / 237 open.

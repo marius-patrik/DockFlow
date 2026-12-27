@@ -15,8 +15,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB schematic editor: shift-click and drag-box multi-selection, find and replace, align/distribute, block rotate/mirror/duplicate, an inspector for the selection, hover net highlighting, zoom presets and named undo/redo',
+    surface: 'PCB → Schematic',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Issue and pull request threads in Repository now follow the app language (English, Czech, Slovak), including review, labels and timeline',
     surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB graphics: board outline from DXF/footprint/graphic with area readout, dimensions, QR/Code 39/EAN-13 barcodes, stackup and drill tables, reference images and origin markers',
+    surface: 'PCB → Graphics & outline',
   },
   {
     date: '2026-12-27',
@@ -124,6 +136,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Dock recents section with separator placement, and taskbar labels never/always/when-full',
     surface: 'Settings → Layout',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB zones: solid or hatched pours with thermal relief, island removal, keepout rule areas and a zone manager — refill computes real copper fill',
+    surface: 'PCB → Zones & keepouts',
   },
   {
     date: '2026-12-27',
