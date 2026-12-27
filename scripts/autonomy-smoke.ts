@@ -151,6 +151,10 @@ check(
   !evaluateGuard({ branch: 'main', allowMainCommit: false }).ok,
 );
 check(
+  'guard blocks direct dev commit',
+  !evaluateGuard({ branch: 'dev', allowMainCommit: false }).ok,
+);
+check(
   'guard allows slot branch',
   evaluateGuard({ branch: 'agent/slot-1-x', allowMainCommit: false }).ok,
 );

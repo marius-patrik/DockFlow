@@ -39,7 +39,7 @@ main stays green — that is what makes max parallel survivable.)
 | Worktree/branch lifetime audit (safe-remove/stale/orphan) | `scripts/worktree-audit.ts` |
 | Smoke for all of the above | `scripts/autonomy-smoke.ts` (verify glob) |
 | Rules in agent instructions | `.agents/AGENTS.md` § Autonomy & gates |
-| Worktree-by-default dispatch + serial merge queue + main-commit guard/hook | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
+| Worktree-by-default dispatch (branch off `dev`) + serial merge queue into `dev` + dev/main-commit guard/hook; `main` = release/promotion via PR dev -> main; GitHub `dev` protected (PR-merge only, no direct/force push, no deletion, admins included) | `scripts/dispatch.ts`, `scripts/merge-queue.ts`, `scripts/worktree-guard.ts`, `.githooks/pre-commit` |
 | AGENTS.md split (rules+gotchas stay; reference/history just-in-time) | `docs/agents/architecture.md`, `docs/CHANGELOG-AGENTS.md` |
 | Strict-plus TS per-flag error ratchet | `scripts/strict-plus.ts`, `strict-plus-baseline.json` |
 | Coverage floor ratchet (bun test --coverage, lcov weighted) | `scripts/coverage-ratchet.ts`, `coverage-baseline.json`, in verify |

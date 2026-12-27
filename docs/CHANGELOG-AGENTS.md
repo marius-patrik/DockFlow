@@ -5165,3 +5165,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   load reject; `ensureBuiltinProfile` no longer caches a rejected
   load forever. Regression test: every built-in activation patch
   carries a non-empty resolved base + theme vars.
+- 2026-12-27 dev branch model (Patrik 22:43): `dev` created from
+  `main` as the integration branch, GitHub-protected (PR-merge only,
+  no direct/force push, no deletion, admins included); worktrees
+  branch off `dev` (`agent-slot`) and merge into `dev`
+  (`merge-queue`); direct `dev`/`main` commits blocked
+  (`worktree-guard`); `main` is release/promotion only via PR
+  dev -> main. CI `Verify` not required yet (currently red).
