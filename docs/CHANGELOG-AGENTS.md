@@ -1638,3 +1638,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+- 2026-12-27: Code quality: `src/server/acp.ts` (926 → 36) split
+  one-function-per-file into `src/server/acp/` (presets/constants/types/
+  state, client-app builder, local/remote terminals, session lifecycle,
+  SSE, router), migration barrel kept. Mock-agent flow verified.

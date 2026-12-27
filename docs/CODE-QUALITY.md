@@ -86,6 +86,14 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   Behaviour identical (mechanical extraction; Biome clean on touched
   files apart from pre-existing complexity/function-length warnings).
 
+- [x] `src/server/acp.ts` split (926 → 36): one function per file into
+  `src/server/acp/` (presets, constants/types/state, client-app builder
+  with fs/terminal handlers, local/remote terminal creation, session
+  lifecycle, SSE response, tRPC router); original path is a migration
+  barrel. Behaviour identical (mock-agent session start/prompt/
+  permission/done/stop verified live; scoped tsc clean; Biome clean
+  apart from pre-existing PATH/HOME naming warnings).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -116,7 +124,7 @@ consider raising to error.
 
 1. Leaf libs with few importers (`color/` done; next `browser-url.ts`,
    `keychain-otp.ts`, `document-pdf.ts`) — mechanical, low risk.
-2. Server splits (`db-drivers.ts`, `browser.ts` done; next `github.ts`,
+2. Server splits (`db-drivers.ts`, `browser.ts`, `acp.ts` done; next `github.ts`,
    `image-core.ts`, `music.ts`) — server-processing rule makes these grow.
 3. Panel component extraction, one panel per change, verified headlessly
    (Database, Diagram, Browser, Flow, Chat, Keychain done; next untouched: Slide).
