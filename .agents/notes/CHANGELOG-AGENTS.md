@@ -5297,3 +5297,298 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
 - 2026-12-27 one shell sidebar: activity rail is a section of AppSidebar, secondary tab area swaps into the same slot at canonical appearance.sidebarPosition/Width (legacy secondary keys fallback only), one account control; plan docs/plans/one-shell-sidebar.md, resolver unit tests 6/6.
+
+- 2026-12-27 workflow (Patrik 23:03): merge-queue completes the PR
+  flow itself — local merged-tree gates, push branch, open + merge
+  PR into `dev`, fast-forward local `dev` to GitHub. `main` + `dev`
+  branch-protected PR-only, admins included; every commit pushed.
+- 2026-12-27: Vector slice 34 §28 verification harness (469/245), unit 5/5 + smoke.
+
+- 2026-12-27 shell compact polish: sidebar auto-collapse threshold sidebarWidth+780 (was +640) so narrow windows get the icon rail instead of clipped labels/cramped welcome; sidebar menu rows 28px/13px with explicit 16px account-stack icons; welcome/profile/checklist denser, shortcut watermark hidden on short windows; status bar overflow-hidden and sheds clock/health/active-panel/git segments at narrow widths.
+
+- 2026-12-28: GitHub default branch is `dev` (was main) +
+  delete-branch-on-merge enabled; `scripts/cleanup-branches.ts`
+  (`bun run cleanup:branches`) automates parallel local+remote
+  merged branch/worktree cleanup with ancestry/open-PR/dirty/age
+  guards — run it, don't hand-delete.
+- 2026-12-27: Release assets pipeline (`agent/release-assets`, plan `docs/plans/release-assets.md`): version = commit count (`v<count>` / bundle `0.0.<count>`), GitHub Actions matrix client (Tauri dmg/app, NSIS/msi, deb/rpm/AppImage) + server (Bun runtime + server.js + native sidecar closure; compiled-executable externals verified unresolvable) for macOS/Windows/Linux x64+arm64, SHA256SUMS, generated notes, provenance attestation, signing secrets passthrough (unsigned until configured). Server serves dist/ same-origin (`serve-web-client.ts`, HOST env). PLAN #113.
+
+- 2026-12-28: Document Equations §16 (`agent/document-equations`, off dev,
+  disjoint from §5/§7/§8/§12/§13/§14/§15 merge-pending stacks): pure
+  `src/lib/document/equations.ts` (structures, 8 symbol galleries, Math
+  AutoCorrect, professional/linear, options, SEQ numbering, user gallery,
+  normal-text, OMML/MathML round-trip, LaTeX input, contexts, chem/physics
+  presets), `document.equations.*` auto-MCP, Symbols-bar equation controls,
+  EN/CS/SK. 14 parity boxes flipped (318 checked / 471 open on branch).
+
+- 2026-12-27: PCB parity slice 37 placement depth
+  (`docs/plans/kicad-placement-depth.md`): footprint properties/
+  fields/DNP/exclude flags + attr round-trip, change/update
+  footprint from library (nets kept by pad number, locked skipped),
+  edit-in-footprint-editor seed, track/via/graphic locks, board
+  groups (move/rotate/copy, `(group …)` round-trip), footprint-
+  local ratsnest + net-class colour/visibility on canvas,
+  courtyard clearance halos; 7 new `kicad.placement.*` procedures
+  (405 kicad tools), Placement depth section EN/CS/SK (32 keys).
+  Parity 409/122.
+
+- 2026-12-27: PCB parity slice 38 schematic directives
+  (`docs/plans/kicad-schematic-directives.md`): pin swapping
+  (electrical-type groups, composed remap seen by net compilation,
+  `dockflow_pin_swaps` round-trip), remaining-unit auto-placement
+  grid with occupancy skip, net-class directive labels
+  (`netclass_flag` + rule-parameter properties round-trip,
+  priority resolution, stated conflicts), SPICE-vs-net directive
+  classification/inventory; 10 new `kicad.schematicDirectives.*`
+  procedures (415 kicad tools), Pins & directives section
+  EN/CS/SK (16 keys), canvas flag glyph. Parity 414/117.
+
+- 2026-12-27: PCB parity slice 39 project settings
+  (`docs/plans/kicad-project-settings.md`): typed `.kicad_pro`
+  views — project net classes (patterns/assignments rewrite on
+  rename/remove), board constraints in `design_settings.rules`
+  validated against classes, schematic+board text/graphics
+  defaults, field name templates (built-ins protected), pinned
+  libraries, simulation model paths + external command, 3D model
+  search paths with variable expansion, global+project library
+  tables resolved with shadowing/integrity; 5 new
+  `kicad.projectSettings.*` procedures (420 kicad tools), Project
+  settings section EN/CS/SK (42 keys) with `.kicad_pro`
+  import/export. Parity 421/110.
+
+- 2026-12-27: PCB parity slice 40 board navigation
+  (`docs/plans/kicad-board-navigation.md`): item catalogue
+  (rotation-aware bounds), selection filter kind/layer,
+  smallest-first click cycling, intersect/contain box select,
+  diacritics-folded ranked find with jump/highlight, measure with
+  feature/grid snap, net/length/clearance inspectors (zones
+  excluded from bounds clearance), zoom-to-fit, visibility-toggle
+  state; 10 new `kicad.navigation.*` procedures (430 kicad tools),
+  Navigate & inspect section EN/CS/SK. Parity 425/106.
+
+- 2026-12-27: PCB parity slice 41 project home
+  (`docs/plans/kicad-project-home.md`, stacked on slice 40):
+  recent-projects normalisation/search/summary, grouped project
+  tree, templates gallery preview cards (scaled outline + mounting
+  holes), user-templates directory scan with per-directory errors,
+  title-block/page-settings edits applied to sheet + board
+  (`Board.pageSetup`, `.kicad_pcb` paper/title_block round-trip);
+  5 new `kicad.projectHome.*` procedures (435 kicad tools), Project
+  home section EN/CS/SK (38 keys). Parity 430/101.
+- 2026-12-27: Sheet slice 12 Home Styles
+  (docs/plans/sheet-styles.md): pure engine src/lib/sheet-styles.ts
+  (Excel built-in cell-style catalogue grouped by category, custom
+  styles + built-in overrides on workbook cellStyles, new-from-
+  selection capture, duplicate/delete-restore, merge-from-workbook
+  skip/overwrite; Format-as-Table Light 1-21/Medium 1-28/Dark 1-11
+  with header/total/banded/first-last/filter-button options, custom
+  table styles on workbook tableStyles), 10 sheet.* procedures
+  auto-MCP, Styles sidebar section EN/CS/SK, workbook extras
+  preserved across Univer snapshots in SheetPanel.
+  7 parity boxes flipped (119 checked / 735 open).
+- 2026-12-27: Sheet slice 13 Insert > Tables
+  (docs/plans/sheet-tables.md): bound Table objects on worksheets
+  (sheet-model tables[]), pure engine src/lib/sheet-tables.ts
+  (create with/without headers + header repair, rename rewriting
+  structured refs, resize, convert to range, style options with
+  total-row insert/remove, SUBTOTAL total aggregates + label/custom,
+  calculated columns with exception report, remove duplicates,
+  structured-reference expansion Table[Col]/[@Col]/[#Totals]/
+  [[#Data],[Col]]/[Col1]:[Col2] wired into sheet-calc), structural
+  edits move/expand tables (sheet-reference-rewrite), 9 sheet.*
+  procedures auto-MCP, Tables sidebar section EN/CS/SK, tables
+  preserved across Univer snapshots, xlsx table round-trip via
+  ExcelJS addTable/getTables. 7 parity boxes flipped
+  (126 checked / 728 open).
+- 2026-12-27: Sheet slice 14 Data > Outline & Subtotal
+  (docs/plans/sheet-outline.md): worksheet outline model
+  (summaryBelow/Right, showSymbols, row/column levels 1-7,
+  collapsed summaries, row page breaks), pure engine
+  src/lib/sheet-outline.ts (group/ungroup, collapse/expand,
+  show-to-level 1-8, settings, auto outline from summary formulas,
+  subtotal insertion with SUBTOTAL(10x) + grand total + outline
+  levels + page breaks + summary below/above + replace, remove
+  subtotals), sheet-calc SUBTOTAL/AGGREGATE hidden/filtered/nested
+  semantics, 10 sheet.* procedures auto-MCP, Outline sidebar
+  section EN/CS/SK, outline preserved across Univer snapshots,
+  xlsx outlineLevel/outlineProperties/rowBreaks round-trip.
+  8 parity boxes flipped (134 checked / 720 open).
+- 2026-12-27: Sheet slice 15 Insert > Links & Symbols
+  (docs/plans/sheet-links-symbols.md): worksheet hyperlinks model
+  (web/email/file/place/newDocument, display, tooltip, external
+  location), pure engines src/lib/sheet-links.ts +
+  src/lib/sheet-symbols.ts (normalisation + scheme refusal, place
+  validation, edit/remove, HYPERLINK() formula links, auto-detect,
+  typed follow actions; symbol/emoji catalogue by subset with
+  U+code search and per-workbook recency), 7 sheet.* procedures
+  auto-MCP, Links & symbols sidebar section EN/CS/SK, hyperlinks +
+  recentSymbols preserved across Univer snapshots, xlsx hyperlink
+  round-trip via ExcelJS (tooltip read from sheet XML, which
+  ExcelJS drops). Stacks on slice 14 (unmerged).
+  10 parity boxes flipped (144 checked / 710 open).
+- 2026-12-27: Video slice 32 (§35 Encoding/Muxing Matrix):
+  muxer + encoder catalogue with presets/tunes/profiles
+  (`src/lib/video-encoding.ts`), advanced convert options
+  (CRF/ABR/CBR, maxrate/bufsize, GOP, B-frames, tune,
+  profile/level, fragmented MP4), raw .h264 elementary profile,
+  failed-job ffmpeg log tail + one-click retry
+  (`video.encodingCatalogue/jobRetry` auto-MCP); parity
+  312 checked / 162 open; unit 5/5 + smoke encode check.
+- 2026-12-27: Video slice 33 (§36 Access Modules): catalogue with
+  honest status (`src/lib/video-access.ts`), address classifier
+  (credentials stripped), human error mapping with retry/edit-url/
+  credentials actions + panel buttons, Access sidebar section
+  EN/CS/SK, `video.accessCatalogue/accessClassify/accessError`
+  auto-MCP; parity 315 checked / 159 open; unit 5/5 + smoke check.
+- 2026-12-27: Video slice 34 session & state (§37): pure engine
+  `src/lib/video-session.ts` (snapshot normalisation, credential-free
+  state keys, recovery plan paused+clamped, per-file LRU state,
+  audio-focus/ducking, sleep timer, wake status, versioned
+  export/import), Session sidebar section EN/CS/SK,
+  `video.session*` auto-MCP; parity 323 checked / 151 open;
+  unit 7/7 + smoke check. Restore/relaunch wiring into live panels
+  remains (2 boxes partial).
+- 2026-12-27: Video slice 35 and-more depth (§32): pure engine
+  `src/lib/video-and-more.ts` (multi-view 2-4 grid + audio focus,
+  theatre plan + queue rail, per-profile defaults as data, release
+  calendar, HDR MaxCLL/FALL + tone-map target, smart-download plan,
+  phone-remote pairing + command whitelist), And more sidebar
+  section EN/CS/SK, `video.more*` auto-MCP; parity 328 checked /
+  146 open; unit 5/5 + smoke check. Phone-remote transport and
+  smart-download transport remain partial.
+
+- 2026-12-27: Video parity slice 36 playback/timeline depth (§5/§6): stop keep/clear, seeded shuffle + loop next-item, master volume, OSD style/message plan, renderer status, live-DVR window, timeshift buffer plan, timeline bookmarks, seek-strategy decision; `src/lib/video-playback-depth.ts`, `video.playback*` auto-MCP (12 procedures), Playback & timeline sidebar section, EN/CS/SK; parity 328/146 → 336/138 (8 boxes); unit 10/10 new + i18n-parity, smoke checks added.
+
+- 2026-12-28: Video parity slice 37 containers & formats (§2): 23-family catalogue, ffprobe-sniffing-wins classification (matroska/webm + ISO-BMFF/3GP disambiguation), playback plan with moov-at-end faststart + broken-AVI index repairs, animated-image loop plan, numbered image-sequence planner, SWF/Smooth-Streaming/torrent status in-app; `src/lib/video-containers.ts`, `video.containersCatalogue/container*` auto-MCP (5 procedures), Containers sidebar section, EN/CS/SK; parity 336/138 → 354/120 (18 boxes; image-sequence session wiring + archive streaming partial); unit 9/9 new + i18n-parity, video-smoke all ok.
+- 2026-12-27: 3D parity slice 32 grease pencil core
+  (`docs/plans/blender-grease-pencil.md`): pure engine
+  `grease-pencil.ts` (blank/stroke/monkey/line-art presets,
+  10-brush catalogue + capture with stabilizer/seeded jitter/
+  pressure curves, fill, eraser point/stroke/soft, sculpt
+  smooth/thickness/strength/grab/push/twist/pinch/randomize/
+  clone, vertex + weight paint, layers blend/mask/parent/lock,
+  materials stroke/fill styles, keyframes hold/blank/duplicate/
+  interpolation, onion-skin ghosts, all 24 modifiers + 8 shader
+  effects evaluated, convert curve/mesh, SVG import/export),
+  `blender.greasePencils/greasePencilEvaluate/
+  greasePencilOperator` auto-MCP, Grease Pencil sidebar section
+  with draw pad. Unit tests 9/9; blender-smoke grease-pencil +
+  MCP checks added. Compound parity boxes stay unchecked
+  (715 open), §14 annotated.
+- 2026-12-27: 3D parity slice 33 rendering & compositor core
+  (`docs/plans/blender-rendering.md`): pure engine `rendering.ts`
+  (Eevee/Cycles/Workbench + output/colour/film/performance/
+  freestyle/light-linking/stereo/camera/volumetrics/hair/SSS/
+  caustics/sound settings with junk-tolerant normalisation, view
+  layers + 25-pass catalogue + AOVs, render plan tiles/frames/
+  #### outputs/adaptive-sample + memory estimates/warnings,
+  AgX/Filmic/Standard/PBR-Neutral/Raw/False-Colour transforms,
+  70+ compositor node catalogue with topological RGBA-buffer
+  evaluation — colour/filter/vector/converter/output subset live,
+  catalogue-only types warn and pass through — job queue
+  queue/advance/cancel/resume, render slots + metadata stamp,
+  freestyle SVG), `blender.renderSettings/renderPlan/
+  renderOperator` auto-MCP, Rendering & Compositor sidebar
+  section. Unit tests 6/6; blender-smoke render + MCP checks
+  green. Compound parity boxes stay unchecked (715 open),
+  §15 annotated. No rasteriser/path-tracer backend yet —
+  settings/plan/compositor/jobs are real, image production
+  remains with viewport/baking.
+- 2026-12-27: 3D parity slice 34 video sequencer core
+  (`docs/plans/blender-sequencer.md`): pure engine `sequencer.ts`
+  + `sequencer-operators.ts` (timeline/fps/preview-range/markers/
+  magnetic snap, all strip types with blend/alpha/fades/crop/
+  transform/proxy/cache/colour-space/deinterlace/premultiply,
+  source-frame mapping speed/reverse/freeze/retiming-keys,
+  transitions + effect strips, strip modifiers evaluated, sound
+  volume/pan keyframes + pitch + audio mix, text/scene/mask/meta
+  strips, scopes histogram/waveform/vectorscope/luma, channel
+  overlap conflicts, multicam, copy/paste, render/mixdown plan
+  tied to §15), `blender.sequencer/sequencerEvaluate/
+  sequencerOperator` auto-MCP, Video Sequencer sidebar section.
+  Unit tests 6/6; blender-smoke sequencer + MCP checks green.
+  Compound parity boxes stay unchecked (715 open), §16 annotated.
+  No decoded media playback yet — timeline/blend/audio/scopes
+  model is real, frame production remains with §15 output.
+- 2026-12-27: 3D parity slice 35 motion tracking & masking core
+  (`docs/plans/blender-tracking.md`): pure engine `tracking.ts`
+  + `tracking-operators.ts` (clip/tracks/markers, SAD+NCC pattern
+  matching + search window, motion fits translation/similarity/
+  affine/perspective, Brown distortion distort/undistort, solve
+  readout + scene setup, stabilization transform, spline mask
+  rasterisation with feather/parent-track/layer blends, JSON/USD
+  export + JSON import), `blender.tracking/trackingEvaluate/
+  trackingOperator` auto-MCP, Motion Tracking sidebar section.
+  Unit tests 5/5; blender-smoke tracking + MCP checks green.
+  Compound parity boxes stay unchecked (715 open), §17 annotated.
+  No decoded footage/bundle adjustment yet — matching/solve/mask
+  maths are real over marker/patch data.
+- 2026-12-27: 3D parity slice 36 scripting & add-ons core
+  (`docs/plans/blender-scripting.md`): sandboxed Python-subset
+  interpreter `scripting-interpreter.ts` (import allowlist,
+  step/output/time caps) + engine `scripting.ts` /
+  `scripting-operators.ts` (bpy facade data/context/ops/types/
+  props/utils/path/app, class/handler/timer/keymap registry,
+  console namespace + autocomplete, templates, add-on manager +
+  extension manifest validation, Node Wrangler core, driver
+  functions, auto-run trust gate, headless jobs),
+  `blender.scripting/scriptingEvaluate/scriptingOperator`
+  auto-MCP, Scripting sidebar section EN/CS/SK.
+  Unit tests 11/11; blender-smoke scripting + MCP checks.
+  Compound parity boxes stay unchecked (715 open), §18 annotated.
+  No CPython/remote add-on download yet — interpreter and
+  management model are real over scene data.
+- 2026-12-27: Image slice 31 layers & compositing verification §46
+  (docs/plans/image-layers-compositing.md): pure engine
+  src/lib/image-layers/ (12-case catalogue, 27 blend modes +
+  behind/clear, Porter-Duff, opacity/fill, dissolve, clipping
+  chains, groups pass-through vs isolated, adjustment scoping,
+  merge/flatten equivalence, blend-if, channel restrictions,
+  knockout), server src/server/image-layers.ts (live stack report,
+  blend preview over real composite, probes 12/12), 5 image.*
+  auto-MCP (373 image tools), Layers & compositing panel section;
+  unit tests 8/8 new. Compound boxes stay unchecked (0/664).
+- 2026-12-27: Image slice 32 transform & warp verification (§47):
+  affine compose/invert/reference-point/numeric fields, nearest/
+  bilinear/bicubic resampling, lossless flips, perspective
+  homography, 10 warp presets, puppet pins (IDW), seam-carving
+  content-aware scale, repeat transform; `image.transform*` +
+  `image.warpPreview` auto-MCP (378 image tools), Transform panel
+  section, probes 12/12, unit tests 10/10. Compound boxes 0/676.
+- 2026-12-27: Image slice 33 type & shape verification (§48):
+  point/paragraph wrap + overflow, character metrics, paragraph
+  justify/indents, hyphenation + justification limits, type on a
+  path, warp text fields, live shape outlines (per-corner radii,
+  star, arrowheads), path-operation grid coverage, frame fit,
+  copy SVG/CSS; `image.typeShape*` auto-MCP (383 image tools),
+  Type & shape verification panel section, probes 12/12, unit
+  tests 11/11. Compound boxes 0/688.
+- 2026-12-27: Image slice 34 painting & brush verification (§49):
+  tip profile (hardness/roundness/angle/flip, pencil, wet edges),
+  dab spacing arc-length, seeded shape/colour dynamics + scattering,
+  texture modes + dual brush, transfer build-up, pulled-string
+  smoothing, symmetry transforms, mixer reservoir, eraser/bucket
+  tolerance flood, gradient/pattern maths; `image.painting*`
+  auto-MCP (388 image tools), Painting & brush verification panel
+  section (EN/CS/SK strings), probes 12/12, unit tests 13/13.
+  Compound boxes 0/700.
+- 2026-12-28: Image slice 35 adjustments & tone verification (§50):
+  brightness/contrast modern + legacy, levels LUT/auto clip/
+  eyedropper solve, monotone curves + presets + pencil-to-points,
+  exposure HDR float, hue/saturation ranges + colourize + vibrance,
+  colour balance preserve-luminosity, black & white mix/tint +
+  photo filter, channel mixer/selective colour/trilinear LUT,
+  invert/posterize/threshold/gradient map, shadows/highlights +
+  HDR toning, match/replace/equalize/auto/variations, apply image/
+  calculations + adjustment-layer mix; `image.adjustments*`
+  auto-MCP (393 image tools), Adjustments & tone verification panel
+  section (EN/CS/SK strings), probes 12/12, unit tests 15/15.
+  Compound boxes 0/712.
+- 2026-12-27 CI tests required (Patrik 23:25-23:26): CI provisions
+  Postgres + API/dev server + Chrome, seeds e2e account with host
+  access (`scripts/ci-seed-e2e.ts`), runs
+  `verify --require-headless` so unit + e2e always run (missing
+  Chrome/server fails, never skips; `scripts/chrome-bin.ts` env
+  resolution). Verify required status check on `main` (strict).
+
+- 2026-12-27 CI four checks: named Typecheck/Lint/Format/Dead code jobs in `.github/workflows/ci.yml` running the identical package scripts as `scripts/verify.ts` (knip logic extracted to `scripts/dead-code.ts`, shared); required on `main` with Verify. Format/lint errors on dev fixed in the same branch.
