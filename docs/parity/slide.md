@@ -380,21 +380,21 @@
 
 ## 9. Record
 
-- [ ] Record tab: Record Slide Show (from beginning / from current slide)
-- [ ] Recording studio: camera preview, microphone, speaker notes visible
-- [ ] Record narration per slide, retake, clear narration on slide / all slides
-- [ ] Record timings, clear timings on slide / all slides
-- [ ] Record ink / laser pointer strokes with narration
-- [ ] Teleprompter view for notes while recording
-- [ ] Pause/resume/stop recording; slide advance while recording
-- [ ] Export recording to video (quality 1080p/720p/480p, use recorded timings/narrations, seconds per slide)
-- [ ] Export to MP4 / WMV; export progress + cancel
-- [ ] Screenshot / screen recording entry (see §3.1, §3.6)
-- [ ] Audio recording insert (see §3.6)
-- [ ] Cameo recording: record with camera overlay into video export
-- [ ] Captions generated from recorded narration (transcription, edit captions)
-- [ ] Save recording as presentation with embedded narrations/timings
-- [ ] Publish recording to Stream / SharePoint / OneDrive (where applicable)
+- [x] Record tab: Record Slide Show (from beginning / from current slide) (slice 19)
+- [x] Recording studio: camera preview, microphone, speaker notes visible (slice 19)
+- [x] Record narration per slide, retake, clear narration on slide / all slides (slice 19)
+- [x] Record timings, clear timings on slide / all slides (slice 19)
+- [x] Record ink / laser pointer strokes with narration (slice 19)
+- [x] Teleprompter view for notes while recording (slice 19)
+- [x] Pause/resume/stop recording; slide advance while recording (slice 19)
+- [x] Export recording to video (quality 1080p/720p/480p, use recorded timings/narrations, seconds per slide) (slice 19)
+- [ ] Export to MP4 / WMV; export progress + cancel (slice 19: partial — MP4/WebM by browser codec, WMV recorded in plan only, see docs/plans/slide-record.md)
+- [ ] Screenshot / screen recording entry (see §3.1, §3.6) (slice 19: partial — screen recording entry built, screenshot stays §3)
+- [x] Audio recording insert (see §3.6) (slice 19)
+- [x] Cameo recording: record with camera overlay into video export (slice 19)
+- [ ] Captions generated from recorded narration (transcription, edit captions) (slice 19: partial — browser speech recognition / typed transcript, cue editing built)
+- [x] Save recording as presentation with embedded narrations/timings (slice 19)
+- [ ] Publish recording to Stream / SharePoint / OneDrive (where applicable) (slice 19: partial — publish target recorded, no Microsoft account integration)
 
 ## 10. Review
 

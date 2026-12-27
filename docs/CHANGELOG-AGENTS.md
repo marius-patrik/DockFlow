@@ -4227,3 +4227,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   Unit slide-animations 8/8, i18n-parity 3/3, slide-smoke ok.
 
 - 2026-12-28: Slide slice 18 Slide Show (§8): setup/custom shows/sequence/rehearse/presenter/pointer ink/captions; `presentations.showCatalogue`/`showOp` auto-MCP; 212 checked / 385 open.
+
+- 2026-12-28: Slide slice 19 Record (§9, plan `docs/plans/slide-record.md`, stacked on slice 18): studio camera/mic/notes/teleprompter, per-slide narration retake/clear + timings, timed ink, pause/resume/advance, captions from transcript + cue edit, video export quality/format/use-timings/seconds-per-slide with cameo overlay + progress/cancel, screen recording, audio insert; `presentations.recordCatalogue`/`recordOp` auto-MCP; 11 parity boxes flipped (223 checked / 374 open). WMV encode, Stream publish, server transcription partial.

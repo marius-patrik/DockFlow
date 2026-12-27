@@ -778,4 +778,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Slide Illustrations & Links: icon library, SmartArt, chart gallery + data editor, hyperlinks, actions, Zoom links',
     surface: 'Slide panel',
   },
+  {
+    date: '2026-12-28',
+    title:
+      'Slide Record: narration studio with teleprompter, ink, captions, cameo and video export',
+    surface: 'Slide panel',
+  },
 ];
