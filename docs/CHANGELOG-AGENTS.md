@@ -3791,3 +3791,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   reproduce Dockflow, pure resolvers in `src/lib/workbench-options/`,
   shell-layout settingsKeys declared. Parity 164 -> 170 checked /
   481 open; unit tests 6/6 new. Client-only.
+- 2026-12-27: Code-quality slice: `src/server/keychain.ts`
+  (313 -> 9) split one function per file into
+  `src/server/keychain/` (input schemas, vault/item serialisers,
+  vault lookup renamed `findOwnVault`, HIBP rate limit, and
+  vault/item/HIBP procedure groups in original order composed by
+  `keychain-router.ts`); original path is a migration barrel,
+  importers untouched, procedure names/order identical (13).
+  Behaviour identical (mechanical extraction, bodies verified
+  verbatim apart from Biome reflow; new helper unit tests 4/4).
