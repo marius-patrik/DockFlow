@@ -1,6 +1,11 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import {
+  bumpManifestDependency,
+  dependabotFixBranchName,
+  dependabotFixPrText,
+} from '../lib/github-dependabot-fix';
+import {
   DEPENDABOT_CONFIG_PATH,
   mapBypassRequest,
   parseCweIds,
@@ -9,11 +14,6 @@ import {
   summariseDependencyChanges,
   validateDependabotConfig,
 } from '../lib/github-security';
-import {
-  bumpManifestDependency,
-  dependabotFixBranchName,
-  dependabotFixPrText,
-} from '../lib/github-dependabot-fix';
 import { omitUndefined } from '../lib/omit-undefined';
 import { githubClient, mapUser, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';

@@ -1257,6 +1257,5 @@ check(
   ),
 );
 
-
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

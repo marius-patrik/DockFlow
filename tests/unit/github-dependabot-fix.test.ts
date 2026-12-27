@@ -65,7 +65,12 @@ describe('bumpManifestDependency', () => {
       to: '~> 7.1.0',
     });
     expect(
-      bump('composer.json', '{"require":{"guzzlehttp/guzzle":"^7.0"}}', 'guzzlehttp/guzzle', '7.8.0'),
+      bump(
+        'composer.json',
+        '{"require":{"guzzlehttp/guzzle":"^7.0"}}',
+        'guzzlehttp/guzzle',
+        '7.8.0',
+      ),
     ).toMatchObject({ ok: true, to: '^7.8.0' });
   });
 

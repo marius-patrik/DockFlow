@@ -7,8 +7,7 @@
  */
 
 export type ManifestBump =
-  | { ok: true; content: string; from: string; to: string }
-  | { ok: false; reason: string };
+  { ok: true; content: string; from: string; to: string } | { ok: false; reason: string };
 
 const escapeRe = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -221,8 +220,7 @@ export function dependabotFixPrText(input: {
     input.ghsaId ? `- Advisory: ${input.ghsaId}` : null,
     input.cveId ? `- CVE: ${input.cveId}` : null,
     '',
-    'Created from Dockflow. Lockfiles are not regenerated here; ' +
-      'install/CI will refresh them.',
+    'Created from Dockflow. Lockfiles are not regenerated here; ' + 'install/CI will refresh them.',
   ].filter((line): line is string => line !== null);
   return { title, body: lines.join('\n') };
 }
