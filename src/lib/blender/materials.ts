@@ -1,4 +1,5 @@
 import { normalizeImages } from './images';
+import { normalizeNodeGroups } from './node-groups';
 import type {
   BlenderMaterial,
   BlenderMaterialSlot,
@@ -211,6 +212,7 @@ export function normalizeMaterials(document: BlenderSceneDocument): BlenderMater
   }
   document.materials = materials;
   normalizeImages(document);
+  normalizeNodeGroups(document);
   for (const object of document.objects) normalizeObjectSlots(object, materials);
   return materials;
 }

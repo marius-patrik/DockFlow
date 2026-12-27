@@ -637,6 +637,7 @@ export function bakeObject(
           objectColor: hexToLinear(object.color),
         },
         document.images ?? [],
+        document.nodeGroups ?? [],
       );
     if (!point.material.useNodes || !point.material.nodeTree)
       staticEvaluations.set(point.material.id, evaluation);
