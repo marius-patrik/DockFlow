@@ -181,7 +181,7 @@ export function normalizeTextObject(value: unknown): DocumentTextObject {
   };
 }
 
-export function defaultTextObject(kind: TextObjectKind = 'textbox'): DocumentTextObject {
+function _defaultTextObject(kind: TextObjectKind = 'textbox'): DocumentTextObject {
   return normalizeTextObject({ id: newTextObjectId(kind), kind });
 }
 
@@ -923,8 +923,6 @@ export const DATE_TIME_FORMATS = [
     options: { dateStyle: 'long', hour: '2-digit', minute: '2-digit' },
   },
 ] as const;
-export type DateTimeFormatId = (typeof DATE_TIME_FORMATS)[number]['id'];
-
 export function formatDateTime(date: Date, formatId: string, locale = 'en-GB'): string {
   const format = DATE_TIME_FORMATS.find((item) => item.id === formatId) ?? DATE_TIME_FORMATS[0];
   if (format.id === 'date-iso') return date.toISOString().slice(0, 10);

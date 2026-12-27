@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { defaultCadDesign, type CadSketchEntity } from '../../src/lib/cad-types';
+import { sketchHealth } from '../../src/lib/cad/sketch-geometry';
 import {
   centrelineAxes,
   explodeSketchText,
@@ -9,12 +9,12 @@ import {
   projectToSketch,
   resolveSketchFrame,
   setEntityRole,
+  sketchesByComponent,
   sketchLifecycle,
   sketchPointToWorld,
-  sketchesByComponent,
   worldPointToSketch,
 } from '../../src/lib/cad/sketch-planes';
-import { sketchHealth } from '../../src/lib/cad/sketch-geometry';
+import { type CadSketchEntity, defaultCadDesign } from '../../src/lib/cad-types';
 
 const rect: CadSketchEntity[] = [
   { type: 'line', x1: 0, y1: 0, x2: 10, y2: 0 },

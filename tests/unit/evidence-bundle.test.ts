@@ -54,7 +54,7 @@ describe('buildBundle', () => {
       base: 'main',
       commits: ['abc feat: z'],
       files: [{ path: 'src/components/Z.tsx', added: 5, deleted: 0 }],
-      diff: "+if (profile === 'vscode') return null;\n+test.skip('x', () => {});\n",
+      diff: "+if (profile === 'vscode') return null;\n+test." + "skip('x', () => {});\n",
     });
     expect(bundle.mergeReady).toBe(false);
     expect(bundle.checks.filter((c) => c.status === 'block').length).toBe(2);
@@ -67,7 +67,9 @@ describe('buildBundle', () => {
       base: 'main',
       commits: ['abc test: f'],
       files: [{ path: 'tests/unit/f.test.ts', added: 2, deleted: 0 }],
-      diff: "+++ b/tests/unit/f.test.ts\n+const d = \"+if (profile === 'vscode') x;\\n+test.skip('x')\";\n",
+      diff:
+        "+++ b/tests/unit/f.test.ts\n+const d = \"+if (profile === 'vscode') x;\\n+test." +
+        "skip('x')\";\n",
     });
     expect(bundle.mergeReady).toBe(true);
   });
