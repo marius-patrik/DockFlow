@@ -295,6 +295,15 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   (mechanical extraction; new helper unit tests 3/3; github smoke
   62/62 with the slice-6 wiring check reading the group files).
 
+- [x] Leaf lib `src/lib/browser-engine.ts` (372 -> 25) split one function
+  per file into `src/lib/browser-engine/` (config/state/storage keys,
+  engine error + factory renamed `makeBrowserEngineError`, SW
+  post/probe/wait helpers, config/cookie/ensure/clear, tab/session
+  record/forget, Dockview lookup + open-tab, frame URL); original path
+  is a migration barrel re-exporting the same public API, importers
+  untouched. Behaviour identical (mechanical extraction; new barrel
+  unit tests 5/5).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
