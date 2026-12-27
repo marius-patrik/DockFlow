@@ -110,5 +110,39 @@ check(
     ),
 );
 
+check(
+  'slice3 procedures present',
+  await Bun.file(new URL('../src/server/github-actions.ts', import.meta.url))
+    .text()
+    .then((src) =>
+      [
+        'githubWorkflows',
+        'githubWorkflowDispatchInputs',
+        'githubSetWorkflowState',
+        'githubDispatchWorkflow',
+        'githubRerunWorkflowRun',
+        'githubCancelWorkflowRun',
+        'githubDeleteWorkflowRun',
+        'githubJobLogs',
+        'githubJobAnnotations',
+        'githubRunArtifacts',
+        'githubDownloadArtifact',
+        'githubActionsCaches',
+        'githubRunners',
+        'githubCreateRelease',
+        'githubUpdateRelease',
+        'githubDeleteRelease',
+        'githubGenerateReleaseNotes',
+        'githubDownloadReleaseAsset',
+      ].every((n) => src.includes(n)),
+    ),
+);
+check(
+  'slice3 procedures wired into integrations router',
+  await Bun.file(new URL('../src/server/trpc.ts', import.meta.url))
+    .text()
+    .then((src) => src.includes('...githubActionsProcedures')),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

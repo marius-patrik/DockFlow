@@ -1,7 +1,14 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: plan + prep only (2026-12-27). No implementation, no dependencies
-installed. Checklist: `docs/parity/music.md` (488 boxes, all unchecked). Dependency choices D1–D16 below need Patrik's picks before
+Status: slice 1 implemented 2026-12-27 with recommended defaults (raw WebAudio,
+ffmpeg/ffprobe system binaries for probe, hand-written MusicBrainz/Deezer/iTunes/
+LRCLIB clients, yt-dlp in ~/workspace/tools/music, aria2 system package; no new
+npm deps). Panel `music`, `music.*` tRPC auto-MCP, tables music_tracks/
+music_playlists/music_acquisitions (db:push applied), server objects in
+data/music/objects + range stream /api/music/stream/:id, client-device
+registration + local playback, catalogue search/lyrics/YouTube match,
+acquisition magnet/YouTube/HTTP with rights attestation. Verified
+scripts/music-smoke.ts incl. live Yzomandias catalogue + LRCLIB lyrics. Checklist: `docs/parity/music.md` (488 boxes, all unchecked). Dependency choices D1–D16 below need Patrik's picks before
 slice 1 (standing rule: discuss dependencies before adding features).
 Patrik decisions recorded 2026-12-27: the library lives **either on the
 client device or in the server DB/storage, both first-class** (§2.1);

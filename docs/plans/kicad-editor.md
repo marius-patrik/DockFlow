@@ -1,0 +1,404 @@
+# Plan + contract: KiCad-parity PCB designer panel
+
+Status: slice 1 (schematic) + slice 2 (PCB layout editor: board model,
+`.kicad_pcb` round-trip, forward annotation, placement, 45° routing/vias,
+zones, outline, ratsnest, DRC) implemented 2026-12-27; tracked in
+`docs/parity/kicad.md`. Positive statements only;
+this file is the contract the code is built against. Every dependency
+choice in §7 waits for Patrik's decision before installation.
+
+## Goal
+
+Dockflow contains a complete PCB designer at KiCad parity: project manager,
+schematic editor, symbol editor, footprint editor, PCB editor, 3D viewer,
+SPICE simulation, calculators, manufacturing outputs, library/content
+manager, and Python scripting — one panel, five sub-editors, KiCad project
+files as the native on-disk format. A project authored in Dockflow opens in
+KiCad with zero errors, and a KiCad project opens in Dockflow with full
+round-trip fidelity (§8).
+
+## Current state (2026-12-27)
+
+- Panel: planned. The shell, toolbar/context/keybinding/omnibar
+  contribution systems, i18n (EN/CS/SK), Postgres + localStorage persistence,
+  and the server-processing rule (ADR-0017) are the foundations it builds on.
+- Reference target: KiCad 9.x formats and behaviour. Fixtures record the
+  exact KiCad version that produced them, so parity claims stay testable as
+  KiCad evolves.
+
+## 1. Panel contract
+
+One Dockflow panel (`kicad`), content-focused, tools in the titlebar via the
+global toolbar. Inside the panel, five sub-editors present as tabs — the
+tab strip is content navigation between documents, consistent with the
+Document panel's mode handling:
+
+| Sub-editor tab | Document | Canvas |
+| --- | --- | --- |
+| Schematic | `.kicad_sch` sheet set | Canvas2D vector |
+| PCB | `.kicad_pcb` board | WebGL (Canvas2D fallback) |
+| Symbol | `.kicad_sym` library entry | Canvas2D vector |
+| Footprint | `.kicad_mod` library entry | WebGL/Canvas2D shared with PCB |
+| 3D | board + models | WebGL 3D (§7.4) |
+
+- Project home is the panel's empty state: recent projects, templates,
+  project tree (sheets, board, libraries, outputs). Opening a
+  `.kicad_pro`/`.kicad_sch`/`.kicad_pcb` file from Files, omnibar, or the
+  file tree routes into this panel at the matching sub-editor.
+- Each sub-editor registers: toolbar actions through
+  `useToolbarFocus` (focused selection first, then panel actions),
+  context-menu contributions per target type (`kicad-symbol`,
+  `kicad-footprint`, `kicad-pad`, `kicad-track`, `kicad-net`,
+  `kicad-sheet`, …), keybindings in the registry under a `kicad.*`
+  namespace with a KiCad-default preset, and omnibar contributions
+  (symbols, footprints, nets, sheets, commands).
+- Sidebars inside the panel follow the main sidebar's styling: sheet
+  navigator (Schematic), layers/appearance + selection inspector (PCB),
+  library tree (Symbol/Footprint). Inspectors are content and stay in-panel.
+- Save flows through File menu / Cmd+S and saves every dirty document in
+  the project. Autosave, backups, and crash recovery follow the parity
+  list §1. Everything persists localStorage + Postgres per account
+  ("data everywhere"); project files on disk stay the interchange format.
+- Panel chunk is `lazy()` + idle-prefetched; geometry, 3D, and simulation
+  code loads inside the panel chunk only, per the performance rules.
+  Budgets: sub-editor switch < 50 ms to paint from warm state, canvas
+  pan/zoom at display refresh on a 10k-item board, initial shell JS
+  unchanged (panel code fully split).
+
+## 2. Document models
+
+Authoritative models live on the server. The client receives a renderable
+view model (flattened geometry + style + hit-test index) and sends edit
+operations; the server applies, validates, and returns diffs.
+
+### 2.1 Schematic graph
+
+```ts
+type SchematicDocument = {
+  sheets: Sheet[];               // hierarchy via sheet instances
+  embeddedSymbols: SymbolDef[];  // self-contained library copies
+  variants: Variant[];
+  ercExclusions: Exclusion[];
+};
+type Sheet = {
+  uuid: string; file: string; name: string; page: string;
+  symbols: SymbolInstance[];     // reference, value, fields, units, flags
+  wires: Wire[]; buses: Bus[]; junctions: Point[];
+  labels: Label[];               // local | global | hierarchical
+  sheetInstances: SheetInstance[]; // child sheet + sheet pins
+  graphics: Graphic[]; texts: TextItem[]; images: ImageItem[];
+  noConnects: Point[];
+};
+```
+
+Connectivity is a derived graph, recomputed server-side incrementally:
+pins, wire endpoints, junctions, and labels form nodes; label scope rules
+(local/global/hierarchical/power) merge nodes into nets. The netlist is a
+pure function of the schematic graph plus annotation state, which makes
+ERC, BOM, simulation netlists, and forward annotation share one compiler.
+
+### 2.2 PCB geometry
+
+```ts
+type BoardDocument = {
+  stackup: Stackup;              // layers, materials, thicknesses
+  netClasses: NetClass[]; designRules: CustomRule[];
+  footprints: FootprintInstance[]; // pads, graphics, fields, model refs
+  tracks: TrackSegment[]; vias: Via[]; arcs: TrackArc[];
+  zones: Zone[];                 // polygon + fill settings + filled geometry
+  graphics: BoardGraphic[]; dimensions: Dimension[];
+  outline: OutlineShape[];       // Edge.Cuts geometry
+  drcExclusions: Exclusion[];
+};
+```
+
+All coordinates are integer nanometres internally (KiCad's own resolution),
+so geometry predicates stay exact and round-trips stay lossless. Nets are
+identified by name + class; connectivity (ratsnest, unrouted list) is a
+derived graph over pads, tracks, vias, and zone fills per layer.
+
+### 2.3 Libraries
+
+Symbol and footprint libraries are documents too: a `.kicad_sym` file is a
+list of symbol definitions (graphics, pins, units, fields, derived-symbol
+links); a `.pretty` directory is a list of footprint definitions (pads,
+graphics, 3D model references). Library tables (global + project) map
+nicknames to locations; choosers query a server-side index over fields so
+parametric search stays instant across the full official libraries.
+
+### 2.4 Netlist sync: forward and back annotation
+
+- Identity is the sheet-instance UUID path (`/sheet-uuid/symbol-uuid`),
+  stable across reference renames — matching KiCad's timestamp matching.
+- Forward (schematic → PCB, F8): the server diffs the compiled netlist
+  against the board (new/changed/removed footprints, pad-net changes,
+  field changes) and returns a change report; the client previews it, the
+  user confirms, the server applies it as one undoable transaction.
+- Back (PCB → schematic): reference, value, and footprint changes made on
+  the board produce the symmetric diff against the schematic.
+- Cross-probing rides the same identity: selection in either sub-editor
+  resolves to the counterpart item and highlights it.
+
+## 3. Rendering
+
+- **Schematic / Symbol:** Canvas2D with a retained scene list, spatial
+  index for hit-testing, and dirty-region redraw. Vector text uses the
+  KiCad stroke font (server-supplied metrics) so sheet rendering matches
+  KiCad plots glyph-for-glyph.
+- **PCB / Footprint:** WebGL instanced rendering — tracks, vias, pads, and
+  zone fills batch by layer; layer visibility/opacity/high-contrast are
+  shader uniforms, so appearance changes cost one uniform update.
+  Canvas2D fallback renders the identical view model for environments
+  where WebGL is unavailable. Zone fill polygons arrive pre-triangulated
+  from the server.
+- **3D:** WebGL scene graph (§7.4); board substrate/copper/silk generated
+  server-side as meshes, component models tessellated server-side and
+  streamed as binary geometry with level-of-detail.
+- Hit-testing, snapping candidates, and selection geometry compute on the
+  client from the view model (input capture), while every mutation
+  validates and commits on the server.
+
+## 4. Server-processing split
+
+Server owns: s-expression parsing/serialising, schematic connectivity and
+netlist compilation, ERC, annotation, DRC, zone filling, ratsnest,
+clearance geometry, Gerber/drill/position/IPC/ODB++ generation, SPICE
+runs, STEP tessellation, library indexing, import translators
+(Eagle/Altium/OrCAD/DXF), BOM generation, and Python plugin execution
+(sandboxed, resource-limited).
+
+Client owns: rendering, input capture, selection/tool state, optimistic
+echo, and view state (zoom, layer visibility, active sheet).
+
+### Interactive routing latency tiers
+
+Routing is the one interaction where round-trip latency is felt directly,
+so it is tiered:
+
+1. **Preview tier (client, per pointer move):** the in-progress segment,
+   45° corner, and clearance halo render locally from the view model.
+   Pure presentation; the server state is untouched.
+2. **Assist tier (server, debounced ~30–60 ms / on segment commit):**
+   push-and-shove and walk-around resolution, live DRC markers, length
+   and skew readouts. The client sends the proposed path; the server
+   returns the resolved geometry diff; the client reconciles its echo.
+3. **Commit tier (server, on click/via/finish):** the routed chain lands
+   as one undoable transaction with full DRC validation.
+
+On the local VM→Mac tunnel this keeps the pointer path at display refresh
+while every geometric decision stays server-authoritative. The same three
+tiers cover dragging footprints with connected tracks and length tuning.
+
+## 5. API contract sketch (tRPC, server-side)
+
+| Procedure | Shape |
+| --- | --- |
+| `kicad.openProject` | path → project summary, sheet tree, board summary |
+| `kicad.schematic.view` | sheet uuid → view model + connectivity digest |
+| `kicad.schematic.applyEdits` | edit ops[] → diff + ERC markers |
+| `kicad.schematic.erc` | scope → markers, exclusions honoured |
+| `kicad.schematic.annotate` | options → annotation diff |
+| `kicad.board.view` | viewport/layers → geometry chunks + ratsnest |
+| `kicad.board.applyEdits` | edit ops[] → diff + DRC markers |
+| `kicad.board.routeAssist` | proposed path + mode → resolved geometry |
+| `kicad.board.drc` | scope → markers, connectivity summary |
+| `kicad.sync.forward` / `.back` | options → change report; `.apply` commits |
+| `kicad.library.search` | query + filters → symbols/footprints page |
+| `kicad.simulate.run` | analysis setup → waveform traces |
+| `kicad.export.run` | job set → output files + preflight report |
+| `kicad.import.run` | source format + file → project + conversion report |
+
+Inputs are zod-validated; edit ops are a discriminated union per document
+type; every mutation returns the authoritative diff plus fresh check
+markers, so the client state is always a reconciliation of server truth.
+
+## 6. Persistence
+
+- Project files on disk (workspace) are the interchange format; the server
+  reads/writes them in place.
+- Per-account Postgres + localStorage hold: recent projects, panel/view
+  state, library tables (global), calculator state, hotkey/theme choices,
+  simulation setups, output job sets, and queued offline edits.
+- Undo history is server-side per document session, named steps, shared
+  correctly under co-authoring (own-changes undo).
+
+
+## 7. Dependency options — decisions for Patrik
+
+Each row: options, trade-offs, recommendation. Installation waits for
+Patrik's pick, per the dependency rule. Licence notes matter here because
+KiCad itself is GPL-3.0: linking KiCad code into Dockflow carries copyleft
+obligations for the combined work, while reimplementing formats and
+behaviour (file formats are facts, and the s-expression grammar is
+documented) keeps Dockflow's licence surface clean. Every recommendation
+below follows the reimplementation path.
+
+### 7.1 Geometry kernel (zone fill, clearance, polygon boolean)
+
+| Option | Gains | Costs |
+| --- | --- | --- |
+| **Clipper2 (WASM, server)** — recommended | Battle-tested integer polygon clipping/offsetting, exactly the operations zone fill and clearance halos need; nanometre-integer model maps 1:1; small, permissively licensed (BSL) | WASM build step on the server; API is C++-shaped, needs a thin typed wrapper (one function per file) |
+| Custom TypeScript geometry | Full control, debuggable, matches codebase style | Polygon boolean + offsetting is the hardest code in the whole panel; months of edge cases (self-intersection, holes, arcs) before DRC is trustworthy |
+| `polygon-clipping` / `martinez` (JS) | Pure JS, quick start | Float coordinates fight the integer-nanometre model; performance and robustness trail Clipper2 on dense zone fills |
+
+### 7.2 Interactive router + autorouter strategy
+
+| Option | Gains | Costs |
+| --- | --- | --- |
+| **Custom push-and-shove on the server** — recommended for interactive routing | Matches KiCad behaviour (shove/walk-around/highlight), fits the latency tiers in §4, builds on the §7.1 kernel | The single largest engine piece after DRC; sequenced as its own slice (§9) |
+| Freerouting (Java, server subprocess) for autorouting | Mature Specctra autorouter, DSN/SES interchange is standard | JVM on the VM, GPL-3.0 (subprocess boundary keeps it arm's-length; still a licence conversation), autoroute quality varies by board |
+| Custom autorouter | One engine, one language | Research-grade problem; parity bar is KiCad + Freerouting-class results |
+| Interactive-only first, autorouter as a later slice | Ships a usable designer sooner; autorouter slots behind the same API | Autorouting boxes in the parity list wait for that slice |
+
+Recommendation: custom interactive router; autorouter decision deferred to
+its slice, with Freerouting-behind-DSN as the leading candidate.
+
+### 7.3 SPICE engine
+
+| Option | Gains | Costs |
+| --- | --- | --- |
+| **ngspice server binary** — recommended | The reference engine KiCad itself embeds; full analyses (OP/DC/AC/transient/noise/Monte Carlo); models behave identically | Native binary in `~/workspace/tools/` (same pattern as typst/pandoc); process management + output parsing |
+| ngspice WASM in browser | Zero server load | Conflicts with the server-processing rule; large download in the panel chunk; model library handling duplicates server state |
+| Custom MNA solver in TypeScript | Educational, small | Convergence and device-model coverage trail ngspice by decades; parity unreachable |
+
+### 7.4 3D viewer + STEP handling
+
+| Option | Gains | Costs |
+| --- | --- | --- |
+| **three.js client + OCCT server tessellation** — recommended | three.js is the standard WebGL scene library (orbit, materials, raycast picking); OpenCascade reads STEP properly and tessellates to glTF/binary meshes the client streams | OCCT is a large native dependency on the server; three.js adds panel-chunk weight (lazy-loaded with the 3D tab) |
+| three.js + client-side STEP parser (occt-import-js WASM) | One less server binary | Multi-MB WASM in the browser, tessellation CPU on the client — against the server rule; large assemblies strain tab memory |
+| Custom WebGL renderer | Smallest bundle, full control | Rebuilding scene graph, materials, picking, and loaders that three.js already provides |
+
+VRML (`.wrl`) models parse server-side into the same mesh stream, so the
+client sees one geometry format regardless of source.
+
+### 7.5 KiCad file format parser
+
+| Option | Gains | Costs |
+| --- | --- | --- |
+| **Custom s-expression parser/serialiser (TypeScript, server)** — recommended | Grammar is small and documented; unknown-node preservation (§8) is a first-class feature; typed AST per document type; unit-testable against fixtures | Ours to maintain as KiCad formats evolve (fixture corpus catches drift) |
+| Shell out to `kicad-cli` | Official parsing, official exports | GPL binary dependency, coarse API (files in/out), interactive editing still needs our own model — the parser work happens anyway |
+| Existing JS KiCad parsers (npm) | Quick start | Coverage is partial (mostly board readers), maintenance varies, round-trip fidelity is the core requirement here |
+
+### 7.6 Library format and content
+
+| Option | Gains | Costs |
+| --- | --- | --- |
+| **Native KiCad libraries** — recommended | Official symbol/footprint/3D libraries drop in unchanged; PCM packages install as-is; projects stay portable to KiCad | Library sizes are large (server-side storage + index, streamed chooser results) |
+| Dockflow-native library format with KiCad import/export | Schema freedom | A second format to keep in sync forever; portability becomes a conversion instead of a property |
+
+### 7.7 Smaller choices bundled for the same decision pass
+
+- Gerber/drill writers: custom (formats are simple, golden-file tested)
+  vs npm Gerber libraries (mostly readers/viewers). Recommendation: custom.
+- DXF: custom reader/writer subset vs `dxf-parser` (MIT, read-only).
+  Recommendation: `dxf-parser` for import, custom writer for export.
+- Waveform plotting: custom canvas (matches panel styling) vs a charting
+  library. Recommendation: custom, it is one specialised plot type.
+- Barcode/QR board graphics: `qrcode` (MIT) server-side vs custom.
+  Recommendation: `qrcode`.
+
+## 8. File formats and round-trip fidelity
+
+- Native formats: `.kicad_pro` (JSON), `.kicad_sch`, `.kicad_pcb`,
+  `.kicad_sym`, `.kicad_mod`, `.kicad_dru`, `.kicad_wks`, `.kicad_prl`
+  (s-expressions). Legacy KiCad formats and Eagle/Altium/OrCAD import per
+  parity §10, each with a conversion report.
+- The parser keeps unknown s-expression nodes verbatim in the AST and
+  re-emits them on save, so newer KiCad fields survive a Dockflow edit.
+- UUIDs and sheet-instance paths are stable across open/save; annotation
+  and exclusion state round-trips; embedded symbols keep schematics
+  self-contained exactly as KiCad writes them.
+- Serialisation matches KiCad's formatting conventions (indentation,
+  number formatting) so git diffs stay minimal and reviewable.
+- Fidelity bar: fixture → Dockflow open → save → KiCad opens with zero
+  errors and an empty semantic diff (§10).
+
+## 9. Sequencing slices
+
+**Recommendation: schematic first, PCB viewer early, PCB editor after.**
+The schematic graph is the smaller, exact model — it proves the parser,
+connectivity compiler, ERC, annotation, and netlist sync that the PCB
+side then consumes. PCB geometry (kernel, DRC, router) is the deepest
+engine work and lands best against a working netlist. A read-only PCB
+viewer slice rides along early because rendering the board view model
+validates the geometry pipeline before editing depends on it. The
+alternative (PCB editor first) front-loads the hardest engine with the
+least testable surface and leaves forward annotation — the feature that
+makes it one designer instead of two tools — until last.
+
+1. **Formats + fixtures.** S-expression parser/serialiser, document
+   models, fixture corpus from KiCad 9, round-trip harness. Panel shell
+   with project home and sub-editor tabs.
+2. **Schematic viewer → editor.** Canvas rendering, placement, wires,
+   buses, labels, hierarchy, fields; connectivity compiler; ERC;
+   annotation; BOM. Symbol editor alongside (shared canvas).
+3. **PCB viewer + DRC.** WebGL board rendering, layers/appearance,
+   ratsnest, DRC engine, measure/inspect. Footprint editor alongside.
+4. **Sync.** Forward/back annotation with change-report preview,
+   cross-probing. The designer becomes one tool here.
+5. **PCB placement + routing.** Footprint placement, interactive router
+   (highlight → walk-around → push-and-shove), diff pairs, length
+   tuning, zones/keepouts with server fill.
+6. **Manufacturing outputs.** Gerber, drill, position, IPC-2581, ODB++,
+   assembly/fabrication drawings, job sets, preflight. Gerber diff
+   harness against KiCad plots.
+7. **3D viewer.** three.js scene, OCCT STEP tessellation, VRML, STEP
+   board export, collision check.
+8. **Simulation + calculators.** ngspice server runs, waveform viewer,
+   model editor; calculator suite.
+9. **Libraries + PCM + scripting.** Official libraries, content manager,
+   Python console/plugins (sandboxed), CLI parity, import translators.
+10. **Parity sweep.** Remaining checklist sections top-down; i18n CS/SK
+    completion; accessibility pass; verification corpus growth.
+
+Each slice flips its parity boxes only with named verification, per the
+checklist header.
+
+## 10. Verification
+
+- **Fixture corpus:** KiCad 9 projects covering every parity section —
+  hierarchical schematics, multi-unit symbols, variants, diff pairs,
+  length-tuned buses, zones with thermals, blind/buried vias, custom
+  rules. Fixtures are committed with their KiCad version recorded.
+- **Round-trip harness:** fixture → parse → serialise → semantic diff
+  (AST-level, formatting-insensitive) plus KiCad-open check where a
+  KiCad binary is available in CI.
+- **ERC/DRC comparison:** marker sets (rule, severity, items, location)
+  diffed against KiCad's own ERC/DRC JSON reports on the same fixtures.
+- **Gerber diff:** Dockflow plot vs KiCad plot per layer — aperture and
+  geometry comparison with a rendered-image diff as the visual backstop.
+  Drill, position, and BOM outputs get golden-file comparisons.
+- **Visual diff:** schematic/board renders vs KiCad SVG/PDF exports.
+- **Engine tests:** connectivity, annotation, zone fill, clearance, and
+  router unit suites server-side; smoke scripts follow the
+  `scripts/*-smoke.ts` pattern and join `bun run verify`.
+
+## 11. Hard limits (contract boundaries)
+
+- Board scale target: 32 copper layers, 10k footprints, 100k track
+  segments, streamed to the client in viewport chunks; DRC and zone fill
+  run as cancellable server jobs with progress past interactive sizes.
+- Simulation runs cap at a server time budget per run with partial
+  waveform streaming; Monte Carlo runs batch server-side.
+- Python plugins run sandboxed server-side with CPU/memory/time limits
+  and a capability-scoped API (project documents, exports, checks).
+- Import translators cover the documented subsets in parity §10 and
+  report every approximated or dropped item in the conversion report.
+- Co-authoring resolves conflicts server-side at edit-op granularity;
+  simultaneous routing of the same net serialises through the assist
+  tier with presence indicators.
+
+## 12. Open decisions for Patrik
+
+1. Geometry kernel: Clipper2 WASM (recommended) vs custom TypeScript.
+2. Autorouter: defer to its slice with Freerouting/DSN leading
+   (recommended) vs commit now.
+3. SPICE: ngspice server binary (recommended) vs WASM.
+4. 3D: three.js + OCCT server tessellation (recommended) vs client WASM.
+5. Parser: custom s-expression (recommended) vs `kicad-cli` subprocess.
+6. Libraries: native KiCad formats + PCM (recommended).
+7. Sequencing: schematic-first with early PCB viewer (recommended) vs
+   PCB-editor-first.
+8. Bundled small choices in §7.7 (Gerber custom, DXF split, waveform
+   custom, `qrcode`).

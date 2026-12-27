@@ -1,0 +1,745 @@
+import { cn } from 'cn';
+import {
+  Cable,
+  Download,
+  FlipHorizontal2,
+  MousePointer2,
+  Octagon,
+  RotateCw,
+  Square,
+  Trash2,
+  Upload,
+  Waypoints,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { PanelEmpty } from '@/components/PanelStates';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  type Board,
+  FOOTPRINT_LIBRARY,
+  instantiateFootprint,
+  LAYER_COLOURS,
+  netName,
+  padLayer,
+  padPosition,
+  parseBoard,
+  ratsnest,
+  routePoints,
+  runDrc,
+  serializeBoard,
+} from '@/lib/kicad/board';
+import { newUuid } from '@/lib/kicad/schematic';
+import { useToolbarContributions } from '@/lib/toolbar';
+
+type Tool = 'select' | 'route' | 'via' | 'zone' | 'outline' | 'delete';
+const GRID = 0.25;
+const snap = (value: number) => Math.round(value / GRID) * GRID;
+const COPPER = ['F.Cu', 'B.Cu'];
+
+/**
+ * PCB layout editor (slice 2): placement, 45° routing with vias, zones,
+ * Edge.Cuts outline, layer appearance, ratsnest and DRC — over the native
+ * .kicad_pcb model. Tools live in the global toolbar.
+ */
+export function BoardEditor({
+  board,
+  onChange,
+  onUpdateFromSchematic,
+}: {
+  board: Board;
+  onChange: (board: Board) => void;
+  onUpdateFromSchematic: () => void;
+}) {
+  const [tool, setTool] = useState<Tool>('select');
+  const [activeLayer, setActiveLayer] = useState('F.Cu');
+  const [hidden, setHidden] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<string | null>(null);
+  const [highlightNet, setHighlightNet] = useState<number | null>(null);
+  const [routeStart, setRouteStart] = useState<[number, number] | null>(null);
+  const [routeNet, setRouteNet] = useState('');
+  const [zonePoints, setZonePoints] = useState<Array<[number, number]>>([]);
+  const [placing, setPlacing] = useState<string | null>(null);
+  const [cursor, setCursor] = useState<[number, number]>([0, 0]);
+  const [view, setView] = useState({ x: 30, y: 30, scale: 6 });
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const dragRef = useRef<{ uuid: string; dx: number; dy: number } | null>(null);
+  const panRef = useRef<{ x: number; y: number; viewX: number; viewY: number } | null>(null);
+
+  const nest = useMemo(() => ratsnest(board), [board]);
+  const drc = useMemo(() => runDrc(board), [board]);
+  const selectedFootprint = board.footprints.find((fp) => fp.uuid === selected);
+  const visible = useCallback((layer: string) => !hidden.has(layer), [hidden]);
+
+  const patch = useCallback(
+    (fn: (board: Board) => Board) => onChange(fn(board)),
+    [board, onChange],
+  );
+
+  const rotateSelected = useCallback(() => {
+    if (!selected) return;
+    patch((b) => ({
+      ...b,
+      footprints: b.footprints.map((fp) =>
+        fp.uuid === selected ? { ...fp, angle: (fp.angle + 90) % 360 } : fp,
+      ),
+    }));
+  }, [patch, selected]);
+
+  const flipSelected = useCallback(() => {
+    if (!selected) return;
+    patch((b) => ({
+      ...b,
+      footprints: b.footprints.map((fp) =>
+        fp.uuid === selected ? { ...fp, layer: fp.layer === 'F.Cu' ? 'B.Cu' : 'F.Cu' } : fp,
+      ),
+    }));
+  }, [patch, selected]);
+
+  const deleteSelected = useCallback(() => {
+    if (!selected) return;
+    patch((b) => ({
+      ...b,
+      footprints: b.footprints.filter((fp) => fp.uuid !== selected),
+      tracks: b.tracks.filter((t) => t.uuid !== selected),
+      vias: b.vias.filter((v) => v.uuid !== selected),
+      zones: b.zones.filter((z) => z.uuid !== selected),
+      graphics: b.graphics.filter((g) => g.uuid !== selected),
+    }));
+    setSelected(null);
+  }, [patch, selected]);
+
+  const exportFile = useCallback(() => {
+    const url = URL.createObjectURL(new Blob([serializeBoard(board)], { type: 'text/plain' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'board.kicad_pcb';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }, [board]);
+
+  useToolbarContributions('kicad', {
+    actions: [
+      {
+        id: 'kicad.board-select',
+        label: 'Select',
+        icon: MousePointer2,
+        checked: tool === 'select',
+        onSelect: () => setTool('select'),
+      },
+      {
+        id: 'kicad.board-route',
+        label: 'Route track',
+        icon: Cable,
+        checked: tool === 'route',
+        onSelect: () => setTool('route'),
+      },
+      {
+        id: 'kicad.board-via',
+        label: 'Place via',
+        icon: Octagon,
+        checked: tool === 'via',
+        onSelect: () => setTool('via'),
+      },
+      {
+        id: 'kicad.board-zone',
+        label: 'Copper zone',
+        icon: Square,
+        checked: tool === 'zone',
+        onSelect: () => setTool('zone'),
+      },
+      {
+        id: 'kicad.board-rotate',
+        label: 'Rotate',
+        icon: RotateCw,
+        disabled: !selectedFootprint,
+        onSelect: rotateSelected,
+      },
+      {
+        id: 'kicad.board-flip',
+        label: 'Flip side',
+        icon: FlipHorizontal2,
+        disabled: !selectedFootprint,
+        onSelect: flipSelected,
+      },
+      {
+        id: 'kicad.board-delete',
+        label: 'Delete',
+        icon: Trash2,
+        disabled: !selected,
+        onSelect: deleteSelected,
+      },
+    ],
+    menus: {
+      file: [
+        {
+          id: 'kicad.board-update',
+          label: 'Update PCB from schematic (F8)',
+          icon: Waypoints,
+          onSelect: onUpdateFromSchematic,
+        },
+        {
+          id: 'kicad.board-import',
+          label: 'Import .kicad_pcb…',
+          icon: Upload,
+          onSelect: () => fileRef.current?.click(),
+        },
+        {
+          id: 'kicad.board-export',
+          label: 'Export .kicad_pcb',
+          icon: Download,
+          onSelect: exportFile,
+        },
+      ],
+      panel: {
+        label: 'PCB',
+        items: [
+          {
+            id: 'kicad.board-outline',
+            label: 'Draw board outline',
+            icon: Square,
+            onSelect: () => setTool('outline'),
+          },
+          ...COPPER.map((layer) => ({
+            id: `kicad.board-layer-${layer}`,
+            label: `Active layer ${layer}`,
+            checked: activeLayer === layer,
+            onSelect: () => setActiveLayer(layer),
+          })),
+        ],
+      },
+    },
+    status: [
+      { id: 'kicad.board-layer', label: activeLayer },
+      {
+        id: 'kicad.board-nest',
+        label: nest.length === 0 ? 'Fully routed' : `${nest.length} unrouted`,
+        icon: Waypoints,
+      },
+      { id: 'kicad.board-drc', label: drc.length === 0 ? 'DRC clean' : `DRC ${drc.length}` },
+      { id: 'kicad.board-cursor', label: `${cursor[0].toFixed(2)}, ${cursor[1].toFixed(2)} mm` },
+    ],
+  });
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const parent = canvas?.parentElement;
+    if (!canvas || !parent) return;
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = parent.clientWidth * ratio;
+    canvas.height = parent.clientHeight * ratio;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    ctx.scale(ratio, ratio);
+    const pxX = (x: number) => view.x + x * view.scale;
+    const pxY = (y: number) => view.y + y * view.scale;
+    ctx.clearRect(0, 0, parent.clientWidth, parent.clientHeight);
+    ctx.fillStyle = 'rgba(128,128,128,0.35)';
+    for (let gx = 0; gx <= 160; gx += 2.54)
+      for (let gy = 0; gy <= 120; gy += 2.54) ctx.fillRect(pxX(gx), pxY(gy), 1, 1);
+    const dim = (netId: number) => highlightNet !== null && highlightNet !== netId;
+    // Zones (filled, translucent)
+    for (const zone of board.zones) {
+      if (!visible(zone.layer) || zone.polygon.length < 3) continue;
+      ctx.beginPath();
+      zone.polygon.forEach(([x, y], i) => {
+        if (i === 0) ctx.moveTo(pxX(x), pxY(y));
+        else ctx.lineTo(pxX(x), pxY(y));
+      });
+      ctx.closePath();
+      ctx.globalAlpha = dim(zone.netId) ? 0.05 : 0.28;
+      ctx.fillStyle = LAYER_COLOURS[zone.layer] ?? '#888';
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = LAYER_COLOURS[zone.layer] ?? '#888';
+      ctx.stroke();
+    }
+    // Graphics + outline
+    for (const graphic of board.graphics) {
+      if (!visible(graphic.layer)) continue;
+      ctx.strokeStyle = LAYER_COLOURS[graphic.layer] ?? '#aaa';
+      ctx.lineWidth = Math.max(1, graphic.width * view.scale);
+      ctx.beginPath();
+      if (graphic.kind === 'rect')
+        ctx.rect(
+          pxX(graphic.start[0]),
+          pxY(graphic.start[1]),
+          (graphic.end[0] - graphic.start[0]) * view.scale,
+          (graphic.end[1] - graphic.start[1]) * view.scale,
+        );
+      else if (graphic.kind === 'text') {
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.font = '11px sans-serif';
+        ctx.fillText(graphic.text ?? '', pxX(graphic.start[0]), pxY(graphic.start[1]));
+        continue;
+      } else {
+        ctx.moveTo(pxX(graphic.start[0]), pxY(graphic.start[1]));
+        ctx.lineTo(pxX(graphic.end[0]), pxY(graphic.end[1]));
+      }
+      ctx.stroke();
+    }
+    // Tracks
+    ctx.lineCap = 'round';
+    for (const track of board.tracks) {
+      if (!visible(track.layer)) continue;
+      ctx.globalAlpha = dim(track.netId) ? 0.2 : 1;
+      ctx.strokeStyle =
+        track.uuid === selected ? '#ffd24d' : (LAYER_COLOURS[track.layer] ?? '#c83434');
+      ctx.lineWidth = Math.max(1.5, track.width * view.scale);
+      ctx.beginPath();
+      ctx.moveTo(pxX(track.start[0]), pxY(track.start[1]));
+      ctx.lineTo(pxX(track.end[0]), pxY(track.end[1]));
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    // Ratsnest
+    ctx.strokeStyle = 'rgba(120,200,255,0.75)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 3]);
+    for (const line of nest) {
+      if (dim(line.netId)) continue;
+      ctx.beginPath();
+      ctx.moveTo(pxX(line.from[0]), pxY(line.from[1]));
+      ctx.lineTo(pxX(line.to[0]), pxY(line.to[1]));
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    // Footprints: courtyard, pads, reference
+    for (const fp of board.footprints) {
+      if (!visible(fp.layer)) continue;
+      const isSelected = fp.uuid === selected;
+      ctx.save();
+      ctx.translate(pxX(fp.x), pxY(fp.y));
+      ctx.rotate((fp.angle * Math.PI) / 180);
+      if (fp.layer === 'B.Cu') ctx.scale(-1, 1);
+      ctx.strokeStyle = isSelected
+        ? '#ffd24d'
+        : LAYER_COLOURS[fp.layer === 'B.Cu' ? 'B.CrtYd' : 'F.CrtYd'];
+      ctx.lineWidth = isSelected ? 2 : 1;
+      ctx.strokeRect(
+        (-fp.courtyardWidth / 2) * view.scale,
+        (-fp.courtyardHeight / 2) * view.scale,
+        fp.courtyardWidth * view.scale,
+        fp.courtyardHeight * view.scale,
+      );
+      for (const pad of fp.pads) {
+        ctx.globalAlpha = dim(pad.netId) ? 0.25 : 1;
+        ctx.fillStyle = LAYER_COLOURS[padLayer(fp, pad)] ?? '#c83434';
+        const w = pad.width * view.scale;
+        const h = pad.height * view.scale;
+        if (pad.shape === 'circle' || pad.shape === 'oval') {
+          ctx.beginPath();
+          ctx.ellipse(pad.x * view.scale, pad.y * view.scale, w / 2, h / 2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else ctx.fillRect(pad.x * view.scale - w / 2, pad.y * view.scale - h / 2, w, h);
+        if (pad.drill) {
+          ctx.fillStyle = '#111';
+          ctx.beginPath();
+          ctx.arc(
+            pad.x * view.scale,
+            pad.y * view.scale,
+            (pad.drill / 2) * view.scale,
+            0,
+            Math.PI * 2,
+          );
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#e8e8e8';
+      ctx.font = '11px sans-serif';
+      ctx.fillText(
+        fp.reference,
+        pxX(fp.x) - 8,
+        pxY(fp.y) - (fp.courtyardHeight / 2) * view.scale - 3,
+      );
+    }
+    // Vias
+    for (const via of board.vias) {
+      ctx.globalAlpha = dim(via.netId) ? 0.25 : 1;
+      ctx.fillStyle = '#d8b13a';
+      ctx.beginPath();
+      ctx.arc(pxX(via.x), pxY(via.y), Math.max(2, (via.size / 2) * view.scale), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#111';
+      ctx.beginPath();
+      ctx.arc(pxX(via.x), pxY(via.y), Math.max(1, (via.drill / 2) * view.scale), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // In-progress route / zone
+    if (routeStart) {
+      ctx.strokeStyle = '#ffd24d';
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      routePoints(routeStart, cursor).forEach(([x, y], i) => {
+        if (i === 0) ctx.moveTo(pxX(x), pxY(y));
+        else ctx.lineTo(pxX(x), pxY(y));
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (zonePoints.length > 0) {
+      ctx.strokeStyle = '#ffd24d';
+      ctx.beginPath();
+      [...zonePoints, cursor].forEach(([x, y], i) => {
+        if (i === 0) ctx.moveTo(pxX(x), pxY(y));
+        else ctx.lineTo(pxX(x), pxY(y));
+      });
+      ctx.stroke();
+    }
+    // DRC markers
+    ctx.strokeStyle = '#ff5252';
+    ctx.lineWidth = 1.5;
+    for (const marker of drc) {
+      if (marker.x === undefined || marker.y === undefined) continue;
+      ctx.beginPath();
+      ctx.moveTo(pxX(marker.x) - 5, pxY(marker.y) - 5);
+      ctx.lineTo(pxX(marker.x) + 5, pxY(marker.y) + 5);
+      ctx.moveTo(pxX(marker.x) + 5, pxY(marker.y) - 5);
+      ctx.lineTo(pxX(marker.x) - 5, pxY(marker.y) + 5);
+      ctx.stroke();
+    }
+  }, [board, view, selected, highlightNet, nest, drc, routeStart, zonePoints, cursor, visible]);
+
+  const toBoard = (event: React.PointerEvent): [number, number] => {
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    return [
+      snap((event.clientX - rect.left - view.x) / view.scale),
+      snap((event.clientY - rect.top - view.y) / view.scale),
+    ];
+  };
+
+  const padAt = (x: number, y: number) => {
+    for (const fp of board.footprints) {
+      for (const pad of fp.pads) {
+        const [px, py] = padPosition(fp, pad);
+        if (Math.hypot(px - x, py - y) <= Math.max(pad.width, pad.height) / 2 + 0.3) {
+          return { fp, pad, x: px, y: py };
+        }
+      }
+    }
+    return null;
+  };
+  const footprintAt = (x: number, y: number) =>
+    [...board.footprints]
+      .reverse()
+      .find(
+        (fp) =>
+          Math.abs(fp.x - x) <= fp.courtyardWidth / 2 + 0.5 &&
+          Math.abs(fp.y - y) <= fp.courtyardHeight / 2 + 0.5,
+      );
+
+  const finishZone = () => {
+    if (zonePoints.length < 3) return;
+    const netId = highlightNet ?? board.nets.find((n) => n.name === routeNet)?.id ?? 0;
+    patch((b) => ({
+      ...b,
+      zones: [
+        ...b.zones,
+        {
+          uuid: newUuid(),
+          netId,
+          layer: activeLayer,
+          priority: 0,
+          clearance: 0.5,
+          polygon: zonePoints,
+        },
+      ],
+    }));
+    setZonePoints([]);
+  };
+
+  return (
+    <div className="flex h-full min-h-0">
+      <aside className="flex w-56 shrink-0 flex-col gap-2 overflow-y-auto border-r p-2">
+        <p className="text-xs font-medium text-muted-foreground">Layers</p>
+        {board.layers
+          .filter((l) => LAYER_COLOURS[l.name])
+          .map((layer) => (
+            <div key={layer.name} className="flex items-center gap-2 text-sm">
+              <button
+                type="button"
+                aria-label={`Toggle ${layer.name}`}
+                onClick={() =>
+                  setHidden((cur) => {
+                    const next = new Set(cur);
+                    if (next.has(layer.name)) next.delete(layer.name);
+                    else next.add(layer.name);
+                    return next;
+                  })
+                }
+                className={cn('size-3 rounded-sm border', hidden.has(layer.name) && 'opacity-30')}
+                style={{ background: LAYER_COLOURS[layer.name] }}
+              />
+              <button
+                type="button"
+                onClick={() => COPPER.includes(layer.name) && setActiveLayer(layer.name)}
+                className={cn('flex-1 text-left', activeLayer === layer.name && 'font-semibold')}
+              >
+                {layer.name}
+              </button>
+            </div>
+          ))}
+        <p className="mt-2 text-xs font-medium text-muted-foreground">Place footprint</p>
+        {Object.keys(FOOTPRINT_LIBRARY).map((libId) => (
+          <button
+            key={libId}
+            type="button"
+            onClick={() => setPlacing(libId)}
+            className={cn(
+              'rounded-md px-2 py-1 text-left text-xs hover:bg-accent',
+              placing === libId && 'bg-accent',
+            )}
+          >
+            {libId}
+          </button>
+        ))}
+        <p className="mt-2 text-xs font-medium text-muted-foreground">Nets</p>
+        {board.nets
+          .filter((n) => n.id !== 0)
+          .map((net) => (
+            <button
+              key={net.id}
+              type="button"
+              onClick={() => {
+                setHighlightNet(highlightNet === net.id ? null : net.id);
+                setRouteNet(net.name);
+              }}
+              className={cn(
+                'rounded-md px-2 py-1 text-left text-xs hover:bg-accent',
+                highlightNet === net.id && 'bg-accent',
+              )}
+            >
+              {net.name} · {nest.filter((l) => l.netId === net.id).length} unrouted
+            </button>
+          ))}
+        <div className="border-t pt-2 text-xs text-muted-foreground">
+          <p>
+            {board.footprints.length} footprints · {board.tracks.length} tracks ·{' '}
+            {board.vias.length} vias
+          </p>
+          {selectedFootprint && (
+            <p className="mt-1">
+              {selectedFootprint.reference} = {selectedFootprint.value} · {selectedFootprint.libId}{' '}
+              · {selectedFootprint.layer}
+            </p>
+          )}
+          {drc.slice(0, 6).map((marker) => (
+            <button
+              key={`${marker.rule}-${marker.message}`}
+              type="button"
+              className="block text-left text-destructive"
+              onClick={() =>
+                marker.x !== undefined &&
+                setView((v) => ({
+                  ...v,
+                  x: 200 - (marker.x as number) * v.scale,
+                  y: 200 - (marker.y as number) * v.scale,
+                }))
+              }
+            >
+              {marker.message}
+            </button>
+          ))}
+        </div>
+      </aside>
+      <div className="relative min-w-0 flex-1 overflow-hidden">
+        <canvas
+          ref={canvasRef}
+          className="h-full w-full touch-none"
+          onWheel={(event) =>
+            setView((v) => ({
+              ...v,
+              scale: Math.min(40, Math.max(1.5, v.scale * (event.deltaY < 0 ? 1.1 : 0.9))),
+            }))
+          }
+          onPointerMove={(event) => {
+            const point = toBoard(event);
+            setCursor(point);
+            if (panRef.current)
+              setView((v) => ({
+                ...v,
+                x:
+                  (panRef.current?.viewX ?? view.x) +
+                  event.clientX -
+                  (panRef.current?.x ?? event.clientX),
+                y:
+                  (panRef.current?.viewY ?? view.y) +
+                  event.clientY -
+                  (panRef.current?.y ?? event.clientY),
+              }));
+            if (dragRef.current) {
+              const { uuid, dx, dy } = dragRef.current;
+              patch((b) => ({
+                ...b,
+                footprints: b.footprints.map((fp) =>
+                  fp.uuid === uuid && !fp.locked
+                    ? { ...fp, x: point[0] - dx, y: point[1] - dy }
+                    : fp,
+                ),
+              }));
+            }
+          }}
+          onPointerDown={(event) => {
+            const point = toBoard(event);
+            if (event.button === 1 || event.altKey) {
+              panRef.current = { x: event.clientX, y: event.clientY, viewX: view.x, viewY: view.y };
+              return;
+            }
+            if (placing) {
+              const prefix = placing.split(':')[1]?.[0] ?? 'U';
+              const used = new Set(board.footprints.map((fp) => fp.reference));
+              let index = 1;
+              while (used.has(`${prefix}${index}`)) index++;
+              patch((b) => ({
+                ...b,
+                footprints: [
+                  ...b.footprints,
+                  instantiateFootprint(placing, `${prefix}${index}`, '', point[0], point[1]),
+                ],
+              }));
+              if (!event.shiftKey) setPlacing(null);
+              return;
+            }
+            if (tool === 'route') {
+              const hit = padAt(point[0], point[1]);
+              const at: [number, number] = hit ? [hit.x, hit.y] : point;
+              if (!routeStart) {
+                setRouteStart(at);
+                if (hit) {
+                  setHighlightNet(hit.pad.netId);
+                  setRouteNet(netName(board, hit.pad.netId));
+                }
+              } else {
+                const netId = hit?.pad.netId ?? highlightNet ?? 0;
+                const points = routePoints(routeStart, at);
+                patch((b) => ({
+                  ...b,
+                  tracks: [
+                    ...b.tracks,
+                    ...points.slice(1).map((end, i) => ({
+                      uuid: newUuid(),
+                      start: points[i] as [number, number],
+                      end,
+                      width: b.setup.trackWidth,
+                      layer: activeLayer,
+                      netId,
+                    })),
+                  ],
+                }));
+                setRouteStart(event.shiftKey ? at : null);
+              }
+              return;
+            }
+            if (tool === 'via') {
+              patch((b) => ({
+                ...b,
+                vias: [
+                  ...b.vias,
+                  {
+                    uuid: newUuid(),
+                    x: point[0],
+                    y: point[1],
+                    size: b.setup.viaSize,
+                    drill: b.setup.viaDrill,
+                    layers: ['F.Cu', 'B.Cu'] as [string, string],
+                    netId: highlightNet ?? 0,
+                  },
+                ],
+              }));
+              return;
+            }
+            if (tool === 'zone') {
+              if (event.detail === 2) finishZone();
+              else setZonePoints((cur) => [...cur, point]);
+              return;
+            }
+            if (tool === 'outline') {
+              if (!routeStart) setRouteStart(point);
+              else {
+                patch((b) => ({
+                  ...b,
+                  graphics: [
+                    ...b.graphics,
+                    {
+                      uuid: newUuid(),
+                      kind: 'rect' as const,
+                      layer: 'Edge.Cuts',
+                      start: routeStart,
+                      end: point,
+                      width: 0.1,
+                    },
+                  ],
+                }));
+                setRouteStart(null);
+              }
+              return;
+            }
+            const hit = footprintAt(point[0], point[1]);
+            if (tool === 'delete') {
+              if (hit) {
+                setSelected(hit.uuid);
+                patch((b) => ({
+                  ...b,
+                  footprints: b.footprints.filter((fp) => fp.uuid !== hit.uuid),
+                }));
+                setSelected(null);
+              }
+              return;
+            }
+            setSelected(hit?.uuid ?? null);
+            if (hit)
+              dragRef.current = { uuid: hit.uuid, dx: point[0] - hit.x, dy: point[1] - hit.y };
+          }}
+          onPointerUp={() => {
+            dragRef.current = null;
+            panRef.current = null;
+          }}
+          onDoubleClick={() => {
+            if (tool === 'zone') finishZone();
+          }}
+        />
+        {board.footprints.length === 0 && (
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <PanelEmpty
+              title="PCB layout"
+              description="Update PCB from schematic (File menu) to import footprints with nets, or place footprints from the library. Route tracks pad to pad; ratsnest and DRC update live."
+            />
+          </div>
+        )}
+        <div className="absolute right-2 bottom-2 flex items-center gap-1">
+          <Input
+            value={routeNet}
+            onChange={(e) => setRouteNet(e.target.value)}
+            placeholder="Net"
+            aria-label="Route net"
+            className="h-8 w-28"
+          />
+          <Button size="sm" variant="outline" onClick={onUpdateFromSchematic}>
+            Update from schematic
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => fileRef.current?.click()}>
+            Import
+          </Button>
+          <Button size="sm" variant="outline" onClick={exportFile}>
+            Export .kicad_pcb
+          </Button>
+        </div>
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".kicad_pcb"
+          className="hidden"
+          onChange={async (event) => {
+            const file = event.target.files?.[0];
+            if (file) onChange(parseBoard(await file.text()));
+            event.target.value = '';
+          }}
+        />
+      </div>
+    </div>
+  );
+}

@@ -84,7 +84,7 @@
 ## Catalogue search & acquisition
 
 - [ ] Catalogue search for any song (MusicBrainz + Discogs + Deezer + iTunes merged, deduped)
-- [ ] Diacritics-insensitive catalogue search with exact-match ranking (CZ/SK artists first-class)
+- [x] Diacritics-insensitive catalogue search with exact-match ranking (CZ/SK artists first-class)
 - [ ] Artist catalogue page (discography, aliases, credits) even with nothing owned
 - [ ] Album/track catalogue page (metadata, artwork, ISRC, credits, lyrics)
 - [ ] Lyrics for catalogue tracks (LRCLIB synced, Genius metadata/link within terms)
@@ -155,7 +155,7 @@
 - [ ] Auto-tag from MusicBrainz (release lookup by fingerprint/metadata)
 - [ ] Acoustic fingerprint identification (Chromaprint/AcoustID)
 - [ ] Cover art fetch from MusicBrainz Cover Art Archive
-- [ ] Lyrics fetch from LRCLIB (synced where available)
+- [x] Lyrics fetch from LRCLIB (synced where available)
 - [ ] Artist bio/image fetch from MusicBrainz/Wikipedia (cached, attributed)
 - [ ] Genre normalisation / genre tree editing
 - [ ] Album grouping rules (album artist, compilation flag, disc handling)
@@ -250,7 +250,7 @@
 - [ ] Plain lyrics display
 - [ ] Lyrics from embedded tags
 - [ ] Lyrics from sidecar .lrc files
-- [ ] Lyrics fetch (LRCLIB) with manual search override
+- [x] Lyrics fetch (LRCLIB) with manual search override
 - [ ] Lyrics offset adjustment (+/- ms, remembered per track)
 - [ ] Click lyric line to seek
 - [ ] Lyrics translation display (side-by-side where available)

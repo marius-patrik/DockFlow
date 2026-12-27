@@ -1,6 +1,6 @@
 # Plan + contract: GitHub client (full parity)
 
-Status: slices 1-2 implemented 2026-12-27 (slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; smoke-verified, live verification after API restart); remainder tracked in
+Status: slices 1-3 implemented 2026-12-27 (slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; slice 3: Actions workflows/dispatch/re-run/cancel/delete, job logs+annotations, artifacts, caches, runners, release CRUD+generated notes+asset download; smoke-verified, live verification after API restart); remainder tracked in
 `docs/parity/github.md`. Positive statements only; this file is the contract
 the code is built against.
 
@@ -62,8 +62,18 @@ Procedures (slice 1 ✅, later slices in parity checklist):
 
 Slice 2 procedures: githubSubmitReview/CreatePendingReview/SubmitPendingReview/DeletePendingReview/RequestReviewers/ReviewComments/ReplyReviewComment/ResolveReviewThread; githubGists/Gist/CreateGist/UpdateGist/DeleteGist/StarGist/ForkGist/CommentGist; githubOrgs/Org/CreateTeam/UpdateTeam/DeleteTeam/TeamMembers/AddTeamMember/RemoveTeamMember/TeamRepos/SetTeamRepo/RemoveTeamRepo/OrgMemberRole/RemoveOrgMember; githubDiscussions/Discussion/CreateDiscussion/CommentDiscussion/MarkDiscussionAnswer/UpdateDiscussion (GraphQL); githubSecurityAlerts/DismissSecurityAlert (dependabot/code-scanning/secret-scanning unified, unavailable state). Routes add gists/gist/orgs/org/discussion + repo discussions/security tabs.
 
-Later slices add: reactions, check annotations + re-run, workflow
-dispatch/cancel, release create/edit, stars/watch, forks, projects
+Slice 3 procedures live in `src/server/github-actions.ts`
+(`githubActionsProcedures`, spread into `integrations`): workflows list,
+dispatch-input parsing from workflow YAML server-side
+(`src/lib/github-workflow-inputs.ts`, unit-tested), enable/disable,
+dispatch, re-run all/failed, cancel, delete run, job logs (1M-char cap,
+client search + download), check annotations, run artifacts
+(list/download/delete, 32 MB base64 cap), Actions caches (list/usage/
+delete), self-hosted runners, release detail/create/edit/delete,
+generated notes, asset download/delete. Client: `actions.tsx` +
+`releases.tsx` tabs.
+
+Later slices add: reactions, stars/watch, forks, projects
 (GraphQL), code search, blame, compare, tags, milestones, labels CRUD,
 branch protection, webhooks, deploy keys, secrets/variables, environments,
 wiki, profile pages, follow, sponsors. Each lands with its parity boxes

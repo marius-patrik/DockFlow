@@ -1,0 +1,214 @@
+import { fetchUpstream } from './fetch-upstream';
+
+/** Catalogue search over MusicBrainz + Deezer + iTunes (docs/plans/music-app.md §6.1).
+ *  Hand-written REST clients, merged/deduped, diacritics-insensitive ranking. */
+
+export interface CatalogueTrack {
+  title: string;
+  artist: string;
+  album: string;
+  durationMs: number | null;
+  isrc: string | null;
+  artworkUrl: string | null;
+  previewUrl: string | null;
+  providers: string[];
+  externalRefs: { provider: string; id: string; url: string }[];
+  score: number;
+}
+
+export function foldText(value: string): string {
+  return value
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+export function mergeCatalogueTracks(tracks: CatalogueTrack[], query: string): CatalogueTrack[] {
+  const foldedQuery = foldText(query);
+  const byKey = new Map<string, CatalogueTrack>();
+  for (const track of tracks) {
+    const key = track.isrc
+      ? `isrc:${track.isrc.toUpperCase()}`
+      : `${foldText(track.title)}|${foldText(track.artist.split(/[,&]/)[0] ?? '')}`;
+    const existing = byKey.get(key);
+    if (!existing) {
+      byKey.set(key, {
+        ...track,
+        providers: [...track.providers],
+        externalRefs: [...track.externalRefs],
+      });
+      continue;
+    }
+    existing.providers = [...new Set([...existing.providers, ...track.providers])];
+    existing.externalRefs.push(...track.externalRefs);
+    existing.artworkUrl ??= track.artworkUrl;
+    existing.previewUrl ??= track.previewUrl;
+    existing.durationMs ??= track.durationMs;
+    existing.isrc ??= track.isrc;
+    if (!existing.album) existing.album = track.album;
+    existing.score = Math.max(existing.score, track.score);
+  }
+  return [...byKey.values()]
+    .map((track) => ({
+      ...track,
+      score:
+        track.score +
+        (foldText(track.artist) === foldedQuery ? 50 : 0) +
+        (foldText(track.artist).includes(foldedQuery) ? 20 : 0) +
+        track.providers.length * 5 +
+        (track.previewUrl ? 3 : 0),
+    }))
+    .sort((a, b) => b.score - a.score);
+}
+
+export function classifyAcquisitionInput(input: string): 'magnet' | 'youtube' | 'http' {
+  const value = input.trim();
+  if (value.startsWith('magnet:?')) return 'magnet';
+  if (/^(https?:\/\/)?(www\.|m\.|music\.)?(youtube\.com|youtu\.be)\//i.test(value))
+    return 'youtube';
+  return 'http';
+}
+
+async function fetchJson<T>(url: string): Promise<T | null> {
+  try {
+    const result = await fetchUpstream(url, {
+      headers: [
+        ['accept', 'application/json'],
+        ['user-agent', 'Dockflow/0.1 (music catalogue)'],
+      ],
+      maxBytes: 4 * 1024 * 1024,
+      timeoutMs: 15_000,
+    });
+    if (result.status < 200 || result.status >= 300) return null;
+    return JSON.parse(Buffer.from(result.body).toString('utf8')) as T;
+  } catch {
+    return null;
+  }
+}
+
+interface MbRecording {
+  id: string;
+  title: string;
+  length?: number;
+  isrcs?: string[];
+  score?: number;
+  'artist-credit'?: { name: string }[];
+  releases?: { title: string; id: string }[];
+}
+interface DeezerTrack {
+  id: number;
+  title: string;
+  duration: number;
+  isrc?: string;
+  preview?: string;
+  link: string;
+  artist: { name: string };
+  album: { title: string; cover_medium?: string };
+}
+interface ItunesTrack {
+  trackId: number;
+  trackName: string;
+  artistName: string;
+  collectionName?: string;
+  trackTimeMillis?: number;
+  previewUrl?: string;
+  artworkUrl100?: string;
+  trackViewUrl?: string;
+}
+
+export async function searchCatalogue(query: string, limit = 25): Promise<CatalogueTrack[]> {
+  const q = encodeURIComponent(query);
+  const [mb, deezer, itunes] = await Promise.all([
+    fetchJson<{ recordings?: MbRecording[] }>(
+      `https://musicbrainz.org/ws/2/recording/?query=${q}&fmt=json&limit=${limit}`,
+    ),
+    fetchJson<{ data?: DeezerTrack[] }>(`https://api.deezer.com/search?q=${q}&limit=${limit}`),
+    fetchJson<{ results?: ItunesTrack[] }>(
+      `https://itunes.apple.com/search?term=${q}&entity=song&limit=${limit}`,
+    ),
+  ]);
+  const tracks: CatalogueTrack[] = [];
+  for (const r of mb?.recordings ?? []) {
+    tracks.push({
+      title: r.title,
+      artist: (r['artist-credit'] ?? []).map((a) => a.name).join(', '),
+      album: r.releases?.[0]?.title ?? '',
+      durationMs: r.length ?? null,
+      isrc: r.isrcs?.[0] ?? null,
+      artworkUrl: r.releases?.[0]
+        ? `https://coverartarchive.org/release/${r.releases[0].id}/front-250`
+        : null,
+      previewUrl: null,
+      providers: ['musicbrainz'],
+      externalRefs: [
+        { provider: 'musicbrainz', id: r.id, url: `https://musicbrainz.org/recording/${r.id}` },
+      ],
+      score: r.score ?? 0,
+    });
+  }
+  for (const t of deezer?.data ?? []) {
+    tracks.push({
+      title: t.title,
+      artist: t.artist.name,
+      album: t.album.title,
+      durationMs: t.duration * 1000,
+      isrc: t.isrc ?? null,
+      artworkUrl: t.album.cover_medium ?? null,
+      previewUrl: t.preview || null,
+      providers: ['deezer'],
+      externalRefs: [{ provider: 'deezer', id: String(t.id), url: t.link }],
+      score: 40,
+    });
+  }
+  for (const t of itunes?.results ?? []) {
+    tracks.push({
+      title: t.trackName,
+      artist: t.artistName,
+      album: t.collectionName ?? '',
+      durationMs: t.trackTimeMillis ?? null,
+      isrc: null,
+      artworkUrl: t.artworkUrl100?.replace('100x100', '300x300') ?? null,
+      previewUrl: t.previewUrl ?? null,
+      providers: ['itunes'],
+      externalRefs: [{ provider: 'itunes', id: String(t.trackId), url: t.trackViewUrl ?? '' }],
+      score: 40,
+    });
+  }
+  return mergeCatalogueTracks(tracks, query).slice(0, limit);
+}
+
+export interface LyricsResult {
+  plain: string | null;
+  synced: string | null;
+  source: string;
+  trackName: string;
+  artistName: string;
+}
+
+export async function fetchLyrics(artist: string, title: string): Promise<LyricsResult | null> {
+  const data = await fetchJson<
+    {
+      trackName: string;
+      artistName: string;
+      plainLyrics?: string;
+      syncedLyrics?: string;
+    }[]
+  >(`https://lrclib.net/api/search?q=${encodeURIComponent(`${artist} ${title}`)}`);
+  if (!data?.length) return null;
+  const best =
+    data.find(
+      (entry) =>
+        foldText(entry.artistName).includes(foldText(artist).split(' ')[0] ?? '') &&
+        foldText(entry.trackName) === foldText(title),
+    ) ?? data[0];
+  if (!best) return null;
+  return {
+    plain: best.plainLyrics ?? null,
+    synced: best.syncedLyrics ?? null,
+    source: 'lrclib',
+    trackName: best.trackName,
+    artistName: best.artistName,
+  };
+}

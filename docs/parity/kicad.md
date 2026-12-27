@@ -214,7 +214,7 @@
 ### Netlist and board synchronisation
 
 - [ ] Netlist generation from schematic graph (server)
-- [ ] Update PCB from schematic (F8): forward annotation dialog
+- [ ] Update PCB from schematic (F8): forward annotation dialog — partial slice 2: forward annotation done (placement-preserving); change-report dialog pending
 - [ ] Forward options: reassign footprints, delete extra footprints
 - [ ] Forward options: match by reference / by timestamp (UUID path)
 - [ ] Change report preview before applying to board
@@ -333,7 +333,7 @@
 - [ ] Impedance-controlled stackup presets (fab presets)
 - [ ] Board thickness total computed from stackup
 - [ ] Layer presets / favourites and layer set switching
-- [ ] Appearance panel: layer visibility, opacity, colour themes
+- [ ] Appearance panel: layer visibility, opacity, colour themes — partial slice 2: layer visibility + active layer done; opacity/themes pending
 - [ ] Colour themes: KiCad default, custom themes, import/export
 - [ ] High-contrast mode (dim inactive layers), layer solo
 - [ ] Board origin, grid origin, auxiliary origin placement
@@ -361,9 +361,9 @@
 
 ### Placement
 
-- [ ] Import footprints from schematic update (§2 sync)
-- [ ] Place footprint manually from library browser
-- [ ] Move, drag (with connected tracks), rotate (any angle), flip side
+- [x] Import footprints from schematic update (§2 sync) — slice 2, verified scripts/kicad-smoke.ts
+- [x] Place footprint manually from library browser — slice 2, verified scripts/kicad-smoke.ts
+- [ ] Move, drag (with connected tracks), rotate (any angle), flip side — partial slice 2: drag/90° rotate/flip done; connected-track drag + any-angle pending
 - [ ] Position dialog: X/Y, orientation, side, locked flag
 - [ ] Align/distribute footprints, arrange in grid/circle
 - [ ] Footprint properties: reference, value, fields, DNP, exclude flags
@@ -374,13 +374,13 @@
 - [ ] Group items; groups move/rotate/copy as one
 - [ ] Array placement: linear, grid, circular, with numbering
 - [ ] Duplicate footprint with next reference
-- [ ] Ratsnest display: all nets, selected net, footprint-local
+- [ ] Ratsnest display: all nets, selected net, footprint-local — partial slice 2: all + selected-net done; footprint-local pending
 - [ ] Ratsnest colour/visibility per net class
 - [ ] Footprint courtyard and clearance halo display
 
 ### Routing
 
-- [ ] Route single track (X): click-click, 45°/90°/free-angle modes
+- [ ] Route single track (X): click-click, 45°/90°/free-angle modes — partial slice 2: click-click 45° done; 90/free pending
 - [ ] Interactive router modes: highlight collisions, shove, walk-around
 - [ ] Push-and-shove: tracks and vias pushed, corner smoothing
 - [ ] Walk-around obstacles with clearance halo
@@ -403,11 +403,11 @@
 - [ ] Autorouter integration surface (§5 autorouting, plan decision)
 - [ ] Fanout tool for BGA/QFN escape routing
 - [ ] Track arc routing (arc tracks for RF bends)
-- [ ] Net highlighting, net colour override, isolated net view
+- [ ] Net highlighting, net colour override, isolated net view — partial slice 2: net highlight/dim done; colour override/isolated pending
 
 ### Zones, keepouts, and copper
 
-- [ ] Copper zone polygon: net, layer(s), priority, fill mode
+- [x] Copper zone polygon: net, layer(s), priority, fill mode — slice 2, verified scripts/kicad-smoke.ts
 - [ ] Zone fill: solid, hatched (thickness/gap/orientation)
 - [ ] Zone clearance, min thickness, thermal relief settings
 - [ ] Thermal relief: gap, spoke width, spoke count/angle
@@ -424,7 +424,7 @@
 
 ### Board graphics and outline
 
-- [ ] Board outline on Edge.Cuts: lines, arcs, circles, polygons
+- [ ] Board outline on Edge.Cuts: lines, arcs, circles, polygons — partial slice 2: rect outline done; arcs/circles/polygons pending
 - [ ] Outline from DXF import, from footprint, from graphic conversion
 - [ ] Graphic shapes on silk/fab/courtyard/user layers
 - [ ] Text items and text boxes with font, size, justify, mirroring
@@ -437,8 +437,8 @@
 
 ### DRC and board analysis
 
-- [ ] Run DRC: marker list, severity filter, click-to-locate, zoom
-- [ ] Checks: clearance, shorting, unconnected items, track width
+- [ ] Run DRC: marker list, severity filter, click-to-locate, zoom — partial slice 2: marker list + click-to-locate done; severity filter pending
+- [x] Checks: clearance, shorting, unconnected items, track width — slice 2, verified scripts/kicad-smoke.ts
 - [ ] Checks: via/hole sizes, annular ring, hole-to-hole, edge clearance
 - [ ] Checks: courtyard overlap, silk over copper, text height/thickness
 - [ ] Checks: diff pair gap/length, length/skew constraints
@@ -455,7 +455,7 @@
 
 ### PCB canvas and navigation
 
-- [ ] Pan/zoom parity with schematic canvas; zoom to selection/fit board
+- [ ] Pan/zoom parity with schematic canvas; zoom to selection/fit board — partial slice 2: pan/zoom done; zoom-to-fit pending
 - [ ] Selection: click cycling through overlapping items, drag box
 - [ ] Selection filter by item type and layer
 - [ ] Find footprint/net/text; jump and highlight

@@ -1,0 +1,453 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
+import path from 'node:path';
+import { TRPCError } from '@trpc/server';
+import { and, desc, eq } from 'drizzle-orm';
+import { z } from 'zod';
+import { musicAcquisitions, musicPlaylists, musicTracks } from '../db/schema';
+import { auth } from './auth';
+import { fetchUpstream } from './fetch-upstream';
+import {
+  classifyAcquisitionInput,
+  fetchLyrics,
+  foldText,
+  searchCatalogue,
+} from './music-catalogue';
+import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
+
+/**
+ * Music slice 1 (docs/plans/music-app.md): catalogue search
+ * (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, library with client-device
+ * or server-DB residency, WebAudio playback client-side, acquisition
+ * pipeline (magnet via aria2, YouTube via yt-dlp, free-provider/HTTP
+ * direct) into the content-addressed object store. Every procedure is
+ * auto-projected as an MCP tool (ADR-0028).
+ */
+
+const OBJECTS_DIR = path.join(process.cwd(), 'data', 'music', 'objects');
+const STAGING_DIR = path.join(process.cwd(), 'data', 'music', 'staging');
+const MAX_AUDIO_BYTES = 200 * 1024 * 1024;
+const AUDIO_EXTENSIONS = new Set([
+  '.mp3',
+  '.m4a',
+  '.aac',
+  '.flac',
+  '.ogg',
+  '.opus',
+  '.wav',
+  '.webm',
+  '.aiff',
+  '.wma',
+]);
+
+function ytDlpPath(): string {
+  return (
+    process.env.YT_DLP_BIN ??
+    path.join(process.env.HOME ?? '/home/hatch', 'workspace/tools/music/yt-dlp')
+  );
+}
+
+async function runCommand(
+  command: string[],
+  timeoutMs: number,
+): Promise<{ code: number; stdout: string; stderr: string }> {
+  const proc = Bun.spawn(command, { stdout: 'pipe', stderr: 'pipe' });
+  const timer = setTimeout(() => proc.kill(), timeoutMs);
+  const [stdout, stderr, code] = await Promise.all([
+    new Response(proc.stdout).text(),
+    new Response(proc.stderr).text(),
+    proc.exited,
+  ]);
+  clearTimeout(timer);
+  return { code, stdout, stderr };
+}
+
+async function probeAudio(file: string): Promise<{
+  title?: string;
+  artist?: string;
+  album?: string;
+  durationMs?: number;
+  format?: string;
+}> {
+  const result = await runCommand(
+    ['ffprobe', '-v', 'quiet', '-print_format', 'json', '-show_format', file],
+    30_000,
+  );
+  if (result.code !== 0) return {};
+  try {
+    const parsed = JSON.parse(result.stdout) as {
+      format?: { duration?: string; format_name?: string; tags?: Record<string, string> };
+    };
+    const tags = parsed.format?.tags ?? {};
+    const pick = (...keys: string[]) => {
+      for (const key of keys) {
+        const found = Object.entries(tags).find(([k]) => k.toLowerCase() === key);
+        if (found) return found[1];
+      }
+      return undefined;
+    };
+    return {
+      title: pick('title'),
+      artist: pick('artist'),
+      album: pick('album'),
+      durationMs: parsed.format?.duration
+        ? Math.round(Number(parsed.format.duration) * 1000)
+        : undefined,
+      format: parsed.format?.format_name,
+    };
+  } catch {
+    return {};
+  }
+}
+
+async function importAudioFile(
+  userId: string,
+  file: string,
+  fallback: { title: string; artist?: string; source: string },
+): Promise<number> {
+  const info = await stat(file);
+  if (info.size > MAX_AUDIO_BYTES) throw new Error('Audio file exceeds 200 MB cap');
+  const bytes = await Bun.file(file).arrayBuffer();
+  const hash = createHash('sha256').update(new Uint8Array(bytes)).digest('hex');
+  const ext = path.extname(file).toLowerCase() || '.mp3';
+  await mkdir(OBJECTS_DIR, { recursive: true });
+  const objectPath = path.join(OBJECTS_DIR, `${hash}${ext}`);
+  if (!(await Bun.file(objectPath).exists())) await rename(file, objectPath);
+  const probe = await probeAudio(objectPath);
+  const db = requireDb();
+  const [row] = await db
+    .insert(musicTracks)
+    .values({
+      userId,
+      title: probe.title ?? fallback.title,
+      artist: probe.artist ?? fallback.artist ?? '',
+      album: probe.album ?? '',
+      durationMs: probe.durationMs ?? null,
+      residency: 'server',
+      location: objectPath,
+      format: probe.format ?? ext.slice(1),
+      sizeBytes: info.size,
+      source: fallback.source,
+    })
+    .returning({ id: musicTracks.id });
+  if (!row) throw new Error('Import failed');
+  return row.id;
+}
+
+async function findAudioFiles(dir: string): Promise<string[]> {
+  const found: string[] = [];
+  for (const entry of await readdir(dir, { withFileTypes: true }).catch(() => [])) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...(await findAudioFiles(full)));
+    else if (AUDIO_EXTENSIONS.has(path.extname(entry.name).toLowerCase())) found.push(full);
+  }
+  return found;
+}
+
+async function acquire(
+  userId: string,
+  input: string,
+): Promise<{ jobId: number; trackIds: number[] }> {
+  const kind = classifyAcquisitionInput(input);
+  const db = requireDb();
+  const [job] = await db
+    .insert(musicAcquisitions)
+    .values({ userId, kind, input, status: 'downloading' })
+    .returning({ id: musicAcquisitions.id });
+  if (!job) throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Job creation failed' });
+  const staging = path.join(STAGING_DIR, randomUUID());
+  await mkdir(staging, { recursive: true });
+  try {
+    if (kind === 'youtube') {
+      const result = await runCommand(
+        [
+          ytDlpPath(),
+          '-f',
+          'bestaudio',
+          '--no-playlist',
+          '--max-filesize',
+          '200M',
+          '-o',
+          path.join(staging, '%(title)s.%(ext)s'),
+          input.trim(),
+        ],
+        10 * 60_000,
+      );
+      if (result.code !== 0) throw new Error(`yt-dlp failed: ${result.stderr.slice(-300)}`);
+    } else if (kind === 'magnet') {
+      const result = await runCommand(
+        [
+          'aria2c',
+          '--seed-time=0',
+          '--bt-stop-timeout=600',
+          '--max-connection-per-server=8',
+          `--dir=${staging}`,
+          input.trim(),
+        ],
+        15 * 60_000,
+      );
+      if (result.code !== 0) throw new Error(`aria2 failed: ${result.stderr.slice(-300)}`);
+    } else {
+      const url = new URL(input.trim());
+      if (!['http:', 'https:'].includes(url.protocol))
+        throw new Error('Only http(s) links, magnets and YouTube links');
+      const result = await fetchUpstream(url.href, {
+        maxBytes: MAX_AUDIO_BYTES,
+        timeoutMs: 120_000,
+      });
+      if (result.status < 200 || result.status >= 300)
+        throw new Error(`Download returned ${result.status}`);
+      const name = path.basename(url.pathname) || 'download.mp3';
+      await Bun.write(path.join(staging, name), result.body);
+    }
+    const files = await findAudioFiles(staging);
+    if (!files.length) throw new Error('No audio files found in download');
+    const trackIds: number[] = [];
+    for (const file of files.slice(0, 100)) {
+      trackIds.push(
+        await importAudioFile(userId, file, {
+          title: path.basename(file, path.extname(file)),
+          source: kind,
+        }),
+      );
+    }
+    await db
+      .update(musicAcquisitions)
+      .set({ status: 'done', trackId: trackIds[0] ?? null, updatedAt: new Date() })
+      .where(eq(musicAcquisitions.id, job.id));
+    return { jobId: job.id, trackIds };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    await db
+      .update(musicAcquisitions)
+      .set({ status: 'failed', error: message, updatedAt: new Date() })
+      .where(eq(musicAcquisitions.id, job.id));
+    throw new TRPCError({ code: 'BAD_REQUEST', message });
+  } finally {
+    await rm(staging, { recursive: true, force: true }).catch(() => {});
+  }
+}
+
+const trackInput = z.object({
+  title: z.string().min(1).max(500),
+  artist: z.string().max(500).default(''),
+  album: z.string().max(500).default(''),
+  durationMs: z.number().int().nullable().optional(),
+  isrc: z.string().max(32).nullable().optional(),
+  artworkUrl: z.string().max(2000).nullable().optional(),
+  previewUrl: z.string().max(4000).nullable().optional(),
+  externalRefs: z
+    .array(z.object({ provider: z.string(), id: z.string(), url: z.string() }))
+    .default([]),
+});
+
+export const musicRouter = t.router({
+  catalogueSearch: protectedProcedure
+    .input(
+      z.object({
+        query: z.string().min(1).max(200),
+        limit: z.number().int().min(1).max(50).default(25),
+      }),
+    )
+    .query(({ input }) => searchCatalogue(input.query, input.limit)),
+  lyrics: protectedProcedure
+    .input(z.object({ artist: z.string().max(500), title: z.string().max(500) }))
+    .query(({ input }) => fetchLyrics(input.artist, input.title)),
+  youtubeMatch: hostProcedure
+    .input(z.object({ artist: z.string().max(500), title: z.string().max(500) }))
+    .query(async ({ input }) => {
+      const query = `${input.artist} ${input.title}`.trim();
+      const result = await runCommand(
+        [ytDlpPath(), '--flat-playlist', '--dump-json', `ytsearch6:${query}`],
+        60_000,
+      );
+      if (result.code !== 0) {
+        throw new TRPCError({
+          code: 'BAD_GATEWAY',
+          message: `YouTube match failed: ${result.stderr.slice(-200)}`,
+        });
+      }
+      const candidates = result.stdout
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => {
+          try {
+            const entry = JSON.parse(line) as {
+              id: string;
+              title: string;
+              channel?: string;
+              uploader?: string;
+              duration?: number;
+            };
+            const channel = entry.channel ?? entry.uploader ?? '';
+            let score = 0;
+            if (foldText(entry.title).includes(foldText(input.title))) score += 40;
+            if (foldText(channel).includes(foldText(input.artist).split(' ')[0] ?? '')) score += 30;
+            if (/official|vevo|topic/i.test(channel)) score += 20;
+            return {
+              id: entry.id,
+              title: entry.title,
+              channel,
+              durationMs: entry.duration ? entry.duration * 1000 : null,
+              url: `https://www.youtube.com/watch?v=${entry.id}`,
+              score,
+            };
+          } catch {
+            return null;
+          }
+        })
+        .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
+        .sort((a, b) => b.score - a.score);
+      return candidates;
+    }),
+  library: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    return db
+      .select()
+      .from(musicTracks)
+      .where(eq(musicTracks.userId, ctx.session.user.id))
+      .orderBy(desc(musicTracks.createdAt))
+      .limit(1000);
+  }),
+  addToLibrary: protectedProcedure.input(trackInput).mutation(async ({ ctx, input }) => {
+    const db = requireDb();
+    const [row] = await db
+      .insert(musicTracks)
+      .values({ userId: ctx.session.user.id, ...input, residency: 'remote', source: 'catalogue' })
+      .returning();
+    return row;
+  }),
+  registerClientTrack: protectedProcedure
+    .input(
+      trackInput.extend({
+        relPath: z.string().min(1).max(1000),
+        sizeBytes: z.number().int().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [row] = await db
+        .insert(musicTracks)
+        .values({
+          userId: ctx.session.user.id,
+          title: input.title,
+          artist: input.artist,
+          album: input.album,
+          durationMs: input.durationMs ?? null,
+          artworkUrl: input.artworkUrl ?? null,
+          residency: 'client',
+          location: input.relPath,
+          sizeBytes: input.sizeBytes ?? null,
+          source: 'client-device',
+        })
+        .returning();
+      return row;
+    }),
+  uploadToLibrary: hostProcedure
+    .input(
+      z.object({ filename: z.string().min(1).max(500), base64: z.string().max(64 * 1024 * 1024) }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const staging = path.join(STAGING_DIR, randomUUID());
+      await mkdir(staging, { recursive: true });
+      try {
+        const safeName = path.basename(input.filename);
+        const file = path.join(staging, safeName);
+        await Bun.write(file, Buffer.from(input.base64, 'base64'));
+        const trackId = await importAudioFile(ctx.session.user.id, file, {
+          title: path.basename(safeName, path.extname(safeName)),
+          source: 'upload',
+        });
+        return { trackId };
+      } finally {
+        await rm(staging, { recursive: true, force: true }).catch(() => {});
+      }
+    }),
+  removeFromLibrary: protectedProcedure
+    .input(z.object({ id: z.number().int() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      await db
+        .delete(musicTracks)
+        .where(and(eq(musicTracks.id, input.id), eq(musicTracks.userId, ctx.session.user.id)));
+      return { ok: true };
+    }),
+  toggleFavourite: protectedProcedure
+    .input(z.object({ id: z.number().int(), favourite: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      await db
+        .update(musicTracks)
+        .set({ favourite: input.favourite })
+        .where(and(eq(musicTracks.id, input.id), eq(musicTracks.userId, ctx.session.user.id)));
+      return { ok: true };
+    }),
+  playlists: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    return db.select().from(musicPlaylists).where(eq(musicPlaylists.userId, ctx.session.user.id));
+  }),
+  createPlaylist: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().min(1).max(200),
+        trackIds: z.array(z.number().int()).default([]),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const [row] = await db
+        .insert(musicPlaylists)
+        .values({ userId: ctx.session.user.id, name: input.name, trackIds: input.trackIds })
+        .returning();
+      return row;
+    }),
+  acquireFromLink: hostProcedure
+    .input(z.object({ input: z.string().min(4).max(4000), attested: z.literal(true) }))
+    .mutation(({ ctx, input }) => acquire(ctx.session.user.id, input.input)),
+  acquisitions: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    return db
+      .select()
+      .from(musicAcquisitions)
+      .where(eq(musicAcquisitions.userId, ctx.session.user.id))
+      .orderBy(desc(musicAcquisitions.createdAt))
+      .limit(50);
+  }),
+});
+
+/** Range streaming for server-resident tracks: GET /api/music/stream/:id */
+export async function handleMusicStream(request: Request): Promise<Response | null> {
+  const url = new URL(request.url);
+  const match = url.pathname.match(/^\/api\/music\/stream\/(\d+)$/);
+  if (!match) return null;
+  const session = await auth.api.getSession({ headers: request.headers });
+  if (!session) return Response.json({ error: 'unauthorized' }, { status: 401 });
+  const db = requireDb();
+  const [track] = await db
+    .select()
+    .from(musicTracks)
+    .where(and(eq(musicTracks.id, Number(match[1])), eq(musicTracks.userId, session.user.id)))
+    .limit(1);
+  if (!track?.location || track.residency !== 'server') {
+    return Response.json({ error: 'not server-resident' }, { status: 404 });
+  }
+  const file = Bun.file(track.location);
+  if (!(await file.exists())) return Response.json({ error: 'missing' }, { status: 404 });
+  const range = request.headers.get('range');
+  const rangeMatch = range?.match(/bytes=(\d+)-(\d*)/);
+  if (rangeMatch) {
+    const start = Number(rangeMatch[1]);
+    const end = rangeMatch[2] ? Number(rangeMatch[2]) : file.size - 1;
+    return new Response(file.slice(start, end + 1), {
+      status: 206,
+      headers: {
+        'content-range': `bytes ${start}-${end}/${file.size}`,
+        'accept-ranges': 'bytes',
+        'content-type': file.type || 'audio/mpeg',
+      },
+    });
+  }
+  return new Response(file, {
+    headers: { 'accept-ranges': 'bytes', 'content-type': file.type || 'audio/mpeg' },
+  });
+}

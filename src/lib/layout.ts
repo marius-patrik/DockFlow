@@ -246,6 +246,14 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
       'Loading CAD…',
     ),
   },
+  music: {
+    id: 'music',
+    titleKey: 'music.title',
+    component: lazyPanel(
+      () => import('@/panels/MusicPanel').then((m) => ({ default: m.MusicPanel })),
+      'Loading Music…',
+    ),
+  },
   settings: {
     id: 'settings',
     titleKey: 'settings',

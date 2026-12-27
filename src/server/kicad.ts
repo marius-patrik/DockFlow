@@ -5,20 +5,144 @@
  */
 import { z } from 'zod';
 import {
-  compileNets, emptySchematic, nextReference, newUuid, parseSchematic,
-  runErc, serializeSchematic, type Schematic,
+  type Board,
+  boardFromSchematic,
+  emptyBoard,
+  FOOTPRINT_LIBRARY,
+  instantiateFootprint,
+  netIdFor,
+  parseBoard,
+  ratsnest,
+  routePoints,
+  runDrc,
+  serializeBoard,
+  updateBoardFromSchematic,
+} from '../lib/kicad/board';
+import {
+  compileNets,
+  emptySchematic,
+  newUuid,
+  nextReference,
+  parseSchematic,
+  runErc,
+  type Schematic,
+  serializeSchematic,
 } from '../lib/kicad/schematic';
 import { parseSexpr } from '../lib/kicad/sexpr';
 import {
-  BUILTIN_SYMBOLS, parseSymbolLibrary, searchSymbols, type SymbolDef,
+  BUILTIN_SYMBOLS,
+  parseSymbolLibrary,
+  type SymbolDef,
+  searchSymbols,
 } from '../lib/kicad/symbol-library';
 import { protectedProcedure, t } from './procedure';
 
+const point = z.tuple([z.number(), z.number()]);
+const boardInput = z.object({
+  uuid: z.string().max(64),
+  thickness: z.number(),
+  layers: z
+    .array(z.object({ id: z.number(), name: z.string().max(40), type: z.string().max(20) }))
+    .max(64),
+  nets: z.array(z.object({ id: z.number(), name: z.string().max(200) })).max(10000),
+  footprints: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        libId: z.string().max(200),
+        reference: z.string().max(64),
+        value: z.string().max(200),
+        x: z.number(),
+        y: z.number(),
+        angle: z.number(),
+        layer: z.string().max(20),
+        locked: z.boolean().optional(),
+        courtyardWidth: z.number(),
+        courtyardHeight: z.number(),
+        pads: z
+          .array(
+            z.object({
+              number: z.string().max(20),
+              type: z.enum(['smd', 'thru_hole']),
+              shape: z.enum(['rect', 'circle', 'oval', 'roundrect']),
+              x: z.number(),
+              y: z.number(),
+              width: z.number(),
+              height: z.number(),
+              drill: z.number().optional(),
+              layers: z.array(z.string().max(20)).max(8),
+              netId: z.number(),
+            }),
+          )
+          .max(2000),
+      }),
+    )
+    .max(10000),
+  tracks: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        start: point,
+        end: point,
+        width: z.number(),
+        layer: z.string().max(20),
+        netId: z.number(),
+      }),
+    )
+    .max(100000),
+  vias: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        x: z.number(),
+        y: z.number(),
+        size: z.number(),
+        drill: z.number(),
+        layers: z.tuple([z.string().max(20), z.string().max(20)]),
+        netId: z.number(),
+      }),
+    )
+    .max(50000),
+  zones: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        netId: z.number(),
+        layer: z.string().max(20),
+        priority: z.number(),
+        clearance: z.number(),
+        polygon: z.array(point).max(10000),
+      }),
+    )
+    .max(1000),
+  graphics: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        kind: z.enum(['line', 'rect', 'circle', 'text']),
+        layer: z.string().max(20),
+        start: point,
+        end: point,
+        width: z.number(),
+        text: z.string().max(500).optional(),
+      }),
+    )
+    .max(50000),
+  setup: z.object({
+    clearance: z.number(),
+    trackWidth: z.number(),
+    viaSize: z.number(),
+    viaDrill: z.number(),
+  }),
+});
+const toBoard = (input: z.infer<typeof boardInput>): Board => ({ ...input, preserved: [] });
+
 const MAX_SCHEMATIC_BYTES = 4 * 1024 * 1024;
-const schematicText = z.string().refine(
-  (text) => Buffer.byteLength(text, 'utf8') <= MAX_SCHEMATIC_BYTES,
-  { message: 'Schematic exceeds 4 MB' },
-);
+const schematicText = z
+  .string()
+  .refine((text) => Buffer.byteLength(text, 'utf8') <= MAX_SCHEMATIC_BYTES, {
+    message: 'Schematic exceeds 4 MB',
+  });
 
 const placedSymbolInput = z.object({
   uuid: z.string().max(64),
@@ -26,7 +150,9 @@ const placedSymbolInput = z.object({
   reference: z.string().max(64),
   value: z.string().max(200),
   footprint: z.string().max(300),
-  x: z.number(), y: z.number(), angle: z.number(),
+  x: z.number(),
+  y: z.number(),
+  angle: z.number(),
   mirror: z.enum(['x', 'y']).optional(),
 });
 
@@ -34,17 +160,31 @@ const schematicInput = z.object({
   uuid: z.string().max(64),
   paper: z.string().max(20),
   symbols: z.array(placedSymbolInput).max(10000),
-  wires: z.array(z.object({
-    uuid: z.string().max(64),
-    points: z.array(z.tuple([z.number(), z.number()])).max(1000),
-  })).max(20000),
-  labels: z.array(z.object({
-    uuid: z.string().max(64), text: z.string().max(200),
-    x: z.number(), y: z.number(),
-    kind: z.enum(['label', 'global_label', 'hierarchical_label']),
-  })).max(10000),
-  junctions: z.array(z.object({ uuid: z.string().max(64), x: z.number(), y: z.number() })).max(10000),
-  noConnects: z.array(z.object({ uuid: z.string().max(64), x: z.number(), y: z.number() })).max(10000),
+  wires: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        points: z.array(z.tuple([z.number(), z.number()])).max(1000),
+      }),
+    )
+    .max(20000),
+  labels: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        text: z.string().max(200),
+        x: z.number(),
+        y: z.number(),
+        kind: z.enum(['label', 'global_label', 'hierarchical_label']),
+      }),
+    )
+    .max(10000),
+  junctions: z
+    .array(z.object({ uuid: z.string().max(64), x: z.number(), y: z.number() }))
+    .max(10000),
+  noConnects: z
+    .array(z.object({ uuid: z.string().max(64), x: z.number(), y: z.number() }))
+    .max(10000),
 });
 
 function toSchematic(input: z.infer<typeof schematicInput>): Schematic {
@@ -53,9 +193,14 @@ function toSchematic(input: z.infer<typeof schematicInput>): Schematic {
 
 function symbolSummary(def: SymbolDef) {
   return {
-    libId: def.libId, name: def.name, referencePrefix: def.referencePrefix,
-    description: def.description, keywords: def.keywords, footprint: def.footprint,
-    pins: def.pins, graphics: def.graphics,
+    libId: def.libId,
+    name: def.name,
+    referencePrefix: def.referencePrefix,
+    description: def.description,
+    keywords: def.keywords,
+    footprint: def.footprint,
+    pins: def.pins,
+    graphics: def.graphics,
   };
 }
 
@@ -76,46 +221,56 @@ export const kicadRouter = t.router({
         if (input?.paper) schematic.paper = input.paper;
         return { schematic, text: serializeSchematic(schematic) };
       }),
-    parse: protectedProcedure
-      .input(z.object({ text: schematicText }))
-      .mutation(({ input }) => {
-        const schematic = parseSchematic(input.text);
-        return {
-          schematic: { ...schematic, preserved: undefined },
-          nets: compileNets(schematic),
-          erc: runErc(schematic),
-        };
-      }),
+    parse: protectedProcedure.input(z.object({ text: schematicText })).mutation(({ input }) => {
+      const schematic = parseSchematic(input.text);
+      return {
+        schematic: { ...schematic, preserved: undefined },
+        nets: compileNets(schematic),
+        erc: runErc(schematic),
+      };
+    }),
     serialize: protectedProcedure
       .input(z.object({ schematic: schematicInput }))
       .mutation(({ input }) => ({ text: serializeSchematic(toSchematic(input.schematic)) })),
     placeSymbol: protectedProcedure
-      .input(z.object({
-        schematic: schematicInput,
-        libId: z.string().max(200),
-        x: z.number(), y: z.number(),
-        value: z.string().max(200).optional(),
-      }))
+      .input(
+        z.object({
+          schematic: schematicInput,
+          libId: z.string().max(200),
+          x: z.number(),
+          y: z.number(),
+          value: z.string().max(200).optional(),
+        }),
+      )
       .mutation(({ input }) => {
         const schematic = toSchematic(input.schematic);
         const def = BUILTIN_SYMBOLS.find((symbol) => symbol.libId === input.libId);
         if (!def) throw new Error(`Unknown symbol ${input.libId}; search the library first`);
         const placed = {
-          uuid: newUuid(), libId: def.libId,
+          uuid: newUuid(),
+          libId: def.libId,
           reference: def.referencePrefix.startsWith('#')
             ? `${def.referencePrefix}PWR${schematic.symbols.length + 1}`
             : nextReference(schematic, def.referencePrefix),
-          value: input.value ?? def.name, footprint: def.footprint,
-          x: input.x, y: input.y, angle: 0,
+          value: input.value ?? def.name,
+          footprint: def.footprint,
+          x: input.x,
+          y: input.y,
+          angle: 0,
         };
         schematic.symbols.push(placed);
         return { placed, schematic, text: serializeSchematic(schematic) };
       }),
     addWire: protectedProcedure
-      .input(z.object({
-        schematic: schematicInput,
-        points: z.array(z.tuple([z.number(), z.number()])).min(2).max(1000),
-      }))
+      .input(
+        z.object({
+          schematic: schematicInput,
+          points: z
+            .array(z.tuple([z.number(), z.number()]))
+            .min(2)
+            .max(1000),
+        }),
+      )
       .mutation(({ input }) => {
         const schematic = toSchematic(input.schematic);
         const wire = { uuid: newUuid(), points: input.points };
@@ -123,14 +278,24 @@ export const kicadRouter = t.router({
         return { wire, schematic, nets: compileNets(schematic) };
       }),
     addLabel: protectedProcedure
-      .input(z.object({
-        schematic: schematicInput, text: z.string().min(1).max(200),
-        x: z.number(), y: z.number(),
-        kind: z.enum(['label', 'global_label', 'hierarchical_label']).default('label'),
-      }))
+      .input(
+        z.object({
+          schematic: schematicInput,
+          text: z.string().min(1).max(200),
+          x: z.number(),
+          y: z.number(),
+          kind: z.enum(['label', 'global_label', 'hierarchical_label']).default('label'),
+        }),
+      )
       .mutation(({ input }) => {
         const schematic = toSchematic(input.schematic);
-        const label = { uuid: newUuid(), text: input.text, x: input.x, y: input.y, kind: input.kind };
+        const label = {
+          uuid: newUuid(),
+          text: input.text,
+          x: input.x,
+          y: input.y,
+          kind: input.kind,
+        };
         schematic.labels.push(label);
         return { label, schematic, nets: compileNets(schematic) };
       }),
@@ -140,5 +305,150 @@ export const kicadRouter = t.router({
     netlist: protectedProcedure
       .input(z.object({ schematic: schematicInput }))
       .mutation(({ input }) => ({ nets: compileNets(toSchematic(input.schematic)) })),
+  }),
+  board: t.router({
+    create: protectedProcedure.mutation(() => {
+      const board = emptyBoard();
+      return { board: { ...board, preserved: undefined }, text: serializeBoard(board) };
+    }),
+    parse: protectedProcedure.input(z.object({ text: schematicText })).mutation(({ input }) => {
+      const board = parseBoard(input.text);
+      return {
+        board: { ...board, preserved: undefined },
+        ratsnest: ratsnest(board),
+        drc: runDrc(board),
+      };
+    }),
+    serialize: protectedProcedure
+      .input(z.object({ board: boardInput }))
+      .mutation(({ input }) => ({ text: serializeBoard(toBoard(input.board)) })),
+    fromSchematic: protectedProcedure
+      .input(z.object({ schematic: schematicInput }))
+      .mutation(({ input }) => {
+        const board = boardFromSchematic(toSchematic(input.schematic));
+        return { board: { ...board, preserved: undefined }, ratsnest: ratsnest(board) };
+      }),
+    updateFromSchematic: protectedProcedure
+      .input(z.object({ board: boardInput, schematic: schematicInput }))
+      .mutation(({ input }) => {
+        const result = updateBoardFromSchematic(toBoard(input.board), toSchematic(input.schematic));
+        return {
+          ...result,
+          board: { ...result.board, preserved: undefined },
+          ratsnest: ratsnest(result.board),
+        };
+      }),
+    footprints: protectedProcedure
+      .input(z.object({ query: z.string().max(200).default('') }))
+      .query(({ input }) =>
+        Object.keys(FOOTPRINT_LIBRARY).filter((libId) =>
+          libId.toLowerCase().includes(input.query.toLowerCase()),
+        ),
+      ),
+    placeFootprint: protectedProcedure
+      .input(
+        z.object({
+          board: boardInput,
+          libId: z.string().max(200),
+          reference: z.string().max(64),
+          value: z.string().max(200).default(''),
+          x: z.number(),
+          y: z.number(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const board = toBoard(input.board);
+        const footprint = instantiateFootprint(
+          input.libId,
+          input.reference,
+          input.value,
+          input.x,
+          input.y,
+        );
+        board.footprints.push(footprint);
+        return { footprint, board: { ...board, preserved: undefined } };
+      }),
+    route: protectedProcedure
+      .input(
+        z.object({
+          board: boardInput,
+          net: z.string().max(200),
+          start: point,
+          end: point,
+          layer: z.string().max(20).default('F.Cu'),
+          width: z.number().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const board = toBoard(input.board);
+        const netId = netIdFor(board, input.net);
+        const points = routePoints(input.start, input.end);
+        const tracks = points.slice(1).map((end, i) => ({
+          uuid: newUuid(),
+          start: points[i] as [number, number],
+          end,
+          width: input.width ?? board.setup.trackWidth,
+          layer: input.layer,
+          netId,
+        }));
+        board.tracks.push(...tracks);
+        return {
+          tracks,
+          board: { ...board, preserved: undefined },
+          ratsnest: ratsnest(board),
+          drc: runDrc(board),
+        };
+      }),
+    addVia: protectedProcedure
+      .input(
+        z.object({
+          board: boardInput,
+          net: z.string().max(200),
+          x: z.number(),
+          y: z.number(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const board = toBoard(input.board);
+        const via = {
+          uuid: newUuid(),
+          x: input.x,
+          y: input.y,
+          size: board.setup.viaSize,
+          drill: board.setup.viaDrill,
+          layers: ['F.Cu', 'B.Cu'] as [string, string],
+          netId: netIdFor(board, input.net),
+        };
+        board.vias.push(via);
+        return { via, board: { ...board, preserved: undefined }, ratsnest: ratsnest(board) };
+      }),
+    addZone: protectedProcedure
+      .input(
+        z.object({
+          board: boardInput,
+          net: z.string().max(200),
+          layer: z.string().max(20).default('F.Cu'),
+          polygon: z.array(point).min(3).max(10000),
+        }),
+      )
+      .mutation(({ input }) => {
+        const board = toBoard(input.board);
+        const zone = {
+          uuid: newUuid(),
+          netId: netIdFor(board, input.net),
+          layer: input.layer,
+          priority: 0,
+          clearance: 0.5,
+          polygon: input.polygon,
+        };
+        board.zones.push(zone);
+        return { zone, board: { ...board, preserved: undefined } };
+      }),
+    drc: protectedProcedure
+      .input(z.object({ board: boardInput }))
+      .mutation(({ input }) => ({ markers: runDrc(toBoard(input.board)) })),
+    ratsnest: protectedProcedure
+      .input(z.object({ board: boardInput }))
+      .mutation(({ input }) => ({ lines: ratsnest(toBoard(input.board)) })),
   }),
 });

@@ -156,7 +156,12 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   Slice 1 live: panel `kicad` schematic editor, s-expression parser with
   unknown-node preservation (`src/lib/kicad/`), built-in symbol library,
   connectivity/ERC/netlist, tRPC `kicad.*` auto-projected as MCP tools;
-  verified by `scripts/kicad-smoke.ts`.
+  verified by `scripts/kicad-smoke.ts`. Slice 2: PCB layout sub-editor
+  (Schematic/PCB tabs) — board model + `.kicad_pcb` round-trip
+  (`src/lib/kicad/board.ts`), footprint library, forward annotation
+  preserving placement, placement/rotate/flip, 45° routing + vias, zones,
+  Edge.Cuts outline, layer appearance, ratsnest, DRC (clearance/short/
+  unconnected/courtyard/annular), `kicad.board.*` MCP tools.
   Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (718 items,
   planned 2026-12-27), contract `docs/plans/fusion360-editor.md`; kernel/
   solver/viewport/FEA/CAM dependency choices wait for Patrik.
@@ -519,6 +524,29 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   layers (`src/lib/icon-theme.ts`); panel/file icons resolve dynamically.
 
 ## Maintenance log
+
+- 2026-12-27: CAD slice 2 (constraints solver): `CadConstraint` contract
+  in `src/lib/cad-types.ts`, LM solver `src/lib/cad/solve-sketch.ts`
+  (DOF/redundant/conflicting diagnostics, drag targets, driven
+  dimensions), `cad.solveSketch` MCP tool + solve-before-recompute in
+  `src/server/cad.ts`, panel constraint glyphs/list/dimension editing.
+  27 fusion360 parity boxes flipped; smoke `scripts/cad-solver-smoke.ts`.
+  API restart required for `cad.solveSketch`.
+
+- 2026-12-27: context bus slices 3-5 + create-PR flow (contract
+  `docs/plans/context-bus.md`, ADR-0030): Source Control GitHub section
+  (`src/components/source-control/GitHubSection.tsx` — branch card with
+  PR/checks/review, create-PR dialog push-first + commit prefill +
+  labels/reviewers + draft-with-agent, send-failing-checks), per-hunk
+  review (`HunkReview.tsx`, `git.hunks`/`git.applyHunk` server-derived
+  single-hunk patches), branch-from-issue context action, composer
+  @diff/@selection/@terminal/@page mentions + pending-message prefill,
+  omnibar/palette (`mod+shift+p`)/toolbar create-PR + send-staged-diff
+  actions. Server: `integrations.githubBranchPullRequest`/
+  `githubRepoMeta`, create-PR labels/reviewers/dryRun, `git.pushBranch`/
+  `branchCommits`, `context.capture` branch-diff. Pure helpers
+  `src/lib/github-remote.ts` + `src/lib/diff-hunks.ts` (unit-tested);
+  smoke covers scratch-repo hunk reject/accept. API restart required.
 
 - 2026-12-27: Image slice 2 (painting core): selections/masks/gradient/fill/
   eyedropper/history/duplicate-merge-flatten/crop-resize-rotate-trim/

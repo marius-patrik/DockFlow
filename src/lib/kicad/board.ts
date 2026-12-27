@@ -1,0 +1,926 @@
+/**
+ * PCB board document model (slice 2, docs/plans/kicad-editor.md §2.2/§9):
+ * footprints with pads, tracks, vias, zones, graphics/outline, layers and
+ * nets in KiCad millimetres. Parses/serialises `.kicad_pcb` with unknown
+ * top-level nodes preserved, compiles ratsnest connectivity, runs basic
+ * DRC, and forward-annotates from a schematic (F8 sync).
+ */
+
+import { compileNets, newUuid, type Schematic } from './schematic';
+import {
+  atom,
+  childList,
+  childLists,
+  formatNumber,
+  headOf,
+  list,
+  parseSexpr,
+  type SExpr,
+  type SList,
+  scalarAt,
+  serializeSexpr,
+  str,
+} from './sexpr';
+
+export interface BoardLayer {
+  id: number;
+  name: string;
+  type: string;
+}
+export interface BoardNet {
+  id: number;
+  name: string;
+}
+export interface Pad {
+  number: string;
+  type: 'smd' | 'thru_hole';
+  shape: 'rect' | 'circle' | 'oval' | 'roundrect';
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  drill?: number;
+  layers: string[];
+  netId: number;
+}
+export interface FootprintInstance {
+  uuid: string;
+  libId: string;
+  reference: string;
+  value: string;
+  x: number;
+  y: number;
+  angle: number;
+  layer: string;
+  locked?: boolean;
+  pads: Pad[];
+  courtyardWidth: number;
+  courtyardHeight: number;
+}
+export interface Track {
+  uuid: string;
+  start: [number, number];
+  end: [number, number];
+  width: number;
+  layer: string;
+  netId: number;
+}
+export interface Via {
+  uuid: string;
+  x: number;
+  y: number;
+  size: number;
+  drill: number;
+  layers: [string, string];
+  netId: number;
+}
+export interface Zone {
+  uuid: string;
+  netId: number;
+  layer: string;
+  priority: number;
+  clearance: number;
+  polygon: Array<[number, number]>;
+}
+export interface BoardGraphic {
+  uuid: string;
+  kind: 'line' | 'rect' | 'circle' | 'text';
+  layer: string;
+  start: [number, number];
+  end: [number, number];
+  width: number;
+  text?: string;
+}
+export interface BoardSetup {
+  clearance: number;
+  trackWidth: number;
+  viaSize: number;
+  viaDrill: number;
+}
+export interface Board {
+  uuid: string;
+  thickness: number;
+  layers: BoardLayer[];
+  nets: BoardNet[];
+  footprints: FootprintInstance[];
+  tracks: Track[];
+  vias: Via[];
+  zones: Zone[];
+  graphics: BoardGraphic[];
+  setup: BoardSetup;
+  preserved: SExpr[];
+}
+
+export const DEFAULT_LAYERS: BoardLayer[] = [
+  { id: 0, name: 'F.Cu', type: 'signal' },
+  { id: 2, name: 'B.Cu', type: 'signal' },
+  { id: 9, name: 'F.Adhes', type: 'user' },
+  { id: 11, name: 'B.Adhes', type: 'user' },
+  { id: 13, name: 'F.Paste', type: 'user' },
+  { id: 15, name: 'B.Paste', type: 'user' },
+  { id: 5, name: 'F.SilkS', type: 'user' },
+  { id: 7, name: 'B.SilkS', type: 'user' },
+  { id: 1, name: 'F.Mask', type: 'user' },
+  { id: 3, name: 'B.Mask', type: 'user' },
+  { id: 17, name: 'Dwgs.User', type: 'user' },
+  { id: 19, name: 'Cmts.User', type: 'user' },
+  { id: 21, name: 'Eco1.User', type: 'user' },
+  { id: 23, name: 'Eco2.User', type: 'user' },
+  { id: 25, name: 'Edge.Cuts', type: 'user' },
+  { id: 27, name: 'Margin', type: 'user' },
+  { id: 31, name: 'F.CrtYd', type: 'user' },
+  { id: 29, name: 'B.CrtYd', type: 'user' },
+  { id: 35, name: 'F.Fab', type: 'user' },
+  { id: 33, name: 'B.Fab', type: 'user' },
+];
+
+export const LAYER_COLOURS: Record<string, string> = {
+  'F.Cu': '#c83434',
+  'B.Cu': '#4d7dd1',
+  'F.SilkS': '#e8e8e8',
+  'B.SilkS': '#9aa5b1',
+  'Edge.Cuts': '#f2c14e',
+  'F.Mask': '#7a2d8b',
+  'B.Mask': '#5b2d8b',
+  'F.Paste': '#8b8b8b',
+  'B.Paste': '#6b6b6b',
+  'F.CrtYd': '#d17ab5',
+  'B.CrtYd': '#a55a8a',
+  'F.Fab': '#c8b458',
+  'B.Fab': '#a08a3a',
+};
+
+export function emptyBoard(): Board {
+  return {
+    uuid: newUuid(),
+    thickness: 1.6,
+    layers: [...DEFAULT_LAYERS],
+    nets: [{ id: 0, name: '' }],
+    footprints: [],
+    tracks: [],
+    vias: [],
+    zones: [],
+    graphics: [],
+    setup: { clearance: 0.2, trackWidth: 0.25, viaSize: 0.6, viaDrill: 0.3 },
+    preserved: [],
+  };
+}
+
+export function netIdFor(board: Board, name: string): number {
+  const existing = board.nets.find((net) => net.name === name);
+  if (existing) return existing.id;
+  const id = Math.max(0, ...board.nets.map((net) => net.id)) + 1;
+  board.nets.push({ id, name });
+  return id;
+}
+export const netName = (board: Board, id: number) =>
+  board.nets.find((net) => net.id === id)?.name ?? '';
+
+/** Built-in footprint templates (pad geometry in mm, footprint-local). */
+interface FootprintTemplate {
+  pads: Array<Omit<Pad, 'netId'>>;
+  courtyard: [number, number];
+}
+const smd = (number: string, x: number, y: number, w: number, h: number): Omit<Pad, 'netId'> => ({
+  number,
+  type: 'smd',
+  shape: 'roundrect',
+  x,
+  y,
+  width: w,
+  height: h,
+  layers: ['F.Cu', 'F.Paste', 'F.Mask'],
+});
+const twoPad = (pitch: number, w: number, h: number): FootprintTemplate => ({
+  pads: [smd('1', -pitch / 2, 0, w, h), smd('2', pitch / 2, 0, w, h)],
+  courtyard: [pitch + w + 0.5, h + 0.5],
+});
+export const FOOTPRINT_LIBRARY: Record<string, FootprintTemplate> = {
+  'Resistor_SMD:R_0603_1608Metric': twoPad(1.6, 0.8, 0.8),
+  'Capacitor_SMD:C_0603_1608Metric': twoPad(1.6, 0.8, 0.85),
+  'Inductor_SMD:L_0603_1608Metric': twoPad(1.6, 0.8, 0.8),
+  'LED_SMD:LED_0603_1608Metric': twoPad(1.6, 0.8, 0.8),
+  'Diode_SMD:D_SOD-123': twoPad(3.7, 1.0, 1.6),
+  'Package_TO_SOT_SMD:SOT-23': {
+    pads: [
+      smd('1', -0.95, -0.95, 0.9, 0.6),
+      smd('2', -0.95, 0.95, 0.9, 0.6),
+      smd('3', 0.95, 0, 0.9, 0.6),
+    ],
+    courtyard: [3.4, 3.0],
+  },
+  'Package_SO:SOIC-8_3.9x4.9mm_P1.27mm': {
+    pads: [1, 2, 3, 4]
+      .map((n) => smd(String(n), -2.475, -1.905 + (n - 1) * 1.27, 1.95, 0.6))
+      .concat([5, 6, 7, 8].map((n) => smd(String(n), 2.475, 1.905 - (n - 5) * 1.27, 1.95, 0.6))),
+    courtyard: [7.0, 6.0],
+  },
+  'Button_Switch_SMD:SW_SPST_TL3342': {
+    pads: [smd('1', -2.6, 0, 1.4, 1.6), smd('2', 2.6, 0, 1.4, 1.6)],
+    courtyard: [7.0, 3.0],
+  },
+};
+
+export function instantiateFootprint(
+  libId: string,
+  reference: string,
+  value: string,
+  x: number,
+  y: number,
+): FootprintInstance {
+  const template = FOOTPRINT_LIBRARY[libId] ?? twoPad(2.54, 1.0, 1.0);
+  return {
+    uuid: newUuid(),
+    libId,
+    reference,
+    value,
+    x,
+    y,
+    angle: 0,
+    layer: 'F.Cu',
+    pads: template.pads.map((pad) => ({ ...pad, layers: [...pad.layers], netId: 0 })),
+    courtyardWidth: template.courtyard[0],
+    courtyardHeight: template.courtyard[1],
+  };
+}
+
+/** Pad centre in board coordinates (rotation + side flip applied). */
+export function padPosition(footprint: FootprintInstance, pad: Pad): [number, number] {
+  const flipped = footprint.layer === 'B.Cu';
+  const localX = flipped ? -pad.x : pad.x;
+  const radians = (footprint.angle * Math.PI) / 180;
+  return [
+    footprint.x + localX * Math.cos(radians) - pad.y * Math.sin(radians),
+    footprint.y + localX * Math.sin(radians) + pad.y * Math.cos(radians),
+  ];
+}
+export const padLayer = (footprint: FootprintInstance, pad: Pad) =>
+  pad.type === 'thru_hole' ? 'F.Cu' : footprint.layer;
+
+/** Forward annotation: schematic → board, preserving placement + routing. */
+export function updateBoardFromSchematic(
+  board: Board,
+  schematic: Schematic,
+): {
+  board: Board;
+  added: string[];
+  removed: string[];
+  changed: string[];
+} {
+  const next: Board = structuredClone(board);
+  next.preserved = board.preserved;
+  const nets = compileNets(schematic);
+  const padNet = new Map<string, string>();
+  for (const net of nets) {
+    for (const pin of net.pins) padNet.set(`${pin.reference}.${pin.pin}`, net.name);
+  }
+  const wanted = schematic.symbols.filter((s) => s.footprint && !s.reference.startsWith('#'));
+  const added: string[] = [];
+  const changed: string[] = [];
+  const kept = new Set<string>();
+  let slot = next.footprints.length;
+  for (const symbol of wanted) {
+    let footprint = next.footprints.find((fp) => fp.reference === symbol.reference);
+    if (!footprint) {
+      const column = slot % 8;
+      const row = Math.floor(slot / 8);
+      slot++;
+      footprint = instantiateFootprint(
+        symbol.footprint,
+        symbol.reference,
+        symbol.value,
+        20 + column * 12,
+        20 + row * 12,
+      );
+      next.footprints.push(footprint);
+      added.push(symbol.reference);
+    } else if (footprint.value !== symbol.value || footprint.libId !== symbol.footprint) {
+      const fresh = instantiateFootprint(
+        symbol.footprint,
+        symbol.reference,
+        symbol.value,
+        footprint.x,
+        footprint.y,
+      );
+      footprint.libId = fresh.libId;
+      footprint.value = symbol.value;
+      footprint.pads = fresh.pads;
+      footprint.courtyardWidth = fresh.courtyardWidth;
+      footprint.courtyardHeight = fresh.courtyardHeight;
+      changed.push(symbol.reference);
+    }
+    kept.add(footprint.uuid);
+    for (const pad of footprint.pads) {
+      const name = padNet.get(`${symbol.reference}.${pad.number}`);
+      pad.netId = name ? netIdFor(next, name) : 0;
+    }
+  }
+  const removed = next.footprints.filter((fp) => !kept.has(fp.uuid)).map((fp) => fp.reference);
+  next.footprints = next.footprints.filter((fp) => kept.has(fp.uuid));
+  return { board: next, added, removed, changed };
+}
+
+export function boardFromSchematic(schematic: Schematic): Board {
+  return updateBoardFromSchematic(emptyBoard(), schematic).board;
+}
+
+// --- Connectivity / ratsnest -------------------------------------------------
+interface CopperNode {
+  key: string;
+  netId: number;
+  x: number;
+  y: number;
+  layer: string;
+  ref?: string;
+}
+function copperNodes(board: Board): CopperNode[] {
+  const nodes: CopperNode[] = [];
+  for (const fp of board.footprints) {
+    for (const pad of fp.pads) {
+      if (!pad.netId) continue;
+      const [x, y] = padPosition(fp, pad);
+      nodes.push({
+        key: `pad:${fp.reference}.${pad.number}`,
+        netId: pad.netId,
+        x,
+        y,
+        layer: padLayer(fp, pad),
+        ref: `${fp.reference}.${pad.number}`,
+      });
+      if (pad.type === 'thru_hole')
+        nodes.push({
+          key: `padB:${fp.reference}.${pad.number}`,
+          netId: pad.netId,
+          x,
+          y,
+          layer: 'B.Cu',
+          ref: `${fp.reference}.${pad.number}`,
+        });
+    }
+  }
+  board.tracks.forEach((track, i) => {
+    nodes.push({
+      key: `track${i}a`,
+      netId: track.netId,
+      x: track.start[0],
+      y: track.start[1],
+      layer: track.layer,
+    });
+    nodes.push({
+      key: `track${i}b`,
+      netId: track.netId,
+      x: track.end[0],
+      y: track.end[1],
+      layer: track.layer,
+    });
+  });
+  board.vias.forEach((via, i) => {
+    for (const layer of via.layers)
+      nodes.push({ key: `via${i}:${layer}`, netId: via.netId, x: via.x, y: via.y, layer });
+  });
+  return nodes;
+}
+
+const near = (a: CopperNode, b: CopperNode, tolerance = 0.35) =>
+  Math.hypot(a.x - b.x, a.y - b.y) <= tolerance;
+
+/** Union-find over copper; returns pad groups still needing connection. */
+export function ratsnest(board: Board): Array<{
+  netId: number;
+  net: string;
+  from: [number, number];
+  to: [number, number];
+  fromRef: string;
+  toRef: string;
+}> {
+  const nodes = copperNodes(board);
+  const parent = new Map(nodes.map((node) => [node.key, node.key]));
+  const find = (key: string): string => {
+    let root = key;
+    while (parent.get(root) !== root) root = parent.get(root) as string;
+    parent.set(key, root);
+    return root;
+  };
+  const union = (a: string, b: string) => parent.set(find(a), find(b));
+  board.tracks.forEach((_, i) => {
+    union(`track${i}a`, `track${i}b`);
+  });
+  board.vias.forEach((via, i) => {
+    union(`via${i}:${via.layers[0]}`, `via${i}:${via.layers[1]}`);
+  });
+  for (const a of nodes) {
+    for (const b of nodes) {
+      if (a.key >= b.key || a.netId !== b.netId) continue;
+      const sameSpot = near(a, b);
+      const onTrack = board.tracks.some(
+        (track) =>
+          track.netId === a.netId &&
+          track.layer === a.layer &&
+          pointSegmentDistance(a.x, a.y, track.start, track.end) <=
+            Math.max(0.35, track.width / 2) &&
+          pointSegmentDistance(b.x, b.y, track.start, track.end) <= Math.max(0.35, track.width / 2),
+      );
+      if ((sameSpot && (a.layer === b.layer || a.key.startsWith('pad'))) || onTrack)
+        union(a.key, b.key);
+    }
+  }
+  const lines: ReturnType<typeof ratsnest> = [];
+  const byNet = new Map<number, CopperNode[]>();
+  for (const node of nodes.filter(
+    (n) =>
+      (n.ref && n.layer === 'F.Cu') ||
+      (n.ref && !nodes.some((o) => o.ref === n.ref && o.layer === 'F.Cu')),
+  )) {
+    byNet.set(node.netId, [...(byNet.get(node.netId) ?? []), node]);
+  }
+  for (const [netId, pads] of byNet) {
+    const groups = new Map<string, CopperNode[]>();
+    for (const pad of pads) groups.set(find(pad.key), [...(groups.get(find(pad.key)) ?? []), pad]);
+    const reps = [...groups.values()].map((group) => group[0] as CopperNode);
+    for (let i = 1; i < reps.length; i++) {
+      const from = reps[0] as CopperNode;
+      const to = reps[i] as CopperNode;
+      lines.push({
+        netId,
+        net: netName(board, netId),
+        from: [from.x, from.y],
+        to: [to.x, to.y],
+        fromRef: from.ref ?? '',
+        toRef: to.ref ?? '',
+      });
+    }
+  }
+  return lines;
+}
+
+// --- Geometry + DRC -----------------------------------------------------------
+export function pointSegmentDistance(
+  px: number,
+  py: number,
+  [ax, ay]: [number, number],
+  [bx, by]: [number, number],
+): number {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const lengthSq = dx * dx + dy * dy;
+  const t =
+    lengthSq === 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lengthSq));
+  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+}
+function segmentDistance(a: Track, b: Track): number {
+  return Math.min(
+    pointSegmentDistance(a.start[0], a.start[1], b.start, b.end),
+    pointSegmentDistance(a.end[0], a.end[1], b.start, b.end),
+    pointSegmentDistance(b.start[0], b.start[1], a.start, a.end),
+    pointSegmentDistance(b.end[0], b.end[1], a.start, a.end),
+  );
+}
+
+export interface DrcMarker {
+  severity: 'error' | 'warning';
+  rule: string;
+  message: string;
+  x?: number;
+  y?: number;
+  net?: string;
+}
+
+export function runDrc(board: Board): DrcMarker[] {
+  const markers: DrcMarker[] = [];
+  const { clearance } = board.setup;
+  for (const line of ratsnest(board)) {
+    markers.push({
+      severity: 'error',
+      rule: 'unconnected',
+      net: line.net,
+      x: line.from[0],
+      y: line.from[1],
+      message: `Unconnected: ${line.fromRef} ↔ ${line.toRef} (${line.net})`,
+    });
+  }
+  for (let i = 0; i < board.tracks.length; i++) {
+    const a = board.tracks[i] as Track;
+    if (a.width < 0.1)
+      markers.push({
+        severity: 'warning',
+        rule: 'track_width',
+        x: a.start[0],
+        y: a.start[1],
+        message: `Track width ${a.width}mm below 0.1mm minimum (${netName(board, a.netId)})`,
+      });
+    for (let j = i + 1; j < board.tracks.length; j++) {
+      const b = board.tracks[j] as Track;
+      if (a.layer !== b.layer || a.netId === b.netId) continue;
+      const gap = segmentDistance(a, b) - (a.width + b.width) / 2;
+      if (gap < clearance) {
+        markers.push({
+          severity: 'error',
+          rule: gap < 0 ? 'shorting' : 'clearance',
+          x: a.start[0],
+          y: a.start[1],
+          message: `${gap < 0 ? 'Short' : `Clearance ${gap.toFixed(2)}mm < ${clearance}mm`} between ${netName(board, a.netId)} and ${netName(board, b.netId)} on ${a.layer}`,
+        });
+      }
+    }
+    for (const fp of board.footprints) {
+      for (const pad of fp.pads) {
+        if (!pad.netId || pad.netId === a.netId || padLayer(fp, pad) !== a.layer) continue;
+        const [x, y] = padPosition(fp, pad);
+        const gap =
+          pointSegmentDistance(x, y, a.start, a.end) -
+          a.width / 2 -
+          Math.max(pad.width, pad.height) / 2;
+        if (gap < clearance) {
+          markers.push({
+            severity: 'error',
+            rule: gap < 0 ? 'shorting' : 'clearance',
+            x,
+            y,
+            message: `${gap < 0 ? 'Short' : 'Clearance violation'}: track ${netName(board, a.netId)} to pad ${fp.reference}.${pad.number} (${netName(board, pad.netId)})`,
+          });
+        }
+      }
+    }
+  }
+  for (const via of board.vias) {
+    if (via.drill >= via.size)
+      markers.push({
+        severity: 'error',
+        rule: 'via_drill',
+        x: via.x,
+        y: via.y,
+        message: `Via drill ${via.drill}mm ≥ size ${via.size}mm`,
+      });
+    if ((via.size - via.drill) / 2 < 0.1)
+      markers.push({
+        severity: 'warning',
+        rule: 'annular_ring',
+        x: via.x,
+        y: via.y,
+        message: `Via annular ring below 0.1mm at ${via.x},${via.y}`,
+      });
+  }
+  for (let i = 0; i < board.footprints.length; i++) {
+    for (let j = i + 1; j < board.footprints.length; j++) {
+      const a = board.footprints[i] as FootprintInstance;
+      const b = board.footprints[j] as FootprintInstance;
+      if (a.layer !== b.layer) continue;
+      if (
+        Math.abs(a.x - b.x) < (a.courtyardWidth + b.courtyardWidth) / 2 &&
+        Math.abs(a.y - b.y) < (a.courtyardHeight + b.courtyardHeight) / 2
+      ) {
+        markers.push({
+          severity: 'warning',
+          rule: 'courtyard_overlap',
+          x: a.x,
+          y: a.y,
+          message: `Courtyards overlap: ${a.reference} / ${b.reference}`,
+        });
+      }
+    }
+  }
+  const outline = board.graphics.filter((g) => g.layer === 'Edge.Cuts');
+  if (board.footprints.length > 0 && outline.length === 0) {
+    markers.push({
+      severity: 'warning',
+      rule: 'missing_outline',
+      message: 'No board outline on Edge.Cuts',
+    });
+  }
+  return markers;
+}
+
+/** 45° route points from start to end (KiCad corner mode). */
+export function routePoints(
+  start: [number, number],
+  end: [number, number],
+): Array<[number, number]> {
+  const dx = end[0] - start[0];
+  const dy = end[1] - start[1];
+  if (dx === 0 || dy === 0 || Math.abs(dx) === Math.abs(dy)) return [start, end];
+  const diagonal = Math.min(Math.abs(dx), Math.abs(dy));
+  const corner: [number, number] = [
+    start[0] + Math.sign(dx) * diagonal,
+    start[1] + Math.sign(dy) * diagonal,
+  ];
+  return [start, corner, end];
+}
+
+// --- .kicad_pcb parse / serialise ---------------------------------------------
+const num = (node: SList | undefined, index: number) => Number(node && scalarAt(node, index)) || 0;
+const KNOWN_HEADS = new Set([
+  'version',
+  'generator',
+  'generator_version',
+  'general',
+  'paper',
+  'title_block',
+  'layers',
+  'setup',
+  'net',
+  'footprint',
+  'segment',
+  'via',
+  'zone',
+  'gr_line',
+  'gr_rect',
+  'gr_circle',
+  'gr_text',
+  'embedded_fonts',
+]);
+
+export function parseBoard(text: string): Board {
+  const root = parseSexpr(text);
+  if (headOf(root) !== 'kicad_pcb') throw new Error('Not a KiCad board (.kicad_pcb)');
+  const board = emptyBoard();
+  const general = childList(root, 'general');
+  if (general) board.thickness = num(childList(general, 'thickness'), 1) || 1.6;
+  const layersNode = childList(root, 'layers');
+  if (layersNode) {
+    board.layers = layersNode.items
+      .slice(1)
+      .filter((n): n is SList => n.kind === 'list')
+      .map((n) => ({ id: num(n, 0), name: scalarAt(n, 1) ?? '', type: scalarAt(n, 2) ?? 'user' }));
+  }
+  const setup = childList(root, 'setup');
+  if (setup) {
+    const padToMask = num(childList(setup, 'pad_to_mask_clearance'), 1);
+    void padToMask;
+  }
+  board.nets = [];
+  for (const node of root.items.slice(1)) {
+    const head = headOf(node);
+    if (!head || !KNOWN_HEADS.has(head)) {
+      board.preserved.push(node);
+      continue;
+    }
+    if (node.kind !== 'list') continue;
+    if (head === 'net') board.nets.push({ id: num(node, 1), name: scalarAt(node, 2) ?? '' });
+    else if (head === 'footprint') board.footprints.push(parseFootprint(node));
+    else if (head === 'segment') {
+      const start = childList(node, 'start');
+      const end = childList(node, 'end');
+      board.tracks.push({
+        uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+        start: [num(start, 1), num(start, 2)],
+        end: [num(end, 1), num(end, 2)],
+        width: num(childList(node, 'width'), 1) || 0.25,
+        layer: scalarAt(childList(node, 'layer') ?? node, 1) ?? 'F.Cu',
+        netId: num(childList(node, 'net'), 1),
+      });
+    } else if (head === 'via') {
+      const at = childList(node, 'at');
+      const layers = childList(node, 'layers');
+      board.vias.push({
+        uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+        x: num(at, 1),
+        y: num(at, 2),
+        size: num(childList(node, 'size'), 1) || 0.6,
+        drill: num(childList(node, 'drill'), 1) || 0.3,
+        layers: [scalarAt(layers ?? node, 1) ?? 'F.Cu', scalarAt(layers ?? node, 2) ?? 'B.Cu'],
+        netId: num(childList(node, 'net'), 1),
+      });
+    } else if (head === 'zone') {
+      const polygon = childList(node, 'polygon');
+      const pts = polygon ? childList(polygon, 'pts') : undefined;
+      board.zones.push({
+        uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+        netId: num(childList(node, 'net'), 1),
+        layer: scalarAt(childList(node, 'layer') ?? node, 1) ?? 'F.Cu',
+        priority: num(childList(node, 'priority'), 1),
+        clearance: num(childList(childList(node, 'connect_pads') ?? node, 'clearance'), 1) || 0.5,
+        polygon: (pts ? childLists(pts, 'xy') : []).map(
+          (xy) => [num(xy, 1), num(xy, 2)] as [number, number],
+        ),
+      });
+    } else if (head.startsWith('gr_')) {
+      const start = childList(node, 'start') ?? childList(node, 'center') ?? childList(node, 'at');
+      const end = childList(node, 'end');
+      board.graphics.push({
+        uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+        kind:
+          head === 'gr_rect'
+            ? 'rect'
+            : head === 'gr_circle'
+              ? 'circle'
+              : head === 'gr_text'
+                ? 'text'
+                : 'line',
+        layer: scalarAt(childList(node, 'layer') ?? node, 1) ?? 'F.SilkS',
+        start: [num(start, 1), num(start, 2)],
+        end: [num(end, 1), num(end, 2)],
+        width: num(childList(childList(node, 'stroke') ?? node, 'width'), 1) || 0.1,
+        ...(head === 'gr_text' ? { text: scalarAt(node, 1) ?? '' } : {}),
+      });
+    }
+  }
+  if (!board.nets.some((net) => net.id === 0)) board.nets.unshift({ id: 0, name: '' });
+  return board;
+}
+
+function parseFootprint(node: SList): FootprintInstance {
+  const at = childList(node, 'at');
+  const properties = new Map<string, string>();
+  for (const property of childLists(node, 'property')) {
+    const key = scalarAt(property, 1);
+    const value = scalarAt(property, 2);
+    if (key && value !== null) properties.set(key, value);
+  }
+  const pads: Pad[] = childLists(node, 'pad').map((pad) => {
+    const padAt = childList(pad, 'at');
+    const size = childList(pad, 'size');
+    const layers = childList(pad, 'layers');
+    const net = childList(pad, 'net');
+    return {
+      number: scalarAt(pad, 1) ?? '',
+      type: scalarAt(pad, 2) === 'thru_hole' ? 'thru_hole' : 'smd',
+      shape: (['rect', 'circle', 'oval', 'roundrect'].includes(scalarAt(pad, 3) ?? '')
+        ? scalarAt(pad, 3)
+        : 'rect') as Pad['shape'],
+      x: num(padAt, 1),
+      y: num(padAt, 2),
+      width: num(size, 1) || 1,
+      height: num(size, 2) || 1,
+      ...(childList(pad, 'drill') ? { drill: num(childList(pad, 'drill'), 1) } : {}),
+      layers: layers
+        ? layers.items
+            .slice(1)
+            .map((n) => (n.kind === 'list' ? '' : n.value))
+            .filter(Boolean)
+        : ['F.Cu'],
+      netId: num(net, 1),
+    };
+  });
+  const template = FOOTPRINT_LIBRARY[scalarAt(node, 1) ?? ''];
+  return {
+    uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+    libId: scalarAt(node, 1) ?? '',
+    reference: properties.get('Reference') ?? 'REF**',
+    value: properties.get('Value') ?? '',
+    x: num(at, 1),
+    y: num(at, 2),
+    angle: num(at, 3),
+    layer: scalarAt(childList(node, 'layer') ?? node, 1) ?? 'F.Cu',
+    locked: node.items.some((n) => n.kind === 'atom' && n.value === 'locked'),
+    pads,
+    courtyardWidth: template?.courtyard[0] ?? 4,
+    courtyardHeight: template?.courtyard[1] ?? 4,
+  };
+}
+
+const f = formatNumber;
+export function serializeBoard(board: Board): string {
+  const property = (key: string, value: string, layer: string) =>
+    list(
+      atom('property'),
+      str(key),
+      str(value),
+      list(atom('at'), atom(0), atom(0), atom(0)),
+      list(atom('layer'), str(layer)),
+      list(
+        atom('effects'),
+        list(
+          atom('font'),
+          list(atom('size'), atom(1), atom(1)),
+          list(atom('thickness'), atom('0.15')),
+        ),
+      ),
+    );
+  const root = list(
+    atom('kicad_pcb'),
+    list(atom('version'), atom(20240108)),
+    list(atom('generator'), str('dockflow')),
+    list(atom('generator_version'), str('9.0')),
+    list(
+      atom('general'),
+      list(atom('thickness'), atom(f(board.thickness))),
+      list(atom('legacy_teardrops'), atom('no')),
+    ),
+    list(atom('paper'), str('A4')),
+    list(
+      atom('layers'),
+      ...board.layers.map((layer) => list(atom(layer.id), str(layer.name), atom(layer.type))),
+    ),
+    list(atom('setup'), list(atom('pad_to_mask_clearance'), atom(0))),
+    ...board.nets.map((net) => list(atom('net'), atom(net.id), str(net.name))),
+    ...board.footprints.map((fp) =>
+      list(
+        atom('footprint'),
+        str(fp.libId),
+        ...(fp.locked ? [atom('locked')] : []),
+        list(atom('layer'), str(fp.layer)),
+        list(atom('uuid'), str(fp.uuid)),
+        list(atom('at'), atom(f(fp.x)), atom(f(fp.y)), atom(f(fp.angle))),
+        property('Reference', fp.reference, fp.layer === 'B.Cu' ? 'B.SilkS' : 'F.SilkS'),
+        property('Value', fp.value, fp.layer === 'B.Cu' ? 'B.Fab' : 'F.Fab'),
+        list(atom('attr'), atom('smd')),
+        ...fp.pads.map((pad) =>
+          list(
+            atom('pad'),
+            str(pad.number),
+            atom(pad.type),
+            atom(pad.shape),
+            list(atom('at'), atom(f(pad.x)), atom(f(pad.y))),
+            list(atom('size'), atom(f(pad.width)), atom(f(pad.height))),
+            ...(pad.drill ? [list(atom('drill'), atom(f(pad.drill)))] : []),
+            list(atom('layers'), ...pad.layers.map((layer) => str(layer))),
+            list(atom('net'), atom(pad.netId), str(netName(board, pad.netId))),
+            list(atom('uuid'), str(newUuid())),
+          ),
+        ),
+      ),
+    ),
+    ...board.tracks.map((track) =>
+      list(
+        atom('segment'),
+        list(atom('start'), atom(f(track.start[0])), atom(f(track.start[1]))),
+        list(atom('end'), atom(f(track.end[0])), atom(f(track.end[1]))),
+        list(atom('width'), atom(f(track.width))),
+        list(atom('layer'), str(track.layer)),
+        list(atom('net'), atom(track.netId)),
+        list(atom('uuid'), str(track.uuid)),
+      ),
+    ),
+    ...board.vias.map((via) =>
+      list(
+        atom('via'),
+        list(atom('at'), atom(f(via.x)), atom(f(via.y))),
+        list(atom('size'), atom(f(via.size))),
+        list(atom('drill'), atom(f(via.drill))),
+        list(atom('layers'), str(via.layers[0]), str(via.layers[1])),
+        list(atom('net'), atom(via.netId)),
+        list(atom('uuid'), str(via.uuid)),
+      ),
+    ),
+    ...board.zones.map((zone) =>
+      list(
+        atom('zone'),
+        list(atom('net'), atom(zone.netId)),
+        list(atom('net_name'), str(netName(board, zone.netId))),
+        list(atom('layer'), str(zone.layer)),
+        list(atom('uuid'), str(zone.uuid)),
+        list(atom('priority'), atom(zone.priority)),
+        list(atom('connect_pads'), list(atom('clearance'), atom(f(zone.clearance)))),
+        list(atom('min_thickness'), atom('0.25')),
+        list(atom('filled_areas_thickness'), atom('no')),
+        list(
+          atom('fill'),
+          atom('yes'),
+          list(atom('thermal_gap'), atom('0.5')),
+          list(atom('thermal_bridge_width'), atom('0.5')),
+        ),
+        list(
+          atom('polygon'),
+          list(
+            atom('pts'),
+            ...zone.polygon.map(([x, y]) => list(atom('xy'), atom(f(x)), atom(f(y)))),
+          ),
+        ),
+      ),
+    ),
+    ...board.graphics.map((graphic) =>
+      graphic.kind === 'text'
+        ? list(
+            atom('gr_text'),
+            str(graphic.text ?? ''),
+            list(atom('at'), atom(f(graphic.start[0])), atom(f(graphic.start[1])), atom(0)),
+            list(atom('layer'), str(graphic.layer)),
+            list(atom('uuid'), str(graphic.uuid)),
+            list(
+              atom('effects'),
+              list(
+                atom('font'),
+                list(atom('size'), atom(1), atom(1)),
+                list(atom('thickness'), atom('0.15')),
+              ),
+            ),
+          )
+        : list(
+            atom(
+              graphic.kind === 'rect'
+                ? 'gr_rect'
+                : graphic.kind === 'circle'
+                  ? 'gr_circle'
+                  : 'gr_line',
+            ),
+            list(
+              atom(graphic.kind === 'circle' ? 'center' : 'start'),
+              atom(f(graphic.start[0])),
+              atom(f(graphic.start[1])),
+            ),
+            list(atom('end'), atom(f(graphic.end[0])), atom(f(graphic.end[1]))),
+            list(
+              atom('stroke'),
+              list(atom('width'), atom(f(graphic.width))),
+              list(atom('type'), atom('solid')),
+            ),
+            list(atom('fill'), atom('none')),
+            list(atom('layer'), str(graphic.layer)),
+            list(atom('uuid'), str(graphic.uuid)),
+          ),
+    ),
+    ...board.preserved,
+    list(atom('embedded_fonts'), atom('no')),
+  );
+  return `${serializeSexpr(root)}\n`;
+}

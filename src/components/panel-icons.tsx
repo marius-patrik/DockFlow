@@ -26,6 +26,7 @@ import {
   Image,
   KeyRound,
   MessageSquare,
+  Music2,
   PenTool,
   Presentation,
   Settings,
@@ -66,6 +67,7 @@ const ANIMATED: Record<string, AnimatedIcon> = {
   image: ImagePanelIcon,
   'pen-tool': animatedIcon(PenToolIcon, 'PenTool'),
   'circuit-board': animatedIcon(WorkflowIcon, 'CircuitBoard'),
+  music: animatedIcon(WorkflowIcon, 'Music'),
 };
 
 const STATIC: Record<string, ComponentType<IconProps>> = {
@@ -98,6 +100,7 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
   image: Image,
   'pen-tool': PenTool,
   'circuit-board': CircuitBoard,
+  music: Music2,
 };
 
 export const PANEL_ICON_NAMES = Object.keys(ANIMATED);
@@ -120,6 +123,7 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   blender: 'box',
   kicad: 'circuit-board',
   cad: 'box',
+  music: 'music',
   settings: 'settings',
 };
 

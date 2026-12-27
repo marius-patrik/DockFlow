@@ -159,6 +159,11 @@ const server = Bun.serve<SocketData>({
       });
     }
 
+    if (url.pathname.startsWith('/api/music/stream/')) {
+      const response = await handleMusicStream(request);
+      if (response) return response;
+    }
+
     if (url.pathname.startsWith('/api/pdf/')) {
       const response = await handlePdfRequest(request);
       if (response) return response;

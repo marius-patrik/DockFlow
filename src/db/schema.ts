@@ -166,6 +166,53 @@ export const chatMessages = pgTable('chat_messages', {
 
 export type ChatMessage = typeof chatMessages.$inferSelect;
 
+/** Music library tracks (docs/plans/music-app.md): one logical recording,
+ *  residency client|server|remote; server bytes in data/music/objects. */
+export const musicTracks = pgTable('music_tracks', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  artist: text('artist').notNull().default(''),
+  album: text('album').notNull().default(''),
+  durationMs: integer('duration_ms'),
+  isrc: text('isrc'),
+  artworkUrl: text('artwork_url'),
+  previewUrl: text('preview_url'),
+  residency: text('residency').notNull().default('remote'),
+  location: text('location'),
+  format: text('format'),
+  sizeBytes: integer('size_bytes'),
+  source: text('source').notNull().default('catalogue'),
+  externalRefs: jsonb('external_refs').notNull().default([]),
+  favourite: boolean('favourite').notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+export const musicPlaylists = pgTable('music_playlists', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  name: text('name').notNull(),
+  trackIds: jsonb('track_ids').notNull().default([]),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+export const musicAcquisitions = pgTable('music_acquisitions', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  kind: text('kind').notNull(),
+  input: text('input').notNull(),
+  status: text('status').notNull().default('queued'),
+  error: text('error'),
+  trackId: integer('track_id'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export * from './browser-schema';
 export * from './clipboard-schema';
 export * from './document-schema';

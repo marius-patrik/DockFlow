@@ -1,0 +1,378 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Download, Package, Pencil, Plus, Sparkles, Tag, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { PanelError } from '@/components/PanelStates';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toast';
+import { useTRPC } from '@/lib/trpc';
+import {
+  formatBytes,
+  githubErrorToast,
+  MarkdownBody,
+  relativeTime,
+  saveBase64Download,
+  splitRepo,
+  UserChip,
+  useInvalidateGitHub,
+} from './shared';
+
+interface ReleaseShape {
+  id: number;
+  tag: string;
+  name: string | null;
+  body: string;
+  draft: boolean;
+  prerelease: boolean;
+  target: string;
+  author: { login: string; avatarUrl: string } | null;
+  createdAt: string;
+  publishedAt: string | null;
+  assets: Array<{
+    id: number;
+    name: string;
+    size: number;
+    downloads: number;
+  }>;
+}
+
+/** Releases tab: detail with rendered notes + asset download, and full
+ * create/edit/delete with generated notes and draft publish. */
+export function ReleasesTab({ fullName }: { fullName: string }) {
+  const trpc = useTRPC();
+  const invalidate = useInvalidateGitHub();
+  const base = splitRepo(fullName);
+  const [editing, setEditing] = useState<ReleaseShape | 'new' | null>(null);
+  const releases = useQuery(trpc.integrations.githubReleases.queryOptions(base));
+
+  const done = (title: string) => ({
+    onSuccess: () => {
+      toast.add({ title });
+      invalidate();
+    },
+    onError: githubErrorToast(`${title} failed`),
+  });
+  const update = useMutation(
+    trpc.integrations.githubUpdateRelease.mutationOptions(done('Release updated')),
+  );
+  const remove = useMutation(
+    trpc.integrations.githubDeleteRelease.mutationOptions(done('Release deleted')),
+  );
+  const downloadAsset = useMutation(
+    trpc.integrations.githubDownloadReleaseAsset.mutationOptions({
+      onSuccess: (data) => saveBase64Download(data.filename, data.dataBase64),
+      onError: githubErrorToast('Could not download asset'),
+    }),
+  );
+  const deleteAsset = useMutation(
+    trpc.integrations.githubDeleteReleaseAsset.mutationOptions(done('Asset deleted')),
+  );
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex items-center px-3 pt-2">
+        <Button size="sm" className="ml-auto" onClick={() => setEditing('new')}>
+          <Plus className="size-3.5" /> New release
+        </Button>
+      </div>
+      <ScrollArea className="min-h-0 min-w-0 flex-1">
+        <div className="grid gap-2 p-3">
+          {releases.isPending ? (
+            <>
+              <Skeleton className="h-5 w-1/2" />
+              <Skeleton className="h-24 w-full" />
+            </>
+          ) : releases.isError ? (
+            <PanelError title="Could not load releases" error={releases.error} />
+          ) : releases.data.items.length === 0 ? (
+            <p className="text-sm text-muted-foreground">No releases yet.</p>
+          ) : (
+            releases.data.items.map((release) => (
+              <div key={release.id} className="grid gap-2 rounded-md border border-border p-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <Tag className="size-4 text-muted-foreground" />
+                  <span className="font-medium">{release.name || release.tag}</span>
+                  <Badge variant="outline">{release.tag}</Badge>
+                  {release.draft ? <Badge variant="secondary">draft</Badge> : null}
+                  {release.prerelease ? <Badge variant="secondary">pre-release</Badge> : null}
+                  <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <UserChip user={release.author} /> ·{' '}
+                    {release.publishedAt
+                      ? `published ${relativeTime(release.publishedAt)}`
+                      : `created ${relativeTime(release.createdAt)}`}
+                  </span>
+                  <span className="ml-auto flex items-center gap-1">
+                    {release.draft ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={update.isPending}
+                        onClick={() =>
+                          update.mutate({ ...base, releaseId: release.id, draft: false })
+                        }
+                      >
+                        Publish
+                      </Button>
+                    ) : null}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Edit release ${release.tag}`}
+                      onClick={() => setEditing(release)}
+                    >
+                      <Pencil className="size-3.5" />
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Delete release ${release.tag}`}
+                      disabled={remove.isPending}
+                      onClick={() => remove.mutate({ ...base, releaseId: release.id })}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  </span>
+                </div>
+                <MarkdownBody text={release.body} empty="No release notes." />
+                {release.assets.length ? (
+                  <div className="grid gap-1 border-t border-border pt-2">
+                    {release.assets.map((asset) => (
+                      <div
+                        key={asset.id}
+                        className="flex min-w-0 flex-wrap items-center gap-2 text-sm"
+                      >
+                        <Package className="size-3.5 shrink-0 text-muted-foreground" />
+                        <span className="min-w-0 flex-1 truncate">{asset.name}</span>
+                        <span className="text-xs text-muted-foreground">
+                          {formatBytes(asset.size)} · {asset.downloads} downloads
+                        </span>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={downloadAsset.isPending}
+                          onClick={() =>
+                            downloadAsset.mutate({
+                              ...base,
+                              assetId: asset.id,
+                              name: asset.name,
+                            })
+                          }
+                        >
+                          <Download className="size-3.5" /> Download
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          aria-label={`Delete asset ${asset.name}`}
+                          disabled={deleteAsset.isPending}
+                          onClick={() => deleteAsset.mutate({ ...base, assetId: asset.id })}
+                        >
+                          <Trash2 className="size-3.5" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ))
+          )}
+        </div>
+      </ScrollArea>
+      <ReleaseDialog fullName={fullName} release={editing} onClose={() => setEditing(null)} />
+    </div>
+  );
+}
+
+function ReleaseDialog({
+  fullName,
+  release,
+  onClose,
+}: {
+  fullName: string;
+  release: ReleaseShape | 'new' | null;
+  onClose: () => void;
+}) {
+  const trpc = useTRPC();
+  const invalidate = useInvalidateGitHub();
+  const base = splitRepo(fullName);
+  const existing = release && release !== 'new' ? release : null;
+  const [tag, setTag] = useState('');
+  const [target, setTarget] = useState('');
+  const [name, setName] = useState('');
+  const [body, setBody] = useState('');
+  const [draft, setDraft] = useState(false);
+  const [prerelease, setPrerelease] = useState(false);
+  const [generateNotes, setGenerateNotes] = useState(false);
+  const [seededFor, setSeededFor] = useState<string | null>(null);
+
+  // Seed the form once per opened release (dialog stays mounted).
+  const seedKey = release === 'new' ? 'new' : existing ? String(existing.id) : null;
+  if (seedKey !== seededFor) {
+    setSeededFor(seedKey);
+    setTag(existing?.tag ?? '');
+    setTarget(existing?.target ?? '');
+    setName(existing?.name ?? '');
+    setBody(existing?.body ?? '');
+    setDraft(existing?.draft ?? false);
+    setPrerelease(existing?.prerelease ?? false);
+    setGenerateNotes(false);
+  }
+
+  const finish = (title: string) => ({
+    onSuccess: () => {
+      toast.add({ title });
+      invalidate();
+      onClose();
+    },
+    onError: githubErrorToast(`${title} failed`),
+  });
+  const create = useMutation(
+    trpc.integrations.githubCreateRelease.mutationOptions(finish('Release created')),
+  );
+  const update = useMutation(
+    trpc.integrations.githubUpdateRelease.mutationOptions(finish('Release updated')),
+  );
+  const generate = useMutation(
+    trpc.integrations.githubGenerateReleaseNotes.mutationOptions({
+      onSuccess: (data) => {
+        if (data.name && !name.trim()) setName(data.name);
+        setBody(data.body);
+        toast.add({ title: 'Release notes generated' });
+      },
+      onError: githubErrorToast('Could not generate release notes'),
+    }),
+  );
+  const pending = create.isPending || update.isPending;
+
+  return (
+    <Dialog open={release !== null} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{existing ? `Edit release ${existing.tag}` : 'New release'}</DialogTitle>
+        </DialogHeader>
+        <div className="grid gap-2">
+          <div className="flex flex-wrap gap-2">
+            <div className="grid min-w-0 flex-1 gap-1 text-xs">
+              Tag *
+              <Input
+                value={tag}
+                onChange={(event) => setTag(event.target.value)}
+                placeholder="v1.0.0"
+              />
+            </div>
+            <div className="grid min-w-0 flex-1 gap-1 text-xs">
+              Target branch/commit
+              <Input
+                value={target}
+                onChange={(event) => setTarget(event.target.value)}
+                placeholder="Default branch"
+              />
+            </div>
+          </div>
+          <div className="grid gap-1 text-xs">
+            Release title
+            <Input value={name} onChange={(event) => setName(event.target.value)} />
+          </div>
+          <div className="grid gap-1 text-xs">
+            Release notes (markdown)
+            <Textarea
+              value={body}
+              onChange={(event) => setBody(event.target.value)}
+              rows={7}
+              disabled={!existing && generateNotes}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-3 text-xs">
+            <label className="flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={draft}
+                onChange={(event) => setDraft(event.target.checked)}
+              />
+              Draft
+            </label>
+            <label className="flex items-center gap-1">
+              <input
+                type="checkbox"
+                checked={prerelease}
+                onChange={(event) => setPrerelease(event.target.checked)}
+              />
+              Pre-release
+            </label>
+            {!existing ? (
+              <label className="flex items-center gap-1">
+                <input
+                  type="checkbox"
+                  checked={generateNotes}
+                  onChange={(event) => setGenerateNotes(event.target.checked)}
+                />
+                Generate notes automatically
+              </label>
+            ) : null}
+            <Button
+              size="sm"
+              variant="ghost"
+              className="ml-auto"
+              disabled={!tag.trim() || generate.isPending}
+              onClick={() =>
+                generate.mutate({ ...base, tag: tag.trim(), target: target.trim() || undefined })
+              }
+            >
+              <Sparkles className="size-3.5" /> Generate notes
+            </Button>
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            disabled={pending || !tag.trim()}
+            onClick={() =>
+              existing
+                ? update.mutate({
+                    ...base,
+                    releaseId: existing.id,
+                    tag: tag.trim(),
+                    target: target.trim() || undefined,
+                    name: name.trim(),
+                    body,
+                    draft,
+                    prerelease,
+                  })
+                : create.mutate({
+                    ...base,
+                    tag: tag.trim(),
+                    target: target.trim() || undefined,
+                    name: name.trim() || undefined,
+                    body,
+                    draft,
+                    prerelease,
+                    generateNotes,
+                  })
+            }
+          >
+            {pending
+              ? 'Saving…'
+              : existing
+                ? 'Save release'
+                : draft
+                  ? 'Save draft'
+                  : 'Publish release'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

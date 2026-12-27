@@ -153,6 +153,9 @@ export const INTERNAL_TABLES = new Set([
   'blender_scenes',
   'presentations',
   'cad_designs',
+  'music_tracks',
+  'music_playlists',
+  'music_acquisitions',
 ]);
 
 export function isInternalTable(table: string): boolean {

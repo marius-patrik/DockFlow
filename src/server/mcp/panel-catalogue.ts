@@ -20,5 +20,6 @@ export const PANEL_CATALOGUE = [
   { id: 'blender', title: '3D Model' },
   { id: 'kicad', title: 'PCB' },
   { id: 'cad', title: 'CAD' },
+  { id: 'music', title: 'Music' },
   { id: 'settings', title: 'Settings' },
 ] as const;

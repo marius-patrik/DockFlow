@@ -136,13 +136,13 @@
 
 - [x] Workflow runs list (status/conclusion/branch/event/actor) — slice 1
 - [x] Run detail: jobs + steps with status/duration — slice 1
-- [ ] Job logs view/download, log search, annotations
-- [ ] Re-run all/failed jobs, cancel run, delete run
-- [ ] Workflow list, enable/disable workflow
-- [ ] Manual dispatch (workflow_dispatch inputs)
-- [ ] Artifacts list/download/delete
-- [ ] Caches list/delete, usage
-- [ ] Runners (self-hosted) list/status
+- [x] Job logs view/download, log search, annotations — slice 3
+- [x] Re-run all/failed jobs, cancel run, delete run — slice 3
+- [x] Workflow list, enable/disable workflow — slice 3
+- [x] Manual dispatch (workflow_dispatch inputs) — slice 3
+- [x] Artifacts list/download/delete — slice 3
+- [x] Caches list/delete, usage — slice 3
+- [x] Runners (self-hosted) list/status — slice 3
 - [ ] Secrets & variables (repo/env/org): list/create/update/delete
 - [ ] Environments + protection rules, deployment approvals
 - [ ] Workflow file view/edit, starter workflows
@@ -151,8 +151,8 @@
 ## 8. Releases / packages
 
 - [x] Release list (tag, name, draft/prerelease, assets) — slice 1
-- [ ] Release detail rendered notes, asset download
-- [ ] Create/edit/delete release, generate notes, draft publish
+- [x] Release detail rendered notes, asset download — slice 3
+- [x] Create/edit/delete release, generate notes, draft publish — slice 3
 - [ ] Compare tags from release
 - [ ] Packages list (container/npm/etc.), versions, delete
 

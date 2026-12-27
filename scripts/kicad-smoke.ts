@@ -4,7 +4,12 @@
  * library search/parse, and MCP tool projection of the kicad router.
  */
 import {
-  compileNets, emptySchematic, newUuid, parseSchematic, runErc, serializeSchematic,
+  compileNets,
+  emptySchematic,
+  newUuid,
+  parseSchematic,
+  runErc,
+  serializeSchematic,
 } from '../src/lib/kicad/schematic';
 import { parseSexpr, serializeSexpr } from '../src/lib/kicad/sexpr';
 import { parseSymbolLibrary, searchSymbols } from '../src/lib/kicad/symbol-library';
@@ -27,13 +32,23 @@ const parsed = parseSchematic(sample);
 check('unknown node preserved', parsed.preserved.length === 1);
 check('wire parsed', parsed.wires.length === 1 && parsed.wires[0]?.points.length === 2);
 const reserialised = serializeSchematic(parsed);
-check('unknown node re-emitted', reserialised.includes('future_field') && reserialised.includes('keep'));
+check(
+  'unknown node re-emitted',
+  reserialised.includes('future_field') && reserialised.includes('keep'),
+);
 check('sexpr round-trip stable', serializeSexpr(parseSexpr(reserialised)).length > 0);
 
 // Build a divider: VCC - R1 - node MID - R2 - GND, label on MID.
 const schematic = emptySchematic();
 const place = (libId: string, reference: string, value: string, x: number, y: number) => ({
-  uuid: newUuid(), libId, reference, value, footprint: '', x, y, angle: 0,
+  uuid: newUuid(),
+  libId,
+  reference,
+  value,
+  footprint: '',
+  x,
+  y,
+  angle: 0,
 });
 schematic.symbols.push(
   place('power:VCC', '#PWR1', 'VCC', 50, 30),
@@ -43,9 +58,18 @@ schematic.symbols.push(
 );
 const wire = (points: Array<[number, number]>) => ({ uuid: newUuid(), points });
 schematic.wires.push(
-  wire([[50, 30], [50, 36.19]]),          // VCC to R1 pin 1 (y-3.81)
-  wire([[50, 43.81], [50, 51.19]]),       // R1 pin 2 to R2 pin 1
-  wire([[50, 58.81], [50, 70]]),          // R2 pin 2 to GND
+  wire([
+    [50, 30],
+    [50, 36.19],
+  ]), // VCC to R1 pin 1 (y-3.81)
+  wire([
+    [50, 43.81],
+    [50, 51.19],
+  ]), // R1 pin 2 to R2 pin 1
+  wire([
+    [50, 58.81],
+    [50, 70],
+  ]), // R2 pin 2 to GND
 );
 schematic.labels.push({ uuid: newUuid(), text: 'MID', x: 50, y: 47.5, kind: 'label' });
 
@@ -64,22 +88,155 @@ check('round-trip symbols', roundTripped.symbols.length === 4);
 check('round-trip wires', roundTripped.wires.length === 3);
 check('round-trip labels', roundTripped.labels[0]?.text === 'MID');
 check('round-trip embedded symbols', roundTripped.embeddedSymbols.length >= 3);
-check('round-trip nets stable', compileNets(roundTripped).map((n) => n.name).join() === names.join());
+check(
+  'round-trip nets stable',
+  compileNets(roundTripped)
+    .map((n) => n.name)
+    .join() === names.join(),
+);
 
 // ERC catches duplicate references and floating pins.
 const broken = emptySchematic();
 broken.symbols.push(place('Device:R', 'R1', '1k', 20, 20), place('Device:C', 'R1', '1u', 40, 20));
 const markers = runErc(broken);
-check('ERC duplicate reference', markers.some((m) => m.rule === 'duplicate_reference'));
-check('ERC unconnected pin', markers.some((m) => m.rule === 'unconnected_pin'));
+check(
+  'ERC duplicate reference',
+  markers.some((m) => m.rule === 'duplicate_reference'),
+);
+check(
+  'ERC unconnected pin',
+  markers.some((m) => m.rule === 'unconnected_pin'),
+);
 
 // Symbol library search + .kicad_sym parse.
 check('library search resistor', searchSymbols('resistor')[0]?.libId === 'Device:R');
-const library = parseSymbolLibrary(parseSexpr(`(kicad_symbol_lib (version 20231120)
+const library = parseSymbolLibrary(
+  parseSexpr(`(kicad_symbol_lib (version 20231120)
   (symbol "Device:Test" (property "Reference" "U" (at 0 0 0))
     (symbol "Test_1_1" (rectangle (start -2.54 2.54) (end 2.54 -2.54))
-      (pin input line (at -5.08 0 0) (length 2.54) (name "IN") (number "1")))))`));
+      (pin input line (at -5.08 0 0) (length 2.54) (name "IN") (number "1")))))`),
+);
 check('kicad_sym parse', library[0]?.libId === 'Device:Test' && library[0]?.pins[0]?.name === 'IN');
+
+// Board slice 2: forward annotation, ratsnest, routing, DRC, .kicad_pcb round-trip.
+const {
+  boardFromSchematic,
+  netName,
+  padPosition,
+  parseBoard,
+  ratsnest,
+  routePoints,
+  runDrc,
+  serializeBoard,
+  updateBoardFromSchematic,
+} = await import('../src/lib/kicad/board');
+schematic.symbols.forEach((symbol) => {
+  if (symbol.reference === 'R1' || symbol.reference === 'R2') {
+    symbol.footprint = 'Resistor_SMD:R_0603_1608Metric';
+  }
+});
+const board = boardFromSchematic(schematic);
+check('forward annotation places R1+R2', board.footprints.length === 2);
+check(
+  'pad nets assigned',
+  board.footprints.every((fp) => fp.pads.every((pad) => pad.netId !== 0)),
+);
+const nestBefore = ratsnest(board);
+check(
+  'ratsnest: MID unrouted (VCC/GND single-pad)',
+  nestBefore.length === 1 && nestBefore[0]?.net === 'MID',
+);
+// Route MID pad-to-pad with a 45° corner; ratsnest drops to 2.
+const midLine = nestBefore.find((line) => line.net === 'MID') as NonNullable<
+  (typeof nestBefore)[number]
+>;
+const points = routePoints(midLine.from, midLine.to);
+check('45 route corner', routePoints([0, 0], [10, 4]).length === 3 && points.length >= 2);
+points.slice(1).forEach((end, i) => {
+  board.tracks.push({
+    uuid: newUuid(),
+    start: points[i] as [number, number],
+    end,
+    width: 0.25,
+    layer: 'F.Cu',
+    netId: midLine.netId,
+  });
+});
+check('ratsnest after routing MID', ratsnest(board).length === 0);
+// Short: track of another net across R1 pad.
+const r1 = board.footprints.find((fp) => fp.reference === 'R1') as NonNullable<
+  (typeof board.footprints)[number]
+>;
+const [padX, padY] = padPosition(r1, r1.pads[0] as NonNullable<(typeof r1.pads)[number]>);
+board.tracks.push({
+  uuid: newUuid(),
+  start: [padX - 2, padY],
+  end: [padX + 2, padY],
+  width: 0.25,
+  layer: 'F.Cu',
+  netId: board.nets.find((n) => n.name === 'GND')?.id ?? 0,
+});
+check(
+  'DRC detects short',
+  runDrc(board).some((m) => m.rule === 'shorting'),
+);
+board.tracks.pop();
+// Zone + via + outline, then round-trip.
+board.zones.push({
+  uuid: newUuid(),
+  netId: board.nets.find((n) => n.name === 'GND')?.id ?? 0,
+  layer: 'B.Cu',
+  priority: 0,
+  clearance: 0.5,
+  polygon: [
+    [10, 10],
+    [60, 10],
+    [60, 60],
+    [10, 60],
+  ],
+});
+board.vias.push({
+  uuid: newUuid(),
+  x: 30,
+  y: 30,
+  size: 0.6,
+  drill: 0.3,
+  layers: ['F.Cu', 'B.Cu'],
+  netId: midLine.netId,
+});
+board.graphics.push({
+  uuid: newUuid(),
+  kind: 'rect',
+  layer: 'Edge.Cuts',
+  start: [5, 5],
+  end: [70, 70],
+  width: 0.1,
+});
+const boardText = serializeBoard(board);
+const boardRoundTrip = parseBoard(boardText);
+check(
+  'board round-trip footprints/tracks/vias/zones',
+  boardRoundTrip.footprints.length === 2 &&
+    boardRoundTrip.tracks.length === board.tracks.length &&
+    boardRoundTrip.vias.length === 1 &&
+    boardRoundTrip.zones.length === 1,
+);
+check(
+  'board round-trip nets',
+  netName(boardRoundTrip, boardRoundTrip.footprints[0]?.pads[0]?.netId ?? 0) === 'VCC',
+);
+check(
+  'board round-trip outline',
+  boardRoundTrip.graphics.some((g) => g.layer === 'Edge.Cuts'),
+);
+// Re-annotation preserves placement, reports removals.
+const movedX = (board.footprints[0] as NonNullable<(typeof board.footprints)[number]>).x + 5;
+(board.footprints[0] as NonNullable<(typeof board.footprints)[number]>).x = movedX;
+const reannotated = updateBoardFromSchematic(board, schematic);
+check(
+  're-annotation preserves placement',
+  reannotated.board.footprints[0]?.x === movedX && reannotated.added.length === 0,
+);
 
 // MCP projection: kicad procedures become dockflow_kicad_* tools.
 const { appRouter } = await import('../src/server/trpc');

@@ -1,0 +1,712 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import {
+  Ban,
+  CheckCircle2,
+  ChevronDown,
+  Download,
+  LoaderCircle,
+  Play,
+  PlayCircle,
+  RotateCcw,
+  Search,
+  Trash2,
+  XCircle,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { PanelError } from '@/components/PanelStates';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Skeleton } from '@/components/ui/skeleton';
+import { toast } from '@/components/ui/toast';
+import { useTRPC } from '@/lib/trpc';
+import {
+  formatBytes,
+  githubErrorToast,
+  relativeTime,
+  saveBase64Download,
+  selectClassName,
+  splitRepo,
+  UserChip,
+  useInvalidateGitHub,
+} from './shared';
+
+export function RunIcon({
+  status,
+  conclusion,
+}: {
+  status: string | null;
+  conclusion: string | null;
+}) {
+  if (status !== 'completed')
+    return <LoaderCircle className="size-4 animate-spin text-amber-500" />;
+  if (conclusion === 'success') return <CheckCircle2 className="size-4 text-green-500" />;
+  if (conclusion === 'failure' || conclusion === 'timed_out')
+    return <XCircle className="size-4 text-red-500" />;
+  return <PlayCircle className="size-4 text-muted-foreground" />;
+}
+
+function Loading() {
+  return (
+    <div className="grid gap-2 p-3">
+      <Skeleton className="h-5 w-1/2" />
+      <Skeleton className="h-16 w-full" />
+    </div>
+  );
+}
+
+/** Actions tab: workflows (dispatch/enable), runs (re-run/cancel/delete,
+ * job logs + annotations, artifacts), caches and self-hosted runners. */
+export function ActionsTab({
+  fullName,
+  defaultBranch,
+}: {
+  fullName: string;
+  defaultBranch: string;
+}) {
+  const trpc = useTRPC();
+  const invalidate = useInvalidateGitHub();
+  const { owner, repo } = splitRepo(fullName);
+  const base = { owner, repo };
+  const [runId, setRunId] = useState<number | null>(null);
+  const [dispatchPath, setDispatchPath] = useState<string | null>(null);
+  const [showCaches, setShowCaches] = useState(false);
+  const [showRunners, setShowRunners] = useState(false);
+
+  const workflows = useQuery(trpc.integrations.githubWorkflows.queryOptions(base));
+  const runs = useQuery(trpc.integrations.githubActionRuns.queryOptions(base));
+  const run = useQuery({
+    ...trpc.integrations.githubActionRun.queryOptions({ ...base, runId: runId ?? 0 }),
+    enabled: runId !== null,
+  });
+  const artifacts = useQuery({
+    ...trpc.integrations.githubRunArtifacts.queryOptions({ ...base, runId: runId ?? 0 }),
+    enabled: runId !== null,
+  });
+  const caches = useQuery({
+    ...trpc.integrations.githubActionsCaches.queryOptions(base),
+    enabled: showCaches,
+  });
+  const runners = useQuery({
+    ...trpc.integrations.githubRunners.queryOptions(base),
+    enabled: showRunners,
+  });
+
+  const done = (title: string) => ({
+    onSuccess: () => {
+      toast.add({ title });
+      invalidate();
+    },
+    onError: githubErrorToast(`${title.replace(/d$/, '')} failed`),
+  });
+  const setWorkflowState = useMutation(
+    trpc.integrations.githubSetWorkflowState.mutationOptions(done('Workflow updated')),
+  );
+  const rerun = useMutation(
+    trpc.integrations.githubRerunWorkflowRun.mutationOptions(done('Re-run requested')),
+  );
+  const cancel = useMutation(
+    trpc.integrations.githubCancelWorkflowRun.mutationOptions(done('Cancel requested')),
+  );
+  const deleteRun = useMutation(
+    trpc.integrations.githubDeleteWorkflowRun.mutationOptions(done('Run deleted')),
+  );
+  const downloadArtifact = useMutation(
+    trpc.integrations.githubDownloadArtifact.mutationOptions({
+      onSuccess: (data) => saveBase64Download(data.filename, data.dataBase64),
+      onError: githubErrorToast('Could not download artifact'),
+    }),
+  );
+  const deleteArtifact = useMutation(
+    trpc.integrations.githubDeleteArtifact.mutationOptions(done('Artifact deleted')),
+  );
+  const deleteCache = useMutation(
+    trpc.integrations.githubDeleteActionsCache.mutationOptions(done('Cache deleted')),
+  );
+
+  return (
+    <ScrollArea className="h-full min-w-0">
+      <div className="grid gap-3 p-2">
+        <section className="grid gap-0.5">
+          <h3 className="px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            Workflows
+          </h3>
+          {workflows.isPending ? (
+            <Loading />
+          ) : workflows.isError ? (
+            <PanelError title="Could not load workflows" error={workflows.error} />
+          ) : workflows.data.items.length === 0 ? (
+            <p className="px-2 py-1 text-sm text-muted-foreground">No workflows.</p>
+          ) : (
+            workflows.data.items.map((workflow) => (
+              <div
+                key={workflow.id}
+                className="flex min-w-0 flex-wrap items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-medium">{workflow.name}</span>
+                  <span className="block truncate text-xs text-muted-foreground">
+                    {workflow.path} · updated {relativeTime(workflow.updatedAt)}
+                  </span>
+                </span>
+                <Badge variant={workflow.state === 'active' ? 'outline' : 'secondary'}>
+                  {workflow.state}
+                </Badge>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={workflow.state !== 'active'}
+                  onClick={() => setDispatchPath(workflow.path)}
+                >
+                  <Play className="size-3.5" /> Run workflow
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={setWorkflowState.isPending}
+                  onClick={() =>
+                    setWorkflowState.mutate({
+                      ...base,
+                      workflowId: workflow.id,
+                      enabled: workflow.state !== 'active',
+                    })
+                  }
+                >
+                  {workflow.state === 'active' ? 'Disable' : 'Enable'}
+                </Button>
+              </div>
+            ))
+          )}
+        </section>
+
+        <section className="grid gap-0.5">
+          <h3 className="px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+            Workflow runs
+          </h3>
+          {runs.isPending ? (
+            <Loading />
+          ) : runs.isError ? (
+            <PanelError title="Could not load workflow runs" error={runs.error} />
+          ) : runs.data.items.length === 0 ? (
+            <p className="px-2 py-1 text-sm text-muted-foreground">No workflow runs.</p>
+          ) : (
+            runs.data.items.map((item) => (
+              <div key={item.id} className="min-w-0">
+                <div className="flex min-w-0 flex-wrap items-start gap-2 rounded-md px-2 py-2 hover:bg-accent">
+                  <button
+                    type="button"
+                    className="flex min-w-0 flex-1 items-start gap-2 text-left"
+                    onClick={() => setRunId(runId === item.id ? null : item.id)}
+                  >
+                    <span className="mt-0.5 shrink-0">
+                      <RunIcon status={item.status} conclusion={item.conclusion} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium">
+                        {item.name} #{item.runNumber}
+                      </span>
+                      <span className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                        {item.displayTitle} · {item.branch} · {item.event} ·{' '}
+                        <UserChip user={item.actor} /> · {relativeTime(item.createdAt)}
+                      </span>
+                    </span>
+                    <Badge variant="outline">{item.conclusion ?? item.status}</Badge>
+                    <ChevronDown
+                      className={`size-4 shrink-0 text-muted-foreground transition-transform ${runId === item.id ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  <span className="flex shrink-0 items-center gap-1">
+                    {item.status !== 'completed' ? (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={cancel.isPending}
+                        onClick={() => cancel.mutate({ ...base, runId: item.id })}
+                      >
+                        <Ban className="size-3.5" /> Cancel
+                      </Button>
+                    ) : (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={rerun.isPending}
+                          onClick={() =>
+                            rerun.mutate({ ...base, runId: item.id, failedOnly: false })
+                          }
+                        >
+                          <RotateCcw className="size-3.5" /> Re-run
+                        </Button>
+                        {item.conclusion === 'failure' ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            disabled={rerun.isPending}
+                            onClick={() =>
+                              rerun.mutate({ ...base, runId: item.id, failedOnly: true })
+                            }
+                          >
+                            Re-run failed
+                          </Button>
+                        ) : null}
+                      </>
+                    )}
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      aria-label={`Delete run ${item.runNumber}`}
+                      disabled={deleteRun.isPending}
+                      onClick={() => {
+                        if (runId === item.id) setRunId(null);
+                        deleteRun.mutate({ ...base, runId: item.id });
+                      }}
+                    >
+                      <Trash2 className="size-3.5" />
+                    </Button>
+                  </span>
+                </div>
+                {runId === item.id ? (
+                  <div className="ml-8 grid gap-2 border-l border-border py-1 pl-3">
+                    {run.isPending ? (
+                      <Skeleton className="h-10 w-full" />
+                    ) : run.isError ? (
+                      <PanelError title="Could not load run" error={run.error} />
+                    ) : (
+                      run.data.jobs.map((job) => (
+                        <JobDetail key={job.id} fullName={fullName} job={job} />
+                      ))
+                    )}
+                    <div className="grid gap-1 py-1">
+                      <h4 className="text-xs font-semibold text-muted-foreground">Artifacts</h4>
+                      {artifacts.isPending ? (
+                        <Skeleton className="h-6 w-1/2" />
+                      ) : artifacts.isError ? (
+                        <PanelError title="Could not load artifacts" error={artifacts.error} />
+                      ) : artifacts.data.items.length === 0 ? (
+                        <p className="text-xs text-muted-foreground">No artifacts.</p>
+                      ) : (
+                        artifacts.data.items.map((artifact) => (
+                          <div
+                            key={artifact.id}
+                            className="flex min-w-0 flex-wrap items-center gap-2 text-sm"
+                          >
+                            <span className="min-w-0 flex-1 truncate">
+                              {artifact.name}
+                              <span className="ml-2 text-xs text-muted-foreground">
+                                {formatBytes(artifact.size)}
+                                {artifact.expired ? ' · expired' : ''}
+                              </span>
+                            </span>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              disabled={artifact.expired || downloadArtifact.isPending}
+                              onClick={() =>
+                                downloadArtifact.mutate({
+                                  ...base,
+                                  artifactId: artifact.id,
+                                  name: artifact.name,
+                                })
+                              }
+                            >
+                              <Download className="size-3.5" /> Download
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              aria-label={`Delete artifact ${artifact.name}`}
+                              disabled={deleteArtifact.isPending}
+                              onClick={() =>
+                                deleteArtifact.mutate({ ...base, artifactId: artifact.id })
+                              }
+                            >
+                              <Trash2 className="size-3.5" />
+                            </Button>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ))
+          )}
+        </section>
+
+        <section className="grid gap-0.5">
+          <button
+            type="button"
+            className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+            onClick={() => setShowCaches(!showCaches)}
+          >
+            Caches
+            <ChevronDown
+              className={`size-3.5 transition-transform ${showCaches ? 'rotate-180' : ''}`}
+            />
+          </button>
+          {showCaches ? (
+            caches.isPending ? (
+              <Loading />
+            ) : caches.isError ? (
+              <PanelError title="Could not load caches" error={caches.error} />
+            ) : (
+              <>
+                <p className="px-2 text-xs text-muted-foreground">
+                  {caches.data.usageCount ?? caches.data.total} active caches
+                  {caches.data.usageBytes !== null
+                    ? ` · ${formatBytes(caches.data.usageBytes)} used`
+                    : ''}
+                </p>
+                {caches.data.items.length === 0 ? (
+                  <p className="px-2 py-1 text-sm text-muted-foreground">No caches.</p>
+                ) : (
+                  caches.data.items.map((cache) => (
+                    <div
+                      key={cache.id}
+                      className="flex min-w-0 flex-wrap items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-mono text-xs">{cache.key}</span>
+                        <span className="block text-xs text-muted-foreground">
+                          {cache.ref} · {formatBytes(cache.size)} · accessed{' '}
+                          {relativeTime(cache.lastAccessedAt)}
+                        </span>
+                      </span>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={`Delete cache ${cache.key}`}
+                        disabled={deleteCache.isPending}
+                        onClick={() => deleteCache.mutate({ ...base, cacheId: cache.id })}
+                      >
+                        <Trash2 className="size-3.5" />
+                      </Button>
+                    </div>
+                  ))
+                )}
+              </>
+            )
+          ) : null}
+        </section>
+
+        <section className="grid gap-0.5">
+          <button
+            type="button"
+            className="flex items-center gap-1 px-2 text-left text-xs font-semibold tracking-wide text-muted-foreground uppercase"
+            onClick={() => setShowRunners(!showRunners)}
+          >
+            Self-hosted runners
+            <ChevronDown
+              className={`size-3.5 transition-transform ${showRunners ? 'rotate-180' : ''}`}
+            />
+          </button>
+          {showRunners ? (
+            runners.isPending ? (
+              <Loading />
+            ) : runners.isError ? (
+              <PanelError title="Could not load runners" error={runners.error} />
+            ) : runners.data.items.length === 0 ? (
+              <p className="px-2 py-1 text-sm text-muted-foreground">No self-hosted runners.</p>
+            ) : (
+              runners.data.items.map((runner) => (
+                <div
+                  key={runner.id}
+                  className="flex min-w-0 flex-wrap items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent"
+                >
+                  <span className="min-w-0 flex-1 truncate font-medium">{runner.name}</span>
+                  <span className="text-xs text-muted-foreground">{runner.os}</span>
+                  {runner.labels.map((label) => (
+                    <Badge key={label} variant="secondary" className="px-1.5 text-[10px]">
+                      {label}
+                    </Badge>
+                  ))}
+                  <Badge variant={runner.status === 'online' ? 'outline' : 'secondary'}>
+                    {runner.busy ? 'busy' : runner.status}
+                  </Badge>
+                </div>
+              ))
+            )
+          ) : null}
+        </section>
+      </div>
+
+      <DispatchDialog
+        fullName={fullName}
+        defaultBranch={defaultBranch}
+        path={dispatchPath}
+        onClose={() => setDispatchPath(null)}
+      />
+    </ScrollArea>
+  );
+}
+
+interface JobShape {
+  id: number;
+  name: string;
+  status: string;
+  conclusion: string | null;
+  steps: Array<{ name: string; status: string; conclusion: string | null; number: number }>;
+}
+
+function JobDetail({ fullName, job }: { fullName: string; job: JobShape }) {
+  const trpc = useTRPC();
+  const base = splitRepo(fullName);
+  const [showLogs, setShowLogs] = useState(false);
+  const [logSearch, setLogSearch] = useState('');
+  const logs = useQuery({
+    ...trpc.integrations.githubJobLogs.queryOptions({ ...base, jobId: job.id }),
+    enabled: showLogs,
+  });
+  const annotations = useQuery({
+    ...trpc.integrations.githubJobAnnotations.queryOptions({ ...base, jobId: job.id }),
+    enabled: showLogs,
+  });
+  const visibleLog = useMemo(() => {
+    const text = logs.data?.text ?? '';
+    if (!logSearch.trim()) return text;
+    const needle = logSearch.toLowerCase();
+    return text
+      .split('\n')
+      .filter((line) => line.toLowerCase().includes(needle))
+      .join('\n');
+  }, [logs.data?.text, logSearch]);
+
+  return (
+    <div className="grid gap-0.5 py-1">
+      <span className="flex flex-wrap items-center gap-2 text-sm font-medium">
+        <RunIcon status={job.status} conclusion={job.conclusion} />
+        {job.name}
+        <span className="text-xs text-muted-foreground">{job.conclusion ?? job.status}</span>
+        <Button size="sm" variant="ghost" onClick={() => setShowLogs(!showLogs)}>
+          {showLogs ? 'Hide logs' : 'Logs'}
+        </Button>
+      </span>
+      {job.steps.map((step) => (
+        <span
+          key={step.number}
+          className="ml-6 flex items-center gap-2 text-xs text-muted-foreground"
+        >
+          <RunIcon status={step.status} conclusion={step.conclusion} />
+          {step.name}
+        </span>
+      ))}
+      {showLogs ? (
+        <div className="ml-6 grid gap-2 py-1">
+          {annotations.data && annotations.data.length > 0 ? (
+            <div className="grid gap-1">
+              {annotations.data.map((annotation) => (
+                <div
+                  key={`${annotation.path}-${annotation.startLine}-${annotation.level}-${annotation.message}`}
+                  className="rounded-md border border-border px-2 py-1 text-xs"
+                >
+                  <Badge
+                    variant={annotation.level === 'failure' ? 'destructive' : 'secondary'}
+                    className="mr-2 px-1.5 text-[10px]"
+                  >
+                    {annotation.level}
+                  </Badge>
+                  <span className="font-mono">
+                    {annotation.path}:{annotation.startLine}
+                  </span>{' '}
+                  {annotation.title ? (
+                    <span className="font-medium">{annotation.title} — </span>
+                  ) : null}
+                  {annotation.message}
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="relative min-w-0 flex-1">
+              <Search className="absolute top-1/2 left-2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={logSearch}
+                onChange={(event) => setLogSearch(event.target.value)}
+                placeholder="Search logs…"
+                aria-label="Search logs"
+                className="h-7 pl-7 text-xs"
+              />
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={!logs.data}
+              onClick={() =>
+                logs.data &&
+                saveBase64Download(
+                  `${job.name.replace(/[^A-Za-z0-9_-]+/g, '-')}.log`,
+                  btoa(unescape(encodeURIComponent(logs.data.text))),
+                )
+              }
+            >
+              <Download className="size-3.5" /> Download log
+            </Button>
+          </div>
+          {logs.isPending ? (
+            <Skeleton className="h-24 w-full" />
+          ) : logs.isError ? (
+            <PanelError title="Could not load logs" error={logs.error} />
+          ) : (
+            <>
+              {logs.data.truncated ? (
+                <p className="text-xs text-muted-foreground">
+                  Log truncated in view ({logs.data.totalChars.toLocaleString()} characters total).
+                </p>
+              ) : null}
+              <pre className="max-h-96 min-w-0 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-[11px] break-all whitespace-pre-wrap">
+                {visibleLog || 'No matching log lines.'}
+              </pre>
+            </>
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function DispatchDialog({
+  fullName,
+  defaultBranch,
+  path,
+  onClose,
+}: {
+  fullName: string;
+  defaultBranch: string;
+  path: string | null;
+  onClose: () => void;
+}) {
+  const trpc = useTRPC();
+  const invalidate = useInvalidateGitHub();
+  const base = splitRepo(fullName);
+  const [ref, setRef] = useState(defaultBranch);
+  const [values, setValues] = useState<Record<string, string>>({});
+  const definition = useQuery({
+    ...trpc.integrations.githubWorkflowDispatchInputs.queryOptions({
+      ...base,
+      path: path ?? '',
+    }),
+    enabled: path !== null,
+  });
+  const dispatch = useMutation(
+    trpc.integrations.githubDispatchWorkflow.mutationOptions({
+      onSuccess: () => {
+        toast.add({ title: 'Workflow run requested' });
+        invalidate();
+        onClose();
+      },
+      onError: githubErrorToast('Could not run workflow'),
+    }),
+  );
+  const inputs = definition.data?.inputs ?? [];
+  const missingRequired = inputs.some(
+    (input) => input.required && !(values[input.name] ?? input.defaultValue).trim(),
+  );
+
+  return (
+    <Dialog open={path !== null} onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Run workflow</DialogTitle>
+        </DialogHeader>
+        <div className="grid gap-2">
+          <p className="truncate text-xs text-muted-foreground">{path}</p>
+          {definition.isPending ? (
+            <Skeleton className="h-16 w-full" />
+          ) : definition.isError ? (
+            <PanelError title="Could not load workflow inputs" error={definition.error} />
+          ) : !definition.data.dispatchable ? (
+            <p className="text-sm text-muted-foreground">
+              This workflow has no workflow_dispatch trigger, so it cannot be run manually.
+            </p>
+          ) : (
+            <>
+              <div className="grid gap-1 text-xs">
+                Branch or tag
+                <Input value={ref} onChange={(event) => setRef(event.target.value)} />
+              </div>
+              {inputs.map((input) => (
+                <div key={input.name} className="grid gap-1 text-xs">
+                  {input.name}
+                  {input.required ? ' *' : ''}
+                  {input.description ? (
+                    <span className="text-muted-foreground">{input.description}</span>
+                  ) : null}
+                  {input.type === 'choice' && input.options.length > 0 ? (
+                    <select
+                      aria-label={input.name}
+                      className={selectClassName}
+                      value={values[input.name] ?? input.defaultValue}
+                      onChange={(event) =>
+                        setValues({ ...values, [input.name]: event.target.value })
+                      }
+                    >
+                      {input.options.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  ) : input.type === 'boolean' ? (
+                    <select
+                      aria-label={input.name}
+                      className={selectClassName}
+                      value={values[input.name] ?? input.defaultValue ?? 'false'}
+                      onChange={(event) =>
+                        setValues({ ...values, [input.name]: event.target.value })
+                      }
+                    >
+                      <option value="false">false</option>
+                      <option value="true">true</option>
+                    </select>
+                  ) : (
+                    <Input
+                      value={values[input.name] ?? input.defaultValue}
+                      onChange={(event) =>
+                        setValues({ ...values, [input.name]: event.target.value })
+                      }
+                    />
+                  )}
+                </div>
+              ))}
+            </>
+          )}
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            disabled={
+              dispatch.isPending ||
+              !definition.data?.dispatchable ||
+              !ref.trim() ||
+              missingRequired ||
+              !path
+            }
+            onClick={() =>
+              path &&
+              dispatch.mutate({
+                ...base,
+                workflowId: path.split('/').pop() ?? path,
+                ref: ref.trim(),
+                inputs: Object.fromEntries(
+                  inputs.map((input) => [input.name, values[input.name] ?? input.defaultValue]),
+                ),
+              })
+            }
+          >
+            {dispatch.isPending ? 'Running…' : 'Run workflow'}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import {
-  CheckCircle2,
   CircleDot,
   File,
   Folder,
@@ -9,14 +8,9 @@ import {
   GitCommitHorizontal,
   GitFork,
   GitPullRequest,
-  LoaderCircle,
   Lock,
-  Package,
-  PlayCircle,
   Plus,
   Star,
-  Tag,
-  XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
 import { PanelError } from '@/components/PanelStates';
@@ -38,7 +32,10 @@ import { toast } from '@/components/ui/toast';
 import { ctxAttrs } from '@/lib/context-target';
 import type { GitHubRepoTab, GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { ActionsTab } from './actions';
+import { BranchFromIssueHost } from './branch-from-issue';
 import { DiscussionsTab } from './discussions';
+import { ReleasesTab } from './releases';
 import { SecurityTab } from './security';
 import {
   LabelChips,
@@ -73,15 +70,6 @@ function Loading() {
   );
 }
 
-function RunIcon({ status, conclusion }: { status: string | null; conclusion: string | null }) {
-  if (status !== 'completed')
-    return <LoaderCircle className="size-4 animate-spin text-amber-500" />;
-  if (conclusion === 'success') return <CheckCircle2 className="size-4 text-green-500" />;
-  if (conclusion === 'failure' || conclusion === 'timed_out')
-    return <XCircle className="size-4 text-red-500" />;
-  return <PlayCircle className="size-4 text-muted-foreground" />;
-}
-
 /** Repository detail with in-app tabs for every slice-1 surface. */
 export function RepoDetail({
   fullName,
@@ -101,7 +89,6 @@ export function RepoDetail({
   const [issueState, setIssueState] = useState<'open' | 'closed' | 'all'>('open');
   const [pullState, setPullState] = useState<'open' | 'closed' | 'all'>('open');
   const [createKind, setCreateKind] = useState<'issue' | 'pull' | null>(null);
-  const [runId, setRunId] = useState<number | null>(null);
 
   const detail = useQuery(trpc.integrations.githubRepo.queryOptions(base));
   const contents = useQuery({
@@ -123,18 +110,6 @@ export function RepoDetail({
   const pulls = useQuery({
     ...trpc.integrations.githubPullRequests.queryOptions({ ...base, state: pullState }),
     enabled: tab === 'pulls',
-  });
-  const runs = useQuery({
-    ...trpc.integrations.githubActionRuns.queryOptions(base),
-    enabled: tab === 'actions',
-  });
-  const run = useQuery({
-    ...trpc.integrations.githubActionRun.queryOptions({ ...base, runId: runId ?? 0 }),
-    enabled: tab === 'actions' && runId !== null,
-  });
-  const releases = useQuery({
-    ...trpc.integrations.githubReleases.queryOptions(base),
-    enabled: tab === 'releases',
   });
 
   const invalidateRepo = () => void queryClient.invalidateQueries(trpc.integrations.pathFilter());
@@ -491,112 +466,12 @@ export function RepoDetail({
           <DiscussionsTab fullName={fullName} navigate={navigate} />
         </TabsContent>
 
-        <TabsContent value="actions" className="min-h-0 flex-1">
-          <ScrollArea className="h-full min-w-0">
-            <div className="grid gap-0.5 p-2">
-              {runs.isPending ? (
-                <Loading />
-              ) : runs.isError ? (
-                <PanelError title="Could not load workflow runs" error={runs.error} />
-              ) : runs.data.items.length === 0 ? (
-                <p className="px-2 py-2 text-sm text-muted-foreground">No workflow runs.</p>
-              ) : (
-                runs.data.items.map((item) => (
-                  <div key={item.id} className="min-w-0">
-                    <button
-                      type="button"
-                      className="flex w-full min-w-0 items-start gap-2 rounded-md px-2 py-2 text-left hover:bg-accent"
-                      onClick={() => setRunId(runId === item.id ? null : item.id)}
-                    >
-                      <span className="mt-0.5 shrink-0">
-                        <RunIcon status={item.status} conclusion={item.conclusion} />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm font-medium">
-                          {item.name} #{item.runNumber}
-                        </span>
-                        <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                          {item.displayTitle} · {item.branch} · {item.event} ·{' '}
-                          <UserChip user={item.actor} /> · {relativeTime(item.createdAt)}
-                        </span>
-                      </span>
-                      <Badge variant="outline">{item.conclusion ?? item.status}</Badge>
-                    </button>
-                    {runId === item.id ? (
-                      <div className="ml-8 grid gap-1 border-l border-border py-1 pl-3">
-                        {run.isPending ? (
-                          <Skeleton className="h-10 w-full" />
-                        ) : run.isError ? (
-                          <PanelError title="Could not load run" error={run.error} />
-                        ) : (
-                          run.data.jobs.map((job) => (
-                            <div key={job.id} className="grid gap-0.5 py-1">
-                              <span className="flex items-center gap-2 text-sm font-medium">
-                                <RunIcon status={job.status} conclusion={job.conclusion} />
-                                {job.name}
-                                <span className="text-xs text-muted-foreground">
-                                  {job.conclusion ?? job.status}
-                                </span>
-                              </span>
-                              {job.steps.map((step) => (
-                                <span
-                                  key={step.number}
-                                  className="ml-6 flex items-center gap-2 text-xs text-muted-foreground"
-                                >
-                                  <RunIcon status={step.status} conclusion={step.conclusion} />
-                                  {step.name}
-                                </span>
-                              ))}
-                            </div>
-                          ))
-                        )}
-                      </div>
-                    ) : null}
-                  </div>
-                ))
-              )}
-            </div>
-          </ScrollArea>
+        <TabsContent value="actions" className="flex min-h-0 flex-1 flex-col">
+          <ActionsTab fullName={fullName} defaultBranch={info.defaultBranch} />
         </TabsContent>
 
-        <TabsContent value="releases" className="min-h-0 flex-1">
-          <ScrollArea className="h-full min-w-0">
-            <div className="grid gap-2 p-3">
-              {releases.isPending ? (
-                <Loading />
-              ) : releases.isError ? (
-                <PanelError title="Could not load releases" error={releases.error} />
-              ) : releases.data.items.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No releases.</p>
-              ) : (
-                releases.data.items.map((release) => (
-                  <div key={release.id} className="grid gap-1 rounded-md border border-border p-3">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <Tag className="size-4 text-muted-foreground" />
-                      <span className="font-medium">{release.name || release.tag}</span>
-                      <Badge variant="outline">{release.tag}</Badge>
-                      {release.draft ? <Badge variant="secondary">draft</Badge> : null}
-                      {release.prerelease ? <Badge variant="secondary">pre-release</Badge> : null}
-                      <span className="text-xs text-muted-foreground">
-                        {relativeTime(release.publishedAt ?? release.createdAt)}
-                      </span>
-                    </span>
-                    <MarkdownBody text={release.body} empty="No release notes." />
-                    {release.assets.length ? (
-                      <span className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-                        {release.assets.map((asset) => (
-                          <span key={asset.id} className="inline-flex items-center gap-1">
-                            <Package className="size-3.5" /> {asset.name} ({asset.size} B,{' '}
-                            {asset.downloads} downloads)
-                          </span>
-                        ))}
-                      </span>
-                    ) : null}
-                  </div>
-                ))
-              )}
-            </div>
-          </ScrollArea>
+        <TabsContent value="releases" className="flex min-h-0 flex-1 flex-col">
+          <ReleasesTab fullName={fullName} />
         </TabsContent>
 
         <TabsContent value="security" className="flex min-h-0 flex-1 flex-col">
@@ -604,6 +479,7 @@ export function RepoDetail({
         </TabsContent>
       </Tabs>
 
+      <BranchFromIssueHost defaultBranch={info.defaultBranch} />
       <CreateDialog
         kind={createKind}
         fullName={fullName}

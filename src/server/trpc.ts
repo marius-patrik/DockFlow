@@ -19,6 +19,7 @@ import { documentRouter } from './document';
 import { filesRouter } from './files';
 import { gitRouter } from './git';
 import { githubProcedures } from './github';
+import { githubActionsProcedures } from './github-actions';
 import { githubAuthRouter } from './github-auth';
 import { illustratorRouter } from './illustrator';
 import { imageRouter } from './image';
@@ -33,6 +34,7 @@ import { profilesRouter } from './profiles';
 import { reposRouter } from './repos';
 import { settingsRouter } from './settings';
 import { setupRouter } from './setup';
+import { videoRouter } from './video';
 
 export type { Context } from './procedure';
 
@@ -72,6 +74,7 @@ export const appRouter = t.router({
   illustrator: illustratorRouter,
   image: imageRouter,
   pdf: pdfRouter,
+  video: videoRouter,
   layouts: t.router({
     get: protectedProcedure.query(async ({ ctx }) => {
       const db = requireDb();
@@ -123,6 +126,7 @@ export const appRouter = t.router({
       }));
     }),
     ...githubProcedures,
+    ...githubActionsProcedures,
     googleDriveFiles: protectedProcedure.query(async ({ ctx }) => {
       const accessToken = await providerAccessToken(ctx.headers, 'google');
       const data = await providerFetch<{
