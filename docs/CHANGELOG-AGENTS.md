@@ -4919,6 +4919,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   procedures (398 kicad tools), Board Setup section EN/CS/SK.
   Parity 400/131.
 
+- 2026-12-27: Repository parity slice 46 review comment actions
+  (`docs/plans/github-review-comment-actions.md`): inline PR review
+  comment edit/delete on own comments (viewer-gated, edited marker)
+  + 8-reaction bar add/remove (REST create/list/delete, never-reacted
+  removal is a no-op), EN/CS/SK. Parity stays 171/5 (remaining boxes
+  have no GitHub API).
+
 - 2026-12-27: Repository parity slice 45 discussion comment actions
   (`docs/plans/github-discussion-comments.md`): comment/reply
   reactions + upvote toggles (subject-generic slice-42 procedures,

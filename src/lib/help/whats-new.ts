@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Inline pull request review comments can now be reacted to, and your own review comments can be edited or deleted in place',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Discussion comments and replies can now be upvoted and reacted to, and your own comments can be edited or deleted in place',
     surface: 'Repository',
   },

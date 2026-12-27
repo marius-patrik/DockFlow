@@ -1276,5 +1276,28 @@ check(
   ),
 );
 
+check(
+  'slice 46 review comment actions wired',
+  await Promise.all(
+    [
+      '../src/server/github-review-threads.ts',
+      '../src/server/github.ts',
+      '../src/components/github/thread-detail.tsx',
+      '../src/lib/github-review-threads.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, github, ui, lib]) =>
+      server.includes('githubUpdateReviewComment') &&
+      server.includes('githubDeleteReviewComment') &&
+      server.includes('createForPullRequestReviewComment') &&
+      server.includes('deleteForPullRequestReviewComment') &&
+      github.includes('normalizeReviewCommentReactions') &&
+      github.includes('viewerLogin') &&
+      ui.includes('githubReviewCommentReaction') &&
+      ui.includes('isOwnReviewComment') &&
+      lib.includes('REVIEW_COMMENT_REACTIONS'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);
