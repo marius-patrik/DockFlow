@@ -715,3 +715,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   retired, `lsp.enabled`), agents via `lsp.*` tRPC auto-MCP.
   Verified `scripts/lsp-smoke.ts`. Monaco lowercases didOpen URIs:
   registry identity case-insensitive, canonical URI stored.
+- 2026-12-27 Zen mode + centred layout (VS Code parity §1): chord
+  keybindings (`mod+k z`) in `src/lib/keybindings.ts`, general
+  `general.zen*`/`general.centeredLayout*` settings (theme-managed),
+  shell chrome + edge areas hide/restore, Esc exit, Monaco line
+  numbers follow zen, empty-workspace watermark hints. Note: a chord
+  prefix delays its own command by up to 500ms (palette `mod+k`).
