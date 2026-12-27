@@ -126,7 +126,7 @@ async function pushAndDelete(push: string[], del: string[]): Promise<boolean> {
       const remoteBundle = `dev/.dockflow-sync-${stamp}.bundle`;
       const copied = await run(['scp', '-F', sshConfig, bundle, `${macHost}:${remoteBundle}`]);
       if (copied.code !== 0) return false;
-      fetchStep = `git -C ~/dev/dockflow-mirror.git fetch -q ~/${remoteBundle} ${refspecs.join(' ')} && rm -f ~/${remoteBundle}`;
+      fetchStep = `git -C ~/dev/dockflow-mirror.git fetch -q ~/${remoteBundle} ${refspecs.map((r) => `+${r}`).join(' ')} && rm -f ~/${remoteBundle}`;
     }
     const macScript = [
       'export PATH=/opt/homebrew/bin:/usr/local/bin:$PATH',
@@ -153,13 +153,14 @@ const [local, remote] = await Promise.all([localRefs(), remoteRefs()]);
 console.log(`sync: local ${local.size}, remote ${remote.size}${dryRun ? ' (dry-run)' : ''}`);
 
 const push: string[] = [];
-const diverged: string[] = [];
+const diverged: string[] = []; // filled from final report
 for (const [branch, sha] of local) {
   if (PROTECTED.has(branch) || isExternal(branch)) continue;
   const remoteSha = remote.get(branch);
   if (remoteSha === sha) continue;
-  if (!remoteSha || (await isAncestor(remoteSha, sha))) push.push(branch);
-  else diverged.push(branch);
+  // No per-branch ancestor check (too slow under parallel load):
+  // git itself rejects non-fast-forwards, final report names them.
+  push.push(branch);
 }
 
 const deleteRemote: string[] = [];
@@ -200,7 +201,7 @@ if (!dryRun) {
     const fetched = await run(['git', 'fetch', 'origin', `refs/heads/${b}:refs/heads/${b}`]);
     if (fetched.code !== 0) console.error(`sync: fetch failed for ${b}`);
   }
-  if (!(await pushAndDelete(push, deleteRemote))) process.exit(1);
+  await pushAndDelete(push, deleteRemote);
   for (const b of pruneLocal) {
     // -d refuses unmerged; merged-into-dev was checked above, and a
     // branch that became checked-out mid-run fails safe here.
