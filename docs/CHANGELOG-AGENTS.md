@@ -3695,3 +3695,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   index signature, tRPC error helpers take {message}. Measured
   585 -> 347; baseline shrunk 395 -> 347. Unit tests 166/166
   targeted.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes slice 8
+  (stacked on slice 7): 107+ files of root-cause type fixes —
+  misplaced interface fields restored, bad Record/tuple widenings
+  corrected, Octokit param names fixed, zod prefault defaults,
+  video procedure kinds aligned with clients, PanelError title
+  optional, two real runtime bugs fixed (ZonesSection layer names,
+  illustrator anchor shadowing). Chunk-measured (full tsc OOM
+  under load): server chunk 186 -> 0 diagnostics; baseline held
+  at 347 pending a quiet-tree full measurement. Unit tests
+  225/225 targeted.
