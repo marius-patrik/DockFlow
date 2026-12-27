@@ -103,10 +103,20 @@ export function VideoHomeSection({
         />
       </div>
       <div className="flex gap-1">
-        <Button size="sm" variant="outline" disabled={policy.isPending} onClick={() => runPolicy(true)}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={policy.isPending}
+          onClick={() => runPolicy(true)}
+        >
           {t('video.home.dryRun')}
         </Button>
-        <Button size="sm" variant="outline" disabled={policy.isPending} onClick={() => runPolicy(false)}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={policy.isPending}
+          onClick={() => runPolicy(false)}
+        >
           {t('video.home.prune')}
         </Button>
       </div>

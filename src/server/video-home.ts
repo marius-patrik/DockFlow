@@ -57,7 +57,10 @@ export const videoHomeProcedures = {
         .update(videoLibraryItems)
         .set({ positionSec: 0 })
         .where(
-          and(eq(videoLibraryItems.id, input.id), eq(videoLibraryItems.userId, ctx.session.user.id)),
+          and(
+            eq(videoLibraryItems.id, input.id),
+            eq(videoLibraryItems.userId, ctx.session.user.id),
+          ),
         );
       return { removed: true };
     }),
