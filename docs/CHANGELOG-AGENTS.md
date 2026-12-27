@@ -4708,3 +4708,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   centres/diameters for the kernel. Unit 8/8 new, cad-smoke
   analytic volumes. 7 parity boxes flipped (514 checked / 204 open
   of 718).
+- 2026-12-27: CAD parity slice 29 fillet + chamfer dress-up depth
+  (§4, stacked on slice 28): constant/variable (linear + stations)/
+  chord/face/full-round fillets, corner setback taper, tangent-chain
+  expansion, G1/G2 continuity; chamfer equal/two-distance/
+  distance-angle + flip (two-distance kernel path now passes the
+  reference face OCCT requires — legacy distance2 was broken);
+  `cad.dressUp.catalogue/resolveFillet/resolveChamfer` (auto-MCP),
+  Fillet & chamfer sidebar section EN/CS/SK, pure
+  `src/lib/cad/dress-up.ts`. Unit 10/10 new, cad-smoke analytic
+  volumes. 8 parity boxes flipped (522 checked / 196 open of 718).

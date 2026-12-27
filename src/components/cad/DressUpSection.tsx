@@ -84,8 +84,7 @@ export function DressUpSection({
           mode: filletMode,
           radiusEnd: filletMode === 'variable' ? radiusEnd : undefined,
           chordLength: filletMode === 'chord' ? chordLength : undefined,
-          faceSet:
-            filletMode === 'face' || filletMode === 'full-round' ? faceSet : undefined,
+          faceSet: filletMode === 'face' || filletMode === 'full-round' ? faceSet : undefined,
           cornerSetback: setback > 0 ? setback / 100 : undefined,
           tangentChain: tangentChain || undefined,
           continuity,
@@ -115,9 +114,7 @@ export function DressUpSection({
   const selectClass = 'h-8 w-full rounded-md border border-input bg-background px-2 text-sm';
   return (
     <div>
-      <div className="mb-1 text-xs font-medium text-muted-foreground">
-        {t('cadDressUp.title')}
-      </div>
+      <div className="mb-1 text-xs font-medium text-muted-foreground">{t('cadDressUp.title')}</div>
       <p className="mb-2 text-xs text-muted-foreground">{t('cadDressUp.hint')}</p>
       <div className="grid grid-cols-2 gap-2">
         <label className="text-xs">

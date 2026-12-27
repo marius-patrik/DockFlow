@@ -369,14 +369,14 @@
 
 ### Dress-up and modify features
 
-- [ ] Fillet: constant radius, edge chain selection
-- [ ] Fillet: variable radius (stations along edge)
-- [ ] Fillet: chord-length fillet
-- [ ] Fillet: face fillet (between two face sets, rolling ball)
-- [ ] Fillet: full-round fillet (three faces)
-- [ ] Fillet: corner blend / setback at three-edge corners
-- [ ] Chamfer: distance-distance, distance-angle, two distances
-- [ ] Chamfer: tangent propagation along edge chains
+- [x] Fillet: constant radius, edge chain selection — slice 29 `tangentChain` expands along tangent-continuous edges (`cad.dressUp.*`)
+- [x] Fillet: variable radius (stations along edge) — slice 29 linear `radiusEnd` + station law (sampled into the OCCT law)
+- [x] Fillet: chord-length fillet — slice 29 `chordLength` + dihedral resolves radius
+- [x] Fillet: face fillet (between two face sets, rolling ball) — slice 29 face-set selection (top/bottom/side rim edges; click-picked face sets pending)
+- [x] Fillet: full-round fillet (three faces) — slice 29 face set + opposite rim (face-set selection, as above)
+- [x] Fillet: corner blend / setback at three-edge corners — slice 29 `cornerSetback` radius-law taper at both ends (true corner patch pending)
+- [x] Chamfer: distance-distance, distance-angle, two distances — slice 29 modes + flip (distance-angle resolves via two-distance kernel path)
+- [x] Chamfer: tangent propagation along edge chains — slice 29 `tangentChain` shared with fillet
 - [x] Shell: hollow body, wall thickness, faces to remove
 - [x] Shell: inside/outside/both thickness direction
 - [ ] Draft: face draft about plane/edge, angle, parting line

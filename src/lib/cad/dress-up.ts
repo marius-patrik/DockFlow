@@ -159,9 +159,7 @@ export function resolveFillet(
     merged.set(clamped, radiusAtStation(base, clamped));
     merged.set(1 - clamped, radiusAtStation(base, 1 - clamped));
     merged.set(1, cornerRadius);
-    law = [...merged.entries()]
-      .sort((a, b) => a[0] - b[0])
-      .map(([at, r]) => ({ at, radius: r }));
+    law = [...merged.entries()].sort((a, b) => a[0] - b[0]).map(([at, r]) => ({ at, radius: r }));
   }
 
   const faceSet: CadFaceSet = FACE_SETS.includes(feature.faceSet as CadFaceSet)
