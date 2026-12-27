@@ -9,11 +9,13 @@ import type { CadCustomisation } from './cad/customisation-types';
 import type { CadDrawing } from './cad/drawing-types';
 import type { CadElectronicsLink } from './cad/electronics-types';
 import type { CadRenderGalleryEntry, CadRenderScene, CadStoryboard } from './cad/render-types';
+import type { CadViewportState } from './cad/viewport-types';
 
 export type * from './cad/customisation-types';
 export type * from './cad/drawing-types';
 export type * from './cad/electronics-types';
 export type * from './cad/render-types';
+export type * from './cad/viewport-types';
 
 export type CadSketchEntity =
   | { type: 'line'; x1: number; y1: number; x2: number; y2: number }
@@ -983,6 +985,8 @@ export interface CadDesign {
   customisation?: CadCustomisation | undefined;
   /** Accessibility prefs + alt text (parity §18). */
   accessibility?: CadAccessibilityState | undefined;
+  /** Viewport/navigation/selection state (parity §2). */
+  viewport?: CadViewportState | undefined;
   storyboards?: CadStoryboard[] | undefined;
   drawings?: CadDrawing[] | undefined;
   parameters?: CadParameter[] | undefined;
