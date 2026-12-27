@@ -68,6 +68,7 @@ export default {
     filling: "Vyplnění (filling)",
     viaFillingClass: "Vyplněná prokovení pro {{name}}",
     viaCounts: "Prokovení: {{tented}} zakrytých, {{covered}} překrytých, {{plugged}} ucpaných, {{filled}} vyplněných",
+  },
   vectorCore: {
     title: 'Jádro',
     stableIds: 'stabilní ID',

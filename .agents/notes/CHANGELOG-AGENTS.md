@@ -5214,3 +5214,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   verify gate. Unit tests 7/7, autonomy-smoke checks added; first
   live run flagged all four unmerged autonomy branches colliding
   on `scripts/autonomy-smoke.ts`.
+## 2026-12-27 — docs renamed to notes
+
+- `docs/` moved to `.agents/notes/` (Patrik 22:54); root `docs` is a
+  symlink to `.agents/notes`, so existing `docs/…` references in code,
+  plans and parity checklists keep resolving. Git pathspecs and the
+  risk-tier ADR rule use the real `.agents/notes/…` path.

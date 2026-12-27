@@ -312,3 +312,5 @@ Waiting on Patrik.
       (388/143)
 - [x] **87** Styling region-density + code-quality theme catalogue
       merged; pinned-shell fix merged
+- [x] **95** `docs/` renamed to `.agents/notes/`, root `docs` symlink
+      kept so existing `docs/…` references resolve (Patrik 22:54)

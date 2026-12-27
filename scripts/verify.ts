@@ -75,6 +75,8 @@ async function git(args: string[]): Promise<string> {
 }
 
 // --- Docs presence + freshness -------------------------------------------
+// Notes live in .agents/notes/; root `docs` is a symlink to it (Patrik 2026-12-27).
+// Filesystem checks may use docs/, but git pathspecs need the real path.
 const docFiles = ['AGENTS.md', 'docs/PRD.md', 'docs/adr/README.md'];
 for (const f of docFiles) {
   record(`docs present: ${f}`, existsSync(path.join(root, f)) ? 'pass' : 'fail');
@@ -85,7 +87,14 @@ record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
 // Freshness: commits since docs (PRD/ADR/AGENTS) were last touched.
 // Uncommitted doc changes count as fresh. Warn >10, fail >25.
 {
-  const dirty = await git(['status', '--porcelain', '--', 'AGENTS.md', 'docs/PRD.md', 'docs/adr']);
+  const dirty = await git([
+    'status',
+    '--porcelain',
+    '--',
+    'AGENTS.md',
+    '.agents/notes/PRD.md',
+    '.agents/notes/adr',
+  ]);
   if (dirty) {
     record('docs freshness', 'pass', 'uncommitted doc changes present');
   } else {
@@ -95,8 +104,8 @@ record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
       '--format=%H',
       '--',
       'AGENTS.md',
-      'docs/PRD.md',
-      'docs/adr',
+      '.agents/notes/PRD.md',
+      '.agents/notes/adr',
     ]);
     if (!lastDocs) {
       record('docs freshness', 'warn', 'docs never committed');

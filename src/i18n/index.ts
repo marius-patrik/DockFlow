@@ -47,6 +47,7 @@ export const resources = {
         filling: "Filling",
         viaFillingClass: "Filled vias for {{name}}",
         viaCounts: "Vias: {{tented}} tented, {{covered}} covered, {{plugged}} plugged, {{filled}} filled",
+      },
       vectorCore: {
         title: 'Core engine',
         stableIds: 'stable ids',

@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { computeMetrics, parseGitLog } from './autonomy-metrics';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
-import { isRankable, parseNumstat, scoreHotspots } from './hotspot-rank';
+import { isRankable, parseNumstat as parseHotspotNumstat, scoreHotspots } from './hotspot-rank';
 import { evaluateQuarantine, findSkips } from './flaky-quarantine';
 import { buildBundle, parseNumstat } from './evidence-bundle';
 import { decideRecovery, validateDeadLetter } from './failure-recovery';
@@ -28,7 +28,7 @@ function check(name: string, ok: boolean, detail = '') {
 }
 
 // Risk tiers
-check('docs-only is tier 0', classifyRisk(['docs/plans/x.md']).tier === 0);
+check('docs-only is tier 0', classifyRisk(['.agents/notes/plans/x.md']).tier === 0);
 check('ordinary code is tier 1', classifyRisk(['src/panels/FilesPanel.tsx']).tier === 1);
 check('schema is tier 2', classifyRisk(['src/db/schema.ts']).tier === 2);
 check('deps are tier 2', classifyRisk(['package.json']).tier === 2);
@@ -273,7 +273,7 @@ check(
 }
 // Hotspot rank (autonomy Debt): churn x complexity x coverage gap
 {
-  const churn = parseNumstat('commit\n5\t1\tsrc/a.ts\ncommit\n2\t2\tsrc/a.ts');
+  const churn = parseHotspotNumstat('commit\n5\t1\tsrc/a.ts\ncommit\n2\t2\tsrc/a.ts');
   check(
     'hotspot churn parses',
     churn.get('src/a.ts')?.commits === 2 && churn.get('src/a.ts')?.changedLines === 10,
@@ -299,7 +299,6 @@ check(
     },
   ]);
   check('hotspot ranks churny untested first', ranked[0]?.path === 'src/hot.ts');
-}
 }
 // Flaky quarantine (autonomy item 13): unregistered/expired skips fail.
 {
