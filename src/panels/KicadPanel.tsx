@@ -23,7 +23,9 @@ import { LibrariesPanel } from '@/components/kicad/LibrariesPanel';
 import { OutputsPanel } from '@/components/kicad/OutputsPanel';
 import { PreferencesPanel } from '@/components/kicad/PreferencesPanel';
 import { ProjectPanel } from '@/components/kicad/ProjectPanel';
+import { SchematicChecksSection } from '@/components/kicad/SchematicChecksSection';
 import { SchematicEditSection } from '@/components/kicad/SchematicEditSection';
+import { SchematicHierarchySection } from '@/components/kicad/SchematicHierarchySection';
 import {
   type PlacingSymbol,
   SchematicSymbolsSection,
@@ -83,12 +85,8 @@ import {
   serializeSchematic,
   symbolDefFor,
 } from '@/lib/kicad/schematic';
-import {
-  annotateSchematic,
-  ercReport,
-  exportNetlist,
-  runErcFull,
-} from '@/lib/kicad/schematic-checks';
+import { runErcProject } from '@/lib/kicad/schematic-annotation-erc';
+import { annotateSchematic, ercReport, exportNetlist } from '@/lib/kicad/schematic-checks';
 import {
   boxSelect,
   deleteSelection,
@@ -147,6 +145,9 @@ export function KicadPanel() {
   preferencesRef.current = preferences;
   const [schematic, setSchematic] = useState<Schematic>(() => emptySchematic());
   const [board, setBoard] = useState<Board>(() => emptyBoard());
+  const [sheetStack, setSheetStack] = useState<
+    Array<{ name: string; file: string; parent: Schematic }>
+  >([]);
   const [subEditor, setSubEditor] = useState<
     | 'schematic'
     | 'pcb'
@@ -198,6 +199,45 @@ export function KicadPanel() {
     setSelected(null);
     setSelectedIds([]);
   }, []);
+  const enterSheet = useCallback(
+    (sheetUuid: string) => {
+      const current = schematicRef.current;
+      const sheet = current.sheets.find((candidate) => candidate.uuid === sheetUuid);
+      if (!sheet) return;
+      setSheetStack((stack) => [...stack, { name: sheet.name, file: sheet.file, parent: current }]);
+      resetSchematic(current.subsheets[sheet.file] ?? emptySchematic(), `Enter ${sheet.name}`);
+    },
+    [resetSchematic],
+  );
+  const leaveSheet = useCallback(
+    (depth: number) => {
+      setSheetStack((stack) => {
+        if (depth >= stack.length) return stack;
+        let document = schematicRef.current;
+        for (let index = stack.length - 1; index >= depth; index--) {
+          const frame = stack[index] as { name: string; file: string; parent: Schematic };
+          document = {
+            ...frame.parent,
+            subsheets: { ...frame.parent.subsheets, [frame.file]: document },
+          };
+        }
+        resetSchematic(document, depth === 0 ? 'Root sheet' : `Leave to ${stack[depth - 1]?.name}`);
+        return stack.slice(0, depth);
+      });
+    },
+    [resetSchematic],
+  );
+  const hierarchyRoot = useMemo(() => {
+    let document = schematic;
+    for (let index = sheetStack.length - 1; index >= 0; index--) {
+      const frame = sheetStack[index] as { name: string; file: string; parent: Schematic };
+      document = {
+        ...frame.parent,
+        subsheets: { ...frame.parent.subsheets, [frame.file]: document },
+      };
+    }
+    return document;
+  }, [schematic, sheetStack]);
   const undoSchematic = useCallback(() => {
     setHistory((current) => {
       const next = undoHistory(current);
@@ -218,6 +258,40 @@ export function KicadPanel() {
     setSelectedIds(ids);
     setSelected(primary);
   }, []);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const commitRoot = useCallback(
+    (label: string, next: Schematic) => {
+      // Annotation/ERC settings live on the root document; applying
+      // them returns to the root sheet so the fold-back stays exact.
+      setSheetStack([]);
+      commitSchematic(label, next);
+    },
+    [commitSchematic],
+  );
+  const locateMarker = useCallback(
+    (marker: { uuid?: string; x?: number; y?: number; sheetName?: string }) => {
+      if (
+        marker.uuid &&
+        schematicRef.current.symbols.some((symbol) => symbol.uuid === marker.uuid)
+      ) {
+        selectIds([marker.uuid], marker.uuid);
+      }
+      if (marker.x !== undefined && marker.y !== undefined) {
+        const parent = canvasRef.current?.parentElement;
+        if (parent) {
+          setView((current) => ({
+            ...current,
+            x: parent.clientWidth / 2 - (marker.x as number) * current.scale,
+            y: parent.clientHeight / 2 - (marker.y as number) * current.scale,
+          }));
+        }
+      }
+      if (marker.sheetName && marker.sheetName !== 'Root') {
+        setAnnouncement(`ERC marker on sheet ${marker.sheetName}`);
+      }
+    },
+    [selectIds],
+  );
   const [wireStart, setWireStart] = useState<[number, number] | null>(null);
   const [cursor, setCursor] = useState<[number, number]>([0, 0]);
   const [inlineEdit, setInlineEdit] = useState<
@@ -226,7 +300,6 @@ export function KicadPanel() {
     | null
   >(null);
   const [view, setView] = useState({ x: 40, y: 40, scale: 4 });
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const dragRef = useRef<{ uuid: string; dx: number; dy: number } | null>(null);
   const panRef = useRef<{ x: number; y: number; viewX: number; viewY: number } | null>(null);
@@ -262,7 +335,7 @@ export function KicadPanel() {
     [grid, preferences.snapToGrid],
   );
   const nets = useMemo(() => compileNets(schematic), [schematic]);
-  const erc = useMemo(() => runErcFull(schematic), [schematic]);
+  const erc = useMemo(() => runErcProject(hierarchyRoot).markers, [hierarchyRoot]);
   const selectedSymbol = schematic.symbols.find((symbol) => symbol.uuid === selected);
 
   const toSheet = useCallback(
@@ -895,6 +968,29 @@ export function KicadPanel() {
       ctx.fillText(label.text, 3, -3);
       ctx.restore();
     }
+    for (const sheet of schematic.sheets) {
+      ctx.strokeStyle = foreground;
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(
+        toScreenX(sheet.x),
+        toScreenY(sheet.y),
+        sheet.width * view.scale,
+        sheet.height * view.scale,
+      );
+      ctx.fillStyle = theme.text;
+      ctx.fillText(sheet.name, toScreenX(sheet.x), toScreenY(sheet.y) - 6);
+      ctx.fillStyle = theme.label;
+      ctx.fillText(sheet.file, toScreenX(sheet.x), toScreenY(sheet.y + sheet.height) + 14);
+      for (const pin of sheet.pins) {
+        ctx.fillStyle = theme.pin;
+        ctx.beginPath();
+        ctx.arc(toScreenX(pin.x), toScreenY(pin.y), 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = theme.text;
+        const inward = pin.x <= sheet.x + sheet.width / 2;
+        ctx.fillText(pin.name, toScreenX(pin.x) + (inward ? 6 : -6), toScreenY(pin.y) + 3);
+      }
+    }
     for (const placed of schematic.symbols) {
       const def = symbolDefFor(schematic, placed.libId);
       const isSelected = placed.uuid === selected || selectedIds.includes(placed.uuid);
@@ -1194,6 +1290,26 @@ export function KicadPanel() {
               onLabelShapeChange={setLabelShape}
               onCommit={commitSchematic}
             />
+            <SchematicHierarchySection
+              schematic={schematic}
+              root={hierarchyRoot}
+              breadcrumb={['Root', ...sheetStack.map((frame) => frame.name)]}
+              selectedSymbolUuids={schematic.symbols
+                .filter((symbol) => selectedIds.includes(symbol.uuid) || symbol.uuid === selected)
+                .map((symbol) => symbol.uuid)}
+              onCommit={commitSchematic}
+              onEnter={enterSheet}
+              onLeave={leaveSheet}
+            />
+            <SchematicChecksSection
+              schematic={schematic}
+              root={hierarchyRoot}
+              selectedUuid={selected}
+              selectedUuids={selectedIds.length > 0 ? selectedIds : selected ? [selected] : []}
+              onCommit={commitSchematic}
+              onCommitRoot={commitRoot}
+              onLocate={locateMarker}
+            />
             <div className="border-t pt-2 text-xs text-muted-foreground">
               <p>
                 {schematic.symbols.length} symbols · {nets.length} nets
@@ -1476,12 +1592,23 @@ export function KicadPanel() {
               }}
               onDoubleClick={(event) => {
                 const point = toSheet(event);
+                const sheetHit = schematic.sheets.find(
+                  (sheet) =>
+                    point[0] >= sheet.x &&
+                    point[0] <= sheet.x + sheet.width &&
+                    point[1] >= sheet.y &&
+                    point[1] <= sheet.y + sheet.height,
+                );
+                if (sheetHit) {
+                  enterSheet(sheetHit.uuid);
+                  return;
+                }
                 const hit = hitSymbol(point[0], point[1]);
                 if (!hit) return;
                 setInlineEdit({ kind: 'value', uuid: hit.uuid, text: hit.value });
               }}
             />
-            {schematic.symbols.length === 0 && (
+            {schematic.symbols.length === 0 && schematic.sheets.length === 0 && (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
                 <PanelEmpty
                   icon={<CircuitBoard />}

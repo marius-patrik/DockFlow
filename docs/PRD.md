@@ -438,9 +438,20 @@ auto T-join junctions, no-connect flags, thick buses + diagonal bus
 entries, bus aliases/vector/group members joining member nets, local/
 global/hierarchical labels with shapes and text properties, naming
 precedence, per-net colours, wire drag/break/delete segment-vs-chain;
-348 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (330 checked /
-201 open).
+348 kicad MCP tools). Slice 29: schematic hierarchy §2 (sheet boxes +
+pins round-trip, embedded subsheet documents, navigator tree + search,
+enter/leave breadcrumb navigation, create-from-selection/import,
+pin↔label synchronisation, project-wide nets, intersheet references,
+reused subsheets with per-instance annotation; Hierarchy sidebar
+section, 365 kicad MCP tools). Slice 30: annotation + ERC editor
+depth §2 (hierarchy annotation scope/order/first-free/by-sheet
+numbering with preview, multi-unit one reference, manual reference
+rename with duplicate detection, project ERC with click-to-locate
+markers + severity filter, editable 12×12 pin-conflict matrix,
+stored exclusions/severities, live debounced server ERC;
+Annotation & ERC sidebar section, 370 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (354 checked /
+177 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

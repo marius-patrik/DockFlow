@@ -15,6 +15,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB annotation & ERC: annotate the whole hierarchy by first-free or by-sheet numbering with a preview, rename references with duplicate detection, click ERC markers to locate them, exclude markers with a comment, tune rule severities and the pin-conflict matrix, with live ERC from the server as you edit',
+    surface: 'PCB',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Global search, notifications and GitHub account settings in Repository now follow the app language (English, Czech, Slovak), including syntax help, notification grouping and SSH/GPG keys',
     surface: 'Repository',
   },
@@ -41,6 +47,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Code files, branches, tags and commits in Repository now follow the app language (English, Czech, Slovak), including blame/history, branch protection and revert/cherry-pick',
     surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'PCB schematic hierarchy: place hierarchical sheets with pins, enter and leave subsheets by double-click or breadcrumb, create a sheet from the selection, sync sheet pins from hierarchical labels, and see intersheet references and hierarchy issues in the new Hierarchy section',
+    surface: 'PCB',
   },
   {
     date: '2026-12-27',

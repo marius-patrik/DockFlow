@@ -92,7 +92,7 @@
 ### Project settings
 
 - [ ] Net classes defined at project level (§5) — partial slice 9: net-class engine/API/panel; `.kicad_pro` persistence pending
-- [ ] Schematic design rules / ERC severity settings (§2)
+- [x] Schematic design rules / ERC severity settings (§2) — slice 30 stored `ercSettings` (severities/exclusions/pin-conflict matrix/grid) on root sheet, round-trip + panel editors
 - [ ] Board design rules / constraints (§5)
 - [ ] Text and graphics defaults (schematic + board)
 - [ ] Field name templates for symbols
@@ -124,7 +124,7 @@
 - [x] Align and distribute selected items — slice 26 six align modes + horizontal/vertical distribute over item bounds
 - [x] Block operations: move, copy, delete, rotate selection block — slice 26 move/rotate/mirror/copy/duplicate/delete over multi-selection, engine + `kicad.schematicEditor.block`
 - [x] Inspector / properties panel for the current selection — slice 26 editable rows (reference/value/footprint/datasheet/position/angle/mirror/unit/flags/custom fields; label text/position), duplicate reference refused
-- [ ] Sheet navigator sidebar with hierarchy tree and search
+- [x] Sheet navigator sidebar with hierarchy tree and search — slice 29 Hierarchy section tree (reused/missing/page/symbol counts) + diacritics-folded search, `kicad.schematicHierarchy.tree`
 
 ### Symbols
 
@@ -160,7 +160,7 @@
 - [x] Bus alias definitions (member list, e.g. `DATA[0..7]`) — slice 28 alias editor + `setBusAlias`, `(bus_alias …)` round-trip
 - [x] Bus member naming: vector `NET[0..7]`, group `{SDA SCL}` syntax — slice 28 `expandBusMembers` vector either direction + group + alias, junk refused
 - [x] Bus-to-wire connections via labels and bus entries — slice 28 member nets in `compileNets`, labelled wire + entry joins member
-- [ ] Net highlighting across sheets from any wire/label/pin — partial slice 28: wire/label/pin highlight + readout on one sheet; multi-sheet lands with hierarchy slice
+- [x] Net highlighting across sheets from any wire/label/pin — slice 29 `netHighlightAcrossSheets` locations per sheet + `kicad.schematicHierarchy.netHighlight`
 - [x] Highlight net colour assignment per net — slice 28 net colour list, assignment stamps wire stroke colour/width
 - [x] Wire net name readout on hover / status bar — slice 26 hover highlight + slice 28 `netAtPoint` readout with colour
 - [x] Drag wire segment, drag endpoint, break wire at point — slice 28 engine + procedures + Wiring section break-at-cursor
@@ -172,44 +172,44 @@
 
 - [x] Local label (L): attaches net name within sheet — slice 28 L tool, same-name local labels join in `compileNets`
 - [x] Global label (Ctrl+L): shape input/output/bidirectional/tri-state/passive — slice 28 kind + shape pickers, `(shape …)` round-trip
-- [ ] Hierarchical label (H) on subsheet, matching sheet pin on parent — partial slice 28: hierarchical kind + shape + naming; sheet-pin matching lands with hierarchy slice
-- [ ] Sheet pins: place, rename, reorder, direction shapes
-- [ ] Hierarchical sheet placement: file, sheet name, page number
-- [ ] Create sheet from selection / import sheet file
-- [ ] Enter/leave sheet navigation (double-click, breadcrumb, tree)
-- [ ] Multi-sheet projects: flat (multiple root sheets) and hierarchical
-- [ ] Reused subsheet instances with per-instance annotation
-- [ ] Sheet properties: filename, sheet name, page, fields
+- [x] Hierarchical label (H) on subsheet, matching sheet pin on parent — slice 29 project nets join label↔pin, mismatch issues reported, pins sync from labels
+- [x] Sheet pins: place, rename, reorder, direction shapes — slice 29 Hierarchy section pin add/rename (propagates to label)/reorder/remove, shapes round-trip `(pin …)`
+- [x] Hierarchical sheet placement: file, sheet name, page number — slice 29 sheet boxes on canvas + `(sheet …)` round-trip with Sheetname/Sheetfile/page
+- [x] Create sheet from selection / import sheet file — slice 29 selection moves into subsheet with generated hierarchical labels + pins; `.kicad_sch` import attaches document
+- [x] Enter/leave sheet navigation (double-click, breadcrumb, tree) — slice 29 double-click sheet box, breadcrumb, tree Enter; edits fold back into parent document
+- [x] Multi-sheet projects: flat (multiple root sheets) and hierarchical — slice 29 embedded subsheet documents keyed by file, nested hierarchy, project-wide nets
+- [x] Reused subsheet instances with per-instance annotation — slice 29 same file instantiated repeatedly, `instanceRefs` per instance path, Annotate instances
+- [x] Sheet properties: filename, sheet name, page, fields — slice 29 Hierarchy section name/file/page editors, fields model + round-trip
 - [x] Net naming rules: local vs global vs hierarchical precedence — slice 28 global > hierarchical > local > power > generated in `compileNets`
 - [x] Implicit power net naming from power symbols — power symbols name their net in `compileNets` (PWR_FLAG excluded, slice 27)
 - [x] Label text properties: font, size, justify, orientation — slice 28 angle/justify/font size/bold/italic/colour model, canvas + round-trip
 - [x] Label autoplace / rotate with wire direction — slice 28 autoplace angle from wire under label point
-- [ ] Intersheet references: auto-generated sheet/page refs on labels
-- [ ] Pin-sheet label synchronisation (rename propagates)
+- [x] Intersheet references: auto-generated sheet/page refs on labels — slice 29 `intersheetRefs` page lists per global/hierarchical label + section readout
+- [x] Pin-sheet label synchronisation (rename propagates) — slice 29 rename pin ↔ hierarchical label both ways, sync pins from labels with orphan pruning
 
 ### Annotation
 
 - [x] Annotate schematic: scope (all / selected / sheet), order options — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
-- [ ] Annotation numbering: by sheet, by position X/Y, first free number — partial slice 5: engine/API done, editor/sheet aspects pending
+- [x] Annotation numbering: by sheet, by position X/Y, first free number — slice 30 `annotateProject` numbering first-free/by-sheet (×100 block), order x/y, scope all/selected/sheet, preview + panel
 - [x] Keep / reset existing annotation options — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
-- [ ] Annotate multi-unit symbols as one reference — partial slice 5: engine/API done, editor/sheet aspects pending
-- [ ] Manual reference editing with duplicate detection
+- [x] Annotate multi-unit symbols as one reference — slice 30 package-aware project annotation, verified 74HC00 units share U1
+- [x] Manual reference editing with duplicate detection — slice 30 `setReference` package-aware rename, duplicate/junk/power refusal, panel rename
 - [x] Re-annotate after deletions (fill gaps option) — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
-- [ ] Annotation state persisted per sheet instance path
+- [x] Annotation state persisted per sheet instance path — slice 29 `PlacedSymbol.instanceRefs` keyed by instance path, stable first-free numbering
 
 ### Electrical rules check (ERC)
 
-- [ ] Run ERC with marker list, severity filter, click-to-locate
-- [ ] Pin conflict matrix editor (output/input/power/passive/…) — partial slice 5: engine/API done, editor/sheet aspects pending
+- [x] Run ERC with marker list, severity filter, click-to-locate — slice 30 project ERC markers with sheet/location, panel list + filter + select/centre
+- [x] Pin conflict matrix editor (output/input/power/passive/…) — slice 30 12×12 matrix as data, per-pair verdict override editor, ERC follows matrix
 - [x] Checks: unconnected pin, pin not driven, power pin not driven — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
-- [ ] Checks: conflicting outputs, duplicate reference, duplicate sheet name — partial slice 5: engine/API done, editor/sheet aspects pending
-- [ ] Checks: label not connected, global label dangling, sheet pin mismatch — partial slice 5: engine/API done, editor/sheet aspects pending
-- [ ] Checks: missing footprint, missing unit, wire endpoint off-grid — partial slice 5: engine/API done, editor/sheet aspects pending
+- [x] Checks: conflicting outputs, duplicate reference, duplicate sheet name — slice 30 pin-conflict + duplicate reference per sheet, duplicate sheet name project-wide
+- [x] Checks: label not connected, global label dangling, sheet pin mismatch — slice 30 label-not-connected, single-occurrence global label, hierarchy sheet-pin issues in project ERC
+- [x] Checks: missing footprint, missing unit, wire endpoint off-grid — slice 30 missing footprint + unplaced multi-unit units + off-grid endpoints with locations
 - [x] Checks: similar labels (typo detection), net name case conflicts — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
-- [ ] ERC exclusions per marker with comment, stored in project — partial slice 5: engine/API done, editor/sheet aspects pending
+- [x] ERC exclusions per marker with comment, stored in project — slice 30 sheet-scoped exclusions with comment in `ercSettings`, exclude/restore in panel, round-trip
 - [x] ERC severity configuration per rule (error/warning/ignore) — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
 - [x] ERC report export (text/JSON) for CI — slice 5, verified tests/unit/kicad-schematic-checks.test.ts + scripts/kicad-smoke.ts
-- [ ] Live ERC markers updated as edits land (server, debounced)
+- [x] Live ERC markers updated as edits land (server, debounced) — slice 30 panel debounces 600 ms to `kicad.schematicChecks.ercProject`, local result until server replies
 
 ### Netlist and board synchronisation
 

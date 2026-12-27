@@ -57,6 +57,8 @@ export interface PlacedSymbol {
   /** Excluded from simulation; absent means no. */
   excludeFromSim?: boolean | undefined;
   mirror?: 'x' | 'y' | undefined;
+  /** Per-instance reference annotation keyed by sheet instance path. */
+  instanceRefs?: Record<string, string> | undefined;
   /** 1/absent = normal body, 2 = De Morgan alternate body. */
   bodyStyle?: 1 | 2 | undefined;
 }
@@ -105,6 +107,50 @@ export interface BusAlias {
   members: string[];
 }
 
+export interface SheetPin {
+  uuid: string;
+  name: string;
+  shape: LabelShape;
+  /** Absolute position on the parent sheet. */
+  x: number;
+  y: number;
+}
+
+/** Hierarchical sheet box placed on a parent sheet (KiCad `sheet`). */
+export interface SheetInstance {
+  uuid: string;
+  name: string;
+  file: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  page?: string | undefined;
+  fields?: SymbolField[] | undefined;
+  pins: SheetPin[];
+}
+
+export interface ErcExclusion {
+  rule: string;
+  reference?: string | undefined;
+  message?: string | undefined;
+  sheetPath?: string | undefined;
+  comment: string;
+}
+
+/** Project ERC configuration (slice 30), carried on the root sheet. */
+export interface ErcSettings {
+  severities: Record<string, 'error' | 'warning' | 'ignore'>;
+  exclusions: ErcExclusion[];
+  /** Pin-conflict overrides keyed `typeA|typeB` (sorted pair). */
+  pinConflicts: Record<string, 'error' | 'warning' | 'ok'>;
+  gridMm: number;
+}
+
+export function defaultErcSettings(): ErcSettings {
+  return { severities: {}, exclusions: [], pinConflicts: {}, gridMm: 1.27 };
+}
+
 export interface Schematic {
   uuid: string;
   paper: string;
@@ -117,8 +163,14 @@ export interface Schematic {
   busAliases: BusAlias[];
   /** Per-net highlight colour assignment, keyed by net name. */
   netColors: Record<string, string>;
+  /** Hierarchical sheet boxes placed on this sheet. */
+  sheets: SheetInstance[];
+  /** Embedded subsheet documents keyed by sheet file name. */
+  subsheets: Record<string, Schematic>;
   /** Embedded symbol definitions from lib_symbols (self-contained file). */
   embeddedSymbols: SymbolDef[];
+  /** ERC configuration; meaningful on the root sheet (slice 30). */
+  ercSettings: ErcSettings;
   /** Unknown top-level nodes, re-emitted verbatim on save. */
   preserved: SExpr[];
 }
@@ -139,7 +191,10 @@ export function emptySchematic(): Schematic {
     busEntries: [],
     busAliases: [],
     netColors: {},
+    sheets: [],
+    subsheets: {},
     embeddedSymbols: [],
+    ercSettings: defaultErcSettings(),
     preserved: [],
   };
 }
@@ -161,8 +216,10 @@ const KNOWN_HEADS = new Set([
   'no_connect',
   'bus_entry',
   'bus_alias',
+  'sheet',
   'sheet_instances',
   'embedded_fonts',
+  'dockflow_erc_settings',
 ]);
 
 export function parseSchematic(text: string): Schematic {
@@ -204,6 +261,20 @@ export function parseSchematic(text: string): Schematic {
           ? members.items.slice(1).map((item) => scalarAt(list(atom('x'), item), 1) ?? '')
           : [],
       });
+    } else if (head === 'dockflow_erc_settings') {
+      try {
+        const parsed = JSON.parse(scalarAt(node, 1) ?? '{}') as Partial<ErcSettings>;
+        schematic.ercSettings = {
+          severities: parsed.severities ?? {},
+          exclusions: Array.isArray(parsed.exclusions) ? parsed.exclusions : [],
+          pinConflicts: parsed.pinConflicts ?? {},
+          gridMm: typeof parsed.gridMm === 'number' ? parsed.gridMm : 1.27,
+        };
+      } catch {
+        schematic.ercSettings = defaultErcSettings();
+      }
+    } else if (head === 'sheet') {
+      schematic.sheets.push(parseSheet(node));
     } else if (head === 'label' || head === 'global_label' || head === 'hierarchical_label') {
       schematic.labels.push(parseLabel(node, head));
     } else if (head === 'junction' || head === 'no_connect') {
@@ -217,6 +288,49 @@ export function parseSchematic(text: string): Schematic {
     }
   }
   return schematic;
+}
+
+function parseSheet(node: SList): SheetInstance {
+  const at = childList(node, 'at');
+  const size = childList(node, 'size');
+  const properties = new Map<string, string>();
+  const fields: SymbolField[] = [];
+  for (const property of childLists(node, 'property')) {
+    const key = scalarAt(property, 1);
+    const value = scalarAt(property, 2);
+    if (!key || value === null) continue;
+    properties.set(key, value);
+    if (key !== 'Sheetname' && key !== 'Sheetfile') {
+      fields.push({ name: key, value, visible: true });
+    }
+  }
+  const pins: SheetPin[] = childLists(node, 'pin').map((pin) => {
+    const pinAt = childList(pin, 'at');
+    const shape = scalarAt(pin, 2);
+    return {
+      uuid: scalarAt(childList(pin, 'uuid') ?? pin, 1) ?? newUuid(),
+      name: scalarAt(pin, 1) ?? '',
+      shape: (shape && LABEL_SHAPES.has(shape) ? shape : 'bidirectional') as LabelShape,
+      x: Number(pinAt && scalarAt(pinAt, 1)) || 0,
+      y: Number(pinAt && scalarAt(pinAt, 2)) || 0,
+    };
+  });
+  const instances = childList(node, 'instances');
+  const project = instances ? childList(instances, 'project') : undefined;
+  const path = project ? childList(project, 'path') : undefined;
+  const page = path ? scalarAt(childList(path, 'page') ?? path, 1) : null;
+  return {
+    uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+    name: properties.get('Sheetname') ?? 'Sheet',
+    file: properties.get('Sheetfile') ?? 'sheet.kicad_sch',
+    x: Number(at && scalarAt(at, 1)) || 0,
+    y: Number(at && scalarAt(at, 2)) || 0,
+    width: Number(size && scalarAt(size, 1)) || 50.8,
+    height: Number(size && scalarAt(size, 2)) || 25.4,
+    ...(page ? { page } : {}),
+    ...(fields.length ? { fields } : {}),
+    pins,
+  };
 }
 
 const STANDARD_FIELDS = new Set(['Reference', 'Value', 'Footprint', 'Datasheet']);
@@ -561,6 +675,19 @@ export function compileNets(schematic: Schematic): Net[] {
     const net = netFor(find(root));
     if (!net.labels.includes(member)) net.labels.push(member);
   }
+  // Sheet pins are connection points named by the pin (hierarchical).
+  for (const sheet of schematic.sheets) {
+    for (const pin of sheet.pins) {
+      const root = joinPoint(pin.x, pin.y);
+      const existing = namedRoots.get(pin.name);
+      if (existing) union(root, existing.root);
+      if (!existing || 1 < existing.priority) {
+        namedRoots.set(pin.name, { root: find(root), priority: 1 });
+      }
+      const net = netFor(find(root));
+      if (!net.labels.includes(pin.name)) net.labels.push(pin.name);
+    }
+  }
   // Power symbols name their net (lowest naming precedence).
   for (const placed of schematic.symbols) {
     if (!placed.libId.startsWith('power:') || placed.libId === 'power:PWR_FLAG') continue;
@@ -595,6 +722,12 @@ export interface ErcMarker {
   rule: string;
   message: string;
   reference?: string | undefined;
+  /** Click-to-locate target (slice 30). */
+  x?: number | undefined;
+  y?: number | undefined;
+  uuid?: string | undefined;
+  sheetPath?: string | undefined;
+  sheetName?: string | undefined;
 }
 
 /**
@@ -708,6 +841,9 @@ export function serializeSchematic(schematic: Schematic): string {
     list(atom('generator_version'), str('9.0')),
     list(atom('uuid'), str(schematic.uuid)),
     list(atom('paper'), str(schematic.paper)),
+    ...(JSON.stringify(schematic.ercSettings) !== JSON.stringify(defaultErcSettings())
+      ? [list(atom('dockflow_erc_settings'), str(JSON.stringify(schematic.ercSettings)))]
+      : []),
     list(atom('lib_symbols'), ...embedded.map(symbolDefToSexpr)),
     ...schematic.symbols.map((placed) =>
       list(
@@ -823,6 +959,57 @@ export function serializeSchematic(schematic: Schematic): string {
           list(atom('justify'), atom(label.justify ?? 'left'), atom('bottom')),
         ),
         list(atom('uuid'), str(label.uuid)),
+      ),
+    ),
+    ...schematic.sheets.map((sheet) =>
+      list(
+        atom('sheet'),
+        list(atom('at'), atom(formatNumber(sheet.x)), atom(formatNumber(sheet.y))),
+        list(atom('size'), atom(formatNumber(sheet.width)), atom(formatNumber(sheet.height))),
+        list(atom('exclude_from_sim'), atom('no')),
+        list(atom('in_bom'), atom('yes')),
+        list(atom('on_board'), atom('yes')),
+        list(atom('dnp'), atom('no')),
+        list(atom('fields_autoplaced'), atom('yes')),
+        list(
+          atom('stroke'),
+          list(atom('width'), atom('0.1524')),
+          list(atom('type'), atom('solid')),
+          list(atom('color'), atom(0), atom(0), atom(0), atom(0)),
+        ),
+        list(atom('fill'), list(atom('color'), atom(0), atom(0), atom(0), atom(0))),
+        list(atom('uuid'), str(sheet.uuid)),
+        property('Sheetname', sheet.name, sheet.x, sheet.y - 1.27),
+        property('Sheetfile', sheet.file, sheet.x, sheet.y + sheet.height + 1.27),
+        ...(sheet.fields ?? []).map((field) =>
+          property(field.name, field.value, sheet.x, sheet.y, field.visible),
+        ),
+        ...sheet.pins.map((pin) =>
+          list(
+            atom('pin'),
+            str(pin.name),
+            atom(pin.shape),
+            list(atom('at'), atom(formatNumber(pin.x)), atom(formatNumber(pin.y)), atom(180)),
+            list(
+              atom('effects'),
+              list(atom('font'), list(atom('size'), atom('1.27'), atom('1.27'))),
+              list(atom('justify'), atom('right')),
+            ),
+            list(atom('uuid'), str(pin.uuid)),
+          ),
+        ),
+        list(
+          atom('instances'),
+          list(
+            atom('project'),
+            str('dockflow'),
+            list(
+              atom('path'),
+              str(`/${schematic.uuid}`),
+              list(atom('page'), str(sheet.page ?? '2')),
+            ),
+          ),
+        ),
       ),
     ),
     ...schematic.preserved,

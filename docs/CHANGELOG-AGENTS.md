@@ -4051,3 +4051,24 @@ Older entries: `docs/maintenance-log-archive.md`.
   section (customisable `health` section), EN/CS/SK. Unit 9/9,
   `scripts/music-library-health-smoke.ts` all pass. 5 parity boxes
   flipped (259 checked / 229 open).
+- 2026-12-27 PCB slice 29 schematic hierarchy: sheet instances/pins +
+  embedded subsheet documents in the schematic model with `(sheet …)`
+  round-trip, hierarchy engine (tree/search, sheet + pin operations,
+  create-from-selection, import, pin↔label rename propagation + sync,
+  project-wide nets, intersheet references, reused-subsheet
+  per-instance annotation, cross-sheet net highlight),
+  `kicad.schematicHierarchy.*` auto-MCP (365 kicad tools), Hierarchy
+  sidebar section + canvas sheet boxes + enter/leave navigation,
+  unit tests 8/8, kicad-smoke all ok. 13 parity boxes flipped
+  (343 checked / 188 open).
+- 2026-12-27 PCB slice 30 annotation/ERC editor depth: stored
+  `ercSettings` (severities/exclusions/pin-conflict matrix/grid) on
+  the root sheet with `.kicad_sch` round-trip, hierarchy annotation
+  (scope/order/first-free/by-sheet numbering, preview, multi-unit one
+  reference), manual reference rename with duplicate detection,
+  project ERC (duplicate sheet name, dangling global label, sheet-pin
+  mismatch, missing unit, locations for click-to-locate),
+  `kicad.schematicChecks.*` auto-MCP (370 kicad tools), Annotation &
+  ERC sidebar section with live debounced server ERC, unit tests
+  9/9, kicad-smoke all ok. 11 parity boxes flipped
+  (354 checked / 177 open).
