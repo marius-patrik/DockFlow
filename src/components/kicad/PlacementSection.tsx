@@ -100,7 +100,9 @@ export function PlacementSection({
                 disabled={primary.locked}
                 onBlur={(event) =>
                   run(() =>
-                    setFootprintPosition(board, primary.uuid, { [key]: Number(event.target.value) }),
+                    setFootprintPosition(board, primary.uuid, {
+                      [key]: Number(event.target.value),
+                    }),
                   )
                 }
               />
@@ -126,9 +128,7 @@ export function PlacementSection({
               type="button"
               size="sm"
               variant="ghost"
-              onClick={() =>
-                run(() => setFootprintsLocked(board, selectedUuids, !primary.locked))
-              }
+              onClick={() => run(() => setFootprintsLocked(board, selectedUuids, !primary.locked))}
             >
               {primary.locked ? 'Unlock' : 'Lock'}
             </Button>

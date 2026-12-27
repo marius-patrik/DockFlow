@@ -301,9 +301,11 @@ check(
 check(
   'slice 8 code procedures wired (repo home/blame/search/write/upload/rename/archive)',
   await Promise.all(
-    ['../src/server/github-code.ts', '../src/server/trpc.ts', '../src/components/github/code.tsx'].map(
-      (path) => Bun.file(new URL(path, import.meta.url)).text(),
-    ),
+    [
+      '../src/server/github-code.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/code.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
   ).then(
     ([code, trpc, ui]) =>
       [

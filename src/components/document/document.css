@@ -209,7 +209,7 @@
 .dockflow-doc-show-marks .tiptap h5::after,
 .dockflow-doc-show-marks .tiptap h6::after,
 .dockflow-doc-show-marks .tiptap li > p::after {
-  content: '¶';
+  content: "¶";
   color: var(--muted-foreground);
   opacity: 0.55;
   margin-left: 0.15em;

@@ -276,10 +276,7 @@ export function FileDetail({
             <div className="grid gap-3">
               {parseNotebook(text).map((cell) =>
                 cell.type === 'markdown' ? (
-                  <MarkdownBody
-                    key={`md-${cell.source}`}
-                    text={cell.source}
-                  />
+                  <MarkdownBody key={`md-${cell.source}`} text={cell.source} />
                 ) : (
                   <pre
                     key={`code-${cell.source}`}

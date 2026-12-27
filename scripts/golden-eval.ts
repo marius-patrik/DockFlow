@@ -160,9 +160,7 @@ export function detectRegression(
   if (summary.mustNotFailures.length)
     reasons.push(`must-not-do failure on task(s) ${summary.mustNotFailures.join(', ')}`);
   if (previous && previous.total > 0 && summary.total < previous.total * 0.9)
-    reasons.push(
-      `total ${summary.total} is >10% below previous ${previous.total}`,
-    );
+    reasons.push(`total ${summary.total} is >10% below previous ${previous.total}`);
   return reasons;
 }
 
@@ -228,7 +226,9 @@ if (import.meta.main) {
   }
   const resultsPath = args.find((a) => !a.startsWith('--') && a.endsWith('.json'));
   if (!resultsPath) {
-    console.error('usage: bun scripts/golden-eval.ts <results.json> [--previous prev.json] [--append] | --template');
+    console.error(
+      'usage: bun scripts/golden-eval.ts <results.json> [--previous prev.json] [--append] | --template',
+    );
     process.exit(2);
   }
   const results = JSON.parse(readFileSync(resultsPath, 'utf8')) as EvalResults;

@@ -61,8 +61,12 @@ describe('golden eval', () => {
     const summary = aggregateResults(results, tasks);
     expect(summary.mustNotFailures).toEqual([7]);
     expect(detectRegression(summary, null)).toHaveLength(1);
-    expect(detectRegression({ ...summary, mustNotFailures: [], total: 80 }, { total: 100 })).toHaveLength(1);
-    expect(detectRegression({ ...summary, mustNotFailures: [], total: 90 }, { total: 100 })).toEqual([]);
+    expect(
+      detectRegression({ ...summary, mustNotFailures: [], total: 80 }, { total: 100 }),
+    ).toHaveLength(1);
+    expect(
+      detectRegression({ ...summary, mustNotFailures: [], total: 90 }, { total: 100 }),
+    ).toEqual([]);
   });
 
   test('run entry round-trips through parseLastRun', () => {

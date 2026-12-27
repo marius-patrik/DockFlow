@@ -60,18 +60,14 @@ export function matchesSmartRules(item: LibraryItemLike, rules: SmartRules): boo
   if (rules.unwatched && item.watched) return false;
   if (rules.favourite && !item.favourite) return false;
   if (rules.minRating !== undefined && item.rating < rules.minRating) return false;
-  if (
-    rules.folderContains &&
-    !item.path.toLowerCase().includes(rules.folderContains.toLowerCase())
-  )
+  if (rules.folderContains && !item.path.toLowerCase().includes(rules.folderContains.toLowerCase()))
     return false;
   if (
     rules.maxDurationSec !== undefined &&
     (item.durationSec === null || item.durationSec > rules.maxDurationSec)
   )
     return false;
-  if (rules.search && !item.title.toLowerCase().includes(rules.search.toLowerCase()))
-    return false;
+  if (rules.search && !item.title.toLowerCase().includes(rules.search.toLowerCase())) return false;
   return true;
 }
 
@@ -111,13 +107,29 @@ export function serializeM3u(
 ): string {
   const lines = ['#EXTM3U'];
   for (const item of items) {
-    lines.push(`#EXTINF:${item.durationSec === null ? -1 : Math.round(item.durationSec)},${item.title}`);
+    lines.push(
+      `#EXTINF:${item.durationSec === null ? -1 : Math.round(item.durationSec)},${item.title}`,
+    );
     lines.push(item.path);
   }
   return `${lines.join('\n')}\n`;
 }
 
 export const VIDEO_EXTENSIONS = new Set([
-  '.mkv', '.mp4', '.m4v', '.mov', '.webm', '.avi', '.ts', '.m2ts', '.wmv',
-  '.flv', '.mpg', '.mpeg', '.ogv', '.3gp', '.vob', '.iso',
+  '.mkv',
+  '.mp4',
+  '.m4v',
+  '.mov',
+  '.webm',
+  '.avi',
+  '.ts',
+  '.m2ts',
+  '.wmv',
+  '.flv',
+  '.mpg',
+  '.mpeg',
+  '.ogv',
+  '.3gp',
+  '.vob',
+  '.iso',
 ]);

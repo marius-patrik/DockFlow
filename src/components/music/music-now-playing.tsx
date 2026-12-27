@@ -107,8 +107,7 @@ export function MusicNowPlayingView(props: Props) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const palette = useArtworkPalette(props.track.artworkUrl);
-  const accent =
-    prefs.palette === 'artwork' && palette ? palette.vibrant : 'var(--primary)';
+  const accent = prefs.palette === 'artwork' && palette ? palette.vibrant : 'var(--primary)';
   const offsetKey = lyricsOffsetKey(props.track.artist, props.track.title);
   const offsetMs = offsets[offsetKey] ?? 0;
 
@@ -152,8 +151,7 @@ export function MusicNowPlayingView(props: Props) {
         prefs.palette === 'artwork' && palette
           ? palette.vibrant
           : getComputedStyle(canvas).getPropertyValue('--primary') || '#888';
-      const muted =
-        prefs.palette === 'artwork' && palette ? palette.muted : colour;
+      const muted = prefs.palette === 'artwork' && palette ? palette.muted : colour;
       const freq = new Uint8Array(analyser?.frequencyBinCount ?? 0);
       const time = new Uint8Array(analyser?.fftSize ?? 0);
       if (analyser && playing) {
@@ -264,19 +262,31 @@ export function MusicNowPlayingView(props: Props) {
           )}
           <div className="min-w-56 flex-1">
             <p className="text-2xl font-semibold">{props.track.title}</p>
-            <button type="button" className="text-base underline-offset-2 hover:underline" onClick={props.onGoArtist}>
+            <button
+              type="button"
+              className="text-base underline-offset-2 hover:underline"
+              onClick={props.onGoArtist}
+            >
               {props.track.artist}
             </button>
             {props.track.album && (
               <>
                 {' · '}
-                <button type="button" className="text-sm text-muted-foreground underline-offset-2 hover:underline" onClick={props.onGoAlbum}>
+                <button
+                  type="button"
+                  className="text-sm text-muted-foreground underline-offset-2 hover:underline"
+                  onClick={props.onGoAlbum}
+                >
                   {props.track.album}
                 </button>
               </>
             )}
             <div className="mt-4 flex items-center gap-3">
-              <button type="button" aria-label={t('music.previous')} onClick={() => props.onStep(-1)}>
+              <button
+                type="button"
+                aria-label={t('music.previous')}
+                onClick={() => props.onStep(-1)}
+              >
                 <SkipBack className="size-6" />
               </button>
               <button
@@ -376,7 +386,11 @@ export function MusicNowPlayingView(props: Props) {
           </div>
         </div>
 
-        <canvas ref={canvasRef} className="h-36 w-full rounded-lg bg-background/40" aria-label={t('music.visualizer')} />
+        <canvas
+          ref={canvasRef}
+          className="h-36 w-full rounded-lg bg-background/40"
+          aria-label={t('music.visualizer')}
+        />
         <div className="flex flex-wrap items-center gap-2 text-sm">
           <span className="font-medium">{t('music.visualizer')}</span>
           {VISUALIZER_PRESETS.map((preset) => (
@@ -471,7 +485,9 @@ export function MusicNowPlayingView(props: Props) {
                   <button
                     type="button"
                     className="rounded-md border px-2 py-0.5"
-                    onClick={() => setOffsets((current) => withLyricsOffset(current, offsetKey, offsetMs - 250))}
+                    onClick={() =>
+                      setOffsets((current) => withLyricsOffset(current, offsetKey, offsetMs - 250))
+                    }
                   >
                     −250 ms
                   </button>
@@ -482,7 +498,9 @@ export function MusicNowPlayingView(props: Props) {
                   <button
                     type="button"
                     className="rounded-md border px-2 py-0.5"
-                    onClick={() => setOffsets((current) => withLyricsOffset(current, offsetKey, offsetMs + 250))}
+                    onClick={() =>
+                      setOffsets((current) => withLyricsOffset(current, offsetKey, offsetMs + 250))
+                    }
                   >
                     +250 ms
                   </button>

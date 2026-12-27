@@ -93,15 +93,13 @@ export function alignFootprints(board: Board, uuids: string[], mode: AlignMode):
     if (mode === 'right') x += Math.max(...bounds.map((b) => b.box.right)) - box.right;
     if (mode === 'center-x')
       x =
-        (Math.min(...bounds.map((b) => b.box.left)) +
-          Math.max(...bounds.map((b) => b.box.right))) /
+        (Math.min(...bounds.map((b) => b.box.left)) + Math.max(...bounds.map((b) => b.box.right))) /
         2;
     if (mode === 'top') y += Math.min(...bounds.map((b) => b.box.top)) - box.top;
     if (mode === 'bottom') y += Math.max(...bounds.map((b) => b.box.bottom)) - box.bottom;
     if (mode === 'center-y')
       y =
-        (Math.min(...bounds.map((b) => b.box.top)) +
-          Math.max(...bounds.map((b) => b.box.bottom))) /
+        (Math.min(...bounds.map((b) => b.box.top)) + Math.max(...bounds.map((b) => b.box.bottom))) /
         2;
     positions.set(fp.uuid, { x, y });
   }
@@ -153,7 +151,9 @@ export function arrangeGrid(
     throw new Error('columns must be an integer between 1 and 1000');
   const ordered =
     options.order === 'reference'
-      ? [...movable].sort((a, b) => a.reference.localeCompare(b.reference, undefined, { numeric: true }))
+      ? [...movable].sort((a, b) =>
+          a.reference.localeCompare(b.reference, undefined, { numeric: true }),
+        )
       : uuids
           .map((uuid) => movable.find((fp) => fp.uuid === uuid))
           .filter((fp): fp is FootprintInstance => Boolean(fp));
@@ -365,7 +365,14 @@ export function setFootprintPosition(
   position: FootprintPosition,
 ): PlacementResult {
   const source = sourceFootprint(board, uuid);
-  if (source.locked && position.locked !== false && (position.x !== undefined || position.y !== undefined || position.angle !== undefined || position.layer !== undefined))
+  if (
+    source.locked &&
+    position.locked !== false &&
+    (position.x !== undefined ||
+      position.y !== undefined ||
+      position.angle !== undefined ||
+      position.layer !== undefined)
+  )
     throw new Error(`${source.reference} is locked`);
   return {
     board: {

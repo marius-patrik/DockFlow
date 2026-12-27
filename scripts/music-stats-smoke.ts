@@ -14,11 +14,46 @@ const at = (daysAgo: number, hour: number) => {
   return date;
 };
 const tracks: MusicStatsTrackLike[] = [
-  { id: 1, title: 'Co Ty Oči??', artist: 'Yzomandias', album: 'Album', genre: 'Hip hop', year: 2023, rating: 5, bpm: 140, durationMs: 180_000, favourite: true },
-  { id: 2, title: 'Druhá', artist: 'Yzomandias', album: 'Album', genre: 'Hip hop', year: 2023, rating: 4, bpm: 90, durationMs: 120_000 },
-  { id: 3, title: 'Jazzová', artist: 'Iný', album: 'Iné', genre: 'Jazz', year: 2000, rating: 0, bpm: null, durationMs: 60_000 },
+  {
+    id: 1,
+    title: 'Co Ty Oči??',
+    artist: 'Yzomandias',
+    album: 'Album',
+    genre: 'Hip hop',
+    year: 2023,
+    rating: 5,
+    bpm: 140,
+    durationMs: 180_000,
+    favourite: true,
+  },
+  {
+    id: 2,
+    title: 'Druhá',
+    artist: 'Yzomandias',
+    album: 'Album',
+    genre: 'Hip hop',
+    year: 2023,
+    rating: 4,
+    bpm: 90,
+    durationMs: 120_000,
+  },
+  {
+    id: 3,
+    title: 'Jazzová',
+    artist: 'Iný',
+    album: 'Iné',
+    genre: 'Jazz',
+    year: 2000,
+    rating: 0,
+    bpm: null,
+    durationMs: 60_000,
+  },
 ];
-const entry = (track: MusicStatsTrackLike, daysAgo: number, hour: number): MusicHistoryEntryLike => ({
+const entry = (
+  track: MusicStatsTrackLike,
+  daysAgo: number,
+  hour: number,
+): MusicHistoryEntryLike => ({
   trackId: track.id,
   title: track.title,
   artist: track.artist,
@@ -44,7 +79,10 @@ assert.equal(week.topArtists[0].name, 'Yzomandias');
 assert.equal(week.topGenres[0].name, 'Hip hop');
 assert.equal(week.listeningMs, 180_000 * 3 + 120_000);
 assert.equal(week.byHour[20], 3);
-assert.equal(week.heatmap.flat().reduce((a, b) => a + b, 0), 5);
+assert.equal(
+  week.heatmap.flat().reduce((a, b) => a + b, 0),
+  5,
+);
 assert.equal(week.currentStreakDays, 3);
 assert.equal(week.longestStreakDays, 3);
 assert.equal(week.taste.averageBpm, 128);

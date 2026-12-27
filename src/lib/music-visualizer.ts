@@ -104,7 +104,10 @@ export function spectrumBars(
 }
 
 /** RMS + peak of a time-domain frame (bytes centred on 128, or floats -1..1). */
-export function frameLevels(frame: ArrayLike<number>, byteFrame = true): { rms: number; peak: number } {
+export function frameLevels(
+  frame: ArrayLike<number>,
+  byteFrame = true,
+): { rms: number; peak: number } {
   if (!frame.length) return { rms: 0, peak: 0 };
   let sum = 0;
   let peak = 0;
@@ -202,8 +205,7 @@ export function artworkPalette(pixels: ArrayLike<number>): ArtworkPalette | null
           : best,
       dominant,
     );
-  const luminance =
-    (0.2126 * dominant.r + 0.7152 * dominant.g + 0.0722 * dominant.b) / 255;
+  const luminance = (0.2126 * dominant.r + 0.7152 * dominant.g + 0.0722 * dominant.b) / 255;
   return {
     dominant: rgbToHex(dominant.r, dominant.g, dominant.b),
     vibrant: rgbToHex(vibrant.r, vibrant.g, vibrant.b),
@@ -217,11 +219,7 @@ export function artworkPalette(pixels: ArrayLike<number>): ArtworkPalette | null
  * mono PCM samples (float -1..1 or int16 when `int16`), normalised so
  * the loudest bucket is 1 (silence stays 0).
  */
-export function waveformPeaks(
-  samples: ArrayLike<number>,
-  buckets = 240,
-  int16 = false,
-): number[] {
+export function waveformPeaks(samples: ArrayLike<number>, buckets = 240, int16 = false): number[] {
   const count = Math.max(1, Math.min(2000, Math.floor(buckets)));
   const out = new Array<number>(count).fill(0);
   if (!samples.length) return out;
@@ -238,7 +236,8 @@ export function waveformPeaks(
     out[bucket] = peak;
     if (peak > loudest) loudest = peak;
   }
-  if (loudest > 0) for (let i = 0; i < count; i++) out[i] = Math.round(((out[i] ?? 0) / loudest) * 1000) / 1000;
+  if (loudest > 0)
+    for (let i = 0; i < count; i++) out[i] = Math.round(((out[i] ?? 0) / loudest) * 1000) / 1000;
   return out;
 }
 

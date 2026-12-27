@@ -20,7 +20,16 @@ const shaInput = z
   .trim()
   .regex(/^[0-9a-f]{7,64}$/i, 'Invalid commit sha');
 const branchInput = ownerRepoInput.extend({ branch: refNameInput });
-const reactionInput = z.enum(['+1', '-1', 'laugh', 'confused', 'heart', 'hooray', 'rocket', 'eyes']);
+const reactionInput = z.enum([
+  '+1',
+  '-1',
+  'laugh',
+  'confused',
+  'heart',
+  'hooray',
+  'rocket',
+  'eyes',
+]);
 
 const mapCommitRow = (commit: {
   sha: string;
@@ -131,8 +140,7 @@ export const githubRefsProcedures = {
         requiredLinearHistory: data.required_linear_history?.enabled ?? false,
         allowForcePushes: data.allow_force_pushes?.enabled ?? false,
         allowDeletions: data.allow_deletions?.enabled ?? false,
-        requiredConversationResolution:
-          data.required_conversation_resolution?.enabled ?? false,
+        requiredConversationResolution: data.required_conversation_resolution?.enabled ?? false,
       };
     } catch (error) {
       if ((error as { status?: number })?.status === 404) return { protected: false };
@@ -288,7 +296,9 @@ export const githubRefsProcedures = {
     }),
 
   githubReactCommitComment: protectedProcedure
-    .input(ownerRepoInput.extend({ commentId: z.number().int().positive(), reaction: reactionInput }))
+    .input(
+      ownerRepoInput.extend({ commentId: z.number().int().positive(), reaction: reactionInput }),
+    )
     .mutation(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>

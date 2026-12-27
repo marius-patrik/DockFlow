@@ -62,7 +62,11 @@ describe('kicad placement', () => {
     );
     expect(result.board.footprints.map((fp) => fp.x)).toEqual([0, 5, 10]);
     expect(() =>
-      distributeFootprints(board, board.footprints.slice(0, 2).map((fp) => fp.uuid), 'vertical'),
+      distributeFootprints(
+        board,
+        board.footprints.slice(0, 2).map((fp) => fp.uuid),
+        'vertical',
+      ),
     ).toThrow();
   });
 
@@ -135,9 +139,9 @@ describe('kicad placement', () => {
       orient: 'tangent',
     });
     expect(circular.created).toHaveLength(3);
-    expect(circular.board.footprints.some((fp) => Math.abs(fp.x) < 1e-6 && Math.abs(fp.y - 20) < 1e-6)).toBe(
-      true,
-    );
+    expect(
+      circular.board.footprints.some((fp) => Math.abs(fp.x) < 1e-6 && Math.abs(fp.y - 20) < 1e-6),
+    ).toBe(true);
   });
 
   test('exact position, any angle, lock guard', () => {

@@ -126,7 +126,9 @@ export function BoardEditor({
     patch((b) => ({
       ...b,
       footprints: b.footprints.map((fp) =>
-        fp.uuid === selected && !fp.locked ? { ...fp, layer: fp.layer === 'F.Cu' ? 'B.Cu' : 'F.Cu' } : fp,
+        fp.uuid === selected && !fp.locked
+          ? { ...fp, layer: fp.layer === 'F.Cu' ? 'B.Cu' : 'F.Cu' }
+          : fp,
       ),
     }));
   }, [patch, selected]);
@@ -469,7 +471,19 @@ export function BoardEditor({
       ctx.lineTo(pxX(marker.x) - 5, pxY(marker.y) + 5);
       ctx.stroke();
     }
-  }, [board, view, selected, selectedSet, highlightNet, nest, drc, routeStart, zonePoints, cursor, visible]);
+  }, [
+    board,
+    view,
+    selected,
+    selectedSet,
+    highlightNet,
+    nest,
+    drc,
+    routeStart,
+    zonePoints,
+    cursor,
+    visible,
+  ]);
 
   const toBoard = (event: React.PointerEvent): [number, number] => {
     const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
@@ -730,7 +744,9 @@ export function BoardEditor({
             }
             if (hit && event.shiftKey) {
               setSelectedSet((cur) =>
-                cur.includes(hit.uuid) ? cur.filter((uuid) => uuid !== hit.uuid) : [...cur, hit.uuid],
+                cur.includes(hit.uuid)
+                  ? cur.filter((uuid) => uuid !== hit.uuid)
+                  : [...cur, hit.uuid],
               );
               setSelected(hit.uuid);
               return;
