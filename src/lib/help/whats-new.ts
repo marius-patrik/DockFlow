@@ -14,6 +14,12 @@ export interface WhatsNewEntry {
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    date: '2026-12-28',
+    title:
+      'Database hardening: every per-account table is indexed for owner lookups and recent-first lists, the connection pool is bounded with query timeouts, and a database audit gate keeps new tables owner-scoped and indexed',
+    surface: 'Database',
+  },
+  {
     date: '2026-12-27',
     title:
       'Windows XP profile: Luna blue gradient taskbar and title bars, green labelled Start button, beige surfaces, Tahoma type, red close button, taskbar labels always on and sound cues enabled — pick it in Settings or the welcome look picker',
@@ -241,7 +247,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
-      'Evidence bundles for slice review: one command prints a branch\'s risk tier, diff by area and same-change checks (tests, docs, no profile special-cases, no secrets), blocking merge on missing evidence',
+      "Evidence bundles for slice review: one command prints a branch's risk tier, diff by area and same-change checks (tests, docs, no profile special-cases, no secrets), blocking merge on missing evidence",
     surface: 'Autonomy tooling',
   },
   {
