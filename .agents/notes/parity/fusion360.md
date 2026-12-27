@@ -447,28 +447,28 @@
 
 ## 6. Form / T-Spline Sculpting
 
-- [ ] Create form body (T-spline) inside design, edit-form mode
-- [ ] Form primitives: box, cylinder, sphere, torus, quadball, plane, pipe
-- [ ] Form faces/edges/vertices selection modes
-- [ ] Edit form: translate/rotate/scale triad on selection
-- [ ] Edit form: soft modification falloff radius
-- [ ] Insert edge / insert point on T-spline
-- [ ] Subdivide faces
-- [ ] Bridge between faces/edges
-- [ ] Fill hole in form body
-- [ ] Crease / uncrease edges (sharp vs smooth)
-- [ ] Weld vertices, merge edges
-- [ ] Symmetry: mirror symmetry plane on form, clear symmetry
-- [ ] Circular symmetry (radial repeats) on form
-- [ ] Thicken form body (wall, direction)
+- [x] Create form body (T-spline) inside design, edit-form mode
+- [x] Form primitives: box, cylinder, sphere, torus, quadball, plane, pipe
+- [x] Form faces/edges/vertices selection modes
+- [x] Edit form: translate/rotate/scale triad on selection
+- [x] Edit form: soft modification falloff radius
+- [x] Insert edge / insert point on T-spline
+- [x] Subdivide faces
+- [x] Bridge between faces/edges
+- [x] Fill hole in form body
+- [x] Crease / uncrease edges (sharp vs smooth)
+- [x] Weld vertices, merge edges
+- [x] Symmetry: mirror symmetry plane on form, clear symmetry
+- [x] Circular symmetry (radial repeats) on form
+- [x] Thicken form body (wall, direction)
 - [ ] Pull form to reference surface/mesh (snap to scan data)
-- [ ] Interpolate spline surface through form control points
-- [ ] Convert form to solid/surface B-rep on finish-form
-- [ ] Convert B-rep face to form body (reverse direction)
-- [ ] Form body in timeline: edit reopens sculpt session, downstream updates
+- [x] Interpolate spline surface through form control points
+- [x] Convert form to solid/surface B-rep on finish-form
+- [x] Convert B-rep face to form body (reverse direction)
+- [x] Form body in timeline: edit reopens sculpt session, downstream updates
 - [ ] Display modes: smooth, box (control net), smooth+box overlay
-- [ ] Star points / T-junctions handled without surface defects
-- [ ] Self-intersection warning during form edit
+- [x] Star points / T-junctions handled without surface defects
+- [x] Self-intersection warning during form edit
 
 ## 7. Sheet Metal
 

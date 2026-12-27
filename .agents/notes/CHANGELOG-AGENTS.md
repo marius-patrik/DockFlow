@@ -5299,3 +5299,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/lib/cad/modify.ts`. Unit 5/5 new + i18n parity, cad-smoke
   analytic volumes. 5 parity boxes flipped (533 checked / 185 open
   of 718).
+- 2026-12-28: CAD parity slice 33 form / T-spline sculpting (§6,
+  stacked on slice 32 surface depth): `form` timeline feature
+  (primitive control nets box/cylinder/sphere/torus/quadball/plane/
+  pipe, sourceFace B-rep seed, replayed operations edit/insertEdge/
+  insertPoint/subdivide/bridge/fillHole/crease/weld/mergeEdges/
+  symmetry/circularSymmetry/thicken/pull/convert), pure engine
+  `src/lib/cad/form.ts` (Catmull-Clark smooth surface, star-point/
+  T-junction/self-intersection analysis), kernel net sewing +
+  finish-form solid/surface, `cad.form.catalogue/resolve/primitive/
+  analyze/interpolate` auto-MCP (verified in tool registry), Form
+  sidebar section EN/CS/SK. Unit 7/7 new + i18n parity; cad-smoke
+  form checks added but kernel smoke skipped on desktop (no OCCT
+  venv), kernel net logic stub-verified against the TS engine.
+  20 parity boxes flipped (553 checked / 165 open of 718); pull-to-
+  scan-mesh and viewport display modes stay open.
