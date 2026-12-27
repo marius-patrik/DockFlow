@@ -17,10 +17,26 @@ export type * from './cad/electronics-types';
 export type * from './cad/render-types';
 export type * from './cad/viewport-types';
 
+/**
+ * Entity role (parity §3): construction/centreline/reference
+ * entities never form profile faces; centreline entities are the
+ * revolve/pattern axis candidates. Absent = normal profile geometry.
+ */
+export type CadSketchEntityRole = 'normal' | 'construction' | 'centreline' | 'reference';
+
 export type CadSketchEntity =
-  | { type: 'line'; x1: number; y1: number; x2: number; y2: number }
-  | { type: 'arc'; x1: number; y1: number; xm: number; ym: number; x2: number; y2: number }
-  | { type: 'circle'; cx: number; cy: number; r: number };
+  | { type: 'line'; x1: number; y1: number; x2: number; y2: number; role?: CadSketchEntityRole }
+  | {
+      type: 'arc';
+      x1: number;
+      y1: number;
+      xm: number;
+      ym: number;
+      x2: number;
+      y2: number;
+      role?: CadSketchEntityRole;
+    }
+  | { type: 'circle'; cx: number; cy: number; r: number; role?: CadSketchEntityRole };
 
 /** Reference to a named point of a sketch entity (by entity index). */
 export interface CadPointRef {
@@ -84,15 +100,67 @@ export type CadConstraint =
       driven?: boolean;
     };
 
+/** Where a sketch sits (parity §3). `planeId` on the feature is the
+ * legacy spelling of the construction host and still wins when set. */
+export type CadSketchHost =
+  | { kind: 'origin'; plane: 'XY' | 'XZ' | 'YZ' }
+  | { kind: 'construction'; planeId: string }
+  | { kind: 'planar-face'; face: 'top' | 'bottom'; offset: number }
+  | {
+      kind: 'tangent-cylinder';
+      centre: [number, number];
+      radius: number;
+      angleDeg: number;
+    };
+
+/** Sketch point (parity §3): construction or reference. */
+export interface CadSketchPoint {
+  id: string;
+  x: number;
+  y: number;
+  role: 'construction' | 'reference';
+}
+
+/** Sketch text (parity §3); explodes to stroke-font profile lines. */
+export interface CadSketchText {
+  id: string;
+  text: string;
+  x: number;
+  y: number;
+  height: number;
+  font: string;
+  bold?: boolean;
+  italic?: boolean;
+  align: 'left' | 'centre' | 'right';
+  /** Entity index whose curve the text follows, when on a path. */
+  pathEntityIndex?: number;
+}
+
+/** Included 3D geometry kept with the sketch for projection (§3). */
+export interface CadSketchReference3d {
+  id: string;
+  kind: 'point' | 'line' | 'polyline';
+  points: Array<[number, number, number]>;
+}
+
 export interface CadSketchFeature {
   id: string;
   kind: 'sketch';
   name: string;
-  plane: 'XY';
-  /** Construction-plane feature this sketch sits on (default: XY origin). */
+  plane: 'XY' | 'XZ' | 'YZ';
+  /** Construction-plane feature this sketch sits on (default: origin). */
   planeId?: string;
+  host?: CadSketchHost;
+  /** Normal flip + horizontal/vertical axis choice. */
+  orientation?: { flipNormal?: boolean; swapAxes?: boolean };
+  visible?: boolean;
+  /** Owning component instance id; absent = root component. */
+  componentId?: string;
   entities: CadSketchEntity[];
   constraints?: CadConstraint[];
+  points?: CadSketchPoint[];
+  texts?: CadSketchText[];
+  reference3d?: CadSketchReference3d[];
 }
 
 /** Entities a constraint touches (for Jacobian sparsity + UI listing). */
