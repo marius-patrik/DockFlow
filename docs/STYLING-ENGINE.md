@@ -327,7 +327,7 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Serif/display font vars `--font-serif`, `--font-display`
 - [x] Font feature settings var `--font-feature-settings` on body
 - [x] Per-surface font vars `--font-sidebar/--font-tabs/--font-statusbar`
-- [ ] Text truncation/fade width var for tab/list labels
+- [x] Text truncation/fade width var for tab/list labels
 
 ## F. Iconography
 
@@ -338,11 +338,11 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Activity/dock icon size vars
 - [ ] Icon pack format documented + importable (VS Code product
   icon theme / Codicons, Seti file icons)
-- [ ] Icon container shape var (squircle/circle/square, macOS
+- [x] Icon container shape var (squircle/circle/square, macOS
   app-icon mask) for dock buttons
-- [ ] Icon shadow var (dock icons)
-- [ ] Badge position/size/font vars shared by all rails
-- [ ] Empty-state illustration size/opacity vars
+- [x] Icon shadow var (dock icons)
+- [x] Badge position/size/font vars shared by all rails
+- [x] Empty-state illustration size/opacity vars
 
 ## G. Shape, border, shadow
 
@@ -363,6 +363,12 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Concentric-radius rule encoded: `--menu-item-radius` =
   `max(0px, --menu-radius − --menu-padding)`, computed not hand-set;
   dialog footer follows `--dialog-radius`
+- [x] Radius scale tokens (sm/md/lg/xl/full) derived from `--radius`
+- [x] Border style var (solid/dashed) per surface class
+- [x] Menu/dialog/popover radius + shadow vars (currently shared)
+- [x] Button/input radius vars independent of `--radius`
+- [ ] Concentric-radius rule encoded: inner radius = outer −
+  inset, computed not hand-set (omnibar pill, dock buttons)
 
 ## H. Motion
 

@@ -405,8 +405,32 @@ svg.lucide.size-12, [data-icon].size-12 { width: calc(var(--icon-size) * 3); hei
   }
 }
 
-:root {
+":root {
   --radius: 0.625rem;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-full: 999px;
+  --menu-radius: var(--radius-lg);
+  --dialog-radius: var(--radius-xl);
+  --popover-radius: var(--radius-lg);
+  --button-radius: var(--radius-lg);
+  --input-radius: var(--radius-lg);
+  --menu-shadow: var(--shadow-md);
+  --dialog-shadow: var(--shadow-lg);
+  --popover-shadow: var(--shadow-md);
+  --border-style: solid;
+  --label-fade-width: 0px;
+  --badge-min-size: 14px;
+  --badge-font-size: 9px;
+  --badge-offset-x: 4px;
+  --badge-offset-y: 6px;
+  --badge-radius: var(--radius-full);
+  --icon-container-radius: var(--dock-button-radius);
+  --icon-shadow: none;
+  --empty-state-icon-size: 40px;
+  --empty-state-opacity: 0.6;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
@@ -3517,6 +3541,65 @@ html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-high
 [data-pinned-surface="activity-bar"] [data-activity-badge] {
   background-color: var(--activitybar-badge-background);
   color: var(--activitybar-badge-foreground);
+}
+/* Shape system (STYLING-ENGINE §F/§G): per-surface radius/shadow/border
+   style, shared rail badges, dock icon container, label fade. Defaults
+   reproduce the stock look; profiles override as data. */
+[data-slot="dropdown-menu-content"],
+[data-slot="dropdown-menu-sub-content"],
+[data-slot="context-menu-content"],
+[data-slot="menubar-content"],
+[data-slot="select-content"] {
+  border-radius: var(--menu-radius);
+  box-shadow: var(--menu-shadow);
+  border-style: var(--border-style);
+}
+[data-slot="dialog-content"],
+[data-slot="alert-dialog-content"] {
+  border-radius: var(--dialog-radius);
+  box-shadow: var(--dialog-shadow);
+  border-style: var(--border-style);
+}
+[data-slot="popover-content"],
+[data-slot="tooltip-content"] {
+  border-radius: var(--popover-radius);
+  box-shadow: var(--popover-shadow);
+  border-style: var(--border-style);
+}
+[data-slot="button"] {
+  border-radius: var(--button-radius);
+  border-style: var(--border-style);
+}
+[data-slot="input"],
+[data-slot="textarea"],
+[data-slot="select-trigger"] {
+  border-radius: var(--input-radius);
+  border-style: var(--border-style);
+}
+[data-activity-badge] {
+  top: var(--badge-offset-y);
+  right: var(--badge-offset-x);
+  min-width: var(--badge-min-size);
+  min-height: var(--badge-min-size);
+  border-radius: var(--badge-radius);
+  font-size: var(--badge-font-size);
+  line-height: var(--badge-min-size);
+  text-align: center;
+}
+[data-pinned-surface="dock-floating"] button {
+  border-radius: var(--icon-container-radius);
+  box-shadow: var(--icon-shadow);
+}
+.dv-tab .dv-default-tab-content,
+[data-slot="sidebar-menu-button"] > span:last-child {
+  mask-image: linear-gradient(to right, black calc(100% - var(--label-fade-width)), transparent);
+}
+[data-slot="empty"] {
+  opacity: var(--empty-state-opacity);
+}
+[data-slot="empty-icon"] svg {
+  width: var(--empty-state-icon-size);
+  height: var(--empty-state-icon-size);
 }
 /* Sidebar edge border (width 0 by default; flush profiles pin 1px). */
 [data-slot="sidebar-container"][data-side="left"] [data-slot="sidebar-inner"] {
