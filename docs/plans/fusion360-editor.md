@@ -3,9 +3,19 @@
 Status: slice 1 landed 2026-12-27 (sketch+extrude, OCCT worker, STEP,
 panel, MCP tools; ADR-0029); slice 2 landed 2026-12-27 (constraint
 solver: LM over entity parameters in `src/lib/cad/solve-sketch.ts`,
-`cad.solveSketch`, solve-before-recompute, diagnostics, dimensions;
-27 parity boxes checked). Implementation tracked in
-`docs/parity/fusion360.md` (718 items). Positive statements only;
+`cad.solveSketch`, solve-before-recompute, diagnostics, dimensions);
+slice 3 landed 2026-12-27 (solid core: primitives box/cylinder/sphere/
+cone/torus, revolve, extrude symmetric/two-sided/intersect, fillet/
+chamfer by edge selector all/vertical/horizontal, shell inside/outside
+with top/bottom opening, draft of vertical faces, hole simple/
+counterbore/countersink with through-all + drill point, mirror about
+origin planes, rectangular/circular body patterns with suppressed
+instances, non-uniform scale, move/copy, parameters + expressions
+resolved server-side, timeline suppress/reorder/delete + feature
+inspector, inertia in mass properties; failing features record an
+error state and keep the previous body; 46 parity boxes checked,
+verified by analytic volumes in `scripts/cad-smoke.ts`). Implementation tracked in
+`docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency
 choice below is flagged for Patrik** — recommendations carry trade-offs and
 land only after his decision (repo rule: discuss dependencies first).

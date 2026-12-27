@@ -177,9 +177,13 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   preserving placement, placement/rotate/flip, 45° routing + vias, zones,
   Edge.Cuts outline, layer appearance, ratsnest, DRC (clearance/short/
   unconnected/courtyard/annular), `kicad.board.*` MCP tools.
-  Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (718 items,
-  planned 2026-12-27), contract `docs/plans/fusion360-editor.md`; kernel/
-  solver/viewport/FEA/CAM dependency choices wait for Patrik.
+  Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (720 items),
+  contract `docs/plans/fusion360-editor.md`. Slice 3 (2026-12-27): solid
+  core in OCCT worker (primitives/revolve/fillet/chamfer/shell/draft/hole/
+  mirror/patterns/scale/move), parameters+expressions server-resolved,
+  timeline suppress/reorder, feature error states keep previous body.
+  Custom LM sketch solver stands in for planegcs (Patrik confirmation
+  pending); FEA/CAM dependency choices wait for Patrik.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items,
   planned 2026-12-27), contract `docs/plans/blender-editor.md`;
   renderer/kernel/physics/Cycles/`.blend`-bridge dependency choices

@@ -324,11 +324,11 @@
 
 ### Primitives and reference geometry
 
-- [ ] Box primitive (dimensions, placement plane, operation type)
-- [ ] Cylinder primitive
-- [ ] Sphere primitive
-- [ ] Cone primitive
-- [ ] Torus primitive
+- [x] Box primitive (dimensions, placement plane, operation type)
+- [x] Cylinder primitive
+- [x] Sphere primitive
+- [x] Cone primitive
+- [x] Torus primitive
 - [ ] Coil primitive (revolutions, height, taper, section shape)
 - [ ] Pipe primitive (path, section diameter, hollow option)
 - [ ] Construction plane: offset from face/plane
@@ -342,13 +342,13 @@
 
 ### Sketch-based features
 
-- [ ] Extrude: distance, symmetric, two-sided extents
+- [x] Extrude: distance, symmetric, two-sided extents
 - [ ] Extrude: to object / to face / through all extents
 - [ ] Extrude: taper angle (draft on extrude walls)
-- [ ] Extrude operations: new body, join, cut, intersect
+- [x] Extrude operations: new body, join, cut, intersect
 - [ ] Extrude thin feature (wall thickness, side selection)
 - [ ] Revolve: angle, full, symmetric, to-object extents
-- [ ] Revolve operations: new body, join, cut, intersect
+- [x] Revolve operations: new body, join, cut, intersect
 - [ ] Sweep: profile along path, guide rail, guide surface
 - [ ] Sweep: orientation control (perpendicular, parallel, fixed twist)
 - [ ] Sweep: twist angle along path, scale along path
@@ -377,8 +377,8 @@
 - [ ] Fillet: corner blend / setback at three-edge corners
 - [ ] Chamfer: distance-distance, distance-angle, two distances
 - [ ] Chamfer: tangent propagation along edge chains
-- [ ] Shell: hollow body, wall thickness, faces to remove
-- [ ] Shell: inside/outside/both thickness direction
+- [x] Shell: hollow body, wall thickness, faces to remove
+- [x] Shell: inside/outside/both thickness direction
 - [ ] Draft: face draft about plane/edge, angle, parting line
 - [ ] Draft: split-face draft (both directions from parting line)
 - [ ] Thicken: surface to solid, thickness, side, join/cut
@@ -389,7 +389,7 @@
 - [ ] Split body by plane/face/sketch, keep both sides option
 - [ ] Combine: join, cut, intersect between bodies, keep-tool option
 - [ ] Boundary fill: enclosed volumes from surfaces/planes become solid
-- [ ] Scale body: uniform, non-uniform XYZ, about point/origin
+- [x] Scale body: uniform, non-uniform XYZ, about point/origin
 - [ ] Move/copy body: translate, rotate, point-to-point, free drag triad
 - [ ] Align bodies/components (face-to-face, axis alignment)
 - [ ] Press-pull direct edit: face offset, fillet radius, hole diameter
@@ -399,11 +399,11 @@
 
 - [ ] Mirror feature/body/component about plane or planar face
 - [ ] Rectangular pattern: two directions, spacing type (extent/spacing), count
-- [ ] Circular pattern: axis, total angle, count, suppression of instances
+- [x] Circular pattern: axis, total angle, count, suppression of instances
 - [ ] Pattern on path: instances along curve, orientation control
 - [ ] Pattern features, bodies, or components (type selector)
 - [ ] Pattern compute types: optimised / identical / adjust (reference tracking)
-- [ ] Suppress individual pattern instances
+- [x] Suppress individual pattern instances
 - [ ] Pattern of pattern (nested) recomputes correctly
 
 ### Bodies and components in modelling
@@ -416,7 +416,7 @@
 - [ ] Rigid group of components
 - [ ] Component origin planes/axes independent of root origin
 - [ ] Body properties: volume, area, mass, centroid, moments of inertia
-- [ ] Mass properties update live after every recompute
+- [x] Mass properties update live after every recompute
 
 ## 5. Surface Modelling
 
@@ -563,10 +563,10 @@
 
 ### Timeline / feature tree
 
-- [ ] Timeline strip: every feature, sketch, joint, pattern in order
+- [x] Timeline strip: every feature, sketch, joint, pattern in order
 - [ ] Roll timeline marker back/forward; model rebuilds to marker
 - [ ] Edit feature from timeline (dialog reopens with stored inputs)
-- [ ] Suppress/unsuppress feature; downstream features adapt
+- [x] Suppress/unsuppress feature; downstream features adapt
 - [ ] Delete feature with reference-healing prompt
 - [ ] Reorder features by drag where dependencies allow
 - [ ] Feature groups in timeline (named, collapsible)
@@ -574,7 +574,7 @@
 - [ ] Base feature from imported geometry (§1)
 - [ ] Capture position feature for moved components
 - [ ] Recompute all (force full rebuild) command
-- [ ] Recompute errors: feature flagged, error message names cause
+- [x] Recompute errors: feature flagged, error message names cause
 - [ ] Warning state: feature succeeds with warning (e.g. tangent lost)
 - [ ] Reference repair: lost face/edge reference re-pick UI (topological naming)
 - [ ] Design history toggle: capture / do-not-capture per design
@@ -591,7 +591,7 @@
 
 - [ ] User parameters: name, value, unit, comment
 - [ ] Model parameters: every dimension/feature input listed, renamable
-- [ ] Parameter expressions: arithmetic, functions (sin, sqrt, round, floor…)
+- [x] Parameter expressions: arithmetic, functions (sin, sqrt, round, floor…)
 - [ ] Parameter references by name in any dimension field
 - [ ] Unit-aware expressions (mm + in converts, unit mismatch flagged)
 - [ ] Conditional expressions (if/then) in parameters
