@@ -2,10 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Bookmark, Clapperboard, ListVideo, Plus, ScanSearch, Star } from 'lucide-react';
 import { useState } from 'react';
 import { PanelSidebar } from '@/components/PanelSidebar';
-import { VideoConvertSection } from '@/components/video/VideoConvertSection';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { VideoConvertSection } from '@/components/video/VideoConvertSection';
+import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
 import { useTRPC } from '@/lib/trpc';
 
 /** Video library sidebar (slice 3): scan, continue watching, library
@@ -16,11 +17,13 @@ export function VideoLibrarySidebar({
   positionSec,
   onPlay,
   onSeek,
+  onPlayUrl,
 }: {
   currentPath: string;
   positionSec: number;
   onPlay: (path: string, resumeSec: number) => void;
   onSeek: (sec: number) => void;
+  onPlayUrl: (url: string) => void;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -32,10 +35,7 @@ export function VideoLibrarySidebar({
   const playlists = useQuery(trpc.video.playlists.queryOptions());
   const stats = useQuery(trpc.video.libraryStats.queryOptions());
   const bookmarks = useQuery(
-    trpc.video.bookmarks.queryOptions(
-      { path: currentPath },
-      { enabled: currentPath.length > 0 },
-    ),
+    trpc.video.bookmarks.queryOptions({ path: currentPath }, { enabled: currentPath.length > 0 }),
   );
   const invalidate = () => void queryClient.invalidateQueries({ queryKey: [['video']] });
   const scan = useMutation(
@@ -49,9 +49,7 @@ export function VideoLibrarySidebar({
       onError: (error) => toast.add({ title: error.message }),
     }),
   );
-  const update = useMutation(
-    trpc.video.libraryUpdate.mutationOptions({ onSuccess: invalidate }),
-  );
+  const update = useMutation(trpc.video.libraryUpdate.mutationOptions({ onSuccess: invalidate }));
   const createPlaylist = useMutation(
     trpc.video.playlistCreate.mutationOptions({ onSuccess: invalidate }),
   );
@@ -63,7 +61,11 @@ export function VideoLibrarySidebar({
   );
 
   return (
-    <PanelSidebar id="video-library" defaultWidth={288} className="flex flex-col gap-3 overflow-y-auto p-3">
+    <PanelSidebar
+      id="video-library"
+      defaultWidth={288}
+      className="flex flex-col gap-3 overflow-y-auto p-3"
+    >
       <div className="flex items-center gap-2 text-sm font-medium">
         <Clapperboard className="size-4" /> Library
         {stats.data ? (
@@ -104,7 +106,10 @@ export function VideoLibrarySidebar({
               onClick={() => onPlay(item.path, item.positionSec)}
             >
               {item.title}
-              <span className="text-xs text-muted-foreground"> · {Math.round(item.positionSec / 60)}m in</span>
+              <span className="text-xs text-muted-foreground">
+                {' '}
+                · {Math.round(item.positionSec / 60)}m in
+              </span>
             </button>
           ))}
         </section>
@@ -222,7 +227,8 @@ export function VideoLibrarySidebar({
                 className="flex-1 text-left hover:bg-accent"
                 onClick={() => onSeek(bookmark.positionSec)}
               >
-                {bookmark.name || `${Math.floor(bookmark.positionSec / 60)}:${String(bookmark.positionSec % 60).padStart(2, '0')}`}
+                {bookmark.name ||
+                  `${Math.floor(bookmark.positionSec / 60)}:${String(bookmark.positionSec % 60).padStart(2, '0')}`}
               </button>
               <button
                 type="button"
@@ -236,14 +242,13 @@ export function VideoLibrarySidebar({
           <Button
             size="sm"
             variant="outline"
-            onClick={() =>
-              addBookmark.mutate({ path: currentPath, positionSec, name: '' })
-            }
+            onClick={() => addBookmark.mutate({ path: currentPath, positionSec, name: '' })}
           >
             <Plus /> Bookmark here
           </Button>
         </section>
       ) : null}
+      <VideoNetworkSection onPlayUrl={onPlayUrl} onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
       <VideoConvertSection currentPath={currentPath} />
     </PanelSidebar>
   );

@@ -7,6 +7,13 @@
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import {
+  buildConvertArgs,
+  buildExtractArgs,
+  profileById,
+  validateSoutUrl,
+} from '../src/lib/video-convert';
+import { classifyStreamUrl, parseHlsPlaylist, parsePodcastFeed } from '../src/lib/video-network';
+import {
   DEFAULT_VIDEO_OPTIONS,
   decidePipeline,
   ensureSegments,
@@ -15,19 +22,8 @@ import {
   probeFile,
   snapshotFrame,
   storyboard,
+  videoRouter,
 } from '../src/server/video';
-import {
-  buildConvertArgs,
-  buildExtractArgs,
-  profileById,
-  validateSoutUrl,
-} from '../src/lib/video-convert';
-import { videoRouter } from '../src/server/video';
-import {
-  classifyStreamUrl,
-  parseHlsPlaylist,
-  parsePodcastFeed,
-} from '../src/lib/video-network';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 
 let failures = 0;
@@ -365,10 +361,24 @@ check(
 );
 const mp4Path = path.join(dir, 'net.mp4');
 await runArgs([
-  '-hide_banner', '-loglevel', 'error', '-y',
-  '-f', 'lavfi', '-i', 'testsrc2=size=320x240:rate=15:duration=6',
-  '-f', 'lavfi', '-i', 'sine=frequency=330:duration=6',
-  '-c:v', 'libx264', '-c:a', 'aac', '-shortest', mp4Path,
+  '-hide_banner',
+  '-loglevel',
+  'error',
+  '-y',
+  '-f',
+  'lavfi',
+  '-i',
+  'testsrc2=size=320x240:rate=15:duration=6',
+  '-f',
+  'lavfi',
+  '-i',
+  'sine=frequency=330:duration=6',
+  '-c:v',
+  'libx264',
+  '-c:a',
+  'aac',
+  '-shortest',
+  mp4Path,
 ]);
 const fixture = Bun.serve({
   port: 0,
@@ -389,11 +399,19 @@ const fixture = Bun.serve({
   },
 });
 const base = `http://127.0.0.1:${fixture.port}`;
-const master = parseHlsPlaylist(await (await fetch(`${base}/master.m3u8`)).text(), `${base}/master.m3u8`);
+const master = parseHlsPlaylist(
+  await (await fetch(`${base}/master.m3u8`)).text(),
+  `${base}/master.m3u8`,
+);
 check('hls master ladder', master.variants.length === 2 && master.variants[0]?.height === 1080);
 const feed = parsePodcastFeed(await (await fetch(`${base}/feed.xml`)).text());
 check('podcast episodes', feed.title === 'Smoke Pod' && feed.episodes.length === 1);
-const relay = await startRelay('smoke-user', `${base}/net.mp4`, {}, classifyStreamUrl(`${base}/net.mp4`));
+const relay = await startRelay(
+  'smoke-user',
+  `${base}/net.mp4`,
+  {},
+  classifyStreamUrl(`${base}/net.mp4`),
+);
 check('relay playlist ready', relay.playlistUrl.includes('/api/video/network/'));
 const relayPlaylist = await Bun.file(
   path.join(process.cwd(), 'data', 'video-cache', 'network', relay.id, 'index.m3u8'),

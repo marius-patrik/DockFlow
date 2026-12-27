@@ -180,14 +180,7 @@ export function buildRelayArgs(options: {
   const args = [FFMPEG, '-hide_banner', '-loglevel', 'warning', '-nostdin'];
   if (options.kind === 'rtsp') args.push('-rtsp_transport', 'tcp', '-timeout', '10000000');
   if (options.url.startsWith('http')) {
-    args.push(
-      '-reconnect',
-      '1',
-      '-reconnect_streamed',
-      '1',
-      '-reconnect_delay_max',
-      '5',
-    );
+    args.push('-reconnect', '1', '-reconnect_streamed', '1', '-reconnect_delay_max', '5');
     const headerLines = Object.entries(sanitizeHeaders(options.headers))
       .map(([k, v]) => `${k}: ${v}`)
       .join('\r\n');
@@ -230,13 +223,7 @@ interface RelayProbe {
 async function probeStreamUrl(url: string, kind: string): Promise<RelayProbe> {
   const args = [FFPROBE, '-hide_banner', '-loglevel', 'error'];
   if (kind === 'rtsp') args.push('-rtsp_transport', 'tcp', '-timeout', '10000000');
-  args.push(
-    '-show_entries',
-    'stream=codec_type,codec_name:format=duration',
-    '-of',
-    'json',
-    url,
-  );
+  args.push('-show_entries', 'stream=codec_type,codec_name:format=duration', '-of', 'json', url);
   const proc = Bun.spawn(args, { stdout: 'pipe', stderr: 'pipe' });
   const timer = setTimeout(() => proc.kill(), 20_000);
   const [stdout, stderr] = await Promise.all([
@@ -400,8 +387,7 @@ export async function handleNetworkRequest(request: Request): Promise<Response |
   if (!/^(index\.m3u8|seg\d{5}\.ts)$/.test(name))
     return Response.json({ error: 'bad segment name' }, { status: 400 });
   const file = Bun.file(path.join(RELAY_DIR, relay.id, name));
-  if (!(await file.exists()))
-    return Response.json({ error: 'segment not ready' }, { status: 404 });
+  if (!(await file.exists())) return Response.json({ error: 'segment not ready' }, { status: 404 });
   return new Response(file, {
     headers: {
       'content-type': name.endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp2t',
@@ -553,7 +539,10 @@ export const videoNetworkProcedures = {
       if (url.protocol !== 'http:' && url.protocol !== 'https:')
         throw new TRPCError({ code: 'BAD_REQUEST', message: 'Episodes download over http(s)' });
       const safeTitle =
-        input.title.replace(/[^\p{L}\p{N} _-]+/gu, '').trim().slice(0, 80) || 'episode';
+        input.title
+          .replace(/[^\p{L}\p{N} _-]+/gu, '')
+          .trim()
+          .slice(0, 80) || 'episode';
       const extension = path.extname(url.pathname).slice(0, 8) || '.mp3';
       const relative = `video-output/podcasts/${safeTitle}${extension}`;
       const { abs } = resolveWorkspacePath(relative);
@@ -564,8 +553,7 @@ export const videoNetworkProcedures = {
       }).catch((cause: unknown) => {
         throw new TRPCError({
           code: 'BAD_GATEWAY',
-          message: mapNetworkError(cause instanceof Error ? cause.message : String(cause))
-            .message,
+          message: mapNetworkError(cause instanceof Error ? cause.message : String(cause)).message,
         });
       });
       if (!response.ok || !response.body)

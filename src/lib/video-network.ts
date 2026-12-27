@@ -105,10 +105,8 @@ export function classifyStreamUrl(raw: string): StreamClassification {
   }
   if (scheme === 'http' || scheme === 'https' || scheme === 'webdav' || scheme === 'webdavs') {
     const webdav = scheme.startsWith('webdav');
-    if (/\.m3u8(\?|#|$)/.test(path + url.search))
-      return direct('hls', scheme, 'HLS stream', true);
-    if (/\.mpd(\?|#|$)/.test(path + url.search))
-      return direct('dash', scheme, 'DASH stream', true);
+    if (/\.m3u8(\?|#|$)/.test(path + url.search)) return direct('hls', scheme, 'HLS stream', true);
+    if (/\.mpd(\?|#|$)/.test(path + url.search)) return direct('dash', scheme, 'DASH stream', true);
     if (/\.(rss|xml|atom)(\?|#|$)/.test(path) || /\/feed\/?$/.test(path))
       return {
         kind: 'podcast',
@@ -500,7 +498,8 @@ export function mapNetworkError(raw: string): NetworkErrorInfo {
   const text = raw.toLowerCase();
   if (/401|403|unauthorized|forbidden|authentication/.test(text))
     return {
-      message: 'The stream refused access — it likely needs credentials or a referrer/cookie header.',
+      message:
+        'The stream refused access — it likely needs credentials or a referrer/cookie header.',
       retryable: false,
       action: 'check-credentials',
     };
