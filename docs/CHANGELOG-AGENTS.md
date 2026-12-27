@@ -3194,3 +3194,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   Keychain OTP digits/period/counter render the shared
   NumericInput with normaliser-matching bounds; no raw
   type=number left in those files; adoption pins extended.
+- 2026-12-27: UX phase 36 numeric-input adoption wave 3
+  (docs/plans/ux-phase36.md): Slide inspector and Vector
+  panel-controls `Num` helpers render the shared NumericInput
+  (`useId` ids, Slide bounds matching the old handler clamps,
+  durations unit-aware); no raw type=number left in either
+  helper; adoption pins extended.
