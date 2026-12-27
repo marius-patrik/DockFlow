@@ -5,6 +5,7 @@
  * The component owns state/effects; everything decidable lives here.
  */
 
+import { GITHUB_DOTCOM, normalizeGithubHostname } from './github-enterprise';
 import { type GitHubRepoTab, type GitHubRoute, parseGitHubUrl } from './github-route';
 
 export interface GitHubRouteHistory {
@@ -204,14 +205,29 @@ export function parsePersistedRoute(raw: string | null): GitHubRoute | null {
 }
 
 /**
- * Deep link from pasted text: the first github.com / gist.github.com URL
- * anywhere in the text routes in-app; anything else is not a deep link.
+ * Deep link from pasted text: the first URL for the connected host
+ * (github.com / gist.github.com, or the account's GHES hostname) anywhere
+ * in the text routes in-app; anything else is not a deep link.
  */
-export function extractGitHubRouteFromText(text: string): GitHubRoute | null {
-  const match = text.match(/https?:\/\/(?:www\.)?(?:gist\.)?github\.com[^\s<>"')\]]*/i);
+export function extractGitHubRouteFromText(
+  text: string,
+  hostname?: string | null,
+): GitHubRoute | null {
+  let host = GITHUB_DOTCOM;
+  try {
+    host = normalizeGithubHostname(hostname ?? GITHUB_DOTCOM);
+  } catch {
+    host = GITHUB_DOTCOM;
+  }
+  const escaped = host.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern =
+    host === GITHUB_DOTCOM
+      ? /https?:\/\/(?:www\.)?(?:gist\.)?github\.com[^\s<>"')\]]*/i
+      : new RegExp(`https?://${escaped}(?=[/\\s<>"')\\]]|$)[^\\s<>"')\\]]*`, 'i');
+  const match = text.match(pattern);
   if (!match) return null;
   // Trailing sentence punctuation is not part of the URL.
-  return parseGitHubUrl(match[0].replace(/[.,;:!?]+$/, ''));
+  return parseGitHubUrl(match[0].replace(/[.,;:!?]+$/, ''), host);
 }
 
 export interface GitHubThreadContextInput {
