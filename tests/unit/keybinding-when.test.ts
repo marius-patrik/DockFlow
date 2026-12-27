@@ -63,6 +63,37 @@ describe('when-clause disjointness', () => {
     expect(whenClausesAreDisjoint('a && editorTextFocus', 'b && !editorTextFocus')).toBe(true);
   });
 
+  test('equality vs inequality, including negated equality', () => {
+    expect(
+      whenClausesAreDisjoint("activePanelId == 'terminal'", "activePanelId != 'terminal'"),
+    ).toBe(true);
+    expect(
+      whenClausesAreDisjoint("!(activePanelId == 'terminal')", "activePanelId == 'terminal'"),
+    ).toBe(true);
+    expect(whenClausesAreDisjoint("activePanelId == 'terminal'", "activePanelId != 'files'")).toBe(
+      false,
+    );
+    expect(whenClausesAreDisjoint('a && count == 2', 'b && count != 2')).toBe(true);
+  });
+
+  test('loose equality coincides: numeric string and boolean forms overlap', () => {
+    // The evaluator compares loosely, so these pairs can both hold
+    // and must not be reported disjoint (that would hide a conflict).
+    expect(whenClausesAreDisjoint("count == '2'", 'count == 2')).toBe(false);
+    expect(whenClausesAreDisjoint('flag == true', 'flag == 1')).toBe(false);
+    expect(whenClausesAreDisjoint("count == '2'", 'count != 2')).toBe(true);
+    expect(whenClausesAreDisjoint("count == '2'", 'count == 3')).toBe(true);
+  });
+
+  test('truthiness against equality, with the loose-0 trap excluded', () => {
+    expect(whenClausesAreDisjoint('!editorTextFocus', 'editorTextFocus == true')).toBe(true);
+    expect(whenClausesAreDisjoint('!activePanelId', "activePanelId == 'terminal'")).toBe(true);
+    expect(whenClausesAreDisjoint('activePanelId', "activePanelId == ''")).toBe(true);
+    // '0' is truthy yet loosely equals false and 0: not disjoint.
+    expect(whenClausesAreDisjoint('!flag', 'flag == false')).toBe(false);
+    expect(whenClausesAreDisjoint('flag', 'flag == 0')).toBe(false);
+  });
+
   test('overlapping or unconditional clauses are not disjoint', () => {
     expect(whenClausesAreDisjoint('a', 'b')).toBe(false);
     expect(whenClausesAreDisjoint('a', 'a')).toBe(false);
