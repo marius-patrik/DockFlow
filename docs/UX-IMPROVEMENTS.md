@@ -557,7 +557,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   paste-URI (blank/invalid explained, no silent no-op), Document
   create-style (visible label, missing capture explained) and
   Document new comment (visible label, blank explained); wiring
-  pins in form-adoption tests.)
+  pins in form-adoption tests. Phase 49,
+  docs/plans/ux-phase49.md: adoption wave 7 — 3D brush-asset
+  save name (visible label, blank explained), point-cloud new
+  attribute (blank + duplicate name explained) and CAD add-in
+  manifest (visible label, blank + server parse errors on the
+  field); wiring pins in form-adoption tests.)
 - [x] **P0** Autocomplete/inputmode/autocapitalize correct per field
   (email, URL, code, search); paste never blocked. (Phase 29,
   docs/plans/ux-phase29.md: pure `src/lib/input-attributes/`

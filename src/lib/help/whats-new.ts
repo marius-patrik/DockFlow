@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Small forms explain themselves: saving a 3D brush asset with no name, adding a point-cloud attribute with a blank or duplicate name, and registering a CAD add-in with an empty or invalid manifest now show a named error and focus the field instead of a silently disabled button',
+    surface: '3D Model / CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Repository settings and admin in Repository now follow the app language (English, Czech, Slovak), including general settings, collaborators, rulesets, webhooks, Actions secrets, environments, deploy keys, Pages, moderation and the danger zone',
     surface: 'Repository → Settings',
   },
@@ -708,6 +714,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Advanced surfaces introduce themselves: shell layout, theme stack and context-menu editors explain what they do on first open',
     surface: 'Settings → Profiles / Context menu, shell layout edit',
+  },
+  {
+    date: '2026-12-27',
     title: 'Settings search speaks your words: try "dark", "taskbar" or "tmavý"',
     surface: 'Settings search',
   },
@@ -716,8 +725,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Density per surface (chrome, lists, forms, chat) and a touch mode with 44px targets in Settings',
     surface: 'Settings → Appearance',
+  },
+  {
+    date: '2026-12-27',
     title: 'First-use coach marks point out the omnibar, toolbar, pinned apps and context menus',
     surface: 'Shell',
+  },
+  {
+    date: '2026-12-27',
     title: "What's new entries now open the changed surface directly",
     surface: "Help → What's new",
     target: { kind: 'help', section: 'whats-new' },

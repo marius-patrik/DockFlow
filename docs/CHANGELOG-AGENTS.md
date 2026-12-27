@@ -4378,3 +4378,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   `document.insert.symbolCatalogue/symbols/equation/inkEquation`
   auto-MCP, EN/CS/SK. Unit 16/16 new. 5 parity boxes flipped
   (131 checked / 658 remain).
+- 2026-12-27: UX phase 49 form-error adoption wave 7
+  (`docs/plans/ux-phase49.md`): 3D brush-asset save name labelled
+  + blank explained, point-cloud attribute blank/duplicate
+  explained, CAD add-in manifest labelled with blank + server
+  parse errors on the field; shared summary/inline/focus pattern,
+  no new deps/keys. Wiring pins form-adoption 11/11. Also removed
+  a pre-existing duplicate `NumberField` import in
+  PointCloudProperties (local component already existed).
