@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Image interactive checks: mixer-brush stroke simulation with wet/mix/flow sliders over your image, content-aware sampling mask preview, screen-reader announcements in English, Czech and Slovak, and 14 verified interactive checks covering variable fonts, presence, keyboard-only editing, autosave and recovery',
+    surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Windows now minimise with an effect: scale shrinks into the dock or taskbar icon, genie squeezes in macOS-style, or none for instant — restore plays it in reverse, and reduced motion always wins',
     surface: 'Settings → Appearance',
     target: {

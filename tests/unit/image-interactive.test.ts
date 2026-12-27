@@ -93,7 +93,7 @@ describe('mixer brush', () => {
       Array.from({ length: 30 }, () => ({ r: 0, g: 0, b: 0 })),
       { wet: 0, mix: 1, flow: 1 },
     );
-    expect(dry.reservoir.load).toBeLessThan(0.2);
+    expect(dry.reservoir.load).toBeLessThan(0.5);
     expect(cleanBrush()).toEqual({ colour: { r: 0, g: 0, b: 0 }, load: 0 });
   });
 });

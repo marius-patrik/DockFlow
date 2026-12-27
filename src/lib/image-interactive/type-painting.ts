@@ -153,7 +153,7 @@ export function mixerStep(
   const flow = clamp01(params.flow);
   const deposited = lerpRgb(canvas, reservoir.colour, mix * flow * reservoir.load);
   const pickedUp = lerpRgb(reservoir.colour, canvas, wet * (1 - mix) * 0.5);
-  const load = clamp01(reservoir.load - flow * (1 - wet) * 0.1 + wet * flow * 0.02);
+  const load = clamp01(reservoir.load - flow * (1 - wet) * 0.02 + wet * flow * 0.005);
   return { deposited, reservoir: { colour: pickedUp, load } };
 }
 

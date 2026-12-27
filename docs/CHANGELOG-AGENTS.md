@@ -4668,3 +4668,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   tangent-constraints status-only; ellipse/spline/conic sampled at
   stated resolution. Unit 10/10 new.
   26 parity boxes flipped (481 checked / 237 open of 718).
+- 2026-12-27: Image parity slice 27 (§42 interactive surfaces &
+  session verification, plan `docs/plans/image-interactive-surfaces.md`):
+  14-case catalogue, pure `src/lib/image-interactive/` (variable/colour
+  font rules, mixer-brush reservoir, sampling mask + adaptation,
+  presence/follow, comment filters, EN/CS/SK announcements,
+  keyboard-only task, focus order, autosave/export queues, restart
+  recovery, progressive tiles), server `src/server/image-interactive.ts`
+  (mixer stroke + sampling mask over real composite pixels), panel
+  Interactive checks section, 5 new `image.*` auto-MCP (351 image
+  tools), probes 14/14, unit 13/13 new. Compound boxes unchecked
+  (616 open).

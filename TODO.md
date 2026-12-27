@@ -62,7 +62,9 @@ in one section, in priority order.
 - [ ] **2p** PCB 32 (slice 31 built: 361/170, board sync)
 - [ ] **2q** Music 32 (slice 31 built: 262/226, queue context)
 - [ ] **2r** Video 24 (`agent/video-parity-slice24`; 23 built: 242/232)
-- [ ] **2s** Image 25 — §40 Print & Prepress (merging)
+- [ ] **2s** Image 27 — §42 Interactive Surfaces built
+      (`agent/image-parity-slice27`, 14/14 probes, merge-pending;
+      25+26 merged)
 - [ ] **2t** VS Code next7 (`agent/vscode-next7`; next5/next6 built)
 - [ ] **2u** Sheet 5 (slice 4 built: 23/831, rules UI)
 - [ ] **2v** Slide 5 (slice 4 built: 31/565, File/backstage)
@@ -75,8 +77,8 @@ programmes.
 - [ ] **3a** Sheet 19/835 — largest backlog; Home clipboard/font/alignment,
       File backstage remainder
 - [ ] **3b** Slide 23/573 — Clipboard, Font/Paragraph depth
-- [ ] **3c** Image 0/602 — compound boxes unchecked by convention, slices
-      1–25 landed; §40 prepress, then remaining sections
+- [ ] **3c** Image 0/616 — compound boxes unchecked by convention, slices
+      1–27 built (27 merge-pending); §42 interactive surfaces
 - [ ] **3d** 3D Model 0/715 — same convention, slices 1–26 landed; image
       editor scopes, geometry nodes
 - [ ] **3e** Document 162/627 — §6 Layout active, §3 Text/Symbols merging,
