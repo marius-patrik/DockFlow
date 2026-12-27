@@ -1274,6 +1274,17 @@ export const resources = {
           conflicts: 'Conflicts with shell bindings: {{list}}',
           scoped: 'Shared by scope with other panels: {{list}}',
         },
+        hardLimits: {
+          title: 'Hard limits',
+          intro: 'Platform and proprietary limits, stated plainly with this client’s live verdict.',
+          workaround: 'Workaround',
+          status: {
+            supported: 'supported',
+            partial: 'partial',
+            unavailable: 'unavailable',
+            'platform-dependent': 'platform-dependent',
+          },
+        },
         privacy: {
           title: 'Privacy & safety',
           networkFetch: 'Network metadata fetching (opt-in)',

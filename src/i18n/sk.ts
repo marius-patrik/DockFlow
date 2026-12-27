@@ -1287,6 +1287,17 @@ export default {
       historyCleared: 'História sledovania vymazaná ({{count}} položiek).',
       redactPreview: 'Vložte URL streamu pre náhľad redakcie…',
     },
+    hardLimits: {
+      title: 'Tvrdé limity',
+      intro: 'Limity platformy a proprietárnych technológií, uvedené jasne so živým verdiktom tohto klienta.',
+      workaround: 'Riešenie',
+      status: {
+        supported: 'podporované',
+        partial: 'čiastočne',
+        unavailable: 'nedostupné',
+        'platform-dependent': 'závisí od platformy',
+      },
+    },
     performance: {
       title: 'Výkon a spoľahlivosť',
       budgets:

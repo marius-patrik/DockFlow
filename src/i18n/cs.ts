@@ -1283,6 +1283,17 @@ export default {
       historyCleared: 'Historie sledování vymazána ({{count}} položek).',
       redactPreview: 'Vložte URL streamu pro náhled redakce…',
     },
+    hardLimits: {
+      title: 'Tvrdé limity',
+      intro: 'Limity platformy a proprietárních technologií, uvedené jasně s živým verdiktem tohoto klienta.',
+      workaround: 'Řešení',
+      status: {
+        supported: 'podporováno',
+        partial: 'částečně',
+        unavailable: 'nedostupné',
+        'platform-dependent': 'závisí na platformě',
+      },
+    },
     performance: {
       title: 'Výkon a spolehlivost',
       budgets:
