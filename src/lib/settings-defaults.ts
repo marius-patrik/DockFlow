@@ -267,6 +267,10 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'explorer.confirmDelete': true,
   'explorer.confirmDragAndDrop': true,
   'explorer.compactFolders': false,
+  'explorer.fileNesting.enabled': false,
+  'explorer.fileNesting.patterns':
+    '*.ts: ${capture}.js, ${capture}.d.ts; *.js: ${capture}.js.map, ${capture}.min.js, ${capture}.d.ts; *.jsx: ${capture}.js; *.tsx: ${capture}.ts; tsconfig.json: tsconfig.*.json; package.json: package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lockb; .env: .env.*; *.md: ${capture}.html',
+  'explorer.fileNesting.expand': true,
   'explorer.autoReveal': true,
   'explorer.openEditorsVisible': 0,
   'explorer.decorationsBadges': true,
