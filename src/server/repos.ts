@@ -52,7 +52,7 @@ interface GithubRepoSummary {
   description: string | null;
   language: string | null;
   stars: number;
-  updatedAt: string;
+  updatedAt: string | null;
   cloned: boolean;
 }
 
@@ -63,7 +63,7 @@ function summarise(
     description: string | null;
     language: string | null;
     stargazers_count: number;
-    updated_at: string;
+    updated_at: string | null;
   },
   clonedFullNames: Set<string>,
 ): GithubRepoSummary {

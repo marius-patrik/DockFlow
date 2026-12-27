@@ -51,7 +51,7 @@ export const settingsRouter = t.router({
       // Server-protected key: revealing app-internal DB tables is an
       // owner-only capability (see database.ts). Non-owner saves have
       // the key stripped so the stored value can never claim otherwise.
-      const data = { ...input.data };
+      const data = Object.fromEntries(Object.entries(input.data));
       if (data['database.showInternalTables'] === true && !(await isPercyOwner(ctx.session.user))) {
         delete data['database.showInternalTables'];
       }

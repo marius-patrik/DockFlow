@@ -372,28 +372,26 @@ export const filesRouter = t.router({
       return { path: to.rel };
     }),
 
-  delete: hostProcedure
-    .input(z.object({ path: pathInput }))
-    .mutation(async ({ ctx, input }) => {
-      const root = await activeRepoRoot(ctx.session.user.id);
-      const { abs, rel } = resolveWorkspacePath(input.path, root);
-      if (!rel) {
-        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Cannot delete the project root' });
-      }
-      assertMutable(rel, root);
-      await assertWorkspacePathAllowed(abs, {
-        forbidInternalDirs: true,
-        allowFinalSymlink: true,
-        root,
-      });
-      try {
-        await stat(abs);
-        await rm(abs, { recursive: true, force: false });
-      } catch (error) {
-        throw fsError(error, rel);
-      }
-      return { path: rel };
-    }),
+  delete: hostProcedure.input(z.object({ path: pathInput })).mutation(async ({ ctx, input }) => {
+    const root = await activeRepoRoot(ctx.session.user.id);
+    const { abs, rel } = resolveWorkspacePath(input.path, root);
+    if (!rel) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Cannot delete the project root' });
+    }
+    assertMutable(rel, root);
+    await assertWorkspacePathAllowed(abs, {
+      forbidInternalDirs: true,
+      allowFinalSymlink: true,
+      root,
+    });
+    try {
+      await stat(abs);
+      await rm(abs, { recursive: true, force: false });
+    } catch (error) {
+      throw fsError(error, rel);
+    }
+    return { path: rel };
+  }),
 
   /** Copy a file/directory (clipboard paste). Destination must not exist. */
   copy: hostProcedure

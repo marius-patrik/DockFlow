@@ -177,7 +177,7 @@ const capabilitiesInput = z
     mp4Container: z.boolean().default(true),
     webmContainer: z.boolean().default(true),
   })
-  .default({});
+  .prefault({});
 
 type Capabilities = z.infer<typeof capabilitiesInput>;
 

@@ -15,13 +15,7 @@ import { protectedProcedure, t } from './procedure';
  * and `list` reads folders back (e.g. dropped in by hand).
  */
 const ROOT = process.cwd();
-const LAYER_FILES = [
-  'layout.json',
-  'color.json',
-  'ui-icons.json',
-  'file-icons.json',
-  'context-menu.json',
-] as const;
+const LAYER_KINDS = ['layout', 'color', 'ui-icons', 'file-icons', 'context-menu'] as const;
 const MAX_PROFILE_BYTES = 512 * 1024;
 
 function userDir(userId: string): string {
@@ -55,8 +49,8 @@ async function writeProfileFolder(
   if (!dir.startsWith(base + path.sep)) throw new Error('Invalid profile id');
   await mkdir(dir, { recursive: true, mode: 0o700 });
   await writeFile(path.join(dir, 'profile.json'), `${JSON.stringify(profile.manifest, null, 2)}\n`);
-  for (const file of LAYER_FILES) {
-    const kind = file.replace('.json', '');
+  for (const kind of LAYER_KINDS) {
+    const file = `${kind}.json`;
     const doc = profile.layers[kind];
     if (doc && typeof doc === 'object') {
       await writeFile(path.join(dir, file), `${JSON.stringify(doc, null, 2)}\n`);
@@ -95,10 +89,10 @@ export const profilesRouter = t.router({
       try {
         const manifest = JSON.parse(await readFile(path.join(base, entry, 'profile.json'), 'utf8'));
         const layers: Record<string, unknown> = {};
-        for (const file of LAYER_FILES) {
+        for (const kind of LAYER_KINDS) {
           try {
-            layers[file.replace('.json', '')] = JSON.parse(
-              await readFile(path.join(base, entry, file), 'utf8'),
+            layers[kind] = JSON.parse(
+              await readFile(path.join(base, entry, `${kind}.json`), 'utf8'),
             );
           } catch {
             // missing layer file is fine

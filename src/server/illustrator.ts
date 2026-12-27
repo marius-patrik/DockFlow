@@ -61,7 +61,7 @@ interface ClipperModule {
     b: unknown,
     fill: unknown,
     precision: number,
-  ): ReturnType<ClipperModule['PathsD']> & object;
+  ): InstanceType<ClipperModule['PathsD']>;
   IntersectD(a: unknown, b: unknown, fill: unknown, precision: number): object;
   DifferenceD(a: unknown, b: unknown, fill: unknown, precision: number): object;
   XorD(a: unknown, b: unknown, fill: unknown, precision: number): object;
@@ -77,9 +77,10 @@ interface ClipperModule {
 }
 let clipperPromise: Promise<ClipperModule> | null = null;
 function loadClipper(): Promise<ClipperModule> {
-  clipperPromise ??= import('clipper2-wasm/dist/es/clipper2z.js').then((m) =>
-    (m.default as () => Promise<ClipperModule>)(),
-  );
+  clipperPromise ??= import(
+    // @ts-expect-error clipper2-wasm ships no types; shape is ClipperModule
+    'clipper2-wasm/dist/es/clipper2z.js'
+  ).then((m) => (m.default as () => Promise<ClipperModule>)());
   return clipperPromise;
 }
 type Ring = [number, number][];

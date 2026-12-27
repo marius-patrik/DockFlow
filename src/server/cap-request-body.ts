@@ -33,7 +33,9 @@ export async function capRequestBody(
   return new Request(request.url, {
     method: request.method,
     headers,
-    body: bytes.byteLength > 0 ? bytes : undefined,
+    // BodyInit needs an ArrayBuffer-backed view; readBodyWithCap's
+    // Uint8Array is ArrayBufferLike, so copy into a fresh buffer.
+    body: bytes.byteLength > 0 ? new Uint8Array(bytes) : undefined,
     signal: request.signal,
   });
 }
