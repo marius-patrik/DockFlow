@@ -15,6 +15,8 @@ import {
   stockVerification,
 } from '../src/lib/cad/cam-additive';
 import { postProcessCam, simulateCamToolpaths } from '../src/lib/cad/cam-post';
+import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../src/lib/cad/drawing-export';
+import { createDefaultDrawing, generateDrawing, verifyPrintScale } from '../src/lib/cad/drawings';
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
 import { outcomeToFeatures, solveGenerative } from '../src/lib/cad/generative';
 import {
@@ -1481,6 +1483,55 @@ check(
   `(complete ${(verification[1].completeFraction * 100).toFixed(0)}% after op 2)`,
 );
 
+// Drawings (§14): project the kernel mesh into sheets/views/tables.
+const drawing = createDefaultDrawing('Smoke bracket');
+drawing.dimensions = [
+  {
+    id: 'dim-width',
+    viewId: 'view-front',
+    kind: 'linear-horizontal',
+    points: [
+      [-25, 0, 0],
+      [25, 0, 0],
+    ],
+    tolerance: { mode: 'symmetric', plusMm: 0.1 },
+  },
+];
+drawing.views.push({
+  id: 'view-section',
+  name: 'Section A',
+  sheetId: 'sheet-1',
+  kind: 'section',
+  orientation: 'front',
+  position: [330, 90],
+  scale: 1,
+  style: 'hidden-lines',
+  section: { offsetMm: 0, mode: 'full', label: 'A' },
+});
+const generatedDrawing = generateDrawing({
+  design,
+  drawing,
+  result,
+  designName: 'Smoke bracket',
+});
+const drawingLayers = new Set(generatedDrawing.sheets[0].primitives.map((p) => p.layer));
+check(
+  'drawing views/title/tables',
+  generatedDrawing.viewStats.length === 4 &&
+    generatedDrawing.viewStats.every((view) => view.visibleEdges > 0) &&
+    drawingLayers.has('TITLE') &&
+    drawingLayers.has('TABLE') &&
+    drawingLayers.has('HATCH'),
+  `(${generatedDrawing.sheets[0].primitives.length} primitives)`,
+);
+check(
+  'drawing exports svg/dxf/pdf',
+  drawingSheetToSvg(generatedDrawing.sheets[0]).includes('layer-VISIBLE') &&
+    drawingToDxf(generatedDrawing).includes('LINE') &&
+    new TextDecoder().decode(drawingToPdf(generatedDrawing)).startsWith('%PDF-1.4') &&
+    verifyPrintScale({ expectedMm: 100, measuredMm: 100 }).pass,
+);
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -1534,6 +1585,11 @@ for (const name of [
   'dockflow_cad_camCutting',
   'dockflow_cad_camInspection',
   'dockflow_cad_camProbeOffset',
+  'dockflow_cad_drawingLibrary',
+  'dockflow_cad_drawingGenerate',
+  'dockflow_cad_drawingExport',
+  'dockflow_cad_drawingRenumberBalloons',
+  'dockflow_cad_drawingPrintCheck',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }
