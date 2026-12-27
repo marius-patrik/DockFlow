@@ -22,6 +22,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import shaka from 'shaka-player';
 import { PanelEmpty, SignInRequired } from '@/components/PanelStates';
+import { VideoLibrarySidebar } from '@/components/video/VideoLibrarySidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
@@ -129,6 +130,7 @@ export function VideoPanel() {
   const playerRef = useRef<shaka.Player | null>(null);
   const jassubRef = useRef<JASSUB | null>(null);
   const [path, setPath] = useState('');
+  const [currentPath, setCurrentPath] = useState('');
   const [url, setUrl] = useState('');
   const [opened, setOpened] = useState<OpenedVideo | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -153,6 +155,7 @@ export function VideoPanel() {
   const closeMutation = useMutation(trpc.video.close.mutationOptions());
   const snapshotMutation = useMutation(trpc.video.snapshot.mutationOptions());
   const storyboardMutation = useMutation(trpc.video.storyboard.mutationOptions());
+  const watchStateMutation = useMutation(trpc.video.watchState.mutationOptions());
 
   const destroyEngines = useCallback(async () => {
     if (jassubRef.current) {
@@ -189,11 +192,12 @@ export function VideoPanel() {
   );
 
   const openPath = useCallback(
-    async (nextOptions: VideoOptionsState = options, resumeAt = 0) => {
-      if (!path.trim()) return;
+    async (nextOptions: VideoOptionsState = options, resumeAt = 0, explicitPath?: string) => {
+      const target = (explicitPath ?? path).trim();
+      if (!target) return;
       try {
         const result = await openMutation.mutateAsync({
-          path: path.trim(),
+          path: target,
           capabilities: clientCapabilities(),
           options: nextOptions,
         });
@@ -211,6 +215,9 @@ export function VideoPanel() {
           chapters: result.chapters,
         });
         setOptions(nextOptions);
+        setCurrentPath(target);
+        setPath(target);
+        watchStateMutation.mutate({ path: target, positionSec: resumeAt, durationSec: result.probe.durationSec, started: true });
         setQuality(null);
         void storyboardMutation
           .mutateAsync({ id: result.id })
@@ -225,7 +232,7 @@ export function VideoPanel() {
         setError(cause instanceof Error ? cause.message : String(cause));
       }
     },
-    [openMutation, path, loadSource, options, storyboardMutation],
+    [openMutation, path, loadSource, options, storyboardMutation, watchStateMutation],
   );
 
   const openUrl = useCallback(async () => {
@@ -558,7 +565,16 @@ export function VideoPanel() {
   if (!session) return <SignInRequired description="Sign in to play video." />;
 
   return (
-    <div ref={containerRef} className="flex h-full flex-col bg-black">
+    <div ref={containerRef} className="flex h-full bg-black">
+      <VideoLibrarySidebar
+        currentPath={currentPath}
+        positionSec={position}
+        onPlay={(itemPath, resumeSec) => void openPath(options, resumeSec, itemPath)}
+        onSeek={(sec) => {
+          if (videoRef.current) videoRef.current.currentTime = sec;
+        }}
+      />
+      <div className="flex min-w-0 flex-1 flex-col">
       <div className="relative min-h-0 flex-1">
         {/* biome-ignore lint/a11y/useMediaCaption: caption <track> elements render from the opened file's subtitle streams below */}
         <video
@@ -567,7 +583,17 @@ export function VideoPanel() {
           onClick={toggle}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
-          onTimeUpdate={(event) => setPosition(event.currentTarget.currentTime)}
+          onTimeUpdate={(event) => {
+              const now = event.currentTarget.currentTime;
+              setPosition(now);
+              if (currentPath && Math.floor(now) % 10 === 0 && Math.abs(now - Math.floor(now)) < 0.3)
+                watchStateMutation.mutate({
+                  path: currentPath,
+                  positionSec: now,
+                  durationSec: event.currentTarget.duration || null,
+                  started: false,
+                });
+            }}
           onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
           onDurationChange={(event) => setDuration(event.currentTarget.duration)}
           playsInline
@@ -717,6 +743,7 @@ export function VideoPanel() {
       {error && opened ? (
         <p className="bg-background px-3 pb-2 text-sm text-destructive">{error}</p>
       ) : null}
+      </div>
     </div>
   );
 }

@@ -262,31 +262,31 @@
 - [ ] Drag-reorder, sort by column, shuffle order materialised
 - [ ] Search/filter within playlist; jump to playing item
 - [ ] Play queue (play next / add to queue) distinct from playlist
-- [ ] Save/load playlists (M3U/XSPF export-import, Dockflow native sync)
-- [ ] Multiple named playlists per account, synced localStorage+Postgres
-- [ ] Smart playlists (rules: genre, rating, unwatched, folder, duration…)
+- [x] Save/load playlists (M3U/XSPF export-import, Dockflow native sync) (slice 3; M3U only for save/load, scan-on-demand for folders)
+- [x] Multiple named playlists per account, synced localStorage+Postgres (slice 3)
+- [x] Smart playlists (rules: genre, rating, unwatched, folder, duration…) (slice 3)
 - [ ] Playlist item metadata edit; remove dead entries scan
 - [ ] Loop/shuffle/repeat modes with visible state
 - [ ] Preload next item (gapless/near-gapless video transition)
 - [ ] Random/sequential next respecting watched state option
-- [ ] Playlist total duration + remaining time readout
+- [x] Playlist total duration + remaining time readout (slice 3)
 - [ ] Context menu per item (play, enqueue, info, reveal file, remove, rate)
 - [ ] Virtualised rendering for 10k+ item playlists
 
 ## 12. Media Library
 
-- [ ] Library folders watched (server scan, incremental, watcher updates)
+- [x] Library folders watched (server scan, incremental, watcher updates) (slice 3; M3U only for save/load, scan-on-demand for folders)
 - [ ] Library views: movies, shows (season/episode grouping), music videos, other
-- [ ] Filename parsing (title, year, SxxExx) + metadata tag merge
+- [x] Filename parsing (title, year, SxxExx) + metadata tag merge (slice 3)
 - [ ] Cover/poster art: embedded, folder art, fetched (provider choice, §32)
 - [ ] Grid/list views, sort, filter (genre, year, rating, watched, resolution)
-- [ ] Full-text search across library metadata + filenames
-- [ ] Watched/unwatched, rating (stars), favourite, play count, last played
+- [x] Full-text search across library metadata + filenames (slice 3)
+- [x] Watched/unwatched, rating (stars), favourite, play count, last played (slice 3)
 - [ ] Collections/sets grouping; duplicate detection (hash + duration)
-- [ ] Library statistics (count, total duration, storage, codecs)
-- [ ] Missing-file handling: grey out, relink, purge
+- [x] Library statistics (count, total duration, storage, codecs) (slice 3)
+- [x] Missing-file handling: grey out, relink, purge (slice 3)
 - [ ] Library database export/import; rebuild from files
-- [ ] Per-library access control (host-access + account scoping)
+- [x] Per-library access control (host-access + account scoping) (slice 3)
 - [ ] Thumbnail generation for library items (server, cached, §32)
 
 ## 13. Metadata & Information
@@ -307,7 +307,7 @@
 
 - [ ] Chapter next/previous hotkeys + menu with names
 - [ ] Chapter markers + names on timeline hover
-- [ ] Bookmarks: add at position, name, list, jump, delete, per-file persist
+- [x] Bookmarks: add at position, name, list, jump, delete, per-file persist (slice 3)
 - [ ] Bookmark export/import; bookmarks synced per account
 - [ ] MKV editions / ordered chapters (segment linking) playback
 - [ ] DVD titles/chapters/angles menus (§22)

@@ -1,0 +1,248 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Bookmark, Clapperboard, ListVideo, Plus, ScanSearch, Star } from 'lucide-react';
+import { useState } from 'react';
+import { PanelSidebar } from '@/components/PanelSidebar';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
+import { useTRPC } from '@/lib/trpc';
+
+/** Video library sidebar (slice 3): scan, continue watching, library
+ * grid/list, playlists + smart playlists, bookmarks for current file. */
+
+export function VideoLibrarySidebar({
+  currentPath,
+  positionSec,
+  onPlay,
+  onSeek,
+}: {
+  currentPath: string;
+  positionSec: number;
+  onPlay: (path: string, resumeSec: number) => void;
+  onSeek: (sec: number) => void;
+}) {
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [folder, setFolder] = useState('.');
+  const [search, setSearch] = useState('');
+  const [playlistName, setPlaylistName] = useState('');
+  const library = useQuery(trpc.video.library.queryOptions({ search: search || undefined }));
+  const continueWatching = useQuery(trpc.video.continueWatching.queryOptions());
+  const playlists = useQuery(trpc.video.playlists.queryOptions());
+  const stats = useQuery(trpc.video.libraryStats.queryOptions());
+  const bookmarks = useQuery(
+    trpc.video.bookmarks.queryOptions(
+      { path: currentPath },
+      { enabled: currentPath.length > 0 },
+    ),
+  );
+  const invalidate = () => void queryClient.invalidateQueries({ queryKey: [['video']] });
+  const scan = useMutation(
+    trpc.video.libraryScan.mutationOptions({
+      onSuccess: (result) => {
+        toast.add({
+          title: `Scanned ${result.scanned}: ${result.added} added, ${result.updated} updated, ${result.missing} missing`,
+        });
+        invalidate();
+      },
+      onError: (error) => toast.add({ title: error.message }),
+    }),
+  );
+  const update = useMutation(
+    trpc.video.libraryUpdate.mutationOptions({ onSuccess: invalidate }),
+  );
+  const createPlaylist = useMutation(
+    trpc.video.playlistCreate.mutationOptions({ onSuccess: invalidate }),
+  );
+  const addBookmark = useMutation(
+    trpc.video.bookmarkAdd.mutationOptions({ onSuccess: invalidate }),
+  );
+  const deleteBookmark = useMutation(
+    trpc.video.bookmarkDelete.mutationOptions({ onSuccess: invalidate }),
+  );
+
+  return (
+    <PanelSidebar id="video-library" defaultWidth={288} className="flex flex-col gap-3 overflow-y-auto p-3">
+      <div className="flex items-center gap-2 text-sm font-medium">
+        <Clapperboard className="size-4" /> Library
+        {stats.data ? (
+          <span className="text-xs text-muted-foreground">
+            {stats.data.count} items · {stats.data.watched} watched
+          </span>
+        ) : null}
+      </div>
+      <div className="flex gap-2">
+        <Input
+          value={folder}
+          onChange={(e) => setFolder(e.target.value)}
+          aria-label="Library folder"
+          placeholder="Folder to scan"
+        />
+        <Button
+          size="sm"
+          onClick={() => scan.mutate({ folder, probe: true })}
+          disabled={scan.isPending}
+        >
+          <ScanSearch /> Scan
+        </Button>
+      </div>
+      <Input
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        aria-label="Search library"
+        placeholder="Search library"
+      />
+      {(continueWatching.data?.length ?? 0) > 0 ? (
+        <section>
+          <h3 className="mb-1 text-xs font-medium text-muted-foreground">Continue watching</h3>
+          {continueWatching.data?.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className="block w-full truncate rounded px-2 py-1 text-left text-sm hover:bg-accent"
+              onClick={() => onPlay(item.path, item.positionSec)}
+            >
+              {item.title}
+              <span className="text-xs text-muted-foreground"> · {Math.round(item.positionSec / 60)}m in</span>
+            </button>
+          ))}
+        </section>
+      ) : null}
+      <section className="min-h-0">
+        {(library.data ?? []).map((item) => (
+          <div
+            key={item.id}
+            className={`flex items-center gap-1 rounded px-2 py-1 text-sm hover:bg-accent ${item.missing ? 'opacity-50' : ''}`}
+          >
+            <button
+              type="button"
+              className="min-w-0 flex-1 truncate text-left"
+              onClick={() => onPlay(item.path, item.watched ? 0 : item.positionSec)}
+            >
+              {item.title}
+              {item.year ? <span className="text-muted-foreground"> ({item.year})</span> : null}
+              {item.season !== null ? (
+                <span className="text-muted-foreground">
+                  {' '}
+                  S{item.season}E{item.episode}
+                </span>
+              ) : null}
+              {item.watched ? <span className="text-muted-foreground"> · watched</span> : null}
+            </button>
+            <button
+              type="button"
+              aria-label={item.favourite ? 'Unfavourite' : 'Favourite'}
+              onClick={() => update.mutate({ id: item.id, favourite: !item.favourite })}
+            >
+              <Star className={`size-4 ${item.favourite ? 'fill-current' : ''}`} />
+            </button>
+            <select
+              aria-label="Rating"
+              className="bg-transparent text-xs"
+              value={item.rating}
+              onChange={(e) => update.mutate({ id: item.id, rating: Number(e.target.value) })}
+            >
+              {[0, 1, 2, 3, 4, 5].map((n) => (
+                <option key={n} value={n}>
+                  {n}★
+                </option>
+              ))}
+            </select>
+          </div>
+        ))}
+        {library.data?.length === 0 ? (
+          <p className="text-sm text-muted-foreground">No library items yet — scan a folder.</p>
+        ) : null}
+      </section>
+      <section>
+        <h3 className="mb-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
+          <ListVideo className="size-4" /> Playlists
+        </h3>
+        {(playlists.data ?? []).map((list) => (
+          <div key={list.id} className="px-2 py-1 text-sm">
+            <span className="font-medium">{list.name}</span>
+            <span className="text-xs text-muted-foreground">
+              {' '}
+              · {list.items.length} items{list.smartRules ? ' · smart' : ''}
+            </span>
+            {list.items.slice(0, 5).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className="block w-full truncate pl-3 text-left text-sm hover:bg-accent"
+                onClick={() => onPlay(item.path, 0)}
+              >
+                {item.title}
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className="mt-1 flex gap-2">
+          <Input
+            value={playlistName}
+            onChange={(e) => setPlaylistName(e.target.value)}
+            aria-label="Playlist name"
+            placeholder="New playlist"
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={!playlistName.trim()}
+            onClick={() => {
+              createPlaylist.mutate({ name: playlistName.trim(), smartRules: null });
+              setPlaylistName('');
+            }}
+          >
+            <Plus /> Add
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              createPlaylist.mutate({
+                name: 'Unwatched favourites',
+                smartRules: { unwatched: true, favourite: true },
+              })
+            }
+          >
+            Smart
+          </Button>
+        </div>
+      </section>
+      {currentPath ? (
+        <section>
+          <h3 className="mb-1 flex items-center gap-1 text-xs font-medium text-muted-foreground">
+            <Bookmark className="size-4" /> Bookmarks
+          </h3>
+          {(bookmarks.data ?? []).map((bookmark) => (
+            <div key={bookmark.id} className="flex items-center gap-2 px-2 py-1 text-sm">
+              <button
+                type="button"
+                className="flex-1 text-left hover:bg-accent"
+                onClick={() => onSeek(bookmark.positionSec)}
+              >
+                {bookmark.name || `${Math.floor(bookmark.positionSec / 60)}:${String(bookmark.positionSec % 60).padStart(2, '0')}`}
+              </button>
+              <button
+                type="button"
+                aria-label="Delete bookmark"
+                onClick={() => deleteBookmark.mutate({ id: bookmark.id })}
+              >
+                ×
+              </button>
+            </div>
+          ))}
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              addBookmark.mutate({ path: currentPath, positionSec, name: '' })
+            }
+          >
+            <Plus /> Bookmark here
+          </Button>
+        </section>
+      ) : null}
+    </PanelSidebar>
+  );
+}
