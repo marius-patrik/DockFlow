@@ -3,7 +3,7 @@
  * classification/fingerprint/no-weaken, heavy-gate serialisation,
  * slot claim/release. Auto-wired into verify via the smoke glob.
  */
-import { mkdtempSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
@@ -81,6 +81,63 @@ check('no-weaken passes honest diff', findTestWeakening('+ expect(x).toBe(2)').l
   await run(['release', String(s1.slot)]);
   const s3 = JSON.parse(await run(['claim', 'gamma', '--no-worktree']));
   check('released slot reclaimed', s3.slot === s1.slot);
+  rmSync(dir, { recursive: true, force: true });
+}
+
+// Slot allocator stale worktree: a released slot whose tree/branch
+// survives must never be handed to the next agent at the same path.
+{
+  const dir = mkdtempSync(path.join(tmpdir(), 'agent-slot-stale-'));
+  const repo = path.join(dir, 'repo');
+  mkdirSync(repo);
+  const git = (args: string[]) =>
+    Bun.spawnSync(['git', ...args], { cwd: repo, stdout: 'pipe', stderr: 'pipe' });
+  git(['init', '-q', '-b', 'main']);
+  git(['config', 'user.email', 'smoke@example.com']);
+  git(['config', 'user.name', 'smoke']);
+  writeFileSync(path.join(repo, 'a.txt'), 'a\n');
+  git(['add', '.']);
+  git(['commit', '-qm', 'init']);
+  const env = {
+    ...process.env,
+    DOCKFLOW_SLOT_STATE: path.join(dir, 'slots.json'),
+    DOCKFLOW_SLOT_REPO: repo,
+  };
+  const run = async (args: string[], extra: Record<string, string> = {}) => {
+    const proc = Bun.spawn(['bun', 'scripts/agent-slot.ts', ...args], {
+      env: { ...env, ...extra },
+      stdout: 'pipe',
+      stderr: 'pipe',
+    });
+    const out = await new Response(proc.stdout).text();
+    const err = await new Response(proc.stderr).text();
+    return { code: await proc.exited, out, err };
+  };
+  const first = JSON.parse((await run(['claim', 'alpha'])).out);
+  check('claim creates worktree on its branch', existsSync(first.worktree));
+  await run(['release', String(first.slot), '--keep-worktree']);
+  const second = JSON.parse((await run(['claim', 'beta'])).out);
+  check(
+    'stale slot skipped, not reused',
+    second.slot !== first.slot && second.worktree !== first.worktree,
+    `first=${first.slot} second=${second.slot}`,
+  );
+  const head = Bun.spawnSync(['git', '-C', second.worktree, 'branch', '--show-current'], {
+    stdout: 'pipe',
+  })
+    .stdout.toString()
+    .trim();
+  check('claimed worktree is on claimed branch', head === second.branch, head);
+  await run(['release', String(second.slot)]);
+  check('release removes clean worktree by default', !existsSync(second.worktree));
+  // With every slot stale, claim fails and records nothing.
+  const blocked = await run(['claim', 'gamma'], { DOCKFLOW_MAX_SLOTS: '1' });
+  check(
+    'all-stale claim fails naming the stale slot',
+    blocked.code !== 0 && /stale/.test(blocked.err),
+  );
+  const listed = await run(['list']);
+  check('failed claim recorded no slot', listed.out.includes('no slots claimed'));
   rmSync(dir, { recursive: true, force: true });
 }
 

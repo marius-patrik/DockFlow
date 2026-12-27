@@ -715,3 +715,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   retired, `lsp.enabled`), agents via `lsp.*` tRPC auto-MCP.
   Verified `scripts/lsp-smoke.ts`. Monaco lowercases didOpen URIs:
   registry identity case-insensitive, canonical URI stored.
+- 2026-12-27 Slot allocator stale-worktree fix: claim skips slot
+  numbers whose worktree path/registration/branch survives a previous
+  agent (previously `git worktree add` failed, the slot was returned
+  anyway, and dispatch wrote `.slot.env` into the stale tree);
+  worktree creation + branch verification happen inside the state
+  lock, failed claims record nothing and name the stale slots.
+  Release removes the clean worktree by default (`--keep-worktree`
+  opts out) and stays claimed when removal fails; `gc` drops slots
+  whose worktree is gone (claim pid was never a liveness signal).
+  Dispatch refuses a tree not on the claimed branch. Regression:
+  `scripts/autonomy-smoke.ts` stale-slot block (temp git repo via
+  `DOCKFLOW_SLOT_REPO`).
