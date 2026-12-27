@@ -1,0 +1,123 @@
+import { describe, expect, test } from 'bun:test';
+import { validateConnectionDraft } from '../../src/components/database/validate-connection-draft';
+import { validateCreateTableDraft } from '../../src/components/database/validate-create-table-draft';
+import { validateHostDraft } from '../../src/lib/validate-host-draft';
+
+const messages = {
+  required: 'required-msg',
+  portRange: 'port-msg',
+  labels: {
+    name: 'Name',
+    file: 'File',
+    host: 'Host',
+    port: 'Port',
+    database: 'Database',
+    username: 'Username',
+    hostname: 'Hostname',
+  },
+};
+
+describe('validateConnectionDraft', () => {
+  test('server engine reports every missing field in order', () => {
+    const errors = validateConnectionDraft(
+      {
+        name: ' ',
+        engine: 'postgres',
+        host: '',
+        port: '0',
+        database: '',
+        username: '',
+        filePath: '',
+      },
+      messages,
+    );
+    expect(errors.map((e) => e.fieldId)).toEqual([
+      'connection-name',
+      'connection-host',
+      'connection-port',
+      'connection-database',
+      'connection-username',
+    ]);
+    expect(errors[1]?.message).toBe('required-msg');
+    expect(errors[2]?.message).toBe('port-msg');
+  });
+
+  test('sqlite only needs name and file; valid draft passes', () => {
+    expect(
+      validateConnectionDraft(
+        {
+          name: 'Local',
+          engine: 'sqlite',
+          host: '',
+          port: '',
+          database: '',
+          username: '',
+          filePath: '',
+        },
+        messages,
+      ).map((e) => e.fieldId),
+    ).toEqual(['connection-file']);
+    expect(
+      validateConnectionDraft(
+        {
+          name: 'Prod',
+          engine: 'mysql',
+          host: 'db',
+          port: '3306',
+          database: 'app',
+          username: 'u',
+          filePath: '',
+        },
+        messages,
+      ),
+    ).toEqual([]);
+  });
+
+  test('non-integer and oversized ports are range errors', () => {
+    for (const port of ['abc', '5432.5', '65536', '-1']) {
+      const errors = validateConnectionDraft(
+        {
+          name: 'x',
+          engine: 'postgres',
+          host: 'h',
+          port,
+          database: 'd',
+          username: 'u',
+          filePath: '',
+        },
+        messages,
+      );
+      expect(errors).toEqual([{ fieldId: 'connection-port', label: 'Port', message: 'port-msg' }]);
+    }
+  });
+});
+
+describe('validateCreateTableDraft', () => {
+  test('table then blank columns in order', () => {
+    const errors = validateCreateTableDraft(
+      { name: '', columnNames: ['id', ' ', 'email', ''] },
+      {
+        required: 'required-msg',
+        tableNameLabel: 'Table name',
+        columnLabel: (index) => `Column ${index + 1} name`,
+      },
+    );
+    expect(errors.map((e) => e.fieldId)).toEqual([
+      'create-table-name',
+      'create-table-column-1',
+      'create-table-column-3',
+    ]);
+    expect(errors[1]?.label).toBe('Column 2 name');
+  });
+});
+
+describe('validateHostDraft', () => {
+  test('name, hostname, port range', () => {
+    expect(
+      validateHostDraft({ name: '', hostname: '', port: '99999' }, messages).map((e) => e.fieldId),
+    ).toEqual(['host-name', 'host-hostname', 'host-port']);
+    expect(validateHostDraft({ name: 'mac', hostname: 'mac.local', port: '22' }, messages)).toEqual(
+      [],
+    );
+  });
+});

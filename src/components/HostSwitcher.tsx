@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, Monitor, Server, Settings2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -23,8 +24,10 @@ import {
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import type { HostInfo } from '@/lib/host-types';
 import { useTRPC } from '@/lib/trpc';
+import { validateHostDraft } from '@/lib/validate-host-draft';
 
 /**
  * Host switcher (shell element `host-switcher`, status bar by default):
@@ -131,11 +134,21 @@ function ManageHostsDialog({
     defaultPath: '',
   });
   const invalidate = () => queryClient.invalidateQueries(trpc.hosts.pathFilter());
+  const [submitted, setSubmitted] = useState(false);
+  const validationMessages = {
+    required: t('formFieldRequired'),
+    portRange: t('formPortRange'),
+    labels: { name: t('hosts.name'), hostname: t('hosts.hostname'), port: t('hosts.port') },
+  };
+  const formErrors = submitted ? validateHostDraft(form, validationMessages) : [];
+  const errorFor = (key: string) =>
+    formErrors.find((error) => error.fieldId === `host-${key}`)?.message;
   const create = useMutation(
     trpc.hosts.create.mutationOptions({
       onSuccess: () => {
         invalidate();
         setForm({ name: '', hostname: '', username: '', port: '22', defaultPath: '' });
+        setSubmitted(false);
       },
       onError: (error) => toast.add({ title: error.message }),
     }),
@@ -159,17 +172,32 @@ function ManageHostsDialog({
       onError: (error) => toast.add({ title: error.message }),
     }),
   );
-  const field = (key: keyof typeof form, label: string, placeholder: string) => (
-    <label htmlFor={`host-${key}`} className="grid gap-1 text-xs">
-      {label}
-      <Input
-        id={`host-${key}`}
-        value={form[key]}
-        placeholder={placeholder}
-        onChange={(event) => setForm({ ...form, [key]: event.target.value })}
-      />
-    </label>
-  );
+  const field = (key: keyof typeof form, label: string, placeholder: string) => {
+    const required = key === 'name' || key === 'hostname' || key === 'port';
+    const error = errorFor(key);
+    return (
+      <label htmlFor={`host-${key}`} className="grid gap-1 text-xs">
+        <span>
+          {label}
+          {required ? <RequiredMark /> : null}
+        </span>
+        <Input
+          id={`host-${key}`}
+          aria-required={required || undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? `host-${key}-error` : undefined}
+          value={form[key]}
+          placeholder={placeholder}
+          onChange={(event) => setForm({ ...form, [key]: event.target.value })}
+        />
+        {error ? (
+          <span id={`host-${key}-error`} className="text-destructive">
+            {error}
+          </span>
+        ) : null}
+      </label>
+    );
+  };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
@@ -203,6 +231,7 @@ function ManageHostsDialog({
                 </Button>
               </div>
             ))}
+          <FormErrorSummary errors={formErrors} />
           <div className="grid grid-cols-2 gap-2">
             {field('name', t('hosts.name'), 'mac')}
             {field('hostname', t('hosts.hostname'), 'mac.tailnet.ts.net')}
@@ -216,16 +245,23 @@ function ManageHostsDialog({
             {t('hosts.importConfig')}
           </Button>
           <Button
-            disabled={!form.name || !form.hostname || create.isPending}
-            onClick={() =>
+            disabled={create.isPending}
+            onClick={() => {
+              setSubmitted(true);
+              const errors = validateHostDraft(form, validationMessages);
+              const first = firstFormErrorFieldId(errors);
+              if (first) {
+                focusFormField(first);
+                return;
+              }
               create.mutate({
-                name: form.name,
-                hostname: form.hostname,
-                username: form.username || null,
-                port: Number(form.port) || 22,
-                defaultPath: form.defaultPath || null,
-              })
-            }
+                name: form.name.trim(),
+                hostname: form.hostname.trim(),
+                username: form.username.trim() || null,
+                port: Number(form.port),
+                defaultPath: form.defaultPath.trim() || null,
+              });
+            }}
           >
             {t('hosts.add')}
           </Button>
