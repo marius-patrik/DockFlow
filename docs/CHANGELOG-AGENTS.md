@@ -2729,3 +2729,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   `cad.scriptRun`/`cad.macroScript`/`cad.batchPlan` auto-MCP; panel
   Electronics + Customisation sections. 23 parity boxes flipped
   (317 checked / 403 open); unit tests 15/15 + cad-smoke checks.
+- 2026-12-27: UX phase 30 form error summary + focus first error
+  (§18 P0): pure `src/lib/form-errors/` (collect/first-field),
+  shared `FormErrorSummary` + `RequiredMark` (EN/CS/SK), auth
+  dialog required markers + `aria-required`, submit disabled only
+  while busy, failed submit summarises and focuses the first
+  invalid field; unit tests 5/5 + i18n parity green.

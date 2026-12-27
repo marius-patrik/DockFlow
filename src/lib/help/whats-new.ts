@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Failed sign-in explains itself: error summary, required markers, focus lands on the first problem',
+    surface: 'Sign in',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Fields ask for the right keyboard: email, URL, search and numbers, no autocapitalised passwords or tokens',
     surface: 'Everywhere',
   },

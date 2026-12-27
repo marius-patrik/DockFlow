@@ -513,6 +513,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 - [ ] **P0** Labels always visible; required/optional marked; errors
   inline at the field + summary on submit; focus moves to first error.
+  (Phase 30, docs/plans/ux-phase30.md: pure `src/lib/form-errors/`
+  engine + shared `FormErrorSummary`/`RequiredMark` components —
+  summary lists each invalid field as a focus button, localised
+  EN/CS/SK; auth dialog wired: required markers + `aria-required`,
+  submit disabled only while busy so empty submits explain
+  themselves, failed submit shows the summary and focuses the first
+  invalid field — unit tests 5/5. Remaining: adopt the summary +
+  required marking across the other multi-field forms.)
 - [x] **P0** Autocomplete/inputmode/autocapitalize correct per field
   (email, URL, code, search); paste never blocked. (Phase 29,
   docs/plans/ux-phase29.md: pure `src/lib/input-attributes/`

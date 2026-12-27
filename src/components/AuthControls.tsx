@@ -8,6 +8,7 @@ const GitHubConnectDialog = lazy(() =>
   import('@/components/GitHubConnectDialog').then((m) => ({ default: m.GitHubConnectDialog })),
 );
 
+import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
 import { AccountSettingsItem, SignedOutSettingsButton } from '@/components/SettingsButton';
 import { Tip } from '@/components/Tip';
@@ -52,6 +53,8 @@ import {
 } from '@/lib/auth-form/validate-auth-password';
 import { siApple, siGithub, siGoogle } from '@/lib/brand-icons';
 import { clearClipboardHistory } from '@/lib/clipboard';
+import { collectFormErrors } from '@/lib/form-errors/collect-form-errors';
+import { firstFormErrorFieldId } from '@/lib/form-errors/first-form-error-field-id';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
 import {
@@ -429,17 +432,27 @@ export function AuthDialog() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [submitAttempted, setSubmitAttempted] = useState(false);
   const [touched, setTouched] = useState({ email: false, password: false });
   const [showPassword, setShowPassword] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
 
   const emailError = touched.email ? validateAuthEmail(email) : null;
   const passwordError = touched.password ? validateAuthPassword(password, mode) : null;
+  // Summary mirrors the inline errors once a submit has failed
+  // (UX phase 30); it clears itself as fields are fixed.
+  const formErrors = submitAttempted
+    ? collectFormErrors([
+        { fieldId: 'auth-email', label: 'Email', message: emailError },
+        { fieldId: 'auth-password', label: 'Password', message: passwordError },
+      ])
+    : [];
 
   const close = (next: boolean) => {
     if (!next) {
       setPassword('');
       setError(null);
+      setSubmitAttempted(false);
       setTouched({ email: false, password: false });
       setShowPassword(false);
       setCapsLock(false);
@@ -449,7 +462,22 @@ export function AuthDialog() {
 
   const submit = async () => {
     setTouched({ email: true, password: true });
-    if (validateAuthEmail(email) || validateAuthPassword(password, mode)) return;
+    const errors = collectFormErrors([
+      { fieldId: 'auth-email', label: 'Email', message: validateAuthEmail(email) },
+      {
+        fieldId: 'auth-password',
+        label: 'Password',
+        message: validateAuthPassword(password, mode),
+      },
+    ]);
+    if (errors.length > 0) {
+      // Explain, don't just refuse: summary + focus first error.
+      setSubmitAttempted(true);
+      const firstFieldId = firstFormErrorFieldId(errors);
+      if (firstFieldId) focusFormField(firstFieldId);
+      return;
+    }
+    setSubmitAttempted(false);
     setBusy(true);
     setError(null);
     const result =
@@ -517,8 +545,12 @@ export function AuthDialog() {
               />
             </div>
           ) : null}
+          <FormErrorSummary errors={formErrors} />
           <div className="grid gap-1.5">
-            <Label htmlFor="auth-email">Email</Label>
+            <Label htmlFor="auth-email">
+              Email
+              <RequiredMark />
+            </Label>
             <Input
               id="auth-email"
               type="email"
@@ -530,6 +562,7 @@ export function AuthDialog() {
               onChange={(event) => setEmail(event.target.value)}
               onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
               autoComplete="email"
+              aria-required="true"
               aria-invalid={emailError ? true : undefined}
               aria-describedby={emailError ? 'auth-email-error' : undefined}
             />
@@ -540,7 +573,10 @@ export function AuthDialog() {
             ) : null}
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="auth-password">Password</Label>
+            <Label htmlFor="auth-password">
+              Password
+              <RequiredMark />
+            </Label>
             <div className="relative">
               <Input
                 id="auth-password"
@@ -554,6 +590,7 @@ export function AuthDialog() {
                 onKeyDown={(event) => setCapsLock(event.getModifierState('CapsLock'))}
                 onKeyUp={(event) => setCapsLock(event.getModifierState('CapsLock'))}
                 autoComplete={mode === 'sign-up' ? 'new-password' : 'current-password'}
+                aria-required="true"
                 aria-invalid={passwordError ? true : undefined}
                 aria-describedby={
                   passwordError
@@ -597,7 +634,7 @@ export function AuthDialog() {
             </p>
           ) : null}
           <DialogFooter className="flex-col gap-2 sm:flex-col">
-            <Button type="submit" disabled={busy || !email || !password}>
+            <Button type="submit" disabled={busy}>
               {busy ? 'Working…' : mode === 'sign-up' ? 'Create account' : 'Sign in'}
             </Button>
             <Button
@@ -606,6 +643,7 @@ export function AuthDialog() {
               onClick={() => {
                 setMode(mode === 'sign-up' ? 'sign-in' : 'sign-up');
                 setError(null);
+                setSubmitAttempted(false);
                 setTouched({ email: false, password: false });
                 setCapsLock(false);
               }}
