@@ -1,6 +1,8 @@
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import type { BakeSettings, BakeType } from '@/lib/blender/baking';
+import type { ImageOperator, PaintSlotOperator } from '@/lib/blender/images';
 import {
   hexToLinear,
   linearToHex,
@@ -12,19 +14,19 @@ import {
   normalizeMaterials,
   selectFacesBySlot,
 } from '@/lib/blender/materials';
-import type { ImageOperator, PaintSlotOperator } from '@/lib/blender/images';
 import type {
   BlenderGeneratedImageType,
   BlenderImage,
   BlenderMaterial,
+  BlenderObject,
   BlenderPaintBlendMode,
   BlenderPaintSlot,
-  BlenderObject,
   BlenderPrincipledBsdf,
   BlenderSceneDocument,
   Vec3,
 } from '@/lib/blender/scene-types';
 import type { ShaderNodeOperator, ShaderNodeOperatorOptions } from '@/lib/blender/shader-nodes';
+import { BakeProperties } from './BakeProperties';
 import { ImagePaintProperties } from './ImagePaintProperties';
 import { ShaderNodeProperties } from './ShaderNodeProperties';
 
@@ -62,6 +64,8 @@ interface Props {
     index?: number,
     slot?: Partial<BlenderPaintSlot>,
   ) => void;
+  onBake: (settings: BakeSettings, imageId?: string) => void;
+  onBakeAll: (types: BakeType[], settings: BakeSettings) => void;
   onPaintStroke: (
     materialId: string,
     stroke: {
@@ -138,6 +142,8 @@ export function MaterialProperties({
   onImageOperator,
   onPaintSlot,
   onPaintStroke,
+  onBake,
+  onBakeAll,
 }: Props) {
   const [libraryName, setLibraryName] = useState('');
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -592,6 +598,12 @@ export function MaterialProperties({
             onImageOperator={onImageOperator}
             onPaintSlot={(operator, index, slot) => onPaintSlot(material.id, operator, index, slot)}
             onPaintStroke={(stroke) => onPaintStroke(material.id, stroke)}
+          />
+          <BakeProperties
+            document={document}
+            object={object}
+            onBake={onBake}
+            onBakeAll={onBakeAll}
           />
         </>
       )}

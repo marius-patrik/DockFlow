@@ -192,6 +192,8 @@ export function BlenderPanel() {
   const imageOperator = useMutation(trpc.blender.imageOperator.mutationOptions());
   const paintSlotOperator = useMutation(trpc.blender.paintSlotOperator.mutationOptions());
   const texturePaintStroke = useMutation(trpc.blender.texturePaintStroke.mutationOptions());
+  const bake = useMutation(trpc.blender.bake.mutationOptions());
+  const bakeAll = useMutation(trpc.blender.bakeAll.mutationOptions());
   const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.
@@ -1470,6 +1472,32 @@ export function BlenderPanel() {
                 onPaintStroke={(materialId, stroke) =>
                   void runOperator(() =>
                     texturePaintStroke.mutateAsync({ sceneId, materialId, ...stroke }),
+                  )
+                }
+                onBake={(settings, imageId) =>
+                  void runOperator(() =>
+                    bake.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      imageId,
+                      settings,
+                      sourceObjectIds: document.objects
+                        .filter((o) => o.id !== selected.id && o.visible && (o.mesh || o.primitive))
+                        .map((o) => o.id),
+                    }),
+                  )
+                }
+                onBakeAll={(types, settings) =>
+                  void runOperator(() =>
+                    bakeAll.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      types,
+                      settings,
+                      sourceObjectIds: document.objects
+                        .filter((o) => o.id !== selected.id && o.visible && (o.mesh || o.primitive))
+                        .map((o) => o.id),
+                    }),
                   )
                 }
               />
