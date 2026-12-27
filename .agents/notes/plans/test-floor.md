@@ -20,7 +20,9 @@ guarantees, and how new tests join it.
    setting and see it persist, terminal echo round-trip. Verify runs it
    in the headless section when Chrome + dev server are available and
    records an explicit skip with reason otherwise; `--quick` /
-   `--no-headless` skip it.
+   `--no-headless` skip it. Chrome resolves via `DOCKFLOW_CHROME_BIN`,
+   else the pwtest layout under `DOCKFLOW_PWTEST`
+   (`scripts/chrome-bin.ts`).
 
 ## Contracts
 
@@ -35,3 +37,10 @@ guarantees, and how new tests join it.
   the summary. Skips always carry a reason.
 - New pure lib => new `tests/unit/<lib>.test.ts` in the same change.
   New user-visible flow => extend `scripts/e2e-flow.ts`.
+- CI (`.github/workflows/ci.yml`) provisions Postgres, the API + dev
+  server, and Chrome, seeds the e2e account with host access
+  (`scripts/ci-seed-e2e.ts`), then runs
+  `bun run verify -- --require-headless`: missing Chrome/server fails
+  instead of skipping, so a green run always includes unit + e2e.
+  The Verify job is a required status check on `main` (Patrik
+  2026-12-27: merge to main only with green CI, tests included).

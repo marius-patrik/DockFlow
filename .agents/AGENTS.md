@@ -399,10 +399,10 @@ reference/history load just-in-time). Update it same-change.
   available. Contract: `docs/plans/test-floor.md`; new pure lib gets a
   unit test file in the same change.
   Exit 1 on any failure; report failures honestly, never silently skip.
-- CI (`.github/workflows/ci.yml`, activates on first GitHub push) runs the
-  actual `bun run verify` after checkout/Bun/cache/install and pinned
-  Pandoc/Typst setup for the document smoke test. Do not duplicate checks
-  in YAML; add/change checks in `scripts/verify.ts` so local and CI match.
+- CI (`.github/workflows/ci.yml`) runs `bun run verify -- --require-headless`
+  after Pandoc/Typst + Postgres/API/dev-server/Chrome provisioning and
+  e2e seeding, so unit + e2e always run (never skip); Verify is required
+  on `main`. Add/change checks in `scripts/verify.ts`, not YAML.
 - Product requirements: `docs/PRD.md` — notes live in `.agents/notes/`, root `docs` symlinks there so `docs/…` resolves (git pathspecs need the real path); self-maintaining, update in the
   same change as feature work). Decisions: `docs/adr/` (new numbered ADR
   per decision, supersede don't rewrite).

@@ -5296,3 +5296,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
+- 2026-12-27 CI tests required (Patrik 23:25-23:26): CI provisions
+  Postgres + API/dev server + Chrome, seeds e2e account with host
+  access (`scripts/ci-seed-e2e.ts`), runs
+  `verify --require-headless` so unit + e2e always run (missing
+  Chrome/server fails, never skips; `scripts/chrome-bin.ts` env
+  resolution). Verify required status check on `main` (strict).
