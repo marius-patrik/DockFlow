@@ -24,20 +24,38 @@ import {
 
 describe('video subtitles formats', () => {
   test('parses SRT/VTT/ASS/SBV/MPL2/TTML/MicroDVD/SubViewer', () => {
-    expect(parseSubtitleText('1\n00:00:01,000 --> 00:00:02,500\nAhoj <i>svet</i>\n', 'srt')[0]).toEqual({
-      startSec: 1, endSec: 2.5, text: 'Ahoj svet',
+    expect(
+      parseSubtitleText('1\n00:00:01,000 --> 00:00:02,500\nAhoj <i>svet</i>\n', 'srt')[0],
+    ).toEqual({
+      startSec: 1,
+      endSec: 2.5,
+      text: 'Ahoj svet',
     });
-    expect(parseSubtitleText('WEBVTT\n\n00:03.000 --> 00:04.000\nHello\n', 'vtt')[0]?.startSec).toBe(3);
-    const ass = '[Script Info]\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,{\\pos(10,10)}Hi\\Nthere, friend\n';
+    expect(
+      parseSubtitleText('WEBVTT\n\n00:03.000 --> 00:04.000\nHello\n', 'vtt')[0]?.startSec,
+    ).toBe(3);
+    const ass =
+      '[Script Info]\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\nDialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,{\\pos(10,10)}Hi\\Nthere, friend\n';
     expect(parseSubtitleText(ass, 'ass')[0]?.text).toBe('Hi\nthere, friend');
-    expect(parseSubtitleText('0:00:01.000,0:00:02.000\nSBV line\n', 'sbv')[0]?.text).toBe('SBV line');
-    expect(parseSubtitleText('[10][25]MPL|line\n', 'mpl2')[0]).toEqual({ startSec: 1, endSec: 2.5, text: 'MPL\nline' });
-    const ttml = '<tt><body><div><p begin="00:00:01.000" end="00:00:02.000">TTML<br/>line</p></div></body></tt>';
+    expect(parseSubtitleText('0:00:01.000,0:00:02.000\nSBV line\n', 'sbv')[0]?.text).toBe(
+      'SBV line',
+    );
+    expect(parseSubtitleText('[10][25]MPL|line\n', 'mpl2')[0]).toEqual({
+      startSec: 1,
+      endSec: 2.5,
+      text: 'MPL\nline',
+    });
+    const ttml =
+      '<tt><body><div><p begin="00:00:01.000" end="00:00:02.000">TTML<br/>line</p></div></body></tt>';
     expect(parseSubtitleText(ttml, 'ttml')[0]?.text).toBe('TTML\nline');
     expect(parseSubtitleText('{25}{50}Micro|DVD\n', 'sub', { fps: 25 })[0]).toEqual({
-      startSec: 1, endSec: 2, text: 'Micro\nDVD',
+      startSec: 1,
+      endSec: 2,
+      text: 'Micro\nDVD',
     });
-    expect(parseSubtitleText('00:00:01.00,00:00:02.00\nSubViewer\n', 'sub')[0]?.text).toBe('SubViewer');
+    expect(parseSubtitleText('00:00:01.00,00:00:02.00\nSubViewer\n', 'sub')[0]?.text).toBe(
+      'SubViewer',
+    );
     expect(detectSubtitleFormat('x.ssa')).toBe('ass');
     expect(detectSubtitleFormat('x', '[Events]')).toBe('ass');
   });
@@ -64,12 +82,23 @@ describe('video subtitles formats', () => {
 
 describe('auto-load + track choice', () => {
   test('ranks filename/language/forced candidates', () => {
-    const ranked = rankAutoLoadCandidates('Movie.2024.mkv', [
-      'Other.en.srt', 'Movie.2024.en.forced.srt', 'Movie.2024.cs.srt',
-      'Movie.2024.srt', 'Movie.2024.en.sdh.ass', 'notes.txt',
-    ], ['cs', 'en']);
+    const ranked = rankAutoLoadCandidates(
+      'Movie.2024.mkv',
+      [
+        'Other.en.srt',
+        'Movie.2024.en.forced.srt',
+        'Movie.2024.cs.srt',
+        'Movie.2024.srt',
+        'Movie.2024.en.sdh.ass',
+        'notes.txt',
+      ],
+      ['cs', 'en'],
+    );
     expect(ranked.map((c) => c.name)).toEqual([
-      'Movie.2024.cs.srt', 'Movie.2024.en.sdh.ass', 'Movie.2024.en.forced.srt', 'Movie.2024.srt',
+      'Movie.2024.cs.srt',
+      'Movie.2024.en.sdh.ass',
+      'Movie.2024.en.forced.srt',
+      'Movie.2024.srt',
     ]);
     expect(ranked[1]?.sdh).toBe(true);
     expect(ranked[2]?.forced).toBe(true);
@@ -78,9 +107,31 @@ describe('auto-load + track choice', () => {
   test('forced/SDH/language preferences, wrong language never auto', () => {
     const tracks = [
       { index: 1, codec: 'subrip', language: 'en', title: null, isDefault: true, isForced: false },
-      { index: 2, codec: 'subrip', language: 'cs', title: 'SDH', isDefault: false, isForced: false },
-      { index: 3, codec: 'subrip', language: 'cs', title: 'Forced', isDefault: false, isForced: true },
-      { index: 4, codec: 'hdmv_pgs_subtitle', language: 'cs', title: null, isDefault: false, isForced: false, bitmap: true },
+      {
+        index: 2,
+        codec: 'subrip',
+        language: 'cs',
+        title: 'SDH',
+        isDefault: false,
+        isForced: false,
+      },
+      {
+        index: 3,
+        codec: 'subrip',
+        language: 'cs',
+        title: 'Forced',
+        isDefault: false,
+        isForced: true,
+      },
+      {
+        index: 4,
+        codec: 'hdmv_pgs_subtitle',
+        language: 'cs',
+        title: null,
+        isDefault: false,
+        isForced: false,
+        bitmap: true,
+      },
     ];
     const base = { languages: ['cs'], preferForced: false, preferSdh: false, skipBitmap: true };
     expect(chooseSubtitleTrack(tracks, base)?.index).toBe(2);
@@ -91,7 +142,11 @@ describe('auto-load + track choice', () => {
 
 describe('style, editor, provider', () => {
   test('style normalisation + cue CSS + direction', () => {
-    const style = normalizeSubtitleStyle({ fontSizePercent: 999, color: 'red', bottomOffsetPercent: -5 });
+    const style = normalizeSubtitleStyle({
+      fontSizePercent: 999,
+      color: 'red',
+      bottomOffsetPercent: -5,
+    });
     expect(style.fontSizePercent).toBe(300);
     expect(style.color).toBe('#ffffff');
     expect(style.bottomOffsetPercent).toBe(0);
@@ -117,11 +172,34 @@ describe('style, editor, provider', () => {
   test('opensubtitles hash + ranking + caption status', () => {
     const head = new Uint8Array(65536);
     head[0] = 1;
-    expect(openSubtitlesHash(1000, head, new Uint8Array(65536))).toBe((1001).toString(16).padStart(16, '0'));
-    const ranked = rankProviderResults([
-      { fileId: 1, language: 'en', release: 'a', downloads: 99999, rating: 10, hearingImpaired: false, foreignPartsOnly: false, hashMatch: false },
-      { fileId: 2, language: 'cs', release: 'b', downloads: 3, rating: 5, hearingImpaired: false, foreignPartsOnly: false, hashMatch: true },
-    ], ['cs']);
+    expect(openSubtitlesHash(1000, head, new Uint8Array(65536))).toBe(
+      (1001).toString(16).padStart(16, '0'),
+    );
+    const ranked = rankProviderResults(
+      [
+        {
+          fileId: 1,
+          language: 'en',
+          release: 'a',
+          downloads: 99999,
+          rating: 10,
+          hearingImpaired: false,
+          foreignPartsOnly: false,
+          hashMatch: false,
+        },
+        {
+          fileId: 2,
+          language: 'cs',
+          release: 'b',
+          downloads: 3,
+          rating: 5,
+          hearingImpaired: false,
+          foreignPartsOnly: false,
+          hashMatch: true,
+        },
+      ],
+      ['cs'],
+    );
     expect(ranked[0]?.fileId).toBe(2);
     const status = captionStatus([
       { index: 0, kind: 'video', codec: 'eia_608' },

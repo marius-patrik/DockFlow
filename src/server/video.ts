@@ -14,6 +14,7 @@ import { videoLibraryProcedures } from './video-library';
 import { videoMoreProcedures } from './video-more';
 import { handleNetworkRequest, videoNetworkProcedures } from './video-network';
 import { videoOpenProcedures } from './video-open';
+import { videoSubtitleProcedures } from './video-subtitles';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
 /**
@@ -651,6 +652,14 @@ function publicSession(session: VideoSession) {
     chapters: session.probe.chapters,
     streamUrl: session.pipeline === 'direct' ? `/api/video/stream/${session.id}` : null,
     subtitles,
+    subtitleFonts: session.probe.streams
+      .filter((s) => s.kind === 'attachment')
+      .map((s) => ({
+        index: s.index,
+        codec: s.codec,
+        title: s.title,
+        url: `/api/video/font/${session.id}/${s.index}`,
+      })),
     positionSec: session.positionSec,
   };
 }
@@ -729,6 +738,7 @@ export const videoRouter = t.router({
   ...videoDiscProcedures,
   ...videoMoreProcedures,
   ...videoOpenProcedures,
+  ...videoSubtitleProcedures,
   capabilities: protectedProcedure.query(async () => {
     const [version, encoders] = await Promise.all([
       run([FFMPEG, '-version'], 10_000),
@@ -980,6 +990,46 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
       }
     }
     return new Response(Bun.file(cacheFile), { headers: { 'content-type': MIME[`.${format}`] } });
+  }
+
+  if (kind === 'font') {
+    // Embedded subtitle font attachment (MKV) for the ASS renderer.
+    const streamIndex = Number(parts[4]);
+    const stream = video.probe.streams.find(
+      (s) => s.index === streamIndex && s.kind === 'attachment',
+    );
+    if (!stream) return Response.json({ error: 'bad font name' }, { status: 400 });
+    const cacheFile = path.join(CACHE_DIR, video.cacheKey, `font-${streamIndex}`);
+    await mkdir(path.dirname(cacheFile), { recursive: true });
+    if (!(await Bun.file(cacheFile).exists())) {
+      const result = await run(
+        [
+          FFMPEG,
+          '-hide_banner',
+          '-loglevel',
+          'error',
+          '-y',
+          `-dump_attachment:${streamIndex}`,
+          cacheFile,
+          '-i',
+          video.absPath,
+          '-t',
+          '0',
+          '-f',
+          'null',
+          '-',
+        ],
+        120_000,
+      );
+      if (!(await Bun.file(cacheFile).exists()))
+        return Response.json(
+          { error: `font extraction failed: ${result.stderr.slice(0, 300)}` },
+          { status: 422 },
+        );
+    }
+    return new Response(Bun.file(cacheFile), {
+      headers: { 'content-type': 'font/ttf', 'cache-control': 'private, max-age=3600' },
+    });
   }
 
   return Response.json({ error: 'not found' }, { status: 404 });

@@ -12,6 +12,7 @@ import { buildVideoToolbarContributions } from '@/components/video/build-video-t
 import { useVideoPlayback } from '@/components/video/use-video-playback';
 import { VideoLibrarySidebar } from '@/components/video/VideoLibrarySidebar';
 import { VideoOpenSection } from '@/components/video/VideoOpenSection';
+import { VideoSubtitlesSection } from '@/components/video/VideoSubtitlesSection';
 import { VideoTransport } from '@/components/video/VideoTransport';
 import { useSession } from '@/lib/auth-client';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -38,6 +39,16 @@ import {
   osdVisible,
   parsePlaybackPrefs,
 } from '@/lib/video-playback';
+import {
+  chooseSubtitleTrack,
+  DEFAULT_SUBTITLE_PREFERENCES,
+  DEFAULT_SUBTITLE_STYLE,
+  normalizeSubtitleStyle,
+  type SubtitlePreferences,
+  type SubtitleStyle,
+  subtitleCueCss,
+  subtitleDirection,
+} from '@/lib/video-subtitles';
 
 /**
  * Video panel (VLC parity, docs/plans/video-player.md): Shaka Player is
@@ -54,6 +65,8 @@ interface SubtitleTrack {
   codec: string;
   language: string | null;
   title: string | null;
+  isDefault?: boolean;
+  isForced?: boolean;
   ass: boolean;
   bitmap?: boolean;
   vttUrl: string;
@@ -68,6 +81,7 @@ interface OpenedVideo {
   manifestUrl: string | null;
   streamUrl: string | null;
   subtitles: SubtitleTrack[];
+  subtitleFonts?: Array<{ index: number; codec: string; title: string | null; url: string }>;
   durationSec: number | null;
   renditions: Array<{ id: string; width: number; height: number }>;
   audioTracks: Array<{
@@ -142,6 +156,31 @@ export function VideoPanel() {
   const [theatre, setTheatre] = useState(false);
   const [ambientColour, setAmbientColour] = useState<string | null>(null);
   const [subtitleIndex, setSubtitleIndex] = useState<number | null>(null);
+  const [secondarySubtitleIndex, setSecondarySubtitleIndex] = useState<number | null>(null);
+  const [externalLabel, setExternalLabel] = useState('External');
+  const [subtitleStyle, setSubtitleStyle] = useState<SubtitleStyle>(() => {
+    try {
+      return normalizeSubtitleStyle(
+        JSON.parse(localStorage.getItem('dockflow.video.subtitleStyle') ?? 'null') ??
+          DEFAULT_SUBTITLE_STYLE,
+      );
+    } catch {
+      return DEFAULT_SUBTITLE_STYLE;
+    }
+  });
+  const [subtitlePrefs, setSubtitlePrefs] = useState<SubtitlePreferences>(() => {
+    try {
+      return {
+        ...DEFAULT_SUBTITLE_PREFERENCES,
+        ...(JSON.parse(localStorage.getItem('dockflow.video.subtitlePrefs') ?? '{}') as object),
+      };
+    } catch {
+      return DEFAULT_SUBTITLE_PREFERENCES;
+    }
+  });
+  const subtitlePrefsRef = useRef(subtitlePrefs);
+  subtitlePrefsRef.current = subtitlePrefs;
+  const subtitleFontsRef = useRef<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [options, setOptions] = useState<VideoOptionsState>(DEFAULT_OPTIONS);
   const [quality, setQuality] = useState<number | null>(null);
@@ -240,7 +279,8 @@ export function VideoPanel() {
   const networkProbeMutation = useMutation(trpc.video.networkProbe.mutationOptions());
   const networkOpenMutation = useMutation(trpc.video.networkOpen.mutationOptions());
   const resolveTargetsMutation = useMutation(trpc.video.resolveOpenTargets.mutationOptions());
-  const externalSubtitleMutation = useMutation(trpc.video.externalSubtitle.mutationOptions());
+  const externalSubtitleMutation = useMutation(trpc.video.subtitleFile.mutationOptions());
+  const subtitleAutoLoadMutation = useMutation(trpc.video.subtitleAutoLoad.mutationOptions());
 
   const recordRecent = useCallback((target: string, kind: 'file' | 'url', title: string) => {
     setRecent((prior) => {
@@ -351,6 +391,7 @@ export function VideoPanel() {
           manifestUrl: result.manifestUrl,
           streamUrl: result.streamUrl,
           subtitles: result.subtitles,
+          subtitleFonts: result.subtitleFonts,
           durationSec: result.probe.durationSec,
           renditions: result.renditions,
           audioTracks: result.audioTracks,
@@ -379,6 +420,8 @@ export function VideoPanel() {
           .then(setStoryboard)
           .catch(() => setStoryboard(null));
         setSubtitleIndex(null);
+        setSecondarySubtitleIndex(null);
+        subtitleFontsRef.current = (result.subtitleFonts ?? []).map((font) => font.url);
         const source = result.manifestUrl ?? result.streamUrl;
         if (source) await loadSource(source, Boolean(result.manifestUrl));
         recordRecent(target, 'file', result.title);
@@ -396,11 +439,34 @@ export function VideoPanel() {
         showOsd(result.title);
         if (effectiveOpenWith.subtitlePath) {
           const sub = await externalSubtitleMutation
-            .mutateAsync({ path: effectiveOpenWith.subtitlePath })
+            .mutateAsync({ path: effectiveOpenWith.subtitlePath, charset: null, fps: 25 })
             .catch(() => null);
           if (sub) {
+            setExternalLabel(sub.path);
             setExternalVttUrl(URL.createObjectURL(new Blob([sub.vtt], { type: 'text/vtt' })));
           } else toast.add({ title: 'External subtitle could not be loaded.' });
+        } else {
+          // Slice 10: preferred-language/forced/SDH auto-select, else
+          // auto-load a matching external file beside the media.
+          const chosen = chooseSubtitleTrack(result.subtitles, subtitlePrefsRef.current);
+          if (chosen) {
+            const track = result.subtitles.find((entry) => entry.index === chosen.index);
+            if (track) void selectSubtitleRef.current(track);
+          } else if (subtitlePrefsRef.current.languages.length > 0) {
+            const auto = await subtitleAutoLoadMutation
+              .mutateAsync({
+                mediaPath: target,
+                preferredLanguages: subtitlePrefsRef.current.languages,
+                loadBest: true,
+              })
+              .catch(() => null);
+            if (auto?.best) {
+              setExternalLabel(auto.best.path);
+              setExternalVttUrl(
+                URL.createObjectURL(new Blob([auto.best.vtt], { type: 'text/vtt' })),
+              );
+            }
+          }
         }
         toast.add({ title: `${result.title} — ${result.pipeline}` });
       } catch (cause) {
@@ -417,6 +483,7 @@ export function VideoPanel() {
       recordRecent,
       openWith,
       externalSubtitleMutation,
+      subtitleAutoLoadMutation,
       playbackSettings.preservePitch,
       showOsd,
       setSubtitleFps,
@@ -566,32 +633,56 @@ export function VideoPanel() {
     void destroyEngines();
   }, [opened, closeMutation, destroyEngines]);
 
-  const selectSubtitle = useCallback(async (track: SubtitleTrack | null) => {
-    const video = videoRef.current;
-    if (!video) return;
-    if (jassubRef.current) {
-      await jassubRef.current.destroy().catch(() => undefined);
-      jassubRef.current = null;
-    }
-    for (const textTrack of Array.from(video.textTracks)) textTrack.mode = 'disabled';
-    setSubtitleIndex(track?.index ?? null);
-    if (!track) return;
-    if (track.ass && track.assUrl) {
-      jassubRef.current = new JASSUB({
-        video,
-        subUrl: track.assUrl,
-        workerUrl: new URL('jassub/dist/worker/worker.js', import.meta.url).toString(),
-        wasmUrl: new URL('jassub/dist/wasm/jassub-worker.wasm', import.meta.url).toString(),
-        modernWasmUrl: new URL(
-          'jassub/dist/wasm/jassub-worker-modern.wasm',
-          import.meta.url,
-        ).toString(),
-      });
-    } else {
-      const element = video.querySelector<HTMLTrackElement>(`track[data-index="${track.index}"]`);
-      if (element?.track) element.track.mode = 'showing';
-    }
-  }, []);
+  const applySubtitleSelection = useCallback(
+    async (primary: SubtitleTrack | null, secondary: SubtitleTrack | null) => {
+      const video = videoRef.current;
+      if (!video) return;
+      if (jassubRef.current) {
+        await jassubRef.current.destroy().catch(() => undefined);
+        jassubRef.current = null;
+      }
+      for (const textTrack of Array.from(video.textTracks)) textTrack.mode = 'disabled';
+      setSubtitleIndex(primary?.index ?? null);
+      setSecondarySubtitleIndex(secondary?.index ?? null);
+      const showNative = (track: SubtitleTrack) => {
+        const element = video.querySelector<HTMLTrackElement>(`track[data-index="${track.index}"]`);
+        if (element?.track) element.track.mode = 'showing';
+      };
+      if (primary?.ass && primary.assUrl) {
+        jassubRef.current = new JASSUB({
+          video,
+          subUrl: primary.assUrl,
+          fonts: subtitleFontsRef.current,
+          workerUrl: new URL('jassub/dist/worker/worker.js', import.meta.url).toString(),
+          wasmUrl: new URL('jassub/dist/wasm/jassub-worker.wasm', import.meta.url).toString(),
+          modernWasmUrl: new URL(
+            'jassub/dist/wasm/jassub-worker-modern.wasm',
+            import.meta.url,
+          ).toString(),
+        } as ConstructorParameters<typeof JASSUB>[0]);
+      } else if (primary) showNative(primary);
+      // Dual subtitles: secondary native track renders alongside.
+      if (secondary && secondary.index !== primary?.index) showNative(secondary);
+    },
+    [],
+  );
+  const selectSubtitle = useCallback(
+    async (track: SubtitleTrack | null) => {
+      const secondary =
+        opened?.subtitles.find((entry) => entry.index === secondarySubtitleIndex) ?? null;
+      await applySubtitleSelection(track, secondary);
+    },
+    [applySubtitleSelection, opened, secondarySubtitleIndex],
+  );
+  const selectSecondarySubtitle = useCallback(
+    async (track: SubtitleTrack | null) => {
+      const primary = opened?.subtitles.find((entry) => entry.index === subtitleIndex) ?? null;
+      await applySubtitleSelection(primary, track);
+    },
+    [applySubtitleSelection, opened, subtitleIndex],
+  );
+  const selectSubtitleRef = useRef(selectSubtitle);
+  selectSubtitleRef.current = selectSubtitle;
 
   // Position heartbeat to the server session (resume across tabs).
   useEffect(() => {
@@ -646,6 +737,33 @@ export function VideoPanel() {
       player.selectVariantTrack(track, true);
     }
   }, []);
+
+  const updateSubtitleStyle = useCallback((next: SubtitleStyle) => {
+    setSubtitleStyle(next);
+    localStorage.setItem('dockflow.video.subtitleStyle', JSON.stringify(next));
+  }, []);
+  const updateSubtitlePrefs = useCallback((next: SubtitlePreferences) => {
+    setSubtitlePrefs(next);
+    localStorage.setItem('dockflow.video.subtitlePrefs', JSON.stringify(next));
+  }, []);
+  // Text-subtitle styling + bottom safe-area offset via ::cue + cue line.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-apply when tracks change
+  useEffect(() => {
+    const element = document.createElement('style');
+    element.textContent = subtitleCueCss('video[data-dockflow-video]', subtitleStyle);
+    document.head.append(element);
+    const video = videoRef.current;
+    if (video) {
+      for (const track of Array.from(video.textTracks)) {
+        for (const cue of Array.from(track.cues ?? [])) {
+          const textCue = cue as VTTCue;
+          textCue.line = 100 - subtitleStyle.bottomOffsetPercent;
+          textCue.snapToLines = false;
+        }
+      }
+    }
+    return () => element.remove();
+  }, [subtitleStyle, opened, externalVttUrl]);
 
   useToolbarContributions(
     'video',
@@ -783,6 +901,24 @@ export function VideoPanel() {
               }
             />
           }
+          subtitlesSection={
+            <VideoSubtitlesSection
+              currentPath={currentPath}
+              tracks={opened?.subtitles ?? []}
+              subtitleIndex={subtitleIndex}
+              secondaryIndex={secondarySubtitleIndex}
+              onSelect={(track) => void selectSubtitle(track)}
+              onSelectSecondary={(track) => void selectSecondarySubtitle(track)}
+              onExternalVtt={(vtt, label) => {
+                setExternalLabel(label);
+                setExternalVttUrl(URL.createObjectURL(new Blob([vtt], { type: 'text/vtt' })));
+              }}
+              style={subtitleStyle}
+              onStyle={updateSubtitleStyle}
+              prefs={subtitlePrefs}
+              onPrefs={updateSubtitlePrefs}
+            />
+          }
         />
       )}
       <div className="flex min-w-0 flex-1 flex-col">
@@ -790,6 +926,10 @@ export function VideoPanel() {
           {/* biome-ignore lint/a11y/useMediaCaption: caption <track> elements render from the opened file's subtitle streams below */}
           <video
             ref={videoRef}
+            data-dockflow-video="true"
+            dir={subtitleDirection(
+              opened?.subtitles.find((entry) => entry.index === subtitleIndex)?.language,
+            )}
             className={videoHidden ? 'h-full w-full opacity-0' : 'h-full w-full'}
             onClick={toggle}
             onEnded={handleEnded}
@@ -845,7 +985,13 @@ export function VideoPanel() {
             playsInline
           >
             {externalVttUrl ? (
-              <track kind="captions" src={externalVttUrl} srcLang="und" label="External" default />
+              <track
+                kind="captions"
+                src={externalVttUrl}
+                srcLang="und"
+                label={externalLabel}
+                default
+              />
             ) : null}
             {(opened?.subtitles ?? [])
               .filter((track) => !track.ass)

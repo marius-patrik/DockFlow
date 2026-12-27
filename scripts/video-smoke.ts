@@ -27,6 +27,11 @@ import {
   parsePlaylistText,
 } from '../src/lib/video-open';
 import {
+  decodeSubtitleBytes,
+  parseSubtitleText,
+  rankAutoLoadCandidates,
+} from '../src/lib/video-subtitles';
+import {
   audioDelayFilter,
   DEFAULT_VIDEO_OPTIONS,
   decidePipeline,
@@ -710,6 +715,78 @@ check(
     'resolveOpenTargets' in videoRouter._def.procedures &&
     'inspectSource' in videoRouter._def.procedures &&
     'externalSubtitle' in videoRouter._def.procedures,
+);
+
+// Slice 10: subtitles — external formats, legacy encoding, auto-load
+// ranking, embedded extract, font attachment, procedure presence.
+check(
+  'mpl2 + ttml parse',
+  parseSubtitleText('[10][25]A|B\n', 'mpl2')[0]?.text === 'A\nB' &&
+    parseSubtitleText('<tt><p begin="00:00:01.000" end="00:00:02.000">Hi</p></tt>', 'ttml')
+      .length === 1,
+);
+check(
+  'legacy windows-1250 decode',
+  decodeSubtitleBytes(new Uint8Array([0x9a, 0x65, 0x73, 0x74])).text === 'šest',
+);
+check(
+  'auto-load ranks preferred language first',
+  rankAutoLoadCandidates('smoke.mkv', ['smoke.en.srt', 'smoke.cs.srt'], ['cs'])[0]?.name ===
+    'smoke.cs.srt',
+);
+const extractRun = Bun.spawnSync([
+  'ffmpeg',
+  '-hide_banner',
+  '-v',
+  'error',
+  '-i',
+  mkvPath,
+  '-map',
+  '0:s:0',
+  '-c:s',
+  'srt',
+  '-f',
+  'srt',
+  '-',
+]);
+check(
+  'embedded subtitle extract to srt',
+  extractRun.exitCode === 0 && extractRun.stdout.toString().includes('Yzomandias'),
+);
+const fontMkv = path.join(dir, 'font.mkv');
+const fontRun = Bun.spawnSync([
+  'ffmpeg',
+  '-hide_banner',
+  '-v',
+  'error',
+  '-y',
+  '-f',
+  'lavfi',
+  '-i',
+  'testsrc=size=160x90:rate=10:duration=1',
+  '-attach',
+  '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+  '-metadata:s:t',
+  'mimetype=application/x-truetype-font',
+  '-c:v',
+  'libx264',
+  fontMkv,
+]);
+const fontProbe = fontRun.exitCode === 0 ? await probeFile(fontMkv) : null;
+check(
+  'embedded font attachment probed',
+  fontProbe?.streams.some((stream) => stream.kind === 'attachment') === true,
+);
+check(
+  'subtitle procedures present (auto-MCP)',
+  'subtitleFile' in videoRouter._def.procedures &&
+    'subtitleAutoLoad' in videoRouter._def.procedures &&
+    'subtitleInfo' in videoRouter._def.procedures &&
+    'subtitleExtract' in videoRouter._def.procedures &&
+    'subtitleExtractCaptions' in videoRouter._def.procedures &&
+    'subtitleSave' in videoRouter._def.procedures &&
+    'subtitleSearch' in videoRouter._def.procedures &&
+    'subtitleDownload' in videoRouter._def.procedures,
 );
 
 await rm(openDir, { recursive: true, force: true });

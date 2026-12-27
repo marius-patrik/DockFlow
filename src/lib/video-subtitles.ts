@@ -11,7 +11,16 @@ import type { Cue } from './video-more';
 
 export type { Cue };
 export type SubtitleFormat = 'srt' | 'vtt' | 'ass' | 'sub' | 'sbv' | 'ttml' | 'mpl2';
-export const SUBTITLE_EXTENSIONS = ['.srt', '.vtt', '.ass', '.ssa', '.sub', '.sbv', '.ttml', '.mpl2'] as const;
+export const SUBTITLE_EXTENSIONS = [
+  '.srt',
+  '.vtt',
+  '.ass',
+  '.ssa',
+  '.sub',
+  '.sbv',
+  '.ttml',
+  '.mpl2',
+] as const;
 
 export function isSubtitleFileName(name: string): boolean {
   return SUBTITLE_EXTENSIONS.some((ext) => name.toLowerCase().endsWith(ext));
@@ -65,7 +74,7 @@ export function detectSubtitleCharset(bytes: Uint8Array): SubtitleCharset {
   let oddNul = 0;
   const sample = Math.min(bytes.length, 4096);
   for (let i = 0; i < sample; i++) {
-    if (bytes[i] === 0) (i % 2 === 0 ? evenNul++ : oddNul++);
+    if (bytes[i] === 0) i % 2 === 0 ? evenNul++ : oddNul++;
   }
   if (oddNul > sample / 8 && evenNul === 0) return 'utf-16le';
   if (evenNul > sample / 8 && oddNul === 0) return 'utf-16be';
@@ -146,10 +155,24 @@ function assTime(raw: string): number | null {
 
 function parseAss(content: string): Cue[] {
   const cues: Cue[] = [];
-  let fields: string[] = ['layer', 'start', 'end', 'style', 'name', 'marginl', 'marginr', 'marginv', 'effect', 'text'];
+  let fields: string[] = [
+    'layer',
+    'start',
+    'end',
+    'style',
+    'name',
+    'marginl',
+    'marginr',
+    'marginv',
+    'effect',
+    'text',
+  ];
   for (const line of content.replace(/\r\n?/g, '\n').split('\n')) {
     if (/^Format:/i.test(line)) {
-      fields = line.slice(7).split(',').map((f) => f.trim().toLowerCase());
+      fields = line
+        .slice(7)
+        .split(',')
+        .map((f) => f.trim().toLowerCase());
       continue;
     }
     if (!/^Dialogue:/i.test(line)) continue;
@@ -190,9 +213,16 @@ function parseSubViewer(content: string): Cue[] {
   const blocks = content.replace(/\r\n?/g, '\n').split(/\n\n+/);
   for (const block of blocks) {
     const lines = block.split('\n').filter((l) => l.trim());
-    const match = /^(\d+):(\d{2}):(\d{2})\.(\d{1,3}),(\d+):(\d{2}):(\d{2})\.(\d{1,3})/.exec(lines[0] ?? '');
+    const match = /^(\d+):(\d{2}):(\d{2})\.(\d{1,3}),(\d+):(\d{2}):(\d{2})\.(\d{1,3})/.exec(
+      lines[0] ?? '',
+    );
     if (!match) continue;
-    const text = cleanText(lines.slice(1).join('\n').replace(/\[br\]/gi, '\n'));
+    const text = cleanText(
+      lines
+        .slice(1)
+        .join('\n')
+        .replace(/\[br\]/gi, '\n'),
+    );
     if (text)
       cues.push({
         startSec: hms(match[1], match[2]!, match[3]!, match[4]!),
@@ -207,7 +237,9 @@ function parseSbv(content: string): Cue[] {
   const cues: Cue[] = [];
   for (const block of content.replace(/\r\n?/g, '\n').split(/\n\n+/)) {
     const lines = block.split('\n').filter((l) => l.trim());
-    const match = /^(\d+):(\d{2}):(\d{2})\.(\d{1,3}),(\d+):(\d{2}):(\d{2})\.(\d{1,3})/.exec(lines[0] ?? '');
+    const match = /^(\d+):(\d{2}):(\d{2})\.(\d{1,3}),(\d+):(\d{2}):(\d{2})\.(\d{1,3})/.exec(
+      lines[0] ?? '',
+    );
     if (!match) continue;
     const text = cleanText(lines.slice(1).join('\n'));
     if (text)
@@ -252,8 +284,7 @@ function parseMpl2(content: string): Cue[] {
     const match = /^\[(\d+)\]\[(\d+)\](.*)$/.exec(line.trim());
     if (!match) continue;
     const text = cleanText(match[3]!.replace(/\|/g, '\n'));
-    if (text)
-      cues.push({ startSec: Number(match[1]) / 10, endSec: Number(match[2]) / 10, text });
+    if (text) cues.push({ startSec: Number(match[1]) / 10, endSec: Number(match[2]) / 10, text });
   }
   return cues;
 }
@@ -279,9 +310,7 @@ export function parseSubtitleText(
             : format === 'mpl2'
               ? parseMpl2(content)
               : parseSrtVtt(content);
-  return cues
-    .filter((cue) => cue.endSec > cue.startSec)
-    .sort((a, b) => a.startSec - b.startSec);
+  return cues.filter((cue) => cue.endSec > cue.startSec).sort((a, b) => a.startSec - b.startSec);
 }
 
 // ---------------------------------------------------------- serialising --
@@ -347,10 +376,34 @@ export interface SubtitleCandidate {
 }
 
 const LANGUAGE_ALIASES: Record<string, string> = {
-  eng: 'en', english: 'en', ces: 'cs', cze: 'cs', czech: 'cs', slk: 'sk', slo: 'sk',
-  slovak: 'sk', deu: 'de', ger: 'de', german: 'de', fra: 'fr', fre: 'fr', spa: 'es',
-  ita: 'it', pol: 'pl', hun: 'hu', nld: 'nl', por: 'pt', rus: 'ru', ukr: 'uk',
-  jpn: 'ja', kor: 'ko', zho: 'zh', chi: 'zh', ara: 'ar', heb: 'he', hin: 'hi',
+  eng: 'en',
+  english: 'en',
+  ces: 'cs',
+  cze: 'cs',
+  czech: 'cs',
+  slk: 'sk',
+  slo: 'sk',
+  slovak: 'sk',
+  deu: 'de',
+  ger: 'de',
+  german: 'de',
+  fra: 'fr',
+  fre: 'fr',
+  spa: 'es',
+  ita: 'it',
+  pol: 'pl',
+  hun: 'hu',
+  nld: 'nl',
+  por: 'pt',
+  rus: 'ru',
+  ukr: 'uk',
+  jpn: 'ja',
+  kor: 'ko',
+  zho: 'zh',
+  chi: 'zh',
+  ara: 'ar',
+  heb: 'he',
+  hin: 'hi',
 };
 
 export function normalizeLanguage(raw: string | null | undefined): string | null {
@@ -384,7 +437,11 @@ export function rankAutoLoadCandidates(
     let score = -1;
     let suffix = '';
     if (lower === mediaStem) score = 100;
-    else if (lower.startsWith(`${mediaStem}.`) || lower.startsWith(`${mediaStem}-`) || lower.startsWith(`${mediaStem}_`)) {
+    else if (
+      lower.startsWith(`${mediaStem}.`) ||
+      lower.startsWith(`${mediaStem}-`) ||
+      lower.startsWith(`${mediaStem}_`)
+    ) {
       score = 90;
       suffix = lower.slice(mediaStem.length + 1);
     } else if (lower.includes(mediaStem)) score = 40;
@@ -500,7 +557,9 @@ export const DEFAULT_SUBTITLE_STYLE: SubtitleStyle = {
 const clamp = (value: number, min: number, max: number, fallback: number) =>
   Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback;
 
-export function normalizeSubtitleStyle(input: Partial<SubtitleStyle> | null | undefined): SubtitleStyle {
+export function normalizeSubtitleStyle(
+  input: Partial<SubtitleStyle> | null | undefined,
+): SubtitleStyle {
   const raw = input ?? {};
   const colour = (value: unknown, fallback: string) =>
     typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value) ? value : fallback;
@@ -595,11 +654,7 @@ export function mergeCues(cues: Cue[], index: number): Cue[] {
   return [...cues.slice(0, index), merged, ...cues.slice(index + 2)];
 }
 
-export function editCue(
-  cues: Cue[],
-  index: number,
-  patch: Partial<Cue>,
-): Cue[] {
+export function editCue(cues: Cue[], index: number, patch: Partial<Cue>): Cue[] {
   return cues.map((cue, i) => {
     if (i !== index) return cue;
     const next = { ...cue, ...patch };
@@ -615,11 +670,7 @@ export function editCue(
  * OpenSubtitles movie hash: file size + sum of little-endian uint64
  * words of the first and last 64 KiB, modulo 2^64, hex padded.
  */
-export function openSubtitlesHash(
-  sizeBytes: number,
-  head: Uint8Array,
-  tail: Uint8Array,
-): string {
+export function openSubtitlesHash(sizeBytes: number, head: Uint8Array, tail: Uint8Array): string {
   const mask = (1n << 64n) - 1n;
   let hash = BigInt(Math.trunc(sizeBytes)) & mask;
   const add = (chunk: Uint8Array) => {
@@ -685,9 +736,13 @@ export function captionStatus(
     .map((s) => ({ index: s.index, codec: s.codec, title: s.title ?? null }));
   const notes: string[] = [];
   if (cea608 || cea708)
-    notes.push('Closed captions are embedded in the video stream; extraction runs server-side when requested.');
+    notes.push(
+      'Closed captions are embedded in the video stream; extraction runs server-side when requested.',
+    );
   if (teletext)
-    notes.push('Teletext subtitles are present; Dockflow states them here and extracts text pages server-side where ffmpeg exposes them.');
+    notes.push(
+      'Teletext subtitles are present; Dockflow states them here and extracts text pages server-side where ffmpeg exposes them.',
+    );
   if (embeddedFonts.length > 0)
     notes.push(`${embeddedFonts.length} embedded font attachment(s) honoured by the ASS renderer.`);
   return { cea608, cea708, teletext, embeddedFonts, notes };
