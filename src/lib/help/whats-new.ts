@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'CAD collaboration: share a design by email with view/comment/edit/admin roles or an expiring, password or public link; see who is in the design, pin comments with markup to faces, edges and components, check the design out for exclusive editing, and queue offline edits that sync with conflicts surfaced',
+    surface: 'CAD → Collaboration',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'The Insights, Packages and Releases tabs in Repository now follow the app language (English, Czech, Slovak), including traffic, package versions and the release editor',
     surface: 'Repository',
   },

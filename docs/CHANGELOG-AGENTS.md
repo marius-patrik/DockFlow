@@ -3602,3 +3602,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   sidebar tab; 8 new `illustrator.*` procedures auto-MCP. Unit
   16/16 new, illustrator smoke all ok. 11 parity boxes flipped
   (334 checked / 380 open).
+
+- 2026-12-27: CAD parity slice 21 collaboration (§1 complete):
+  share by email (view/comment/edit/admin, pending accounts, enforced
+  in cad.get/cad.save), expiring/password/public share links (hashed
+  tokens/passwords, guest read-only summary), presence heartbeat with
+  author-coloured remote selection, comments pinned to
+  faces/edges/components with threaded replies, @mention
+  notifications and markup strokes, activity feed, exclusive
+  check-out lock, offline queue sync with stale-base conflict
+  surfacing; state in hidden `__collab__:<id>` rows (no schema
+  change), `cad.collaboration.*` auto-MCP (17 tools), panel
+  Collaboration section, EN/CS/SK. Unit 9/9 new, cad-smoke all ok.
+  12 parity boxes flipped (393 checked / 325 open).

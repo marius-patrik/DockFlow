@@ -65,3 +65,7 @@ sync, guest-access status note. EN/CS/SK `cadCollab.*`.
 - Offline ops queue in the panel (localStorage) and sync on demand /
   reconnect; a queued save conflicts rather than three-way merging.
 - Mention notifications are in-app (notifications list), not email/push.
+
+Status: slice 21 landed (engine + server + panel + i18n EN/CS/SK,
+unit tests 9/9, cad-smoke all ok incl. 17 `dockflow_cad_collaboration_*`
+MCP tools). Parity 381 → 393 checked / 325 open.

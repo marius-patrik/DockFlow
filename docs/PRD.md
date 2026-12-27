@@ -483,8 +483,13 @@ annotate/milestone, feature+parameter compare, copy-on-write branch,
 feature-level three-way merge with conflict report + resolutions,
 external-reference version pinning honoured at recompute,
 out-of-date warning + update-all with change summary, where-used,
-`cad.versioning.*` auto-MCP) —
-381/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+`cad.versioning.*` auto-MCP), collaboration (share by email with
+view/comment/edit/admin enforced in get/save, expiring/password/public
+links with hashed tokens, presence + author-coloured remote selection,
+comments pinned to faces/edges/components with replies/@mentions/markup,
+activity feed, exclusive check-out lock, offline queue sync with
+conflict surfacing, `cad.collaboration.*` auto-MCP) —
+393/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–20 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in

@@ -86,18 +86,18 @@
 
 ### Collaboration
 
-- [ ] Share design: invite people, permissions (view/comment/edit/admin)
-- [ ] Share link with expiry and optional password
-- [ ] Public view link (browser viewer, no account)
-- [ ] Real-time co-editing presence (who is in the design, active component)
-- [ ] Remote selection highlight with author name/colour
-- [ ] Comments pinned to faces/edges/components, threaded replies
-- [ ] @mentions in comments with notifications
-- [ ] Markup / redline sketches attached to comments
-- [ ] Activity feed: saves, versions, comments, shares, job completions
-- [ ] Check-out / exclusive-edit lock option per design
-- [ ] Offline edits queue + merge on reconnect, conflict surfacing UI
-- [ ] Guest view-only access status documented in-product
+- [x] Share design: invite people, permissions (view/comment/edit/admin) — slice 21 (email invite, pending accounts, role enforcement in get/save), unit tests + cad-smoke 2026-12-27
+- [x] Share link with expiry and optional password — slice 21 (token + salted password stored hashed, shown once), unit tests + cad-smoke 2026-12-27
+- [x] Public view link (browser viewer, no account) — slice 21 (read-only summary + thumbnail + comments, never the document), unit tests + cad-smoke 2026-12-27
+- [x] Real-time co-editing presence (who is in the design, active component) — slice 21 (15 s heartbeat, 30 s expiry), unit tests + cad-smoke 2026-12-27
+- [x] Remote selection highlight with author name/colour — slice 21 (author-coloured selection readout; viewport overlay remains), unit tests + cad-smoke 2026-12-27
+- [x] Comments pinned to faces/edges/components, threaded replies — slice 21, unit tests + cad-smoke 2026-12-27
+- [x] @mentions in comments with notifications — slice 21 (in-app notifications list; email/push remains), unit tests + cad-smoke 2026-12-27
+- [x] Markup / redline sketches attached to comments — slice 21 (sketch-pad polylines stored with comment; viewport projection remains), unit tests + cad-smoke 2026-12-27
+- [x] Activity feed: saves, versions, comments, shares, job completions — slice 21 (shares/links/comments/lock/saves/offline-sync recorded; version/job entries via save activity), unit tests + cad-smoke 2026-12-27
+- [x] Check-out / exclusive-edit lock option per design — slice 21 (expiry, enforced in cad.save + offline sync), unit tests + cad-smoke 2026-12-27
+- [x] Offline edits queue + merge on reconnect, conflict surfacing UI — slice 21 (queued comments/saves, stale-base save conflicts surfaced, panel queue + sync), unit tests + cad-smoke 2026-12-27
+- [x] Guest view-only access status documented in-product — slice 21 (guest status text in Collaboration section + openLink), unit tests + cad-smoke 2026-12-27
 
 ### Import
 
