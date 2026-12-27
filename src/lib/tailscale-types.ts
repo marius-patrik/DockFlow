@@ -1,0 +1,73 @@
+/** Shared Remote/Tailscale contract (docs/plans/remote-tailscale.md). */
+
+export interface TailscalePeer {
+  id: string;
+  hostname: string;
+  dnsName: string;
+  os: string;
+  ips: string[];
+  online: boolean;
+  active: boolean;
+  exitNode: boolean;
+  exitNodeOption: boolean;
+  relay: string;
+  lastSeen: string | null;
+  keyExpiry: string | null;
+  tags: string[];
+  rxBytes: number;
+  txBytes: number;
+}
+
+export interface TailscaleStatus {
+  /** Binary found (managed, system, or env override). */
+  available: boolean;
+  mode: 'managed' | 'system' | 'none';
+  version: string | null;
+  /** Daemon answering on the account socket / system socket. */
+  daemonRunning: boolean;
+  backendState: string;
+  loggedIn: boolean;
+  needsLogin: boolean;
+  authUrl: string | null;
+  tailnet: string | null;
+  magicDnsSuffix: string | null;
+  self: TailscalePeer | null;
+  peers: TailscalePeer[];
+  /** https://<node>.<tailnet>.ts.net when serve exposes Dockflow. */
+  shareUrl: string | null;
+  serveEnabled: boolean;
+  funnelEnabled: boolean;
+  exitNodeId: string | null;
+  acceptRoutes: boolean;
+  acceptDns: boolean;
+  shieldsUp: boolean;
+  advertisedRoutes: string[];
+  keyExpiry: string | null;
+  /** Plain-language limits/status for the UI, never a silent no-op. */
+  note: string | null;
+}
+
+export const EMPTY_TAILSCALE_STATUS: TailscaleStatus = {
+  available: false,
+  mode: 'none',
+  version: null,
+  daemonRunning: false,
+  backendState: 'NoState',
+  loggedIn: false,
+  needsLogin: false,
+  authUrl: null,
+  tailnet: null,
+  magicDnsSuffix: null,
+  self: null,
+  peers: [],
+  shareUrl: null,
+  serveEnabled: false,
+  funnelEnabled: false,
+  exitNodeId: null,
+  acceptRoutes: false,
+  acceptDns: true,
+  shieldsUp: false,
+  advertisedRoutes: [],
+  keyExpiry: null,
+  note: null,
+};

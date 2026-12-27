@@ -1,0 +1,101 @@
+import {
+  EMPTY_TAILSCALE_STATUS,
+  type TailscalePeer,
+  type TailscaleStatus,
+} from '../tailscale-types';
+
+type Json = Record<string, unknown>;
+
+function obj(value: unknown): Json {
+  return value && typeof value === 'object' && !Array.isArray(value) ? (value as Json) : {};
+}
+function str(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+function bool(value: unknown): boolean {
+  return value === true;
+}
+function num(value: unknown): number {
+  return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+}
+function strList(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+}
+
+function peer(raw: unknown): TailscalePeer {
+  const p = obj(raw);
+  const dnsName = str(p.DNSName).replace(/\.$/, '');
+  return {
+    id: str(p.ID),
+    hostname: str(p.HostName) || dnsName.split('.')[0] || str(p.ID),
+    dnsName,
+    os: str(p.OS),
+    ips: strList(p.TailscaleIPs),
+    online: bool(p.Online),
+    active: bool(p.Active),
+    exitNode: bool(p.ExitNode),
+    exitNodeOption: bool(p.ExitNodeOption),
+    relay: str(p.Relay),
+    lastSeen: str(p.LastSeen) && !str(p.LastSeen).startsWith('0001-') ? str(p.LastSeen) : null,
+    keyExpiry:
+      str(p.KeyExpiry) && !str(p.KeyExpiry).startsWith('0001-') ? str(p.KeyExpiry) : null,
+    tags: strList(p.Tags),
+    rxBytes: num(p.RxBytes),
+    txBytes: num(p.TxBytes),
+  };
+}
+
+/**
+ * Parse `tailscale status --json` (ipnstate.Status) into the shared
+ * contract. Junk-tolerant: unknown/missing fields degrade to empty
+ * values, never throw — the daemon version on a user's machine is
+ * not under Dockflow's control.
+ */
+export function parseTailscaleStatus(raw: unknown): TailscaleStatus {
+  const s = obj(raw);
+  const backendState = str(s.BackendState) || 'NoState';
+  const selfRaw = s.Self ? peer(s.Self) : null;
+  const peers = Object.values(obj(s.Peer))
+    .map(peer)
+    .sort((a, b) => Number(b.online) - Number(a.online) || a.hostname.localeCompare(b.hostname));
+  const tailnet = obj(s.CurrentTailnet);
+  const magicDnsSuffix = str(tailnet.MagicDNSSuffix).replace(/\.$/, '') || null;
+  const prefs = obj(s.Prefs);
+  const exitNodeId = str(prefs.ExitNodeID) || null;
+  const authUrl = str(s.AuthURL) || null;
+  return {
+    ...EMPTY_TAILSCALE_STATUS,
+    available: true,
+    daemonRunning: true,
+    backendState,
+    loggedIn: backendState === 'Running' || backendState === 'Starting',
+    needsLogin: backendState === 'NeedsLogin' || backendState === 'NeedsMachineAuth',
+    authUrl,
+    tailnet: str(tailnet.Name) || null,
+    magicDnsSuffix,
+    self: selfRaw,
+    peers,
+    exitNodeId,
+    acceptRoutes: bool(prefs.RouteAll),
+    acceptDns: prefs.CorpDNS !== false,
+    shieldsUp: bool(prefs.ShieldsUp),
+    advertisedRoutes: strList(prefs.AdvertiseRoutes),
+    keyExpiry: selfRaw?.keyExpiry ?? null,
+  };
+}
+
+/** Share URL for a serve-exposed Dockflow from the self node's DNS name. */
+export function tailscaleShareUrl(self: TailscalePeer | null, httpsPort = 443): string | null {
+  if (!self?.dnsName) return null;
+  return httpsPort === 443 ? `https://${self.dnsName}` : `https://${self.dnsName}:${httpsPort}`;
+}
+
+/** Parse `tailscale serve status --json` / funnel status into flags. */
+export function parseServeStatus(raw: unknown): { serve: boolean; funnel: boolean } {
+  const s = obj(raw);
+  const tcp = obj(s.TCP);
+  const web = obj(s.Web);
+  const allowFunnel = obj(s.AllowFunnel);
+  const funnel = Object.values(allowFunnel).some((v) => v === true);
+  return { serve: Object.keys(tcp).length > 0 || Object.keys(web).length > 0, funnel };
+}
