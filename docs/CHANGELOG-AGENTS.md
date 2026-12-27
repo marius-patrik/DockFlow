@@ -1675,3 +1675,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   `help.shortcuts` command; offline and signed-out safe.
   `help.searchGroup` EN/CS/SK; unit tests 6/6 (9/9 with i18n
   parity). §16 P1 box annotated partial (PRD corpus not shipped).
+
+- 2026-12-27: UX phase 22 feature discovery rotation
+  (`docs/plans/ux-phase22.md`, stacked on phase 21): pure
+  `src/lib/feature-tips/` (registry, junk-tolerant state parse,
+  `pickFeatureTip`, state updates) drives one subtle did-you-know
+  line in the returning-user launchpad — at most one tip per
+  calendar day, stable within the day, next undismissed tip the
+  next day, dismiss-forever + opt-out persisted in localStorage,
+  never modal. Eight tips (palette search, profiles, shell layout,
+  clipboard history, shortcuts, UI zoom, context menus, Problems)
+  with Try-it destinations (panel/palette/command), EN/CS/SK copy;
+  unit tests 6/6 (9/9 with i18n parity). §2 P2 box flipped.

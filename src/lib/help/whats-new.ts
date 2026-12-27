@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'A did-you-know tip on the empty workspace, one a day, dismissible forever',
+    surface: 'Empty workspace',
+  },
+  {
+    date: '2026-12-27',
     title: 'Help is searchable: Cmd+K finds vault, SSH host and report-a-problem answers',
     surface: 'Command palette',
   },

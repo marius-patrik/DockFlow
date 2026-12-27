@@ -130,8 +130,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Settings discoverability: every setting searchable by synonym
   ("dark", "font size", "dock"), deep-linkable, "changed from default"
   indicator + per-setting reset.
-- [ ] **P2** Feature discovery rotation: subtle "did you know" in empty
-  states, capped frequency, never modal.
+- [x] **P2** Feature discovery rotation: subtle "did you know" in empty
+  states, capped frequency, never modal. (Phase 22,
+  docs/plans/ux-phase22.md: one rotating tip line in the returning-user
+  launchpad, at most one per calendar day and stable within the day,
+  eight tips with Try-it destinations, dismiss-forever + opt-out,
+  EN/CS/SK copy, pure rotation logic unit-tested 6/6. First-run
+  welcome keeps picker + checklist without a tip. Headless screenshot
+  pending.)
 
 ## 3. States: empty / loading / error / success / offline
 
