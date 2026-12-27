@@ -355,8 +355,9 @@ export function buildDiscExtractArgs(
     absFiles.length === 1 ? absFiles[0]! : `concat:${absFiles.join('|')}`;
   return [
     ffmpeg, '-hide_banner', '-loglevel', 'error', '-y',
+    '-fflags', '+genpts',
     '-i', input,
-    '-map', '0', '-c', 'copy',
+    '-map', '0', '-c', 'copy', '-avoid_negative_ts', 'make_zero',
     '-map_chapters', '0',
     outputPath,
   ];

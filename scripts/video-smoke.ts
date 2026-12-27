@@ -24,6 +24,7 @@ import {
   storyboard,
   videoRouter,
 } from '../src/server/video';
+import { extractDiscTitle, inspectDisc, startCapture } from '../src/server/video-disc';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 
 let failures = 0;
@@ -420,6 +421,88 @@ check('relay segments written', relayPlaylist.includes('.ts'));
 check('relay copy codecs for h264/aac', relay.copyCodecs === true);
 await stopRelay(relay.id);
 fixture.stop(true);
+
+
+// ---- slice 6: disc + capture ----
+const dvdDir = path.join(dir, 'dvd', 'VIDEO_TS');
+await mkdir(dvdDir, { recursive: true });
+for (const name of ['VTS_01_1.VOB', 'VTS_01_2.VOB', 'VTS_02_1.VOB']) {
+  const genVob = Bun.spawnSync([
+    'ffmpeg', '-hide_banner', '-loglevel', 'error', '-y',
+    '-f', 'lavfi', '-i', 'testsrc2=size=320x240:rate=25:duration=1',
+    '-f', 'lavfi', '-i', 'sine=frequency=330:duration=1',
+    '-c:v', 'mpeg2video', '-c:a', 'ac3', '-shortest', path.join(dvdDir, name),
+  ]);
+  if (genVob.exitCode !== 0) throw new Error(`vob gen failed ${name}`);
+}
+await Bun.write(path.join(dvdDir, 'VIDEO_TS.VOB'), 'menu');
+const dvd = await inspectDisc(path.join(dir, 'dvd'));
+check('dvd classified with 2 titles', dvd.kind === 'dvd' && dvd.titles.length === 2);
+check('dvd main feature is title 1', dvd.titles[0]?.mainFeature === true && dvd.titles[0].files.length === 2);
+const extracted = await extractDiscTitle(path.join(dir, 'dvd'), 'title-1');
+check('dvd title extracted to mkv', extracted.outputPath.endsWith('.mkv'));
+const extractedProbe = await probeFile(path.join(process.cwd(), extracted.outputPath));
+check('extracted title probes mpeg2+ac3', extractedProbe.streams.some((x) => x.codec === 'mpeg2video'));
+await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
+
+// Minimal ISO9660 image: PVD + root dir + VIDEO_TS dir + one VOB file.
+function isoRecord(name: string, extent: number, size: number, isDir: boolean): Uint8Array {
+  const nameBytes = name === '.' ? [0] : name === '..' ? [1] : [...name].map((c) => c.charCodeAt(0));
+  const len = 33 + nameBytes.length + (nameBytes.length % 2 === 0 ? 1 : 0);
+  const b = new Uint8Array(len);
+  b[0] = len;
+  const put32 = (o: number, v: number) => { b[o] = v & 255; b[o + 1] = (v >> 8) & 255; b[o + 2] = (v >> 16) & 255; b[o + 3] = (v >> 24) & 255; };
+  put32(2, extent); put32(10, size);
+  b[25] = isDir ? 2 : 0;
+  b[32] = nameBytes.length;
+  b.set(nameBytes, 33);
+  return b;
+}
+const iso = new Uint8Array(24 * 2048);
+const pvd = iso.subarray(16 * 2048, 17 * 2048);
+pvd[0] = 1; pvd.set([0x43, 0x44, 0x30, 0x30, 0x31], 1);
+[...'SMOKE_DVD'].forEach((c, i) => { pvd[40 + i] = c.charCodeAt(0); });
+pvd[129] = 8;
+pvd.set(isoRecord('.', 20, 2048, true), 156);
+iso[17 * 2048] = 255; iso.set([0x43, 0x44, 0x30, 0x30, 0x31], 17 * 2048 + 1);
+const rootDir = iso.subarray(20 * 2048, 21 * 2048);
+let off = 0;
+for (const r of [isoRecord('.', 20, 2048, true), isoRecord('..', 20, 2048, true), isoRecord('VIDEO_TS', 21, 2048, true)]) { rootDir.set(r, off); off += r.length; }
+const vobBytes = new Uint8Array(await Bun.file(path.join(dvdDir, 'VTS_02_1.VOB')).arrayBuffer());
+const tsDir = iso.subarray(21 * 2048, 22 * 2048);
+off = 0;
+for (const r of [isoRecord('.', 21, 2048, true), isoRecord('..', 20, 2048, true), isoRecord('VTS_01_1.VOB;1', 22, vobBytes.length, false)]) { tsDir.set(r, off); off += r.length; }
+const isoFull = new Uint8Array(22 * 2048 + vobBytes.length);
+isoFull.set(iso.subarray(0, 22 * 2048));
+isoFull.set(vobBytes, 22 * 2048);
+const isoPath = path.join(dir, 'smoke.iso');
+await Bun.write(isoPath, isoFull);
+const isoDisc = await inspectDisc(isoPath);
+check('iso dvd classified', isoDisc.kind === 'dvd' && isoDisc.label === 'SMOKE_DVD' && isoDisc.titles.length === 1);
+const isoExtracted = await extractDiscTitle(isoPath, 'title-1');
+check('iso title extracted', isoExtracted.outputPath.endsWith('.mkv'));
+await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
+
+// CUE audio CD: 2 tracks over one wav.
+const wavPath = path.join(dir, 'album.wav');
+Bun.spawnSync(['ffmpeg', '-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=4', wavPath]);
+const cuePath = path.join(dir, 'album.cue');
+await Bun.write(cuePath, 'PERFORMER "Smoke"\nTITLE "Album"\nFILE "album.wav" WAVE\n  TRACK 01 AUDIO\n    TITLE "One"\n    INDEX 01 00:00:00\n  TRACK 02 AUDIO\n    TITLE "Two"\n    INDEX 01 00:02:00\n');
+const cueDisc = await inspectDisc(cuePath);
+check('cue audiocd 2 tracks', cueDisc.kind === 'audiocd' && cueDisc.titles.length === 2);
+const track2 = await extractDiscTitle(cuePath, 'track-2');
+check('cue track extracted flac', track2.outputPath.endsWith('.flac'));
+await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
+
+// Capture on a missing device fails fast with a clear error.
+let captureError = '';
+try {
+  await startCapture('smoke-user', { kind: 'camera', device: '/dev/video99', profileId: '720p30', durationSec: null });
+} catch (error) {
+  captureError = error instanceof Error ? error.message : String(error);
+}
+check('capture missing device errors', captureError.includes('Capture failed'));
+check('disc/capture procedures present', 'discInspect' in videoRouter._def.procedures && 'captureStart' in videoRouter._def.procedures && 'captureUpload' in videoRouter._def.procedures);
 
 await rm(dir, { recursive: true, force: true });
 console.log(failures === 0 ? 'video smoke: all ok' : `video smoke: ${failures} FAILURES`);
