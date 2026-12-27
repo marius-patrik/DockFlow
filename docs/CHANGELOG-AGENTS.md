@@ -913,3 +913,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   round-trips, ink limit, mode conversions, profile round-trip,
   assign-no-pixel-change, proof/histogram/separations, web export,
   PDF signature, action steps, MCP projection).
+- 2026-12-27 autonomy: coverage ratchet live (`scripts/coverage-ratchet.ts`
+  in verify; floor lines 72.87% / functions 76.85% over 92 unit-tested
+  files, 0.25pp slack; scratch dir under repo because VM /tmp tmpfs
+  ENOSPCs on lcov). AGENTS.md pruned 472→459 lines: duplicated stale
+  Fusion/Blender "planned" paragraphs removed, KiCad slice detail
+  condensed — `agentsMdLines` ratchet green again.

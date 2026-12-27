@@ -166,20 +166,10 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
 - Office parity: Sheet (Excel), Slide (PowerPoint), Document (Word) feature
   checklists in `docs/parity/` — parity means every box checked + verified.
   KiCad PCB designer parity likewise: `docs/parity/kicad.md` (531 items),
-  contract `docs/plans/kicad-editor.md`; Patrik approved the recommended
-  stack (Clipper2, custom router, ngspice, three.js/OCCT) 2026-12-27.
-  Slice 1 live: panel `kicad` schematic editor, s-expression parser with
-  unknown-node preservation (`src/lib/kicad/`), built-in symbol library,
-  connectivity/ERC/netlist, tRPC `kicad.*` auto-projected as MCP tools;
-  verified by `scripts/kicad-smoke.ts`. Slice 2: PCB layout sub-editor
-  (Schematic/PCB tabs) — board model + `.kicad_pcb` round-trip
-  (`src/lib/kicad/board.ts`), footprint library, forward annotation
-  preserving placement, placement/rotate/flip, 45° routing + vias, zones,
-  Edge.Cuts outline, layer appearance, ratsnest, DRC (clearance/short/
-  unconnected/courtyard/annular), `kicad.board.*` MCP tools.
-  Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (718 items,
-  planned 2026-12-27), contract `docs/plans/fusion360-editor.md`; kernel/
-  solver/viewport/FEA/CAM dependency choices wait for Patrik.
+  contract `docs/plans/kicad-editor.md`; approved stack Clipper2, custom
+  router, ngspice, three.js/OCCT. Schematic + PCB sub-editors live
+  (`src/lib/kicad/`, s-expression round-trip, ERC/DRC, manufacturing
+  outputs, calculators), `kicad.*` auto-MCP; `scripts/kicad-smoke.ts`.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
   contract `docs/plans/blender-editor.md`; slice 3 live 2026-12-27:
   modifier stack (Array/Mirror/Subdivision/Solidify/Simple Deform/
@@ -195,10 +185,6 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   symmetric (49 parity boxes, analytic smoke volumes).
   Custom LM sketch solver stands in for planegcs (Patrik confirmation
   pending); FEA/CAM dependency choices wait for Patrik.
-  Blender 3D parity likewise: `docs/parity/blender.md` (715 items,
-  planned 2026-12-27), contract `docs/plans/blender-editor.md`;
-  renderer/kernel/physics/Cycles/`.blend`-bridge dependency choices
-  (plan §7, D1–D7) wait for Patrik before any installation.
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names
   — a function is named for exactly what it does, no vague
   `handle/process/do/getData/utils` names; **one function per file, file
@@ -446,7 +432,9 @@ reference/history load just-in-time). Update it same-change.
   property tests where an invariant exists.
 - Ratchets only shrink (`scripts/ratchets.ts`: any/as/suppressions +
   this file's line count — adding a rule means deleting/pruning
-  elsewhere; rule added only after the same mistake twice). This file
+  elsewhere; rule added only after the same mistake twice); coverage
+  floor only rises (`scripts/coverage-ratchet.ts`, baseline
+  `coverage-baseline.json`). This file
   holds binding rules + gotchas only; architecture reference is
   `docs/agents/architecture.md`, history `docs/CHANGELOG-AGENTS.md`.
 - Strict-plus TS (`scripts/strict-plus.ts`, baseline
@@ -470,5 +458,4 @@ reference/history load just-in-time). Update it same-change.
 
 ## Maintenance log
 
-Moved to [`docs/CHANGELOG-AGENTS.md`](../docs/CHANGELOG-AGENTS.md).
-Append entries there, not here; this file only shrinks (ratchet).
+Moved to [`docs/CHANGELOG-AGENTS.md`](../docs/CHANGELOG-AGENTS.md); append there, not here.
