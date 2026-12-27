@@ -1,5 +1,5 @@
 /**
- * CAD slices 1+3 smoke: OCCT kernel recompute (rectangle + circle cut),
+ * CAD slices 1+3+4 smoke: OCCT kernel recompute (rectangle + circle cut),
  * mass properties vs analytic values, STEP export → import round-trip,
  * MCP tool projection includes dockflow_cad_*.
  * Run: bun run scripts/cad-smoke.ts
@@ -276,6 +276,168 @@ const resolvedExtrude = resolved.features[0];
 check(
   'parameter expression drives feature field',
   resolvedExtrude.kind === 'extrude' && resolvedExtrude.depth === 11,
+);
+
+// Slice 4: sweep, loft, coil, pipe, split, extrude taper, revolve symmetric.
+const circleSketch: CadFeature = {
+  id: 'cs',
+  kind: 'sketch',
+  name: 'Circle',
+  plane: 'XY',
+  entities: [{ type: 'circle', cx: 0, cy: 0, r: 5 }],
+};
+const swept = await volumeOf([
+  circleSketch,
+  {
+    id: 'sw',
+    kind: 'sweep',
+    name: 'Sweep',
+    sketchId: 'cs',
+    path: [
+      [0, 0, 0],
+      [0, 0, 40],
+    ],
+    operation: 'new',
+  },
+]);
+expectVolume('sweep straight', swept.mass.volume, Math.PI * 25 * 40);
+const rectSketch: CadFeature = {
+  id: 'rs',
+  kind: 'sketch',
+  name: 'Rect',
+  plane: 'XY',
+  entities: [
+    { type: 'line', x1: -10, y1: -10, x2: 10, y2: -10 },
+    { type: 'line', x1: 10, y1: -10, x2: 10, y2: 10 },
+    { type: 'line', x1: 10, y1: 10, x2: -10, y2: 10 },
+    { type: 'line', x1: -10, y1: 10, x2: -10, y2: -10 },
+  ],
+};
+const lofted = await volumeOf([
+  rectSketch,
+  {
+    id: 'lo',
+    kind: 'loft',
+    name: 'Loft',
+    sections: [
+      { sketchId: 'rs', z: 0, scale: 1 },
+      { sketchId: 'rs', z: 30, scale: 0.5 },
+    ],
+    ruled: true,
+    operation: 'new',
+  },
+]);
+expectVolume('loft frustum', lofted.mass.volume, (30 / 3) * (400 + 100 + 200));
+const coil = await volumeOf([
+  {
+    id: 'co',
+    kind: 'coil',
+    name: 'Coil',
+    radius: 15,
+    height: 30,
+    revolutions: 3,
+    sectionDiameter: 4,
+    origin: [0, 0, 0],
+    operation: 'new',
+  },
+]);
+const coilLength = Math.hypot(2 * Math.PI * 3 * 15, 30);
+check(
+  'coil volume approx',
+  Math.abs(coil.mass.volume - Math.PI * 4 * coilLength) / coil.mass.volume < 0.01,
+  `(${coil.mass.volume} vs ${Math.PI * 4 * coilLength})`,
+);
+const squareCoil = await volumeOf([
+  {
+    id: 'co',
+    kind: 'coil',
+    name: 'Coil',
+    radius: 15,
+    endRadius: 10,
+    height: 30,
+    revolutions: 2,
+    sectionDiameter: 4,
+    sectionShape: 'square',
+    handedness: 'left',
+    origin: [0, 0, 0],
+    operation: 'new',
+  },
+]);
+check(
+  'tapered square left coil positive',
+  squareCoil.mass.volume > 1000,
+  `(${squareCoil.mass.volume})`,
+);
+const pipe = await volumeOf([
+  {
+    id: 'pi',
+    kind: 'pipe',
+    name: 'Pipe',
+    path: [
+      [0, 0, 0],
+      [0, 0, 40],
+    ],
+    diameter: 10,
+    hollowThickness: 2,
+    operation: 'new',
+  },
+]);
+expectVolume('hollow pipe', pipe.mass.volume, Math.PI * (25 - 9) * 40);
+const splitBoth = await volumeOf([
+  boxFeature,
+  { id: 'sp', kind: 'split', name: 'Split', plane: 'XY', offset: 5, keep: 'both' },
+]);
+expectVolume('split keep both', splitBoth.mass.volume, 15000);
+const splitPositive = await volumeOf([
+  boxFeature,
+  { id: 'sp', kind: 'split', name: 'Split', plane: 'XY', offset: 5, keep: 'positive' },
+]);
+expectVolume('split keep positive', splitPositive.mass.volume, 7500);
+const tapered = await volumeOf([
+  rectSketch,
+  {
+    id: 'ex',
+    kind: 'extrude',
+    name: 'Extrude',
+    sketchId: 'rs',
+    depth: 10,
+    taperAngle: 10,
+    operation: 'new',
+  },
+]);
+check(
+  'extrude taper reduces volume',
+  tapered.mass.volume < 4000 && tapered.mass.volume > 3000,
+  `(${tapered.mass.volume})`,
+);
+const revolvedSymmetric = await volumeOf([
+  {
+    id: 'ps',
+    kind: 'sketch',
+    name: 'Profile',
+    plane: 'XY',
+    entities: [
+      { type: 'line', x1: 10, y1: -5, x2: 20, y2: -5 },
+      { type: 'line', x1: 20, y1: -5, x2: 20, y2: 5 },
+      { type: 'line', x1: 20, y1: 5, x2: 10, y2: 5 },
+      { type: 'line', x1: 10, y1: 5, x2: 10, y2: -5 },
+    ],
+  },
+  {
+    id: 'rv',
+    kind: 'revolve',
+    name: 'Revolve',
+    sketchId: 'ps',
+    axis: 'y',
+    angle: 180,
+    symmetric: true,
+    operation: 'new',
+  },
+]);
+expectVolume(
+  'revolve symmetric half washer',
+  revolvedSymmetric.mass.volume,
+  (Math.PI * (400 - 100) * 10) / 2,
 );
 
 // MCP projection: cad procedures are tools.

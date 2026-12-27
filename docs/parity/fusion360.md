@@ -329,8 +329,8 @@
 - [x] Sphere primitive
 - [x] Cone primitive
 - [x] Torus primitive
-- [ ] Coil primitive (revolutions, height, taper, section shape)
-- [ ] Pipe primitive (path, section diameter, hollow option)
+- [x] Coil primitive (revolutions, height, taper, section shape)
+- [x] Pipe primitive (path, section diameter, hollow option)
 - [ ] Construction plane: offset from face/plane
 - [ ] Construction plane: at angle to face/edge
 - [ ] Construction plane: tangent to cylindrical face
@@ -344,15 +344,15 @@
 
 - [x] Extrude: distance, symmetric, two-sided extents
 - [ ] Extrude: to object / to face / through all extents
-- [ ] Extrude: taper angle (draft on extrude walls)
+- [x] Extrude: taper angle (draft on extrude walls)
 - [x] Extrude operations: new body, join, cut, intersect
 - [ ] Extrude thin feature (wall thickness, side selection)
-- [ ] Revolve: angle, full, symmetric, to-object extents
+- [ ] Revolve: angle, full, symmetric (done, slice 4), to-object extents
 - [x] Revolve operations: new body, join, cut, intersect
-- [ ] Sweep: profile along path, guide rail, guide surface
+- [ ] Sweep: profile along path (done, slice 4), guide rail, guide surface
 - [ ] Sweep: orientation control (perpendicular, parallel, fixed twist)
 - [ ] Sweep: twist angle along path, scale along path
-- [ ] Loft: multiple profiles, guide rails, centreline
+- [ ] Loft: multiple profiles (done, slice 4: sections at heights, scale, ruled), guide rails, centreline
 - [ ] Loft: tangent/smooth condition at start/end profiles
 - [ ] Loft: closed loft (wrap-around), ruled vs smooth surface
 - [ ] Rib: profile to walls, thickness, direction, draft
@@ -386,7 +386,7 @@
 - [ ] Replace face with surface/plane
 - [ ] Delete face with heal (patch gap)
 - [ ] Split face by sketch/curve/plane
-- [ ] Split body by plane/face/sketch, keep both sides option
+- [x] Split body by plane, keep both sides option (face/sketch split open)
 - [ ] Combine: join, cut, intersect between bodies, keep-tool option
 - [ ] Boundary fill: enclosed volumes from surfaces/planes become solid
 - [x] Scale body: uniform, non-uniform XYZ, about point/origin
