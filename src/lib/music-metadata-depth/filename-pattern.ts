@@ -69,7 +69,20 @@ export function filenameFromMetadata(pattern: string, track: FilenamePatternTrac
 export function metadataFromFilenamePattern(
   pattern: string,
   filename: string,
-): Partial<Record<'artist'|'albumArtist'|'album'|'title'|'composer'|'genre'|'year'|'trackNo'|'discNo', string | number>> {
+): Partial<
+  Record<
+    | 'artist'
+    | 'albumArtist'
+    | 'album'
+    | 'title'
+    | 'composer'
+    | 'genre'
+    | 'year'
+    | 'trackNo'
+    | 'discNo',
+    string | number
+  >
+> {
   const stem = filename.replace(/\.[^.]+$/, '');
   const tokens: FilenameToken[] = [];
   const source = pattern
@@ -86,7 +99,20 @@ export function metadataFromFilenamePattern(
     .join('');
   const match = stem.match(new RegExp(`^${source}$`, 'i'));
   if (!match) return {};
-  const out: Partial<Record<'artist'|'albumArtist'|'album'|'title'|'composer'|'genre'|'year'|'trackNo'|'discNo', string | number>> = {};
+  const out: Partial<
+    Record<
+      | 'artist'
+      | 'albumArtist'
+      | 'album'
+      | 'title'
+      | 'composer'
+      | 'genre'
+      | 'year'
+      | 'trackNo'
+      | 'discNo',
+      string | number
+    >
+  > = {};
   tokens.forEach((token, index) => {
     const raw = (match[index + 1] ?? '').trim();
     if (!raw) return;

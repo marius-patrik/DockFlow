@@ -255,7 +255,17 @@ export function normalizeMusicMetadataPatch(patch: MusicMetadataPatch): MusicMet
       normalized[field] = Number.isFinite(Number(value))
         ? Math.min(400, Math.max(20, Math.round(Number(value))))
         : null;
-    else normalized[field] = cleanText(value, field === 'artworkUrl' ? 2000 : field === 'embeddedLyrics' ? 20000 : field === 'artists' ? 1000 : 500);
+    else
+      normalized[field] = cleanText(
+        value,
+        field === 'artworkUrl'
+          ? 2000
+          : field === 'embeddedLyrics'
+            ? 20000
+            : field === 'artists'
+              ? 1000
+              : 500,
+      );
   }
   if (typeof normalized.title === 'string' && !normalized.title) delete normalized.title;
   return normalized;

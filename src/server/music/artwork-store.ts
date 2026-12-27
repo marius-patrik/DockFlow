@@ -80,10 +80,7 @@ export async function extractEmbeddedArtwork(
     ],
     { stdout: 'pipe', stderr: 'pipe' },
   );
-  const [bytes, code] = await Promise.all([
-    new Response(proc.stdout).arrayBuffer(),
-    proc.exited,
-  ]);
+  const [bytes, code] = await Promise.all([new Response(proc.stdout).arrayBuffer(), proc.exited]);
   if (code !== 0 || !bytes.byteLength) return null;
   return storeArtworkBytes(new Uint8Array(bytes)).catch(() => null);
 }

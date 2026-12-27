@@ -27,7 +27,10 @@ await mkdir(dir, { recursive: true });
 const ffmpeg = process.env.DOCKFLOW_FFMPEG ?? 'ffmpeg';
 
 async function generate(args: string[]) {
-  const result = await runCommand([ffmpeg, '-hide_banner', '-loglevel', 'error', '-y', ...args], 60_000);
+  const result = await runCommand(
+    [ffmpeg, '-hide_banner', '-loglevel', 'error', '-y', ...args],
+    60_000,
+  );
   if (result.code !== 0) throw new Error(`ffmpeg generate failed: ${result.stderr.slice(0, 300)}`);
 }
 
@@ -35,21 +38,36 @@ const cover = path.join(dir, 'cover.png');
 await generate(['-f', 'lavfi', '-i', 'color=c=0x3366cc:s=64x64', '-frames:v', '1', cover]);
 
 const tags = [
-  '-metadata', 'title=Smoke Song',
-  '-metadata', 'artist=Alpha feat. Beta',
-  '-metadata', 'album=Smoke Album',
-  '-metadata', 'album_artist=Alpha',
-  '-metadata', 'genre=Czech Rap',
-  '-metadata', 'date=2024',
-  '-metadata', 'track=3',
-  '-metadata', 'barcode=1234567890123',
-  '-metadata', 'catalognumber=CAT-42',
-  '-metadata', 'label=Smoke Records',
-  '-metadata', 'compilation=1',
-  '-metadata', 'replaygain_track_gain=-6.5 dB',
-  '-metadata', 'replaygain_track_peak=0.98',
-  '-metadata', 'musicbrainz_recordingid=123e4567-e89b-12d3-a456-426614174000',
-  '-metadata', 'lyrics=line one\nline two',
+  '-metadata',
+  'title=Smoke Song',
+  '-metadata',
+  'artist=Alpha feat. Beta',
+  '-metadata',
+  'album=Smoke Album',
+  '-metadata',
+  'album_artist=Alpha',
+  '-metadata',
+  'genre=Czech Rap',
+  '-metadata',
+  'date=2024',
+  '-metadata',
+  'track=3',
+  '-metadata',
+  'barcode=1234567890123',
+  '-metadata',
+  'catalognumber=CAT-42',
+  '-metadata',
+  'label=Smoke Records',
+  '-metadata',
+  'compilation=1',
+  '-metadata',
+  'replaygain_track_gain=-6.5 dB',
+  '-metadata',
+  'replaygain_track_peak=0.98',
+  '-metadata',
+  'musicbrainz_recordingid=123e4567-e89b-12d3-a456-426614174000',
+  '-metadata',
+  'lyrics=line one\nline two',
 ];
 
 for (const [name, codecArgs, ext] of [
@@ -63,8 +81,13 @@ for (const [name, codecArgs, ext] of [
 ] as const) {
   const file = path.join(dir, `${name}.${ext}`);
   await generate([
-    '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.5',
-    ...tags, ...codecArgs, file,
+    '-f',
+    'lavfi',
+    '-i',
+    'sine=frequency=440:duration=0.5',
+    ...tags,
+    ...codecArgs,
+    file,
   ]);
   const probe = await probeAudio(file);
   check(`${name} core tags`, probe?.title === 'Smoke Song' && probe?.artist === 'Alpha feat. Beta');
@@ -97,14 +120,31 @@ for (const [name, codecArgs, ext] of [
 // Embedded artwork: mp3 with attached picture, extract byte-exact.
 const withCover = path.join(dir, 'with-cover.mp3');
 await generate([
-  '-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.5',
-  '-i', cover,
-  '-map', '0:a', '-map', '1:v', '-c:a', 'libmp3lame', '-c:v', 'copy',
-  '-disposition:v:0', 'attached_pic',
-  ...tags, withCover,
+  '-f',
+  'lavfi',
+  '-i',
+  'sine=frequency=440:duration=0.5',
+  '-i',
+  cover,
+  '-map',
+  '0:a',
+  '-map',
+  '1:v',
+  '-c:a',
+  'libmp3lame',
+  '-c:v',
+  'copy',
+  '-disposition:v:0',
+  'attached_pic',
+  ...tags,
+  withCover,
 ]);
 const coverProbe = await probeAudio(withCover);
-check('embedded picture inventory', (coverProbe?.pictures.length ?? 0) === 1, JSON.stringify(coverProbe?.pictures));
+check(
+  'embedded picture inventory',
+  (coverProbe?.pictures.length ?? 0) === 1,
+  JSON.stringify(coverProbe?.pictures),
+);
 const extracted = coverProbe?.pictures[0]
   ? await extractEmbeddedArtwork(withCover, coverProbe.pictures[0].index)
   : null;
@@ -145,7 +185,10 @@ const fakeTrack = {
 } as never;
 const written = await remuxTrack(fakeTrack, { artworkObject: extracted?.object });
 const writtenProbe = await probeAudio(written.location);
-check('remux writes core tags', writtenProbe?.title === 'Written Title' && writtenProbe?.trackNo === 7);
+check(
+  'remux writes core tags',
+  writtenProbe?.title === 'Written Title' && writtenProbe?.trackNo === 7,
+);
 check(
   'remux writes extended tags',
   writtenProbe?.extended.barcode === '9999999999999' &&
@@ -160,7 +203,15 @@ await rm(written.location, { force: true });
 
 // APEv2 tag appended to a WAV: ffprobe reads APE tags where present.
 const apeFile = path.join(dir, 'ape-tagged.wav');
-await generate(['-f', 'lavfi', '-i', 'sine=frequency=440:duration=0.5', '-c:a', 'pcm_s16le', apeFile]);
+await generate([
+  '-f',
+  'lavfi',
+  '-i',
+  'sine=frequency=440:duration=0.5',
+  '-c:a',
+  'pcm_s16le',
+  apeFile,
+]);
 {
   const items: Buffer[] = [];
   for (const [key, value] of [

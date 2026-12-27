@@ -6,19 +6,19 @@ import { and, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
 import { musicTracks } from '../../db/schema';
 import {
-  genreTree,
+  type ExtendedMusicMetadata,
   filenameFromMetadata,
+  genreTree,
   metadataConflicts,
+  metadataFromFilenamePattern,
   normalizeExtendedMetadata,
   normalizeGenre,
   parseMusicBrainzRecordingSearch,
-  metadataFromFilenamePattern,
   splitArtists,
-  type ExtendedMusicMetadata,
 } from '../../lib/music-metadata-depth';
 import { fetchUpstream } from '../fetch-upstream';
 import { hostProcedure, protectedProcedure, requireDb } from '../procedure';
-import { artworkObjectPath, storeArtworkBytes, MAX_ARTWORK_BYTES } from './artwork-store';
+import { artworkObjectPath, MAX_ARTWORK_BYTES, storeArtworkBytes } from './artwork-store';
 import { databaseMetadataMap, fileMetadataSnapshot } from './metadata-snapshot';
 import { metadataUndoEntry, metadataUndoEntrySchema } from './metadata-undo';
 import { OBJECTS_DIR, STAGING_DIR } from './music-store-constants';
@@ -53,8 +53,26 @@ function serverFile(track: TrackRow): string | null {
 }
 
 const WRITEABLE_EXTENSIONS = new Set([
-  '.mp3', '.m4a', '.aac', '.flac', '.ogg', '.oga', '.opus', '.wav', '.aiff', '.aif',
-  '.webm', '.mka', '.wma', '.ape', '.wv', '.tta', '.mpc', '.dsf', '.dff', '.mp4',
+  '.mp3',
+  '.m4a',
+  '.aac',
+  '.flac',
+  '.ogg',
+  '.oga',
+  '.opus',
+  '.wav',
+  '.aiff',
+  '.aif',
+  '.webm',
+  '.mka',
+  '.wma',
+  '.ape',
+  '.wv',
+  '.tta',
+  '.mpc',
+  '.dsf',
+  '.dff',
+  '.mp4',
 ]);
 
 function tagArguments(track: TrackRow, extended: ExtendedMusicMetadata): string[] {
@@ -126,9 +144,7 @@ export async function remuxTrack(
     throw new Error(`Tag write-back is not supported for ${ext || 'this container'}`);
   }
   const extended = normalizeExtendedMetadata(track.extendedMetadata);
-  const artworkPath = options.artworkObject
-    ? artworkObjectPath(options.artworkObject)
-    : null;
+  const artworkPath = options.artworkObject ? artworkObjectPath(options.artworkObject) : null;
   if (options.artworkObject && !artworkPath) throw new Error('Artwork object is missing');
   await mkdir(STAGING_DIR, { recursive: true });
   const staging = path.join(STAGING_DIR, `${randomUUID()}${ext}`);
@@ -151,8 +167,7 @@ export async function remuxTrack(
   }
   args.push('-map_metadata', '0', ...tagArguments(track, extended));
   if (ext === '.mp3') args.push('-id3v2_version', '4');
-  if (ext === '.m4a' || ext === '.mp4')
-    args.push('-movflags', '+faststart+use_metadata_tags');
+  if (ext === '.m4a' || ext === '.mp4') args.push('-movflags', '+faststart+use_metadata_tags');
   args.push(staging);
   try {
     const result = await runCommand(args, 120_000);
@@ -244,9 +259,7 @@ export const musicMetadataDepthProcedures = {
         pictures: probe?.pictures ?? [],
         splitArtists: splitArtists(track.artist),
         genre: normalizeGenre(track.genre),
-        artistImageUrl: extended.artistImageObject
-          ? `/api/music/artwork/${track.id}/artist`
-          : null,
+        artistImageUrl: extended.artistImageObject ? `/api/music/artwork/${track.id}/artist` : null,
         filenamePreview: filenameFromMetadata(
           '%albumartist%/%album%/%disc%-%track% %artist% - %title%',
           {
@@ -300,21 +313,37 @@ export const musicMetadataDepthProcedures = {
       }
       const database = databaseMetadataMap(track);
       const empty = (value: unknown) =>
-        value == null || value === '' || value === 0 || value === false ||
+        value == null ||
+        value === '' ||
+        value === 0 ||
+        value === false ||
         (Array.isArray(value) && value.length === 0);
       const take = (field: string) =>
         input.apply === 'file-wins' ? !empty(snapshot[field]) : empty(database[field]);
       const corePatch: Record<string, unknown> = {};
       for (const field of [
-        'title', 'artist', 'album', 'albumArtist', 'composer', 'genre', 'year', 'trackNo',
-        'discNo', 'rating', 'bpm', 'musicalKey', 'isrc',
+        'title',
+        'artist',
+        'album',
+        'albumArtist',
+        'composer',
+        'genre',
+        'year',
+        'trackNo',
+        'discNo',
+        'rating',
+        'bpm',
+        'musicalKey',
+        'isrc',
       ]) {
         if (take(field)) corePatch[field] = snapshot[field];
       }
       const extended = normalizeExtendedMetadata(track.extendedMetadata);
       const extendedPatch: Record<string, unknown> = {};
       for (const field of Object.keys(probe.extended)) {
-        if (['artworkSource', 'artworkObject', 'artistImageObject', 'bookletObjects'].includes(field))
+        if (
+          ['artworkSource', 'artworkObject', 'artistImageObject', 'bookletObjects'].includes(field)
+        )
           continue;
         if (take(field)) extendedPatch[field] = snapshot[field];
       }
@@ -354,14 +383,10 @@ export const musicMetadataDepthProcedures = {
             ...entry.core,
             extendedMetadata: normalizeExtendedMetadata(entry.extendedMetadata),
             artworkUrl: entry.artworkUrl,
-            ...(location
-              ? { location, sizeBytes: entry.sizeBytes, format: entry.format }
-              : {}),
+            ...(location ? { location, sizeBytes: entry.sizeBytes, format: entry.format } : {}),
             fileMetadata: entry.fileMetadata,
           })
-          .where(
-            and(eq(musicTracks.id, entry.id), eq(musicTracks.userId, ctx.session.user.id)),
-          )
+          .where(and(eq(musicTracks.id, entry.id), eq(musicTracks.userId, ctx.session.user.id)))
           .returning({ id: musicTracks.id });
         restored += rows.length;
       }
@@ -439,10 +464,15 @@ export const musicMetadataDepthProcedures = {
               })
               .where(eq(musicTracks.id, track.id));
             if (input.embed && serverFile(track)) {
-              await applyRemux(ctx.session.user.id, track, { removeArtwork: true }, {
-                artworkSource: '',
-                artworkObject: '',
-              });
+              await applyRemux(
+                ctx.session.user.id,
+                track,
+                { removeArtwork: true },
+                {
+                  artworkSource: '',
+                  artworkObject: '',
+                },
+              );
             }
             results.push({ id: track.id, ok: true });
             continue;
@@ -504,11 +534,11 @@ export const musicMetadataDepthProcedures = {
     .query(async ({ ctx, input }) => {
       const [track] = await ownedTracks(ctx.session.user.id, [input.id]);
       if (!track) throw new TRPCError({ code: 'NOT_FOUND', message: 'Track not found' });
-      const escape = (value: string) => value.replace(/["\\]/g, ' ').trim();
+      const cleanQuery = (value: string) => value.replace(/["\\]/g, ' ').trim();
       const query = track.isrc
-        ? `isrc:${escape(track.isrc)}`
-        : `recording:"${escape(track.title)}" AND artist:"${escape(track.artist)}"${
-            track.album ? ` AND release:"${escape(track.album)}"` : ''
+        ? `isrc:${cleanQuery(track.isrc)}`
+        : `recording:"${cleanQuery(track.title)}" AND artist:"${cleanQuery(track.artist)}"${
+            track.album ? ` AND release:"${cleanQuery(track.album)}"` : ''
           }`;
       const json = await musicBrainzJson(
         `https://musicbrainz.org/ws/2/recording/?query=${encodeURIComponent(query)}&fmt=json&limit=10`,
@@ -532,8 +562,15 @@ export const musicMetadataDepthProcedures = {
         fields: z
           .array(
             z.enum([
-              'title', 'artist', 'album', 'year', 'isrc', 'barcode', 'catalogueNumber',
-              'label', 'musicBrainzIds',
+              'title',
+              'artist',
+              'album',
+              'year',
+              'isrc',
+              'barcode',
+              'catalogueNumber',
+              'label',
+              'musicBrainzIds',
             ]),
           )
           .min(1),

@@ -51,16 +51,14 @@ export async function probeAudio(file: string) {
     const pictures: EmbeddedPicture[] = streams
       .filter(
         (stream) =>
-          stream.disposition?.attached_pic === 1 ||
-          (hasAudio && stream.codec_type === 'video'),
+          stream.disposition?.attached_pic === 1 || (hasAudio && stream.codec_type === 'video'),
       )
       .map((stream) => ({
         index: stream.index ?? 0,
         codec: stream.codec_name ?? '',
         width: stream.width ?? null,
         height: stream.height ?? null,
-        description:
-          stream.tags?.comment ?? stream.tags?.description ?? stream.tags?.title ?? '',
+        description: stream.tags?.comment ?? stream.tags?.description ?? stream.tags?.title ?? '',
       }));
     return {
       ...core,

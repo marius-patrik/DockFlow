@@ -27,8 +27,8 @@ import { hostProcedure, protectedProcedure, requireDb } from '../procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from '../workspace-path';
 import { findAudioFiles } from './find-audio-files';
 import { importAudioFile } from './import-audio-file';
-import { AUDIO_EXTENSIONS, MAX_AUDIO_BYTES, STAGING_DIR } from './music-store-constants';
 import { metadataUndoEntry } from './metadata-undo';
+import { AUDIO_EXTENSIONS, MAX_AUDIO_BYTES, STAGING_DIR } from './music-store-constants';
 import { ownedTrackIds } from './owned-track-ids';
 import { trackInput } from './track-input';
 
@@ -179,12 +179,15 @@ export const musicLibraryProcedures = {
         };
         if (!info.isDirectory) {
           const parent = path.posix.dirname(info.rel);
-          const listing = await remoteList(host, parent === '.' ? '' : parent).catch(
-            () => null,
-          );
+          const listing = await remoteList(host, parent === '.' ? '' : parent).catch(() => null);
           await importOne(
             info.rel,
-            listing ? imagesFor(parent === '.' ? '' : parent, listing.entries.map((e) => e.name)) : {},
+            listing
+              ? imagesFor(
+                  parent === '.' ? '' : parent,
+                  listing.entries.map((e) => e.name),
+                )
+              : {},
           );
         } else {
           const walk = async (dir: string, depth: number): Promise<void> => {

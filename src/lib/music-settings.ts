@@ -72,6 +72,7 @@ export const MUSIC_SIDEBAR_SECTIONS = [
   'performance',
   'privacy',
   'formats',
+  'metadata',
   'offline',
   'stats',
   'settings',

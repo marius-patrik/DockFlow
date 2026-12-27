@@ -37,19 +37,22 @@ export function splitArtists(value: string, options: ArtistSplitOptions = {}): s
   }
   const separators: string[] = [];
   if (rules.semicolon) separators.push(';');
-  if (rules.featuring) separators.push('\\bfeat\\.?(?=\\s|$)', '\\bft\\.?(?=\\s|$)', '\\bfeaturing\\b');
+  if (rules.featuring)
+    separators.push('\\bfeat\\.?(?=\\s|$)', '\\bft\\.?(?=\\s|$)', '\\bfeaturing\\b');
   if (rules.versus) separators.push('\\bvs\\.?(?=\\s|$)', '\\bversus\\b');
   if (rules.with) separators.push('\\bwith\\b');
   if (rules.cross) separators.push('\\s+x\\s+');
   if (rules.ampersand) separators.push('&');
   if (rules.comma) separators.push(',');
-  const parts = separators.length
-    ? text.split(new RegExp(separators.join('|'), 'i'))
-    : [text];
+  const parts = separators.length ? text.split(new RegExp(separators.join('|'), 'i')) : [text];
   const seen = new Set<string>();
   const artists: string[] = [];
   for (const part of parts) {
-    const name = part.replace(/\s+/g, ' ').trim().replace(/^[([]|[)\]]$/g, '').trim();
+    const name = part
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^[([]|[)\]]$/g, '')
+      .trim();
     if (!name) continue;
     const key = name.toLowerCase();
     if (seen.has(key)) continue;

@@ -46,8 +46,8 @@ describe('extended metadata record', () => {
         TCMP: '1',
         'TXXX:MusicBrainz Album Id': 'release-id',
         USLT: 'plain lyrics',
-        'replaygain_track_gain': '-6.5 dB',
-        'replaygain_track_peak': '0.98',
+        replaygain_track_gain: '-6.5 dB',
+        replaygain_track_peak: '0.98',
         barcode: '1234567890123',
         label: 'Label',
         conductor: 'Conductor',
@@ -83,9 +83,7 @@ describe('artist splitting + sort names', () => {
       'Third',
       'Fourth',
     ]);
-    expect(splitArtists('Simon & Garfunkel', { ampersand: false })).toEqual([
-      'Simon & Garfunkel',
-    ]);
+    expect(splitArtists('Simon & Garfunkel', { ampersand: false })).toEqual(['Simon & Garfunkel']);
     expect(splitArtists('Main (featuring Guest)')).toEqual(['Main', 'Guest']);
     expect(splitArtists('A vs. B with C; D')).toEqual(['A', 'B', 'C', 'D']);
   });
@@ -179,9 +177,9 @@ describe('conflicts + artwork names', () => {
   });
 
   test('folder artwork priority', () => {
-    expect(pickArtworkFilename(['folder.png', 'cover.jpg', 'song.flac'], FOLDER_ARTWORK_STEMS)).toBe(
-      'cover.jpg',
-    );
+    expect(
+      pickArtworkFilename(['folder.png', 'cover.jpg', 'song.flac'], FOLDER_ARTWORK_STEMS),
+    ).toBe('cover.jpg');
     expect(pickArtworkFilename(['song.flac'], FOLDER_ARTWORK_STEMS)).toBeNull();
   });
 });

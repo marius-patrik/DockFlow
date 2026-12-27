@@ -11,15 +11,18 @@ export const FOLDER_ARTWORK_STEMS = [
 ] as const;
 
 /** Artist image filename priority beside the audio files. */
-export const ARTIST_IMAGE_STEMS = ['artist', 'artist-image', 'artist_image', 'band', 'logo'] as const;
+export const ARTIST_IMAGE_STEMS = [
+  'artist',
+  'artist-image',
+  'artist_image',
+  'band',
+  'logo',
+] as const;
 
 export const ARTWORK_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.webp', '.gif'] as const;
 
 /** Pick the best artwork filename from a directory listing. */
-export function pickArtworkFilename(
-  filenames: string[],
-  stems: readonly string[],
-): string | null {
+export function pickArtworkFilename(filenames: string[], stems: readonly string[]): string | null {
   const byStem = new Map<string, string>();
   for (const filename of filenames) {
     const lower = filename.toLowerCase();

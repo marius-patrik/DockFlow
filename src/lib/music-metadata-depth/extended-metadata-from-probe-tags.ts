@@ -34,7 +34,9 @@ export function extendedMetadataFromProbeTags(
     return '';
   };
   const number = (...keys: string[]) => {
-    const raw = pick(...keys).replace(',', '.').match(/-?\d+(?:\.\d+)?/);
+    const raw = pick(...keys)
+      .replace(',', '.')
+      .match(/-?\d+(?:\.\d+)?/);
     return raw ? Number(raw[0]) : null;
   };
   const compilationRaw = pick('compilation', 'tcmp', 'cpil', 'itunescompilation');
@@ -43,13 +45,7 @@ export function extendedMetadataFromProbeTags(
   return normalizeExtendedMetadata({
     artists: splitArtists(artist),
     barcode: pick('barcode', 'upc', 'ean', 'gtin'),
-    catalogueNumber: pick(
-      'catalognumber',
-      'cataloguenumber',
-      'catalog',
-      'labelno',
-      'catalognr',
-    ),
+    catalogueNumber: pick('catalognumber', 'cataloguenumber', 'catalog', 'labelno', 'catalognr'),
     label: pick('label', 'publisher', 'organization', 'organisation', 'tpub'),
     copyright: pick('copyright', 'tcop', 'cprt'),
     compilation: /^(1|true|yes)$/i.test(compilationRaw),

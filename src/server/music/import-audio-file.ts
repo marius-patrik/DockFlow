@@ -55,9 +55,7 @@ export async function importAudioFile(
   // Slice 29: embedded front cover + booklet images first, folder
   // artwork as fallback, artist image beside the files.
   const pictures = probe?.pictures ?? [];
-  const frontIndex = pictures.findIndex((picture) =>
-    /front|cover/i.test(picture.description),
-  );
+  const frontIndex = pictures.findIndex((picture) => /front|cover/i.test(picture.description));
   const orderedPictures =
     frontIndex > 0
       ? [pictures[frontIndex], ...pictures.filter((_, index) => index !== frontIndex)]

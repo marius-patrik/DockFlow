@@ -32,8 +32,7 @@ function boundedNumber(value: unknown, min: number, max: number): number | null 
 
 /** Junk-repair an extended metadata record from DB/client/agent input. */
 export function normalizeExtendedMetadata(value: unknown): ExtendedMusicMetadata {
-  const raw =
-    value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
+  const raw = value && typeof value === 'object' ? (value as Record<string, unknown>) : {};
   const out: ExtendedMusicMetadata = {
     ...EMPTY_EXTENDED_METADATA,
     artists: cleanList(raw.artists, 32),

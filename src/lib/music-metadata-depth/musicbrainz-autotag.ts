@@ -29,7 +29,11 @@ interface MbRecording {
   title?: string;
   score?: number;
   isrcs?: string[];
-  'artist-credit'?: Array<{ name?: string; joinphrase?: string; artist?: { id?: string; name?: string } }>;
+  'artist-credit'?: Array<{
+    name?: string;
+    joinphrase?: string;
+    artist?: { id?: string; name?: string };
+  }>;
   releases?: Array<{
     id?: string;
     title?: string;
