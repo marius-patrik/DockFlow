@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
-import { APP_VERSION } from '@/lib/help/app-version';
+import { APP_COMMIT_COUNT, APP_VERSION } from '@/lib/help/app-version';
+import { commitCountFromVersion } from '@/lib/help/commit-count-from-version';
 import { formatAppVersion } from '@/lib/help/format-app-version';
+import { versionForCommitCount } from '@/lib/help/version-for-commit-count';
 import {
   defaultShellLayout,
   findShellElementInstance,
@@ -21,9 +23,27 @@ function profileShellLayout(layout: { settings: Record<string, unknown> }) {
 }
 
 describe('app version display', () => {
-  test('APP_VERSION is the package.json version, Tauri config in sync', () => {
+  test('APP_VERSION falls back to stamped package.json, Tauri in sync', () => {
+    // No rsbuild define under bun test: stamped version is the fallback.
+    // In the client bundle the exact commit count is injected instead.
     expect(APP_VERSION).toBe(packageJson.version);
     expect(tauriConf.version).toBe(packageJson.version);
+    expect(APP_COMMIT_COUNT).toBe(commitCountFromVersion(packageJson.version));
+  });
+
+  test('commit-count version never resets on major/minor bump', () => {
+    expect(versionForCommitCount('0.1.0', 2314)).toBe('0.1.2314');
+    // Bumping the release line keeps the global count, no reset to .0:
+    expect(versionForCommitCount('1.0.2314', 2315)).toBe('1.0.2315');
+    expect(versionForCommitCount('2.3.9', 5001)).toBe('2.3.5001');
+    // Monotonic: every commit increments by exactly one.
+    for (let count = 1; count < 50; count++) {
+      expect(commitCountFromVersion(versionForCommitCount('0.1.0', count))).toBe(count);
+    }
+    // Junk-tolerant.
+    expect(versionForCommitCount('nonsense', 42)).toBe('0.1.42');
+    expect(versionForCommitCount('0.1.0', Number.NaN)).toBe('0.1.0');
+    expect(commitCountFromVersion('junk')).toBeNull();
   });
 
   test('formatAppVersion formats and falls back on junk', () => {

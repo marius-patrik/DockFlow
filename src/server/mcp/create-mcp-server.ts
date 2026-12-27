@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
-import { APP_VERSION } from '../../lib/help/app-version';
+import { serverAppVersion } from '../app-version';
 import type { Context } from '../procedure';
 import { callDockflowTool } from './call-tool';
 import { PANEL_CATALOGUE } from './panel-catalogue';
@@ -13,7 +13,7 @@ import { getToolRegistry } from './registry';
  */
 export async function createDockflowMcpServer(ctx: Context): Promise<McpServer> {
   const server = new McpServer(
-    { name: 'dockflow', version: APP_VERSION },
+    { name: 'dockflow', version: serverAppVersion() },
     {
       instructions:
         'Dockflow app API: every tool runs with the signed-in account, identical to the UI. ' +
