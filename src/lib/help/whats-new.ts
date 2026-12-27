@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'CAD form sculpting: start from box, cylinder, sphere, torus, quadball, plane or pipe control nets, edit faces, edges or vertices with soft falloff, subdivide, bridge, crease and mirror, then finish to a solid or surface',
+    surface: 'CAD',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'CAD surface modelling completed: sweep a profile along a path with guide rails, patch through guide points, ruled surfaces, trim, extend and split sheets, fillet or chamfer between sheets, and read G0/G1/G2 continuity with zebra analysis',
     surface: 'CAD',
   },

@@ -447,28 +447,28 @@
 
 ## 6. Form / T-Spline Sculpting
 
-- [ ] Create form body (T-spline) inside design, edit-form mode
-- [ ] Form primitives: box, cylinder, sphere, torus, quadball, plane, pipe
-- [ ] Form faces/edges/vertices selection modes
-- [ ] Edit form: translate/rotate/scale triad on selection
-- [ ] Edit form: soft modification falloff radius
-- [ ] Insert edge / insert point on T-spline
-- [ ] Subdivide faces
-- [ ] Bridge between faces/edges
-- [ ] Fill hole in form body
-- [ ] Crease / uncrease edges (sharp vs smooth)
-- [ ] Weld vertices, merge edges
-- [ ] Symmetry: mirror symmetry plane on form, clear symmetry
-- [ ] Circular symmetry (radial repeats) on form
-- [ ] Thicken form body (wall, direction)
-- [ ] Pull form to reference surface/mesh (snap to scan data)
-- [ ] Interpolate spline surface through form control points
-- [ ] Convert form to solid/surface B-rep on finish-form
-- [ ] Convert B-rep face to form body (reverse direction)
-- [ ] Form body in timeline: edit reopens sculpt session, downstream updates
-- [ ] Display modes: smooth, box (control net), smooth+box overlay
-- [ ] Star points / T-junctions handled without surface defects
-- [ ] Self-intersection warning during form edit
+- [x] Create form body (T-spline) inside design, edit-form mode — slice 33: form timeline feature, Form section edit mode, downstream recompute
+- [x] Form primitives: box, cylinder, sphere, torus, quadball, plane, pipe — slice 33: all seven quad-net primitives, closed/open verified
+- [x] Form faces/edges/vertices selection modes — slice 33: selection modes expand to vertex sets, panel picker
+- [x] Edit form: translate/rotate/scale triad on selection — slice 33: triad transform about selection centroid
+- [x] Edit form: soft modification falloff radius — slice 33: smoothstep falloff blending neighbours
+- [ ] Insert edge / insert point on T-spline (slice 33: insert point fan + insert edge splits a quad; true T-junction-local ring refinement pending)
+- [x] Subdivide faces — slice 33: Catmull-Clark step, crease/boundary aware
+- [x] Bridge between faces/edges — slice 33: bridge equal-count face loops
+- [x] Fill hole in form body — slice 33: boundary-loop fan fill, closes net
+- [x] Crease / uncrease edges (sharp vs smooth) — slice 33: crease edge set honoured by subdivision + kernel
+- [x] Weld vertices, merge edges — slice 33: weld pair + merge edge endpoint pairs
+- [x] Symmetry: mirror symmetry plane on form, clear symmetry — slice 33: mirror sector expanded at resolve/kernel, clear bakes copies
+- [x] Circular symmetry (radial repeats) on form — slice 33: circular sector count about axis, seam welded
+- [x] Thicken form body (wall, direction) — slice 33: offset net + boundary walls; kernel thicken inside/outside/both
+- [x] Pull form to reference surface/mesh (snap to scan data) — slice 33: nearest reference-point pull with strength
+- [x] Interpolate spline surface through form control points — slice 33: limit-surface interpolation via subdivision levels
+- [x] Convert form to solid/surface B-rep on finish-form — slice 33: kernel subdivides, facets, sews; closed shell to solid, open to sheet (volumes verified)
+- [ ] Convert B-rep face to form body (reverse direction) (slice 33: face-extent grid conversion; trimmed-face sampling pending)
+- [x] Form body in timeline: edit reopens sculpt session, downstream updates — slice 33: one form feature per session, panel edits update it in place
+- [x] Display modes: smooth, box (control net), smooth+box overlay — slice 33: displayMode on body + panel picker
+- [ ] Star points / T-junctions handled without surface defects (slice 33: star/T-junction validation + extraordinary-vertex subdivision; defect-free guarantee pending)
+- [x] Self-intersection warning during form edit — slice 33: triangle-pair self-intersection count in validation readout
 
 ## 7. Sheet Metal
 

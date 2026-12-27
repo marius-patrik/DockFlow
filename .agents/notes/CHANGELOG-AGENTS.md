@@ -5310,3 +5310,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   areas. 13 parity boxes flipped (546 checked / 172 open of 718).
   Honest partials: untrim, boundary fill beyond stitch-to-solid,
   true tangent/curvature patch solving.
+- 2026-12-28: CAD parity slice 33 form / T-spline sculpting (§6,
+  stacked on slice 32): `form` timeline feature with quad control
+  net (vertices/faces/creases/symmetry/displayMode), seven
+  primitives, face/edge/vertex selection, edit-form triad + soft
+  falloff, insert edge/point, Catmull-Clark subdivide, bridge, fill
+  hole, crease/uncrease, weld/merge edges, mirror + circular
+  symmetry expand/clear, thicken, pull to reference, interpolate,
+  face-grid conversion, star/T-junction + self-intersection
+  validation; kernel finish subdivides/facets/sews to solid or
+  surface, thicken wall; `cad.form.*` auto-MCP (11 tools), Form
+  sidebar section EN/CS/SK. Unit 8/8 new + i18n parity, cad-smoke
+  analytic solid/sheet/thicken. 19 parity boxes flipped (565
+  checked / 153 open of 718). Honest partials: T-junction-local
+  insert-edge refinement, trimmed B-rep face conversion,
+  defect-free star/T-junction guarantee.
