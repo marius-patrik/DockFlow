@@ -618,18 +618,18 @@ video-smoke all ok).
 - [x] Faststart (moov front) + fragmented MP4 output options — slice 32: fragmented option (frag_keyframe/empty_moov/default_base_moof), smoke-verified moof
 - [x] Encode logs retained per job; failed job shows ffmpeg tail + retry — slice 32: log tail in job list + one-click retry of identical typed request (`video.jobRetry`)
 
-## 36. Access Modules & Protocols (named)
+## 36. Access Modules & Protocols (named) — slice 33: catalogue (`src/lib/video-access.ts`), classifier, human error mapping + action buttons, Access sidebar section, `video.access*` auto-MCP
 
-- [ ] file, http, https, ftp, sftp, smb, nfs, webdav access — partial slice 5: all except smb/nfs direct (SSH-host mount documented)
+- [ ] file, http, https, ftp, sftp, smb, nfs, webdav access — partial slice 5 + slice 33 catalogue: smb/nfs host-mount status, classifier strips credentials
 - [x] rtsp, rtmp, rtmps, srt, rtp, udp, tcp, multicast access — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
 - [x] hls, dash adaptive access with variant/ladder introspection — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
 - [ ] dvd, bluray, cdda, vcd disc access (§22) — partial slice 22: all four open from folders/ISO/CUE with navigation parsing (MPLS/IFO); physical-drive access pending host/Tauri
-- [ ] v4l2/dshow/avfoundation capture access status per platform (§23)
-- [ ] screen capture access; pulse/alsa/wasapi audio capture status
-- [ ] upnp, bonjour/mDNS discovery access (§24)
+- [x] v4l2/dshow/avfoundation capture access status per platform (§23) — slice 33: per-platform status in catalogue (status-only, host/Tauri needed)
+- [x] screen capture access; pulse/alsa/wasapi audio capture status — slice 33: screen partial (browser picker), pulse/alsa/wasapi status-only in catalogue
+- [ ] upnp, bonjour/mDNS discovery access (§24) — partial slice 33: catalogue status (upnp partial, bonjour status-only; LAN browsing needs host multicast)
 - [x] podcast, icecast directory access (§15) — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
-- [ ] archive (zip/rar) + iso image access (§2)
-- [ ] Access-module errors map to human messages with retry/edit-URL actions — partial slice 5: human error mapping with retry/edit-url/credentials actions in API; action buttons in panel pending
+- [ ] archive (zip/rar) + iso image access (§2) — partial slice 33: classified by extension, extraction/disc pipeline opens entries
+- [x] Access-module errors map to human messages with retry/edit-URL actions — slice 33: engine mapping + panel Retry/Edit URL buttons + credentials hint
 
 ## 37. Multi-Window, Session & State
 

@@ -5155,3 +5155,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   failed-job ffmpeg log tail + one-click retry
   (`video.encodingCatalogue/jobRetry` auto-MCP); parity
   312 checked / 162 open; unit 5/5 + smoke encode check.
+- 2026-12-27: Video slice 33 (§36 Access Modules): catalogue with
+  honest status (`src/lib/video-access.ts`), address classifier
+  (credentials stripped), human error mapping with retry/edit-url/
+  credentials actions + panel buttons, Access sidebar section
+  EN/CS/SK, `video.accessCatalogue/accessClassify/accessError`
+  auto-MCP; parity 315 checked / 159 open; unit 5/5 + smoke check.

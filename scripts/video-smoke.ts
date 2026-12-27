@@ -33,6 +33,7 @@ import {
 import { assessHardLimits, VIDEO_HARD_LIMITS } from '../src/lib/video-hard-limits';
 import { continueWatchingRow, storagePolicyPlan } from '../src/lib/video-home';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
+import { classifyAccess, mapAccessError } from '../src/lib/video-access';
 import { evaluateMenus, VIDEO_MENUS } from '../src/lib/video-menus';
 import {
   classifyLibraryView,
@@ -1902,6 +1903,15 @@ check(
       chainCost([{ id: 'video.water', bypassed: false }]).units === 9 &&
       'effectsCatalogue' in videoRouter._def.procedures &&
       'effectsChainEvaluate' in videoRouter._def.procedures,
+  );
+  check(
+    'access modules + classify + error actions (§36)',
+    classifyAccess('rtsp://cam.local/s').module?.id === 'rtsp' &&
+      classifyAccess('https://u:p@x.test/v.mp4').displayUrl.includes('p@') === false &&
+      mapAccessError('401 Unauthorized').actions.includes('credentials') &&
+      'accessCatalogue' in videoRouter._def.procedures &&
+      'accessClassify' in videoRouter._def.procedures &&
+      'accessError' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 
