@@ -30,11 +30,11 @@ import {
   RENDERING_CONTROL_SERVICE,
   rendererProfileById,
   rendererSoapCall,
+  type SinkProtocol,
   SSDP_MULTICAST_HOST,
   SSDP_PORT,
   SSDP_SEARCH_TARGETS,
   soapActionHeader,
-  type SinkProtocol,
 } from '../lib/video-cast';
 import { parseSsdpResponse, parseUpnpDeviceDescription } from '../lib/video-streaming';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
@@ -240,7 +240,7 @@ export const videoCastProcedures = {
       }
       let mediaUrl: string;
       let title = input.title ?? 'Dockflow video';
-      let decision;
+      let decision: RendererDecision;
       if (input.libraryItemId !== null) {
         const rows = await libraryRows(ctx.session.user.id);
         const item = rows.find((row) => row.id === input.libraryItemId);
@@ -359,32 +359,24 @@ export const videoCastProcedures = {
       }
       const transport = device.avTransportControlUrl
         ? parseTransportInfo(
-            await soapCall(
-              device.avTransportControlUrl,
-              AV_TRANSPORT_SERVICE,
-              'GetTransportInfo',
-              { InstanceID: 0 },
-            ).catch(() => ''),
+            await soapCall(device.avTransportControlUrl, AV_TRANSPORT_SERVICE, 'GetTransportInfo', {
+              InstanceID: 0,
+            }).catch(() => ''),
           )
         : { state: null, status: null, speed: null };
       const position = device.avTransportControlUrl
         ? parsePositionInfo(
-            await soapCall(
-              device.avTransportControlUrl,
-              AV_TRANSPORT_SERVICE,
-              'GetPositionInfo',
-              { InstanceID: 0 },
-            ).catch(() => ''),
+            await soapCall(device.avTransportControlUrl, AV_TRANSPORT_SERVICE, 'GetPositionInfo', {
+              InstanceID: 0,
+            }).catch(() => ''),
           )
         : { trackUri: null, durationSec: null, positionSec: null };
       const volume = device.renderingControlUrl
         ? parseSoapValue(
-            await soapCall(
-              device.renderingControlUrl,
-              RENDERING_CONTROL_SERVICE,
-              'GetVolume',
-              { InstanceID: 0, Channel: 'Master' },
-            ).catch(() => ''),
+            await soapCall(device.renderingControlUrl, RENDERING_CONTROL_SERVICE, 'GetVolume', {
+              InstanceID: 0,
+              Channel: 'Master',
+            }).catch(() => ''),
             'CurrentVolume',
           )
         : null;

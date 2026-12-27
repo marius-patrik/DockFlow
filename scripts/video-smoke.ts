@@ -8,6 +8,13 @@ import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { audioFilterChain, normalizeAudioEffects, parseReplayGain } from '../src/lib/video-audio';
 import {
+  buildRendererTranscodeArgs,
+  buildSsdpSearch,
+  decideRendererPlayback,
+  parseSinkProtocolInfo,
+  rendererProfileById,
+} from '../src/lib/video-cast';
+import {
   buildConvertArgs,
   buildExtractArgs,
   profileById,
@@ -55,13 +62,6 @@ import {
   validateCustomProfile,
 } from '../src/lib/video-recording';
 import {
-  buildRendererTranscodeArgs,
-  buildSsdpSearch,
-  decideRendererPlayback,
-  parseSinkProtocolInfo,
-  rendererProfileById,
-} from '../src/lib/video-cast';
-import {
   applySoutUrlOptions,
   buildSapPacket,
   buildSdp,
@@ -97,11 +97,11 @@ import {
   videoRouter,
 } from '../src/server/video';
 import { scanReplayGainFile } from '../src/server/video-audio';
+import { handleDlnaRequest } from '../src/server/video-cast';
 import { extractDiscTitle, inspectDisc, startCapture } from '../src/server/video-disc';
 import { sha256File, thumbnailFor } from '../src/server/video-metadata';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 import { resolveOpenTarget } from '../src/server/video-open';
-import { handleDlnaRequest } from '../src/server/video-cast';
 import { digestProbeUrl } from '../src/server/video-streaming';
 
 let failures = 0;
@@ -1557,7 +1557,13 @@ check(
   'SSDP search + sink decision (§24)',
   buildSsdpSearch('urn:schemas-upnp-org:device:MediaRenderer:1').includes('M-SEARCH') &&
     decideRendererPlayback(
-      { container: 'mkv', videoCodec: 'hevc', height: 2160, bitrateKbps: null, mimeType: 'video/x-matroska' },
+      {
+        container: 'mkv',
+        videoCodec: 'hevc',
+        height: 2160,
+        bitrateKbps: null,
+        mimeType: 'video/x-matroska',
+      },
       parseSinkProtocolInfo('<Sink>http-get:*:video/mp4:*</Sink>'),
       'auto',
     ).profile.id === '1080p',

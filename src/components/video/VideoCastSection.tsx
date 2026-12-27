@@ -150,17 +150,11 @@ export function VideoCastSection({
   const videoElement = () =>
     document.querySelector<HTMLVideoElement>('video[data-dockflow-video="true"]');
   const remotePlayback = () =>
-    (
-      videoElement() as
-        | (HTMLVideoElement & { remote?: { prompt: () => Promise<void> } })
-        | null
-    )?.remote;
+    (videoElement() as (HTMLVideoElement & { remote?: { prompt: () => Promise<void> } }) | null)
+      ?.remote;
   const airPlayPicker = () =>
-    (
-      videoElement() as
-        | (HTMLVideoElement & { webkitShowPlaybackTargetPicker?: () => void })
-        | null
-    )?.webkitShowPlaybackTargetPicker;
+    (videoElement() as (HTMLVideoElement & { webkitShowPlaybackTargetPicker?: () => void }) | null)
+      ?.webkitShowPlaybackTargetPicker;
 
   const activeUrl = selected || manualUrl.trim();
   const shareUrl = shareStatus.data?.devicePath
@@ -291,9 +285,7 @@ export function VideoCastSection({
                   key={item.id}
                   type="button"
                   className="block w-full truncate text-left hover:bg-accent"
-                  onClick={() =>
-                    browse.mutate({ descriptionUrl: activeUrl, objectId: item.id })
-                  }
+                  onClick={() => browse.mutate({ descriptionUrl: activeUrl, objectId: item.id })}
                 >
                   {item.title}
                   {item.childCount != null ? ` (${item.childCount})` : ''}
@@ -358,7 +350,7 @@ export function VideoCastSection({
             Status
           </Button>
         </div>
-        <label className="flex items-center gap-1">
+        <div className="flex items-center gap-1">
           <span className="w-28 shrink-0">Seek (seconds)</span>
           <Input
             type="number"
@@ -377,7 +369,7 @@ export function VideoCastSection({
           >
             Seek
           </Button>
-        </label>
+        </div>
         <label className="flex items-center gap-1">
           <Volume2 className="size-4 shrink-0" />
           <input

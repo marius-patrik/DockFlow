@@ -1,8 +1,8 @@
 import {
   AudioLines,
-  Cast,
   Camera,
   Captions,
+  Cast,
   Gauge,
   ListVideo,
   Maximize,
@@ -181,7 +181,11 @@ export function buildVideoToolbarContributions(params: VideoToolbarParams): Tool
           try {
             const parsed = JSON.parse(
               localStorage.getItem('dockflow.video.renderers') ?? '[]',
-            ) as Array<{ descriptionUrl?: string; friendlyName?: string | null; canRender?: boolean }>;
+            ) as Array<{
+              descriptionUrl?: string;
+              friendlyName?: string | null;
+              canRender?: boolean;
+            }>;
             const renderers = parsed.filter((entry) => entry.canRender && entry.descriptionUrl);
             if (renderers.length === 0)
               return [

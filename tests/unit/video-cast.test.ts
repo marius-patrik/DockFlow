@@ -21,7 +21,11 @@ import {
   rendererProfileById,
   rendererSoapCall,
 } from '../../src/lib/video-cast';
-import { parseDidlLite, parseSsdpResponse, parseUpnpDeviceDescription } from '../../src/lib/video-streaming';
+import {
+  parseDidlLite,
+  parseSsdpResponse,
+  parseUpnpDeviceDescription,
+} from '../../src/lib/video-streaming';
 
 describe('SSDP discovery engine', () => {
   test('M-SEARCH datagram carries host, man, mx and target', () => {
@@ -37,9 +41,9 @@ describe('SSDP discovery engine', () => {
     expect(classifySsdpDevice('urn:schemas-upnp-org:device:MediaRenderer:1', null)).toBe(
       'media-renderer',
     );
-    expect(classifySsdpDevice(null, 'uuid:abc::urn:schemas-upnp-org:service:ContentDirectory:1')).toBe(
-      'content-directory',
-    );
+    expect(
+      classifySsdpDevice(null, 'uuid:abc::urn:schemas-upnp-org:service:ContentDirectory:1'),
+    ).toBe('content-directory');
     const a = parseSsdpResponse(
       'HTTP/1.1 200 OK\r\nLOCATION: http://192.168.1.9:8200/rootDesc.xml\r\nST: urn:schemas-upnp-org:device:MediaServer:1\r\nUSN: uuid:11111111-2222-3333-4444-555555555555::urn:schemas-upnp-org:device:MediaServer:1\r\nSERVER: Linux UPnP/1.0\r\n\r\n',
     );
@@ -111,20 +115,38 @@ describe('renderer profiles and decision', () => {
   test('direct when sink accepts mime and codec is a TV codec', () => {
     const sink = parseSinkProtocolInfo(sinkXml);
     const direct = decideRendererPlayback(
-      { container: 'mp4', videoCodec: 'h264', height: 1080, bitrateKbps: null, mimeType: 'video/mp4' },
+      {
+        container: 'mp4',
+        videoCodec: 'h264',
+        height: 1080,
+        bitrateKbps: null,
+        mimeType: 'video/mp4',
+      },
       sink,
       'auto',
     );
     expect(direct.mode).toBe('direct');
     const mkv = decideRendererPlayback(
-      { container: 'mkv', videoCodec: 'hevc', height: 2160, bitrateKbps: null, mimeType: 'video/x-matroska' },
+      {
+        container: 'mkv',
+        videoCodec: 'hevc',
+        height: 2160,
+        bitrateKbps: null,
+        mimeType: 'video/x-matroska',
+      },
       sink,
       'auto',
     );
     expect(mkv.mode).toBe('transcode');
     expect(mkv.profile.id).toBe('1080p');
     const oddCodec = decideRendererPlayback(
-      { container: 'mp4', videoCodec: 'theora', height: 480, bitrateKbps: null, mimeType: 'video/mp4' },
+      {
+        container: 'mp4',
+        videoCodec: 'theora',
+        height: 480,
+        bitrateKbps: null,
+        mimeType: 'video/mp4',
+      },
       sink,
       'auto',
     );
@@ -134,14 +156,26 @@ describe('renderer profiles and decision', () => {
 
   test('unknown sink falls back with honest reason; explicit profile wins', () => {
     const fallback = decideRendererPlayback(
-      { container: 'mkv', videoCodec: 'h264', height: 720, bitrateKbps: null, mimeType: 'video/x-matroska' },
+      {
+        container: 'mkv',
+        videoCodec: 'h264',
+        height: 720,
+        bitrateKbps: null,
+        mimeType: 'video/x-matroska',
+      },
       [],
       'auto',
     );
     expect(fallback.mode).toBe('transcode');
     expect(fallback.reason).toContain('lowest common denominator');
     const explicit = decideRendererPlayback(
-      { container: 'mkv', videoCodec: 'h264', height: 720, bitrateKbps: null, mimeType: 'video/x-matroska' },
+      {
+        container: 'mkv',
+        videoCodec: 'h264',
+        height: 720,
+        bitrateKbps: null,
+        mimeType: 'video/x-matroska',
+      },
       [],
       'original',
     );
@@ -162,8 +196,15 @@ describe('renderer profiles and decision', () => {
 
 describe('DLNA media server documents', () => {
   test('device description parses back with control URLs', () => {
-    const xml = buildDeviceDescription('http://tailnet:3001/api/video/dlna/tok', 'Dockflow <Library>', 'abc-123');
-    const device = parseUpnpDeviceDescription(xml, 'http://tailnet:3001/api/video/dlna/tok/device.xml');
+    const xml = buildDeviceDescription(
+      'http://tailnet:3001/api/video/dlna/tok',
+      'Dockflow <Library>',
+      'abc-123',
+    );
+    const device = parseUpnpDeviceDescription(
+      xml,
+      'http://tailnet:3001/api/video/dlna/tok/device.xml',
+    );
     expect(device.friendlyName).toBe('Dockflow <Library>');
     expect(device.contentDirectoryControlUrl).toBe(
       'http://tailnet:3001/api/video/dlna/tok/content-directory',

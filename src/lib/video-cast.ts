@@ -33,11 +33,7 @@ export function buildSsdpSearch(target: string, mxSec = 2): string {
 }
 
 export type SsdpDeviceKind =
-  | 'media-renderer'
-  | 'media-server'
-  | 'content-directory'
-  | 'av-transport'
-  | 'other';
+  'media-renderer' | 'media-server' | 'content-directory' | 'av-transport' | 'other';
 
 export function classifySsdpDevice(
   searchTarget: string | null,
@@ -183,14 +179,7 @@ export function buildRendererMetadata(url: string, meta: RendererMediaMetadata):
 }
 
 export type RendererAction =
-  | 'play'
-  | 'pause'
-  | 'stop'
-  | 'seek'
-  | 'volume'
-  | 'mute'
-  | 'unmute'
-  | 'status';
+  'play' | 'pause' | 'stop' | 'seek' | 'volume' | 'mute' | 'unmute' | 'status';
 
 export function rendererSoapCall(
   action: Exclude<RendererAction, 'status'>,
@@ -276,7 +265,11 @@ export function parseSinkProtocolInfo(xml: string): SinkProtocol[] {
   for (const entry of sink.split(',')) {
     const parts = entry.trim().split(':');
     if (parts.length < 3 || !parts[2] || parts[2] === '*') continue;
-    const profile = parts.slice(3).join(':').match(/DLNA\.ORG_PN=([^;]+)/)?.[1] ?? null;
+    const profile =
+      parts
+        .slice(3)
+        .join(':')
+        .match(/DLNA\.ORG_PN=([^;]+)/)?.[1] ?? null;
     out.push({ mimeType: parts[2].toLowerCase(), dlnaProfile: profile });
   }
   return out;
@@ -444,10 +437,7 @@ export function decideRendererPlayback(
 }
 
 /** ffmpeg argv for one renderer transcode stream (stdout pipe). */
-export function buildRendererTranscodeArgs(
-  inputPath: string,
-  profile: RendererProfile,
-): string[] {
+export function buildRendererTranscodeArgs(inputPath: string, profile: RendererProfile): string[] {
   const args = ['-hide_banner', '-loglevel', 'error', '-i', inputPath];
   if (profile.id === 'audio') {
     args.push('-vn', '-c:a', 'aac', '-b:a', '192k', '-f', 'adts', 'pipe:1');
@@ -571,11 +561,7 @@ export function buildContentDirectoryDidl(
   );
 }
 
-export function buildBrowseSoapResponse(
-  didl: string,
-  returned: number,
-  total: number,
-): string {
+export function buildBrowseSoapResponse(didl: string, returned: number, total: number): string {
   return (
     '<?xml version="1.0" encoding="utf-8"?>' +
     '<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/" ' +
