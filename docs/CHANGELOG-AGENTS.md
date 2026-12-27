@@ -3647,3 +3647,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   github-i18n + i18n-parity + codespaces/enterprise 24/24.
   Remaining deep surfaces annotated in parity; box stays open.
   Parity 170/176, 6 open.
+- 2026-12-27 styling §T token colours: 22 new `--editor-*` syntax
+  vars (chain defaults, stock unchanged), Monaco token rules cover
+  the full VS Code key set incl. semantic type names, VS Code
+  Dark/Light Modern hex as colour-layer data both modes; unit
+  token-colour-style 5/5 + theme-stack green, theme-drift unchanged
+  (3 known FAILs). STYLING-ENGINE 185 -> 186 done / 50 open.
