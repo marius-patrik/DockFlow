@@ -288,8 +288,15 @@ def on_frame(shape, frame):
     return BRepBuilderAPI_Transform(shape, trsf, True).Shape()
 
 
+def profile_entities(entities):
+    """Normal-role entities only: construction/centreline/reference
+    entities never form profile faces or wires (parity §3)."""
+    return [e for e in entities if e.get("role", "normal") == "normal"]
+
+
 def sketch_faces(entities):
     """Closed profile faces from sketch entities (line/arc chains + circles)."""
+    entities = profile_entities(entities)
     faces = []
     wire_builder = BRepBuilderAPI_MakeWire()
     has_wire = False
@@ -330,13 +337,59 @@ def sketch_of(feature, sketches):
 
 
 def sketch_frame(sketch, planes):
-    plane_id = sketch.get("planeId")
-    if not plane_id:
-        return None
-    frame = planes.get(plane_id)
-    if frame is None:
-        raise ValueError(f"sketch {sketch.get('name')} references a missing construction plane")
-    return frame
+    """Resolved sketch frame (origin, x, y, normal) or None for the
+    plain XY origin. Mirrors resolveSketchFrame in
+    src/lib/cad/sketch-planes.ts: construction plane, origin
+    XY/XZ/YZ, planar top/bottom face, tangent-to-cylinder, then
+    orientation (swap axes, flip normal)."""
+    host = sketch.get("host") or {}
+    plane_id = sketch.get("planeId") or (
+        host.get("planeId") if host.get("kind") == "construction" else None
+    )
+    if plane_id:
+        frame = planes.get(plane_id)
+        if frame is None:
+            raise ValueError(
+                f"sketch {sketch.get('name')} references a missing construction plane"
+            )
+        origin, x_axis, y_axis, normal = frame
+    elif host.get("kind") == "planar-face":
+        offset = float(host.get("offset", 0))
+        if host.get("face") == "bottom":
+            origin, x_axis, y_axis, normal = (
+                (0.0, 0.0, offset),
+                (1.0, 0.0, 0.0),
+                (0.0, -1.0, 0.0),
+                (0.0, 0.0, -1.0),
+            )
+        else:
+            origin, x_axis, y_axis, normal = (0.0, 0.0, offset), *BASE_FRAMES["XY"]
+    elif host.get("kind") == "tangent-cylinder":
+        centre = host.get("centre") or [0, 0]
+        radius = max(0.001, float(host.get("radius", 10)))
+        angle = math.radians(float(host.get("angleDeg", 0)))
+        normal = (math.cos(angle), math.sin(angle), 0.0)
+        origin = (
+            float(centre[0]) + radius * normal[0],
+            float(centre[1]) + radius * normal[1],
+            0.0,
+        )
+        x_axis = (-math.sin(angle), math.cos(angle), 0.0)
+        y_axis = (0.0, 0.0, 1.0)
+    else:
+        plane = host.get("plane") or sketch.get("plane") or "XY"
+        if plane == "XY" and not sketch.get("orientation"):
+            return None
+        origin = (0.0, 0.0, 0.0)
+        x_axis, y_axis, normal = BASE_FRAMES.get(plane, BASE_FRAMES["XY"])
+    orientation = sketch.get("orientation") or {}
+    if orientation.get("swapAxes"):
+        x_axis, y_axis = y_axis, x_axis
+        normal = vec_norm(vec_cross(x_axis, y_axis), "sketch normal")
+    if orientation.get("flipNormal"):
+        y_axis = tuple(-c if c else 0.0 for c in y_axis)
+        normal = tuple(-c if c else 0.0 for c in normal)
+    return origin, x_axis, y_axis, normal
 
 
 def profile_body(feature, sketches, planes=None):
@@ -350,6 +403,7 @@ def profile_body(feature, sketches, planes=None):
 
 def sketch_wires(entities):
     """Profile wires, open or closed (surface/rib profiles)."""
+    entities = profile_entities(entities)
     wires = []
     builder = BRepBuilderAPI_MakeWire()
     has_wire = False
@@ -795,7 +849,7 @@ def sketch_wire_at(sketch, z, scale):
     wires = []
     builder = BRepBuilderAPI_MakeWire()
     has_wire = False
-    for e in sketch.get("entities", []):
+    for e in profile_entities(sketch.get("entities", [])):
         kind = e.get("type")
         if kind == "line":
             builder.Add(
@@ -1467,7 +1521,7 @@ def unfold_body(design, upto_index, sketches):
     if sketch is None:
         raise ValueError("unfold: base flange sketch is missing")
     xs, ys = [], []
-    for entity in sketch.get("entities", []):
+    for entity in profile_entities(sketch.get("entities", [])):
         if entity.get("type") == "circle":
             xs += [entity["cx"] - entity["r"], entity["cx"] + entity["r"]]
             ys += [entity["cy"] - entity["r"], entity["cy"] + entity["r"]]
