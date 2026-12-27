@@ -2,7 +2,6 @@ import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
-import { omitUndefined } from '../lib/omit-undefined';
 import {
   clipboardPlan,
   contrastGrade,
@@ -89,12 +88,12 @@ import {
   blendModeForLetter,
   cycleBlendMode,
   cycleTool,
+  shortcutConflicts as engineShortcutConflicts,
   menuSummary,
   numberKeyPercent,
   SHORTCUT_CATALOGUE,
   searchMenus,
   searchShortcuts,
-  shortcutConflicts as engineShortcutConflicts,
   shortcutForPlatform,
   TOOL_GROUPS,
   validateShortcutSet,
@@ -137,12 +136,6 @@ import {
   TUTORIALS,
 } from '../lib/image-presets';
 import {
-  searchTools,
-  toolInventorySummary,
-  verifyTool,
-  verifyToolInventory,
-} from '../lib/image-tools';
-import {
   adjacentKeyframeTime,
   cinemagraphPlan,
   clampTimeline,
@@ -159,6 +152,12 @@ import {
   tweenFrames,
   validateDataSets,
 } from '../lib/image-timeline';
+import {
+  searchTools,
+  toolInventorySummary,
+  verifyTool,
+  verifyToolInventory,
+} from '../lib/image-tools';
 import {
   activeWorkspace,
   allWorkspaces,
@@ -182,6 +181,7 @@ import {
   simulateColourVision,
   toggleWorkspacePanel,
 } from '../lib/image-workspace';
+import { omitUndefined } from '../lib/omit-undefined';
 import {
   AI_MODELS,
   aiGenerativeExpand,

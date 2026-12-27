@@ -1045,6 +1045,7 @@ export function MusicPanel() {
       }),
     [invalidateLibrary],
   );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: playContext/queueItemFor read current queue/library; re-running on their identity would replay
   useEffect(() => {
     if (!pendingPlayback) return;
     const tracks = pendingPlayback.trackIds
@@ -1053,7 +1054,6 @@ export function MusicPanel() {
     if (tracks.length === 0) return;
     setPendingPlayback(null);
     playContext(tracks.map(queueItemFor), 0, pendingPlayback.label);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: playContext/queueItemFor read current queue/library; re-running on their identity would replay
   }, [pendingPlayback, libraryById]);
 
   useEffect(

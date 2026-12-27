@@ -108,9 +108,9 @@ import {
 } from '@/lib/layout';
 import { useSetting } from '@/lib/settings';
 import type { ShellElementInstance, ShellRegionId } from '@/lib/shell-layout';
-import { resolveWindowTitleText } from '@/lib/window-title/resolve-window-title-text';
 import { mergeMenuItems, type ToolbarAction, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { resolveWindowTitleText } from '@/lib/window-title/resolve-window-title-text';
 import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';
 
 /**

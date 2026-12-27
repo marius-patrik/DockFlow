@@ -105,10 +105,8 @@ import {
   type VectorNode,
 } from '@/lib/illustrator/model';
 import {
-  fitAnchors,
   recogniseShape,
   scissorsCut,
-  simplifyPolyline,
   transformNode,
   translateMatrix,
 } from '@/lib/illustrator/path-ops';
@@ -2724,7 +2722,7 @@ export function IllustratorPanel() {
                       />
                     )}
                     {penSession.anchors.map((a, i) => (
-                      <g key={`${a.point.x}-${a.point.y}-${i}`}>
+                      <g key={`${a.point.x}-${a.point.y}`}>
                         {a.handle && (
                           <line
                             x1={(a.point.x - a.handle.x) * view.scale + view.offsetX}
@@ -2757,7 +2755,7 @@ export function IllustratorPanel() {
                     />
                     {curvatureSession.points.map((pt, i) => (
                       <circle
-                        key={`${pt.x}-${pt.y}-${i}`}
+                        key={`${pt.x}-${pt.y}`}
                         cx={pt.x * view.scale + view.offsetX}
                         cy={pt.y * view.scale + view.offsetY}
                         r={curvatureSession.corners.includes(i) ? 4 : 3}
@@ -2781,7 +2779,7 @@ export function IllustratorPanel() {
                       <g pointerEvents="none">
                         {face?.rings.map((ring, i) => (
                           <polygon
-                            key={`lp-face-${i}`}
+                            key={`lp-face-${ring[0]?.x ?? 0}-${ring[0]?.y ?? 0}-${ring.length}`}
                             points={ring.map(toScreen).join(' ')}
                             fill={paintOptions.fillColor}
                             fillOpacity={0.35}

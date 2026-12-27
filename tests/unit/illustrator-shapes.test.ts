@@ -12,13 +12,13 @@ import {
   createShapeNode,
   dragShapeBounds,
   expandShape,
+  type ShapeNode,
   shapeBounds,
   shapeProperties,
   shapeSvgElement,
   tildeDuplicateOffsets,
   transformLiveShape,
   updateLiveShape,
-  type ShapeNode,
 } from '../../src/lib/illustrator/shapes';
 import { exportSvg } from '../../src/lib/illustrator/svg';
 

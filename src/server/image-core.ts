@@ -9,8 +9,8 @@ import type {
 } from '../lib/image-analysis';
 import type { AutomationState } from '../lib/image-automation';
 import type { DataSet, ImageTimeline, ImageVariable } from '../lib/image-timeline';
-import type { GenerativeParams, ProvenanceRecord } from './image-ai-types';
 import { omitUndefined } from '../lib/omit-undefined';
+import type { GenerativeParams, ProvenanceRecord } from './image-ai-types';
 import type { BitDepth, ColorMode, DuotoneInk, ProofSetup, WorkingProfile } from './image-color';
 import { applyFilterRaw, type SmartFilter } from './image-filters';
 import type { RawMask, RawPreset, RawSettings } from './image-raw';
