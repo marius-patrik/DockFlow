@@ -37,10 +37,9 @@ async function run(
 
 let branches = args.filter((a) => !a.startsWith('-'));
 if (args.includes('--all')) {
-  const listed = await run(
-    ['git', 'for-each-ref', 'refs/heads', '--format=%(refname:short)'],
-    { capture: true },
-  );
+  const listed = await run(['git', 'for-each-ref', 'refs/heads', '--format=%(refname:short)'], {
+    capture: true,
+  });
   branches = listed.out.split('\n').filter(Boolean);
 } else if (branches.length === 0) {
   const current = await run(['git', 'branch', '--show-current'], { capture: true });
@@ -50,7 +49,9 @@ if (branches.length === 0) {
   console.error('github-push: no branch to push (detached HEAD?)');
   process.exit(2);
 }
-console.log(`github-push: pushing ${branches.length} branch(es): ${branches.slice(0, 5).join(', ')}${branches.length > 5 ? ', …' : ''}`);
+console.log(
+  `github-push: pushing ${branches.length} branch(es): ${branches.slice(0, 5).join(', ')}${branches.length > 5 ? ', …' : ''}`,
+);
 
 // Direct push (works wherever credentials exist, e.g. on the Mac).
 const direct = await run(['git', 'push', 'origin', ...branches], { capture: true });
@@ -65,10 +66,9 @@ const dir = mkdtempSync(path.join(tmpdir(), 'dockflow-push-'));
 const bundle = path.join(dir, 'push.bundle');
 try {
   // Branches get deleted by merge cleanup mid-run; skip vanished refs.
-  const existing = await run(
-    ['git', 'for-each-ref', 'refs/heads', '--format=%(refname:short)'],
-    { capture: true },
-  );
+  const existing = await run(['git', 'for-each-ref', 'refs/heads', '--format=%(refname:short)'], {
+    capture: true,
+  });
   const alive = new Set(existing.out.split('\n').filter(Boolean));
   branches = branches.filter((b) => alive.has(b));
   const refs = branches.map((b) => `refs/heads/${b}`);

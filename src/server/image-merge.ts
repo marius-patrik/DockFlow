@@ -9,7 +9,6 @@
  */
 export { alignShift } from './image-merge/align-shift';
 export { focusStackLayers } from './image-merge/focus-stack-layers';
-export type { HdrOptions } from './image-merge/hdr-options';
 export { importRawImage } from './image-merge/import-raw-image';
 export { mergeHdrLayers } from './image-merge/merge-hdr-layers';
 export { photomergeLayers } from './image-merge/photomerge-layers';

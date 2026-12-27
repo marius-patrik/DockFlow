@@ -152,13 +152,13 @@
 
 ### Styles
 
-- [ ] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.)
-- [ ] Apply/modify/duplicate/delete cell styles
-- [ ] New cell style from selection (font, fill, border, number format, alignment, protection)
-- [ ] Merge styles from another workbook
-- [ ] Conditional Formatting entry point (see dedicated section)
-- [ ] Format as Table gallery (light/medium/dark table styles)
-- [ ] Custom table styles (create/modify/delete, banded row/col definitions)
+- [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (slice 12: built-in catalogue grouped by category in Styles section, accent 20/40/60% tints)
+- [x] Apply/modify/duplicate/delete cell styles (slice 12: custom styles + built-in overrides on workbook; deleting an override restores the built-in)
+- [x] New cell style from selection (font, fill, border, number format, alignment, protection) (slice 12: captures resolved top-left cell style; protection flags stored on the style)
+- [x] Merge styles from another workbook (slice 12: sheet.mergeCellStyles, skip/overwrite with report)
+- [x] Conditional Formatting entry point (see dedicated section) (slice 3 Names & rules section; checked slice 12)
+- [x] Format as Table gallery (light/medium/dark table styles) (slice 12: Light 1-21/Medium 1-28/Dark 1-11, header/total/banded rows+columns/first+last column/filter buttons; bound Table object with structured references is the Insert > Tables slice)
+- [x] Custom table styles (create/modify/delete, banded row/col definitions) (slice 12: workbook tableStyles, applied by name with the same options)
 - [ ] PivotTable styles gallery + custom pivot styles
 - [ ] Slicer styles, timeline styles, chart styles (see respective sections)
 
@@ -170,7 +170,7 @@
 - [x] Delete cells (shift left / shift up) (slice 10: sheet.deleteCells)
 - [x] Delete rows / columns (slice 10: sheet.deleteRows/deleteColumns, #REF! semantics)
 - [x] Delete sheet (with confirm if data present) (slice 10: sheet.deleteSheet, references #REF!; confirm dialog open)
-- [x] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks (slice 10: sheet.clearRange all/formats/contents; comments/hyperlinks open — no comment model yet)
+- [x] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks (slice 10: sheet.clearRange all/formats/contents; comments open — no comment model yet; hyperlinks removable since slice 15)
 - [x] Row height dialog + AutoFit row height (double-click boundary) (slice 10: sheet.rowHeight pt + AutoFit estimate; double-click boundary open)
 - [x] Column width dialog + AutoFit column width (slice 10: sheet.columnWidth units + AutoFit from longest line)
 - [ ] Default column width setting
@@ -226,14 +226,14 @@
 
 ### Tables
 
-- [ ] Insert Table (Ctrl+T/Ctrl+L) from selection, headers checkbox
-- [ ] Table name, resize table, convert to range
-- [ ] Table style options: header row, total row, banded rows/columns, first/last column emphasis, filter buttons
-- [ ] Total row aggregate dropdown per column (sum, average, count, etc., custom formula)
-- [ ] Structured references (Table[Column], [@Column], [#Totals], [#Headers], [#All], [#Data], special item specifiers)
-- [ ] Calculated columns (formula auto-fill, exceptions flagged)
+- [x] Insert Table (Ctrl+T/Ctrl+L) from selection, headers checkbox (slice 13: sheet.createTable, hasHeaders inserts Column1… row, blank/duplicate headers repaired, overlap/merged refused; Ctrl+T grid keybinding open)
+- [x] Table name, resize table, convert to range (slice 13: rename rewrites structured refs workbook-wide, resize re-derives columns, convert keeps formatting/values)
+- [x] Table style options: header row, total row, banded rows/columns, first/last column emphasis, filter buttons (slice 13: bound to the Table object, total-row toggle inserts/removes the row, slice-12 gallery styles)
+- [x] Total row aggregate dropdown per column (sum, average, count, etc., custom formula) (slice 13: SUBTOTAL 101-110 structured formulas, label, custom)
+- [x] Structured references (Table[Column], [@Column], [#Totals], [#Headers], [#All], [#Data], special item specifiers) (slice 13: calc expansion incl. [[#Data],[Col]], [Col1]:[Col2], [@[Col]], escaped names, unknown → #REF!)
+- [x] Calculated columns (formula auto-fill, exceptions flagged) (slice 13: sheet.setCalculatedColumn fills data rows, differing cells reported as exceptions)
 - [ ] Table auto-expansion when typing adjacent/below
-- [ ] Remove duplicates from table
+- [x] Remove duplicates from table (slice 13: sheet.removeTableDuplicates by chosen/all columns, compacts + shrinks)
 - [ ] Insert/delete table rows/columns from context menu
 - [ ] Summarize with PivotTable from table
 - [ ] Insert slicer for table
@@ -335,14 +335,14 @@
 
 ### Links
 
-- [ ] Insert hyperlink to existing file/web page (address, display text, screen tip)
-- [ ] Hyperlink to place in document (sheet/cell, defined name)
-- [ ] Hyperlink to new document
-- [ ] Hyperlink to e-mail address (subject)
-- [ ] Edit/remove hyperlink, open hyperlink (Ctrl+click)
-- [ ] HYPERLINK() function rendering and navigation
-- [ ] Auto-hyperlink detection for URLs/emails while typing
-- [ ] Follow hyperlink to external workbook cell
+- [x] Insert hyperlink to existing file/web page (address, display text, screen tip) (slice 15: sheet.setHyperlink web/file, www. normalisation, dangerous schemes refused, xlsx round-trip)
+- [x] Hyperlink to place in document (sheet/cell, defined name) (slice 15: quoted sheet names, bare refs, defined names validated; xlsx #Sheet!A1)
+- [x] Hyperlink to new document (slice 15: newDocument kind; following creates a blank workbook under that name; xlsx exports as file link)
+- [x] Hyperlink to e-mail address (subject) (slice 15: mailto with subject, xlsx round-trip)
+- [x] Edit/remove hyperlink, open hyperlink (Ctrl+click) (slice 15: edit replaces intersecting link, remove keeps text, follow from sidebar list; Ctrl+click in Univer grid open)
+- [x] HYPERLINK() function rendering and navigation (slice 15: evaluates to friendly name, listed + resolvable like inserted links; grid link styling of formula cells open)
+- [ ] Auto-hyperlink detection for URLs/emails while typing (slice 15: sheet.detectHyperlinks converts existing URL/e-mail cells; typing-time grid detection open)
+- [x] Follow hyperlink to external workbook cell (slice 15: Book.xlsx#Sheet!A1 and [Book.xlsx]Sheet!A1 resolve to external-workbook action; opening that file in Sheet open)
 
 ### Text
 
@@ -358,9 +358,9 @@
 
 ### Symbols
 
-- [ ] Symbol dialog (font subsets, recently used, character code insert)
-- [ ] Special characters (copyright, trademark, paragraph, etc.)
-- [ ] Emoji insertion (Win+. equivalent picker)
+- [x] Symbol dialog (font subsets, recently used, character code insert) (slice 15: subset catalogue, search by name/char/U+code, recently used per workbook, insert append/replace)
+- [x] Special characters (copyright, trademark, paragraph, etc.) (slice 15: legal subset © ® ™ § ¶ † ‡)
+- [x] Emoji insertion (Win+. equivalent picker) (slice 15: emoji subset in symbol picker)
 
 ## Draw
 
@@ -608,7 +608,7 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 - [x] Advanced Filter (list range, criteria range, copy to location, unique records only) (slice 8: sheet.advancedFilter, OR rows/AND columns, operators, wildcards)
 - [x] Clear filter (all / per column), Reapply filter (slice 8: sheet.clearFilter + reapply on criteria change)
 - [x] Filter state persistence in file, hidden rows from filtering (slice 8: autoFilter on worksheet model, rowData.hd; xlsx autoFilter round-trip open)
-- [ ] SUBTOTAL/AGGREGATE ignore filtered rows correctly
+- [x] SUBTOTAL/AGGREGATE ignore filtered rows correctly (slice 14: calc ignores filter-hidden rows for SUBTOTAL, 10x codes also manually hidden, nested SUBTOTAL/AGGREGATE cells ignored, AGGREGATE options table)
 - [ ] Sort warning: expand selection vs continue with current selection; sort with merged cells handling
 
 ### Data Tools
@@ -637,13 +637,13 @@ Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time
 
 ### Outline
 
-- [ ] Group rows/columns (outline levels, +/- buttons, level buttons 1-8)
-- [ ] Ungroup
-- [ ] Auto Outline (from formulas/summary rows)
-- [ ] Subtotal dialog (at each change in, use function, add subtotal to, replace, page break between groups, summary below data)
-- [ ] Remove subtotals
-- [ ] Show/hide detail, outline symbols toggle
-- [ ] Outline settings (summary rows below/right)
+- [x] Group rows/columns (outline levels, +/- buttons, level buttons 1-8) (slice 14: levels 1-7 rows+columns, sidebar group list with collapse/expand + level buttons; grid-gutter +/- rendering open — Univer surface)
+- [x] Ungroup (slice 14: sheet.ungroupRange lowers levels, stale collapse state pruned)
+- [x] Auto Outline (from formulas/summary rows) (slice 14: sheet.autoOutline groups blocks aggregated by SUM/AVERAGE/SUBTOTAL/… summary formulas, nested summaries nest)
+- [x] Subtotal dialog (at each change in, use function, add subtotal to, replace, page break between groups, summary below data) (slice 14: sheet.applySubtotals, SUBTOTAL(10x) rows + grand total, detail level 2 / subtotal level 1 outline, replace, row page breaks, summary below/above)
+- [x] Remove subtotals (slice 14: sheet.removeSubtotals recognises SUBTOTAL+Total rows incl. xlsx round-tripped, removes outline/breaks)
+- [x] Show/hide detail, outline symbols toggle (slice 14: collapse/expand per group + show-to-level, showSymbols setting stored/reported; gutter symbol rendering open)
+- [x] Outline settings (summary rows below/right) (slice 14: summaryBelow/summaryRight/showSymbols settings, xlsx outlineProperties + outlineLevel + rowBreaks round-trip)
 
 ## Review
 

@@ -82,7 +82,13 @@ export const illustratorAccessibilityProcedures = {
             stop,
             announcement: stop
               ? announce(
-                  { type: 'selection', name: stop.name, kind: stop.kind, position: stop.position, total: stop.total },
+                  {
+                    type: 'selection',
+                    name: stop.name,
+                    kind: stop.kind,
+                    position: stop.position,
+                    total: stop.total,
+                  },
                   input.locale ?? 'en',
                 )
               : announce({ type: 'boundary' }, input.locale ?? 'en'),
@@ -108,7 +114,12 @@ export const illustratorAccessibilityProcedures = {
           const edit =
             input.x !== undefined && input.y !== undefined
               ? { kind: 'set' as const, x: input.x, y: input.y, handle: input.handle }
-              : { kind: 'nudge' as const, dx: input.dx ?? 0, dy: input.dy ?? 0, handle: input.handle };
+              : {
+                  kind: 'nudge' as const,
+                  dx: input.dx ?? 0,
+                  dy: input.dy ?? 0,
+                  handle: input.handle,
+                };
           return {
             result: editAnchor(
               (input.subpaths ?? []) as Subpath[],
