@@ -145,6 +145,7 @@
     "general.pinnedDockSize": 48,
     "general.pinnedDockMagnification": true,
     "general.pinnedDockMagnificationScale": 1.6,
+    "general.pinnedDockAttention": "bounce",
     "general.pinnedDockAutoHide": false,
     "general.activityBarLabels": "never",
     "general.pinnedDockRunningIndicator": true,

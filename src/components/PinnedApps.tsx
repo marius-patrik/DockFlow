@@ -49,6 +49,7 @@ import {
   type PinnedPlacement,
 } from '@/lib/pinned-placement';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { resolveDockAttention } from '@/lib/transient-motion';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -296,6 +297,9 @@ interface PinnedAppButtonProps {
   transformOrigin?: string;
   dragging?: boolean;
   dragProps?: ReturnType<ReturnType<typeof usePinnedDragReorder>['propsFor']>;
+  /** Floating dock only: play the attention animation on launch. */
+  attentionEnabled?: boolean;
+  dragProps: ReturnType<ReturnType<typeof usePinnedDragReorder>['propsFor']>;
 }
 
 function PinnedAppButton({
@@ -313,6 +317,7 @@ function PinnedAppButton({
   scale = 1,
   transformOrigin,
   dragging,
+  attentionEnabled,
   dragProps,
 }: PinnedAppButtonProps) {
   const Icon = PANEL_ICONS[id];
@@ -436,6 +441,64 @@ function PinnedAppButton({
               </button>
             ))}
           </div>
+  const attention = resolveDockAttention(useSetting<string>('general.pinnedDockAttention'));
+  const [attentionRun, setAttentionRun] = useState(0);
+  return (
+    <Tip content={panelTitle(id)} side={tooltipSide}>
+      <button
+        type="button"
+        {...ctxAttrs('pinned-app', { 'panel-id': id, label: panelTitle(id) })}
+        {...dragProps}
+        data-highlight-active={active || undefined}
+        aria-label={panelTitle(id)}
+        aria-current={active || undefined}
+        onClick={() => {
+          if (attentionEnabled && attention !== 'none' && !open) {
+            setAttentionRun((run) => run + 1);
+          }
+          openPanel(id);
+        }}
+        onMouseEnter={() => prefetchPanel(id)}
+        onFocus={() => prefetchPanel(id)}
+        className={`relative flex shrink-0 items-center justify-center gap-1.5 rounded-(--radius) text-shell-foreground transition-[background-color,color,transform] duration-100 ${hoverClassName} ${
+          label ? 'px-2' : ''
+        } ${dragging ? 'opacity-40' : ''}`}
+        style={
+          {
+            width: label ? undefined : buttonSize,
+            height: buttonSize,
+            minWidth: buttonSize,
+            borderRadius: buttonRadius,
+            transform: scale !== 1 ? `scale(${scale})` : undefined,
+            transformOrigin,
+          } as CSSProperties
+        }
+      >
+        <span
+          key={attentionRun}
+          data-dock-attention={attentionRun > 0 ? attention : undefined}
+          onAnimationEnd={() => setAttentionRun(0)}
+          className="flex items-center justify-center"
+        >
+          <Icon size={iconSize} animateOnHover />
+        </span>
+        {label ? <span className="text-xs whitespace-nowrap">{panelTitle(id)}</span> : null}
+        {badge > 0 ? (
+          <span
+            data-activity-badge=""
+            className="absolute top-1.5 right-1 rounded-full bg-primary px-1 text-[9px] leading-3.5 text-primary-foreground"
+          >
+            {badge}
+          </span>
+        ) : open && showIndicator ? (
+          <span
+            className="absolute bottom-0.5 left-1/2 -translate-x-1/2 rounded-full"
+            style={{
+              width: 'var(--dock-indicator-size, 4px)',
+              height: 'var(--dock-indicator-size, 4px)',
+              background: 'var(--dock-indicator-background, var(--primary))',
+            }}
+          />
         ) : null}
       </PreviewCardContent>
     </PreviewCard>
@@ -784,6 +847,7 @@ export function PinnedFloatingDock() {
           showIndicator={dock.runningIndicator}
           buttonRadius="var(--dock-button-radius)"
           hoverClassName="hover:bg-(--dock-button-hover-background)"
+          attentionEnabled
           scale={magnification ? (scales[id] ?? 1) : 1}
           transformOrigin={geo.origin}
           dragging={drag.dragId === id}

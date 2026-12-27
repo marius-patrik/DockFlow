@@ -1128,6 +1128,10 @@ svg.lucide.size-12,
   --motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --motion-ease-dock: var(--motion-ease-spring);
   --motion-skeleton-duration: 2s;
+  --motion-duration-attention: 600ms;
+  --motion-enter-offset: 8px;
+  --motion-enter-scale: 0.95;
+  --dock-attention-height: 18px;
 }
 
 @layer base {
@@ -4485,6 +4489,73 @@ html[data-window-controls="windows"] [data-window-control="close"] [data-window-
 .window-controls-cluster:hover [data-window-control-disc] svg,
 .window-controls-cluster:focus-within [data-window-control-disc] svg {
   opacity: var(--window-control-glyph-hover-opacity);
+}
+
+
+/* --- Transient-layer motion tokens (STYLING-ENGINE §H) ---------------------
+   appearance.menuMotion/dialogMotion/toastMotion stamp html data attrs;
+   each layer picks fade-zoom (stock), fade, slide or none. Scale/offset
+   are Motion theme vars. Reduced-motion collapse below still wins. */
+@keyframes transient-fade-in { from { opacity: 0; } }
+@keyframes transient-fade-out { to { opacity: 0; } }
+@keyframes transient-zoom-in {
+  from { opacity: 0; transform: scale(var(--motion-enter-scale)); }
+}
+@keyframes transient-zoom-out {
+  to { opacity: 0; transform: scale(var(--motion-enter-scale)); }
+}
+@keyframes transient-slide-in {
+  from { opacity: 0; transform: translateY(calc(var(--motion-enter-offset) * -1)); }
+}
+@keyframes transient-slide-out {
+  to { opacity: 0; transform: translateY(calc(var(--motion-enter-offset) * -1)); }
+}
+@keyframes dock-attention-bounce {
+  0%, 100% { transform: translateY(0); }
+  30% { transform: translateY(calc(var(--dock-attention-height) * -1)); }
+  55% { transform: translateY(0); }
+  75% { transform: translateY(calc(var(--dock-attention-height) * -0.45)); }
+}
+@keyframes dock-attention-pulse {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+}
+[data-dock-attention="bounce"] {
+  animation: dock-attention-bounce var(--motion-duration-attention) var(--motion-ease-dock);
+}
+[data-dock-attention="pulse"] {
+  animation: dock-attention-pulse var(--motion-duration-attention) var(--motion-ease-dock);
+}
+html[data-menu-motion="fade-zoom"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-open] { animation: transient-zoom-in var(--motion-duration-fast) var(--motion-ease-emphasized); }
+html[data-menu-motion="fade-zoom"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-closed] { animation: transient-zoom-out var(--motion-duration-fast) var(--motion-ease-standard); }
+html[data-menu-motion="fade"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-open] { animation: transient-fade-in var(--motion-duration-fast) var(--motion-ease-emphasized); }
+html[data-menu-motion="fade"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-closed] { animation: transient-fade-out var(--motion-duration-fast) var(--motion-ease-standard); }
+html[data-menu-motion="slide"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-open] { animation: transient-slide-in var(--motion-duration-fast) var(--motion-ease-emphasized); }
+html[data-menu-motion="slide"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"])[data-closed] { animation: transient-slide-out var(--motion-duration-fast) var(--motion-ease-standard); }
+html[data-menu-motion="none"] :is([data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="menubar-content"], [data-slot="menubar-sub-content"], [data-slot="popover-content"], [data-slot="select-content"], [data-slot="tooltip-content"]) { animation: none; }
+html[data-dialog-motion="fade-zoom"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-open] { animation: transient-zoom-in var(--motion-duration-fast) var(--motion-ease-emphasized); }
+html[data-dialog-motion="fade-zoom"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-closed] { animation: transient-zoom-out var(--motion-duration-fast) var(--motion-ease-standard); }
+html[data-dialog-motion="fade"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-open] { animation: transient-fade-in var(--motion-duration-fast) var(--motion-ease-emphasized); }
+html[data-dialog-motion="fade"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-closed] { animation: transient-fade-out var(--motion-duration-fast) var(--motion-ease-standard); }
+html[data-dialog-motion="slide"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-open] { animation: transient-slide-in var(--motion-duration-fast) var(--motion-ease-emphasized); }
+html[data-dialog-motion="slide"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"])[data-closed] { animation: transient-slide-out var(--motion-duration-fast) var(--motion-ease-standard); }
+html[data-dialog-motion="none"] :is([data-slot="dialog-content"], [data-slot="alert-dialog-content"]) { animation: none; }
+
+html[data-toast-motion="fade"] [data-slot="toast"][data-starting-style],
+html[data-toast-motion="fade"] [data-slot="toast"][data-ending-style] {
+  opacity: 0;
+  transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--peek)) - (var(--shrink) * var(--height)))) scale(var(--scale));
+}
+html[data-toast-motion="fade-zoom"] [data-slot="toast"][data-starting-style],
+html[data-toast-motion="fade-zoom"] [data-slot="toast"][data-ending-style] {
+  opacity: 0;
+  transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--peek)) - (var(--shrink) * var(--height)))) scale(var(--scale)) scale(var(--motion-enter-scale));
+}
+html[data-toast-motion="none"] [data-slot="toast"] { transition: none; }
+html[data-toast-motion="none"] [data-slot="toast"][data-starting-style],
+html[data-toast-motion="none"] [data-slot="toast"][data-ending-style] {
+  opacity: 0;
+  transform: translateX(var(--toast-swipe-movement-x)) translateY(calc(var(--toast-swipe-movement-y) - (var(--toast-index) * var(--peek)) - (var(--shrink) * var(--height)))) scale(var(--scale));
 }
 
 /* --- Motion + focus (docs/plans/motion-and-focus.md) -----------------------
