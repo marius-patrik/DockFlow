@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'bun:test';
-import schemaJson from '../../settings.json';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import { THEME_MANAGED_KEYS } from '@/lib/theme-stack';
 import {
@@ -8,6 +7,7 @@ import {
   parseFileNestingPatterns,
 } from '@/lib/workbench-options/nest-explorer-entries';
 import { WORKSPACE_SETTING_KEYS } from '@/lib/workbench-options/workspace-setting-keys';
+import schemaJson from '../../settings.json';
 
 const file = (name: string) => ({ name, path: name, type: 'file' as const });
 const dir = (name: string) => ({ name, path: name, type: 'directory' as const });
@@ -17,7 +17,9 @@ const names = (rows: ReturnType<typeof nestExplorerEntries>) =>
 describe('parseFileNestingPatterns', () => {
   test('text format with capture, exact parent, junk dropped', () => {
     expect(
-      parseFileNestingPatterns('*.ts: ${capture}.js, ${capture}.d.ts; package.json: yarn.lock;; junk; : x; *.css:'),
+      parseFileNestingPatterns(
+        '*.ts: ${capture}.js, ${capture}.d.ts; package.json: yarn.lock;; junk; : x; *.css:',
+      ),
     ).toEqual([
       { parent: '*.ts', children: ['${capture}.js', '${capture}.d.ts'] },
       { parent: 'package.json', children: ['yarn.lock'] },
@@ -84,10 +86,7 @@ describe('nestExplorerEntries', () => {
   });
 
   test('a parent with children is never nested away itself', () => {
-    const rows = nestExplorerEntries(
-      [file('app.tsx'), file('app.ts'), file('app.js')],
-      patterns,
-    );
+    const rows = nestExplorerEntries([file('app.tsx'), file('app.ts'), file('app.js')], patterns);
     expect(names(rows)).toEqual([
       ['app.tsx', []],
       ['app.ts', ['app.js']],
