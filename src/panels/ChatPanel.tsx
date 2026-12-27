@@ -593,7 +593,7 @@ export function ChatPanel() {
     ) : null;
 
   return (
-    <div className="flex h-full bg-(--main-background)">
+    <div data-chat-panel className="flex h-full">
       {sidebarOpen ? (
         <>
           <aside
@@ -771,7 +771,7 @@ export function ChatPanel() {
         </>
       ) : null}
 
-      <section className="flex min-w-0 flex-1 flex-col">
+      <section data-chat-main className="flex min-w-0 flex-1 flex-col">
         {selected?.kind === 'chat' ? (
           <ChatView
             key={selected.id}

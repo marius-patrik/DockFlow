@@ -10,12 +10,12 @@
     "appearance.tabDisplay": "icon-text",
     "appearance.tabPlusAlignment": "after-tabs",
     "appearance.fontSize": 16,
-    "appearance.sidebarWidth": 260,
+    "appearance.sidebarWidth": 288,
     "appearance.titlebarPlacement": "full",
     "appearance.statusbarPlacement": "full",
     "appearance.mainCorners": "straight",
     "appearance.floatingCorners": "rounded",
-    "appearance.windowControls": "none",
+    "appearance.windowControls": "macos",
     "appearance.motion": "full",
     "appearance.tooltipsEnabled": true,
     "appearance.tooltipDelay": 500,
@@ -25,7 +25,7 @@
     "general.secondaryPanelToggleLocation": "hidden",
     "general.secondarySidebarToggleLocation": "hidden",
     "general.toolbarLabels": false,
-    "general.pinnedPlacement": "hidden",
+    "general.pinnedPlacement": "activity-bar",
     "general.startPanel": "chat",
     "general.pinnedPanels": ["chat", "document", "browser", "image", "music", "video", "keychain"],
     "editor.fontSize": 14,
@@ -35,6 +35,14 @@
       "hiddenRegions": ["sidebar", "statusbar"],
       "regions": {
         "titlebar": [
+          {
+            "instanceId": "window-controls@titlebar",
+            "elementId": "window-controls",
+            "flexGrow": 0,
+            "flexShrink": 1,
+            "flexBasis": "auto",
+            "align": "auto"
+          },
           {
             "instanceId": "spacer@titlebar",
             "elementId": "spacer",
@@ -98,6 +106,7 @@
         ]
       }
     },
-    "chat.composerLayout": "inline"
+    "chat.composerLayout": "stacked",
+    "general.activityBarSide": "left"
   }
 }

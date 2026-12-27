@@ -486,6 +486,9 @@
   --activitybar-button-size: 40px;
   --activitybar-icon-size: 20px;
   --activitybar-gap: var(--shell-spacing);
+  --activitybar-button-radius: 0px;
+  --activitybar-hover-background: transparent;
+  --activitybar-active-background: transparent;
   /* Floating dock (pinned placement): every painted dimension/colour
      is a theme var so profiles pin e.g. macOS material (translucent
      blur, hairline border, large radius) with data only. Behaviour
@@ -3260,16 +3263,16 @@ html[data-tab-style="filled"][data-highlight-style]:not([data-highlight-style="f
 }
 [data-pinned-surface="activity-bar"] button {
   color: var(--activitybar-inactive-foreground);
-  border-radius: 0;
+  border-radius: var(--activitybar-button-radius);
 }
 [data-pinned-surface="activity-bar"] button:hover {
   color: var(--activitybar-foreground);
-  background-color: transparent;
+  background-color: var(--activitybar-hover-background);
 }
 html[data-highlight-style] [data-pinned-surface="activity-bar"] button[data-highlight-active],
 [data-pinned-surface="activity-bar"] button[data-highlight-active] {
   color: var(--activitybar-foreground);
-  background-color: transparent;
+  background-color: var(--activitybar-active-background);
   /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list specificity outranks surface rules */
   background-image: none !important;
   /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list specificity outranks surface rules */
@@ -3295,10 +3298,9 @@ html[data-tab-style] .dv-tab.dv-active-tab {
   box-shadow: inset 0 var(--tab-active-border-top-width) 0 var(--tab-active-border-top) !important;
 }
 
-
 [data-pinned-surface="activity-bar-horizontal"] button {
   color: var(--activitybar-inactive-foreground);
-  border-radius: 0;
+  border-radius: var(--activitybar-button-radius);
 }
 [data-pinned-surface="activity-bar-horizontal"] button svg {
   width: var(--activitybar-horizontal-icon-size, 20px);
@@ -3306,11 +3308,13 @@ html[data-tab-style] .dv-tab.dv-active-tab {
 }
 [data-pinned-surface="activity-bar-horizontal"] button:hover {
   color: var(--activitybar-foreground);
-  background-color: transparent;
+  background-color: var(--activitybar-hover-background);
 }
-html[data-highlight-style] [data-pinned-surface="activity-bar-horizontal"] button[data-highlight-active] {
+html[data-highlight-style]
+  [data-pinned-surface="activity-bar-horizontal"]
+  button[data-highlight-active] {
   color: var(--activitybar-foreground);
-  background-color: transparent;
+  background-color: var(--activitybar-active-background);
   /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list specificity outranks surface rules */
   background-image: none !important;
   /* biome-ignore lint/complexity/noImportantStyles: highlight :is() list specificity outranks surface rules */
@@ -3462,6 +3466,12 @@ html .monaco-editor .find-widget {
   --chat-composer-font-size: 0.875rem;
   --chat-sidebar-width: 240px;
   --chat-sidebar-background: var(--shell-background);
+  --chat-sidebar-radius: 0px;
+  --chat-sidebar-margin: 0px;
+  --chat-panel-background: var(--main-background);
+  --chat-main-background: transparent;
+  --chat-main-radius: 0px;
+  --chat-main-margin: 0px;
   --chat-row-height: 1.75rem;
   --chat-row-radius: 0.375rem;
   --chat-row-font-size: 0.875rem;
@@ -3492,9 +3502,21 @@ html .monaco-editor .find-widget {
   font-size: var(--chat-composer-font-size);
   line-height: var(--chat-line-height);
 }
+[data-chat-panel] {
+  background: var(--chat-panel-background);
+}
 [data-chat-sidebar] {
   width: var(--chat-sidebar-width);
   background: var(--chat-sidebar-background);
+  border-radius: var(--chat-sidebar-radius);
+  margin: var(--chat-sidebar-margin);
+  overflow: hidden;
+}
+[data-chat-main] {
+  background: var(--chat-main-background);
+  border-radius: var(--chat-main-radius);
+  margin: var(--chat-main-margin);
+  overflow: hidden;
 }
 [data-chat-row] {
   height: var(--chat-row-height);
@@ -3503,38 +3525,38 @@ html .monaco-editor .find-widget {
 }
 /* Inline composer layout (chat.composerLayout): single-row pill —
    attach, text, tools, send on one line; folds/attachments wrap above. */
-[data-chat-composer-layout='inline'] form {
+[data-chat-composer-layout="inline"] form {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   padding: 0.625rem;
 }
-[data-chat-composer-layout='inline'] form > div:nth-of-type(4) button {
+[data-chat-composer-layout="inline"] form > div:nth-of-type(4) button {
   width: 2.25rem;
   height: 2.25rem;
 }
-[data-chat-composer-layout='inline'] form > div:nth-of-type(3) {
+[data-chat-composer-layout="inline"] form > div:nth-of-type(3) {
   order: 2;
   flex: 1 1 auto;
   min-width: 0;
 }
-[data-chat-composer-layout='inline'] form > div:nth-of-type(4) {
+[data-chat-composer-layout="inline"] form > div:nth-of-type(4) {
   display: contents;
 }
-[data-chat-composer-layout='inline'] form > div:nth-of-type(4) > button:first-child {
+[data-chat-composer-layout="inline"] form > div:nth-of-type(4) > button:first-child {
   order: 1;
 }
-[data-chat-composer-layout='inline'] form > div:nth-of-type(4) > div {
+[data-chat-composer-layout="inline"] form > div:nth-of-type(4) > div {
   order: 3;
 }
-[data-chat-composer-layout='inline'] form > div:nth-of-type(4) > div:last-child {
+[data-chat-composer-layout="inline"] form > div:nth-of-type(4) > div:last-child {
   order: 4;
 }
-[data-chat-composer-layout='inline'] textarea {
+[data-chat-composer-layout="inline"] textarea {
   padding: 0.375rem 0.5rem;
 }
 /* Empty chat centres in the column (composer stays at the bottom). */
-[data-chat-column]:has([data-slot='empty']) {
+[data-chat-column]:has([data-slot="empty"]) {
   min-height: 100%;
   justify-content: center;
 }
