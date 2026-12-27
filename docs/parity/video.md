@@ -125,49 +125,49 @@
 
 ## 5. Playback Controls
 
-- [ ] Play/pause (button, space, click video, media keys, MCP)
+- [ ] Play/pause (button, space, click video, media keys, MCP) — partial slice 9: button/space/click/media-session live; MCP control tool pending
 - [ ] Stop (position kept vs cleared per setting)
-- [ ] Next/previous (playlist item, chapter-aware variant)
-- [ ] Fast-forward/rewind buttons (hold to scrub, click to jump)
-- [ ] Jump forward/backward short/long (configurable seconds, default 10/60)
-- [ ] Frame-by-frame step forward; step backward (server frame fetch)
-- [ ] Slow motion / fast playback rate 0.1x–31.25x, fine steps + presets
-- [ ] Rate change keeps pitch (time-stretch) toggle
+- [x] Next/previous (playlist item, chapter-aware variant)
+- [x] Fast-forward/rewind buttons (hold to scrub, click to jump)
+- [x] Jump forward/backward short/long (configurable seconds, default 10/60)
+- [ ] Frame-by-frame step forward; step backward (server frame fetch) — partial slice 9: fps-accurate client seek (probe fps), server frame fetch pending
+- [x] Slow motion / fast playback rate 0.1x–31.25x, fine steps + presets
+- [x] Rate change keeps pitch (time-stretch) toggle
 - [x] Position slider scrub with time tooltip + thumbnail preview (§32)
-- [ ] Scrub while paused shows frame at position
-- [ ] Time display: elapsed / remaining / total, click to toggle, ms option
-- [ ] Go to time dialog (hh:mm:ss, %, chapter)
-- [ ] A–B loop set/clear, loop count
-- [ ] Loop one / loop all / no loop; shuffle/repeat playlist modes (§11)
-- [ ] Playback speed per-file remembered
-- [ ] Volume slider + mute, per-panel and master, remembered
-- [ ] Volume up/down hotkeys with on-screen display
-- [ ] Audio delay +/- (ms, hotkeys, per-file remembered)
-- [ ] Subtitle delay +/- (ms, hotkeys, per-file remembered)
-- [ ] Synchronisation dialog: audio/subtitle delay, subtitle speed/fps resync
+- [x] Scrub while paused shows frame at position
+- [x] Time display: elapsed / remaining / total, click to toggle, ms option
+- [x] Go to time dialog (hh:mm:ss, %, chapter)
+- [x] A–B loop set/clear, loop count
+- [ ] Loop one / loop all / no loop; shuffle/repeat playlist modes (§11) — partial slice 9: loop modes live, shuffle pending
+- [x] Playback speed per-file remembered
+- [ ] Volume slider + mute, per-panel and master, remembered — partial slice 9: per-file volume/mute remembered, master volume pending
+- [x] Volume up/down hotkeys with on-screen display
+- [x] Audio delay +/- (ms, hotkeys, per-file remembered)
+- [x] Subtitle delay +/- (ms, hotkeys, per-file remembered)
+- [x] Synchronisation dialog: audio/subtitle delay, subtitle speed/fps resync
 - [x] Deinterlace toggle + mode (§16) from playback menu
-- [ ] Video track enable/disable (audio-only mode)
+- [ ] Video track enable/disable (audio-only mode) — partial slice 9: audio-only display toggle; decode continues, server audio-only pipeline pending
 - [ ] Renderer/output selection status (browser surface, Tauri native §30)
-- [ ] Buffering indicator with buffered-range bar; stall recovery without restart
-- [ ] End-of-media behaviour: next, loop, stop, show library (setting)
-- [ ] Error mid-stream: auto-retry with backoff, position preserved
-- [ ] On-screen display (OSD): title, volume, rate, track changes, seek target
-- [ ] OSD styling/position/duration settings; OSD off option
+- [x] Buffering indicator with buffered-range bar; stall recovery without restart
+- [x] End-of-media behaviour: next, loop, stop, show library (setting)
+- [x] Error mid-stream: auto-retry with backoff, position preserved
+- [x] On-screen display (OSD): title, volume, rate, track changes, seek target
+- [ ] OSD styling/position/duration settings; OSD off option — partial slice 9: OSD on/off live, styling/position/duration pending
 
 ## 6. Seeking & Timeline
 
-- [ ] Seek by slider, hotkeys, mouse wheel (configurable), touch drag
-- [ ] Keyframe-accurate vs frame-accurate seek (server GOP handling)
+- [x] Seek by slider, hotkeys, mouse wheel (configurable), touch drag
+- [ ] Keyframe-accurate vs frame-accurate seek (server GOP handling) — partial slice 9: frame-step seeks at probe fps; GOP-exact server seek pending
 - [ ] Seek in transcoded stream without full re-encode restart delay
 - [ ] Seek beyond buffered range restarts pipeline at target (fast)
 - [x] Chapter markers on timeline, click to jump, chapter list menu
 - [ ] Bookmarks on timeline (§19)
 - [ ] Live stream: seek within DVR window, "live edge" indicator + jump-to-live
 - [ ] Timeshift/pause live stream with growing buffer
-- [ ] Precise seek input (type timestamp in omnibar/command)
+- [x] Precise seek input (type timestamp in omnibar/command)
 - [x] Seek preview thumbnails (storyboard) generated server-side
 - [x] Hover scrub preview without committing seek
-- [ ] Negative/overflow seek clamps gracefully
+- [x] Negative/overflow seek clamps gracefully
 
 ## 7. Subtitles & Captions
 

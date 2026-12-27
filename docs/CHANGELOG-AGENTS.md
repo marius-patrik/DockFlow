@@ -1547,3 +1547,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   projection of the three new tools. Remaining §5: text/surfaces/
   lattice/empties, bevel profile/taper objects, pen/draw tools,
   modal radius/tilt, mesh→curve, metaball edit-mode dragging.
+- 2026-12-27: Video slice 9 playback controls + seeking (§5/§6):
+  transport bar extracted (`VideoTransport`, panel 1043→983 lines with
+  `use-video-playback` hook + toolbar builder extracted), hold-to-scrub
+  jumps (configurable short/long), chapter-aware prev/next, frame step
+  at probe fps (probe now reports stream fps), rate 0.1–31.25× presets
+  + fine steps + pitch toggle, time-display toggle + ms, go-to-time
+  (timestamp/%/chapter title), A–B loop + repeat count, buffered-range
+  bar, OSD, VLC hotkeys + Media Session, per-file prefs
+  (rate/volume/mute/delays), server audio-delay sync option
+  (adelay/atrim), subtitle delay + fps resync (native cues),
+  end-of-media behaviour, retry-with-backoff; pure
+  `src/lib/video-playback.ts`, unit tests 10/10, video-smoke all ok.
+  21 parity boxes flipped (91 checked / 383 open).

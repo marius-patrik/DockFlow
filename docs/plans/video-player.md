@@ -1,6 +1,20 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 8 implemented** (open/sources §1: workspace
+Status: **slice 9 implemented** (playback controls + seeking §5/§6:
+transport bar extracted to `VideoTransport`, hold-to-scrub jump buttons,
+configurable short/long jumps, chapter-aware prev/next, frame stepping
+at probe fps, rate presets 0.1–31.25× + fine steps + pitch toggle,
+click-to-toggle time display + ms, go-to-time (timestamp/%/chapter),
+A–B loop with repeat count, buffered-range bar + buffering indicator,
+OSD (title/volume/rate/seek, off option), VLC hotkeys + Media Session,
+per-file rate/volume/mute/audio+subtitle delay remembered, server
+audio-delay sync (`audioDelayMs` option: adelay/atrim, forces
+audio-transcode), subtitle delay + fps resync on native cue tracks,
+end-of-media behaviour setting, mid-stream retry with backoff at
+position, audio-only display toggle; pure `src/lib/video-playback.ts`
++ unit tests; 91/474 parity. ASS cue shifting, MCP control tool,
+shuffle, master volume, OSD styling, server frame fetch pending).
+**slice 8 implemented** (open/sources §1: workspace
 file/folder picker multi-select media/all-files, folder + playlist
 (M3U/PLS/XSPF/ASX/WPL/CUE) resolution into a queue with
 next/previous/loop/auto-advance, enqueue vs replace, panel
