@@ -51,12 +51,21 @@ const KEY_NAMES = new Map<string, string>([
   ['numpad_divide', '/'],
 ]);
 
-function normalizeStroke(stroke: string): string | null {
-  const parts = stroke
-    .split('+')
-    .map((part) => part.trim().toLowerCase())
-    .filter(Boolean);
-  if (parts.length === 0) return null;
+function normalizeStroke(rawStroke: string): string | null {
+  const stroke = rawStroke.trim().toLowerCase();
+  // The `+` key itself (numpad add, or Shift+=) is written as a
+  // trailing `++`: `ctrl++`, chord stroke `ctrl+k ctrl++`, bare `+`.
+  // Export emits exactly that form, so it must parse back.
+  if (stroke === '+') return '+';
+  let body = stroke;
+  let plusKey = false;
+  if (stroke.endsWith('++')) {
+    body = stroke.slice(0, -2);
+    if (!body) return null;
+    plusKey = true;
+  }
+  const parts = body.split('+').map((part) => part.trim());
+  if (parts.length === 0 || parts.some((part) => !part)) return null;
   const modifiers = new Set<string>();
   let key = '';
   for (const part of parts) {
@@ -68,6 +77,10 @@ function normalizeStroke(stroke: string): string | null {
     } else {
       key = KEY_NAMES.get(part) ?? part;
     }
+  }
+  if (plusKey) {
+    if (key) return null;
+    key = '+';
   }
   if (!key) return null;
   const ordered = ['mod', 'alt', 'shift'].filter((modifier) => modifiers.has(modifier));
