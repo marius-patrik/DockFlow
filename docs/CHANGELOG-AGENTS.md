@@ -1621,3 +1621,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   stretch layers; panel History & analysis section, `image.*` auto-MCP;
   unit tests 5/5 + `scripts/image-smoke.ts` all ok. Compound parity
   boxes stay unchecked (602 open).
+- 2026-12-27: Image slice 10 timeline + variables: frame animation
+  (from layers, tween, optimise, onion skins, work area), video
+  timeline (clips, import/replace/interpret footage, trim/split/
+  lift/extract, keyframes, audio fades), animated GIF + MP4/WebM
+  render via ffmpeg, normal map + heightfield OBJ, variables
+  (visibility/text/pixel) + data-set CSV apply/export; panel Timeline
+  & variables section, `image.*` auto-MCP, unit tests 8/8 +
+  `scripts/image-smoke.ts` all ok. Compound parity boxes stay
+  unchecked (602 open).
