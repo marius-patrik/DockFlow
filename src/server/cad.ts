@@ -143,6 +143,7 @@ import {
   verificationCatalogue,
   verificationReport,
 } from '../lib/cad/verification';
+import { isCadVersionRowName } from '../lib/cad/versioning';
 import type {
   CadCamBounds,
   CadCamResult,
@@ -190,6 +191,7 @@ import {
   runRenderQueue,
   storyboardRenderOptions,
 } from './cad-render';
+import { cadVersioningRouter, snapshotCadVersion } from './cad-versioning';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -584,6 +586,7 @@ export const cadRouter = t.router({
       .filter(
         (row) =>
           !row.name.startsWith(CAD_RECOVERY_PREFIX) &&
+          !isCadVersionRowName(row.name) &&
           !normalizeCadDocumentMeta((row.document as CadDesign)?.documentMeta).trashedAt,
       )
       .map((row) => ({
@@ -612,6 +615,9 @@ export const cadRouter = t.router({
         .insert(cadDesigns)
         .values({ userId: ctx.session.user.id, name: input.name, document: input.document })
         .returning();
+      await snapshotCadVersion(ctx.session.user, row.id, input.document as CadDesign, {
+        source: 'save',
+      });
       return toClient(row);
     }),
   save: protectedProcedure
@@ -643,6 +649,11 @@ export const cadRouter = t.router({
         .where(and(eq(cadDesigns.id, input.id), eq(cadDesigns.userId, ctx.session.user.id)))
         .returning();
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Design not found' });
+      if (input.document !== undefined) {
+        await snapshotCadVersion(ctx.session.user, row.id, row.document as CadDesign, {
+          source: 'save',
+        });
+      }
       return toClient(row);
     }),
   delete: protectedProcedure
@@ -2468,4 +2479,6 @@ export const cadRouter = t.router({
   /** Documents & projects (§1): templates, library, properties,
    * settings, projects/folders, trash, recovery. */
   documents: cadDocumentsRouter,
+  /** Versioning & branching (§1): versions, branch/merge, reference pins. */
+  versioning: cadVersioningRouter,
 });

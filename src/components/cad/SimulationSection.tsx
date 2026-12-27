@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { Play, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { SIMULATION_STUDY_TYPES } from '@/lib/cad/simulation';
 import type {
   CadDesign,
@@ -217,42 +217,40 @@ export function SimulationSection({
           {study.type.startsWith('thermal') ? (
             <div className="block text-xs text-muted-foreground">
               Temperature °C
-              <Input
-                type="number"
+              <NumericInput
+                id="cad-simulation-temperature"
+                aria-label="Temperature °C"
+                step={0.01}
                 value={study.loads?.[0]?.magnitude ?? 120}
-                onChange={(event) => {
+                onChange={(magnitude) => {
                   const load = study.loads?.[0];
-                  if (load)
-                    update({
-                      ...study,
-                      loads: [{ ...load, magnitude: Number(event.target.value) }],
-                    });
+                  if (load) update({ ...study, loads: [{ ...load, magnitude }] });
                 }}
               />
             </div>
           ) : (
             <div className="block text-xs text-muted-foreground">
               Force Z (N)
-              <Input
-                type="number"
+              <NumericInput
+                id="cad-simulation-force-z"
+                aria-label="Force Z (N)"
+                step={0.01}
                 value={study.loads?.[0]?.vector?.[2] ?? -100}
-                onChange={(event) => {
+                onChange={(forceZ) => {
                   const load = study.loads?.[0];
-                  if (load)
-                    update({
-                      ...study,
-                      loads: [{ ...load, vector: [0, 0, Number(event.target.value)] }],
-                    });
+                  if (load) update({ ...study, loads: [{ ...load, vector: [0, 0, forceZ] }] });
                 }}
               />
             </div>
           )}
           <div className="block text-xs text-muted-foreground">
             Deformed scale
-            <Input
-              type="number"
+            <NumericInput
+              id="cad-simulation-deformed-scale"
+              aria-label="Deformed scale"
+              step={0.01}
               value={study.deformedScale ?? 1}
-              onChange={(event) => update({ ...study, deformedScale: Number(event.target.value) })}
+              onChange={(deformedScale) => update({ ...study, deformedScale })}
             />
           </div>
           <div className="flex flex-wrap gap-1">

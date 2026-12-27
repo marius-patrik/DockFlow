@@ -2,6 +2,7 @@ import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput, OptionalNumericInput } from '@/components/NumericInput';
 import { HoverAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -153,16 +154,18 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
     label: string,
     value: number,
     onChange: (value: number) => void,
+    bounds: { min?: number; max?: number; step?: number } = {},
   ) => (
     <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <Input
+      <NumericInput
         id={id}
-        type="number"
-        step="any"
+        min={bounds.min}
+        max={bounds.max}
+        step={bounds.step ?? 0.01}
         className="h-7 w-16 text-xs"
         value={value}
-        onChange={(event) => onChange(Number(event.target.value) || 0)}
+        onChange={onChange}
       />
     </label>
   );
@@ -175,16 +178,13 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
   ) => (
     <label htmlFor={id} className="flex items-center gap-1 text-xs text-muted-foreground">
       {label}
-      <Input
+      <OptionalNumericInput
         id={id}
-        type="number"
-        step="any"
+        step={0.01}
         className="h-7 w-16 text-xs"
-        value={value ?? ''}
+        value={value}
         placeholder={t('document.chartAuto', 'Auto')}
-        onChange={(event) =>
-          onChange(event.target.value === '' ? null : Number(event.target.value))
-        }
+        onChange={onChange}
       />
     </label>
   );
@@ -328,6 +328,7 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
               t('document.chartErrorBars', 'Error bars %'),
               chart.errorBarsPercent,
               (value) => patch({ errorBarsPercent: value }),
+              { min: 0, max: 100, step: 1 },
             )}
           </div>
 
@@ -376,24 +377,28 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
               t('document.chartGapWidth', 'Gap width %'),
               chart.gapWidthPercent,
               (value) => patch({ gapWidthPercent: value }),
+              { min: 0, max: 500, step: 1 },
             )}
             {numberField(
               'document-chart-overlap',
               t('document.chartOverlap', 'Overlap %'),
               chart.overlapPercent,
               (value) => patch({ overlapPercent: value }),
+              { min: -100, max: 100, step: 1 },
             )}
             {numberField(
               'document-chart-width',
               t('document.pictureWidth', 'Width (cm)'),
               chart.widthCm,
               (value) => patch({ widthCm: value }),
+              { min: 4, max: 40, step: 0.1 },
             )}
             {numberField(
               'document-chart-height',
               t('document.pictureHeight', 'Height (cm)'),
               chart.heightCm,
               (value) => patch({ heightCm: value }),
+              { min: 3, max: 30, step: 0.1 },
             )}
             <Input
               aria-label={t('document.pictureAltText', 'Alt text')}
@@ -481,21 +486,14 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
                     </td>
                     {chart.series.map((series, seriesIndex) => (
                       <td key={series.id} className="p-0.5">
-                        <Input
+                        <NumericInput
+                          id={`document-chart-cell-${seriesIndex}-${categoryIndex}`}
                           aria-label={`${series.name} ${categoryName}`}
-                          type="number"
-                          step="any"
+                          step={0.01}
                           className="h-7 w-20 text-xs"
                           value={series.values[categoryIndex] ?? 0}
-                          onChange={(event) =>
-                            replace(
-                              setChartCell(
-                                chart,
-                                seriesIndex,
-                                categoryIndex,
-                                Number(event.target.value) || 0,
-                              ),
-                            )
+                          onChange={(value) =>
+                            replace(setChartCell(chart, seriesIndex, categoryIndex, value))
                           }
                         />
                       </td>
@@ -565,6 +563,7 @@ export function DocumentChartBar({ editor, onClose }: { editor: Editor; onClose:
                   t('document.chartExplosion', 'Explosion %'),
                   series.explosion,
                   (value) => patchSeries(seriesIndex, { explosion: value }),
+                  { min: 0, max: 100, step: 1 },
                 )}
                 <select
                   aria-label={`${series.name} ${t('document.chartSeriesColour', 'fill colour')}`}

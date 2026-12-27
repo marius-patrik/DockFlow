@@ -926,5 +926,55 @@ check(
   ),
 );
 
+check(
+  'slice 31 i18n security surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/security.tsx',
+      '../src/components/github/security-sections.tsx',
+      '../src/components/github/security-dependencies.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([security, sections, dependencies, en, cs, sk]) =>
+      security.includes('repository.security.dismissAlert') &&
+      security.includes('securityStateLabel') &&
+      sections.includes('repository.security.privateReporting') &&
+      sections.includes('repository.security.newDraftAdvisory') &&
+      dependencies.includes('repository.security.dependencyGraph') &&
+      dependencies.includes('repository.security.approveBypass') &&
+      en.includes('security: {') &&
+      cs.includes('security: {') &&
+      sk.includes('security: {'),
+  ),
+);
+
+check(
+  'slice 32 i18n insights/packages/releases surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/insights.tsx',
+      '../src/components/github/packages.tsx',
+      '../src/components/github/releases.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([insights, packages, releases, en, cs, sk]) =>
+      insights.includes('repository.insights.commitActivitySummary') &&
+      insights.includes('repository.insights.daySunday') &&
+      packages.includes('repository.packages.deleteConfirm') &&
+      packages.includes('repository.packages.noPackagesRepo') &&
+      releases.includes('repository.releases.compareSummary') &&
+      releases.includes('repository.releases.generateNotes') &&
+      en.includes('insights: {') &&
+      cs.includes('packages: {') &&
+      sk.includes('releases: {'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

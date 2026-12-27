@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { and, eq } from 'drizzle-orm';
 import { cadDesigns } from '../db/schema';
 import { evaluateAssembly } from '../lib/cad/assembly';
+import { cadVersionRowName, normalizeCadVersioning } from '../lib/cad/versioning';
 import type { CadDesign } from '../lib/cad-types';
 import { requireDb } from './procedure';
 
@@ -25,15 +26,34 @@ export async function assemblyRequest(
   for (const definition of definitions.values()) {
     if (definition.externalDesignId !== undefined) {
       const db = requireDb();
-      const [row] = await db
-        .select()
-        .from(cadDesigns)
-        .where(and(eq(cadDesigns.id, definition.externalDesignId), eq(cadDesigns.userId, userId)))
-        .limit(1);
+      // A pinned reference (parity §1) resolves from its version
+      // snapshot; unpinned references follow the live design.
+      const pin = normalizeCadVersioning(prepared.versioning).referencePins[definition.id];
+      const [row] =
+        pin && pin.designId === definition.externalDesignId
+          ? await db
+              .select()
+              .from(cadDesigns)
+              .where(
+                and(
+                  eq(cadDesigns.name, cadVersionRowName(pin.designId, pin.version)),
+                  eq(cadDesigns.userId, userId),
+                ),
+              )
+              .limit(1)
+          : await db
+              .select()
+              .from(cadDesigns)
+              .where(
+                and(eq(cadDesigns.id, definition.externalDesignId), eq(cadDesigns.userId, userId)),
+              )
+              .limit(1);
       if (!row)
         throw new TRPCError({
           code: 'NOT_FOUND',
-          message: `External component design ${definition.externalDesignId} not found`,
+          message: pin
+            ? `Pinned version ${pin.version} of external component design ${definition.externalDesignId} not found`
+            : `External component design ${definition.externalDesignId} not found`,
         });
       const source = prepareDesign(row.document as CadDesign);
       resolvedFeatures.set(

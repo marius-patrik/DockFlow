@@ -449,3 +449,10 @@ Nothing installed by this plan; picks needed before slices 3/11.
   debug/extensions/telemetry/update/trust/remote/chat keys).
   Remaining slices: 3 (Codicon/Seti dependency pick), 10 remainder
   (debug/testing/extensions), 11.
+- 2026-12-27: slice 9 continued (terminal profiles + shell
+  integration, contract `docs/plans/vscode-terminal-profiles.md`) —
+  `terminal.profiles` text form with panel-menu launcher,
+  `terminal.defaultProfile` precedence over `terminal.shell`,
+  `terminal.shellIntegration` OSC 633 injection (bash/zsh/fish) +
+  cwd/exit readout; VS Code profile ships shell integration on.
+  Parity 155 -> 158 checked / 493 open.

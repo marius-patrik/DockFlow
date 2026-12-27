@@ -777,6 +777,30 @@
           "default": true
         },
         {
+          "key": "general.pinnedHoverPreview",
+          "label": "Pinned hover preview",
+          "description": "Hovering a pinned app on the dock, activity bar or sidebar list: plain title tooltip, a preview card (icon, title, open/active state, badge), a jump list (Open/Focus, Close panel, Pin/Unpin), or both (Windows taskbar thumbnail + jump list).",
+          "type": "select",
+          "default": "off",
+          "options": [
+            { "label": "Off (title tooltip)", "value": "off" },
+            { "label": "Preview card", "value": "preview" },
+            { "label": "Jump list", "value": "jump-list" },
+            { "label": "Preview + jump list", "value": "both" }
+          ]
+        },
+        {
+          "key": "general.pinnedHoverDelay",
+          "label": "Pinned hover delay",
+          "description": "How long the pointer rests on a pinned app before its preview card opens, in milliseconds.",
+          "type": "number",
+          "unit": "ms",
+          "default": 600,
+          "min": 0,
+          "max": 3000,
+          "step": 50
+        },
+        {
           "key": "general.omnibarLocation",
           "label": "Omnibar location",
           "description": "Where the omnibar lives. Activity bar puts it in the pinned-apps surface (search field in a horizontal bar, search button in a vertical one, field above the sidebar pinned list). Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins.",
@@ -2638,6 +2662,29 @@
           "key": "terminal.copyOnSelection",
           "label": "Terminal copy on selection",
           "description": "Copy terminal text to the clipboard as soon as it is selected.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "terminal.profiles",
+          "label": "Terminal profiles",
+          "description": "Named shell profiles, semicolon-separated as name=path [args...], e.g. bash=/bin/bash; zsh login=/bin/zsh -l. Profiles appear in the Terminal panel menu and apply to local terminals.",
+          "type": "text",
+          "default": "",
+          "placeholder": "bash=/bin/bash; zsh=/bin/zsh -l"
+        },
+        {
+          "key": "terminal.defaultProfile",
+          "label": "Terminal default profile",
+          "description": "Name of the terminal profile new terminals start with. Empty or unknown names fall back to the Shell setting, then the server default shell.",
+          "type": "text",
+          "default": "",
+          "placeholder": "bash"
+        },
+        {
+          "key": "terminal.shellIntegration",
+          "label": "Terminal shell integration",
+          "description": "Inject prompt hooks into local bash, zsh and fish terminals so the panel can show the working directory and last command exit status (OSC 633). Changing it reconnects the terminal.",
           "type": "boolean",
           "default": false
         }

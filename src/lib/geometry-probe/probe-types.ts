@@ -30,13 +30,22 @@ export interface ProbeInput {
   pinned?: { kind: string; rect: ProbeRect; buttons: ProbeRect[] };
   /** `general.pinnedDockOffset` setting, for the floating dock. */
   dockOffset?: number;
+  /** Live `--min-target-size` in px; absent = target checks skipped. */
+  minTargetSize?: number;
 }
 
 export type ProbeStatus = 'pass' | 'info' | 'warn' | 'fail';
 
 export interface ProbeMeasurement {
   id: string;
-  kind: 'sibling-gap' | 'region-inset' | 'main-inset' | 'dock-offset' | 'rail-pitch' | 'fractional';
+  kind:
+    | 'sibling-gap'
+    | 'region-inset'
+    | 'main-inset'
+    | 'dock-offset'
+    | 'rail-pitch'
+    | 'fractional'
+    | 'target-size';
   label: string;
   /** Measured px (gap, inset, pitch, or fractional remainder). */
   value: number;

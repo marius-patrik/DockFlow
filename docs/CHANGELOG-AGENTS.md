@@ -3567,3 +3567,97 @@ Older entries: `docs/maintenance-log-archive.md`.
   IllustratorPanel add/delete/anchor-point tools, and 7 knip dead
   exports. Format, lint (error level), contrast, theme-drift and
   knip (60 baseline, 0 fresh) all pass on the combined tree.
+- 2026-12-27 styling §N hover preview: `general.pinnedHoverPreview`
+  off/preview/jump-list/both + `general.pinnedHoverDelay`
+  (theme-managed), shared pinned button PreviewCard (schematic
+  thumbnail, state, badge, jump actions), `--pinned-hover-*` vars,
+  Windows `both` / macOS `preview` as layout data; unit tests 10/10.
+- 2026-12-27: UX phase 38 numeric-input adoption wave 5 (CAD
+  sections, docs/plans/ux-phase38.md): every number-valued field in
+  the CAD sidebar (CAM/CAM-advanced helpers, customisation
+  preferences, electronics placement, materials/texture/decal,
+  generative, simulation, sheet-metal stock, drawing calibration,
+  history configuration parameters, documents autosave interval)
+  renders the shared NumericInput — draft-until-commit, Esc undo,
+  decimal comma, clamp/step-snap (mm step 0.01, scallop 0.001,
+  integer fields step 1), localised invalid message; optional/
+  string fields (power W, max-mass filter, face index, canvas
+  calibration) annotated as awaiting an optional-value variant.
+  Adoption pins extended; client-only.
+- 2026-12-27 code quality: `src/server/pdf.ts` (372 → 20) split one
+  function per file into `src/server/pdf/` (constants, magic check,
+  workspace read, remote fetch, input schemas, annotation serialiser
+  renamed `annotationToClient`, annotation + file procedures,
+  range response, streaming handler); migration barrel keeps the
+  public API and procedure names/order identical (6); unit tests 6/6.
+- 2026-12-27: Repository parity slice 31 — i18n Security surfaces
+  (`repository.security.*`, +185 keys, 715 total, parity-gated):
+  Security tab section switcher, Dependabot/code-scanning/
+  secret-scanning alerts with dismissal reasons, security policy +
+  private vulnerability reporting, advisories (draft/edit/publish/
+  CVE/close), dependency graph/review + Dependabot config, CodeQL
+  default setup and delegated bypass requests, incl. toasts,
+  placeholders, aria labels, empty states and interpolated counts;
+  GitHub state/severity values localise via
+  `securityStateLabel`/`securitySeverityLabel` with unknown values
+  passing through raw. Smoke slice-31 wiring check added (57/57);
+  unit github-i18n + i18n-parity 10/10. Remaining deep surfaces
+  annotated in parity; box stays open. Parity 170/176, 6 open.
+- 2026-12-27: VS Code slice 9 long tail 4 — terminal profiles +
+  shell integration (contract `docs/plans/vscode-terminal-profiles.md`):
+  general theme-managed `terminal.profiles` (text form
+  `name=path [args...]`, panel-menu launcher, validated argv spawn),
+  `terminal.defaultProfile` (precedence pick > default > shell >
+  server), `terminal.shellIntegration` (OSC 633 prompt-hook injection
+  for local bash/zsh/fish via generated init files, client OSC 633/7
+  cwd + last-exit readout; VS Code profile ships it on). EN/CS/SK
+  `terminalPanel.*`. Unit 9/9 + hooks verified against real bash/zsh.
+  Parity 155 -> 158 checked / 493 open.
+- 2026-12-27: styling min-target (§J, docs/plans/styling-min-target.md):
+  `--min-target-size` (Density group, stock 24px) replaces the four
+  hard-coded 24px floors (chrome element height, collapsed rail CSS +
+  registry default, global button minimum); geometry probe gains
+  `target-size` measurements (bar element heights + pinned button
+  smaller dimension, fail below token − 0.5px) wired from the live var
+  in the edit-mode overlay with readout in the probe section; VS Code
+  ships 22px in both modes as data. STYLING-ENGINE 185/51 on this
+  base; unit tests 5/5 new. Client-only.
+- 2026-12-27: CAD parity slice 20 §1 versioning & branching
+  (contract `docs/plans/cad-versioning.md`): hidden version snapshot
+  rows, every create/save a version (hash-deduped, author stamped),
+  preview/restore/annotate/milestone, feature+parameter compare with
+  highlight set, copy-on-write branch, feature-level three-way merge
+  with conflict report + ours/theirs resolutions, external-reference
+  version pinning honoured in assembly recompute, out-of-date
+  warning + update-all with diff summary, where-used; purge deletes
+  version rows; `cad.versioning.*` 13 procedures auto-MCP, Versions
+  sidebar section EN/CS/SK. Parity 370 → 381 checked / 338 open;
+  unit tests 9/9, cad-smoke all ok.
+- 2026-12-27: UX phase 39 numeric-input adoption wave 6 (optional
+  variant + Document bars, docs/plans/ux-phase39.md):
+  `OptionalNumericInput` joins `NumericInput` sharing one
+  implementation — empty commits `null`, placeholder shows while
+  unset, arrow-stepping from unset starts at min ?? 0. Document
+  Picture width/height (0.1–100 cm) and Chart axis min/max/major
+  unit render it; Chart error bars/gap/overlap/size/explosion and
+  data-sheet cells render `NumericInput` with normaliser-matching
+  bounds. Clearing a picture width/data cell no longer commits
+  mid-edit. Adoption pins extended (22/22 with engine suite);
+  client-only. Remaining: PCB/Image/Video/Music helpers, CAD
+  optional fields.
+- 2026-12-27: Repository parity slice 32 — i18n Insights/Packages/
+  Releases surfaces (`repository.insights/packages/releases.*`,
+  +125 keys, 840 total, parity-gated): Insights pulse/commit
+  activity/code frequency/contributors/participation/punch card
+  (day names localised, busiest-day name mapped back through
+  PUNCH_CARD_DAYS)/traffic/popular content/referrers/fork network;
+  Packages scope/type/search/summary/empty states, visibility
+  badges, version state, delete/restore package + version with
+  confirm; Releases list/detail badges, published/created, assets +
+  downloads, tag comparison, create/edit dialog, explicit
+  success/failure toast pairs replacing English-derived
+  `${title} failed`. Server unavailable notes, package types,
+  tags and user content stay untranslated. Smoke slice-32 wiring
+  check added (58/58); unit github-i18n + i18n-parity 11/11.
+  Remaining deep surfaces annotated in parity; box stays open.
+  Parity 170/176, 6 open.

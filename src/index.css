@@ -595,11 +595,19 @@ svg.lucide.size-12,
      throughout also keeps the main area integer for Dockview (see
      --main-gap). Element sizing rules: "Chrome bar element sizing"
      block after the density section. */
-  /* Floored at the 24px target minimum so bar buttons, rail buttons and
+  /* Target-size floor (§J): one token floors chrome elements, the
+     collapsed rail and every button; the geometry probe asserts it.
+     Stock 24px (WCAG 2.2 AA); profiles may pin another floor as data
+     (VS Code 22px, a touch profile 44px). */
+  --min-target-size: 24px;
+  /* Floored at the target minimum so bar buttons, rail buttons and
      tab pills are the SAME square in compact (density small-control is
      21px there; buttons rendered 24px and overflowed the element box,
      giving 2.5px margins that matched nothing). */
-  --chrome-element-height: max(24px, round(var(--density-control-height-sm, 1.75rem), 1px));
+  --chrome-element-height: max(
+    var(--min-target-size),
+    round(var(--density-control-height-sm, 1.75rem), 1px)
+  );
   --chrome-bar-height: calc(var(--chrome-element-height) + var(--shell-spacing));
   /* Per-bar overrides (theme vars): a profile can pin exact bar/element
      heights (e.g. VS Code titlebar 35px / status bar 22px) instead of
@@ -653,7 +661,7 @@ svg.lucide.size-12,
   --sidebar-min-width: 180px;
   --sidebar-max-width: 480px;
   --sidebar-footer-height: var(--chrome-element-height);
-  --collapsed-rail-button-size: max(var(--chrome-element-height), 24px);
+  --collapsed-rail-button-size: max(var(--chrome-element-height), var(--min-target-size));
   --sidebar-section-header-height: var(--density-row-height);
   --sidebar-section-header-font-size: var(--sidebar-header-font-size, 0.75rem);
   --sidebar-section-header-font-weight: var(--sidebar-header-font-weight, 500);
@@ -682,6 +690,13 @@ svg.lucide.size-12,
   --dock-indicator-background: var(--primary);
   --dock-indicator-size: 4px;
   --dock-separator: var(--border);
+  --pinned-hover-width: 224px;
+  --pinned-hover-radius: 0.75rem;
+  --pinned-hover-padding: 8px;
+  --pinned-hover-gap: 8px;
+  --pinned-hover-thumbnail-height: 96px;
+  --pinned-hover-thumbnail-background: var(--muted);
+  --pinned-hover-thumbnail-foreground: var(--muted-foreground);
   /* Window controls: ONE parameter set, macOS traffic lights and
      Windows caption buttons are presets (bundles below keyed off
      html[data-window-controls]; profiles pin the same vars as data).
@@ -1711,8 +1726,8 @@ html[data-density="spacious"] {
    first child (icon/avatar) centred — the old p-2! + overflow-clip model
    only centred a first child that was exactly 16px (or a 32px avatar in
    the lg p-0! variant) and let gap+label overflow invisibly. */
-/* Rail button size: the chrome element height, floored at the 24px
-   target-size minimum (compact chrome is 21px). Rail width, button
+/* Rail button size: the chrome element height, floored at the
+   --min-target-size minimum (compact chrome is 21px). Rail width, button
    squares and the avatar inset all derive from this one token. */
 [data-collapsible="icon"] {
   --rail-button-size: var(--collapsed-rail-button-size);
@@ -2487,10 +2502,11 @@ html {
     flex-shrink: 0;
   }
   /* Target size floor (UX P0 §8, WCAG 2.2 AA): every button is at
-     least 24x24px regardless of density/root font size. */
+     least --min-target-size square regardless of density/root font
+     size (stock 24px; the token is the profile's floor). */
   button:not([data-sidebar="rail"]):not(.dv-sash) {
-    min-height: 24px;
-    min-width: 24px;
+    min-height: var(--min-target-size);
+    min-width: var(--min-target-size);
   }
   /* Skip link: first focusable element, visible only on focus. */
   .skip-link {

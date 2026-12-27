@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Play, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -190,16 +191,14 @@ export function CustomisationSection({
         </label>
         <label htmlFor="cad-pref-precision" className="text-[11px] text-muted-foreground">
           Precision
-          <Input
-            type="number"
+          <NumericInput
             className="h-7 text-xs"
             id="cad-pref-precision"
+            aria-label="Precision"
+            step={1}
             value={prefs.precision}
-            onChange={(event) =>
-              update({
-                ...customisation,
-                preferences: { ...prefs, precision: Number(event.target.value) || 0 },
-              })
+            onChange={(precision) =>
+              update({ ...customisation, preferences: { ...prefs, precision } })
             }
           />
         </label>
@@ -227,16 +226,15 @@ export function CustomisationSection({
         </label>
         <label htmlFor="cad-pref-autosave" className="text-[11px] text-muted-foreground">
           Autosave (s)
-          <Input
-            type="number"
+          <NumericInput
             className="h-7 text-xs"
             id="cad-pref-autosave"
+            aria-label="Autosave (s)"
+            step={1}
+            unit="s"
             value={prefs.autosaveIntervalSec}
-            onChange={(event) =>
-              update({
-                ...customisation,
-                preferences: { ...prefs, autosaveIntervalSec: Number(event.target.value) || 0 },
-              })
+            onChange={(autosaveIntervalSec) =>
+              update({ ...customisation, preferences: { ...prefs, autosaveIntervalSec } })
             }
           />
         </label>
@@ -276,16 +274,14 @@ export function CustomisationSection({
         </label>
         <label htmlFor="cad-pref-snap" className="text-[11px] text-muted-foreground">
           Snap increment mm
-          <Input
-            type="number"
+          <NumericInput
             className="h-7 text-xs"
             id="cad-pref-snap"
+            aria-label="Snap increment mm"
+            step={0.01}
             value={prefs.snapIncrementMm}
-            onChange={(event) =>
-              update({
-                ...customisation,
-                preferences: { ...prefs, snapIncrementMm: Number(event.target.value) || 1 },
-              })
+            onChange={(snapIncrementMm) =>
+              update({ ...customisation, preferences: { ...prefs, snapIncrementMm } })
             }
           />
         </label>

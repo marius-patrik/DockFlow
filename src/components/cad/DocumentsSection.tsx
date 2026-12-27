@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FolderOpen, Pin, PinOff, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { CAD_TEMPLATES, normalizeCadDocumentMeta } from '@/lib/cad/documents';
@@ -412,21 +413,18 @@ export function DocumentsSection({
         </label>
         <div>
           {t('cadDocs.autosaveInterval')}
-          <Input
+          <NumericInput
+            id="cad-docs-autosave-interval"
+            aria-label={t('cadDocs.autosaveInterval')}
             className="h-7 text-xs"
-            inputMode="numeric"
-            value={String(meta.autosave.intervalMinutes)}
-            onChange={(event) => {
-              const value = Number(event.target.value);
-              if (Number.isFinite(value)) {
-                patchMeta({
-                  autosave: {
-                    ...meta.autosave,
-                    intervalMinutes: Math.min(120, Math.max(1, Math.round(value))),
-                  },
-                });
-              }
-            }}
+            min={1}
+            max={120}
+            step={1}
+            unit="min"
+            value={meta.autosave.intervalMinutes}
+            onChange={(intervalMinutes) =>
+              patchMeta({ autosave: { ...meta.autosave, intervalMinutes } })
+            }
           />
         </div>
         <div className="font-medium text-muted-foreground">{t('cadDocs.customProperties')}</div>

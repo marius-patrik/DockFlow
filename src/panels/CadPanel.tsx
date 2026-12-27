@@ -31,6 +31,7 @@ import { RenderSection } from '@/components/cad/RenderSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { SimulationSection } from '@/components/cad/SimulationSection';
 import { VerificationSection } from '@/components/cad/VerificationSection';
+import { VersionsSection } from '@/components/cad/VersionsSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -2164,6 +2165,18 @@ export function CadPanel() {
           design={design}
           designId={designId}
           onChange={applyDesign}
+          onNotice={setError}
+          onOpen={(row) => {
+            setDesignId(row.id);
+            setName(row.name);
+            setDesign(row.document);
+            baseUpdatedAt.current = row.updatedAt;
+            void runRecompute(row.document);
+            void list.refetch();
+          }}
+        />
+        <VersionsSection
+          designId={designId}
           onNotice={setError}
           onOpen={(row) => {
             setDesignId(row.id);

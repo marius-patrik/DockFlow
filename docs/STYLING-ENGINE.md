@@ -439,7 +439,12 @@ parameter values. Every row must be a Dockflow parameter:
   element heights, never spacing token
 - [x] Chrome element height with 24px target floor
 - [ ] Density per surface class (chrome, lists, forms, chat)
-- [ ] Minimum target size var enforced in verify geometry probe
+- [x] Minimum target size var enforced in geometry probe
+  (`--min-target-size` stock 24px floors chrome element height,
+  collapsed rail and the global button minimum; probe emits
+  `target-size` fail measurements for bar elements / pinned buttons
+  below the live token, overlay readout shows it; VS Code ships
+  22px as data for its status bar; `docs/plans/styling-min-target.md`)
 - [ ] Touch mode: larger targets + spacing multiplier
 
 ## K. Accessibility parameters
@@ -534,7 +539,14 @@ parameter values. Every row must be a Dockflow parameter:
   separator before-settings/before-recents/both/none; macOS ships
   recents on as layout data; `docs/plans/styling-dock-recents.md`)
 - [ ] Dock minimise-into-icon + open-app bounce (§H)
-- [ ] Taskbar thumbnail previews / jump lists on hover
+- [x] Taskbar thumbnail previews / jump lists on hover
+  (`general.pinnedHoverPreview` off/preview/jump-list/both +
+  `general.pinnedHoverDelay`, theme-managed; shared pinned button on
+  dock/activity bars/sidebar list shows a PreviewCard with schematic
+  thumbnail, open/active state, badge and Open/Focus, Close panel,
+  Pin/Unpin jump actions; `--pinned-hover-*` vars; Windows ships
+  `both`, macOS ships `preview` as layout data;
+  `docs/plans/styling-hover-preview.md`)
 - [x] Taskbar labels mode never/always/when-full
   (`general.activityBarLabels` select; legacy booleans resolve
   true->always/false->never; when-full hides labels once labelled

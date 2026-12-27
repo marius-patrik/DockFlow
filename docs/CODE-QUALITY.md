@@ -174,6 +174,16 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   procedure names/order identical (4). Behaviour identical
   (mechanical extraction; new helper unit tests 3/3).
 
+- [x] `src/server/pdf.ts` (372 → 20) split one function per file into
+  `src/server/pdf/` (constants, magic check, workspace read, remote
+  fetch, input schemas, annotation serialiser renamed
+  `annotationToClient`, annotation + file procedure groups composed
+  by `pdf-router.ts`, range response, streaming handler); original
+  path is a migration barrel re-exporting the same public API,
+  importers untouched, procedure names/order identical (6).
+  Behaviour identical (mechanical extraction; new helper unit
+  tests 6/6).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -206,7 +216,7 @@ consider raising to error.
    `keychain-otp/`, `keychain-passkey/` done; `document-pdf.ts` no longer exists) —
    mechanical, low risk.
 2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`,
-   `database.ts`, `tiptap-typst.ts`, `context-bus.ts` done; next
+   `database.ts`, `tiptap-typst.ts`, `context-bus.ts`, `pdf.ts` done; next
    `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
    branches, split once those land) — server-processing rule makes
    these grow.

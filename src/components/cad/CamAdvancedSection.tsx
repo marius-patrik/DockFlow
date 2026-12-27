@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { Download, Play } from 'lucide-react';
 import { useState } from 'react';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ADDITIVE_MACHINES, CUTTING_PROCESSES, type CuttingProcess } from '@/lib/cad/cam-additive';
 import type { CadCamSetup, CadDesign } from '@/lib/cad-types';
 import { useTRPC } from '@/lib/trpc';
@@ -68,16 +68,21 @@ export function CamAdvancedSection({
     null,
   );
 
-  const numberField = (label: string, value: number, onValue: (value: number) => void) => (
+  const numberField = (
+    label: string,
+    value: number,
+    onValue: (value: number) => void,
+    step = 0.01,
+  ) => (
     <label className="block text-xs text-muted-foreground" htmlFor={`cam-adv-${label}`}>
       {label}
-      <Input
+      <NumericInput
         id={`cam-adv-${label}`}
-        type="number"
-        step="any"
+        aria-label={label}
+        step={step}
         className="h-7 text-xs"
         value={value}
-        onChange={(event) => onValue(Number(event.target.value))}
+        onChange={onValue}
       />
     </label>
   );
@@ -206,7 +211,7 @@ export function CamAdvancedSection({
         {numberField('Thickness (mm)', thickness, setThickness)}
         {numberField('Profile width (mm)', profileWidth, setProfileWidth)}
         {numberField('Profile height (mm)', profileHeight, setProfileHeight)}
-        {numberField('Nest quantity', nestQuantity, setNestQuantity)}
+        {numberField('Nest quantity', nestQuantity, setNestQuantity, 1)}
       </div>
       <div className="flex flex-wrap gap-1">
         <Button

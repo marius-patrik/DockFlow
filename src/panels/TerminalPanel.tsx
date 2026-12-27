@@ -3,7 +3,7 @@ import { FitAddon } from '@xterm/addon-fit';
 import { WebglAddon } from '@xterm/addon-webgl';
 import { Terminal } from '@xterm/xterm';
 import { Eraser } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
@@ -13,6 +13,14 @@ import { readClipboardText, registerClipboardProvider, writeClipboardText } from
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { useSetting } from '@/lib/settings';
+import { parseTerminalProfiles } from '@/lib/terminal-profiles/parse-terminal-profiles';
+import { resolveTerminalLaunch } from '@/lib/terminal-profiles/resolve-terminal-profile';
+import {
+  applyOsc7Cwd,
+  applyShellIntegrationOsc,
+  EMPTY_SHELL_INTEGRATION_STATE,
+  type ShellIntegrationState,
+} from '@/lib/terminal-profiles/shell-integration-state';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
@@ -75,6 +83,25 @@ export function TerminalPanel() {
   const scrollback = useSetting<number>('terminal.scrollback');
   const renderer = useSetting<string>('terminal.renderer');
   const shell = useSetting<string>('terminal.shell');
+  const profilesSetting = useSetting<string>('terminal.profiles');
+  const defaultProfile = useSetting<string>('terminal.defaultProfile');
+  const shellIntegration = useSetting<boolean>('terminal.shellIntegration') === true;
+  const [pickedProfile, setPickedProfile] = useState<string | null>(null);
+  const [integrationState, setIntegrationState] = useState<ShellIntegrationState>(
+    EMPTY_SHELL_INTEGRATION_STATE,
+  );
+  const profiles = useMemo(() => parseTerminalProfiles(profilesSetting), [profilesSetting]);
+  const launch = useMemo(
+    () =>
+      resolveTerminalLaunch({
+        profiles,
+        pickedProfile,
+        defaultProfile,
+        shellSetting: shell,
+      }),
+    [profiles, pickedProfile, defaultProfile, shell],
+  );
+  const launchKey = JSON.stringify([launch.shell, launch.args, shellIntegration]);
   const fontFamilySetting = useSetting<string>('terminal.fontFamily');
   const copyOnSelection = useSetting<boolean>('terminal.copyOnSelection') === true;
   const copyOnSelectionRef = useRef(copyOnSelection);
@@ -130,8 +157,14 @@ export function TerminalPanel() {
     fitAddon.fit();
 
     const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const shellParam = shell ? `?shell=${encodeURIComponent(shell)}` : '';
-    const socket = new WebSocket(`${protocol}//${window.location.host}/api/terminal${shellParam}`);
+    const params = new URLSearchParams();
+    if (launch.shell) params.set('shell', launch.shell);
+    if (launch.args.length > 0) params.set('args', JSON.stringify(launch.args));
+    if (shellIntegration) params.set('shellIntegration', '1');
+    const query = params.toString();
+    const socket = new WebSocket(
+      `${protocol}//${window.location.host}/api/terminal${query ? `?${query}` : ''}`,
+    );
     socket.binaryType = 'arraybuffer';
     socketRef.current = socket;
 
@@ -162,6 +195,21 @@ export function TerminalPanel() {
       terminal.writeln('\r\n[terminal disconnected]');
     };
     socket.onerror = () => setConnection('disconnected');
+
+    // Shell integration (OSC 633 + OSC 7): cwd / last exit readout.
+    setIntegrationState(EMPTY_SHELL_INTEGRATION_STATE);
+    const oscDisposables = shellIntegration
+      ? [
+          terminal.parser.registerOscHandler(633, (payload) => {
+            setIntegrationState((state) => applyShellIntegrationOsc(state, payload));
+            return true;
+          }),
+          terminal.parser.registerOscHandler(7, (payload) => {
+            setIntegrationState((state) => applyOsc7Cwd(state, payload));
+            return true;
+          }),
+        ]
+      : [];
 
     const encoder = new TextEncoder();
     const selectionDisposable = terminal.onSelectionChange(() => {
@@ -224,6 +272,7 @@ export function TerminalPanel() {
       if (fitFrame) cancelAnimationFrame(fitFrame);
       observer.disconnect();
       dataDisposable.dispose();
+      for (const disposable of oscDisposables) disposable.dispose();
       selectionDisposable.dispose();
       resizeDisposable.dispose();
       socket.onclose = null;
@@ -236,8 +285,8 @@ export function TerminalPanel() {
       terminalRef.current = null;
     };
     // Settings are read at (re)connect; live option updates happen below,
-    // changing shell reconnects the session.
-  }, [userId, shell, reconnectNonce]);
+    // changing the resolved launch (shell/profile/integration) reconnects.
+  }, [userId, launchKey, reconnectNonce]);
 
   // Renderer setting applies live without reconnecting the PTY.
   // biome-ignore lint/correctness/useExhaustiveDependencies: only re-apply when the setting changes, not on context-loss fallback
@@ -315,39 +364,52 @@ export function TerminalPanel() {
     },
   });
 
+  const clearAction = {
+    id: 'terminal.clear',
+    label: t('terminalPanel.clear'),
+    icon: Eraser,
+    disabled: !session,
+    onSelect: () => terminalRef.current?.clear(),
+  };
+  // One launcher per defined profile (terminal.profiles); picking one
+  // reconnects with it, Default clears the pick.
+  const profileActions =
+    profiles.length === 0
+      ? []
+      : [
+          {
+            id: 'terminal.profile.default',
+            label: t('terminalPanel.newDefault'),
+            icon: TerminalAnimated,
+            disabled: !session,
+            checked: pickedProfile === null,
+            separatorBefore: true,
+            onSelect: () => {
+              setPickedProfile(null);
+              setReconnectNonce((n) => n + 1);
+            },
+          },
+          ...profiles.map((profile) => ({
+            id: `terminal.profile.${profile.name}`,
+            label: t('terminalPanel.newWithProfile', { name: profile.name }),
+            icon: TerminalAnimated,
+            disabled: !session,
+            checked: launch.profileName === profile.name,
+            onSelect: () => {
+              setPickedProfile(profile.name);
+              setReconnectNonce((n) => n + 1);
+            },
+          })),
+        ];
   useToolbarContributions('terminal', {
     menus: {
       panel: {
         label: 'Terminal',
-        items: [
-          {
-            id: 'terminal.clear',
-            label: 'Clear terminal',
-            icon: Eraser,
-            disabled: !session,
-            onSelect: () => terminalRef.current?.clear(),
-          },
-        ],
+        items: [clearAction, ...profileActions],
       },
     },
-    context: [
-      {
-        id: 'terminal.clear',
-        label: 'Clear terminal',
-        icon: Eraser,
-        disabled: !session,
-        onSelect: () => terminalRef.current?.clear(),
-      },
-    ],
-    actions: [
-      {
-        id: 'terminal.clear',
-        label: 'Clear terminal',
-        icon: Eraser,
-        disabled: !session,
-        onSelect: () => terminalRef.current?.clear(),
-      },
-    ],
+    context: [clearAction, ...profileActions],
+    actions: [clearAction],
   });
 
   if (isPending) return <PanelLoading label="Loading terminal…" />;
@@ -369,6 +431,25 @@ export function TerminalPanel() {
         connection={connection}
         onReconnect={() => setReconnectNonce((n) => n + 1)}
       />
+      {shellIntegration && integrationState.cwd ? (
+        <div
+          role="status"
+          className="absolute bottom-3 left-3 flex max-w-[70%] items-center gap-2 rounded-md border bg-background/90 px-2.5 py-1.5 text-xs shadow-sm backdrop-blur"
+        >
+          <span className="truncate font-mono">{integrationState.cwd}</span>
+          {integrationState.lastExitCode !== null ? (
+            <span
+              className={
+                integrationState.lastExitCode === 0
+                  ? 'shrink-0 text-muted-foreground'
+                  : 'shrink-0 text-destructive'
+              }
+            >
+              {t('terminalPanel.exitCode', { code: integrationState.lastExitCode })}
+            </span>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

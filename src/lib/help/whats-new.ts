@@ -9,6 +9,48 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'The Insights, Packages and Releases tabs in Repository now follow the app language (English, Czech, Slovak), including traffic, package versions and the release editor',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Document picture and chart number fields behave like numeric settings: clear safely, Esc undoes, decimal commas parse, empty means natural size / Auto',
+    surface: 'Document → Picture / Chart',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Terminal profiles: define named shells in Settings, pick a default or launch one from the Terminal menu; shell integration shows the working directory and last exit code (on in the VS Code profile)',
+    surface: 'Terminal',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'The Security tab in Repository now follows the app language (English, Czech, Slovak), including alerts, advisories, dependency graph and bypass requests',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Minimum target size is now a theme variable (stock 24px) flooring chrome buttons and every button; the layout geometry probe flags anything smaller, and the VS Code profile ships its 22px floor',
+    surface: 'Theme / layout edit',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Hovering pinned apps can show a preview card and jump list (Open/Focus, Close, Pin/Unpin); Windows profile ships both, macOS ships the preview',
+    surface: 'Dock / taskbar',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD designs now keep a version history: every save is a version you can preview, compare, restore, branch and merge back, with referenced components pinnable to a version',
+    surface: 'CAD → Versions & branches',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'The Actions tab in Repository now follows the app language (English, Czech, Slovak), including workflow runs, logs, caches and billing minutes',
     surface: 'Repository',
   },
@@ -17,6 +59,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Camera Raw panels complete: point colour, AI subject/sky/people + depth masks, heal and red-eye spots, crop, lens profiles, guided upright, AI denoise — every panel verified on a reference photo',
     surface: 'Image → Camera Raw panels & verification',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD number fields behave like numeric settings: clear safely, Esc undoes, decimal commas parse, values clamp and format on blur',
+    surface: 'CAD',
   },
   {
     date: '2026-12-27',

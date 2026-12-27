@@ -83,6 +83,13 @@ import {
   verificationCatalogue,
 } from '../src/lib/cad/verification';
 import {
+  cadDesignContentHash,
+  cadReferenceStatus,
+  cadWhereUsed,
+  diffCadDesigns,
+  mergeCadDesigns,
+} from '../src/lib/cad/versioning';
+import {
   type CadDesign,
   type CadFeature,
   type CadMassProperties,
@@ -1811,6 +1818,34 @@ check(
   );
 }
 
+{
+  const base = cadDesignFromTemplate('parametric-metric');
+  const changed = structuredClone(base);
+  changed.parameters = [...(changed.parameters ?? []), { name: 'bore', value: 12 }];
+  const branch = structuredClone(base);
+  branch.features = [
+    ...branch.features,
+    { id: 'branch-box', kind: 'box', width: 5, depth: 5, height: 5 } as never,
+  ];
+  const merged = mergeCadDesigns(base, changed, branch);
+  const assembly = structuredClone(base);
+  assembly.componentDefinitions = [{ id: 'def1', name: 'Motor', externalDesignId: 9 }];
+  assembly.versioning = {
+    branchName: 'main',
+    referencePins: { def1: { designId: 9, version: 1 } },
+  };
+  check(
+    'versioning hash/diff/merge/reference/where-used',
+    cadDesignContentHash(base) !== cadDesignContentHash(changed) &&
+      diffCadDesigns(base, changed).parametersAdded[0]?.name === 'bore' &&
+      merged.conflicts.length === 0 &&
+      merged.design.features.some((feature) => feature.id === 'branch-box') &&
+      merged.design.parameters?.some((param) => param.name === 'bore') === true &&
+      cadReferenceStatus(assembly, new Map([[9, 3]]))[0].outOfDate &&
+      cadWhereUsed(9, [{ id: 10, name: 'Assembly', design: assembly }]).length === 1,
+  );
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -1918,6 +1953,19 @@ for (const name of [
   'dockflow_cad_documents_recoveryStatus',
   'dockflow_cad_documents_recoveryRestore',
   'dockflow_cad_documents_recoveryDiscard',
+  'dockflow_cad_versioning_list',
+  'dockflow_cad_versioning_snapshot',
+  'dockflow_cad_versioning_preview',
+  'dockflow_cad_versioning_restore',
+  'dockflow_cad_versioning_annotate',
+  'dockflow_cad_versioning_compare',
+  'dockflow_cad_versioning_branch',
+  'dockflow_cad_versioning_mergePreview',
+  'dockflow_cad_versioning_merge',
+  'dockflow_cad_versioning_references',
+  'dockflow_cad_versioning_pinReference',
+  'dockflow_cad_versioning_updateReferences',
+  'dockflow_cad_versioning_whereUsed',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

@@ -65,6 +65,7 @@
     "editor.minimapRenderCharacters": true,
     "editor.minimapMaxColumn": 120,
     "terminal.fontSize": 14,
+    "terminal.shellIntegration": true,
     "general.shellLayout": {
       "version": 8,
       "regions": {

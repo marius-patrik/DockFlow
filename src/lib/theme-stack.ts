@@ -337,6 +337,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.pinnedDockRecentsCount',
   'general.pinnedDockSeparator',
   'general.pinnedDockShowSettings',
+  'general.pinnedHoverPreview',
+  'general.pinnedHoverDelay',
   'general.activityBarLabels',
   'editor.fontSize',
   'editor.tabSize',
@@ -428,6 +430,9 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'git.confirmSync',
   'terminal.fontFamily',
   'terminal.copyOnSelection',
+  'terminal.profiles',
+  'terminal.defaultProfile',
+  'terminal.shellIntegration',
   'terminal.fontSize',
   // color
   'appearance.theme',
