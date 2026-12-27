@@ -1,0 +1,8 @@
+#!/bin/sh
+# Worktree-by-default (docs/plans/autonomy.md phase 2): direct commits
+# on main are blocked; implementation happens in agent slot worktrees
+# and integrates via scripts/merge-queue.ts (merge commits do not run
+# pre-commit). Integration/human escape is explicit:
+#   DOCKFLOW_ALLOW_MAIN_COMMIT=1 git commit ...
+# Install: bun scripts/install-hooks.ts
+exec bun scripts/worktree-guard.ts --hook

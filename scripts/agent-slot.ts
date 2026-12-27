@@ -5,8 +5,12 @@
  * (DOCKFLOW_SLOT_STATE overrides, for tests).
  *
  * Usage:
- *   bun scripts/agent-slot.ts claim <task-slug> [--worktree]
- *   bun scripts/agent-slot.ts release <slot>
+ *   bun scripts/agent-slot.ts claim <task-slug> [--no-worktree]
+ *     (worktree-by-default since autonomy phase 2: claim always
+ *     creates the slot worktree/branch; --no-worktree is the
+ *     explicit opt-out for read-only/docs slots only. Coordinators
+ *     should use scripts/dispatch.ts, which also writes .slot.env.)
+ *   bun scripts/agent-slot.ts release <slot> [--remove-worktree]
  *   bun scripts/agent-slot.ts list
  *   bun scripts/agent-slot.ts gc        # drop slots whose pid is dead
  */
@@ -15,7 +19,7 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dir, '..');
 const statePath = process.env.DOCKFLOW_SLOT_STATE ?? path.join(root, 'data', 'agent-slots.json');
-const MAX_SLOTS = Number(process.env.DOCKFLOW_MAX_SLOTS ?? 8);
+const MAX_SLOTS = Number(process.env.DOCKFLOW_MAX_SLOTS ?? 16);
 
 export interface Slot {
   slot: number;
@@ -87,7 +91,7 @@ export function slotFor(n: number, task: string): Slot {
 const [command, arg] = process.argv.slice(2);
 
 if (command === 'claim') {
-  if (!arg) throw new Error('usage: agent-slot claim <task-slug> [--worktree]');
+  if (!arg) throw new Error('usage: agent-slot claim <task-slug> [--no-worktree]');
   const slot = await withLock(() => {
     const slots = load();
     const taken = new Set(slots.map((s) => s.slot));
@@ -100,7 +104,7 @@ if (command === 'claim') {
     }
     throw new Error(`agent-slot: all ${MAX_SLOTS} slots taken — queue, do not share a checkout`);
   });
-  if (process.argv.includes('--worktree')) {
+  if (!process.argv.includes('--no-worktree')) {
     const proc = Bun.spawn(['git', 'worktree', 'add', slot.worktree, '-b', slot.branch], {
       cwd: root,
       stdout: 'inherit',
@@ -112,8 +116,20 @@ if (command === 'claim') {
   console.log(JSON.stringify(slot, null, 2));
 } else if (command === 'release') {
   const n = Number(arg);
+  const slot = load().find((s) => s.slot === n);
   await withLock(() => save(load().filter((s) => s.slot !== n)));
-  console.log(`released slot ${n} (remove its worktree with: git worktree remove <path>)`);
+  if (slot && process.argv.includes('--remove-worktree')) {
+    const proc = Bun.spawn(['git', 'worktree', 'remove', slot.worktree], {
+      cwd: root,
+      stdout: 'inherit',
+      stderr: 'inherit',
+    });
+    if ((await proc.exited) !== 0)
+      console.error(
+        `agent-slot: worktree remove failed (dirty?) — remove manually: git worktree remove ${slot.worktree}`,
+      );
+  }
+  console.log(`released slot ${n}`);
 } else if (command === 'gc') {
   const alive = (pid: number) => {
     try {
