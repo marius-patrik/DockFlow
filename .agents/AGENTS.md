@@ -823,3 +823,17 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   3D model / PCB), `image` already **Image** — generic names like CAD /
   Slide / Document. Internal ids, routers, tables and file names keep the
   parity-target names.
+- 2026-12-27 Image/Vector panel icons: Image uses custom animated
+  picture glyph (`src/components/ImagePanelIcon.tsx`, frame+sun+mountain,
+  sun rises on ancestor hover; lucide-animated has no Image), Vector uses
+  animated PenTool (bezier pen). Registered as `image`/`pen-tool` in
+  panel-icons (animated + static packs), so icon-theme mappings, pinned,
+  tabs and palette all resolve them. Static pack also gained missing
+  `presentation`.
+- 2026-12-27 CAD slice 1: `cad` panel, sketch+extrude feature program
+  (`src/lib/cad-types.ts`), OCCT kernel worker (`ops/cad/kernel.py`, OCP
+  in `~/workspace/tools/cad-venv`; install with TMPDIR/pip-cache under
+  `~/workspace/tools/` — `/tmp` is 512 MB), `cad.*` router + MCP tools,
+  STEP AP214 import/export, mass properties, three.js viewport.
+  `cad_designs` table (internal). Smoke `scripts/cad-smoke.ts`.
+  ADR-0029. API restart required to go live.

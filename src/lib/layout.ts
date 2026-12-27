@@ -84,6 +84,7 @@ export const PANEL_IDS = [
   'keychain',
   'document',
   'image',
+  'slide',
   'illustrator',
   'terminal',
   'blender',

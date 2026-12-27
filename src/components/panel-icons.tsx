@@ -9,13 +9,13 @@ import {
   GithubIcon,
   KeyIcon,
   MessageSquareIcon,
+  PenToolIcon,
   SettingsIcon,
   TerminalIcon,
   WorkflowIcon,
 } from 'lucide-animated';
 import {
   Box,
-  Brush,
   CircuitBoard,
   Compass,
   Database,
@@ -23,8 +23,10 @@ import {
   FileText,
   FolderTree,
   GitBranch,
+  Image,
   KeyRound,
   MessageSquare,
+  PenTool,
   Presentation,
   Settings,
   Terminal,
@@ -33,6 +35,7 @@ import {
 import type { ComponentType } from 'react';
 import { animatedIcon, type IconProps } from '@/components/AnimatedIcon';
 import { CustomSvgIcon } from '@/components/CustomSvgIcon';
+import { ImagePanelIcon } from '@/components/ImagePanelIcon';
 import { siGithub } from '@/lib/brand-icons';
 import { type IconTheme, uiIconColorStyle, useIconTheme } from '@/lib/icon-theme';
 import type { PanelId } from '@/lib/layout';
@@ -60,7 +63,8 @@ const ANIMATED: Record<string, AnimatedIcon> = {
   terminal: animatedIcon(TerminalIcon, 'Terminal'),
   workflow: animatedIcon(WorkflowIcon, 'Workflow'),
   presentation: animatedIcon(WorkflowIcon, 'Presentation'),
-  brush: animatedIcon(WorkflowIcon, 'Workflow'),
+  image: ImagePanelIcon,
+  'pen-tool': animatedIcon(PenToolIcon, 'PenTool'),
   'circuit-board': animatedIcon(WorkflowIcon, 'CircuitBoard'),
 };
 
@@ -90,7 +94,9 @@ const STATIC: Record<string, ComponentType<IconProps>> = {
   settings: Settings,
   terminal: Terminal,
   workflow: Workflow,
-  brush: Brush,
+  presentation: Presentation,
+  image: Image,
+  'pen-tool': PenTool,
   'circuit-board': CircuitBoard,
 };
 
@@ -107,9 +113,9 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   browser: 'compass',
   keychain: 'key',
   document: 'file-text',
-  illustrator: 'workflow',
+  illustrator: 'pen-tool',
   slide: 'presentation',
-  image: 'brush',
+  image: 'image',
   terminal: 'terminal',
   blender: 'box',
   kicad: 'circuit-board',
