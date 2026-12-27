@@ -130,6 +130,23 @@ describe('stack resolution', () => {
     expect(patch?.['appearance.sidebarPosition']).toBe('left');
   });
 
+  test('every built-in activation patch carries its resolved look (welcome picker)', () => {
+    // Regression: the welcome "Pick a look" cards activated without
+    // preloading lazy layers, so the patch resolved an empty stack
+    // and only flipped the active id; macOS additionally shipped a
+    // malformed color.json that made its layer load reject. With
+    // layers loaded (beforeAll), every card's patch must carry a
+    // non-empty resolved base plus theme vars.
+    for (const profile of BUILTIN_PROFILES) {
+      const patch = profileActivationPatch({}, EMPTY_PROFILE_STATE, profile.manifest.id);
+      expect(patch).not.toBeNull();
+      const state = parseProfileState(patch?.['appearance.profileState']);
+      expect(state.activeProfileId).toBe(profile.manifest.id);
+      expect(Object.keys(state.base).length).toBeGreaterThan(0);
+      expect(patch?.['appearance.themeVars']).toBeDefined();
+    }
+  });
+
   test('settings are per profile: tweak stays with its profile, restored on return', () => {
     const values: Record<string, unknown> = {};
     const vscodePatch = profileActivationPatch(values, EMPTY_PROFILE_STATE, 'vscode') ?? {};

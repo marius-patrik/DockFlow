@@ -5132,3 +5132,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   actual selection with preview, probes 12/12), 5 image.* auto-MCP
   (368 image tools), Selection & masking panel section; unit tests
   7/7 new. Compound boxes stay unchecked (0/652 by convention).
+- 2026-12-27: Welcome "Pick a look" fix: `OnboardingProfilePicker`
+  activated profiles without preloading lazy built-in layers, so the
+  patch resolved an empty stack (active id flipped, look unchanged);
+  now preloads the inheritance chain like Settings/palette/account
+  menu and re-reads live state after the await. `profiles/macos/
+  color.json` had two missing commas (dark+light) making its layer
+  load reject; `ensureBuiltinProfile` no longer caches a rejected
+  load forever. Regression test: every built-in activation patch
+  carries a non-empty resolved base + theme vars.
