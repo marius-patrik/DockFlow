@@ -98,6 +98,14 @@ import {
   sketchHealth,
 } from '../src/lib/cad/sketch-geometry';
 import {
+  explodeSketchText,
+  importCurvesIntoSketch,
+  intersectMeshWithSketch,
+  projectToSketch,
+  resolveSketchFrame,
+  setEntityRole,
+} from '../src/lib/cad/sketch-planes';
+import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
   compareFeatureMatrix,
@@ -2280,6 +2288,80 @@ check(
   );
 }
 
+// Slice 26 (§3 sketch planes/roles/text/projection): engine + kernel
+// recompute on an XZ-hosted sketch with a centreline entity that
+// must not break the profile, extruded along the XZ normal (+Y).
+{
+  const frame = resolveSketchFrame({ plane: 'XZ' });
+  check('sketch XZ frame normal', frame.normal[1] === 1);
+  const roled = setEntityRole(buildRectangle('corner', [0, 0], [10, 4]), 'construction');
+  check('sketch role profile empty', sketchHealth(roled).profiles.length === 0);
+  check(
+    'sketch text explode',
+    explodeSketchText({
+      id: 't',
+      text: 'A1',
+      x: 0,
+      y: 0,
+      height: 6,
+      font: 'stroke',
+      align: 'left',
+    }).length > 4,
+  );
+  check(
+    'sketch project reference',
+    projectToSketch(frame, [{ id: 'p', kind: 'point', points: [[1, 2, 3]] }]).points[0]?.x === 1,
+  );
+  check(
+    'sketch intersect section',
+    intersectMeshWithSketch(
+      resolveSketchFrame({ plane: 'XY', host: { kind: 'planar-face', face: 'top', offset: 5 } }),
+      [0, 0, 0, 10, 0, 0, 0, 10, 10],
+      [0, 1, 2],
+    ).length === 1,
+  );
+  check(
+    'sketch svg import curves',
+    importCurvesIntoSketch(
+      'svg',
+      '<svg viewBox="0 0 10 10"><rect x="1" y="1" width="4" height="4"/></svg>',
+    ).entities.length >= 4,
+  );
+  const xzDesign: CadDesign = {
+    version: 1,
+    units: 'mm',
+    features: [
+      {
+        id: 'xz-sketch',
+        kind: 'sketch',
+        name: 'SideSketch',
+        plane: 'XZ',
+        host: { kind: 'origin', plane: 'XZ' },
+        entities: [
+          ...buildRectangle('corner', [-10, 0], [10, 10]),
+          { type: 'line', x1: -15, y1: 5, x2: 15, y2: 5, role: 'centreline' },
+        ],
+        points: [{ id: 'pt-1', x: 0, y: 5, role: 'construction' }],
+      },
+      {
+        id: 'xz-extrude',
+        kind: 'extrude',
+        name: 'SideExtrude',
+        sketchId: 'xz-sketch',
+        depth: 6,
+        operation: 'new',
+      },
+    ],
+  };
+  const xz = await callCadKernel<CadRecomputeResult>({ op: 'recompute', design: xzDesign });
+  check('sketch XZ extrude volume', Math.abs(xz.mass.volume - 1200) < 1e-6, `(${xz.mass.volume})`);
+  check(
+    'sketch XZ extrude along +Y',
+    Math.abs(xz.mass.bbox.max[1] - 6) < 1e-6 && Math.abs(xz.mass.bbox.min[1]) < 1e-6,
+    `(${xz.mass.bbox.min}..${xz.mass.bbox.max})`,
+  );
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -2448,6 +2530,13 @@ for (const name of [
   'dockflow_cad_sketch_transform',
   'dockflow_cad_sketch_health',
   'dockflow_cad_sketch_snap',
+  'dockflow_cad_sketch_frame',
+  'dockflow_cad_sketch_lifecycle',
+  'dockflow_cad_sketch_roles',
+  'dockflow_cad_sketch_text',
+  'dockflow_cad_sketch_project',
+  'dockflow_cad_sketch_intersect',
+  'dockflow_cad_sketch_importCurves',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }
