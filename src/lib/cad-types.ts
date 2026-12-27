@@ -77,6 +77,8 @@ export interface CadSketchFeature {
   kind: 'sketch';
   name: string;
   plane: 'XY';
+  /** Construction-plane feature this sketch sits on (default: XY origin). */
+  planeId?: string;
   entities: CadSketchEntity[];
   constraints?: CadConstraint[];
 }
@@ -142,10 +144,18 @@ export interface CadExtrudeFeature extends CadSolidFeatureBase {
   kind: 'extrude';
   sketchId: string;
   depth: number;
-  /** distance (default) | symmetric about the sketch plane | two-sided. */
-  extent?: 'distance' | 'symmetric' | 'two-sided';
+  /**
+   * distance (default) | symmetric about the sketch plane | two-sided |
+   * through-all (spans the current body) | to-object (to `targetZ`).
+   */
+  extent?: 'distance' | 'symmetric' | 'two-sided' | 'through-all' | 'to-object';
   /** Second-side depth for two-sided extents. */
   depth2?: number;
+  /** Target plane height for to-object extents (world Z of the face). */
+  targetZ?: number;
+  /** Thin-wall extrude: wall thickness instead of a filled profile. */
+  thinWall?: number;
+  thinSide?: 'inside' | 'outside' | 'both';
   /** Draft angle (degrees) applied to the extrude walls. */
   taperAngle?: number;
   operation: CadBooleanOperation;
@@ -210,7 +220,7 @@ export interface CadHoleFeature extends CadSolidFeatureBase {
   diameter: number;
   depth: number;
   throughAll?: boolean;
-  holeType: 'simple' | 'counterbore' | 'countersink';
+  holeType: 'simple' | 'counterbore' | 'countersink' | 'spotface';
   counterboreDiameter?: number;
   counterboreDepth?: number;
   countersinkDiameter?: number;
@@ -306,6 +316,132 @@ export interface CadSplitFeature extends CadSolidFeatureBase {
   keep: 'both' | 'positive' | 'negative';
 }
 
+/**
+ * Construction (reference) geometry: timeline features that carry no
+ * solid. Planes host sketches (`planeId`); all three kinds are returned
+ * in the recompute result for display and agent inspection.
+ */
+export interface CadConstructionPlaneFeature extends CadSolidFeatureBase {
+  kind: 'constructionPlane';
+  mode: 'offset' | 'angle' | 'three-points' | 'midplane';
+  basePlane: 'XY' | 'XZ' | 'YZ';
+  /** Offset along the base-plane normal (midplane: first face offset). */
+  offset: number;
+  /** Midplane: second face offset; the plane sits halfway between. */
+  offset2?: number;
+  /** Angle mode: degrees about `rotationAxis` through the offset origin. */
+  angle?: number;
+  rotationAxis?: CadAxis;
+  /** Three-points mode: origin, X-direction point, in-plane point. */
+  points?: [[number, number, number], [number, number, number], [number, number, number]];
+  visible?: boolean;
+}
+
+export interface CadConstructionAxisFeature extends CadSolidFeatureBase {
+  kind: 'constructionAxis';
+  mode: 'two-points' | 'origin' | 'direction';
+  origin: [number, number, number];
+  /** Two-points mode: second point. Direction mode: direction vector. */
+  end?: [number, number, number];
+  /** Origin mode: which origin axis. */
+  axis?: CadAxis;
+  visible?: boolean;
+}
+
+export interface CadConstructionPointFeature extends CadSolidFeatureBase {
+  kind: 'constructionPoint';
+  position: [number, number, number];
+  visible?: boolean;
+}
+
+/** Surface (sheet) features: zero-thickness bodies until thickened. */
+export interface CadSurfaceExtrudeFeature extends CadSolidFeatureBase {
+  kind: 'surfaceExtrude';
+  sketchId: string;
+  depth: number;
+  operation: CadBooleanOperation;
+}
+
+export interface CadSurfaceRevolveFeature extends CadSolidFeatureBase {
+  kind: 'surfaceRevolve';
+  sketchId: string;
+  axis: 'x' | 'y';
+  angle: number;
+  operation: CadBooleanOperation;
+}
+
+export interface CadSurfaceLoftFeature extends CadSolidFeatureBase {
+  kind: 'surfaceLoft';
+  sections: Array<{ sketchId: string; z: number; scale?: number }>;
+  ruled?: boolean;
+  operation: CadBooleanOperation;
+}
+
+/** Patch: planar face filling a closed sketch profile at height `z`. */
+export interface CadPatchFeature extends CadSolidFeatureBase {
+  kind: 'patch';
+  sketchId: string;
+  z: number;
+  operation: CadBooleanOperation;
+}
+
+export interface CadOffsetSurfaceFeature extends CadSolidFeatureBase {
+  kind: 'offsetSurface';
+  distance: number;
+  flip?: boolean;
+}
+
+export interface CadReverseNormalFeature extends CadSolidFeatureBase {
+  kind: 'reverseNormal';
+}
+
+export interface CadStitchFeature extends CadSolidFeatureBase {
+  kind: 'stitch';
+  tolerance: number;
+}
+
+export interface CadUnstitchFeature extends CadSolidFeatureBase {
+  kind: 'unstitch';
+}
+
+/** Thicken the current sheet body into a solid. */
+export interface CadThickenFeature extends CadSolidFeatureBase {
+  kind: 'thicken';
+  thickness: number;
+  side?: 'inside' | 'outside' | 'both';
+}
+
+/** Rib/web: sketch profile(s) given wall thickness, extruded `depth`. */
+export interface CadRibFeature extends CadSolidFeatureBase {
+  kind: 'rib';
+  sketchId: string;
+  ribType?: 'rib' | 'web';
+  thickness: number;
+  depth: number;
+  operation: CadBooleanOperation;
+}
+
+/** Offset (press-pull) a planar top/bottom face along its normal. */
+export interface CadOffsetFaceFeature extends CadSolidFeatureBase {
+  kind: 'offsetFace';
+  face: 'top' | 'bottom';
+  distance: number;
+}
+
+/** Replace a planar top/bottom face with the plane at `targetZ`. */
+export interface CadReplaceFaceFeature extends CadSolidFeatureBase {
+  kind: 'replaceFace';
+  face: 'top' | 'bottom';
+  targetZ: number;
+}
+
+/** Split faces where an origin plane crosses the body (volume kept). */
+export interface CadSplitFaceFeature extends CadSolidFeatureBase {
+  kind: 'splitFace';
+  plane: 'XY' | 'XZ' | 'YZ';
+  offset: number;
+}
+
 export type CadSolidFeature =
   | CadExtrudeFeature
   | CadRevolveFeature
@@ -323,7 +459,36 @@ export type CadSolidFeature =
   | CadLoftFeature
   | CadCoilFeature
   | CadPipeFeature
-  | CadSplitFeature;
+  | CadSplitFeature
+  | CadConstructionPlaneFeature
+  | CadConstructionAxisFeature
+  | CadConstructionPointFeature
+  | CadSurfaceExtrudeFeature
+  | CadSurfaceRevolveFeature
+  | CadSurfaceLoftFeature
+  | CadPatchFeature
+  | CadOffsetSurfaceFeature
+  | CadReverseNormalFeature
+  | CadStitchFeature
+  | CadUnstitchFeature
+  | CadThickenFeature
+  | CadRibFeature
+  | CadOffsetFaceFeature
+  | CadReplaceFaceFeature
+  | CadSplitFaceFeature;
+
+/** Resolved reference geometry returned by every recompute. */
+export interface CadReferenceGeometry {
+  id: string;
+  kind: 'constructionPlane' | 'constructionAxis' | 'constructionPoint';
+  name: string;
+  origin: [number, number, number];
+  normal?: [number, number, number];
+  xAxis?: [number, number, number];
+  yAxis?: [number, number, number];
+  direction?: [number, number, number];
+  visible: boolean;
+}
 
 export type CadFeature = CadSketchFeature | CadSolidFeature;
 
@@ -355,6 +520,7 @@ export interface CadRecomputeResult {
   mesh: { positions: number[]; indices: number[] };
   mass: CadMassProperties;
   featureStates: Array<{ featureId: string; status: string; message?: string }>;
+  referenceGeometry: CadReferenceGeometry[];
 }
 
 export function defaultCadDesign(): CadDesign {
