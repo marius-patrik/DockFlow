@@ -78,13 +78,51 @@ export interface Via {
   layers: [string, string];
   netId: number;
 }
+export type ZonePadConnection = 'thermal' | 'solid' | 'none' | 'thru-hole-thermal';
+export type ZoneFillMode = 'solid' | 'hatched';
+export type ZoneIslandRemoval = 'always' | 'never' | 'below-area';
+export interface ZoneKeepout {
+  tracks: boolean;
+  vias: boolean;
+  pads: boolean;
+  copperPour: boolean;
+  footprints: boolean;
+}
 export interface Zone {
   uuid: string;
   netId: number;
+  /** Primary layer (first of `layers`); kept for single-layer consumers. */
   layer: string;
   priority: number;
   clearance: number;
   polygon: Array<[number, number]>;
+  name?: string;
+  /** All copper layers the zone spans; defaults to `[layer]`. */
+  layers?: string[];
+  /** Outline hatch display style (`(hatch …)`). */
+  hatch?: 'none' | 'edge' | 'full';
+  hatchPitch?: number;
+  padConnection?: ZonePadConnection;
+  minThickness?: number;
+  filledAreasThickness?: boolean;
+  fillEnabled?: boolean;
+  fillMode?: ZoneFillMode;
+  hatchThickness?: number;
+  hatchGap?: number;
+  hatchOrientation?: number;
+  thermalGap?: number;
+  thermalBridgeWidth?: number;
+  /** Thermal spoke count/angle used by the fill engine (KiCad renders 4). */
+  thermalSpokes?: number;
+  thermalSpokeAngle?: number;
+  smoothing?: 'none' | 'chamfer' | 'fillet';
+  smoothingRadius?: number;
+  islandRemoval?: ZoneIslandRemoval;
+  islandAreaMin?: number;
+  /** Rule-area restrictions; a true flag means "not allowed" in the zone. */
+  keepout?: ZoneKeepout;
+  /** Computed fill per layer, from the last refill. */
+  filledPolygons?: Array<{ layer: string; polygon: Array<[number, number]> }>;
 }
 export interface BoardGraphic {
   uuid: string;
@@ -688,18 +726,7 @@ export function parseBoard(text: string): Board {
         netId: num(childList(node, 'net'), 1),
       });
     } else if (head === 'zone') {
-      const polygon = childList(node, 'polygon');
-      const pts = polygon ? childList(polygon, 'pts') : undefined;
-      board.zones.push({
-        uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
-        netId: num(childList(node, 'net'), 1),
-        layer: scalarAt(childList(node, 'layer') ?? node, 1) ?? 'F.Cu',
-        priority: num(childList(node, 'priority'), 1),
-        clearance: num(childList(childList(node, 'connect_pads') ?? node, 'clearance'), 1) || 0.5,
-        polygon: (pts ? childLists(pts, 'xy') : []).map(
-          (xy) => [num(xy, 1), num(xy, 2)] as [number, number],
-        ),
-      });
+      board.zones.push(parseZone(node));
     } else if (head.startsWith('gr_')) {
       const start = childList(node, 'start') ?? childList(node, 'center') ?? childList(node, 'at');
       const end = childList(node, 'end');
@@ -777,6 +804,97 @@ function parseFootprint(node: SList): FootprintInstance {
     courtyardWidth: template?.courtyard[0] ?? 4,
     courtyardHeight: template?.courtyard[1] ?? 4,
     ...(Object.keys(propertyUuids).length ? { propertyUuids } : {}),
+  };
+}
+
+function parseZone(node: SList): Zone {
+  const ptsOf = (parent: SList | undefined) => {
+    const pts = parent ? childList(parent, 'pts') : undefined;
+    return (pts ? childLists(pts, 'xy') : []).map(
+      (xy) => [num(xy, 1), num(xy, 2)] as [number, number],
+    );
+  };
+  const layersNode = childList(node, 'layers');
+  const layers = layersNode
+    ? layersNode.items
+        .slice(1)
+        .map((n) => (n.kind === 'list' ? '' : n.value))
+        .filter(Boolean)
+    : [scalarAt(childList(node, 'layer') ?? node, 1) ?? 'F.Cu'];
+  const connect = childList(node, 'connect_pads');
+  const connectKind = connect ? scalarAt(connect, 1) : null;
+  const fill = childList(node, 'fill');
+  const keepout = childList(node, 'keepout');
+  const notAllowed = (key: string) =>
+    keepout ? scalarAt(childList(keepout, key) ?? keepout, 1) === 'not_allowed' : false;
+  const islandMode = num(childList(fill ?? node, 'island_removal_mode'), 1);
+  const smoothing = fill ? scalarAt(childList(fill, 'smoothing') ?? fill, 1) : null;
+  const hatch = childList(node, 'hatch');
+  const name = scalarAt(childList(node, 'name') ?? node, 1);
+  return {
+    uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
+    netId: num(childList(node, 'net'), 1),
+    layer: layers[0] ?? 'F.Cu',
+    layers,
+    ...(name ? { name } : {}),
+    priority: num(childList(node, 'priority'), 1),
+    clearance: num(childList(connect ?? node, 'clearance'), 1) || 0.5,
+    padConnection:
+      connectKind === 'yes'
+        ? 'solid'
+        : connectKind === 'no'
+          ? 'none'
+          : connectKind === 'thru_hole_only'
+            ? 'thru-hole-thermal'
+            : 'thermal',
+    ...(hatch
+      ? {
+          hatch: (['none', 'edge', 'full'].includes(scalarAt(hatch, 1) ?? '')
+            ? scalarAt(hatch, 1)
+            : 'edge') as Zone['hatch'],
+          hatchPitch: num(hatch, 2) || 0.5,
+        }
+      : {}),
+    minThickness: num(childList(node, 'min_thickness'), 1) || 0.25,
+    filledAreasThickness: scalarAt(childList(node, 'filled_areas_thickness') ?? node, 1) === 'yes',
+    fillEnabled: fill ? scalarAt(fill, 1) !== 'no' : true,
+    fillMode:
+      fill && scalarAt(childList(fill, 'mode') ?? fill, 1) === 'hatch' ? 'hatched' : 'solid',
+    thermalGap: num(childList(fill ?? node, 'thermal_gap'), 1) || 0.5,
+    thermalBridgeWidth: num(childList(fill ?? node, 'thermal_bridge_width'), 1) || 0.5,
+    ...(childList(fill ?? node, 'hatch_thickness')
+      ? { hatchThickness: num(childList(fill ?? node, 'hatch_thickness'), 1) }
+      : {}),
+    ...(childList(fill ?? node, 'hatch_gap')
+      ? { hatchGap: num(childList(fill ?? node, 'hatch_gap'), 1) }
+      : {}),
+    ...(childList(fill ?? node, 'hatch_orientation')
+      ? { hatchOrientation: num(childList(fill ?? node, 'hatch_orientation'), 1) }
+      : {}),
+    smoothing: smoothing === 'chamfer' || smoothing === 'fillet' ? smoothing : 'none',
+    smoothingRadius: num(childList(fill ?? node, 'radius'), 1),
+    islandRemoval: islandMode === 1 ? 'never' : islandMode === 2 ? 'below-area' : 'always',
+    islandAreaMin: num(childList(fill ?? node, 'island_area_min'), 1),
+    ...(keepout
+      ? {
+          keepout: {
+            tracks: notAllowed('tracks'),
+            vias: notAllowed('vias'),
+            pads: notAllowed('pads'),
+            copperPour: notAllowed('copperpour'),
+            footprints: notAllowed('footprints'),
+          },
+        }
+      : {}),
+    polygon: ptsOf(childList(node, 'polygon')),
+    ...(childLists(node, 'filled_polygon').length
+      ? {
+          filledPolygons: childLists(node, 'filled_polygon').map((filled) => ({
+            layer: scalarAt(childList(filled, 'layer') ?? filled, 1) ?? layers[0] ?? 'F.Cu',
+            polygon: ptsOf(filled),
+          })),
+        }
+      : {}),
   };
 }
 
@@ -879,32 +997,79 @@ export function serializeBoard(board: Board): string {
         list(atom('uuid'), str(via.uuid)),
       ),
     ),
-    ...board.zones.map((zone) =>
-      list(
+    ...board.zones.map((zone) => {
+      const zoneLayers = zone.layers?.length ? zone.layers : [zone.layer];
+      const pts = (polygon: Array<[number, number]>) =>
+        list(atom('pts'), ...polygon.map(([x, y]) => list(atom('xy'), atom(f(x)), atom(f(y)))));
+      const connectKind =
+        zone.padConnection === 'solid'
+          ? 'yes'
+          : zone.padConnection === 'none'
+            ? 'no'
+            : zone.padConnection === 'thru-hole-thermal'
+              ? 'thru_hole_only'
+              : null;
+      return list(
         atom('zone'),
         list(atom('net'), atom(zone.netId)),
         list(atom('net_name'), str(netName(board, zone.netId))),
-        list(atom('layer'), str(zone.layer)),
+        ...(zoneLayers.length > 1
+          ? [list(atom('layers'), ...zoneLayers.map((layer) => str(layer)))]
+          : [list(atom('layer'), str(zoneLayers[0] ?? zone.layer))]),
         list(atom('uuid'), str(zone.uuid)),
+        ...(zone.name ? [list(atom('name'), str(zone.name))] : []),
+        list(atom('hatch'), atom(zone.hatch ?? 'edge'), atom(f(zone.hatchPitch ?? 0.5))),
         list(atom('priority'), atom(zone.priority)),
-        list(atom('connect_pads'), list(atom('clearance'), atom(f(zone.clearance)))),
-        list(atom('min_thickness'), atom('0.25')),
-        list(atom('filled_areas_thickness'), atom('no')),
+        list(
+          atom('connect_pads'),
+          ...(connectKind ? [atom(connectKind)] : []),
+          list(atom('clearance'), atom(f(zone.clearance))),
+        ),
+        list(atom('min_thickness'), atom(f(zone.minThickness ?? 0.25))),
+        list(atom('filled_areas_thickness'), atom(zone.filledAreasThickness ? 'yes' : 'no')),
+        ...(zone.keepout
+          ? [
+              list(
+                atom('keepout'),
+                list(atom('tracks'), atom(zone.keepout.tracks ? 'not_allowed' : 'allowed')),
+                list(atom('vias'), atom(zone.keepout.vias ? 'not_allowed' : 'allowed')),
+                list(atom('pads'), atom(zone.keepout.pads ? 'not_allowed' : 'allowed')),
+                list(atom('copperpour'), atom(zone.keepout.copperPour ? 'not_allowed' : 'allowed')),
+                list(atom('footprints'), atom(zone.keepout.footprints ? 'not_allowed' : 'allowed')),
+              ),
+            ]
+          : []),
         list(
           atom('fill'),
-          atom('yes'),
-          list(atom('thermal_gap'), atom('0.5')),
-          list(atom('thermal_bridge_width'), atom('0.5')),
-        ),
-        list(
-          atom('polygon'),
+          atom(zone.fillEnabled === false ? 'no' : 'yes'),
+          ...(zone.fillMode === 'hatched' ? [list(atom('mode'), atom('hatch'))] : []),
+          list(atom('thermal_gap'), atom(f(zone.thermalGap ?? 0.5))),
+          list(atom('thermal_bridge_width'), atom(f(zone.thermalBridgeWidth ?? 0.5))),
+          ...(zone.smoothing && zone.smoothing !== 'none'
+            ? [
+                list(atom('smoothing'), atom(zone.smoothing)),
+                list(atom('radius'), atom(f(zone.smoothingRadius ?? 0))),
+              ]
+            : []),
           list(
-            atom('pts'),
-            ...zone.polygon.map(([x, y]) => list(atom('xy'), atom(f(x)), atom(f(y)))),
+            atom('island_removal_mode'),
+            atom(zone.islandRemoval === 'never' ? 1 : zone.islandRemoval === 'below-area' ? 2 : 0),
           ),
+          list(atom('island_area_min'), atom(f(zone.islandAreaMin ?? 0))),
+          ...(zone.fillMode === 'hatched'
+            ? [
+                list(atom('hatch_thickness'), atom(f(zone.hatchThickness ?? 0.5))),
+                list(atom('hatch_gap'), atom(f(zone.hatchGap ?? 0.5))),
+                list(atom('hatch_orientation'), atom(f(zone.hatchOrientation ?? 0))),
+              ]
+            : []),
         ),
-      ),
-    ),
+        list(atom('polygon'), pts(zone.polygon)),
+        ...(zone.filledPolygons ?? []).map((filled) =>
+          list(atom('filled_polygon'), list(atom('layer'), str(filled.layer)), pts(filled.polygon)),
+        ),
+      );
+    }),
     ...board.graphics.map((graphic) =>
       graphic.kind === 'text'
         ? list(

@@ -80,6 +80,44 @@ export const boardInput = z.object({
         priority: z.number(),
         clearance: z.number(),
         polygon: z.array(pointInput).max(10000),
+        name: z.string().max(200).optional(),
+        layers: z.array(z.string().max(20)).max(32).optional(),
+        hatch: z.enum(['none', 'edge', 'full']).optional(),
+        hatchPitch: z.number().optional(),
+        padConnection: z.enum(['thermal', 'solid', 'none', 'thru-hole-thermal']).optional(),
+        minThickness: z.number().optional(),
+        filledAreasThickness: z.boolean().optional(),
+        fillEnabled: z.boolean().optional(),
+        fillMode: z.enum(['solid', 'hatched']).optional(),
+        hatchThickness: z.number().optional(),
+        hatchGap: z.number().optional(),
+        hatchOrientation: z.number().optional(),
+        thermalGap: z.number().optional(),
+        thermalBridgeWidth: z.number().optional(),
+        thermalSpokes: z.number().optional(),
+        thermalSpokeAngle: z.number().optional(),
+        smoothing: z.enum(['none', 'chamfer', 'fillet']).optional(),
+        smoothingRadius: z.number().optional(),
+        islandRemoval: z.enum(['always', 'never', 'below-area']).optional(),
+        islandAreaMin: z.number().optional(),
+        keepout: z
+          .object({
+            tracks: z.boolean(),
+            vias: z.boolean(),
+            pads: z.boolean(),
+            copperPour: z.boolean(),
+            footprints: z.boolean(),
+          })
+          .optional(),
+        filledPolygons: z
+          .array(
+            z.object({
+              layer: z.string().max(20),
+              polygon: z.array(pointInput).max(100000),
+            }),
+          )
+          .max(10000)
+          .optional(),
       }),
     )
     .max(1000),
