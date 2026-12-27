@@ -46,13 +46,13 @@
 - [ ] Import from WebDAV share
 - [ ] Import from S3-compatible bucket
 - [ ] Import from SMB/NFS mounted path (server-side path)
-- [ ] Per-source storage quota and usage display
-- [ ] Missing-file detection with relink suggestions (moved/renamed)
-- [ ] Duplicate detection (same recording, multiple files) with keep-best flow
-- [ ] Corrupt/unreadable file quarantine list with reasons
+- [x] Per-source storage quota and usage display — Music → Library health usage bars per source/residency against a user-set server quota (slice 30)
+- [x] Missing-file detection with relink suggestions (moved/renamed) — server-object scan, orphan-object candidates ranked by filename/size/duration, one-click relink (slice 30)
+- [x] Duplicate detection (same recording, multiple files) with keep-best flow — ISRC + folded artist/title/duration groups, scored keep-best (residency/lossless/bitrate), resolve merges favourite/rating and rewrites playlists (slice 30)
+- [x] Corrupt/unreadable file quarantine list with reasons — zero-byte + deep ffprobe classification, quarantine list with remove (slice 30)
 - [x] Library statistics (tracks, albums, artists, hours, size, formats)
 - [x] Export library catalogue (CSV/JSON)
-- [ ] Backup/restore library database + playlists
+- [x] Backup/restore library database + playlists — versioned `dockflow-music-backup` JSON (paths stripped to object basenames), merge restore skips existing recordings, relinks surviving objects, remaps playlists (slice 30)
 - [ ] Multi-account libraries (per-account isolation, host-access gated roots)
 - [ ] Shared library (owner shares read/play access to another account)
 

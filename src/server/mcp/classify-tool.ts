@@ -21,6 +21,9 @@ const GATED_PATHS = new Set([
   'music.renameGenre',
   'music.undoMetadataEdit',
   'music.refreshTrackFileMetadata',
+  'music.resolveDuplicates',
+  'music.relinkTrack',
+  'music.restoreLibrary',
 ]);
 
 /**
