@@ -1638,3 +1638,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+- 2026-12-27: UX phase 15 progressive disclosure (§1 P1): shared
+  `SurfaceIntro` (purpose + safety note + Help tour link +
+  dismiss-forever per surface, localStorage) on shell-layout edit,
+  theme stack editor and context-menu editor; pure seen-state logic
+  in `src/lib/surface-intro/`, unit tests 5/5, EN/CS/SK copy,
+  what's-new entry, §1 box flipped. Headless screenshot pending.
