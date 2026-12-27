@@ -3760,3 +3760,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   the shared control (committed 0 depth still refused). No raw
   `type="number"` remains in CAD; sliders/selects unchanged.
   Client-only.
+- 2026-12-27: code-quality split `src/server/sheet-xlsx.ts`
+  (382 -> 8) one function per file into `src/server/sheet-xlsx/`
+  (range parse/ref, ARGB conversion, Excel cell style/conversion,
+  style application, both workbook converters; duplicated
+  merge-range parser deduplicated onto `parseCellRange`);
+  migration barrel keeps the public API, importers untouched.
+  New helper unit tests 4/4, sheet smoke all ok. Behaviour
+  identical.

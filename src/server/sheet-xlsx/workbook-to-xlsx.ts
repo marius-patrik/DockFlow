@@ -1,0 +1,122 @@
+import ExcelJS from 'exceljs';
+import { columnLetters, type SheetWorkbook } from '../../lib/sheet-model';
+import { withComputedValues } from '../sheet-calc';
+import { applySheetStyleToExcelCell } from './apply-sheet-style-to-excel-cell';
+import { cellRangeRef } from './cell-range-ref';
+
+export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
+  const computed = withComputedValues(workbook);
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'Dockflow';
+  wb.title = workbook.name;
+  for (const sheetId of computed.sheetOrder) {
+    const sheet = computed.sheets[sheetId];
+    if (!sheet) continue;
+    const ws = wb.addWorksheet(sheet.name.slice(0, 31) || 'Sheet');
+    if (sheet.hidden === 1) ws.state = 'hidden';
+    if (sheet.hidden === 2) ws.state = 'veryHidden';
+    for (const [colKey, col] of Object.entries(sheet.columnData)) {
+      const column = ws.getColumn(Number(colKey) + 1);
+      if (col.w) column.width = col.w / 7;
+      if (col.hd) column.hidden = true;
+    }
+    for (const [rowKey, row] of Object.entries(sheet.rowData)) {
+      const r = ws.getRow(Number(rowKey) + 1);
+      if (row.h) r.height = row.h / 1.333;
+      if (row.hd) r.hidden = true;
+    }
+    for (const [rowKey, cols] of Object.entries(sheet.cellData)) {
+      for (const [colKey, data] of Object.entries(cols)) {
+        const cell = ws.getCell(Number(rowKey) + 1, Number(colKey) + 1);
+        if (data.f) {
+          cell.value = {
+            formula: data.f.startsWith('=') ? data.f.slice(1) : data.f,
+            result:
+              typeof data.v === 'number' ||
+              typeof data.v === 'string' ||
+              typeof data.v === 'boolean'
+                ? data.v
+                : undefined,
+          };
+        } else if (data.v !== undefined && data.v !== null) {
+          cell.value = data.v;
+        }
+        const style =
+          typeof data.s === 'object'
+            ? data.s
+            : typeof data.s === 'string'
+              ? (computed.styles[data.s] as Record<string, unknown> | undefined)
+              : undefined;
+        if (style) applySheetStyleToExcelCell(cell, style);
+      }
+    }
+    for (const merge of sheet.mergeData) {
+      ws.mergeCells(
+        `${columnLetters(merge.startColumn)}${merge.startRow + 1}:${columnLetters(merge.endColumn)}${merge.endRow + 1}`,
+      );
+    }
+    for (const rule of sheet.conditionalFormats) {
+      if (rule.type === 'duplicate' || rule.type === 'unique') continue;
+      ws.addConditionalFormatting({
+        ref: cellRangeRef(rule.range),
+        rules: [
+          {
+            type: rule.type,
+            priority: rule.priority,
+            operator: rule.operator,
+            formulae: rule.formulae,
+            text: rule.text,
+            rank: rule.rank ?? 10,
+            percent: rule.percent ?? false,
+            bottom: rule.bottom ?? false,
+            aboveAverage: rule.aboveAverage ?? true,
+            style: {
+              fill: rule.style.bg
+                ? {
+                    type: 'pattern',
+                    pattern: 'solid',
+                    bgColor: { argb: `FF${rule.style.bg.replace('#', '')}` },
+                  }
+                : undefined,
+              font:
+                rule.style.color || rule.style.bold
+                  ? {
+                      color: rule.style.color
+                        ? { argb: `FF${rule.style.color.replace('#', '')}` }
+                        : undefined,
+                      bold: rule.style.bold,
+                    }
+                  : undefined,
+            },
+          } as never,
+        ],
+      });
+    }
+    for (const rule of sheet.dataValidations) {
+      if (rule.type === 'any') continue;
+      const validation = {
+        type: rule.type,
+        operator: rule.operator,
+        formulae: rule.formulae,
+        allowBlank: rule.allowBlank,
+        showDropDown: rule.showDropDown,
+        promptTitle: rule.promptTitle,
+        prompt: rule.prompt,
+        errorTitle: rule.errorTitle,
+        error: rule.error,
+        errorStyle: rule.errorStyle,
+      };
+      for (let r = rule.range.startRow; r <= rule.range.endRow; r++)
+        for (let c = rule.range.startColumn; c <= rule.range.endColumn; c++)
+          ws.getCell(r + 1, c + 1).dataValidation = validation as never;
+    }
+    if (sheet.freeze && (sheet.freeze.xSplit || sheet.freeze.ySplit)) {
+      ws.views = [{ state: 'frozen', xSplit: sheet.freeze.xSplit, ySplit: sheet.freeze.ySplit }];
+    }
+  }
+  for (const defined of computed.definedNames) {
+    if (!defined.scopeSheetId) wb.definedNames.add(defined.refersTo, defined.name);
+  }
+  const buffer = await wb.xlsx.writeBuffer();
+  return Buffer.from(buffer as ArrayBuffer);
+}
