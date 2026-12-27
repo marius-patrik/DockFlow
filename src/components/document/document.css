@@ -301,3 +301,11 @@
   outline-offset: 2px;
   border-radius: 2px;
 }
+
+/* Review (§9): comments + tracked revisions */
+.dockflow-comment { background: color-mix(in srgb, var(--primary) 18%, transparent); border-bottom: 2px solid var(--primary); }
+.dockflow-comment-resolved { background: transparent; border-bottom-style: dotted; opacity: 0.7; }
+.dockflow-revision-insert { color: var(--success, green); text-decoration: underline; }
+.dockflow-revision-delete { color: var(--destructive, red); text-decoration: line-through; }
+.dockflow-revision-format { border-bottom: 2px dotted var(--warning, orange); }
+.dockflow-revision-move { color: var(--primary); text-decoration: underline double; }
