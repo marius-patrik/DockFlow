@@ -1462,6 +1462,69 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicWiring_netAtPoint'),
 );
 
+// Slice 29: hierarchy sheets/pins, project nets, intersheet refs, MCP.
+const hierarchy29 = await import('../src/lib/kicad/schematic-hierarchy');
+const sub29 = emptySchematic();
+sub29.symbols = [
+  {
+    uuid: 'r2-29',
+    libId: 'Device:R',
+    reference: 'R2',
+    value: '10k',
+    footprint: '',
+    x: 50.8,
+    y: 50.8,
+    angle: 0,
+  },
+];
+sub29.labels = [
+  { uuid: 'hl-29', text: 'IN', x: 50.8, y: 46.99, kind: 'hierarchical_label', shape: 'input' },
+];
+let schematic29 = emptySchematic();
+schematic29.symbols = [
+  {
+    uuid: 'r1-29',
+    libId: 'Device:R',
+    reference: 'R1',
+    value: '10k',
+    footprint: '',
+    x: 25.4,
+    y: 50.8,
+    angle: 0,
+  },
+];
+schematic29.labels = [{ uuid: 'l-29', text: 'DRIVE', x: 25.4, y: 46.99, kind: 'label' }];
+schematic29 = hierarchy29.addSheet(schematic29, { name: 'Power', document: sub29 }).schematic;
+const pin29 = schematic29.sheets[0]?.pins[0];
+schematic29.labels.push({
+  uuid: 'l2-29',
+  text: 'DRIVE',
+  x: pin29?.x ?? 0,
+  y: pin29?.y ?? 0,
+  kind: 'label',
+});
+check(
+  'hierarchy sheet/pin sync + project nets (slice 29)',
+  pin29?.name === 'IN' &&
+    hierarchy29.sheetTree(schematic29).children[0]?.name === 'Power' &&
+    hierarchy29.compileProjectNets(schematic29).some(
+      (net) =>
+        net.pins
+          .map((pin) => pin.reference)
+          .sort()
+          .join(',') === 'R1,R2',
+    ) &&
+    hierarchy29.intersheetRefs(schematic29).some((ref) => ref.label === 'IN') &&
+    hierarchy29.hierarchyIssues(schematic29).length === 0,
+);
+check(
+  'MCP schematic hierarchy tools projected (slice 29)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicHierarchy_tree') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicHierarchy_addSheet') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicHierarchy_syncPins') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicHierarchy_projectNets'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

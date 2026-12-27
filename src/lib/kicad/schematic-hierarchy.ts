@@ -262,13 +262,19 @@ export function createSheetFromSelection(
   const placed = next.sheets.find((candidate) => candidate.uuid === sheet.uuid) as SheetInstance;
   crossing.forEach((net, index) => {
     const pinY = placed.y + 7.62 + index * 7.62;
-    placed.pins.push({
-      uuid: newUuid(),
-      name: net.name,
-      shape: 'bidirectional',
-      x: placed.x,
-      y: pinY,
-    });
+    const existingPin = placed.pins.find((pin) => pin.name === net.name);
+    if (existingPin) {
+      existingPin.x = placed.x;
+      existingPin.y = pinY;
+    } else {
+      placed.pins.push({
+        uuid: newUuid(),
+        name: net.name,
+        shape: 'bidirectional',
+        x: placed.x,
+        y: pinY,
+      });
+    }
     next.labels.push({
       uuid: newUuid(),
       text: net.name,
