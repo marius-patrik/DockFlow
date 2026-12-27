@@ -420,6 +420,7 @@ export default {
     moveMode: 'Presun okna',
     resizeMode: 'Zmena veľkosti okna',
     windowModeHint: 'šípky/hjkl · Shift hrubo · Tab prepnúť · Enter koniec',
+    stackingPosition: 'Poradie {{position}}/{{count}}',
     saveLayoutPreset: 'Uložiť aktuálne rozloženie',
     applyLayoutPreset: 'Použiť predvoľbu {{name}}',
     deleteLayoutPreset: 'Zmazať predvoľbu {{name}}',

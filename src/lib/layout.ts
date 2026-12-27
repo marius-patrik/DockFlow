@@ -81,6 +81,13 @@ import {
 } from '@/lib/window-manager/scratchpad';
 import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
 import {
+  applyStackingOp,
+  normalizeStackingOrder,
+  type StackingOp,
+  stackingPosition,
+  stackingZIndex,
+} from '@/lib/window-manager/stacking-order';
+import {
   interpretWindowModeKey,
   nextWindowModeState,
   type WindowModeKind,
@@ -1844,6 +1851,8 @@ export interface WindowInfo {
   alwaysOnTop: boolean;
   sticky: boolean;
   scratchpad: boolean;
+  /** Floating stacking position (1 = bottom); null when not floating. */
+  stacking: { position: number; count: number } | null;
 }
 
 function mainCardRect(): WindowRect {
@@ -1884,6 +1893,13 @@ export function listWindows(): WindowInfo[] {
       scratchpad: group.panels.some((panel) =>
         windowsMeta.scratchpad.some((entry) => entry.panelId === panel.id),
       ),
+      stacking:
+        groupMode(group) === 'floating'
+          ? stackingPosition(
+              normalizeStackingOrder(windowsMeta.stackingOrder, floatingWindowKeys()),
+              group.panels[0].id,
+            )
+          : null,
     }));
   for (const minimized of windowsMeta.minimized) {
     if (!windows.some((entry) => entry.panelIds.includes(minimized.panelId))) {
@@ -1896,6 +1912,7 @@ export function listWindows(): WindowInfo[] {
         alwaysOnTop: windowsMeta.alwaysOnTop.includes(minimized.panelId),
         sticky: windowsMeta.sticky.includes(minimized.panelId),
         scratchpad: windowsMeta.scratchpad.some((entry) => entry.panelId === minimized.panelId),
+        stacking: null,
       });
     }
   }
@@ -1910,6 +1927,7 @@ export function listWindows(): WindowInfo[] {
         alwaysOnTop: windowsMeta.alwaysOnTop.includes(entry.panelId),
         sticky: windowsMeta.sticky.includes(entry.panelId),
         scratchpad: true,
+        stacking: null,
       });
     }
   }
@@ -2167,7 +2185,7 @@ export function resizeActiveWindow(direction: Direction, step = 48): boolean {
       ...windowsMeta,
       floatGeometry: { ...windowsMeta.floatGeometry, [panel.id]: next },
     });
-    applyAlwaysOnTop();
+    applyStackingOrder();
   } else {
     const horizontal = direction === 'left' || direction === 'right';
     const sign = direction === 'right' || direction === 'down' ? 1 : -1;
@@ -2194,7 +2212,7 @@ export function moveActiveWindow(direction: Direction, step = 48): boolean {
     ...windowsMeta,
     floatGeometry: { ...windowsMeta.floatGeometry, [panel.id]: next },
   });
-  applyAlwaysOnTop();
+  applyStackingOrder();
   syncStore();
   schedulePersist();
   return true;
@@ -2341,7 +2359,7 @@ export function toggleFloatPanelById(id: string): boolean {
       });
     }
     panel.api.setActive();
-    applyAlwaysOnTop();
+    applyStackingOrder();
   }
   syncStore();
   saveLayout();
@@ -2365,7 +2383,7 @@ export function snapPanelById(id: string, zone: SnapZone): boolean {
     floatGeometry: { ...windowsMeta.floatGeometry, [id]: rect },
   });
   panel.api.setActive();
-  applyAlwaysOnTop();
+  applyStackingOrder();
   syncStore();
   saveLayout();
   return true;
@@ -2395,7 +2413,7 @@ export function pictureInPicturePanelById(id: string): boolean {
     setWindowsMeta({ ...windowsMeta, alwaysOnTop: [...windowsMeta.alwaysOnTop, id] });
   }
   panel.api.setActive();
-  applyAlwaysOnTop();
+  applyStackingOrder();
   syncStore();
   saveLayout();
   return true;
@@ -2407,33 +2425,85 @@ function floatingElements(): HTMLElement[] {
   ];
 }
 
-let floatingZCounter = 41;
-
-/** Raise a floating window above its floating peers. */
-export function raiseFloatingWindow(panelId: string) {
-  const panel = api?.getPanel(panelId);
-  if (!panel || panel.api.location.type !== 'floating') return;
-  const floating = (api?.groups ?? []).filter((group) => group.api.location.type === 'floating');
-  const index = floating.findIndex((group) => group.id === panel.group.id);
-  const element = floatingElements()[index];
-  if (element) element.style.zIndex = String(++floatingZCounter);
-  applyAlwaysOnTop();
+/** Stacking key for a floating window: its first panel id (stable across tab switches). */
+function floatingWindowKeys(): string[] {
+  return (api?.groups ?? [])
+    .filter((group) => group.api.location.type === 'floating' && group.panels.length > 0)
+    .map((group) => group.panels[0].id);
 }
 
-function applyAlwaysOnTop() {
+function stackingKeyForPanel(panelId: string): string | null {
+  const panel = api?.getPanel(panelId);
+  if (!panel || panel.api.location.type !== 'floating') return null;
+  return panel.group.panels[0]?.id ?? null;
+}
+
+/**
+ * Apply the persisted stacking order (slice 11) to floating window
+ * elements: normal windows bottom -> top, always-on-top band above.
+ * Reconciles stale/new keys into the meta without saving (the next
+ * layout save persists it).
+ */
+function applyStackingOrder() {
   if (!api) return;
-  const floating = api.groups.filter((group) => group.api.location.type === 'floating');
+  const floating = api.groups.filter(
+    (group) => group.api.location.type === 'floating' && group.panels.length > 0,
+  );
+  const order = normalizeStackingOrder(
+    windowsMeta.stackingOrder,
+    floating.map((group) => group.panels[0].id),
+  );
+  if (order.join('\n') !== windowsMeta.stackingOrder.join('\n')) {
+    setWindowsMeta({ ...windowsMeta, stackingOrder: order });
+  }
+  const onTopKeys = new Set(
+    floating
+      .filter((group) => group.panels.some((panel) => windowsMeta.alwaysOnTop.includes(panel.id)))
+      .map((group) => group.panels[0].id),
+  );
   const elements = floatingElements();
   floating.forEach((group, index) => {
     const element = elements[index];
     if (!element) return;
-    const onTop = group.panels.some((panel) => windowsMeta.alwaysOnTop.includes(panel.id));
-    element.dataset.alwaysOnTop = onTop ? 'true' : 'false';
-    if (onTop) element.style.zIndex = '49';
+    const key = group.panels[0].id;
+    element.dataset.alwaysOnTop = onTopKeys.has(key) ? 'true' : 'false';
+    element.style.zIndex = String(stackingZIndex(order, key, onTopKeys));
   });
 }
 
-export function toggleAlwaysOnTopById(id: string): boolean {
+/** Raise a floating window to the front of its band (activation). */
+export function raiseFloatingWindow(panelId: string) {
+  const key = stackingKeyForPanel(panelId);
+  if (!key) return;
+  const order = applyStackingOp(
+    normalizeStackingOrder(windowsMeta.stackingOrder, floatingWindowKeys()),
+    key,
+    'front',
+  );
+  setWindowsMeta({ ...windowsMeta, stackingOrder: order });
+  applyStackingOrder();
+}
+
+/**
+ * Explicit stacking operation on a floating window (slice 11):
+ * raise/lower swap with the neighbour, front/back move to the ends.
+ * Tiled/edge windows are peers in-flow and report false.
+ */
+export function stackWindowById(id: string, op: StackingOp): boolean {
+  const key = stackingKeyForPanel(id);
+  if (!key) return false;
+  const order = applyStackingOp(
+    normalizeStackingOrder(windowsMeta.stackingOrder, floatingWindowKeys()),
+    key,
+    op,
+  );
+  setWindowsMeta({ ...windowsMeta, stackingOrder: order });
+  applyStackingOrder();
+  saveLayout();
+  return true;
+}
+
+export function toggleAlwaysOnTopByIdexport function toggleAlwaysOnTopById(id: string): boolean {
   const onTop = windowsMeta.alwaysOnTop.includes(id);
   setWindowsMeta({
     ...windowsMeta,
@@ -2441,7 +2511,7 @@ export function toggleAlwaysOnTopById(id: string): boolean {
       ? windowsMeta.alwaysOnTop.filter((entry) => entry !== id)
       : [...windowsMeta.alwaysOnTop, id],
   });
-  applyAlwaysOnTop();
+  applyStackingOrder();
   saveLayout();
   return !onTop;
 }
@@ -2610,7 +2680,7 @@ export function switchWorkspace(id: string): boolean {
     preservingWindowsMeta = false;
   }
   for (const panelId of pending) openPanelByWindowId(panelId);
-  applyAlwaysOnTop();
+  applyStackingOrder();
   syncStore();
   saveLayout();
   return true;
@@ -2702,7 +2772,7 @@ export function cascadeFloatingWindows(): boolean {
   });
   const activeId = api?.activePanel?.id;
   if (activeId) raiseFloatingWindow(activeId);
-  applyAlwaysOnTop();
+  applyStackingOrder();
   syncStore();
   saveLayout();
   return true;
@@ -2717,7 +2787,7 @@ export function centreActiveFloatingWindow(): boolean {
   placeFloatingGroup(panel.group, centreRect(rect, viewportRect()));
   panel.api.setActive();
   raiseFloatingWindow(panel.id);
-  applyAlwaysOnTop();
+  applyStackingOrder();
   syncStore();
   saveLayout();
   return true;
@@ -2818,7 +2888,7 @@ export function arrangeFloatingGrid(): boolean {
   groups.forEach((group, index) => placeFloatingGroup(group, rects[index]));
   const activeId = api?.activePanel?.id;
   if (activeId) raiseFloatingWindow(activeId);
-  applyAlwaysOnTop();
+  applyStackingOrder();
   syncStore();
   saveLayout();
   return true;
@@ -2864,7 +2934,7 @@ export function showScratchpadPanel(id: string): boolean {
   });
   floated.api.setActive();
   raiseFloatingWindow(id);
-  applyAlwaysOnTop();
+  applyStackingOrder();
   syncStore();
   saveLayout();
   return true;
@@ -3002,7 +3072,7 @@ export function applyLayoutPreset(id: string): boolean {
   } finally {
     preservingWindowsMeta = false;
   }
-  applyAlwaysOnTop();
+  applyStackingOrder();
   syncStore();
   saveLayout();
   return true;
@@ -3061,7 +3131,7 @@ export function snapPanelToDisplayZone(id: string, index: number): boolean {
     floatGeometry: { ...windowsMeta.floatGeometry, [id]: rect },
   });
   panel.api.setActive();
-  applyAlwaysOnTop();
+  applyStackingOrder();
   syncStore();
   saveLayout();
   return true;
@@ -3093,7 +3163,7 @@ export function moveActivePanelToAdjacentDisplayZone(delta: -1 | 1): boolean {
   placeFloatingGroup(panel.group, next);
   panel.api.setActive();
   raiseFloatingWindow(panel.id);
-  applyAlwaysOnTop();
+  applyStackingOrder();
   syncStore();
   saveLayout();
   return true;

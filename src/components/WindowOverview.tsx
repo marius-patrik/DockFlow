@@ -600,6 +600,13 @@ export function WindowOverview() {
                       {entry.scratchpad
                         ? ` · ${t('windowManager.scratchpad', { defaultValue: 'Scratchpad' })}`
                         : ''}
+                      {entry.stacking && entry.stacking.count > 1
+                        ? ` · ${t('windowManager.stackingPosition', {
+                            defaultValue: 'Stack {{position}}/{{count}}',
+                            position: entry.stacking.position,
+                            count: entry.stacking.count,
+                          })}`
+                        : ''}
                       {entry.rect
                         ? ` · ${Math.round(entry.rect.width)}×${Math.round(entry.rect.height)}`
                         : ''}

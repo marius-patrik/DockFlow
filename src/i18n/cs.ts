@@ -419,6 +419,7 @@ export default {
     moveMode: 'Přesun okna',
     resizeMode: 'Změna velikosti okna',
     windowModeHint: 'šipky/hjkl · Shift hrubě · Tab přepnout · Enter konec',
+    stackingPosition: 'Pořadí {{position}}/{{count}}',
     saveLayoutPreset: 'Uložit aktuální rozložení',
     applyLayoutPreset: 'Použít předvolbu {{name}}',
     deleteLayoutPreset: 'Smazat předvolbu {{name}}',

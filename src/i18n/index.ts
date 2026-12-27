@@ -397,6 +397,7 @@ export const resources = {
         moveMode: 'Move window',
         resizeMode: 'Resize window',
         windowModeHint: 'arrows/hjkl · Shift coarse · Tab switch · Enter exit',
+        stackingPosition: 'Stack {{position}}/{{count}}',
         saveLayoutPreset: 'Save current layout',
         applyLayoutPreset: 'Apply layout preset {{name}}',
         deleteLayoutPreset: 'Delete layout preset {{name}}',

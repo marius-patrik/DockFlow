@@ -110,6 +110,7 @@ import {
   switchWorkspaceByIndex,
   swapWindowDirection,
   TILING_LAYOUTS,
+  stackWindowById,
   toggleAlwaysOnTopById,
   toggleFloatActivePanel,
   applySecondaryEnabledSettings,
@@ -824,6 +825,46 @@ function DockflowShell() {
         handler: () => {
           const id = useAppStore.getState().activePanelId;
           if (id) toggleAlwaysOnTopById(id);
+        },
+      }),
+      registerCommand({
+        id: 'window.raise',
+        label: 'Raise window',
+        category: 'Window',
+        defaultBinding: 'mod+alt+pageup',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) stackWindowById(id, 'raise');
+        },
+      }),
+      registerCommand({
+        id: 'window.lower',
+        label: 'Lower window',
+        category: 'Window',
+        defaultBinding: 'mod+alt+pagedown',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) stackWindowById(id, 'lower');
+        },
+      }),
+      registerCommand({
+        id: 'window.bring-to-front',
+        label: 'Bring window to front',
+        category: 'Window',
+        defaultBinding: 'mod+alt+shift+pageup',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) stackWindowById(id, 'front');
+        },
+      }),
+      registerCommand({
+        id: 'window.send-to-back',
+        label: 'Send window to back',
+        category: 'Window',
+        defaultBinding: 'mod+alt+shift+pagedown',
+        handler: () => {
+          const id = useAppStore.getState().activePanelId;
+          if (id) stackWindowById(id, 'back');
         },
       }),
       registerCommand({
