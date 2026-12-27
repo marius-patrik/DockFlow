@@ -223,25 +223,25 @@
 
 ## Now playing & player surfaces
 
-- [ ] Full now-playing view (artwork, title, artist, album)
+- [x] Full now-playing view (artwork, title, artist, album)
 - [ ] Mini player bar (shell-level, always available when playing)
 - [ ] Mini player window / picture-in-picture artwork player
 - [x] Lock-screen / OS media controls (Media Session API)
 - [x] Media keys (play/pause/next/prev/seek) global
 - [ ] Tray/menu-bar controls (Tauri)
-- [ ] Notification on track change (optional, artwork + actions)
+- [x] Notification on track change (optional, artwork + actions)
 - [ ] Animated artwork / canvas loops where provided
-- [ ] Artwork colour extraction driving now-playing theme
-- [ ] Blurred artwork backdrop
+- [x] Artwork colour extraction driving now-playing theme
+- [x] Blurred artwork backdrop
 - [ ] Credits view (performers, producers, writers from metadata)
 - [ ] About the song / artist story panel
-- [ ] Lyrics button, queue button, devices button, share button in player
-- [ ] Like/favourite button in player
-- [ ] Add to playlist from player
-- [ ] Go to artist/album from player
+- [ ] Lyrics button, queue button, devices button, share button in player (slice 10: lyrics + queue in Now Playing; devices/share pending)
+- [x] Like/favourite button in player
+- [x] Add to playlist from player
+- [x] Go to artist/album from player
 - [x] Sleep timer, speed, EQ shortcuts in player
-- [ ] Fullscreen now playing
-- [ ] Screensaver/kiosk mode (artwork + lyrics, idle)
+- [x] Fullscreen now playing
+- [ ] Screensaver/kiosk mode (artwork + lyrics, idle) (slice 10: fullscreen Now Playing + ambient mode; idle activation pending)
 
 ## Lyrics
 
@@ -251,7 +251,7 @@
 - [ ] Lyrics from embedded tags
 - [ ] Lyrics from sidecar .lrc files
 - [x] Lyrics fetch (LRCLIB) with manual search override
-- [ ] Lyrics offset adjustment (+/- ms, remembered per track)
+- [x] Lyrics offset adjustment (+/- ms, remembered per track)
 - [x] Click lyric line to seek
 - [ ] Lyrics translation display (side-by-side where available)
 - [ ] Romanisation/transliteration toggle
@@ -264,19 +264,19 @@
 
 ## Visualizers
 
-- [ ] Spectrum bars visualizer
-- [ ] Waveform visualizer (live + track overview waveform)
-- [ ] Oscilloscope visualizer
-- [ ] Particle/aurora WebGPU visualizer
+- [x] Spectrum bars visualizer
+- [x] Waveform visualizer (live + track overview waveform)
+- [x] Oscilloscope visualizer
+- [ ] Particle/aurora WebGPU visualizer (slice 10: canvas aurora mode with beat pulse; WebGPU particle engine pending)
 - [ ] MilkDrop-style preset visualizer (projectM-compatible presets)
-- [ ] Album-art reactive visualizer (colour/motion from artwork)
-- [ ] Beat-reactive lighting effects in now playing
-- [ ] Visualizer fullscreen with auto-hide controls
-- [ ] Visualizer presets gallery + custom preset import
-- [ ] Visualizer quality/perf settings (resolution, fps cap, reduced motion)
+- [x] Album-art reactive visualizer (colour/motion from artwork)
+- [x] Beat-reactive lighting effects in now playing
+- [ ] Visualizer fullscreen with auto-hide controls (slice 10: Now Playing fullscreen; auto-hide pending)
+- [ ] Visualizer presets gallery + custom preset import (slice 10: 5 built-in presets; custom import pending)
+- [x] Visualizer quality/perf settings (resolution, fps cap, reduced motion)
 - [ ] Visualizer in mini player thumbnail
 - [ ] Export visualizer clip (server render, shareable video)
-- [ ] Ambient mode (slow colour wash from artwork, low power)
+- [x] Ambient mode (slow colour wash from artwork, low power)
 
 ## Library browsing
 

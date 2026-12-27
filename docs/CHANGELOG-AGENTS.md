@@ -1080,3 +1080,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/lib/music-podcast.ts`, verified `scripts/music-podcast-smoke.ts`
   + live directory/feed checks. 5 parity boxes flipped
   (73 checked / 415 open).
+- 2026-12-27: Music slice 10 Now Playing + visualizers: full view
+  (artwork palette theme, blurred backdrop, transport/favourite/
+  playlist/artist/album/queue/fullscreen), AnalyserNode canvas
+  visualizers (spectrum/waveform/oscilloscope/aurora/ambient, beat
+  pulse, presets, fps cap, FFT size, reduced-motion), server
+  `music.waveform` ffmpeg peaks with click-to-seek strip, per-track
+  lyrics offset, optional hidden-tab track notifications; pure
+  `src/lib/music-visualizer.ts`, verified
+  `scripts/music-visualizer-smoke.ts`. 16 parity boxes flipped
+  (89 checked / 399 open).

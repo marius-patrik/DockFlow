@@ -1,6 +1,19 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 9 (podcasts) implemented 2026-12-27: subscribe by
+Status: slice 10 (Now Playing + visualizers) implemented 2026-12-27:
+full Now Playing view (large artwork, blurred backdrop, artwork-palette
+theme with accent fallback, transport/favourite/add-to-playlist/
+go-to-artist-album/queue/fullscreen), canvas visualizers fed by an
+AnalyserNode tap on the EQ graph (spectrum log-spaced bars, live
+waveform, oscilloscope, aurora, ambient colour wash; beat pulse from
+bass energy; 5 presets, fps cap, FFT size, reduced-motion caps),
+server waveform overview (`music.waveform`, ffmpeg mono-8kHz peaks,
+cached, owned server-resident tracks; click-to-seek peak strip),
+synced lyrics in Now Playing with per-track remembered offset
+(+/-250 ms steps), optional track-change notifications (hidden tab
+only, permission on enable). Pure logic `src/lib/music-visualizer.ts`,
+verified `scripts/music-visualizer-smoke.ts` + generated-tone ffmpeg
+peaks. 16 parity boxes flipped (89 checked / 399 open). Slice 9 (podcasts) implemented 2026-12-27: subscribe by
 RSS/Atom feed URL or Apple directory search, episode sync on refresh
 (guid dedupe), resume position + played/unplayed/in-progress state
 (progress saved throttled + on pause/end, private mode gates history),
