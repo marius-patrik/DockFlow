@@ -1,0 +1,270 @@
+import { z } from 'zod';
+import {
+  applyNamedViewOp,
+  applySelectionSetOp,
+  applyVisibilityOp,
+  CAD_DISPLAY_STYLES,
+  CAD_SELECTION_FILTERS,
+  CAD_STANDARD_VIEWS,
+  cycleColour,
+  fitPose,
+  focalToFov,
+  gridSpacingForDistance,
+  inspectMesh,
+  lookAtPose,
+  measureAngle,
+  measureDistance,
+  meshBounds,
+  minDistanceBetween,
+  normalizeCadViewport,
+  sectionAnalysis,
+  standardViewPose,
+  viewCubePose,
+} from '../lib/cad/viewport';
+import type { CadDesign } from '../lib/cad-types';
+import { designInput, num, viewportInput } from './cad-input';
+import { protectedProcedure, t } from './procedure';
+
+/**
+ * Viewport procedures (Fusion parity §2, slice 24; contract
+ * docs/plans/cad-viewport.md): catalogue, state resolution, named
+ * views, visibility, selection sets, measure/inspect and section
+ * analysis over the tessellated mesh. Auto-MCP
+ * (dockflow_cad_viewport_*). SpaceMouse/lasso/marking-menu are
+ * status-only in the catalogue, never faked.
+ */
+
+const vec3 = z.tuple([num, num, num]);
+const meshInput = z.object({
+  positions: z.array(num).max(300000),
+  indices: z.array(z.number().int().min(0).max(1000000)).max(300000),
+});
+
+export const cadViewportRouter = t.router({
+  catalogue: protectedProcedure.query(() => ({
+    standardViews: CAD_STANDARD_VIEWS,
+    displayStyles: CAD_DISPLAY_STYLES,
+    selectionFilters: CAD_SELECTION_FILTERS,
+    cycleColours: Array.from({ length: 10 }, (_, i) => cycleColour(i)),
+    status: [
+      {
+        feature: 'SpaceMouse (3Dconnexion)',
+        note: 'No WebHID 3Dconnexion driver in the stack; dependency decision for Patrik.',
+      },
+      {
+        feature: 'Lasso / paint selection',
+        note: 'Window + crossing box select today; lasso is a follow-up.',
+      },
+      {
+        feature: 'Marking menu',
+        note: 'Context-menu contributions + shortcut bar cover commands today.',
+      },
+    ],
+  })),
+
+  resolve: protectedProcedure
+    .input(
+      z.object({
+        viewport: viewportInput.optional(),
+        standardView: z
+          .enum(['front', 'back', 'left', 'right', 'top', 'bottom', 'isometric', 'home'])
+          .optional(),
+        viewCube: z.tuple([z.number().int().min(-1).max(1), z.number().int().min(-1).max(1), z.number().int().min(-1).max(1)]).optional(),
+        lookAtNormal: vec3.optional(),
+        fitBounds: z
+          .object({ min: vec3, max: vec3 })
+          .optional(),
+      }),
+    )
+    .query(({ input }) => {
+      const state = normalizeCadViewport(input.viewport);
+      let pose = state.pose;
+      if (input.standardView) pose = standardViewPose(input.standardView, pose, state.homePose);
+      if (input.viewCube) pose = viewCubePose(input.viewCube, pose);
+      if (input.lookAtNormal) pose = lookAtPose(input.lookAtNormal, pose);
+      if (input.fitBounds) {
+        const bounds = meshBounds([
+          ...input.fitBounds.min,
+          ...input.fitBounds.max,
+        ]);
+        if (bounds) pose = fitPose(bounds, pose, focalToFov(state.focalLength));
+      }
+      return {
+        state: { ...state, pose },
+        fovDegrees: focalToFov(state.focalLength),
+        gridSpacing: gridSpacingForDistance(pose.distance),
+      };
+    }),
+
+  namedView: protectedProcedure
+    .input(
+      z.object({
+        viewport: viewportInput.optional(),
+        op: z.discriminatedUnion('op', [
+          z.object({
+            op: z.literal('save'),
+            id: z.string().min(1).max(100),
+            name: z.string().max(120),
+            workspace: z.enum(['design', 'render', 'animation']).optional(),
+          }),
+          z.object({ op: z.literal('update'), id: z.string().min(1).max(100) }),
+          z.object({ op: z.literal('delete'), id: z.string().min(1).max(100) }),
+          z.object({ op: z.literal('recall'), id: z.string().min(1).max(100) }),
+          z.object({ op: z.literal('set-home') }),
+        ]),
+      }),
+    )
+    .mutation(({ input }) => {
+      const result = applyNamedViewOp(normalizeCadViewport(input.viewport), input.op);
+      return { state: result.state, recalled: result.recalled ?? null };
+    }),
+
+  visibility: protectedProcedure
+    .input(
+      z.object({
+        viewport: viewportInput.optional(),
+        op: z.discriminatedUnion('op', [
+          z.object({ op: z.literal('hide'), ids: z.array(z.string().max(200)).max(1000) }),
+          z.object({ op: z.literal('show'), ids: z.array(z.string().max(200)).max(1000) }),
+          z.object({
+            op: z.literal('isolate'),
+            ids: z.array(z.string().max(200)).max(1000),
+            allIds: z.array(z.string().max(200)).max(1000),
+          }),
+          z.object({ op: z.literal('show-all') }),
+          z.object({ op: z.literal('invert'), allIds: z.array(z.string().max(200)).max(1000) }),
+        ]),
+      }),
+    )
+    .mutation(({ input }) => ({
+      state: applyVisibilityOp(normalizeCadViewport(input.viewport), input.op),
+    })),
+
+  selectionSet: protectedProcedure
+    .input(
+      z.object({
+        viewport: viewportInput.optional(),
+        op: z.discriminatedUnion('op', [
+          z.object({
+            op: z.literal('save'),
+            id: z.string().min(1).max(100),
+            name: z.string().max(120),
+            memberIds: z.array(z.string().max(200)).max(1000),
+          }),
+          z.object({
+            op: z.literal('add'),
+            id: z.string().min(1).max(100),
+            memberIds: z.array(z.string().max(200)).max(1000),
+          }),
+          z.object({
+            op: z.literal('remove'),
+            id: z.string().min(1).max(100),
+            memberIds: z.array(z.string().max(200)).max(1000),
+          }),
+          z.object({ op: z.literal('delete'), id: z.string().min(1).max(100) }),
+        ]),
+      }),
+    )
+    .mutation(({ input }) => ({
+      state: applySelectionSetOp(normalizeCadViewport(input.viewport), input.op),
+    })),
+
+  measure: protectedProcedure
+    .input(
+      z.object({
+        mesh: meshInput.optional(),
+        pointA: vec3.optional(),
+        pointB: vec3.optional(),
+        angleVertex: vec3.optional(),
+        circleRadius: num.positive().optional(),
+        pointsA: z.array(vec3).max(2000).optional(),
+        pointsB: z.array(vec3).max(2000).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      distance:
+        input.pointA && input.pointB ? measureDistance(input.pointA, input.pointB) : null,
+      angle:
+        input.pointA && input.pointB && input.angleVertex
+          ? measureAngle(input.pointA, input.angleVertex, input.pointB)
+          : null,
+      circle: input.circleRadius
+        ? { radius: input.circleRadius, diameter: input.circleRadius * 2 }
+        : null,
+      minDistance:
+        input.pointsA && input.pointsB
+          ? minDistanceBetween(input.pointsA, input.pointsB)
+          : null,
+      inspect: input.mesh ? inspectMesh(input.mesh.positions, input.mesh.indices) : null,
+    })),
+
+  section: protectedProcedure
+    .input(
+      z.object({
+        mesh: meshInput,
+        axis: z.enum(['x', 'y', 'z']),
+        offset: num,
+      }),
+    )
+    .query(({ input }) =>
+      sectionAnalysis(input.mesh.positions, input.mesh.indices, input.axis, input.offset),
+    ),
+
+  /** Select-by predicates over design data (feature/material/colour). */
+  selectBy: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        predicate: z.discriminatedUnion('kind', [
+          z.object({ kind: z.literal('feature-kind'), featureKind: z.string().max(60) }),
+          z.object({ kind: z.literal('material'), materialId: z.string().max(100) }),
+          z.object({ kind: z.literal('appearance'), appearanceId: z.string().max(100) }),
+          z.object({ kind: z.literal('suppressed') }),
+          z.object({ kind: z.literal('sketches') }),
+          z.object({ kind: z.literal('components') }),
+          z.object({ kind: z.literal('joints') }),
+        ]),
+      }),
+    )
+    .query(({ input }) => {
+      const design = input.document as unknown as CadDesign;
+      const predicate = input.predicate;
+      let ids: string[] = [];
+      switch (predicate.kind) {
+        case 'feature-kind':
+          ids = design.features
+            .filter((feature) => feature.kind === predicate.featureKind)
+            .map((feature) => feature.id);
+          break;
+        case 'material':
+          ids = Object.entries(design.componentMaterialIds ?? {})
+            .filter(([, id]) => id === predicate.materialId)
+            .map(([instanceId]) => instanceId);
+          if (design.bodyMaterialId === predicate.materialId) ids.push('__root__');
+          break;
+        case 'appearance':
+          ids = Object.entries(design.faceAppearanceIds ?? {})
+            .filter(([, id]) => id === predicate.appearanceId)
+            .map(([face]) => `face:${face}`);
+          if (design.bodyAppearanceId === predicate.appearanceId) ids.push('__root__');
+          break;
+        case 'suppressed':
+          ids = design.features
+            .filter((feature) => 'suppressed' in feature && feature.suppressed)
+            .map((feature) => feature.id);
+          break;
+        case 'sketches':
+          ids = design.features
+            .filter((feature) => feature.kind === 'sketch')
+            .map((feature) => feature.id);
+          break;
+        case 'components':
+          ids = (design.components ?? []).map((component) => component.id);
+          break;
+        case 'joints':
+          ids = (design.joints ?? []).map((joint) => joint.id);
+          break;
+      }
+      return { ids };
+    }),
+});

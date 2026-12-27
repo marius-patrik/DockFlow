@@ -171,6 +171,7 @@ import {
 } from './cad-collaboration';
 import { cadDocumentsRouter } from './cad-documents';
 import { createCadExportRouter } from './cad-export';
+import { cadViewportRouter } from './cad-viewport';
 import { cadImportRouter } from './cad-import';
 import {
   accessibilityInput,
@@ -2548,6 +2549,9 @@ export const cadRouter = t.router({
   /** Collaboration (§1): shares, links, presence, comments, lock, offline sync. */
   collaboration: cadCollaborationRouter,
   import: cadImportRouter,
+  /** Viewport/navigation/selection (§2): views, display, section,
+   * visibility, selection sets, measure/inspect. */
+  viewport: cadViewportRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
    * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
   export: createCadExportRouter({
