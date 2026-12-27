@@ -3705,3 +3705,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   under load): server chunk 186 -> 0 diagnostics; baseline held
   at 347 pending a quiet-tree full measurement. Unit tests
   225/225 targeted.
+- 2026-12-27: strict-plus exactOptionalPropertyTypes slice 9
+  (stacked on slice 8): scripts chunk 12 -> 0 diagnostics measured
+  with single-threaded chunked tsc (full-tree/panels/tests chunks
+  OOM under parallel load); tests/acceptance chunk 0. Fixes: shell
+  layout v8 check, image scripting imports from owning module,
+  music fixture completion, webhook closure snapshot. Baseline held
+  at 347 pending a quiet-tree full measurement.
