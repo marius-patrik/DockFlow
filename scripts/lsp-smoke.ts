@@ -4,7 +4,7 @@
  * diagnostics (pull), hover, definition, references, symbols and
  * completion. Run: bun scripts/lsp-smoke.ts
  */
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { languageServerById } from '../src/server/lsp/registry';
@@ -95,6 +95,54 @@ try {
   );
   const completionItems = Array.isArray(completion) ? completion : (completion?.items ?? []);
   check('completion', completionItems.length > 0, `${completionItems.length} items`);
+
+  // Slice 2: rename across files through the applyEdit broker.
+  const renameEdit = await session.positionRequest<never>(
+    'textDocument/rename',
+    'src/greet.ts',
+    0,
+    17,
+    { newName: 'salute' },
+  );
+  const renameResult = await session.applyWorkspaceEdit({
+    edit: renameEdit as never,
+    label: 'Rename to salute',
+  });
+  const greetAfter = await readFile(path.join(root, 'src', 'greet.ts'), 'utf8');
+  const mainAfter = await readFile(path.join(root, 'src', 'main.ts'), 'utf8');
+  check(
+    'rename applies across files',
+    renameResult.applied && greetAfter.includes('function salute') && mainAfter.includes('salute('),
+    JSON.stringify(renameResult),
+  );
+
+  // Slice 2: formatting edits apply through the same broker.
+  await writeFile(path.join(root, 'src', 'messy.ts'), 'export const x={a:1,b:2};\n');
+  const messyDoc = await session.openDocumentFromDisk('src/messy.ts', 'agent');
+  const formatEdits = await session.request<unknown[]>('textDocument/formatting', {
+    textDocument: { uri: messyDoc.uri },
+    options: { tabSize: 2, insertSpaces: true },
+  });
+  const formatResult = await session.applyWorkspaceEdit({
+    edit: { changes: { [messyDoc.uri]: (formatEdits ?? []) as never[] } },
+    label: 'Format messy.ts',
+  });
+  const messyAfter = await readFile(path.join(root, 'src', 'messy.ts'), 'utf8');
+  check(
+    'formatting applies',
+    formatResult.applied && messyAfter.includes('{ a: 1, b: 2 }'),
+    messyAfter.trim(),
+  );
+
+  // Slice 2: code actions are offered for the type error.
+  const mainDoc = await session.openDocumentFromDisk('src/main.ts', 'agent');
+  await session.refreshDiagnostics(mainDoc);
+  const actions = await session.request<unknown[]>('textDocument/codeAction', {
+    textDocument: { uri: mainDoc.uri },
+    range: { start: { line: 1, character: 0 }, end: { line: 1, character: 40 } },
+    context: { diagnostics: session.cachedDiagnostics(mainDoc.uri), only: ['source.organizeImports', 'quickfix'] },
+  });
+  check('code actions offered', Array.isArray(actions) && actions.length > 0, `${actions?.length ?? 0} actions`);
 
   await session.stop();
   check('shutdown', session.state === 'stopped');
