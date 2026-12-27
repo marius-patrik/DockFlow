@@ -90,7 +90,7 @@ export interface CadSketchFeature {
   name: string;
   plane: 'XY';
   /** Construction-plane feature this sketch sits on (default: XY origin). */
-  planeId?: string;
+  planeId?: string | undefined;
   entities: CadSketchEntity[];
   constraints?: CadConstraint[];
 }
@@ -1038,7 +1038,7 @@ export interface CadSimulationLoad {
   /** Force N / moment N·mm / gravity m/s² vector. */
   vector?: [number, number, number];
   /** Pressure MPa / temperature °C / heat W. */
-  magnitude?: number;
+  magnitude?: number | undefined;
 }
 
 export interface CadSimulationConstraint {
@@ -1116,7 +1116,7 @@ export interface CadSimulationResult {
   heatFluxWPerMm2?: number;
   temperatureHistory?: Array<{ timeS: number; maxC: number; meanC: number }>;
   modalFrequenciesHz?: number[];
-  modeShape?: number[];
+  modeShape?: number[] | undefined;
   bucklingLoadFactor?: number | null;
   fatigue?: {
     stressAmplitudeMpa: number;
@@ -1405,7 +1405,7 @@ export type CadCamGeometry =
   | { kind: 'circle'; cx: number; cy: number; radius: number }
   | { kind: 'polygon'; points: Array<[number, number]> }
   | { kind: 'points'; points: Array<[number, number]> }
-  | { kind: 'polyline'; points: Array<[number, number]>; closed?: boolean };
+  | { kind: 'polyline'; points: Array<[number, number]>; closed?: boolean | undefined };
 
 export interface CadCamOperation {
   id: string;

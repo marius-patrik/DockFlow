@@ -327,8 +327,8 @@ export function serializeWorksheet(sheet: Worksheet): string {
             ? [
                 list(
                   atom('size'),
-                  atom(formatNumber(item.fontSize[0])),
-                  atom(formatNumber(item.fontSize[1])),
+                  atom(formatNumber(item.fontSize[0] ?? 0)),
+                  atom(formatNumber(item.fontSize[1] ?? 0)),
                 ),
               ]
             : []),

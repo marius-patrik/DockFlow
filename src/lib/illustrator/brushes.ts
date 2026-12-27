@@ -665,7 +665,7 @@ export function expandStrokeItem(
 /** Snapshot selected artwork as brush artwork (scatter/art/pattern). */
 export function artworkFromNodes(nodes: VectorNode[]): BrushArtwork | null {
   if (nodes.length === 0) return null;
-  const boxes = nodes.map(nodeBounds);
+  const boxes = nodes.map((node) => nodeBounds(node));
   const x = Math.min(...boxes.map((b) => b.x));
   const y = Math.min(...boxes.map((b) => b.y));
   const width = Math.max(...boxes.map((b) => b.x + b.width)) - x || 1;

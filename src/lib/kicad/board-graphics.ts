@@ -594,7 +594,7 @@ export function barcodeModules(format: 'qr' | 'code39' | 'ean13', content: strin
 
 /** Stackup table rows from layer entries (name/material/thickness). */
 export function stackupTable(
-  entries: Array<{ name: string; material?: string; thicknessMm?: number }>,
+  entries: Array<{ name: string; material?: string | undefined; thicknessMm?: number | undefined }>,
 ): string[][] {
   return [
     ['Layer', 'Material', 'Thickness (mm)'],

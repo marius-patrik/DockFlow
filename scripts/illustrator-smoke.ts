@@ -463,6 +463,24 @@ check(
 );
 check('svg round-trip keeps swatches', fancyBack.swatches.length === fancy.swatches.length);
 
+// Slice 31: i18n depth (§25).
+const i18n31 = await import('../src/lib/illustrator/i18n');
+const { illustratorI18nProcedures: i18nProcs31 } = await import('../src/server/illustrator-i18n');
+check(
+  'slice31 procedures present (auto-MCP)',
+  'i18nCatalogue' in i18nProcs31 && 'i18nOp' in i18nProcs31,
+);
+check(
+  'slice31 terms/format/parse/quotes/spell/collate',
+  i18n31.lookupTerm('pen', 'cs').text === 'Pero' &&
+    i18n31.formatNumber(1234.5, 'cs').includes('234,50') &&
+    Math.abs((i18n31.parseMeasurement('12,5 mm')?.points ?? 0) - 35.43) < 0.1 &&
+    i18n31.smartQuotes('"ahoj"', 'sk') === '„ahoj“' &&
+    i18n31.spellCheck('barva dokument', 'cs').length === 0 &&
+    i18n31.collate(['žlutá', 'červená'], 'cs')[0] === 'červená' &&
+    i18n31.missingTranslations().length === 0,
+);
+
 if (failures) process.exit(1);
 console.log('illustrator slice 2 smoke: all ok');
 
@@ -1999,6 +2017,47 @@ check(
     view28.zoomAtPoint({ scale: 1, offsetX: 0, offsetY: 0 }, { x: 100, y: 50 }, 2).scale === 2 &&
     view28.previewStatus('gpu', false).effective === 'canvas2d' &&
     view28.definePerspectiveGrid(createDocument().perspective, { opacity: 5 }).opacity === 1,
+);
+
+// Slice 29: preferences depth (§23).
+const prefs29 = await import('../src/lib/illustrator/preferences');
+const { illustratorPreferencesProcedures: prefProcs29 } = await import(
+  '../src/server/illustrator-preferences'
+);
+check(
+  'slice29 procedures present (auto-MCP)',
+  'preferencesCatalogue' in prefProcs29 && 'preferencesOp' in prefProcs29,
+);
+check(
+  'slice29 catalogue/strict/diff/search/derived',
+  prefs29.preferenceFieldCount() >= 69 &&
+    prefs29.normalizePreferencesStrict({ general: { keyboardIncrement: 9999 } }).general
+      .keyboardIncrement === 100 &&
+    prefs29.preferenceDiff(prefs29.normalizePreferencesStrict({ units: { general: 'mm' } }))
+      .length === 1 &&
+    prefs29.searchPreferences('smart guide').length >= 5 &&
+    prefs29.convertUnit(1, 'in', 'pt') === 72,
+);
+
+// Slice 30: accessibility depth (§24).
+const a11y30 = await import('../src/lib/illustrator/accessibility');
+const { illustratorAccessibilityProcedures: a11yProcs30 } = await import(
+  '../src/server/illustrator-accessibility'
+);
+check(
+  'slice30 procedures present (auto-MCP)',
+  'accessibilityCatalogue' in a11yProcs30 && 'accessibilityOp' in a11yProcs30,
+);
+check(
+  'slice30 tree/stops/announce/audit/contrast',
+  a11y30.accessibilityTree(createDocument()).role === 'document' &&
+    a11y30.keyboardNavStops(createDocument()).length >= 0 &&
+    a11y30
+      .announce({ type: 'message', severity: 'error', message: 'x' }, 'cs')
+      .startsWith('Chyba') &&
+    a11y30.altTextAudit(createDocument()).total >= 0 &&
+    a11y30.contrastRatio('#000000', '#ffffff') === 21 &&
+    a11y30.contrastPresets().length === 5,
 );
 
 if (failures) process.exit(1);

@@ -23,7 +23,7 @@ export interface CadElectronicsComponent {
   /** Body height above the board surface, mm. */
   bodyHeightMm: number;
   /** Dissipated power for the cooling handoff, W (0 = unknown). */
-  powerW?: number;
+  powerW?: number | undefined;
 }
 
 export interface CadElectronicsKeepOut {

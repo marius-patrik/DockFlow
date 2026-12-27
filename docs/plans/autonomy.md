@@ -48,6 +48,7 @@ main stays green — that is what makes max parallel survivable.)
 | Import boundaries (client/server/db/lib zones, in verify) | `scripts/import-boundaries.ts`, `import-boundaries-baseline.json` |
 | Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `profiles/` |
 | Secret scan (tracked in verify; `--history` pre-push sweep, redacted findings) | `scripts/secret-scan.ts`, `secret-scan-baseline.json` |
+| Hotspot rank (churn × complexity × coverage gap for debt slots) | `scripts/hotspot-rank.ts` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -226,6 +227,23 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    Measured 585 -> 347 diagnostics, zero TS2375/2379 and zero
    TS2304/TS2307 remaining; the 347 are pre-existing non-flag errors
    (TS2345/2339/2322 clusters). Baseline shrunk 395 -> 347.
+   Slice 8 2026-12-27 (stacked on slice 7): root-cause clusters
+   the diagnostics exposed across lib/server/client — misplaced
+   fields restored to their owning interfaces (search options,
+   ImageDocument rawPresets/rawSnapshots, AppearanceItem.brushId,
+   KeyCommand.allowInInput, DescribableLayer group/styles), bad
+   `Record<string | undefined, ...>` and tuple-element widenings
+   corrected, Octokit parameter names fixed (ssh_signing_key_id,
+   visibility, getThreadSubscriptionForAuthenticatedUser), zod
+   `.prefault({})` for defaulted nested objects, video sapParse/
+   frameAnalysis query->mutation to match their clients, PanelError
+   title optional, ZonesSection copperLayerNames argument and an
+   illustrator anchor-point shadowing bug fixed. Full-tree tsc
+   OOM-killed under parallel load, so measurement is chunked:
+   src/server chunk 186 -> 0 diagnostics with the flag on; lib
+   chunk 103 diagnostics addressed (CSS side-effect artefacts
+   excluded). Baseline stays 347 until a quiet-tree full
+   measurement shrinks it — never raised.
    Remaining baselines 2026-12-27: exactOptionalPropertyTypes 347,
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** — boundaries DONE
@@ -307,6 +325,17 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     orphan-merged, 13 merged-dirty, 58 active. (Items 12-13,
     hotspot-rank and flaky-quarantine, are built on unmerged
     branches; numbering to reconcile at merge.)
+
+12. **Hotspot rank** — DONE 2026-12-27: `scripts/hotspot-rank.ts`,
+    no dependency. Ranks tracked `src`/`scripts` TS by churn
+    (commits + changed lines, `git log --numstat`, default 30 days)
+    × complexity (size + branch-token density proxy) × coverage gap
+    (1 with no unit-test import reference, 0.35 with one — proximity,
+    not line coverage). Vendor (hairline/react-bits), generated,
+    test and smoke files excluded. This is the picker for the
+    1-in-5 debt slots; first run surfaced IllustratorPanel,
+    `src/lib/layout.ts` and `src/server/sheet-calc.ts`. Scores are
+    relative within a run only.
 
 ## Hard rules (also in AGENTS.md)
 

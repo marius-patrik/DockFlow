@@ -815,7 +815,7 @@ export function monteCarloPlan(
     reference: string;
     nominal: string;
     tolerancePercent: number;
-    distribution?: 'gaussian' | 'uniform';
+    distribution?: 'gaussian' | 'uniform' | undefined;
   }>,
   runs: number,
   seed = 42,

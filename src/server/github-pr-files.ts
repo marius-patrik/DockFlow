@@ -217,7 +217,7 @@ export const githubPrFilesProcedures = {
       .map((node) => ({ itemId: node.id, ...node.project }));
     const linkedIds = new Set(linked.map((entry) => entry.id));
     const available = (data.repository.projectsV2.nodes ?? [])
-      .filter((node): node is NonNullable<typeof node> => Boolean(node) && !node.closed)
+      .filter((node): node is NonNullable<typeof node> => node !== null && !node.closed)
       .map((node) => ({ ...node, linked: linkedIds.has(node.id) }));
     return { pullRequestId: data.repository.pullRequest.id, linked, available };
   }),

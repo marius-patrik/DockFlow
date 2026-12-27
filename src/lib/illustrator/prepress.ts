@@ -128,9 +128,10 @@ export function separations(doc: VectorDocument): {
       if (!item.visible || item.paint.type === 'none') continue;
       const color = paintBaseColor(item.paint, doc.swatches);
       if (!color) continue;
+      const paint = item.paint;
       const swatch =
-        item.paint.type === 'solid' && item.paint.swatchId
-          ? doc.swatches.find((s) => s.id === item.paint.swatchId)
+        paint.type === 'solid' && paint.swatchId
+          ? doc.swatches.find((s) => s.id === paint.swatchId)
           : undefined;
       const alpha = item.opacity * node.appearance.opacity;
       if (swatch?.kind === 'spot') {

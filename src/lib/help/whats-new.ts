@@ -22,8 +22,37 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector language depth: tool/effect/blend/harmony names in English/Czech/Slovak, decimal-comma number and measurement formatting with both-separator parsing, smart quotes (EN “ ” / CS/SK „ “), spelling and hyphenation checks, locale sorting, QWERTZ shortcut display and PDF/SVG language metadata',
+    surface: 'Vector → Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Sidebar account rows (Settings, Language, Edit shell layout, Sign in) are compact again: smaller rows and type, muted icons, tighter spacing, and the current language sits at the right edge',
+    surface: 'Sidebar',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector accessibility: keyboard tab order through objects in layer order, accessibility tree, screen-reader announcements in English/Czech/Slovak, alt-text audit, high-contrast and colour-vision guide presets, keyboard anchor editing',
+    surface: 'Vector → Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Image gains Selection & masking: selection algebra, feather/expand/smooth, refine edge with smart radius, contrast and shift edge over your actual selection, colour and focus range readouts, channel calculations and marching-ants contour — all processed server-side',
     surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'The location selector now shows the actual selection icon (current panel, file or workspace) on the right of its label; Settings → Layout → Location selector icon position moves it back to the left',
+    surface: 'Location selector',
+    target: {
+      kind: 'settings',
+      sectionId: 'layout',
+      fieldKey: 'general.locationSwitcherIconPosition',
+    },
   },
   {
     date: '2026-12-27',
@@ -146,6 +175,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector preferences in full: all 69 settings across General, Selection, Type, Units, Guides, Smart Guides, UI, Performance, File Handling, Black, Slices, Hyphens and Scratch — searchable, resettable per section, exportable/importable',
+    surface: 'Vector → Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Video server pipeline, stated and inspectable: probe cache, direct/remux/transcode decision matrix, segment-cache quota, prioritised job queue, worker caps, conditional Range serving, signed expiring stream URLs and revisioned watch-position sync — with a live decision demo in the sidebar',
     surface: 'Video',
   },
@@ -202,6 +237,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Window rules editor in Settings: decide how any panel opens — floating or tiled, snapped, always on top, or on a chosen workspace — with glob matches like editor:* and a tester that shows which rule wins',
     surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Debt work now has a picker: files are ranked by how often they change, how branchy they are, and whether any unit test touches them, so refactoring slots go to the real hotspots first',
+    surface: 'Autonomy',
   },
   {
     date: '2026-12-27',
@@ -1205,7 +1246,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Czech and Slovak are complete again — every string checked in all three languages',
     surface: 'Language',
-    target: { kind: 'settings', sectionId: 'general', fieldKey: 'general.language' },
+    target: { kind: 'settings', sectionId: 'layout', fieldKey: 'general.language' },
   },
   {
     date: '2026-12-27',

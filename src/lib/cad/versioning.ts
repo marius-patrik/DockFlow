@@ -384,7 +384,7 @@ export function mergeCadDesigns(
     const theirValue = theirs[key];
     if (cadStableStringify(ourValue) === cadStableStringify(theirValue)) continue;
     if (cadStableStringify(baseValue) === cadStableStringify(ourValue)) {
-      (design as Record<string, unknown>)[key] = theirValue;
+      (design as unknown as Record<string, unknown>)[key] = theirValue;
       applied.push(`key ${key}: took theirs`);
     } else if (cadStableStringify(baseValue) !== cadStableStringify(theirValue)) {
       const resolution = resolutions[key];
@@ -395,7 +395,7 @@ export function mergeCadDesigns(
         resolution: resolution ?? 'unresolved',
       });
       if (resolution === 'theirs') {
-        (design as Record<string, unknown>)[key] = theirValue;
+        (design as unknown as Record<string, unknown>)[key] = theirValue;
         applied.push(`key ${key}: conflict resolved as theirs`);
       }
     }

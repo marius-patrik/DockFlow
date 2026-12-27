@@ -1453,7 +1453,7 @@ export interface PresetItem {
 export type PresetLibrary = Record<PresetType, PresetItem[]>;
 
 export function emptyPresetLibrary(): PresetLibrary {
-  return Object.fromEntries(PRESET_TYPES.map((t) => [t, []])) as PresetLibrary;
+  return Object.fromEntries(PRESET_TYPES.map((t) => [t, []])) as unknown as PresetLibrary;
 }
 
 export function normalizePresetLibrary(raw: unknown): PresetLibrary {
@@ -1532,7 +1532,7 @@ export interface MissingResource {
   kind: 'font' | 'link' | 'profile';
   name: string;
   /** suggested substitute/relink target/profile policy, if known */
-  suggestion?: string;
+  suggestion?: string | undefined;
 }
 
 export interface ResolutionDecision {

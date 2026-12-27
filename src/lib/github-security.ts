@@ -162,9 +162,9 @@ export interface DependencyChangeSummary {
 /** Summarise a dependency-review diff (dependencyGraph.diffRange). */
 export function summariseDependencyChanges(
   changes: Array<{
-    change_type?: string;
+    change_type?: string | undefined;
     name?: string | undefined;
-    vulnerabilities?: unknown[];
+    vulnerabilities?: unknown[] | undefined;
   }>,
 ): DependencyChangeSummary {
   let added = 0;

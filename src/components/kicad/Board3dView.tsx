@@ -28,8 +28,8 @@ const shade = (hex: string, factor: number) => {
  */
 export function Board3dView({ board }: { board: Board }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [azimuth, setAzimuth] = useState(PRESET_VIEWS.iso.azimuth);
-  const [elevation, setElevation] = useState(PRESET_VIEWS.iso.elevation);
+  const [azimuth, setAzimuth] = useState<number>(PRESET_VIEWS.iso.azimuth);
+  const [elevation, setElevation] = useState<number>(PRESET_VIEWS.iso.elevation);
   const [zoom, setZoom] = useState(1);
   const [explode, setExplode] = useState(0);
   const [mask, setMask] = useState('green');

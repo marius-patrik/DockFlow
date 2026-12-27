@@ -585,7 +585,7 @@ export function massGrams(volumeMm3: number, material: CadPhysicalMaterial | nul
 export interface CadMassEntry {
   id: string;
   volumeMm3: number;
-  centroid?: [number | undefined, number, number];
+  centroid?: [number, number, number] | undefined;
   materialId?: string | undefined;
 }
 

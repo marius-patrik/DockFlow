@@ -77,7 +77,12 @@ export const BUILTIN_RAW_PRESETS: RawPreset[] = [
     id: 'builtin-mono',
     name: 'Monochrome',
     builtin: true,
-    settings: { profile: 'monochrome', contrast: 20, clarity: 25, grainAmount: 25, grainSize: 30 },
+    settings: {
+      profile: 'monochrome',
+      contrast: 20,
+      clarity: 25,
+      effects: { grainAmount: 25, grainSize: 30 },
+    },
   },
   {
     id: 'builtin-landscape',

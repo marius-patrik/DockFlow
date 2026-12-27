@@ -84,17 +84,19 @@ export const githubAccountProcedures = {
         throw new Error('That does not look like an OpenSSH public key (type + base64 blob).');
       }
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
-      const { data } = await runGithub(() =>
-        input.kind === 'signing'
-          ? octokit.rest.users.createSshSigningKeyForAuthenticatedUser({
-              title: input.title,
-              key: input.key,
-            })
-          : octokit.rest.users.createPublicSshKeyForAuthenticatedUser({
-              title: input.title,
-              key: input.key,
-            }),
-      );
+      const data = await runGithub(async () => {
+        const response =
+          input.kind === 'signing'
+            ? await octokit.rest.users.createSshSigningKeyForAuthenticatedUser({
+                title: input.title,
+                key: input.key,
+              })
+            : await octokit.rest.users.createPublicSshKeyForAuthenticatedUser({
+                title: input.title,
+                key: input.key,
+              });
+        return response.data;
+      });
       return { id: data.id, title: data.title };
     }),
 
@@ -104,7 +106,9 @@ export const githubAccountProcedures = {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       await runGithub(() =>
         input.kind === 'signing'
-          ? octokit.rest.users.deleteSshSigningKeyForAuthenticatedUser({ key_id: input.id })
+          ? octokit.rest.users.deleteSshSigningKeyForAuthenticatedUser({
+              ssh_signing_key_id: input.id,
+            })
           : octokit.rest.users.deletePublicSshKeyForAuthenticatedUser({ key_id: input.id }),
       );
       return { deleted: true };
@@ -119,7 +123,7 @@ export const githubAccountProcedures = {
       id: key.id,
       name: key.name ?? '',
       keyId: key.key_id,
-      fingerprint: key.fingerprint ?? '',
+      fingerprint: (key as { fingerprint?: string }).fingerprint ?? '',
       canSign: Boolean(key.can_sign),
       canEncryptComms: Boolean(key.can_encrypt_comms),
       canEncryptStorage: Boolean(key.can_encrypt_storage),
@@ -197,7 +201,7 @@ export const githubAccountProcedures = {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
         octokit.rest.users.setPrimaryEmailVisibilityForAuthenticatedUser({
-          email_visibility: input.private ? 'private' : 'public',
+          visibility: input.private ? 'private' : 'public',
         }),
       );
       return data.map((email) => ({
@@ -288,16 +292,18 @@ export const githubAccountProcedures = {
       login: viewer.login,
       hasSponsorsListing: viewer.hasSponsorsListing,
       sponsorsTotal: viewer.sponsors.totalCount,
-      sponsors: viewer.sponsors.nodes.filter(Boolean),
+      sponsors: (viewer.sponsors.nodes ?? []).filter(Boolean),
       sponsoringTotal: viewer.sponsoring.totalCount,
-      sponsoring: viewer.sponsorshipsAsSponsor.nodes.filter(Boolean).map((node) => ({
-        login: node.sponsorable?.login ?? '',
-        avatarUrl: node.sponsorable?.avatarUrl ?? '',
-        tierName: node.tier?.name ?? '',
-        monthlyPriceInDollars: node.tier?.monthlyPriceInDollars ?? null,
-        privacyLevel: node.privacyLevel,
-        createdAt: node.createdAt,
-      })),
+      sponsoring: (viewer.sponsorshipsAsSponsor.nodes ?? [])
+        .filter((node): node is NonNullable<typeof node> => Boolean(node))
+        .map((node) => ({
+          login: node.sponsorable?.login ?? '',
+          avatarUrl: node.sponsorable?.avatarUrl ?? '',
+          tierName: node.tier?.name ?? '',
+          monthlyPriceInDollars: node.tier?.monthlyPriceInDollars ?? null,
+          privacyLevel: node.privacyLevel,
+          createdAt: node.createdAt,
+        })),
     };
   }),
 };

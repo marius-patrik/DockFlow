@@ -105,7 +105,7 @@ export async function scriptDocumentSummary(doc: ImageDocument) {
       hasMask: Boolean(layer.maskPngBase64),
       maskEnabled: layer.maskEnabled !== false,
       smartFilterCount: layer.smartFilters?.length ?? 0,
-      text: layer.text ? { content: layer.text.content.slice(0, 200) } : null,
+      text: layer.text ? { content: layer.text.text.slice(0, 200) } : null,
       shape: layer.shape ? { shape: layer.shape.shape } : null,
       adjustmentType: layer.adjustment?.type ?? null,
       bounds: await layerBounds(layer, doc),
@@ -638,7 +638,8 @@ async function applyScriptOp(
       doc.paths = (doc.paths ?? []).filter((p) => p.name !== op.name);
       return doc;
     case 'addGuide': {
-      const orientation = op.orientation === 'vertical' ? 'vertical' : 'horizontal';
+      const orientation: 'horizontal' | 'vertical' =
+        op.orientation === 'vertical' ? 'vertical' : 'horizontal';
       doc.guides = [
         ...(doc.guides ?? []),
         { id: newId(), orientation, position: clamp(op.position, -10000, 30000, 0) },

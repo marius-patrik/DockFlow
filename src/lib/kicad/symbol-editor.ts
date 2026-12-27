@@ -51,7 +51,8 @@ export interface PinAlternate {
   graphicStyle: PinGraphicStyle;
 }
 
-export interface EditorPin extends SymbolPin {
+export interface EditorPin
+  extends Omit<SymbolPin, 'alternates' | 'graphicStyle' | 'unit' | 'bodyStyle'> {
   graphicStyle: PinGraphicStyle;
   /** 0 = common to all units, 1..n = that unit only. */
   unit: number;
@@ -512,6 +513,9 @@ export function deriveSymbol(
   > = {},
 ): EditableSymbol {
   const library = parent.libId.includes(':') ? parent.libId.split(':')[0] : 'User';
+  const definedOverrides = Object.fromEntries(
+    Object.entries(overrides).filter(([, value]) => value !== undefined),
+  );
   return {
     ...structuredClone(parent),
     libId: `${library}:${name}`,
@@ -519,7 +523,7 @@ export function deriveSymbol(
     extends: parent.libId,
     pins: [],
     graphics: [],
-    ...overrides,
+    ...definedOverrides,
     fields: defaultFields({
       name,
       referencePrefix: parent.referencePrefix,

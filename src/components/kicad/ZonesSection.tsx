@@ -47,7 +47,7 @@ export function ZonesSection({
   const zone = board.zones.find((candidate) => candidate.uuid === selectedUuid) ?? board.zones[0];
   const settings = zone ? normalizeZoneSettings(zone) : null;
   const violations = keepoutViolations(board);
-  const copper = copperLayerNames(setup);
+  const copper = copperLayerNames(setup.copperLayers);
 
   const patchZone = (patch: Partial<Zone>) => {
     if (!zone) return;

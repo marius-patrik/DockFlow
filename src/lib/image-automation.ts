@@ -14,7 +14,7 @@ export type AutomationStep =
       invert?: boolean | undefined;
       grayscale?: boolean | undefined;
     }
-  | { kind: 'filter'; filter: string; params?: Record<string | undefined, unknown> }
+  | { kind: 'filter'; filter: string; params?: Record<string, unknown> }
   | { kind: 'resize'; width: number; height: number }
   | { kind: 'convertMode'; mode: string; colors?: number | undefined }
   | { kind: 'convertProfile'; profile: string; intent?: string | undefined }
@@ -369,7 +369,7 @@ export function dedupeFileNames(names: string[]): string[] {
 export interface ProcessorFormat {
   format: 'jpeg' | 'psd' | 'tiff' | 'png' | 'webp';
   quality?: number | undefined;
-  resizeToFit?: { width: number; height: number };
+  resizeToFit?: { width: number; height: number } | undefined;
   convertToSrgb?: boolean | undefined;
 }
 
