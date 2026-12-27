@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      "The Dockflow look now uses the same floating-window setup as the macOS and Windows looks: rounded floating windows, window controls and title in the titlebar, minimise into the dock icon, and a translucent material — with Dockflow's own custom controls and liquid-glass finish",
+    surface: 'Profiles',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Welcome "Pick a look" cards now apply the profile look instantly — the picker preloads the profile layers before activating, and the macOS colour layer loads again',
     surface: 'Welcome',
   },

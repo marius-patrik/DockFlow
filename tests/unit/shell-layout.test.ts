@@ -52,6 +52,12 @@ describe('customize layout', () => {
     expect(isShellRegionHidden(config, 'statusbar')).toBe(false);
   });
 
+  test('default titlebar carries window controls + title like macOS/Windows', () => {
+    const config = defaultShellLayout();
+    expect(findShellElementInstance(config, 'window-controls')?.region).toBe('titlebar');
+    expect(findShellElementInstance(config, 'window-title')?.region).toBe('titlebar');
+  });
+
   test('layout-controls is in the default layout and migrated into v7 layouts', () => {
     expect(findShellElementInstance(defaultShellLayout(), 'layout-controls')?.region).toBe(
       'statusbar',

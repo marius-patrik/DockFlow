@@ -65,7 +65,7 @@ order.
 - [ ] **12** Desktop tiling + floating windows, both first-class —
       slice 1 merged, slices 2–3 built (per-workspace tiling memory,
       overview mini-maps, drag-swap/snap, window rules + editor),
-      slice 4 running
+      slice 4 running; Dockflow profile floating-window setup unified with macOS/Windows as data (custom controls, scale minimise into icon, liquid-glass)
 - [ ] **13** Zed theme/profile (`agent/zed-profile` built,
       merge-pending) — Zed One Dark/Light exact hex as layer data,
       Zed theme JSON import
