@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'Contextual help: a ? on Keychain, Database, Diagram and Settings explains the surface',
+    surface: 'Toolbar',
+  },
+  {
+    date: '2026-12-27',
     title: 'Help centre: guided tour, setup checklist, diagnostics report',
     surface: 'Help menu',
   },

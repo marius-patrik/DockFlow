@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import {
+  CircleHelp,
   ClipboardList,
   Columns2,
   Command,
@@ -86,6 +87,7 @@ import {
   writeClipboardText,
 } from '@/lib/clipboard';
 import { ctxAttrs } from '@/lib/context-target';
+import { contextualHelpTopic } from '@/lib/help/contextual-help';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
@@ -396,6 +398,12 @@ function MenubarElement() {
         <MenubarMenu>
           <MenubarTrigger>Help</MenubarTrigger>
           <MenubarContent>
+            <MenubarItem
+              disabled={!contextualHelpTopic(activePanelId)}
+              onClick={() => openHelp('context')}
+            >
+              <CircleHelp /> Help for this panel
+            </MenubarItem>
             <MenubarItem onClick={() => openHelp('shortcuts')}>
               <Keyboard /> Keyboard shortcuts
               {bindingLabel('help.shortcuts') ? (

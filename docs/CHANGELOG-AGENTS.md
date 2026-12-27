@@ -1242,3 +1242,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   Sheet Metal menu + sidebar section with preview/downloads. Verified
   analytic volumes + flat-pattern/unfold agreement in
   `scripts/cad-smoke.ts`, unit tests `tests/unit/cad-sheet-metal.test.ts`.
+
+- 2026-12-27: UX phase 10 (contextual help, §16 P0): topic registry
+  `src/lib/help/contextual-help.ts` keyed by panel id (keychain,
+  database, diagram, settings/profiles); `?` affordance in the
+  global + per-panel toolbar only where a topic exists, opening the
+  Help centre `context` section (summary, three points, Open action);
+  rebindable `help.contextual` command and Help menu item (disabled
+  when the active panel has no topic); EN/CS/SK copy; unit tests 3/3.
+  Client-only, hard-reload.

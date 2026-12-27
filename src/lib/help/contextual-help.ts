@@ -1,0 +1,35 @@
+/**
+ * Contextual help topics (UX phase 10, §16): one anchored explanation
+ * per complex surface, keyed by the panel id that owns it. Data only —
+ * copy lives in i18n under `help.context.<panelId>.{title,summary,
+ * point1..pointN}` (EN/CS/SK). Adding a surface is one row here plus
+ * its strings; the toolbar `?` affordance and the Help centre section
+ * pick it up with no component changes.
+ */
+import type { PanelId } from '@/lib/layout/panel-registry';
+
+export interface ContextualHelpTopic {
+  /** Panel id that owns the surface (exact match, never a prefix). */
+  panelId: PanelId;
+  /** Number of `pointN` strings the topic carries in i18n. */
+  pointCount: number;
+}
+
+export const CONTEXTUAL_HELP_TOPICS: ContextualHelpTopic[] = [
+  { panelId: 'keychain', pointCount: 3 },
+  { panelId: 'data', pointCount: 3 },
+  { panelId: 'flow', pointCount: 3 },
+  { panelId: 'settings', pointCount: 3 },
+];
+
+/**
+ * The topic for a panel id, or null when the surface has none.
+ * Per-instance ids (`editor:<path>`, `browser:<id>`) never match:
+ * topics belong to whole surfaces, not to one open file or page.
+ */
+export function contextualHelpTopic(
+  panelId: string | null | undefined,
+): ContextualHelpTopic | null {
+  if (!panelId) return null;
+  return CONTEXTUAL_HELP_TOPICS.find((topic) => topic.panelId === panelId) ?? null;
+}

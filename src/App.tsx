@@ -408,8 +408,9 @@ function DockflowShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [helpSection, setHelpSection] = useState<
-    'tour' | 'setup' | 'whats-new' | 'about' | 'report' | null
+    'context' | 'tour' | 'setup' | 'whats-new' | 'about' | 'report' | null
   >(null);
+  const [helpContextPanelId, setHelpContextPanelId] = useState<string | null>(null);
   const [layoutReady, setLayoutReady] = useState(false);
   // Main-area emptiness keys on grid panels only (lib/layout), never on
   // the total panel list: tabs living in the secondary area must not
@@ -751,6 +752,16 @@ function DockflowShell() {
         },
       }),
       registerCommand({
+        id: 'help.contextual',
+        label: 'Help for this panel',
+        category: 'Help',
+        defaultBinding: '',
+        handler: () => {
+          setHelpContextPanelId(useAppStore.getState().activePanelId);
+          setHelpSection('context');
+        },
+      }),
+      registerCommand({
         id: 'help.shortcuts',
         label: 'Keyboard shortcuts',
         category: 'Help',
@@ -794,9 +805,18 @@ function DockflowShell() {
     const onKeyDown = (event: KeyboardEvent) => handleKeybindingEvent(event);
     const onOpenPalette = () => setPaletteOpen(true);
     const onHelp = (event: Event) => {
-      const section = (event as CustomEvent<string>).detail;
+      const detail = (event as CustomEvent<string | { section: string; panelId?: string | null }>)
+        .detail;
+      const section = typeof detail === 'string' ? detail : detail.section;
       if (section === 'shortcuts') setShortcutsOpen(true);
-      else if (
+      else if (section === 'context') {
+        setHelpContextPanelId(
+          typeof detail === 'string'
+            ? useAppStore.getState().activePanelId
+            : (detail.panelId ?? useAppStore.getState().activePanelId),
+        );
+        setHelpSection('context');
+      } else if (
         section === 'tour' ||
         section === 'setup' ||
         section === 'whats-new' ||
@@ -945,6 +965,7 @@ function DockflowShell() {
         <Suspense fallback={null}>
           <HelpCenterDialog
             section={helpSection}
+            contextPanelId={helpContextPanelId}
             onSectionChange={setHelpSection}
             onOpenChange={(open) => {
               if (!open) setHelpSection(null);
