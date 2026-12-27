@@ -7,7 +7,7 @@ import { rgPath } from '@vscode/ripgrep';
 import { z } from 'zod';
 import { activeRepoRoot } from './active-repo';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
-import { activeHost } from './hosts/active-host';
+import { effectiveHost } from './hosts/effective-host';
 import {
   remoteCopy,
   remoteCreate,
@@ -249,7 +249,7 @@ export const filesRouter = t.router({
   list: hostProcedure
     .input(z.object({ path: z.string().max(1024).optional() }).optional())
     .query(async ({ ctx, input }) => {
-      const host = await activeHost(ctx.session.user.id);
+      const host = await effectiveHost(ctx.session.user.id);
       if (host.kind === 'ssh') return remoteList(host, input?.path ?? '');
       const root = await activeRepoRoot(ctx.session.user.id);
       const { abs, rel } = resolveWorkspacePath(input?.path ?? '', root);
@@ -295,7 +295,7 @@ export const filesRouter = t.router({
     }),
 
   read: hostProcedure.input(z.object({ path: pathInput })).query(async ({ ctx, input }) => {
-    const host = await activeHost(ctx.session.user.id);
+    const host = await effectiveHost(ctx.session.user.id);
     if (host.kind === 'ssh') {
       const result = await remoteRead(host, input.path);
       return { ...result, language: languageForFile(result.path) };
@@ -328,7 +328,7 @@ export const filesRouter = t.router({
   write: hostProcedure
     .input(z.object({ path: pathInput, content: z.string().max(2_000_000) }))
     .mutation(async ({ ctx, input }) => {
-      const host = await activeHost(ctx.session.user.id);
+      const host = await effectiveHost(ctx.session.user.id);
       if (host.kind === 'ssh') return remoteWrite(host, input.path, input.content);
       const root = await activeRepoRoot(ctx.session.user.id);
       const { abs, rel } = resolveWorkspacePath(input.path, root);
@@ -346,7 +346,7 @@ export const filesRouter = t.router({
   create: hostProcedure
     .input(z.object({ path: pathInput, type: z.enum(['file', 'directory']) }))
     .mutation(async ({ ctx, input }) => {
-      const host = await activeHost(ctx.session.user.id);
+      const host = await effectiveHost(ctx.session.user.id);
       if (host.kind === 'ssh') return remoteCreate(host, input.path, input.type);
       const root = await activeRepoRoot(ctx.session.user.id);
       const { abs, rel } = resolveWorkspacePath(input.path, root);
@@ -368,7 +368,7 @@ export const filesRouter = t.router({
   rename: hostProcedure
     .input(z.object({ from: pathInput, to: pathInput }))
     .mutation(async ({ ctx, input }) => {
-      const host = await activeHost(ctx.session.user.id);
+      const host = await effectiveHost(ctx.session.user.id);
       if (host.kind === 'ssh') return remoteRename(host, input.from, input.to);
       const root = await activeRepoRoot(ctx.session.user.id);
       const from = resolveWorkspacePath(input.from, root);
@@ -398,7 +398,7 @@ export const filesRouter = t.router({
     }),
 
   delete: hostProcedure.input(z.object({ path: pathInput })).mutation(async ({ ctx, input }) => {
-    const host = await activeHost(ctx.session.user.id);
+    const host = await effectiveHost(ctx.session.user.id);
     if (host.kind === 'ssh') return remoteDelete(host, input.path);
     const root = await activeRepoRoot(ctx.session.user.id);
     const { abs, rel } = resolveWorkspacePath(input.path, root);
@@ -424,7 +424,7 @@ export const filesRouter = t.router({
   copy: hostProcedure
     .input(z.object({ from: pathInput, to: pathInput }))
     .mutation(async ({ ctx, input }) => {
-      const host = await activeHost(ctx.session.user.id);
+      const host = await effectiveHost(ctx.session.user.id);
       if (host.kind === 'ssh') return remoteCopy(host, input.from, input.to);
       const root = await activeRepoRoot(ctx.session.user.id);
       const from = resolveWorkspacePath(input.from, root);
@@ -486,7 +486,7 @@ export const filesRouter = t.router({
       } catch {
         throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'File exceeds 10 MB' });
       }
-      const host = await activeHost(ctx.session.user.id);
+      const host = await effectiveHost(ctx.session.user.id);
       if (host.kind === 'ssh')
         return remoteUpload(host, input.path, input.dataBase64, buffer.length);
       try {
@@ -509,7 +509,7 @@ export const filesRouter = t.router({
     .input(z.object({ query: z.string().trim().min(1).max(200) }))
     .query(async ({ ctx, input }) => {
       try {
-        const host = await activeHost(ctx.session.user.id);
+        const host = await effectiveHost(ctx.session.user.id);
         if (host.kind === 'ssh') return { results: await remoteSearch(host, input.query) };
         const root = await activeRepoRoot(ctx.session.user.id);
         return { results: await searchFiles(input.query, root) };

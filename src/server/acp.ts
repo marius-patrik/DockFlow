@@ -16,7 +16,13 @@ import {
 } from '@agentclientprotocol/sdk';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import type { HostInfo } from '../lib/host-types';
 import { clampAcpOutputByteLimit } from './clamp-acp-output-byte-limit';
+import { effectiveHost } from './hosts/effective-host';
+import { remoteRead, remoteWrite } from './hosts/remote-files';
+import { remotePathExpr } from './hosts/remote-workspace';
+import { runOnHost } from './hosts/run-on-host';
+import { shellQuote, sshArgs } from './hosts/ssh-args';
 import { dockflowMcpServersForAcp } from './mcp/acp-servers';
 import { hostProcedure, protectedProcedure, t } from './procedure';
 import { readBodyWithCap } from './read-body-with-cap';
@@ -164,6 +170,10 @@ interface AcpSession {
   listeners: Set<(event: AcpEvent) => void>;
   permissions: Map<string, PendingPermission>;
   terminals: Map<string, AcpTerminal>;
+  /** Selected SSH host at start (SSH slice 3); undefined = Local. */
+  host?: HostInfo;
+  /** Agent cwd: local ROOT or resolved absolute remote root. */
+  root: string;
 }
 
 const sessions = new Map<string, AcpSession>();
@@ -234,6 +244,88 @@ function createdSessionId(created: unknown): string {
   throw new Error('Agent did not return a session id from session/new');
 }
 
+function sliceLines(content: string, line?: number | null, limit?: number | null): string {
+  if (line == null && limit == null) return content;
+  const lines = content.split('\n');
+  const start = Math.max(0, (line ?? 1) - 1);
+  return lines.slice(start, limit != null ? start + limit : undefined).join('\n');
+}
+
+/** Agent path (absolute remote or root-relative) → guarded root-relative. */
+function remoteRel(session: AcpSession, input: string): string {
+  if (!input || input.includes('\0')) throw new Error('Invalid path');
+  const rel = input.startsWith(session.root + '/')
+    ? input.slice(session.root.length + 1)
+    : input === session.root
+      ? ''
+      : input.startsWith('/')
+        ? (() => {
+            throw new Error(`Path escapes the project root: ${input}`);
+          })()
+        : input;
+  if (isEnvFile(rel) || isInternalWorkspacePath(rel)) {
+    throw new Error('Environment/internal files are not accessible to agents');
+  }
+  return rel;
+}
+
+async function createRemoteTerminal(
+  session: AcpSession,
+  params: {
+    command: string;
+    args?: string[];
+    cwd?: string | null;
+    env?: { name: string; value: string }[] | null;
+    outputByteLimit?: number | null;
+  },
+): Promise<{ terminalId: string }> {
+  const host = session.host as HostInfo;
+  const rel = params.cwd ? remoteRel(session, params.cwd) : '';
+  const envPrefix = (params.env ?? [])
+    .filter((e) => !/^(LD_|DYLD_)/.test(e.name) && /^[A-Za-z_][A-Za-z0-9_]*$/.test(e.name))
+    .map((e) => `${e.name}=${shellQuote(e.value)}`)
+    .join(' ');
+  const command =
+    `cd ${remotePathExpr({ ...host, defaultPath: session.root }, rel)} && ` +
+    `${envPrefix ? `${envPrefix} ` : ''}exec ${[params.command, ...(params.args ?? [])].map(shellQuote).join(' ')}`;
+  const terminalProc = spawn('ssh', [...sshArgs(host), command], {
+    env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '' },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const terminalId = randomUUID();
+  const outputByteLimit = clampAcpOutputByteLimit(params.outputByteLimit);
+  const terminal: AcpTerminal = {
+    proc: terminalProc,
+    outputChunks: [],
+    outputBytes: 0,
+    truncated: false,
+    outputByteLimit,
+    exited: null,
+    exit: new Promise((resolve) => {
+      const done = (status: { exitCode: number | null; signal: string | null }) => {
+        terminal.exited = status;
+        resolve(status);
+      };
+      terminalProc.once('error', () => done({ exitCode: null, signal: null }));
+      terminalProc.once('exit', (code, signal) => done({ exitCode: code, signal }));
+    }),
+    timer: setTimeout(() => terminalProc.kill('SIGKILL'), TERMINAL_TIMEOUT_MS),
+  };
+  const capture = (chunk: Buffer) => {
+    terminal.outputChunks.push(chunk);
+    terminal.outputBytes += chunk.length;
+    while (terminal.outputBytes > outputByteLimit && terminal.outputChunks.length > 1) {
+      const dropped = terminal.outputChunks.shift() as Buffer;
+      terminal.outputBytes -= dropped.length;
+      terminal.truncated = true;
+    }
+  };
+  terminalProc.stdout?.on('data', capture);
+  terminalProc.stderr?.on('data', capture);
+  session.terminals.set(terminalId, terminal);
+  return { terminalId };
+}
+
 export async function startAcpSession(options: {
   agentId: string;
   conversationId: number;
@@ -244,12 +336,33 @@ export async function startAcpSession(options: {
 
   // The mock runs with this process's bun binary so it works even when
   // `bun` is not on the API server's PATH.
+  const host = await effectiveHost(options.userId);
+  const remote = host.kind === 'ssh' ? host : undefined;
+  let root = ROOT;
+  if (remote) {
+    // Resolve the effective root to an absolute remote path for session/new.
+    const pwd = await runOnHost(remote, `cd ${remotePathExpr(remote, '')} && pwd -P`);
+    if (pwd.exitCode !== 0) {
+      throw new Error(
+        `Remote root unavailable on ${remote.name}: ${pwd.stderr.trim() || 'cd failed'}`,
+      );
+    }
+    root = pwd.stdout.trim();
+  }
   const command = preset.id === 'mock' ? process.execPath : preset.command;
   const args = preset.id === 'mock' ? ['run', 'scripts/acp-mock-agent.ts'] : preset.args;
-
-  const proc = spawn(command, args, {
+  // Remote: agent binary runs on the selected host over system OpenSSH;
+  // provider keys stay in the remote login environment, never in argv.
+  const spawnCommand = remote ? 'ssh' : command;
+  const spawnArgs = remote
+    ? [
+        ...sshArgs(remote),
+        `cd ${shellQuote(root)} && exec ${[preset.command, ...preset.args].map(shellQuote).join(' ')}`,
+      ]
+    : args;
+  const proc = spawn(spawnCommand, spawnArgs, {
     cwd: ROOT,
-    env: agentEnv(),
+    env: remote ? { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '' } : agentEnv(),
     stdio: ['pipe', 'pipe', 'pipe'],
   });
 
@@ -270,6 +383,8 @@ export async function startAcpSession(options: {
     listeners: new Set(),
     permissions: new Map(),
     terminals: new Map(),
+    host: remote,
+    root,
   };
 
   proc.stderr?.on('data', (chunk: Buffer) => {
@@ -325,6 +440,11 @@ export async function startAcpSession(options: {
       });
     })
     .onRequest(methods.client.fs.readTextFile, async ({ params }) => {
+      if (session.host) {
+        const rel = remoteRel(session, params.path);
+        const { content } = await remoteRead({ ...session.host, defaultPath: session.root }, rel);
+        return { content: sliceLines(content, params.line, params.limit) };
+      }
       const abs = await resolveAgentPath(params.path, false);
       // Stat first, then stream with cap: the 1 MB limit is enforced
       // before/while reading, never after loading the whole file.
@@ -347,12 +467,21 @@ export async function startAcpSession(options: {
       if (Buffer.byteLength(params.content, 'utf8') > MAX_WRITE_BYTES) {
         throw new Error('Content is larger than 2 MB');
       }
+      if (session.host) {
+        await remoteWrite(
+          { ...session.host, defaultPath: session.root },
+          remoteRel(session, params.path),
+          params.content,
+        );
+        return {};
+      }
       const abs = await resolveAgentPath(params.path, true);
       await mkdir(path.dirname(abs), { recursive: true });
       await writeFile(abs, params.content, 'utf8');
       return {};
     })
     .onRequest(methods.client.terminal.create, async ({ params }) => {
+      if (session.host) return createRemoteTerminal(session, params);
       const cwd = params.cwd ? await resolveAgentPath(params.cwd, false) : ROOT;
       const env = agentEnv();
       for (const entry of params.env ?? []) {
@@ -530,7 +659,7 @@ export async function startAcpSession(options: {
     );
     const created = await withTimeout(
       connection.agent.request(methods.agent.session.new, {
-        cwd: ROOT,
+        cwd: root,
         // Dockflow itself as MCP server (entire app API) when a bearer
         // token is configured; empty otherwise.
         mcpServers: dockflowMcpServersForAcp(),

@@ -2,6 +2,7 @@ import path from 'node:path';
 import watcher from '@parcel/watcher';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { checkDatabase } from '../db';
+import type { HostInfo } from '../lib/host-types';
 import { acpEventsResponse } from './acp';
 import { activeRepoRoot } from './active-repo';
 import { auth } from './auth';
@@ -9,7 +10,8 @@ import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest 
 import { capRequestBody } from './cap-request-body';
 import { handleChatRequest } from './chat';
 import { hasHostAccess } from './host-access';
-import { activeHost } from './hosts/active-host';
+import { effectiveHost } from './hosts/effective-host';
+import { diffWatchSnapshots, remoteWatchSnapshot, type WatchSnapshot } from './hosts/remote-watch';
 import { shellQuote, sshArgs } from './hosts/ssh-args';
 import { type LspSocketData, lspSocketData, lspWebSocketHandlers } from './lsp/websocket';
 import { handleMcpRequest } from './mcp/http';
@@ -31,6 +33,10 @@ type SocketData =
       cwd?: string;
       /** SSH argv when the selected host is remote (docs/plans/ssh-hosts.md). */
       sshCommand?: string[];
+      /** Remote watch polling state (SSH slice 3). */
+      watchHost?: HostInfo;
+      watchTimer?: ReturnType<typeof setInterval>;
+      watchSnapshot?: WatchSnapshot;
       terminal?: InstanceType<typeof Bun.Terminal>;
       proc?: ReturnType<typeof Bun.spawn>;
     }
@@ -149,7 +155,7 @@ const server = Bun.serve<SocketData>({
       const shell = url.searchParams.get('shell') ?? undefined;
       const cwd = kind === 'terminal' ? await activeRepoRoot(session.user.id) : undefined;
       // SSH-first: a remote selected host makes new terminals ssh sessions.
-      const host = kind === 'terminal' ? await activeHost(session.user.id) : null;
+      const host = await effectiveHost(session.user.id);
       const sshCommand =
         host && host.kind === 'ssh'
           ? [
@@ -158,7 +164,9 @@ const server = Bun.serve<SocketData>({
               host.defaultPath ? `cd ${shellQuote(host.defaultPath)} && exec $SHELL -i` : '',
             ].filter(Boolean)
           : undefined;
-      const upgraded = bunServer.upgrade(request, { data: { kind, shell, cwd, sshCommand } });
+      const upgraded = bunServer.upgrade(request, {
+        data: { kind, shell, cwd, sshCommand, watchHost: host.kind === 'ssh' ? host : undefined },
+      });
       return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 400 });
     }
 
@@ -254,8 +262,26 @@ const server = Bun.serve<SocketData>({
         return;
       }
       if (ws.data.kind === 'watch') {
-        watchSockets.add(ws);
-        ensureWatcher();
+        if (ws.data.watchHost) {
+          const host = ws.data.watchHost;
+          const poll = async () => {
+            try {
+              const next = await remoteWatchSnapshot(host);
+              if (ws.data.watchSnapshot) {
+                const paths = diffWatchSnapshots(ws.data.watchSnapshot, next);
+                if (paths.length) ws.send(JSON.stringify({ type: 'change', paths }));
+              }
+              ws.data.watchSnapshot = next;
+            } catch {
+              // Transient SSH failure: keep polling, next snapshot resyncs.
+            }
+          };
+          void poll();
+          ws.data.watchTimer = setInterval(() => void poll(), 3000);
+        } else {
+          watchSockets.add(ws);
+          ensureWatcher();
+        }
         return;
       }
       // Output coalescing, latency-first: a lone chunk (keystroke echo)
@@ -357,6 +383,7 @@ const server = Bun.serve<SocketData>({
       }
       if (ws.data.kind === 'watch') {
         watchSockets.delete(ws);
+        if (ws.data.watchTimer) clearInterval(ws.data.watchTimer);
         return;
       }
       ws.data.proc?.kill();

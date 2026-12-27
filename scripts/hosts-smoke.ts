@@ -72,13 +72,13 @@ console.log('hosts smoke all ok');
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { remoteGit, remoteGitStatus } from '../src/server/hosts/remote-git';
 import {
   remoteList,
   remoteRead,
   remoteSearch,
   remoteWrite,
 } from '../src/server/hosts/remote-files';
+import { remoteGit, remoteGitStatus } from '../src/server/hosts/remote-git';
 
 const ws = mkdtempSync(path.join(tmpdir(), 'dockflow-remote-'));
 writeFileSync(path.join(ws, 'hello.txt'), 'needle here\n');
@@ -118,3 +118,30 @@ try {
 }
 check('remote .env refused', envBlocked);
 console.log('hosts slice2 smoke ok');
+
+// Slice 3: remote repos + watch snapshot/diff (Local transport stand-in).
+import { mkdirSync } from 'node:fs';
+import { listRemoteRepos, remoteRepoExists, remoteRepoRel } from '../src/server/hosts/remote-repos';
+import { diffWatchSnapshots, remoteWatchSnapshot } from '../src/server/hosts/remote-watch';
+
+mkdirSync(path.join(ws, 'proj-a', '.git'), { recursive: true });
+mkdirSync(path.join(ws, '.dockflow', 'repos', 'octo', 'demo'), { recursive: true });
+const repos = await listRemoteRepos(fakeRemote);
+check(
+  'remote repos list workspace+clone',
+  repos.some((r) => r.id === 'remote:proj-a' && r.isGit) &&
+    repos.some((r) => r.id === 'remote-clone:octo/demo' && r.fullName === 'octo/demo'),
+);
+check(
+  'remote repo rel guard',
+  remoteRepoRel('remote:../etc') === null && remoteRepoRel('remote:.') === '',
+);
+check('remote repo exists', await remoteRepoExists(fakeRemote, 'remote:proj-a'));
+const snap1 = await remoteWatchSnapshot(fakeRemote);
+writeFileSync(path.join(ws, 'proj-a', 'new.txt'), 'x\n');
+const snap2 = await remoteWatchSnapshot(fakeRemote);
+check(
+  'remote watch diff sees new file, hides .env',
+  diffWatchSnapshots(snap1, snap2).includes('proj-a/new.txt') && !snap2.has('.env'),
+);
+console.log('hosts slice3 smoke ok');
