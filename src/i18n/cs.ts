@@ -2023,6 +2023,11 @@ export default {
   'image.adjustmentsVerify.report': 'Zpráva o úpravách',
   'image.adjustmentsVerify.verify': 'Ověřit úpravy',
   'image.adjustmentsVerify.preview': 'Náhled děleného testovacího obrazce',
+  'image.retouchVerify.title': 'Ověření retuše a oprav',
+  'image.retouchVerify.search': 'Hledat kontroly retuše/oprav',
+  'image.retouchVerify.report': 'Zpráva o retuši',
+  'image.retouchVerify.verify': 'Ověřit retuš',
+  'image.retouchVerify.preview': 'Náhled syntetické scény',
   settings: 'Nastavení',
   settingsProfileScope: 'Nastavení pro profil {{profile}} — každý profil má vlastní nastavení.',
   settingsNoProfileScope:

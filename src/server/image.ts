@@ -32,6 +32,7 @@ import {
   toolTooltip,
 } from '../lib/image-access-formats';
 import { adjustmentsSummary, searchAdjustmentsCases } from '../lib/image-adjustments';
+import { retouchSummary, searchRetouchCases } from '../lib/image-retouch';
 import {
   angleDegrees,
   clampHistoryOptions,
@@ -220,6 +221,13 @@ import {
   type PreviewAdjustment,
   verifyAdjustments,
 } from './image-adjustments-verify';
+import {
+  type PreviewRetouchTool,
+  retouchPreview,
+  retouchProbe,
+  retouchReport,
+  verifyRetouch,
+} from './image-retouch-verify';
 import {
   AI_MODELS,
   aiGenerativeExpand,
@@ -6924,6 +6932,39 @@ export const imageRouter = t.router({
     .query(async ({ ctx, input }) =>
       adjustmentsPreview(await load(ctx.session.user.id, input.id), {
         adjustment: input.adjustment as PreviewAdjustment,
+        amount: input.amount,
+      }),
+    ),
+  // --- Slice 36: retouching & repair verification (§51) ---
+  retouchCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchRetouchCases(input?.query ?? ''),
+      summary: retouchSummary(),
+    })),
+  verifyRetouch: protectedProcedure.query(() => verifyRetouch()),
+  retouchProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return retouchProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  retouchReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => retouchReport(await load(ctx.session.user.id, input.id))),
+  retouchPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        tool: z.enum(['spot-heal', 'clone', 'dodge', 'burn', 'sponge', 'dust']),
+        amount: z.number().min(-100).max(100),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      retouchPreview(await load(ctx.session.user.id, input.id), {
+        tool: input.tool as PreviewRetouchTool,
         amount: input.amount,
       }),
     ),

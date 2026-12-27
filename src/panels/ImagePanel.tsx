@@ -23,6 +23,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { AccessFormatsSection } from '@/components/image/AccessFormatsSection';
 import { AdjustmentsVerifySection } from '@/components/image/AdjustmentsVerifySection';
+import { RetouchVerifySection } from '@/components/image/RetouchVerifySection';
 import { AiSection } from '@/components/image/AiSection';
 import { AnalysisSection } from '@/components/image/AnalysisSection';
 import { AutomationSection } from '@/components/image/AutomationSection';
@@ -1799,6 +1800,7 @@ export function ImagePanel() {
             <TypeShapeVerifySection doc={doc} />
             <PaintingVerifySection doc={doc} />
             <AdjustmentsVerifySection doc={doc} />
+            <RetouchVerifySection doc={doc} />
           </>
         )}
         {doc && (

@@ -2072,6 +2072,11 @@ export const resources = {
       'image.adjustmentsVerify.report': 'Adjustments report',
       'image.adjustmentsVerify.verify': 'Verify adjustments',
       'image.adjustmentsVerify.preview': 'Split test-chart preview',
+      'image.retouchVerify.title': 'Retouching & repair verification',
+      'image.retouchVerify.search': 'Search retouch/repair checks',
+      'image.retouchVerify.report': 'Retouch report',
+      'image.retouchVerify.verify': 'Verify retouching',
+      'image.retouchVerify.preview': 'Synthetic-scene preview',
       settings: 'Settings',
       settingsProfileScope:
         'Settings for the {{profile}} profile — each profile keeps its own settings.',
