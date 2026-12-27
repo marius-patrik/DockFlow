@@ -543,6 +543,39 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_setup_applyPreset') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_setup_statistics'),
 );
+// Slice 10: placement operations.
+const placementLib = await import('../src/lib/kicad/placement');
+const { instantiateFootprint: instantiate10 } = await import('../src/lib/kicad/board');
+const board10 = emptyBoard9();
+board10.footprints = [
+  instantiate10('Resistor_SMD:R_0603_1608Metric', 'R1', '10k', 0, 0),
+  instantiate10('Resistor_SMD:R_0603_1608Metric', 'R2', '10k', 3, 9),
+  instantiate10('Resistor_SMD:R_0603_1608Metric', 'R3', '10k', 10, 4),
+];
+const distributed10 = placementLib.distributeFootprints(
+  board10,
+  board10.footprints.map((fp) => fp.uuid),
+  'horizontal',
+);
+check('placement distribute', distributed10.board.footprints[1]?.x === 5);
+const arrayed10 = placementLib.arrayFootprint(board10, board10.footprints[0]!.uuid, {
+  kind: 'grid',
+  rows: 2,
+  columns: 2,
+  pitchX: 10,
+  pitchY: 10,
+});
+check(
+  'placement array numbering',
+  arrayed10.created.length === 3 &&
+    arrayed10.board.footprints.some((fp) => fp.reference === 'R6'),
+);
+check(
+  'MCP placement tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_placement_align') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_placement_array') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_placement_setPosition'),
+);
 check(
   'MCP output tools projected',
   kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_fabricationBundle'),
