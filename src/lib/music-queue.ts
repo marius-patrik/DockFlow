@@ -153,10 +153,7 @@ export function queuedBlockEnd(state: MusicQueueState): number {
 /** Play-next / add-to-queue (slice 31): both append FIFO to the manual
  * block after current, so queued items play before the context resumes
  * and no context item is skipped. With nothing playing, appends. */
-export function enqueueQueueItem(
-  state: MusicQueueState,
-  item: MusicQueueItem,
-): MusicQueueState {
+export function enqueueQueueItem(state: MusicQueueState, item: MusicQueueItem): MusicQueueState {
   const queued = { ...item, origin: 'queued' as const };
   if (state.currentIndex < 0 || state.items.length === 0)
     return { ...state, items: [...state.items, queued] };
@@ -188,9 +185,7 @@ export function queueTiming(
   const upcoming = state.items.slice(state.currentIndex + 1);
   const current = state.currentIndex >= 0 ? state.items[state.currentIndex] : undefined;
   const currentRemaining =
-    current?.durationMs != null
-      ? Math.max(0, current.durationMs - Math.max(0, positionMs))
-      : 0;
+    current?.durationMs != null ? Math.max(0, current.durationMs - Math.max(0, positionMs)) : 0;
   const remainingMs = currentRemaining + queueDurationMs(upcoming);
   const queuedAhead = upcoming.filter((i) => queueItemOrigin(i) === 'queued').length;
   const contextAhead = upcoming.filter((i) => queueItemOrigin(i) === 'context').length;
@@ -198,9 +193,7 @@ export function queueTiming(
     (i) => i != null && i.durationMs == null,
   ).length;
   const endsAtMs =
-    state.repeat === 'off' && (current != null || upcoming.length > 0)
-      ? nowMs + remainingMs
-      : null;
+    state.repeat === 'off' && (current != null || upcoming.length > 0) ? nowMs + remainingMs : null;
   return {
     totalMs,
     remainingMs,

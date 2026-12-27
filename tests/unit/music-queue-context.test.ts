@@ -30,13 +30,7 @@ describe('music queue context (slice 31)', () => {
     let q = album();
     q = enqueueQueueItem(q, item('queued-1'));
     q = enqueueQueueItem(q, item('queued-2'));
-    expect(q.items.map((i) => i.title)).toEqual([
-      'one',
-      'queued-1',
-      'queued-2',
-      'two',
-      'three',
-    ]);
+    expect(q.items.map((i) => i.title)).toEqual(['one', 'queued-1', 'queued-2', 'two', 'three']);
     expect(q.items[1]?.origin).toBe('queued');
     // Walk next to the end: context resumes at two, then three.
     const order: string[] = [];

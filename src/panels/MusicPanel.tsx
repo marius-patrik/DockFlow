@@ -708,7 +708,13 @@ export function MusicPanel() {
                 setPlaying(false);
                 return;
               }
-              const items = [...queue.items, ...similar.map(({ track }) => ({ ...queueItemFor(track), origin: 'autoplay' as const }))];
+              const items = [
+                ...queue.items,
+                ...similar.map(({ track }) => ({
+                  ...queueItemFor(track),
+                  origin: 'autoplay' as const,
+                })),
+              ];
               const nextIndex = queue.items.length;
               setQueue({
                 ...queue,
