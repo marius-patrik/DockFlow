@@ -1489,3 +1489,23 @@ Older entries: `docs/maintenance-log-archive.md`.
   Partials: async job queue, viewport contour, deformation animation,
   large-deformation update, editable optimised body, drop test,
   electronics cooling.
+- 2026-12-27: CAD slice 11 generative design (§12): SIMP topology
+  optimisation `src/lib/cad/generative.ts` over the §11 voxel FEA
+  (density^p stiffness scaling + optimality-criteria iterations),
+  preserve/obstacle selectors, load cases sharing the simulation
+  setup, manufacturing sensitivity filters (additive overhang
+  support along build direction, milling tool-access reachability +
+  min-tool-radius smoothing, casting/die draw monotonicity),
+  material candidates with cost/kg, minimise-mass (safety-target
+  volume adaptation) / maximise-stiffness objectives, ranked
+  outcomes per material × method (mass, stiffness, physical stress,
+  safety factor, estimated cost, manufacturability, SVG thumbnail);
+  server in-memory job registry (progress/cancel/outcome count),
+  outcome filter + mass/stiffness/cost scatter, outcome-to-design
+  as grouped run-length box primitive features; panel Generative
+  section (setup, job progress, thumbnail grid + filters, detail,
+  scatter, insert); `cad.generativeMethods/Solve/Start/Job/Cancel/
+  Filter/Scatter/OutcomeToDesign` auto-MCP. 12 parity boxes flipped
+  (173 checked / 547 open), unit tests 5/5 + cad-smoke all ok.
+  Partials: voxel-box outcome body (no surface-fitted B-rep), job
+  registry in-memory only.

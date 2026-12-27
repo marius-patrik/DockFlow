@@ -672,18 +672,18 @@
 
 ## 12. Generative Design
 
-- [ ] Generative study setup: preserve geometry, obstacle geometry
-- [ ] Load cases and constraints shared with simulation setup (§11)
-- [ ] Manufacturing constraints: additive (build direction, overhang angle)
-- [ ] Manufacturing constraints: milling (tool access directions, min radius)
-- [ ] Manufacturing constraints: casting/die (draw direction)
-- [ ] Material candidates with cost/strength trade-off inputs
-- [ ] Objectives: minimise mass / maximise stiffness, safety factor target
-- [ ] Cloud/server solve job: progress, cancel, outcome count
-- [ ] Outcome exploration: thumbnail grid, filter by mass/material/method
-- [ ] Outcome detail: stress plot, mass, estimated cost
-- [ ] Outcome to design: editable solid body inserted as feature
-- [ ] Outcome comparison scatter (mass vs stiffness vs cost)
+- [x] Generative study setup: preserve geometry, obstacle geometry
+- [x] Load cases and constraints shared with simulation setup (§11)
+- [x] Manufacturing constraints: additive (build direction, overhang angle)
+- [x] Manufacturing constraints: milling (tool access directions, min radius)
+- [x] Manufacturing constraints: casting/die (draw direction)
+- [x] Material candidates with cost/strength trade-off inputs
+- [x] Objectives: minimise mass / maximise stiffness, safety factor target
+- [x] Cloud/server solve job: progress, cancel, outcome count (in-memory per-account job registry; survives panel close, not API restart)
+- [x] Outcome exploration: thumbnail grid, filter by mass/material/method
+- [x] Outcome detail: stress plot, mass, estimated cost
+- [x] Outcome to design: editable solid body inserted as feature (kept voxels merged into run-length box primitive features in a timeline group; surface-fitted B-rep smoothing remains)
+- [x] Outcome comparison scatter (mass vs stiffness vs cost)
 
 ## 13. CAM / Manufacturing
 

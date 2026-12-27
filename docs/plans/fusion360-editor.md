@@ -87,7 +87,22 @@ mesh quality + convergence, probe/reactions/safety factor, study
 comparison, PDF report; panel Simulation section;
 `cad.simulationStudyTypes/Solve/Convergence/Compare/Probe/Report`
 auto-MCP; 161 parity boxes checked, cantilever/thermal/modal
-analytic unit tests + smoke).
+analytic unit tests + smoke); slice 11 landed 2026-12-27
+(generative design §12: SIMP topology optimisation in
+`src/lib/cad/generative.ts` over the §11 FEA stack — density-scaled
+re-solves, optimality-criteria update, preserve/obstacle selectors,
+load cases sharing the simulation setup, manufacturing filters
+(additive overhang support, milling tool-access + min tool radius,
+casting/die draw monotonicity), material candidates with cost/kg,
+minimise-mass/maximise-stiffness objectives with safety-factor
+target, one ranked outcome per material × method with mass/
+stiffness/stress/safety/cost/manufacturability + SVG thumbnail;
+server job registry with progress/cancel/outcome count, outcome
+filter + mass/stiffness/cost scatter, outcome-to-design as grouped
+run-length box features; panel Generative section;
+`cad.generativeMethods/Solve/Start/Job/Cancel/Filter/Scatter/
+OutcomeToDesign` auto-MCP; 173 parity boxes checked, unit tests +
+cad-smoke generative checks).
 Implementation tracked in
 `docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency
