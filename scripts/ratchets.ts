@@ -43,6 +43,14 @@ export function measureRatchets(): Record<string, number> {
       counts[name] += text.match(re)?.length ?? 0;
     }
   }
+  // God-file ratchets (phase 2): non-vendor file sizes may only shrink.
+  // maxFileLines caps the worst offender; filesOver800/1200 count the
+  // queue. Splitting a file lowers all three; adding a new god file
+  // fails verify.
+  const lineCounts = files.map((f) => readFileSync(path.join(root, f), 'utf8').split('\n').length);
+  counts.maxFileLines = Math.max(0, ...lineCounts);
+  counts.filesOver800Lines = lineCounts.filter((n) => n > 800).length;
+  counts.filesOver1200Lines = lineCounts.filter((n) => n > 1200).length;
   // AGENTS.md size ratchet: instructions only shrink (minimal-context rule).
   counts.agentsMdLines = readFileSync(path.join(root, '.agents/AGENTS.md'), 'utf8').split(
     '\n',

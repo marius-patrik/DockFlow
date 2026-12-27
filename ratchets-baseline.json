@@ -8,5 +8,8 @@
   "eslintDisable": 6,
   "agentsMdLines": 1015,
   "paletteColorClasses": 15,
-  "profileIdentityBranches": 0
+  "profileIdentityBranches": 0,
+  "maxFileLines": 2596,
+  "filesOver800Lines": 30,
+  "filesOver1200Lines": 13
 }
