@@ -146,6 +146,8 @@ export function GitHubPanel() {
                 ['pulls', 'Pull requests'],
                 ['actions', 'Actions'],
                 ['releases', 'Releases'],
+                ['insights', 'Insights'],
+                ['packages', 'Packages'],
               ] as Array<[GitHubTab, string]>
             ).map(([value, label]) => ({
               id: `github.view.${value}`,
