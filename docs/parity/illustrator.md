@@ -138,16 +138,16 @@
 - [x] Path Eraser tool: drag to erase path sections (slice 14; unit tests + illustrator-smoke)
 - [x] Join tool: brush over two endpoints/gaps to join and trim (slice 14; unit tests + illustrator-smoke)
 - [x] Shaper tool: draw rough shapes, recognised as rect/circle/triangle/polygon
-- [ ] Shaper tool: scribble to combine shapes, scribble across to delete region
-- [ ] Shaper tool: edit recognised shape (move, resize, recolour face)
-- [ ] Shape Builder tool (Shift+M): drag across faces to merge
-- [ ] Shape Builder: Alt-click face/edge to delete; gap detection options
-- [ ] Shape Builder: colour faces from current fill, pick colour from artwork (Alt)
-- [ ] Live Paint Bucket (K): create Live Paint group from overlapping paths
-- [ ] Live Paint: fill faces, stroke edges, gap options (small/medium/large/custom paint stops at gaps)
-- [ ] Live Paint Selection tool (Shift+L): select faces/edges, recolour
-- [ ] Live Paint: expand to regular paths; release; merge adjacent same-fill faces on expand
-- [ ] Live Paint face/edge highlighting on hover with cursor feedback
+- [x] Shaper tool: scribble to combine shapes, scribble across to delete region (slice 15; unit tests + illustrator-smoke)
+- [x] Shaper tool: edit recognised shape (move, resize, recolour face) (slice 15; unit tests + illustrator-smoke)
+- [x] Shape Builder tool (Shift+M): drag across faces to merge (slice 15; unit tests + illustrator-smoke)
+- [x] Shape Builder: Alt-click face/edge to delete; gap detection options (slice 15; unit tests + illustrator-smoke)
+- [x] Shape Builder: colour faces from current fill, pick colour from artwork (Alt in Illustrator; Shift+Alt here, Alt deletes) (slice 15; unit tests + illustrator-smoke)
+- [x] Live Paint Bucket (K): create Live Paint group from overlapping paths (slice 15; unit tests + illustrator-smoke)
+- [x] Live Paint: fill faces, stroke edges, gap options (small/medium/large/custom paint stops at gaps) (slice 15; unit tests + illustrator-smoke)
+- [x] Live Paint Selection tool (Shift+L): select faces/edges, recolour (slice 15; unit tests + illustrator-smoke)
+- [x] Live Paint: expand to regular paths; release; merge adjacent same-fill faces on expand (slice 15; unit tests + illustrator-smoke)
+- [x] Live Paint face/edge highlighting on hover with cursor feedback (slice 15; unit tests + illustrator-smoke)
 - [x] Blob Brush tool (Shift+B): merged filled brush paths, fidelity/smoothness, keep selected (slice 14; unit tests + illustrator-smoke)
 - [x] Blob Brush options: size, angle, roundness, pressure variation (slice 14; unit tests + illustrator-smoke)
 - [x] Eraser tool (Shift+E): erase artwork, size/angle/roundness/pressure options (slice 14; unit tests + illustrator-smoke)

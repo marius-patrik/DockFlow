@@ -265,7 +265,31 @@ pencilPath/smoothPath/pathEraser/joinTool/knifeTool/blobBrush/
 eraserTool/drawingSnap` auto-MCP. Slice-14 partials: Shaper
 scribble/edit, Shape Builder and Live Paint (§3 remainder),
 intersection/tangent smart guides, exact brush preview, pencil
-stylus width. Remaining slices
+stylus width. Slice 15 (Shape Builder / Live Paint / Shaper,
+parity 306/714): planar face engine `src/lib/illustrator/
+live-paint.ts` — Clipper2 divide of gap-bridged closed rings into
+faces (hole rings reattached), source edges split at crossings
+with stroke inheritance, group model `livePaint`/`shaper` specs
+with junk-repair normalisation and evaluated rendering (painted
+faces under stroke-only sources, painted edges last); Shape
+Builder drag-merge with current fill, Alt-click delete, gap
+detection, Shift+Alt colour pick (Alt deletes here); Live Paint
+Bucket create/fill faces/stroke edges, gap options
+small/medium/large/custom with paint stopping at bridged gaps,
+Live Paint Selection face/edge select + recolour, expand with
+merge-adjacent-same-fill, release, hover face/edge highlight;
+Shaper recognised shapes join a Shaper group, scribble combines
+crossed shapes or deletes the region in one, sidebar edit
+move/resize/recolour; Paint sidebar; server
+`illustrator.shapeBuilder/livePaintMake/livePaintHit/
+livePaintPaintFace/livePaintPaintEdge/livePaintGap/
+livePaintExpand/livePaintRelease/paintPick/shaperGroup/
+shaperScribble/shaperEdit` auto-MCP. Slice-15 partials: faces
+are flattened-ring geometry (curves become dense polygons in
+painted output), Live Paint groups do not reflow when source
+paths are edited in isolation (re-make or change gap to
+recompute), no per-face pattern/gradient paint UI (paint value
+supports it). Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every

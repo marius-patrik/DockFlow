@@ -1305,5 +1305,86 @@ check(
     ).closed,
 );
 
+// Slice 15: Shape Builder / Live Paint / Shaper.
+const livePaint15 = await import('../src/lib/illustrator/live-paint');
+const { illustratorLivePaintProcedures } = await import('../src/server/illustrator-live-paint');
+check(
+  'slice-15 procedures present for MCP projection',
+  'shapeBuilder' in illustratorLivePaintProcedures &&
+    'livePaintMake' in illustratorLivePaintProcedures &&
+    'livePaintHit' in illustratorLivePaintProcedures &&
+    'livePaintPaintFace' in illustratorLivePaintProcedures &&
+    'livePaintPaintEdge' in illustratorLivePaintProcedures &&
+    'livePaintGap' in illustratorLivePaintProcedures &&
+    'livePaintExpand' in illustratorLivePaintProcedures &&
+    'livePaintRelease' in illustratorLivePaintProcedures &&
+    'paintPick' in illustratorLivePaintProcedures &&
+    'shaperGroup' in illustratorLivePaintProcedures &&
+    'shaperScribble' in illustratorLivePaintProcedures &&
+    'shaperEdit' in illustratorLivePaintProcedures,
+);
+const model15 = await import('../src/lib/illustrator/model');
+const rect15 = (id: string, x: number, y: number, fill: string) => ({
+  kind: 'path' as const,
+  id,
+  name: id,
+  subpaths: [
+    {
+      closed: true,
+      anchors: [
+        { point: { x, y } },
+        { point: { x: x + 100, y } },
+        { point: { x: x + 100, y: y + 100 } },
+        { point: { x, y: y + 100 } },
+      ],
+    },
+  ],
+  appearance: {
+    items: [model15.strokeItem(model15.solidPaint('#111111')), model15.fillItem(model15.solidPaint(fill))],
+    opacity: 1,
+  },
+  visible: true,
+  locked: false,
+});
+const doc15 = {
+  ...model15.createDocument(),
+  nodes: [rect15('a15', 0, 0, '#ff0000'), rect15('b15', 50, 50, '#0000ff')],
+};
+const made15 = livePaint15.makeLivePaint(c as never, doc15 as never, ['a15', 'b15']);
+const group15 = made15.document.nodes[0];
+check(
+  'live paint faces + edges',
+  group15.kind === 'group' &&
+    group15.livePaint?.faces.length === 3 &&
+    (group15.livePaint?.edges.length ?? 0) >= 6,
+);
+const painted15 = livePaint15.paintLivePaintFace(
+  made15.document,
+  made15.groupId as string,
+  { point: { x: 75, y: 75 } },
+  model15.solidPaint('#00ff00'),
+);
+check('live paint face painted', painted15.faceId !== null);
+const expanded15 = livePaint15.expandLivePaint(c as never, painted15.document, made15.groupId as string);
+check('live paint expand', expanded15.nodeIds.length >= 2);
+const built15 = livePaint15.shapeBuilder(
+  c as never,
+  doc15 as never,
+  ['a15', 'b15'],
+  [
+    { x: 25, y: 25 },
+    { x: 75, y: 75 },
+  ],
+  { fill: model15.solidPaint('#00aa00') },
+);
+check('shape builder merge', built15.mergedFaces === 2);
+const shaper15 = livePaint15.makeShaperGroup(doc15 as never, ['a15', 'b15']);
+const scribbled15 = livePaint15.shaperScribble(c as never, shaper15.document, shaper15.groupId as string, [
+  { x: 25, y: 25 },
+  { x: 125, y: 125 },
+]);
+check('shaper scribble combine', scribbled15.action === 'combine');
+
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');

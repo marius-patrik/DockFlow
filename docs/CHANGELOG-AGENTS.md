@@ -2124,3 +2124,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   stylus nib); Pen/Curvature sessions with rubber-band overlay,
   nine new tools + Drawing sidebar; 11 new `illustrator.*`
   procedures auto-MCP; unit tests 13/13 + illustrator-smoke.
+
+- 2026-12-27: Vector slice 15 Shape Builder / Live Paint / Shaper
+  (parity 296 → 306/714): planar face subdivision engine
+  `live-paint.ts` (Clipper2 divide faces + split edges, gap
+  bridging small/medium/large/custom, face/edge paint + hit-test,
+  expand with merge-same-fill, release, Shape Builder
+  merge/delete/gap detection/colour-pick, Shaper scribble
+  combine/delete + edit recognised shape) on the group model
+  (`livePaint`/`shaper` specs, junk-repair normalisation,
+  evaluated rendering); Shape Builder (Shift+M) / Live Paint
+  Bucket (K) / Live Paint Selection (Shift+L) tools + Paint
+  sidebar + hover face/edge highlight; 12 new `illustrator.*`
+  procedures auto-MCP; unit tests 9/9 (44 expectations, real
+  Clipper2) + illustrator-smoke all ok.
