@@ -116,7 +116,6 @@ describe('numeric input adoption (phases 34-39)', () => {
     expect(read('src/components/cad/GenerativeSection.tsx')).toContain('max={100}');
     expect(read('src/components/cad/DocumentsSection.tsx')).toContain('max={120}');
     expect(read('src/components/cad/HistorySection.tsx')).not.toContain('defaultValue={String(');
-    // Optional/string fields stay raw until an optional-value variant.
     expect(read('src/components/cad/ElectronicsSection.tsx')).toContain('powerW');
     expect(read('src/components/cad/GenerativeSection.tsx')).toContain('maxMass');
   });
@@ -149,5 +148,33 @@ describe('numeric input adoption (phases 34-39)', () => {
     expect(chart).toContain('{ min: -100, max: 100, step: 1 }');
     expect(chart).toContain('{ min: 4, max: 40, step: 0.1 }');
     expect(chart).toContain('{ min: 3, max: 30, step: 0.1 }');
+  });
+
+  test('CAD optional/panel fields render shared controls (phase 42)', () => {
+    const electronics = read('src/components/cad/ElectronicsSection.tsx');
+    expect(electronics).toContain('<OptionalNumericInput');
+    expect(electronics).toContain('value={component.powerW ?? null}');
+    expect(electronics).toContain('powerW: powerW ?? undefined');
+    expect(electronics).toContain('max={10000}');
+    expect(electronics).not.toContain('type="number"');
+
+    const generative = read('src/components/cad/GenerativeSection.tsx');
+    expect(generative).toContain('useState<number | null>(null)');
+    expect(generative).toContain('id="cad-generative-max-mass"');
+    expect(generative).toContain('maxMass === null || outcome.massGrams <= maxMass');
+    expect(generative).not.toContain('type="number"');
+
+    const materials = read('src/components/cad/MaterialsSection.tsx');
+    expect(materials).toContain('id="cad-face-index"');
+    expect(materials).toContain('cad-calibration-');
+    expect(materials).toContain('calibration.distance,');
+    expect(materials).not.toContain('type="number"');
+    expect(materials).not.toContain('Number(calibration.');
+
+    const panel = read('src/panels/CadPanel.tsx');
+    expect(panel).toContain('<NumericInput');
+    expect(panel).toContain('id="cad-extrude-depth"');
+    expect(panel).not.toContain('type="number"');
+    expect(panel).not.toContain('Number(event.target.value)');
   });
 });
