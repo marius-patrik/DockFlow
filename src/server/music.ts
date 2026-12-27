@@ -5,6 +5,7 @@ import { musicLibraryProcedures } from './music/library-procedures';
 import { musicPlaylistProcedures } from './music/playlist-procedures';
 import { musicQueueProcedures } from './music/queue-procedures';
 import { musicStatisticsProcedures } from './music/statistics-procedures';
+import { musicAccessibilityProcedures } from './music-accessibility';
 import { musicAnalysisProcedures } from './music-analysis';
 import { musicAutomationProcedures } from './music-automation';
 import { musicAutomixProcedures } from './music-automix';
@@ -34,6 +35,7 @@ export { handleMusicStream } from './music/handle-music-stream';
  * slice modules), one function per file for the shared helpers.
  */
 export const musicRouter = t.router({
+  ...musicAccessibilityProcedures,
   ...musicAutomationProcedures,
   ...musicRadioProcedures,
   ...musicPodcastProcedures,
