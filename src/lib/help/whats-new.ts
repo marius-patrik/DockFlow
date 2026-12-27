@@ -1283,4 +1283,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
   },
+  {
+    date: '2026-12-27',
+    title: 'Music Radio: song/artist/genre/mood seeded radio, ICY artwork lookup',
+    surface: 'Music panel',
+  },
 ];

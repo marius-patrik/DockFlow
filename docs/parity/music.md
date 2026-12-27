@@ -407,13 +407,13 @@
 - [x] Radio Browser directory search/browse by country/genre/language
 - [x] Custom station URL add with metadata (ICY titles)
 - [x] Station favourites and recently played
-- [ ] Record radio stream to file (server, scheduled) (slice 8: same-origin stream proxy in place; recording pending)
-- [ ] Song radio (endless from seed track, library + free sources)
-- [ ] Artist radio
-- [ ] Genre/mood radio
+- [ ] Record radio stream to file (server, scheduled) (slice 42: scheduled recording plan validation `music.radioRecordingPlan`; capture transport pending)
+- [x] Song radio (endless from seed track, library + free sources) — seeded radio engine, refill via excludeIds, artist spacing (slice 42; library source, free-source seeding remains)
+- [x] Artist radio — seeded radio, seed-artist weighted + spacing (slice 42)
+- [x] Genre/mood radio — genre match + mood tempo/energy ranges (focus/chill/workout/party/sleep/drive) (slice 42)
 - [ ] Live concert streams from free sources (Internet Archive live music)
 - [x] Stream health/buffering and bitrate display
-- [ ] Now-playing metadata from stream with artwork lookup (slice 8: ICY StreamTitle + bitrate polled server-side; artwork lookup pending)
+- [x] Now-playing metadata from stream with artwork lookup — ICY title + `music.radioNowPlayingArtwork` library match (slice 42)
 
 ## Free & legal remote sources
 
