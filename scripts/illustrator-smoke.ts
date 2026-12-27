@@ -2022,5 +2022,25 @@ check(
     prefs29.convertUnit(1, 'in', 'pt') === 72,
 );
 
+// Slice 30: accessibility depth (§24).
+const a11y30 = await import('../src/lib/illustrator/accessibility');
+const { illustratorAccessibilityProcedures: a11yProcs30 } = await import(
+  '../src/server/illustrator-accessibility'
+);
+check(
+  'slice30 procedures present (auto-MCP)',
+  'accessibilityCatalogue' in a11yProcs30 && 'accessibilityOp' in a11yProcs30,
+);
+check(
+  'slice30 tree/stops/announce/audit/contrast',
+  a11y30.accessibilityTree(createDocument()).role === 'document' &&
+    a11y30.keyboardNavStops(createDocument()).length >= 0 &&
+    a11y30.announce({ type: 'message', severity: 'error', message: 'x' }, 'cs').startsWith('Chyba') &&
+    a11y30.altTextAudit(createDocument()).total >= 0 &&
+    a11y30.contrastRatio('#000000', '#ffffff') === 21 &&
+    a11y30.contrastPresets().length === 5,
+);
+
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
