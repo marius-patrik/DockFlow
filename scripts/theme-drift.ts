@@ -1,7 +1,7 @@
 /**
  * Registry <-> CSS drift gate (docs/CUSTOMIZATION-AUDIT.md F8/F10).
  *
- * Theme defaults live twice: `src/lib/theme.ts` (registry, dark/light per
+ * Theme defaults live twice: `src/lib/theme-registry.ts` (dark/light per
  * var, drives the ThemeEditor) and `src/index.css` (:root = dark default,
  * .light overrides). Nothing checked they agree, and profile layers could
  * set vars the registry never heard of (invisible in the editor).

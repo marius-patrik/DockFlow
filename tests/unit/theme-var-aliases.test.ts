@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { migrateThemeVars } from '../../src/lib/migrate-theme-vars';
-import { parseThemeOverrides, THEME_VARIABLES } from '../../src/lib/theme';
+import { parseThemeOverrides } from '../../src/lib/theme';
+import { THEME_VARIABLES } from '../../src/lib/theme-registry';
 import { THEME_VAR_ALIASES } from '../../src/lib/theme-var-aliases';
 
 describe('theme var aliases', () => {
