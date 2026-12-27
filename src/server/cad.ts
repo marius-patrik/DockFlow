@@ -61,6 +61,7 @@ import {
   parseAddInManifest,
   runCadScript,
 } from '../lib/cad/customisation';
+import { CAD_RECOVERY_PREFIX, normalizeCadDocumentMeta } from '../lib/cad/documents';
 import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../lib/cad/drawing-export';
 import {
   DRAWING_GDT_SYMBOLS,
@@ -160,6 +161,7 @@ import type {
 import { parseBoard } from '../lib/kicad/board';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
+import { cadDocumentsRouter } from './cad-documents';
 import {
   accessibilityInput,
   camGeometryInput,
@@ -188,8 +190,6 @@ import {
   runRenderQueue,
   storyboardRenderOptions,
 } from './cad-render';
-import { cadDocumentsRouter } from './cad-documents';
-import { CAD_RECOVERY_PREFIX, normalizeCadDocumentMeta } from '../lib/cad/documents';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**

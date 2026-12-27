@@ -170,10 +170,18 @@ export function parseCadLength(input: string, fallbackUnit: CadDisplayUnit): num
   const unitMatch = trimmed.match(/(mm|cm|m|in|ft|"|')\s*$/);
   const unitToken = unitMatch?.[1];
   const unit: CadDisplayUnit =
-    unitToken === '"' ? 'in' : unitToken === "'" ? 'ft' : ((unitToken as CadDisplayUnit) ?? fallbackUnit);
+    unitToken === '"'
+      ? 'in'
+      : unitToken === "'"
+        ? 'ft'
+        : ((unitToken as CadDisplayUnit) ?? fallbackUnit);
   const numeric = (unitMatch ? trimmed.slice(0, unitMatch.index) : trimmed).trim();
   const fraction = numeric.match(/^(-?\d+)?\s*(?:(\d+)\s*\/\s*(\d+))?$/);
-  if (fraction && (fraction[2] !== undefined || fraction[1] !== undefined) && numeric.includes('/')) {
+  if (
+    fraction &&
+    (fraction[2] !== undefined || fraction[1] !== undefined) &&
+    numeric.includes('/')
+  ) {
     const whole = fraction[1] ? Number(fraction[1]) : 0;
     const denominator = Number(fraction[3]);
     if (!denominator) return null;
@@ -350,10 +358,7 @@ export interface CadLibraryQuery {
 }
 
 function fold(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
+  return value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
 /** Search/filter/sort the account library: pinned first, then recent. */
@@ -448,7 +453,10 @@ export function cadDesignThumbnailSvg(design: CadDesign, name = ''): string {
       else if (entity.type === 'circle') {
         for (let i = 0; i < 24; i += 1) {
           const angle = (i / 24) * Math.PI * 2;
-          points.push([entity.cx + entity.r * Math.cos(angle), entity.cy + entity.r * Math.sin(angle)]);
+          points.push([
+            entity.cx + entity.r * Math.cos(angle),
+            entity.cy + entity.r * Math.sin(angle),
+          ]);
         }
       } else points.push([entity.x1, entity.y1], [entity.xm, entity.ym], [entity.x2, entity.y2]);
     }
@@ -470,7 +478,13 @@ export function cadDesignThumbnailSvg(design: CadDesign, name = ''): string {
     42 - (y - (minY + maxY) / 2) * scale - z * scale * 0.35,
   ];
   const ring = (z: number) =>
-    points.map(([x, y]) => project(x, y, z).map((value) => value.toFixed(1)).join(',')).join(' ');
+    points
+      .map(([x, y]) =>
+        project(x, y, z)
+          .map((value) => value.toFixed(1))
+          .join(','),
+      )
+      .join(' ');
   const spokes = points
     .filter((_, index) => index % Math.max(1, Math.floor(points.length / 8)) === 0)
     .map(([x, y]) => {

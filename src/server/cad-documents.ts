@@ -2,20 +2,20 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, like } from 'drizzle-orm';
 import { z } from 'zod';
 import { cadDesigns } from '../db/schema';
-import type { CadDesign, CadDocumentMeta } from '../lib/cad-types';
 import {
   CAD_RECOVERY_PREFIX,
   CAD_TEMPLATES,
+  type CadLibraryEntry,
   cadDesignFromTemplate,
   cadDesignThumbnailSvg,
   cadProjectTree,
   cadRecentDesigns,
   cadRecoveryOffer,
-  type CadLibraryEntry,
   normalizeCadDocumentMeta,
   searchCadLibrary,
   validateCustomProperties,
 } from '../lib/cad/documents';
+import type { CadDesign, CadDocumentMeta } from '../lib/cad-types';
 import { designInput, documentMetaInput } from './cad-input';
 import { protectedProcedure, requireDb, t } from './procedure';
 
@@ -48,7 +48,10 @@ function toEntry(row: Row): CadLibraryEntry {
     meta: metaOf(row),
     materialId: design?.bodyMaterialId ?? null,
     featureCount: design?.features?.length ?? 0,
-    thumbnailSvg: cadDesignThumbnailSvg(design ?? { version: 1, units: 'mm', features: [] }, row.name),
+    thumbnailSvg: cadDesignThumbnailSvg(
+      design ?? { version: 1, units: 'mm', features: [] },
+      row.name,
+    ),
   };
 }
 
@@ -88,7 +91,10 @@ async function writeMeta(row: Row, meta: CadDocumentMeta, name?: string): Promis
 
 function assertWritable(meta: CadDocumentMeta) {
   if (meta.readOnly) {
-    throw new TRPCError({ code: 'FORBIDDEN', message: 'Design is read-only; save a copy to edit it' });
+    throw new TRPCError({
+      code: 'FORBIDDEN',
+      message: 'Design is read-only; save a copy to edit it',
+    });
   }
 }
 
@@ -118,7 +124,12 @@ export const cadDocumentsRouter = t.router({
         .insert(cadDesigns)
         .values({ userId: ctx.session.user.id, name: input.name, document: design })
         .returning();
-      return { id: row.id, name: row.name, document: design, updatedAt: row.updatedAt.toISOString() };
+      return {
+        id: row.id,
+        name: row.name,
+        document: design,
+        updatedAt: row.updatedAt.toISOString(),
+      };
     }),
 
   library: protectedProcedure
@@ -148,7 +159,10 @@ export const cadDocumentsRouter = t.router({
     const row = await ownedRow(ctx.session.user.id, input.id);
     const meta = metaOf(row);
     if (meta.trashedAt) {
-      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Design is in the trash; restore it first' });
+      throw new TRPCError({
+        code: 'BAD_REQUEST',
+        message: 'Design is in the trash; restore it first',
+      });
     }
     meta.lastOpenedAt = new Date().toISOString();
     meta.hiddenFromRecent = false;
@@ -252,7 +266,12 @@ export const cadDocumentsRouter = t.router({
           document: design,
         })
         .returning();
-      return { id: copy.id, name: copy.name, document: design, updatedAt: copy.updatedAt.toISOString() };
+      return {
+        id: copy.id,
+        name: copy.name,
+        document: design,
+        updatedAt: copy.updatedAt.toISOString(),
+      };
     }),
 
   /** Save As: rename + move the design itself. */
