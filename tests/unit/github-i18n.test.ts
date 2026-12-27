@@ -433,4 +433,32 @@ describe('github i18n (Repository slices 27-38)', () => {
     // Tab label stays a string beside the new namespace.
     expect(locales.en['repository.tab.settings']).toBe('Settings');
   });
+
+  test('slice 39 orgs surfaces are localised and actually translated', () => {
+    const count = Object.keys(locales.en).filter((key) =>
+      key.startsWith('repository.orgsPage.'),
+    ).length;
+    expect(count).toBeGreaterThan(200);
+    expect(locales.cs['repository.orgsPage.newTeam']).not.toBe(
+      locales.en['repository.orgsPage.newTeam'],
+    );
+    expect(locales.sk['repository.orgsPage.addMember']).not.toBe(
+      locales.en['repository.orgsPage.addMember'],
+    );
+    expect(locales.cs['repository.orgsPage.privilegesTitle']).not.toBe(
+      locales.en['repository.orgsPage.privilegesTitle'],
+    );
+    expect(locales.sk['repository.orgsPage.samlTitle']).not.toBe(
+      locales.en['repository.orgsPage.samlTitle'],
+    );
+    expect(locales.cs['repository.orgsPage.privMembersCanCreateRepositoriesLabel']).not.toBe(
+      locales.en['repository.orgsPage.privMembersCanCreateRepositoriesLabel'],
+    );
+    // Interpolated keys keep placeholders in every locale.
+    for (const locale of [locales.en, locales.cs, locales.sk]) {
+      expect(locale['repository.orgsPage.removeMemberDesc']).toContain('{{username}}');
+      expect(locale['repository.orgsPage.removeMemberDesc']).toContain('{{org}}');
+      expect(locale['repository.orgsPage.samlSummaryConfigured']).toContain('{{count}}');
+    }
+  });
 });

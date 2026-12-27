@@ -726,9 +726,9 @@ check(
       server.includes('githubOrgAuditLog') &&
       server.includes('samlIdentityProvider') &&
       trpc.includes('...githubOrgSettingsProcedures') &&
-      ui.includes('Member privileges') &&
-      ui.includes('Audit log') &&
-      ui.includes('SAML single sign-on') &&
+      ui.includes('repository.orgsPage.privilegesTitle') &&
+      ui.includes('repository.orgsPage.auditTitle') &&
+      ui.includes('repository.orgsPage.samlTitle') &&
       orgs.includes('<OrgSettings'),
   ),
 );
@@ -1116,6 +1116,28 @@ check(
       en.includes('settingsPage: {') &&
       cs.includes('settingsPage: {') &&
       sk.includes('settingsPage: {'),
+  ),
+);
+
+check(
+  'slice 39 i18n orgs surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/orgs.tsx',
+      '../src/components/github/org-settings.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([orgs, settings, en, cs, sk]) =>
+      orgs.includes('repository.orgsPage.newTeam') &&
+      orgs.includes('repository.orgsPage.removeMemberDesc') &&
+      settings.includes('repository.orgsPage.privilegesTitle') &&
+      settings.includes('repository.orgsPage.samlSummaryConfigured') &&
+      en.includes('orgsPage: {') &&
+      cs.includes('orgsPage: {') &&
+      sk.includes('orgsPage: {'),
   ),
 );
 
