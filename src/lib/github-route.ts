@@ -16,7 +16,8 @@ export type GitHubRepoTab =
   | 'discussions'
   | 'actions'
   | 'releases'
-  | 'security';
+  | 'security'
+  | 'settings';
 
 export type GitHubRoute =
   | { kind: 'home' }
@@ -73,6 +74,7 @@ const REPO_TABS: Record<string, GitHubRepoTab> = {
   actions: 'actions',
   releases: 'releases',
   security: 'security',
+  settings: 'settings',
 };
 
 /** Parse a github.com (or api.github.com) URL into an in-app route. */

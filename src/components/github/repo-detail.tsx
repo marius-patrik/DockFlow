@@ -37,7 +37,7 @@ import { DiscussionsTab } from './discussions';
 import { BranchesTab, CommitsTab, TagsTab } from './refs';
 import { ReleasesTab } from './releases';
 import { SecurityTab } from './security';
-import { RepoSocialActions, TopicsEditor } from './social';
+import { SettingsTab } from './settings';
 import {
   LabelChips,
   MarkdownBody,
@@ -47,6 +47,7 @@ import {
   splitRepo,
   UserChip,
 } from './shared';
+import { RepoSocialActions, TopicsEditor } from './social';
 
 const TABS: Array<[GitHubRepoTab, string]> = [
   ['overview', 'Overview'],
@@ -60,6 +61,7 @@ const TABS: Array<[GitHubRepoTab, string]> = [
   ['actions', 'Actions'],
   ['releases', 'Releases'],
   ['security', 'Security'],
+  ['settings', 'Settings'],
 ];
 
 function Loading() {
@@ -429,6 +431,10 @@ export function RepoDetail({
 
         <TabsContent value="security" className="flex min-h-0 flex-1 flex-col">
           <SecurityTab fullName={fullName} />
+        </TabsContent>
+
+        <TabsContent value="settings" className="flex min-h-0 flex-1 flex-col">
+          <SettingsTab fullName={fullName} />
         </TabsContent>
       </Tabs>
 
