@@ -415,35 +415,35 @@ reference/history load just-in-time). Update it same-change.
 
 ## Autonomy & gates (research applied 2026-12-27; plan: `docs/plans/autonomy.md`)
 
-- Bottleneck is verification/integration, not generation: deterministic
-  gates first, LLM review second, human only for irreversible risk.
+- Bottleneck is verification/integration: deterministic gates first, LLM review second, human only for irreversible risk.
 - Risk tiers (`bun scripts/risk-tier.ts` on your change): 0 docs-only
   auto-merge, 1 ordinary (agent review + skim), 2 schema/auth/deps/
   >25 files (human deep review), 3 gates/CI/secrets/AGENTS/ADR/frozen
   tests (human-only decision, agent drafts). Never edit gates, CI,
   `tests/acceptance/` or baselines to make your own change pass.
-- Heavy commands (full typecheck/build/e2e) go through the semaphore:
-  `bun scripts/heavy-gate.ts -- bun run typecheck` (max 2 concurrent;
-  editing/reading unlimited).
-- Worktree-by-default (phase 2, enforced): coordinator dispatches via
-  `bun scripts/dispatch.ts <task>` (slot + worktree/branch + `.slot.env`
-  always; no shared-checkout mode). One agent = one slot/worktree/
-  branch/port-block/schema. Direct commits on main are blocked by
-  `scripts/worktree-guard.ts` + `.githooks/pre-commit`
-  (`bun scripts/install-hooks.ts` once per clone; integration escape
-  `DOCKFLOW_ALLOW_MAIN_COMMIT=1`). Integrate serially via
-  `bun scripts/merge-queue.ts <branch>` (lock, clean-main check, fast
-  gates); main stays green; release slot + remove worktree after merge.
+- Heavy commands via semaphore: `bun scripts/heavy-gate.ts -- bun run
+  typecheck` (max 2 concurrent; editing/reading unlimited).
+- Branch model (Patrik 2026-12-27): `dev` = integration, `main` =
+  release/promotion only (PR dev -> main). Worktrees branch off `dev`,
+  merge into `dev`. GitHub `dev` protected: PR-merge only, no direct/
+  force push, no deletion, admins included; local merge-queue results
+  reach GitHub `dev` via PR, never direct push.
+- Worktree-by-default (enforced): dispatch via
+  `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
+  `.slot.env`; no shared checkout). One agent = one slot/worktree/
+  branch/port-block/schema. Direct `dev`/`main` commits blocked by
+  `scripts/worktree-guard.ts` + `.githooks/pre-commit` (escape
+  `DOCKFLOW_ALLOW_MAIN_COMMIT=1`). Integrate serially into `dev` via
+  `bun scripts/merge-queue.ts <branch>`; release slot after merge.
 - Never weaken tests to pass: no added skip/retry/timeout inflation
   (`bun scripts/ci-classify.ts <log> --diff <patch>` detects it).
   Every bug fix lands with a regression test; new pure lib gets unit +
   property tests where an invariant exists.
 - Ratchets only shrink (`scripts/ratchets.ts`: any/as/suppressions, profile-identity branches (0), shell hardcoded colours/arbitrary-px, this file's line count — adding a rule means deleting/pruning
   elsewhere; rule added only after the same mistake twice); coverage
-  floor only rises (`scripts/coverage-ratchet.ts`, baseline
-  `coverage-baseline.json`). This file
-  holds binding rules + gotchas only; architecture reference is
-  `docs/agents/architecture.md`, history `docs/CHANGELOG-AGENTS.md`.
+  floor only rises (`scripts/coverage-ratchet.ts`). Binding rules +
+  gotchas only; architecture `docs/agents/architecture.md`, history
+  `docs/CHANGELOG-AGENTS.md`.
 - Strict-plus TS (`scripts/strict-plus.ts`, baseline
   `strict-plus-baseline.json`): error counts per flag
   (exactOptionalPropertyTypes / noUncheckedIndexedAccess) only shrink;

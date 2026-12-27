@@ -5289,3 +5289,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   analytic volumes. 6 parity boxes flipped (528 checked / 190 open
   of 718).
 - 2026-12-27: Canonical todo is now a table (#/Item/Section/Priority/Active/Branch/Related/Status, rows 1–100) at `.agents/TODO.md`, symlinked at root as `PLAN.md`; AGENTS rule updated same-change.
+- 2026-12-27 dev branch model (Patrik 22:43): `dev` created from
+  `main` as the integration branch, GitHub-protected (PR-merge only,
+  no direct/force push, no deletion, admins included); worktrees
+  branch off `dev` (`agent-slot`) and merge into `dev`
+  (`merge-queue`); direct `dev`/`main` commits blocked
+  (`worktree-guard`); `main` is release/promotion only via PR
+  dev -> main. CI `Verify` not required yet (currently red).

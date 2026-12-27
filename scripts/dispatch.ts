@@ -88,4 +88,6 @@ console.log(`  integrate: bun scripts/merge-queue.ts ${slot.branch}`);
 console.log(
   '  rules:    commit atomically in the worktree; heavy commands via scripts/heavy-gate.ts;',
 );
-console.log('            never commit on main (scripts/worktree-guard.ts enforces).');
+console.log(
+  '            branch off dev, merge into dev; never commit on dev/main (guard enforces).',
+);
