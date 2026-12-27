@@ -120,6 +120,7 @@ import {
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
 import { runActiveToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
+import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { useFileWatch } from '@/lib/watch';
 import type { AppRouter } from '@/server/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
@@ -740,6 +741,35 @@ function DockflowShell() {
           updateSettingsValues({
             'general.centeredLayout': loadLocalSettings().values['general.centeredLayout'] !== true,
           }),
+      }),
+      // UI zoom keeps mod+=/-/0 free for the Browser/PDF panels' own
+      // zoom, so the whole-interface scale lives on mod+alt+=/-/0.
+      ...(
+        [
+          ['view.zoom-in', 'Zoom in (UI)', 'mod+alt+=', 1],
+          ['view.zoom-out', 'Zoom out (UI)', 'mod+alt+-', -1],
+        ] as const
+      ).map(([id, label, defaultBinding, direction]) =>
+        registerCommand({
+          id,
+          label,
+          category: 'View',
+          defaultBinding,
+          handler: () =>
+            updateSettingsValues({
+              'appearance.uiScale': stepUiScale(
+                loadLocalSettings().values['appearance.uiScale'],
+                direction,
+              ),
+            }),
+        }),
+      ),
+      registerCommand({
+        id: 'view.zoom-reset',
+        label: 'Reset zoom (UI)',
+        category: 'View',
+        defaultBinding: 'mod+alt+0',
+        handler: () => updateSettingsValues({ 'appearance.uiScale': 100 }),
       }),
       registerCommand({
         id: 'view.edit-shell-layout',

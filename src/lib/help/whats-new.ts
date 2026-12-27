@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'UI zoom 80-150% in Settings, on its own shortcuts',
+    surface: 'Settings → Appearance',
+  },
+  {
+    date: '2026-12-27',
     title: 'Contextual help: a ? on Keychain, Database, Diagram and Settings explains the surface',
     surface: 'Toolbar',
   },

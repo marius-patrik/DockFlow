@@ -1326,3 +1326,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   lock, duplicate, arrays, align/distribute/arrange). Parity
   60→64 checked / 469 open (4 flipped; lock + connected-track drag
   annotated partial). Verified unit tests 5/5 + kicad-smoke all ok.
+
+- 2026-12-27: UX phase 11 UI zoom (§11 P1): `appearance.uiScale`
+  slider 80–150% (theme-managed like fontSize), CSS `zoom` applied in
+  `applySettings` (px+rem, independent of browser zoom), pure
+  `src/lib/ui-scale/` resolve/step (80/90/100/110/125/150),
+  `view.zoom-in/out/reset` commands on mod+alt+=/-/0 (mod+=/-/0 stay
+  with Browser/PDF panel zoom), what's-new entry. Unit tests
+  `ui-scale.test.ts`. Contract `docs/plans/ux-phase11.md`.

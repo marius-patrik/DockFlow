@@ -329,8 +329,11 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   idiomatic, no hover-only actions.
 - [ ] **P1** Multi-window/floating: geometry persists per display,
   off-screen recovery, snap to edges/corners with guides.
-- [ ] **P1** Zoom levels (UI scale 80–150%) as a setting + shortcuts,
-  independent of browser zoom; layout survives each step.
+- [x] **P1** Zoom levels (UI scale 80–150%) as a setting + shortcuts,
+  independent of browser zoom; layout survives each step — evidence:
+  `appearance.uiScale` slider + `view.zoom-in/out/reset`
+  (mod+alt+=/-/0; mod+=/-/0 stay with Browser/PDF zoom), CSS zoom in
+  `applySettings`, unit tests `ui-scale.test.ts` (phase 11).
 - [ ] **P2** Foldable/ultrawide: max content widths, centred launchpad,
   secondary areas use the space sensibly.
 

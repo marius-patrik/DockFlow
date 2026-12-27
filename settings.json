@@ -842,6 +842,16 @@
           "step": 1
         },
         {
+          "key": "appearance.uiScale",
+          "label": "UI zoom",
+          "description": "Whole-interface scale in percent, independent of browser zoom. Applies immediately; also on the zoom shortcuts in Settings \u2192 Keybindings.",
+          "type": "slider",
+          "default": 100,
+          "min": 80,
+          "max": 150,
+          "step": 5
+        },
+        {
           "key": "appearance.tabDisplay",
           "label": "Tab display",
           "description": "How Dockview panel tabs are labelled. Applies immediately.",
