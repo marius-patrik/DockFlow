@@ -16,6 +16,7 @@ import { normalizePointCloud } from '@/lib/blender/evaluate-point-cloud';
 import { evaluateSurfaceMesh } from '@/lib/blender/evaluate-surface';
 import { evaluateVolumeMesh } from '@/lib/blender/evaluate-volume';
 import { materialViewportParams, normalizeMaterials } from '@/lib/blender/materials';
+import { effectiveMaterial } from '@/lib/blender/shader-evaluate';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
 import { weightToColor } from '@/lib/blender/paint';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
@@ -382,7 +383,7 @@ export function BlenderViewport(props: Props) {
             const slotMaterials = (object.materialSlots ?? []).map((slot) => {
               const material = slot.materialId ? materialsById.get(slot.materialId) : undefined;
               if (!material || weightGroup) return null;
-              const params = materialViewportParams(material);
+              const params = materialViewportParams(effectiveMaterial(material));
               return new Three.MeshPhysicalMaterial({
                 color: params.color,
                 metalness: params.metalness,

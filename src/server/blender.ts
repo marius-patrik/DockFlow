@@ -45,6 +45,7 @@ import { curveInput, curveOperatorInput } from './blender-curve-input';
 import { latticeProcedures } from './blender-lattice';
 import { latticeInput } from './blender-lattice-input';
 import { materialProcedures } from './blender-materials';
+import { shaderNodeProcedures } from './blender-shader-nodes';
 import { materialInput, materialSlotInput } from './blender-materials-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
@@ -930,6 +931,7 @@ export const blenderRouter = t.router({
   ...paintProcedures,
   ...uvProcedures,
   ...materialProcedures,
+  ...shaderNodeProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {

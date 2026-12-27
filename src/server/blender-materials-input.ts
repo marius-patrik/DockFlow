@@ -39,6 +39,41 @@ export const principledInput = z.object({
   thinFilmIor: z.number().finite().min(1).max(10),
 });
 
+export const shaderNodeTreeInput = z.object({
+  nodes: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(100),
+        type: z.string().min(1).max(100),
+        name: z.string().max(100),
+        x: z.number().finite(),
+        y: z.number().finite(),
+        muted: z.boolean().optional(),
+        inputs: z.record(z.string().max(100), z.union([z.number().finite(), vec3])),
+        props: z.record(
+          z.string().max(100),
+          z.union([z.string().max(500), z.number().finite(), z.boolean()]),
+        ),
+        stops: z
+          .array(z.object({ position: unit, color: vec3 }))
+          .max(32)
+          .optional(),
+      }),
+    )
+    .max(512),
+  links: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(100),
+        fromNode: z.string().max(100),
+        fromSocket: z.string().max(100),
+        toNode: z.string().max(100),
+        toSocket: z.string().max(100),
+      }),
+    )
+    .max(2048),
+});
+
 export const materialInput = z.object({
   id: z.string().min(1).max(100),
   name: z.string().trim().min(1).max(200),
@@ -56,6 +91,7 @@ export const materialInput = z.object({
   viewportColor: z.string().regex(/^#[0-9a-fA-F]{6}$/),
   preview: z.enum(['sphere', 'cube', 'hair', 'cloth']),
   fakeUser: z.boolean(),
+  nodeTree: shaderNodeTreeInput.optional(),
 });
 
 export const materialSlotInput = z.object({

@@ -6,6 +6,7 @@ import { normalizePointCloud } from './evaluate-point-cloud';
 import { evaluateSurfaceMesh } from './evaluate-surface';
 import { evaluateVolumeMesh } from './evaluate-volume';
 import { materialToGltf, normalizeMaterials } from './materials';
+import { effectiveMaterial } from './shader-evaluate';
 import { faceNormal } from './mesh-operators';
 import { primitiveMesh } from './primitive-mesh';
 import { cameraFieldOfView, defaultCamera, defaultLight } from './scene-objects';
@@ -364,7 +365,7 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
       const slot = object.materialSlots?.[slotIndex];
       const material = slot?.materialId ? materialsById.get(slot.materialId) : undefined;
       const gltfMaterial = material
-        ? materialToGltf(material)
+        ? materialToGltf(effectiveMaterial(material))
         : {
             name: `${object.name} Material`,
             pbrMetallicRoughness: {
