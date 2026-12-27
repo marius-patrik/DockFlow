@@ -5165,3 +5165,6 @@ Older entries: `docs/maintenance-log-archive.md`.
   load reject; `ensureBuiltinProfile` no longer caches a rejected
   load forever. Regression test: every built-in activation patch
   carries a non-empty resolved base + theme vars.
+- 2026-12-27: Sidebar account footer rows compacted (sm row size,
+  muted icons, tighter menu gap, language value right-aligned)
+  after Patrik screenshot feedback.
