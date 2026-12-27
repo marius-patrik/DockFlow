@@ -516,10 +516,55 @@ export function buildVertexBatches(doc: VectorDocument, selectedId: string | nul
             const triangles =
               item.paint.type === 'solid' ? earClip(polygon) : subdivide(earClip(polygon), 14);
             for (const pt of triangles) {
+              // Gradient-on-stroke along/across: stroke-local coordinates
+              // from the nearest centreline segment (parity §8).
+              let context: { strokeU?: number; strokeV?: number } = {};
+              if (
+                item.paint.type === 'gradient' &&
+                (item.paint.strokeMode === 'along' || item.paint.strokeMode === 'across') &&
+                pts.length > 1
+              ) {
+                let best = { d: Number.POSITIVE_INFINITY, u: 0, side: 0 };
+                let travelled = 0;
+                const total =
+                  pts.reduce(
+                    (sum, q, i) =>
+                      i === 0 ? sum : sum + Math.hypot(q.x - pts[i - 1].x, q.y - pts[i - 1].y),
+                    0,
+                  ) || 1;
+                for (let i = 0; i < pts.length - 1; i++) {
+                  const a = pts[i];
+                  const b = pts[i + 1];
+                  const dx = b.x - a.x;
+                  const dy = b.y - a.y;
+                  const len = Math.hypot(dx, dy) || 1e-9;
+                  const t = Math.min(
+                    1,
+                    Math.max(0, ((pt.x - a.x) * dx + (pt.y - a.y) * dy) / (len * len)),
+                  );
+                  const cx = a.x + dx * t;
+                  const cy = a.y + dy * t;
+                  const d = Math.hypot(pt.x - cx, pt.y - cy);
+                  if (d < best.d)
+                    best = {
+                      d,
+                      u: (travelled + len * t) / total,
+                      side: Math.sign(dx * (pt.y - cy) - dy * (pt.x - cx)) || 1,
+                    };
+                  travelled += len;
+                }
+                context = {
+                  strokeU: best.u,
+                  strokeV: Math.min(
+                    1,
+                    Math.max(0, 0.5 + (best.side * best.d) / Math.max(item.stroke.weight, 1)),
+                  ),
+                };
+              }
               push(
                 item.blendMode,
                 pt,
-                paintColorAt(item.paint, pt, bounds, doc.swatches, opacity),
+                paintColorAt(item.paint, pt, bounds, doc.swatches, opacity, context),
                 evaluated,
               );
             }

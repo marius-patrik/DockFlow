@@ -37,6 +37,7 @@ import {
   setGraphicStyleOptions,
 } from '@/lib/illustrator/appearance-stack';
 import { WIDTH_PROFILES } from '@/lib/illustrator/brushes';
+import { GradientEditor } from './GradientEditor';
 import {
   contrastRatio,
   type HarmonyRule,
@@ -89,7 +90,9 @@ function PaintPreview({ paint, swatches }: { paint: Paint; swatches: Swatch[] })
     background =
       paint.gradientType === 'linear'
         ? `linear-gradient(${paint.angle + 90}deg, ${stops})`
-        : `radial-gradient(circle, ${stops})`;
+        : paint.gradientType === 'radial'
+          ? `radial-gradient(circle, ${stops})`
+          : `linear-gradient(135deg, ${stops})`;
   } else if (paint.type === 'pattern') {
     background = `repeating-linear-gradient(45deg, ${paint.foreground} 0 4px, ${paint.background ?? 'transparent'} 4px 8px)`;
   }
@@ -145,10 +148,12 @@ function NumberField({
 function PaintEditor({
   paint,
   swatches,
+  isStroke,
   onChange,
 }: {
   paint: Paint;
   swatches: Swatch[];
+  isStroke?: boolean;
   onChange: (paint: Paint) => void;
 }) {
   return (
@@ -213,137 +218,7 @@ function PaintEditor({
         </div>
       )}
       {paint.type === 'gradient' && (
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              className="h-7 rounded border bg-background px-1 text-xs"
-              aria-label="Gradient type"
-              value={paint.gradientType}
-              onChange={(event) =>
-                onChange({
-                  ...paint,
-                  gradientType: event.target.value as 'linear' | 'radial',
-                })
-              }
-            >
-              <option value="linear">Linear</option>
-              <option value="radial">Radial</option>
-            </select>
-            {paint.gradientType === 'linear' ? (
-              <NumberField
-                label="Angle"
-                value={paint.angle}
-                min={-360}
-                max={360}
-                onChange={(angle) => onChange({ ...paint, angle })}
-              />
-            ) : (
-              <NumberField
-                label="Aspect"
-                value={paint.aspectRatio}
-                min={0.1}
-                max={4}
-                step={0.1}
-                onChange={(aspectRatio) => onChange({ ...paint, aspectRatio })}
-              />
-            )}
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-7 text-xs"
-              onClick={() =>
-                onChange({
-                  ...paint,
-                  stops: paint.stops.map((s) => ({ ...s, offset: 1 - s.offset })).reverse(),
-                })
-              }
-            >
-              Reverse
-            </Button>
-          </div>
-          <div
-            className="h-5 rounded border"
-            style={{
-              background: `linear-gradient(90deg, ${paint.stops
-                .map((s) => `${s.color} ${Math.round(s.offset * 100)}%`)
-                .join(', ')})`,
-            }}
-          />
-          {paint.stops.map((stop, index) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: stops are positional, no stable id
-            <div key={index} className="flex items-center gap-1">
-              <ColorPicker
-                value={stop.color}
-                label={`Stop ${index + 1} colour`}
-                className="min-w-0 flex-1"
-                inputClassName="hidden"
-                onChange={(color) =>
-                  onChange({
-                    ...paint,
-                    stops: paint.stops.map((s, i) =>
-                      i === index ? { ...s, color, swatchId: undefined } : s,
-                    ),
-                  })
-                }
-              />
-              <NumberField
-                label="%"
-                value={stop.offset * 100}
-                min={0}
-                max={100}
-                onChange={(offset) =>
-                  onChange({
-                    ...paint,
-                    stops: paint.stops.map((s, i) =>
-                      i === index ? { ...s, offset: offset / 100 } : s,
-                    ),
-                  })
-                }
-              />
-              <NumberField
-                label="α%"
-                value={stop.opacity * 100}
-                min={0}
-                max={100}
-                onChange={(opacity) =>
-                  onChange({
-                    ...paint,
-                    stops: paint.stops.map((s, i) =>
-                      i === index ? { ...s, opacity: opacity / 100 } : s,
-                    ),
-                  })
-                }
-              />
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-7 px-1 text-xs"
-                aria-label={`Remove stop ${index + 1}`}
-                disabled={paint.stops.length <= 2}
-                onClick={() =>
-                  onChange({ ...paint, stops: paint.stops.filter((_, i) => i !== index) })
-                }
-              >
-                −
-              </Button>
-            </div>
-          ))}
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7 text-xs"
-            onClick={() =>
-              onChange({
-                ...paint,
-                stops: [...paint.stops, { offset: 0.5, color: '#868e96', opacity: 1 }].sort(
-                  (a, b) => a.offset - b.offset,
-                ),
-              })
-            }
-          >
-            Add stop
-          </Button>
-        </div>
+        <GradientEditor paint={paint} swatches={swatches} isStroke={isStroke} onChange={onChange} />
       )}
       {paint.type === 'pattern' && (
         <div className="space-y-2">
@@ -901,6 +776,7 @@ export function AppearanceStack({
                 <div className="space-y-2 border-t p-2">
                   <PaintEditor
                     paint={item.paint}
+                    isStroke={item.kind === 'stroke'}
                     swatches={doc.swatches}
                     onChange={(paint) =>
                       apply(updateAppearanceItem(appearance, item.id, { paint }))
