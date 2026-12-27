@@ -10,7 +10,7 @@ const locales = {
   sk: flattenTranslations(sk),
 };
 
-describe('github i18n (Repository slices 27-28)', () => {
+describe('github i18n (Repository slices 27-29)', () => {
   test('github namespace exists with identical keys in EN/CS/SK', () => {
     const keys = Object.fromEntries(
       Object.entries(locales).map(([locale, flat]) => [
@@ -20,7 +20,7 @@ describe('github i18n (Repository slices 27-28)', () => {
           .sort(),
       ]),
     );
-    expect(keys.en.length).toBeGreaterThan(250);
+    expect(keys.en.length).toBeGreaterThan(400);
     expect(keys.cs).toEqual(keys.en);
     expect(keys.sk).toEqual(keys.en);
   });
@@ -72,6 +72,11 @@ describe('github i18n (Repository slices 27-28)', () => {
       'repository.gist.noMatch',
       'repository.gist.updatedFiles',
       'repository.gist.createdUpdated',
+      'repository.thread.opened',
+      'repository.thread.startPending',
+      'repository.thread.queuedNotice',
+      'repository.thread.branchDeleted',
+      'repository.thread.blockedBy',
     ]) {
       const placeholders = Object.values(locales).map((flat) =>
         [...(flat[key] ?? '').matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort(),
@@ -99,5 +104,17 @@ describe('github i18n (Repository slices 27-28)', () => {
       locales.en['repository.discussion.newDiscussion'],
     );
     expect(locales.cs['repository.gist.newGist']).not.toBe(locales.en['repository.gist.newGist']);
+  });
+
+  test('slice 29 thread surfaces are localised and actually translated', () => {
+    const count = Object.keys(locales.en).filter((key) =>
+      key.startsWith('repository.thread.'),
+    ).length;
+    expect(count).toBeGreaterThan(100);
+    expect(locales.cs['repository.thread.closeIssue']).not.toBe(
+      locales.en['repository.thread.closeIssue'],
+    );
+    expect(locales.sk['repository.thread.review']).not.toBe(locales.en['repository.thread.review']);
+    expect(locales.cs['repository.thread.labels']).not.toBe(locales.en['repository.thread.labels']);
   });
 });

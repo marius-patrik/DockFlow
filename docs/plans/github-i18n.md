@@ -1,4 +1,4 @@
-# Repository i18n (slices 27-28)
+# Repository i18n (slices 27-29)
 
 Contract for the last actionable Repository parity box
 (`docs/parity/github.md`: "i18n EN/CS/SK for all GitHub strings"). The other
@@ -43,9 +43,18 @@ cancel/edit/delete/history/reply keys), including toasts, placeholders,
 aria labels, empty/error states and interpolated counts. Server-returned
 notes and GitHub/user content stay untranslated.
 
+Slice 29 moves issue/PR thread detail and meta onto the same namespace
+(`repository.thread.*`, +140 keys, 406 total): issue/PR headers,
+close/reopen/merge, conversation/files/checks sections, review +
+pending review + inline comments, labels/assignees/projects/milestone,
+reactions, lock/pin/draft/head-branch, timeline/dependencies, comment
+edit/delete and thread edit, including toasts, placeholders, aria
+labels and interpolated counts. It also restores the missing `Check`
+icon import in `thread-detail.tsx` (Approve button).
+
 Remaining deep surfaces keep English chrome until follow-up slices move
-them onto the same namespace: thread detail/meta, settings/admin,
-actions, security, projects, orgs, code, insights, packages, releases,
-refs, search/notifications, account, codespaces/copilot, connect
-dialog. Each follow-up is mechanical: add keys in all three locales,
-swap literals for `t(...)`.
+them onto the same namespace: settings/admin, actions, security,
+projects, orgs, code, insights, packages, releases, refs,
+search/notifications, account, codespaces/copilot, connect dialog,
+issue relations, PR readiness/files. Each follow-up is mechanical:
+add keys in all three locales, swap literals for `t(...)`.

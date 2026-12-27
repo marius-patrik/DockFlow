@@ -15,6 +15,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Issue and pull request threads in Repository now follow the app language (English, Czech, Slovak), including review, labels and timeline',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Shape, SmartArt and one-time-password number fields behave like numeric settings: clear safely, Esc undoes, values clamp and format on blur',
     surface: 'Document / Keychain',
   },
