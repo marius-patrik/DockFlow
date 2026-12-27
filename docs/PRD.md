@@ -257,7 +257,7 @@ tracked in `docs/parity/document.md` (789 items, 143 checked). ADR-0016.
 tracked in `docs/parity/document.md` (789 items, 140 checked). ADR-0016.
 tracked in `docs/parity/document.md` (789 items, 131 checked). ADR-0016.
 
-### 5.12 Sheet (Excel parity) — slices 1-11
+### 5.12 Sheet (Excel parity) — slices 1-12
 Univer grid panel, server formula engine (core + criteria/lookup/text/
 date/statistical functions slice 2, defined names + conditional
 formatting + data validation slice 3, Name Manager/rules editors
@@ -268,10 +268,11 @@ Find & Replace/Go To/Go To Special slice 7,
 Sort & Filter/Advanced Filter/Remove Duplicates/Text to Columns slice 8,
 Clipboard/Paste Special/Fill/Series/AutoSum slice 9,
 Cells structural operations + reference rewriting slice 10,
-Home Font/Alignment/Number formatting + merge slice 11), xlsx/CSV/TSV
+Home Font/Alignment/Number formatting + merge slice 11,
+Home Styles cell/table styles slice 12), xlsx/CSV/TSV
 round-trip, templates, Postgres persistence,
 `sheet.*` auto-MCP. 854-item checklist in `docs/parity/sheet.md`
-(112 checked / 742 open). Contract `docs/plans/sheet-app.md`.
+(119 checked / 735 open). Contract `docs/plans/sheet-app.md`.
 
 ### 5.13 Slide (PowerPoint parity) — slices 1-2
 Custom canvas editor panel (`slide`): slide list + sorter, drag/resize

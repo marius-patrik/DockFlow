@@ -152,13 +152,13 @@
 
 ### Styles
 
-- [ ] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.)
-- [ ] Apply/modify/duplicate/delete cell styles
-- [ ] New cell style from selection (font, fill, border, number format, alignment, protection)
-- [ ] Merge styles from another workbook
-- [ ] Conditional Formatting entry point (see dedicated section)
-- [ ] Format as Table gallery (light/medium/dark table styles)
-- [ ] Custom table styles (create/modify/delete, banded row/col definitions)
+- [x] Cell Styles gallery (Good/Bad/Neutral, input, calculation, check cell, linked cell, headings, titles, totals, accent styles, etc.) (slice 12: built-in catalogue grouped by category in Styles section, accent 20/40/60% tints)
+- [x] Apply/modify/duplicate/delete cell styles (slice 12: custom styles + built-in overrides on workbook; deleting an override restores the built-in)
+- [x] New cell style from selection (font, fill, border, number format, alignment, protection) (slice 12: captures resolved top-left cell style; protection flags stored on the style)
+- [x] Merge styles from another workbook (slice 12: sheet.mergeCellStyles, skip/overwrite with report)
+- [x] Conditional Formatting entry point (see dedicated section) (slice 3 Names & rules section; checked slice 12)
+- [x] Format as Table gallery (light/medium/dark table styles) (slice 12: Light 1-21/Medium 1-28/Dark 1-11, header/total/banded rows+columns/first+last column/filter buttons; bound Table object with structured references is the Insert > Tables slice)
+- [x] Custom table styles (create/modify/delete, banded row/col definitions) (slice 12: workbook tableStyles, applied by name with the same options)
 - [ ] PivotTable styles gallery + custom pivot styles
 - [ ] Slicer styles, timeline styles, chart styles (see respective sections)
 

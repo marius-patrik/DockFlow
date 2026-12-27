@@ -1298,5 +1298,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Sheet Format: font, borders, alignment, merge and number formats with preview',
     surface: 'Sheet panel',
+  },  {
+    date: '2026-12-27',
+    title:
+      'Sheet Styles: Excel cell-style gallery, custom styles from selection, merge styles, Format as Table light/medium/dark with banding options',
+    surface: 'Sheet panel',
   },
 ];

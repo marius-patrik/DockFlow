@@ -5055,3 +5055,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   sidebar section EN/CS/SK, xlsx style round-trip incl. borders and
   flat ht/vt/tb alignment (fixes nested-al shape Univer never read).
   39 parity boxes flipped (112 checked / 742 open).
+- 2026-12-27: Sheet slice 12 Home Styles
+  (docs/plans/sheet-styles.md): pure engine src/lib/sheet-styles.ts
+  (Excel built-in cell-style catalogue grouped by category, custom
+  styles + built-in overrides on workbook cellStyles, new-from-
+  selection capture, duplicate/delete-restore, merge-from-workbook
+  skip/overwrite; Format-as-Table Light 1-21/Medium 1-28/Dark 1-11
+  with header/total/banded/first-last/filter-button options, custom
+  table styles on workbook tableStyles), 10 sheet.* procedures
+  auto-MCP, Styles sidebar section EN/CS/SK, workbook extras
+  preserved across Univer snapshots in SheetPanel.
+  7 parity boxes flipped (119 checked / 735 open).
