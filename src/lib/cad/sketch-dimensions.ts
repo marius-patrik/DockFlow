@@ -28,7 +28,7 @@ export type DimensionKind =
   | 'angle'
   | 'pointLineDistance';
 
-const DIMENSION_KINDS: DimensionKind[] = [
+const _DIMENSION_KINDS: DimensionKind[] = [
   'distance',
   'distanceX',
   'distanceY',

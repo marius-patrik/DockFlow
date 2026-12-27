@@ -317,7 +317,7 @@ export function hyphenate(word: string, locale: VectorLocale): string {
 // ---- Diacritics, collation, shortcuts, metadata, RTL ------------------------
 
 export const CS_SK_GLYPHS = 'čďěňřšťůžáíýéóúäľĺôŕ';
-const CS_SK_GLYPHS_UPPER = CS_SK_GLYPHS.toUpperCase();
+const _CS_SK_GLYPHS_UPPER = CS_SK_GLYPHS.toUpperCase();
 
 export function diacriticsCoverage(text: string): {
   present: string[];

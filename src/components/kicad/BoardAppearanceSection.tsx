@@ -303,7 +303,7 @@ export function BoardAppearanceSection({
 
       <p className="mt-1 text-xs font-medium text-muted-foreground">Stackup</p>
       {setup.stackup.entries.map((entry, index) => (
-        <div key={`${entry.kind}-${entry.name}`}> className="flex items-center gap-1 text-xs">
+        <div key={`${entry.kind}-${entry.name}`} className="flex items-center gap-1 text-xs">
           <span className="w-16 shrink-0 truncate">{entry.name}</span>
           <span className="w-14 shrink-0 text-muted-foreground">{entry.kind}</span>
           <Input
