@@ -1561,3 +1561,6 @@ Older entries: `docs/maintenance-log-archive.md`.
   Tab inserts a tab character; stops per paragraph, Typst marker +
   `#h(1.27cm)` round-trip). Unit tests + typst compile verified.
   Parity 44→47 checked / 742 remain.
+- 2026-12-27 code quality: `ChatPanel.tsx` split 910 → 364 lines;
+  conversations sidebar, contributions hook, dialogs and empty state
+  extracted to `src/components/chat/*`, behaviour identical.
