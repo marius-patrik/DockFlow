@@ -1890,7 +1890,7 @@ html[data-density="spacious"] {
    inline vars on <html>, skipping any variable the user explicitly
    overrode in the theme editor (explicit overrides win, per-variable).
    Switches, sliders, checkboxes, radios, progress bars and primary buttons
-   already consume --primary; focus rings consume --ring; menu/omnibar-chip/
+   already consume --primary; focus rings consume --ring; menu/
    pinned-item active states consume --accent / --sidebar-accent — so the
    derivation is what was missing, plus the direct consumers below. CSS here
    references --primary (not the raw accent) so a theme preset that
