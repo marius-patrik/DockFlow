@@ -562,9 +562,10 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 - Stacking themes (ADR-0024): profile = folder of JSONs in repo
   `profiles/<id>/` (built-ins) or settings record + `data/profiles/`
   mirror (user). Resolution defaults -> stack layers -> user overrides
-  (diff vs stack base); only `THEME_MANAGED_KEYS` in `src/lib/theme-stack.ts`
-  may be set by a layer. Icon packs/mappings/custom SVGs are settings
-  layers (`src/lib/icon-theme.ts`); panel/file icons resolve dynamically.
+  (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
+  Settings are per profile (`docs/plans/settings-per-profile.md`):
+  snapshots in profile state, switch captures/restores, no tweak leakage.
+  Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`).
 
 ## Maintenance log
 

@@ -82,6 +82,7 @@ import {
   settingsSaveQueue,
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
+import { findProfile, parseProfileState } from '@/lib/theme-stack';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -171,6 +172,31 @@ export function SettingsPanel() {
   const serverAppliedFor = useRef<string | null>(null);
   const formAccountRef = useRef<string | null | undefined>(undefined);
   const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Settings are per profile: name the active profile, and reload the
+  // form when a switch (palette, account menu, Profiles editor) swaps
+  // the live values under this panel, so a stale form can never persist
+  // one profile's values into another.
+  const rawProfileState = useSetting<unknown>('appearance.profileState');
+  const profileState = useMemo(() => parseProfileState(rawProfileState), [rawProfileState]);
+  const activeProfileLabel = profileState.activeProfileId
+    ? (findProfile(profileState, profileState.activeProfileId)?.manifest.label ??
+      profileState.activeProfileId)
+    : null;
+  const formProfileRef = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    const active = profileState.activeProfileId;
+    if (formProfileRef.current === undefined) {
+      formProfileRef.current = active;
+      return;
+    }
+    if (formProfileRef.current === active) return;
+    formProfileRef.current = active;
+    if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
+    const live = mergeWithDefaults(getSettingsValues());
+    setValues(live);
+    setSavedValues(live);
+  }, [profileState.activeProfileId]);
 
   const errors = useMemo(() => validateSettings(values), [values]);
   const dirty = useMemo(() => {
@@ -709,6 +735,18 @@ export function SettingsPanel() {
             </Button>
           </Alert>
         ) : null}
+        <p className="border-b border-border px-6 py-2 text-xs text-muted-foreground">
+          {activeProfileLabel
+            ? t('settingsProfileScope', {
+                profile: activeProfileLabel,
+                defaultValue:
+                  'Settings for the {{profile}} profile — each profile keeps its own settings.',
+              })
+            : t('settingsNoProfileScope', {
+                defaultValue:
+                  'Settings for the custom stack (no profile) — each profile keeps its own settings.',
+              })}
+        </p>
 
         {tab === 'profiles' ? (
           <ScrollArea className="min-h-0 flex-1">

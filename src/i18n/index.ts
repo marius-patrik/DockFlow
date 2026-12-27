@@ -18,6 +18,10 @@ const resources = {
       sheet: { title: 'Sheet', saved: 'Workbook saved' },
       'image.title': 'Image',
       settings: 'Settings',
+      settingsProfileScope:
+        'Settings for the {{profile}} profile — each profile keeps its own settings.',
+      settingsNoProfileScope:
+        'Settings for the custom stack (no profile) — each profile keeps its own settings.',
       data: 'Data',
       database: 'Database',
       chat: 'Chat',
@@ -534,6 +538,9 @@ const resources = {
       sheet: { title: 'Sheet', saved: 'Workbook saved' },
       'image.title': 'Image',
       settings: 'Nastavení',
+      settingsProfileScope: 'Nastavení pro profil {{profile}} — každý profil má vlastní nastavení.',
+      settingsNoProfileScope:
+        'Nastavení pro vlastní stack (bez profilu) — každý profil má vlastní nastavení.',
       data: 'Data',
       database: 'Databáze',
       chat: 'Chat',
@@ -1053,6 +1060,10 @@ const resources = {
       sheet: { title: 'Sheet', saved: 'Workbook saved' },
       'image.title': 'Image',
       settings: 'Nastavenia',
+      settingsProfileScope:
+        'Nastavenia pre profil {{profile}} — každý profil má vlastné nastavenia.',
+      settingsNoProfileScope:
+        'Nastavenia pre vlastný stack (bez profilu) — každý profil má vlastné nastavenia.',
       data: 'Dáta',
       database: 'Databáza',
       chat: 'Chat',

@@ -1,9 +1,15 @@
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 import i18n from '@/i18n';
+import { accountMirrorKey, currentAccountId } from '@/lib/account-epoch';
 import { setBindingOverrides } from '@/lib/keybindings';
 import { defaultShellLayout, parseShellLayout } from '@/lib/shell-layout';
 import { applyThemeOverrides, parseThemeOverrides } from '@/lib/theme';
+import {
+  migrateLegacyProfileSettings,
+  parseProfileState,
+  resolveThemedValues,
+} from '@/lib/theme-stack';
 import { type OmnibarLocation, type TabDisplay, useAppStore } from '@/store/app-store';
 import schemaJson from '../../settings.json';
 
@@ -11,7 +17,10 @@ import schemaJson from '../../settings.json';
  * Dynamic settings: the form schema lives in `settings.json` at the project
  * root and is rendered by the Settings panel. Values are a flat key/value
  * record persisted in localStorage AND per-account in Postgres
- * (`user_settings` table via the `settings` tRPC router).
+ * (`user_settings` table via the `settings` tRPC router). Settings are
+ * scoped per profile: the record holds the active profile's live values
+ * plus every profile's snapshot inside `appearance.profileState`
+ * (docs/plans/settings-per-profile.md).
  */
 
 export type SettingFieldType =
@@ -111,11 +120,53 @@ export function mergeWithDefaults(values: SettingsValues | null | undefined): Se
     if (Array.isArray(values['general.pinnedPanels'])) {
       merged['general.pinnedPanels'] = values['general.pinnedPanels'];
     }
+    // One-time migration (audit UX 1): Document joins the pinned defaults.
+    // Accounts still on the exact old default list gain it; a customised
+    // list is untouched, and the marker makes a later unpin stick.
+    if (values['general.pinnedPanelsDocumentMigrated'] !== true) {
+      merged['general.pinnedPanelsDocumentMigrated'] = true;
+      const pinned = merged['general.pinnedPanels'];
+      const oldDefault = [
+        'files',
+        'git',
+        'github',
+        'editor',
+        'flow',
+        'data',
+        'chat',
+        'browser',
+        'keychain',
+        'terminal',
+      ];
+      if (
+        Array.isArray(pinned) &&
+        pinned.length === oldDefault.length &&
+        pinned.every((entry, index) => entry === oldDefault[index])
+      ) {
+        merged['general.pinnedPanels'] = [
+          ...oldDefault.slice(0, 6),
+          'document',
+          ...oldDefault.slice(6),
+        ];
+      }
+    } else {
+      merged['general.pinnedPanelsDocumentMigrated'] = true;
+    }
     if (values['keybindings.overrides'] && typeof values['keybindings.overrides'] === 'object') {
       merged['keybindings.overrides'] = values['keybindings.overrides'];
     }
     if (values['appearance.themeVars'] && typeof values['appearance.themeVars'] === 'object') {
       merged['appearance.themeVars'] = values['appearance.themeVars'];
+    }
+    // Theme stack/profile state + icon mappings ride along (see theme-stack.ts).
+    for (const extra of [
+      'appearance.profileState',
+      'appearance.panelIconMappings',
+      'appearance.fileIconMappings',
+      'appearance.customIcons',
+      'general.contextMenu',
+    ]) {
+      if (extra in values) merged[extra] = values[extra];
     }
     // Shell layout config (null = not edited yet, seed from locations).
     if ('general.shellLayout' in values) {
@@ -147,7 +198,10 @@ export function mergeWithDefaults(values: SettingsValues | null | undefined): Se
     // An invalid stored highlightStyle falls back to the schema default
     // ('fill') instead of propagating into the form/validation.
   }
-  return merged;
+  // Settings are per profile: a legacy global record seeds the active
+  // profile's snapshot from its current values (docs/plans/
+  // settings-per-profile.md). Every load path passes through here.
+  return migrateLegacyProfileSettings(merged);
 }
 
 function fieldSchema(field: SettingField): z.ZodType {
@@ -218,9 +272,26 @@ export interface StoredSettings {
   updatedAt: string | null;
 }
 
-export function loadLocalSettings(): StoredSettings {
+/**
+ * The local mirror belongs to one account
+ * (`dockflow-settings:<userId|anonymous>`, docs/plans/async-ownership.md):
+ * switching account swaps to that account's copy, so one account's
+ * settings never render for — or sync into — the next. The legacy
+ * unkeyed copy migrates once: the first signed-in account claims it.
+ */
+export function loadLocalSettings(userId: string | null = currentAccountId()): StoredSettings {
   try {
-    const raw = localStorage.getItem(LOCAL_KEY);
+    const key = accountMirrorKey(LOCAL_KEY, userId);
+    let raw = localStorage.getItem(key);
+    if (!raw && userId) {
+      const legacy = localStorage.getItem(LOCAL_KEY);
+      if (legacy) {
+        localStorage.setItem(key, legacy);
+        localStorage.removeItem(LOCAL_KEY);
+        raw = legacy;
+      }
+    }
+    if (!raw && !userId) raw = localStorage.getItem(LOCAL_KEY);
     if (!raw) return { values: defaultValues(), updatedAt: null };
     const parsed = JSON.parse(raw) as Partial<StoredSettings>;
     return {
@@ -232,9 +303,19 @@ export function loadLocalSettings(): StoredSettings {
   }
 }
 
-export function saveLocalSettings(values: SettingsValues, updatedAt: string): void {
+export function saveLocalSettings(
+  values: SettingsValues,
+  updatedAt: string,
+  userId: string | null = currentAccountId(),
+): void {
   try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify({ values, updatedAt }));
+    localStorage.setItem(
+      accountMirrorKey(LOCAL_KEY, userId),
+      JSON.stringify({ values, updatedAt }),
+    );
+    // An account-owned write retires the legacy unkeyed copy so a later
+    // account can never claim stale values.
+    if (userId) localStorage.removeItem(LOCAL_KEY);
   } catch {
     // Storage full/blocked: server copy (when signed in) still persists.
   }
@@ -246,10 +327,7 @@ export function saveLocalSettings(values: SettingsValues, updatedAt: string): vo
 
 let currentValues: SettingsValues = defaultValues();
 const settingsListeners = new Set<() => void>();
-let settingsVersion = 0;
-
 function emitSettings() {
-  settingsVersion += 1;
   for (const listener of settingsListeners) listener();
 }
 
@@ -262,14 +340,18 @@ export function subscribeSettings(listener: () => void): () => void {
   return () => settingsListeners.delete(listener);
 }
 
-/** Live value of one setting; re-renders when settings are applied. */
+/**
+ * Live value of one setting. Snapshot is the value itself, so
+ * useSyncExternalStore only re-renders when THIS key changes (Object.is) —
+ * previously a global version counter re-rendered every subscriber in the
+ * shell on any settings write.
+ */
 export function useSetting<T = unknown>(key: string): T {
-  useSyncExternalStore(
+  return useSyncExternalStore(
     subscribeSettings,
-    () => settingsVersion,
-    () => settingsVersion,
+    () => currentValues[key] as T,
+    () => currentValues[key] as T,
   );
-  return currentValues[key] as T;
 }
 
 let systemThemeQuery: MediaQueryList | null = null;
@@ -286,7 +368,13 @@ function validAccent(values: SettingsValues): string | null {
 }
 
 /** Apply every setting that has real app behaviour. */
-export function applySettings(values: SettingsValues): void {
+export function applySettings(rawValues: SettingsValues): void {
+  // Theme stack resolution: defaults -> stack layers -> user overrides
+  // (diff vs the stack base). Everything below reads the effective values.
+  const values = resolveThemedValues(
+    rawValues,
+    parseProfileState(rawValues['appearance.profileState']),
+  );
   const merged = mergeWithDefaults(values);
   // A patch that doesn't mention the shell layout (e.g. Settings form state
   // captured before an edit) must not wipe a stored layout.
@@ -371,6 +459,12 @@ export function applySettings(values: SettingsValues): void {
   const density: Density =
     densityRaw === 'compact' || densityRaw === 'spacious' ? densityRaw : 'comfortable';
   document.documentElement.dataset.density = density;
+  const motionRaw =
+    'appearance.motion' in values
+      ? values['appearance.motion']
+      : previousValues['appearance.motion'];
+  document.documentElement.dataset.motion =
+    motionRaw === 'full' || motionRaw === 'reduced' || motionRaw === 'off' ? motionRaw : 'system';
 
   const tabStyleRaw =
     'appearance.tabStyle' in values
@@ -399,6 +493,11 @@ export function applySettings(values: SettingsValues): void {
   // omitted these keys must not leave schema defaults in currentValues).
   currentValues['appearance.tabStyle'] = tabStyle;
   currentValues['appearance.highlightStyle'] = highlightStyle;
+  document.documentElement.dataset.windowControls =
+    values['appearance.windowControls'] === 'macos' ||
+    values['appearance.windowControls'] === 'windows'
+      ? (values['appearance.windowControls'] as string)
+      : 'none';
 
   const fontSize = values['appearance.fontSize'];
   if (typeof fontSize === 'number') {
@@ -464,11 +563,24 @@ export function applySettings(values: SettingsValues): void {
   // Parametric theme overrides apply last (win over accent colour).
   applyThemeOverrides(parseThemeOverrides(values['appearance.themeVars']), resolved, accent);
   // Shell layout: stored config wins; otherwise seed from location settings.
+  // Identity-stable: an unchanged config keeps the previous object, so a
+  // settings write never remounts the shell (deterministic instance ids
+  // in shell-layout.ts make the seeded default stable too).
+  const applyShellLayout = (config: ReturnType<typeof defaultShellLayout>, customized: boolean) => {
+    const previous = store.shellLayout;
+    if (
+      store.shellLayoutCustomized === customized &&
+      JSON.stringify(previous) === JSON.stringify(config)
+    ) {
+      return;
+    }
+    store.setShellLayout(config, customized);
+  };
   const shellLayout = parseShellLayout(currentValues['general.shellLayout']);
   if (shellLayout) {
-    store.setShellLayout(shellLayout, true);
+    applyShellLayout(shellLayout, true);
   } else {
-    store.setShellLayout(
+    applyShellLayout(
       defaultShellLayout({
         omnibarLocation:
           typeof values['general.omnibarLocation'] === 'string'
@@ -485,6 +597,10 @@ export function applySettings(values: SettingsValues): void {
         secondaryPanelToggleLocation:
           typeof values['general.secondaryPanelToggleLocation'] === 'string'
             ? values['general.secondaryPanelToggleLocation']
+            : undefined,
+        secondarySidebarToggleLocation:
+          typeof values['general.secondarySidebarToggleLocation'] === 'string'
+            ? values['general.secondarySidebarToggleLocation']
             : undefined,
       }),
       false,

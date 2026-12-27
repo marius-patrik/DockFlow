@@ -1,0 +1,329 @@
+import { describe, expect, test } from 'bun:test';
+import {
+  allProfiles,
+  BUILTIN_PROFILES,
+  EMPTY_PROFILE_STATE,
+  findProfile,
+  migrateLegacyProfileSettings,
+  NO_PROFILE_BUCKET,
+  parseProfileFolder,
+  parseProfileState,
+  profileActivationPatch,
+  profileFolderFiles,
+  profileFromFiles,
+  resolveStack,
+  resolveThemedValues,
+  snapshotProfileSettings,
+  stackPatch,
+  THEME_LAYER_KINDS,
+  THEME_MANAGED_KEYS,
+  userOverrides,
+  vscodeThemeProfile,
+} from '../../src/lib/theme-stack';
+
+describe('builtin profiles', () => {
+  test('six profiles, each a folder with every layer kind', () => {
+    expect(BUILTIN_PROFILES.map((p) => p.manifest.id).sort()).toEqual([
+      'chatgpt',
+      'claude',
+      'dockflow',
+      'macos',
+      'vscode',
+      'windows',
+    ]);
+    for (const profile of BUILTIN_PROFILES) {
+      for (const kind of THEME_LAYER_KINDS) {
+        expect(profile.layers[kind]).toBeDefined();
+      }
+      expect(profile.manifest.stack.length).toBeGreaterThan(0);
+    }
+  });
+
+  test('layers only set theme-managed keys', () => {
+    const managed = new Set(THEME_MANAGED_KEYS);
+    for (const profile of BUILTIN_PROFILES) {
+      for (const doc of Object.values(profile.layers)) {
+        for (const key of Object.keys(doc?.settings ?? {})) {
+          expect(managed.has(key)).toBe(true);
+        }
+      }
+    }
+  });
+});
+
+describe('parseProfileFolder / parseProfileState', () => {
+  test('rejects garbage and bad ids', () => {
+    expect(parseProfileFolder(null)).toBeNull();
+    expect(parseProfileFolder({ manifest: { id: '../evil' }, layers: {} })).toBeNull();
+    expect(parseProfileState('nope')).toEqual(EMPTY_PROFILE_STATE);
+  });
+
+  test('smuggled non-managed keys are dropped on parse', () => {
+    const profile = parseProfileFolder({
+      manifest: { id: 'evil', label: 'Evil', stack: ['layout'] },
+      layers: {
+        layout: {
+          kind: 'layout',
+          label: 'x',
+          settings: { 'general.language': 'xx', 'appearance.density': 'compact' },
+        },
+      },
+    });
+    expect(profile?.layers.layout?.settings).toEqual({ 'appearance.density': 'compact' });
+  });
+
+  test('state parse filters invalid stack refs, defaults enabled true', () => {
+    const state = parseProfileState({
+      activeProfileId: 'vscode',
+      stack: [
+        { profileId: 'vscode', kind: 'layout' },
+        { profileId: 'vscode', kind: 'nope' },
+        { kind: 'color' },
+        'junk',
+      ],
+      userProfiles: [],
+      base: {},
+    });
+    expect(state.stack).toEqual([{ profileId: 'vscode', kind: 'layout', enabled: true }]);
+  });
+
+  test('user profile shadows builtin with same id', () => {
+    const state = parseProfileState({
+      userProfiles: [
+        {
+          manifest: { id: 'vscode', label: 'Mine', stack: ['layout'] },
+          layers: { layout: { kind: 'layout', label: 'x', settings: {} } },
+        },
+      ],
+    });
+    expect(findProfile(state, 'vscode')?.manifest.label).toBe('Mine');
+    expect(allProfiles(state).filter((p) => p.manifest.id === 'vscode')).toHaveLength(1);
+    expect(findProfile(state, 'missing')).toBeNull();
+  });
+});
+
+describe('stack resolution', () => {
+  test('later layers override earlier per key; disabled layers skipped', () => {
+    const state = {
+      ...EMPTY_PROFILE_STATE,
+      stack: [
+        { profileId: 'vscode', kind: 'layout' as const, enabled: true },
+        { profileId: 'claude', kind: 'layout' as const, enabled: true },
+        { profileId: 'windows', kind: 'layout' as const, enabled: false },
+      ],
+    };
+    const resolved = resolveStack(state);
+    // Claude layout is spacious; it wins over VS Code compact.
+    expect(resolved['appearance.density']).toBe('spacious');
+  });
+
+  test('activation applies profile; unknown profile is null', () => {
+    const values: Record<string, unknown> = { 'appearance.density': 'comfortable' };
+    expect(profileActivationPatch(values, EMPTY_PROFILE_STATE, 'nope')).toBeNull();
+    const patch = profileActivationPatch(values, EMPTY_PROFILE_STATE, 'vscode');
+    expect(patch?.['appearance.density']).toBe('compact');
+    expect(patch?.['appearance.sidebarPosition']).toBe('left');
+  });
+
+  test('settings are per profile: tweak stays with its profile, restored on return', () => {
+    const values: Record<string, unknown> = {};
+    const vscodePatch = profileActivationPatch(values, EMPTY_PROFILE_STATE, 'vscode') ?? {};
+    const afterVscode = { ...values, ...vscodePatch };
+    const tweaked: Record<string, unknown> = {
+      ...afterVscode,
+      'appearance.density': 'comfortable',
+    };
+    const state = parseProfileState(afterVscode['appearance.profileState']);
+    const claudePatch = profileActivationPatch(tweaked, state, 'claude') ?? {};
+    const afterClaude = { ...tweaked, ...claudePatch };
+    // Claude shows its own density, not the VS Code tweak.
+    expect(afterClaude['appearance.density']).toBe('spacious');
+    expect(afterClaude['appearance.theme']).toBe('light');
+    const backPatch =
+      profileActivationPatch(
+        afterClaude,
+        parseProfileState(afterClaude['appearance.profileState']),
+        'vscode',
+      ) ?? {};
+    const backInVscode = { ...afterClaude, ...backPatch };
+    expect(backInVscode['appearance.density']).toBe('comfortable');
+  });
+
+  test('resolveThemedValues with empty stack returns values untouched', () => {
+    const values = { 'appearance.density': 'compact' };
+    expect(resolveThemedValues(values, EMPTY_PROFILE_STATE)).toBe(values);
+  });
+
+  test('stackPatch with a disabled-only stack sets no managed keys', () => {
+    const patch = stackPatch({}, EMPTY_PROFILE_STATE, [
+      { profileId: 'vscode', kind: 'layout', enabled: false },
+    ]);
+    expect(patch['appearance.density']).toBeUndefined();
+    expect(patch['appearance.profileState']).toBeDefined();
+  });
+
+  test('userOverrides diffs against base, themeVars per variable', () => {
+    const overrides = userOverrides(
+      {
+        'appearance.density': 'spacious',
+        'appearance.themeVars': { dark: { '--background': '#000', '--foreground': '#fff' } },
+      },
+      {
+        'appearance.density': 'compact',
+        'appearance.themeVars': { dark: { '--background': '#111', '--foreground': '#fff' } },
+      },
+    );
+    expect(overrides['appearance.density']).toBe('spacious');
+    expect(overrides['appearance.themeVars']).toEqual({ dark: { '--background': '#000' } });
+  });
+});
+
+describe('settings per profile', () => {
+  const activate = (values: Record<string, unknown>, profileId: string) => ({
+    ...values,
+    ...(profileActivationPatch(
+      values,
+      parseProfileState(values['appearance.profileState']),
+      profileId,
+    ) ?? {}),
+  });
+
+  test('non-managed settings and extras are scoped per profile', () => {
+    let values = activate({ 'general.language': 'en' }, 'vscode');
+    values = {
+      ...values,
+      'general.language': 'cs',
+      'general.pinnedPanels': ['files', 'chat'],
+      'keybindings.overrides': { 'palette.open': 'mod+p' },
+      'editor.fontSize': 18,
+    };
+    values = activate(values, 'macos');
+    // First visit inherits non-managed account preferences…
+    expect(values['general.language']).toBe('cs');
+    expect(values['keybindings.overrides']).toEqual({ 'palette.open': 'mod+p' });
+    // …but theme-managed keys come from the profile, not the VS Code tweaks.
+    expect(values['general.pinnedPanels']).not.toEqual(['files', 'chat']);
+    values = { ...values, 'general.language': 'sk', 'editor.fontSize': 12 };
+    values = activate(values, 'vscode');
+    expect(values['general.language']).toBe('cs');
+    expect(values['general.pinnedPanels']).toEqual(['files', 'chat']);
+    expect(values['editor.fontSize']).toBe(18);
+    values = activate(values, 'macos');
+    expect(values['general.language']).toBe('sk');
+    expect(values['editor.fontSize']).toBe(12);
+  });
+
+  test('snapshot is diff form and excludes profile meta', () => {
+    const snapshot = snapshotProfileSettings({
+      'appearance.density': 'comfortable',
+      'general.language': 'cs',
+      'appearance.profileState': { activeProfileId: 'vscode' },
+      'general.pinnedPanelsDocumentMigrated': true,
+      'general.shellLayout': null,
+    });
+    expect(snapshot).toEqual({ 'general.language': 'cs', 'general.shellLayout': null });
+    // A managed tweak equal to the schema default is stored when it
+    // differs from the stack base.
+    expect(
+      snapshotProfileSettings(
+        { 'appearance.density': 'comfortable' },
+        { 'appearance.density': 'compact' },
+      ),
+    ).toEqual({ 'appearance.density': 'comfortable' });
+  });
+
+  test('legacy global record migrates into the active bucket', () => {
+    const legacy: Record<string, unknown> = {
+      'general.language': 'cs',
+      'appearance.density': 'spacious',
+      'appearance.profileState': {
+        activeProfileId: 'vscode',
+        stack: [{ profileId: 'vscode', kind: 'layout', enabled: true }],
+        userProfiles: [],
+        base: {},
+      },
+    };
+    const migrated = migrateLegacyProfileSettings(legacy);
+    const state = parseProfileState(migrated['appearance.profileState']);
+    expect(state.settingsByProfile.vscode).toEqual({
+      'general.language': 'cs',
+      'appearance.density': 'spacious',
+    });
+    // Idempotent, and a record with no profile state is untouched.
+    expect(migrateLegacyProfileSettings(migrated)).toBe(migrated);
+    const bare = { 'general.language': 'cs' };
+    expect(migrateLegacyProfileSettings(bare)).toBe(bare);
+  });
+
+  test('clear stack round-trips through the no-profile bucket', () => {
+    let values = activate({ 'general.language': 'en' }, 'vscode');
+    values = { ...values, 'general.language': 'cs' };
+    const cleared = {
+      ...values,
+      ...stackPatch(values, parseProfileState(values['appearance.profileState']), [], null),
+    };
+    expect(parseProfileState(cleared['appearance.profileState']).activeProfileId).toBeNull();
+    // First clear inherits non-managed; tweak it, leave, and return.
+    const tweaked = { ...cleared, 'general.language': 'sk' };
+    const inVscode = activate(tweaked, 'vscode');
+    expect(inVscode['general.language']).toBe('cs');
+    const back = {
+      ...inVscode,
+      ...stackPatch(inVscode, parseProfileState(inVscode['appearance.profileState']), [], null),
+    };
+    expect(back['general.language']).toBe('sk');
+    const state = parseProfileState(back['appearance.profileState']);
+    expect(state.settingsByProfile[NO_PROFILE_BUCKET]?.['general.language']).toBe('sk');
+  });
+
+  test('parse drops malformed buckets and meta keys inside snapshots', () => {
+    const state = parseProfileState({
+      settingsByProfile: {
+        vscode: { 'general.language': 'cs', 'appearance.profileState': { evil: true } },
+        '../evil': { 'general.language': 'xx' },
+        macos: 'junk',
+        [NO_PROFILE_BUCKET]: {},
+      },
+    });
+    expect(state.settingsByProfile).toEqual({
+      vscode: { 'general.language': 'cs' },
+      [NO_PROFILE_BUCKET]: {},
+    });
+  });
+
+  test('reapplying the active profile preserves live tweaks', () => {
+    let values = activate({}, 'vscode');
+    values = { ...values, 'appearance.density': 'spacious' };
+    values = activate(values, 'vscode');
+    expect(values['appearance.density']).toBe('spacious');
+  });
+});
+
+describe('folder import/export + VS Code themes', () => {
+  test('folder files round-trip through profileFromFiles', () => {
+    const macos = BUILTIN_PROFILES.find((p) => p.manifest.id === 'macos');
+    if (!macos) throw new Error('macos profile missing');
+    const imported = profileFromFiles(profileFolderFiles(macos));
+    expect(imported?.manifest.id).toBe('macos');
+    expect(imported?.layers.layout?.settings).toEqual(macos.layers.layout?.settings);
+  });
+
+  test('VS Code colour theme converts to colour-only profile', () => {
+    const profile = vscodeThemeProfile({
+      name: 'My Theme!',
+      type: 'dark',
+      colors: { 'editor.background': '#101010', 'unknown.key': '#fff' },
+    });
+    expect(profile?.manifest.id).toBe('my-theme');
+    expect(profile?.manifest.stack).toEqual(['color']);
+    const vars = (
+      (profile?.layers.color?.settings['appearance.themeVars'] ?? {}) as {
+        dark: Record<string, string>;
+      }
+    ).dark;
+    expect(vars['--editor-background']).toBe('#101010');
+    expect(vars['--background']).toBe('#101010');
+    expect(vscodeThemeProfile({ colors: {} })).toBeNull();
+    expect(vscodeThemeProfile({})).toBeNull();
+  });
+});

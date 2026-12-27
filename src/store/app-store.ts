@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { documentPathFromPanelId, isDocumentPath, openDocumentPath } from '@/lib/document';
 import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
 
@@ -176,20 +177,7 @@ export const useAppStore = create<AppState>()(
       authDialogOpen: false,
       omnibarLocation: 'header',
       tabDisplay: 'icon-text',
-      pinnedPanels: [
-        'files',
-        'git',
-        'github',
-        'editor',
-        'flow',
-        'data',
-        'document',
-        'image',
-        'chat',
-        'browser',
-        'keychain',
-        'terminal',
-      ],
+      pinnedPanels: [...DEFAULT_PINNED_PANELS],
       resolvedTheme: 'dark',
       shellLayout: defaultShellLayout(),
       shellLayoutCustomized: false,

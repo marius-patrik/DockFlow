@@ -17,11 +17,21 @@
  * overrides earlier, per-key; appearance.themeVars merges per mode per
  * variable) -> user overrides. User tweaks are the diff between the
  * stored values and the last resolved stack snapshot (`base` in the
- * profile state), so switching profiles never destroys tweaks and
- * built-ins are never mutated. See docs/adr/0024-stacking-themes-profiles.md.
+ * profile state), so built-ins are never mutated.
+ *
+ * Settings are per profile (docs/plans/settings-per-profile.md): the
+ * profile state carries a settings snapshot per profile bucket, a
+ * switch captures the outgoing profile's live values and restores the
+ * incoming profile's, and tweaks never leak across profiles.
+ * See docs/adr/0024-stacking-themes-profiles.md.
  */
 
-import { mergeContextMenuConfigs, parseContextMenuConfig } from '@/lib/context-menu-config';
+import {
+  EMPTY_CONTEXT_MENU_CONFIG,
+  mergeContextMenuConfigs,
+  parseContextMenuConfig,
+} from '@/lib/context-menu-config';
+import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import chatgptColor from '../../profiles/chatgpt/color.json';
 import chatgptContextMenu from '../../profiles/chatgpt/context-menu.json';
 import chatgptFileIcons from '../../profiles/chatgpt/file-icons.json';
@@ -97,12 +107,24 @@ export interface StackLayerRef {
   enabled: boolean;
 }
 
+/**
+ * One profile's settings snapshot: schema keys differing from schema
+ * defaults, plus every non-schema extra present in the live record.
+ * See docs/plans/settings-per-profile.md.
+ */
+export type ProfileSettingsSnapshot = Record<string, unknown>;
+
+/** Bucket id for the custom / cleared stack (no active profile). */
+export const NO_PROFILE_BUCKET = '__no_profile__';
+
 export interface ProfileState {
   activeProfileId: string | null;
   stack: StackLayerRef[];
   userProfiles: ProfileFolder[];
   /** Resolved stack snapshot for managed keys (user layer = diff vs this). */
   base: Record<string, unknown>;
+  /** Per-profile settings snapshots, keyed by profile id / NO_PROFILE_BUCKET. */
+  settingsByProfile: Record<string, ProfileSettingsSnapshot>;
 }
 
 export const EMPTY_PROFILE_STATE: ProfileState = {
@@ -110,6 +132,7 @@ export const EMPTY_PROFILE_STATE: ProfileState = {
   stack: [],
   userProfiles: [],
   base: {},
+  settingsByProfile: {},
 };
 
 const folder = (
@@ -320,11 +343,24 @@ export function parseProfileState(raw: unknown): ProfileState {
         ];
       })
     : [];
+  const settingsByProfile: Record<string, ProfileSettingsSnapshot> = {};
+  if (isRecord(raw.settingsByProfile)) {
+    for (const [bucket, snapshot] of Object.entries(raw.settingsByProfile)) {
+      if (bucket !== NO_PROFILE_BUCKET && !/^[a-z0-9][a-z0-9-_]*$/i.test(bucket)) continue;
+      if (!isRecord(snapshot)) continue;
+      const clean: ProfileSettingsSnapshot = {};
+      for (const [key, value] of Object.entries(snapshot)) {
+        if (key !== 'appearance.profileState' && value !== undefined) clean[key] = value;
+      }
+      settingsByProfile[bucket] = clean;
+    }
+  }
   return {
     activeProfileId: typeof raw.activeProfileId === 'string' ? raw.activeProfileId : null,
     stack,
     userProfiles,
     base: isRecord(raw.base) ? raw.base : {},
+    settingsByProfile,
   };
 }
 
@@ -420,6 +456,77 @@ export function userOverrides(
   return overrides;
 }
 
+/** Bucket a profile state's live settings belong to. */
+export function settingsBucketId(activeProfileId: string | null): string {
+  return activeProfileId ?? NO_PROFILE_BUCKET;
+}
+
+/** Keys that live outside every profile bucket (profile meta + markers). */
+const PROFILE_META_KEYS = new Set([
+  'appearance.profileState',
+  'general.pinnedPanelsDocumentMigrated',
+]);
+
+/**
+ * Empty defaults for non-schema extras, applied on a profile switch
+ * before the stack and the target snapshot, so a key the target
+ * profile never set cannot leak in from the outgoing profile.
+ */
+const PROFILE_EXTRA_DEFAULTS: Record<string, unknown> = {
+  'general.pinnedPanels': [...DEFAULT_PINNED_PANELS],
+  'general.shellLayout': null,
+  'general.contextMenu': EMPTY_CONTEXT_MENU_CONFIG,
+  'keybindings.overrides': {},
+  'appearance.themeVars': {},
+  'appearance.panelIconMappings': {},
+  'appearance.fileIconMappings': {},
+  'appearance.customIcons': [],
+};
+
+/**
+ * Capture live values as a profile settings snapshot (diff form:
+ * theme-managed keys differing from the stack base, other schema keys
+ * differing from schema defaults, plus non-schema extras). Diffing
+ * managed keys against the base matters: a tweak equal to the schema
+ * default still differs from the profile and must be stored.
+ */
+export function snapshotProfileSettings(
+  values: Record<string, unknown>,
+  base: Record<string, unknown> = {},
+): ProfileSettingsSnapshot {
+  const snapshot: ProfileSettingsSnapshot = {};
+  for (const [key, value] of Object.entries(values)) {
+    if (PROFILE_META_KEYS.has(key) || value === undefined) continue;
+    const baseline = MANAGED.has(key) && key in base ? base[key] : SCHEMA_DEFAULTS[key];
+    if (key in SCHEMA_DEFAULTS && sameValue(value, baseline)) continue;
+    snapshot[key] = value;
+  }
+  return snapshot;
+}
+
+/**
+ * Migration from global settings: a record whose profile state has no
+ * per-profile snapshots seeds the active bucket from the current
+ * (global) values. Records already migrated, or with no profile state
+ * at all, pass through untouched (the first switch captures instead).
+ */
+export function migrateLegacyProfileSettings(
+  values: Record<string, unknown>,
+): Record<string, unknown> {
+  if (!isRecord(values['appearance.profileState'])) return values;
+  const state = parseProfileState(values['appearance.profileState']);
+  if (Object.keys(state.settingsByProfile).length > 0) return values;
+  return {
+    ...values,
+    'appearance.profileState': {
+      ...state,
+      settingsByProfile: {
+        [settingsBucketId(state.activeProfileId)]: snapshotProfileSettings(values, state.base),
+      },
+    },
+  };
+}
+
 /**
  * Effective values for applySettings: defaults are already in `values`;
  * stack layers override them, user overrides (diff vs base) win last.
@@ -439,8 +546,9 @@ export function resolveThemedValues(
 
 /**
  * Patch that activates a profile atomically: stack = the profile's layers
- * in manifest order, base = resolved stack, values = stack + preserved
- * user overrides. Caller passes the patch to updateSettingsValues.
+ * in manifest order, base = resolved stack, settings = the target
+ * profile's own snapshot (see stackPatch). Caller passes the patch to
+ * updateSettingsValues.
  */
 export function profileActivationPatch(
   values: Record<string, unknown>,
@@ -455,7 +563,16 @@ export function profileActivationPatch(
   return stackPatch(values, state, stack, profileId);
 }
 
-/** Patch that replaces the stack (reorder/enable/add/remove in the editor). */
+/**
+ * Patch that replaces the stack (reorder/enable/add/remove in the editor,
+ * profile activation, clear stack).
+ *
+ * Same active profile: stack edit within the profile — live tweaks stay
+ * on top of the new stack. Changed active profile: a settings switch —
+ * capture the outgoing bucket's live values, reset to defaults, inherit
+ * non-managed values on first visit, apply the stack, then restore the
+ * incoming bucket's snapshot. See docs/plans/settings-per-profile.md.
+ */
 export function stackPatch(
   values: Record<string, unknown>,
   state: ProfileState,
@@ -464,11 +581,42 @@ export function stackPatch(
 ): Record<string, unknown> {
   const nextState: ProfileState = { ...state, stack, activeProfileId };
   const resolved = resolveStack(nextState);
-  const preserved = userOverrides(values, state.base);
   const patch: Record<string, unknown> = {};
+  if (activeProfileId === state.activeProfileId) {
+    mergeLayerSettings(patch, resolved);
+    mergeLayerSettings(patch, userOverrides(values, state.base));
+    patch['appearance.profileState'] = { ...nextState, base: resolved };
+    return patch;
+  }
+  const settingsByProfile = {
+    ...state.settingsByProfile,
+    [settingsBucketId(state.activeProfileId)]: snapshotProfileSettings(values, state.base),
+  };
+  const target = settingsByProfile[settingsBucketId(activeProfileId)];
+  // Reset every key the outgoing profile could have set: schema keys to
+  // schema defaults, extras to empty defaults, unknown extras to
+  // undefined (dropped on persist) unless the snapshot restores them.
+  for (const [key, value] of Object.entries(SCHEMA_DEFAULTS)) patch[key] = value;
+  for (const [key, value] of Object.entries(PROFILE_EXTRA_DEFAULTS)) {
+    patch[key] = Array.isArray(value) ? [...value] : value;
+  }
+  for (const key of Object.keys(values)) {
+    if (!PROFILE_META_KEYS.has(key) && !(key in patch)) patch[key] = undefined;
+  }
+  if (!target) {
+    // First visit: account preferences (non-theme-managed keys) carry
+    // in once; theme-managed keys come from the profile alone.
+    for (const [key, value] of Object.entries(values)) {
+      if (!PROFILE_META_KEYS.has(key) && !MANAGED.has(key) && value !== undefined) {
+        patch[key] = value;
+      }
+    }
+  }
   mergeLayerSettings(patch, resolved);
-  mergeLayerSettings(patch, preserved);
-  patch['appearance.profileState'] = { ...nextState, base: resolved };
+  if (target) {
+    for (const [key, value] of Object.entries(target)) patch[key] = value;
+  }
+  patch['appearance.profileState'] = { ...nextState, base: resolved, settingsByProfile };
   return patch;
 }
 
