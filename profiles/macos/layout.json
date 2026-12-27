@@ -146,8 +146,11 @@
     "general.pinnedDockMagnification": true,
     "general.pinnedDockMagnificationScale": 1.6,
     "general.pinnedDockAutoHide": false,
-    "general.activityBarLabels": false,
+    "general.activityBarLabels": "never",
     "general.pinnedDockRunningIndicator": true,
-    "general.pinnedDockShowSettings": true
+    "general.pinnedDockShowSettings": true,
+    "general.pinnedDockSeparator": "both",
+    "general.pinnedDockRecentsCount": 3,
+    "general.pinnedDockShowRecents": true
   }
 }

@@ -15,6 +15,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Dock recents section with separator placement, and taskbar labels never/always/when-full',
+    surface: 'Settings → Layout',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Icon packs: import a Dockflow pack or a VS Code file/product icon theme with its SVGs, export your current icons',
     surface: 'Settings → Profiles',
   },

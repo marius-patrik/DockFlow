@@ -2996,3 +2996,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   Personal Copilot policies have no user-token API (stated in UI).
   Also repaired two merged what's-new entries on the base.
   Parity 170/176 checked, 6 open.
+- 2026-12-27: styling §N dock recents + taskbar labels mode:
+  `general.pinnedDockShowRecents`/`RecentsCount`/`Separator`
+  (open unpinned panels, MRU order, dock + horizontal bar;
+  separator placement matrix, section-aware) and
+  `general.activityBarLabels` boolean -> never/always/when-full
+  select (legacy booleans resolve; when-full = Windows combine
+  against measured bar width). Pure engine `src/lib/dock-recents/`;
+  macOS ships recents on, Windows ships when-full, as layout data.
+  Fixed dock context-menu Labels writing the aliased
+  `general.pinnedDockLabels` instead of `pinnedDockShowLabels`.
+  STYLING-ENGINE 180 -> 182 done / 54 open.

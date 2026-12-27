@@ -525,10 +525,18 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Dock right-click submenu: position/align/auto-hide/
   magnification/labels
 - [x] Drag reorder + context actions on every rail surface
-- [ ] Dock recent/open-apps section + separator placement options
+- [x] Dock recent/open-apps section + separator placement options
+  (`general.pinnedDockShowRecents`/`RecentsCount`/`Separator`:
+  open unpinned panels in MRU order on dock + horizontal bar,
+  separator before-settings/before-recents/both/none; macOS ships
+  recents on as layout data; `docs/plans/styling-dock-recents.md`)
 - [ ] Dock minimise-into-icon + open-app bounce (§H)
 - [ ] Taskbar thumbnail previews / jump lists on hover
-- [ ] Taskbar labels mode never/always/when-full (toggle exists)
+- [x] Taskbar labels mode never/always/when-full
+  (`general.activityBarLabels` select; legacy booleans resolve
+  true->always/false->never; when-full hides labels once labelled
+  buttons no longer fit the measured bar width; Windows ships
+  when-full as layout data)
 - [ ] Activity bar badge position var; dock badge vars separate
   from activity badge
 - [ ] Rail overflow behaviour var (scroll / shrink / overflow menu)
