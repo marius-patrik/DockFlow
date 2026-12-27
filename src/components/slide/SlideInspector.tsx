@@ -3,6 +3,7 @@ import { ColorPicker } from '@/components/ColorPicker';
 import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { SlideDrawingSection } from '@/components/slide/SlideDrawingSection';
+import { type DrawState, SlideDrawSection } from '@/components/slide/SlideDrawSection';
 import {
   type SlideEditingPrefs,
   SlideEditingSection,
@@ -109,6 +110,8 @@ export interface SlideInspectorProps {
   onNewSlide: () => void;
   onInsertShapeObject: (shape: SlideShape) => void;
   drawTable: DrawTableState;
+  draw: DrawState;
+  onDraw: (state: DrawState) => void;
   onDrawTable: (state: DrawTableState) => void;
   onFinishDrawTable: () => void;
   onReplaceDeck: (deck: SlideDeck) => void;
@@ -147,6 +150,14 @@ export function SlideInspector(props: SlideInspectorProps) {
         drawTable={props.drawTable}
         onDrawTable={props.onDrawTable}
         onFinishDrawTable={props.onFinishDrawTable}
+      />
+      <SlideDrawSection
+        slide={slide}
+        selected={selected}
+        draw={props.draw}
+        onDraw={props.onDraw}
+        onShapes={props.onShapes}
+        onSelectShapes={props.onSelectShapes}
       />
       <SlideEditingSection
         deck={deck}

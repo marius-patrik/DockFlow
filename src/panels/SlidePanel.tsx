@@ -33,6 +33,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { pasteModeLabel, SlideClipboardPane } from '@/components/slide/SlideClipboardPane';
+import { type DrawState, IDLE_DRAW } from '@/components/slide/SlideDrawSection';
 import {
   loadEditingPrefs,
   type SlideEditingPrefs,
@@ -73,6 +74,18 @@ import {
 } from '@/lib/slide-editing';
 import { shouldOfferRecovery } from '@/lib/slide-file';
 import { stepFontSize } from '@/lib/slide-font';
+import {
+  type InkPoint,
+  isInk,
+  lassoSelectIds,
+  makeInkShape,
+  moveInk,
+  pointErase,
+  replayPointsAt,
+  resizeInk,
+  rulerSnap,
+  strokeEraseIds,
+} from '@/lib/slide-ink';
 import { drawnTableShape, eraseNearestDivider } from '@/lib/slide-insert';
 import {
   applyLayoutToSlide,
@@ -168,6 +181,9 @@ export function SlidePanel() {
   } | null>(null);
   const [showGrid, setShowGrid] = useState(false);
   const [drawTable, setDrawTable] = useState<DrawTableState>(IDLE_DRAW_TABLE);
+  const [draw, setDraw] = useState<DrawState>(IDLE_DRAW);
+  const [liveStroke, setLiveStroke] = useState<InkPoint[]>([]);
+  const strokeStartRef = useRef(0);
   const drawDragRef = useRef<{ x: number; y: number } | null>(null);
   const [canvasWidth, setCanvasWidth] = useState(960);
   const canvasRef = useRef<HTMLDivElement>(null);
@@ -1227,7 +1243,9 @@ export function SlidePanel() {
                     ? {
                         ...sh,
                         ...(drag.mode === 'move'
-                          ? { x: snap(drag.orig.x + dx), y: snap(drag.orig.y + dy) }
+                          ? isInk(drag.orig)
+                            ? moveInk(drag.orig, snap(dx), snap(dy))
+                            : { x: snap(drag.orig.x + dx), y: snap(drag.orig.y + dy) }
                           : drag.mode === 'rotate'
                             ? {
                                 rotation:
@@ -1242,10 +1260,16 @@ export function SlidePanel() {
                                       360,
                                   ) || 0,
                               }
-                            : {
-                                w: Math.max(0.2, snap(drag.orig.w + dx)),
-                                h: Math.max(0.15, snap(drag.orig.h + dy)),
-                              }),
+                            : isInk(drag.orig)
+                              ? resizeInk(
+                                  drag.orig,
+                                  Math.max(0.2, snap(drag.orig.w + dx)),
+                                  Math.max(0.15, snap(drag.orig.h + dy)),
+                                )
+                              : {
+                                  w: Math.max(0.2, snap(drag.orig.w + dx)),
+                                  h: Math.max(0.15, snap(drag.orig.h + dy)),
+                                }),
                       }
                     : sh,
                 ),
@@ -1326,7 +1350,11 @@ export function SlidePanel() {
         }
       >
         <style>{`@keyframes slide-fade{from{opacity:0}to{opacity:1}}@keyframes slide-push{from{transform:translateX(6%);opacity:.4}to{transform:none;opacity:1}}@keyframes slide-wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes slide-zoom{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}@keyframes slide-split{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0 0 0 0)}}`}</style>
-        {target.shapes.map((shape) => {
+        {target.shapes.map((rawShape) => {
+          const shape =
+            interactive && draw.replayAtMs !== null && isInk(rawShape)
+              ? { ...rawShape, inkPoints: replayPointsAt(rawShape, draw.replayAtMs) }
+              : rawShape;
           const animated = shape.animation.effect !== 'none';
           if (animated && shape.animation.start === 'on-click') clickSeen += 1;
           const revealed =
@@ -1385,6 +1413,105 @@ export function SlidePanel() {
           );
         })}
         {footer(index)}
+        {interactive && draw.tool && (
+          <div
+            className="absolute inset-0 z-20 cursor-crosshair touch-none"
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              if (draw.stylusOnly && e.pointerType !== 'pen') return;
+              e.currentTarget.setPointerCapture(e.pointerId);
+              strokeStartRef.current = performance.now();
+              const r = e.currentTarget.getBoundingClientRect();
+              setLiveStroke([
+                {
+                  x: ((e.clientX - r.left) / r.width) * deck.widthIn,
+                  y: ((e.clientY - r.top) / r.height) * deck.heightIn,
+                  pressure: e.pressure || 0.5,
+                  tiltX: e.tiltX ?? 0,
+                  tiltY: e.tiltY ?? 0,
+                  t: 0,
+                },
+              ]);
+            }}
+            onPointerMove={(e) => {
+              if (!liveStroke.length) return;
+              const r = e.currentTarget.getBoundingClientRect();
+              const point: InkPoint = {
+                x: ((e.clientX - r.left) / r.width) * deck.widthIn,
+                y: ((e.clientY - r.top) / r.height) * deck.heightIn,
+                pressure: e.pressure || 0.5,
+                tiltX: e.tiltX ?? 0,
+                tiltY: e.tiltY ?? 0,
+                t: performance.now() - strokeStartRef.current,
+              };
+              if (draw.tool === 'stroke-eraser') {
+                const ids = strokeEraseIds(slide.shapes, point.x, point.y);
+                if (ids.length)
+                  mutateSlide((sl) => ({
+                    ...sl,
+                    shapes: sl.shapes.filter((sh) => !ids.includes(sh.id)),
+                  }));
+              } else if (draw.tool === 'point-eraser') {
+                mutateSlide((sl) => ({
+                  ...sl,
+                  shapes: sl.shapes.flatMap((sh) =>
+                    isInk(sh) ? pointErase(sh, point.x, point.y) : [sh],
+                  ),
+                }));
+              }
+              setLiveStroke((prev) => [...prev, point]);
+            }}
+            onPointerUp={() => {
+              const points = liveStroke;
+              setLiveStroke([]);
+              if (points.length < 2 || !draw.tool) return;
+              if (draw.tool === 'lasso') {
+                const ids = lassoSelectIds(slide.shapes, points);
+                setSelectedIds(ids);
+                setSelectedId(ids[0] ?? null);
+              } else if (draw.tool === 'ruler') {
+                const snapped = rulerSnap(points[0], points[points.length - 1]);
+                addShape(makeInkShape([points[0], snapped.end], draw.pen));
+                setDraw({
+                  ...draw,
+                  rulerReadout: `Ruler: ${snapped.angleDeg}°, ${snapped.lengthIn} in`,
+                });
+              } else if (
+                draw.tool === 'pen' ||
+                draw.tool === 'highlighter' ||
+                draw.tool === 'pencil' ||
+                draw.tool === 'freeform'
+              ) {
+                addShape(
+                  makeInkShape(
+                    points,
+                    { ...draw.pen, tool: draw.tool === 'freeform' ? 'pen' : draw.tool },
+                    draw.tool === 'freeform',
+                  ),
+                );
+              }
+            }}
+          >
+            {liveStroke.length > 1 && (
+              <svg
+                className="absolute inset-0 h-full w-full"
+                viewBox={`0 0 ${deck.widthIn} ${deck.heightIn}`}
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <polyline
+                  points={liveStroke.map((pt) => `${pt.x},${pt.y}`).join(' ')}
+                  fill="none"
+                  stroke={draw.tool === 'lasso' ? 'var(--ring)' : draw.pen.color}
+                  strokeWidth={(draw.tool === 'lasso' ? 1.5 : draw.pen.widthPt) / 72}
+                  strokeDasharray={draw.tool === 'lasso' ? '0.08 0.05' : undefined}
+                  strokeLinecap="round"
+                  opacity={draw.pen.opacity}
+                />
+              </svg>
+            )}
+          </div>
+        )}
         {interactive && drawTable.active && (
           <div
             className="absolute inset-0 z-20 cursor-crosshair"
@@ -1844,6 +1971,8 @@ export function SlidePanel() {
         onNewSlide={() => addSlide()}
         onInsertShapeObject={addShape}
         drawTable={drawTable}
+        draw={draw}
+        onDraw={setDraw}
         onDrawTable={setDrawTable}
         onFinishDrawTable={() => {
           if (drawTable.rect) {

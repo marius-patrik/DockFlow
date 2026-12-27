@@ -112,6 +112,25 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
               }
             : {}),
         } as never);
+      } else if (shape.kind === 'ink' && shape.inkPoints.length > 1) {
+        // Ink/freeform as custGeom path (slice 11, §4).
+        s.addShape(
+          'custGeom' as never,
+          {
+            ...base,
+            points: [
+            ...shape.inkPoints.map((pt) => ({ x: pt.x - shape.x, y: pt.y - shape.y })),
+            ...(shape.inkClosed ? [{ close: true }] : []),
+          ],
+            fill: { type: 'none' },
+            line: {
+              color: hexColor(shape.lineColor === 'transparent' ? shape.color : shape.lineColor),
+              width: shape.inkWidthPt,
+              transparency,
+              dashType: shape.dash === 'dash' ? 'dash' : shape.dash === 'dot' ? 'sysDot' : 'solid',
+            },
+          } as never,
+        );
       } else if (shape.kind === 'table' && shape.table) {
         const cellRows = shape.table.embeddedSheet
           ? evaluateSheetCells(shape.table.rows)

@@ -333,6 +333,53 @@ export function SlideShapeView(props: SlideShapeViewProps) {
       )}
       {shape.kind === 'table' && <TableView shape={shape} accent={props.accent} />}
       {shape.kind === 'chart' && <ChartView shape={shape} />}
+      {shape.kind === 'ink' && shape.inkPoints.length > 0 && (
+        <svg
+          className="absolute inset-0 h-full w-full overflow-visible"
+          viewBox={`${shape.x} ${shape.y} ${Math.max(shape.w, 0.05)} ${Math.max(shape.h, 0.05)}`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          {shape.inkPoints.slice(1).map((pt, i) => {
+            const prev = shape.inkPoints[i];
+            const widthPt =
+              shape.inkTool === 'highlighter'
+                ? shape.inkWidthPt
+                : Math.max(0.25, shape.inkWidthPt * (0.4 + pt.pressure * 1.2));
+            return (
+              <line
+                // biome-ignore lint/suspicious/noArrayIndexKey: stroke segments are positional
+                key={i}
+                x1={prev.x}
+                y1={prev.y}
+                x2={pt.x}
+                y2={pt.y}
+                stroke={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
+                strokeWidth={widthPt / 72}
+                strokeLinecap="round"
+                strokeDasharray={
+                  shape.dash === 'dash'
+                    ? '0.08 0.05'
+                    : shape.dash === 'dot'
+                      ? '0.01 0.05'
+                      : undefined
+                }
+              />
+            );
+          })}
+          {shape.inkClosed && shape.inkPoints.length > 2 && (
+            <line
+              x1={shape.inkPoints[shape.inkPoints.length - 1].x}
+              y1={shape.inkPoints[shape.inkPoints.length - 1].y}
+              x2={shape.inkPoints[0].x}
+              y2={shape.inkPoints[0].y}
+              stroke={shape.lineColor === 'transparent' ? shape.color : shape.lineColor}
+              strokeWidth={shape.inkWidthPt / 72}
+              strokeLinecap="round"
+            />
+          )}
+        </svg>
+      )}
       {editing && interactive ? (
         <textarea
           className="h-full w-full resize-none bg-transparent outline-none"
@@ -417,7 +464,7 @@ export function SlideShapeView(props: SlideShapeViewProps) {
             });
           }}
         />
-      ) : shape.text && shape.kind !== 'table' && shape.kind !== 'chart' ? (
+      ) : shape.text && shape.kind !== 'table' && shape.kind !== 'chart' && shape.kind !== 'ink' ? (
         <div
           className="flex h-full w-full flex-col overflow-hidden whitespace-pre-wrap"
           style={{ justifyContent: justify }}

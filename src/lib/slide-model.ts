@@ -57,6 +57,7 @@ export const slideShapeSchema = z.object({
     'star',
     'table',
     'chart',
+    'ink',
   ]),
   x: z.number().min(-20).max(40),
   y: z.number().min(-20).max(40),
@@ -200,6 +201,25 @@ export const slideShapeSchema = z.object({
   frameShape: z.enum(['rect', 'rounded', 'oval']).default('rect'),
   /** Empty picture placeholder awaiting Replace Picture. */
   picturePlaceholder: z.boolean().default(false),
+  /** Draw ink (slice 11, §4): stroke points in slide inches. */
+  inkTool: z.enum(['pen', 'highlighter', 'pencil']).default('pen'),
+  inkWidthPt: z.number().min(0.25).max(72).default(2.25),
+  inkPoints: z
+    .array(
+      z.object({
+        x: z.number().min(-20).max(40),
+        y: z.number().min(-20).max(40),
+        pressure: z.number().min(0).max(1).default(0.5),
+        tiltX: z.number().min(-90).max(90).default(0),
+        tiltY: z.number().min(-90).max(90).default(0),
+        /** Milliseconds from stroke start, for Ink Replay. */
+        t: z.number().min(0).max(3_600_000).default(0),
+      }),
+    )
+    .max(10_000)
+    .default([]),
+  /** Closed freeform (converted ink / polygon scribble). */
+  inkClosed: z.boolean().default(false),
 });
 export type SlideShape = z.infer<typeof slideShapeSchema>;
 

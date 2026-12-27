@@ -26,6 +26,18 @@ import {
 import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
 import { changeCase, clearFormatting, missingFonts, stepFontSize } from '../src/lib/slide-font';
 import {
+  inkToShape,
+  lassoSelectIds,
+  makeInkShape,
+  PEN_PRESETS,
+  pointErase,
+  recogniseInk,
+  replayDurationMs,
+  rulerSnap,
+  simplifyInk,
+  strokeEraseIds,
+} from '../src/lib/slide-ink';
+import {
   buildPhotoAlbumDeck,
   drawnTableShape,
   evaluateSheetCells,
@@ -523,6 +535,45 @@ const insertBackTable = insertBack.slides[0].shapes.find((sh) => sh.kind === 'ta
 assert(insertBackTable?.table?.colWidthsIn.length === 2, 'pptx drawn table col widths round-trip');
 const backImage = insertBack.slides[0].shapes.find((sh) => sh.kind === 'image');
 assert(Math.round(backImage?.cropLeftPct ?? 0) === 25, 'pptx picture crop round-trip');
+
+// --- Slice 11: Draw ink -----------------------------------------------------
+const pt = (x: number, y: number, t = 0) => ({ x, y, pressure: 0.6, tiltX: 10, tiltY: -5, t });
+const stroke = makeInkShape(
+  [pt(1, 1, 0), pt(1.5, 1.02, 100), pt(2, 1, 200), pt(3, 1, 400)],
+  PEN_PRESETS[0],
+);
+assert(stroke.kind === 'ink' && stroke.inkPoints.length >= 2, 'ink shape');
+assert(simplifyInk(stroke.inkPoints, 0.05).length < stroke.inkPoints.length, 'ink simplify');
+assert(strokeEraseIds([stroke], 2, 1).includes(stroke.id), 'stroke eraser hit');
+assert(
+  pointErase(stroke, 2, 1, 0.3).every((sh) => sh.inkPoints.every((q) => Math.abs(q.x - 2) > 0.3)),
+  'point eraser splits',
+);
+assert(
+  lassoSelectIds([stroke], [pt(0, 0), pt(4, 0), pt(4, 2), pt(0, 2)]).includes(stroke.id),
+  'lasso select',
+);
+assert(recogniseInk(stroke.inkPoints) === 'line', 'ink to line');
+const rectStroke = makeInkShape(
+  [pt(1, 1), pt(3, 1), pt(3, 2.5), pt(1, 2.5), pt(1.02, 1.02)],
+  PEN_PRESETS[1],
+);
+assert(recogniseInk(rectStroke.inkPoints) === 'rect', 'ink to rect');
+assert(inkToShape(rectStroke)?.kind === 'rect', 'ink converted to shape');
+const circlePts = Array.from({ length: 25 }, (_, i) => {
+  const a = (i / 24) * Math.PI * 2;
+  return pt(5 + Math.cos(a), 3 + Math.sin(a) * 0.7, i * 20);
+});
+assert(recogniseInk(circlePts) === 'ellipse', 'ink to ellipse');
+assert(replayDurationMs([stroke]) === 400, 'ink replay duration');
+assert(rulerSnap(pt(0, 0), pt(1, 0.1)).angleDeg === 0, 'ruler snaps to 15 degrees');
+const inkDeck = {
+  ...pitch,
+  slides: [{ ...pitch.slides[0], shapes: [stroke, rectStroke] }, ...pitch.slides.slice(1)],
+};
+const inkBack = await importPptxToDeck(await exportDeckToPptx(inkDeck));
+const backInk = inkBack.slides[0].shapes.filter((sh) => sh.kind === 'ink');
+assert(backInk.length === 2 && backInk[0].inkPoints.length >= 2, 'pptx ink custGeom round-trip');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,
