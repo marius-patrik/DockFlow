@@ -63,6 +63,7 @@ import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { MusicRadioView, type PlayableStation } from '@/components/music/music-radio-view';
 import { MusicRemoteSourcesView } from '@/components/music/music-remote-sources-view';
+import { MusicResidencyView } from '@/components/music/music-residency-view';
 import { MusicSettingsView } from '@/components/music/music-settings-view';
 import {
   MusicSmartPlaylistBuilder,
@@ -225,6 +226,7 @@ export function MusicPanel() {
     | 'radio'
     | 'podcasts'
     | 'freeSources'
+    | 'residency'
     | 'analysis'
     | 'automix'
     | 'creation'
@@ -1943,6 +1945,14 @@ export function MusicPanel() {
             onPlayLocal={(trackId) => {
               const track = libraryById.get(trackId);
               if (track) playContext([queueItemFor(track)], 0, t('music.freeSources'));
+            }}
+          />
+        )}
+        {view === 'residency' && (
+          <MusicResidencyView
+            onPlayLocal={(trackId) => {
+              const track = libraryById.get(trackId);
+              if (track) playContext([queueItemFor(track)], 0, t('music.residency'));
             }}
           />
         )}

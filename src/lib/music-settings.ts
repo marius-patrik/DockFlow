@@ -60,6 +60,7 @@ export const MUSIC_SIDEBAR_SECTIONS = [
   'radio',
   'podcasts',
   'freeSources',
+  'residency',
   'analysis',
   'automix',
   'creation',
