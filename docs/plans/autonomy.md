@@ -50,6 +50,7 @@ main stays green — that is what makes max parallel survivable.)
 | Secret scan (tracked in verify; `--history` pre-push sweep, redacted findings) | `scripts/secret-scan.ts`, `secret-scan-baseline.json` |
 | Hotspot rank (churn × complexity × coverage gap for debt slots) | `scripts/hotspot-rank.ts` |
 | Flaky-test quarantine (skips only via owner+reason+expiry registry, in verify) | `scripts/flaky-quarantine.ts`, `flaky-quarantine.json` |
+| Evidence bundle: deterministic review packet per branch (tier/gate, areas, same-change checks, blockers) | `scripts/evidence-bundle.ts` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -349,6 +350,21 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     Registry starts empty (zero skips in tree at adoption). This is
     the enforcement half of the self-healing rule above (quarantine
     only with owner + expiry; healer never skips/retries/weakens).
+
+12. **Hotspot rank** — built on `agent/autonomy-hotspot-rank`
+    (merge-pending at writing): churn × complexity × coverage-gap
+    picker for the 1-in-5 debt slots.
+13. **Evidence bundle** — DONE 2026-12-27:
+    `scripts/evidence-bundle.ts [branch] [--base main] [--json]
+    [--check]`, no dependency. Deterministic review packet from
+    merge-base diff: commits, diff size by area, risk tier + gate,
+    same-change checks — tests touched, docs/TODO/what's-new
+    touched, no test weakening, no profile special-cases, no new
+    suppressions/`any`, no secrets in added lines (redacted),
+    i18n locale warning, atomic-commit count. Blockers fail
+    `--check`; warnings make missing evidence visible. It never
+    claims tests passed — verify decides; the bundle stops review
+    capacity being spent re-deriving facts.
 
 ## Hard rules (also in AGENTS.md)
 

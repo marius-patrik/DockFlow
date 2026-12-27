@@ -9,6 +9,7 @@ import path from 'node:path';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
 import { isRankable, parseNumstat, scoreHotspots } from './hotspot-rank';
 import { evaluateQuarantine, findSkips } from './flaky-quarantine';
+import { buildBundle, parseNumstat } from './evidence-bundle';
 import { checkFile } from './import-boundaries';
 import { classifyRisk } from './risk-tier';
 import { credentialFilenameRule, scanText } from './secret-scan';
@@ -314,6 +315,25 @@ check(
     'quarantine: in-date entry passes',
     evaluateQuarantine([{ ...entry, expires: '2026-12-30' }], skips, '2026-12-27').ok,
   );
+}
+// Evidence bundle (autonomy item 13)
+{
+  const bundle = buildBundle({
+    branch: 'agent/x',
+    base: 'main',
+    commits: ['abc feat: x'],
+    files: parseNumstat('5\t1\tsrc/lib/x.ts\n4\t0\ttests/unit/x.test.ts\n1\t1\tTODO.md\n'),
+    diff: '+export const x = 1;\n',
+  });
+  check('evidence bundle clean slice merge-ready', bundle.mergeReady && bundle.tier === 1);
+  const blocked = buildBundle({
+    branch: 'agent/y',
+    base: 'main',
+    commits: ['abc feat: y'],
+    files: [{ path: 'src/components/Y.tsx', added: 2, deleted: 0 }],
+    diff: "+if (profile === 'vscode') return null;\n",
+  });
+  check('evidence bundle blocks profile special-case', !blocked.mergeReady);
 }
 
 if (failures) {
