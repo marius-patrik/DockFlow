@@ -591,6 +591,25 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_collisions') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_view3d_exportGltf'),
 );
+// Slice 12: symbol editor engine.
+const symbolEditor = await import('../src/lib/kicad/symbol-editor');
+const wizard12 = symbolEditor.wizardSymbol({ kind: 'qfp', name: 'QFP32', pinCount: 32 });
+check('symbol wizard qfp pins', wizard12.pins.length === 32);
+check(
+  'symbol checker + pin list',
+  symbolEditor.parsePinList('1 VCC power_in\n2 GND').length === 2 &&
+    symbolEditor.checkSymbol(wizard12).some((issue) => issue.rule === 'footprint'),
+);
+check(
+  'symbol library export/import round-trip',
+  symbolEditor.importSymbolLibrary(symbolEditor.exportSymbolLibrary([wizard12]))[0]?.pins.length === 32,
+);
+check(
+  'MCP symbol tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_symbol_wizard') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_symbol_check') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_symbol_applyPinTable'),
+);
 check(
   'MCP output tools projected',
   kicadTools.some((tool) => tool.name === 'dockflow_kicad_output_fabricationBundle'),

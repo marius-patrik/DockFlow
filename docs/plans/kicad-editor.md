@@ -54,7 +54,13 @@ and missing-model placeholders, bottom-side parts below the board,
 mask/finish colours, exploded view, AABB collision/clearance,
 measurement, preset views, glTF 2.0 + VRML export; `kicad.view3d.*`
 MCP tools; 3D sub-editor tab with orbit/zoom canvas, toggles, click
-cross-probe, PNG export) implemented
+cross-probe, PNG export) + slice 12 (symbol editor §3: editable model
+with pin graphic styles/alternates/units/De Morgan body styles, filled
+graphics, fields with visibility/position, derived symbols with resolve,
+DIP/QFP/BGA wizards, pin-table TSV bulk edit, datasheet pin-list import,
+pin + KLC-style checker, library tree/search, fields table, copy/export/
+import `.kicad_sym`; `src/lib/kicad/symbol-editor.ts`, `kicad.symbol.*`
+MCP tools, Symbol sub-editor tab with SVG preview) implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency

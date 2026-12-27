@@ -266,32 +266,32 @@
 
 ## 3. Symbol Editor
 
-- [ ] Library tree: libraries, symbols, derived symbols, search/filter
-- [ ] New symbol: name, reference prefix, pin count, unit count
-- [ ] Derived symbol (extends parent, overrides fields/graphics)
-- [ ] Symbol properties: description, keywords, datasheet, footprint filters
-- [ ] Default fields and field visibility/position templates
-- [ ] Graphics: lines, rectangles, circles, arcs, polygons, Bézier, text
-- [ ] Filled shapes (foreground/background/no fill), line width/style
-- [ ] Pin placement: name, number, electrical type, graphic style
-- [ ] Pin types: input, output, bidirectional, tri-state, passive, power in/out
-- [ ] Pin graphic styles: line, inverted, clock, inverted clock, input low
-- [ ] Pin graphic styles: clock low, output low, edge clock, non-logic
-- [ ] Pin orientation, length, name/number text size and visibility
-- [ ] Pin alternate functions (pin alternates with own type/style)
-- [ ] Multi-unit editing: common graphics vs per-unit graphics
-- [ ] Alternate body style editing (De Morgan)
-- [ ] Pin table editor: bulk edit names/numbers/types, sort, paste TSV
-- [ ] Pin checker: duplicate numbers, missing names, type warnings
-- [ ] Symbol checker: KLC-style rule checks with severities
-- [ ] Import symbol from other library / copy between libraries
-- [ ] Export symbol to new library
-- [ ] Save symbol to library with write-permission handling
+- [x] Library tree: libraries, symbols, derived symbols, search/filter — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [x] New symbol: name, reference prefix, pin count, unit count — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [x] Derived symbol (extends parent, overrides fields/graphics) — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [x] Symbol properties: description, keywords, datasheet, footprint filters — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [x] Default fields and field visibility/position templates — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [ ] Graphics: lines, rectangles, circles, arcs, polygons, Bézier, text — partial slice 12: model + preview render all shapes; canvas drawing tools pending
+- [ ] Filled shapes (foreground/background/no fill), line width/style — partial slice 12: fill/stroke model + preview; editing UI pending
+- [ ] Pin placement: name, number, electrical type, graphic style — partial slice 12: pin-table placement; canvas pin tool pending
+- [x] Pin types: input, output, bidirectional, tri-state, passive, power in/out — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [ ] Pin graphic styles: line, inverted, clock, inverted clock, input low — partial slice 12: all styles in model, inverted/clock previewed
+- [ ] Pin graphic styles: clock low, output low, edge clock, non-logic — partial slice 12: styles in model/checker; glyph preview pending
+- [x] Pin orientation, length, name/number text size and visibility — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [x] Pin alternate functions (pin alternates with own type/style) — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [ ] Multi-unit editing: common graphics vs per-unit graphics — partial slice 12: unit assignment + common/per-unit pins and graphics in model
+- [ ] Alternate body style editing (De Morgan) — partial slice 12: bodyStyle 1/2 in model; alternate-body canvas pending
+- [x] Pin table editor: bulk edit names/numbers/types, sort, paste TSV — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [x] Pin checker: duplicate numbers, missing names, type warnings — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [x] Symbol checker: KLC-style rule checks with severities — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [x] Import symbol from other library / copy between libraries — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [x] Export symbol to new library — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [ ] Save symbol to library with write-permission handling — partial slice 12: .kicad_sym export download; in-place library write pending
 - [ ] Undo/redo, grid/snap, zoom/pan parity with schematic canvas
-- [ ] Preview at schematic scale with fields rendered
-- [ ] Symbol wizard: DIP/QFP/BGA pin generators with numbering patterns
-- [ ] Import symbol from datasheet table (paste pin list)
-- [ ] Symbol fields table across a whole library
+- [x] Preview at schematic scale with fields rendered — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [x] Symbol wizard: DIP/QFP/BGA pin generators with numbering patterns — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [x] Import symbol from datasheet table (paste pin list) — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
+- [x] Symbol fields table across a whole library — slice 12, verified tests/unit/kicad-symbol-editor.test.ts + scripts/kicad-smoke.ts
 
 ## 4. Footprint Editor
 

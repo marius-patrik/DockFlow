@@ -173,7 +173,7 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   (`src/lib/kicad/`, s-expression round-trip, ERC/DRC, manufacturing
   outputs, calculators, board setup/stackup/net classes + expanded DRC,
   placement align/distribute/arrange/arrays, 3D viewer scene/collision/
-glTF/VRML), `kicad.*` auto-MCP;
+glTF/VRML, symbol editor wizards/pin-table/checker), `kicad.*` auto-MCP;
   `scripts/kicad-smoke.ts`.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
   contract `docs/plans/blender-editor.md`; slices 1–7 live 2026-12-27:

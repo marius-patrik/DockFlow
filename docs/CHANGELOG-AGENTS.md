@@ -1479,3 +1479,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   demosaicing pending decoder decision), panel Camera Raw & Merge
   section, `image.raw*`/`mergeHdr`/`photomerge`/`focusStack`/
   `stackStatistics` auto-MCP; verified `scripts/image-smoke.ts`.
+
+- 2026-12-27: PCB slice 12 symbol editor (§3): editable symbol model
+  (pin graphic styles/alternates, units, De Morgan body styles, filled
+  graphics, field visibility/position, footprint filters), derived
+  symbols + resolve, DIP/QFP/BGA wizards (JEDEC BGA letters), pin-table
+  TSV bulk edit/sort, datasheet pin-list import, pin + KLC-style checker
+  with severities, library tree/search, fields table, copy/export/import
+  `.kicad_sym`; `src/lib/kicad/symbol-editor.ts`, `kicad.symbol.*`
+  auto-MCP (128 kicad tools), Symbol sub-editor tab with SVG preview.
+  17 parity boxes flipped (91 checked / 440 open); verified unit tests
+  7/7 + `scripts/kicad-smoke.ts` all ok.
