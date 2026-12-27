@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { Bell, Building2, Code2, ExternalLink, Home, Unplug } from 'lucide-react';
+import { Bell, Building2, Code2, ExternalLink, Home, Unplug, UserRound } from 'lucide-react';
 import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Copy, Github } from '@/components/AnimatedIcon';
 import { GitHubConnectDialog } from '@/components/GitHubConnectDialog';
@@ -30,6 +30,7 @@ import { GistDetail, GistList } from './github/gists';
 import { OrgDetail, OrgList } from './github/orgs';
 import { RepoDetail } from './github/repo-detail';
 import { RepoList } from './github/repo-list';
+import { ProfileView } from './github/social';
 import { FileDetail, IssueDetail, Notifications, PullDetail } from './github/thread-detail';
 
 export type GitHubTab = GitHubRepoTab;
@@ -170,6 +171,13 @@ export function GitHubBrowser({
             icon: Code2,
             disabled: !linked,
             onSelect: () => navigate({ kind: 'gists' }),
+          },
+          {
+            id: 'github.profile',
+            label: 'Profile',
+            icon: UserRound,
+            disabled: !linked,
+            onSelect: () => navigate({ kind: 'profile', login: githubAuth.data?.login ?? '' }),
           },
           {
             id: 'github.orgs',
@@ -347,6 +355,14 @@ export function GitHubBrowser({
         >
           <Building2 className="size-3.5" /> Orgs
         </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5"
+          onClick={() => navigate({ kind: 'profile', login: githubAuth.data?.login ?? '' })}
+        >
+          <UserRound className="size-3.5" /> Profile
+        </Button>
         {compact && onOpenPanel ? (
           <Button size="sm" variant="ghost" className="h-7 px-1.5" onClick={onOpenPanel}>
             Open tab
@@ -367,6 +383,8 @@ export function GitHubBrowser({
       <OrgList navigate={navigate} />
     ) : route.kind === 'org' ? (
       <OrgDetail org={route.org} navigate={navigate} />
+    ) : route.kind === 'profile' ? (
+      <ProfileView login={route.login} navigate={navigate} />
     ) : route.kind === 'discussion' ? (
       <DiscussionDetail fullName={route.repo} number={route.number} navigate={navigate} />
     ) : route.kind === 'issue' ? (
