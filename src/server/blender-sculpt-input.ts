@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { SCULPT_BRUSHES, SCULPT_FILTERS } from '../lib/blender/sculpt';
+import { SCULPT_HIDE_OPERATORS, SCULPT_MASK_BY_OPERATORS } from '../lib/blender/sculpt-advanced';
 import { SCULPT_MULTIRES_OPERATORS } from '../lib/blender/sculpt-multires';
 
 /** Zod inputs for sculpt procedures (slice 14), bounded so a stroke
@@ -21,6 +22,14 @@ export const sculptBrushInput = z.object({
   symmetry: z.tuple([z.boolean(), z.boolean(), z.boolean()]),
   faceSetId: z.number().int().min(0).max(100000),
   color: vec3,
+  radialCount: z.number().int().min(1).max(64).optional(),
+  radialAxis: z.union([z.literal(0), z.literal(1), z.literal(2)]).optional(),
+  tileOffsets: vec3.optional(),
+  poseMode: z.enum(['rotate', 'scale', 'squash']).optional(),
+  poseSegments: z.number().int().min(1).max(16).optional(),
+  clothMass: z.number().finite().min(0.01).max(100).optional(),
+  clothDamping: z.number().finite().min(0).max(1).optional(),
+  clothGravity: z.number().finite().min(-10).max(10).optional(),
 });
 
 export const sculptDabInput = z.object({
@@ -49,6 +58,10 @@ export const sculptFaceSetOperatorInput = z.enum([
   'expand',
   'shrink',
 ]);
+
+export const sculptMaskByOperatorInput = z.enum(SCULPT_MASK_BY_OPERATORS as [string, ...string[]]);
+
+export const sculptHideOperatorInput = z.enum(SCULPT_HIDE_OPERATORS as [string, ...string[]]);
 
 export const sculptMultiresOperatorInput = z.enum(
   SCULPT_MULTIRES_OPERATORS as [string, ...string[]],

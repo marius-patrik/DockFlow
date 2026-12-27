@@ -9,11 +9,7 @@ import { clampSculptValue, cloneSculptMesh, sculptDataOf, vertexNormals } from '
  * remapped, multires stack dropped as with remesh). */
 
 export type SculptMaskByOperator =
-  | 'byCavity'
-  | 'byNormal'
-  | 'byFaceSet'
-  | 'byColor'
-  | 'sliceByMask';
+  'byCavity' | 'byNormal' | 'byFaceSet' | 'byColor' | 'sliceByMask';
 
 export const SCULPT_MASK_BY_OPERATORS: SculptMaskByOperator[] = [
   'byCavity',
@@ -47,9 +43,7 @@ export function applySculptMaskBy(
   const data = sculptDataOf(result);
   result.sculpt = data;
   if (operator === 'sliceByMask') {
-    return trimFaces(result, (face) =>
-      face.every((v) => (data.mask[v] as number) >= 0.99),
-    );
+    return trimFaces(result, (face) => face.every((v) => (data.mask[v] as number) >= 0.99));
   }
   if (operator === 'byCavity') {
     const normals = vertexNormals(result);
@@ -88,7 +82,11 @@ export function applySculptMaskBy(
     const counts = result.vertices.map(() => 0);
     result.faces.forEach((face) => {
       const alignment = faceNormal(result, face)[axis] as number;
-      const weight = clampSculptValue((alignment - threshold) / Math.max(1 - threshold, 1e-6), 0, 1);
+      const weight = clampSculptValue(
+        (alignment - threshold) / Math.max(1 - threshold, 1e-6),
+        0,
+        1,
+      );
       for (const v of face) {
         weights[v] = (weights[v] as number) + weight;
         counts[v] = (counts[v] as number) + 1;
@@ -109,11 +107,7 @@ export function applySculptMaskBy(
   // byColor
   const target = options.color ?? [1, 1, 1];
   data.mask = data.colors.map((color) => {
-    const distance = Math.hypot(
-      color[0] - target[0],
-      color[1] - target[1],
-      color[2] - target[2],
-    );
+    const distance = Math.hypot(color[0] - target[0], color[1] - target[1], color[2] - target[2]);
     return clampSculptValue(1 - distance / Math.sqrt(3), 0, 1);
   });
   return result;
@@ -151,7 +145,9 @@ export function applySculptHide(
     data.hiddenFaces = hidden.map((h, i) => {
       if (h) return true;
       const c = faceCentroid(result, result.faces[i] as number[]);
-      return c.every((value, axis) => value >= (min[axis] as number) && value <= (max[axis] as number));
+      return c.every(
+        (value, axis) => value >= (min[axis] as number) && value <= (max[axis] as number),
+      );
     });
   }
   return result;

@@ -11,6 +11,11 @@ import {
   type SculptMaskOperator,
   sculptStatistics,
 } from '@/lib/blender/sculpt';
+import type {
+  SculptHideOperator,
+  SculptMaskByOperator,
+  SculptTrimMode,
+} from '@/lib/blender/sculpt-advanced';
 import { multiresStatistics, type SculptMultiresOperator } from '@/lib/blender/sculpt-multires';
 
 /** Sculpt properties (slice 14): brush picker + radius/strength/
@@ -27,6 +32,9 @@ interface Props {
   onFilter: (filter: SculptFilterType, strength: number, iterations: number) => void;
   onRemesh: (mode: 'voxel' | 'dyntopo', size: number) => void;
   onMultires: (operator: SculptMultiresOperator, level?: number) => void;
+  onMaskBy: (operator: SculptMaskByOperator) => void;
+  onHide: (operator: SculptHideOperator) => void;
+  onTrim: (mode: SculptTrimMode) => void;
 }
 
 const selectClass = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
@@ -64,6 +72,9 @@ export function SculptProperties({
   onFilter,
   onRemesh,
   onMultires,
+  onMaskBy,
+  onHide,
+  onTrim,
 }: Props) {
   const [filter, setFilter] = useState<SculptFilterType>('smooth');
   const [filterStrength, setFilterStrength] = useState(0.5);
@@ -82,7 +93,7 @@ export function SculptProperties({
       <p className="text-xs font-medium text-muted-foreground">
         Sculpt · {statistics.vertexCount} verts · {statistics.faceCount} faces · mask{' '}
         {Math.round(statistics.maskCoverage * 100)}% · {statistics.faceSetCount} face sets ·{' '}
-        {statistics.paintedVertices} painted
+        {statistics.paintedVertices} painted · {statistics.hiddenFaces} hidden
       </p>
       <label htmlFor={brushId} className="block text-xs text-muted-foreground">
         Brush
@@ -129,7 +140,62 @@ export function SculptProperties({
           step="1"
           onChange={(faceSetId) => set({ faceSetId: Math.round(faceSetId) })}
         />
+        <NumberField
+          label="Radial symmetry"
+          value={brush.radialCount ?? 1}
+          step="1"
+          onChange={(radialCount) =>
+            set({ radialCount: Math.max(1, Math.min(64, Math.round(radialCount))) })
+          }
+        />
+        <NumberField
+          label="Tile X spacing"
+          value={brush.tileOffsets?.[0] ?? 0}
+          onChange={(v) =>
+            set({ tileOffsets: [v, brush.tileOffsets?.[1] ?? 0, brush.tileOffsets?.[2] ?? 0] })
+          }
+        />
+        <NumberField
+          label="Tile Z spacing"
+          value={brush.tileOffsets?.[2] ?? 0}
+          onChange={(v) =>
+            set({ tileOffsets: [brush.tileOffsets?.[0] ?? 0, brush.tileOffsets?.[1] ?? 0, v] })
+          }
+        />
+        <NumberField
+          label="Pose segments"
+          value={brush.poseSegments ?? 1}
+          step="1"
+          onChange={(poseSegments) =>
+            set({ poseSegments: Math.max(1, Math.min(16, Math.round(poseSegments))) })
+          }
+        />
+        <NumberField
+          label="Cloth gravity"
+          value={brush.clothGravity ?? 1}
+          onChange={(clothGravity) => set({ clothGravity })}
+        />
+        <NumberField
+          label="Cloth damping"
+          value={brush.clothDamping ?? 0.5}
+          step="0.05"
+          onChange={(clothDamping) => set({ clothDamping })}
+        />
       </div>
+      <label className="block text-xs text-muted-foreground">
+        Pose mode
+        <select
+          className={selectClass}
+          value={brush.poseMode ?? 'rotate'}
+          onChange={(e) => set({ poseMode: e.target.value as SculptBrush['poseMode'] })}
+        >
+          {['rotate', 'scale', 'squash'].map((mode) => (
+            <option key={mode} value={mode}>
+              {brushLabel(mode)}
+            </option>
+          ))}
+        </select>
+      </label>
       <label htmlFor={falloffId} className="block text-xs text-muted-foreground">
         Falloff
         <select
@@ -199,6 +265,46 @@ export function SculptProperties({
             onClick={() => onMaskOperator(operator)}
           >
             {brushLabel(operator)}
+          </Button>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {(
+          [
+            ['byCavity', 'Mask cavity'],
+            ['byNormal', 'Mask normal'],
+            ['byFaceSet', 'Mask face set'],
+            ['byColor', 'Mask colour'],
+            ['sliceByMask', 'Slice by mask'],
+          ] as Array<[SculptMaskByOperator, string]>
+        ).map(([operator, label]) => (
+          <Button key={operator} size="sm" variant="outline" onClick={() => onMaskBy(operator)}>
+            {label}
+          </Button>
+        ))}
+      </div>
+      <p className="text-xs font-medium text-muted-foreground">Hide / trim</p>
+      <div className="flex flex-wrap gap-1">
+        {(
+          [
+            ['hideFaceSet', 'Hide face set'],
+            ['invertHidden', 'Invert hidden'],
+            ['showAll', 'Show all'],
+          ] as Array<[SculptHideOperator, string]>
+        ).map(([operator, label]) => (
+          <Button key={operator} size="sm" variant="outline" onClick={() => onHide(operator)}>
+            {label}
+          </Button>
+        ))}
+        {(
+          [
+            ['box', 'Trim box'],
+            ['plane', 'Trim plane'],
+            ['projectLine', 'Project line'],
+          ] as Array<[SculptTrimMode, string]>
+        ).map(([mode, label]) => (
+          <Button key={mode} size="sm" variant="outline" onClick={() => onTrim(mode)}>
+            {label}
           </Button>
         ))}
       </div>

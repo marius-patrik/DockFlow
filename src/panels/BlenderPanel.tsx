@@ -150,6 +150,9 @@ export function BlenderPanel() {
   const sculptFaceSetOperator = useMutation(trpc.blender.sculptFaceSetOperator.mutationOptions());
   const sculptRemesh = useMutation(trpc.blender.sculptRemesh.mutationOptions());
   const sculptMultires = useMutation(trpc.blender.sculptMultires.mutationOptions());
+  const sculptMaskBy = useMutation(trpc.blender.sculptMaskBy.mutationOptions());
+  const sculptHide = useMutation(trpc.blender.sculptHide.mutationOptions());
+  const sculptTrim = useMutation(trpc.blender.sculptTrim.mutationOptions());
 
   // Open the most recent scene, or create the default scene on first run.
   // biome-ignore lint/correctness/useExhaustiveDependencies: open once when session+list settle
@@ -1049,6 +1052,9 @@ export function BlenderPanel() {
                       filter,
                       strength,
                       iterations,
+                      clothMass: sculptBrush.clothMass,
+                      clothDamping: sculptBrush.clothDamping,
+                      clothGravity: sculptBrush.clothGravity,
                     }),
                   )
                 }
@@ -1071,6 +1077,32 @@ export function BlenderPanel() {
                       operator,
                       level,
                     }),
+                  )
+                }
+                onMaskBy={(operator) =>
+                  void runOperator(() =>
+                    sculptMaskBy.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      operator,
+                      faceSetId: sculptBrush.faceSetId,
+                      color: sculptBrush.color,
+                    }),
+                  )
+                }
+                onHide={(operator) =>
+                  void runOperator(() =>
+                    sculptHide.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      operator,
+                      faceSetId: sculptBrush.faceSetId,
+                    }),
+                  )
+                }
+                onTrim={(mode) =>
+                  void runOperator(() =>
+                    sculptTrim.mutateAsync({ sceneId, objectId: selected.id, mode }),
                   )
                 }
               />

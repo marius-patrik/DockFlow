@@ -1,18 +1,18 @@
 import { describe, expect, test } from 'bun:test';
 import { primitiveMesh } from '../../src/lib/blender/primitive-mesh';
 import {
+  applySculptFaceSetOperator,
   applySculptStroke,
   defaultSculptBrush,
+  type SculptBrush,
   sculptStatistics,
   symmetryDabs,
-  type SculptBrush,
 } from '../../src/lib/blender/sculpt';
 import {
   applySculptHide,
   applySculptMaskBy,
   applySculptTrim,
 } from '../../src/lib/blender/sculpt-advanced';
-import { applySculptFaceSetOperator } from '../../src/lib/blender/sculpt';
 
 const brush = (patch: Partial<SculptBrush>): SculptBrush => ({
   ...defaultSculptBrush(),
@@ -21,7 +21,12 @@ const brush = (patch: Partial<SculptBrush>): SculptBrush => ({
   spacing: 10,
   ...patch,
 });
-const dab = { co: [0, 0.5, 0] as [number, number, number], normal: [0, 1, 0] as [number, number, number], pressure: 1, delta: [0.2, 0, 0] as [number, number, number] };
+const dab = {
+  co: [0, 0.5, 0] as [number, number, number],
+  normal: [0, 1, 0] as [number, number, number],
+  pressure: 1,
+  delta: [0.2, 0, 0] as [number, number, number],
+};
 
 describe('advanced sculpt brushes (slice 16)', () => {
   test('elastic deform moves with drag, boundary lifts edge vertices more', () => {
@@ -68,7 +73,10 @@ describe('advanced sculpt brushes (slice 16)', () => {
   });
 
   test('radial and tile symmetry multiply dabs', () => {
-    const radial = symmetryDabs({ ...dab, co: [0.5, 0.5, 0] }, brush({ radialCount: 4, radialAxis: 1 }));
+    const radial = symmetryDabs(
+      { ...dab, co: [0.5, 0.5, 0] },
+      brush({ radialCount: 4, radialAxis: 1 }),
+    );
     expect(radial).toHaveLength(4);
     const xs = radial.map((d) => Math.round(d.co[0] * 100) / 100);
     expect(new Set(xs).size).toBeGreaterThan(1);
@@ -124,11 +132,9 @@ describe('mask-by, hide, trim (slice 16)', () => {
 
   test('slice by mask deletes fully masked faces', () => {
     const cube = primitiveMesh('cube');
-    const masked = applySculptMaskBy(
-      applySculptFaceSetOperator(cube, 'byNormals'),
-      'byFaceSet',
-      { faceSetId: 1 },
-    );
+    const masked = applySculptMaskBy(applySculptFaceSetOperator(cube, 'byNormals'), 'byFaceSet', {
+      faceSetId: 1,
+    });
     const sliced = applySculptMaskBy(masked, 'sliceByMask');
     expect(sliced.faces).toHaveLength(5);
   });

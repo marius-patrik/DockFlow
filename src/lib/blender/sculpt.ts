@@ -419,9 +419,7 @@ export function applySculptStroke(
       }
     });
     for (const [key, faces] of edgeFaces) {
-      const isBoundary =
-        faces.length === 1 ||
-        new Set(faces.map((f) => data.faceSets[f])).size > 1;
+      const isBoundary = faces.length === 1 || new Set(faces.map((f) => data.faceSets[f])).size > 1;
       if (isBoundary) for (const v of key.split('-').map(Number)) boundaryVertices.add(v);
     }
   }
@@ -608,8 +606,7 @@ export function applySculptStroke(
           // Rotate/scale/squash around the dab origin; segment count
           // quantises the falloff into IK-like steps along radius.
           const segments = brush.poseSegments ?? 1;
-          const stepped =
-            segments > 1 ? Math.ceil(w * segments) / segments : w;
+          const stepped = segments > 1 ? Math.ceil(w * segments) / segments : w;
           const delta = dab.delta ?? [0, 0, 0];
           const drag = Math.hypot(delta[0], delta[1], delta[2]);
           const rel = sub(vertex, dab.co);
@@ -634,11 +631,7 @@ export function applySculptStroke(
               dab.normal[0] * delta[1] - dab.normal[1] * delta[0],
             ];
             const axisLen = Math.hypot(...axisRaw) || 1;
-            const axis: Vec3 = [
-              axisRaw[0] / axisLen,
-              axisRaw[1] / axisLen,
-              axisRaw[2] / axisLen,
-            ];
+            const axis: Vec3 = [axisRaw[0] / axisLen, axisRaw[1] / axisLen, axisRaw[2] / axisLen];
             const angle = (drag / Math.max(brush.radius, 1e-6)) * stepped;
             const cos = Math.cos(angle);
             const sin = Math.sin(angle);
@@ -648,23 +641,16 @@ export function applySculptStroke(
               axis[0] * rel[1] - axis[1] * rel[0],
             ];
             const along = dot(axis, rel);
-            vertex[0] =
-              dab.co[0] + rel[0] * cos + cross[0] * sin + axis[0] * along * (1 - cos);
-            vertex[1] =
-              dab.co[1] + rel[1] * cos + cross[1] * sin + axis[1] * along * (1 - cos);
-            vertex[2] =
-              dab.co[2] + rel[2] * cos + cross[2] * sin + axis[2] * along * (1 - cos);
+            vertex[0] = dab.co[0] + rel[0] * cos + cross[0] * sin + axis[0] * along * (1 - cos);
+            vertex[1] = dab.co[1] + rel[1] * cos + cross[1] * sin + axis[1] * along * (1 - cos);
+            vertex[2] = dab.co[2] + rel[2] * cos + cross[2] * sin + axis[2] * along * (1 - cos);
           }
           break;
         }
         case 'boundary': {
           const edgeWeight = boundaryVertices.has(i) ? 1 : 0.15;
           const delta = dab.delta ?? [0, 0, 0];
-          move([
-            delta[0] * w * edgeWeight,
-            delta[1] * w * edgeWeight,
-            delta[2] * w * edgeWeight,
-          ]);
+          move([delta[0] * w * edgeWeight, delta[1] * w * edgeWeight, delta[2] * w * edgeWeight]);
           const lift = amount * w * edgeWeight * sign;
           move([normal[0] * lift, normal[1] * lift, normal[2] * lift]);
           break;
