@@ -31,6 +31,7 @@ import { EngineSection } from '@/components/image/EngineSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
 import { ImportSection } from '@/components/image/ImportSection';
 import { OptionsSection } from '@/components/image/OptionsSection';
+import { PrepressSection } from '@/components/image/PrepressSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
 import { RawPanelsSection } from '@/components/image/RawPanelsSection';
 import { RawSection } from '@/components/image/RawSection';
@@ -1757,6 +1758,7 @@ export function ImagePanel() {
             <ScriptingSection doc={doc} onDone={invalidate} />
             <ImportSection doc={doc} onDone={invalidate} />
             <EdgeStatesSection doc={doc} onDone={invalidate} />
+            <PrepressSection doc={doc} />
           </>
         )}
         {doc && (

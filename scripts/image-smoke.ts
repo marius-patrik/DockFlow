@@ -1859,6 +1859,34 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   );
   const conflict = await caller.conflictPlan({ id: rawDoc.id, otherId: stackDoc.id });
   assert(conflict.choices.length === 4, 'conflict plan choices');
+  // Slice 25: print & prepress verification (§40)
+  const prepressCatalogue = await caller.prepressCatalogue();
+  assert(prepressCatalogue.summary.cases >= 11, 'prepress catalogue');
+  const prepressSearch = await caller.prepressCatalogue({ query: 'halftone' });
+  assert(
+    prepressSearch.cases.some((item) => item.id === 'halftone-screen'),
+    'prepress catalogue search',
+  );
+  const prepressResults = await caller.verifyPrepress();
+  assert(prepressResults.passed === prepressResults.total, 'every prepress check passes');
+  const prepressProbe = await caller.prepressProbe({ id: 'pdfx-output-intent' });
+  assert(prepressProbe.pass, 'single prepress probe evidence');
+  const prepressReport = await caller.prepressReport({ id: rawDoc.id, inkLimitPct: 300 });
+  assert(prepressReport.plates.length >= 4, 'prepress separations report');
+  const halftone = await caller.halftonePlate({
+    id: rawDoc.id,
+    channel: 'black',
+    frequencyLpi: 150,
+    angleDeg: 45,
+    shape: 'round',
+  });
+  assert(halftone.pngBase64.length > 100, 'halftone plate renders');
+  const trap = await caller.trapPreview({ id: rawDoc.id, widthPt: 0.25 });
+  assert(trap.pngBase64.length > 100, 'trap preview renders');
+  const pdfx = await caller.exportPdfX({ id: rawDoc.id, outputIntent: 'FOGRA39' });
+  assert(pdfx.validation.failed === 0, 'PDF/X export validates');
+  const validated = await caller.validatePdf({ dataBase64: pdfx.dataBase64 });
+  assert(validated.facts.outputIntent === 'FOGRA39', 'validatePdf reads output intent');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -2081,6 +2109,14 @@ for (const name of [
   'dockflow_image_documentHealth',
   'dockflow_image_recoverOpen',
   'dockflow_image_conflictPlan',
+  'dockflow_image_prepressCatalogue',
+  'dockflow_image_verifyPrepress',
+  'dockflow_image_prepressProbe',
+  'dockflow_image_prepressReport',
+  'dockflow_image_halftonePlate',
+  'dockflow_image_trapPreview',
+  'dockflow_image_exportPdfX',
+  'dockflow_image_validatePdf',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

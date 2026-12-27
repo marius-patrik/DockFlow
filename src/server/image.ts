@@ -84,6 +84,7 @@ import {
   upsertPresence,
 } from '../lib/image-collaboration';
 import { edgeSummary, searchEdgeCases } from '../lib/image-edge-states';
+import { prepressSummary, searchPrepressCases } from '../lib/image-prepress';
 import {
   applyMenuCustomisation,
   blendModeForLetter,
@@ -292,6 +293,15 @@ import {
   recoverOpen,
   verifyEdgeStates,
 } from './image-edge-states';
+import {
+  exportPdfX,
+  halftonePlate,
+  prepressProbe,
+  prepressReport,
+  trapPreview,
+  validatePdfBytes,
+  verifyPrepress,
+} from './image-prepress';
 import {
   cancelJob,
   dirtyTiles,
@@ -6379,6 +6389,67 @@ export const imageRouter = t.router({
       const remote = await load(ctx.session.user.id, input.otherId);
       return conflictPlanForDocs(local, remote);
     }),
+  // --- Slice 25: print & prepress verification (§40) ---
+  prepressCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchPrepressCases(input?.query ?? ''),
+      summary: prepressSummary(),
+    })),
+  verifyPrepress: protectedProcedure.query(() => verifyPrepress()),
+  prepressProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(async ({ input }) => {
+      try {
+        return await prepressProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  prepressReport: protectedProcedure
+    .input(idInput.extend({ inkLimitPct: z.number().min(100).max(400).optional() }))
+    .query(async ({ ctx, input }) =>
+      prepressReport(await load(ctx.session.user.id, input.id), {
+        inkLimitPct: input.inkLimitPct,
+      }),
+    ),
+  halftonePlate: protectedProcedure
+    .input(
+      idInput.extend({
+        channel: z.string().max(100).optional(),
+        frequencyLpi: z.number().min(20).max(400).optional(),
+        angleDeg: z.number().min(0).max(180).optional(),
+        shape: z.enum(['round', 'diamond', 'square', 'ellipse', 'line']).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      try {
+        return await halftonePlate(await load(ctx.session.user.id, input.id), input);
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  trapPreview: protectedProcedure
+    .input(idInput.extend({ widthPt: z.number().min(0).max(5).optional() }))
+    .query(async ({ ctx, input }) =>
+      trapPreview(await load(ctx.session.user.id, input.id), input.widthPt ?? 0.25),
+    ),
+  exportPdfX: protectedProcedure
+    .input(
+      idInput.extend({
+        outputIntent: z.string().max(100).optional(),
+        iccProfileBase64: b64.optional(),
+        marks: z.boolean().optional(),
+        spotPlatePages: z.boolean().optional(),
+        bleedMm: z.number().min(0).max(25).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) =>
+      exportPdfX(await load(ctx.session.user.id, input.id), input),
+    ),
+  validatePdf: protectedProcedure
+    .input(z.object({ dataBase64: b64 }))
+    .query(({ input }) => validatePdfBytes(Buffer.from(input.dataBase64, 'base64'))),
   verifyMatrices: protectedProcedure
     .input(
       z
