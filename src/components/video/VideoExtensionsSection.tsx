@@ -1,0 +1,314 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Blocks, Play, Plus, Smartphone, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { toast } from '@/components/ui/toast';
+import { useTRPC } from '@/lib/trpc';
+import {
+  activeExtensions,
+  type ExtensionState,
+  normalizeExtensionState,
+  type RemoteCommand,
+  validateExtensionManifest,
+} from '@/lib/video-extensions';
+
+/**
+ * Video slice 21 (parity §25): declarative extension registry
+ * (sources / playlist parsers / metadata fetchers / filter presets),
+ * control catalogue readout, and phone-remote pairing. Extension
+ * state persists in localStorage (settings sync carries account
+ * state); manifests are validated data, never executed code.
+ */
+
+const STATE_KEY = 'dockflow.video.extensions';
+
+function loadState(): ExtensionState {
+  try {
+    return normalizeExtensionState(JSON.parse(localStorage.getItem(STATE_KEY) ?? 'null'));
+  } catch {
+    return normalizeExtensionState(null);
+  }
+}
+
+export function VideoExtensionsSection({
+  currentTitle,
+  onPlayUrl,
+  onApplyFilter,
+  onRemoteCommand,
+}: {
+  currentTitle: string;
+  onPlayUrl: (url: string) => void;
+  onApplyFilter: (chain: string) => void;
+  onRemoteCommand: (command: RemoteCommand) => void;
+}) {
+  const trpc = useTRPC();
+  const [state, setState] = useState<ExtensionState>(() => loadState());
+  const [manifestText, setManifestText] = useState('');
+  const [resolveUrl, setResolveUrl] = useState('');
+  const [remote, setRemote] = useState<{ code: string; path: string } | null>(null);
+  const [qr, setQr] = useState<string | null>(null);
+  const [lastRemote, setLastRemote] = useState<string | null>(null);
+  const commandRef = useRef(onRemoteCommand);
+  commandRef.current = onRemoteCommand;
+
+  const catalogue = useQuery(trpc.video.extensionCatalogue.queryOptions());
+  const remoteStatus = useQuery(trpc.video.remoteStatus.queryOptions());
+
+  const persist = (next: ExtensionState) => {
+    setState(next);
+    localStorage.setItem(STATE_KEY, JSON.stringify(next));
+  };
+
+  const resolve = useMutation(
+    trpc.video.extensionResolve.mutationOptions({
+      onError: (error) => toast.add({ title: error.message }),
+    }),
+  );
+  const metadata = useMutation(
+    trpc.video.extensionMetadata.mutationOptions({
+      onError: (error) => toast.add({ title: error.message }),
+    }),
+  );
+  const remoteCreate = useMutation(
+    trpc.video.remoteCreate.mutationOptions({
+      onSuccess: async (result) => {
+        setRemote({ code: result.code, path: result.path });
+        try {
+          const { default: QRCode } = await import('qrcode');
+          setQr(
+            await QRCode.toDataURL(`${window.location.origin}${result.path}`, {
+              width: 200,
+              margin: 1,
+            }),
+          );
+        } catch {
+          setQr(null);
+        }
+      },
+      onError: (error) => toast.add({ title: error.message }),
+    }),
+  );
+  const remoteRevoke = useMutation(
+    trpc.video.remoteRevoke.mutationOptions({
+      onSuccess: () => {
+        setRemote(null);
+        setQr(null);
+      },
+    }),
+  );
+  const remotePoll = useMutation(trpc.video.remotePoll.mutationOptions());
+  const pollRef = useRef(remotePoll.mutateAsync);
+  pollRef.current = remotePoll.mutateAsync;
+
+  const paired = remote !== null || (remoteStatus.data?.paired ?? false);
+  useEffect(() => {
+    if (!paired) return;
+    const timer = setInterval(() => {
+      void pollRef
+        .current()
+        .then((result) => {
+          for (const entry of result.commands) {
+            commandRef.current(entry.command);
+            setLastRemote(entry.command.kind);
+          }
+        })
+        .catch(() => undefined);
+    }, 1500);
+    return () => clearInterval(timer);
+  }, [paired]);
+
+  const extensions = activeExtensions(state);
+  const importManifest = () => {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(manifestText);
+    } catch {
+      toast.add({ title: 'Manifest is not valid JSON' });
+      return;
+    }
+    const checked = validateExtensionManifest(parsed);
+    if (!checked.ok || !checked.extension) {
+      toast.add({ title: checked.errors.join('; ') });
+      return;
+    }
+    persist(
+      normalizeExtensionState({
+        userExtensions: [
+          ...state.userExtensions.filter((ext) => ext.id !== checked.extension?.id),
+          checked.extension,
+        ],
+        disabledBuiltinIds: state.disabledBuiltinIds,
+      }),
+    );
+    setManifestText('');
+    toast.add({ title: `Extension "${checked.extension.name}" added` });
+  };
+
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="flex items-center gap-2 text-sm font-medium">
+        <Blocks className="size-4" /> Extensions &amp; control
+      </div>
+      <p className="text-xs text-muted-foreground">
+        Declarative extensions (no arbitrary code): sources, playlist parsers, metadata fetchers and
+        allowlisted filter presets.
+      </p>
+      <div className="flex flex-col gap-1">
+        {extensions.map((ext) => (
+          <div key={ext.id} className="flex items-center gap-2 text-sm">
+            <span className="min-w-0 flex-1 truncate" title={ext.description}>
+              {ext.name}{' '}
+              <span className="text-xs text-muted-foreground">
+                {ext.kind}
+                {ext.builtin ? ' · built-in' : ''}
+              </span>
+            </span>
+            {ext.kind === 'filter' && ext.filter ? (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => onApplyFilter(ext.filter?.chain ?? '')}
+              >
+                Apply
+              </Button>
+            ) : null}
+            {ext.kind === 'metadata-fetcher' ? (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!currentTitle || metadata.isPending}
+                onClick={() => metadata.mutate({ manifest: ext, title: currentTitle, year: null })}
+              >
+                Look up
+              </Button>
+            ) : null}
+            {ext.builtin ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  persist({ ...state, disabledBuiltinIds: [...state.disabledBuiltinIds, ext.id] })
+                }
+              >
+                Disable
+              </Button>
+            ) : (
+              <button
+                type="button"
+                aria-label={`Remove ${ext.name}`}
+                onClick={() =>
+                  persist({
+                    ...state,
+                    userExtensions: state.userExtensions.filter((entry) => entry.id !== ext.id),
+                  })
+                }
+              >
+                <Trash2 className="size-4" />
+              </button>
+            )}
+          </div>
+        ))}
+        {state.disabledBuiltinIds.length > 0 ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => persist({ ...state, disabledBuiltinIds: [] })}
+          >
+            Re-enable built-ins ({state.disabledBuiltinIds.length} disabled)
+          </Button>
+        ) : null}
+      </div>
+      {metadata.data ? (
+        <p className="text-xs text-muted-foreground">
+          {metadata.data.provider}: {metadata.data.posters.length} poster(s),{' '}
+          {metadata.data.subtitles.length} subtitle file(s)
+          {metadata.data.posters[0] ? ` · ${metadata.data.posters[0]}` : ''}
+        </p>
+      ) : null}
+      <textarea
+        value={manifestText}
+        onChange={(event) => setManifestText(event.target.value)}
+        aria-label="Extension manifest JSON"
+        placeholder='{"id":"my-feed","name":"My feed","version":"1.0.0","kind":"playlist-parser","match":{"hosts":["example.com"]},"playlist":{"format":"json"}}'
+        className="min-h-16 rounded-md border bg-transparent p-2 text-xs"
+      />
+      <Button size="sm" variant="outline" onClick={importManifest} disabled={!manifestText.trim()}>
+        <Plus /> Import extension
+      </Button>
+      <div className="flex gap-2">
+        <Input
+          value={resolveUrl}
+          onChange={(event) => setResolveUrl(event.target.value)}
+          aria-label="URL to resolve with extensions"
+          placeholder="Feed / playlist URL"
+        />
+        <Button
+          size="sm"
+          disabled={!resolveUrl.trim() || resolve.isPending}
+          onClick={() => resolve.mutate({ url: resolveUrl.trim(), state })}
+        >
+          Resolve
+        </Button>
+      </div>
+      {resolve.data ? (
+        <div className="flex flex-col gap-1">
+          <p className="text-xs text-muted-foreground">{resolve.data.note}</p>
+          {resolve.data.items.slice(0, 20).map((item) => (
+            <button
+              key={item.url}
+              type="button"
+              className="flex items-center gap-2 truncate rounded px-2 py-1 text-left text-sm hover:bg-accent"
+              onClick={() => onPlayUrl(item.url)}
+            >
+              <Play className="size-3 shrink-0" /> {item.title}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      <div className="flex items-center gap-2 text-sm font-medium">
+        <Smartphone className="size-4" /> Phone remote
+      </div>
+      {remote ? (
+        <div className="flex flex-col gap-1">
+          <p className="text-sm">
+            Code <span className="font-mono font-semibold">{remote.code}</span>
+          </p>
+          {qr ? <img src={qr} alt="Remote pairing QR code" className="size-40 rounded" /> : null}
+          <p className="break-all text-xs text-muted-foreground">
+            {window.location.origin}
+            {remote.path}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            Reachable where the Dockflow API is (tailnet/LAN). Transport commands only.
+            {lastRemote ? ` Last command: ${lastRemote}.` : ''}
+          </p>
+          <Button size="sm" variant="outline" onClick={() => remoteRevoke.mutate()}>
+            Revoke pairing
+          </Button>
+        </div>
+      ) : (
+        <Button size="sm" variant="outline" onClick={() => remoteCreate.mutate()}>
+          Pair phone remote
+        </Button>
+      )}
+      {catalogue.data ? (
+        <details>
+          <summary className="cursor-pointer text-xs text-muted-foreground">
+            Control surfaces &amp; limits
+          </summary>
+          <ul className="mt-1 flex flex-col gap-1 text-xs text-muted-foreground">
+            {catalogue.data.status.map((entry) => (
+              <li key={entry.surface}>
+                <span className="font-medium text-foreground">{entry.surface}:</span> {entry.status}
+              </li>
+            ))}
+            <li>
+              Commands: {catalogue.data.controlActions.map((action) => action.commandId).join(', ')}
+            </li>
+          </ul>
+        </details>
+      ) : null}
+    </section>
+  );
+}

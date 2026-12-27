@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Video extensions & control: import declarative source/playlist/metadata/filter extensions, resolve feeds to a queue, control playback from the omnibar or a paired phone remote',
+    surface: 'Video panel → Extensions & control',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Workbench chrome settings: menu bar classic/compact/toggle/hidden, command centre and status bar switches, Explorer double-click expand, horizontal list scrolling, and simple/smart/off new-file naming (VS Code profile uses simple)',
     surface: 'Settings → Layout / Workspace',
   },
@@ -523,7 +529,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title: 'PCB symbols: chooser with favourites, multi-unit parts, De Morgan bodies, properties dialog',
+    title:
+      'PCB symbols: chooser with favourites, multi-unit parts, De Morgan bodies, properties dialog',
     surface: 'PCB panel',
   },
 ];

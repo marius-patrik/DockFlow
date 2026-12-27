@@ -25,7 +25,9 @@ import { VideoSubtitlesSection } from '@/components/video/VideoSubtitlesSection'
 import { VideoTransport } from '@/components/video/VideoTransport';
 import { useSession } from '@/lib/auth-client';
 import { blobToDataUrl, recordClipboard } from '@/lib/clipboard';
+import { useKeyCommand } from '@/lib/keybindings';
 import { openPanel } from '@/lib/layout';
+import { useOmnibarContribution } from '@/lib/omnibar';
 import { getSettingsValues } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -55,6 +57,11 @@ import {
   storeDisplayPrefs,
   type WindowPrefs,
 } from '@/lib/video-display';
+import {
+  parseVideoOmnibarCommand,
+  type RemoteCommand,
+  VIDEO_CONTROL_ACTIONS,
+} from '@/lib/video-extensions';
 import {
   addRecentMedia,
   classifyPastedSource,
@@ -325,6 +332,8 @@ export function VideoPanel() {
     videoRef,
     containerRef,
     openedTitle: opened?.title ?? null,
+    playing,
+    position,
     openedFps: opened?.fps ?? null,
     chapters: opened?.chapters ?? [],
     duration,
@@ -1146,6 +1155,132 @@ export function VideoPanel() {
     setAudioClientPrefs(prefs);
     localStorage.setItem('dockflow.video.audioClientPrefs', JSON.stringify(prefs));
   }, []);
+  // §25 control surface: one dispatcher behind rebindable commands,
+  // omnibar verbs and the phone remote.
+  const runControlAction = useCallback(
+    (actionId: string, value: number | null = null) => {
+      switch (actionId) {
+        case 'play-pause':
+          toggle();
+          break;
+        case 'stop':
+          stop();
+          break;
+        case 'next':
+          playNext();
+          break;
+        case 'previous':
+          playPrevious();
+          break;
+        case 'seek-back':
+          jump(-(value ?? playbackSettings.jumps.shortSec));
+          break;
+        case 'seek-forward':
+          jump(value ?? playbackSettings.jumps.shortSec);
+          break;
+        case 'volume-up':
+          applyVolume(Math.min(1, volume + 0.1));
+          break;
+        case 'volume-down':
+          applyVolume(Math.max(0, volume - 0.1));
+          break;
+        case 'volume-set':
+          if (value !== null) applyVolume(value);
+          break;
+        case 'mute':
+          applyVolume(muted ? volume || 0.5 : 0);
+          break;
+        case 'rate-up':
+          applyRate(rate * 1.25);
+          break;
+        case 'rate-down':
+          applyRate(rate / 1.25);
+          break;
+        case 'rate-set':
+          if (value !== null) applyRate(value);
+          break;
+        case 'fullscreen':
+          if (document.fullscreenElement) void document.exitFullscreen();
+          else void containerRef.current?.requestFullscreen();
+          break;
+        case 'snapshot':
+          void takeSnapshot();
+          break;
+        case 'loop':
+          setLoop((prior) => (prior === 'off' ? 'all' : prior === 'all' ? 'one' : 'off'));
+          break;
+        case 'shuffle':
+          setShuffle((prior) => !prior);
+          break;
+        default:
+          break;
+      }
+    },
+    [
+      applyRate,
+      applyVolume,
+      jump,
+      muted,
+      playNext,
+      playPrevious,
+      playbackSettings.jumps.shortSec,
+      rate,
+      stop,
+      takeSnapshot,
+      toggle,
+      volume,
+    ],
+  );
+  const runRemoteCommand = useCallback(
+    (command: RemoteCommand) => {
+      if (command.kind === 'play') void videoRef.current?.play();
+      else if (command.kind === 'pause') videoRef.current?.pause();
+      else if (command.kind === 'seek-to' && command.value !== null) seekTo(command.value);
+      else if (command.kind === 'volume' && command.value !== null) applyVolume(command.value);
+      else if (command.kind === 'rate' && command.value !== null) applyRate(command.value);
+      else runControlAction(command.kind === 'toggle' ? 'play-pause' : command.kind, command.value);
+    },
+    [applyRate, applyVolume, runControlAction, seekTo],
+  );
+  for (const action of VIDEO_CONTROL_ACTIONS) {
+    // biome-ignore lint/correctness/useHookAtTopLevel: fixed catalogue, hook order is stable
+    useKeyCommand({
+      id: action.commandId,
+      label: `Video: ${action.label}`,
+      category: 'Video',
+      defaultBinding:
+        action.id === 'play-pause'
+          ? 'mod+alt+v'
+          : action.id === 'next'
+            ? 'mod+alt+.'
+            : action.id === 'previous'
+              ? 'mod+alt+,'
+              : '',
+      whenClause: "activePanelId == 'video'",
+      handler: () => runControlAction(action.id),
+    });
+  }
+  useOmnibarContribution('video', {
+    placeholder: 'Video command (play, seek +30, volume 50, rate 1.5) or stream URL',
+    modeLabel: 'Video',
+    icon: Clapperboard,
+    suggestions: (query) =>
+      VIDEO_CONTROL_ACTIONS.filter((action) =>
+        action.label.toLowerCase().includes(query.trim().toLowerCase()),
+      ).map((action) => ({
+        id: action.id,
+        label: action.label,
+        description: action.commandId,
+        icon: Clapperboard,
+        onSelect: () => runControlAction(action.id),
+      })),
+    onSubmit: (value) => {
+      const command = parseVideoOmnibarCommand(value);
+      if (command) runControlAction(command.actionId, command.value);
+      else handlePastedText(value.trim());
+    },
+  });
+
   const canVisualise = Boolean(
     opened &&
       ((opened.manifestUrl?.startsWith('/') ?? false) ||
@@ -1246,6 +1381,15 @@ export function VideoPanel() {
       {theatre || windowPrefs.miniPlayer || windowPrefs.minimal ? null : (
         <VideoLibrarySidebar
           currentPath={currentPath}
+          currentTitle={opened?.title ?? ''}
+          onApplyFilter={(chain) =>
+            applyEffects(
+              { ...options.effects, customChain: chain },
+              options.adjustments,
+              options.deinterlace,
+            )
+          }
+          onRemoteCommand={runRemoteCommand}
           positionSec={position}
           onPlay={(itemPath, resumeSec) => void openPath(options, resumeSec, itemPath)}
           onSeek={(sec) => {

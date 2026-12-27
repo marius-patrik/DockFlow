@@ -13,6 +13,8 @@
  * same state and applies geometry + effects to the still server-side.
  */
 
+import { validateFilterChain } from './video-extensions';
+
 // ---------------------------------------------------------------- geometry
 
 export const ASPECT_PRESETS = [
@@ -333,6 +335,8 @@ export interface EffectsState {
   toneMap: ToneMapCurve;
   colourSpace: ColourSpace;
   overlay: OverlayState;
+  /** Allowlisted extension filter preset chain (§25); '' = none. */
+  customChain: string;
 }
 
 export const DEFAULT_EFFECTS: EffectsState = {
@@ -361,6 +365,7 @@ export const DEFAULT_EFFECTS: EffectsState = {
   toneMap: 'off',
   colourSpace: 'off',
   overlay: DEFAULT_OVERLAY,
+  customChain: '',
 };
 
 export function normalizeEffects(input: Partial<EffectsState> | null | undefined): EffectsState {
@@ -411,6 +416,10 @@ export function normalizeEffects(input: Partial<EffectsState> | null | undefined
       timecode: Boolean(overlay.timecode),
       scope: SCOPE_OVERLAYS.includes(overlay.scope) ? overlay.scope : 'off',
     },
+    customChain: (() => {
+      const checked = validateFilterChain(raw.customChain ?? '');
+      return checked.ok ? checked.chain : '';
+    })(),
   };
 }
 
@@ -473,7 +482,9 @@ export function effectFilters(effects: EffectsState): string[] {
   if (effects.sepia > 0) {
     const s = effects.sepia;
     const mix = (sepia: number[], identity: number[]) =>
-      sepia.map((value, i) => ((identity[i] ?? 0) + (value - (identity[i] ?? 0)) * s).toFixed(3)).join(':');
+      sepia
+        .map((value, i) => ((identity[i] ?? 0) + (value - (identity[i] ?? 0)) * s).toFixed(3))
+        .join(':');
     f.push(
       `colorchannelmixer=${mix([0.393, 0.769, 0.189], [1, 0, 0])}:0:${mix([0.349, 0.686, 0.168], [0, 1, 0])}:0:${mix([0.272, 0.534, 0.131], [0, 0, 1])}`,
     );
@@ -487,6 +498,8 @@ export function effectFilters(effects: EffectsState): string[] {
   if (effects.psychedelic) f.push("hue=h='t*60':s=1.5");
   if (effects.invert) f.push('negate');
   if (effects.grain > 0) f.push(`noise=alls=${Math.round(effects.grain)}:allf=t`);
+  const custom = validateFilterChain(effects.customChain ?? '');
+  if (custom.ok) f.push(custom.chain);
   const overlay = effects.overlay;
   if (overlay.marqueeText) {
     const x = overlay.marqueeScroll ? 'w-mod(t*120\\,w+tw)' : '(w-tw)/2';
@@ -663,7 +676,8 @@ export function parseDisplayPrefs(raw: string | null): DisplayPrefs {
 }
 
 export function resolveDisplayPrefs(prefs: DisplayPrefs, path: string): DisplayPrefsValue {
-  if (prefs.scope === 'per-file' && path && prefs.perFile[path]) return prefs.perFile[path] ?? prefs.global;
+  if (prefs.scope === 'per-file' && path && prefs.perFile[path])
+    return prefs.perFile[path] ?? prefs.global;
   return prefs.global;
 }
 

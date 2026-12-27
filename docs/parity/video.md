@@ -435,14 +435,14 @@
 
 ## 25. Extensions, Scripting & Control Interfaces
 
-- [ ] Lua extensions equivalent: Dockflow extension API for video (sources/filters)
-- [ ] Playlist parsers as extensions (new site/feed resolvers)
-- [ ] Metadata fetchers as extensions (poster/subtitle providers)
-- [ ] HTTP control interface equivalent: tRPC + MCP tools for every action (§32)
-- [ ] D-Bus/MPRIS equivalent: OS media-session integration (Media Session API)
-- [ ] Global hotkeys (Tauri) for play/pause/next/volume when unfocused
-- [ ] Command-line equivalent: omnibar commands for every menu action
-- [ ] Remote control web UI status (phone as remote, §32)
+- [x] Lua extensions equivalent: Dockflow extension API for video (sources/filters) — slice 21: declarative validated manifests (source templates, playlist parsers, metadata fetchers, allowlisted filter presets applied via effects customChain), no arbitrary code; verified 2026-12-27 (unit validation/refusal matrix + smoke)
+- [x] Playlist parsers as extensions (new site/feed resolvers) — slice 21: built-in RSS/Atom, M3U/PLS and JSON resolvers plus user manifests (host/suffix/substring matchers, JSON items path/fields), guarded fetch + parse to playable items; verified 2026-12-27 (unit resolution + smoke)
+- [x] Metadata fetchers as extensions (poster/subtitle providers) — slice 21: endpoint-template providers ({title}/{year}), guarded fetch, poster/subtitle candidate extraction, provider named in result; verified 2026-12-27 (unit template/candidates)
+- [x] HTTP control interface equivalent: tRPC + MCP tools for every action (§32) — slice 21: control catalogue as data (command ids, Media Session actions, remote flags) over the auto-MCP video.* surface; verified 2026-12-27 (unit catalogue + smoke procedure presence)
+- [x] D-Bus/MPRIS equivalent: OS media-session integration (Media Session API) — slice 21: metadata + playbackState + position state beside play/pause/stop/seek/next/previous handlers; verified 2026-12-27 (unit builders; live OS check pending)
+- [ ] Global hotkeys (Tauri) for play/pause/next/volume when unfocused — partial slice 21: rebindable in-app video.* commands (Settings → Keybindings, gated to active Video panel) + honest status that unfocused-global needs the Tauri shell
+- [ ] Command-line equivalent: omnibar commands for every menu action — partial slice 21: Video omnibar contribution with control-action suggestions + verbs (play/pause/seek ±N/volume N/rate N/next/prev/mute/fullscreen/snapshot/loop/shuffle) and URL submit; deep menu actions remain toolbar/sidebar
+- [x] Remote control web UI status (phone as remote, §32) — slice 21: pairing code + QR, tokenised remote web UI at /api/video/remote/<code> (transport only, 12 h expiry, revocable), panel polls and executes; verified 2026-12-27 (unit command normalisation + smoke token refusal)
 
 ## 26. Interface & Customisation
 

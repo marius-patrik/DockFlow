@@ -57,6 +57,7 @@ import { videoAudioProcedures } from './video-audio';
 import { handleDlnaRequest, videoCastProcedures } from './video-cast';
 import { handleSoutRequest, videoConvertProcedures } from './video-convert';
 import { handleCaptureRequest, videoDiscProcedures } from './video-disc';
+import { handleRemoteRequest, videoExtensionProcedures } from './video-extensions';
 import { videoLibraryProcedures } from './video-library';
 import { videoMetadataProcedures } from './video-metadata';
 import { videoMoreProcedures } from './video-more';
@@ -1303,6 +1304,7 @@ const effectsInput = z
     frameRate: z.number().min(0).max(240).default(0),
     motionInterpolate: z.boolean().default(false),
     toneMap: z.enum(TONE_MAP_CURVES).default('off'),
+    customChain: z.string().max(512).default(''),
     colourSpace: z.enum(COLOUR_SPACES).default('off'),
     overlay: z
       .object({
@@ -1376,6 +1378,7 @@ const snapshotSaveInput = {
 export const videoRouter = t.router({
   ...videoAudioProcedures,
   ...videoCastProcedures,
+  ...videoExtensionProcedures,
   ...videoLibraryProcedures,
   ...videoMetadataProcedures,
   ...videoConvertProcedures,
@@ -1612,6 +1615,8 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
   if (!url.pathname.startsWith('/api/video/')) return null;
   const dlna = await handleDlnaRequest(request);
   if (dlna) return dlna;
+  const remote = await handleRemoteRequest(request);
+  if (remote) return remote;
   const sout = await handleSoutRequest(request);
   if (sout) return sout;
   const network = await handleNetworkRequest(request);
