@@ -1,6 +1,7 @@
 import { faceCentroid, faceNormal } from './mesh-geometry';
 import type { BlenderMesh, Vec3 } from './scene-types';
 import { clampSculptValue, cloneSculptMesh, sculptDataOf, vertexNormals } from './sculpt';
+import { pointInLasso } from './sculpt-stroke';
 
 /** Advanced sculpt operators (slice 16, parity §6): mask-by-*
  * generation, hide/show face sets, and trim / project-line cuts.
@@ -9,7 +10,7 @@ import { clampSculptValue, cloneSculptMesh, sculptDataOf, vertexNormals } from '
  * remapped, multires stack dropped as with remesh). */
 
 export type SculptMaskByOperator =
-  'byCavity' | 'byNormal' | 'byFaceSet' | 'byColor' | 'sliceByMask';
+  'byCavity' | 'byNormal' | 'byFaceSet' | 'byColor' | 'sliceByMask' | 'box' | 'lasso';
 
 export const SCULPT_MASK_BY_OPERATORS: SculptMaskByOperator[] = [
   'byCavity',
@@ -17,6 +18,8 @@ export const SCULPT_MASK_BY_OPERATORS: SculptMaskByOperator[] = [
   'byFaceSet',
   'byColor',
   'sliceByMask',
+  'box',
+  'lasso',
 ];
 
 export interface SculptMaskByOptions {
@@ -27,6 +30,15 @@ export interface SculptMaskByOptions {
   faceSetId?: number;
   /** Target colour for byColor; mask = closeness to it. */
   color?: Vec3;
+  /** Region for box/lasso mask (slice 18). Box defaults to the
+   * top half of the unit cube; lasso is a polygon projected along
+   * normal. Inside gets value (default 1), outside 0; invert swaps. */
+  min?: Vec3;
+  max?: Vec3;
+  polygon?: Vec3[];
+  normal?: Vec3;
+  invert?: boolean;
+  value?: number;
 }
 
 /** Generate a mask from geometry/attributes (Blender Mask menu).
@@ -42,6 +54,23 @@ export function applySculptMaskBy(
   const result = cloneSculptMesh(mesh);
   const data = sculptDataOf(result);
   result.sculpt = data;
+  if (operator === 'box' || operator === 'lasso') {
+    const value = clampSculptValue(options.value ?? 1, 0, 1);
+    const invert = options.invert === true;
+    const min = options.min ?? [-0.5, 0, -0.5];
+    const max = options.max ?? [0.5, 0.5, 0.5];
+    data.mask = result.vertices.map((vertex) => {
+      const inside =
+        operator === 'box'
+          ? vertex.every(
+              (coordinate, axis) =>
+                coordinate >= (min[axis] as number) && coordinate <= (max[axis] as number),
+            )
+          : pointInLasso(vertex, options.polygon ?? [], options.normal ?? [0, 0, 1]);
+      return inside !== invert ? value : 0;
+    });
+    return result;
+  }
   if (operator === 'sliceByMask') {
     return trimFaces(result, (face) => face.every((v) => (data.mask[v] as number) >= 0.99));
   }
@@ -113,11 +142,14 @@ export function applySculptMaskBy(
   return result;
 }
 
-export type SculptHideOperator = 'hideFaceSet' | 'hideBox' | 'invertHidden' | 'showAll';
+export type SculptHideOperator =
+  'hideFaceSet' | 'hideBox' | 'hideLasso' | 'hideOtherFaceSets' | 'invertHidden' | 'showAll';
 
 export const SCULPT_HIDE_OPERATORS: SculptHideOperator[] = [
   'hideFaceSet',
   'hideBox',
+  'hideLasso',
+  'hideOtherFaceSets',
   'invertHidden',
   'showAll',
 ];
@@ -128,7 +160,7 @@ export const SCULPT_HIDE_OPERATORS: SculptHideOperator[] = [
 export function applySculptHide(
   mesh: BlenderMesh,
   operator: SculptHideOperator,
-  options: { faceSetId?: number; min?: Vec3; max?: Vec3 } = {},
+  options: { faceSetId?: number; min?: Vec3; max?: Vec3; polygon?: Vec3[]; normal?: Vec3 } = {},
 ): BlenderMesh {
   const result = cloneSculptMesh(mesh);
   const data = sculptDataOf(result);
@@ -139,6 +171,16 @@ export function applySculptHide(
   else if (operator === 'hideFaceSet') {
     const id = Math.max(0, Math.round(options.faceSetId ?? 1));
     data.hiddenFaces = hidden.map((h, i) => h || data.faceSets[i] === id);
+  } else if (operator === 'hideOtherFaceSets') {
+    // Auto-hide: keep only the active face set visible.
+    const id = Math.max(0, Math.round(options.faceSetId ?? 1));
+    data.hiddenFaces = hidden.map((h, i) => h || data.faceSets[i] !== id);
+  } else if (operator === 'hideLasso') {
+    data.hiddenFaces = hidden.map((h, i) => {
+      if (h) return true;
+      const centroid = faceCentroid(result, result.faces[i] as number[]);
+      return pointInLasso(centroid, options.polygon ?? [], options.normal ?? [0, 0, 1]);
+    });
   } else {
     const min = options.min ?? [-0.5, -0.5, -0.5];
     const max = options.max ?? [0.5, 0.5, 0.5];

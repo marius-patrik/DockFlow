@@ -1,9 +1,19 @@
 import { faceCentroid, faceNormal, meshEdges } from './mesh-geometry';
 
 export { dynamicTopology, voxelRemesh } from './sculpt-remesh';
+export {
+  collapseShortEdges,
+  lazyMousePoints,
+  pointInLasso,
+  SCULPT_STROKE_METHODS,
+  type SculptStrokeMethod,
+  strokeDabs,
+} from './sculpt-stroke';
 
 import type { BlenderMesh, Vec3 } from './scene-types';
 import { cloneMultires, multiresOf, syncMultiresAfterEdit } from './sculpt-multires';
+import { dynamicTopology } from './sculpt-remesh';
+import { collapseShortEdges, type SculptStrokeMethod, strokeDabs } from './sculpt-stroke';
 
 /** Sculpt mode engine (slice 14, parity §6): deterministic brush
  * strokes over the editable mesh, executed server-side. A stroke is
@@ -41,6 +51,9 @@ export type SculptBrushType =
   | 'boundary'
   | 'cloth'
   | 'multiplaneScrape'
+  | 'simplify'
+  | 'topology'
+  | 'plane'
   | 'mask'
   | 'faceSet'
   | 'paint';
@@ -83,6 +96,25 @@ export interface SculptBrush {
   clothMass?: number;
   clothDamping?: number;
   clothGravity?: number;
+  /** Stroke method (slice 18): space resample, airbrush timed dabs,
+   * anchored single dab scaled by drag, line, curve (Catmull-Rom). */
+  strokeMethod?: SculptStrokeMethod;
+  /** 0..1 seeded tangent-plane dab offset (fraction of radius). */
+  jitter?: number;
+  /** Lazy-mouse lag distance in object units; 0 disables. */
+  lazyRadius?: number;
+  /** 0..1 falloff flattening (hard brush edge). */
+  hardness?: number;
+  /** Detail size for simplify (collapse below) / topology (split
+   * above) brushes. */
+  detailSize?: number;
+  /** Symmetry lock per axis: vertices may not cross that plane. */
+  symmetryLock?: [boolean, boolean, boolean];
+  /** Pressure drives strength (default) / radius. */
+  pressureStrength?: boolean;
+  pressureRadius?: boolean;
+  /** Jitter seed; same seed replays the same stroke. */
+  seed?: number;
 }
 
 export interface SculptDab {
@@ -91,6 +123,10 @@ export interface SculptDab {
   pressure: number;
   /** Drag delta since the previous sample (grab-family brushes). */
   delta?: Vec3;
+  /** Sample timestamp in ms (airbrush stroke method). */
+  time?: number;
+  /** Radius multiplier for this dab (anchored stroke). */
+  radiusScale?: number;
 }
 
 export const SCULPT_BRUSHES: SculptBrushType[] = [
@@ -118,6 +154,9 @@ export const SCULPT_BRUSHES: SculptBrushType[] = [
   'boundary',
   'cloth',
   'multiplaneScrape',
+  'simplify',
+  'topology',
+  'plane',
   'mask',
   'faceSet',
   'paint',
@@ -144,6 +183,15 @@ export function defaultSculptBrush(): SculptBrush {
     clothMass: 1,
     clothDamping: 0.5,
     clothGravity: 1,
+    strokeMethod: 'space',
+    jitter: 0,
+    lazyRadius: 0,
+    hardness: 0,
+    detailSize: 0.05,
+    symmetryLock: [false, false, false],
+    pressureStrength: true,
+    pressureRadius: false,
+    seed: 1,
   };
 }
 
@@ -186,6 +234,23 @@ export function normalizeSculptBrush(brush: SculptBrush): SculptBrush {
     clothMass: clamp(brush.clothMass ?? 1, 0.01, 100),
     clothDamping: clamp(brush.clothDamping ?? 0.5, 0, 1),
     clothGravity: clamp(brush.clothGravity ?? 1, -10, 10),
+    strokeMethod: ['space', 'airbrush', 'anchored', 'line', 'curve'].includes(
+      brush.strokeMethod ?? 'space',
+    )
+      ? (brush.strokeMethod as SculptStrokeMethod)
+      : 'space',
+    jitter: clamp(brush.jitter ?? 0, 0, 1),
+    lazyRadius: clamp(brush.lazyRadius ?? 0, 0, 100),
+    hardness: clamp(brush.hardness ?? 0, 0, 1),
+    detailSize: clamp(brush.detailSize ?? 0.05, 0.0001, 10),
+    symmetryLock: [
+      brush.symmetryLock?.[0] === true,
+      brush.symmetryLock?.[1] === true,
+      brush.symmetryLock?.[2] === true,
+    ],
+    pressureStrength: brush.pressureStrength !== false,
+    pressureRadius: brush.pressureRadius === true,
+    seed: Math.round(brush.seed ?? 1),
   };
 }
 
@@ -411,13 +476,26 @@ export function applySculptStroke(
   points: SculptDab[],
 ): BlenderMesh {
   const brush = normalizeSculptBrush(brushInput);
-  const result = cloneSculptMesh(mesh);
-  const data = result.sculpt as SculptData;
+  let result = cloneSculptMesh(mesh);
   if (points.length === 0 || result.vertices.length === 0) return result;
-  const dabs = resampleStroke(
+  const dabs = strokeDabs(
+    brush,
     points.map((p) => ({ ...p, pressure: clamp(p.pressure, 0, 1) })),
-    brush.spacing * brush.radius,
   ).flatMap((dab) => symmetryDabs(dab, brush));
+  // Simplify / Topology are topology brushes (slice 18): collapse
+  // short edges / split long edges inside each dab, per-dab dyntopo.
+  if (brush.type === 'simplify' || brush.type === 'topology') {
+    for (const dab of dabs) {
+      const radius = brush.radius * (dab.radiusScale ?? 1);
+      result =
+        brush.type === 'simplify'
+          ? collapseShortEdges(result, dab.co, radius, brush.detailSize ?? 0.05)
+          : dynamicTopology(result, dab.co, radius, brush.detailSize ?? 0.05);
+    }
+    return result;
+  }
+  const data = result.sculpt as SculptData;
+  const strokeStart = result.vertices.map((v) => [...v] as Vec3);
   const neighbors = neighborLists(result);
   const sign = brush.invert ? -1 : 1;
   // Layer brush caps total height per stroke: remember start heights
@@ -445,7 +523,10 @@ export function applySculptStroke(
 
   for (const dab of dabs) {
     const normals = vertexNormals(result);
-    const amount = brush.strength * brush.radius * 0.25 * dab.pressure;
+    const dabRadius =
+      brush.radius * (dab.radiusScale ?? 1) * (brush.pressureRadius ? dab.pressure : 1);
+    const amount =
+      brush.strength * brush.radius * 0.25 * (brush.pressureStrength ? dab.pressure : 1);
     const planePoint: Vec3 = [
       dab.co[0] + dab.normal[0] * brush.planeOffset,
       dab.co[1] + dab.normal[1] * brush.planeOffset,
@@ -454,7 +535,7 @@ export function applySculptStroke(
     if (brush.type === 'faceSet') {
       result.faces.forEach((face, faceIndex) => {
         const centroid = faceCentroid(result, face);
-        if (Math.hypot(...sub(centroid, dab.co)) <= brush.radius) {
+        if (Math.hypot(...sub(centroid, dab.co)) <= dabRadius) {
           data.faceSets[faceIndex] = brush.invert ? 0 : brush.faceSetId;
         }
       });
@@ -463,8 +544,9 @@ export function applySculptStroke(
     for (let i = 0; i < result.vertices.length; i++) {
       const vertex = result.vertices[i] as Vec3;
       const distance = Math.hypot(...sub(vertex, dab.co));
-      if (distance > brush.radius) continue;
-      const weight = sculptFalloffWeight(brush, distance / brush.radius);
+      if (distance > dabRadius) continue;
+      const falloff = sculptFalloffWeight(brush, distance / Math.max(dabRadius, 1e-6));
+      const weight = falloff <= 0 ? 0 : falloff ** (1 - (brush.hardness ?? 0) * 0.75);
       if (weight <= 0) continue;
       const free = 1 - (data.mask[i] as number);
       if (brush.type === 'mask') {
@@ -707,6 +789,14 @@ export function applySculptStroke(
           move([dab.normal[0] * a, dab.normal[1] * a, dab.normal[2] * a]);
           break;
         }
+        case 'plane': {
+          // Hard plane: pull fully onto the dab plane (both sides),
+          // strength-scaled, no falloff shaping inside the radius.
+          const height = dot(sub(vertex, planePoint), dab.normal);
+          const a = -height * clamp(brush.strength, 0, 1) * free * sign;
+          move([dab.normal[0] * a, dab.normal[1] * a, dab.normal[2] * a]);
+          break;
+        }
         default:
           break;
       }
@@ -715,7 +805,7 @@ export function applySculptStroke(
       const before = result.vertices.map((v) => [...v] as Vec3);
       for (let i = 0; i < result.vertices.length; i++) {
         const vertex = before[i] as Vec3;
-        if (Math.hypot(...sub(vertex, dab.co)) > brush.radius) continue;
+        if (Math.hypot(...sub(vertex, dab.co)) > dabRadius) continue;
         const around = neighbors[i] ?? [];
         if (around.length === 0) continue;
         const average: Vec3 = [0, 0, 0];
@@ -732,6 +822,19 @@ export function applySculptStroke(
         target[2] += (average[2] - vertex[2]) * blend;
       }
     }
+  }
+  // Symmetry lock: vertices may not cross a locked axis plane.
+  const lock = brush.symmetryLock ?? [false, false, false];
+  if (lock.some(Boolean)) {
+    result.vertices.forEach((vertex, i) => {
+      const start = strokeStart[i] as Vec3;
+      for (let axis = 0; axis < 3; axis++) {
+        if (!lock[axis]) continue;
+        if ((start[axis] as number) > 0 && (vertex[axis] as number) < 0) vertex[axis] = 0;
+        else if ((start[axis] as number) < 0 && (vertex[axis] as number) > 0) vertex[axis] = 0;
+        else if (start[axis] === 0) vertex[axis] = 0;
+      }
+    });
   }
   return syncMultiresAfterEdit(result);
 }
@@ -918,7 +1021,8 @@ export function applySculptMaskOperator(
   return syncMultiresAfterEdit(result);
 }
 
-export type SculptFaceSetOperator = 'byNormals' | 'randomColors' | 'clear' | 'expand' | 'shrink';
+export type SculptFaceSetOperator =
+  'byNormals' | 'randomColors' | 'clear' | 'expand' | 'shrink' | 'bySharpEdges' | 'boundarySmooth';
 
 /** Face-set assignment: by dominant normal axis (6 sets), seeded
  * random sets, clear, and grow/shrink of the active set across
@@ -926,7 +1030,13 @@ export type SculptFaceSetOperator = 'byNormals' | 'randomColors' | 'clear' | 'ex
 export function applySculptFaceSetOperator(
   mesh: BlenderMesh,
   operator: SculptFaceSetOperator,
-  options: { seed?: number; count?: number; activeId?: number } = {},
+  options: {
+    seed?: number;
+    count?: number;
+    activeId?: number;
+    angleDegrees?: number;
+    iterations?: number;
+  } = {},
 ): BlenderMesh {
   const result = cloneSculptMesh(mesh);
   const data = result.sculpt as SculptData;
@@ -942,6 +1052,95 @@ export function applySculptFaceSetOperator(
       );
       return axis * 2 + ((n[axis] as number) >= 0 ? 1 : 2);
     });
+    return syncMultiresAfterEdit(result);
+  }
+  if (operator === 'bySharpEdges') {
+    // Flood-fill face sets across edges whose dihedral angle is at
+    // or below the threshold; sharp edges become set boundaries.
+    const threshold = Math.cos((clamp(options.angleDegrees ?? 30, 0, 180) * Math.PI) / 180);
+    const edgeFaces = new Map<string, number[]>();
+    result.faces.forEach((face, faceIndex) => {
+      for (let i = 0; i < face.length; i++) {
+        const a = face[i] as number;
+        const b = face[(i + 1) % face.length] as number;
+        const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+        edgeFaces.set(key, [...(edgeFaces.get(key) ?? []), faceIndex]);
+      }
+    });
+    const normals = result.faces.map((face) => faceNormal(result, face));
+    const adjacent = result.faces.map(() => [] as number[]);
+    for (const faces of edgeFaces.values()) {
+      if (faces.length !== 2) continue;
+      const [f, g] = faces as [number, number];
+      const alignment =
+        (normals[f] as Vec3)[0] * (normals[g] as Vec3)[0] +
+        (normals[f] as Vec3)[1] * (normals[g] as Vec3)[1] +
+        (normals[f] as Vec3)[2] * (normals[g] as Vec3)[2];
+      if (alignment >= threshold) {
+        adjacent[f]?.push(g);
+        adjacent[g]?.push(f);
+      }
+    }
+    const assigned = result.faces.map(() => 0);
+    let nextId = 1;
+    for (let start = 0; start < result.faces.length; start++) {
+      if (assigned[start] !== 0) continue;
+      const queue = [start];
+      assigned[start] = nextId;
+      while (queue.length > 0) {
+        const current = queue.pop() as number;
+        for (const neighbour of adjacent[current] ?? []) {
+          if (assigned[neighbour] === 0) {
+            assigned[neighbour] = nextId;
+            queue.push(neighbour);
+          }
+        }
+      }
+      nextId++;
+    }
+    data.faceSets = assigned;
+    return syncMultiresAfterEdit(result);
+  }
+  if (operator === 'boundarySmooth') {
+    // Relax only vertices on face-set boundaries toward their
+    // neighbour average; mask protects, interiors stay put.
+    const boundary = new Set<number>();
+    const edgeFaces = new Map<string, number[]>();
+    result.faces.forEach((face, faceIndex) => {
+      for (let i = 0; i < face.length; i++) {
+        const a = face[i] as number;
+        const b = face[(i + 1) % face.length] as number;
+        const key = a < b ? `${a}-${b}` : `${b}-${a}`;
+        edgeFaces.set(key, [...(edgeFaces.get(key) ?? []), faceIndex]);
+      }
+    });
+    for (const [key, faces] of edgeFaces) {
+      if (new Set(faces.map((f) => data.faceSets[f])).size > 1) {
+        for (const v of key.split('-').map(Number)) boundary.add(v);
+      }
+    }
+    const neighbors = neighborLists(result);
+    const rounds = Math.max(1, Math.min(50, Math.round(options.iterations ?? 1)));
+    for (let round = 0; round < rounds; round++) {
+      const before = result.vertices.map((v) => [...v] as Vec3);
+      for (const i of boundary) {
+        const around = neighbors[i] ?? [];
+        if (around.length === 0) continue;
+        const average: Vec3 = [0, 0, 0];
+        for (const n of around) {
+          const v = before[n] as Vec3;
+          average[0] += v[0] / around.length;
+          average[1] += v[1] / around.length;
+          average[2] += v[2] / around.length;
+        }
+        const blend = 0.5 * (1 - (data.mask[i] as number));
+        const vertex = result.vertices[i] as Vec3;
+        const origin = before[i] as Vec3;
+        vertex[0] = origin[0] + (average[0] - origin[0]) * blend;
+        vertex[1] = origin[1] + (average[1] - origin[1]) * blend;
+        vertex[2] = origin[2] + (average[2] - origin[2]) * blend;
+      }
+    }
     return syncMultiresAfterEdit(result);
   }
   if (operator === 'randomColors') {
