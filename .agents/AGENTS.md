@@ -447,20 +447,14 @@ reference/history load just-in-time). Update it same-change.
   (exactOptionalPropertyTypes / noUncheckedIndexedAccess) only shrink;
   a flag at zero gets enabled in `tsconfig.json` and leaves the
   baseline. `verbatimModuleSyntax` adopted 2026-12-27 (type imports).
+- Nested per-area `AGENTS.md` (server/components/lib/panels/scripts/
+  tests/profiles) add local gotchas only; this file stays binding.
 - Task briefs use `docs/templates/task-brief.md` (owned/forbidden
   globs, done-command, risk tier, budget, stop rule). Evidence bundle
   on completion: diff stat, tests run, screenshots where visual.
 
 ## Themes / profiles
 
-- Stacking themes (ADR-0024): profile = folder of JSONs in repo
-  `profiles/<id>/` (built-ins) or settings record + `data/profiles/` mirror
-  (user). Resolution defaults -> stack layers -> user overrides
-  (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
-  Settings per profile: snapshots, switch captures/restores, no leakage;
-  manifest `extends` stacks parents first, `keybindings.json` is a layer kind.
-  Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`);
-  standalone packs import/export via `src/lib/icon-pack/` (native + VS Code themes).
 - Stacking themes (ADR-0024): profile = folder of JSONs in repo `profiles/<id>/` (built-ins)
   or settings record + `data/profiles/` mirror (user). Resolution defaults -> stack layers
   -> user overrides; only `THEME_MANAGED_KEYS` in layers. Settings per profile: snapshots,

@@ -45,6 +45,7 @@ main stays green — that is what makes max parallel survivable.)
 | Golden eval runner (validate/aggregate/regression/append) | `scripts/golden-eval.ts`, `docs/eval/runs.md` |
 | Visual regression, reviewed baselines only | `scripts/visual-regression.ts`, `tests/visual/` |
 | Import boundaries (client/server/db/lib zones, in verify) | `scripts/import-boundaries.ts`, `import-boundaries-baseline.json` |
+| Nested per-area AGENTS.md (minimal, root-pointer, line-capped by unit test) | `src/{server,components,lib,panels}/AGENTS.md`, `scripts/`, `tests/`, `profiles/` |
 
 Existing strengths this builds on: `scripts/verify.ts` single gate
 (format/lint/typecheck/unit/knip-baseline/build/bundle budgets/smoke/
@@ -275,7 +276,10 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
     `docs/CHANGELOG-AGENTS.md`, architecture notes →
     `docs/agents/architecture.md`; AGENTS.md 1,118 → ~456 lines
     (binding rules + gotchas only), line ratchet baseline shrunk.
-    Nested per-area AGENTS.md files remain future work.
+    Nested per-area AGENTS.md DONE 2026-12-27: server/components/
+    lib/panels/scripts/tests/profiles, each ≤45 lines (unit-test
+    capped), root rules stay binding, area files add local gotchas
+    only — load just-in-time by area touched.
 
 ## Hard rules (also in AGENTS.md)
 

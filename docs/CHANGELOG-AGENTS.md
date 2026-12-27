@@ -4581,3 +4581,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   placeholders/aria/empty states. Hardcoded-chrome audit leaves only
   proper nouns, closing the i18n parity box. Parity 171/176 (other
   5 open boxes have no GitHub API).
+
+- 2026-12-27: Autonomy nested per-area AGENTS.md (plan item 10
+  remainder): `src/server`, `src/components`, `src/lib`,
+  `src/panels`, `scripts`, `tests`, `profiles` — each ≤45 lines,
+  root-pointer, local gotchas only, capped by
+  `tests/unit/nested-agents.test.ts`; duplicate stacking-themes
+  paragraph pruned from root AGENTS.md.
