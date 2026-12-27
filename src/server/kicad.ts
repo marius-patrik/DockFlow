@@ -42,16 +42,6 @@ import {
   viaProperties,
 } from '../lib/kicad/calculators';
 import {
-  bomFile,
-  fabricationBundle,
-  gerberJobFile,
-  ipc356File,
-  plotDrill,
-  plotGerbers,
-  positionFile,
-  preflight,
-} from '../lib/kicad/manufacturing';
-import {
   archiveManifest,
   defaultProject,
   expandPathVariables,
@@ -105,6 +95,7 @@ import {
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
 import { kicadFootprintRouter } from './kicad-footprint';
 import { kicadLibraryRouter } from './kicad-library';
+import { kicadOutputRouter } from './kicad-output';
 import { kicadPlacementRouter } from './kicad-placement';
 import { schematicInput, schematicText, toSchematic } from './kicad-schematic-input';
 import { kicadSetupRouter } from './kicad-setup';
@@ -432,55 +423,7 @@ export const kicadRouter = t.router({
       .input(z.object({ board: boardInput }))
       .mutation(({ input }) => ({ lines: ratsnest(toBoard(input.board)) })),
   }),
-  output: t.router({
-    gerbers: protectedProcedure
-      .input(
-        z.object({
-          board: boardInput,
-          projectName: z.string().max(100).default('dockflow'),
-          layers: z.array(z.string().max(20)).max(32).optional(),
-        }),
-      )
-      .mutation(({ input }) => ({ files: plotGerbers(toBoard(input.board), input) })),
-    drill: protectedProcedure
-      .input(
-        z.object({
-          board: boardInput,
-          projectName: z.string().max(100).default('dockflow'),
-          separate: z.boolean().default(true),
-        }),
-      )
-      .mutation(({ input }) => ({ files: plotDrill(toBoard(input.board), input) })),
-    position: protectedProcedure
-      .input(
-        z.object({
-          board: boardInput,
-          format: z.enum(['csv', 'ascii']).default('csv'),
-          side: z.enum(['top', 'bottom', 'both']).default('both'),
-          smdOnly: z.boolean().default(false),
-          units: z.enum(['mm', 'inch']).default('mm'),
-        }),
-      )
-      .mutation(({ input }) => ({ file: positionFile(toBoard(input.board), input) })),
-    bom: protectedProcedure
-      .input(z.object({ schematic: schematicInput, format: z.enum(['csv', 'tsv']).default('csv') }))
-      .mutation(({ input }) => ({ file: bomFile(toSchematic(input.schematic), input) })),
-    ipc356: protectedProcedure
-      .input(z.object({ board: boardInput, projectName: z.string().max(100).default('dockflow') }))
-      .mutation(({ input }) => ({ file: ipc356File(toBoard(input.board), input.projectName) })),
-    jobFile: protectedProcedure
-      .input(z.object({ board: boardInput, projectName: z.string().max(100).default('dockflow') }))
-      .mutation(({ input }) => ({ file: gerberJobFile(toBoard(input.board), input) })),
-    preflight: protectedProcedure
-      .input(z.object({ board: boardInput }))
-      .mutation(({ input }) => preflight(toBoard(input.board))),
-    fabricationBundle: protectedProcedure
-      .input(z.object({ board: boardInput, projectName: z.string().max(100).default('dockflow') }))
-      .mutation(({ input }) => {
-        const board = toBoard(input.board);
-        return { files: fabricationBundle(board, input.projectName), preflight: preflight(board) };
-      }),
-  }),
+  output: kicadOutputRouter,
   calculator: t.router({
     trackWidth: protectedProcedure
       .input(

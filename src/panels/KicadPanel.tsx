@@ -18,6 +18,7 @@ import { Board3dView } from '@/components/kicad/Board3dView';
 import { BoardEditor } from '@/components/kicad/BoardEditor';
 import { CalculatorsPanel } from '@/components/kicad/CalculatorsPanel';
 import { FootprintEditor } from '@/components/kicad/FootprintEditor';
+import { OutputsPanel } from '@/components/kicad/OutputsPanel';
 import { SimulationPanel } from '@/components/kicad/SimulationPanel';
 import { SymbolEditor } from '@/components/kicad/SymbolEditor';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -78,7 +79,7 @@ export function KicadPanel() {
   const [schematic, setSchematic] = useState<Schematic>(() => emptySchematic());
   const [board, setBoard] = useState<Board>(() => emptyBoard());
   const [subEditor, setSubEditor] = useState<
-    'schematic' | 'pcb' | 'symbol' | 'footprint' | '3d' | 'calculators' | 'simulation'
+    'schematic' | 'pcb' | 'symbol' | 'footprint' | '3d' | 'calculators' | 'simulation' | 'outputs'
   >('schematic');
   const [tool, setTool] = useState<Tool>('select');
   const [placing, setPlacing] = useState<SymbolDef | null>(null);
@@ -521,7 +522,16 @@ export function KicadPanel() {
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex shrink-0 gap-1 border-b p-1" role="tablist" aria-label="PCB sub-editors">
         {(
-          ['schematic', 'pcb', 'symbol', 'footprint', '3d', 'calculators', 'simulation'] as const
+          [
+            'schematic',
+            'pcb',
+            'symbol',
+            'footprint',
+            '3d',
+            'calculators',
+            'simulation',
+            'outputs',
+          ] as const
         ).map((mode) => (
           <Button
             key={mode}
@@ -567,6 +577,8 @@ export function KicadPanel() {
             setSubEditor('schematic');
           }}
         />
+      ) : subEditor === 'outputs' ? (
+        <OutputsPanel board={board} schematic={schematic} />
       ) : subEditor === 'simulation' ? (
         <SimulationPanel schematic={schematic} accountKey={session?.user?.id ?? 'anonymous'} />
       ) : subEditor === 'symbol' ? (
