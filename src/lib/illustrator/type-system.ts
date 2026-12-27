@@ -11,7 +11,6 @@ import {
   type HyphenationOptions,
   type JustificationOptions,
   type KeepOptions,
-  type ParagraphAttrs,
   type Subpath,
   type TabStop,
   type TextNode,
@@ -231,7 +230,7 @@ export function firstBaselineOffset(o: TypeAreaOptions, fontSize: number): numbe
   return Math.max(base, o.firstBaseline === 'fixed' ? 0 : o.firstBaselineMin);
 }
 /** Auto-size: grow frame to fit laid-out lines per autoSize mode. */
-export function autoSizeFrame(
+function _autoSizeFrame(
   frame: { width: number; height: number },
   lines: { width: number }[],
   leading: number,
@@ -415,7 +414,7 @@ export function keepPushCount(
 }
 
 // --- Tabs ----------------------------------------------------------------------
-export function defaultTabStops(width: number, every = 36): TabStop[] {
+function _defaultTabStops(width: number, every = 36): TabStop[] {
   const stops: TabStop[] = [];
   for (let x = every; x < width; x += every) stops.push({ position: x, align: 'left' });
   return stops;
@@ -448,7 +447,7 @@ export function expandTabs(
   });
   return out;
 }
-export function clearAllTabs(): TabStop[] {
+function _clearAllTabs(): TabStop[] {
   return [];
 }
 
@@ -652,7 +651,7 @@ export function redefineCharacterStyle(
   fromNodeId: string,
 ): VectorDocument {
   const node = doc.nodes.find((n) => n.id === fromNodeId && n.kind === 'text');
-  if (!node || node.kind !== 'text') return doc;
+  if (node?.kind !== 'text') return doc;
   return {
     ...doc,
     characterStyles: doc.characterStyles.map((s) =>
@@ -671,7 +670,7 @@ export function redefineParagraphStyle(
   fromNodeId: string,
 ): VectorDocument {
   const node = doc.nodes.find((n) => n.id === fromNodeId && n.kind === 'text');
-  if (!node || node.kind !== 'text') return doc;
+  if (node?.kind !== 'text') return doc;
   return {
     ...doc,
     paragraphStyles: doc.paragraphStyles.map((s) =>
@@ -736,4 +735,3 @@ export function threadPorts(
           : ('empty' as const),
     }));
 }
-export type { ParagraphAttrs };
