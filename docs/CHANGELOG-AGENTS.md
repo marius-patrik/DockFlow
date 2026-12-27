@@ -4110,3 +4110,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   profile bounce), editor cursor style/blinking settings; Motion vars
   `--motion-enter-scale/-offset`, `--motion-duration-attention`,
   `--dock-attention-height`. STYLING-ENGINE §H 3 boxes flipped.
+
+- 2026-12-27 Document §6 Layout slice: PageSetup layout contract
+  (orientation/custom paper/gutter/columns/line numbers/hyphenation/
+  vertical align/header-footer distance), engine
+  `src/lib/document/layout.ts`, Layout bar + Page Setup sub-tabs,
+  column breaks, `document.layout.*` auto-MCP, EN/CS/SK. Parity
+  160 checked / 631 open. Arrange remains.

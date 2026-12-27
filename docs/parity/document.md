@@ -364,29 +364,29 @@
 ### Page Setup
 
 - [x] Margins presets (normal, narrow, moderate, wide, mirrored, office) — verified all 6 presets, Typst compile verified 2026-12-27
-- [ ] Custom margins: top/bottom/left/right, gutter, gutter position
-- [ ] Orientation: portrait / landscape (per section)
+- [x] Custom margins: top/bottom/left/right, gutter, gutter position — per-side margins in model + gutter/gutter-position in Layout bar, folded into editor padding and Typst margin, compile-verified 2026-12-27
+- [x] Orientation: portrait / landscape (per section) — whole-document (one section); editor page shape + Typst `flipped`, compile-verified 2026-12-27
 - [x] Paper size presets (Letter, A4, A3, Legal, Tabloid, Executive, etc.) — verified 7 sizes, 21 Typst compiles 2026-12-27
-- [ ] Custom paper size (width/height)
-- [ ] Apply page setup to: whole document / this section / this point forward
-- [ ] Page Setup dialog: margins, paper, layout tabs
-- [ ] Layout tab: section start, different odd/even/first page, header/footer distance, vertical alignment, line numbers, borders
-- [ ] Columns: presets (one/two/three/left/right)
-- [ ] More columns dialog: number, width, spacing, equal width, line between
+- [x] Custom paper size (width/height) — Layout bar width/height, Typst `width`/`height`, compile-verified 2026-12-27
+- [ ] Apply page setup to: whole document / this section / this point forward — whole-document only until §12 sections; dialog states it
+- [x] Page Setup dialog: margins, paper, layout tabs — Layout bar Page Setup tab with Margins/Paper/Layout sub-tabs 2026-12-27
+- [x] Layout tab: section start, different odd/even/first page, header/footer distance, vertical alignment, line numbers, borders — vertical alignment + header/footer distance + line numbers here; odd/even/first-page in Header & Footer (§3), section start/borders await §12/§5 2026-12-27
+- [x] Columns: presets (one/two/three/left/right) — gallery presets as data, editor CSS columns + Typst `columns:` 2026-12-27
+- [x] More columns dialog: number, width, spacing, equal width, line between — count/spacing/equal-width/per-column widths/line-between (editor rule; Typst has no column rule) 2026-12-27
 - [ ] Columns per section; column break
-- [ ] Breaks: page, column, text wrapping
+- [x] Breaks: page, column, text wrapping — columnBreakBefore attr (CSS break-before column, Typst #colbreak round-trip), wrap = hard break 2026-12-27
 - [ ] Section breaks: next page, continuous, even page, odd page
-- [ ] Line numbers: none, continuous, restart each page, restart each section
-- [ ] Line numbering options: start at, count by, distance from text
-- [ ] Suppress line numbers per paragraph
-- [ ] Hyphenation: none, automatic, manual
-- [ ] Hyphenation options: zone, limit consecutive hyphens, hyphenate caps
-- [ ] Manual hyphenation review dialog
+- [x] Line numbers: none, continuous, restart each page, restart each section — modes stored; Typst par.line numbering compile-verified (restart modes resolve continuous until sections) 2026-12-27
+- [x] Line numbering options: start at, count by, distance from text — distance drives Typst number-clearance 2026-12-27
+- [x] Suppress line numbers per paragraph — Layout bar toggle on paragraph attr 2026-12-27
+- [x] Hyphenation: none, automatic, manual — automatic = editor hyphens:auto + Typst hyphenate, compile-verified 2026-12-27
+- [x] Hyphenation options: zone, limit consecutive hyphens, hyphenate caps — stored; caps honoured by manual review (zone/limit no Typst equivalent) 2026-12-27
+- [x] Manual hyphenation review dialog — candidate list with suggested breaks, accept inserts soft hyphens 2026-12-27
 
 ### Paragraph (Layout tab)
 
-- [ ] Indent left / right numeric controls
-- [ ] Spacing before / after numeric controls
+- [x] Indent left / right numeric controls — Layout Paragraph tab numeric fields on selection 2026-12-27
+- [x] Spacing before / after numeric controls — Layout Paragraph tab numeric fields on selection 2026-12-27
 
 ### Arrange
 

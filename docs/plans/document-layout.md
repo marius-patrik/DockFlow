@@ -1,6 +1,6 @@
 # Document Layout tab (§6) — plan & contract
 
-Status: in progress (2026-12-27). Parity: `docs/parity/document.md` §6.
+Status: landed slice (2026-12-27) — §6 Page Setup/Columns/Breaks/Line Numbers/Hyphenation/Paragraph numeric; Arrange is next. Parity: `docs/parity/document.md` §6.
 
 ## Scope of this slice
 
