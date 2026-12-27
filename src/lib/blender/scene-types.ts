@@ -61,6 +61,10 @@ export interface BlenderMesh {
    * mesh-level seam edges shared by every map, as in Blender.
    * uv-unwrap.ts owns the operators and normalises alignment. */
   uv?: BlenderUvData | undefined;
+  /** Material assignment (slice 21): per-face material slot index,
+   * aligned with faces; slots live on the object. materials.ts owns
+   * the operators and normalises alignment. */
+  faceMaterialIndices?: number[] | undefined;
 }
 
 export interface BlenderUvMap {
@@ -79,6 +83,80 @@ export interface BlenderUvData {
   renderIndex: number;
   /** Seam edges as sorted vertex pairs. */
   seams: Array<[number, number]>;
+}
+
+
+/** Principled BSDF inputs (slice 21, §8): the full Blender 4.x
+ * input set as data. Colours are linear RGB 0..1 (emission may
+ * exceed via emissionStrength). The shader-node graph that drives
+ * these inputs is the next §8 slice; values here are the defaults
+ * every unconnected socket carries, exactly as in Blender. */
+export interface BlenderPrincipledBsdf {
+  baseColor: Vec3;
+  metallic: number;
+  roughness: number;
+  ior: number;
+  alpha: number;
+  /** Tangent-space normal input; [0.5,0.5,1] is flat. */
+  normal: Vec3;
+  weight: number;
+  diffuseRoughness: number;
+  subsurfaceWeight: number;
+  subsurfaceRadius: Vec3;
+  subsurfaceScale: number;
+  subsurfaceAnisotropy: number;
+  subsurfaceIor: number;
+  specularIorLevel: number;
+  specularTint: Vec3;
+  anisotropic: number;
+  anisotropicRotation: number;
+  transmissionWeight: number;
+  coatWeight: number;
+  coatRoughness: number;
+  coatIor: number;
+  coatTint: Vec3;
+  coatNormal: Vec3;
+  sheenWeight: number;
+  sheenRoughness: number;
+  sheenTint: Vec3;
+  emissionColor: Vec3;
+  emissionStrength: number;
+  thinFilmThickness: number;
+  thinFilmIor: number;
+}
+
+export type BlenderMaterialBlendMode = 'opaque' | 'alphaClip' | 'alphaBlend' | 'alphaHashed';
+export type BlenderMaterialShadowMode = 'opaque' | 'alphaClip' | 'alphaBlend' | 'none';
+export type BlenderDisplacementMethod = 'bump' | 'displacement' | 'both';
+export type BlenderMaterialPreview = 'sphere' | 'cube' | 'hair' | 'cloth';
+
+/** Material data-block (slice 21): shared by every slot that links
+ * it, fake-user keeps it alive with zero users, as in Blender. */
+export interface BlenderMaterial {
+  id: string;
+  name: string;
+  useNodes: boolean;
+  principled: BlenderPrincipledBsdf;
+  blendMode: BlenderMaterialBlendMode;
+  shadowMode: BlenderMaterialShadowMode;
+  backfaceCulling: boolean;
+  transparentShadow: boolean;
+  passIndex: number;
+  lineArtAlpha: number;
+  displacementMethod: BlenderDisplacementMethod;
+  displacementMidlevel: number;
+  displacementScale: number;
+  /** Viewport display colour, #rrggbb (solid shading). */
+  viewportColor: string;
+  preview: BlenderMaterialPreview;
+  fakeUser: boolean;
+}
+
+/** One material slot on an object; link 'data' shares the slot list
+ * semantics of mesh data, 'object' is per-object (Blender link). */
+export interface BlenderMaterialSlot {
+  materialId: string | null;
+  link: 'data' | 'object';
 }
 
 export interface BlenderVertexGroup {
@@ -602,6 +680,10 @@ export interface BlenderObject {
   transform: BlenderTransform;
   modifiers?: BlenderModifier[];
   constraints?: BlenderConstraint[];
+  /** Material slots (slice 21); faces pick a slot via
+   * mesh.faceMaterialIndices. */
+  materialSlots?: BlenderMaterialSlot[] | undefined;
+  activeMaterialSlot?: number | undefined;
   /** Base colour, #rrggbb. */
   color: string;
   visible: boolean;
@@ -620,6 +702,8 @@ export interface BlenderSceneDocument {
   assets: Record<string, BlenderAsset>;
   /** Saved brush assets per mode (slice 19); absent on older scenes. */
   brushAssets?: import('./brush-assets').BrushAsset[];
+  /** Material data-blocks (slice 21, §8); absent on older scenes. */
+  materials?: BlenderMaterial[] | undefined;
 }
 
 export const identityTransform = (): BlenderTransform => ({
