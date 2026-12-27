@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Blank forms explain themselves in more places: Code Save as, Diagram rename and Image preset groups now show a required marker, inline + summary errors and focus the field instead of a silently disabled button',
+    surface: 'Forms',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB schematic graphics: add text, text boxes, shapes, images and tables to a schematic, set paper size, orientation, margins and title block, follow hyperlinks into the Browser panel, and plot the schematic to PDF, SVG, DXF, HPGL or PostScript in colour or black-and-white',
     surface: 'PCB',
   },
