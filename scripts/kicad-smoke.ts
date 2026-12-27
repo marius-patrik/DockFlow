@@ -1315,6 +1315,56 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_graphics_table'),
 );
 
+// --- Slice 26: schematic editor depth ---
+const editor26 = await import('../src/lib/kicad/schematic-editor');
+const schematic26 = emptySchematic();
+schematic26.symbols = [
+  {
+    uuid: 'r1',
+    libId: 'Device:R',
+    reference: 'R1',
+    value: '10k',
+    footprint: '',
+    x: 25.4,
+    y: 25.4,
+    angle: 0,
+  },
+  {
+    uuid: 'r2',
+    libId: 'Device:R',
+    reference: 'R2',
+    value: '10k',
+    footprint: '',
+    x: 50.8,
+    y: 25.4,
+    angle: 0,
+  },
+];
+schematic26.wires = [
+  { uuid: 'w1', points: [[25.4, 12.7], [50.8, 12.7]] },
+];
+schematic26.labels = [{ uuid: 'l1', text: 'VCC', x: 25.4, y: 12.7, kind: 'global_label' }];
+check(
+  'schematic editor box/find/block/inspector/net (slice 26)',
+  editor26.boxSelect(schematic26, { minX: 15, minY: 15, maxX: 36, maxY: 36 }).includes('r1') &&
+    editor26.findInSchematic(schematic26, 'vcc').some((hit) => hit.kind === 'net') &&
+    editor26.copySelection(schematic26, ['r1']).schematic.symbols.some(
+      (placed) => placed.reference === 'R3',
+    ) &&
+    editor26.applyInspectorEdit(schematic26, 'r1', 'reference', 'R2').applied === false &&
+    editor26.netHighlight(schematic26, { netName: 'VCC' }).wireUuids.includes('w1') &&
+    editor26.replaceFieldValues(schematic26, { field: 'Value', find: '10k', replace: '1k' })
+      .count === 2,
+);
+check(
+  'MCP schematic editor tools projected (slice 26)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicEditor_boxSelect') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicEditor_find') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicEditor_block') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicEditor_applyEdit') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicEditor_netHighlight'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);
