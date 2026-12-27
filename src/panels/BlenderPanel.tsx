@@ -38,6 +38,11 @@ import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStat
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
+import {
+  type BrushAsset,
+  builtinBrushAssets,
+  normalizeBrushAssets,
+} from '@/lib/blender/brush-assets';
 import { metaballFamily } from '@/lib/blender/evaluate-metaball';
 import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
 import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
@@ -75,6 +80,13 @@ export function BlenderPanel() {
   const [sculptBrush, setSculptBrush] = useState<SculptBrush>(() => defaultSculptBrush());
   const [paintMode, setPaintMode] = useState<PaintMode | null>(null);
   const [paintBrush, setPaintBrush] = useState<PaintBrush>(() => defaultPaintBrush());
+  // F / Shift+F modal brush sizing (slice 19): mouse X adjusts,
+  // click/Enter confirms, Esc restores the start value.
+  const [brushModal, setBrushModal] = useState<{
+    kind: 'radius' | 'strength';
+    startX: number;
+    startValue: number;
+  } | null>(null);
   const [editSelectMode, setEditSelectMode] = useState<EditSelectMode>('face');
   const [editSelection, setEditSelection] = useState<EditSelection>({
     vertices: [],
@@ -160,6 +172,8 @@ export function BlenderPanel() {
   const paintStroke = useMutation(trpc.blender.paintStroke.mutationOptions());
   const paintOperator = useMutation(trpc.blender.paintOperator.mutationOptions());
   const vertexGroup = useMutation(trpc.blender.vertexGroup.mutationOptions());
+  const brushAssetSave = useMutation(trpc.blender.brushAssetSave.mutationOptions());
+  const brushAssetDelete = useMutation(trpc.blender.brushAssetDelete.mutationOptions());
 
   // Open the most recent scene, or create the default scene on first run.
   // biome-ignore lint/correctness/useExhaustiveDependencies: open once when session+list settle
@@ -227,6 +241,32 @@ export function BlenderPanel() {
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Operator failed');
     }
+  };
+
+  const brushAssets = [...builtinBrushAssets(), ...normalizeBrushAssets(document?.brushAssets)];
+  const applyBrushAsset = (asset: BrushAsset) => {
+    if (asset.mode === 'sculpt' && asset.sculptBrush) {
+      setSculptBrush(asset.sculptBrush);
+      setSculptMode(true);
+      setPaintMode(null);
+      setEditMode(false);
+    } else if (asset.paintBrush) {
+      setPaintBrush(asset.paintBrush);
+      setPaintMode(asset.mode);
+      setSculptMode(false);
+      setEditMode(false);
+    }
+  };
+  const saveBrushAsset = (name: string) => {
+    if (sceneId === null) return;
+    const asset: BrushAsset = paintMode
+      ? { id: `asset:${crypto.randomUUID()}`, name, mode: paintMode, paintBrush }
+      : { id: `asset:${crypto.randomUUID()}`, name, mode: 'sculpt', sculptBrush };
+    void runOperator(() => brushAssetSave.mutateAsync({ sceneId, asset }));
+  };
+  const deleteBrushAsset = (assetId: string) => {
+    if (sceneId === null) return;
+    void runOperator(() => brushAssetDelete.mutateAsync({ sceneId, assetId }));
   };
 
   const selectedMesh = selected ? displayMesh(selected) : null;
@@ -844,11 +884,72 @@ export function BlenderPanel() {
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: panel-scoped Blender keymap
     <div
-      className="flex h-full min-h-0 outline-none"
+      className="relative flex h-full min-h-0 outline-none"
       // biome-ignore lint/a11y/noNoninteractiveTabindex: keyboard target for edit-mode keys
       tabIndex={0}
+      onMouseMove={(event) => {
+        if (!brushModal) return;
+        const dx = event.clientX - brushModal.startX;
+        if (brushModal.kind === 'radius') {
+          const radius = Math.min(100, Math.max(0.001, brushModal.startValue * Math.exp(dx / 200)));
+          if (paintMode) setPaintBrush((brush) => ({ ...brush, radius }));
+          else setSculptBrush((brush) => ({ ...brush, radius }));
+        } else {
+          const max = paintMode ? 1 : 2;
+          const strength = Math.min(max, Math.max(0, brushModal.startValue + dx / 300));
+          if (paintMode) setPaintBrush((brush) => ({ ...brush, strength }));
+          else setSculptBrush((brush) => ({ ...brush, strength }));
+        }
+      }}
+      onClick={() => {
+        if (brushModal) setBrushModal(null);
+      }}
       onKeyDown={(event) => {
         if ((event.target as HTMLElement).closest('input, textarea, select')) return;
+        if (brushModal) {
+          if (event.key === 'Enter') setBrushModal(null);
+          else if (event.key === 'Escape') {
+            if (brushModal.kind === 'radius') {
+              if (paintMode) setPaintBrush((b) => ({ ...b, radius: brushModal.startValue }));
+              else setSculptBrush((b) => ({ ...b, radius: brushModal.startValue }));
+            } else if (paintMode) {
+              setPaintBrush((b) => ({ ...b, strength: brushModal.startValue }));
+            } else {
+              setSculptBrush((b) => ({ ...b, strength: brushModal.startValue }));
+            }
+            setBrushModal(null);
+          }
+          event.preventDefault();
+          return;
+        }
+        if (
+          (sculptMode || paintMode) &&
+          event.key.toLowerCase() === 'f' &&
+          !event.ctrlKey &&
+          !event.metaKey &&
+          !event.altKey
+        ) {
+          event.preventDefault();
+          const kind = event.shiftKey ? 'strength' : 'radius';
+          setBrushModal({
+            kind,
+            startX: 0,
+            startValue: paintMode
+              ? kind === 'radius'
+                ? paintBrush.radius
+                : paintBrush.strength
+              : kind === 'radius'
+                ? sculptBrush.radius
+                : sculptBrush.strength,
+          });
+          // Anchor at the next mousemove position.
+          const anchor = (moveEvent: MouseEvent) => {
+            setBrushModal((modal) => (modal ? { ...modal, startX: moveEvent.clientX } : modal));
+            window.removeEventListener('mousemove', anchor);
+          };
+          window.addEventListener('mousemove', anchor);
+          return;
+        }
         if (event.key === 'Tab') {
           event.preventDefault();
           if (selectedMesh) setEditMode((value) => !value);
@@ -921,6 +1022,20 @@ export function BlenderPanel() {
           event.target.value = '';
         }}
       />
+      {brushModal && (
+        <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-md border border-border bg-background px-3 py-1 text-xs text-foreground shadow">
+          {brushModal.kind === 'radius' ? 'Brush radius' : 'Brush strength'}:{' '}
+          {(paintMode
+            ? brushModal.kind === 'radius'
+              ? paintBrush.radius
+              : paintBrush.strength
+            : brushModal.kind === 'radius'
+              ? sculptBrush.radius
+              : sculptBrush.strength
+          ).toFixed(3)}{' '}
+          — move mouse, click to confirm, Esc to cancel
+        </div>
+      )}
       <BlenderViewport
         document={document}
         selectedId={selectedId}
@@ -1164,6 +1279,10 @@ export function BlenderPanel() {
                     sculptTrim.mutateAsync({ sceneId, objectId: selected.id, mode }),
                   )
                 }
+                assets={brushAssets}
+                onApplyAsset={applyBrushAsset}
+                onSaveAsset={saveBrushAsset}
+                onDeleteAsset={deleteBrushAsset}
               />
             )}
             {sceneId !== null && paintMode && selectedMesh && (
@@ -1194,6 +1313,10 @@ export function BlenderPanel() {
                     }),
                   )
                 }
+                assets={brushAssets}
+                onApplyAsset={applyBrushAsset}
+                onSaveAsset={saveBrushAsset}
+                onDeleteAsset={deleteBrushAsset}
               />
             )}
             {sceneId !== null && selected.kind === 'curve' && selected.curve && (

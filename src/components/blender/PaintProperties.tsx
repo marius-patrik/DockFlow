@@ -1,7 +1,11 @@
 import { useId, useState } from 'react';
+import { BrushAssetShelf } from '@/components/blender/BrushAssetShelf';
+import { BrushTextureControls } from '@/components/blender/BrushTextureControls';
+import { FalloffCurveEditor } from '@/components/blender/FalloffCurveEditor';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import type { BrushAsset } from '@/lib/blender/brush-assets';
 import {
   DEFAULT_PALETTE,
   PAINT_BLEND_MODES,
@@ -24,6 +28,10 @@ interface Props {
   onBrush: (brush: PaintBrush) => void;
   onOperator: (operator: PaintOperator) => void;
   onGroupOperator: (operator: VertexGroupOperator, name?: string, newName?: string) => void;
+  assets: BrushAsset[];
+  onApplyAsset: (asset: BrushAsset) => void;
+  onSaveAsset: (name: string) => void;
+  onDeleteAsset: (assetId: string) => void;
 }
 
 const selectClass = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
@@ -58,7 +66,17 @@ function NumberField(props: { label: string; value: number; onChange: (value: nu
 const label = (value: string) =>
   value.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
 
-export function PaintProperties({ mesh, brush, onBrush, onOperator, onGroupOperator }: Props) {
+export function PaintProperties({
+  mesh,
+  brush,
+  onBrush,
+  onOperator,
+  onGroupOperator,
+  assets,
+  onApplyAsset,
+  onSaveAsset,
+  onDeleteAsset,
+}: Props) {
   const [newGroup, setNewGroup] = useState('');
   const toolId = useId();
   const blendId = useId();
@@ -120,7 +138,7 @@ export function PaintProperties({ mesh, brush, onBrush, onOperator, onGroupOpera
             value={brush.falloff}
             onChange={(e) => set({ falloff: e.target.value as PaintBrush['falloff'] })}
           >
-            {['smooth', 'sharp', 'root', 'linear', 'constant'].map((falloff) => (
+            {['smooth', 'sharp', 'root', 'linear', 'constant', 'custom'].map((falloff) => (
               <option key={falloff} value={falloff}>
                 {label(falloff)}
               </option>
@@ -133,6 +151,19 @@ export function PaintProperties({ mesh, brush, onBrush, onOperator, onGroupOpera
           onChange={(spacing) => set({ spacing })}
         />
       </div>
+      <FalloffCurveEditor
+        label="Falloff curve"
+        curve={brush.falloffCurve ?? [1, 0.92, 0.71, 0.38, 0.12, 0]}
+        onChange={(falloffCurve) => set({ falloff: 'custom', falloffCurve })}
+      />
+      <BrushTextureControls texture={brush.texture} onChange={(texture) => set({ texture })} />
+      <BrushAssetShelf
+        assets={assets}
+        mode={brush.mode}
+        onApply={onApplyAsset}
+        onSave={onSaveAsset}
+        onDelete={onDeleteAsset}
+      />
       <div className="flex gap-1">
         {(['X', 'Y', 'Z'] as const).map((axis, index) => (
           <Button

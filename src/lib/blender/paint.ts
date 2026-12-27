@@ -14,6 +14,12 @@ import {
   vertexNormals,
 } from './sculpt';
 import { syncMultiresAfterEdit } from './sculpt-multires';
+import {
+  type BrushTexture,
+  brushTextureWeight,
+  defaultBrushTexture,
+  normalizeBrushTexture,
+} from './sculpt-texture';
 
 /** Vertex paint + weight paint engine (slice 17, parity §6).
  * Vertex colours are the sculpt colour attribute (sculpt.colors) —
@@ -71,6 +77,8 @@ export interface PaintBrush {
   autoNormalize: boolean;
   /** Gradient direction axis (object-local). */
   gradientAxis: 0 | 1 | 2;
+  /** Texture mask multiplying paint weight (slice 19). */
+  texture?: BrushTexture;
 }
 
 export function defaultPaintBrush(): PaintBrush {
@@ -93,6 +101,7 @@ export function defaultPaintBrush(): PaintBrush {
     group: 'Group',
     autoNormalize: false,
     gradientAxis: 1,
+    texture: defaultBrushTexture(),
   };
 }
 
@@ -132,6 +141,7 @@ export function normalizePaintBrush(brush: PaintBrush): PaintBrush {
     group: (brush.group || base.group).slice(0, 100),
     autoNormalize: brush.autoNormalize === true,
     gradientAxis: brush.gradientAxis === 0 || brush.gradientAxis === 2 ? brush.gradientAxis : 1,
+    texture: normalizeBrushTexture(brush.texture),
   };
 }
 
@@ -356,7 +366,10 @@ export function applyPaintStroke(
       if (free <= 0) continue;
       const falloff =
         brush.tool === 'fill' ? 1 : sculptFalloffWeight(sculptBrush, distance / brush.radius);
-      const alpha = clamp(brush.strength * falloff * dab.pressure, 0, 1) * free;
+      const alpha =
+        clamp(brush.strength * falloff * dab.pressure, 0, 1) *
+        free *
+        brushTextureWeight(brush.texture, vertex, dab.co, dab.normal, brush.radius);
       if (alpha <= 0) continue;
       painted.add(i);
 

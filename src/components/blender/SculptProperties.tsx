@@ -1,6 +1,10 @@
 import { useId, useState } from 'react';
+import { BrushAssetShelf } from '@/components/blender/BrushAssetShelf';
+import { BrushTextureControls } from '@/components/blender/BrushTextureControls';
+import { FalloffCurveEditor } from '@/components/blender/FalloffCurveEditor';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import type { BrushAsset } from '@/lib/blender/brush-assets';
 import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
 import {
   SCULPT_BRUSHES,
@@ -36,6 +40,10 @@ interface Props {
   onMaskBy: (operator: SculptMaskByOperator) => void;
   onHide: (operator: SculptHideOperator) => void;
   onTrim: (mode: SculptTrimMode) => void;
+  assets: BrushAsset[];
+  onApplyAsset: (asset: BrushAsset) => void;
+  onSaveAsset: (name: string) => void;
+  onDeleteAsset: (assetId: string) => void;
 }
 
 const selectClass = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
@@ -76,6 +84,10 @@ export function SculptProperties({
   onMaskBy,
   onHide,
   onTrim,
+  assets,
+  onApplyAsset,
+  onSaveAsset,
+  onDeleteAsset,
 }: Props) {
   const [filter, setFilter] = useState<SculptFilterType>('smooth');
   const [filterStrength, setFilterStrength] = useState(0.5);
@@ -206,7 +218,22 @@ export function SculptProperties({
           step="0.01"
           onChange={(detailSize) => set({ detailSize })}
         />
+        <NumberField
+          label="Normal radius"
+          value={brush.normalRadius ?? 0}
+          step="0.05"
+          onChange={(normalRadius) => set({ normalRadius })}
+        />
+        <NumberField
+          label="Stabilizer"
+          value={brush.stabilizer ?? 0}
+          step="0.05"
+          onChange={(stabilizer) => set({ stabilizer })}
+        />
       </div>
+      <p className="text-xs text-muted-foreground">
+        F sizes the brush, Shift+F sets strength — move the mouse, click to confirm, Esc to cancel.
+      </p>
       <label className="block text-xs text-muted-foreground">
         Stroke method
         <select
@@ -243,13 +270,31 @@ export function SculptProperties({
           value={brush.falloff}
           onChange={(e) => set({ falloff: e.target.value as SculptBrush['falloff'] })}
         >
-          {['smooth', 'sharp', 'root', 'linear', 'constant'].map((falloff) => (
+          {['smooth', 'sharp', 'root', 'linear', 'constant', 'custom'].map((falloff) => (
             <option key={falloff} value={falloff}>
               {brushLabel(falloff)}
             </option>
           ))}
         </select>
       </label>
+      <FalloffCurveEditor
+        label="Falloff curve"
+        curve={brush.falloffCurve ?? [1, 0.92, 0.71, 0.38, 0.12, 0]}
+        onChange={(falloffCurve) => set({ falloff: 'custom', falloffCurve })}
+      />
+      <FalloffCurveEditor
+        label="Pressure curve"
+        curve={brush.pressureCurve ?? [0, 0.25, 0.5, 0.75, 1]}
+        onChange={(pressureCurve) => set({ pressureCurve })}
+      />
+      <BrushTextureControls texture={brush.texture} onChange={(texture) => set({ texture })} />
+      <BrushAssetShelf
+        assets={assets}
+        mode="sculpt"
+        onApply={onApplyAsset}
+        onSave={onSaveAsset}
+        onDelete={onDeleteAsset}
+      />
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <label className="flex items-center gap-1">
           <input

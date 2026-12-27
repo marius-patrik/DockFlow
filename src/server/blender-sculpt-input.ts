@@ -9,6 +9,23 @@ import { SCULPT_MULTIRES_OPERATORS } from '../lib/blender/sculpt-multires';
 
 const vec3 = z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]);
 
+export const brushTextureInput = z.object({
+  kind: z.enum(['none', 'checker', 'stripes', 'rings', 'noise', 'image']),
+  mapping: z.enum(['tiled', 'stencil', '3d']),
+  scale: z.number().finite().min(0.01).max(256),
+  rotation: z.number().finite().min(-360).max(360),
+  offset: z.tuple([z.number().finite().min(-16).max(16), z.number().finite().min(-16).max(16)]),
+  strength: z.number().finite().min(0).max(1),
+  invert: z.boolean(),
+  image: z
+    .object({
+      width: z.number().int().min(1).max(256),
+      height: z.number().int().min(1).max(256),
+      data: z.array(z.number().finite().min(0).max(1)).max(256 * 256),
+    })
+    .optional(),
+});
+
 export const sculptBrushInput = z.object({
   type: z.enum(SCULPT_BRUSHES as [string, ...string[]]),
   radius: z.number().finite().min(0.001).max(100),
@@ -39,6 +56,10 @@ export const sculptBrushInput = z.object({
   pressureStrength: z.boolean().optional(),
   pressureRadius: z.boolean().optional(),
   seed: z.number().int().optional(),
+  texture: brushTextureInput.optional(),
+  normalRadius: z.number().finite().min(0).max(100).optional(),
+  stabilizer: z.number().finite().min(0).max(1).optional(),
+  pressureCurve: z.array(z.number().finite().min(0).max(1)).max(32).optional(),
 });
 
 export const sculptDabInput = z.object({

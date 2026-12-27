@@ -1,5 +1,12 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import {
+  type BrushAsset,
+  builtinBrushAssets,
+  normalizeBrushAssets,
+  removeBrushAsset,
+  upsertBrushAsset,
+} from '../lib/blender/brush-assets';
 import { meshStatistics } from '../lib/blender/mesh-operators';
 import { paintStatistics } from '../lib/blender/paint';
 import { primitiveMesh } from '../lib/blender/primitive-mesh';
@@ -31,7 +38,8 @@ import {
   multiresStatistics,
   type SculptMultiresOperator,
 } from '../lib/blender/sculpt-multires';
-import { loadObject, saveDocument } from './blender-scene-store';
+import { paintBrushInput } from './blender-paint-input';
+import { loadObject, loadScene, saveDocument } from './blender-scene-store';
 import {
   sculptBrushInput,
   sculptDabInput,
@@ -284,4 +292,62 @@ export const sculptProcedures = {
     const { object } = await loadObject(ctx.session.user.id, input.sceneId, input.objectId);
     return sculptStatistics(editableMesh(object));
   }),
+  brushAssets: protectedProcedure
+    .input(z.object({ sceneId: z.number().int() }))
+    .query(async ({ ctx, input }) => {
+      const row = await loadScene(ctx.session.user.id, input.sceneId);
+      const document = row.document as { brushAssets?: unknown };
+      const userAssets = normalizeBrushAssets(document.brushAssets);
+      return { assets: [...builtinBrushAssets(), ...userAssets], userAssets };
+    }),
+  brushAssetSave: protectedProcedure
+    .input(
+      z.object({
+        sceneId: z.number().int(),
+        asset: z.object({
+          id: z.string().min(1).max(100),
+          name: z.string().trim().min(1).max(80),
+          mode: z.enum(['sculpt', 'vertex', 'weight']),
+          sculptBrush: sculptBrushInput.optional(),
+          paintBrush: paintBrushInput.optional(),
+        }),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const row = await loadScene(ctx.session.user.id, input.sceneId);
+      const document = row.document as Parameters<typeof saveDocument>[2];
+      try {
+        document.brushAssets = upsertBrushAsset(
+          normalizeBrushAssets(document.brushAssets),
+          input.asset as BrushAsset,
+        );
+      } catch (error) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'Brush asset save failed',
+        });
+      }
+      const scene = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return {
+        scene,
+        assets: [...builtinBrushAssets(), ...(document.brushAssets ?? [])],
+        userAssets: document.brushAssets ?? [],
+      };
+    }),
+  brushAssetDelete: protectedProcedure
+    .input(z.object({ sceneId: z.number().int(), assetId: z.string().min(1).max(100) }))
+    .mutation(async ({ ctx, input }) => {
+      const row = await loadScene(ctx.session.user.id, input.sceneId);
+      const document = row.document as Parameters<typeof saveDocument>[2];
+      document.brushAssets = removeBrushAsset(
+        normalizeBrushAssets(document.brushAssets),
+        input.assetId,
+      );
+      const scene = await saveDocument(ctx.session.user.id, input.sceneId, document);
+      return {
+        scene,
+        assets: [...builtinBrushAssets(), ...(document.brushAssets ?? [])],
+        userAssets: document.brushAssets ?? [],
+      };
+    }),
 };

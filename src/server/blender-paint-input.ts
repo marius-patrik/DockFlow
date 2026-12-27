@@ -5,6 +5,7 @@ import {
   PAINT_TOOLS,
   VERTEX_GROUP_OPERATORS,
 } from '../lib/blender/paint';
+import { brushTextureInput } from './blender-sculpt-input';
 
 /** Zod inputs for paint procedures (slice 17), bounded like the
  * sculpt inputs so panel/MCP strokes cannot allocate without limit. */
@@ -31,6 +32,7 @@ export const paintBrushInput = z.object({
   group: z.string().min(1).max(100),
   autoNormalize: z.boolean(),
   gradientAxis: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  texture: brushTextureInput.optional(),
 });
 
 export const paintOperatorInput = z.enum(PAINT_OPERATORS as [string, ...string[]]);
