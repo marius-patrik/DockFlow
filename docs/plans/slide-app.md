@@ -80,3 +80,25 @@ Save a Copy (`presentations.duplicate` by id or current deck), delete
 slide(s) and reset slide to layout defaults (placeholder text preserved),
 deck statistics (`presentations.statistics`: slides/hidden/shapes/words/
 notes/tables/charts/images). All auto-MCP; verified by slide-smoke.
+
+Slice 4 parity scope (§1 File / Backstage depth): document properties
+(author, subject, keywords, comments, category, status, company) on the
+deck model with zod defaults, round-tripped through PPTX core properties
+(export via PptxGenJS fields, import from docProps/core.xml + app.xml);
+Info readout (slide/hidden/shape/word counts, deck JSON size, created/
+modified from the saved row); Recent presentations list enriched server-side
+(pinned first, slide count, final flag, size) with pin/unpin, remove
+(delete), clear-unpinned; Rename (name + deck title together); Save As
+(name + format: save a copy in Dockflow, or download .pptx / PDF — PDF
+rendered server-side with pdf-lib, one page per visible slide);
+Mark as final (deck.final; server rejects content updates while final
+except unmarking, panel shows read-only banner and blocks edits);
+Document Inspector (server report: comments/notes, hidden slides/shapes,
+off-slide content, hyperlinks, alt-text gaps, embedded images, properties
+present — with a remove-all for notes/hidden/off-slide findings);
+AutoRecover (client snapshot to localStorage every 30s while dirty,
+recovery offer on open when snapshot is newer than the saved row,
+restore/discard; pure decision logic in src/lib/slide-file.ts).
+All new procedures auto-MCP. No new dependencies, no DB schema change
+(properties/final/pin live in deck JSON). Panel surface:
+src/components/slide/SlideFileSection.tsx in the inspector sidebar.
