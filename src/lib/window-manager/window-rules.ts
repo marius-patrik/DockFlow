@@ -20,7 +20,7 @@ export interface WindowRule {
   workspaceId?: string;
 }
 
-const SNAP_ZONES: SnapZone[] = [
+export const SNAP_ZONES: SnapZone[] = [
   'left-half',
   'right-half',
   'top-half',
@@ -85,4 +85,58 @@ export function upsertWindowRule(rules: WindowRule[], rule: WindowRule): WindowR
   const index = rules.findIndex((entry) => entry.match === rule.match);
   if (index < 0) return [...rules, rule];
   return rules.map((entry, i) => (i === index ? rule : entry));
+}
+
+export type WindowRuleError = 'match-required' | 'match-duplicate' | 'snap-requires-floating';
+
+/**
+ * Validate a rule draft from the editor (slice 3). `editingMatch` is
+ * the match being edited, so keeping the same match is not a
+ * duplicate; snap zones only apply to floating windows.
+ */
+export function validateWindowRule(
+  rule: WindowRule,
+  rules: WindowRule[],
+  editingMatch?: string,
+): WindowRuleError[] {
+  const errors: WindowRuleError[] = [];
+  const match = rule.match.trim();
+  if (!match) errors.push('match-required');
+  else if (match !== editingMatch && rules.some((entry) => entry.match === match)) {
+    errors.push('match-duplicate');
+  }
+  if (rule.mode === 'tiled' && rule.snapZone) errors.push('snap-requires-floating');
+  return errors;
+}
+
+/** Normalise a draft for storage: trim match, drop inapplicable fields. */
+export function normalizeWindowRule(rule: WindowRule): WindowRule {
+  return {
+    match: rule.match.trim(),
+    mode: rule.mode,
+    ...(rule.mode === 'floating' && rule.snapZone ? { snapZone: rule.snapZone } : {}),
+    ...(rule.alwaysOnTop ? { alwaysOnTop: true } : {}),
+    ...(rule.workspaceId ? { workspaceId: rule.workspaceId } : {}),
+  };
+}
+
+/** Replace the rule identified by `originalMatch`, preserving position. */
+export function replaceWindowRule(
+  rules: WindowRule[],
+  originalMatch: string,
+  rule: WindowRule,
+): WindowRule[] {
+  const next = normalizeWindowRule(rule);
+  if (!rules.some((entry) => entry.match === originalMatch)) return upsertWindowRule(rules, next);
+  return rules.map((entry) => (entry.match === originalMatch ? next : entry));
+}
+
+/** Move a rule one step (declaration order breaks specificity ties). */
+export function moveWindowRule(rules: WindowRule[], match: string, delta: -1 | 1): WindowRule[] {
+  const index = rules.findIndex((entry) => entry.match === match);
+  const target = index + delta;
+  if (index < 0 || target < 0 || target >= rules.length) return rules;
+  const next = [...rules];
+  [next[index], next[target]] = [next[target], next[index]];
+  return next;
 }

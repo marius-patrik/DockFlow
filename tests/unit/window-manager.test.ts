@@ -3,6 +3,13 @@ import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/comput
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
 import { clampWindowRect, snapRect, snapZoneAtPoint } from '@/lib/window-manager/snap-rect';
 import {
+  matchWindowRule,
+  moveWindowRule,
+  normalizeWindowRule,
+  replaceWindowRule,
+  validateWindowRule,
+} from '@/lib/window-manager/window-rules';
+import {
   defaultWindowsMeta,
   nextWorkspace,
   parseWindowsMeta,
@@ -109,11 +116,7 @@ import {
   resizeWindowRect,
   windowIndexAtPoint,
 } from '@/lib/window-manager/resize-window-rect';
-import {
-  matchWindowRule,
-  parseWindowRules,
-  upsertWindowRule,
-} from '@/lib/window-manager/window-rules';
+import { parseWindowRules, upsertWindowRule } from '@/lib/window-manager/window-rules';
 import { liveMinimap, workspaceMinimap } from '@/lib/window-manager/workspace-minimap';
 
 describe('window rules', () => {
@@ -228,5 +231,42 @@ describe('floating keyboard geometry', () => {
     expect(moveWindowRect({ ...rect, x: 0 }, 'left', 48, area).x).toBe(0);
     expect(windowIndexAtPoint([rect, { ...rect, x: 120 }], 150, 150)).toBe(1);
     expect(windowIndexAtPoint([rect], 10, 10)).toBe(-1);
+  });
+});
+
+describe('window rules editor helpers', () => {
+  const rules = [
+    { match: 'editor:*', mode: 'floating' as const },
+    { match: 'editor:src/App.tsx', mode: 'tiled' as const },
+  ];
+  test('validate: required, duplicate, snap needs floating; editing self ok', () => {
+    expect(validateWindowRule({ match: ' ', mode: 'floating' }, rules)).toEqual(['match-required']);
+    expect(validateWindowRule({ match: 'editor:*', mode: 'tiled' }, rules)).toEqual([
+      'match-duplicate',
+    ]);
+    expect(validateWindowRule({ match: 'editor:*', mode: 'floating' }, rules, 'editor:*')).toEqual(
+      [],
+    );
+    expect(
+      validateWindowRule({ match: 'music', mode: 'tiled', snapZone: 'left-half' }, rules),
+    ).toEqual(['snap-requires-floating']);
+  });
+  test('normalize trims and drops snap for tiled; replace keeps position', () => {
+    expect(normalizeWindowRule({ match: ' music ', mode: 'tiled', snapZone: 'full' })).toEqual({
+      match: 'music',
+      mode: 'tiled',
+    });
+    const next = replaceWindowRule(rules, 'editor:*', {
+      match: 'browser:*',
+      mode: 'floating',
+      snapZone: 'right-half',
+    });
+    expect(next.map((r) => r.match)).toEqual(['browser:*', 'editor:src/App.tsx']);
+    expect(matchWindowRule(next, 'browser:1')?.snapZone).toBe('right-half');
+  });
+  test('move reorders within bounds only', () => {
+    expect(moveWindowRule(rules, 'editor:src/App.tsx', -1)[0].match).toBe('editor:src/App.tsx');
+    expect(moveWindowRule(rules, 'editor:*', -1)).toBe(rules);
+    expect(moveWindowRule(rules, 'nope', 1)).toBe(rules);
   });
 });

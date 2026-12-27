@@ -37,16 +37,18 @@ import {
   resizeWindowRect,
   windowIndexAtPoint,
 } from '@/lib/window-manager/resize-window-rect';
+import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
 import {
   matchWindowRule,
+  moveWindowRule,
+  replaceWindowRule,
   upsertWindowRule,
   type WindowRule,
 } from '@/lib/window-manager/window-rules';
-import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
 import {
-  TILING_LAYOUTS,
   type Direction,
   type SnapZone,
+  TILING_LAYOUTS,
   type TilingLayoutId,
   type WindowMode,
   type WindowRect,
@@ -69,7 +71,7 @@ import {
 } from '@/store/app-store';
 
 export * from '@/lib/layout/panel-registry';
-export type { SecondaryPanelLocation, SecondarySidebarSide };
+export type { WindowRule } from '@/lib/window-manager/window-rules';
 export type {
   Direction,
   SnapZone,
@@ -78,7 +80,7 @@ export type {
   WindowRect,
 } from '@/lib/window-manager/window-types';
 export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
-export type { WindowRule } from '@/lib/window-manager/window-rules';
+export type { SecondaryPanelLocation, SecondarySidebarSide };
 export { windowIndexAtPoint };
 
 const globalSlot = globalThis as { __dockflowApi?: DockviewApi | null };
@@ -2329,6 +2331,19 @@ export function movePanelToWorkspace(id: string, workspaceId: string): boolean {
 
 export function setWindowRule(rule: WindowRule): void {
   setWindowsMeta({ ...windowsMeta, rules: upsertWindowRule(windowsMeta.rules, rule) });
+  saveLayout();
+}
+
+export function updateWindowRule(originalMatch: string, rule: WindowRule): void {
+  setWindowsMeta({
+    ...windowsMeta,
+    rules: replaceWindowRule(windowsMeta.rules, originalMatch, rule),
+  });
+  saveLayout();
+}
+
+export function reorderWindowRule(match: string, delta: -1 | 1): void {
+  setWindowsMeta({ ...windowsMeta, rules: moveWindowRule(windowsMeta.rules, match, delta) });
   saveLayout();
 }
 
