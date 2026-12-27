@@ -172,6 +172,7 @@ import {
 import { cadDocumentsRouter } from './cad-documents';
 import { createCadExportRouter } from './cad-export';
 import { cadViewportRouter } from './cad-viewport';
+import { cadSketchRouter } from './cad-sketch';
 import { cadImportRouter } from './cad-import';
 import {
   accessibilityInput,
@@ -2552,6 +2553,8 @@ export const cadRouter = t.router({
   /** Viewport/navigation/selection (§2): views, display, section,
    * visibility, selection sets, measure/inspect. */
   viewport: cadViewportRouter,
+  /** Sketch geometry (§3): builders, transforms, health, snaps. */
+  sketch: cadSketchRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
    * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
   export: createCadExportRouter({
