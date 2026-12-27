@@ -42,6 +42,7 @@ import {
   proxyPaint,
   setProxyPaint,
 } from '@/lib/illustrator/appearance';
+import { documentDefaultAppearance } from '@/lib/illustrator/appearance-stack';
 import { defaultBlend, makeBlend } from '@/lib/illustrator/containers';
 import {
   boundingBoxHit,
@@ -609,7 +610,7 @@ export function IllustratorPanel() {
     selected
       ? structuredClone(selected.appearance)
       : filled
-        ? defaultAppearance()
+        ? documentDefaultAppearance(doc)
         : { items: [strokeItem(solidPaint('#1c1c1e'))], opacity: 1 };
 
   // --- Shape Builder / Live Paint / Shaper (parity §3, slice 15) ---

@@ -122,6 +122,7 @@ export interface AppearanceItem {
   visible: boolean;
   stroke?: StrokeStyle | undefined;
   /** Brush definition applied to this stroke item (parity §11). */
+  brushId?: string | undefined;
   /** Overprint this fill/stroke in print output (Attributes panel, §21). */
   overprint?: boolean | undefined;
 }
@@ -331,6 +332,15 @@ export interface Appearance {
   knockoutGroup?: boolean | undefined;
   /** Knockout shape: this object knocks out in a knockout group. */
   knockout?: boolean | undefined;
+  /**
+   * Unified panel stacking order (§7), top-first: appearance-item ids
+   * and live-effect ids interleaved. Absent = derived order (items
+   * top-first, then effects). Relative item/effect array order stays
+   * in sync, so renderers reading only items/effects honour it.
+   */
+  stackOrder?: string[] | undefined;
+  /** Graphic style this appearance is linked to (§7); break-link clears. */
+  graphicStyleId?: string | undefined;
 }
 export interface Swatch {
   id: string;
@@ -346,6 +356,10 @@ export interface GraphicStyle {
   name: string;
   appearance: Appearance;
   builtin?: boolean | undefined;
+  /** Library set the style belongs to (§7 libraries). */
+  library?: string | undefined;
+  /** Style options: default apply behaviour; Alt-click inverts it. */
+  applyScope?: 'replace' | 'add' | undefined;
 }
 /** Character attributes (slice 4, Type). Sizes in points unless noted. */
 export interface CharacterAttrs {
@@ -937,6 +951,8 @@ export interface VectorDocument {
   nodes: VectorNode[];
   swatches: Swatch[];
   graphicStyles: GraphicStyle[];
+  /** Default appearance for new art (§7 preference); absent = stock. */
+  defaultAppearance?: Appearance | undefined;
   characterStyles: CharacterStyle[];
   paragraphStyles: ParagraphStyle[];
   brushes: BrushDef[];
@@ -1382,7 +1398,13 @@ export function normalizeDocument(input: unknown): VectorDocument {
   if (Array.isArray(raw.layerComps)) doc.layerComps = raw.layerComps as LayerComp[];
   doc.pasteRemembersLayers = raw.pasteRemembersLayers === true;
   if (Array.isArray(raw.swatches)) doc.swatches = raw.swatches as Swatch[];
-  if (Array.isArray(raw.graphicStyles)) doc.graphicStyles = raw.graphicStyles as GraphicStyle[];
+  if (Array.isArray(raw.graphicStyles))
+    doc.graphicStyles = (raw.graphicStyles as GraphicStyle[]).map((style) => ({
+      ...style,
+      appearance: normalizeAppearance(style.appearance),
+    }));
+  if (raw.defaultAppearance && typeof raw.defaultAppearance === 'object')
+    doc.defaultAppearance = normalizeAppearance(raw.defaultAppearance);
   if (Array.isArray(raw.characterStyles))
     doc.characterStyles = raw.characterStyles as CharacterStyle[];
   if (Array.isArray(raw.paragraphStyles))
@@ -1565,6 +1587,13 @@ export function normalizeAppearance(input: unknown): Appearance {
       isolateBlending: raw.isolateBlending === true ? true : undefined,
       knockoutGroup: raw.knockoutGroup === true ? true : undefined,
       knockout: raw.knockout === true ? true : undefined,
+      stackOrder: Array.isArray(raw.stackOrder)
+        ? (raw.stackOrder as unknown[]).filter(
+            (id): id is string => typeof id === 'string',
+          )
+        : undefined,
+      graphicStyleId:
+        typeof raw.graphicStyleId === 'string' ? raw.graphicStyleId : undefined,
       items: (raw.items as AppearanceItem[]).map((item) => ({
         ...item,
         id: item.id ?? newId(item.kind),
