@@ -34,6 +34,13 @@
           "default": true
         },
         {
+          "key": "general.notificationsDoNotDisturb",
+          "label": "Do not disturb",
+          "description": "Suppress toast notifications; they still collect in the notification centre (status-bar bell) with an unread count.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "general.startPanel",
           "label": "Start panel",
           "description": "Panel opened on launch when no layout is remembered. None = empty workspace.",
@@ -1314,6 +1321,13 @@
           "min": 1,
           "max": 8,
           "step": 1
+        },
+        {
+          "key": "editor.insertSpaces",
+          "label": "Insert spaces",
+          "description": "Indent with spaces instead of tab characters. The status-bar indentation picker switches this and the tab size.",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "editor.wordWrap",

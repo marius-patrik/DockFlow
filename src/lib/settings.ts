@@ -171,6 +171,10 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
       'appearance.fileIconMappings',
       'appearance.customIcons',
       'general.contextMenu',
+      // Status-bar item visibility toggles + per-file language modes
+      // (VS Code slice 6 pickers; written by the status bar itself).
+      'general.hiddenStatusItems',
+      'editor.languageOverrides',
     ]) {
       if (extra in values) merged[extra] = values[extra];
     }
