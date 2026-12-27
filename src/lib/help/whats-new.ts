@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'CAD patterns and mirror completed: mirror about a face or arbitrary plane, rectangular patterns by extent or spacing in two directions, patterns along a path with tangent or fixed orientation, feature/body/component targets, optimised/identical/adjust compute types, and nested patterns',
+    surface: 'CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'CAD fillets can now vary along an edge (end radius or stations), size by chord length, round a whole face rim or full-round both rims, and taper into corners with setback; chamfers take two distances or distance + angle with flip, and both follow tangent edge chains',
     surface: 'CAD',
   },

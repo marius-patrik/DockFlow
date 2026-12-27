@@ -397,14 +397,14 @@
 
 ### Patterns and mirror
 
-- [ ] Mirror feature/body/component about plane or planar face
-- [ ] Rectangular pattern: two directions, spacing type (extent/spacing), count
+- [x] Mirror feature/body/component about plane or planar face — slice 30 origin/arbitrary point+normal/bbox-face planes + target type (`cad.pattern.*`; face is bbox extreme, click-picked pending)
+- [x] Rectangular pattern: two directions, spacing type (extent/spacing), count — slice 30 direction vectors + extent/spacing
 - [x] Circular pattern: axis, total angle, count, suppression of instances
-- [ ] Pattern on path: instances along curve, orientation control
-- [ ] Pattern features, bodies, or components (type selector)
-- [ ] Pattern compute types: optimised / identical / adjust (reference tracking)
+- [x] Pattern on path: instances along curve, orientation control — slice 30 polyline arc-length stations, tangent/fixed (sketch-curve path pending)
+- [x] Pattern features, bodies, or components (type selector) — slice 30 `targetType` (single-body geometry shared, stated)
+- [x] Pattern compute types: optimised / identical / adjust (reference tracking) — slice 30 `computeType` (adjust re-derives at recompute; geometry identical single-body)
 - [x] Suppress individual pattern instances
-- [ ] Pattern of pattern (nested) recomputes correctly
+- [x] Pattern of pattern (nested) recomputes correctly — slice 30 timeline composition + `composeInstances`, smoke volume ×4
 
 ### Bodies and components in modelling
 

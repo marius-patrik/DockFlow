@@ -57,9 +57,9 @@ in one section, in priority order.
 - [ ] **2l** Document §6 Layout (`agent/document-layout`; §5 Design built)
 - [ ] **2m** Vector 24 (slice 23 built: 377/337, stroke completion)
 - [ ] **2n** 3D 27 (`agent/blender-parity-slice27`; 25+26 built stacked)
-- [ ] **2o** CAD 29 built (`agent/cad-parity-slice29`, stacked
-      26+27+28+29: sketch hosts/roles/text/dimensions + hole/thread +
-      fillet/chamfer dress-up depth: 522/196); next §3 solver or §4 patterns
+- [ ] **2o** CAD 30 built (`agent/cad-parity-slice30`, stacked
+      26+27+28+29+30: sketch hosts/roles/text/dimensions + hole/thread +
+      fillet/chamfer dress-up + patterns/mirror depth: 528/190); next §3 solver or §4 draft/combine
 - [ ] **2p** PCB 32 (slice 31 built: 361/170, board sync)
 - [ ] **2q** Music 32 (slice 31 built: 262/226, queue context)
 - [ ] **2r** Video 24 (`agent/video-parity-slice24`; 23 built: 242/232)
@@ -85,7 +85,7 @@ programmes.
 - [ ] **3f** VS Code 178/475 — long-tail keys, debug/testing/extensions,
       Light Modern + visual suite, Codicons/Seti decision
 - [ ] **3g** Vector 372/342 — Type remainder, Transforms/envelopes, Patterns
-- [ ] **3h** CAD 522/196 — export landed on stack; native-format decoders
+- [ ] **3h** CAD 528/190 — export landed on stack; native-format decoders
       are licence decisions
 - [ ] **3i** Music 259/229 — playback engine depth, library residency,
       mini player, shell-level playback surviving panel close

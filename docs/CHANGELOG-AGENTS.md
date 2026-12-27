@@ -4718,3 +4718,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   Fillet & chamfer sidebar section EN/CS/SK, pure
   `src/lib/cad/dress-up.ts`. Unit 10/10 new, cad-smoke analytic
   volumes. 8 parity boxes flipped (522 checked / 196 open of 718).
+- 2026-12-27: CAD parity slice 30 patterns & mirror depth
+  (§4, stacked on slice 29): mirror origin/arbitrary point+normal/
+  bbox-face planes + target type; rectangular direction vectors +
+  extent/spacing, path pattern arc-length stations with tangent/
+  fixed orientation, compute types optimised/identical/adjust,
+  nested pattern composition; `cad.pattern.catalogue/resolveMirror/
+  resolvePattern` (auto-MCP), Patterns & mirror sidebar section
+  EN/CS/SK, pure `src/lib/cad/patterns.ts`. Unit 6/6 new, cad-smoke
+  analytic volumes. 6 parity boxes flipped (528 checked / 190 open
+  of 718).
