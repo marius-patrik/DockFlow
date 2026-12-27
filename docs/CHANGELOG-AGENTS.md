@@ -790,3 +790,6 @@ Older entries: `docs/maintenance-log-archive.md`.
   shell chrome + edge areas hide/restore, Esc exit, Monaco line
   numbers follow zen, empty-workspace watermark hints. Note: a chord
   prefix delays its own command by up to 500ms (palette `mod+k`).
+- 2026-12-27 Music slice 5 (smart playlists): `kind`/`rules` columns on
+  music_playlists (db:push needed), live rule evaluation on read,
+  templates/preview/snapshot, rule-builder UI. Parity 47/488.

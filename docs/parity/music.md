@@ -337,11 +337,11 @@
 
 ## Smart playlists & rules
 
-- [ ] Rule builder (field/operator/value, AND/OR groups)
-- [ ] Rules: artist, album, genre, year, rating, plays, last played, date added, duration, BPM, key, format, lossless, favourite, source
-- [ ] Limit rules (N tracks, by most/least recent, random)
-- [ ] Live updating smart playlists
-- [ ] Smart playlist templates (never played, forgotten favourites, new this month, top rated)
+- [x] Rule builder (field/operator/value, AND/OR groups)
+- [ ] Rules: artist, album, genre, year, rating, plays, last played, date added, duration, BPM, key, format, lossless, favourite, source (slice 5: title/artist/album/favourite/residency/source/format/lossless/duration/plays/last-played/date-added; genre/year/rating/BPM/key await metadata+analysis)
+- [x] Limit rules (N tracks, by most/least recent, random)
+- [x] Live updating smart playlists
+- [x] Smart playlist templates (never played, forgotten favourites, new this month, top rated)
 - [ ] Dynamic mixes (daily/weekly generated from listening)
 - [ ] On-repeat / repeat-rewind mixes
 - [ ] Discover weekly equivalent (from library + free sources)
@@ -350,8 +350,8 @@
 - [ ] Time-capsule / decade mixes
 - [ ] Mood/activity mixes (focus, workout, chill) from audio features
 - [ ] Smart shuffle seed mixes
-- [ ] Rule preview count before save
-- [ ] Export smart playlist as static snapshot
+- [x] Rule preview count before save
+- [x] Export smart playlist as static snapshot
 
 ## Search & discovery
 
