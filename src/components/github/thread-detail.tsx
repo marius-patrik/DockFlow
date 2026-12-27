@@ -1,15 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import {
-  ArrowLeft,
-  FileDiff,
-  GitMerge,
-  GitPullRequest,
-  Plus,
-  Trash2,
-  UserPlus,
-  X,
-} from 'lucide-react';
+import { ArrowLeft, GitMerge, GitPullRequest, Plus, Trash2, UserPlus, X } from 'lucide-react';
 import { useState } from 'react';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
@@ -22,6 +13,7 @@ import { toast } from '@/components/ui/toast';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { IssueRelations } from './issue-relations';
+import { PrFiles } from './pr-files';
 import { CheckRow, MergeReadiness } from './pr-readiness';
 import {
   CommentCard,
@@ -835,51 +827,18 @@ export function PullDetail({
                   the Conversation section to start and submit the pending review.
                 </p>
               ) : null}
-              {data.files.map((file) => (
-                <div
-                  key={file.filename}
-                  className="grid gap-0 overflow-hidden rounded-md border border-border"
-                >
-                  <div className="flex min-w-0 items-center gap-2 border-b border-border bg-muted/40 px-3 py-1.5 text-xs">
-                    <FileDiff className="size-3.5 shrink-0" />
-                    <span className="min-w-0 truncate font-mono">{file.filename}</span>
-                    <Badge variant="outline">{file.status}</Badge>
-                    <span className="ml-auto shrink-0">
-                      <span className="text-success">+{file.additions}</span>{' '}
-                      <span className="text-destructive">−{file.deletions}</span>
-                    </span>
-                  </div>
-                  {file.patch ? (
-                    <pre className="max-h-96 overflow-auto px-3 py-2 font-mono text-[11px] leading-relaxed">
-                      {file.patch
-                        .split('\n')
-                        .map((line, index) => ({ line, key: `${file.filename}:${index}` }))
-                        .map(({ line, key }) => (
-                          <div
-                            key={key}
-                            className={cn(
-                              line.startsWith('+') && !line.startsWith('+++') && 'bg-success/10',
-                              line.startsWith('-') &&
-                                !line.startsWith('---') &&
-                                'bg-destructive/10',
-                              line.startsWith('@@') && 'text-info',
-                            )}
-                          >
-                            {line || ' '}
-                          </div>
-                        ))}
-                    </pre>
-                  ) : (
-                    <p className="px-3 py-2 text-xs text-muted-foreground">
-                      Patch too large or binary.
-                    </p>
-                  )}
+              <PrFiles
+                owner={owner}
+                repo={repo}
+                number={number}
+                files={data.files}
+                renderFileFooter={(file) => (
                   <InlineCommentForm
                     path={file.filename}
                     onQueue={(comment) => setQueued((current) => [...current, comment])}
                   />
-                </div>
-              ))}
+                )}
+              />
             </>
           ) : data.checks.length === 0 ? (
             <p className="text-sm text-muted-foreground">No checks reported for this commit.</p>

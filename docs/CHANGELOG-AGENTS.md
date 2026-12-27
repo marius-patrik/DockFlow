@@ -2441,3 +2441,26 @@ Older entries: `docs/maintenance-log-archive.md`.
   i18n parity 1091 keys/locale + kicad-smoke all ok. Keyboard
   routing and full older-sub-editor i18n remain.
 - 2026-12-27 code quality: `src/server/slide-pptx.ts` split one function per file into `src/server/slide-pptx/` (barrel keeps API); slide-smoke round-trip ok.
+- 2026-12-27: Repository slice 20 PR detail completion §5-6: full diff
+  view (split/unified, ignore-whitespace, file tree + filter, viewed
+  checkboxes synced via GraphQL markFileAsViewed/viewerViewedState,
+  collapse on viewed, progress; pure engine `src/lib/github-diff.ts`),
+  Copilot assignee (suggestedActors CAN_BE_ASSIGNED +
+  addAssigneesToAssignable; issue assignment starts a coding-agent
+  session), PR-detail project picker (projectItems + repo projectsV2,
+  add/remove item). Server `src/server/github-pr-files.ts` (6
+  procedures, auto-MCP), panel `pr-files.tsx` + thread-meta sections.
+  Parity 159→162 checked / 14 open; unit tests 7/7 new
+  (`github-diff`), github-smoke 46/46. Live GitHub data not exercised
+  (no test token).
+
+- 2026-12-27: Repository parity slice 21, organisation settings
+  (164/176): pure `src/lib/github-org-settings.ts` (15-field member
+  privilege catalogue, Actions-permissions/pattern normalisation,
+  audit-phrase building + entry summary, SAML state summary),
+  `src/server/github-org-settings.ts` (settings aggregate with
+  per-section settling, profile/privilege PATCH, org Actions +
+  allowed-actions + workflow-permissions writes, raw audit-log
+  route, GraphQL SAML state; auto-MCP), org Settings tab
+  (`org-settings.tsx`) reusing slice-7 scoped org secrets/variables.
+  SAML is display-only (no write API), stated in the UI.

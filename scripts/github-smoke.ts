@@ -674,5 +674,60 @@ check(
   ),
 );
 
+check(
+  'slice 20 PR diff completion wired',
+  await Promise.all(
+    [
+      '../src/lib/github-diff.ts',
+      '../src/server/github-pr-files.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/pr-files.tsx',
+      '../src/components/github/thread-detail.tsx',
+      '../src/components/github/thread-meta.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([lib, server, trpc, ui, detail, meta]) =>
+      lib.includes('splitRows') &&
+      lib.includes('filterWhitespaceOnly') &&
+      lib.includes('buildDiffTree') &&
+      server.includes('githubPrViewedFiles') &&
+      server.includes('markFileAsViewed') &&
+      server.includes('githubSuggestedActors') &&
+      server.includes('addAssigneesToAssignable') &&
+      server.includes('githubPrProjects') &&
+      trpc.includes('...githubPrFilesProcedures') &&
+      ui.includes('Ignore whitespace') &&
+      ui.includes('Mark ${file.filename} as viewed') &&
+      detail.includes('<PrFiles') &&
+      meta.includes('Assign Copilot') &&
+      meta.includes('Add to project'),
+  ),
+);
+
+check(
+  'slice 21 org settings wired',
+  await Promise.all(
+    [
+      '../src/lib/github-org-settings.ts',
+      '../src/server/github-org-settings.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/org-settings.tsx',
+      '../src/components/github/orgs.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([lib, server, trpc, ui, orgs]) =>
+      lib.includes('ORG_PRIVILEGE_FIELDS') &&
+      lib.includes('summariseSamlState') &&
+      server.includes('githubOrgSettings') &&
+      server.includes('githubOrgAuditLog') &&
+      server.includes('samlIdentityProvider') &&
+      trpc.includes('...githubOrgSettingsProcedures') &&
+      ui.includes('Member privileges') &&
+      ui.includes('Audit log') &&
+      ui.includes('SAML single sign-on') &&
+      orgs.includes('<OrgSettings'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

@@ -57,6 +57,13 @@ export function ThreadMeta(props: ThreadMetaProps) {
     trpc.integrations.githubAssignableUsers.queryOptions({ owner, repo }),
   );
   const milestones = useQuery(trpc.integrations.githubMilestones.queryOptions({ owner, repo }));
+  const actors = useQuery(trpc.integrations.githubSuggestedActors.queryOptions({ owner, repo }));
+  const prProjects = useQuery(
+    trpc.integrations.githubPrProjects.queryOptions(
+      { owner, repo, number },
+      { enabled: props.kind === 'pull' },
+    ),
+  );
   const [newLabel, setNewLabel] = useState('');
   const [newLabelColor, setNewLabelColor] = useState('888888');
   const [newMilestone, setNewMilestone] = useState('');
@@ -87,6 +94,27 @@ export function ThreadMeta(props: ThreadMetaProps) {
     trpc.integrations.githubSetAssignees.mutationOptions({
       ...done,
       onError: githubErrorToast('Could not update assignees'),
+    }),
+  );
+  const assignActors = useMutation(
+    trpc.integrations.githubAssignActors.mutationOptions({
+      onSuccess: (_data, variables) => {
+        if (variables.addActorIds.length)
+          toast.add({
+            title:
+              props.kind === 'issue'
+                ? 'Copilot assigned — a coding-agent session starts on GitHub'
+                : 'Copilot assigned',
+          });
+        invalidate();
+      },
+      onError: githubErrorToast('Could not assign Copilot'),
+    }),
+  );
+  const setProject = useMutation(
+    trpc.integrations.githubPrSetProject.mutationOptions({
+      ...done,
+      onError: githubErrorToast('Could not update projects'),
     }),
   );
   const setMilestone = useMutation(
@@ -261,8 +289,93 @@ export function ThreadMeta(props: ThreadMetaProps) {
                 ) : null,
               )}
           </select>
+          {actors.data?.copilotAvailable &&
+          !props.assignees.some(
+            (assignee) => assignee && assignee.login.toLowerCase().includes('copilot'),
+          ) ? (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7"
+              disabled={assignActors.isPending}
+              onClick={() => {
+                const copilot = actors.data?.items.find((actor) => actor.copilot);
+                if (copilot)
+                  assignActors.mutate({
+                    owner,
+                    repo,
+                    number,
+                    kind: props.kind,
+                    addActorIds: [copilot.id],
+                  });
+              }}
+            >
+              Assign Copilot
+            </Button>
+          ) : null}
         </span>
       </div>
+
+      {props.kind === 'pull' ? (
+        <div className="grid gap-1.5">
+          <h4 className="text-xs font-medium text-muted-foreground">Projects</h4>
+          <span className="flex flex-wrap items-center gap-1.5 text-xs">
+            {(prProjects.data?.linked ?? []).map((project) => (
+              <span key={project.id} className="inline-flex items-center gap-1">
+                <Badge variant="outline">
+                  {project.title} #{project.number}
+                </Badge>
+                <button
+                  type="button"
+                  aria-label={`Remove from project ${project.title}`}
+                  className="text-muted-foreground hover:text-foreground"
+                  disabled={setProject.isPending}
+                  onClick={() =>
+                    setProject.mutate({
+                      owner,
+                      repo,
+                      number,
+                      projectId: project.id,
+                      itemId: project.itemId,
+                      linked: false,
+                    })
+                  }
+                >
+                  <X className="size-3" />
+                </button>
+              </span>
+            ))}
+            {(prProjects.data?.linked.length ?? 0) === 0 ? (
+              <span className="text-muted-foreground">No projects</span>
+            ) : null}
+            <select
+              aria-label="Add to project"
+              className={selectClassName}
+              value=""
+              disabled={setProject.isPending}
+              onChange={(event) => {
+                if (event.target.value)
+                  setProject.mutate({
+                    owner,
+                    repo,
+                    number,
+                    projectId: event.target.value,
+                    linked: true,
+                  });
+              }}
+            >
+              <option value="">Add to project…</option>
+              {(prProjects.data?.available ?? [])
+                .filter((project) => !project.linked)
+                .map((project) => (
+                  <option key={project.id} value={project.id}>
+                    {project.title} #{project.number}
+                  </option>
+                ))}
+            </select>
+          </span>
+        </div>
+      ) : null}
 
       <div className="grid gap-1.5">
         <h4 className="text-xs font-medium text-muted-foreground">Milestone</h4>

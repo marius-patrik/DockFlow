@@ -37,6 +37,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Times and file sizes speak your language; hover a relative time for the exact moment',
     surface: 'Repository',
+      'Organisation settings in the Repository panel: profile, member privileges, Actions, secrets, audit log and SAML state',
+    surface: 'Repository → Organisations → Settings',
+  },
+  {
+    date: '2026-12-27',
+    title: 'Repository PRs: split diffs, viewed files, Copilot assignee, project picker',
+    surface: 'Repository panel',
   },
   {
     date: '2026-12-27',
