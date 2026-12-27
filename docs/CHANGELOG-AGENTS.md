@@ -1821,3 +1821,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   Unit tests 15/15, smoke incl. glTF + MCP tools. Parity boxes stay
   unchecked (715 open), partials annotated (OpenVDB IO, volumetric
   rendering, point material/geometry-nodes).
+- 2026-12-27: Code-quality slice: SettingsPanel split 1560 → 996 —
+  PinnedPanelsEditor, KeybindingsEditor and SettingFieldControl (with
+  its lazy colour picker) extracted verbatim to
+  `src/components/settings/*`; behaviour identical, Biome clean on
+  touched files apart from pre-existing panel warnings.
