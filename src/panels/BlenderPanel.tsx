@@ -22,6 +22,7 @@ import {
 } from '@/components/blender/BlenderViewport';
 import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
+import { GeometryNodesProperties } from '@/components/blender/GeometryNodesProperties';
 import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MaterialProperties } from '@/components/blender/MaterialProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
@@ -198,6 +199,7 @@ export function BlenderPanel() {
   const bakeAll = useMutation(trpc.blender.bakeAll.mutationOptions());
   const worldOperator = useMutation(trpc.blender.worldOperator.mutationOptions());
   const lightTreeOperator = useMutation(trpc.blender.lightTreeOperator.mutationOptions());
+  const geometryNodeOperator = useMutation(trpc.blender.geometryNodeOperator.mutationOptions());
   const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.
@@ -1217,6 +1219,36 @@ export function BlenderPanel() {
             />
           </div>
         )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <GeometryNodesProperties
+              document={document}
+              selected={selected}
+              onOperator={(operator, options) =>
+                void runOperator(() =>
+                  geometryNodeOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.groupId ? { groupId: options.groupId } : {}),
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.nodeId ? { nodeId: options.nodeId } : {}),
+                    ...(options?.nodeType ? { nodeType: options.nodeType } : {}),
+                    ...(options?.x !== undefined ? { x: options.x } : {}),
+                    ...(options?.y !== undefined ? { y: options.y } : {}),
+                    ...(options?.socket ? { socket: options.socket } : {}),
+                    ...(options?.value !== undefined ? { value: options.value } : {}),
+                    ...(options?.prop ? { prop: options.prop } : {}),
+                    ...(options?.propValue !== undefined ? { propValue: options.propValue } : {}),
+                    ...(options?.link ? { link: options.link } : {}),
+                    ...(options?.linkId ? { linkId: options.linkId } : {}),
+                    ...(options?.socketType ? { socketType: options.socketType } : {}),
+                    ...(options?.direction ? { direction: options.direction } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
         {selected && (
           <div className="max-h-[60%] shrink-0 space-y-2 overflow-y-auto border-t border-border p-3">
             <p className="text-xs font-medium text-muted-foreground">Properties</p>
@@ -1733,6 +1765,7 @@ export function BlenderPanel() {
               <ModifierConstraintStack
                 object={selected}
                 objects={document.objects}
+                geometryNodeGroups={document.geometryNodeGroups ?? []}
                 onAddModifier={(type) =>
                   void runOperator(() =>
                     addModifier.mutateAsync({ sceneId, objectId: selected.id, type }),
