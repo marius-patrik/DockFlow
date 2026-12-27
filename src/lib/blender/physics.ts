@@ -116,7 +116,10 @@ export function defaultRigidBody(objectId: string, type: 'active' | 'passive'): 
   };
 }
 
-export function defaultForceField(objectId: string, type: BlenderForceFieldType): BlenderForceField {
+export function defaultForceField(
+  objectId: string,
+  type: BlenderForceFieldType,
+): BlenderForceField {
   return {
     id: `field-${objectId}-${type}`,
     objectId,
@@ -172,7 +175,10 @@ export function defaultPhysicsWorld(): BlenderPhysicsWorld {
   };
 }
 
-function normalizeBody(raw: Partial<BlenderRigidBody>, objectIds: Set<string>): BlenderRigidBody | null {
+function normalizeBody(
+  raw: Partial<BlenderRigidBody>,
+  objectIds: Set<string>,
+): BlenderRigidBody | null {
   if (!raw.objectId || !objectIds.has(raw.objectId)) return null;
   const base = defaultRigidBody(raw.objectId, raw.type === 'passive' ? 'passive' : 'active');
   const groups = Array.isArray(raw.collisionGroups)
@@ -198,7 +204,10 @@ function normalizeBody(raw: Partial<BlenderRigidBody>, objectIds: Set<string>): 
   };
 }
 
-function normalizeField(raw: Partial<BlenderForceField>, objectIds: Set<string>): BlenderForceField | null {
+function normalizeField(
+  raw: Partial<BlenderForceField>,
+  objectIds: Set<string>,
+): BlenderForceField | null {
   if (!raw.objectId || !objectIds.has(raw.objectId)) return null;
   const type = FORCE_FIELD_TYPES.includes(raw.type as BlenderForceFieldType)
     ? (raw.type as BlenderForceFieldType)
@@ -440,16 +449,24 @@ function applyConstraint(
   if (constraint.type === 'genericSpring') {
     const stretch = distance - restDistance;
     const relativeSpeed = dot(sub(b.velocity, a.velocity), normal);
-    const force =
-      constraint.springStiffness * stretch + constraint.springDamping * relativeSpeed;
+    const force = constraint.springStiffness * stretch + constraint.springDamping * relativeSpeed;
     if (invA > 0) a.velocity = add(a.velocity, scale(normal, force * invA * dt));
     if (invB > 0) b.velocity = sub(b.velocity, scale(normal, force * invB * dt));
     return;
   }
   if (constraint.type === 'motor') {
     const target = constraint.motorSpeed;
-    const adjust = clamp(target - b.angularVelocity[1], -constraint.motorTorque, constraint.motorTorque);
-    if (invB > 0) b.angularVelocity = [b.angularVelocity[0], b.angularVelocity[1] + adjust * dt, b.angularVelocity[2]];
+    const adjust = clamp(
+      target - b.angularVelocity[1],
+      -constraint.motorTorque,
+      constraint.motorTorque,
+    );
+    if (invB > 0)
+      b.angularVelocity = [
+        b.angularVelocity[0],
+        b.angularVelocity[1] + adjust * dt,
+        b.angularVelocity[2],
+      ];
     return;
   }
   if (constraint.type === 'slider' || constraint.type === 'piston') {
@@ -518,7 +535,13 @@ export function evaluatePhysics(document: BlenderSceneDocument, frame: number): 
       if (!sim.movable || sim.sleeping) continue;
       let accel: Vec3 = [...world.gravity] as Vec3;
       for (const { field, centre } of fieldCentres) {
-        const fieldAccel = forceFieldAcceleration(field, centre, sim.position, sim.velocity, stepFrame);
+        const fieldAccel = forceFieldAcceleration(
+          field,
+          centre,
+          sim.position,
+          sim.velocity,
+          stepFrame,
+        );
         accel = add(accel, scale(fieldAccel, field.weights.rigidBody / sim.body.mass));
       }
       sim.velocity = add(sim.velocity, scale(accel, dt));
@@ -661,7 +684,11 @@ export function applyPhysicsOperator(
       for (const targetId of options.targetObjectIds ?? []) {
         requireObject(targetId);
         world.bodies = world.bodies.filter((body) => body.objectId !== targetId);
-        world.bodies.push({ ...structuredClone(source), id: `body-${targetId}`, objectId: targetId });
+        world.bodies.push({
+          ...structuredClone(source),
+          id: `body-${targetId}`,
+          objectId: targetId,
+        });
       }
       return { message: `Physics copied to ${(options.targetObjectIds ?? []).length} objects` };
     }
@@ -719,7 +746,13 @@ export function applyPhysicsOperator(
       return { message: 'Constraint updated' };
     }
     case 'updateWorld': {
-      const { bodies: _b, fields: _f, constraints: _c, cache: _cache, ...rest } = options.world ?? {};
+      const {
+        bodies: _b,
+        fields: _f,
+        constraints: _c,
+        cache: _cache,
+        ...rest
+      } = options.world ?? {};
       Object.assign(world, rest);
       normalizePhysics(document);
       return { message: 'Physics world updated' };
@@ -738,7 +771,10 @@ export function applyPhysicsOperator(
       delete world.cache;
       return { message: 'Physics bake freed' };
     case 'bakeToKeyframes': {
-      const frames = bakeFrames(document, world).map(({ frame, positions }) => ({ frame, positions }));
+      const frames = bakeFrames(document, world).map(({ frame, positions }) => ({
+        frame,
+        positions,
+      }));
       return { message: `Baked ${frames.length} keyframe sets`, keyframes: frames };
     }
     default:

@@ -85,7 +85,16 @@ export const forceFieldInput = z.object({
 export const rigidConstraintInput = z.object({
   id: z.string().min(1).max(100),
   name: z.string().max(200),
-  type: z.enum(['fixed', 'point', 'hinge', 'slider', 'piston', 'generic', 'genericSpring', 'motor']),
+  type: z.enum([
+    'fixed',
+    'point',
+    'hinge',
+    'slider',
+    'piston',
+    'generic',
+    'genericSpring',
+    'motor',
+  ]),
   objectA: z.string().min(1).max(100),
   objectB: z.string().min(1).max(100),
   enabled: z.boolean(),

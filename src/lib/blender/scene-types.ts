@@ -824,14 +824,7 @@ export interface BlenderParticleSystem {
  * by physics.ts; contract docs/plans/blender-physics.md. */
 export type BlenderRigidBodyType = 'active' | 'passive';
 export type BlenderCollisionShape =
-  | 'box'
-  | 'sphere'
-  | 'capsule'
-  | 'cylinder'
-  | 'cone'
-  | 'convexHull'
-  | 'mesh'
-  | 'compound';
+  'box' | 'sphere' | 'capsule' | 'cylinder' | 'cone' | 'convexHull' | 'mesh' | 'compound';
 export type BlenderForceFieldType =
   | 'force'
   | 'vortex'
@@ -847,14 +840,7 @@ export type BlenderForceFieldType =
   | 'drag'
   | 'boid';
 export type BlenderRigidConstraintType =
-  | 'fixed'
-  | 'point'
-  | 'hinge'
-  | 'slider'
-  | 'piston'
-  | 'generic'
-  | 'genericSpring'
-  | 'motor';
+  'fixed' | 'point' | 'hinge' | 'slider' | 'piston' | 'generic' | 'genericSpring' | 'motor';
 
 export interface BlenderCollisionSettings {
   damping: number;

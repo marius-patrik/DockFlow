@@ -29,6 +29,7 @@ import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { PaintProperties } from '@/components/blender/PaintProperties';
 import { ParticleProperties } from '@/components/blender/ParticleProperties';
+import { PhysicsProperties } from '@/components/blender/PhysicsProperties';
 import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
 import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
 import { SculptProperties } from '@/components/blender/SculptProperties';
@@ -203,6 +204,7 @@ export function BlenderPanel() {
   const lightTreeOperator = useMutation(trpc.blender.lightTreeOperator.mutationOptions());
   const geometryNodeOperator = useMutation(trpc.blender.geometryNodeOperator.mutationOptions());
   const particleOperator = useMutation(trpc.blender.particleOperator.mutationOptions());
+  const physicsOperator = useMutation(trpc.blender.physicsOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1281,6 +1283,37 @@ export function BlenderPanel() {
                     ...(options?.direction ? { direction: options.direction } : {}),
                     ...(options?.centre ? { centre: options.centre } : {}),
                     ...(options?.radius !== undefined ? { radius: options.radius } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && selected && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <PhysicsProperties
+              document={document}
+              selected={selected}
+              onOperator={(operator, options) =>
+                void runOperator(() =>
+                  physicsOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.objectId ? { objectId: options.objectId } : {}),
+                    ...(options?.objectB ? { objectB: options.objectB } : {}),
+                    ...(options?.targetObjectIds
+                      ? { targetObjectIds: options.targetObjectIds }
+                      : {}),
+                    ...(options?.bodyType ? { bodyType: options.bodyType } : {}),
+                    ...(options?.fieldType ? { fieldType: options.fieldType } : {}),
+                    ...(options?.constraintType ? { constraintType: options.constraintType } : {}),
+                    ...(options?.fieldId ? { fieldId: options.fieldId } : {}),
+                    ...(options?.constraintId ? { constraintId: options.constraintId } : {}),
+                    ...(options?.preset ? { preset: options.preset } : {}),
+                    ...(options?.body ? { body: options.body } : {}),
+                    ...(options?.field ? { field: options.field } : {}),
+                    ...(options?.constraint ? { constraint: options.constraint } : {}),
+                    ...(options?.world ? { world: options.world } : {}),
                   }),
                 )
               }

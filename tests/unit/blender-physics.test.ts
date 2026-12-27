@@ -51,7 +51,11 @@ describe('blender physics', () => {
   });
 
   test('force fields: wind, vortex, falloff, drag', () => {
-    const wind = { ...defaultForceField('light', 'wind'), strength: 2, direction: [1, 0, 0] as [number, number, number] };
+    const wind = {
+      ...defaultForceField('light', 'wind'),
+      strength: 2,
+      direction: [1, 0, 0] as [number, number, number],
+    };
     expect(forceFieldAcceleration(wind, [0, 0, 0], [5, 0, 0], [0, 0, 0], 1)[0]).toBeCloseTo(2);
     const capped = { ...wind, maxDistance: 2 };
     expect(forceFieldAcceleration(capped, [0, 0, 0], [5, 0, 0], [0, 0, 0], 1)).toEqual([0, 0, 0]);
