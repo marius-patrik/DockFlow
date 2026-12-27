@@ -51,6 +51,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Editor cursor style and blinking, breadcrumbs, Explorer files.exclude, compact folders, drag-and-drop move with confirm, git decorations toggle',
+    surface: 'Settings → Editor / Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Codespaces and Copilot in Repository account settings: create/start/stop codespaces, manage their secrets, assign Copilot seats',
     surface: 'Repository → Account settings',
   },

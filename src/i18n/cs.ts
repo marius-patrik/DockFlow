@@ -968,6 +968,7 @@ export default {
     hint: 'Zadejte výraz a stiskněte Enter pro hledání v názvech a obsahu souborů.',
   },
   searchReplaceSingle: 'Nahradit',
+  editorBreadcrumbs: 'Cesta k souboru',
   sidebarSection: {
     label: 'Zobrazení postranního panelu',
     switch: 'Přepnout zobrazení postranního panelu',

@@ -966,6 +966,7 @@ export const resources = {
         hint: 'Type a query and press Enter to search file names and contents.',
       },
       searchReplaceSingle: 'Replace',
+      editorBreadcrumbs: 'File path',
       sidebarSection: { label: 'Sidebar view', switch: 'Switch sidebar view' },
       services: 'Connected services',
       search: 'Search files and commands…',

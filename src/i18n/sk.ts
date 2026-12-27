@@ -972,6 +972,7 @@ export default {
     hint: 'Zadajte výraz a stlačte Enter pre hľadanie v názvoch a obsahu súborov.',
   },
   searchReplaceSingle: 'Nahradiť',
+  editorBreadcrumbs: 'Cesta k súboru',
   sidebarSection: {
     label: 'Zobrazenie bočného panela',
     switch: 'Prepnúť zobrazenie bočného panela',

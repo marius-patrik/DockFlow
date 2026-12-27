@@ -4,6 +4,7 @@ import { Save, SaveAll } from 'lucide-react';
 import { type RefObject, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FilePenLine, FileText, FolderOpen, Lock, Redo, Undo } from '@/components/AnimatedIcon';
+import { EditorBreadcrumbs } from '@/components/EditorBreadcrumbs';
 import { buildEditorStatusItems } from '@/components/editor-status-items';
 import { isUnauthorized, PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -234,6 +235,7 @@ function RealFileEditor({ path }: { path: string }) {
   const [saveEncoding, setSaveEncoding] = useState<EditorEncoding | null>(null);
   const rulers = useSetting<string[]>('editor.rulers');
   const readonly = useAppStore((state) => state.readonlyFiles.includes(path));
+  const breadcrumbsEnabled = useSetting<boolean>('breadcrumbs.enabled') === true;
   const toggleReadonlyFile = useAppStore((state) => state.toggleReadonlyFile);
   const monacoOptions = useMonacoOptions({
     readOnly: readonly,
@@ -481,6 +483,7 @@ function RealFileEditor({ path }: { path: string }) {
 
   return (
     <div data-context="editor" className="flex h-full flex-col bg-background">
+      {breadcrumbsEnabled ? <EditorBreadcrumbs path={path} /> : null}
       <div className="min-h-0 flex-1">
         <Editor
           path={lspActive && workspaceRoot ? workspaceFileUri(workspaceRoot, path) : path}

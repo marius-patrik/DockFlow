@@ -3113,3 +3113,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   (clearing no longer writes 0; fixed the column-width field's
   missing id argument). Unit tests 4/4 new, 18/18 with numeric-input
   + i18n parity.
+- 2026-12-27: VS Code slice 9 settings long tail (contract
+  `docs/plans/vscode-settings-longtail.md`) — editor.cursorStyle/
+  cursorBlinking, breadcrumbs.enabled, files.exclude,
+  explorer.compactFolders/confirmDragAndDrop (Explorer drag-and-drop
+  move), git.decorationsEnabled; all general theme-managed keys,
+  VS Code profile data, pure engines unit-tested. Parity
+  148 -> 155 checked / 496 open.
