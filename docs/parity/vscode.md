@@ -1,0 +1,765 @@
+# VS Code — Full Parity Checklist
+
+> **Parity = every box below checked + verified.** The VS Code profile is
+> the test case for Dockflow's customisation system: in this profile
+> Dockflow must look and behave exactly like VS Code, including the
+> customisation options VS Code itself offers (activity bar position
+> variants, layout menu, profiles, themes). Reference screenshots:
+> Patrik, 2026-12-27 (activity bar left / top-horizontal / hidden,
+> command centre title bar, Explorer + Browser tab).
+>
+> Contract: `docs/plans/vscode-profile.md`. Flip boxes in the same
+> change that lands + verifies the item, with verification method/date.
+> Partial existing Dockflow capability is noted, never pre-checked:
+> a box flips only on exact-match verification in the VS Code profile.
+>
+> **Hard rule (Patrik, 2026-12-27): everything through customisation.**
+> No profile special-case components, no `if (profile === 'vscode')`
+> branches, no VS-Code-only chrome code. Every visual/behavioural
+> difference is expressed as profile layer settings (layout / color /
+> ui-icons / file-icons / context-menu JSON) over the same components
+> every profile uses. If VS Code needs something the customisation
+> system cannot express, the fix is a new general customisation
+> capability available to all profiles — that is the test case.
+
+## 1. Workbench layout & shell
+
+- [ ] Full-window workbench: title bar / activity bar / primary sidebar / editor area / panel / secondary sidebar / status bar regions
+- [ ] Regions flush edge-to-edge, 1px separator borders, no inset card, no rounded main corners, no gap between regions
+- [ ] Primary sidebar left or right (workbench.sideBar.location)
+- [ ] Primary sidebar hide/show (Ctrl+B), drag-resize with min/max width, width persisted per workspace
+- [ ] Secondary sidebar (auxiliary bar) right/left, hide/show (Ctrl+Alt+B), drag-resize
+- [ ] Panel bottom / left / right / top (workbench.panel.defaultLocation), hide/show (Ctrl+J), drag-resize
+- [ ] Panel maximised/restored (chevron), panel alignment centre/left/right/justify (workbench.panel.alignment)
+- [ ] Zen mode (Ctrl+K Z): all chrome hidden, centred editor, Esc/double-Esc exit, zenMode settings (hideLineNumbers, centerLayout, fullScreen, restore, silentNotifications)
+- [ ] Centred editor layout toggle
+- [ ] Full screen toggle (F11), window zoom in/out/reset (Ctrl+=/-/0) persisted
+- [ ] Layout presets via Customize Layout menu (activity bar, primary/secondary sidebar, panel, status bar toggles + positions)
+- [ ] Layout control in title bar (layout icon with region toggles, customise layout entry)
+- [ ] Workbench layout remembered per workspace and restored on reload
+- [ ] Sash (splitter) hover highlight, drag cursor, double-click reset where applicable
+- [ ] Hover/focus states use theme colours only, no Dockflow accent leakage in VS Code profile
+- [ ] Font: Segoe UI / system UI stack at 13px workbench, codicon glyphs for chrome icons
+- [ ] Density exactly VS Code (no compact/comfortable scaling in this profile)
+- [ ] Notifications: bottom-right toasts, progress, actions, dismiss, notification centre (bell in status bar), do-not-disturb
+- [ ] Progress indicators: window progress bar in title/activity area, badge counts
+- [ ] Context menus: VS Code menu styling, separators, checkmarks, submenu arrows, keyboard navigation, mnemonics
+- [ ] Quick pick / command palette styling: centred overlay, input, list, highlights, keybinding hints right-aligned
+- [ ] Dialogs: modal confirm with VS Code button styling, file/folder pickers
+- [ ] Welcome tab: getting-started walkthroughs, recent workspaces, start actions
+- [ ] Empty editor watermark: logo + keybinding hints (Show All Commands, Go to File, Find in Files, Start Debugging, Toggle Terminal)
+- [ ] Settings Sync / accounts gear at activity bar bottom
+- [ ] Manage gear menu: Command Palette, Settings, Keyboard Shortcuts, Snippets, Themes, Language, Extensions, Profiles, Backup/Sync, Check for Updates, About
+- [ ] Accounts menu: sign in, sync status, profile switching
+
+## 2. Activity bar — variants & behaviour
+
+- [ ] Default: vertical activity bar far left, 48px wide, icon buttons 48x48, 24px codicons
+- [ ] Activity bar on right side (workbench.activityBar.location: right)
+- [ ] Activity bar hidden (workbench.activityBar.location: hidden) — views reachable via palette/menus
+- [ ] Activity bar horizontal at top, next to title bar controls (workbench.activityBar.location: top) — ref screenshot 2
+- [ ] Activity bar horizontal at bottom (workbench.activityBar.location: bottom)
+- [ ] Compact activity bar icons option (workbench.activityBar.compact)
+- [ ] Active view indicator: 2px left (or top in horizontal) accent bar + full-opacity icon, inactive icons dimmed
+- [ ] Badge on activity icons: count pill (SCM changes, extensions updates, problems), badge colours from theme
+- [ ] Drag to reorder view containers in activity bar, persisted
+- [ ] Right-click activity bar: toggle each view container visibility, move activity bar position, hide activity bar
+- [ ] Views: Explorer, Search, Source Control, Run and Debug, Extensions, Testing, Accounts, Manage — default order and icons
+- [ ] Extension-contributed view containers appear in activity bar with their icons
+- [ ] Clicking active icon toggles sidebar visibility; clicking inactive switches view and opens sidebar
+- [ ] Keyboard: Ctrl+Shift+E/F/G/D/X switch views, focus moves into view
+- [ ] Activity bar background/foreground/border/activeBorder/badge colours from theme (activityBar.*)
+- [ ] Horizontal activity bar: icons inline with title bar, overflow behaviour, accounts/manage placement
+- [ ] Activity bar in secondary sidebar position variant
+
+## 3. Primary sidebar & views framework
+
+- [ ] Sidebar title header: view name uppercase 11px, actions toolbar right, ellipsis (Views and More Actions)
+- [ ] View sections (pane headers): uppercase title, twistie, section actions on hover, collapse/expand, drag to reorder sections
+- [ ] Section visibility toggles from sidebar ellipsis menu, persisted per view
+- [ ] Tree views: 22px row height, indent guides, twisties, hover background, selection background (focused/unfocused variants)
+- [ ] Tree keyboard navigation: arrows, type-ahead find (tree find mode), Enter, Space, PageUp/Down, Home/End
+- [ ] Tree multi-select (Ctrl/Shift click), drag and drop within/between trees with drop indicators
+- [ ] View badges, welcome content in empty views (links, buttons)
+- [ ] View context menus per item type
+- [ ] Sidebar background/foreground/border/sectionHeader colours from theme (sideBar.*)
+- [ ] Scrollbars: thin overlay, hover expansion, scrollbar slider colours
+- [ ] Focus border on focused view, focus outline colour from theme
+
+## 4. Explorer
+
+- [ ] File tree: workspace root section(s), folders before files, alphabetical sort options (files.sortOrder: default/mixed/filesFirst/foldersNestsFiles/type/modified)
+- [ ] File/folder icons from file icon theme (Seti default), folder expanded/collapsed variants
+- [ ] Indent guides per level, compact folders (single-child chains collapsed, explorer.compactFolders)
+- [ ] Git decorations: modified/added/deleted/untracked/ignored/conflict colours + letters, folder roll-up dots
+- [ ] Problem decorations: error/warning counts and colours on files and folders
+- [ ] Open Editors section: list, dirty dot, close buttons, drag reorder, group labels
+- [ ] Outline section: symbol tree for active editor, follows cursor, sort by position/name/kind
+- [ ] Timeline section: local history + git commits for active file
+- [ ] NPM Scripts / other contributed sections framework
+- [ ] New File / New Folder inline input with validation, rename inline (F2), delete to trash with confirm option
+- [ ] Cut/copy/paste files, duplicate via copy-paste, drag-move with modifier copy
+- [ ] Reveal in OS file manager, copy path / relative path
+- [ ] File nesting (explorer.fileNesting): patterns, expandable parent files
+- [ ] Exclude patterns (files.exclude, search.exclude respected separately), hide/show excluded toggle
+- [ ] Auto-reveal active file (explorer.autoReveal), follow symlinks option
+- [ ] Explorer actions: refresh, collapse all, new file/folder at root, find in folder
+- [ ] Multi-root workspace: multiple root sections, add/remove folder
+- [ ] Empty workspace state: Open Folder / Clone Repository buttons
+
+## 5. Editor — core
+
+- [ ] Monaco editor with VS Code default options: font Consolas/Cascadia/monospace 14px, line height, ligatures option
+- [ ] Line numbers on, gutter, folding controls, glyph margin (breakpoints, decorations)
+- [ ] Minimap: right, scale, render characters option, slider, autohide option, max column
+- [ ] Breadcrumbs: file path + symbol path, click navigation, toggle (breadcrumbs.enabled)
+- [ ] Sticky scroll: scope headers pinned at top of editor
+- [ ] Indent guides, bracket pair colourisation + guides, matching bracket highlight
+- [ ] Whitespace rendering options, control character rendering, unicode highlight (ambiguous/invisible)
+- [ ] Word wrap options (off/on/wordWrapColumn/bounded), wrapping indent
+- [ ] Cursor styles (line/block/underline, blink phases, width, smooth caret animation)
+- [ ] Selection: multiple cursors (Alt+click, Ctrl+Alt+Up/Down, Ctrl+D add next, Ctrl+Shift+L all occurrences), column selection
+- [ ] Find/Replace widget: Ctrl+F/H, regex, case, whole word, preserve case, in selection, replace all, match count, find history
+- [ ] Go to line (Ctrl+G), go to symbol in editor (Ctrl+Shift+O), go to definition/declaration/implementation/type definition, peek variants
+- [ ] Hover: type info, docs, links, hover delay/sticky
+- [ ] IntelliSense: suggestions widget, trigger characters, snippets in suggestions, sort/filter, accept on Enter/commit characters, parameter hints, signature help
+- [ ] Quick fix lightbulb + Ctrl+., code actions menu (fix, refactor, source actions)
+- [ ] Refactoring: rename symbol F2 with preview, extract function/variable, inline, move
+- [ ] Formatting: format document/selection, format on save/type/paste, formatter selection per language
+- [ ] Diagnostics: squiggles, problems in gutter/minimap/overview ruler, hover, F8 next problem
+- [ ] Inlay hints: parameter names, types, toggle
+- [ ] Code lens: references, implementations, run/debug test lenses
+- [ ] Semantic highlighting, token colour customisations, TextMate grammars per language
+- [ ] Folding: regions, fold all/unfold all, fold by level, folding ranges from language
+- [ ] Comments: toggle line/block comment per language
+- [ ] Emmet abbreviations expansion in HTML/CSS/JSX
+- [ ] Link detection + Ctrl+click open, colour decorators + colour picker in CSS
+- [ ] Diff editor: side-by-side/inline toggle, unchanged region folding, gutter actions stage/revert hunk
+- [ ] Merge editor: 3-way merge UI, accept current/incoming/both, conflict navigation
+- [ ] Notebook editor (.ipynb): cells, run, outputs, kernel picker — framework level
+- [ ] Hex editor / binary file handling, large file optimisations warning
+- [ ] Readonly editors, preview editors (italic tab), pinned editors
+- [ ] Editor decorations API surface for extensions (gutter icons, inline text, overview ruler)
+- [ ] Overview ruler: errors/warnings/find matches/cursor markers right edge
+- [ ] Scroll behaviour: smooth scrolling, scroll beyond last line, mouse wheel zoom (Ctrl+wheel option), fast scroll sensitivity
+- [ ] Accessibility: screen reader mode, aria labels, accessible view for hover/terminal/output
+
+## 6. Tabs & editor groups
+
+- [ ] Tab bar: 35px height, flat square tabs, active tab blends with editor background, inactive dimmed, 1px separators
+- [ ] Tab close X on hover/active, dirty dot replaces X, middle-click close, pin tab (compact pinned area)
+- [ ] Preview tab italic title, preview replaced on next open, double-click/ edit makes permanent
+- [ ] Tab icons from file icon theme, label with path disambiguation for same-name files
+- [ ] Tab sizing options: fit/shrink/fixed, wrap tabs option, tab height density option
+- [ ] Editor groups: split right/down/left/up (Ctrl+\), drag tab to split/move between groups, group focus navigation
+- [ ] Group layout presets (2 columns, 3 columns, grid 2x2, etc.) via View > Editor Layout
+- [ ] Tab context menu: close, close others/right/saved, pin, split, copy path, reveal, reopen closed
+- [ ] Recently closed editors reopen (Ctrl+Shift+T)
+- [ ] Working files MRU quick open (Ctrl+Tab switcher with preview)
+- [ ] Tab bar actions right: split editor, more actions (ellipsis), layout controls
+- [ ] Breadcrumbs row under tabs, editor title actions per file type (preview, run, split)
+- [ ] Tabs background/border/active/inactive/hover colours from theme (tab.*, editorGroupHeader.*)
+- [ ] No tab pill radius, no gaps between tabs in VS Code profile
+
+## 7. Title bar
+
+- [ ] Custom title bar: window controls, menu bar (Windows/Linux) or native (macOS), centred search/command centre
+- [ ] Command centre: search box centre title bar showing workspace name, click opens quick open, chat/sparkle action (ref screenshots)
+- [ ] Title bar layout controls right: primary sidebar, panel, secondary sidebar, customise layout icons
+- [ ] Window title format configurable (window.title variables: activeEditor, rootName, appName, dirty)
+- [ ] Menu bar: File/Edit/Selection/View/Go/Run/Terminal/Help with full VS Code menu contents and mnemonics
+- [ ] Menu bar visibility options (classic/toggle/hidden/compact), Alt toggles
+- [ ] Title bar colours from theme (titleBar.*), inactive window dimming
+- [ ] Traffic-light / window control placement per OS variant in profile options
+- [ ] Drag region behaviour, double-click maximise
+
+## 8. Status bar
+
+- [ ] Status bar 22px, theme colour (Dark Modern blue #007acc family / dark grey in newer themes), white text
+- [ ] Left items: remote indicator, branch name + sync ahead/behind, errors/warnings counts, accounts/sync where applicable
+- [ ] Right items: line/column, indentation (spaces/tabs + size), encoding, EOL, language mode, feedback/bell
+- [ ] Item hover background, click actions (branch picker, problems panel, go to line, indentation picker, encoding picker, language picker)
+- [ ] Right-click status bar: toggle each item visibility, persisted
+- [ ] Extension status bar items with priority ordering, alignment left/right
+- [ ] Status bar colours from theme (statusBar.* incl. debugging/noFolder/offline variants)
+- [ ] No Dockflow elements (repo selector, omnibar, clipboard) in VS Code profile status bar
+
+## 9. Panel (bottom)
+
+- [ ] Panel tabs: Problems, Output, Debug Console, Terminal, Ports, plus extension panels — uppercase tab labels, active underline
+- [ ] Problems panel: grouped by file, severity icons, counts, filter input, click navigates, quick fix action
+- [ ] Output panel: channel picker, log levels, word wrap, clear, lock scroll, open log file
+- [ ] Debug Console: REPL input, evaluated output, coloured types
+- [ ] Ports panel: forwarded ports list, visibility, open in browser, copy address
+- [ ] Panel actions: maximise, close, move panel position, alignment, new terminal etc. per tab
+- [ ] Panel colours from theme (panel.*, panelTitle.*), border top
+- [ ] Badge counts on panel tabs (problems count)
+
+## 10. Search view
+
+- [ ] Search input with case/whole-word/regex toggles, replace input with replace-all
+- [ ] Files to include / files to exclude inputs, use .gitignore/exclude settings toggle, search in open editors only
+- [ ] Results tree grouped by file, match highlighting, line preview, count summary, collapse/expand all
+- [ ] Replace preview diff per match, dismiss match/file, replace single
+- [ ] Search history dropdown, clear search results, refresh
+- [ ] Search editors: open search results as editor, rerun, context lines option
+- [ ] Ripgrep-backed server search, follow symlinks, max results, unicode handling
+- [ ] Search colours from theme, match highlight in editor on open
+
+## 11. Source Control (SCM)
+
+- [ ] SCM view: repositories section, changes tree (merge/staged/unstaged/untracked groups), count badge on activity icon
+- [ ] Commit message input with validation, commit button + dropdown (commit, commit amend, commit & push/sync)
+- [ ] Stage/unstage file/hunk/line, discard changes, open diff, open file
+- [ ] Branch indicator + checkout/create branch picker, publish branch, sync pull/push with counts
+- [ ] Incoming/outgoing changes sections, graph view (source control graph with commits, branches, tags)
+- [ ] Stashes, tags, remotes management via commands/menus
+- [ ] Merge conflict handling: open merge editor, accept options
+- [ ] Git blame annotations (toggle), timeline integration
+- [ ] SCM input colours, decoration colours (gitDecoration.*)
+- [ ] Multiple repositories, repository picker, submodules
+
+## 12. Run and Debug
+
+- [ ] Run and Debug view: launch config picker, run/debug buttons, variables, watch, call stack, breakpoints, loaded scripts sections
+- [ ] Breakpoints: line, conditional, hit count, logpoints, exception breakpoints, function breakpoints, data breakpoints
+- [ ] Debug toolbar floating: continue, step over/into/out, restart, stop, drag position
+- [ ] Inline values in editor while debugging, hover evaluation, debug console REPL
+- [ ] launch.json schema + IntelliSense, compound configs, preLaunchTask
+- [ ] Attach configs, remote debugging framework
+- [ ] Debug colours from theme (debugToolBar.*, editor stack frame highlight)
+
+## 13. Testing
+
+- [ ] Testing view: test explorer tree, run/debug/profile per node, continuous run toggle
+- [ ] Test gutter icons (run/debug), inline results, test output panel
+- [ ] Test coverage: gutter decorations, coverage in explorer, summary
+- [ ] Test message diffs for assertion failures
+
+## 14. Extensions
+
+- [ ] Extensions view: search marketplace, installed/recommended/disabled sections, categories, sort/filter (@installed, @recommended, @builtin, @updates)
+- [ ] Extension detail page: readme, changelog, dependencies, contribution points, settings link, disable/uninstall, version picker
+- [ ] Install/uninstall/enable/disable per workspace, workspace recommendations (.vscode/extensions.json)
+- [ ] Extension updates: auto-update options, update all, ignore update
+- [ ] Extension host model: activation events, contribution points (commands, views, menus, languages, grammars, themes, snippets, keybindings, debuggers, tasks, formatters, linters)
+- [ ] Webview panels framework with theme variables
+- [ ] Extension settings UI integration, extension badges/notifications
+- [ ] Built-in extensions set: language basics, themes, git, debug adapters, markdown, JSON, etc. equivalents
+- [ ] Marketplace trust: publisher verification, pre-release versions, rating/downloads display
+
+## 15. Settings
+
+- [ ] Settings editor UI: search, modified filter, TOC tree, per-setting controls (checkbox, dropdown, number, text, list, object edit-in-JSON)
+- [ ] Settings scopes: user, remote, workspace, folder, language-specific overrides [lang]
+- [ ] settings.json editing with schema IntelliSense, validation, hover docs, snippet defaults
+- [ ] Default settings view (read-only), modified settings indicator, reset setting
+- [ ] Sync settings across devices (Settings Sync: settings, keybindings, snippets, tasks, UI state, extensions, profiles)
+- [ ] Workbench settings: colorTheme, iconTheme, productIconTheme, activityBar location, sideBar location, panel location/alignment, statusBar visible, editor tabs options, tree indent, list keyboard navigation, hover delays, font family/size, zoom level, window title, menu bar visibility, command centre
+- [ ] Editor settings: full editor.* namespace (font, minimap, cursor, suggest, find, folding, guides, inlay hints, sticky scroll, bracket colourisation, format on save, tab size, insert spaces, detect indentation, word wrap, rulers, render whitespace, unicode highlight, accessibility)
+- [ ] Files settings: autoSave modes + delay, exclude, associations, encoding, EOL, trim trailing whitespace, final newline, hot exit, watcher exclude, simple file dialog
+- [ ] Explorer settings: compact folders, file nesting, sort order, auto reveal, decorations, confirm delete/drag-drop, open editors visible
+- [ ] Search settings: exclude, use ignore files, follow symlinks, max results, smart case, seed from editor
+- [ ] Terminal settings: profiles, default profile, font, cursor, scrollback, copy on selection, shell integration, env, tabs
+- [ ] SCM/git settings: autofetch, confirm sync, enable smart commit, decorations, blame, graph
+- [ ] Debug settings, extensions settings, telemetry/privacy settings, update channel
+- [ ] Customisation settings VS Code itself offers are all present and functional (see section 19)
+
+## 16. Keybindings
+
+- [ ] Keybindings editor: search by command/key, record keys, when-clause editing, conflict detection, copy command id
+- [ ] keybindings.json with schema, user overrides over defaults, remove binding
+- [ ] Default keymap exactly VS Code (Windows/Linux + macOS variants): Ctrl/Cmd+P, Ctrl+Shift+P, Ctrl+B/J, Ctrl+`, F5, Ctrl+Shift+E/F/G/D/X, Ctrl+1..9 groups, Ctrl+W, Ctrl+Tab, Ctrl+G, Ctrl+T workspace symbols, F12, Shift+F12, Alt+F12, Ctrl+., F2, Ctrl+/, Shift+Alt+F format, Ctrl+K chords (Ctrl+K Ctrl+S keybindings, Ctrl+K Z zen, Ctrl+K M language mode, Ctrl+K Ctrl+T theme)
+- [ ] Chord keybindings support, when-clause context keys (editorTextFocus, sideBarVisible, panelVisible, etc.)
+- [ ] Keybinding hints in menus, palette, tooltips, welcome watermark
+- [ ] Accessibility: keybinding for every command, no mouse-only actions
+
+## 17. Themes & icons
+
+- [ ] Colour themes: Dark Modern (default), Dark+, Light Modern, Light+, Dark High Contrast, Light High Contrast, plus bundled others
+- [ ] Theme token colours: TextMate scopes + semantic tokens per theme, exact hex values
+- [ ] Workbench colour keys: full color registry (activityBar, sideBar, editor, tab, panel, statusBar, titleBar, list, tree, input, button, badge, scrollbar, minimap, terminal ANSI, diff, merge, debug, testing, charts, notebook, chat, etc.)
+- [ ] workbench.colorCustomizations overrides per theme, editor.tokenColorCustomizations
+- [ ] File icon themes: Seti (default), Minimal, None; folder/file/extension/language associations, light/high-contrast variants
+- [ ] Product icon themes: Default codicons, customisable via extensions
+- [ ] Theme picker with live preview (Ctrl+K Ctrl+T), icon theme picker, product icon picker
+- [ ] Auto-detect colour scheme from OS (window.autoDetectColorScheme, preferred dark/light themes)
+- [ ] Import VS Code theme JSON into Dockflow profile (existing) + export
+
+## 18. Command palette, quick open & navigation
+
+- [ ] Command palette Ctrl+Shift+P: all commands, fuzzy match, recently used first, keybinding hints, categories
+- [ ] Quick open Ctrl+P: files fuzzy, recent editors first, symbols @, line :, commands >, tasks task, help ?
+- [ ] Workspace symbol search Ctrl+T, editor symbol Ctrl+Shift+O with kind icons
+- [ ] Go back/forward navigation history (Alt+Left/Right), cursor undo/redo
+- [ ] Breadcrumbs navigation, outline navigation, call hierarchy, type hierarchy
+- [ ] Peek definition/references inline zone widget with list + preview
+
+## 19. Customisation options VS Code itself offers
+
+- [ ] Customize Layout menu: toggle/position activity bar (left/right/top/bottom/hidden), primary sidebar side, secondary sidebar, panel position/alignment, status bar, centred layout
+- [ ] View > Appearance: full screen, zen mode, centred layout, menu bar, activity bar, primary/secondary sidebar, panel, status bar, minimap, breadcrumbs, render whitespace, word wrap
+- [ ] Editor layout presets and custom group arrangements
+- [ ] Drag views between sidebar/panel/secondary sidebar/activity bar (view containers movable)
+- [ ] Move panel views to secondary sidebar and back, create new view containers by dragging
+- [ ] Profiles: create/switch/export/import profiles bundling settings, keybindings, snippets, tasks, extensions, UI state; profile templates (e.g. Python, Angular, Data Science)
+- [ ] Settings profiles per workspace association
+- [ ] Window zoom, font sizes (workbench + editor + terminal independently)
+- [ ] Custom title bar / native title bar option, traffic light position (macOS)
+- [ ] Compact mode options: activity bar compact, tab height compact, tree indent, list row height density
+- [ ] workbench.editor.labelFormat, tab close button placement, pinned tab sizing
+- [ ] Custom menu visibility: hide activity bar items, status bar items, panel tabs, view sections
+- [ ] Terminal tabs position, panel tab order drag
+- [ ] Notebook, chat, and secondary sidebar view placement options
+- [ ] All of the above reachable in Dockflow VS Code profile and persisted as profile settings, not hard-coded
+
+## 20. Terminal
+
+- [ ] Integrated terminal panel + editor-area terminals, tabs list, split terminals, terminal groups
+- [ ] Shell profiles per OS (PowerShell, cmd, Git Bash, bash, zsh, fish), default profile picker
+- [ ] Shell integration: command decorations, cwd detection, command navigation, sticky scroll commands
+- [ ] Terminal find, links (file:line, URLs), copy on selection, paste protection, bracketed paste
+- [ ] ANSI colours from theme (terminal.*), font, cursor styles, scrollback, ligatures
+- [ ] Tasks integration: run task in terminal, problem matchers
+- [ ] Kill/restart terminal, rename, icon/colour per terminal
+
+## 21. Languages, IntelliSense & tooling
+
+- [ ] Language detection by extension/filename/first line, language mode picker, files.associations
+- [ ] TextMate grammars + semantic tokens for bundled languages (TS/JS, JSON, HTML, CSS, Markdown, Python, Rust, Go, Java, C#, C++, YAML, TOML, shell, SQL, etc.)
+- [ ] Language server protocol client: completion, hover, definition, references, rename, diagnostics, formatting, code actions, inlay hints, call hierarchy, workspace symbols
+- [ ] Snippets: built-in per language, user snippets (global + per language + per project), snippet syntax (tabstops, placeholders, choices, variables, transforms)
+- [ ] Emmet, bracket matching per language configuration (comments, brackets, auto-closing, indentation rules)
+- [ ] Markdown preview (side-by-side, sync scroll, themes, extensions), JSON schema validation, HTML/CSS language features
+- [ ] Tasks: tasks.json, task types (shell/process/npm/typescript), problem matchers, background tasks, run build/test task keybindings
+
+## 22. Workspace, window & files
+
+- [ ] Open folder/file/workspace, multi-root .code-workspace files, recent workspaces, trust prompt (workspace trust / restricted mode)
+- [ ] Hot exit: unsaved buffers restored, backup of dirty files
+- [ ] Auto save modes, save all, revert file, save as, save with encoding/EOL
+- [ ] File operations: new, open, rename, move, delete, duplicate, reveal, copy path
+- [ ] Remote development framework: SSH/containers/WSL/tunnels concepts mapped to Dockflow host access
+- [ ] Window management: new window, duplicate workspace, move editor to new window (auxiliary windows)
+
+## 23. Accounts, sync & profiles
+
+- [ ] Accounts menu, sign-in providers (GitHub/Microsoft equivalents), avatar in activity bar
+- [ ] Settings Sync categories toggle, sync status, conflict resolution, sync activity log
+- [ ] Profiles editor: create from current/template, switch, rename, delete, export/import (file + gist), workspace profile association
+
+## 24. Chat / AI (Copilot surface)
+
+- [ ] Secondary sidebar chat view, inline chat in editor (Ctrl+I), quick chat, chat participants and slash commands framework
+- [ ] Edit mode / agent mode concepts mapped to Dockflow chat + MCP tools
+- [ ] Inline completions (ghost text) accept/dismiss/partial accept
+
+## 25. Accessibility & i18n
+
+- [ ] Screen reader support, accessible views, high contrast themes, focus indicators everywhere
+- [ ] Keyboard-only operation of all workbench parts, focus order, skip links equivalents
+- [ ] Display language packs framework, locale setting, RTL considerations
+- [ ] Reduced motion respect, zoom to 200%+ usable
+
+## 26. Exact-match visual test
+
+- [ ] Side-by-side screenshot diff vs reference VS Code at same window size, same workspace fixture, Dark Modern
+- [ ] Geometry assertions: activity bar 48px, sidebar 300px default, tab bar 35px, status bar 22px, title bar height, tree row 22px, panel header height
+- [ ] Colour sampling: activityBar/sideBar/editor/tab/panel/statusBar/titleBar backgrounds and borders equal theme hex within 0 delta
+- [ ] Typography: workbench 13px system font, editor 14px mono, sidebar title 11px uppercase letterspaced
+- [ ] Icon set: codicon glyphs/shapes for all chrome actions, Seti file icons in explorer/tabs
+- [ ] Activity bar variants screenshot-matched: left, right, top (horizontal), bottom, hidden
+- [ ] No Dockflow-only chrome visible in VS Code profile (no omnibar pill, no repo selector, no rounded card, no floating dock)
+- [ ] Interaction parity spot checks: Ctrl+P, Ctrl+Shift+P, Ctrl+B, Ctrl+J, Ctrl+`, drag sidebar resize, tab drag split, context menus
+- [ ] Profile switch away and back restores exact layout; user tweaks preserved on top of profile stack
+
+## 27. Hard rule — customisation only, no special cases
+
+- [ ] Zero profile-conditional rendering branches in shell/panel components (grep-verifiable)
+- [ ] Zero VS-Code-only components; activity bar, tabs, status bar, title bar are the shared components themed/placed by settings
+- [ ] Every VS Code dimension (48px activity bar, 35px tabs, 22px status bar, 22px tree rows) is a settings value, not a constant in a vscode branch
+- [ ] Every VS Code colour is a color.json layer value over the shared --shell-*/theme vars
+- [ ] Codicon/Seti icon sets are ui-icons/file-icons layer packs selectable by any profile
+- [ ] Activity bar top/bottom/left/right/hidden is a general pinned-placement setting, usable by any profile
+- [ ] Command centre title bar is a general shell-layout element arrangement, usable by any profile
+- [ ] Menu bar contents/order are context-menu/menubar layer data, not hard-coded per profile
+- [ ] Missing capability discovered by exact-match test lands as general customisation feature + setting, documented in AGENTS.md
+- [ ] Switching profile changes only resolved settings; component tree identical across profiles
+- [ ] User tweaks layer on top of VS Code profile and survive profile switches (stack resolution)
+- [ ] Exporting the VS Code profile folder and re-importing reproduces exact match on a fresh account
+
+## 28. Settings keys (each present, functional, in Settings UI + JSON)
+
+- [ ] Setting `workbench.colorTheme`
+- [ ] Setting `workbench.iconTheme`
+- [ ] Setting `workbench.productIconTheme`
+- [ ] Setting `workbench.activityBar.location`
+- [ ] Setting `workbench.activityBar.compact`
+- [ ] Setting `workbench.sideBar.location`
+- [ ] Setting `workbench.panel.defaultLocation`
+- [ ] Setting `workbench.panel.alignment`
+- [ ] Setting `workbench.statusBar.visible`
+- [ ] Setting `workbench.editor.showTabs`
+- [ ] Setting `workbench.editor.tabSizing`
+- [ ] Setting `workbench.editor.wrapTabs`
+- [ ] Setting `workbench.editor.labelFormat`
+- [ ] Setting `workbench.editor.enablePreview`
+- [ ] Setting `workbench.editor.pinnedTabSizing`
+- [ ] Setting `workbench.tree.indent`
+- [ ] Setting `workbench.tree.renderIndentGuides`
+- [ ] Setting `workbench.list.keyboardNavigation`
+- [ ] Setting `workbench.fontAliasing`
+- [ ] Setting `workbench.zoomLevel`
+- [ ] Setting `window.title`
+- [ ] Setting `window.titleBarStyle`
+- [ ] Setting `window.menuBarVisibility`
+- [ ] Setting `window.commandCenter`
+- [ ] Setting `window.customTitleBarVisibility`
+- [ ] Setting `window.autoDetectColorScheme`
+- [ ] Setting `workbench.preferredDarkColorTheme`
+- [ ] Setting `workbench.preferredLightColorTheme`
+- [ ] Setting `editor.fontFamily`
+- [ ] Setting `editor.fontSize`
+- [ ] Setting `editor.fontLigatures`
+- [ ] Setting `editor.lineHeight`
+- [ ] Setting `editor.tabSize`
+- [ ] Setting `editor.insertSpaces`
+- [ ] Setting `editor.detectIndentation`
+- [ ] Setting `editor.wordWrap`
+- [ ] Setting `editor.minimap.enabled`
+- [ ] Setting `editor.minimap.renderCharacters`
+- [ ] Setting `editor.minimap.maxColumn`
+- [ ] Setting `editor.minimap.autohide`
+- [ ] Setting `editor.cursorStyle`
+- [ ] Setting `editor.cursorBlinking`
+- [ ] Setting `editor.cursorSmoothCaretAnimation`
+- [ ] Setting `editor.smoothScrolling`
+- [ ] Setting `editor.scrollBeyondLastLine`
+- [ ] Setting `editor.renderWhitespace`
+- [ ] Setting `editor.renderControlCharacters`
+- [ ] Setting `editor.unicodeHighlight.ambiguousCharacters`
+- [ ] Setting `editor.bracketPairColorization.enabled`
+- [ ] Setting `editor.guides.bracketPairs`
+- [ ] Setting `editor.guides.indentation`
+- [ ] Setting `editor.stickyScroll.enabled`
+- [ ] Setting `editor.inlayHints.enabled`
+- [ ] Setting `editor.codeLens`
+- [ ] Setting `editor.hover.delay`
+- [ ] Setting `editor.suggest.showSnippets`
+- [ ] Setting `editor.quickSuggestions`
+- [ ] Setting `editor.parameterHints.enabled`
+- [ ] Setting `editor.formatOnSave`
+- [ ] Setting `editor.formatOnType`
+- [ ] Setting `editor.formatOnPaste`
+- [ ] Setting `editor.folding`
+- [ ] Setting `editor.showFoldingControls`
+- [ ] Setting `editor.links`
+- [ ] Setting `editor.colorDecorators`
+- [ ] Setting `editor.occurrencesHighlight`
+- [ ] Setting `editor.selectionHighlight`
+- [ ] Setting `editor.matchBrackets`
+- [ ] Setting `editor.rulers`
+- [ ] Setting `editor.guides.highlightActiveIndentation`
+- [ ] Setting `editor.accessibilitySupport`
+- [ ] Setting `editor.screenReaderAnnounceInlineSuggestion`
+- [ ] Setting `breadcrumbs.enabled`
+- [ ] Setting `files.autoSave`
+- [ ] Setting `files.autoSaveDelay`
+- [ ] Setting `files.exclude`
+- [ ] Setting `files.associations`
+- [ ] Setting `files.encoding`
+- [ ] Setting `files.eol`
+- [ ] Setting `files.trimTrailingWhitespace`
+- [ ] Setting `files.insertFinalNewline`
+- [ ] Setting `files.hotExit`
+- [ ] Setting `files.watcherExclude`
+- [ ] Setting `explorer.compactFolders`
+- [ ] Setting `explorer.fileNesting.enabled`
+- [ ] Setting `explorer.fileNesting.patterns`
+- [ ] Setting `explorer.sortOrder`
+- [ ] Setting `explorer.autoReveal`
+- [ ] Setting `explorer.decorations.colors`
+- [ ] Setting `explorer.decorations.badges`
+- [ ] Setting `explorer.confirmDelete`
+- [ ] Setting `explorer.confirmDragAndDrop`
+- [ ] Setting `explorer.openEditors.visible`
+- [ ] Setting `search.exclude`
+- [ ] Setting `search.useIgnoreFiles`
+- [ ] Setting `search.followSymlinks`
+- [ ] Setting `search.maxResults`
+- [ ] Setting `search.smartCase`
+- [ ] Setting `search.seedOnFocus`
+- [ ] Setting `terminal.integrated.defaultProfile.linux`
+- [ ] Setting `terminal.integrated.profiles.linux`
+- [ ] Setting `terminal.integrated.fontFamily`
+- [ ] Setting `terminal.integrated.fontSize`
+- [ ] Setting `terminal.integrated.cursorStyle`
+- [ ] Setting `terminal.integrated.scrollback`
+- [ ] Setting `terminal.integrated.copyOnSelection`
+- [ ] Setting `terminal.integrated.shellIntegration.enabled`
+- [ ] Setting `terminal.integrated.tabs.enabled`
+- [ ] Setting `git.autofetch`
+- [ ] Setting `git.confirmSync`
+- [ ] Setting `git.enableSmartCommit`
+- [ ] Setting `git.decorations.enabled`
+- [ ] Setting `git.blame.editorDecoration.enabled`
+- [ ] Setting `git.openRepositoryInParentFolders`
+- [ ] Setting `debug.toolBarLocation`
+- [ ] Setting `debug.openDebug`
+- [ ] Setting `extensions.autoUpdate`
+- [ ] Setting `extensions.ignoreRecommendations`
+- [ ] Setting `telemetry.telemetryLevel`
+- [ ] Setting `update.channel`
+- [ ] Setting `workbench.startupEditor`
+- [ ] Setting `workbench.welcomePage.walkthroughs.openOnInstall`
+- [ ] Setting `security.workspace.trust.enabled`
+- [ ] Setting `remote.autoForwardPorts`
+- [ ] Setting `chat.commandCenter.enabled`
+- [ ] Setting `inlineChat.enabled`
+- [ ] Setting `editor.inlineSuggest.enabled`
+- [ ] Setting `workbench.secondarySideBar.defaultVisibility`
+- [ ] Setting `workbench.editor.editorActionsLocation`
+- [ ] Setting `workbench.view.alwaysShowHeaderActions`
+- [ ] Setting `explorer.fileNesting.expand`
+- [ ] Setting `explorer.incrementalNaming`
+- [ ] Setting `files.simpleDialog.enable`
+- [ ] Setting `workbench.tree.expandMode`
+- [ ] Setting `workbench.list.horizontalScrolling`
+- [ ] Setting `editor.mouseWheelZoom`
+- [ ] Setting `editor.fastScrollSensitivity`
+- [ ] Setting `editor.multiCursorModifier`
+- [ ] Setting `editor.find.seedSearchStringFromSelection`
+- [ ] Setting `editor.find.autoFindInSelection`
+
+## 29. Theme colour keys (each resolved from color layer, exact Dark Modern hex)
+
+- [ ] Colour key `activityBar.background`
+- [ ] Colour key `activityBar.foreground`
+- [ ] Colour key `activityBar.inactiveForeground`
+- [ ] Colour key `activityBar.border`
+- [ ] Colour key `activityBar.activeBorder`
+- [ ] Colour key `activityBar.activeBackground`
+- [ ] Colour key `activityBarBadge.background`
+- [ ] Colour key `activityBarBadge.foreground`
+- [ ] Colour key `sideBar.background`
+- [ ] Colour key `sideBar.foreground`
+- [ ] Colour key `sideBar.border`
+- [ ] Colour key `sideBarTitle.foreground`
+- [ ] Colour key `sideBarSectionHeader.background`
+- [ ] Colour key `sideBarSectionHeader.foreground`
+- [ ] Colour key `sideBarSectionHeader.border`
+- [ ] Colour key `editor.background`
+- [ ] Colour key `editor.foreground`
+- [ ] Colour key `editorLineNumber.foreground`
+- [ ] Colour key `editorLineNumber.activeForeground`
+- [ ] Colour key `editorCursor.foreground`
+- [ ] Colour key `editor.selectionBackground`
+- [ ] Colour key `editor.inactiveSelectionBackground`
+- [ ] Colour key `editor.wordHighlightBackground`
+- [ ] Colour key `editor.findMatchBackground`
+- [ ] Colour key `editor.findMatchHighlightBackground`
+- [ ] Colour key `editor.lineHighlightBackground`
+- [ ] Colour key `editorWhitespace.foreground`
+- [ ] Colour key `editorIndentGuide.background1`
+- [ ] Colour key `editorIndentGuide.activeBackground1`
+- [ ] Colour key `editorBracketMatch.background`
+- [ ] Colour key `editorBracketMatch.border`
+- [ ] Colour key `editorError.foreground`
+- [ ] Colour key `editorWarning.foreground`
+- [ ] Colour key `editorInfo.foreground`
+- [ ] Colour key `editorGutter.background`
+- [ ] Colour key `editorGutter.modifiedBackground`
+- [ ] Colour key `editorGutter.addedBackground`
+- [ ] Colour key `editorGutter.deletedBackground`
+- [ ] Colour key `tab.activeBackground`
+- [ ] Colour key `tab.inactiveBackground`
+- [ ] Colour key `tab.activeForeground`
+- [ ] Colour key `tab.inactiveForeground`
+- [ ] Colour key `tab.border`
+- [ ] Colour key `tab.hoverBackground`
+- [ ] Colour key `tab.activeBorderTop`
+- [ ] Colour key `editorGroupHeader.tabsBackground`
+- [ ] Colour key `editorGroupHeader.tabsBorder`
+- [ ] Colour key `editorGroup.border`
+- [ ] Colour key `panel.background`
+- [ ] Colour key `panel.border`
+- [ ] Colour key `panelTitle.activeForeground`
+- [ ] Colour key `panelTitle.inactiveForeground`
+- [ ] Colour key `panelTitle.activeBorder`
+- [ ] Colour key `statusBar.background`
+- [ ] Colour key `statusBar.foreground`
+- [ ] Colour key `statusBar.border`
+- [ ] Colour key `statusBar.debuggingBackground`
+- [ ] Colour key `statusBar.noFolderBackground`
+- [ ] Colour key `statusBarItem.hoverBackground`
+- [ ] Colour key `titleBar.activeBackground`
+- [ ] Colour key `titleBar.activeForeground`
+- [ ] Colour key `titleBar.inactiveBackground`
+- [ ] Colour key `titleBar.border`
+- [ ] Colour key `list.activeSelectionBackground`
+- [ ] Colour key `list.activeSelectionForeground`
+- [ ] Colour key `list.inactiveSelectionBackground`
+- [ ] Colour key `list.hoverBackground`
+- [ ] Colour key `list.focusBackground`
+- [ ] Colour key `list.highlightForeground`
+- [ ] Colour key `tree.indentGuidesStroke`
+- [ ] Colour key `input.background`
+- [ ] Colour key `input.foreground`
+- [ ] Colour key `input.border`
+- [ ] Colour key `input.placeholderForeground`
+- [ ] Colour key `inputOption.activeBackground`
+- [ ] Colour key `button.background`
+- [ ] Colour key `button.foreground`
+- [ ] Colour key `button.hoverBackground`
+- [ ] Colour key `badge.background`
+- [ ] Colour key `badge.foreground`
+- [ ] Colour key `scrollbarSlider.background`
+- [ ] Colour key `scrollbarSlider.hoverBackground`
+- [ ] Colour key `scrollbarSlider.activeBackground`
+- [ ] Colour key `minimap.background`
+- [ ] Colour key `minimapSlider.background`
+- [ ] Colour key `terminal.background`
+- [ ] Colour key `terminal.foreground`
+- [ ] Colour key `terminalCursor.foreground`
+- [ ] Colour key `terminal.ansiBlack`
+- [ ] Colour key `terminal.ansiRed`
+- [ ] Colour key `terminal.ansiGreen`
+- [ ] Colour key `terminal.ansiYellow`
+- [ ] Colour key `terminal.ansiBlue`
+- [ ] Colour key `terminal.ansiMagenta`
+- [ ] Colour key `terminal.ansiCyan`
+- [ ] Colour key `terminal.ansiWhite`
+- [ ] Colour key `diffEditor.insertedTextBackground`
+- [ ] Colour key `diffEditor.removedTextBackground`
+- [ ] Colour key `merge.currentHeaderBackground`
+- [ ] Colour key `merge.incomingHeaderBackground`
+- [ ] Colour key `notifications.background`
+- [ ] Colour key `notifications.foreground`
+- [ ] Colour key `notificationCenterHeader.background`
+- [ ] Colour key `quickInput.background`
+- [ ] Colour key `quickInput.foreground`
+- [ ] Colour key `quickInputList.focusBackground`
+- [ ] Colour key `menu.background`
+- [ ] Colour key `menu.foreground`
+- [ ] Colour key `menu.selectionBackground`
+- [ ] Colour key `menu.separatorBackground`
+- [ ] Colour key `gitDecoration.modifiedResourceForeground`
+- [ ] Colour key `gitDecoration.deletedResourceForeground`
+- [ ] Colour key `gitDecoration.untrackedResourceForeground`
+- [ ] Colour key `gitDecoration.ignoredResourceForeground`
+- [ ] Colour key `gitDecoration.conflictingResourceForeground`
+- [ ] Colour key `gitDecoration.addedResourceForeground`
+- [ ] Colour key `breadcrumb.background`
+- [ ] Colour key `breadcrumb.foreground`
+- [ ] Colour key `breadcrumb.focusForeground`
+- [ ] Colour key `editorWidget.background`
+- [ ] Colour key `editorWidget.border`
+- [ ] Colour key `editorHoverWidget.background`
+- [ ] Colour key `editorSuggestWidget.background`
+- [ ] Colour key `editorSuggestWidget.selectedBackground`
+- [ ] Colour key `peekView.border`
+- [ ] Colour key `peekViewEditor.background`
+- [ ] Colour key `peekViewResult.background`
+- [ ] Colour key `debugToolBar.background`
+- [ ] Colour key `testing.iconPassed`
+- [ ] Colour key `testing.iconFailed`
+- [ ] Colour key `chart.line`
+- [ ] Colour key `focusBorder`
+- [ ] Colour key `contrastBorder`
+- [ ] Colour key `selection.background`
+- [ ] Colour key `textLink.foreground`
+- [ ] Colour key `errorForeground`
+- [ ] Colour key `descriptionForeground`
+
+## 30. Commands (each in palette with VS Code id, title, category, keybinding)
+
+- [ ] Command `workbench.action.showCommands`
+- [ ] Command `workbench.action.quickOpen`
+- [ ] Command `workbench.action.toggleSidebarVisibility`
+- [ ] Command `workbench.action.togglePanel`
+- [ ] Command `workbench.action.toggleAuxiliaryBar`
+- [ ] Command `workbench.action.toggleZenMode`
+- [ ] Command `workbench.action.toggleFullScreen`
+- [ ] Command `workbench.action.zoomIn`
+- [ ] Command `workbench.action.zoomOut`
+- [ ] Command `workbench.action.zoomReset`
+- [ ] Command `workbench.view.explorer`
+- [ ] Command `workbench.view.search`
+- [ ] Command `workbench.view.scm`
+- [ ] Command `workbench.view.debug`
+- [ ] Command `workbench.view.extensions`
+- [ ] Command `workbench.action.files.newUntitledFile`
+- [ ] Command `workbench.action.files.openFile`
+- [ ] Command `workbench.action.files.openFolder`
+- [ ] Command `workbench.action.files.save`
+- [ ] Command `workbench.action.files.saveAs`
+- [ ] Command `workbench.action.files.saveAll`
+- [ ] Command `workbench.action.closeActiveEditor`
+- [ ] Command `workbench.action.reopenClosedEditor`
+- [ ] Command `workbench.action.splitEditor`
+- [ ] Command `workbench.action.focusFirstEditorGroup`
+- [ ] Command `workbench.action.navigateBack`
+- [ ] Command `workbench.action.navigateForward`
+- [ ] Command `editor.action.formatDocument`
+- [ ] Command `editor.action.rename`
+- [ ] Command `editor.action.revealDefinition`
+- [ ] Command `editor.action.peekDefinition`
+- [ ] Command `editor.action.goToReferences`
+- [ ] Command `editor.action.quickFix`
+- [ ] Command `editor.action.commentLine`
+- [ ] Command `editor.action.addSelectionToNextFindMatch`
+- [ ] Command `editor.action.selectHighlights`
+- [ ] Command `editor.action.insertCursorAbove`
+- [ ] Command `editor.action.insertCursorBelow`
+- [ ] Command `editor.action.copyLinesDownAction`
+- [ ] Command `editor.action.moveLinesDownAction`
+- [ ] Command `editor.action.deleteLines`
+- [ ] Command `workbench.action.terminal.toggleTerminal`
+- [ ] Command `workbench.action.terminal.new`
+- [ ] Command `workbench.action.tasks.runTask`
+- [ ] Command `workbench.action.debug.start`
+- [ ] Command `workbench.action.debug.stop`
+- [ ] Command `workbench.action.debug.continue`
+- [ ] Command `workbench.action.debug.stepOver`
+- [ ] Command `workbench.action.debug.stepInto`
+- [ ] Command `workbench.action.debug.stepOut`
+- [ ] Command `workbench.action.openSettings`
+- [ ] Command `workbench.action.openSettingsJson`
+- [ ] Command `workbench.action.openKeybindings`
+- [ ] Command `workbench.action.openKeybindingsJson`
+- [ ] Command `workbench.action.selectTheme`
+- [ ] Command `workbench.action.selectIconTheme`
+- [ ] Command `workbench.action.configureSnippets`
+- [ ] Command `workbench.action.openWalkthrough`
+- [ ] Command `workbench.action.manageProfiles`
+- [ ] Command `workbench.profiles.switchProfile`
+- [ ] Command `workbench.action.sync.configure`
+- [ ] Command `workbench.action.checkForUpdates`
+- [ ] Command `workbench.action.about`
+- [ ] Command `workbench.action.customizeLayout`
+- [ ] Command `workbench.action.toggleActivityBarVisibility`
+- [ ] Command `workbench.action.movePanelToSecondarySideBar`
+- [ ] Command `workbench.action.createTerminalEditor`
+- [ ] Command `git.stage`
+- [ ] Command `git.unstage`
+- [ ] Command `git.commit`
+- [ ] Command `git.checkout`
+- [ ] Command `git.branch`
+- [ ] Command `git.pull`
+- [ ] Command `git.push`
+- [ ] Command `git.sync`
+- [ ] Command `git.stash`
+- [ ] Command `git.merge`
+- [ ] Command `editor.action.triggerSuggest`
+- [ ] Command `editor.action.triggerParameterHints`
+- [ ] Command `editor.action.showHover`
+- [ ] Command `editor.action.marker.next`
+- [ ] Command `editor.action.marker.prev`
+- [ ] Command `workbench.action.gotoLine`
+- [ ] Command `workbench.action.gotoSymbol`
+- [ ] Command `workbench.action.showAllSymbols`
+- [ ] Command `workbench.action.findInFiles`
+- [ ] Command `workbench.action.replaceInFiles`
+- [ ] Command `workbench.action.openRecent`
+- [ ] Command `workbench.action.newWindow`
+- [ ] Command `workbench.action.closeWindow`

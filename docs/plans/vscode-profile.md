@@ -1,0 +1,178 @@
+# VS Code profile — exact-match plan + contract
+
+> Parity checklist: `docs/parity/vscode.md` (652 boxes at creation,
+> 2026-12-27). This plan is the contract for making the VS Code profile
+> look and behave **exactly** like VS Code. Patrik, 2026-12-27: "vs code
+> mode should look exactly like vscode thats the test case for the
+> customization system being good enough — this is not it", with reference
+> screenshots of VS Code itself (activity bar left / top-horizontal /
+> hidden, command-centre title bar, Explorer + Browser tab) and the note
+> that VS Code itself has many customisation options.
+
+## Hard rule: all through customisation, no special cases
+
+**No profile special-case components. No `if (profile === 'vscode')`
+branches. No VS-Code-only chrome code.** Every difference between the
+VS Code profile and the Dockflow profile is expressed as data in the
+profile layer stack (`profiles/vscode/{layout,color,ui-icons,file-icons,
+context-menu}.json`) resolved over the same components every profile
+uses (ADR-0024 stacking themes/profiles, ADR-0025 pinned placement).
+
+Consequences:
+
+- Dimensions (48px activity bar, 35px tab bar, 22px status bar, 22px
+  tree rows, 13px workbench font) are settings values, never constants
+  gated on a profile id.
+- Colours are `color.json` values over the shared theme variables;
+  the full VS Code colour-key registry (parity §29) maps onto Dockflow
+  variables, adding general variables where one is missing.
+- Codicon-style chrome icons and Seti file icons are icon packs in the
+  `ui-icons` / `file-icons` layers, selectable by any profile.
+- Activity bar position (left / right / top-horizontal / bottom /
+  hidden), command-centre title bar, menu bar contents, status bar item
+  set and order, panel position/alignment: all general shell settings /
+  shell-layout element arrangements, usable by any profile.
+- When exact match needs something the customisation system cannot
+  express, the deliverable is a **new general customisation capability**
+  (setting + renderer support for all profiles), documented same-change
+  in `.agents/AGENTS.md`. That is the point of the test case: the
+  profile proves the system, it does not bypass it.
+- Verification includes a grep gate: no profile-id conditionals in
+  `src/components` / `src/panels` shell code.
+
+## Contract
+
+### Profile layer contents (target state)
+
+- `layout.json`: sidebar left 300px, activity-bar pinned placement left
+  (variants as settings), flat square tabs, straight corners, no main
+  inset/gap, compact density equivalent to VS Code metrics, menubar +
+  command centre in title bar, VS Code status bar element set/order,
+  secondary panel bottom, secondary sidebar right, editor defaults
+  (14px, minimap on, breadcrumbs on, sticky scroll on).
+- `color.json`: Dark Modern exact hex values for every colour key in
+  parity §29, mapped to Dockflow variables; token colours for Monaco
+  matching Dark Modern TextMate/semantic colours.
+- `ui-icons.json`: Codicon pack mapping for every chrome icon slot
+  (activity bar views, toolbar actions, tree twisties, status bar,
+  panel tabs, menus).
+- `file-icons.json`: Seti pack mapping (file/folder/extension/language),
+  folder expanded/collapsed, root folder variants.
+- `context-menu.json`: VS Code menu contents/order for explorer, tabs,
+  editor, SCM, activity bar, status bar, panel tabs, title bar.
+
+### Customisation capabilities this profile may require (general)
+
+Each lands as a setting available to all profiles, with Settings UI:
+
+1. Pinned placement: activity bar top/bottom horizontal + hidden
+   (left/right exist, ADR-0025).
+2. Shell metrics settings: activity bar width, tab bar height, status
+   bar height, tree row height, workbench font size/family — or a
+   density preset that resolves to exactly these.
+3. Main inset/gap = 0 with flush region borders (straight corners
+   exist; zero-gap junction must not double-space — margin XOR padding
+   rule, 2026-12-27).
+4. Command centre shell element (centred search box in title bar
+   showing workspace name) — general element, any region.
+5. Menu bar contents as data (menubar layer), incl. compact/hidden/
+   toggle visibility modes.
+6. Status bar item set/order/visibility per profile (shell-layout
+   regions already data-driven; item visibility toggles general).
+7. View container drag between sidebar/panel/secondary sidebar and
+   section reorder — general shell behaviour.
+8. Colour-key registry coverage: any parity §29 key without a Dockflow
+   variable gets a general variable.
+9. Icon pack format sufficient for Codicon/Seti glyphs (font or SVG
+   sprite) with per-slot mapping, size, colour inheritance.
+10. Customize Layout menu: general shell menu toggling/positioning
+    regions, writing the same settings the profile sets.
+
+### Behaviour parity
+
+Commands keep VS Code ids/titles/categories/keybindings (parity §30,
+§16) through the existing command/keybinding registries — data, not
+profile branches. Editor behaviour is Monaco configured by settings
+(parity §5). Explorer/search/SCM/debug/extensions/settings surfaces
+(parity §4, §10–§15) are Dockflow panels themed and placed by the
+profile; where a surface does not exist yet (debug, testing, extensions
+marketplace), it is built as a general Dockflow panel first, then
+themed — never as a VS-Code-profile-only panel.
+
+## Exact-match test
+
+The acceptance test is comparative, not impressionistic:
+
+1. **Fixture**: fixed workspace (small TS repo with folders, dirty file,
+   git changes, problems), fixed window size (1600×1000), Dark Modern,
+   default VS Code layout. Reference screenshots from real VS Code
+   (Patrik's 2026-12-27 set covers activity-bar variants; capture the
+   fixture set once, store under `docs/parity/vscode-reference/`).
+2. **Geometry assertions** (headless, measured DOM): activity bar 48px,
+   sidebar 300px, tab bar 35px, status bar 22px, tree rows 22px,
+   title bar height, panel header height, icon sizes 24px activity /
+   16px chrome, zero gap at every region junction.
+3. **Colour sampling**: computed background/border/foreground of
+   activity bar, sidebar, editor, active/inactive tab, panel, status
+   bar, title bar equals Dark Modern hex exactly (0 delta).
+4. **Typography**: workbench 13px system stack, sidebar title 11px
+   uppercase, editor 14px mono, status bar 12px.
+5. **Screenshot diff**: headless capture vs reference, perceptual diff
+   budget per region; differences triaged into (a) profile data fix,
+   (b) missing general customisation capability, (c) missing panel
+   feature — never (d) profile special case.
+6. **Variants**: repeat geometry/colour/screenshot checks for activity
+   bar left / right / top / bottom / hidden, panel bottom/right,
+   sidebar right, zen mode, light theme (Light Modern).
+7. **Interaction spot checks**: Ctrl+P, Ctrl+Shift+P, Ctrl+B, Ctrl+J,
+   Ctrl+`, tab drag split, sidebar resize, activity icon toggle,
+   context menus, Customize Layout toggles.
+8. **No-special-case gate**: grep for profile-id conditionals in shell
+   components returns nothing; profile export → fresh account import
+   reproduces exact match; switching away/back restores layout; user
+   tweaks on top survive.
+
+Boxes in `docs/parity/vscode.md` flip only when their item passes the
+relevant part of this test in the live client, with method/date noted.
+
+## Slices
+
+0. Verify parity counter includes `vscode` (scripts/verify.ts list).
+1. Metrics + zero-gap flush shell via settings; geometry assertions.
+2. Dark Modern colour layer complete (§29 keys); colour sampling.
+3. Codicon + Seti icon packs as layers; icon slot audit.
+4. Activity bar variants (top/bottom/hidden) as general placement.
+5. Command centre element + menubar-as-data + Customize Layout menu.
+6. Status bar item set/order/visibility; panel tabs exact styling.
+7. Explorer/tree exact styling + sections (Open Editors/Outline/Timeline).
+8. Tabs/groups exact styling + preview/pinned behaviour.
+9. Settings/keybindings/commands data completeness (§16, §28, §30).
+10. Remaining surfaces: debug, testing, extensions, profiles/sync,
+    chat — general panels, themed.
+11. Light Modern + high contrast themes; variant screenshot suite in
+    verify (visual regression budget).
+
+## Dependency options (for Patrik, per dependency rule)
+
+- **Codicons**: `@vscode/codicons` font (MIT) vs hand-drawn SVG subset
+  in-repo. Recommendation: official font package — exact glyphs, tiny,
+  licence-clean; loaded only when the pack is selected.
+- **Seti icons**: `seti-ui` icon font/theme data (MIT) vs extracting
+  mappings into our file-icons layer format with our own glyphs.
+  Recommendation: import mapping data + font, convert to layer format
+  at build time so the layer stays data-only.
+- **Theme data**: Dark Modern/Light Modern colour + token values are
+  data files in the VS Code repo (MIT); transcribe values into
+  `color.json`, do not ship VS Code code or branding assets. Profile
+  name "VS Code" is descriptive of the layout it reproduces; no
+  Microsoft logos/trade dress beyond functional layout/colours.
+
+Nothing installed by this plan; picks needed before slices 3/11.
+
+## Status
+
+- 2026-12-27: plan + checklist created (652 boxes, all unchecked).
+  Profile rebuild to exact match running in parallel (separate agent);
+  this document is the contract it builds against. Existing
+  `profiles/vscode/` layers predate the exact-match test and are
+  expected to change substantially.
