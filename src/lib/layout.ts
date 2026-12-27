@@ -7,12 +7,10 @@ import {
   documentPathFromPanelId,
   LEGACY_PDF_FILE_COMPONENT,
 } from '@/lib/document';
-import {
   distributePanels,
   type EditorGroupLayoutId,
   editorGroupLayoutPreset,
 } from '@/lib/editor-group-layout';
-import {
   BROWSER_PAGE_COMPONENT,
   BROWSER_PAGE_PREFIX,
   EDITOR_FILE_COMPONENT,
@@ -33,7 +31,6 @@ import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
-import {
   duplicateWorkspaceSlot,
   floatingGridRects,
   showDesktopPlan,
@@ -42,12 +39,10 @@ import {
 } from '@/lib/window-manager/desktop-ops';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
 import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
-import {
   moveWindowRect,
   resizeWindowRect,
   windowIndexAtPoint,
 } from '@/lib/window-manager/resize-window-rect';
-import {
   removeFromScratchpad,
   scratchpadRect,
   scratchpadTogglePlan,
@@ -55,14 +50,12 @@ import {
   setScratchpadShown,
 } from '@/lib/window-manager/scratchpad';
 import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
-import {
   matchWindowRule,
   moveWindowRule,
   replaceWindowRule,
   upsertWindowRule,
   type WindowRule,
 } from '@/lib/window-manager/window-rules';
-import {
   type Direction,
   type SnapZone,
   TILING_LAYOUTS,
@@ -70,13 +63,11 @@ import {
   type WindowMode,
   type WindowRect,
 } from '@/lib/window-manager/window-types';
-import {
   defaultWindowsMeta,
   nextWorkspace,
   parseWindowsMeta,
   type WindowsMeta,
 } from '@/lib/window-manager/workspace-model';
-import {
   adjacentWorkspaceId,
   canDeleteWorkspace,
   moveWorkspaceSlot,
@@ -87,7 +78,6 @@ import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-windo
 import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
 import type { SearchEditorSpec } from '@/lib/workspace-search/search-editor-spec';
 import { searchEditorTitle } from '@/lib/workspace-search/search-editor-title';
-import {
   type LayoutBlob,
   registerEditorOpener,
   type SecondaryPanelLocation,
