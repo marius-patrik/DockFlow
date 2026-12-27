@@ -200,7 +200,14 @@ higher-priority/keepout subtraction, min-thickness opening and
 connected-component island removal, hatched fill lines, keepout
 violations, zone DRC, copper polygon shapes + net ties;
 `kicad.zones.*` MCP tools (302 kicad tools), Zones sidebar section,
-filled rendering + Gerber/plots from filled polygons)
+filled rendering + Gerber/plots from filled polygons) + slice 25
+(board graphics and outline §5: arc/textbox/dimension/barcode/image/
+table graphic kinds with file round-trip, outline analysis and
+DXF/footprint/graphic sources, dimension value/geometry for aligned/
+orthogonal/leader/radial/angular, QR/Code 39/EAN-13 barcodes,
+stackup/drill tables, board/drill origins; `src/lib/kicad/board-graphics.ts`,
+`kicad.graphics.*` MCP tools (313 kicad tools), Graphics sidebar
+section; contract `docs/plans/kicad-board-graphics.md`)
 implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;

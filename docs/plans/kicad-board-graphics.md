@@ -31,7 +31,7 @@ Status: slice 25, §5 "Board graphics and outline" (10 boxes).
   dependency, already in the stack); stackup + drill table builders from
   board/setup; origin marker geometry.
 - Server `kicad.graphics.*` (auto-MCP): catalogue, create, outline
-  analyse/fromDxf/fromFootprint/fromGraphic, dimension, barcode (QR matrix
+  analysis, outlineFromDxf/outlineFromFootprint/convertToOutline, dimension, barcode (QR matrix
   generated server-side), table, origins. Inputs zod-bounded; board input
   schema extended for the new graphic kinds/payloads.
 - Panel: Graphics sidebar section in the PCB editor (add shape/text/

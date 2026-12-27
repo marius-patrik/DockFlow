@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'PCB graphics: board outline from DXF/footprint/graphic with area readout, dimensions, QR/Code 39/EAN-13 barcodes, stackup and drill tables, reference images and origin markers',
+    surface: 'PCB → Graphics & outline',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB zones: solid or hatched pours with thermal relief, island removal, keepout rule areas and a zone manager — refill computes real copper fill',
     surface: 'PCB → Zones & keepouts',
   },

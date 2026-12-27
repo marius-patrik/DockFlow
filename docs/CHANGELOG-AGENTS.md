@@ -2932,3 +2932,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   section with zone manager, filled rendering and Gerber/plots from
   filled polygons; unit tests 13/13, `scripts/kicad-smoke.ts` slice-24
   checks. Parity 273 checked / 258 open.
+- 2026-12-27: PCB slice 25 — board graphics and outline (§5):
+  arc/textbox/dimension/barcode/image/table graphic kinds + board/drill
+  origins with `.kicad_pcb` round-trip (`gr_arc`, `gr_text_box`,
+  `dimension`, `image`, `table`, aux/grid origins; barcodes manufacture
+  as filled module polygons + caption), `src/lib/kicad/board-graphics.ts`
+  engine (outline closed-loop/area/perimeter analysis, DXF/footprint/
+  graphic outline sources, dimension value/geometry for aligned/
+  orthogonal/leader/radial/angular with units/precision/text position,
+  Code 39 + EAN-13 encoding, stackup/drill tables, origin markers,
+  plot expansion wired into Gerber + layer plots), `kicad.graphics.*`
+  auto-MCP with server QR generation (313 kicad tools), Graphics
+  sidebar section + canvas rendering; unit tests 8/8,
+  `scripts/kicad-smoke.ts` slice-25 checks. Parity 283 checked /
+  248 open.

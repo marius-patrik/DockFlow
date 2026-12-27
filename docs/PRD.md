@@ -386,9 +386,13 @@ teardrops, via stitching/shielding; Routing sidebar section,
 settings + filled-polygon round-trip, Clipper2 server fill with
 thermal spokes/clearance cutouts/island removal, hatched fill,
 keepout violations, zone manager, copper shapes/net ties; Zones
-sidebar, 302 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (273 checked /
-258 open).
+sidebar, 302 kicad MCP tools). Slice 25: board graphics/outline §5
+(arc/textbox/dimension/barcode/image/table model + round-trip, outline
+analysis + DXF/footprint/graphic sources, dimension engine, QR/Code39/
+EAN-13 barcodes, stackup/drill tables, origins; Graphics sidebar,
+313 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (283 checked /
+248 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

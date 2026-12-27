@@ -424,16 +424,16 @@
 
 ### Board graphics and outline
 
-- [ ] Board outline on Edge.Cuts: lines, arcs, circles, polygons — partial slice 2: rect outline done; arcs/circles/polygons pending
-- [ ] Outline from DXF import, from footprint, from graphic conversion
-- [ ] Graphic shapes on silk/fab/courtyard/user layers
-- [ ] Text items and text boxes with font, size, justify, mirroring
-- [ ] Barcodes / QR codes as board graphics (generated server-side)
-- [ ] Dimension items: aligned, orthogonal, leader, radial, angular
-- [ ] Dimension properties: units, precision, text position, layer
-- [ ] Reference images on board (placement guides)
-- [ ] Tables on board layers (stackup table, drill table)
-- [ ] Drill/place origin marker, board origin marker
+- [x] Board outline on Edge.Cuts: lines, arcs, circles, polygons — slice 25 outline analysis (closed loops/area/perimeter/open ends), `gr_arc` round-trip, canvas + Gerber/plot expansion
+- [x] Outline from DXF import, from footprint, from graphic conversion — slice 25 `kicad.graphics.outlineFromDxf/outlineFromFootprint/convertToOutline` + Graphics sidebar
+- [x] Graphic shapes on silk/fab/courtyard/user layers — slice 25 line/rect/circle/arc/polygon on any layer, stroke types, filled shapes, plot expansion
+- [x] Text items and text boxes with font, size, justify, mirroring — slice 25 `gr_text`/`gr_text_box` effects round-trip (size/thickness/bold/italic/justify/mirror/angle), canvas rendering
+- [x] Barcodes / QR codes as board graphics (generated server-side) — slice 25 QR (server `qrcode` matrix) + Code 39 + EAN-13, manufactured as filled module polygons + caption; Code 128/DataMatrix remain
+- [x] Dimension items: aligned, orthogonal, leader, radial, angular — slice 25 dimension engine (value/geometry/arrows) + `dimension` node round-trip + canvas/plot rendering
+- [x] Dimension properties: units, precision, text position, layer — slice 25 mm/mil/inch, precision, prefix/suffix, text position, arrow length, layer
+- [x] Reference images on board (placement guides) — slice 25 image graphic with opacity, canvas guide rendering, excluded from manufacturing plots
+- [x] Tables on board layers (stackup table, drill table) — slice 25 table graphic round-trip, stackup + drill table builders, plot expansion
+- [x] Drill/place origin marker, board origin marker — slice 25 `board.origins` via `(setup (aux_axis_origin …) (grid_origin …))`, markers + sidebar editors
 
 ### DRC and board analysis
 
