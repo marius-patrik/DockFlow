@@ -4,6 +4,7 @@ import { Archive, CircleDot, GitFork, Lock, Search, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Github } from '@/components/AnimatedIcon';
 import { PanelError } from '@/components/PanelStates';
+import { RelativeTime } from '@/components/RelativeTime';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -11,7 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ctxAttrs } from '@/lib/context-target';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
-import { relativeTime, selectClassName } from './shared';
+import { selectClassName } from './shared';
 import { CreateRepoButton, StarToggle } from './social';
 
 type SortKey = 'pushed' | 'name' | 'stars' | 'forks' | 'issues';
@@ -206,9 +207,10 @@ export function RepoList({
                         </Badge>
                       ) : null}
                       {!compact ? (
-                        <span className="ml-auto shrink-0 text-[11px] text-muted-foreground">
-                          {relativeTime(repo.pushedAt)}
-                        </span>
+                        <RelativeTime
+                          value={repo.pushedAt}
+                          className="ml-auto shrink-0 text-[11px] text-muted-foreground"
+                        />
                       ) : null}
                     </span>
                     {!compact && repo.description ? (

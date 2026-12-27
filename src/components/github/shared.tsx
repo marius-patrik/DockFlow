@@ -8,6 +8,9 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
+import i18n from '@/i18n';
+import { formatFileSize } from '@/lib/date-time/format-file-size';
+import { formatRelativeTime } from '@/lib/date-time/format-relative-time';
 import { useTRPC } from '@/lib/trpc';
 
 export interface GitHubUserRef {
@@ -20,19 +23,9 @@ export function splitRepo(fullName: string): { owner: string; repo: string } {
   return { owner, repo };
 }
 
+/** Localised relative time (UX phase 19); prefer <RelativeTime> where a tooltip fits. */
 export function relativeTime(iso: string | null | undefined): string {
-  if (!iso) return '';
-  const seconds = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
-  if (seconds < 60) return 'just now';
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  const days = Math.floor(hours / 24);
-  if (days < 30) return `${days}d ago`;
-  const months = Math.floor(days / 30);
-  if (months < 12) return `${months}mo ago`;
-  return `${Math.floor(months / 12)}y ago`;
+  return formatRelativeTime(iso, i18n.language);
 }
 
 export function UserChip({ user, className }: { user: GitHubUserRef | null; className?: string }) {
@@ -218,17 +211,9 @@ export function saveBase64Download(filename: string, dataBase64: string): void {
   URL.revokeObjectURL(url);
 }
 
-/** Human byte size for artifacts/assets/caches. */
+/** Localised human byte size for artifacts/assets/caches (UX phase 19). */
 export function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  const units = ['KiB', 'MiB', 'GiB'];
-  let value = bytes / 1024;
-  let unit = units[0];
-  for (let i = 1; i < units.length && value >= 1024; i++) {
-    value /= 1024;
-    unit = units[i];
-  }
-  return `${value >= 100 ? Math.round(value) : value.toFixed(1)} ${unit}`;
+  return formatFileSize(bytes, i18n.language);
 }
 
 /** Titled settings section card (repository admin surfaces). */
