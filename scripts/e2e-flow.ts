@@ -9,19 +9,15 @@
  * and see it apply + persist across reload, terminal echo round-trip.
  * See docs/plans/test-floor.md.
  */
-import { existsSync, globSync, readFileSync, rmSync } from 'node:fs';
-import { homedir, tmpdir } from 'node:os';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { pwtestDir, resolveChromeBin } from './chrome-bin';
 
 const url = process.env.DOCKFLOW_URL ?? 'http://127.0.0.1:5173/';
-const pwtest = process.env.DOCKFLOW_PWTEST ?? path.join(homedir(), 'workspace/tools/pwtest');
-const chrome = globSync(
-  'chrome-headless-shell/*/chrome-headless-shell-linux64/chrome-headless-shell',
-  {
-    cwd: pwtest,
-  },
-)[0];
+const pwtest = pwtestDir();
+const chrome = resolveChromeBin();
 const playwrightEntry = path.join(pwtest, 'node_modules/playwright-core/index.mjs');
 
 if (!chrome || !existsSync(playwrightEntry)) {
@@ -46,7 +42,7 @@ const markerFile = path.join(tmpdir(), `dockflow-e2e-${process.pid}.txt`);
 rmSync(markerFile, { force: true });
 
 const browser = await chromium.launch({
-  executablePath: path.join(pwtest, chrome),
+  executablePath: chrome,
   args: ['--no-sandbox'],
 });
 try {

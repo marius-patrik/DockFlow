@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -43,13 +43,27 @@ const LAYER_COLOURS: Record<string, string> = {
  * `.pretty` export. The same pure engine backs the server
  * `kicad.footprint.*` procedures (auto-MCP).
  */
-export function FootprintEditor() {
+export function FootprintEditor({
+  seed,
+}: {
+  seed?: { footprint: EditableFootprint; nonce: number } | null;
+}) {
   const [library, setLibrary] = useState<EditableFootprint[]>(() => builtinEditableFootprints());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const [padText, setPadText] = useState<string | null>(null);
   const [newName, setNewName] = useState('NEW_FOOTPRINT');
 
+  useEffect(() => {
+    if (!seed) return;
+    setLibrary((current) =>
+      current.some((fp) => fp.libId === seed.footprint.libId)
+        ? current.map((fp) => (fp.libId === seed.footprint.libId ? seed.footprint : fp))
+        : [...current, seed.footprint],
+    );
+    setSelectedId(seed.footprint.libId);
+    setPadText(null);
+  }, [seed]);
   const selected = library.find((fp) => fp.libId === selectedId) ?? library[0] ?? null;
   const issues = useMemo(() => (selected ? checkFootprint(selected) : []), [selected]);
   const tree = useMemo(
