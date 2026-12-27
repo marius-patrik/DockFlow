@@ -4217,3 +4217,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   18 vars registered in the theme editor (Panel group), defaults
   reproduce stock, no profile special cases. STYLING-ENGINE 173→176
   done / 60 open.
+- 2026-12-27: Styling §A/§X structured theme-var editors + where-used
+  (plan `docs/plans/styling-structured-editors.md`): pure
+  `src/lib/theme-var-editor/` classify/parse/serialise (shadow layers,
+  font stacks, keyword enums, easing, filter, OpenType features,
+  length expressions; round-trip tested over every registry default),
+  `ThemeVarStructuredEditor` with Raw escape in the theme editor,
+  diacritics-folded var search matching editor kind, per-row
+  where-used (generated consumption index
+  `src/lib/theme-var-usage-data.ts` via `scripts/theme-var-usage.ts`
+  + staleness unit test, plus registry chaining). STYLING-ENGINE
+  179 done / 57 open.

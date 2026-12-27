@@ -462,7 +462,14 @@ reference/history load just-in-time). Update it same-change.
   manifest `extends` stacks parents first, `keybindings.json` is a layer kind.
   Icon packs/mappings/custom SVGs are settings layers (`icon-theme.ts`);
   standalone packs import/export via `src/lib/icon-pack/` (native + VS Code themes).
+- Stacking themes (ADR-0024): profile = folder of JSONs in repo `profiles/<id>/` (built-ins)
+  or settings record + `data/profiles/` mirror (user). Resolution defaults -> stack layers
+  -> user overrides; only `THEME_MANAGED_KEYS` in layers. Settings per profile: snapshots,
+  switch captures/restores, no leakage; manifest `extends` stacks parents first,
+  `keybindings.json` is a layer kind. Icon packs/mappings/custom SVGs are settings layers.
+  Theme editor: structured control per var shape (shadow/font/enum/easing/filter/features/
+  length-expression, raw escape) + where-used index (`scripts/theme-var-usage.ts`).
 
 ## Maintenance log
 
-Moved to [`docs/CHANGELOG-AGENTS.md`](../docs/CHANGELOG-AGENTS.md); append there, not here.
+Moved to `docs/CHANGELOG-AGENTS.md`; append there, not here.

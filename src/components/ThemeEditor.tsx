@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronRight, Download, RotateCcw, Upload } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
+import { ThemeVarStructuredEditor } from '@/components/ThemeVarStructuredEditor';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -17,14 +18,17 @@ import { Slider } from '@/components/ui/slider';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { checkContrast } from '@/lib/contrast/check-contrast';
+import { normalizeSearchText } from '@/lib/palette/normalize-search-text';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
-import {
   parseThemeOverrides,
   type ThemeOverrides,
   type ThemeVariable,
   themeValue,
 } from '@/lib/theme';
 import { THEME_GROUPS, THEME_PRESETS, THEME_VARIABLES } from '@/lib/theme-registry';
+import { classifyThemeVar } from '@/lib/theme-var-editor/classify-theme-var';
+import { referencedBy } from '@/lib/theme-var-editor/referenced-by';
+import { THEME_VAR_USAGE } from '@/lib/theme-var-usage-data';
 import { useAppStore } from '@/store/app-store';
 
 // Grouped once at module load instead of filtering all variables per group
@@ -34,6 +38,23 @@ const VARIABLES_BY_GROUP: [string, ThemeVariable[]][] = THEME_GROUPS.map((group)
   THEME_VARIABLES.filter((variable) => variable.group === group),
 ]);
 const SEARCH_RESULT_LIMIT = 60;
+
+// "Where used" (styling §X): consumption counts by area from the
+// generated index, plus registry chaining (vars whose defaults
+// reference this one). Built once at lazy-module load.
+const WHERE_USED = new Map<string, string>(
+  THEME_VARIABLES.map((variable) => {
+    const usage = THEME_VAR_USAGE[variable.name] ?? [];
+    const total = usage.reduce((sum, entry) => sum + entry.count, 0);
+    const areas = usage.map((entry) => `${entry.area} ${entry.count}`).join(' · ');
+    const followers = referencedBy(THEME_VARIABLES, variable.name);
+    const parts = [
+      total > 0 ? `Used ${total}× (${areas})` : 'Not consumed directly',
+      ...(followers.length > 0 ? [`feeds ${followers.join(', ')}`] : []),
+    ];
+    return [variable.name, parts.join(' — ')];
+  }),
+);
 
 /**
  * Parametric theme editor: every registered CSS variable (src/lib/theme.ts)
@@ -166,13 +187,13 @@ export function ThemeEditor() {
   }, [contrastFailures]);
 
   const query = search.trim().toLowerCase();
+  const query = normalizeSearchText(search.trim());
   const searchMatches = useMemo(() => {
     if (!query) return null;
-    return THEME_VARIABLES.filter(
-      (variable) =>
-        variable.label.toLowerCase().includes(query) ||
-        variable.name.toLowerCase().includes(query) ||
-        variable.group.toLowerCase().includes(query),
+    return THEME_VARIABLES.filter((variable) =>
+      normalizeSearchText(
+        `${variable.label} ${variable.name} ${variable.group} ${classifyThemeVar(variable).kind}`,
+      ).includes(query),
     );
   }, [query]);
 
@@ -397,13 +418,18 @@ const ThemeVarRow = memo(function ThemeVarRow({
   );
   const id = `theme-${variable.name}`;
   return (
-    <div className="flex items-center gap-2 rounded-md border border-border px-2 py-1.5">
-      <div className="min-w-0 flex-1">
+    <div className="flex items-start gap-2 rounded-md border border-border px-2 py-1.5">
+      <div className="min-w-40 flex-1">
         <Label htmlFor={id} className="text-sm">
           {variable.label}
           {overridden ? <span className="ml-1.5 text-xs text-warning">●</span> : null}
         </Label>
         <p className="truncate font-mono text-[11px] text-muted-foreground">{variable.name}</p>
+        <Tip content={WHERE_USED.get(variable.name) ?? ''}>
+          <p className="truncate text-[11px] text-muted-foreground">
+            {WHERE_USED.get(variable.name)}
+          </p>
+        </Tip>
       </div>
       {contrastWarning ? (
         <Tip content={`Below WCAG AA contrast: ${contrastWarning}`}>
@@ -441,12 +467,7 @@ const ThemeVarRow = memo(function ThemeVarRow({
           />
         </div>
       ) : (
-        <Input
-          id={id}
-          value={value}
-          className="w-72 font-mono text-xs"
-          onChange={(event) => handleChange(event.target.value)}
-        />
+        <ThemeVarStructuredEditor variable={variable} value={value} onChange={handleChange} />
       )}
       {overridden ? (
         <Tip content="Reset to default">

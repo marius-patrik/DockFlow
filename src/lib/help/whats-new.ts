@@ -299,6 +299,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Form spacing is themeable: input, textarea and select padding plus label/field/group gaps are theme variables (VS Code profile ships tighter forms)',
+    surface: 'Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Theme editor: structured controls for shadows, fonts and keywords, plus where each variable is used',
     surface: 'Settings → Theme',
   },
   {
