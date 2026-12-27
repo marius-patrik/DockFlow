@@ -23,6 +23,7 @@ import {
   parseSymbolDef,
   type SymbolDef,
   symbolDefToSexpr,
+  symbolPinsFor,
 } from './symbol-library';
 
 export interface SymbolField {
@@ -56,6 +57,8 @@ export interface PlacedSymbol {
   /** Excluded from simulation; absent means no. */
   excludeFromSim?: boolean | undefined;
   mirror?: 'x' | 'y' | undefined;
+  /** 1/absent = normal body, 2 = De Morgan alternate body. */
+  bodyStyle?: 1 | 2 | undefined;
 }
 
 export interface Wire {
@@ -189,6 +192,10 @@ function parsePlacedSymbol(node: SList): PlacedSymbol {
     return scalarAt(child, 1) === 'yes';
   };
   const unit = Number(scalarAt(childList(node, 'unit') ?? node, 1));
+  // KiCad 9 writes (convert N); newer files write (body_style N).
+  const bodyStyle = Number(
+    scalarAt(childList(node, 'body_style') ?? childList(node, 'convert') ?? node, 1),
+  );
   const datasheet = properties.get('Datasheet');
   return {
     uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
@@ -203,6 +210,7 @@ function parsePlacedSymbol(node: SList): PlacedSymbol {
     ...(datasheet && datasheet !== '~' ? { datasheet } : {}),
     ...(fields.length ? { fields } : {}),
     ...(unit > 1 ? { unit } : {}),
+    ...(bodyStyle === 2 ? { bodyStyle: 2 as const } : {}),
     ...(flag('dnp') ? { dnp: true } : {}),
     ...(flag('in_bom') === false ? { inBom: false } : {}),
     ...(flag('on_board') === false ? { onBoard: false } : {}),
@@ -235,7 +243,7 @@ export function placedPins(
   const def = symbolDefFor(schematic, placed.libId);
   if (!def) return [];
   const radians = (placed.angle * Math.PI) / 180;
-  return def.pins.map((pin) => {
+  return symbolPinsFor(def, placed.unit ?? 1, placed.bodyStyle ?? 1).map((pin) => {
     // Symbol space is Y-up; sheet space is Y-down.
     let x = pin.x;
     let y = -pin.y;
@@ -341,7 +349,7 @@ export function compileNets(schematic: Schematic): Net[] {
   }
   // Power symbols name their net.
   for (const placed of schematic.symbols) {
-    if (!placed.libId.startsWith('power:')) continue;
+    if (!placed.libId.startsWith('power:') || placed.libId === 'power:PWR_FLAG') continue;
     for (const pin of placedPins(schematic, placed)) {
       netFor(joinPoint(pin.x, pin.y)).labels.push(placed.value || placed.libId.slice(6));
     }
@@ -360,23 +368,39 @@ export interface ErcMarker {
   reference?: string | undefined;
 }
 
+/**
+ * References used by more than one package. Units of one multi-unit
+ * package share a reference legitimately (U1A/U1B); the same unit twice,
+ * or one reference across different library symbols, is a duplicate.
+ */
+export function duplicateReferences(schematic: Schematic): string[] {
+  const byReference = new Map<string, { libIds: Set<string>; units: Map<number, number> }>();
+  for (const placed of schematic.symbols) {
+    if (placed.reference.startsWith('#')) continue;
+    let entry = byReference.get(placed.reference);
+    if (!entry) {
+      entry = { libIds: new Set(), units: new Map() };
+      byReference.set(placed.reference, entry);
+    }
+    entry.libIds.add(placed.libId);
+    const unit = placed.unit ?? 1;
+    entry.units.set(unit, (entry.units.get(unit) ?? 0) + 1);
+  }
+  return [...byReference.entries()]
+    .filter(([, entry]) => entry.libIds.size > 1 || [...entry.units.values()].some((n) => n > 1))
+    .map(([reference]) => reference);
+}
+
 /** Basic ERC: duplicate references, unconnected pins, single-pin nets. */
 export function runErc(schematic: Schematic): ErcMarker[] {
   const markers: ErcMarker[] = [];
-  const seen = new Map<string, number>();
-  for (const placed of schematic.symbols) {
-    if (placed.reference.startsWith('#')) continue;
-    seen.set(placed.reference, (seen.get(placed.reference) ?? 0) + 1);
-  }
-  for (const [reference, count] of seen) {
-    if (count > 1) {
-      markers.push({
-        severity: 'error',
-        rule: 'duplicate_reference',
-        reference,
-        message: `Reference ${reference} is used ${count} times`,
-      });
-    }
+  for (const reference of duplicateReferences(schematic)) {
+    markers.push({
+      severity: 'error',
+      rule: 'duplicate_reference',
+      reference,
+      message: `Reference ${reference} is used more than once`,
+    });
   }
   const noConnectKeys = new Set(
     schematic.noConnects.map((nc) => `${Math.round(nc.x * 1000)},${Math.round(nc.y * 1000)}`),
@@ -399,7 +423,14 @@ export function runErc(schematic: Schematic): ErcMarker[] {
         const net = compileNets(schematic).find((candidate) =>
           candidate.pins.some((p) => p.reference === placed.reference && p.pin === pin.number),
         );
-        if (net && net.labels.length === 0) {
+        const drivenByFlag =
+          net &&
+          schematic.symbols.some(
+            (candidate) =>
+              candidate.libId === 'power:PWR_FLAG' &&
+              net.pins.some((p) => p.reference === candidate.reference),
+          );
+        if (net && net.labels.length === 0 && !drivenByFlag) {
           markers.push({
             severity: 'error',
             rule: 'power_pin_not_driven',
@@ -450,6 +481,7 @@ export function serializeSchematic(schematic: Schematic): string {
         ),
         ...(placed.mirror ? [list(atom('mirror'), atom(placed.mirror))] : []),
         list(atom('unit'), atom(placed.unit ?? 1)),
+        list(atom('convert'), atom(placed.bodyStyle ?? 1)),
         list(atom('exclude_from_sim'), atom(placed.excludeFromSim ? 'yes' : 'no')),
         list(atom('in_bom'), atom(placed.inBom === false ? 'no' : 'yes')),
         list(atom('on_board'), atom(placed.onBoard === false ? 'no' : 'yes')),
@@ -472,6 +504,7 @@ export function serializeSchematic(schematic: Schematic): string {
               str(`/${schematic.uuid}`),
               list(atom('reference'), str(placed.reference)),
               list(atom('unit'), atom(placed.unit ?? 1)),
+              list(atom('convert'), atom(placed.bodyStyle ?? 1)),
             ),
           ),
         ),
