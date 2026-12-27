@@ -633,8 +633,13 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Editor palette incl. syntax (22 vars), Monaco theme derived
   from vars, profiles re-theme live
 - [x] Terminal palette (20 vars), cursor style/blink settings
-- [ ] Full VS Code token-colour key coverage (see parity/vscode
-  §29) mapped onto editor vars
+- [x] Full VS Code token-colour key coverage (see parity/vscode
+  §29) mapped onto editor vars (22 new `--editor-*` syntax vars —
+  constant/property/parameter/namespace/enum/member/type-parameter/
+  builtin/decorator/macro/event/readonly/regexp/escape/unit/invalid/
+  heading/link/punctuation/label/selector/modifier — chain defaults
+  reproduce stock, Monaco rules name every semantic type, VS Code
+  ships Dark/Light Modern hex as data)
 - [x] Editor line height / letter spacing vars
   (`--editor-line-height` 0 = density preset, positive overrides;
   `--editor-letter-spacing`, `--editor-cursor-width`,
