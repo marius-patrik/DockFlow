@@ -2018,6 +2018,11 @@ export default {
   'image.paintingVerify.report': 'Zpráva o malování',
   'image.paintingVerify.verify': 'Ověřit malování',
   'image.paintingVerify.preview': 'Náhled symetrického tahu',
+  'image.adjustmentsVerify.title': 'Ověření úprav a tónů',
+  'image.adjustmentsVerify.search': 'Hledat kontroly úprav/tónů',
+  'image.adjustmentsVerify.report': 'Zpráva o úpravách',
+  'image.adjustmentsVerify.verify': 'Ověřit úpravy',
+  'image.adjustmentsVerify.preview': 'Náhled děleného testovacího obrazce',
   settings: 'Nastavení',
   settingsProfileScope: 'Nastavení pro profil {{profile}} — každý profil má vlastní nastavení.',
   settingsNoProfileScope:

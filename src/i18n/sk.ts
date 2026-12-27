@@ -2023,6 +2023,11 @@ export default {
   'image.paintingVerify.report': 'Správa o maľovaní',
   'image.paintingVerify.verify': 'Overiť maľovanie',
   'image.paintingVerify.preview': 'Náhľad symetrického ťahu',
+  'image.adjustmentsVerify.title': 'Overenie úprav a tónov',
+  'image.adjustmentsVerify.search': 'Hľadať kontroly úprav/tónov',
+  'image.adjustmentsVerify.report': 'Správa o úpravách',
+  'image.adjustmentsVerify.verify': 'Overiť úpravy',
+  'image.adjustmentsVerify.preview': 'Náhľad deleného testovacieho obrazca',
   settings: 'Nastavenia',
   settingsProfileScope: 'Nastavenia pre profil {{profile}} — každý profil má vlastné nastavenia.',
   settingsNoProfileScope:

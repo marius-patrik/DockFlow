@@ -2067,6 +2067,11 @@ export const resources = {
       'image.paintingVerify.report': 'Painting report',
       'image.paintingVerify.verify': 'Verify painting',
       'image.paintingVerify.preview': 'Symmetry stroke preview',
+      'image.adjustmentsVerify.title': 'Adjustments & tone verification',
+      'image.adjustmentsVerify.search': 'Search adjustment/tone checks',
+      'image.adjustmentsVerify.report': 'Adjustments report',
+      'image.adjustmentsVerify.verify': 'Verify adjustments',
+      'image.adjustmentsVerify.preview': 'Split test-chart preview',
       settings: 'Settings',
       settingsProfileScope:
         'Settings for the {{profile}} profile — each profile keeps its own settings.',

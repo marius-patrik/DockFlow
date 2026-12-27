@@ -31,6 +31,7 @@ import {
   serializeCubeLut,
   toolTooltip,
 } from '../lib/image-access-formats';
+import { adjustmentsSummary, searchAdjustmentsCases } from '../lib/image-adjustments';
 import {
   angleDegrees,
   clampHistoryOptions,
@@ -212,6 +213,13 @@ import {
   toggleWorkspacePanel,
 } from '../lib/image-workspace';
 import { omitUndefined } from '../lib/omit-undefined';
+import {
+  adjustmentsPreview,
+  adjustmentsProbe,
+  adjustmentsReport,
+  type PreviewAdjustment,
+  verifyAdjustments,
+} from './image-adjustments-verify';
 import {
   AI_MODELS,
   aiGenerativeExpand,
@@ -6875,6 +6883,48 @@ export const imageRouter = t.router({
         symmetry: input.symmetry as SymmetryMode,
         hardness: input.hardness,
         size: input.size,
+      }),
+    ),
+  // --- Slice 35: adjustments & tone verification (§50) ---
+  adjustmentsCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchAdjustmentsCases(input?.query ?? ''),
+      summary: adjustmentsSummary(),
+    })),
+  verifyAdjustments: protectedProcedure.query(() => verifyAdjustments()),
+  adjustmentsProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return adjustmentsProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  adjustmentsReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => adjustmentsReport(await load(ctx.session.user.id, input.id))),
+  adjustmentsPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        adjustment: z.enum([
+          'levels',
+          'curves',
+          'hue-saturation',
+          'vibrance',
+          'black-white',
+          'colour-balance',
+          'invert',
+          'posterize',
+        ]),
+        amount: z.number().min(-100).max(100),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      adjustmentsPreview(await load(ctx.session.user.id, input.id), {
+        adjustment: input.adjustment as PreviewAdjustment,
+        amount: input.amount,
       }),
     ),
   verifyMatrices: protectedProcedure
