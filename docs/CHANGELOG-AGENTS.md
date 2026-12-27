@@ -3653,3 +3653,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   Dark/Light Modern hex as colour-layer data both modes; unit
   token-colour-style 5/5 + theme-stack green, theme-drift unchanged
   (3 known FAILs). STYLING-ENGINE 185 -> 186 done / 50 open.
+- 2026-12-27: code quality: `src/server/repos.ts` (288 → 9) split
+  one function per file into `src/server/repos/` (connection
+  resolution, GitHub error mapping, repo summary, cloned-name set,
+  inputs, owner/repo assertion, selection/discovery/clone procedure
+  groups in original order); migration barrel keeps the public API,
+  procedure names/order identical (6), MCP projection unchanged.
+  New helper unit tests 4/4. Behaviour identical.
