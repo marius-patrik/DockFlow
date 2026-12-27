@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Music privacy: protections and licences in one place, upload validation, rate-limited sources, export or delete all your music data',
+    surface: 'Music → Privacy',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Music at scale: virtualised lists, paged server search with timing, artwork thumbnail cache, resumable folder scans',
     surface: 'Music → Performance',
   },

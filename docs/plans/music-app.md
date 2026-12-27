@@ -1,6 +1,25 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 25 (performance & scale) implemented
+Status: slice 26 (privacy, safety & legal) implemented
+2026-12-27: Privacy sidebar section (protections in force,
+remote-source licence/attribution catalogue, live per-provider
+rate-limit state, private-session state), upload gate
+(extension allowlist + 200 MB cap + magic-byte agreement +
+double-extension/executable refusal in `uploadToLibrary`),
+client-manifest relative-path enforcement in
+`registerClientTrack`, catalogue/lyrics fetches through
+per-provider token buckets + TTL cache with 429 Retry-After
+back-off, iTunes explicitness through catalogue merge with
+provider-first labelling + row badges, full per-account JSON
+export (`music.exportMyData`, locations stripped) and
+typed-confirm MCP-gated `music.deleteMyMusicData` (rows in
+FK-safe order + unshared server objects; account deletion
+cascades via FKs). Pure `src/lib/music-privacy.ts`, EN/CS/SK
+strings, unit tests 14/14, `scripts/music-privacy-smoke.ts`
+all ok. 10 parity boxes flipped (209 checked / 279 open);
+per-track CC badge remains with CC catalogue integration.
+Contract `docs/plans/music-privacy.md`. Slice 25 (performance
+& scale) implemented
 2026-12-27: virtualised track lists above 60 rows (pure
 `virtualWindow`, keyboard focus scrolls into window), server-paged
 library search `music.libraryPage` (≤200/page, ILIKE + new

@@ -2766,3 +2766,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/lib/music-performance.ts`, EN/CS/SK, unit 12/12,
   `scripts/music-performance-smoke.ts` all ok. 6 parity boxes
   flipped (199 checked / 289 open).
+- 2026-12-27: Music slice 26 privacy, safety & legal: Privacy
+  section (protections, licence/attribution catalogue, live
+  rate-limit state), upload extension/size/magic-byte gate +
+  client-manifest relative-path enforcement, per-provider token
+  buckets + TTL cache with 429 back-off for catalogue/lyrics,
+  iTunes explicitness labelling + badges, full JSON data export
+  and typed-confirm MCP-gated delete-my-music-data (unshared
+  objects unlinked; account FK cascade). Pure
+  `src/lib/music-privacy.ts`, EN/CS/SK, unit 14/14,
+  `scripts/music-privacy-smoke.ts` all ok. 10 parity boxes
+  flipped (209 checked / 279 open).

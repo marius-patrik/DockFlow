@@ -593,14 +593,14 @@
 
 ## Privacy, safety & legal
 
-- [ ] No DRM circumvention; no bundled piracy index/search
-- [ ] Acquisition is user-initiated per item with rights attestation; user responsibility stated in UI (plan §6.1)
-- [ ] Client folder handles/absolute paths never leave the device; server sees relative manifest only
-- [ ] Licence/attribution shown for remote CC content
-- [ ] Private session and history controls
-- [ ] Per-account isolation of library/history/playlists
-- [ ] Path traversal protection on library roots and downloads
-- [ ] Upload type/size validation and malware-safe handling (no exec)
-- [ ] Rate limits on remote source APIs with caching
-- [ ] Explicit-content labelling from metadata
-- [ ] Data export (history, playlists, favourites) and account deletion cascade (slice 7: history CSV/JSON export; library/playlist export earlier; favourites + deletion cascade pending)
+- [x] No DRM circumvention; no bundled piracy index/search (slice 26: stated in Music → Privacy protections; acquisition stays user-supplied links only, CSS/AACS-style protections are never stripped)
+- [x] Acquisition is user-initiated per item with rights attestation; user responsibility stated in UI (plan §6.1) (slice 26: attestation checkbox + `attested: literal(true)` server gate, responsibility restated in Privacy view)
+- [x] Client folder handles/absolute paths never leave the device; server sees relative manifest only (slice 26: `validateClientRelPath` enforced in `registerClientTrack` — absolute/drive/UNC/`..` refused, backslashes normalised)
+- [ ] Licence/attribution shown for remote CC content (slice 26: remote-source licence/attribution catalogue + CC badge parser in Privacy view; per-track CC badge lights up when a CC catalogue source is integrated)
+- [x] Private session and history controls (slice 7 private mode + history export/delete; slice 26: state surfaced in Privacy view)
+- [x] Per-account isolation of library/history/playlists (slice 26: every music query account-scoped incl. export/delete; verified across router)
+- [x] Path traversal protection on library roots and downloads (workspace path guard + internal-dir refusal; slice 26: client manifest guard + delete-my-data unlink confined to object store)
+- [x] Upload type/size validation and malware-safe handling (no exec) (slice 26: `validateMusicUpload` extension allowlist + 200 MB cap + magic-byte agreement + double-extension/executable refusal, wired into `uploadToLibrary`; files only probed/decoded)
+- [x] Rate limits on remote source APIs with caching (slice 26: per-provider token buckets + TTL response cache for MusicBrainz/Deezer/iTunes/LRCLIB, 429 Retry-After back-off, live state in Privacy view; radio/podcast/enrichment fetchers remain to adopt)
+- [x] Explicit-content labelling from metadata (slice 26: iTunes `trackExplicitness` through catalogue merge, provider-first `explicitLabel`, badges in catalogue rows, explicit filter honours metadata)
+- [x] Data export (history, playlists, favourites) and account deletion cascade (slice 26: `music.exportMyData` full JSON incl. favourites/queue/stations/podcasts/shares with server locations stripped; `music.deleteMyMusicData` typed-confirm + MCP-gated, unlinks unshared objects; account deletion cascades via FK `onDelete: cascade` on every music table)
