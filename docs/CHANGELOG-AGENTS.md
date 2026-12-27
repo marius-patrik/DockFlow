@@ -5066,3 +5066,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP, Styles sidebar section EN/CS/SK, workbook extras
   preserved across Univer snapshots in SheetPanel.
   7 parity boxes flipped (119 checked / 735 open).
+- 2026-12-27: Sheet slice 13 Insert > Tables
+  (docs/plans/sheet-tables.md): bound Table objects on worksheets
+  (sheet-model tables[]), pure engine src/lib/sheet-tables.ts
+  (create with/without headers + header repair, rename rewriting
+  structured refs, resize, convert to range, style options with
+  total-row insert/remove, SUBTOTAL total aggregates + label/custom,
+  calculated columns with exception report, remove duplicates,
+  structured-reference expansion Table[Col]/[@Col]/[#Totals]/
+  [[#Data],[Col]]/[Col1]:[Col2] wired into sheet-calc), structural
+  edits move/expand tables (sheet-reference-rewrite), 9 sheet.*
+  procedures auto-MCP, Tables sidebar section EN/CS/SK, tables
+  preserved across Univer snapshots, xlsx table round-trip via
+  ExcelJS addTable/getTables. 7 parity boxes flipped
+  (126 checked / 728 open).

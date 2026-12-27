@@ -1264,7 +1264,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title: 'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
+    title:
+      'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
   },
   {
@@ -1285,7 +1286,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     date: '2026-12-27',
-    title: 'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
+    title:
+      'Worktree/branch lifetime audit: safe-remove, merged-dirty, stale, orphan classification',
     surface: 'Autonomy scripts',
   },
   {
@@ -1298,10 +1300,17 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Sheet Format: font, borders, alignment, merge and number formats with preview',
     surface: 'Sheet panel',
-  },  {
+  },
+  {
     date: '2026-12-27',
     title:
       'Sheet Styles: Excel cell-style gallery, custom styles from selection, merge styles, Format as Table light/medium/dark with banding options',
+    surface: 'Sheet panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Sheet Tables: insert bound Excel tables with headers choice, total-row aggregates, calculated columns, structured references like Sales[Qty], remove duplicates, xlsx table round-trip',
     surface: 'Sheet panel',
   },
 ];

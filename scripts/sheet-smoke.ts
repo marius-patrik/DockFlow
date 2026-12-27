@@ -506,3 +506,33 @@ const rtHeader = styleRoundTrip.sheets[styleRoundTrip.sheetOrder[0]]?.cellData['
   | undefined;
 assert(rtHeader?.bl === 1, 'slice12 table formatting xlsx round-trips');
 console.log('sheet slice12 smoke: all ok');
+
+// Slice 13: Insert > Tables (bound Table objects).
+import {
+  createTable,
+  listTables,
+  setCalculatedColumn,
+  setTableOptions,
+} from '../src/lib/sheet-tables';
+
+const wb13 = blankWorkbook('Slice13');
+const sheet13 = wb13.sheets[wb13.sheetOrder[0]];
+sheet13.cellData = {
+  '0': { '0': { v: 'Item', t: 1 }, '1': { v: 'Qty', t: 1 }, '2': { v: 'Price', t: 1 } },
+  '1': { '0': { v: 'a', t: 1 }, '1': { v: 2, t: 2 }, '2': { v: 10, t: 2 } },
+  '2': { '0': { v: 'b', t: 1 }, '1': { v: 3, t: 2 }, '2': { v: 5, t: 2 } },
+};
+let table13 = createTable(wb13, { range: 'A1:C3', name: 'Sales' }).workbook;
+table13 = setTableOptions(table13, { tableName: 'Sales', totalRow: true }).workbook;
+table13 = setCalculatedColumn(table13, {
+  tableName: 'Sales',
+  column: 'Price',
+  formula: '=[@Qty]*2',
+}).workbook;
+const computed13 = new Map(calculateWorkbook(table13).map((c) => [c.ref, c]));
+assert(computed13.get('C2')?.value === 4, 'slice13 calculated column this-row ref');
+assert(computed13.get('C4')?.value === 10, 'slice13 totals SUBTOTAL structured ref');
+const tableBytes = await workbookToXlsx(table13);
+const tableRoundTrip = await xlsxToWorkbook(tableBytes, 'Slice13');
+assert(listTables(tableRoundTrip).tables[0]?.name === 'Sales', 'slice13 table xlsx round-trips');
+console.log('sheet slice13 smoke: all ok');

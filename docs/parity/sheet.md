@@ -226,14 +226,14 @@
 
 ### Tables
 
-- [ ] Insert Table (Ctrl+T/Ctrl+L) from selection, headers checkbox
-- [ ] Table name, resize table, convert to range
-- [ ] Table style options: header row, total row, banded rows/columns, first/last column emphasis, filter buttons
-- [ ] Total row aggregate dropdown per column (sum, average, count, etc., custom formula)
-- [ ] Structured references (Table[Column], [@Column], [#Totals], [#Headers], [#All], [#Data], special item specifiers)
-- [ ] Calculated columns (formula auto-fill, exceptions flagged)
+- [x] Insert Table (Ctrl+T/Ctrl+L) from selection, headers checkbox (slice 13: sheet.createTable, hasHeaders inserts Column1… row, blank/duplicate headers repaired, overlap/merged refused; Ctrl+T grid keybinding open)
+- [x] Table name, resize table, convert to range (slice 13: rename rewrites structured refs workbook-wide, resize re-derives columns, convert keeps formatting/values)
+- [x] Table style options: header row, total row, banded rows/columns, first/last column emphasis, filter buttons (slice 13: bound to the Table object, total-row toggle inserts/removes the row, slice-12 gallery styles)
+- [x] Total row aggregate dropdown per column (sum, average, count, etc., custom formula) (slice 13: SUBTOTAL 101-110 structured formulas, label, custom)
+- [x] Structured references (Table[Column], [@Column], [#Totals], [#Headers], [#All], [#Data], special item specifiers) (slice 13: calc expansion incl. [[#Data],[Col]], [Col1]:[Col2], [@[Col]], escaped names, unknown → #REF!)
+- [x] Calculated columns (formula auto-fill, exceptions flagged) (slice 13: sheet.setCalculatedColumn fills data rows, differing cells reported as exceptions)
 - [ ] Table auto-expansion when typing adjacent/below
-- [ ] Remove duplicates from table
+- [x] Remove duplicates from table (slice 13: sheet.removeTableDuplicates by chosen/all columns, compacts + shrinks)
 - [ ] Insert/delete table rows/columns from context menu
 - [ ] Summarize with PivotTable from table
 - [ ] Insert slicer for table

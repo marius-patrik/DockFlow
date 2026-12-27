@@ -92,13 +92,9 @@ export const sheetTablesProcedures = {
     )
     .mutation(({ input }) => setTableTotal(input.workbook, input)),
   setCalculatedColumn: protectedProcedure
-    .input(
-      z.object({ ...tableInput, column: columnInput, formula: z.string().min(1).max(8192) }),
-    )
+    .input(z.object({ ...tableInput, column: columnInput, formula: z.string().min(1).max(8192) }))
     .mutation(({ input }) => setCalculatedColumn(input.workbook, input)),
   removeTableDuplicates: protectedProcedure
-    .input(
-      z.object({ ...tableInput, columns: z.array(columnInput).max(1024).optional() }),
-    )
+    .input(z.object({ ...tableInput, columns: z.array(columnInput).max(1024).optional() }))
     .mutation(({ input }) => removeTableDuplicates(input.workbook, input)),
 };

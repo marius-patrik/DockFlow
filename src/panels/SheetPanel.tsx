@@ -19,6 +19,7 @@ import {
   SheetStructureSection,
 } from '@/components/sheet/sheet-structure-section';
 import { SheetStylesSection } from '@/components/sheet/sheet-styles-section';
+import { SheetTablesSection } from '@/components/sheet/sheet-tables-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
@@ -85,6 +86,9 @@ export function SheetPanel() {
   // styles, properties, custom lists, final flag): preserved across
   // grid snapshots so they survive edits and saves.
   const extrasRef = useRef<Partial<SheetWorkbook>>({});
+  // Bound Tables (slice 13) live per sheet; Univer's snapshot drops
+  // them, so they are preserved by sheet id across grid snapshots.
+  const tablesRef = useRef<Record<string, SheetWorkbook['sheets'][string]['tables']>>({});
   const rememberExtras = useCallback((workbook: SheetWorkbook) => {
     extrasRef.current = {
       properties: workbook.properties,
@@ -94,6 +98,15 @@ export function SheetPanel() {
       cellStyles: workbook.cellStyles,
       tableStyles: workbook.tableStyles,
     };
+    tablesRef.current = Object.fromEntries(
+      Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.tables ?? []]),
+    );
+  }, []);
+  const withTables = useCallback((workbook: SheetWorkbook): SheetWorkbook => {
+    for (const sheet of Object.values(workbook.sheets)) {
+      sheet.tables = tablesRef.current[sheet.id] ?? sheet.tables ?? [];
+    }
+    return workbook;
   }, []);
 
   const list = useQuery({ ...trpc.sheet.list.queryOptions(), enabled: Boolean(session) });
@@ -141,6 +154,14 @@ export function SheetPanel() {
   const applyTableStyleMut = useMutation(trpc.sheet.applyTableStyle.mutationOptions());
   const upsertTableStyleMut = useMutation(trpc.sheet.upsertTableStyle.mutationOptions());
   const deleteTableStyleMut = useMutation(trpc.sheet.deleteTableStyle.mutationOptions());
+  const createTableMut = useMutation(trpc.sheet.createTable.mutationOptions());
+  const renameTableMut = useMutation(trpc.sheet.renameTable.mutationOptions());
+  const resizeTableMut = useMutation(trpc.sheet.resizeTable.mutationOptions());
+  const convertTableMut = useMutation(trpc.sheet.convertTableToRange.mutationOptions());
+  const setTableOptionsMut = useMutation(trpc.sheet.setTableOptions.mutationOptions());
+  const setTableTotalMut = useMutation(trpc.sheet.setTableTotal.mutationOptions());
+  const setCalculatedColumnMut = useMutation(trpc.sheet.setCalculatedColumn.mutationOptions());
+  const removeTableDuplicatesMut = useMutation(trpc.sheet.removeTableDuplicates.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
     SheetStructureOp,
@@ -195,21 +216,21 @@ export function SheetPanel() {
   const snapshot = useCallback((): SheetWorkbook | null => {
     try {
       const saved = univerRef.current?.save();
-      return saved ? { ...saved, ...extrasRef.current } : null;
+      return saved ? withTables({ ...saved, ...extrasRef.current }) : null;
     } catch {
       toast.add({ type: 'error', title: 'Workbook is not ready yet' });
       return null;
     }
-  }, []);
+  }, [withTables]);
 
   const peek = useCallback((): SheetWorkbook | null => {
     try {
       const saved = univerRef.current?.save();
-      return saved ? { ...saved, ...extrasRef.current } : null;
+      return saved ? withTables({ ...saved, ...extrasRef.current }) : null;
     } catch {
       return null;
     }
-  }, []);
+  }, [withTables]);
 
   const loadWorkbook = useCallback(
     (workbook: SheetWorkbook, id: number | null) => {
@@ -597,6 +618,38 @@ export function SheetPanel() {
           }
           deleteTableStyle={async (workbook, styleName) =>
             deleteTableStyleMut.mutateAsync({ workbook, name: styleName })
+          }
+        />
+        <SheetTablesSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          createTable={async (workbook, input) =>
+            createTableMut.mutateAsync({ workbook, ...input })
+          }
+          renameTable={async (workbook, tableName, newName) =>
+            renameTableMut.mutateAsync({ workbook, tableName, newName })
+          }
+          resizeTable={async (workbook, tableName, range) =>
+            resizeTableMut.mutateAsync({ workbook, tableName, range })
+          }
+          convertTableToRange={async (workbook, tableName) =>
+            convertTableMut.mutateAsync({ workbook, tableName })
+          }
+          setTableOptions={async (workbook, input) =>
+            setTableOptionsMut.mutateAsync({ workbook, ...input })
+          }
+          setTableTotal={async (workbook, input) =>
+            setTableTotalMut.mutateAsync({ workbook, ...input })
+          }
+          setCalculatedColumn={async (workbook, input) =>
+            setCalculatedColumnMut.mutateAsync({ workbook, ...input })
+          }
+          removeTableDuplicates={async (workbook, tableName) =>
+            removeTableDuplicatesMut.mutateAsync({ workbook, tableName })
           }
         />
         <SheetStructureSection

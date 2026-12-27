@@ -8,8 +8,8 @@ import {
   type SheetWorkbook,
   type SheetWorksheet,
 } from './sheet-model';
-import { applyTableStyle, type TableStyleOptions } from './sheet-styles';
 import { deleteRows, insertRows } from './sheet-structure';
+import { applyTableStyle, type TableStyleOptions } from './sheet-styles';
 
 /**
  * Insert > Tables engine (slice 13, docs/plans/sheet-tables.md):
@@ -73,9 +73,7 @@ function overlaps(a: SheetRange, b: SheetRange): boolean {
     b.startColumn <= a.endColumn
   );
 }
-export function allTables(
-  workbook: SheetWorkbook,
-): { sheet: SheetWorksheet; table: SheetTable }[] {
+export function allTables(workbook: SheetWorkbook): { sheet: SheetWorksheet; table: SheetTable }[] {
   const out: { sheet: SheetWorksheet; table: SheetTable }[] = [];
   for (const id of workbook.sheetOrder) {
     const sheet = workbook.sheets[id];
@@ -206,7 +204,10 @@ export function createTable(
 ): { workbook: SheetWorkbook; table: TableInfo } {
   const parsed = parseA1Range(options.range);
   if (!parsed) throw new Error(`Invalid range: ${options.range}`);
-  if (parsed.endRow - parsed.startRow > 1_000_000 || parsed.endColumn - parsed.startColumn > 16_383) {
+  if (
+    parsed.endRow - parsed.startRow > 1_000_000 ||
+    parsed.endColumn - parsed.startColumn > 16_383
+  ) {
     throw new Error('Table range is too large');
   }
   const hasHeaders = options.hasHeaders ?? true;
@@ -245,9 +246,7 @@ export function createTable(
     const existing = cellAt(sheet, range.startRow, col);
     setCell(sheet, range.startRow, col, { ...existing, v: header, t: 1, f: undefined });
   });
-  const name = options.name
-    ? validateTableName(next, options.name)
-    : nextTableName(next);
+  const name = options.name ? validateTableName(next, options.name) : nextTableName(next);
   const table: SheetTable = {
     id: `table-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
     name,
@@ -443,9 +442,7 @@ export function setTableOptions(
 
 function columnIndexOf(table: SheetTable, column: string | number): number {
   const index =
-    typeof column === 'number'
-      ? column
-      : table.columns.findIndex((c) => sameName(c.name, column));
+    typeof column === 'number' ? column : table.columns.findIndex((c) => sameName(c.name, column));
   if (index < 0 || index >= table.columns.length) {
     throw new Error(`Table column not found: ${column}`);
   }

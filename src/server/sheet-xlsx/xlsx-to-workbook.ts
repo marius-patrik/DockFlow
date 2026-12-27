@@ -67,9 +67,7 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
           range: parseCellRange(ref),
           headerRow: model.headerRow !== false,
           totalRow: model.totalsRow === true,
-          styleId: theme
-            ? `${(theme[1] as string).toLowerCase()}-${theme[2]}`
-            : 'medium-2',
+          styleId: theme ? `${(theme[1] as string).toLowerCase()}-${theme[2]}` : 'medium-2',
           options: {
             bandedRows: style.showRowStripes === true,
             bandedColumns: style.showColumnStripes === true,

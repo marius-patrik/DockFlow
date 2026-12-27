@@ -68,8 +68,9 @@ describe('sheet tables', () => {
 
   test('blank and duplicate headers are repaired', () => {
     const wb = salesWorkbook();
-    (wb.sheets['sheet-1'] as never as { cellData: Record<string, Record<string, { v: string }>> })
-      .cellData['0'] = { '0': { v: 'Qty' }, '1': { v: 'Qty' }, '2': { v: '' } };
+    (
+      wb.sheets['sheet-1'] as never as { cellData: Record<string, Record<string, { v: string }>> }
+    ).cellData['0'] = { '0': { v: 'Qty' }, '1': { v: 'Qty' }, '2': { v: '' } };
     const { table } = createTable(wb, { range: 'A1:C4' });
     expect(table.columns.map((c) => c.name)).toEqual(['Qty', 'Qty2', 'Column3']);
   });
