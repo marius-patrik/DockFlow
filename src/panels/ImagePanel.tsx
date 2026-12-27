@@ -35,6 +35,7 @@ async function renderWebGpu(
   preview: { x: number; y: number }[],
   brush: { size: number; color: string; erase: boolean },
   view: { zoom: number; panX: number; panY: number } = { zoom: 1, panX: 0, panY: 0 },
+  compositePngBase64?: string,
 ) {
   const gpu = (navigator as unknown as { gpu?: GPU }).gpu;
   if (!gpu) throw new Error('WebGPU unavailable in this browser');
@@ -152,7 +153,21 @@ async function renderWebGpu(
     pass.draw(4);
   };
   drawQuad(toClip(0, 0, doc.width, doc.height), 1, true, dummy.createView(), 'normal');
-  for (const layer of doc.layers) {
+  // Server composite of record (adjustment/fill/clipping/styles/blends);
+  // per-layer drawing is only the pre-composite fallback.
+  const renderLayers = compositePngBase64
+    ? [
+        {
+          ...doc.layers[0]!,
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal' as const,
+          maskPngBase64: null,
+          pngBase64: compositePngBase64,
+        },
+      ]
+    : doc.layers;
+  for (const layer of renderLayers) {
     if (!layer.visible) continue;
     const blob = await (await fetch(`data:image/png;base64,${layer.pngBase64}`)).blob();
     let bitmap = await createImageBitmap(blob);
@@ -256,6 +271,9 @@ export function ImagePanel() {
   const list = useQuery(trpc.image.list.queryOptions(undefined, { enabled: !!session }));
   const docQuery = useQuery(trpc.image.get.queryOptions({ id: docId ?? '' }, { enabled: !!docId }));
   const doc = docQuery.data;
+  const composite = useQuery(
+    trpc.image.composite.queryOptions({ id: docId ?? '' }, { enabled: !!docId, staleTime: 0 }),
+  );
   useEffect(() => {
     if (!docId && list.data?.[0]) setDocId(list.data[0].id);
   }, [list.data, docId]);
@@ -267,8 +285,12 @@ export function ImagePanel() {
 
   const invalidate = useCallback(() => {
     void queryClient.invalidateQueries({ queryKey: trpc.image.list.queryKey() });
-    if (docId)
+    if (docId) {
       void queryClient.invalidateQueries({ queryKey: trpc.image.get.queryKey({ id: docId }) });
+      void queryClient.invalidateQueries({
+        queryKey: trpc.image.composite.queryKey({ id: docId }),
+      });
+    }
   }, [queryClient, trpc, docId]);
   const create = useMutation(
     trpc.image.create.mutationOptions({
@@ -335,6 +357,15 @@ export function ImagePanel() {
   const adjust = useMutation(trpc.image.adjust.mutationOptions(onDone));
   const undo = useMutation(trpc.image.undo.mutationOptions(onDone));
   const redo = useMutation(trpc.image.redo.mutationOptions(onDone));
+  const addAdjustmentLayer = useMutation(trpc.image.addAdjustmentLayer.mutationOptions(onDone));
+  const addFillLayer = useMutation(trpc.image.addFillLayer.mutationOptions(onDone));
+  const setLayerStyle = useMutation(trpc.image.setLayerStyle.mutationOptions(onDone));
+  const transformLayerMut = useMutation(trpc.image.transformLayer.mutationOptions(onDone));
+  const convertSmart = useMutation(trpc.image.convertToSmartObject.mutationOptions(onDone));
+  const rasterize = useMutation(trpc.image.rasterizeLayer.mutationOptions(onDone));
+  const stampVisible = useMutation(trpc.image.stampVisible.mutationOptions(onDone));
+  const createComp = useMutation(trpc.image.createComp.mutationOptions(onDone));
+  const applyComp = useMutation(trpc.image.applyComp.mutationOptions(onDone));
   const exportImage = useMutation(
     trpc.image.exportImage.mutationOptions({
       onSuccess: (d) => download(d.name, d.dataBase64, 'application/octet-stream'),
@@ -346,10 +377,15 @@ export function ImagePanel() {
     const canvas = canvasRef.current;
     canvas.width = canvas.clientWidth * devicePixelRatio;
     canvas.height = canvas.clientHeight * devicePixelRatio;
-    renderWebGpu(canvas, doc, [], { size, color, erase: tool === 'eraser' }, view).catch(
-      (e: Error) => setError(e.message),
-    );
-  }, [doc, size, color, tool, view]);
+    renderWebGpu(
+      canvas,
+      doc,
+      [],
+      { size, color, erase: tool === 'eraser' },
+      view,
+      composite.data?.dataBase64,
+    ).catch((e: Error) => setError(e.message));
+  }, [doc, size, color, tool, view, composite.data]);
 
   const newDoc = useCallback(
     () =>
@@ -1222,6 +1258,267 @@ export function ImagePanel() {
             </div>
           </details>
         )}
+        {doc && (
+          <details>
+            <summary className="cursor-pointer font-medium">Non-destructive</summary>
+            <div className="mt-1 flex flex-col gap-1">
+              <div className="flex flex-wrap gap-1">
+                {(
+                  [
+                    ['brightness-contrast', { brightness: adj.brightness, contrast: adj.contrast }],
+                    ['hue-saturation', { hue: adj.hue, saturation: adj.saturation }],
+                    ['levels', { inputBlack: 20, inputWhite: 235 }],
+                    [
+                      'curves',
+                      {
+                        curvePoints: [
+                          { x: 0, y: 0 },
+                          { x: 128, y: 160 },
+                          { x: 255, y: 255 },
+                        ],
+                      },
+                    ],
+                    ['invert', {}],
+                    ['black-white', {}],
+                    ['posterize', { levels: 4 }],
+                    ['threshold', { threshold: 128 }],
+                    [
+                      'gradient-map',
+                      { colorA: { r: 0, g: 0, b: 0 }, colorB: { r: 255, g: 255, b: 255 } },
+                    ],
+                  ] as const
+                ).map(([type, params]) => (
+                  <Button
+                    key={type}
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      docId && addAdjustmentLayer.mutate({ id: docId, type, params: { ...params } })
+                    }
+                  >
+                    {type.replace(/-/g, ' ')}
+                  </Button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-1">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    docId &&
+                    addFillLayer.mutate({
+                      id: docId,
+                      fill: { type: 'solid', color: hexToRgb(color) },
+                    })
+                  }
+                >
+                  Solid fill
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    docId &&
+                    addFillLayer.mutate({
+                      id: docId,
+                      fill: {
+                        type: 'gradient',
+                        color: hexToRgb(color),
+                        colorB: hexToRgb(bgColor),
+                        angle: 45,
+                      },
+                    })
+                  }
+                >
+                  Gradient fill
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => docId && stampVisible.mutate({ id: docId })}
+                >
+                  Stamp visible
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    docId &&
+                    createComp.mutate({ id: docId, name: `Comp ${(doc.comps?.length ?? 0) + 1}` })
+                  }
+                >
+                  New comp
+                </Button>
+              </div>
+              {(doc.comps ?? []).map((comp) => (
+                <Button
+                  key={comp.id}
+                  size="sm"
+                  variant="ghost"
+                  className="justify-start"
+                  onClick={() => docId && applyComp.mutate({ id: docId, compId: comp.id })}
+                >
+                  Apply {comp.name}
+                </Button>
+              ))}
+              {activeLayer && (
+                <>
+                  <div className="flex flex-wrap gap-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const layer = doc.layers.find((l) => l.id === activeLayer);
+                        if (docId && layer)
+                          updateLayer.mutate({
+                            id: docId,
+                            layerId: activeLayer,
+                            clipped: !layer.clipped,
+                          });
+                      }}
+                    >
+                      Toggle clipping
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        docId && convertSmart.mutate({ id: docId, layerId: activeLayer })
+                      }
+                    >
+                      Smart object
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => docId && rasterize.mutate({ id: docId, layerId: activeLayer })}
+                    >
+                      Rasterize
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        docId &&
+                        setLayerStyle.mutate({
+                          id: docId,
+                          layerId: activeLayer,
+                          styles: {
+                            dropShadow: {
+                              enabled: true,
+                              color: { r: 0, g: 0, b: 0 },
+                              opacity: 0.6,
+                              angle: 135,
+                              distance: 8,
+                              size: 12,
+                            },
+                            stroke: {
+                              enabled: true,
+                              color: hexToRgb(color),
+                              opacity: 1,
+                              size: 3,
+                              position: 'outside',
+                            },
+                          },
+                        })
+                      }
+                    >
+                      Shadow + stroke
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        docId &&
+                        setLayerStyle.mutate({
+                          id: docId,
+                          layerId: activeLayer,
+                          styles: {
+                            outerGlow: {
+                              enabled: true,
+                              color: hexToRgb(color),
+                              opacity: 0.8,
+                              size: 16,
+                            },
+                            bevel: {
+                              enabled: true,
+                              depth: 1,
+                              size: 8,
+                              angle: 135,
+                              highlightOpacity: 0.7,
+                              shadowOpacity: 0.7,
+                            },
+                          },
+                        })
+                      }
+                    >
+                      Glow + bevel
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        docId &&
+                        setLayerStyle.mutate({ id: docId, layerId: activeLayer, styles: null })
+                      }
+                    >
+                      Clear style
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    {(
+                      [
+                        ['←', { dx: -10 }],
+                        ['→', { dx: 10 }],
+                        ['↑', { dy: -10 }],
+                        ['↓', { dy: 10 }],
+                        ['Scale +', { scaleX: 1.1, scaleY: 1.1 }],
+                        ['Scale −', { scaleX: 0.9, scaleY: 0.9 }],
+                        ['Rotate 15°', { rotate: 15 }],
+                        ['Flip H', { flipH: true }],
+                        ['Flip V', { flipV: true }],
+                      ] as const
+                    ).map(([label, t]) => (
+                      <Button
+                        key={label}
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          docId &&
+                          transformLayerMut.mutate({ id: docId, layerId: activeLayer, ...t })
+                        }
+                      >
+                        {label}
+                      </Button>
+                    ))}
+                  </div>
+                  <label>
+                    Fill opacity
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      value={Math.round(
+                        (doc.layers.find((l) => l.id === activeLayer)?.fillOpacity ?? 1) * 100,
+                      )}
+                      onChange={(e) =>
+                        docId &&
+                        updateLayer.mutate({
+                          id: docId,
+                          layerId: activeLayer,
+                          fillOpacity: +e.target.value / 100,
+                        })
+                      }
+                      className="w-full"
+                    />
+                  </label>
+                </>
+              )}
+            </div>
+          </details>
+        )}
         <div className="flex items-center justify-between font-medium">
           Layers
           <Button
@@ -1259,7 +1556,16 @@ export function ImagePanel() {
                 className="min-w-0 flex-1 truncate text-left"
                 onClick={() => setActiveLayer(layer.id)}
               >
+                {layer.clipped ? '↳ ' : ''}
                 {layer.name}
+                {layer.kind === 'adjustment'
+                  ? ' ◐'
+                  : layer.kind === 'fill'
+                    ? ' ▣'
+                    : layer.kind === 'smart'
+                      ? ' ⧉'
+                      : ''}
+                {layer.styles ? ' fx' : ''}
                 {layer.maskPngBase64 ? ' ▦' : ''}
               </button>
               <select
@@ -1275,7 +1581,35 @@ export function ImagePanel() {
                   })
                 }
               >
-                {['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten'].map((m) => (
+                {[
+                  'normal',
+                  'dissolve',
+                  'darken',
+                  'multiply',
+                  'color-burn',
+                  'linear-burn',
+                  'darker-color',
+                  'lighten',
+                  'screen',
+                  'color-dodge',
+                  'linear-dodge',
+                  'lighter-color',
+                  'overlay',
+                  'soft-light',
+                  'hard-light',
+                  'vivid-light',
+                  'linear-light',
+                  'pin-light',
+                  'hard-mix',
+                  'difference',
+                  'exclusion',
+                  'subtract',
+                  'divide',
+                  'hue',
+                  'saturation',
+                  'color',
+                  'luminosity',
+                ].map((m) => (
                   <option key={m} value={m}>
                     {m}
                   </option>

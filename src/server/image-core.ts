@@ -17,7 +17,132 @@ initializeCanvas(
       colorSpace: 'srgb',
     }) as ImageData,
 );
-export type BlendMode = 'normal' | 'multiply' | 'screen' | 'overlay' | 'darken' | 'lighten';
+export type BlendMode =
+  | 'normal'
+  | 'dissolve'
+  | 'darken'
+  | 'multiply'
+  | 'color-burn'
+  | 'linear-burn'
+  | 'darker-color'
+  | 'lighten'
+  | 'screen'
+  | 'color-dodge'
+  | 'linear-dodge'
+  | 'lighter-color'
+  | 'overlay'
+  | 'soft-light'
+  | 'hard-light'
+  | 'vivid-light'
+  | 'linear-light'
+  | 'pin-light'
+  | 'hard-mix'
+  | 'difference'
+  | 'exclusion'
+  | 'subtract'
+  | 'divide'
+  | 'hue'
+  | 'saturation'
+  | 'color'
+  | 'luminosity';
+export type AdjustmentType =
+  | 'brightness-contrast'
+  | 'levels'
+  | 'curves'
+  | 'exposure'
+  | 'vibrance'
+  | 'hue-saturation'
+  | 'color-balance'
+  | 'black-white'
+  | 'photo-filter'
+  | 'channel-mixer'
+  | 'invert'
+  | 'posterize'
+  | 'threshold'
+  | 'gradient-map';
+export interface AdjustmentParams {
+  brightness?: number;
+  contrast?: number;
+  saturation?: number;
+  hue?: number;
+  lightness?: number;
+  vibrance?: number;
+  exposure?: number;
+  offset?: number;
+  gamma?: number;
+  levels?: number;
+  threshold?: number;
+  inputBlack?: number;
+  inputWhite?: number;
+  outputBlack?: number;
+  outputWhite?: number;
+  curvePoints?: { x: number; y: number }[];
+  color?: { r: number; g: number; b: number };
+  density?: number;
+  shadows?: number[];
+  midtones?: number[];
+  highlights?: number[];
+  mixer?: number[][];
+  colorA?: { r: number; g: number; b: number };
+  colorB?: { r: number; g: number; b: number };
+  reverse?: boolean;
+}
+export interface LayerStyle {
+  dropShadow?: {
+    enabled: boolean;
+    color: RgbLike;
+    opacity: number;
+    angle: number;
+    distance: number;
+    size: number;
+    spread?: number;
+  };
+  outerGlow?: { enabled: boolean; color: RgbLike; opacity: number; size: number; spread?: number };
+  innerShadow?: {
+    enabled: boolean;
+    color: RgbLike;
+    opacity: number;
+    angle: number;
+    distance: number;
+    size: number;
+  };
+  innerGlow?: { enabled: boolean; color: RgbLike; opacity: number; size: number };
+  stroke?: {
+    enabled: boolean;
+    color: RgbLike;
+    opacity: number;
+    size: number;
+    position: 'outside' | 'inside' | 'center';
+  };
+  colorOverlay?: { enabled: boolean; color: RgbLike; opacity: number; blendMode?: BlendMode };
+  gradientOverlay?: {
+    enabled: boolean;
+    colorA: RgbLike;
+    colorB: RgbLike;
+    opacity: number;
+    angle: number;
+    style: 'linear' | 'radial';
+    reverse?: boolean;
+  };
+  satin?: {
+    enabled: boolean;
+    color: RgbLike;
+    opacity: number;
+    angle: number;
+    distance: number;
+    size: number;
+    invert?: boolean;
+  };
+  bevel?: {
+    enabled: boolean;
+    depth: number;
+    size: number;
+    angle: number;
+    highlightOpacity: number;
+    shadowOpacity: number;
+  };
+}
+type RgbLike = { r: number; g: number; b: number };
 export interface ImageLayer {
   id: string;
   name: string;
@@ -27,6 +152,24 @@ export interface ImageLayer {
   pngBase64: string;
   maskPngBase64?: string | null;
   maskEnabled?: boolean;
+  kind?: 'raster' | 'adjustment' | 'fill' | 'smart';
+  adjustment?: { type: AdjustmentType; params: AdjustmentParams };
+  fill?: {
+    type: 'solid' | 'gradient';
+    color: RgbLike;
+    colorB?: RgbLike;
+    angle?: number;
+    style?: 'linear' | 'radial';
+    reverse?: boolean;
+  };
+  clipped?: boolean;
+  fillOpacity?: number;
+  styles?: LayerStyle;
+  smartSourcePngBase64?: string;
+  groupId?: string | null;
+  groupName?: string;
+  locked?: boolean;
+  colorLabel?: string | null;
 }
 export interface ImageSelection {
   kind: 'rect' | 'ellipse' | 'polygon';
@@ -47,6 +190,11 @@ export interface ImageDocument {
   updatedAt: string;
   resolution?: number;
   selection?: ImageSelection | null;
+  comps?: {
+    id: string;
+    name: string;
+    state: Record<string, { visible: boolean; opacity: number }>;
+  }[];
 }
 export const newId = () => crypto.randomUUID();
 const blankPng = async (w: number, h: number, rgba = { r: 0, g: 0, b: 0, alpha: 0 }) =>
@@ -190,7 +338,35 @@ export async function applyBrushStroke(
     : { ...layer, pngBase64: png.toString('base64') };
 }
 
-const BLENDS: BlendMode[] = ['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten'];
+const BLENDS: BlendMode[] = [
+  'normal',
+  'dissolve',
+  'darken',
+  'multiply',
+  'color-burn',
+  'linear-burn',
+  'darker-color',
+  'lighten',
+  'screen',
+  'color-dodge',
+  'linear-dodge',
+  'lighter-color',
+  'overlay',
+  'soft-light',
+  'hard-light',
+  'vivid-light',
+  'linear-light',
+  'pin-light',
+  'hard-mix',
+  'difference',
+  'exclusion',
+  'subtract',
+  'divide',
+  'hue',
+  'saturation',
+  'color',
+  'luminosity',
+];
 const toBlend = (m?: string): BlendMode =>
   BLENDS.includes(m as BlendMode) ? (m as BlendMode) : 'normal';
 
@@ -303,51 +479,731 @@ export async function savePsd(doc: ImageDocument): Promise<Buffer> {
   });
 }
 
-/** Sharp server composite/export (blend modes map to libvips blends). */
+/** Slice 3: non-destructive stack compositor. Sequential raw compositing:
+ * adjustment layers transform the accumulated composite below them, fill
+ * layers generate pixels from parameters, clipping restricts a layer to
+ * the alpha of the nearest unclipped layer below, layer styles render
+ * from the layer alpha, fill opacity excludes styles. */
+type Raw = { data: Buffer; width: number; height: number };
+async function rawPng(pngBase64: string): Promise<Raw> {
+  const { data, info } = await sharp(Buffer.from(pngBase64, 'base64'))
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return { data, width: info.width, height: info.height };
+}
+const clamp255 = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
+
+function blendChannel(mode: BlendMode, b: number, s: number): number {
+  switch (mode) {
+    case 'multiply':
+      return (b * s) / 255;
+    case 'screen':
+      return 255 - ((255 - b) * (255 - s)) / 255;
+    case 'darken':
+      return Math.min(b, s);
+    case 'lighten':
+      return Math.max(b, s);
+    case 'color-burn':
+      return s <= 0 ? 0 : 255 - Math.min(255, ((255 - b) * 255) / s);
+    case 'linear-burn':
+      return Math.max(0, b + s - 255);
+    case 'color-dodge':
+      return s >= 255 ? 255 : Math.min(255, (b * 255) / (255 - s));
+    case 'linear-dodge':
+      return Math.min(255, b + s);
+    case 'overlay':
+      return b < 128 ? (2 * b * s) / 255 : 255 - (2 * (255 - b) * (255 - s)) / 255;
+    case 'soft-light': {
+      const bf = b / 255,
+        sf = s / 255;
+      return 255 * ((1 - 2 * sf) * bf * bf + 2 * sf * bf);
+    }
+    case 'hard-light':
+      return s < 128 ? (2 * b * s) / 255 : 255 - (2 * (255 - b) * (255 - s)) / 255;
+    case 'vivid-light':
+      return s < 128
+        ? blendChannel('color-burn', b, 2 * s)
+        : blendChannel('color-dodge', b, 2 * (s - 128));
+    case 'linear-light':
+      return s < 128
+        ? blendChannel('linear-burn', b, 2 * s)
+        : blendChannel('linear-dodge', b, 2 * (s - 128));
+    case 'pin-light':
+      return s < 128 ? Math.min(b, 2 * s) : Math.max(b, 2 * (s - 128));
+    case 'hard-mix':
+      return blendChannel('vivid-light', b, s) < 128 ? 0 : 255;
+    case 'difference':
+      return Math.abs(b - s);
+    case 'exclusion':
+      return b + s - (2 * b * s) / 255;
+    case 'subtract':
+      return Math.max(0, b - s);
+    case 'divide':
+      return s <= 0 ? 255 : Math.min(255, (b * 255) / s);
+    default:
+      return s;
+  }
+}
+function rgbToHsl(r: number, g: number, b: number): [number, number, number] {
+  r /= 255;
+  g /= 255;
+  b /= 255;
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b),
+    l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  const h =
+    max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return [h / 6, s, l];
+}
+function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+  if (!s) return [l * 255, l * 255, l * 255];
+  const q = l < 0.5 ? l * (1 + s) : l + s - l * s,
+    p = 2 * l - q;
+  const f = (t: number) => {
+    t = ((t % 1) + 1) % 1;
+    if (t < 1 / 6) return p + (q - p) * 6 * t;
+    if (t < 1 / 2) return q;
+    if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+    return p;
+  };
+  return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+}
+function blendPixelMode(mode: BlendMode, dst: number[], src: number[]): number[] {
+  if (mode === 'darker-color' || mode === 'lighter-color') {
+    const lum = (c: number[]) => 0.299 * c[0]! + 0.587 * c[1]! + 0.114 * c[2]!;
+    return (mode === 'darker-color') === lum(src) < lum(dst) ? src : dst;
+  }
+  if (mode === 'hue' || mode === 'saturation' || mode === 'color' || mode === 'luminosity') {
+    const [dh, ds, dl] = rgbToHsl(dst[0]!, dst[1]!, dst[2]!);
+    const [sh, ss, sl] = rgbToHsl(src[0]!, src[1]!, src[2]!);
+    if (mode === 'hue') return hslToRgb(sh, ds, dl);
+    if (mode === 'saturation') return hslToRgb(dh, ss, dl);
+    if (mode === 'color') return hslToRgb(sh, ss, dl);
+    return hslToRgb(dh, ds, sl);
+  }
+  return [0, 1, 2].map((c) => blendChannel(mode, dst[c]!, src[c]!));
+}
+
+/** Composite src over dst (both doc-sized raw), honouring blend + alpha scale. */
+function compositeOver(
+  dst: Raw,
+  src: Raw,
+  mode: BlendMode,
+  alphaScale: number,
+  clipAlpha?: Buffer,
+) {
+  for (let i = 0, p = 0; i < dst.data.length; i += 4, p++) {
+    let sa = (src.data[i + 3]! / 255) * alphaScale;
+    if (clipAlpha) sa *= clipAlpha[p]! / 255;
+    if (mode === 'dissolve') {
+      // Deterministic hash dither so exports are reproducible.
+      const hash = ((p * 2654435761) >>> 0) / 4294967296;
+      sa = hash < sa ? 1 : 0;
+    }
+    if (sa <= 0) continue;
+    const da = dst.data[i + 3]! / 255;
+    const outA = sa + da * (1 - sa);
+    const blended = blendPixelMode(
+      mode,
+      [dst.data[i]!, dst.data[i + 1]!, dst.data[i + 2]!],
+      [src.data[i]!, src.data[i + 1]!, src.data[i + 2]!],
+    );
+    for (let c = 0; c < 3; c++) {
+      const srcC = da > 0 ? blended[c]! : src.data[i + c]!;
+      dst.data[i + c] = clamp255(
+        (srcC * sa + dst.data[i + c]! * da * (1 - sa)) / Math.max(outA, 0.0001),
+      );
+    }
+    dst.data[i + 3] = clamp255(outA * 255);
+  }
+}
+
+export function applyAdjustmentPixel(
+  type: AdjustmentType,
+  params: AdjustmentParams,
+  r: number,
+  g: number,
+  b: number,
+): [number, number, number] {
+  const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+  switch (type) {
+    case 'invert':
+      return [255 - r, 255 - g, 255 - b];
+    case 'posterize': {
+      const n = Math.max(2, params.levels ?? 4);
+      const q = (v: number) => clamp255((Math.round((v / 255) * (n - 1)) / (n - 1)) * 255);
+      return [q(r), q(g), q(b)];
+    }
+    case 'threshold': {
+      const v = gray >= (params.threshold ?? 128) ? 255 : 0;
+      return [v, v, v];
+    }
+    case 'black-white': {
+      const v = clamp255(gray + (params.brightness ?? 0) * 255);
+      const tint = params.color;
+      return tint
+        ? [clamp255((v + tint.r) / 2), clamp255((v + tint.g) / 2), clamp255((v + tint.b) / 2)]
+        : [v, v, v];
+    }
+    case 'levels': {
+      const ib = params.inputBlack ?? 0,
+        iw = Math.max(ib + 1, params.inputWhite ?? 255);
+      const ob = params.outputBlack ?? 0,
+        ow = params.outputWhite ?? 255;
+      const gamma = params.gamma ?? 1;
+      const f = (v: number) =>
+        clamp255(ob + (ow - ob) * Math.max(0, Math.min(1, (v - ib) / (iw - ib))) ** (1 / gamma));
+      return [f(r), f(g), f(b)];
+    }
+    case 'curves': {
+      const pts = [
+        ...(params.curvePoints ?? [
+          { x: 0, y: 0 },
+          { x: 255, y: 255 },
+        ]),
+      ].sort((a, c) => a.x - c.x);
+      const f = (v: number) => {
+        for (let i = 1; i < pts.length; i++) {
+          if (v <= pts[i]!.x) {
+            const a = pts[i - 1]!,
+              c = pts[i]!;
+            const t = c.x === a.x ? 0 : (v - a.x) / (c.x - a.x);
+            return clamp255(a.y + (c.y - a.y) * t);
+          }
+        }
+        return clamp255(pts[pts.length - 1]!.y);
+      };
+      return [f(r), f(g), f(b)];
+    }
+    case 'exposure': {
+      const mul = 2 ** (params.exposure ?? 0);
+      const f = (v: number) =>
+        clamp255(
+          255 * Math.max(0, (v / 255) * mul + (params.offset ?? 0)) ** (1 / (params.gamma ?? 1)),
+        );
+      return [f(r), f(g), f(b)];
+    }
+    case 'gradient-map': {
+      const a = params.colorA ?? { r: 0, g: 0, b: 0 };
+      const c = params.colorB ?? { r: 255, g: 255, b: 255 };
+      const t = params.reverse ? 1 - gray / 255 : gray / 255;
+      return [
+        clamp255(a.r + (c.r - a.r) * t),
+        clamp255(a.g + (c.g - a.g) * t),
+        clamp255(a.b + (c.b - a.b) * t),
+      ];
+    }
+    case 'photo-filter': {
+      const color = params.color ?? { r: 255, g: 160, b: 60 };
+      const d = (params.density ?? 0.25) * 0.5;
+      return [
+        clamp255(r * (1 - d) + color.r * d * (r / 128)),
+        clamp255(g * (1 - d) + color.g * d * (g / 128)),
+        clamp255(b * (1 - d) + color.b * d * (b / 128)),
+      ];
+    }
+    case 'channel-mixer': {
+      const m = params.mixer ?? [
+        [1, 0, 0],
+        [0, 1, 0],
+        [0, 0, 1],
+      ];
+      return [0, 1, 2].map((row) =>
+        clamp255(m[row]![0]! * r + m[row]![1]! * g + m[row]![2]! * b),
+      ) as [number, number, number];
+    }
+    case 'color-balance': {
+      const shift = (range: number[] | undefined, weight: number) =>
+        [0, 1, 2].map((c) => (range?.[c] ?? 0) * weight * 127);
+      const sw = Math.max(0, 1 - gray / 128),
+        hw = Math.max(0, gray / 128 - 1);
+      const mw = 1 - Math.abs(gray / 128 - 1);
+      const s = shift(params.shadows, sw),
+        m = shift(params.midtones, mw),
+        h = shift(params.highlights, hw);
+      return [
+        clamp255(r + s[0]! + m[0]! + h[0]!),
+        clamp255(g + s[1]! + m[1]! + h[1]!),
+        clamp255(b + s[2]! + m[2]! + h[2]!),
+      ];
+    }
+    case 'vibrance': {
+      const amount = (params.vibrance ?? 0) + (params.saturation ?? 0);
+      const max = Math.max(r, g, b),
+        avg = (r + g + b) / 3;
+      const boost = 1 + amount * (1 - Math.abs(max - avg) / 255);
+      return [
+        clamp255(avg + (r - avg) * boost),
+        clamp255(avg + (g - avg) * boost),
+        clamp255(avg + (b - avg) * boost),
+      ];
+    }
+    case 'hue-saturation': {
+      const [h, s, l] = rgbToHsl(r, g, b);
+      const out = hslToRgb(
+        h + (params.hue ?? 0) / 360,
+        Math.max(0, Math.min(1, s * (1 + (params.saturation ?? 0)))),
+        Math.max(0, Math.min(1, l + (params.lightness ?? 0))),
+      );
+      return [clamp255(out[0]), clamp255(out[1]), clamp255(out[2])];
+    }
+    default: {
+      // brightness-contrast
+      const brightness = (params.brightness ?? 0) * 255;
+      const contrast = params.contrast ?? 0;
+      const factor = (259 * (contrast * 255 + 255)) / (255 * (259 - contrast * 255));
+      const f = (v: number) => clamp255(factor * (v + brightness - 128) + 128);
+      return [f(r), f(g), f(b)];
+    }
+  }
+}
+
+async function blurredSilhouette(
+  alpha: Buffer,
+  width: number,
+  height: number,
+  color: RgbLike,
+  dx: number,
+  dy: number,
+  blur: number,
+  spread = 0,
+): Promise<Raw> {
+  const data = Buffer.alloc(width * height * 4);
+  for (let y = 0; y < height; y++)
+    for (let x = 0; x < width; x++) {
+      const sx = x - dx,
+        sy = y - dy;
+      let a = 0;
+      const r = Math.max(0, Math.round(spread));
+      for (let oy = -r; oy <= r; oy++)
+        for (let ox = -r; ox <= r; ox++) {
+          const px = sx + ox,
+            py = sy + oy;
+          if (px >= 0 && py >= 0 && px < width && py < height)
+            a = Math.max(a, alpha[py * width + px]!);
+        }
+      const i = (y * width + x) * 4;
+      data[i] = color.r;
+      data[i + 1] = color.g;
+      data[i + 2] = color.b;
+      data[i + 3] = a;
+    }
+  if (blur > 0.3) {
+    const blurred = await sharp(data, { raw: { width, height, channels: 4 } })
+      .blur(Math.min(100, blur))
+      .ensureAlpha()
+      .raw()
+      .toBuffer();
+    return { data: blurred, width, height };
+  }
+  return { data, width, height };
+}
+
+async function renderLayerWithStyles(
+  doc: ImageDocument,
+  layer: ImageLayer,
+  clipAlpha?: Buffer,
+): Promise<Raw> {
+  const width = doc.width,
+    height = doc.height;
+  const out: Raw = { data: Buffer.alloc(width * height * 4), width, height };
+  let pixels: Raw;
+  if (layer.kind === 'fill' && layer.fill) {
+    const data = Buffer.alloc(width * height * 4);
+    const angle = ((layer.fill.angle ?? 0) * Math.PI) / 180;
+    const dx = Math.cos(angle),
+      dy = Math.sin(angle);
+    const extent = Math.abs(width * dx) + Math.abs(height * dy) || 1;
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        let color = layer.fill.color;
+        if (layer.fill.type === 'gradient' && layer.fill.colorB) {
+          let t =
+            layer.fill.style === 'radial'
+              ? Math.hypot(x - width / 2, y - height / 2) / (Math.max(width, height) / 2)
+              : (x * dx + y * dy) / extent;
+          t = Math.max(0, Math.min(1, layer.fill.reverse ? 1 - t : t));
+          color = {
+            r: clamp255(layer.fill.color.r + (layer.fill.colorB.r - layer.fill.color.r) * t),
+            g: clamp255(layer.fill.color.g + (layer.fill.colorB.g - layer.fill.color.g) * t),
+            b: clamp255(layer.fill.color.b + (layer.fill.colorB.b - layer.fill.color.b) * t),
+          };
+        }
+        data[i] = color.r;
+        data[i + 1] = color.g;
+        data[i + 2] = color.b;
+        data[i + 3] = 255;
+      }
+    pixels = { data, width, height };
+  } else {
+    pixels = await rawPng(layer.pngBase64);
+  }
+  // Mask multiplies layer alpha (styles follow masked alpha, Photoshop default).
+  if (layer.maskPngBase64 && layer.maskEnabled !== false) {
+    const mask = await rawPng(layer.maskPngBase64);
+    for (let i = 0; i < pixels.data.length; i += 4)
+      pixels.data[i + 3] = Math.round((pixels.data[i + 3]! * mask.data[i]!) / 255);
+  }
+  const alpha = Buffer.alloc(width * height);
+  for (let p = 0; p < width * height; p++) alpha[p] = pixels.data[p * 4 + 3]!;
+  const styles = layer.styles;
+  const offset = (angleDeg: number, distance: number) => {
+    const rad = ((angleDeg - 90) * Math.PI) / 180;
+    return { dx: Math.round(Math.cos(rad) * distance), dy: Math.round(Math.sin(rad) * distance) };
+  };
+  if (styles?.dropShadow?.enabled) {
+    const s = styles.dropShadow;
+    const { dx, dy } = offset(s.angle, s.distance);
+    compositeOver(
+      out,
+      await blurredSilhouette(alpha, width, height, s.color, dx, dy, s.size / 2, s.spread),
+      'normal',
+      s.opacity * layer.opacity,
+      clipAlpha,
+    );
+  }
+  if (styles?.outerGlow?.enabled) {
+    const s = styles.outerGlow;
+    compositeOver(
+      out,
+      await blurredSilhouette(alpha, width, height, s.color, 0, 0, s.size / 2, s.spread),
+      'screen',
+      s.opacity * layer.opacity,
+      clipAlpha,
+    );
+  }
+  if (styles?.stroke?.enabled && styles.stroke.position !== 'inside') {
+    const s = styles.stroke;
+    const ring = await blurredSilhouette(alpha, width, height, s.color, 0, 0, 0, s.size);
+    for (let p = 0; p < width * height; p++)
+      if (s.position === 'outside')
+        ring.data[p * 4 + 3] = Math.max(0, ring.data[p * 4 + 3]! - alpha[p]!);
+    compositeOver(out, ring, 'normal', s.opacity * layer.opacity, clipAlpha);
+  }
+  // Layer pixels at fill opacity; styles above/below use full opacity.
+  compositeOver(out, pixels, 'normal', layer.opacity * (layer.fillOpacity ?? 1), clipAlpha);
+  if (styles?.colorOverlay?.enabled) {
+    const s = styles.colorOverlay;
+    const overlay = await blurredSilhouette(alpha, width, height, s.color, 0, 0, 0);
+    compositeOver(out, overlay, s.blendMode ?? 'normal', s.opacity * layer.opacity, clipAlpha);
+  }
+  if (styles?.gradientOverlay?.enabled) {
+    const s = styles.gradientOverlay;
+    const data = Buffer.alloc(width * height * 4);
+    const angle = (s.angle * Math.PI) / 180;
+    const extent = Math.abs(width * Math.cos(angle)) + Math.abs(height * Math.sin(angle)) || 1;
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++) {
+        const i = (y * width + x) * 4;
+        let t =
+          s.style === 'radial'
+            ? Math.hypot(x - width / 2, y - height / 2) / (Math.max(width, height) / 2)
+            : (x * Math.cos(angle) + y * Math.sin(angle)) / extent;
+        t = Math.max(0, Math.min(1, s.reverse ? 1 - t : t));
+        data[i] = clamp255(s.colorA.r + (s.colorB.r - s.colorA.r) * t);
+        data[i + 1] = clamp255(s.colorA.g + (s.colorB.g - s.colorA.g) * t);
+        data[i + 2] = clamp255(s.colorA.b + (s.colorB.b - s.colorA.b) * t);
+        data[i + 3] = alpha[y * width + x]!;
+      }
+    compositeOver(out, { data, width, height }, 'normal', s.opacity * layer.opacity, clipAlpha);
+  }
+  if (styles?.innerShadow?.enabled) {
+    const s = styles.innerShadow;
+    const { dx, dy } = offset(s.angle, s.distance);
+    const shadow = await blurredSilhouette(alpha, width, height, s.color, dx, dy, s.size / 2);
+    for (let p = 0; p < width * height; p++)
+      shadow.data[p * 4 + 3] = Math.min(
+        alpha[p]!,
+        Math.max(0, alpha[p]! - shadow.data[p * 4 + 3]! + 0)
+          ? alpha[p]! - Math.min(alpha[p]!, shadow.data[p * 4 + 3]!)
+          : 0,
+      );
+    compositeOver(out, shadow, 'multiply', s.opacity * layer.opacity, clipAlpha);
+  }
+  if (styles?.innerGlow?.enabled) {
+    const s = styles.innerGlow;
+    const glow = await blurredSilhouette(alpha, width, height, s.color, 0, 0, s.size / 2);
+    for (let p = 0; p < width * height; p++)
+      glow.data[p * 4 + 3] = Math.max(0, alpha[p]! - glow.data[p * 4 + 3]!);
+    compositeOver(out, glow, 'screen', s.opacity * layer.opacity, clipAlpha);
+  }
+  if (styles?.satin?.enabled) {
+    const s = styles.satin;
+    const { dx, dy } = offset(s.angle, s.distance);
+    const a1 = await blurredSilhouette(alpha, width, height, s.color, dx, dy, s.size / 2);
+    const a2 = await blurredSilhouette(alpha, width, height, s.color, -dx, -dy, s.size / 2);
+    for (let p = 0; p < width * height; p++) {
+      const v = Math.abs(a1.data[p * 4 + 3]! - a2.data[p * 4 + 3]!);
+      a1.data[p * 4 + 3] = Math.min(alpha[p]!, s.invert ? 255 - v : v);
+    }
+    compositeOver(out, a1, 'multiply', s.opacity * layer.opacity, clipAlpha);
+  }
+  if (styles?.bevel?.enabled) {
+    const s = styles.bevel;
+    const { dx, dy } = offset(s.angle, Math.max(1, s.size / 2));
+    const hi = await blurredSilhouette(
+      alpha,
+      width,
+      height,
+      { r: 255, g: 255, b: 255 },
+      dx,
+      dy,
+      s.size / 2,
+    );
+    const lo = await blurredSilhouette(
+      alpha,
+      width,
+      height,
+      { r: 0, g: 0, b: 0 },
+      -dx,
+      -dy,
+      s.size / 2,
+    );
+    for (let p = 0; p < width * height; p++) {
+      hi.data[p * 4 + 3] = Math.max(0, alpha[p]! - hi.data[p * 4 + 3]!);
+      lo.data[p * 4 + 3] = Math.max(0, alpha[p]! - lo.data[p * 4 + 3]!);
+    }
+    compositeOver(
+      out,
+      hi,
+      'screen',
+      s.highlightOpacity * layer.opacity * Math.min(1, s.depth),
+      clipAlpha,
+    );
+    compositeOver(
+      out,
+      lo,
+      'multiply',
+      s.shadowOpacity * layer.opacity * Math.min(1, s.depth),
+      clipAlpha,
+    );
+  }
+  if (styles?.stroke?.enabled && styles.stroke.position === 'inside') {
+    const s = styles.stroke;
+    const inner = await blurredSilhouette(alpha, width, height, s.color, 0, 0, 0, 0);
+    const shrunk = await blurredSilhouette(alpha, width, height, s.color, 0, 0, s.size / 2);
+    for (let p = 0; p < width * height; p++)
+      inner.data[p * 4 + 3] = Math.max(0, alpha[p]! - shrunk.data[p * 4 + 3]!);
+    compositeOver(out, inner, 'normal', s.opacity * layer.opacity, clipAlpha);
+  }
+  return out;
+}
+
+export async function compositeRaw(doc: ImageDocument): Promise<Raw> {
+  const out: Raw = {
+    data: Buffer.alloc(doc.width * doc.height * 4),
+    width: doc.width,
+    height: doc.height,
+  };
+  let clipBaseAlpha: Buffer | undefined;
+  for (const layer of doc.layers) {
+    if (!layer.visible) continue;
+    const clip = layer.clipped ? clipBaseAlpha : undefined;
+    if (layer.kind === 'adjustment' && layer.adjustment) {
+      let mask: Raw | undefined;
+      if (layer.maskPngBase64 && layer.maskEnabled !== false)
+        mask = await rawPng(layer.maskPngBase64);
+      for (let p = 0, i = 0; i < out.data.length; i += 4, p++) {
+        if (!out.data[i + 3]) continue;
+        let a = layer.opacity;
+        if (mask) a *= mask.data[i]! / 255;
+        if (clip) a *= clip[p]! / 255;
+        if (a <= 0) continue;
+        const [r, g, b] = applyAdjustmentPixel(
+          layer.adjustment.type,
+          layer.adjustment.params,
+          out.data[i]!,
+          out.data[i + 1]!,
+          out.data[i + 2]!,
+        );
+        out.data[i] = clamp255(out.data[i]! * (1 - a) + r * a);
+        out.data[i + 1] = clamp255(out.data[i + 1]! * (1 - a) + g * a);
+        out.data[i + 2] = clamp255(out.data[i + 2]! * (1 - a) + b * a);
+      }
+      continue;
+    }
+    const rendered = await renderLayerWithStyles(doc, layer, clip);
+    compositeOver(out, rendered, layer.blendMode, 1);
+    if (!layer.clipped) {
+      // Nearest unclipped layer becomes the clipping base for layers above.
+      const base = await rawPng(layer.pngBase64);
+      clipBaseAlpha = Buffer.alloc(doc.width * doc.height);
+      for (let p = 0; p < clipBaseAlpha.length; p++)
+        clipBaseAlpha[p] = layer.kind === 'fill' ? 255 : base.data[p * 4 + 3]!;
+      if (layer.maskPngBase64 && layer.maskEnabled !== false) {
+        const mask = await rawPng(layer.maskPngBase64);
+        for (let p = 0; p < clipBaseAlpha.length; p++)
+          clipBaseAlpha[p] = Math.round((clipBaseAlpha[p]! * mask.data[p * 4]!) / 255);
+      }
+    }
+  }
+  return out;
+}
+
+/** Server composite/export of record (all blend modes, adjustment/fill
+ * layers, clipping, styles, fill opacity). */
 export async function exportPng(doc: ImageDocument): Promise<Buffer> {
-  const visible = doc.layers.filter((l) => l.visible);
-  const base = sharp({
-    create: {
-      width: doc.width,
-      height: doc.height,
-      channels: 4,
-      background: { r: 0, g: 0, b: 0, alpha: 0 },
-    },
-  });
-  const inputs = await Promise.all(
-    visible.map(async (l) => {
-      let input = Buffer.from(l.pngBase64, 'base64');
-      if (l.maskPngBase64 && l.maskEnabled !== false) {
-        const layerRaw = await sharp(input)
-          .ensureAlpha()
-          .raw()
-          .toBuffer({ resolveWithObject: true });
-        const maskRaw = await sharp(Buffer.from(l.maskPngBase64, 'base64'))
-          .ensureAlpha()
-          .raw()
-          .toBuffer({ resolveWithObject: true });
-        for (let i = 0; i < layerRaw.data.length; i += 4)
-          layerRaw.data[i + 3] = Math.round((layerRaw.data[i + 3]! * maskRaw.data[i]!) / 255);
-        input = await sharp(layerRaw.data, {
-          raw: { width: layerRaw.info.width, height: layerRaw.info.height, channels: 4 },
-        })
-          .png()
-          .toBuffer();
-      }
-      if (l.opacity < 1) {
-        const { data, info } = await sharp(input)
-          .ensureAlpha()
-          .raw()
-          .toBuffer({ resolveWithObject: true });
-        for (let i = 3; i < data.length; i += 4) data[i] = Math.round(data[i]! * l.opacity);
-        input = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } })
-          .png()
-          .toBuffer();
-      }
-      return { input, blend: l.blendMode === 'normal' ? ('over' as const) : l.blendMode };
-    }),
-  );
-  return base.composite(inputs).png().toBuffer();
+  const raw = await compositeRaw(doc);
+  return sharp(raw.data, { raw: { width: raw.width, height: raw.height, channels: 4 } })
+    .png()
+    .toBuffer();
+}
+
+export async function adjustmentLayer(
+  doc: ImageDocument,
+  type: AdjustmentType,
+  params: AdjustmentParams,
+): Promise<ImageLayer> {
+  return {
+    id: newId(),
+    name: type.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase()),
+    visible: true,
+    opacity: 1,
+    blendMode: 'normal',
+    kind: 'adjustment',
+    adjustment: { type, params },
+    pngBase64: await blankPng(doc.width, doc.height),
+    maskEnabled: true,
+    maskPngBase64: (
+      await addLayerMask(
+        {
+          id: '',
+          name: '',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: await blankPng(doc.width, doc.height),
+        },
+        { ...doc, selection: doc.selection ?? null },
+        doc.selection ? 'selection' : 'reveal',
+      )
+    ).maskPngBase64,
+  };
+}
+export async function fillLayerFromParams(
+  doc: ImageDocument,
+  fill: NonNullable<ImageLayer['fill']>,
+): Promise<ImageLayer> {
+  return {
+    id: newId(),
+    name: fill.type === 'solid' ? 'Color Fill' : 'Gradient Fill',
+    visible: true,
+    opacity: 1,
+    blendMode: 'normal',
+    kind: 'fill',
+    fill,
+    pngBase64: await blankPng(doc.width, doc.height),
+    maskEnabled: true,
+    maskPngBase64: (
+      await addLayerMask(
+        {
+          id: '',
+          name: '',
+          visible: true,
+          opacity: 1,
+          blendMode: 'normal',
+          pngBase64: await blankPng(doc.width, doc.height),
+        },
+        doc,
+        'reveal',
+      )
+    ).maskPngBase64,
+  };
+}
+/** Free-transform layer content (translate/scale/rotate/flip) server-side. */
+export async function transformLayer(
+  layer: ImageLayer,
+  doc: ImageDocument,
+  t: {
+    dx?: number;
+    dy?: number;
+    scaleX?: number;
+    scaleY?: number;
+    rotate?: number;
+    flipH?: boolean;
+    flipV?: boolean;
+  },
+): Promise<ImageLayer> {
+  const apply = async (pngBase64: string) => {
+    let img = sharp(Buffer.from(pngBase64, 'base64'));
+    if (t.flipH) img = img.flop();
+    if (t.flipV) img = img.flip();
+    const sx = t.scaleX ?? 1,
+      sy = t.scaleY ?? 1;
+    const rad = ((t.rotate ?? 0) * Math.PI) / 180;
+    const cos = Math.cos(rad),
+      sin = Math.sin(rad);
+    // Affine about centre, then translate: sharp affine maps output->input
+    // via matrix + offset; use forward-equivalent inverse.
+    const a = cos * sx,
+      b = -sin * sy,
+      c = sin * sx,
+      d = cos * sy;
+    const det = a * d - b * c || 1;
+    const ia = d / det,
+      ib = -b / det,
+      ic = -c / det,
+      idd = a / det;
+    const cx = doc.width / 2,
+      cy = doc.height / 2;
+    const ox = cx - (ia * (cx - (t.dx ?? 0)) + ib * (cy - (t.dy ?? 0)));
+    const oy = cy - (ic * (cx - (t.dx ?? 0)) + idd * (cy - (t.dy ?? 0)));
+    const buf = await img
+      .affine([ia, ib, ic, idd], { background: { r: 0, g: 0, b: 0, alpha: 0 }, idx: ox, idy: oy })
+      .png()
+      .toBuffer();
+    // Affine may change canvas size; normalise back to document size.
+    const meta = await sharp(buf).metadata();
+    if (meta.width === doc.width && meta.height === doc.height) return buf.toString('base64');
+    const canvas = sharp({
+      create: {
+        width: doc.width,
+        height: doc.height,
+        channels: 4,
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      },
+    });
+    const left = Math.round((doc.width - (meta.width ?? doc.width)) / 2);
+    const top = Math.round((doc.height - (meta.height ?? doc.height)) / 2);
+    const input = await sharp(buf)
+      .extract({
+        left: Math.max(0, -left),
+        top: Math.max(0, -top),
+        width: Math.min(meta.width ?? doc.width, doc.width - Math.max(0, left)),
+        height: Math.min(meta.height ?? doc.height, doc.height - Math.max(0, top)),
+      })
+      .png()
+      .toBuffer();
+    return (
+      await canvas
+        .composite([{ input, left: Math.max(0, left), top: Math.max(0, top) }])
+        .png()
+        .toBuffer()
+    ).toString('base64');
+  };
+  return {
+    ...layer,
+    pngBase64: await apply(layer.pngBase64),
+    maskPngBase64: layer.maskPngBase64 ? await apply(layer.maskPngBase64) : layer.maskPngBase64,
+  };
+}
+export function convertToSmartObject(layer: ImageLayer): ImageLayer {
+  return { ...layer, kind: 'smart', smartSourcePngBase64: layer.pngBase64, name: layer.name };
+}
+export function rasterizeLayer(layer: ImageLayer): ImageLayer {
+  return {
+    ...layer,
+    kind: 'raster',
+    adjustment: undefined,
+    fill: undefined,
+    smartSourcePngBase64: undefined,
+    styles: undefined,
+  };
 }
 
 export async function importImage(name: string, buffer: Buffer): Promise<ImageDocument> {
