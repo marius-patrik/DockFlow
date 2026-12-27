@@ -8,6 +8,7 @@ import {
   Upload,
   X,
 } from '@/components/AnimatedIcon';
+import { SurfaceIntro } from '@/components/SurfaceIntro';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -178,6 +179,7 @@ export function ContextMenuEditor() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 px-6 pt-5 pb-10">
+      <SurfaceIntro id="context-menu" />
       <section className="space-y-3">
         <div>
           <h3 className="text-sm font-medium">Context menu</h3>

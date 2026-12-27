@@ -1,6 +1,25 @@
 /** Slovak translations — lazy-loaded by ensureLanguage (perf budget:
  * only English ships in the initial chunk). */
 export default {
+  surfaceIntro: {
+    gotIt: 'Rozumiem',
+    learnMore: 'Viac informácií',
+    'shell-layout': {
+      title: 'Usporiadajte prostredie',
+      purpose: 'Pretiahnite prvky titulkového, stavového a bočného panela, kam chcete, alebo ich pridajte a odoberte.',
+      safety: 'Zmeny platia okamžite a ukladajú sa automaticky — Obnoviť kedykoľvek vráti predvolené rozloženie.',
+    },
+    'theme-stack': {
+      title: 'Vrstvite motívy ako vrstvy',
+      purpose: 'Profily a vrstvy motívov sa aplikujú zhora nadol; neskoršie vrstvy prepisujú skoršie.',
+      safety: 'Nič sa neprepíše natrvalo: vrstvu vypnite alebo prepnite profil a úpravy zostanú uložené pre každý profil.',
+    },
+    'context-menu': {
+      title: 'Upravte každú ponuku pravého tlačidla',
+      purpose: 'Skryte, premenujte, presuňte do skupín alebo preusporiadajte akcie ponúk pre každú vec a pridajte vlastné.',
+      safety: 'Zmeny platia okamžite a synchronizujú sa s účtom — Obnoviť vráti predvolené nastavenia.',
+    },
+  },
   cadA11y: {
     title: 'Prístupnosť',
     hint: 'Klávesnica, čítačka obrazovky, kontrast, pohyb a farby pre CAD. Platí vo všetkých profiloch.',

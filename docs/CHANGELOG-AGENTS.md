@@ -4110,3 +4110,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   profile bounce), editor cursor style/blinking settings; Motion vars
   `--motion-enter-scale/-offset`, `--motion-duration-attention`,
   `--dock-attention-height`. STYLING-ENGINE §H 3 boxes flipped.
+- 2026-12-27: UX phase 15 progressive disclosure (§1 P1): shared
+  `SurfaceIntro` (purpose + safety note + Help tour link +
+  dismiss-forever per surface, localStorage) on shell-layout edit,
+  theme stack editor and context-menu editor; pure seen-state logic
+  in `src/lib/surface-intro/`, unit tests 5/5, EN/CS/SK copy,
+  what's-new entry, §1 box flipped. Headless screenshot pending.

@@ -94,9 +94,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   Settings → Profiles patch path so the real shell restyles around
   it; canonical ordering unit-tested; EN/CS/SK copy. Headless
   screenshot pending.)
-- [ ] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
+- [x] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
   theme stack editor, context-menu editor) introduce themselves on first
-  open with a one-line purpose + link to help.
+  open with a one-line purpose + link to help. (Phase 15,
+  docs/plans/ux-phase15.md: one shared `SurfaceIntro` — purpose, safety
+  note, Help-centre tour link, dismiss-forever per surface in
+  localStorage; EN/CS/SK copy; seen-state logic unit-tested 5/5.
+  Headless screenshot pending.)
 - [ ] **P1** First-use coach marks for omnibar, context menus, global
   toolbar, pinned placement — one at a time, dismiss forever, respect
   reduced motion.

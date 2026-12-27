@@ -1,6 +1,25 @@
 /** Czech translations — lazy-loaded by ensureLanguage (perf budget:
  * only English ships in the initial chunk). */
 export default {
+  surfaceIntro: {
+    gotIt: 'Rozumím',
+    learnMore: 'Více informací',
+    'shell-layout': {
+      title: 'Uspořádejte prostředí',
+      purpose: 'Přetáhněte prvky titulkového, stavového a bočního panelu, kam chcete, nebo je přidejte a odeberte.',
+      safety: 'Změny platí okamžitě a ukládají se automaticky — Obnovit kdykoli vrátí výchozí rozložení.',
+    },
+    'theme-stack': {
+      title: 'Vrstvěte motivy jako vrstvy',
+      purpose: 'Profily a vrstvy motivů se aplikují shora dolů; pozdější vrstvy přepisují dřívější.',
+      safety: 'Nic se nepřepíše natrvalo: vrstvu vypněte nebo přepněte profil a úpravy zůstanou uložené pro každý profil.',
+    },
+    'context-menu': {
+      title: 'Upravte každou nabídku pravého tlačítka',
+      purpose: 'Skryjte, přejmenujte, přesuňte do skupin nebo přeřaďte akce nabídek pro každou věc a přidejte vlastní.',
+      safety: 'Změny platí okamžitě a synchronizují se s účtem — Obnovit vrátí výchozí nastavení.',
+    },
+  },
   cadA11y: {
     title: 'Přístupnost',
     hint: 'Klávesnice, čtečka obrazovky, kontrast, pohyb a barvy pro CAD. Platí ve všech profilech.',

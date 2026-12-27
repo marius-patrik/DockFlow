@@ -247,6 +247,25 @@ export const resources = {
         problems:
           'The Problems panel collects language-server diagnostics from every open file in one place.',
       },
+      surfaceIntro: {
+        gotIt: 'Got it',
+        learnMore: 'Learn more',
+        'shell-layout': {
+          title: 'Arrange the shell',
+          purpose: 'Drag titlebar, status bar and sidebar elements where you want them, or add and remove them.',
+          safety: 'Changes apply live and save automatically — Reset restores the default layout any time.',
+        },
+        'theme-stack': {
+          title: 'Stack themes like layers',
+          purpose: 'Profiles and theme layers apply top to bottom; later layers override earlier ones.',
+          safety: 'Nothing is overwritten: turn a layer off or switch profile and your tweaks stay saved per profile.',
+        },
+        'context-menu': {
+          title: 'Shape every right-click menu',
+          purpose: 'Hide, rename, regroup or reorder menu actions per thing you can right-click, and add your own.',
+          safety: 'Changes apply live and sync to your account — Reset brings the defaults back.',
+        },
+      },
       title: 'Dockflow',
       subtitle: 'Rsbuild · React · Tauri · Bun',
       flow: 'Diagram',

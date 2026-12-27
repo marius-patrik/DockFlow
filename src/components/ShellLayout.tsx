@@ -30,6 +30,12 @@ import {
   useState,
 } from 'react';
 import { GripVertical } from '@/components/AnimatedIcon';
+import { Trash2 } from 'lucide-react';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/AnimatedIcon';
+import { ColorPicker } from '@/components/ColorPicker';
+import { SurfaceIntro } from '@/components/SurfaceIntro';
 import { SHELL_ELEMENT_RENDERERS } from '@/components/shell-elements';
 import { useSidebar } from '@/components/ui/sidebar';
 import { applyShellLayout } from '@/lib/apply-shell-layout';
@@ -281,6 +287,431 @@ export function ShellRegion({
         </span>
       ) : null}
     </div>
+  );
+}
+
+function PaletteItem({ elementId }: { elementId: string }) {
+  const def = SHELL_ELEMENT_MAP.get(elementId);
+  const config = useAppStore((state) => state.shellLayout);
+  const selectedId = useAppStore((state) => state.selectedShellInstance);
+  const placed = def && !def.multi && isShellElementPlaced(config, elementId);
+  const { attributes, listeners, setNodeRef, isDragging } = useSortable({
+    id: `palette:${elementId}`,
+    data: { palette: true, elementId },
+    disabled: Boolean(placed),
+  });
+  if (!def) return null;
+
+  const add = () => {
+    const selected = selectedId ? findShellInstance(config, selectedId) : null;
+    const region =
+      selected && def.allowedRegions.includes(selected.region)
+        ? selected.region
+        : def.allowedRegions[0];
+    addElement(elementId, region);
+  };
+
+  return (
+    <div
+      ref={setNodeRef}
+      className={`flex items-center gap-1 rounded-md border border-border px-1.5 py-1 text-xs ${
+        placed ? 'opacity-40' : ''
+      } ${isDragging ? 'opacity-40' : ''}`}
+    >
+      <button
+        type="button"
+        aria-label={`Drag ${def.label} into a region`}
+        className="cursor-grab text-muted-foreground active:cursor-grabbing disabled:cursor-default"
+        disabled={Boolean(placed)}
+        {...attributes}
+        {...listeners}
+      >
+        <GripVertical className="size-3.5" />
+      </button>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate font-medium">{def.label}</span>
+        <span className="block truncate text-[10px] text-muted-foreground">
+          {def.allowedRegions.join(' · ')}
+          {placed ? ' · placed' : ''}
+        </span>
+      </span>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="size-6 shrink-0"
+        disabled={Boolean(placed)}
+        aria-label={`Add ${def.label}`}
+        onClick={add}
+      >
+        <Plus className="size-3.5" />
+      </Button>
+    </div>
+  );
+}
+
+const SETTING_FIELD_MAP = new Map(
+  SETTINGS_SCHEMA.sections.flatMap((section) =>
+    section.fields.map((field) => [field.key, field] as const),
+  ),
+);
+
+/** One global setting owned by the selected shell element (Configure…). */
+function ElementSettingField({ fieldKey }: { fieldKey: string }) {
+  const field: SettingField | undefined = SETTING_FIELD_MAP.get(fieldKey);
+  const value = useSetting<unknown>(fieldKey);
+  if (!field) return null;
+  const set = (next: unknown) => updateSettingsValues({ [fieldKey]: next });
+  const control =
+    field.type === 'boolean' ? (
+      <input
+        type="checkbox"
+        checked={Boolean(value)}
+        onChange={(event) => set(event.target.checked)}
+      />
+    ) : field.type === 'select' && field.options ? (
+      <Select value={String(value ?? field.default ?? '')} onValueChange={set}>
+        <SelectTrigger className="h-7 text-xs">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {field.options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    ) : field.type === 'color' ? (
+      <ColorPicker
+        value={typeof value === 'string' ? value : 'transparent'}
+        onChange={set}
+        label={field.label}
+      />
+    ) : field.type === 'number' || field.type === 'slider' ? (
+      <Input
+        type="number"
+        className="h-7 px-1.5 text-xs"
+        value={typeof value === 'number' ? value : Number(field.default ?? 0)}
+        min={field.min}
+        max={field.max}
+        step={field.step}
+        onChange={(event) => set(Number(event.target.value))}
+      />
+    ) : (
+      <Input
+        className="h-7 text-xs"
+        value={typeof value === 'string' ? value : ''}
+        placeholder={field.placeholder}
+        onChange={(event) => set(event.target.value)}
+      />
+    );
+  return (
+    <div className="grid grid-cols-[110px_1fr] items-center gap-2">
+      <Label className="text-xs">{field.label}</Label>
+      {control}
+    </div>
+  );
+}
+
+function Inspector() {
+  const config = useAppStore((state) => state.shellLayout);
+  const selectedId = useAppStore((state) => state.selectedShellInstance);
+  const found = selectedId ? findShellInstance(config, selectedId) : null;
+  if (!found) {
+    return (
+      <p className="text-xs text-muted-foreground">
+        Click an element in the titlebar, status bar or sidebar to edit its flex and styling. Drag
+        the handle to move it between regions.
+      </p>
+    );
+  }
+  const { instance, region } = found;
+  const def = SHELL_ELEMENT_MAP.get(instance.elementId);
+  const style = instance.style ?? {};
+  const patchStyle = (patch: Partial<NonNullable<ShellElementInstance['style']>>) =>
+    updateInstance(instance.instanceId, { style: { ...style, ...patch } });
+
+  const numberRow = (
+    label: string,
+    value: number,
+    min: number,
+    max: number,
+    step: number,
+    onChange: (value: number) => void,
+  ) => (
+    <div className="grid grid-cols-[72px_1fr_52px] items-center gap-2">
+      <Label className="text-xs">{label}</Label>
+      <Slider
+        value={[value]}
+        min={min}
+        max={max}
+        step={step}
+        onValueChange={(next) => onChange(Array.isArray(next) ? next[0] : next)}
+      />
+      <Input
+        type="number"
+        className="h-7 px-1.5 text-xs"
+        value={value}
+        min={min}
+        max={max}
+        step={step}
+        onChange={(event) => onChange(Number(event.target.value))}
+      />
+    </div>
+  );
+
+  return (
+    <div className="grid gap-2.5">
+      <div className="flex items-center gap-2">
+        <p className="min-w-0 flex-1 truncate text-sm font-medium">{def?.label}</p>
+        <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] text-muted-foreground">
+          {region}
+        </span>
+        {def?.multi ? (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-7"
+            aria-label="Duplicate"
+            onClick={() => {
+              const copy = createShellInstance(instance.elementId, region, {
+                flexGrow: instance.flexGrow,
+                flexShrink: instance.flexShrink,
+                flexBasis: instance.flexBasis,
+                align: instance.align,
+                style: { ...style },
+                props: instance.props ? { ...instance.props } : undefined,
+              });
+              const regions = { ...config.regions };
+              const list = [...regions[region]];
+              list.splice(found.index + 1, 0, copy);
+              regions[region] = list;
+              applyShellLayout({ ...config, regions });
+              useAppStore.getState().setSelectedShellInstance(copy.instanceId);
+            }}
+          >
+            <Copy className="size-3.5" />
+          </Button>
+        ) : null}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-7 text-destructive"
+          aria-label="Remove element"
+          onClick={() => removeShellElementInstance(instance.instanceId)}
+        >
+          <Trash2 className="size-3.5" />
+        </Button>
+      </div>
+
+      {instance.elementId === 'label' ? (
+        <div className="grid gap-1">
+          <Label className="text-xs">Text</Label>
+          <Input
+            className="h-8"
+            value={instance.props?.text ?? ''}
+            onChange={(event) =>
+              updateInstance(instance.instanceId, { props: { text: event.target.value } })
+            }
+          />
+        </div>
+      ) : null}
+
+      {def?.settingsKeys?.length ? (
+        <div className="grid gap-2 border-t border-border pt-2">
+          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            {def.label} settings
+          </p>
+          {def.settingsKeys.map((key) => (
+            <ElementSettingField key={key} fieldKey={key} />
+          ))}
+        </div>
+      ) : null}
+
+      {numberRow('Flex grow', instance.flexGrow ?? 0, 0, 4, 0.25, (value) =>
+        updateInstance(instance.instanceId, { flexGrow: value }),
+      )}
+      {numberRow('Flex shrink', instance.flexShrink ?? 1, 0, 3, 0.25, (value) =>
+        updateInstance(instance.instanceId, { flexShrink: value }),
+      )}
+      <div className="grid grid-cols-[72px_1fr] items-center gap-2">
+        <Label className="text-xs">Flex basis</Label>
+        <Input
+          className="h-7 text-xs"
+          value={instance.flexBasis ?? 'auto'}
+          placeholder="auto / 120px / 25%"
+          onChange={(event) =>
+            updateInstance(instance.instanceId, { flexBasis: event.target.value })
+          }
+        />
+      </div>
+      <div className="grid grid-cols-[72px_1fr] items-center gap-2">
+        <Label className="text-xs">Align</Label>
+        <Select
+          value={instance.align ?? 'auto'}
+          onValueChange={(value) =>
+            updateInstance(instance.instanceId, {
+              align: value as ShellElementInstance['align'],
+            })
+          }
+        >
+          <SelectTrigger className="h-7 text-xs">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {['auto', 'start', 'center', 'end', 'stretch'].map((value) => (
+              <SelectItem key={value} value={value}>
+                {value}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="grid grid-cols-[72px_1fr_auto] items-center gap-2">
+        <Label className="text-xs">Background</Label>
+        <ColorPicker
+          value={style.background ?? 'transparent'}
+          onChange={(value) => patchStyle({ background: value })}
+          label="Element background"
+        />
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 px-1.5 text-xs"
+          disabled={!style.background}
+          onClick={() => patchStyle({ background: undefined })}
+        >
+          Clear
+        </Button>
+      </div>
+      {numberRow('Padding', style.padding ?? 0, 0, 24, 1, (value) =>
+        patchStyle({ padding: value || undefined }),
+      )}
+      {numberRow('Radius', style.radius ?? 0, 0, 24, 1, (value) =>
+        patchStyle({ radius: value || undefined }),
+      )}
+      {numberRow('Opacity', style.opacity ?? 1, 0.1, 1, 0.05, (value) =>
+        patchStyle({ opacity: value >= 1 ? undefined : value }),
+      )}
+      <label className="flex items-center gap-2 text-xs">
+        <input
+          type="checkbox"
+          checked={Boolean(style.marginAuto)}
+          onChange={(event) => patchStyle({ marginAuto: event.target.checked || undefined })}
+        />
+        Push to end (margin auto)
+      </label>
+
+      <div className="flex flex-wrap gap-1">
+        {SHELL_REGIONS.filter(
+          (entry) => entry.id !== region && def?.allowedRegions.includes(entry.id),
+        ).map((entry) => (
+          <Button
+            key={entry.id}
+            variant="outline"
+            size="sm"
+            className="h-7 text-xs"
+            onClick={() => {
+              const regions = { ...config.regions };
+              regions[region] = regions[region].filter(
+                (item) => item.instanceId !== instance.instanceId,
+              );
+              regions[entry.id] = [...regions[entry.id], instance];
+              applyShellLayout({ ...config, regions });
+            }}
+          >
+            Move to {entry.label}
+          </Button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function RegionVisibility() {
+  const config = useAppStore((state) => state.shellLayout);
+  const hidden = config.hiddenRegions ?? [];
+  const toggle = (region: ShellRegionId, show: boolean) => {
+    applyShellLayout(withShellRegionVisible(config, region, show));
+  };
+  return (
+    <div className="grid gap-1.5">
+      <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Bars</p>
+      {SHELL_REGIONS.filter(({ id }) => id !== 'sidebar').map(({ id, label }) => (
+        <label key={id} className="flex items-center gap-2 text-xs">
+          <input
+            type="checkbox"
+            checked={!hidden.includes(id)}
+            onChange={(event) => toggle(id, event.target.checked)}
+          />
+          Show {label.toLowerCase()}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function EditPanel() {
+  const setEditMode = useAppStore((state) => state.setShellEditMode);
+  // Portal to <body>: the panel must never be clipped by the rounded main
+  // card or trapped under a chrome stacking context (titlebar z-20,
+  // floating Dockview groups z-40, menus/dialogs z-50). React context
+  // (DndContext for the palette) still flows through the portal.
+  return createPortal(
+    <div
+      role="dialog"
+      aria-label="Edit shell layout"
+      data-shell-edit-panel=""
+      className="fixed top-12 right-3 z-[100] flex max-h-[calc(100dvh-6rem)] w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl"
+    >
+      <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+        <p className="flex-1 text-sm font-semibold">Edit shell layout</p>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="h-7 text-xs"
+          onClick={() => {
+            updateSettingsValues({ 'general.shellLayout': null });
+            useAppStore.getState().setSelectedShellInstance(null);
+          }}
+        >
+          <RotateCcw className="size-3.5" /> Reset
+        </Button>
+        <Button size="sm" className="h-7 text-xs" onClick={() => setEditMode(false)}>
+          <Check className="size-3.5" /> Done
+        </Button>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-7"
+          aria-label="Exit edit mode"
+          onClick={() => setEditMode(false)}
+        >
+          <X className="size-4" />
+        </Button>
+      </div>
+      <div className="grid min-h-0 gap-3 overflow-y-auto p-3">
+        <SurfaceIntro id="shell-layout" />
+        <RegionVisibility />
+        <Inspector />
+        <div className="grid gap-1.5">
+          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+            Add element
+          </p>
+          <SortableContext items={SHELL_ELEMENTS.map((def) => `palette:${def.id}`)}>
+            {SHELL_ELEMENTS.map((def) => (
+              <PaletteItem key={def.id} elementId={def.id} />
+            ))}
+          </SortableContext>
+          <p className="text-[11px] text-muted-foreground">
+            Click + to add, or drag into the titlebar, status bar or sidebar. Layout saves
+            automatically to this browser and your account.
+          </p>
+        </div>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
