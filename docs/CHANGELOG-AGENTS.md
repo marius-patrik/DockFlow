@@ -749,3 +749,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   Dispatch refuses a tree not on the claimed branch. Regression:
   `scripts/autonomy-smoke.ts` stale-slot block (temp git repo via
   `DOCKFLOW_SLOT_REPO`).
+- 2026-12-27 code quality: DiagramVisualEditor god-file split into `src/components/diagram/*` (2228 → 1170 lines, mechanical verbatim extraction).
