@@ -1,0 +1,58 @@
+/**
+ * music-status shell element (docs/plans/music-app.md slice 21):
+ * now-playing readout + transport in any shell region. Renders nothing
+ * until the Music panel publishes a snapshot; click opens Music.
+ */
+import { Music2, Pause, Play, SkipForward } from 'lucide-react';
+import { useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Tip } from '@/components/Tip';
+import { openPanel } from '@/lib/layout';
+import {
+  formatNowPlaying,
+  getMusicNowPlaying,
+  runMusicShellCommand,
+  subscribeMusicNowPlaying,
+} from '@/lib/music-shell';
+
+export function MusicStatusElement() {
+  const { t } = useTranslation();
+  const snapshot = useSyncExternalStore(
+    subscribeMusicNowPlaying,
+    getMusicNowPlaying,
+    getMusicNowPlaying,
+  );
+  if (!snapshot) return null;
+  const label = formatNowPlaying(snapshot);
+  return (
+    <span className="flex h-7 items-center gap-0.5 px-1" role="status" aria-label={label}>
+      <Tip content={label}>
+        <button
+          type="button"
+          className="flex min-w-0 items-center gap-1.5 text-xs"
+          aria-label={`${t('music.shellNowPlaying')}: ${label}`}
+          onClick={() => openPanel('music')}
+        >
+          <Music2 className="size-4 shrink-0" />
+          <span className="max-w-44 truncate">{label}</span>
+        </button>
+      </Tip>
+      <button
+        type="button"
+        className="flex size-6 items-center justify-center"
+        aria-label={snapshot.playing ? t('music.shellPause') : t('music.shellPlay')}
+        onClick={() => runMusicShellCommand('toggle')}
+      >
+        {snapshot.playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
+      </button>
+      <button
+        type="button"
+        className="flex size-6 items-center justify-center"
+        aria-label={t('music.next')}
+        onClick={() => runMusicShellCommand('next')}
+      >
+        <SkipForward className="size-3.5" />
+      </button>
+    </span>
+  );
+}

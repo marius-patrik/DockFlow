@@ -14,6 +14,7 @@ import {
   Repeat,
   Repeat1,
   Search,
+  Send,
   Shuffle,
   SkipBack,
   SkipForward,
@@ -54,6 +55,19 @@ import { PanelSidebar } from '@/components/PanelSidebar';
 import { SignInRequired } from '@/components/PanelStates';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { makeContextItem, sendItemsToComposer } from '@/lib/context-bus';
+import { useKeyCommand } from '@/lib/keybindings';
+import {
+  buildMusicOmnibarSuggestions,
+  MUSIC_COMMANDS,
+  type MusicShellCommand,
+  musicContextBody,
+  nextRepeatMode,
+  parseMusicOmnibarCommand,
+  publishMusicNowPlaying,
+  registerMusicShellHandler,
+} from '@/lib/music-shell';
+import { useOmnibarContribution } from '@/lib/omnibar';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
 import {
   type AbLoop,
@@ -643,6 +657,93 @@ export function MusicPanel() {
     );
   };
 
+  // Slice 21 shell integration: publish now-playing for the
+  // music-status element, register transport handler + rebindable
+  // commands (palette-visible), omnibar library search.
+  const runShellCommand = useCallback(
+    (command: MusicShellCommand) => {
+      if (command === 'toggle') toggle();
+      else if (command === 'next') stepQueue(1);
+      else if (command === 'previous') stepQueue(-1);
+      else if (command === 'shuffle') setQueue((q) => ({ ...q, shuffle: !q.shuffle }));
+      else if (command === 'repeat') setQueue((q) => ({ ...q, repeat: nextRepeatMode(q.repeat) }));
+      else if (command === 'queue') setView('queue');
+      else if (command === 'now') setView('now');
+      else if (command === 'lyrics') {
+        if (nowPlaying) setLyricsFor({ artist: nowPlaying.artist, title: nowPlaying.title });
+        setView('now');
+      }
+    },
+    [toggle, stepQueue, nowPlaying],
+  );
+  const shellHandlerRef = useRef(runShellCommand);
+  shellHandlerRef.current = runShellCommand;
+  useEffect(
+    () => registerMusicShellHandler((command) => shellHandlerRef.current(command)),
+    [],
+  );
+  useEffect(() => {
+    publishMusicNowPlaying(
+      nowPlaying
+        ? {
+            title: nowPlaying.title,
+            artist: nowPlaying.artist,
+            album: nowPlaying.album ?? '',
+            playing,
+            shuffle: queue.shuffle,
+            repeat: queue.repeat,
+            queueLength: queue.items.length,
+            queueIndex: queue.currentIndex,
+            contextLabel: queue.contextLabel,
+          }
+        : null,
+    );
+  }, [nowPlaying, playing, queue]);
+  useEffect(() => () => publishMusicNowPlaying(null), []);
+  for (const def of MUSIC_COMMANDS) {
+    // eslint-disable-next-line react-hooks/rules-of-hooks -- fixed catalogue
+    useKeyCommand({
+      id: def.id,
+      label: t(def.labelKey),
+      category: t('music.title'),
+      defaultBinding: def.defaultBinding,
+      handler: () => shellHandlerRef.current(def.command),
+    });
+  }
+  useOmnibarContribution(
+    'music',
+    session
+      ? {
+          placeholder: t('music.shellOmnibarPlaceholder'),
+          modeLabel: t('music.title'),
+          icon: Music2,
+          suggestions: (value) =>
+            buildMusicOmnibarSuggestions(library.data ?? [], value).map((suggestion) => ({
+              id: suggestion.id,
+              label: suggestion.label,
+              description: suggestion.description,
+              icon: Music2,
+              onSelect: () => {
+                if (suggestion.command) runShellCommand(suggestion.command);
+                else if (suggestion.trackId != null) {
+                  const track = libraryById.get(suggestion.trackId);
+                  if (track) playContext([queueItemFor(track)], 0, t('music.library'));
+                }
+              },
+            })),
+          onSubmit: (value) => {
+            const command = parseMusicOmnibarCommand(value);
+            if (command) runShellCommand(command);
+            else {
+              setQuery(value);
+              setSubmitted(value.trim());
+              setView('browse');
+            }
+          },
+        }
+      : null,
+  );
+
   useToolbarContributions('music', {
     actions: [
       {
@@ -671,6 +772,51 @@ export function MusicPanel() {
         label: t('music.queue'),
         icon: ListMusic,
         onSelect: () => setView('queue'),
+      },
+      {
+        id: 'music.shuffle',
+        label: t('music.shuffle'),
+        icon: Shuffle,
+        disabled: !queue.items.length,
+        onSelect: () => runShellCommand('shuffle'),
+      },
+      {
+        id: 'music.repeat',
+        label: t('music.repeat'),
+        icon: queue.repeat === 'one' ? Repeat1 : Repeat,
+        disabled: !queue.items.length,
+        onSelect: () => runShellCommand('repeat'),
+      },
+      {
+        id: 'music.lyrics',
+        label: t('music.shellLyrics'),
+        icon: Music2,
+        disabled: !nowPlaying,
+        onSelect: () => runShellCommand('lyrics'),
+      },
+      {
+        id: 'music.send-to-chat',
+        label: t('music.shellSendToChat'),
+        icon: Send,
+        disabled: !nowPlaying,
+        onSelect: () => {
+          if (!nowPlaying) return;
+          const context = musicContextBody({
+            title: nowPlaying.title,
+            artist: nowPlaying.artist,
+            album: nowPlaying.album,
+            queue: queue.items,
+            contextLabel: queue.contextLabel,
+          });
+          sendItemsToComposer([
+            makeContextItem({
+              kind: 'text',
+              label: context.label,
+              source: { panelId: 'music', targetType: 'music-track' },
+              body: context.body,
+            }),
+          ]);
+        },
       },
     ],
     status: nowPlaying

@@ -68,6 +68,13 @@ export default {
   cad: 'CAD',
   music: {
     title: 'Hudba',
+    shellToggle: 'Přehrát / pozastavit',
+    shellLyrics: 'Text písně',
+    shellNowPlaying: 'Právě hraje',
+    shellPlay: 'Přehrát',
+    shellPause: 'Pozastavit',
+    shellOmnibarPlaceholder: 'Hledat v knihovně, nebo napište pauza / další / náhodně…',
+    shellSendToChat: 'Poslat skladbu do chatu',
     queue: 'Fronta',
     playlists: 'Playlisty',
     newPlaylist: 'Nový playlist…',

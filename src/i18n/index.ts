@@ -71,6 +71,13 @@ export const resources = {
       cad: 'CAD',
       music: {
         title: 'Music',
+        shellToggle: 'Play / pause',
+        shellLyrics: 'Lyrics',
+        shellNowPlaying: 'Now playing',
+        shellPlay: 'Play',
+        shellPause: 'Pause',
+        shellOmnibarPlaceholder: 'Search library, or type pause / next / shuffle…',
+        shellSendToChat: 'Send track to chat',
         queue: 'Queue',
         playlists: 'Playlists',
         newPlaylist: 'New playlist…',
