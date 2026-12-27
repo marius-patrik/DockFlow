@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { Archive, CircleDot, GitFork, Lock, Search, Star } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Github } from '@/components/AnimatedIcon';
 import { PanelError } from '@/components/PanelStates';
 import { RelativeTime } from '@/components/RelativeTime';
@@ -29,6 +30,7 @@ export function RepoList({
   selectedRepo: string | null;
   navigate: (route: GitHubRoute) => void;
 }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<SortKey>('pushed');
@@ -81,7 +83,7 @@ export function RepoList({
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search repositories…"
+              placeholder={t('repository.searchRepositories')}
               className="h-7 pl-7 text-xs"
             />
           </div>
@@ -91,34 +93,34 @@ export function RepoList({
         {!compact ? (
           <div className="flex flex-wrap items-center gap-1.5">
             <select
-              aria-label="Sort repositories"
+              aria-label={t('repository.sortRepositories')}
               className={selectClassName}
               value={sort}
               onChange={(event) => setSort(event.target.value as SortKey)}
             >
-              <option value="pushed">Recently pushed</option>
-              <option value="name">Name</option>
-              <option value="stars">Stars</option>
-              <option value="forks">Forks</option>
-              <option value="issues">Open issues</option>
+              <option value="pushed">{t('repository.sortPushed')}</option>
+              <option value="name">{t('repository.sortName')}</option>
+              <option value="stars">{t('repository.sortStars')}</option>
+              <option value="forks">{t('repository.sortForks')}</option>
+              <option value="issues">{t('repository.sortIssues')}</option>
             </select>
             <select
-              aria-label="Visibility"
+              aria-label={t('repository.visibility')}
               className={selectClassName}
               value={visibility}
               onChange={(event) => setVisibility(event.target.value as VisibilityFilter)}
             >
-              <option value="all">All visibility</option>
-              <option value="public">Public</option>
-              <option value="private">Private</option>
+              <option value="all">{t('repository.allVisibility')}</option>
+              <option value="public">{t('repository.public')}</option>
+              <option value="private">{t('repository.private')}</option>
             </select>
             <select
-              aria-label="Owner"
+              aria-label={t('repository.owner')}
               className={selectClassName}
               value={ownerFilter}
               onChange={(event) => setOwnerFilter(event.target.value)}
             >
-              <option value="all">All owners</option>
+              <option value="all">{t('repository.allOwners')}</option>
               {owners.map((owner) => (
                 <option key={owner} value={owner}>
                   {owner}
@@ -131,7 +133,7 @@ export function RepoList({
                 checked={hideForks}
                 onChange={(event) => setHideForks(event.target.checked)}
               />
-              Hide forks
+              {t('repository.hideForks')}
             </label>
             <label className="flex items-center gap-1 text-xs text-muted-foreground">
               <input
@@ -139,10 +141,15 @@ export function RepoList({
                 checked={hideArchived}
                 onChange={(event) => setHideArchived(event.target.checked)}
               />
-              Hide archived
+              {t('repository.hideArchived')}
             </label>
             <span className="ml-auto text-xs text-muted-foreground">
-              {repos.data ? `${visible.length} of ${repos.data.total} repositories` : ''}
+              {repos.data
+                ? t('repository.repositoryCount', {
+                    visible: visible.length,
+                    total: repos.data.total,
+                  })
+                : ''}
             </span>
           </div>
         ) : null}
@@ -156,10 +163,10 @@ export function RepoList({
               <Skeleton className="h-10 w-full" />
             </>
           ) : repos.isError ? (
-            <PanelError title="Could not load repositories" error={repos.error} />
+            <PanelError title={t('repository.couldNotLoadRepositories')} error={repos.error} />
           ) : visible.length === 0 ? (
             <p className="px-2 py-2 text-xs text-muted-foreground">
-              No repositories match. {repos.data?.total ?? 0} accessible in total.
+              {t('repository.noRepositoriesMatch', { total: repos.data?.total ?? 0 })}
             </p>
           ) : (
             visible.map((repo) => {
@@ -200,12 +207,12 @@ export function RepoList({
                       </span>
                       {repo.private ? (
                         <Badge variant="outline" className="shrink-0 px-1 text-[10px]">
-                          private
+                          {t('repository.privateBadge')}
                         </Badge>
                       ) : null}
                       {repo.archived ? (
                         <Badge variant="secondary" className="shrink-0 px-1 text-[10px]">
-                          archived
+                          {t('repository.archivedBadge')}
                         </Badge>
                       ) : null}
                       {!compact ? (

@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { useCallback, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Markdown } from '@/components/chat/markdown';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -35,7 +36,8 @@ export function relativeTime(iso: string | null | undefined): string {
 }
 
 export function UserChip({ user, className }: { user: GitHubUserRef | null; className?: string }) {
-  if (!user) return <span className={className}>unknown</span>;
+  const { t } = useTranslation();
+  if (!user) return <span className={className}>{t('repository.unknownUser')}</span>;
   return (
     <span className={cn('inline-flex min-w-0 items-center gap-1', className)}>
       <Avatar className="size-4 rounded-full">
@@ -68,7 +70,16 @@ export function LabelChips({ labels }: { labels: Array<{ name: string; color: st
 }
 
 export function StateBadge({ state, draft }: { state: string; draft?: boolean }) {
-  if (draft) return <Badge variant="secondary">draft</Badge>;
+  const { t } = useTranslation();
+  if (draft) return <Badge variant="secondary">{t('repository.stateDraft')}</Badge>;
+  const label =
+    state === 'open'
+      ? t('repository.stateOpen')
+      : state === 'closed'
+        ? t('repository.stateClosed')
+        : state === 'merged'
+          ? t('repository.stateMerged')
+          : state;
   return (
     <Badge
       variant="outline"
@@ -78,15 +89,20 @@ export function StateBadge({ state, draft }: { state: string; draft?: boolean })
         state === 'merged' && 'border-(--terminal-magenta)/50 text-(--terminal-magenta)',
       )}
     >
-      {state}
+      {label}
     </Badge>
   );
 }
 
 /** Rendered markdown body; link clicks are intercepted by the panel. */
 export function MarkdownBody({ text, empty }: { text: string; empty?: string }) {
+  const { t } = useTranslation();
   if (!text.trim())
-    return <p className="text-sm text-muted-foreground italic">{empty ?? 'No description.'}</p>;
+    return (
+      <p className="text-sm text-muted-foreground italic">
+        {empty ?? t('repository.noDescription')}
+      </p>
+    );
   return (
     <div className="min-w-0 text-sm break-words [&_img]:max-w-full">
       <Markdown text={text} />
@@ -103,14 +119,15 @@ export function CommentCard({
   createdAt: string;
   body: string;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="rounded-md border border-border">
       <div className="flex items-center gap-2 border-b border-border bg-muted/40 px-3 py-1.5 text-xs text-muted-foreground">
         <UserChip user={author} />
-        <span>commented {relativeTime(createdAt)}</span>
+        <span>{t('repository.commented', { time: relativeTime(createdAt) })}</span>
       </div>
       <div className="px-3 py-2">
-        <MarkdownBody text={body} empty="Empty comment." />
+        <MarkdownBody text={body} empty={t('repository.emptyComment')} />
       </div>
     </div>
   );
@@ -122,12 +139,13 @@ const SAVED_REPLIES_KEY = 'dockflow-github-saved-replies-v1';
 export function CommentComposer({
   pending,
   onSubmit,
-  placeholder = 'Write a comment… (markdown supported)',
+  placeholder,
 }: {
   pending: boolean;
   onSubmit: (body: string) => void;
   placeholder?: string;
 }) {
+  const { t } = useTranslation();
   const [body, setBody] = useState('');
   const [savedReplies, setSavedReplies] = useState<SavedReply[]>(() =>
     parseSavedReplies(localStorage.getItem(SAVED_REPLIES_KEY)),
@@ -142,7 +160,7 @@ export function CommentComposer({
       <Textarea
         value={body}
         onChange={(event) => setBody(event.target.value)}
-        placeholder={placeholder}
+        placeholder={placeholder ?? t('repository.commentPlaceholder')}
         rows={4}
         className="min-w-0"
       />
@@ -151,9 +169,9 @@ export function CommentComposer({
           className={selectClassName}
           value={selectedReply}
           onChange={(event) => setSelectedReply(event.target.value)}
-          aria-label="Saved replies"
+          aria-label={t('repository.savedReplies')}
         >
-          <option value="">Saved replies…</option>
+          <option value="">{t('repository.savedRepliesPlaceholder')}</option>
           {savedReplies.map((reply) => (
             <option key={reply.id} value={reply.id}>
               {reply.name}
@@ -171,7 +189,7 @@ export function CommentComposer({
               setBody((current) => (current.trim() ? `${current}\n\n${reply.body}` : reply.body));
           }}
         >
-          Insert
+          {t('repository.insert')}
         </Button>
         <Button
           size="sm"
@@ -187,10 +205,10 @@ export function CommentComposer({
                 body: body.trim(),
               }),
             );
-            toast.add({ title: 'Saved reply stored locally' });
+            toast.add({ title: t('repository.savedReplyStored') });
           }}
         >
-          Save draft as reply
+          {t('repository.saveDraftAsReply')}
         </Button>
         <Button
           size="sm"
@@ -202,10 +220,10 @@ export function CommentComposer({
             setSelectedReply('');
           }}
         >
-          Delete reply
+          {t('repository.deleteReply')}
         </Button>
         <span className="text-[11px] text-muted-foreground">
-          Saved replies live in this browser (GitHub has no saved-replies API).
+          {t('repository.savedRepliesNote')}
         </span>
       </div>
       <div className="flex justify-end">
@@ -217,7 +235,7 @@ export function CommentComposer({
             setBody('');
           }}
         >
-          {pending ? 'Posting…' : 'Comment'}
+          {pending ? t('repository.posting') : t('repository.comment')}
         </Button>
       </div>
     </div>

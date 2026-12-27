@@ -15,6 +15,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Explore, Wiki, Discussions and Gists in Repository now follow the app language (English, Czech, Slovak)',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Music settings depth: library roots with scheduled scans, track column defaults, autoplay similar when the queue ends, more rebindable shortcuts',
     surface: 'Music → Settings',
   },
@@ -59,6 +65,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Editor cursor style and blinking, breadcrumbs, Explorer files.exclude, compact folders, drag-and-drop move with confirm, git decorations toggle',
     surface: 'Settings → Editor / Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Repository speaks Czech and Slovak: panel navigation, repository list, repo tabs and comments follow the app language',
+    surface: 'Repository',
   },
   {
     date: '2026-12-27',

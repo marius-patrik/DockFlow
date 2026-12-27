@@ -3166,3 +3166,26 @@ Older entries: `docs/maintenance-log-archive.md`.
   section EN/CS/SK `cadVerify.*`, unit tests 7/7, cad-smoke
   verification checks exact (229 ok). 11 parity boxes flipped
   (346 checked / 374 open).
+- Repository slice 27 (2026-12-27): i18n EN/CS/SK
+  (`docs/plans/github-i18n.md`) — `repository.*` namespace, 101 keys
+  in all three locales (named to avoid the existing top-level
+  `github` panel-title string), parity-gated by i18n-parity +
+  `tests/unit/github-i18n.test.ts` (6/6 combined). Wired: panel
+  shell/nav/toolbar/context/keybinding labels, repository list
+  filters/counts/badges, repo header + all 16 tab labels, shared
+  state badges/comment composer/saved replies. Action/keybinding
+  ids unchanged. Deep surfaces remain English, annotated in
+  parity; box stays open. Parity 170/176 checked, 6 open.
+- Repository slice 28 (2026-12-27): i18n deep surfaces
+  (`docs/plans/github-i18n.md`) — +165 keys EN/CS/SK
+  (`repository.discovery/wiki/discussion/gist.*` + shared
+  cancel/edit/delete/history/reply; discovery named to avoid the
+  `repository.explore` nav-label string collision, caught before
+  wiring), parity-gated. Wired Explore (trending/topics/
+  marketplace/import/social preview/pinned note), Wiki,
+  Discussions and Gists incl. toasts, placeholders, aria labels,
+  empty/error states and interpolated counts; server notes and
+  GitHub/user content stay untranslated. Smoke checks updated
+  from English literals to i18n keys + slice-28 wiring check
+  (54/54); unit 7/7 with i18n-parity. Remaining deep surfaces
+  annotated in parity; box stays open. Parity 170/176, 6 open.

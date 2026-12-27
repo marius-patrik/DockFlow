@@ -752,8 +752,8 @@ check(
       server.includes('.wiki.git') &&
       server.includes('GIT_ASKPASS') &&
       trpc.includes('...githubWikiProcedures') &&
-      ui.includes('New page') &&
-      ui.includes('History') &&
+      ui.includes('repository.wiki.newPage') &&
+      ui.includes('repository.history') &&
       detail.includes('<WikiTab') &&
       route.includes("wiki: 'wiki'"),
   ),
@@ -779,8 +779,8 @@ check(
       server.includes('githubExplore') &&
       server.includes('githubPinnedItems') &&
       trpc.includes('...githubDiscoveryProcedures') &&
-      ui.includes('Begin import') &&
-      ui.includes('Marketplace') &&
+      ui.includes('repository.discovery.beginImport') &&
+      ui.includes('repository.discovery.marketplace') &&
       browser.includes('<ExploreView') &&
       route.includes("kind: 'explore'"),
   ),
@@ -855,6 +855,30 @@ check(
       ui.includes('Assign seats') &&
       account.includes('<CodespacesSection />') &&
       account.includes('<CopilotSection />'),
+  ),
+);
+
+check(
+  'slice 28 i18n deep surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/explore.tsx',
+      '../src/components/github/wiki.tsx',
+      '../src/components/github/discussions.tsx',
+      '../src/components/github/gists.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([explore, wiki, discussions, gists, en, cs, sk]) =>
+      explore.includes('repository.discovery.beginImport') &&
+      wiki.includes('repository.wiki.newPage') &&
+      discussions.includes('repository.discussion.newDiscussion') &&
+      gists.includes('repository.gist.newGist') &&
+      en.includes('discovery: {') &&
+      cs.includes('discovery: {') &&
+      sk.includes('discovery: {'),
   ),
 );
 
