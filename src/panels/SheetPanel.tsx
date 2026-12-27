@@ -7,6 +7,7 @@ import { Calculator, Download, FilePlus2, Save, Table2, Trash2, Upload } from 'l
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { SheetClipboardSection } from '@/components/sheet/sheet-clipboard-section';
 import { SheetDataSection } from '@/components/sheet/sheet-data-section';
 import { SheetFileSection } from '@/components/sheet/sheet-file-section';
 import { SheetFindSection } from '@/components/sheet/sheet-find-section';
@@ -104,6 +105,12 @@ export function SheetPanel() {
   const clearFilter = useMutation(trpc.sheet.clearFilter.mutationOptions());
   const removeDuplicates = useMutation(trpc.sheet.removeDuplicates.mutationOptions());
   const textToColumns = useMutation(trpc.sheet.textToColumns.mutationOptions());
+  const copyCells = useMutation(trpc.sheet.copy.mutationOptions());
+  const pasteCells = useMutation(trpc.sheet.paste.mutationOptions());
+  const cutCells = useMutation(trpc.sheet.cut.mutationOptions());
+  const fillCells = useMutation(trpc.sheet.fill.mutationOptions());
+  const seriesCells = useMutation(trpc.sheet.series.mutationOptions());
+  const autoSumCells = useMutation(trpc.sheet.autoSum.mutationOptions());
 
   useEffect(() => {
     if (!containerRef.current || univerRef.current) return;
@@ -458,6 +465,19 @@ export function SheetPanel() {
               delimiters: [options.delimiter === '\\t' ? '\t' : options.delimiter || ','],
             })
           }
+        />
+        <SheetClipboardSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          copy={async (workbook, range) => copyCells.mutateAsync({ workbook, range })}
+          paste={async (workbook, options) => pasteCells.mutateAsync({ workbook, ...options })}
+          cut={async (workbook, options) => cutCells.mutateAsync({ workbook, ...options })}
+          fill={async (workbook, options) => fillCells.mutateAsync({ workbook, ...options })}
+          series={async (workbook, options) => seriesCells.mutateAsync({ workbook, ...options })}
+          autoSum={async (workbook, options) => autoSumCells.mutateAsync({ workbook, ...options })}
         />
         <SheetFunctionsSection
           snapshot={snapshot}

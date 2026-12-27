@@ -5,13 +5,21 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { sheetWorkbooks } from '../db/schema';
 import {
+  autoSum,
+  copyCells,
+  cutCells,
+  fillRange,
+  pasteCells,
+  seriesFill,
+} from '../lib/sheet-clipboard';
+import {
   findInWorkbook,
   goToSpecial,
   replaceInWorkbook,
   resolveGoTo,
 } from '../lib/sheet-find-replace';
 import { SHEET_FUNCTION_CATEGORIES, searchSheetFunctions } from '../lib/sheet-function-catalogue';
-import { blankWorkbook, sheetWorkbookSchema } from '../lib/sheet-model';
+import { blankWorkbook, sheetCellSchema, sheetWorkbookSchema } from '../lib/sheet-model';
 import {
   advancedFilter,
   applyFilter,
@@ -496,6 +504,99 @@ export const sheetRouter = t.router({
       }),
     )
     .mutation(({ input }) => textToColumns(input.workbook, input)),
+  /** Clipboard, fill, series, AutoSum (docs/plans/sheet-clipboard.md). */
+  copy: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+      }),
+    )
+    .mutation(({ input }) => copyCells(input.workbook, input)),
+  paste: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        payload: z.object({
+          sourceSheet: z.string().max(255),
+          sourceRange: z.string().max(64),
+          rows: z.number().int().min(1).max(100_001),
+          columns: z.number().int().min(1).max(16_384),
+          cells: z
+            .array(
+              z.object({
+                row: z.number().int().min(0),
+                column: z.number().int().min(0),
+                cell: sheetCellSchema,
+              }),
+            )
+            .max(1_000_000),
+        }),
+        sheetName: z.string().max(255).optional(),
+        destination: z.string().min(1).max(64),
+        mode: z
+          .enum([
+            'all',
+            'formulas',
+            'values',
+            'formats',
+            'formulasAndNumberFormats',
+            'valuesAndNumberFormats',
+            'allExceptBorders',
+            'link',
+          ])
+          .default('all'),
+        operation: z.enum(['none', 'add', 'subtract', 'multiply', 'divide']).default('none'),
+        skipBlanks: z.boolean().default(false),
+        transpose: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => pasteCells(input.workbook, input)),
+  cut: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        destinationSheet: z.string().max(255).optional(),
+        destination: z.string().min(1).max(64),
+      }),
+    )
+    .mutation(({ input }) => cutCells(input.workbook, input)),
+  fill: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        direction: z.enum(['down', 'right', 'up', 'left']),
+      }),
+    )
+    .mutation(({ input }) => fillRange(input.workbook, input)),
+  series: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        type: z.enum(['linear', 'growth', 'date']),
+        step: z.number().optional(),
+        stop: z.number().optional(),
+        dateUnit: z.enum(['day', 'weekday', 'month', 'year']).optional(),
+      }),
+    )
+    .mutation(({ input }) => seriesFill(input.workbook, input)),
+  autoSum: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        target: z.string().min(1).max(64),
+        fn: z.enum(['SUM', 'AVERAGE', 'COUNT', 'MAX', 'MIN']).default('SUM'),
+      }),
+    )
+    .mutation(({ input }) => autoSum(input.workbook, input)),
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))
