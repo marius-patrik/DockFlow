@@ -301,8 +301,8 @@ preset-file export/import, procedural sample images, tutorials).
 All `image.*` tRPC procedures auto-expose as MCP tools; verified by
 `scripts/image-smoke.ts` + unit tests.
 
-### 5.13c Vector (Illustrator parity) — slices 1–15 built
-714-item checklist in `docs/parity/illustrator.md` (306 checked); plan +
+### 5.13c Vector (Illustrator parity) — slices 1–16 built
+714-item checklist in `docs/parity/illustrator.md` (311 checked); plan +
 contract `docs/plans/illustrator-editor.md`. WebGPU renderer + Canvas2D
 fallback, Clipper2 booleans, HarfBuzz shaping, appearance stacks, type,
 brushes/symbols/masks, effects/envelopes/blends/repeats, formats/prepress,
@@ -317,7 +317,10 @@ anchor-point tools, Smooth/Path Eraser/Join/Knife/Blob/Eraser,
 Draw Normal/Behind/Inside, snap/smart guides), and Shape Builder /
 Live Paint / Shaper (planar face subdivision server-side via Clipper2
 divide, face fill + edge stroke painting, gap options, expand/release,
-scribble combine/delete). All
+scribble combine/delete), and drawing-tools completion
+(intersection/tangent Smart Guides, snap in every discrete-point
+tool, pencil stylus pressure width, exact stroke preview, Free
+Transform tool). All
 `illustrator.*` procedures auto-expose as MCP tools; verified by
 `scripts/illustrator-smoke.ts` + unit tests.
 

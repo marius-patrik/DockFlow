@@ -45,8 +45,9 @@ const docWith = (...nodes: VectorNode[]): VectorDocument => ({ ...createDocument
 
 describe('intersection + tangent guides', () => {
   test('segment intersection exact + parallel null', () => {
-    expect(segmentIntersection({ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }, { x: 10, y: 0 }))
-      .toEqual({ x: 5, y: 5 });
+    expect(
+      segmentIntersection({ x: 0, y: 0 }, { x: 10, y: 10 }, { x: 0, y: 10 }, { x: 10, y: 0 }),
+    ).toEqual({ x: 5, y: 5 });
     expect(
       segmentIntersection({ x: 0, y: 0 }, { x: 10, y: 0 }, { x: 0, y: 5 }, { x: 10, y: 5 }),
     ).toBeNull();
@@ -55,8 +56,12 @@ describe('intersection + tangent guides', () => {
     const doc = docWith(rect('A', 0, 0, 100, 100), rect('B', 50, 50, 100, 100));
     const hits = pathIntersections(doc);
     expect(hits.length).toBe(2);
-    expect(hits.some((h) => Math.abs(h.point.x - 100) < 0.01 && Math.abs(h.point.y - 50) < 0.01)).toBe(true);
-    expect(hits.some((h) => Math.abs(h.point.x - 50) < 0.01 && Math.abs(h.point.y - 100) < 0.01)).toBe(true);
+    expect(
+      hits.some((h) => Math.abs(h.point.x - 100) < 0.01 && Math.abs(h.point.y - 50) < 0.01),
+    ).toBe(true);
+    expect(
+      hits.some((h) => Math.abs(h.point.x - 50) < 0.01 && Math.abs(h.point.y - 100) < 0.01),
+    ).toBe(true);
   });
   test('smart guides include intersection + tangent near cursor', () => {
     const doc = docWith(rect('A', 0, 0, 100, 100), rect('B', 50, 50, 100, 100));
@@ -72,12 +77,16 @@ describe('intersection + tangent guides', () => {
     const hit = snapDrawingPointComplete(doc, { x: 102, y: 48 }, { tolerance: 6 });
     expect(hit.snappedTo).toBe('intersection');
     expect(hit.point.x).toBeCloseTo(100, 1);
-    const off = snapDrawingPointComplete(doc, { x: 102, y: 48 }, {
-      tolerance: 6,
-      snapToIntersection: false,
-      snapToTangent: false,
-      snapToPoint: false,
-    });
+    const off = snapDrawingPointComplete(
+      doc,
+      { x: 102, y: 48 },
+      {
+        tolerance: 6,
+        snapToIntersection: false,
+        snapToTangent: false,
+        snapToPoint: false,
+      },
+    );
     expect(off.snappedTo).toBeNull();
     const tangent = snapDrawingPointComplete(doc, { x: 130, y: 2 }, { tolerance: 6 });
     expect(tangent.snappedTo).toBe('tangent');

@@ -1051,7 +1051,14 @@ export function IllustratorPanel() {
         start: point,
         pen: [point],
         pressures: [event.pressure || 0.5],
-        samples: [{ pressure: event.pressure || 0.5, tiltX: event.tiltX, tiltY: event.tiltY, rotation: event.twist }],
+        samples: [
+          {
+            pressure: event.pressure || 0.5,
+            tiltX: event.tiltX,
+            tiltY: event.tiltY,
+            rotation: event.twist,
+          },
+        ],
       };
     } else if (tool === 'curvature') {
       const snapped = snappedPoint(point);
@@ -1703,7 +1710,12 @@ export function IllustratorPanel() {
           points: [...drag.pen],
           samples: [
             ...(drag.samples ?? []),
-            { pressure: event.pressure || 0.5, tiltX: event.tiltX, tiltY: event.tiltY, rotation: event.twist },
+            {
+              pressure: event.pressure || 0.5,
+              tiltX: event.tiltX,
+              tiltY: event.tiltY,
+              rotation: event.twist,
+            },
           ],
         });
       drag.samples?.push({
@@ -2851,12 +2863,17 @@ export function IllustratorPanel() {
                     ),
                   )}
                 {strokePreviewState &&
-                  strokePreview(strokePreviewState.kind, strokePreviewState.points, {
-                    ...drawingOptions,
-                    baseWidth:
-                      selected?.appearance.items.find((i) => i.kind === 'stroke')?.stroke
-                        ?.weight ?? 2,
-                  }, strokePreviewState.samples).outlines.map((outline, i) => (
+                  strokePreview(
+                    strokePreviewState.kind,
+                    strokePreviewState.points,
+                    {
+                      ...drawingOptions,
+                      baseWidth:
+                        selected?.appearance.items.find((i) => i.kind === 'stroke')?.stroke
+                          ?.weight ?? 2,
+                    },
+                    strokePreviewState.samples,
+                  ).outlines.map((outline, i) => (
                     <polygon
                       key={`stroke-preview-${i}`}
                       points={outline.anchors

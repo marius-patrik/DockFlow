@@ -2888,3 +2888,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   be chosen first) and shows the connected host. Unit tests 5/5 new
   (`github-enterprise`), github smoke wiring check. Enterprise
   deep-link routing and provider-token connections remain github.com.
+
+- 2026-12-27 Vector parity slice 16: drawing-tools completion
+  (§3 complete, parity 306→311/714). Engine
+  `src/lib/illustrator/drawing-finish.ts`: path intersections,
+  tangent hints, complete Smart Guides, snap priority
+  anchor/intersection/tangent/glyph/grid/pixel wired into pen,
+  curvature, shapes, line, type, scissors, anchor tools,
+  artboard and Free Transform; Pencil stylus pressure
+  variable-width profile; exact in-progress stroke preview
+  outline; Free Transform tool (E) scale/rotate/shear/
+  distort/perspective handle maths. Server
+  `illustrator.strokePreview/freeTransform`, completed
+  `drawingSnap`, `pencilPath` pressures — auto-MCP. Unit tests
+  12/12 new (`illustrator-drawing-finish`), illustrator-smoke
+  slice-16 checks.

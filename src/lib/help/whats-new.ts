@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector drawing finished: intersection and tangent guides, snap in every tool, pencil pressure width, exact stroke preview, Free Transform (E)',
+    surface: 'Vector',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Window title element: place the title text in any bar, centred or left, with its own font vars',
     surface: 'Edit shell layout',
       'Connect GitHub Enterprise: set your server hostname in the connect dialog and everything follows it',

@@ -16,9 +16,9 @@ import {
   pencilSubpath,
   type SmartGuide,
   type SnapResult,
+  type StylusSample,
   smartGuides,
   snapDrawingPoint,
-  type StylusSample,
 } from './drawing';
 import {
   flattenSubpath,
@@ -27,7 +27,6 @@ import {
   type Subpath,
   type Vec,
   type VectorDocument,
-  type VectorNode,
   type WidthPoint,
 } from './model';
 import {
@@ -69,7 +68,8 @@ function documentSegments(doc: VectorDocument): Segment[] {
       for (let i = 0; i < count; i++) {
         const a = pts[i];
         const b = pts[(i + 1) % pts.length];
-        if (dist(a, b) > 1e-9) segments.push({ a, b, nodeName: node.name, chain, index: i, chainLength: count });
+        if (dist(a, b) > 1e-9)
+          segments.push({ a, b, nodeName: node.name, chain, index: i, chainLength: count });
       }
       chain++;
     }
@@ -114,7 +114,10 @@ export function pathIntersections(
       // Same-chain segments meeting at a vertex are not a crossing.
       if (
         s.chain === t.chain &&
-        (dist(s.a, t.a) < 1e-9 || dist(s.a, t.b) < 1e-9 || dist(s.b, t.a) < 1e-9 || dist(s.b, t.b) < 1e-9)
+        (dist(s.a, t.a) < 1e-9 ||
+          dist(s.a, t.b) < 1e-9 ||
+          dist(s.b, t.a) < 1e-9 ||
+          dist(s.b, t.b) < 1e-9)
       )
         continue;
       // Cheap reject before the exact test.
@@ -206,11 +209,7 @@ export function projectOnTangent(
  * intersection points and tangent lines near the cursor. Diagonal
  * guides carry explicit from/to endpoints for the overlay.
  */
-export function smartGuidesComplete(
-  doc: VectorDocument,
-  point: Vec,
-  tolerance = 6,
-): SmartGuide[] {
+export function smartGuidesComplete(doc: VectorDocument, point: Vec, tolerance = 6): SmartGuide[] {
   const guides = smartGuides(doc, point, tolerance);
   for (const hit of pathIntersections(doc, point, tolerance)) {
     guides.push({
@@ -229,7 +228,8 @@ export function smartGuidesComplete(
     const reach = Math.abs(projected.along) + tolerance * 2;
     const sign = projected.along >= 0 ? 1 : -1;
     guides.push({
-      orientation: Math.abs(hint.direction.x) >= Math.abs(hint.direction.y) ? 'horizontal' : 'vertical',
+      orientation:
+        Math.abs(hint.direction.x) >= Math.abs(hint.direction.y) ? 'horizontal' : 'vertical',
       position: projected.point.y,
       kind: 'tangent',
       label: hint.label,
@@ -316,7 +316,8 @@ export function pencilWidthPoints(
 ): WidthPoint[] {
   if (points.length < 2) return [];
   const lengths = [0];
-  for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + dist(points[i - 1], points[i]));
+  for (let i = 1; i < points.length; i++)
+    lengths.push(lengths[i - 1] + dist(points[i - 1], points[i]));
   const total = lengths[lengths.length - 1] || 1;
   const amount = clamp(variation, 0, 100) / 100;
   const out: WidthPoint[] = [];
@@ -367,7 +368,8 @@ export function variableWidthOutline(
 ): Subpath {
   if (points.length < 2) return { closed: true, anchors: points.map((point) => ({ point })) };
   const lengths = [0];
-  for (let i = 1; i < points.length; i++) lengths.push(lengths[i - 1] + dist(points[i - 1], points[i]));
+  for (let i = 1; i < points.length; i++)
+    lengths.push(lengths[i - 1] + dist(points[i - 1], points[i]));
   const total = lengths[lengths.length - 1] || 1;
   const left: Vec[] = [];
   const right: Vec[] = [];
@@ -451,7 +453,9 @@ export interface Bounds {
   height: number;
 }
 
-export const freeTransformHandles = (bounds: Bounds): { handle: FreeTransformHandle; point: Vec }[] => {
+export const freeTransformHandles = (
+  bounds: Bounds,
+): { handle: FreeTransformHandle; point: Vec }[] => {
   const { x, y, width: w, height: h } = bounds;
   return [
     { handle: 'nw', point: { x, y } },
@@ -465,7 +469,6 @@ export const freeTransformHandles = (bounds: Bounds): { handle: FreeTransformHan
   ];
 };
 
-const OPPOSITE: Record<string, Vec> = {};
 function oppositeCorner(bounds: Bounds, handle: string): Vec {
   const { x, y, width: w, height: h } = bounds;
   const corners: Record<string, Vec> = {
@@ -478,7 +481,7 @@ function oppositeCorner(bounds: Bounds, handle: string): Vec {
     e: { x, y: y + h / 2 },
     w: { x: x + w, y: y + h / 2 },
   };
-  return corners[handle] ?? OPPOSITE[handle] ?? { x: x + w / 2, y: y + h / 2 };
+  return corners[handle] ?? { x: x + w / 2, y: y + h / 2 };
 }
 function handlePoint(bounds: Bounds, handle: string): Vec {
   return (

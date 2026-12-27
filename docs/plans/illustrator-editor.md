@@ -289,7 +289,31 @@ are flattened-ring geometry (curves become dense polygons in
 painted output), Live Paint groups do not reflow when source
 paths are edited in isolation (re-make or change gap to
 recompute), no per-face pattern/gradient paint UI (paint value
-supports it). Remaining slices
+supports it). Slice 16 (Drawing-tools completion, parity
+311/714, §3 complete): engine `src/lib/illustrator/
+drawing-finish.ts` — path intersections (flattened Bézier
+crossings, same-chain vertex meetings excluded), tangent hints
+(handle + per-segment corner tangents), complete Smart Guides
+with diagonal from/to endpoints + markers, snap priority
+anchor > intersection > tangent > glyph > grid > pixel honoured
+by every discrete-point tool (pen, curvature, shapes, line,
+type, scissors, anchor tools, artboard, free transform),
+Pencil stylus pressure variable-width profile committed on the
+stroke (`widthPoints` + `pressureSamples`, toggle in Drawing
+sidebar), exact in-progress stroke preview (variable-width /
+blob / eraser outline in current paint, same geometry the
+finished stroke commits), Free Transform tool (E) with
+bounding-box handles: corner/side scale (Shift proportional,
+Alt from centre, flip past edge), outside-corner rotate
+(Shift 15°), Ctrl+side shear, Ctrl+corner perspective,
+Alt+corner distort; server `illustrator.strokePreview/
+freeTransform` + completed `drawingSnap` (guides +
+intersections) and `pencilPath` pressures auto-MCP.
+Slice-16 partials: perspective/distort is the affine map
+through the dragged corner (exact at that corner, not a true
+projective warp of interior points); freehand stroke interiors
+do not snap point-by-point (discrete points and stroke
+endpoints' tools do). Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every
