@@ -427,5 +427,41 @@ check(
       JSON.stringify({ kind: 'repo', repo: 'acme/app', tab: 'projects' }),
 );
 
+check(
+  'slice 12 security procedures wired',
+  await Promise.all(
+    [
+      '../src/server/github-security.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/security.tsx',
+      '../src/components/github/security-sections.tsx',
+      '../src/components/github/security-dependencies.tsx',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, sections, dependencies]) =>
+      [
+        'githubSecurityPolicy',
+        'githubSaveSecurityPolicy',
+        'githubSetPrivateVulnerabilityReporting',
+        'githubAdvisories',
+        'githubCreateAdvisory',
+        'githubUpdateAdvisory',
+        'githubRequestAdvisoryCve',
+        'githubDependencyGraph',
+        'githubDependencyReview',
+        'githubDependabotConfig',
+        'githubSaveDependabotConfig',
+        'githubCodeqlSetup',
+        'githubUpdateCodeqlSetup',
+        'githubBypassRequests',
+        'githubReviewBypassRequest',
+      ].every((name) => server.includes(name)) &&
+      trpc.includes('...githubSecurityProcedures') &&
+      ui.includes('SecurityTab') &&
+      sections.includes('AdvisoriesSection') &&
+      dependencies.includes('BypassRequestsSection'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

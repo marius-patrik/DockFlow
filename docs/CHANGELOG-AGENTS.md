@@ -1318,3 +1318,24 @@ Older entries: `docs/maintenance-log-archive.md`.
   workflows are read-only in GitHub's GraphQL API (workflow delete
   excepted) — annotated in UI + parity, not faked. Live GitHub data
   not exercised (no test token; Patrik's account untouched).
+
+- 2026-12-27: Repository parity slice 12 (Security §15, 124→128/176):
+  `src/server/github-security.ts` (`githubSecurityProcedures`,
+  auto-MCP via integrations spread) — security policy file
+  (SECURITY.md/.github/docs lookup, create/edit with a commit) +
+  private vulnerability reporting toggle, repository advisories
+  (list by state, draft create/edit, publish/close, CVE request),
+  dependency graph SPDX SBOM packages + dependency-review diff
+  (base...head, vulnerable additions flagged), Dependabot config
+  view/edit/create with shape validation, CodeQL default setup
+  (state/languages, enable/disable, query suite, threat model), and
+  delegated push-protection bypass requests (list by status,
+  approve/deny with audit message via the raw
+  `/bypass-requests/secret-scanning` REST route — Octokit has no
+  method yet; payload mapped defensively, secret values never
+  carried). Pure helpers `src/lib/github-security.ts` (unit-tested);
+  UI security tab sections in `security.tsx` +
+  `security-sections.tsx` + `security-dependencies.tsx`. Features a
+  repository has not enabled answer `unavailable`, matching alerts.
+  Live GitHub data not exercised (no test token; Patrik's account
+  untouched).

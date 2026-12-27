@@ -118,6 +118,24 @@ updates. Pure board/roadmap/filter/progress logic in
 GraphQL API exposes views and workflows read-only (workflow delete
 excepted), so view/workflow creation stays annotated in parity.
 
+Slice 12 procedures live in `src/server/github-security.ts`
+(`githubSecurityProcedures`, spread into `integrations`, auto-MCP):
+security policy file (SECURITY.md / .github / docs lookup, create/edit
+with a commit) + private vulnerability reporting toggle, repository
+advisories (list by state, create/edit draft, publish/close, CVE
+request), dependency graph (SPDX SBOM packages, capped) +
+dependency-review diff (base...head), Dependabot config file
+(view/edit/create, shape-validated in `src/lib/github-security.ts`),
+CodeQL default setup (state/languages, enable/disable, query suite,
+threat model), and delegated push-protection bypass requests
+(list by status, approve/deny with audit message; raw REST route
+`GET|PATCH /repos/{owner}/{repo}/bypass-requests/secret-scanning`
+because Octokit has no method for it yet, payload mapped defensively
+without secret values). Features a repository has not enabled answer
+`unavailable`, matching the alerts tab. Client: security tab sections
+(Alerts/Policy/Advisories/Dependencies/CodeQL/Bypass requests) in
+`security.tsx` + `security-sections.tsx` + `security-dependencies.tsx`.
+
 Later slices add: packages, wiki, insights, GeoJSON/3D preview,
 clone-to-workspace. Each lands with its parity boxes flipped only
 after verification.

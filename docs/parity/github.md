@@ -205,10 +205,10 @@
 
 - [x] Dependabot alerts list/detail, dismiss — slice 2 (create PR pending)
 - [x] Code scanning alerts, secret scanning alerts — slice 2
-- [ ] Security policy, advisories (create/publish)
-- [ ] Dependency graph + Dependabot config, dependency review on PRs
-- [ ] CodeQL setup state
-- [ ] Secret scanning push protection bypass requests
+- [x] Security policy, advisories (create/publish) — slice 12 (policy file view/edit/create in SECURITY.md/.github/docs locations, private vulnerability reporting toggle, advisories list by state, draft create/edit, publish/close, CVE request)
+- [x] Dependency graph + Dependabot config, dependency review on PRs — slice 12 (SPDX SBOM package list with filter, .github/dependabot.yml view/edit/create with shape validation, dependency-review diff for base...head refs with vulnerable additions flagged)
+- [x] CodeQL setup state — slice 12 (default-setup state/languages/schedule, enable/disable, query suite + threat model)
+- [x] Secret scanning push protection bypass requests — slice 12 (delegated-bypass list by status with secret types/locations, approve/deny with required audit message; raw REST route, Octokit has no method yet)
 
 ## 16. Repository settings / admin
 
