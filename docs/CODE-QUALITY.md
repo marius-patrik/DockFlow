@@ -86,6 +86,13 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   Behaviour identical (mechanical extraction; Biome clean on touched
   files apart from pre-existing complexity/function-length warnings).
 
+- [x] Leaf libs `src/lib/browser-url.ts` (129) and
+  `src/lib/keychain-otp.ts` (185) split one function per file into
+  `src/lib/browser-url/` and `src/lib/keychain-otp/` (constants/type in
+  their own files, private helpers `to-otp-auth` /
+  `decode-qr-from-image-data` not re-exported). Original paths remain
+  migration barrels re-exporting the same public API. Behaviour
+  identical (new unit tests 13/13; browser + keychain smokes pass).
 - [x] `src/panels/SettingsPanel.tsx` split (1560 → 996): pinned-panels
   editor, keybindings editor and setting-field control (with its
   code-split colour picker) extracted verbatim to
@@ -124,8 +131,9 @@ consider raising to error.
 
 ## Refactor order
 
-1. Leaf libs with few importers (`color/` done; next `browser-url.ts`,
-   `keychain-otp.ts`, `document-pdf.ts`) — mechanical, low risk.
+1. Leaf libs with few importers (`color/`, `browser-url/`,
+   `keychain-otp/` done; `document-pdf.ts` no longer exists) —
+   mechanical, low risk.
 2. Server splits (`db-drivers.ts`, `browser.ts` done; next `github.ts`,
    `image-core.ts`, `music.ts`) — server-processing rule makes these grow.
 3. Panel component extraction, one panel per change, verified headlessly
