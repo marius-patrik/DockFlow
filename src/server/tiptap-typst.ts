@@ -1,4 +1,9 @@
 import {
+  normalizeCharacterFormat,
+  typstUnderlineDash,
+  underlineStyleFromTypstDash,
+} from '../lib/document/character-format';
+import {
   listFormatFromTypstSet,
   normalizeListFormat,
   typstListSetRule,
@@ -23,7 +28,8 @@ import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '../lib/docu
  * hardBreak, image, table/tableRow/tableHeader/tableCell, text.
  * Supported marks: bold, italic, underline, strike, doubleStrike, code,
  * link, highlight, subscript, superscript, textColour, allCaps,
- * smallCaps, hiddenText.
+ * smallCaps, hiddenText, characterFormat (font family/size, underline
+ * style/colour).
  * Text alignment (paragraph/heading `textAlign` attr) maps to
  * `#align(center|right|justify)[…]`.
  *
@@ -88,7 +94,26 @@ function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
   if (has('code')) return `\`${(node.text ?? '').replace(/`/g, '\\`')}\``;
   if (has('bold')) out = `*${out}*`;
   if (has('italic')) out = `_${out}_`;
-  if (has('underline')) out = `#underline[${out}]`;
+  const character = normalizeCharacterFormat(
+    marks.find((mark) => mark.type === 'characterFormat')?.attrs,
+  );
+  if (character.underlineStyle) {
+    const dash = typstUnderlineDash(character.underlineStyle);
+    const strokeParts: string[] = [];
+    if (character.underlineColor) strokeParts.push(`paint: rgb("${character.underlineColor}")`);
+    if (dash) strokeParts.push(`dash: "${dash}"`);
+    const stroke = strokeParts.length ? `(stroke: (${strokeParts.join(', ')}))` : '';
+    if (character.underlineStyle === 'double') {
+      out = `#underline(offset: 2.5pt)[#underline${stroke}[${out}]]`;
+    } else if (character.underlineStyle === 'wavy') {
+      // No wave stroke in Typst: densely-dotted renders, marker round-trips.
+      out = `#underline${stroke}[/* underline-style: wavy */${out}]`;
+    } else {
+      out = `#underline${stroke}[${out}]`;
+    }
+  } else if (has('underline')) {
+    out = `#underline[${out}]`;
+  }
   if (has('strike')) out = `#strike[${out}]`;
   if (has('doubleStrike')) out = `#strike[#strike[${out}]]`;
   const highlight = marks.find((mark) => mark.type === 'highlight');
@@ -103,11 +128,15 @@ function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
   if (has('allCaps')) out = `#upper[${out}]`;
   if (has('smallCaps')) out = `#smallcaps[${out}]`;
   if (has('hiddenText')) out = `#hide[${out}]`;
+  const textArgs: string[] = [];
+  if (character.fontFamily) textArgs.push(`font: "${escapeTypstString(character.fontFamily)}"`);
+  if (character.fontSizePt) textArgs.push(`size: ${character.fontSizePt}pt`);
   const textColour = marks.find((mark) => mark.type === 'textColour');
   if (textColour) {
     const colour = String(textColour.attrs?.color ?? '');
-    if (/^#[0-9a-f]{6}$/i.test(colour)) out = `#text(fill: rgb("${colour}"))[${out}]`;
+    if (/^#[0-9a-f]{6}$/i.test(colour)) textArgs.push(`fill: rgb("${colour}")`);
   }
+  if (textArgs.length) out = `#text(${textArgs.join(', ')})[${out}]`;
   const link = marks.find((mark) => mark.type === 'link');
   if (link) {
     const href = String(link.attrs?.href ?? '');
@@ -131,6 +160,7 @@ function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
         'allCaps',
         'smallCaps',
         'hiddenText',
+        'characterFormat',
       ].includes(mark.type)
     ) {
       unsupported.add(`mark:${mark.type}`);
@@ -396,6 +426,85 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         },
       },
       {
+        // Styled underline emitted by the serializer (double = nested
+        // offset underline; wavy = marker comment inside).
+        re: /^#underline\(offset: [0-9.]+pt\)\[#underline(?:\(stroke: \(((?:[^()]|\([^)]*\))*)\)\))?\[([^\]]*)\]\]/,
+        handle: (m) => {
+          const colour = /paint: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(m[1] ?? '')?.[1];
+          out.push(
+            ...parseTypstInlines(m[2]).map((node) => ({
+              ...node,
+              marks: [
+                ...(node.marks ?? []),
+                { type: 'underline' },
+                {
+                  type: 'characterFormat',
+                  attrs: {
+                    fontFamily: null,
+                    fontSizePt: null,
+                    underlineStyle: 'double',
+                    underlineColor: colour?.toLowerCase() ?? null,
+                  },
+                },
+              ],
+            })),
+          );
+        },
+      },
+      {
+        re: /^#underline\(stroke: \(((?:[^()]|\([^)]*\))*)\)\)\[(?:\/\* underline-style: wavy \*\/)?((?:[^[\]]|\[[^\]]*\])*)\]/,
+        handle: (m) => {
+          const colour = /paint: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(m[1])?.[1];
+          const dash = /dash: "([a-z-]+)"/.exec(m[1])?.[1] ?? null;
+          const wavy = m[0].includes('underline-style: wavy');
+          out.push(
+            ...parseTypstInlines(m[2]).map((node) => ({
+              ...node,
+              marks: [
+                ...(node.marks ?? []),
+                { type: 'underline' },
+                {
+                  type: 'characterFormat',
+                  attrs: {
+                    fontFamily: null,
+                    fontSizePt: null,
+                    underlineStyle: wavy ? 'wavy' : underlineStyleFromTypstDash(dash),
+                    underlineColor: colour?.toLowerCase() ?? null,
+                  },
+                },
+              ],
+            })),
+          );
+        },
+      },
+      {
+        // #text(font: "…", size: Npt, fill: rgb("…"))[…] in any subset/order.
+        re: /^#text\(((?:[^()]|\([^)]*\))*)\)\[((?:[^[\]]|\[(?:[^[\]]|\[[^\]]*\])*\])*)\]/,
+        handle: (m) => {
+          const font = /font: "((?:[^"\\]|\\.)*)"/.exec(m[1])?.[1];
+          const size = /size: ([0-9.]+)pt/.exec(m[1])?.[1];
+          const fill = /fill: rgb\("(#[0-9a-fA-F]{6})"\)/.exec(m[1])?.[1];
+          out.push(
+            ...parseTypstInlines(m[2]).map((node) => {
+              const marks = [...(node.marks ?? [])];
+              if (font || size) {
+                marks.push({
+                  type: 'characterFormat',
+                  attrs: {
+                    fontFamily: font ? unescapeTypst(font) : null,
+                    fontSizePt: size ? Number(size) : null,
+                    underlineStyle: null,
+                    underlineColor: null,
+                  },
+                });
+              }
+              if (fill) marks.push({ type: 'textColour', attrs: { color: fill } });
+              return { ...node, marks };
+            }),
+          );
+        },
+      },
+      {
         re: /^#(highlight|text)\(fill: rgb\("(#[0-9a-fA-F]{6})"\)\)\[([^\]]*)\]/,
         handle: (m) =>
           out.push(
@@ -454,7 +563,25 @@ export function parseTypstInlines(input: string): TiptapNode[] {
     push(rest.slice(0, take));
     rest = rest.slice(take);
   }
-  return out;
+  // Nested #text/#underline wrappers each contribute a characterFormat
+  // mark; merge them into one (non-null attrs win) per text node.
+  return out.map((node) => {
+    const character = (node.marks ?? []).filter((mark) => mark.type === 'characterFormat');
+    if (character.length < 2) return node;
+    const merged: Record<string, unknown> = {};
+    for (const mark of character) {
+      for (const [key, value] of Object.entries(mark.attrs ?? {})) {
+        if (value !== null && value !== undefined) merged[key] = value;
+      }
+    }
+    return {
+      ...node,
+      marks: [
+        ...(node.marks ?? []).filter((mark) => mark.type !== 'characterFormat'),
+        { type: 'characterFormat', attrs: merged },
+      ],
+    };
+  });
 }
 
 function paragraphNode(text: string): TiptapNode {

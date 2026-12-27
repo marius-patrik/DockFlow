@@ -6,6 +6,15 @@ do not load it as context unless tracing when something changed.
 
 ## Maintenance log
 
+- 2026-12-27: Document parity Font slice: run-level font family
+  (recent/theme/server-installed picker + custom entry), font size
+  (Word list + arbitrary pt, Ctrl+]/Ctrl+[ grow/shrink), underline
+  styles (single/double/dotted/dashed/wavy) + underline colour, as
+  `characterFormat` mark attrs (`src/lib/document/character-format.ts`,
+  pure + unit-tested); server Typst serializer/parser round-trips
+  `#text(font:/size:/fill:)` + `#underline(stroke:)` (wavy renders
+  densely-dotted with a round-trip marker). 5 parity boxes flipped
+  (31 checked / 758 remain).
 - 2026-12-27: ChatGPT profile exact-match rebuild (plan
   `docs/plans/chatgpt-profile.md`): exact dark/light surfaces
   (#212121/#171717/#2f2f2f, light #fff/#f9f9f9), 260px conversations
