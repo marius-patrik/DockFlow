@@ -781,6 +781,93 @@
               "value": "hidden"
             }
           ]
+        },
+        {
+          "key": "workbench.treeIndent",
+          "label": "Tree indent (px)",
+          "description": "Indentation per level in Explorer and other trees, in pixels.",
+          "type": "number",
+          "default": 14,
+          "min": 4,
+          "max": 40,
+          "step": 1
+        },
+        {
+          "key": "workbench.treeRenderIndentGuides",
+          "label": "Tree indent guides",
+          "description": "Show vertical indent guide lines in trees.",
+          "type": "select",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "always",
+              "label": "Always"
+            },
+            {
+              "value": "onHover",
+              "label": "On hover"
+            }
+          ]
+        },
+        {
+          "key": "workbench.fontAliasing",
+          "label": "Font aliasing",
+          "description": "Font smoothing for the workbench UI.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            {
+              "value": "default",
+              "label": "Default"
+            },
+            {
+              "value": "antialiased",
+              "label": "Antialiased"
+            },
+            {
+              "value": "none",
+              "label": "None"
+            }
+          ]
+        },
+        {
+          "key": "workbench.editorLabelFormat",
+          "label": "Editor tab label format",
+          "description": "How much of a file path editor tabs show.",
+          "type": "select",
+          "default": "short",
+          "options": [
+            {
+              "value": "short",
+              "label": "File name"
+            },
+            {
+              "value": "medium",
+              "label": "Folder / file name"
+            },
+            {
+              "value": "long",
+              "label": "Full path"
+            }
+          ]
+        },
+        {
+          "key": "window.title",
+          "label": "Window title",
+          "description": "Browser tab title template. ${activeEditorShort}, ${rootName} and ${appName} are substituted; empty uses the default.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "window.autoDetectColorScheme",
+          "label": "Auto-detect colour scheme",
+          "description": "Follow the operating system light/dark preference, overriding the Theme setting.",
+          "type": "boolean",
+          "default": false
         }
       ]
     },
@@ -907,10 +994,22 @@
           "type": "select",
           "default": "outline-fill",
           "options": [
-            { "label": "Outline + fill", "value": "outline-fill" },
-            { "label": "Outline", "value": "outline" },
-            { "label": "Fill", "value": "fill" },
-            { "label": "Dashed outline", "value": "dashed" }
+            {
+              "label": "Outline + fill",
+              "value": "outline-fill"
+            },
+            {
+              "label": "Outline",
+              "value": "outline"
+            },
+            {
+              "label": "Fill",
+              "value": "fill"
+            },
+            {
+              "label": "Dashed outline",
+              "value": "dashed"
+            }
           ]
         },
         {
@@ -1357,8 +1456,14 @@
           "type": "select",
           "default": "normal",
           "options": [
-            { "value": "normal", "label": "Normal" },
-            { "value": "compact", "label": "Compact (icon only)" }
+            {
+              "value": "normal",
+              "label": "Normal"
+            },
+            {
+              "value": "compact",
+              "label": "Compact (icon only)"
+            }
           ]
         },
         {
@@ -1368,9 +1473,18 @@
           "type": "select",
           "default": "fit",
           "options": [
-            { "value": "fit", "label": "Fit" },
-            { "value": "shrink", "label": "Shrink" },
-            { "value": "fixed", "label": "Fixed" }
+            {
+              "value": "fit",
+              "label": "Fit"
+            },
+            {
+              "value": "shrink",
+              "label": "Shrink"
+            },
+            {
+              "value": "fixed",
+              "label": "Fixed"
+            }
           ]
         },
         {
@@ -1387,9 +1501,18 @@
           "type": "select",
           "default": "default",
           "options": [
-            { "value": "default", "label": "Default" },
-            { "value": "compact", "label": "Compact" },
-            { "value": "spacious", "label": "Spacious" }
+            {
+              "value": "default",
+              "label": "Default"
+            },
+            {
+              "value": "compact",
+              "label": "Compact"
+            },
+            {
+              "value": "spacious",
+              "label": "Spacious"
+            }
           ]
         },
         {
@@ -1779,6 +1902,306 @@
               "label": "On scroll"
             }
           ]
+        },
+        {
+          "key": "editor.guidesHighlightActiveIndentation",
+          "label": "Highlight active indentation guide",
+          "description": "Emphasise the indentation guide of the block containing the cursor.",
+          "type": "select",
+          "default": "on",
+          "options": [
+            {
+              "value": "always",
+              "label": "Always"
+            },
+            {
+              "value": "on",
+              "label": "On"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            }
+          ]
+        },
+        {
+          "key": "editor.accessibilitySupport",
+          "label": "Accessibility support",
+          "description": "Screen-reader optimisations in the editor. Auto detects a screen reader.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto"
+            },
+            {
+              "value": "on",
+              "label": "On"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            }
+          ]
+        },
+        {
+          "key": "editor.screenReaderAnnounceInlineSuggestion",
+          "label": "Announce inline suggestions",
+          "description": "Announce inline suggestions to screen readers.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.inlineSuggestEnabled",
+          "label": "Inline suggestions",
+          "description": "Show inline (ghost-text) suggestions while typing.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.mouseWheelZoom",
+          "label": "Mouse wheel zoom",
+          "description": "Zoom the editor font with Ctrl/Cmd + mouse wheel.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.fastScrollSensitivity",
+          "label": "Fast scroll sensitivity",
+          "description": "Scroll speed multiplier while holding Alt.",
+          "type": "number",
+          "default": 5,
+          "min": 1,
+          "max": 20,
+          "step": 0.5
+        },
+        {
+          "key": "editor.multiCursorModifier",
+          "label": "Multi-cursor modifier",
+          "description": "Modifier held while clicking to add another cursor.",
+          "type": "select",
+          "default": "alt",
+          "options": [
+            {
+              "value": "alt",
+              "label": "Alt"
+            },
+            {
+              "value": "ctrlCmd",
+              "label": "Ctrl/Cmd"
+            }
+          ]
+        },
+        {
+          "key": "editor.findSeedSearchStringFromSelection",
+          "label": "Find seed from selection",
+          "description": "Seed the find widget search string from the editor selection.",
+          "type": "select",
+          "default": "always",
+          "options": [
+            {
+              "value": "always",
+              "label": "Always"
+            },
+            {
+              "value": "never",
+              "label": "Never"
+            },
+            {
+              "value": "selection",
+              "label": "Selection only"
+            }
+          ]
+        },
+        {
+          "key": "editor.findAutoFindInSelection",
+          "label": "Find in selection automatically",
+          "description": "Turn on Find in Selection automatically for multiline selections.",
+          "type": "select",
+          "default": "multiline",
+          "options": [
+            {
+              "value": "never",
+              "label": "Never"
+            },
+            {
+              "value": "always",
+              "label": "Always"
+            },
+            {
+              "value": "multiline",
+              "label": "Multiline selection"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workspace",
+      "title": "Workspace",
+      "description": "Files, Explorer, search and git behaviour.",
+      "fields": [
+        {
+          "key": "files.autoSave",
+          "label": "File auto save",
+          "description": "Automatically save dirty editor files. After delay uses the auto save delay; focus/window change save when the editor loses focus or the window blurs.",
+          "type": "select",
+          "default": "off",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "afterDelay",
+              "label": "After delay"
+            },
+            {
+              "value": "onFocusChange",
+              "label": "On focus change"
+            },
+            {
+              "value": "onWindowChange",
+              "label": "On window change"
+            }
+          ]
+        },
+        {
+          "key": "files.autoSaveDelay",
+          "label": "File auto save delay (ms)",
+          "description": "Delay before an after-delay auto save, in milliseconds.",
+          "type": "number",
+          "default": 1000,
+          "min": 100,
+          "max": 60000,
+          "step": 100
+        },
+        {
+          "key": "files.trimTrailingWhitespace",
+          "label": "Trim trailing whitespace on save",
+          "description": "Remove trailing whitespace from every line when saving a file.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "files.insertFinalNewline",
+          "label": "Insert final newline on save",
+          "description": "Ensure a saved file ends with a newline.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "files.eol",
+          "label": "File end of line",
+          "description": "Line ending written when saving a file. Auto keeps the file\u2019s existing line endings.",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            {
+              "value": "auto",
+              "label": "Auto"
+            },
+            {
+              "value": "lf",
+              "label": "LF"
+            },
+            {
+              "value": "crlf",
+              "label": "CRLF"
+            }
+          ]
+        },
+        {
+          "key": "explorer.sortOrder",
+          "label": "Explorer sort order",
+          "description": "How Explorer orders files and folders.",
+          "type": "select",
+          "default": "default",
+          "options": [
+            {
+              "value": "default",
+              "label": "Folders first, then name"
+            },
+            {
+              "value": "filesFirst",
+              "label": "Files first, then name"
+            },
+            {
+              "value": "type",
+              "label": "By type"
+            },
+            {
+              "value": "modified",
+              "label": "Recently modified"
+            },
+            {
+              "value": "foldersNestsFiles",
+              "label": "Folders first (nested files)"
+            }
+          ]
+        },
+        {
+          "key": "explorer.confirmDelete",
+          "label": "Explorer confirm delete",
+          "description": "Ask before deleting a file or folder in Explorer (also governed by the general destructive-action confirmation).",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "explorer.autoReveal",
+          "label": "Explorer auto reveal",
+          "description": "Reveal and scroll to the active file in Explorer when it changes.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "explorer.openEditorsVisible",
+          "label": "Open editors visible",
+          "description": "Maximum editors listed in the Explorer Open Editors section (0 = all).",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "key": "explorer.decorationsBadges",
+          "label": "Explorer git badges",
+          "description": "Show git status letters (M, A, U\u2026) beside Explorer files.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "explorer.decorationsColors",
+          "label": "Explorer git colours",
+          "description": "Colour Explorer file names by git status.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "search.maxResults",
+          "label": "Search max results",
+          "description": "Maximum workspace search results shown.",
+          "type": "number",
+          "default": 200,
+          "min": 10,
+          "max": 20000,
+          "step": 10
+        },
+        {
+          "key": "git.enableSmartCommit",
+          "label": "Git smart commit",
+          "description": "Allow committing with nothing staged by staging all changes first.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "git.confirmSync",
+          "label": "Git confirm sync",
+          "description": "Ask before syncing (pull then push) from Source Control.",
+          "type": "boolean",
+          "default": true
         }
       ]
     },
@@ -1859,6 +2282,20 @@
           "type": "text",
           "default": "",
           "placeholder": "/bin/bash"
+        },
+        {
+          "key": "terminal.fontFamily",
+          "label": "Terminal font family",
+          "description": "Font stack for the terminal. Empty uses the theme monospace font.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "terminal.copyOnSelection",
+          "label": "Terminal copy on selection",
+          "description": "Copy terminal text to the clipboard as soon as it is selected.",
+          "type": "boolean",
+          "default": false
         }
       ]
     },

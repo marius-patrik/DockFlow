@@ -206,6 +206,14 @@
     "general.zenHideLineNumbers": true,
     "general.zenFullScreen": true,
     "general.zenRestore": false,
-    "general.zenSilentNotifications": true
+    "general.zenSilentNotifications": true,
+    "workbench.treeIndent": 8,
+    "workbench.treeRenderIndentGuides": "always",
+    "workbench.fontAliasing": "antialiased",
+    "window.title": "${activeEditorShort} - ${rootName} - ${appName}",
+    "explorer.openEditorsVisible": 9,
+    "search.maxResults": 20000,
+    "git.enableSmartCommit": true,
+    "editor.findAutoFindInSelection": "never"
   }
 }

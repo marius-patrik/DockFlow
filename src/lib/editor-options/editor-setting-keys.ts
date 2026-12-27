@@ -37,4 +37,13 @@ export const EDITOR_SETTING_KEYS: readonly string[] = [
   'editor.minimapRenderCharacters',
   'editor.minimapMaxColumn',
   'editor.minimapAutohide',
+  'editor.guidesHighlightActiveIndentation',
+  'editor.accessibilitySupport',
+  'editor.screenReaderAnnounceInlineSuggestion',
+  'editor.inlineSuggestEnabled',
+  'editor.mouseWheelZoom',
+  'editor.fastScrollSensitivity',
+  'editor.multiCursorModifier',
+  'editor.findSeedSearchStringFromSelection',
+  'editor.findAutoFindInSelection',
 ];

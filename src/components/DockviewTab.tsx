@@ -7,8 +7,9 @@ import { Tip } from '@/components/Tip';
 import { FileTypeIcon } from '@/lib/file-icons';
 import type { PanelId } from '@/lib/layout';
 import { closePanelById, keepEditorTabOpen } from '@/lib/layout';
-import { getSettingsValues } from '@/lib/settings';
+import { getSettingsValues, useSetting } from '@/lib/settings';
 import { shouldCloseOnMiddleClick } from '@/lib/tab-sizing';
+import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
 import { useAppStore } from '@/store/app-store';
 
 /**
@@ -44,7 +45,16 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
   const PanelIcon = PANEL_ICONS[iconId as PanelId];
   const showIcon = tabDisplay !== 'text';
   const showText = tabDisplay !== 'icon';
-  const label = filePath ? (filePath.split('/').pop() ?? filePath) : title;
+  const labelFormat = resolveWorkbenchOptions({
+    'workbench.editorLabelFormat': useSetting('workbench.editorLabelFormat'),
+  }).editorLabelFormat;
+  const label = filePath
+    ? labelFormat === 'long'
+      ? filePath
+      : labelFormat === 'medium'
+        ? filePath.split('/').slice(-2).join('/')
+        : (filePath.split('/').pop() ?? filePath)
+    : title;
 
   return (
     <Tip content={filePath ?? label}>

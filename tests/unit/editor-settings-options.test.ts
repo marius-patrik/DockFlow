@@ -16,7 +16,11 @@ describe('resolveEditorSettingsOptions', () => {
     expect(options.renderWhitespace).toBe('selection');
     expect(options.renderControlCharacters).toBe(false);
     expect(options.bracketPairColorization.enabled).toBe(true);
-    expect(options.guides).toEqual({ indentation: true, bracketPairs: true });
+    expect(options.guides).toEqual({
+      indentation: true,
+      bracketPairs: true,
+      highlightActiveIndentation: true,
+    });
     expect(options.stickyScroll.enabled).toBe(true);
     expect(options.inlayHints.enabled).toBe('on');
     expect(options.hover.delay).toBe(300);
@@ -24,6 +28,16 @@ describe('resolveEditorSettingsOptions', () => {
     expect(options.matchBrackets).toBe('always');
     expect(options.formatOnType).toBe(false);
     expect(options.minimap).toEqual({ renderCharacters: false, autohide: 'none' });
+    expect(options.guides.highlightActiveIndentation).toBe(true);
+    expect(options.accessibilitySupport).toBe('auto');
+    expect(options.inlineSuggest.enabled).toBe(true);
+    expect(options.mouseWheelZoom).toBe(false);
+    expect(options.fastScrollSensitivity).toBe(5);
+    expect(options.multiCursorModifier).toBe('alt');
+    expect(options.find).toEqual({
+      seedSearchStringFromSelection: 'always',
+      autoFindInSelection: 'multiline',
+    });
   });
 
   test('explicit values win, including VS Code profile data', () => {
@@ -36,6 +50,9 @@ describe('resolveEditorSettingsOptions', () => {
       'editor.minimapMaxColumn': 80,
       'editor.inlayHints': 'offUnlessPressed',
       'editor.hoverDelay': 500,
+      'editor.guidesHighlightActiveIndentation': 'off',
+      'editor.findAutoFindInSelection': 'never',
+      'editor.multiCursorModifier': 'ctrlCmd',
     });
     expect(options.fontFamily).toBe('Consolas, monospace');
     expect(options.lineHeight).toBe(1.5);
@@ -45,6 +62,9 @@ describe('resolveEditorSettingsOptions', () => {
     expect(options.minimap.maxColumn).toBe(80);
     expect(options.inlayHints.enabled).toBe('offUnlessPressed');
     expect(options.hover.delay).toBe(500);
+    expect(options.guides.highlightActiveIndentation).toBe(false);
+    expect(options.find.autoFindInSelection).toBe('never');
+    expect(options.multiCursorModifier).toBe('ctrlCmd');
   });
 
   test('junk values fall back and numbers clamp', () => {

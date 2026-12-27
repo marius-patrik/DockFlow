@@ -43,9 +43,13 @@ import {
   type RevealLineRequest,
   scanSymbols,
 } from '@/lib/outline';
-import { useSetting } from '@/lib/settings';
+import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
+import {
+  applyFileSaveOptions,
+  resolveFileSaveOptions,
+} from '@/lib/workbench-options/apply-file-save-options';
 import { useAppStore } from '@/store/app-store';
 
 type RevealableEditor = {
@@ -168,6 +172,8 @@ function RealFileEditor({ path }: { path: string }) {
   const minimap = useSetting<boolean>('editor.minimap');
   const detectIndentation = useSetting<boolean>('editor.detectIndentation') === true;
   const formatOnSave = useSetting<boolean>('editor.formatOnSave');
+  const autoSave = useSetting<string>('files.autoSave');
+  const autoSaveDelay = useSetting<number>('files.autoSaveDelay');
   // Encoding picker state: reopenEncoding re-reads the file decoded as
   // that encoding; saveEncoding converts on the next save.
   const [reopenEncoding, setReopenEncoding] = useState<EditorEncoding | null>(null);
@@ -247,13 +253,18 @@ function RealFileEditor({ path }: { path: string }) {
         .getAction('editor.action.formatDocument')
         ?.run()
         .then(() => {
-          const formatted = editorRef.current?.getValue() ?? content;
+          const formatted = applyFileSaveOptions(
+            editorRef.current?.getValue() ?? content,
+            resolveFileSaveOptions(getSettingsValues()),
+          );
           setDraft(formatted);
           save.mutate({ path, content: formatted, encoding: fileEncoding });
         });
       return;
     }
-    save.mutate({ path, content, encoding: fileEncoding });
+    const transformed = applyFileSaveOptions(content, resolveFileSaveOptions(getSettingsValues()));
+    if (transformed !== content) setDraft(transformed);
+    save.mutate({ path, content: transformed, encoding: fileEncoding });
   };
   const editorRef = useRef<
     Parameters<NonNullable<React.ComponentProps<typeof Editor>['onMount']>>[0] | null
@@ -265,6 +276,31 @@ function RealFileEditor({ path }: { path: string }) {
     setDirtyFile(path, dirty);
   }, [path, dirty, setDirtyFile]);
   useEffect(() => () => setDirtyFile(path, false), [path, setDirtyFile]);
+
+  // files.autoSave: afterDelay debounces dirty edits; onFocusChange
+  // saves when focus leaves the editor; onWindowChange on window blur.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: content resets the afterDelay debounce on every edit
+  useEffect(() => {
+    if (!dirty || readonly) return;
+    if (autoSave === 'afterDelay') {
+      const delay =
+        typeof autoSaveDelay === 'number' && Number.isFinite(autoSaveDelay)
+          ? Math.min(Math.max(autoSaveDelay, 100), 60000)
+          : 1000;
+      const timer = setTimeout(() => saveRef.current(), delay);
+      return () => clearTimeout(timer);
+    }
+    if (autoSave === 'onWindowChange') {
+      const onBlur = () => saveRef.current();
+      window.addEventListener('blur', onBlur);
+      return () => window.removeEventListener('blur', onBlur);
+    }
+    if (autoSave === 'onFocusChange') {
+      const editor = editorRef.current;
+      const disposable = editor?.onDidBlurEditorText(() => saveRef.current());
+      return () => disposable?.dispose();
+    }
+  }, [autoSave, autoSaveDelay, dirty, readonly, content]);
 
   // Tools live in the toolbar: Save/Undo/Redo register as contributions
   // for this file's tab (and the legacy 'editor' panel serving it).

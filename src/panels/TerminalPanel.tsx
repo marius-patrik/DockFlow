@@ -75,6 +75,10 @@ export function TerminalPanel() {
   const scrollback = useSetting<number>('terminal.scrollback');
   const renderer = useSetting<string>('terminal.renderer');
   const shell = useSetting<string>('terminal.shell');
+  const fontFamilySetting = useSetting<string>('terminal.fontFamily');
+  const copyOnSelection = useSetting<boolean>('terminal.copyOnSelection') === true;
+  const copyOnSelectionRef = useRef(copyOnSelection);
+  copyOnSelectionRef.current = copyOnSelection;
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
   const themeVars = useSetting<unknown>('appearance.themeVars');
 
@@ -104,7 +108,10 @@ export function TerminalPanel() {
     const terminal = new Terminal({
       cursorBlink: cursorBlink !== false,
       cursorStyle: cursorStyle === 'bar' || cursorStyle === 'underline' ? cursorStyle : 'block',
-      fontFamily: computedThemeVar('--font-mono') || 'ui-monospace, monospace',
+      fontFamily:
+        (typeof fontFamilySetting === 'string' && fontFamilySetting.trim()) ||
+        computedThemeVar('--font-mono') ||
+        'ui-monospace, monospace',
       fontSize: typeof fontSize === 'number' ? fontSize : 13,
       // Cap scrollback: renderer memory cost grows with it.
       scrollback: Math.min(
@@ -157,6 +164,11 @@ export function TerminalPanel() {
     socket.onerror = () => setConnection('disconnected');
 
     const encoder = new TextEncoder();
+    const selectionDisposable = terminal.onSelectionChange(() => {
+      if (!copyOnSelectionRef.current) return;
+      const text = terminal.getSelection();
+      if (text) void writeClipboardText(text, { source: 'Terminal' });
+    });
     const dataDisposable = terminal.onData((data) => {
       if (socket.readyState !== WebSocket.OPEN) return;
       // Focus trap: while a modal (palette/dialog) is open, keystrokes
@@ -212,6 +224,7 @@ export function TerminalPanel() {
       if (fitFrame) cancelAnimationFrame(fitFrame);
       observer.disconnect();
       dataDisposable.dispose();
+      selectionDisposable.dispose();
       resizeDisposable.dispose();
       socket.onclose = null;
       socket.onerror = null;
@@ -252,12 +265,15 @@ export function TerminalPanel() {
       terminal.options.scrollback = Math.min(50000, Math.max(100, scrollback));
     }
     terminal.options.theme = terminalTheme();
-    terminal.options.fontFamily = computedThemeVar('--font-mono') || terminal.options.fontFamily;
+    terminal.options.fontFamily =
+      (typeof fontFamilySetting === 'string' && fontFamilySetting.trim()) ||
+      computedThemeVar('--font-mono') ||
+      terminal.options.fontFamily;
     const geometry = terminalGeometry();
     terminal.options.lineHeight = geometry.lineHeight;
     terminal.options.letterSpacing = geometry.letterSpacing;
     terminal.options.cursorWidth = geometry.cursorWidth;
-  }, [fontSize, cursorStyle, cursorBlink, scrollback, resolvedTheme, themeVars]);
+  }, [fontSize, cursorStyle, cursorBlink, scrollback, resolvedTheme, themeVars, fontFamilySetting]);
 
   // Custom context-menu shell actions: openPanel('terminal') then this
   // event; queue briefly if the PTY socket is still connecting.

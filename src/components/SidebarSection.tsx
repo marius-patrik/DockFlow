@@ -258,7 +258,12 @@ function StackedSection({
 
 function OpenEditorsView() {
   const { t } = useTranslation();
-  const openFiles = useAppStore((state) => state.openFiles);
+  const allOpenFiles = useAppStore((state) => state.openFiles);
+  const visibleSetting = useSetting<number>('explorer.openEditorsVisible');
+  const openFiles =
+    typeof visibleSetting === 'number' && visibleSetting > 0
+      ? allOpenFiles.slice(0, Math.round(visibleSetting))
+      : allOpenFiles;
   const dirtyFiles = useAppStore((state) => state.dirtyFiles);
   const activeFile = useActiveFilePath();
   const openFile = useAppStore((state) => state.openFile);

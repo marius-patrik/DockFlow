@@ -20,7 +20,21 @@ export interface EditorSettingsOptions {
   renderWhitespace: 'none' | 'boundary' | 'selection' | 'trailing' | 'all';
   renderControlCharacters: boolean;
   bracketPairColorization: { enabled: boolean };
-  guides: { indentation: boolean; bracketPairs: boolean };
+  guides: {
+    indentation: boolean;
+    bracketPairs: boolean;
+    highlightActiveIndentation: boolean | 'always';
+  };
+  accessibilitySupport: 'auto' | 'on' | 'off';
+  screenReaderAnnounceInlineSuggestion: boolean;
+  inlineSuggest: { enabled: boolean };
+  mouseWheelZoom: boolean;
+  fastScrollSensitivity: number;
+  multiCursorModifier: 'alt' | 'ctrlCmd';
+  find: {
+    seedSearchStringFromSelection: 'never' | 'always' | 'selection';
+    autoFindInSelection: 'never' | 'always' | 'multiline';
+  };
   stickyScroll: { enabled: boolean };
   inlayHints: { enabled: 'on' | 'off' | 'onUnlessPressed' | 'offUnlessPressed' };
   codeLens: boolean;
@@ -96,6 +110,49 @@ export function resolveEditorSettingsOptions(
     guides: {
       indentation: bool(values, 'editor.guidesIndentation', true),
       bracketPairs: bool(values, 'editor.guidesBracketPairs', true),
+      highlightActiveIndentation: (() => {
+        const value = choice(
+          values,
+          'editor.guidesHighlightActiveIndentation',
+          ['always', 'on', 'off'],
+          'on',
+        );
+        return value === 'always' ? 'always' : value === 'on';
+      })(),
+    },
+    accessibilitySupport: choice(
+      values,
+      'editor.accessibilitySupport',
+      ['auto', 'on', 'off'],
+      'auto',
+    ),
+    screenReaderAnnounceInlineSuggestion: bool(
+      values,
+      'editor.screenReaderAnnounceInlineSuggestion',
+      true,
+    ),
+    inlineSuggest: { enabled: bool(values, 'editor.inlineSuggestEnabled', true) },
+    mouseWheelZoom: bool(values, 'editor.mouseWheelZoom', false),
+    fastScrollSensitivity: (() => {
+      const value = values['editor.fastScrollSensitivity'];
+      return typeof value === 'number' && Number.isFinite(value)
+        ? Math.min(Math.max(value, 1), 20)
+        : 5;
+    })(),
+    multiCursorModifier: choice(values, 'editor.multiCursorModifier', ['alt', 'ctrlCmd'], 'alt'),
+    find: {
+      seedSearchStringFromSelection: choice(
+        values,
+        'editor.findSeedSearchStringFromSelection',
+        ['never', 'always', 'selection'],
+        'always',
+      ),
+      autoFindInSelection: choice(
+        values,
+        'editor.findAutoFindInSelection',
+        ['never', 'always', 'multiline'],
+        'multiline',
+      ),
     },
     stickyScroll: { enabled: bool(values, 'editor.stickyScroll', true) },
     inlayHints: {

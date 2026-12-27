@@ -14,7 +14,14 @@ import {
   resolveThemedValues,
 } from '@/lib/theme-stack';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
-import { type OmnibarLocation, type TabDisplay, useAppStore } from '@/store/app-store';
+import { formatWindowTitle } from '@/lib/workbench-options/format-window-title';
+import { resolveWorkbenchOptions } from '@/lib/workbench-options/resolve-workbench-options';
+import {
+  activeFilePathFromPanelId,
+  type OmnibarLocation,
+  type TabDisplay,
+  useAppStore,
+} from '@/store/app-store';
 import schemaJson from '../../settings.json';
 
 /**
@@ -366,6 +373,20 @@ export function useSetting<T = unknown>(key: string): T {
 
 let systemThemeQuery: MediaQueryList | null = null;
 
+// window.title: re-expand the template when the active editor changes
+// (applySettings covers template changes; this covers tab switches).
+let lastTitlePanelId: string | null = null;
+useAppStore.subscribe((state) => {
+  if (state.activePanelId === lastTitlePanelId) return;
+  lastTitlePanelId = state.activePanelId;
+  const template = currentValues['window.title'];
+  if (typeof template === 'string' && template.trim()) {
+    document.title = formatWindowTitle(template, {
+      activeFilePath: activeFilePathFromPanelId(state.activePanelId),
+    });
+  }
+});
+
 /** UI density (appearance.density); CSS lives in index.css [data-density]. */
 export type Density = 'compact' | 'comfortable' | 'spacious';
 
@@ -410,7 +431,8 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   }
 
   // Theme: dark / light / system (resolved into the store + document class).
-  const theme = values['appearance.theme'];
+  const workbench = resolveWorkbenchOptions(merged);
+  const theme = workbench.autoDetectColorScheme ? 'system' : values['appearance.theme'];
   const resolveTheme = (): 'dark' | 'light' =>
     theme === 'light'
       ? 'light'
@@ -428,7 +450,10 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     if (!systemThemeQuery) {
       systemThemeQuery = window.matchMedia('(prefers-color-scheme: light)');
       systemThemeQuery.addEventListener('change', () => {
-        if (currentValues['appearance.theme'] === 'system') {
+        if (
+          currentValues['appearance.theme'] === 'system' ||
+          currentValues['window.autoDetectColorScheme'] === true
+        ) {
           const next = resolveTheme();
           useAppStore.getState().setResolvedTheme(next);
           document.documentElement.classList.toggle('dark', next === 'dark');
@@ -576,6 +601,21 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   document.documentElement.style.setProperty('zoom', String(uiScale / 100));
   document.documentElement.dataset.uiScale = String(uiScale);
   currentValues['appearance.uiScale'] = uiScale;
+  // workbench.fontAliasing: font smoothing for the whole shell.
+  document.documentElement.style.setProperty(
+    '-webkit-font-smoothing',
+    workbench.fontAliasing === 'antialiased'
+      ? 'antialiased'
+      : workbench.fontAliasing === 'none'
+        ? 'none'
+        : 'auto',
+  );
+  document.documentElement.dataset.fontAliasing = workbench.fontAliasing;
+  // window.title template (empty = stock title). Active-file changes
+  // re-expand it via the store subscription below.
+  document.title = formatWindowTitle(workbench.windowTitle, {
+    activeFilePath: activeFilePathFromPanelId(store.activePanelId),
+  });
   // appearance.iconSize (px, 16 = stock) drives --icon-size so every
   // lucide/animated icon follows the setting (index.css icon rules);
   // a profile/theme --icon-size override still wins (applied last).
