@@ -177,6 +177,13 @@
     },
     "general.explorerOpenEditors": true,
     "general.explorerOutline": true,
-    "general.explorerTimeline": true
+    "general.explorerTimeline": true,
+    "general.centeredLayout": false,
+    "general.centeredLayoutWidth": 900,
+    "general.zenCenterLayout": true,
+    "general.zenHideLineNumbers": true,
+    "general.zenFullScreen": true,
+    "general.zenRestore": false,
+    "general.zenSilentNotifications": true
   }
 }
