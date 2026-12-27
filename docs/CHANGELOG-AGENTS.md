@@ -2389,3 +2389,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   success/error update does (all toast-manager paths incl.
   gate-suppressed and update-into-disabled), bell menu renders all
   retained records instead of 12; unit tests 6/6, §13 P1 box flipped.
+- 2026-12-27: UX phase 27 chat draft recovery
+  (`docs/plans/ux-phase27.md`): pure `src/lib/chat-drafts/` engine
+  (junk-tolerant parse, 20k-char/100-entry caps, remove-on-empty),
+  account-scoped localStorage via `accountMirrorKey`, `useChatDraft`
+  hook (synchronous restore, 300 ms debounced write, flush on
+  unmount/pagehide, clear-on-send writes through) wired into Chat,
+  ACP and Percy composers with a localised "Draft restored" notice
+  (EN/CS/SK). §12/§20 boxes annotated partial (editor buffers,
+  terminal scrollback, form inputs, send-key setting remain); unit
+  tests 9/9 + i18n parity.

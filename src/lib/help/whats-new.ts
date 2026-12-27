@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'Chat drafts survive switching, closing and reloading — restored with a note',
+    surface: 'Chat',
+  },
+  {
+    date: '2026-12-27',
     title: 'Notification badge tells the truth: outcomes recorded once, no loading entries',
     surface: 'Status bar → Notifications',
   },

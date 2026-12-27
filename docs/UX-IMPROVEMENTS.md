@@ -365,6 +365,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   actions.
 - [ ] **P0** Crash/reload recovery: unsaved buffers, terminal scrollback,
   chat drafts, form inputs restored with a "recovered" notice.
+  (Phase 27, docs/plans/ux-phase27.md: chat drafts done — per
+  conversation across Chat/ACP/Percy composers, account-scoped
+  localStorage, debounced write + flush on unmount/pagehide,
+  clear-on-send writes through so sent text never resurrects,
+  "Draft restored" notice EN/CS/SK, unit tests 9/9. Remaining:
+  unsaved editor buffers, terminal scrollback, form inputs.)
 - [ ] **P0** Sync conflicts surfaced with diff/choice; local copy always
   kept until resolved; sync status visible (synced/syncing/offline/
   conflict) in statusbar.
@@ -630,7 +636,9 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Streaming state, stop/regenerate/edit, model + cost/token
   visibility, error retry preserving the prompt.
 - [ ] **P0** Composer: attachments with previews/limits, @-context chips,
-  draft persistence per conversation, send-key setting.
+  draft persistence per conversation, send-key setting. (Draft
+  persistence done phase 27 — see §12; attachments/chips are not
+  persisted, send-key setting remains.)
 - [ ] **P1** Conversation search/rename/archive/export; message actions
   (copy, branch, quote); code blocks with copy/run/open-in-editor.
 - [ ] **P1** Agent permission requests: exact action, scope, remember
