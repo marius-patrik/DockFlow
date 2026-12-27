@@ -4010,3 +4010,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   states section; 6 new `image.*` auto-MCP, 329 image tools).
   Verified unit tests 9/9 new, verification probes 23/23, smoke
   slice-24 checks. Compound parity boxes stay unchecked (602 open).
+- 2026-12-27 integration verify 4: merged `agent/integration-verify-3`
+  (verify 1+2+3) onto current main and ran `verify.ts --quick`:
+  66 pass / 8 fail / 1 warn / 3 skip. Fixed the fresh failures —
+  format (theme registry, image server), lint errors (symbol-editor
+  flatMap default, simplify-ghost key, sandbox `escape` shadow, unused
+  imports, organise-imports in 8 files, duplicate whats-new key),
+  knip dead exports (path-operations; illustrator workspace engine
+  covered by new unit tests instead of deletion), image smoke stale
+  scripting import + raw-develop layer assertion (create now yields
+  Background + Layer 1), heavy property test given a 30s timeout
+  (3.5s alone vs 5s default under load), duplicate
+  `DEFAULT_PAGE_SETUP` import on main. Remaining: typecheck OOM
+  (exit 137) under parallel load, quality ratchets over baseline
+  (pre-existing, baselines untouched), coverage failing only via the
+  unit timeout. Tier-3 gate/baseline edits from verify 1-3 still
+  flagged for Patrik review on merge.
