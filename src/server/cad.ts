@@ -174,6 +174,7 @@ import { cadDocumentsRouter } from './cad-documents';
 import { cadDressUpRouter } from './cad-dress-up';
 import { createCadExportRouter } from './cad-export';
 import { cadFormRouter } from './cad-form';
+import { cadHistoryRouter } from './cad-history';
 import { cadHoleThreadRouter } from './cad-hole-thread';
 import { cadImportRouter } from './cad-import';
 import {
@@ -2593,6 +2594,8 @@ export const cadRouter = t.router({
   surface: cadSurfaceRouter,
   /** Form / T-spline sculpting (§6): primitives, edit, topology, validate. */
   form: cadFormRouter,
+  /** History depth (§9): reorder/edit/repair/timeline/capture/sync. */
+  history: cadHistoryRouter,
   /** Export breadth (§1): STEP/IGES/meshes, selection, batch, BOM,
    * parameters, sketch/flat DXF, CAM/simulation/drawing reports. */
   export: createCadExportRouter({

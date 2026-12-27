@@ -985,6 +985,28 @@ export interface CadParameter {
   comment?: string | undefined;
   unit?: CadParameterUnit | undefined;
   favourite?: boolean | undefined;
+  /** Owning component instance id; absent = root (parity §9 filter). */
+  componentId?: string | undefined;
+  /** Linked spreadsheet cell, synced server-side (parity §9). */
+  link?: { source: string; cell: string } | undefined;
+}
+
+/** Capture-position timeline entry (parity §9). */
+export interface CadCapturedPosition {
+  id: string;
+  name: string;
+  instanceId: string;
+  transform: CadTransform;
+  /** Timeline index the capture sits at (features before it). */
+  atIndex: number;
+}
+
+/** Base feature from imported geometry (parity §9). */
+export interface CadBaseFeature {
+  id: string;
+  name: string;
+  source: string;
+  format: string;
 }
 
 /** Named, collapsible timeline group (parity §9). */
@@ -1129,6 +1151,8 @@ export interface CadComponentInstance {
   suppressed?: boolean | undefined;
   /** Reference/phantom: shown, excluded from BOM and assembly mass. */
   phantom?: boolean | undefined;
+  /** Variant chosen at insert-configured time (parity §9). */
+  configurationId?: string | undefined;
 }
 
 export type CadJointType =
@@ -1266,6 +1290,10 @@ export interface CadDesign {
   versioning?: CadVersioning | undefined;
   /** Timeline marker: only the first N features recompute (parity §9). */
   timelineMarker?: number | undefined;
+  /** Design-history capture; false = direct modelling (parity §9). */
+  historyCapture?: boolean | undefined;
+  capturedPositions?: CadCapturedPosition[] | undefined;
+  baseFeature?: CadBaseFeature | undefined;
   featureGroups?: CadFeatureGroup[] | undefined;
   configurations?: CadConfiguration[] | undefined;
   activeConfigurationId?: string | undefined;
