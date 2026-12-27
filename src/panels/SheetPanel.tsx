@@ -8,6 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { SheetFileSection } from '@/components/sheet/sheet-file-section';
+import { SheetFindSection } from '@/components/sheet/sheet-find-section';
 import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
 import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
 import { toast } from '@/components/ui/toast';
@@ -92,6 +93,10 @@ export function SheetPanel() {
   const removePersonal = useMutation(trpc.sheet.removePersonalInfo.mutationOptions());
   const saveAs = useMutation(trpc.sheet.saveAs.mutationOptions());
   const setFinal = useMutation(trpc.sheet.setFinal.mutationOptions());
+  const find = useMutation(trpc.sheet.find.mutationOptions());
+  const replace = useMutation(trpc.sheet.replace.mutationOptions());
+  const goTo = useMutation(trpc.sheet.goTo.mutationOptions());
+  const goToSpecial = useMutation(trpc.sheet.goToSpecial.mutationOptions());
 
   useEffect(() => {
     if (!containerRef.current || univerRef.current) return;
@@ -395,6 +400,24 @@ export function SheetPanel() {
             await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
             return row.workbook;
           }}
+        />
+        <SheetFindSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          find={async (workbook, options) =>
+            (await find.mutateAsync({ workbook, ...options })).hits
+          }
+          replace={async (workbook, options) => replace.mutateAsync({ workbook, ...options })}
+          goTo={async (workbook, target) => {
+            const r = await goTo.mutateAsync({ workbook, target });
+            return r.target ? `${r.target.sheet}!${r.target.ref}` : null;
+          }}
+          goToSpecial={async (workbook, kind, ref) =>
+            (await goToSpecial.mutateAsync({ workbook, kind, ref })).refs
+          }
         />
         <SheetFunctionsSection
           snapshot={snapshot}

@@ -84,10 +84,7 @@ function* locatedCells(workbook: SheetWorkbook, sheetName?: string): Generator<L
   }
 }
 
-export function findInWorkbook(
-  workbook: SheetWorkbook,
-  options: SheetFindOptions,
-): SheetFindHit[] {
+export function findInWorkbook(workbook: SheetWorkbook, options: SheetFindOptions): SheetFindHit[] {
   if (!options.query) return [];
   const re = matcher(options);
   const lookIn = options.lookIn ?? 'values';
@@ -139,7 +136,12 @@ export function replaceInWorkbook(
   const next: SheetWorkbook = structuredClone(workbook);
   let replaced = 0;
   for (const { sheet, row, column, cell } of locatedCells(next, options.sheetName)) {
-    if (only && (sheet.name !== only.sheet || row !== only.range.startRow || column !== only.range.startColumn))
+    if (
+      only &&
+      (sheet.name !== only.sheet ||
+        row !== only.range.startRow ||
+        column !== only.range.startColumn)
+    )
       continue;
     const text = cellText(cell, lookIn);
     if (text === null) continue;
@@ -149,7 +151,11 @@ export function replaceInWorkbook(
     const updated = text.replace(global, options.replacement);
     if (lookIn === 'formulas' && cell.f) {
       cell.f = updated.startsWith('=') ? updated.slice(1) : updated;
-    } else if (typeof cell.v === 'number' && updated.trim() !== '' && Number.isFinite(Number(updated))) {
+    } else if (
+      typeof cell.v === 'number' &&
+      updated.trim() !== '' &&
+      Number.isFinite(Number(updated))
+    ) {
       cell.v = Number(updated);
     } else if (typeof cell.v === 'boolean' && /^(true|false)$/i.test(updated.trim())) {
       cell.v = updated.trim().toLowerCase() === 'true';
@@ -217,9 +223,7 @@ export function resolveGoTo(workbook: SheetWorkbook, target: string): SheetGoToT
     const first = workbook.sheets[workbook.sheetOrder[0]];
     if (first) return { sheet: first.name, range, ref: rangeRef(range) };
   }
-  const defined = workbook.definedNames.find(
-    (d) => d.name.toLowerCase() === text.toLowerCase(),
-  );
+  const defined = workbook.definedNames.find((d) => d.name.toLowerCase() === text.toLowerCase());
   if (defined) return resolveGoTo(workbook, defined.refersTo.replace(/^=/, ''));
   return null;
 }
@@ -308,7 +312,9 @@ export function goToSpecial(
     (options.sheetName && sheetByName(workbook, options.sheetName)) ||
     workbook.sheets[workbook.sheetOrder[0]];
   if (!sheet) return { sheet: '', refs: [] };
-  const anchor = options.ref ? (parseRef(options.ref) ?? { startRow: 0, startColumn: 0, endRow: 0, endColumn: 0 }) : { startRow: 0, startColumn: 0, endRow: 0, endColumn: 0 };
+  const anchor = options.ref
+    ? (parseRef(options.ref) ?? { startRow: 0, startColumn: 0, endRow: 0, endColumn: 0 })
+    : { startRow: 0, startColumn: 0, endRow: 0, endColumn: 0 };
   const refs: string[] = [];
   const push = (row: number, column: number) => refs.push(cellRef(row, column));
   const sortRefs = () =>
@@ -350,7 +356,9 @@ export function goToSpecial(
       // Expand from the anchor while bordering rows/columns hold data.
       let { startRow, startColumn, endRow, endColumn } = anchor;
       const rowHas = (r: number, c0: number, c1: number) =>
-        Object.keys(sheet.cellData[String(r)] ?? {}).some((c) => Number(c) >= c0 && Number(c) <= c1);
+        Object.keys(sheet.cellData[String(r)] ?? {}).some(
+          (c) => Number(c) >= c0 && Number(c) <= c1,
+        );
       const colHas = (c: number, r0: number, r1: number) =>
         Object.entries(sheet.cellData).some(
           ([r, cols]) => Number(r) >= r0 && Number(r) <= r1 && cols[String(c)] !== undefined,
@@ -358,10 +366,22 @@ export function goToSpecial(
       let grew = true;
       while (grew) {
         grew = false;
-        if (startRow > 0 && rowHas(startRow - 1, startColumn, endColumn)) { startRow--; grew = true; }
-        if (rowHas(endRow + 1, startColumn, endColumn)) { endRow++; grew = true; }
-        if (startColumn > 0 && colHas(startColumn - 1, startRow, endRow)) { startColumn--; grew = true; }
-        if (colHas(endColumn + 1, startRow, endRow)) { endColumn++; grew = true; }
+        if (startRow > 0 && rowHas(startRow - 1, startColumn, endColumn)) {
+          startRow--;
+          grew = true;
+        }
+        if (rowHas(endRow + 1, startColumn, endColumn)) {
+          endRow++;
+          grew = true;
+        }
+        if (startColumn > 0 && colHas(startColumn - 1, startRow, endRow)) {
+          startColumn--;
+          grew = true;
+        }
+        if (colHas(endColumn + 1, startRow, endRow)) {
+          endColumn++;
+          grew = true;
+        }
       }
       const range = { startRow, startColumn, endRow, endColumn };
       return { sheet: sheet.name, refs: [rangeRef(range)], range };
@@ -415,7 +435,10 @@ export function goToSpecial(
             anchor.startColumn <= range.endColumn
           );
         });
-        if (hit) refs.push(s.name === sheet.name ? cellRef(row, column) : `${s.name}!${cellRef(row, column)}`);
+        if (hit)
+          refs.push(
+            s.name === sheet.name ? cellRef(row, column) : `${s.name}!${cellRef(row, column)}`,
+          );
       }
       return { sheet: sheet.name, refs };
     }

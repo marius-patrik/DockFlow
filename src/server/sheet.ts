@@ -4,6 +4,12 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { sheetWorkbooks } from '../db/schema';
+import {
+  findInWorkbook,
+  goToSpecial,
+  replaceInWorkbook,
+  resolveGoTo,
+} from '../lib/sheet-find-replace';
 import { SHEET_FUNCTION_CATEGORIES, searchSheetFunctions } from '../lib/sheet-function-catalogue';
 import { blankWorkbook, sheetWorkbookSchema } from '../lib/sheet-model';
 import {
@@ -295,6 +301,63 @@ export const sheetRouter = t.router({
       categories: [...SHEET_FUNCTION_CATEGORIES],
       functions: searchSheetFunctions(input.query ?? '', input.category),
     })),
+  /** Find all (docs/plans/sheet-find-replace.md). */
+  find: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        query: z.string().max(512),
+        matchCase: z.boolean().default(false),
+        entireCell: z.boolean().default(false),
+        lookIn: z.enum(['values', 'formulas']).default('values'),
+        sheetName: z.string().max(255).optional(),
+        searchBy: z.enum(['rows', 'columns']).default('rows'),
+      }),
+    )
+    .mutation(({ input }) => ({ hits: findInWorkbook(input.workbook, input) })),
+  replace: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        query: z.string().max(512),
+        replacement: z.string().max(8192),
+        matchCase: z.boolean().default(false),
+        entireCell: z.boolean().default(false),
+        lookIn: z.enum(['values', 'formulas']).default('values'),
+        sheetName: z.string().max(255).optional(),
+        onlyRef: z.string().max(512).optional(),
+      }),
+    )
+    .mutation(({ input }) => replaceInWorkbook(input.workbook, input)),
+  goTo: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema, target: z.string().min(1).max(512) }))
+    .mutation(({ input }) => ({ target: resolveGoTo(input.workbook, input.target) })),
+  goToSpecial: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        kind: z.enum([
+          'constants',
+          'formulas',
+          'blanks',
+          'lastCell',
+          'currentRegion',
+          'rowDifferences',
+          'columnDifferences',
+          'precedents',
+          'dependents',
+          'conditionalFormats',
+          'dataValidation',
+        ]),
+        sheetName: z.string().max(255).optional(),
+        ref: z.string().max(64).optional(),
+        types: z
+          .array(z.enum(['number', 'text', 'logical', 'error']))
+          .max(4)
+          .optional(),
+      }),
+    )
+    .mutation(({ input }) => goToSpecial(input.workbook, input)),
   /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
   inspect: protectedProcedure
     .input(z.object({ workbook: sheetWorkbookSchema }))
