@@ -1,3 +1,4 @@
+import { isDefaultArrange, normalizeObjectArrange } from '../../lib/document/arrange';
 import { normalizeChart } from '../../lib/document/chart';
 import { normalizeDocumentDrawing } from '../../lib/document/draw';
 import { coverTemplate } from '../../lib/document/insert-pages';
@@ -21,6 +22,8 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
   // and merge the attrs in after the parse (blocks are pushed from
   // many branches below).
   const coverMarkers: Array<{ index: number; attrs: Record<string, unknown> }> = [];
+  // Arrange markers precede their object block; same merge pattern.
+  const arrangeMarkers: Array<{ index: number; arrange: unknown }> = [];
   const isBlank = (line: string) => line.trim() === '';
   while (i < lines.length) {
     const line = lines[i];
@@ -51,6 +54,19 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
         continue;
       }
     }
+    const arrangeMarker = /^\/\/ dockflow-arrange: (\{.*\})$/.exec(line.trim());
+    if (arrangeMarker) {
+      try {
+        const arrange = normalizeObjectArrange(JSON.parse(arrangeMarker[1]));
+        if (!isDefaultArrange(arrange)) {
+          arrangeMarkers.push({ index: blocks.length, arrange });
+        }
+      } catch {
+        unsupported.add('dockflow-arrange');
+      }
+      i += 1;
+      continue;
+    }
     const cover = /^\/\/ dockflow-cover: ([a-z-]+)\/([a-z]+)$/.exec(line.trim());
     if (cover) {
       coverMarkers.push({
@@ -73,7 +89,8 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
         unsupported.add('dockflow-shape');
       }
       i += 1;
-      if (i < lines.length && /^#box\(/.test(lines[i].trim())) i += 1;
+      if (i < lines.length && /^#(box|float|align|place|rotate|scale)\(/.test(lines[i].trim()))
+        i += 1;
       continue;
     }
     // Drawing marker emitted by the serializer; the following #box
@@ -89,8 +106,8 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
         unsupported.add('dockflow-drawing');
       }
       i += 1;
-      if (i < lines.length && /^#box\(/.test(lines[i].trim())) {
-        while (i < lines.length && lines[i].trim() !== ']') i += 1;
+      if (i < lines.length && /^#(box|float|align|place|rotate|scale)\(/.test(lines[i].trim())) {
+        while (i < lines.length && !/^\]+$/.test(lines[i].trim())) i += 1;
         i += 1;
       }
       continue;
@@ -108,7 +125,8 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
         unsupported.add('dockflow-smartart');
       }
       i += 1;
-      if (i < lines.length && /^#box\(/.test(lines[i].trim())) i += 1;
+      if (i < lines.length && /^#(box|float|align|place|rotate|scale)\(/.test(lines[i].trim()))
+        i += 1;
       continue;
     }
     // Chart marker emitted by the serializer; the following #box
@@ -124,7 +142,8 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
         unsupported.add('dockflow-chart');
       }
       i += 1;
-      if (i < lines.length && /^#box\(/.test(lines[i].trim())) i += 1;
+      if (i < lines.length && /^#(box|float|align|place|rotate|scale)\(/.test(lines[i].trim()))
+        i += 1;
       continue;
     }
     // Style definitions emitted by the serializer: the catalogue in
@@ -310,6 +329,10 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
   for (const marker of coverMarkers) {
     const block = blocks[marker.index];
     if (block) block.attrs = { ...block.attrs, ...marker.attrs };
+  }
+  for (const marker of arrangeMarkers) {
+    const block = blocks[marker.index];
+    if (block) block.attrs = { ...block.attrs, arrange: marker.arrange };
   }
   return { doc: { type: 'doc', content: blocks }, unsupported: [...unsupported] };
 }

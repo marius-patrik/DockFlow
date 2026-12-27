@@ -5,6 +5,7 @@ import {
   shapeBoxStyle,
   shapeSvg,
 } from '@/lib/document/shapes';
+import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**
  * Shape/icon block (Word parity §3 Illustrations): atom node carrying
@@ -21,6 +22,7 @@ export const DocumentShapeNode = Node.create({
   draggable: true,
   addAttributes() {
     return {
+      ...arrangeAttribute(),
       shape: {
         default: null,
         parseHTML: (element: HTMLElement) => {
@@ -36,7 +38,7 @@ export const DocumentShapeNode = Node.create({
           const shape = normalizeDocumentShape(attributes.shape);
           return {
             'data-document-shape': JSON.stringify(shape),
-            style: shapeBoxStyle(shape),
+            style: withArrangeStyle(shapeBoxStyle(shape), attributes.arrange),
             role: 'img',
             'aria-label': shape.altText || shape.text || shape.shapeId,
           };
@@ -57,7 +59,7 @@ export const DocumentShapeNode = Node.create({
       dom.className = 'dockflow-document-shape';
       const render = (attrs: Record<string, unknown>) => {
         const shape = normalizeDocumentShape(attrs.shape);
-        dom.setAttribute('style', shapeBoxStyle(shape));
+        dom.setAttribute('style', withArrangeStyle(shapeBoxStyle(shape), attrs.arrange));
         dom.setAttribute('role', 'img');
         dom.setAttribute('aria-label', shape.altText || shape.text || shape.shapeId);
         dom.innerHTML = shapeSvg(shape);

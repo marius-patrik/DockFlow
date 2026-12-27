@@ -4,6 +4,7 @@ import {
   type PictureFormat,
   pictureCssStyle,
 } from '@/lib/document/picture-format';
+import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**
  * Image node with Word picture formatting (parity §3 Illustrations):
@@ -15,6 +16,7 @@ export const PictureImage = Image.extend({
   addAttributes() {
     return {
       ...this.parent?.(),
+      ...arrangeAttribute(),
       pictureFormat: {
         default: null,
         parseHTML: (element: HTMLElement) => {
@@ -32,7 +34,7 @@ export const PictureImage = Image.extend({
           const normalized = normalizePictureFormat(format);
           return {
             'data-picture-format': JSON.stringify(normalized),
-            style: pictureCssStyle(normalized) || undefined,
+            style: withArrangeStyle(pictureCssStyle(normalized), attributes.arrange) || undefined,
             alt: normalized.decorative ? '' : normalized.altText || attributes.alt,
             role: normalized.decorative ? 'presentation' : undefined,
           };

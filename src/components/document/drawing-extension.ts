@@ -5,6 +5,7 @@ import {
   drawingSvg,
   normalizeDocumentDrawing,
 } from '@/lib/document/draw';
+import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**
  * Drawing-canvas block (Word parity §4 Draw): atom node carrying the
@@ -21,6 +22,7 @@ export const DocumentDrawingNode = Node.create({
   draggable: true,
   addAttributes() {
     return {
+      ...arrangeAttribute(),
       drawing: {
         default: null,
         parseHTML: (element: HTMLElement) => {
@@ -36,7 +38,7 @@ export const DocumentDrawingNode = Node.create({
           const drawing = normalizeDocumentDrawing(attributes.drawing);
           return {
             'data-document-drawing': JSON.stringify(drawing),
-            style: drawingBoxStyle(drawing),
+            style: withArrangeStyle(drawingBoxStyle(drawing), attributes.arrange),
             role: 'img',
             'aria-label': drawing.altText || 'Drawing',
           };
@@ -61,7 +63,7 @@ export const DocumentDrawingNode = Node.create({
       dom.className = 'dockflow-document-drawing';
       const render = (attrs: Record<string, unknown>) => {
         const drawing = normalizeDocumentDrawing(attrs.drawing);
-        dom.setAttribute('style', drawingBoxStyle(drawing));
+        dom.setAttribute('style', withArrangeStyle(drawingBoxStyle(drawing), attrs.arrange));
         dom.setAttribute('role', 'img');
         dom.setAttribute('aria-label', drawing.altText || 'Drawing');
         dom.innerHTML = drawingSvg(drawing);

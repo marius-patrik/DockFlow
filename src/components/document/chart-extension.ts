@@ -6,6 +6,7 @@ import {
   normalizeChart,
 } from '@/lib/document/chart';
 import { chartSvg } from '@/lib/document/chart-svg';
+import { arrangeAttribute, withArrangeStyle } from './arrange-attribute';
 
 /**
  * Chart block (Word parity §3 Illustrations): atom node carrying the
@@ -22,6 +23,7 @@ export const DocumentChartNode = Node.create({
   draggable: true,
   addAttributes() {
     return {
+      ...arrangeAttribute(),
       chart: {
         default: null,
         parseHTML: (element: HTMLElement) => {
@@ -37,7 +39,7 @@ export const DocumentChartNode = Node.create({
           const chart = normalizeChart(attributes.chart);
           return {
             'data-document-chart': JSON.stringify(chart),
-            style: chartBoxStyle(chart),
+            style: withArrangeStyle(chartBoxStyle(chart), attributes.arrange),
             role: 'img',
             'aria-label': chart.altText || chartToText(chart),
           };
@@ -58,7 +60,7 @@ export const DocumentChartNode = Node.create({
       dom.className = 'dockflow-document-chart';
       const render = (attrs: Record<string, unknown>) => {
         const chart = normalizeChart(attrs.chart);
-        dom.setAttribute('style', chartBoxStyle(chart));
+        dom.setAttribute('style', withArrangeStyle(chartBoxStyle(chart), attrs.arrange));
         dom.setAttribute('role', 'img');
         dom.setAttribute('aria-label', chart.altText || chartToText(chart));
         dom.innerHTML = chartSvg(chart);

@@ -1,0 +1,39 @@
+import { Table } from '@tiptap/extension-table';
+import { arrangeCssStyle, isDefaultArrange, normalizeObjectArrange } from '@/lib/document/arrange';
+
+/**
+ * Table node with the shared Arrange state (Word parity §6): wrap,
+ * align and z-order apply to tables through the same engine as every
+ * other object; column geometry stays with the Table bar.
+ * Contract: docs/plans/document-arrange.md.
+ */
+export const ArrangeTable = Table.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      arrange: {
+        default: null,
+        parseHTML: (element: HTMLElement) => {
+          const raw = element.getAttribute('data-arrange');
+          if (!raw) return null;
+          try {
+            const arrange = normalizeObjectArrange(JSON.parse(raw));
+            return isDefaultArrange(arrange) ? null : arrange;
+          } catch {
+            return null;
+          }
+        },
+        renderHTML: (attributes: Record<string, unknown>) => {
+          if (!attributes.arrange) return {};
+          const arrange = normalizeObjectArrange(attributes.arrange);
+          if (isDefaultArrange(arrange)) return {};
+          const style = arrangeCssStyle(arrange);
+          return {
+            'data-arrange': JSON.stringify(arrange),
+            ...(style ? { style } : {}),
+          };
+        },
+      },
+    };
+  },
+});
