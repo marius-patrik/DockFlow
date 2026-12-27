@@ -9,6 +9,7 @@ import {
 } from '@/components/slide/SlideEditingSection';
 import { SlideFileSection } from '@/components/slide/SlideFileSection';
 import { SlideFontSection } from '@/components/slide/SlideFontSection';
+import { type DrawTableState, SlideInsertSection } from '@/components/slide/SlideInsertSection';
 import { SlideParagraphSection } from '@/components/slide/SlideParagraphSection';
 import { SLIDE_LAYOUTS, SLIDE_SIZES, SLIDE_THEMES } from '@/lib/slide-layouts';
 import type { Slide, SlideDeck, SlideLayout, SlideShape } from '@/lib/slide-model';
@@ -105,6 +106,11 @@ export interface SlideInspectorProps {
   repeatLabel: string;
   onRepeat: () => void;
   deckId: number | null;
+  onNewSlide: () => void;
+  onInsertShapeObject: (shape: SlideShape) => void;
+  drawTable: DrawTableState;
+  onDrawTable: (state: DrawTableState) => void;
+  onFinishDrawTable: () => void;
   onReplaceDeck: (deck: SlideDeck) => void;
   onOpenPresentation: (id: number) => void;
   onSavedCopy: (id: number, updatedAt: string) => void;
@@ -130,6 +136,17 @@ export function SlideInspector(props: SlideInspectorProps) {
         onReplaceDeck={props.onReplaceDeck}
         onOpen={props.onOpenPresentation}
         onSavedCopy={props.onSavedCopy}
+      />
+      <SlideInsertSection
+        deck={deck}
+        selected={selected}
+        onNewSlide={props.onNewSlide}
+        onInsertShape={props.onInsertShapeObject}
+        onShape={props.onShape}
+        onReplaceDeck={props.onReplaceDeck}
+        drawTable={props.drawTable}
+        onDrawTable={props.onDrawTable}
+        onFinishDrawTable={props.onFinishDrawTable}
       />
       <SlideEditingSection
         deck={deck}

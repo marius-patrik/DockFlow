@@ -38,6 +38,10 @@ import {
   saveEditingPrefs,
   type SlideEditingPrefs,
 } from '@/components/slide/SlideEditingSection';
+import {
+  type DrawTableState,
+  IDLE_DRAW_TABLE,
+} from '@/components/slide/SlideInsertSection';
 import { SlideInspector } from '@/components/slide/SlideInspector';
 import { SlideShapeView } from '@/components/slide/SlideShapeView';
 import { toast } from '@/components/ui/toast';
@@ -71,6 +75,7 @@ import {
   type SlideTextMatch,
 } from '@/lib/slide-editing';
 import { shouldOfferRecovery } from '@/lib/slide-file';
+import { drawnTableShape, eraseNearestDivider } from '@/lib/slide-insert';
 import { stepFontSize } from '@/lib/slide-font';
 import {
   applyLayoutToSlide,
@@ -165,6 +170,8 @@ export function SlidePanel() {
     patch: Partial<SlideShape>;
   } | null>(null);
   const [showGrid, setShowGrid] = useState(false);
+  const [drawTable, setDrawTable] = useState<DrawTableState>(IDLE_DRAW_TABLE);
+  const drawDragRef = useRef<{ x: number; y: number } | null>(null);
   const [canvasWidth, setCanvasWidth] = useState(960);
   const canvasRef = useRef<HTMLDivElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -1381,6 +1388,85 @@ export function SlidePanel() {
           );
         })}
         {footer(index)}
+        {interactive && drawTable.active && (
+          <div
+            className="absolute inset-0 z-20 cursor-crosshair"
+            onPointerDown={(e) => {
+              e.stopPropagation();
+              const r = e.currentTarget.getBoundingClientRect();
+              const fx = (e.clientX - r.left) / r.width;
+              const fy = (e.clientY - r.top) / r.height;
+              if (!drawTable.rect) {
+                drawDragRef.current = { x: fx * deck.widthIn, y: fy * deck.heightIn };
+                return;
+              }
+              const rect = drawTable.rect;
+              const relX = (fx * deck.widthIn - rect.x) / rect.w;
+              const relY = (fy * deck.heightIn - rect.y) / rect.h;
+              if (relX < 0 || relX > 1 || relY < 0 || relY > 1) return;
+              // Nearer to a vertical edge fraction adds a column divider.
+              const nearestCol = Math.min(
+                ...[0, ...drawTable.colDividers, 1].map((d) => Math.abs(d - relX)),
+              );
+              const nearestRow = Math.min(
+                ...[0, ...drawTable.rowDividers, 1].map((d) => Math.abs(d - relY)),
+              );
+              if (drawTable.eraser) {
+                setDrawTable(
+                  nearestCol < nearestRow
+                    ? { ...drawTable, colDividers: eraseNearestDivider(drawTable.colDividers, relX) }
+                    : { ...drawTable, rowDividers: eraseNearestDivider(drawTable.rowDividers, relY) },
+                );
+              } else if (nearestCol < nearestRow) {
+                setDrawTable({ ...drawTable, colDividers: [...drawTable.colDividers, relX] });
+              } else {
+                setDrawTable({ ...drawTable, rowDividers: [...drawTable.rowDividers, relY] });
+              }
+            }}
+            onPointerUp={(e) => {
+              if (drawTable.rect || !drawDragRef.current) return;
+              const r = e.currentTarget.getBoundingClientRect();
+              const endX = ((e.clientX - r.left) / r.width) * deck.widthIn;
+              const endY = ((e.clientY - r.top) / r.height) * deck.heightIn;
+              const start = drawDragRef.current;
+              drawDragRef.current = null;
+              const rect = {
+                x: Math.min(start.x, endX),
+                y: Math.min(start.y, endY),
+                w: Math.max(0.5, Math.abs(endX - start.x)),
+                h: Math.max(0.4, Math.abs(endY - start.y)),
+              };
+              setDrawTable({ ...drawTable, rect });
+            }}
+          >
+            {drawTable.rect && (
+              <div
+                className="absolute border-2 border-[var(--ring)]"
+                style={{
+                  left: `${(drawTable.rect.x / deck.widthIn) * 100}%`,
+                  top: `${(drawTable.rect.y / deck.heightIn) * 100}%`,
+                  width: `${(drawTable.rect.w / deck.widthIn) * 100}%`,
+                  height: `${(drawTable.rect.h / deck.heightIn) * 100}%`,
+                }}
+              >
+                {drawTable.colDividers.map((d) => (
+                  <div
+                    key={`c${d}`}
+                    className="absolute top-0 h-full w-px bg-[var(--ring)]"
+                    style={{ left: `${d * 100}%` }}
+                  />
+                ))}
+                {drawTable.rowDividers.map((d) => (
+                  <div
+                    key={`r${d}`}
+                    className="absolute left-0 h-px w-full bg-[var(--ring)]"
+                    style={{ top: `${d * 100}%` }}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     );
   };
@@ -1752,6 +1838,16 @@ export function SlidePanel() {
         onInsertShape={insertGalleryShape}
         onSelectShapes={selectShapes}
         deckId={deckId}
+        onNewSlide={() => addSlide()}
+        onInsertShapeObject={addShape}
+        drawTable={drawTable}
+        onDrawTable={setDrawTable}
+        onFinishDrawTable={() => {
+          if (drawTable.rect) {
+            addShape(drawnTableShape(drawTable.rect, drawTable.colDividers, drawTable.rowDividers));
+          }
+          setDrawTable(IDLE_DRAW_TABLE);
+        }}
         onReplaceDeck={(next) => mutate(next)}
         onOpenPresentation={(id) => void openDeck(id)}
         onSavedCopy={(id, updatedAt) => {

@@ -44,6 +44,16 @@ import {
   slideStatistics,
   visibleSlideIndexes,
 } from '../src/lib/slide-operations';
+import {
+  buildPhotoAlbumDeck,
+  drawnTableShape,
+  evaluateSheetCells,
+  makeEmbeddedSheetShape,
+  makeInsertTable,
+  makePicturePlaceholder,
+  replacePicture,
+  searchStockImages,
+} from '../src/lib/slide-insert';
 import { formatListNumber, paragraphLines } from '../src/lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '../src/lib/slide-templates';
 import { exportDeckToPdf } from '../src/server/slide-pdf';
@@ -478,6 +488,32 @@ assert(replaced.count === 1, 'replace one/all count');
 assert(replaced.deck.slides[0].shapes[0].text === 'Stop', 'replace applied');
 assert(autoCorrectText('teh monday').text === 'The Monday', 'autocorrect');
 assert(autoFormatLine('- item').listType === 'bullet', 'autoformat bullet');
+
+// --- Slice 10: insert slides/tables/images ----------------------------------
+const insertTable = makeInsertTable(3, 4, pitch);
+assert(insertTable.table?.rows[0].length === 4, 'insert table grid size');
+const drawn = drawnTableShape({ x: 1, y: 1, w: 6, h: 3 }, [0.25], [0.5]);
+assert(drawn.table?.colWidthsIn[0] === 1.5, 'drawn table geometry');
+const sheet = makeEmbeddedSheetShape(pitch);
+assert(evaluateSheetCells(sheet.table?.rows ?? [])[4][3] === '49', 'embedded sheet formulas');
+assert(searchStockImages('ocean')[0]?.category === 'Nature', 'stock search');
+const placeholder = { ...makePicturePlaceholder(pitch), cropLeftPct: 25 };
+const replacedPic = replacePicture(placeholder, searchStockImages('ocean')[0].dataUrl, 'Ocean');
+assert(replacedPic.cropLeftPct === 25 && !replacedPic.picturePlaceholder, 'replace keeps crop');
+const album = buildPhotoAlbumDeck(
+  [{ dataUrl: replacedPic.imageDataUrl ?? '', caption: 'Ocean', rotation: 0, brightness: 0, contrast: 0, grayscale: false }],
+  { title: 'Album', perSlide: 1, frameShape: 'rounded', captions: true },
+);
+assert(album.slides.length === 2, 'photo album slides');
+const insertDeck = {
+  ...pitch,
+  slides: [{ ...pitch.slides[0], shapes: [drawn, sheet, replacedPic] }, ...pitch.slides.slice(1)],
+};
+const insertBack = await importPptxToDeck(await exportDeckToPptx(insertDeck));
+const insertBackTable = insertBack.slides[0].shapes.find((sh) => sh.kind === 'table');
+assert(insertBackTable?.table?.colWidthsIn.length === 2, 'pptx drawn table col widths round-trip');
+const backImage = insertBack.slides[0].shapes.find((sh) => sh.kind === 'image');
+assert(Math.round(backImage?.cropLeftPct ?? 0) === 25, 'pptx picture crop round-trip');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,

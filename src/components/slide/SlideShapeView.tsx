@@ -8,6 +8,7 @@ import {
   wordRangeAt,
 } from '@/lib/slide-editing';
 import { characterCss } from '@/lib/slide-font';
+import { evaluateSheetCells } from '@/lib/slide-insert';
 import type { SlideShape } from '@/lib/slide-model';
 import {
   autoFitHeightIn,
@@ -126,12 +127,31 @@ function ChartView({ shape }: { shape: SlideShape }) {
 function TableView({ shape, accent }: { shape: SlideShape; accent: string }) {
   const table = shape.table;
   if (!table) return null;
+  const displayRows = table.embeddedSheet ? evaluateSheetCells(table.rows) : table.rows;
   return (
-    <table className="h-full w-full border-collapse" style={{ fontFamily: shape.fontFamily }}>
+    <table
+      className="h-full w-full border-collapse"
+      style={{ fontFamily: shape.fontFamily, tableLayout: 'fixed' }}
+    >
+      {table.colWidthsIn.length > 0 && (
+        <colgroup>
+          {table.colWidthsIn.map((w, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: columns are positional
+            <col key={i} style={{ width: `${(w / shape.w) * 100}%` }} />
+          ))}
+        </colgroup>
+      )}
       <tbody>
-        {table.rows.map((row, r) => (
+        {displayRows.map((row, r) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: table rows are positional
-          <tr key={r}>
+          <tr
+            key={r}
+            style={
+              table.rowHeightsIn[r]
+                ? { height: `${(table.rowHeightsIn[r] / shape.h) * 100}%` }
+                : undefined
+            }
+          >
             {row.map((cell, c) => {
               const header = table.headerRow && r === 0;
               const Tag = header ? 'th' : 'td';
@@ -283,13 +303,33 @@ export function SlideShapeView(props: SlideShapeViewProps) {
     shape.valign === 'middle' ? 'center' : shape.valign === 'bottom' ? 'flex-end' : 'flex-start';
   const content = (
     <>
+      {shape.kind === 'image' && shape.picturePlaceholder && !shape.imageDataUrl && (
+        <div className="flex h-full w-full items-center justify-center border-2 border-dashed border-gray-400 bg-gray-100 text-gray-500">
+          <span style={{ fontSize: 16 * fontScale }}>▦ {shape.text || 'Click to add picture'}</span>
+        </div>
+      )}
       {shape.kind === 'image' && shape.imageDataUrl && (
-        <img
-          src={shape.imageDataUrl}
-          alt={shape.altText}
-          className="h-full w-full object-contain"
-          draggable={false}
-        />
+        <div
+          className="h-full w-full overflow-hidden"
+          style={{
+            borderRadius:
+              shape.frameShape === 'oval' ? '50%' : shape.frameShape === 'rounded' ? '8%' : 0,
+          }}
+        >
+          <img
+            src={shape.imageDataUrl}
+            alt={shape.altText}
+            draggable={false}
+            style={{
+              width: `${100 / Math.max(0.1, 1 - (shape.cropLeftPct + shape.cropRightPct) / 100)}%`,
+              height: `${100 / Math.max(0.1, 1 - (shape.cropTopPct + shape.cropBottomPct) / 100)}%`,
+              maxWidth: 'none',
+              objectFit: 'fill',
+              transform: `translate(${-shape.cropLeftPct}%, ${-shape.cropTopPct}%)`,
+              filter: `brightness(${1 + shape.imageBrightness / 100}) contrast(${1 + shape.imageContrast / 100})${shape.imageGrayscale ? ' grayscale(1)' : ''}`,
+            }}
+          />
+        </div>
       )}
       {shape.kind === 'table' && <TableView shape={shape} accent={props.accent} />}
       {shape.kind === 'chart' && <ChartView shape={shape} />}

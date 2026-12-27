@@ -364,6 +364,7 @@ export function parseOnlinePictureResults(json: unknown): OnlinePicture[] {
   if (!Array.isArray(results)) return [];
   const out: OnlinePicture[] = [];
   for (const raw of results) {
+    if (!raw || typeof raw !== 'object') continue;
     const r = raw as Record<string, unknown>;
     const url = typeof r.url === 'string' ? r.url : '';
     if (!/^https:\/\//.test(url)) continue;

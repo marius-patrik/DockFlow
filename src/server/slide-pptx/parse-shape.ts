@@ -129,7 +129,20 @@ export function parseShape(
   if (blip) {
     const target = rels.get(blip[1]);
     const dataUrl = target ? media.get(target.split('/').pop() ?? '') : undefined;
-    if (dataUrl) return { ...shape, kind: 'image', imageDataUrl: dataUrl };
+    if (dataUrl) {
+      const srcRect = xml.match(/<a:srcRect([^>]*)\/>/)?.[1] ?? '';
+      const pct = (attr: string) =>
+        Math.min(90, Math.max(0, Number(srcRect.match(new RegExp(`${attr}="(-?\\d+)"`))?.[1] ?? 0) / 1000));
+      return {
+        ...shape,
+        kind: 'image',
+        imageDataUrl: dataUrl,
+        cropLeftPct: pct('l'),
+        cropRightPct: pct('r'),
+        cropTopPct: pct('t'),
+        cropBottomPct: pct('b'),
+      };
+    }
   }
   const text = textRuns(xml);
   if (text) {

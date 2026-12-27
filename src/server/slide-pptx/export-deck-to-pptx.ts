@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 import PptxGenJS from 'pptxgenjs';
+import { evaluateSheetCells } from '../../lib/slide-insert';
 import type { SlideDeck, SlideShape } from '../../lib/slide-model';
 import { paragraphLines } from '../../lib/slide-paragraph';
 import { escapeXml } from './escape-xml';
@@ -91,9 +92,31 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
       };
       const transparency = Math.round((1 - shape.opacity) * 100);
       if (shape.kind === 'image' && shape.imageDataUrl) {
-        s.addImage({ ...base, data: shape.imageDataUrl, transparency } as never);
+        const cropped =
+          shape.cropLeftPct + shape.cropRightPct + shape.cropTopPct + shape.cropBottomPct > 0;
+        s.addImage({
+          ...base,
+          ...(shape.imageDataUrl.startsWith('http')
+            ? { path: shape.imageDataUrl }
+            : { data: shape.imageDataUrl }),
+          transparency,
+          ...(cropped
+            ? {
+                sizing: {
+                  type: 'crop',
+                  x: (shape.w * shape.cropLeftPct) / 100,
+                  y: (shape.h * shape.cropTopPct) / 100,
+                  w: shape.w * (1 - (shape.cropLeftPct + shape.cropRightPct) / 100),
+                  h: shape.h * (1 - (shape.cropTopPct + shape.cropBottomPct) / 100),
+                },
+              }
+            : {}),
+        } as never);
       } else if (shape.kind === 'table' && shape.table) {
-        const rows = shape.table.rows.map((row, r) =>
+        const cellRows = shape.table.embeddedSheet
+          ? evaluateSheetCells(shape.table.rows)
+          : shape.table.rows;
+        const rows = cellRows.map((row, r) =>
           row.map((cell) => ({
             text: cell,
             options: {
@@ -113,10 +136,13 @@ export async function exportDeckToPptx(deck: SlideDeck): Promise<Buffer> {
             },
           })),
         );
-        s.addTable(
-          rows as never,
-          { ...base, colW: shape.w / Math.max(1, shape.table.rows[0]?.length ?? 1) } as never,
-        );
+        s.addTable(rows as never, {
+          ...base,
+          colW: shape.table.colWidthsIn.length
+            ? shape.table.colWidthsIn
+            : shape.w / Math.max(1, shape.table.rows[0]?.length ?? 1),
+          ...(shape.table.rowHeightsIn.length ? { rowH: shape.table.rowHeightsIn } : {}),
+        } as never);
       } else if (shape.kind === 'chart' && shape.chart) {
         const data = shape.chart.series.map((series) => ({
           name: series.name,

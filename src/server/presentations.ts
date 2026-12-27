@@ -43,6 +43,24 @@ import {
   findSlideText,
   replaceSlideMatches,
 } from '../lib/slide-editing';
+import {
+  buildPhotoAlbumDeck,
+  drawnTableShape,
+  evaluateSheetCells,
+  ICON_PICTURES,
+  makeEmbeddedSheetShape,
+  makeIconPicture,
+  makeInsertTable,
+  makePicturePlaceholder,
+  makePictureShape,
+  ONLINE_PICTURE_PROVIDERS,
+  parseOnlinePictureResults,
+  replacePicture,
+  searchStockImages,
+  STOCK_CATEGORIES,
+  TABLE_GRID_COLS,
+  TABLE_GRID_ROWS,
+} from '../lib/slide-insert';
 import { type SlideDeck, slideDeckSchema, slideShapeSchema } from '../lib/slide-model';
 import { slideStatistics } from '../lib/slide-operations';
 import {
@@ -54,6 +72,7 @@ import {
 } from '../lib/slide-paragraph';
 import { createDeckFromTemplate, searchSlideTemplates } from '../lib/slide-templates';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
+import { fetchUpstream } from './fetch-upstream';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { protectedProcedure, requireDb, t } from './procedure';
 import { exportDeckToPdf } from './slide-pdf';
@@ -796,6 +815,148 @@ export const presentationsRouter = t.router({
       }),
     )
     .query(({ input }) => ({ size: stepFontSize(input.size, input.direction) })),
+  /** Insert catalogue (slice 10): stock, icons, online providers. */
+  insertCatalogue: protectedProcedure
+    .input(
+      z
+        .object({ query: z.string().max(200).default(''), category: z.string().max(50).default('All') })
+        .default({ query: '', category: 'All' }),
+    )
+    .query(({ input }) => ({
+      tableGrid: { cols: TABLE_GRID_COLS, rows: TABLE_GRID_ROWS },
+      stockCategories: [...STOCK_CATEGORIES],
+      stock: searchStockImages(input.query, input.category).map((img) => ({
+        id: img.id,
+        title: img.title,
+        category: img.category,
+        dataUrl: img.dataUrl,
+      })),
+      icons: ICON_PICTURES.map((icon) => ({ ...icon })),
+      onlineProviders: ONLINE_PICTURE_PROVIDERS.map((p) => ({ ...p })),
+    })),
+  /** Insert table (slice 10): grid/dialog size, drawn geometry, or sheet. */
+  insertTable: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        mode: z.enum(['grid', 'drawn', 'embedded-sheet']).default('grid'),
+        rows: z.number().int().min(1).max(50).default(3),
+        cols: z.number().int().min(1).max(20).default(3),
+        rect: z
+          .object({
+            x: z.number().min(-20).max(40),
+            y: z.number().min(-20).max(40),
+            w: z.number().min(0.2).max(40),
+            h: z.number().min(0.2).max(40),
+          })
+          .optional(),
+        colDividers: z.array(z.number().min(0).max(1)).max(19).default([]),
+        rowDividers: z.array(z.number().min(0).max(1)).max(49).default([]),
+      }),
+    )
+    .mutation(({ input }) => {
+      const shape =
+        input.mode === 'embedded-sheet'
+          ? makeEmbeddedSheetShape(input.deck)
+          : input.mode === 'drawn' && input.rect
+            ? drawnTableShape(input.rect, input.colDividers, input.rowDividers)
+            : makeInsertTable(input.rows, input.cols, input.deck);
+      return {
+        shape,
+        displayRows: shape.table?.embeddedSheet
+          ? evaluateSheetCells(shape.table.rows)
+          : (shape.table?.rows ?? []),
+      };
+    }),
+  /** Insert picture (slice 10): fit, icon, placeholder, replace. */
+  insertPicture: protectedProcedure
+    .input(
+      z.object({
+        deck: slideDeckSchema,
+        mode: z.enum(['picture', 'icon', 'placeholder', 'replace']).default('picture'),
+        dataUrl: z.string().max(8_000_000).default(''),
+        name: z.string().max(200).default(''),
+        naturalWidth: z.number().min(1).max(100_000).default(800),
+        naturalHeight: z.number().min(1).max(100_000).default(600),
+        index: z.number().int().min(0).max(100).default(0),
+        iconId: z.string().max(50).default(''),
+        shape: slideShapeSchema.optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      if (input.mode === 'placeholder') return { shape: makePicturePlaceholder(input.deck) };
+      if (input.mode === 'icon') {
+        const shape = makeIconPicture(input.iconId, input.deck);
+        if (!shape) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Unknown icon' });
+        return { shape };
+      }
+      if (!input.dataUrl.startsWith('data:image/')) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Picture data URL required' });
+      }
+      if (input.mode === 'replace' && input.shape) {
+        return { shape: replacePicture(input.shape, input.dataUrl, input.name) };
+      }
+      return {
+        shape: makePictureShape(
+          input.dataUrl,
+          input.name,
+          { w: input.naturalWidth, h: input.naturalHeight },
+          input.deck,
+          input.index,
+        ),
+      };
+    }),
+  /** Photo album (slice 10): new deck from images. */
+  photoAlbum: protectedProcedure
+    .input(
+      z.object({
+        title: z.string().max(300).default('Photo album'),
+        perSlide: z.union([z.literal(1), z.literal(2), z.literal(4)]).default(1),
+        frameShape: z.enum(['rect', 'rounded', 'oval']).default('rect'),
+        captions: z.boolean().default(true),
+        images: z
+          .array(
+            z.object({
+              dataUrl: z.string().max(8_000_000),
+              caption: z.string().max(300).default(''),
+              rotation: z.number().min(-360).max(360).default(0),
+              brightness: z.number().min(-100).max(100).default(0),
+              contrast: z.number().min(-100).max(100).default(0),
+              grayscale: z.boolean().default(false),
+            }),
+          )
+          .min(1)
+          .max(100),
+      }),
+    )
+    .mutation(({ input }) => ({
+      deck: buildPhotoAlbumDeck(input.images, {
+        title: input.title,
+        perSlide: input.perSlide,
+        frameShape: input.frameShape,
+        captions: input.captions,
+      }),
+    })),
+  /** Online pictures (slice 10): Openverse Creative Commons search. */
+  onlinePictures: protectedProcedure
+    .input(z.object({ query: z.string().trim().min(1).max(200) }))
+    .query(async ({ input }) => {
+      const url = `https://api.openverse.org/v1/images/?q=${encodeURIComponent(input.query)}&license_type=all&size=large&page_size=20`;
+      try {
+        const result = await fetchUpstream(url, {
+          maxBytes: 2 * 1024 * 1024,
+          timeoutMs: 15_000,
+          headers: [['accept', 'application/json']],
+        });
+        if (result.status !== 200) {
+          return { provider: 'openverse', status: `http-${result.status}`, results: [] };
+        }
+        const json: unknown = JSON.parse(new TextDecoder().decode(result.body));
+        return { provider: 'openverse', status: 'ok', results: parseOnlinePictureResults(json) };
+      } catch {
+        return { provider: 'openverse', status: 'unreachable', results: [] };
+      }
+    }),
   exportPdf: protectedProcedure
     .input(z.object({ deck: slideDeckSchema }))
     .mutation(async ({ input }) => {
