@@ -406,10 +406,10 @@ export function planSave(
   doc: VectorDocument,
   session: DocumentSession,
   mode: 'save' | 'save-as' | 'save-copy',
-  options: Partial<SaveOptions> = {},
+  options: PartialUndefined<SaveOptions> = {},
   newName?: string,
 ): SavePlan {
-  const merged = { ...defaultSaveOptions(session.format), ...options };
+  const merged = { ...defaultSaveOptions(session.format), ...omitUndefined(options) };
   merged.fontSubsetThreshold = clamp(merged.fontSubsetThreshold, 0, 100);
   const name = newName?.slice(0, 200) || session.name || doc.name;
   const notes: string[] = [];

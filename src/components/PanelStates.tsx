@@ -85,15 +85,16 @@ function ErrorDetails({ title, message }: { title: string; message: string }) {
 }
 
 export function PanelError({
-  title,
+  title: titleProp,
   error,
   onRetry,
 }: {
-  title: string;
+  title?: string | undefined;
   error: unknown;
   onRetry?: () => void;
 }) {
   const { t } = useTranslation();
+  const title = titleProp ?? t('panelErrorTitle', { defaultValue: 'Something went wrong' });
   const message =
     error instanceof Error
       ? error.message

@@ -55,7 +55,10 @@ interface Props {
   favourite: boolean;
   playlists: Array<{ id: number; name: string }>;
   waveformPeaks: number[];
-  lyrics: { synced?: string | null; plain?: string | null } | undefined;
+  lyrics:
+    | { synced?: string | null | undefined; plain?: string | null | undefined }
+    | null
+    | undefined;
   lyricsLoading: boolean;
   getAnalyser: () => AnalyserNode | null;
   onToggle: () => void;

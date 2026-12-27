@@ -96,9 +96,7 @@ export interface RenderFrameOptions {
   opacityScale?: number | undefined;
   explodeScale?: number | undefined;
   modelRotationDeg?: number | undefined;
-  trailSegments?:
-    | Array<[[number | undefined, number, number], [number, number, number]]>
-    | undefined;
+  trailSegments?: Array<[[number, number, number], [number, number, number]]> | undefined;
   cameraOverride?: { azimuthDeg: number; elevationDeg: number; distanceScale: number } | undefined;
 }
 
@@ -378,7 +376,7 @@ export async function renderTurntable(
       base64: archive.toString('base64'),
     };
   }
-  const video = await encodeVideo(renderedFrames, 24, format);
+  const video = await encodeVideo(renderedFrames, 24, format === 'mp4' ? 'mp4' : 'webm');
   return {
     filename: `${scene.name}-turntable.${format}`,
     mime: format === 'mp4' ? 'video/mp4' : 'video/webm',

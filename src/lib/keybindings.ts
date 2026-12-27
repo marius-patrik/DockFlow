@@ -28,6 +28,7 @@ export interface KeyCommand {
   defaultBinding: string;
   handler?: (() => void) | undefined;
   /** Allow firing while typing in inputs/Monaco (default: only mod combos). */
+  allowInInput?: boolean | undefined;
   /** Set on alias entries: the canonical command id this entry runs. */
   aliasOf?: string | undefined;
   /**

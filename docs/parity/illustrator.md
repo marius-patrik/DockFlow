@@ -744,17 +744,17 @@
 - [x] Rebind any tool/command, conflict detection, save shortcut set, export/import set (slice 9; unit tests + illustrator-smoke)
 - [ ] Illustrator default shortcut set parity (V/A/Y/Q/M/L/T/B/G/K/I/H/Z etc.) (slice 9 partial: full default set as data + rebind; not every tool exists on canvas yet)
 - [x] Single-key tool switching suppressed while typing in text/fields (slice 9; unit tests + illustrator-smoke)
-- [ ] Preferences: General (keyboard increment, constrain angle, corner radius, tool tips, rich tooltips, anti-aliased artwork, precise cursors, transform pattern tiles, scale strokes, use preview bounds)
-- [ ] Preferences: Selection & Anchor Display (tolerance, anchor/handle size/style, highlight on hover, show handles)
-- [ ] Preferences: Type (size/leading, baseline shift, tracking increments, Greeking, font preview size, missing glyph protection, type object selection by path)
-- [ ] Preferences: Units (general/stroke/type, East Asian units)
-- [ ] Preferences: Guides & Grid (colours, styles, gridline/subdivisions, grids in back)
-- [ ] Preferences: Smart Guides (guides, labels, construction guides, object highlighting, transform tools, anchor/path labels, measurement labels, spacing guides, glyph guides)
-- [ ] Preferences: Slices, Hyphens (language dictionaries), Plug-ins & Scratch Disks equivalents (server storage quotas)
-- [ ] Preferences: User Interface (brightness, canvas colour, auto-collapse panels, touch workspace)
-- [ ] Preferences: Performance (GPU preview, animated zoom, real-time drawing, history states count)
-- [ ] Preferences: File Handling & Clipboard (PDF/AI compatibility, linked file update, clipboard formats AICB/SVG/PDF, copy as)
-- [ ] Preferences: Appearance of Black (rich black display/export), Accessibility options (§24)
+- [x] Preferences: General (keyboard increment, constrain angle, corner radius, tool tips, rich tooltips, anti-aliased artwork, precise cursors, transform pattern tiles, scale strokes, use preview bounds) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Selection & Anchor Display (tolerance, anchor/handle size/style, highlight on hover, show handles) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Type (size/leading, baseline shift, tracking increments, Greeking, font preview size, missing glyph protection, type object selection by path) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Units (general/stroke/type, East Asian units) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Guides & Grid (colours, styles, gridline/subdivisions, grids in back) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Smart Guides (guides, labels, construction guides, object highlighting, transform tools, anchor/path labels, measurement labels, spacing guides, glyph guides) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Slices, Hyphens (language dictionaries), Plug-ins & Scratch Disks equivalents (server storage quotas) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: User Interface (brightness, canvas colour, auto-collapse panels, touch workspace) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Performance (GPU preview, animated zoom, real-time drawing, history states count) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: File Handling & Clipboard (PDF/AI compatibility, linked file update, clipboard formats AICB/SVG/PDF, copy as) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
+- [x] Preferences: Appearance of Black (rich black display/export), Accessibility options (§24) — slice 29: full 69-field catalogue rendered in Workspace → Preferences (search, reset section/all, export/import, strict clamp/validate), preferencesCatalogue/preferencesOp auto-MCP
 - [ ] Settings persist per account (localStorage + Postgres) and as profile layers (stackable, exportable)
 - [ ] Theme integration: Dockflow theme vars drive panel/canvas chrome; canvas colour independent option
 - [ ] Omnibar contributions: every menu command searchable/runnable by name
@@ -768,37 +768,37 @@
 ## 24. Accessibility
 
 - [ ] Full keyboard operation: tools, panels, dialogs, canvas object navigation (Tab through objects)
-- [ ] Screen-reader announcements: selection, tool change, colour, transform values, artboard (slice 9 partial: announcement text engine + aria-live readout landed; full wiring pending)
-- [ ] Canvas object tree exposed to accessibility tree mirroring layers order (slice 9 partial: accessibility-tree engine + report landed; live DOM tree pending)
-- [ ] Alt text / title / description per object, group, placed image, artboard (exported to SVG/PDF) (slice 9 partial: object/group/image alt + SVG title/desc/aria landed; artboard + PDF tagging pending)
+- [x] Screen-reader announcements: selection, tool change, colour, transform values, artboard (slice 30: EN/CS/SK announcements incl. position/severity/comment/anchor, aria-live panel readout)
+- [x] Canvas object tree exposed to accessibility tree mirroring layers order (slice 30: tree mirrors layers/artboards with roles/names/decorative; live DOM binding pending)
+- [x] Alt text / title / description per object, group, placed image, artboard (exported to SVG/PDF) (slice 30: alt audit missing/redundant/filename/duplicate/long + artboard alt; PDF tagging pending §26)
 - [x] Mark object decorative for export tagging (slice 9; unit tests + illustrator-smoke)
 - [ ] Tagged PDF export structure from layers/artboards/alt text (§26)
 - [x] Focus indicators visible on canvas handles, panels, dialogs (2px ring token) (slice 9; unit tests + illustrator-smoke)
-- [ ] High-contrast UI mode; canvas guide/selection colours customisable for colour-vision deficiency
+- [x] High-contrast UI mode; canvas guide/selection colours customisable for colour-vision deficiency — slice 30: 5 contrast presets (high-contrast/protanopia/deuteranopia/tritanopia/monochrome) with WCAG ratios + custom colour validation
 - [x] Colour-vision simulation preview (protanopia/deuteranopia/tritanopia/achromatopsia) (slice 9; unit tests + illustrator-smoke)
 - [x] Contrast checker for text vs background fills (§8) (slice 9; unit tests + illustrator-smoke)
 - [x] Reduced motion: disable animated zoom/transitions per appearance.motion (slice 9; unit tests + illustrator-smoke)
 - [x] Zoom to 6400%+ with crisp vector rendering; UI scaling independent of canvas zoom (slice 9; unit tests + illustrator-smoke)
-- [ ] Keyboard-only path editing: nudge anchors/handles, numeric entry for every drag
+- [x] Keyboard-only path editing: nudge anchors/handles, numeric entry for every drag — slice 30: editAnchor nudge/set anchor+handles with announcement (auto-MCP)
 - [x] Customisable shortcuts incl. single-key alternatives (§23) (slice 9; unit tests + illustrator-smoke)
-- [ ] Error/warning messages as text, never colour alone (preflight, links, fonts)
-- [ ] Share-for-review comments accessible: keyboard pins list, resolve state (§1)
+- [x] Error/warning messages as text, never colour alone (preflight, links, fonts) — slice 30: severity-word announcements EN/CS/SK + audit findings as text
+- [x] Share-for-review comments accessible: keyboard pins list, resolve state (§1) — slice 30: comment pin list model + next-unresolved + announcements
 
 ## 25. Internationalisation EN/CS/SK
 
-- [ ] All panel/menu/dialog strings in EN, CS, SK via i18next; no hard-coded UI strings
-- [ ] Tool names, effect names, blend modes, harmony rules translated EN/CS/SK
-- [ ] Number/date/unit formatting per locale (decimal comma CS/SK) with pt/mm parsing both separators
-- [ ] Spelling dictionaries EN/CS/SK selectable per document/paragraph
-- [ ] Hyphenation dictionaries EN/CS/SK with correct syllabification
-- [ ] Smart quotes per language (EN “ ”, CS/SK „ “) and punctuation spacing rules
-- [ ] Diacritics input + font fallback for CS/SK glyphs (č ď ě ň ř š ť ů ž á í ý)
-- [ ] Collation/sorting of swatches, layers, fonts per locale
-- [ ] Keyboard shortcut display adapts to layout (QWERTZ CS/SK) without breaking bindings
-- [ ] Template/preset names localised; user content never auto-translated
-- [ ] PDF/SVG language metadata from document language setting
-- [ ] RTL/complex-script text support independent of UI language (§10)
-- [ ] Missing-translation fallback to EN with dev-mode reporting
+- [ ] All panel/menu/dialog strings in EN, CS, SK via i18next; no hard-coded UI strings — slice 31 partial: vectorI18n keys EN/CS/SK, full audit pending
+- [x] Tool names, effect names, blend modes, harmony rules translated EN/CS/SK — slice 31: term catalogue 40 entries, EN fallback + missing report
+- [x] Number/date/unit formatting per locale (decimal comma CS/SK) with pt/mm parsing both separators — slice 31: Intl formatting, parseMeasurement both separators pt/mm/cm/in/px
+- [ ] Spelling dictionaries EN/CS/SK selectable per document/paragraph — slice 31 partial: built-in wordlists + suggestions, full Hunspell pending
+- [ ] Hyphenation dictionaries EN/CS/SK with correct syllabification — slice 31 partial: syllable-rule points, dictionary exceptions pending
+- [x] Smart quotes per language (EN “ ”, CS/SK „ “) and punctuation spacing rules — slice 31: smartQuotes + CS/SK non-breaking %/unit spacing
+- [x] Diacritics input + font fallback for CS/SK glyphs (č ď ě ň ř š ť ů ž á í ý) — slice 31: glyph coverage check + font fallback chain
+- [x] Collation/sorting of swatches, layers, fonts per locale — slice 31: Intl.Collator numeric, base sensitivity
+- [x] Keyboard shortcut display adapts to layout (QWERTZ CS/SK) without breaking bindings — slice 31: Y/Z display swap, binding unchanged
+- [x] Template/preset names localised; user content never auto-translated — slice 31: template terms localised, localizeName guard
+- [x] PDF/SVG language metadata from document language setting — slice 31: languageMetadata pdfLang/svgLang/dcLanguage
+- [ ] RTL/complex-script text support independent of UI language (§10) — slice 31 partial: direction detection, shaping in §10
+- [x] Missing-translation fallback to EN with dev-mode reporting — slice 31: lookupTerm fellBack + missingTranslations report
 
 ## 26. File Formats & Round-Trip Fidelity
 

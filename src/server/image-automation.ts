@@ -1,5 +1,6 @@
 import { PDFDocument } from 'pdf-lib';
-import sharp from 'sharp';
+import sharp, { type OverlayOptions } from 'sharp';
+
 import {
   type ActionSet,
   type AutomationStep,
@@ -260,7 +261,7 @@ export async function contactSheet(
   } = {},
 ): Promise<Buffer> {
   const layout = contactSheetLayout(docs.length, options);
-  const composites: sharp.OverlayOptions[] = [];
+  const composites: OverlayOptions[] = [];
   for (const [i, doc] of docs.entries()) {
     const cell = layout.cells[i]!;
     const thumb = await thumbnail(doc, cell.width, cell.height);
@@ -296,7 +297,7 @@ export async function picturePackage(
 ): Promise<Buffer> {
   const page = { width: 1240, height: 1754 };
   const cells = picturePackageLayout(sizes, page);
-  const composites: sharp.OverlayOptions[] = [];
+  const composites: OverlayOptions[] = [];
   for (const cell of cells) {
     composites.push({
       input: await sharp(await exportPng(doc))

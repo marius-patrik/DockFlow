@@ -220,12 +220,13 @@ async function drainQueue(
   }
   job.status = 'running';
   job.progress = 0.25;
+  const cancelled = () => job.status === 'cancelled';
   try {
     const { checksum } = await documentChecksum(doc);
-    if (job.status === 'cancelled') return;
+    if (cancelled()) return;
     job.progress = 0.6;
     const buffer = await exportImage(doc, format, quality);
-    if (job.status === 'cancelled') return;
+    if (cancelled()) return;
     jobResults.set(job.id, {
       name: `${doc.name}.${format === 'jpeg' ? 'jpg' : format}`,
       dataBase64: buffer.toString('base64'),

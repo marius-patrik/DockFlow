@@ -17,8 +17,10 @@ import i18n from '@/i18n';
 import { useSession } from '@/lib/auth-client';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { openFileInEditor, openPanel, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
+import { resolveLocationSwitcherIconPosition } from '@/lib/location-switcher-icon-position';
 import { formatCount } from '@/lib/number-format/format-count';
 import { setOmnibarPanelContext, setOmnibarWorkspaceContext, useOmnibarMode } from '@/lib/omnibar';
+import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -56,6 +58,9 @@ export function LocationSwitcher() {
   const requestDiagram = useAppStore((state) => state.requestDiagram);
   const requestDbTable = useAppStore((state) => state.requestDbTable);
   const { workspaceContext } = useOmnibarMode();
+  const iconPosition = resolveLocationSwitcherIconPosition(
+    useSetting<string>('general.locationSwitcherIconPosition'),
+  );
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [debounced, setDebounced] = useState('');
@@ -129,6 +134,16 @@ export function LocationSwitcher() {
       openFileInEditor(path);
     });
 
+  // The actual selection icon (current file/panel/workspace), placed
+  // left of the label beside the pin or right of it per
+  // general.locationSwitcherIconPosition (right by default).
+  const selectionIcon =
+    activeFile && !workspaceContext ? (
+      <FileTypeIcon name={activeFile} className="size-4 shrink-0" />
+    ) : CurrentIcon ? (
+      <CurrentIcon className="size-4 shrink-0" />
+    ) : null;
+
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
@@ -137,11 +152,9 @@ export function LocationSwitcher() {
         }
       >
         <MapPin className="size-4 shrink-0 text-muted-foreground" />
-        {activeFile && !workspaceContext ? (
-          <FileTypeIcon name={activeFile} className="size-4 shrink-0" />
-        ) : null}
-        {CurrentIcon ? <CurrentIcon className="size-4 shrink-0" /> : null}
+        {iconPosition === 'left' ? selectionIcon : null}
         <span className="truncate">{currentLabel}</span>
+        {iconPosition === 'right' ? selectionIcon : null}
         <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
       </PopoverTrigger>
       <PopoverContent className="w-80 p-0" align="start">

@@ -755,6 +755,8 @@ function filterRaw(src: Buffer, w: number, h: number, filter: FilterId, p: Filte
         }
       return out;
     }
+    default:
+      return src;
   }
 }
 

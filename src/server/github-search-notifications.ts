@@ -243,7 +243,7 @@ export const githubSearchNotificationsProcedures = {
     .query(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       try {
-        const { data } = await octokit.rest.activity.getThreadSubscription({
+        const { data } = await octokit.rest.activity.getThreadSubscriptionForAuthenticatedUser({
           thread_id: Number(input.threadId),
         });
         return { subscribed: data.subscribed, ignored: data.ignored, reason: data.reason };

@@ -94,7 +94,7 @@ export function AccountLanguageMenu() {
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
-        <Earth /> Language
+        <Earth className="text-muted-foreground" /> Language
         <span className="ml-auto text-xs text-muted-foreground">{current?.label}</span>
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-44">
@@ -121,13 +121,13 @@ export function SignedOutLanguageMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
-          <SidebarMenuButton tooltip="Language">
-            <Earth />
+          <SidebarMenuButton size="sm" tooltip="Language">
+            <Earth className="text-muted-foreground" />
             <span>Language</span>
-            <span className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+            <span className="ml-auto text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
               {current?.label}
             </span>
-            <ChevronDown className="ml-auto size-3.5 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+            <ChevronDown className="size-3.5 text-muted-foreground group-data-[collapsible=icon]:hidden" />
           </SidebarMenuButton>
         }
       />
@@ -153,13 +153,13 @@ export function ShellLanguageMenu({ region }: { region: ShellRegionId }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <SidebarMenuButton tooltip="Language">
-              <Earth />
+            <SidebarMenuButton size="sm" tooltip="Language">
+              <Earth className="text-muted-foreground" />
               <span>Language</span>
-              <span className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
+              <span className="ml-auto text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
                 {current?.label}
               </span>
-              <ChevronDown className="ml-auto size-3.5 text-muted-foreground group-data-[collapsible=icon]:hidden" />
+              <ChevronDown className="size-3.5 text-muted-foreground group-data-[collapsible=icon]:hidden" />
             </SidebarMenuButton>
           }
         />

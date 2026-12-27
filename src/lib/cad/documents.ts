@@ -282,7 +282,7 @@ export function cadDesignFromTemplate(templateId: string): CadDesign {
       {
         id: 'drawing-1',
         name: 'Drawing1',
-        standard: 'iso',
+        standard: 'ISO',
         source: 'design',
         sheets: [
           {

@@ -180,7 +180,7 @@ export const nodeCentre = (node: VectorNode): Vec => {
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
 };
 export const selectionCentre = (nodes: VectorNode[]): Vec => {
-  const boxes = nodes.map(nodeBounds);
+  const boxes = nodes.map((node) => nodeBounds(node));
   const x = Math.min(...boxes.map((b) => b.x));
   const y = Math.min(...boxes.map((b) => b.y));
   const right = Math.max(...boxes.map((b) => b.x + b.width));
@@ -192,7 +192,7 @@ export type AlignMode = 'left' | 'centre-x' | 'right' | 'top' | 'centre-y' | 'bo
 /** Align to the selection bounds (Illustrator default align-to-selection). */
 export function alignNodes(nodes: VectorNode[], mode: AlignMode): VectorNode[] {
   if (nodes.length < 2) return nodes;
-  const boxes = nodes.map(nodeBounds);
+  const boxes = nodes.map((node) => nodeBounds(node));
   const left = Math.min(...boxes.map((b) => b.x));
   const right = Math.max(...boxes.map((b) => b.x + b.width));
   const top = Math.min(...boxes.map((b) => b.y));
@@ -558,7 +558,7 @@ export function scissorsCut(node: VectorNode, at: Vec): VectorNode[] | null {
   const b = sp.anchors[(cut.segment + 1) % n];
   const split = splitSegment(a, b, Math.min(0.98, Math.max(0.02, cut.t)));
   const rest = subpaths.filter((_, i) => i !== cut.sp);
-  const mk = (anchors: Anchor[], name: string): VectorNode => ({
+  const mk = (anchors: Anchor[], name: string): Extract<VectorNode, { kind: 'path' }> => ({
     kind: 'path',
     id: newId(),
     name,

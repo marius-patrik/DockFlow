@@ -48,6 +48,12 @@ export const resources = {
         viaFillingClass: "Filled vias for {{name}}",
         viaCounts: "Vias: {{tented}} tented, {{covered}} covered, {{plugged}} plugged, {{filled}} filled",
       },
+      vectorI18n: {
+        title: 'Language',
+        documentLanguage: 'Document language',
+        sampleText: 'Sample text',
+        missingTranslations: 'Missing translations',
+      },
       kicadDesignBlocks: {
         title: 'Design blocks & cleanup',
         defaultName: 'Design block',
@@ -731,6 +737,15 @@ export const resources = {
       flow: 'Diagram',
       diagram: 'Diagram',
       illustrator: 'Vector',
+      vectorA11y: {
+        title: 'Accessibility',
+        audit: 'Alt-text audit',
+        tabOrder: 'Keyboard tab order',
+        presets: 'Contrast presets',
+        missingAlt: 'missing alt text',
+        withAlt: 'with alt text',
+        decorative: 'decorative',
+      },
       blender: '3D Model',
       kicad: 'PCB',
       cad: 'CAD',

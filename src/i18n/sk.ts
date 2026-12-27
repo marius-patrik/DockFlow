@@ -70,6 +70,12 @@ export default {
     viaFillingClass: "Vyplnené prekovenia pre {{name}}",
     viaCounts: "Prekovenia: {{tented}} zakrytých, {{covered}} prekrytých, {{plugged}} upchatých, {{filled}} vyplnených",
   },
+  vectorI18n: {
+    title: 'Jazyk',
+    documentLanguage: 'Jazyk dokumentu',
+    sampleText: 'Ukážkový text',
+    missingTranslations: 'Chýbajúce preklady',
+  },
   kicadDesignBlocks: {
     title: 'Návrhové bloky a upratovanie',
     defaultName: 'Návrhový blok',
@@ -624,6 +630,15 @@ export default {
     binding: 'Skratka',
     preferences: 'Predvoľby',
     selected: 'Vybrané',
+  },
+  vectorA11y: {
+    title: 'Prístupnosť',
+    audit: 'Audit alternatívnych textov',
+    tabOrder: 'Poradie klávesu Tab',
+    presets: 'Predvoľby kontrastu',
+    missingAlt: 'chýba alternatívny text',
+    withAlt: 's alternatívnym textom',
+    decorative: 'dekoratívne',
   },
   layoutControls: {
     customize: 'Prispôsobiť rozloženie',
@@ -6033,4 +6048,4 @@ export default {
   'keychain.working': 'Pracujem…',
   'omnibar.keychainPlaceholder': 'Hľadať v trezore…',
   none: 'žiadny',
-};
+};;

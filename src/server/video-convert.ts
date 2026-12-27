@@ -380,7 +380,8 @@ async function startConvertJob(input: {
       ? Math.max(0, (input.options.endSec ?? probed.durationSec) - (input.options.startSec ?? 0))
       : null;
   enqueue(async () => {
-    if (job.status === 'cancelled') return;
+    const cancelled = () => job.status === 'cancelled';
+    if (cancelled()) return;
     try {
       let code = 0;
       if (
@@ -401,7 +402,7 @@ async function startConvertJob(input: {
           }),
           duration,
         );
-        if (code === 0 && job.status !== 'cancelled')
+        if (code === 0 && !cancelled())
           code = await runFfmpeg(
             job,
             buildConvertArgs({

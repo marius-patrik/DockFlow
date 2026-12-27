@@ -101,7 +101,7 @@ export function ThreadMeta(props: ThreadMetaProps) {
   const assignActors = useMutation(
     trpc.integrations.githubAssignActors.mutationOptions({
       onSuccess: (_data, variables) => {
-        if (variables.addActorIds.length)
+        if (variables.addActorIds?.length)
           toast.add({
             title:
               props.kind === 'issue'

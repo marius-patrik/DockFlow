@@ -289,7 +289,7 @@ export function BlenderPanel() {
       setEditMode(false);
     } else if (asset.paintBrush) {
       setPaintBrush(asset.paintBrush);
-      setPaintMode(asset.mode);
+      setPaintMode(asset.mode === 'sculpt' ? null : asset.mode);
       setSculptMode(false);
       setEditMode(false);
     }

@@ -231,7 +231,7 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                         <div
                           className="h-full rounded bg-primary/70"
                           style={{
-                            width: `${barHeights(data.punchCard.byDay)[day] * 100}%`,
+                            width: `${(barHeights(data.punchCard?.byDay ?? [])[day] ?? 0) * 100}%`,
                           }}
                         />
                       </div>

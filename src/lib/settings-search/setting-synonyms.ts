@@ -34,6 +34,8 @@ export const SETTING_SYNONYMS: Record<string, string> = {
   'general.pinnedDockShowLabels': 'dock names text labels popisky',
   'general.pinnedDockRunningIndicator': 'dock dot running open indicator bodka tecka',
   'general.omnibarLocation': 'search bar address bar command palette vyhladavanie vyhledavani',
+  'general.locationSwitcherIconPosition':
+    'location selector switcher icon position right left navigator umiestnenie umisteni ikona',
   'general.toolbarLabels': 'toolbar text labels icons popisky',
   'general.panelToolbar': 'toolbar per panel fallback nastrojova lista',
   'general.centeredLayout': 'center centre zen focus writing centred vycentrovane',

@@ -1,11 +1,11 @@
 import type { IconPackMapping, ParsedIconPack } from './icon-pack-types';
 import { parseIconMappings } from './parse-icon-mappings';
 
-export interface IconSettingsPatch {
+export type IconSettingsPatch = {
   'appearance.customIcons': { id: string; name: string; svg: string }[];
   'appearance.panelIconMappings': Record<string, string | IconPackMapping>;
   'appearance.fileIconMappings': Record<string, string | IconPackMapping>;
-}
+};
 
 function mappingValues(
   mappings: Record<string, IconPackMapping>,

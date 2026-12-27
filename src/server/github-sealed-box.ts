@@ -1,4 +1,10 @@
-import { createPrivateKey, createPublicKey, diffieHellman, generateKeyPairSync } from 'node:crypto';
+import {
+  createPrivateKey,
+  createPublicKey,
+  diffieHellman,
+  generateKeyPairSync,
+  type KeyObject,
+} from 'node:crypto';
 import { hsalsa, xsalsa20poly1305 } from '@noble/ciphers/salsa.js';
 import { blake2b } from '@noble/hashes/blake2.js';
 
@@ -35,7 +41,7 @@ function hsalsa20(key: Uint8Array, input: Uint8Array): Uint8Array {
   return bytesOf(out);
 }
 
-function rawPublicKey(key: ReturnType<typeof generateKeyPairSync>['publicKey']): Uint8Array {
+function rawPublicKey(key: KeyObject): Uint8Array {
   const jwk = key.export({ format: 'jwk' }) as { x?: string | undefined };
   if (!jwk.x) throw new Error('X25519 public key export failed');
   return new Uint8Array(Buffer.from(jwk.x, 'base64url'));

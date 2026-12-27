@@ -535,7 +535,14 @@ export function CamSection({
                   )}
                   {op.surface &&
                     numberField('Surface amplitude (mm)', op.surface.amplitudeMm ?? 10, (v) =>
-                      updateOp({ ...op, surface: { ...op.surface, amplitudeMm: v } }),
+                      updateOp({
+                        ...op,
+                        surface: {
+                          ...op.surface,
+                          kind: op.surface.kind ?? 'plane',
+                          amplitudeMm: v,
+                        },
+                      }),
                     )}
                   {op.kind === 'scallop-finishing' &&
                     numberField(

@@ -577,17 +577,17 @@ function DiagramVisualEditorInner({
       const nextEdges = edgesRef.current.map((edge) => {
         if (edge.id !== id) return edge;
         const data = { ...(edge.data as EdgeData), ...patch };
-        return {
+        return omitUndefined({
           ...edge,
           data,
           markerStart: data.arrow === 'both' ? marker('arrow', data.stroke) : undefined,
           markerEnd: marker(data.arrow, data.stroke),
-          style: {
+          style: omitUndefined({
             stroke: data.stroke ?? 'var(--muted-foreground)',
             strokeWidth: data.strokeWidth ?? 1.5,
             strokeDasharray: dashArray(data.line),
-          },
-        };
+          }),
+        });
       });
       mutate(nodesRef.current, nextEdges, coalesceKey);
     },

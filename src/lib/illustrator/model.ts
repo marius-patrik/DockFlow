@@ -885,7 +885,7 @@ export type VectorNode =
       colorSpace: string;
       format: string;
       /** Non-destructive crop, fractions of the source (0..1 insets). */
-      crop?: { top: number; right: number; bottom: number; left: number };
+      crop?: { top: number; right: number; bottom: number; left: number } | undefined;
       /** Link health at last check (§15). */
       linkStatus?: 'ok' | 'modified' | 'missing' | undefined;
       appearance: Appearance;
@@ -1020,7 +1020,7 @@ export interface ActionStep {
   type: 'op' | 'menu' | 'stop' | 'path' | 'conditional';
   /** Operation name for op/menu steps (see automation engine). */
   op?: string | undefined;
-  params?: Record<string | undefined, string | number | boolean> | undefined;
+  params?: Record<string, string | number | boolean> | undefined;
   message?: string | undefined;
   /** Conditional: run `op` only when the test holds. */
   condition?: 'has-selection' | 'no-selection' | 'has-text' | 'document-nonempty' | undefined;

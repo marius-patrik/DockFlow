@@ -1,6 +1,38 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import {
+  altTextAudit,
+  announce,
+  contrastPresets,
+  keyboardNavStops,
+} from '@/lib/illustrator/accessibility';
+import {
+  collate,
+  formatMeasurement,
+  formatNumber,
+  hyphenate,
+  languageMetadata,
+  lookupTerm,
+  missingTranslations,
+  parseMeasurement,
+  punctuationSpacing,
+  shortcutDisplay,
+  smartQuotes,
+  spellCheck,
+  TERM_CATALOGUE,
+  type VectorLocale,
+} from '@/lib/illustrator/i18n';
 import type { VectorDocument, VectorNode } from '@/lib/illustrator/model';
+import {
+  exportPreferences,
+  importPreferences,
+  normalizePreferencesStrict,
+  PREFERENCE_CATALOGUE,
+  type PreferenceField,
+  preferenceDiff,
+  resetPreferences,
+  searchPreferences,
+} from '@/lib/illustrator/preferences';
 import {
   announcementText,
   type CustomWorkspace,
@@ -42,7 +74,13 @@ function loadState(): StoredState {
   };
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? { ...fallback, ...(JSON.parse(raw) as Partial<StoredState>) } : fallback;
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<StoredState>;
+    return {
+      ...fallback,
+      ...parsed,
+      preferences: normalizePreferencesStrict(parsed.preferences),
+    };
   } catch {
     return fallback;
   }
@@ -72,6 +110,9 @@ export function WorkspacePanel({
   const [customName, setCustomName] = useState('My workspace');
   const [shortcutCommand, setShortcutCommand] = useState('tool.selection');
   const [shortcutKey, setShortcutKey] = useState('v');
+  const [prefQuery, setPrefQuery] = useState('');
+  const [docLocale, setDocLocale] = useState<VectorLocale>('cs');
+  const [langText, setLangText] = useState('"barva" 50% 12,5 mm');
   const conflicts = findShortcutConflicts(state.shortcuts);
   const selected = selection[0] ?? null;
 
@@ -261,85 +302,96 @@ export function WorkspacePanel({
 
       <section className={panelSection}>
         <h3 className={panelHeading}>Preferences</h3>
-        <Num
-          label="Keyboard increment"
-          value={prefs.general.keyboardIncrement}
-          step={0.5}
-          onCommit={(v) => setPref('general', 'keyboardIncrement', v)}
-        />
-        <Num
-          label="Constrain angle °"
-          value={prefs.general.constrainAngle}
-          onCommit={(v) => setPref('general', 'constrainAngle', v)}
-        />
-        <Num
-          label="Selection tolerance"
-          value={prefs.selectionAnchor.tolerance}
-          onCommit={(v) => setPref('selectionAnchor', 'tolerance', v)}
-        />
-        <Sel
-          label="General units"
-          value={prefs.units.general}
-          options={[
-            ['pt', 'Points'],
-            ['mm', 'Millimetres'],
-            ['cm', 'Centimetres'],
-            ['in', 'Inches'],
-            ['px', 'Pixels'],
-          ]}
-          onCommit={(v) => setPref('units', 'general', v)}
-        />
-        <Sel
-          label="UI brightness"
-          value={prefs.userInterface.brightness}
-          options={[
-            ['dark', 'Dark'],
-            ['medium-dark', 'Medium dark'],
-            ['medium-light', 'Medium light'],
-            ['light', 'Light'],
-          ]}
-          onCommit={(v) => setPref('userInterface', 'brightness', v)}
-        />
-        <Num
-          label="History states"
-          value={prefs.performance.historyStates}
-          onCommit={(v) => setPref('performance', 'historyStates', v)}
-        />
-        <Sel
-          label="Clipboard format"
-          value={prefs.fileHandling.clipboardFormat}
-          options={[
-            ['svg', 'SVG'],
-            ['pdf', 'PDF'],
-            ['aicb', 'AICB'],
-          ]}
-          onCommit={(v) => setPref('fileHandling', 'clipboardFormat', v)}
-        />
-        <Sel
-          label="Black appearance (export)"
-          value={prefs.appearanceOfBlack.export}
-          options={[
-            ['accurate', 'Accurate black'],
-            ['rich', 'Rich black'],
-          ]}
-          onCommit={(v) => setPref('appearanceOfBlack', 'export', v)}
-        />
-        <label className="flex items-center justify-between text-xs">
-          <span className="text-muted-foreground">High-contrast UI</span>
+        <label className="flex items-center justify-between gap-2 text-xs">
+          <span className="text-muted-foreground">Search preferences</span>
           <input
-            type="checkbox"
-            checked={prefs.accessibility.highContrastUi}
-            onChange={(e) => setPref('accessibility', 'highContrastUi', e.target.checked)}
+            className="w-32 rounded border bg-transparent px-1 py-0.5"
+            value={prefQuery}
+            onChange={(e) => setPrefQuery(e.target.value)}
+            placeholder="smart guides…"
           />
         </label>
-        <label className="flex items-center justify-between text-xs">
-          <span className="text-muted-foreground">Touch workspace</span>
-          <input
-            type="checkbox"
-            checked={prefs.userInterface.touchWorkspace}
-            onChange={(e) => setPref('userInterface', 'touchWorkspace', e.target.checked)}
-          />
-        </label>
+        <p className="text-xs text-muted-foreground">
+          {preferenceDiff(prefs).length} changed from defaults
+        </p>
+        <div className="flex flex-wrap gap-1">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setState((s) => ({ ...s, preferences: resetPreferences(s.preferences) }));
+              onStatus('Preferences reset to defaults');
+            }}
+          >
+            Reset all
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              await navigator.clipboard.writeText(exportPreferences(prefs));
+              onStatus('Preferences copied');
+            }}
+          >
+            Export
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              try {
+                const preferences = importPreferences(await navigator.clipboard.readText());
+                setState((s) => ({ ...s, preferences }));
+                onStatus('Preferences imported');
+              } catch {
+                onStatus('Clipboard does not hold preferences');
+              }
+            }}
+          >
+            Import
+          </Button>
+        </div>
+        {PREFERENCE_CATALOGUE.map((section) => {
+          const visible = prefQuery
+            ? section.fields.filter((f) =>
+                searchPreferences(prefQuery).some(
+                  (m) => m.section === f.section && m.key === f.key,
+                ),
+              )
+            : section.fields;
+          if (!visible.length) return null;
+          return (
+            <div key={section.id} className="space-y-1">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-medium">{section.label}</h4>
+                <button
+                  type="button"
+                  className="text-xs text-muted-foreground"
+                  onClick={() =>
+                    setState((s) => ({
+                      ...s,
+                      preferences: resetPreferences(s.preferences, section.id),
+                    }))
+                  }
+                >
+                  Reset
+                </button>
+              </div>
+              {visible.map((field) => (
+                <PreferenceControl
+                  key={field.key}
+                  field={field}
+                  value={
+                    (prefs[field.section as keyof VectorPreferences] as Record<string, unknown>)[
+                      field.key
+                    ]
+                  }
+                  onCommit={(v) => setPref(field.section as keyof VectorPreferences, field.key, v)}
+                />
+              ))}
+            </div>
+          );
+        })}
       </section>
 
       <section className={panelSection}>
@@ -356,6 +408,160 @@ export function WorkspacePanel({
             : announcementText({ type: 'artboard', name: doc.artboards[0]?.name ?? 'Artboard 1' })}
         </p>
       </section>
+      <section className={panelSection}>
+        <h3 className={panelHeading}>Accessibility</h3>
+        {(() => {
+          const audit = altTextAudit(doc);
+          const stops = keyboardNavStops(doc);
+          return (
+            <>
+              <p className="text-xs text-muted-foreground" aria-live="polite">
+                Alt-text audit: {audit.withAlt} with alt text, {audit.decorative} decorative,{' '}
+                {audit.missing} missing alt text
+              </p>
+              {audit.findings.slice(0, 8).map((finding) => (
+                <p key={`${finding.id}-${finding.code}`} className="text-xs">
+                  {finding.severity === 'error' ? 'Error' : 'Warning'}: {finding.message}
+                </p>
+              ))}
+              <p className="text-xs text-muted-foreground">Keyboard tab order ({stops.length})</p>
+              <div className="flex flex-wrap gap-1">
+                {stops.slice(0, 24).map((stop) => (
+                  <Button
+                    key={stop.id}
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      onStatus(
+                        announce({
+                          type: 'selection',
+                          name: stop.name,
+                          kind: stop.kind,
+                          position: stop.position,
+                          total: stop.total,
+                        }),
+                      )
+                    }
+                  >
+                    {stop.position}. {stop.name}
+                  </Button>
+                ))}
+              </div>
+              <p className="text-xs text-muted-foreground">Contrast presets</p>
+              {contrastPresets().map((preset) => (
+                <p key={preset.id} className="text-xs">
+                  <span style={{ color: preset.selection }}>■</span> {preset.label}:{' '}
+                  {preset.onLight}:1 light, {preset.onDark}:1 dark
+                  {preset.passes ? '' : ' (below 3:1)'}
+                </p>
+              ))}
+            </>
+          );
+        })()}
+      </section>
+      <section className={panelSection}>
+        <h3 className={panelHeading}>Language</h3>
+        <Sel
+          label="Document language"
+          value={docLocale}
+          options={[
+            ['en', 'English'],
+            ['cs', 'Čeština'],
+            ['sk', 'Slovenčina'],
+          ]}
+          onCommit={(v) => setDocLocale(v as VectorLocale)}
+        />
+        <label className="flex items-center justify-between gap-2 text-xs">
+          <span className="text-muted-foreground">Sample text</span>
+          <input
+            className="w-40 rounded border bg-transparent px-1 py-0.5"
+            value={langText}
+            onChange={(e) => setLangText(e.target.value)}
+          />
+        </label>
+        <p className="text-xs">{punctuationSpacing(smartQuotes(langText, docLocale), docLocale)}</p>
+        <p className="text-xs text-muted-foreground">
+          {formatNumber(1234.5, docLocale)} · {formatMeasurement(72, 'mm', docLocale)} · parsed{' '}
+          {parseMeasurement('12,5 mm')?.points.toFixed(1) ?? '—'} pt
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {TERM_CATALOGUE.slice(0, 6)
+            .map((term) => lookupTerm(term.id, docLocale).text)
+            .join(' · ')}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Spell: {spellCheck(langText, docLocale).length} findings · Hyphenation:{' '}
+          {hyphenate('dokumentace', docLocale)} · Sorted:{' '}
+          {collate(['žlutá', 'červená', 'modrá'], docLocale).join(', ')}
+        </p>
+        <p className="text-xs text-muted-foreground">
+          Shortcut Ctrl+Z shows as {shortcutDisplay('Ctrl+Z', docLocale)} · PDF/SVG lang{' '}
+          {languageMetadata(docLocale).pdfLang} · Missing translations:{' '}
+          {missingTranslations().length}
+        </p>
+      </section>
     </div>
+  );
+}
+
+function PreferenceControl({
+  field,
+  value,
+  onCommit,
+}: {
+  field: PreferenceField;
+  value: unknown;
+  onCommit: (v: unknown) => void;
+}) {
+  if (field.kind === 'boolean') {
+    return (
+      <label className="flex items-center justify-between text-xs">
+        <span className="text-muted-foreground">{field.label}</span>
+        <input
+          type="checkbox"
+          checked={value === true}
+          onChange={(e) => onCommit(e.target.checked)}
+        />
+      </label>
+    );
+  }
+  if (field.kind === 'number') {
+    return (
+      <Num
+        label={field.label}
+        value={typeof value === 'number' ? value : 0}
+        step={field.step}
+        min={field.min}
+        max={field.max}
+        onCommit={onCommit}
+      />
+    );
+  }
+  if (field.kind === 'select' && field.options) {
+    return (
+      <Sel label={field.label} value={String(value)} options={field.options} onCommit={onCommit} />
+    );
+  }
+  if (field.kind === 'color') {
+    return (
+      <label className="flex items-center justify-between text-xs">
+        <span className="text-muted-foreground">{field.label}</span>
+        <input
+          type="color"
+          value={typeof value === 'string' ? value : '#000000'}
+          onChange={(e) => onCommit(e.target.value)}
+        />
+      </label>
+    );
+  }
+  return (
+    <label className="flex items-center justify-between gap-2 text-xs">
+      <span className="text-muted-foreground">{field.label}</span>
+      <input
+        className="w-32 rounded border bg-transparent px-1 py-0.5"
+        value={typeof value === 'string' ? value : ''}
+        onChange={(e) => onCommit(e.target.value)}
+      />
+    </label>
   );
 }
