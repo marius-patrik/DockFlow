@@ -173,7 +173,9 @@ describe('paste special', () => {
       description: '',
       keywords: '',
       footprint: '',
-      pins: [{ number: '1', name: 'A', x: 0, y: 2.54, angle: 90, electricalType: 'passive' }],
+      pins: [
+        { number: '1', name: 'A', x: 0, y: 2.54, angle: 90, length: 2.54, electricalType: 'passive' },
+      ],
       graphics: [],
     };
     const source: Schematic = {
