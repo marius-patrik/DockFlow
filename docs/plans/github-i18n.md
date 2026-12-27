@@ -1,4 +1,4 @@
-# Repository i18n (slices 27-31)
+# Repository i18n (slices 27-32)
 
 Contract for the last actionable Repository parity box
 (`docs/parity/github.md`: "i18n EN/CS/SK for all GitHub strings"). The other
@@ -76,9 +76,24 @@ alert/advisory/bypass state and severity values localise through
 passing through raw; Dependabot/CodeQL names, ecosystems, CWE ids
 and server-returned unavailable notes stay untranslated.
 
+Slice 32 moves the Insights, Packages and Releases tabs onto the same
+namespace (`repository.insights.*`, `repository.packages.*`,
+`repository.releases.*`, +125 keys, 840 total): Insights pulse/
+commit activity/code frequency/contributors/participation/punch card
+(day names localised)/traffic/popular content/referrers/fork network;
+Packages scope/type/search/summary/empty states, visibility badges,
+version state, delete/restore package + version with confirm; Releases
+list/detail (draft/pre-release badges, published/created, assets +
+downloads), tag comparison and the create/edit dialog (tag/target/
+title/notes, draft/pre-release/generate-notes, explicit success/failure
+toast pairs replacing the English-derived `${title} failed`), including
+toasts, placeholders, aria labels, empty states and interpolated
+counts. Server-returned unavailable notes, package types/names, tags,
+release names/notes and asset names stay untranslated.
+
 Remaining deep surfaces keep English chrome until follow-up slices move
 them onto the same namespace: settings/admin,
-projects, orgs, code, insights, packages, releases, refs,
+projects, orgs, code, refs,
 search/notifications, account, codespaces/copilot, connect dialog,
 issue relations, PR readiness/files. Each follow-up is mechanical:
 add keys in all three locales, swap literals for `t(...)`.

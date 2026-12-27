@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -56,7 +57,18 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   );
 }
 
+const DAY_KEYS = [
+  'repository.insights.daySunday',
+  'repository.insights.dayMonday',
+  'repository.insights.dayTuesday',
+  'repository.insights.dayWednesday',
+  'repository.insights.dayThursday',
+  'repository.insights.dayFriday',
+  'repository.insights.daySaturday',
+];
+
 export function InsightsTab({ fullName }: { fullName: string }) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const { owner, repo } = splitRepo(fullName);
   const insights = useQuery(trpc.integrations.githubInsights.queryOptions({ owner, repo }));
@@ -71,28 +83,43 @@ export function InsightsTab({ fullName }: { fullName: string }) {
     );
   }
   if (insights.isError)
-    return <PanelError title="Could not load insights" error={insights.error} />;
+    return <PanelError title={t('repository.insights.couldNotLoad')} error={insights.error} />;
   const data = insights.data;
 
   return (
     <ScrollArea className="min-h-0 min-w-0 flex-1">
       <div className="grid gap-3 p-3">
-        <Section title="Pulse" unavailable={data.pulseUnavailable}>
+        <Section title={t('repository.insights.pulse')} unavailable={data.pulseUnavailable}>
           {data.pulse ? (
             <div className="flex flex-wrap gap-x-6 gap-y-2">
-              <Stat label="stars" value={data.pulse.stars} />
-              <Stat label="forks" value={data.pulse.forks} />
-              <Stat label="watchers" value={data.pulse.watchers} />
-              <Stat label="open issues" value={data.pulse.openIssues} />
-              <Stat label="commits last week" value={data.pulse.commitsLastWeek ?? '—'} />
-              <Stat label="commits last 4 weeks" value={data.pulse.commitsLastFourWeeks ?? '—'} />
-              <Stat label="size" value={`${Math.round(data.pulse.sizeKb / 102.4) / 10} MB`} />
-              <Stat label="last push" value={relativeTime(data.pulse.pushedAt)} />
+              <Stat label={t('repository.insights.stars')} value={data.pulse.stars} />
+              <Stat label={t('repository.insights.forks')} value={data.pulse.forks} />
+              <Stat label={t('repository.insights.watchers')} value={data.pulse.watchers} />
+              <Stat label={t('repository.insights.openIssues')} value={data.pulse.openIssues} />
+              <Stat
+                label={t('repository.insights.commitsLastWeek')}
+                value={data.pulse.commitsLastWeek ?? '—'}
+              />
+              <Stat
+                label={t('repository.insights.commitsLastFourWeeks')}
+                value={data.pulse.commitsLastFourWeeks ?? '—'}
+              />
+              <Stat
+                label={t('repository.insights.size')}
+                value={`${Math.round(data.pulse.sizeKb / 102.4) / 10} MB`}
+              />
+              <Stat
+                label={t('repository.insights.lastPush')}
+                value={relativeTime(data.pulse.pushedAt)}
+              />
             </div>
           ) : null}
         </Section>
 
-        <Section title="Commit activity (52 weeks)" unavailable={data.commitActivityUnavailable}>
+        <Section
+          title={t('repository.insights.commitActivity')}
+          unavailable={data.commitActivityUnavailable}
+        >
           {data.commitActivity ? (
             <>
               <Bars
@@ -100,18 +127,23 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                   key: String(week.weekStart),
                   value: week.total,
                 }))}
-                label="Commits per week"
+                label={t('repository.insights.commitsPerWeek')}
               />
               <p className="text-xs text-muted-foreground">
-                {data.commitActivity.total} commits · busiest week{' '}
-                {data.commitActivity.busiestWeekTotal} · average{' '}
-                {data.commitActivity.averagePerActiveWeek} per active week
+                {t('repository.insights.commitActivitySummary', {
+                  total: data.commitActivity.total,
+                  busiest: data.commitActivity.busiestWeekTotal,
+                  average: data.commitActivity.averagePerActiveWeek,
+                })}
               </p>
             </>
           ) : null}
         </Section>
 
-        <Section title="Code frequency" unavailable={data.codeFrequencyUnavailable}>
+        <Section
+          title={t('repository.insights.codeFrequency')}
+          unavailable={data.codeFrequencyUnavailable}
+        >
           {data.codeFrequency ? (
             <>
               <Bars
@@ -119,19 +151,23 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                   key: String(week.weekStart),
                   value: week.additions + week.deletions,
                 }))}
-                label="Lines changed per week"
+                label={t('repository.insights.linesChangedPerWeek')}
               />
               <p className="text-xs text-muted-foreground">
                 <span className="text-success">+{data.codeFrequency.additions}</span>{' '}
-                <span className="text-destructive">−{data.codeFrequency.deletions}</span> · net{' '}
-                {data.codeFrequency.net >= 0 ? '+' : ''}
-                {data.codeFrequency.net} lines
+                <span className="text-destructive">−{data.codeFrequency.deletions}</span>{' '}
+                {t('repository.insights.netLines', {
+                  net: `${data.codeFrequency.net >= 0 ? '+' : ''}${data.codeFrequency.net}`,
+                })}
               </p>
             </>
           ) : null}
         </Section>
 
-        <Section title="Contributors" unavailable={data.contributorsUnavailable}>
+        <Section
+          title={t('repository.insights.contributors')}
+          unavailable={data.contributorsUnavailable}
+        >
           {data.contributors?.length ? (
             <div className="grid gap-1">
               {data.contributors.map((contributor, index) => (
@@ -141,7 +177,7 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                 >
                   <UserChip user={contributor.author} />
                   <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                    {contributor.totalCommits} commits ·{' '}
+                    {t('repository.insights.commitsCount', { count: contributor.totalCommits })} ·{' '}
                     <span className="text-success">+{contributor.additions}</span>{' '}
                     <span className="text-destructive">−{contributor.deletions}</span>
                   </span>
@@ -149,12 +185,17 @@ export function InsightsTab({ fullName }: { fullName: string }) {
               ))}
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">No contributor statistics yet.</p>
+            <p className="text-xs text-muted-foreground">
+              {t('repository.insights.noContributorStats')}
+            </p>
           )}
         </Section>
 
         <div className="grid gap-3 lg:grid-cols-2">
-          <Section title="Participation" unavailable={data.participationUnavailable}>
+          <Section
+            title={t('repository.insights.participation')}
+            unavailable={data.participationUnavailable}
+          >
             {data.participation ? (
               <>
                 <Bars
@@ -162,24 +203,29 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                     key: `participation-${index}`,
                     value: week.all,
                   }))}
-                  label="Commits per week, all contributors"
+                  label={t('repository.insights.commitsPerWeekAll')}
                 />
                 <p className="text-xs text-muted-foreground">
-                  Owner share {data.participation.ownerSharePercent}% of{' '}
-                  {data.participation.totalAll} commits (52 weeks)
+                  {t('repository.insights.ownerShare', {
+                    percent: data.participation.ownerSharePercent,
+                    total: data.participation.totalAll,
+                  })}
                 </p>
               </>
             ) : null}
           </Section>
 
-          <Section title="Punch card" unavailable={data.punchCardUnavailable}>
+          <Section
+            title={t('repository.insights.punchCard')}
+            unavailable={data.punchCardUnavailable}
+          >
             {data.punchCard ? (
               <>
                 <div className="grid gap-1">
                   {data.punchCard.byDay.map((count, day) => (
                     <div key={PUNCH_CARD_DAYS[day]} className="flex items-center gap-2 text-xs">
                       <span className="w-20 shrink-0 text-muted-foreground">
-                        {PUNCH_CARD_DAYS[day]}
+                        {t(DAY_KEYS[day] ?? DAY_KEYS[0])}
                       </span>
                       <div className="h-2 min-w-0 flex-1 rounded bg-muted">
                         <div
@@ -194,8 +240,16 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                   ))}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Busiest {data.punchCard.busiestDay ?? '—'} at {data.punchCard.busiestHour ?? '—'}
-                  :00 UTC ({data.punchCard.busiestCommits} commits)
+                  {t('repository.insights.busiest', {
+                    day: data.punchCard.busiestDay
+                      ? t(
+                          DAY_KEYS[PUNCH_CARD_DAYS.indexOf(data.punchCard.busiestDay)] ??
+                            DAY_KEYS[0],
+                        )
+                      : '—',
+                    hour: data.punchCard.busiestHour ?? '—',
+                    count: data.punchCard.busiestCommits,
+                  })}
                 </p>
               </>
             ) : null}
@@ -203,7 +257,10 @@ export function InsightsTab({ fullName }: { fullName: string }) {
         </div>
 
         <div className="grid gap-3 lg:grid-cols-2">
-          <Section title="Traffic — views (14 days)" unavailable={data.viewsUnavailable}>
+          <Section
+            title={t('repository.insights.trafficViews')}
+            unavailable={data.viewsUnavailable}
+          >
             {data.views ? (
               <>
                 <Bars
@@ -211,15 +268,21 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                     key: point.timestamp,
                     value: point.count,
                   }))}
-                  label="Views per day"
+                  label={t('repository.insights.viewsPerDay')}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {data.views.count} views · {data.views.uniques} unique visitors
+                  {t('repository.insights.viewsSummary', {
+                    count: data.views.count,
+                    uniques: data.views.uniques,
+                  })}
                 </p>
               </>
             ) : null}
           </Section>
-          <Section title="Traffic — clones (14 days)" unavailable={data.clonesUnavailable}>
+          <Section
+            title={t('repository.insights.trafficClones')}
+            unavailable={data.clonesUnavailable}
+          >
             {data.clones ? (
               <>
                 <Bars
@@ -227,10 +290,13 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                     key: point.timestamp,
                     value: point.count,
                   }))}
-                  label="Clones per day"
+                  label={t('repository.insights.clonesPerDay')}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {data.clones.count} clones · {data.clones.uniques} unique cloners
+                  {t('repository.insights.clonesSummary', {
+                    count: data.clones.count,
+                    uniques: data.clones.uniques,
+                  })}
                 </p>
               </>
             ) : null}
@@ -238,41 +304,55 @@ export function InsightsTab({ fullName }: { fullName: string }) {
         </div>
 
         <div className="grid gap-3 lg:grid-cols-2">
-          <Section title="Popular content" unavailable={data.topPathsUnavailable}>
+          <Section
+            title={t('repository.insights.popularContent')}
+            unavailable={data.topPathsUnavailable}
+          >
             {data.topPaths?.length ? (
               <div className="grid gap-1 text-sm">
                 {data.topPaths.map((path) => (
                   <div key={path.path} className="flex min-w-0 items-center gap-2">
                     <span className="min-w-0 truncate">{path.title || path.path}</span>
                     <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                      {path.count} views · {path.uniques} uniques
+                      {t('repository.insights.pathViews', {
+                        count: path.count,
+                        uniques: path.uniques,
+                      })}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground">No traffic recorded.</p>
+              <p className="text-xs text-muted-foreground">{t('repository.insights.noTraffic')}</p>
             )}
           </Section>
-          <Section title="Referring sites" unavailable={data.topReferrersUnavailable}>
+          <Section
+            title={t('repository.insights.referringSites')}
+            unavailable={data.topReferrersUnavailable}
+          >
             {data.topReferrers?.length ? (
               <div className="grid gap-1 text-sm">
                 {data.topReferrers.map((referrer) => (
                   <div key={referrer.referrer} className="flex min-w-0 items-center gap-2">
                     <span className="min-w-0 truncate">{referrer.referrer}</span>
                     <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                      {referrer.count} views · {referrer.uniques} uniques
+                      {t('repository.insights.pathViews', {
+                        count: referrer.count,
+                        uniques: referrer.uniques,
+                      })}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-muted-foreground">No referrers recorded.</p>
+              <p className="text-xs text-muted-foreground">
+                {t('repository.insights.noReferrers')}
+              </p>
             )}
           </Section>
         </div>
 
-        <Section title="Fork network" unavailable={data.forksUnavailable}>
+        <Section title={t('repository.insights.forkNetwork')} unavailable={data.forksUnavailable}>
           {data.forks?.length ? (
             <div className="grid gap-1">
               {data.forks.map((fork) => (
@@ -283,13 +363,16 @@ export function InsightsTab({ fullName }: { fullName: string }) {
                     {fork.defaultBranch}
                   </Badge>
                   <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                    ★ {fork.stars} · pushed {relativeTime(fork.pushedAt)}
+                    {t('repository.insights.forkPushed', {
+                      stars: fork.stars,
+                      time: relativeTime(fork.pushedAt),
+                    })}
                   </span>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground">No forks yet.</p>
+            <p className="text-xs text-muted-foreground">{t('repository.insights.noForks')}</p>
           )}
         </Section>
       </div>
