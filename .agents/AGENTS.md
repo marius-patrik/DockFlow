@@ -1070,3 +1070,11 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   gains recolor/remapColors/harmony/usedColors/addUsedColorsToSwatches/
   deleteUnusedSwatches (auto-MCP). Eyedropper tool, fill/stroke proxy,
   X/D// shortcuts. Smoke extended, all ok.
+- 2026-12-27 Window controls functional + themed (Patrik: "doesnt do
+  anything", off-theme): traffic lights/Windows buttons close panel /
+  toggle sidebar / maximise-restore, hover glyphs, Tip tooltips with
+  shortcuts, aria-pressed, close/maximise muted+explained with no panel
+  open. Colours/size/gap are `--window-control-*` theme vars (defaults
+  chain destructive/warning/success; registered in `lib/theme.ts`), dot
+  painted inside the 24px hit area at exact size+gap pitch. Sidebar
+  toggle uses shell accent + pressed state. No profile special cases.

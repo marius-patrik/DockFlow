@@ -486,6 +486,16 @@
   --activitybar-button-size: 40px;
   --activitybar-icon-size: 20px;
   --activitybar-gap: var(--shell-spacing);
+  /* Window controls (traffic lights / Windows buttons): theme vars so
+     every profile recolours them; defaults chain into the palette. */
+  --window-control-close: var(--destructive);
+  --window-control-minimize: var(--warning);
+  --window-control-maximize: var(--success);
+  --window-control-foreground: oklch(0.2 0 0 / 65%);
+  --window-control-disabled: var(--muted);
+  --window-control-hover-background: var(--shell-accent);
+  --window-control-size: 12px;
+  --window-control-gap: calc(var(--shell-spacing) * 2);
   --tab-active-border-top: transparent;
   --tab-active-border-top-width: 0px;
   --tab-background: var(--muted);

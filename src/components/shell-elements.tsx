@@ -27,6 +27,7 @@ import {
   Keyboard,
   LayoutGrid,
   Maximize2,
+  Minimize,
   Redo,
   RotateCcw,
   Search,
@@ -657,7 +658,9 @@ function PanelStatusElement({ region }: ShellElementProps) {
   return (
     <div
       className={`flex gap-3 text-xs whitespace-nowrap ${
-        region === 'sidebar' ? 'flex-col gap-(--shell-spacing) px-(--tab-spacing) py-(--shell-spacing)' : 'items-center'
+        region === 'sidebar'
+          ? 'flex-col gap-(--shell-spacing) px-(--tab-spacing) py-(--shell-spacing)'
+          : 'items-center'
       }`}
     >
       {contributions.status.map((item) => (
@@ -776,8 +779,12 @@ function SidebarToggleElement({ region }: ShellElementProps) {
         data-slot="sidebar-trigger"
         variant="ghost"
         size="icon"
-        className="size-7"
-        aria-label="Toggle sidebar"
+        data-highlight-active={state !== 'collapsed' || undefined}
+        className={`size-7 text-(--titlebar-foreground) hover:bg-(--shell-accent) hover:text-(--shell-accent-foreground) ${
+          state !== 'collapsed' ? 'bg-(--shell-accent) text-(--shell-accent-foreground)' : ''
+        }`}
+        aria-label={label}
+        aria-pressed={state !== 'collapsed'}
         onClick={toggleSidebar}
       >
         <Icon className="size-4" />
@@ -890,61 +897,135 @@ function SecondarySidebarToggleElement({ region }: ShellElementProps) {
   );
 }
 
+/**
+ * Window controls (appearance.windowControls: macos traffic lights /
+ * windows buttons / none). Functional layout controls, not decoration:
+ * close closes the active panel, minimise toggles the sidebar,
+ * maximise maximises/restores the active panel group. Colours, glyph
+ * colour, hover surface and dot size are theme vars
+ * (--window-control-*, registered in lib/theme.ts) whose defaults chain
+ * into the theme palette (destructive/warning/success), so every
+ * profile/theme recolours them through the customisation system.
+ * Close/maximise with no panel open are visibly inert (muted, tooltip
+ * says why) instead of silently doing nothing.
+ */
 function WindowControlsElement() {
   const style = useSetting<string>('appearance.windowControls');
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, state: sidebarState } = useSidebar();
+  const activePanelId = useAppStore((state) => state.activePanelId);
+  const [maximized, setMaximized] = useState(false);
+  useKeybindingsVersion();
+  if (style !== 'macos' && style !== 'windows') return null;
+  const hasPanel = activePanelId !== null;
+  const sidebarLabel = sidebarState === 'collapsed' ? 'Show sidebar' : 'Hide sidebar';
+  const controls = [
+    {
+      id: 'close',
+      label: hasPanel ? 'Close panel' : 'Close panel (no panel open)',
+      shortcut: bindingLabel('window.close-panel'),
+      disabled: !hasPanel,
+      pressed: undefined as boolean | undefined,
+      onClick: () => {
+        if (hasPanel) closeActivePanel();
+      },
+      glyph: X,
+      dotClass: 'bg-(--window-control-close)',
+    },
+    {
+      id: 'minimize',
+      label: sidebarLabel,
+      shortcut: bindingLabel('view.toggle-sidebar'),
+      disabled: false,
+      pressed: sidebarState === 'collapsed',
+      onClick: toggleSidebar,
+      glyph: Minus,
+      dotClass: 'bg-(--window-control-minimize)',
+    },
+    {
+      id: 'maximize',
+      label: hasPanel
+        ? maximized
+          ? 'Restore panel'
+          : 'Maximize panel'
+        : 'Maximize panel (no panel open)',
+      shortcut: bindingLabel('window.maximize'),
+      disabled: !hasPanel,
+      pressed: maximized,
+      onClick: () => {
+        if (!hasPanel) return;
+        maximizeActivePanel();
+        setMaximized((value) => !value);
+      },
+      glyph: maximized ? Minimize : Maximize2,
+      dotClass: 'bg-(--window-control-maximize)',
+    },
+  ];
   if (style === 'macos') {
-    const dot = 'size-3 rounded-full shrink-0';
     return (
-      <span className="flex items-center gap-(--shell-spacing) self-center" aria-label="Window controls">
-        <button
-          type="button"
-          aria-label="Close panel"
-          className={`${dot} bg-[#ff5f57]`}
-          onClick={closeActivePanel}
-        />
-        <button
-          type="button"
-          aria-label="Collapse sidebar"
-          className={`${dot} bg-[#febc2e]`}
-          onClick={toggleSidebar}
-        />
-        <button
-          type="button"
-          aria-label="Maximize panel"
-          className={`${dot} bg-[#28c840]`}
-          onClick={maximizeActivePanel}
-        />
+      <span className="group/window-controls flex items-center self-center">
+        {controls.map(
+          ({ id, label, shortcut, disabled, pressed, onClick, glyph: Glyph, dotClass }) => (
+            <Tip key={id} content={label} shortcut={shortcut || undefined}>
+              <button
+                type="button"
+                aria-label={label}
+                aria-disabled={disabled || undefined}
+                aria-pressed={pressed}
+                onClick={onClick}
+                // 24px hit area (target-size floor) with the painted dot
+                // centred inside; negative margins make the dot pitch
+                // exactly size+gap instead of hit-area+gap.
+                className="flex size-(--chrome-element-height) shrink-0 items-center justify-center rounded-full mx-[calc((var(--window-control-size)+var(--window-control-gap)-var(--chrome-element-height))/2)] first:ml-0 last:mr-0"
+              >
+                <span
+                  className={`flex size-(--window-control-size) items-center justify-center rounded-full text-(--window-control-foreground) transition-[filter,opacity] duration-(--motion-duration-fast) ${
+                    disabled
+                      ? 'bg-(--window-control-disabled) opacity-60'
+                      : `${dotClass} group-hover/window-controls:brightness-110`
+                  }`}
+                >
+                  <Glyph
+                    className="size-[65%] opacity-0 transition-opacity duration-(--motion-duration-fast) group-hover/window-controls:opacity-100 group-focus-within/window-controls:opacity-100"
+                    strokeWidth={2.5}
+                  />
+                </span>
+              </button>
+            </Tip>
+          ),
+        )}
       </span>
     );
   }
-  if (style === 'windows') {
-    const btn = 'flex h-full w-11 items-center justify-center self-stretch hover:bg-accent';
-    return (
-      <span className="flex items-stretch self-stretch" aria-label="Window controls">
-        <button type="button" aria-label="Collapse sidebar" className={btn} onClick={toggleSidebar}>
-          <Minus className="size-4" />
-        </button>
-        <button
-          type="button"
-          aria-label="Maximize panel"
-          className={btn}
-          onClick={maximizeActivePanel}
-        >
-          <Square className="size-3.5" />
-        </button>
-        <button
-          type="button"
-          aria-label="Close panel"
-          className={`${btn} hover:bg-destructive hover:text-destructive-foreground`}
-          onClick={closeActivePanel}
-        >
-          <X className="size-4" />
-        </button>
-      </span>
-    );
-  }
-  return null;
+  // Windows order: minimise, maximise, close.
+  const ordered = [controls[1], controls[2], controls[0]];
+  return (
+    <span className="flex items-stretch self-stretch">
+      {ordered.map(({ id, label, shortcut, disabled, pressed, onClick, glyph: Glyph }) => (
+        <Tip key={id} content={label} shortcut={shortcut || undefined}>
+          <button
+            type="button"
+            aria-label={label}
+            aria-disabled={disabled || undefined}
+            aria-pressed={pressed}
+            onClick={onClick}
+            className={`flex h-full w-11 items-center justify-center self-stretch text-(--titlebar-foreground) transition-colors duration-(--motion-duration-fast) ${
+              disabled
+                ? 'cursor-not-allowed opacity-40'
+                : id === 'close'
+                  ? 'hover:bg-(--window-control-close) hover:text-(--window-control-foreground)'
+                  : 'hover:bg-(--window-control-hover-background)'
+            }`}
+          >
+            {id === 'maximize' && !maximized ? (
+              <Square className="size-3.5" />
+            ) : (
+              <Glyph className="size-4" />
+            )}
+          </button>
+        </Tip>
+      ))}
+    </span>
+  );
 }
 
 export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementProps>> = {
@@ -988,7 +1069,9 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
     ),
   spacer: () => <span aria-hidden="true" className="block min-h-1 min-w-1 flex-1 self-stretch" />,
   label: ({ instance, region }) => (
-    <span className={`text-xs whitespace-nowrap ${region === 'sidebar' ? 'px-(--tab-spacing) py-1' : ''}`}>
+    <span
+      className={`text-xs whitespace-nowrap ${region === 'sidebar' ? 'px-(--tab-spacing) py-1' : ''}`}
+    >
       {instance.props?.text ?? 'Label'}
     </span>
   ),
