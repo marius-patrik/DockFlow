@@ -1,4 +1,5 @@
 import {
+  BoxIcon,
   CompassIcon,
   DatabaseIcon,
   FilePenLineIcon,
@@ -12,22 +13,147 @@ import {
   TerminalIcon,
   WorkflowIcon,
 } from 'lucide-animated';
-import { animatedIcon } from '@/components/AnimatedIcon';
+import {
+  Box,
+  Brush,
+  CircuitBoard,
+  Compass,
+  Database,
+  FilePenLine,
+  FileText,
+  FolderTree,
+  GitBranch,
+  KeyRound,
+  MessageSquare,
+  Presentation,
+  Settings,
+  Terminal,
+  Workflow,
+} from 'lucide-react';
+import type { ComponentType } from 'react';
+import { animatedIcon, type IconProps } from '@/components/AnimatedIcon';
+import { CustomSvgIcon } from '@/components/CustomSvgIcon';
+import { siGithub } from '@/lib/brand-icons';
+import { type IconTheme, uiIconColorStyle, useIconTheme } from '@/lib/icon-theme';
 import type { PanelId } from '@/lib/layout';
 
-export type AnimatedIcon = ReturnType<typeof animatedIcon>;
+/**
+ * Panel icons honour the icon theme (ui-icons.json layer): pack
+ * (animated/static), per-panel mapping overrides, custom uploaded SVGs,
+ * colour mode/tint, size and stroke. Consumers keep using PANEL_ICONS[id]
+ * as a component; resolution happens inside.
+ */
+export type AnimatedIcon = ComponentType<IconProps>;
 
-export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = {
-  files: animatedIcon(FolderTreeIcon, 'FolderTree'),
-  git: animatedIcon(GitBranchIcon, 'GitBranch'),
+const ANIMATED: Record<string, AnimatedIcon> = {
+  box: animatedIcon(BoxIcon, 'Box'),
+  compass: animatedIcon(CompassIcon, 'Compass'),
+  database: animatedIcon(DatabaseIcon, 'Database'),
+  'file-pen-line': animatedIcon(FilePenLineIcon, 'FilePenLine'),
+  'file-text': animatedIcon(FileTextIcon, 'FileText'),
+  'folder-tree': animatedIcon(FolderTreeIcon, 'FolderTree'),
+  'git-branch': animatedIcon(GitBranchIcon, 'GitBranch'),
   github: animatedIcon(GithubIcon, 'Github'),
-  editor: animatedIcon(FilePenLineIcon, 'FilePenLine'),
-  flow: animatedIcon(WorkflowIcon, 'Workflow'),
-  data: animatedIcon(DatabaseIcon, 'Database'),
-  chat: animatedIcon(MessageSquareIcon, 'MessageSquare'),
-  browser: animatedIcon(CompassIcon, 'Compass'),
-  keychain: animatedIcon(KeyIcon, 'Key'),
-  document: animatedIcon(FileTextIcon, 'FileText'),
-  terminal: animatedIcon(TerminalIcon, 'Terminal'),
+  key: animatedIcon(KeyIcon, 'Key'),
+  'message-square': animatedIcon(MessageSquareIcon, 'MessageSquare'),
   settings: animatedIcon(SettingsIcon, 'Settings'),
+  terminal: animatedIcon(TerminalIcon, 'Terminal'),
+  workflow: animatedIcon(WorkflowIcon, 'Workflow'),
+  presentation: animatedIcon(WorkflowIcon, 'Presentation'),
+  brush: animatedIcon(WorkflowIcon, 'Workflow'),
+  'circuit-board': animatedIcon(WorkflowIcon, 'CircuitBoard'),
 };
+
+const STATIC: Record<string, ComponentType<IconProps>> = {
+  box: Box,
+  compass: Compass,
+  database: Database,
+  'file-pen-line': FilePenLine,
+  'file-text': FileText,
+  'folder-tree': FolderTree,
+  'git-branch': GitBranch,
+  // lucide-react dropped brand glyphs; static GitHub uses Simple Icons.
+  github: ({ size = 24, className, style }: IconProps) => (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      className={className}
+      style={{ fill: 'currentColor', ...style }}
+      aria-hidden="true"
+    >
+      <path d={siGithub.path} />
+    </svg>
+  ),
+  key: KeyRound,
+  'message-square': MessageSquare,
+  settings: Settings,
+  terminal: Terminal,
+  workflow: Workflow,
+  brush: Brush,
+  'circuit-board': CircuitBoard,
+};
+
+export const PANEL_ICON_NAMES = Object.keys(ANIMATED);
+
+const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
+  files: 'folder-tree',
+  git: 'git-branch',
+  github: 'github',
+  editor: 'file-pen-line',
+  flow: 'workflow',
+  data: 'database',
+  chat: 'message-square',
+  browser: 'compass',
+  keychain: 'key',
+  document: 'file-text',
+  illustrator: 'workflow',
+  slide: 'presentation',
+  image: 'brush',
+  terminal: 'terminal',
+  blender: 'box',
+  kicad: 'circuit-board',
+  settings: 'settings',
+};
+
+function panelIconComponent(panelId: PanelId): AnimatedIcon {
+  // biome-ignore lint/correctness/noComponentHookFactories: factory runs once at module load per panel id
+  function PanelIcon(props: IconProps) {
+    const theme: IconTheme = useIconTheme();
+    const mapping = theme.panelMappings[panelId];
+    const iconName = mapping?.icon ?? DEFAULT_PANEL_ICON[panelId];
+    const size = props.size ?? theme.size;
+    const colorStyle = uiIconColorStyle(theme, mapping?.color);
+    if (iconName.startsWith('custom:')) {
+      const custom = theme.customIcons.find((entry) => entry.id === iconName.slice(7));
+      if (custom) {
+        return (
+          <CustomSvgIcon
+            svg={custom.svg}
+            size={size}
+            className={props.className}
+            color={colorStyle.color}
+          />
+        );
+      }
+    }
+    const Icon =
+      theme.uiPack === 'static'
+        ? (STATIC[iconName] ?? STATIC[DEFAULT_PANEL_ICON[panelId]])
+        : (ANIMATED[iconName] ?? ANIMATED[DEFAULT_PANEL_ICON[panelId]]);
+    return (
+      <Icon
+        {...props}
+        size={size}
+        strokeWidth={props.strokeWidth ?? theme.strokeWidth}
+        style={{ ...colorStyle, ...props.style }}
+      />
+    );
+  }
+  PanelIcon.displayName = `PanelIcon(${panelId})`;
+  return PanelIcon;
+}
+
+export const PANEL_ICONS: Record<PanelId, AnimatedIcon> = Object.fromEntries(
+  (Object.keys(DEFAULT_PANEL_ICON) as PanelId[]).map((id) => [id, panelIconComponent(id)]),
+) as Record<PanelId, AnimatedIcon>;

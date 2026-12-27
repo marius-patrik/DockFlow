@@ -6,6 +6,10 @@ import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
 /** Where the secondary panel area (Dockview edge group) sits. */
 export type SecondaryPanelLocation = 'bottom' | 'right' | 'left' | 'top';
 
+/** Which side the secondary sidebar (Dockview edge group) sits on.
+ * Independent of the main sidebar's side (`appearance.sidebarPosition`). */
+export type SecondarySidebarSide = 'left' | 'right';
+
 /**
  * Versioned Dockview layout blob, persisted locally and synced to Postgres.
  * The secondary area's tabs/size/visibility ride inside `layout` itself
@@ -17,15 +21,35 @@ export type SecondaryPanelLocation = 'bottom' | 'right' | 'left' | 'top';
 export interface LayoutBlob {
   version: 1;
   layout: unknown;
+  /**
+   * Floating-group positions inside `layout` are viewport coordinates.
+   * Absent on pre-fix blobs, whose positions were relative to the main
+   * area; layout.ts offsets those by the main card's rect on load.
+   */
+  floatingCoords?: 'viewport';
   secondary?: {
     open: boolean;
     location: SecondaryPanelLocation;
     /** Expanded size in px along the location's axis, when known. */
     size?: number;
   };
+  /** Same meta for the secondary sidebar edge group (see `secondary`). */
+  secondarySidebar?: {
+    open: boolean;
+    side: SecondarySidebarSide;
+    /** Expanded width in px, when known. */
+    size?: number;
+  };
 }
 
 export type OmnibarLocation = 'header' | 'statusbar' | 'sidebar' | 'hidden' | 'floating';
+
+/** Active repo (repo selector, docs/plans/repo-selector.md). */
+export interface ActiveRepo {
+  id: string;
+  label: string;
+  fullName: string | null;
+}
 export type TabDisplay = 'icon' | 'icon-text' | 'text';
 
 interface AppState {
@@ -76,6 +100,21 @@ interface AppState {
   secondaryEmpty: boolean;
   /** Expanded size in px along the location axis (0 until laid out). */
   secondarySize: number;
+  /** Secondary sidebar area, mirrored the same way. Side mirrors
+   * `general.secondarySidebarSide`; persisted locally, account copy
+   * rides the layout blob + settings record. */
+  secondarySidebarOpen: boolean;
+  secondarySidebarSide: SecondarySidebarSide;
+  secondarySidebarEmpty: boolean;
+  /** Expanded width in px (0 until laid out). */
+  secondarySidebarSize: number;
+  /** Active repo context for Files/Git/GitHub/Terminal; server record
+   * (repos.active) is authoritative, this mirror is persisted locally
+   * for an instant status-bar label. */
+  activeRepo: ActiveRepo;
+  /** Pending "show this repo in GitHub" request (repo selector
+   * open-in-app for uncloned repos; local active repo unchanged). */
+  githubRepoRequest: { fullName: string; nonce: number } | null;
   diagramRequest: { key: string | null; name: string; nonce: number } | null;
   dbTableRequest: { schema: string; table: string; nonce: number } | null;
   setActivePanelId: (id: string | null) => void;
@@ -101,6 +140,14 @@ interface AppState {
     empty?: boolean;
     size?: number;
   }) => void;
+  setSecondarySidebarState: (state: {
+    open?: boolean;
+    side?: SecondarySidebarSide;
+    empty?: boolean;
+    size?: number;
+  }) => void;
+  setActiveRepo: (repo: ActiveRepo) => void;
+  requestGithubRepo: (fullName: string) => void;
   requestDiagram: (key: string | null, name: string) => void;
   requestDbTable: (schema: string, table: string) => void;
 }
@@ -136,6 +183,8 @@ export const useAppStore = create<AppState>()(
         'editor',
         'flow',
         'data',
+        'document',
+        'image',
         'chat',
         'browser',
         'keychain',
@@ -150,6 +199,12 @@ export const useAppStore = create<AppState>()(
       secondaryLocation: 'bottom',
       secondaryEmpty: true,
       secondarySize: 0,
+      secondarySidebarOpen: false,
+      secondarySidebarSide: 'left',
+      secondarySidebarEmpty: true,
+      secondarySidebarSize: 0,
+      activeRepo: { id: 'local:dockflow', label: 'dockflow', fullName: null },
+      githubRepoRequest: null,
       diagramRequest: null,
       dbTableRequest: null,
       setActivePanelId: (id) => set({ activePanelId: id }),
@@ -208,6 +263,15 @@ export const useAppStore = create<AppState>()(
           ...(state.empty !== undefined ? { secondaryEmpty: state.empty } : {}),
           ...(state.size !== undefined ? { secondarySize: state.size } : {}),
         }),
+      setSecondarySidebarState: (state) =>
+        set({
+          ...(state.open !== undefined ? { secondarySidebarOpen: state.open } : {}),
+          ...(state.side !== undefined ? { secondarySidebarSide: state.side } : {}),
+          ...(state.empty !== undefined ? { secondarySidebarEmpty: state.empty } : {}),
+          ...(state.size !== undefined ? { secondarySidebarSize: state.size } : {}),
+        }),
+      setActiveRepo: (repo) => set({ activeRepo: repo }),
+      requestGithubRepo: (fullName) => set({ githubRepoRequest: { fullName, nonce: Date.now() } }),
       requestDiagram: (key, name) => set({ diagramRequest: { key, name, nonce: Date.now() } }),
       requestDbTable: (schema, table) =>
         set({ dbTableRequest: { schema, table, nonce: Date.now() } }),
@@ -225,6 +289,10 @@ export const useAppStore = create<AppState>()(
         secondaryOpen: state.secondaryOpen,
         secondaryLocation: state.secondaryLocation,
         secondarySize: state.secondarySize,
+        secondarySidebarOpen: state.secondarySidebarOpen,
+        secondarySidebarSide: state.secondarySidebarSide,
+        secondarySidebarSize: state.secondarySidebarSize,
+        activeRepo: state.activeRepo,
       }),
     },
   ),

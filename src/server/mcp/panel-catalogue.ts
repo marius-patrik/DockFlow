@@ -14,6 +14,11 @@ export const PANEL_CATALOGUE = [
   { id: 'browser', title: 'Browser' },
   { id: 'keychain', title: 'Keychain' },
   { id: 'document', title: 'Document' },
+  { id: 'image', title: 'Image' },
+  { id: 'illustrator', title: 'Illustrator' },
   { id: 'terminal', title: 'Terminal' },
+  { id: 'blender', title: 'Blender' },
+  { id: 'kicad', title: 'KiCad' },
+  { id: 'cad', title: 'CAD' },
   { id: 'settings', title: 'Settings' },
 ] as const;

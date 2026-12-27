@@ -21,11 +21,7 @@ import {
   documentPathFromPanelId,
   LEGACY_PDF_FILE_COMPONENT,
 } from '@/lib/document';
-import {
-  HEAVY_PANELS,
-  panelIdsForPrefetch,
-  type PrefetchStrategy,
-} from '@/lib/prefetch-policy';
+import { HEAVY_PANELS, type PrefetchStrategy, panelIdsForPrefetch } from '@/lib/prefetch-policy';
 import { loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import {
   type LayoutBlob,
@@ -87,7 +83,11 @@ export const PANEL_IDS = [
   'browser',
   'keychain',
   'document',
+  'image',
+  'illustrator',
   'terminal',
+  'blender',
+  'kicad',
   'settings',
 ] as const;
 
@@ -188,12 +188,52 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
       'Loading document…',
     ),
   },
+  image: {
+    id: 'image',
+    titleKey: 'image.title',
+    component: lazyPanel(
+      () => import('@/panels/ImagePanel').then((m) => ({ default: m.ImagePanel })),
+      'Loading Image…',
+    ),
+  },
+  slide: {
+    id: 'slide',
+    titleKey: 'slide.title',
+    component: lazyPanel(
+      () => import('@/panels/SlidePanel').then((m) => ({ default: m.SlidePanel })),
+      'Loading Slide…',
+    ),
+  },
+  illustrator: {
+    id: 'illustrator',
+    titleKey: 'illustrator',
+    component: lazyPanel(
+      () => import('@/panels/IllustratorPanel').then((m) => ({ default: m.IllustratorPanel })),
+      'Loading Illustrator…',
+    ),
+  },
   terminal: {
     id: 'terminal',
     titleKey: 'terminal',
     component: lazyPanel(
       () => import('@/panels/TerminalPanel').then((m) => ({ default: m.TerminalPanel })),
       'Loading terminal…',
+    ),
+  },
+  blender: {
+    id: 'blender',
+    titleKey: 'blender',
+    component: lazyPanel(
+      () => import('@/panels/BlenderPanel').then((m) => ({ default: m.BlenderPanel })),
+      'Loading Blender…',
+    ),
+  },
+  kicad: {
+    id: 'kicad',
+    titleKey: 'kicad',
+    component: lazyPanel(
+      () => import('@/panels/KicadPanel').then((m) => ({ default: m.KicadPanel })),
+      'Loading KiCad…',
     ),
   },
   settings: {
@@ -283,6 +323,9 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   browser: () => import('@/panels/BrowserPanel'),
   keychain: () => import('@/panels/KeychainPanel'),
   github: () => import('@/panels/GitHubPanel'),
+  illustrator: () => import('@/panels/IllustratorPanel'),
+  image: () => import('@/panels/ImagePanel'),
+  kicad: () => import('@/panels/KicadPanel'),
 };
 
 const prefetchedPanels = new Set<PanelId>();

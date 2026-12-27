@@ -6,8 +6,10 @@ import { acpRouter } from './acp';
 import { adminRouter } from './admin';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { auth, configuredProviders } from './auth';
+import { blenderRouter } from './blender';
 import { jsonObjectWithinBytes } from './bounded-json';
 import { browserRouter } from './browser';
+import { cadRouter } from './cad';
 import { chatRouter } from './chat';
 import { clipboardRouter } from './clipboard';
 import { contextRouter } from './context-bus';
@@ -18,10 +20,14 @@ import { filesRouter } from './files';
 import { gitRouter } from './git';
 import { githubProcedures } from './github';
 import { githubAuthRouter } from './github-auth';
+import { illustratorRouter } from './illustrator';
+import { imageRouter } from './image';
 import { keychainRouter } from './keychain';
+import { kicadRouter } from './kicad';
 import { mcpRouter } from './mcp/router';
 import { pdfRouter } from './pdf';
 import { percyRouter } from './percy';
+import { presentationsRouter } from './presentations';
 import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } from './procedure';
 import { profilesRouter } from './profiles';
 import { reposRouter } from './repos';
@@ -46,6 +52,8 @@ export const appRouter = t.router({
   setup: setupRouter,
   profiles: profilesRouter,
   diagrams: diagramsRouter,
+  presentations: presentationsRouter,
+  blender: blenderRouter,
   files: filesRouter,
   git: gitRouter,
   repos: reposRouter,
@@ -58,7 +66,11 @@ export const appRouter = t.router({
   percy: percyRouter,
   browser: browserRouter,
   keychain: keychainRouter,
+  kicad: kicadRouter,
+  cad: cadRouter,
   document: documentRouter,
+  illustrator: illustratorRouter,
+  image: imageRouter,
   pdf: pdfRouter,
   layouts: t.router({
     get: protectedProcedure.query(async ({ ctx }) => {

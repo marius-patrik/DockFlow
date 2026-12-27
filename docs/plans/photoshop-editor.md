@@ -1,0 +1,414 @@
+# Photoshop-Parity Raster Image Editor — Plan + Contract
+
+Status: **slice 1 landed** (2026-12-27): Patrik chose WebGPU + ag-psd +
+sharp + custom brush. Panel `image`, WebGPU 256px tile renderer, layers
+(add/delete/reorder/visibility/blend/opacity), brush/eraser server engine,
+PSD open/save (ag-psd), sharp import/composite/PNG export, MCP tools via
+`image.*` tRPC auto-exposure. Slice-1 backing store is full-canvas layer
+PNGs behind the document contract; content-addressed tile store is next. Parity target: `docs/parity/photoshop.md` (602 items, 0 checked).
+Dependency choices below are **options for Patrik's decision** (binding rule:
+discuss dependencies first); recommendations are marked, nothing is chosen
+until Patrik picks. Server-processing rule (ADR-0017) applies throughout;
+§5 defines the honest latency tiers that make it workable for painting.
+
+## 1. Panel contract
+
+### Identity + routing
+- Panel id: `image` (added to `PANEL_IDS`/`PANEL_REGISTRY` in
+  `src/lib/layout.ts`, lazy chunk, titleKey `image`, i18n EN/CS/SK).
+  One panel instance per open document, following the editor/document
+  per-file tab pattern: instance id `image:<docId>` where `docId` is the
+  server document id (file-backed or account document), so Dockview tabs,
+  pinned apps, saved layouts, and session restore work unchanged.
+- File-type routing: opening `.psd .psb .png .jpg .jpeg .webp .tif .tiff
+  .gif .bmp .tga .ico .avif .heic .heif .jxl .exr .hdr .dng` + camera RAW
+  extensions (`.cr2 .cr3 .nef .arw .orf .rw2 .raf .pef .srw`) + `.svg .eps
+  .pdf` (rasterise/place choice dialog, PDF keeps Document panel as
+  default with "Open in Image" as alternate) routes to the image panel
+  from file explorer, omnibar, drag-drop, and clipboard paste. "Open with"
+  context action lists Image alongside Editor/Document for every routable
+  type. Extension→panel map lives in one registry table shared with
+  Document routing; content sniffing (magic bytes) wins over extension.
+- New document: omnibar/toolbar "New image…" opens the New dialog
+  (parity §1); creates a server document immediately (account-owned,
+  autosaved), file association added on first Save As.
+
+### Chrome contributions (no secondary headers in panel)
+- **Global toolbar** (ADR-0026): panel `actions` = New, Open, Save,
+  Export As, Undo, Redo, zoom % + fit/100%, proof toggle. Focused-target
+  actions via `useToolbarFocus` for the active tool/layer/selection:
+  e.g. selection target → Select and Mask, Inverse, Feather, Save
+  Selection; layer target → Duplicate, Merge Down, Convert to Smart
+  Object, Rasterize; type target → font/size/colour quick controls.
+  Options-bar content (parity §30) is a focused-target contribution row,
+  rendered by the global toolbar system — the panel itself contains only
+  canvas, tool strip, and dockable side panels (content, per AGENTS.md:
+  "canvas palettes+inspectors stay in-panel").
+- **Context menu**: target types `image-layer`, `image-selection`,
+  `image-path`, `image-guide`, `image-artboard`, `image-channel`,
+  `image-canvas` registered via `useContextActions` + `ctxAttrs`;
+  customisable through `general.contextMenu` like every other target.
+- **Omnibar**: commands for every menu item (parity §28) as
+  `useOmnibarContribution` entries with i18n labels + shortcut hints;
+  fuzzy search over tools, adjustments, filters, presets, recent files,
+  layer names in the active document.
+- **Keybindings**: all parity §29 defaults registered in
+  `src/lib/keybindings.ts` under namespace `image.*`, rebindable,
+  conflict-checked against shell bindings; single-key tool shortcuts are
+  active only while the image panel has focus and no text field is editing.
+- **Status contributions**: zoom, document size (flat/layered), colour
+  mode/depth, profile, cursor position/colour, save state, server job
+  progress (filter/AI/export) — via toolbar `status` contributions.
+
+### Settings / profile layers
+- Settings section `image` (schema-driven, ADR-0019): general, interface,
+  tools, history & cache, file handling, performance, cursors,
+  transparency & gamut, units & rulers, guides/grid/slices, type,
+  plug-ins, technology previews — mirroring parity §23, stored in the
+  settings JSON layer so profiles can ship `image.json` theme layers.
+- Colour settings, workspaces, keyboard/menu/toolbar customisation,
+  presets (brushes/swatches/gradients/patterns/styles/actions/tool
+  presets) persist per account: localStorage cache + Postgres
+  ("data everywhere"), revisioned save queue (ADR-0027).
+- Per-document state (zoom, scroll, active layer/tool, panel layout,
+  guides visibility, proof setup) persists with the document record and
+  restores per account.
+
+## 2. Document model (server)
+
+- **Tile-based raster store**: each raster layer/mask/channel is a sparse
+  grid of 256×256 tiles (512 for >16k canvases), content-addressed
+  (hash → tile blob), copy-on-write. Untouched/transparent tiles are
+  absent. Mip pyramid per layer for zoomed-out rendering, generated
+  server-side incrementally on tile write.
+- **Layer tree** as structured data: kind (raster, group, adjustment,
+  fill, type, shape, smart object, frame, artboard, video, 3D), blend
+  mode, opacity/fill, masks (raster tile grid + vector path), clipping,
+  locks, colour label, layer styles (parameter tree), smart filters,
+  transform. Adjustment/fill/type/shape layers store parameters only;
+  pixels are derived.
+- **Document record**: canvas size, resolution, colour mode + bit depth,
+  working profile, artboards, guides, slices, channels (alpha/spot),
+  paths, layer comps, metadata (EXIF/XMP/IPTC), colour samplers, notes,
+  history (see §3), provenance (AI operations + model versions).
+- **Persistence**: Postgres rows for document/layer tree/history metadata;
+  tile blobs in server file store under the project data dir
+  (content-addressed, deduplicated across layers/documents/versions).
+  File-backed documents additionally track source path + mtime; Save
+  writes the file, autosave writes the server copy + recovery snapshot.
+- **Operations**: every edit is a typed operation (`paint.stroke`,
+  `layer.add`, `adjust.curves`, `transform.commit`, `filter.apply`, …)
+  validated server-side, applied to produce new tile versions + tree
+  diffs, appended to the operation journal. Operation schema is the
+  contract shared by client, actions/scripts (§21 parity), batch, and
+  collaboration — one mechanism, four consumers.
+
+## 3. Compositing, history, colour pipeline
+
+- **Compositor (server)**: evaluates the layer tree bottom-up over the
+  visible tile region at the requested mip level: blend modes, opacity/
+  fill, masks, clipping, group pass-through/isolated semantics,
+  adjustment layers, layer styles, smart filters, Blend If, knockout.
+  Region-incremental: an operation marks dirty tiles; only affected
+  composite tiles recompute (dependency graph layer→composite tile).
+  Composite tiles stream to the client as encoded images (PNG/WebP
+  lossless for exactness at 100%, lossy preview acceptable below 50%
+  zoom — exactness toggle in settings).
+- **History/undo**: operation journal + tile copy-on-write gives undo by
+  reverting to prior tile versions/tree state; history panel states =
+  journal entries, snapshots = pinned journal positions (tile refs keep
+  them alive). Non-linear history = branch pointer. History depth
+  preference caps retained states; purge drops unreferenced tiles.
+  Undo is per-user in collaboration (own operations only).
+- **Colour pipeline**: internal working space per document (mode + bit
+  depth + profile). Blending in working space with optional gamma-correct
+  blending (parity §14); 32-bit float path for HDR; 16-bit integer path;
+  8-bit with dithering on depth reduction. Display conversion
+  (working → display profile, proof simulation, gamut warning) happens
+  server-side per composite tile, so the client displays finished pixels
+  and wide-gamut/HDR display is a tile-encoding choice. Colour
+  conversions via ICC engine (dependency decision D6).
+
+## 4. Client rendering
+
+- Canvas surface draws server composite tiles for the viewport at the
+  current zoom/mip, plus client-side chrome only: marching ants,
+  transform handles, guides/grid/rulers, brush cursor ring, path
+  anchors, comment pins, remote presence. Chrome is vector overlay —
+  no image computation.
+- Pan/zoom is client-side transform of already-received tiles with
+  progressive refinement: server sends the exact mip tiles for the new
+  viewport; stale tiles scale as placeholders until replaced.
+- Panels (Layers/Channels/Paths/Properties/Adjustments/…) are React
+  views over the server layer tree, updated by websocket diffs
+  (tree patches + dirty tile list), following the existing
+  optimistic-echo + reconcile pattern.
+
+## 5. Server-processing split + latency tiers (ADR-0017)
+
+Photoshop interaction has three latency classes. The tiers below keep
+ADR-0017 ("all processing server, client frontend only") honest: the
+client never computes document pixels of record; where it draws a
+preview, the server result replaces it and is the only thing saved,
+exported, or seen by collaborators.
+
+- **Tier 0 — server authoritative, request/response.** Everything except
+  live strokes/transforms: adjustments, filters, selections, layer ops,
+  transforms on commit, colour conversion, RAW, AI, import/export.
+  Client sends the operation, server applies + returns dirty composite
+  tiles. Budget: operation ack + first tiles < 100 ms on the tailnet for
+  interactive ops; long ops (filters/AI/export) run as server jobs with
+  progress + cancel.
+- **Tier 1 — optimistic preview, server reconcile (brush strokes,
+  eraser, clone/heal preview, liquify, transform drag, crop drag).**
+  Pointer samples stream to the server (batched per animation frame,
+  WebSocket). The client draws a *provisional* stroke preview using the
+  brush tip sprite + colour the server issued for the current tool
+  settings (a stamp, not a brush engine: no dynamics, blending, or
+  compositing logic client-side — preview is alpha-stamped dabs over the
+  last composite). Server runs the real brush engine on the same samples
+  and streams back authoritative dirty tiles; preview dabs under
+  reconciled tiles are discarded. On pointer-up the stroke commits as
+  one journal operation. If preview and server result differ visibly
+  (dynamics, blend modes, texture), the server tiles win within one
+  round-trip; the preview exists only to hide that round-trip.
+  Honest limit: on a high-latency link the preview *is* what the user
+  sees mid-stroke, so preview fidelity (tip shape/size/opacity) must be
+  close; blend-mode/textured brushes will visibly settle on reconcile.
+  This is the same optimistic-echo pattern ADR-0017 already accepts for
+  typing, extended to dabs.
+- **Tier 2 — GPU compositing.** Compositing runs on the server GPU when
+  available (headless WebGPU/Vulkan compute or CUDA via the chosen
+  imaging library), CPU tile pipeline otherwise; identical results are
+  a verification requirement (determinism, parity §27). The client GPU
+  only composites finished tiles + overlay chrome (browser canvas).
+  Client-side WebGL/WebGPU *document* compositing is explicitly out:
+  it would move processing to the client and fork results per device.
+- **Offline**: operations queue client-side (samples + ops), preview
+  continues from last composite, replay on reconnect; conflicts resolve
+  server-side by journal order with surfacing UI (parity §39).
+
+Proposed ADR-0028 (on approval): "Image editor latency tiers" recording
+Tier 1 preview semantics as the ADR-0017 interpretation for painting.
+
+## 6. Dependency options — FOR PATRIK'S DECISION
+
+Nothing below is installed or chosen. Each row: options, trade-offs,
+recommendation. Sizes/licences are as known 2026-12; verify at pick time.
+
+### D1. Client tile rendering surface
+| Option | Trade-offs |
+|---|---|
+| **Canvas2D** (recommended) | Zero deps; draws tiles + overlay easily; pan/zoom transforms fine; huge viewports at 12800% need care but tiles bound the work. |
+| WebGL2 | Faster tile compositing/zoom smoothing; shader code to maintain; context limits with many panels. |
+| WebGPU | Modern, compute available — but client compute is out by ADR-0017, so benefit is rendering only; browser support still uneven. |
+Recommendation: Canvas2D; revisit only if profiling shows tile-draw cost.
+
+### D2. PSD/PSB read/write
+| Option | Trade-offs |
+|---|---|
+| **ag-psd** (recommended starting point) | TypeScript, actively maintained, reads/writes layers, text, smart objects, adjustment layers (partial), layer effects (partial); runs in Bun server-side; MIT. Gaps need upstream PRs or local patches. |
+| psd.js | Older, read-mostly, CoffeeScript heritage, weak write support. |
+| Custom PSD codec | Full control incl. opaque tagged-block pass-through; large effort (RLE/ZIP layer data, descriptors, text engine data); the only route to guaranteed round-trip of unknown features. |
+| libvips via sharp (D3) | Reads PSD composite + layers via ImageMagick delegate in some builds; no layered write. |
+Recommendation: ag-psd first, with a fixture corpus (§9) measuring
+round-trip loss; custom codec only for the gaps the corpus proves matter.
+
+### D3. Server raster imaging core
+| Option | Trade-offs |
+|---|---|
+| **libvips via sharp** (recommended) | Very fast tiled/streaming ops, huge format coverage (JPEG/PNG/WebP/TIFF/AVIF/HEIC via libheif, JPEG XL, OpenEXR), ICC via lcms, 16-bit; native binary dependency on the VM; blend/adjustment coverage partial — custom ops still needed. |
+| ImageMagick (magick CLI/library) | Broadest format/filter coverage incl. some PSD; slower, security surface, licence fine (Apache-like); shelling out per op is clunky. |
+| OpenCV native (C++/Python) | Best for inpainting/seamless clone/features; heavy; colour management weak. |
+| Pure TypeScript/Bun custom | No native deps, full determinism control; every codec/filter hand-built — years of work for parity breadth. |
+| Rust image crates (image, resvg, ravif…) via napi/CLI | Fast, safe; another toolchain on the VM (no Rust currently; Tauri builds on Mac). |
+Recommendation: sharp/libvips as codec + resize/convert engine; custom
+tile compositor + brush/adjustment math in TypeScript (Bun) over raw
+tile buffers; OpenCV only if retouch quality demands it (D4).
+
+### D4. Retouch/AI compute
+| Option | Trade-offs |
+|---|---|
+| **Server models via existing LiteLLM gateway + local models** (recommended split) | Generative fill/remove/upscale via hosted image models through the gateway (cost, network, content policy); select subject/sky/background, denoise, depth via local ONNX models on server (rembg/BiRefNet-class, Real-ESRGAN-class) — deterministic, offline, no per-call cost. |
+| OpenCV WASM (client) | Violates ADR-0017; rejected. |
+| OpenCV native (server) | Classical inpainting/seamless-clone/Poisson, feature alignment for photomerge; native dep; quality below modern models for generative tasks. |
+Recommendation: local ONNX (onnxruntime-node) for segmentation/denoise/
+upscale; gateway models for generative fill/expand; OpenCV native only
+for photomerge alignment + Poisson blending if custom proves weak.
+
+### D5. Brush engine
+| Option | Trade-offs |
+|---|---|
+| **Custom TypeScript brush engine** (recommended) | Dynamics/scatter/texture/dual/mixer semantics are Photoshop-specific; no library matches; tile-local dab stamping is tractable and deterministic; performance via typed arrays + tile bounds. |
+| libmypaint (C, via FFI) | Proven dynamics engine (MyPaint brushes); brush model differs from Photoshop's (no dual/texture parity); FFI/native build on VM. |
+| Krita brush engines | GPL, C++/Qt — licence + embedding both blockers. |
+Recommendation: custom; tip sprites + dab math are the core, dynamics
+layered per parity §7 order.
+
+### D6. Colour management (ICC)
+| Option | Trade-offs |
+|---|---|
+| **LittleCMS (lcms2) via libvips/sharp + wasm build for gaps** (recommended) | Industry-standard ICC engine (what Photoshop-class tools use); sharp already links it; direct bindings needed for proofing/CMYK separation control. |
+| Custom ICC profile parser/transforms | sRGB/AdobeRGB matrix profiles easy; LUT profiles, CMYK, rendering intents are a research project. |
+| colour-science (Python) | Excellent colour math; Python service on the VM for conversions only. |
+Recommendation: lcms2 everywhere; bundle ICC profiles (sRGB, Adobe RGB,
+ProPhoto, Display P3, common CMYK coated/uncoated) as server assets —
+note Adobe's own CMYK profiles are not redistributable (§10).
+
+### D7. RAW development
+| Option | Trade-offs |
+|---|---|
+| **LibRaw** (recommended) | De-facto open RAW decoder (DNG + all camera formats), demosaic algorithms, metadata; native lib; Camera Raw *look* (profiles, local adjustments) is ours to build on top. |
+| rawtherapee-cli / darktable-cli | Full develop pipelines headless; heavy, look differs from ACR, GPL. |
+| dcraw | Unmaintained ancestor of LibRaw. |
+Recommendation: LibRaw decode + our adjustment pipeline = Camera Raw
+workspace (parity §16).
+
+### D8. Type rendering (server)
+| Option | Trade-offs |
+|---|---|
+| **HarfBuzz + FreeType** (via existing Typst/font stack or node-canvas/skia) | Correct shaping/OpenType/variable/colour fonts; native deps; text layout (paragraph composer) still custom. |
+| CanvasKit (Skia WASM, server-side in Bun) | One library: shaping, rasterising, paths, gradients, blend modes — could double as compositor; WASM size, Skia semantics ≠ Photoshop semantics in places. |
+| resvg/usvg (Rust) | SVG/shape rendering excellent; type layout limited. |
+Recommendation: decide with D3 — if CanvasKit is adopted server-side it
+covers type + shapes + some compositing; otherwise HarfBuzz/FreeType.
+
+### D9. PDF/EPS/SVG rasterise + PDF write
+Existing stack first: pdf.js (server extraction already), Typst/pandoc
+for PDF write; Ghostscript for EPS/PDF rasterise at print resolution
+(AGPL — invoke as separate process, licence review needed) vs MuPDF
+(AGPL/commercial). SVG via resvg or sharp/librsvg.
+
+## 7. File-format strategy
+
+- **Native document** = server document (§2); PSD is the interchange
+  format, not the storage format. Save to `.psd/.psb` serialises the
+  layer tree + tiles; open parses into the model.
+- **PSD round-trip fidelity, stated positively**: layers/groups/masks/
+  clipping/blend/opacity, adjustment + fill layers with parameters,
+  layer styles, smart objects (embedded; linked relinked by path),
+  editable type, shape layers, channels/spot, paths, guides, comps,
+  ICC, EXIF/XMP, and the maximise-compatibility composite round-trip
+  through the fixture corpus (§9) with pixel-identical composite
+  (tolerance: exact for 8-bit RGB fixtures). Features outside the model
+  (unknown tagged blocks, newer Photoshop descriptors) are preserved
+  opaquely per layer/document and written back unchanged on re-save, so
+  a Dockflow edit never silently strips data Photoshop put there.
+  Generative layers import as raster + mask + prompt metadata; re-export
+  writes them as raster layers with provenance in XMP (Adobe's
+  generative layer format is proprietary — §10).
+- **Export formats** via D3 codecs with ICC/metadata control (parity
+  §26 matrix); Export As / Save for Web / Generators share one server
+  export pipeline with per-format option schemas.
+- **Presets** import/export in Photoshop formats (.abr/.asl/.aco/.ase/
+  .grd/.pat/.atn/.tpl/.csh/.kys/.xmp/.cube) — parsers are small,
+  documented-by-community formats; each lands with its panel.
+
+## 8. Sequencing (shippable slices, top-down through parity list)
+
+Each slice ships usable + verified, flips its parity boxes in the same
+change, and leaves the panel strictly more capable. Slices assume D1–D9
+picked; slice 0 is the decision + spike slice.
+
+0. **Decisions + spikes**: Patrik picks D1–D9; spike PSD fixture
+   round-trip (ag-psd), tile compositor throughput, Tier-1 stroke
+   latency on tailnet; ADR-0028. Exit: measured numbers in this doc.
+1. **Viewer + basic edit**: panel, routing, open PNG/JPEG/WebP/TIFF/PSD
+   (composite + layers read), canvas zoom/pan/rulers/guides, layers
+   panel (visibility/opacity/blend/reorder), crop, image/canvas size,
+   save PSD/PNG/JPEG, Export As. (Parity §§1–4 core.)
+2. **Painting core**: brush engine v1 (round/sampled tips, dynamics
+   basics, presets), eraser, eyedropper, colour/swatches/gradients,
+   selections (marquee/lasso/wand/quick), masks, history panel.
+   Tier-1 preview live. (Parity §§6–8 core.)
+3. **Non-destructive stack**: adjustment + fill layers (all §11),
+   clipping, layer styles (all §5), smart objects embedded/linked,
+   smart filters, transform/warp/puppet, layer comps, artboards.
+4. **Retouch + filters**: clone/heal/patch/content-aware fill/move,
+   liquify, filter gallery + classic filters (§15), blur gallery,
+   select-and-mask, colour range, focus area.
+5. **Colour + print**: modes (CMYK/Lab/gray/indexed/duotone/bitmap),
+   16/32-bit, ICC assign/convert/proof/gamut, print dialog, PDF write,
+   Save for Web, generators, batch/actions/scripts.
+6. **Type + shapes**: type tool full (§12), shape layers (§13), paths
+   complete, frame tool, glyphs, styles.
+7. **Camera Raw + HDR + panorama**: RAW workspace, local masks,
+   merge HDR/photomerge/focus stack, 32-bit toning.
+8. **AI**: select subject/sky/people, remove background/sky replace,
+   neural filters, generative fill/expand/remove/upscale, content
+   credentials, model/version provenance.
+9. **Long tail**: 3D/video/timeline (§20), variables/data sets,
+   plugins API, collaboration co-editing, remaining parity boxes.
+
+## 9. Verification plan
+
+- **Fixture corpus** (`tests/fixtures/image/`): Photoshop-authored PSDs
+  covering each layer kind/style/adjustment/smart object/type/shape/
+  channel/comp; reference composites exported from Photoshop. CI checks:
+  open → composite pixel-diff vs reference (exact/tolerance per fixture),
+  open → save → reopen diff, open → save → Photoshop-reopen composite
+  (manual, per release, until automated).
+- **Blend/adjustment/filter matrices** (parity §§34–36) as generated
+  reference swatches with numeric assertions, 8/16/32-bit.
+- **Smoke tests** per slice (`scripts/image-*-smoke.ts`, house pattern):
+  operation journal replay determinism, tile store dedupe/purge,
+  Tier-1 stroke reconcile (preview discarded, server tiles final),
+  export matrix encode/decode, preset import/export.
+- **Live verification**: headless Chrome screenshots of panel states +
+  scripted pointer strokes measuring stroke-to-tile latency; parity
+  boxes flip only with the verification note (house rule).
+- **Performance budgets**: panel open instant from prefetched chunk;
+  8k layered document first tiles < 1 s; stroke ack < 50 ms tailnet;
+  zoom/pan 60 fps tile transform; server memory ceiling per document
+  with graceful eviction (parity §41).
+
+## 10. Risks & hard limits (stated plainly)
+
+- **Adobe proprietary AI** (Firefly generative fill, Adobe's neural
+  models, Select Subject internals): not available to embed. Dockflow
+  equivalents run on gateway/local models (D4); results differ in look
+  and prompt behaviour — parity is behavioural (same workflow, comparable
+  quality), verified per feature, and generated content carries
+  Dockflow provenance + C2PA credentials.
+- **CMYK licensing**: Adobe's CMYK ICC profiles (U.S. Web Coated SWOP,
+  Coated FOGRA27, etc.) are Adobe-licensed and not redistributable;
+  Dockflow ships open profiles (eci/ISO FOGRA39-class, GRACol-class
+  where licence allows) and imports user-supplied profiles. Pantone
+  libraries are licensed colour data — Dockflow ships the colour-book
+  mechanism + open libraries; Pantone books load from user-supplied
+  files. Spot-colour *workflow* is full parity; the proprietary data
+  is bring-your-own.
+- **RAW demosaic + camera profiles**: LibRaw decodes everything;
+  Adobe's camera-matching profiles and ACR default look are proprietary
+  — Dockflow profiles approximate the look, DNG profile import supported.
+  New cameras lag LibRaw releases by weeks.
+- **PSD format**: publicly documented spec lags Photoshop; newest
+  features (generative layers, latest adjustment descriptors) arrive
+  via opaque preservation (§7) until reverse-engineered or documented.
+- **Fonts**: Adobe Fonts activation is an Adobe service; Dockflow uses
+  a server font library + user fonts, missing-font substitution and
+  font matching included (parity §12).
+- **3D/video**: Photoshop's 3D is itself deprecated by Adobe; parity
+  §20 is sequenced last and may ship as documented-status per
+  sub-feature with Patrik's agreement. Video/timeline is achievable
+  (server ffmpeg-class pipeline — another dependency decision when
+  slice 9 starts).
+- **Performance ceiling**: server compositing of 30k×30k, 100-layer,
+  32-bit documents is GPU-or-patience; Tier 0 jobs show progress and
+  cancel cleanly rather than blocking the panel. Client preview (Tier 1)
+  keeps painting responsive regardless.
+- **Licence review queue** before slice 1: Ghostscript/MuPDF (AGPL),
+  libheif HEVC patent pool (HEIC encode), JPEG XL/AVIF (royalty-free),
+  ONNX model licences per model, ICC profile redistribution, colour
+  book data. Each pick in D1–D9 records its licence in the ADR.
+
+## 11. Decisions needed from Patrik
+
+1. D1–D9 dependency picks (recommendations marked; D2 PSD + D3 imaging
+   core + D8 type are the load-bearing three).
+2. Tier-1 optimistic stroke preview as the ADR-0017 interpretation for
+   painting (ADR-0028), incl. preview-fidelity honesty limits (§5).
+3. AI sourcing: gateway generative models (cost/policy) vs local-only.
+4. Slice order confirmation (§8) — in particular type/shapes (slice 6)
+   vs Camera Raw (slice 7) vs AI (slice 8) priority.
+5. 3D/video scope: full parity attempt vs documented-status (§10).
