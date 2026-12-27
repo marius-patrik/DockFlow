@@ -4668,3 +4668,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   tangent-constraints status-only; ellipse/spline/conic sampled at
   stated resolution. Unit 10/10 new.
   26 parity boxes flipped (481 checked / 237 open of 718).
+
+- 2026-12-27: TODO.md format (Patrik 22:01/22:02): Priority section
+  moved above Active, section numbers removed, entries numbered with
+  stable globally-unique numbers, emojis on section headers only;
+  backlog order Styling, Repository, God-files, Autonomy,
+  Strict-plus, then rest. Counts/slices refreshed from tonight's
+  merges (parity 2,298/5,012 merged). AGENTS rule updated.

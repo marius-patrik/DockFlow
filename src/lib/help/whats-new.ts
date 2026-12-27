@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'The todo list now puts Priority above Active, with unnumbered sections and numbered entries you can move by number',
+    surface: 'TODO',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Windows now minimise with an effect: scale shrinks into the dock or taskbar icon, genie squeezes in macOS-style, or none for instant — restore plays it in reverse, and reduced motion always wins',
     surface: 'Settings → Appearance',
     target: {
