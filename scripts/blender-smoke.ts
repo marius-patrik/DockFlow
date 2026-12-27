@@ -99,6 +99,8 @@ import {
   scriptingReadout,
 } from '../src/lib/blender/scripting';
 import { applyScriptingOperator } from '../src/lib/blender/scripting-operators';
+import { normalizeWorkspaces, workspacesReadout } from '../src/lib/blender/workspaces';
+import { applyWorkspacesOperator } from '../src/lib/blender/workspaces-operators';
 import {
   applySculptFaceSetOperator,
   applySculptFilter,
@@ -1524,6 +1526,27 @@ check(
   normalizeScripting(materialDoc).addons.some((addon) => addon.id === 'node_wrangler'),
 );
 
+applyWorkspacesOperator(materialDoc, { operator: 'activateWorkspace', workspaceId: 'scripting' });
+check(
+  'workspaces builtins + scripting layout',
+  normalizeWorkspaces(materialDoc).workspaces.length === 15 &&
+    workspacesReadout(materialDoc).editorTypes.includes('text'),
+);
+applyWorkspacesOperator(materialDoc, { operator: 'splitArea' });
+check('workspaces split + undo history', workspacesReadout(materialDoc).status.canUndo);
+applyWorkspacesOperator(materialDoc, { operator: 'undoLayout' });
+check(
+  'workspaces search + pies',
+  workspacesReadout(materialDoc, 'principled').search[0]?.id === 'shader.principled' &&
+    workspacesReadout(materialDoc).pies.length === 7,
+);
+check(
+  'workspaces theme export',
+  applyWorkspacesOperator(materialDoc, { operator: 'exportTheme', format: 'xml' }).output[0]?.includes(
+    '<theme',
+  ) === true,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1655,6 +1678,9 @@ for (const expected of [
   'dockflow_blender_scripting',
   'dockflow_blender_scriptingEvaluate',
   'dockflow_blender_scriptingOperator',
+  'dockflow_blender_workspaces',
+  'dockflow_blender_workspacesEvaluate',
+  'dockflow_blender_workspacesOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
