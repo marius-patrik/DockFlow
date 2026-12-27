@@ -52,12 +52,21 @@ export const REVEAL_LINE_EVENT = 'dockflow:reveal-line';
 export interface RevealLineRequest {
   path: string;
   line: number;
+  /** Search match to select + decorate on the revealed line (§10). */
+  match?: {
+    query: string;
+    options: import('./workspace-search/search-options').WorkspaceSearchOptions;
+  };
 }
 
 let pendingReveal: RevealLineRequest | null = null;
 
-export function requestLineReveal(path: string, line: number): void {
-  pendingReveal = { path, line };
+export function requestLineReveal(
+  path: string,
+  line: number,
+  match?: RevealLineRequest['match'],
+): void {
+  pendingReveal = { path, line, ...(match ? { match } : {}) };
   window.dispatchEvent(
     new CustomEvent<RevealLineRequest>(REVEAL_LINE_EVENT, { detail: pendingReveal }),
   );

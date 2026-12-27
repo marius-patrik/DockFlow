@@ -9,6 +9,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/components/ui/toast';
 import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
+import { openSearchEditor } from '@/lib/layout';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import { effectiveCaseSensitive } from '@/lib/workspace-search/effective-case-sensitive';
@@ -155,7 +156,7 @@ export function SearchView() {
       onSuccess: (result) => {
         if (result.dryRun) {
           toast.add({
-            title: t('search.replacePreview', {
+            title: t('searchView.replacePreview', {
               defaultValue: '{{count}} replacements in {{files}} files',
               count: result.total,
               files: result.files.length,
@@ -163,7 +164,7 @@ export function SearchView() {
           });
         } else {
           toast.add({
-            title: t('search.replaced', {
+            title: t('searchView.replaced', {
               defaultValue: 'Replaced {{count}} occurrences in {{files}} files',
               count: result.total,
               files: result.files.length,
@@ -174,7 +175,7 @@ export function SearchView() {
       },
       onError: (error) =>
         toast.add({
-          title: t('search.replaceFailed', { defaultValue: 'Replace failed' }),
+          title: t('searchView.replaceFailed', { defaultValue: 'Replace failed' }),
           description: error.message,
         }),
     }),
@@ -247,19 +248,19 @@ export function SearchView() {
           <div className="absolute top-1/2 right-1 flex -translate-y-1/2 items-center gap-0.5">
             <Toggle
               label="Aa"
-              title={t('search.matchCase', { defaultValue: 'Match case' })}
+              title={t('searchView.matchCase', { defaultValue: 'Match case' })}
               active={caseSensitive}
               onClick={() => setCaseSensitive(!caseSensitive)}
             />
             <Toggle
               label="ab|"
-              title={t('search.wholeWord', { defaultValue: 'Match whole word' })}
+              title={t('searchView.wholeWord', { defaultValue: 'Match whole word' })}
               active={wholeWord}
               onClick={() => setWholeWord(!wholeWord)}
             />
             <Toggle
               label=".*"
-              title={t('search.regex', { defaultValue: 'Use regular expression' })}
+              title={t('searchView.regex', { defaultValue: 'Use regular expression' })}
               active={regex}
               onClick={() => setRegex(!regex)}
             />
@@ -271,14 +272,14 @@ export function SearchView() {
             className="rounded px-1 py-0.5 hover:bg-accent"
             onClick={() => setShowReplace(!showReplace)}
           >
-            {t('search.replaceToggle', { defaultValue: 'Replace' })}
+            {t('searchView.replaceToggle', { defaultValue: 'Replace' })}
           </button>
           <button
             type="button"
             className="rounded px-1 py-0.5 hover:bg-accent"
             onClick={() => setShowFilters(!showFilters)}
           >
-            {t('search.filtersToggle', { defaultValue: 'Files to include/exclude' })}
+            {t('searchView.filtersToggle', { defaultValue: 'Files to include/exclude' })}
           </button>
           {query.length >= 2 ? (
             <>
@@ -310,11 +311,27 @@ export function SearchView() {
               >
                 {t('searchClear', { defaultValue: 'Clear search results' })}
               </button>
+              <button
+                type="button"
+                className="rounded px-1 py-0.5 hover:bg-accent"
+                onClick={() =>
+                  openSearchEditor({
+                    query,
+                    caseSensitive,
+                    wholeWord,
+                    regex,
+                    include,
+                    exclude,
+                  })
+                }
+              >
+                {t('searchEditor.open')}
+              </button>
             </>
           ) : null}
           {query.length >= 2 && !search.isPending ? (
             <span className="ml-auto">
-              {t('search.summary', {
+              {t('searchView.summary', {
                 defaultValue: '{{count}} results in {{files}} files',
                 count: matchCount,
                 files: fileCount,
@@ -328,7 +345,7 @@ export function SearchView() {
             <Input
               value={replacement}
               onChange={(event) => setReplacement(event.target.value)}
-              placeholder={t('search.replacePlaceholder', { defaultValue: 'Replace…' })}
+              placeholder={t('searchView.replacePlaceholder', { defaultValue: 'Replace…' })}
               className="h-8 min-w-0 flex-1 text-[13px]"
             />
             <button
@@ -337,7 +354,7 @@ export function SearchView() {
               onClick={() => runReplace(true)}
               className="shrink-0 rounded-md px-2 py-1 text-xs hover:bg-accent disabled:opacity-50"
             >
-              {t('search.preview', { defaultValue: 'Preview' })}
+              {t('searchView.preview', { defaultValue: 'Preview' })}
             </button>
             <button
               type="button"
@@ -345,7 +362,7 @@ export function SearchView() {
               onClick={() => runReplace(false)}
               className="shrink-0 rounded-md bg-primary px-2 py-1 text-xs text-primary-foreground disabled:opacity-50"
             >
-              {t('search.replaceAll', { defaultValue: 'Replace all' })}
+              {t('searchView.replaceAll', { defaultValue: 'Replace all' })}
             </button>
           </div>
         ) : null}
@@ -354,7 +371,7 @@ export function SearchView() {
             <Input
               value={include}
               onChange={(event) => setInclude(event.target.value)}
-              placeholder={t('search.include', {
+              placeholder={t('searchView.include', {
                 defaultValue: 'Files to include (e.g. src/**, *.md)',
               })}
               className="h-7 text-xs"
@@ -362,7 +379,7 @@ export function SearchView() {
             <Input
               value={exclude}
               onChange={(event) => setExclude(event.target.value)}
-              placeholder={t('search.exclude', {
+              placeholder={t('searchView.exclude', {
                 defaultValue: 'Files to exclude (e.g. **/dist/**)',
               })}
               className="h-7 text-xs"
@@ -373,7 +390,7 @@ export function SearchView() {
                 checked={useIgnoreFiles}
                 onChange={(event) => setUseIgnoreFiles(event.target.checked)}
               />
-              {t('search.useIgnore', { defaultValue: 'Use .gitignore / exclude settings' })}
+              {t('searchView.useIgnore', { defaultValue: 'Use .gitignore / exclude settings' })}
             </label>
             <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
               <input
@@ -389,7 +406,7 @@ export function SearchView() {
                 checked={followSymlinks}
                 onChange={(event) => setFollowSymlinks(event.target.checked)}
               />
-              {t('search.followSymlinks', { defaultValue: 'Follow symlinks' })}
+              {t('searchView.followSymlinks', { defaultValue: 'Follow symlinks' })}
             </label>
           </div>
         ) : null}

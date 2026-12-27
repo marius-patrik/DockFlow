@@ -83,6 +83,9 @@ export const PANEL_IDS = [
 
 export const BROWSER_PAGE_PREFIX = 'browser:';
 export const BROWSER_PAGE_COMPONENT = 'browser-page';
+/** Search editors are dynamic tabs: id `search:<id>`, spec in params. */
+export const SEARCH_EDITOR_PREFIX = 'search:';
+export const SEARCH_EDITOR_COMPONENT = 'search-editor';
 export type PanelId = (typeof PANEL_IDS)[number];
 
 export interface PanelDefinition {
@@ -335,6 +338,13 @@ export const dockviewComponents: Record<string, FunctionComponent<IDockviewPanel
     ),
     'Panel',
   ),
+  [SEARCH_EDITOR_COMPONENT]: withErrorBoundary(
+    lazyPanel(
+      () => import('@/panels/SearchEditorPanel').then((m) => ({ default: m.SearchEditorPanel })),
+      'Loading search editor…',
+    ),
+    'Panel',
+  ),
   [EDITOR_FILE_COMPONENT]: withErrorBoundary(
     lazyPanel(
       () =>
@@ -438,6 +448,7 @@ export function panelTitle(id: string): string {
   const docPath = documentPathFromPanelId(id);
   if (docPath) return docPath.split('/').pop() ?? docPath;
   if (id.startsWith(BROWSER_PAGE_PREFIX)) return i18n.t('browser.title');
+  if (id.startsWith(SEARCH_EDITOR_PREFIX)) return i18n.t('searchEditor.title');
   const definition = PANEL_REGISTRY[id as PanelId];
   return definition ? i18n.t(definition.titleKey) : id;
 }

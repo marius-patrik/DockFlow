@@ -1,4 +1,4 @@
-/** Shared workspace-search options (Search view, omnibar, MCP via files.*). */
+/** Shared workspace-search options (Search view, search editor, omnibar, MCP via files.*). */
 export interface WorkspaceSearchOptions {
   caseSensitive?: boolean;
   wholeWord?: boolean;
@@ -11,10 +11,19 @@ export interface WorkspaceSearchOptions {
   useIgnoreFiles?: boolean;
   followSymlinks?: boolean;
   maxResults?: number;
+  /** Context lines around each content match, 0-10 (search editor). */
+  contextLines?: number;
+}
+
+export interface SearchContextLine {
+  line: number;
+  preview: string;
 }
 
 export interface SearchMatchResult {
   path: string;
   line: number | null;
   preview: string;
+  contextBefore?: SearchContextLine[];
+  contextAfter?: SearchContextLine[];
 }

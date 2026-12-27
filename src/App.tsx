@@ -82,6 +82,7 @@ import {
   openPanel,
   openPanelInSecondary,
   openPanelInSecondarySidebar,
+  openSearchEditor,
   PANEL_IDS,
   panelTitle,
   prefetchPanelsOnIdle,
@@ -819,6 +820,18 @@ function DockflowShell() {
           handler: () => runActiveToolbarAction(actionId),
         }),
       ),
+      registerCommand({
+        id: 'search.open-editor',
+        label: 'Open new search editor',
+        category: 'Search',
+        defaultBinding: '',
+        handler: () => {
+          const selected = window.getSelection()?.toString().trim() ?? '';
+          openSearchEditor(
+            selected && !selected.includes('\n') ? { query: selected.slice(0, 200) } : undefined,
+          );
+        },
+      }),
       registerCommand({
         id: 'terminal.toggle',
         label: 'Toggle terminal',

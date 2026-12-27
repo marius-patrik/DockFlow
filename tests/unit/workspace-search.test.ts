@@ -139,3 +139,92 @@ describe('filterOpenEditors', () => {
     expect(filterOpenEditors(results, [])).toEqual([]);
   });
 });
+
+import { findMatchRanges } from '../../src/lib/workspace-search/find-match-ranges';
+import { normalizeSearchEditorSpec } from '../../src/lib/workspace-search/normalize-search-editor-spec';
+import { parseRemoteSearchOutput } from '../../src/lib/workspace-search/parse-remote-search-output';
+import { parseRipgrepSearchOutput } from '../../src/lib/workspace-search/parse-ripgrep-search-output';
+import { searchEditorTitle } from '../../src/lib/workspace-search/search-editor-title';
+
+describe('search editor spec', () => {
+  test('junk becomes a blank editor, context clamps', () => {
+    expect(normalizeSearchEditorSpec(null)).toEqual({
+      query: '',
+      caseSensitive: false,
+      wholeWord: false,
+      regex: false,
+      include: '',
+      exclude: '',
+      contextLines: 1,
+    });
+    expect(normalizeSearchEditorSpec({ query: 'foo', contextLines: 99 }).contextLines).toBe(10);
+    expect(normalizeSearchEditorSpec({ contextLines: -3 }).contextLines).toBe(0);
+    expect(normalizeSearchEditorSpec({ caseSensitive: 'yes' }).caseSensitive).toBe(false);
+    expect(normalizeSearchEditorSpec({}, 3).contextLines).toBe(3);
+  });
+  test('title carries the query', () => {
+    expect(searchEditorTitle(normalizeSearchEditorSpec({ query: 'foo' }))).toBe('Search: foo');
+    expect(searchEditorTitle(normalizeSearchEditorSpec({}))).toBe('Search');
+  });
+});
+
+describe('parseRipgrepSearchOutput', () => {
+  const event = (type: string, path: string, line: number, text: string) =>
+    JSON.stringify({ type, data: { path: { text: path }, lines: { text }, line_number: line } });
+  test('context attaches before/after, shared between close matches', () => {
+    const output = [
+      event('context', './a.ts', 1, 'before\n'),
+      event('match', './a.ts', 2, 'foo\n'),
+      event('context', './a.ts', 3, 'between\n'),
+      event('match', './a.ts', 4, 'foo again\n'),
+      event('context', './a.ts', 5, 'after\n'),
+      event('match', './.env', 1, 'foo\n'),
+    ].join('\n');
+    const { results, truncated } = parseRipgrepSearchOutput(output, 10, 1, (p) => p !== '.env');
+    expect(truncated).toBe(false);
+    expect(results).toHaveLength(2);
+    expect(results[0].contextBefore).toEqual([{ line: 1, preview: 'before' }]);
+    expect(results[0].contextAfter).toEqual([{ line: 3, preview: 'between' }]);
+    expect(results[1].contextBefore).toEqual([{ line: 3, preview: 'between' }]);
+    expect(results[1].contextAfter).toEqual([{ line: 5, preview: 'after' }]);
+  });
+  test('cap truncates, zero context drops context events', () => {
+    const output = [event('match', 'a.ts', 1, 'foo'), event('match', 'a.ts', 2, 'foo')].join('\n');
+    const parsed = parseRipgrepSearchOutput(output, 1, 0, () => true);
+    expect(parsed.results).toHaveLength(1);
+    expect(parsed.truncated).toBe(true);
+    expect(parsed.results[0].contextBefore).toBeUndefined();
+  });
+});
+
+describe('parseRemoteSearchOutput', () => {
+  test('rg/grep -C format with separators', () => {
+    const output = [
+      'src/my-file.ts-1-before',
+      'src/my-file.ts:2:foo',
+      'src/my-file.ts-3-after',
+      '--',
+      'b.ts:9:foo',
+    ].join('\n');
+    const results = parseRemoteSearchOutput(output, 10, 1, () => true);
+    expect(results).toHaveLength(2);
+    expect(results[0].path).toBe('src/my-file.ts');
+    expect(results[0].contextBefore).toEqual([{ line: 1, preview: 'before' }]);
+    expect(results[0].contextAfter).toEqual([{ line: 3, preview: 'after' }]);
+    expect(results[1].contextBefore).toBeUndefined();
+  });
+});
+
+describe('findMatchRanges', () => {
+  test('1-based exclusive-end ranges, options honoured', () => {
+    expect(findMatchRanges('a Foo b foo', 'foo', {})).toEqual([
+      { startColumn: 3, endColumn: 6 },
+      { startColumn: 9, endColumn: 12 },
+    ]);
+    expect(findMatchRanges('cats cat', 'cat', { wholeWord: true })).toEqual([
+      { startColumn: 6, endColumn: 9 },
+    ]);
+    expect(findMatchRanges('x', '(', { regex: true })).toEqual([]);
+    expect(findMatchRanges('x', '', {})).toEqual([]);
+  });
+});

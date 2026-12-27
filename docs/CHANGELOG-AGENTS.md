@@ -2690,3 +2690,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   camera insert, paste + drag-drop through prepare, format selected
   picture, change picture) + `pictureFormat` image-node attribute,
   EN/CS/SK strings. 9 parity boxes flipped (96 checked / 693 remain).
+- 2026-12-27: VS Code parity §10 complete (search editors + search
+  colours): dynamic `search:<id>` editor tab, `files.search`
+  contextLines (local rg JSON + SSH rg/grep, pure parsers), registered
+  search/find theme vars + Monaco wiring + match decoration on open,
+  `search.searchEditor.defaultNumberOfContextLines` setting,
+  EN/CS/SK searchView/searchEditor strings (also fixes the duplicate
+  `search` i18n key that shadowed search-view copy). Parity
+  143 -> 145 checked / 506 open.

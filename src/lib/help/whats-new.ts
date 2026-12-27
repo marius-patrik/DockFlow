@@ -47,6 +47,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Search editors: open results as an editor tab with context lines, rerun, and match highlighting when you jump to a result',
+    surface: 'Sidebar Search',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Search view completed: open-editors-only, collapse all, clear/refresh, per-match replace preview and replace-single, smart case',
     surface: 'Sidebar Search',
   },

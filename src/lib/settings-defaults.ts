@@ -239,6 +239,7 @@ export const SETTING_DEFAULTS: Record<string, unknown> = {
   'search.followSymlinks': false,
   'search.smartCase': false,
   'search.seedOnFocus': false,
+  'search.searchEditor.defaultNumberOfContextLines': 1,
   'git.enableSmartCommit': false,
   'git.confirmSync': true,
   'terminal.fontFamily': '',

@@ -37,6 +37,12 @@ export function monacoThemePalette(dark: boolean) {
     hexVar('--editor-number', '#e5e510'),
     hexVar('--editor-tag', '#cd3131'),
   ];
+  const findMatch = hexVar('--editor-find-match-background', dark ? '#515c6a' : '#a8ac94');
+  const findMatchBorder = hexVar('--editor-find-match-border', highlight);
+  const findMatchHighlight = hexVar(
+    '--editor-find-match-highlight-background',
+    withAlpha(highlight, 0.22),
+  );
   const cursor = hexVar('--editor-cursor', highlight);
   const lineNumber = hexVar('--editor-line-number', mutedFg);
   const lineNumberActive = hexVar('--editor-line-number-active', fg);
@@ -78,6 +84,9 @@ export function monacoThemePalette(dark: boolean) {
     diffDelete,
     diffInsertWord,
     diffDeleteWord,
+    findMatch,
+    findMatchBorder,
+    findMatchHighlight,
     cursor,
     lineNumber,
     lineNumberActive,

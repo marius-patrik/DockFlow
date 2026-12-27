@@ -396,6 +396,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'search.followSymlinks',
   'search.smartCase',
   'search.seedOnFocus',
+  'search.searchEditor.defaultNumberOfContextLines',
   'git.enableSmartCommit',
   'git.confirmSync',
   'terminal.fontFamily',
