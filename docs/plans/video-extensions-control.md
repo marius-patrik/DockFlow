@@ -114,3 +114,5 @@ remote command normalisation). Smoke additions in
 `scripts/video-smoke.ts`: procedure presence + MCP projection, remote
 token refusal at the HTTP handler, extension resolve over a fixture
 feed body at engine level.
+
+Status: built slice 21 (2026-12-27), parity 228 → 234 checked.

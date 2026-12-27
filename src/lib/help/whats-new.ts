@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Video extensions & control: import declarative source/playlist/metadata/filter extensions, resolve feeds to a queue, control playback from the omnibar or a paired phone remote',
+    surface: 'Video panel → Extensions & control',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'The Actions tab in Repository now follows the app language (English, Czech, Slovak), including workflow runs, logs, caches and billing minutes',
     surface: 'Repository',
   },

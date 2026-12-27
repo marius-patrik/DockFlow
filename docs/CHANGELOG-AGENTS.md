@@ -3485,3 +3485,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   category name. Smoke slice-30 wiring check added; unit
   github-i18n + i18n-parity. Remaining deep surfaces annotated in
   parity; box stays open. Parity 170/176, 6 open.
+- Video slice 21 (2026-12-27): extensions, scripting & control
+  (§25, `docs/plans/video-extensions-control.md`) — declarative
+  validated extension manifests (sources, playlist parsers incl.
+  built-in RSS/M3U/JSON, metadata fetchers, allowlisted filter
+  presets via effects customChain), control catalogue, Media
+  Session metadata/playback/position state, rebindable video.*
+  commands + omnibar verbs, phone-remote pairing (code + QR +
+  tokenised web UI, transport only). Unit 12/12, video-smoke all
+  ok (148 checks). 6 parity boxes flipped (234 checked / 240 open);
+  global hotkeys + full menu omnibar annotated partial.
