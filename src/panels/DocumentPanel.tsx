@@ -93,6 +93,8 @@ import {
   wirePageSetup,
   withPageMargins,
 } from '@/lib/document';
+import { normalizeStyleSets } from '@/lib/document/style-sets/normalize-style-sets';
+import type { DocumentStyleSet } from '@/lib/document/style-sets/style-set-types';
 import {
   type CapturedFormatting,
   type DocumentStyle,
@@ -193,6 +195,8 @@ function DocumentWorkspace({
   const [pageSetup, setPageSetup] = useState<DocumentPageSetup>(DEFAULT_DOCUMENT_PAGE_SETUP);
   const [comments, setComments] = useState<DocumentComment[]>([]);
   const [customStyles, setCustomStyles] = useState<DocumentStyle[]>([]);
+  const [savedStyleSets, setSavedStyleSets] = useState<DocumentStyleSet[]>([]);
+  const [activeStyleSetId, setActiveStyleSetId] = useState<string | null>(null);
   const [capturedFormatting, setCapturedFormatting] = useState<CapturedFormatting | null>(null);
   const [pendingQuote, setPendingQuote] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(
@@ -232,8 +236,28 @@ function DocumentWorkspace({
   const serverBaseRef = useRef<string | undefined>(undefined);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
-  const stateRef = useRef({ mode, docJson, sources, pageSetup, comments, customStyles, title });
-  stateRef.current = { mode, docJson, sources, pageSetup, comments, customStyles, title };
+  const stateRef = useRef({
+    mode,
+    docJson,
+    sources,
+    pageSetup,
+    comments,
+    customStyles,
+    savedStyleSets,
+    activeStyleSetId,
+    title,
+  });
+  stateRef.current = {
+    mode,
+    docJson,
+    sources,
+    pageSetup,
+    comments,
+    customStyles,
+    savedStyleSets,
+    activeStyleSetId,
+    title,
+  };
 
   // ---- conversion helpers -------------------------------------------------
   const pandoc = useCallback(
@@ -467,6 +491,8 @@ function DocumentWorkspace({
           setPageSetup(normalizePageSetup(mirror?.pageSetup ?? saved.pageSetup));
           setComments(saved.comments ?? []);
           setCustomStyles(normalizeCustomStyles(saved.styles));
+          setSavedStyleSets(normalizeStyleSets(saved.styleSets));
+          setActiveStyleSetId(saved.activeStyleSetId ?? null);
         }
         void client.document.tools
           .query()
@@ -575,6 +601,8 @@ function DocumentWorkspace({
       pageSetup: current.pageSetup,
       comments: current.comments,
       styles: current.customStyles,
+      styleSets: current.savedStyleSets,
+      activeStyleSetId: current.activeStyleSetId,
       title: current.title,
       updatedAt: new Date().toISOString(),
     };
@@ -671,6 +699,8 @@ function DocumentWorkspace({
     pageSetup,
     comments,
     customStyles,
+    savedStyleSets,
+    activeStyleSetId,
     mode,
     autosaveSetting,
     autosaveIntervalSeconds,
@@ -1361,6 +1391,16 @@ function DocumentWorkspace({
               markDirty();
             }}
             capturedFormatting={capturedFormatting}
+            savedStyleSets={savedStyleSets}
+            activeStyleSetId={activeStyleSetId}
+            onStyleSetStateChange={(sets, activeId) => {
+              setSavedStyleSets(sets);
+              setActiveStyleSetId(activeId);
+              markDirty();
+            }}
+            onClearDirectFormatting={() => wysiwygRef.current?.clearDirectFormatting()}
+            onClearStyleKeepingDirect={() => wysiwygRef.current?.clearStyleKeepingDirect()}
+            onInsertStyleSeparator={() => wysiwygRef.current?.insertStyleSeparator()}
           />
         ) : null}
         {loading ? (

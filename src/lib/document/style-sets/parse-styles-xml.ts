@@ -1,8 +1,4 @@
-import {
-  DOCUMENT_STYLES,
-  type DocumentStyle,
-  normalizeCustomStyles,
-} from '../styles';
+import { DOCUMENT_STYLES, type DocumentStyle, normalizeCustomStyles } from '../styles';
 import type { StyleDocDefaults } from './style-set-types';
 import { wordStyleId } from './styles-xml';
 
@@ -108,9 +104,7 @@ export function parseStylesXml(xml: string): ParsedStylesXml {
   for (const [, attrs, body] of blocks) {
     const wordId = attr(attrs, 'w:styleId') ?? '';
     const kind = attr(attrs, 'w:type') === 'character' ? 'character' : 'paragraph';
-    const name = unescapeXml(
-      /<w:name w:val="([^"]*)"/.exec(body)?.[1] ?? wordId,
-    );
+    const name = unescapeXml(/<w:name w:val="([^"]*)"/.exec(body)?.[1] ?? wordId);
     const id = wordIdToId.get(wordId) ?? `user-${slugify(name)}-xml`;
     const spacing = /<w:spacing ([^/>]*)\/>/.exec(body)?.[1] ?? '';
     const ind = /<w:ind ([^/>]*)\/>/.exec(body)?.[1] ?? '';
@@ -158,16 +152,12 @@ export function parseStylesXml(xml: string): ParsedStylesXml {
                 : {}),
               ...(attr(ind, 'w:firstLine')
                 ? {
-                    firstLineIndentCm: Number(
-                      (Number(attr(ind, 'w:firstLine')) / 567).toFixed(2),
-                    ),
+                    firstLineIndentCm: Number((Number(attr(ind, 'w:firstLine')) / 567).toFixed(2)),
                   }
                 : {}),
               ...(attr(ind, 'w:hanging')
                 ? {
-                    firstLineIndentCm: -Number(
-                      (Number(attr(ind, 'w:hanging')) / 567).toFixed(2),
-                    ),
+                    firstLineIndentCm: -Number((Number(attr(ind, 'w:hanging')) / 567).toFixed(2)),
                   }
                 : {}),
               ...(body.includes('<w:keepNext/>') ? { keepWithNext: true } : {}),

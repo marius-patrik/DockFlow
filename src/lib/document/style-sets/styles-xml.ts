@@ -47,7 +47,8 @@ function paragraphProperties(style: DocumentStyle, catalogue: DocumentStyle[]): 
   if (paragraph.keepLines) parts.push('<w:keepLines/>');
   if (paragraph.pageBreakBefore) parts.push('<w:pageBreakBefore/>');
   const spacing: string[] = [];
-  if (paragraph.spaceBeforePt) spacing.push(`w:before="${Math.round(paragraph.spaceBeforePt * 20)}"`);
+  if (paragraph.spaceBeforePt)
+    spacing.push(`w:before="${Math.round(paragraph.spaceBeforePt * 20)}"`);
   if (paragraph.spaceAfterPt !== null && paragraph.spaceAfterPt !== undefined) {
     spacing.push(`w:after="${Math.round(paragraph.spaceAfterPt * 20)}"`);
   }
@@ -82,10 +83,7 @@ function paragraphProperties(style: DocumentStyle, catalogue: DocumentStyle[]): 
  * per style with basedOn/next/link/uiPriority/qFormat/semiHidden/
  * unhideWhenUsed. `parseStylesXml` reads it back.
  */
-export function stylesXml(
-  catalogue: DocumentStyle[],
-  docDefaults?: StyleDocDefaults,
-): string {
+export function stylesXml(catalogue: DocumentStyle[], docDefaults?: StyleDocDefaults): string {
   const normal = catalogue.find((style) => style.id === 'normal');
   const defaults: StyleDocDefaults = docDefaults ?? {
     fontFamily: normal?.character.format?.fontFamily ?? null,

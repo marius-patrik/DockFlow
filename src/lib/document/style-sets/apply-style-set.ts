@@ -9,10 +9,7 @@ const BUILTIN_IDS = new Set(DOCUMENT_STYLES.map((style) => style.id));
  * formatting still wins per property); user styles are kept. The
  * Default set carries no overrides, restoring Word defaults.
  */
-export function applyStyleSet(
-  custom: DocumentStyle[],
-  set: DocumentStyleSet,
-): DocumentStyle[] {
+export function applyStyleSet(custom: DocumentStyle[], set: DocumentStyleSet): DocumentStyle[] {
   const userStyles = custom.filter((style) => !BUILTIN_IDS.has(style.id));
   return normalizeCustomStyles([...set.overrides, ...userStyles]);
 }

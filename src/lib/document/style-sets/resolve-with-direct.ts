@@ -31,8 +31,7 @@ export function resolveWithDirect(
   direct: DirectFormatting,
 ): EffectiveFormatting {
   const paragraphStyle =
-    resolveDocumentStyle(paragraphStyleId, catalogue) ??
-    resolveDocumentStyle('normal', catalogue);
+    resolveDocumentStyle(paragraphStyleId, catalogue) ?? resolveDocumentStyle('normal', catalogue);
   const characterStyle = characterStyleId
     ? resolveDocumentStyle(characterStyleId, catalogue)
     : null;

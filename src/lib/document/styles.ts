@@ -297,12 +297,24 @@ export const DOCUMENT_STYLES: DocumentStyle[] = [
   paragraphStyle('header', 'Header', {
     ...LATENT,
     next: 'header',
-    paragraph: { spaceAfterPt: 0, tabStops: [{ positionCm: 8.25, alignment: 'center', leader: 'none' }, { positionCm: 16.5, alignment: 'right', leader: 'none' }] },
+    paragraph: {
+      spaceAfterPt: 0,
+      tabStops: [
+        { positionCm: 8.25, alignment: 'center', leader: 'none' },
+        { positionCm: 16.5, alignment: 'right', leader: 'none' },
+      ],
+    },
   }),
   paragraphStyle('footer', 'Footer', {
     ...LATENT,
     next: 'footer',
-    paragraph: { spaceAfterPt: 0, tabStops: [{ positionCm: 8.25, alignment: 'center', leader: 'none' }, { positionCm: 16.5, alignment: 'right', leader: 'none' }] },
+    paragraph: {
+      spaceAfterPt: 0,
+      tabStops: [
+        { positionCm: 8.25, alignment: 'center', leader: 'none' },
+        { positionCm: 16.5, alignment: 'right', leader: 'none' },
+      ],
+    },
   }),
   paragraphStyle('footnote-text', 'Footnote Text', {
     ...LATENT,
@@ -425,20 +437,70 @@ export const DOCUMENT_STYLES: DocumentStyle[] = [
     { format: { fontFamily: 'DejaVu Sans Mono', fontSizePt: 10 } },
     { ...LATENT },
   ),
-  characterStyle('footnote-reference', 'Footnote Reference', { format: { fontSizePt: 8 } }, { ...LATENT }),
-  characterStyle('endnote-reference', 'Endnote Reference', { format: { fontSizePt: 8 } }, { ...LATENT }),
-  characterStyle('annotation-reference', 'Annotation Reference', { format: { fontSizePt: 8 } }, { ...LATENT }),
+  characterStyle(
+    'footnote-reference',
+    'Footnote Reference',
+    { format: { fontSizePt: 8 } },
+    { ...LATENT },
+  ),
+  characterStyle(
+    'endnote-reference',
+    'Endnote Reference',
+    { format: { fontSizePt: 8 } },
+    { ...LATENT },
+  ),
+  characterStyle(
+    'annotation-reference',
+    'Annotation Reference',
+    { format: { fontSizePt: 8 } },
+    { ...LATENT },
+  ),
   characterStyle('page-number', 'Page Number', {}, { ...LATENT }),
-  characterStyle('line-number-char', 'Line Number Char', { color: '#595959', format: { fontSizePt: 9 } }, { ...LATENT }),
+  characterStyle(
+    'line-number-char',
+    'Line Number Char',
+    { color: '#595959', format: { fontSizePt: 9 } },
+    { ...LATENT },
+  ),
   characterStyle('normal-char', 'Normal Char', {}, { ...LATENT }),
   // Linked character twins (applying the paragraph style to a partial
   // selection applies the twin; Word linked-style behaviour).
-  characterStyle('title-char', 'Title Char', { color: '#000000', format: { fontSizePt: 28, spacingPt: -0.5 } }, { ...LATENT, linkedId: 'title' }),
-  characterStyle('heading-1-char', 'Heading 1 Char', { color: '#2e74b5', format: { fontSizePt: 16 } }, { ...LATENT, linkedId: 'heading-1' }),
-  characterStyle('heading-2-char', 'Heading 2 Char', { color: '#2e74b5', format: { fontSizePt: 13 } }, { ...LATENT, linkedId: 'heading-2' }),
-  characterStyle('heading-3-char', 'Heading 3 Char', { color: '#1f4d78', format: { fontSizePt: 12 } }, { ...LATENT, linkedId: 'heading-3' }),
-  characterStyle('quote-char', 'Quote Char', { italic: true, color: '#404040', format: { fontSizePt: 14 } }, { ...LATENT, linkedId: 'quote' }),
-  characterStyle('caption-char', 'Caption Char', { italic: true, color: '#595959', format: { fontSizePt: 9 } }, { ...LATENT, linkedId: 'caption' }),
+  characterStyle(
+    'title-char',
+    'Title Char',
+    { color: '#000000', format: { fontSizePt: 28, spacingPt: -0.5 } },
+    { ...LATENT, linkedId: 'title' },
+  ),
+  characterStyle(
+    'heading-1-char',
+    'Heading 1 Char',
+    { color: '#2e74b5', format: { fontSizePt: 16 } },
+    { ...LATENT, linkedId: 'heading-1' },
+  ),
+  characterStyle(
+    'heading-2-char',
+    'Heading 2 Char',
+    { color: '#2e74b5', format: { fontSizePt: 13 } },
+    { ...LATENT, linkedId: 'heading-2' },
+  ),
+  characterStyle(
+    'heading-3-char',
+    'Heading 3 Char',
+    { color: '#1f4d78', format: { fontSizePt: 12 } },
+    { ...LATENT, linkedId: 'heading-3' },
+  ),
+  characterStyle(
+    'quote-char',
+    'Quote Char',
+    { italic: true, color: '#404040', format: { fontSizePt: 14 } },
+    { ...LATENT, linkedId: 'quote' },
+  ),
+  characterStyle(
+    'caption-char',
+    'Caption Char',
+    { italic: true, color: '#595959', format: { fontSizePt: 9 } },
+    { ...LATENT, linkedId: 'caption' },
+  ),
 ];
 
 DOCUMENT_STYLES.forEach((style, index) => {

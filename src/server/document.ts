@@ -141,7 +141,21 @@ import {
   smartArtToShapes,
   smartArtToText,
 } from '../lib/document/smartart';
-import { normalizeCustomStyles } from '../lib/document/styles';
+import { applyStyleSet } from '../lib/document/style-sets/apply-style-set';
+import { BUILTIN_STYLE_SETS } from '../lib/document/style-sets/builtin-style-sets';
+import { clearDirectFormatting } from '../lib/document/style-sets/clear-direct-formatting';
+import { clearStyleKeepingDirect } from '../lib/document/style-sets/clear-style-keeping-direct';
+import { nextStyleId } from '../lib/document/style-sets/next-style-id';
+import { normalizeStyleSets } from '../lib/document/style-sets/normalize-style-sets';
+import { parseStylesXml } from '../lib/document/style-sets/parse-styles-xml';
+import { resetToStyleSet } from '../lib/document/style-sets/reset-to-style-set';
+import { resolveWithDirect } from '../lib/document/style-sets/resolve-with-direct';
+import { saveAsStyleSet } from '../lib/document/style-sets/save-as-style-set';
+import type { DocumentStyleSet } from '../lib/document/style-sets/style-set-types';
+import { stylesXml } from '../lib/document/style-sets/styles-xml';
+import { visibleStyles } from '../lib/document/style-sets/visible-styles';
+import { withStyleSeparator } from '../lib/document/style-sets/with-style-separator';
+import { DOCUMENT_STYLES, normalizeCustomStyles, styleCatalogue } from '../lib/document/styles';
 import {
   EMOJI_CATEGORIES,
   EQUATION_GALLERY,
@@ -333,6 +347,8 @@ const stateInput = z.object({
   pageSetup: pageSetupInput,
   comments: z.array(commentInput).max(1000),
   styles: z.array(z.unknown()).max(200).optional().default([]),
+  styleSets: z.array(z.unknown()).max(50).optional().default([]),
+  activeStyleSetId: z.string().max(80).nullable().optional().default(null),
   title: z.string().max(500),
   updatedAt: z.string().max(64),
 });
@@ -342,6 +358,8 @@ function rowToState(row: typeof documentStates.$inferSelect) {
     pageSetup?: z.infer<typeof pageSetupInput> | undefined;
     comments?: z.infer<typeof commentInput>[] | undefined;
     styles?: unknown | undefined;
+    styleSets?: unknown | undefined;
+    activeStyleSetId?: unknown | undefined;
   };
   return {
     mode: row.mode as z.infer<typeof stateInput>['mode'],
@@ -358,6 +376,9 @@ function rowToState(row: typeof documentStates.$inferSelect) {
     },
     comments: settings.comments ?? [],
     styles: normalizeCustomStyles(settings.styles),
+    styleSets: normalizeStyleSets(settings.styleSets),
+    activeStyleSetId:
+      typeof settings.activeStyleSetId === 'string' ? settings.activeStyleSetId : null,
     title: row.title,
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -556,9 +577,130 @@ const typstProcedures = t.router({
     .mutation(({ input }) => ({ source: withTypstPreamble(input.body, input.pageSetup) })),
 });
 
+const customStylesInput = z.array(z.unknown()).max(200).optional().default([]);
+
+function resolveStyleSetInput(input: {
+  setId?: string | undefined;
+  set?: unknown;
+}): DocumentStyleSet {
+  const builtin = BUILTIN_STYLE_SETS.find((set) => set.id === input.setId);
+  if (builtin) return builtin;
+  const saved = normalizeStyleSets(input.set ? [input.set] : [])[0];
+  if (saved) return saved;
+  throw new TRPCError({ code: 'BAD_REQUEST', message: 'Unknown style set' });
+}
+
+/** Styles & style sets (§13, docs/plans/document-style-sets.md). */
+const stylesProcedures = t.router({
+  catalogue: protectedProcedure.query(() => ({
+    styles: DOCUMENT_STYLES,
+    sets: BUILTIN_STYLE_SETS,
+  })),
+  applySet: protectedProcedure
+    .input(
+      z.object({
+        custom: customStylesInput,
+        setId: z.string().max(80).optional(),
+        set: z.unknown().optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const set = resolveStyleSetInput(input);
+      return {
+        styles: applyStyleSet(normalizeCustomStyles(input.custom), set),
+        activeStyleSetId: set.id,
+      };
+    }),
+  resetToSet: protectedProcedure
+    .input(z.object({ setId: z.string().max(80).optional(), set: z.unknown().optional() }))
+    .mutation(({ input }) => {
+      const set = resolveStyleSetInput(input);
+      return { styles: resetToStyleSet(set), activeStyleSetId: set.id };
+    }),
+  saveAsSet: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().min(1).max(80),
+        custom: customStylesInput,
+        suffix: z.string().max(16).optional(),
+      }),
+    )
+    .mutation(({ input }) => ({
+      set: saveAsStyleSet(
+        input.name,
+        normalizeCustomStyles(input.custom),
+        input.suffix ?? Math.random().toString(36).slice(2, 8),
+      ),
+    })),
+  visible: protectedProcedure
+    .input(
+      z.object({
+        custom: customStylesInput,
+        filter: z.enum(['recommended', 'gallery', 'all', 'in-use']).default('recommended'),
+        inUse: z.array(z.string().max(80)).max(500).optional().default([]),
+      }),
+    )
+    .mutation(({ input }) => ({
+      styles: visibleStyles(
+        styleCatalogue(normalizeCustomStyles(input.custom)),
+        input.filter,
+        new Set(input.inUse),
+      ),
+    })),
+  resolve: protectedProcedure
+    .input(
+      z.object({
+        custom: customStylesInput,
+        paragraphStyleId: z.string().max(80).default('normal'),
+        characterStyleId: z.string().max(80).nullable().optional().default(null),
+        direct: z.record(z.string(), z.unknown()).optional().default({}),
+      }),
+    )
+    .mutation(({ input }) =>
+      resolveWithDirect(
+        styleCatalogue(normalizeCustomStyles(input.custom)),
+        input.paragraphStyleId,
+        input.characterStyleId,
+        input.direct as never,
+      ),
+    ),
+  nextStyle: protectedProcedure
+    .input(z.object({ custom: customStylesInput, styleId: z.string().max(80) }))
+    .mutation(({ input }) => ({
+      nextStyleId: nextStyleId(input.styleId, styleCatalogue(normalizeCustomStyles(input.custom))),
+    })),
+  clearDirect: protectedProcedure
+    .input(z.object({ doc: jsonValueWithinBytes(MAX_STATE_BYTES) }))
+    .mutation(({ input }) => ({ doc: clearDirectFormatting(input.doc) })),
+  clearStyle: protectedProcedure
+    .input(z.object({ doc: jsonValueWithinBytes(MAX_STATE_BYTES) }))
+    .mutation(({ input }) => ({ doc: clearStyleKeepingDirect(input.doc) })),
+  styleSeparator: protectedProcedure
+    .input(
+      z.object({
+        doc: jsonValueWithinBytes(MAX_STATE_BYTES),
+        blockIndex: z.number().int().min(0).max(100_000),
+        offset: z.number().int().min(0).max(1_000_000),
+        followingStyleId: z.string().max(80).default('normal'),
+      }),
+    )
+    .mutation(({ input }) => ({
+      doc: withStyleSeparator(input.doc, input.blockIndex, input.offset, input.followingStyleId),
+    })),
+  stylesXml: protectedProcedure
+    .input(z.object({ custom: customStylesInput }))
+    .mutation(({ input }) => ({
+      xml: stylesXml(styleCatalogue(normalizeCustomStyles(input.custom))),
+    })),
+  parseStylesXml: protectedProcedure
+    .input(z.object({ xml: z.string().max(2_000_000) }))
+    .mutation(({ input }) => parseStylesXml(input.xml)),
+});
+
 export const documentRouter = t.router({
   pdf: pdfProcedures,
   typst: typstProcedures,
+  styles: stylesProcedures,
   /** Editor proofing (docs/plans/document-dictate-editor.md), server-side. */
   proofing: t.router({
     analyze: protectedProcedure
@@ -1422,6 +1564,8 @@ export const documentRouter = t.router({
             pageSetup: input.state.pageSetup,
             comments: input.state.comments,
             styles: normalizeCustomStyles(input.state.styles),
+            styleSets: normalizeStyleSets(input.state.styleSets),
+            activeStyleSetId: input.state.activeStyleSetId ?? null,
           },
           updatedAt,
         };
