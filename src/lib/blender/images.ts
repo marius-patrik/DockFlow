@@ -238,11 +238,22 @@ function generatedPixel(
   return [linearToSrgb(r) * 255, linearToSrgb(g) * 255, linearToSrgb(b) * 255, a * 255];
 }
 
-/** RGBA bytes for the image: packed pixels, else generated. */
+const pixelCache = new WeakMap<BlenderImage, { key: string; bytes: Uint8Array }>();
+
+/** RGBA bytes for the image: packed pixels, else generated.
+ * Cached per data-block (sampling/compositing is per-texel). */
 export function imagePixels(image: BlenderImage): Uint8Array {
+  const key =
+    image.pixelsBase64 ??
+    `${image.generatedType}:${image.width}x${image.height}:${image.generatedColor.join(',')}`;
+  const cached = pixelCache.get(image);
+  if (cached && cached.key === key) return cached.bytes;
   if (image.pixelsBase64) {
     const bytes = base64ToBytes(image.pixelsBase64);
-    if (bytes && bytes.length === image.width * image.height * 4) return bytes;
+    if (bytes && bytes.length === image.width * image.height * 4) {
+      pixelCache.set(image, { key, bytes });
+      return bytes;
+    }
   }
   const bytes = new Uint8Array(image.width * image.height * 4);
   for (let y = 0; y < image.height; y++) {
@@ -255,6 +266,7 @@ export function imagePixels(image: BlenderImage): Uint8Array {
       bytes[o + 3] = px[3];
     }
   }
+  pixelCache.set(image, { key, bytes });
   return bytes;
 }
 
@@ -367,7 +379,7 @@ export function sampleEnvironment(
   const len = Math.hypot(direction[0], direction[1], direction[2]) || 1;
   const [x, y, z] = [direction[0] / len, direction[1] / len, direction[2] / len];
   const u = 0.5 + Math.atan2(x, -z) / (2 * Math.PI);
-  const v = 0.5 - Math.asin(Math.min(1, Math.max(-1, y))) / Math.PI;
+  const v = 0.5 + Math.asin(Math.min(1, Math.max(-1, y))) / Math.PI;
   return sampleImage(image, [u, v], { extension: 'repeat', ...options });
 }
 

@@ -2,11 +2,11 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
+  type ImageOperator,
   imagePixels,
   imageStatistics,
   PAINT_BLEND_MODES,
   PAINT_CHANNELS,
-  type ImageOperator,
   type PaintSlotOperator,
 } from '@/lib/blender/images';
 import { hexToLinear } from '@/lib/blender/materials';

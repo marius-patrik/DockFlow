@@ -40,6 +40,12 @@ import {
   volumeStatistics,
 } from '../src/lib/blender/evaluate-volume';
 import { exportGltf } from '../src/lib/blender/export-gltf';
+import {
+  applyPaintSlotOperator,
+  defaultImage,
+  paintTextureStroke,
+  sampleImage,
+} from '../src/lib/blender/images';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
 import {
   applySlotOperator,
@@ -1140,6 +1146,39 @@ check(
     shaderPreviewSvg(shaderMaterial, 64, 8).includes('<rect'),
 );
 
+// Images + texture paint (slice 23).
+materialDoc.images = [
+  defaultImage('paint-img', 'Paint', { width: 64, height: 64, generatedType: 'uvGrid' }),
+];
+const paintMaterial = materialDoc.materials?.[0] as NonNullable<
+  (typeof materialDoc.materials)[number]
+>;
+applyPaintSlotOperator(materialDoc, paintMaterial, 'add', {
+  slot: { channel: 'baseColor', imageId: 'paint-img' },
+  newId: 'smoke-slot',
+});
+const paintImage = materialDoc.images[0] as NonNullable<(typeof materialDoc.images)[number]>;
+const touched = paintTextureStroke(paintImage, {
+  points: [[0.5, 0.5]],
+  radius: 0.1,
+  color: [1, 0, 0],
+  strength: 1,
+  blendMode: 'mix',
+  falloff: 0,
+});
+const paintGltf = JSON.parse(exportGltf(materialDoc, 'paint-smoke')) as {
+  images?: Array<{ mimeType: string }>;
+  materials: Array<{ pbrMetallicRoughness: { baseColorTexture?: unknown } }>;
+};
+check(
+  'image data-blocks + paint slot + stroke + glTF texture',
+  touched > 50 &&
+    paintImage.pixelsBase64 !== undefined &&
+    sampleImage(paintImage, [0.5, 0.5], { interpolation: 'closest' }).color[0] > 0.9 &&
+    paintGltf.images?.[0]?.mimeType === 'image/png' &&
+    paintGltf.materials.some((m) => m.pbrMetallicRoughness.baseColorTexture !== undefined),
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1221,6 +1260,15 @@ for (const expected of [
   'dockflow_blender_materialNodeOperator',
   'dockflow_blender_materialNodeEvaluate',
   'dockflow_blender_materialNodePreview',
+  'dockflow_blender_images',
+  'dockflow_blender_imageCreate',
+  'dockflow_blender_imageUpload',
+  'dockflow_blender_imageUpdate',
+  'dockflow_blender_imageOperator',
+  'dockflow_blender_imageSample',
+  'dockflow_blender_paintSlotOperator',
+  'dockflow_blender_texturePaintStroke',
+  'dockflow_blender_paintChannelSample',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
