@@ -49,6 +49,12 @@ i18n EN/CS/SK, shell layout) with no profile special cases.
 - `tests/unit/shortcut-sheet.test.ts`: grouping order, unbound
   omission, override marking, diacritics-insensitive filter.
 - Headless screenshot: cheat sheet open via `?`, offline banner via
-  emulated offline, against the dev server.
+  emulated offline, against the dev server
+  (`~/workspace/tools/pwtest/ux-phase3.mjs`, slot dev port 5540).
+  Status 2026-12-27: unit tests pass (3/3) and the worktree dev
+  build compiles; the headless run and full typecheck are pending a
+  quieter VM (Chrome launch and heavy-gate both timed out under
+  parallel load), so the parent §3/§8/§13 boxes stay open until the
+  screenshot evidence lands.
 - Boxes in `docs/UX-IMPROVEMENTS.md` flip only for the verified
   sub-items, with the evidence named in the same change.
