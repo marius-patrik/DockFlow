@@ -341,6 +341,24 @@ export interface ImageDocument {
   automation?: AutomationState | undefined;
   /** Screen-reader description (slice 14, §25). */
   altText?: string | null | undefined;
+  /** Scripting object model state (slice 22, §37). */
+  guides?: { id: string; orientation: 'horizontal' | 'vertical'; position: number }[] | undefined;
+  artboards?:
+    | { id: string; name: string; x: number; y: number; width: number; height: number }[]
+    | undefined;
+  /** Saved alpha channels (raw per-pixel alpha, base64). */
+  channels?:
+    | { id: string; name: string; width: number; height: number; alphaBase64: string }[]
+    | undefined;
+  metadata?:
+    | {
+        title?: string | undefined;
+        author?: string | undefined;
+        copyright?: string | undefined;
+        description?: string | undefined;
+        keywords?: string[] | undefined;
+      }
+    | undefined;
 }
 
 /** History snapshot (slice 9): full document, merged composite, or one

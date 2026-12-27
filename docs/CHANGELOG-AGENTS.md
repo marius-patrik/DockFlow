@@ -3616,3 +3616,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   437 -> 395 diagnostics, zero TS2375/TS2379 remaining; baseline
   shrunk 437 -> 395. Unit tests omit-undefined/insert-tables/styles/
   geometry-probe/illustrator-lifecycle/image-workspace 57/57.
+- 2026-12-27: Image parity slice 22 §37 scripting/plugin API surface: catalogue (`src/lib/image-scripting.ts`), expanded sandboxed object model + guides/artboards/alpha channels/metadata in document model, plugin manifest v2 permissions/apiVersion + lifecycle, crash-isolated runPlugin, fixture verification 12/12 (`src/server/image-scripting.ts`), panel Scripting & plugin API section, 4 new `image.*` auto-MCP (314 image tools); unit tests 9/9 new + smoke slice-22 checks.

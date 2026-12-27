@@ -39,6 +39,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Image scripting API complete: full app/document/layer/selection/channel/path/guide/artboard/metadata object model in the sandbox, plugin permissions and install/update/enable/disable lifecycle, every area verified on a fixture',
+    surface: 'Image → Scripting & plugin API',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Hovering pinned apps can show a preview card and jump list (Open/Focus, Close, Pin/Unpin); Windows profile ships both, macOS ships the preview',
     surface: 'Dock / taskbar',
   },

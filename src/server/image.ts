@@ -100,6 +100,12 @@ import {
 } from '../lib/image-engine';
 import { searchFilters } from '../lib/image-filter-catalogue';
 import {
+  pluginLifecycle,
+  SCRIPT_API_AREAS,
+  scriptApiSummary,
+  searchScriptApi,
+} from '../lib/image-scripting';
+import {
   alignRects,
   brushDynamics,
   combineSelectionMask,
@@ -213,9 +219,8 @@ import {
   pdfPresentation,
   picturePackage,
   playAction,
-  runImageScript,
-  runPlugin,
 } from './image-automation';
+import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
 import {
   deleteCollaborationState,
   deleteVersionSnapshot,
@@ -4248,11 +4253,17 @@ export const imageRouter = t.router({
     .input(z.object({ id: z.string(), script: z.string().max(100000) }))
     .mutation(async ({ ctx, input }) => {
       let report = { log: [] as string[], operations: [] as string[] };
+      const workspace = await loadWorkspaceState(ctx.session.user.id).catch(() => null);
       const doc = await mutate(
         ctx.session.user.id,
         input.id,
         async (d) => {
-          const result = await runImageScript(d, input.script);
+          const result = await runImageScript(d, input.script, {
+            fonts: listFonts().map((f) => f.family),
+            preferences: workspace
+              ? (workspace.preferences as unknown as Record<string, unknown>)
+              : {},
+          });
           report = { log: result.log, operations: result.operations };
           return result.doc;
         },
@@ -4317,7 +4328,12 @@ export const imageRouter = t.router({
   runPlugin: protectedProcedure
     .input(z.object({ id: z.string(), pluginId: z.string().max(200) }))
     .mutation(async ({ ctx, input }) => {
-      let report = { log: [] as string[], exportFormat: undefined as string | undefined };
+      let report = {
+        log: [] as string[],
+        ok: true,
+        error: undefined as string | undefined,
+        exportFormat: undefined as string | undefined,
+      };
       const doc = await mutate(
         ctx.session.user.id,
         input.id,
@@ -4327,7 +4343,12 @@ export const imageRouter = t.router({
           );
           if (!plugin) throw new TRPCError({ code: 'NOT_FOUND', message: 'Plugin not found' });
           const result = await runPlugin(d, plugin);
-          report = { log: result.log, exportFormat: result.exportFormat };
+          report = {
+            log: result.log,
+            ok: result.ok,
+            error: result.error,
+            exportFormat: result.exportFormat,
+          };
           return result.doc;
         },
         `Run plugin ${input.pluginId}`,
@@ -5996,6 +6017,63 @@ export const imageRouter = t.router({
       .toBuffer({ resolveWithObject: true });
     return rawHistogram(data);
   }),
+  // --- Slice 22: scripting / plugin API surface (§37) ---
+  scriptApiCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => {
+      const areas = input?.query ? searchScriptApi(input.query) : SCRIPT_API_AREAS;
+      return { areas, summary: scriptApiSummary() };
+    }),
+  verifyScriptApi: protectedProcedure.query(() => verifyScriptApi()),
+  scriptApiProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(async ({ input }) => {
+      try {
+        return await scriptApiProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  pluginLifecycle: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        op: z.enum(['install', 'update', 'remove', 'enable', 'disable']),
+        manifest: z.unknown().optional(),
+        pluginId: z.string().max(200).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      let log: string[] = [];
+      const doc = await mutate(
+        ctx.session.user.id,
+        input.id,
+        (d) => {
+          const state = normalizeAutomationState(d.automation);
+          let action: Parameters<typeof pluginLifecycle>[1];
+          if (input.op === 'install' || input.op === 'update') {
+            const { plugin, errors } = validatePluginManifest(input.manifest);
+            if (!plugin)
+              throw new TRPCError({ code: 'BAD_REQUEST', message: errors.join('; ') });
+            action = { op: input.op, plugin };
+          } else {
+            if (!input.pluginId)
+              throw new TRPCError({ code: 'BAD_REQUEST', message: 'pluginId is required' });
+            action = { op: input.op, pluginId: input.pluginId };
+          }
+          try {
+            const result = pluginLifecycle(state.plugins, action);
+            log = result.log;
+            d.automation = { ...state, plugins: result.plugins };
+          } catch (e) {
+            throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+          }
+          return d;
+        },
+        `Plugin ${input.op}`,
+      );
+      return { doc, log, plugins: normalizeAutomationState(doc.automation).plugins };
+    }),
   verifyMatrices: protectedProcedure
     .input(
       z
