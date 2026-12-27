@@ -118,18 +118,15 @@ describe('buildProfileDiff', () => {
     ).toEqual([]);
   });
 
-  test('a built-in profile diffs against the real defaults', () => {
-    const vscode = BUILTIN_PROFILES.find((profile) => profile.manifest.id === 'vscode');
-    if (!vscode) throw new Error('vscode profile missing');
-    const layers = vscode.manifest.stack.flatMap((kind) => {
-      const doc = vscode.layers[kind];
-      return doc ? [{ profileId: 'vscode', kind, label: doc.label, settings: doc.settings }] : [];
+  test('the Dockflow profile is the defaults: empty diff', () => {
+    const dockflow = BUILTIN_PROFILES.find((profile) => profile.manifest.id === 'dockflow');
+    if (!vscode) throw new Error('dockflow profile missing');
+    const layers = dockflow.manifest.stack.flatMap((kind) => {
+      const doc = dockflow.layers[kind];
+      return doc ? [{ profileId: 'dockflow', kind, label: doc.label, settings: doc.settings }] : [];
     });
     const diff = buildProfileDiff(layers, { ...SCHEMA_DEFAULTS, ...PROFILE_EXTRA_DEFAULTS });
-    expect(diff.length).toBeGreaterThan(10);
-    for (const entry of diff) {
-      expect(entry.contributions.length).toBeGreaterThan(0);
-    }
+    expect(diff).toEqual([]);
   });
 });
 
