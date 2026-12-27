@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'Notification badge tells the truth: outcomes recorded once, no loading entries',
+    surface: 'Status bar → Notifications',
+  },
+  {
+    date: '2026-12-27',
     title: 'Optional OS notifications: long tasks banner you when Dockflow is in the background',
     surface: 'Settings → General',
   },

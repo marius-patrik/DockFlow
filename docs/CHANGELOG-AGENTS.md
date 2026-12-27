@@ -2382,3 +2382,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   focuses window, bell history is the in-app mirror; pure
   `src/lib/os-notifications/` engine, unit tests 5/5, §13 P2 box
   flipped.
+- 2026-12-27: UX phase 26 notification-centre accuracy
+  (docs/plans/ux-phase26.md): centre records keyed by toast id via
+  pure `upsertNotification` (changed outcome replaces + re-unreads,
+  identical re-record no-op), loading toasts never record and their
+  success/error update does (all toast-manager paths incl.
+  gate-suppressed and update-into-disabled), bell menu renders all
+  retained records instead of 12; unit tests 6/6, §13 P1 box flipped.
