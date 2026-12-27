@@ -837,3 +837,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   `createOutlines`/`textOp`, auto-MCP), Type panel + point/area/path/
   vertical tools, SVG live-text attrs. Panel menus were built but never
   mounted in the toolbar contribution — wired. Smoke extended.
+- 2026-12-27: LSP slice 5 (Settings → Language Servers): lazy
+  registry browser over `lsp.servers` (search, state/source/version,
+  diagnostics totals, stderr logs, explicit install, restart) plus
+  new host-gated `lsp.stop` (auto-MCP). Remaining: trust prompt,
+  user-defined servers, multi-server sessions, settings schemas.

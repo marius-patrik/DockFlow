@@ -131,7 +131,9 @@ MCP tools incl. `lsp.install`); tier-1 registry of 16 servers
 (TypeScript via `tsc --lsp`, Biome, ESLint, JSON/HTML/CSS, Tailwind,
 Pyright, Ruff, rust-analyzer, gopls, clangd, YAML, Taplo, Bash,
 Marksman), resolved workspace-local -> managed pinned install ->
-bundled -> PATH. SSH spawn is slice 4.
+bundled -> PATH. Settings → Language Servers (slice 5) browses the
+registry with state/source/version, diagnostics totals, stderr logs,
+explicit install, restart and stop (`lsp.stop`). SSH spawn is slice 4.
 
 ### 5.3 Git / Source Control — done
 simple-git + dugite bundled git: status, stage/unstage/discard
