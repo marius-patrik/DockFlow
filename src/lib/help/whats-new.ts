@@ -1191,4 +1191,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Vector View: rulers, grid, guides, navigator, trim/presentation, outline preview, perspective presets',
     surface: 'Vector panel',
   },
+  {
+    date: '2026-12-27',
+    title: 'Video Menus: VLC menu tree with live disabled reasons, command ids and MCP tools',
+    surface: 'Video panel',
+  },
 ];

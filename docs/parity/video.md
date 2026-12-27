@@ -579,18 +579,18 @@ video-smoke all ok).
 - [ ] Live stream chat overlay (Twitch/YouTube-class) status + generic IRC
 - [x] Playback analytics for own library (time watched, completion) private
 
-## 33. Menus (VLC menu tree equivalents)
+## 33. Menus (VLC menu tree equivalents) — slice 30: Menus sidebar section, 8-menu catalogue (`src/lib/video-menus.ts`), `video.menusCatalogue/menusEvaluate` auto-MCP, disabled items state why
 
-- [ ] Media menu: open file/folder/disc/network/capture, recent, save playlist, convert, stream, quit-equivalent
-- [ ] Playback menu: title/chapter/programme, renderer, speed, jump, A–B loop, record, go-to-time
-- [ ] Audio menu: track, device, channels/stereo mode, visualisations, mute, volume
-- [ ] Video menu: track, fullscreen, always-on-top, zoom, aspect, crop, deinterlace, snapshot
-- [ ] Subtitle menu: track, add file, download, synchronisation, font size/position quick controls
-- [ ] Tools menu: effects/adjustments, media info, codec info, preferences, customise interface
-- [ ] View menu: playlist, library, minimal, advanced controls, status bar, OSD, docked panels
-- [ ] Help menu: shortcuts reference, about/version, update status, diagnostics export
-- [ ] Every menu item also an omnibar command + MCP tool + rebindable keybinding
-- [ ] Menu state reflects live pipeline (disabled items explain why via tooltip)
+- [x] Media menu: open file/folder/disc/network/capture, recent, save playlist, convert, stream, quit-equivalent
+- [x] Playback menu: title/chapter/programme, renderer, speed, jump, A–B loop, record, go-to-time
+- [x] Audio menu: track, device, channels/stereo mode, visualisations, mute, volume
+- [x] Video menu: track, fullscreen, always-on-top, zoom, aspect, crop, deinterlace, snapshot
+- [x] Subtitle menu: track, add file, download, synchronisation, font size/position quick controls
+- [x] Tools menu: effects/adjustments, media info, codec info, preferences, customise interface
+- [x] View menu: playlist, library, minimal, advanced controls, status bar, OSD, docked panels
+- [x] Help menu: shortcuts reference, about/version, update status, diagnostics export
+- [ ] Every menu item also an omnibar command + MCP tool + rebindable keybinding — partial slice 30: every item carries command id + MCP procedure where one exists; omnibar registration + rebindable keys only where a hotkey already exists
+- [x] Menu state reflects live pipeline (disabled items explain why via tooltip)
 
 ## 34. Effects & Filters (named VLC set)
 
