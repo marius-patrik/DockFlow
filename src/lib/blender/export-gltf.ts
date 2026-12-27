@@ -2,6 +2,7 @@ import { evaluateTransform } from './evaluate-constraints';
 import { evaluateCurveMesh } from './evaluate-curve';
 import { evaluateMetaballFamilyMesh } from './evaluate-metaball';
 import { evaluateModifiers } from './evaluate-modifiers';
+import { evaluateSurfaceMesh } from './evaluate-surface';
 import { faceNormal } from './mesh-operators';
 import { primitiveMesh } from './primitive-mesh';
 import type { BlenderMesh, BlenderSceneDocument, PrimitiveKind, Vec3 } from './scene-types';
@@ -252,9 +253,11 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
     const curveMesh =
       object.kind === 'curve' && object.curve
         ? evaluateCurveMesh(object.curve)
-        : object.kind === 'metaball'
-          ? evaluateMetaballFamilyMesh(document, object, true)
-          : null;
+        : object.kind === 'surface' && object.surface
+          ? evaluateSurfaceMesh(object.surface)
+          : object.kind === 'metaball'
+            ? evaluateMetaballFamilyMesh(document, object, true)
+            : null;
     if (!object.mesh && !curveMesh && (object.kind !== 'primitive' || !object.primitive)) continue;
     const baseMesh =
       object.mesh ?? curveMesh ?? (object.primitive ? primitiveMesh(object.primitive) : null);

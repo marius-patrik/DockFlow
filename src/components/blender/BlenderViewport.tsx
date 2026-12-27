@@ -12,6 +12,7 @@ import {
   metaballFamily,
 } from '@/lib/blender/evaluate-metaball';
 import { evaluateModifiers } from '@/lib/blender/evaluate-modifiers';
+import { evaluateSurfaceMesh } from '@/lib/blender/evaluate-surface';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
 import type {
@@ -66,9 +67,11 @@ export function evaluatedMesh(
     displayMesh(object) ??
     (object.kind === 'curve' && object.curve
       ? evaluateCurveMesh(object.curve)
-      : object.kind === 'metaball' && document && object.metaball?.display !== 'bounds'
-        ? evaluateMetaballFamilyMesh(document, object)
-        : null);
+      : object.kind === 'surface' && object.surface
+        ? evaluateSurfaceMesh(object.surface)
+        : object.kind === 'metaball' && document && object.metaball?.display !== 'bounds'
+          ? evaluateMetaballFamilyMesh(document, object)
+          : null);
   if (!base) return null;
   return (object.modifiers?.length ?? 0) > 0 ? evaluateModifiers(base, object.modifiers) : base;
 }
@@ -232,7 +235,7 @@ export function BlenderViewport(props: Props) {
                   .map((candidate) => [candidate.name, candidate.transform, candidate.metaball]),
               )
             : '';
-        const signature = `${editing}:${familySignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
+        const signature = `${editing}:${familySignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;
@@ -258,6 +261,45 @@ export function BlenderViewport(props: Props) {
             );
             mesh.userData.blenderId = object.id;
             node.add(mesh);
+            if (object.kind === 'surface' && object.surface && object.id === selected) {
+              // Control cage: net lines + control points for the
+              // selected surface (edit-mode dragging remains).
+              const { points, pointsU, pointsV, cyclicU, cyclicV } = object.surface;
+              const cagePositions: number[] = [];
+              const at = (u: number, v: number) =>
+                points[(v % pointsV) * pointsU + (u % pointsU)]?.co ?? [0, 0, 0];
+              for (let v = 0; v < pointsV; v++) {
+                for (let u = 0; u < pointsU; u++) {
+                  if (u + 1 < pointsU || cyclicU) cagePositions.push(...at(u, v), ...at(u + 1, v));
+                  if (v + 1 < pointsV || cyclicV) cagePositions.push(...at(u, v), ...at(u, v + 1));
+                }
+              }
+              const cageGeometry = new Three.BufferGeometry();
+              cageGeometry.setAttribute(
+                'position',
+                new Three.Float32BufferAttribute(cagePositions, 3),
+              );
+              node.add(
+                new Three.LineSegments(
+                  cageGeometry,
+                  new Three.LineBasicMaterial({ color: palette.selection }),
+                ),
+              );
+              const pointGeometry = new Three.BufferGeometry();
+              pointGeometry.setAttribute(
+                'position',
+                new Three.Float32BufferAttribute(
+                  points.flatMap((cp) => cp.co),
+                  3,
+                ),
+              );
+              node.add(
+                new Three.Points(
+                  pointGeometry,
+                  new Three.PointsMaterial({ color: palette.foreground, size: 0.06 }),
+                ),
+              );
+            }
           } else if (
             object.kind === 'mesh' &&
             object.assetId &&

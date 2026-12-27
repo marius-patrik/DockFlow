@@ -131,12 +131,7 @@ interface Direction {
   segments: number;
 }
 
-function direction(
-  count: number,
-  order: number,
-  cyclic: boolean,
-  endpoint: boolean,
-): Direction {
+function direction(count: number, order: number, cyclic: boolean, endpoint: boolean): Direction {
   const degree = Math.max(1, Math.min(order - 1, count - 1));
   const control = Array.from({ length: cyclic ? count + degree : count }, (_, i) => i % count);
   const knots = bsplineKnots(control.length, degree, cyclic, endpoint);
@@ -256,9 +251,7 @@ export function surfaceStatistics(surface: BlenderSurface): SurfaceStatistics {
         const vx = r[0] - p[0];
         const vy = r[1] - p[1];
         const vz = r[2] - p[2];
-        return (
-          Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2
-        );
+        return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
       };
       area += tri(a, b, c) + tri(a, c, d);
     }
@@ -293,10 +286,7 @@ function grid(surface: BlenderSurface): BlenderSurfacePoint[][] {
   return rows;
 }
 
-function fromGrid(
-  surface: BlenderSurface,
-  rows: BlenderSurfacePoint[][],
-): BlenderSurface {
+function fromGrid(surface: BlenderSurface, rows: BlenderSurfacePoint[][]): BlenderSurface {
   return {
     ...surface,
     points: rows.flat(),
@@ -336,7 +326,11 @@ export function applySurfaceOperator(
       return { ...surface, points };
     }
     case 'switchDirection': {
-      if (operator.axis === 'u') return fromGrid(surface, rows.map((row) => [...row].reverse()));
+      if (operator.axis === 'u')
+        return fromGrid(
+          surface,
+          rows.map((row) => [...row].reverse()),
+        );
       if (operator.axis === 'v') return fromGrid(surface, [...rows].reverse());
       // Both: transpose the net and swap the direction settings.
       const transposed = (rows[0] as BlenderSurfacePoint[]).map((_, u) =>

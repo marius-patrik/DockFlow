@@ -12,8 +12,9 @@ import {
   evaluateCurveMesh,
 } from '../lib/blender/evaluate-curve';
 import { defaultMetaball, evaluateMetaballFamilyMesh } from '../lib/blender/evaluate-metaball';
-import { defaultText } from '../lib/blender/evaluate-text';
 import { defaultModifier, evaluateModifiers } from '../lib/blender/evaluate-modifiers';
+import { defaultSurface, evaluateSurfaceMesh } from '../lib/blender/evaluate-surface';
+import { defaultText } from '../lib/blender/evaluate-text';
 import { exportGltf } from '../lib/blender/export-gltf';
 import { importGltfObjects } from '../lib/blender/import-gltf';
 import {
@@ -36,6 +37,8 @@ import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
 import { metaballElementTypeInput, metaballInput } from './blender-metaball-input';
 import { loadObject, loadScene, saveDocument, toClient, uniqueName } from './blender-scene-store';
+import { surfaceProcedures } from './blender-surface';
+import { surfaceInput, surfacePresetInput } from './blender-surface-input';
 import { refreshAllTextMeshes, refreshTextMesh, textProcedures } from './blender-text';
 import { textInput } from './blender-text-input';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -127,10 +130,21 @@ const constraintInput = z.object({
 const objectInput = z.object({
   id: z.string().min(1).max(100),
   name: z.string().trim().min(1).max(200),
-  kind: z.enum(['primitive', 'mesh', 'curve', 'metaball', 'text', 'camera', 'light', 'empty']),
+  kind: z.enum([
+    'primitive',
+    'mesh',
+    'curve',
+    'surface',
+    'metaball',
+    'text',
+    'camera',
+    'light',
+    'empty',
+  ]),
   primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
   mesh: meshInput.optional(),
   curve: curveInput.optional(),
+  surface: surfaceInput.optional(),
   metaball: metaballInput.optional(),
   text: textInput.optional(),
   assetId: z.string().max(100).optional(),
@@ -163,6 +177,7 @@ function baseMeshOf(object: BlenderObject, document?: BlenderSceneDocument) {
   if (object.mesh) return object.mesh;
   if (object.kind === 'primitive' && object.primitive) return primitiveMesh(object.primitive);
   if (object.kind === 'curve' && object.curve) return evaluateCurveMesh(object.curve);
+  if (object.kind === 'surface' && object.surface) return evaluateSurfaceMesh(object.surface);
   if (object.kind === 'metaball' && document) return evaluateMetaballFamilyMesh(document, object);
   return null;
 }
@@ -240,9 +255,19 @@ export const blenderRouter = t.router({
     .input(
       z.object({
         sceneId: z.number().int(),
-        kind: z.enum(['primitive', 'curve', 'metaball', 'text', 'camera', 'light', 'empty']),
+        kind: z.enum([
+          'primitive',
+          'curve',
+          'surface',
+          'metaball',
+          'text',
+          'camera',
+          'light',
+          'empty',
+        ]),
         metaballPreset: metaballElementTypeInput.optional(),
         curvePreset: z.enum(['bezier', 'circle', 'nurbs', 'poly']).optional(),
+        surfacePreset: surfacePresetInput.optional(),
         primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
         name: z.string().trim().min(1).max(200).optional(),
         transform: transformInput.optional(),
@@ -261,17 +286,22 @@ export const blenderRouter = t.router({
           ? (input.primitive ?? 'cube').replace(/^./, (c) => c.toUpperCase())
           : input.kind === 'curve'
             ? (input.curvePreset ?? 'bezier').replace(/^./, (c) => c.toUpperCase())
-            : input.kind === 'metaball'
-              ? 'Mball'
-              : input.kind === 'text'
-                ? 'Text'
-                : input.kind.replace(/^./, (c) => c.toUpperCase()));
+            : input.kind === 'surface'
+              ? `Surface ${(input.surfacePreset ?? 'patch').replace(/^./, (c) => c.toUpperCase())}`
+              : input.kind === 'metaball'
+                ? 'Mball'
+                : input.kind === 'text'
+                  ? 'Text'
+                  : input.kind.replace(/^./, (c) => c.toUpperCase()));
       const object: BlenderObject = {
         id: randomUUID(),
         name: uniqueName(document, baseName),
         kind: input.kind,
         ...(input.kind === 'primitive' ? { primitive: input.primitive ?? 'cube' } : {}),
         ...(input.kind === 'curve' ? { curve: defaultCurve(input.curvePreset ?? 'bezier') } : {}),
+        ...(input.kind === 'surface'
+          ? { surface: defaultSurface(input.surfacePreset ?? 'patch') }
+          : {}),
         ...(input.kind === 'metaball'
           ? { metaball: defaultMetaball(input.metaballPreset ?? 'ball') }
           : {}),
@@ -735,6 +765,7 @@ export const blenderRouter = t.router({
       object.kind = 'mesh';
       object.mesh = mesh;
       delete object.curve;
+      delete object.surface;
       delete object.metaball;
       delete object.text;
       delete object.primitive;
@@ -758,6 +789,7 @@ export const blenderRouter = t.router({
         statistics: mesh ? meshStatistics(mesh) : null,
       };
     }),
+  ...surfaceProcedures,
   ...metaballProcedures,
   ...textProcedures,
   exportGltf: protectedProcedure

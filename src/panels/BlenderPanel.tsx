@@ -13,6 +13,7 @@ import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
+import { SurfaceProperties } from '@/components/blender/SurfaceProperties';
 import { TextProperties } from '@/components/blender/TextProperties';
 import { ColorPicker } from '@/components/ColorPicker';
 import { PanelSidebar } from '@/components/PanelSidebar';
@@ -21,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { metaballFamily } from '@/lib/blender/evaluate-metaball';
+import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
 import { type MeshOperator, meshEdges, meshStatistics } from '@/lib/blender/mesh-operators';
 import type {
   BlenderObject,
@@ -88,6 +90,8 @@ export function BlenderPanel() {
   const meshOperator = useMutation(trpc.blender.meshOperator.mutationOptions());
   const updateCurve = useMutation(trpc.blender.updateCurve.mutationOptions());
   const curveOperator = useMutation(trpc.blender.curveOperator.mutationOptions());
+  const updateSurface = useMutation(trpc.blender.updateSurface.mutationOptions());
+  const surfaceOperator = useMutation(trpc.blender.surfaceOperator.mutationOptions());
   const updateMetaball = useMutation(trpc.blender.updateMetaball.mutationOptions());
   const metaballOperator = useMutation(trpc.blender.metaballOperator.mutationOptions());
   const convertToMesh = useMutation(trpc.blender.convertToMesh.mutationOptions());
@@ -276,10 +280,11 @@ export function BlenderPanel() {
   };
 
   const add = (
-    kind: 'primitive' | 'curve' | 'metaball' | 'text' | 'camera' | 'light' | 'empty',
+    kind: 'primitive' | 'curve' | 'surface' | 'metaball' | 'text' | 'camera' | 'light' | 'empty',
     primitive?: PrimitiveKind,
     curvePreset?: 'bezier' | 'circle' | 'nurbs' | 'poly',
     metaballPreset?: MetaballElementType,
+    surfacePreset?: SurfacePreset,
   ) => {
     if (sceneId === null) return;
     void runOperator(async () => {
@@ -289,6 +294,7 @@ export function BlenderPanel() {
         primitive,
         curvePreset,
         metaballPreset,
+        surfacePreset,
       });
       setSelectedId(result.object.id);
       return result;
@@ -354,6 +360,18 @@ export function BlenderPanel() {
               onSelect: () => add('metaball', undefined, undefined, metaballPreset),
             }),
           ),
+          ...(
+            [
+              ['patch', 'NURBS Patch'],
+              ['cylinder', 'NURBS Cylinder'],
+              ['sphere', 'NURBS Sphere'],
+              ['torus', 'NURBS Torus'],
+            ] as const
+          ).map(([surfacePreset, label]) => ({
+            id: `blender.add.surface.${surfacePreset}`,
+            label,
+            onSelect: () => add('surface', undefined, undefined, undefined, surfacePreset),
+          })),
           { id: 'blender.add.text', label: 'Text', onSelect: () => add('text') },
           {
             id: 'blender.add.camera',
@@ -853,6 +871,26 @@ export function BlenderPanel() {
                 onCurveOperator={(operator) =>
                   void runOperator(() =>
                     curveOperator.mutateAsync({ sceneId, objectId: selected.id, operator }),
+                  )
+                }
+                onConvertToMesh={() =>
+                  void runOperator(() =>
+                    convertToMesh.mutateAsync({ sceneId, objectId: selected.id }),
+                  )
+                }
+              />
+            )}
+            {sceneId !== null && selected.kind === 'surface' && selected.surface && (
+              <SurfaceProperties
+                surface={selected.surface}
+                onUpdateSurface={(surface) =>
+                  void runOperator(() =>
+                    updateSurface.mutateAsync({ sceneId, objectId: selected.id, surface }),
+                  )
+                }
+                onSurfaceOperator={(operator) =>
+                  void runOperator(() =>
+                    surfaceOperator.mutateAsync({ sceneId, objectId: selected.id, operator }),
                   )
                 }
                 onConvertToMesh={() =>

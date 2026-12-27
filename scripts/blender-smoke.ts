@@ -11,13 +11,19 @@ import {
   metaballStatistics,
 } from '../src/lib/blender/evaluate-metaball';
 import { defaultModifier, evaluateModifiers } from '../src/lib/blender/evaluate-modifiers';
+import {
+  applySurfaceOperator,
+  defaultSurface,
+  evaluateSurfaceMesh,
+  surfaceStatistics,
+} from '../src/lib/blender/evaluate-surface';
+import { defaultText } from '../src/lib/blender/evaluate-text';
 import { exportGltf } from '../src/lib/blender/export-gltf';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
-import { defaultText } from '../src/lib/blender/evaluate-text';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
-import { refreshTextMesh } from '../src/server/blender-text';
 import { defaultSceneDocument } from '../src/lib/blender/scene-types';
+import { refreshTextMesh } from '../src/server/blender-text';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
 import { appRouter } from '../src/server/trpc';
 
@@ -436,6 +442,48 @@ check(
   textGltf.nodes.find((node) => node.name === 'Text')?.mesh !== undefined,
 );
 
+// Slice 10 NURBS surfaces: presets, cyclic seam wrap, operators, glTF.
+const torusStats = surfaceStatistics(defaultSurface('torus'));
+check(
+  'surface torus closed both directions, analytic area',
+  torusStats.closedU &&
+    torusStats.closedV &&
+    Math.abs(torusStats.area - 4 * Math.PI * Math.PI * 1.2 * 0.45) < 1,
+);
+const cylinderMesh = evaluateSurfaceMesh(defaultSurface('cylinder'));
+check(
+  'surface cylinder seam wraps without duplicated vertices',
+  cylinderMesh !== null &&
+    cylinderMesh.vertices.length === 48 * 7 &&
+    cylinderMesh.faces.length === 48 * 6,
+);
+check(
+  'surface extrude + subdivide grow the net',
+  applySurfaceOperator(defaultSurface('patch'), { type: 'extrude', axis: 'v' }).pointsV === 5 &&
+    applySurfaceOperator(defaultSurface('patch'), { type: 'subdivide', axis: 'u' }).pointsU === 7,
+);
+const surfaceDoc = defaultSceneDocument();
+surfaceDoc.objects.push({
+  id: 'surface-1',
+  name: 'Surface Torus',
+  kind: 'surface' as const,
+  surface: defaultSurface('torus'),
+  transform: {
+    position: [0, 0, 0] as [number, number, number],
+    rotation: [0, 0, 0] as [number, number, number],
+    scale: [1, 1, 1] as [number, number, number],
+  },
+  color: '#8a8f98',
+  visible: true,
+});
+const surfaceGltf = parseGltfJson(Buffer.from(exportGltf(surfaceDoc, 'Surface'), 'utf8')) as {
+  nodes: Array<{ name: string; mesh?: number }>;
+};
+check(
+  'export includes evaluated surface mesh',
+  surfaceGltf.nodes.find((node) => node.name === 'Surface Torus')?.mesh !== undefined,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -461,6 +509,9 @@ for (const expected of [
   'dockflow_blender_updateText',
   'dockflow_blender_textStatistics',
   'dockflow_blender_convertTextToCurve',
+  'dockflow_blender_updateSurface',
+  'dockflow_blender_surfaceOperator',
+  'dockflow_blender_surfaceStatistics',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
