@@ -480,15 +480,15 @@
 
 ## Offline & downloads
 
-- [ ] Download album/playlist/artist for offline (client cache)
-- [ ] Download quality selection
-- [ ] Storage management (usage, per-playlist, clear)
-- [ ] Auto-download favourites / smart playlists
-- [ ] Download only on unmetered connection setting
-- [ ] Offline mode indicator and library filter
-- [ ] Server-side transcode cache management
-- [ ] Portable export (copy files + playlists to folder/USB structure)
-- [ ] Sync library to phone via local network (server endpoint + QR)
+- [x] Download album/playlist/artist for offline (client cache) — Offline view downloads albums/artists/playlists/smart playlists/favourites into Cache Storage with a localStorage index (slice 19)
+- [x] Download quality selection — original / high 256 / normal 128 / low 64 kbps AAC server transcodes via `?quality=` on the stream endpoint (slice 19)
+- [x] Storage management (usage, per-playlist, clear) — device usage + per-collection counts, size cap with oldest-first eviction, remove per track / clear all (slice 19)
+- [x] Auto-download favourites / smart playlists — toggle downloads missing tracks when the set or quality changes (slice 19)
+- [x] Download only on unmetered connection setting — save-data / cellular / slow effective-type block downloads (slice 19)
+- [x] Offline mode indicator and library filter — online/offline banner + downloaded-only filter (slice 19)
+- [x] Server-side transcode cache management — `data/music/transcode-cache/` usage readout + clear (slice 19)
+- [x] Portable export (copy files + playlists to folder/USB structure) — ZIP with `Artist/Album/01 - Title` paths + M3U8 playlist (slice 19)
+- [x] Sync library to phone via local network (server endpoint + QR) — `music.syncManifest` + QR payload (origin, quality, collections); phone signs in and downloads from Offline (slice 19)
 
 ## Audio analysis (server)
 

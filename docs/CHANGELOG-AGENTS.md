@@ -2051,3 +2051,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   non-printing; SVG round-trips artboards + layers; Artboard tool
   (Shift+O) + canvas overlay + Artboards/Layers panel; 28 new
   illustrator.* procedures auto-MCP. Parity 176 -> 204/714 (28 boxes).
+- 2026-12-27: Music slice 19 offline & downloads: Offline view
+  (Cache Storage downloads of albums/artists/playlists/smart
+  playlists/favourites, localStorage index), quality tiers
+  original/high-256/normal-128/low-64 AAC via `?quality=` stream
+  transcodes cached in `data/music/transcode-cache/`, storage
+  summary + cap/eviction + clear, auto-download favourites/smart,
+  unmetered-only gate, offline banner + downloaded-only filter,
+  portable ZIP export (Artist/Album paths + M3U8), phone-sync
+  manifest + QR; `music.offline*`/`portableExport`/`syncManifest`
+  auto-MCP, EN/CS/SK, pure `src/lib/music-offline.ts`, verified
+  `scripts/music-offline-smoke.ts` + unit tests. Parity
+  139 -> 148/488 (9 boxes).
