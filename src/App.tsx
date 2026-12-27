@@ -15,7 +15,7 @@ import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHe
 import { McpUiCommandHost } from '@/components/McpUiCommandHost';
 import { MruSwitcher } from '@/components/MruSwitcher';
 import { FloatingOmnibar } from '@/components/Omnibar';
-import { PinnedActivityBar, PinnedAppsHost, usePinnedPlacement } from '@/components/PinnedApps';
+import { PinnedAppsHost } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
 import { TitleBar } from '@/components/TitleBar';
@@ -133,7 +133,6 @@ import {
   useDockAreaState,
 } from '@/lib/layout';
 
-import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import {
   applySettings,
@@ -391,8 +390,7 @@ function DockflowShell() {
   const secondaryLocationSetting = useSetting<string>('general.secondaryPanelLocation');
   const secondarySidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
   const secondarySidebarSide = useAppStore((state) => state.secondarySidebarSide);
-  const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
-  const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
+  const sidebarWidthSetting = useSetting<number>('appearance.sidebarWidth');
   const secondarySidebarDefaultVisibility = useSetting<string>(
     'workbench.secondarySideBarDefaultVisibility',
   );
@@ -411,20 +409,8 @@ function DockflowShell() {
   const mainCentered = centeredLayout || (zenMode && zenCenterLayout);
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
-  const pinnedPlacement = usePinnedPlacement();
-  const pinnedActivityBarSideSetting = useSetting<string>('general.activityBarSide');
-  // Vertical pinned surfaces (activity bar / side edge dock) sit in the
-  // shell row at their own edge, independent of the main sidebar side:
-  // DOM-first is the left edge in a row, the right edge in row-reverse.
-  const pinnedSurfaceSide =
-    pinnedPlacement === 'activity-bar'
-      ? isPinnedActivityBarSide(pinnedActivityBarSideSetting)
-        ? pinnedActivityBarSideSetting
-        : 'left'
-      : null;
-  const pinnedSurface = pinnedPlacement === 'activity-bar' ? <PinnedActivityBar /> : null;
-  const pinnedSurfaceFirst =
-    pinnedSurfaceSide !== null && (pinnedSurfaceSide === 'left') !== (sidebarPosition === 'right');
+  // The pinned rail is a section of the one shell sidebar (AppSidebar),
+  // never a separate surface beside it.
   const [sidebarOpen, setSidebarOpen] = useState(
     () => loadLocalSettings().values['appearance.sidebarCollapsed'] !== true,
   );
@@ -512,18 +498,18 @@ function DockflowShell() {
     applySecondaryEnabledSettings();
   }, [secondaryPanelEnabled, secondarySidebarEnabled]);
 
-  // Secondary sidebar side setting applies live (moves its tabs;
-  // independent of the main sidebar's side).
+  // One sidebar slot: the tab area follows the canonical sidebar
+  // position live (legacy secondary side is a fallback in layout.ts).
   useEffect(() => {
     if (
-      isSecondarySidebarSide(secondarySidebarSideSetting) &&
-      secondarySidebarSideSetting !== useAppStore.getState().secondarySidebarSide
+      isSecondarySidebarSide(sidebarPosition) &&
+      sidebarPosition !== useAppStore.getState().secondarySidebarSide
     ) {
-      setSecondarySidebarSide(secondarySidebarSideSetting);
+      setSecondarySidebarSide(sidebarPosition);
     }
-  }, [secondarySidebarSideSetting]);
+  }, [sidebarPosition]);
 
-  // Secondary sidebar width setting applies live when open. First run
+  // Canonical sidebar width applies live to the tab area when open. First run
   // is skipped: a restored layout's dragged width wins over the
   // default until the user actually changes the setting.
   // workbench.secondarySideBarDefaultVisibility: a default, not a
@@ -546,10 +532,10 @@ function DockflowShell() {
       widthSettingSeen.current = true;
       return;
     }
-    if (typeof secondarySidebarWidthSetting === 'number') {
-      setSecondarySidebarWidth(secondarySidebarWidthSetting);
+    if (typeof sidebarWidthSetting === 'number') {
+      setSecondarySidebarWidth(sidebarWidthSetting);
     }
-  }, [secondarySidebarWidthSetting]);
+  }, [sidebarWidthSetting]);
 
   // Account identity for async work + mirrors: on sign-in/out/switch,
   // apply that account's own local settings before any sync write, so
@@ -1357,7 +1343,6 @@ function DockflowShell() {
           <div
             className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
           >
-            {pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
             {zenMode ? null : <AppSidebar />}
             <SidebarInset className="min-h-0 min-w-0">
               {!titlebarFull && !zenMode ? <TitleBar /> : null}
@@ -1433,7 +1418,6 @@ function DockflowShell() {
               </main>
               {!statusbarFull && !zenMode ? <AppFooter /> : null}
             </SidebarInset>
-            {!pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
           </div>
           {/* Floating dock overlays; bottom activity bar takes flow
               space between the shell row and the status bar. */}
