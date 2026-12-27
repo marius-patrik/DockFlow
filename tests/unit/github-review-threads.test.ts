@@ -3,6 +3,8 @@ import {
   applySuggestionToContent,
   fetchReviewThreadState,
   isCopilotReviewer,
+  isOwnReviewComment,
+  normalizeReviewCommentReactions,
   parseSuggestion,
   reviewThreadStateByCommentId,
   suggestionBlock,
@@ -98,5 +100,34 @@ describe('review thread state', () => {
     expect(isCopilotReviewer('copilot-pull-request-reviewer[bot]')).toBe(true);
     expect(isCopilotReviewer('alice')).toBe(false);
     expect(isCopilotReviewer(null)).toBe(false);
+  });
+});
+
+describe('review comment actions (slice 46)', () => {
+  test('normalises REST reaction summaries in canonical order', () => {
+    const rows = normalizeReviewCommentReactions({ total_count: 5, heart: 3, '+1': 2 });
+    expect(rows.map((row) => row.content)).toEqual([
+      '+1',
+      '-1',
+      'laugh',
+      'hooray',
+      'confused',
+      'heart',
+      'rocket',
+      'eyes',
+    ]);
+    expect(rows[0]).toEqual({ content: '+1', emoji: '👍', count: 2 });
+    expect(rows[5]?.count).toBe(3);
+    expect(normalizeReviewCommentReactions(null).every((row) => row.count === 0)).toBe(true);
+    expect(normalizeReviewCommentReactions({ eyes: -4, rocket: 1.9 })[6]?.count).toBe(1);
+    expect(normalizeReviewCommentReactions({ eyes: -4 })[7]?.count).toBe(0);
+  });
+
+  test('own-comment gate is case-insensitive and null-safe', () => {
+    expect(isOwnReviewComment('Patrik', 'patrik')).toBe(true);
+    expect(isOwnReviewComment('patrik', 'someone')).toBe(false);
+    expect(isOwnReviewComment(null, 'patrik')).toBe(false);
+    expect(isOwnReviewComment('patrik', null)).toBe(false);
+    expect(isOwnReviewComment(undefined, undefined)).toBe(false);
   });
 });

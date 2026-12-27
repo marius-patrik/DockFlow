@@ -5108,3 +5108,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   EN/CS/SK, unit tests 14/14. Parity 285 checked / 504 open (grep);
   content controls + legacy form protection remain open. Stacked on
   `agent/document-view`.
+
+- 2026-12-27: Repository parity slice 46 review comment actions
+  (`docs/plans/github-review-comment-actions.md`): inline PR review
+  comment edit/delete on own comments (viewer-gated, edited marker)
+  + 8-reaction bar add/remove (REST create/list/delete, never-reacted
+  removal is a no-op), EN/CS/SK. Parity stays 171/5 (remaining boxes
+  have no GitHub API).
+
+- 2026-12-27: Repository parity slice 45 discussion comment actions
+  (`docs/plans/github-discussion-comments.md`): comment/reply
+  reactions + upvote toggles (subject-generic slice-42 procedures,
+  DiscussionComment fragment), comment edit/delete procedures
+  gated in UI on viewerCanUpdate/Delete, shared reaction bar,
+  EN/CS/SK. Parity stays 171/5 (remaining boxes have no GitHub API).

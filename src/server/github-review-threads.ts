@@ -4,6 +4,7 @@ import {
   applySuggestionToContent,
   COPILOT_REVIEWER_LOGIN,
   parseSuggestion,
+  REVIEW_COMMENT_REACTIONS,
 } from '@/lib/github-review-threads';
 import { githubClient, ownerRepoInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
@@ -12,7 +13,8 @@ import { protectedProcedure } from './procedure';
  * PR review-thread depth (Repository slice 43): thread resolution
  * state via GraphQL (REST review comments carry no thread id),
  * unresolve, applying a suggested change as a commit on the PR head
- * branch, and requesting a Copilot code review. Auto-MCP like every
+ * branch, requesting a Copilot code review, and (slice 46) editing,
+ * deleting and reacting to inline review comments. Auto-MCP like every
  * procedure; applying a suggestion writes to the user's PR branch
  * through their own GitHub connection, same gate as merge.
  */
@@ -132,5 +134,90 @@ export const githubReviewThreadsProcedures = {
         commitUrl: commit.commit.html_url ?? null,
         path: comment.path,
       };
+    }),
+
+  /** Edit own inline review comment (GitHub enforces authorship). */
+  githubUpdateReviewComment: protectedProcedure
+    .input(
+      ownerRepoInput.extend({
+        commentId: z.number().int().positive(),
+        body: z.string().trim().min(1).max(65_536),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      const { data } = await runGithub(() =>
+        octokit.rest.pulls.updateReviewComment({
+          owner: input.owner,
+          repo: input.repo,
+          comment_id: input.commentId,
+          body: input.body,
+        }),
+      );
+      return { id: data.id, body: data.body ?? '', updatedAt: data.updated_at };
+    }),
+
+  /** Delete own inline review comment (GitHub enforces authorship). */
+  githubDeleteReviewComment: protectedProcedure
+    .input(ownerRepoInput.extend({ commentId: z.number().int().positive() }))
+    .mutation(async ({ ctx, input }) => {
+      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      await runGithub(() =>
+        octokit.rest.pulls.deleteReviewComment({
+          owner: input.owner,
+          repo: input.repo,
+          comment_id: input.commentId,
+        }),
+      );
+      return { ok: true };
+    }),
+
+  /**
+   * Add/remove the viewer's reaction on an inline review comment.
+   * Removal lists the comment's reactions and deletes the viewer's
+   * matching one; never-reacted removal is a plain no-op.
+   */
+  githubReviewCommentReaction: protectedProcedure
+    .input(
+      ownerRepoInput.extend({
+        commentId: z.number().int().positive(),
+        content: z.enum(REVIEW_COMMENT_REACTIONS),
+        add: z.boolean(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      const base = { owner: input.owner, repo: input.repo, comment_id: input.commentId };
+      if (input.add) {
+        await runGithub(() =>
+          octokit.rest.reactions.createForPullRequestReviewComment({
+            ...base,
+            content: input.content,
+          }),
+        );
+        return { ok: true, added: true, removed: false };
+      }
+      const [{ data: viewer }, reactions] = await Promise.all([
+        runGithub(() => octokit.rest.users.getAuthenticated()),
+        runGithub(() =>
+          octokit.paginate(octokit.rest.reactions.listForPullRequestReviewComment, {
+            ...base,
+            per_page: 100,
+          }),
+        ),
+      ]);
+      const mine = reactions.find(
+        (reaction) =>
+          reaction.content === input.content &&
+          reaction.user?.login?.toLowerCase() === viewer.login.toLowerCase(),
+      );
+      if (!mine) return { ok: true, added: false, removed: false };
+      await runGithub(() =>
+        octokit.rest.reactions.deleteForPullRequestReviewComment({
+          ...base,
+          reaction_id: mine.id,
+        }),
+      );
+      return { ok: true, added: false, removed: true };
     }),
 };

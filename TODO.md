@@ -69,9 +69,11 @@ order.
 - [ ] **13** Zed theme/profile (`agent/zed-profile` built,
       merge-pending) — Zed One Dark/Light exact hex as layer data,
       Zed theme JSON import
-- [ ] **14** Repository 44 merged (41 enterprise routing, 42
-      discussion depth, 43 review threads, 44 Dependabot fix PR:
-      171/5; remaining 5 boxes have no GitHub API)
+- [ ] **14** Repository 46 built merge-pending (41 enterprise
+      routing, 42 discussion depth, 43 review threads, 44 Dependabot
+      fix PR, 45 discussion comment actions, 46 review comment
+      edit/delete/reactions: 171/5; remaining 5 boxes have no
+      GitHub API)
 - [ ] **15** Document next (§5 Design, §6 Layout, §7 References
       built merge-pending: 192/599 on stack)
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)

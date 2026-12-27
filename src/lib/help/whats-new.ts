@@ -22,6 +22,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Inline pull request review comments can now be reacted to, and your own review comments can be edited or deleted in place',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Document Fields: the full Word field system — field dialog with categories and every field type, instruction editor with live preview, date/time, page and section numbers, references, sequences, conditionals, formulas, mail-merge fields, document properties and user information, numeric/date/general format switches, update all (F9), field codes (Alt+F9), shading options, lock/unlock/unlink, and previous/next field navigation',
     surface: 'Document → Insert → Field',
   },
@@ -53,6 +59,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Document Review: threaded comments on selections (reply, resolve, like, @mentions, previous/next), track changes with accept/reject and a reviewing pane, markup display modes and filters, document compare, restrict-editing modes, custom proofing dictionaries, thesaurus (Shift+F7) and a full word count',
     surface: 'Document → Review',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Discussion comments and replies can now be upvoted and reacted to, and your own comments can be edited or deleted in place',
+    surface: 'Repository',
   },
   {
     date: '2026-12-27',

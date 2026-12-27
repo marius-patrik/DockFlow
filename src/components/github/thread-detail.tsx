@@ -20,7 +20,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
-import { suggestionBlock } from '@/lib/github-review-threads';
+import { isOwnReviewComment, suggestionBlock } from '@/lib/github-review-threads';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { IssueRelations } from './issue-relations';
@@ -328,6 +328,10 @@ function ReviewComments({ owner, repo, number }: { owner: string; repo: string; 
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const [replyTo, setReplyTo] = useState<number | null>(null);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editBody, setEditBody] = useState('');
+  // REST reaction summaries carry no viewer state; track toggles locally.
+  const [reacted, setReacted] = useState<ReadonlySet<string>>(new Set());
   const comments = useQuery(
     trpc.integrations.githubReviewComments.queryOptions({ owner, repo, number }),
   );
@@ -356,6 +360,36 @@ function ReviewComments({ owner, repo, number }: { owner: string; repo: string; 
         invalidate();
       },
       onError: githubErrorToast(t('repository.thread.couldNotApplySuggestion')),
+    }),
+  );
+  const updateComment = useMutation(
+    trpc.integrations.githubUpdateReviewComment.mutationOptions({
+      onSuccess: () => {
+        setEditingId(null);
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.thread.couldNotEditReviewComment')),
+    }),
+  );
+  const deleteComment = useMutation(
+    trpc.integrations.githubDeleteReviewComment.mutationOptions({
+      onSuccess: () => invalidate(),
+      onError: githubErrorToast(t('repository.thread.couldNotDeleteReviewComment')),
+    }),
+  );
+  const react = useMutation(
+    trpc.integrations.githubReviewCommentReaction.mutationOptions({
+      onSuccess: (_data, variables) => {
+        setReacted((current) => {
+          const next = new Set(current);
+          const key = `${variables.commentId}:${variables.content}`;
+          if (variables.add) next.add(key);
+          else next.delete(key);
+          return next;
+        });
+        invalidate();
+      },
+      onError: githubErrorToast(t('repository.thread.couldNotReactReviewComment')),
     }),
   );
   const reply = useMutation(
@@ -398,6 +432,9 @@ function ReviewComments({ owner, repo, number }: { owner: string; repo: string; 
           </Badge>
         ) : null}
         <span>{relativeTime(item.createdAt)}</span>
+        {item.updatedAt !== item.createdAt ? (
+          <span>· {t('repository.thread.reviewCommentEdited')}</span>
+        ) : null}
         {!isReply && item.isResolved ? (
           <Badge variant="secondary">{t('repository.thread.threadResolved')}</Badge>
         ) : null}
@@ -405,7 +442,88 @@ function ReviewComments({ owner, repo, number }: { owner: string; repo: string; 
           <Badge variant="outline">{t('repository.thread.threadOutdated')}</Badge>
         ) : null}
       </span>
-      <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
+      {editingId === item.id ? (
+        <div className="grid gap-1.5">
+          <Textarea
+            value={editBody}
+            onChange={(event) => setEditBody(event.target.value)}
+            rows={4}
+            className="min-w-0"
+          />
+          <span className="flex flex-wrap gap-1.5">
+            <Button
+              size="sm"
+              className="h-7"
+              disabled={updateComment.isPending || !editBody.trim()}
+              onClick={() =>
+                updateComment.mutate({ owner, repo, commentId: item.id, body: editBody.trim() })
+              }
+            >
+              {t('repository.save')}
+            </Button>
+            <Button size="sm" variant="ghost" className="h-7" onClick={() => setEditingId(null)}>
+              {t('repository.cancel')}
+            </Button>
+          </span>
+        </div>
+      ) : (
+        <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />
+      )}
+      <span className="flex flex-wrap items-center gap-1">
+        {item.reactions.map((reaction) => {
+          const active = reacted.has(`${item.id}:${reaction.content}`);
+          return (
+            <Button
+              key={reaction.content}
+              size="sm"
+              variant={active ? 'secondary' : 'ghost'}
+              className="h-6 px-1.5 text-xs"
+              disabled={react.isPending}
+              aria-label={reaction.content}
+              onClick={() =>
+                react.mutate({
+                  owner,
+                  repo,
+                  commentId: item.id,
+                  content: reaction.content,
+                  add: !active,
+                })
+              }
+            >
+              {reaction.emoji}
+              {reaction.count > 0 ? ` ${reaction.count}` : ''}
+            </Button>
+          );
+        })}
+        {isOwnReviewComment(item.author?.login, comments.data.viewerLogin) &&
+        editingId !== item.id ? (
+          <>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-6 px-1.5 text-xs"
+              onClick={() => {
+                setEditingId(item.id);
+                setEditBody(item.body);
+              }}
+            >
+              {t('repository.thread.editReviewComment')}
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-6 px-1.5 text-xs"
+              disabled={deleteComment.isPending}
+              onClick={() => {
+                if (window.confirm(t('repository.thread.deleteReviewCommentQuestion')))
+                  deleteComment.mutate({ owner, repo, commentId: item.id });
+              }}
+            >
+              <Trash2 className="size-3" /> {t('repository.thread.deleteReviewComment')}
+            </Button>
+          </>
+        ) : null}
+      </span>
       {!isReply && item.suggestion !== null ? (
         <div className="grid gap-1.5 rounded-md border border-border p-2">
           <span className="text-xs font-medium text-muted-foreground">
