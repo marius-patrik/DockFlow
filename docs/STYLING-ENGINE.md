@@ -349,17 +349,19 @@ parameter values. Every row must be a Dockflow parameter:
 
 ## H. Motion
 
-- [x] `--motion-*` duration/easing tokens only; motion setting
-  system/full/reduced/off; OS reduced-motion collapses durations
+- [x] `--motion-*` duration/easing tokens registered as theme vars
+  (fast/base/slow/sidebar/dock/skeleton + standard/emphasized/spring/
+  dock easings); motion setting system/full/reduced/off; OS
+  reduced-motion collapses durations and always wins over vars
 - [x] Panel switches instant; colour/opacity/transform transitions
 - [ ] Entrance/exit animation per transient layer (menu, dialog,
   toast, dock reveal) as token choice
-- [ ] Dock magnification easing + neighbour falloff curve vars
+- [x] Dock easing var (`--motion-ease-dock`); neighbour falloff curve open
 - [ ] Dock bounce/attention animation + setting
 - [ ] Minimize effect choice (genie/scale/none) for floating
   windows
-- [ ] Sidebar/panel slide duration var
-- [ ] Skeleton shimmer on/off + speed
+- [x] Sidebar slide duration var (`--motion-duration-sidebar`)
+- [x] Skeleton pulse speed var (`--motion-skeleton-duration`)
 - [ ] Cursor blink rate/style vars (editor + terminal exist
   partially via settings)
 
@@ -383,7 +385,9 @@ parameter values. Every row must be a Dockflow parameter:
 
 ## J. Density & sizing
 
-- [x] Density enum scaling element heights, never spacing token
+- [x] Density enum as preset bundle over registered `--density-*`
+  theme vars (26 inputs; explicit var wins over preset), scaling
+  element heights, never spacing token
 - [x] Chrome element height with 24px target floor
 - [ ] Density per surface class (chrome, lists, forms, chat)
 - [ ] Minimum target size var enforced in verify geometry probe

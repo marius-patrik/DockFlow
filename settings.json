@@ -711,7 +711,7 @@
         {
           "key": "appearance.density",
           "label": "Density",
-          "description": "Control height and padding scale across the shell.",
+          "description": "Preset bundle over the registered --density-* theme variables (control/row heights, padding, gaps). Explicit theme-variable values win over the preset, so a profile can express a custom density.",
           "type": "select",
           "default": "comfortable",
           "options": [
@@ -901,7 +901,7 @@
         {
           "key": "appearance.motion",
           "label": "Motion",
-          "description": "Interface animation: follow your system reduced-motion setting, always full, reduced, or off. Applies immediately.",
+          "description": "Interface animation: follow your system reduced-motion setting, always full, reduced, or off. Durations/easings are --motion-* theme variables; reduced/off and OS reduced-motion always win over them. Applies immediately.",
           "type": "select",
           "default": "system",
           "options": [

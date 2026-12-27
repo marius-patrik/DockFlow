@@ -641,6 +641,20 @@
   --shadow-lg: 0 12px 32px oklch(0 0 0 / 50%);
   --overlay-blur: 4px;
   --disabled-opacity: 0.5;
+  /* Motion tokens: registered theme vars (group "Motion"), so profiles
+     pin custom durations/easings as data. appearance.motion reduced/off
+     and the OS reduced-motion query collapse durations with !important
+     (Motion + focus section), which always wins over these values. */
+  --motion-duration-fast: 120ms;
+  --motion-duration-base: 180ms;
+  --motion-duration-slow: 260ms;
+  --motion-duration-sidebar: var(--motion-duration-base);
+  --motion-duration-dock: var(--motion-duration-base);
+  --motion-ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --motion-ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-ease-dock: var(--motion-ease-spring);
+  --motion-skeleton-duration: 2s;
 }
 
 @layer base {
@@ -3379,6 +3393,10 @@ html[data-highlight-style]
 }
 [data-sidebar-section-header] svg {
   display: var(--sidebar-header-icon-display, inline-block);
+}
+
+[data-slot="skeleton"] {
+  animation-duration: var(--motion-skeleton-duration);
 }
 
 /* --- Window controls: presets + the one renderer -------------------------

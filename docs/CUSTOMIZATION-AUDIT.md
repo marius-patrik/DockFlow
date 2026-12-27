@@ -129,13 +129,13 @@ looks with hardcoded geometry inside each branch:
 
 ### F5. Density and motion: derived vars, hardcoded inputs
 
-`--density-*` (22 vars) come from a 3-value enum with literal tables in
-`index.css`; `--motion-duration-*`/`--motion-ease-*` from
-`appearance.motion`. A profile cannot express "VS Code density" or a
-custom duration except by overriding derived vars inline (which then
-fights the enum). Rework: register density/motion inputs as theme vars
-with the enum as preset that writes them; reduced-motion accessibility
-must still win over profile values.
+`--density-*` (26 vars) are registered theme vars; the 3-value
+`appearance.density` enum is a preset bundle in `index.css` writing
+them, and an explicit theme-var value wins over the preset, so a
+profile expresses a custom density as data. `--motion-duration-*`/
+`--motion-ease-*` are likewise registered (defined in `:root`);
+`appearance.motion` reduced/off and OS reduced-motion collapse
+durations with `!important` and always win over profile values.
 
 ### F6. Type scale and px/rem split
 
@@ -221,7 +221,7 @@ canvas-consumer fallbacks in `themeColorHex(name, fallback)` calls.
 ## Rework backlog (general options, in order)
 
 1. ~~Window-controls parameter set; macOS/Windows as profile presets (F4).~~ Done.
-2. Density/motion inputs as theme vars, enums as presets (F5).
+2. ~~Density/motion inputs as theme vars, enums as presets (F5).~~ Done.
 3. Type scale registration + weight/tracking inputs; px→rem in chrome
    vars and `text-[<n>px]` burn-down (F6/F7).
 4. Shared resizable panel sidebar with persisted per-panel width (F7).
