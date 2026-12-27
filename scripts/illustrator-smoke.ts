@@ -172,7 +172,7 @@ import {
   hexToHsb,
   hsbToHex,
 } from '../src/lib/illustrator/colour';
-import { fillItem, normalizeDocument, solidPaint, strokeItem } from '../src/lib/illustrator/model';
+import { normalizeDocument, strokeItem } from '../src/lib/illustrator/model';
 
 const legacy = normalizeDocument({
   version: 1,
@@ -399,7 +399,6 @@ console.log('illustrator slice 2 smoke: all ok');
 
 // --- Slice 3: path operations + transforms -------------------------------
 import { triangulateRings } from '../src/components/illustrator/webgpu-renderer';
-import { nodeBounds } from '../src/lib/illustrator/model';
 import {
   addAnchorPoints,
   alignNodes,
