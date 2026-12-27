@@ -464,3 +464,12 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `explorer.incrementalNaming` (VS Code profile ships simple);
   all general theme-managed settings, stock defaults reproduce
   Dockflow. Parity 158 -> 164 checked / 487 open.
+- 2026-12-27: slice 9 long tail 6 (workbench behaviour, contract
+  `docs/plans/vscode-workbench-behaviour.md`) —
+  `workbench.activityBarCompact`, `workbench.listKeyboardNavigation`
+  (Explorer type-ahead simple/highlight/filter),
+  `workbench.secondarySideBarDefaultVisibility`,
+  `workbench.viewAlwaysShowHeaderActions`, `chat.commandCenterEnabled`,
+  `window.customTitleBarVisibility` auto/never/windowed; all general
+  theme-managed settings, stock defaults reproduce Dockflow.
+  Parity 164 -> 170 checked / 481 open.

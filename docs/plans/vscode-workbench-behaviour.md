@@ -75,4 +75,12 @@ Configure… edits them inline.
 
 ## Status
 
-- 2026-12-27: contract written; implementation in this slice.
+- 2026-12-27: implemented. Parity 164 -> 170 checked / 481 open
+  (6 §28 boxes flipped). Unit tests 6/6 new
+  (`tests/unit/workbench-behaviour.test.ts`) + settings-defaults and
+  workbench-chrome suites green. Remaining slice 9: long-tail keys
+  (debug/extensions/telemetry/update/trust/remote/chat, panel
+  alignment, preferred themes, terminal tabs, git parent folders,
+  editor showTabs/actions location) plus merging
+  `agent/vscode-next` / `agent/vscode-next2`. Remaining slices: 3
+  (Codicon/Seti dependency pick), 10 remainder, 11.
