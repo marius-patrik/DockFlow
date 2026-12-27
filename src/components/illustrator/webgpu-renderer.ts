@@ -66,6 +66,92 @@ function earClip(input: Vec[]): Vec[] {
   return triangles;
 }
 const midpoint = (a: Vec, b: Vec): Vec => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+function pointInRing(p: Vec, ring: Vec[]): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i];
+    const b = ring[j];
+    if (a.y > p.y !== b.y > p.y && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+function segmentsCross(a: Vec, b: Vec, c: Vec, d: Vec): boolean {
+  const cross = (p: Vec, q: Vec, r: Vec) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
+  const d1 = cross(c, d, a);
+  const d2 = cross(c, d, b);
+  const d3 = cross(a, b, c);
+  const d4 = cross(a, b, d);
+  return ((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0));
+}
+/**
+ * Triangulate a compound path's closed rings honouring the fill rule:
+ * rings nested at odd depth are holes (even-odd), or opposite-winding
+ * nested rings are holes (nonzero). Holes bridge into their outer ring.
+ */
+export function triangulateRings(rings: Vec[][], fillRule: 'nonzero' | 'evenodd'): Vec[] {
+  const valid = rings.filter((r) => r.length >= 3);
+  if (valid.length <= 1) return valid.flatMap((r) => earClip(r));
+  const depth = valid.map(
+    (ring, i) => valid.filter((other, j) => j !== i && pointInRing(ring[0], other)).length,
+  );
+  const isHole = valid.map((ring, i) => {
+    if (depth[i] === 0) return false;
+    if (fillRule === 'evenodd') return depth[i] % 2 === 1;
+    // Nonzero: hole when its winding opposes the innermost containing ring.
+    let parent = -1;
+    valid.forEach((other, j) => {
+      if (j !== i && pointInRing(ring[0], other) && (parent < 0 || depth[j] > depth[parent])) {
+        parent = j;
+      }
+    });
+    return parent >= 0 && Math.sign(signedArea(ring)) !== Math.sign(signedArea(valid[parent]));
+  });
+  const triangles: Vec[] = [];
+  valid.forEach((ring, i) => {
+    if (isHole[i]) return;
+    // Direct holes: contained by this ring, one depth deeper, no other
+    // filled ring between.
+    const holes = valid.filter(
+      (other, j) => isHole[j] && depth[j] === depth[i] + 1 && pointInRing(other[0], ring),
+    );
+    let merged = signedArea(ring) < 0 ? [...ring].reverse() : [...ring];
+    for (const hole of holes) {
+      const oriented = signedArea(hole) > 0 ? [...hole].reverse() : [...hole];
+      const start = oriented.reduce(
+        (best, p, k) => (p.x > oriented[best].x ? k : best),
+        0,
+      );
+      const holePt = oriented[start];
+      // Nearest visible merged vertex (bridge must not cross any edge).
+      let bridge = -1;
+      let bridgeDist = Infinity;
+      merged.forEach((p, k) => {
+        const d = Math.hypot(p.x - holePt.x, p.y - holePt.y);
+        if (d >= bridgeDist) return;
+        const crosses = merged.some((q, m) =>
+          segmentsCross(holePt, p, q, merged[(m + 1) % merged.length]),
+        );
+        if (!crosses) {
+          bridge = k;
+          bridgeDist = d;
+        }
+      });
+      if (bridge < 0) continue;
+      const rotated = [...oriented.slice(start), ...oriented.slice(0, start)];
+      merged = [
+        ...merged.slice(0, bridge + 1),
+        ...rotated,
+        rotated[0],
+        merged[bridge],
+        ...merged.slice(bridge + 1),
+      ];
+    }
+    triangles.push(...earClip(merged));
+  });
+  return triangles;
+}
 function subdivide(triangles: Vec[], maxEdge: number): Vec[] {
   let current = triangles;
   for (let depth = 0; depth < 7; depth++) {
@@ -346,17 +432,23 @@ export function buildVertexBatches(doc: VectorDocument, selectedId: string | nul
     for (const item of [...node.appearance.items].reverse()) {
       if (!item.visible || item.paint.type === 'none') continue;
       const opacity = node.appearance.opacity * item.opacity;
+      if (item.kind === 'fill') {
+        const rings = subpaths.filter((sp) => sp.closed).map((sp) => flattenSubpath(sp));
+        const maxEdge =
+          item.paint.type === 'pattern' ? 6 : item.paint.type === 'gradient' ? 18 : Infinity;
+        const filled = triangulateRings(
+          rings,
+          node.kind === 'path' ? (node.fillRule ?? 'nonzero') : 'nonzero',
+        );
+        const triangles = maxEdge === Infinity ? filled : subdivide(filled, maxEdge);
+        for (const p of triangles) {
+          push(item.blendMode, p, paintColorAt(item.paint, p, bounds, doc.swatches, opacity));
+        }
+        continue;
+      }
       for (const sp of subpaths) {
         const pts = flattenSubpath(sp);
-        if (item.kind === 'fill') {
-          if (!sp.closed || pts.length < 3) continue;
-          const maxEdge =
-            item.paint.type === 'pattern' ? 6 : item.paint.type === 'gradient' ? 18 : Infinity;
-          const triangles = maxEdge === Infinity ? earClip(pts) : subdivide(earClip(pts), maxEdge);
-          for (const p of triangles) {
-            push(item.blendMode, p, paintColorAt(item.paint, p, bounds, doc.swatches, opacity));
-          }
-        } else if (item.stroke) {
+        if (item.stroke) {
           for (const polygon of strokePolygons(pts, sp.closed, item.stroke)) {
             const triangles =
               item.paint.type === 'solid' ? earClip(polygon) : subdivide(earClip(polygon), 14);
@@ -708,19 +800,22 @@ export class IllustratorRenderer {
         ctx.save();
         ctx.globalAlpha = node.appearance.opacity * item.opacity;
         ctx.globalCompositeOperation = COMPOSITE[item.blendMode];
-        for (const sp of subpaths) {
-          const pts = flattenSubpath(sp);
-          if (item.kind === 'fill') {
+        if (item.kind === 'fill') {
+          ctx.beginPath();
+          for (const sp of subpaths) {
             if (!sp.closed) continue;
-            ctx.beginPath();
-            pts.forEach((p, i) => {
+            flattenSubpath(sp).forEach((p, i) => {
               if (i === 0) ctx.moveTo(p.x, p.y);
               else ctx.lineTo(p.x, p.y);
             });
             ctx.closePath();
-            ctx.fillStyle = paint;
-            ctx.fill();
-          } else if (item.stroke) {
+          }
+          ctx.fillStyle = paint;
+          ctx.fill(node.kind === 'path' && node.fillRule === 'evenodd' ? 'evenodd' : 'nonzero');
+        }
+        for (const sp of subpaths) {
+          const pts = flattenSubpath(sp);
+          if (item.kind === 'stroke' && item.stroke) {
             const style = item.stroke;
             if (
               style.align === 'center' &&

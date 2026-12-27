@@ -137,7 +137,7 @@
 - [ ] Smooth tool: drag over path to smooth, fidelity/precision options
 - [ ] Path Eraser tool: drag to erase path sections
 - [ ] Join tool: brush over two endpoints/gaps to join and trim
-- [ ] Shaper tool: draw rough shapes, recognised as rect/circle/triangle/polygon
+- [x] Shaper tool: draw rough shapes, recognised as rect/circle/triangle/polygon
 - [ ] Shaper tool: scribble to combine shapes, scribble across to delete region
 - [ ] Shaper tool: edit recognised shape (move, resize, recolour face)
 - [ ] Shape Builder tool (Shift+M): drag across faces to merge
@@ -151,7 +151,7 @@
 - [ ] Blob Brush tool (Shift+B): merged filled brush paths, fidelity/smoothness, keep selected
 - [ ] Blob Brush options: size, angle, roundness, pressure variation
 - [ ] Eraser tool (Shift+E): erase artwork, size/angle/roundness/pressure options
-- [ ] Scissors tool (C): cut path at anchor or segment point
+- [x] Scissors tool (C): cut path at anchor or segment point
 - [ ] Knife tool: freehand/straight cut through objects (Alt for straight)
 - [ ] Line Segment tool (\): drag, Shift constrain 45°, dialog click for length/angle/fill
 - [ ] Arc tool: click dialog (length axes, type open/closed, base axis, slope, fill)
@@ -228,31 +228,31 @@
 
 ## 6. Path Operations
 
-- [ ] Pathfinder panel: Unite (add)
-- [ ] Pathfinder: Minus Front
-- [ ] Pathfinder: Intersect
-- [ ] Pathfinder: Exclude (xor)
-- [ ] Pathfinder: Divide
-- [ ] Pathfinder: Trim
-- [ ] Pathfinder: Merge
-- [ ] Pathfinder: Crop
-- [ ] Pathfinder: Outline
-- [ ] Pathfinder: Minus Back
+- [x] Pathfinder panel: Unite (add)
+- [x] Pathfinder: Minus Front
+- [x] Pathfinder: Intersect
+- [x] Pathfinder: Exclude (xor)
+- [x] Pathfinder: Divide
+- [x] Pathfinder: Trim
+- [x] Pathfinder: Merge
+- [x] Pathfinder: Crop
+- [x] Pathfinder: Outline
+- [x] Pathfinder: Minus Back
 - [ ] Pathfinder options: precision, remove redundant points, divide/outline unpainted removal
 - [ ] Pathfinder Alt-click creates compound shape (live, editable operands)
-- [ ] Compound shape expand/release; compound path make/release (Ctrl+8)
-- [ ] Compound path fill rule (even-odd) editing and reversal direction
-- [ ] Offset Path: offset amount, joins (miter/round/bevel), miter limit, as live effect and expanded
-- [ ] Outline Stroke: stroke to filled outline incl. dashes, caps, joins, variable width
+- [x] Compound shape expand/release; compound path make/release (Ctrl+8)
+- [x] Compound path fill rule (even-odd) editing and reversal direction
+- [ ] Offset Path: offset amount, joins (miter/round/bevel), miter limit, as live effect and expanded (slice 3 partial: expanded/menu form landed; see plan)
+- [ ] Outline Stroke: stroke to filled outline incl. dashes, caps, joins, variable width (slice 3 partial: expanded/menu form landed; see plan)
 - [ ] Outline Object for text/placed art where applicable
 - [ ] Simplify path: curve precision slider, angle threshold, straight lines, show original
 - [ ] Simplify with auto-simplify and point-count readout
-- [ ] Add Anchor Points (subdivide every segment)
-- [ ] Remove Anchor Points / clean up: stray points, unpainted objects, empty text paths
-- [ ] Average anchors (Ctrl+Alt+J): horizontal, vertical, both
-- [ ] Join anchors (Ctrl+J): connect endpoints, corner/smooth choice, gap join with segment
-- [ ] Join and average combined workflow (Ctrl+Alt+Shift+J)
-- [ ] Reverse path direction; direction indicator in Attributes panel
+- [x] Add Anchor Points (subdivide every segment)
+- [x] Remove Anchor Points / clean up: stray points, unpainted objects, empty text paths
+- [ ] Average anchors (Ctrl+Alt+J): horizontal, vertical, both (slice 3 partial: expanded/menu form landed; see plan)
+- [x] Join anchors (Ctrl+J): connect endpoints, corner/smooth choice, gap join with segment
+- [x] Join and average combined workflow (Ctrl+Alt+Shift+J)
+- [ ] Reverse path direction; direction indicator in Attributes panel (slice 3 partial: expanded/menu form landed; see plan)
 - [ ] Split into grid: rows/columns, gutter, guides option, total size
 - [ ] Create guides from path (Make Guides), release guides
 - [ ] Path > Blend make/release/expand (§14)
@@ -263,7 +263,7 @@
 - [ ] Expand gradient to mesh / to specified number of objects
 - [ ] Expand pattern, brush stroke, symbol, live effect each to editable paths
 - [ ] Boolean robustness: self-intersecting, coincident edges, tiny slivers, holes, open paths
-- [ ] Boolean result preserves appearance of frontmost/topmost per Illustrator rules
+- [x] Boolean result preserves appearance of frontmost/topmost per Illustrator rules
 - [ ] Path operations run server-side with progress + cancel on large selections
 - [ ] Round Corners live effect vs destructive rounding parity (§17)
 - [ ] Zig Zag, Pucker & Bloat, Twist, Roughen as path operations via effects (§17)
@@ -521,8 +521,8 @@
 - [ ] Free Transform tool (E): bounding-box move/scale/rotate; Ctrl perspective distort; Ctrl+Alt free distort; Shift constrain
 - [ ] Transform Each dialog: scale/move/rotate/reflect per object, random, preview, copy
 - [ ] Transform panel: flip horizontal/vertical buttons, shear, reference point
-- [ ] Transform Again (Ctrl+D) repeats transform + copy semantics
-- [ ] Move by arrow keys with keyboard increment preference; Shift ×10
+- [ ] Transform Again (Ctrl+D) repeats transform + copy semantics (slice 3 partial: expanded/menu form landed; see plan)
+- [x] Move by arrow keys with keyboard increment preference; Shift ×10
 - [ ] Puppet Warp tool: mesh generation, pins add/move/delete, pin overlap depth order, expand mesh
 - [ ] Puppet Warp options: density, expansion, show mesh
 - [ ] Envelope Distort: make with warp (15 styles, bend, horizontal/vertical distortion)

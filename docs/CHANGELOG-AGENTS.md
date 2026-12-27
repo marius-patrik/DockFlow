@@ -749,3 +749,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   Dispatch refuses a tree not on the claimed branch. Regression:
   `scripts/autonomy-smoke.ts` stale-slot block (temp git repo via
   `DOCKFLOW_SLOT_REPO`).
+- 2026-12-27: Vector slice 3 (path operations + transforms, parity
+  42/716): `src/lib/illustrator/path-ops.ts` + `pathfinder.ts` (full
+  Pathfinder set over Clipper2 with topmost-appearance pieces),
+  server `illustrator.pathfinder`/`outlineStroke`/`pathOp` (auto-MCP),
+  compound `fillRule` (model/SVG/WebGPU hole triangulation/Canvas2D),
+  panel multi-select + pencil/curvature/shaper/scissors tools +
+  Pathfinder/Path/Transform/Align menus. Smoke extended (areas, hole
+  triangulation, join/average, shaper recognition).

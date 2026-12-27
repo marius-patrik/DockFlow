@@ -556,8 +556,10 @@ export function exportSvg(doc: VectorDocument): string {
           `  <text x="${round(node.x)}" y="${round(node.y)}" font-size="${round(node.fontSize)}" fill="${esc(ref)}" fill-opacity="${opacity}"${blend}>${esc(node.text)}</text>`,
         );
       } else if (item.kind === 'fill') {
+        const rule =
+          node.kind === 'path' && node.fillRule === 'evenodd' ? ' fill-rule="evenodd"' : '';
         parts.push(
-          `  <path id="${esc(node.name)}" d="${d}" fill="${esc(ref)}" fill-opacity="${opacity}" stroke="none"${blend}/>`,
+          `  <path id="${esc(node.name)}" d="${d}" fill="${esc(ref)}" fill-opacity="${opacity}" stroke="none"${rule}${blend}/>`,
         );
       } else {
         const style = item.stroke ?? defaultStrokeStyle();
