@@ -547,8 +547,17 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   grouping, k/M suffixes and typed units converting into the field
   unit (`2s` in a ms field, `1GB` in an MB field); 26 schema fields
   carry a `unit` shown as a suffix and in slider readouts — unit
-  tests 11/11. Remaining: smart defaults from context, adoption
-  beyond Settings.)
+  tests 11/11. Phase 33, docs/plans/ux-phase33.md: smart defaults —
+  pure `src/lib/smart-defaults/` engine; Explorer New file suggests
+  `untitled` + the folder's majority extension (active file as
+  fallback), New folder `new-folder`, both uniquified against
+  siblings; Source Control New branch prefills from the draft commit
+  message (conventional prefix becomes branch prefix), changed paths
+  and the repo's prefix style; Database Create table prefills
+  `new_table` uniquified against the schema. Suggestions are
+  selected on focus so typing replaces them, with a localised hint —
+  unit tests 14/14. Remaining: numeric-input adoption beyond
+  Settings.)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

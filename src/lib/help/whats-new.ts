@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Create dialogs suggest a name from context: untitled.ts beside your TypeScript files, a branch name from your commit message, a free table name',
+    surface: 'Explorer / Source Control / Database',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Codespaces and Copilot in Repository account settings: create/start/stop codespaces, manage their secrets, assign Copilot seats',
     surface: 'Repository → Account settings',
   },
@@ -41,6 +47,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Numeric settings: type 2s or 1,5, clear the field safely, Esc undoes, values clamp and format on blur',
     surface: 'Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Vector drawing finished: intersection and tangent guides, snap in every tool, pencil pressure width, exact stroke preview, Free Transform (E)',
     surface: 'Vector',
   },

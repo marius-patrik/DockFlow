@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import { ClipboardPaste, Copy, FilePlus2, Music2, Scissors, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
@@ -34,6 +34,7 @@ import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
 import { openPanel } from '@/lib/layout';
 import { isMusicAudioPath, requestMusicPlayback } from '@/lib/music-shell';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
+import { suggestFileName, suggestFolderName } from '@/lib/smart-defaults/suggest-file-name';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
@@ -98,6 +99,7 @@ export function FileTree({
   const selectedFile = useActiveFilePath();
   const [dialog, setDialog] = useState<DialogState>(null);
   const [dialogValue, setDialogValue] = useState('');
+  const dialogToken = useRef(0);
   const [searchInput, setSearchInput] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [focusedEntry, setFocusedEntry] = useState<FileEntry | null>(null);
@@ -282,7 +284,30 @@ export function FileTree({
       return;
     }
     setDialog(state);
-    setDialogValue(state.kind === 'rename' ? state.entry.name : '');
+    dialogToken.current += 1;
+    if (state.kind !== 'create-file' && state.kind !== 'create-folder') {
+      setDialogValue(state.kind === 'rename' ? state.entry.name : '');
+      return;
+    }
+    // Smart default (UX phase 33): generic prefill immediately, then
+    // refine from the target folder's siblings once listed — a late
+    // fetch only replaces the generic text, never user typing.
+    const activeFileName = selectedFile?.split('/').pop();
+    const generic =
+      state.kind === 'create-file' ? suggestFileName({ activeFileName }) : suggestFolderName();
+    setDialogValue(generic);
+    const token = dialogToken.current;
+    void queryClient
+      .fetchQuery(trpc.files.list.queryOptions(state.parentPath ? { path: state.parentPath } : {}))
+      .then((data) => {
+        if (dialogToken.current !== token) return;
+        const suggestion =
+          state.kind === 'create-file'
+            ? suggestFileName({ siblings: data.entries, activeFileName })
+            : suggestFolderName(data.entries);
+        setDialogValue((current) => (current === generic ? suggestion : current));
+      })
+      .catch(() => undefined);
   };
 
   const submitDialog = () => {
@@ -591,11 +616,20 @@ export function FileTree({
                 id="file-dialog-name"
                 value={dialogValue}
                 onChange={(event) => setDialogValue(event.target.value)}
+                onFocus={(event) => {
+                  // Select the stem so typing replaces the suggestion
+                  // but keeps its extension.
+                  const dot = dialogValue.lastIndexOf('.');
+                  event.target.setSelectionRange(0, dot > 0 ? dot : dialogValue.length);
+                }}
                 onKeyDown={(event) => {
                   if (event.key === 'Enter') submitDialog();
                 }}
                 autoFocus
               />
+              {dialog.kind === 'create-file' || dialog.kind === 'create-folder' ? (
+                <p className="text-xs text-muted-foreground">{t('smartDefaultHint')}</p>
+              ) : null}
             </div>
           ) : null}
           <DialogFooter>

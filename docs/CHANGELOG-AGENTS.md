@@ -3026,3 +3026,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   `drawingSnap`, `pencilPath` pressures — auto-MCP. Unit tests
   12/12 new (`illustrator-drawing-finish`), illustrator-smoke
   slice-16 checks.
+
+- 2026-12-27 UX phase 33 (docs/plans/ux-phase33.md, §18 P1):
+  smart defaults from context. Pure `src/lib/smart-defaults/`
+  (slugify/uniqueName + file/folder/branch/table suggestions,
+  junk-tolerant, case-insensitive uniquify). Explorer New file
+  prefills `untitled` + majority sibling extension (active-file
+  fallback, late sibling fetch never overwrites typing), New folder
+  `new-folder`; Source Control New branch prefills from draft commit
+  message / changed paths / repo prefix style; Database Create
+  table prefills `new_table` uniquified against the schema, fresh
+  on each open. Suggestion selected on focus (stem only in
+  Explorer), localised `smartDefaultHint` EN/CS/SK. Unit tests
+  14/14 + i18n parity.
