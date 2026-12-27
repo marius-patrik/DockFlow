@@ -4357,3 +4357,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   Remaining: PCB/Image helpers, CAD optional fields, 3D sidebar
   (phase 37 merge-pending).
 - 2026-12-27: UX phase 41 numeric-input adoption wave 8 (PCB + Image, `docs/plans/ux-phase41.md`): every `type="number"` field in kicad sections (BoardSetup copper layers 1–32, Graphics origins, Placement helper + exact position step 0.25, Preferences helper, Routing tune target, SchematicSymbols position step 1.27, Zones helper) and image sections (Analysis sampler/scale/window, Collaboration pin 0–100, Options catalogue fields, Timeline delay unit ms/tween, TypeShape font/text/shape) renders shared `NumericInput` with `useId` ids + label association; clearing no longer commits 0/fallback 2, Esc/decimal-comma/stepping inherited. Adoption pins extended; unit tests 27/27 with numeric engine + i18n-parity. Client-only.
+- 2026-12-27: Styling tree rows (§C/§M, plan
+  `docs/plans/styling-tree-rows.md`): `--tree-row-height` (chains
+  `--density-row-height`, compact 0.75x), font-size/radius/gap/
+  padding-x + `--tree-guide-color/-width/-offset` vars (Shell group,
+  registry + index.css), consumed by `[data-tree-row]` on Explorer
+  file/folder rows; indent guides unified through `treeGuideStyle`
+  (folder rows now paint guides too), indent stays the theme-managed
+  `workbench.treeIndent` setting. VS Code ships 22px/13px square rows
+  + `#585858`/`#a9a9a9` guide stroke both modes. Unit tests
+  `tree-row-style` 4/4.

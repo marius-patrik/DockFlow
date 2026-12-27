@@ -329,7 +329,9 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Tab spacing documented multiple (`--tab-spacing` 1.5×)
 - [ ] Spacing scale tokens for panel interiors (4/8/12/16/24)
   derived from the one token, used by all panels
-- [ ] List/tree row height + indent vars per density
+- [x] List/tree row height + indent vars per density
+  (`--tree-row-height` chains `--density-row-height`, compact 0.75x;
+  indent is the theme-managed `workbench.treeIndent` setting)
 - [x] Form control padding/gap vars (`--input-padding-y`,
   `--textarea-padding-x/-y`, `--select-padding-x/-y` chaining input
   padding, `--form-field/-group/-set/-content-gap`; consumed by
@@ -575,6 +577,11 @@ parameter values. Every row must be a Dockflow parameter:
   region container, stock transparent; macOS profile ships vibrancy +
   sidebar material as data; reduce-transparency collapses it
 - [ ] Tree row height/indent/guide-line vars
+- [ ] Sidebar material var separate from shell (vibrancy)
+- [x] Tree row height/indent/guide-line vars (`--tree-row-*`
+  height/font/radius/gap/padding + `--tree-guide-color/-width/-offset`,
+  consumed by `[data-tree-row]`; VS Code ships 22px square rows +
+  guide stroke as data)
 - [x] Section header height/transform vars shared with sidebar
   header (`--sidebar-section-header-height/-font-size/-font-weight/
   -transform/-letter-spacing`, type vars chain to the sidebar-header
