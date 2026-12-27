@@ -399,3 +399,51 @@ assert(
   'slice10 tab colour xlsx round-trips',
 );
 console.log('sheet slice10 smoke: all ok');
+
+// Slice 11: Home Font/Alignment/Number formatting.
+import {
+  applyCellFormat,
+  formatCatalogue,
+  mergeCells,
+  previewNumberFormat,
+} from '../src/lib/sheet-format';
+
+const wb11 = blankWorkbook('Slice11');
+const sheet11 = wb11.sheets[wb11.sheetOrder[0]];
+sheet11.cellData = {
+  '0': { '0': { v: 'Head', t: 1 }, '1': { v: 1234.567, t: 2 } },
+  '1': { '0': { v: 'x', t: 1 }, '1': { v: -42.5, t: 2 } },
+};
+const formatted11 = applyCellFormat(wb11, {
+  range: 'A1:B2',
+  format: {
+    fontFamily: 'Georgia',
+    bold: true,
+    underline: 'double',
+    fillColor: '#ffff00',
+    border: { preset: 'all', style: 'medium', color: '#ff0000' },
+    horizontal: 'center',
+    vertical: 'middle',
+    wrap: true,
+    numberFormat: 'accounting',
+  },
+}).workbook;
+const style11 = formatted11.sheets[wb11.sheetOrder[0]].cellData['0']?.['1']?.s as Record<
+  string,
+  unknown
+>;
+assert(style11.bl === 1 && style11.ht === 2 && style11.tb === 3, 'slice11 format style');
+assert(previewNumberFormat(-42.5, 'accounting') === '$ (42.50)', 'slice11 preview');
+assert(formatCatalogue().numberFormats.length > 15, 'slice11 catalogue');
+assert(mergeCells(wb11, { range: 'A1:B1', mode: 'center' }).merged === 1, 'slice11 merge');
+const formatBytes = await workbookToXlsx(formatted11);
+const formatRoundTrip = await xlsxToWorkbook(formatBytes, 'Slice11');
+const roundStyle = formatRoundTrip.sheets[formatRoundTrip.sheetOrder[0]]?.cellData['0']?.['1']?.s as
+  | Record<string, unknown>
+  | undefined;
+assert(roundStyle?.bl === 1 && roundStyle?.ht === 2, 'slice11 style xlsx round-trips');
+assert(
+  Boolean((roundStyle?.bd as Record<string, unknown> | undefined)?.t),
+  'slice11 border xlsx round-trips',
+);
+console.log('sheet slice11 smoke: all ok');
