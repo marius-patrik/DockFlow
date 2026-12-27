@@ -33,6 +33,7 @@ import { MaterialsSection } from '@/components/cad/MaterialsSection';
 import { RenderSection } from '@/components/cad/RenderSection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { SimulationSection } from '@/components/cad/SimulationSection';
+import { SketchSection } from '@/components/cad/SketchSection';
 import { VerificationSection } from '@/components/cad/VerificationSection';
 import { VersionsSection } from '@/components/cad/VersionsSection';
 import { ViewportSection } from '@/components/cad/ViewportSection';
@@ -2327,6 +2328,7 @@ export function CadPanel() {
             void list.refetch();
           }}
         />
+        <SketchSection design={design} onChange={applyDesign} />
         <ViewportSection
           design={design}
           result={result}
