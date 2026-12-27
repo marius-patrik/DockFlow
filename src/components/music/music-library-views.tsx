@@ -2,6 +2,7 @@ import { Disc3, Heart, ListPlus, Pencil, Play, SkipForward, Star, Trash2 } from 
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
+import { ctxAttrs } from '@/lib/context-target';
 import { formatAbsoluteDateTime } from '@/lib/date-time/format-absolute-date-time';
 import {
   groupAlbums,
@@ -12,6 +13,7 @@ import {
   sortLibraryTracks,
 } from '@/lib/music-library';
 import { groupMusicFacet, type MusicFacet } from '@/lib/music-metadata';
+import { type MusicFocusTarget, musicContextType, musicTargetPayload } from '@/lib/music-shell';
 import { formatMusicDuration } from './music-queue-playlist-views';
 
 export type MusicLibrarySection =
@@ -38,6 +40,7 @@ interface Props {
   onFavourite: (track: MusicLibraryTrack) => void;
   onRemove: (track: MusicLibraryTrack) => void;
   onEditMetadata: (tracks: MusicLibraryTrack[]) => void;
+  onFocusTarget?: (target: MusicFocusTarget) => void;
 }
 
 function TrackRows({
@@ -48,6 +51,7 @@ function TrackRows({
   onFavourite,
   onRemove,
   onEditMetadata,
+  onFocusTarget,
 }: Omit<Props, 'section' | 'history'> & { label: string }) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<Set<number>>(new Set());
@@ -76,6 +80,23 @@ function TrackRows({
       {tracks.map((track, index) => (
         <div
           key={track.id}
+          {...ctxAttrs(
+            musicContextType('track'),
+            musicTargetPayload({
+              kind: 'track',
+              id: String(track.id),
+              label: track.title,
+              trackIds: [track.id],
+            }),
+          )}
+          onFocusCapture={() =>
+            onFocusTarget?.({
+              kind: 'track',
+              id: String(track.id),
+              label: track.title,
+              trackIds: [track.id],
+            })
+          }
           className="flex items-center gap-3 rounded-md px-2 py-1.5 hover:bg-muted"
         >
           <input
@@ -283,7 +304,27 @@ export function MusicLibraryView(props: Props) {
       {props.section === 'albums' && (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3">
           {albums.map((album) => (
-            <div key={album.key} className="rounded-lg border p-2">
+            <div
+              key={album.key}
+              {...ctxAttrs(
+                musicContextType('album'),
+                musicTargetPayload({
+                  kind: 'album',
+                  id: album.key,
+                  label: album.album,
+                  trackIds: album.tracks.map((track) => track.id),
+                }),
+              )}
+              onFocusCapture={() =>
+                props.onFocusTarget?.({
+                  kind: 'album',
+                  id: album.key,
+                  label: album.album,
+                  trackIds: album.tracks.map((track) => track.id),
+                })
+              }
+              className="rounded-lg border p-2"
+            >
               {album.artworkUrl ? (
                 <img
                   src={album.artworkUrl}
@@ -328,7 +369,27 @@ export function MusicLibraryView(props: Props) {
       {props.section === 'artists' && (
         <div className="flex flex-col gap-2">
           {artists.map((artist) => (
-            <div key={artist.key} className="rounded-lg border p-2">
+            <div
+              key={artist.key}
+              {...ctxAttrs(
+                musicContextType('artist'),
+                musicTargetPayload({
+                  kind: 'artist',
+                  id: artist.key,
+                  label: artist.artist,
+                  trackIds: artist.tracks.map((track) => track.id),
+                }),
+              )}
+              onFocusCapture={() =>
+                props.onFocusTarget?.({
+                  kind: 'artist',
+                  id: artist.key,
+                  label: artist.artist,
+                  trackIds: artist.tracks.map((track) => track.id),
+                })
+              }
+              className="rounded-lg border p-2"
+            >
               <div className="flex items-center gap-3">
                 {artist.artworkUrl ? (
                   <img

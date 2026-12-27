@@ -280,7 +280,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     id: 'file-tree',
     label: 'Sidebar section',
     description:
-      'Sidebar lower section: Files / Source Control / GitHub / Outline / Search, switched from its header dropdown.',
+      'Sidebar lower section: Files / Source Control / GitHub / Outline / Search / Music, switched from its header dropdown.',
     allowedRegions: ['sidebar'],
     settingsKeys: [
       'general.sidebarSection',

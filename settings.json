@@ -317,6 +317,10 @@
             {
               "label": "Search",
               "value": "search"
+            },
+            {
+              "label": "Music",
+              "value": "music"
             }
           ]
         },

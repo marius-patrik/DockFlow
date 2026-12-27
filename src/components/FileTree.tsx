@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { ClipboardPaste, Copy, FilePlus2, Scissors, Trash2 } from 'lucide-react';
+import { ClipboardPaste, Copy, FilePlus2, Music2, Scissors, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -30,6 +31,8 @@ import {
 } from '@/lib/clipboard';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { FileTypeIcon, FolderTypeIcon } from '@/lib/file-icons';
+import { openPanel } from '@/lib/layout';
+import { isMusicAudioPath, requestMusicPlayback } from '@/lib/music-shell';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import type { ToolbarAction } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
@@ -87,6 +90,7 @@ export function FileTree({
   compact?: boolean;
 }) {
   const compact = compactProp ?? density === 'compact';
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
@@ -178,6 +182,27 @@ export function FileTree({
   );
 
   const copyFile = useMutation(trpc.files.copy.mutationOptions({ onError: onMutationError }));
+  // Slice 22: Explorer open-with / send-to Music. importFromHost is
+  // host-access gated server-side; playback requests queue until the
+  // Music panel mounts.
+  const importMusic = useMutation(trpc.music.importFromHost.mutationOptions());
+  const sendToMusic = async (entry: FileEntry, play: boolean) => {
+    try {
+      const result = await importMusic.mutateAsync({ path: entry.path });
+      await queryClient.invalidateQueries({ queryKey: trpc.music.library.queryKey() });
+      toast.add({ type: 'success', title: t('music.shellAddedToLibrary') });
+      if (play) {
+        openPanel('music');
+        requestMusicPlayback({ trackIds: result.trackIds, label: entry.name });
+      }
+    } catch (error) {
+      toast.add({
+        type: 'error',
+        title: t('music.shellImportFailed'),
+        description: error instanceof Error ? error.message : undefined,
+      });
+    }
+  };
   const uploadFile = useMutation(trpc.files.upload.mutationOptions({ onError: onMutationError }));
 
   /** Paste internal file clipboard into a directory (unique-ified names). */
@@ -287,6 +312,24 @@ export function FileTree({
     return [
       ...(entry.type === 'file'
         ? [{ id: 'file.open', label: 'Open', onSelect: () => openFile(entry.path) }]
+        : []),
+      ...(entry.type === 'directory' || isMusicAudioPath(entry.path)
+        ? [
+            {
+              id: 'file.open-in-music',
+              label: t('music.shellOpenInMusic'),
+              icon: Music2,
+              disabled: importMusic.isPending,
+              onSelect: () => void sendToMusic(entry, true),
+            },
+            {
+              id: 'file.add-to-music-library',
+              label: t('music.shellAddToMusicLibrary'),
+              icon: Music2,
+              disabled: importMusic.isPending,
+              onSelect: () => void sendToMusic(entry, false),
+            },
+          ]
         : []),
       {
         id: 'file.new-file',

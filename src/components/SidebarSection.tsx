@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { cn } from 'cn';
+import { Music2 } from 'lucide-react';
 import { lazy, type ReactNode, Suspense, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -53,11 +54,16 @@ const GitHubBrowser = lazy(() =>
 const SourceControl = lazy(() =>
   import('@/components/SourceControl').then((m) => ({ default: m.SourceControl })),
 );
+const MusicSidebarSection = lazy(() =>
+  import('@/components/music/music-sidebar-section').then((m) => ({
+    default: m.MusicSidebarSection,
+  })),
+);
 
 /**
  * Sidebar lower section: the old static "Files" group label is now a
  * dropdown switching the section view — Files / Source Control / GitHub /
- * Outline / Search — persisted as general.sidebarSection (settings
+ * Outline / Search / Music — persisted as general.sidebarSection (settings
  * record: localStorage + Postgres per account). Every view is the
  * compact density variant of the same component its tab uses
  * (FileTree, SourceControl, GitHubBrowser, WorkspaceSearchResults);
@@ -67,19 +73,21 @@ const SourceControl = lazy(() =>
  * no label remnants in the icon rail.
  */
 
-export type SidebarSectionView = 'files' | 'source-control' | 'github' | 'outline' | 'search';
+export type SidebarSectionView =
+  'files' | 'source-control' | 'github' | 'outline' | 'search' | 'music';
 
 const VIEWS: Array<{
   id: SidebarSectionView;
   labelKey: string;
   label: string;
-  icon: typeof FolderTree;
+  icon: typeof FolderTree | typeof Music2;
 }> = [
   { id: 'files', labelKey: 'files', label: 'Explorer', icon: FolderTree },
   { id: 'source-control', labelKey: 'sourceControl', label: 'Source Control', icon: GitBranch },
   { id: 'github', labelKey: 'github', label: 'Repository', icon: Github },
   { id: 'outline', labelKey: 'outline', label: 'Outline', icon: List },
   { id: 'search', labelKey: 'workspaceSearch', label: 'Search', icon: Search },
+  { id: 'music', labelKey: 'music.title', label: 'Music', icon: Music2 },
 ];
 
 function isView(value: unknown): value is SidebarSectionView {
@@ -134,7 +142,9 @@ export function SidebarSection() {
         ? 'git'
         : view === 'github'
           ? 'github'
-          : null;
+          : view === 'music'
+            ? 'music'
+            : null;
   const duplicatedInTab = viewPanelId !== null && activePanelId === viewPanelId;
 
   return (
@@ -226,6 +236,10 @@ export function SidebarSection() {
           </Suspense>
         ) : view === 'outline' ? (
           <OutlineView />
+        ) : view === 'music' ? (
+          <Suspense fallback={<Skeleton className="m-2 h-24" />}>
+            <MusicSidebarSection />
+          </Suspense>
         ) : (
           <SearchView />
         )}
