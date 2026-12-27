@@ -1,15 +1,20 @@
 import { TRPCError } from '@trpc/server';
 import { and, asc, desc, eq, inArray } from 'drizzle-orm';
 import { z } from 'zod';
-import { musicHistory, musicPodcastBookmarks, musicPodcastEpisodes, musicPodcasts } from '../db/schema';
+import {
+  musicHistory,
+  musicPodcastBookmarks,
+  musicPodcastEpisodes,
+  musicPodcasts,
+} from '../db/schema';
 import {
   buildOpml,
   episodeProgressState,
   normalizeFeedUrl,
+  type PodcastFeed,
   parseOpml,
   parsePodcastDirectoryResult,
   parsePodcastFeed,
-  type PodcastFeed,
 } from '../lib/music-podcast';
 import { auth } from './auth';
 import { fetchUpstream } from './fetch-upstream';
@@ -51,11 +56,7 @@ async function fetchFeed(feedUrl: string): Promise<PodcastFeed> {
 }
 
 /** Insert feed episodes that are new by guid; returns how many were added. */
-async function syncEpisodes(
-  userId: string,
-  podcastId: number,
-  feed: PodcastFeed,
-): Promise<number> {
+async function syncEpisodes(userId: string, podcastId: number, feed: PodcastFeed): Promise<number> {
   const db = requireDb();
   const existing = await db
     .select({ guid: musicPodcastEpisodes.guid })
@@ -285,8 +286,15 @@ export const musicPodcastProcedures = {
     .input(
       z.object({
         episodeId: z.number().int(),
-        positionSec: z.number().min(0).max(60 * 60 * 24),
-        durationSec: z.number().min(0).max(60 * 60 * 24).optional(),
+        positionSec: z
+          .number()
+          .min(0)
+          .max(60 * 60 * 24),
+        durationSec: z
+          .number()
+          .min(0)
+          .max(60 * 60 * 24)
+          .optional(),
         recordHistory: z.boolean().default(false),
       }),
     )
@@ -297,8 +305,7 @@ export const musicPodcastProcedures = {
           ? Math.round(input.durationSec)
           : episode.durationSec;
       const positionSec = Math.round(input.positionSec);
-      const played =
-        episodeProgressState(positionSec, durationSec, episode.played) === 'played';
+      const played = episodeProgressState(positionSec, durationSec, episode.played) === 'played';
       const db = requireDb();
       const [row] = await db
         .update(musicPodcastEpisodes)
@@ -369,7 +376,10 @@ export const musicPodcastProcedures = {
     .input(
       z.object({
         episodeId: z.number().int(),
-        positionSec: z.number().min(0).max(60 * 60 * 24),
+        positionSec: z
+          .number()
+          .min(0)
+          .max(60 * 60 * 24),
         note: z.string().max(500).default(''),
       }),
     )
@@ -414,11 +424,20 @@ export const musicPodcastProcedures = {
       .orderBy(asc(musicPodcasts.title));
     return {
       filename: 'dockflow-podcasts.opml',
-      content: buildOpml(podcasts.map((podcast) => ({ title: podcast.title, feedUrl: podcast.feedUrl }))),
+      content: buildOpml(
+        podcasts.map((podcast) => ({ title: podcast.title, feedUrl: podcast.feedUrl })),
+      ),
     };
   }),
   podcastImportOpml: protectedProcedure
-    .input(z.object({ content: z.string().min(1).max(2 * 1024 * 1024) }))
+    .input(
+      z.object({
+        content: z
+          .string()
+          .min(1)
+          .max(2 * 1024 * 1024),
+      }),
+    )
     .mutation(async ({ ctx, input }) => {
       const subscriptions = parseOpml(input.content).slice(0, 100);
       if (!subscriptions.length) {

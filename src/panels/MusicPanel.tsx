@@ -30,6 +30,7 @@ import {
 } from '@/components/music/music-library-views';
 import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
+import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music-podcast-view';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { MusicRadioView, type PlayableStation } from '@/components/music/music-radio-view';
 import {
@@ -68,6 +69,8 @@ import { useTRPC } from '@/lib/trpc';
 interface Playable {
   trackId?: number | null;
   stationId?: number;
+  episodeId?: number;
+  resumeSec?: number;
   live?: boolean;
   title: string;
   artist: string;
@@ -105,7 +108,7 @@ export function MusicPanel() {
   const [residency, setResidency] = useState<'client' | 'server'>('server');
   const [queue, setQueue] = useState<MusicQueueState>(emptyQueue);
   const [view, setView] = useState<
-    'browse' | 'queue' | 'stats' | 'radio' | MusicLibrarySection | number
+    'browse' | 'queue' | 'stats' | 'radio' | 'podcasts' | MusicLibrarySection | number
   >('browse');
   const [positionMs, setPositionMs] = useState(0);
   const [prefs, setPrefs] = useState<PlaybackPrefs>(() =>
@@ -161,6 +164,8 @@ export function MusicPanel() {
   const persistQueue = useMutation(trpc.music.setQueue.mutationOptions());
   const recordPlay = useMutation(trpc.music.recordPlay.mutationOptions());
   const recordRadioPlay = useMutation(trpc.music.radioRecordPlay.mutationOptions());
+  const updateEpisodeProgress = useMutation(trpc.music.podcastUpdateProgress.mutationOptions());
+  const episodeProgressSavedAt = useRef(0);
   const exportLibrary = useMutation(trpc.music.exportLibrary.mutationOptions());
   const exportHistory = useMutation(trpc.music.exportHistory.mutationOptions());
   const deleteHistory = useMutation(trpc.music.deleteHistory.mutationOptions());
@@ -286,7 +291,7 @@ export function MusicPanel() {
       setNowPlaying(track);
       setPositionMs(0);
       setAbLoop({ aSec: null, bSec: null });
-      if (!track.live && !privateRef.current)
+      if (!track.live && !track.episodeId && !privateRef.current)
         recordRef.current({
           trackId: track.trackId ?? null,
           title: track.title,
@@ -295,7 +300,9 @@ export function MusicPanel() {
           artworkUrl: track.artworkUrl ?? null,
           contextLabel: '',
         });
-      setLyricsFor(track.live ? null : { artist: track.artist, title: track.title });
+      setLyricsFor(
+        track.live || track.episodeId ? null : { artist: track.artist, title: track.title },
+      );
       requestAnimationFrame(() => {
         ensureGraph();
         void graphRef.current?.ctx.resume();
@@ -380,6 +387,51 @@ export function MusicPanel() {
       url: station.hls ? station.streamUrl : `/api/music/radio/${station.id}`,
     });
   };
+
+  /** Podcast episode: same-origin proxy (Range + CORS), resume position,
+   *  progress saved back throttled from onTimeUpdate / pause / ended. */
+  const playEpisode = (episode: PlayableEpisode) => {
+    episodeProgressSavedAt.current = Date.now();
+    updateEpisodeProgress.mutate({
+      episodeId: episode.episodeId,
+      positionSec: episode.resumeSec,
+      recordHistory: !privateMode,
+    });
+    play({
+      episodeId: episode.episodeId,
+      resumeSec: episode.resumeSec,
+      title: episode.title,
+      artist: episode.podcastTitle,
+      album: t('music.podcasts'),
+      artworkUrl: episode.artworkUrl,
+      url: `/api/music/podcast-episode/${episode.episodeId}`,
+    });
+  };
+
+  const saveEpisodeProgress = useCallback(
+    (audio: HTMLAudioElement) => {
+      if (!nowPlaying?.episodeId) return;
+      episodeProgressSavedAt.current = Date.now();
+      updateEpisodeProgress.mutate(
+        {
+          episodeId: nowPlaying.episodeId,
+          positionSec: audio.currentTime,
+          durationSec: Number.isFinite(audio.duration) ? audio.duration : undefined,
+        },
+        {
+          onSuccess: () => {
+            void queryClient.invalidateQueries({
+              queryKey: trpc.music.podcastEpisodes.queryKey(),
+            });
+            void queryClient.invalidateQueries({
+              queryKey: trpc.music.podcastSubscriptions.queryKey(),
+            });
+          },
+        },
+      );
+    },
+    [nowPlaying, queryClient, trpc, updateEpisodeProgress],
+  );
 
   /** Replace the queue with a context (library/playlist) and play from index. */
   const playContext = (items: MusicQueueItem[], index: number, contextLabel: string) => {
@@ -640,6 +692,7 @@ export function MusicPanel() {
               'favourites',
               'recent',
               'radio',
+              'podcasts',
               'stats',
             ] as const
           ).map((section) => (
@@ -753,15 +806,27 @@ export function MusicPanel() {
                   setPlaying(true);
                   setBuffering(false);
                 }}
-                onPause={() => setPlaying(false)}
+                onLoadedMetadata={(event) => {
+                  if (nowPlaying.resumeSec) event.currentTarget.currentTime = nowPlaying.resumeSec;
+                }}
+                onPause={(event) => {
+                  setPlaying(false);
+                  saveEpisodeProgress(event.currentTarget);
+                }}
                 onWaiting={() => setBuffering(true)}
                 onCanPlay={() => setBuffering(false)}
                 onError={() => {
                   setBuffering(false);
                   toast.add({ type: 'error', title: t('music.playbackError') });
-                  if (!nowPlaying.live && queue.items.length > 1) stepQueue(1, true);
+                  if (!nowPlaying.live && !nowPlaying.episodeId && queue.items.length > 1)
+                    stepQueue(1, true);
                 }}
-                onEnded={() => {
+                onEnded={(event) => {
+                  if (nowPlaying.episodeId) {
+                    saveEpisodeProgress(event.currentTarget);
+                    setPlaying(false);
+                    return;
+                  }
                   if (nowPlaying.live) {
                     setPlaying(false);
                     return;
@@ -776,6 +841,8 @@ export function MusicPanel() {
                 onTimeUpdate={(event) => {
                   const audio = event.currentTarget;
                   setPositionMs(audio.currentTime * 1000);
+                  if (nowPlaying.episodeId && Date.now() - episodeProgressSavedAt.current > 10_000)
+                    saveEpisodeProgress(audio);
                   const jump = abLoopJump(abLoop, audio.currentTime);
                   if (jump != null) audio.currentTime = jump;
                 }}
@@ -909,6 +976,16 @@ export function MusicPanel() {
           <MusicRadioView
             onPlayStation={playStation}
             nowPlayingStationId={nowPlaying?.live ? (nowPlaying.stationId ?? null) : null}
+          />
+        )}
+        {view === 'podcasts' && (
+          <MusicPodcastView
+            onPlayEpisode={playEpisode}
+            nowPlayingEpisodeId={nowPlaying?.episodeId ?? null}
+            currentPositionSec={positionMs / 1000}
+            onSeekCurrent={(sec) => {
+              if (audioRef.current) audioRef.current.currentTime = sec;
+            }}
           />
         )}
         {view === 'stats' && (

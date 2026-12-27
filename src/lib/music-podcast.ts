@@ -152,8 +152,7 @@ function parseEpisode(itemXml: string, index: number): PodcastFeedEpisode | null
     audioUrl,
     audioType: tagAttr(itemXml, 'enclosure', 'type').slice(0, 100),
     durationSec: parseItunesDuration(tagText(itemXml, 'itunes:duration')),
-    publishedAt:
-      published && !Number.isNaN(published.getTime()) ? published.toISOString() : null,
+    publishedAt: published && !Number.isNaN(published.getTime()) ? published.toISOString() : null,
     episodeNo: Number.isInteger(episodeNo) && episodeNo > 0 ? episodeNo : null,
     seasonNo: Number.isInteger(seasonNo) && seasonNo > 0 ? seasonNo : null,
     chaptersUrl: tagAttr(itemXml, 'podcast:chapters', 'url').slice(0, 2000),
