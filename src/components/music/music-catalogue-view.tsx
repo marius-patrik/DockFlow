@@ -199,7 +199,7 @@ export function MusicCatalogueView() {
                   type="button"
                   aria-label={t('music.catalogueAddWishlist')}
                   onClick={() =>
-                    wishFor(track.title, track.artist || album.data.artist, album.data.title)
+                    wishFor(track.title, track.artist || album.data?.artist || '', album.data?.title ?? '')
                   }
                 >
                   <Heart className="size-4" />
