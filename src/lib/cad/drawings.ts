@@ -49,7 +49,14 @@ export type Vec2 = [number, number];
 export type Vec3 = [number, number, number];
 
 export type DrawingPrimitive =
-  | { kind: 'line'; layer: string; a: Vec2; b: Vec2; dash?: string; widthMm?: number }
+  | {
+      kind: 'line';
+      layer: string;
+      a: Vec2;
+      b: Vec2;
+      dash?: string | undefined;
+      widthMm?: number | undefined;
+    }
   | {
       kind: 'polyline';
       layer: string;
@@ -59,7 +66,7 @@ export type DrawingPrimitive =
       widthMm?: number | undefined;
     }
   | { kind: 'polygon'; layer: string; points: Vec2[]; fill: string; opacity?: number | undefined }
-  | { kind: 'circle'; layer: string; centre: Vec2; radiusMm: number; dash?: string }
+  | { kind: 'circle'; layer: string; centre: Vec2; radiusMm: number; dash?: string | undefined }
   | {
       kind: 'text';
       layer: string;

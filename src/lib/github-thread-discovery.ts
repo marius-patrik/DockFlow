@@ -272,12 +272,13 @@ export function parseIssueForm(path: string, text: string): GitHubTemplate {
       field.required = value.trim().toLowerCase() === 'true';
     } else if (key === 'multiple') field.multiple = value.trim().toLowerCase() === 'true';
     else if (['label', 'description', 'placeholder', 'value'].includes(key)) {
+      const currentField = field;
       const assign = (textValue: string) => {
-        if (key === 'label') field.label = textValue;
-        else if (key === 'description') field.description = textValue;
-        else if (key === 'placeholder') field.placeholder = textValue;
-        else if (field.type === 'markdown') field.label = textValue;
-        else field.placeholder = textValue;
+        if (key === 'label') currentField.label = textValue;
+        else if (key === 'description') currentField.description = textValue;
+        else if (key === 'placeholder') currentField.placeholder = textValue;
+        else if (currentField.type === 'markdown') currentField.label = textValue;
+        else currentField.placeholder = textValue;
       };
       if (value.trim() === '|' || value.trim() === '>') {
         blockIndent = indent;

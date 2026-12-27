@@ -188,12 +188,13 @@ export function findOpenEndpoint(
       }
     });
   }
-  return best
+  const found = best;
+  return found
     ? {
-        nodeId: best.nodeId,
-        subpathIndex: best.subpathIndex,
-        atStart: best.atStart,
-        point: best.point,
+        nodeId: found.nodeId,
+        subpathIndex: found.subpathIndex,
+        atStart: found.atStart,
+        point: found.point,
       }
     : null;
 }

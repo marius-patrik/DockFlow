@@ -779,7 +779,7 @@ export function exportSvg(doc: VectorDocument, options: ExportSvgOptions = {}): 
   // Symbol definitions first so <use> instances resolve; viewBox is the
   // definition bounds, matching instance x/y/width/height placement.
   for (const symbol of doc.symbols) {
-    const boxes = symbol.nodes.map(nodeBounds);
+    const boxes = symbol.nodes.map((node) => nodeBounds(node));
     const x = boxes.length ? Math.min(...boxes.map((b) => b.x)) : 0;
     const y = boxes.length ? Math.min(...boxes.map((b) => b.y)) : 0;
     const width = boxes.length ? Math.max(...boxes.map((b) => b.x + b.width)) - x : 100;

@@ -64,12 +64,8 @@ const clamp = (value: unknown, min: number, max: number, fallback: number) => {
   return Math.min(max, Math.max(min, n));
 };
 
-/** Junk-tolerant zone settings, KiCad defaults. */
-export function normalizeZoneSettings(
-  input: unknown,
-): Required<
-  Pick<
-    Zone,
+export type NormalizedZoneSettings = {
+  [K in
     | 'priority'
     | 'clearance'
     | 'hatch'
@@ -89,9 +85,11 @@ export function normalizeZoneSettings(
     | 'smoothing'
     | 'smoothingRadius'
     | 'islandRemoval'
-    | 'islandAreaMin'
-  >
-> & { keepout: ZoneKeepout } {
+    | 'islandAreaMin']-?: NonNullable<Zone[K]>;
+} & { keepout: ZoneKeepout };
+
+/** Junk-tolerant zone settings, KiCad defaults. */
+export function normalizeZoneSettings(input: unknown): NormalizedZoneSettings {
   const raw = (input ?? {}) as Partial<Zone>;
   const keepout = (raw.keepout ?? {}) as Partial<ZoneKeepout>;
   return {

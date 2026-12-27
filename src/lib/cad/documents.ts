@@ -32,7 +32,7 @@ export function defaultCadDocumentMeta(): CadDocumentMeta {
       fractionalInches: false,
       precision: 2,
       orientation: 'z-up',
-      standard: 'iso',
+      standard: 'ISO',
     },
     customProperties: [],
     autosave: { enabled: true, intervalMinutes: 5 },

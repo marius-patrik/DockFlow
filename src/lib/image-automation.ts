@@ -14,7 +14,7 @@ export type AutomationStep =
       invert?: boolean | undefined;
       grayscale?: boolean | undefined;
     }
-  | { kind: 'filter'; filter: string; params?: Record<string | undefined, unknown> }
+  | { kind: 'filter'; filter: string; params?: Record<string, unknown> }
   | { kind: 'resize'; width: number; height: number }
   | { kind: 'convertMode'; mode: string; colors?: number | undefined }
   | { kind: 'convertProfile'; profile: string; intent?: string | undefined }
@@ -369,7 +369,7 @@ export function dedupeFileNames(names: string[]): string[] {
 export interface ProcessorFormat {
   format: 'jpeg' | 'psd' | 'tiff' | 'png' | 'webp';
   quality?: number | undefined;
-  resizeToFit?: { width: number; height: number };
+  resizeToFit?: { width: number; height: number } | undefined;
   convertToSrgb?: boolean | undefined;
 }
 
@@ -510,7 +510,7 @@ export function validatePluginManifest(input: unknown): {
   const apiVersion = clampStr(m.apiVersion, 32) || '1.0.0';
   if (!/^1\.\d+\.\d+$/.test(apiVersion))
     errors.push(`apiVersion ${apiVersion} is not supported (scripting API 1.x)`);
-  const PERMISSIONS = [
+  const Permissions = [
     'document.read',
     'document.write',
     'selection.write',
@@ -528,7 +528,7 @@ export function validatePluginManifest(input: unknown): {
     ? [...new Set(m.permissions.filter((p): p is string => typeof p === 'string'))]
     : (required[kind] ?? []);
   for (const permission of permissions)
-    if (!PERMISSIONS.includes(permission)) errors.push(`unknown permission: ${permission}`);
+    if (!Permissions.includes(permission)) errors.push(`unknown permission: ${permission}`);
   for (const permission of required[kind] ?? [])
     if (!permissions.includes(permission))
       errors.push(`${kind} plugin must declare permission ${permission}`);

@@ -122,6 +122,7 @@ export interface AppearanceItem {
   visible: boolean;
   stroke?: StrokeStyle | undefined;
   /** Brush definition applied to this stroke item (parity §11). */
+  brushId?: string | undefined;
   /** Overprint this fill/stroke in print output (Attributes panel, §21). */
   overprint?: boolean | undefined;
 }
@@ -834,7 +835,7 @@ export interface ActionStep {
   type: 'op' | 'menu' | 'stop' | 'path' | 'conditional';
   /** Operation name for op/menu steps (see automation engine). */
   op?: string | undefined;
-  params?: Record<string | undefined, string | number | boolean> | undefined;
+  params?: Record<string, string | number | boolean> | undefined;
   message?: string | undefined;
   /** Conditional: run `op` only when the test holds. */
   condition?: 'has-selection' | 'no-selection' | 'has-text' | 'document-nonempty' | undefined;

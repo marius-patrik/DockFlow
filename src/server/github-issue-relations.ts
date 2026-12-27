@@ -99,8 +99,8 @@ interface RelationsGraphql {
       timelineItems: {
         nodes: Array<{
           createdAt: string;
-          source?: Record<string | undefined, unknown> | null;
-          subject?: Record<string | undefined, unknown> | null;
+          source?: Record<string, unknown> | null;
+          subject?: Record<string, unknown> | null;
         } | null>;
       } | null;
     } | null;

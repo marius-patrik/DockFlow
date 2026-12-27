@@ -1453,7 +1453,7 @@ export interface PresetItem {
 export type PresetLibrary = Record<PresetType, PresetItem[]>;
 
 export function emptyPresetLibrary(): PresetLibrary {
-  return Object.fromEntries(PRESET_TYPES.map((t) => [t, []])) as PresetLibrary;
+  return Object.fromEntries(PRESET_TYPES.map((t) => [t, []])) as unknown as PresetLibrary;
 }
 
 export function normalizePresetLibrary(raw: unknown): PresetLibrary {

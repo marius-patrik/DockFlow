@@ -88,7 +88,7 @@ export interface CadSketchFeature {
   name: string;
   plane: 'XY';
   /** Construction-plane feature this sketch sits on (default: XY origin). */
-  planeId?: string;
+  planeId?: string | undefined;
   entities: CadSketchEntity[];
   constraints?: CadConstraint[];
 }
@@ -1009,7 +1009,7 @@ export interface CadSimulationLoad {
   /** Force N / moment N·mm / gravity m/s² vector. */
   vector?: [number, number, number];
   /** Pressure MPa / temperature °C / heat W. */
-  magnitude?: number;
+  magnitude?: number | undefined;
 }
 
 export interface CadSimulationConstraint {
@@ -1087,7 +1087,7 @@ export interface CadSimulationResult {
   heatFluxWPerMm2?: number;
   temperatureHistory?: Array<{ timeS: number; maxC: number; meanC: number }>;
   modalFrequenciesHz?: number[];
-  modeShape?: number[];
+  modeShape?: number[] | undefined;
   bucklingLoadFactor?: number | null;
   fatigue?: {
     stressAmplitudeMpa: number;

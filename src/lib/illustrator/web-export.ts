@@ -159,7 +159,7 @@ export function planAssetExports(
   for (const asset of assets) {
     const nodes = asset.nodeIds.map((id) => byId.get(id)).filter(Boolean) as VectorNode[];
     if (nodes.length === 0) continue;
-    const boxes = nodes.map(nodeBounds);
+    const boxes = nodes.map((node) => nodeBounds(node));
     const x = Math.min(...boxes.map((b) => b.x));
     const y = Math.min(...boxes.map((b) => b.y));
     const width = Math.max(...boxes.map((b) => b.x + b.width)) - x;
