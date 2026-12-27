@@ -1220,3 +1220,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   Paragraph `textDirection` LTR/RTL (editor direction + `dir`, Typst
   `#text(dir:)`). Toolbar OpenType submenu + Paragraph direction items;
   parity 35→38 checked, unit tests + typst compile verified.
+- 2026-12-27 code quality: `BrowserPanel.tsx` split 1227 → 655 lines —
+  page-events/keybindings hooks, toolbar builder, find bar, frame content
+  and clear dialogs extracted to `src/components/browser/*` (mechanical,
+  behaviour identical).
