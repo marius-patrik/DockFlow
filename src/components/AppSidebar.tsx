@@ -45,9 +45,13 @@ export function AppSidebar() {
     isShellRegionHidden(state.shellLayout, 'statusbar'),
   );
   const titlebarOffset =
-    titlebarPlacement === 'inset' || titlebarHidden ? '0px' : 'var(--titlebar-height-px)';
+    titlebarPlacement === 'inset' || (titlebarHidden && !shellEditMode)
+      ? '0px'
+      : 'var(--titlebar-height-px, 36px)';
   const statusbarOffset =
-    statusbarPlacement === 'inset' || statusbarHidden ? '0px' : 'var(--statusbar-height-px)';
+    statusbarPlacement === 'inset' || (statusbarHidden && !shellEditMode)
+      ? '0px'
+      : 'var(--statusbar-height-px, 28px)';
 
   useKeyCommand({
     id: 'view.toggle-sidebar',
@@ -93,8 +97,17 @@ export function AppSidebar() {
           with the side the rail sits on. */}
       <div
         data-sidebar-column=""
-        className="flex min-h-0 w-full min-w-0 flex-1 flex-col px-1 py-1 group-data-[collapsible=icon]:cursor-e-resize group-data-[collapsible=icon]:px-2 [[data-side=right][data-collapsible=icon]_&]:cursor-w-resize"
+        className={`relative flex min-h-0 w-full min-w-0 flex-1 flex-col px-1 py-1 group-data-[collapsible=icon]:cursor-e-resize group-data-[collapsible=icon]:px-2 [[data-side=right][data-collapsible=icon]_&]:cursor-w-resize ${
+          shellEditMode
+            ? 'min-w-56 outline-1 outline-dashed outline-primary/60 -outline-offset-1'
+            : ''
+        }`}
       >
+        {shellEditMode && sidebarHidden ? (
+          <span className="pointer-events-none absolute top-1 right-1 z-30 rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
+            Sidebar hidden — shown for editing
+          </span>
+        ) : null}
         <ShellRegion region="sidebar" onClick={expandOnEmptyClick} />
       </div>
       <SidebarRail />

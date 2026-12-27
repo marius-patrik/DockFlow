@@ -5296,3 +5296,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
+
+- 2026-12-28 layout-edit-everything: edit mode forces chrome visible
+  (zen/hidden/collapsed sidebar editable, region list with draggable
+  rows, sidebar visibility toggle restored), tab bar click-select +
+  drag-to-edge (`appearance.tabBarPosition`), generated forms for all
+  settings fields and theme variables, descriptor-driven element
+  styles, placeable chevrons. Plan `docs/plans/layout-edit-everything.md`.
