@@ -200,6 +200,7 @@ import {
 } from '@/lib/illustrator/structure';
 import { applySymbolismTool, type SymbolismTool } from '@/lib/illustrator/symbols';
 import {
+  alignNodeToPixelGrid,
   gridLines,
   guideFromRuler,
   rotateViewPoint,
@@ -625,7 +626,8 @@ export function IllustratorPanel() {
     };
   };
   const point0 = toCanvas;
-  const addNode = (node: VectorNode) => {
+  const addNode = (rawNode: VectorNode) => {
+    const node = doc.viewPrefs.alignNewObjectsToPixelGrid ? alignNodeToPixelGrid(rawNode) : rawNode;
     const placed = insertWithDrawingMode(
       doc,
       node,
@@ -3243,6 +3245,37 @@ export function IllustratorPanel() {
               )}
             {
               <svg className="absolute inset-0 h-full w-full" aria-hidden="true">
+                {doc.viewPrefs.grid &&
+                  !doc.viewPrefs.gridInFront &&
+                  gridLines(
+                    allArtboardsBounds(doc),
+                    doc.viewPrefs.gridSpacing,
+                    doc.viewPrefs.gridSubdivisions,
+                  ).map((line) =>
+                    line.orientation === 'vertical' ? (
+                      <line
+                        key={`gridb-v-${line.position}`}
+                        x1={line.position * view.scale + view.offsetX}
+                        x2={line.position * view.scale + view.offsetX}
+                        y1={0}
+                        y2="100%"
+                        stroke={doc.viewPrefs.gridColor}
+                        strokeOpacity={line.major ? 0.4 : 0.18}
+                        strokeWidth={line.major ? 1 : 0.5}
+                      />
+                    ) : (
+                      <line
+                        key={`gridb-h-${line.position}`}
+                        x1={0}
+                        x2="100%"
+                        y1={line.position * view.scale + view.offsetY}
+                        y2={line.position * view.scale + view.offsetY}
+                        stroke={doc.viewPrefs.gridColor}
+                        strokeOpacity={line.major ? 0.4 : 0.18}
+                        strokeWidth={line.major ? 1 : 0.5}
+                      />
+                    ),
+                  )}
                 {doc.artboards.map((board, index) => {
                   const guides = artboardGuides(doc, board);
                   const x = board.x * view.scale + view.offsetX;
@@ -3926,6 +3959,7 @@ export function IllustratorPanel() {
                   ),
                 )}
                 {doc.viewPrefs.grid &&
+                  doc.viewPrefs.gridInFront &&
                   gridLines(
                     allArtboardsBounds(doc),
                     doc.viewPrefs.gridSpacing,
