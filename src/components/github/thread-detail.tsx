@@ -2,17 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import {
   ArrowLeft,
-  CheckCircle2,
-  CircleDot,
   FileDiff,
   GitMerge,
   GitPullRequest,
-  LoaderCircle,
   Plus,
   Trash2,
   UserPlus,
   X,
-  XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
 import { PanelError } from '@/components/PanelStates';
@@ -25,6 +21,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
+import { CheckRow, MergeReadiness } from './pr-readiness';
 import {
   CommentCard,
   CommentComposer,
@@ -761,6 +758,7 @@ export function PullDetail({
                 body={data.body}
                 state={data.state}
               />
+              <MergeReadiness owner={owner} repo={repo} number={number} navigate={navigate} />
               <ThreadMeta
                 owner={owner}
                 repo={repo}
@@ -879,19 +877,7 @@ export function PullDetail({
             <p className="text-sm text-muted-foreground">No checks reported for this commit.</p>
           ) : (
             data.checks.map((check) => (
-              <div key={check.id} className="flex items-center gap-2 text-sm">
-                {check.status !== 'completed' ? (
-                  <LoaderCircle className="size-4 animate-spin text-warning" />
-                ) : check.conclusion === 'success' ? (
-                  <CheckCircle2 className="size-4 text-success" />
-                ) : (
-                  <XCircle className="size-4 text-destructive" />
-                )}
-                <span className="min-w-0 truncate">{check.name}</span>
-                <Badge variant="outline" className="ml-auto">
-                  {check.conclusion ?? check.status}
-                </Badge>
-              </div>
+              <CheckRow key={check.id} owner={owner} repo={repo} check={check} />
             ))
           )}
         </div>
