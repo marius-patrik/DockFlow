@@ -197,7 +197,31 @@ checklists, ADR discipline, MCP app API, watchdog self-recovery.
    437 -> 395 diagnostics with zero TS2375/TS2379 remaining; the
    395 are pre-existing non-flag errors (TS2322/2339/2345/2304
    clusters). Baseline shrunk 437 -> 395.
-   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 395,
+   Slice 7 2026-12-27: surfaces merged after slice 6 had regrown
+   the count to 585 (47 exact-optional TS2375/2379). Widened the
+   new targets (numeric-input, kicad Zone/Board + symbol-editor
+   graphics, blender UV, music formats/privacy, video
+   playlist/snapshot/streaming, CAD documents/versioning, codespaces,
+   illustrator shapes/drawing/selection, ShapeSpec.frozenBounds,
+   marker() overloads, deriveSymbol PartialUndefined), restored the
+   TS2304/TS2307 missing-name cluster (42 + 3: PinnedApps useEffect,
+   ShellLayout useSetting, Sidebar Search icon, SourceControl
+   ChangeKind/STAGE_VERB, diagram NodeData/EdgeData/marker/dashArray,
+   EffectsPanel envelope, SettingsDialogs onShowMatches, stray
+   lattice case in defaultModifier, layout documentPathFromPanelId/
+   editorPanelId, FlowPanel newDiagramKey, VideoPanel retryDelayMs,
+   WS_CONTROL_PREFIX, pdf annotationToClient — which also un-unknowns
+   PdfAnnotation — video-cast RendererDecision, cn imports), and
+   fixed root-cause clusters the diagnostics exposed: CAD
+   toolbarPins zod enum record was exhaustive and rejected the
+   default customisation at runtime (now z.partialRecord),
+   toast.success/error did not exist at runtime (added to the gated
+   wrapper), VectorDocument index signature for the bounded-JSON
+   boundary, tRPC error-handler helpers take {message} not Error.
+   Measured 585 -> 347 diagnostics, zero TS2375/2379 and zero
+   TS2304/TS2307 remaining; the 347 are pre-existing non-flag errors
+   (TS2345/2339/2322 clusters). Baseline shrunk 395 -> 347.
+   Remaining baselines 2026-12-27: exactOptionalPropertyTypes 347,
    noUncheckedIndexedAccess 13,286.
 4. **Type-aware lint + import boundaries** (typescript-eslint
    type-checked rules / boundary plugin) alongside Biome; Biome stays
