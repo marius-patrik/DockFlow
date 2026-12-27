@@ -4116,3 +4116,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   theme stack editor and context-menu editor; pure seen-state logic
   in `src/lib/surface-intro/`, unit tests 5/5, EN/CS/SK copy,
   what's-new entry, §1 box flipped. Headless screenshot pending.
+- 2026-12-27: Repository parity slice 38 i18n settings/admin surfaces
+  (`repository.settingsPage.*`, +223 keys, 1772 total): general
+  settings with feature/merge toggles, collaborators/invitations/
+  teams, rulesets, webhooks with deliveries, Actions permissions,
+  secrets/variables at repo/environment/org scope, environments,
+  deploy keys, Pages, moderation and danger zone (archive/transfer/
+  typed-confirm delete), including toasts, placeholders, aria labels,
+  empty states and interpolated counts. Permission, visibility,
+  enforcement and ruleset-rule labels localise in-component with raw
+  pass-through; names, URLs and secret names stay untranslated.
+  Dead Dialog/Textarea imports removed from settings.tsx. Smoke
+  slice-38 wiring check added (64/64); unit github-i18n +
+  i18n-parity green. Remaining deep surface (orgs) annotated in
+  parity; box stays open. Parity 170/176, 6 open. Client-only.

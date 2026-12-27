@@ -10,7 +10,7 @@ const locales = {
   sk: flattenTranslations(sk),
 };
 
-describe('github i18n (Repository slices 27-37)', () => {
+describe('github i18n (Repository slices 27-38)', () => {
   test('github namespace exists with identical keys in EN/CS/SK', () => {
     const keys = Object.fromEntries(
       Object.entries(locales).map(([locale, flat]) => [
@@ -158,6 +158,18 @@ describe('github i18n (Repository slices 27-37)', () => {
       'repository.projectsPage.groupBy',
       'repository.projectsPage.fieldsCount',
       'repository.projectsPage.renameFieldAria',
+      'repository.settingsPage.removeCollaboratorAria',
+      'repository.settingsPage.invitedAgo',
+      'repository.settingsPage.enforcementAria',
+      'repository.settingsPage.deleteRulesetAria',
+      'repository.settingsPage.updatedAgo',
+      'repository.settingsPage.deleteSecretAria',
+      'repository.settingsPage.waitBadge',
+      'repository.settingsPage.reviewersBadge',
+      'repository.settingsPage.addedAgo',
+      'repository.settingsPage.expiresAt',
+      'repository.settingsPage.transferredToast',
+      'repository.settingsPage.deleteDialogTitle',
     ]) {
       const placeholders = Object.values(locales).map((flat) =>
         [...(flat[key] ?? '').matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort(),
@@ -396,5 +408,29 @@ describe('github i18n (Repository slices 27-37)', () => {
     );
     // Nav label stays a string beside the new namespace.
     expect(locales.en['repository.projects']).toBe('Projects');
+  });
+
+  test('slice 38 settings/admin surfaces are localised and actually translated', () => {
+    const count = Object.keys(locales.en).filter((key) =>
+      key.startsWith('repository.settingsPage.'),
+    ).length;
+    expect(count).toBeGreaterThan(200);
+    expect(locales.cs['repository.settingsPage.saveGeneral']).not.toBe(
+      locales.en['repository.settingsPage.saveGeneral'],
+    );
+    expect(locales.sk['repository.settingsPage.addCollaborator']).not.toBe(
+      locales.en['repository.settingsPage.addCollaborator'],
+    );
+    expect(locales.cs['repository.settingsPage.dangerTitle']).not.toBe(
+      locales.en['repository.settingsPage.dangerTitle'],
+    );
+    expect(locales.sk['repository.settingsPage.secretsDesc']).not.toBe(
+      locales.en['repository.settingsPage.secretsDesc'],
+    );
+    expect(locales.cs['repository.settingsPage.ruleDeletion']).not.toBe(
+      locales.en['repository.settingsPage.ruleDeletion'],
+    );
+    // Tab label stays a string beside the new namespace.
+    expect(locales.en['repository.tab.settings']).toBe('Settings');
   });
 });
