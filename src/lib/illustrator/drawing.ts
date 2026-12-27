@@ -188,7 +188,13 @@ export function findOpenEndpoint(
       }
     });
   }
-  const found = best;
+  const found = best as unknown as {
+    nodeId: string;
+    subpathIndex: number;
+    atStart: boolean;
+    point: Vec;
+    d: number;
+  } | null;
   return found
     ? {
         nodeId: found.nodeId,

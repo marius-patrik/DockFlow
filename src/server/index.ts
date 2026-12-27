@@ -45,7 +45,6 @@ type SocketData =
       watchHost?: HostInfo | undefined;
       watchTimer?: ReturnType<typeof setInterval> | undefined;
       watchSnapshot?: WatchSnapshot | undefined;
-      watchSnapshot?: WatchSnapshot | undefined;
       terminal?: InstanceType<typeof Bun.Terminal> | undefined;
       proc?: ReturnType<typeof Bun.spawn> | undefined;
     }
@@ -291,22 +290,23 @@ const server = Bun.serve<SocketData>({
         return;
       }
       if (ws.data.kind === 'watch') {
-        if (ws.data.watchHost) {
-          const host = ws.data.watchHost;
+        const data = ws.data;
+        if (data.watchHost) {
+          const host = data.watchHost;
           const poll = async () => {
             try {
               const next = await remoteWatchSnapshot(host);
-              if (ws.data.watchSnapshot) {
-                const paths = diffWatchSnapshots(ws.data.watchSnapshot, next);
+              if (data.watchSnapshot) {
+                const paths = diffWatchSnapshots(data.watchSnapshot, next);
                 if (paths.length) ws.send(JSON.stringify({ type: 'change', paths }));
               }
-              ws.data.watchSnapshot = next;
+              data.watchSnapshot = next;
             } catch {
               // Transient SSH failure: keep polling, next snapshot resyncs.
             }
           };
           void poll();
-          ws.data.watchTimer = setInterval(() => void poll(), 3000);
+          data.watchTimer = setInterval(() => void poll(), 3000);
         } else {
           watchSockets.add(ws);
           ensureWatcher();

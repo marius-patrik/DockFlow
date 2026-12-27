@@ -1,5 +1,5 @@
 import { PDFDocument } from 'pdf-lib';
-import sharp, type { OverlayOptions } from 'sharp';
+import sharp, { type OverlayOptions } from 'sharp';
 
 import {
   type ActionSet,

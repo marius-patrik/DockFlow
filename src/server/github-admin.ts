@@ -714,12 +714,14 @@ export const githubAdminProcedures = {
       }
       const limit = input.limit;
       const { data } = await runGithub(() =>
-        octokit.rest.interactions.setRestrictionsForRepo({
-          owner: input.owner,
-          repo: input.repo,
-          limit,
-          expiry: input.expiry,
-        }),
+        octokit.rest.interactions.setRestrictionsForRepo(
+          omitUndefined({
+            owner: input.owner,
+            repo: input.repo,
+            limit,
+            expiry: input.expiry,
+          }),
+        ),
       );
       return { limit: data.limit, expiresAt: data.expires_at ?? null };
     }),

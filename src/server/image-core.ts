@@ -641,7 +641,7 @@ export async function savePsd(doc: ImageDocument): Promise<Buffer> {
       name: layer.name,
       hidden: !layer.visible,
       opacity: layer.opacity,
-      blendMode: toBlend(layer.blendMode),
+      blendMode: toBlend(layer.blendMode) as NonNullable<PsdLayer['blendMode']>,
       left: 0,
       top: 0,
       right: info.width,

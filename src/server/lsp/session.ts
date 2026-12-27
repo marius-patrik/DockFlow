@@ -147,7 +147,10 @@ export class LspSession {
     this.proc = proc;
     const connection = new LspConnection(
       (chunk) => {
-        const stdin = proc.stdin as { write: (data: string) => void; flush: () => Promise<void> };
+        const stdin = proc.stdin as unknown as {
+          write: (data: Uint8Array) => void;
+          flush: () => Promise<void>;
+        };
         stdin.write(chunk);
         void stdin.flush();
       },

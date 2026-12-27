@@ -584,8 +584,15 @@ export async function renderCadScene(
       if (tri.alpha >= 0.999) depthBuffer[pixel] = Math.min(depthBuffer[pixel], depth);
       let colour = tri.colour;
       if (tri.texture && tri.uv) {
-        const u = tri.uv[0][0] * bary[0] + tri.uv[1][0] * bary[1] + tri.uv[2][0] * bary[2];
-        const v = tri.uv[0][1] * bary[0] + tri.uv[1][1] * bary[1] + tri.uv[2][1] * bary[2];
+        const [uv0, uv1, uv2] = tri.uv;
+        const u =
+          (uv0?.[0] ?? 0) * (bary[0] ?? 0) +
+          (uv1?.[0] ?? 0) * (bary[1] ?? 0) +
+          (uv2?.[0] ?? 0) * (bary[2] ?? 0);
+        const v =
+          (uv0?.[1] ?? 0) * (bary[0] ?? 0) +
+          (uv1?.[1] ?? 0) * (bary[1] ?? 0) +
+          (uv2?.[1] ?? 0) * (bary[2] ?? 0);
         const tx = Math.min(tri.texture.width - 1, Math.max(0, Math.floor(u * tri.texture.width)));
         const ty = Math.min(
           tri.texture.height - 1,
