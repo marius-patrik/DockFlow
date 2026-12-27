@@ -18,6 +18,8 @@ export type GitHubRepoTab =
   | 'releases'
   | 'security'
   | 'projects'
+  | 'insights'
+  | 'packages'
   | 'settings';
 
 export type GitHubRoute =
@@ -80,6 +82,11 @@ const REPO_TABS: Record<string, GitHubRepoTab> = {
   releases: 'releases',
   security: 'security',
   projects: 'projects',
+  insights: 'insights',
+  pulse: 'insights',
+  graphs: 'insights',
+  network: 'insights',
+  packages: 'packages',
   settings: 'settings',
 };
 
