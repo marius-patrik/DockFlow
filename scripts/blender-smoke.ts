@@ -50,12 +50,6 @@ import {
   materialStatistics,
 } from '../src/lib/blender/materials';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
-import { evaluateShaderTree, shaderPreviewSvg } from '../src/lib/blender/shader-evaluate';
-import {
-  applyShaderNodeOperator,
-  defaultShaderTree,
-  SHADER_NODE_CATALOGUE,
-} from '../src/lib/blender/shader-nodes';
 import {
   applyPaintOperator,
   applyPaintStroke,
@@ -95,6 +89,12 @@ import {
   applySculptMultiresOperator,
   multiresStatistics,
 } from '../src/lib/blender/sculpt-multires';
+import { evaluateShaderTree, shaderPreviewSvg } from '../src/lib/blender/shader-evaluate';
+import {
+  applyShaderNodeOperator,
+  defaultShaderTree,
+  SHADER_NODE_CATALOGUE,
+} from '../src/lib/blender/shader-nodes';
 import {
   applyUvEditOperator,
   applyUvMapOperator,

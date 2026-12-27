@@ -6,11 +6,11 @@ import { normalizePointCloud } from './evaluate-point-cloud';
 import { evaluateSurfaceMesh } from './evaluate-surface';
 import { evaluateVolumeMesh } from './evaluate-volume';
 import { materialToGltf, normalizeMaterials } from './materials';
-import { effectiveMaterial } from './shader-evaluate';
 import { faceNormal } from './mesh-operators';
 import { primitiveMesh } from './primitive-mesh';
 import { cameraFieldOfView, defaultCamera, defaultLight } from './scene-objects';
 import type { BlenderMesh, BlenderSceneDocument, PrimitiveKind, Vec3 } from './scene-types';
+import { effectiveMaterial } from './shader-evaluate';
 import { normalizeUvData } from './uv-unwrap';
 
 /** Server-side glTF 2.0 export of the scene document: primitives become

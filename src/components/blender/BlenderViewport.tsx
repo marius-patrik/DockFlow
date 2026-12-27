@@ -16,7 +16,6 @@ import { normalizePointCloud } from '@/lib/blender/evaluate-point-cloud';
 import { evaluateSurfaceMesh } from '@/lib/blender/evaluate-surface';
 import { evaluateVolumeMesh } from '@/lib/blender/evaluate-volume';
 import { materialViewportParams, normalizeMaterials } from '@/lib/blender/materials';
-import { effectiveMaterial } from '@/lib/blender/shader-evaluate';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
 import { weightToColor } from '@/lib/blender/paint';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
@@ -27,6 +26,7 @@ import type {
   Vec3,
 } from '@/lib/blender/scene-types';
 import type { SculptDab } from '@/lib/blender/sculpt';
+import { effectiveMaterial } from '@/lib/blender/shader-evaluate';
 import { themeColorHex } from '@/lib/theme';
 import { sceneObjectHelper } from './scene-object-helpers';
 

@@ -45,7 +45,6 @@ import { curveInput, curveOperatorInput } from './blender-curve-input';
 import { latticeProcedures } from './blender-lattice';
 import { latticeInput } from './blender-lattice-input';
 import { materialProcedures } from './blender-materials';
-import { shaderNodeProcedures } from './blender-shader-nodes';
 import { materialInput, materialSlotInput } from './blender-materials-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
@@ -64,6 +63,7 @@ import {
 import { loadObject, loadScene, saveDocument, toClient, uniqueName } from './blender-scene-store';
 import { sculptProcedures } from './blender-sculpt';
 import { sculptBrushInput } from './blender-sculpt-input';
+import { shaderNodeProcedures } from './blender-shader-nodes';
 import { surfaceProcedures } from './blender-surface';
 import { surfaceInput, surfacePresetInput } from './blender-surface-input';
 import { refreshAllTextMeshes, refreshTextMesh, textProcedures } from './blender-text';

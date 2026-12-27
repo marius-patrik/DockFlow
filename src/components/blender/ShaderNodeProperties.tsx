@@ -7,11 +7,11 @@ import { evaluateShaderTree, shaderPreviewSvg } from '@/lib/blender/shader-evalu
 import {
   defaultShaderTree,
   normalizeShaderTree,
+  type ShaderNodeOperator,
+  type ShaderNodeOperatorOptions,
   searchShaderNodes,
   shaderNodeDef,
   socketsCompatible,
-  type ShaderNodeOperator,
-  type ShaderNodeOperatorOptions,
 } from '@/lib/blender/shader-nodes';
 
 /** Shader editor (slice 22, §8): searchable add menu, node list
@@ -34,7 +34,8 @@ export function ShaderNodeProperties({ material, onOperator }: Props) {
   const searchId = useId();
   const addId = useId();
   const tree = useMemo(
-    () => (material.nodeTree ? normalizeShaderTree(material.nodeTree) : defaultShaderTree(material)),
+    () =>
+      material.nodeTree ? normalizeShaderTree(material.nodeTree) : defaultShaderTree(material),
     [material],
   );
   const evaluation = useMemo(() => evaluateShaderTree(material), [material]);
@@ -162,9 +163,14 @@ export function ShaderNodeProperties({ material, onOperator }: Props) {
           </div>
 
           {Object.entries(selectedDef.propOptions ?? {}).map(([prop, options]) => (
-            <label key={prop} className="block text-xs text-muted-foreground">
+            <label
+              key={prop}
+              htmlFor={`shader-prop-${prop}`}
+              className="block text-xs text-muted-foreground"
+            >
               {prop}
               <select
+                id={`shader-prop-${prop}`}
                 aria-label={prop}
                 className={selectClass}
                 value={String(selected.props[prop] ?? options[0])}
@@ -202,9 +208,14 @@ export function ShaderNodeProperties({ material, onOperator }: Props) {
                   />
                 </label>
               ) : (
-                <label key={prop} className="block text-xs text-muted-foreground">
+                <label
+                  key={prop}
+                  htmlFor={`shader-prop-text-${prop}`}
+                  className="block text-xs text-muted-foreground"
+                >
                   {prop}
                   <Input
+                    id={`shader-prop-text-${prop}`}
                     aria-label={prop}
                     value={String(value)}
                     onChange={(e) =>
@@ -306,7 +317,10 @@ export function ShaderNodeProperties({ material, onOperator }: Props) {
             <div className="space-y-1">
               <span className="text-xs text-muted-foreground">Ramp stops</span>
               {selected.stops.map((stop, index) => (
-                <div key={`${stop.position}-${index}`} className="flex items-center gap-1">
+                <div
+                  key={`${stop.position}-${stop.color.join(',')}`}
+                  className="flex items-center gap-1"
+                >
                   <input
                     aria-label={`Stop ${index} position`}
                     type="number"

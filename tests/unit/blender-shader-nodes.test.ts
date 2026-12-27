@@ -6,8 +6,8 @@ import {
   createShaderNode,
   defaultShaderTree,
   normalizeShaderTree,
-  searchShaderNodes,
   SHADER_NODE_CATALOGUE,
+  searchShaderNodes,
   validateShaderLink,
 } from '../../src/lib/blender/shader-nodes';
 
@@ -160,8 +160,16 @@ describe('evaluation', () => {
     const glossy = nodeId(material, 'glossy');
     const mix = nodeId(material, 'mixShader');
     const output = nodeId(material, 'output');
-    applyShaderNodeOperator(material, 'setInput', { nodeId: diffuse, socket: 'Color', value: [1, 0, 0] });
-    applyShaderNodeOperator(material, 'setInput', { nodeId: glossy, socket: 'Color', value: [0, 0, 1] });
+    applyShaderNodeOperator(material, 'setInput', {
+      nodeId: diffuse,
+      socket: 'Color',
+      value: [1, 0, 0],
+    });
+    applyShaderNodeOperator(material, 'setInput', {
+      nodeId: glossy,
+      socket: 'Color',
+      value: [0, 0, 1],
+    });
     applyShaderNodeOperator(material, 'link', {
       link: { fromNode: diffuse, fromSocket: 'BSDF', toNode: mix, toSocket: 'Shader' },
     });
@@ -201,13 +209,26 @@ describe('evaluation', () => {
     const volume = nodeId(material, 'principledVolume');
     const displacement = nodeId(material, 'displacement');
     const output = nodeId(material, 'output');
-    applyShaderNodeOperator(material, 'setInput', { nodeId: volume, socket: 'Density', value: 2.5 });
-    applyShaderNodeOperator(material, 'setInput', { nodeId: displacement, socket: 'Height', value: 1 });
+    applyShaderNodeOperator(material, 'setInput', {
+      nodeId: volume,
+      socket: 'Density',
+      value: 2.5,
+    });
+    applyShaderNodeOperator(material, 'setInput', {
+      nodeId: displacement,
+      socket: 'Height',
+      value: 1,
+    });
     applyShaderNodeOperator(material, 'link', {
       link: { fromNode: volume, fromSocket: 'BSDF', toNode: output, toSocket: 'Volume' },
     });
     applyShaderNodeOperator(material, 'link', {
-      link: { fromNode: displacement, fromSocket: 'Displacement', toNode: output, toSocket: 'Displacement' },
+      link: {
+        fromNode: displacement,
+        fromSocket: 'Displacement',
+        toNode: output,
+        toSocket: 'Displacement',
+      },
     });
     const evaluation = evaluateShaderTree(material);
     expect(evaluation.volumeDensity).toBe(2.5);

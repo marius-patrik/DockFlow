@@ -180,7 +180,9 @@ export function evaluateShaderTree(
   sample: ShaderSample = {},
 ): ShaderEvaluation {
   const principled = normalizePrincipled(material.principled);
-  const tree = material.nodeTree ? normalizeShaderTree(material.nodeTree) : { nodes: [], links: [] };
+  const tree = material.nodeTree
+    ? normalizeShaderTree(material.nodeTree)
+    : { nodes: [], links: [] };
   const ctx: Context = {
     tree,
     principled,
@@ -323,14 +325,33 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       break;
     }
     case 'diffuse':
-      putS({ ...base, baseColor: col('Color'), metallic: 0, roughness: clamp(0.5 + fl('Roughness') * 0.5), transmissionWeight: 0 });
+      putS({
+        ...base,
+        baseColor: col('Color'),
+        metallic: 0,
+        roughness: clamp(0.5 + fl('Roughness') * 0.5),
+        transmissionWeight: 0,
+      });
       break;
     case 'glossy':
-      putS({ ...base, baseColor: col('Color', [1, 1, 1]), metallic: 1, roughness: clamp(fl('Roughness', 0.2)) });
+      putS({
+        ...base,
+        baseColor: col('Color', [1, 1, 1]),
+        metallic: 1,
+        roughness: clamp(fl('Roughness', 0.2)),
+      });
       break;
     case 'glass':
     case 'refraction':
-      putS({ ...base, baseColor: col('Color', [1, 1, 1]), metallic: 0, roughness: clamp(fl('Roughness')), ior: Math.max(1, fl('IOR', 1.45)), transmissionWeight: 1, alpha: node.type === 'glass' ? 0.15 : 0.4 });
+      putS({
+        ...base,
+        baseColor: col('Color', [1, 1, 1]),
+        metallic: 0,
+        roughness: clamp(fl('Roughness')),
+        ior: Math.max(1, fl('IOR', 1.45)),
+        transmissionWeight: 1,
+        alpha: node.type === 'glass' ? 0.15 : 0.4,
+      });
       break;
     case 'transparent':
       putS({ ...base, baseColor: col('Color', [1, 1, 1]), alpha: 0 });
@@ -339,7 +360,12 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       putS({ ...base, baseColor: col('Color'), subsurfaceWeight: 1, roughness: 0.8 });
       break;
     case 'emission':
-      putS({ ...base, baseColor: [0, 0, 0], emissionColor: col('Color', [1, 1, 1]), emissionStrength: Math.max(0, fl('Strength', 1)) });
+      putS({
+        ...base,
+        baseColor: [0, 0, 0],
+        emissionColor: col('Color', [1, 1, 1]),
+        emissionStrength: Math.max(0, fl('Strength', 1)),
+      });
       break;
     case 'holdout':
       putS({ ...base, baseColor: [0, 0, 0], alpha: 0, emissionStrength: 0 });
@@ -347,15 +373,29 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
     case 'toon': {
       const shade = clamp(dot(normal, view)) > fl('Size', 0.5) ? 1 : 0.35 + fl('Smooth') * 0.3;
       const color = col('Color');
-      putS({ ...base, baseColor: [color[0] * shade, color[1] * shade, color[2] * shade], roughness: 1 });
+      putS({
+        ...base,
+        baseColor: [color[0] * shade, color[1] * shade, color[2] * shade],
+        roughness: 1,
+      });
       break;
     }
     case 'velvet':
     case 'sheen':
-      putS({ ...base, baseColor: col('Color'), sheenWeight: 1, roughness: clamp(fl('Roughness', 0.5)) });
+      putS({
+        ...base,
+        baseColor: col('Color'),
+        sheenWeight: 1,
+        roughness: clamp(fl('Roughness', 0.5)),
+      });
       break;
     case 'principledHair':
-      putS({ ...base, baseColor: col('Color'), roughness: clamp(fl('Roughness', 0.3)), ior: Math.max(1, fl('IOR', 1.55)) });
+      putS({
+        ...base,
+        baseColor: col('Color'),
+        roughness: clamp(fl('Roughness', 0.3)),
+        ior: Math.max(1, fl('IOR', 1.55)),
+      });
       break;
     case 'volumeAbsorption':
     case 'volumeScatter':
@@ -365,13 +405,20 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
         ...base,
         volumeColor: col('Color', [0.5, 0.5, 0.5]),
         volumeDensity: density,
-        emissionColor: node.type === 'principledVolume' ? col('Emission Color', [0, 0, 0]) : base.emissionColor,
-        emissionStrength: node.type === 'principledVolume' ? Math.max(0, fl('Emission Strength')) : base.emissionStrength,
+        emissionColor:
+          node.type === 'principledVolume' ? col('Emission Color', [0, 0, 0]) : base.emissionColor,
+        emissionStrength:
+          node.type === 'principledVolume'
+            ? Math.max(0, fl('Emission Strength'))
+            : base.emissionStrength,
       });
       break;
     }
     case 'mixShader':
-      put('Shader', { kind: 'shader', value: blendClosures(shaderIn('Shader'), shaderIn('Shader_001'), fl('Fac', 0.5)) });
+      put('Shader', {
+        kind: 'shader',
+        value: blendClosures(shaderIn('Shader'), shaderIn('Shader_001'), fl('Fac', 0.5)),
+      });
       break;
     case 'addShader': {
       const a = shaderIn('Shader');
@@ -392,14 +439,25 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       break;
     }
     case 'textureCoordinate': {
-      putV('Generated', [clamp(position[0] + 0.5), clamp(position[1] + 0.5), clamp(position[2] + 0.5)]);
+      putV('Generated', [
+        clamp(position[0] + 0.5),
+        clamp(position[1] + 0.5),
+        clamp(position[2] + 0.5),
+      ]);
       putV('Normal', normal);
       putV('UV', [uv[0], uv[1], 0]);
       putV('Object', position);
       putV('Camera', view);
       putV('Window', [uv[0], uv[1], 0]);
       const r = dot(normal, view);
-      putV('Reflection', normalize3([2 * r * normal[0] - view[0], 2 * r * normal[1] - view[1], 2 * r * normal[2] - view[2]]));
+      putV(
+        'Reflection',
+        normalize3([
+          2 * r * normal[0] - view[0],
+          2 * r * normal[1] - view[1],
+          2 * r * normal[2] - view[2],
+        ]),
+      );
       break;
     }
     case 'geometry': {
@@ -458,7 +516,20 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       break;
     case 'lightPath':
       putF('Is Camera Ray', 1);
-      for (const name of ['Is Shadow Ray', 'Is Diffuse Ray', 'Is Glossy Ray', 'Is Singular Ray', 'Is Reflection Ray', 'Is Transmission Ray', 'Ray Length', 'Ray Depth', 'Diffuse Depth', 'Glossy Depth', 'Transparent Depth', 'Transmission Depth'])
+      for (const name of [
+        'Is Shadow Ray',
+        'Is Diffuse Ray',
+        'Is Glossy Ray',
+        'Is Singular Ray',
+        'Is Reflection Ray',
+        'Is Transmission Ray',
+        'Ray Length',
+        'Ray Depth',
+        'Diffuse Depth',
+        'Glossy Depth',
+        'Transparent Depth',
+        'Transmission Depth',
+      ])
         putF(name, 0);
       break;
     case 'ambientOcclusion':
@@ -507,13 +578,21 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       ];
       const fac = fbm(warped, fl('Detail', 2), fl('Roughness', 0.5));
       putF('Fac', fac);
-      putC('Color', [fac, fbm([warped[0] + 10, warped[1], warped[2]], fl('Detail', 2), 0.5), fbm([warped[0], warped[1] + 10, warped[2]], fl('Detail', 2), 0.5)]);
+      putC('Color', [
+        fac,
+        fbm([warped[0] + 10, warped[1], warped[2]], fl('Detail', 2), 0.5),
+        fbm([warped[0], warped[1] + 10, warped[2]], fl('Detail', 2), 0.5),
+      ]);
       break;
     }
     case 'voronoiTexture': {
       const p = texVector();
       const scale = fl('Scale', 5);
-      const cell: Vec3 = [Math.floor(p[0] * scale), Math.floor(p[1] * scale), Math.floor(p[2] * scale)];
+      const cell: Vec3 = [
+        Math.floor(p[0] * scale),
+        Math.floor(p[1] * scale),
+        Math.floor(p[2] * scale),
+      ];
       let best = 1e9;
       let second = 1e9;
       let bestCell = cell;
@@ -534,9 +613,14 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
             } else if (d < second) second = d;
           }
       const feature = String(node.props.feature ?? 'F1');
-      const distance = feature === 'F2' ? second : feature === 'distanceToEdge' ? (second - best) / 2 : best;
+      const distance =
+        feature === 'F2' ? second : feature === 'distanceToEdge' ? (second - best) / 2 : best;
       putF('Distance', distance);
-      putC('Color', [hash3(bestCell[0], bestCell[1], bestCell[2]), hash3(bestCell[1], bestCell[2], bestCell[0]), hash3(bestCell[2], bestCell[0], bestCell[1])]);
+      putC('Color', [
+        hash3(bestCell[0], bestCell[1], bestCell[2]),
+        hash3(bestCell[1], bestCell[2], bestCell[0]),
+        hash3(bestCell[2], bestCell[0], bestCell[1]),
+      ]);
       putV('Position', [bestCell[0] / scale, bestCell[1] / scale, bestCell[2] / scale]);
       putF('W', bestCell[2]);
       break;
@@ -547,10 +631,26 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       const rings = node.props.waveType === 'rings';
       const coord = rings
         ? Math.hypot(p[0] - 0.5, p[1] - 0.5, p[2]) * scale * 4
-        : (node.props.direction === 'y' ? p[1] : node.props.direction === 'z' ? p[2] : node.props.direction === 'diagonal' ? (p[0] + p[1]) / 2 : p[0]) * scale;
-      const distorted = coord + fl('Distortion') * fbm([p[0] * scale, p[1] * scale, p[2] * scale], fl('Detail', 2), fl('Detail Roughness', 0.5));
+        : (node.props.direction === 'y'
+            ? p[1]
+            : node.props.direction === 'z'
+              ? p[2]
+              : node.props.direction === 'diagonal'
+                ? (p[0] + p[1]) / 2
+                : p[0]) * scale;
+      const distorted =
+        coord +
+        fl('Distortion') *
+          fbm(
+            [p[0] * scale, p[1] * scale, p[2] * scale],
+            fl('Detail', 2),
+            fl('Detail Roughness', 0.5),
+          );
       const phase = distorted * Math.PI * 2 + fl('Phase Offset');
-      const fac = node.props.profile === 'saw' ? ((phase / (Math.PI * 2)) % 1 + 1) % 1 : 0.5 + 0.5 * Math.sin(phase);
+      const fac =
+        node.props.profile === 'saw'
+          ? (((phase / (Math.PI * 2)) % 1) + 1) % 1
+          : 0.5 + 0.5 * Math.sin(phase);
       putF('Fac', fac);
       putC('Color', [fac, fac, fac]);
       break;
@@ -584,14 +684,18 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       const mortarSize = fl('Mortar Size', 0.02);
       const mortar = bx < mortarSize || by < mortarSize;
       const pick = hash3(Math.floor((p[0] * scale + offset) / width), row, 0) + fl('Bias') > 0.5;
-      putC('Color', mortar ? col('Mortar', [0, 0, 0]) : pick ? col('Color1') : col('Color2', [0.2, 0.2, 0.2]));
+      putC(
+        'Color',
+        mortar ? col('Mortar', [0, 0, 0]) : pick ? col('Color1') : col('Color2', [0.2, 0.2, 0.2]),
+      );
       putF('Fac', mortar ? 1 : 0);
       break;
     }
     case 'checkerTexture': {
       const p = texVector();
       const scale = fl('Scale', 5);
-      const odd = (Math.floor(p[0] * scale) + Math.floor(p[1] * scale) + Math.floor(p[2] * scale)) % 2 !== 0;
+      const odd =
+        (Math.floor(p[0] * scale) + Math.floor(p[1] * scale) + Math.floor(p[2] * scale)) % 2 !== 0;
       putC('Color', odd ? col('Color2', [0.2, 0.2, 0.2]) : col('Color1'));
       putF('Fac', odd ? 1 : 0);
       break;
@@ -602,7 +706,8 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       let fac: number;
       if (type === 'spherical' || type === 'quadraticSphere')
         fac = clamp(1 - Math.hypot(p[0] - 0.5, p[1] - 0.5, p[2]) * 2);
-      else if (type === 'radial') fac = ((Math.atan2(p[1] - 0.5, p[0] - 0.5) / (Math.PI * 2)) % 1 + 1) % 1;
+      else if (type === 'radial')
+        fac = (((Math.atan2(p[1] - 0.5, p[0] - 0.5) / (Math.PI * 2)) % 1) + 1) % 1;
       else if (type === 'diagonal') fac = clamp((p[0] + p[1]) / 2);
       else if (type === 'quadratic') fac = clamp(p[0]) ** 2;
       else if (type === 'easing') fac = clamp(p[0]) ** 2 * (3 - 2 * clamp(p[0]));
@@ -614,14 +719,24 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
     }
     case 'whiteNoiseTexture': {
       const p = texVector();
-      const value = hash3(Math.floor(p[0] * 100), Math.floor(p[1] * 100), Math.floor(p[2] * 100) + fl('W'));
+      const value = hash3(
+        Math.floor(p[0] * 100),
+        Math.floor(p[1] * 100),
+        Math.floor(p[2] * 100) + fl('W'),
+      );
       putF('Value', value);
       putC('Color', [value, hash3(p[1], p[2], p[0]), hash3(p[2], p[0], p[1])]);
       break;
     }
     case 'gaborTexture': {
       const p = texVector();
-      const wave = Math.sin((p[0] * Math.cos(fl('Orientation')) + p[1] * Math.sin(fl('Orientation'))) * fl('Frequency', 5) * Math.PI * 2 + fl('Phase Offset', 0.25));
+      const wave = Math.sin(
+        (p[0] * Math.cos(fl('Orientation')) + p[1] * Math.sin(fl('Orientation'))) *
+          fl('Frequency', 5) *
+          Math.PI *
+          2 +
+          fl('Phase Offset', 0.25),
+      );
       const envelope = Math.exp(-((p[0] - 0.5) ** 2 + (p[1] - 0.5) ** 2) * fl('Scale', 5));
       const value = 0.5 + 0.5 * wave * envelope;
       putF('Value', value);
@@ -641,18 +756,41 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       ];
       let blended: Vec3;
       switch (blend) {
-        case 'multiply': blended = per((x, y) => x * y); break;
-        case 'screen': blended = per((x, y) => 1 - (1 - x) * (1 - y)); break;
-        case 'overlay': blended = per((x, y) => (x < 0.5 ? 2 * x * y : 1 - 2 * (1 - x) * (1 - y))); break;
-        case 'darken': blended = per(Math.min); break;
-        case 'lighten': blended = per(Math.max); break;
-        case 'add': blended = per((x, y) => x + y); break;
-        case 'subtract': blended = per((x, y) => x - y); break;
-        case 'difference': blended = per((x, y) => Math.abs(x - y)); break;
-        case 'softLight': blended = per((x, y) => (1 - 2 * y) * x * x + 2 * y * x); break;
-        case 'linearLight': blended = per((x, y) => x + 2 * y - 1); break;
-        case 'divide': blended = per((x, y) => (y === 0 ? x : x / y)); break;
-        default: blended = b;
+        case 'multiply':
+          blended = per((x, y) => x * y);
+          break;
+        case 'screen':
+          blended = per((x, y) => 1 - (1 - x) * (1 - y));
+          break;
+        case 'overlay':
+          blended = per((x, y) => (x < 0.5 ? 2 * x * y : 1 - 2 * (1 - x) * (1 - y)));
+          break;
+        case 'darken':
+          blended = per(Math.min);
+          break;
+        case 'lighten':
+          blended = per(Math.max);
+          break;
+        case 'add':
+          blended = per((x, y) => x + y);
+          break;
+        case 'subtract':
+          blended = per((x, y) => x - y);
+          break;
+        case 'difference':
+          blended = per((x, y) => Math.abs(x - y));
+          break;
+        case 'softLight':
+          blended = per((x, y) => (1 - 2 * y) * x * x + 2 * y * x);
+          break;
+        case 'linearLight':
+          blended = per((x, y) => x + 2 * y - 1);
+          break;
+        case 'divide':
+          blended = per((x, y) => (y === 0 ? x : x / y));
+          break;
+        default:
+          blended = b;
       }
       putC('Result', mix3(a, blended, fac));
       break;
@@ -668,7 +806,8 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
         const lo = stops[i] as { position: number; color: Vec3 };
         const hi = stops[i + 1] as { position: number; color: Vec3 };
         if (fac >= lo.position && fac <= hi.position) {
-          let t = hi.position === lo.position ? 0 : (fac - lo.position) / (hi.position - lo.position);
+          let t =
+            hi.position === lo.position ? 0 : (fac - lo.position) / (hi.position - lo.position);
           if (node.props.interpolation === 'constant') t = 0;
           else if (node.props.interpolation === 'ease') t = t * t * (3 - 2 * t);
           color = mix3(lo.color, hi.color, t);
@@ -743,46 +882,129 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       const op = String(node.props.operation ?? 'add');
       let result: number;
       switch (op) {
-        case 'subtract': result = a - b; break;
-        case 'multiply': result = a * b; break;
-        case 'divide': result = b === 0 ? 0 : a / b; break;
-        case 'multiplyAdd': result = a * b + c3; break;
-        case 'power': result = Math.abs(a) ** b; break;
-        case 'logarithm': result = a > 0 && b > 0 && b !== 1 ? Math.log(a) / Math.log(b) : 0; break;
-        case 'sqrt': result = Math.sqrt(Math.max(0, a)); break;
-        case 'inverseSqrt': result = a > 0 ? 1 / Math.sqrt(a) : 0; break;
-        case 'absolute': result = Math.abs(a); break;
-        case 'exponent': result = Math.exp(a); break;
-        case 'minimum': result = Math.min(a, b); break;
-        case 'maximum': result = Math.max(a, b); break;
-        case 'lessThan': result = a < b ? 1 : 0; break;
-        case 'greaterThan': result = a > b ? 1 : 0; break;
-        case 'sign': result = Math.sign(a); break;
-        case 'compare': result = Math.abs(a - b) <= c3 ? 1 : 0; break;
-        case 'smoothMinimum': result = Math.min(a, b) - Math.log(1 + Math.exp(-Math.abs(a - b) / Math.max(c3, 1e-6))) * Math.max(c3, 1e-6); break;
-        case 'smoothMaximum': result = Math.max(a, b) + Math.log(1 + Math.exp(-Math.abs(a - b) / Math.max(c3, 1e-6))) * Math.max(c3, 1e-6); break;
-        case 'round': result = Math.round(a); break;
-        case 'floor': result = Math.floor(a); break;
-        case 'ceil': result = Math.ceil(a); break;
-        case 'truncate': result = Math.trunc(a); break;
-        case 'fraction': result = a - Math.floor(a); break;
-        case 'modulo': result = b === 0 ? 0 : ((a % b) + b) % b; break;
-        case 'wrap': result = b === c3 ? a : c3 + (((a - c3) % (b - c3)) + (b - c3)) % (b - c3); break;
-        case 'snap': result = b === 0 ? a : Math.round(a / b) * b; break;
-        case 'pingPong': result = b === 0 ? 0 : Math.abs(((a % (2 * b)) + 2 * b) % (2 * b) - b); break;
-        case 'sine': result = Math.sin(a); break;
-        case 'cosine': result = Math.cos(a); break;
-        case 'tangent': result = Math.tan(a); break;
-        case 'arcsine': result = Math.asin(clamp(a, -1, 1)); break;
-        case 'arccosine': result = Math.acos(clamp(a, -1, 1)); break;
-        case 'arctangent': result = Math.atan(a); break;
-        case 'arctan2': result = Math.atan2(a, b); break;
-        case 'hyperbolicSine': result = Math.sinh(a); break;
-        case 'hyperbolicCosine': result = Math.cosh(a); break;
-        case 'hyperbolicTangent': result = Math.tanh(a); break;
-        case 'toRadians': result = (a * Math.PI) / 180; break;
-        case 'toDegrees': result = (a * 180) / Math.PI; break;
-        default: result = a + b;
+        case 'subtract':
+          result = a - b;
+          break;
+        case 'multiply':
+          result = a * b;
+          break;
+        case 'divide':
+          result = b === 0 ? 0 : a / b;
+          break;
+        case 'multiplyAdd':
+          result = a * b + c3;
+          break;
+        case 'power':
+          result = Math.abs(a) ** b;
+          break;
+        case 'logarithm':
+          result = a > 0 && b > 0 && b !== 1 ? Math.log(a) / Math.log(b) : 0;
+          break;
+        case 'sqrt':
+          result = Math.sqrt(Math.max(0, a));
+          break;
+        case 'inverseSqrt':
+          result = a > 0 ? 1 / Math.sqrt(a) : 0;
+          break;
+        case 'absolute':
+          result = Math.abs(a);
+          break;
+        case 'exponent':
+          result = Math.exp(a);
+          break;
+        case 'minimum':
+          result = Math.min(a, b);
+          break;
+        case 'maximum':
+          result = Math.max(a, b);
+          break;
+        case 'lessThan':
+          result = a < b ? 1 : 0;
+          break;
+        case 'greaterThan':
+          result = a > b ? 1 : 0;
+          break;
+        case 'sign':
+          result = Math.sign(a);
+          break;
+        case 'compare':
+          result = Math.abs(a - b) <= c3 ? 1 : 0;
+          break;
+        case 'smoothMinimum':
+          result =
+            Math.min(a, b) -
+            Math.log(1 + Math.exp(-Math.abs(a - b) / Math.max(c3, 1e-6))) * Math.max(c3, 1e-6);
+          break;
+        case 'smoothMaximum':
+          result =
+            Math.max(a, b) +
+            Math.log(1 + Math.exp(-Math.abs(a - b) / Math.max(c3, 1e-6))) * Math.max(c3, 1e-6);
+          break;
+        case 'round':
+          result = Math.round(a);
+          break;
+        case 'floor':
+          result = Math.floor(a);
+          break;
+        case 'ceil':
+          result = Math.ceil(a);
+          break;
+        case 'truncate':
+          result = Math.trunc(a);
+          break;
+        case 'fraction':
+          result = a - Math.floor(a);
+          break;
+        case 'modulo':
+          result = b === 0 ? 0 : ((a % b) + b) % b;
+          break;
+        case 'wrap':
+          result = b === c3 ? a : c3 + ((((a - c3) % (b - c3)) + (b - c3)) % (b - c3));
+          break;
+        case 'snap':
+          result = b === 0 ? a : Math.round(a / b) * b;
+          break;
+        case 'pingPong':
+          result = b === 0 ? 0 : Math.abs((((a % (2 * b)) + 2 * b) % (2 * b)) - b);
+          break;
+        case 'sine':
+          result = Math.sin(a);
+          break;
+        case 'cosine':
+          result = Math.cos(a);
+          break;
+        case 'tangent':
+          result = Math.tan(a);
+          break;
+        case 'arcsine':
+          result = Math.asin(clamp(a, -1, 1));
+          break;
+        case 'arccosine':
+          result = Math.acos(clamp(a, -1, 1));
+          break;
+        case 'arctangent':
+          result = Math.atan(a);
+          break;
+        case 'arctan2':
+          result = Math.atan2(a, b);
+          break;
+        case 'hyperbolicSine':
+          result = Math.sinh(a);
+          break;
+        case 'hyperbolicCosine':
+          result = Math.cosh(a);
+          break;
+        case 'hyperbolicTangent':
+          result = Math.tanh(a);
+          break;
+        case 'toRadians':
+          result = (a * Math.PI) / 180;
+          break;
+        case 'toDegrees':
+          result = (a * 180) / Math.PI;
+          break;
+        default:
+          result = a + b;
       }
       putF('Value', node.props.useClamp ? clamp(result) : result);
       break;
@@ -791,32 +1013,91 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       const a = vec('Vector');
       const b = vec('Vector_001');
       const op = String(node.props.operation ?? 'add');
-      const per = (fn: (x: number, y: number) => number): Vec3 => [fn(a[0], b[0]), fn(a[1], b[1]), fn(a[2], b[2])];
+      const per = (fn: (x: number, y: number) => number): Vec3 => [
+        fn(a[0], b[0]),
+        fn(a[1], b[1]),
+        fn(a[2], b[2]),
+      ];
       let vector: Vec3 = a;
       let value = 0;
       switch (op) {
-        case 'subtract': vector = per((x, y) => x - y); break;
-        case 'multiply': vector = per((x, y) => x * y); break;
-        case 'divide': vector = per((x, y) => (y === 0 ? 0 : x / y)); break;
-        case 'crossProduct': vector = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; break;
-        case 'dotProduct': value = dot(a, b); vector = [value, value, value]; break;
-        case 'distance': value = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); vector = [value, value, value]; break;
-        case 'length': value = Math.hypot(...a); vector = [value, value, value]; break;
-        case 'scale': vector = a.map((x) => x * fl('Scale', 1)) as Vec3; break;
-        case 'normalize': vector = normalize3(a); break;
-        case 'absolute': vector = a.map(Math.abs) as Vec3; break;
-        case 'minimum': vector = per(Math.min); break;
-        case 'maximum': vector = per(Math.max); break;
-        case 'floor': vector = a.map(Math.floor) as Vec3; break;
-        case 'ceil': vector = a.map(Math.ceil) as Vec3; break;
-        case 'fraction': vector = a.map((x) => x - Math.floor(x)) as Vec3; break;
-        case 'modulo': vector = per((x, y) => (y === 0 ? 0 : ((x % y) + y) % y)); break;
-        case 'sine': vector = a.map(Math.sin) as Vec3; break;
-        case 'cosine': vector = a.map(Math.cos) as Vec3; break;
-        case 'tangent': vector = a.map(Math.tan) as Vec3; break;
-        case 'reflect': { const d = dot(a, normalize3(b)); const n = normalize3(b); vector = [a[0] - 2 * d * n[0], a[1] - 2 * d * n[1], a[2] - 2 * d * n[2]]; break; }
-        case 'project': { const d = dot(b, b) === 0 ? 0 : dot(a, b) / dot(b, b); vector = [b[0] * d, b[1] * d, b[2] * d]; break; }
-        default: vector = per((x, y) => x + y);
+        case 'subtract':
+          vector = per((x, y) => x - y);
+          break;
+        case 'multiply':
+          vector = per((x, y) => x * y);
+          break;
+        case 'divide':
+          vector = per((x, y) => (y === 0 ? 0 : x / y));
+          break;
+        case 'crossProduct':
+          vector = [
+            a[1] * b[2] - a[2] * b[1],
+            a[2] * b[0] - a[0] * b[2],
+            a[0] * b[1] - a[1] * b[0],
+          ];
+          break;
+        case 'dotProduct':
+          value = dot(a, b);
+          vector = [value, value, value];
+          break;
+        case 'distance':
+          value = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+          vector = [value, value, value];
+          break;
+        case 'length':
+          value = Math.hypot(...a);
+          vector = [value, value, value];
+          break;
+        case 'scale':
+          vector = a.map((x) => x * fl('Scale', 1)) as Vec3;
+          break;
+        case 'normalize':
+          vector = normalize3(a);
+          break;
+        case 'absolute':
+          vector = a.map(Math.abs) as Vec3;
+          break;
+        case 'minimum':
+          vector = per(Math.min);
+          break;
+        case 'maximum':
+          vector = per(Math.max);
+          break;
+        case 'floor':
+          vector = a.map(Math.floor) as Vec3;
+          break;
+        case 'ceil':
+          vector = a.map(Math.ceil) as Vec3;
+          break;
+        case 'fraction':
+          vector = a.map((x) => x - Math.floor(x)) as Vec3;
+          break;
+        case 'modulo':
+          vector = per((x, y) => (y === 0 ? 0 : ((x % y) + y) % y));
+          break;
+        case 'sine':
+          vector = a.map(Math.sin) as Vec3;
+          break;
+        case 'cosine':
+          vector = a.map(Math.cos) as Vec3;
+          break;
+        case 'tangent':
+          vector = a.map(Math.tan) as Vec3;
+          break;
+        case 'reflect': {
+          const d = dot(a, normalize3(b));
+          const n = normalize3(b);
+          vector = [a[0] - 2 * d * n[0], a[1] - 2 * d * n[1], a[2] - 2 * d * n[2]];
+          break;
+        }
+        case 'project': {
+          const d = dot(b, b) === 0 ? 0 : dot(a, b) / dot(b, b);
+          vector = [b[0] * d, b[1] * d, b[2] * d];
+          break;
+        }
+        default:
+          vector = per((x, y) => x + y);
       }
       putV('Vector', vector);
       putF('Value', value || Math.hypot(...vector));
@@ -828,7 +1109,8 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       const fromMax = fl('From Max', 1);
       let t = fromMax === fromMin ? 0 : (value - fromMin) / (fromMax - fromMin);
       const type = String(node.props.interpolationType ?? 'linear');
-      if (type === 'stepped') t = Math.floor(clamp(t) * Math.max(1, fl('Steps', 4))) / Math.max(1, fl('Steps', 4));
+      if (type === 'stepped')
+        t = Math.floor(clamp(t) * Math.max(1, fl('Steps', 4))) / Math.max(1, fl('Steps', 4));
       else if (type === 'smoothstep') t = clamp(t) ** 2 * (3 - 2 * clamp(t));
       else if (type === 'smootherstep') t = clamp(t) ** 3 * (clamp(t) * (clamp(t) * 6 - 15) + 10);
       if (node.props.clamp !== false) t = clamp(t);
@@ -839,7 +1121,12 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       const value = fl('Value');
       const lo = Math.min(fl('Min'), fl('Max', 1));
       const hi = Math.max(fl('Min'), fl('Max', 1));
-      putF('Result', node.props.clampType === 'range' ? clamp(value, lo, hi) : clamp(value, fl('Min'), fl('Max', 1)));
+      putF(
+        'Result',
+        node.props.clampType === 'range'
+          ? clamp(value, lo, hi)
+          : clamp(value, fl('Min'), fl('Max', 1)),
+      );
       break;
     }
     case 'rgbToBw':
@@ -853,14 +1140,21 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
     case 'wavelength': {
       const w = fl('Wavelength', 500);
       const hue = clamp((700 - w) / 320);
-      putC('Color', [clamp(1.5 - Math.abs(hue * 6 - 3)), clamp(1.5 - Math.abs(hue * 6 - 2)), clamp(1.5 - Math.abs(hue * 6 - 4))]);
+      putC('Color', [
+        clamp(1.5 - Math.abs(hue * 6 - 3)),
+        clamp(1.5 - Math.abs(hue * 6 - 2)),
+        clamp(1.5 - Math.abs(hue * 6 - 4)),
+      ]);
       break;
     }
     case 'floatCurve': {
       const lift = Number(node.props.lift ?? 0);
       const gamma = Math.max(0.01, Number(node.props.gamma ?? 1));
       const gain = Number(node.props.gain ?? 1);
-      putF('Value', lerp(fl('Value'), (Math.max(0, fl('Value')) ** gamma + lift) * gain, clamp(fl('Fac', 1))));
+      putF(
+        'Value',
+        lerp(fl('Value'), (Math.max(0, fl('Value')) ** gamma + lift) * gain, clamp(fl('Fac', 1))),
+      );
       break;
     }
     case 'combineXYZ':
@@ -895,17 +1189,23 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
     case 'bump': {
       const height = fl('Height');
       const strength = fl('Strength', 1) * fl('Distance', 1) * (node.props.invert ? -1 : 1);
-      putV('Normal', normalize3([normal[0] + (height - 0.5) * strength * 0.2, normal[1], normal[2]]));
+      putV(
+        'Normal',
+        normalize3([normal[0] + (height - 0.5) * strength * 0.2, normal[1], normal[2]]),
+      );
       break;
     }
     case 'normalMap': {
       const color = col('Color', [0.5, 0.5, 1]);
       const strength = fl('Strength', 1);
-      putV('Normal', normalize3([
-        normal[0] + (color[0] * 2 - 1) * strength,
-        normal[1] + (color[1] * 2 - 1) * strength,
-        normal[2] * Math.max(0.1, color[2] * 2 - 1),
-      ]));
+      putV(
+        'Normal',
+        normalize3([
+          normal[0] + (color[0] * 2 - 1) * strength,
+          normal[1] + (color[1] * 2 - 1) * strength,
+          normal[2] * Math.max(0.1, color[2] * 2 - 1),
+        ]),
+      );
       break;
     }
     case 'displacement': {

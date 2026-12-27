@@ -93,19 +93,47 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     outputs: [s('BSDF')],
   },
   bsdf('diffuse', 'Diffuse BSDF', [c('Color'), f('Roughness'), v('Normal', [0.5, 0.5, 1])]),
-  bsdf('glossy', 'Glossy BSDF', [c('Color', [1, 1, 1]), f('Roughness', 0.2), v('Normal', [0.5, 0.5, 1])]),
-  bsdf('glass', 'Glass BSDF', [c('Color', [1, 1, 1]), f('Roughness'), f('IOR', 1.45), v('Normal', [0.5, 0.5, 1])]),
-  bsdf('refraction', 'Refraction BSDF', [c('Color', [1, 1, 1]), f('Roughness'), f('IOR', 1.45), v('Normal', [0.5, 0.5, 1])]),
+  bsdf('glossy', 'Glossy BSDF', [
+    c('Color', [1, 1, 1]),
+    f('Roughness', 0.2),
+    v('Normal', [0.5, 0.5, 1]),
+  ]),
+  bsdf('glass', 'Glass BSDF', [
+    c('Color', [1, 1, 1]),
+    f('Roughness'),
+    f('IOR', 1.45),
+    v('Normal', [0.5, 0.5, 1]),
+  ]),
+  bsdf('refraction', 'Refraction BSDF', [
+    c('Color', [1, 1, 1]),
+    f('Roughness'),
+    f('IOR', 1.45),
+    v('Normal', [0.5, 0.5, 1]),
+  ]),
   bsdf('transparent', 'Transparent BSDF', [c('Color', [1, 1, 1])]),
   bsdf('translucent', 'Translucent BSDF', [c('Color'), v('Normal', [0.5, 0.5, 1])]),
   bsdf('emission', 'Emission', [c('Color', [1, 1, 1]), f('Strength', 1)]),
   bsdf('holdout', 'Holdout', []),
   bsdf('toon', 'Toon BSDF', [c('Color'), f('Size', 0.5), f('Smooth'), v('Normal', [0.5, 0.5, 1])]),
   bsdf('velvet', 'Velvet BSDF', [c('Color'), f('Sigma', 1), v('Normal', [0.5, 0.5, 1])]),
-  bsdf('sheen', 'Sheen BSDF', [c('Color', [1, 1, 1]), f('Roughness', 0.5), v('Normal', [0.5, 0.5, 1])]),
-  bsdf('principledHair', 'Principled Hair BSDF', [c('Color'), f('Roughness', 0.3), f('Radial Roughness', 0.3), f('Coat', 0), f('IOR', 1.55)]),
+  bsdf('sheen', 'Sheen BSDF', [
+    c('Color', [1, 1, 1]),
+    f('Roughness', 0.5),
+    v('Normal', [0.5, 0.5, 1]),
+  ]),
+  bsdf('principledHair', 'Principled Hair BSDF', [
+    c('Color'),
+    f('Roughness', 0.3),
+    f('Radial Roughness', 0.3),
+    f('Coat', 0),
+    f('IOR', 1.55),
+  ]),
   bsdf('volumeAbsorption', 'Volume Absorption', [c('Color', [1, 1, 1]), f('Density', 1)]),
-  bsdf('volumeScatter', 'Volume Scatter', [c('Color', [1, 1, 1]), f('Density', 1), f('Anisotropy')]),
+  bsdf('volumeScatter', 'Volume Scatter', [
+    c('Color', [1, 1, 1]),
+    f('Density', 1),
+    f('Anisotropy'),
+  ]),
   bsdf('principledVolume', 'Principled Volume', [
     c('Color', [0.5, 0.5, 0.5]),
     f('Density', 1),
@@ -136,14 +164,32 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     label: 'Texture Coordinate',
     category: 'Input',
     inputs: [],
-    outputs: [v('Generated'), v('Normal'), v('UV'), v('Object'), v('Camera'), v('Window'), v('Reflection')],
+    outputs: [
+      v('Generated'),
+      v('Normal'),
+      v('UV'),
+      v('Object'),
+      v('Camera'),
+      v('Window'),
+      v('Reflection'),
+    ],
   },
   {
     type: 'geometry',
     label: 'Geometry',
     category: 'Input',
     inputs: [],
-    outputs: [v('Position'), v('Normal'), v('Tangent'), v('True Normal'), v('Incoming'), f('Parametric'), f('Backfacing'), f('Pointiness'), v('Random Per Island')],
+    outputs: [
+      v('Position'),
+      v('Normal'),
+      v('Tangent'),
+      v('True Normal'),
+      v('Incoming'),
+      f('Parametric'),
+      f('Backfacing'),
+      f('Pointiness'),
+      v('Random Per Island'),
+    ],
   },
   {
     type: 'fresnel',
@@ -188,7 +234,14 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     label: 'Object Info',
     category: 'Input',
     inputs: [],
-    outputs: [v('Location'), c('Color'), f('Alpha', 1), f('Object Index'), f('Material Index'), f('Random')],
+    outputs: [
+      v('Location'),
+      c('Color'),
+      f('Alpha', 1),
+      f('Object Index'),
+      f('Material Index'),
+      f('Random'),
+    ],
   },
   {
     type: 'cameraData',
@@ -202,7 +255,21 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     label: 'Light Path',
     category: 'Input',
     inputs: [],
-    outputs: [f('Is Camera Ray', 1), f('Is Shadow Ray'), f('Is Diffuse Ray'), f('Is Glossy Ray'), f('Is Singular Ray'), f('Is Reflection Ray'), f('Is Transmission Ray'), f('Ray Length'), f('Ray Depth'), f('Diffuse Depth'), f('Glossy Depth'), f('Transparent Depth'), f('Transmission Depth')],
+    outputs: [
+      f('Is Camera Ray', 1),
+      f('Is Shadow Ray'),
+      f('Is Diffuse Ray'),
+      f('Is Glossy Ray'),
+      f('Is Singular Ray'),
+      f('Is Reflection Ray'),
+      f('Is Transmission Ray'),
+      f('Ray Length'),
+      f('Ray Depth'),
+      f('Diffuse Depth'),
+      f('Glossy Depth'),
+      f('Transparent Depth'),
+      f('Transmission Depth'),
+    ],
   },
   {
     type: 'ambientOcclusion',
@@ -263,13 +330,27 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     category: 'Texture',
     inputs: [v('Vector')],
     outputs: [c('Color')],
-    props: { sunElevation: 0.26, sunRotation: 0, altitude: 0, airDensity: 1, dustDensity: 1, ozoneDensity: 1 },
+    props: {
+      sunElevation: 0.26,
+      sunRotation: 0,
+      altitude: 0,
+      airDensity: 1,
+      dustDensity: 1,
+      ozoneDensity: 1,
+    },
   },
   {
     type: 'noiseTexture',
     label: 'Noise Texture',
     category: 'Texture',
-    inputs: [v('Vector'), f('W'), f('Scale', 5), f('Detail', 2), f('Roughness', 0.5), f('Distortion')],
+    inputs: [
+      v('Vector'),
+      f('W'),
+      f('Scale', 5),
+      f('Detail', 2),
+      f('Roughness', 0.5),
+      f('Distortion'),
+    ],
     outputs: [f('Fac'), c('Color')],
     props: { dimensions: '3D' },
     propOptions: { dimensions: ['1D', '2D', '3D', '4D'] },
@@ -278,19 +359,41 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     type: 'voronoiTexture',
     label: 'Voronoi Texture',
     category: 'Texture',
-    inputs: [v('Vector'), f('W'), f('Scale', 5), f('Smoothness'), f('Exponent', 0.5), f('Randomness', 1)],
+    inputs: [
+      v('Vector'),
+      f('W'),
+      f('Scale', 5),
+      f('Smoothness'),
+      f('Exponent', 0.5),
+      f('Randomness', 1),
+    ],
     outputs: [f('Distance'), c('Color'), v('Position'), f('W')],
     props: { feature: 'F1', metric: 'euclidean' },
-    propOptions: { feature: ['F1', 'F2', 'smoothF1', 'distanceToEdge', 'nSphereRadius'], metric: ['euclidean', 'manhattan', 'chebychev', 'minkowski'] },
+    propOptions: {
+      feature: ['F1', 'F2', 'smoothF1', 'distanceToEdge', 'nSphereRadius'],
+      metric: ['euclidean', 'manhattan', 'chebychev', 'minkowski'],
+    },
   },
   {
     type: 'waveTexture',
     label: 'Wave Texture',
     category: 'Texture',
-    inputs: [v('Vector'), f('Scale', 5), f('Distortion'), f('Detail', 2), f('Detail Scale', 1), f('Detail Roughness', 0.5), f('Phase Offset')],
+    inputs: [
+      v('Vector'),
+      f('Scale', 5),
+      f('Distortion'),
+      f('Detail', 2),
+      f('Detail Scale', 1),
+      f('Detail Roughness', 0.5),
+      f('Phase Offset'),
+    ],
     outputs: [c('Color'), f('Fac')],
     props: { waveType: 'bands', direction: 'x', profile: 'sine' },
-    propOptions: { waveType: ['bands', 'rings'], direction: ['x', 'y', 'z', 'diagonal'], profile: ['sine', 'saw'] },
+    propOptions: {
+      waveType: ['bands', 'rings'],
+      direction: ['x', 'y', 'z', 'diagonal'],
+      profile: ['sine', 'saw'],
+    },
   },
   {
     type: 'magicTexture',
@@ -304,14 +407,30 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     type: 'brickTexture',
     label: 'Brick Texture',
     category: 'Texture',
-    inputs: [v('Vector'), c('Color1', [0.8, 0.8, 0.8]), c('Color2', [0.2, 0.2, 0.2]), c('Mortar', [0, 0, 0]), f('Scale', 5), f('Mortar Size', 0.02), f('Mortar Smooth', 0.1), f('Bias'), f('Brick Width', 0.5), f('Row Height', 0.25)],
+    inputs: [
+      v('Vector'),
+      c('Color1', [0.8, 0.8, 0.8]),
+      c('Color2', [0.2, 0.2, 0.2]),
+      c('Mortar', [0, 0, 0]),
+      f('Scale', 5),
+      f('Mortar Size', 0.02),
+      f('Mortar Smooth', 0.1),
+      f('Bias'),
+      f('Brick Width', 0.5),
+      f('Row Height', 0.25),
+    ],
     outputs: [c('Color'), f('Fac')],
   },
   {
     type: 'checkerTexture',
     label: 'Checker Texture',
     category: 'Texture',
-    inputs: [v('Vector'), c('Color1', [0.8, 0.8, 0.8]), c('Color2', [0.2, 0.2, 0.2]), f('Scale', 5)],
+    inputs: [
+      v('Vector'),
+      c('Color1', [0.8, 0.8, 0.8]),
+      c('Color2', [0.2, 0.2, 0.2]),
+      f('Scale', 5),
+    ],
     outputs: [c('Color'), f('Fac')],
   },
   {
@@ -321,7 +440,17 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     inputs: [v('Vector')],
     outputs: [c('Color'), f('Fac')],
     props: { gradientType: 'linear' },
-    propOptions: { gradientType: ['linear', 'quadratic', 'easing', 'diagonal', 'spherical', 'quadraticSphere', 'radial'] },
+    propOptions: {
+      gradientType: [
+        'linear',
+        'quadratic',
+        'easing',
+        'diagonal',
+        'spherical',
+        'quadraticSphere',
+        'radial',
+      ],
+    },
   },
   {
     type: 'whiteNoiseTexture',
@@ -334,7 +463,14 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     type: 'gaborTexture',
     label: 'Gabor Texture',
     category: 'Texture',
-    inputs: [v('Vector'), f('Scale', 5), f('Frequency', 5), f('Anisotropy', 1), f('Orientation'), f('Phase Offset', 0.25)],
+    inputs: [
+      v('Vector'),
+      f('Scale', 5),
+      f('Frequency', 5),
+      f('Anisotropy', 1),
+      f('Orientation'),
+      f('Phase Offset', 0.25),
+    ],
     outputs: [f('Value'), f('Phase'), c('Color')],
   },
   // Color
@@ -345,7 +481,26 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     inputs: [f('Fac', 0.5), c('A', [0.5, 0.5, 0.5]), c('B', [0.5, 0.5, 0.5])],
     outputs: [c('Result')],
     props: { blendType: 'mix', clampFactor: true },
-    propOptions: { blendType: ['mix', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'add', 'subtract', 'difference', 'softLight', 'linearLight', 'divide', 'hue', 'saturation', 'color', 'value'] },
+    propOptions: {
+      blendType: [
+        'mix',
+        'multiply',
+        'screen',
+        'overlay',
+        'darken',
+        'lighten',
+        'add',
+        'subtract',
+        'difference',
+        'softLight',
+        'linearLight',
+        'divide',
+        'hue',
+        'saturation',
+        'color',
+        'value',
+      ],
+    },
   },
   {
     type: 'colorRamp',
@@ -370,8 +525,20 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     inputs: [c('Color'), f('Bright'), f('Contrast')],
     outputs: [c('Color')],
   },
-  { type: 'gamma', label: 'Gamma', category: 'Color', inputs: [c('Color'), f('Gamma', 1)], outputs: [c('Color')] },
-  { type: 'invertColor', label: 'Invert Color', category: 'Color', inputs: [f('Fac', 1), c('Color')], outputs: [c('Color')] },
+  {
+    type: 'gamma',
+    label: 'Gamma',
+    category: 'Color',
+    inputs: [c('Color'), f('Gamma', 1)],
+    outputs: [c('Color')],
+  },
+  {
+    type: 'invertColor',
+    label: 'Invert Color',
+    category: 'Color',
+    inputs: [f('Fac', 1), c('Color')],
+    outputs: [c('Color')],
+  },
   {
     type: 'rgbCurves',
     label: 'RGB Curves',
@@ -380,10 +547,28 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     outputs: [c('Color')],
     props: { lift: 0, gamma: 1, gain: 1 },
   },
-  { type: 'combineColor', label: 'Combine Color', category: 'Color', inputs: [f('Red'), f('Green'), f('Blue')], outputs: [c('Color')] },
-  { type: 'separateColor', label: 'Separate Color', category: 'Color', inputs: [c('Color')], outputs: [f('Red'), f('Green'), f('Blue')] },
+  {
+    type: 'combineColor',
+    label: 'Combine Color',
+    category: 'Color',
+    inputs: [f('Red'), f('Green'), f('Blue')],
+    outputs: [c('Color')],
+  },
+  {
+    type: 'separateColor',
+    label: 'Separate Color',
+    category: 'Color',
+    inputs: [c('Color')],
+    outputs: [f('Red'), f('Green'), f('Blue')],
+  },
   { type: 'rgb', label: 'RGB', category: 'Input', inputs: [c('Color')], outputs: [c('Color')] },
-  { type: 'value', label: 'Value', category: 'Input', inputs: [f('Value', 0.5)], outputs: [f('Value')] },
+  {
+    type: 'value',
+    label: 'Value',
+    category: 'Input',
+    inputs: [f('Value', 0.5)],
+    outputs: [f('Value')],
+  },
   // Converter
   {
     type: 'math',
@@ -392,7 +577,50 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     inputs: [f('Value', 0.5), f('Value_001', 0.5), f('Value_002', 0.5)],
     outputs: [f('Value')],
     props: { operation: 'add', useClamp: false },
-    propOptions: { operation: ['add', 'subtract', 'multiply', 'divide', 'multiplyAdd', 'power', 'logarithm', 'sqrt', 'inverseSqrt', 'absolute', 'exponent', 'minimum', 'maximum', 'lessThan', 'greaterThan', 'sign', 'compare', 'smoothMinimum', 'smoothMaximum', 'round', 'floor', 'ceil', 'truncate', 'fraction', 'modulo', 'wrap', 'snap', 'pingPong', 'sine', 'cosine', 'tangent', 'arcsine', 'arccosine', 'arctangent', 'arctan2', 'hyperbolicSine', 'hyperbolicCosine', 'hyperbolicTangent', 'toRadians', 'toDegrees'] },
+    propOptions: {
+      operation: [
+        'add',
+        'subtract',
+        'multiply',
+        'divide',
+        'multiplyAdd',
+        'power',
+        'logarithm',
+        'sqrt',
+        'inverseSqrt',
+        'absolute',
+        'exponent',
+        'minimum',
+        'maximum',
+        'lessThan',
+        'greaterThan',
+        'sign',
+        'compare',
+        'smoothMinimum',
+        'smoothMaximum',
+        'round',
+        'floor',
+        'ceil',
+        'truncate',
+        'fraction',
+        'modulo',
+        'wrap',
+        'snap',
+        'pingPong',
+        'sine',
+        'cosine',
+        'tangent',
+        'arcsine',
+        'arccosine',
+        'arctangent',
+        'arctan2',
+        'hyperbolicSine',
+        'hyperbolicCosine',
+        'hyperbolicTangent',
+        'toRadians',
+        'toDegrees',
+      ],
+    },
   },
   {
     type: 'vectorMath',
@@ -401,21 +629,83 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     inputs: [v('Vector'), v('Vector_001'), f('Scale', 1)],
     outputs: [v('Vector'), f('Value')],
     props: { operation: 'add' },
-    propOptions: { operation: ['add', 'subtract', 'multiply', 'divide', 'crossProduct', 'project', 'reflect', 'refract', 'faceForward', 'dotProduct', 'distance', 'length', 'scale', 'normalize', 'absolute', 'minimum', 'maximum', 'floor', 'ceil', 'fraction', 'modulo', 'wrap', 'snap', 'sine', 'cosine', 'tangent'] },
+    propOptions: {
+      operation: [
+        'add',
+        'subtract',
+        'multiply',
+        'divide',
+        'crossProduct',
+        'project',
+        'reflect',
+        'refract',
+        'faceForward',
+        'dotProduct',
+        'distance',
+        'length',
+        'scale',
+        'normalize',
+        'absolute',
+        'minimum',
+        'maximum',
+        'floor',
+        'ceil',
+        'fraction',
+        'modulo',
+        'wrap',
+        'snap',
+        'sine',
+        'cosine',
+        'tangent',
+      ],
+    },
   },
   {
     type: 'mapRange',
     label: 'Map Range',
     category: 'Converter',
-    inputs: [f('Value'), f('From Min'), f('From Max', 1), f('To Min'), f('To Max', 1), f('Steps', 4)],
+    inputs: [
+      f('Value'),
+      f('From Min'),
+      f('From Max', 1),
+      f('To Min'),
+      f('To Max', 1),
+      f('Steps', 4),
+    ],
     outputs: [f('Result')],
     props: { interpolationType: 'linear', clamp: true },
     propOptions: { interpolationType: ['linear', 'stepped', 'smoothstep', 'smootherstep'] },
   },
-  { type: 'clamp', label: 'Clamp', category: 'Converter', inputs: [f('Value'), f('Min'), f('Max', 1)], outputs: [f('Result')], props: { clampType: 'minMax' }, propOptions: { clampType: ['minMax', 'range'] } },
-  { type: 'rgbToBw', label: 'RGB to BW', category: 'Converter', inputs: [c('Color')], outputs: [f('Val')] },
-  { type: 'blackbody', label: 'Blackbody', category: 'Converter', inputs: [f('Temperature', 1500)], outputs: [c('Color')] },
-  { type: 'wavelength', label: 'Wavelength', category: 'Converter', inputs: [f('Wavelength', 500)], outputs: [c('Color')] },
+  {
+    type: 'clamp',
+    label: 'Clamp',
+    category: 'Converter',
+    inputs: [f('Value'), f('Min'), f('Max', 1)],
+    outputs: [f('Result')],
+    props: { clampType: 'minMax' },
+    propOptions: { clampType: ['minMax', 'range'] },
+  },
+  {
+    type: 'rgbToBw',
+    label: 'RGB to BW',
+    category: 'Converter',
+    inputs: [c('Color')],
+    outputs: [f('Val')],
+  },
+  {
+    type: 'blackbody',
+    label: 'Blackbody',
+    category: 'Converter',
+    inputs: [f('Temperature', 1500)],
+    outputs: [c('Color')],
+  },
+  {
+    type: 'wavelength',
+    label: 'Wavelength',
+    category: 'Converter',
+    inputs: [f('Wavelength', 500)],
+    outputs: [c('Color')],
+  },
   {
     type: 'floatCurve',
     label: 'Float Curve',
@@ -424,8 +714,20 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     outputs: [f('Value')],
     props: { lift: 0, gamma: 1, gain: 1 },
   },
-  { type: 'combineXYZ', label: 'Combine XYZ', category: 'Converter', inputs: [f('X'), f('Y'), f('Z')], outputs: [v('Vector')] },
-  { type: 'separateXYZ', label: 'Separate XYZ', category: 'Converter', inputs: [v('Vector')], outputs: [f('X'), f('Y'), f('Z')] },
+  {
+    type: 'combineXYZ',
+    label: 'Combine XYZ',
+    category: 'Converter',
+    inputs: [f('X'), f('Y'), f('Z')],
+    outputs: [v('Vector')],
+  },
+  {
+    type: 'separateXYZ',
+    label: 'Separate XYZ',
+    category: 'Converter',
+    inputs: [v('Vector')],
+    outputs: [f('X'), f('Y'), f('Z')],
+  },
   // Vector
   {
     type: 'mapping',
@@ -487,12 +789,35 @@ export const SHADER_NODE_CATALOGUE: ShaderNodeDef[] = [
     inputs: [v('Vector')],
     outputs: [v('Vector')],
     props: { convertFrom: 'world', convertTo: 'object', vectorType: 'point' },
-    propOptions: { convertFrom: ['world', 'object', 'camera'], convertTo: ['world', 'object', 'camera'], vectorType: ['point', 'vector', 'normal'] },
+    propOptions: {
+      convertFrom: ['world', 'object', 'camera'],
+      convertTo: ['world', 'object', 'camera'],
+      vectorType: ['point', 'vector', 'normal'],
+    },
   },
-  { type: 'normal', label: 'Normal', category: 'Vector', inputs: [v('Normal', [0, 0, 1])], outputs: [v('Normal'), f('Dot')] },
+  {
+    type: 'normal',
+    label: 'Normal',
+    category: 'Vector',
+    inputs: [v('Normal', [0, 0, 1])],
+    outputs: [v('Normal'), f('Dot')],
+  },
   // Layout / misc
-  { type: 'reroute', label: 'Reroute', category: 'Layout', inputs: [c('Input')], outputs: [c('Output')] },
-  { type: 'frame', label: 'Frame', category: 'Layout', inputs: [], outputs: [], props: { label: 'Frame' } },
+  {
+    type: 'reroute',
+    label: 'Reroute',
+    category: 'Layout',
+    inputs: [c('Input')],
+    outputs: [c('Output')],
+  },
+  {
+    type: 'frame',
+    label: 'Frame',
+    category: 'Layout',
+    inputs: [],
+    outputs: [],
+    props: { label: 'Frame' },
+  },
   {
     type: 'script',
     label: 'Script (OSL status)',
@@ -536,7 +861,8 @@ export function normalizeShaderNode(value: unknown, index = 0): BlenderShaderNod
   if (!def) return null;
   const inputs: Record<string, BlenderSocketValue> = {};
   for (const socket of def.inputs) {
-    if (socket.type !== 'shader') inputs[socket.name] = socketValue(raw.inputs?.[socket.name], socket);
+    if (socket.type !== 'shader')
+      inputs[socket.name] = socketValue(raw.inputs?.[socket.name], socket);
   }
   const props: Record<string, string | number | boolean> = { ...(def.props ?? {}) };
   for (const [key, val] of Object.entries(raw.props ?? {})) {
@@ -556,7 +882,8 @@ export function normalizeShaderNode(value: unknown, index = 0): BlenderShaderNod
   return {
     id: typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 100) : `node:${index}`,
     type: def.type,
-    name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 100) : def.label,
+    name:
+      typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 100) : def.label,
     x: clampNum(raw.x, -10000, 10000, index * 220),
     y: clampNum(raw.y, -10000, 10000, 0),
     ...(raw.muted === true ? { muted: true } : {}),
@@ -581,7 +908,9 @@ export function normalizeShaderTree(value: unknown): BlenderShaderNodeTree {
   }
   const links: BlenderShaderLink[] = [];
   const usedInputs = new Set<string>();
-  for (const [index, item] of (Array.isArray(raw.links) ? raw.links : []).slice(0, 2048).entries()) {
+  for (const [index, item] of (Array.isArray(raw.links) ? raw.links : [])
+    .slice(0, 2048)
+    .entries()) {
     const link = item as Partial<BlenderShaderLink>;
     if (
       typeof link.fromNode !== 'string' ||
@@ -645,12 +974,7 @@ function reaches(tree: BlenderShaderNodeTree, start: string, target: string): bo
 }
 
 let nodeCounter = 0;
-export function createShaderNode(
-  type: string,
-  x = 0,
-  y = 0,
-  id?: string,
-): BlenderShaderNode {
+export function createShaderNode(type: string, x = 0, y = 0, id?: string): BlenderShaderNode {
   const def = shaderNodeDef(type);
   if (!def) throw new Error(`Unknown shader node type ${type}`);
   nodeCounter += 1;
@@ -835,9 +1159,7 @@ export function applyShaderNodeOperator(
       if (allowed && !allowed.includes(String(options.propValue)))
         throw new Error(`Invalid ${options.prop} value`);
       target.props[options.prop] =
-        typeof options.propValue === 'string'
-          ? options.propValue.slice(0, 500)
-          : options.propValue;
+        typeof options.propValue === 'string' ? options.propValue.slice(0, 500) : options.propValue;
       break;
     }
     case 'setStops': {

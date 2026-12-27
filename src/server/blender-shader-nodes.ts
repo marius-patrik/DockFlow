@@ -1,14 +1,14 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { normalizeMaterials } from '../lib/blender/materials';
-import type { BlenderSceneDocument, Vec3 } from '../lib/blender/scene-types';
+import type { BlenderSceneDocument, BlenderShaderNodeTree, Vec3 } from '../lib/blender/scene-types';
 import { evaluateShaderTree, shaderPreviewSvg } from '../lib/blender/shader-evaluate';
 import {
   applyShaderNodeOperator,
   defaultShaderTree,
   normalizeShaderTree,
-  searchShaderNodes,
   SHADER_NODE_CATALOGUE,
+  searchShaderNodes,
 } from '../lib/blender/shader-nodes';
 import { loadScene, saveDocument } from './blender-scene-store';
 import { protectedProcedure } from './procedure';
@@ -108,7 +108,7 @@ export const shaderNodeProcedures = {
         input.sceneId,
         input.materialId,
       );
-      let tree;
+      let tree: BlenderShaderNodeTree;
       try {
         tree = applyShaderNodeOperator(material, input.operator, {
           ...(input.nodeId ? { nodeId: input.nodeId } : {}),
@@ -120,7 +120,9 @@ export const shaderNodeProcedures = {
           ...(input.value !== undefined ? { value: input.value as number | Vec3 } : {}),
           ...(input.prop ? { prop: input.prop } : {}),
           ...(input.propValue !== undefined ? { propValue: input.propValue } : {}),
-          ...(input.stops ? { stops: input.stops as Array<{ position: number; color: Vec3 }> } : {}),
+          ...(input.stops
+            ? { stops: input.stops as Array<{ position: number; color: Vec3 }> }
+            : {}),
           ...(input.link ? { link: input.link } : {}),
           ...(input.linkId ? { linkId: input.linkId } : {}),
         });
