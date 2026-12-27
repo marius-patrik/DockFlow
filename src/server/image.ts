@@ -262,6 +262,34 @@ import {
   renderTextLayer,
   selectionToPath,
 } from './image-type-shape';
+import {
+  applyMenuCustomisation,
+  blendModeForLetter,
+  cycleBlendMode,
+  cycleTool,
+  menuSummary,
+  numberKeyPercent,
+  searchMenus,
+  searchShortcuts,
+  SHORTCUT_CATALOGUE,
+  shortcutConflicts,
+  shortcutForPlatform,
+  TOOL_GROUPS,
+  validateShortcutSet,
+} from '../lib/image-engine';
+import {
+  cancelJob,
+  dirtyTiles,
+  documentChecksum,
+  engineReport,
+  jobResult,
+  journalFor,
+  listJobs,
+  queueBackgroundExport,
+  recordJournal,
+  renderMip,
+  renderTile,
+} from './image-engine';
 import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from './image-workspace';
 import { protectedProcedure, t } from './procedure';
 
@@ -5258,4 +5286,147 @@ export const imageRouter = t.router({
         'Copy layer from document',
       );
     }),
+
+  // --- Slice 15: core engine, menus & shortcuts (§27/§28/§29) ---
+  engineReport: protectedProcedure
+    .input(z.object({ id: z.string() }))
+    .query(async ({ ctx, input }) => engineReport(await load(ctx.session.user.id, input.id))),
+  renderTile: protectedProcedure
+    .input(z.object({ id: z.string(), tx: z.number().int().min(0), ty: z.number().int().min(0) }))
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      try {
+        return await renderTile(doc, input.tx, input.ty);
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  dirtyTiles: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        x: z.number(),
+        y: z.number(),
+        width: z.number().min(1),
+        height: z.number().min(1),
+      }),
+    )
+    .query(async ({ ctx, input }) => dirtyTiles(await load(ctx.session.user.id, input.id), input)),
+  renderMip: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        level: z.number().int().min(0).max(31).optional(),
+        zoom: z.number().min(0.001).max(64).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => renderMip(await load(ctx.session.user.id, input.id), input)),
+  documentChecksum: protectedProcedure
+    .input(z.object({ id: z.string() }))
+    .query(async ({ ctx, input }) => documentChecksum(await load(ctx.session.user.id, input.id))),
+  journal: protectedProcedure.input(z.object({ id: z.string() })).query(async ({ ctx, input }) => {
+    await load(ctx.session.user.id, input.id);
+    return journalFor(input.id);
+  }),
+  recordJournal: protectedProcedure
+    .input(z.object({ id: z.string(), operation: z.string().min(1).max(200) }))
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const { checksum } = await documentChecksum(doc);
+      return { entry: recordJournal(input.id, input.operation, checksum) };
+    }),
+  backgroundExport: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        format: z.enum(['png', 'jpeg', 'webp', 'tiff', 'gif', 'avif']).default('png'),
+        quality: z.number().int().min(1).max(100).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      return { job: queueBackgroundExport(doc, input.format, input.quality ?? 90) };
+    }),
+  engineJobs: protectedProcedure
+    .input(z.object({ id: z.string().optional() }).optional())
+    .query(({ input }) => listJobs(input?.id)),
+  cancelEngineJob: protectedProcedure
+    .input(z.object({ jobId: z.string() }))
+    .mutation(({ input }) => {
+      const job = cancelJob(input.jobId);
+      if (!job) throw new TRPCError({ code: 'NOT_FOUND', message: 'Job not found' });
+      return { job };
+    }),
+  engineJobResult: protectedProcedure.input(z.object({ jobId: z.string() })).query(({ input }) => {
+    const found = jobResult(input.jobId);
+    if (!found) throw new TRPCError({ code: 'NOT_FOUND', message: 'Job not found' });
+    return found;
+  }),
+  menuCatalogue: protectedProcedure
+    .input(
+      z
+        .object({
+          query: z.string().max(200).optional(),
+          customisation: z
+            .array(
+              z.object({
+                id: z.string().max(100),
+                hidden: z.boolean().optional(),
+                color: z.string().max(32).nullable().optional(),
+              }),
+            )
+            .max(500)
+            .optional(),
+        })
+        .optional(),
+    )
+    .query(({ input }) => ({
+      summary: menuSummary(),
+      menus: applyMenuCustomisation(input?.customisation ?? []),
+      matches: input?.query ? searchMenus(input.query) : [],
+    })),
+  shortcutCatalogue: protectedProcedure
+    .input(
+      z
+        .object({
+          query: z.string().max(200).optional(),
+          platform: z.enum(['mac', 'windows', 'linux']).optional(),
+        })
+        .optional(),
+    )
+    .query(({ input }) => {
+      const platform = input?.platform ?? 'windows';
+      return {
+        shortcuts: searchShortcuts(input?.query ?? '').map((b) => ({
+          ...b,
+          displayKeys: shortcutForPlatform(b, platform),
+        })),
+        total: SHORTCUT_CATALOGUE.length,
+        toolGroups: TOOL_GROUPS,
+        conflicts: shortcutConflicts(),
+      };
+    }),
+  validateShortcutSet: protectedProcedure
+    .input(z.object({ overrides: z.record(z.string(), z.string().max(64)) }))
+    .query(({ input }) => validateShortcutSet(input.overrides)),
+  cycleTool: protectedProcedure
+    .input(
+      z.object({
+        key: z.string().length(1),
+        currentTool: z.string().max(64),
+        backwards: z.boolean().optional(),
+      }),
+    )
+    .query(({ input }) => ({ tool: cycleTool(input.key, input.currentTool, input.backwards) })),
+  numberKeyPercent: protectedProcedure
+    .input(z.object({ digits: z.string().max(2) }))
+    .query(({ input }) => ({ percent: numberKeyPercent(input.digits) })),
+  cycleBlendMode: protectedProcedure
+    .input(
+      z.object({ current: z.string().max(32), direction: z.union([z.literal(1), z.literal(-1)]) }),
+    )
+    .query(({ input }) => ({ blendMode: cycleBlendMode(input.current, input.direction) })),
+  blendModeForLetter: protectedProcedure
+    .input(z.object({ letter: z.string().length(1) }))
+    .query(({ input }) => ({ blendMode: blendModeForLetter(input.letter) })),
 });
