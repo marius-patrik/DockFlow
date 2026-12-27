@@ -1,6 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { authErrorMessage } from '../../src/lib/auth-form/auth-error-message';
 import { estimatePasswordStrength } from '../../src/lib/auth-form/estimate-password-strength';
+import { passwordStrengthLabel } from '../../src/lib/auth-form/password-strength-label';
+import { validateAuthConfirmPassword } from '../../src/lib/auth-form/validate-auth-confirm-password';
 import { validateAuthEmail } from '../../src/lib/auth-form/validate-auth-email';
 import { validateAuthPassword } from '../../src/lib/auth-form/validate-auth-password';
 
@@ -28,6 +30,20 @@ describe('auth form validation', () => {
     const shortVaried = estimatePasswordStrength('Ab1!xy');
     expect(passphrase.score).toBeGreaterThan(shortVaried.score);
     expect(estimatePasswordStrength('Tr0ub4dor&3xtra-long').score).toBe(3);
+  });
+
+  test('confirm password: required and must match', () => {
+    expect(validateAuthConfirmPassword('secret123', '')).toContain('Repeat your password');
+    expect(validateAuthConfirmPassword('secret123', 'secret124')).toContain('do not match');
+    expect(validateAuthConfirmPassword('secret123', 'secret123')).toBeNull();
+  });
+
+  test('zxcvbn score maps onto the four-segment meter', () => {
+    expect(passwordStrengthLabel(0)).toEqual({ score: 0, label: 'Weak' });
+    expect(passwordStrengthLabel(2)).toEqual({ score: 2, label: 'Good' });
+    expect(passwordStrengthLabel(4)).toEqual({ score: 3, label: 'Strong' });
+    expect(passwordStrengthLabel(99).score).toBe(3);
+    expect(passwordStrengthLabel(-1).score).toBe(0);
   });
 
   test('errors: honest copy, no account-existence leak on sign-in', () => {
