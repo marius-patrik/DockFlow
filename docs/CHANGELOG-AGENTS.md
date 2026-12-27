@@ -2679,3 +2679,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   excluded, code-like tokens → no capitalise/autocorrect/spellcheck
   incl. password reveal) wired into the shared `Input` with caller
   props winning; §18 P0 box flipped, unit tests 10/10, Biome clean.
+- 2026-12-27: Document parity Pictures slice (§3 Illustrations core):
+  pure `src/lib/document/picture-format.ts` (format catalogue +
+  magic-byte detection, insert validation, size/lock-aspect/reset,
+  crop + aspect presets, corrections/colour, border, alt text,
+  compress plan, CSS rendering) unit-tested 10/10; server
+  `document.insert.pictureFormats/picturePrepare/pictureFormat`
+  auto-MCP (sharp metadata, TIFF→PNG, ppi compress; EMF/WMF refused
+  plainly), Typst `#image(width:/alt:)`; picture bar (file/clipboard/
+  camera insert, paste + drag-drop through prepare, format selected
+  picture, change picture) + `pictureFormat` image-node attribute,
+  EN/CS/SK strings. 9 parity boxes flipped (96 checked / 693 remain).
