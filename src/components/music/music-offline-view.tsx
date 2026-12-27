@@ -238,7 +238,7 @@ export function MusicOfflineView() {
         <p className="text-base font-medium">{t('music.offline')}</p>
         <p className="text-sm text-muted-foreground">{t('music.offlineHint')}</p>
         {!online && (
-          <p className="mt-1 flex items-center gap-1 text-sm text-amber-600 dark:text-amber-400">
+          <p className="mt-1 flex items-center gap-1 text-sm text-warning">
             <WifiOff className="size-4" /> {t('music.offlineModeActive')}
           </p>
         )}

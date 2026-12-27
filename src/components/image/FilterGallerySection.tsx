@@ -116,7 +116,7 @@ export function FilterGallerySection({
             return (
               <div key={f.id} className={rowCls}>
                 {result && (
-                  <span className={result.pass ? 'text-green-600' : 'text-red-600'}>
+                  <span className={result.pass ? 'text-success' : 'text-destructive'}>
                     {result.pass ? '✓' : '✗'}
                   </span>
                 )}
