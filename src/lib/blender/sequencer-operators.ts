@@ -226,7 +226,7 @@ export function applySequencerOperator(
     }
     case 'addEffect': {
       const type = oneOf(options.effectType, SEQUENCER_CATALOGUE.effectTypes, 'crossfade');
-      const target = options.stripId ? strip() : undefined;
+      const target = sequencer.strips.length > 0 ? strip() : undefined;
       const created = defaultStrip('effect', {
         name: `${type} effect`,
         channel: (target?.channel ?? 2) + 1,

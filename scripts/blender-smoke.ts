@@ -81,6 +81,8 @@ import { applyParticleOperator, evaluateParticleSystem } from '../src/lib/blende
 import { applyPhysicsOperator, evaluatePhysics } from '../src/lib/blender/physics';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
 import { applyRenderOperator, evaluateCompositor, renderPlan } from '../src/lib/blender/rendering';
+import { evaluateSequencer, sequencerPlan } from '../src/lib/blender/sequencer';
+import { applySequencerOperator } from '../src/lib/blender/sequencer-operators';
 import {
   cameraFieldOfView,
   defaultCamera,
@@ -1459,6 +1461,17 @@ check(
 applyRenderOperator(materialDoc, 'queueJob');
 check('render job queues', (materialDoc.render?.jobs.length ?? 0) === 1);
 
+check(
+  'sequencer defaults evaluate',
+  evaluateSequencer(materialDoc, 6).activeStrips.length === 3 &&
+    evaluateSequencer(materialDoc, 6).texts[0]?.body === 'Text',
+);
+applySequencerOperator(materialDoc, 'addStrip', { stripType: 'movie', frame: 100 });
+check('sequencer strip added', sequencerPlan(materialDoc).stripCount === 4);
+applySequencerOperator(materialDoc, 'splitStrip', { frame: 124 });
+check('sequencer split', sequencerPlan(materialDoc).stripCount === 5);
+check('sequencer plan output ties to render', sequencerPlan(materialDoc).output.includes('640x360'));
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1581,6 +1594,9 @@ for (const expected of [
   'dockflow_blender_renderSettings',
   'dockflow_blender_renderPlan',
   'dockflow_blender_renderOperator',
+  'dockflow_blender_sequencer',
+  'dockflow_blender_sequencerEvaluate',
+  'dockflow_blender_sequencerOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
