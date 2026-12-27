@@ -113,6 +113,7 @@ const DEFAULT_PANEL_ICON: Record<PanelId, string> = {
   terminal: 'terminal',
   blender: 'box',
   kicad: 'circuit-board',
+  cad: 'box',
   settings: 'settings',
 };
 

@@ -5,7 +5,14 @@
 export type PrefetchStrategy = 'pinned' | 'recents' | 'all' | 'off';
 
 /** >1 MB-class editor chunks: deferred last unless strategy is 'all'. */
-export const HEAVY_PANELS = new Set(['editor', 'document', 'flow', 'browser']);
+export const HEAVY_PANELS = new Set([
+  'editor',
+  'document',
+  'flow',
+  'browser',
+  'illustrator',
+  'blender',
+]);
 
 export function panelIdsForPrefetch(
   strategy: PrefetchStrategy,
@@ -14,8 +21,7 @@ export function panelIdsForPrefetch(
   allPanelIds: readonly string[],
 ): string[] {
   if (strategy === 'off') return [];
-  const wanted =
-    strategy === 'all' ? [...allPanelIds] : strategy === 'recents' ? recents : pinned;
+  const wanted = strategy === 'all' ? [...allPanelIds] : strategy === 'recents' ? recents : pinned;
   const known = new Set(allPanelIds);
   const ids = [...new Set(wanted)].filter((id) => known.has(id));
   return ids.sort((a, b) => Number(HEAVY_PANELS.has(a)) - Number(HEAVY_PANELS.has(b)));

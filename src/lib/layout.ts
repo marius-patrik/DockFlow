@@ -88,6 +88,7 @@ export const PANEL_IDS = [
   'terminal',
   'blender',
   'kicad',
+  'cad',
   'settings',
 ] as const;
 
@@ -236,6 +237,14 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
       'Loading KiCad…',
     ),
   },
+  cad: {
+    id: 'cad',
+    titleKey: 'cad',
+    component: lazyPanel(
+      () => import('@/panels/CadPanel').then((m) => ({ default: m.CadPanel })),
+      'Loading CAD…',
+    ),
+  },
   settings: {
     id: 'settings',
     titleKey: 'settings',
@@ -326,6 +335,7 @@ const PANEL_PREFETCH: Record<PanelId, () => Promise<unknown>> = {
   illustrator: () => import('@/panels/IllustratorPanel'),
   image: () => import('@/panels/ImagePanel'),
   kicad: () => import('@/panels/KicadPanel'),
+  cad: () => import('@/panels/CadPanel'),
 };
 
 const prefetchedPanels = new Set<PanelId>();
