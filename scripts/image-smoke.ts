@@ -50,6 +50,18 @@ import {
   contentAwareFillLayer,
   patchLayer,
 } from '../src/server/image-filters';
+import {
+  applyCaps,
+  listFonts,
+  measureText,
+  renderFrameLayer,
+  renderPathLayer,
+  renderShapeLayer,
+  renderTextLayer,
+  selectionToPath,
+  shapePathData,
+  wrapParagraph,
+} from '../src/server/image-type-shape';
 
 const assert = (cond: unknown, msg: string) => {
   if (!cond) throw new Error(msg);
@@ -455,7 +467,56 @@ const acted = await runAction(d7, [
 assert(acted.width === 20 && acted.layers.length === 1, 'action steps run');
 const actedPx = await sampleColor(acted, 5, 5, 1);
 assert(actedPx.r < 80 && actedPx.g > 180, `action invert applied ${actedPx.hex}`);
-// MCP projection: slice-5 procedures become dockflow_image_* tools.
+
+// --- Slice 6: type + shapes + paths + frames ---
+const d8 = await createDocument('TypeShape', 200, 160, { background: 'white' });
+const fonts = listFonts();
+assert(fonts.length > 0, 'server fonts listed');
+const family = fonts[0]!.family;
+const wHello = await measureText('Hello', family, 32);
+const wHelloWorld = await measureText('Hello World', family, 32);
+assert(wHello > 40 && wHelloWorld > wHello, `shaped measure ${wHello} ${wHelloWorld}`);
+assert(applyCaps('hello world', 'title') === 'Hello World', 'title caps');
+const wrapped = await wrapParagraph({
+  text: 'one two three four five six seven eight',
+  x: 0, y: 0, boxWidth: 90, fontFamily: family, fontSize: 20, color: { r: 0, g: 0, b: 0 },
+});
+assert(wrapped.lines.length >= 3, `paragraph wrap ${wrapped.lines.length}`);
+const textLayer = await renderTextLayer(d8, {
+  text: 'Dockflow', x: 10, y: 10, fontFamily: family, fontSize: 36,
+  color: { r: 200, g: 0, b: 0 }, bold: true,
+});
+d8.layers.push({ id: 't1', name: 'Type', visible: true, opacity: 1, blendMode: 'normal', kind: 'text', pngBase64: textLayer.pngBase64 });
+const typePx = await sampleColor(d8, 15, 30, 5);
+assert(typePx.r > 120, `type rendered red-ish ${typePx.hex}`);
+const warped = await renderTextLayer(d8, {
+  text: 'Arc warp', x: 10, y: 80, boxWidth: 180, fontFamily: family, fontSize: 28,
+  color: { r: 0, g: 0, b: 200 }, warp: { style: 'arc', bend: 60 },
+});
+assert(warped.pngBase64 !== textLayer.pngBase64, 'arc warp renders differently');
+const star = await renderShapeLayer(d8, {
+  shape: 'star', x: 120, y: 80, width: 60, height: 60, points: 5, innerRadius: 0.5,
+  fill: { type: 'solid', color: { r: 0, g: 180, b: 0 } },
+  stroke: { color: { r: 0, g: 0, b: 0 }, width: 3, align: 'inside' },
+});
+d8.layers.push({ id: 's1', name: 'Star', visible: true, opacity: 1, blendMode: 'normal', kind: 'shape', pngBase64: star });
+const starPx = await sampleColor(d8, 150, 110, 3);
+assert(starPx.g > 100, `shape fill rendered ${starPx.hex}`);
+assert(shapePathData({ shape: 'polygon', x: 0, y: 0, width: 10, height: 10, sides: 6 }).includes('Z'), 'polygon path');
+const frameEmpty = await renderFrameLayer(d8, { shape: 'ellipse', x: 10, y: 90, width: 50, height: 50 });
+assert(frameEmpty.length > 0, 'empty frame placeholder');
+const placed = await renderFrameLayer(d8, {
+  shape: 'rect', x: 10, y: 90, width: 40, height: 40, fit: 'cover',
+  imagePngBase64: (await exportPng(d8)).toString('base64'),
+});
+assert(placed.length > 0 && placed !== frameEmpty, 'frame placed image clipped');
+d8.selection = { kind: 'ellipse', x: 20, y: 20, width: 80, height: 60 };
+const workPath = selectionToPath(d8);
+assert(workPath && workPath.points.length === 4 && workPath.points[0]!.outX !== undefined, 'selection to bezier path');
+const stroked = await renderPathLayer(d8, workPath!, { stroke: { color: { r: 255, g: 128, b: 0 }, width: 4 } });
+assert(stroked.length > 0, 'path stroked');
+
+// MCP projection: slice-5+6 procedures become dockflow_image_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
 const imageTools = buildToolRegistry(appRouter).filter((tool) =>
@@ -469,6 +530,15 @@ for (const name of [
   'dockflow_image_exportPdf',
   'dockflow_image_runAction',
   'dockflow_image_batchExport',
+  'dockflow_image_addTextLayer',
+  'dockflow_image_updateText',
+  'dockflow_image_addShapeLayer',
+  'dockflow_image_addFrameLayer',
+  'dockflow_image_fonts',
+  'dockflow_image_glyphs',
+  'dockflow_image_savePath',
+  'dockflow_image_strokePath',
+  'dockflow_image_selectionToPath',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),
