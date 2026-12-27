@@ -43,6 +43,12 @@ import {
   toggleStickyPanel,
 } from '@/lib/window-manager/desktop-ops';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
+import {
+  nextPresetName,
+  removeLayoutPreset,
+  renameLayoutPreset,
+  upsertLayoutPreset,
+} from '@/lib/window-manager/layout-presets';
 import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
 import {
   moveWindowRect,
@@ -2751,5 +2757,59 @@ export function applyWindowRuleForPanel(id: string): boolean {
   if (rule.alwaysOnTop && !windowsMeta.alwaysOnTop.includes(id)) {
     toggleAlwaysOnTopById(id);
   }
+  return true;
+}
+
+// --- layout presets (slice 7) -----------------------------------------------
+
+/** Save the current arrangement as a named preset (auto-named if omitted). */
+export function saveLayoutPreset(name?: string): string | null {
+  const blob = strippedBlob();
+  if (!blob) return null;
+  const presetName = name?.trim() ? name : nextPresetName(windowsMeta.presets);
+  const presets = upsertLayoutPreset(windowsMeta.presets, presetName, blob, windowsMeta.tilingLayout);
+  if (!presets) return null;
+  setWindowsMeta({ ...windowsMeta, presets });
+  saveLayout();
+  return (
+    presets.find((preset) => preset.name.toLowerCase() === presetName.trim().toLowerCase())?.id ??
+    null
+  );
+}
+
+/** Apply a preset to the active workspace (replaces its arrangement). */
+export function applyLayoutPreset(id: string): boolean {
+  const preset = windowsMeta.presets.find((entry) => entry.id === id);
+  if (!api || !preset || !isValidBlob(preset.blob)) return false;
+  setWindowsMeta({ ...windowsMeta, tilingLayout: preset.tilingLayout, minimized: [] });
+  preservingWindowsMeta = true;
+  try {
+    loadLayout(preset.blob);
+  } finally {
+    preservingWindowsMeta = false;
+  }
+  applyAlwaysOnTop();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+export function applyLayoutPresetByIndex(index: number): boolean {
+  const preset = windowsMeta.presets[index];
+  return preset ? applyLayoutPreset(preset.id) : false;
+}
+
+export function deleteLayoutPreset(id: string): boolean {
+  if (!windowsMeta.presets.some((preset) => preset.id === id)) return false;
+  setWindowsMeta({ ...windowsMeta, presets: removeLayoutPreset(windowsMeta.presets, id) });
+  saveLayout();
+  return true;
+}
+
+export function renameLayoutPresetById(id: string, name: string): boolean {
+  const presets = renameLayoutPreset(windowsMeta.presets, id, name);
+  if (!presets) return false;
+  setWindowsMeta({ ...windowsMeta, presets });
+  saveLayout();
   return true;
 }

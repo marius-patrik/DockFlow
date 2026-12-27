@@ -84,6 +84,8 @@ import {
   sendPanelToScratchpad,
   toggleScratchpad,
   toggleShowDesktop,
+  applyLayoutPresetByIndex,
+  saveLayoutPreset,
   toggleStickyPanelById,
   cycleTilingLayout,
   equalizeSplits,
@@ -1028,6 +1030,22 @@ function DockflowShell() {
         defaultBinding: '',
         handler: () => arrangeFloatingGrid(),
       }),
+      registerCommand({
+        id: 'window.save-layout-preset',
+        label: 'Save layout preset',
+        category: 'Window',
+        defaultBinding: '',
+        handler: () => saveLayoutPreset(),
+      }),
+      ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) =>
+        registerCommand({
+          id: `window.apply-layout-preset-${n}`,
+          label: `Apply layout preset ${n}`,
+          category: 'Window',
+          defaultBinding: '',
+          handler: () => applyLayoutPresetByIndex(n - 1),
+        }),
+      ),
       registerCommand({
         id: 'workspace.duplicate',
         label: 'Duplicate workspace',
