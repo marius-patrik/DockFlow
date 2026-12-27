@@ -10,6 +10,7 @@ import {
 } from '@/components/AnimatedIcon';
 import { GitHubBrowser, type GitHubTab } from '@/components/GitHubBrowser';
 import { useSession } from '@/lib/auth-client';
+import { extractGitHubRouteFromText } from '@/lib/github-shell';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -119,6 +120,14 @@ export function GitHubPanel() {
             return [...repoSuggestions, ...issueSuggestions, ...prSuggestions];
           },
           onSubmit: (value) => {
+            // A pasted github.com URL deep-links in-app.
+            const deepLink = extractGitHubRouteFromText(value);
+            if (deepLink) {
+              window.dispatchEvent(
+                new CustomEvent('dockflow:github-route', { detail: deepLink }),
+              );
+              return;
+            }
             const needle = value.trim().toLowerCase();
             const repo = (repos.data?.items ?? []).find((item) =>
               item.fullName.toLowerCase().includes(needle),

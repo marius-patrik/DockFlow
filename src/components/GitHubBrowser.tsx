@@ -1,18 +1,31 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
 import {
+  ArrowLeft,
+  ArrowRight,
   Bell,
   Building2,
+  CircleDot,
   Code2,
+  Download,
   ExternalLink,
+  GitPullRequest,
   Home,
   KanbanSquare,
+  RefreshCw,
   Search,
   Settings,
   Unplug,
   UserRound,
 } from 'lucide-react';
-import { type MouseEvent, useCallback, useEffect, useRef, useState } from 'react';
+import {
+  type ClipboardEvent,
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Copy, Github } from '@/components/AnimatedIcon';
 import { GitHubConnectDialog } from '@/components/GitHubConnectDialog';
 import { isUnauthorized, PanelEmpty, SignInRequired } from '@/components/PanelStates';
@@ -33,6 +46,20 @@ import {
   gitHubRouteUrl,
   parseGitHubUrl,
 } from '@/lib/github-route';
+import {
+  canMoveRouteHistory,
+  extractGitHubRouteFromText,
+  type GitHubRouteHistory,
+  initialRouteHistory,
+  moveRouteHistory,
+  parsePersistedRoute,
+  persistedRouteKey,
+  pushRouteHistory,
+  routeLabel,
+  routeRepo,
+} from '@/lib/github-shell';
+import { useKeyCommand } from '@/lib/keybindings';
+import { openPanel } from '@/lib/layout';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -85,6 +112,11 @@ export function GitHubBrowser({
   );
   const routeRef = useRef(route);
   routeRef.current = route;
+  const [history, setHistory] = useState<GitHubRouteHistory>(() => initialRouteHistory(route));
+  const historyRef = useRef(history);
+  historyRef.current = history;
+  const userId = session?.user.id ?? null;
+  const setActiveRepo = useAppStore((state) => state.setActiveRepo);
 
   const status = useQuery({
     ...trpc.integrations.status.queryOptions(),
@@ -117,9 +149,8 @@ export function GitHubBrowser({
     }),
   );
 
-  const navigate = useCallback(
+  const applySelection = useCallback(
     (next: GitHubRoute) => {
-      setRoute(next);
       if (next.kind === 'repo') {
         onSelectRepo(next.repo);
         onTabChange(next.tab);
@@ -134,6 +165,134 @@ export function GitHubBrowser({
     },
     [onSelectRepo, onTabChange],
   );
+
+  const navigate = useCallback(
+    (next: GitHubRoute) => {
+      setRoute(next);
+      setHistory((current) => pushRouteHistory(current, next));
+      applySelection(next);
+    },
+    [applySelection],
+  );
+
+  const goHistory = useCallback(
+    (direction: -1 | 1) => {
+      const moved = moveRouteHistory(historyRef.current, direction);
+      if (!moved.route) return;
+      setHistory(moved.history);
+      setRoute(moved.route);
+      applySelection(moved.route);
+    },
+    [applySelection],
+  );
+
+  // Last route persists per Dockflow account (panel instance only; the
+  // compact sidebar view follows selection instead of restoring).
+  const restoredFor = useRef<string | null>(null);
+  const skipNextPersist = useRef(false);
+  useEffect(() => {
+    if (compact || !userId || restoredFor.current === userId) return;
+    restoredFor.current = userId;
+    if (selectedRepo) return;
+    const restored = parsePersistedRoute(localStorage.getItem(persistedRouteKey(userId)));
+    if (restored && restored.kind !== 'home') {
+      skipNextPersist.current = true;
+      navigate(restored);
+    }
+  }, [compact, userId, selectedRepo, navigate]);
+  useEffect(() => {
+    if (compact || !userId || restoredFor.current !== userId) return;
+    if (skipNextPersist.current) {
+      skipNextPersist.current = false;
+      return;
+    }
+    localStorage.setItem(persistedRouteKey(userId), JSON.stringify(route));
+  }, [compact, userId, route]);
+
+  const currentRepo = routeRepo(route) ?? selectedRepo;
+  const openCreate = useCallback(
+    (kind: 'issue' | 'pull') => {
+      const repo = routeRepo(routeRef.current) ?? selectedRepo;
+      if (!repo) return;
+      navigate({ kind: 'repo', repo, tab: kind === 'issue' ? 'issues' : 'pulls' });
+      // RepoDetail owns the create dialog; give it a tick to mount when
+      // arriving from a thread/file route.
+      window.setTimeout(() => {
+        window.dispatchEvent(
+          new CustomEvent('dockflow:github-create', { detail: { kind, repo } }),
+        );
+      }, 100);
+    },
+    [navigate, selectedRepo],
+  );
+
+  const refresh = useCallback(() => {
+    void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+  }, [queryClient, trpc]);
+
+  const clone = useMutation(
+    trpc.repos.clone.mutationOptions({
+      onSuccess: (record) => {
+        setActiveRepo(record.active);
+        void queryClient.invalidateQueries(trpc.repos.pathFilter());
+        void queryClient.invalidateQueries(trpc.files.pathFilter());
+        void queryClient.invalidateQueries(trpc.git.pathFilter());
+        toast.add({
+          title: `Cloned ${record.active.fullName ?? record.active.label} into the workspace`,
+          description: 'Files, Source Control and new terminals now use this repo.',
+        });
+        openPanel('files');
+      },
+      onError: (error) => toast.add({ title: 'Clone failed', description: error.message }),
+    }),
+  );
+  const cloneRepo = useCallback(
+    (fullName: string) => {
+      const [owner, repo] = fullName.split('/');
+      if (owner && repo) clone.mutate({ owner, repo });
+    },
+    [clone],
+  );
+
+  // Keybindings (rebindable; panel instance only, and only while the
+  // Repository panel is the active one so they never steal keys).
+  const keyGate = () => !compact && useAppStore.getState().activePanelId === 'github';
+  useKeyCommand({
+    id: 'github.back',
+    label: 'Repository: back',
+    category: 'Repository',
+    defaultBinding: 'alt+shift+arrowleft',
+    handler: () => {
+      if (keyGate()) goHistory(-1);
+    },
+  });
+  useKeyCommand({
+    id: 'github.forward',
+    label: 'Repository: forward',
+    category: 'Repository',
+    defaultBinding: 'alt+shift+arrowright',
+    handler: () => {
+      if (keyGate()) goHistory(1);
+    },
+  });
+  useKeyCommand({
+    id: 'github.new-issue',
+    label: 'Repository: new issue',
+    category: 'Repository',
+    defaultBinding: 'mod+shift+i',
+    handler: () => {
+      if (keyGate()) openCreate('issue');
+    },
+  });
+  useKeyCommand({
+    id: 'github.notifications',
+    label: 'Repository: notifications',
+    category: 'Repository',
+    defaultBinding: 'mod+shift+g',
+    handler: () => {
+      if (keyGate()) navigate({ kind: 'notifications' });
+    },
+  });
 
   // Omnibar/toolbar deep links arrive as route events.
   useEffect(() => {
@@ -169,9 +328,13 @@ export function GitHubBrowser({
     if (!selectedRepo) return;
     const currentRepo = 'repo' in current ? current.repo : null;
     if (currentRepo !== selectedRepo) {
-      setRoute({ kind: 'repo', repo: selectedRepo, tab });
+      const next: GitHubRoute = { kind: 'repo', repo: selectedRepo, tab };
+      setRoute(next);
+      setHistory((history) => pushRouteHistory(history, next));
     } else if (current.kind === 'repo' && current.tab !== tab) {
-      setRoute({ ...current, tab });
+      const next: GitHubRoute = { ...current, tab };
+      setRoute(next);
+      setHistory((history) => pushRouteHistory(history, next));
     }
   }, [selectedRepo, tab]);
 
@@ -243,6 +406,64 @@ export function GitHubBrowser({
         ],
       },
     },
+    // Toolbar follows the focused route: history, create, notifications,
+    // refresh and clone act on whatever the panel is showing.
+    actions: compact
+      ? []
+      : [
+          {
+            id: 'github.back',
+            label: 'Back',
+            icon: ArrowLeft,
+            disabled: !canMoveRouteHistory(history, -1),
+            onSelect: () => goHistory(-1),
+          },
+          {
+            id: 'github.forward',
+            label: 'Forward',
+            icon: ArrowRight,
+            disabled: !canMoveRouteHistory(history, 1),
+            onSelect: () => goHistory(1),
+          },
+          {
+            id: 'github.new-issue',
+            label: 'New issue',
+            icon: CircleDot,
+            disabled: !linked || !currentRepo,
+            onSelect: () => openCreate('issue'),
+          },
+          {
+            id: 'github.new-pull',
+            label: 'New pull request',
+            icon: GitPullRequest,
+            disabled: !linked || !currentRepo,
+            onSelect: () => openCreate('pull'),
+          },
+          {
+            id: 'github.notifications',
+            label: unreadCount ? `Notifications (${unreadCount})` : 'Notifications',
+            icon: Bell,
+            disabled: !linked,
+            onSelect: () => navigate({ kind: 'notifications' }),
+          },
+          {
+            id: 'github.clone',
+            label: 'Clone into workspace',
+            icon: Download,
+            disabled: !linked || !currentRepo || clone.isPending,
+            onSelect: () => {
+              if (currentRepo) cloneRepo(currentRepo);
+            },
+          },
+          {
+            id: 'github.refresh-route',
+            label: 'Refresh',
+            icon: RefreshCw,
+            disabled: !linked,
+            onSelect: refresh,
+          },
+        ],
+    status: compact ? [] : [{ id: 'github.route', label: routeLabel(route) }],
   });
 
   useContextActions(['github-repo', 'github-issue', 'github-pull'], (target) => {
@@ -272,6 +493,13 @@ export function GitHubBrowser({
         onSelect: () => void writeClipboardText(url, { source: 'GitHub' }),
       },
       {
+        id: 'github.clone',
+        label: 'Clone into workspace',
+        icon: Download,
+        disabled: clone.isPending,
+        onSelect: () => cloneRepo(repo),
+      },
+      {
         id: 'github.open-browser-tab',
         label: 'Open in browser tab',
         icon: ExternalLink,
@@ -291,6 +519,17 @@ export function GitHubBrowser({
     const parsed = parseGitHubUrl(href);
     if (parsed) navigate(parsed);
     else if (/^https?:\/\//i.test(href)) openBrowserTab({ url: href });
+  };
+
+  // Pasting a github.com URL anywhere in the panel (outside text fields)
+  // deep-links in-app instead of doing nothing.
+  const interceptPaste = (event: ClipboardEvent) => {
+    const target = event.target as HTMLElement;
+    if (target.closest('input, textarea, [contenteditable="true"], .monaco-editor')) return;
+    const pasted = extractGitHubRouteFromText(event.clipboardData.getData('text'));
+    if (!pasted) return;
+    event.preventDefault();
+    navigate(pasted);
   };
 
   if (!session || isUnauthorized(status.error)) {
@@ -368,6 +607,26 @@ export function GitHubBrowser({
         <span className="font-medium">GitHub</span>
       )}
       <span className="ml-auto flex shrink-0 items-center gap-1">
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5"
+          aria-label="Back"
+          disabled={!canMoveRouteHistory(history, -1)}
+          onClick={() => goHistory(-1)}
+        >
+          <ArrowLeft className="size-3.5" />
+        </Button>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="h-7 px-1.5"
+          aria-label="Forward"
+          disabled={!canMoveRouteHistory(history, 1)}
+          onClick={() => goHistory(1)}
+        >
+          <ArrowRight className="size-3.5" />
+        </Button>
         <Button
           size="sm"
           variant="ghost"
@@ -482,7 +741,7 @@ export function GitHubBrowser({
 
   if (compact) {
     return (
-      <div className="flex h-full min-h-0 w-full min-w-0 flex-col" onClickCapture={interceptLinks}>
+      <div className="flex h-full min-h-0 w-full min-w-0 flex-col" onClickCapture={interceptLinks} onPasteCapture={interceptPaste}>
         {identity}
         {route.kind === 'home' ? (
           <RepoList compact selectedRepo={selectedRepo} navigate={navigate} />
@@ -495,7 +754,7 @@ export function GitHubBrowser({
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full min-w-0 flex-col" onClickCapture={interceptLinks}>
+    <div className="flex h-full min-h-0 w-full min-w-0 flex-col" onClickCapture={interceptLinks} onPasteCapture={interceptPaste}>
       {identity}
       <div className="flex min-h-0 min-w-0 flex-1">
         <div className="flex w-80 shrink-0 flex-col border-r border-border">

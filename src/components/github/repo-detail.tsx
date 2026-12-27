@@ -11,7 +11,7 @@ import {
   Plus,
   Star,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -112,6 +112,16 @@ export function RepoDetail({
   const [issueState, setIssueState] = useState<'open' | 'closed' | 'all'>('open');
   const [pullState, setPullState] = useState<'open' | 'closed' | 'all'>('open');
   const [createKind, setCreateKind] = useState<'issue' | 'pull' | null>(null);
+  // Toolbar/keybinding "new issue / new pull request" arrives as an event
+  // from the shell integration in GitHubBrowser.
+  useEffect(() => {
+    const listener = (event: Event) => {
+      const detail = (event as CustomEvent<{ kind: 'issue' | 'pull'; repo: string }>).detail;
+      if (detail?.repo === fullName) setCreateKind(detail.kind);
+    };
+    window.addEventListener('dockflow:github-create', listener);
+    return () => window.removeEventListener('dockflow:github-create', listener);
+  }, [fullName]);
   const [issueFilters, setIssueFilters] = useState<ThreadFilterValue>(EMPTY_THREAD_FILTERS);
   const [pullFilters, setPullFilters] = useState<ThreadFilterValue>(EMPTY_THREAD_FILTERS);
 
