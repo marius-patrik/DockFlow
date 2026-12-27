@@ -5,7 +5,16 @@ export type Vec3 = [number, number, number];
 
 export type PrimitiveKind = 'cube' | 'sphere' | 'cylinder' | 'cone' | 'plane' | 'torus';
 export type BlenderObjectKind =
-  'primitive' | 'mesh' | 'curve' | 'surface' | 'metaball' | 'text' | 'camera' | 'light' | 'empty';
+  | 'primitive'
+  | 'mesh'
+  | 'curve'
+  | 'surface'
+  | 'metaball'
+  | 'text'
+  | 'lattice'
+  | 'camera'
+  | 'light'
+  | 'empty';
 
 export interface BlenderTransform {
   position: Vec3;
@@ -98,6 +107,26 @@ export interface BlenderSurface {
   /** Samples per segment when evaluating, per direction. */
   resolutionU: number;
   resolutionV: number;
+}
+
+export type LatticeInterpolation = 'linear' | 'cardinal' | 'bspline';
+
+/** Lattice data (slice 11): a U x V x W control-point grid spanning
+ * the unit box [-0.5, 0.5]^3 in lattice-object local space, evaluated
+ * by evaluate-lattice.ts. Points are row-major:
+ * index = (w * resolutionV + v) * resolutionU + u. The rest grid is
+ * the identity deformation for linear interpolation. */
+export interface BlenderLattice {
+  points: Vec3[];
+  /** Control points per axis (Blender Resolution U/V/W), 2..64. */
+  resolutionU: number;
+  resolutionV: number;
+  resolutionW: number;
+  interpolationU: LatticeInterpolation;
+  interpolationV: LatticeInterpolation;
+  interpolationW: LatticeInterpolation;
+  /** Deform vertices outside the lattice box too (extrapolated). */
+  useOutside: boolean;
 }
 
 export type MetaballElementType = 'ball' | 'capsule' | 'plane' | 'ellipsoid' | 'cube';
@@ -227,6 +256,17 @@ export type BlenderModifier =
       name: string;
       showViewport: boolean;
       showRender: boolean;
+      type: 'lattice';
+      /** Lattice object driving the deformation, or null. */
+      latticeId: string | null;
+      /** Blend factor: 0 = undeformed, 1 = full lattice deformation. */
+      strength: number;
+    }
+  | {
+      id: string;
+      name: string;
+      showViewport: boolean;
+      showRender: boolean;
       type: 'smooth';
       factor: number;
       iterations: number;
@@ -265,6 +305,7 @@ export interface BlenderObject {
   surface?: BlenderSurface;
   metaball?: BlenderMetaball;
   text?: BlenderText;
+  lattice?: BlenderLattice;
   /** Imported glTF asset id for kind 'mesh'. */
   assetId?: string;
   parentId?: string | null;

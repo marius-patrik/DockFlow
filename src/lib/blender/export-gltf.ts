@@ -263,7 +263,9 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
       object.mesh ?? curveMesh ?? (object.primitive ? primitiveMesh(object.primitive) : null);
     const geometry =
       baseMesh && (object.modifiers?.length ?? 0) > 0
-        ? meshGeometry(evaluateModifiers(baseMesh, object.modifiers))
+        ? meshGeometry(
+            evaluateModifiers(baseMesh, object.modifiers, { object, objects: document.objects }),
+          )
         : baseMesh
           ? meshGeometry(baseMesh)
           : primitiveGeometry(object.primitive as PrimitiveKind);

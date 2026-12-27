@@ -73,7 +73,9 @@ export function evaluatedMesh(
           ? evaluateMetaballFamilyMesh(document, object)
           : null);
   if (!base) return null;
-  return (object.modifiers?.length ?? 0) > 0 ? evaluateModifiers(base, object.modifiers) : base;
+  return (object.modifiers?.length ?? 0) > 0
+    ? evaluateModifiers(base, object.modifiers, { object, objects: document?.objects ?? [] })
+    : base;
 }
 
 function meshGeometry(mesh: BlenderMesh, smooth: boolean): Three.BufferGeometry {
