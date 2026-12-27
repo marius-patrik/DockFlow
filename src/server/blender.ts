@@ -47,6 +47,7 @@ import { bakingProcedures } from './blender-baking';
 import { curveInput, curveOperatorInput } from './blender-curve-input';
 import { geometryNodeGroupInput, geometryNodeProcedures } from './blender-geometry-nodes';
 import { greasePencilInput, greasePencilProcedures } from './blender-grease-pencil';
+import { renderInput, renderProcedures } from './blender-rendering';
 import { imageProcedures } from './blender-images';
 import { latticeProcedures } from './blender-lattice';
 import { latticeInput } from './blender-lattice-input';
@@ -295,6 +296,7 @@ const documentInput = z
     armatures: z.array(armatureInput).max(512).optional(),
     animation: animationInput.optional(),
     greasePencils: z.array(greasePencilInput).max(512).optional(),
+    render: renderInput.optional(),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
     message: 'Scene document exceeds 16 MB',
@@ -982,6 +984,7 @@ export const blenderRouter = t.router({
   ...armatureProcedures,
   ...animationProcedures,
   ...greasePencilProcedures,
+  ...renderProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {
