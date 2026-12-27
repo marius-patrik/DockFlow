@@ -15,6 +15,7 @@ import { SheetFormatSection } from '@/components/sheet/sheet-format-section';
 import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
 import { SheetLinksSection } from '@/components/sheet/sheet-links-section';
 import { SheetOutlineSection } from '@/components/sheet/sheet-outline-section';
+import { SheetPageSetupSection } from '@/components/sheet/sheet-page-setup-section';
 import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
 import {
   type SheetStructureOp,
@@ -94,6 +95,7 @@ export function SheetPanel() {
   const tablesRef = useRef<Record<string, SheetWorkbook['sheets'][string]['tables']>>({});
   const outlineRef = useRef<Record<string, SheetWorkbook['sheets'][string]['outline']>>({});
   const hyperlinksRef = useRef<Record<string, SheetWorkbook['sheets'][string]['hyperlinks']>>({});
+  const pageSetupRef = useRef<Record<string, SheetWorkbook['sheets'][string]['pageSetup']>>({});
   const rememberExtras = useCallback((workbook: SheetWorkbook) => {
     extrasRef.current = {
       properties: workbook.properties,
@@ -113,12 +115,16 @@ export function SheetPanel() {
     hyperlinksRef.current = Object.fromEntries(
       Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.hyperlinks ?? []]),
     );
+    pageSetupRef.current = Object.fromEntries(
+      Object.values(workbook.sheets).map((sheet) => [sheet.id, sheet.pageSetup]),
+    );
   }, []);
   const withTables = useCallback((workbook: SheetWorkbook): SheetWorkbook => {
     for (const sheet of Object.values(workbook.sheets)) {
       sheet.tables = tablesRef.current[sheet.id] ?? sheet.tables ?? [];
       sheet.outline = outlineRef.current[sheet.id] ?? sheet.outline;
       sheet.hyperlinks = hyperlinksRef.current[sheet.id] ?? sheet.hyperlinks ?? [];
+      sheet.pageSetup = pageSetupRef.current[sheet.id] ?? sheet.pageSetup;
     }
     return workbook;
   }, []);
@@ -190,6 +196,14 @@ export function SheetPanel() {
   const detectHyperlinksMut = useMutation(trpc.sheet.detectHyperlinks.mutationOptions());
   const resolveHyperlinkMut = useMutation(trpc.sheet.resolveHyperlink.mutationOptions());
   const insertSymbolMut = useMutation(trpc.sheet.insertSymbol.mutationOptions());
+  const setPageSetupMut = useMutation(trpc.sheet.setPageSetup.mutationOptions());
+  const applyMarginPresetMut = useMutation(trpc.sheet.applyMarginPreset.mutationOptions());
+  const setPrintAreaMut = useMutation(trpc.sheet.setPrintArea.mutationOptions());
+  const setPrintTitlesMut = useMutation(trpc.sheet.setPrintTitles.mutationOptions());
+  const setPageBreakMut = useMutation(trpc.sheet.setPageBreak.mutationOptions());
+  const resetPageBreaksMut = useMutation(trpc.sheet.resetPageBreaks.mutationOptions());
+  const setHeaderFooterMut = useMutation(trpc.sheet.setHeaderFooter.mutationOptions());
+  const copyPageSetupMut = useMutation(trpc.sheet.copyPageSetup.mutationOptions());
   const unmergeCellsMut = useMutation(trpc.sheet.unmergeCells.mutationOptions());
   const structureMutations: Record<
     SheetStructureOp,
@@ -756,6 +770,32 @@ export function SheetPanel() {
                     : action.path,
               });
           }}
+        />
+        <SheetPageSetupSection
+          snapshot={snapshot}
+          peek={peek}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          setPageSetup={async (workbook, patch) => setPageSetupMut.mutateAsync({ workbook, patch })}
+          applyMarginPreset={async (workbook, preset) =>
+            applyMarginPresetMut.mutateAsync({ workbook, preset })
+          }
+          setPrintArea={async (workbook, ranges) =>
+            setPrintAreaMut.mutateAsync({ workbook, ranges })
+          }
+          setPrintTitles={async (workbook, rows, columns) =>
+            setPrintTitlesMut.mutateAsync({ workbook, rows, columns })
+          }
+          setPageBreak={async (workbook, axis, index, present) =>
+            setPageBreakMut.mutateAsync({ workbook, axis, index, present })
+          }
+          resetPageBreaks={async (workbook) => resetPageBreaksMut.mutateAsync({ workbook })}
+          setHeaderFooter={async (workbook, patch) =>
+            setHeaderFooterMut.mutateAsync({ workbook, patch })
+          }
+          copyPageSetup={async (workbook) => copyPageSetupMut.mutateAsync({ workbook })}
         />
         <SheetStructureSection
           snapshot={snapshot}
