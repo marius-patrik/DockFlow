@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector direct selection: drag anchors, direction handles and segments on canvas, bounding-box resize/rotate/shear handles, smart-snapped drags, named undo steps',
+    surface: 'Vector',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Live Shape canvas widgets: drag corner radius, pie angles, polygon sides, star inner radius and line endpoints on the canvas; preview-bounds preference',
     surface: 'Vector',
   },

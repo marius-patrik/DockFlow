@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import {
-  boundsMovingPoints,
   boundingBoxHit,
+  boundsMovingPoints,
   directHitTest,
   hoverAnchor,
   moveDirectionHandle,

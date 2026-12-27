@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
-  boundsMovingPoints,
   boundingBoxHit,
+  boundsMovingPoints,
   directHitTest,
   hoverAnchor,
   moveDirectionHandle,

@@ -3166,3 +3166,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   section EN/CS/SK `cadVerify.*`, unit tests 7/7, cad-smoke
   verification checks exact (229 ok). 11 parity boxes flipped
   (346 checked / 374 open).
+- 2026-12-27: Vector slice 18 selection canvas completion (§5,
+  contract `docs/plans/vector-selection-canvas.md`): engine
+  `src/lib/illustrator/direct-selection.ts` (anchor/handle/segment
+  hit test, hover anchor, Shift toggling, smooth-mirror handle drag,
+  segment drag, selection overlay model, bounding-box hit zones,
+  smart-snapped drag deltas), panel Direct Selection dragging +
+  anchor marquee + overlay highlights, Selection bounding-box
+  dragging (resize/flip/Shift/Alt/Ctrl-shear/rotate), smart-snapped
+  object/anchor drags, named undo/redo steps; server
+  `illustrator.directSelection/directEdit` auto-MCP; unit tests 9/9,
+  illustrator-smoke slice-18 checks. 6 parity boxes flipped
+  (323 checked / 391 open).
