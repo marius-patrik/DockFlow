@@ -96,6 +96,7 @@ import {
 } from '../lib/kicad/symbol-library';
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
 import { kicadBoardSyncRouter } from './kicad-board-sync';
+import { kicadSchematicGraphicsRouter } from './kicad-schematic-graphics';
 import { kicadCustomisationRouter } from './kicad-customisation';
 import { kicadFootprintRouter } from './kicad-footprint';
 import { kicadGraphicsRouter } from './kicad-graphics';
@@ -152,6 +153,7 @@ export const kicadRouter = t.router({
   schematicHierarchy: kicadSchematicHierarchyRouter,
   schematicChecks: kicadSchematicChecksRouter,
   boardSync: kicadBoardSyncRouter,
+  schematicGraphics: kicadSchematicGraphicsRouter,
   view3d: kicadView3dRouter,
   symbol: kicadSymbolRouter,
   footprint: kicadFootprintRouter,
