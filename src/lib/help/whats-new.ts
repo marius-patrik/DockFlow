@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Optional sound cues for notifications — success rises, errors fall, quiet hours stay silent',
+    surface: 'Settings → General',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Notification preferences per category and quiet hours — warnings and errors still get through',
     surface: 'Settings → General',
   },

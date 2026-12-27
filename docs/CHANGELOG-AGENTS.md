@@ -1703,3 +1703,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   not theme-managed (personal, not profile look). Unit tests 8/8.
   §13 P1 box annotated partial (badge counts await a notifications
   centre).
+- 2026-12-27: UX phase 24 opt-in sound design
+  (`docs/plans/ux-phase24.md`, stacked on phase 23): §14 P1 box
+  flipped. `general.soundEnabled` off by default, volume slider
+  (quadratic gain capped at 0.15), per-event toggles
+  success/message/warning/error in Settings → General; pure engine
+  `src/lib/sound-cues/` (junk-tolerant resolve carrying the quiet
+  window, cue note sequences, one decision function, live gate fed
+  by `applySettings`) + WebAudio sine renderer, no assets/deps.
+  Cues announce only toasts passing the phase-23 gate (add, revive,
+  type change), quiet hours silence every category, bursts
+  coalesce at 150 ms with error override, loading never sounds.
+  Not theme-managed. Unit tests 7/7.

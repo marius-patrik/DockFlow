@@ -405,8 +405,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
   animated icons animate meaningfully (not wiggle), file icons legible
   at 14 px.
-- [ ] **P1** Sound design (opt-in, off by default): subtle success/error/
-  message cues with volume + per-event toggles.
+- [x] **P1** Sound design (opt-in, off by default): subtle success/error/
+  message cues with volume + per-event toggles. (Phase 24,
+  docs/plans/ux-phase24.md: `general.soundEnabled` off by default,
+  volume slider with quadratic capped gain, per-event toggles for
+  success/message/warning/error in Settings → General; pure
+  `src/lib/sound-cues/` engine + WebAudio sine cues, announced only
+  for toasts passing the phase-23 gate, quiet hours silence every
+  category, bursts coalesce with error override — unit tests 7/7.)
 - [ ] **P2** Seasonal/profile Easter eggs that never impede work;
   confetti only for genuine milestones, reduced-motion safe.
 - [ ] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
