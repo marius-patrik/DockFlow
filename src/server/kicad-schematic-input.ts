@@ -122,6 +122,38 @@ const schematicBase = z.object({
       gridMm: z.number().min(0.01).max(100).default(1.27),
     })
     .default({ severities: {}, exclusions: [], pinConflicts: {}, gridMm: 1.27 }),
+  graphics: z
+    .array(
+      z
+        .object({
+          uuid: z.string().max(64),
+          kind: z.enum(['text', 'text_box', 'polyline', 'rectangle', 'circle', 'arc', 'bezier', 'image', 'table']),
+        })
+        .passthrough(),
+    )
+    .max(10000)
+    .default([]),
+  pageSetup: z
+    .object({
+      paper: z.string().max(20).default('A4'),
+      portrait: z.boolean().default(false),
+      marginsMm: z.number().min(0).max(50).default(10),
+      titleBlock: z
+        .object({
+          title: z.string().max(200).default(''),
+          date: z.string().max(50).default(''),
+          revision: z.string().max(50).default(''),
+          company: z.string().max(200).default(''),
+          comments: z.array(z.string().max(500)).max(9).default([]),
+        })
+        .default({ title: '', date: '', revision: '', company: '', comments: [] }),
+    })
+    .default({
+      paper: 'A4',
+      portrait: false,
+      marginsMm: 10,
+      titleBlock: { title: '', date: '', revision: '', company: '', comments: [] },
+    }),
   sheets: z
     .array(
       z.object({
