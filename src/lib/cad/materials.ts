@@ -550,6 +550,14 @@ export function bodyMaterial(design: CadDesign): CadPhysicalMaterial | null {
   return findMaterial(design, design.bodyMaterialId);
 }
 
+/** Component material: per-instance override, else the body material. */
+export function componentMaterial(
+  design: CadDesign,
+  instanceId: string,
+): CadPhysicalMaterial | null {
+  return findMaterial(design, design.componentMaterialIds?.[instanceId]) ?? bodyMaterial(design);
+}
+
 /**
  * Effective appearance: face override wins, then the synced material
  * appearance when follow-material is on, then the body appearance.
