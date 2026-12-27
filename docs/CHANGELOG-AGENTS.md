@@ -2235,3 +2235,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   priorities, scrobble config. Pure `src/lib/music-settings.ts`,
   unit tests 9/9 + settings-defaults + i18n parity green.
   13 parity boxes flipped (161 checked / 327 open).
+- 2026-12-27: Music slice 21 shell integration: now-playing store +
+  `music-status` shell element, 8 rebindable transport commands
+  (palette/keybindings editor), omnibar library search + transport
+  verbs, toolbar shuffle/repeat/lyrics/send-to-chat (context bus);
+  pure `src/lib/music-shell.ts`, EN/CS/SK strings, unit tests 6/6.
+  10 parity boxes flipped (171 checked / 317 open).
