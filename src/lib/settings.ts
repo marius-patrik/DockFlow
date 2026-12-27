@@ -12,6 +12,7 @@ import {
   parseProfileState,
   resolveThemedValues,
 } from '@/lib/theme-stack';
+import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { type OmnibarLocation, type TabDisplay, useAppStore } from '@/store/app-store';
 import schemaJson from '../../settings.json';
 
@@ -542,6 +543,17 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   if (typeof fontSize === 'number') {
     document.documentElement.style.fontSize = `${fontSize}px`;
   }
+  // UI zoom: CSS zoom scales px and rem alike (fontSize alone cannot),
+  // and stays independent of the browser's own zoom. A patch that
+  // doesn't mention it keeps the live scale.
+  const uiScale = resolveUiScale(
+    'appearance.uiScale' in values
+      ? values['appearance.uiScale']
+      : previousValues['appearance.uiScale'],
+  );
+  document.documentElement.style.setProperty('zoom', String(uiScale / 100));
+  document.documentElement.dataset.uiScale = String(uiScale);
+  currentValues['appearance.uiScale'] = uiScale;
   // appearance.iconSize (px, 16 = stock) drives --icon-size so every
   // lucide/animated icon follows the setting (index.css icon rules);
   // a profile/theme --icon-size override still wins (applied last).

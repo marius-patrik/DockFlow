@@ -208,6 +208,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   // layout
   'appearance.density',
   'appearance.fontSize',
+  'appearance.uiScale',
   'appearance.sidebarCollapsed',
   'appearance.sidebarPosition',
   'appearance.sidebarWidth',
