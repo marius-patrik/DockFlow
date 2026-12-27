@@ -32,8 +32,6 @@ import { closableTabIds, popClosedFile, pushClosedFile } from '@/lib/pinned-tabs
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
-import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
-import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
 import {
   duplicateWorkspaceSlot,
@@ -84,6 +82,8 @@ import {
   moveWorkspaceSlot,
   renameWorkspaceSlot,
 } from '@/lib/window-manager/workspace-ops';
+import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
+import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
 import type { SearchEditorSpec } from '@/lib/workspace-search/search-editor-spec';
 import { searchEditorTitle } from '@/lib/workspace-search/search-editor-title';
@@ -662,6 +662,27 @@ function ensureMainGroup() {
   }
 }
 
+const PINNED_PANEL_IDS_KEY = 'dockflow:pinnedPanelIds';
+let pinnedPanelIdSet: Set<string> | null = null;
+function loadPinnedPanelIds(): Set<string> {
+  if (pinnedPanelIdSet) return pinnedPanelIdSet;
+  try {
+    const raw = localStorage.getItem(PINNED_PANEL_IDS_KEY);
+    const parsed: unknown = raw ? JSON.parse(raw) : [];
+    pinnedPanelIdSet = new Set(
+      Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [],
+    );
+  } catch {
+    pinnedPanelIdSet = new Set();
+  }
+  return pinnedPanelIdSet;
+}
+function savePinnedPanelIds() {
+  try {
+    localStorage.setItem(PINNED_PANEL_IDS_KEY, JSON.stringify([...loadPinnedPanelIds()]));
+  } catch {}
+}
+
 function syncStore() {
   if (!api) return;
   ensureMainGroup();
@@ -696,7 +717,10 @@ function syncStore() {
   }
   const panelIds = api.panels.map((panel) => panel.id);
   if (panelIds.join('\n') !== store.panelIds.join('\n')) store.setPanelIds(panelIds);
-  const pinnedPanelIds = api.panels.filter((panel) => panel.api.isPinned).map((panel) => panel.id);
+  const pinnedSet = loadPinnedPanelIds();
+  const pinnedPanelIds = api.panels
+    .filter((panel) => pinnedSet.has(panel.id))
+    .map((panel) => panel.id);
   if (pinnedPanelIds.join('\n') !== store.pinnedPanelIds.join('\n')) {
     store.setPinnedPanelIds(pinnedPanelIds);
   }
@@ -1353,14 +1377,17 @@ export function closePanelById(id: string) {
   syncStore();
 }
 
-/** Pin/unpin a tab (Dockview PinnedTabs: pinned tabs render first in
- * their group and bulk-close operations spare them). Pinning an editor
+/** Pin/unpin a tab (own state: Dockview PinnedTabs is enterprise-only;
+ * bulk-close operations spare pinned tabs, tab shows pin marker). Pinning an editor
  * tab also makes it permanent (ends preview state). */
 export function togglePinPanelById(id: string) {
   const panel = api?.getPanel(id);
   if (!panel) return;
-  const next = !panel.api.isPinned;
-  panel.api.setPinned(next);
+  const pinnedSet = loadPinnedPanelIds();
+  const next = !pinnedSet.has(id);
+  if (next) pinnedSet.add(id);
+  else pinnedSet.delete(id);
+  savePinnedPanelIds();
   const path = pathFromPanelId(id);
   if (next && path) keepEditorTabOpen(path);
   syncStore();
@@ -1388,7 +1415,7 @@ export function activatePanelById(id: string) {
 export function closeOtherPanels(id: string) {
   const panel = api?.getPanel(id);
   if (!panel) return;
-  const pinned = new Set(panel.group.panels.filter((p) => p.api.isPinned).map((p) => p.id));
+  const pinned = loadPinnedPanelIds();
   const closable = new Set(
     closableTabIds(
       panel.group.panels.map((p) => p.id),
@@ -1411,7 +1438,7 @@ export function closePanelsToRight(id: string) {
   if (!panel) return;
   const panels = panel.group.panels;
   const index = panels.findIndex((entry) => entry.id === id);
-  const pinned = new Set(panels.filter((p) => p.api.isPinned).map((p) => p.id));
+  const pinned = loadPinnedPanelIds();
   const closable = new Set(
     closableTabIds(
       panels.slice(index + 1).map((p) => p.id),
@@ -2600,7 +2627,9 @@ export function arrangeFloatingGrid(): boolean {
   );
   if (groups.length === 0) return false;
   const rects = floatingGridRects(groups.length, viewportRect(), Math.max(8, windowGap()));
-  groups.forEach((group, index) => placeFloatingGroup(group, rects[index]));
+  groups.forEach((group, index) => {
+    placeFloatingGroup(group, rects[index]);
+  });
   const activeId = api?.activePanel?.id;
   if (activeId) raiseFloatingWindow(activeId);
   applyAlwaysOnTop();

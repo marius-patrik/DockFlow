@@ -44,7 +44,7 @@ Priority tracks, ahead of Active.
       boundaries, nested AGENTS.md, secret scan merged;
       hotspot-rank + flaky-quarantine + worktree-audit built
       merge-pending; `docs/plans/autonomy.md`)
-- [ ] **8** Integration verify 5 (`agent/integration-verify-5`)
+- [ ] **8** Integration verify 6 merged; slice 5 branch also unmerged
 - [ ] **9** Merge-backlog lander (49 branches landed 21:56;
       land the rest serially)
 - [ ] **10** Strict exact-optional slice 8 (slice 7 landed:

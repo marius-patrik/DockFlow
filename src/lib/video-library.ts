@@ -23,7 +23,7 @@ export function parseVideoFilename(name: string): ParsedVideoName {
   title = title
     .replace(NOISE, ' ')
     .replace(/[._]+/g, ' ')
-    .replace(/[\[\](){}-]/g, ' ')
+    .replace(/[[\](){}-]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   return {

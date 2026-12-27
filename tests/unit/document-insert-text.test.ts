@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import {
   applyTextBoxGallery,
   applyWordArtStyle,
-  breakTextBoxLink,
   BUILDING_BLOCKS,
+  breakTextBoxLink,
   convertEmbeddedObject,
   dateTimeFieldToken,
   defaultEmbeddedObject,

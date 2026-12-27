@@ -6,3500 +6,3542 @@
  */
 
 export const THEME_VAR_USAGE: Record<string, { area: string; count: number }[]> = {
-  "--accent": [
+  '--accent': [
     {
-      "area": "lib",
-      "count": 10
+      area: 'lib',
+      count: 10,
     },
     {
-      "area": "index.css",
-      "count": 7
+      area: 'index.css',
+      count: 7,
     },
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--accent-foreground": [
+  '--accent-foreground': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--account-control-gap": [
+  '--account-control-gap': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--account-control-height": [
+  '--account-control-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--activitybar-active-background": [
+  '--activitybar-active-background': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--activitybar-active-border": [
+  '--activitybar-active-border': [
     {
-      "area": "index.css",
-      "count": 4
-    }
+      area: 'index.css',
+      count: 4,
+    },
   ],
-  "--activitybar-background": [
+  '--activitybar-background': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--activitybar-badge-background": [
+  '--activitybar-badge-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--activitybar-badge-foreground": [
+  '--activitybar-badge-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--activitybar-border": [
+  '--activitybar-border': [
     {
-      "area": "components",
-      "count": 2
+      area: 'components',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--activitybar-border-width": [
+  '--activitybar-border-width': [
     {
-      "area": "components",
-      "count": 2
+      area: 'components',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--activitybar-button-radius": [
+  '--activitybar-button-radius': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--activitybar-button-size": [
+  '--activitybar-button-size': [
     {
-      "area": "components",
-      "count": 9
-    }
+      area: 'components',
+      count: 9,
+    },
   ],
-  "--activitybar-foreground": [
+  '--activitybar-foreground': [
     {
-      "area": "index.css",
-      "count": 4
+      area: 'index.css',
+      count: 4,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--activitybar-gap": [
+  '--activitybar-gap': [
     {
-      "area": "components",
-      "count": 3
-    }
+      area: 'components',
+      count: 3,
+    },
   ],
-  "--activitybar-horizontal-height": [
+  '--activitybar-horizontal-height': [
     {
-      "area": "components",
-      "count": 8
-    }
+      area: 'components',
+      count: 8,
+    },
   ],
-  "--activitybar-horizontal-icon-size": [
+  '--activitybar-horizontal-icon-size': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--activitybar-hover-background": [
+  '--activitybar-hover-background': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--activitybar-icon-size": [
+  '--activitybar-icon-size': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--activitybar-inactive-foreground": [
+  '--activitybar-inactive-foreground': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--activitybar-padding-bottom": [
+  '--activitybar-padding-bottom': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--activitybar-padding-top": [
+  '--activitybar-padding-top': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--activitybar-width": [
+  '--activitybar-width': [
     {
-      "area": "components",
-      "count": 3
-    }
+      area: 'components',
+      count: 3,
+    },
   ],
-  "--background": [
+  '--background': [
     {
-      "area": "lib",
-      "count": 14
+      area: 'lib',
+      count: 14,
     },
     {
-      "area": "index.css",
-      "count": 8
+      area: 'index.css',
+      count: 8,
     },
     {
-      "area": "components",
-      "count": 4
+      area: 'components',
+      count: 4,
     },
     {
-      "area": "panels",
-      "count": 1
-    }
+      area: 'panels',
+      count: 1,
+    },
   ],
-  "--badge-font-size": [
+  '--badge-font-size': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--badge-min-size": [
+  '--badge-min-size': [
     {
-      "area": "index.css",
-      "count": 4
+      area: 'index.css',
+      count: 4,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--badge-offset-x": [
+  '--badge-offset-x': [
     {
-      "area": "lib",
-      "count": 4
+      area: 'lib',
+      count: 4,
     },
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--badge-offset-y": [
+  '--badge-offset-y': [
     {
-      "area": "lib",
-      "count": 4
+      area: 'lib',
+      count: 4,
     },
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--badge-radius": [
+  '--badge-radius': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--border": [
+  '--border': [
     {
-      "area": "lib",
-      "count": 22
+      area: 'lib',
+      count: 22,
     },
     {
-      "area": "index.css",
-      "count": 19
+      area: 'index.css',
+      count: 19,
     },
     {
-      "area": "components",
-      "count": 8
-    }
+      area: 'components',
+      count: 6,
+    },
   ],
-  "--border-style": [
+  '--border-style': [
     {
-      "area": "index.css",
-      "count": 7
-    }
+      area: 'index.css',
+      count: 7,
+    },
   ],
-  "--border-width": [
+  '--border-width': [
     {
-      "area": "index.css",
-      "count": 17
+      area: 'index.css',
+      count: 17,
     },
     {
-      "area": "App.tsx",
-      "count": 3
+      area: 'App.tsx',
+      count: 3,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--breadcrumb-active-foreground": [
+  '--breadcrumb-active-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--breadcrumb-font": [
+  '--breadcrumb-font': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--breadcrumb-font-size": [
+  '--breadcrumb-font-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--breadcrumb-font-weight": [
+  '--breadcrumb-font-weight': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--breadcrumb-foreground": [
+  '--breadcrumb-foreground': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--breadcrumb-gap": [
+  '--breadcrumb-gap': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--breadcrumb-height": [
+  '--breadcrumb-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--breadcrumb-hover-background": [
+  '--breadcrumb-hover-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--breadcrumb-hover-foreground": [
+  '--breadcrumb-hover-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--breadcrumb-item-padding-x": [
+  '--breadcrumb-item-padding-x': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--breadcrumb-item-radius": [
+  '--breadcrumb-item-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--breadcrumb-padding-x": [
+  '--breadcrumb-padding-x': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--breadcrumb-separator-color": [
+  '--breadcrumb-separator-color': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--breadcrumb-separator-size": [
+  '--breadcrumb-separator-size': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--button-font-size": [
+  '--button-font-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--button-font-weight": [
+  '--button-font-weight': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--button-gap": [
+  '--button-gap': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--button-padding-x": [
+  '--button-padding-x': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--button-radius": [
+  '--button-radius': [
     {
-      "area": "index.css",
-      "count": 3
+      area: 'index.css',
+      count: 3,
     },
     {
-      "area": "lib",
-      "count": 1
-    }
+      area: 'lib',
+      count: 1,
+    },
   ],
-  "--card": [
+  '--card': [
     {
-      "area": "index.css",
-      "count": 5
+      area: 'index.css',
+      count: 5,
     },
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--card-foreground": [
+  '--card-foreground': [
     {
-      "area": "components",
-      "count": 1
+      area: 'components',
+      count: 1,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chart-1": [
+  '--chart-1': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chart-2": [
+  '--chart-2': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chart-3": [
+  '--chart-3': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chart-4": [
+  '--chart-4': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chart-5": [
+  '--chart-5': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-column-width": [
+  '--chat-column-width': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-composer-background": [
+  '--chat-composer-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-composer-border": [
+  '--chat-composer-border': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-composer-font-size": [
+  '--chat-composer-font-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-composer-radius": [
+  '--chat-composer-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-composer-shadow": [
+  '--chat-composer-shadow': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-font-size": [
+  '--chat-font-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-line-height": [
+  '--chat-line-height': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--chat-main-background": [
+  '--chat-main-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-main-margin": [
+  '--chat-main-margin': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-main-radius": [
+  '--chat-main-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-panel-background": [
+  '--chat-panel-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-row-font-size": [
+  '--chat-row-font-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-row-height": [
+  '--chat-row-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-row-radius": [
+  '--chat-row-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-sidebar-background": [
+  '--chat-sidebar-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-sidebar-margin": [
+  '--chat-sidebar-margin': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-sidebar-radius": [
+  '--chat-sidebar-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-sidebar-width": [
+  '--chat-sidebar-width': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-user-bubble-background": [
+  '--chat-user-bubble-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-user-bubble-max-width": [
+  '--chat-user-bubble-max-width': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chat-user-bubble-padding-x": [
+  '--chat-user-bubble-padding-x': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--chat-user-bubble-padding-y": [
+  '--chat-user-bubble-padding-y': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--chat-user-bubble-radius": [
+  '--chat-user-bubble-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--checkbox-checked-background": [
+  '--checkbox-checked-background': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--checkbox-checked-foreground": [
+  '--checkbox-checked-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--checkbox-radius": [
+  '--checkbox-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--checkbox-size": [
+  '--checkbox-size': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--chrome-statusbar-height": [
+  '--chrome-statusbar-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--chrome-titlebar-height": [
+  '--chrome-titlebar-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--collapsed-rail-button-size": [
+  '--collapsed-rail-button-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--density-card-spacing": [
+  '--density-card-spacing': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--density-card-spacing-sm": [
+  '--density-card-spacing-sm': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--density-check-size": [
+  '--density-check-size': [
     {
-      "area": "index.css",
-      "count": 4
-    }
+      area: 'index.css',
+      count: 4,
+    },
   ],
-  "--density-control-height": [
+  '--density-control-height': [
     {
-      "area": "index.css",
-      "count": 10
+      area: 'index.css',
+      count: 10,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--density-control-height-lg": [
+  '--density-control-height-lg': [
     {
-      "area": "index.css",
-      "count": 4
-    }
+      area: 'index.css',
+      count: 4,
+    },
   ],
-  "--density-control-height-sm": [
+  '--density-control-height-sm': [
     {
-      "area": "index.css",
-      "count": 6
-    }
+      area: 'index.css',
+      count: 6,
+    },
   ],
-  "--density-control-height-xs": [
+  '--density-control-height-xs': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--density-gap": [
+  '--density-gap': [
     {
-      "area": "index.css",
-      "count": 9
+      area: 'index.css',
+      count: 9,
     },
     {
-      "area": "lib",
-      "count": 4
-    }
+      area: 'lib',
+      count: 4,
+    },
   ],
-  "--density-item-pad-y": [
+  '--density-item-pad-y': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--density-list-pad-y": [
+  '--density-list-pad-y': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--density-menu-item-pad-x": [
+  '--density-menu-item-pad-x': [
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--density-menu-item-pad-y": [
+  '--density-menu-item-pad-y': [
     {
-      "area": "index.css",
-      "count": 3
+      area: 'index.css',
+      count: 3,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--density-pad-x": [
+  '--density-pad-x': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 1
-    }
+      area: 'lib',
+      count: 1,
+    },
   ],
-  "--density-pad-y": [
+  '--density-pad-y': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--density-row-height": [
+  '--density-row-height': [
     {
-      "area": "index.css",
-      "count": 5
+      area: 'index.css',
+      count: 5,
     },
     {
-      "area": "lib",
-      "count": 4
-    }
+      area: 'lib',
+      count: 4,
+    },
   ],
-  "--density-row-height-lg": [
+  '--density-row-height-lg': [
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--density-row-height-sm": [
+  '--density-row-height-sm': [
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--density-sidebar-pad": [
+  '--density-sidebar-pad': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--density-table-cell-pad-x": [
+  '--density-table-cell-pad-x': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--density-table-cell-pad-y": [
+  '--density-table-cell-pad-y': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--density-table-head-height": [
+  '--density-table-head-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--destructive": [
+  '--destructive': [
     {
-      "area": "index.css",
-      "count": 9
+      area: 'index.css',
+      count: 9,
     },
     {
-      "area": "lib",
-      "count": 4
+      area: 'lib',
+      count: 4,
     },
     {
-      "area": "components",
-      "count": 1
+      area: 'components',
+      count: 1,
     },
     {
-      "area": "panels",
-      "count": 1
-    }
+      area: 'panels',
+      count: 1,
+    },
   ],
-  "--destructive-foreground": [
+  '--destructive-foreground': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--dialog-radius": [
+  '--dialog-radius': [
     {
-      "area": "index.css",
-      "count": 5
+      area: 'index.css',
+      count: 5,
     },
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--dialog-shadow": [
+  '--dialog-shadow': [
     {
-      "area": "index.css",
-      "count": 3
+      area: 'index.css',
+      count: 3,
     },
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--dialog-width-scale": [
+  '--dialog-width-scale': [
     {
-      "area": "components",
-      "count": 4
-    }
+      area: 'components',
+      count: 4,
+    },
   ],
-  "--dirty-indicator-radius": [
+  '--dirty-indicator-radius': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--dirty-indicator-rotation": [
+  '--dirty-indicator-rotation': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--dirty-indicator-size": [
+  '--dirty-indicator-size': [
     {
-      "area": "index.css",
-      "count": 4
-    }
+      area: 'index.css',
+      count: 4,
+    },
   ],
-  "--dock-background": [
+  '--dock-background': [
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--dock-border": [
+  '--dock-border': [
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--dock-border-width": [
+  '--dock-border-width': [
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--dock-button-hover-background": [
+  '--dock-button-hover-background': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--dock-button-radius": [
+  '--dock-button-radius': [
     {
-      "area": "components",
-      "count": 3
+      area: 'components',
+      count: 3,
     },
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--dock-foreground": [
+  '--dock-foreground': [
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--dock-gap": [
+  '--dock-gap': [
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--dock-indicator-background": [
+  '--dock-indicator-background': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--dock-indicator-size": [
+  '--dock-indicator-size': [
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 4,
+    },
   ],
-  "--dock-padding": [
+  '--dock-padding': [
     {
-      "area": "components",
-      "count": 2
+      area: 'components',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--dock-radius": [
+  '--dock-radius': [
     {
-      "area": "components",
-      "count": 2
+      area: 'components',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--dock-separator": [
+  '--dock-separator': [
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--dock-shadow": [
+  '--dock-shadow': [
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--drag-ghost-opacity": [
+  '--drag-ghost-opacity': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--drop-indicator-background": [
+  '--drop-indicator-background': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--drop-indicator-color": [
+  '--drop-indicator-color': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--drop-indicator-width": [
+  '--drop-indicator-width': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--editor-attribute": [
+  '--editor-attribute': [
     {
-      "area": "index.css",
-      "count": 4
-    }
+      area: 'index.css',
+      count: 4,
+    },
   ],
-  "--editor-background": [
+  '--editor-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--editor-constant": [
+  '--editor-constant': [
     {
-      "area": "index.css",
-      "count": 4
-    }
+      area: 'index.css',
+      count: 4,
+    },
   ],
-  "--editor-foreground": [
+  '--editor-foreground': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--editor-function": [
+  '--editor-function': [
     {
-      "area": "index.css",
-      "count": 4
-    }
+      area: 'index.css',
+      count: 4,
+    },
   ],
-  "--editor-keyword": [
+  '--editor-keyword': [
     {
-      "area": "index.css",
-      "count": 6
+      area: 'index.css',
+      count: 6,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--editor-number": [
+  '--editor-number': [
     {
-      "area": "index.css",
-      "count": 6
-    }
+      area: 'index.css',
+      count: 6,
+    },
   ],
-  "--editor-operator": [
+  '--editor-operator': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--editor-property": [
+  '--editor-property': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--editor-string": [
+  '--editor-string': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--editor-tag": [
+  '--editor-tag': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--editor-type": [
+  '--editor-type': [
     {
-      "area": "index.css",
-      "count": 8
-    }
+      area: 'index.css',
+      count: 8,
+    },
   ],
-  "--editor-variable": [
+  '--editor-variable': [
     {
-      "area": "index.css",
-      "count": 4
-    }
+      area: 'index.css',
+      count: 4,
+    },
   ],
-  "--editor-widget-border": [
+  '--editor-widget-border': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--empty-state-icon-size": [
+  '--empty-state-icon-size': [
     {
-      "area": "index.css",
-      "count": 3
+      area: 'index.css',
+      count: 3,
     },
     {
-      "area": "lib",
-      "count": 1
-    }
+      area: 'lib',
+      count: 1,
+    },
   ],
-  "--empty-state-opacity": [
+  '--empty-state-opacity': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--floating-radius": [
+  '--floating-radius': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--font-feature-settings": [
+  '--font-feature-settings': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--font-mono": [
+  '--font-mono': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--font-sans": [
+  '--font-sans': [
     {
-      "area": "index.css",
-      "count": 10
+      area: 'index.css',
+      count: 10,
     },
     {
-      "area": "lib",
-      "count": 8
-    }
+      area: 'lib',
+      count: 8,
+    },
   ],
-  "--font-sidebar": [
+  '--font-sidebar': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--font-statusbar": [
+  '--font-statusbar': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--font-tabs": [
+  '--font-tabs': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--foreground": [
+  '--foreground': [
     {
-      "area": "index.css",
-      "count": 25
+      area: 'index.css',
+      count: 25,
     },
     {
-      "area": "lib",
-      "count": 22
+      area: 'lib',
+      count: 22,
     },
     {
-      "area": "components",
-      "count": 3
-    }
+      area: 'components',
+      count: 3,
+    },
   ],
-  "--form-content-gap": [
+  '--form-content-gap': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--form-field-gap": [
+  '--form-field-gap': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--form-group-gap": [
+  '--form-group-gap': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--form-set-gap": [
+  '--form-set-gap': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--group-control-active-background": [
+  '--group-control-active-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--group-control-close-hover-background": [
+  '--group-control-close-hover-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--group-control-close-hover-foreground": [
+  '--group-control-close-hover-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--group-control-hover-background": [
+  '--group-control-hover-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--group-control-hover-foreground": [
+  '--group-control-hover-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--highlight-color": [
+  '--highlight-color': [
     {
-      "area": "index.css",
-      "count": 20
+      area: 'index.css',
+      count: 20,
     },
     {
-      "area": "lib",
-      "count": 6
-    }
+      area: 'lib',
+      count: 6,
+    },
   ],
-  "--highlight-fill": [
+  '--highlight-fill': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--highlight-foreground": [
+  '--highlight-foreground': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--highlight-glow-blur": [
+  '--highlight-glow-blur': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--highlight-solid-foreground": [
+  '--highlight-solid-foreground': [
     {
-      "area": "index.css",
-      "count": 4
-    }
+      area: 'index.css',
+      count: 4,
+    },
   ],
-  "--highlight-width": [
+  '--highlight-width': [
     {
-      "area": "index.css",
-      "count": 9
-    }
+      area: 'index.css',
+      count: 9,
+    },
   ],
-  "--icon-container-radius": [
+  '--icon-container-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--icon-shadow": [
+  '--icon-shadow': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--icon-size": [
+  '--icon-size': [
     {
-      "area": "index.css",
-      "count": 22
-    }
+      area: 'index.css',
+      count: 22,
+    },
   ],
-  "--icon-size-lg": [
+  '--icon-size-lg': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--icon-size-sm": [
+  '--icon-size-sm': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--icon-size-xl": [
+  '--icon-size-xl': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--icon-size-xs": [
+  '--icon-size-xs': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--info": [
+  '--info': [
     {
-      "area": "index.css",
-      "count": 4
+      area: 'index.css',
+      count: 4,
     },
     {
-      "area": "panels",
-      "count": 1
-    }
+      area: 'panels',
+      count: 1,
+    },
   ],
-  "--input": [
+  '--input': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--input-height": [
+  '--input-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--input-padding-x": [
+  '--input-padding-x': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--input-padding-y": [
+  '--input-padding-y': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--input-radius": [
+  '--input-radius': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--label-fade-width": [
+  '--label-fade-width': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--layout-controls-icon-size": [
+  '--layout-controls-icon-size': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--layout-controls-radius": [
+  '--layout-controls-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--layout-controls-size": [
+  '--layout-controls-size': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--link-color": [
+  '--link-color': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--link-hover-color": [
+  '--link-hover-color': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--link-underline-offset": [
+  '--link-underline-offset': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--main-background": [
+  '--main-background': [
     {
-      "area": "lib",
-      "count": 4
+      area: 'lib',
+      count: 4,
     },
     {
-      "area": "index.css",
-      "count": 3
+      area: 'index.css',
+      count: 3,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--main-border": [
+  '--main-border': [
     {
-      "area": "index.css",
-      "count": 9
-    }
+      area: 'index.css',
+      count: 9,
+    },
   ],
-  "--main-foreground": [
+  '--main-foreground': [
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--main-inset": [
+  '--main-inset': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--main-radius": [
+  '--main-radius': [
     {
-      "area": "index.css",
-      "count": 18
+      area: 'index.css',
+      count: 18,
     },
     {
-      "area": "App.tsx",
-      "count": 1
+      area: 'App.tsx',
+      count: 1,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--material-blur": [
+  '--material-blur': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 1
-    }
+      area: 'lib',
+      count: 1,
+    },
   ],
-  "--material-edge-highlight": [
+  '--material-edge-highlight': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--material-saturation": [
+  '--material-saturation': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 1
-    }
+      area: 'lib',
+      count: 1,
+    },
   ],
-  "--material-tint": [
+  '--material-tint': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menu-item-radius": [
+  '--menu-item-radius': [
     {
-      "area": "components",
-      "count": 3
+      area: 'components',
+      count: 3,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menu-padding": [
+  '--menu-padding': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 1
-    }
+      area: 'lib',
+      count: 1,
+    },
   ],
-  "--menu-radius": [
+  '--menu-radius': [
     {
-      "area": "index.css",
-      "count": 3
+      area: 'index.css',
+      count: 3,
     },
     {
-      "area": "lib",
-      "count": 1
-    }
+      area: 'lib',
+      count: 1,
+    },
   ],
-  "--menu-row-font-size": [
+  '--menu-row-font-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menu-row-gap": [
+  '--menu-row-gap': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menu-row-min-height": [
+  '--menu-row-min-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menu-row-padding-x": [
+  '--menu-row-padding-x': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--menu-row-padding-y": [
+  '--menu-row-padding-y': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menu-separator-color": [
+  '--menu-separator-color': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menu-separator-height": [
+  '--menu-separator-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menu-separator-spacing": [
+  '--menu-separator-spacing': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menu-shadow": [
+  '--menu-shadow': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--menubar-gap": [
+  '--menubar-gap': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menubar-item-font-size": [
+  '--menubar-item-font-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menubar-item-font-weight": [
+  '--menubar-item-font-weight': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menubar-item-hover-background": [
+  '--menubar-item-hover-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menubar-item-padding-x": [
+  '--menubar-item-padding-x': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--menubar-item-radius": [
+  '--menubar-item-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--min-target-size": [
+  '--min-target-size': [
     {
-      "area": "index.css",
-      "count": 5
+      area: 'index.css',
+      count: 5,
     },
     {
-      "area": "lib",
-      "count": 1
-    }
+      area: 'lib',
+      count: 1,
+    },
   ],
-  "--motion-duration-base": [
+  '--motion-duration-base': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--motion-duration-fast": [
+  '--motion-duration-fast': [
     {
-      "area": "index.css",
-      "count": 21
+      area: 'index.css',
+      count: 21,
     },
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--motion-duration-slow": [
+  '--motion-duration-slow': [
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--motion-ease-dock": [
+  '--motion-ease-dock': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--motion-ease-emphasized": [
+  '--motion-ease-emphasized': [
     {
-      "area": "index.css",
-      "count": 6
+      area: 'index.css',
+      count: 6,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--motion-ease-spring": [
+  '--motion-ease-spring': [
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--motion-ease-standard": [
+  '--motion-ease-standard': [
     {
-      "area": "index.css",
-      "count": 15
-    }
+      area: 'index.css',
+      count: 15,
+    },
   ],
-  "--motion-skeleton-duration": [
+  '--motion-skeleton-duration': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--muted": [
+  '--muted': [
     {
-      "area": "lib",
-      "count": 14
+      area: 'lib',
+      count: 14,
     },
     {
-      "area": "index.css",
-      "count": 9
+      area: 'index.css',
+      count: 9,
     },
     {
-      "area": "components",
-      "count": 5
+      area: 'components',
+      count: 5,
     },
     {
-      "area": "panels",
-      "count": 1
-    }
+      area: 'panels',
+      count: 1,
+    },
   ],
-  "--muted-foreground": [
+  '--muted-foreground': [
+    {
+      area: 'index.css',
+      count: 18,
+    },
+    {
+      area: 'lib',
+      count: 18,
+    },
+    {
+      area: 'components',
+      count: 16,
+    },
     {
-      "area": "index.css",
-      "count": 18
+      area: 'panels',
+      count: 5,
     },
+  ],
+  '--omnibar-max-width': [
     {
-      "area": "lib",
-      "count": 18
+      area: 'components',
+      count: 2,
     },
+  ],
+  '--omnibar-min-width': [
     {
-      "area": "components",
-      "count": 16
+      area: 'components',
+      count: 2,
     },
+  ],
+  '--omnibar-radius': [
     {
-      "area": "panels",
-      "count": 5
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--omnibar-max-width": [
+  '--omnibar-width-header': [
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--omnibar-min-width": [
+  '--omnibar-width-statusbar': [
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--omnibar-radius": [
+  '--overlay': [
+    {
+      area: 'lib',
+      count: 2,
+    },
+    {
+      area: 'components',
+      count: 1,
+    },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--omnibar-width-header": [
+  '--palette-group-header-color': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--omnibar-width-statusbar": [
+  '--palette-group-header-font-size': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--overlay": [
+  '--palette-group-header-font-weight': [
     {
-      "area": "lib",
-      "count": 2
+      area: 'index.css',
+      count: 1,
     },
+  ],
+  '--palette-group-header-padding-x': [
     {
-      "area": "components",
-      "count": 1
+      area: 'index.css',
+      count: 1,
     },
+  ],
+  '--palette-group-header-padding-y': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--palette-group-header-color": [
+  '--palette-group-header-text-transform': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--palette-group-header-font-size": [
+  '--palette-list-max-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--palette-group-header-font-weight": [
+  '--palette-radius': [
+    {
+      area: 'index.css',
+      count: 2,
+    },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--palette-group-header-padding-x": [
+  '--palette-row-min-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--palette-group-header-padding-y": [
+  '--palette-row-padding-x': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--palette-group-header-text-transform": [
+  '--palette-row-padding-y': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--palette-list-max-height": [
+  '--palette-shadow': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
+    {
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--palette-radius": [
+  '--palette-shortcut-background': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 1,
     },
+  ],
+  '--palette-shortcut-color': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--palette-row-min-height": [
+  '--palette-shortcut-font-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--palette-row-padding-x": [
+  '--palette-shortcut-padding-x': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--palette-row-padding-y": [
+  '--palette-shortcut-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--palette-shadow": [
+  '--palette-width': [
     {
-      "area": "components",
-      "count": 1
+      area: 'components',
+      count: 1,
     },
+  ],
+  '--panel-toolbar-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--palette-shortcut-background": [
+  '--panel-toolbar-border': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--palette-shortcut-color": [
+  '--panel-toolbar-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--palette-shortcut-font-size": [
+  '--panel-toolbar-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--palette-shortcut-padding-x": [
+  '--pinned-hover-gap': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--palette-shortcut-radius": [
+  '--pinned-hover-padding': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--palette-width": [
+  '--pinned-hover-radius': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--panel-toolbar-background": [
+  '--pinned-hover-thumbnail-background': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--panel-toolbar-border": [
+  '--pinned-hover-thumbnail-foreground': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--panel-toolbar-foreground": [
+  '--pinned-hover-thumbnail-height': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--panel-toolbar-height": [
+  '--pinned-hover-width': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--popover": [
+  '--popover': [
     {
-      "area": "index.css",
-      "count": 7
+      area: 'index.css',
+      count: 7,
     },
     {
-      "area": "lib",
-      "count": 4
+      area: 'lib',
+      count: 4,
     },
     {
-      "area": "components",
-      "count": 3
-    }
+      area: 'components',
+      count: 3,
+    },
   ],
-  "--popover-foreground": [
+  '--popover-foreground': [
     {
-      "area": "index.css",
-      "count": 4
+      area: 'index.css',
+      count: 4,
     },
     {
-      "area": "lib",
-      "count": 4
-    }
+      area: 'lib',
+      count: 4,
+    },
   ],
-  "--popover-radius": [
+  '--popover-radius': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--popover-shadow": [
+  '--popover-shadow': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--pressed-scale": [
+  '--pressed-scale': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--primary": [
+  '--primary': [
     {
-      "area": "lib",
-      "count": 26
+      area: 'lib',
+      count: 26,
     },
     {
-      "area": "index.css",
-      "count": 22
+      area: 'index.css',
+      count: 22,
     },
     {
-      "area": "components",
-      "count": 14
-    }
+      area: 'components',
+      count: 15,
+    },
   ],
-  "--primary-foreground": [
+  '--primary-foreground': [
     {
-      "area": "index.css",
-      "count": 10
+      area: 'index.css',
+      count: 10,
     },
     {
-      "area": "lib",
-      "count": 10
-    }
+      area: 'lib',
+      count: 10,
+    },
   ],
-  "--radius": [
+  '--radius': [
     {
-      "area": "index.css",
-      "count": 22
+      area: 'index.css',
+      count: 22,
     },
     {
-      "area": "lib",
-      "count": 7
+      area: 'lib',
+      count: 7,
     },
     {
-      "area": "components",
-      "count": 6
-    }
+      area: 'components',
+      count: 6,
+    },
   ],
-  "--radius-2xl": [
+  '--radius-2xl': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--radius-full": [
+  '--radius-full': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--radius-lg": [
+  '--radius-lg': [
     {
-      "area": "index.css",
-      "count": 9
+      area: 'index.css',
+      count: 9,
     },
     {
-      "area": "lib",
-      "count": 8
-    }
+      area: 'lib',
+      count: 8,
+    },
   ],
-  "--radius-md": [
+  '--radius-md': [
     {
-      "area": "components",
-      "count": 6
+      area: 'components',
+      count: 6,
     },
     {
-      "area": "index.css",
-      "count": 4
+      area: 'index.css',
+      count: 4,
     },
     {
-      "area": "lib",
-      "count": 4
-    }
+      area: 'lib',
+      count: 4,
+    },
   ],
-  "--radius-sm": [
+  '--radius-sm': [
     {
-      "area": "index.css",
-      "count": 5
+      area: 'index.css',
+      count: 5,
     },
     {
-      "area": "lib",
-      "count": 4
-    }
+      area: 'lib',
+      count: 4,
+    },
   ],
-  "--radius-xl": [
+  '--radius-xl': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 1
-    }
+      area: 'lib',
+      count: 1,
+    },
   ],
-  "--ring": [
+  '--ring': [
     {
-      "area": "components",
-      "count": 12
+      area: 'components',
+      count: 12,
     },
     {
-      "area": "index.css",
-      "count": 11
+      area: 'index.css',
+      count: 11,
     },
     {
-      "area": "lib",
-      "count": 6
-    }
+      area: 'lib',
+      count: 6,
+    },
   ],
-  "--sash-color": [
+  '--sash-color': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sash-hit-extent": [
+  '--sash-hit-extent': [
     {
-      "area": "index.css",
-      "count": 4
-    }
+      area: 'index.css',
+      count: 4,
+    },
   ],
-  "--sash-hover-color": [
+  '--sash-hover-color': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sash-line-width": [
+  '--sash-line-width': [
     {
-      "area": "index.css",
-      "count": 8
-    }
+      area: 'index.css',
+      count: 8,
+    },
   ],
-  "--scrollbar-hover-width": [
+  '--scrollbar-hover-width': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--scrollbar-thumb": [
+  '--scrollbar-thumb': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--scrollbar-thumb-radius": [
+  '--scrollbar-thumb-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--scrollbar-track": [
+  '--scrollbar-track': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--scrollbar-width": [
+  '--scrollbar-width': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--search-clear-size": [
+  '--search-clear-size': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--search-context-foreground": [
+  '--search-context-foreground': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--search-icon-size": [
+  '--search-icon-size': [
     {
-      "area": "components",
-      "count": 2
+      area: 'components',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--search-match-background": [
+  '--search-match-background': [
     {
-      "area": "components",
-      "count": 1
+      area: 'components',
+      count: 1,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--search-match-border": [
+  '--search-match-border': [
     {
-      "area": "components",
-      "count": 1
+      area: 'components',
+      count: 1,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--search-match-foreground": [
+  '--search-match-foreground': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--search-results-info-foreground": [
+  '--search-results-info-foreground': [
     {
-      "area": "panels",
-      "count": 1
-    }
+      area: 'panels',
+      count: 1,
+    },
   ],
-  "--secondary": [
+  '--secondary': [
     {
-      "area": "index.css",
-      "count": 8
+      area: 'index.css',
+      count: 8,
     },
     {
-      "area": "lib",
-      "count": 8
+      area: 'lib',
+      count: 8,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--secondary-foreground": [
+  '--secondary-foreground': [
     {
-      "area": "index.css",
-      "count": 5
+      area: 'index.css',
+      count: 5,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--segmented-active-background": [
+  '--segmented-active-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--segmented-active-foreground": [
+  '--segmented-active-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--segmented-background": [
+  '--segmented-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--segmented-foreground": [
+  '--segmented-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--segmented-padding": [
+  '--segmented-padding': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--segmented-radius": [
+  '--segmented-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--segmented-trigger-radius": [
+  '--segmented-trigger-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--select-padding-x": [
+  '--select-padding-x': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--select-padding-y": [
+  '--select-padding-y': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--selection": [
+  '--selection': [
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--shadow-lg": [
+  '--shadow-lg': [
     {
-      "area": "index.css",
-      "count": 8
+      area: 'index.css',
+      count: 8,
     },
     {
-      "area": "lib",
-      "count": 8
+      area: 'lib',
+      count: 8,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--shadow-md": [
+  '--shadow-md': [
     {
-      "area": "index.css",
-      "count": 4
+      area: 'index.css',
+      count: 4,
     },
     {
-      "area": "lib",
-      "count": 4
-    }
+      area: 'lib',
+      count: 4,
+    },
   ],
-  "--shadow-sm": [
+  '--shadow-sm': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--sheet-gap": [
+  '--sheet-gap': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sheet-shadow": [
+  '--sheet-shadow': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--shell-accent": [
+  '--shell-accent': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--shell-accent-foreground": [
+  '--shell-accent-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--shell-background": [
+  '--shell-background': [
     {
-      "area": "lib",
-      "count": 10
+      area: 'lib',
+      count: 10,
     },
     {
-      "area": "index.css",
-      "count": 8
+      area: 'index.css',
+      count: 8,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--shell-foreground": [
+  '--shell-foreground': [
     {
-      "area": "lib",
-      "count": 10
+      area: 'lib',
+      count: 10,
     },
     {
-      "area": "index.css",
-      "count": 6
-    }
+      area: 'index.css',
+      count: 6,
+    },
   ],
-  "--sidebar": [
+  '--sidebar': [
     {
-      "area": "lib",
-      "count": 4
+      area: 'lib',
+      count: 4,
     },
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--sidebar-accent": [
+  '--sidebar-accent': [
     {
-      "area": "components",
-      "count": 2
+      area: 'components',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--sidebar-accent-foreground": [
+  '--sidebar-accent-foreground': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--sidebar-border": [
+  '--sidebar-border': [
     {
-      "area": "index.css",
-      "count": 4
+      area: 'index.css',
+      count: 4,
     },
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--sidebar-border-width": [
+  '--sidebar-border-width': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--sidebar-footer-height": [
+  '--sidebar-footer-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-foreground": [
+  '--sidebar-foreground': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--sidebar-header-font-size": [
+  '--sidebar-header-font-size': [
     {
-      "area": "index.css",
-      "count": 1
+      area: 'index.css',
+      count: 1,
     },
     {
-      "area": "lib",
-      "count": 1
-    }
+      area: 'lib',
+      count: 1,
+    },
   ],
-  "--sidebar-header-font-weight": [
+  '--sidebar-header-font-weight': [
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-header-icon-display": [
+  '--sidebar-header-icon-display': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-header-letter-spacing": [
+  '--sidebar-header-letter-spacing': [
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-header-transform": [
+  '--sidebar-header-transform': [
     {
-      "area": "components",
-      "count": 2
+      area: 'components',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-material-background": [
+  '--sidebar-material-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-material-blur": [
+  '--sidebar-material-blur': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--sidebar-material-saturation": [
+  '--sidebar-material-saturation': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--sidebar-primary": [
+  '--sidebar-primary': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-primary-foreground": [
+  '--sidebar-primary-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-ring": [
+  '--sidebar-ring': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-section-header-font-size": [
+  '--sidebar-section-header-font-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-section-header-font-weight": [
+  '--sidebar-section-header-font-weight': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-section-header-height": [
+  '--sidebar-section-header-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-section-header-letter-spacing": [
+  '--sidebar-section-header-letter-spacing': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-section-header-transform": [
+  '--sidebar-section-header-transform': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--sidebar-width-icon": [
+  '--sidebar-width-icon': [
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--slider-range-background": [
+  '--slider-range-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--slider-thumb-background": [
+  '--slider-thumb-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--slider-thumb-border": [
+  '--slider-thumb-border': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--slider-thumb-size": [
+  '--slider-thumb-size': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--slider-track-background": [
+  '--slider-track-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--slider-track-height": [
+  '--slider-track-height': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--status-error-background": [
+  '--status-error-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--status-error-border": [
+  '--status-error-border': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--status-error-foreground": [
+  '--status-error-foreground': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--status-info-background": [
+  '--status-info-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--status-info-border": [
+  '--status-info-border': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--status-info-foreground": [
+  '--status-info-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--status-success-background": [
+  '--status-success-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--status-success-border": [
+  '--status-success-border': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--status-success-foreground": [
+  '--status-success-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--status-warning-background": [
+  '--status-warning-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--status-warning-border": [
+  '--status-warning-border': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--status-warning-foreground": [
+  '--status-warning-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--statusbar-align": [
+  '--statusbar-align': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--statusbar-attention-background": [
+  '--statusbar-attention-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--statusbar-attention-foreground": [
+  '--statusbar-attention-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--statusbar-element-height": [
+  '--statusbar-element-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--statusbar-item-active-background": [
+  '--statusbar-item-active-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--statusbar-item-gap": [
+  '--statusbar-item-gap': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--statusbar-item-hover-background": [
+  '--statusbar-item-hover-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--statusbar-item-padding-x": [
+  '--statusbar-item-padding-x': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--statusbar-remote-background": [
+  '--statusbar-remote-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--statusbar-remote-foreground": [
+  '--statusbar-remote-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--success": [
+  '--success': [
     {
-      "area": "index.css",
-      "count": 5
+      area: 'index.css',
+      count: 5,
     },
     {
-      "area": "components",
-      "count": 3
+      area: 'components',
+      count: 3,
     },
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "panels",
-      "count": 1
-    }
+      area: 'panels',
+      count: 1,
+    },
   ],
-  "--switch-checked-background": [
+  '--switch-checked-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--switch-height": [
+  '--switch-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--switch-thumb-size": [
+  '--switch-thumb-size': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--switch-width": [
+  '--switch-width': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-active-background": [
+  '--tab-active-background': [
     {
-      "area": "index.css",
-      "count": 10
-    }
+      area: 'index.css',
+      count: 10,
+    },
   ],
-  "--tab-active-border-top": [
+  '--tab-active-border-top': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-active-border-top-width": [
+  '--tab-active-border-top-width': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-active-foreground": [
+  '--tab-active-foreground': [
     {
-      "area": "index.css",
-      "count": 6
-    }
+      area: 'index.css',
+      count: 6,
+    },
   ],
-  "--tab-background": [
+  '--tab-background': [
     {
-      "area": "index.css",
-      "count": 8
+      area: 'index.css',
+      count: 8,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--tab-border": [
+  '--tab-border': [
     {
-      "area": "lib",
-      "count": 4
+      area: 'lib',
+      count: 4,
     },
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--tab-dirty-indicator": [
+  '--tab-dirty-indicator': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--tab-fixed-width": [
+  '--tab-fixed-width': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--tab-foreground": [
+  '--tab-foreground': [
     {
-      "area": "index.css",
-      "count": 3
+      area: 'index.css',
+      count: 3,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--tab-group-header-background": [
+  '--tab-group-header-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-group-header-border": [
+  '--tab-group-header-border': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-group-header-border-width": [
+  '--tab-group-header-border-width': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-group-header-foreground": [
+  '--tab-group-header-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-hover-background": [
+  '--tab-hover-background': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--tab-max-width": [
+  '--tab-max-width': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-min-width": [
+  '--tab-min-width': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-pill-active-background": [
+  '--tab-pill-active-background': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--tab-pill-active-border": [
+  '--tab-pill-active-border': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--tab-pill-active-foreground": [
+  '--tab-pill-active-foreground': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--tab-pill-background": [
+  '--tab-pill-background': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--tab-pill-border": [
+  '--tab-pill-border': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--tab-pill-foreground": [
+  '--tab-pill-foreground': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--tab-pill-height": [
+  '--tab-pill-height': [
     {
-      "area": "index.css",
-      "count": 17
-    }
+      area: 'index.css',
+      count: 17,
+    },
   ],
-  "--tab-preview-font-style": [
+  '--tab-preview-font-style': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-preview-font-weight": [
+  '--tab-preview-font-weight': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-preview-foreground": [
+  '--tab-preview-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-preview-opacity": [
+  '--tab-preview-opacity': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-radius": [
+  '--tab-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-separator-color": [
+  '--tab-separator-color': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--tab-separator-width": [
+  '--tab-separator-width': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tab-spacing": [
+  '--tab-spacing': [
     {
-      "area": "index.css",
-      "count": 6
-    }
+      area: 'index.css',
+      count: 6,
+    },
   ],
-  "--tabbar-height": [
+  '--tabbar-height': [
     {
-      "area": "index.css",
-      "count": 3
+      area: 'index.css',
+      count: 3,
     },
     {
-      "area": "App.tsx",
-      "count": 2
+      area: 'App.tsx',
+      count: 2,
     },
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--terminal-blue": [
+  '--terminal-blue': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--terminal-cyan": [
+  '--terminal-cyan': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--terminal-green": [
+  '--terminal-green': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--terminal-magenta": [
+  '--terminal-magenta': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--terminal-padding-x": [
+  '--terminal-padding-x': [
     {
-      "area": "panels",
-      "count": 1
-    }
+      area: 'panels',
+      count: 1,
+    },
   ],
-  "--terminal-padding-y": [
+  '--terminal-padding-y': [
     {
-      "area": "panels",
-      "count": 1
-    }
+      area: 'panels',
+      count: 1,
+    },
   ],
-  "--terminal-red": [
+  '--terminal-red': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--terminal-yellow": [
+  '--terminal-yellow': [
     {
-      "area": "index.css",
-      "count": 4
+      area: 'index.css',
+      count: 4,
     },
     {
-      "area": "lib",
-      "count": 4
-    }
+      area: 'lib',
+      count: 4,
+    },
   ],
-  "--text-sm": [
+  '--text-sm': [
     {
-      "area": "index.css",
-      "count": 5
+      area: 'index.css',
+      count: 5,
     },
     {
-      "area": "lib",
-      "count": 5
-    }
+      area: 'lib',
+      count: 5,
+    },
   ],
-  "--textarea-padding-x": [
+  '--textarea-padding-x': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--textarea-padding-y": [
+  '--textarea-padding-y': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--titlebar-align": [
+  '--titlebar-align': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--titlebar-element-height": [
+  '--titlebar-element-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--titlebar-foreground": [
+  '--titlebar-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--toast-gap": [
+  '--toast-gap': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--toast-offset": [
+  '--toast-offset': [
     {
-      "area": "index.css",
-      "count": 7
-    }
+      area: 'index.css',
+      count: 7,
+    },
   ],
-  "--toast-padding": [
+  '--toast-padding': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--toast-radius": [
+  '--toast-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--toast-shadow": [
+  '--toast-shadow': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tooltip-font-size": [
+  '--tooltip-font-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tooltip-padding-x": [
+  '--tooltip-padding-x': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tooltip-padding-y": [
+  '--tooltip-padding-y': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tooltip-radius": [
+  '--tooltip-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tooltip-shadow": [
+  '--tooltip-shadow': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--transient-border-style": [
+  '--transient-border-style': [
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--tree-guide-color": [
+  '--tree-guide-color': [
     {
-      "area": "components",
-      "count": 2
+      area: 'components',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--tree-guide-offset": [
+  '--tree-guide-offset': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--tree-guide-width": [
+  '--tree-guide-width': [
     {
-      "area": "components",
-      "count": 2
+      area: 'components',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--tree-row-font-size": [
+  '--tree-row-font-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tree-row-font-size-compact": [
+  '--tree-row-font-size-compact': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tree-row-gap": [
+  '--tree-row-gap': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tree-row-height": [
+  '--tree-row-height': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--tree-row-height-compact": [
+  '--tree-row-height-compact': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tree-row-padding-x": [
+  '--tree-row-padding-x': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--tree-row-radius": [
+  '--tree-row-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--warning": [
+  '--warning': [
     {
-      "area": "index.css",
-      "count": 7
+      area: 'index.css',
+      count: 7,
     },
     {
-      "area": "lib",
-      "count": 7
+      area: 'lib',
+      count: 7,
     },
     {
-      "area": "panels",
-      "count": 3
+      area: 'panels',
+      count: 3,
     },
     {
-      "area": "components",
-      "count": 2
-    }
+      area: 'components',
+      count: 2,
+    },
   ],
-  "--window-backdrop-image": [
+  '--window-backdrop-image': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-backdrop-position": [
+  '--window-backdrop-position': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-backdrop-size": [
+  '--window-backdrop-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-backdrop-tint": [
+  '--window-backdrop-tint': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--window-backdrop-tint-strength": [
+  '--window-backdrop-tint-strength': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-button-background": [
+  '--window-control-button-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-button-height": [
+  '--window-control-button-height': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-button-hover-background": [
+  '--window-control-button-hover-background': [
     {
-      "area": "lib",
-      "count": 4
+      area: 'lib',
+      count: 4,
     },
     {
-      "area": "index.css",
-      "count": 3
-    }
+      area: 'index.css',
+      count: 3,
+    },
   ],
-  "--window-control-button-margin-inline": [
+  '--window-control-button-margin-inline': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-button-radius": [
+  '--window-control-button-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-button-width": [
+  '--window-control-button-width': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--window-control-close": [
+  '--window-control-close': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--window-control-close-hover-background": [
+  '--window-control-close-hover-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-close-hover-foreground": [
+  '--window-control-close-hover-foreground': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-cluster-align-self": [
+  '--window-control-cluster-align-self': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-cluster-gap": [
+  '--window-control-cluster-gap': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-disabled": [
+  '--window-control-disabled': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-disabled-button-opacity": [
+  '--window-control-disabled-button-opacity': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-disabled-opacity": [
+  '--window-control-disabled-opacity': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-disc-hover-filter": [
+  '--window-control-disc-hover-filter': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-disc-radius": [
+  '--window-control-disc-radius': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-disc-size": [
+  '--window-control-disc-size': [
     {
-      "area": "index.css",
-      "count": 5
+      area: 'index.css',
+      count: 5,
     },
     {
-      "area": "lib",
-      "count": 4
-    }
+      area: 'lib',
+      count: 4,
+    },
   ],
-  "--window-control-gap": [
+  '--window-control-gap': [
     {
-      "area": "lib",
-      "count": 2
+      area: 'lib',
+      count: 2,
     },
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-glyph-foreground": [
+  '--window-control-glyph-foreground': [
     {
-      "area": "index.css",
-      "count": 2
+      area: 'index.css',
+      count: 2,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--window-control-glyph-hover-opacity": [
+  '--window-control-glyph-hover-opacity': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-glyph-opacity": [
+  '--window-control-glyph-opacity': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-glyph-size": [
+  '--window-control-glyph-size': [
     {
-      "area": "index.css",
-      "count": 4
+      area: 'index.css',
+      count: 4,
     },
     {
-      "area": "lib",
-      "count": 2
-    }
+      area: 'lib',
+      count: 2,
+    },
   ],
-  "--window-control-glyph-stroke-width": [
+  '--window-control-glyph-stroke-width': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-maximize": [
+  '--window-control-maximize': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-maximize-glyph-size": [
+  '--window-control-maximize-glyph-size': [
     {
-      "area": "index.css",
-      "count": 2
-    }
+      area: 'index.css',
+      count: 2,
+    },
   ],
-  "--window-control-maximize-hover-background": [
+  '--window-control-maximize-hover-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-minimize": [
+  '--window-control-minimize': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-minimize-hover-background": [
+  '--window-control-minimize-hover-background': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-order-close": [
+  '--window-control-order-close': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-order-maximize": [
+  '--window-control-order-maximize': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-control-order-minimize": [
+  '--window-control-order-minimize': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-overview-background": [
+  '--window-overview-background': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--window-snap-background": [
+  '--window-snap-background': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--window-snap-border": [
+  '--window-snap-border': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--window-snap-radius": [
+  '--window-snap-radius': [
     {
-      "area": "components",
-      "count": 1
-    }
+      area: 'components',
+      count: 1,
+    },
   ],
-  "--window-title-align": [
+  '--window-title-align': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-title-color": [
+  '--window-title-color': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-title-font": [
+  '--window-title-font': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-title-font-size": [
+  '--window-title-font-size': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-title-font-weight": [
+  '--window-title-font-weight': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-title-letter-spacing": [
+  '--window-title-letter-spacing': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-title-max-width": [
+  '--window-title-max-width': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-title-opacity": [
+  '--window-title-opacity': [
     {
-      "area": "index.css",
-      "count": 1
-    }
+      area: 'index.css',
+      count: 1,
+    },
   ],
-  "--window-title-transform": [
+  '--window-title-transform': [
     {
-      "area": "index.css",
-      "count": 1
-    }
-  ]
+      area: 'index.css',
+      count: 1,
+    },
+  ],
 };

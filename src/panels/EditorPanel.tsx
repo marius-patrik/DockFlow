@@ -53,13 +53,13 @@ import {
   resolveFileSaveOptions,
 } from '@/lib/workbench-options/apply-file-save-options';
 import { associatedLanguage } from '@/lib/workbench-options/associated-language';
-import { parseFileAssociations } from '@/lib/workbench-options/parse-file-associations';
 import {
   hotExitEnabled,
   hotExitRestore,
   hotExitStorageKey,
   serializeHotExitDraft,
 } from '@/lib/workbench-options/hot-exit-draft';
+import { parseFileAssociations } from '@/lib/workbench-options/parse-file-associations';
 import { resolveFilesEncoding } from '@/lib/workbench-options/resolve-files-encoding';
 import { findMatchRanges } from '@/lib/workspace-search/find-match-ranges';
 import { useAppStore } from '@/store/app-store';

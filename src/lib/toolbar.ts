@@ -292,14 +292,29 @@ export function useActiveToolbarContributions(): MergedContributions {
 
 /** Contributions of one panel instance, reactive — the per-panel
  * toolbar fallback renders these inside the panel itself. */
+const cachedFor = new Map<
+  string,
+  { version: number; focusVersion: number; merged: MergedContributions }
+>();
+
 export function useToolbarContributionsFor(panelId: string): MergedContributions {
-  useSyncExternalStore(
+  const currentVersion = useSyncExternalStore(
     subscribe,
     () => version,
     () => version,
   );
-  useSyncExternalStore(subscribeToolbarFocus, toolbarFocusVersion, toolbarFocusVersion);
-  return mergedFor(panelId);
+  const focusVersion = useSyncExternalStore(
+    subscribeToolbarFocus,
+    toolbarFocusVersion,
+    toolbarFocusVersion,
+  );
+  const cached = cachedFor.get(panelId);
+  if (cached && cached.version === currentVersion && cached.focusVersion === focusVersion) {
+    return cached.merged;
+  }
+  const merged = mergedFor(panelId);
+  cachedFor.set(panelId, { version: currentVersion, focusVersion, merged });
+  return merged;
 }
 
 /** Contributions of a specific panel (not just the active one) — the

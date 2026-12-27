@@ -9,12 +9,11 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { checkContrast } from '../src/lib/contrast/check-contrast';
 
 const root = path.join(import.meta.dir, '..');
-type RGBA = [number, number, number, number];
+type Rgba = [number, number, number, number];
 
-function oklchToRgb(l: number, c: number, hDeg: number): RGBA {
+function oklchToRgb(l: number, c: number, hDeg: number): Rgba {
   const h = (hDeg * Math.PI) / 180;
   const a = c * Math.cos(h);
   const b = c * Math.sin(h);
@@ -33,7 +32,7 @@ function oklchToRgb(l: number, c: number, hDeg: number): RGBA {
   return [enc[0], enc[1], enc[2], 1];
 }
 
-function parseColor(raw: string, vars: Map<string, string>, depth = 0): RGBA | null {
+function parseColor(raw: string, vars: Map<string, string>, depth = 0): Rgba | null {
   if (depth > 8) return null;
   const s = raw.trim();
   const varMatch = s.match(/^var\((--[a-z0-9-]+)(?:,\s*(.+))?\)$/i);
@@ -53,7 +52,7 @@ function parseColor(raw: string, vars: Map<string, string>, depth = 0): RGBA | n
     if (h.length === 6) h += 'ff';
     if (h.length !== 8) return null;
     const [r, g, b, a] = [0, 2, 4, 6].map((i) => Number.parseInt(h.slice(i, i + 2), 16));
-    return [r, g, b, a / 255] as RGBA;
+    return [r, g, b, a / 255] as Rgba;
   }
   const oklch = s.match(
     /^oklch\(\s*([\d.]+%?)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/i,
@@ -89,7 +88,7 @@ function parseColor(raw: string, vars: Map<string, string>, depth = 0): RGBA | n
   return null;
 }
 
-function luminance([r, g, b]: RGBA): number {
+function luminance([r, g, b]: Rgba): number {
   const f = (v: number) => {
     const x = v / 255;
     return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
@@ -97,9 +96,9 @@ function luminance([r, g, b]: RGBA): number {
   return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
 }
 
-function ratio(fg: RGBA, bg: RGBA): number {
+function ratio(fg: Rgba, bg: Rgba): number {
   const a =
-    fg[3] >= 1 ? fg : (fg.map((v, i) => (i < 3 ? v * fg[3] + bg[i] * (1 - fg[3]) : 1)) as RGBA);
+    fg[3] >= 1 ? fg : (fg.map((v, i) => (i < 3 ? v * fg[3] + bg[i] * (1 - fg[3]) : 1)) as Rgba);
   const [hi, lo] = [luminance(a), luminance(bg)].sort((x, y) => y - x);
   return (hi + 0.05) / (lo + 0.05);
 }
@@ -150,7 +149,7 @@ function auditProfile(
       const surfaceRaw = vars.get('--background');
       const surface = surfaceRaw ? parseColor(surfaceRaw, vars) : null;
       if (surface)
-        bg = bg.map((v, i) => (i < 3 ? v * bg![3] + surface[i] * (1 - bg![3]) : 1)) as RGBA;
+        bg = bg.map((v, i) => (i < 3 ? v * bg?.[3] + surface[i] * (1 - bg?.[3]) : 1)) as Rgba;
     }
     const r = ratio(fg, bg);
     if (r < threshold)
@@ -179,13 +178,6 @@ function auditProfile(
   }
   check('--ring', '--background', 3);
   return failures;
-  return checkContrast(vars)
-    .filter((result) => !result.pass)
-    .map((result) => ({
-      key: `${name}/${mode} ${result.foreground} on ${result.background}`,
-      ratio: result.ratio,
-      threshold: result.threshold,
-    }));
 }
 
 const all: Failure[] = [];

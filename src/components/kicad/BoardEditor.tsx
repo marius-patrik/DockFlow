@@ -169,8 +169,7 @@ export function BoardEditor({
       x: 400 - target.x * current.scale,
       y: 300 - target.y * current.scale,
     }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [probeFootprintUuid]);
+  }, [probeFootprintUuid, board.footprints]);
   const visible = useCallback(
     (layer: string) => resolveLayerDisplay(setup, layer, { hidden, activeLayer }).visible,
     [hidden, setup, activeLayer],

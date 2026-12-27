@@ -120,6 +120,9 @@ function ensureWatcher(): void {
 const server = Bun.serve<SocketData>({
   hostname: '127.0.0.1',
   port,
+  // Auth/tRPC under parallel-agent load can exceed Bun's 10s default;
+  // timing out mid-request surfaces as proxy 504s in the client.
+  idleTimeout: 120,
   // @ts-expect-error Bun fetch returns undefined after a successful WS upgrade
   async fetch(request, bunServer) {
     const url = new URL(request.url);

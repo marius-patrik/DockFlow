@@ -5147,3 +5147,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   preview, Effects sidebar section EN/CS/SK,
   `video.effectsCatalogue/effectsChainEvaluate` auto-MCP; parity
   306 checked / 168 open; unit 7/7 + smoke check.
+- 2026-12-27: Integration verify 6: verify --quick on main HEAD
+  74 pass/18 fail. Fixed merge-fusion syntax errors (macOS profile
+  JSON commas, missing `componentMaterial` CAD export crashing API/
+  CAD/PCB/MCP smokes, fused test describes, fused VideoTransport
+  NumericInput), duplicate settings keys, dead ShellLayout edit
+  panel duplicate, index.css unclosed rules/duplicate custom
+  properties, theme registry drift (baseline shrunk), ADR-0032
+  index. Remaining known: ratchets over baseline, knip 34 dead
+  exports, coverage floor warnings.

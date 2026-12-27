@@ -361,7 +361,7 @@
   padding-right: var(--drop-cap-distance, 0.25cm);
   padding-top: 0.04em;
 }
-.dockflow-doc-editor .tiptap p[data-dropcapmode='in-margin']::first-letter {
+.dockflow-doc-editor .tiptap p[data-dropcapmode="in-margin"]::first-letter {
   margin-left: -0.72em;
 }
 /* Review (§9): comments + tracked revisions */

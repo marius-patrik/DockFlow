@@ -67,6 +67,9 @@ describe('window title element (STYLING-ENGINE §L)', () => {
         expect(color.settings['appearance.themeVars'][mode]['--window-title-align']).toBe(align);
       }
     }
+  });
+});
+
 import { buildFaviconSvg } from '../../src/lib/window-title/build-favicon-svg';
 import { buildWindowTitle } from '../../src/lib/window-title/build-window-title';
 import { countDirtyFiles } from '../../src/lib/window-title/count-dirty-files';

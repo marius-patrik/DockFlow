@@ -1,5 +1,5 @@
 import { ChevronDown, CircleHelp, Ellipsis } from 'lucide-react';
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Tip } from '@/components/Tip';
 import { ToolbarDropdownItems } from '@/components/toolbar-items';
@@ -101,7 +101,10 @@ function ToolbarRow({
   const labels = useSetting<string>('general.toolbarLabels');
   const editMode = useAppStore((state) => state.shellEditMode);
   const showLabel = labels === 'icons-labels' && region !== 'sidebar';
-  const actions = [...extraActions, ...contributions.actions];
+  const actions = useMemo(
+    () => [...extraActions, ...contributions.actions],
+    [extraActions, contributions.actions],
+  );
   const focus = contributions.focus;
 
   // Overflow: measure a hidden clone row once per action set, then fit
@@ -114,7 +117,9 @@ function ToolbarRow({
   useEffect(() => {
     const container = containerRef.current;
     if (!container || region === 'sidebar') return;
-    const observer = new ResizeObserver(() => setAvailable(container.clientWidth));
+    const observer = new ResizeObserver(() =>
+      setAvailable((prev) => (prev === container.clientWidth ? prev : container.clientWidth)),
+    );
     observer.observe(container);
     setAvailable(container.clientWidth);
     return () => observer.disconnect();
@@ -124,8 +129,13 @@ function ToolbarRow({
   useLayoutEffect(() => {
     const measure = measureRef.current;
     if (!measure) return;
-    setWidths(
-      [...measure.children].map((child) => (child as HTMLElement).getBoundingClientRect().width),
+    const next = [...measure.children].map(
+      (child) => (child as HTMLElement).getBoundingClientRect().width,
+    );
+    setWidths((prev) =>
+      prev.length === next.length && prev.every((width, index) => width === next[index])
+        ? prev
+        : next,
     );
   }, [actions, showLabel, focus]);
 
@@ -233,8 +243,7 @@ function ToolbarRow({
       <div
         ref={measureRef}
         aria-hidden="true"
-        // @ts-expect-error inert is valid HTML; React types lag
-        inert=""
+        inert
         className="pointer-events-none invisible absolute top-0 left-0 flex items-center gap-0.5"
       >
         {actions.map((action) => (

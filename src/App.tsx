@@ -35,7 +35,6 @@ import { WindowOverview } from '@/components/WindowOverview';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
 import {
-
   installClipboardCapture,
   openClipboardManager,
   useClipboardManagerOpen,
@@ -70,75 +69,73 @@ import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
 import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 import {
-
   applyEditorGroupLayout,
+  applySecondaryEnabledSettings,
   applyTilingLayout,
+  applyZenModeAreas,
   arrangeFloatingGrid,
   cascadeFloatingWindows,
   centreActiveFloatingWindow,
-  duplicateActiveWorkspace,
   clearWindowRule,
+  closeActivePanel,
   createWorkspace,
   cycleFloatingWindow,
-  removePanelFromScratchpad,
-  sendPanelToScratchpad,
-  toggleScratchpad,
-  toggleShowDesktop,
-  toggleStickyPanelById,
   cycleTilingLayout,
-  equalizeSplits,
-  focusWindowDirection,
-  getWindowsMeta,
-  minimizePanelById,
-  moveActiveWindow,
-  movePanelToAdjacentWorkspace,
-  movePanelToWorkspace,
-  pictureInPicturePanelById,
-  resizeActiveWindow,
-  setWindowRule,
-  snapActivePanel,
-  switchAdjacentWorkspace,
-  switchWorkspaceByIndex,
-  swapWindowDirection,
-  TILING_LAYOUTS,
-  toggleAlwaysOnTopById,
-  toggleFloatActivePanel,
-  applySecondaryEnabledSettings,
-  applyZenModeAreas,
-  closeActivePanel,
   dockviewComponents,
   dockviewDefaultTabComponent,
   dockviewTabComponents,
+  duplicateActiveWorkspace,
   ensureLayoutWiring,
+  equalizeSplits,
+  focusWindowDirection,
+  getWindowsMeta,
   initLayout,
   isSecondaryLocation,
   isSecondarySidebarSide,
   loadLayout,
   maximizeActivePanel,
+  minimizePanelById,
+  moveActiveWindow,
+  movePanelToAdjacentWorkspace,
+  movePanelToWorkspace,
   openPanel,
   openPanelInSecondary,
   openPanelInSecondarySidebar,
   openSearchEditor,
   PANEL_IDS,
   panelTitle,
+  pictureInPicturePanelById,
   prefetchPanelsOnIdle,
+  removePanelFromScratchpad,
   reopenClosedEditor,
+  resizeActiveWindow,
+  sendPanelToScratchpad,
   setLayoutSyncHandler,
   setSecondaryPanelLocation,
   setSecondarySidebarSide,
   setSecondarySidebarVisible,
   setSecondarySidebarWidth,
+  setWindowRule,
+  snapActivePanel,
   splitPanel,
+  swapWindowDirection,
+  switchAdjacentWorkspace,
+  switchWorkspaceByIndex,
+  TILING_LAYOUTS,
+  toggleAlwaysOnTopById,
+  toggleFloatActivePanel,
   togglePinPanelById,
+  toggleScratchpad,
   toggleSecondaryPanel,
   toggleSecondarySidebar,
+  toggleShowDesktop,
+  toggleStickyPanelById,
   useDockAreaState,
 } from '@/lib/layout';
 
 import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import {
-
   applySettings,
   getSettingsValues,
   loadLocalSettings,
@@ -153,21 +150,20 @@ import {
 } from '@/lib/settings-save-queue';
 
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
-import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import {
   ensureBuiltinProfile,
   parseProfileState,
   profileActivationPatch,
   profileChain,
 } from '@/lib/theme-stack';
+import { resolveToastDurationMs } from '@/lib/toast/resolve-toast-duration';
 import { runActiveToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
 import { useFileWatch } from '@/lib/watch';
-import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
-import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import { useWindowTitle } from '@/lib/window-title/use-window-title';
+import { preferredProfileForScheme } from '@/lib/workbench-options/preferred-profile-for-scheme';
 import { resolveSecondarySidebarDefaultVisibility } from '@/lib/workbench-options/resolve-secondary-sidebar-default-visibility';
 import type { AppRouter } from '@/server/trpc';
 import { type LayoutBlob, useAppStore } from '@/store/app-store';
@@ -1424,11 +1420,6 @@ function DockflowShell() {
                     // which index.css pins to the viewport — without that,
                     // boundedWithinViewport meant bounded within this card.
                     floatingGroupBounds="boundedWithinViewport"
-                    pinnedTabs={{
-                      enabled: true,
-                      compact: getSettingsValues()['editor.pinnedTabSizing'] === 'compact',
-                      contextMenuItem: false,
-                    }}
                     onReady={(event) => {
                       initLayout(event);
                       setLayoutReady(true);
