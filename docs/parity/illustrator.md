@@ -92,32 +92,32 @@
 
 ## 2. Artboards
 
-- [ ] Artboard tool: draw new artboard by dragging
-- [ ] Artboard tool: click to create artboard at preset size
-- [ ] Multiple artboards up to Illustrator-class counts (≥1,000 addressable, virtualised rendering)
-- [ ] Artboard presets: A4/A3/A5/Letter/Legal/Tabloid, HD, iPhone/iPad sizes, custom
-- [ ] Artboards panel: list, rename, reorder, delete, duplicate
-- [ ] Artboard options dialog: name, X/Y, width/height, reference point, constrain proportions
-- [ ] Artboard options: show centre mark, cross hairs, video-safe areas, fade region outside
-- [ ] Move artboard with artwork / move artboard only toggle
-- [ ] Resize artboard by dragging handles with live dimension readout
-- [ ] Duplicate artboard with Alt-drag including artwork copy
-- [ ] Delete artboard with/without deleting contained artwork choice
-- [ ] Rearrange All Artboards dialog: grid by row/column, spacing, move artwork with artboards
-- [ ] Fit artboard to artwork bounds; fit to selected artwork
-- [ ] Convert rectangle to artboard; release artboards to rectangles
-- [ ] Active artboard indication, navigation first/prev/next/last
-- [ ] Zoom to fit artboard, fit all artboards, actual size
+- [x] Artboard tool: draw new artboard by dragging (slice 10; unit tests + illustrator-smoke)
+- [x] Artboard tool: click to create artboard at preset size (slice 10; unit tests + illustrator-smoke)
+- [ ] Multiple artboards up to Illustrator-class counts (≥1,000 addressable, virtualised rendering) — slice 10 partial: 1,000 cap + visibleArtboards virtualisation helper; canvas overlay renders all boards
+- [x] Artboard presets: A4/A3/A5/Letter/Legal/Tabloid, HD, iPhone/iPad sizes, custom (slice 10; unit tests + illustrator-smoke)
+- [x] Artboards panel: list, rename, reorder, delete, duplicate (slice 10; unit tests + illustrator-smoke)
+- [ ] Artboard options dialog: name, X/Y, width/height, reference point, constrain proportions — slice 10 partial: options in Artboards panel + reference-point/constrain engine; modal dialog pending
+- [x] Artboard options: show centre mark, cross hairs, video-safe areas, fade region outside (slice 10; unit tests + illustrator-smoke)
+- [x] Move artboard with artwork / move artboard only toggle (slice 10; unit tests + illustrator-smoke)
+- [ ] Resize artboard by dragging handles with live dimension readout — slice 10 partial: move drag has live readout, size fields in panel; resize handles pending
+- [x] Duplicate artboard with Alt-drag including artwork copy (slice 10; unit tests + illustrator-smoke)
+- [x] Delete artboard with/without deleting contained artwork choice (slice 10; unit tests + illustrator-smoke)
+- [ ] Rearrange All Artboards dialog: grid by row/column, spacing, move artwork with artboards — slice 10 partial: rearrange grid by columns + spacing + move-artwork in panel; modal dialog pending
+- [x] Fit artboard to artwork bounds; fit to selected artwork (slice 10; unit tests + illustrator-smoke)
+- [x] Convert rectangle to artboard; release artboards to rectangles (slice 10; unit tests + illustrator-smoke)
+- [x] Active artboard indication, navigation first/prev/next/last (slice 10; unit tests + illustrator-smoke)
+- [x] Zoom to fit artboard, fit all artboards, actual size (slice 10; unit tests + illustrator-smoke)
 - [ ] Artboard rulers origin per artboard; global rulers toggle
-- [ ] Artboard numbering and name shown on canvas (toggleable)
-- [ ] Artboard guides: bleed area, slug area, trim marks per artboard
-- [ ] Copy/paste artwork between artboards preserving position options (paste in place, paste on all artboards)
-- [ ] Paste on All Artboards command
-- [ ] Artboard-aware export: range syntax (all, 1, 1-3, 1,3), prefix naming (§22)
-- [ ] Artboard-aware print range and tiling (§21)
-- [ ] Global objects spanning artboards render/clip correctly per artboard
-- [ ] Artboard presets saved as user presets in settings/profile layer
-- [ ] Snap artboard edges to grid/guides/other artboards
+- [x] Artboard numbering and name shown on canvas (toggleable) (slice 10; unit tests + illustrator-smoke)
+- [ ] Artboard guides: bleed area, slug area, trim marks per artboard — slice 10 partial: trim + bleed overlay, slug in guide engine; trim marks are print marks (§21)
+- [ ] Copy/paste artwork between artboards preserving position options (paste in place, paste on all artboards) — slice 10 partial: paste on all artboards landed; paste-in-place clipboard flow pending
+- [x] Paste on All Artboards command (slice 10; unit tests + illustrator-smoke)
+- [ ] Artboard-aware export: range syntax (all, 1, 1-3, 1,3), prefix naming (§22) — slice 10 partial: range parser + §22 prefix naming landed; range picker in export UI pending
+- [x] Artboard-aware print range and tiling (§21) (slice 10; unit tests + illustrator-smoke)
+- [ ] Global objects spanning artboards render/clip correctly per artboard — slice 10 partial: per-board export viewBox clips; canvas renders global artwork once
+- [x] Artboard presets saved as user presets in settings/profile layer (slice 10; unit tests + illustrator-smoke)
+- [x] Snap artboard edges to grid/guides/other artboards (slice 10; unit tests + illustrator-smoke)
 - [ ] Artboard rotation is expressed as artwork transform with explicit status (parity note)
 
 ## 3. Drawing Tools
@@ -486,30 +486,30 @@
 
 ## 13. Layers, Groups & Isolation
 
-- [ ] Layers panel: layer/sub-layer/group/object tree with disclosure triangles
-- [ ] New layer, new sublayer, duplicate, delete, merge selected, flatten artwork
-- [ ] Layer options: name, colour, template, lock, show, print, dim images %, preview
-- [ ] Template layers: dimmed, non-printing, locked guide behaviour
-- [ ] Target circle: target layer/group/object for appearance; appearance indicator dot
-- [ ] Selection indicator squares show/move selection between layers by drag
-- [ ] Visibility eye + Alt-click isolate visibility; lock + Alt-click lock others
-- [ ] Outline view per layer (Ctrl-click eye) and document outline mode
-- [ ] Layer colour drives selection colour of contained objects
-- [ ] Release to layers (sequence/build) for animation-style export
-- [ ] Collect in new layer; send to current layer
-- [ ] Group (Ctrl+G) / Ungroup (Ctrl+Shift+G); nested groups
-- [ ] Arrange: bring to front/forward, send backward/to back, paste remembers layers
+- [ ] Layers panel: layer/sub-layer/group/object tree with disclosure triangles — slice 10 partial: layer/sublayer tree + object list landed; disclosure collapse pending
+- [x] New layer, new sublayer, duplicate, delete, merge selected, flatten artwork (slice 10; unit tests + illustrator-smoke)
+- [x] Layer options: name, colour, template, lock, show, print, dim images %, preview (slice 10; unit tests + illustrator-smoke)
+- [x] Template layers: dimmed, non-printing, locked guide behaviour (slice 10; unit tests + illustrator-smoke)
+- [ ] Target circle: target layer/group/object for appearance; appearance indicator dot — slice 10 partial: target circle + layerTargetState engine; appearance dot in panel pending
+- [ ] Selection indicator squares show/move selection between layers by drag — slice 10 partial: selection squares show; drag-to-move pending (Send to current layer landed)
+- [x] Visibility eye + Alt-click isolate visibility; lock + Alt-click lock others (slice 10; unit tests + illustrator-smoke)
+- [x] Outline view per layer (Ctrl-click eye) and document outline mode (slice 10; unit tests + illustrator-smoke)
+- [ ] Layer colour drives selection colour of contained objects — slice 10 partial: layer colour dots in panel; canvas selection colour pending
+- [x] Release to layers (sequence/build) for animation-style export (slice 10; unit tests + illustrator-smoke)
+- [x] Collect in new layer; send to current layer (slice 10; unit tests + illustrator-smoke)
+- [x] Group (Ctrl+G) / Ungroup (Ctrl+Shift+G); nested groups (slice 10; unit tests + illustrator-smoke)
+- [ ] Arrange: bring to front/forward, send backward/to back, paste remembers layers — slice 10 partial: arrange + paste-remembers engine/server landed; clipboard paste wiring pending
 - [ ] Align panel: align to selection/key object/artboard, distribute objects/spacing, align glyph bounds options
 - [ ] Align to pixel grid; distribute with spacing value
-- [ ] Isolation mode: double-click group/symbol/clipping path/Live Paint/blend to enter
-- [ ] Isolation breadcrumb bar, exit with Esc/double-click outside, dimmed outside artwork
+- [ ] Isolation mode: double-click group/symbol/clipping path/Live Paint/blend to enter — slice 5/10 partial: group/symbol double-click isolation landed; clipping/Live Paint/blend entry pending
+- [x] Isolation breadcrumb bar, exit with Esc/double-click outside, dimmed outside artwork (slice 10; unit tests + illustrator-smoke)
 - [ ] Edit contents / edit original for placed/linked and symbol instances
-- [ ] Lock/hide per object in Layers panel; lock all artwork above
-- [ ] Object names editable in Layers panel; search/filter layers by name/type
+- [x] Lock/hide per object in Layers panel; lock all artwork above (slice 10; unit tests + illustrator-smoke)
+- [ ] Object names editable in Layers panel; search/filter layers by name/type — slice 10 partial: layer rename + search landed; object rename/type filter UI pending
 - [ ] Layers panel options: row size, show layers only, thumbnail scope
-- [ ] Layer appearance (fills/effects on layer) with knockout (§7/§16)
-- [ ] Paste remembers layers on/off; layers preserved on copy between documents
-- [ ] Layer comps-equivalent saved visibility states status (Illustrator has none natively; documented)
+- [ ] Layer appearance (fills/effects on layer) with knockout (§7/§16) — slice 10 partial: layer appearance opacity in evaluation; fills/effects/knockout pending
+- [ ] Paste remembers layers on/off; layers preserved on copy between documents — slice 10 partial: toggle + pasteNodes engine/server + SVG layer round-trip; clipboard wiring pending
+- [x] Layer comps-equivalent saved visibility states status (Illustrator has none natively; documented) (slice 10; unit tests + illustrator-smoke)
 - [ ] Guides layer behaviour: guides selectable/lockable/clearable (§23) — slice 8 partial: guide overlay + lock/colour prefs; drag-from-ruler pending
 
 ## 14. Transforms, Envelopes, Blends & Repeats

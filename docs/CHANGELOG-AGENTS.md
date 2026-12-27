@@ -1637,3 +1637,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   presets/custom, shortcuts rebind/conflicts, preferences schema;
   16 new illustrator.* procedures auto-MCP, Export + Workspace
   panels, zoom 6400%. Parity 144 -> 176/714 (32 boxes flipped).
+- 2026-12-27: Vector slice 10 (artboards + layers): layer/sublayer model
+  (template/print/dim/outline/colour, comps, paste-remembers), active
+  artboard/layer + user presets in the document; pure structure engine
+  (presets, rearrange/fit/convert/release, range syntax, paste-on-all,
+  snap, release-to-layers sequence/build, merge/flatten, group/arrange);
+  evaluation honours hidden/template/outline layers, print drops
+  non-printing; SVG round-trips artboards + layers; Artboard tool
+  (Shift+O) + canvas overlay + Artboards/Layers panel; 28 new
+  illustrator.* procedures auto-MCP. Parity 176 -> 204/714 (28 boxes).

@@ -1,6 +1,6 @@
 # Plan + contract: Illustrator-parity vector editor panel
 
-Status: slices 1-9 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
+Status: slices 1-10 landed 2026-12-27 (Patrik picked WebGPU custom renderer +
 Clipper2 + HarfBuzz + MuPDF): panel `illustrator` (display name Vector),
 scene model `src/lib/illustrator/` (document version 2: appearance stacks
 with multiple fills/strokes, solid/gradient/pattern paints, per-item
@@ -155,7 +155,34 @@ Slice-9 partials: canvas slice tool, colour-table edit UI, PDF link
 annotations/tagging, batch progress, dock/float panel UI, tools-rail
 relayout, Properties/Control surfaces, tabbed shortcuts dialog,
 preference wiring beyond schema + headline controls, live DOM
-accessibility tree. Remaining slices per §7 (polish/co-editing). Positive statements only; this file is the
+accessibility tree. Slice 10 (Artboards + layers, parity 204/714):
+document model gains layers/sublayers (nodes carry `layerId`, template/
+print/dim/preview/outline/colour, layer comps, paste-remembers-layers),
+active artboard/layer, user artboard presets and per-board centre/cross/
+video-safe/fade/bleed/slug options (older documents migrate in
+`normalizeDocument`); pure engine `src/lib/illustrator/structure.ts`
+(presets, create/duplicate/delete/reorder/rearrange/fit/convert/release,
+range syntax, paste-on-all, snap, navigation, zoom-to-fit, guide rects,
+layer tree/effective state, merge/flatten, isolate, release-to-layers
+sequence/build, collect/send, group/ungroup/arrange, comps, paste with
+layer remapping); evaluation honours hidden/template-dim/outline layers
+and print export drops non-printing layers; SVG export/import round-trips
+artboards + layers via metadata + per-node layer groups; Artboard tool
+(Shift+O: drag-create, click preset, Alt-click duplicate with artwork,
+drag-move with snap + live readout, Shift = board only) with canvas
+overlay (active board, bleed, video-safe, centre/cross, numbering);
+Artboards + Layers sidebar panel; server
+`illustrator.artboards/createArtboard/duplicateArtboard/deleteArtboard/
+updateArtboard/moveArtboard/reorderArtboard/rearrangeArtboards/
+fitArtboard/convertRectangleToArtboard/releaseArtboards/
+navigateArtboard/pasteOnAllArtboards/layers/createLayer/updateLayer/
+duplicateLayer/deleteLayer/mergeLayers/isolateLayer/releaseToLayers/
+collectInNewLayer/sendToLayer/arrangeNode/groupNodes/ungroupNode/
+lockAllAbove/layerComp/pasteNodes` auto-MCP. Slice-10 partials:
+resize handles, modal options/rearrange dialogs, per-board rulers,
+disclosure collapse, selection-square drag, canvas selection colour,
+clipboard paste wiring, layer fills/effects/knockout. Remaining slices
+per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in
 `docs/parity/illustrator.md` (714 boxes, 28 sections); parity means every
 box checked + verified. Dependency picks marked **DECISION (Patrik)**

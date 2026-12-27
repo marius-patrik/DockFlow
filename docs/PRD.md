@@ -275,6 +275,17 @@ undo/redo, duplicate/merge/flatten, crop/resize/rotate/trim, adjustments,
 multi-format export, new-doc presets, zoom/pan. All `image.*` tRPC
 procedures auto-expose as MCP tools; verified by `scripts/image-smoke.ts`.
 
+### 5.13c Vector (Illustrator parity) — slices 1–10 built
+714-item checklist in `docs/parity/illustrator.md` (204 checked); plan +
+contract `docs/plans/illustrator-editor.md`. WebGPU renderer + Canvas2D
+fallback, Clipper2 booleans, HarfBuzz shaping, appearance stacks, type,
+brushes/symbols/masks, effects/envelopes/blends/repeats, formats/prepress,
+trace/perspective/data/automation, 3D + web export, and artboards +
+layers (presets, rearrange/fit/convert/release, paste-on-all, sublayers,
+template/outline layers, release-to-layers, layer comps). All
+`illustrator.*` procedures auto-expose as MCP tools; verified by
+`scripts/illustrator-smoke.ts` + unit tests.
+
 ### 5.14 PCB (KiCad parity) — slices 1-12 built
 531-item checklist in `docs/parity/kicad.md`; plan + contract in
 `docs/plans/kicad-editor.md`. Patrik approved the recommended stack
