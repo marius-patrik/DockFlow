@@ -4865,6 +4865,8 @@ export const resources = {
         zoomReset: 'Reset zoom',
       },
       document: {
+        appModeRich: 'Document',
+        appModeCode: 'Code',
         addComment: 'Add comment',
         editing: 'Editing',
         undo: 'Undo',
