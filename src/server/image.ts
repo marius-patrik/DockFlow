@@ -136,6 +136,12 @@ import {
   TUTORIALS,
 } from '../lib/image-presets';
 import {
+  searchTools,
+  toolInventorySummary,
+  verifyTool,
+  verifyToolInventory,
+} from '../lib/image-tools';
+import {
   adjacentKeyframeTime,
   cinemagraphPlan,
   clampTimeline,
@@ -5775,6 +5781,23 @@ export const imageRouter = t.router({
     samples: SAMPLE_IMAGES,
     tutorials: TUTORIALS,
   })),
+  // --- Slice 18: tool inventory verification (§33) ---
+  toolInventory: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      summary: toolInventorySummary(),
+      tools: searchTools(input?.query ?? ''),
+    })),
+  verifyTools: protectedProcedure.query(() => verifyToolInventory()),
+  toolProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return verifyTool(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
   openSample: protectedProcedure
     .input(z.object({ sampleId: z.string().max(100) }))
     .mutation(async ({ ctx, input }) => {
