@@ -60,6 +60,7 @@ import { metaballElementTypeInput, metaballInput } from './blender-metaball-inpu
 import { nodeGroupProcedures } from './blender-node-groups';
 import { paintProcedures } from './blender-paint';
 import { paintBrushInput } from './blender-paint-input';
+import { particleProcedures, particleSystemInput } from './blender-particles';
 import { sceneObjectProcedures } from './blender-scene-objects';
 import {
   cameraInput,
@@ -285,6 +286,7 @@ const documentInput = z
     worlds: z.array(worldInput).max(64).optional(),
     activeWorldId: z.string().max(100).optional(),
     geometryNodeGroups: z.array(geometryNodeGroupInput).max(256).optional(),
+    particleSystems: z.array(particleSystemInput).max(512).optional(),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
     message: 'Scene document exceeds 16 MB',
@@ -967,6 +969,7 @@ export const blenderRouter = t.router({
   ...bakingProcedures,
   ...worldProcedures,
   ...geometryNodeProcedures,
+  ...particleProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {
