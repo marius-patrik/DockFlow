@@ -95,6 +95,7 @@ import { formatVideoStatus, resolveAccessibility, resolveViewMode } from '@/lib/
   retryDelayMs,
 } from '@/lib/video-playback';
 import { insertPlayNext, nextPlayIndex, shufflePlaylistOrder } from '@/lib/video-playlist';
+import { redactStreamUrl } from '@/lib/video-privacy';
   deriveVideoPreferenceEffects,
   videoPreferencesFromSettings,
 } from '@/lib/video-preferences';
@@ -382,7 +383,13 @@ export function VideoPanel() {
 
   const recordRecent = useCallback((target: string, kind: 'file' | 'url', title: string) => {
     setRecent((prior) => {
-      const next = addRecentMedia(prior, { target, kind, title, lastOpenedAt: Date.now() });
+      const storedTarget = kind === 'url' ? redactStreamUrl(target) : target;
+      const next = addRecentMedia(prior, {
+        target: storedTarget,
+        kind,
+        title,
+        lastOpenedAt: Date.now(),
+      });
       localStorage.setItem('dockflow.video.recent', JSON.stringify(next));
       return next;
     });

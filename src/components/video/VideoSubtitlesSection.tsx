@@ -5,7 +5,9 @@ import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { metadataFetchAllowed } from '@/lib/video-privacy';
 import {
   type Cue,
   editCue,
@@ -150,6 +152,15 @@ export function VideoSubtitlesSection({
     }),
   );
   const search = useMutation(trpc.video.subtitleSearch.mutationOptions({ onError }));
+  const networkFetchOptIn = useSetting<boolean>('video.networkMetadataFetch');
+  const providerAllowed = metadataFetchAllowed('subtitle', networkFetchOptIn === true);
+  const providerGate = () => {
+    if (providerAllowed) return true;
+    toast.error(
+      'Network metadata fetching is off. Enable it in Video → Privacy & safety to use the subtitle provider.',
+    );
+    return false;
+  };
   const downloadProvider = useMutation(
     trpc.video.subtitleDownload.mutationOptions({
       onSuccess: (result) => {
@@ -534,14 +545,15 @@ export function VideoSubtitlesSection({
           size="sm"
           variant="outline"
           disabled={search.isPending || (!query.trim() && disabled)}
-          onClick={() =>
+          onClick={() => {
+            if (!providerGate()) return;
             search.mutate({
               query,
               mediaPath: currentPath || null,
               languages: prefs.languages,
               preferSdh: prefs.preferSdh,
-            })
-          }
+            });
+          }}
         >
           <Search className="size-3.5" />
         </Button>
@@ -558,14 +570,15 @@ export function VideoSubtitlesSection({
             size="sm"
             variant="outline"
             disabled={disabled || downloadProvider.isPending}
-            onClick={() =>
+            onClick={() => {
+              if (!providerGate()) return;
               downloadProvider.mutate({
                 fileId: result.fileId,
                 mediaPath: currentPath,
                 language: result.language,
                 overwrite: false,
-              })
-            }
+              });
+            }}
           >
             Get
           </Button>

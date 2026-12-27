@@ -11,6 +11,7 @@ import { VideoDiscCaptureSection } from '@/components/video/VideoDiscCaptureSect
 import { VideoExtensionsSection } from '@/components/video/VideoExtensionsSection';
 import { VideoHotkeysSection } from '@/components/video/VideoHotkeysSection';
 import { VideoInterfaceSection } from '@/components/video/VideoInterfaceSection';
+import { VideoPrivacySection } from '@/components/video/VideoPrivacySection';
 import { VideoMetadataSection } from '@/components/video/VideoMetadataSection';
 import { VideoMoreSection } from '@/components/video/VideoMoreSection';
 import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
@@ -320,6 +321,7 @@ export function VideoLibrarySidebar({
       {show('preferences') ? <VideoPreferencesSection /> : null}
       <VideoInterfaceSection statusLine={statusLine} />
       <VideoHotkeysSection />
+      <VideoPrivacySection />
       <VideoMoreSection
         currentPath={currentPath}
         positionSec={positionSec}
