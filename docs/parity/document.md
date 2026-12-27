@@ -192,8 +192,8 @@
 - [x] AutoCorrect options: math autocorrect, actions, autoformat as you type — math names (\\alpha…\\Omega, operators) + x^2/x_(n+1) scripts, per-rule toggles in the Editing bar; structural autoformat as you type via Tiptap input rules (# heading, * bullet, 1. numbered, > quote, --- rule) plus Typography smart quotes/dashes 2026-12-27
 - [x] AutoFormat document command — Editing → AutoFormat document converts structural patterns (#/* /1./>/---) to heading/list/quote/rule nodes and runs the AutoCorrect text pass (symbols, fractions, dashes, quotes, capitals, math) over every paragraph/heading in one transaction 2026-12-27
 - [x] AutoText / Building Blocks insert (F3) — built-in gallery (closings, salutations, confidentiality notice, lorem ipsum) in the Editing bar, save-selection-as-entry (persisted), F3 expands the entry name or unique prefix before the cursor 2026-12-27
-- [ ] Dictate (speech-to-text) with punctuation commands
-- [ ] Editor pane entry point (§9)
+- [x] Dictate (speech-to-text) with punctuation commands — Editing → Dictate bar: Web Speech recognition (en-GB/en-US/sk-SK/cs-CZ/de-DE/fr-FR picker, interim preview) inserting final transcripts at the cursor; punctuation/editing commands EN/CS/SK (period/bodka/tečka, comma, question/exclamation, colon/semicolon, quotes/parentheses, new line/paragraph, scratch that, delete last word, literal escape, all caps) in pure `src/lib/document/dictation.ts` unit-tested 5/5, shared with server `document.dictation.parse` (auto-MCP); typed/pasted transcript fallback with the same parser when recognition is unavailable 2026-12-27
+- [x] Editor pane entry point (§9) — Editing → Editor… and F7 open the Editor pane (transient bar): server proofing score + Word category counts, issue list with click-to-select, apply-fix and ignore, recheck 2026-12-27
 
 
 ## 3. Insert
@@ -518,10 +518,10 @@
 
 ### Proofing
 
-- [ ] Spelling & grammar check pane (F7): ignore, ignore all, add to dictionary, change, change all
+- [ ] Spelling & grammar check pane (F7): ignore, ignore all, add to dictionary, change, change all — partial 2026-12-27: F7 Editor pane with ignore + change (apply fix) per issue; ignore-all, add-to-dictionary and change-all remain
 - [ ] Check document / selection; recheck document
-- [ ] Grammar/style suggestions with explanations (Editor)
-- [ ] Editor score + categories: spelling, grammar, clarity, conciseness, formality, vocabulary, punctuation conventions
+- [ ] Grammar/style suggestions with explanations (Editor) — partial 2026-12-27: deterministic rule engine `src/lib/document/proofing.ts` (repeated word, sentence capitalisation, long sentences, filler phrases, contractions/informal words, over-used vocabulary, punctuation conventions) with per-issue message + mechanical fix, run server-side via `document.proofing.analyze` (auto-MCP); ML grammar suggestions remain
+- [x] Editor score + categories: spelling, grammar, clarity, conciseness, formality, vocabulary, punctuation conventions — 0–100 score (weighted issues per 100 words) + all seven category counts in the Editor pane, unit-tested 2026-12-27 (spelling is a common-misspelling table; full dictionary proofing above remains)
 - [ ] Proofing options: check spelling as you type, mark grammar, frequently confused words, ignore uppercase/numbers/URLs, flag repeated words
 - [ ] Grammar settings per language (rule toggles)
 - [ ] Custom dictionaries: create, edit word list, enable/disable, language assignment
@@ -1012,7 +1012,7 @@
 - [ ] Accessibility tree mirrors document structure (§17)
 - [ ] Touch editing: touch selection handles, touch mode ribbon spacing
 - [ ] Pen editing: ink-to-text inline, scratch-out delete gesture
-- [ ] Voice/dictation editing commands (§2)
+- [x] Voice/dictation editing commands (§2) — scratch that / delete last word / undo / new paragraph / new line / capitalize / all caps in the dictation engine, unit-tested 2026-12-27
 
 ## 24. Verification
 

@@ -2165,3 +2165,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   editor gallery/shortcuts/Find style filter are catalogue-aware;
   EN/CS/SK strings; parity 67→74 checked / 715 remain (style sets
   in §13 remain). Contract `docs/plans/document-user-styles.md`.
+- 2026-12-27: Document Dictate + Editor pane (parity §2 Editing
+  remainder complete): Dictate bar (Web Speech recognition, language
+  picker en/sk/cs/de/fr, interim preview, transcript fallback) with
+  EN/CS/SK punctuation/editing commands in pure
+  `src/lib/document/dictation.ts`; Editor pane (Editing → Editor…, F7)
+  with server proofing `document.proofing.analyze` — Word Editor
+  score + seven categories, deterministic rules with fixes in
+  `src/lib/document/proofing.ts`, click-to-select/apply/ignore;
+  `document.dictation.parse` shares the command engine (both
+  auto-MCP). Unit tests 9/9 + i18n parity; parity 74→78 checked /
+  711 remain. Contract `docs/plans/document-dictate-editor.md`.
