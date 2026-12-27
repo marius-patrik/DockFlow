@@ -91,6 +91,9 @@
         "--window-control-order-minimize": "2",
         "--window-control-order-maximize": "3",
         "--window-title-align": "center"
+        "--sidebar-material-background": "color-mix(in oklch, var(--sidebar) 72%, transparent)",
+        "--sidebar-material-blur": "20px",
+        "--sidebar-material-saturation": "1.9"
       },
       "light": {
         "--background": "#ffffff",
@@ -178,6 +181,9 @@
         "--window-control-order-minimize": "2",
         "--window-control-order-maximize": "3",
         "--window-title-align": "center"
+        "--sidebar-material-background": "color-mix(in oklch, var(--sidebar) 72%, transparent)",
+        "--sidebar-material-blur": "20px",
+        "--sidebar-material-saturation": "1.9"
       }
     }
   }

@@ -155,5 +155,6 @@
     "general.pinnedDockRecentsCount": 3,
     "general.pinnedDockShowRecents": true,
     "general.pinnedHoverPreview": "preview"
+    "appearance.material": "vibrancy"
   }
 }

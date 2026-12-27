@@ -146,6 +146,7 @@
         ]
       },
       "hiddenRegions": ["titlebar", "statusbar"]
-    }
+    },
+    "appearance.material": "mica"
   }
 }

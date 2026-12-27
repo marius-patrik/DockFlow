@@ -1127,6 +1127,14 @@ svg.lucide.size-12,
   --material-blur: 0px;
   --material-saturation: 1;
   --material-tint: transparent;
+  --window-backdrop-tint: transparent;
+  --window-backdrop-tint-strength: 6;
+  --window-backdrop-image: none;
+  --window-backdrop-size: cover;
+  --window-backdrop-position: center;
+  --sidebar-material-background: transparent;
+  --sidebar-material-blur: 0px;
+  --sidebar-material-saturation: 1;
   --material-noise-opacity: 0;
   --material-edge-highlight: transparent;
   --tooltip-max-width: 20rem;
@@ -5061,7 +5069,12 @@ html[data-material="acrylic"] {
 html[data-material="mica"] {
   --material-blur: 40px;
   --material-saturation: 1.2;
-  --material-tint: color-mix(in oklch, var(--background) 82%, var(--primary) 6%);
+  --material-tint: color-mix(in oklch, var(--background) 82%, var(--dockflow-accent) 6%);
+  --window-backdrop-tint: color-mix(
+    in oklch,
+    var(--dockflow-accent) calc(var(--window-backdrop-tint-strength) * 1%),
+    transparent
+  );
   --dock-blur: 40px;
   --overlay-blur: 16px;
 }
@@ -5089,10 +5102,32 @@ html[data-material="liquid-glass"] {
     inset 0 1px 0 var(--material-edge-highlight),
     var(--shadow-lg);
 }
+/* Window backdrop: tint (mica follows the accent via the preset above)
+   and wallpaper image layer over the shell background. Stock tint is
+   transparent and image none, so the stock look is unchanged. */
+[data-window-backdrop] {
+  background:
+    linear-gradient(var(--window-backdrop-tint), var(--window-backdrop-tint)),
+    var(--window-backdrop-image), var(--shell-background);
+  background-size: auto, var(--window-backdrop-size), auto;
+  background-position: center, var(--window-backdrop-position), center;
+  background-repeat: no-repeat;
+}
+/* Sidebar material separate from the shell (vibrancy): stock is
+   transparent over the window backdrop; profiles set a translucent
+   background + blur as data. Container attribute distinguishes the
+   region root from element wrappers carrying data-shell-region. */
+[data-shell-region-container="sidebar"] {
+  background: var(--sidebar-material-background);
+  backdrop-filter: blur(var(--sidebar-material-blur))
+    saturate(var(--sidebar-material-saturation));
+}
 @media (prefers-reduced-transparency: reduce) {
   html:not([data-reduce-transparency="off"]) {
     --material-blur: 0px !important;
     --material-saturation: 1 !important;
+    --sidebar-material-blur: 0px !important;
+    --sidebar-material-saturation: 1 !important;
     --material-noise-opacity: 0 !important;
     --dock-blur: 0px !important;
     --overlay-blur: 0px !important;
@@ -5105,6 +5140,9 @@ html[data-reduce-transparency="on"] {
   --material-saturation: 1 !important;
   --material-noise-opacity: 0 !important;
   --material-tint: var(--popover) !important;
+  --sidebar-material-background: var(--shell-background) !important;
+  --sidebar-material-blur: 0px !important;
+  --sidebar-material-saturation: 1 !important;
   --dock-blur: 0px !important;
   --dock-background: var(--popover) !important;
   --overlay-blur: 0px !important;

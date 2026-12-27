@@ -4259,3 +4259,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   dock), unit tests 11/11 + i18n parity. Contract
   `docs/plans/styling-dock-preview.md`; §X box flipped (178 done /
   58 open on this base).
+- 2026-12-27 styling material backdrop (§D/§M): `--window-backdrop-tint/-strength/-image/-size/-position` layers on the app root (mica preset tints from `--dockflow-accent`, strength is a var; wallpaper image layer), `--sidebar-material-background/-blur/-saturation` on the sidebar region container (`data-shell-region-container`, stock transparent, reduce-transparency collapses); Windows profile ships mica, macOS vibrancy + sidebar material, as data. Plan `docs/plans/styling-material-backdrop.md`; unit tests `material-backdrop`.

@@ -360,7 +360,10 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Backdrop saturation var `--material-saturation` (dock + material surfaces)
 - [x] Noise/grain var `--material-noise-opacity` (acrylic preset)
 - [x] Specular edge highlight var `--material-edge-highlight` (liquid-glass preset)
-- [ ] Window backdrop tint follows accent/wallpaper (mica)
+- [x] Window backdrop tint follows accent/wallpaper (mica):
+  `--window-backdrop-tint/-strength/-image/-size/-position` layers on
+  the app root; mica preset tints from `--dockflow-accent`, Windows
+  profile ships mica as data
 - [x] Reduce-transparency switch `appearance.reduceTransparency` + OS `prefers-reduced-transparency`, collapses materials to opaque
 - [x] Increase-contrast switch `appearance.increaseContrast` + OS `prefers-contrast: more`
 - [x] Forced-colours (Windows HC) mapping to Canvas/Highlight/LinkText system colours
@@ -563,6 +566,11 @@ parameter values. Every row must be a Dockflow parameter:
   chains to the density row, `--tree-indent` 14px drives file-tree
   padding, `--tree-guide-color/-width` paint one guide per level over
   the indent area; guide colour transparent = stock)
+- [x] Sidebar material vars separate from shell (vibrancy):
+  `--sidebar-material-background/-blur/-saturation` on the sidebar
+  region container, stock transparent; macOS profile ships vibrancy +
+  sidebar material as data; reduce-transparency collapses it
+- [ ] Tree row height/indent/guide-line vars
 - [x] Section header height/transform vars shared with sidebar
   header (`--sidebar-section-header-height/-font-size/-font-weight/
   -transform/-letter-spacing`, type vars chain to the sidebar-header
