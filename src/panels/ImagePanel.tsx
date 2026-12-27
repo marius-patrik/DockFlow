@@ -28,6 +28,7 @@ import { AutomationSection } from '@/components/image/AutomationSection';
 import { CollaborationSection } from '@/components/image/CollaborationSection';
 import { EngineSection } from '@/components/image/EngineSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
+import { RawPanelsSection } from '@/components/image/RawPanelsSection';
 import { OptionsSection } from '@/components/image/OptionsSection';
 import { PresetsSection } from '@/components/image/PresetsSection';
 import { RawSection } from '@/components/image/RawSection';
@@ -1749,6 +1750,7 @@ export function ImagePanel() {
             <ToolInventorySection doc={doc} />
             <VerificationSection doc={doc} />
             <FilterGallerySection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
+            <RawPanelsSection doc={doc} activeLayer={activeLayer} onDone={invalidate} />
           </>
         )}
         {doc && (

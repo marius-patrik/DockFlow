@@ -318,6 +318,12 @@ import {
 import { loadPresetContent, renderSamplePng, savePresetContent } from './image-presets';
 import { developLayer, type RawMask, type RawSettings } from './image-raw';
 import {
+  rawHistogram,
+  rawPanelCatalogue,
+  verifyRawPanel,
+  verifyRawPanels,
+} from './image-raw-verification';
+import {
   BUILTIN_RAW_PRESETS,
   clippingStats,
   parseXmpSettings,
@@ -809,6 +815,8 @@ const rawSettingsInput = z.object({
       noiseDetail: rawNum,
       noiseContrast: rawNum,
       noiseSmoothness: rawNum,
+      aiDenoise: rawNum,
+      rawEnhance: z.boolean().optional(),
     })
     .optional(),
   optics: z
@@ -822,6 +830,8 @@ const rawSettingsInput = z.object({
       defringeGreenHue: z.tuple([z.number(), z.number()]).optional(),
       lensDistortion: rawNum,
       vignetteCorrection: rawNum,
+      enableLensProfile: z.boolean().optional(),
+      lensProfile: z.string().max(64).optional(),
     })
     .optional(),
   geometry: z
@@ -836,6 +846,10 @@ const rawSettingsInput = z.object({
       xOffset: rawNum,
       yOffset: rawNum,
       constrainCrop: z.boolean().optional(),
+      guidedLines: z
+        .array(z.object({ x0: z.number(), y0: z.number(), x1: z.number(), y1: z.number() }))
+        .max(16)
+        .optional(),
     })
     .optional(),
   effects: z
@@ -862,12 +876,62 @@ const rawSettingsInput = z.object({
       bluePrimarySaturation: rawNum,
     })
     .optional(),
+  pointColor: z
+    .object({
+      hue: rawNum,
+      range: rawNum,
+      hueShift: rawNum,
+      saturationShift: rawNum,
+      luminanceShift: rawNum,
+    })
+    .optional(),
+  healSpots: z
+    .array(
+      z.object({
+        x: z.number(),
+        y: z.number(),
+        radius: z.number().min(1).max(4000),
+        mode: z.enum(['remove', 'heal', 'clone']).optional(),
+        opacity: z.number().min(0).max(1).optional(),
+        sourceX: z.number().optional(),
+        sourceY: z.number().optional(),
+      }),
+    )
+    .max(256)
+    .optional(),
+  redEyeSpots: z
+    .array(z.object({ x: z.number(), y: z.number(), radius: z.number().min(1).max(1000) }))
+    .max(64)
+    .optional(),
+  crop: z
+    .object({
+      x: z.number().min(0).max(1).optional(),
+      y: z.number().min(0).max(1).optional(),
+      width: z.number().min(0.01).max(1).optional(),
+      height: z.number().min(0.01).max(1).optional(),
+      straighten: z.number().min(-45).max(45).optional(),
+      flipHorizontal: z.boolean().optional(),
+      flipVertical: z.boolean().optional(),
+    })
+    .optional(),
   seed: z.number().int().optional(),
 });
 const rawMaskInput = z.object({
   id: z.string().max(64).optional(),
   name: z.string().max(100).optional(),
-  kind: z.enum(['linear', 'radial', 'brush', 'color-range', 'luminance-range']),
+  kind: z.enum([
+    'linear',
+    'radial',
+    'brush',
+    'color-range',
+    'luminance-range',
+    'subject',
+    'sky',
+    'background',
+    'people',
+    'objects',
+    'depth-range',
+  ]),
   mode: z.enum(['add', 'subtract', 'intersect']).optional(),
   invert: z.boolean().optional(),
   feather: rawNum,
@@ -5908,6 +5972,30 @@ export const imageRouter = t.router({
         throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
       }
     }),
+  // --- Slice 21: Camera Raw panel-by-panel verification (§36) ---
+  rawPanelCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => rawPanelCatalogue(input?.query)),
+  verifyRawPanels: protectedProcedure.query(() => verifyRawPanels()),
+  rawPanelProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return verifyRawPanel(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  rawHistogram: protectedProcedure.input(layerInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    const layer = layerOf(doc, input.layerId);
+    const sharp = (await import('sharp')).default;
+    const { data } = await sharp(Buffer.from(layer.pngBase64, 'base64'))
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return rawHistogram(data);
+  }),
   verifyMatrices: protectedProcedure
     .input(
       z
