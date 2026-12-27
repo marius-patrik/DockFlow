@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test';
-import { buildProfileDiff, type ProfileDiffLayer } from '../../src/lib/profile-diff/build-profile-diff';
+import {
+  buildProfileDiff,
+  type ProfileDiffLayer,
+} from '../../src/lib/profile-diff/build-profile-diff';
 import { formatDiffValue } from '../../src/lib/profile-diff/format-diff-value';
 import {
   BUILTIN_PROFILES,
-  parseProfileFolder,
   PROFILE_EXTRA_DEFAULTS,
+  parseProfileFolder,
   profileFolderFiles,
   profileFromFiles,
   SCHEMA_DEFAULTS,
@@ -120,9 +123,7 @@ describe('buildProfileDiff', () => {
     if (!vscode) throw new Error('vscode profile missing');
     const layers = vscode.manifest.stack.flatMap((kind) => {
       const doc = vscode.layers[kind];
-      return doc
-        ? [{ profileId: 'vscode', kind, label: doc.label, settings: doc.settings }]
-        : [];
+      return doc ? [{ profileId: 'vscode', kind, label: doc.label, settings: doc.settings }] : [];
     });
     const diff = buildProfileDiff(layers, { ...SCHEMA_DEFAULTS, ...PROFILE_EXTRA_DEFAULTS });
     expect(diff.length).toBeGreaterThan(10);
