@@ -182,8 +182,8 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   core in OCCT worker (primitives/revolve/fillet/chamfer/shell/draft/hole/
   mirror/patterns/scale/move), parameters+expressions server-resolved,
   timeline suppress/reorder, feature error states keep previous body.
-  Slices 4-5: sweep/loft/coil/pipe/split, construction geometry hosting
-  sketches, surfaces + thicken/stitch, thin/through-all extrude, rib (71).
+  Slices 4-6: sweep/loft/coil/pipe/split, construction geometry, surfaces,
+  sheet metal (rule/flange/hem/bend/punch/unfold, flat pattern DXF) (86).
   Custom LM sketch solver stands in for planegcs (Patrik confirmation
   pending); FEA/CAM dependency choices wait for Patrik.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items,

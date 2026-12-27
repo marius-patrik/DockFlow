@@ -725,3 +725,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   split face, spotface hole. Kernel splitter now calls Build (split
   keep-both previously error-kept the body). Verified analytic
   volumes/areas in `scripts/cad-smoke.ts` (66 checks).
+- 2026-12-27 CAD slice 6 (Fusion parity 71→86/720): sheet metal —
+  design rule + material rule library (`cad.sheetMetalRules`), base
+  flange, edge flange (multi-edge, angle, bend position
+  inside/outside/tangent, relief, miter/overlap corners), hem
+  closed/open/teardrop/rolled, contour flange, bend from flat distance,
+  punch circle/slot/rectangle, unfold to blank solid (suppress refolds);
+  flat-pattern engine (allowance/deduction table, developed outline,
+  bend lines, extents/area/mass, DXF layers, bend-table CSV, nesting,
+  feasibility warnings) via `cad.sheetMetalFlatPattern` auto-MCP; panel
+  Sheet Metal menu + sidebar section with preview/downloads. Verified
+  analytic volumes + flat-pattern/unfold agreement in
+  `scripts/cad-smoke.ts`, unit tests `tests/unit/cad-sheet-metal.test.ts`.

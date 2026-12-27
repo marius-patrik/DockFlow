@@ -301,7 +301,11 @@ diagnostics from Jacobian rank, drag targets, constraint glyphs + list
 in panel, inference on profile close. 27 parity boxes flipped.
 Verified by `scripts/cad-solver-smoke.ts`. Solver note: implemented as
 the plan's LM architecture in TypeScript; planegcs remains the fallback
-if robustness stalls on spline/tangent chains.
+if robustness stalls on spline/tangent chains. Slices 3–6: solid core,
+sweep/loft/coil/pipe/split, construction geometry + surfaces, sheet
+metal (rule library, flange/edge-flange/hem/contour/bend/punch/unfold,
+flat pattern with DXF/bend table/nesting) — 86/720 parity boxes,
+analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — planned
 Not built. 715-item checklist in `docs/parity/blender.md`; plan + contract

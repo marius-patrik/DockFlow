@@ -7,6 +7,7 @@
 
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
+import { bendAllowance, sheetMetalFlatPattern } from '../src/lib/cad/sheet-metal';
 import {
   type CadDesign,
   type CadFeature,
@@ -739,6 +740,178 @@ const spotfaced = await volumeOf([
 ]);
 expectVolume('spotface hole', spotfaced.mass.volume, 15000 - (Math.PI * 9 * 10 + Math.PI * 27 * 3));
 
+// Slice 6 sheet metal: base flange 100x60 t2, edge flanges, hem, contour,
+// bend, punch, unfold — analytic volumes + flat-pattern agreement.
+const sheetSketch: CadFeature = {
+  id: 'sheet-sketch',
+  kind: 'sketch',
+  name: 'Base',
+  plane: 'XY',
+  entities: [
+    { type: 'line', x1: -50, y1: -30, x2: 50, y2: -30 },
+    { type: 'line', x1: 50, y1: -30, x2: 50, y2: 30 },
+    { type: 'line', x1: 50, y1: 30, x2: -50, y2: 30 },
+    { type: 'line', x1: -50, y1: 30, x2: -50, y2: -30 },
+  ],
+};
+const baseFlange: CadFeature = {
+  id: 'base-flange',
+  kind: 'flange',
+  name: 'Base flange',
+  sketchId: 'sheet-sketch',
+  operation: 'new',
+};
+const sheetBase = await volumeOf([sheetSketch, baseFlange]);
+expectVolume('base flange', sheetBase.mass.volume, 100 * 60 * 2);
+const northFlange: CadFeature = {
+  id: 'north-flange',
+  kind: 'edgeFlange',
+  name: 'North flange',
+  edges: ['north'],
+  height: 20,
+  angle: 90,
+};
+const bent = await volumeOf([sheetSketch, baseFlange, northFlange]);
+// Trimmed base 100x56x2 + bend profile (quarter annulus r2..4 + leg 18x2) x100.
+expectVolume(
+  'edge flange north',
+  bent.mass.volume,
+  100 * 56 * 2 + ((Math.PI / 4) * (16 - 4) + 36) * 100,
+);
+check(
+  'edge flange height',
+  Math.abs(bent.mass.bbox.max[2] - 22) < 1e-6,
+  `(${bent.mass.bbox.max[2]})`,
+);
+check(
+  'edge flange state ok',
+  bent.featureStates.every((state) => state.status === 'ok'),
+  `(${JSON.stringify(bent.featureStates)})`,
+);
+const tray = await volumeOf([
+  sheetSketch,
+  baseFlange,
+  { ...northFlange, id: 'tray', edges: ['north', 'south', 'east', 'west'] },
+]);
+check(
+  'tray flanges state ok',
+  tray.featureStates.every((state) => state.status === 'ok'),
+);
+check(
+  'tray volume exceeds base',
+  tray.mass.volume > sheetBase.mass.volume,
+  `(${tray.mass.volume})`,
+);
+const hemmed = await volumeOf([
+  sheetSketch,
+  baseFlange,
+  { id: 'hem', kind: 'hem', name: 'Hem', edge: 'north', hemType: 'closed', length: 10 },
+]);
+check(
+  'closed hem state ok',
+  hemmed.featureStates.every((state) => state.status === 'ok'),
+);
+check(
+  'hem folds back below flange height',
+  hemmed.mass.bbox.max[2] < 10,
+  `(${hemmed.mass.bbox.max[2]})`,
+);
+const contoured = await volumeOf([
+  sheetSketch,
+  baseFlange,
+  {
+    id: 'contour',
+    kind: 'contourFlange',
+    name: 'Contour flange',
+    edge: 'north',
+    profile: [
+      [0, 0],
+      [0, 15],
+      [10, 15],
+    ],
+  },
+]);
+check(
+  'contour flange state ok',
+  contoured.featureStates.every((state) => state.status === 'ok'),
+);
+check(
+  'contour flange reaches profile extent',
+  Math.abs(contoured.mass.bbox.max[1] - 40) < 1e-6,
+  `(${contoured.mass.bbox.max[1]})`,
+);
+const bendFeature = await volumeOf([
+  sheetSketch,
+  baseFlange,
+  { id: 'bend', kind: 'bend', name: 'Bend', edge: 'north', distanceFromEdge: 24, angle: 90 },
+]);
+check(
+  'bend feature state ok',
+  bendFeature.featureStates.every((state) => state.status === 'ok'),
+);
+const punched = await volumeOf([
+  sheetSketch,
+  baseFlange,
+  {
+    id: 'punch',
+    kind: 'punch',
+    name: 'Punch',
+    shape: 'slot',
+    position: [0, 0],
+    diameter: 6,
+    size: 16,
+  },
+]);
+expectVolume('slot punch', punched.mass.volume, 12000 - (6 * 10 + Math.PI * 9) * 2);
+const extrudeCut = await volumeOf([
+  sheetSketch,
+  baseFlange,
+  northFlange,
+  {
+    id: 'cut-sketch',
+    kind: 'sketch',
+    name: 'Cut',
+    plane: 'XY',
+    entities: [{ type: 'circle', cx: 0, cy: 0, r: 5 }],
+  },
+  {
+    id: 'cut',
+    kind: 'extrude',
+    name: 'Extrude cut',
+    sketchId: 'cut-sketch',
+    depth: 2,
+    operation: 'cut',
+  },
+]);
+expectVolume(
+  'extrude cut interoperates with sheet body',
+  extrudeCut.mass.volume,
+  bent.mass.volume - Math.PI * 25 * 2,
+);
+const unfolded = await volumeOf([
+  sheetSketch,
+  baseFlange,
+  northFlange,
+  { id: 'unfold', kind: 'unfold', name: 'Unfold' },
+]);
+const developed = bendAllowance(90, 2, 2, 0.44) + 18 - 4;
+expectVolume('unfold blank', unfolded.mass.volume, 100 * (60 + developed) * 2);
+const pattern = sheetMetalFlatPattern({
+  version: 1,
+  units: 'mm',
+  features: [sheetSketch, baseFlange, northFlange],
+});
+check(
+  'flat pattern agrees with unfold',
+  Math.abs(pattern.extents.height - (60 + developed)) < 1e-9 &&
+    Math.abs(pattern.area * 2 - unfolded.mass.volume) < 1e-6,
+  `(${pattern.extents.height} vs ${60 + developed})`,
+);
+check(
+  'flat pattern dxf layers',
+  pattern.dxf.includes('BEND_UP') && pattern.dxf.includes('OUTLINE'),
+);
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -746,6 +919,8 @@ for (const name of [
   'dockflow_cad_exportStep',
   'dockflow_cad_importStep',
   'dockflow_cad_create',
+  'dockflow_cad_sheetMetalFlatPattern',
+  'dockflow_cad_sheetMetalRules',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

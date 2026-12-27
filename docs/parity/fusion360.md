@@ -474,39 +474,39 @@
 
 ### Rules and setup
 
-- [ ] Sheet-metal rule: thickness, bend radius, relief shape/width/depth
-- [ ] Rule: K-factor / bend allowance table / bend deduction table
-- [ ] Rule library: create, copy, assign per component, share across designs
-- [ ] Material assignment drives rule defaults (§10)
-- [ ] Sheet-metal component type distinct in browser
+- [x] Sheet-metal rule: thickness, bend radius, relief shape/width/depth
+- [x] Rule: K-factor / bend allowance table / bend deduction table
+- [ ] Rule library: create, copy, assign per component, share across designs (slice 6: built-in material rule library assigned per design, `cad.sheetMetalRules`; user-created rules + per-component assignment pending)
+- [ ] Material assignment drives rule defaults (§10) (slice 6: library rules carry material/density defaults; §10 material assignment pending)
+- [ ] Sheet-metal component type distinct in browser (slice 6: sheet features + rule/flat-pattern sidebar section; component type pending §8)
 
 ### Features
 
-- [ ] Flange: sketch profile flange (base flange)
-- [ ] Edge flange: height, angle, bend position, relief type
-- [ ] Edge flange: multiple edges at once, corner treatment (miter/overlap)
-- [ ] Contour flange: profile swept along edge chain
+- [x] Flange: sketch profile flange (base flange)
+- [x] Edge flange: height, angle, bend position, relief type
+- [x] Edge flange: multiple edges at once, corner treatment (miter/overlap)
+- [ ] Contour flange: profile swept along edge chain (slice 6: cross-section profile swept along one straight edge; multi-edge chains pending)
 - [ ] Lofted flange between two profiles (press-brake vs die-formed)
-- [ ] Hem: closed, open, teardrop, rolled types
-- [ ] Bend feature: bend existing flat region about sketch line
-- [ ] Unfold: flatten selected bends for editing, refold
+- [x] Hem: closed, open, teardrop, rolled types
+- [x] Bend feature: bend existing flat region about sketch line
+- [ ] Unfold: flatten selected bends for editing, refold (slice 6: unfold feature flattens all bends to the blank solid, suppress to refold; per-bend selection pending)
 - [ ] Cut across bend (cut in flat state propagates to folded)
-- [ ] Hole/punch features in sheet metal (§4 hole, sheet-aware)
-- [ ] Corner relief editing per corner
+- [x] Hole/punch features in sheet metal (§4 hole, sheet-aware)
+- [ ] Corner relief editing per corner (slice 6: relief width per flange feature + rule relief shape/depth; per-corner editing pending)
 - [ ] Corner seam / rip corner for closed corners
-- [ ] Extrude/solid features interoperate with sheet-metal body
-- [ ] Mirror/pattern of flanges and bends (§4 patterns)
+- [x] Extrude/solid features interoperate with sheet-metal body
+- [ ] Mirror/pattern of flanges and bends (§4 patterns) (slice 6: whole-body mirror/pattern carries flanges; flange-only pattern pending)
 
 ### Flat pattern and manufacturing output
 
-- [ ] Flat pattern generation from folded model
-- [ ] Flat pattern view: bend lines, bend direction/angle annotations
-- [ ] Flat pattern extents, area, mass readout
-- [ ] Flat pattern DXF/DWG export with layer separation (§1)
-- [ ] Bend table export (angle, radius, allowance, direction)
+- [x] Flat pattern generation from folded model
+- [x] Flat pattern view: bend lines, bend direction/angle annotations
+- [x] Flat pattern extents, area, mass readout
+- [ ] Flat pattern DXF/DWG export with layer separation (§1) (slice 6: DXF with OUTLINE/BEND_UP/BEND_DOWN layers; DWG pending)
+- [x] Bend table export (angle, radius, allowance, direction)
 - [ ] Flat pattern in drawing views (§14)
-- [ ] Nesting of flat patterns on stock sheet (layout, utilisation %)
-- [ ] Minimum flange length / bend feasibility warnings vs rule
+- [x] Nesting of flat patterns on stock sheet (layout, utilisation %)
+- [x] Minimum flange length / bend feasibility warnings vs rule
 
 ## 8. Assemblies, Joints, Motion
 
