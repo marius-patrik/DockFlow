@@ -35,6 +35,7 @@ import { ImportSection } from '@/components/image/ImportSection';
 import { InteractiveSection } from '@/components/image/InteractiveSection';
 import { LayersSection } from '@/components/image/LayersSection';
 import { TransformSection } from '@/components/image/TransformSection';
+import { TypeShapeVerifySection } from '@/components/image/TypeShapeVerifySection';
 import { MetadataSection } from '@/components/image/MetadataSection';
 import { OptionsSection } from '@/components/image/OptionsSection';
 import { PrepressSection } from '@/components/image/PrepressSection';
@@ -1793,6 +1794,7 @@ export function ImagePanel() {
             <SelectionSection doc={doc} />
             <LayersSection doc={doc} />
             <TransformSection doc={doc} />
+            <TypeShapeVerifySection doc={doc} />
           </>
         )}
         {doc && (

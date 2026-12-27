@@ -118,6 +118,7 @@ import {
   type WarpPreset,
 } from '../lib/image-transform';
 import { metadataSummary, searchMetadataCases } from '../lib/image-metadata';
+import { searchTypeShapeCases, typeShapeSummary } from '../lib/image-typeshape';
 import {
   alignRects,
   brushDynamics,
@@ -369,6 +370,12 @@ import {
 } from './image-interactive';
 import { blendPreview, layersProbe, layersReport, verifyLayers } from './image-layers';
 import { transformProbe, transformReport, verifyTransform, warpPreview } from './image-transform';
+import {
+  typeShapePreview,
+  typeShapeProbe,
+  typeShapeReport,
+  verifyTypeShape,
+} from './image-typeshape-verify';
 import {
   focusStackLayers,
   importRawImage,
@@ -6779,6 +6786,41 @@ export const imageRouter = t.router({
     .query(async ({ ctx, input }) =>
       warpPreview(await load(ctx.session.user.id, input.id), {
         preset: input.preset as WarpPreset,
+        bend: input.bend,
+      }),
+    ),
+  // --- Slice 33: type & shape verification (§48) ---
+  typeShapeCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchTypeShapeCases(input?.query ?? ''),
+      summary: typeShapeSummary(),
+    })),
+  verifyTypeShape: protectedProcedure.query(() => verifyTypeShape()),
+  typeShapeProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return typeShapeProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  typeShapeReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => typeShapeReport(await load(ctx.session.user.id, input.id))),
+  typeShapePreview: protectedProcedure
+    .input(
+      idInput.extend({
+        shape: z.enum(['rounded-rect', 'ellipse', 'star', 'polygon']),
+        warp: z.enum(['arc', 'bulge', 'wave', 'twist', 'none']),
+        bend: z.number().min(-100).max(100),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      typeShapePreview(await load(ctx.session.user.id, input.id), {
+        shape: input.shape,
+        warp: input.warp,
         bend: input.bend,
       }),
     ),
