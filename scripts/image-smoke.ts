@@ -2,14 +2,18 @@ import sharp from 'sharp';
 import {
   addLayerMask,
   adjustLayer,
+  adjustmentLayer,
+  applyAdjustmentPixel,
   applyBrushStroke,
   applyLayerMask,
+  convertToSmartObject,
   createDocument,
   cropDocument,
   duplicateLayer,
   exportImage,
   exportPng,
   fillLayer,
+  fillLayerFromParams,
   gradientFill,
   importImage,
   mergeLayers,
@@ -19,6 +23,7 @@ import {
   rotateDocument,
   sampleColor,
   savePsd,
+  transformLayer,
   trimDocument,
 } from '../src/server/image-core';
 
@@ -107,4 +112,110 @@ for (const format of ['jpeg', 'webp', 'tiff', 'gif', 'avif', 'png'] as const) {
   const m = await sharp(buf).metadata();
   assert(m.width === 20 && m.height === 15, `export ${format} scaled ${m.width}x${m.height}`);
 }
+
+// Slice 3: adjustment/fill layers, clipping, styles, blend modes, transform, smart
+const d4 = await createDocument('Slice3', 40, 40, { background: 'white' });
+d4.selection = { kind: 'rect', x: 10, y: 10, width: 20, height: 20 };
+d4.layers[1] = await fillLayer(d4.layers[1]!, d4, { r: 200, g: 100, b: 50 }, 1);
+d4.selection = null;
+const before = await sampleColor(d4, 20, 20, 1);
+d4.layers.push(await adjustmentLayer(d4, 'invert', {}));
+const afterInvert = await sampleColor(d4, 20, 20, 1);
+assert(afterInvert.r === 255 - before.r, `adjustment invert ${before.hex}->${afterInvert.hex}`);
+d4.layers.pop();
+assert((await sampleColor(d4, 20, 20, 1)).r === before.r, 'adjustment non-destructive');
+const levels = applyAdjustmentPixel('levels', { inputBlack: 100, inputWhite: 200 }, 150, 100, 200);
+assert(levels[0] > 120 && levels[0] < 135 && levels[1] === 0 && levels[2] === 255, 'levels');
+const curves = applyAdjustmentPixel(
+  'curves',
+  {
+    curvePoints: [
+      { x: 0, y: 0 },
+      { x: 128, y: 200 },
+      { x: 255, y: 255 },
+    ],
+  },
+  128,
+  64,
+  255,
+);
+assert(curves[0] === 200 && curves[2] === 255, 'curves');
+assert(
+  applyAdjustmentPixel('threshold', { threshold: 128 }, 200, 200, 200)[0] === 255,
+  'threshold',
+);
+assert(applyAdjustmentPixel('posterize', { levels: 2 }, 200, 40, 128)[0] === 255, 'posterize');
+// Fill layer + clipping: blue fill clipped to red square only
+const fill = await fillLayerFromParams(d4, { type: 'solid', color: { r: 0, g: 0, b: 255 } });
+fill.clipped = true;
+d4.layers.push(fill);
+assert((await sampleColor(d4, 20, 20, 1)).b > 200, 'clipped fill inside base');
+assert((await sampleColor(d4, 2, 2, 1)).r > 200, 'clipped fill outside base stays white');
+d4.layers.pop();
+// Gradient fill layer
+d4.layers.push(
+  await fillLayerFromParams(d4, {
+    type: 'gradient',
+    color: { r: 0, g: 0, b: 0 },
+    colorB: { r: 255, g: 255, b: 255 },
+    angle: 0,
+  }),
+);
+assert(
+  (await sampleColor(d4, 1, 20, 1)).r < (await sampleColor(d4, 38, 20, 1)).r,
+  'gradient fill layer',
+);
+d4.layers.pop();
+// Blend mode difference of white over colour inverts
+const diffLayer = await fillLayerFromParams(d4, {
+  type: 'solid',
+  color: { r: 255, g: 255, b: 255 },
+});
+diffLayer.blendMode = 'difference';
+d4.layers.push(diffLayer);
+assert((await sampleColor(d4, 20, 20, 1)).r === 255 - before.r, 'difference blend');
+d4.layers.pop();
+// Layer styles: drop shadow + stroke + colour overlay, fill opacity excludes styles
+d4.layers[1]!.styles = {
+  dropShadow: {
+    enabled: true,
+    color: { r: 0, g: 0, b: 0 },
+    opacity: 1,
+    angle: 135,
+    distance: 6,
+    size: 2,
+  },
+  stroke: {
+    enabled: true,
+    color: { r: 0, g: 255, b: 0 },
+    opacity: 1,
+    size: 2,
+    position: 'outside',
+  },
+};
+const shadowPx = await sampleColor(d4, 32, 32, 1);
+assert(shadowPx.r < 120, `drop shadow darkens ${shadowPx.hex}`);
+const strokePx = await sampleColor(d4, 8, 20, 1);
+assert(strokePx.g > 150, `stroke outside ${strokePx.hex}`);
+d4.layers[1]!.fillOpacity = 0;
+const fillZero = await sampleColor(d4, 20, 20, 1);
+assert(fillZero.r < 80, `fill opacity 0 drops fill, shadow style remains ${fillZero.hex}`);
+d4.layers[1]!.fillOpacity = 1;
+d4.layers[1]!.styles = undefined;
+// Transform layer: translate square right
+const moved = await transformLayer(d4.layers[1]!, d4, { dx: 5, dy: 0 });
+const d5 = { ...d4, layers: [d4.layers[0]!, moved] };
+assert((await sampleColor(d5, 33, 20, 1)).r > 150, 'transform translate into new area');
+assert(
+  (await sampleColor(d5, 12, 20, 1)).r > 200 && (await sampleColor(d5, 12, 20, 1)).g > 200,
+  'transform vacates old area',
+);
+const scaled = await transformLayer(d4.layers[1]!, d4, { scaleX: 0.5, scaleY: 0.5 });
+assert(scaled.pngBase64.length > 0, 'transform scale');
+// Smart object
+const smart = convertToSmartObject(d4.layers[1]!);
+assert(
+  smart.kind === 'smart' && smart.smartSourcePngBase64 === d4.layers[1]!.pngBase64,
+  'smart object',
+);
 console.log('image-smoke: all ok');
