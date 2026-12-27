@@ -2560,3 +2560,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   editor, history/revision view; wiki URLs route in-app).
   Unit tests 8/8 new, github-smoke 48/48, git transport
   commands validated against a local bare wiki repo.
+- 2026-12-27: Code quality — `src/server/database.ts` (519 → 24)
+  split one function per file into `src/server/database/` (inputs,
+  connection helpers, internal-table guard, SSH-routed config,
+  driver resolution, procedure groups in original order);
+  migration barrel keeps importers untouched, procedure
+  names/order identical (21). Behaviour identical (mechanical
+  extraction; new `database-helpers` unit tests 2/2, Biome clean
+  on touched files).
