@@ -1,0 +1,10 @@
+{
+  "asAny": 0,
+  "anyAnnotation": 1,
+  "anyGeneric": 0,
+  "tsExpectError": 3,
+  "tsIgnore": 0,
+  "biomeIgnore": 90,
+  "eslintDisable": 6,
+  "agentsMdLines": 1015
+}

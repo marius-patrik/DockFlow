@@ -514,6 +514,32 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 - Verify health local and from Mac before reporting recovery:
   `curl -s http://127.0.0.1:5173/api/health`.
 
+## Autonomy & gates (research applied 2026-12-27; plan: `docs/plans/autonomy.md`)
+
+- Bottleneck is verification/integration, not generation: deterministic
+  gates first, LLM review second, human only for irreversible risk.
+- Risk tiers (`bun scripts/risk-tier.ts` on your change): 0 docs-only
+  auto-merge, 1 ordinary (agent review + skim), 2 schema/auth/deps/
+  >25 files (human deep review), 3 gates/CI/secrets/AGENTS/ADR/frozen
+  tests (human-only decision, agent drafts). Never edit gates, CI,
+  `tests/acceptance/` or baselines to make your own change pass.
+- Heavy commands (full typecheck/build/e2e) go through the semaphore:
+  `bun scripts/heavy-gate.ts -- bun run typecheck` (max 2 concurrent;
+  editing/reading unlimited). Parallel work claims a slot first:
+  `bun scripts/agent-slot.ts claim <task> [--worktree]` — one agent =
+  one slot/worktree/branch/port-block/schema; never share a checkout
+  for parallel implementation; integrate serially, main stays green.
+- Never weaken tests to pass: no added skip/retry/timeout inflation
+  (`bun scripts/ci-classify.ts <log> --diff <patch>` detects it).
+  Every bug fix lands with a regression test; new pure lib gets unit +
+  property tests where an invariant exists.
+- Ratchets only shrink (`scripts/ratchets.ts`: any/as/suppressions +
+  this file's line count — adding a rule means deleting/pruning
+  elsewhere; rule added only after the same mistake twice).
+- Task briefs use `docs/templates/task-brief.md` (owned/forbidden
+  globs, done-command, risk tier, budget, stop rule). Evidence bundle
+  on completion: diff stat, tests run, screenshots where visual.
+
 ## Themes / profiles
 
 - Stacking themes (ADR-0024): profile = folder of JSONs in repo

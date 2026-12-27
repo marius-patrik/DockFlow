@@ -9,6 +9,7 @@
  * --quick skips build + headless. Nothing here writes to the repo except
  * build output (dist/) and a temp screenshot. See docs/plans/test-floor.md.
  */
+import { createHash } from 'node:crypto';
 import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -130,6 +131,41 @@ await run('typecheck', ['bun', 'run', 'typecheck']);
 
 // --- Unit tests (pure libs; fast, always run incl. --quick) --------------
 await run('unit tests (bun test)', ['bun', 'test', 'tests/unit'], { timeoutMs: 300_000 });
+
+// --- Frozen acceptance tests (docs/plans/autonomy.md): spec-derived,
+// hash-pinned in tests/acceptance/manifest.json; editing them or the
+// manifest is risk tier 3. Hash mismatch fails before they even run. ---
+{
+  const manifestPath = path.join(root, 'tests/acceptance/manifest.json');
+  if (!existsSync(manifestPath)) {
+    record('frozen acceptance hashes', 'fail', 'manifest.json missing');
+  } else {
+    const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as Record<string, string>;
+    const onDisk = globSync('tests/acceptance/*.test.ts', { cwd: root }).sort();
+    const drift = onDisk.filter(
+      (f) =>
+        manifest[f] !==
+        createHash('sha256')
+          .update(readFileSync(path.join(root, f)))
+          .digest('hex'),
+    );
+    const unlisted = Object.keys(manifest).filter((f) => !onDisk.includes(f));
+    record(
+      'frozen acceptance hashes',
+      drift.length === 0 && unlisted.length === 0 ? 'pass' : 'fail',
+      drift.length || unlisted.length
+        ? `drifted: ${[...drift, ...unlisted].join(', ')} (tier 3 to change)`
+        : `${onDisk.length} file(s) pinned`,
+    );
+  }
+  await run('acceptance tests (bun test)', ['bun', 'test', 'tests/acceptance'], {
+    timeoutMs: 300_000,
+  });
+}
+
+// --- Quality ratchets + docs drift (docs/plans/autonomy.md) --------------
+await run('quality ratchets', ['bun', 'scripts/ratchets.ts']);
+await run('docs drift', ['bun', 'scripts/docs-drift.ts']);
 
 // --- Dead code (knip vs knip-baseline.json) -------------------------------
 // Baseline holds intentional exports (shadcn/ui primitives etc.). New dead
