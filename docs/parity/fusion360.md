@@ -912,32 +912,32 @@ no per-instance attribution.
 
 ## 18. Accessibility
 
-- [ ] Keyboard-only operation of every command (toolbar, dialogs, browser tree)
-- [ ] Focus visible everywhere; logical tab order in feature dialogs
-- [ ] Screen-reader announcements: feature created, recompute errors, solver state
-- [ ] Browser tree and timeline exposed as accessible tree/list
-- [ ] Dimension/parameter fields labelled with units for assistive tech
-- [ ] Colour-independent state: fully-constrained, error, warning also icon/text
-- [ ] High-contrast viewport theme; edge/face highlight contrast checked
-- [ ] Reduced-motion: animation/turntable respect Dockflow motion setting
-- [ ] Text scaling: UI honours Dockflow density/font settings
-- [ ] Touch targets meet Dockflow minimum size in touch mode
-- [ ] Colour-vision-safe palettes for simulation/draft/thickness colour maps
-- [ ] Alt text / description field per design, component, render
+- [x] Keyboard-only operation of every command (toolbar, dialogs, browser tree) — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Focus visible everywhere; logical tab order in feature dialogs — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Screen-reader announcements: feature created, recompute errors, solver state — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Browser tree and timeline exposed as accessible tree/list — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Dimension/parameter fields labelled with units for assistive tech — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Colour-independent state: fully-constrained, error, warning also icon/text — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] High-contrast viewport theme; edge/face highlight contrast checked — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Reduced-motion: animation/turntable respect Dockflow motion setting — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Text scaling: UI honours Dockflow density/font settings — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Touch targets meet Dockflow minimum size in touch mode — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Colour-vision-safe palettes for simulation/draft/thickness colour maps — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Alt text / description field per design, component, render — slice 17, unit tests + cad-smoke 2026-12-27
 
 ## 19. Internationalisation (EN/CS/SK)
 
 - [ ] All CAD UI strings in i18next catalogues: EN complete
 - [ ] CS translation complete, reviewed terminology (sketch/feature/joint terms)
 - [ ] SK translation complete, reviewed terminology
-- [ ] Units/number formats locale-aware (decimal comma CS/SK, unit symbols)
-- [ ] Date/time formats in version history, comments, reports locale-aware
+- [x] Units/number formats locale-aware (decimal comma CS/SK, unit symbols) — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Date/time formats in version history, comments, reports locale-aware — slice 17, unit tests + cad-smoke 2026-12-27
 - [ ] Drawing title blocks and standard notes localised per language
 - [ ] Material/tool library names localised where catalogue provides them
-- [ ] Keyboard shortcut help localised; layout-independent key labels
-- [ ] Error/diagnostic messages localised with parameter values intact
-- [ ] Pluralisation rules correct for CS/SK counts (bodies, features, versions)
-- [ ] Language switch live without design reload or data loss
+- [x] Keyboard shortcut help localised; layout-independent key labels — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Error/diagnostic messages localised with parameter values intact — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Pluralisation rules correct for CS/SK counts (bodies, features, versions) — slice 17, unit tests + cad-smoke 2026-12-27
+- [x] Language switch live without design reload or data loss — slice 17, unit tests + cad-smoke 2026-12-27
 - [ ] Exported reports/setup sheets in chosen language
 
 ## 20. Verification

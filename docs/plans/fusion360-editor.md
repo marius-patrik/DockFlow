@@ -186,7 +186,21 @@ viewport colours follow theme stack with CAD overrides;
 `cad.electronics*`/`cad.customisation*`/`cad.scriptRun`/
 `cad.macroScript`/`cad.batchPlan` auto-MCP; panel Electronics +
 Customisation sections; 317 parity boxes checked, unit tests 15/15
-+ cad-smoke checks). Remaining depth: exact-curve OCCT
++ cad-smoke checks); slice 17 landed 2026-12-27 (Accessibility §18
+complete + i18n §19 core, contract
+`docs/plans/cad-accessibility-i18n.md`: prefs + design/component/
+render alt text persist with the design, colour-independent state
+descriptors, viridis/cividis/monochrome colour maps with labelled
+legends, viewport WCAG contrast check + high-contrast palette,
+EN/CS/SK announcements wired to feature/recompute/solver live
+regions, accessible browser-tree/timeline model with roving
+tabindex + typeahead, reduced-motion turntable/storyboard fps,
+large targets + text scale; locale number/date/plural/dimension
+formatting, terminology catalogue, localised keyboard help +
+diagnostics, live language switch; `cad.accessibility*` auto-MCP;
+panel Accessibility section, EN/CS/SK `cadA11y.*` strings; 335
+parity boxes checked, unit tests 13/13 + cad-smoke checks).
+Remaining depth: exact-curve OCCT
 HLR, DWG binary writing, revision rows bound to version history,
 true HDRI image-based lighting, gallery share links, per-instance
 mesh attribution for component-level animation rendering; CAM B-rep

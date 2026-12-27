@@ -5,6 +5,16 @@
  * Run: bun run scripts/cad-smoke.ts
  */
 
+import {
+  accessibleCadTree,
+  cadAnnouncement,
+  colourMapLegend,
+  formatCadCount,
+  formatCadNumber,
+  HIGH_CONTRAST_VIEWPORT,
+  normalizeCadAccessibility,
+  viewportContrastCheck,
+} from '../src/lib/cad/accessibility';
 import { defaultStoryboard, sampleStoryboard } from '../src/lib/cad/animation';
 import { evaluateAssembly } from '../src/lib/cad/assembly';
 import { generateCamToolpaths } from '../src/lib/cad/cam';
@@ -1668,6 +1678,25 @@ check(
     ).addIn !== null,
 );
 
+// Accessibility + i18n (§18/§19): prefs/alt text, tree, announcements,
+// colour maps, contrast, locale formatting.
+const a11yDesign = {
+  ...design,
+  accessibility: normalizeCadAccessibility({
+    ...normalizeCadAccessibility(undefined),
+    designAltText: 'Smoke bracket',
+  }),
+};
+check(
+  'accessibility tree/announce/colour-map/contrast/i18n',
+  accessibleCadTree(a11yDesign, 'cs').some((item) => item.kind === 'feature') &&
+    cadAnnouncement({ kind: 'recompute-error', message: 'x' }, 'sk').politeness === 'assertive' &&
+    colourMapLegend('viridis', 0, 100, 'MPa', 'cs')[4].label.includes('100,00') &&
+    viewportContrastCheck(HIGH_CONTRAST_VIEWPORT).allPass &&
+    formatCadNumber(12.5, 'cs', { unit: 'mm' }).includes('12,50 mm') &&
+    formatCadCount(5, 'feature', 'cs').includes('5 prvků'),
+);
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -1749,6 +1778,12 @@ for (const name of [
   'dockflow_cad_scriptRun',
   'dockflow_cad_macroScript',
   'dockflow_cad_batchPlan',
+  'dockflow_cad_accessibilityCatalogue',
+  'dockflow_cad_accessibilityNormalize',
+  'dockflow_cad_accessibilityTree',
+  'dockflow_cad_accessibilityAnnounce',
+  'dockflow_cad_accessibilityFormat',
+  'dockflow_cad_accessibilityContrast',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }
