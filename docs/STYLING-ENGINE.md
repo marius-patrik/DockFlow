@@ -351,12 +351,18 @@ parameter values. Every row must be a Dockflow parameter:
   dock, dock button, chat bubble/composer/row
 - [x] Shadow scale `--shadow-sm/md/lg`; dock + composer shadow vars
 - [x] Focus ring: one 2px `var(--ring)` everywhere
-- [ ] Radius scale tokens (sm/md/lg/xl/full) derived from `--radius`
-- [ ] Border style var (solid/dashed) per surface class
-- [ ] Menu/dialog/popover radius + shadow vars (currently shared)
-- [ ] Button/input radius vars independent of `--radius`
-- [ ] Concentric-radius rule encoded: inner radius = outer −
-  inset, computed not hand-set (omnibar pill, dock buttons)
+- [x] Radius scale tokens `--radius-sm/md/lg/xl/2xl/full` derived from
+  `--radius`, each registered + independently overridable;
+  Tailwind `rounded-*` resolves through them
+- [x] Border style vars `--border-style` (controls) +
+  `--transient-border-style` (menus/dialogs/popovers)
+- [x] `--menu/dialog/popover-radius` + `--menu/dialog/popover-shadow`
+  vars, consumed centrally by data-slot in index.css
+- [x] `--button-radius` / `--input-radius` independent of `--radius`
+  (default to `--radius-lg`)
+- [x] Concentric-radius rule encoded: `--menu-item-radius` =
+  `max(0px, --menu-radius − --menu-padding)`, computed not hand-set;
+  dialog footer follows `--dialog-radius`
 
 ## H. Motion
 
