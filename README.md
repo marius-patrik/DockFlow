@@ -1,6 +1,10 @@
 # Dockflow
 
-A starter workbench app scaffolded by Percy (Muse) for Patrik.
+Patrik's ultracustomizable workbench: one shell, twelve apps, everything
+through the server. Canonical docs: `.agents/AGENTS.md` (rules, symlinked
+as `AGENTS.md`/`CONTRIBUTING.md`), `docs/PRD.md` (requirements + status),
+`docs/adr/` (decisions), `docs/plans/` (plan + contract per system),
+`docs/IMPROVEMENTS.md` (prioritised improvement proposals).
 
 ## Stack
 
@@ -9,10 +13,10 @@ A starter workbench app scaffolded by Percy (Muse) for Patrik.
 - **API:** tRPC (`@trpc/server` fetch adapter on Bun) + TanStack Query client
 - **Auth:** Better Auth (email + password plus GitHub/Google/Apple social
   sign-in when their OAuth credentials are set in `.env`, Drizzle adapter on
-  PostgreSQL, sessions gate the notes API and the terminal). Social scopes
-  cover using the services (GitHub repos, Google Drive/Calendar/Gmail
-  read-only) via stored, auto-refreshed OAuth tokens; the Data panel shows
-  linked accounts and live service data. OAuth callback URLs are
+  PostgreSQL, sessions gate the APIs and the terminal). GitHub connects
+  with the `gh` CLI device flow (Connect GitHub in the account menu, no
+  OAuth app needed, ADR-0018). Google/Apple providers enable when their
+  credentials are set; OAuth callback URLs are
   `http://127.0.0.1:5173/api/auth/callback/<provider>` (Apple additionally
   requires a verified HTTPS domain, so it cannot complete on localhost).
 - **Layout:** Dockview (`dockview-react`)
@@ -25,25 +29,28 @@ A starter workbench app scaffolded by Percy (Muse) for Patrik.
 - **Database:** PostgreSQL + Drizzle ORM / drizzle-kit
 - **Icons:** Lucide, Lucide Animated, Simple Icons
 - **Lists:** TanStack Virtual (`@tanstack/react-virtual`)
-- **Styling / UI:** Tailwind CSS 4, shadcn/ui (Base UI, Nova style — 63 of the 65 registry components added via
-  the shadcn CLI into `src/components/ui`; `sonner` is superseded by `toast`
-  and `form` by `field` under Base UI)
+- **Styling / UI:** Tailwind CSS 4, shadcn/ui (Base UI, Nova style — the
+  33 registry components in use live in `src/components/ui`, re-addable via
+  the shadcn CLI; `toast` and `field` are the Base UI forms)
 - **Lint / format:** Biome (generated shadcn components are lint-exempt via
   an override in `biome.json`)
 
-The UI is a full shadcn shell — collapsible sidebar, header with an
-omnibar/command palette (Cmd/Ctrl+K, includes ripgrep file search), and a
-footer status bar — around a Dockview workspace with split / float / popout /
-maximize window management. The workspace starts empty; layouts persist in
-Zustand + localStorage and sync to PostgreSQL tied to the signed-in account,
-restoring on load (unknown/removed panels in old layouts are skipped).
-Panels: Diagram editor, file explorer (custom tree,
-Simple Icons brand icons, real file CRUD), Code (Monaco) editing real files
-(Cmd/Ctrl+S saves), git client (simple-git + dugite's bundled git: status,
-stage/unstage, commit, branches, fetch/pull/push, log, Monaco DiffEditor and
-react-diff-view word-level diffs), GitHub client (Octokit: viewer, repos,
-issues, pull requests — needs the GitHub OAuth app from TODO.md), virtualised
-list, database client, settings, and a live xterm.js terminal.
+The UI is a unified shell — sidebar, merged titlebar with the global
+toolbar, status bar with the omnibar (Cmd/Ctrl+K palette) — around a
+Dockview workspace with split / float-over-everything / maximise window
+management, a secondary panel area and a secondary sidebar. Pinned apps
+live in the sidebar, a VS Code-style activity bar, a floating dock or an
+edge dock. Stacking themes and profile folders (Dockflow, VS Code, Claude,
+ChatGPT, macOS, Windows) layer layout/colour/icon/context-menu JSON;
+the context menu is fully customisable per target. The workspace starts
+empty; layouts persist in Zustand + localStorage and sync to PostgreSQL
+per account (unknown panels in old layouts are skipped).
+Panels: Files, Source Control (git), GitHub (Octokit via device-flow
+login), Code (Monaco), Diagram (interactive React Flow + Mermaid),
+Database (Postgres/MySQL/SQLite), Chat (LiteLLM gateway, ACP agents,
+Percy bridge), Browser (Scramjet proxy), Keychain (client-side vault,
+virtual passkey authenticator), Document (Tiptap + Typst + pandoc, PDF
+merged in), Terminal (xterm.js WebGL + Bun PTY), Settings.
 A @parcel/watcher WebSocket (`/api/watch`) pushes file changes so the
 explorer and git status refresh live. File/git/layout APIs are auth-gated and
 path-safe (`.env` files are never exposed).
@@ -82,6 +89,7 @@ The Tauri shell lives in `src-tauri/` and points at the Rsbuild dev server
 ## Quality checks
 
 ```sh
+bun run verify       # full gate: docs, format, lint, typecheck, build, smokes, budgets
 bun run typecheck
 bun run lint         # Biome check
 bun run format       # Biome check --write

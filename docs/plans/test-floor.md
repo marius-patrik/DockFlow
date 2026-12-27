@@ -1,0 +1,37 @@
+# Test floor — plan + contract
+
+Status: implemented 2026-12-27. Positive contract: what the test system
+guarantees, and how new tests join it.
+
+## Layers
+
+1. **Unit tests** (`tests/unit/*.test.ts`, `bun test`, `bun run test`):
+   pure libraries with no DOM/network/DB — theme-stack resolution,
+   context-menu config, colour parsing, shell-spacing CSS tokens,
+   diagram Mermaid parse/generate, keychain crypto. Fast (<5 s), always
+   run in `bun run verify` (including `--quick`).
+2. **Smoke tests** (`scripts/*-smoke.ts`): subsystem round-trips that may
+   touch the filesystem/binaries (pandoc, typst, zip). Verify runs every
+   `scripts/*-smoke.ts` it finds.
+3. **Headless flow tests** (`scripts/e2e-flow.ts`, `bun run test:e2e`):
+   real browser (playwright-core + chrome-headless-shell from
+   `~/workspace/tools/pwtest`, no repo dependency) against the dev
+   server: sign in with the fixed test account, open panels, change a
+   setting and see it persist, terminal echo round-trip. Verify runs it
+   in the headless section when Chrome + dev server are available and
+   records an explicit skip with reason otherwise; `--quick` /
+   `--no-headless` skip it.
+
+## Contracts
+
+- Unit tests import from `src/` by relative path and assert behaviour,
+  never implementation details that a refactor may rename.
+- The e2e account is `e2e-test@example.com` (created on first run,
+  reused after; never a real user's credentials). The flow is
+  idempotent and leaves settings as it found them where practical.
+- Terminal echo is proven by the shell writing a marker file the test
+  reads back — WebGL canvas text is not DOM-readable.
+- A failing test fails `bun run verify` (exit 1) with the test name in
+  the summary. Skips always carry a reason.
+- New pure lib => new `tests/unit/<lib>.test.ts` in the same change.
+  New user-visible flow => extend `scripts/e2e-flow.ts`.

@@ -1,0 +1,618 @@
+# Dockflow — Production-Grade UX Programme
+
+> **Self-maintaining, positive-only, always current** (Patrik 2026-12-27).
+> This is the exhaustive checklist that takes Dockflow to commercial
+> production grade — the standard of Anthropic/OpenAI shipping products:
+> every surface considered, every state designed, every word deliberate,
+> every interaction fast, forgiving and discoverable. A box flips only
+> when the improvement is implemented **and verified** (screenshot,
+> geometry, keyboard run, or automated check in `bun run verify`).
+> New UX work adds its boxes here first (plan + contract rule); finished
+> work flips them in the same change. Priorities: **P0** = blocks
+> production-grade trust (first run, data loss, broken states, a11y
+> basics); **P1** = polish a paying user notices daily; **P2** = delight
+> and depth. Ultracustomizable stays: every improvement works across all
+> profiles/themes/placements, never by removing customisation.
+
+## Evidence: screenshot audit 2026-12-27
+
+Headless Chrome (`~/workspace/tools/pwtest/ux-programme.mjs`, signed-out,
+1600×1000 + 800×600 + 480×800; screenshots in
+`~/workspace/tools/pwtest/ux-programme/`), plus the same-day profile and
+UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
+`pinned-*.png`).
+
+- First run is a near-black void: "Nothing open. Pick a panel from the
+  sidebar…" with three small buttons; no welcome, no value proposition,
+  no guided setup, no sign-in prompt with a reason, no sample content.
+  The Claude profile shows the same emptiness in cream — the empty state
+  carries the whole first impression and it is a placeholder.
+- The dev build-failed overlay covered the app during the audit
+  (parallel-agent churn): production UX includes never showing a raw
+  compiler overlay to a user — a designed recovery surface instead.
+- DOM metrics, signed-out shell: 39 interactive elements, 5 targets under
+  24 px, 0 without an accessible name (good), font sizes
+  10.5/11/11.2/12.25/13/14/21 px (fractional, unscaled type ramp),
+  `html lang=""` (empty), two `<main>` landmarks, no skip link,
+  title is bare "Dockflow".
+- 480×800: sidebar vanishes with no obvious way back except a tiny
+  titlebar toggle; omnibar truncates to "Search files and com…";
+  "sign in for git" status text crowds the bar; empty-state copy still
+  says "pick a panel from the sidebar" when there is no sidebar.
+- Strengths to keep: uniform 4 px spacing token, equal tab-pill gaps,
+  highlight-style consistency, collapsed-rail centring, one account
+  control, target-aware context menus, profile switching live.
+
+## Definition of production grade (the bar)
+
+- [ ] **P0** A first-time user reaches a first success (open a file, run
+  a command, ask the chat, save a password) within 60 seconds, guided,
+  without reading documentation — accept: timed headless + human run.
+- [ ] **P0** Every surface has designed empty, loading, error, success,
+  offline, signed-out and permission-denied states — accept: state
+  matrix (§3) fully checked, screenshot per state.
+- [ ] **P0** No action loses user data silently; every destructive action
+  is undoable or confirmed with exact consequences — accept: §12 matrix.
+- [ ] **P0** Full keyboard operation and screen-reader names everywhere;
+  WCAG 2.2 AA contrast in every built-in profile — accept: §8 checks in
+  `bun run verify`.
+- [ ] **P1** Interaction latency budgets hold on every surface (§10) —
+  accept: measured, in verify.
+- [ ] **P1** One voice: microcopy passes the style guide (§4) in EN/CS/SK.
+- [ ] **P1** The app explains itself in-app: help, shortcuts, what's new,
+  contextual tips (§16) — no external docs needed for core tasks.
+- [ ] **P2** Delight is present but tasteful: motion, empty-state art,
+  success moments (§14) — never at the cost of latency or clarity.
+
+## 1. First run & onboarding
+
+- [x] **P0** Welcome surface on first launch: what Dockflow is, the three
+  things to try first, sign-in with the reason ("syncs your workspace,
+  settings and keychain"), skip option — accept: signed-out first run
+  screenshot; dismissible; never blocks.
+- [x] **P0** Guided setup checklist (account → profile/theme → GitHub
+  connect → AI provider key → first file/chat/document), each step
+  deep-linking to the exact control, progress persisted, resumable,
+  dismissible, re-openable from Help — accept: checklist state survives
+  reload + sign-in.
+- [ ] **P0** Empty workspace becomes a launchpad: recent files, recent
+  conversations, pinned apps as cards, "continue where you left off",
+  new-file/new-chat/new-document actions — accept: returning user sees
+  their work, not a void.
+- [ ] **P0** Sample workspace content (demo document, diagram, database
+  table, chat) clearly labelled, one-click delete — accept: every panel
+  can be tried without setup.
+- [ ] **P1** Profile picker during onboarding with live preview
+  (Dockflow/VS Code/Claude/ChatGPT/macOS/Windows) — accept: preview
+  renders real shell, choice applies instantly, changeable later.
+- [ ] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
+  theme stack editor, context-menu editor) introduce themselves on first
+  open with a one-line purpose + link to help.
+- [ ] **P1** First-use coach marks for omnibar, context menus, global
+  toolbar, pinned placement — one at a time, dismiss forever, respect
+  reduced motion.
+- [ ] **P1** Import/migrate flows: VS Code settings/theme, browser
+  bookmarks/passwords, Bitwarden export, existing git repos — with
+  preview + undo.
+- [ ] **P2** Personalised start: name/avatar greeting, time-aware
+  suggestions, keyboard-shortcut of the day (opt-out).
+- [ ] **P2** Onboarding analytics-free self-check: "you've used 6 of 11
+  apps" discovery nudges, local only.
+
+## 2. Information architecture & discoverability
+
+- [ ] **P0** Every feature reachable three ways: visible UI, command
+  palette, context menu — accept: palette coverage audit lists zero
+  orphan features.
+- [ ] **P0** Command palette: fuzzy ranking by recency/frequency, grouped
+  results (commands/files/panels/settings), argument prompts, shortcut
+  hints, empty-query suggestions — accept: top result correct for the
+  50 most common intents (test list in verify).
+- [ ] **P0** Menus (File/Edit/View/Window/Help) complete and honest: every
+  item works, disabled items explain why in tooltip, shortcuts shown are
+  the live bindings.
+- [ ] **P1** Search everything from omnibar with scoped chips
+  (files/commands/settings/history/tables/conversations) and result
+  previews.
+- [ ] **P1** Breadcrumbs/location always answer "where am I": workspace,
+  panel, file path, branch, database — one click each to navigate.
+- [ ] **P1** Recently used + favourites across panels (files, chats,
+  diagrams, tables, sites) in one switcher (`mod+tab`-style hold UI).
+- [ ] **P1** Settings discoverability: every setting searchable by synonym
+  ("dark", "font size", "dock"), deep-linkable, "changed from default"
+  indicator + per-setting reset.
+- [ ] **P2** Feature discovery rotation: subtle "did you know" in empty
+  states, capped frequency, never modal.
+
+## 3. States: empty / loading / error / success / offline
+
+- [ ] **P0** State matrix: every panel × {empty, loading, error, success,
+  offline, signed-out, no-permission, too-large, corrupt} designed and
+  screenshotted — accept: matrix table in this doc fully checked.
+- [ ] **P0** Empty states teach: icon/art, one-line purpose, primary
+  action, secondary action, shortcut hint — same component everywhere
+  (shadcn `empty` pattern), copy per panel.
+- [ ] **P0** Loading: skeletons matching final layout (no spinner-only
+  screens), progress with stage labels for long work (conversion,
+  import, clone), cancel where possible, >10 s explains itself.
+- [ ] **P0** Errors: plain-language cause + exact recovery action +
+  "details" disclosure with the technical message + copy-report button;
+  never raw stack/compiler output; error boundary per panel with
+  retry/reload-panel, shell survives.
+- [ ] **P0** Offline/degraded: connection banner with what still works,
+  queued actions sync on reconnect, per-panel stale-data badges with
+  timestamps.
+- [ ] **P0** Signed-out states explain the benefit and offer sign-in
+  inline; local-only work remains possible where safe.
+- [ ] **P1** Success feedback: quiet confirmation (toast or inline check)
+  for save/copy/connect/import; destructive success offers Undo.
+- [ ] **P1** Partial-failure states: multi-item operations report
+  per-item results with retry-failed.
+- [ ] **P1** Conflict states (sync, file changed on disk, settings
+  overwritten) show both versions and let the user choose — never
+  silent last-writer-wins on visible content.
+- [ ] **P2** Celebratory success moments for milestones (first commit,
+  vault created, profile saved) — small, skippable, once.
+
+## 4. Microcopy & voice
+
+- [ ] **P0** Voice guide: sentence case, verbs first, no blame, no jargon
+  without explanation, consistent nouns (panel/tab/app/workspace),
+  numbers/dates localised — accept: guide in this doc, lint wordlist.
+- [ ] **P0** Every button label is a verb + object where ambiguous
+  ("Delete file", not "Delete"); destructive labels name the object.
+- [ ] **P0** Error copy template: what happened, why, what to do, what
+  was preserved ("Your draft is saved").
+- [ ] **P0** Placeholder text is an example, never the only label; labels
+  persist above fields.
+- [ ] **P1** Tooltip copy: action + shortcut + consequence where relevant;
+  no tooltip repeats the visible label verbatim.
+- [ ] **P1** Confirmation dialogs: title is the question, body is the
+  consequence, buttons are the outcomes (never Yes/No).
+- [ ] **P1** Toast copy: past tense, specific ("Copied password — clears
+  in 30 s"), action where useful.
+- [ ] **P1** Empty-state copy per panel written to the guide; no
+  "Nothing here yet" without a next step.
+- [ ] **P2** Personality in low-stakes copy (empty chat, new-tab page)
+  within the guide; zero jokes in errors/security.
+
+## 5. Typography
+
+- [x] **P0** One type scale (named steps, integer px at default density)
+  replaces fractional sizes (10.5/11.2/12.25 px observed) — accept: DOM
+  audit shows only scale sizes in shell.
+- [x] **P0** Minimum UI text 12 px, body 13–14 px, line-height ≥1.4 for
+  prose, ≥1.25 for UI rows; user font-size setting scales the scale.
+- [ ] **P0** Font stacks per profile render as intended (SF/Segoe/serif/
+  mono) with metric-compatible fallbacks; no FOUT layout shift.
+- [ ] **P1** Tabular numbers in tables/status/clocks; proper ellipsis,
+  hyphenation and truncation with full-text tooltip.
+- [ ] **P1** Code/mono typography: ligature setting, editor font picker
+  with preview, terminal font follows editor unless overridden.
+- [ ] **P1** Heading hierarchy consistent in Document/Chat/Settings;
+  measure (line length) capped for prose surfaces.
+- [ ] **P2** Optical sizing/letter-spacing per size step; small-caps
+  labels only where the scale defines them.
+
+## 6. Spacing, layout & visual consistency
+
+- [ ] **P0** One spacing token, single owner per container — audited by
+  geometry script across profiles/densities/placements in verify.
+- [ ] **P0** Alignment: shared baselines/edges across titlebar, tab bars,
+  sidebar, statusbar; icon optical alignment per icon set.
+- [ ] **P0** Every surface uses the same component vocabulary (buttons,
+  rows, cards, menus, dialogs, toasts, badges) — no one-off variants;
+  vendor components restyled to the system or removed.
+- [ ] **P1** Density (compact/comfortable/spacious) verified per panel,
+  not just shell; touch density auto on coarse pointers.
+- [ ] **P1** Scrollbars: styled, overlay where appropriate, never shift
+  layout; scroll shadows/fades indicate more content.
+- [ ] **P1** Dividers/borders: one hairline system; elevation/shadow scale
+  for floating windows, menus, dialogs, dock.
+- [ ] **P1** Corner-radius scale tied to theme; nested radii concentric.
+- [ ] **P2** Pixel-snapping audit at fractional device-pixel ratios
+  (125%/150% scaling) — no blurry hairlines or 1 px seams.
+
+## 7. Colour, contrast & theming
+
+- [ ] **P0** WCAG 2.2 AA contrast (4.5:1 text, 3:1 large/UI) verified for
+  every built-in profile, light + dark — accept: automated contrast
+  audit in verify over theme vars.
+- [ ] **P0** Semantic colour roles (surface/raised/overlay, text tiers,
+  accent, success/warning/danger/info) — components consume roles,
+  never raw palette values.
+- [ ] **P0** Colour is never the only signal: status/diff/dirty/error also
+  carry icon, text or shape.
+- [ ] **P1** Theme editor warns live when a custom colour breaks contrast,
+  offers one-click fix; profile stack preview before apply.
+- [ ] **P1** Dark/light/system follows OS, per-profile; scheduled switch
+  option; Monaco/xterm/diagram/PDF surfaces follow instantly.
+- [ ] **P1** Colour-vision-safe diff/status palettes option
+  (deuteranopia/protanopia/tritanopia presets).
+- [ ] **P2** Accent-derived harmonious tints audited across hues — no
+  muddy or neon edge cases.
+
+## 8. Focus, keyboard & accessibility
+
+- [ ] **P0** Visible focus ring on every interactive element, consistent
+  style, never clipped by overflow — accept: keyboard walk screenshot
+  set per panel.
+- [ ] **P0** Logical tab order; roving tabindex in lists/menus/tabs;
+  focus trapped in dialogs/menus/palette and restored on close.
+- [x] **P0** Skip links + landmarks: one `<main>`, labelled navs,
+  `html lang` follows i18n locale (empty today) — accept: DOM audit.
+- [ ] **P0** Every icon-only control has an accessible name; every input
+  a label; live regions announce toasts, save state, chat streaming
+  completion, terminal bell (opt-in).
+- [ ] **P0** Full keyboard paths for drag operations (tab move, panel
+  split/float, pinned reorder, diagram edit, file move) with visible
+  drop indicators.
+- [x] **P0** Target size ≥24 px (WCAG 2.2 AA), ≥40 px on touch; the 5
+  sub-24 px shell targets fixed or padded.
+- [ ] **P1** Screen-reader passes (VoiceOver/NVDA) for shell + each
+  panel; canvas surfaces (diagram, PDF, terminal) expose text
+  alternatives/summaries.
+- [ ] **P1** Zoom to 200% without loss; text-spacing overrides tolerated;
+  forced-colors (Windows HC) mode respected.
+- [ ] **P1** Shortcut conflicts detected on rebind with resolution UI;
+  shortcut cheat-sheet overlay (`?`) generated from live bindings.
+- [ ] **P2** Voice-control-friendly labels (visible text = accessible
+  name start); switch-access scanning order sanity.
+
+## 9. Motion & micro-interactions
+
+- [ ] **P0** Motion system: named durations/easings (enter/exit/move),
+  transform/opacity only, 60 fps on panel/tab/menu transitions —
+  accept: frame-time trace in verify.
+- [ ] **P0** `prefers-reduced-motion` + in-app toggle honoured everywhere
+  (icons, dock magnification, panel transitions, chat streaming).
+- [ ] **P1** Spatial continuity: panels/menus/dialogs animate from their
+  origin (tab, button, dock icon); closing reverses.
+- [ ] **P1** Hover/pressed/selected states on every control within one
+  frame; optimistic pressed feedback before async work.
+- [ ] **P1** Drag feedback: lift, shadow, insertion line, snap guides,
+  cancel returns smoothly; drop targets highlight by validity.
+- [ ] **P2** Subtle ambient motion only where it signals state (streaming
+  caret, recording, sync) — nothing loops decoratively.
+
+## 10. Performance perception
+
+- [ ] **P0** Budgets enforced: keystroke→paint <50 ms, tab switch <50 ms,
+  panel skeleton <100 ms, shell interactive <2 s — measured headlessly
+  in verify, regressions fail.
+- [ ] **P0** Optimistic UI with reconciliation for save/stage/pin/reorder/
+  send; rollback with explanation on failure.
+- [ ] **P0** No layout shift: reserved space for async content, images,
+  badges, scrollbars — CLS measured on panel opens.
+- [ ] **P1** Prefetch on hover/intent (panel chunks, file contents, table
+  schema); idle prefetch never competes with input.
+- [ ] **P1** Long lists virtualised with stable scroll anchoring;
+  find-in-page/search highlights without jank.
+- [ ] **P1** Progress honesty: determinate where measurable, stage labels
+  otherwise, time-remaining only when reliable.
+- [ ] **P2** Perceived-speed details: instant echo, caret never lags,
+  streaming text renders per-token without reflow storms.
+
+## 11. Responsive & window behaviour
+
+- [x] **P1** Flush profiles keep usable chrome: `--shell-spacing` floors
+  at 4px, so `--main-inset: 0` (VS Code profile) flushes the card only —
+  menubar triggers stay separated and both bars keep padding (verified
+  2026-12-27, `shell-polish/before|after-profile-vscode.png`).
+- [x] **P1** Sidebar Language row reads label + value + chevron as one
+  control; the value no longer floats detached at the row's far edge.
+- [x] **P1** Empty-state actions share one button variant and the copy
+  balances across lines (`text-balance`, wider measure).
+- [x] **P1** Statusbar git status sheds its text under 720px (icon
+  remains), keeping omnibar and right-side controls unclipped.
+
+- [ ] **P0** Breakpoint behaviour designed per width (wide/standard/
+  narrow/480 px): sidebar collapses to rail then overlay, omnibar keeps
+  a usable minimum, statusbar sheds items by priority into overflow —
+  accept: screenshot set 320→2560 px, no clipped controls.
+- [ ] **P0** Empty-state and hint copy adapts to actual chrome ("pick a
+  panel from the sidebar" only when a sidebar is visible).
+- [ ] **P0** Narrow windows: panels stack/scroll internally, dialogs fit
+  with margin, menus flip/shift on-screen, tooltips reposition.
+- [ ] **P1** Touch: hit targets, long-press = context menu, swipe where
+  idiomatic, no hover-only actions.
+- [ ] **P1** Multi-window/floating: geometry persists per display,
+  off-screen recovery, snap to edges/corners with guides.
+- [ ] **P1** Zoom levels (UI scale 80–150%) as a setting + shortcuts,
+  independent of browser zoom; layout survives each step.
+- [ ] **P2** Foldable/ultrawide: max content widths, centred launchpad,
+  secondary areas use the space sensibly.
+
+## 12. Data-loss prevention, undo & trust
+
+- [ ] **P0** Autosave everywhere with visible saved/saving/unsaved state;
+  dirty indicators on tabs, documents, settings, diagrams.
+- [ ] **P0** Undo/redo for every mutation class: file delete/rename/move,
+  git discard, DB row edit/delete, keychain delete (trash), settings
+  change, layout change, profile switch, context-menu edit — accept:
+  undo matrix checked; `mod+z` scope is the focused surface.
+- [ ] **P0** Destructive confirmations name object + consequence +
+  reversibility; typed confirmation only for irreversible vault/account
+  actions.
+- [ ] **P0** Crash/reload recovery: unsaved buffers, terminal scrollback,
+  chat drafts, form inputs restored with a "recovered" notice.
+- [ ] **P0** Sync conflicts surfaced with diff/choice; local copy always
+  kept until resolved; sync status visible (synced/syncing/offline/
+  conflict) in statusbar.
+- [ ] **P1** Version history for documents/diagrams/settings/profiles
+  with restore; trash with retention setting for files/keychain/chats.
+- [ ] **P1** Backup/export: one-click export of workspace data, settings,
+  profiles, keychain (encrypted) with restore verification.
+- [ ] **P1** Session safety: sign-out warns about unsynced/unsaved work;
+  account switch never leaks the previous account's mirrors.
+- [ ] **P2** "Time machine" layout history: step back through workspace
+  arrangements.
+
+## 13. Notifications & feedback
+
+- [ ] **P0** One notification system: toasts (transient), inbox
+  (persistent: sync conflicts, agent permissions, update ready),
+  statusbar indicators — no competing channels.
+- [ ] **P0** Toast rules: max stack, pause on hover/focus, action +
+  dismiss, never for errors needing decisions (those are dialogs/inbox),
+  screen-reader announced.
+- [ ] **P1** Agent/background task completion notifies with deep link;
+  permission requests queue visibly with context.
+- [ ] **P1** Notification preferences per category; quiet hours; badge
+  counts accurate and clearable.
+- [ ] **P2** OS notifications (Tauri/browser permission) for long tasks,
+  opt-in, with in-app mirror.
+
+## 14. Delight & craft details
+
+- [ ] **P1** Empty-state illustrations in the profile's visual language,
+  consistent stroke/colour system.
+- [ ] **P1** Icon craft: optical sizes, consistent stroke width per pack,
+  animated icons animate meaningfully (not wiggle), file icons legible
+  at 14 px.
+- [ ] **P1** Sound design (opt-in, off by default): subtle success/error/
+  message cues with volume + per-event toggles.
+- [ ] **P2** Seasonal/profile Easter eggs that never impede work;
+  confetti only for genuine milestones, reduced-motion safe.
+- [ ] **P2** Cursor affordances: resize/grab/text/not-allowed correct on
+  every surface; custom cursors only in canvas editors.
+
+## 15. Settings UX
+
+- [ ] **P0** Settings IA: grouped by user intent, every section opens
+  instantly, search + synonyms, deep links from the surface a setting
+  affects ("Edit in Settings" on context menus).
+- [ ] **P0** Every setting: label, one-line consequence description,
+  live preview/apply, changed-from-default dot, per-setting reset,
+  validation inline with recovery (never silent clamp).
+- [ ] **P0** Dangerous settings (read-only SQL off, show internal tables,
+  clipboard persist) carry consequence copy + confirm on enable.
+- [ ] **P1** Settings profiles/stack editor: visual layer list, diff
+  preview before apply, conflict explanation, export/import with
+  validation report.
+- [ ] **P1** Keybindings editor: search, conflict detection, chord
+  capture, reset per binding/all, printable cheat sheet.
+- [ ] **P1** Theme/icon editors: live preview on real shell, contrast
+  warnings, undo, duplicate-before-edit for built-ins.
+- [ ] **P2** Settings history/audit: what changed, when, by which layer;
+  one-click revert.
+
+## 16. Help, docs & support in-app
+
+- [ ] **P0** Help menu works: keyboard shortcuts, guided tour replay,
+  setup checklist, what's new, about/version, report-a-problem with
+  diagnostics bundle (redacted) attached.
+- [ ] **P0** Contextual help: `?` affordance on complex surfaces
+  (keychain, database, diagram, profiles) opening anchored explanations.
+- [ ] **P1** Changelog/what's-new on update with deep links to changed
+  surfaces; version + build visible in About/status.
+- [ ] **P1** In-app docs search over PRD/help content from omnibar;
+  offline-available.
+- [ ] **P2** Interactive tutorials per panel (do-it-with-me steps with
+  completion state).
+
+## 17. Auth & account UX
+
+- [ ] **P0** Sign-in/up: inline validation, password strength + show
+  toggle, caps-lock hint, paste-friendly OTP, error copy that
+  distinguishes wrong-password/no-account/network without leaking
+  account existence beyond policy.
+- [ ] **P0** Social/device flows: clear steps, code copy button, waiting
+  state with cancel, success confirmation naming the account connected.
+- [ ] **P0** Session expiry: warn before, preserve work, re-auth in place
+  without losing panel state.
+- [ ] **P1** Account menu: identity, sync status, connected services
+  with manage/disconnect, devices/sessions list with revoke.
+- [ ] **P1** Security settings UX: change password, recovery key
+  re-issue, vault auto-lock, trusted devices — each with consequence
+  copy.
+- [ ] **P2** Passkey-first sign-in where available, graceful fallback.
+
+## 18. Forms & input craft
+
+- [ ] **P0** Labels always visible; required/optional marked; errors
+  inline at the field + summary on submit; focus moves to first error.
+- [ ] **P0** Autocomplete/inputmode/autocapitalize correct per field
+  (email, URL, code, search); paste never blocked.
+- [ ] **P1** Smart defaults from context (branch name, file name, table
+  name); format-on-blur with undo; unit-aware numeric inputs.
+- [ ] **P1** Multi-step flows show progress, allow back without loss,
+  summarise before commit.
+- [ ] **P2** Inline AI assist in long text fields (opt-in) with diff
+  accept/reject.
+
+## 19. i18n & localisation polish
+
+- [ ] **P0** EN/CS/SK complete: no missing keys, no English leakage,
+  pluralisation + gender rules correct — accept: key-parity check in
+  verify + screenshot pass per locale.
+- [ ] **P0** Layout survives long translations (German-length test):
+  buttons/menus/tabs wrap or truncate gracefully.
+- [ ] **P0** Dates/times/numbers/currency/file sizes localised; relative
+  times with absolute tooltip; timezone shown where ambiguous.
+- [ ] **P1** RTL readiness: logical properties, mirrored chrome option,
+  bidi-safe text rendering in chat/document.
+- [ ] **P1** Locale-aware sorting/search (diacritics-insensitive),
+  keyboard-layout-aware shortcut display.
+- [ ] **P2** Community translation contribution flow + in-app string
+  reporting.
+
+## 20. Per-panel UX
+
+### Shell (titlebar/statusbar/sidebar/dock/activity bar)
+- [ ] **P0** Global toolbar reflects focused target; overflow into menu
+  by priority; customisable order/visibility.
+- [ ] **P0** Tab overflow: scroll + overflow menu with search; pinned
+  tabs; tab hover preview (title/path/dirty); middle-click close.
+- [ ] **P1** Statusbar items: click = detail popover; priority shedding
+  at narrow widths; customisable.
+- [ ] **P1** Sidebar sections remember scroll/expansion per workspace;
+  drag between sections where meaningful.
+- [ ] **P2** Window title/favicon reflect active panel + dirty state.
+
+### Files
+- [ ] **P0** Create/rename/delete/move with inline editing, validation,
+  undo; drag-drop with validity feedback; multi-select + bulk actions.
+- [ ] **P0** Search results: grouped, highlighted matches, keyboard
+  navigation, replace with preview.
+- [ ] **P1** Git decorations, file-type previews on hover, breadcrumb
+  path with copy; hidden-file toggle visible state.
+- [ ] **P2** Column/gallery views; tags/favourites.
+
+### Code editor
+- [ ] **P0** Find/replace, go-to-line/symbol, breadcrumbs, minimap
+  toggle, word-wrap toggle — all in palette + toolbar + shortcuts.
+- [ ] **P0** Unsaved/dirty/conflict states unmistakable; external-change
+  banner with reload/compare.
+- [ ] **P1** Problems panel, formatting on save option, editor settings
+  preview; split-editor sync scroll option.
+- [ ] **P2** Inline blame/hover docs when language services land.
+
+### Git / Source Control
+- [ ] **P0** Stage/unstage/discard per hunk + file; commit message
+  validation + templates; amend/undo-commit.
+- [ ] **P0** Branch switch/create/delete with dirty-tree handling;
+  fetch/pull/push progress + conflict guidance.
+- [ ] **P1** History graph, blame, stash UI, PR creation + checks
+  (context-bus plan), diff whitespace/image diff options.
+- [ ] **P2** Interactive rebase UI.
+
+### GitHub
+- [ ] **P0** Signed-out/connect states with exact next step; rate-limit
+  and offline states honest.
+- [ ] **P1** Issue/PR triage keyboard flow, filters saved, notifications
+  inbox, create issue/PR from context.
+- [ ] **P2** Actions runs viewer with log search.
+
+### Terminal
+- [ ] **P0** Copy/paste/selection/clear/find; link detection; bell
+  indicator; exit state with restart; session persists across panel
+  close (or warns).
+- [ ] **P1** Multiple terminals/tabs/splits, profiles (shell/cwd/env),
+  command history search UI, cwd in tab title.
+- [ ] **P2** Command blocks (Warp-style) with per-command actions.
+
+### Database
+- [ ] **P0** Connection states (connecting/failed/SSL/read-only) explicit;
+  destructive SQL confirmation with row-count preview.
+- [ ] **P0** Grid: keyboard editing, copy formats, filter builder +
+  raw WHERE, export CSV/JSON with progress.
+- [ ] **P1** Schema browser search, ER diagram, query history + saved
+  queries, explain-plan viewer.
+- [ ] **P2** Data diff between environments; scheduled exports.
+
+### Diagram
+- [ ] **P0** Canvas keyboard model (select/move/connect/label), zoom
+  controls + fit, snap guides, alignment/distribute feedback.
+- [ ] **P1** Template gallery with previews, style presets, export
+  options (scale/background), comments.
+- [ ] **P2** Real-time cursors when collaboration lands.
+
+### Chat / agents
+- [ ] **P0** Streaming state, stop/regenerate/edit, model + cost/token
+  visibility, error retry preserving the prompt.
+- [ ] **P0** Composer: attachments with previews/limits, @-context chips,
+  draft persistence per conversation, send-key setting.
+- [ ] **P1** Conversation search/rename/archive/export; message actions
+  (copy, branch, quote); code blocks with copy/run/open-in-editor.
+- [ ] **P1** Agent permission requests: exact action, scope, remember
+  choice, audit trail.
+- [ ] **P2** Suggested prompts per context; voice input.
+
+### Browser
+- [ ] **P0** Address bar: lock/identity, search vs URL clarity, history
+  suggestions, per-site permissions UI.
+- [ ] **P0** Load progress, failure page with cause + retry + open
+  externally; download shelf with progress/open/reveal.
+- [ ] **P1** Bookmarks bar/folders, reading list, find-in-page, zoom per
+  site, private-mode unmistakable chrome.
+- [ ] **P2** Tab groups, vertical tabs option, picture-in-picture.
+
+### Keychain
+- [ ] **P0** Lock/unlock states unmistakable; auto-lock countdown;
+  clipboard-clear countdown; reveal timers.
+- [ ] **P0** Item creation guidance per type; strength + breach warnings
+  actionable; TOTP enrolment with test code.
+- [ ] **P1** Autofill prompt clarity (which item, which site), passkey
+  confirmation naming RP + account, import report with conflicts.
+- [ ] **P2** Watchtower-style health dashboard; sharing with expiry.
+
+### Document (+ Sheet/Slide when built)
+- [ ] **P0** Mode clarity (WYSIWYG/source/PDF), save/export states,
+  conversion progress + fidelity warnings before lossy export.
+- [ ] **P0** Styles/outline/word-count/find-replace; comments +
+  track-changes states; page setup preview.
+- [ ] **P1** Template gallery with real previews, recent documents,
+  version history, print preview.
+- [ ] **P2** Collaboration presence; citation/reference manager.
+
+### Settings / profiles / themes
+- [ ] Covered in §7/§15; **P0** profile switch is instant, reversible,
+  and never loses user tweaks — accept: switch-tour screenshot set.
+
+## 21. Trust, privacy & safety UX
+
+- [ ] **P0** Permission prompts (clipboard, notifications, camera/mic in
+  browser, agent fs/terminal) explain why, scope, and how to revoke.
+- [ ] **P0** Data controls: export/delete account data, clear history/
+  clipboard/cache per category with exact scope.
+- [ ] **P1** Privacy indicators: private tab, vault unlocked, agent
+  running, sync paused — visible at a glance.
+- [ ] **P1** Security warnings are specific and actionable, never
+  fear-based; dismissals remembered with reason.
+
+## 22. Release & update UX
+
+- [ ] **P0** Version/build visible; update available → changelog →
+  apply → restart-preserves-work flow; rollback path.
+- [ ] **P1** Beta/stable channel setting; feature flags surfaced as
+  "Labs" with per-feature toggles + feedback link.
+- [ ] **P2** Staged rollout messaging; migration notices with undo.
+
+## 23. Measurement & verification (how we know)
+
+- [ ] **P0** Screenshot regression set: shell + every panel ×
+  {empty, loaded, error} × {Dockflow, VS Code, Claude, macOS, Windows}
+  × {1600, 1024, 480} in verify (diff threshold, update flow).
+- [ ] **P0** Automated a11y audit (axe-equivalent) + contrast audit +
+  target-size audit + accessible-name audit in verify.
+- [ ] **P0** Keyboard-only task scripts (sign in, open file, commit,
+  send chat, unlock vault) pass headlessly.
+- [ ] **P1** Latency traces per interaction budget (§10) in verify;
+  bundle budgets already enforced.
+- [ ] **P1** Copy lint: voice-guide wordlist, label/placeholder rules,
+  i18n key parity.
+- [ ] **P2** Periodic human heuristic review (Nielsen 10) recorded here
+  with date + findings flipped into boxes.
+
+## Sequencing
+
+1. **P0 trust pass:** first-run launchpad + setup checklist (§1), state
+   matrix (§3), undo/data-loss (§12), a11y basics (§8), error surfaces.
+2. **P0 craft pass:** type scale (§5), contrast audit (§7), responsive
+   shedding (§11), auth/session (§17), settings consequences (§15).
+3. **P1 daily polish:** palette/search (§2), motion (§9), performance
+   perception (§10), notifications (§13), per-panel P1s (§20).
+4. **P2 delight/depth:** §14, tutorials, labs, collaboration-ready UX.
+
+Boxes flip only with verification evidence named in the same change.

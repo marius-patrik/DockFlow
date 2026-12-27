@@ -1,0 +1,74 @@
+# Code quality audit + refactor plan
+
+Self-maintaining: update counts/checkboxes as refactors land. Rules are in
+`AGENTS.md` (Code quality, binding, Patrik 2026-12-27): DRY, self-explanatory
+names, one function per file, file named same as function, no generic
+utils/helpers/misc files, clean minimal code.
+
+Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
+(excluding shadcn ui, Hairline, React Bits vendor). Biome tightened rules
+(warn): 48 cognitive-complexity >30, 22 functions >200 lines, 14 files
+>800 lines, 40 naming-convention. Warnings don't fail `verify`; errors do.
+
+## Done
+
+- [x] `src/lib/utils.ts` deleted — it only wrapped `cn`; all 15 importers now
+  import `cn` from the `cn` package, same as shadcn ui components.
+  `components.json` utils alias points at `cn`. No generic utils file remains
+  (searched `*util* *helper* *misc* *common* *shared*`: zero first-party).
+- [x] `src/lib/color.ts` split one-function-per-file into `src/lib/color/`:
+  `parse-css-color.ts`, `rgba-to-hex.ts`, `css-color-to-hex.ts`,
+  `normalize-css-color.ts`, `clamp-to-byte.ts`, `rgba.ts` (type).
+- [x] God-file splits phase 1 (2026-12-27): `src/lib/clipboard.ts` (724),
+  `src/lib/keychain-crypto.ts` (550) and `src/server/db-drivers.ts` (1368)
+  split one function/class per file into `src/lib/clipboard/`,
+  `src/lib/keychain-crypto/` and `src/server/db-drivers/` (shared state in
+  named `*-state.ts` modules, types/constants in their own files). Original
+  paths remain migration barrels re-exporting the same public API, so
+  importers are untouched; behaviour identical (keychain smoke, SQLite
+  driver + password-encryption round-trip, clipboard history store checks).
+- [x] Biome: `noExcessiveCognitiveComplexity` (30, warn),
+  `noExcessiveLinesPerFunction` (200, warn), `noExcessiveLinesPerFile`
+  (800, warn), `useNamingConvention` (warn, non-strict),
+  `noUnusedVariables`/`noUnusedImports` (error). Format + lint + typecheck
+  already run in `bun run verify`.
+
+## Worst offenders (multi-function / oversized)
+
+| File | Lines | Exports | Plan |
+| --- | ---: | ---: | --- |
+| `src/lib/layout.ts` | 1625 | 54 | Split by domain: `layout/panel-ids.ts`, `open-panel.ts`, `float-group.ts`, `secondary-panel.ts`, … one function per file. Actively edited (secondary sidebar) — do after it lands. |
+| `src/panels/DatabasePanel.tsx` | 2410 | 1 | Extract grid/toolbar/dialogs into `components/database/*`, hooks into `hooks/*`. |
+| `src/panels/DiagramVisualEditor.tsx` | 2089 | 1 | Extract node/edge components, palette, inspector. |
+| `src/panels/PdfPanel.tsx` | 1863 | 3 | Merge into Document panel components; extract annotation layer. |
+| `src/panels/DocumentPanel.tsx` | 1739 | 2 | Extract modes (wysiwyg/source/pdf) into `components/document/*`. |
+| `src/panels/KeychainPanel.tsx` | 1521 | 1 | Extract item list/detail/dialogs into `components/keychain/*`. |
+| `src/panels/BrowserPanel.tsx` | 1224 | 2 | Extract address bar, tab strip, devtools into `components/browser/*`. |
+| `src/lib/diagram-model.ts` | 1079 | 10 | `diagram/parse-mermaid.ts`, `generate-mermaid.ts`, `layout-model.ts`, types file. |
+| `src/server/browser.ts` | 1031 | 13 | Split fetch/wisp/downloads/assets into named files. |
+| `src/lib/theme.ts` | 778 | 10 | Registry exception for variables; split apply/parse/presets functions out. |
+| `src/components/AnimatedIcon.tsx` | 272 | 55 | Icon registry exception; consider generated index. |
+| `src/i18n/index.ts` | 1467 | 0 | Locale data exception; split per language when touched. |
+
+31 more files are 400–800 lines; split when next touched, never grow.
+
+## Naming
+
+Vague exported names found: `cn` (package, fine), `t` in
+`src/server/procedure.ts` (tRPC convention; rename to `procedureBuilder`
+when touched), `getDb` in `src/db/index.ts` (rename `openDatabase`),
+`X` icon export in `AnimatedIcon.tsx` (lucide name, fine). Otherwise
+exported function names are descriptive. `useNamingConvention` warnings
+(40) are mostly constants/props casing — fix opportunistically, then
+consider raising to error.
+
+## Refactor order
+
+1. Leaf libs with few importers (`color/` done; next `browser-url.ts`,
+   `keychain-otp.ts`, `document-pdf.ts`) — mechanical, low risk.
+2. Server splits (`db-drivers.ts`, `browser.ts`) — server-processing rule
+   makes these grow; split before Sheet/Slide engines land.
+3. Panel component extraction, one panel per change, verified headlessly.
+4. `layout.ts` last (most importers, actively changing).
+5. Raise Biome warn rules to error per rule as counts reach zero;
+   add a verify check that no `utils/helpers/misc` file reappears.
