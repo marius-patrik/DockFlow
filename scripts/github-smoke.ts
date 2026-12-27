@@ -828,7 +828,7 @@ check(
       auth.includes("'--hostname'") &&
       auth.includes('getStoredGitHubConnection') &&
       server.includes('githubApiBaseUrl(hostname)') &&
-      ui.includes('GitHub Enterprise Server hostname') &&
+      ui.includes('repository.connectDialog.hostnameHint') &&
       schema.includes("text('hostname')"),
   ),
 );
@@ -851,8 +851,8 @@ check(
       server.includes('sealGitHubSecret') &&
       server.includes('githubCopilotSeatAction') &&
       trpc.includes('...githubCodespacesProcedures') &&
-      ui.includes('New codespace') &&
-      ui.includes('Assign seats') &&
+      ui.includes('repository.codespaces.newCodespace') &&
+      ui.includes('repository.copilot.assignSeats') &&
       account.includes('<CodespacesSection />') &&
       account.includes('<CopilotSection />'),
   ),
@@ -973,6 +973,29 @@ check(
       en.includes('insights: {') &&
       cs.includes('packages: {') &&
       sk.includes('releases: {'),
+  ),
+);
+
+check(
+  'slice 33 i18n codespaces/copilot/connect surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/codespaces-copilot.tsx',
+      '../src/components/GitHubConnectDialog.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([codespaces, connect, en, cs, sk]) =>
+      codespaces.includes('repository.codespaces.newCodespace') &&
+      codespaces.includes('codespaceStateLabel(t,') &&
+      codespaces.includes('repository.copilot.assignSeats') &&
+      connect.includes('repository.connectDialog.stepCopy') &&
+      connect.includes('repository.connectDialog.disconnectNote') &&
+      en.includes('codespaces: {') &&
+      cs.includes('copilot: {') &&
+      sk.includes('connectDialog: {'),
   ),
 );
 
