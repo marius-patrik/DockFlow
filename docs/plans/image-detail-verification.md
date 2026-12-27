@@ -8,8 +8,10 @@ server probes and unit tests share one implementation.
 
 ## Shape
 
-- `src/lib/image-detail.ts` — pure catalogue + planners:
-  - Detail catalogue as data (18 cases across type & shapes, colour &
+- `src/lib/image-detail.ts` barrel over `src/lib/image-detail/`
+  (catalogue / type-shapes / colour / layers-painting) — pure
+  catalogue + planners:
+  - Detail catalogue as data (20 cases across type & shapes, colour &
     tone, layers & compositing, painting & retouch, collaboration /
     accessibility / i18n, performance & reliability), each with group,
     detail, honest status (`handled` / `partial`) and backing

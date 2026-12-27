@@ -273,7 +273,7 @@ transitions/animations; MCP tools automatic), Postgres + localStorage
 persistence. Contract `docs/plans/slide-app.md`; 596-item checklist
 `docs/parity/slide.md` (19 checked).
 
-### 5.13b Image (Photoshop parity) — slices 1–25 built
+### 5.13b Image (Photoshop parity) — slices 1–26 built
 602-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
 when every clause verifies); plan+contract `docs/plans/photoshop-editor.md`
 (panel `image`, WebGPU tile renderer, server document, latency tiers).
@@ -319,7 +319,12 @@ PSD salvage ladder, document health, guards, conflict plans, probes
 23/23), 25 print & prepress verification (proof/separations/overprint
 previews, trap, ink limit + rich black, halftone screens, PDF/X export
 with output intent + marks + spot plates, validation report, probes
-11/11).
+11/11), 26 additional detail verification (justification/composer/
+hyphenation, text-on-path, shape SVG/CSS + paste-SVG, Colour Table
+`.act`, duotone `.ado` presets, dot gain, HDR histogram/exposure,
+proof presets + colour-blind simulation, profile policy, layer
+bounds/reveal-all, brush HUD/mandala symmetry, i18n coverage,
+replay determinism, tile-memory ceiling, probes 20/20).
 All `image.*` tRPC procedures auto-expose as MCP tools; verified by
 `scripts/image-smoke.ts` + unit tests.
 
