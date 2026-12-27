@@ -1043,3 +1043,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   and floating groups untouched), keeps the active panel active and
   persists; `view.editor-layout-*` commands registered for palette +
   keybinding rebind. Pure preset/distribution logic unit-tested.
+
+- 2026-12-27: VS Code parity slice 8 complete — readonly editor tabs +
+  tab height density as general customisation (no profile special
+  cases): per-file readonly toggle (tab context menu, rebindable
+  `editor.toggle-readonly` command, File menu) persisted in the store,
+  Monaco `readOnly`, lock glyph on the tab, Save/undo/redo disabled,
+  dirty files refuse with a toast; theme-managed `editor.tabHeight`
+  (default/compact/spacious) stamped on <html>, CSS shifts pill/bar
+  keeping uniform spacing margins, VS Code profile ships default as
+  layout data. Pure `src/lib/readonly-editor.ts` + `resolveTabHeight`,
+  unit tests 5/5 + tab-sizing suite. Parity readonly, tab-sizing,
+  enablePreview and pinnedTabSizing boxes flipped (16/652).

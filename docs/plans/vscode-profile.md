@@ -247,3 +247,11 @@ Nothing installed by this plan; picks needed before slices 3/11.
   rearranges main-grid groups and redistributes panels in tab order,
   `view.editor-layout-*` commands. Remaining slice 8: readonly
   editors, tab height density.
+- 2026-12-27: slice 8 complete — pinned tabs, recently-closed reopen,
+  MRU Ctrl+Tab switcher, tab sizing/wrap + middle-click close, editor
+  group layout presets, readonly editors (per-file toggle, dirty
+  refusal, lock glyph, Monaco readOnly) and tab height density
+  (`editor.tabHeight` default/compact/spacious), all general
+  customisation. Remaining slices: 3 (Codicon/Seti dependency pick),
+  6 (status bar item set), 9 (settings/commands data), 10 (debug/
+  testing/extensions surfaces), 11 (Light Modern + visual suite).
