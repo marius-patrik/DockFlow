@@ -17,12 +17,13 @@ import { musicEnrichmentProcedures } from './music-enrichment';
 import { musicFormatProcedures } from './music-formats';
 import { musicLibraryHealthProcedures } from './music-library-health';
 import { musicOfflineProcedures } from './music-offline';
-import { musicPlaybackProcedures } from './music-playback';
 import { musicPerformanceProcedures } from './music-performance';
+import { musicPlaybackProcedures } from './music-playback';
 import { musicPlaylistIoProcedures } from './music-playlist-io';
 import { musicPodcastProcedures } from './music-podcast';
 import { musicPrivacyProcedures } from './music-privacy';
 import { musicRadioProcedures } from './music-radio';
+import { musicRemoteSourceProcedures } from './music-remote-sources';
 import { musicSettingsDepthProcedures } from './music-settings-depth';
 import { musicSocialProcedures } from './music-social';
 import { t } from './procedure';
@@ -46,6 +47,7 @@ export const musicRouter = t.router({
   ...musicAccessibilityProcedures,
   ...musicAutomationProcedures,
   ...musicRadioProcedures,
+  ...musicRemoteSourceProcedures,
   ...musicPodcastProcedures,
   ...musicAnalysisProcedures,
   ...musicAutomixProcedures,
