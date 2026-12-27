@@ -92,6 +92,7 @@ export default {
     documentLanguage: 'Jazyk dokumentu',
     sampleText: 'Ukázkový text',
     missingTranslations: 'Chybějící překlady',
+  },
   kicadPlacement: {
     title: "Vlastnosti pouzdra a skupiny",
     reference: "Reference",
