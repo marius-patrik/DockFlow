@@ -11,10 +11,22 @@ import { Button } from '@/components/ui/button';
 import { useSession } from '@/lib/auth-client';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
 import { useOmnibarContribution } from '@/lib/omnibar';
+import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { useSetting } from '@/lib/settings';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
+
+/** Terminal geometry vars (STYLING-ENGINE §T) as xterm options. */
+function terminalGeometry() {
+  const varNumber = (name: string, fallback: number, min: number, max: number) =>
+    parseThemeVarNumber(computedThemeVar(name), fallback, min, max);
+  return {
+    lineHeight: varNumber('--terminal-line-height', 1, 0.8, 2),
+    letterSpacing: varNumber('--terminal-letter-spacing', 0, -2, 4),
+    cursorWidth: varNumber('--terminal-cursor-width', 1, 1, 8),
+  };
+}
 
 function terminalTheme() {
   const v = (name: string, fallback: string) => themeColorHex(name, fallback);
@@ -101,6 +113,7 @@ export function TerminalPanel() {
       ),
       smoothScrollDuration: 0,
       theme: terminalTheme(),
+      ...terminalGeometry(),
     });
     const fitAddon = new FitAddon();
     terminal.loadAddon(fitAddon);
@@ -240,6 +253,10 @@ export function TerminalPanel() {
     }
     terminal.options.theme = terminalTheme();
     terminal.options.fontFamily = computedThemeVar('--font-mono') || terminal.options.fontFamily;
+    const geometry = terminalGeometry();
+    terminal.options.lineHeight = geometry.lineHeight;
+    terminal.options.letterSpacing = geometry.letterSpacing;
+    terminal.options.cursorWidth = geometry.cursorWidth;
   }, [fontSize, cursorStyle, cursorBlink, scrollback, resolvedTheme, themeVars]);
 
   // Custom context-menu shell actions: openPanel('terminal') then this
@@ -324,7 +341,14 @@ export function TerminalPanel() {
 
   return (
     <div className="relative h-full w-full bg-(--terminal-background)">
-      <div ref={containerRef} className="h-full w-full p-2" />
+      <div
+        ref={containerRef}
+        className="h-full w-full"
+        style={{
+          paddingInline: 'var(--terminal-padding-x)',
+          paddingBlock: 'var(--terminal-padding-y)',
+        }}
+      />
       <TerminalConnectionBadge
         connection={connection}
         onReconnect={() => setReconnectNonce((n) => n + 1)}

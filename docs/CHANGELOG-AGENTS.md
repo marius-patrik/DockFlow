@@ -847,6 +847,25 @@ Older entries: `docs/maintenance-log-archive.md`.
   `createOutlines`/`textOp`, auto-MCP), Type panel + point/area/path/
   vertical tools, SVG live-text attrs. Panel menus were built but never
   mounted in the toolbar contribution — wired. Smoke extended.
+
+- 2026-12-27: styling §O/§P tab strip + status bar slice
+  (`agent/styling-tab-status`): `--tab-min/max-width`,
+  `--tab-separator-*`, `--tab-group-header-*` vars;
+  `appearance.tabCloseVisibility` (always/hover/never, theme-managed,
+  slot width constant, VS Code profile = hover);
+  `--statusbar-item-padding-x/-gap/-hover/-active-background` and
+  `--statusbar-remote-*/-attention-*` segment vars consumed via
+  `data-status-segment` (SSH host switcher, setup attention badge;
+  VS Code remote blue as profile data). Defaults reproduce stock.
+  STYLING-ENGINE 119→126 done / 105 open; preview-tab italic stays
+  open (no preview tabs yet).
+- 2026-12-27: Styling §Q omnibar/palette parameters: omnibar
+  width per location + min/max, palette width/list height/row
+  height+padding/radius/shadow (chaining into dialog vars),
+  group-header and shortcut styling, search icon/clear sizes —
+  24 vars registered in the theme editor (Omnibar group) with
+  matching index.css defaults, consumed centrally by data-slot;
+  stock geometry unchanged, no profile special cases.
 - 2026-12-27: styling §G shape slice: radius scale
   `--radius-sm/md/lg/xl/2xl/full` registered (derived from `--radius`,
   Tailwind `rounded-*` resolves through them), `--menu/dialog/popover/
@@ -898,6 +917,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   7/7, kicad-smoke all ok, parity 46 checked / 485 open. Based on
   slice 6 branch (unmerged); merge slice 6 then slice 7, API restart
   after merge.
+
+- 2026-12-27: styling §R/§S transient + controls parameters: 59 vars
+  registered (Transient/Controls groups) with stock defaults —
+  menu-row/separator, dialog width-scale/padding, tooltip, toast,
+  sheet, button, input, checkbox, switch, slider, segmented, kbd.
+  Consumption centralised by data-slot in index.css; dialog/toast/
+  sheet/kbd vars live in the primitives where unlayered CSS would
+  clobber caller utilities. Toast position/duration settings remain
+  open. Branch also merges main + §O/§P/§Q styling slices.
 - 2026-12-27: Image slice 5 (colour + print, plan
   `docs/plans/photoshop-editor.md` §8): `src/server/image-color.ts` —
   colour modes (RGB/grayscale/CMYK/Lab/indexed median-cut palette +
@@ -1116,3 +1144,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   and a text-effect marker (balanced-bracket wrapper parser).
   Unit tests 22/22 document suites, Typst compile verified.
   3 parity boxes flipped (35 checked / 754 remain).
+- 2026-12-27: Styling §T + §L (editor/terminal geometry, menubar,
+  layout controls; stacked on §R/§S branch): 23 vars registered
+  (Editor/Terminal/Shell groups) with matching index.css defaults,
+  stock look unchanged. `--editor-line-height` 0 = density preset,
+  positive overrides; gutter/min-chars/cursor/padding/minimap
+  scale/max-column/opacity read in `useMonacoOptions` + Monaco theme
+  palette, clamped via new pure `parseThemeVarNumber` (unit-tested).
+  Terminal padding/line-height/letter-spacing/cursor-width vars
+  (xterm options live on theme change). `--menubar-item-*` +
+  `--layout-controls-*` consumed by data-slot/shell-element CSS;
+  bars keep chrome element height per spacing contract.
+  STYLING-ENGINE 155→162 done / 74 open; breadcrumb + title-text
+  boxes annotated (no such elements yet). Client-only, hard-reload.

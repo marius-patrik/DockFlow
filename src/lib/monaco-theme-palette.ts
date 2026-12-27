@@ -1,5 +1,6 @@
 import { withAlpha } from '@/lib/color/with-alpha';
-import { themeColorHex } from '@/lib/theme';
+import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
+import { computedThemeVar, themeColorHex } from '@/lib/theme';
 
 function hexVar(name: string, fallback: string): string {
   // Normalise ALL colours: expand #rgb/#rgba, convert oklch/rgba, safe
@@ -83,5 +84,8 @@ export function monacoThemePalette(dark: boolean) {
     indentGuide,
     primary,
     primaryForeground,
+    // Minimap foreground opacity var (§T); 0.75 = the previous fixed
+    // #000000c0/#ffffffc0 alpha.
+    minimapOpacity: parseThemeVarNumber(computedThemeVar('--editor-minimap-opacity'), 0.75, 0, 1),
   };
 }

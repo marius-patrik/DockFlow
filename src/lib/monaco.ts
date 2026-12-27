@@ -3,6 +3,7 @@ import * as monaco from 'monaco-editor';
 import { useEffect, useMemo } from 'react';
 import { buildMonacoTheme } from '@/lib/build-monaco-theme';
 import { readClipboardText, registerClipboardProvider, writeClipboardText } from '@/lib/clipboard';
+import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { useSetting } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
 import { useAppStore } from '@/store/app-store';
@@ -117,20 +118,28 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
         typeof window !== 'undefined' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     const shellSpacing = Number.parseFloat(computedThemeVar('--main-gap')) || 4;
+    // Editor geometry vars (STYLING-ENGINE §T). Line height 0 = density
+    // preset; a positive var value is an explicit override.
+    const varNumber = (name: string, fallback: number, min: number, max: number) =>
+      parseThemeVarNumber(computedThemeVar(name), fallback, min, max);
+    const lineHeightVar = varNumber('--editor-line-height', 0, 0, 2.5);
+    const editorPaddingY = varNumber('--editor-padding-y', shellSpacing, 0, 32);
     const options: MonacoEditorOptions = {
       fontFamily: computedThemeVar('--font-mono') || 'ui-monospace, monospace',
       fontSize: typeof editorFontSize === 'number' ? editorFontSize : 13,
-      lineHeight: compact ? 1.4 : spacious ? 1.7 : 1.55,
-      letterSpacing: 0,
+      lineHeight: lineHeightVar > 0 ? lineHeightVar : compact ? 1.4 : spacious ? 1.7 : 1.55,
+      letterSpacing: varNumber('--editor-letter-spacing', 0, -2, 4),
       fontLigatures: true,
       automaticLayout: true,
       scrollBeyondLastLine: false,
       smoothScrolling: !reducedMotion,
       cursorBlinking: reducedMotion ? 'solid' : 'smooth',
       cursorSmoothCaretAnimation: reducedMotion ? 'off' : 'on',
-      cursorWidth: 2,
+      cursorWidth: varNumber('--editor-cursor-width', 2, 1, 8),
       renderLineHighlight: 'gutter',
       lineNumbers: zenMode && zenHideLineNumbers !== false ? 'off' : 'on',
+      lineNumbersMinChars: Math.round(varNumber('--editor-line-number-min-chars', 5, 1, 10)),
+      lineDecorationsWidth: varNumber('--editor-gutter-width', 10, 0, 40),
       renderWhitespace: 'selection',
       renderControlCharacters: false,
       occurrencesHighlight: 'singleFile',
@@ -149,7 +158,8 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
         side: 'right',
         showSlider: 'mouseover',
         renderCharacters: false,
-        scale: 1,
+        scale: varNumber('--editor-minimap-scale', 1, 0.5, 3),
+        maxColumn: Math.round(varNumber('--editor-minimap-max-column', 120, 40, 240)),
         ...minimap,
       },
       scrollbar: {
@@ -161,7 +171,7 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
         alwaysConsumeMouseWheel: false,
         ...scrollbar,
       },
-      padding: { top: shellSpacing, bottom: shellSpacing, ...padding },
+      padding: { top: editorPaddingY, bottom: editorPaddingY, ...padding },
       stickyScroll: { enabled: true },
       contextmenu: false,
       mouseWheelZoom: false,
