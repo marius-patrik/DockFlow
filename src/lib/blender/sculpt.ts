@@ -3,6 +3,7 @@ import { faceCentroid, faceNormal, meshEdges } from './mesh-geometry';
 export { dynamicTopology, voxelRemesh } from './sculpt-remesh';
 
 import type { BlenderMesh, Vec3 } from './scene-types';
+import { cloneMultires, multiresOf, syncMultiresAfterEdit } from './sculpt-multires';
 
 /** Sculpt mode engine (slice 14, parity §6): deterministic brush
  * strokes over the editable mesh, executed server-side. A stroke is
@@ -189,7 +190,8 @@ export function sculptDataOf(mesh: BlenderMesh): SculptData {
       ? ([clamp(c[0], 0, 1), clamp(c[1], 0, 1), clamp(c[2], 0, 1)] as Vec3)
       : ([1, 1, 1] as Vec3);
   });
-  return { mask, faceSets, colors };
+  const multires = multiresOf(mesh);
+  return { mask, faceSets, colors, ...(multires ? { multires: cloneMultires(multires) } : {}) };
 }
 
 export function cloneSculptMesh(mesh: BlenderMesh): BlenderMesh {
@@ -502,7 +504,7 @@ export function applySculptStroke(
       }
     }
   }
-  return result;
+  return syncMultiresAfterEdit(result);
 }
 
 export type SculptFilterType =
@@ -624,7 +626,7 @@ export function applySculptFilter(
     });
     result = { ...result, sculpt: data };
   }
-  return result;
+  return syncMultiresAfterEdit(result);
 }
 
 export type SculptMaskOperator =
@@ -668,7 +670,7 @@ export function applySculptMaskOperator(
       }
     });
   }
-  return result;
+  return syncMultiresAfterEdit(result);
 }
 
 export type SculptFaceSetOperator = 'byNormals' | 'randomColors' | 'clear' | 'expand' | 'shrink';
@@ -685,7 +687,7 @@ export function applySculptFaceSetOperator(
   const data = result.sculpt as SculptData;
   if (operator === 'clear') {
     data.faceSets = data.faceSets.map(() => 0);
-    return result;
+    return syncMultiresAfterEdit(result);
   }
   if (operator === 'byNormals') {
     data.faceSets = result.faces.map((face) => {
@@ -695,7 +697,7 @@ export function applySculptFaceSetOperator(
       );
       return axis * 2 + ((n[axis] as number) >= 0 ? 1 : 2);
     });
-    return result;
+    return syncMultiresAfterEdit(result);
   }
   if (operator === 'randomColors') {
     let state = (options.seed ?? 1) >>> 0 || 1;
@@ -704,7 +706,7 @@ export function applySculptFaceSetOperator(
       state = (state * 1664525 + 1013904223) >>> 0;
       return 1 + Math.floor((state / 4294967296) * count);
     });
-    return result;
+    return syncMultiresAfterEdit(result);
   }
   // expand / shrink across shared edges
   const activeId = Math.max(1, Math.round(options.activeId ?? 1));
@@ -729,7 +731,7 @@ export function applySculptFaceSetOperator(
     }
     return id === activeId && neighbourIds.some((n) => n !== activeId) ? 0 : id;
   });
-  return result;
+  return syncMultiresAfterEdit(result);
 }
 
 export interface SculptStatistics {
