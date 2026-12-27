@@ -130,7 +130,7 @@
 - [x] Enclose characters (circle, box, triangle, diamond) — Enclose/phonetic/fit toolbar submenu (4 shapes, shrink-text/enlarge-symbol styles), editor border/SVG-stroke rendering, Typst box stroke+radius with marker round-trip unit-tested + typst compile verified 2026-12-27 (triangle/diamond render as box in PDF; Typst has no symbol form)
 - [x] Phonetic guide (ruby text) — guide text via transient bar, alignment left/center/right/distributed, editor ::before guide above base, Typst two-row stack renders guide above base with marker round-trip unit-tested + typst compile verified 2026-12-27 (guide font/size/offset options remain)
 - [x] Character width / fit text — width presets 1–10cm + arbitrary cm entry (0.1–50), editor justified inter-character stretch, Typst fixed-width box + justified paragraph round-trip unit-tested + typst compile verified 2026-12-27
-- [ ] East Asian layout: horizontal-in-vertical, combine characters
+- [x] East Asian layout: horizontal-in-vertical, combine characters — Enclose/phonetic/fit submenu modes, editor text-combine-upright / two-row combine CSS, Typst marker round-trip unit-tested + typst compile verified 2026-12-27 (PDF renders run normally; Typst has no vertical-text layout)
 - [x] Right-to-left / left-to-right text direction — Paragraph submenu LTR/RTL/default, editor direction + dir attr, Typst #text(dir:) round-trip unit-tested + compile verified 2026-12-27
 - [x] Language tagging per run (proofing language) — OpenType submenu language presets (en-GB/en-US/sk/cs/de/fr/ar/he, any BCP 47 tag stored), editor lang attr, Typst #text(lang:/region:) round-trip unit-tested + compile verified 2026-12-27 (proofing engine itself in §9)
 
@@ -143,7 +143,7 @@
 - [ ] Sort paragraphs / table rows (text, number, date; ascending/descending; header row)
 - [ ] Show/hide formatting marks (¶, Ctrl+Shift+8)
 - [ ] Align left / center / right / justify (Ctrl+L/E/R/J)
-- [ ] Distributed alignment
+- [x] Distributed alignment — Alignment submenu Distributed (justify incl. last line, inter-character), editor text-justify: distribute CSS, Typst #par(justify:) + marker round-trip unit-tested + typst compile verified 2026-12-27
 - [x] Line spacing: single, 1.15, 1.5, double, exact, at least, multiple — toolbar presets (multiple 1–3, exact/at-least pt), Typst leading round-trip unit-tested 2026-12-27 (at-least approximates exact in Typst)
 - [x] Space before / after paragraph — toolbar pt presets, Typst block above/below round-trip unit-tested 2026-12-27
 - [x] Add/remove space before/after commands — toolbar toggles 12pt, unit-tested round-trip 2026-12-27
@@ -154,7 +154,7 @@
 - [x] Horizontal line insertion — verified headless <hr> 2026-12-27
 - [ ] Paragraph dialog: indents (left/right/first-line/hanging), spacing, alignment — partial 2026-12-27: left/right indent presets (0/1.27/2.54cm) + first-line/hanging in Paragraph submenu, editor CSS + Typst inset/first-line-indent round-trip unit-tested + typst compile verified; arbitrary-value dialog entry remains
 - [x] Paragraph dialog: line/page breaks — widow/orphan, keep with next, keep lines together, page break before, suppress line numbers, don't hyphenate — Paragraph submenu toggles, editor break/widow/hyphens CSS, Typst sticky/breakable/pagebreak/hyphenate round-trip unit-tested + typst compile verified 2026-12-27 (widow/suppress ride Typst marker comment; no line-number rendering yet)
-- [ ] Paragraph dialog: outline level, text direction, Asian typography options — partial 2026-12-27: outline level body-text/1–9 stored + Typst marker round-trip; text direction landed 2026-12-27 (Paragraph submenu + Typst #text(dir:)); Asian typography remains
+- [x] Paragraph dialog: outline level, text direction, Asian typography options — outline level body-text/1–9, LTR/RTL direction, Asian line-break standard/strict + hanging punctuation + Latin mid-word wrap in Paragraph submenu, editor CSS + Typst marker round-trip unit-tested + typst compile verified 2026-12-27 (preset menu, not a dialog)
 - [ ] Tabs dialog: tab stops, alignment, leader dots
 - [ ] Ruler tab-stop drag, indent markers drag (§10)
 

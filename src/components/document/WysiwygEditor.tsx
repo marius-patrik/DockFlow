@@ -313,6 +313,7 @@ const CharacterFormatMark = Mark.create({
         'rubyText',
         'rubyAlign',
         'fitTextWidthCm',
+        'eastAsianLayout',
       ].map((name) => [name, { default: null }]),
     );
   },
@@ -350,6 +351,7 @@ const CharacterFormatMark = Mark.create({
             rubyText: el.getAttribute('data-ruby-text'),
             rubyAlign: el.getAttribute('data-ruby-align'),
             fitTextWidthCm: num('data-fit-text-width-cm'),
+            eastAsianLayout: el.getAttribute('data-east-asian-layout'),
           });
         },
       },
@@ -383,6 +385,7 @@ const CharacterFormatMark = Mark.create({
     if (format.rubyText) attrs['data-ruby-text'] = format.rubyText;
     if (format.rubyAlign) attrs['data-ruby-align'] = format.rubyAlign;
     if (format.fitTextWidthCm) attrs['data-fit-text-width-cm'] = String(format.fitTextWidthCm);
+    if (format.eastAsianLayout) attrs['data-east-asian-layout'] = format.eastAsianLayout;
     const style = characterFormatStyle(format);
     if (style) attrs.style = style;
     return ['span', attrs, 0];
@@ -430,6 +433,10 @@ const PARAGRAPH_FORMAT_ATTRS = [
   'dontHyphenate',
   'suppressLineNumbers',
   'textDirection',
+  'distributedAlign',
+  'lineBreakRules',
+  'hangingPunctuation',
+  'allowLatinWrap',
 ] as const;
 const STRING_FORMAT_ATTRS = new Set([
   'lineSpacingMode',
@@ -438,6 +445,7 @@ const STRING_FORMAT_ATTRS = new Set([
   'borderColor',
   'borderStyle',
   'textDirection',
+  'lineBreakRules',
 ]);
 const BOOLEAN_FORMAT_ATTRS = new Set([
   'keepWithNext',
@@ -446,6 +454,9 @@ const BOOLEAN_FORMAT_ATTRS = new Set([
   'pageBreakBefore',
   'dontHyphenate',
   'suppressLineNumbers',
+  'distributedAlign',
+  'hangingPunctuation',
+  'allowLatinWrap',
 ]);
 const ParagraphFormatExtension = Extension.create({
   name: 'paragraphFormat',
@@ -1358,7 +1369,12 @@ export function WysiwygEditor({
             return {
               id: 'document.character-layout',
               label: t('document.characterLayout', 'Enclose / phonetic / fit'),
-              checked: Boolean(format.enclose || format.rubyText || format.fitTextWidthCm),
+              checked: Boolean(
+                format.enclose ||
+                  format.rubyText ||
+                  format.fitTextWidthCm ||
+                  format.eastAsianLayout,
+              ),
               submenu: [
                 item(
                   'enclose-none',
@@ -1426,6 +1442,25 @@ export function WysiwygEditor({
                     { fitTextWidthCm: width },
                     format.fitTextWidthCm === width,
                   ),
+                ),
+                item(
+                  'east-asian-none',
+                  `${t('document.eastAsianLayout', 'East Asian layout')}: ${t('document.fontDefault', 'Default')}`,
+                  { eastAsianLayout: null },
+                  !format.eastAsianLayout,
+                  true,
+                ),
+                item(
+                  'east-asian-horizontal-in-vertical',
+                  t('document.horizontalInVertical', 'Horizontal in vertical'),
+                  { eastAsianLayout: 'horizontal-in-vertical' },
+                  format.eastAsianLayout === 'horizontal-in-vertical',
+                ),
+                item(
+                  'east-asian-combine-characters',
+                  t('document.combineCharacters', 'Combine characters'),
+                  { eastAsianLayout: 'combine-characters' },
+                  format.eastAsianLayout === 'combine-characters',
                 ),
               ],
             };
@@ -1686,42 +1721,65 @@ export function WysiwygEditor({
             checked: editor.isActive('blockquote'),
             onSelect: () => chain().toggleBlockquote().run(),
           },
-          {
-            id: 'document.align',
-            label: t('document.align', 'Alignment'),
-            icon: toolbarAnimatedIcon(AlignLeftIcon),
-            separatorBefore: true,
-            submenu: [
-              {
-                id: 'document.align-left',
-                label: t('document.alignLeft', 'Align left'),
-                icon: toolbarAnimatedIcon(AlignLeftIcon),
-                checked: editor.isActive({ textAlign: 'left' }),
-                onSelect: () => chain().setTextAlign('left').run(),
-              },
-              {
-                id: 'document.align-center',
-                label: t('document.alignCenter', 'Align centre'),
-                icon: toolbarAnimatedIcon(AlignCenterIcon),
-                checked: editor.isActive({ textAlign: 'center' }),
-                onSelect: () => chain().setTextAlign('center').run(),
-              },
-              {
-                id: 'document.align-right',
-                label: t('document.alignRight', 'Align right'),
-                icon: toolbarAnimatedIcon(AlignRightIcon),
-                checked: editor.isActive({ textAlign: 'right' }),
-                onSelect: () => chain().setTextAlign('right').run(),
-              },
-              {
-                id: 'document.align-justify',
-                label: t('document.alignJustify', 'Justify'),
-                icon: AlignJustify,
-                checked: editor.isActive({ textAlign: 'justify' }),
-                onSelect: () => chain().setTextAlign('justify').run(),
-              },
-            ],
-          },
+          (() => {
+            const blockType = editor.isActive('heading') ? 'heading' : 'paragraph';
+            const distributed = Boolean(
+              normalizeParagraphFormat(editor.getAttributes(blockType)).distributedAlign,
+            );
+            const align = (value: 'left' | 'center' | 'right' | 'justify') => () =>
+              chain()
+                .setTextAlign(value)
+                .updateAttributes(blockType, { distributedAlign: null })
+                .run();
+            return {
+              id: 'document.align',
+              label: t('document.align', 'Alignment'),
+              icon: toolbarAnimatedIcon(AlignLeftIcon),
+              separatorBefore: true,
+              checked: distributed,
+              submenu: [
+                {
+                  id: 'document.align-left',
+                  label: t('document.alignLeft', 'Align left'),
+                  icon: toolbarAnimatedIcon(AlignLeftIcon),
+                  checked: !distributed && editor.isActive({ textAlign: 'left' }),
+                  onSelect: align('left'),
+                },
+                {
+                  id: 'document.align-center',
+                  label: t('document.alignCenter', 'Align centre'),
+                  icon: toolbarAnimatedIcon(AlignCenterIcon),
+                  checked: !distributed && editor.isActive({ textAlign: 'center' }),
+                  onSelect: align('center'),
+                },
+                {
+                  id: 'document.align-right',
+                  label: t('document.alignRight', 'Align right'),
+                  icon: toolbarAnimatedIcon(AlignRightIcon),
+                  checked: !distributed && editor.isActive({ textAlign: 'right' }),
+                  onSelect: align('right'),
+                },
+                {
+                  id: 'document.align-justify',
+                  label: t('document.alignJustify', 'Justify'),
+                  icon: AlignJustify,
+                  checked: !distributed && editor.isActive({ textAlign: 'justify' }),
+                  onSelect: align('justify'),
+                },
+                {
+                  id: 'document.align-distributed',
+                  label: t('document.alignDistributed', 'Distributed'),
+                  icon: AlignJustify,
+                  checked: distributed,
+                  onSelect: () =>
+                    chain()
+                      .setTextAlign('justify')
+                      .updateAttributes(blockType, { distributedAlign: true })
+                      .run(),
+                },
+              ],
+            };
+          })(),
           (() => {
             const blockType = editor.isActive('heading') ? 'heading' : 'paragraph';
             const format: ParagraphFormat = normalizeParagraphFormat(
@@ -1973,6 +2031,33 @@ export function WysiwygEditor({
                   label: t('document.textDirectionRtl', 'Right-to-left'),
                   checked: format.textDirection === 'rtl',
                   onSelect: () => setFormat({ textDirection: 'rtl' }),
+                },
+                {
+                  id: 'document.line-break.standard',
+                  label: t('document.lineBreakStandard', 'Asian line breaks: standard'),
+                  separatorBefore: true,
+                  checked: (format.lineBreakRules ?? 'standard') === 'standard',
+                  onSelect: () => setFormat({ lineBreakRules: 'standard' }),
+                },
+                {
+                  id: 'document.line-break.strict',
+                  label: t('document.lineBreakStrict', 'Asian line breaks: strict'),
+                  checked: format.lineBreakRules === 'strict',
+                  onSelect: () => setFormat({ lineBreakRules: 'strict' }),
+                },
+                {
+                  id: 'document.hanging-punctuation',
+                  label: t('document.hangingPunctuation', 'Allow hanging punctuation'),
+                  checked: format.hangingPunctuation === true,
+                  onSelect: () =>
+                    setFormat({ hangingPunctuation: format.hangingPunctuation ? null : true }),
+                },
+                {
+                  id: 'document.allow-latin-wrap',
+                  label: t('document.allowLatinWrap', 'Allow Latin text to wrap mid-word'),
+                  checked: format.allowLatinWrap === true,
+                  onSelect: () =>
+                    setFormat({ allowLatinWrap: format.allowLatinWrap ? null : true }),
                 },
               ],
             };

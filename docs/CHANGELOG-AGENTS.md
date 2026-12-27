@@ -1435,3 +1435,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP); panel Assembly section. CAD input schemas + assembly
   expansion split out of the cad router. 24 parity boxes flipped
   (110 checked), analytic interference/clearance smoke + unit tests.
+- 2026-12-27 document: East Asian layout (horizontal-in-vertical / combine characters), distributed alignment, Asian typography (line-break rules, hanging punctuation, Latin mid-word wrap) — editor CSS + Typst marker round-trips unit-tested, typst compile verified; justify alignment now serialises as #par(justify: true) (was invalid #align(justify)). Parity 41→44 checked.
