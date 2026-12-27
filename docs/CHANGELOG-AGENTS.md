@@ -4978,3 +4978,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   smart shuffle seed; `music.dynamicMix*`/`tasteProfile`/
   `saveDynamicMix` auto-MCP, Mixes section, EN/CS/SK.
   8 boxes flipped (322/166).
+
+- 2026-12-27: Music slice 39 library sources & ingestion: pure `music-library-sources` engine (10-kind catalogue, junk-tolerant source records with credentials never retained, ingest classification, incremental/full manifest scan diff, watch-event debounce coalescing, scan progress/ETA, chunked resumable-upload plan, Subsonic/Jellyfin/WebDAV/S3/SMB config validation with endpoints + redaction, viewer/player/editor share access + isolation), `music.librarySourceCatalogue/classifyIngest/planLibraryScan/watchPlan/scanProgress/uploadPlan/validateRemoteSource/libraryShareAccess` auto-MCP, Music → Sources sidebar section with drag-and-drop import; unit 9/9, smoke ok; 8 parity boxes flipped (330 checked / 158 open). Live remote mirror/watcher/chunk transport remain stated partials.

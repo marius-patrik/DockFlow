@@ -29,23 +29,23 @@
 
 ## Library — sources & ingestion
 
-- [ ] Add local folder as library source (recursive)
-- [ ] Add single files / drag-and-drop files into library
-- [ ] Add multiple library roots with per-root enable/disable
-- [ ] Watch folders for changes (add/remove/rename) with debounce
-- [ ] Manual rescan (full and incremental, changed-files-only)
-- [ ] Scan progress with counts, ETA, cancel, and error list
-- [ ] Import from Explorer panel (send-to Music)
-- [ ] Import from browser downloads / clipboard audio files
-- [ ] Upload audio files from client device to server library (resumable, chunked)
+- [x] Add local folder as library source (recursive) — workspace roots + chunked recursive scan (slices 25/27/39)
+- [x] Add single files / drag-and-drop files into library — Music → Sources drop zone classifies then imports audio (slice 39)
+- [x] Add multiple library roots with per-root enable/disable — `music.libraryRoots` up to 16 roots (slices 27/39)
+- [ ] Watch folders for changes (add/remove/rename) with debounce — `coalesceWatchEvents` debounce/rename/cancel engine + `music.watchPlan` (slice 39); live watcher wiring remains
+- [x] Manual rescan (full and incremental, changed-files-only) — scan-now chunked scan + `music.planLibraryScan` manifest diff (slices 25/39)
+- [x] Scan progress with counts, ETA, cancel, and error list — Performance scan progress/ETA/cancel checkpoint + `music.scanProgress` (slices 25/39)
+- [x] Import from Explorer panel (send-to Music) — Open in Music / Add to Music library (slice 22, verified slice 39 catalogue)
+- [x] Import from browser downloads / clipboard audio files — dropped/picked download files classify + import in Music → Sources (slice 39)
+- [ ] Upload audio files from client device to server library (resumable, chunked) — validated upload live + `music.uploadPlan` chunk/resume plan (slice 39); chunk transport remains
 - [x] Import M3U/M3U8/PLS/XSPF playlists with relative-path resolution (slice 14: base-folder resolution, matching report)
 - [x] Import iTunes/Music library XML (slice 14: every embedded playlist imported, master lists skipped)
 - [x] Import Spotify/Apple Music playlist exports (CSV/JSON/text tracklists, matched to local files) (slice 14: ISRC/location/normalised artist-title matching with confidence)
-- [ ] Import from Subsonic/Navidrome server (library mirror)
-- [ ] Import from Jellyfin server (library mirror)
-- [ ] Import from WebDAV share
-- [ ] Import from S3-compatible bucket
-- [ ] Import from SMB/NFS mounted path (server-side path)
+- [ ] Import from Subsonic/Navidrome server (library mirror) — config + ping/album/stream endpoints validated, credential redacted (slice 39); live mirror needs user's server
+- [ ] Import from Jellyfin server (library mirror) — config + System/Info/auth/items endpoints validated (slice 39); live mirror needs user's server
+- [ ] Import from WebDAV share — collection URL + PROPFIND endpoint validated (slice 39); live mirror remains
+- [ ] Import from S3-compatible bucket — bucket/region/prefix validated, credentials in .env (slice 39); live mirror remains
+- [x] Import from SMB/NFS mounted path (server-side path) — mount on host, add mounted folder as library root; path validated in Sources (slice 39)
 - [x] Per-source storage quota and usage display — Music → Library health usage bars per source/residency against a user-set server quota (slice 30)
 - [x] Missing-file detection with relink suggestions (moved/renamed) — server-object scan, orphan-object candidates ranked by filename/size/duration, one-click relink (slice 30)
 - [x] Duplicate detection (same recording, multiple files) with keep-best flow — ISRC + folded artist/title/duration groups, scored keep-best (residency/lossless/bitrate), resolve merges favourite/rating and rewrites playlists (slice 30)
@@ -53,8 +53,8 @@
 - [x] Library statistics (tracks, albums, artists, hours, size, formats)
 - [x] Export library catalogue (CSV/JSON)
 - [x] Backup/restore library database + playlists — versioned `dockflow-music-backup` JSON (paths stripped to object basenames), merge restore skips existing recordings, relinks surviving objects, remaps playlists (slice 30)
-- [ ] Multi-account libraries (per-account isolation, host-access gated roots)
-- [ ] Shared library (owner shares read/play access to another account)
+- [ ] Multi-account libraries (per-account isolation, host-access gated roots) — per-account queries + `libraryShareAccess` isolation model (slice 39); root gating audit remains
+- [ ] Shared library (owner shares read/play access to another account) — viewer/player/editor access model + visible-sources filter (slice 39); share persistence remains
 
 ## Library residency — client device ⇄ server DB
 

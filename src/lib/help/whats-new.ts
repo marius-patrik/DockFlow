@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Music → Sources: every library source in one catalogue with your per-source counts, drag-and-drop audio import with classification, and Subsonic/Jellyfin/WebDAV/S3 remote-source configuration validation',
+    surface: 'Music → Sources',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Music → Mixes: daily and weekly mixes from your listening, On Repeat, Repeat Rewind, Discover Weekly, Release Radar, Blend with a second taste, decade Time Capsule, focus/workout/chill mood mixes and seed-based Smart Shuffle — play any mix or save it as a playlist',
     surface: 'Music → Mixes',
   },

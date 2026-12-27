@@ -716,10 +716,10 @@ image editor scopes, geometry-node breadth/zones, rigging/animation,
 physics, rendering, quadriflow/retopology.
 
 ### 5.16b Music (Spotify + Apple Music parity) — slices 1-38 in code
-Panel `music`; 488-item checklist in `docs/parity/music.md` (322 checked / 166 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+Panel `music`; 488-item checklist in `docs/parity/music.md` (330 checked / 158 open); plan + contract in `docs/plans/music-app.md`. Catalogue
 search (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, YouTube matching,
 magnet/YouTube/HTTP acquisition with rights attestation, client-device
-or server-DB residency, queue/playlists/smart playlists + dynamic mixes (daily/weekly/on-repeat/discover/release-radar/blend/time-capsule/mood/smart-shuffle, slice 38), library
+or server-DB residency, queue/playlists/smart playlists + dynamic mixes (daily/weekly/on-repeat/discover/release-radar/blend/time-capsule/mood/smart-shuffle, slice 38), library sources & ingestion (source catalogue, drag-and-drop classification/import, incremental scan diff, watch coalescing, chunked-upload plan, Subsonic/Jellyfin/WebDAV/S3 config validation, share access model, slice 39), library
 browsing/history/statistics/export, WebAudio EQ/speed/A-B loop/sleep
 timer, and metadata power (album artist/composer/genre/year/track/disc/
 rating/BPM/key tags, single + batch editor, genre/composer/year views),
