@@ -4294,3 +4294,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   conversation helpers, conversation/message procedure groups);
   barrel keeps public API + procedure names/order (8); helper unit
   tests 5/5, Biome clean, bun-build bundles the barrel.
+- Styling §T breadcrumb vars (2026-12-27,
+  `docs/plans/styling-breadcrumb.md`): 14 `--breadcrumb-*` theme vars
+  (Editor group) parameterise `EditorBreadcrumbs` height/padding/gap/
+  font/colours/separator/hover/item; stock defaults reproduce the
+  slim bar, VS Code ships 22px/13px + breadcrumb colours + transparent
+  hover as data in both modes. STYLING-ENGINE 183 done / 53 open.

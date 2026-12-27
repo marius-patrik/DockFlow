@@ -765,8 +765,12 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Minimap width/opacity vars (`--editor-minimap-max-column`
   is the width proxy Monaco exposes, `--editor-minimap-scale`,
   `--editor-minimap-opacity` feeds `minimap.foregroundOpacity`)
-- [ ] Breadcrumb height/font vars (no breadcrumb UI exists yet;
-  lands with that element)
+- [x] Breadcrumb height/font vars (`--breadcrumb-*` 14 vars:
+  height/padding/gap/font/size/weight/foreground/active/separator/
+  hover/item, Editor group; `EditorBreadcrumbs` consumes via
+  `[data-editor-breadcrumbs]`, stock defaults reproduce the slim
+  bar, VS Code ships 22px/13px + colours as data both modes;
+  `docs/plans/styling-breadcrumb.md`)
 - [x] Terminal padding vars (`--terminal-padding-x/-y` container
   inset, FitAddon accounts for it; `--terminal-line-height`/
   `-letter-spacing`/`-cursor-width` xterm options, live on theme

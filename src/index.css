@@ -1056,6 +1056,20 @@ svg.lucide.size-12,
   --editor-minimap-scale: 1;
   --editor-minimap-max-column: 120;
   --editor-minimap-opacity: 0.75;
+  --breadcrumb-height: 20px;
+  --breadcrumb-padding-x: 8px;
+  --breadcrumb-gap: 2px;
+  --breadcrumb-font: inherit;
+  --breadcrumb-font-size: 12px;
+  --breadcrumb-font-weight: 400;
+  --breadcrumb-foreground: var(--muted-foreground);
+  --breadcrumb-active-foreground: var(--foreground);
+  --breadcrumb-separator-color: var(--breadcrumb-foreground);
+  --breadcrumb-separator-size: 12px;
+  --breadcrumb-hover-background: var(--accent);
+  --breadcrumb-hover-foreground: var(--accent-foreground);
+  --breadcrumb-item-padding-x: 4px;
+  --breadcrumb-item-radius: var(--radius-sm);
   --terminal-background: #0a0a0a;
   --terminal-foreground: #e5e5e5;
   --terminal-cursor: #e5e5e5;
@@ -2586,6 +2600,40 @@ html[data-touch-mode="on"] {
   text-transform: var(--window-title-transform);
   opacity: var(--window-title-opacity);
   line-height: 1;
+}
+
+/* Editor breadcrumb bar (§T): geometry/colours from --breadcrumb-*
+   vars; component keeps layout/behaviour only. */
+[data-editor-breadcrumbs] {
+  height: var(--breadcrumb-height);
+  padding-inline: var(--breadcrumb-padding-x);
+  gap: var(--breadcrumb-gap);
+  font-family: var(--breadcrumb-font);
+  font-size: var(--breadcrumb-font-size);
+  font-weight: var(--breadcrumb-font-weight);
+  color: var(--breadcrumb-foreground);
+  line-height: 1;
+}
+[data-editor-breadcrumbs] [data-breadcrumb-segment] {
+  gap: var(--breadcrumb-gap);
+}
+[data-editor-breadcrumbs] [data-breadcrumb-item] {
+  gap: var(--breadcrumb-gap);
+  padding-inline: var(--breadcrumb-item-padding-x);
+  border-radius: var(--breadcrumb-item-radius);
+  height: 100%;
+}
+[data-editor-breadcrumbs] button[data-breadcrumb-item]:hover {
+  background: var(--breadcrumb-hover-background);
+  color: var(--breadcrumb-hover-foreground);
+}
+[data-editor-breadcrumbs] [data-breadcrumb-item][aria-current='page'] {
+  color: var(--breadcrumb-active-foreground);
+}
+[data-editor-breadcrumbs] [data-breadcrumb-separator] {
+  width: var(--breadcrumb-separator-size);
+  height: var(--breadcrumb-separator-size);
+  color: var(--breadcrumb-separator-color);
 }
 
 /* Omnibar internals, single-source: pill padding-inline is 1x minus its

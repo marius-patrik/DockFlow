@@ -185,6 +185,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title:
       'Editor syntax colours are fully themeable: constants, properties, parameters, namespaces, decorators, regexps and 16 more token kinds each have their own theme variable, and the VS Code profile matches Dark/Light Modern token colours exactly',
+    surface: 'Settings',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Editor breadcrumb bar is themeable: height, font, colours, separator and hover follow the theme; VS Code profile matches its 22px bar',
     surface: 'Code editor',
   },
   {
