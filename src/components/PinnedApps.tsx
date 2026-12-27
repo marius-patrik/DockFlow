@@ -27,7 +27,6 @@ import {
 import { clampDockDelay } from '@/lib/dock-rail/clamp-dock-delay';
 import { magnificationScaleAt } from '@/lib/dock-rail/magnification-scale-at';
 import { resolveRailOverflow } from '@/lib/dock-rail/resolve-rail-overflow';
-import { openPanel, PANEL_IDS, type PanelId, panelTitle, prefetchPanel } from '@/lib/layout';
 import { useReducedMotion } from '@/lib/motion-preference';
 import { clampPinnedHoverDelay } from '@/lib/pinned-hover/clamp-pinned-hover-delay';
 import {
@@ -299,7 +298,6 @@ interface PinnedAppButtonProps {
   dragProps?: ReturnType<ReturnType<typeof usePinnedDragReorder>['propsFor']>;
   /** Floating dock only: play the attention animation on launch. */
   attentionEnabled?: boolean;
-  dragProps: ReturnType<ReturnType<typeof usePinnedDragReorder>['propsFor']>;
 }
 
 function PinnedAppButton({
@@ -326,6 +324,8 @@ function PinnedAppButton({
   const tooltipsEnabled = useSetting<boolean>('appearance.tooltipsEnabled');
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
   const [cardOpen, setCardOpen] = useState(false);
+  const attention = resolveDockAttention(useSetting<string>('general.pinnedDockAttention'));
+  const [attentionRun, setAttentionRun] = useState(0);
   const button = (
     <button
       type="button"
@@ -334,7 +334,10 @@ function PinnedAppButton({
       data-highlight-active={active || undefined}
       aria-label={panelTitle(id)}
       aria-current={active || undefined}
-      onClick={() => openPanel(id)}
+      onClick={() => {
+        if (attentionEnabled && attention !== 'none' && !open) setAttentionRun((run) => run + 1);
+        openPanel(id);
+      }}
       onMouseEnter={() => prefetchPanel(id)}
       onFocus={() => prefetchPanel(id)}
       className={`relative flex shrink-0 items-center justify-center gap-1.5 rounded-(--radius) text-shell-foreground transition-[background-color,color,transform] duration-100 ${hoverClassName} ${
@@ -351,7 +354,14 @@ function PinnedAppButton({
         } as CSSProperties
       }
     >
-      <Icon size={iconSize} animateOnHover />
+      <span
+        key={attentionRun}
+        data-dock-attention={attentionRun > 0 ? attention : undefined}
+        onAnimationEnd={() => setAttentionRun(0)}
+        className="flex items-center justify-center"
+      >
+        <Icon size={iconSize} animateOnHover />
+      </span>
       {label ? <span className="text-xs whitespace-nowrap">{panelTitle(id)}</span> : null}
       {badge > 0 ? (
         <span
@@ -441,64 +451,6 @@ function PinnedAppButton({
               </button>
             ))}
           </div>
-  const attention = resolveDockAttention(useSetting<string>('general.pinnedDockAttention'));
-  const [attentionRun, setAttentionRun] = useState(0);
-  return (
-    <Tip content={panelTitle(id)} side={tooltipSide}>
-      <button
-        type="button"
-        {...ctxAttrs('pinned-app', { 'panel-id': id, label: panelTitle(id) })}
-        {...dragProps}
-        data-highlight-active={active || undefined}
-        aria-label={panelTitle(id)}
-        aria-current={active || undefined}
-        onClick={() => {
-          if (attentionEnabled && attention !== 'none' && !open) {
-            setAttentionRun((run) => run + 1);
-          }
-          openPanel(id);
-        }}
-        onMouseEnter={() => prefetchPanel(id)}
-        onFocus={() => prefetchPanel(id)}
-        className={`relative flex shrink-0 items-center justify-center gap-1.5 rounded-(--radius) text-shell-foreground transition-[background-color,color,transform] duration-100 ${hoverClassName} ${
-          label ? 'px-2' : ''
-        } ${dragging ? 'opacity-40' : ''}`}
-        style={
-          {
-            width: label ? undefined : buttonSize,
-            height: buttonSize,
-            minWidth: buttonSize,
-            borderRadius: buttonRadius,
-            transform: scale !== 1 ? `scale(${scale})` : undefined,
-            transformOrigin,
-          } as CSSProperties
-        }
-      >
-        <span
-          key={attentionRun}
-          data-dock-attention={attentionRun > 0 ? attention : undefined}
-          onAnimationEnd={() => setAttentionRun(0)}
-          className="flex items-center justify-center"
-        >
-          <Icon size={iconSize} animateOnHover />
-        </span>
-        {label ? <span className="text-xs whitespace-nowrap">{panelTitle(id)}</span> : null}
-        {badge > 0 ? (
-          <span
-            data-activity-badge=""
-            className="absolute top-1.5 right-1 rounded-full bg-primary px-1 text-[9px] leading-3.5 text-primary-foreground"
-          >
-            {badge}
-          </span>
-        ) : open && showIndicator ? (
-          <span
-            className="absolute bottom-0.5 left-1/2 -translate-x-1/2 rounded-full"
-            style={{
-              width: 'var(--dock-indicator-size, 4px)',
-              height: 'var(--dock-indicator-size, 4px)',
-              background: 'var(--dock-indicator-background, var(--primary))',
-            }}
-          />
         ) : null}
       </PreviewCardContent>
     </PreviewCard>
