@@ -39,6 +39,7 @@ import {
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import { VSCODE_COLOR_MAP } from '@/lib/vscode-color-map';
 import chatgptManifest from '../../profiles/chatgpt/profile.json';
 import claudeManifest from '../../profiles/claude/profile.json';
 import dockflowColor from '../../profiles/dockflow/color.json';
@@ -957,43 +958,6 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
   });
 }
 
-const VSCODE_COLOR_MAP: Record<string, string> = {
-  'editor.background': '--editor-background',
-  'editor.foreground': '--editor-foreground',
-  'editor.lineHighlightBackground': '--editor-line-highlight',
-  'editor.selectionBackground': '--editor-selection',
-  'editorCursor.foreground': '--editor-cursor',
-  'editorLineNumber.foreground': '--editor-line-number',
-  'editorLineNumber.activeForeground': '--editor-line-number-active',
-  'editorIndentGuide.background1': '--editor-indent-guide',
-  'editorWidget.background': '--editor-widget-background',
-  'editorWidget.border': '--editor-widget-border',
-  'sideBar.background': '--sidebar',
-  'sideBar.foreground': '--sidebar-foreground',
-  'list.activeSelectionBackground': '--sidebar-accent',
-  'list.activeSelectionForeground': '--sidebar-accent-foreground',
-  'activityBar.background': '--shell-background',
-  'statusBar.background': '--statusbar-background',
-  'statusBar.foreground': '--statusbar-foreground',
-  'titleBar.activeBackground': '--titlebar-background',
-  'titleBar.activeForeground': '--titlebar-foreground',
-  'tab.activeBackground': '--tab-active-background',
-  'tab.activeForeground': '--tab-active-foreground',
-  'tab.inactiveBackground': '--tab-background',
-  'tab.inactiveForeground': '--tab-foreground',
-  'tab.border': '--tab-border',
-  'panel.background': '--background',
-  'terminal.background': '--terminal-background',
-  'terminal.foreground': '--terminal-foreground',
-  'button.background': '--primary',
-  'button.foreground': '--primary-foreground',
-  'input.background': '--card',
-  'input.border': '--input',
-  focusBorder: '--ring',
-  'badge.background': '--sidebar-primary',
-  'badge.foreground': '--sidebar-primary-foreground',
-  'scrollbarSlider.background': '--scrollbar-thumb',
-};
 
 /** Convert a VS Code theme JSON document into a colour-only profile. */
 export function vscodeThemeProfile(doc: Record<string, unknown>): ProfileFolder | null {
