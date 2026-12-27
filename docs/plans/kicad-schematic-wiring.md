@@ -1,6 +1,6 @@
 # PCB slice 28 — schematic wires, buses, labels
 
-Status: building (2026-12-27). Parity: `docs/parity/kicad.md` §2
+Status: done (2026-12-27), parity 311 → 330 checked / 201 open (19 boxes flipped). Parity: `docs/parity/kicad.md` §2
 "Wires, buses, and connections" + label boxes in "Labels and hierarchy"
 (sheet placement/navigation stays a later slice).
 
