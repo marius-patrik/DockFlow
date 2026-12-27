@@ -2247,3 +2247,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   Parity 159→162 checked / 14 open; unit tests 7/7 new
   (`github-diff`), github-smoke 46/46. Live GitHub data not exercised
   (no test token).
+
+- 2026-12-27: Repository parity slice 21, organisation settings
+  (164/176): pure `src/lib/github-org-settings.ts` (15-field member
+  privilege catalogue, Actions-permissions/pattern normalisation,
+  audit-phrase building + entry summary, SAML state summary),
+  `src/server/github-org-settings.ts` (settings aggregate with
+  per-section settling, profile/privilege PATCH, org Actions +
+  allowed-actions + workflow-permissions writes, raw audit-log
+  route, GraphQL SAML state; auto-MCP), org Settings tab
+  (`org-settings.tsx`) reusing slice-7 scoped org secrets/variables.
+  SAML is display-only (no write API), stated in the UI.

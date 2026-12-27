@@ -186,8 +186,8 @@
 - [x] Members, invitations, roles — slice 2
 - [x] Teams: list/create/edit, members, repo permissions, nested teams — slice 2
 - [x] Outside collaborators — slice 2
-- [ ] Org settings: profile, privileges, Actions, secrets, audit log
-- [ ] SAML/SSO state display
+- [x] Org settings: profile, privileges, Actions, secrets, audit log — slice 21 (Settings tab on the organisation page: profile editor, 15 member-privilege fields from the pure catalogue, Actions enabled/allowed/SHA-pinning + allowed-action patterns + workflow-token defaults, org secrets/variables with visibility via the slice-7 scoped procedures, audit log with actor/action filters; owner-only sections degrade to role notes)
+- [x] SAML/SSO state display — slice 21 (GraphQL samlIdentityProvider + externalIdentities count, SSO URL/issuer/digest/signature shown; GitHub has no SAML write API for user tokens, stated in the UI)
 
 ## 13. Projects
 
