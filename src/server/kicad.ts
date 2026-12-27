@@ -110,6 +110,7 @@ import { kicadSymbolRouter } from './kicad-symbol';
 import { kicadTransferRouter } from './kicad-transfer';
 import { kicadVerifyRouter } from './kicad-verify';
 import { kicadView3dRouter } from './kicad-view3d';
+import { kicadZonesRouter } from './kicad-zones';
 import { protectedProcedure, t } from './procedure';
 
 function symbolSummary(def: SymbolDef) {
@@ -130,6 +131,7 @@ export const kicadRouter = t.router({
   setup: kicadSetupRouter,
   placement: kicadPlacementRouter,
   routing: kicadRoutingRouter,
+  zones: kicadZonesRouter,
   view3d: kicadView3dRouter,
   symbol: kicadSymbolRouter,
   footprint: kicadFootprintRouter,

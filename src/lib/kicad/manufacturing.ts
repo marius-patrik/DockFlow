@@ -180,10 +180,22 @@ function plotLayer(board: Board, layer: string, options: GerberPlotOptions = {})
       writer.draw(track.start[0], track.start[1], track.end[0], track.end[1], track.width);
     }
     for (const via of board.vias) writer.flash('circle', via.size, via.size, via.x, via.y);
-    for (const zone of board.zones.filter((z) => z.layer === layer)) writer.region(zone.polygon);
+    for (const zone of board.zones) {
+      const filled = (zone.filledPolygons ?? []).filter((entry) => entry.layer === layer);
+      if (filled.length) for (const entry of filled) writer.region(entry.polygon);
+      else if ((zone.layers ?? [zone.layer]).includes(layer) && !zone.keepout?.copperPour)
+        writer.region(zone.polygon);
+    }
   }
   for (const graphic of board.graphics.filter((g) => g.layer === layer)) {
-    if (graphic.kind === 'line') {
+    if (graphic.kind === 'polygon' && graphic.polygon?.length) {
+      if (graphic.filled) writer.region(graphic.polygon);
+      else
+        graphic.polygon.forEach((point, i) => {
+          const next = graphic.polygon?.[(i + 1) % (graphic.polygon?.length ?? 1)] ?? point;
+          writer.draw(point[0], point[1], next[0], next[1], graphic.width || 0.1);
+        });
+    } else if (graphic.kind === 'line') {
       writer.draw(
         graphic.start[0],
         graphic.start[1],

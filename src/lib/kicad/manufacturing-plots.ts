@@ -61,8 +61,13 @@ function layerItems(board: Board, layer: string): DrawItem[] {
     for (const via of board.vias) {
       items.push({ kind: 'circle', points: [[via.x, via.y]], width: via.size, filled: true });
     }
-    for (const zone of board.zones.filter((z) => z.layer === layer)) {
-      items.push({ kind: 'polygon', points: zone.polygon, width: 0.05, filled: true });
+    for (const zone of board.zones) {
+      const filled = (zone.filledPolygons ?? []).filter((entry) => entry.layer === layer);
+      if (filled.length)
+        for (const entry of filled)
+          items.push({ kind: 'polygon', points: entry.polygon, width: 0.05, filled: true });
+      else if ((zone.layers ?? [zone.layer]).includes(layer) && !zone.keepout?.copperPour)
+        items.push({ kind: 'polygon', points: zone.polygon, width: 0.05, filled: true });
     }
   }
   for (const graphic of board.graphics.filter((g) => g.layer === layer)) {
