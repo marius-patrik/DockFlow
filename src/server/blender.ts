@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { TRPCError } from '@trpc/server';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { blenderScenes } from '../db/schema';
 import { defaultConstraint, evaluateTransform } from '../lib/blender/evaluate-constraints';
@@ -11,9 +11,13 @@ import {
   defaultCurve,
   evaluateCurveMesh,
 } from '../lib/blender/evaluate-curve';
+import { defaultLattice } from '../lib/blender/evaluate-lattice';
 import { defaultMetaball, evaluateMetaballFamilyMesh } from '../lib/blender/evaluate-metaball';
-import { defaultText } from '../lib/blender/evaluate-text';
 import { defaultModifier, evaluateModifiers } from '../lib/blender/evaluate-modifiers';
+import { defaultPointCloud, evaluatePointCloudMesh } from '../lib/blender/evaluate-point-cloud';
+import { defaultSurface, evaluateSurfaceMesh } from '../lib/blender/evaluate-surface';
+import { defaultText } from '../lib/blender/evaluate-text';
+import { defaultVolume, evaluateVolumeMesh } from '../lib/blender/evaluate-volume';
 import { exportGltf } from '../lib/blender/export-gltf';
 import { importGltfObjects } from '../lib/blender/import-gltf';
 import {
@@ -22,6 +26,12 @@ import {
   meshStatistics,
 } from '../lib/blender/mesh-operators';
 import { primitiveMesh } from '../lib/blender/primitive-mesh';
+import {
+  defaultCamera,
+  defaultEmpty,
+  defaultLight,
+  defaultSpeaker,
+} from '../lib/blender/scene-objects';
 import {
   type BlenderConstraint,
   type BlenderModifier,
@@ -32,12 +42,32 @@ import {
 } from '../lib/blender/scene-types';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { curveInput, curveOperatorInput } from './blender-curve-input';
+import { latticeProcedures } from './blender-lattice';
+import { latticeInput } from './blender-lattice-input';
 import { meshOperatorInput } from './blender-mesh-operator-input';
 import { metaballProcedures } from './blender-metaball';
 import { metaballElementTypeInput, metaballInput } from './blender-metaball-input';
+import { sceneObjectProcedures } from './blender-scene-objects';
+import {
+  cameraInput,
+  emptyDisplayTypeInput,
+  emptyInput,
+  lightInput,
+  lightTypeInput,
+  speakerInput,
+} from './blender-scene-objects-input';
 import { loadObject, loadScene, saveDocument, toClient, uniqueName } from './blender-scene-store';
+import { surfaceProcedures } from './blender-surface';
+import { surfaceInput, surfacePresetInput } from './blender-surface-input';
 import { refreshAllTextMeshes, refreshTextMesh, textProcedures } from './blender-text';
 import { textInput } from './blender-text-input';
+import { volumeProcedures } from './blender-volume';
+import {
+  pointCloudInput,
+  pointCloudPresetInput,
+  volumeInput,
+  volumePresetInput,
+} from './blender-volume-input';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /** Blender editor scenes + operators (docs/plans/blender-editor.md).
@@ -96,6 +126,12 @@ const modifierInput = z.discriminatedUnion('type', [
     angle: z.number().finite(),
     factor: z.number().finite(),
   }),
+  z.object({
+    ...modifierBase,
+    type: z.literal('lattice'),
+    latticeId: z.string().max(100).nullable(),
+    strength: z.number().finite().min(-10).max(10),
+  }),
   z.object({ ...modifierBase, type: z.literal('triangulate') }),
   z.object({
     ...modifierBase,
@@ -127,12 +163,34 @@ const constraintInput = z.object({
 const objectInput = z.object({
   id: z.string().min(1).max(100),
   name: z.string().trim().min(1).max(200),
-  kind: z.enum(['primitive', 'mesh', 'curve', 'metaball', 'text', 'camera', 'light', 'empty']),
+  kind: z.enum([
+    'primitive',
+    'mesh',
+    'curve',
+    'surface',
+    'metaball',
+    'text',
+    'lattice',
+    'camera',
+    'light',
+    'empty',
+    'speaker',
+    'volume',
+    'pointCloud',
+  ]),
   primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
   mesh: meshInput.optional(),
   curve: curveInput.optional(),
+  surface: surfaceInput.optional(),
   metaball: metaballInput.optional(),
   text: textInput.optional(),
+  lattice: latticeInput.optional(),
+  empty: emptyInput.optional(),
+  light: lightInput.optional(),
+  camera: cameraInput.optional(),
+  speaker: speakerInput.optional(),
+  volume: volumeInput.optional(),
+  pointCloud: pointCloudInput.optional(),
   assetId: z.string().max(100).optional(),
   parentId: z.string().max(100).nullable().optional(),
   transform: transformInput,
@@ -163,7 +221,11 @@ function baseMeshOf(object: BlenderObject, document?: BlenderSceneDocument) {
   if (object.mesh) return object.mesh;
   if (object.kind === 'primitive' && object.primitive) return primitiveMesh(object.primitive);
   if (object.kind === 'curve' && object.curve) return evaluateCurveMesh(object.curve);
+  if (object.kind === 'surface' && object.surface) return evaluateSurfaceMesh(object.surface);
   if (object.kind === 'metaball' && document) return evaluateMetaballFamilyMesh(document, object);
+  if (object.kind === 'volume' && object.volume) return evaluateVolumeMesh(object.volume);
+  if (object.kind === 'pointCloud' && object.pointCloud)
+    return evaluatePointCloudMesh(object.pointCloud);
   return null;
 }
 
@@ -240,9 +302,27 @@ export const blenderRouter = t.router({
     .input(
       z.object({
         sceneId: z.number().int(),
-        kind: z.enum(['primitive', 'curve', 'metaball', 'text', 'camera', 'light', 'empty']),
+        kind: z.enum([
+          'primitive',
+          'curve',
+          'surface',
+          'metaball',
+          'text',
+          'lattice',
+          'camera',
+          'light',
+          'empty',
+          'speaker',
+          'volume',
+          'pointCloud',
+        ]),
         metaballPreset: metaballElementTypeInput.optional(),
         curvePreset: z.enum(['bezier', 'circle', 'nurbs', 'poly']).optional(),
+        surfacePreset: surfacePresetInput.optional(),
+        lightPreset: lightTypeInput.optional(),
+        emptyPreset: emptyDisplayTypeInput.optional(),
+        volumePreset: volumePresetInput.optional(),
+        pointCloudPreset: pointCloudPresetInput.optional(),
         primitive: z.enum(['cube', 'sphere', 'cylinder', 'cone', 'plane', 'torus']).optional(),
         name: z.string().trim().min(1).max(200).optional(),
         transform: transformInput.optional(),
@@ -261,21 +341,45 @@ export const blenderRouter = t.router({
           ? (input.primitive ?? 'cube').replace(/^./, (c) => c.toUpperCase())
           : input.kind === 'curve'
             ? (input.curvePreset ?? 'bezier').replace(/^./, (c) => c.toUpperCase())
-            : input.kind === 'metaball'
-              ? 'Mball'
-              : input.kind === 'text'
-                ? 'Text'
-                : input.kind.replace(/^./, (c) => c.toUpperCase()));
+            : input.kind === 'surface'
+              ? `Surface ${(input.surfacePreset ?? 'patch').replace(/^./, (c) => c.toUpperCase())}`
+              : input.kind === 'metaball'
+                ? 'Mball'
+                : input.kind === 'text'
+                  ? 'Text'
+                  : input.kind === 'lattice'
+                    ? 'Lattice'
+                    : input.kind === 'light'
+                      ? `${(input.lightPreset ?? 'point').replace(/^./, (c) => c.toUpperCase())} Light`
+                      : input.kind === 'empty'
+                        ? 'Empty'
+                        : input.kind === 'volume'
+                          ? 'Volume'
+                          : input.kind === 'pointCloud'
+                            ? 'Point Cloud'
+                            : input.kind.replace(/^./, (c) => c.toUpperCase()));
       const object: BlenderObject = {
         id: randomUUID(),
         name: uniqueName(document, baseName),
         kind: input.kind,
         ...(input.kind === 'primitive' ? { primitive: input.primitive ?? 'cube' } : {}),
         ...(input.kind === 'curve' ? { curve: defaultCurve(input.curvePreset ?? 'bezier') } : {}),
+        ...(input.kind === 'surface'
+          ? { surface: defaultSurface(input.surfacePreset ?? 'patch') }
+          : {}),
         ...(input.kind === 'metaball'
           ? { metaball: defaultMetaball(input.metaballPreset ?? 'ball') }
           : {}),
         ...(input.kind === 'text' ? { text: defaultText() } : {}),
+        ...(input.kind === 'lattice' ? { lattice: defaultLattice() } : {}),
+        ...(input.kind === 'empty' ? { empty: defaultEmpty(input.emptyPreset) } : {}),
+        ...(input.kind === 'light' ? { light: defaultLight(input.lightPreset) } : {}),
+        ...(input.kind === 'camera' ? { camera: defaultCamera() } : {}),
+        ...(input.kind === 'speaker' ? { speaker: defaultSpeaker() } : {}),
+        ...(input.kind === 'volume' ? { volume: defaultVolume(input.volumePreset) } : {}),
+        ...(input.kind === 'pointCloud'
+          ? { pointCloud: defaultPointCloud(input.pointCloudPreset) }
+          : {}),
         transform: input.transform ?? identityTransform(),
         color: input.color ?? '#8a8f98',
         visible: true,
@@ -437,6 +541,7 @@ export const blenderRouter = t.router({
           'subdivision',
           'solidify',
           'simpleDeform',
+          'lattice',
           'triangulate',
           'smooth',
         ]),
@@ -567,7 +672,10 @@ export const blenderRouter = t.router({
         ? stack.findIndex((m) => m.id === input.modifierId)
         : stack.length - 1;
       if (upto < 0) throw new TRPCError({ code: 'NOT_FOUND', message: 'Modifier not found' });
-      object.mesh = evaluateModifiers(base, stack.slice(0, upto + 1));
+      object.mesh = evaluateModifiers(base, stack.slice(0, upto + 1), {
+        object,
+        objects: document.objects,
+      });
       object.modifiers = stack.slice(upto + 1);
       const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
       return { object, scene: saved, statistics: meshStatistics(object.mesh) };
@@ -735,8 +843,12 @@ export const blenderRouter = t.router({
       object.kind = 'mesh';
       object.mesh = mesh;
       delete object.curve;
+      delete object.surface;
       delete object.metaball;
       delete object.text;
+      delete object.lattice;
+      delete object.volume;
+      delete object.pointCloud;
       delete object.primitive;
       const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
       return { object, scene: saved, statistics: meshStatistics(mesh) };
@@ -750,7 +862,9 @@ export const blenderRouter = t.router({
         input.objectId,
       );
       const base = baseMeshOf(object, document);
-      const mesh = base ? evaluateModifiers(base, object.modifiers ?? []) : null;
+      const mesh = base
+        ? evaluateModifiers(base, object.modifiers ?? [], { object, objects: document.objects })
+        : null;
       return {
         objectId: object.id,
         transform: evaluateTransform(object, document.objects),
@@ -758,8 +872,12 @@ export const blenderRouter = t.router({
         statistics: mesh ? meshStatistics(mesh) : null,
       };
     }),
+  ...surfaceProcedures,
+  ...latticeProcedures,
+  ...sceneObjectProcedures,
   ...metaballProcedures,
   ...textProcedures,
+  ...volumeProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {

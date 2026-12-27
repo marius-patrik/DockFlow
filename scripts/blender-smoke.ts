@@ -6,18 +6,51 @@ import {
   evaluateCurveMesh,
 } from '../src/lib/blender/evaluate-curve';
 import {
+  applyLatticeOperator,
+  defaultLattice,
+  latticeStatistics,
+} from '../src/lib/blender/evaluate-lattice';
+import {
   defaultMetaball,
   evaluateMetaballFamilyMesh,
   metaballStatistics,
 } from '../src/lib/blender/evaluate-metaball';
 import { defaultModifier, evaluateModifiers } from '../src/lib/blender/evaluate-modifiers';
+import {
+  defaultPointCloud,
+  evaluatePointCloudMesh,
+  pointCloudStatistics,
+} from '../src/lib/blender/evaluate-point-cloud';
+import {
+  applySurfaceOperator,
+  defaultSurface,
+  evaluateSurfaceMesh,
+  surfaceStatistics,
+} from '../src/lib/blender/evaluate-surface';
+import { defaultText } from '../src/lib/blender/evaluate-text';
+import {
+  applyVolumeOperator,
+  defaultVolume,
+  evaluateVolumeMesh,
+  volumeStatistics,
+} from '../src/lib/blender/evaluate-volume';
 import { exportGltf } from '../src/lib/blender/export-gltf';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
-import { defaultText } from '../src/lib/blender/evaluate-text';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
-import { refreshTextMesh } from '../src/server/blender-text';
+import {
+  cameraFieldOfView,
+  defaultCamera,
+  defaultEmpty,
+  defaultLight,
+  defaultSpeaker,
+  emptyHelperSegments,
+  lightIlluminanceAt,
+  speakerGainAt,
+} from '../src/lib/blender/scene-objects';
 import { defaultSceneDocument } from '../src/lib/blender/scene-types';
+import { sceneObjectStatistics } from '../src/server/blender-scene-objects';
+import { refreshTextMesh } from '../src/server/blender-text';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
 import { appRouter } from '../src/server/trpc';
 
@@ -436,6 +469,271 @@ check(
   textGltf.nodes.find((node) => node.name === 'Text')?.mesh !== undefined,
 );
 
+// Slice 10 NURBS surfaces: presets, cyclic seam wrap, operators, glTF.
+const torusStats = surfaceStatistics(defaultSurface('torus'));
+check(
+  'surface torus closed both directions, analytic area',
+  torusStats.closedU &&
+    torusStats.closedV &&
+    Math.abs(torusStats.area - 4 * Math.PI * Math.PI * 1.2 * 0.45) < 1,
+);
+const cylinderMesh = evaluateSurfaceMesh(defaultSurface('cylinder'));
+check(
+  'surface cylinder seam wraps without duplicated vertices',
+  cylinderMesh !== null &&
+    cylinderMesh.vertices.length === 48 * 7 &&
+    cylinderMesh.faces.length === 48 * 6,
+);
+check(
+  'surface extrude + subdivide grow the net',
+  applySurfaceOperator(defaultSurface('patch'), { type: 'extrude', axis: 'v' }).pointsV === 5 &&
+    applySurfaceOperator(defaultSurface('patch'), { type: 'subdivide', axis: 'u' }).pointsU === 7,
+);
+const surfaceDoc = defaultSceneDocument();
+surfaceDoc.objects.push({
+  id: 'surface-1',
+  name: 'Surface Torus',
+  kind: 'surface' as const,
+  surface: defaultSurface('torus'),
+  transform: {
+    position: [0, 0, 0] as [number, number, number],
+    rotation: [0, 0, 0] as [number, number, number],
+    scale: [1, 1, 1] as [number, number, number],
+  },
+  color: '#8a8f98',
+  visible: true,
+});
+const surfaceGltf = parseGltfJson(Buffer.from(exportGltf(surfaceDoc, 'Surface'), 'utf8')) as {
+  nodes: Array<{ name: string; mesh?: number }>;
+};
+check(
+  'export includes evaluated surface mesh',
+  surfaceGltf.nodes.find((node) => node.name === 'Surface Torus')?.mesh !== undefined,
+);
+
+// Slice 11 lattice: deform modifier, outside flag, glTF export applied.
+const latticeDoc = defaultSceneDocument();
+let latticeData = defaultLattice();
+for (const axis of ['u', 'v', 'w'] as const) {
+  latticeData = applyLatticeOperator(latticeData, {
+    type: 'setInterpolation',
+    axis,
+    interpolation: 'linear',
+  });
+}
+latticeData = {
+  ...latticeData,
+  points: latticeData.points.map(
+    (point) => [point[0] * 2, point[1], point[2]] as [number, number, number],
+  ),
+};
+const latticeObject = {
+  id: 'lattice-1',
+  name: 'Lattice',
+  kind: 'lattice' as const,
+  lattice: latticeData,
+  transform: {
+    position: [0, 1, 0] as [number, number, number],
+    rotation: [0, 0, 0] as [number, number, number],
+    scale: [1, 1, 1] as [number, number, number],
+  },
+  color: '#8a8f98',
+  visible: true,
+};
+latticeDoc.objects.push(latticeObject);
+const latticeCube = latticeDoc.objects.find((object) => object.id === 'cube') as NonNullable<
+  (typeof latticeDoc.objects)[number]
+>;
+latticeCube.modifiers = [
+  {
+    id: 'lat-mod',
+    name: 'Lattice',
+    showViewport: true,
+    showRender: true,
+    type: 'lattice',
+    latticeId: 'lattice-1',
+    strength: 1,
+  },
+];
+const latticeDeformed = evaluateModifiers(primitiveMesh('cube'), latticeCube.modifiers, {
+  object: latticeCube,
+  objects: latticeDoc.objects,
+});
+check(
+  'lattice modifier doubles cube X extent',
+  latticeDeformed.vertices.every((vertex) => Math.abs(Math.abs(vertex[0]) - 1) < 1e-9),
+);
+check(
+  'lattice statistics report displacement',
+  latticeStatistics(latticeData).maxDisplacement > 0.49,
+);
+const latticeGltf = parseGltfJson(Buffer.from(exportGltf(latticeDoc, 'Lattice'), 'utf8')) as {
+  nodes: Array<{ name: string; mesh?: number }>;
+  accessors: Array<{ min?: number[]; max?: number[] }>;
+};
+check(
+  'export applies lattice deformation and skips the lattice object',
+  latticeGltf.nodes.find((node) => node.name === 'Cube')?.mesh !== undefined &&
+    latticeGltf.nodes.find((node) => node.name === 'Lattice')?.mesh === undefined &&
+    latticeGltf.accessors.some(
+      (accessor) => accessor.max !== undefined && Math.abs((accessor.max[0] as number) - 1) < 1e-6,
+    ),
+);
+
+// Slice 12: empty/light/camera/speaker objects.
+const sceneObjectsDoc = defaultSceneDocument();
+sceneObjectsDoc.objects.push(
+  {
+    id: 'empty-1',
+    name: 'Empty',
+    kind: 'empty',
+    empty: { ...defaultEmpty('arrows'), displaySize: 2 },
+    transform: { position: [0, 0, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    color: '#ffffff',
+    visible: true,
+  },
+  {
+    id: 'spot-1',
+    name: 'Spot',
+    kind: 'light',
+    light: { ...defaultLight('spot'), spotSize: Math.PI / 3, spotBlend: 0.25 },
+    transform: { position: [0, 5, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    color: '#ffffff',
+    visible: true,
+  },
+  {
+    id: 'area-1',
+    name: 'Area',
+    kind: 'light',
+    light: defaultLight('area'),
+    transform: { position: [2, 3, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    color: '#ffffff',
+    visible: true,
+  },
+  {
+    id: 'speaker-1',
+    name: 'Speaker',
+    kind: 'speaker',
+    speaker: defaultSpeaker(),
+    transform: { position: [1, 1, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    color: '#ffffff',
+    visible: true,
+  },
+);
+check(
+  'empty arrows helper spans display size',
+  Math.max(...emptyHelperSegments(sceneObjectsDoc.objects[3]?.empty ?? defaultEmpty()).flat()) ===
+    2,
+);
+check(
+  'camera FOV from 50mm lens',
+  Math.abs((cameraFieldOfView(defaultCamera()).horizontal * 180) / Math.PI - 39.6) < 0.1,
+);
+check(
+  'point light illuminance inverse-square',
+  Math.abs(lightIlluminanceAt(defaultLight('point'), 2) - 1000 / (16 * Math.PI)) < 1e-9,
+);
+check(
+  'speaker gain halves at double distance',
+  Math.abs(speakerGainAt(defaultSpeaker(), 2) - 0.5) < 1e-9,
+);
+check(
+  'scene object statistics readouts',
+  sceneObjectStatistics(sceneObjectsDoc.objects[4] as never).illuminanceAt1m !== undefined &&
+    sceneObjectStatistics(sceneObjectsDoc.objects[6] as never).gainAt1m === 1,
+);
+const sceneObjectsGltf = parseGltfJson(
+  Buffer.from(exportGltf(sceneObjectsDoc, 'SceneObjects'), 'utf8'),
+) as {
+  cameras: Array<{ perspective?: { yfov: number } }>;
+  extensions?: { KHR_lights_punctual: { lights: Array<{ type: string; spot?: unknown }> } };
+  nodes: Array<{ name: string; extensions?: unknown; extras?: Record<string, unknown> }>;
+};
+check(
+  'export camera carries lens FOV and clip',
+  Math.abs(((sceneObjectsGltf.cameras[0]?.perspective?.yfov ?? 0) * 180) / Math.PI - 22.9) < 0.5,
+);
+check(
+  'export punctual lights (point + spot, area in extras)',
+  sceneObjectsGltf.extensions?.KHR_lights_punctual.lights.length === 2 &&
+    sceneObjectsGltf.extensions.KHR_lights_punctual.lights.some(
+      (light) => light.type === 'spot' && light.spot !== undefined,
+    ) &&
+    sceneObjectsGltf.nodes.find((node) => node.name === 'Area')?.extras?.dockflowAreaLight !==
+      undefined &&
+    sceneObjectsGltf.nodes.find((node) => node.name === 'Speaker')?.extras?.dockflowSpeaker !==
+      undefined,
+);
+
+// Slice 13: volume + point cloud objects.
+const volumeDoc = defaultSceneDocument();
+volumeDoc.objects.push(
+  {
+    id: 'volume-1',
+    name: 'Volume',
+    kind: 'volume',
+    volume: defaultVolume('fog'),
+    transform: { position: [0, 1, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    color: '#cfd8e3',
+    visible: true,
+  },
+  {
+    id: 'cloud-1',
+    name: 'Point Cloud',
+    kind: 'pointCloud',
+    pointCloud: defaultPointCloud('sphere'),
+    transform: { position: [3, 1, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    color: '#ffffff',
+    visible: true,
+  },
+);
+check(
+  'fog volume thresholds to exact domain box volume',
+  Math.abs(meshStatistics(evaluateVolumeMesh(defaultVolume('fog')) as never).volume - 8) < 1e-6,
+);
+check(
+  'smoke volume centroid at origin with temperature grid',
+  Math.abs(volumeStatistics(defaultVolume('smoke')).centroid?.[0] ?? 9) < 1e-6 &&
+    defaultVolume('smoke').grids.some((grid) => grid.name === 'temperature'),
+);
+check(
+  'volume paint operator raises density',
+  volumeStatistics(
+    applyVolumeOperator(defaultVolume('empty'), {
+      type: 'paintSphere',
+      grid: 'density',
+      centre: [0, 0, 0],
+      radius: 0.5,
+      value: 1,
+      mode: 'add',
+    }),
+  ).maxDensity > 0.9,
+);
+check(
+  'point cloud sphere shell + attributes',
+  pointCloudStatistics(defaultPointCloud('sphere')).pointCount === 500 &&
+    pointCloudStatistics(defaultPointCloud('sphere')).attributes.length === 2 &&
+    evaluatePointCloudMesh(defaultPointCloud('sphere'))?.faces.length === 4000,
+);
+const volumeGltf = parseGltfJson(Buffer.from(exportGltf(volumeDoc, 'Volume'), 'utf8')) as {
+  meshes: Array<{ primitives: Array<{ mode?: number; attributes: Record<string, number> }> }>;
+  nodes: Array<{ name: string; mesh?: number; extras?: Record<string, unknown> }>;
+};
+check(
+  'export volume threshold mesh + shader extras',
+  volumeGltf.nodes.find((node) => node.name === 'Volume')?.mesh !== undefined &&
+    volumeGltf.nodes.find((node) => node.name === 'Volume')?.extras?.dockflowVolume !== undefined,
+);
+check(
+  'export point cloud as POINTS with COLOR_0 + attribute extras',
+  volumeGltf.meshes.some(
+    (mesh) =>
+      mesh.primitives[0]?.mode === 0 && mesh.primitives[0]?.attributes.COLOR_0 !== undefined,
+  ) &&
+    volumeGltf.nodes.find((node) => node.name === 'Point Cloud')?.extras?.dockflowPointCloud !==
+      undefined,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -461,6 +759,24 @@ for (const expected of [
   'dockflow_blender_updateText',
   'dockflow_blender_textStatistics',
   'dockflow_blender_convertTextToCurve',
+  'dockflow_blender_updateSurface',
+  'dockflow_blender_surfaceOperator',
+  'dockflow_blender_surfaceStatistics',
+  'dockflow_blender_updateLattice',
+  'dockflow_blender_latticeOperator',
+  'dockflow_blender_latticeStatistics',
+  'dockflow_blender_updateEmpty',
+  'dockflow_blender_updateLight',
+  'dockflow_blender_updateCamera',
+  'dockflow_blender_updateSpeaker',
+  'dockflow_blender_sceneObjectStatistics',
+  'dockflow_blender_updateVolume',
+  'dockflow_blender_volumeOperator',
+  'dockflow_blender_volumeStatistics',
+  'dockflow_blender_volumeSlice',
+  'dockflow_blender_updatePointCloud',
+  'dockflow_blender_pointCloudOperator',
+  'dockflow_blender_pointCloudStatistics',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

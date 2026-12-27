@@ -1,3 +1,4 @@
+import { type LatticeDeformContext, latticeDeformMesh } from './evaluate-lattice';
 import { applyMeshOperator, faceNormal } from './mesh-operators';
 import type { BlenderMesh, BlenderModifier, Vec3 } from './scene-types';
 
@@ -224,7 +225,11 @@ function simpleDeform(
   };
 }
 
-export function evaluateModifier(mesh: BlenderMesh, modifier: BlenderModifier): BlenderMesh {
+export function evaluateModifier(
+  mesh: BlenderMesh,
+  modifier: BlenderModifier,
+  context?: LatticeDeformContext,
+): BlenderMesh {
   if (!modifier.showViewport) return clone(mesh);
   switch (modifier.type) {
     case 'array':
@@ -247,6 +252,15 @@ export function evaluateModifier(mesh: BlenderMesh, modifier: BlenderModifier): 
       return solidifyModifier(mesh, modifier.thickness, modifier.offset);
     case 'simpleDeform':
       return simpleDeform(mesh, modifier.mode, modifier.axis, modifier.angle, modifier.factor);
+    case 'lattice': {
+      // Needs scene context (the lattice object + both transforms);
+      // without it the modifier is a no-op rather than a guess.
+      const latticeObject = context?.objects.find(
+        (candidate) => candidate.id === modifier.latticeId && candidate.kind === 'lattice',
+      );
+      if (!context || !latticeObject) return clone(mesh);
+      return latticeDeformMesh(mesh, latticeObject, context, modifier.strength);
+    }
     case 'triangulate':
       return applyMeshOperator(mesh, { type: 'triangulate' });
     case 'smooth':
@@ -261,8 +275,12 @@ export function evaluateModifier(mesh: BlenderMesh, modifier: BlenderModifier): 
 export function evaluateModifiers(
   mesh: BlenderMesh,
   modifiers: BlenderModifier[] = [],
+  context?: LatticeDeformContext,
 ): BlenderMesh {
-  return modifiers.reduce((current, modifier) => evaluateModifier(current, modifier), clone(mesh));
+  return modifiers.reduce(
+    (current, modifier) => evaluateModifier(current, modifier, context),
+    clone(mesh),
+  );
 }
 
 export const defaultModifier = (type: BlenderModifier['type'], id: string): BlenderModifier => {
@@ -283,6 +301,17 @@ export const defaultModifier = (type: BlenderModifier['type'], id: string): Blen
       return { ...base, type, thickness: 0.05, offset: 0 };
     case 'simpleDeform':
       return { ...base, type, mode: 'twist', axis: 2, angle: Math.PI / 2, factor: 0.5 };
+    case 'lattice': {
+      // Needs scene context (the lattice object + both transforms);
+      // without it the modifier is a no-op rather than a guess.
+      const latticeObject = context?.objects.find(
+        (candidate) => candidate.id === modifier.latticeId && candidate.kind === 'lattice',
+      );
+      if (!context || !latticeObject) return clone(mesh);
+      return latticeDeformMesh(mesh, latticeObject, context, modifier.strength);
+    }
+    case 'lattice':
+      return { ...base, type, latticeId: null, strength: 1 };
     case 'triangulate':
       return { ...base, type };
     case 'smooth':

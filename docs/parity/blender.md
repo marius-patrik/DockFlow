@@ -159,7 +159,7 @@
 ### Add & primitives
 
 - [ ] Add mesh primitives: plane, cube, circle, UV sphere, ico sphere, cylinder, cone, torus, grid, monkey (Suzanne)
-- [ ] Add curve, surface, metaball, text, armature, lattice, empty, image, light, camera, speaker, force field, collection instance, Grease Pencil (§5, §12, §14) — partial slice 7: curve presets (Bézier/circle/NURBS/poly) in Add menu
+- [ ] Add curve, surface, metaball, text, armature, lattice, empty, image, light, camera, speaker, force field, collection instance, Grease Pencil (§5, §12, §14) — partial slice 7: curve presets (Bézier/circle/NURBS/poly) in Add menu; partial slice 11: Lattice in Add menu; partial slice 12: empty (8 display types)/light (4 types)/camera/speaker in Add menu; armature/image/force field/collection instance/Grease Pencil remain
 - [ ] Primitive creation options in redo panel: segments, radius, depth, fill type, location, rotation, enter-edit-mode toggle
 - [ ] Add objects at 3D cursor with cursor orientation option
 - [ ] Add-ons' extra objects surface in the Add menu (§18)
@@ -308,7 +308,7 @@ Smooth; evaluated viewport + glTF export.
 - [ ] Deform — Displace (texture, direction, strength, midlevel, vertex group, UV/local coords)
 - [ ] Deform — Hook (object/bone, falloff, vertex group, reset/recenter, bind)
 - [ ] Deform — Laplacian Deform (anchors vertex group, iterations, bind)
-- [ ] Deform — Lattice (lattice object, strength, vertex group)
+- [ ] Deform — Lattice (lattice object, strength, vertex group) — partial slice 11: lattice object + strength live (both evaluated transforms, viewport/evaluated/apply/glTF); vertex group remains (no vertex groups in the model yet)
 - [ ] Deform — Mesh Deform (cage object, precision, bind, dynamic)
 - [ ] Deform — Shrinkwrap (nearest surface/project/target normal modes, offset, cull, auxiliary target)
 - [ ] Deform — Simple Deform (twist/bend/taper/stretch, axis, limits, origin object)
@@ -439,21 +439,21 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ### Surfaces, metaballs, text, lattice, empties
 
-- [ ] NURBS surface: U/V order, resolution, cyclic, endpoint, weights, convert to mesh
+- [ ] NURBS surface: U/V order, resolution, cyclic, endpoint, weights, convert to mesh — partial slice 10: tensor-product rational B-spline net with U/V order/resolution/cyclic/endpoint/weights, patch/cylinder/sphere/torus presets, extrude/subdivide/switch/transpose/delete operators, convert-to-mesh + glTF, control-cage overlay live; viewport point dragging + bevel/extrude depth remain
 - [ ] Metaball elements: ball, capsule, plane, ellipsoid, cube; stiffness, resolution, threshold, negative influence — partial slice 8: all five element types + stiffness/threshold/viewport+render resolution/negative live (implicit field, marching-tetrahedra polygonisation server-side, analytic-volume verified); element edit-mode viewport dragging remains
 - [ ] Metaball family sharing, convert to mesh, wire/bounds display — partial slice 8: name-prefix family sharing with basis-owned threshold/resolution/display, convert-to-mesh on the basis, wire + bounds display and non-basis element helpers live; non-basis object rotation does not reorient element cores
 - [ ] Text object: body editing in viewport, font picker (server font list), size, shear, character spacing/word/line — partial slice 9: body editing in sidebar (viewport edit mode remains), server font picker, size/shear/spacing factors live
 - [ ] Text: bold/italic/underline materials per character range, alignment, text boxes (multiple, overflow) — partial slice 9: whole-object bold/italic font styles, align X (incl. justify)/Y, single text-box wrap live; per-range materials, multiple boxes + overflow remain
 - [ ] Text: extrude, bevel, offset, resolution, fill mode, character info panel — partial slice 9: extrude/bevel depth+resolution/offset/resolution/fill mode live (hole-aware triangulation, analytic volume verified); character info panel remains
 - [ ] Text on curve (follow curve), text to mesh/curve conversion, special character insert — partial slice 9: follow-curve bend, convert to mesh + to curve, special-character insert live; follow-curve uses curve position offset only (parent/constraint transform remains)
-- [ ] Lattice object: U/V/W resolution, interpolation types, edit points, outside flag
-- [ ] Empty display types: plain axes, arrows, single arrow, circle, cube, sphere, cone, image
-- [ ] Empty image: transparency, offset, depth (front/back), show in ortho/persp/side views
-- [ ] Speaker object: sound data, volume, pitch, distance attenuation, cone
-- [ ] Light objects (§8): point, sun, spot, area with size/shape/power/colour/shadow settings
-- [ ] Camera object: focal length, sensor, shift, clip, depth of field, passepartout, background images
-- [ ] Volume object: OpenVDB grids, density, step rate, clipping, shader binding (§8, §15)
-- [ ] Point cloud object: attributes, radius, material, geometry-nodes source
+- [ ] Lattice object: U/V/W resolution, interpolation types, edit points, outside flag — partial slice 11: U/V/W resolution grid (shape-preserving resample), per-axis linear/cardinal/B-spline interpolation, outside flag with extrapolation, point editing in sidebar + mirror/reset operators, cage viewport live; edit-mode viewport point dragging remains
+- [ ] Empty display types: plain axes, arrows, single arrow, circle, cube, sphere, cone, image — partial slice 12: all eight display types with display size, helper geometry + image billboard live; image asset assignment is via MCP/import (no file picker yet)
+- [ ] Empty image: transparency, offset, depth (front/back), show in ortho/persp/side views — partial slice 12: opacity/offset/depth (front renders on top, back behind) + ortho/persp/side flags stored and editable; viewport is perspective-only so ortho/side gating is not yet exercised
+- [ ] Speaker object: sound data, volume, pitch, distance attenuation, cone — partial slice 12: volume/pitch/mute, inverse/linear/exponential distance models, cone inner/outer + outer volume, gain readout + cone helper live; sound playback/animation remains
+- [ ] Light objects (§8): point, sun, spot, area with size/shape/power/colour/shadow settings — partial slice 12: all four types with power/colour/radius/area shape+size/spot size+blend/shadow flag+radius/cutoff/specular, illuminance readout, real viewport lights, KHR_lights_punctual export (area in extras); shadow mapping + node-based light shading remain
+- [ ] Camera object: focal length, sensor, shift, clip, depth of field, passepartout, background images — partial slice 12: perspective/orthographic, focal/sensor+fit/shift/clip/ortho scale, DOF focus/f-stop/blades, passepartout alpha, safe-area flag, background image list, frustum helper + FOV readout + glTF lens export live; camera view rendering/passepartout overlay remains
+- [ ] Volume object: OpenVDB grids, density, step rate, clipping, shader binding (§8, §15) — partial slice 13: dense named float/vector/colour grids (density/temperature presets, grid operators, resampling), density clipping, step rate, threshold volume-to-mesh, slice display, Principled Volume shader binding live; OpenVDB file import/export + true volumetric rendering remain
+- [ ] Point cloud object: attributes, radius, material, geometry-nodes source — partial slice 13: radius/colour points + typed attribute columns, distribution presets + seeded scatter, attribute operators, convert-to-mesh, glTF POINTS export live; material shading + geometry-nodes source/sink remain
 
 ## 6. Sculpting & Painting
 

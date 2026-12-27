@@ -1749,3 +1749,75 @@ Older entries: `docs/maintenance-log-archive.md`.
   519 open), unit tests 8/8 + cad-smoke all ok. Partials: per-setup
   model picker, account-wide tool library table, external thread
   milling; 3D milling/turning/additive remain in §13.
+- 2026-12-27: Blender slice 10 NURBS surface objects (§5):
+  `BlenderSurface` tensor-product rational B-spline control net
+  (U/V order/resolution/cyclic/endpoint, per-point weights) evaluated
+  server-side by `evaluate-surface.ts` (shared Cox-de Boor basis with
+  curves; cyclic directions wrap face indices, no seam duplicates);
+  patch/cylinder/sphere/torus presets with evaluated radii/areas
+  analytic-verified; operators move/weight/switch-direction/
+  transpose/toggle-cyclic/extrude/subdivide/delete-row with net-size
+  guards; `blender.updateSurface/surfaceOperator/surfaceStatistics`
+  auto-MCP; Add > NURBS Patch/Cylinder/Sphere/Torus,
+  SurfaceProperties sidebar, selected control-cage overlay,
+  convert-to-mesh + glTF export; unit tests 8/8, smoke incl. MCP
+  tools. Parity boxes stay unchecked (715 open), partial annotated.
+- 2026-12-27: Blender slice 11 lattice objects + Lattice deform
+  modifier (§5/§3): `BlenderLattice` U/V/W control grid over the unit
+  box in lattice-object local space, per-axis linear/cardinal
+  (Catmull-Rom)/B-spline interpolation, outside flag with
+  extrapolation, operators move-point/set-resolution (trilinear
+  shape-preserving resample, 32768-point cap)/set-interpolation/
+  set-outside/mirror/reset, statistics — pure
+  `src/lib/blender/evaluate-lattice.ts`; modifier evaluation gained
+  scene context so lattice deform maps through both objects'
+  evaluated transforms (Euler XYZ) with strength blend, wired into
+  viewport echo, `evaluatedObject`, `applyModifier` and glTF export;
+  `blender.updateLattice/latticeOperator/latticeStatistics` auto-MCP;
+  Add > Lattice, LatticeProperties sidebar, always-visible cage,
+  modifier object picker + strength. Unit tests 12/12 (identity,
+  analytic lift/strength/outside/transform), smoke incl. glTF
+  deformation + MCP tools. Parity boxes stay unchecked (715 open),
+  partials annotated (vertex group, edit-mode point dragging).
+- 2026-12-27: Blender slice 12 empty/light/camera/speaker objects
+  (§5): `BlenderEmpty` (8 display types, image billboard
+  opacity/offset/depth/visibility flags), `BlenderLight`
+  (point/sun/spot/area, power/colour/radius/shape/spot cone+blend/
+  shadow/cutoff/specular, illuminance readout), `BlenderCamera`
+  (perspective/orthographic, focal/sensor fit/shift/clip, DOF,
+  passepartout, safe areas, background images, FOV derived),
+  `BlenderSpeaker` (volume/pitch/mute, 3 distance models, cone,
+  gain readout) — pure `src/lib/blender/scene-objects.ts` (defaults,
+  normalize/clamp, FOV/frustum/illuminance/spot-cone/gain, helper
+  segments); `blender.updateEmpty/updateLight/updateCamera/
+  updateSpeaker/sceneObjectStatistics` auto-MCP; Add presets per
+  light type + empty display type; SceneObjectProperties sidebar;
+  viewport helpers + real three.js lights + empty-image plane;
+  glTF camera lens/clip + KHR_lights_punctual (area/speaker/empty
+  in node extras). Unit tests 18/18 (analytic FOV/illuminance/gain/
+  helpers), smoke incl. glTF lights + MCP tools. Parity boxes stay
+  unchecked (715 open), partials annotated (image/sound asset
+  pickers, shadow mapping, camera-view rendering, speaker playback).
+- 2026-12-27: Blender slice 13 volume + point cloud objects (§5,
+  completing the §5 object types): `BlenderVolume` dense voxel
+  domain with named float/vector/colour grids (smoke/fog/cloud/
+  empty presets, deterministic fbm cloud, density + temperature),
+  clipping, step rate, threshold volume-to-mesh (exposed voxel
+  faces, fog = exact domain box), slice extraction + preview, grid
+  operators (fill/clear/scale/invert/blur/paint-sphere/add/delete/
+  rename/resample), Principled Volume shader binding;
+  `BlenderPointCloud` radius/colour points + typed attribute
+  columns aligned through operators, grid/sphere/box/helix presets
+  + seeded scatter, attribute lifecycle, convert-to-mesh
+  (octahedron per point) — pure `evaluate-volume.ts` /
+  `evaluate-point-cloud.ts`; `blender.updateVolume/volumeOperator/
+  volumeStatistics/volumeSlice/updatePointCloud/pointCloudOperator/
+  pointCloudStatistics` auto-MCP; Add presets;
+  VolumeProperties/PointCloudProperties sidebars; viewport
+  transparent/wire threshold mesh + bounds/slice plane + coloured
+  points; glTF volume mesh + shader extras, point cloud POINTS +
+  COLOR_0 with radius/attributes in extras. Also fixed a missing
+  `and` drizzle import in `src/server/blender.ts` (save path).
+  Unit tests 15/15, smoke incl. glTF + MCP tools. Parity boxes stay
+  unchecked (715 open), partials annotated (OpenVDB IO, volumetric
+  rendering, point material/geometry-nodes).

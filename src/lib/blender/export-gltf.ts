@@ -2,8 +2,12 @@ import { evaluateTransform } from './evaluate-constraints';
 import { evaluateCurveMesh } from './evaluate-curve';
 import { evaluateMetaballFamilyMesh } from './evaluate-metaball';
 import { evaluateModifiers } from './evaluate-modifiers';
+import { normalizePointCloud } from './evaluate-point-cloud';
+import { evaluateSurfaceMesh } from './evaluate-surface';
+import { evaluateVolumeMesh } from './evaluate-volume';
 import { faceNormal } from './mesh-operators';
 import { primitiveMesh } from './primitive-mesh';
+import { cameraFieldOfView, defaultCamera, defaultLight } from './scene-objects';
 import type { BlenderMesh, BlenderSceneDocument, PrimitiveKind, Vec3 } from './scene-types';
 
 /** Server-side glTF 2.0 export of the scene document: primitives become
@@ -252,15 +256,21 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
     const curveMesh =
       object.kind === 'curve' && object.curve
         ? evaluateCurveMesh(object.curve)
-        : object.kind === 'metaball'
-          ? evaluateMetaballFamilyMesh(document, object, true)
-          : null;
+        : object.kind === 'surface' && object.surface
+          ? evaluateSurfaceMesh(object.surface)
+          : object.kind === 'metaball'
+            ? evaluateMetaballFamilyMesh(document, object, true)
+            : object.kind === 'volume' && object.volume
+              ? evaluateVolumeMesh(object.volume)
+              : null;
     if (!object.mesh && !curveMesh && (object.kind !== 'primitive' || !object.primitive)) continue;
     const baseMesh =
       object.mesh ?? curveMesh ?? (object.primitive ? primitiveMesh(object.primitive) : null);
     const geometry =
       baseMesh && (object.modifiers?.length ?? 0) > 0
-        ? meshGeometry(evaluateModifiers(baseMesh, object.modifiers))
+        ? meshGeometry(
+            evaluateModifiers(baseMesh, object.modifiers, { object, objects: document.objects }),
+          )
         : baseMesh
           ? meshGeometry(baseMesh)
           : primitiveGeometry(object.primitive as PrimitiveKind);
@@ -318,15 +328,120 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
       ],
     });
   }
+  // Point clouds export as glTF POINTS primitives (mode 0) with
+  // per-point COLOR_0; radius/attributes ride node extras (glTF has
+  // no point-size or custom attribute column standard).
+  for (const object of document.objects) {
+    if (object.kind !== 'pointCloud' || !object.pointCloud) continue;
+    const cloud = normalizePointCloud(object.pointCloud);
+    if (cloud.points.length === 0) continue;
+    const positions = new Float32Array(cloud.points.flatMap((point) => point.co));
+    const colors = new Float32Array(
+      cloud.points.flatMap((point) => hexToLinearRgba(point.color).slice(0, 3)),
+    );
+    const posView = addBuffer(Buffer.from(positions.buffer), 34962);
+    const colorView = addBuffer(Buffer.from(colors.buffer), 34962);
+    const posAccessor = accessors.length;
+    const min: Vec3 = [Infinity, Infinity, Infinity];
+    const max: Vec3 = [-Infinity, -Infinity, -Infinity];
+    for (const point of cloud.points) {
+      for (let axis = 0; axis < 3; axis++) {
+        min[axis] = Math.min(min[axis] as number, point.co[axis] as number);
+        max[axis] = Math.max(max[axis] as number, point.co[axis] as number);
+      }
+    }
+    accessors.push({
+      bufferView: posView,
+      componentType: 5126,
+      count: cloud.points.length,
+      type: 'VEC3',
+      min,
+      max,
+    });
+    accessors.push({
+      bufferView: colorView,
+      componentType: 5126,
+      count: cloud.points.length,
+      type: 'VEC3',
+    });
+    materials.push({
+      name: `${object.name} Material`,
+      pbrMetallicRoughness: {
+        baseColorFactor: hexToLinearRgba(object.color),
+        metallicFactor: 0,
+        roughnessFactor: 0.8,
+      },
+    });
+    meshIndexByObject.set(object.id, meshes.length);
+    meshes.push({
+      name: object.name,
+      primitives: [
+        {
+          // biome-ignore lint/style/useNamingConvention: glTF attribute names are spec-fixed
+          attributes: { POSITION: posAccessor, COLOR_0: posAccessor + 1 },
+          material: materials.length - 1,
+          mode: 0,
+        },
+      ],
+    });
+  }
   const cameras: unknown[] = [];
   const cameraIndexByObject = new Map<string, number>();
   for (const object of document.objects) {
     if (object.kind !== 'camera') continue;
+    const camera = object.camera ?? defaultCamera();
     cameraIndexByObject.set(object.id, cameras.length);
-    cameras.push({
+    cameras.push(
+      camera.type === 'orthographic'
+        ? {
+            name: object.name,
+            type: 'orthographic',
+            orthographic: {
+              xmag: camera.orthoScale / 2,
+              ymag: camera.orthoScale / 2 / (16 / 9),
+              znear: camera.clipStart,
+              zfar: camera.clipEnd,
+            },
+          }
+        : {
+            name: object.name,
+            type: 'perspective',
+            perspective: {
+              aspectRatio: 16 / 9,
+              yfov: cameraFieldOfView(camera).vertical,
+              znear: camera.clipStart,
+              zfar: camera.clipEnd,
+            },
+          },
+    );
+  }
+  // KHR_lights_punctual: point/spot/directional map directly; area
+  // lights have no glTF equivalent and export as plain nodes with
+  // their data in extras (stated, not silently dropped).
+  const lights: unknown[] = [];
+  const lightIndexByObject = new Map<string, number>();
+  for (const object of document.objects) {
+    if (object.kind !== 'light') continue;
+    const light = object.light ?? defaultLight();
+    if (light.type === 'area') continue;
+    const [r, g, b] = hexToLinearRgba(light.color);
+    lightIndexByObject.set(object.id, lights.length);
+    lights.push({
       name: object.name,
-      type: 'perspective',
-      perspective: { yfov: 0.8727, znear: 0.1, zfar: 1000 },
+      type: light.type === 'sun' ? 'directional' : light.type,
+      color: [r, g, b],
+      intensity: light.energy,
+      ...(light.useCustomDistance && light.cutoffDistance > 0
+        ? { range: light.cutoffDistance }
+        : {}),
+      ...(light.type === 'spot'
+        ? {
+            spot: {
+              innerConeAngle: (light.spotSize / 2) * (1 - light.spotBlend),
+              outerConeAngle: light.spotSize / 2,
+            },
+          }
+        : {}),
     });
   }
   const nodeIndexByObject = new Map(document.objects.map((o, i) => [o.id, i]));
@@ -339,10 +454,48 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
       scale: transform.scale,
       ...(meshIndexByObject.has(object.id) ? { mesh: meshIndexByObject.get(object.id) } : {}),
       ...(cameraIndexByObject.has(object.id) ? { camera: cameraIndexByObject.get(object.id) } : {}),
+      ...(lightIndexByObject.has(object.id)
+        ? { extensions: { KHR_lights_punctual: { light: lightIndexByObject.get(object.id) } } }
+        : {}),
       children: document.objects
         .filter((child) => child.parentId === object.id)
         .map((child) => nodeIndexByObject.get(child.id)),
-      extras: { dockflowKind: object.kind, dockflowId: object.id },
+      extras: {
+        dockflowKind: object.kind,
+        dockflowId: object.id,
+        ...(object.kind === 'light' && object.light?.type === 'area'
+          ? { dockflowAreaLight: object.light }
+          : {}),
+        ...(object.kind === 'speaker' && object.speaker ? { dockflowSpeaker: object.speaker } : {}),
+        ...(object.kind === 'empty' && object.empty ? { dockflowEmpty: object.empty } : {}),
+        ...(object.kind === 'volume' && object.volume
+          ? {
+              dockflowVolume: {
+                resolution: object.volume.resolution,
+                size: object.volume.size,
+                stepRate: object.volume.stepRate,
+                clipMin: object.volume.clipMin,
+                clipMax: object.volume.clipMax,
+                threshold: object.volume.threshold,
+                shader: object.volume.shader,
+                grids: object.volume.grids.map(({ name, type, background }) => ({
+                  name,
+                  type,
+                  background,
+                })),
+              },
+            }
+          : {}),
+        ...(object.kind === 'pointCloud' && object.pointCloud
+          ? {
+              dockflowPointCloud: {
+                pointCount: object.pointCloud.points.length,
+                radii: object.pointCloud.points.map((point) => point.radius),
+                attributes: object.pointCloud.attributes,
+              },
+            }
+          : {}),
+      },
     };
   });
   const roots = document.objects
@@ -356,6 +509,12 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
     nodes,
     meshes,
     cameras,
+    ...(lights.length > 0
+      ? {
+          extensionsUsed: ['KHR_lights_punctual'],
+          extensions: { KHR_lights_punctual: { lights } },
+        }
+      : {}),
     materials,
     accessors,
     bufferViews,

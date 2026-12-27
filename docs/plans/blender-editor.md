@@ -1,6 +1,56 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 9 implemented 2026-12-27 (text objects §5: body,
+Status: slice 13 implemented 2026-12-27 (volume + point cloud
+objects §5, completing the §5 object types: dense voxel domain with
+named float/vector/colour grids (density + temperature presets
+smoke/fog/cloud/empty, deterministic fbm cloud), clipping, step
+rate, threshold volume-to-mesh polygonisation (exposed voxel faces,
+fog = exact domain box verified), slice extraction + preview,
+grid operators fill/clear/scale/invert/blur/paint-sphere/add/
+delete/rename/resample-resolution, Principled Volume shader binding
+(density attribute/scale, anisotropy, absorption, emission,
+blackbody); point clouds with radius/colour + typed attribute
+columns (float/int/bool/vector/colour, aligned through operators),
+grid/sphere/box/helix presets (seeded scatter), add/delete/
+duplicate/move/scale points, attribute lifecycle, convert-to-mesh
+(octahedron per point, analytic volume), glTF POINTS + COLOR_0
+export with radius/attributes in extras, volume threshold mesh +
+shader/grid metadata in extras; `blender.updateVolume/
+volumeOperator/volumeStatistics/volumeSlice/updatePointCloud/
+pointCloudOperator/pointCloudStatistics` auto-MCP, Add presets,
+VolumeProperties/PointCloudProperties sidebars, viewport threshold
+mesh (transparent/wire) + bounds/slice plane + coloured points).
+Slice 12 implemented 2026-12-27 (empty/light/camera/speaker
+objects §5: all eight empty display types + image billboard
+(opacity/offset/depth/ortho-persp-side flags), point/sun/spot/area
+lights (power/colour/radius/shape/spot cone+blend/shadow/cutoff,
+illuminance readout, real three.js lights in viewport), camera
+(perspective/orthographic, focal/sensor fit/shift/clip, DOF
+focus/f-stop/blades, passepartout, safe areas, background images,
+FOV derived), speaker (volume/pitch/mute, inverse/linear/exponential
+distance models, cone angles/outer volume, gain readout);
+`blender.updateEmpty/updateLight/updateCamera/updateSpeaker/
+sceneObjectStatistics` auto-MCP, Add presets per light type + empty
+display type, SceneObjectProperties sidebar, frustum/cone/area
+helpers; glTF export carries camera lens/clip, KHR_lights_punctual
+point/spot/directional, area/speaker/empty data in node extras).
+Slice 11 implemented 2026-12-27 (lattice objects §5 + Lattice
+deform modifier §3: U/V/W resolution control grid spanning the unit
+box in lattice-object local space, per-axis linear/cardinal/B-spline
+interpolation, outside flag with extrapolation, operators
+move-point/set-resolution (shape-preserving resample)/set-interpolation/
+set-outside/mirror/reset, statistics; modifier deforms through both
+objects' evaluated transforms with strength blend, evaluated in
+viewport echo, evaluatedObject, applyModifier and glTF export;
+LatticeProperties sidebar + always-visible cage, Add > Lattice; all
+auto-MCP). Slice 10 implemented 2026-12-27 (NURBS surface objects §5:
+tensor-product rational B-spline control net, U/V order + resolution
++ cyclic + endpoint interpolation + per-point weights, patch/
+cylinder/sphere/torus presets (evaluated radii/areas analytic-
+verified), operators move/weight/switch-direction/transpose/toggle-
+cyclic/extrude/subdivide/delete-row, convert-to-mesh, statistics,
+selected control-cage viewport overlay, SurfaceProperties sidebar;
+all auto-MCP). Slice 9 implemented 2026-12-27 (text objects §5: body,
 server font picker + bold/italic styles, size, align X/Y incl.
 justify, character/word/line spacing, shear, text-box wrap,
 extrude/bevel/offset/resolution/fill mode via hole-aware glyph
@@ -60,9 +110,8 @@ menu, operator parameters + statistics in the sidebar, E/I/X/A keys);
 edited meshes render in the viewport and export through glTF.
 Remaining slice-2 scope: knife project, modal tools (bevel/loop-cut drag),
 loop-cut falloff type, bevel loop slide + miter types,
-proportional/mirror compose in modal tools, surfaces/lattice
-(§5 remainder), bevel profile/taper objects, curve pen/draw tools,
-multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
+proportional/mirror compose in modal tools, bevel profile/taper
+objects, curve pen/draw tools, multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
 slice-1/2 items partial, none flipped until full parity behaviour
 verifies).
 

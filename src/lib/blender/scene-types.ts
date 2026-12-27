@@ -5,7 +5,19 @@ export type Vec3 = [number, number, number];
 
 export type PrimitiveKind = 'cube' | 'sphere' | 'cylinder' | 'cone' | 'plane' | 'torus';
 export type BlenderObjectKind =
-  'primitive' | 'mesh' | 'curve' | 'metaball' | 'text' | 'camera' | 'light' | 'empty';
+  | 'primitive'
+  | 'mesh'
+  | 'curve'
+  | 'surface'
+  | 'metaball'
+  | 'text'
+  | 'lattice'
+  | 'camera'
+  | 'light'
+  | 'empty'
+  | 'speaker'
+  | 'volume'
+  | 'pointCloud';
 
 export interface BlenderTransform {
   position: Vec3;
@@ -73,6 +85,53 @@ export interface BlenderCurve {
  * whose names share the prefix before the first dot form one family:
  * the basis object (shortest name) owns threshold/resolution/display
  * and renders the combined surface, as in Blender. */
+/** NURBS surface data (slice 10): a tensor-product rational B-spline
+ * control net evaluated server-side by evaluate-surface.ts. Points are
+ * row-major: index = v * pointsU + u. */
+export interface BlenderSurfacePoint {
+  id?: string;
+  co: Vec3;
+  /** Rational weight; higher pulls the surface toward the point. */
+  weight: number;
+}
+
+export interface BlenderSurface {
+  points: BlenderSurfacePoint[];
+  pointsU: number;
+  pointsV: number;
+  /** Order (degree + 1) per direction, 2..6, clamped to the net size. */
+  orderU: number;
+  orderV: number;
+  cyclicU: boolean;
+  cyclicV: boolean;
+  /** Endpoint interpolation (clamped knots) per direction. */
+  endpointU: boolean;
+  endpointV: boolean;
+  /** Samples per segment when evaluating, per direction. */
+  resolutionU: number;
+  resolutionV: number;
+}
+
+export type LatticeInterpolation = 'linear' | 'cardinal' | 'bspline';
+
+/** Lattice data (slice 11): a U x V x W control-point grid spanning
+ * the unit box [-0.5, 0.5]^3 in lattice-object local space, evaluated
+ * by evaluate-lattice.ts. Points are row-major:
+ * index = (w * resolutionV + v) * resolutionU + u. The rest grid is
+ * the identity deformation for linear interpolation. */
+export interface BlenderLattice {
+  points: Vec3[];
+  /** Control points per axis (Blender Resolution U/V/W), 2..64. */
+  resolutionU: number;
+  resolutionV: number;
+  resolutionW: number;
+  interpolationU: LatticeInterpolation;
+  interpolationV: LatticeInterpolation;
+  interpolationW: LatticeInterpolation;
+  /** Deform vertices outside the lattice box too (extrapolated). */
+  useOutside: boolean;
+}
+
 export type MetaballElementType = 'ball' | 'capsule' | 'plane' | 'ellipsoid' | 'cube';
 
 export interface BlenderMetaballElement {
@@ -131,6 +190,201 @@ export interface BlenderText {
   textBoxWidth: number;
   /** Curve object the text follows (text on curve), or null. */
   followCurveId: string | null;
+}
+
+export type EmptyDisplayType =
+  'plainAxes' | 'arrows' | 'singleArrow' | 'circle' | 'cube' | 'sphere' | 'cone' | 'image';
+
+/** Empty data (slice 12): a non-rendering reference object. The image
+ * display shows a scene asset (imageAssetId) as a billboard plane in
+ * the viewport; depth/visibility flags mirror Blender's empty-image
+ * settings (front = always on top, back = behind geometry). */
+export interface BlenderEmpty {
+  displayType: EmptyDisplayType;
+  /** Helper size in world units (Blender Empty Display Size). */
+  displaySize: number;
+  imageAssetId: string | null;
+  /** Image opacity 0..1 (Blender transparency, stored as opacity). */
+  imageOpacity: number;
+  /** Image anchor offset, fractions of the image size (-1..1). */
+  imageOffset: [number, number];
+  imageDepth: 'default' | 'front' | 'back';
+  showInOrthographic: boolean;
+  showInPerspective: boolean;
+  showInSideViews: boolean;
+}
+
+export type LightType = 'point' | 'sun' | 'spot' | 'area';
+export type AreaLightShape = 'square' | 'rectangle' | 'disk' | 'ellipse';
+
+/** Light data (slice 12). Energy is watts for point/spot/area and
+ * irradiance strength for sun, as in Blender. Colour is the light
+ * colour, separate from the object's viewport colour. */
+export interface BlenderLight {
+  type: LightType;
+  energy: number;
+  color: string;
+  /** Point/spot soft-shadow radius; area size for square/disk. */
+  radius: number;
+  /** Area shape and second size for rectangle/ellipse. */
+  shape: AreaLightShape;
+  sizeY: number;
+  /** Spot cone full angle, radians. */
+  spotSize: number;
+  /** Spot edge softness 0..1. */
+  spotBlend: number;
+  shadow: boolean;
+  /** Shadow softness radius multiplier. */
+  shadowRadius: number;
+  useCustomDistance: boolean;
+  cutoffDistance: number;
+  specularFactor: number;
+}
+
+export interface CameraBackgroundImage {
+  assetId: string;
+  opacity: number;
+  depth: 'back' | 'front';
+}
+
+/** Camera data (slice 12): lens/sensor/clip/shift, depth of field and
+ * passepartout, background reference images. FOV derives from focal
+ * length + sensor (scene-objects.ts cameraFieldOfView). */
+export interface BlenderCamera {
+  type: 'perspective' | 'orthographic';
+  focalLength: number;
+  sensorWidth: number;
+  sensorHeight: number;
+  sensorFit: 'horizontal' | 'vertical' | 'auto';
+  shiftX: number;
+  shiftY: number;
+  clipStart: number;
+  clipEnd: number;
+  orthoScale: number;
+  useDepthOfField: boolean;
+  focusDistance: number;
+  fStop: number;
+  apertureBlades: number;
+  apertureRotation: number;
+  apertureRatio: number;
+  /** Passepartout darkness outside the frame, 0..1. */
+  passepartoutAlpha: number;
+  showSafeAreas: boolean;
+  backgroundImages: CameraBackgroundImage[];
+}
+
+export type SpeakerDistanceModel = 'inverse' | 'linear' | 'exponential';
+
+/** Speaker data (slice 12): positional-audio source settings. Gain at
+ * a listener position derives from volume, the distance attenuation
+ * model and the cone (scene-objects.ts speakerGainAt). */
+export interface BlenderSpeaker {
+  soundAssetId: string | null;
+  volume: number;
+  pitch: number;
+  muted: boolean;
+  distanceModel: SpeakerDistanceModel;
+  /** Attenuation exponent/factor for the distance model. */
+  attenuation: number;
+  distanceReference: number;
+  distanceMaximum: number;
+  /** Cone inner/outer full angles, radians. */
+  coneInnerAngle: number;
+  coneOuterAngle: number;
+  coneOuterVolume: number;
+}
+
+export type VolumeGridType = 'float' | 'vector' | 'color';
+export type VolumeDisplay = 'mesh' | 'wire' | 'bounds' | 'slice';
+
+/** One named scalar/vector/colour grid of a volume (slice 13), the
+ * OpenVDB grid equivalent: values are row-major over the volume
+ * resolution (index = (z * resY + y) * resX + x), interleaved by
+ * component for vector (3) and colour (3) grids. `background` is the
+ * value outside the stored domain (OpenVDB background value). */
+export interface BlenderVolumeGrid {
+  id?: string;
+  name: string;
+  type: VolumeGridType;
+  background: number;
+  values: number[];
+}
+
+/** Principled Volume shader binding (slice 13): which grid drives
+ * density/colour/emission plus the physical parameters a renderer
+ * consumes (anisotropy, absorption, blackbody). Stored as data; the
+ * viewport echoes the threshold mesh, full volumetrics are §15. */
+export interface BlenderVolumeShader {
+  densityAttribute: string;
+  densityScale: number;
+  color: string;
+  anisotropy: number;
+  absorptionColor: string;
+  emissionStrength: number;
+  emissionColor: string;
+  blackbodyIntensity: number;
+  temperatureAttribute: string;
+}
+
+/** Volume data (slice 13): a dense voxel domain centred on the
+ * object origin with named grids (density always present), evaluated
+ * by evaluate-volume.ts — statistics, threshold (volume-to-mesh)
+ * polygonisation of exposed voxel faces, slice extraction. Domain
+ * `size` is the world extents; voxel size derives per axis. */
+export interface BlenderVolume {
+  /** Voxels per axis, 2..64, product capped. */
+  resolution: [number, number, number];
+  /** Domain extents in world units, centred on the origin. */
+  size: Vec3;
+  grids: BlenderVolumeGrid[];
+  /** Render step rate (Blender Volume Step Rate), 0.01..10. */
+  stepRate: number;
+  /** Density clipping: values below/above are clipped in display
+   * and threshold evaluation (Blender clipping start/end). */
+  clipMin: number;
+  clipMax: number;
+  /** Isosurface level for the threshold mesh / convert-to-mesh. */
+  threshold: number;
+  display: VolumeDisplay;
+  /** Slice display plane: axis + normalised position 0..1. */
+  sliceAxis: 0 | 1 | 2;
+  slicePosition: number;
+  shader: BlenderVolumeShader;
+}
+
+export type PointAttributeType = 'float' | 'int' | 'bool' | 'vector' | 'color';
+export type PointAttributeValue = number | boolean | Vec3 | string;
+
+/** A named per-point attribute column (slice 13), the geometry-nodes
+ * attribute equivalent: one value per point, typed. Colour values
+ * are #rrggbb, vector values Vec3. */
+export interface BlenderPointAttribute {
+  id?: string;
+  name: string;
+  type: PointAttributeType;
+  values: PointAttributeValue[];
+}
+
+export interface BlenderCloudPoint {
+  id?: string;
+  co: Vec3;
+  /** Point radius (Blender point radius attribute), world units. */
+  radius: number;
+  /** Point colour, #rrggbb. */
+  color: string;
+}
+
+/** Point cloud data (slice 13): points with radius + colour and
+ * typed attribute columns, evaluated by evaluate-point-cloud.ts —
+ * statistics, distribution presets (grid/sphere/box/helix),
+ * convert-to-mesh (octahedron per point) and glTF POINTS export.
+ * Geometry-nodes source/sink behaviour is §9. */
+export interface BlenderPointCloud {
+  points: BlenderCloudPoint[];
+  attributes: BlenderPointAttribute[];
+  /** Viewport point size multiplier over the point radius. */
+  displaySize: number;
+  showRadius: boolean;
 }
 
 export interface BlenderMetaball {
@@ -200,6 +454,17 @@ export type BlenderModifier =
       name: string;
       showViewport: boolean;
       showRender: boolean;
+      type: 'lattice';
+      /** Lattice object driving the deformation, or null. */
+      latticeId: string | null;
+      /** Blend factor: 0 = undeformed, 1 = full lattice deformation. */
+      strength: number;
+    }
+  | {
+      id: string;
+      name: string;
+      showViewport: boolean;
+      showRender: boolean;
       type: 'smooth';
       factor: number;
       iterations: number;
@@ -235,8 +500,16 @@ export interface BlenderObject {
   /** Editable mesh; materialised from the primitive on first edit. */
   mesh?: BlenderMesh;
   curve?: BlenderCurve;
+  surface?: BlenderSurface;
   metaball?: BlenderMetaball;
   text?: BlenderText;
+  lattice?: BlenderLattice;
+  empty?: BlenderEmpty;
+  light?: BlenderLight;
+  camera?: BlenderCamera;
+  speaker?: BlenderSpeaker;
+  volume?: BlenderVolume;
+  pointCloud?: BlenderPointCloud;
   /** Imported glTF asset id for kind 'mesh'. */
   assetId?: string;
   parentId?: string | null;
@@ -286,6 +559,27 @@ export function defaultSceneDocument(): BlenderSceneDocument {
         name: 'Camera',
         kind: 'camera',
         transform: { position: [7, 5, 7], rotation: [0, 0, 0], scale: [1, 1, 1] },
+        camera: {
+          type: 'perspective',
+          focalLength: 50,
+          sensorWidth: 36,
+          sensorHeight: 24,
+          sensorFit: 'horizontal',
+          shiftX: 0,
+          shiftY: 0,
+          clipStart: 0.1,
+          clipEnd: 100,
+          orthoScale: 6,
+          useDepthOfField: false,
+          focusDistance: 10,
+          fStop: 2.8,
+          apertureBlades: 0,
+          apertureRotation: 0,
+          apertureRatio: 1,
+          passepartoutAlpha: 0.5,
+          showSafeAreas: false,
+          backgroundImages: [],
+        },
         color: '#ffffff',
         visible: true,
       },
@@ -294,6 +588,21 @@ export function defaultSceneDocument(): BlenderSceneDocument {
         name: 'Light',
         kind: 'light',
         transform: { position: [4, 6, 2], rotation: [0, 0, 0], scale: [1, 1, 1] },
+        light: {
+          type: 'point',
+          energy: 1000,
+          color: '#ffffff',
+          radius: 0.1,
+          shape: 'square',
+          sizeY: 1,
+          spotSize: Math.PI / 3,
+          spotBlend: 0.15,
+          shadow: true,
+          shadowRadius: 1,
+          useCustomDistance: false,
+          cutoffDistance: 0,
+          specularFactor: 1,
+        },
         color: '#ffffff',
         visible: true,
       },

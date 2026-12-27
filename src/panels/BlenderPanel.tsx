@@ -1,6 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cn } from 'cn';
-import { Box, Camera, Copy, Download, Eye, EyeOff, Lightbulb, Trash2, Upload } from 'lucide-react';
+import {
+  Box,
+  Camera,
+  Copy,
+  Download,
+  Eye,
+  EyeOff,
+  Lightbulb,
+  Trash2,
+  Upload,
+  Volume2,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
   BlenderViewport,
@@ -11,9 +22,14 @@ import {
 } from '@/components/blender/BlenderViewport';
 import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
+import { LatticeProperties } from '@/components/blender/LatticeProperties';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
+import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
+import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
+import { SurfaceProperties } from '@/components/blender/SurfaceProperties';
 import { TextProperties } from '@/components/blender/TextProperties';
+import { VolumeProperties } from '@/components/blender/VolumeProperties';
 import { ColorPicker } from '@/components/ColorPicker';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
@@ -21,10 +37,15 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { metaballFamily } from '@/lib/blender/evaluate-metaball';
+import type { PointCloudPreset } from '@/lib/blender/evaluate-point-cloud';
+import type { SurfacePreset } from '@/lib/blender/evaluate-surface';
+import type { VolumePreset } from '@/lib/blender/evaluate-volume';
 import { type MeshOperator, meshEdges, meshStatistics } from '@/lib/blender/mesh-operators';
 import type {
   BlenderObject,
   BlenderSceneDocument,
+  EmptyDisplayType,
+  LightType,
   MetaballElementType,
   PrimitiveKind,
   Vec3,
@@ -88,10 +109,22 @@ export function BlenderPanel() {
   const meshOperator = useMutation(trpc.blender.meshOperator.mutationOptions());
   const updateCurve = useMutation(trpc.blender.updateCurve.mutationOptions());
   const curveOperator = useMutation(trpc.blender.curveOperator.mutationOptions());
+  const updateSurface = useMutation(trpc.blender.updateSurface.mutationOptions());
+  const surfaceOperator = useMutation(trpc.blender.surfaceOperator.mutationOptions());
+  const updateLattice = useMutation(trpc.blender.updateLattice.mutationOptions());
+  const latticeOperator = useMutation(trpc.blender.latticeOperator.mutationOptions());
   const updateMetaball = useMutation(trpc.blender.updateMetaball.mutationOptions());
   const metaballOperator = useMutation(trpc.blender.metaballOperator.mutationOptions());
   const convertToMesh = useMutation(trpc.blender.convertToMesh.mutationOptions());
   const updateText = useMutation(trpc.blender.updateText.mutationOptions());
+  const updateEmpty = useMutation(trpc.blender.updateEmpty.mutationOptions());
+  const updateLight = useMutation(trpc.blender.updateLight.mutationOptions());
+  const updateCamera = useMutation(trpc.blender.updateCamera.mutationOptions());
+  const updateSpeaker = useMutation(trpc.blender.updateSpeaker.mutationOptions());
+  const updateVolume = useMutation(trpc.blender.updateVolume.mutationOptions());
+  const volumeOperator = useMutation(trpc.blender.volumeOperator.mutationOptions());
+  const updatePointCloud = useMutation(trpc.blender.updatePointCloud.mutationOptions());
+  const pointCloudOperator = useMutation(trpc.blender.pointCloudOperator.mutationOptions());
   const convertTextToCurve = useMutation(trpc.blender.convertTextToCurve.mutationOptions());
   const textFonts = useQuery({
     ...trpc.blender.textFonts.queryOptions(),
@@ -276,10 +309,27 @@ export function BlenderPanel() {
   };
 
   const add = (
-    kind: 'primitive' | 'curve' | 'metaball' | 'text' | 'camera' | 'light' | 'empty',
+    kind:
+      | 'primitive'
+      | 'curve'
+      | 'surface'
+      | 'metaball'
+      | 'text'
+      | 'lattice'
+      | 'camera'
+      | 'light'
+      | 'empty'
+      | 'speaker'
+      | 'volume'
+      | 'pointCloud',
     primitive?: PrimitiveKind,
     curvePreset?: 'bezier' | 'circle' | 'nurbs' | 'poly',
     metaballPreset?: MetaballElementType,
+    surfacePreset?: SurfacePreset,
+    lightPreset?: LightType,
+    emptyPreset?: EmptyDisplayType,
+    volumePreset?: VolumePreset,
+    pointCloudPreset?: PointCloudPreset,
   ) => {
     if (sceneId === null) return;
     void runOperator(async () => {
@@ -289,6 +339,11 @@ export function BlenderPanel() {
         primitive,
         curvePreset,
         metaballPreset,
+        surfacePreset,
+        lightPreset,
+        emptyPreset,
+        volumePreset,
+        pointCloudPreset,
       });
       setSelectedId(result.object.id);
       return result;
@@ -354,20 +409,100 @@ export function BlenderPanel() {
               onSelect: () => add('metaball', undefined, undefined, metaballPreset),
             }),
           ),
+          ...(
+            [
+              ['patch', 'NURBS Patch'],
+              ['cylinder', 'NURBS Cylinder'],
+              ['sphere', 'NURBS Sphere'],
+              ['torus', 'NURBS Torus'],
+            ] as const
+          ).map(([surfacePreset, label]) => ({
+            id: `blender.add.surface.${surfacePreset}`,
+            label,
+            onSelect: () => add('surface', undefined, undefined, undefined, surfacePreset),
+          })),
           { id: 'blender.add.text', label: 'Text', onSelect: () => add('text') },
+          { id: 'blender.add.lattice', label: 'Lattice', onSelect: () => add('lattice') },
           {
             id: 'blender.add.camera',
             label: 'Camera',
             icon: Camera,
             onSelect: () => add('camera'),
           },
-          {
-            id: 'blender.add.light',
-            label: 'Light',
+          ...(['point', 'sun', 'spot', 'area'] as LightType[]).map((lightPreset) => ({
+            id: `blender.add.light.${lightPreset}`,
+            label: `${lightPreset.replace(/^./, (c) => c.toUpperCase())} Light`,
             icon: Lightbulb,
-            onSelect: () => add('light'),
+            onSelect: () => add('light', undefined, undefined, undefined, undefined, lightPreset),
+          })),
+          ...(
+            [
+              ['plainAxes', 'Empty Plain Axes'],
+              ['arrows', 'Empty Arrows'],
+              ['singleArrow', 'Empty Single Arrow'],
+              ['circle', 'Empty Circle'],
+              ['cube', 'Empty Cube'],
+              ['sphere', 'Empty Sphere'],
+              ['cone', 'Empty Cone'],
+              ['image', 'Empty Image'],
+            ] as Array<[EmptyDisplayType, string]>
+          ).map(([emptyPreset, label]) => ({
+            id: `blender.add.empty.${emptyPreset}`,
+            label,
+            onSelect: () =>
+              add('empty', undefined, undefined, undefined, undefined, undefined, emptyPreset),
+          })),
+          {
+            id: 'blender.add.speaker',
+            label: 'Speaker',
+            icon: Volume2,
+            onSelect: () => add('speaker'),
           },
-          { id: 'blender.add.empty', label: 'Empty', onSelect: () => add('empty') },
+          ...(
+            [
+              ['smoke', 'Volume Smoke'],
+              ['fog', 'Volume Fog'],
+              ['cloud', 'Volume Cloud'],
+              ['empty', 'Volume Empty'],
+            ] as Array<[VolumePreset, string]>
+          ).map(([volumePreset, label]) => ({
+            id: `blender.add.volume.${volumePreset}`,
+            label,
+            onSelect: () =>
+              add(
+                'volume',
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                volumePreset,
+              ),
+          })),
+          ...(
+            [
+              ['sphere', 'Point Cloud Sphere'],
+              ['grid', 'Point Cloud Grid'],
+              ['box', 'Point Cloud Box'],
+              ['helix', 'Point Cloud Helix'],
+            ] as Array<[PointCloudPreset, string]>
+          ).map(([pointCloudPreset, label]) => ({
+            id: `blender.add.pointCloud.${pointCloudPreset}`,
+            label,
+            onSelect: () =>
+              add(
+                'pointCloud',
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                undefined,
+                pointCloudPreset,
+              ),
+          })),
         ],
       },
       {
@@ -862,6 +997,41 @@ export function BlenderPanel() {
                 }
               />
             )}
+            {sceneId !== null && selected.kind === 'surface' && selected.surface && (
+              <SurfaceProperties
+                surface={selected.surface}
+                onUpdateSurface={(surface) =>
+                  void runOperator(() =>
+                    updateSurface.mutateAsync({ sceneId, objectId: selected.id, surface }),
+                  )
+                }
+                onSurfaceOperator={(operator) =>
+                  void runOperator(() =>
+                    surfaceOperator.mutateAsync({ sceneId, objectId: selected.id, operator }),
+                  )
+                }
+                onConvertToMesh={() =>
+                  void runOperator(() =>
+                    convertToMesh.mutateAsync({ sceneId, objectId: selected.id }),
+                  )
+                }
+              />
+            )}
+            {sceneId !== null && selected.kind === 'lattice' && selected.lattice && (
+              <LatticeProperties
+                lattice={selected.lattice}
+                onUpdateLattice={(lattice) =>
+                  void runOperator(() =>
+                    updateLattice.mutateAsync({ sceneId, objectId: selected.id, lattice }),
+                  )
+                }
+                onLatticeOperator={(operator) =>
+                  void runOperator(() =>
+                    latticeOperator.mutateAsync({ sceneId, objectId: selected.id, operator }),
+                  )
+                }
+              />
+            )}
             {sceneId !== null && selected.kind === 'metaball' && selected.metaball && (
               <MetaballProperties
                 metaball={selected.metaball}
@@ -913,6 +1083,75 @@ export function BlenderPanel() {
                     setSelectedId(result.object.id);
                     return result;
                   })
+                }
+              />
+            )}
+            {sceneId !== null &&
+              (selected.kind === 'empty' ||
+                selected.kind === 'light' ||
+                selected.kind === 'camera' ||
+                selected.kind === 'speaker') && (
+                <SceneObjectProperties
+                  object={selected}
+                  onUpdateEmpty={(empty) =>
+                    void runOperator(() =>
+                      updateEmpty.mutateAsync({ sceneId, objectId: selected.id, empty }),
+                    )
+                  }
+                  onUpdateLight={(light) =>
+                    void runOperator(() =>
+                      updateLight.mutateAsync({ sceneId, objectId: selected.id, light }),
+                    )
+                  }
+                  onUpdateCamera={(camera) =>
+                    void runOperator(() =>
+                      updateCamera.mutateAsync({ sceneId, objectId: selected.id, camera }),
+                    )
+                  }
+                  onUpdateSpeaker={(speaker) =>
+                    void runOperator(() =>
+                      updateSpeaker.mutateAsync({ sceneId, objectId: selected.id, speaker }),
+                    )
+                  }
+                />
+              )}
+            {sceneId !== null && selected.kind === 'volume' && selected.volume && (
+              <VolumeProperties
+                volume={selected.volume}
+                onUpdateVolume={(volume) =>
+                  void runOperator(() =>
+                    updateVolume.mutateAsync({ sceneId, objectId: selected.id, volume }),
+                  )
+                }
+                onVolumeOperator={(operator) =>
+                  void runOperator(() =>
+                    volumeOperator.mutateAsync({ sceneId, objectId: selected.id, operator }),
+                  )
+                }
+                onConvertToMesh={() =>
+                  void runOperator(() =>
+                    convertToMesh.mutateAsync({ sceneId, objectId: selected.id }),
+                  )
+                }
+              />
+            )}
+            {sceneId !== null && selected.kind === 'pointCloud' && selected.pointCloud && (
+              <PointCloudProperties
+                pointCloud={selected.pointCloud}
+                onUpdatePointCloud={(pointCloud) =>
+                  void runOperator(() =>
+                    updatePointCloud.mutateAsync({ sceneId, objectId: selected.id, pointCloud }),
+                  )
+                }
+                onPointCloudOperator={(operator) =>
+                  void runOperator(() =>
+                    pointCloudOperator.mutateAsync({ sceneId, objectId: selected.id, operator }),
+                  )
+                }
+                onConvertToMesh={() =>
+                  void runOperator(() =>
+                    convertToMesh.mutateAsync({ sceneId, objectId: selected.id }),
+                  )
                 }
               />
             )}

@@ -235,8 +235,29 @@ function polySamples(spline: BlenderSpline): CurveSample[] {
   return samples;
 }
 
+/** Knot vector for a B-spline direction: clamped for endpoint
+ * interpolation, uniform otherwise (cyclic wraps control points and
+ * uses uniform knots). Shared by curves and surfaces. */
+export function bsplineKnots(
+  controlCount: number,
+  degree: number,
+  cyclic: boolean,
+  useEndpoint: boolean,
+): number[] {
+  const knots: number[] = [];
+  if (useEndpoint && !cyclic) {
+    for (let i = 0; i <= degree; i++) knots.push(0);
+    const inner = controlCount - degree - 1;
+    for (let i = 1; i <= inner; i++) knots.push(i / (inner + 1));
+    for (let i = 0; i <= degree; i++) knots.push(1);
+  } else {
+    for (let i = 0; i < controlCount + degree + 1; i++) knots.push(i / (controlCount + degree));
+  }
+  return knots;
+}
+
 /** Cox–de Boor basis for one parameter value. */
-function bsplineBasis(knots: number[], degree: number, count: number, u: number): number[] {
+export function bsplineBasis(knots: number[], degree: number, count: number, u: number): number[] {
   let basis = new Array<number>(count).fill(0);
   // Degree 0: the span containing u (last span owns the right end).
   let span = count - 1;
@@ -273,15 +294,7 @@ function nurbsSamples(spline: BlenderSpline, resolutionU: number): CurveSample[]
   // cyclic wraps control points and uses uniform knots.
   const control = spline.cyclic ? [...points, ...points.slice(0, degree)] : points;
   const controlCount = control.length;
-  const knots: number[] = [];
-  if (spline.useEndpoint && !spline.cyclic) {
-    for (let i = 0; i <= degree; i++) knots.push(0);
-    const inner = controlCount - degree - 1;
-    for (let i = 1; i <= inner; i++) knots.push(i / (inner + 1));
-    for (let i = 0; i <= degree; i++) knots.push(1);
-  } else {
-    for (let i = 0; i < controlCount + degree + 1; i++) knots.push(i / (controlCount + degree));
-  }
+  const knots = bsplineKnots(controlCount, degree, spline.cyclic, spline.useEndpoint);
   const uStart = knots[degree] as number;
   const uEnd = knots[controlCount] as number;
   const segmentCount = spline.cyclic ? count : count - 1;
