@@ -13,8 +13,13 @@ origin planes, rectangular/circular body patterns with suppressed
 instances, non-uniform scale, move/copy, parameters + expressions
 resolved server-side, timeline suppress/reorder/delete + feature
 inspector, inertia in mass properties; failing features record an
-error state and keep the previous body; 46 parity boxes checked,
-verified by analytic volumes in `scripts/cad-smoke.ts`). Implementation tracked in
+error state and keep the previous body; 45 parity boxes checked,
+verified by analytic volumes in `scripts/cad-smoke.ts`); slice 4 landed
+2026-12-27 (sweep along 3D polyline path, loft through scaled sketch
+sections at heights with ruled option, coil with taper/section
+shape/handedness, hollow pipe along path, split body by origin plane
+keep both/positive/negative, extrude taper angle, revolve symmetric;
+49 parity boxes checked, analytic smoke volumes). Implementation tracked in
 `docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency
 choice below is flagged for Patrik** — recommendations carry trade-offs and

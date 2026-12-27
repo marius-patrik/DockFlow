@@ -164,6 +164,7 @@ const featureInput = z.discriminatedUnion('kind', [
     depth: num.refine((value) => value !== 0, 'depth must be non-zero'),
     extent: z.enum(['distance', 'symmetric', 'two-sided']).optional(),
     depth2: num.optional(),
+    taperAngle: num.optional(),
     operation,
   }),
   z.object({
@@ -172,6 +173,7 @@ const featureInput = z.discriminatedUnion('kind', [
     sketchId: featureId,
     axis: z.enum(['x', 'y']),
     angle: num,
+    symmetric: z.boolean().optional(),
     operation,
   }),
   z.object({
@@ -238,6 +240,51 @@ const featureInput = z.discriminatedUnion('kind', [
     rotationAxis: z.enum(['x', 'y', 'z']).optional(),
     rotationAngle: num.optional(),
     copy: z.boolean().optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('sweep'),
+    sketchId: featureId,
+    path: z.array(vec3).min(2).max(1000),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('loft'),
+    sections: z
+      .array(z.object({ sketchId: featureId, z: num, scale: num.optional() }))
+      .min(2)
+      .max(100),
+    ruled: z.boolean().optional(),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('coil'),
+    radius: num,
+    endRadius: num.optional(),
+    height: num,
+    revolutions: num,
+    sectionDiameter: num,
+    sectionShape: z.enum(['circle', 'square']).optional(),
+    handedness: z.enum(['right', 'left']).optional(),
+    origin: vec3,
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('pipe'),
+    path: z.array(vec3).min(2).max(1000),
+    diameter: num,
+    hollowThickness: num.optional(),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('split'),
+    plane: z.enum(['XY', 'XZ', 'YZ']),
+    offset: num,
+    keep: z.enum(['both', 'positive', 'negative']),
   }),
 ]);
 const designInput = z
