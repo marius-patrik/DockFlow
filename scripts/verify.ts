@@ -14,6 +14,7 @@ import { existsSync, globSync, readFileSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { collectParityCounts, totalParityCounts } from './parity-count';
 import { PERF_BUDGET } from './perf-budget';
 
 const root = path.resolve(import.meta.dir, '..');
@@ -111,16 +112,16 @@ record('ADRs present', adrCount > 0 ? 'pass' : 'fail', `${adrCount} ADRs`);
 }
 
 // --- Parity counts (informational; parity itself is not a gate yet) -----
-for (const f of ['sheet', 'slide', 'document']) {
-  const p = path.join(root, 'docs/parity', `${f}.md`);
-  if (!existsSync(p)) {
-    record(`parity: ${f}`, 'fail', 'missing');
-    continue;
+// Every docs/parity/*.md discovered by listing, plus the styling/UX
+// checklists (scripts/parity-count.ts, §Y).
+{
+  const counts = collectParityCounts(root);
+  if (counts.length === 0) record('parity counts', 'fail', 'no parity files found');
+  for (const c of counts) {
+    record(`parity: ${c.file.replace(/^docs\//, '')}`, 'pass', `${c.done}/${c.total} checked`);
   }
-  const text = readFileSync(p, 'utf8');
-  const total = (text.match(/^- \[[ x]\]/gm) ?? []).length;
-  const done = (text.match(/^- \[x\]/gm) ?? []).length;
-  record(`parity: ${f}`, 'pass', `${done}/${total} checked`);
+  const total = totalParityCounts(counts);
+  record('parity: total', 'pass', `${total.done}/${total.total} checked (${total.open} open)`);
 }
 
 // --- Code checks ----------------------------------------------------------

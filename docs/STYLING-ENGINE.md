@@ -861,7 +861,9 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Verify: docs freshness, parity counts, format, lint,
   typecheck, build, smoke, bundle budgets, knip, unit + e2e
 - [x] Frozen acceptance tests + ratchets + docs-drift gate
-- [ ] Parity counter covers every `docs/parity/*.md` + this file
+- [x] Parity counter covers every `docs/parity/*.md` + this file
+  (`scripts/parity-count.ts` discovers parity files by listing, adds
+  this file + UX-IMPROVEMENTS; verify reports each + total)
 - [ ] Headless screenshot diff per profile vs reference set
   (VS Code exact-match test is the template)
 - [ ] Geometry assertions: junction spacing equal, dock offset =
@@ -871,6 +873,15 @@ parameter values. Every row must be a Dockflow parameter:
 - [ ] Grep gate: no hardcoded colour/size literals in shell
   components outside var defaults
 - [ ] Grep gate: no profile-name branches anywhere in `src/`
+  setting, rail pitch = button + spacing, all profiles
+- [x] Grep gate: no hardcoded colour/size literals in shell
+  components outside var defaults (ratchets `shellHardcodedColours`
+  baseline 1 — the colour-input hex fallback — and
+  `shellArbitraryPx` baseline 69, both shrink-only in verify;
+  comment/placeholder example copy exempt)
+- [x] Grep gate: no profile-name branches anywhere in `src/`
+  (ratchet `profileIdentityBranches` baseline 0, all comparison
+  forms + membership tests; window-controls style enum exempt)
 
 ---
 

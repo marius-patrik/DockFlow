@@ -45,7 +45,7 @@ export function ColorPicker({
               className="size-8 shrink-0 cursor-pointer rounded-md border border-border shadow-inner"
               style={{
                 background:
-                  'repeating-conic-gradient(oklch(0.5 0 0 / 35%) 0% 25%, transparent 0% 50%) 0 0 / 12px 12px',
+                  'repeating-conic-gradient(color-mix(in oklch, var(--muted-foreground) 35%, transparent) 0% 25%, transparent 0% 50%) 0 0 / 12px 12px',
               }}
             >
               <span className="block size-full rounded-[5px]" style={{ background: value }} />

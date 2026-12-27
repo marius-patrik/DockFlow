@@ -4237,3 +4237,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   panel Print & prepress section; 8 new `image.*` auto-MCP (337
   tools). Verified unit tests 12/12 new, probes 11/11, smoke
   slice-25 checks. Compound parity boxes stay unchecked (602 open).
+- 2026-12-27 styling §Y verification gates: `scripts/parity-count.ts`
+  discovers every `docs/parity/*.md` + STYLING-ENGINE + UX-IMPROVEMENTS
+  (verify reports each + total, was sheet/slide/document only);
+  ratchets gain shrink-only `shellHardcodedColours` (baseline 1) +
+  `shellArbitraryPx` (69) over shell components and a broadened
+  `profileIdentityBranches` (all comparison forms, baseline 0).
+  ColourPicker checkerboard now derives from `--muted-foreground`.
+  Unit tests 8/8 new. STYLING-ENGINE 180 done / 56 open.
