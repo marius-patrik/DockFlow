@@ -1479,3 +1479,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   demosaicing pending decoder decision), panel Camera Raw & Merge
   section, `image.raw*`/`mergeHdr`/`photomerge`/`focusStack`/
   `stackStatistics` auto-MCP; verified `scripts/image-smoke.ts`.
+
+- 2026-12-27: UX phase 13 i18n parity (`docs/plans/ux-phase13.md`):
+  EN/CS/SK key parity enforced in verify
+  (`tests/unit/i18n-parity.test.ts` + pure `src/lib/i18n-parity/`,
+  missing/empty/placeholder-mismatch over shipped resources,
+  `resources` exported, html-lang sync DOM-guarded); restored 34
+  missing Slovak `music.*` statistics/history keys (orphaned Slovak
+  duplicate block removed from `cs`), translated slide/sheet
+  English leakage in CS/SK; 798 keys per locale, unit tests 3/3.
