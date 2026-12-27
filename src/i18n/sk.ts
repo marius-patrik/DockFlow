@@ -470,7 +470,7 @@ export default {
     radioNoResults: 'Žiadne stanice sa nenašli.',
     radioLive: 'Naživo',
     radioNowPlaying: 'Práve hrá',
-    radioDirectory: 'Adresár Radio Browser',
+    radioDirectory: 'Adresár Radio Browser', freeSources: 'Zdroje zadarmo', search: 'Hľadať', remoteHint: 'Legálne katalógy zadarmo v jednom hľadaní: Internet Archive a Audius streamujú hneď, Jamendo sa pripojí s bezplatným client id, Bandcamp/SoundCloud/Free Music Archive sa otvárajú na svojich weboch. Licencia a atribúcia sú pri každej skladbe; sťahovanie len tam, kde to licencia dovoľuje.', remoteSources: 'Zdroje', remoteReady: 'Pripravené', remoteLinkOut: 'Externý odkaz', remoteNeedsKey: 'Vyžaduje {{env}} v .env', remoteSearchThere: 'Hľadať tam', remoteSearchPlaceholder: 'Hľadať v katalógoch zadarmo + vašej knižnici…', remoteResults: 'Výsledky', remoteNoResults: 'V povolených zdrojoch zadarmo sa nič nenašlo.', remoteLocal: 'Lokálne', remoteBrowse: 'Prechádzať', remoteCollection: 'Kolekcia', remoteLicenceUnknown: 'Licencia neuvedená', remoteDownload: 'Stiahnuť do knižnice', remoteDownloaded: '{{title}} stiahnuté do vašej knižnice', remoteOpenSource: 'Otvoriť stránku zdroja', remoteNoFile: 'V tejto položke nie je prehrateľný súbor',
     podcasts: 'Podcasty',
     podcastSubscriptions: 'Odbery',
     podcastSearch: 'Hľadať podcasty',

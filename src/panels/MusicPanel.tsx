@@ -62,6 +62,7 @@ import { MusicPlaylistIoView } from '@/components/music/music-playlist-io-view';
 import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music-podcast-view';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { MusicRadioView, type PlayableStation } from '@/components/music/music-radio-view';
+import { MusicRemoteSourcesView } from '@/components/music/music-remote-sources-view';
 import { MusicSettingsView } from '@/components/music/music-settings-view';
 import {
   MusicSmartPlaylistBuilder,
@@ -84,6 +85,7 @@ import {
   parseAccessibilityPrefs,
 } from '@/lib/music-accessibility';
 import { activeLyricIndex, parseSyncedLyrics } from '@/lib/music-library';
+import { normalizeExtendedMetadata } from '@/lib/music-metadata-depth/normalize-extended-metadata';
 import {
   type AbLoop,
   abLoopJump,
@@ -105,7 +107,6 @@ import {
   shouldResume,
   sleepStopOnTrackEnd,
 } from '@/lib/music-playback-engine';
-import { normalizeExtendedMetadata } from '@/lib/music-metadata-depth/normalize-extended-metadata';
 import {
   emptyQueue,
   type MusicQueueItem,
@@ -223,6 +224,7 @@ export function MusicPanel() {
     | 'stats'
     | 'radio'
     | 'podcasts'
+    | 'freeSources'
     | 'analysis'
     | 'automix'
     | 'creation'
@@ -680,6 +682,23 @@ export function MusicPanel() {
       artist: t('music.radioLive'),
       artworkUrl: station.favicon || null,
       url: station.hls ? station.streamUrl : `/api/music/radio/${station.id}`,
+    });
+  };
+
+  /** Free-source stream: direct https audio through the same graph. */
+  const playRemote = (track: {
+    title: string;
+    artist: string;
+    album: string;
+    artworkUrl: string | null;
+    url: string;
+  }) => {
+    play({
+      title: track.title,
+      artist: track.artist,
+      album: track.album,
+      artworkUrl: track.artworkUrl,
+      url: track.url,
     });
   };
 
@@ -1916,6 +1935,15 @@ export function MusicPanel() {
           <MusicRadioView
             onPlayStation={playStation}
             nowPlayingStationId={nowPlaying?.live ? (nowPlaying.stationId ?? null) : null}
+          />
+        )}
+        {view === 'freeSources' && (
+          <MusicRemoteSourcesView
+            onPlayRemote={playRemote}
+            onPlayLocal={(trackId) => {
+              const track = libraryById.get(trackId);
+              if (track) playContext([queueItemFor(track)], 0, t('music.freeSources'));
+            }}
           />
         )}
         {view === 'podcasts' && (
