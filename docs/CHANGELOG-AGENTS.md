@@ -3768,3 +3768,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   migration barrel keeps the public API, importers untouched.
   New helper unit tests 4/4, sheet smoke all ok. Behaviour
   identical.
+- 2026-12-27: PCB parity slice 28 schematic wires/buses/labels:
+  route modes orthogonal/45/free, endpoint snapping, auto T-join
+  junctions, no-connect flags, bus model + entries + aliases with
+  member-net connectivity, label kinds/shapes/text properties,
+  naming precedence, per-net colours, wire drag/break/delete;
+  `kicad.schematicWiring.*` auto-MCP (348 kicad tools), Wiring
+  sidebar section, unit tests 10/10, kicad-smoke all ok.
+  19 parity boxes flipped (330 checked / 201 open).

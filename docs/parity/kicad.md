@@ -152,27 +152,27 @@
 
 ### Wires, buses, and connections
 
-- [ ] Draw wire (W): orthogonal segments, 45° mode, free-angle mode
-- [ ] Wire endpoints snap to pins, wires, labels, junctions
-- [ ] Junction dots: automatic on T-join, manual place/remove
-- [ ] No-connect flags on pins (X) with ERC semantics
-- [ ] Draw bus (B): thick bus lines, bus entry (diagonal stub)
-- [ ] Bus alias definitions (member list, e.g. `DATA[0..7]`)
-- [ ] Bus member naming: vector `NET[0..7]`, group `{SDA SCL}` syntax
-- [ ] Bus-to-wire connections via labels and bus entries
-- [ ] Net highlighting across sheets from any wire/label/pin
-- [ ] Highlight net colour assignment per net
-- [ ] Wire net name readout on hover / status bar
-- [ ] Drag wire segment, drag endpoint, break wire at point
-- [ ] Delete wire segment vs whole net segment chain
-- [ ] Wire styling: colour, thickness per net class / custom
-- [ ] Connection graph recomputed incrementally on every edit (server)
+- [x] Draw wire (W): orthogonal segments, 45° mode, free-angle mode — slice 28 route modes in Wiring section + canvas preview, `kicad.schematicWiring.route`
+- [x] Wire endpoints snap to pins, wires, labels, junctions — slice 28 `snapEndpoint` pins-first, canvas wire/bus/junction/no-connect clicks snap
+- [x] Junction dots: automatic on T-join, manual place/remove — slice 28 `addWire` auto T-join junctions, J tool + toggle procedure
+- [x] No-connect flags on pins (X) with ERC semantics — slice 28 X tool + toggle, canvas X markers, ERC honours flags
+- [x] Draw bus (B): thick bus lines, bus entry (diagonal stub) — slice 28 B tool thick bus rendering, diagonal `bus_entry` round-trip
+- [x] Bus alias definitions (member list, e.g. `DATA[0..7]`) — slice 28 alias editor + `setBusAlias`, `(bus_alias …)` round-trip
+- [x] Bus member naming: vector `NET[0..7]`, group `{SDA SCL}` syntax — slice 28 `expandBusMembers` vector either direction + group + alias, junk refused
+- [x] Bus-to-wire connections via labels and bus entries — slice 28 member nets in `compileNets`, labelled wire + entry joins member
+- [ ] Net highlighting across sheets from any wire/label/pin — partial slice 28: wire/label/pin highlight + readout on one sheet; multi-sheet lands with hierarchy slice
+- [x] Highlight net colour assignment per net — slice 28 net colour list, assignment stamps wire stroke colour/width
+- [x] Wire net name readout on hover / status bar — slice 26 hover highlight + slice 28 `netAtPoint` readout with colour
+- [x] Drag wire segment, drag endpoint, break wire at point — slice 28 engine + procedures + Wiring section break-at-cursor
+- [x] Delete wire segment vs whole net segment chain — slice 28 segment delete keeps remainder, chain delete removes connected wires
+- [x] Wire styling: colour, thickness per net class / custom — slice 28 stroke colour/width model + round-trip, per-net assignment
+- [ ] Connection graph recomputed incrementally on every edit (server) — partial slice 28: `compileNets` recomputes on every edit client-side and in server procedures; incremental graph pending
 
 ### Labels and hierarchy
 
-- [ ] Local label (L): attaches net name within sheet
-- [ ] Global label (Ctrl+L): shape input/output/bidirectional/tri-state/passive
-- [ ] Hierarchical label (H) on subsheet, matching sheet pin on parent
+- [x] Local label (L): attaches net name within sheet — slice 28 L tool, same-name local labels join in `compileNets`
+- [x] Global label (Ctrl+L): shape input/output/bidirectional/tri-state/passive — slice 28 kind + shape pickers, `(shape …)` round-trip
+- [ ] Hierarchical label (H) on subsheet, matching sheet pin on parent — partial slice 28: hierarchical kind + shape + naming; sheet-pin matching lands with hierarchy slice
 - [ ] Sheet pins: place, rename, reorder, direction shapes
 - [ ] Hierarchical sheet placement: file, sheet name, page number
 - [ ] Create sheet from selection / import sheet file
@@ -180,10 +180,10 @@
 - [ ] Multi-sheet projects: flat (multiple root sheets) and hierarchical
 - [ ] Reused subsheet instances with per-instance annotation
 - [ ] Sheet properties: filename, sheet name, page, fields
-- [ ] Net naming rules: local vs global vs hierarchical precedence
-- [ ] Implicit power net naming from power symbols
-- [ ] Label text properties: font, size, justify, orientation
-- [ ] Label autoplace / rotate with wire direction
+- [x] Net naming rules: local vs global vs hierarchical precedence — slice 28 global > hierarchical > local > power > generated in `compileNets`
+- [x] Implicit power net naming from power symbols — power symbols name their net in `compileNets` (PWR_FLAG excluded, slice 27)
+- [x] Label text properties: font, size, justify, orientation — slice 28 angle/justify/font size/bold/italic/colour model, canvas + round-trip
+- [x] Label autoplace / rotate with wire direction — slice 28 autoplace angle from wire under label point
 - [ ] Intersheet references: auto-generated sheet/page refs on labels
 - [ ] Pin-sheet label synchronisation (rename propagates)
 

@@ -1,5 +1,4 @@
 import { useMutation } from '@tanstack/react-query';
-import { cn } from 'cn';
 import {
   Cable,
   CircuitBoard,
@@ -29,6 +28,7 @@ import {
   type PlacingSymbol,
   SchematicSymbolsSection,
 } from '@/components/kicad/SchematicSymbolsSection';
+import { SchematicWiringSection, type WiringTool } from '@/components/kicad/SchematicWiringSection';
 import { ScriptingPanel } from '@/components/kicad/ScriptingPanel';
 import { SimulationPanel } from '@/components/kicad/SimulationPanel';
 import { SymbolEditor } from '@/components/kicad/SymbolEditor';
@@ -74,6 +74,7 @@ import {
 import {
   compileNets,
   emptySchematic,
+  type LabelShape,
   newUuid,
   nextReference,
   parseSchematic,
@@ -103,6 +104,15 @@ import {
 } from '@/lib/kicad/schematic-editor';
 import { displayReference, placeSymbolUnit } from '@/lib/kicad/schematic-symbols';
 import {
+  addWire,
+  placeLabel,
+  type RouteMode,
+  routeWire,
+  snapEndpoint,
+  toggleJunction,
+  toggleNoConnect,
+} from '@/lib/kicad/schematic-wiring';
+import {
   BUILTIN_SYMBOLS,
   type SymbolDef,
   searchSymbols,
@@ -113,7 +123,7 @@ import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
-type Tool = 'select' | 'wire' | 'label' | 'delete';
+type Tool = WiringTool;
 const subEditorLabel = (mode: string) =>
   mode === 'pcb' ? 'PCB' : mode === '3d' ? '3D' : mode[0]?.toUpperCase() + mode.slice(1);
 const DEFAULT_GRID = 1.27;
@@ -157,6 +167,9 @@ export function KicadPanel() {
   const subEditorRef = useRef(subEditor);
   subEditorRef.current = subEditor;
   const [tool, setTool] = useState<Tool>('select');
+  const [routeMode, setRouteMode] = useState<RouteMode>('orthogonal');
+  const [labelKind, setLabelKind] = useState<Schematic['labels'][number]['kind']>('label');
+  const [labelShape, setLabelShape] = useState<LabelShape>('input');
   const [placing, setPlacing] = useState<PlacingSymbol | null>(null);
   const [lastPlacedLibId, setLastPlacedLibId] = useState<string | null>(null);
   const [symbolEditorSeed, setSymbolEditorSeed] = useState<{
@@ -825,8 +838,9 @@ export function KicadPanel() {
     for (const wire of schematic.wires) {
       const highlighted = hoverNet?.wireUuids.includes(wire.uuid);
       const isSelectedWire = selectedIds.includes(wire.uuid);
-      ctx.strokeStyle = isSelectedWire ? theme.selection : accent;
-      ctx.lineWidth = highlighted || isSelectedWire ? 3.5 : 1.5;
+      ctx.strokeStyle = isSelectedWire ? theme.selection : (wire.color ?? accent);
+      ctx.lineWidth =
+        highlighted || isSelectedWire ? 3.5 : wire.kind === 'bus' ? 4 : (wire.width ?? 1.5);
       ctx.beginPath();
       wire.points.forEach(([x, y], index) => {
         if (index === 0) ctx.moveTo(toScreenX(x), toScreenY(y));
@@ -834,12 +848,31 @@ export function KicadPanel() {
       });
       ctx.stroke();
     }
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 2;
+    for (const entry of schematic.busEntries) {
+      ctx.beginPath();
+      ctx.moveTo(toScreenX(entry.x), toScreenY(entry.y));
+      ctx.lineTo(toScreenX(entry.x + entry.dx), toScreenY(entry.y + entry.dy));
+      ctx.stroke();
+    }
+    ctx.strokeStyle = theme.selection;
+    for (const nc of schematic.noConnects) {
+      ctx.beginPath();
+      ctx.moveTo(toScreenX(nc.x) - 4, toScreenY(nc.y) - 4);
+      ctx.lineTo(toScreenX(nc.x) + 4, toScreenY(nc.y) + 4);
+      ctx.moveTo(toScreenX(nc.x) + 4, toScreenY(nc.y) - 4);
+      ctx.lineTo(toScreenX(nc.x) - 4, toScreenY(nc.y) + 4);
+      ctx.stroke();
+    }
     if (wireStart) {
+      ctx.strokeStyle = accent;
       ctx.setLineDash([4, 3]);
       ctx.beginPath();
-      ctx.moveTo(toScreenX(wireStart[0]), toScreenY(wireStart[1]));
-      ctx.lineTo(toScreenX(cursor[0]), toScreenY(wireStart[1]));
-      ctx.lineTo(toScreenX(cursor[0]), toScreenY(cursor[1]));
+      routeWire(wireStart, cursor, routeMode).forEach(([x, y], index) => {
+        if (index === 0) ctx.moveTo(toScreenX(x), toScreenY(y));
+        else ctx.lineTo(toScreenX(x), toScreenY(y));
+      });
       ctx.stroke();
       ctx.setLineDash([]);
     }
@@ -854,8 +887,13 @@ export function KicadPanel() {
       ctx.fillStyle =
         selectedIds.includes(label.uuid) || hoverNet?.labelUuids.includes(label.uuid)
           ? theme.selection
-          : theme.label;
-      ctx.fillText(label.text, toScreenX(label.x) + 3, toScreenY(label.y) - 3);
+          : (label.color ?? theme.label);
+      ctx.save();
+      ctx.translate(toScreenX(label.x), toScreenY(label.y));
+      ctx.rotate(((label.angle ?? 0) * Math.PI) / 180);
+      ctx.font = `${label.bold ? 'bold ' : ''}${label.italic ? 'italic ' : ''}${Math.round(((label.fontSize ?? 1.27) / 1.27) * 12 * preferences.fontScale)}px ${preferences.textFont}`;
+      ctx.fillText(label.text, 3, -3);
+      ctx.restore();
     }
     for (const placed of schematic.symbols) {
       const def = symbolDefFor(schematic, placed.libId);
@@ -949,6 +987,7 @@ export function KicadPanel() {
     placing,
     preferences,
     grid,
+    routeMode,
   ]);
 
   if (isPending) return <PanelEmpty icon={<CircuitBoard />} title="PCB" description="Loading…" />;
@@ -1139,6 +1178,22 @@ export function KicadPanel() {
               }}
               onFilterChange={setSelectionFilter}
             />
+            <SchematicWiringSection
+              schematic={schematic}
+              tool={tool}
+              routeMode={routeMode}
+              labelKind={labelKind}
+              labelShape={labelShape}
+              cursor={cursor}
+              selectedWireId={
+                schematic.wires.find((wire) => selectedIds.includes(wire.uuid))?.uuid ?? null
+              }
+              onToolChange={setTool}
+              onRouteModeChange={setRouteMode}
+              onLabelKindChange={setLabelKind}
+              onLabelShapeChange={setLabelShape}
+              onCommit={commitSchematic}
+            />
             <div className="border-t pt-2 text-xs text-muted-foreground">
               <p>
                 {schematic.symbols.length} symbols · {nets.length} nets
@@ -1195,6 +1250,24 @@ export function KicadPanel() {
                   setPlacing(null);
                   setWireStart(null);
                   setTool('select');
+                } else if (
+                  !event.metaKey &&
+                  !event.ctrlKey &&
+                  !event.altKey &&
+                  'wbljx'.includes(event.key.toLowerCase())
+                ) {
+                  const key = event.key.toLowerCase();
+                  setTool(
+                    key === 'w'
+                      ? 'wire'
+                      : key === 'b'
+                        ? 'bus'
+                        : key === 'l'
+                          ? 'label'
+                          : key === 'j'
+                            ? 'junction'
+                            : 'no-connect',
+                  );
                 } else if (event.key === 'Enter' && placing) {
                   placeSymbol(placing, cursor[0], cursor[1]);
                   if (!event.shiftKey) setPlacing(null);
@@ -1310,19 +1383,28 @@ export function KicadPanel() {
                   if (!event.shiftKey && !keepPlacing) setPlacing(null);
                   return;
                 }
-                if (tool === 'wire') {
-                  if (!wireStart) setWireStart(point);
+                if (tool === 'wire' || tool === 'bus') {
+                  const snapped = snapEndpoint(schematicRef.current, point)?.point ?? point;
+                  if (!wireStart) setWireStart(snapped);
                   else {
-                    const points: Array<[number, number]> =
-                      wireStart[0] === point[0] || wireStart[1] === point[1]
-                        ? [wireStart, point]
-                        : [wireStart, [point[0], wireStart[1]], point];
-                    commitSchematic('Draw wire', {
-                      ...schematicRef.current,
-                      wires: [...schematicRef.current.wires, { uuid: newUuid(), points }],
-                    });
-                    setWireStart(event.shiftKey ? point : null);
+                    const result = addWire(
+                      schematicRef.current,
+                      routeWire(wireStart, snapped, routeMode),
+                      { kind: tool === 'bus' ? 'bus' : 'wire' },
+                    );
+                    commitSchematic(tool === 'bus' ? 'Draw bus' : 'Draw wire', result.schematic);
+                    setWireStart(event.shiftKey ? snapped : null);
                   }
+                  return;
+                }
+                if (tool === 'junction' || tool === 'no-connect') {
+                  const snapped = snapEndpoint(schematicRef.current, point)?.point ?? point;
+                  commitSchematic(
+                    tool === 'junction' ? 'Toggle junction' : 'Toggle no-connect',
+                    tool === 'junction'
+                      ? toggleJunction(schematicRef.current, snapped).schematic
+                      : toggleNoConnect(schematicRef.current, snapped).schematic,
+                  );
                   return;
                 }
                 if (tool === 'label') {
@@ -1415,19 +1497,21 @@ export function KicadPanel() {
                   event.preventDefault();
                   const text = inlineEdit.text.trim();
                   if (text && inlineEdit.kind === 'label') {
-                    commitSchematic(`Add label ${text}`, {
-                      ...schematicRef.current,
-                      labels: [
-                        ...schematicRef.current.labels,
-                        {
-                          uuid: newUuid(),
+                    try {
+                      commitSchematic(
+                        `Add label ${text}`,
+                        placeLabel(schematicRef.current, {
                           text,
                           x: inlineEdit.x,
                           y: inlineEdit.y,
-                          kind: 'label',
-                        },
-                      ],
-                    });
+                          kind: labelKind,
+                          ...(labelKind === 'label' ? {} : { shape: labelShape }),
+                          autoplace: true,
+                        }).schematic,
+                      );
+                    } catch {
+                      setAnnouncement(`Invalid label syntax: ${text}`);
+                    }
                   }
                   if (inlineEdit.kind === 'value') {
                     commitSchematic('Edit value', {

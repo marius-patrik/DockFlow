@@ -420,9 +420,15 @@ multi-unit + De Morgan body styles with `Logic:74HC00`, properties
 dialog with custom-field reorder and flags, pin table with nets,
 change symbol, update from library, link status, edit in symbol
 editor, PWR_FLAG/net-tie/jumper/test-point/mounting-hole/logo
-built-ins, U1A suffixes; 332 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (311 checked /
-220 open).
+built-ins, U1A suffixes; 332 kicad MCP tools). Slice 28: schematic
+wires/buses/labels §2 (orthogonal/45°/free routing, endpoint snapping,
+auto T-join junctions, no-connect flags, thick buses + diagonal bus
+entries, bus aliases/vector/group members joining member nets, local/
+global/hierarchical labels with shapes and text properties, naming
+precedence, per-net colours, wire drag/break/delete segment-vs-chain;
+348 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (330 checked /
+201 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in

@@ -1341,16 +1341,22 @@ schematic26.symbols = [
   },
 ];
 schematic26.wires = [
-  { uuid: 'w1', points: [[25.4, 12.7], [50.8, 12.7]] },
+  {
+    uuid: 'w1',
+    points: [
+      [25.4, 12.7],
+      [50.8, 12.7],
+    ],
+  },
 ];
 schematic26.labels = [{ uuid: 'l1', text: 'VCC', x: 25.4, y: 12.7, kind: 'global_label' }];
 check(
   'schematic editor box/find/block/inspector/net (slice 26)',
   editor26.boxSelect(schematic26, { minX: 15, minY: 15, maxX: 36, maxY: 36 }).includes('r1') &&
     editor26.findInSchematic(schematic26, 'vcc').some((hit) => hit.kind === 'net') &&
-    editor26.copySelection(schematic26, ['r1']).schematic.symbols.some(
-      (placed) => placed.reference === 'R3',
-    ) &&
+    editor26
+      .copySelection(schematic26, ['r1'])
+      .schematic.symbols.some((placed) => placed.reference === 'R3') &&
     editor26.applyInspectorEdit(schematic26, 'r1', 'reference', 'R2').applied === false &&
     editor26.netHighlight(schematic26, { netName: 'VCC' }).wireUuids.includes('w1') &&
     editor26.replaceFieldValues(schematic26, { field: 'Value', find: '10k', replace: '1k' })
@@ -1407,6 +1413,53 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicSymbols_pinTable') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicSymbols_swapUnits') &&
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicSymbols_properties'),
+);
+
+// Slice 28: wiring routes, T-join junctions, bus members + entry,
+// label precedence, net colour, MCP projection.
+const wiring28 = await import('../src/lib/kicad/schematic-wiring');
+let schematic28 = emptySchematic();
+schematic28 = wiring28.addWire(
+  schematic28,
+  [
+    [25.4, 25.4],
+    [101.6, 25.4],
+  ],
+  { kind: 'bus' },
+).schematic;
+schematic28 = wiring28.placeLabel(schematic28, { text: 'DATA[0..7]', x: 25.4, y: 25.4 }).schematic;
+schematic28 = wiring28.addWire(schematic28, [
+  [50.8, 50.8],
+  [50.8, 30.48],
+  [53.34, 30.48],
+]).schematic;
+schematic28 = wiring28.placeLabel(schematic28, { text: 'DATA3', x: 50.8, y: 40.64 }).schematic;
+const entry28 = wiring28.addBusEntry(schematic28, [53.34, 30.48], { dx: 2.54, dy: -5.08 });
+schematic28 = entry28.schematic;
+const tJoin28 = wiring28.addWire(schematic28, [
+  [76.2, 50.8],
+  [76.2, 76.2],
+]);
+check(
+  'bus members + entry connectivity (slice 28)',
+  entry28.onBus &&
+    compileNets(schematic28).some((net) => net.name === 'DATA3') &&
+    compileNets(schematic28).some((net) => net.name === 'DATA7') &&
+    wiring28.busMembersAt(schematic28, [76.2, 25.4]).includes('DATA0'),
+);
+check(
+  'routing modes + snap + net colour (slice 28)',
+  wiring28.routeWire([0, 0], [10, 5], 'diagonal45').length === 3 &&
+    wiring28.snapEndpoint(schematic28, [50.8, 41])?.kind === 'wire-segment' &&
+    wiring28.assignNetColor(schematic28, 'DATA3', '#00ff00').netColors.DATA3 === '#00ff00' &&
+    tJoin28.wire.points.length === 2,
+);
+check(
+  'MCP schematic wiring tools projected (slice 28)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicWiring_addWire') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicWiring_placeLabel') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicWiring_assignNetColor') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematicWiring_netAtPoint'),
 );
 
 console.log(`  kicad tools total: ${kicadTools.length}`);
