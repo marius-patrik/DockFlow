@@ -110,9 +110,60 @@ describe('cover range / remove / properties round-trip', () => {
 });
 
 describe('blank page', () => {
-  test('one empty page-break-before paragraph', () => {
+  test('two empty page-break-before paragraphs (blank page + resume)', () => {
     expect(blankPageBlocks()).toEqual([
       { type: 'paragraph', attrs: { pageBreakBefore: true }, content: [] },
+      { type: 'paragraph', attrs: { pageBreakBefore: true }, content: [] },
     ]);
+  });
+});
+
+describe('typst round-trip', () => {
+  test('cover identity, properties and removal survive serialize/parse', async () => {
+    const { tiptapToTypst, typstToTiptap } = await import('../../src/server/tiptap-typst');
+    const body = [
+      { type: 'paragraph', content: [{ type: 'text', text: 'Body one' }] },
+      { type: 'paragraph', content: [{ type: 'text', text: 'Body two' }] },
+    ];
+    const doc = { type: 'doc', content: [...buildCoverPage('modern', PROPS), ...body] };
+    const { source, unsupported } = tiptapToTypst(doc);
+    expect(unsupported).toEqual([]);
+    expect(source).toContain('// dockflow-cover: modern/title');
+    expect(source).toContain('#pagebreak()');
+    const parsed = typstToTiptap(source);
+    const blocks = parsed.doc.content ?? [];
+    expect(hasCoverPage(blocks as never)).toBe(true);
+    const read = coverPropertiesFromBlocks(blocks as never, 'today');
+    expect(read?.templateId).toBe('modern');
+    expect(read?.properties).toEqual(PROPS);
+    const removed = removeCoverPage(blocks as never) as Array<{ content?: Array<{ text?: string }> }>;
+    expect(removed.map((block) => block.content?.[0]?.text)).toContain('Body one');
+    // Re-serializing the parsed doc is stable for the cover markers.
+    const again = tiptapToTypst(parsed.doc);
+    expect(again.source).toContain('// dockflow-cover: modern/title');
+    expect(again.source).toContain('// dockflow-cover: modern/rule');
+  });
+
+  test('blank page serialises to two page breaks and parses back', async () => {
+    const { tiptapToTypst, typstToTiptap } = await import('../../src/server/tiptap-typst');
+    const doc = {
+      type: 'doc',
+      content: [
+        { type: 'paragraph', content: [{ type: 'text', text: 'Before' }] },
+        ...blankPageBlocks(),
+        { type: 'paragraph', content: [{ type: 'text', text: 'After' }] },
+      ],
+    };
+    const { source } = tiptapToTypst(doc);
+    expect(source.match(/#pagebreak\(\)/g)?.length).toBe(2);
+    const blocks = typstToTiptap(source).doc.content ?? [];
+    const texts = blocks.map((block) => block.content?.[0]?.text ?? '');
+    expect(texts).toContain('Before');
+    expect(texts).toContain('After');
+    const after = blocks.find((block) => block.content?.[0]?.text === 'After');
+    expect(after?.attrs?.pageBreakBefore).toBe(true);
+    expect(blocks.some((block) => block.attrs?.pageBreakBefore && !block.content?.length)).toBe(
+      true,
+    );
   });
 });
