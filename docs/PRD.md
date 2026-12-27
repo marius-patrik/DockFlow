@@ -275,7 +275,7 @@ undo/redo, duplicate/merge/flatten, crop/resize/rotate/trim, adjustments,
 multi-format export, new-doc presets, zoom/pan. All `image.*` tRPC
 procedures auto-expose as MCP tools; verified by `scripts/image-smoke.ts`.
 
-### 5.14 PCB (KiCad parity) — slices 1-10 built
+### 5.14 PCB (KiCad parity) — slices 1-12 built
 531-item checklist in `docs/parity/kicad.md`; plan + contract in
 `docs/plans/kicad-editor.md`. Patrik approved the recommended stack
 (Clipper2, custom router, ngspice, three.js/OCCT). Slice 1: panel `kicad`
