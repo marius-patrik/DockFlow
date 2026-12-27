@@ -88,6 +88,7 @@ import { interactiveSummary, searchInteractiveCases } from '../lib/image-interac
 import { metadataSummary, searchMetadataCases } from '../lib/image-metadata';
 import { colourSummary, searchColourCases } from '../lib/image-colour';
 import { searchSelectionCases, selectionSummary } from '../lib/image-selection';
+import { LAYER_BLEND_MODES, layersSummary, searchLayersCases } from '../lib/image-layers';
 import { edgeSummary, searchEdgeCases } from '../lib/image-edge-states';
 import {
   applyMenuCustomisation,
@@ -328,6 +329,7 @@ import {
   selectionReport,
   verifySelection,
 } from './image-selection';
+import { blendPreview, layersProbe, layersReport, verifyLayers } from './image-layers';
 import {
   conflictPlanForDocs,
   edgeProbe,
@@ -6700,6 +6702,45 @@ export const imageRouter = t.router({
     )
     .query(async ({ ctx, input }) =>
       refineSelection(await load(ctx.session.user.id, input.id), input),
+    ),
+  // --- Slice 31: layers & compositing verification (§46) ---
+  layersCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchLayersCases(input?.query ?? ''),
+      summary: layersSummary(),
+    })),
+  verifyLayers: protectedProcedure.query(() => verifyLayers()),
+  layersProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(({ input }) => {
+      try {
+        return layersProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  layersReport: protectedProcedure.input(idInput).query(async ({ ctx, input }) =>
+    layersReport(await load(ctx.session.user.id, input.id)),
+  ),
+  blendPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        mode: z.enum(LAYER_BLEND_MODES as [string, ...string[]]),
+        opacity: z.number().min(0).max(1),
+        color: z.object({
+          r: z.number().min(0).max(255),
+          g: z.number().min(0).max(255),
+          b: z.number().min(0).max(255),
+        }),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      blendPreview(await load(ctx.session.user.id, input.id), {
+        mode: input.mode as (typeof LAYER_BLEND_MODES)[number],
+        opacity: input.opacity,
+        color: input.color,
+      }),
     ),
   verifyMatrices: protectedProcedure
     .input(
