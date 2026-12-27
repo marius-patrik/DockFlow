@@ -30,6 +30,11 @@ const fixture = [
     artist: 'A',
     album: '',
     favourite: true,
+    durationMs: 180000,
+    artworkUrl: null,
+    residency: 'local',
+    format: 'flac',
+    sizeBytes: null,
     plays: 5,
     lastPlayedAt: new Date(Date.now() - 200 * 86_400_000),
     createdAt: new Date(),
@@ -40,6 +45,11 @@ const fixture = [
     artist: 'B',
     album: '',
     favourite: true,
+    durationMs: 180000,
+    artworkUrl: null,
+    residency: 'local',
+    format: 'flac',
+    sizeBytes: null,
     plays: 9,
     lastPlayedAt: new Date(),
     createdAt: new Date(),
@@ -124,11 +134,12 @@ for (let attempt = 0; attempt < 50 && !received; attempt++) {
   await Bun.sleep(100);
 }
 check('webhook delivered', received !== null);
-if (received) {
-  const expected = `sha256=${createHmac('sha256', secret).update(received.body).digest('hex')}`;
-  check('webhook signature', received.signature === expected);
-  check('webhook event header', received.event === 'track.change');
-  const payload = JSON.parse(received.body) as { data?: { title?: string } };
+const delivered: typeof received = received;
+if (delivered) {
+  const expected = `sha256=${createHmac('sha256', secret).update(delivered.body).digest('hex')}`;
+  check('webhook signature', delivered.signature === expected);
+  check('webhook event header', delivered.event === 'track.change');
+  const payload = JSON.parse(delivered.body) as { data?: { title?: string } };
   check('webhook payload', payload.data?.title === 'Co Ty Oči??');
 }
 await Bun.sleep(300);

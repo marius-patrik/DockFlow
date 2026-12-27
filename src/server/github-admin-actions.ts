@@ -122,7 +122,10 @@ export const githubAdminActionsProcedures = {
         name: secret.name,
         createdAt: secret.created_at,
         updatedAt: secret.updated_at,
-        visibility: 'visibility' in secret ? secret.visibility : null,
+        visibility:
+          'visibility' in secret && typeof secret.visibility === 'string'
+            ? secret.visibility
+            : null,
       })),
     };
   }),
@@ -232,7 +235,10 @@ export const githubAdminActionsProcedures = {
         value: variable.value,
         createdAt: variable.created_at,
         updatedAt: variable.updated_at,
-        visibility: 'visibility' in variable ? variable.visibility : null,
+        visibility:
+          'visibility' in variable && typeof variable.visibility === 'string'
+            ? variable.visibility
+            : null,
       })),
     };
   }),
