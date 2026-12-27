@@ -194,3 +194,48 @@ describe('date/time, drop cap, horizontal line', () => {
     expect(horizontalLineObject('double').outlineDash).toBe('double');
   });
 });
+
+describe('typst round-trip', () => {
+  test('text object and drop cap survive serialize/parse', async () => {
+    const { tiptapToTypst, typstToTiptap } = await import('../../src/server/tiptap-typst');
+    const object = normalizeTextObject({
+      id: 'box-1',
+      kind: 'textbox',
+      text: 'Linked note',
+      columns: 2,
+      nextId: 'box-2',
+    });
+    const doc = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          attrs: {
+            dropCapMode: 'dropped',
+            dropCapLines: 4,
+            dropCapDistanceCm: 0.5,
+            dropCapFont: 'Georgia',
+          },
+          content: [{ type: 'text', text: 'Once upon a time' }],
+        },
+        { type: 'documentTextBox', attrs: { object } },
+      ],
+    };
+    const { source, unsupported } = tiptapToTypst(doc);
+    expect(unsupported).toEqual([]);
+    expect(source).toContain('// dockflow-text-object:');
+    expect(source).toContain('drop-cap=dropped:4:0.5:Georgia');
+    const back = typstToTiptap(source).doc as {
+      content: Array<{ type: string; attrs?: Record<string, unknown> }>;
+    };
+    const paragraph = back.content.find((node) => node.type === 'paragraph');
+    expect(paragraph?.attrs?.dropCapMode).toBe('dropped');
+    expect(paragraph?.attrs?.dropCapLines).toBe(4);
+    expect(paragraph?.attrs?.dropCapFont).toBe('Georgia');
+    const restored = back.content.find((node) => node.type === 'documentTextBox');
+    const restoredObject = normalizeTextObject(restored?.attrs?.object);
+    expect(restoredObject.text).toBe('Linked note');
+    expect(restoredObject.columns).toBe(2);
+    expect(restoredObject.nextId).toBe('box-2');
+  });
+});

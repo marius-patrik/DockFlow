@@ -40,6 +40,28 @@ import {
   textToTableRows,
 } from '../lib/document/insert-tables';
 import {
+  BUILDING_BLOCK_CATEGORIES,
+  BUILDING_BLOCKS,
+  DATE_TIME_FORMATS,
+  deleteBuildingBlock,
+  DOCUMENT_PROPERTIES,
+  FIELD_TYPES,
+  flowLinkedText,
+  formatDateTime,
+  HORIZONTAL_LINE_STYLES,
+  normalizeBuildingBlock,
+  normalizeTextObject,
+  OBJECT_TYPES,
+  resolveBuildingBlock,
+  searchBuildingBlocks,
+  TEXT_BOX_GALLERY,
+  textObjectSvg,
+  textObjectToText,
+  upsertBuildingBlock,
+  WORDART_GALLERY,
+  WORDART_TRANSFORMS,
+} from '../lib/document/insert-text';
+import {
   CROSS_REFERENCE_MODES,
   collectCrossReferenceTargets,
   crossReferenceDisplay,
@@ -770,6 +792,102 @@ export const documentRouter = t.router({
           firstPage: resolveHeaderFooter(config, { ...context, page: 1 }),
           secondPage: resolveHeaderFooter(config, { ...context, page: 2 }),
           typst: headerFooterTypst(config, (text) => text),
+        };
+      }),
+    /** Insert > Text (docs/plans/document-insert-text.md). */
+    textCatalogue: protectedProcedure.query(() => ({
+      textBoxes: TEXT_BOX_GALLERY,
+      wordArt: WORDART_GALLERY,
+      wordArtTransforms: WORDART_TRANSFORMS,
+      buildingBlockCategories: BUILDING_BLOCK_CATEGORIES,
+      buildingBlocks: BUILDING_BLOCKS,
+      documentProperties: DOCUMENT_PROPERTIES,
+      fields: FIELD_TYPES,
+      dateTimeFormats: DATE_TIME_FORMATS.map(({ id, label }) => ({ id, label })),
+      objectTypes: OBJECT_TYPES,
+      horizontalLines: HORIZONTAL_LINE_STYLES,
+    })),
+    textObject: protectedProcedure
+      .input(
+        z.object({
+          object: z.unknown(),
+          chain: z.array(z.unknown()).max(100).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        if (JSON.stringify(input.object ?? null).length > 80_000) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Text object is too large.' });
+        }
+        const object = normalizeTextObject(input.object);
+        const chain = (input.chain ?? []).map(normalizeTextObject);
+        return {
+          object,
+          svg: textObjectSvg(object),
+          text: textObjectToText(object),
+          flow: chain.length ? flowLinkedText(chain, object.id) : null,
+        };
+      }),
+    buildingBlocks: protectedProcedure
+      .input(
+        z.object({
+          blocks: z.array(z.unknown()).max(500).optional(),
+          query: z.string().max(200).optional(),
+          category: z.enum([...BUILDING_BLOCK_CATEGORIES, 'all']).optional(),
+          upsert: z.unknown().optional(),
+          deleteId: z.string().max(128).optional(),
+          resolveId: z.string().max(128).optional(),
+          context: z
+            .object({
+              title: z.string().max(500).optional(),
+              author: z.string().max(200).optional(),
+              subject: z.string().max(500).optional(),
+              keywords: z.string().max(500).optional(),
+              category: z.string().max(200).optional(),
+              comments: z.string().max(1000).optional(),
+              company: z.string().max(200).optional(),
+              manager: z.string().max(200).optional(),
+              filename: z.string().max(500).optional(),
+              page: z.number().int().min(1).max(100_000).optional(),
+              totalPages: z.number().int().min(1).max(100_000).optional(),
+              locale: z.string().max(35).optional(),
+            })
+            .optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        let blocks = [...BUILDING_BLOCKS, ...(input.blocks ?? []).map(normalizeBuildingBlock)];
+        if (input.upsert !== undefined) {
+          blocks = upsertBuildingBlock(blocks, normalizeBuildingBlock(input.upsert));
+        }
+        if (input.deleteId) blocks = deleteBuildingBlock(blocks, input.deleteId);
+        const target = input.resolveId
+          ? blocks.find((entry) => entry.id === input.resolveId)
+          : undefined;
+        return {
+          blocks: searchBuildingBlocks(blocks, input.query ?? '', input.category ?? 'all'),
+          userBlocks: blocks.filter((entry) => !entry.builtIn),
+          resolved: target ? resolveBuildingBlock(target, input.context ?? {}) : null,
+        };
+      }),
+    dateTime: protectedProcedure
+      .input(
+        z.object({
+          format: z.string().max(64).optional(),
+          locale: z.string().max(35).optional(),
+          at: z.string().max(64).optional(),
+        }),
+      )
+      .query(({ input }) => {
+        const at = input.at ? new Date(input.at) : new Date();
+        if (Number.isNaN(at.getTime())) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid date.' });
+        }
+        return {
+          formatted: formatDateTime(at, input.format ?? 'date-long', input.locale ?? 'en-GB'),
+          formats: DATE_TIME_FORMATS.map((format) => ({
+            id: format.id,
+            formatted: formatDateTime(at, format.id, input.locale ?? 'en-GB'),
+          })),
         };
       }),
     convertTableToText: protectedProcedure

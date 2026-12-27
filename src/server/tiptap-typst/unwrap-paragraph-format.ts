@@ -49,6 +49,15 @@ export function unwrapParagraphFormat(
       if (block[1].includes('latin-wrap=true')) attrs.allowLatinWrap = true;
       const markerTabStops = /tab-stops=([0-9.:a-z,-]+)/.exec(block[1]);
       if (markerTabStops) attrs.tabStops = tabStopsFromMarker(markerTabStops[1]);
+      const markerDropCap = /drop-cap=(dropped|in-margin):([0-9]+):([0-9.]+):([^\s;]*)/.exec(
+        block[1],
+      );
+      if (markerDropCap) {
+        attrs.dropCapMode = markerDropCap[1];
+        attrs.dropCapLines = Number(markerDropCap[2]);
+        attrs.dropCapDistanceCm = Number(markerDropCap[3]);
+        if (markerDropCap[4]) attrs.dropCapFont = decodeURIComponent(markerDropCap[4]);
+      }
       const fill = /fill:\s*rgb\("(#[0-9a-fA-F]{6})"\)/.exec(block[1]);
       if (fill) attrs.shadingColor = fill[1].toLowerCase();
       const strokeSide =

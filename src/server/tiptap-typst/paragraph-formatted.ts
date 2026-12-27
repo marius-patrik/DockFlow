@@ -68,6 +68,11 @@ export function paragraphFormatted(node: TiptapNode, body: string): string {
   if (format.hangingPunctuation) marker.push('hanging-punctuation=true');
   if (format.allowLatinWrap) marker.push('latin-wrap=true');
   if (format.tabStops?.length) marker.push(`tab-stops=${tabStopsToMarker(format.tabStops)}`);
+  if (format.dropCapMode) {
+    marker.push(
+      `drop-cap=${format.dropCapMode}:${format.dropCapLines ?? 3}:${format.dropCapDistanceCm ?? 0.25}:${encodeURIComponent(format.dropCapFont ?? '')}`,
+    );
+  }
   if (marker.length) blockMarkers.push(`paragraph: ${marker.join('; ')}`);
   if (blockArgs.length || blockMarkers.length) {
     const markers = blockMarkers.map((entry) => ` /* ${entry} */`).join('');
