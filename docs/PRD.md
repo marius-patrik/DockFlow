@@ -315,8 +315,8 @@ fixture probes 12/12).
 All `image.*` tRPC procedures auto-expose as MCP tools; verified by
 `scripts/image-smoke.ts` + unit tests.
 
-### 5.13c Vector (Illustrator parity) — slices 1–26 built
-714-item checklist in `docs/parity/illustrator.md` (418 checked / 296 open); plan +
+### 5.13c Vector (Illustrator parity) — slices 1–27 built
+714-item checklist in `docs/parity/illustrator.md` (420 checked / 294 open); plan +
 contract `docs/plans/illustrator-editor.md`. WebGPU renderer + Canvas2D
 fallback, Clipper2 booleans, HarfBuzz shaping, appearance stacks, type,
 brushes/symbols/masks, effects/envelopes/blends/repeats, formats/prepress, type depth (area-in-path, wrap, type-area rows/columns, paragraph composer, hyphenation/justification/keep/tabs, Touch Type, spellcheck, font status/substitution, ss01–ss20, named instances, CJK vertical metrics, text variables; `docs/plans/vector-type.md`),
@@ -353,7 +353,7 @@ assign/reduce/convert/randomise, Edit Colours), and gradients depth
 (stops/midpoint diamonds, annotator + Gradient tool vector/focal,
 freeform points/lines with spread, gradient mesh + Mesh tool +
 expand/release, stroke within/along/across, dither, global/spot
-stops with tint). All
+stops with tint), and align depth (selection/key-object/artboard, distribute centres/edges/fixed spacing, pixel grid, glyph bounds; `docs/plans/vector-align.md`). All
 `illustrator.*` procedures auto-expose as MCP tools; verified by
 `scripts/illustrator-smoke.ts` + unit tests.
 

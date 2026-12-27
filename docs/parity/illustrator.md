@@ -499,8 +499,8 @@
 - [x] Collect in new layer; send to current layer (slice 10; unit tests + illustrator-smoke)
 - [x] Group (Ctrl+G) / Ungroup (Ctrl+Shift+G); nested groups (slice 10; unit tests + illustrator-smoke)
 - [ ] Arrange: bring to front/forward, send backward/to back, paste remembers layers — slice 10 partial: arrange + paste-remembers engine/server landed; clipboard paste wiring pending
-- [ ] Align panel: align to selection/key object/artboard, distribute objects/spacing, align glyph bounds options
-- [ ] Align to pixel grid; distribute with spacing value
+- [x] Align panel: align to selection/key object/artboard, distribute objects/spacing, align glyph bounds options — slice 27: align-system engine + TransformPanel Align section + illustrator.alignOp/alignCatalogue, unit tests 5/5
+- [x] Align to pixel grid; distribute with spacing value — slice 27: pixelGrid option + snapToPixelGrid + fixed-spacing distribute anchored at key object
 - [ ] Isolation mode: double-click group/symbol/clipping path/Live Paint/blend to enter — slice 5/10 partial: group/symbol double-click isolation landed; clipping/Live Paint/blend entry pending
 - [x] Isolation breadcrumb bar, exit with Esc/double-click outside, dimmed outside artwork (slice 10; unit tests + illustrator-smoke)
 - [ ] Edit contents / edit original for placed/linked and symbol instances

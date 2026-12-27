@@ -713,4 +713,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'PCB symbols: chooser with favourites, multi-unit parts, De Morgan bodies, properties dialog',
     surface: 'PCB panel',
   },
+  {
+    date: '2026-12-27',
+    title: 'Vector Align: key object/artboard, distribute spacing, pixel grid, glyph bounds',
+    surface: 'Vector panel',
+  },
 ];

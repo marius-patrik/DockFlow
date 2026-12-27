@@ -1951,5 +1951,40 @@ check(
       .a < 0.01,
 );
 
+// Slice 27: align panel depth (§13).
+const align27 = await import('../src/lib/illustrator/align-system');
+check(
+  'slice27 procedures present (auto-MCP)',
+  'alignOp' in transformProcs26 && 'alignCatalogue' in transformProcs26,
+);
+{
+  const createDoc27 = createDocument;
+  const fill27 = fillItem;
+  const solid27 = solidPaint;
+  const shape27 = (id: string, x: number) => ({
+    kind: 'shape' as const,
+    id,
+    name: id,
+    shape: 'rect' as const,
+    x,
+    y: 0,
+    width: 40,
+    height: 20,
+    appearance: { items: [fill27(solid27('#ff0000'))], opacity: 1 },
+    visible: true,
+    locked: false,
+  });
+  const doc27 = { ...createDoc27(), nodes: [shape27('a', 0), shape27('b', 60), shape27('c', 200)] };
+  const distributed27 = align27.distributeObjects(doc27, ['a', 'b', 'c'], 'horizontal', {
+    by: 'edges',
+  });
+  check(
+    'slice27 distribute spacing + align to artboard',
+    Math.abs((distributed27.gap ?? 0) - 60) < 0.01 &&
+      align27.alignObjects(doc27, ['a'], 'centre-x', { target: 'artboard' }).reference?.width ===
+        800,
+  );
+}
+
 if (failures) process.exit(1);
 console.log('illustrator smoke: all ok');
