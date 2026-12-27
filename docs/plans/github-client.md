@@ -311,3 +311,10 @@ route in-app, so an Enterprise link cannot silently open
 same-named github.com content (and vice versa). github.com
 behaviour is unchanged; junk hostnames fall back to github.com.
 Parity stays 171/176 (the 5 open boxes have no GitHub API).
+
+Slice 42 closes the discussion partials: labels (picker over repo
+labels, add/remove diff via labelable mutations), reactions
+(8-content bar, add/remove), upvote toggle, poll display +
+addDiscussionPollVote, close/reopen/delete (viewerCan-gated).
+Poll creation has no GraphQL mutation — vote/display only.
+Parity stays 171/176.

@@ -4635,3 +4635,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   paste, omnibar; canonical copy/browser, permalink, raw and clone
   URLs follow the host; other-host URLs never route in-app).
   Parity stays 171/176 (5 open boxes have no GitHub API).
+
+- Repository slice 42: discussion labels/reactions/upvote/poll vote/close-reopen-delete (GraphQL, viewerCan-gated; poll creation has no API). Parity stays 171/176.

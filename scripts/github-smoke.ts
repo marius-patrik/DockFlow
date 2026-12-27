@@ -1197,5 +1197,25 @@ check(
     )),
 );
 
+check(
+  'slice 42 discussion labels/reactions/poll wired',
+  (await Promise.all(
+    [
+      '../src/server/github-discussions.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/discussions.tsx',
+      '../src/server/github.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, ui, github]) =>
+      server.includes('addDiscussionPollVote') &&
+      server.includes('addLabelsToLabelable') &&
+      trpc.includes('githubDiscussionsProcedures') &&
+      ui.includes('githubDiscussionPollVote') &&
+      ui.includes('normalizeReactionGroups') &&
+      github.includes('reactionGroups'),
+  )),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

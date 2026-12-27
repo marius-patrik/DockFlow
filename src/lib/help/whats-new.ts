@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Discussions gained labels, reactions, upvotes and polls: edit labels, react, vote in polls, and close, reopen or delete a discussion from its page',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'GitHub Enterprise links now open inside Repository: pasted or clicked links for your connected Enterprise host route in-app, and copied URLs, permalinks and clone commands use that host instead of github.com',
     surface: 'Repository',
   },
