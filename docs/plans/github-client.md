@@ -1,6 +1,6 @@
 # Plan + contract: GitHub client (full parity)
 
-Status: slices 1-4 implemented 2026-12-27 (slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; slice 3: Actions workflows/dispatch/re-run/cancel/delete, job logs+annotations, artifacts, caches, runners, release CRUD+generated notes+asset download; smoke-verified, live verification after API restart); remainder tracked in
+Status: slices 1-5 implemented 2026-12-27 (slice 2: review submission/pending/request-reviewers, gists, orgs/teams, discussions, security alerts; slice 5: branches/tags/commits/compare/protection; slice 3: Actions workflows/dispatch/re-run/cancel/delete, job logs+annotations, artifacts, caches, runners, release CRUD+generated notes+asset download; smoke-verified, live verification after API restart); remainder tracked in
 `docs/parity/github.md`. Positive statements only; this file is the contract
 the code is built against.
 

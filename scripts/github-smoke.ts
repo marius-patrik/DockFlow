@@ -175,5 +175,31 @@ check(
   ),
 );
 
+check(
+  'slice5 procedures present and wired',
+  await Promise.all(
+    ['../src/server/github-refs.ts', '../src/server/trpc.ts'].map((path) =>
+      Bun.file(new URL(path, import.meta.url)).text(),
+    ),
+  ).then(
+    ([src, trpc]) =>
+      [
+        'githubCreateBranch',
+        'githubDeleteBranch',
+        'githubRenameBranch',
+        'githubBranchProtection',
+        'githubUpdateBranchProtection',
+        'githubCompare',
+        'githubCommit',
+        'githubCommitComments',
+        'githubCreateCommitComment',
+        'githubReactCommitComment',
+        'githubTags',
+        'githubCreateTag',
+        'githubDeleteTag',
+      ].every((n) => src.includes(n)) && trpc.includes('...githubRefsProcedures'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

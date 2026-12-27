@@ -5,7 +5,6 @@ import {
   File,
   Folder,
   GitBranch,
-  GitCommitHorizontal,
   GitFork,
   GitPullRequest,
   Lock,
@@ -35,6 +34,7 @@ import { useTRPC } from '@/lib/trpc';
 import { ActionsTab } from './actions';
 import { BranchFromIssueHost } from './branch-from-issue';
 import { DiscussionsTab } from './discussions';
+import { BranchesTab, CommitsTab, TagsTab } from './refs';
 import { ReleasesTab } from './releases';
 import { SecurityTab } from './security';
 import { RepoSocialActions, TopicsEditor } from './social';
@@ -53,6 +53,7 @@ const TABS: Array<[GitHubRepoTab, string]> = [
   ['files', 'Files'],
   ['branches', 'Branches'],
   ['commits', 'Commits'],
+  ['tags', 'Tags'],
   ['issues', 'Issues'],
   ['pulls', 'Pull requests'],
   ['discussions', 'Discussions'],
@@ -99,10 +100,6 @@ export function RepoDetail({
   const branches = useQuery({
     ...trpc.integrations.githubBranches.queryOptions(base),
     enabled: tab === 'branches' || createKind === 'pull',
-  });
-  const commits = useQuery({
-    ...trpc.integrations.githubCommits.queryOptions({ ...base, ref }),
-    enabled: tab === 'commits',
   });
   const issues = useQuery({
     ...trpc.integrations.githubIssues.queryOptions({ ...base, state: issueState }),
@@ -269,72 +266,23 @@ export function RepoDetail({
         </TabsContent>
 
         <TabsContent value="branches" className="min-h-0 flex-1">
-          <ScrollArea className="h-full min-w-0">
-            <div className="grid gap-0.5 p-2">
-              {branches.isPending ? (
-                <Loading />
-              ) : branches.isError ? (
-                <PanelError title="Could not load branches" error={branches.error} />
-              ) : (
-                branches.data.map((branch) => (
-                  <button
-                    key={branch.name}
-                    type="button"
-                    className="flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent"
-                    onClick={() => {
-                      setRef(branch.name);
-                      setPath('');
-                      navigate({ kind: 'repo', repo: fullName, tab: 'files' });
-                    }}
-                  >
-                    <GitBranch className="size-4 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 truncate font-medium">{branch.name}</span>
-                    {branch.name === info.defaultBranch ? (
-                      <Badge variant="secondary">default</Badge>
-                    ) : null}
-                    {branch.protected ? <Badge variant="outline">protected</Badge> : null}
-                    <span className="ml-auto shrink-0 font-mono text-[11px] text-muted-foreground">
-                      {branch.sha.slice(0, 7)}
-                    </span>
-                  </button>
-                ))
-              )}
-            </div>
-          </ScrollArea>
+          <BranchesTab
+            fullName={fullName}
+            defaultBranch={info.defaultBranch}
+            onOpenFiles={(branch) => {
+              setRef(branch);
+              setPath('');
+              navigate({ kind: 'repo', repo: fullName, tab: 'files' });
+            }}
+          />
         </TabsContent>
 
         <TabsContent value="commits" className="min-h-0 flex-1">
-          <ScrollArea className="h-full min-w-0">
-            <div className="grid gap-0.5 p-2">
-              {commits.isPending ? (
-                <Loading />
-              ) : commits.isError ? (
-                <PanelError title="Could not load commits" error={commits.error} />
-              ) : (
-                commits.data.items.map((commit) => (
-                  <div
-                    key={commit.sha}
-                    className="flex min-w-0 items-start gap-2 rounded-md px-2 py-1.5 text-sm"
-                  >
-                    <GitCommitHorizontal className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">
-                        {commit.message.split('\n')[0]}
-                      </span>
-                      <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <UserChip user={commit.author} />
-                        <span>{relativeTime(commit.date)}</span>
-                        {commit.verified ? <Badge variant="outline">verified</Badge> : null}
-                      </span>
-                    </span>
-                    <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
-                      {commit.sha.slice(0, 7)}
-                    </span>
-                  </div>
-                ))
-              )}
-            </div>
-          </ScrollArea>
+          <CommitsTab fullName={fullName} refName={ref} />
+        </TabsContent>
+
+        <TabsContent value="tags" className="min-h-0 flex-1">
+          <TagsTab fullName={fullName} />
         </TabsContent>
 
         <TabsContent value="issues" className="min-h-0 flex-1">
