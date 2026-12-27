@@ -975,3 +975,18 @@
 - [ ] Sponge saturate/desaturate flow, vibrance weighting toggle
 - [ ] Dust & Scratches radius/threshold median, Despeckle edge-preserving, Reduce Noise strength/detail
 - [ ] Sample-all-layers composite, output current/new/duplicate, remove-after-each-stroke state; synthetic-scene preview (AI remove/generative status-only §17)
+
+## 52. History, Undo & Snapshots Verification
+
+- [ ] State list with labels, current-state indicator, click-to-revert jump clamped to depth
+- [ ] Undo/Redo toggle vs step backward/forward; undo past beginning and empty redo no-op
+- [ ] History states preference cap + oldest-first eviction (200 full-record cap partial vs 1–1000)
+- [ ] Non-linear history keeps redo branch after new edit; linear clears it
+- [ ] Layer visibility changes undoable toggle records/skips state
+- [ ] Snapshots full/merged/current-layer, rename/delete/restore, brush-source flag, cap
+- [ ] Auto-create first snapshot once on first edit; snapshot on save trigger
+- [ ] New document from snapshot/state and duplicate state with seeded edit log
+- [ ] History brush source snapshot/state/purged refusal, opacity/flow blend; art-history style/area/tolerance dab plan
+- [ ] Purge clears past+future, keeps snapshots/present, memory reclaim estimate (allocator partial)
+- [ ] Edit log session/detailed formats, file/metadata targets, entry cap
+- [ ] History persistence round-trip, legacy bare-entry normalisation, corrupt fallback (cross-device sync partial)

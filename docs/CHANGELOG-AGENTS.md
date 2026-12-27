@@ -5203,3 +5203,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   `image.retouch*` auto-MCP (398 image tools), Retouching & repair
   verification panel section (EN/CS/SK strings), probes 12/12, unit
   tests 12/12. Compound boxes 0/724.
+- 2026-12-28: Image slice 37 history, undo & snapshots verification
+  (§52): pure generic history machine (labelled stacks, clamped jump,
+  toggle vs step, cap eviction, non-linear branch, visibility toggle,
+  snapshot kinds/rename/delete/restore, auto-first/snapshot-on-save,
+  new document/duplicate state, history + art-history brush source,
+  purge reclaim estimate, edit log, persistence + legacy
+  normalisation); `image.history*` auto-MCP (403 image tools),
+  History, undo & snapshots verification panel section (EN/CS/SK
+  strings), probes 12/12, unit tests 14/14. Compound boxes 0/736.

@@ -379,7 +379,14 @@ content-aware scoring, healing diffusion + aligned source, patch
 transparent/adaptation, content-aware move/fill candidates, clone
 stamp transform/sample modes/overlay, red eye, blur/sharpen/smudge,
 dodge/burn protect-tones, sponge vibrance, dust/despeckle/reduce
-noise, sampling/output targets, probes 12/12; 398 image tools).
+noise, sampling/output targets, probes 12/12),
+37 history, undo & snapshots verification (state list + clamped
+click-to-revert jump, undo/redo toggle vs step backward/forward,
+states cap eviction, non-linear branch, visibility-undoable,
+snapshot kinds/rename/delete/restore, auto-first + snapshot-on-save,
+new document/duplicate state, history + art-history brush source,
+purge reclaim estimate, edit log session/detailed, persistence +
+legacy normalisation, probes 12/12; 403 image tools).
 All `image.*` tRPC procedures auto-expose as MCP tools; verified by
 `scripts/image-smoke.ts` + unit tests.
 

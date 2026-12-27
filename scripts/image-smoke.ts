@@ -2146,6 +2146,33 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   });
   assert(retouchPreview.previewPngBase64.length > 100, 'retouch preview PNG');
   assert(retouchPreview.meanAfter > retouchPreview.meanBefore, 'dodge lifts mean luminance');
+  // Slice 37: history, undo & snapshots verification (§52)
+  const historyCatalogue = await caller.historyCatalogue();
+  assert(historyCatalogue.summary.total >= 12, 'history catalogue');
+  const historySearch = await caller.historyCatalogue({ query: 'snapshot' });
+  assert(
+    historySearch.cases.some((item) => item.id === 'snapshot-kinds'),
+    'history catalogue search',
+  );
+  const historyResults = await caller.verifyHistory();
+  assert(historyResults.passed === historyResults.total, 'every history check passes');
+  const historyProbe = await caller.historyProbe({ id: 'non-linear-branch' });
+  assert(historyProbe.pass, 'single history probe evidence');
+  const historyReport = await caller.historyReport({ id: rawDoc.id });
+  assert(historyReport.width > 0, 'history report over real document');
+  const historyPreview = await caller.historyPreview({
+    id: rawDoc.id,
+    steps: -2,
+    nonLinear: true,
+  });
+  assert(historyPreview.previewPngBase64.length > 100, 'history preview PNG');
+  assert(historyPreview.futureStates === 2, 'non-linear branch keeps redo states');
+  const historyLinear = await caller.historyPreview({
+    id: rawDoc.id,
+    steps: -2,
+    nonLinear: false,
+  });
+  assert(historyLinear.futureStates === 0, 'linear branch clears redo states');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
