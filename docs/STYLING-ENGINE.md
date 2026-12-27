@@ -346,8 +346,14 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Icon size + stroke width settings; colour mode + tint; `--icon-size` (+xs/sm/lg/xl steps) drives every lucide/animated icon at its size-* ratio, `appearance.iconSize` feeds it
 - [x] Animate-icons toggle, reduced-motion respect
 - [x] Activity/dock icon size vars
-- [ ] Icon pack format documented + importable (VS Code product
-  icon theme / Codicons, Seti file icons)
+- [x] Icon pack format documented + importable (native
+  `dockflow-icon-pack` v1 JSON with inline SVGs + panel/file/folder
+  mappings, export round-trips; VS Code file icon themes (Seti shape:
+  extensions/names/folder names/generic) and product icon themes
+  (Codicons shape: panel aliases as data) import with their SVG files
+  selected alongside, font-glyph definitions reported skipped;
+  `src/lib/icon-pack/`, contract `docs/plans/styling-icon-pack.md`,
+  Settings → Profiles → Icons import/export)
 - [x] Icon container shape var (squircle/circle/square, macOS
   app-icon mask) for dock buttons
 - [x] Icon shadow var (dock icons)

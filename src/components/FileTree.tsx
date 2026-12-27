@@ -674,7 +674,7 @@ function DirectoryNode({
             <ChevronRight
               className={cn('size-3.5 shrink-0 transition-transform', open && 'rotate-90')}
             />
-            <FolderTypeIcon open={open} />
+            <FolderTypeIcon name={entry.name} open={open} />
             <span className="min-w-0 truncate">{entry.name}</span>
             {decoration ? (
               <span className="ml-auto shrink-0 font-mono text-[10px] text-muted-foreground">

@@ -28,6 +28,9 @@ import { Switch } from '@/components/ui/switch';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { BRAND_ICONS, BrandIcon } from '@/lib/file-icons';
+import { buildIconPack } from '@/lib/icon-pack/build-icon-pack';
+import { mergeIconPack } from '@/lib/icon-pack/merge-icon-pack';
+import { parseIconPack } from '@/lib/icon-pack/parse-icon-pack';
 import { parseCustomIcons, sanitizeSvg } from '@/lib/icon-theme';
 import { PANEL_IDS, panelTitle } from '@/lib/layout';
 import { unzipFiles, zipFiles } from '@/lib/profile-zip';
@@ -92,6 +95,7 @@ export function ProfileStackEditor() {
   const zipInput = useRef<HTMLInputElement>(null);
   const folderInput = useRef<HTMLInputElement>(null);
   const svgInput = useRef<HTMLInputElement>(null);
+  const packInput = useRef<HTMLInputElement>(null);
   const syncMutation = useMutation(trpc.profiles.sync.mutationOptions());
 
   // Built-in layer documents lazy-load; the editor needs every folder
@@ -362,6 +366,60 @@ export function ProfileStackEditor() {
     toast.add({ title: `Custom icon ${id} added`, description: `Map it as custom:${id}` });
   };
 
+  const onIconPack = async (list: FileList | null) => {
+    if (!list || list.length === 0) return;
+    const files = await Promise.all(
+      Array.from(list).map(async (file) => ({
+        name: file.webkitRelativePath || file.name,
+        text: await file.text(),
+      })),
+    );
+    const pack = parseIconPack(files);
+    if (!pack) {
+      toast.add({
+        title: 'No icon pack found',
+        description:
+          'Select a Dockflow icon pack JSON, or a VS Code file/product icon theme JSON together with its SVG files.',
+      });
+      return;
+    }
+    const current = values();
+    updateSettingsValues(
+      mergeIconPack(
+        {
+          customIcons: current['appearance.customIcons'],
+          panelIconMappings: current['appearance.panelIconMappings'],
+          fileIconMappings: current['appearance.fileIconMappings'],
+        },
+        pack,
+      ),
+    );
+    const mappings = Object.keys(pack.panelMappings).length + Object.keys(pack.fileMappings).length;
+    toast.add({
+      title: `Imported icon pack ${pack.label}`,
+      description: `${pack.icons.length} icons, ${mappings} mappings${
+        pack.skipped.length > 0 ? `, ${pack.skipped.length} skipped (${pack.skipped[0]})` : ''
+      }`,
+    });
+  };
+
+  const exportIconPack = () => {
+    const current = values();
+    const pack = buildIconPack({
+      customIcons: current['appearance.customIcons'],
+      panelIconMappings: current['appearance.panelIconMappings'],
+      fileIconMappings: current['appearance.fileIconMappings'],
+    });
+    const url = URL.createObjectURL(
+      new Blob([`${JSON.stringify(pack, null, 2)}\n`], { type: 'application/json' }),
+    );
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'dockflow-icon-pack.json';
+    anchor.click();
+    URL.revokeObjectURL(url);
+  };
+
   const applyMapping = () => {
     const target = mapTarget.trim().toLowerCase();
     const icon = mapIcon.trim();
@@ -604,7 +662,9 @@ export function ProfileStackEditor() {
           <h3 className="text-sm font-medium">Icons</h3>
           <p className="text-sm text-muted-foreground">
             Search packs, map panel/file-type/extension/filename to an icon (name, brand:slug or
-            custom:id) with optional colour, or upload a custom SVG.
+            custom:id) with optional colour, upload a custom SVG, or import an icon pack — a
+            Dockflow pack JSON, or a VS Code file/product icon theme JSON selected together with its
+            SVG files. Export writes the current icons and mappings as a Dockflow pack.
           </p>
         </div>
         <div className="relative max-w-sm">
@@ -708,6 +768,20 @@ export function ProfileStackEditor() {
             accept=".svg,image/svg+xml"
             className="hidden"
             onChange={(event) => void onSvg(event.target.files?.[0])}
+          />
+          <Button size="sm" variant="outline" onClick={() => packInput.current?.click()}>
+            <Upload className="size-3.5" /> Import icon pack
+          </Button>
+          <Button size="sm" variant="outline" onClick={exportIconPack}>
+            <Download className="size-3.5" /> Export icon pack
+          </Button>
+          <input
+            ref={packInput}
+            type="file"
+            multiple
+            accept=".json,.svg,application/json,image/svg+xml"
+            className="hidden"
+            onChange={(event) => void onIconPack(event.target.files)}
           />
         </div>
       </section>

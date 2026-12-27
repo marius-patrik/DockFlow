@@ -2910,3 +2910,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   (287 kicad tools), Routing sidebar section driving canvas
   route/via tools; unit tests 22/22, `scripts/kicad-smoke.ts`
   all ok. Parity 260 checked / 271 open.
+- 2026-12-27: Styling §F icon pack format + import (180 done / 56 open):
+  native `dockflow-icon-pack` v1 JSON (inline sanitised SVGs, panel/file/
+  `folder:<name>` mappings, export round-trips) and VS Code file icon
+  themes (Seti shape) + product icon themes (Codicons shape, panel
+  aliases as data, font-glyph definitions skipped plainly) import in
+  Settings → Profiles → Icons, selected with their SVG files; pure
+  engine `src/lib/icon-pack/` (parse/merge/build/folder resolution),
+  `sanitizeSvg` extracted to `src/lib/sanitize-svg.ts`, generic `file`
+  fallback + per-folder-name icons in Explorer; contract
+  `docs/plans/styling-icon-pack.md`; unit tests 8/8 new.

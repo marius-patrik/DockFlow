@@ -29,6 +29,7 @@ import {
   siYaml,
   siYarn,
 } from '@/lib/brand-icons';
+import { resolveFolderIconMapping } from '@/lib/icon-pack/resolve-folder-icon-mapping';
 import { useIconTheme } from '@/lib/icon-theme';
 
 const byExtension: Record<string, SimpleIcon> = {
@@ -182,6 +183,35 @@ export function FileTypeIcon({ name, className }: { name: string; className?: st
   if (brand) {
     return <BrandIcon icon={brand} className={className} color={mappingColor} size={theme.size} />;
   }
+  // Generic `file` mapping (VS Code file themes) is the fallback for
+  // types nothing more specific claimed.
+  const generic = theme.fileMappings.file;
+  if (generic?.icon.startsWith('custom:')) {
+    const custom = theme.customIcons.find((entry) => entry.id === generic.icon.slice(7));
+    if (custom) {
+      return (
+        <CustomSvgIcon
+          svg={custom.svg}
+          size={theme.size}
+          className={className}
+          color={generic.color ?? mappingColor}
+        />
+      );
+    }
+  }
+  if (generic?.icon.startsWith('brand:')) {
+    const genericBrand = BRAND_ICONS[generic.icon.slice(6)];
+    if (genericBrand) {
+      return (
+        <BrandIcon
+          icon={genericBrand}
+          className={className}
+          color={generic.color ?? mappingColor}
+          size={theme.size}
+        />
+      );
+    }
+  }
   const Icon = imageExtensions.has(extension)
     ? FileImage
     : extension === 'json'
@@ -201,9 +231,17 @@ export function FileTypeIcon({ name, className }: { name: string; className?: st
   );
 }
 
-export function FolderTypeIcon({ open, className }: { open?: boolean; className?: string }) {
+export function FolderTypeIcon({
+  name,
+  open,
+  className,
+}: {
+  name?: string;
+  open?: boolean;
+  className?: string;
+}) {
   const theme = useIconTheme();
-  const mapping = theme.fileMappings[open ? 'folder-open' : 'folder'];
+  const mapping = resolveFolderIconMapping(theme.fileMappings, name, open);
   if (mapping?.icon.startsWith('custom:')) {
     const custom = theme.customIcons.find((entry) => entry.id === mapping.icon.slice(7));
     if (custom) {
@@ -214,6 +252,14 @@ export function FolderTypeIcon({ open, className }: { open?: boolean; className?
           className={className}
           color={mapping.color}
         />
+      );
+    }
+  }
+  if (mapping?.icon.startsWith('brand:')) {
+    const brand = BRAND_ICONS[mapping.icon.slice(6)];
+    if (brand) {
+      return (
+        <BrandIcon icon={brand} className={className} color={mapping.color} size={theme.size} />
       );
     }
   }
