@@ -568,6 +568,17 @@ export const resources = {
       document: {
         addComment: 'Add comment',
         editing: 'Editing', undo: 'Undo', redo: 'Redo', text: 'Text', editingOptions: 'AutoCorrect / AutoText / Selection…',
+        insert: 'Insert', coverPage: 'Cover page',
+        coverTitle: 'Title', coverSubtitle: 'Subtitle', coverAuthor: 'Author',
+        coverCompany: 'Company', coverDate: 'Date',
+        coverInsert: 'Insert cover page', coverReplace: 'Replace cover page',
+        coverUpdateFields: 'Update fields', coverRemove: 'Remove cover page',
+        blankPage: 'Blank page', pageBreak: 'Page break',
+        coverTemplateSample: 'Title · Author · Date',
+        coverTemplate: {
+          classic: 'Classic', modern: 'Modern', minimal: 'Minimal',
+          report: 'Report', proposal: 'Proposal', academic: 'Academic',
+        },
         dictate: 'Dictate', dictateLanguage: 'Dictation language',
         dictateStart: 'Start dictating', dictateStop: 'Stop',
         dictateListening: 'Listening…',

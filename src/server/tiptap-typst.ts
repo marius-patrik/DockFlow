@@ -5,6 +5,7 @@ import {
   typstUnderlineDash,
   underlineStyleFromTypstDash,
 } from '../lib/document/character-format';
+import { coverTemplate } from '../lib/document/insert-pages';
 import {
   listFormatFromTypstSet,
   normalizeListFormat,
@@ -30,7 +31,6 @@ import {
   typstStyleFunction,
 } from '../lib/document/styles';
 import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '../lib/document-types';
-import { coverTemplate } from '../lib/document/insert-pages';
 
 /**
  * WYSIWYG (Tiptap JSON) <-> Typst conversion, written for the node/mark

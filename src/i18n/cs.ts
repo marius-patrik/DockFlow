@@ -566,6 +566,17 @@ export default {
   document: {
     addComment: 'Přidat komentář',
     editing: 'Úpravy', undo: 'Zpět', redo: 'Znovu', text: 'Text', editingOptions: 'Automatické opravy / AutoText / Výběr…',
+    insert: 'Vložit', coverPage: 'Titulní strana',
+    coverTitle: 'Název', coverSubtitle: 'Podtitul', coverAuthor: 'Autor',
+    coverCompany: 'Společnost', coverDate: 'Datum',
+    coverInsert: 'Vložit titulní stranu', coverReplace: 'Nahradit titulní stranu',
+    coverUpdateFields: 'Aktualizovat pole', coverRemove: 'Odebrat titulní stranu',
+    blankPage: 'Prázdná stránka', pageBreak: 'Konec stránky',
+    coverTemplateSample: 'Název · Autor · Datum',
+    coverTemplate: {
+      classic: 'Klasická', modern: 'Moderní', minimal: 'Minimalistická',
+      report: 'Zpráva', proposal: 'Návrh', academic: 'Akademická',
+    },
     dictate: 'Diktovat', dictateLanguage: 'Jazyk diktování',
     dictateStart: 'Začít diktovat', dictateStop: 'Zastavit',
     dictateListening: 'Poslouchám…',

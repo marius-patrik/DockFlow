@@ -12,13 +12,7 @@
  * docs/plans/document-insert-pages.md.
  */
 
-export type CoverTemplateId =
-  | 'classic'
-  | 'modern'
-  | 'minimal'
-  | 'report'
-  | 'proposal'
-  | 'academic';
+export type CoverTemplateId = 'classic' | 'modern' | 'minimal' | 'report' | 'proposal' | 'academic';
 
 export type CoverField = 'title' | 'subtitle' | 'author' | 'date' | 'company' | 'rule' | 'spacer';
 
@@ -131,10 +125,7 @@ function cleanField(value: unknown): string {
  * JSON): strings trimmed/capped, junk dropped. Empty title/date fall
  * back so a cover never renders blank building-block fields.
  */
-export function normalizeCoverProperties(
-  input: unknown,
-  fallbackDate: string,
-): CoverProperties {
+export function normalizeCoverProperties(input: unknown, fallbackDate: string): CoverProperties {
   const raw = (input ?? {}) as Partial<Record<keyof CoverProperties, unknown>>;
   return {
     title: cleanField(raw.title) || 'Document title',
@@ -211,10 +202,7 @@ function spacerBlock(template: CoverTemplate, spaceBeforePt: number): CoverBlock
  * empty paragraph carries `pageBreakBefore`, so body text starts on
  * page 2; it is tagged `spacer` so removal takes it with the cover.
  */
-export function buildCoverPage(
-  templateId: unknown,
-  properties: CoverProperties,
-): CoverBlock[] {
+export function buildCoverPage(templateId: unknown, properties: CoverProperties): CoverBlock[] {
   const template = coverTemplate(templateId);
   const blocks: CoverBlock[] = [spacerBlock(template, template.topSpacePt)];
   if (template.rule === 'above-title') blocks.push(ruleBlock(template));

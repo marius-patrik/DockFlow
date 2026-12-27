@@ -32,6 +32,7 @@ import {
   CaseSensitive,
   Code,
   Eraser,
+  FilePlus2,
   Highlighter,
   ImagePlus,
   ListChecks,
@@ -51,14 +52,19 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
 import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
-import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
+import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
 import {
   DocumentFindBar,
   type DocumentFindMode,
   FindHighlightExtension,
   findEditorMatches,
 } from '@/components/document/DocumentFindBar';
+import {
+  DocumentInsertBar,
+  insertBlankPage,
+  insertPageBreak,
+} from '@/components/document/DocumentInsertBar';
 import {
   autoFormatDocument,
   EditingHighlightExtension,
@@ -542,6 +548,8 @@ const PARAGRAPH_FORMAT_ATTRS = [
   'hangingPunctuation',
   'allowLatinWrap',
   'tabStops',
+  'coverField',
+  'coverTemplate',
 ] as const;
 const STRING_FORMAT_ATTRS = new Set([
   'styleId',
@@ -552,6 +560,8 @@ const STRING_FORMAT_ATTRS = new Set([
   'borderStyle',
   'textDirection',
   'lineBreakRules',
+  'coverField',
+  'coverTemplate',
 ]);
 const BOOLEAN_FORMAT_ATTRS = new Set([
   'keepWithNext',
@@ -627,6 +637,9 @@ const ParagraphFormatExtension = Extension.create({
       });
     };
     return {
+      // Word page break (Insert > Pages): split at the cursor, the
+      // new block starts a fresh page.
+      'Mod-Enter': () => insertPageBreak(this.editor),
       'Mod-m': shiftIndent(1),
       'Mod-Shift-m': shiftIndent(-1),
       // Word Tab inserts a tab character in body text; lists/tables/
@@ -847,6 +860,7 @@ export function WysiwygEditor({
   const [editingOpen, setEditingOpen] = useState(false);
   const [dictateOpen, setDictateOpen] = useState(false);
   const [editorPaneOpen, setEditorPaneOpen] = useState(false);
+  const [insertOpen, setInsertOpen] = useState(false);
   const [autoCorrectOptions, setAutoCorrectOptions] =
     useState<AutoCorrectOptions>(loadAutoCorrectOptions);
   const [userAutoText, setUserAutoText] = useState<Record<string, string>>(loadUserAutoText);
@@ -2983,6 +2997,30 @@ export function WysiwygEditor({
             onSelect: () => chain().setHorizontalRule().run(),
           },
           {
+            id: 'document.insert',
+            label: t('document.insert', 'Insert'),
+            icon: FilePlus2,
+            submenu: [
+              {
+                id: 'document.insert.cover-page',
+                label: t('document.coverPage', 'Cover page'),
+                checked: insertOpen,
+                onSelect: () => setInsertOpen((open) => !open),
+              },
+              {
+                id: 'document.insert.blank-page',
+                label: t('document.blankPage', 'Blank page'),
+                onSelect: () => insertBlankPage(editor),
+              },
+              {
+                id: 'document.insert.page-break',
+                label: t('document.pageBreak', 'Page break'),
+                shortcut: 'Ctrl+Enter',
+                onSelect: () => insertPageBreak(editor),
+              },
+            ],
+          },
+          {
             id: 'document.comment-selection',
             label: t('document.comment', 'Add comment'),
             icon: toolbarAnimatedIcon(MessageSquareIcon),
@@ -3249,6 +3287,9 @@ export function WysiwygEditor({
       ) : null}
       {editorPaneOpen && editor ? (
         <DocumentEditorBar editor={editor} onClose={() => setEditorPaneOpen(false)} />
+      ) : null}
+      {insertOpen && editor ? (
+        <DocumentInsertBar editor={editor} onClose={() => setInsertOpen(false)} />
       ) : null}
       {customStyles.length ? <style>{customStyleCssRules(customStyles)}</style> : null}
       {findMode && editor ? (

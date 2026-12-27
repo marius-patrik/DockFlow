@@ -136,7 +136,9 @@ describe('typst round-trip', () => {
     const read = coverPropertiesFromBlocks(blocks as never, 'today');
     expect(read?.templateId).toBe('modern');
     expect(read?.properties).toEqual(PROPS);
-    const removed = removeCoverPage(blocks as never) as Array<{ content?: Array<{ text?: string }> }>;
+    const removed = removeCoverPage(blocks as never) as Array<{
+      content?: Array<{ text?: string }>;
+    }>;
     expect(removed.map((block) => block.content?.[0]?.text)).toContain('Body one');
     // Re-serializing the parsed doc is stable for the cover markers.
     const again = tiptapToTypst(parsed.doc);
