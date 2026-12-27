@@ -595,18 +595,21 @@ parameter values. Every row must be a Dockflow parameter:
   true->always/false->never; when-full hides labels once labelled
   buttons no longer fit the measured bar width; Windows ships
   when-full as layout data)
-- [ ] Activity bar badge position var; dock badge vars separate
-  from activity badge
-- [ ] Rail overflow behaviour var (scroll / shrink / overflow menu)
-- [ ] Rail icon container shape (§F) for dock buttons
-- [ ] Auto-hide reveal delay + hide delay settings
-- [ ] Magnification falloff radius var
-- [ ] Taskbar thumbnail previews / jump lists on hover
-- [ ] Taskbar labels mode never/always/when-full (toggle exists)
+- [x] Activity bar badge position var; dock badge vars separate
+  from activity badge (see checked entries below)
+- [x] Rail overflow behaviour var (scroll / shrink / overflow menu:
+  `general.railOverflow` menu mode partitions the pinned tail behind
+  a more button on activity bar, taskbar and dock, active panel
+  always visible; `docs/plans/styling-rail-overflow-menu.md`)
+- [x] Rail icon container shape (§F) for dock buttons
+- [x] Auto-hide reveal delay + hide delay settings
+- [x] Magnification falloff radius var
+- [x] Taskbar thumbnail previews / jump lists on hover
+- [x] Taskbar labels mode never/always/when-full
 - [x] Activity bar badge position vars (`--activitybar-badge-offset-x/-y`);
   dock badge vars separate (`--dock-badge-*`, chaining to shared badge)
 - [x] Rail overflow behaviour setting (`general.railOverflow`
-  scroll/shrink on activity bar, taskbar and dock; overflow menu remains)
+  scroll/shrink/menu on activity bar, taskbar and dock)
 - [x] Rail icon container shape (§F) for dock buttons
   (`--icon-container-radius`/`--icon-shadow` on dock buttons)
 - [x] Auto-hide reveal delay + hide delay settings

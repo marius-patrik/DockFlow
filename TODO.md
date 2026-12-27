@@ -19,3 +19,10 @@ when their env vars are set.
       domain (Apple rejects `127.0.0.1` return URLs). When Dockflow has a
       domain, create a Services ID + key and set `APPLE_CLIENT_ID`,
       `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` in `.env`.
+
+## Styling engine (`docs/STYLING-ENGINE.md`, 217 done / 38 open)
+
+- [x] §N rail overflow menu mode (`general.railOverflow` = menu) —
+      built on `agent/styling-rail-overflow-menu`, merge pending
+- [ ] Remaining §A–§Y boxes: see checklist (several built on
+      unmerged `agent/styling-*` branches awaiting merge)
