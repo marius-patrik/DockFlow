@@ -60,6 +60,8 @@ export interface FootprintInstance {
   courtyardHeight: number;
   /** Property UUIDs (Reference/Value/…) stable across open/save (§14). */
   propertyUuids?: Record<string, string>;
+  /** Schematic symbol path `/<uuid>` (KiCad `(path …)`, slice 31 sync). */
+  symbolPath?: string | undefined;
 }
 export interface Track {
   uuid: string;
@@ -377,7 +379,13 @@ export function updateBoardFromSchematic(
   for (const net of nets) {
     for (const pin of net.pins) padNet.set(`${pin.reference}.${pin.pin}`, net.name);
   }
-  const wanted = schematic.symbols.filter((s) => s.footprint && !s.reference.startsWith('#'));
+  const seenRefs = new Set<string>();
+  const wanted = schematic.symbols.filter((s) => {
+    if (!s.footprint || s.reference.startsWith('#') || s.onBoard === false) return false;
+    if (seenRefs.has(s.reference)) return false;
+    seenRefs.add(s.reference);
+    return true;
+  });
   const added: string[] = [];
   const changed: string[] = [];
   const kept = new Set<string>();
@@ -412,6 +420,7 @@ export function updateBoardFromSchematic(
       footprint.courtyardHeight = fresh.courtyardHeight;
       changed.push(symbol.reference);
     }
+    footprint.symbolPath = `/${symbol.uuid}`;
     kept.add(footprint.uuid);
     for (const pad of footprint.pads) {
       const name = padNet.get(`${symbol.reference}.${pad.number}`);
@@ -1028,6 +1037,9 @@ function parseFootprint(node: SList): FootprintInstance {
     courtyardWidth: template?.courtyard[0] ?? 4,
     courtyardHeight: template?.courtyard[1] ?? 4,
     ...(Object.keys(propertyUuids).length ? { propertyUuids } : {}),
+    ...(scalarAt(childList(node, 'path') ?? node, 1)
+      ? { symbolPath: scalarAt(childList(node, 'path') ?? node, 1) as string }
+      : {}),
   };
 }
 
@@ -1398,6 +1410,7 @@ export function serializeBoard(board: Board): string {
           fp.layer === 'B.Cu' ? 'B.Fab' : 'F.Fab',
           fp.propertyUuids?.Value,
         ),
+        ...(fp.symbolPath ? [list(atom('path'), str(fp.symbolPath))] : []),
         list(atom('attr'), atom('smd')),
         ...fp.pads.map((pad) =>
           list(
