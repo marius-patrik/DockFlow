@@ -29,6 +29,7 @@ import { ExportSection } from '@/components/cad/ExportSection';
 import { GenerativeSection } from '@/components/cad/GenerativeSection';
 import { HistorySection } from '@/components/cad/HistorySection';
 import { DressUpSection } from '@/components/cad/DressUpSection';
+import { ModifySection } from '@/components/cad/ModifySection';
 import { PatternSection } from '@/components/cad/PatternSection';
 import { HoleThreadSection } from '@/components/cad/HoleThreadSection';
 import { ImportSection } from '@/components/cad/ImportSection';
@@ -2345,6 +2346,7 @@ export function CadPanel() {
         <HoleThreadSection design={design} onChange={applyDesign} />
         <DressUpSection design={design} onChange={applyDesign} />
         <PatternSection design={design} onChange={applyDesign} />
+        <ModifySection design={design} onChange={applyDesign} />
         <ViewportSection
           design={design}
           result={result}

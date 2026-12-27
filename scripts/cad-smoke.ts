@@ -88,6 +88,7 @@ import {
   massAnalysis,
   resolveAppearance,
 } from '../src/lib/cad/materials';
+import { resolveAlign, resolveDraft } from '../src/lib/cad/modify';
 import { resolvePattern } from '../src/lib/cad/patterns';
 import { defaultRenderScene } from '../src/lib/cad/render';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
@@ -2802,6 +2803,96 @@ check(
   expectVolume('pattern of pattern quadruples', nested.mass.volume, 60000);
 }
 
+// Slice 31 (§4 draft/combine/move/align): parting-plane + split-face
+// draft, combine keep-tool, point-to-point move copy, align —
+// analytic volumes (box 50x30x10, draft tan = 0.1).
+{
+  const angle = (Math.atan(0.1) * 180) / Math.PI;
+  check(
+    'draft resolution pull/parting',
+    resolveDraft({ angle, pullAxis: 'z', partingOffset: 5, split: true }).split,
+  );
+  check(
+    'align resolution translation',
+    resolveAlign(
+      { axis: 'z', face: 'min', target: 20 },
+      { min: [-25, -15, 0], max: [25, 15, 10] },
+    ).translation[2] === 20,
+  );
+  const drafted = await volumeOf([
+    boxFeature,
+    { id: 'd31', kind: 'draft', name: 'Draft', angle, pullAxis: 'z', partingOffset: 0 },
+  ]);
+  expectVolume('draft about base parting plane', drafted.mass.volume, 15000 - 800 + 40 / 3);
+  const split = await volumeOf([
+    boxFeature,
+    {
+      id: 'd31b',
+      kind: 'draft',
+      name: 'Split draft',
+      angle,
+      pullAxis: 'z',
+      partingOffset: 5,
+      split: true,
+    },
+  ]);
+  expectVolume('split-face draft both ways', split.mass.volume, 2 * (7500 - 200 + 5 / 3));
+  const cut = await volumeOf([
+    boxFeature,
+    {
+      id: 'c31',
+      kind: 'combine',
+      name: 'Combine cut',
+      operation: 'cut',
+      toolShape: 'cylinder',
+      toolSize: [5, 20, 0],
+      toolOrigin: [0, 0, 5],
+    },
+  ]);
+  expectVolume('combine cut cylinder', cut.mass.volume, 15000 - Math.PI * 250);
+  const kept = await volumeOf([
+    boxFeature,
+    {
+      id: 'c31b',
+      kind: 'combine',
+      name: 'Combine cut keep tool',
+      operation: 'cut',
+      toolShape: 'cylinder',
+      toolSize: [5, 20, 0],
+      toolOrigin: [0, 0, 5],
+      keepTool: true,
+    },
+  ]);
+  expectVolume(
+    'combine keep-tool compound',
+    kept.mass.volume,
+    15000 - Math.PI * 250 + Math.PI * 500,
+  );
+  const moved = await volumeOf([
+    boxFeature,
+    {
+      id: 'mv31',
+      kind: 'move',
+      name: 'Move point-to-point copy',
+      translation: [0, 0, 0],
+      fromPoint: [0, 0, 0],
+      toPoint: [100, 0, 0],
+      copy: true,
+    },
+  ]);
+  expectVolume('point-to-point move copy doubles', moved.mass.volume, 30000);
+  const aligned = await volumeOf([
+    boxFeature,
+    { id: 'al31', kind: 'align', name: 'Align min z', axis: 'z', face: 'min', target: 20 },
+  ]);
+  expectVolume('align keeps volume', aligned.mass.volume, 15000);
+  check(
+    'align centroid z at 25',
+    Math.abs(aligned.mass.centroid[2] - 25) < 1e-6,
+    `(${aligned.mass.centroid[2]})`,
+  );
+}
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
   'dockflow_cad_recompute',
@@ -2990,6 +3081,11 @@ for (const name of [
   'dockflow_cad_pattern_catalogue',
   'dockflow_cad_pattern_resolveMirror',
   'dockflow_cad_pattern_resolvePattern',
+  'dockflow_cad_modify_catalogue',
+  'dockflow_cad_modify_resolveDraft',
+  'dockflow_cad_modify_resolveMove',
+  'dockflow_cad_modify_resolveAlign',
+  'dockflow_cad_modify_resolveCombine',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }
