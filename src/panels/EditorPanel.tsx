@@ -166,6 +166,7 @@ function RealFileEditor({ path }: { path: string }) {
   const languageOverrides = parseLanguageOverrides(useSetting<unknown>('editor.languageOverrides'));
   const wordWrap = useSetting<boolean>('editor.wordWrap');
   const minimap = useSetting<boolean>('editor.minimap');
+  const detectIndentation = useSetting<boolean>('editor.detectIndentation') === true;
   const formatOnSave = useSetting<boolean>('editor.formatOnSave');
   // Encoding picker state: reopenEncoding re-reads the file decoded as
   // that encoding; saveEncoding converts on the next save.
@@ -179,7 +180,7 @@ function RealFileEditor({ path }: { path: string }) {
     minimap: { enabled: minimap === true },
     tabSize: typeof tabSize === 'number' ? tabSize : 2,
     insertSpaces,
-    detectIndentation: false,
+    detectIndentation,
     wordWrap: wordWrap === false ? 'off' : 'on',
     rulers: Array.isArray(rulers) ? rulers.map(Number) : [80],
   });

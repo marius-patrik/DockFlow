@@ -52,6 +52,11 @@
     "editor.tabSizing": "fit",
     "editor.wrapTabs": false,
     "editor.tabHeight": "default",
+    "editor.detectIndentation": true,
+    "editor.renderControlCharacters": true,
+    "editor.scrollBeyondLastLine": true,
+    "editor.minimapRenderCharacters": true,
+    "editor.minimapMaxColumn": 120,
     "terminal.fontSize": 14,
     "general.shellLayout": {
       "version": 8,

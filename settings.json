@@ -1436,6 +1436,349 @@
               "value": "120"
             }
           ]
+        },
+        {
+          "key": "editor.fontFamily",
+          "label": "Editor font family",
+          "description": "Font stack for code editors. Empty uses the theme monospace font.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "editor.fontLigatures",
+          "label": "Font ligatures",
+          "description": "Render programming ligatures (for example => and !=) when the editor font provides them.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.lineHeight",
+          "label": "Editor line height",
+          "description": "Line height as a multiple of the font size. 0 follows the density preset and theme.",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 3,
+          "step": 0.05
+        },
+        {
+          "key": "editor.detectIndentation",
+          "label": "Detect indentation",
+          "description": "Detect tab size and spaces-versus-tabs from each file instead of using the settings below.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.smoothScrolling",
+          "label": "Smooth scrolling",
+          "description": "Animate editor scrolling. Reduced motion always turns this off.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.scrollBeyondLastLine",
+          "label": "Scroll beyond last line",
+          "description": "Allow scrolling past the end of the file so the last line can sit at the top.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.renderWhitespace",
+          "label": "Render whitespace",
+          "description": "Which whitespace characters the editor draws as dots and arrows.",
+          "type": "select",
+          "default": "selection",
+          "options": [
+            {
+              "value": "none",
+              "label": "None"
+            },
+            {
+              "value": "boundary",
+              "label": "Boundary"
+            },
+            {
+              "value": "selection",
+              "label": "Selection"
+            },
+            {
+              "value": "trailing",
+              "label": "Trailing"
+            },
+            {
+              "value": "all",
+              "label": "All"
+            }
+          ]
+        },
+        {
+          "key": "editor.renderControlCharacters",
+          "label": "Render control characters",
+          "description": "Draw control characters as visible glyphs instead of hiding them.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.bracketPairColorization",
+          "label": "Bracket pair colourisation",
+          "description": "Colour matching brackets by nesting level.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.guidesIndentation",
+          "label": "Indentation guides",
+          "description": "Draw vertical guides at each indentation level.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.guidesBracketPairs",
+          "label": "Bracket pair guides",
+          "description": "Draw guides connecting matching bracket pairs.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.stickyScroll",
+          "label": "Sticky scroll",
+          "description": "Pin the enclosing scopes (class, function) at the top of the editor while scrolling.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.inlayHints",
+          "label": "Inlay hints",
+          "description": "Inline type and parameter-name hints from language servers.",
+          "type": "select",
+          "default": "on",
+          "options": [
+            {
+              "value": "on",
+              "label": "On"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "onUnlessPressed",
+              "label": "On unless Ctrl/Cmd held"
+            },
+            {
+              "value": "offUnlessPressed",
+              "label": "Off unless Ctrl/Cmd held"
+            }
+          ]
+        },
+        {
+          "key": "editor.codeLens",
+          "label": "Code lens",
+          "description": "Show reference counts and other code-lens annotations above symbols.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.hoverDelay",
+          "label": "Hover delay",
+          "description": "Milliseconds before the hover tooltip appears in the editor.",
+          "type": "number",
+          "default": 300,
+          "min": 0,
+          "max": 2000,
+          "step": 50
+        },
+        {
+          "key": "editor.parameterHints",
+          "label": "Parameter hints",
+          "description": "Show signature help while typing function arguments.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.quickSuggestions",
+          "label": "Quick suggestions",
+          "description": "Open the suggestion widget automatically while typing.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.suggestShowSnippets",
+          "label": "Snippet suggestions",
+          "description": "Include snippets in the suggestion widget.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.folding",
+          "label": "Code folding",
+          "description": "Allow collapsing regions of code in the editor gutter.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.showFoldingControls",
+          "label": "Folding controls",
+          "description": "When the gutter folding arrows are visible.",
+          "type": "select",
+          "default": "mouseover",
+          "options": [
+            {
+              "value": "mouseover",
+              "label": "On hover"
+            },
+            {
+              "value": "always",
+              "label": "Always"
+            },
+            {
+              "value": "never",
+              "label": "Never"
+            }
+          ]
+        },
+        {
+          "key": "editor.links",
+          "label": "Clickable links",
+          "description": "Detect URLs in code and make them clickable.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.colorDecorators",
+          "label": "Colour decorators",
+          "description": "Show colour swatches next to colour literals; click to open the colour picker.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.occurrencesHighlight",
+          "label": "Occurrences highlight",
+          "description": "Highlight other occurrences of the symbol under the cursor.",
+          "type": "select",
+          "default": "singleFile",
+          "options": [
+            {
+              "value": "off",
+              "label": "Off"
+            },
+            {
+              "value": "singleFile",
+              "label": "Single file"
+            },
+            {
+              "value": "multiFile",
+              "label": "Multiple files"
+            }
+          ]
+        },
+        {
+          "key": "editor.selectionHighlight",
+          "label": "Selection highlight",
+          "description": "Highlight text matching the current selection.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.matchBrackets",
+          "label": "Match brackets",
+          "description": "Highlight the bracket matching the one next to the cursor.",
+          "type": "select",
+          "default": "always",
+          "options": [
+            {
+              "value": "always",
+              "label": "Always"
+            },
+            {
+              "value": "near",
+              "label": "Near"
+            },
+            {
+              "value": "never",
+              "label": "Never"
+            }
+          ]
+        },
+        {
+          "key": "editor.formatOnType",
+          "label": "Format on type",
+          "description": "Format the current line after typing trigger characters such as ; or }.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.formatOnPaste",
+          "label": "Format on paste",
+          "description": "Format pasted code when a formatter is available.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.cursorSmoothCaretAnimation",
+          "label": "Smooth caret animation",
+          "description": "Animate the text cursor between positions. Reduced motion always turns this off.",
+          "type": "select",
+          "default": "on",
+          "options": [
+            {
+              "value": "on",
+              "label": "On"
+            },
+            {
+              "value": "explicit",
+              "label": "Explicit moves only"
+            },
+            {
+              "value": "off",
+              "label": "Off"
+            }
+          ]
+        },
+        {
+          "key": "editor.unicodeHighlightAmbiguous",
+          "label": "Highlight ambiguous Unicode",
+          "description": "Highlight characters that could be confused with basic ASCII letters.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "editor.minimapRenderCharacters",
+          "label": "Minimap characters",
+          "description": "Render actual characters in the minimap instead of colour blocks.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "editor.minimapMaxColumn",
+          "label": "Minimap max column",
+          "description": "Widest column the minimap renders. 0 follows the theme variable.",
+          "type": "number",
+          "default": 0,
+          "min": 0,
+          "max": 400,
+          "step": 10
+        },
+        {
+          "key": "editor.minimapAutohide",
+          "label": "Minimap auto-hide",
+          "description": "Hide the minimap until the pointer or scrolling reveals it.",
+          "type": "select",
+          "default": "none",
+          "options": [
+            {
+              "value": "none",
+              "label": "Never"
+            },
+            {
+              "value": "mouseover",
+              "label": "On hover"
+            },
+            {
+              "value": "scroll",
+              "label": "On scroll"
+            }
+          ]
         }
       ]
     },
