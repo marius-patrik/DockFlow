@@ -317,6 +317,32 @@ export function FlowPanel() {
     URL.revokeObjectURL(url);
   };
 
+  const actionsRef = useRef({
+    create: () => {},
+    exportSvg: () => {},
+    exportPng: () => {},
+    copyCode: () => {},
+  });
+  useEffect(() => {
+    const onNew = () => actionsRef.current.create();
+    const onSvg = () => actionsRef.current.exportSvg();
+    const onPng = () => actionsRef.current.exportPng();
+    const onCopy = () => actionsRef.current.copyCode();
+    const onLibrary = () => setLibraryOpen((open) => !open);
+    window.addEventListener('dockflow:mermaid-new', onNew);
+    window.addEventListener('dockflow:mermaid-export-svg', onSvg);
+    window.addEventListener('dockflow:mermaid-export-png', onPng);
+    window.addEventListener('dockflow:mermaid-copy-code', onCopy);
+    window.addEventListener('dockflow:mermaid-toggle-library', onLibrary);
+    return () => {
+      window.removeEventListener('dockflow:mermaid-new', onNew);
+      window.removeEventListener('dockflow:mermaid-export-svg', onSvg);
+      window.removeEventListener('dockflow:mermaid-export-png', onPng);
+      window.removeEventListener('dockflow:mermaid-copy-code', onCopy);
+      window.removeEventListener('dockflow:mermaid-toggle-library', onLibrary);
+    };
+  }, []);
+
   const exportSvg = () => {
     if (!svg || !current) return;
     download(new Blob([svg], { type: 'image/svg+xml' }), `${current.name}.svg`);
@@ -348,73 +374,97 @@ export function FlowPanel() {
     image.src = url;
   };
 
-  return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => setLibraryOpen((open) => !open)}
-          title="Toggle diagram library"
-        >
-          <PanelLeft />
-        </Button>
-        <span className="max-w-56 truncate font-medium">{current?.name ?? 'No diagram'}</span>
-        {session ? (
-          <Badge variant="outline">Synced to account + browser</Badge>
-        ) : (
-          <Badge variant="secondary">Browser only — sign in to sync</Badge>
-        )}
-        <div className="ml-auto flex items-center gap-1">
-          <DropdownMenu>
-            <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
-              <FilePlus2 /> New
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
-              <DropdownMenuItem
-                onClick={() => createDiagram('Untitled diagram', MERMAID_TEMPLATES[0].code)}
-              >
-                Blank flowchart
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel>Templates</DropdownMenuLabel>
-              {MERMAID_TEMPLATES.map((template) => (
-                <DropdownMenuItem
-                  key={template.name}
-                  onClick={() => createDiagram(template.name, template.code)}
-                >
-                  {template.name}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={!current}
-            onClick={() => {
-              if (!current) return;
-              void navigator.clipboard.writeText(current.code);
-              toast.add({ title: 'Code copied' });
-            }}
-          >
-            <Copy /> Copy code
-          </Button>
-          <Button variant="ghost" size="sm" disabled={!svg} onClick={exportSvg}>
-            <Download /> SVG
-          </Button>
-          <Button variant="ghost" size="sm" disabled={!svg} onClick={exportPng}>
-            <ImageDown /> PNG
-          </Button>
-        </div>
-      </div>
+  actionsRef.current = {
+    create: () => createDiagram('Untitled diagram', MERMAID_TEMPLATES[0].code),
+    exportSvg,
+    exportPng,
+    copyCode: () => {
+      if (!current) return;
+      void navigator.clipboard.writeText(current.code);
+      toast.add({ title: 'Code copied' });
+    },
+  };
 
+  return (
+    <div className="relative flex h-full min-h-0 flex-col">
+      {!libraryOpen ? (
+        <Button
+          variant="outline"
+          size="icon"
+          className="absolute top-2 left-2 z-10 size-7"
+          title="Show diagram library"
+          onClick={() => setLibraryOpen(true)}
+        >
+          <PanelLeft className="size-3.5" />
+        </Button>
+      ) : null}
       <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
         {libraryOpen ? (
           <>
             <ResizablePanel defaultSize={18} minSize={12}>
               <ScrollArea className="h-full">
-                <div className="space-y-1 p-2">
+                <div className="space-y-2 p-2">
+                  <div className="flex items-center gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="size-7"
+                      title="Hide diagram library"
+                      onClick={() => setLibraryOpen(false)}
+                    >
+                      <PanelLeft className="size-3.5" />
+                    </Button>
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                      {current?.name ?? 'No diagram'}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1">
+                    <DropdownMenu>
+                      <DropdownMenuTrigger render={<Button variant="outline" size="sm" />}>
+                        <FilePlus2 /> New
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={() =>
+                            createDiagram('Untitled diagram', MERMAID_TEMPLATES[0].code)
+                          }
+                        >
+                          Blank flowchart
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuLabel>Templates</DropdownMenuLabel>
+                        {MERMAID_TEMPLATES.map((template) => (
+                          <DropdownMenuItem
+                            key={template.name}
+                            onClick={() => createDiagram(template.name, template.code)}
+                          >
+                            {template.name}
+                          </DropdownMenuItem>
+                        ))}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={!current}
+                      onClick={() => actionsRef.current.copyCode()}
+                    >
+                      <Copy /> Copy
+                    </Button>
+                    <Button variant="ghost" size="sm" disabled={!svg} onClick={exportSvg}>
+                      <Download /> SVG
+                    </Button>
+                    <Button variant="ghost" size="sm" disabled={!svg} onClick={exportPng}>
+                      <ImageDown /> PNG
+                    </Button>
+                  </div>
+                  {session ? (
+                    <Badge variant="outline">Synced to account + browser</Badge>
+                  ) : (
+                    <Badge variant="secondary">Browser only — sign in to sync</Badge>
+                  )}
+                </div>
+                <div className="space-y-1 p-2 pt-0">
                   {diagrams.map((diagram) => (
                     <div
                       key={diagram.key}

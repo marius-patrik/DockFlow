@@ -76,6 +76,24 @@ export function FileExplorerPanel() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
+  // Titlebar File > New file/folder.
+  useEffect(() => {
+    const onNewFile = () => {
+      setDialog({ kind: 'create-file', parentPath: '' });
+      setDialogValue('');
+    };
+    const onNewFolder = () => {
+      setDialog({ kind: 'create-folder', parentPath: '' });
+      setDialogValue('');
+    };
+    window.addEventListener('dockflow:new-file', onNewFile);
+    window.addEventListener('dockflow:new-folder', onNewFolder);
+    return () => {
+      window.removeEventListener('dockflow:new-file', onNewFile);
+      window.removeEventListener('dockflow:new-folder', onNewFolder);
+    };
+  }, []);
+
   const invalidate = async () => {
     await queryClient.invalidateQueries(trpc.files.list.queryFilter());
     await queryClient.invalidateQueries(trpc.git.status.queryFilter());
@@ -220,7 +238,7 @@ export function FileExplorerPanel() {
 
   return (
     <div className="flex h-full flex-col bg-background">
-      <div className="flex items-center gap-1 border-b border-border p-2">
+      <div className="flex items-center gap-1 p-2 pb-1">
         <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-2 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input

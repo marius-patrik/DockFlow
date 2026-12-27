@@ -153,7 +153,13 @@ export function panelTitle(id: string): string {
   return definition ? i18n.t(definition.titleKey) : id;
 }
 
-let api: DockviewApi | null = null;
+const globalSlot = globalThis as { __dockflowApi?: DockviewApi | null };
+let api: DockviewApi | null = globalSlot.__dockflowApi ?? null;
+if (api) {
+  // Module was hot-reloaded while Dockview stayed mounted: re-register the
+  // editor opener (store module may have reloaded too) so openFile works.
+  registerEditorOpener((path) => openFileInEditor(path));
+}
 let disposables: Array<{ dispose: () => void }> = [];
 let persistTimer: ReturnType<typeof setTimeout> | null = null;
 /** Set by the app shell: pushes the layout blob to the account (Postgres). */
@@ -169,18 +175,28 @@ export function getDockviewApi(): DockviewApi | null {
   return api;
 }
 
+/** Re-assert wiring after HMR module reloads (api/opener may have reset). */
+export function ensureLayoutWiring() {
+  if (!api && globalSlot.__dockflowApi) api = globalSlot.__dockflowApi;
+  if (api) {
+    registerEditorOpener((path) => openFileInEditor(path));
+    syncStore();
+  }
+}
+
 function syncStore() {
   if (!api) return;
   const store = useAppStore.getState();
-  store.setPanelIds(api.panels.map((panel) => panel.id));
-  store.setActivePanelId(api.activePanel?.id ?? null);
-  store.setOpenFiles(
-    api.panels
-      .map((panel) => pathFromPanelId(panel.id))
-      .filter((path): path is string => path !== null),
-  );
-  const activeFile = pathFromPanelId(api.activePanel?.id);
-  if (activeFile) store.setSelectedFile(activeFile);
+  const panelIds = api.panels.map((panel) => panel.id);
+  if (panelIds.join('\n') !== store.panelIds.join('\n')) store.setPanelIds(panelIds);
+  const activePanelId = api.activePanel?.id ?? null;
+  if (activePanelId !== store.activePanelId) store.setActivePanelId(activePanelId);
+  const openFiles = panelIds
+    .map((id) => pathFromPanelId(id))
+    .filter((path): path is string => path !== null);
+  if (openFiles.join('\n') !== store.openFiles.join('\n')) store.setOpenFiles(openFiles);
+  const activeFile = pathFromPanelId(activePanelId);
+  if (activeFile && activeFile !== store.selectedFile) store.setSelectedFile(activeFile);
 }
 
 function currentBlob(): LayoutBlob | null {
@@ -283,6 +299,7 @@ export function initLayout(event: DockviewReadyEvent) {
   for (const disposable of disposables) disposable.dispose();
   disposables = [];
   api = event.api;
+  globalSlot.__dockflowApi = api;
 
   registerEditorOpener((path) => openFileInEditor(path));
 
@@ -310,7 +327,9 @@ export function openPanel(id: PanelId) {
   if (!api) return;
   const existing = api.getPanel(id);
   if (existing) {
+    existing.api.setTitle(panelTitle(id));
     existing.api.setActive();
+    syncStore();
     return;
   }
   const active = api.activePanel;
@@ -393,6 +412,7 @@ export function openFileInEditor(path: string) {
   const id = editorPanelId(path);
   const existing = api.getPanel(id);
   if (existing) {
+    existing.api.setTitle(path.split('/').pop() ?? path);
     existing.api.setActive();
     syncStore();
     return;

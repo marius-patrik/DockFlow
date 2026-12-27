@@ -4,7 +4,6 @@ import {
   FilePlus2,
   FolderOpen,
   FolderPlus,
-  GitBranch,
   Info,
   Keyboard,
   LayoutGrid,
@@ -82,6 +81,17 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
   const { toggleSidebar } = useSidebar();
   const activePanelId = useAppStore((state) => state.activePanelId);
   const selectedFile = useAppStore((state) => state.selectedFile);
+  const selectedFileDirty = useAppStore((state) =>
+    selectedFile ? Boolean(state.dirtyFiles[selectedFile]) : false,
+  );
+  const mermaidActive = activePanelId === 'flow';
+  const mermaidAction = (action: string) =>
+    window.dispatchEvent(new CustomEvent(`dockflow:mermaid-${action}`));
+  const newInFiles = (kind: 'file' | 'folder') => {
+    openPanel('files');
+    // Give the explorer a tick to mount before asking it to open its dialog.
+    setTimeout(() => window.dispatchEvent(new CustomEvent(`dockflow:new-${kind}`)), 60);
+  };
   const [aboutOpen, setAboutOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
@@ -98,32 +108,46 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
 
   return (
     <header className="relative z-20 flex h-9 shrink-0 items-center gap-2 border-b border-border bg-sidebar px-2 text-sidebar-foreground select-none">
-      <span className="flex items-center gap-1.5 pr-1 text-sm font-semibold">
-        <span className="flex size-5 items-center justify-center rounded bg-primary text-primary-foreground">
-          <GitBranch className="size-3" />
-        </span>
-        {t('title')}
-      </span>
+      <span className="pr-1 text-sm font-semibold">{t('title')}</span>
 
       <Menubar className="h-7 border-none bg-transparent p-0 shadow-none">
         <MenubarMenu>
           <MenubarTrigger>File</MenubarTrigger>
           <MenubarContent>
-            <MenubarItem onClick={() => openPanel('files')}>
+            <MenubarItem onClick={() => newInFiles('file')}>
               <FilePlus2 /> New file…
             </MenubarItem>
-            <MenubarItem onClick={() => openPanel('files')}>
+            <MenubarItem onClick={() => newInFiles('folder')}>
               <FolderPlus /> New folder…
             </MenubarItem>
+            {mermaidActive ? (
+              <MenubarItem onClick={() => mermaidAction('new')}>
+                <FilePlus2 /> New diagram
+              </MenubarItem>
+            ) : null}
             <MenubarItem onClick={onOpenPalette}>
               <FolderOpen /> Open file…
               <MenubarShortcut>⌘K</MenubarShortcut>
             </MenubarItem>
             <MenubarSeparator />
-            <MenubarItem disabled={!selectedFile} onClick={saveFile}>
+            <MenubarItem disabled={!selectedFileDirty} onClick={saveFile}>
               <Save /> Save
               <MenubarShortcut>⌘S</MenubarShortcut>
             </MenubarItem>
+            {mermaidActive ? (
+              <>
+                <MenubarSeparator />
+                <MenubarItem onClick={() => mermaidAction('export-svg')}>
+                  Export diagram as SVG
+                </MenubarItem>
+                <MenubarItem onClick={() => mermaidAction('export-png')}>
+                  Export diagram as PNG
+                </MenubarItem>
+                <MenubarItem onClick={() => mermaidAction('copy-code')}>
+                  Copy diagram code
+                </MenubarItem>
+              </>
+            ) : null}
             <MenubarSeparator />
             <MenubarItem onClick={openSettings}>
               <Settings /> Settings
@@ -161,6 +185,11 @@ export function TitleBar({ onOpenPalette }: { onOpenPalette: () => void }) {
               <PanelLeft /> Toggle sidebar
               <MenubarShortcut>⌘B</MenubarShortcut>
             </MenubarItem>
+            {mermaidActive ? (
+              <MenubarItem onClick={() => mermaidAction('toggle-library')}>
+                <PanelLeft /> Toggle diagram library
+              </MenubarItem>
+            ) : null}
             <MenubarSub>
               <MenubarSubTrigger>
                 <LayoutGrid /> Panels

@@ -67,37 +67,37 @@ export function GitHubPanel() {
 
   return (
     <div className="flex h-full flex-col bg-background">
-      <div className="flex items-center gap-3 border-b border-border p-3">
-        <BrandIcon icon={siGithub} className="size-6" />
-        {viewer.isPending ? (
-          <Skeleton className="h-8 w-48" />
-        ) : viewer.isError ? (
-          <p className="text-sm text-destructive">{viewer.error.message}</p>
-        ) : (
-          <>
-            <Avatar className="size-8">
-              <AvatarImage src={viewer.data.avatarUrl} alt={viewer.data.login} />
-              <AvatarFallback>{viewer.data.login.slice(0, 2).toUpperCase()}</AvatarFallback>
-            </Avatar>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-medium">
-                {viewer.data.name ?? viewer.data.login}
-              </p>
-              <a
-                href={viewer.data.url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-xs text-muted-foreground hover:underline"
-              >
-                @{viewer.data.login}
-              </a>
-            </div>
-          </>
-        )}
-      </div>
-
       <div className="flex min-h-0 flex-1">
         <div className="flex w-64 shrink-0 flex-col border-r border-border">
+          <div className="flex items-center gap-2 px-3 pt-3">
+            <BrandIcon icon={siGithub} className="size-6" />
+            {viewer.isPending ? (
+              <Skeleton className="h-8 w-48" />
+            ) : viewer.isError ? (
+              <p className="text-sm text-destructive">{viewer.error.message}</p>
+            ) : (
+              <>
+                <Avatar className="size-8">
+                  <AvatarImage src={viewer.data.avatarUrl} alt={viewer.data.login} />
+                  <AvatarFallback>{viewer.data.login.slice(0, 2).toUpperCase()}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium">
+                    {viewer.data.name ?? viewer.data.login}
+                  </p>
+                  <a
+                    href={viewer.data.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-muted-foreground hover:underline"
+                  >
+                    @{viewer.data.login}
+                  </a>
+                </div>
+              </>
+            )}
+          </div>
+
           <p className="px-3 pb-1 pt-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">
             Repositories
           </p>
@@ -144,7 +144,7 @@ export function GitHubPanel() {
             />
           ) : (
             <Tabs defaultValue="issues" className="flex min-h-0 flex-1 flex-col">
-              <div className="flex items-center gap-2 border-b border-border px-3 py-2">
+              <div className="flex items-center gap-2 px-3 pt-2">
                 <span className="min-w-0 truncate text-sm font-medium">{selectedRepo}</span>
                 <TabsList className="ml-auto">
                   <TabsTrigger value="issues">Issues</TabsTrigger>

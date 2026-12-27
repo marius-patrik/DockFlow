@@ -183,30 +183,6 @@ export function SettingsPanel() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
-        <div className="relative min-w-40 flex-1">
-          <Search className="absolute top-1/2 left-2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search settings…"
-            className="h-8 pl-8"
-          />
-        </div>
-        {dirty ? <Badge variant="secondary">Unsaved changes</Badge> : null}
-        {autosave ? <Badge variant="outline">Autosave on</Badge> : null}
-        <Button variant="ghost" size="sm" onClick={resetAll}>
-          <RotateCcw /> Reset all
-        </Button>
-        <Button
-          size="sm"
-          disabled={!dirty || Object.keys(errors).length > 0 || saveMutation.isPending}
-          onClick={() => void persist(values, true)}
-        >
-          <Save /> Save
-        </Button>
-      </div>
-
       {!session ? (
         <Alert className="m-3 mb-0">
           <AlertTitle>Signed out</AlertTitle>
@@ -223,8 +199,32 @@ export function SettingsPanel() {
         </TabsList>
         <TabsContent value="form" className="min-h-0">
           <div className="flex h-full min-h-0">
-            {!query ? (
-              <nav className="w-44 shrink-0 space-y-1 border-r p-2">
+            <nav className="flex w-52 shrink-0 flex-col gap-2 border-r p-2">
+              <div className="relative">
+                <Search className="absolute top-1/2 left-2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search settings…"
+                  className="h-8 pl-8"
+                />
+              </div>
+              <div className="flex items-center gap-1">
+                <Button
+                  size="sm"
+                  className="flex-1"
+                  disabled={!dirty || Object.keys(errors).length > 0 || saveMutation.isPending}
+                  onClick={() => void persist(values, true)}
+                >
+                  <Save /> Save
+                </Button>
+                <Button variant="ghost" size="sm" onClick={resetAll}>
+                  <RotateCcw /> Reset all
+                </Button>
+              </div>
+              {dirty ? <Badge variant="secondary">Unsaved changes</Badge> : null}
+              {autosave ? <Badge variant="outline">Autosave on</Badge> : null}
+              <div className="space-y-1">
                 {SETTINGS_SCHEMA.sections.map((section) => (
                   <Button
                     key={section.id}
@@ -236,8 +236,8 @@ export function SettingsPanel() {
                     {section.title}
                   </Button>
                 ))}
-              </nav>
-            ) : null}
+              </div>
+            </nav>
             <ScrollArea className="min-w-0 flex-1">
               <div className="mx-auto max-w-2xl space-y-8 p-4">
                 {sectionsToRender.length === 0 ? (

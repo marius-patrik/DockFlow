@@ -1,5 +1,5 @@
 import { Dialog } from '@base-ui/react/dialog';
-import { RocketIcon, SparklesIcon } from 'lucide-animated';
+import { RocketIcon } from 'lucide-animated';
 import { Database, LayoutDashboard, Workflow } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useTranslation } from 'react-i18next';
@@ -50,12 +50,6 @@ export function OverviewPanel() {
         className="mx-auto grid max-w-3xl gap-4"
       >
         <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <SparklesIcon size={20} animateOnHover />
-              {t('overview')}
-            </CardTitle>
-          </CardHeader>
           <CardContent className="grid gap-4">
             <div className="flex flex-wrap gap-1.5">
               {stack.map((item) => (

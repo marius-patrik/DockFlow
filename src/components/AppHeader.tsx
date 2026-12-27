@@ -49,9 +49,6 @@ export function AppHeader() {
   const { t } = useTranslation();
   const activePanelId = useAppStore((state) => state.activePanelId);
   const activeFile = pathFromPanelId(activePanelId);
-  const activeFileDirty = useAppStore((state) =>
-    activeFile ? Boolean(state.dirtyFiles[activeFile]) : false,
-  );
 
   return (
     <motion.header
@@ -77,24 +74,6 @@ export function AppHeader() {
       </Breadcrumb>
 
       <HeaderOmnibar />
-
-      {activeFile ? (
-        <Button
-          size="sm"
-          variant={activeFileDirty ? 'default' : 'ghost'}
-          disabled={!activeFileDirty}
-          className="h-7 gap-1.5 text-xs"
-          onClick={() =>
-            window.dispatchEvent(
-              new CustomEvent('dockflow:save-file', { detail: { path: activeFile } }),
-            )
-          }
-        >
-          <Save className="size-3.5" />
-          Save
-          {activeFileDirty ? <span className="size-1.5 rounded-full bg-current" /> : null}
-        </Button>
-      ) : null}
 
       <DropdownMenu>
         <DropdownMenuTrigger

@@ -1,6 +1,5 @@
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useRef } from 'react';
-import { useTranslation } from 'react-i18next';
 
 const ROW_COUNT = 10_000;
 const rows = Array.from({ length: ROW_COUNT }, (_, index) => ({
@@ -10,7 +9,6 @@ const rows = Array.from({ length: ROW_COUNT }, (_, index) => ({
 }));
 
 export function VirtualPanel() {
-  const { t } = useTranslation();
   const parentRef = useRef<HTMLDivElement>(null);
   const virtualizer = useVirtualizer({
     count: rows.length,
@@ -21,9 +19,6 @@ export function VirtualPanel() {
 
   return (
     <div className="flex h-full flex-col bg-background text-foreground">
-      <p className="border-b border-border px-4 py-3 text-sm text-muted-foreground">
-        {t('rows', { count: ROW_COUNT.toLocaleString() })}
-      </p>
       <div ref={parentRef} className="min-h-0 flex-1 overflow-auto">
         <div className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
           {virtualizer.getVirtualItems().map((item) => {

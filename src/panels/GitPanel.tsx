@@ -225,83 +225,93 @@ export function GitPanel() {
 
   return (
     <div className="flex h-full flex-col bg-background">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border p-2">
-        <GitBranch className="size-4 text-muted-foreground" />
-        <Select
-          value={branch}
-          onValueChange={(value) => {
-            if (value && value !== branch) checkout.mutate({ branch: value });
-          }}
-        >
-          <SelectTrigger className="h-8 w-44">
-            <SelectValue placeholder={branch} />
-          </SelectTrigger>
-          <SelectContent>
-            {localBranches.map((item) => (
-              <SelectItem key={item.name} value={item.name}>
-                {item.name}
-                {item.current ? ' ✓' : ''}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {ahead > 0 ? (
-          <Badge variant="secondary">
-            <ArrowUp className="size-3" /> {ahead}
-          </Badge>
-        ) : null}
-        {behind > 0 ? (
-          <Badge variant="secondary">
-            <ArrowDown className="size-3" /> {behind}
-          </Badge>
-        ) : null}
-        <Button size="sm" variant="ghost" onClick={() => setShowNewBranch((value) => !value)}>
-          <Plus /> Branch
-        </Button>
-        <div className="ml-auto flex items-center gap-1">
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={remoteBusy}
-            onClick={() => fetchRemote.mutate()}
-          >
-            <RefreshCw /> Fetch
-          </Button>
-          <Button size="sm" variant="outline" disabled={remoteBusy} onClick={() => pull.mutate()}>
-            <ArrowDown /> Pull
-          </Button>
-          <Button size="sm" variant="outline" disabled={remoteBusy} onClick={() => push.mutate()}>
-            <ArrowUp /> Push
-          </Button>
-        </div>
-      </div>
-
-      {showNewBranch ? (
-        <div className="flex items-center gap-2 border-b border-border p-2">
-          <Input
-            value={newBranch}
-            onChange={(event) => setNewBranch(event.target.value)}
-            placeholder="new-branch-name"
-            className="h-8"
-            autoFocus
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' && newBranch.trim()) {
-                createBranch.mutate({ name: newBranch.trim() });
-              }
-            }}
-          />
-          <Button
-            size="sm"
-            disabled={!newBranch.trim() || createBranch.isPending}
-            onClick={() => createBranch.mutate({ name: newBranch.trim() })}
-          >
-            Create &amp; checkout
-          </Button>
-        </div>
-      ) : null}
-
       <div className="flex min-h-0 flex-1">
         <div className="flex w-72 shrink-0 flex-col border-r border-border">
+          <div className="flex flex-wrap items-center gap-2 p-2 pb-0">
+            <GitBranch className="size-4 text-muted-foreground" />
+            <Select
+              value={branch}
+              onValueChange={(value) => {
+                if (value && value !== branch) checkout.mutate({ branch: value });
+              }}
+            >
+              <SelectTrigger className="h-8 min-w-0 flex-1">
+                <SelectValue placeholder={branch} />
+              </SelectTrigger>
+              <SelectContent>
+                {localBranches.map((item) => (
+                  <SelectItem key={item.name} value={item.name}>
+                    {item.name}
+                    {item.current ? ' ✓' : ''}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {ahead > 0 ? (
+              <Badge variant="secondary">
+                <ArrowUp className="size-3" /> {ahead}
+              </Badge>
+            ) : null}
+            {behind > 0 ? (
+              <Badge variant="secondary">
+                <ArrowDown className="size-3" /> {behind}
+              </Badge>
+            ) : null}
+            <Button size="sm" variant="ghost" onClick={() => setShowNewBranch((value) => !value)}>
+              <Plus /> Branch
+            </Button>
+            <div className="flex w-full items-center gap-1">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={remoteBusy}
+                onClick={() => fetchRemote.mutate()}
+              >
+                <RefreshCw /> Fetch
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={remoteBusy}
+                onClick={() => pull.mutate()}
+              >
+                <ArrowDown /> Pull
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={remoteBusy}
+                onClick={() => push.mutate()}
+              >
+                <ArrowUp /> Push
+              </Button>
+            </div>
+          </div>
+
+          {showNewBranch ? (
+            <div className="flex items-center gap-2 p-2 pb-0">
+              <Input
+                value={newBranch}
+                onChange={(event) => setNewBranch(event.target.value)}
+                placeholder="new-branch-name"
+                className="h-8"
+                autoFocus
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' && newBranch.trim()) {
+                    createBranch.mutate({ name: newBranch.trim() });
+                  }
+                }}
+              />
+              <Button
+                size="sm"
+                disabled={!newBranch.trim() || createBranch.isPending}
+                onClick={() => createBranch.mutate({ name: newBranch.trim() })}
+              >
+                Create &amp; checkout
+              </Button>
+            </div>
+          ) : null}
+
           <ScrollArea className="min-h-0 flex-1">
             <div className="p-1.5">
               {section(
@@ -392,13 +402,12 @@ export function GitPanel() {
           </ScrollArea>
         </div>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <div className="flex items-center gap-2 border-b border-border px-3 py-1.5">
-            <span className="min-w-0 truncate text-sm font-medium">
-              {selected ? selected.path : 'Select a changed file to see its diff'}
-            </span>
+        <div className="relative flex min-w-0 flex-1 flex-col">
+          <div className="absolute top-2 right-2 z-10 flex items-center gap-2">
             {selected ? (
-              <Badge variant="outline">{selected.staged ? 'staged' : 'working tree'}</Badge>
+              <Badge variant="outline" className="bg-background/80">
+                {selected.path} · {selected.staged ? 'staged' : 'working tree'}
+              </Badge>
             ) : null}
             <ToggleGroup
               value={[diffView]}
@@ -406,7 +415,7 @@ export function GitPanel() {
                 const next = values[0];
                 if (next === 'side' || next === 'word') setDiffView(next);
               }}
-              className="ml-auto"
+              className="rounded-md bg-background/80"
             >
               <ToggleGroupItem value="side" size="sm">
                 Side by side

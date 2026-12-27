@@ -229,7 +229,7 @@ export function DatabasePanel() {
   return (
     <div className="flex h-full bg-background">
       <aside className="flex w-56 shrink-0 flex-col border-r border-border">
-        <div className="grid gap-2 border-b border-border p-2">
+        <div className="grid gap-2 p-2 pb-1">
           <div className="flex items-center gap-2">
             <Database className="size-4 text-muted-foreground" />
             <Select
@@ -346,10 +346,7 @@ export function DatabasePanel() {
 
       <main className="flex min-w-0 flex-1 flex-col">
         <Tabs defaultValue="rows" className="flex min-h-0 flex-1 flex-col">
-          <div className="flex items-center gap-2 border-b border-border px-2 pt-1">
-            <span className="truncate text-sm font-medium">
-              {table ? `${schema}.${table}` : 'Select a table'}
-            </span>
+          <div className="flex items-center gap-2 px-2 pt-2">
             <TabsList className="ml-auto">
               <TabsTrigger value="rows">Rows</TabsTrigger>
               <TabsTrigger value="structure">Structure</TabsTrigger>
@@ -632,7 +629,7 @@ function RowsTab({ schema, table }: { schema: string; table: string }) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border p-2">
+      <div className="flex flex-wrap items-center gap-2 p-2 pb-1">
         <div className="relative">
           <Search className="absolute top-2 left-2 size-4 text-muted-foreground" />
           <Input
@@ -1372,7 +1369,7 @@ function SqlTab() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-3 border-b border-border p-2">
+      <div className="flex flex-wrap items-center gap-3 p-2 pb-1">
         <Button size="sm" onClick={run} disabled={runQuery.isPending || !sql.trim()}>
           <Play className="size-4" /> {runQuery.isPending ? 'Running…' : 'Run'}
         </Button>

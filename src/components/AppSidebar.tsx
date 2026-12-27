@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { GitBranch } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AccountMenu } from '@/components/AuthControls';
 import { SidebarOmnibar } from '@/components/Omnibar';
@@ -11,7 +10,6 @@ import {
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
-  SidebarHeader,
   SidebarMenu,
   SidebarMenuBadge,
   SidebarMenuButton,
@@ -42,22 +40,6 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon" className="inset-y-auto top-9 bottom-0 h-auto">
-      <SidebarHeader>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton size="lg" tooltip={t('title')} onClick={() => openPanel('overview')}>
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                <GitBranch className="size-4" />
-              </span>
-              <span className="grid text-left leading-tight">
-                <span className="truncate font-semibold">{t('title')}</span>
-                <span className="truncate text-xs text-muted-foreground">{t('subtitle')}</span>
-              </span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-
       <SidebarContent>
         <SidebarGroup className="pb-0">
           <SidebarGroupContent>

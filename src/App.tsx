@@ -18,6 +18,7 @@ import {
   dockviewComponents,
   dockviewDefaultTabComponent,
   dockviewTabComponents,
+  ensureLayoutWiring,
   initLayout,
   loadLayout,
   setLayoutSyncHandler,
@@ -97,6 +98,12 @@ function DockflowShell() {
   useEffect(() => {
     applySettings(loadLocalSettings().values);
   }, []);
+
+  // HMR can reload layout/store modules without remounting Dockview, which
+  // would strand openPanel/openFile; re-assert the wiring on every render.
+  useEffect(() => {
+    ensureLayoutWiring();
+  });
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
