@@ -25,6 +25,14 @@ import {
   videoRouter,
 } from '../src/server/video';
 import { extractDiscTitle, inspectDisc, startCapture } from '../src/server/video-disc';
+import {
+  buildClipArgs,
+  parseCues,
+  parseLoudnorm,
+  parseSceneTimestamps,
+  sceneChapters,
+  searchTranscript,
+} from '../src/lib/video-more';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 
 let failures = 0;
@@ -574,6 +582,44 @@ check(
   'discInspect' in videoRouter._def.procedures &&
     'captureStart' in videoRouter._def.procedures &&
     'captureUpload' in videoRouter._def.procedures,
+);
+
+// Slice 7: transcript from the ASS track, loudness, clip GIF, scenes.
+const vttRun = Bun.spawnSync([
+  'ffmpeg', '-hide_banner', '-v', 'error', '-i', mkvPath, '-map', '0:s:0', '-f', 'webvtt', '-',
+]);
+const cues = parseCues(vttRun.stdout.toString());
+check('transcript cues extracted', cues.length >= 1 && cues[0]!.text.includes('Yzomandias'));
+check('transcript search hits', searchTranscript(cues, 'yzomandias').length === 1);
+const loudRun = Bun.spawnSync([
+  'ffmpeg', '-hide_banner', '-i', mkvPath, '-vn', '-af', 'loudnorm=print_format=json', '-f', 'null', '-',
+]);
+const loudness = parseLoudnorm(loudRun.stderr.toString());
+check('loudness measured', loudness !== null && loudness.integratedLufs < 0);
+const gifPath = path.join(dir, 'clip.gif');
+const gifRun = Bun.spawnSync([
+  'ffmpeg',
+  ...buildClipArgs(mkvPath, gifPath, {
+    startSec: 0, endSec: 2, format: 'gif', width: 320, fps: 10, caption: 'smoke: clip',
+  }),
+]);
+check('clip gif exported', gifRun.exitCode === 0 && Bun.file(gifPath).size > 0);
+const sceneRun = Bun.spawnSync([
+  'ffmpeg', '-hide_banner', '-i', mkvPath, '-filter:v', "select='gt(scene,0.4)',showinfo", '-f', 'null', '-',
+]);
+check(
+  'scene chapters build',
+  sceneChapters(parseSceneTimestamps(sceneRun.stderr.toString()), 4, 1).length >= 1,
+);
+check(
+  'more procedures present (auto-MCP)',
+  'transcript' in videoRouter._def.procedures &&
+    'sceneChapters' in videoRouter._def.procedures &&
+    'loudnessScan' in videoRouter._def.procedures &&
+    'clipExport' in videoRouter._def.procedures &&
+    'storagePrune' in videoRouter._def.procedures &&
+    'duplicates' in videoRouter._def.procedures &&
+    'analytics' in videoRouter._def.procedures,
 );
 
 await rm(dir, { recursive: true, force: true });

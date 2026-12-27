@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
 import { VideoConvertSection } from '@/components/video/VideoConvertSection';
 import { VideoDiscCaptureSection } from '@/components/video/VideoDiscCaptureSection';
+import { VideoMoreSection } from '@/components/video/VideoMoreSection';
 import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
 import { useTRPC } from '@/lib/trpc';
 
@@ -19,12 +20,20 @@ export function VideoLibrarySidebar({
   onPlay,
   onSeek,
   onPlayUrl,
+  ambient,
+  theatre,
+  onToggleAmbient,
+  onToggleTheatre,
 }: {
   currentPath: string;
   positionSec: number;
   onPlay: (path: string, resumeSec: number) => void;
   onSeek: (sec: number) => void;
   onPlayUrl: (url: string) => void;
+  ambient: boolean;
+  theatre: boolean;
+  onToggleAmbient: () => void;
+  onToggleTheatre: () => void;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -252,6 +261,15 @@ export function VideoLibrarySidebar({
       <VideoNetworkSection onPlayUrl={onPlayUrl} onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
       <VideoDiscCaptureSection onPlayPath={(itemPath) => onPlay(itemPath, 0)} />
       <VideoConvertSection currentPath={currentPath} />
+      <VideoMoreSection
+        currentPath={currentPath}
+        positionSec={positionSec}
+        onSeek={onSeek}
+        ambient={ambient}
+        theatre={theatre}
+        onToggleAmbient={onToggleAmbient}
+        onToggleTheatre={onToggleTheatre}
+      />
     </PanelSidebar>
   );
 }

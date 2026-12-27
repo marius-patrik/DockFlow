@@ -138,6 +138,9 @@ export function VideoPanel() {
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
+  const [ambient, setAmbient] = useState(false);
+  const [theatre, setTheatre] = useState(false);
+  const [ambientColour, setAmbientColour] = useState<string | null>(null);
   const [rate, setRate] = useState(1);
   const [subtitleIndex, setSubtitleIndex] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -596,19 +599,63 @@ export function VideoPanel() {
       : [],
   });
 
+  useEffect(() => {
+    if (!ambient) return;
+    const sample = () => {
+      const video = videoRef.current;
+      if (!video || video.readyState < 2 || video.videoWidth === 0) return;
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 16;
+        canvas.height = 9;
+        const context = canvas.getContext('2d', { willReadFrequently: true });
+        if (!context) return;
+        context.drawImage(video, 0, 0, 16, 9);
+        const data = context.getImageData(0, 0, 16, 9).data;
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        const pixels = data.length / 4;
+        for (let i = 0; i < data.length; i += 4) {
+          r += data[i] ?? 0;
+          g += data[i + 1] ?? 0;
+          b += data[i + 2] ?? 0;
+        }
+        setAmbientColour(
+          `rgb(${Math.round(r / pixels)}, ${Math.round(g / pixels)}, ${Math.round(b / pixels)})`,
+        );
+      } catch {
+        // Cross-origin frames cannot be sampled; ambient stays neutral.
+      }
+    };
+    sample();
+    const timer = setInterval(sample, 2000);
+    return () => clearInterval(timer);
+  }, [ambient]);
+
   if (!session) return <SignInRequired description="Sign in to play video." />;
 
   return (
-    <div ref={containerRef} className="flex h-full bg-black">
-      <VideoLibrarySidebar
+    <div
+      ref={containerRef}
+      className="flex h-full bg-black transition-colors duration-700"
+      style={ambient && ambientColour ? { backgroundColor: ambientColour } : undefined}
+    >
+      {theatre ? null : (
+        <VideoLibrarySidebar
         currentPath={currentPath}
         positionSec={position}
         onPlay={(itemPath, resumeSec) => void openPath(options, resumeSec, itemPath)}
         onSeek={(sec) => {
           if (videoRef.current) videoRef.current.currentTime = sec;
         }}
-        onPlayUrl={(target) => void openNetworkUrl(target)}
-      />
+          onPlayUrl={(target) => void openNetworkUrl(target)}
+          ambient={ambient}
+          theatre={theatre}
+          onToggleAmbient={() => setAmbient((value) => !value)}
+          onToggleTheatre={() => setTheatre((value) => !value)}
+        />
+      )}
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="relative min-h-0 flex-1">
           {/* biome-ignore lint/a11y/useMediaCaption: caption <track> elements render from the opened file's subtitle streams below */}
@@ -650,6 +697,16 @@ export function VideoPanel() {
                 />
               ))}
           </video>
+          {theatre ? (
+            <Button
+              size="sm"
+              variant="outline"
+              className="absolute right-3 top-3 z-10"
+              onClick={() => setTheatre(false)}
+            >
+              Exit theatre
+            </Button>
+          ) : null}
           {!opened ? (
             <div className="absolute inset-0 bg-background">
               <PanelEmpty
