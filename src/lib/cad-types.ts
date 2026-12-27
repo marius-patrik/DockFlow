@@ -442,6 +442,120 @@ export interface CadSplitFaceFeature extends CadSolidFeatureBase {
   offset: number;
 }
 
+/**
+ * Sheet-metal rule (parity §7): the design-wide defaults every sheet
+ * feature reads. Feature fields override rule fields; both fall back to
+ * 2 mm steel defaults in the kernel and the flat-pattern engine.
+ */
+export interface CadSheetMetalRule {
+  name: string;
+  material: string;
+  /** Sheet thickness (mm). */
+  thickness: number;
+  /** Inside bend radius (mm). */
+  bendRadius: number;
+  /** Neutral-axis position as a fraction of thickness (0..1). */
+  kFactor: number;
+  reliefShape: 'rectangular' | 'round' | 'tear';
+  /** Corner-relief width inset from each flange end (mm). */
+  reliefWidth: number;
+  /** Corner-relief depth into the base (mm). */
+  reliefDepth: number;
+  /** Material density (g/cm³) for flat-pattern mass. */
+  density: number;
+}
+
+export type CadSheetEdge = 'north' | 'south' | 'east' | 'west';
+export type CadBendPosition = 'inside' | 'outside' | 'tangent';
+
+/** Base flange: closed sketch profile given rule thickness. */
+export interface CadFlangeFeature extends CadSolidFeatureBase {
+  kind: 'flange';
+  sketchId: string;
+  thickness?: number;
+  operation: CadBooleanOperation;
+}
+
+/**
+ * Edge flange: bend one or more straight base edges up (or to `angle`
+ * degrees from the base plane). `height` is the flange height above the
+ * base top surface at 90° (straight leg = height − bend radius).
+ * Bend position: inside = flange outer face flush with the base edge,
+ * outside = flange inner face flush with the base edge, tangent = the
+ * bend tangent line sits on the base edge.
+ */
+export interface CadEdgeFlangeFeature extends CadSolidFeatureBase {
+  kind: 'edgeFlange';
+  edges: CadSheetEdge[];
+  height: number;
+  angle?: number;
+  bendRadius?: number;
+  thickness?: number;
+  bendPosition?: CadBendPosition;
+  reliefWidth?: number;
+  cornerTreatment?: 'miter' | 'overlap';
+}
+
+/** Hem: fold an edge back over the base (closed/open/teardrop/rolled). */
+export interface CadHemFeature extends CadSolidFeatureBase {
+  kind: 'hem';
+  edge: CadSheetEdge;
+  hemType: 'closed' | 'open' | 'teardrop' | 'rolled';
+  /** Returned leg length beyond the bend (mm). */
+  length: number;
+  bendRadius?: number;
+  thickness?: number;
+  reliefWidth?: number;
+}
+
+/**
+ * Contour flange: an open cross-section profile (points in
+ * outward/up coordinates relative to the base edge top corner) swept
+ * along one straight edge, given rule thickness.
+ */
+export interface CadContourFlangeFeature extends CadSolidFeatureBase {
+  kind: 'contourFlange';
+  edge: CadSheetEdge;
+  profile: Array<[number, number]>;
+  thickness?: number;
+  reliefWidth?: number;
+}
+
+/**
+ * Bend an existing flat region: `distanceFromEdge` is the flat-state
+ * distance from the named edge to the bend tangent line; the leg
+ * straight length is that distance minus the bend allowance.
+ */
+export interface CadBendFeature extends CadSolidFeatureBase {
+  kind: 'bend';
+  edge: CadSheetEdge;
+  distanceFromEdge: number;
+  angle?: number;
+  bendRadius?: number;
+  thickness?: number;
+  reliefWidth?: number;
+}
+
+/** Sheet-aware punch through the base (circle / slot / rectangle). */
+export interface CadPunchFeature extends CadSolidFeatureBase {
+  kind: 'punch';
+  shape: 'circle' | 'slot' | 'rectangle';
+  position: [number, number];
+  /** Circle diameter, or slot/rectangle width (x) — see `size`. */
+  diameter: number;
+  /** Slot/rectangle length (y); defaults to `diameter`. */
+  size?: number;
+  cornerRadius?: number;
+}
+
+/**
+ * Unfold: replace the folded sheet body with its flat-pattern blank
+ * (all bends flattened). Suppress the feature to refold.
+ */
+export interface CadUnfoldFeature extends CadSolidFeatureBase {
+  kind: 'unfold';
+}
+
 export type CadSolidFeature =
   | CadExtrudeFeature
   | CadRevolveFeature
@@ -475,7 +589,14 @@ export type CadSolidFeature =
   | CadRibFeature
   | CadOffsetFaceFeature
   | CadReplaceFaceFeature
-  | CadSplitFaceFeature;
+  | CadSplitFaceFeature
+  | CadFlangeFeature
+  | CadEdgeFlangeFeature
+  | CadHemFeature
+  | CadContourFlangeFeature
+  | CadBendFeature
+  | CadPunchFeature
+  | CadUnfoldFeature;
 
 /** Resolved reference geometry returned by every recompute. */
 export interface CadReferenceGeometry {
@@ -504,6 +625,8 @@ export interface CadDesign {
   version: 1;
   units: 'mm';
   parameters?: CadParameter[];
+  /** Sheet-metal rule defaults for flange/bend features (parity §7). */
+  sheetMetalRule?: CadSheetMetalRule;
   features: CadFeature[];
 }
 

@@ -3,6 +3,11 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { cadDesigns } from '../db/schema';
 import { resolveDesignParameters } from '../lib/cad/resolve-design-parameters';
+import {
+  nestFlatPattern,
+  SHEET_METAL_RULE_LIBRARY,
+  sheetMetalFlatPattern,
+} from '../lib/cad/sheet-metal';
 import { solveSketch } from '../lib/cad/solve-sketch';
 import type {
   CadConstraint,
@@ -148,6 +153,7 @@ const solidBase = {
   suppressed: z.boolean().optional(),
   expressions: z.record(z.string().max(50), z.string().max(500)).optional(),
 };
+const sheetEdge = z.enum(['north', 'south', 'east', 'west']);
 const featureInput = z.discriminatedUnion('kind', [
   z.object({
     id: featureId,
@@ -391,11 +397,84 @@ const featureInput = z.discriminatedUnion('kind', [
     plane: z.enum(['XY', 'XZ', 'YZ']),
     offset: num,
   }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('flange'),
+    sketchId: featureId,
+    thickness: num.optional(),
+    operation,
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('edgeFlange'),
+    edges: z.array(sheetEdge).min(1).max(4),
+    height: num,
+    angle: num.optional(),
+    bendRadius: num.optional(),
+    thickness: num.optional(),
+    bendPosition: z.enum(['inside', 'outside', 'tangent']).optional(),
+    reliefWidth: num.optional(),
+    cornerTreatment: z.enum(['miter', 'overlap']).optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('hem'),
+    edge: sheetEdge,
+    hemType: z.enum(['closed', 'open', 'teardrop', 'rolled']),
+    length: num,
+    bendRadius: num.optional(),
+    thickness: num.optional(),
+    reliefWidth: num.optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('contourFlange'),
+    edge: sheetEdge,
+    profile: z
+      .array(z.tuple([num, num]))
+      .min(2)
+      .max(1000),
+    thickness: num.optional(),
+    reliefWidth: num.optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('bend'),
+    edge: sheetEdge,
+    distanceFromEdge: num,
+    angle: num.optional(),
+    bendRadius: num.optional(),
+    thickness: num.optional(),
+    reliefWidth: num.optional(),
+  }),
+  z.object({
+    ...solidBase,
+    kind: z.literal('punch'),
+    shape: z.enum(['circle', 'slot', 'rectangle']),
+    position: z.tuple([num, num]),
+    diameter: num,
+    size: num.optional(),
+    cornerRadius: num.optional(),
+  }),
+  z.object({ ...solidBase, kind: z.literal('unfold') }),
 ]);
 const designInput = z
   .object({
     version: z.literal(1),
     units: z.literal('mm'),
+    sheetMetalRule: z
+      .object({
+        name: z.string().trim().min(1).max(200),
+        material: z.string().trim().min(1).max(200),
+        thickness: num.positive(),
+        bendRadius: num.positive(),
+        kFactor: num.min(0).max(1),
+        reliefShape: z.enum(['rectangular', 'round', 'tear']),
+        reliefWidth: num.min(0),
+        reliefDepth: num.min(0),
+        density: num.positive(),
+      })
+      .optional(),
     parameters: z
       .array(
         z.object({
@@ -603,5 +682,33 @@ export const cadRouter = t.router({
         dataBase64: input.dataBase64,
       });
       return { name: input.name, ...result };
+    }),
+  sheetMetalRules: protectedProcedure.query(async () => SHEET_METAL_RULE_LIBRARY),
+  sheetMetalFlatPattern: protectedProcedure
+    .input(
+      z.object({
+        document: designInput,
+        stockWidth: num.positive().optional(),
+        stockHeight: num.positive().optional(),
+        nestGap: num.min(0).optional(),
+      }),
+    )
+    .mutation(async ({ input }) => {
+      try {
+        const pattern = sheetMetalFlatPattern(prepareDesign(input.document as CadDesign));
+        return {
+          ...pattern,
+          nesting:
+            input.stockWidth && input.stockHeight
+              ? nestFlatPattern(pattern, input.stockWidth, input.stockHeight, input.nestGap ?? 5)
+              : null,
+        };
+      } catch (error) {
+        if (error instanceof TRPCError) throw error;
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error instanceof Error ? error.message : 'flat pattern failed',
+        });
+      }
     }),
 });
