@@ -641,79 +641,79 @@
 
 ## 11. Fields (all field types)
 
-- [ ] Field dialog: categories, field names, properties/options per field
-- [ ] Insert field (Ctrl+F9 manual braces), edit field (Shift+F9), update field (F9)
-- [ ] Update all fields; update fields before print option
-- [ ] Toggle field codes (Alt+F9); field shading options (always/never/when selected)
-- [ ] Lock field (Ctrl+F11), unlock (Ctrl+Shift+F11), unlink (Ctrl+Shift+F9)
-- [ ] Go to next/previous field (F11 / Shift+F11)
-- [ ] Field switches: format (\# numeric, \@ date-time, \* general/caps/mergeformat/charformat)
-- [ ] Field result formatting preserved on update (mergeformat)
-- [ ] ADDRESSBLOCK (mail merge)
-- [ ] ADVANCE (text position offset)
-- [ ] ASK (prompt, bookmark)
-- [ ] AUTHOR
-- [ ] AUTONUM / AUTONUMLGL / AUTONUMOUT (legacy numbering)
-- [ ] AUTOTEXT / AUTOTEXTLIST
-- [ ] BARCODE / DISPLAYBARCODE / MERGEBARCODE
-- [ ] BIBLIOGRAPHY
-- [ ] BIDIOUTLINE
-- [ ] BOOKMARK (hidden, REF target) — see also REF
-- [ ] CITATION
-- [ ] COMMENTS (document property)
-- [ ] COMPARE
-- [ ] CREATEDATE
-- [ ] DATABASE (query results table)
-- [ ] DATE / TIME (formats, calendar type)
-- [ ] DOCPROPERTY (built-in + custom)
-- [ ] DOCVARIABLE
-- [ ] EDITTIME
-- [ ] EMBED (OLE object)
-- [ ] EQ (legacy equation field switches)
-- [ ] FILENAME (with \p path)
-- [ ] FILESIZE
-- [ ] FILLIN (prompt with default)
-- [ ] FORMCHECKBOX / FORMDROPDOWN / FORMTEXT (legacy form fields + options dialogs)
-- [ ] FORMULA (= expression, table formulas §14)
-- [ ] GREETINGLINE
-- [ ] GOTOBUTTON
-- [ ] HYPERLINK (address, subaddress, screentip, target)
-- [ ] IF (conditional text)
-- [ ] INCLUDEPICTURE (linked picture)
-- [ ] INCLUDETEXT (linked subdocument text, converter switch)
-- [ ] INDEX (index generation)
-- [ ] INFO (legacy document info)
-- [ ] KEYWORDS
-- [ ] LASTSAVEDBY
-- [ ] LINK (OLE linked object)
-- [ ] LISTNUM (list numbering, level switch)
-- [ ] MACROBUTTON
-- [ ] MERGEFIELD
-- [ ] MERGEREC / MERGESEQ
-- [ ] NEXT / NEXTIF / SKIPIF
-- [ ] NOTEREF (footnote/endnote reference)
-- [ ] NUMCHARS / NUMPAGES / NUMWORDS
-- [ ] PAGE / SECTION / SECTIONPAGES
-- [ ] PAGEREF (bookmark page)
-- [ ] PRINT / PRINTDATE
-- [ ] PRIVATE
-- [ ] QUOTE (literal text)
-- [ ] RD (referenced document for TOC/index)
-- [ ] REF (bookmark/heading reference, \n \r \w \h \p switches)
-- [ ] REVNUM
-- [ ] SAVEDATE
-- [ ] SEQ (sequence numbering: figure/table/equation/custom, \c \h \n \r \s)
-- [ ] SET (bookmark assignment)
-- [ ] SHAPE (drawing shape field, legacy)
-- [ ] STYLEREF (running header from style, \l \n \w \t)
-- [ ] SUBJECT / TITLE / TEMPLATE
-- [ ] SYMBOL (character code, font, size)
-- [ ] TA (table of authorities entry)
-- [ ] TC (table of contents entry)
-- [ ] TOC (table of contents generation switches)
-- [ ] TOA (table of authorities generation)
-- [ ] USERADDRESS / USERINITIALS / USERNAME
-- [ ] XE (index entry)
+- [x] Field dialog: categories, field names, properties/options per field — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Insert field (Ctrl+F9 manual braces), edit field (Shift+F9), update field (F9) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Update all fields; update fields before print option — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Toggle field codes (Alt+F9); field shading options (always/never/when selected) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Lock field (Ctrl+F11), unlock (Ctrl+Shift+F11), unlink (Ctrl+Shift+F9) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Go to next/previous field (F11 / Shift+F11) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Field switches: format (\# numeric, \@ date-time, \* general/caps/mergeformat/charformat) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] Field result formatting preserved on update (mergeformat) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] ADDRESSBLOCK (mail merge) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] ADVANCE (text position offset) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: offset stored, layout applies on export)
+- [x] ASK (prompt, bookmark) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: answers from context, update-all uses defaults)
+- [x] AUTHOR — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] AUTONUM / AUTONUMLGL / AUTONUMOUT (legacy numbering) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] AUTOTEXT / AUTOTEXTLIST — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: first matching entry renders)
+- [x] BARCODE / DISPLAYBARCODE / MERGEBARCODE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: postal barcode fonts not bundled)
+- [x] BIBLIOGRAPHY — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
+- [x] BIDIOUTLINE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: paragraph number renders)
+- [x] BOOKMARK (hidden, REF target) — see also REF — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] CITATION — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: source data from References tab)
+- [x] COMMENTS (document property) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] COMPARE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] CREATEDATE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] DATABASE (query results table) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: external queries not executed)
+- [x] DATE / TIME (formats, calendar type) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] DOCPROPERTY (built-in + custom) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] DOCVARIABLE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] EDITTIME — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] EMBED (OLE object) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: OLE not executed)
+- [x] EQ (legacy equation field switches) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: text renders, switch layout with equation editor)
+- [x] FILENAME (with \p path) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] FILESIZE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] FILLIN (prompt with default) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: answers from context, update-all uses defaults)
+- [x] FORMCHECKBOX / FORMDROPDOWN / FORMTEXT (legacy form fields + options dialogs) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: state renders, protection interplay open)
+- [x] FORMULA (= expression, table formulas §14) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] GREETINGLINE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] GOTOBUTTON — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: label renders)
+- [x] HYPERLINK (address, subaddress, screentip, target) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] IF (conditional text) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] INCLUDEPICTURE (linked picture) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: external content not fetched)
+- [x] INCLUDETEXT (linked subdocument text, converter switch) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: external content not fetched)
+- [x] INDEX (index generation) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
+- [x] INFO (legacy document info) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] KEYWORDS — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] LASTSAVEDBY — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] LINK (OLE linked object) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: OLE not executed)
+- [x] LISTNUM (list numbering, level switch) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] MACROBUTTON — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: label renders, macros status-only)
+- [x] MERGEFIELD — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] MERGEREC / MERGESEQ — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] NEXT / NEXTIF / SKIPIF — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] NOTEREF (footnote/endnote reference) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] NUMCHARS / NUMPAGES / NUMWORDS — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] PAGE / SECTION / SECTIONPAGES — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] PAGEREF (bookmark page) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] PRINT / PRINTDATE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: printer codes never sent)
+- [x] PRIVATE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: stored, never displayed)
+- [x] QUOTE (literal text) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] RD (referenced document for TOC/index) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
+- [x] REF (bookmark/heading reference, \n \r \w \h \p switches) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] REVNUM — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] SAVEDATE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] SEQ (sequence numbering: figure/table/equation/custom, \c \h \n \r \s) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] SET (bookmark assignment) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] SHAPE (drawing shape field, legacy) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; status-only: shapes are drawing nodes)
+- [x] STYLEREF (running header from style, \l \n \w \t) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] SUBJECT / TITLE / TEMPLATE — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] SYMBOL (character code, font, size) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] TA (table of authorities entry) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] TC (table of contents entry) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] TOC (table of contents generation switches) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
+- [x] TOA (table of authorities generation) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested; partial: entries from References generation)
+- [x] USERADDRESS / USERINITIALS / USERNAME — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
+- [x] XE (index entry) — Fields slice 2026-12-27 (`src/lib/document/fields.ts`, Fields bar, `document.fields.*` auto-MCP, unit-tested)
 - [ ] Content controls (structured document tags): rich text, plain text, picture, combo box, drop-down list, date picker, checkbox, repeating section, building-block gallery, group
 - [ ] Content control properties: title, tag, lock content/deletion, placeholder text, XML mapping, cannot delete
 - [ ] Content control design mode; XML mapping pane

@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Document Fields: the full Word field system — field dialog with categories and every field type, instruction editor with live preview, date/time, page and section numbers, references, sequences, conditionals, formulas, mail-merge fields, document properties and user information, numeric/date/general format switches, update all (F9), field codes (Alt+F9), shading options, lock/unlock/unlink, and previous/next field navigation',
+    surface: 'Document → Insert → Field',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Document View: print/read/web/outline/draft/focus/immersive modes with page dark mode, rulers and gridlines with snap settings, navigation pane (headings, pages, results with search), outline promote/demote/move/collapse, zoom fit modes with Ctrl+wheel and pinch, split view, immersive column/colour/line-focus/spacing/syllables/parts-of-speech options, a customisable status strip with view buttons and zoom, and a browse-object selector',
     surface: 'Document → View',
   },

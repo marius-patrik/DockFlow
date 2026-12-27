@@ -1,5 +1,8 @@
 # Document Fields (§11) — contract
 
+Status: built 2026-12-27 (parity 285 checked / 504 open); content
+controls and legacy form-field protection remain open.
+
 Word field system for the Document panel: one shared engine
 (`src/lib/document/fields.ts`), an inline atom node in the editor, a
 Fields bar (Insert → Field), and `document.fields.*` tRPC procedures

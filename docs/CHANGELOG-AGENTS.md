@@ -4147,3 +4147,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   strip, `document.view.*` auto-MCP, EN/CS/SK. View settings persist
   in localStorage only. Parity 212 checked / 577 open (grep).
   Stacked on `agent/document-review`.
+
+- 2026-12-27 Document §11 Fields slice: shared fields engine
+  (`src/lib/document/fields.ts` + catalogue) — 84 field types with
+  categories/switches/honest status, instruction parser (quoted args,
+  nested fields), evaluator (dates, properties, counts, REF/PAGEREF/
+  NOTEREF/STYLEREF, SEQ/LISTNUM/AUTONUM, IF/COMPARE/SET/ASK/FILLIN,
+  FORMULA aggregates, merge fields/blocks, hidden TA/TC/XE/RD,
+  status-only OLE/external/printer), format switches (`\#` numeric
+  picture, `\@` date picture, `\*` caps/roman/alphabetic/ordinal/
+  cardtext/mergeformat), doc-JSON collect/update-all respecting locks;
+  inline field atom node, Fields bar (Insert → Field dialog, preview,
+  shading, codes, lock/unlock/unlink, navigation), F9/Alt+F9/Ctrl+F9/
+  F11/Ctrl+F11/Ctrl+Shift+F9 keys, `document.fields.*` auto-MCP,
+  EN/CS/SK, unit tests 14/14. Parity 285 checked / 504 open (grep);
+  content controls + legacy form protection remain open. Stacked on
+  `agent/document-view`.
