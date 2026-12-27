@@ -5156,3 +5156,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   properties, theme registry drift (baseline shrunk), ADR-0032
   index. Remaining known: ratchets over baseline, knip 34 dead
   exports, coverage floor warnings.
+- 2026-12-27: Welcome "Pick a look" fix: `OnboardingProfilePicker`
+  activated profiles without preloading lazy built-in layers, so the
+  patch resolved an empty stack (active id flipped, look unchanged);
+  now preloads the inheritance chain like Settings/palette/account
+  menu and re-reads live state after the await. `profiles/macos/
+  color.json` had two missing commas (dark+light) making its layer
+  load reject; `ensureBuiltinProfile` no longer caches a rejected
+  load forever. Regression test: every built-in activation patch
+  carries a non-empty resolved base + theme vars.

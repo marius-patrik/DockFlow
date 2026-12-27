@@ -2,7 +2,13 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { buildProfilePicker } from '@/lib/profile-picker/build-profile-picker';
 import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
-import { allProfiles, parseProfileState, profileActivationPatch } from '@/lib/theme-stack';
+import {
+  allProfiles,
+  ensureBuiltinProfile,
+  parseProfileState,
+  profileActivationPatch,
+  profileChain,
+} from '@/lib/theme-stack';
 
 /**
  * Profile picker on the first-run welcome surface (UX phase 14,
@@ -22,8 +28,19 @@ export function OnboardingProfilePicker() {
     activeProfileId: state.activeProfileId,
   });
 
-  const activate = (profileId: string) => {
-    const patch = profileActivationPatch(getSettingsValues(), state, profileId);
+  const activate = async (profileId: string) => {
+    // Non-default built-in layers lazy-load (perf budget): preload the
+    // whole inheritance chain first, exactly like Settings → Profiles,
+    // or the activation patch resolves an empty stack and the card
+    // only flips the active id without applying the look.
+    await Promise.all(
+      profileChain(state, profileId).map((profile) => ensureBuiltinProfile(profile.manifest.id)),
+    );
+    // Re-read live values/state after the await so a concurrent
+    // settings change during the load is not clobbered.
+    const values = getSettingsValues();
+    const freshState = parseProfileState(values['appearance.profileState']);
+    const patch = profileActivationPatch(values, freshState, profileId);
     if (patch) updateSettingsValues(patch);
   };
 
