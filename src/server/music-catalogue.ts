@@ -1,4 +1,6 @@
+import { parseDiscogsResults } from '../lib/music-catalogue-depth';
 import { type ExplicitLabel, explicitLabel } from '../lib/music-privacy';
+import { discogsToken } from './music-catalogue-depth';
 import { musicRemoteFetchJson } from './music-privacy';
 
 /** Catalogue search over MusicBrainz + Deezer + iTunes (docs/plans/music-app.md §6.1).
@@ -113,7 +115,8 @@ interface ItunesTrack {
 
 export async function searchCatalogue(query: string, limit = 25): Promise<CatalogueTrack[]> {
   const q = encodeURIComponent(query);
-  const [mb, deezer, itunes] = await Promise.all([
+  const token = discogsToken();
+  const [mb, deezer, itunes, discogs] = await Promise.all([
     fetchJson<{ recordings?: MbRecording[] }>(
       'musicbrainz',
       `https://musicbrainz.org/ws/2/recording/?query=${q}&fmt=json&limit=${limit}`,
@@ -126,6 +129,16 @@ export async function searchCatalogue(query: string, limit = 25): Promise<Catalo
       'itunes',
       `https://itunes.apple.com/search?term=${q}&entity=song&limit=${limit}`,
     ),
+    // Discogs search requires a personal token (slice 35); without
+    // DISCOGS_TOKEN in .env the provider reports needs-key and is
+    // skipped here, never faked.
+    token
+      ? musicRemoteFetchJson<unknown>(
+          'discogs',
+          `https://api.discogs.com/database/search?q=${q}&type=release&per_page=${limit}`,
+          [['authorization', `Discogs token=${token}`]],
+        )
+      : Promise.resolve(null),
   ]);
   const tracks: CatalogueTrack[] = [];
   for (const r of mb?.recordings ?? []) {
@@ -179,6 +192,21 @@ export async function searchCatalogue(query: string, limit = 25): Promise<Catalo
         providerExplicitness: t.trackExplicitness,
       }),
       score: 40,
+    });
+  }
+  for (const hit of parseDiscogsResults(discogs)) {
+    tracks.push({
+      title: hit.title,
+      artist: hit.artist,
+      album: hit.album,
+      durationMs: null,
+      isrc: null,
+      artworkUrl: hit.artworkUrl,
+      previewUrl: null,
+      providers: ['discogs'],
+      externalRefs: [hit.externalRef],
+      explicitness: explicitLabel({ title: hit.title, album: hit.album }),
+      score: 35,
     });
   }
   return mergeCatalogueTracks(tracks, query).slice(0, limit);
