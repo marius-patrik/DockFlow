@@ -619,6 +619,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Density per surface (chrome, lists, forms, chat) and a touch mode with 44px targets in Settings',
     surface: 'Settings → Appearance',
+    title: 'First-use coach marks point out the omnibar, toolbar, pinned apps and context menus',
+    surface: 'Shell',
   },
   {
     date: '2026-12-27',
