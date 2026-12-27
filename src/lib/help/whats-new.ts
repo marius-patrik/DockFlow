@@ -14,6 +14,12 @@ export interface WhatsNewEntry {
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    date: '2026-12-28',
+    title:
+      '3D Model Workspaces: switch between 15 Blender workspaces, split/join/swap editor areas, set preferences and themes, use quick favourites, pie menus and fuzzy operator search',
+    surface: '3D Model sidebar → Workspaces',
+  },
+  {
     date: '2026-12-27',
     title:
       '3D Model Scripting: write and run bpy-style scripts in a sandboxed server interpreter, register operators and panels, use the console with autocomplete, manage add-ons and extensions, insert operator/panel/add-on templates',

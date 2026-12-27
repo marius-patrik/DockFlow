@@ -5096,3 +5096,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   Compound parity boxes stay unchecked (715 open), §18 annotated.
   No CPython/remote add-on download yet — interpreter and
   management model are real over scene data.
+- 2026-12-28: 3D parity slice 37 workspaces/editors/customisation
+  (`docs/plans/blender-workspaces.md`): engine `workspaces.ts` /
+  `workspaces-operators.ts` (15 built-in workspace layouts, 23
+  editor types, area split/join/swap/duplicate + regions,
+  context-sensitive properties tabs, preferences model, theme
+  presets + JSON/XML codec, studio-light library, quick
+  favourites, 7 pie menus, fuzzy search, tooltips, status bar,
+  layout undo/redo + persistence, multi-panel revision sync),
+  `blender.workspaces/workspacesEvaluate/workspacesOperator`
+  auto-MCP, Workspaces sidebar section EN/CS/SK.
+  Unit tests 6/6; blender-smoke workspaces + MCP checks.
+  Compound parity boxes stay unchecked (715 open), §19 annotated.
+  No drag splitters/full editor surfaces yet — model, codec,
+  search and sync are real over scene data.
