@@ -1,0 +1,483 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  applyNamedViewOp,
+  applySelectionSetOp,
+  applyVisibilityOp,
+  CAD_DISPLAY_STYLES,
+  CAD_SELECTION_FILTERS,
+  CAD_STANDARD_VIEWS,
+  fitPose,
+  inspectMesh,
+  meshBounds,
+  normalizeCadViewport,
+  sectionAnalysis,
+  standardViewPose,
+  viewCubePose,
+} from '@/lib/cad/viewport';
+import type { CadDesign, CadRecomputeResult } from '@/lib/cad-types';
+
+/**
+ * Viewport sidebar section (Fusion parity §2): standard views +
+ * ViewCube, home, named views, camera mode/focal, display style,
+ * background/grid/origin/ground, section plane, visibility,
+ * selection filter + sets, measure/inspect readout. State persists
+ * in design.viewport; CadViewport consumes it.
+ */
+export function ViewportSection({
+  design,
+  result,
+  selectedFeatureId,
+  onChange,
+}: {
+  design: CadDesign;
+  result: CadRecomputeResult | null;
+  selectedFeatureId: string | null;
+  onChange: (design: CadDesign) => void;
+}) {
+  const { t } = useTranslation();
+  const state = normalizeCadViewport(design.viewport);
+  const [viewName, setViewName] = useState('');
+  const [setName, setSetName] = useState('');
+  const update = (viewport: typeof state) => onChange({ ...design, viewport });
+  const allIds = [
+    ...design.features.map((feature) => feature.id),
+    ...(design.components ?? []).map((component) => component.id),
+  ];
+  const inspect =
+    result && result.mesh.indices.length > 0
+      ? inspectMesh(result.mesh.positions, result.mesh.indices)
+      : null;
+  const section =
+    state.sectionEnabled && result
+      ? sectionAnalysis(
+          result.mesh.positions,
+          result.mesh.indices,
+          state.sectionAxis,
+          state.sectionOffset,
+        )
+      : null;
+
+  return (
+    <div>
+      <div className="mb-1 text-xs font-medium text-muted-foreground">
+        {t('cadViewport.title')}
+      </div>
+      <p className="mb-2 text-xs text-muted-foreground">{t('cadViewport.hint')}</p>
+
+      <div className="mb-2 flex flex-wrap gap-1">
+        {CAD_STANDARD_VIEWS.map((view) => (
+          <Button
+            key={view}
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() =>
+              update({
+                ...state,
+                pose: standardViewPose(view, state.pose, state.homePose),
+              })
+            }
+          >
+            {t(`cadViewport.view.${view}`)}
+          </Button>
+        ))}
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={!result}
+          onClick={() => {
+            const bounds = result ? meshBounds(result.mesh.positions) : null;
+            if (bounds) update({ ...state, pose: fitPose(bounds, state.pose) });
+          }}
+        >
+          {t('cadViewport.zoomFit')}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="ghost"
+          onClick={() => update(applyNamedViewOp(state, { op: 'set-home' }).state)}
+        >
+          {t('cadViewport.setHome')}
+        </Button>
+      </div>
+
+      <div className="mb-2 flex items-center gap-1" aria-label={t('cadViewport.viewCube')}>
+        <span className="text-xs text-muted-foreground">{t('cadViewport.viewCube')}</span>
+        {(
+          [
+            [1, -1, 1],
+            [-1, -1, 1],
+            [1, 1, 1],
+            [-1, 1, 1],
+            [0, -1, 0],
+            [0, 0, 1],
+          ] as Array<[number, number, number]>
+        ).map((signs) => (
+          <Button
+            key={signs.join(',')}
+            type="button"
+            size="sm"
+            variant="outline"
+            aria-label={signs.join(' ')}
+            onClick={() => update({ ...state, pose: viewCubePose(signs, state.pose) })}
+          >
+            {signs.map((s) => (s > 0 ? '+' : s < 0 ? '−' : '0')).join('')}
+          </Button>
+        ))}
+      </div>
+
+      <div className="mb-2 flex gap-1">
+        <Input
+          value={viewName}
+          onChange={(event) => setViewName(event.target.value)}
+          placeholder={t('cadViewport.viewName')}
+          aria-label={t('cadViewport.viewName')}
+        />
+        <Button
+          type="button"
+          size="sm"
+          disabled={!viewName.trim()}
+          onClick={() => {
+            update(
+              applyNamedViewOp(state, {
+                op: 'save',
+                id: `view-${Date.now()}`,
+                name: viewName.trim(),
+              }).state,
+            );
+            setViewName('');
+          }}
+        >
+          {t('cadViewport.saveView')}
+        </Button>
+      </div>
+      {state.namedViews.length > 0 && (
+        <ul className="mb-2 space-y-1">
+          {state.namedViews.map((view) => (
+            <li key={view.id} className="flex items-center gap-1 text-sm">
+              <button
+                type="button"
+                className="min-w-0 flex-1 truncate rounded-md px-2 py-1 text-left hover:bg-muted"
+                onClick={() =>
+                  update(applyNamedViewOp(state, { op: 'recall', id: view.id }).state)
+                }
+              >
+                {view.name}
+              </button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  update(applyNamedViewOp(state, { op: 'update', id: view.id }).state)
+                }
+              >
+                {t('cadViewport.updateView')}
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  update(applyNamedViewOp(state, { op: 'delete', id: view.id }).state)
+                }
+              >
+                {t('cadViewport.deleteView')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="mb-2 grid grid-cols-2 gap-1 text-xs">
+        <label className="flex flex-col gap-1">
+          {t('cadViewport.cameraMode')}
+          <select
+            className="rounded-md border bg-background px-2 py-1"
+            value={state.cameraMode}
+            onChange={(event) =>
+              update({
+                ...state,
+                cameraMode: event.target.value as typeof state.cameraMode,
+              })
+            }
+          >
+            <option value="perspective">{t('cadViewport.perspective')}</option>
+            <option value="orthographic">{t('cadViewport.orthographic')}</option>
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          {t('cadViewport.focalLength')}
+          <NumericInput
+            id="cad-viewport-focal"
+            value={state.focalLength}
+            min={10}
+            max={300}
+            onChange={(value) => update({ ...state, focalLength: value })}
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          {t('cadViewport.displayStyle')}
+          <select
+            className="rounded-md border bg-background px-2 py-1"
+            value={state.displayStyle}
+            onChange={(event) =>
+              update({
+                ...state,
+                displayStyle: event.target.value as typeof state.displayStyle,
+              })
+            }
+          >
+            {CAD_DISPLAY_STYLES.map((style) => (
+              <option key={style} value={style}>
+                {t(`cadViewport.style.${style}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          {t('cadViewport.selectionFilter')}
+          <select
+            className="rounded-md border bg-background px-2 py-1"
+            value={state.selectionFilter}
+            onChange={(event) =>
+              update({
+                ...state,
+                selectionFilter: event.target.value as typeof state.selectionFilter,
+              })
+            }
+          >
+            {CAD_SELECTION_FILTERS.map((filter) => (
+              <option key={filter} value={filter}>
+                {t(`cadViewport.filter.${filter}`)}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="flex flex-col gap-1">
+          {t('cadViewport.background')}
+          <input
+            type="color"
+            value={state.background}
+            onChange={(event) => update({ ...state, background: event.target.value })}
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          {t('cadViewport.bodyOpacity')}
+          <NumericInput
+            id="cad-viewport-num-1"
+            value={state.bodyOpacity}
+            min={0.05}
+            max={1}
+            step={0.05}
+            onChange={(value) => update({ ...state, bodyOpacity: value })}
+          />
+        </label>
+      </div>
+
+      <div className="mb-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+        {(
+          [
+            ['gridVisible', 'grid'],
+            ['originVisible', 'origin'],
+            ['groundVisible', 'ground'],
+            ['shadowsVisible', 'shadows'],
+            ['backgroundGradient', 'gradient'],
+            ['componentColourCycling', 'colourCycling'],
+            ['sectionEnabled', 'section'],
+          ] as const
+        ).map(([key, label]) => (
+          <label key={key} className="flex items-center gap-1">
+            <input
+              type="checkbox"
+              checked={state[key]}
+              onChange={(event) => update({ ...state, [key]: event.target.checked })}
+            />
+            {t(`cadViewport.${label}`)}
+          </label>
+        ))}
+      </div>
+
+      {state.sectionEnabled && (
+        <div className="mb-2 grid grid-cols-3 gap-1 text-xs">
+          <label className="flex flex-col gap-1">
+            {t('cadViewport.sectionAxis')}
+            <select
+              className="rounded-md border bg-background px-2 py-1"
+              value={state.sectionAxis}
+              onChange={(event) =>
+                update({
+                  ...state,
+                  sectionAxis: event.target.value as typeof state.sectionAxis,
+                })
+              }
+            >
+              <option value="x">X</option>
+              <option value="y">Y</option>
+              <option value="z">Z</option>
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            {t('cadViewport.sectionOffset')}
+            <NumericInput
+            id="cad-viewport-num-2"
+              value={state.sectionOffset}
+              onChange={(value) => update({ ...state, sectionOffset: value })}
+            />
+          </label>
+          <label className="flex items-end gap-1 pb-1">
+            <input
+              type="checkbox"
+              checked={state.sectionFlipped}
+              onChange={(event) =>
+                update({ ...state, sectionFlipped: event.target.checked })
+              }
+            />
+            {t('cadViewport.sectionFlip')}
+          </label>
+          {section && (
+            <p className="col-span-3 text-muted-foreground">
+              {t('cadViewport.sectionArea', {
+                area: section.area.toFixed(1),
+                perimeter: section.perimeter.toFixed(1),
+              })}
+            </p>
+          )}
+        </div>
+      )}
+
+      <div className="mb-2 flex flex-wrap gap-1">
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={!selectedFeatureId}
+          onClick={() =>
+            selectedFeatureId &&
+            update(
+              applyVisibilityOp(state, {
+                op: 'isolate',
+                ids: [selectedFeatureId],
+                allIds,
+              }),
+            )
+          }
+        >
+          {t('cadViewport.isolate')}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={!selectedFeatureId}
+          onClick={() =>
+            selectedFeatureId &&
+            update(applyVisibilityOp(state, { op: 'hide', ids: [selectedFeatureId] }))
+          }
+        >
+          {t('cadViewport.hide')}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => update(applyVisibilityOp(state, { op: 'show-all' }))}
+        >
+          {t('cadViewport.showAll')}
+        </Button>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => update(applyVisibilityOp(state, { op: 'invert', allIds }))}
+        >
+          {t('cadViewport.invertVisibility')}
+        </Button>
+      </div>
+
+      <div className="mb-2 flex gap-1">
+        <Input
+          value={setName}
+          onChange={(event) => setSetName(event.target.value)}
+          placeholder={t('cadViewport.setName')}
+          aria-label={t('cadViewport.setName')}
+        />
+        <Button
+          type="button"
+          size="sm"
+          disabled={!setName.trim() || !selectedFeatureId}
+          onClick={() => {
+            if (!selectedFeatureId) return;
+            update(
+              applySelectionSetOp(state, {
+                op: 'save',
+                id: `set-${Date.now()}`,
+                name: setName.trim(),
+                memberIds: [selectedFeatureId],
+              }),
+            );
+            setSetName('');
+          }}
+        >
+          {t('cadViewport.saveSet')}
+        </Button>
+      </div>
+      {state.selectionSets.length > 0 && (
+        <ul className="mb-2 space-y-1 text-sm">
+          {state.selectionSets.map((set) => (
+            <li key={set.id} className="flex items-center gap-1">
+              <span className="min-w-0 flex-1 truncate px-2">
+                {set.name} ({set.memberIds.length})
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  update(
+                    applySelectionSetOp(state, { op: 'delete', id: set.id }),
+                  )
+                }
+              >
+                {t('cadViewport.deleteView')}
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {inspect?.bounds && (
+        <div className="text-xs text-muted-foreground">
+          <div>
+            {t('cadViewport.measureBounds', {
+              x: inspect.bounds.size[0].toFixed(1),
+              y: inspect.bounds.size[1].toFixed(1),
+              z: inspect.bounds.size[2].toFixed(1),
+            })}
+          </div>
+          <div>
+            {t('cadViewport.measureVolume', {
+              volume: inspect.volume.toFixed(1),
+              area: inspect.surfaceArea.toFixed(1),
+            })}
+          </div>
+          {inspect.centreOfMass && (
+            <div>
+              {t('cadViewport.measureCom', {
+                x: inspect.centreOfMass[0].toFixed(1),
+                y: inspect.centreOfMass[1].toFixed(1),
+                z: inspect.centreOfMass[2].toFixed(1),
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
