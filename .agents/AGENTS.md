@@ -11,8 +11,8 @@ that may age. Do not record secrets, tokens, or personal data here.
 Dockflow: desktop-style web app (Tauri for desktop build, never Electron).
 Owner: Patrik. Dev runs on Muse's VM; live client on Patrik's Mac at
 `http://127.0.0.1:5173` (reverse SSH tunnel) and tailnet-only
-`https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). No public exposure,
-no GitHub push without Patrik's instruction.
+`https://mac.taildbbf82.ts.net:8443` (Tailscale Serve). Public repo
+`marius-patrik/DockFlow`; every commit pushes straight to GitHub (below).
 
 ## Stack
 
@@ -61,9 +61,12 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
 - **Final architecture first** (Patrik 2026-12-27): build the end-state
   architecture immediately (e.g. WebGPU renderer), never a throwaway
   interim that will be replaced.
-- **Commit per atomic change** (Patrik 2026-12-27): every completed atomic
-  change gets its own commit immediately; working tree stays clean between
-  changes; commit messages state the change plainly.
+- **Commit per atomic change, push straight to GitHub** (Patrik
+  2026-12-27 22:55): every completed atomic change gets its own commit
+  immediately, then `bun scripts/github-push.ts` pushes the branch (the
+  VM has no GitHub credentials; the script routes via the Mac mirror).
+  A failed push means not done — report it, never leave commits
+  local-only silently. Never force-push `main`/`dev`.
 - **Production commercial grade** (Patrik 2026-12-27): Dockflow targets
   Anthropic/OpenAI-grade production quality in UX, polish, reliability,
   onboarding, error/empty/loading states, microcopy and accessibility.
@@ -423,11 +426,14 @@ reference/history load just-in-time). Update it same-change.
   `tests/acceptance/` or baselines to make your own change pass.
 - Heavy commands via semaphore: `bun scripts/heavy-gate.ts -- bun run
   typecheck` (max 2 concurrent; editing/reading unlimited).
-- Branch model (Patrik 2026-12-27): `dev` = integration, `main` =
-  release/promotion only (PR dev -> main). Worktrees branch off `dev`,
-  merge into `dev`. GitHub `dev` protected: PR-merge only, no direct/
-  force push, no deletion, admins included; local merge-queue results
-  reach GitHub `dev` via PR, never direct push.
+- Branch model (Patrik 2026-12-27 23:03): `dev` = integration,
+  `main` = release/promotion only. Worktrees branch off `dev`. ALL
+  merges go through GitHub PRs: slice branch -> PR -> `dev`, promotion
+  PR `dev` -> `main`; no local merge into `dev`/`main` is final, no
+  direct push to either. GitHub `main` + `dev` branch-protected:
+  PR required, no force push, no deletion, admins included.
+  merge-queue verifies the merged tree locally, pushes the branch,
+  opens + merges the PR, then fast-forwards local `dev` to GitHub.
 - Worktree-by-default (enforced): dispatch via
   `bun scripts/dispatch.ts <task>` (slot + worktree/branch off `dev` +
   `.slot.env`; no shared checkout). One agent = one slot/worktree/
