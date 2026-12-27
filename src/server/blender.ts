@@ -43,6 +43,7 @@ import {
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { bakingProcedures } from './blender-baking';
 import { curveInput, curveOperatorInput } from './blender-curve-input';
+import { geometryNodeGroupInput, geometryNodeProcedures } from './blender-geometry-nodes';
 import { imageProcedures } from './blender-images';
 import { latticeProcedures } from './blender-lattice';
 import { latticeInput } from './blender-lattice-input';
@@ -182,6 +183,15 @@ const modifierInput = z.discriminatedUnion('type', [
     factor: z.number().finite().min(0).max(1),
     iterations: z.number().int().min(1).max(100),
   }),
+  z.object({
+    ...modifierBase,
+    type: z.literal('geometryNodes'),
+    groupId: z.string().max(100).nullable(),
+    inputs: z.record(
+      z.string().max(100),
+      z.union([z.number().finite(), vec3, z.boolean(), z.string().max(500)]),
+    ),
+  }),
 ]);
 const constraintInput = z.object({
   id: z.string().min(1).max(100),
@@ -274,6 +284,7 @@ const documentInput = z
     nodeGroups: z.array(nodeGroupInput).max(256).optional(),
     worlds: z.array(worldInput).max(64).optional(),
     activeWorldId: z.string().max(100).optional(),
+    geometryNodeGroups: z.array(geometryNodeGroupInput).max(256).optional(),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
     message: 'Scene document exceeds 16 MB',
@@ -606,6 +617,7 @@ export const blenderRouter = t.router({
           'lattice',
           'triangulate',
           'smooth',
+          'geometryNodes',
         ]),
       }),
     )
@@ -737,6 +749,7 @@ export const blenderRouter = t.router({
       object.mesh = evaluateModifiers(base, stack.slice(0, upto + 1), {
         object,
         objects: document.objects,
+        document,
       });
       object.modifiers = stack.slice(upto + 1);
       const saved = await saveDocument(ctx.session.user.id, input.sceneId, document);
@@ -925,7 +938,11 @@ export const blenderRouter = t.router({
       );
       const base = baseMeshOf(object, document);
       const mesh = base
-        ? evaluateModifiers(base, object.modifiers ?? [], { object, objects: document.objects })
+        ? evaluateModifiers(base, object.modifiers ?? [], {
+            object,
+            objects: document.objects,
+            document,
+          })
         : null;
       return {
         objectId: object.id,
@@ -949,6 +966,7 @@ export const blenderRouter = t.router({
   ...imageProcedures,
   ...bakingProcedures,
   ...worldProcedures,
+  ...geometryNodeProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {
