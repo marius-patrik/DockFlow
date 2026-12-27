@@ -86,9 +86,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 - [ ] **P0** Sample workspace content (demo document, diagram, database
   table, chat) clearly labelled, one-click delete — accept: every panel
   can be tried without setup.
-- [ ] **P1** Profile picker during onboarding with live preview
+- [x] **P1** Profile picker during onboarding with live preview
   (Dockflow/VS Code/Claude/ChatGPT/macOS/Windows) — accept: preview
   renders real shell, choice applies instantly, changeable later.
+  (Phase 14, docs/plans/ux-phase14.md: welcome-state picker above the
+  setup checklist; choosing a card activates the profile through the
+  Settings → Profiles patch path so the real shell restyles around
+  it; canonical ordering unit-tested; EN/CS/SK copy. Headless
+  screenshot pending.)
 - [ ] **P1** Progressive disclosure: advanced surfaces (shell-layout edit,
   theme stack editor, context-menu editor) introduce themselves on first
   open with a one-line purpose + link to help.

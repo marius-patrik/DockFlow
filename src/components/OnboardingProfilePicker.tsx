@@ -1,0 +1,69 @@
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { buildProfilePicker } from '@/lib/profile-picker/build-profile-picker';
+import { getSettingsValues, updateSettingsValues, useSetting } from '@/lib/settings';
+import { allProfiles, parseProfileState, profileActivationPatch } from '@/lib/theme-stack';
+
+/**
+ * Profile picker on the first-run welcome surface (UX phase 14,
+ * docs/plans/ux-phase14.md). Live preview is the real shell:
+ * choosing a card activates the profile through the same patch path
+ * as Settings → Profiles, so everything around the picker restyles
+ * instantly. Cards are manifest data over one shared component —
+ * no profile special cases. Activation never changes userProfiles,
+ * so no profile-folder sync is needed here.
+ */
+export function OnboardingProfilePicker() {
+  const { t } = useTranslation();
+  const rawState = useSetting<unknown>('appearance.profileState');
+  const state = useMemo(() => parseProfileState(rawState), [rawState]);
+  const entries = buildProfilePicker({
+    profiles: allProfiles(state).map((profile) => profile.manifest),
+    activeProfileId: state.activeProfileId,
+  });
+
+  const activate = (profileId: string) => {
+    const patch = profileActivationPatch(getSettingsValues(), state, profileId);
+    if (patch) updateSettingsValues(patch);
+  };
+
+  return (
+    <section
+      className="pointer-events-auto flex w-full flex-col gap-2 pt-2"
+      aria-label={t('launchpad.profileTitle')}
+    >
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <h2 className="text-left text-xs font-medium tracking-wide text-muted-foreground uppercase">
+          {t('launchpad.profileTitle')}
+        </h2>
+        <p className="text-xs text-muted-foreground">{t('launchpad.profileHint')}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+        {entries.map((entry) => (
+          <button
+            key={entry.id}
+            type="button"
+            aria-pressed={entry.active}
+            data-profile-picker={entry.id}
+            onClick={() => activate(entry.id)}
+            className={`flex min-w-0 shrink flex-col items-start gap-0.5 rounded-lg border px-3 py-2 text-left whitespace-normal transition-colors focus-visible:outline-2 focus-visible:outline-ring ${
+              entry.active
+                ? 'border-ring bg-accent text-accent-foreground'
+                : 'border-border bg-card text-card-foreground hover:bg-accent hover:text-accent-foreground'
+            }`}
+          >
+            <span className="flex w-full items-center justify-between gap-2">
+              <span className="truncate text-sm font-medium">{entry.label}</span>
+              {entry.active ? (
+                <span className="shrink-0 text-xs font-medium">{t('launchpad.profileActive')}</span>
+              ) : null}
+            </span>
+            {entry.description ? (
+              <span className="w-full text-xs text-muted-foreground">{entry.description}</span>
+            ) : null}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}

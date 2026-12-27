@@ -1597,3 +1597,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   credentials; `image.ai*` auto-MCP, panel AI section, smoke-verified.
   Deterministic classical-CV/procedural engines, no new dependencies;
   hosted/ONNX model quality pending Patrik's dependency pick.
+- 2026-12-27: UX phase 14 onboarding profile picker
+  (`docs/plans/ux-phase14.md`): first-run welcome surface shows
+  Dockflow/VS Code/Claude/ChatGPT/macOS/Windows (+ user profiles)
+  as cards above the setup checklist; choosing one activates it via
+  the Settings → Profiles patch path so the real shell restyles
+  instantly (live preview, per-profile snapshots, no special
+  cases); pure ordering in `src/lib/profile-picker/`, unit tests
+  3/3, EN/CS/SK copy, §1 P1 box flipped.
