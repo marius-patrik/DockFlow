@@ -24,7 +24,6 @@ import {
   UndoIcon,
   XIcon,
 } from 'lucide-animated';
-import {
   AlignJustify,
   ArrowDownAZ,
   Baseline,
@@ -57,22 +56,18 @@ import { DocumentDictateBar } from '@/components/document/DocumentDictateBar';
 import { DocumentDrawBar } from '@/components/document/DocumentDrawBar';
 import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
 import { DocumentEditorBar } from '@/components/document/DocumentEditorBar';
-import {
   DocumentFindBar,
   type DocumentFindMode,
   FindHighlightExtension,
   findEditorMatches,
 } from '@/components/document/DocumentFindBar';
-import {
   DocumentHeaderFooterBar,
   type HeaderFooterTab,
 } from '@/components/document/DocumentHeaderFooterBar';
-import {
   DocumentInsertBar,
   insertBlankPage,
   insertPageBreak,
 } from '@/components/document/DocumentInsertBar';
-import {
   DocumentLinksBar,
   type DocumentLinksTab,
   followDocumentLink,
@@ -80,9 +75,11 @@ import {
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
+  DocumentSymbolsBar,
+  type DocumentSymbolsTab,
+} from '@/components/document/DocumentSymbolsBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
 import { DocumentTextBar, type DocumentTextTab } from '@/components/document/DocumentTextBar';
-import {
   autoFormatDocument,
   EditingHighlightExtension,
   type EditingRange,
@@ -95,6 +92,7 @@ import {
   setEditingHighlight,
 } from '@/components/document/document-editing';
 import { DocumentDrawingNode } from '@/components/document/drawing-extension';
+import { EquationNode } from '@/components/document/equation-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
@@ -105,7 +103,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import type { PageSetup } from '@/lib/document';
-import {
   type AutoCorrectOptions,
   autoCorrectBeforeCursor,
   EXTEND_LEVELS,
@@ -116,7 +113,6 @@ import {
   wordRangeAt,
 } from '@/lib/document/autocorrect';
 import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
-import {
   characterFormatStyle,
   ENCLOSE_SHAPES,
   type EncloseShape,
@@ -138,14 +134,12 @@ import {
 } from '@/lib/document/character-format';
 import { DEFAULT_FIND_OPTIONS } from '@/lib/document/find-replace';
 import { headerFooterConfig, resolveHeaderFooter } from '@/lib/document/header-footer';
-import {
   BULLET_STYLES,
   BULLET_SYMBOLS,
   listFormatStyle,
   NUMBER_FORMATS,
   normalizeListFormat,
 } from '@/lib/document/list-format';
-import {
   ADD_SPACE_AFTER_PT,
   ADD_SPACE_BEFORE_PT,
   BORDER_PRESETS,
@@ -167,13 +161,11 @@ import {
   type TabLeader,
   type TabStopAlignment,
 } from '@/lib/document/paragraph-format';
-import {
   SORT_KEY_TYPES,
   type SortDirection,
   type SortKeyType,
   sortIndices,
 } from '@/lib/document/sort-paragraphs';
-import {
   type CapturedFormatting,
   characterStyleCss,
   customStyleCssRules,
@@ -920,6 +912,7 @@ export function WysiwygEditor({
   const [drawOpen, setDrawOpen] = useState(false);
   const [headerFooterTab, setHeaderFooterTab] = useState<HeaderFooterTab | null>(null);
   const [textTab, setTextTab] = useState<DocumentTextTab | null>(null);
+  const [symbolsTab, setSymbolsTab] = useState<DocumentSymbolsTab | null>(null);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -977,6 +970,7 @@ export function WysiwygEditor({
       }),
       DocumentLink.configure({ openOnClick: false, autolink: true, linkOnPaste: true }),
       BookmarkNode,
+      EquationNode,
       Highlight.configure({ multicolor: true }),
       DoubleStrike,
       SubscriptMark,
@@ -1396,6 +1390,13 @@ export function WysiwygEditor({
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'Digit8') {
         event.preventDefault();
         toggleShowMarks();
+        return;
+      }
+      // Word Alt+= starts a new equation.
+      if (event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'Equal') {
+        event.preventDefault();
+        event.stopPropagation();
+        setSymbolsTab('equation');
         return;
       }
       // Word Ctrl+K inserts/edits a hyperlink (editor-scoped; the
@@ -3225,6 +3226,30 @@ export function WysiwygEditor({
                 label: t('document.object', 'Object'),
                 checked: textTab === 'object',
                 onSelect: () => setTextTab('object'),
+                id: 'document.insert.symbol',
+                label: t('document.symSymbols', 'Symbols'),
+                separatorBefore: true,
+                checked: symbolsTab === 'symbols',
+                onSelect: () => setSymbolsTab('symbols'),
+              },
+              {
+                id: 'document.insert.special-character',
+                label: t('document.symSpecial', 'Special characters'),
+                checked: symbolsTab === 'special',
+                onSelect: () => setSymbolsTab('special'),
+              },
+              {
+                id: 'document.insert.equation',
+                label: t('document.symEquation', 'Equation'),
+                shortcut: 'Alt+=',
+                checked: symbolsTab === 'equation',
+                onSelect: () => setSymbolsTab('equation'),
+              },
+              {
+                id: 'document.insert.emoji',
+                label: t('document.symEmoji', 'Emoji'),
+                checked: symbolsTab === 'emoji',
+                onSelect: () => setSymbolsTab('emoji'),
               },
             ],
           },
@@ -3692,6 +3717,18 @@ export function WysiwygEditor({
       ) : null}
       {drawOpen && editor ? (
         <DocumentDrawBar editor={editor} onClose={() => setDrawOpen(false)} />
+      {symbolsTab && editor ? (
+        <DocumentSymbolsBar
+          key={symbolsTab}
+          editor={editor}
+          initialTab={symbolsTab}
+          autoCorrectOptions={autoCorrectOptions}
+          onAutoCorrectOptions={(options) => {
+            setAutoCorrectOptions(options);
+            saveAutoCorrectOptions(options);
+          }}
+          onClose={() => setSymbolsTab(null)}
+        />
       ) : null}
       {shapesTab && editor ? (
         <DocumentShapesBar

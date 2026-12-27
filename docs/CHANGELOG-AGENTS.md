@@ -4367,3 +4367,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   `workbench.treeIndent` setting. VS Code ships 22px/13px square rows
   + `#585858`/`#a9a9a9` guide stroke both modes. Unit tests
   `tree-row-style` 4/4.
+- 2026-12-27: Document parity §3 Symbols slice: symbol dialog (5
+  fonts, 13 Unicode subsets / 1,533 glyphs, name/code search,
+  recently used, AutoCorrect assignment into the replacements store),
+  special-characters tab (35 entries with shortcuts), emoji picker
+  (7 categories), equation gallery (12 presets) + Alt+= linear
+  editor with Unicode preview/display toggle + ink-canvas template
+  recognition; equation atom node, Typst math export with metadata
+  round-trip (gallery compile-verified), server
+  `document.insert.symbolCatalogue/symbols/equation/inkEquation`
+  auto-MCP, EN/CS/SK. Unit 16/16 new. 5 parity boxes flipped
+  (131 checked / 658 remain).

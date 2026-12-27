@@ -17,7 +17,6 @@ import {
 } from '../lib/document/chart';
 import { chartSvg } from '../lib/document/chart-svg';
 import { dictationLanguages, parseDictation } from '../lib/document/dictation';
-import {
   BUILTIN_PENS,
   DRAWING_WRAPS,
   drawingSvg,
@@ -29,7 +28,6 @@ import {
   parseInkMl,
 } from '../lib/document/draw';
 import { recognizeMath, recognizeText } from '../lib/document/draw-recognition';
-import {
   FOOTER_GALLERY,
   HEADER_GALLERY,
   headerFooterTypst,
@@ -37,12 +35,10 @@ import {
   PAGE_NUMBER_GALLERY,
   resolveHeaderFooter,
 } from '../lib/document/header-footer';
-import {
   buildCoverPage,
   COVER_TEMPLATES,
   normalizeCoverProperties,
 } from '../lib/document/insert-pages';
-import {
   buildEmptyTable,
   buildQuickTable,
   buildTableBlock,
@@ -51,7 +47,6 @@ import {
   tableBlockToText,
   textToTableRows,
 } from '../lib/document/insert-tables';
-import {
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
   DATE_TIME_FORMATS,
@@ -73,7 +68,6 @@ import {
   WORDART_GALLERY,
   WORDART_TRANSFORMS,
 } from '../lib/document/insert-text';
-import {
   CROSS_REFERENCE_MODES,
   collectCrossReferenceTargets,
   crossReferenceDisplay,
@@ -85,7 +79,6 @@ import {
 } from '../lib/document/links';
 import { normalizePictureFormat, PICTURE_FORMATS } from '../lib/document/picture-format';
 import { analyzeProofing } from '../lib/document/proofing';
-import {
   ICON_CATALOGUE,
   normalizeDocumentShape,
   SHAPE_CATALOGUE,
@@ -94,7 +87,6 @@ import {
   searchIcons,
   shapeSvg,
 } from '../lib/document/shapes';
-import {
   normalizeSmartArt,
   SMARTART_CATEGORIES,
   SMARTART_COLOUR_SCHEMES,
@@ -105,10 +97,21 @@ import {
   smartArtToText,
 } from '../lib/document/smartart';
 import { normalizeCustomStyles } from '../lib/document/styles';
+  EMOJI_CATEGORIES,
+  EQUATION_GALLERY,
+  equationPreview,
+  equationTypst,
+  normalizeEquation,
+  recognizeInkEquation,
+  SPECIAL_CHARACTERS,
+  SYMBOL_FONTS,
+  SYMBOL_SUBSETS,
+  searchEmoji,
+  searchSymbols,
+} from '../lib/document/symbols';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
 import { preparePicture } from './document-picture';
-import {
   convertToPdf,
   DocumentToolError,
   isBinaryPandocFormat,
@@ -119,7 +122,6 @@ import {
 } from './document-tools';
 import { effectiveHost } from './hosts/effective-host';
 import { remoteExists, remoteReadBytes, remoteWriteBytes } from './hosts/remote-source';
-import {
   fillPdfForm,
   listPdfFormFields,
   mergePdfs,
@@ -952,6 +954,48 @@ export const documentRouter = t.router({
           })),
         };
       }),
+    /** Insert > Symbols (docs/plans/document-symbols.md). */
+    symbolCatalogue: protectedProcedure.query(() => ({
+      fonts: SYMBOL_FONTS,
+      subsets: SYMBOL_SUBSETS,
+      specialCharacters: SPECIAL_CHARACTERS,
+      emojiCategories: EMOJI_CATEGORIES,
+      equationGallery: EQUATION_GALLERY,
+    })),
+    symbols: protectedProcedure
+      .input(
+        z.object({
+          query: z.string().max(200).optional(),
+          font: z.string().max(32).optional(),
+          subset: z.string().max(32).optional(),
+        }),
+      )
+      .query(({ input }) => ({
+        symbols: searchSymbols(input.query ?? '', {
+          font: input.font,
+          subset: input.subset,
+        }).slice(0, 2000),
+        emoji: searchEmoji(input.query ?? ''),
+      })),
+    equation: protectedProcedure
+      .input(z.object({ equation: z.unknown() }))
+      .mutation(({ input }) => {
+        const equation = normalizeEquation(input.equation);
+        return {
+          equation,
+          preview: equationPreview(equation.source),
+          typst: equationTypst(equation.source),
+        };
+      }),
+    inkEquation: protectedProcedure
+      .input(
+        z.object({
+          strokes: z
+            .array(z.array(z.object({ x: z.number().finite(), y: z.number().finite() })).max(2000))
+            .max(16),
+        }),
+      )
+      .mutation(({ input }) => ({ candidates: recognizeInkEquation(input.strokes) })),
     convertTableToText: protectedProcedure
       .input(
         z.object({
