@@ -502,8 +502,16 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   component puts the absolute instant in the shared tooltip;
   GitHub `relativeTime`/`formatBytes` delegate so all call sites
   localise, repo list adopts the component — unit tests 8/8.
-  Remaining: numbers/currency audit across panels, tooltip
-  adoption at string-interpolated call sites, screenshot pass.)
+  Phase 20, docs/plans/ux-phase20.md: number audit — pure
+  `src/lib/number-format/` (`formatCount`, `formatPercentPoints`);
+  every non-vendor bare `toLocaleString()` count (chat tokens,
+  Repository stars/totals, database rows) now groups in the app
+  locale instead of the browser locale, percent readouts use the
+  locale decimal separator + pre-% space, and the last absolute
+  timestamps carry their timezone — unit tests 8/8, grep gate
+  clean. Remaining: currency (no money surface exists yet; first
+  one uses Intl currency style), tooltip adoption at
+  string-interpolated call sites, screenshot pass.)
 - [ ] **P1** RTL readiness: logical properties, mirrored chrome option,
   bidi-safe text rendering in chat/document.
 - [ ] **P1** Locale-aware sorting/search (diacritics-insensitive),

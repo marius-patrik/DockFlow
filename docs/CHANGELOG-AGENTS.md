@@ -1647,3 +1647,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   active language (hard-coded English "3h ago"/KiB gone), repo
   list adopts the component. No new i18n keys or dependencies;
   unit tests 8/8. §19 P0 box annotated partial.
+
+- 2026-12-27: UX phase 20 localised numbers/percents/dates
+  (`docs/plans/ux-phase20.md`, stacked on phase 19): pure
+  `src/lib/number-format/` (`formatCount`, `formatPercentPoints`,
+  one function per file); every non-vendor bare `toLocaleString()`
+  count migrated to app-locale grouping (chat tokens, Repository
+  stars/search/log size, database row estimates/counts, location
+  switcher), percent readouts (PCB connectivity, CAD nesting,
+  Image ink/gamut/clipping) use locale decimal + pre-% space, last
+  absolute timestamps (rate-limit expiry, Music history, Keychain)
+  delegate to `formatAbsoluteDateTime` with explicit timezone.
+  Currency deferred honestly — no money surface exists yet.
+  No new i18n keys or dependencies; unit tests 8/8 new (19/19 with
+  date-time + i18n parity). §19 P0 box annotated partial.

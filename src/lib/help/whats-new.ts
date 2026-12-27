@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'Counts and percents follow your language too — grouping, decimals and all',
+    surface: 'Chat, Repository, Database',
+  },
+  {
+    date: '2026-12-27',
     title: 'Times and file sizes speak your language; hover a relative time for the exact moment',
     surface: 'Repository',
   },
