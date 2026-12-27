@@ -5181,3 +5181,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP (388 image tools), Painting & brush verification panel
   section (EN/CS/SK strings), probes 12/12, unit tests 13/13.
   Compound boxes 0/700.
+- 2026-12-28: Image slice 35 adjustments & tone verification (§50):
+  brightness/contrast modern + legacy, levels LUT/auto clip/
+  eyedropper solve, monotone curves + presets + pencil-to-points,
+  exposure HDR float, hue/saturation ranges + colourize + vibrance,
+  colour balance preserve-luminosity, black & white mix/tint +
+  photo filter, channel mixer/selective colour/trilinear LUT,
+  invert/posterize/threshold/gradient map, shadows/highlights +
+  HDR toning, match/replace/equalize/auto/variations, apply image/
+  calculations + adjustment-layer mix; `image.adjustments*`
+  auto-MCP (393 image tools), Adjustments & tone verification panel
+  section (EN/CS/SK strings), probes 12/12, unit tests 15/15.
+  Compound boxes 0/712.

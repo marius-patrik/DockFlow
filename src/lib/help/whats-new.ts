@@ -14,6 +14,12 @@ export interface WhatsNewEntry {
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    date: '2026-12-28',
+    title:
+      'Image gains Adjustments & tone verification: brightness/contrast, levels and monotone curves with auto and eyedroppers, HDR exposure, hue/saturation ranges with colourize and vibrance, colour balance, black & white and photo filter, channel mixer and selective colour, shadows/highlights and HDR toning, match/replace colour and apply image — with a server-rendered split test-chart preview',
+    surface: 'Image',
+  },
+  {
     date: '2026-12-27',
     title:
       'Image gains Painting & brush verification: tip profile with hardness/roundness/wet edges, dab spacing, seeded shape and colour dynamics, scattering, texture and dual brush, transfer build-up, pulled-string smoothing, ten symmetry modes, mixer brush reservoir and gradient/pattern maths — with a server-rendered symmetry stroke preview',

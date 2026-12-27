@@ -2101,6 +2101,30 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   });
   assert(paintingPreview.previewPngBase64.length > 100, 'painting preview PNG');
   assert(paintingPreview.stamped > paintingPreview.dabs, 'symmetry stamps multiply dabs');
+  // Slice 35: adjustments & tone verification (§50)
+  const adjustmentsCatalogue = await caller.adjustmentsCatalogue();
+  assert(adjustmentsCatalogue.summary.total >= 12, 'adjustments catalogue');
+  const adjustmentsSearch = await caller.adjustmentsCatalogue({ query: 'curves' });
+  assert(
+    adjustmentsSearch.cases.some((item) => item.id === 'curves'),
+    'adjustments catalogue search',
+  );
+  const adjustmentsResults = await caller.verifyAdjustments();
+  assert(adjustmentsResults.passed === adjustmentsResults.total, 'every adjustments check passes');
+  const adjustmentsProbe = await caller.adjustmentsProbe({ id: 'levels' });
+  assert(adjustmentsProbe.pass, 'single adjustments probe evidence');
+  const adjustmentsReport = await caller.adjustmentsReport({ id: rawDoc.id });
+  assert(adjustmentsReport.width > 0, 'adjustments report over real document');
+  const adjustmentsPreview = await caller.adjustmentsPreview({
+    id: rawDoc.id,
+    adjustment: 'curves',
+    amount: 40,
+  });
+  assert(adjustmentsPreview.previewPngBase64.length > 100, 'adjustments preview PNG');
+  assert(
+    adjustmentsPreview.meanAfter > adjustmentsPreview.meanBefore,
+    'curves lift mean luminance',
+  );
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.

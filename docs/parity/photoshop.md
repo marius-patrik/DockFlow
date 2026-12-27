@@ -945,3 +945,18 @@
 - [ ] Mixer brush wet/load/mix/flow reservoir, clean/load (per-bristle partial)
 - [ ] Eraser brush/pencil/block; bucket/magic tolerance flood (fringe partial)
 - [ ] Gradient types + stops/midpoint/reverse; pattern tile wrap; symmetry stroke preview
+
+## 50. Adjustments & Tone Verification
+
+- [ ] Brightness/Contrast modern + legacy formulas (legacy constants partial)
+- [ ] Levels input/output/gamma per channel, auto clip %, eyedropper solve, histogram
+- [ ] Curves monotone point curve + presets, draw smoothing, pencil-to-points
+- [ ] Exposure/offset/gamma HDR float headroom (32-bit)
+- [ ] Hue/Saturation master + per-range overlap, colourize; vibrance vs saturation
+- [ ] Colour Balance shadows/midtones/highlights, preserve luminosity
+- [ ] Black & White per-colour mix/tint/preset filters; Photo Filter density (mix model partial)
+- [ ] Channel Mixer matrix/constant/monochrome; Selective Colour relative/absolute; Colour Lookup trilinear (LUT parsing partial)
+- [ ] Invert; Posterize; Threshold; Gradient Map stops/reverse
+- [ ] Shadows/Highlights amount/tone/colour/midtone/clip (radius blur partial); HDR Toning methods (local adaptation partial)
+- [ ] Match Colour stats/intensity/fade/neutralize, Replace Colour fuzziness, Equalize CDF, Auto Tone/Contrast/Colour, Variations, Desaturate
+- [ ] Apply Image/Calculations channel/invert/blend/opacity/mask/preserve transparency; adjustment-layer clip/mask/blend/opacity mix; split test-chart preview
