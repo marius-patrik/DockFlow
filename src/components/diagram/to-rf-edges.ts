@@ -1,4 +1,5 @@
 import type { VisualModel } from '@/lib/diagram-model';
+import { dashArray } from './dash-array';
 import type { DEdge } from './diagram-types';
 import { marker } from './marker';
 export function toRfEdges(model: VisualModel, selectedIds = new Set<string>()): DEdge[] {

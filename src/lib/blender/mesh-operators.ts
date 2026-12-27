@@ -2,7 +2,7 @@ import { bevelEdges, loopCut } from './bevel-loop-cut';
 import { faceCentroid, faceNormal, meshEdges } from './mesh-geometry';
 import type { BlenderMesh, Vec3 } from './scene-types';
 
-export { faceCentroid, faceNormal, meshEdges } from './mesh-geometry';
+export { faceNormal, meshEdges } from './mesh-geometry';
 
 /** Mesh modelling operators (docs/plans/blender-editor.md slice 2,
  * parity §4). Pure functions over the editable mesh model: shared

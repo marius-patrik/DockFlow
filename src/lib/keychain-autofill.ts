@@ -23,7 +23,6 @@ export function hostOf(url: string): string | null {
 }
 
 export type { HostMatch } from './keychain-bridge-validation';
-export { registrableDomain } from './keychain-bridge-validation';
 
 /** How well an item URL matches the page host (best URL wins). */
 export function matchHost(urls: string[], pageHost: string): HostMatch {

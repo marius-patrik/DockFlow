@@ -6,7 +6,7 @@ import type { RouterOutputs } from './trpc';
  * Lightweight PDF-panel shared types + handoff helpers.
  *
  * Deliberately free of pdfjs-dist imports so other panels (browser, files)
- * can `openPdf(...)` without pulling the PDF engine into their bundle.
+ * can open PDFs without pulling the PDF engine into their bundle.
  * The engine lives in `@/lib/pdf-engine`, loaded by the lazy PdfPanel.
  */
 
@@ -15,13 +15,7 @@ export type PdfSource =
   | { kind: 'url'; url: string }
   | { kind: 'file'; name: string; data: ArrayBuffer };
 
-export const PDF_PANEL_ID = 'pdf';
-export const PDF_FILE_PREFIX = 'pdf:';
 export const OPEN_PDF_EVENT = 'dockflow:open-pdf';
-
-export function pdfPanelId(path: string): string {
-  return `${PDF_FILE_PREFIX}${path}`;
-}
 
 export function pdfSourceTitle(source: PdfSource): string {
   if (source.kind === 'path') return source.path.split('/').pop() ?? source.path;
@@ -47,46 +41,6 @@ export async function pdfFileKey(source: PdfSource): Promise<string> {
     .map((byte) => byte.toString(16).padStart(2, '0'))
     .join('');
   return `url:${hex}`;
-}
-
-// ---------------------------------------------------------------------------
-// Open handoff (browser panel / files / omnibar -> PDF panel)
-// ---------------------------------------------------------------------------
-
-export interface OpenPdfDetail {
-  path?: string;
-  url?: string;
-}
-
-let pendingSource: { source: PdfSource; at: number } | null = null;
-
-/**
- * Ask Dockflow to open a PDF. Dispatches `dockflow:open-pdf`
- * ({path} | {url}) for the layout listener (opens/focuses the tab) and
- * stashes the source so a freshly-mounted generic PdfPanel can consume it
- * even if it missed the event. An already-open generic panel also listens
- * for the event directly.
- */
-export function openPdf(source: PdfSource): void {
-  pendingSource = { source, at: Date.now() };
-  const detail: OpenPdfDetail =
-    source.kind === 'path'
-      ? { path: source.path }
-      : source.kind === 'url'
-        ? { url: source.url }
-        : {};
-  window.dispatchEvent(new CustomEvent<OpenPdfDetail>(OPEN_PDF_EVENT, { detail }));
-}
-
-/** Consume the pending handoff source (fresh mounts only, 10 s window). */
-export function takePendingPdfSource(): PdfSource | null {
-  if (!pendingSource || Date.now() - pendingSource.at > 10_000) {
-    pendingSource = null;
-    return null;
-  }
-  const { source } = pendingSource;
-  pendingSource = null;
-  return source;
 }
 
 // ---------------------------------------------------------------------------

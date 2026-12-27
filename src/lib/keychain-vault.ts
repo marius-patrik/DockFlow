@@ -12,7 +12,6 @@ import type {
   VaultItemRecord,
   VaultRecord,
 } from './keychain-types';
-import type { RouterInputs } from './trpc';
 
 /**
  * Vault session state (memory only — never persisted). The vault key and
@@ -120,9 +119,6 @@ export const useVaultStore = create<VaultState>()((set, get) => ({
       };
     }),
 }));
-
-/** Item-create input, derived from the inferred keychain router. */
-export type ItemCreateInput = RouterInputs['keychain']['items']['create'];
 
 // --- search -------------------------------------------------------------------
 

@@ -25,18 +25,12 @@
  */
 export { blobToDataUrl } from './clipboard/blob-to-data-url';
 export { clearClipboardHistory } from './clipboard/clear-clipboard-history';
-export { clipboardHistorySize } from './clipboard/clipboard-history-size';
 export type {
   ClipboardContextProvider,
   ClipboardHistoryItem,
-  ClipboardKind,
-  ClipboardPayload,
-  ClipboardSyncHandler,
-  FileClipboard,
 } from './clipboard/clipboard-types';
 export { closeClipboardManager } from './clipboard/close-clipboard-manager';
 export { copyHistoryItem } from './clipboard/copy-history-item';
-export { dataUrlToBlob } from './clipboard/data-url-to-blob';
 export { editableOf } from './clipboard/editable-of';
 export { findClipboardProvider } from './clipboard/find-clipboard-provider';
 export { getFileClipboard } from './clipboard/get-file-clipboard';
@@ -49,7 +43,6 @@ export { mergeServerClipboard } from './clipboard/merge-server-clipboard';
 export { openClipboardManager } from './clipboard/open-clipboard-manager';
 export { readClipboardPayload } from './clipboard/read-clipboard-payload';
 export { readClipboardText } from './clipboard/read-clipboard-text';
-export { recordClipboard } from './clipboard/record-clipboard';
 export { registerClipboardProvider } from './clipboard/register-clipboard-provider';
 export { removeClipboardItem } from './clipboard/remove-clipboard-item';
 export { selectAllIn } from './clipboard/select-all-in';
@@ -62,6 +55,5 @@ export { setFileClipboard } from './clipboard/set-file-clipboard';
 export { useClipboardHistory } from './clipboard/use-clipboard-history';
 export { useClipboardManagerOpen } from './clipboard/use-clipboard-manager-open';
 export { useFileClipboard } from './clipboard/use-file-clipboard';
-export { writeClipboardImage } from './clipboard/write-clipboard-image';
 export { writeClipboardRich } from './clipboard/write-clipboard-rich';
 export { writeClipboardText } from './clipboard/write-clipboard-text';

@@ -54,20 +54,6 @@ export interface ParagraphFormat {
   borderStyle: BorderStyle | null;
 }
 
-export const EMPTY_PARAGRAPH_FORMAT: ParagraphFormat = {
-  lineSpacingMode: null,
-  lineSpacingMultiple: null,
-  lineSpacingPt: null,
-  spaceBeforePt: null,
-  spaceAfterPt: null,
-  indentLevel: null,
-  shadingColor: null,
-  borderPreset: null,
-  borderColor: null,
-  borderWidthPt: null,
-  borderStyle: null,
-};
-
 export const LINE_SPACING_MULTIPLES = [1, 1.15, 1.5, 2, 2.5, 3] as const;
 export const SPACE_PRESETS_PT = [0, 6, 12, 18] as const;
 /** Word's Add Space Before / After amounts. */
@@ -107,10 +93,6 @@ export function normalizeParagraphFormat(
       ? (attrs?.borderStyle as BorderStyle)
       : null,
   };
-}
-
-export function hasParagraphFormat(format: ParagraphFormat): boolean {
-  return Object.values(format).some((value) => value !== null && value !== 0);
 }
 
 /** Inline CSS for the editor rendering of a paragraph format. */

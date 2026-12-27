@@ -2,7 +2,7 @@ import { initializeCanvas, type Layer as PsdLayer, readPsd, writePsdBuffer } fro
 import sharp from 'sharp';
 import { applyFilterRaw, type SmartFilter } from './image-filters';
 
-export type { FilterId, FilterParams, SmartFilter } from './image-filters';
+export type { SmartFilter } from './image-filters';
 
 /** Photoshop slice 1 core: document model, brush engine, PSD, sharp ops.
  * Layers are full-canvas RGBA PNGs in slice 1; tile store replaces the

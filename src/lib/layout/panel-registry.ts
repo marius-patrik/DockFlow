@@ -83,10 +83,6 @@ export const PANEL_IDS = [
 
 export const BROWSER_PAGE_PREFIX = 'browser:';
 export const BROWSER_PAGE_COMPONENT = 'browser-page';
-export function browserPanelId(id: string): string {
-  return `${BROWSER_PAGE_PREFIX}${id}`;
-}
-
 export type PanelId = (typeof PANEL_IDS)[number];
 
 export interface PanelDefinition {

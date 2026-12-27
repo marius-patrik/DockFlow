@@ -1,5 +1,4 @@
 import { parseCssColor } from '../color/parse-css-color';
-import { rgbaToHex } from '../color/rgba-to-hex';
 import { grayscaleHex, invertHex, saturateHex, tintHex } from './colour';
 import {
   type Appearance,
@@ -401,6 +400,3 @@ export const BUILTIN_GRAPHIC_STYLES: GraphicStyle[] = [
     },
   },
 ];
-export function rgba01ToHex(color: Rgba01): string {
-  return rgbaToHex({ r: color.r * 255, g: color.g * 255, b: color.b * 255, a: color.a });
-}

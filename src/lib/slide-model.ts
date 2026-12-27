@@ -11,7 +11,6 @@ export const slideAnimationSchema = z.object({
   durationMs: z.number().min(0).max(60_000).default(500),
   delayMs: z.number().min(0).max(60_000).default(0),
 });
-export type SlideAnimation = z.infer<typeof slideAnimationSchema>;
 
 export const slideTableSchema = z.object({
   rows: z
@@ -21,7 +20,6 @@ export const slideTableSchema = z.object({
   headerRow: z.boolean().default(true),
   bandedRows: z.boolean().default(true),
 });
-export type SlideTable = z.infer<typeof slideTableSchema>;
 
 export const slideChartSchema = z.object({
   chartType: z.enum(['bar', 'line', 'pie']).default('bar'),
@@ -37,7 +35,6 @@ export const slideChartSchema = z.object({
     .max(10)
     .default([]),
 });
-export type SlideChart = z.infer<typeof slideChartSchema>;
 
 export const slideShapeSchema = z.object({
   id: z.string().min(1).max(64),

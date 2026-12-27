@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 import { useAppStore } from '@/store/app-store';
-import type { RouterInputs, RouterOutputs } from './trpc';
+import type { RouterInputs } from './trpc';
 
 export { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 
@@ -461,8 +461,8 @@ let pendingSource: { source: DocumentSource; at: number } | null = null;
  * ({path} | {url} | {template}) for the layout listener (opens/focuses
  * the `document:<path>` tab) and stashes the source so a freshly-mounted
  * generic DocumentPanel can consume it even if it missed the event.
- * PDFs additionally dispatch the legacy `dockflow:open-pdf` event shape
- * via `openPdf` in `@/lib/pdf`; the Document panel listens to both.
+ * The Document panel also listens for the legacy `dockflow:open-pdf`
+ * event shape ({path} | {url}).
  */
 export function openDocument(source: DocumentSource): void {
   pendingSource = { source, at: Date.now() };
@@ -770,8 +770,6 @@ export function sourceStatistics(source: string): DocumentStatistics {
 export type PandocFormat = RouterInputs['document']['convert']['to'];
 /** Formats pandoc can read (convert output additionally includes pdf). */
 export type PandocInputFormat = RouterInputs['document']['convert']['from'];
-export type ConvertResult = RouterOutputs['document']['convert'];
-export type PdfOperationResult = RouterOutputs['document']['pdf']['merge'];
 
 export function downloadBytes(bytes: Uint8Array, filename: string, mime: string): void {
   const url = URL.createObjectURL(new Blob([new Uint8Array(bytes)], { type: mime }));

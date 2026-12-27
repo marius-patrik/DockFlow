@@ -1,7 +1,7 @@
 {
   "counts": {
-    "exports": 64,
-    "types": 3
+    "exports": 59,
+    "types": 2
   },
   "items": [
     "exports:src/components/AnimatedIcon.tsx:PanelRightOpen",
@@ -9,7 +9,6 @@
     "exports:src/components/ColorPicker.tsx:parseCssColor",
     "exports:src/components/ColorPicker.tsx:rgbaToHex",
     "exports:src/components/Omnibar.tsx:HeaderOmnibar",
-    "exports:src/components/Omnibar.tsx:SidebarOmnibar",
     "exports:src/components/Omnibar.tsx:StatusBarOmnibar",
     "exports:src/components/Tip.tsx:registerTooltip",
     "exports:src/components/Tip.tsx:useTooltip",
@@ -22,7 +21,6 @@
     "exports:src/components/ui/command.tsx:CommandShortcut",
     "exports:src/components/ui/dialog.tsx:DialogClose",
     "exports:src/components/ui/dialog.tsx:DialogTrigger",
-    "exports:src/components/ui/dropdown-menu.tsx:DropdownMenuRadioItem",
     "exports:src/components/ui/field.tsx:FieldSeparator",
     "exports:src/components/ui/field.tsx:FieldTitle",
     "exports:src/components/ui/input-group.tsx:InputGroupButton",
@@ -62,14 +60,10 @@
     "exports:src/components/ui/table.tsx:TableFooter",
     "exports:src/components/ui/toast.tsx:createToastManager",
     "exports:src/components/ui/toast.tsx:useToastManager",
-    "exports:src/lib/browser-bridge.ts:respondToCredentialsRequest",
     "exports:src/lib/keychain-passkey.ts:buildPasskeyInjectionScript",
-    "exports:src/lib/layout.ts:browserPanelId",
     "exports:src/lib/layout.ts:getDockviewApi",
-    "exports:src/lib/pdf.ts:openPdf",
     "exports:src/lib/theme.ts:EMPTY_THEME_OVERRIDES",
     "types:src/lib/browser-bridge.ts:AutofillField",
-    "types:src/lib/pdf-engine.ts:PDFPageProxy",
-    "types:src/server/trpc.ts:Context"
+    "types:src/lib/pdf-engine.ts:PDFPageProxy"
   ]
 }
