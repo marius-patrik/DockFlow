@@ -4547,3 +4547,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   duplicate workspace, floating grid arrange (`desktop-ops.ts`,
   commands mod+alt+s/d, overview sticky badge, EN/CS/SK); unit
   window-manager 5 new tests.
+- 2026-12-27 desktop tiling slice 6: scratchpad/special workspace
+  (`scratchpad.ts` engine + meta, send/toggle-cycle/remove commands
+  mod+alt+shift+s / mod+alt+`, context menu, overview badge +
+  click-to-show, EN/CS/SK); unit window-manager 4 new tests (40/40).

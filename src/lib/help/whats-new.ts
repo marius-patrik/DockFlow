@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Scratchpad windows: send any window away with Alt+Shift+S and summon it back centred over any workspace with Alt+` — repeated toggles cycle through everything in the scratchpad',
+    surface: 'Window manager',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Sticky windows follow you across workspaces, show-desktop minimizes everything and brings it back, workspaces can be duplicated with their layout, and floating windows arrange into a grid — all from the command palette',
     surface: 'Window manager',
   },

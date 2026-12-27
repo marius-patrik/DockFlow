@@ -162,5 +162,14 @@ groups/floating/serialisation compatibility; a WM library for floating
    `workspace.duplicate`), arrange floating windows in a viewport
    grid (`window.arrange-floating-grid`). Meta gains `sticky` +
    `showDesktopRestore`, parsed defensively.
-6. Next: multi-monitor/Tauri native window parity when desktop
-   build lands; scratchpad/special workspace.
+6. **This slice**: scratchpad / special workspace (`scratchpad.ts`)
+   — send a window to the scratchpad (`window.scratchpad-send`
+   mod+alt+shift+s, context menu) and it hides away; toggle
+   (`window.scratchpad-toggle` mod+alt+`) shows the longest-waiting
+   entry as a centred floating peer over any workspace, repeated
+   toggles cycle through all entries, sending a shown entry hides
+   it, `window.scratchpad-remove` returns it to normal. Entries
+   (panel, geometry, shown) persist in windows meta; overview lists
+   hidden scratchpad windows with a badge and click-to-show.
+7. Next: multi-monitor/Tauri native window parity when desktop
+   build lands.
