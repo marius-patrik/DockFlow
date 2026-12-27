@@ -177,7 +177,13 @@ export const SIMULATION_SYMBOLS = [
 export type SimAnalysis =
   | { kind: 'op' }
   | { kind: 'dc'; source: string; start: number; stop: number; step: number }
-  | { kind: 'ac'; sweep: 'dec' | 'oct' | 'lin'; points: number; startFreq: number; stopFreq: number }
+  | {
+      kind: 'ac';
+      sweep: 'dec' | 'oct' | 'lin';
+      points: number;
+      startFreq: number;
+      stopFreq: number;
+    }
   | { kind: 'tran'; step: number; stop: number; start?: number; uic?: boolean }
   | {
       kind: 'noise';
@@ -190,7 +196,13 @@ export type SimAnalysis =
     }
   | { kind: 'tf'; output: string; source: string }
   | { kind: 'pz'; outPos: string; outNeg: string; inPos: string; inNeg: string }
-  | { kind: 'disto'; sweep: 'dec' | 'oct' | 'lin'; points: number; startFreq: number; stopFreq: number };
+  | {
+      kind: 'disto';
+      sweep: 'dec' | 'oct' | 'lin';
+      points: number;
+      startFreq: number;
+      stopFreq: number;
+    };
 
 export type OptionsPreset = 'default' | 'convergence' | 'accurate' | 'fast';
 
@@ -231,7 +243,13 @@ export function parseDirective(text: string): SimAnalysis | null {
   const value = (index: number) => parseSpiceValue(parts[index] ?? '') ?? Number.NaN;
   if (head === '.op') return { kind: 'op' };
   if (head === '.dc' && parts.length >= 5) {
-    return { kind: 'dc', source: (parts[1] ?? '').toUpperCase(), start: value(2), stop: value(3), step: value(4) };
+    return {
+      kind: 'dc',
+      source: (parts[1] ?? '').toUpperCase(),
+      start: value(2),
+      stop: value(3),
+      step: value(4),
+    };
   }
   if ((head === '.ac' || head === '.disto') && parts.length >= 5) {
     const sweep = parts[1] === 'oct' || parts[1] === 'lin' ? parts[1] : 'dec';
@@ -248,7 +266,11 @@ export function parseDirective(text: string): SimAnalysis | null {
     };
   }
   if (head === '.tf' && parts.length >= 3) {
-    return { kind: 'tf', output: (parts[1] ?? '').replace(/^v\(|\)$/g, ''), source: (parts[2] ?? '').toUpperCase() };
+    return {
+      kind: 'tf',
+      output: (parts[1] ?? '').replace(/^v\(|\)$/g, ''),
+      source: (parts[2] ?? '').toUpperCase(),
+    };
   }
   return null;
 }
@@ -342,11 +364,12 @@ function powerNetVoltage(name: string): number | null {
 }
 
 function defaultModelFor(libId: string, reference: string, value: string): string | null {
-  if (libId.includes('LED') || /^D/i.test(reference) && /led/i.test(value)) return 'LED_RED';
+  if (libId.includes('LED') || (/^D/i.test(reference) && /led/i.test(value))) return 'LED_RED';
   if (/zener|5v1/i.test(value)) return 'DZ5V1';
   if (/^D/i.test(reference)) return 'D1N4148';
   if (/^Q/i.test(reference)) return /pnp|2907/i.test(`${libId} ${value}`) ? 'Q2N2907' : 'Q2N2222';
-  if (/^M/i.test(reference)) return /pmos|p-channel/i.test(`${libId} ${value}`) ? 'PMOS_BS250' : 'NMOS_2N7000';
+  if (/^M/i.test(reference))
+    return /pmos|p-channel/i.test(`${libId} ${value}`) ? 'PMOS_BS250' : 'NMOS_2N7000';
   if (/opamp/i.test(libId) || /^U/i.test(reference)) return 'OPAMP_IDEAL';
   if (/SW_/i.test(libId)) return 'SW_IDEAL';
   return null;
@@ -358,7 +381,8 @@ function orderedPins(
   pins: Array<{ number: string; name: string }>,
   pinMap?: number[],
 ): number[] {
-  if (pinMap && pinMap.length > 0) return pinMap.filter((index) => index >= 0 && index < pins.length);
+  if (pinMap && pinMap.length > 0)
+    return pinMap.filter((index) => index >= 0 && index < pins.length);
   const byName = (names: string[]) =>
     names
       .map((name) => pins.findIndex((pin) => pin.name.toUpperCase() === name))
@@ -380,14 +404,17 @@ function orderedPins(
 function sourceLine(reference: string, nodes: string[], value: string, needsAc: boolean): string {
   const trimmed = value.trim();
   if (/\b(sin|pulse|pwl|exp|sffm|am|dc|ac)\b/i.test(trimmed)) {
-    const safe = trimmed.replace(/[^A-Za-z0-9_.\s()+\-]/g, '');
+    const safe = trimmed.replace(/[^A-Za-z0-9_.\s()+-]/g, '');
     return `${reference} ${nodes.join(' ')} ${safe}`;
   }
   const dc = parseSpiceValue(trimmed) ?? 0;
   return `${reference} ${nodes.join(' ')} DC ${num(dc)}${needsAc ? ' AC 1' : ''}`;
 }
 
-export function buildSpiceNetlist(schematic: Schematic, options: NetlistOptions = {}): NetlistResult {
+export function buildSpiceNetlist(
+  schematic: Schematic,
+  options: NetlistOptions = {},
+): NetlistResult {
   const warnings: string[] = [];
   const nets = compileNets(schematic).filter((net) => net.pins.length > 0);
   const nodes: Record<string, string> = {};
@@ -433,41 +460,64 @@ export function buildSpiceNetlist(schematic: Schematic, options: NetlistOptions 
     });
     const value = assignment?.value ?? symbol.value;
     const letter = symbol.reference.charAt(0).toUpperCase();
-    const modelName = assignment?.modelName ?? defaultModelFor(symbol.libId, symbol.reference, value);
+    const modelName =
+      assignment?.modelName ?? defaultModelFor(symbol.libId, symbol.reference, value);
     if (assignment?.libraryText) {
       const problems = validateSpiceText(assignment.libraryText);
       if (problems.length > 0) warnings.push(...problems);
       else libraryTexts.push(assignment.libraryText.trim());
     }
-    const params = assignment?.params ? ` ${assignment.params.replace(/[^A-Za-z0-9_=.\s+\-]/g, '')}` : '';
+    const params = assignment?.params
+      ? ` ${assignment.params.replace(/[^A-Za-z0-9_=.\s+-]/g, '')}`
+      : '';
     components.push(symbol.reference);
 
     if (letter === 'R' || letter === 'C' || letter === 'L') {
       const parsed = parseSpiceValue(value);
-      if (parsed === null) warnings.push(`${symbol.reference} value "${value}" is not numeric; using 1k/1u/1m default`);
+      if (parsed === null)
+        warnings.push(
+          `${symbol.reference} value "${value}" is not numeric; using 1k/1u/1m default`,
+        );
       const fallback = letter === 'R' ? 1000 : letter === 'C' ? 1e-6 : 1e-3;
-      lines.push(`${symbol.reference} ${deviceNodes.slice(0, 2).join(' ')} ${num(parsed ?? fallback)}${params}`);
+      lines.push(
+        `${symbol.reference} ${deviceNodes.slice(0, 2).join(' ')} ${num(parsed ?? fallback)}${params}`,
+      );
     } else if (letter === 'V' || letter === 'I') {
-      lines.push(sourceLine(symbol.reference, deviceNodes.slice(0, 2), value, needsAc && letter === 'V'));
+      lines.push(
+        sourceLine(symbol.reference, deviceNodes.slice(0, 2), value, needsAc && letter === 'V'),
+      );
     } else if (letter === 'D') {
       if (modelName) usedModels.add(modelName);
-      lines.push(`${symbol.reference} ${deviceNodes.slice(0, 2).join(' ')} ${modelName ?? 'D1N4148'}${params}`);
+      lines.push(
+        `${symbol.reference} ${deviceNodes.slice(0, 2).join(' ')} ${modelName ?? 'D1N4148'}${params}`,
+      );
     } else if (letter === 'Q') {
       if (modelName) usedModels.add(modelName);
-      lines.push(`${symbol.reference} ${deviceNodes.slice(0, 3).join(' ')} ${modelName ?? 'Q2N2222'}${params}`);
+      lines.push(
+        `${symbol.reference} ${deviceNodes.slice(0, 3).join(' ')} ${modelName ?? 'Q2N2222'}${params}`,
+      );
     } else if (letter === 'M') {
       if (modelName) usedModels.add(modelName);
-      const mosNodes = deviceNodes.length >= 4 ? deviceNodes.slice(0, 4) : [...deviceNodes.slice(0, 3), deviceNodes[2] ?? '0'];
-      lines.push(`${symbol.reference} ${mosNodes.join(' ')} ${modelName ?? 'NMOS_2N7000'}${params}`);
+      const mosNodes =
+        deviceNodes.length >= 4
+          ? deviceNodes.slice(0, 4)
+          : [...deviceNodes.slice(0, 3), deviceNodes[2] ?? '0'];
+      lines.push(
+        `${symbol.reference} ${mosNodes.join(' ')} ${modelName ?? 'NMOS_2N7000'}${params}`,
+      );
     } else if (letter === 'U' || letter === 'X') {
       if (modelName) usedModels.add(modelName);
       const ref = symbol.reference.startsWith('X') ? symbol.reference : `X${symbol.reference}`;
       lines.push(`${ref} ${deviceNodes.join(' ')} ${modelName ?? 'OPAMP_IDEAL'}${params}`);
     } else if (/SW_/i.test(symbol.libId)) {
       usedModels.add('SW_IDEAL');
-      lines.push(`S${symbol.reference} ${deviceNodes.slice(0, 2).join(' ')} ${deviceNodes[0]} 0 SW_IDEAL`);
+      lines.push(
+        `S${symbol.reference} ${deviceNodes.slice(0, 2).join(' ')} ${deviceNodes[0]} 0 SW_IDEAL`,
+      );
     } else {
-      warnings.push(`${symbol.reference} (${symbol.libId}) has no simulation model; excluded from netlist`);
+      warnings.push(
+        `${symbol.reference} (${symbol.libId}) has no simulation model; excluded from netlist`,
+      );
       components.pop();
     }
   }
@@ -497,7 +547,10 @@ export function buildSpiceNetlist(schematic: Schematic, options: NetlistOptions 
   const preset = OPTIONS_PRESETS[options.optionsPreset ?? 'default'];
   if (preset) lines.push(preset);
 
-  const extraDirectives = [...(options.directives ?? []), ...(options.customCommand ? options.customCommand.split('\n') : [])];
+  const extraDirectives = [
+    ...(options.directives ?? []),
+    ...(options.customCommand ? options.customCommand.split('\n') : []),
+  ];
   for (const directive of extraDirectives) {
     const trimmed = directive.trim();
     if (!trimmed) continue;
@@ -512,7 +565,8 @@ export function buildSpiceNetlist(schematic: Schematic, options: NetlistOptions 
 
   const probeLines = (options.probes ?? []).map((probe) => {
     if (probe.kind === 'current') return `i(${(probe.reference ?? '').toLowerCase()})`;
-    if (probe.kind === 'differential') return `v(${spiceNode(probe.net ?? '')},${spiceNode(probe.net2 ?? '')})`;
+    if (probe.kind === 'differential')
+      return `v(${spiceNode(probe.net ?? '')},${spiceNode(probe.net2 ?? '')})`;
     return `v(${spiceNode(probe.net ?? '')})`;
   });
   if (probeLines.length > 0) lines.push(`.save ${probeLines.join(' ')}`);
@@ -644,7 +698,10 @@ export function cursorValue(sweep: number[], values: number[], at: number): numb
 }
 
 /** Magnitude (dB) + phase (deg) series for an AC trace. */
-export function acMagnitudePhase(trace: WaveformTrace): { magnitudeDb: number[]; phaseDeg: number[] } {
+export function acMagnitudePhase(trace: WaveformTrace): {
+  magnitudeDb: number[];
+  phaseDeg: number[];
+} {
   const magnitudeDb: number[] = [];
   const phaseDeg: number[] = [];
   trace.values.forEach((real, index) => {
@@ -692,8 +749,10 @@ export function fftSpectrum(
       for (let k = 0; k < length / 2; k++) {
         const ur = real[i + k] as number;
         const ui = imag[i + k] as number;
-        const vr = (real[i + k + length / 2] as number) * cwr - (imag[i + k + length / 2] as number) * cwi;
-        const vi = (real[i + k + length / 2] as number) * cwi + (imag[i + k + length / 2] as number) * cwr;
+        const vr =
+          (real[i + k + length / 2] as number) * cwr - (imag[i + k + length / 2] as number) * cwi;
+        const vi =
+          (real[i + k + length / 2] as number) * cwi + (imag[i + k + length / 2] as number) * cwr;
         real[i + k] = ur + vr;
         imag[i + k] = ui + vi;
         real[i + k + length / 2] = ur - vr;
@@ -705,7 +764,10 @@ export function fftSpectrum(
   const spectrum: Array<{ frequency: number; magnitudeDb: number }> = [];
   for (let bin = 1; bin < size / 2; bin++) {
     const magnitude = (2 * Math.hypot(real[bin] as number, imag[bin] as number)) / (size * 0.5);
-    spectrum.push({ frequency: bin / (size * dt), magnitudeDb: 20 * Math.log10(Math.max(magnitude, 1e-15)) });
+    spectrum.push({
+      frequency: bin / (size * dt),
+      magnitudeDb: 20 * Math.log10(Math.max(magnitude, 1e-15)),
+    });
   }
   return spectrum;
 }
@@ -743,7 +805,12 @@ export function seededRandom(seed: number): () => number {
 }
 
 export function monteCarloPlan(
-  tolerances: Array<{ reference: string; nominal: string; tolerancePercent: number; distribution?: 'gaussian' | 'uniform' }>,
+  tolerances: Array<{
+    reference: string;
+    nominal: string;
+    tolerancePercent: number;
+    distribution?: 'gaussian' | 'uniform';
+  }>,
   runs: number,
   seed = 42,
 ): SweepPlan {
@@ -783,22 +850,29 @@ export function diagnoseNgspiceLog(log: string): ConvergenceDiagnostic[] {
   if (lower.includes('gmin stepping failed') || lower.includes('source stepping failed')) {
     diagnostics.push({
       problem: 'DC operating point did not converge (gmin/source stepping failed)',
-      suggestion: 'Use the convergence options preset, add .nodeset estimates, or check for floating nodes',
+      suggestion:
+        'Use the convergence options preset, add .nodeset estimates, or check for floating nodes',
     });
   }
   if (lower.includes('singular matrix') || lower.includes('check node')) {
     diagnostics.push({
       problem: 'Singular matrix — a node has no DC path to ground',
-      suggestion: 'Connect every net to ground through a component; add a 1 GΩ bleed resistor to floating nodes',
+      suggestion:
+        'Connect every net to ground through a component; add a 1 GΩ bleed resistor to floating nodes',
     });
   }
   if (lower.includes('timestep too small') || lower.includes('time step too small')) {
     diagnostics.push({
       problem: 'Transient timestep collapsed',
-      suggestion: 'Use method=gear (convergence preset), soften switch edges (pulse rise time), or relax abstol/vntol',
+      suggestion:
+        'Use method=gear (convergence preset), soften switch edges (pulse rise time), or relax abstol/vntol',
     });
   }
-  if (lower.includes('no such') || lower.includes('unknown parameter') || lower.includes('error on line')) {
+  if (
+    lower.includes('no such') ||
+    lower.includes('unknown parameter') ||
+    lower.includes('error on line')
+  ) {
     diagnostics.push({
       problem: 'Netlist error reported by ngspice',
       suggestion: 'Check the model assignment and value strings for the flagged device',

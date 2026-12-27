@@ -98,7 +98,10 @@ describe('netlist generation', () => {
   test('AC analysis adds AC 1 to voltage sources; probes saved', () => {
     const result = buildSpiceNetlist(dividerSchematic(), {
       analysis: { kind: 'ac', sweep: 'dec', points: 10, startFreq: 10, stopFreq: 100_000 },
-      probes: [{ kind: 'voltage', net: 'OUT' }, { kind: 'current', reference: 'V1' }],
+      probes: [
+        { kind: 'voltage', net: 'OUT' },
+        { kind: 'current', reference: 'V1' },
+      ],
     });
     expect(result.netlist).toContain('AC 1');
     expect(result.netlist).toContain('.ac dec 10 10 100k');
