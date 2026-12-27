@@ -1242,3 +1242,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   Sheet Metal menu + sidebar section with preview/downloads. Verified
   analytic volumes + flat-pattern/unfold agreement in
   `scripts/cad-smoke.ts`, unit tests `tests/unit/cad-sheet-metal.test.ts`.
+- 2026-12-27: Document parity enclose/phonetic/fit slice: enclose
+  characters (circle/box/triangle/diamond, shrink/enlarge), phonetic
+  guide ruby text (left/center/right/distributed alignment, transient
+  bar entry) and fit-text width (presets + arbitrary cm) as
+  `characterFormat` mark attrs; editor border/SVG-stroke + ::before
+  ruby + inter-character justify rendering, server Typst box/stack/
+  justified-box serializer/parser round-trips unit-tested (all shapes
+  x alignments) + typst compile verified. 3 parity boxes flipped
+  (41 checked / 748 remain).
