@@ -81,9 +81,9 @@ describe('settings, profile data, theme vars', () => {
     expect(shellLayout).toContain("'general.pinnedHoverDelay'");
   });
   test('Windows ships both, macOS ships preview, as data', () => {
-    const windows = JSON.parse(readFileSync('.data/profiles/windows/layout.json', 'utf8'));
+    const windows = JSON.parse(readFileSync('.data/resourcepacks/windows/layouts/windows.json', 'utf8'));
     expect(windows.settings['general.pinnedHoverPreview']).toBe('both');
-    const macos = JSON.parse(readFileSync('.data/profiles/macos/layout.json', 'utf8'));
+    const macos = JSON.parse(readFileSync('.data/resourcepacks/macos/layouts/macos.json', 'utf8'));
     expect(macos.settings['general.pinnedHoverPreview']).toBe('preview');
   });
   test('hover vars registered in Dock group with CSS defaults', () => {

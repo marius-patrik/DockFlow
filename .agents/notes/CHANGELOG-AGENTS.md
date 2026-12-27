@@ -5296,10 +5296,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`merge-queue`); direct `dev`/`main` commits blocked
   (`worktree-guard`); `main` is release/promotion only via PR
   dev -> main. CI `Verify` not required yet (currently red).
-- 2026-12-28: `.data/` folder (Patrik): built-in profiles moved
-  `profiles/` -> `.data/profiles/`, empty `.data/resourcepacks/`
-  (`.gitkeep`), user-profile mirror `data/profiles/` ->
-  `.data/user-profiles/` (gitignored, apart from built-ins so a user
-  id cannot collide with a built-in folder). All imports, scripts,
-  tests and current docs updated; contract `docs/plans/data-folder.md`,
-  PLAN row 124.
+- 2026-12-28: `.data/` folder + resource packs (Patrik): built-in
+  profiles renamed to resource packs under
+  `.data/resourcepacks/<pack>/` with subfolders languages/layouts/
+  profiles/icons/{file,ui}/themes, files named per pack
+  (`<pack>.json` default, `<pack>-<option>.json` further options,
+  multiple options each; languages empty `.gitkeep` today);
+  user-profile mirror `data/profiles/` -> `.data/user-profiles/`
+  (gitignored, apart from shipped packs so a user id cannot collide
+  with a pack). All imports, scripts, tests and current docs updated;
+  contract `docs/plans/data-folder.md`, PLAN row 124.

@@ -1,15 +1,19 @@
 /**
  * Stacking themes + profiles.
  *
- * A profile is a FOLDER of JSON documents:
- *   .data/profiles/<id>/profile.json    manifest {id,label,description,stack}
- *   .data/profiles/<id>/layout.json     {kind:'layout',  label, settings:{…}}
- *   .data/profiles/<id>/color.json      {kind:'color',   label, settings:{…}}
- *   .data/profiles/<id>/ui-icons.json   {kind:'ui-icons',label, settings:{…}}
- *   .data/profiles/<id>/file-icons.json {kind:'file-icons',label,settings:{…}}
- *   .data/profiles/<id>/context-menu.json {kind:'context-menu',label,settings:{'general.contextMenu':{…}}}
- *   .data/profiles/<id>/keybindings.json  {kind:'keybindings',label,settings:{'keybindings.overrides':{…}}}
- *   .data/profiles/<id>/video.json      {kind:'video', label, settings:{'video.*':…}}
+ * A built-in profile is a RESOURCE PACK: a folder of JSON documents
+ * under .data/resourcepacks/<pack>/, files named per pack, each
+ * subfolder holding as many options as the pack ships
+ * (<pack>.json is the default option, <pack>-<option>.json adds one):
+ *   profiles/<pack>.json            manifest {id,label,description,stack}
+ *   profiles/<pack>-context-menu.json {kind:'context-menu',…}
+ *   profiles/<pack>-keybindings.json  {kind:'keybindings',…}
+ *   profiles/<pack>-video.json        {kind:'video',…}
+ *   layouts/<pack>.json   {kind:'layout',  label, settings:{…}}
+ *   themes/<pack>.json    {kind:'color',   label, settings:{…}}
+ *   icons/ui/<pack>.json   {kind:'ui-icons',label, settings:{…}}
+ *   icons/file/<pack>.json {kind:'file-icons',label,settings:{…}}
+ *   languages/            language options the pack ships
  * A manifest may `extends` another profile: activation stacks the
  * parent's layers first, then the child's (docs/plans/
  * styling-profile-inheritance.md).
@@ -44,20 +48,20 @@ import type { ImportedTheme } from '@/lib/theme-import/imported-theme';
 import { parseItermColors } from '@/lib/theme-import/parse-iterm-colors';
 import { parseWindowsTerminalScheme } from '@/lib/theme-import/parse-windows-terminal-scheme';
 import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
-import chatgptManifest from '../../.data/profiles/chatgpt/profile.json';
-import claudeManifest from '../../.data/profiles/claude/profile.json';
-import dockflowColor from '../../.data/profiles/dockflow/color.json';
-import dockflowContextMenu from '../../.data/profiles/dockflow/context-menu.json';
-import dockflowFileIcons from '../../.data/profiles/dockflow/file-icons.json';
-import dockflowKeybindings from '../../.data/profiles/dockflow/keybindings.json';
-import dockflowLayout from '../../.data/profiles/dockflow/layout.json';
-import dockflowManifest from '../../.data/profiles/dockflow/profile.json';
-import dockflowUiIcons from '../../.data/profiles/dockflow/ui-icons.json';
-import dockflowVideo from '../../.data/profiles/dockflow/video.json';
-import macosManifest from '../../.data/profiles/macos/profile.json';
-import vscodeManifest from '../../.data/profiles/vscode/profile.json';
-import windowsManifest from '../../.data/profiles/windows/profile.json';
-import windowsXpManifest from '../../.data/profiles/windows-xp/profile.json';
+import chatgptManifest from '../../.data/resourcepacks/chatgpt/profiles/chatgpt.json';
+import claudeManifest from '../../.data/resourcepacks/claude/profiles/claude.json';
+import dockflowColor from '../../.data/resourcepacks/dockflow/themes/dockflow.json';
+import dockflowContextMenu from '../../.data/resourcepacks/dockflow/profiles/dockflow-context-menu.json';
+import dockflowFileIcons from '../../.data/resourcepacks/dockflow/icons/file/dockflow.json';
+import dockflowKeybindings from '../../.data/resourcepacks/dockflow/profiles/dockflow-keybindings.json';
+import dockflowLayout from '../../.data/resourcepacks/dockflow/layouts/dockflow.json';
+import dockflowManifest from '../../.data/resourcepacks/dockflow/profiles/dockflow.json';
+import dockflowUiIcons from '../../.data/resourcepacks/dockflow/icons/ui/dockflow.json';
+import dockflowVideo from '../../.data/resourcepacks/dockflow/profiles/dockflow-video.json';
+import macosManifest from '../../.data/resourcepacks/macos/profiles/macos.json';
+import vscodeManifest from '../../.data/resourcepacks/vscode/profiles/vscode.json';
+import windowsManifest from '../../.data/resourcepacks/windows/profiles/windows.json';
+import windowsXpManifest from '../../.data/resourcepacks/windows-xp/profiles/windows-xp.json';
 
 export type ThemeLayerKind =
   'layout' | 'color' | 'ui-icons' | 'file-icons' | 'context-menu' | 'keybindings' | 'video';
@@ -181,66 +185,66 @@ const builtinLayerLoaders: Record<
   () => Promise<Partial<Record<ThemeLayerKind, ThemeLayerDoc>>>
 > = {
   vscode: async () => ({
-    layout: (await import('../../.data/profiles/vscode/layout.json')).default as ThemeLayerDoc,
-    color: (await import('../../.data/profiles/vscode/color.json')).default as ThemeLayerDoc,
-    'ui-icons': (await import('../../.data/profiles/vscode/ui-icons.json')).default as ThemeLayerDoc,
-    'file-icons': (await import('../../.data/profiles/vscode/file-icons.json')).default as ThemeLayerDoc,
-    'context-menu': (await import('../../.data/profiles/vscode/context-menu.json'))
+    layout: (await import('../../.data/resourcepacks/vscode/layouts/vscode.json')).default as ThemeLayerDoc,
+    color: (await import('../../.data/resourcepacks/vscode/themes/vscode.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../.data/resourcepacks/vscode/icons/ui/vscode.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../.data/resourcepacks/vscode/icons/file/vscode.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../.data/resourcepacks/vscode/profiles/vscode-context-menu.json'))
       .default as ThemeLayerDoc,
-    keybindings: (await import('../../.data/profiles/vscode/keybindings.json')).default as ThemeLayerDoc,
-    video: (await import('../../.data/profiles/vscode/video.json')).default as ThemeLayerDoc,
+    keybindings: (await import('../../.data/resourcepacks/vscode/profiles/vscode-keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../.data/resourcepacks/vscode/profiles/vscode-video.json')).default as ThemeLayerDoc,
   }),
   claude: async () => ({
-    layout: (await import('../../.data/profiles/claude/layout.json')).default as ThemeLayerDoc,
-    color: (await import('../../.data/profiles/claude/color.json')).default as ThemeLayerDoc,
-    'ui-icons': (await import('../../.data/profiles/claude/ui-icons.json')).default as ThemeLayerDoc,
-    'file-icons': (await import('../../.data/profiles/claude/file-icons.json')).default as ThemeLayerDoc,
-    'context-menu': (await import('../../.data/profiles/claude/context-menu.json'))
+    layout: (await import('../../.data/resourcepacks/claude/layouts/claude.json')).default as ThemeLayerDoc,
+    color: (await import('../../.data/resourcepacks/claude/themes/claude.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../.data/resourcepacks/claude/icons/ui/claude.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../.data/resourcepacks/claude/icons/file/claude.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../.data/resourcepacks/claude/profiles/claude-context-menu.json'))
       .default as ThemeLayerDoc,
-    keybindings: (await import('../../.data/profiles/claude/keybindings.json')).default as ThemeLayerDoc,
-    video: (await import('../../.data/profiles/claude/video.json')).default as ThemeLayerDoc,
+    keybindings: (await import('../../.data/resourcepacks/claude/profiles/claude-keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../.data/resourcepacks/claude/profiles/claude-video.json')).default as ThemeLayerDoc,
   }),
   chatgpt: async () => ({
-    layout: (await import('../../.data/profiles/chatgpt/layout.json')).default as ThemeLayerDoc,
-    color: (await import('../../.data/profiles/chatgpt/color.json')).default as ThemeLayerDoc,
-    'ui-icons': (await import('../../.data/profiles/chatgpt/ui-icons.json')).default as ThemeLayerDoc,
-    'file-icons': (await import('../../.data/profiles/chatgpt/file-icons.json')).default as ThemeLayerDoc,
-    'context-menu': (await import('../../.data/profiles/chatgpt/context-menu.json'))
+    layout: (await import('../../.data/resourcepacks/chatgpt/layouts/chatgpt.json')).default as ThemeLayerDoc,
+    color: (await import('../../.data/resourcepacks/chatgpt/themes/chatgpt.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../.data/resourcepacks/chatgpt/icons/ui/chatgpt.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../.data/resourcepacks/chatgpt/icons/file/chatgpt.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../.data/resourcepacks/chatgpt/profiles/chatgpt-context-menu.json'))
       .default as ThemeLayerDoc,
-    keybindings: (await import('../../.data/profiles/chatgpt/keybindings.json')).default as ThemeLayerDoc,
-    video: (await import('../../.data/profiles/chatgpt/video.json')).default as ThemeLayerDoc,
+    keybindings: (await import('../../.data/resourcepacks/chatgpt/profiles/chatgpt-keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../.data/resourcepacks/chatgpt/profiles/chatgpt-video.json')).default as ThemeLayerDoc,
   }),
   macos: async () => ({
-    layout: (await import('../../.data/profiles/macos/layout.json')).default as ThemeLayerDoc,
-    color: (await import('../../.data/profiles/macos/color.json')).default as ThemeLayerDoc,
-    'ui-icons': (await import('../../.data/profiles/macos/ui-icons.json')).default as ThemeLayerDoc,
-    'file-icons': (await import('../../.data/profiles/macos/file-icons.json')).default as ThemeLayerDoc,
-    'context-menu': (await import('../../.data/profiles/macos/context-menu.json'))
+    layout: (await import('../../.data/resourcepacks/macos/layouts/macos.json')).default as ThemeLayerDoc,
+    color: (await import('../../.data/resourcepacks/macos/themes/macos.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../.data/resourcepacks/macos/icons/ui/macos.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../.data/resourcepacks/macos/icons/file/macos.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../.data/resourcepacks/macos/profiles/macos-context-menu.json'))
       .default as ThemeLayerDoc,
-    keybindings: (await import('../../.data/profiles/macos/keybindings.json')).default as ThemeLayerDoc,
-    video: (await import('../../.data/profiles/macos/video.json')).default as ThemeLayerDoc,
+    keybindings: (await import('../../.data/resourcepacks/macos/profiles/macos-keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../.data/resourcepacks/macos/profiles/macos-video.json')).default as ThemeLayerDoc,
   }),
   windows: async () => ({
-    layout: (await import('../../.data/profiles/windows/layout.json')).default as ThemeLayerDoc,
-    color: (await import('../../.data/profiles/windows/color.json')).default as ThemeLayerDoc,
-    'ui-icons': (await import('../../.data/profiles/windows/ui-icons.json')).default as ThemeLayerDoc,
-    'file-icons': (await import('../../.data/profiles/windows/file-icons.json')).default as ThemeLayerDoc,
-    'context-menu': (await import('../../.data/profiles/windows/context-menu.json'))
+    layout: (await import('../../.data/resourcepacks/windows/layouts/windows.json')).default as ThemeLayerDoc,
+    color: (await import('../../.data/resourcepacks/windows/themes/windows.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../.data/resourcepacks/windows/icons/ui/windows.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../.data/resourcepacks/windows/icons/file/windows.json')).default as ThemeLayerDoc,
+    'context-menu': (await import('../../.data/resourcepacks/windows/profiles/windows-context-menu.json'))
       .default as ThemeLayerDoc,
-    keybindings: (await import('../../.data/profiles/windows/keybindings.json')).default as ThemeLayerDoc,
-    video: (await import('../../.data/profiles/windows/video.json')).default as ThemeLayerDoc,
+    keybindings: (await import('../../.data/resourcepacks/windows/profiles/windows-keybindings.json')).default as ThemeLayerDoc,
+    video: (await import('../../.data/resourcepacks/windows/profiles/windows-video.json')).default as ThemeLayerDoc,
   }),
   'windows-xp': async () => ({
-    layout: (await import('../../.data/profiles/windows-xp/layout.json')).default as ThemeLayerDoc,
-    color: (await import('../../.data/profiles/windows-xp/color.json')).default as ThemeLayerDoc,
-    'ui-icons': (await import('../../.data/profiles/windows-xp/ui-icons.json')).default as ThemeLayerDoc,
-    'file-icons': (await import('../../.data/profiles/windows-xp/file-icons.json'))
+    layout: (await import('../../.data/resourcepacks/windows-xp/layouts/windows-xp.json')).default as ThemeLayerDoc,
+    color: (await import('../../.data/resourcepacks/windows-xp/themes/windows-xp.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../.data/resourcepacks/windows-xp/icons/ui/windows-xp.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../.data/resourcepacks/windows-xp/icons/file/windows-xp.json'))
       .default as ThemeLayerDoc,
-    'context-menu': (await import('../../.data/profiles/windows-xp/context-menu.json'))
+    'context-menu': (await import('../../.data/resourcepacks/windows-xp/profiles/windows-xp-context-menu.json'))
       .default as ThemeLayerDoc,
-    keybindings: (await import('../../.data/profiles/windows-xp/keybindings.json'))
+    keybindings: (await import('../../.data/resourcepacks/windows-xp/profiles/windows-xp-keybindings.json'))
       .default as ThemeLayerDoc,
-    video: (await import('../../.data/profiles/windows-xp/video.json')).default as ThemeLayerDoc,
+    video: (await import('../../.data/resourcepacks/windows-xp/profiles/windows-xp-video.json')).default as ThemeLayerDoc,
   }),
 };
 

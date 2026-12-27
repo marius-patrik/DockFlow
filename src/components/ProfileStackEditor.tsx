@@ -64,7 +64,7 @@ import { useTRPC } from '@/lib/trpc';
  * Profiles & themes: profile picker, theme stack editor (ordered layers,
  * later overrides earlier), icon browser/mappings/custom uploads, and
  * folder/zip import-export. A profile is a folder of JSONs; built-ins
- * ship in repo .data/profiles/, user profiles persist in the settings record
+ * ship in repo .data/resourcepacks/, user profiles persist in the settings record
  * (localStorage + Postgres) and mirror to .data/user-profiles/<userId>/.
  */
 /**

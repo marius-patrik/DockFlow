@@ -57,12 +57,12 @@ describe('window title element (STYLING-ENGINE §L)', () => {
       ['macos', 'center'],
       ['windows', 'left'],
     ] as const) {
-      const layout = json(`.data/profiles/${profile}/layout.json`);
+      const layout = json(`.data/resourcepacks/${profile}/layouts/${profile}.json`);
       const titlebar = layout.settings['general.shellLayout'].regions.titlebar;
       expect(
         titlebar.some((inst: { elementId: string }) => inst.elementId === 'window-title'),
       ).toBe(true);
-      const color = json(`.data/profiles/${profile}/color.json`);
+      const color = json(`.data/resourcepacks/${profile}/themes/${profile}.json`);
       for (const mode of ['dark', 'light']) {
         expect(color.settings['appearance.themeVars'][mode]['--window-title-align']).toBe(align);
       }

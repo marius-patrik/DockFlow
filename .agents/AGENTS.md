@@ -451,7 +451,7 @@ reference/history load just-in-time). Update it same-change.
   a flag at zero gets enabled in `tsconfig.json` and leaves the
   baseline. `verbatimModuleSyntax` adopted 2026-12-27 (type imports).
 - Nested per-area `AGENTS.md` (server/components/lib/panels/scripts/
-  tests/.data/profiles) add local gotchas only; this file stays binding.
+  tests/.data/resourcepacks) add local gotchas only; this file stays binding.
 - Task briefs use `docs/templates/task-brief.md` (owned/forbidden
   globs, done-command, risk tier, budget, stop rule). Evidence bundle
   on completion: diff stat, tests run, screenshots where visual.
@@ -459,7 +459,7 @@ reference/history load just-in-time). Update it same-change.
 ## Themes / profiles
 
 - Stacking themes (ADR-0024): profile = folder of JSONs in repo
-  `.data/profiles/<id>/` (built-ins; `.data/resourcepacks/` beside it) or settings record + `.data/user-profiles/` mirror
+  `.data/resourcepacks/<pack>/` (built-ins: languages/layouts/profiles/icons/{file,ui}/themes, files named per pack, multiple options each) or settings record + `.data/user-profiles/` mirror
   (user). Resolution defaults -> stack layers -> user overrides
   (diff vs stack base); only `THEME_MANAGED_KEYS` may be set by a layer.
   Settings per profile: snapshots, switch captures/restores, no leakage;

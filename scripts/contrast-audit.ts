@@ -182,9 +182,9 @@ function auditProfile(
 
 const all: Failure[] = [];
 for (const mode of ['dark', 'light'] as const) all.push(...auditProfile('defaults', mode, {}));
-const profilesDir = path.join(root, '.data', 'profiles');
-for (const name of readdirSync(profilesDir).sort()) {
-  const file = path.join(profilesDir, name, 'color.json');
+const packsDir = path.join(root, '.data', 'resourcepacks');
+for (const name of readdirSync(packsDir).sort()) {
+  const file = path.join(packsDir, name, 'themes', `${name}.json`);
   if (!existsSync(file)) continue;
   const doc = JSON.parse(readFileSync(file, 'utf8'));
   const themeVars = doc?.settings?.['appearance.themeVars'] ?? {};

@@ -12,7 +12,7 @@
   (id, label, description, stack order) plus `layout.json`, `color.json`,
   `ui-icons.json`, `file-icons.json`. Each layer doc is
   `{kind, label, settings}` where settings is a flat settings patch.
-  Built-ins ship as folders in repo `.data/profiles/<id>/`; user profiles use
+  Built-ins ship as folders in repo `.data/resourcepacks/<id>/`; user profiles use
   the identical shape in the settings record (localStorage + Postgres
   per account) and mirror to `.data/user-profiles/<userId>/<id>/` via the
   `profiles` tRPC router. Import/export is folder or zip (minimal
