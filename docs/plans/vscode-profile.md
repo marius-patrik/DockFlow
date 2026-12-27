@@ -449,3 +449,16 @@ Nothing installed by this plan; picks needed before slices 3/11.
   debug/extensions/telemetry/update/trust/remote/chat keys).
   Remaining slices: 3 (Codicon/Seti dependency pick), 10 remainder
   (debug/testing/extensions), 11.
+- 2026-12-27: slice 9 continued (settings long tail 3, contract
+  `docs/plans/vscode-settings-longtail-3.md`) — `files.encoding`,
+  `files.hotExit` (VS Code profile ships onExit), `files.watcherExclude`
+  (VS Code .git/node_modules defaults as data) and
+  `git.blameEditorDecorationEnabled` (new host-gated `git.blame`,
+  current-line annotation) as general theme-managed keys with pure
+  unit-tested engines. Parity 155 -> 159 checked / 492 open on this
+  base (associations/nesting/autofetch on unmerged `agent/vscode-next`
+  flip 4 more when it lands). Remaining slice 9: terminal
+  profiles/shell integration, git blame graph/open-parent, debug/
+  extensions/telemetry/update/trust/remote/chat keys. Remaining
+  slices: 3 (Codicon/Seti dependency pick), 10 remainder
+  (debug/testing/extensions), 11.

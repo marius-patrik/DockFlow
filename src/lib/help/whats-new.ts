@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Editor settings: default file encoding, hot-exit draft restore, watcher exclude globs, and optional current-line git blame annotation',
+    surface: 'Code / Settings → Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Shape, SmartArt and one-time-password number fields behave like numeric settings: clear safely, Esc undoes, values clamp and format on blur',
     surface: 'Document / Keychain',
   },

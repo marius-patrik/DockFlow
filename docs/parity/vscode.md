@@ -214,7 +214,7 @@
 - [ ] Incoming/outgoing changes sections, graph view (source control graph with commits, branches, tags)
 - [ ] Stashes, tags, remotes management via commands/menus
 - [ ] Merge conflict handling: open merge editor, accept options
-- [ ] Git blame annotations (toggle), timeline integration
+- [ ] Git blame annotations (toggle), timeline integration — 2026-12-27: current-line blame annotation done via `git.blameEditorDecorationEnabled` (slice 9 long tail 3); timeline remains
 - [ ] SCM input colours, decoration colours (gitDecoration.*)
 - [ ] Multiple repositories, repository picker, submodules
 
@@ -466,12 +466,12 @@
 - [x] Setting `files.autoSaveDelay` — 2026-12-27 slice 9 as general `files.autoSaveDelay` ms (theme-managed); after-delay debounce
 - [x] Setting `files.exclude` — 2026-12-27 slice 9 long tail as general `files.exclude` comma-separated globs (theme-managed, VS Code profile ships **/.git,**/.DS_Store,**/node_modules); Explorer tree filter, pure `match-files-exclude` unit-tested
 - [ ] Setting `files.associations`
-- [ ] Setting `files.encoding`
+- [x] Setting `files.encoding` — 2026-12-27 slice 9 long tail 3 as general `files.encoding` (theme-managed, codec set utf8/utf8bom/utf16le/be/windows1250/1252/iso88591/2); non-UTF-8 default reads/writes with it until the encoding picker overrides
 - [x] Setting `files.eol` — 2026-12-27 slice 9 as general `files.eol` auto/lf/crlf (theme-managed); applied on every editor save, auto keeps existing endings
 - [x] Setting `files.trimTrailingWhitespace` — 2026-12-27 slice 9 as general `files.trimTrailingWhitespace` (theme-managed); applied on every editor save
 - [x] Setting `files.insertFinalNewline` — 2026-12-27 slice 9 as general `files.insertFinalNewline` (theme-managed); applied on every editor save
-- [ ] Setting `files.hotExit`
-- [ ] Setting `files.watcherExclude`
+- [x] Setting `files.hotExit` — 2026-12-27 slice 9 long tail 3 as general `files.hotExit` off/onExit/onExitAndWindowClose (theme-managed, VS Code profile ships onExit); dirty drafts persist per path (1 MB cap) and restore on reopen/reload, cleared on save
+- [x] Setting `files.watcherExclude` — 2026-12-27 slice 9 long tail 3 as general `files.watcherExclude` comma-separated globs (theme-managed, VS Code profile ships .git/node_modules defaults); all-excluded watch broadcasts no longer invalidate Explorer/git
 - [x] Setting `explorer.compactFolders` — 2026-12-27 slice 9 long tail as general `explorer.compactFolders` (theme-managed, VS Code profile ships true); single-child folder chains render as one a/b/c row, pure `compact-folder-chain` unit-tested
 - [ ] Setting `explorer.fileNesting.enabled`
 - [ ] Setting `explorer.fileNesting.patterns`
@@ -501,7 +501,7 @@
 - [x] Setting `git.confirmSync` — 2026-12-27 slice 9 as general `git.confirmSync` (theme-managed); Source Control Sync (pull then push) asks first
 - [x] Setting `git.enableSmartCommit` — 2026-12-27 slice 9 as general `git.enableSmartCommit` (theme-managed; VS Code profile ships true); commit with nothing staged stages all first
 - [x] Setting `git.decorations.enabled` — 2026-12-27 slice 9 long tail as general `git.decorationsEnabled` (theme-managed); master switch ANDed with explorer decoration badges/colours in Explorer
-- [ ] Setting `git.blame.editorDecoration.enabled`
+- [x] Setting `git.blame.editorDecoration.enabled` — 2026-12-27 slice 9 long tail 3 as general `git.blameEditorDecorationEnabled` (theme-managed, default off as VS Code); current-line author/age/summary annotation from host-gated `git.blame` (local + SSH, auto-MCP)
 - [ ] Setting `git.openRepositoryInParentFolders`
 - [ ] Setting `debug.toolBarLocation`
 - [ ] Setting `debug.openDebug`

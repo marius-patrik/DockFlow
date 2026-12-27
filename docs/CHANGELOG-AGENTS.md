@@ -3194,3 +3194,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   Keychain OTP digits/period/counter render the shared
   NumericInput with normaliser-matching bounds; no raw
   type=number left in those files; adoption pins extended.
+- 2026-12-27: VS Code slice 9 settings long tail 3
+  (docs/plans/vscode-settings-longtail-3.md): files.encoding,
+  files.hotExit, files.watcherExclude, git.blameEditorDecorationEnabled
+  as general theme-managed keys; pure engines in workbench-options +
+  git-blame, host-gated git.blame procedure (auto-MCP), VS Code
+  profile ships onExit + watcher defaults as data. Unit 6/6 new,
+  17/17 with long-tail/settings-defaults/i18n-parity; real
+  git blame --porcelain parse verified. Parity 155 -> 159/492 on base.
