@@ -1,6 +1,7 @@
 import { sign } from 'node:crypto';
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import { twoFactor } from 'better-auth/plugins';
 import { getDb } from '../db';
 import * as authSchema from '../db/auth-schema';
 
@@ -74,6 +75,21 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    minPasswordLength: 8,
+  },
+  // TOTP + backup codes (docs/plans/login-2fa.md). Email OTP stays
+  // off: no mail sender is configured, so it would fake a channel.
+  plugins: [twoFactor({ issuer: 'Dockflow' })],
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 30,
+    customRules: {
+      '/sign-in/email': { window: 60, max: 10 },
+      '/sign-up/email': { window: 60, max: 10 },
+      '/two-factor/verify-totp': { window: 60, max: 10 },
+      '/two-factor/verify-backup-code': { window: 60, max: 10 },
+    },
   },
   user: {
     additionalFields: {
