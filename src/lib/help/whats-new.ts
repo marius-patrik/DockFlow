@@ -718,4 +718,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Slide Paragraph: bullets, numbering, multilevel lists, line spacing, columns, ruler tab stops, AutoFit',
     surface: 'Slide panel',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'Slide Editing: Find/Replace with highlighting, undo history, Repeat, AutoCorrect and AutoFormat as you type',
+    surface: 'Slide panel',
+  },
 ];

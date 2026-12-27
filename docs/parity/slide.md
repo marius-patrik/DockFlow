@@ -158,15 +158,15 @@
 
 ### 2.6 Editing
 
-- [ ] Find (Ctrl+F) with results navigation and highlighting
-- [ ] Replace (Ctrl+H), replace all, match case / whole word
-- [ ] Select: Select All (Ctrl+A, context-aware), Select Objects, Selection Pane
-- [ ] Undo (Ctrl+Z) multi-level, redo (Ctrl+Y), repeat (F4/Ctrl+Y), undo history dropdown
-- [ ] Spellcheck as-you-type underlines (see Review)
-- [ ] AutoCorrect: capitalisation, replace text as you type, exceptions
-- [ ] AutoFit / AutoFormat as you type (bullets, ordinal, fractions, hyperlinks)
-- [ ] Smart cut-and-paste spacing adjustment
-- [ ] Drag text move/copy, double-click word, triple-click paragraph selection
+- [x] Find (Ctrl+F) with results navigation and highlighting (slice 9: results list, prev/next, canvas marks, shapes/tables/notes)
+- [x] Replace (Ctrl+H), replace all, match case / whole word (slice 9: replace one + all)
+- [x] Select: Select All (Ctrl+A, context-aware), Select Objects, Selection Pane (slice 9; pane slice 8)
+- [x] Undo (Ctrl+Z) multi-level, redo (Ctrl+Y), repeat (F4/Ctrl+Y), undo history dropdown (slice 9: labelled history, jump to step)
+- [x] Spellcheck as-you-type underlines (see Review) (slice 9: browser dictionary in text editor, toggle; custom dictionary in §10)
+- [x] AutoCorrect: capitalisation, replace text as you type, exceptions (slice 9: sentences/two capitals/days/smart quotes/dashes/symbols, user entries + exceptions)
+- [x] AutoFit / AutoFormat as you type (bullets, ordinal, fractions, hyperlinks) (slice 9; AutoFit slice 7)
+- [x] Smart cut-and-paste spacing adjustment (slice 9: paste into shape + drag move)
+- [x] Drag text move/copy, double-click word, triple-click paragraph selection (slice 9)
 
 ## 3. Insert
 

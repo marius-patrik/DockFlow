@@ -4124,3 +4124,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   `insertShape`/`applyShapeStyle`/`arrangeShapes` auto-MCP; PPTX
   prst/gradFill/dash/cap/join/arrowheads/effectLst/scene3d
   round-trip in slide-smoke. 11 parity boxes flipped (77/519).
+- 2026-12-27: Slide parity slice 9 (§2.6 Editing): find/replace
+  engine (`src/lib/slide-editing.ts`, shapes/tables/notes, match
+  case/whole word, replace one/all), Editing inspector section with
+  results navigation + canvas highlighting, context-aware Select All /
+  Select Objects, labelled undo history dropdown + Repeat (F4/Ctrl+Y),
+  spellcheck as-you-type toggle, AutoCorrect (capitalisation, two
+  initial capitals, days, replace-as-you-type table + user entries +
+  exceptions, smart quotes/dashes/ellipsis/symbols), AutoFormat
+  (bullets/numbering/fractions/ordinals/hyperlinks), smart cut/paste
+  spacing, drag text move/copy, double/triple-click word/paragraph
+  selection; `presentations.findText`/`replaceText`/`autoCorrect`/
+  `editingCatalogue` auto-MCP. 9 parity boxes flipped (86/510).
+  Unit slide-editing 10/10, slide-smoke ok.
