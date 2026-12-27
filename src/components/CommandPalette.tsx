@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ClipboardList,
   Columns2,
+  Keyboard,
   PanelBottom,
   PanelLeft,
   PictureInPicture2,
@@ -35,7 +36,7 @@ import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
 import { openClipboardManager } from '@/lib/clipboard';
 import { FileTypeIcon } from '@/lib/file-icons';
-import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import { bindingLabel, runCommandById, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
   floatActivePanel,
@@ -178,6 +179,11 @@ export function CommandPalette({
     { label: 'Toggle secondary panel', icon: PanelBottom, action: toggleSecondaryPanel },
     { label: 'Toggle secondary sidebar', icon: PanelLeft, action: toggleSecondarySidebar },
     { label: 'Clipboard history', icon: ClipboardList, action: openClipboardManager },
+    {
+      label: 'Keyboard shortcuts',
+      icon: Keyboard,
+      action: () => runCommandById('help.shortcuts'),
+    },
     {
       label: 'Save layout',
       icon: Save,
