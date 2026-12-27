@@ -29,6 +29,10 @@ import { SchematicCanvasSection } from '@/components/kicad/SchematicCanvasSectio
 import { SchematicChecksSection } from '@/components/kicad/SchematicChecksSection';
 import { SchematicDirectivesSection } from '@/components/kicad/SchematicDirectivesSection';
 import { SchematicEditSection } from '@/components/kicad/SchematicEditSection';
+import {
+  fetchSchematicClipboard,
+  stashSchematicClipboard,
+} from '@/components/kicad/schematic-clipboard-store';
 import { SchematicGraphicsSection } from '@/components/kicad/SchematicGraphicsSection';
 import { SchematicHierarchySection } from '@/components/kicad/SchematicHierarchySection';
 import {
@@ -115,6 +119,15 @@ import {
   wheelView,
   zoomPercent,
 } from '@/lib/kicad/schematic-canvas';
+import {
+  clipboardToText,
+  copyToClipboard,
+  cutToClipboard,
+  dragSelection,
+  type PasteAnnotation,
+  parseClipboardText,
+  pasteClipboard,
+} from '@/lib/kicad/schematic-clipboard';
 import { displayReference, placeSymbolUnit } from '@/lib/kicad/schematic-symbols';
 import {
   addWire,
@@ -324,7 +337,19 @@ export function KicadPanel() {
   const [spaceHeld, setSpaceHeld] = useState(false);
   const [cursorActive, setCursorActive] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  const dragRef = useRef<{ uuid: string; dx: number; dy: number } | null>(null);
+  const [pasteAnnotation, setPasteAnnotation] = useState<PasteAnnotation>('reannotate');
+  const pasteAnnotationRef = useRef(pasteAnnotation);
+  pasteAnnotationRef.current = pasteAnnotation;
+  const cursorRef = useRef(cursor);
+  cursorRef.current = cursor;
+  const selectedIdsRef = useRef(selectedIds);
+  selectedIdsRef.current = selectedIds;
+  const dragRef = useRef<{
+    uuids: string[];
+    start: [number, number];
+    origin: Schematic;
+    moved: boolean;
+  } | null>(null);
   const panRef = useRef<{ x: number; y: number; viewX: number; viewY: number } | null>(null);
   const pointersRef = useRef(new Map<number, { x: number; y: number }>());
   const pinchRef = useRef<{ distance: number; scale: number; x: number; y: number } | null>(null);
@@ -415,6 +440,61 @@ export function KicadPanel() {
     );
     selectIds([], null);
   }, [selected, selectedIds, commitSchematic, selectIds]);
+
+  const copySelectionToClipboard = useCallback(
+    (cut: boolean) => {
+      const active = document.activeElement;
+      if (
+        active instanceof HTMLElement &&
+        active.closest('input, textarea, [contenteditable="true"]')
+      )
+        return;
+      const ids =
+        selectedIdsRef.current.length > 0
+          ? selectedIdsRef.current
+          : selected
+            ? [selected]
+            : [];
+      if (ids.length === 0) return;
+      const accountKey = session?.user?.id ?? 'anonymous';
+      if (cut) {
+        const result = cutToClipboard(schematicRef.current, ids);
+        stashSchematicClipboard(accountKey, clipboardToText(result.payload));
+        commitSchematic('Cut selection', result.schematic);
+        selectIds([], null);
+        setAnnouncement(`Cut ${result.counts.total} item(s)`);
+      } else {
+        const result = copyToClipboard(schematicRef.current, ids);
+        stashSchematicClipboard(accountKey, clipboardToText(result.payload));
+        setAnnouncement(`Copied ${result.counts.total} item(s)`);
+      }
+    },
+    [commitSchematic, selectIds, selected, session?.user?.id],
+  );
+
+  const pasteFromClipboard = useCallback(async () => {
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLElement &&
+      active.closest('input, textarea, [contenteditable="true"]')
+    )
+      return;
+    const text = await fetchSchematicClipboard(session?.user?.id ?? 'anonymous');
+    const payload = text ? parseClipboardText(text) : null;
+    if (!payload) {
+      setAnnouncement('Clipboard holds no schematic items');
+      return;
+    }
+    const result = pasteClipboard(schematicRef.current, payload, {
+      annotation: pasteAnnotationRef.current,
+      at: cursorRef.current,
+    });
+    commitSchematic('Paste', result.schematic);
+    selectIds(result.newUuids, result.newUuids[0] ?? null);
+    setAnnouncement(
+      [`Pasted ${result.counts.total} item(s)`, ...result.warnings].join(' · '),
+    );
+  }, [commitSchematic, selectIds, session?.user?.id]);
 
   const rotateSelected = useCallback(() => {
     if (!selected) return;
@@ -542,6 +622,9 @@ export function KicadPanel() {
         });
         selectIds([copy.uuid], copy.uuid);
       },
+      'kicad.schematic.copy': () => copySelectionToClipboard(false),
+      'kicad.schematic.cut': () => copySelectionToClipboard(true),
+      'kicad.schematic.paste': () => void pasteFromClipboard(),
       'kicad.schematic.delete': deleteSelected,
       'kicad.schematic.editValue': () => {
         const source = schematic.symbols.find((symbol) => symbol.uuid === selected);
@@ -582,7 +665,9 @@ export function KicadPanel() {
     };
   }, [
     commitSchematic,
+    copySelectionToClipboard,
     deleteSelected,
+    pasteFromClipboard,
     downloadArchive,
     downloadText,
     erc,
@@ -1441,6 +1526,10 @@ export function KicadPanel() {
                 );
               }}
               onFilterChange={setSelectionFilter}
+              cursor={cursor}
+              accountKey={session?.user?.id ?? 'anonymous'}
+              pasteAnnotation={pasteAnnotation}
+              onPasteAnnotationChange={setPasteAnnotation}
             />
             <SchematicCanvasSection
               preferences={preferences}
@@ -1687,15 +1776,13 @@ export function KicadPanel() {
                   }));
                 }
                 if (dragRef.current) {
-                  const { uuid, dx, dy } = dragRef.current;
-                  setSchematic((current) => ({
-                    ...current,
-                    symbols: current.symbols.map((symbol) =>
-                      symbol.uuid === uuid
-                        ? { ...symbol, x: point[0] - dx, y: point[1] - dy }
-                        : symbol,
-                    ),
-                  }));
+                  const drag = dragRef.current;
+                  const dx = point[0] - drag.start[0];
+                  const dy = point[1] - drag.start[1];
+                  if (dx !== 0 || dy !== 0) {
+                    drag.moved = true;
+                    setSchematic(dragSelection(drag.origin, drag.uuids, dx, dy).schematic);
+                  }
                 }
               }}
               onPointerDown={(event) => {
@@ -1780,8 +1867,14 @@ export function KicadPanel() {
                   if (!event.shiftKey) selectIds([], null);
                   return;
                 }
-                selectIds([hit.uuid], hit.uuid);
-                dragRef.current = { uuid: hit.uuid, dx: point[0] - hit.x, dy: point[1] - hit.y };
+                const dragIds = selectedIds.includes(hit.uuid) ? selectedIds : [hit.uuid];
+                selectIds(dragIds, hit.uuid);
+                dragRef.current = {
+                  uuids: dragIds,
+                  start: point,
+                  origin: schematicRef.current,
+                  moved: false,
+                };
               }}
               onPointerUp={(event) => {
                 pointersRef.current.delete(event.pointerId);
@@ -1803,12 +1896,12 @@ export function KicadPanel() {
                   }
                   setBoxDrag(null);
                 }
-                if (dragRef.current) {
+                if (dragRef.current?.moved) {
                   const moved = schematicRef.current;
                   setHistory((current) =>
                     current.steps[current.index]?.schematic === moved
                       ? current
-                      : pushHistory(current, 'Move symbol', moved),
+                      : pushHistory(current, 'Drag selection', moved),
                   );
                 }
                 dragRef.current = null;

@@ -327,6 +327,36 @@ export const PCB_COMMANDS: PcbCommand[] = [
     ['copy'],
   ),
   cmd(
+    'kicad.schematic.copy',
+    'Copy selection',
+    'schematic',
+    'Edit',
+    'mod+c',
+    'mod+c',
+    'Copy the selection to the clipboard (paste works across sheets and projects)',
+    ['clipboard'],
+  ),
+  cmd(
+    'kicad.schematic.cut',
+    'Cut selection',
+    'schematic',
+    'Edit',
+    'mod+x',
+    'mod+x',
+    'Cut the selection to the clipboard',
+    ['clipboard'],
+  ),
+  cmd(
+    'kicad.schematic.paste',
+    'Paste',
+    'schematic',
+    'Edit',
+    'mod+v',
+    'mod+v',
+    'Paste the clipboard at the cursor (paste special: keep or re-annotate)',
+    ['clipboard'],
+  ),
+  cmd(
     'kicad.schematic.delete',
     'Delete selection',
     'schematic',
@@ -1458,11 +1488,13 @@ export function contextCommandIdsFor(target: string): string[] {
         'kicad.schematic.mirrorX',
         'kicad.schematic.mirrorY',
         'kicad.schematic.duplicate',
+        'kicad.schematic.copy',
+        'kicad.schematic.cut',
         'kicad.schematic.delete',
       ];
     case 'kicad-wire':
     case 'kicad-label':
-      return ['kicad.schematic.delete'];
+      return ['kicad.schematic.copy', 'kicad.schematic.cut', 'kicad.schematic.delete'];
     case 'kicad-footprint':
       return ['kicad.pcb.rotate', 'kicad.pcb.flip', 'kicad.pcb.delete'];
     case 'kicad-pad':
@@ -1476,6 +1508,7 @@ export function contextCommandIdsFor(target: string): string[] {
       return ['kicad.editor.schematic', 'kicad.annotate'];
     case 'kicad-canvas':
       return [
+        'kicad.schematic.paste',
         'kicad.schematic.addSymbol',
         'kicad.schematic.wire',
         'kicad.schematic.label',
