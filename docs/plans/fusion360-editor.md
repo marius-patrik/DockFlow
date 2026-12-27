@@ -158,9 +158,24 @@ bend tables; out-of-date model-hash flag + update; vector PDF, layered
 DXF and SVG export, 1:1 print verification; panel Drawings section with
 sheet preview; `cad.drawingLibrary/Generate/Export/RenumberBalloons/
 PrintCheck` auto-MCP; 269 parity boxes checked, unit tests + cad-smoke
-drawing checks). Remaining depth: exact-curve OCCT HLR, DWG binary
-writing, storyboard exploded views, revision rows bound to version
-history; CAM B-rep face/profile picking, body-mesh additive slicing.
+drawing checks); slice 15 landed 2026-12-27 (Render & Animation §15:
+render scenes + storyboards persist with the design; deterministic
+server rasterizer — physical appearance/per-face overrides, procedural
++ custom-image environments, rotation/exposure/background, ground
+shadow catcher + planar reflections, focal-length camera + depth of
+field, resolution presets/custom, transparent background,
+supersampling, textured decal/canvas quads; batch render queue with
+progress/cancel, turntable MP4/WebM/PNG-sequence, render gallery;
+storyboard transform/explode/camera/visibility/joint actions with
+easing, joint capture, trail lines, timeline scrub frame preview,
+MP4/WebM publish via ffmpeg, storyboard-driven drawing exploded
+views; `cad.render*`/`cad.animation*` auto-MCP; panel Render &
+animation section; 294 parity boxes checked, unit tests 10/10 +
+cad-smoke render/publish checks). Remaining depth: exact-curve OCCT
+HLR, DWG binary writing, revision rows bound to version history,
+true HDRI image-based lighting, gallery share links, per-instance
+mesh attribution for component-level animation rendering; CAM B-rep
+face/profile picking, body-mesh additive slicing.
 Implementation tracked in
 `docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency

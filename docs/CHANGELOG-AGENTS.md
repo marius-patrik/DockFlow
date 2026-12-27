@@ -2424,3 +2424,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   submenu renderer and `MenuState` type (previously undefined) extracted
   to `src/components/context-menu/*`; behaviour identical (builder unit
   tests 4/4, Biome clean apart from pre-existing naming warnings).
+- 2026-12-27: CAD parity slice 15 (Render & Animation §15): render
+  scenes + storyboards persist with the design; deterministic server
+  rasterizer (physical appearance/per-face overrides, procedural +
+  custom-image environments, ground shadow catcher + planar
+  reflections, focal-length/DOF camera, transparent background,
+  supersampling, textured decal/canvas quads), batch queue
+  progress/cancel, turntable MP4/WebM/PNG-sequence, render gallery;
+  storyboard transform/explode/camera/visibility/joint actions,
+  joint capture, trail lines, MP4/WebM publish, storyboard-driven
+  drawing exploded views; `cad.render*`/`cad.animation*` auto-MCP;
+  panel Render & animation section. 25 parity boxes flipped
+  (294 checked / 426 open); unit tests 10/10 + cad-smoke all ok.
