@@ -1,0 +1,600 @@
+// biome-ignore-all lint/correctness/noInnerDeclarations: plain runtime script, var scoping is intentional
+// biome-ignore-all lint/complexity/useOptionalChain: plain runtime script kept dependency-free and explicit
+/*
+ * Dockflow browser inject script: runs in every proxied document (and
+ * proxied worker) before page scripts. Creates the ScramjetClient,
+ * installs hooks, and provides the Dockflow bridge used by the panel
+ * and the keychain agent. Protocol is documented in
+ * src/lib/browser-bridge.ts — keep the two in sync.
+ */
+(() => {
+  var isWorker = typeof document === 'undefined';
+  var init = { profile: 'normal', prefix: '/scramjet/p/', initHeaders: [], history: [] };
+  try {
+    var params = new URLSearchParams(location.search);
+    // The init payload rides on this script's own URL, not the page URL.
+    var scriptSrc = (!isWorker && document.currentScript && document.currentScript.src) || '';
+    var scriptParams = new URL(scriptSrc || location.href).searchParams;
+    var encoded = scriptParams.get('init');
+    if (encoded) {
+      var base64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+      init = Object.assign(init, JSON.parse(decodeURIComponent(escape(atob(base64)))));
+    }
+    var workerProfile = scriptParams.get('worker') || params.get('worker');
+    if (workerProfile) {
+      init.profile = workerProfile;
+      init.prefix = workerProfile === 'private' ? '/scramjet/pv/' : '/scramjet/p/';
+    }
+  } catch (_e) {
+    /* fall back to defaults */
+  }
+  // Profile can also be derived from the proxied URL itself.
+  if (location.pathname.indexOf('/scramjet/pv/') === 0) {
+    init.profile = 'private';
+    init.prefix = '/scramjet/pv/';
+  }
+
+  var transport = self.__dockflowBrowserTransport.createTransport({
+    adBlock: init.adBlock !== false,
+    allowLocalNetwork: init.allowLocalNetwork === true,
+  });
+  var jar = new self.$scramjet.CookieJar();
+  if (init.cookies) {
+    try {
+      jar.load(init.cookies);
+    } catch (_e) {
+      /* corrupt cookie dump */
+    }
+  }
+
+  function postToServiceWorker(message) {
+    try {
+      var controller = navigator.serviceWorker?.controller;
+      if (controller) controller.postMessage(message);
+    } catch (_e) {
+      /* no SW controller (worker subcontext) */
+    }
+  }
+
+  function sendSetCookie(cookies) {
+    postToServiceWorker({
+      type: 'dockflow-browser:set-cookie',
+      profile: init.profile,
+      cookies: cookies.map((entry) => ({ url: String(entry.url), cookie: entry.cookie })),
+    });
+    return Promise.resolve();
+  }
+
+  function makeContext() {
+    var config = JSON.parse(JSON.stringify(self.$scramjet.defaultConfig));
+    config.maskedfiles = (config.maskedfiles || []).concat([
+      'transport.js',
+      'inject.js',
+      'scramjet.js',
+    ]);
+    return {
+      config: config,
+      prefix: new URL(init.prefix, location.origin),
+      cookieJar: jar,
+      interface: {
+        codecEncode: self.__dockflowBrowserTransport.codecEncode,
+        codecDecode: self.__dockflowBrowserTransport.codecDecode,
+        getInjectScripts: (_meta, _handler, _htmlcontext, script) => [
+          script('/scramjet/transport.js'),
+          script('/api/browser/assets/scramjet.js'),
+          script('/scramjet/inject.js'),
+        ],
+        getWorkerInjectScripts: () =>
+          'importScripts("/scramjet/transport.js","/api/browser/assets/scramjet.js",' +
+          '"/scramjet/inject.js?worker=' +
+          init.profile +
+          '");',
+      },
+    };
+  }
+
+  var context = makeContext();
+
+  function createClient(global, clientInit) {
+    var client = new self.$scramjet.ScramjetClient(global, {
+      context: context,
+      transport: transport,
+      sendSetCookie: sendSetCookie,
+      shouldBlockMessageEvent: (event) =>
+        Boolean(
+          event.data &&
+            typeof event.data === 'object' &&
+            typeof event.data.type === 'string' &&
+            event.data.type.indexOf('dockflow-browser:') === 0,
+        ),
+      hookSubcontext: (subGlobal) => createClient(subGlobal, { initHeaders: [], history: [] }),
+      initHeaders: clientInit.initHeaders || [],
+      history: clientInit.history || [],
+    });
+    client.hook();
+    return client;
+  }
+
+  var existing = self.$scramjet.SCRAMJETCLIENT && self[self.$scramjet.SCRAMJETCLIENT];
+  var client;
+  if (existing && typeof existing.syncDocumentInit === 'function') {
+    // Installed early via hookSubcontext; just apply document init.
+    existing.syncDocumentInit({
+      initHeaders: init.initHeaders || [],
+      history: init.history || [],
+      cookies: init.cookies,
+    });
+    client = existing;
+  } else {
+    client = createClient(self, init);
+  }
+
+  // Re-sync the cookie jar from the SW (authoritative copy).
+  try {
+    if (navigator.serviceWorker?.controller) {
+      var channel = new MessageChannel();
+      channel.port1.onmessage = (event) => {
+        if (event.data && typeof event.data.dump === 'string' && event.data.dump) {
+          try {
+            jar.load(event.data.dump);
+          } catch (_e) {
+            /* ignore */
+          }
+        }
+      };
+      navigator.serviceWorker.controller.postMessage(
+        { type: 'dockflow-browser:cookie-sync-request', profile: init.profile },
+        [channel.port2],
+      );
+    }
+  } catch (_e) {
+    /* cookie sync is best effort */
+  }
+
+  if (isWorker) return;
+  if (self.__dockflowBrowserBridgeInstalled) return;
+  self.__dockflowBrowserBridgeInstalled = true;
+
+  // --- bridge to the Dockflow panel (parent window) -------------------------
+  function postEvent(event, payload) {
+    try {
+      parent.postMessage(
+        Object.assign({ type: 'dockflow-browser:event', event: event }, payload || {}),
+        '*',
+      );
+    } catch (_e) {
+      /* parent gone */
+    }
+  }
+
+  function realUrl() {
+    try {
+      return client.url.href;
+    } catch (_e) {
+      return location.href;
+    }
+  }
+
+  var lastUrl = '';
+  var lastTitle = '';
+  function reportNavigation() {
+    var url = realUrl();
+    var title = document.title || '';
+    if (url !== lastUrl || title !== lastTitle) {
+      lastUrl = url;
+      lastTitle = title;
+      postEvent('navigate', { url: url, title: title });
+    }
+  }
+  try {
+    var plugin = new self.$scramjet.Plugin('dockflow-bridge');
+    plugin.tap(client.hooks.lifecycle.navigate, () => {
+      setTimeout(reportNavigation, 0);
+    });
+  } catch (_e) {
+    /* lifecycle hook unavailable; polling below covers it */
+  }
+  setInterval(reportNavigation, 500);
+  document.addEventListener('DOMContentLoaded', reportNavigation);
+  window.addEventListener('load', () => {
+    reportNavigation();
+    postEvent('load', { url: realUrl(), title: document.title || '' });
+  });
+  new MutationObserver(reportNavigation).observe(document.documentElement, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+  });
+
+  // Extension detection hook (deferred feature; see integration notes).
+  postEvent('extension', {
+    present: Boolean(self.__dockflowExtension),
+    version: self.__dockflowExtension?.version || null,
+  });
+
+  // Popups -> new Dockflow browser tab.
+  var nativeOpen = window.open;
+  window.open = (url, target, _features) => {
+    var absolute = url ? new URL(String(url), realUrl()).href : 'about:blank';
+    if (/\.pdf($|[?#])/i.test(absolute) && init.pdfHandoff !== false) {
+      postEvent('pdf', { url: absolute });
+    } else {
+      postEvent('popup', { url: absolute, target: target || '_blank' });
+    }
+    // Minimal fake window so callers checking truthiness don't break.
+    return {
+      closed: false,
+      focus: () => {},
+      close: function () {
+        this.closed = true;
+      },
+      postMessage: () => {},
+      location: { href: absolute },
+    };
+  };
+  void nativeOpen;
+
+  document.addEventListener(
+    'click',
+    (event) => {
+      var anchor = event.target?.closest?.('a[href]');
+      if (!anchor) return;
+      var href = anchor.href; // scramjet presents the real URL here
+      var absolute;
+      try {
+        absolute = new URL(href, realUrl()).href;
+      } catch (_e) {
+        return;
+      }
+      if (anchor.hasAttribute('download')) {
+        event.preventDefault();
+        postEvent('download', {
+          url: absolute,
+          filename: anchor.getAttribute('download') || undefined,
+        });
+        return;
+      }
+      if (/\.pdf($|[?#])/i.test(absolute) && init.pdfHandoff !== false) {
+        event.preventDefault();
+        postEvent('pdf', { url: absolute });
+        return;
+      }
+      if (anchor.target === '_blank' || event.metaKey || event.ctrlKey) {
+        event.preventDefault();
+        postEvent('popup', { url: absolute, target: '_blank' });
+      }
+    },
+    true,
+  );
+
+  // Autofill opportunity detection for the keychain agent.
+  var autofillTimer = null;
+  document.addEventListener(
+    'focusin',
+    (event) => {
+      var field = event.target;
+      if (field?.tagName !== 'INPUT') return;
+      var type = (field.getAttribute('type') || 'text').toLowerCase();
+      var autocomplete = field.getAttribute('autocomplete') || '';
+      var interesting =
+        type === 'password' ||
+        type === 'email' ||
+        /username|current-password|new-password|one-time-code/.test(autocomplete);
+      if (!interesting) return;
+      clearTimeout(autofillTimer);
+      autofillTimer = setTimeout(() => {
+        postEvent('autofill-opportunity', {
+          url: realUrl(),
+          origin: new URL(realUrl()).origin,
+          fields: collectFields(),
+        });
+      }, 150);
+    },
+    true,
+  );
+
+  function collectFields() {
+    return Array.prototype.slice
+      .call(document.querySelectorAll('input'))
+      .filter((field) => {
+        var type = (field.getAttribute('type') || 'text').toLowerCase();
+        return ['text', 'email', 'password', 'tel', 'number', ''].indexOf(type) !== -1;
+      })
+      .slice(0, 20)
+      .map((field) => ({
+        type: (field.getAttribute('type') || 'text').toLowerCase(),
+        name: field.getAttribute('name') || '',
+        id: field.id || '',
+        autocomplete: field.getAttribute('autocomplete') || '',
+        placeholder: field.getAttribute('placeholder') || '',
+      }));
+  }
+
+  function setFieldValue(field, value) {
+    var proto =
+      field.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+    var descriptor = Object.getOwnPropertyDescriptor(proto, 'value');
+    if (descriptor?.set) descriptor.set.call(field, value);
+    else field.value = value;
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    field.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function autofill(fields) {
+    var filled = 0;
+    (fields || []).forEach((spec) => {
+      var field = null;
+      if (spec.selector) field = document.querySelector(spec.selector);
+      if (!field && spec.autocomplete) {
+        field = document.querySelector(
+          `input[autocomplete="${spec.autocomplete.replace(/"/g, '')}"]`,
+        );
+      }
+      if (!field && spec.name) {
+        field = document.querySelector(`input[name="${spec.name.replace(/"/g, '')}"]`);
+      }
+      if (!field && spec.type) {
+        field = document.querySelector(`input[type="${spec.type.replace(/"/g, '')}"]`);
+      }
+      if (field) {
+        setFieldValue(field, spec.value);
+        filled += 1;
+      }
+    });
+    return filled;
+  }
+
+  // Find in page with highlight marks.
+  var findState = { query: '', marks: [], index: -1 };
+  function clearFind() {
+    findState.marks.forEach((mark) => {
+      var parentNode = mark.parentNode;
+      if (parentNode) {
+        parentNode.replaceChild(document.createTextNode(mark.textContent), mark);
+        parentNode.normalize();
+      }
+    });
+    findState = { query: '', marks: [], index: -1 };
+  }
+  function findInPage(query, direction) {
+    if (!query) {
+      clearFind();
+      return { count: 0, index: -1 };
+    }
+    if (query !== findState.query) {
+      clearFind();
+      findState.query = query;
+      var lower = query.toLowerCase();
+      var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: (node) => {
+          if (!node.nodeValue || node.nodeValue.toLowerCase().indexOf(lower) === -1) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          var parentTag = node.parentNode?.tagName;
+          if (parentTag === 'SCRIPT' || parentTag === 'STYLE' || parentTag === 'TEXTAREA') {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        },
+      });
+      var nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.slice(0, 500).forEach((node) => {
+        var text = node.nodeValue;
+        var fragment = document.createDocumentFragment();
+        var position = 0;
+        var matchAt = text.toLowerCase().indexOf(lower, position);
+        while (matchAt !== -1) {
+          fragment.appendChild(document.createTextNode(text.slice(position, matchAt)));
+          var mark = document.createElement('mark');
+          mark.setAttribute('data-dockflow-find', 'true');
+          mark.style.background = '#facc15';
+          mark.style.color = '#000';
+          mark.textContent = text.slice(matchAt, matchAt + query.length);
+          fragment.appendChild(mark);
+          findState.marks.push(mark);
+          position = matchAt + query.length;
+          matchAt = text.toLowerCase().indexOf(lower, position);
+        }
+        fragment.appendChild(document.createTextNode(text.slice(position)));
+        node.parentNode.replaceChild(fragment, node);
+      });
+      findState.index = findState.marks.length > 0 ? 0 : -1;
+    } else if (findState.marks.length > 0) {
+      findState.index =
+        (findState.index + (direction === 'prev' ? -1 : 1) + findState.marks.length) %
+        findState.marks.length;
+    }
+    findState.marks.forEach((mark, index) => {
+      mark.style.background = index === findState.index ? '#f97316' : '#facc15';
+    });
+    var current = findState.marks[findState.index];
+    if (current) current.scrollIntoView({ block: 'center' });
+    return { count: findState.marks.length, index: findState.index };
+  }
+
+  // navigator.credentials override installation point (keychain agent).
+  // Requests are forwarded to the parent panel, which relays them to the
+  // keychain logic and posts back a serialisable result. See
+  // src/lib/browser-bridge.ts for the exact protocol.
+  var credentialRequests = {};
+  var credentialCounter = 0;
+  function installCredentialsOverride() {
+    if (self.__dockflowCredentialsInstalled) return true;
+    self.__dockflowCredentialsInstalled = true;
+    var original = navigator.credentials;
+    function request(operation, options) {
+      return new Promise((resolve, reject) => {
+        var id = `cred-${++credentialCounter}`;
+        credentialRequests[id] = { resolve: resolve, reject: reject };
+        postEvent('credentials-request', {
+          id: id,
+          operation: operation,
+          url: realUrl(),
+          origin: new URL(realUrl()).origin,
+          options: serialisableCredentialOptions(options),
+        });
+        setTimeout(() => {
+          if (credentialRequests[id]) {
+            delete credentialRequests[id];
+            reject(new DOMException('Dockflow keychain timed out', 'NotAllowedError'));
+          }
+        }, 120000);
+      });
+    }
+    var override = {
+      get: (options) => {
+        if (options && (options.publicKey || options.password)) return request('get', options);
+        return original.get.call(original, options);
+      },
+      create: (options) => {
+        if (options && (options.publicKey || options.password)) return request('create', options);
+        return original.create.call(original, options);
+      },
+      store: (credential) => request('store', { credential: serialisableCredential(credential) }),
+      preventSilentAccess: () =>
+        original.preventSilentAccess
+          ? original.preventSilentAccess.call(original)
+          : Promise.resolve(),
+    };
+    try {
+      Object.defineProperty(navigator, 'credentials', {
+        value: override,
+        configurable: true,
+      });
+    } catch (_e) {
+      return false;
+    }
+    return true;
+  }
+  function serialisableCredentialOptions(options) {
+    try {
+      return JSON.parse(
+        JSON.stringify(options, (_key, value) => {
+          if (value instanceof ArrayBuffer) {
+            return { __dockflowArrayBuffer: Array.from(new Uint8Array(value)) };
+          }
+          if (ArrayBuffer.isView(value)) {
+            return { __dockflowArrayBuffer: Array.from(new Uint8Array(value.buffer)) };
+          }
+          return value;
+        }),
+      );
+    } catch (_e) {
+      return {};
+    }
+  }
+  function serialisableCredential(credential) {
+    if (!credential) return null;
+    return {
+      id: credential.id,
+      type: credential.type,
+      rawId:
+        credential.rawId instanceof ArrayBuffer
+          ? Array.from(new Uint8Array(credential.rawId))
+          : undefined,
+    };
+  }
+
+  var erudaVisible = false;
+  function toggleEruda(source) {
+    if (!self.eruda && source) {
+      // Source is fetched by the panel (same-origin asset) and handed
+      // over so the proxied page never fetches Dockflow URLs itself.
+      new Function(source)();
+    }
+    if (!self.eruda) return false;
+    if (!self.__dockflowErudaInit) {
+      self.eruda.init();
+      self.__dockflowErudaInit = true;
+      erudaVisible = true;
+    } else if (erudaVisible) {
+      self.eruda.hide();
+      erudaVisible = false;
+    } else {
+      self.eruda.show();
+      erudaVisible = true;
+    }
+    return erudaVisible;
+  }
+
+  window.addEventListener('message', (event) => {
+    var data = event.data;
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'dockflow-browser:credentials-response') {
+      var pending = credentialRequests[data.id];
+      if (pending) {
+        delete credentialRequests[data.id];
+        if (data.error) {
+          pending.reject(
+            new DOMException(
+              data.error.message || 'Keychain error',
+              data.error.name || 'NotAllowedError',
+            ),
+          );
+        } else {
+          pending.resolve(data.result || null);
+        }
+      }
+      return;
+    }
+    if (data.type !== 'dockflow-browser:command') return;
+    var payload = data.payload || {};
+    var result;
+    try {
+      switch (data.command) {
+        case 'find':
+          result = findInPage(payload.query || '', payload.direction);
+          break;
+        case 'find-clear':
+          clearFind();
+          result = { count: 0, index: -1 };
+          break;
+        case 'zoom':
+          document.documentElement.style.zoom = String(payload.factor || 1);
+          result = { factor: payload.factor || 1 };
+          break;
+        case 'eruda-toggle':
+          result = { visible: toggleEruda(payload.source) };
+          break;
+        case 'autofill':
+          result = { filled: autofill(payload.fields) };
+          break;
+        case 'credentials-install':
+          if (payload.source) new Function(payload.source)();
+          result = { installed: installCredentialsOverride() };
+          break;
+        case 'extension-check':
+          result = {
+            present: Boolean(self.__dockflowExtension),
+            version: self.__dockflowExtension?.version || null,
+          };
+          break;
+        case 'collect-fields':
+          result = { fields: collectFields(), url: realUrl() };
+          break;
+        case 'stop':
+          window.stop();
+          result = { stopped: true };
+          break;
+        default:
+          result = { unknownCommand: data.command };
+      }
+    } catch (error) {
+      result = { error: error?.message ? error.message : String(error) };
+    }
+    if (data.id) {
+      parent.postMessage(
+        {
+          type: 'dockflow-browser:command-result',
+          id: data.id,
+          command: data.command,
+          result: result,
+        },
+        '*',
+      );
+    }
+  });
+
+  postEvent('ready', { url: realUrl(), title: document.title || '', profile: init.profile });
+})();

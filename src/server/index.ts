@@ -4,19 +4,23 @@ import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { checkDatabase } from '../db';
 import { acpEventsResponse } from './acp';
 import { auth } from './auth';
+import { type BrowserSocketData, browserWebSocketHandlers, handleBrowserRequest } from './browser';
 import { handleChatRequest } from './chat';
+import { handlePdfRequest } from './pdf';
 import { appRouter } from './trpc';
 
 const port = Number(process.env.API_PORT ?? 3001);
 const ROOT = process.cwd();
 const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist', '.venv-litellm']);
 
-interface SocketData {
-  kind: 'terminal' | 'watch';
-  shell?: string;
-  terminal?: InstanceType<typeof Bun.Terminal>;
-  proc?: ReturnType<typeof Bun.spawn>;
-}
+type SocketData =
+  | {
+      kind: 'terminal' | 'watch';
+      shell?: string;
+      terminal?: InstanceType<typeof Bun.Terminal>;
+      proc?: ReturnType<typeof Bun.spawn>;
+    }
+  | BrowserSocketData;
 
 type Socket = Bun.ServerWebSocket<SocketData>;
 
@@ -82,6 +86,7 @@ function ensureWatcher(): void {
 const server = Bun.serve<SocketData>({
   hostname: '127.0.0.1',
   port,
+  // @ts-expect-error Bun fetch may return undefined after WS upgrade
   async fetch(request, bunServer) {
     const url = new URL(request.url);
 
@@ -122,6 +127,19 @@ const server = Bun.serve<SocketData>({
       return response ?? Response.json({ error: 'unknown-session' }, { status: 404 });
     }
 
+    if (url.pathname.startsWith('/api/browser/')) {
+      const session = await auth.api.getSession({ headers: request.headers });
+      return handleBrowserRequest(request, {
+        session,
+        upgrade: (data) => bunServer.upgrade(request, { data }),
+      });
+    }
+
+    if (url.pathname.startsWith('/api/pdf/')) {
+      const response = await handlePdfRequest(request);
+      if (response) return response;
+    }
+
     if (url.pathname === '/api/health') {
       return Response.json(
         { ok: true, database: await checkDatabase() },
@@ -145,6 +163,10 @@ const server = Bun.serve<SocketData>({
   },
   websocket: {
     open(ws) {
+      if (ws.data.kind === 'browser-wisp' || ws.data.kind === 'browser-ws') {
+        browserWebSocketHandlers.open(ws as never);
+        return;
+      }
       if (ws.data.kind === 'watch') {
         watchSockets.add(ws);
         ensureWatcher();
@@ -172,6 +194,10 @@ const server = Bun.serve<SocketData>({
       ws.data.proc = proc;
     },
     message(ws, message) {
+      if (ws.data.kind === 'browser-wisp' || ws.data.kind === 'browser-ws') {
+        browserWebSocketHandlers.message(ws as never, message);
+        return;
+      }
       if (ws.data.kind === 'watch') return;
       const terminal = ws.data.terminal;
       if (!terminal) return;
@@ -187,6 +213,10 @@ const server = Bun.serve<SocketData>({
       }
     },
     close(ws) {
+      if (ws.data.kind === 'browser-wisp' || ws.data.kind === 'browser-ws') {
+        browserWebSocketHandlers.close(ws as never);
+        return;
+      }
       if (ws.data.kind === 'watch') {
         watchSockets.delete(ws);
         return;

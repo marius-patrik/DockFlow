@@ -1,83 +1,510 @@
-import { GripVertical, Search } from 'lucide-react';
-import { useRef, useState } from 'react';
+import {
+  isValidElement,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
+import { CornerDownLeft, GripVertical, Search, Send } from '@/components/AnimatedIcon';
+import { Tip } from '@/components/Tip';
 import { Kbd, KbdGroup } from '@/components/ui/kbd';
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from '@/components/ui/sidebar';
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
+import {
+  getActiveOmnibarContribution,
+  type OmnibarSuggestion,
+  openGlobalPalette,
+  registerOmnibarFocusHandler,
+  setOmnibarGlobalMode,
+  useActiveOmnibarContribution,
+  useOmnibarMode,
+} from '@/lib/omnibar';
 import { isShellElementPlaced, type ShellRegionId } from '@/lib/shell-layout';
+import { cn } from '@/lib/utils';
 import { useAppStore } from '@/store/app-store';
+
+/**
+ * The omnibar in its placements (header/titlebar, statusbar, sidebar,
+ * floating, hidden), chosen by `general.omnibarLocation` / shell layout.
+ *
+ * The bar is driven by the active panel's omnibar contribution
+ * (lib/omnibar.ts): placeholder, mode chip, value, suggestions, submit.
+ * With no contribution — or after switching via the mode chip — it shows
+ * global mode, which opens the command palette exactly as before (Cmd+K
+ * also opens the palette explicitly; Escape returns to the panel input).
+ */
+
+type OmnibarVariant = 'header' | 'statusbar' | 'sidebar' | 'floating';
 
 function usePaletteBinding(): string {
   useKeybindingsVersion();
   return bindingLabel('palette.open');
 }
 
-/**
- * The omnibar (command palette button) in its five locations, chosen by the
- * `general.omnibarLocation` setting: header | statusbar | sidebar | floating
- * | hidden. Every variant opens the same palette; Cmd+K works regardless.
- */
+function SuggestionIcon({ icon }: { icon: OmnibarSuggestion['icon'] }) {
+  if (!icon) return null;
+  if (isValidElement(icon)) {
+    return <span className="flex shrink-0 items-center">{icon as ReactNode}</span>;
+  }
+  const Icon = icon as React.ComponentType<{ size?: number; className?: string }>;
+  return <Icon size={14} className="shrink-0 text-muted-foreground" />;
+}
 
-function openPalette() {
-  window.dispatchEvent(new CustomEvent('dockflow:open-palette'));
+function OmnibarBar({ variant }: { variant: OmnibarVariant }) {
+  const { t } = useTranslation();
+  const binding = usePaletteBinding();
+  const active = useActiveOmnibarContribution();
+  const { mode, globalOverride } = useOmnibarMode();
+  const contribution = mode === 'panel' ? active?.contribution : undefined;
+
+  const [internalValue, setInternalValue] = useState('');
+  const [focused, setFocused] = useState(false);
+  const [suggestions, setSuggestions] = useState<OmnibarSuggestion[]>([]);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [highlighted, setHighlighted] = useState(-1);
+  const inputRef = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null);
+  const globalButtonRef = useRef<HTMLButtonElement | null>(null);
+  const fetchSeq = useRef(0);
+  // After a clearOnSubmit send/select, don't immediately reopen the
+  // dropdown with empty-query suggestions; next keystroke re-arms it.
+  const suppressSuggestionsRef = useRef(false);
+  const listboxId = useRef(`omnibar-${Math.random().toString(36).slice(2, 8)}`).current;
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+  const hasContributionRef = useRef(Boolean(active));
+  hasContributionRef.current = Boolean(active);
+
+  const value = contribution?.value ?? internalValue;
+  const registrationKey = active?.registrationKey ?? null;
+  const activePanelId = active?.activePanelId ?? null;
+
+  // Seed/reset the uncontrolled value when the driving panel changes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reset keyed by panel/registration only
+  useEffect(() => {
+    setInternalValue(active?.contribution.defaultValue ?? '');
+    setSuggestions([]);
+    setDropdownOpen(false);
+    setHighlighted(-1);
+  }, [registrationKey, activePanelId]);
+
+  // Focus handler for mod+l (omnibar.focus): from global mode, first switch
+  // back to the panel contribution, then focus its input.
+  useEffect(
+    () =>
+      registerOmnibarFocusHandler(() => {
+        if (modeRef.current === 'global' && hasContributionRef.current) {
+          setOmnibarGlobalMode(false);
+          requestAnimationFrame(() => {
+            inputRef.current?.focus();
+            inputRef.current?.select();
+          });
+          return;
+        }
+        const target = inputRef.current ?? globalButtonRef.current;
+        target?.focus();
+        if (inputRef.current) inputRef.current.select();
+      }),
+    [],
+  );
+
+  // Suggestions: debounced, race-safe (stale responses dropped by sequence).
+  const hasSuggestions = Boolean(contribution?.suggestions);
+  const debounceMs = contribution?.suggestionsDebounceMs ?? 150;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: registrationKey refetches when the driving panel changes
+  useEffect(() => {
+    if (!focused || mode !== 'panel' || !hasSuggestions || suppressSuggestionsRef.current) {
+      setDropdownOpen(false);
+      return;
+    }
+    const seq = ++fetchSeq.current;
+    const timer = setTimeout(() => {
+      const fresh = getActiveOmnibarContribution()?.contribution;
+      if (!fresh?.suggestions) return;
+      Promise.resolve()
+        .then(() => fresh.suggestions?.(value))
+        .then((results) => {
+          if (fetchSeq.current !== seq) return;
+          setSuggestions(results ?? []);
+          setHighlighted(-1);
+          setDropdownOpen(true);
+        })
+        .catch(() => {
+          if (fetchSeq.current !== seq) return;
+          setSuggestions([]);
+          setDropdownOpen(true);
+        });
+    }, debounceMs);
+    return () => clearTimeout(timer);
+  }, [focused, mode, hasSuggestions, value, debounceMs, registrationKey]);
+
+  // Multiline auto-grow (chat), capped so the bar overlays rather than pushes.
+  const multiline = Boolean(contribution?.multiline);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: value is the auto-grow signal
+  useEffect(() => {
+    const element = inputRef.current;
+    if (!multiline || !(element instanceof HTMLTextAreaElement)) return;
+    element.style.height = 'auto';
+    element.style.height = `${Math.min(element.scrollHeight, 96)}px`;
+  }, [value, multiline]);
+
+  useEffect(() => {
+    if (highlighted < 0) return;
+    document.getElementById(`${listboxId}-${highlighted}`)?.scrollIntoView({ block: 'nearest' });
+  }, [highlighted, listboxId]);
+
+  const setValue = (next: string) => {
+    setInternalValue(next);
+    getActiveOmnibarContribution()?.contribution.onChange?.(next);
+  };
+
+  const finishInteraction = (clear: boolean) => {
+    setDropdownOpen(false);
+    setHighlighted(-1);
+    if (clear) {
+      setValue('');
+      suppressSuggestionsRef.current = true;
+    }
+    // Chat/terminal-style bars (clearOnSubmit) keep focus for the next line;
+    // search/navigation bars hand focus back to the panel they acted on.
+    if (!clear) inputRef.current?.blur();
+  };
+
+  const selectSuggestion = (suggestion: OmnibarSuggestion) => {
+    if (suggestion.disabled) return;
+    const fresh = getActiveOmnibarContribution()?.contribution;
+    if (suggestion.onSelect) suggestion.onSelect();
+    else if (fresh?.onSelectSuggestion) fresh.onSelectSuggestion(suggestion);
+    else setValue(suggestion.value ?? suggestion.label);
+    finishInteraction(Boolean(fresh?.clearOnSubmit));
+  };
+
+  const submit = () => {
+    const fresh = getActiveOmnibarContribution()?.contribution;
+    if (!fresh?.onSubmit) return;
+    void fresh.onSubmit(value);
+    finishInteraction(Boolean(fresh.clearOnSubmit));
+  };
+
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const fresh = getActiveOmnibarContribution()?.contribution;
+    if (fresh?.keyboard?.onKeyDown?.(event)) return;
+    if (event.key === 'ArrowDown' && hasSuggestions) {
+      event.preventDefault();
+      setDropdownOpen(true);
+      setHighlighted((current) =>
+        suggestions.length === 0 ? -1 : (current + 1) % suggestions.length,
+      );
+    } else if (event.key === 'ArrowUp' && hasSuggestions) {
+      event.preventDefault();
+      setDropdownOpen(true);
+      setHighlighted((current) =>
+        suggestions.length === 0 ? -1 : current <= 0 ? suggestions.length - 1 : current - 1,
+      );
+    } else if (event.key === 'Enter' && !(multiline && event.shiftKey)) {
+      event.preventDefault();
+      const suggestion = dropdownOpen ? suggestions[highlighted] : undefined;
+      if (suggestion) selectSuggestion(suggestion);
+      else submit();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      if (dropdownOpen) {
+        setDropdownOpen(false);
+        setHighlighted(-1);
+      } else if (globalOverride) {
+        setOmnibarGlobalMode(false);
+      } else {
+        inputRef.current?.blur();
+      }
+    } else if (event.key === 'Tab') {
+      setDropdownOpen(false);
+    }
+  };
+
+  const chipClass =
+    'flex h-5 shrink-0 items-center gap-1 rounded-full bg-accent px-1.5 text-[11px] font-medium text-accent-foreground transition-colors hover:bg-accent/70';
+  const barClass = cn(
+    'relative flex min-w-0 items-center gap-1.5 rounded-md border border-border bg-background px-1.5 text-foreground shadow-none transition-colors focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30',
+    // Basis widths are the non-growing size; grow/shrink/basis-auto lets
+    // the shell element's flex settings (wrapper + inner flex-1 in
+    // ShellLayout) actually stretch or compress the bar in any region.
+    // The old fixed w-72/max-w-[45vw] (statusbar) and max-w-md cap
+    // (header) silently overrode flexGrow.
+    variant === 'header' && 'h-7 w-96 max-w-full grow shrink basis-auto',
+    variant === 'statusbar' && 'h-6 w-72 max-w-full grow shrink basis-auto',
+    variant === 'sidebar' && 'h-8 w-full',
+    variant === 'floating' &&
+      'h-9 min-w-0 flex-1 rounded-full border-0 bg-transparent focus-within:ring-0',
+    multiline && 'h-auto items-end py-1',
+    multiline && variant === 'header' && 'mt-1.5 self-start',
+    multiline && variant === 'statusbar' && 'mb-1 self-end',
+    multiline && variant === 'floating' && 'rounded-2xl',
+  );
+
+  if (mode === 'global' || !contribution) {
+    const canReturn = Boolean(active);
+    return (
+      <div className={barClass}>
+        <Tip
+          content={
+            canReturn
+              ? t('omnibar.backToPanel', { defaultValue: 'Back to panel input' })
+              : t('omnibar.global', { defaultValue: 'Global' })
+          }
+        >
+          <button
+            type="button"
+            className={chipClass}
+            aria-label={
+              canReturn
+                ? t('omnibar.backToPanel', { defaultValue: 'Back to panel input' })
+                : t('omnibar.global', { defaultValue: 'Global' })
+            }
+            onClick={() => canReturn && setOmnibarGlobalMode(false)}
+          >
+            <Search size={12} />
+            <span className="max-w-24 truncate">
+              {t('omnibar.global', { defaultValue: 'Global' })}
+            </span>
+          </button>
+        </Tip>
+        <button
+          ref={globalButtonRef}
+          type="button"
+          className="flex min-w-0 flex-1 items-center gap-2 text-left text-muted-foreground"
+          onClick={openGlobalPalette}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && canReturn) {
+              event.preventDefault();
+              setOmnibarGlobalMode(false);
+            }
+          }}
+        >
+          <span
+            className={cn(
+              'min-w-0 flex-1 truncate',
+              variant === 'floating' ? 'text-sm' : 'text-xs',
+            )}
+          >
+            {t('search')}
+          </span>
+          <KbdGroup>
+            <Kbd>{binding}</Kbd>
+          </KbdGroup>
+        </button>
+      </div>
+    );
+  }
+
+  const ModeIcon = contribution.icon ?? Search;
+  const showSubmit = Boolean(contribution.onSubmit) && (value.length > 0 || multiline);
+  const SubmitIcon = multiline ? Send : CornerDownLeft;
+  const showDropdown =
+    dropdownOpen &&
+    focused &&
+    (suggestions.length > 0 ||
+      (value.trim().length > 0 && Boolean(contribution.emptySuggestionsLabel)));
+  let lastGroup: string | undefined;
+
+  const inputProps = {
+    value,
+    placeholder: contribution.placeholder,
+    disabled: contribution.disabled,
+    'aria-label': contribution.placeholder,
+    'aria-expanded': dropdownOpen,
+    'aria-controls': listboxId,
+    'aria-activedescendant': highlighted >= 0 ? `${listboxId}-${highlighted}` : undefined,
+    onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      suppressSuggestionsRef.current = false;
+      setValue(event.target.value);
+    },
+    onKeyDown,
+    onFocus: () => {
+      setFocused(true);
+      if (contribution.selectOnFocus) inputRef.current?.select();
+    },
+    onBlur: () => {
+      setFocused(false);
+      setDropdownOpen(false);
+    },
+    className:
+      'w-full min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
+  };
+
+  return (
+    <div className={cn(barClass, showDropdown && 'z-50')}>
+      <Tip
+        content={t('omnibar.switchToGlobal', { defaultValue: 'Switch to global search' })}
+        shortcut={binding}
+      >
+        <button
+          type="button"
+          className={chipClass}
+          aria-label={t('omnibar.switchToGlobal', { defaultValue: 'Switch to global search' })}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => setOmnibarGlobalMode(true)}
+        >
+          <ModeIcon size={12} />
+          <span className="max-w-24 truncate">{contribution.modeLabel}</span>
+        </button>
+      </Tip>
+      {multiline ? (
+        <textarea
+          {...inputProps}
+          ref={(element) => {
+            inputRef.current = element;
+          }}
+          rows={1}
+          className={cn(
+            inputProps.className,
+            'max-h-24 resize-none overflow-y-auto py-0.5 text-sm',
+          )}
+        />
+      ) : (
+        <input
+          {...inputProps}
+          ref={(element) => {
+            inputRef.current = element;
+          }}
+          type={contribution.inputType ?? 'text'}
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+        />
+      )}
+      {showSubmit ? (
+        <Tip content={contribution.submitLabel ?? t('omnibar.open', { defaultValue: 'Open' })}>
+          <button
+            type="button"
+            aria-label={contribution.submitLabel ?? t('omnibar.open', { defaultValue: 'Open' })}
+            className="flex size-5 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground disabled:opacity-40"
+            disabled={contribution.disabled || (multiline && !value.trim())}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={submit}
+          >
+            <SubmitIcon size={13} />
+          </button>
+        </Tip>
+      ) : (
+        <KbdGroup className="shrink-0">
+          <Kbd>{binding}</Kbd>
+        </KbdGroup>
+      )}
+      {showDropdown ? (
+        <div
+          id={listboxId}
+          role="listbox"
+          aria-label={contribution.modeLabel}
+          className={cn(
+            'absolute left-0 z-50 max-h-80 overflow-y-auto rounded-xl border border-border bg-popover p-1 text-popover-foreground shadow-lg',
+            variant === 'statusbar' ? 'bottom-full mb-1' : 'top-full mt-1',
+            'w-full min-w-72 max-w-[90vw]',
+          )}
+        >
+          {suggestions.length === 0 ? (
+            <p className="px-2 py-3 text-center text-xs text-muted-foreground">
+              {contribution.emptySuggestionsLabel ??
+                t('omnibar.noSuggestions', { defaultValue: 'No suggestions' })}
+            </p>
+          ) : (
+            suggestions.map((suggestion, index) => {
+              const groupHeading =
+                suggestion.group && suggestion.group !== lastGroup ? suggestion.group : null;
+              lastGroup = suggestion.group;
+              return (
+                <div key={suggestion.id}>
+                  {groupHeading ? (
+                    <p className="px-2 pt-1.5 pb-0.5 text-[11px] font-medium text-muted-foreground">
+                      {groupHeading}
+                    </p>
+                  ) : null}
+                  <button
+                    id={`${listboxId}-${index}`}
+                    type="button"
+                    role="option"
+                    aria-selected={index === highlighted}
+                    disabled={suggestion.disabled}
+                    className={cn(
+                      'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm transition-colors disabled:opacity-40',
+                      index === highlighted
+                        ? 'bg-accent text-accent-foreground'
+                        : 'hover:bg-accent/60',
+                    )}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseEnter={() => setHighlighted(index)}
+                    onClick={() => selectSuggestion(suggestion)}
+                  >
+                    <SuggestionIcon icon={suggestion.icon} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate">{suggestion.label}</span>
+                      {suggestion.description ? (
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {suggestion.description}
+                        </span>
+                      ) : null}
+                    </span>
+                  </button>
+                </div>
+              );
+            })
+          )}
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 export function HeaderOmnibar() {
-  const { t } = useTranslation();
-  const binding = usePaletteBinding();
   const location = useAppStore((state) => state.omnibarLocation);
   if (location !== 'header') return <div className="flex-1" />;
-  return (
-    <Button
-      variant="outline"
-      size="sm"
-      className="mx-auto h-7 w-full max-w-md flex-1 justify-start gap-2 text-muted-foreground"
-      onClick={openPalette}
-    >
-      <Search className="size-3.5" />
-      <span className="flex-1 truncate text-left text-xs">{t('search')}</span>
-      <KbdGroup>
-        <Kbd>{binding}</Kbd>
-      </KbdGroup>
-    </Button>
-  );
+  return <OmnibarBar variant="header" />;
 }
 
 export function StatusBarOmnibar() {
-  const { t } = useTranslation();
-  const binding = usePaletteBinding();
   const location = useAppStore((state) => state.omnibarLocation);
   if (location !== 'statusbar') return null;
-  return (
-    <button
-      type="button"
-      onClick={openPalette}
-      className="flex h-6 items-center gap-1.5 rounded-md border border-border px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-    >
-      <Search className="size-3.5" />
-      <span>{t('search')}</span>
-      <Kbd>{binding}</Kbd>
-    </button>
-  );
+  return <OmnibarBar variant="statusbar" />;
+}
+
+function SidebarOmnibarBar() {
+  const { t } = useTranslation();
+  const binding = usePaletteBinding();
+  const { state } = useSidebar();
+  const active = useActiveOmnibarContribution();
+  const { mode } = useOmnibarMode();
+  if (state === 'collapsed') {
+    // Icon-width sidebar: no room for an input, degrade to a button that
+    // opens the palette (panel input returns when the sidebar expands).
+    const Icon = mode === 'panel' ? (active?.contribution.icon ?? Search) : Search;
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            tooltip={`${mode === 'panel' ? (active?.contribution.placeholder ?? t('search')) : t('search')} (${binding})`}
+            onClick={openGlobalPalette}
+          >
+            <Icon size={16} />
+            <span className="flex-1 truncate">{t('search')}</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+  }
+  return <OmnibarBar variant="sidebar" />;
 }
 
 export function SidebarOmnibar() {
-  const { t } = useTranslation();
-  const binding = usePaletteBinding();
   const location = useAppStore((state) => state.omnibarLocation);
   if (location !== 'sidebar') return null;
-  return (
-    <SidebarMenu>
-      <SidebarMenuItem>
-        <SidebarMenuButton tooltip={`${t('search')} (${binding})`} onClick={openPalette}>
-          <Search />
-          <span className="flex-1 truncate">{t('search')}</span>
-          <Kbd className="group-data-[collapsible=icon]:hidden">{binding}</Kbd>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
-    </SidebarMenu>
-  );
+  return <SidebarOmnibarBar />;
 }
 
 const FLOATING_POS_KEY = 'dockflow-omnibar-pos';
@@ -103,8 +530,6 @@ function loadFloatingPos(): FloatingPos {
 }
 
 export function FloatingOmnibar() {
-  const { t } = useTranslation();
-  const binding = usePaletteBinding();
   const location = useAppStore((state) => state.omnibarLocation);
   const omnibarPlaced = useAppStore(
     (state) => state.shellLayoutCustomized && isShellElementPlaced(state.shellLayout, 'omnibar'),
@@ -121,7 +546,7 @@ export function FloatingOmnibar() {
 
   return (
     <div
-      className="fixed z-40 flex h-10 w-80 items-center gap-1 rounded-full border border-border bg-popover pr-3 pl-1 text-popover-foreground shadow-lg"
+      className="fixed z-40 flex w-80 items-center gap-1 rounded-full border border-border bg-popover py-0.5 pr-2 pl-1 text-popover-foreground shadow-lg"
       style={{ left: pos.x, top: pos.y }}
     >
       <button
@@ -156,19 +581,9 @@ export function FloatingOmnibar() {
           }
         }}
       >
-        <GripVertical className="size-4" />
+        <GripVertical size={16} />
       </button>
-      <button
-        type="button"
-        onClick={openPalette}
-        className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm text-muted-foreground"
-      >
-        <Search className="size-4 shrink-0" />
-        <span className="flex-1 truncate">{t('search')}</span>
-        <KbdGroup>
-          <Kbd>{binding}</Kbd>
-        </KbdGroup>
-      </button>
+      <OmnibarBar variant="floating" />
     </div>
   );
 }
@@ -176,46 +591,7 @@ export function FloatingOmnibar() {
 /** Omnibar as a shell-layout element, rendered for whichever region it
  * was placed in (location setting only seeds the initial placement). */
 export function ShellOmnibar({ region }: { region: ShellRegionId }) {
-  const { t } = useTranslation();
-  const binding = usePaletteBinding();
-  if (region === 'sidebar') {
-    return (
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton tooltip={`${t('search')} (${binding})`} onClick={openPalette}>
-            <Search />
-            <span className="flex-1 truncate">{t('search')}</span>
-            <Kbd className="group-data-[collapsible=icon]:hidden">{binding}</Kbd>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    );
-  }
-  if (region === 'statusbar') {
-    return (
-      <button
-        type="button"
-        onClick={openPalette}
-        className="flex h-6 items-center gap-1.5 rounded-md border border-border px-2 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-      >
-        <Search className="size-3.5" />
-        <span>{t('search')}</span>
-        <Kbd>{binding}</Kbd>
-      </button>
-    );
-  }
-  return (
-    <Button
-      variant="outline"
-      size="sm"
-      className="mx-auto h-7 w-full max-w-md justify-start gap-2 text-muted-foreground"
-      onClick={openPalette}
-    >
-      <Search className="size-3.5" />
-      <span className="flex-1 truncate text-left text-xs">{t('search')}</span>
-      <KbdGroup>
-        <Kbd>{binding}</Kbd>
-      </KbdGroup>
-    </Button>
-  );
+  if (region === 'sidebar') return <SidebarOmnibarBar />;
+  if (region === 'statusbar') return <OmnibarBar variant="statusbar" />;
+  return <OmnibarBar variant="header" />;
 }

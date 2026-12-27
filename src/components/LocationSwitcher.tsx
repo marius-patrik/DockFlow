@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { ChevronsUpDown, Database, Workflow } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ChevronsUpDown, Database, Workflow } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Button } from '@/components/ui/button';
 import {

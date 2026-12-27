@@ -1,11 +1,28 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
+import { isDocumentPath, openDocumentPath } from '@/lib/document';
 import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
 
-/** Versioned Dockview layout blob, persisted locally and synced to Postgres. */
+/** Where the secondary panel area (Dockview edge group) sits. */
+export type SecondaryPanelLocation = 'bottom' | 'right' | 'left' | 'top';
+
+/**
+ * Versioned Dockview layout blob, persisted locally and synced to Postgres.
+ * The secondary area's tabs/size/visibility ride inside `layout` itself
+ * (Dockview serializes edge groups); `secondary` is the version-safe meta
+ * the serialized form cannot express unambiguously (an empty secondary
+ * auto-collapses, so "open but empty" needs this flag). Old blobs without
+ * it load fine: open state is derived from the edge group, if any.
+ */
 export interface LayoutBlob {
   version: 1;
   layout: unknown;
+  secondary?: {
+    open: boolean;
+    location: SecondaryPanelLocation;
+    /** Expanded size in px along the location's axis, when known. */
+    size?: number;
+  };
 }
 
 export type OmnibarLocation = 'header' | 'statusbar' | 'sidebar' | 'hidden' | 'floating';
@@ -49,6 +66,16 @@ interface AppState {
   shellLayoutCustomized: boolean;
   shellEditMode: boolean;
   selectedShellInstance: string | null;
+  /** Secondary panel area, mirrored from the Dockview edge group by
+   * lib/layout (open = visible + expanded; tabs retained while closed).
+   * Location mirrors `general.secondaryPanelLocation`. Persisted locally
+   * for instant toggle icon/state; account copy rides the layout blob +
+   * settings record. */
+  secondaryOpen: boolean;
+  secondaryLocation: SecondaryPanelLocation;
+  secondaryEmpty: boolean;
+  /** Expanded size in px along the location axis (0 until laid out). */
+  secondarySize: number;
   diagramRequest: { key: string | null; name: string; nonce: number } | null;
   dbTableRequest: { schema: string; table: string; nonce: number } | null;
   setActivePanelId: (id: string | null) => void;
@@ -68,6 +95,12 @@ interface AppState {
   setShellLayout: (config: ShellLayoutConfig, customized: boolean) => void;
   setShellEditMode: (edit: boolean) => void;
   setSelectedShellInstance: (instanceId: string | null) => void;
+  setSecondaryState: (state: {
+    open?: boolean;
+    location?: SecondaryPanelLocation;
+    empty?: boolean;
+    size?: number;
+  }) => void;
   requestDiagram: (key: string | null, name: string) => void;
   requestDbTable: (schema: string, table: string) => void;
 }
@@ -96,12 +129,27 @@ export const useAppStore = create<AppState>()(
       authDialogOpen: false,
       omnibarLocation: 'header',
       tabDisplay: 'icon-text',
-      pinnedPanels: ['files', 'git', 'github', 'editor', 'flow', 'data', 'chat', 'terminal'],
+      pinnedPanels: [
+        'files',
+        'git',
+        'github',
+        'editor',
+        'flow',
+        'data',
+        'chat',
+        'browser',
+        'keychain',
+        'terminal',
+      ],
       resolvedTheme: 'dark',
       shellLayout: defaultShellLayout(),
       shellLayoutCustomized: false,
       shellEditMode: false,
       selectedShellInstance: null,
+      secondaryOpen: false,
+      secondaryLocation: 'bottom',
+      secondaryEmpty: true,
+      secondarySize: 0,
       diagramRequest: null,
       dbTableRequest: null,
       setActivePanelId: (id) => set({ activePanelId: id }),
@@ -122,6 +170,10 @@ export const useAppStore = create<AppState>()(
             : { dirtyFiles: { ...state.dirtyFiles, [path]: dirty } },
         ),
       openFile: (path) => {
+        if (isDocumentPath(path)) {
+          openDocumentPath(path);
+          return;
+        }
         set((state) => ({
           selectedFile: path,
           recentFiles: [path, ...state.recentFiles.filter((entry) => entry !== path)].slice(0, 20),
@@ -149,6 +201,13 @@ export const useAppStore = create<AppState>()(
       setShellEditMode: (edit) =>
         set(edit ? { shellEditMode: true } : { shellEditMode: false, selectedShellInstance: null }),
       setSelectedShellInstance: (instanceId) => set({ selectedShellInstance: instanceId }),
+      setSecondaryState: (state) =>
+        set({
+          ...(state.open !== undefined ? { secondaryOpen: state.open } : {}),
+          ...(state.location !== undefined ? { secondaryLocation: state.location } : {}),
+          ...(state.empty !== undefined ? { secondaryEmpty: state.empty } : {}),
+          ...(state.size !== undefined ? { secondarySize: state.size } : {}),
+        }),
       requestDiagram: (key, name) => set({ diagramRequest: { key, name, nonce: Date.now() } }),
       requestDbTable: (schema, table) =>
         set({ dbTableRequest: { schema, table, nonce: Date.now() } }),
@@ -163,6 +222,9 @@ export const useAppStore = create<AppState>()(
         tabDisplay: state.tabDisplay,
         pinnedPanels: state.pinnedPanels,
         recentFiles: state.recentFiles,
+        secondaryOpen: state.secondaryOpen,
+        secondaryLocation: state.secondaryLocation,
+        secondarySize: state.secondarySize,
       }),
     },
   ),

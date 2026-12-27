@@ -14,11 +14,11 @@
               "value": "en"
             },
             {
-              "label": "\u010ce\u0161tina",
+              "label": "Čeština",
               "value": "cs"
             },
             {
-              "label": "Sloven\u010dina",
+              "label": "Slovenčina",
               "value": "sk"
             }
           ],
@@ -77,6 +77,18 @@
               "value": "chat"
             },
             {
+              "label": "Browser",
+              "value": "browser"
+            },
+            {
+              "label": "Keychain",
+              "value": "keychain"
+            },
+            {
+              "label": "Document",
+              "value": "document"
+            },
+            {
               "label": "Terminal",
               "value": "terminal"
             },
@@ -88,8 +100,8 @@
           "type": "select"
         },
         {
-          "default": "header",
-          "description": "Where the command palette button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins.",
+          "default": "statusbar",
+          "description": "Where the command palette button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins.",
           "key": "general.omnibarLocation",
           "label": "Omnibar location",
           "options": [
@@ -108,6 +120,56 @@
             {
               "label": "Floating (draggable)",
               "value": "floating"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            }
+          ],
+          "type": "select"
+        },
+        {
+          "default": "bottom",
+          "description": "Where the secondary panel area opens. Applies immediately, moving its tabs. Toggle it with the secondary panel button or its keybinding.",
+          "key": "general.secondaryPanelLocation",
+          "label": "Secondary panel location",
+          "options": [
+            {
+              "label": "Bottom",
+              "value": "bottom"
+            },
+            {
+              "label": "Right",
+              "value": "right"
+            },
+            {
+              "label": "Left",
+              "value": "left"
+            },
+            {
+              "label": "Top",
+              "value": "top"
+            }
+          ],
+          "type": "select"
+        },
+        {
+          "default": "statusbar",
+          "description": "Where the secondary panel toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View → Edit shell layout) the layout wins and the button can be placed in any region.",
+          "key": "general.secondaryPanelToggleLocation",
+          "label": "Secondary panel toggle location",
+          "options": [
+            {
+              "label": "Status bar",
+              "value": "statusbar"
+            },
+            {
+              "label": "Titlebar",
+              "value": "header"
+            },
+            {
+              "label": "Sidebar",
+              "value": "sidebar"
             },
             {
               "label": "Hidden",
@@ -316,10 +378,63 @@
           "type": "select"
         },
         {
+          "default": "pill",
+          "description": "How panel tabs look. Applies immediately.",
+          "key": "appearance.tabStyle",
+          "label": "Tab style",
+          "options": [
+            {
+              "label": "Pill",
+              "value": "pill"
+            },
+            {
+              "label": "Molded",
+              "value": "molded"
+            },
+            {
+              "label": "Filled",
+              "value": "filled"
+            },
+            {
+              "label": "Bottom line",
+              "value": "bottom-line"
+            },
+            {
+              "label": "Top line",
+              "value": "top-line"
+            }
+          ],
+          "type": "select"
+        },
+        {
+          "default": "right",
+          "description": "Where the + button sits in each tab bar: with the layout controls on the right, or immediately after the last tab. Applies immediately.",
+          "key": "appearance.tabPlusAlignment",
+          "label": "New tab button",
+          "options": [
+            {
+              "label": "Right, with layout controls",
+              "value": "right"
+            },
+            {
+              "label": "After last tab",
+              "value": "after-tabs"
+            }
+          ],
+          "type": "select"
+        },
+        {
+          "default": true,
+          "description": "Animate icons on hover. Respects your system reduced-motion setting.",
+          "key": "appearance.animateIcons",
+          "label": "Animate icons",
+          "type": "boolean"
+        },
+        {
           "key": "appearance.sidebarPosition",
           "label": "Sidebar position",
           "type": "select",
-          "default": "left",
+          "default": "right",
           "options": [
             {
               "label": "Left",
@@ -363,7 +478,7 @@
           "label": "Titlebar placement",
           "description": "Full width spans over the sidebar; next to sidebar insets it beside the sidebar.",
           "type": "select",
-          "default": "full",
+          "default": "inset",
           "options": [
             {
               "label": "Full width",
@@ -380,7 +495,7 @@
           "label": "Status bar placement",
           "description": "Full width spans under the sidebar; next to sidebar insets it beside the sidebar.",
           "type": "select",
-          "default": "full",
+          "default": "inset",
           "options": [
             {
               "label": "Full width",
@@ -569,7 +684,7 @@
           "description": "System prompt sent with every model chat request. Empty = none.",
           "key": "chat.systemPrompt",
           "label": "System prompt",
-          "placeholder": "You are a helpful assistant\u2026",
+          "placeholder": "You are a helpful assistant…",
           "type": "textarea"
         },
         {
@@ -593,6 +708,172 @@
       ],
       "id": "chat",
       "title": "Chat"
+    },
+    {
+      "id": "browser",
+      "title": "Browser",
+      "description": "Proxied web browser (scramjet) behaviour.",
+      "fields": [
+        {
+          "key": "browser.searchEngine",
+          "label": "Search engine",
+          "type": "select",
+          "default": "duckduckgo",
+          "options": [
+            {
+              "label": "DuckDuckGo",
+              "value": "duckduckgo"
+            },
+            {
+              "label": "Google",
+              "value": "google"
+            },
+            {
+              "label": "Bing",
+              "value": "bing"
+            },
+            {
+              "label": "Brave",
+              "value": "brave"
+            },
+            {
+              "label": "Startpage",
+              "value": "startpage"
+            },
+            {
+              "label": "Ecosia",
+              "value": "ecosia"
+            }
+          ]
+        },
+        {
+          "key": "browser.homepage",
+          "label": "Homepage",
+          "type": "text",
+          "default": "about:newtab",
+          "description": "URL opened by the Home button. about:newtab shows the new-tab page."
+        },
+        {
+          "key": "browser.adBlock",
+          "label": "Block ads & trackers",
+          "type": "boolean",
+          "default": true,
+          "description": "Built-in domain blocklist enforced in the service worker, fetch transport and wisp endpoint."
+        },
+        {
+          "key": "browser.allowLocalNetwork",
+          "label": "Allow local network sites",
+          "type": "boolean",
+          "default": false,
+          "description": "Allow browsing localhost / LAN addresses. Off blocks private and loopback destinations (SSRF guard)."
+        },
+        {
+          "key": "browser.pdfHandoff",
+          "label": "Open PDFs in the Document panel",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "browser.restoreSession",
+          "label": "Restore tabs on launch",
+          "type": "boolean",
+          "default": true,
+          "description": "Persist open tabs (localStorage + account) and offer restore on the new-tab page."
+        },
+        {
+          "key": "browser.keychainAutofill",
+          "label": "Keychain autofill",
+          "type": "boolean",
+          "default": true,
+          "description": "Detect login forms and install the navigator.credentials bridge for the keychain."
+        },
+        {
+          "key": "browser.defaultZoom",
+          "label": "Default zoom",
+          "type": "slider",
+          "default": 1,
+          "min": 0.25,
+          "max": 3,
+          "step": 0.05
+        }
+      ]
+    },
+    {
+      "id": "keychain",
+      "title": "Keychain",
+      "description": "Password manager vault behaviour.",
+      "fields": [
+        {
+          "key": "keychain.autoLockMinutes",
+          "label": "Auto-lock after (minutes)",
+          "description": "Lock the vault after this much inactivity. 0 = never.",
+          "type": "number",
+          "default": 15,
+          "min": 0,
+          "max": 240
+        },
+        {
+          "key": "keychain.clipboardClearSeconds",
+          "label": "Clear clipboard after (seconds)",
+          "description": "Clear copied secrets from the clipboard after this delay. 0 = never.",
+          "type": "number",
+          "default": 30,
+          "min": 0,
+          "max": 600
+        }
+      ]
+    },
+    {
+      "id": "document",
+      "title": "Document",
+      "description": "Document editor preferences (WYSIWYG, Typst, LaTeX, Markdown, PDF).",
+      "fields": [
+        {
+          "key": "document.defaultMode",
+          "label": "Open source files in",
+          "type": "select",
+          "default": "source",
+          "options": [
+            {
+              "label": "Source editor (Typst/LaTeX/Markdown)",
+              "value": "source"
+            },
+            {
+              "label": "Visual editor",
+              "value": "wysiwyg"
+            }
+          ]
+        },
+        {
+          "key": "document.autosave",
+          "label": "Autosave",
+          "type": "boolean",
+          "default": true,
+          "description": "Save to the workspace file and your account as you type."
+        },
+        {
+          "key": "pdf.defaultZoom",
+          "label": "PDF default zoom",
+          "type": "select",
+          "default": "fit-width",
+          "options": [
+            {
+              "label": "Fit width",
+              "value": "fit-width"
+            },
+            {
+              "label": "Fit page",
+              "value": "fit-page"
+            }
+          ]
+        },
+        {
+          "key": "pdf.invertInDarkMode",
+          "label": "Invert PDF pages in dark mode",
+          "type": "boolean",
+          "default": false
+        }
+      ]
     }
   ]
 }

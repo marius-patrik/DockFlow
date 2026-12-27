@@ -1,7 +1,8 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronsUpDown, LogIn, LogOut } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { useState } from 'react';
 import { siApple, siGithub, siGoogle } from 'simple-icons';
+import { ChevronsUpDown, LayoutGrid, LogOut } from '@/components/AnimatedIcon';
 import { AccountLanguageMenu, SignedOutLanguageMenu } from '@/components/LanguageMenu';
 import { AccountSettingsItem, SignedOutSettingsButton } from '@/components/SettingsButton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -21,6 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
@@ -32,6 +34,7 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { linkSocial, signIn, signOut, signUp, useSession } from '@/lib/auth-client';
+import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -66,6 +69,9 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
   const queryClient = useQueryClient();
   const { isMobile } = useSidebar();
   const setAuthDialogOpen = useAppStore((state) => state.setAuthDialogOpen);
+  const setShellEditMode = useAppStore((state) => state.setShellEditMode);
+  useKeybindingsVersion();
+  const editLayoutShortcut = bindingLabel('view.edit-shell-layout');
 
   if (isPending) {
     if (variant === 'bar') return <span className="px-2 text-xs text-muted-foreground">…</span>;
@@ -90,6 +96,15 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
             variant="ghost"
             size="sm"
             className="h-7 gap-1.5"
+            aria-label="Edit shell layout"
+            onClick={() => setShellEditMode(true)}
+          >
+            <LayoutGrid className="size-4" /> Edit layout
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 gap-1.5"
             onClick={() => setAuthDialogOpen(true)}
           >
             <LogIn className="size-4" /> Sign in
@@ -104,6 +119,15 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SignedOutLanguageMenu />
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            tooltip={`Edit shell layout${editLayoutShortcut ? ` (${editLayoutShortcut})` : ''}`}
+            onClick={() => setShellEditMode(true)}
+          >
+            <LayoutGrid />
+            <span>Edit shell layout</span>
+          </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton tooltip="Sign in" onClick={() => setAuthDialogOpen(true)}>
@@ -150,6 +174,14 @@ export function AccountMenu({ variant = 'sidebar' }: { variant?: 'sidebar' | 'ba
       <DropdownMenuSeparator />
       <AccountSettingsItem />
       <AccountLanguageMenu />
+      <DropdownMenuItem onClick={() => setShellEditMode(true)}>
+        <LayoutGrid />
+        Edit shell layout
+        {editLayoutShortcut ? (
+          <DropdownMenuShortcut>{editLayoutShortcut}</DropdownMenuShortcut>
+        ) : null}
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
       <DropdownMenuItem
         onClick={async () => {
           await signOut();

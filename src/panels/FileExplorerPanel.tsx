@@ -1,9 +1,43 @@
-import { FilePlus2, FolderPlus, RefreshCw } from 'lucide-react';
+import { FilePlus2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { FileText, FolderPlus, FolderTree, RefreshCw } from '@/components/AnimatedIcon';
 import { FileTree, getFileTreeActions } from '@/components/FileTree';
+import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
+import { useTRPCClient } from '@/lib/trpc';
+import { useAppStore } from '@/store/app-store';
 
 /** Full Files tab: content is the shared file tree; tools live in the toolbar. */
 export function FileExplorerPanel() {
+  const { t } = useTranslation();
+  const client = useTRPCClient();
+  const openFile = useAppStore((state) => state.openFile);
+  const recentFiles = useAppStore((state) => state.recentFiles);
+
+  useOmnibarContribution('files', {
+    placeholder: t('omnibar.filesPlaceholder', { defaultValue: 'Search files…' }),
+    modeLabel: t('files'),
+    icon: FolderTree,
+    emptySuggestionsLabel: t('omnibar.noSuggestions', { defaultValue: 'No files match' }),
+    suggestions: async (query) => {
+      if (!query.trim()) {
+        return recentFiles.slice(0, 8).map((path) => ({
+          id: `recent:${path}`,
+          label: path,
+          icon: FileText,
+          value: path,
+          group: t('recentFiles'),
+          onSelect: () => openFile(path),
+        }));
+      }
+      return fileSearchSuggestions(client, query, openFile, 12, FileText);
+    },
+    onSubmit: async (value) => {
+      const results = await fileSearchSuggestions(client, value, openFile, 1);
+      results[0]?.onSelect?.();
+    },
+  });
+
   useToolbarContributions('files', {
     menus: {
       file: [

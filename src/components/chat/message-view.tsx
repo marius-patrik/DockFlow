@@ -1,17 +1,7 @@
-import {
-  Brain,
-  Check,
-  ChevronRight,
-  Circle,
-  Copy,
-  File as FileIcon,
-  ListTodo,
-  LoaderCircle,
-  Pencil,
-  RotateCcw,
-} from 'lucide-react';
+import { Circle, File as FileIcon, ListTodo, LoaderCircle } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Diff, Hunk, parseDiff } from 'react-diff-view';
+import { Brain, Check, ChevronRight, Copy, RotateCcw, SquarePen } from '@/components/AnimatedIcon';
 import 'react-diff-view/style/index.css';
 import { StreamingText } from '@/components/hairline/streaming-answer';
 import { ToolCall, type ToolCallStatus } from '@/components/hairline/tool-call';
@@ -490,7 +480,7 @@ export function MessageView({
                 onClick={onEdit}
                 aria-label="Edit message"
               >
-                <Pencil className="size-3.5" />
+                <SquarePen className="size-3.5" />
               </Button>
             ) : null}
           </div>

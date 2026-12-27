@@ -20,8 +20,10 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Check, Copy, GripVertical, Plus, RotateCcw, Trash2, X } from 'lucide-react';
-import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
+import { Trash2 } from 'lucide-react';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Check, Copy, GripVertical, Plus, RotateCcw, X } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
 import { SHELL_ELEMENT_RENDERERS } from '@/components/shell-elements';
 import { Button } from '@/components/ui/button';
@@ -60,7 +62,13 @@ import { useAppStore } from '@/store/app-store';
 const REGION_PREFIX = 'region:';
 
 /** Elements hidden when the sidebar is icon-collapsed (pinned + account stay). */
-const COLLAPSED_VISIBLE = new Set(['pinned-list', 'account-menu', 'sidebar-toggle', 'omnibar']);
+const COLLAPSED_VISIBLE = new Set([
+  'pinned-list',
+  'account-menu',
+  'sidebar-toggle',
+  'omnibar',
+  'edit-layout-button',
+]);
 
 let persistTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -131,8 +139,10 @@ function instanceStyle(instance: ShellElementInstance, region: ShellRegionId): C
     opacity: style.opacity,
     marginTop: style.marginAuto && region === 'sidebar' ? 'auto' : undefined,
     marginLeft: style.marginAuto && region !== 'sidebar' ? 'auto' : undefined,
+    // min-*: 0 on the region's main axis, or flex-shrink/basis can never
+    // go below the content size (the omnibar stayed at its fixed width).
     minWidth: 0,
-    minHeight: instance.elementId === 'file-tree' ? 0 : undefined,
+    minHeight: region === 'sidebar' ? 0 : undefined,
   };
 }
 
@@ -201,10 +211,21 @@ function SortableElement({
           <GripVertical className="size-3" />
         </button>
       ) : null}
+      {/* flex-1 in every region: the wrapper above carries the instance's
+          flexGrow/Shrink/Basis, and this inner box must actually fill it
+          or a growing element (omnibar in the status bar) allocates space
+          its content never receives. Children keep their natural size
+          unless they opt into w-full/flex-1 themselves. */}
       <div
-        className={`flex min-w-0 ${region === 'sidebar' ? 'min-h-0 w-full flex-1 flex-col' : 'items-center'} ${
-          editMode ? 'pointer-events-none' : ''
-        }`}
+        className={`flex min-w-0 flex-1 ${
+          region === 'sidebar'
+            ? // Collapsed rail: centre fixed-width children (the 24/28/32px
+              // sidebar toggle) in the 32px column instead of left-aligning
+              // them; w-full children (pinned/account/omnibar menus) are
+              // unaffected. See index.css collapsed-centering block.
+              `min-h-0 w-full flex-col ${collapsedSidebar ? 'items-center' : ''}`
+            : 'items-center'
+        } ${editMode ? 'pointer-events-none' : ''}`}
       >
         {collapsedSidebar && editMode && !COLLAPSED_VISIBLE.has(instance.elementId) ? (
           <span className="truncate px-1 py-1 text-[10px] text-muted-foreground">{def?.label}</span>
@@ -535,8 +556,17 @@ function Inspector() {
 
 function EditPanel() {
   const setEditMode = useAppStore((state) => state.setShellEditMode);
-  return (
-    <div className="fixed top-12 right-3 z-[60] flex max-h-[calc(100dvh-6rem)] w-80 flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl">
+  // Portal to <body>: the panel must never be clipped by the rounded main
+  // card or trapped under a chrome stacking context (titlebar z-20,
+  // floating Dockview groups z-40, menus/dialogs z-50). React context
+  // (DndContext for the palette) still flows through the portal.
+  return createPortal(
+    <div
+      role="dialog"
+      aria-label="Edit shell layout"
+      data-shell-edit-panel=""
+      className="fixed top-12 right-3 z-[100] flex max-h-[calc(100dvh-6rem)] w-80 max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl"
+    >
       <div className="flex items-center gap-2 border-b border-border px-3 py-2">
         <p className="flex-1 text-sm font-semibold">Edit shell layout</p>
         <Button
@@ -580,7 +610,8 @@ function EditPanel() {
           </p>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -592,6 +623,17 @@ export function ShellLayoutProvider({ children }: { children: ReactNode }) {
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+
+  // Esc exits edit mode (the chrome itself is pointer-events-none while
+  // editing, so menu/account entry points can't be used to leave).
+  useEffect(() => {
+    if (!editMode) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') useAppStore.getState().setShellEditMode(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [editMode]);
 
   const regionOfOver = (overId: string): ShellRegionId | null => {
     if (overId.startsWith(REGION_PREFIX))

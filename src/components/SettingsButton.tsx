@@ -1,4 +1,4 @@
-import { Settings } from 'lucide-react';
+import { Settings } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';

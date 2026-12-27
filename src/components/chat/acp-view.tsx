@@ -1,6 +1,7 @@
-import { Bot, CircleAlert, Play, RotateCcw, ShieldAlert, Square } from 'lucide-react';
+import { CircleAlert, ShieldAlert, Square } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Bot, Play, RotateCcw } from '@/components/AnimatedIcon';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';

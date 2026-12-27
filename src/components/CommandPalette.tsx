@@ -1,18 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Columns2, PictureInPicture2, Rows2, Save } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
   ArrowUp,
-  Columns2,
   LogOut,
   Maximize2,
-  PictureInPicture2,
   RefreshCw,
   RotateCcw,
-  Rows2,
-  Save,
+  Search,
   X,
-} from 'lucide-react';
-import { useEffect, useState } from 'react';
+} from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import {
   Command,
@@ -39,6 +38,7 @@ import {
   saveLayout,
   splitPanel,
 } from '@/lib/layout';
+import { setOmnibarPaletteOpen, useActiveOmnibarContribution } from '@/lib/omnibar';
 import { flattenToolbarActions, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
@@ -56,12 +56,20 @@ export function CommandPalette({
   const openFile = useAppStore((state) => state.openFile);
   const activePanelId = useAppStore((state) => state.activePanelId);
   const contributions = useActiveToolbarContributions();
+  const { t } = useTranslation();
+  const omnibarContribution = useActiveOmnibarContribution();
   useKeybindingsVersion();
   const [input, setInput] = useState('');
   const [debounced, setDebounced] = useState('');
 
   useEffect(() => {
     if (!open) setInput('');
+  }, [open]);
+
+  // Cmd+K / omnibar click opens the palette in global mode; closing it
+  // (Escape, select, backdrop) returns the omnibar to the panel input.
+  useEffect(() => {
+    setOmnibarPaletteOpen(open);
   }, [open]);
 
   useEffect(() => {
@@ -98,6 +106,11 @@ export function CommandPalette({
 
   const panelItems = PANEL_IDS.filter((id) => matches(panelTitle(id)));
   const layoutActions = [
+    {
+      label: 'Edit shell layout',
+      icon: Maximize2,
+      action: () => useAppStore.getState().setShellEditMode(true),
+    },
     { label: 'Split right', icon: Columns2, action: () => splitPanel('right') },
     { label: 'Split below', icon: Rows2, action: () => splitPanel('below') },
     { label: 'Float panel', icon: PictureInPicture2, action: floatActivePanel },
@@ -154,6 +167,18 @@ export function CommandPalette({
       }}
     >
       <Command shouldFilter={false}>
+        {omnibarContribution ? (
+          <div className="flex items-center gap-1.5 px-2 pt-1.5 text-[11px] text-muted-foreground">
+            <span className="flex h-5 items-center gap-1 rounded-full bg-accent px-1.5 font-medium text-accent-foreground">
+              <Search size={12} />
+              {t('omnibar.global', { defaultValue: 'Global' })}
+            </span>
+            <span>
+              {omnibarContribution.contribution.modeLabel} ·{' '}
+              {t('omnibar.escToReturn', { defaultValue: 'Esc to return' })}
+            </span>
+          </div>
+        ) : null}
         <CommandInput
           value={input}
           onValueChange={setInput}

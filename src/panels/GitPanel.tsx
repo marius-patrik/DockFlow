@@ -1,16 +1,19 @@
 import { DiffEditor } from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Minus } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Diff, Hunk, markEdits, parseDiff, tokenize } from 'react-diff-view';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
   ArrowUp,
+  FileText,
   GitBranch,
+  GitBranch as GitBranchAnimated,
   GitCommitHorizontal,
-  Minus,
   Plus,
   RefreshCw,
-} from 'lucide-react';
-import { useMemo, useState } from 'react';
-import { Diff, Hunk, markEdits, parseDiff, tokenize } from 'react-diff-view';
+} from '@/components/AnimatedIcon';
 import 'react-diff-view/style/index.css';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
@@ -32,6 +35,7 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { useMonacoTheme } from '@/lib/monaco';
+import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { cn } from '@/lib/utils';
@@ -66,6 +70,7 @@ function languageFor(path: string): string {
 }
 
 export function GitPanel() {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
@@ -133,6 +138,82 @@ export function GitPanel() {
 
   const gitData = status.data;
   const branchList = branches.data?.branches.filter((item) => !item.remote) ?? [];
+
+  // Omnibar: changed-file + branch search; selecting a file opens its diff,
+  // selecting a branch checks it out.
+  useOmnibarContribution('git', {
+    placeholder: t('omnibar.gitPlaceholder', {
+      defaultValue: 'Search changed files and branches…',
+    }),
+    modeLabel: t('git'),
+    icon: GitBranchAnimated,
+    disabled: !session,
+    emptySuggestionsLabel: t('omnibar.noSuggestions', { defaultValue: 'No matches' }),
+    suggestions: (query) => {
+      const needle = query.trim().toLowerCase();
+      const matches = (text: string) => !needle || text.toLowerCase().includes(needle);
+      const files = [
+        ...(gitData?.staged ?? []).map((item) => ({
+          path: item.path,
+          staged: true,
+          untracked: false,
+          status: item.status,
+        })),
+        ...(gitData?.unstaged ?? []).map((item) => ({
+          path: item.path,
+          staged: false,
+          untracked: false,
+          status: item.status,
+        })),
+        ...(gitData?.untracked ?? []).map((path) => ({
+          path,
+          staged: false,
+          untracked: true,
+          status: 'untracked',
+        })),
+      ]
+        .filter((item) => matches(item.path))
+        .slice(0, 10)
+        .map((item) => ({
+          id: `git-file:${item.staged ? 'staged' : 'worktree'}:${item.path}`,
+          label: item.path,
+          description: item.untracked
+            ? 'untracked'
+            : `${item.staged ? 'staged' : 'unstaged'} · ${item.status}`,
+          icon: FileText,
+          group: 'Changed files',
+          onSelect: () =>
+            setSelected({ path: item.path, staged: item.staged, untracked: item.untracked }),
+        }));
+      const branchSuggestions = branchList
+        .filter((item) => matches(item.name))
+        .slice(0, 6)
+        .map((item) => ({
+          id: `git-branch:${item.name}`,
+          label: item.name,
+          description: item.current ? 'current branch' : 'check out',
+          icon: GitBranchAnimated,
+          group: 'Branches',
+          disabled: item.current,
+          onSelect: () => checkout.mutate({ branch: item.name }),
+        }));
+      return [...files, ...branchSuggestions];
+    },
+    onSubmit: (value) => {
+      const needle = value.trim().toLowerCase();
+      if (!needle) return;
+      const file =
+        gitData?.staged.find((item) => item.path.toLowerCase().includes(needle)) ??
+        gitData?.unstaged.find((item) => item.path.toLowerCase().includes(needle));
+      if (file) {
+        setSelected({ path: file.path, staged: gitData?.staged.includes(file) ?? false });
+        return;
+      }
+      const untracked = gitData?.untracked.find((path) => path.toLowerCase().includes(needle));
+      if (untracked) setSelected({ path: untracked, staged: false, untracked: true });
+    },
+  });
+
   useToolbarContributions('git', {
     menus: {
       panel: {

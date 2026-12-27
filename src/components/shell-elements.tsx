@@ -1,33 +1,40 @@
 import { useQuery } from '@tanstack/react-query';
 import {
-  ArrowDown,
-  ArrowUp,
-  Clock,
   Columns2,
   Command,
-  Database,
   FilePlus2,
-  FolderOpen,
-  FolderPlus,
-  GitBranch,
   Info,
-  Keyboard,
-  LayoutGrid,
-  Maximize2,
+  PanelBottom,
   PanelLeft,
+  PanelRight,
+  PanelTop,
   PictureInPicture2,
   PinOff,
-  Redo2,
-  RotateCcw,
   Rows2,
   Save,
-  Search,
-  Settings,
-  Undo2,
-  X,
 } from 'lucide-react';
 import { type ComponentType, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import {
+  ArrowDown,
+  ArrowUp,
+  Clock,
+  Database,
+  FolderOpen,
+  FolderPlus,
+  GitBranch,
+  Keyboard,
+  LayoutGrid,
+  Maximize2,
+  PanelLeftOpen,
+  PanelRightOpen,
+  Redo,
+  RotateCcw,
+  Search,
+  Settings,
+  Undo,
+  X,
+} from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
 import { FileTree, getFileTreeActions } from '@/components/FileTree';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
@@ -70,7 +77,6 @@ import {
   SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
 import { toast } from '@/components/ui/toast';
@@ -87,8 +93,9 @@ import {
   resetLayout,
   saveLayout,
   splitPanel,
+  toggleSecondaryPanel,
 } from '@/lib/layout';
-import { updateSettingsValues } from '@/lib/settings';
+import { updateSettingsValues, useSetting } from '@/lib/settings';
 import type { ShellElementInstance, ShellRegionId } from '@/lib/shell-layout';
 import { mergeMenuItems, type ToolbarAction, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -111,7 +118,9 @@ function openPalette() {
 
 function MenubarElement() {
   const { toggleSidebar } = useSidebar();
+  const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
   const activePanelId = useAppStore((state) => state.activePanelId);
+  const shellEditMode = useAppStore((state) => state.shellEditMode);
   const setShellEditMode = useAppStore((state) => state.setShellEditMode);
   const contributions = useActiveToolbarContributions();
   useKeybindingsVersion();
@@ -165,14 +174,14 @@ function MenubarElement() {
     {
       id: 'edit.undo',
       label: 'Undo',
-      icon: Undo2,
+      icon: Undo,
       shortcut: bindingLabel('edit.undo'),
       onSelect: () => document.execCommand('undo'),
     },
     {
       id: 'edit.redo',
       label: 'Redo',
-      icon: Redo2,
+      icon: Redo,
       shortcut: bindingLabel('edit.redo'),
       onSelect: () => document.execCommand('redo'),
     },
@@ -196,7 +205,7 @@ function MenubarElement() {
     {
       id: 'view.toggle-sidebar',
       label: 'Toggle sidebar',
-      icon: PanelLeft,
+      icon: sidebarPosition === 'right' ? PanelRight : PanelLeft,
       shortcut: bindingLabel('view.toggle-sidebar'),
       onSelect: toggleSidebar,
     },
@@ -217,7 +226,8 @@ function MenubarElement() {
       icon: LayoutGrid,
       shortcut: bindingLabel('view.edit-shell-layout'),
       separatorBefore: true,
-      onSelect: () => setShellEditMode(true),
+      checked: shellEditMode,
+      onSelect: () => setShellEditMode(!shellEditMode),
     },
     {
       id: 'view.split-right',
@@ -604,6 +614,43 @@ function ActivePanelElement({ region }: ShellElementProps) {
   );
 }
 
+/** Standalone entry point into shell layout edit mode, placeable anywhere. */
+function EditLayoutButtonElement({ region }: ShellElementProps) {
+  const setShellEditMode = useAppStore((state) => state.setShellEditMode);
+  useKeybindingsVersion();
+  const shortcut = bindingLabel('view.edit-shell-layout');
+  if (region === 'sidebar') {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            className="h-7"
+            tooltip={`Edit shell layout${shortcut ? ` (${shortcut})` : ''}`}
+            onClick={() => setShellEditMode(true)}
+          >
+            <LayoutGrid size={16} animateOnHover />
+            <span>Edit shell layout</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+  }
+  return (
+    <Tip content="Edit shell layout" shortcut={shortcut || undefined}>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="h-7 gap-1.5 px-1.5 text-xs whitespace-nowrap"
+        aria-label="Edit shell layout"
+        onClick={() => setShellEditMode(true)}
+      >
+        <LayoutGrid className="size-3.5" />
+        Edit layout
+      </Button>
+    </Tip>
+  );
+}
+
 function ClockElement({ region }: ShellElementProps) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -622,8 +669,91 @@ function ClockElement({ region }: ShellElementProps) {
   );
 }
 
+/** Sidebar toggle: PanelLeftOpen when the sidebar sits left,
+ *  PanelRightOpen when it sits right (appearance.sidebarPosition, live).
+ *  Same button geometry as ui/sidebar's SidebarTrigger, which always
+ *  renders PanelLeft. */
+function SidebarToggleElement({ region }: ShellElementProps) {
+  const { toggleSidebar } = useSidebar();
+  const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
+  const Icon = sidebarPosition === 'right' ? PanelRightOpen : PanelLeftOpen;
+  return (
+    <Button
+      data-sidebar="trigger"
+      data-slot="sidebar-trigger"
+      variant="ghost"
+      size="icon-sm"
+      // In the sidebar this is a fixed-width (density-sized 24/28/32px)
+      // button in a flex column: self-center keeps it on the rail midline
+      // when collapsed instead of hugging the left of the 32px column.
+      // In a bar it must not absorb space, so no centering there.
+      className={region === 'sidebar' ? 'self-center' : undefined}
+      aria-label="Toggle sidebar"
+      onClick={toggleSidebar}
+    >
+      <Icon className="size-4" />
+      <span className="sr-only">Toggle Sidebar</span>
+    </Button>
+  );
+}
+
+/**
+ * Secondary panel toggle: icon follows `general.secondaryPanelLocation`
+ * (PanelBottom/Right/Left/Top; lucide-animated has no PanelBottom/Top, so
+ * the plain lucide set keeps all four glyphs consistent). Placeable in
+ * any region via shell layout edit mode; default status bar right.
+ */
+const SECONDARY_PANEL_ICONS = {
+  bottom: PanelBottom,
+  right: PanelRight,
+  left: PanelLeft,
+  top: PanelTop,
+} as const;
+
+function SecondaryPanelToggleElement({ region }: ShellElementProps) {
+  const location = useAppStore((state) => state.secondaryLocation);
+  const open = useAppStore((state) => state.secondaryOpen);
+  useKeybindingsVersion();
+  const shortcut = bindingLabel('view.toggle-secondary-panel');
+  const Icon = SECONDARY_PANEL_ICONS[location];
+  const label = `${open ? 'Hide' : 'Show'} secondary panel (${location})`;
+  if (region === 'sidebar') {
+    return (
+      <SidebarMenu>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            className="h-7"
+            tooltip={`${label}${shortcut ? ` (${shortcut})` : ''}`}
+            isActive={open}
+            aria-pressed={open}
+            onClick={toggleSecondaryPanel}
+          >
+            <Icon className="size-4" />
+            <span>Secondary panel</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      </SidebarMenu>
+    );
+  }
+  return (
+    <Tip content={label} shortcut={shortcut || undefined}>
+      <Button
+        variant="ghost"
+        size="icon"
+        className={`size-7 ${open ? 'bg-accent text-accent-foreground' : ''}`}
+        aria-label={label}
+        aria-pressed={open}
+        onClick={toggleSecondaryPanel}
+      >
+        <Icon className="size-4" />
+      </Button>
+    </Tip>
+  );
+}
+
 export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementProps>> = {
-  'sidebar-toggle': () => <SidebarTrigger />,
+  'sidebar-toggle': SidebarToggleElement,
+  'secondary-panel-toggle': SecondaryPanelToggleElement,
   menubar: () => <MenubarElement />,
   'location-switcher': () => <LocationSwitcher />,
   omnibar: ({ region }) => <ShellOmnibar region={region} />,
@@ -633,6 +763,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'account-menu': ({ region }) => (
     <AccountMenu variant={region === 'sidebar' ? 'sidebar' : 'bar'} />
   ),
+  'edit-layout-button': EditLayoutButtonElement,
   'pinned-list': PinnedListElement,
   'file-tree': () => <FileTreeElement />,
   'git-status': GitStatusElement,
@@ -646,7 +777,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
     ) : (
       <Separator orientation="vertical" className="h-4" />
     ),
-  spacer: () => <span aria-hidden="true" className="block min-h-1 min-w-1" />,
+  spacer: () => <span aria-hidden="true" className="block min-h-1 min-w-1 flex-1 self-stretch" />,
   label: ({ instance, region }) => (
     <span className={`text-xs whitespace-nowrap ${region === 'sidebar' ? 'px-1.5 py-1' : ''}`}>
       {instance.props?.text ?? 'Label'}

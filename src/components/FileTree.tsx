@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronRight, FilePlus2, FolderPlus, Pencil, Search, Trash2 } from 'lucide-react';
+import { FilePlus2, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { ChevronRight, FolderPlus, Search, SquarePen } from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
@@ -193,7 +194,7 @@ export function FileTree({ compact = false }: { compact?: boolean }) {
       </ContextMenuItem>
       <ContextMenuSeparator />
       <ContextMenuItem onClick={() => openDialog({ kind: 'rename', entry })}>
-        <Pencil /> Rename
+        <SquarePen /> Rename
       </ContextMenuItem>
       <ContextMenuItem variant="destructive" onClick={() => openDialog({ kind: 'delete', entry })}>
         <Trash2 /> Delete

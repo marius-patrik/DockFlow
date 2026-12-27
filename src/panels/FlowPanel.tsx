@@ -1,17 +1,9 @@
 import Editor from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  Copy,
-  Download,
-  FilePlus2,
-  ImageDown,
-  Maximize,
-  Minus,
-  Pencil,
-  Plus,
-  Trash2,
-} from 'lucide-react';
+import { FilePlus2, ImageDown, Minus, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Copy, Download, Maximize, Plus, SquarePen, Workflow } from '@/components/AnimatedIcon';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -33,6 +25,7 @@ import {
   registerMermaidLanguage,
 } from '@/lib/mermaid-lang';
 import { useMonacoTheme } from '@/lib/monaco';
+import { useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -130,6 +123,7 @@ function loadMermaid(): Promise<MermaidApi> {
 }
 
 export function FlowPanel() {
+  const { t } = useTranslation();
   const monacoTheme = useMonacoTheme();
   const resolvedTheme = useAppStore((state) => state.resolvedTheme);
   const themeVars = useSetting<unknown>('appearance.themeVars');
@@ -415,6 +409,42 @@ export function FlowPanel() {
     toast.add({ title: 'Code copied' });
   };
 
+  // Omnibar: diagram search; selecting opens the diagram.
+  const openDiagram = (key: string) => {
+    setCurrentKey(key);
+    persistLocal(diagrams, key);
+  };
+  useOmnibarContribution('flow', {
+    placeholder: t('omnibar.flowPlaceholder', { defaultValue: 'Search diagrams…' }),
+    modeLabel: t('mermaid'),
+    icon: Workflow,
+    emptySuggestionsLabel: t('omnibar.noSuggestions', { defaultValue: 'No diagrams match' }),
+    suggestions: (query) => {
+      const needle = query.trim().toLowerCase();
+      return diagrams
+        .filter(
+          (diagram) =>
+            !needle ||
+            diagram.name.toLowerCase().includes(needle) ||
+            diagram.code.toLowerCase().includes(needle),
+        )
+        .slice(0, 12)
+        .map((diagram) => ({
+          id: `diagram:${diagram.key}`,
+          label: diagram.name,
+          description: diagram.key === current?.key ? 'Open now' : undefined,
+          icon: Workflow,
+          group: t('diagrams'),
+          onSelect: () => openDiagram(diagram.key),
+        }));
+    },
+    onSubmit: (value) => {
+      const needle = value.trim().toLowerCase();
+      const match = diagrams.find((diagram) => diagram.name.toLowerCase().includes(needle));
+      if (match) openDiagram(match.key);
+    },
+  });
+
   // No library pane / in-panel tools: everything registers in the toolbar.
   useToolbarContributions('flow', {
     menus: {
@@ -464,7 +494,7 @@ export function FlowPanel() {
           {
             id: 'mermaid.rename',
             label: 'Rename diagram…',
-            icon: Pencil,
+            icon: SquarePen,
             disabled: !current,
             onSelect: () => {
               if (!current) return;

@@ -1,6 +1,7 @@
-import { CircleAlert, Clock, Sparkles } from 'lucide-react';
+import { CircleAlert } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Clock, Sparkles } from '@/components/AnimatedIcon';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -211,8 +212,8 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
           />
         ) : null}
         {poll.kind === 'timed-out' ? (
-          <Alert>
-            <Clock />
+          <Alert className="grid-cols-[auto_1fr] [&>:first-child]:row-span-2 [&>:not(:first-child)]:col-start-2">
+            <Clock className="size-4 translate-y-0.5" />
             <AlertTitle>Still no reply from Percy</AlertTitle>
             <AlertDescription className="flex flex-col items-start gap-2">
               <span>

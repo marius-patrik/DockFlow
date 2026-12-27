@@ -2,21 +2,23 @@ import {
   ClipboardPaste,
   Columns2,
   Command,
-  Copy,
-  LayoutGrid,
-  Maximize2,
   PanelLeft,
   PictureInPicture2,
-  RotateCcw,
   Rows2,
   Save,
   Scissors,
-  Search,
-  Settings,
   TextSelect,
-  X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import {
+  Copy,
+  LayoutGrid,
+  Maximize2,
+  RotateCcw,
+  Search,
+  Settings,
+  X,
+} from '@/components/AnimatedIcon';
 import { ToolbarDropdownItems } from '@/components/toolbar-items';
 import {
   DropdownMenu,
@@ -63,10 +65,12 @@ import { useAppStore } from '@/store/app-store';
  * - text inputs/textareas/contenteditable: cut/copy/paste/select-all.
  * - Dockview tabs: panel window actions.
  * - editor panel chrome (data-context="editor"): save/undo/redo/find.
- * - everywhere else: generic app menu.
+ * - shell chrome regions (titlebar/statusbar/sidebar): generic menu with
+ *   "Edit shell layout" pinned on top.
+ * - everywhere else: generic app menu (also ends with "Edit shell layout").
  */
 
-type MenuContext = 'generic' | 'tab' | 'editor' | 'input';
+type MenuContext = 'generic' | 'tab' | 'editor' | 'input' | 'chrome';
 
 interface MenuState {
   x: number;
@@ -81,6 +85,9 @@ function detectContext(target: HTMLElement): MenuContext | null {
   if (target.closest('input, textarea, [contenteditable="true"]')) return 'input';
   if (target.closest('.dv-tab, .dv-default-tab, .dv-tabs-and-actions-container')) return 'tab';
   if (target.closest('[data-context="editor"]')) return 'editor';
+  // Shell chrome (titlebar / status bar / sidebar regions): generic menu
+  // with "Edit shell layout" pinned on top.
+  if (target.closest('[data-shell-region]')) return 'chrome';
   return 'generic';
 }
 
@@ -90,6 +97,8 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
   const contributions = useActiveToolbarContributions();
   useKeybindingsVersion();
   const pinnedPanels = useAppStore((state) => state.pinnedPanels);
+  const shellEditMode = useAppStore((state) => state.shellEditMode);
+  const setShellEditMode = useAppStore((state) => state.setShellEditMode);
   const [menu, setMenu] = useState<MenuState | null>(null);
   const inputTarget = useRef<HTMLElement | null>(null);
 
@@ -197,6 +206,13 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
     </DropdownMenuItem>
   ) : null;
 
+  const editLayoutItem = (
+    <DropdownMenuItem onClick={() => setShellEditMode(!shellEditMode)}>
+      <LayoutGrid /> {shellEditMode ? 'Exit shell layout edit mode' : 'Edit shell layout'}
+      <DropdownMenuShortcut>{bindingLabel('view.edit-shell-layout')}</DropdownMenuShortcut>
+    </DropdownMenuItem>
+  );
+
   return (
     <DropdownMenu
       open={menu !== null}
@@ -269,6 +285,12 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
             </>
           ) : (
             <>
+              {menu.context === 'chrome' ? (
+                <>
+                  {editLayoutItem}
+                  <DropdownMenuSeparator />
+                </>
+              ) : null}
               {contextBlock}
               {panelActionsBlock}
               <DropdownMenuItem onClick={onOpenPalette}>
@@ -314,6 +336,12 @@ export function GlobalContextMenu({ onOpenPalette }: { onOpenPalette: () => void
               <DropdownMenuItem onClick={() => openPanel('settings')}>
                 <Settings /> Settings
               </DropdownMenuItem>
+              {menu.context === 'generic' ? (
+                <>
+                  <DropdownMenuSeparator />
+                  {editLayoutItem}
+                </>
+              ) : null}
             </>
           )}
         </DropdownMenuContent>

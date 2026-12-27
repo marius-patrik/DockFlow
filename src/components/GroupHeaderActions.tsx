@@ -1,5 +1,6 @@
 import type { IDockviewHeaderActionsProps } from 'dockview-react';
-import { Columns2, Maximize2, Minimize2, PictureInPicture2, Plus, Rows2, X } from 'lucide-react';
+import { Columns2, PictureInPicture2, Rows2 } from 'lucide-react';
+import { Maximize, Minimize, Plus, X } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import {
@@ -13,15 +14,114 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/toast';
 import { openPanelInGroup, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
-import { getSettingsValues } from '@/lib/settings';
+import { getSettingsValues, useSetting } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
+
+/**
+ * Where the "+" new-tab button sits in each group tab bar
+ * (`appearance.tabPlusAlignment`): 'right' (default) with the layout
+ * controls in Dockview's right header-actions slot, or 'after-tabs'
+ * immediately after the last tab in the left header-actions slot (which
+ * Dockview renders between the tab strip and the flexible void area, so
+ * the button hugs the tabs and stays visible when they overflow/scroll).
+ * Unknown/missing values (e.g. before the settings.json field lands) fall
+ * back to 'right'. Live via useSetting; persisted by the settings record.
+ */
+export type TabPlusAlignment = 'right' | 'after-tabs';
+
+function useTabPlusAlignment(): TabPlusAlignment {
+  const value = useSetting<string | undefined>('appearance.tabPlusAlignment');
+  return value === 'after-tabs' ? 'after-tabs' : 'right';
+}
+
+/** The "+" new-tab dropdown; identical in both alignments. */
+function NewTabMenu({
+  group,
+  align,
+}: {
+  group: IDockviewHeaderActionsProps['group'];
+  align: 'start' | 'end';
+}) {
+  return (
+    <DropdownMenu>
+      <Tip content="New tab">
+        <DropdownMenuTrigger
+          render={
+            <button
+              type="button"
+              aria-label="New tab"
+              className="flex size-(--tabbar-control-size) items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) data-popup-open:bg-(--group-control-active-background)"
+              onPointerDown={(event) => event.stopPropagation()}
+            >
+              <Plus className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
+            </button>
+          }
+        />
+      </Tip>
+      <DropdownMenuContent align={align} className="w-52">
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>New tab</DropdownMenuLabel>
+          <DropdownMenuItem onClick={() => openPanelInGroup('editor', group)}>
+            {(() => {
+              const Icon = PANEL_ICONS.editor;
+              return <Icon size={16} animateOnHover />;
+            })()}
+            New file (untitled code)
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => openPanelInGroup('flow', group)}>
+            {(() => {
+              const Icon = PANEL_ICONS.flow;
+              return <Icon size={16} animateOnHover />;
+            })()}
+            New diagram
+          </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Panels</DropdownMenuLabel>
+          {PANEL_IDS.map((id) => {
+            const Icon = PANEL_ICONS[id];
+            return (
+              <DropdownMenuItem key={id} onClick={() => openPanelInGroup(id, group)}>
+                <Icon size={16} animateOnHover />
+                {panelTitle(id)}
+              </DropdownMenuItem>
+            );
+          })}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+/**
+ * Left header-actions slot: only the "+" button, and only in 'after-tabs'
+ * alignment. Dockview places this slot directly after the tab strip
+ * (before the void/drag area and the right controls), in grid and
+ * floating groups alike. Wired as `leftHeaderActionsComponent` in App.
+ */
+export function GroupHeaderLeftActions(props: IDockviewHeaderActionsProps) {
+  const alignment = useTabPlusAlignment();
+  if (alignment !== 'after-tabs') return null;
+  return (
+    <div
+      className="tab-plus-after-tabs ml-(--tabbar-control-gap) flex h-full shrink-0 items-center self-stretch [&_svg]:block"
+      data-group-id={props.group.id}
+    >
+      <NewTabMenu group={props.group} align="start" />
+    </div>
+  );
+}
 
 /**
  * Layout controls in every Dockview group tab bar (right side), acting on
  * that group specifically — split / float / pop out / maximize / close.
+ * The "+" new-tab button leads them unless it is aligned after the tabs
+ * (see GroupHeaderLeftActions).
  */
 export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
   const { api, containerApi, group, panels, activePanel } = props;
+  const alignment = useTabPlusAlignment();
   const dirtyFiles = useAppStore((state) => state.dirtyFiles);
   const maximized = api.isMaximized();
   const canSplit = panels.length > 1 && Boolean(activePanel);
@@ -62,6 +162,7 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
         type="button"
         aria-label={label}
         aria-pressed={options.active || undefined}
+        data-destructive={options.destructive || undefined}
         disabled={options.disabled}
         className={`flex size-(--tabbar-control-size) items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) disabled:pointer-events-none disabled:opacity-(--disabled-opacity) ${
           options.active
@@ -85,57 +186,12 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
 
   return (
     <div
-      className="ml-2 flex h-full shrink-0 items-center gap-(--tabbar-control-gap) self-stretch [&_svg]:block"
+      /* Leading margin = the same gap as between pills/controls, so
+         the last pill and the first control are spaced like pills. */
+      className="ml-(--tabbar-control-gap) flex h-full shrink-0 items-center gap-(--tabbar-control-gap) self-stretch [&_svg]:block"
       data-group-id={group.id}
     >
-      <DropdownMenu>
-        <Tip content="New tab">
-          <DropdownMenuTrigger
-            render={
-              <button
-                type="button"
-                aria-label="New tab"
-                className="flex size-(--tabbar-control-size) items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) data-popup-open:bg-(--group-control-active-background)"
-                onPointerDown={(event) => event.stopPropagation()}
-              >
-                <Plus className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
-              </button>
-            }
-          />
-        </Tip>
-        <DropdownMenuContent align="end" className="w-52">
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>New tab</DropdownMenuLabel>
-            <DropdownMenuItem onClick={() => openPanelInGroup('editor', group)}>
-              {(() => {
-                const Icon = PANEL_ICONS.editor;
-                return <Icon size={16} animateOnHover />;
-              })()}
-              New file (untitled code)
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => openPanelInGroup('flow', group)}>
-              {(() => {
-                const Icon = PANEL_ICONS.flow;
-                return <Icon size={16} animateOnHover />;
-              })()}
-              New diagram
-            </DropdownMenuItem>
-          </DropdownMenuGroup>
-          <DropdownMenuSeparator />
-          <DropdownMenuGroup>
-            <DropdownMenuLabel>Panels</DropdownMenuLabel>
-            {PANEL_IDS.map((id) => {
-              const Icon = PANEL_ICONS[id];
-              return (
-                <DropdownMenuItem key={id} onClick={() => openPanelInGroup(id, group)}>
-                  <Icon size={16} animateOnHover />
-                  {panelTitle(id)}
-                </DropdownMenuItem>
-              );
-            })}
-          </DropdownMenuGroup>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      {alignment === 'right' ? <NewTabMenu group={group} align="end" /> : null}
       {button(
         'Split right',
         <Columns2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,
@@ -156,14 +212,16 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
       {button(
         maximized ? 'Restore group' : 'Maximize group',
         maximized ? (
-          <Minimize2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
+          <Minimize className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
         ) : (
-          <Maximize2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
+          <Maximize className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
         ),
         () => (maximized ? api.exitMaximized() : api.maximize()),
         { active: maximized },
       )}
-      <span aria-hidden="true" className="mx-0.5 h-5 w-(--border-width) bg-(--tab-border)" />
+      {/* No extra margin: the row gap already spaces the separator
+          exactly like every other control. */}
+      <span aria-hidden="true" className="h-5 w-(--border-width) bg-(--tab-border)" />
       {button(
         'Close group',
         <X className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,

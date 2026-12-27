@@ -2,7 +2,10 @@ import { FitAddon } from '@xterm/addon-fit';
 import { Terminal } from '@xterm/xterm';
 import { Eraser } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Terminal as TerminalAnimated } from '@/components/AnimatedIcon';
 import { useSession } from '@/lib/auth-client';
+import { useOmnibarContribution } from '@/lib/omnibar';
 import { useSetting } from '@/lib/settings';
 import { computedThemeVar, themeColorHex } from '@/lib/theme';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -35,8 +38,10 @@ function terminalTheme() {
 }
 
 export function TerminalPanel() {
+  const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
   const terminalRef = useRef<Terminal | null>(null);
+  const socketRef = useRef<WebSocket | null>(null);
   const { data: session, isPending } = useSession();
   const fontSize = useSetting<number>('terminal.fontSize');
   const cursorStyle = useSetting<string>('terminal.cursorStyle');
@@ -70,6 +75,7 @@ export function TerminalPanel() {
     const shellParam = shell ? `?shell=${encodeURIComponent(shell)}` : '';
     const socket = new WebSocket(`${protocol}//${window.location.host}/api/terminal${shellParam}`);
     socket.binaryType = 'arraybuffer';
+    socketRef.current = socket;
 
     socket.onopen = () => {
       socket.send(JSON.stringify({ type: 'resize', cols: terminal.cols, rows: terminal.rows }));
@@ -99,6 +105,7 @@ export function TerminalPanel() {
       dataDisposable.dispose();
       resizeDisposable.dispose();
       socket.close();
+      if (socketRef.current === socket) socketRef.current = null;
       terminal.dispose();
       terminalRef.current = null;
     };
@@ -119,6 +126,25 @@ export function TerminalPanel() {
     terminal.options.theme = terminalTheme();
     terminal.options.fontFamily = computedThemeVar('--font-mono') || terminal.options.fontFamily;
   }, [fontSize, cursorStyle, cursorBlink, scrollback, resolvedTheme, themeVars]);
+
+  // Omnibar command input: submit writes the line + CR to the PTY as one
+  // input frame (echoes in the terminal on submit, not while typing).
+  useOmnibarContribution('terminal', {
+    placeholder: t('omnibar.terminalPlaceholder', {
+      defaultValue: 'Run command in terminal…',
+    }),
+    modeLabel: t('terminal'),
+    icon: TerminalAnimated,
+    disabled: !session,
+    clearOnSubmit: true,
+    submitLabel: t('omnibar.run', { defaultValue: 'Run' }),
+    onSubmit: (value) => {
+      const socket = socketRef.current;
+      if (socket?.readyState === WebSocket.OPEN) {
+        socket.send(JSON.stringify({ type: 'input', data: `${value}\r` }));
+      }
+    },
+  });
 
   useToolbarContributions('terminal', {
     menus: {

@@ -1,7 +1,9 @@
 import Editor from '@monaco-editor/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Redo2, Save, SaveAll, Undo2 } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { Save, SaveAll } from 'lucide-react';
+import { type RefObject, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { FilePenLine, FileText, Redo, Undo } from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelError, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
 import {
@@ -18,10 +20,126 @@ import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { closePanelById, editorPanelId, openFileInEditor } from '@/lib/layout';
 import { useMonacoTheme } from '@/lib/monaco';
+import { fileSearchSuggestions, useOmnibarContribution } from '@/lib/omnibar';
 import { useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
-import { useTRPC } from '@/lib/trpc';
+import { useTRPC, useTRPCClient } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
+
+interface EditorSymbol {
+  name: string;
+  kind: string;
+  line: number;
+}
+
+/**
+ * Regex outline of the open file (no LSP/Monaco document-symbol provider is
+ * wired up): functions, classes, interfaces, types, enums, consts and
+ * markdown headings, with 1-based line numbers.
+ */
+function scanSymbols(content: string): EditorSymbol[] {
+  const symbols: EditorSymbol[] = [];
+  const patterns: Array<[RegExp, string]> = [
+    [/^\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/, 'function'],
+    [/^\s*(?:export\s+)?(?:abstract\s+)?class\s+([A-Za-z_$][\w$]*)/, 'class'],
+    [/^\s*(?:export\s+)?interface\s+([A-Za-z_$][\w$]*)/, 'interface'],
+    [/^\s*(?:export\s+)?type\s+([A-Za-z_$][\w$]*)\s*[=<]/, 'type'],
+    [/^\s*(?:export\s+)?enum\s+([A-Za-z_$][\w$]*)/, 'enum'],
+    [/^\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*[:=]/, 'const'],
+    [/^#{1,6}\s+(.+?)\s*#*$/, 'heading'],
+  ];
+  const lines = content.split('\n', 5000);
+  lines.forEach((text, index) => {
+    for (const [pattern, kind] of patterns) {
+      const match = pattern.exec(text);
+      if (match) {
+        symbols.push({ name: match[1], kind, line: index + 1 });
+        break;
+      }
+    }
+  });
+  return symbols;
+}
+
+type RevealableEditor = {
+  revealLineInCenter: (line: number) => void;
+  setPosition: (position: { lineNumber: number; column: number }) => void;
+  focus: () => void;
+};
+
+/**
+ * Omnibar for Code panels ('editor' untitled + 'editor:<path>' per file):
+ * file search plus the open file's symbol outline; selecting a symbol
+ * reveals its line in Monaco.
+ */
+function useEditorOmnibar(
+  panelId: string,
+  path: string | null,
+  content: string,
+  editorRef: RefObject<RevealableEditor | null>,
+) {
+  const { t } = useTranslation();
+  const client = useTRPCClient();
+  const openFile = useAppStore((state) => state.openFile);
+  const recentFiles = useAppStore((state) => state.recentFiles);
+  const reveal = (line: number) => {
+    const editor = editorRef.current;
+    if (!editor) return;
+    editor.revealLineInCenter(line);
+    editor.setPosition({ lineNumber: line, column: 1 });
+    editor.focus();
+  };
+  useOmnibarContribution(panelId, {
+    placeholder: t('omnibar.editorPlaceholder', {
+      defaultValue: 'Search files and symbols…',
+    }),
+    modeLabel: path ? (path.split('/').pop() ?? path) : t('editor'),
+    icon: FilePenLine,
+    emptySuggestionsLabel: t('omnibar.noSuggestions', { defaultValue: 'No matches' }),
+    suggestions: async (query) => {
+      const needle = query.trim().toLowerCase();
+      if (!needle) {
+        return recentFiles
+          .filter((entry) => entry !== path)
+          .slice(0, 8)
+          .map((entry) => ({
+            id: `recent:${entry}`,
+            label: entry,
+            icon: FileText,
+            value: entry,
+            group: t('recentFiles'),
+            onSelect: () => openFile(entry),
+          }));
+      }
+      const symbolSuggestions = scanSymbols(content)
+        .filter((symbol) => symbol.name.toLowerCase().includes(needle))
+        .slice(0, 6)
+        .map((symbol) => ({
+          id: `symbol:${symbol.line}:${symbol.name}`,
+          label: symbol.name,
+          description: `${symbol.kind} · line ${symbol.line}`,
+          icon: FilePenLine,
+          group: path ? `Symbols in ${path.split('/').pop()}` : 'Symbols',
+          onSelect: () => reveal(symbol.line),
+        }));
+      const fileSuggestions = await fileSearchSuggestions(client, query, openFile, 8, FileText);
+      return [...symbolSuggestions, ...fileSuggestions];
+    },
+    onSubmit: async (value) => {
+      const needle = value.trim().toLowerCase();
+      if (!needle) return;
+      const symbol = scanSymbols(content).find((entry) =>
+        entry.name.toLowerCase().includes(needle),
+      );
+      if (symbol) {
+        reveal(symbol.line);
+        return;
+      }
+      const results = await fileSearchSuggestions(client, value, openFile, 1);
+      results[0]?.onSelect?.();
+    },
+  });
+}
 
 function RealFileEditor({ path }: { path: string }) {
   const monacoTheme = useMonacoTheme();
@@ -91,6 +209,8 @@ function RealFileEditor({ path }: { path: string }) {
 
   // Tools live in the toolbar: Save/Undo/Redo register as contributions
   // for this file's tab (and the legacy 'editor' panel serving it).
+  useEditorOmnibar(editorPanelId(path), path, content, editorRef);
+
   useToolbarContributions(editorPanelId(path), {
     menus: {
       file: [
@@ -108,14 +228,14 @@ function RealFileEditor({ path }: { path: string }) {
         {
           id: 'edit.undo',
           label: 'Undo',
-          icon: Undo2,
+          icon: Undo,
           shortcut: '⌘Z',
           onSelect: () => editorRef.current?.trigger('toolbar', 'undo', null),
         },
         {
           id: 'edit.redo',
           label: 'Redo',
-          icon: Redo2,
+          icon: Redo,
           shortcut: '⇧⌘Z',
           onSelect: () => editorRef.current?.trigger('toolbar', 'redo', null),
         },
@@ -143,14 +263,14 @@ function RealFileEditor({ path }: { path: string }) {
       {
         id: 'edit.undo',
         label: 'Undo',
-        icon: Undo2,
+        icon: Undo,
         shortcut: '⌘Z',
         onSelect: () => editorRef.current?.trigger('toolbar', 'undo', null),
       },
       {
         id: 'edit.redo',
         label: 'Redo',
-        icon: Redo2,
+        icon: Redo,
         shortcut: '⇧⌘Z',
         onSelect: () => editorRef.current?.trigger('toolbar', 'redo', null),
       },
@@ -246,6 +366,8 @@ function UntitledEditor() {
     }),
   );
 
+  useEditorOmnibar('editor', null, content, editorRef);
+
   useToolbarContributions('editor', {
     menus: {
       file: [
@@ -268,14 +390,14 @@ function UntitledEditor() {
         {
           id: 'edit.undo',
           label: 'Undo',
-          icon: Undo2,
+          icon: Undo,
           shortcut: '⌘Z',
           onSelect: () => editorRef.current?.trigger('toolbar', 'undo', null),
         },
         {
           id: 'edit.redo',
           label: 'Redo',
-          icon: Redo2,
+          icon: Redo,
           shortcut: '⇧⌘Z',
           onSelect: () => editorRef.current?.trigger('toolbar', 'redo', null),
         },

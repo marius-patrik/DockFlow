@@ -1,20 +1,22 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Bot,
+  Bot as BotAnimated,
   ChevronDown,
   MessageSquare,
+  MessageSquare as MessageSquareAnimated,
   PanelLeftClose,
   PanelLeftOpen,
-  Pencil,
   Plus,
   RefreshCw,
   Search,
   Sparkles,
+  Sparkles as SparklesAnimated,
   SquarePen,
-  Trash2,
-} from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+} from '@/components/AnimatedIcon';
 import { AcpView } from '@/components/chat/acp-view';
 import {
   type AcpAgent,
@@ -73,6 +75,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { runOmnibarSubmitBridge, useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled, useSetting } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC, useTRPCClient } from '@/lib/trpc';
@@ -286,6 +289,57 @@ export function ChatPanel() {
     onSelect: () => void createConversation('acp', agent),
   }));
 
+  // Omnibar: multiline message input for the selected conversation; submit
+  // bridges to the active view's composer (chat/acp/percy). Empty-query
+  // suggestions switch conversations; typing never opens the dropdown.
+  useOmnibarContribution('chat', {
+    placeholder:
+      selected?.kind === 'percy'
+        ? 'Message Percy…'
+        : selected
+          ? t('messagePlaceholder')
+          : 'Pick a conversation…',
+    modeLabel:
+      selected?.kind === 'percy'
+        ? 'Percy'
+        : selected?.kind === 'acp'
+          ? (agents.find((agent) => agent.id === selected.agentId)?.label ?? t('chat'))
+          : t('chat'),
+    icon:
+      selected?.kind === 'percy'
+        ? SparklesAnimated
+        : selected?.kind === 'acp'
+          ? BotAnimated
+          : MessageSquareAnimated,
+    multiline: true,
+    clearOnSubmit: true,
+    disabled: !session || !selected,
+    submitLabel: t('omnibar.send', { defaultValue: 'Send' }),
+    onSubmit: (value) => {
+      if (value.trim()) runOmnibarSubmitBridge('chat', value);
+    },
+    suggestions: (query) =>
+      query.trim()
+        ? []
+        : conversations.slice(0, 8).map((conversation) => ({
+            id: `conversation:${conversation.id}`,
+            label: conversationTitle(
+              conversation,
+              conversation.kind === 'percy' ? 'Percy' : t('newChat'),
+            ),
+            description:
+              conversation.kind === 'chat' ? (conversation.model ?? undefined) : conversation.kind,
+            icon:
+              conversation.kind === 'percy'
+                ? SparklesAnimated
+                : conversation.kind === 'acp'
+                  ? BotAnimated
+                  : MessageSquareAnimated,
+            group: t('conversations'),
+            onSelect: () => select(conversation),
+          })),
+  });
+
   useToolbarContributions('chat', {
     menus: {
       panel: {
@@ -347,7 +401,7 @@ export function ChatPanel() {
           {
             id: 'chat.rename',
             label: `${t('rename')}…`,
-            icon: Pencil,
+            icon: SquarePen,
             separatorBefore: true,
             disabled: !selected || selected.kind === 'percy',
             onSelect: () => {
@@ -495,7 +549,7 @@ export function ChatPanel() {
                   setRenameValue(title);
                 }}
               >
-                <Pencil /> {t('rename')}…
+                <SquarePen /> {t('rename')}…
               </ContextMenuItem>
               <ContextMenuSeparator />
               <ContextMenuItem variant="destructive" onClick={() => requestDelete(conversation)}>

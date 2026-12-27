@@ -6,29 +6,26 @@ import {
   type LegacyColumnDef,
   useLegacyTable,
 } from '@tanstack/react-table/legacy';
+import { ArrowUpDown, Eraser, KeyRound, Link2, Table2, Trash2, TriangleAlert } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
   ArrowUp,
-  ArrowUpDown,
   ChevronLeft,
   ChevronRight,
   Database,
-  Eraser,
+  Database as DatabaseAnimated,
   Eye,
-  KeyRound,
-  Link2,
+  List,
   PanelLeftClose,
   PanelLeftOpen,
-  Pencil,
   Play,
   Plus,
   RefreshCw,
   Search,
-  Table2,
-  Trash2,
-  TriangleAlert,
-} from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+  SquarePen,
+} from '@/components/AnimatedIcon';
 import { isUnauthorized, PanelEmpty, PanelError, SignInRequired } from '@/components/PanelStates';
 import { Tip } from '@/components/Tip';
 import {
@@ -83,6 +80,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { useMonacoTheme } from '@/lib/monaco';
+import { useOmnibarContribution } from '@/lib/omnibar';
 import { confirmDestructiveEnabled } from '@/lib/settings';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -229,6 +227,7 @@ interface ConfirmState {
 }
 
 export function DatabasePanel() {
+  const { t } = useTranslation();
   const { data: session, isPending } = useSession();
   const trpc = useTRPC();
   const invalidate = useInvalidateDb();
@@ -333,6 +332,69 @@ export function DatabasePanel() {
     setTable(dbTableRequest.table);
     setTab('rows');
   }, [dbTableRequest?.nonce]);
+  // Omnibar: table/schema search, controlled by the sidebar table filter.
+  // Submit opens the first matching table; SQL-looking input jumps to the
+  // SQL tab (its editor state is local to SqlTab, query is not injected).
+  useOmnibarContribution('data', {
+    placeholder: t('omnibar.databasePlaceholder', { defaultValue: 'Search tables…' }),
+    modeLabel: t('database'),
+    icon: DatabaseAnimated,
+    value: tableSearch,
+    disabled: !session,
+    emptySuggestionsLabel: t('omnibar.noSuggestions', { defaultValue: 'No tables match' }),
+    onChange: setTableSearch,
+    suggestions: (query) => {
+      const needle = query.trim().toLowerCase();
+      const tableSuggestions = tableEntries
+        .filter((entry) => !needle || entry.name.toLowerCase().includes(needle))
+        .slice(0, 12)
+        .map((entry) => ({
+          id: `db-table:${schema}.${entry.name}`,
+          label: entry.name,
+          description: `${schema}${entry.type === 'view' ? ' · view' : ''}${
+            entry.rowEstimate >= 0 ? ` · ~${entry.rowEstimate.toLocaleString()} rows` : ''
+          }`,
+          icon: List,
+          group: 'Tables',
+          onSelect: () => {
+            setTable(entry.name);
+            setTab('rows');
+            setTableSearch('');
+          },
+        }));
+      const schemaSuggestions = (schemas.data?.schemas ?? [])
+        .filter((name) => name !== schema && (!needle || name.toLowerCase().includes(needle)))
+        .map((name) => ({
+          id: `db-schema:${name}`,
+          label: name,
+          icon: DatabaseAnimated,
+          group: 'Schemas',
+          onSelect: () => {
+            setSchema(name);
+            setTable(null);
+            setTableSearch('');
+          },
+        }));
+      return [...tableSuggestions, ...schemaSuggestions];
+    },
+    onSubmit: (value) => {
+      const trimmed = value.trim();
+      if (/^(select|insert|update|delete|with)\b/i.test(trimmed)) {
+        setTab('sql');
+        setTableSearch('');
+        return;
+      }
+      const match = tableEntries.find((entry) =>
+        entry.name.toLowerCase().includes(trimmed.toLowerCase()),
+      );
+      if (match) {
+        setTable(match.name);
+        setTab('rows');
+        setTableSearch('');
+      }
+    },
+  });
+
   useToolbarContributions('data', {
     menus: {
       view: [
@@ -395,7 +457,7 @@ export function DatabasePanel() {
           {
             id: 'db.connection.edit',
             label: 'Edit connection…',
-            icon: Pencil,
+            icon: SquarePen,
             disabled: !activeConnection,
             onSelect: () =>
               activeConnection &&
@@ -588,7 +650,7 @@ export function DatabasePanel() {
                         setConnectionDialog({ mode: 'edit', connection: activeConnection })
                       }
                     >
-                      <Pencil />
+                      <SquarePen />
                     </Button>
                   </Tip>
                 ) : null}
@@ -696,7 +758,7 @@ export function DatabasePanel() {
                             setRenameValue(entry.name);
                           }}
                         >
-                          <Pencil /> Rename…
+                          <SquarePen /> Rename…
                         </ContextMenuItem>
                         <ContextMenuItem
                           onClick={() =>
@@ -1064,7 +1126,7 @@ function RowsTab({
                 disabled={!hasPk}
                 onClick={() => setRowForm({ mode: 'edit', row: row.original })}
               >
-                <Pencil className="size-3.5" />
+                <SquarePen className="size-3.5" />
               </Button>
             </Tip>
             <Tip content={hasPk ? 'Delete row' : 'No primary key — delete via SQL'}>
@@ -1555,7 +1617,7 @@ function StructureTab({
                         setRenameValue(column.name);
                       }}
                     >
-                      <Pencil className="size-3.5" />
+                      <SquarePen className="size-3.5" />
                     </Button>
                   </Tip>
                   <Tip content="Drop column">

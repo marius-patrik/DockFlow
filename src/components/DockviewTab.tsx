@@ -1,6 +1,6 @@
 import type { IDockviewPanelHeaderProps } from 'dockview-react';
-import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { X } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { FileTypeIcon } from '@/lib/file-icons';
@@ -28,30 +28,43 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
     ? props.api.id.slice('editor:'.length)
     : (props.params?.path ?? null);
   const dirty = useAppStore((state) => (filePath ? Boolean(state.dirtyFiles[filePath]) : false));
-  const PanelIcon = PANEL_ICONS[props.api.id as PanelId];
+  const iconId = props.api.id.startsWith('browser:')
+    ? 'browser'
+    : props.api.id.startsWith('document:') || props.api.id.startsWith('pdf:')
+      ? 'document'
+      : props.api.id;
+  const PanelIcon = PANEL_ICONS[iconId as PanelId];
   const showIcon = tabDisplay !== 'text';
   const showText = tabDisplay !== 'icon';
   const label = filePath ? (filePath.split('/').pop() ?? filePath) : title;
 
   return (
     <Tip content={filePath ?? label}>
-      <div className="group/tab flex h-full items-center gap-1.5 pr-1 pl-2.5">
+      {/* Geometry (padding/gap/icon+close slots) is owned by the
+          .dv-tab rules in index.css so every tab style/state shares
+          one box; no padding/gap utilities here to stack with it. */}
+      <div className="group/tab flex h-full items-center">
         {showIcon ? (
-          filePath ? (
-            <FileTypeIcon name={label} className="size-3.5" />
-          ) : PanelIcon ? (
-            <PanelIcon size={14} />
-          ) : null
+          /* Fixed 14px icon slot even when a panel has no icon, so
+             the label inset never shifts between tabs. */
+          <span className="flex size-3.5 shrink-0 items-center justify-center">
+            {filePath ? (
+              <FileTypeIcon name={label} className="size-3.5" />
+            ) : PanelIcon ? (
+              <PanelIcon size={14} />
+            ) : null}
+          </span>
         ) : null}
-        {showText ? <span className="max-w-40 truncate">{label}</span> : null}
+        {showText ? <span className="max-w-40 truncate leading-none">{label}</span> : null}
         <span className="relative flex size-4 shrink-0 items-center justify-center">
-          {dirty ? (
-            <span className="size-2 rounded-full bg-foreground/70 group-hover/tab:hidden" />
-          ) : null}
+          {dirty ? <span data-dirty-dot className="size-2 rounded-full bg-foreground/70" /> : null}
           <button
             type="button"
             aria-label={`Close ${label}`}
-            className={`rounded-sm p-0.5 hover:bg-accent ${dirty ? 'hidden group-hover/tab:block' : ''}`}
+            /* Dirty swap is CSS-driven (index.css [data-dirty-close]):
+               unlayered .dv-tab button display beats Tailwind's
+               layered `hidden`, which left dot+button both rendered. */
+            data-dirty-close={dirty || undefined}
             onPointerDown={(event) => event.stopPropagation()}
             onClick={(event) => {
               event.stopPropagation();

@@ -43,7 +43,11 @@ export function AppSidebar() {
         height: `calc(100dvh - ${titlebarPlacement === 'inset' ? '0px' : 'var(--titlebar-height)'} - ${statusbarPlacement === 'inset' ? '0px' : 'var(--statusbar-height)'})`,
       }}
     >
-      <div className="flex min-h-0 flex-1 flex-col px-1 py-1 group-data-[collapsible=icon]:cursor-e-resize group-data-[collapsible=icon]:px-2">
+      {/* Collapsed px-2 is half the centering contract: 48px rail - 8px
+          per side = the 32px column the size-8 menu buttons fill exactly
+          (index.css collapsed-centering block removes every other inset).
+          Resize cursor flips with the side the rail sits on. */}
+      <div className="flex min-h-0 flex-1 flex-col px-1 py-1 group-data-[collapsible=icon]:cursor-e-resize group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:group-data-[side=right]:cursor-w-resize">
         <ShellRegion region="sidebar" onClick={expandOnEmptyClick} />
       </div>
       <SidebarRail />

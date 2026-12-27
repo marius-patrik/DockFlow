@@ -5,12 +5,16 @@ import { checkDatabase } from '../db';
 import { layouts } from '../db/schema';
 import { acpRouter } from './acp';
 import { auth, configuredProviders } from './auth';
+import { browserRouter } from './browser';
 import { chatRouter } from './chat';
 import { databaseRouter } from './database';
 import { diagramsRouter } from './diagrams';
+import { documentRouter } from './document';
 import { filesRouter } from './files';
 import { gitRouter } from './git';
 import { githubProcedures } from './github';
+import { keychainRouter } from './keychain';
+import { pdfRouter } from './pdf';
 import { percyRouter } from './percy';
 import { protectedProcedure, providerAccessToken, providerFetch, requireDb, t } from './procedure';
 import { settingsRouter } from './settings';
@@ -35,6 +39,10 @@ export const appRouter = t.router({
   chat: chatRouter,
   acp: acpRouter,
   percy: percyRouter,
+  browser: browserRouter,
+  keychain: keychainRouter,
+  document: documentRouter,
+  pdf: pdfRouter,
   layouts: t.router({
     get: protectedProcedure.query(async ({ ctx }) => {
       const db = requireDb();

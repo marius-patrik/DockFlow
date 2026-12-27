@@ -2,16 +2,26 @@ import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-quer
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { DockviewReact, themeDark, themeLight } from 'dockview-react';
 import { useEffect, useRef, useState } from 'react';
+import { Plus } from '@/components/AnimatedIcon';
 import { AppFooter } from '@/components/AppFooter';
 import { AppSidebar } from '@/components/AppSidebar';
 import { AuthDialog } from '@/components/AuthControls';
 import { CommandPalette } from '@/components/CommandPalette';
 import { GlobalContextMenu } from '@/components/GlobalContextMenu';
-import { GroupHeaderActions } from '@/components/GroupHeaderActions';
+import { GroupHeaderActions, GroupHeaderLeftActions } from '@/components/GroupHeaderActions';
 import { FloatingOmnibar } from '@/components/Omnibar';
+import { PANEL_ICONS } from '@/components/panel-icons';
 import { ShellLayoutProvider } from '@/components/ShellLayout';
 import { TitleBar } from '@/components/TitleBar';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -35,13 +45,17 @@ import {
   dockviewTabComponents,
   ensureLayoutWiring,
   initLayout,
+  isSecondaryLocation,
   loadLayout,
   maximizeActivePanel,
   openPanel,
+  openPanelInSecondary,
   PANEL_IDS,
   panelTitle,
   setLayoutSyncHandler,
+  setSecondaryPanelLocation,
   splitPanel,
+  toggleSecondaryPanel,
 } from '@/lib/layout';
 import {
   applySettings,
@@ -163,6 +177,61 @@ function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
   );
 }
 
+/**
+ * Empty secondary area: hint + "+" tab-type dropdown, overlaid on the
+ * edge group's content area (below its tab bar). The tab bar's own +
+ * (GroupHeaderActions) works too; this is the discoverable empty state.
+ * Default is empty — no panel is auto-opened here.
+ */
+function SecondaryEmptyHint() {
+  const open = useAppStore((state) => state.secondaryOpen);
+  const empty = useAppStore((state) => state.secondaryEmpty);
+  const location = useAppStore((state) => state.secondaryLocation);
+  const size = useAppStore((state) => state.secondarySize);
+  if (!open || !empty || size <= 0) return null;
+  const style: React.CSSProperties =
+    location === 'bottom'
+      ? { left: 0, right: 0, bottom: 0, height: size }
+      : location === 'top'
+        ? { left: 0, right: 0, top: 0, height: size }
+        : location === 'left'
+          ? { left: 0, top: 0, bottom: 0, width: size }
+          : { right: 0, top: 0, bottom: 0, width: size };
+  return (
+    <div
+      className="pointer-events-none absolute z-10 flex flex-col items-center justify-center gap-2 px-4 pt-(--tabbar-height) text-center"
+      style={style}
+    >
+      <p className="max-w-xs text-sm text-muted-foreground">
+        Secondary panel is empty. Drag a tab here, or add one:
+      </p>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="outline" size="sm" className="pointer-events-auto">
+              <Plus className="size-4" /> Add tab
+            </Button>
+          }
+        />
+        <DropdownMenuContent align="center" className="w-52">
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Open in secondary panel</DropdownMenuLabel>
+            {PANEL_IDS.map((id) => {
+              const Icon = PANEL_ICONS[id];
+              return (
+                <DropdownMenuItem key={id} onClick={() => openPanelInSecondary(id)}>
+                  <Icon size={16} animateOnHover />
+                  {panelTitle(id)}
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
 function DockflowShell() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [layoutReady, setLayoutReady] = useState(false);
@@ -173,6 +242,9 @@ function DockflowShell() {
   const titlebarFull = useSetting<string>('appearance.titlebarPlacement') !== 'inset';
   const statusbarFull = useSetting<string>('appearance.statusbarPlacement') !== 'inset';
   const mainCorners = useSetting<string>('appearance.mainCorners');
+  const secondaryOpen = useAppStore((state) => state.secondaryOpen);
+  const secondaryLocation = useAppStore((state) => state.secondaryLocation);
+  const secondaryLocationSetting = useSetting<string>('general.secondaryPanelLocation');
   const [sidebarOpen, setSidebarOpen] = useState(
     () => loadLocalSettings().values['appearance.sidebarCollapsed'] !== true,
   );
@@ -190,6 +262,16 @@ function DockflowShell() {
   useEffect(() => {
     if (typeof sidebarCollapsed === 'boolean') setSidebarOpen(!sidebarCollapsed);
   }, [sidebarCollapsed]);
+
+  // Secondary panel location setting applies live (moves its tabs).
+  useEffect(() => {
+    if (
+      isSecondaryLocation(secondaryLocationSetting) &&
+      secondaryLocationSetting !== useAppStore.getState().secondaryLocation
+    ) {
+      setSecondaryPanelLocation(secondaryLocationSetting);
+    }
+  }, [secondaryLocationSetting]);
 
   // Account-sync settings changes made outside the Settings panel
   // (pinned panels, keybindings) — debounced, merged record.
@@ -292,6 +374,13 @@ function DockflowShell() {
         handler: () => splitPanel('below'),
       }),
       registerCommand({
+        id: 'view.toggle-secondary-panel',
+        label: 'Toggle secondary panel',
+        category: 'View',
+        defaultBinding: 'mod+j',
+        handler: toggleSecondaryPanel,
+      }),
+      registerCommand({
         id: 'view.edit-shell-layout',
         label: 'Edit shell layout',
         category: 'View',
@@ -353,12 +442,22 @@ function DockflowShell() {
             <AppSidebar />
             <SidebarInset className="min-h-0 min-w-0">
               {!titlebarFull ? <TitleBar /> : null}
+              {/* Uniform --main-inset on all sides: main↔titlebar/sidebar/
+                  statusbar/window edge gaps are identical (incl. bottom
+                  edge → status bar). Secondary gaps reuse the same var
+                  (index.css), so every card gap matches. */}
               <main className="relative min-h-0 flex-1 bg-transparent p-(--main-inset)">
                 <div
                   // No overflow-hidden here: floating windows must be able to
                   // overlap the shell chrome. The grid itself is clipped to
                   // the card radius in index.css (.dv-dockview > .dv-grid-view).
-                  className={`relative h-full border border-(--main-border) bg-(--main-background) text-(--main-foreground) shadow-(--shadow-sm) ${
+                  // With the secondary area open this wrapper goes
+                  // transparent (index.css): main grid and secondary edge
+                  // group become separate cards with a --main-inset gap
+                  // of shell background between them.
+                  data-secondary-open={secondaryOpen || undefined}
+                  data-secondary-location={secondaryLocation}
+                  className={`dockflow-main-card relative h-full border border-(--main-border) bg-(--main-background) text-(--main-foreground) shadow-(--shadow-sm) ${
                     mainCorners === 'straight' ? 'rounded-none' : 'rounded-(--main-radius)'
                   }`}
                   style={
@@ -375,6 +474,7 @@ function DockflowShell() {
                     tabComponents={dockviewTabComponents}
                     defaultTabComponent={dockviewDefaultTabComponent}
                     rightHeaderActionsComponent={GroupHeaderActions}
+                    leftHeaderActionsComponent={GroupHeaderLeftActions}
                     // No dedicated drag bar above floating groups: the tab
                     // bar's empty space is the move handle (shift+drag /
                     // long-press redocks, per Dockview's tabbar mode).
@@ -391,6 +491,7 @@ function DockflowShell() {
                   {layoutReady && panelIds.length === 0 ? (
                     <EmptyWorkspace onOpenPalette={() => setPaletteOpen(true)} />
                   ) : null}
+                  {layoutReady ? <SecondaryEmptyHint /> : null}
                 </div>
               </main>
               {!statusbarFull ? <AppFooter /> : null}

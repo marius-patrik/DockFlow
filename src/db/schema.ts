@@ -105,3 +105,8 @@ export const chatMessages = pgTable('chat_messages', {
 });
 
 export type ChatMessage = typeof chatMessages.$inferSelect;
+
+export * from './browser-schema';
+export * from './document-schema';
+export * from './keychain-schema';
+export * from './pdf-schema';

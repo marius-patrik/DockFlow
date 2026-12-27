@@ -1,0 +1,285 @@
+/**
+ * Document panel smoke test (no server/DB needed):
+ *  1. pandoc markdown -> docx -> markdown roundtrip (server binary runner)
+ *  2. pandoc markdown -> latex/html/odt/typst, docx -> html
+ *  3. typst compile hello (with page-setup preamble) -> PDF bytes
+ *  4. pdf-lib: generate form PDF, fill + flatten, merge, split,
+ *     reorder/delete, rotate, redact cover + rasterised replacement
+ *  5. WYSIWYG JSON -> Typst serializer + Typst -> JSON parser roundtrip
+ *  6. convertToPdf chain (markdown -> typst -> PDF)
+ *
+ * Run: bun run scripts/document-smoke.ts
+ */
+import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { DEFAULT_PAGE_SETUP } from '../src/lib/document';
+import {
+  fillPdfForm,
+  listPdfFormFields,
+  mergePdfs,
+  parsePageRange,
+  pdfPageCount,
+  redactCover,
+  redactRasterized,
+  reorderPdfPages,
+  rotatePdfPage,
+  splitPdf,
+} from '../src/lib/document-pdf';
+import { tiptapToTypst, typstToTiptap, withTypstPreamble } from '../src/lib/document-typst';
+import {
+  convertToPdf,
+  pandocConvert,
+  toolVersions,
+  typstCompile,
+} from '../src/server/document-tools';
+
+let failures = 0;
+function check(label: string, condition: boolean, detail = '') {
+  console.log(`${condition ? 'ok  ' : 'FAIL'} ${label}${detail ? ` — ${detail}` : ''}`);
+  if (!condition) failures += 1;
+}
+function isPdf(bytes: Uint8Array): boolean {
+  return new TextDecoder('latin1').decode(bytes.subarray(0, 5)) === '%PDF-';
+}
+
+const versions = await toolVersions();
+console.log('tools:', versions);
+check('pandoc binary present', versions.pandoc !== null, versions.pandoc ?? 'missing');
+check('typst binary present', versions.typst !== null, versions.typst ?? 'missing');
+
+// 1. Pandoc roundtrip -------------------------------------------------------
+const markdown =
+  '# Report\n\nHello **bold** and *italic*.\n\n- one\n- two\n\n| A | B |\n|---|---|\n| 1 | 2 |\n';
+const docx = await pandocConvert({
+  from: 'markdown',
+  to: 'docx',
+  input: Buffer.from(markdown),
+});
+check(
+  'pandoc md -> docx',
+  docx.length > 1000 && docx[0] === 0x50 && docx[1] === 0x4b,
+  `${docx.length} bytes (zip)`,
+);
+const backToMd = (await pandocConvert({ from: 'docx', to: 'markdown', input: docx })).toString(
+  'utf8',
+);
+check(
+  'pandoc docx -> md roundtrip',
+  backToMd.includes('Report') && backToMd.includes('bold'),
+  backToMd.split('\n')[0],
+);
+const html = (await pandocConvert({ from: 'docx', to: 'html', input: docx })).toString('utf8');
+check('pandoc docx -> html', html.includes('<h1') && html.includes('<strong>'));
+for (const to of ['latex', 'typst', 'odt', 'plain'] as const) {
+  const out = await pandocConvert({ from: 'markdown', to, input: Buffer.from(markdown) });
+  check(`pandoc md -> ${to}`, out.length > 0, `${out.length} bytes`);
+}
+const latexToMd = (
+  await pandocConvert({
+    from: 'latex',
+    to: 'markdown',
+    input: Buffer.from('\\section{Hi}\nText \\textbf{bold}.\n'),
+  })
+).toString('utf8');
+check('pandoc latex -> md', latexToMd.includes('Hi') && latexToMd.includes('bold'));
+
+// 2. Typst compile ----------------------------------------------------------
+const hello = withTypstPreamble(
+  '= Hello Typst\n\nCompiled by the *smoke test* with #link("https://typst.app")[a link].\n\n- alpha\n- beta\n',
+  { ...DEFAULT_PAGE_SETUP, header: 'Smoke', footer: 'Dockflow' },
+);
+const compiled = await typstCompile(hello);
+check('typst compile hello -> PDF', isPdf(compiled.pdf), `${compiled.pdf.length} bytes`);
+check('typst PDF page count', (await pdfPageCount(compiled.pdf)) === 1);
+let typstError = '';
+try {
+  await typstCompile('#this-function-does-not-exist()');
+} catch (error) {
+  typstError = error instanceof Error ? error.message : String(error);
+}
+check('typst diagnostics surfaced', typstError.length > 0, typstError.split('\n')[0]);
+
+const mdPdf = await convertToPdf('markdown', Buffer.from(markdown));
+check('convertToPdf md -> PDF (pandoc+typst)', isPdf(mdPdf.pdf), `${mdPdf.pdf.length} bytes`);
+
+// 3. pdf-lib operations -----------------------------------------------------
+async function makePdf(pages: number, label: string): Promise<Uint8Array> {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  for (let index = 0; index < pages; index += 1) {
+    const page = doc.addPage([612, 792]);
+    page.drawText(`${label} page ${index + 1}`, { x: 50, y: 700, size: 18, font });
+  }
+  return doc.save();
+}
+const a = await makePdf(2, 'A');
+const b = await makePdf(3, 'B');
+const merged = await mergePdfs([a, b]);
+check('pdf-lib merge', (await pdfPageCount(merged)) === 5);
+const split = await splitPdf(merged, '2-3,5');
+check('pdf-lib split range', (await pdfPageCount(split)) === 3);
+check('parsePageRange', JSON.stringify(parsePageRange('1,3-4', 5)) === '[1,3,4]');
+const reordered = await reorderPdfPages(merged, [5, 1]);
+check('pdf-lib reorder/delete', (await pdfPageCount(reordered)) === 2);
+const rotated = await rotatePdfPage(a, 1, 90);
+const rotatedDoc = await PDFDocument.load(rotated);
+check('pdf-lib rotate', rotatedDoc.getPage(0).getRotation().angle === 90);
+
+// Form fill
+const formDoc = await PDFDocument.create();
+const formPage = formDoc.addPage([612, 792]);
+const form = formDoc.getForm();
+const nameField = form.createTextField('full-name');
+nameField.addToPage(formPage, { x: 50, y: 650, width: 220, height: 24 });
+const agreeField = form.createCheckBox('agree');
+agreeField.addToPage(formPage, { x: 50, y: 600, width: 18, height: 18 });
+const formPdf = await formDoc.save();
+const fields = await listPdfFormFields(formPdf);
+check(
+  'pdf-lib list form fields',
+  fields.length === 2 && fields.some((f) => f.name === 'full-name' && f.type === 'text'),
+  fields.map((f) => `${f.name}:${f.type}`).join(', '),
+);
+const filled = await fillPdfForm(formPdf, { 'full-name': 'Patrik', agree: 'true' });
+const filledFields = await listPdfFormFields(filled);
+check(
+  'pdf-lib fill form',
+  filledFields.find((f) => f.name === 'full-name')?.value === 'Patrik' &&
+    filledFields.find((f) => f.name === 'agree')?.value === 'true',
+);
+const flattened = await fillPdfForm(formPdf, { 'full-name': 'Patrik' }, true);
+check('pdf-lib flatten form', (await listPdfFormFields(flattened)).length === 0);
+
+// Redaction
+const covered = await redactCover(a, [{ page: 1, x: 0.05, y: 0.05, w: 0.4, h: 0.05 }]);
+check('pdf-lib redact cover', isPdf(covered) && (await pdfPageCount(covered)) === 2);
+// 1x1 black PNG as the rasterised replacement page.
+const png = Uint8Array.from(
+  atob(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  ),
+  (char) => char.charCodeAt(0),
+);
+const rasterized = await redactRasterized(a, [{ page: 1, png, width: 612, height: 792 }]);
+check('pdf-lib redact rasterised', isPdf(rasterized) && (await pdfPageCount(rasterized)) === 2);
+
+// 4. Serializer roundtrip ---------------------------------------------------
+const doc = {
+  type: 'doc',
+  content: [
+    { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Title #1' }] },
+    {
+      type: 'paragraph',
+      attrs: { textAlign: 'center' },
+      content: [
+        { type: 'text', text: 'Hello ' },
+        { type: 'text', text: 'bold', marks: [{ type: 'bold' }] },
+        { type: 'text', text: ' and ' },
+        {
+          type: 'text',
+          text: 'link',
+          marks: [{ type: 'link', attrs: { href: 'https://example.com' } }],
+        },
+        { type: 'text', text: ' under', marks: [{ type: 'underline' }] },
+      ],
+    },
+    {
+      type: 'taskList',
+      content: [
+        {
+          type: 'taskItem',
+          attrs: { checked: true },
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'done' }] }],
+        },
+        {
+          type: 'taskItem',
+          attrs: { checked: false },
+          content: [{ type: 'paragraph', content: [{ type: 'text', text: 'todo' }] }],
+        },
+      ],
+    },
+    {
+      type: 'table',
+      content: [
+        {
+          type: 'tableRow',
+          content: [
+            {
+              type: 'tableHeader',
+              content: [{ type: 'paragraph', content: [{ type: 'text', text: 'A' }] }],
+            },
+            {
+              type: 'tableHeader',
+              content: [{ type: 'paragraph', content: [{ type: 'text', text: 'B' }] }],
+            },
+          ],
+        },
+        {
+          type: 'tableRow',
+          content: [
+            {
+              type: 'tableCell',
+              content: [{ type: 'paragraph', content: [{ type: 'text', text: '1' }] }],
+            },
+            {
+              type: 'tableCell',
+              content: [{ type: 'paragraph', content: [{ type: 'text', text: '2' }] }],
+            },
+          ],
+        },
+      ],
+    },
+    {
+      type: 'blockquote',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'quoted' }] }],
+    },
+    {
+      type: 'codeBlock',
+      attrs: { language: 'ts' },
+      content: [{ type: 'text', text: 'const x = 1;' }],
+    },
+    { type: 'horizontalRule' },
+  ],
+};
+const { source: typstSource, unsupported } = tiptapToTypst(doc);
+console.log(`--- typst ---\n${typstSource}-------------`);
+check('serializer: heading escaped', typstSource.includes('= Title \\#1'));
+check(
+  'serializer: bold/link/underline',
+  typstSource.includes('*bold*') &&
+    typstSource.includes('#link("https://example.com")[link]') &&
+    typstSource.includes('#underline[under]'),
+);
+check('serializer: align', typstSource.includes('#align(center)'));
+check(
+  'serializer: tasks',
+  typstSource.includes('- [x] done') && typstSource.includes('- [ ] todo'),
+);
+check('serializer: table', typstSource.includes('#table(columns: 2'));
+check('serializer: no unsupported', unsupported.length === 0, unsupported.join(','));
+const serializerPdf = await typstCompile(withTypstPreamble(typstSource, DEFAULT_PAGE_SETUP));
+check('serializer output compiles', isPdf(serializerPdf.pdf));
+
+const parsed = typstToTiptap(typstSource);
+const parsedTypes = (parsed.doc.content ?? []).map((node) => node.type);
+check(
+  'parser roundtrip block types',
+  JSON.stringify(parsedTypes) ===
+    JSON.stringify([
+      'heading',
+      'paragraph',
+      'taskList',
+      'table',
+      'blockquote',
+      'codeBlock',
+      'horizontalRule',
+    ]),
+  parsedTypes.join(','),
+);
+const roundtrip = tiptapToTypst(parsed.doc).source;
+check(
+  'parser -> serializer stable-ish',
+  roundtrip.includes('*bold*') && roundtrip.includes('- [x] done'),
+);
+
+console.log(failures === 0 ? '\nAll document smoke checks passed.' : `\n${failures} FAILURES`);
+process.exit(failures === 0 ? 0 : 1);

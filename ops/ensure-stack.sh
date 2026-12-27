@@ -26,4 +26,17 @@ if [ "$changed" = 1 ]; then
 fi
 systemctl enable --now dockflow-db.service dockflow-api.service dockflow-dev.service dockflow-tunnel.service dockflow-litellm.service >/dev/null 2>&1 || \
   systemctl start dockflow-db.service dockflow-api.service dockflow-dev.service dockflow-tunnel.service dockflow-litellm.service
+
+# Document panel binaries: typst 0.15.1 + pandoc 3.8.2.1 (~/workspace/tools).
+TOOLS=/home/hatch/workspace/tools
+mkdir -p "$TOOLS"
+if [ ! -x "$TOOLS/typst-x86_64-unknown-linux-musl/typst" ]; then
+  curl -fsSL https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-unknown-linux-musl.tar.xz \
+    | tar -xJ -C "$TOOLS" || echo "typst download failed (document PDF export unavailable)"
+fi
+if [ ! -x "$TOOLS/pandoc-3.8.2.1/bin/pandoc" ]; then
+  curl -fsSL https://github.com/jgm/pandoc/releases/download/3.8.2.1/pandoc-3.8.2.1-linux-amd64.tar.gz \
+    | tar -xz -C "$TOOLS" || echo "pandoc download failed (document conversion unavailable)"
+fi
+
 systemctl is-active dockflow-db dockflow-api dockflow-dev dockflow-tunnel dockflow-litellm

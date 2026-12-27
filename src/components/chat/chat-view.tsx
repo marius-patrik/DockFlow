@@ -1,9 +1,10 @@
 import { useChat } from '@ai-sdk/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { DefaultChatTransport, type UIMessage } from 'ai';
-import { CircleAlert, MessageSquare, Pencil, X } from 'lucide-react';
+import { CircleAlert } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { MessageSquare, SquarePen, X } from '@/components/AnimatedIcon';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {
@@ -410,7 +411,7 @@ function ChatConversation({
       </MessageScroll>
       {editingId ? (
         <div className="flex items-center gap-2 px-4 pb-1 text-xs text-muted-foreground">
-          <Pencil className="size-3.5" />
+          <SquarePen className="size-3.5" />
           Editing your last message — sending replaces it and the answer after it.
           <Button
             size="icon-sm"

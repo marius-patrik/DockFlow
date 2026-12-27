@@ -1,7 +1,9 @@
 import Editor from '@monaco-editor/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowDown, ArrowUp, Pin, PinOff, RotateCcw, Save, Search, X } from 'lucide-react';
+import { Pin, PinOff, Save } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ArrowDown, ArrowUp, RotateCcw, Search, Settings, X } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { ThemeEditor } from '@/components/ThemeEditor';
@@ -55,6 +57,7 @@ import {
 } from '@/lib/keybindings';
 import { PANEL_IDS, panelTitle } from '@/lib/layout';
 import { useMonacoTheme } from '@/lib/monaco';
+import { useOmnibarContribution } from '@/lib/omnibar';
 import {
   applySettings,
   defaultValues,
@@ -80,6 +83,7 @@ import { useAppStore } from '@/store/app-store';
  * On sign-in the newer copy (by updatedAt) wins.
  */
 export function SettingsPanel() {
+  const { t } = useTranslation();
   const monacoTheme = useMonacoTheme();
   const trpc = useTRPC();
   const { data: session } = useSession();
@@ -210,6 +214,93 @@ export function SettingsPanel() {
     ? null
     : (visibleSections.find((section) => section.id === sectionId) ?? visibleSections[0]);
   const sectionsToRender = query ? visibleSections : activeSection ? [activeSection] : [];
+
+  // Omnibar: controlled by the panel search state (typing filters the form
+  // live); selecting a field/section jumps to it and highlights the field.
+  const jumpToField = (sectionId: string, fieldKey: string) => {
+    setSearch('');
+    setSectionId(sectionId);
+    setTab('form');
+    requestAnimationFrame(() => {
+      const element = document.querySelector(`[data-setting-key="${fieldKey}"]`);
+      element?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      element?.classList.add('rounded-md', 'ring-2', 'ring-ring/60');
+      setTimeout(() => element?.classList.remove('ring-2', 'ring-ring/60'), 1600);
+    });
+  };
+  useOmnibarContribution('settings', {
+    placeholder: t('omnibar.settingsPlaceholder', { defaultValue: 'Search settings…' }),
+    modeLabel: t('settings'),
+    icon: Settings,
+    value: search,
+    emptySuggestionsLabel: t('omnibar.noSuggestions', { defaultValue: 'No settings match' }),
+    onChange: (value) => {
+      setSearch(value);
+      if (value) setTab('form');
+    },
+    suggestions: (query) => {
+      const needle = query.trim().toLowerCase();
+      const matches = (text: string) => !needle || text.toLowerCase().includes(needle);
+      const views = [
+        { id: 'theme', label: 'Theme variables' },
+        { id: 'pinned', label: 'Pinned panels' },
+        { id: 'keybindings', label: 'Keybindings' },
+        { id: 'json', label: 'JSON values' },
+      ]
+        .filter((view) => matches(view.label))
+        .map((view) => ({
+          id: `settings-view:${view.id}`,
+          label: view.label,
+          group: 'Views',
+          onSelect: () => {
+            setSearch('');
+            setTab(view.id);
+          },
+        }));
+      const sections = SETTINGS_SCHEMA.sections
+        .filter((section) => matches(section.title))
+        .map((section) => ({
+          id: `settings-section:${section.id}`,
+          label: section.title,
+          description: section.description,
+          group: 'Sections',
+          onSelect: () => {
+            setSearch('');
+            setSectionId(section.id);
+            setTab('form');
+          },
+        }));
+      const fields = SETTINGS_SCHEMA.sections.flatMap((section) =>
+        section.fields
+          .filter(
+            (field) =>
+              matches(field.label) || matches(field.key) || matches(field.description ?? ''),
+          )
+          .map((field) => ({
+            id: `setting:${field.key}`,
+            label: field.label,
+            description: `${section.title} · ${field.key}`,
+            group: 'Settings',
+            onSelect: () => jumpToField(section.id, field.key),
+          })),
+      );
+      return [...fields.slice(0, 10), ...sections, ...views].slice(0, 14);
+    },
+    onSubmit: (value) => {
+      const needle = value.trim().toLowerCase();
+      if (!needle) return;
+      for (const section of SETTINGS_SCHEMA.sections) {
+        const field = section.fields.find(
+          (entry) =>
+            entry.label.toLowerCase().includes(needle) || entry.key.toLowerCase().includes(needle),
+        );
+        if (field) {
+          jumpToField(section.id, field.key);
+          return;
+        }
+      }
+    },
+  });
 
   useToolbarContributions('settings', {
     menus: {
@@ -731,7 +822,11 @@ function SettingFieldControl({
   const horizontal = field.type === 'boolean';
 
   return (
-    <Field orientation={horizontal ? 'horizontal' : 'vertical'} data-invalid={Boolean(error)}>
+    <Field
+      orientation={horizontal ? 'horizontal' : 'vertical'}
+      data-invalid={Boolean(error)}
+      data-setting-key={field.key}
+    >
       <FieldContent>
         <FieldLabel htmlFor={id}>{field.label}</FieldLabel>
         {field.description ? <FieldDescription>{field.description}</FieldDescription> : null}

@@ -1,6 +1,7 @@
-import { CircleAlert, Lock, LogIn } from 'lucide-react';
+import { CircleAlert, LogIn } from 'lucide-react';
 import { Component, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Lock } from '@/components/AnimatedIcon';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import {

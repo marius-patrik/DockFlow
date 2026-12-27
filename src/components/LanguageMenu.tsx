@@ -1,5 +1,5 @@
-import { Check, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Check, Earth } from '@/components/AnimatedIcon';
 import { Tip } from '@/components/Tip';
 import {
   DropdownMenu,
@@ -54,7 +54,7 @@ function LanguageSelect({ side }: { side: 'top' | 'bottom' }) {
   const changeLanguage = useChangeLanguage();
   return (
     <span className="flex items-center gap-1.5">
-      <Globe className="size-3.5" />
+      <Earth className="size-3.5" />
       <Select value={i18n.language} onValueChange={changeLanguage}>
         <SelectTrigger
           size="sm"
@@ -113,7 +113,7 @@ export function AccountLanguageMenu() {
   return (
     <DropdownMenuSub>
       <DropdownMenuSubTrigger>
-        <Globe /> Language
+        <Earth /> Language
         <span className="ml-auto text-xs text-muted-foreground">{current?.label}</span>
       </DropdownMenuSubTrigger>
       <DropdownMenuSubContent className="w-44">
@@ -141,7 +141,7 @@ export function SignedOutLanguageMenu() {
       <DropdownMenuTrigger
         render={
           <SidebarMenuButton tooltip="Language">
-            <Globe />
+            <Earth />
             <span>Language</span>
             <span className="ml-auto text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
               {current?.label}
@@ -172,7 +172,7 @@ export function ShellLanguageMenu({ region }: { region: ShellRegionId }) {
         <DropdownMenuTrigger
           render={
             <SidebarMenuButton tooltip="Language">
-              <Globe />
+              <Earth />
               <span>Language</span>
               <span className="ml-auto text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
                 {current?.label}

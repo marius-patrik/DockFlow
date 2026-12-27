@@ -1,5 +1,5 @@
-import { Download, RotateCcw, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { Download, RotateCcw, Upload } from '@/components/AnimatedIcon';
 import { ColorPicker } from '@/components/ColorPicker';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';

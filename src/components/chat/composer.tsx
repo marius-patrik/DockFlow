@@ -1,8 +1,10 @@
 import type { FileUIPart } from 'ai';
-import { File as FileIcon, X } from 'lucide-react';
+import { File as FileIcon } from 'lucide-react';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { X } from '@/components/AnimatedIcon';
 import { type ComposerStatus, PromptComposer } from '@/components/hairline/prompt-composer';
 import { toast } from '@/components/ui/toast';
+import { useOmnibarSubmitBridge } from '@/lib/omnibar';
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
 
@@ -151,6 +153,8 @@ export function ChatComposer({
   toolbar,
   autoFocus,
 }: ChatComposerProps) {
+  // The omnibar chat input submits through this composer (active view wins).
+  useOmnibarSubmitBridge('chat', disabled ? null : onSubmit);
   return (
     <div className="shrink-0 px-3 pt-1 pb-3">
       <div className="mx-auto w-full max-w-3xl">

@@ -88,6 +88,11 @@ export function mergeWithDefaults(values: SettingsValues | null | undefined): Se
     if ('general.shellLayout' in values) {
       merged['general.shellLayout'] = values['general.shellLayout'];
     }
+    // Tab style rides along even before/without a settings.json field, so a
+    // stored value is never dropped by the schema merge.
+    if (typeof values['appearance.tabStyle'] === 'string') {
+      merged['appearance.tabStyle'] = values['appearance.tabStyle'];
+    }
   }
   return merged;
 }
@@ -212,6 +217,21 @@ export function useSetting<T = unknown>(key: string): T {
 
 let systemThemeQuery: MediaQueryList | null = null;
 
+/** UI density (appearance.density); CSS lives in index.css [data-density]. */
+export type Density = 'compact' | 'comfortable' | 'spacious';
+/** Dockview tab look (appearance.tabStyle); CSS in index.css [data-tab-style]. */
+export type TabStyle = 'molded' | 'filled' | 'pill' | 'bottom-line' | 'top-line';
+
+const TAB_STYLES: readonly TabStyle[] = ['molded', 'filled', 'pill', 'bottom-line', 'top-line'];
+
+/** Sanitised accent colour, or null when unset/invalid (theme defaults). */
+function validAccent(values: SettingsValues): string | null {
+  const accent = values['appearance.accentColor'];
+  return typeof accent === 'string' && accent && accent.length <= 64 && !/[;{}<>]/.test(accent)
+    ? accent
+    : null;
+}
+
 /** Apply every setting that has real app behaviour. */
 export function applySettings(values: SettingsValues): void {
   const merged = mergeWithDefaults(values);
@@ -220,6 +240,9 @@ export function applySettings(values: SettingsValues): void {
   if (!('general.shellLayout' in values) && 'general.shellLayout' in currentValues) {
     merged['general.shellLayout'] = currentValues['general.shellLayout'];
   }
+  // Snapshot before overwriting: patches that omit density/tabStyle/accent
+  // must keep the live choice, not fall back to schema defaults.
+  const previousValues = currentValues;
   currentValues = merged;
   const store = useAppStore.getState();
 
@@ -252,31 +275,50 @@ export function applySettings(values: SettingsValues): void {
           useAppStore.getState().setResolvedTheme(next);
           document.documentElement.classList.toggle('dark', next === 'dark');
           document.documentElement.classList.toggle('light', next === 'light');
-          applyThemeOverrides(parseThemeOverrides(currentValues['appearance.themeVars']), next);
+          applyThemeOverrides(
+            parseThemeOverrides(currentValues['appearance.themeVars']),
+            next,
+            validAccent(currentValues),
+          );
           emitSettings();
         }
       });
     }
   }
 
-  const accent = values['appearance.accentColor'];
-  if (typeof accent === 'string' && accent && !/[;{}<>]/.test(accent)) {
-    const root = document.documentElement.style;
-    root.setProperty('--dockflow-accent', accent);
-    root.setProperty('--primary', accent);
-    root.setProperty('--ring', accent);
-    root.setProperty('--sidebar-primary', accent);
-    root.setProperty('--sidebar-ring', accent);
-  }
+  // Accent colour: derived theme vars are applied together with the theme
+  // overrides at the end of this function (explicit theme-editor overrides
+  // win per-variable; see applyThemeOverrides in lib/theme.ts). A patch
+  // that doesn't mention the accent keeps the current one.
+  const accent =
+    'appearance.accentColor' in values ? validAccent(values) : validAccent(previousValues);
+  document.documentElement.dataset.accent = accent ? 'on' : 'off';
 
   const floatingCorners = values['appearance.floatingCorners'];
   document.documentElement.dataset.floatingCorners =
     floatingCorners === 'straight' ? 'straight' : 'rounded';
 
-  const density = values['appearance.density'];
-  if (typeof density === 'string') {
-    document.documentElement.dataset.density = density;
-  }
+  // Density + tab style are pure CSS (index.css) keyed off these dataset
+  // attributes, so changing them live-applies with no re-render. Unknown /
+  // missing values fall back to the defaults (comfortable / pill); a patch
+  // that doesn't mention them keeps the current choice. 'default' is an
+  // accepted density alias for 'comfortable'.
+  const densityRaw =
+    'appearance.density' in values
+      ? values['appearance.density']
+      : previousValues['appearance.density'];
+  const density: Density =
+    densityRaw === 'compact' || densityRaw === 'spacious' ? densityRaw : 'comfortable';
+  document.documentElement.dataset.density = density;
+
+  const tabStyleRaw =
+    'appearance.tabStyle' in values
+      ? values['appearance.tabStyle']
+      : previousValues['appearance.tabStyle'];
+  const tabStyle: TabStyle = TAB_STYLES.includes(tabStyleRaw as TabStyle)
+    ? (tabStyleRaw as TabStyle)
+    : 'pill';
+  document.documentElement.dataset.tabStyle = tabStyle;
 
   const fontSize = values['appearance.fontSize'];
   if (typeof fontSize === 'number') {
@@ -336,7 +378,7 @@ export function applySettings(values: SettingsValues): void {
   }
 
   // Parametric theme overrides apply last (win over accent colour).
-  applyThemeOverrides(parseThemeOverrides(values['appearance.themeVars']), resolved);
+  applyThemeOverrides(parseThemeOverrides(values['appearance.themeVars']), resolved, accent);
   // Shell layout: stored config wins; otherwise seed from location settings.
   const shellLayout = parseShellLayout(currentValues['general.shellLayout']);
   if (shellLayout) {
@@ -355,6 +397,10 @@ export function applySettings(values: SettingsValues): void {
         settingsButtonLocation:
           typeof values['general.settingsButtonLocation'] === 'string'
             ? values['general.settingsButtonLocation']
+            : undefined,
+        secondaryPanelToggleLocation:
+          typeof values['general.secondaryPanelToggleLocation'] === 'string'
+            ? values['general.secondaryPanelToggleLocation']
             : undefined,
       }),
       false,
