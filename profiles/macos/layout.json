@@ -154,7 +154,9 @@
     "general.pinnedDockSeparator": "both",
     "general.pinnedDockRecentsCount": 3,
     "general.pinnedDockShowRecents": true,
-    "general.pinnedHoverPreview": "preview"
+    "general.pinnedHoverPreview": "preview",
+    "appearance.windowMinimizeEffect": "genie",
+    "general.pinnedDockMinimizeIntoIcon": true,
     "appearance.material": "vibrancy"
   }
 }

@@ -1224,6 +1224,9 @@ svg.lucide.size-12,
   --motion-ease-dock: var(--motion-ease-spring);
   --motion-skeleton-duration: 2s;
   --motion-duration-attention: 600ms;
+  --motion-duration-minimize: 320ms;
+  --window-minimize-scale: 0.08;
+  --window-minimize-genie-skew: 12deg;
   --motion-enter-offset: 8px;
   --motion-enter-scale: 0.95;
   --dock-attention-height: 18px;

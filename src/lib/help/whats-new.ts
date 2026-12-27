@@ -16,6 +16,17 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Windows now minimise with an effect: scale shrinks into the dock or taskbar icon, genie squeezes in macOS-style, or none for instant — restore plays it in reverse, and reduced motion always wins',
+    surface: 'Settings → Appearance',
+    target: {
+      kind: 'settings',
+      sectionId: 'appearance',
+      fieldKey: 'appearance.windowMinimizeEffect',
+    },
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Agent guidance is now split per area (server, components, lib, panels, scripts, tests, profiles) so each change loads only the rules for the code it touches',
     surface: 'Autonomy',
   },
