@@ -452,8 +452,8 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] Speaker object: sound data, volume, pitch, distance attenuation, cone — partial slice 12: volume/pitch/mute, inverse/linear/exponential distance models, cone inner/outer + outer volume, gain readout + cone helper live; sound playback/animation remains
 - [ ] Light objects (§8): point, sun, spot, area with size/shape/power/colour/shadow settings — partial slice 12: all four types with power/colour/radius/area shape+size/spot size+blend/shadow flag+radius/cutoff/specular, illuminance readout, real viewport lights, KHR_lights_punctual export (area in extras); shadow mapping + node-based light shading remain
 - [ ] Camera object: focal length, sensor, shift, clip, depth of field, passepartout, background images — partial slice 12: perspective/orthographic, focal/sensor+fit/shift/clip/ortho scale, DOF focus/f-stop/blades, passepartout alpha, safe-area flag, background image list, frustum helper + FOV readout + glTF lens export live; camera view rendering/passepartout overlay remains
-- [ ] Volume object: OpenVDB grids, density, step rate, clipping, shader binding (§8, §15)
-- [ ] Point cloud object: attributes, radius, material, geometry-nodes source
+- [ ] Volume object: OpenVDB grids, density, step rate, clipping, shader binding (§8, §15) — partial slice 13: dense named float/vector/colour grids (density/temperature presets, grid operators, resampling), density clipping, step rate, threshold volume-to-mesh, slice display, Principled Volume shader binding live; OpenVDB file import/export + true volumetric rendering remain
+- [ ] Point cloud object: attributes, radius, material, geometry-nodes source — partial slice 13: radius/colour points + typed attribute columns, distribution presets + seeded scatter, attribute operators, convert-to-mesh, glTF POINTS export live; material shading + geometry-nodes source/sink remain
 
 ## 6. Sculpting & Painting
 

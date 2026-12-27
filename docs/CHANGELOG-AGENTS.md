@@ -1687,3 +1687,26 @@ Older entries: `docs/maintenance-log-archive.md`.
   helpers), smoke incl. glTF lights + MCP tools. Parity boxes stay
   unchecked (715 open), partials annotated (image/sound asset
   pickers, shadow mapping, camera-view rendering, speaker playback).
+- 2026-12-27: Blender slice 13 volume + point cloud objects (§5,
+  completing the §5 object types): `BlenderVolume` dense voxel
+  domain with named float/vector/colour grids (smoke/fog/cloud/
+  empty presets, deterministic fbm cloud, density + temperature),
+  clipping, step rate, threshold volume-to-mesh (exposed voxel
+  faces, fog = exact domain box), slice extraction + preview, grid
+  operators (fill/clear/scale/invert/blur/paint-sphere/add/delete/
+  rename/resample), Principled Volume shader binding;
+  `BlenderPointCloud` radius/colour points + typed attribute
+  columns aligned through operators, grid/sphere/box/helix presets
+  + seeded scatter, attribute lifecycle, convert-to-mesh
+  (octahedron per point) — pure `evaluate-volume.ts` /
+  `evaluate-point-cloud.ts`; `blender.updateVolume/volumeOperator/
+  volumeStatistics/volumeSlice/updatePointCloud/pointCloudOperator/
+  pointCloudStatistics` auto-MCP; Add presets;
+  VolumeProperties/PointCloudProperties sidebars; viewport
+  transparent/wire threshold mesh + bounds/slice plane + coloured
+  points; glTF volume mesh + shader extras, point cloud POINTS +
+  COLOR_0 with radius/attributes in extras. Also fixed a missing
+  `and` drizzle import in `src/server/blender.ts` (save path).
+  Unit tests 15/15, smoke incl. glTF + MCP tools. Parity boxes stay
+  unchecked (715 open), partials annotated (OpenVDB IO, volumetric
+  rendering, point material/geometry-nodes).

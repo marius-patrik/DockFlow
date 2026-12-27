@@ -1,6 +1,26 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 12 implemented 2026-12-27 (empty/light/camera/speaker
+Status: slice 13 implemented 2026-12-27 (volume + point cloud
+objects §5, completing the §5 object types: dense voxel domain with
+named float/vector/colour grids (density + temperature presets
+smoke/fog/cloud/empty, deterministic fbm cloud), clipping, step
+rate, threshold volume-to-mesh polygonisation (exposed voxel faces,
+fog = exact domain box verified), slice extraction + preview,
+grid operators fill/clear/scale/invert/blur/paint-sphere/add/
+delete/rename/resample-resolution, Principled Volume shader binding
+(density attribute/scale, anisotropy, absorption, emission,
+blackbody); point clouds with radius/colour + typed attribute
+columns (float/int/bool/vector/colour, aligned through operators),
+grid/sphere/box/helix presets (seeded scatter), add/delete/
+duplicate/move/scale points, attribute lifecycle, convert-to-mesh
+(octahedron per point, analytic volume), glTF POINTS + COLOR_0
+export with radius/attributes in extras, volume threshold mesh +
+shader/grid metadata in extras; `blender.updateVolume/
+volumeOperator/volumeStatistics/volumeSlice/updatePointCloud/
+pointCloudOperator/pointCloudStatistics` auto-MCP, Add presets,
+VolumeProperties/PointCloudProperties sidebars, viewport threshold
+mesh (transparent/wire) + bounds/slice plane + coloured points).
+Slice 12 implemented 2026-12-27 (empty/light/camera/speaker
 objects §5: all eight empty display types + image billboard
 (opacity/offset/depth/ortho-persp-side flags), point/sun/spot/area
 lights (power/colour/radius/shape/spot cone+blend/shadow/cutoff,
@@ -91,8 +111,7 @@ edited meshes render in the viewport and export through glTF.
 Remaining slice-2 scope: knife project, modal tools (bevel/loop-cut drag),
 loop-cut falloff type, bevel loop slide + miter types,
 proportional/mirror compose in modal tools, bevel profile/taper
-objects, curve pen/draw tools, volume/point-cloud objects,
-multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
+objects, curve pen/draw tools, multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
 slice-1/2 items partial, none flipped until full parity behaviour
 verifies).
 
