@@ -2063,3 +2063,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP, EN/CS/SK, pure `src/lib/music-offline.ts`, verified
   `scripts/music-offline-smoke.ts` + unit tests. Parity
   139 -> 148/488 (9 boxes).
+
+- 2026-12-27: Music slice 20 settings & customisation: `music.*`
+  shell settings section (23 fields) + Music → Settings view,
+  quality per network wired into stream URLs, explicit filter,
+  sidebar section order/visibility, custom EQ presets, source
+  priorities, scrobble config. Pure `src/lib/music-settings.ts`,
+  unit tests 9/9 + settings-defaults + i18n parity green.
+  13 parity boxes flipped (161 checked / 327 open).
