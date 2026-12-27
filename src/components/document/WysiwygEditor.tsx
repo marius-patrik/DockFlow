@@ -65,6 +65,7 @@ import {
   insertBlankPage,
   insertPageBreak,
 } from '@/components/document/DocumentInsertBar';
+import { DocumentTableBar } from '@/components/document/DocumentTableBar';
 import {
   autoFormatDocument,
   EditingHighlightExtension,
@@ -809,10 +810,6 @@ const FONT_COLOURS: Array<[string, string]> = [
   ['White', '#ffffff'],
 ];
 
-const TABLE_GRID_CELLS = Array.from({ length: 8 }, (_, row) =>
-  Array.from({ length: 10 }, (_, col) => ({ row, col, key: `${row}-${col}` })),
-).flat();
-
 const ZOOM_MIN = 10;
 const ZOOM_MAX = 500;
 const ZOOM_STORAGE_KEY = 'dockflow-document-zoom';
@@ -899,7 +896,6 @@ export function WysiwygEditor({
       return [];
     }
   });
-  const [tableSize, setTableSize] = useState({ rows: 3, cols: 3 });
   const [zoom, setZoom] = useState(() => {
     try {
       return clampZoom(Number(localStorage.getItem(ZOOM_STORAGE_KEY)) || 100);
@@ -3515,52 +3511,8 @@ export function WysiwygEditor({
           </Button>
         </div>
       ) : null}
-      {toolBar === 'table' ? (
-        <div className="flex shrink-0 items-start gap-3 border-b border-border bg-(--shell-background) px-2 py-2">
-          <div className="grid gap-0.5" style={{ gridTemplateColumns: 'repeat(10, 1.25rem)' }}>
-            {TABLE_GRID_CELLS.map(({ row, col, key }) => (
-              <button
-                key={key}
-                type="button"
-                aria-label={t('document.tableSize', {
-                  cols: col + 1,
-                  rows: row + 1,
-                  defaultValue: `${col + 1} × ${row + 1} table`,
-                })}
-                className={`size-5 cursor-pointer rounded-[2px] border ${
-                  row < tableSize.rows && col < tableSize.cols
-                    ? 'border-primary bg-primary/25'
-                    : 'border-border bg-background'
-                }`}
-                onMouseEnter={() => setTableSize({ rows: row + 1, cols: col + 1 })}
-                onFocus={() => setTableSize({ rows: row + 1, cols: col + 1 })}
-                onClick={() => {
-                  chain()
-                    .insertTable({ rows: row + 1, cols: col + 1, withHeaderRow: true })
-                    .run();
-                  setToolBar(null);
-                }}
-              />
-            ))}
-          </div>
-          <span className="pt-0.5 text-xs text-muted-foreground">
-            {t('document.tableSize', {
-              cols: tableSize.cols,
-              rows: tableSize.rows,
-              defaultValue: `${tableSize.cols} × ${tableSize.rows} table`,
-            })}
-          </span>
-          <span className="flex-1" />
-          <Button
-            size="sm"
-            variant="ghost"
-            className="size-7 p-0"
-            aria-label={t('document.close', 'Close')}
-            onClick={() => setToolBar(null)}
-          >
-            <HoverAnimatedIcon icon={XIcon} size={15} />
-          </Button>
-        </div>
+      {toolBar === 'table' && editor ? (
+        <DocumentTableBar editor={editor} onClose={() => setToolBar(null)} />
       ) : null}
       {toolBar === 'zoom' ? (
         <div className="flex h-9 shrink-0 items-center gap-2 border-b border-border bg-(--shell-background) px-2">

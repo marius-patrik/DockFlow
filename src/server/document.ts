@@ -10,6 +10,15 @@ import {
   COVER_TEMPLATES,
   normalizeCoverProperties,
 } from '../lib/document/insert-pages';
+import {
+  buildEmptyTable,
+  buildQuickTable,
+  buildTableBlock,
+  normalizeInsertTableSpec,
+  QUICK_TABLES,
+  tableBlockToText,
+  textToTableRows,
+} from '../lib/document/insert-tables';
 import { analyzeProofing } from '../lib/document/proofing';
 import { normalizeCustomStyles } from '../lib/document/styles';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
@@ -430,6 +439,64 @@ export const documentRouter = t.router({
         );
         return { properties, blocks: buildCoverPage(input.templateId, properties) };
       }),
+    /** Insert > Tables (docs/plans/document-insert-tables.md). */
+    table: protectedProcedure
+      .input(
+        z.object({
+          columns: z.number().int().min(1).max(63).optional(),
+          rows: z.number().int().min(1).max(500).optional(),
+          autoFit: z.enum(['fixed', 'contents', 'window']).optional(),
+          fixedColumnWidthCm: z.number().min(0.5).max(30).optional(),
+          rememberDimensions: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const spec = normalizeInsertTableSpec(input);
+        return { spec, block: buildEmptyTable(spec) };
+      }),
+    quickTables: protectedProcedure.query(() => QUICK_TABLES),
+    quickTable: protectedProcedure
+      .input(
+        z.object({
+          id: z.string().max(32),
+          year: z.number().int().min(1900).max(2200).optional(),
+          month: z.number().int().min(1).max(12).optional(),
+          weekdayLabels: z.array(z.string().max(16)).max(7).optional(),
+        }),
+      )
+      .mutation(({ input }) => ({ block: buildQuickTable(input.id, input) })),
+    convertTextToTable: protectedProcedure
+      .input(
+        z.object({
+          text: z.string().max(200_000),
+          separator: z.enum(['paragraphs', 'tabs', 'commas', 'other']),
+          other: z.string().max(1).optional(),
+          headerRow: z.boolean().optional(),
+        }),
+      )
+      .mutation(({ input }) => ({
+        block: buildTableBlock(textToTableRows(input.text, input.separator, input.other), {
+          headerRow: input.headerRow,
+          autoFit: 'window',
+        }),
+      })),
+    convertTableToText: protectedProcedure
+      .input(
+        z.object({
+          block: z
+            .object({ type: z.literal('table'), content: z.array(z.unknown()).max(1000) })
+            .passthrough(),
+          separator: z.enum(['paragraphs', 'tabs', 'commas', 'other']),
+          other: z.string().max(1).optional(),
+        }),
+      )
+      .mutation(({ input }) => ({
+        text: tableBlockToText(
+          input.block as Parameters<typeof tableBlockToText>[0],
+          input.separator,
+          input.other,
+        ),
+      })),
   }),
   tools: protectedProcedure.query(() => toolVersions()),
 
