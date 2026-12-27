@@ -1,16 +1,81 @@
+import path from 'node:path';
+import watcher from '@parcel/watcher';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { checkDatabase } from '../db';
 import { auth } from './auth';
 import { appRouter } from './trpc';
 
 const port = Number(process.env.API_PORT ?? 3001);
+const ROOT = process.cwd();
+const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist']);
 
-interface TerminalSession {
+interface SocketData {
+  kind: 'terminal' | 'watch';
   terminal?: InstanceType<typeof Bun.Terminal>;
   proc?: ReturnType<typeof Bun.spawn>;
 }
 
-const server = Bun.serve<TerminalSession>({
+type Socket = Bun.ServerWebSocket<SocketData>;
+
+const watchSockets = new Set<Socket>();
+const pendingPaths = new Set<string>();
+let broadcastTimer: ReturnType<typeof setTimeout> | undefined;
+let watcherPromise: Promise<watcher.AsyncSubscription> | undefined;
+
+function scheduleBroadcast(): void {
+  if (broadcastTimer) return;
+  broadcastTimer = setTimeout(() => {
+    broadcastTimer = undefined;
+    if (pendingPaths.size === 0) return;
+    const message = JSON.stringify({ type: 'change', paths: [...pendingPaths].sort() });
+    pendingPaths.clear();
+    for (const socket of watchSockets) {
+      try {
+        socket.send(message);
+      } catch {
+        watchSockets.delete(socket);
+      }
+    }
+  }, 150);
+}
+
+/** Start the single shared filesystem watcher on first use; keep it running. */
+function ensureWatcher(): void {
+  if (watcherPromise) return;
+  watcherPromise = watcher.subscribe(
+    ROOT,
+    (error, events) => {
+      if (error) {
+        console.error('File watcher error:', error);
+        return;
+      }
+      for (const event of events) {
+        const rel = path.relative(ROOT, event.path).split(path.sep).join('/');
+        if (!rel || rel.startsWith('../')) continue;
+        const segments = rel.split('/');
+        if (segments.some((segment) => WATCH_IGNORED.has(segment))) continue;
+        const base = segments[segments.length - 1] ?? '';
+        if ((base === '.env' || base.startsWith('.env.')) && base !== '.env.example') continue;
+        pendingPaths.add(rel);
+      }
+      if (pendingPaths.size > 0) scheduleBroadcast();
+    },
+    {
+      ignore: [
+        path.join(ROOT, 'node_modules'),
+        path.join(ROOT, '.git'),
+        path.join(ROOT, '.postgres-data'),
+        path.join(ROOT, 'dist'),
+      ],
+    },
+  );
+  watcherPromise.catch((error) => {
+    console.error('Failed to start file watcher:', error);
+    watcherPromise = undefined;
+  });
+}
+
+const server = Bun.serve<SocketData>({
   hostname: '127.0.0.1',
   port,
   async fetch(request, bunServer) {
@@ -20,12 +85,13 @@ const server = Bun.serve<TerminalSession>({
       return auth.handler(request);
     }
 
-    if (url.pathname === '/api/terminal') {
+    if (url.pathname === '/api/terminal' || url.pathname === '/api/watch') {
       const session = await auth.api.getSession({ headers: request.headers });
       if (!session) {
         return new Response('Sign in required', { status: 401 });
       }
-      const upgraded = bunServer.upgrade(request, { data: {} });
+      const kind = url.pathname === '/api/watch' ? 'watch' : 'terminal';
+      const upgraded = bunServer.upgrade(request, { data: { kind } });
       return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 400 });
     }
 
@@ -52,6 +118,11 @@ const server = Bun.serve<TerminalSession>({
   },
   websocket: {
     open(ws) {
+      if (ws.data.kind === 'watch') {
+        watchSockets.add(ws);
+        ensureWatcher();
+        return;
+      }
       const terminal = new Bun.Terminal({
         cols: 100,
         rows: 30,
@@ -69,6 +140,7 @@ const server = Bun.serve<TerminalSession>({
       ws.data.proc = proc;
     },
     message(ws, message) {
+      if (ws.data.kind === 'watch') return;
       const terminal = ws.data.terminal;
       if (!terminal) return;
       const text = typeof message === 'string' ? message : new TextDecoder().decode(message);
@@ -83,10 +155,14 @@ const server = Bun.serve<TerminalSession>({
       }
     },
     close(ws) {
+      if (ws.data.kind === 'watch') {
+        watchSockets.delete(ws);
+        return;
+      }
       ws.data.proc?.kill();
       ws.data.terminal?.close();
     },
   },
 });
 
-console.log(`Dockflow API (tRPC + terminal WS) listening on http://127.0.0.1:${server.port}`);
+console.log(`Dockflow API (tRPC + terminal/watch WS) listening on http://127.0.0.1:${server.port}`);

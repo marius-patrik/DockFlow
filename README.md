@@ -31,10 +31,21 @@ A starter workbench app scaffolded by Percy (Muse) for Patrik.
 - **Lint / format:** Biome (generated shadcn components are lint-exempt via
   an override in `biome.json`)
 
-The demo UI is a Dockview layout: overview, a gallery importing every
-shadcn component, a React Flow architecture diagram with Dagre layout
-buttons, a Monaco editor, a 10,000-row virtualised list, a tRPC/Postgres
-notes panel, and a live xterm.js terminal into the host shell.
+The UI is a full shadcn shell — collapsible sidebar, header with an
+omnibar/command palette (Cmd/Ctrl+K, includes ripgrep file search), and a
+footer status bar — around a Dockview workspace with split / float / popout /
+maximize window management. Layouts persist in Zustand + localStorage and
+sync to PostgreSQL tied to the signed-in account. Panels: overview, every
+shadcn component, React Flow + Dagre diagram, file explorer (custom tree,
+Simple Icons brand icons, real file CRUD), Monaco editor editing real files
+(Cmd/Ctrl+S saves), git client (simple-git + dugite's bundled git: status,
+stage/unstage, commit, branches, fetch/pull/push, log, Monaco DiffEditor and
+react-diff-view word-level diffs), GitHub client (Octokit: viewer, repos,
+issues, pull requests — needs the GitHub OAuth app from TODO.md), virtualised
+list, tRPC/Postgres notes + connected services, and a live xterm.js terminal.
+A @parcel/watcher WebSocket (`/api/watch`) pushes file changes so the
+explorer and git status refresh live. File/git/layout APIs are auth-gated and
+path-safe (`.env` files are never exposed).
 
 ## Run everything
 

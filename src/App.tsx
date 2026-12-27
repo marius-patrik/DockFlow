@@ -1,142 +1,116 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
-import { DockviewReact, type DockviewReadyEvent, themeDark } from 'dockview-react';
-import { motion } from 'motion/react';
-import { lazy, Suspense, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { AuthControls } from '@/components/AuthControls';
-import { Button } from '@/components/ui/button';
+import { DockviewReact, themeDark } from 'dockview-react';
+import { useEffect, useRef, useState } from 'react';
+import { AppFooter } from '@/components/AppFooter';
+import { AppHeader } from '@/components/AppHeader';
+import { AppSidebar } from '@/components/AppSidebar';
+import { CommandPalette } from '@/components/CommandPalette';
+import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
+import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { TRPCProvider } from '@/lib/trpc';
-import { DataPanel } from '@/panels/DataPanel';
-import { FlowPanel } from '@/panels/FlowPanel';
-import { OverviewPanel } from '@/panels/OverviewPanel';
-import { TerminalPanel } from '@/panels/TerminalPanel';
-import { VirtualPanel } from '@/panels/VirtualPanel';
+import { useSession } from '@/lib/auth-client';
+import { dockviewComponents, initLayout, loadLayout, setLayoutSyncHandler } from '@/lib/layout';
+import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
+import { useFileWatch } from '@/lib/watch';
 import type { AppRouter } from '@/server/trpc';
+import { type LayoutBlob, useAppStore } from '@/store/app-store';
 
-const ComponentsPanel = lazy(() =>
-  import('@/panels/ComponentsPanel').then((module) => ({ default: module.ComponentsPanel })),
-);
-const EditorPanel = lazy(() =>
-  import('@/panels/EditorPanel').then((module) => ({ default: module.EditorPanel })),
-);
+/**
+ * Layout persistence: localStorage gives instant restore; when signed in the
+ * layout also syncs to Postgres tied to the account — loaded on sign-in when
+ * the server copy is newer, saved (debounced) on every layout change.
+ */
+function useLayoutSync() {
+  const trpc = useTRPC();
+  const client = useTRPCClient();
+  const { data: session } = useSession();
+  const userId = session?.user.id ?? null;
+  const appliedFor = useRef<string | null>(null);
 
-function LazyComponentsPanel() {
-  return (
-    <Suspense
-      fallback={<div className="p-4 text-sm text-muted-foreground">Loading components…</div>}
-    >
-      <ComponentsPanel />
-    </Suspense>
-  );
+  const serverLayout = useQuery({
+    ...trpc.layouts.get.queryOptions(),
+    enabled: Boolean(userId),
+  });
+
+  useEffect(() => {
+    if (!userId) {
+      setLayoutSyncHandler(null);
+      appliedFor.current = null;
+      return;
+    }
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    setLayoutSyncHandler((blob: LayoutBlob) => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        client.layouts.save
+          .mutate({ data: blob })
+          .then((result) => {
+            useAppStore.setState({ layoutUpdatedAt: result.updatedAt });
+          })
+          .catch(() => {
+            // Offline or signed out mid-save: localStorage copy still stands.
+          });
+      }, 800);
+    });
+    return () => {
+      if (timer) clearTimeout(timer);
+      setLayoutSyncHandler(null);
+    };
+  }, [userId, client]);
+
+  useEffect(() => {
+    if (!userId || !serverLayout.data?.data || !serverLayout.data.updatedAt) return;
+    const key = `${userId}:${serverLayout.data.updatedAt}`;
+    if (appliedFor.current === key) return;
+    appliedFor.current = key;
+    const localUpdatedAt = useAppStore.getState().layoutUpdatedAt;
+    const serverNewer =
+      !localUpdatedAt ||
+      new Date(serverLayout.data.updatedAt).getTime() > new Date(localUpdatedAt).getTime();
+    if (serverNewer && loadLayout(serverLayout.data.data)) {
+      useAppStore
+        .getState()
+        .setLayoutBlob(serverLayout.data.data as LayoutBlob, serverLayout.data.updatedAt);
+    }
+  }, [userId, serverLayout.data]);
 }
 
-function LazyEditorPanel() {
-  return (
-    <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading Monaco…</div>}>
-      <EditorPanel />
-    </Suspense>
-  );
-}
+function DockflowShell() {
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  useLayoutSync();
+  useFileWatch();
 
-const components = {
-  overview: OverviewPanel,
-  flow: FlowPanel,
-  virtual: VirtualPanel,
-  data: DataPanel,
-  components: LazyComponentsPanel,
-  terminal: TerminalPanel,
-  editor: LazyEditorPanel,
-};
-
-const languages = [
-  { code: 'en', label: 'EN' },
-  { code: 'cs', label: 'CS' },
-  { code: 'sk', label: 'SK' },
-] as const;
-
-function DockflowLayout() {
-  const { t, i18n } = useTranslation();
-
-  const onReady = (event: DockviewReadyEvent) => {
-    const overview = event.api.addPanel({
-      id: 'overview',
-      component: 'overview',
-      title: t('overview'),
-    });
-    event.api.addPanel({
-      id: 'components',
-      component: 'components',
-      title: t('components'),
-      position: { referencePanel: overview, direction: 'within' },
-    });
-    const flow = event.api.addPanel({
-      id: 'flow',
-      component: 'flow',
-      title: t('flow'),
-      position: { referencePanel: overview, direction: 'right' },
-    });
-    event.api.addPanel({
-      id: 'editor',
-      component: 'editor',
-      title: t('editor'),
-      position: { referencePanel: flow, direction: 'within' },
-    });
-    event.api.addPanel({
-      id: 'virtual',
-      component: 'virtual',
-      title: t('virtual'),
-      position: { referencePanel: overview, direction: 'below' },
-    });
-    const data = event.api.addPanel({
-      id: 'data',
-      component: 'data',
-      title: t('data'),
-      position: { referencePanel: flow, direction: 'below' },
-    });
-    event.api.addPanel({
-      id: 'terminal',
-      component: 'terminal',
-      title: t('terminal'),
-      position: { referencePanel: data, direction: 'within' },
-    });
-    overview.api.setActive();
-  };
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   return (
-    <div className="dark flex h-dvh flex-col bg-background text-foreground">
-      <motion.header
-        initial={{ opacity: 0, y: -8 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="flex h-14 shrink-0 items-center justify-between border-b border-border px-4"
-      >
-        <div>
-          <h1 className="text-base font-semibold leading-tight">{t('title')}</h1>
-          <p className="text-xs text-muted-foreground">{t('subtitle')}</p>
-        </div>
-        <div className="flex items-center gap-1">
-          {languages.map((language) => (
-            <Button
-              key={language.code}
-              size="sm"
-              variant={i18n.language === language.code ? 'default' : 'ghost'}
-              onClick={() => void i18n.changeLanguage(language.code)}
-            >
-              {language.label}
-            </Button>
-          ))}
-          <AuthControls />
-        </div>
-      </motion.header>
-      <main className="min-h-0 flex-1">
-        <DockviewReact
-          className="dockview-theme-dark h-full"
-          theme={themeDark}
-          components={components}
-          onReady={onReady}
-        />
-      </main>
+    <div className="dark h-dvh bg-background text-foreground">
+      <SidebarProvider className="h-full min-h-0">
+        <AppSidebar />
+        <SidebarInset className="min-h-0 min-w-0">
+          <AppHeader onOpenPalette={() => setPaletteOpen(true)} />
+          <main className="min-h-0 flex-1">
+            <DockviewReact
+              className="dockview-theme-dark h-full"
+              theme={themeDark}
+              components={dockviewComponents}
+              onReady={initLayout}
+            />
+          </main>
+          <AppFooter />
+        </SidebarInset>
+      </SidebarProvider>
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <Toaster />
     </div>
   );
 }
@@ -153,7 +127,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <TRPCProvider queryClient={queryClient} trpcClient={trpcClient}>
         <TooltipProvider>
-          <DockflowLayout />
+          <DockflowShell />
         </TooltipProvider>
       </TRPCProvider>
     </QueryClientProvider>

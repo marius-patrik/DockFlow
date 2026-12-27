@@ -99,3 +99,15 @@ body {
   font-family:
     Inter, ui-sans-system, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
+
+/* react-diff-view dark theme (word-level diff in the Git panel) */
+.dark {
+  --diff-text-color: var(--foreground);
+  --diff-selection-background-color: oklch(0.45 0.08 250);
+  --diff-gutter-insert-background-color: oklch(0.32 0.07 150);
+  --diff-gutter-delete-background-color: oklch(0.32 0.08 20);
+  --diff-code-insert-background-color: oklch(0.27 0.05 150);
+  --diff-code-delete-background-color: oklch(0.27 0.05 20);
+  --diff-code-insert-edit-background-color: oklch(0.42 0.1 150);
+  --diff-code-delete-edit-background-color: oklch(0.42 0.11 20);
+}

@@ -1,0 +1,65 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { useSession } from '@/lib/auth-client';
+
+/**
+ * Live file watching: while signed in, keep a WebSocket to /api/watch and
+ * invalidate file-tree / git queries whenever the server reports changes.
+ * Reconnects with exponential backoff; closes on sign-out/unmount.
+ */
+export function useFileWatch() {
+  const { data: session } = useSession();
+  const queryClient = useQueryClient();
+  const signedIn = Boolean(session);
+
+  useEffect(() => {
+    if (!signedIn) return;
+    let socket: WebSocket | null = null;
+    let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+    let attempts = 0;
+    let closed = false;
+
+    const invalidate = () => {
+      void queryClient.invalidateQueries({
+        predicate: (query) => {
+          const head = query.queryKey[0];
+          return (
+            Array.isArray(head) &&
+            (head[0] === 'git' || (head[0] === 'files' && head[1] === 'list'))
+          );
+        },
+      });
+    };
+
+    const connect = () => {
+      if (closed) return;
+      const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      socket = new WebSocket(`${protocol}//${window.location.host}/api/watch`);
+      socket.onopen = () => {
+        attempts = 0;
+      };
+      socket.onmessage = (event) => {
+        try {
+          const message = JSON.parse(String(event.data)) as { type?: string };
+          if (message.type === 'change') invalidate();
+        } catch {
+          // Ignore malformed frames.
+        }
+      };
+      socket.onclose = () => {
+        if (closed) return;
+        attempts += 1;
+        const delay = Math.min(30_000, 1_000 * 2 ** Math.min(attempts, 5));
+        reconnectTimer = setTimeout(connect, delay);
+      };
+      socket.onerror = () => socket?.close();
+    };
+
+    connect();
+    return () => {
+      closed = true;
+      if (reconnectTimer) clearTimeout(reconnectTimer);
+      socket?.close();
+    };
+  }, [signedIn, queryClient]);
+}
