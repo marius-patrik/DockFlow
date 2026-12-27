@@ -1211,3 +1211,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   menu DRC-report/stackup downloads; live DRC now runs the expanded
   engine. Parity 60 checked / 473 open (9 flipped, 9 annotated
   partial). Verified unit tests 9/9 + kicad-smoke all ok.
+- 2026-12-27: Vector parity slice 6 (effects + envelopes/blends/
+  repeats): live-effect stack on appearance (warp/distort/stylize/
+  transform/puppet/crop-marks/scribble/arrowheads, shadow/glow/feather
+  silhouettes), envelope warp/mesh/top-object, blend smooth/steps/
+  distance + spine, radial/grid/mirror repeats, warp tool group +
+  reshape, Effects panel + Effect/Object menus, raster-effects
+  resolution setting; evaluated form shared by renderer/SVG/expand;
+  15 new illustrator.* procedures auto-MCP; parity 82 -> 94/714.
