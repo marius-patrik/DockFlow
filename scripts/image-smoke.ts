@@ -1114,6 +1114,50 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   assert(pdf.subarray(0, 4).toString() === '%PDF', 'pdf presentation');
 }
 
+// Slice 12: workspace / preferences / performance / home.
+{
+  const lib = await import('../src/lib/image-workspace');
+  const server = await import('../src/server/image-workspace');
+  assert(lib.BUILTIN_WORKSPACES.length === 7, 'seven builtin workspaces');
+  assert(lib.IMAGE_PANELS.length >= 33, 'panel catalogue');
+  let state = lib.defaultWorkspaceState();
+  state = lib.saveCustomWorkspace(state, { name: 'Smoke WS', panels: ['layers', 'history'] });
+  assert(lib.activeWorkspace(state).name === 'Smoke WS', 'custom workspace active');
+  state = lib.toggleWorkspacePanel(state, 'essentials', 'navigator');
+  assert(state.builtinOverrides.essentials?.includes('navigator'), 'builtin panel override');
+  const prefs = lib.normalizePreferences({ performance: { memoryUsagePercent: 500 } });
+  assert(prefs.performance.memoryUsagePercent === 100, 'preference clamp');
+  assert(lib.preferenceDiffs(prefs).length === 1, 'preference diff');
+  const est = lib.performanceEstimate({
+    totalMemoryBytes: 16 * 1024 ** 3,
+    memoryUsagePercent: 70,
+    width: 4000,
+    height: 3000,
+    layerCount: 10,
+    historyStates: 50,
+    cacheLevels: 4,
+    graphicsProcessor: true,
+  });
+  assert(est.cachePyramid.length === 4 && est.efficiencyPercent === 100, 'performance estimate');
+  assert(lib.convertUnit(1, 'inches', 'pixels', 300) === 300, 'unit conversion');
+  assert(lib.rulerTicks(1000, 'pixels')[0]?.label === '0', 'ruler ticks');
+  assert(
+    lib.simulateColourVision({ r: 255, g: 0, b: 0 }, 'protanopia').r === Math.round(0.567 * 255),
+    'colour vision simulation',
+  );
+  const { kys } = lib.exportShortcutSet(state.shortcutSet);
+  assert(lib.importShortcutSet(kys).bindings['tool.brush'] === 'b', 'kys roundtrip');
+  const saved = await server.saveWorkspaceState('smoke-user', state);
+  const loaded = await server.loadWorkspaceState('smoke-user');
+  assert(loaded.activeWorkspaceId === saved.activeWorkspaceId, 'workspace state persists');
+  const readout = await server.performanceReadout('smoke-user', {
+    width: 800,
+    height: 600,
+    layerCount: 3,
+  });
+  assert(readout.totalMemoryBytes > 0 && readout.cachePyramid.length >= 1, 'performance readout');
+}
+
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
@@ -1191,6 +1235,25 @@ for (const name of [
   'dockflow_image_contactSheet',
   'dockflow_image_picturePackage',
   'dockflow_image_pdfPresentation',
+  'dockflow_image_workspaceState',
+  'dockflow_image_setActiveWorkspace',
+  'dockflow_image_saveWorkspace',
+  'dockflow_image_deleteWorkspace',
+  'dockflow_image_resetWorkspace',
+  'dockflow_image_toggleWorkspacePanel',
+  'dockflow_image_setWorkspaceFlags',
+  'dockflow_image_saveMenuCustomisation',
+  'dockflow_image_saveShortcutSet',
+  'dockflow_image_exportShortcutSet',
+  'dockflow_image_importShortcutSet',
+  'dockflow_image_preferences',
+  'dockflow_image_savePreferences',
+  'dockflow_image_resetPreferences',
+  'dockflow_image_performanceReadout',
+  'dockflow_image_homeScreen',
+  'dockflow_image_convertUnits',
+  'dockflow_image_rulerTicks',
+  'dockflow_image_simulateColourVision',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

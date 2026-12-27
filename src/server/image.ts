@@ -39,6 +39,29 @@ import {
   validateDataSets,
 } from '../lib/image-timeline';
 import {
+  activeWorkspace,
+  allWorkspaces,
+  BUILTIN_WORKSPACES,
+  convertUnit,
+  deleteCustomWorkspace,
+  exportShortcutSet,
+  HOME_TUTORIALS,
+  homeRecent,
+  IMAGE_MENUS,
+  IMAGE_PANELS,
+  importShortcutSet,
+  normalizeMenuCustomisation,
+  normalizePreferences,
+  preferenceDiffs,
+  resetPreferences,
+  resetWorkspace,
+  rulerTicks,
+  saveCustomWorkspace,
+  shortcutConflicts,
+  simulateColourVision,
+  toggleWorkspacePanel,
+} from '../lib/image-workspace';
+import {
   AI_MODELS,
   aiGenerativeExpand,
   aiGenerativeFill,
@@ -156,6 +179,7 @@ import {
   renderTextLayer,
   selectionToPath,
 } from './image-type-shape';
+import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from './image-workspace';
 import { protectedProcedure, t } from './procedure';
 
 /** Image editor router. Every procedure auto-exposes as an MCP tool
@@ -593,7 +617,7 @@ export const imageRouter = t.router({
       const files = await readdir(dirFor(ctx.session.user.id));
       const docs = await Promise.all(
         files
-          .filter((f) => f.endsWith('.json') && !f.endsWith('.history.json'))
+          .filter((f) => f.endsWith('.json') && !f.endsWith('.history.json') && !f.startsWith('_'))
           .map(
             async (f) =>
               JSON.parse(
@@ -3930,4 +3954,248 @@ export const imageRouter = t.router({
       const pdf = await pdfPresentation(docs);
       return { name: 'presentation.pdf', dataBase64: pdf.toString('base64') };
     }),
+  // --- Slice 12: workspace, preferences, performance (§22/§23/§25) ---
+  workspaceState: protectedProcedure.query(async ({ ctx }) => {
+    const state = await loadWorkspaceState(ctx.session.user.id);
+    return {
+      state,
+      workspaces: allWorkspaces(state),
+      active: activeWorkspace(state),
+      panels: IMAGE_PANELS,
+      menus: IMAGE_MENUS,
+      shortcutConflicts: shortcutConflicts(state.shortcutSet.bindings),
+      preferenceDiffs: preferenceDiffs(state.preferences),
+    };
+  }),
+  setActiveWorkspace: protectedProcedure
+    .input(z.object({ workspaceId: z.string().max(80) }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      if (!allWorkspaces(state).some((w) => w.id === input.workspaceId)) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Workspace not found' });
+      }
+      return saveWorkspaceState(ctx.session.user.id, {
+        ...state,
+        activeWorkspaceId: input.workspaceId,
+      });
+    }),
+  saveWorkspace: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().min(1).max(80),
+        panels: z.array(z.string().max(60)).max(60),
+        iconicPanels: z.array(z.string().max(60)).max(60).optional(),
+        optionsBar: z.boolean().optional(),
+        toolbar: z.enum(['single', 'double', 'simplified']).optional(),
+        shortcut: z.string().max(40).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      return saveWorkspaceState(ctx.session.user.id, saveCustomWorkspace(state, input));
+    }),
+  deleteWorkspace: protectedProcedure
+    .input(z.object({ workspaceId: z.string().max(80) }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      return saveWorkspaceState(
+        ctx.session.user.id,
+        deleteCustomWorkspace(state, input.workspaceId),
+      );
+    }),
+  resetWorkspace: protectedProcedure
+    .input(z.object({ workspaceId: z.string().max(80) }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      return saveWorkspaceState(ctx.session.user.id, resetWorkspace(state, input.workspaceId));
+    }),
+  toggleWorkspacePanel: protectedProcedure
+    .input(z.object({ workspaceId: z.string().max(80), panelId: z.string().max(60) }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      if (state.locked) throw new TRPCError({ code: 'FORBIDDEN', message: 'Workspace is locked' });
+      return saveWorkspaceState(
+        ctx.session.user.id,
+        toggleWorkspacePanel(state, input.workspaceId, input.panelId),
+      );
+    }),
+  setWorkspaceFlags: protectedProcedure
+    .input(
+      z.object({
+        locked: z.boolean().optional(),
+        presentationMode: z.boolean().optional(),
+        touchWorkspace: z.boolean().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      return saveWorkspaceState(ctx.session.user.id, { ...state, ...input });
+    }),
+  saveMenuCustomisation: protectedProcedure
+    .input(
+      z.object({
+        hidden: z.array(z.string().max(120)).max(200),
+        colours: z.record(z.string().max(120), z.string().max(20)),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      return saveWorkspaceState(ctx.session.user.id, {
+        ...state,
+        menuCustomisation: normalizeMenuCustomisation(input),
+      });
+    }),
+  saveShortcutSet: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().min(1).max(80),
+        bindings: z.record(z.string().max(80), z.string().max(40)),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      const saved = await saveWorkspaceState(ctx.session.user.id, {
+        ...state,
+        shortcutSet: input,
+      });
+      return { state: saved, conflicts: shortcutConflicts(saved.shortcutSet.bindings) };
+    }),
+  exportShortcutSet: protectedProcedure.mutation(async ({ ctx }) => {
+    const state = await loadWorkspaceState(ctx.session.user.id);
+    const { kys, summary } = exportShortcutSet(state.shortcutSet);
+    return {
+      name: `${state.shortcutSet.name.replace(/[^\w-]+/g, '_')}.kys`,
+      kys,
+      summary,
+      conflicts: shortcutConflicts(state.shortcutSet.bindings),
+    };
+  }),
+  importShortcutSet: protectedProcedure
+    .input(z.object({ content: z.string().max(1024 * 1024) }))
+    .mutation(async ({ ctx, input }) => {
+      let shortcutSet: ReturnType<typeof importShortcutSet>;
+      try {
+        shortcutSet = importShortcutSet(input.content);
+      } catch {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Not a shortcut set file' });
+      }
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      const saved = await saveWorkspaceState(ctx.session.user.id, { ...state, shortcutSet });
+      return { state: saved, conflicts: shortcutConflicts(saved.shortcutSet.bindings) };
+    }),
+  preferences: protectedProcedure.query(async ({ ctx }) => {
+    const state = await loadWorkspaceState(ctx.session.user.id);
+    return { preferences: state.preferences, diffs: preferenceDiffs(state.preferences) };
+  }),
+  savePreferences: protectedProcedure
+    .input(z.object({ preferences: z.unknown() }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      const merged = normalizePreferences({
+        ...state.preferences,
+        ...(input.preferences as Record<string, unknown>),
+      });
+      const saved = await saveWorkspaceState(ctx.session.user.id, {
+        ...state,
+        preferences: merged,
+      });
+      return { preferences: saved.preferences, diffs: preferenceDiffs(saved.preferences) };
+    }),
+  resetPreferences: protectedProcedure
+    .input(z.object({ category: z.string().max(40).optional() }))
+    .mutation(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      const saved = await saveWorkspaceState(ctx.session.user.id, {
+        ...state,
+        preferences: resetPreferences(state.preferences, input.category),
+      });
+      return { preferences: saved.preferences, diffs: preferenceDiffs(saved.preferences) };
+    }),
+  performanceReadout: protectedProcedure
+    .input(z.object({ id: z.string().optional() }))
+    .query(async ({ ctx, input }) => {
+      const doc = input.id ? await load(ctx.session.user.id, input.id) : null;
+      return performanceReadout(
+        ctx.session.user.id,
+        doc ? { width: doc.width, height: doc.height, layerCount: doc.layers.length } : null,
+      );
+    }),
+  homeScreen: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }))
+    .query(async ({ ctx, input }) => {
+      const state = await loadWorkspaceState(ctx.session.user.id);
+      let docs: {
+        id: string;
+        name: string;
+        width: number;
+        height: number;
+        updatedAt: string;
+        layerCount: number;
+      }[] = [];
+      try {
+        const files = await readdir(dirFor(ctx.session.user.id));
+        docs = await Promise.all(
+          files
+            .filter(
+              (f) => f.endsWith('.json') && !f.endsWith('.history.json') && !f.startsWith('_'),
+            )
+            .map(async (f) => {
+              const doc = JSON.parse(
+                await readFile(join(dirFor(ctx.session.user.id), f), 'utf8'),
+              ) as ImageDocument;
+              return {
+                id: doc.id,
+                name: doc.name,
+                width: doc.width,
+                height: doc.height,
+                updatedAt: doc.updatedAt,
+                layerCount: doc.layers.length,
+              };
+            }),
+        );
+      } catch {
+        docs = [];
+      }
+      return {
+        recent: homeRecent(
+          docs,
+          Number(state.preferences.workspace.recentFileListCount),
+          input.query ?? '',
+        ),
+        tutorials: HOME_TUTORIALS,
+        workspaces: BUILTIN_WORKSPACES.map((w) => ({ id: w.id, name: w.name })),
+      };
+    }),
+  convertUnits: protectedProcedure
+    .input(
+      z.object({
+        value: z.number(),
+        from: z.enum(['pixels', 'inches', 'cm', 'mm', 'points', 'picas', 'percent']),
+        to: z.enum(['pixels', 'inches', 'cm', 'mm', 'points', 'picas', 'percent']),
+        resolutionPpi: z.number().min(1).max(2400).optional(),
+        documentPx: z.number().min(1).max(100000).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      value: convertUnit(input.value, input.from, input.to, input.resolutionPpi, input.documentPx),
+    })),
+  rulerTicks: protectedProcedure
+    .input(
+      z.object({
+        lengthPx: z.number().min(1).max(100000),
+        unit: z.enum(['pixels', 'inches', 'cm', 'mm', 'points', 'picas', 'percent']),
+        resolutionPpi: z.number().min(1).max(2400).optional(),
+      }),
+    )
+    .query(({ input }) => ({ ticks: rulerTicks(input.lengthPx, input.unit, input.resolutionPpi) })),
+  simulateColourVision: protectedProcedure
+    .input(
+      z.object({
+        r: z.number().int().min(0).max(255),
+        g: z.number().int().min(0).max(255),
+        b: z.number().int().min(0).max(255),
+        vision: z.enum(['protanopia', 'deuteranopia', 'tritanopia', 'achromatopsia']),
+      }),
+    )
+    .query(({ input }) => simulateColourVision(input, input.vision)),
 });
