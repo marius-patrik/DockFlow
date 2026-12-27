@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector appearance is now one stack: drag fills, strokes and effects into order (Alt-drag duplicates, keyboard works too), target object/group/layer, and graphic styles link, redefine, search and travel as libraries',
+    surface: 'Vector → Appearance / Styles',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'The Insights, Packages and Releases tabs in Repository now follow the app language (English, Czech, Slovak), including traffic, package versions and the release editor',
     surface: 'Repository',
   },

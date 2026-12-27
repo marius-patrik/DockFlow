@@ -368,6 +368,18 @@ Gradient to bands/rings. New Path sidebar tab; server
 averageReverse/splitIntoGrid/pathGuides/trimMarks/expandGradient`
 auto-MCP. §6 remainder: offset/outline live-effect depth, expand
 toggles, blend/envelope/rasterize/flatten (§14/§16/§17 surfaces).
+Slice 20 (§7 Appearance & Graphic Styles, parity 347/714, contract
+`docs/plans/vector-appearance-styles.md`): unified appearance rows
+(`stackOrder` interleaves items/effects, opacity pinned bottom),
+drag/Alt-drag/keyboard reorder syncing evaluation order,
+object/group/layer targets with contained-artwork painting in
+`evaluateDocument`, stroke width-profile/brush pickers, effect-row
+re-edit, graphic-style link/redefine-propagate/options/libraries
+(built-in sets + JSON export/import), default appearance for new
+art. Server `illustrator.appearanceRows/appearanceRowOp/
+appearanceCopy/appearanceTarget/graphicStyleOp/graphicStyleLibrary/
+defaultAppearance` auto-MCP. §7 remainder: knockout interplay (§16),
+eyedropper tool (§8).
 Remaining slices
 per §7 (polish/co-editing). Positive statements only; this file is the
 contract the code is built against. Feature scope is the checklist in

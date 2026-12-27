@@ -3609,3 +3609,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   procedure groups in original order); migration barrel keeps the
   public API, procedure names/order identical (18), MCP projection
   unchanged. New helper unit tests 5/5. Behaviour identical.
+- Vector slice 20 (2026-12-27): §7 Appearance & Graphic Styles
+  (`docs/plans/vector-appearance-styles.md`) — unified stack rows
+  (`stackOrder`, opacity pinned bottom), drag/Alt-drag/keyboard
+  reorder, object/group/layer targets painting over contained
+  artwork in evaluation, stroke width-profile/brush pickers,
+  effect-row re-edit, graphic-style link/redefine/options/libraries
+  (built-in sets + JSON export/import), default appearance for new
+  art; 7 new `illustrator.*` procedures auto-MCP. Unit 13/13 new,
+  illustrator smoke all ok. 13 parity boxes flipped
+  (347 checked / 367 open).

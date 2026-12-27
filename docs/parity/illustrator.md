@@ -275,28 +275,28 @@
 
 ## 7. Appearance Panel & Graphic Styles
 
-- [ ] Appearance panel lists fill(s), stroke(s), effects, opacity in stacking order
+- [x] Appearance panel lists fill(s), stroke(s), effects, opacity in stacking order (slice 20: unified rows top-first, opacity pinned bottom, `stackOrder` interleaves items/effects)
 - [x] Add new fill / add new stroke (multiple fills and strokes per object)
-- [ ] Reorder fills/strokes/effects by drag; duplicate appearance item
+- [x] Reorder fills/strokes/effects by drag; duplicate appearance item (slice 20: HTML5 drag + Alt-drag duplicate + move buttons; array order syncs)
 - [x] Delete appearance item; clear appearance; reduce to basic appearance
-- [ ] Target indicator: object vs group vs layer appearance editing
-- [ ] Appearance on group/layer applies to contained artwork (knockout interplay §16)
+- [x] Target indicator: object vs group vs layer appearance editing (slice 20: target selector + label, writes node/group/`LayerDef.appearance`)
+- [ ] Appearance on group/layer applies to contained artwork (knockout interplay §16) — slice 20: group/layer items paint over contained union in evaluation (render/export/print shared); knockout interplay remains §16
 - [x] Each fill/stroke row: colour/gradient/pattern picker, opacity, blend mode
-- [ ] Stroke row expands: weight, cap, join, miter, dash, align, arrowheads, width profile, brush
-- [ ] Effect rows: click to re-edit effect settings live (non-destructive)
+- [x] Stroke row expands: weight, cap, join, miter, dash, align, arrowheads, width profile, brush (slice 20: width-profile + brush pickers in stroke row)
+- [x] Effect rows: click to re-edit effect settings live (non-destructive) (slice 20: effect row click/Enter opens Effects tab)
 - [x] Show/hide individual appearance rows (eye toggle) without deleting
-- [ ] Copy appearance by Alt-drag in Appearance panel / Eyedropper (§8)
+- [ ] Copy appearance by Alt-drag in Appearance panel / Eyedropper (§8) — slice 20: Alt-drag duplicates a row in-panel; row/whole copy node→node in engine + `illustrator.appearanceCopy`; eyedropper tool remains §8
 - [x] Graphic Styles panel: library grid/list, apply on click, Alt-apply adds to appearance
-- [ ] New graphic style from selection; redefine style; delete; duplicate
-- [ ] Graphic style options: name, apply-to selection scope
-- [ ] Graphic style libraries: built-in sets, open library, save library
-- [ ] Break link to graphic style (appearance becomes local)
+- [x] New graphic style from selection; redefine style; delete; duplicate (slice 20: redefine propagates to linked nodes)
+- [x] Graphic style options: name, apply-to selection scope (slice 20: rename + replace/add scope, Alt-click inverts)
+- [x] Graphic style libraries: built-in sets, open library, save library (slice 20: Basic/Buttons/Text-effects sets, open into document, export/import `dockflow-graphic-styles` JSON)
+- [x] Break link to graphic style (appearance becomes local) (slice 20: `graphicStyleId` link, Break link button + server op)
 - [x] Style preview thumbnails render actual appearance
-- [ ] Appearance search/filter in panel; panel options (thumbnail size)
-- [ ] Default appearance for new art (basic fill/stroke) preference + reset
+- [x] Appearance search/filter in panel; panel options (thumbnail size) (slice 20: row filter, style search, small/large/list thumbnails)
+- [x] Default appearance for new art (basic fill/stroke) preference + reset (slice 20: document default set-from-target/reset, new-art paths read it)
 - [x] Appearance round-trips through .ai/SVG with documented mapping (§26)
-- [ ] Live effects stack order respected in render, export, print
-- [ ] Appearance panel keyboard navigation and screen-reader labels (§24)
+- [x] Live effects stack order respected in render, export, print (slice 20: row reorder syncs effects array = evaluation order; export/print share `evaluateDocument`)
+- [x] Appearance panel keyboard navigation and screen-reader labels (§24) (slice 20: focusable rows, arrows/Alt+arrows/Delete/Enter, aria labels + listbox)
 
 ## 8. Colour
 
