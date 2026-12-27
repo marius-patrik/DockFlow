@@ -149,6 +149,7 @@ export function BlenderPanel() {
   const sculptMaskOperator = useMutation(trpc.blender.sculptMaskOperator.mutationOptions());
   const sculptFaceSetOperator = useMutation(trpc.blender.sculptFaceSetOperator.mutationOptions());
   const sculptRemesh = useMutation(trpc.blender.sculptRemesh.mutationOptions());
+  const sculptMultires = useMutation(trpc.blender.sculptMultires.mutationOptions());
 
   // Open the most recent scene, or create the default scene on first run.
   // biome-ignore lint/correctness/useExhaustiveDependencies: open once when session+list settle
@@ -1059,6 +1060,16 @@ export function BlenderPanel() {
                       mode,
                       voxelSize: size,
                       detailSize: size,
+                    }),
+                  )
+                }
+                onMultires={(operator, level) =>
+                  void runOperator(() =>
+                    sculptMultires.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                      operator,
+                      level,
                     }),
                   )
                 }

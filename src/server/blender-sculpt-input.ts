@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { SCULPT_BRUSHES, SCULPT_FILTERS } from '../lib/blender/sculpt';
+import { SCULPT_MULTIRES_OPERATORS } from '../lib/blender/sculpt-multires';
 
 /** Zod inputs for sculpt procedures (slice 14), bounded so a stroke
  * or filter from the panel or an MCP agent cannot allocate without
@@ -48,3 +49,7 @@ export const sculptFaceSetOperatorInput = z.enum([
   'expand',
   'shrink',
 ]);
+
+export const sculptMultiresOperatorInput = z.enum(
+  SCULPT_MULTIRES_OPERATORS as [string, ...string[]],
+);

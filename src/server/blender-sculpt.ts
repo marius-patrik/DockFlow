@@ -17,6 +17,11 @@ import {
   sculptStatistics,
   voxelRemesh,
 } from '../lib/blender/sculpt';
+import {
+  applySculptMultiresOperator,
+  multiresStatistics,
+  type SculptMultiresOperator,
+} from '../lib/blender/sculpt-multires';
 import { loadObject, saveDocument } from './blender-scene-store';
 import {
   sculptBrushInput,
@@ -24,6 +29,7 @@ import {
   sculptFaceSetOperatorInput,
   sculptFilterInput,
   sculptMaskOperatorInput,
+  sculptMultiresOperatorInput,
 } from './blender-sculpt-input';
 import { protectedProcedure } from './procedure';
 
@@ -71,6 +77,7 @@ async function mutateMesh(
     scene: saved,
     statistics: meshStatistics(object.mesh),
     sculpt: sculptStatistics(object.mesh),
+    multires: multiresStatistics(object.mesh),
   };
 }
 
@@ -157,6 +164,18 @@ export const sculptProcedures = {
               input.radius ?? 0,
               input.detailSize ?? 0.1,
             ),
+      ),
+    ),
+  sculptMultires: protectedProcedure
+    .input(
+      objectRef.extend({
+        operator: sculptMultiresOperatorInput,
+        level: z.number().int().min(0).max(6).optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) =>
+      mutateMesh(ctx.session.user.id, input.sceneId, input.objectId, (mesh) =>
+        applySculptMultiresOperator(mesh, input.operator as SculptMultiresOperator, input.level),
       ),
     ),
   sculptStatistics: protectedProcedure.input(objectRef).query(async ({ ctx, input }) => {

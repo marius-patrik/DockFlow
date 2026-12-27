@@ -11,6 +11,7 @@ import {
   type SculptMaskOperator,
   sculptStatistics,
 } from '@/lib/blender/sculpt';
+import { multiresStatistics, type SculptMultiresOperator } from '@/lib/blender/sculpt-multires';
 
 /** Sculpt properties (slice 14): brush picker + radius/strength/
  * falloff/spacing/plane/autosmooth, symmetry, mask + face-set
@@ -25,6 +26,7 @@ interface Props {
   onFaceSetOperator: (operator: SculptFaceSetOperator) => void;
   onFilter: (filter: SculptFilterType, strength: number, iterations: number) => void;
   onRemesh: (mode: 'voxel' | 'dyntopo', size: number) => void;
+  onMultires: (operator: SculptMultiresOperator, level?: number) => void;
 }
 
 const selectClass = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
@@ -61,6 +63,7 @@ export function SculptProperties({
   onFaceSetOperator,
   onFilter,
   onRemesh,
+  onMultires,
 }: Props) {
   const [filter, setFilter] = useState<SculptFilterType>('smooth');
   const [filterStrength, setFilterStrength] = useState(0.5);
@@ -71,6 +74,7 @@ export function SculptProperties({
   const falloffId = useId();
   const filterId = useId();
   const statistics = sculptStatistics(mesh);
+  const multires = multiresStatistics(mesh);
   const set = (patch: Partial<SculptBrush>) => onBrush({ ...brush, ...patch });
 
   return (
@@ -267,6 +271,90 @@ export function SculptProperties({
         </Button>
         <Button size="sm" variant="outline" onClick={() => onRemesh('dyntopo', detailSize)}>
           Dyntopo flood
+        </Button>
+      </div>
+      <p className="text-xs font-medium text-muted-foreground">Multiresolution</p>
+      <p className="text-xs text-muted-foreground">
+        {multires.hasMultires
+          ? `Level ${multires.sculptLevel} of ${multires.levelCount - 1} · preview ${multires.previewLevel} · render ${multires.renderLevel} · ${multires.subdivisionType === 'simple' ? 'simple' : 'Catmull-Clark'} · ${multires.levels.map((l) => l.vertices).join(' → ')} verts`
+          : 'No multires stack yet — subdivide to start one.'}
+      </p>
+      <div className="flex flex-wrap gap-1">
+        <Button size="sm" variant="outline" onClick={() => onMultires('subdivide')}>
+          Subdivide
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => onMultires('subdivideSimple')}>
+          Subdivide simple
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!multires.hasMultires || multires.sculptLevel === 0}
+          onClick={() => onMultires('setSculptLevel', multires.sculptLevel - 1)}
+        >
+          Level −
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!multires.hasMultires || multires.sculptLevel >= multires.levelCount - 1}
+          onClick={() => onMultires('setSculptLevel', multires.sculptLevel + 1)}
+        >
+          Level +
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!multires.hasMultires}
+          onClick={() => onMultires('setPreviewLevel', multires.sculptLevel)}
+        >
+          Preview = sculpt
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!multires.hasMultires}
+          onClick={() => onMultires('setRenderLevel', multires.sculptLevel)}
+        >
+          Render = sculpt
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!multires.hasMultires}
+          onClick={() => onMultires('reshape')}
+        >
+          Reshape
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!multires.hasMultires || multires.sculptLevel === 0}
+          onClick={() => onMultires('applyBase')}
+        >
+          Apply base
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!multires.hasMultires || multires.sculptLevel >= multires.levelCount - 1}
+          onClick={() => onMultires('deleteHigher')}
+        >
+          Delete higher
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!multires.hasMultires || multires.sculptLevel === 0}
+          onClick={() => onMultires('deleteLower')}
+        >
+          Delete lower
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => onMultires('unsubdivide')}>
+          Unsubdivide
+        </Button>
+        <Button size="sm" variant="outline" onClick={() => onMultires('rebuildSubdivisions')}>
+          Rebuild subdivisions
         </Button>
       </div>
     </div>
