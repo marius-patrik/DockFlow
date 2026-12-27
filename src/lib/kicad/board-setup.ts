@@ -94,6 +94,8 @@ export interface BoardDesignSetup {
   appearance?: BoardAppearance | undefined;
   layerPresets?: LayerPreset[] | undefined;
   grid?: BoardGrid | undefined;
+  /** Slice 35 `.kicad_dru` custom design rules text; absent = none. */
+  customRules?: string | undefined;
 }
 
 export interface BoardAppearance {
