@@ -22,8 +22,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Sheet gains Clipboard & fill in its sidebar: copy, cut and paste ranges with Paste Special modes (values, formats, number formats, except borders, link), add/subtract/multiply/divide operations, skip blanks, transpose, format painter, fill in four directions, series fill, and AutoSum with smart range detection — all computed server-side',
+    surface: 'Sheet',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Vector transforms: Rotate/Reflect (including angle axis)/Scale/Shear dialogs about a 3×3 reference point with copy and scale-strokes, Transform Each with preview and seeded random, pattern/gradient-only transforms, free/perspective distort, Smart Guide snap hints, and unit expressions like 10mm+5pt in numeric fields',
     surface: 'Vector → Select',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Sheet gains Sort & Filter in its sidebar: sort a range A to Z or Z to A with headers, filter rows by contains with clear, remove duplicate rows, and split text into columns by delimiter — all computed server-side',
+    surface: 'Sheet',
   },
   {
     date: '2026-12-27',
@@ -34,8 +46,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Sheet gains Find & Replace in its sidebar: find all by value or formula with match-case, entire-cell and Excel wildcards, replace all server-side, plus Go To (reference or defined name) and Go To Special (constants, formulas, blanks, precedents, dependents and more)',
+    surface: 'Sheet',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Vector type depth: type inside a closed path, text wrap with offset/invert, type-area rows/columns/gutters/inset/first-baseline/auto-size, Fit Headline, paragraph composer with hyphenation and justification options, tabs with leaders, keep options, Touch Type per-character transforms, spellcheck, missing-font substitution, stylistic sets 1–20 and text variables',
     surface: 'Vector → Type',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Sheet gains a much broader function library (financial, engineering, database, regex, working-day and more) plus an Insert Function browser in its sidebar: search by name, filter by category, read the signature, and insert into a cell',
+    surface: 'Sheet',
   },
   {
     date: '2026-12-27',
@@ -172,6 +196,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Vector strokes: align dashes to corners and path ends (lengths adjust to fit), preview bounds include stroke weight, caps, arrowheads and width profiles, and Outline Stroke expands dashes, arrowheads and variable width faithfully',
     surface: 'Vector → Appearance',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Sheet gains a Name Manager plus conditional formatting and data validation editors in its sidebar: define names (workbook or sheet scope, with comments), create names from a header row, add highlight/top-10/duplicate/formula rules, set validation criteria with prompts and error alerts, and circle invalid data using server evaluation',
+    surface: 'Sheet',
   },
   {
     date: '2026-12-27',
@@ -1089,5 +1119,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     title: 'Vector Align: key object/artboard, distribute spacing, pixel grid, glyph bounds',
     surface: 'Vector panel',
+    title: 'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
+    surface: 'Sheet panel',
   },
 ];

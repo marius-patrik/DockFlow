@@ -7,6 +7,12 @@ import { Calculator, Download, FilePlus2, Save, Table2, Trash2, Upload } from 'l
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { SheetClipboardSection } from '@/components/sheet/sheet-clipboard-section';
+import { SheetDataSection } from '@/components/sheet/sheet-data-section';
+import { SheetFileSection } from '@/components/sheet/sheet-file-section';
+import { SheetFindSection } from '@/components/sheet/sheet-find-section';
+import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
+import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
 import { blankWorkbook, type SheetWorkbook, sheetWorkbookSchema } from '@/lib/sheet-model';
@@ -82,6 +88,29 @@ export function SheetPanel() {
   const templates = useQuery({ ...trpc.sheet.templates.queryOptions(), enabled: Boolean(session) });
   const createFromTemplate = useMutation(trpc.sheet.createFromTemplate.mutationOptions());
   const exportXlsx = useMutation(trpc.sheet.exportXlsx.mutationOptions());
+  const evaluateRules = useMutation(trpc.sheet.evaluateRules.mutationOptions());
+  const inspect = useMutation(trpc.sheet.inspect.mutationOptions());
+  const accessibility = useMutation(trpc.sheet.accessibility.mutationOptions());
+  const compatibility = useMutation(trpc.sheet.compatibility.mutationOptions());
+  const removePersonal = useMutation(trpc.sheet.removePersonalInfo.mutationOptions());
+  const saveAs = useMutation(trpc.sheet.saveAs.mutationOptions());
+  const setFinal = useMutation(trpc.sheet.setFinal.mutationOptions());
+  const find = useMutation(trpc.sheet.find.mutationOptions());
+  const replace = useMutation(trpc.sheet.replace.mutationOptions());
+  const goTo = useMutation(trpc.sheet.goTo.mutationOptions());
+  const goToSpecial = useMutation(trpc.sheet.goToSpecial.mutationOptions());
+  const sortSheet = useMutation(trpc.sheet.sort.mutationOptions());
+  const autoFilter = useMutation(trpc.sheet.autoFilter.mutationOptions());
+  const applyFilter = useMutation(trpc.sheet.applyFilter.mutationOptions());
+  const clearFilter = useMutation(trpc.sheet.clearFilter.mutationOptions());
+  const removeDuplicates = useMutation(trpc.sheet.removeDuplicates.mutationOptions());
+  const textToColumns = useMutation(trpc.sheet.textToColumns.mutationOptions());
+  const copyCells = useMutation(trpc.sheet.copy.mutationOptions());
+  const pasteCells = useMutation(trpc.sheet.paste.mutationOptions());
+  const cutCells = useMutation(trpc.sheet.cut.mutationOptions());
+  const fillCells = useMutation(trpc.sheet.fill.mutationOptions());
+  const seriesCells = useMutation(trpc.sheet.series.mutationOptions());
+  const autoSumCells = useMutation(trpc.sheet.autoSum.mutationOptions());
 
   useEffect(() => {
     if (!containerRef.current || univerRef.current) return;
@@ -354,6 +383,123 @@ export function SheetPanel() {
             No saved workbooks. Save this one or open an .xlsx file.
           </p>
         )}
+        <SheetFileSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          workbookId={workbookId}
+          runCheck={async (kind, workbook) => {
+            const mutation =
+              kind === 'inspect'
+                ? inspect
+                : kind === 'accessibility'
+                  ? accessibility
+                  : compatibility;
+            return (await mutation.mutateAsync({ workbook })).findings;
+          }}
+          removePersonalInfo={async (workbook) =>
+            (await removePersonal.mutateAsync({ workbook })).workbook
+          }
+          saveAs={async (workbook, saveName) => {
+            const row = await saveAs.mutateAsync({ workbook, name: saveName });
+            loadWorkbook(row.workbook, row.id);
+            await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
+            toast.add({ type: 'success', title: t('sheet.saved') });
+          }}
+          setFinal={async (final) => {
+            if (workbookId === null) return null;
+            const row = await setFinal.mutateAsync({ id: workbookId, final });
+            await queryClient.invalidateQueries({ queryKey: trpc.sheet.list.queryKey() });
+            return row.workbook;
+          }}
+        />
+        <SheetFindSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          find={async (workbook, options) =>
+            (await find.mutateAsync({ workbook, ...options })).hits
+          }
+          replace={async (workbook, options) => replace.mutateAsync({ workbook, ...options })}
+          goTo={async (workbook, target) => {
+            const r = await goTo.mutateAsync({ workbook, target });
+            return r.target ? `${r.target.sheet}!${r.target.ref}` : null;
+          }}
+          goToSpecial={async (workbook, kind, ref) =>
+            (await goToSpecial.mutateAsync({ workbook, kind, ref })).refs
+          }
+        />
+        <SheetDataSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          sort={async (workbook, options) =>
+            sortSheet.mutateAsync({
+              workbook,
+              range: options.range,
+              levels: [{ index: options.index, order: options.order }],
+              hasHeaders: options.hasHeaders,
+            })
+          }
+          autoFilter={async (workbook, range) => autoFilter.mutateAsync({ workbook, range })}
+          applyFilter={async (workbook, column, value) =>
+            applyFilter.mutateAsync({
+              workbook,
+              criteria: { column, kind: 'contains', value },
+            })
+          }
+          clearFilter={async (workbook) => clearFilter.mutateAsync({ workbook })}
+          removeDuplicates={async (workbook, options) =>
+            removeDuplicates.mutateAsync({ workbook, ...options })
+          }
+          textToColumns={async (workbook, options) =>
+            textToColumns.mutateAsync({
+              workbook,
+              range: options.range,
+              delimiters: [options.delimiter === '\\t' ? '\t' : options.delimiter || ','],
+            })
+          }
+        />
+        <SheetClipboardSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          copy={async (workbook, range) => copyCells.mutateAsync({ workbook, range })}
+          paste={async (workbook, options) => pasteCells.mutateAsync({ workbook, ...options })}
+          cut={async (workbook, options) => cutCells.mutateAsync({ workbook, ...options })}
+          fill={async (workbook, options) => fillCells.mutateAsync({ workbook, ...options })}
+          series={async (workbook, options) => seriesCells.mutateAsync({ workbook, ...options })}
+          autoSum={async (workbook, options) => autoSumCells.mutateAsync({ workbook, ...options })}
+        />
+        <SheetFunctionsSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+        />
+        <SheetRulesSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+          evaluate={async (workbook) => {
+            const r = await evaluateRules.mutateAsync({ workbook });
+            return {
+              matches: r.conditionalMatches.length,
+              invalid: r.invalidCells.map((c) => `${c.sheet}!${c.ref}`),
+            };
+          }}
+        />
       </aside>
       <div ref={containerRef} className="min-w-0 flex-1" onInput={() => setDirty(true)} />
       <input

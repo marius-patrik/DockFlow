@@ -7,8 +7,18 @@ import { cellRangeRef } from './cell-range-ref';
 export async function workbookToXlsx(workbook: SheetWorkbook): Promise<Buffer> {
   const computed = withComputedValues(workbook);
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Dockflow';
-  wb.title = workbook.name;
+  const p = workbook.properties;
+  wb.creator = p.author ?? 'Dockflow';
+  wb.lastModifiedBy = p.lastModifiedBy ?? p.author ?? 'Dockflow';
+  wb.title = p.title ?? workbook.name;
+  if (p.tags) wb.keywords = p.tags;
+  if (p.category) wb.category = p.category;
+  if (p.comments) wb.description = p.comments;
+  if (p.subject) wb.subject = p.subject;
+  if (p.company) wb.company = p.company;
+  if (p.manager) wb.manager = p.manager;
+  if (p.status) (wb as { contentStatus?: string }).contentStatus = p.status;
+  if (p.language) (wb as { language?: string }).language = p.language;
   for (const sheetId of computed.sheetOrder) {
     const sheet = computed.sheets[sheetId];
     if (!sheet) continue;

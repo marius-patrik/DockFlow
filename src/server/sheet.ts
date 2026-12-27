@@ -4,7 +4,39 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { sheetWorkbooks } from '../db/schema';
-import { blankWorkbook, sheetWorkbookSchema } from '../lib/sheet-model';
+import {
+  autoSum,
+  copyCells,
+  cutCells,
+  fillRange,
+  pasteCells,
+  seriesFill,
+} from '../lib/sheet-clipboard';
+import {
+  findInWorkbook,
+  goToSpecial,
+  replaceInWorkbook,
+  resolveGoTo,
+} from '../lib/sheet-find-replace';
+import { SHEET_FUNCTION_CATEGORIES, searchSheetFunctions } from '../lib/sheet-function-catalogue';
+import { blankWorkbook, sheetCellSchema, sheetWorkbookSchema } from '../lib/sheet-model';
+import {
+  advancedFilter,
+  applyFilter,
+  clearFilter,
+  filterValues,
+  removeDuplicates,
+  setAutoFilter,
+  sortRange,
+  textToColumns,
+} from '../lib/sheet-sort-filter';
+import {
+  checkAccessibility,
+  checkCompatibility,
+  inspectWorkbook,
+  removePersonalInfo,
+  validateCustomProperties,
+} from '../lib/sheet-workbook-file';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
@@ -96,6 +128,17 @@ export const sheetRouter = t.router({
       const db = requireDb();
       const current = await ownedWorkbook(ctx.session.user.id, input.id);
       if (input.baseUpdatedAt) assertWriteBaseCurrent(input.baseUpdatedAt, current.updatedAt);
+      const currentWorkbook = sheetWorkbookSchema.parse(current.workbook);
+      if (currentWorkbook.final && input.workbook?.final !== false)
+        throw new TRPCError({
+          code: 'FORBIDDEN',
+          message: 'Workbook is marked as final (read-only). Clear final status to edit.',
+        });
+      if (input.workbook) {
+        const check = validateCustomProperties(input.workbook.customProperties);
+        if (!check.ok) throw new TRPCError({ code: 'BAD_REQUEST', message: check.error });
+        input.workbook = { ...input.workbook, customProperties: check.properties };
+      }
       const [row] = await db
         .update(sheetWorkbooks)
         .set({
@@ -264,6 +307,355 @@ export const sheetRouter = t.router({
       conditionalMatches: evaluateConditionalFormats(input.workbook),
       invalidCells: evaluateDataValidations(input.workbook),
     })),
+  /** Function catalogue for Insert Function (docs/plans/sheet-functions.md). */
+  functionCatalogue: protectedProcedure
+    .input(
+      z.object({
+        query: z.string().max(200).optional(),
+        category: z.string().max(100).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      categories: [...SHEET_FUNCTION_CATEGORIES],
+      functions: searchSheetFunctions(input.query ?? '', input.category),
+    })),
+  /** Find all (docs/plans/sheet-find-replace.md). */
+  find: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        query: z.string().max(512),
+        matchCase: z.boolean().default(false),
+        entireCell: z.boolean().default(false),
+        lookIn: z.enum(['values', 'formulas']).default('values'),
+        sheetName: z.string().max(255).optional(),
+        searchBy: z.enum(['rows', 'columns']).default('rows'),
+      }),
+    )
+    .mutation(({ input }) => ({ hits: findInWorkbook(input.workbook, input) })),
+  replace: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        query: z.string().max(512),
+        replacement: z.string().max(8192),
+        matchCase: z.boolean().default(false),
+        entireCell: z.boolean().default(false),
+        lookIn: z.enum(['values', 'formulas']).default('values'),
+        sheetName: z.string().max(255).optional(),
+        onlyRef: z.string().max(512).optional(),
+      }),
+    )
+    .mutation(({ input }) => replaceInWorkbook(input.workbook, input)),
+  goTo: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema, target: z.string().min(1).max(512) }))
+    .mutation(({ input }) => ({ target: resolveGoTo(input.workbook, input.target) })),
+  goToSpecial: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        kind: z.enum([
+          'constants',
+          'formulas',
+          'blanks',
+          'lastCell',
+          'currentRegion',
+          'rowDifferences',
+          'columnDifferences',
+          'precedents',
+          'dependents',
+          'conditionalFormats',
+          'dataValidation',
+        ]),
+        sheetName: z.string().max(255).optional(),
+        ref: z.string().max(64).optional(),
+        types: z
+          .array(z.enum(['number', 'text', 'logical', 'error']))
+          .max(4)
+          .optional(),
+      }),
+    )
+    .mutation(({ input }) => goToSpecial(input.workbook, input)),
+  /** Sort & Filter + Data Tools (docs/plans/sheet-sort-filter.md). */
+  sort: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        levels: z
+          .array(
+            z.object({
+              index: z.number().int().min(0).max(16383),
+              order: z.enum(['asc', 'desc']).optional(),
+              sortBy: z.enum(['values', 'cellColor', 'fontColor']).optional(),
+              customList: z
+                .union([z.string().max(64), z.array(z.string().max(255)).max(256)])
+                .optional(),
+              color: z.string().max(32).optional(),
+            }),
+          )
+          .min(1)
+          .max(64),
+        hasHeaders: z.boolean().default(false),
+        caseSensitive: z.boolean().default(false),
+        orientation: z.enum(['topToBottom', 'leftToRight']).default('topToBottom'),
+      }),
+    )
+    .mutation(({ input }) => sortRange(input.workbook, input)),
+  autoFilter: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+      }),
+    )
+    .mutation(({ input }) => setAutoFilter(input.workbook, input)),
+  applyFilter: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        criteria: z.object({
+          column: z.number().int().min(0).max(16383),
+          kind: z.enum([
+            'values',
+            'contains',
+            'beginsWith',
+            'endsWith',
+            'equals',
+            'notEquals',
+            'greaterThan',
+            'lessThan',
+            'between',
+            'top10',
+            'aboveAverage',
+            'belowAverage',
+            'blanks',
+            'nonBlanks',
+            'cellColor',
+          ]),
+          values: z
+            .array(z.union([z.string().max(512), z.number(), z.boolean()]))
+            .max(1000)
+            .optional(),
+          value: z.union([z.string().max(512), z.number()]).optional(),
+          value2: z.number().optional(),
+        }),
+      }),
+    )
+    .mutation(({ input }) => applyFilter(input.workbook, input)),
+  clearFilter: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        column: z.number().int().min(0).max(16383).optional(),
+      }),
+    )
+    .mutation(({ input }) => clearFilter(input.workbook, input)),
+  filterValues: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        column: z.number().int().min(0).max(16383),
+      }),
+    )
+    .mutation(({ input }) => filterValues(input.workbook, input)),
+  advancedFilter: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        listRange: z.string().min(1).max(64),
+        criteriaRange: z.string().min(1).max(64),
+        copyTo: z.string().max(64).optional(),
+        uniqueOnly: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => advancedFilter(input.workbook, input)),
+  removeDuplicates: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        columns: z.array(z.number().int().min(0).max(16383)).max(256).optional(),
+        hasHeaders: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => removeDuplicates(input.workbook, input)),
+  textToColumns: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        delimiters: z.array(z.string().min(1).max(4)).max(8).optional(),
+        widths: z.array(z.number().int().min(1).max(1024)).max(256).optional(),
+        qualifier: z.string().max(4).optional(),
+        destination: z.string().max(64).optional(),
+        formats: z
+          .array(z.enum(['general', 'text', 'skip']))
+          .max(256)
+          .optional(),
+      }),
+    )
+    .mutation(({ input }) => textToColumns(input.workbook, input)),
+  /** Clipboard, fill, series, AutoSum (docs/plans/sheet-clipboard.md). */
+  copy: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+      }),
+    )
+    .mutation(({ input }) => copyCells(input.workbook, input)),
+  paste: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        payload: z.object({
+          sourceSheet: z.string().max(255),
+          sourceRange: z.string().max(64),
+          rows: z.number().int().min(1).max(100_001),
+          columns: z.number().int().min(1).max(16_384),
+          cells: z
+            .array(
+              z.object({
+                row: z.number().int().min(0),
+                column: z.number().int().min(0),
+                cell: sheetCellSchema,
+              }),
+            )
+            .max(1_000_000),
+        }),
+        sheetName: z.string().max(255).optional(),
+        destination: z.string().min(1).max(64),
+        mode: z
+          .enum([
+            'all',
+            'formulas',
+            'values',
+            'formats',
+            'formulasAndNumberFormats',
+            'valuesAndNumberFormats',
+            'allExceptBorders',
+            'link',
+          ])
+          .default('all'),
+        operation: z.enum(['none', 'add', 'subtract', 'multiply', 'divide']).default('none'),
+        skipBlanks: z.boolean().default(false),
+        transpose: z.boolean().default(false),
+      }),
+    )
+    .mutation(({ input }) => pasteCells(input.workbook, input)),
+  cut: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        destinationSheet: z.string().max(255).optional(),
+        destination: z.string().min(1).max(64),
+      }),
+    )
+    .mutation(({ input }) => cutCells(input.workbook, input)),
+  fill: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        direction: z.enum(['down', 'right', 'up', 'left']),
+      }),
+    )
+    .mutation(({ input }) => fillRange(input.workbook, input)),
+  series: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        range: z.string().min(1).max(64),
+        type: z.enum(['linear', 'growth', 'date']),
+        step: z.number().optional(),
+        stop: z.number().optional(),
+        dateUnit: z.enum(['day', 'weekday', 'month', 'year']).optional(),
+      }),
+    )
+    .mutation(({ input }) => seriesFill(input.workbook, input)),
+  autoSum: protectedProcedure
+    .input(
+      z.object({
+        workbook: sheetWorkbookSchema,
+        sheetName: z.string().max(255).optional(),
+        target: z.string().min(1).max(64),
+        fn: z.enum(['SUM', 'AVERAGE', 'COUNT', 'MAX', 'MIN']).default('SUM'),
+      }),
+    )
+    .mutation(({ input }) => autoSum(input.workbook, input)),
+  /** Inspect Document report (docs/plans/sheet-workbook-file.md). */
+  inspect: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema }))
+    .mutation(({ input }) => ({ findings: inspectWorkbook(input.workbook) })),
+  accessibility: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema }))
+    .mutation(({ input }) => ({ findings: checkAccessibility(input.workbook) })),
+  compatibility: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema }))
+    .mutation(({ input }) => ({ findings: checkCompatibility(input.workbook) })),
+  removePersonalInfo: protectedProcedure
+    .input(z.object({ workbook: sheetWorkbookSchema }))
+    .mutation(({ input }) => ({ workbook: removePersonalInfo(input.workbook) })),
+  /** Mark as Final on/off for a saved workbook. */
+  setFinal: protectedProcedure
+    .input(z.object({ id: z.number().int(), final: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const current = await ownedWorkbook(ctx.session.user.id, input.id);
+      const workbook = { ...sheetWorkbookSchema.parse(current.workbook), final: input.final };
+      const [row] = await db
+        .update(sheetWorkbooks)
+        .set({ workbook, updatedAt: new Date() })
+        .where(eq(sheetWorkbooks.id, input.id))
+        .returning();
+      return toClient(row);
+    }),
+  /** Save As: new saved workbook under a new name; original untouched. */
+  saveAs: protectedProcedure
+    .input(
+      z.object({
+        id: z.number().int().optional(),
+        workbook: sheetWorkbookSchema.optional(),
+        name: nameInput,
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const source =
+        input.workbook ??
+        (input.id !== undefined
+          ? sheetWorkbookSchema.parse((await ownedWorkbook(ctx.session.user.id, input.id)).workbook)
+          : null);
+      if (!source) throw new TRPCError({ code: 'BAD_REQUEST', message: 'id or workbook required' });
+      const check = validateCustomProperties(source.customProperties);
+      if (!check.ok) throw new TRPCError({ code: 'BAD_REQUEST', message: check.error });
+      const workbook = {
+        ...source,
+        id: `workbook-${Date.now().toString(36)}`,
+        name: input.name,
+        customProperties: check.properties,
+        final: false,
+      };
+      const db = requireDb();
+      const [row] = await db
+        .insert(sheetWorkbooks)
+        .values({ userId: ctx.session.user.id, name: input.name, workbook })
+        .returning();
+      return toClient(row);
+    }),
   /** Open a workspace .xlsx file (host access). */
   openFile: hostProcedure
     .input(z.object({ path: z.string().min(1).max(1024) }))

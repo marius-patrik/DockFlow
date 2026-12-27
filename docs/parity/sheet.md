@@ -41,23 +41,23 @@
 - [ ] Open from recent files list (with pin/unpin, remove)
 - [ ] Open from cloud storage / shared locations
 - [x] Save (in place, preserving format)
-- [ ] Save As (new name/location/format)
+- [x] Save As (new name/location/format) (slice 6: sheet.saveAs new saved workbook under new name, original untouched; format via exportXlsx/exportDelimited)
 - [x] Save a Copy
 - [ ] AutoSave toggle (cloud-backed workbooks)
 - [ ] AutoRecover: periodic recovery snapshot + recover unsaved workbooks
 - [ ] Recover previous versions / version history browse + restore
 - [ ] Rename workbook in title bar
-- [ ] Workbook properties: title, author, tags, category, comments, status
-- [ ] Custom document properties (text/number/date/yes-no)
+- [x] Workbook properties: title, author, tags, category, comments, status (slice 6: model + sidebar editor + xlsx core/app properties round-trip)
+- [x] Custom document properties (text/number/date/yes-no) (slice 6: model + editor + server validation; kept in Dockflow, xlsx export does not write them — ExcelJS has no custom-properties writer)
 - [x] Document statistics (sheets, cells used, etc.)
 - [ ] Protect Workbook entry point (structure/windows, password)
 - [ ] Encrypt with password (open password)
-- [ ] Mark as Final (read-only final status)
+- [x] Mark as Final (read-only final status) (slice 6: final flag, server rejects updates until cleared via sheet.setFinal)
 - [ ] Restrict access / information rights management hooks
 - [ ] Add digital signature; view signatures
-- [ ] Inspect Document: remove personal info, hidden rows/cols/sheets, comments, metadata
-- [ ] Check Accessibility entry point
-- [ ] Check Compatibility (features unsupported in older Excel versions)
+- [x] Inspect Document: remove personal info, hidden rows/cols/sheets, comments, metadata (slice 6: sheet.inspect report + removePersonalInfo transform)
+- [x] Check Accessibility entry point (slice 6: sheet.accessibility — default sheet names, merged ranges, blank sheets, small text)
+- [x] Check Compatibility (features unsupported in older Excel versions) (slice 6: sheet.compatibility — post-2007 functions, .xls row/column limits, sheet-name length)
 - [ ] Share: invite people, copy link, permission levels (view/edit)
 - [ ] Export to PDF
 - [ ] Export to XPS / other fixed formats
@@ -77,16 +77,16 @@
 
 ### Clipboard
 
-- [ ] Cut (Ctrl+X) cells/ranges/objects
-- [ ] Copy (Ctrl+C) cells/ranges/objects
-- [ ] Paste (Ctrl+V)
-- [ ] Paste Special dialog (all, formulas, values, formats, comments, validation, all using source theme, all except borders, column widths, formulas+number formats, values+number formats)
-- [ ] Paste Special operations (add, subtract, multiply, divide)
-- [ ] Paste Special: skip blanks, transpose
+- [x] Cut (Ctrl+X) cells/ranges/objects (slice 9: sheet.cut moves range, overlap-safe; objects open)
+- [x] Copy (Ctrl+C) cells/ranges/objects (slice 9: sheet.copy payload; objects open)
+- [x] Paste (Ctrl+V) (slice 9: sheet.paste, relative references shift)
+- [x] Paste Special dialog (all, formulas, values, formats, comments, validation, all using source theme, all except borders, column widths, formulas+number formats, values+number formats) (slice 9: all/formulas/values/formats/all-except-borders/formulas+number-formats/values+number-formats; comments/validation/theme/column-widths open)
+- [x] Paste Special operations (add, subtract, multiply, divide) (slice 9)
+- [x] Paste Special: skip blanks, transpose (slice 9)
 - [ ] Paste options floating toolbar after paste (keep source formatting, match destination, values only, etc.)
 - [ ] Paste as picture / linked picture
-- [ ] Paste link (formula link to source cells)
-- [ ] Format Painter (single use)
+- [x] Paste link (formula link to source cells) (slice 9: absolute =Sheet!$A$1)
+- [x] Format Painter (single use) (slice 9: style-only paste from Clipboard & fill)
 - [ ] Format Painter (double-click lock for repeated use)
 - [ ] Clipboard history pane (multiple copied items, paste any, clear all)
 - [ ] Marching-ants copy marquee, Esc cancels
@@ -186,21 +186,21 @@
 
 ### Editing
 
-- [ ] AutoSum (SUM) with smart range detection
-- [ ] AutoSum dropdown: Average, Count Numbers, Max, Min, More Functions
-- [ ] Fill Down (Ctrl+D), Fill Right (Ctrl+R)
-- [ ] Fill Up, Fill Left
+- [x] AutoSum (SUM) with smart range detection (slice 9: contiguous numbers above, else left)
+- [x] AutoSum dropdown: Average, Count Numbers, Max, Min, More Functions (slice 9: AVERAGE/COUNT/MAX/MIN; More Functions is Insert Function slice 5)
+- [x] Fill Down (Ctrl+D), Fill Right (Ctrl+R) (slice 9: sheet.fill with reference adjustment)
+- [x] Fill Up, Fill Left (slice 9)
 - [ ] Fill Across Sheets (all/contents/formats)
-- [ ] Series fill (linear, growth, date units, trend, step/stop values)
+- [x] Series fill (linear, growth, date units, trend, step/stop values) (slice 9: linear/growth/date day-weekday-month-year, step + stop; trend open)
 - [ ] Justify fill (redistribute text across width)
 - [ ] Flash Fill (Ctrl+E) pattern extraction
 - [ ] Fill handle drag: copy, series, months/weekdays, formulas, formatting only / without formatting options
 - [ ] Clear (see Cells)
-- [ ] Sort & Filter entry points (see Data)
-- [ ] Find (Ctrl+F): find all/next, by value/formula/comment, match case/entire cell, within sheet/workbook, search by rows/columns, formats search
-- [ ] Replace (Ctrl+H): replace/replace all, format replacement
-- [ ] Go To (Ctrl+G/F5): reference, named ranges
-- [ ] Go To Special: comments, constants, formulas (number/text/logical/error), blanks, current region/array, objects, row/column differences, precedents/dependents, last cell, visible cells only, conditional formats, data validation
+- [x] Sort & Filter entry points (see Data) (slice 8: Sort & filter sidebar section)
+- [x] Find (Ctrl+F): find all/next, by value/formula/comment, match case/entire cell, within sheet/workbook, search by rows/columns, formats search (slice 7: sheet.find find-all values/formulas, match case, entire cell, sheet/workbook scope, rows/columns order, Excel wildcards; comment/format search open — no comment model yet)
+- [x] Replace (Ctrl+H): replace/replace all, format replacement (slice 7: sheet.replace all/single-cell in values or formulas with type coercion; format replacement open)
+- [x] Go To (Ctrl+G/F5): reference, named ranges (slice 7: sheet.goTo resolves A1, ranges, Sheet!A1, quoted sheet names, defined names)
+- [x] Go To Special: comments, constants, formulas (number/text/logical/error), blanks, current region/array, objects, row/column differences, precedents/dependents, last cell, visible cells only, conditional formats, data validation (slice 7: sheet.goToSpecial constants/formulas type-filtered, blanks, current region, row/column differences, precedents/dependents, last cell, conditional-format and validation coverage; comments/objects/visible-only open)
 - [ ] Select All (Ctrl+A, corner button; current region first press)
 - [ ] Select row/column (header click, Shift+Space, Ctrl+Space)
 - [ ] Select range by drag, Shift+click, Shift+arrows, Ctrl+Shift+arrows to edge
@@ -418,7 +418,9 @@
 
 ### Function Library (by category)
 
-- [ ] Insert Function dialog (search, category browse, argument help)
+Slice 5 landed broad coverage across Math & Trig, Statistical, Text, Date & Time, Lookup, Financial, Engineering, Information and Database categories (docs/plans/sheet-functions.md); boxes below stay open until each full category list is complete (distributions/tests, securities, cube/web, dynamic-array spill and LAMBDA remain).
+
+- [x] Insert Function dialog (search, category browse, argument help) (slice 5: sidebar section, catalogue search/category, signature+description, insert into cell; sheet.functionCatalogue auto-MCP)
 - [ ] AutoSum / Recently Used / Financial / Logical / Text / Date & Time / Lookup & Reference / Math & Trig / More Functions menus
 - [ ] Function argument dialog (per-argument inputs, live result, help link)
 - [ ] Formula AutoComplete (function names, defined names, structured references, argument tooltips)
@@ -484,14 +486,14 @@
 
 ### Defined Names
 
-- [ ] Name Manager dialog (list, filter scope, edit, delete, refers-to editing)
-- [ ] Define Name dialog (name, scope workbook/sheet, comment, refers to)
-- [ ] Create names from selection (top row, left column, bottom row, right column)
+- [x] Name Manager dialog (list, filter scope, edit, delete, refers-to editing) (slice 4: sidebar Name Manager)
+- [x] Define Name dialog (name, scope workbook/sheet, comment, refers to) (slice 4)
+- [ ] Create names from selection (top row, left column, bottom row, right column) (slice 4: top row done)
 - [ ] Use in Formula menu (paste name into formula)
-- [x] Name rules validation (characters, length 255, not cell-reference-like) (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Sheet-scoped vs workbook-scoped name resolution/shadowing (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Names for constants, formulas, ranges, tables, print areas/titles (built-in names) (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Hidden names, name comments (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] Name rules validation (characters, length 255, not cell-reference-like) (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Sheet-scoped vs workbook-scoped name resolution/shadowing (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Names for constants, formulas, ranges, tables, print areas/titles (built-in names) (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Hidden names, name comments (slice 3: model + server evaluation + xlsx; panel UI slice 4)
 - [ ] Named ranges navigate via Name Box / Go To
 - [ ] Name errors (#NAME?) and repair when sheet/range deleted
 - [ ] Names survive copy/move sheet, workbook copy
@@ -595,25 +597,25 @@
 
 ### Sort & Filter
 
-- [ ] Sort A→Z, Z→A (text, numbers, dates, colors)
-- [ ] Custom Sort dialog: multiple levels, sort by values/cell color/font color/cell icon, order lists (weekdays, months, custom)
-- [ ] Sort options: case sensitive, orientation top-to-bottom/left-to-right, has headers
-- [ ] Custom lists management (create from cells, type entries, delete)
-- [ ] AutoFilter toggle (Ctrl+Shift+L)
-- [ ] Filter dropdown: sort options, clear filter, filter by color/icon, text/number/date filters (equals, contains, begins with, between, top 10, above/below average, blanks)
+- [x] Sort A→Z, Z→A (text, numbers, dates, colors) (slice 8: sheet.sort, Excel ordering numbers<text<logical<error, blanks last both directions)
+- [x] Custom Sort dialog: multiple levels, sort by values/cell color/font color/cell icon, order lists (weekdays, months, custom) (slice 8: levels + colour + weekday/month/user lists via procedure, panel single-level; cell icon open)
+- [x] Sort options: case sensitive, orientation top-to-bottom/left-to-right, has headers (slice 8)
+- [ ] Custom lists management (create from cells, type entries, delete) (slice 8: workbook.customLists model + sort use; management UI open)
+- [x] AutoFilter toggle (Ctrl+Shift+L) (slice 8: sheet.autoFilter over a range; keybinding open)
+- [ ] Filter dropdown: sort options, clear filter, filter by color/icon, text/number/date filters (equals, contains, begins with, between, top 10, above/below average, blanks) (slice 8: criteria engine covers values/text/number/top10/average/blanks/cell-colour via sheet.applyFilter; dropdown UI partial — sidebar contains filter)
 - [ ] Search box in filter dropdown, select all / checkbox value list (incl. grouped dates)
 - [ ] Filter by selection / cell value (right-click)
-- [ ] Advanced Filter (list range, criteria range, copy to location, unique records only)
-- [ ] Clear filter (all / per column), Reapply filter
-- [ ] Filter state persistence in file, hidden rows from filtering
+- [x] Advanced Filter (list range, criteria range, copy to location, unique records only) (slice 8: sheet.advancedFilter, OR rows/AND columns, operators, wildcards)
+- [x] Clear filter (all / per column), Reapply filter (slice 8: sheet.clearFilter + reapply on criteria change)
+- [x] Filter state persistence in file, hidden rows from filtering (slice 8: autoFilter on worksheet model, rowData.hd; xlsx autoFilter round-trip open)
 - [ ] SUBTOTAL/AGGREGATE ignore filtered rows correctly
 - [ ] Sort warning: expand selection vs continue with current selection; sort with merged cells handling
 
 ### Data Tools
 
-- [ ] Text to Columns wizard (delimited/fixed width, delimiters incl. other, text qualifier, column data formats, destination)
+- [x] Text to Columns wizard (delimited/fixed width, delimiters incl. other, text qualifier, column data formats, destination) (slice 8: sheet.textToColumns; panel delimiter entry)
 - [ ] Flash Fill (also Home) from Data tab
-- [ ] Remove Duplicates dialog (column selection, headers)
+- [x] Remove Duplicates dialog (column selection, headers) (slice 8: sheet.removeDuplicates; panel all-columns)
 - [ ] Data Validation entry (see dedicated section)
 - [ ] Consolidate dialog (function, references, top/left labels, create links)
 - [ ] What-If Analysis: Scenario Manager (add/edit/delete/show/merge scenarios, summary/pivot report, changing cells)
@@ -783,17 +785,17 @@
 
 ## Conditional Formatting
 
-- [x] Highlight Cells Rules: greater/less/between/equal, text contains, date occurring, duplicate/unique values (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Top/Bottom Rules: top/bottom 10 items, top/bottom 10%, above/below average (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] Highlight Cells Rules: greater/less/between/equal, text contains, date occurring, duplicate/unique values (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Top/Bottom Rules: top/bottom 10 items, top/bottom 10%, above/below average (slice 3: model + server evaluation + xlsx; panel UI slice 4)
 - [ ] Data Bars (gradient/solid, min/max types: number/percent/formula/percentile/automatic, negative bar color/axis position, border)
 - [ ] Color Scales (2-color, 3-color, min/mid/max types and values)
 - [ ] Icon Sets (directional, shapes, indicators, ratings; icon thresholds value/percent/percentile/formula, reverse order, show icon only)
 - [ ] Custom icon sets (per-threshold icon choice)
-- [ ] New Rule dialog: format all cells by value, only cells that contain, top/bottom ranked, above/below average, unique/duplicate, formula-based
-- [x] Formula-based rules with relative/absolute references (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] New Rule dialog: format all cells by value, only cells that contain, top/bottom ranked, above/below average, unique/duplicate, formula-based (slice 4: sidebar New Rule form)
+- [x] Formula-based rules with relative/absolute references (slice 3: model + server evaluation + xlsx; panel UI slice 4)
 - [ ] Rule formats: number format, font, border, fill
-- [x] Manage Rules dialog (scope this worksheet/other sheets/table/pivot, edit/delete, priority order, stop if true) (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [ ] Clear rules (from selection, entire sheet, table, pivot)
+- [x] Manage Rules dialog (scope this worksheet/other sheets/table/pivot, edit/delete, priority order, stop if true) (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [ ] Clear rules (from selection, entire sheet, table, pivot) (slice 4: entire sheet done)
 - [ ] Rules applied to tables/pivots with correct scoping
 - [ ] Conditional format evaluation order and precedence vs manual formatting
 - [ ] CF with text, dates, errors, blanks handling matching Excel
@@ -802,15 +804,15 @@
 
 ## Data Validation
 
-- [x] Validation criteria: any value, whole number, decimal, list, date, time, text length, custom formula (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Operators: between/not between, equal/not equal, greater/less (or equal) (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [ ] List source: typed list, range, table column, named range; in-cell dropdown toggle
-- [x] Ignore blank option (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Input message (title, message, show when cell selected) (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [x] Error alert styles: stop, warning, information (title, message, icons) (slice 3: model + server evaluation + xlsx; panel UI pending)
-- [ ] Circle invalid data / clear validation circles
+- [x] Validation criteria: any value, whole number, decimal, list, date, time, text length, custom formula (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Operators: between/not between, equal/not equal, greater/less (or equal) (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] List source: typed list, range, table column, named range; in-cell dropdown toggle (slice 4: typed/range/named via formula field)
+- [x] Ignore blank option (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Input message (title, message, show when cell selected) (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [x] Error alert styles: stop, warning, information (title, message, icons) (slice 3: model + server evaluation + xlsx; panel UI slice 4)
+- [ ] Circle invalid data / clear validation circles (slice 4: server readout list; grid circles pending)
 - [ ] Copy validation via paste special
-- [x] Validation applied to ranges, whole rows/columns (slice 3: model + server evaluation + xlsx; panel UI pending)
+- [x] Validation applied to ranges, whole rows/columns (slice 3: model + server evaluation + xlsx; panel UI slice 4)
 - [ ] Dropdown search/autocomplete behaviour
 - [ ] Validation with dynamic array spill list source
 - [ ] Invalid existing data handling on rule change

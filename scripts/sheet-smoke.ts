@@ -1,3 +1,4 @@
+import { searchSheetFunctions } from '../src/lib/sheet-function-catalogue';
 import { blankWorkbook } from '../src/lib/sheet-model';
 import { calculateWorkbook } from '../src/server/sheet-calc';
 import { workbookToXlsx, xlsxToWorkbook } from '../src/server/sheet-xlsx';
@@ -193,3 +194,157 @@ assert(
 assert(rt3.sheets[rt3.sheetOrder[0]].dataValidations.length >= 1, 'xlsx validation round-trips');
 assert(rt3.sheets[rt3.sheetOrder[0]].conditionalFormats.length >= 1, 'xlsx CF round-trips');
 console.log('sheet slice3 smoke: all ok');
+
+// Slice 5: extended function library + catalogue.
+const wb5 = blankWorkbook('Slice5');
+wb5.sheets[wb5.sheetOrder[0]].cellData = {
+  '0': { '0': { f: '=NPV(0.1,110)+SUMSQ(3,4)' }, '1': { v: 1 } },
+  '1': { '0': { f: '=PERCENTILE.INC(B1:B4,0.5)' }, '1': { v: 2 } },
+  '2': { '1': { v: 3 } },
+  '3': { '1': { v: 4 } },
+};
+const calc5 = calculateWorkbook(wb5);
+assert(Math.abs((calc5[0].value as number) - 125) < 1e-9, 'slice5 NPV+SUMSQ');
+assert(calc5[1].value === 2.5, 'slice5 PERCENTILE.INC');
+assert(searchSheetFunctions('irr')[0]?.name === 'IRR', 'slice5 catalogue search');
+console.log('sheet slice5 smoke: all ok');
+
+// Slice 6: workbook properties, inspect/accessibility/compatibility.
+import {
+  checkAccessibility,
+  checkCompatibility,
+  inspectWorkbook,
+  removePersonalInfo,
+} from '../src/lib/sheet-workbook-file';
+
+const wb6 = blankWorkbook('Slice6');
+wb6.properties = { title: 'Budget 2027', author: 'Ada', tags: 'finance', category: 'Reports' };
+wb6.customProperties = [{ name: 'Department', type: 'text', value: 'Finance' }];
+wb6.sheets[wb6.sheetOrder[0]].cellData = { '0': { '0': { f: '=XLOOKUP(1,A:A,B:B)' } } };
+const bytes6 = await workbookToXlsx(wb6);
+const rt6 = await xlsxToWorkbook(bytes6, 'Slice6');
+assert(rt6.properties.title === 'Budget 2027', 'slice6 xlsx title round-trips');
+assert(rt6.properties.author === 'Ada', 'slice6 xlsx author round-trips');
+assert(rt6.properties.tags === 'finance', 'slice6 xlsx tags round-trip');
+assert(
+  inspectWorkbook(wb6).some((f) => f.kind === 'personal-info'),
+  'slice6 inspect finds personal info',
+);
+assert(removePersonalInfo(wb6).properties.author === undefined, 'slice6 personal info removed');
+assert(
+  checkAccessibility(wb6).some((f) => f.kind === 'default-sheet-name'),
+  'slice6 accessibility default sheet name',
+);
+assert(
+  checkCompatibility(wb6).some((f) => f.kind === 'modern-function'),
+  'slice6 compatibility XLOOKUP',
+);
+console.log('sheet slice6 smoke: all ok');
+
+// Slice 7: Find & Replace, Go To, Go To Special.
+import {
+  findInWorkbook,
+  goToSpecial,
+  replaceInWorkbook,
+  resolveGoTo,
+} from '../src/lib/sheet-find-replace';
+
+const wb7 = blankWorkbook('Slice7');
+const sheet7 = wb7.sheets[wb7.sheetOrder[0]];
+sheet7.cellData = {
+  '0': { '0': { v: 'Apple' }, '1': { v: 10 }, '2': { f: 'SUM(B1:B2)', v: 30 } },
+  '1': { '0': { v: 'apple pie' }, '1': { v: 20 } },
+};
+assert(findInWorkbook(wb7, { query: 'apple' }).length === 2, 'slice7 find all');
+assert(
+  findInWorkbook(wb7, { query: 'SUM', lookIn: 'formulas' })[0].ref === 'C1',
+  'slice7 find formulas',
+);
+assert(
+  replaceInWorkbook(wb7, { query: 'apple', replacement: 'pear' }).replaced === 2,
+  'slice7 replace all',
+);
+assert(resolveGoTo(wb7, 'B2')?.ref === 'B2', 'slice7 go to');
+assert(
+  goToSpecial(wb7, { kind: 'precedents', ref: 'C1' }).refs.join(',') === 'B1,B2',
+  'slice7 precedents',
+);
+console.log('sheet slice7 smoke: all ok');
+
+// Slice 8: Sort & Filter, Data Tools.
+import {
+  applyFilter,
+  removeDuplicates,
+  setAutoFilter,
+  sortRange,
+  textToColumns,
+} from '../src/lib/sheet-sort-filter';
+
+const wb8 = blankWorkbook('Slice8');
+const sheet8 = wb8.sheets[wb8.sheetOrder[0]];
+sheet8.cellData = {
+  '0': { '0': { v: 'Name' }, '1': { v: 'Score' } },
+  '1': { '0': { v: 'banana' }, '1': { v: 20 } },
+  '2': { '0': { v: 'Apple' }, '1': { v: 30 } },
+  '3': { '0': { v: 'Apple' }, '1': { v: 30 } },
+};
+const sorted8 = sortRange(wb8, { range: 'A1:B4', hasHeaders: true, levels: [{ index: 0 }] });
+assert(
+  sorted8.workbook.sheets[sorted8.workbook.sheetOrder[0]].cellData['1']?.['0']?.v === 'Apple',
+  'slice8 sort A to Z',
+);
+const filtered8 = applyFilter(setAutoFilter(wb8, { range: 'A1:B4' }).workbook, {
+  criteria: { column: 0, kind: 'contains', value: 'apple' },
+});
+assert(filtered8.visible === 2 && filtered8.hidden === 1, 'slice8 autoFilter contains');
+assert(
+  removeDuplicates(wb8, { range: 'A1:B4', hasHeaders: true }).removed === 1,
+  'slice8 remove duplicates',
+);
+const wb8b = blankWorkbook('Slice8b');
+wb8b.sheets[wb8b.sheetOrder[0]].cellData = { '0': { '0': { v: 'a,42' } } };
+assert(
+  textToColumns(wb8b, { range: 'A1', delimiters: [','] }).workbook.sheets[wb8b.sheetOrder[0]]
+    .cellData['0']?.['1']?.v === 42,
+  'slice8 text to columns',
+);
+console.log('sheet slice8 smoke: all ok');
+
+// Slice 9: Clipboard, Paste Special, Fill, Series, AutoSum.
+import {
+  autoSum,
+  copyCells,
+  cutCells,
+  fillRange,
+  pasteCells,
+  seriesFill,
+} from '../src/lib/sheet-clipboard';
+
+const wb9 = blankWorkbook('Slice9');
+const sheet9 = wb9.sheets[wb9.sheetOrder[0]];
+sheet9.cellData = {
+  '0': { '0': { v: 10, t: 2 }, '1': { v: 20, t: 2 } },
+  '1': { '0': { v: 30, t: 2, f: '=A1+B1' }, '1': { v: 'text', t: 1 } },
+};
+const payload9 = copyCells(wb9, { range: 'A1:B2' }).payload;
+const pasted9 = pasteCells(wb9, { payload: payload9, destination: 'D4' });
+assert(pasted9.pasted === 4, 'slice9 paste all');
+assert(
+  pasted9.workbook.sheets[pasted9.workbook.sheetOrder[0]].cellData['4']?.['3']?.f === '=D4+E4',
+  'slice9 paste shifts formulas',
+);
+assert(
+  pasteCells(wb9, { payload: payload9, destination: 'D1', mode: 'link' }).workbook.sheets[
+    wb9.sheetOrder[0]
+  ].cellData['0']?.['3']?.f === '=Sheet1!$A$1',
+  'slice9 paste link',
+);
+assert(cutCells(wb9, { range: 'A1:B2', destination: 'D1' }).moved === 4, 'slice9 cut');
+assert(fillRange(wb9, { range: 'A1:B3', direction: 'down' }).filled === 4, 'slice9 fill down');
+assert(
+  seriesFill(wb9, { range: 'A1:A4', type: 'linear', step: 5 }).workbook.sheets[wb9.sheetOrder[0]]
+    .cellData['3']?.['0']?.v === 25,
+  'slice9 series',
+);
+assert(autoSum(wb9, { target: 'A3' }).formula === '=SUM(A1:A2)', 'slice9 autoSum');
+console.log('sheet slice9 smoke: all ok');
