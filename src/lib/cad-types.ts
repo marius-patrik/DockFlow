@@ -326,8 +326,19 @@ export interface CadShellFeature extends CadSolidFeatureBase {
 
 export interface CadDraftFeature extends CadSolidFeatureBase {
   kind: 'draft';
-  /** Degrees; positive tapers vertical faces inward going up. */
+  /** Degrees; positive tapers side faces inward along the pull. */
   angle: number;
+  /** Pull direction axis (slice 31; default z). */
+  pullAxis?: CadAxis | undefined;
+  /** Reverse the pull direction. */
+  flip?: boolean | undefined;
+  /** Parting/neutral plane coordinate along the pull axis
+   * (default: bbox minimum on that axis). */
+  partingOffset?: number | undefined;
+  /** Split-face draft: both sides drafted from the parting plane. */
+  split?: boolean | undefined;
+  /** Second-side angle for split draft (default = angle). */
+  angle2?: number | undefined;
 }
 
 /** Thread specification (parity §4): standard + catalogue size. */
@@ -443,6 +454,36 @@ export interface CadMoveFeature extends CadSolidFeatureBase {
   rotationAngle?: number;
   /** Keep the original body and fuse the moved copy. */
   copy?: boolean;
+  /** Point-to-point move (slice 31): translation = to − from. */
+  fromPoint?: [number, number, number] | undefined;
+  toPoint?: [number, number, number] | undefined;
+  /** Centre of rotation (default origin). */
+  rotationPoint?: [number, number, number] | undefined;
+}
+
+export type CadCombineOperation = 'join' | 'cut' | 'intersect';
+export type CadToolShape = 'box' | 'cylinder' | 'sphere' | 'cone' | 'torus';
+
+/** Boolean combine against a primitive tool body (slice 31). */
+export interface CadCombineFeature extends CadSolidFeatureBase {
+  kind: 'combine';
+  operation: CadCombineOperation;
+  toolShape: CadToolShape;
+  /** Same size semantics as CadPrimitiveFeature. */
+  toolSize: [number, number, number];
+  toolOrigin: [number, number, number];
+  /** Keep the tool as a separate solid in a compound. */
+  keepTool?: boolean | undefined;
+}
+
+export type CadAlignFace = 'min' | 'max' | 'centre';
+
+/** Align a bbox face/centre onto a target coordinate (slice 31). */
+export interface CadAlignFeature extends CadSolidFeatureBase {
+  kind: 'align';
+  axis: CadAxis;
+  face: CadAlignFace;
+  target: number;
 }
 
 /** Sweep: closed sketch profile swept along a 3D polyline path. The
@@ -775,6 +816,8 @@ export type CadSolidFeature =
   | CadPatternFeature
   | CadScaleFeature
   | CadMoveFeature
+  | CadCombineFeature
+  | CadAlignFeature
   | CadSweepFeature
   | CadLoftFeature
   | CadCoilFeature

@@ -869,10 +869,9 @@ def shell_body(shape, feature):
     return maker.Shape()
 
 
-def draft_body(shape, feature):
-    angle = float(feature.get("angle", 5))
-    if angle == 0 or abs(angle) >= 89:
-        raise ValueError("draft angle must be within ±89 degrees")
+def draft_side(shape, angle, pull, parting):
+    """Draft planar side faces (normal perpendicular to pull) about
+    the neutral/parting plane at `parting` along the pull axis."""
     maker = BRepOffsetAPI_DraftAngle(shape)
     added = 0
     for raw in subshapes(shape, TopAbs_FACE):
@@ -880,21 +879,64 @@ def draft_body(shape, feature):
         surface = BRepAdaptor_Surface(face)
         if surface.GetType() != GeomAbs_Plane:
             continue
-        if abs(surface.Plane().Axis().Direction().Z()) > 0.001:
+        normal = surface.Plane().Axis().Direction()
+        if abs(normal.X() * pull[0] + normal.Y() * pull[1] + normal.Z() * pull[2]) > 0.001:
             continue
+        plane_point = tuple(parting * c for c in pull)
         maker.Add(
             face,
-            gp_Dir(0, 0, 1),
+            gp_Dir(*pull),
             math.radians(angle),
-            gp_Pln(pnt(0, 0, bbox(shape)[0][2]), gp_Dir(0, 0, 1)),
+            gp_Pln(pnt(*plane_point), gp_Dir(*pull)),
         )
         added += 1
     if added == 0:
-        raise ValueError("draft: no vertical planar faces on the body")
+        raise ValueError("draft: no planar side faces for this pull direction")
     maker.Build()
     if not maker.IsDone():
         raise ValueError("draft failed for this body and angle")
     return maker.Shape()
+
+
+def draft_body(shape, feature):
+    """Draft depth (slice 31): pull axis/flip, parting plane, and
+    split-face draft (both directions from the parting plane)."""
+    angle = float(feature.get("angle", 5))
+    if angle == 0 or abs(angle) >= 89:
+        raise ValueError("draft angle must be within \u00b189 degrees")
+    axis_name = feature.get("pullAxis", "z")
+    if axis_name not in AXES:
+        raise ValueError(f"unknown draft pull axis: {axis_name}")
+    sign = -1.0 if feature.get("flip") else 1.0
+    pull = tuple(sign * c for c in AXES[axis_name])
+    axis_index = "xyz".index(axis_name)
+    lo, hi = bbox(shape)
+    parting = feature.get("partingOffset")
+    parting = float(parting) if parting is not None else lo[axis_index]
+    if not feature.get("split"):
+        return draft_side(shape, angle, pull, parting)
+    angle2 = float(feature.get("angle2", angle))
+    if angle2 == 0 or abs(angle2) >= 89:
+        raise ValueError("second-side draft angle must be within \u00b189 degrees")
+    if not lo[axis_index] < parting < hi[axis_index]:
+        raise ValueError("split draft: parting plane must lie inside the body")
+    # Halve at the parting plane with a half-space box, draft each
+    # side in opposite directions from the plane, fuse back.
+    span = max([hi[i] - lo[i] for i in range(3)] + [1.0]) * 2 + 10
+    centre = tuple((lo[i] + hi[i]) / 2 for i in range(3))
+    corner = [centre[i] - span / 2 for i in range(3)]
+    corner[axis_index] = parting
+    tool = BRepPrimAPI_MakeBox(pnt(*corner), span, span, span).Shape()
+    upper = BRepAlgoAPI_Common(shape, tool).Shape()
+    lower = BRepAlgoAPI_Cut(shape, tool).Shape()
+    # Upper side tapers along +axis, lower side along -axis; the
+    # pull flip swaps which angle belongs to which side.
+    upper_angle, lower_angle = (angle2, angle) if sign < 0 else (angle, angle2)
+    upper = draft_side(upper, upper_angle, AXES[axis_name], parting)
+    lower = draft_side(
+        lower, lower_angle, tuple(-c for c in AXES[axis_name]), parting
+    )
+    return fuse_all([lower, upper])
 
 
 def cylinder_tool(x, y, z_bottom, radius, height):
@@ -1217,12 +1259,67 @@ def scale_body(shape, feature):
 
 
 def move_body(shape, feature):
-    dx, dy, dz = (float(v) for v in feature.get("translation", [0, 0, 0]))
-    moved = translated(shape, dx, dy, dz)
+    # Point-to-point (slice 31) wins over the raw translation.
+    if feature.get("fromPoint") is not None and feature.get("toPoint") is not None:
+        delta = [
+            float(feature["toPoint"][i]) - float(feature["fromPoint"][i])
+            for i in range(3)
+        ]
+    else:
+        delta = [float(v) for v in feature.get("translation", [0, 0, 0])]
+    moved = translated(shape, *delta)
     angle = float(feature.get("rotationAngle", 0))
     if angle:
-        moved = rotated(moved, feature.get("rotationAxis", "z"), angle)
+        point = feature.get("rotationPoint", [0, 0, 0])
+        moved = rotated(
+            moved,
+            feature.get("rotationAxis", "z"),
+            angle,
+            origin=tuple(float(v) for v in point),
+        )
     return fuse_all([shape, moved]) if feature.get("copy") else moved
+
+
+def combine_body(shape, feature):
+    """Boolean combine vs a primitive tool body (slice 31);
+    keepTool leaves the tool as a separate solid in a compound."""
+    tool = primitive_tool(
+        {
+            "shape": feature.get("toolShape", "box"),
+            "size": feature.get("toolSize", [10, 10, 10]),
+            "origin": feature.get("toolOrigin", [0, 0, 0]),
+        }
+    )
+    result = combine(shape, tool, feature.get("operation", "join"))
+    if not feature.get("keepTool"):
+        return result
+    compound = TopoDS_Compound()
+    builder = BRep_Builder()
+    builder.MakeCompound(compound)
+    builder.Add(compound, result)
+    builder.Add(compound, tool)
+    return compound
+
+
+def align_body(shape, feature):
+    """Translate so a bbox face/centre lands on the target (slice 31)."""
+    axis_name = feature.get("axis", "z")
+    if axis_name not in AXES:
+        raise ValueError(f"unknown align axis: {axis_name}")
+    axis_index = "xyz".index(axis_name)
+    lo, hi = bbox(shape)
+    face = feature.get("face", "min")
+    if face == "min":
+        current = lo[axis_index]
+    elif face == "max":
+        current = hi[axis_index]
+    elif face == "centre":
+        current = (lo[axis_index] + hi[axis_index]) / 2
+    else:
+        raise ValueError(f"unknown align face: {face}")
+    delta = [0.0, 0.0, 0.0]
+    delta[axis_index] = float(feature.get("target", 0)) - current
+    return translated(shape, *delta)
 
 
 
@@ -2056,6 +2153,10 @@ def apply_feature(shape, feature, sketches, planes=None, design=None):
         return scale_body(shape, feature)
     if kind == "move":
         return move_body(shape, feature)
+    if kind == "combine":
+        return combine_body(shape, feature)
+    if kind == "align":
+        return align_body(shape, feature)
     if kind == "split":
         return split_body(shape, feature)
     if kind == "offsetSurface":
