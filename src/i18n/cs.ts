@@ -227,6 +227,17 @@ export default {
     explodeText: 'Rozložit text',
     textOnPath: 'Text na křivce',
     importCurves: 'Import DXF/SVG',
+    dim: {
+      title: 'Kóty',
+      show: 'Zobrazit kóty',
+      hide: 'Skrýt kóty',
+      auto: 'Automatické kótování',
+      infer: 'Odvodit vazby',
+      expression: 'Výraz kóty',
+      expressionHint: 'Výraz, např. width / 2 nebo 1in',
+      applyExpression: 'Použít',
+      glyphs: 'Značky vazeb',
+    },
     health:
       '{{entities}} entit · {{profiles}} uzavřených profilů · {{openEnds}} otevřených konců · {{duplicates}} duplicit · {{intersections}} samoprůsečíků · délka {{length}} mm',
   },

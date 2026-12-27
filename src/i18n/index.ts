@@ -206,6 +206,17 @@ export const resources = {
         explodeText: 'Explode text',
         textOnPath: 'Text on path',
         importCurves: 'Import DXF/SVG',
+        dim: {
+          title: 'Dimensions',
+          show: 'Show dimensions',
+          hide: 'Hide dimensions',
+          auto: 'Auto-dimension',
+          infer: 'Infer constraints',
+          expression: 'Dimension expression',
+          expressionHint: 'Expression, e.g. width / 2 or 1in',
+          applyExpression: 'Apply',
+          glyphs: 'Constraint glyphs',
+        },
         health:
           '{{entities}} entities · {{profiles}} closed profiles · {{openEnds}} open ends · {{duplicates}} duplicates · {{intersections}} self-intersections · length {{length}} mm',
       },

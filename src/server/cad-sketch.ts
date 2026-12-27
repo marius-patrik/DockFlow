@@ -37,7 +37,17 @@ import {
   sketchLifecycle,
   sketchesByComponent,
 } from '../lib/cad/sketch-planes';
-import { designInput, entityInput, num, sketchHostInput } from './cad-input';
+import {
+  autoDimension,
+  constraintGlyphs,
+  dimensionFromExpression,
+  dimensionPlacement,
+  inferConstraints,
+  measureDimensions,
+  ordinateDimensions,
+  toggleRadiusDiameter,
+} from '../lib/cad/sketch-dimensions';
+import { constraintInput, designInput, entityInput, num, sketchHostInput } from './cad-input';
 import { protectedProcedure, t } from './procedure';
 
 /**
@@ -402,4 +412,73 @@ export const cadSketchRouter = t.router({
       }),
     )
     .mutation(({ input }) => importCurvesIntoSketch(input.format, input.text)),
+
+  dimensions: protectedProcedure
+    .input(
+      z.object({
+        entities,
+        constraints: z.array(constraintInput).max(10000),
+        precision: z.number().int().min(0).max(6).optional(),
+        trailingZeros: z.boolean().optional(),
+        unit: z.enum(['mm', 'cm', 'm', 'in']).optional(),
+        offset: num.optional(),
+        expression: z.string().max(500).optional(),
+        parameters: z.record(z.string().max(100), num).optional(),
+        toggleId: z.string().max(100).optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const constraints = input.toggleId
+        ? input.constraints.map((c) => (c.id === input.toggleId ? toggleRadiusDiameter(c) : c))
+        : input.constraints;
+      return {
+        dimensions: measureDimensions(input.entities, constraints, input),
+        placements: constraints
+          .map((c) => dimensionPlacement(input.entities, c, input.offset ?? 10))
+          .filter((p) => p !== null),
+        ordinateX: ordinateDimensions(input.entities, [0, 0], 'x', input),
+        ordinateY: ordinateDimensions(input.entities, [0, 0], 'y', input),
+        constraints,
+        ...(input.expression
+          ? { expression: dimensionFromExpression(input.expression, input.parameters ?? {}) }
+          : {}),
+      };
+    }),
+
+  autoDimension: protectedProcedure
+    .input(
+      z.object({
+        entities,
+        constraints: z.array(constraintInput).max(10000).optional(),
+      }),
+    )
+    .mutation(({ input }) => ({
+      generated: autoDimension(input.entities, input.constraints ?? []),
+    })),
+
+  inferConstraints: protectedProcedure
+    .input(
+      z.object({
+        entities,
+        tolerance: num.positive().max(10).optional(),
+        constraints: z.array(constraintInput).max(10000).optional(),
+      }),
+    )
+    .mutation(({ input }) => ({
+      inferred: inferConstraints(input.entities, {
+        tolerance: input.tolerance,
+        existing: input.constraints ?? [],
+      }),
+    })),
+
+  glyphs: protectedProcedure
+    .input(
+      z.object({
+        entities,
+        constraints: z.array(constraintInput).max(10000),
+      }),
+    )
+    .mutation(({ input }) => ({
+      glyphs: constraintGlyphs(input.entities, input.constraints),
+    })),
 });
