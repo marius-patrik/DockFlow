@@ -117,10 +117,10 @@
 - [x] Edit PR title/body, close/reopen, convert to draft / ready for review — slice 6
 - [x] Changed files list with patches — slice 1
 - [x] Full diff view (split/unified, whitespace toggle, file tree, viewed checkboxes) — slice 20 (pure diff engine src/lib/github-diff.ts, file tree + filter, viewed state synced via markFileAsViewed/viewerViewedState, collapse on viewed, progress)
-- [x] Inline review comments (create via pending review/reply) — slice 2 (resolve/suggestions pending)
+- [x] Inline review comments (create via pending review/reply) — slice 2; slice 43 thread resolution state (GraphQL reviewThreads: resolved/outdated badges, resolve/unresolve) and suggested changes (insert template in the inline composer, preview, apply as a commit on the PR head branch — server re-derives the suggestion from the comment and refuses when the head has moved)
 - [x] Reviews list (state, author) — slice 1
 - [x] Submit review: comment/approve/request changes, pending review batching — slice 2
-- [x] Request reviewers (users/teams), re-request — slice 2 (Copilot pending)
+- [x] Request reviewers (users/teams), re-request — slice 2; slice 43 Request Copilot review button (REST bot reviewer login)
 - [x] Checks list for head sha (status/conclusion) — slice 1
 - [x] Check detail: annotations, output, re-run — slice 15 (expandable check rows: output title/summary/text, annotations with level counts, re-request check + Actions workflow/failed-jobs re-run)
 - [x] Mergeability, conflicts guidance, update branch (merge/rebase) — slice 15 (merge-state guidance card with behind-by count, update-branch via API with expected head sha; conflicts explain local merge/rebase resolution, which the API cannot do)

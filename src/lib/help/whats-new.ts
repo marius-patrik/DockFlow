@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Pull request review threads can now be resolved and unresolved in Repository, suggested changes apply as a commit on the PR branch, and Copilot can be requested as a reviewer',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Discussions gained labels, reactions, upvotes and polls: edit labels, react, vote in polls, and close, reopen or delete a discussion from its page',
     surface: 'Repository',
   },

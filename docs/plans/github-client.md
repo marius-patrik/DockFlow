@@ -318,3 +318,12 @@ labels, add/remove diff via labelable mutations), reactions
 addDiscussionPollVote, close/reopen/delete (viewerCan-gated).
 Poll creation has no GraphQL mutation — vote/display only.
 Parity stays 171/176.
+
+Slice 43 closes the PR review partials: GraphQL reviewThreads
+enriches REST review comments with thread id + resolved/outdated
+state (empty-map fallback), resolve/unresolve from the thread,
+suggested changes (```suggestion insert template, preview, apply
+as a commit on the head branch; the server re-derives the
+suggestion from the comment and refuses a moved head or left-side
+lines), and a Request Copilot review button (REST bot reviewer
+login `copilot-pull-request-reviewer[bot]`). Parity stays 171/176.

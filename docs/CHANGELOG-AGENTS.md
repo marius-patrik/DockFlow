@@ -4637,3 +4637,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   Parity stays 171/176 (5 open boxes have no GitHub API).
 
 - Repository slice 42: discussion labels/reactions/upvote/poll vote/close-reopen-delete (GraphQL, viewerCan-gated; poll creation has no API). Parity stays 171/176.
+- Repository slice 43: PR review threads — GraphQL resolved/outdated state + resolve/unresolve, suggested-change insert/preview/apply-as-commit (moved-head refusal), Copilot reviewer request. Parity stays 171/176.

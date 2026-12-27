@@ -1199,7 +1199,7 @@ check(
 
 check(
   'slice 42 discussion labels/reactions/poll wired',
-  (await Promise.all(
+  await Promise.all(
     [
       '../src/server/github-discussions.ts',
       '../src/server/trpc.ts',
@@ -1214,7 +1214,30 @@ check(
       ui.includes('githubDiscussionPollVote') &&
       ui.includes('normalizeReactionGroups') &&
       github.includes('reactionGroups'),
-  )),
+  ),
+);
+
+check(
+  'slice 43 review threads resolve/suggestions/Copilot wired',
+  await Promise.all(
+    [
+      '../src/server/github-review-threads.ts',
+      '../src/server/trpc.ts',
+      '../src/server/github.ts',
+      '../src/components/github/thread-detail.tsx',
+      '../src/lib/github-review-threads.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([server, trpc, github, ui, lib]) =>
+      server.includes('unresolveReviewThread') &&
+      server.includes('githubApplySuggestion') &&
+      server.includes('COPILOT_REVIEWER_LOGIN') &&
+      trpc.includes('githubReviewThreadsProcedures') &&
+      github.includes('fetchReviewThreadState') &&
+      ui.includes('githubApplySuggestion') &&
+      ui.includes('githubRequestCopilotReview') &&
+      lib.includes('copilot-pull-request-reviewer[bot]'),
+  ),
 );
 
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
