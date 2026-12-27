@@ -5,6 +5,7 @@
     "": {
       "name": "dockflow",
       "dependencies": {
+        "@agentclientprotocol/sdk": "^2.16.1",
         "@ai-sdk/openai-compatible": "^3.0.112",
         "@ai-sdk/react": "^4.0.217",
         "@base-ui/react": "^1.10.0",
@@ -102,6 +103,8 @@
     "@parcel/watcher",
   ],
   "packages": {
+    "@agentclientprotocol/sdk": ["@agentclientprotocol/sdk@2.16.1", "", { "peerDependencies": { "@modelcontextprotocol/server": "^2.4.0", "zod": "^3.25.76 || ^4.0.0" }, "optionalPeers": ["@modelcontextprotocol/server"] }, "sha512-3+rJtBJ5DIKW6pqMV1Ny1rLi3SNlnOrvOZleS5TzFHpj/kvzqhrqIjW6duuroxxy0Wluiykw6uOM487Qda78QA=="],
+
     "@ai-sdk/gateway": ["@ai-sdk/gateway@4.0.181", "", { "dependencies": { "@ai-sdk/provider": "4.0.43", "@ai-sdk/provider-utils": "5.0.99", "@vercel/oidc": "6.0.4" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-Tvpu09WFED/3klMW+eyeqZDZ1o34lMb+JOsL+amNBq/i4b0niSRCmjcC96+Uo6l6zdiYuM1z4chznbR2yujYRQ=="],
 
     "@ai-sdk/mcp": ["@ai-sdk/mcp@2.0.122", "", { "dependencies": { "@ai-sdk/provider": "4.0.43", "@ai-sdk/provider-utils": "5.0.99", "cross-spawn": "^7.1.1", "pkce-challenge": "^5.0.1" }, "peerDependencies": { "zod": "^3.25.76 || ^4.1.8" } }, "sha512-rqYzyeIV1+2HIAHkFkBupYKPGoRuWO5zIlAv07eNk5fWe6j6xlHSIt85/KtVkcXm8/yetwhhIe1YPaThEoRexg=="],

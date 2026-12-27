@@ -52,6 +52,7 @@ export const PANEL_IDS = [
   'editor',
   'flow',
   'data',
+  'chat',
   'terminal',
   'settings',
 ] as const;
@@ -97,6 +98,14 @@ export const PANEL_REGISTRY: Record<PanelId, PanelDefinition> = {
     component: lazyPanel(
       () => import('@/panels/DatabasePanel').then((module) => ({ default: module.DatabasePanel })),
       'Loading database…',
+    ),
+  },
+  chat: {
+    id: 'chat',
+    titleKey: 'chat',
+    component: lazyPanel(
+      () => import('@/panels/ChatPanel').then((module) => ({ default: module.ChatPanel })),
+      'Loading chat…',
     ),
   },
   terminal: { id: 'terminal', titleKey: 'terminal', component: TerminalPanel },

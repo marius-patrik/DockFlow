@@ -23,6 +23,7 @@
   "type": "module",
   "version": "0.1.0",
   "dependencies": {
+    "@agentclientprotocol/sdk": "^2.16.1",
     "@ai-sdk/openai-compatible": "^3.0.112",
     "@ai-sdk/react": "^4.0.217",
     "@base-ui/react": "^1.10.0",

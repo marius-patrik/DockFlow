@@ -2,12 +2,14 @@ import path from 'node:path';
 import watcher from '@parcel/watcher';
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch';
 import { checkDatabase } from '../db';
+import { acpEventsResponse } from './acp';
 import { auth } from './auth';
+import { handleChatRequest } from './chat';
 import { appRouter } from './trpc';
 
 const port = Number(process.env.API_PORT ?? 3001);
 const ROOT = process.cwd();
-const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist']);
+const WATCH_IGNORED = new Set(['node_modules', '.git', '.postgres-data', 'dist', '.venv-litellm']);
 
 interface SocketData {
   kind: 'terminal' | 'watch';
@@ -67,6 +69,7 @@ function ensureWatcher(): void {
         path.join(ROOT, '.git'),
         path.join(ROOT, '.postgres-data'),
         path.join(ROOT, 'dist'),
+        path.join(ROOT, '.venv-litellm'),
       ],
     },
   );
@@ -96,6 +99,27 @@ const server = Bun.serve<SocketData>({
       const shell = url.searchParams.get('shell') ?? undefined;
       const upgraded = bunServer.upgrade(request, { data: { kind, shell } });
       return upgraded ? undefined : new Response('WebSocket upgrade failed', { status: 400 });
+    }
+
+    // Chat (LiteLLM gateway) — AI SDK UI message stream, session required.
+    if (url.pathname === '/api/chat' && request.method === 'POST') {
+      const session = await auth.api.getSession({ headers: request.headers });
+      if (!session) {
+        return Response.json({ error: 'unauthorized' }, { status: 401 });
+      }
+      return handleChatRequest(request, session.user.id);
+    }
+
+    // ACP agent events (SSE), session required; 404 for unknown sessions
+    // and sessions owned by another user.
+    if (url.pathname === '/api/acp/events' && request.method === 'GET') {
+      const session = await auth.api.getSession({ headers: request.headers });
+      if (!session) {
+        return Response.json({ error: 'unauthorized' }, { status: 401 });
+      }
+      const sessionId = url.searchParams.get('sessionId');
+      const response = sessionId ? acpEventsResponse(sessionId, session.user.id) : null;
+      return response ?? Response.json({ error: 'unknown-session' }, { status: 404 });
     }
 
     if (url.pathname === '/api/health') {

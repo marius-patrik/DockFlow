@@ -135,3 +135,49 @@ Diagrams persist in localStorage and per-account in PostgreSQL (`diagrams`
 table, `diagrams` tRPC router); local-only diagrams are imported to the
 account on sign-in. `mermaid` is dynamically imported so it stays in the
 panel's lazy chunk.
+
+## Chat, LiteLLM gateway, ACP agents, Percy bridge
+
+The Chat panel talks to three backends, all behind the session-gated API:
+
+- **Models (LiteLLM gateway).** A local [LiteLLM](https://docs.litellm.ai)
+  proxy (`ops/litellm/config.yaml`, Python venv in `.venv-litellm/`,
+  `dockflow-litellm` systemd unit) serves every provider as one
+  OpenAI-compatible API on `http://127.0.0.1:4000/v1`. The browser never
+  sees provider keys or the gateway master key: `POST /api/chat` (AI SDK UI
+  message stream) and the `chat` tRPC router proxy server-side.
+  `chat.models` reports `{gateway: 'up'|'down', models}`. The gateway
+  starts with **zero provider keys** — add any of `OPENAI_API_KEY`,
+  `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY` (or point
+  `OLLAMA_API_BASE` at a local Ollama) in `.env`, then
+  `systemctl restart dockflow-litellm`. `LITELLM_MASTER_KEY` is required
+  (generate with `openssl rand -hex 32`, prefix `sk-`);
+  `LITELLM_DEFAULT_MODEL` optionally names the fallback model. Edit
+  `ops/litellm/config.yaml` to add/rename models. Conversations and
+  messages persist per user (`conversations` / `chat_messages` tables,
+  `chat.conversations` / `chat.messages` routers; `kind` is
+  `chat` | `acp` | `percy`).
+- **Coding agents (ACP).** The `acp` tRPC router spawns
+  [Agent Client Protocol](https://agentclientprotocol.com) agents as stdio
+  subprocesses on explicit user action only: Claude Code
+  (`claude-code-acp`, from `@zed-industries/claude-code-acp`), Codex
+  (`codex-acp`, from `@zed-industries/codex-acp`), Gemini CLI
+  (`gemini --experimental-acp`), and a bundled mock agent
+  (`scripts/acp-mock-agent.ts`, no keys needed — good for testing).
+  Commands resolve on PATH; override with `ACP_CLAUDE_CODE_COMMAND` /
+  `ACP_CODEX_COMMAND` / `ACP_GEMINI_COMMAND`. Agents get an allowlisted env
+  (`PATH`, `HOME`, plus `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` /
+  `GEMINI_API_KEY` when set) and client capabilities for fs read/write and
+  terminals, both restricted to the project root with `.env*` refused
+  (same rules as the file explorer). Permission requests queue to the UI;
+  updates stream over SSE at `GET /api/acp/events?sessionId=`.
+- **Percy bridge.** Chat with Percy (the Muse agent on this machine)
+  through a file mailbox at `~/workspace/percy-bridge/{inbox,outbox,processed}`
+  (`PERCY_BRIDGE_DIR` overrides). Owner-only: `PERCY_BRIDGE_EMAIL` in
+  `.env`, else the first registered user. Protocol for both sides:
+  `ops/percy-bridge.md`.
+
+Setup: `bun run db:push` (creates the chat tables), make sure
+`LITELLM_MASTER_KEY` is in `.env`, and run `ops/ensure-stack.sh` (installs
+and starts `dockflow-litellm` alongside the other units; the venv is
+created with `python3 -m venv .venv-litellm && .venv-litellm/bin/pip install 'litellm[proxy]'`).

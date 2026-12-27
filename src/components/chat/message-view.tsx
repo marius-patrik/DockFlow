@@ -1,0 +1,555 @@
+import {
+  Brain,
+  Check,
+  ChevronRight,
+  Circle,
+  Copy,
+  File as FileIcon,
+  ListTodo,
+  LoaderCircle,
+  Pencil,
+  RotateCcw,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Diff, Hunk, parseDiff } from 'react-diff-view';
+import 'react-diff-view/style/index.css';
+import { StreamingText } from '@/components/hairline/streaming-answer';
+import { ToolCall, type ToolCallStatus } from '@/components/hairline/tool-call';
+import { Button } from '@/components/ui/button';
+import { toast } from '@/components/ui/toast';
+import { partsArray, type StoredMessage, textOfParts } from './api';
+import { Markdown } from './markdown';
+
+/**
+ * Renders one stored/live message: UIMessage parts (text, reasoning, tool
+ * calls, files, sources) plus the ACP transcript parts this panel persists
+ * (acp-tool / acp-plan / acp-unknown). Unknown parts render as JSON details
+ * rather than being dropped.
+ */
+
+function asRecord(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function asString(value: unknown): string | undefined {
+  return typeof value === 'string' && value ? value : undefined;
+}
+
+export function JsonDetails({ label, value }: { label: string; value: unknown }) {
+  return (
+    <details className="group rounded-md border border-border/70 bg-muted/30 px-2.5 py-1.5 text-xs">
+      <summary className="flex cursor-pointer items-center gap-1 font-medium text-muted-foreground select-none">
+        <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
+        {label}
+      </summary>
+      <pre className="mt-1.5 max-h-72 overflow-auto font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-words">
+        {JSON.stringify(value, null, 2)}
+      </pre>
+    </details>
+  );
+}
+
+// --- diff (ACP tool content {type:'diff', path, oldText, newText}) -----------
+
+/** Synthesise a single-hunk unified diff from old/new text (LCS lines). */
+function unifiedDiff(path: string, oldText: string, newText: string): string {
+  const oldLines = oldText ? oldText.replace(/\n$/, '').split('\n') : [];
+  const newLines = newText ? newText.replace(/\n$/, '').split('\n') : [];
+  const body: string[] = [];
+  if (oldLines.length * newLines.length > 400_000) {
+    for (const line of oldLines) body.push(`-${line}`);
+    for (const line of newLines) body.push(`+${line}`);
+  } else {
+    const dp: number[][] = Array.from({ length: oldLines.length + 1 }, () =>
+      new Array<number>(newLines.length + 1).fill(0),
+    );
+    const at = (i: number, j: number): number => dp[i]?.[j] ?? 0;
+    for (let i = oldLines.length - 1; i >= 0; i--) {
+      const row = dp[i];
+      if (!row) continue;
+      for (let j = newLines.length - 1; j >= 0; j--) {
+        row[j] =
+          oldLines[i] === newLines[j] ? at(i + 1, j + 1) + 1 : Math.max(at(i + 1, j), at(i, j + 1));
+      }
+    }
+    let i = 0;
+    let j = 0;
+    while (i < oldLines.length && j < newLines.length) {
+      if (oldLines[i] === newLines[j]) {
+        body.push(` ${oldLines[i]}`);
+        i++;
+        j++;
+      } else if ((dp[i + 1]?.[j] ?? 0) >= (dp[i]?.[j + 1] ?? 0)) {
+        body.push(`-${oldLines[i]}`);
+        i++;
+      } else {
+        body.push(`+${newLines[j]}`);
+        j++;
+      }
+    }
+    while (i < oldLines.length) body.push(`-${oldLines[i++]}`);
+    while (j < newLines.length) body.push(`+${newLines[j++]}`);
+  }
+  return [
+    `--- a/${path}`,
+    `+++ b/${path}`,
+    `@@ -1,${oldLines.length} +1,${newLines.length} @@`,
+    ...body,
+    '',
+  ].join('\n');
+}
+
+export function DiffContent({
+  path,
+  oldText,
+  newText,
+}: {
+  path: string;
+  oldText: string;
+  newText: string;
+}) {
+  const parsed = useMemo(() => {
+    try {
+      const [file] = parseDiff(unifiedDiff(path, oldText, newText));
+      return file && file.hunks.length > 0 ? file : null;
+    } catch {
+      return null;
+    }
+  }, [path, oldText, newText]);
+  if (!parsed) {
+    return (
+      <div className="flex flex-col gap-1 text-xs">
+        <span className="font-mono text-muted-foreground">{path}</span>
+        <pre className="max-h-72 overflow-auto rounded-md bg-muted/40 p-2 font-mono whitespace-pre-wrap">
+          {newText}
+        </pre>
+      </div>
+    );
+  }
+  return (
+    <div className="overflow-x-auto rounded-md border border-border/70 text-xs">
+      <div className="border-b border-border/70 bg-muted/40 px-2.5 py-1 font-mono text-[11px] text-muted-foreground">
+        {path}
+      </div>
+      <Diff viewType="unified" diffType={parsed.type} hunks={parsed.hunks}>
+        {(hunks) => hunks.map((hunk) => <Hunk key={hunk.content} hunk={hunk} />)}
+      </Diff>
+    </div>
+  );
+}
+
+// --- ACP tool content blocks ---------------------------------------------------
+
+function AcpContentBlock({ block }: { block: Record<string, unknown> }) {
+  if (block.type === 'diff') {
+    return (
+      <DiffContent
+        path={asString(block.path) ?? 'file'}
+        oldText={typeof block.oldText === 'string' ? block.oldText : ''}
+        newText={typeof block.newText === 'string' ? block.newText : ''}
+      />
+    );
+  }
+  if (block.type === 'content') {
+    const content = asRecord(block.content);
+    if (content.type === 'text' && typeof content.text === 'string') {
+      return <Markdown text={content.text} />;
+    }
+    return <JsonDetails label="Content" value={content} />;
+  }
+  if (block.type === 'terminal') {
+    return (
+      <p className="text-xs text-muted-foreground">
+        Terminal {asString(block.terminalId) ?? ''} (output shown by the agent)
+      </p>
+    );
+  }
+  return <JsonDetails label={`Content (${String(block.type ?? 'unknown')})`} value={block} />;
+}
+
+function acpToolStatus(status: unknown): ToolCallStatus {
+  switch (status) {
+    case 'completed':
+      return 'done';
+    case 'failed':
+      return 'error';
+    case 'in_progress':
+      return 'running';
+    default:
+      return 'preparing';
+  }
+}
+
+function AcpToolPart({ tool }: { tool: Record<string, unknown> }) {
+  const content = Array.isArray(tool.content) ? tool.content.map(asRecord) : [];
+  const locations = Array.isArray(tool.locations) ? tool.locations.map(asRecord) : [];
+  const status = acpToolStatus(tool.status);
+  return (
+    <ToolCall
+      name={asString(tool.kind) ?? 'tool'}
+      title={asString(tool.title) ?? asString(tool.kind) ?? 'Tool call'}
+      status={status}
+      input={tool.rawInput}
+      errorText={status === 'error' ? asString(tool.error) : undefined}
+      defaultOpen={content.length > 0}
+      renderOutput={
+        content.length > 0 || locations.length > 0
+          ? () => (
+              <div className="flex flex-col gap-2">
+                {locations.map((location, index) => (
+                  <span
+                    // biome-ignore lint/suspicious/noArrayIndexKey: static transcript
+                    key={index}
+                    className="font-mono text-[11px] text-muted-foreground"
+                  >
+                    {asString(location.path) ?? ''}
+                    {typeof location.line === 'number' ? `:${location.line}` : ''}
+                  </span>
+                ))}
+                {content.map((block, index) => (
+                  // biome-ignore lint/suspicious/noArrayIndexKey: static transcript
+                  <AcpContentBlock key={index} block={block} />
+                ))}
+              </div>
+            )
+          : undefined
+      }
+      output={content.length > 0 ? content : tool.rawOutput}
+    />
+  );
+}
+
+function AcpPlanPart({ entries }: { entries: unknown }) {
+  const list = Array.isArray(entries) ? entries.map(asRecord) : [];
+  if (list.length === 0) return null;
+  return (
+    <div className="rounded-md border border-border/70 bg-muted/30 px-3 py-2">
+      <p className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+        <ListTodo className="size-3.5" /> Plan
+      </p>
+      <ul className="flex flex-col gap-1 text-sm">
+        {list.map((entry, index) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: static transcript
+          <li key={index} className="flex items-start gap-2">
+            {entry.status === 'completed' ? (
+              <Check className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+            ) : entry.status === 'in_progress' ? (
+              <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin text-muted-foreground" />
+            ) : (
+              <Circle className="mt-0.5 size-4 shrink-0 text-muted-foreground/60" />
+            )}
+            <span
+              className={entry.status === 'completed' ? 'text-muted-foreground line-through' : ''}
+            >
+              {asString(entry.content) ?? ''}
+              {asString(entry.priority) && entry.priority !== 'medium' ? (
+                <span className="ml-1.5 text-xs text-muted-foreground">
+                  ({String(entry.priority)})
+                </span>
+              ) : null}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+// --- generic parts -------------------------------------------------------------
+
+function toolPartStatus(state: unknown): ToolCallStatus {
+  switch (state) {
+    case 'input-streaming':
+      return 'preparing';
+    case 'output-available':
+      return 'done';
+    case 'output-error':
+      return 'error';
+    case 'output-denied':
+      return 'denied';
+    default:
+      return 'running';
+  }
+}
+
+function FilePart({ part }: { part: Record<string, unknown> }) {
+  const mediaType = asString(part.mediaType) ?? '';
+  const url = asString(part.url);
+  const filename = asString(part.filename) ?? 'attachment';
+  if (mediaType.startsWith('image/') && url) {
+    return (
+      <img
+        src={url}
+        alt={filename}
+        className="max-h-80 max-w-full rounded-md border border-border object-contain"
+      />
+    );
+  }
+  const chip = (
+    <>
+      <FileIcon className="size-3.5 shrink-0" />
+      <span className="max-w-56 truncate">{filename}</span>
+      {part.truncated ? <span className="text-muted-foreground">(stored on server)</span> : null}
+    </>
+  );
+  const className =
+    'inline-flex w-fit items-center gap-1.5 rounded-md border border-border bg-muted/40 px-2 py-1 text-xs';
+  return url ? (
+    <a href={url} download={filename} className={`${className} hover:bg-muted`}>
+      {chip}
+    </a>
+  ) : (
+    <span className={className}>{chip}</span>
+  );
+}
+
+function ReasoningPart({ text, streaming }: { text: string; streaming?: boolean }) {
+  if (!text.trim()) return null;
+  return (
+    <details className="group" open={streaming || undefined}>
+      <summary className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-muted-foreground select-none">
+        <Brain className="size-3.5" />
+        {streaming ? 'Thinking…' : 'Thought'}
+        <ChevronRight className="size-3.5 transition-transform group-open:rotate-90" />
+      </summary>
+      <div className="mt-1.5 border-l-2 border-border pl-3 text-muted-foreground italic [&_*]:text-[13px]">
+        <Markdown text={text} streaming={streaming} />
+      </div>
+    </details>
+  );
+}
+
+function usageLabel(metadata: unknown): string | null {
+  const record = asRecord(metadata);
+  const usage = asRecord(record.usage ?? record);
+  const pick = (...keys: string[]): number | undefined => {
+    for (const key of keys) {
+      if (typeof usage[key] === 'number') return usage[key] as number;
+    }
+    return undefined;
+  };
+  const input = pick('inputTokens', 'promptTokens', 'input_tokens', 'prompt_tokens');
+  const output = pick('outputTokens', 'completionTokens', 'output_tokens', 'completion_tokens');
+  const total =
+    pick('totalTokens', 'total_tokens') ??
+    (input !== undefined && output !== undefined ? input + output : undefined);
+  if (input === undefined && output === undefined && total === undefined) return null;
+  const parts: string[] = [];
+  if (input !== undefined) parts.push(`${input.toLocaleString()} in`);
+  if (output !== undefined) parts.push(`${output.toLocaleString()} out`);
+  if (total !== undefined && (input === undefined || output === undefined)) {
+    parts.push(`${total.toLocaleString()} tokens`);
+  }
+  return parts.join(' · ');
+}
+
+export interface MessageViewProps {
+  message: StoredMessage;
+  authorLabel?: string;
+  streaming?: boolean;
+  onEdit?: () => void;
+  onRegenerate?: () => void;
+}
+
+export function MessageView({
+  message,
+  authorLabel,
+  streaming = false,
+  onEdit,
+  onRegenerate,
+}: MessageViewProps) {
+  const [copied, setCopied] = useState(false);
+  const parts = partsArray(message.parts);
+  const isUser = message.role === 'user';
+  const copyText = textOfParts(message.parts);
+  const usage = usageLabel(message.metadata);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(copyText);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {
+      toast.add({ title: 'Copy failed' });
+    }
+  };
+
+  // Group consecutive text parts so markdown renders as one document.
+  const rendered: React.ReactNode[] = [];
+  let textBuffer: string[] = [];
+  const flushText = (key: string) => {
+    if (textBuffer.length === 0) return;
+    const text = textBuffer.join('\n\n');
+    textBuffer = [];
+    if (!text.trim()) return;
+    rendered.push(
+      isUser ? (
+        <p key={key} className="text-sm leading-relaxed break-words whitespace-pre-wrap">
+          {text}
+        </p>
+      ) : streaming ? (
+        <StreamingText key={key} status="streaming">
+          <Markdown text={text} streaming />
+        </StreamingText>
+      ) : (
+        <Markdown key={key} text={text} />
+      ),
+    );
+  };
+
+  parts.forEach((part, index) => {
+    const key = `part-${index}`;
+    const type = typeof part.type === 'string' ? part.type : '';
+    if (type === 'text') {
+      if (typeof part.text === 'string') textBuffer.push(part.text);
+      return;
+    }
+    flushText(`${key}-text`);
+    if (type === 'reasoning') {
+      rendered.push(
+        <ReasoningPart
+          key={key}
+          text={typeof part.text === 'string' ? part.text : ''}
+          streaming={streaming && part.state === 'streaming'}
+        />,
+      );
+    } else if (type === 'file') {
+      rendered.push(<FilePart key={key} part={part} />);
+    } else if (type === 'dynamic-tool' || type.startsWith('tool-')) {
+      const name = asString(part.toolName) ?? (type.startsWith('tool-') ? type.slice(5) : 'tool');
+      rendered.push(
+        <ToolCall
+          key={key}
+          name={name}
+          title={asString(part.title) ?? name}
+          status={toolPartStatus(part.state)}
+          input={part.input}
+          output={part.output}
+          errorText={asString(part.errorText)}
+        />,
+      );
+    } else if (type === 'acp-tool') {
+      rendered.push(<AcpToolPart key={key} tool={asRecord(part.tool)} />);
+    } else if (type === 'acp-plan') {
+      rendered.push(<AcpPlanPart key={key} entries={part.entries} />);
+    } else if (type === 'acp-unknown') {
+      rendered.push(
+        <JsonDetails key={key} label={asString(part.label) ?? 'Agent update'} value={part.raw} />,
+      );
+    } else if (type === 'source-url') {
+      const url = asString(part.url);
+      rendered.push(
+        url ? (
+          <a
+            key={key}
+            href={url}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="w-fit rounded-md border border-border bg-muted/40 px-2 py-1 text-xs hover:bg-muted"
+          >
+            {asString(part.title) ?? url}
+          </a>
+        ) : null,
+      );
+    } else if (type === 'step-start') {
+      // Stream bookkeeping, nothing to show.
+    } else if (type) {
+      rendered.push(<JsonDetails key={key} label={type} value={part} />);
+    }
+  });
+  flushText('part-end');
+
+  const actions = !streaming && (copyText || onEdit || onRegenerate);
+
+  if (isUser) {
+    return (
+      <div className="group/message flex flex-col items-end gap-1">
+        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-primary/10 px-3.5 py-2.5 text-foreground dark:bg-primary/20">
+          <div className="flex flex-col gap-2">{rendered}</div>
+        </div>
+        {actions ? (
+          <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover/message:opacity-100">
+            {copyText ? (
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="size-6"
+                onClick={() => void copy()}
+                aria-label="Copy message"
+              >
+                {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+              </Button>
+            ) : null}
+            {onEdit ? (
+              <Button
+                size="icon-sm"
+                variant="ghost"
+                className="size-6"
+                onClick={onEdit}
+                aria-label="Edit message"
+              >
+                <Pencil className="size-3.5" />
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    );
+  }
+
+  return (
+    <div className="group/message flex min-w-0 flex-col gap-2">
+      {authorLabel ? (
+        <p className="text-xs font-medium text-muted-foreground">{authorLabel}</p>
+      ) : null}
+      {rendered}
+      {usage || actions ? (
+        <div className="flex items-center gap-1">
+          {copyText && !streaming ? (
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="size-6 opacity-0 transition-opacity group-hover/message:opacity-100"
+              onClick={() => void copy()}
+              aria-label="Copy answer"
+            >
+              {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+            </Button>
+          ) : null}
+          {onRegenerate && !streaming ? (
+            <Button
+              size="icon-sm"
+              variant="ghost"
+              className="size-6 opacity-0 transition-opacity group-hover/message:opacity-100"
+              onClick={onRegenerate}
+              aria-label="Regenerate answer"
+            >
+              <RotateCcw className="size-3.5" />
+            </Button>
+          ) : null}
+          {usage ? <span className="text-[11px] text-muted-foreground">{usage}</span> : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Three-dot typing indicator (Percy waiting/working, submitted chat). */
+export function TypingIndicator({ label }: { label: string }) {
+  return (
+    <div className="flex items-center gap-2 text-sm text-muted-foreground" role="status">
+      <span className="flex gap-1" aria-hidden="true">
+        {[0, 1, 2].map((index) => (
+          <span
+            key={index}
+            className="size-1.5 animate-pulse rounded-full bg-muted-foreground/70"
+            style={{ animationDelay: `${index * 200}ms` }}
+          />
+        ))}
+      </span>
+      {label}
+    </div>
+  );
+}

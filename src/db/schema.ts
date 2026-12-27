@@ -67,3 +67,41 @@ export const dbConnections = pgTable('db_connections', {
 });
 
 export type DbConnection = typeof dbConnections.$inferSelect;
+
+/**
+ * Chat conversations for the Chat panel. `kind` is 'chat' (LiteLLM gateway),
+ * 'acp' (coding agent over the Agent Client Protocol, `agentId` = preset id)
+ * or 'percy' (file bridge to Percy). `model` is the LiteLLM model name for
+ * kind 'chat'. Title starts empty and is auto-filled from the first user
+ * message when the client does not set one.
+ */
+export const conversations = pgTable('conversations', {
+  id: serial('id').primaryKey(),
+  userId: text('user_id')
+    .notNull()
+    .references(() => user.id, { onDelete: 'cascade' }),
+  title: text('title').notNull().default(''),
+  model: text('model'),
+  kind: text('kind').notNull().default('chat'),
+  agentId: text('agent_id'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type Conversation = typeof conversations.$inferSelect;
+
+/**
+ * Chat messages. `parts` is the AI SDK UIMessage parts array stored as
+ * opaque jsonb so text/tool/reasoning parts round-trip without migrations.
+ */
+export const chatMessages = pgTable('chat_messages', {
+  id: serial('id').primaryKey(),
+  conversationId: integer('conversation_id')
+    .notNull()
+    .references(() => conversations.id, { onDelete: 'cascade' }),
+  role: text('role').notNull(),
+  parts: jsonb('parts').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export type ChatMessage = typeof chatMessages.$inferSelect;

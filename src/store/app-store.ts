@@ -96,7 +96,7 @@ export const useAppStore = create<AppState>()(
       authDialogOpen: false,
       omnibarLocation: 'header',
       tabDisplay: 'icon-text',
-      pinnedPanels: ['files', 'git', 'github', 'editor', 'flow', 'data', 'terminal'],
+      pinnedPanels: ['files', 'git', 'github', 'editor', 'flow', 'data', 'chat', 'terminal'],
       resolvedTheme: 'dark',
       shellLayout: defaultShellLayout(),
       shellLayoutCustomized: false,
