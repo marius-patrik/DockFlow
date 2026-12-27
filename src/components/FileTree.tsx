@@ -346,6 +346,7 @@ export function FileTree({
             setFocusedEntry(entry);
             openFile(entry.path);
           }}
+          onDoubleClick={() => openFile(entry.path, { permanent: true })}
           className={cn(
             'flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 text-left hover:bg-accent',
             compact ? 'py-0.5 text-[13px]' : 'py-1.5 text-sm',

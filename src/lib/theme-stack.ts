@@ -269,6 +269,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.activityBarLabels',
   'editor.fontSize',
   'editor.minimap',
+  'editor.previewTabs',
   'terminal.fontSize',
   // color
   'appearance.theme',
