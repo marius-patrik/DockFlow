@@ -39,9 +39,10 @@ const placedSymbolInput = z.object({
   inBom: z.boolean().optional(),
   onBoard: z.boolean().optional(),
   excludeFromSim: z.boolean().optional(),
+  instanceRefs: z.record(z.string().max(500), z.string().max(64)).optional(),
 });
 
-export const schematicInput = z.object({
+const schematicBase = z.object({
   uuid: z.string().max(64),
   paper: z.string().max(20),
   symbols: z.array(placedSymbolInput).max(10000),
@@ -102,8 +103,62 @@ export const schematicInput = z.object({
     .max(1024)
     .default([]),
   netColors: z.record(z.string().max(200), z.string().max(32)).default({}),
+  sheets: z
+    .array(
+      z.object({
+        uuid: z.string().max(64),
+        name: z.string().max(200),
+        file: z.string().max(300),
+        x: z.number(),
+        y: z.number(),
+        width: z.number().min(0).max(10000),
+        height: z.number().min(0).max(10000),
+        page: z.string().max(20).optional(),
+        fields: z
+          .array(
+            z.object({
+              name: z.string().min(1).max(80),
+              value: z.string().max(2000),
+              visible: z.boolean(),
+            }),
+          )
+          .max(128)
+          .optional(),
+        pins: z
+          .array(
+            z.object({
+              uuid: z.string().max(64),
+              name: z.string().max(200),
+              shape: z.enum(['input', 'output', 'bidirectional', 'tri_state', 'passive']),
+              x: z.number(),
+              y: z.number(),
+            }),
+          )
+          .max(1024),
+      }),
+    )
+    .max(1024)
+    .default([]),
 });
 
-export function toSchematic(input: z.infer<typeof schematicInput>): Schematic {
-  return { ...emptySchematic(), ...input, embeddedSymbols: [], preserved: [] };
+export type SchematicInput = z.infer<typeof schematicBase> & {
+  subsheets: Record<string, SchematicInput>;
+};
+
+/** Recursive: embedded subsheet documents keyed by file name. */
+export const schematicInput: z.ZodType<SchematicInput> = schematicBase.extend({
+  subsheets: z
+    .record(
+      z.string().max(300),
+      z.lazy(() => schematicInput),
+    )
+    .default({}),
+}) as z.ZodType<SchematicInput>;
+
+export function toSchematic(input: SchematicInput): Schematic {
+  const subsheets: Record<string, Schematic> = {};
+  for (const [file, sub] of Object.entries(input.subsheets ?? {})) {
+    subsheets[file] = toSchematic(sub);
+  }
+  return { ...emptySchematic(), ...input, subsheets, embeddedSymbols: [], preserved: [] };
 }
