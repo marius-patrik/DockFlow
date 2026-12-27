@@ -56,6 +56,8 @@ export interface NetClass {
   diffPairWidth: number;
   diffPairGap: number;
   colour?: string | undefined;
+  /** Slice 36 net-class visibility; absent = visible. */
+  visible?: boolean | undefined;
   priority: number;
   patterns: string[];
   members: string[];
@@ -96,6 +98,53 @@ export interface BoardDesignSetup {
   grid?: BoardGrid | undefined;
   /** Slice 35 `.kicad_dru` custom design rules text; absent = none. */
   customRules?: string | undefined;
+  /** Slice 36 teardrop/tuning/via-protection settings; absent = defaults. */
+  designRules?: DesignRuleSettings | undefined;
+}
+
+export interface TeardropShape {
+  enabled: boolean;
+  pads: boolean;
+  vias: boolean;
+  /** Teardrop length as a multiple of the pad/via radius. */
+  lengthRatio: number;
+  /** Teardrop width at the pad as a multiple of the pad/via diameter. */
+  widthRatio: number;
+  maxLengthMm: number;
+  curved: boolean;
+}
+
+export interface TuningProfile {
+  name: string;
+  netClasses: string[];
+  defaultDelayPsPerMm: number;
+  layerDelayPsPerMm: Record<string, number>;
+}
+
+export interface ViaProtectionSide {
+  tenting: boolean;
+  covering: boolean;
+  plugging: boolean;
+  filling: boolean;
+}
+
+export interface DesignRuleSettings {
+  teardrops: TeardropShape & {
+    perNetClass: Record<string, Partial<TeardropShape>>;
+    /** `REF.pad` → on/off, beats per-class and global. */
+    perPad: Record<string, boolean>;
+    /** Via uuid → on/off, beats per-class and global. */
+    perVia: Record<string, boolean>;
+  };
+  tuningProfiles: TuningProfile[];
+  viaProtection: {
+    front: ViaProtectionSide;
+    back: ViaProtectionSide;
+    perNetClass: Record<
+      string,
+      { front?: Partial<ViaProtectionSide>; back?: Partial<ViaProtectionSide> }
+    >;
+  };
 }
 
 export interface BoardAppearance {
