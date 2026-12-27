@@ -10,9 +10,7 @@ import type { HelpSearchEntry } from './help-search-entry';
  * locale (and tests use a fixture); English keyword synonyms ride
  * along in every locale so "bug" finds Report a problem anywhere.
  */
-export function buildHelpSearchIndex(
-  translate: (key: string) => string,
-): HelpSearchEntry[] {
+export function buildHelpSearchIndex(translate: (key: string) => string): HelpSearchEntry[] {
   const sections: {
     id: HelpSearchEntry['section'];
     keywords: string;

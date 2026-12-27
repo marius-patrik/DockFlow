@@ -219,6 +219,7 @@ export const resources = {
         copyDiagnostics: "Copy diagnostics",
         diagnosticsCopied: "Diagnostics copied",
         contextButton: "Help for this panel",
+        searchGroup: "Help",
         contextOpen: "Open {{surface}}",
         contextEmpty: "Open Keychain, Database, Diagram or Settings, then choose Help for this panel to see its explanation here.",
         context: {
@@ -918,6 +919,7 @@ export const resources = {
         copyDiagnostics: "Kopírovat diagnostiku",
         diagnosticsCopied: "Diagnostika zkopírována",
         contextButton: "Nápověda pro tento panel",
+        searchGroup: "Nápověda",
         contextOpen: "Otevřít {{surface}}",
         contextEmpty: "Otevřete Klíčenku, Databázi, Diagram nebo Nastavení a zvolte Nápověda pro tento panel.",
         context: {
@@ -1618,6 +1620,7 @@ export const resources = {
         copyDiagnostics: "Kopírovať diagnostiku",
         diagnosticsCopied: "Diagnostika skopírovaná",
         contextButton: "Pomoc pre tento panel",
+        searchGroup: "Pomocník",
         contextOpen: "Otvoriť {{surface}}",
         contextEmpty: "Otvorte Kľúčenku, Databázu, Diagram alebo Nastavenia a zvoľte Pomoc pre tento panel.",
         context: {

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
+  CircleHelp,
   ClipboardList,
   Columns2,
   Keyboard,
@@ -9,7 +10,7 @@ import {
   Rows2,
   Save,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowDown,
@@ -36,6 +37,8 @@ import { toast } from '@/components/ui/toast';
 import { signOut, useSession } from '@/lib/auth-client';
 import { openClipboardManager } from '@/lib/clipboard';
 import { FileTypeIcon } from '@/lib/file-icons';
+import { buildHelpSearchIndex } from '@/lib/help-search/build-help-search-index';
+import { searchHelpEntries } from '@/lib/help-search/search-help-entries';
 import { bindingLabel, runCommandById, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
@@ -230,6 +233,10 @@ export function CommandPalette({
           `${field.label} ${field.key} ${section.title} ${field.description ?? ''}`,
       ).slice(0, 8)
     : [];
+  // Help search (UX phase 21, §16): shipped help content, indexed in
+  // the active locale, offline and signed-out safe. Only for a query.
+  const helpIndex = useMemo(() => buildHelpSearchIndex((key) => t(key)), [t]);
+  const helpItems = searchHelpEntries(helpIndex, query);
   const fileResults = fileSearch.data?.results ?? [];
   const panelActions = byScore(
     flattenToolbarActions(contributions).filter(({ action }) => !action.disabled),
@@ -243,6 +250,7 @@ export function CommandPalette({
     layoutItems.length === 0 &&
     gitItems.length === 0 &&
     settingsItems.length === 0 &&
+    helpItems.length === 0 &&
     fileResults.length === 0 &&
     profileItems.length === 0 &&
     !(session && matches('Sign out'));
@@ -426,6 +434,38 @@ export function CommandPalette({
                   >
                     <span className="min-w-0 flex-1 truncate">{field.label}</span>
                     <span className="text-xs text-muted-foreground">{section.title}</span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            </>
+          ) : null}
+          {helpItems.length > 0 ? (
+            <>
+              <CommandSeparator />
+              <CommandGroup heading={t('help.searchGroup')}>
+                {helpItems.map((entry) => (
+                  <CommandItem
+                    key={entry.id}
+                    value={entry.id}
+                    onSelect={() =>
+                      run(entry.id, () => {
+                        if (entry.section === 'shortcuts') runCommandById('help.shortcuts');
+                        else
+                          window.dispatchEvent(
+                            new CustomEvent('dockflow:help', {
+                              detail: { section: entry.section, panelId: entry.panelId },
+                            }),
+                          );
+                      })
+                    }
+                  >
+                    <CircleHelp />
+                    <span className="min-w-0 flex-1 truncate">{entry.title}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {entry.section === 'shortcuts'
+                        ? t('keyboardShortcuts')
+                        : t(`help.section.${entry.section}`)}
+                    </span>
                   </CommandItem>
                 ))}
               </CommandGroup>
