@@ -3616,3 +3616,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   437 -> 395 diagnostics, zero TS2375/TS2379 remaining; baseline
   shrunk 437 -> 395. Unit tests omit-undefined/insert-tables/styles/
   geometry-probe/illustrator-lifecycle/image-workspace 57/57.
+- 2026-12-27: Document parity §3 Symbols slice: symbol dialog (5
+  fonts, 13 Unicode subsets / 1,533 glyphs, name/code search,
+  recently used, AutoCorrect assignment into the replacements store),
+  special-characters tab (35 entries with shortcuts), emoji picker
+  (7 categories), equation gallery (12 presets) + Alt+= linear
+  editor with Unicode preview/display toggle + ink-canvas template
+  recognition; equation atom node, Typst math export with metadata
+  round-trip (gallery compile-verified), server
+  `document.insert.symbolCatalogue/symbols/equation/inkEquation`
+  auto-MCP, EN/CS/SK. Unit 16/16 new. 5 parity boxes flipped
+  (131 checked / 658 remain).

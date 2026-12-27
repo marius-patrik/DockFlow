@@ -301,11 +301,11 @@
 
 ### Symbols
 
-- [ ] Symbol dialog: font, subset, recently used, insert
-- [ ] Special characters tab (em dash, ellipsis, ©, ™, section, paragraph, etc.)
-- [ ] AutoCorrect assignment for symbols
-- [ ] Equation insert (§16): gallery, new equation (Alt+=), ink equation
-- [ ] Emoji / symbol picker parity where Word offers it
+- [x] Symbol dialog: font, subset, recently used, insert — Symbols bar (font picker normal/serif/Symbol/Wingdings/emoji with family applied on insert, 13 Unicode subsets / 1,533 glyphs as data, name/character/codepoint search, recently-used row persisted, double-click insert), engine `src/lib/document/symbols.ts` unit-tested, server `document.insert.symbolCatalogue/symbols` auto-MCP 2026-12-27
+- [x] Special characters tab (em dash, ellipsis, ©, ™, section, paragraph, etc.) — 35-entry Special characters tab with Word shortcut labels and AutoCorrect sequences, click inserts 2026-12-27
+- [x] AutoCorrect assignment for symbols — AutoCorrect field in the Symbols bar assigns a typed sequence to the picked symbol through the existing replacements store (validated, persisted, expands as you type) 2026-12-27
+- [x] Equation insert (§16): gallery, new equation (Alt+=), ink equation — 12-preset gallery, Alt+= opens the Equation tab, linear-source editor with Unicode preview + display toggle, equation atom node (cross-referenceable), Typst math export with metadata round-trip (whole gallery compile-verified with real Typst), ink canvas with $1-style template recognition (operators/greek/digits, ranked candidates insert into the source); structured §16 editing remains the follow-up 2026-12-27
+- [x] Emoji / symbol picker parity where Word offers it — Emoji tab: 7 categories / 170+ named emoji, category picker + name search, click inserts 2026-12-27
 
 ## 4. Draw
 
