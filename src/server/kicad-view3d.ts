@@ -12,6 +12,7 @@ import {
   measure3d,
   PRESET_VIEWS,
 } from '../lib/kicad/view3d';
+import { omitUndefined } from '../lib/omit-undefined';
 import { boardInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';
 
@@ -54,10 +55,13 @@ export const kicadView3dRouter = t.router({
       }),
     )
     .query(({ input }) =>
-      componentCollisions(toBoard(input.board), {
-        ...input.options,
-        minClearance: input.minClearance,
-      }),
+      componentCollisions(
+        toBoard(input.board),
+        omitUndefined({
+          ...input.options,
+          minClearance: input.minClearance,
+        }),
+      ),
     ),
   measure: protectedProcedure
     .input(z.object({ a: vec3, b: vec3 }))

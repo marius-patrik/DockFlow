@@ -39,7 +39,7 @@ export interface Pad {
   y: number;
   width: number;
   height: number;
-  drill?: number;
+  drill?: number | undefined;
   layers: string[];
   netId: number;
   /** Stable across open/save (§14); generated once when absent. */
@@ -54,7 +54,7 @@ export interface FootprintInstance {
   y: number;
   angle: number;
   layer: string;
-  locked?: boolean;
+  locked?: boolean | undefined;
   pads: Pad[];
   courtyardWidth: number;
   courtyardHeight: number;
@@ -93,7 +93,7 @@ export interface BoardGraphic {
   start: [number, number];
   end: [number, number];
   width: number;
-  text?: string;
+  text?: string | undefined;
 }
 export interface BoardSetup {
   clearance: number;
@@ -337,7 +337,7 @@ interface CopperNode {
   x: number;
   y: number;
   layer: string;
-  ref?: string;
+  ref?: string | undefined;
 }
 function copperNodes(board: Board): CopperNode[] {
   const nodes: CopperNode[] = [];
@@ -486,9 +486,9 @@ export interface DrcMarker {
   severity: 'error' | 'warning';
   rule: string;
   message: string;
-  x?: number;
-  y?: number;
-  net?: string;
+  x?: number | undefined;
+  y?: number | undefined;
+  net?: string | undefined;
 }
 
 export function runDrc(board: Board): DrcMarker[] {

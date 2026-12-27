@@ -31,11 +31,11 @@ export type LengthUnit = 'mm' | 'mil' | 'inch';
 export interface StackupEntry {
   kind: 'copper' | 'dielectric' | 'mask' | 'silk' | 'paste';
   name: string;
-  material?: string;
+  material?: string | undefined;
   thicknessMm: number;
-  epsilonR?: number;
-  lossTangent?: number;
-  colour?: string;
+  epsilonR?: number | undefined;
+  lossTangent?: number | undefined;
+  colour?: string | undefined;
 }
 
 export interface BoardStackup {
@@ -55,7 +55,7 @@ export interface NetClass {
   viaDrill: number;
   diffPairWidth: number;
   diffPairGap: number;
-  colour?: string;
+  colour?: string | undefined;
   priority: number;
   patterns: string[];
   members: string[];

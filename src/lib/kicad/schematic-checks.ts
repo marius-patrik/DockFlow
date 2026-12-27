@@ -14,14 +14,14 @@ import {
 
 export interface AnnotateOptions {
   /** Annotate every symbol, or only these uuids. */
-  scope?: 'all' | 'selected';
-  selectedUuids?: string[];
+  scope?: 'all' | 'selected' | undefined;
+  selectedUuids?: string[] | undefined;
   /** Numbering order across the sheet. */
-  order?: 'x-then-y' | 'y-then-x';
+  order?: 'x-then-y' | 'y-then-x' | undefined;
   /** Keep valid existing references, or renumber everything in scope. */
-  existing?: 'keep' | 'reset';
+  existing?: 'keep' | 'reset' | undefined;
   /** Reuse numbers freed by deletions instead of appending after the max. */
-  fillGaps?: boolean;
+  fillGaps?: boolean | undefined;
 }
 
 export interface AnnotationChange {
@@ -107,11 +107,18 @@ export type ErcSeverity = 'error' | 'warning' | 'ignore';
 
 export interface ErcOptions {
   /** Per-rule severity override; `ignore` suppresses the rule. */
-  severities?: Record<string, ErcSeverity>;
+  severities?: Record<string, ErcSeverity> | undefined;
   /** Excluded markers, matched by rule + reference (or rule + message). */
-  exclusions?: Array<{ rule: string; reference?: string; message?: string; comment?: string }>;
+  exclusions?:
+    | Array<{
+        rule: string;
+        reference?: string | undefined;
+        message?: string | undefined;
+        comment?: string | undefined;
+      }>
+    | undefined;
   /** Sheet grid for the off-grid check, mm. */
-  gridMm?: number;
+  gridMm?: number | undefined;
 }
 
 /** KiCad pin-conflict matrix (error pairs), keyed by electrical type. */

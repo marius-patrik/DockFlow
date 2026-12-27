@@ -93,15 +93,13 @@ export function alignFootprints(board: Board, uuids: string[], mode: AlignMode):
     if (mode === 'right') x += Math.max(...bounds.map((b) => b.box.right)) - box.right;
     if (mode === 'center-x')
       x =
-        (Math.min(...bounds.map((b) => b.box.left)) +
-          Math.max(...bounds.map((b) => b.box.right))) /
+        (Math.min(...bounds.map((b) => b.box.left)) + Math.max(...bounds.map((b) => b.box.right))) /
         2;
     if (mode === 'top') y += Math.min(...bounds.map((b) => b.box.top)) - box.top;
     if (mode === 'bottom') y += Math.max(...bounds.map((b) => b.box.bottom)) - box.bottom;
     if (mode === 'center-y')
       y =
-        (Math.min(...bounds.map((b) => b.box.top)) +
-          Math.max(...bounds.map((b) => b.box.bottom))) /
+        (Math.min(...bounds.map((b) => b.box.top)) + Math.max(...bounds.map((b) => b.box.bottom))) /
         2;
     positions.set(fp.uuid, { x, y });
   }
@@ -136,9 +134,9 @@ export interface ArrangeGridOptions {
   columns: number;
   pitchX: number;
   pitchY: number;
-  originX?: number;
-  originY?: number;
-  order?: 'selection' | 'reference';
+  originX?: number | undefined;
+  originY?: number | undefined;
+  order?: 'selection' | 'reference' | undefined;
 }
 
 /** Arrange in a grid; default origin is the group's top-left footprint centre. */
@@ -153,7 +151,9 @@ export function arrangeGrid(
     throw new Error('columns must be an integer between 1 and 1000');
   const ordered =
     options.order === 'reference'
-      ? [...movable].sort((a, b) => a.reference.localeCompare(b.reference, undefined, { numeric: true }))
+      ? [...movable].sort((a, b) =>
+          a.reference.localeCompare(b.reference, undefined, { numeric: true }),
+        )
       : uuids
           .map((uuid) => movable.find((fp) => fp.uuid === uuid))
           .filter((fp): fp is FootprintInstance => Boolean(fp));
@@ -173,11 +173,11 @@ export function arrangeGrid(
 
 export interface ArrangeCircleOptions {
   radius: number;
-  centerX?: number;
-  centerY?: number;
-  startAngle?: number;
+  centerX?: number | undefined;
+  centerY?: number | undefined;
+  startAngle?: number | undefined;
   /** Rotate each footprint to face outward (radial), along the ring (tangent), or keep. */
-  orient?: 'keep' | 'radial' | 'tangent';
+  orient?: 'keep' | 'radial' | 'tangent' | undefined;
 }
 
 /** Arrange evenly on a circle; default centre is the group centroid. */
@@ -351,11 +351,11 @@ export function arrayFootprint(board: Board, uuid: string, options: ArrayOptions
 }
 
 export interface FootprintPosition {
-  x?: number;
-  y?: number;
-  angle?: number;
-  layer?: string;
-  locked?: boolean;
+  x?: number | undefined;
+  y?: number | undefined;
+  angle?: number | undefined;
+  layer?: string | undefined;
+  locked?: boolean | undefined;
 }
 
 /** Exact position edit (the Position dialog): any angle, side, lock flag. */
@@ -365,7 +365,14 @@ export function setFootprintPosition(
   position: FootprintPosition,
 ): PlacementResult {
   const source = sourceFootprint(board, uuid);
-  if (source.locked && position.locked !== false && (position.x !== undefined || position.y !== undefined || position.angle !== undefined || position.layer !== undefined))
+  if (
+    source.locked &&
+    position.locked !== false &&
+    (position.x !== undefined ||
+      position.y !== undefined ||
+      position.angle !== undefined ||
+      position.layer !== undefined)
+  )
     throw new Error(`${source.reference} is locked`);
   return {
     board: {

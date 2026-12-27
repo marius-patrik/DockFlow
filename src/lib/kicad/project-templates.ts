@@ -201,7 +201,11 @@ export function instantiateTemplate(
   variables: Record<string, string> = {},
 ): ProjectFileText[] {
   const project = defaultProject(name);
-  const vars: Record<string, string> = { ...template.variables, ...variables, PROJECT: project.name };
+  const vars: Record<string, string> = {
+    ...template.variables,
+    ...variables,
+    PROJECT: project.name,
+  };
   for (const [key, value] of Object.entries(vars)) {
     if (key !== 'PROJECT') setTextVariable(project, key, substituteTextVariables(value, vars));
   }
@@ -238,7 +242,10 @@ export function saveAsTemplate(
   meta: { name: string; description: string; category?: string },
 ): ProjectFileText[] {
   const manifest: ProjectTemplate = {
-    id: meta.name.trim().toLowerCase().replace(/[^\w]+/g, '-'),
+    id: meta.name
+      .trim()
+      .toLowerCase()
+      .replace(/[^\w]+/g, '-'),
     name: meta.name,
     category: 'General',
     description: meta.description,
@@ -351,10 +358,7 @@ export function clearRecentProjects(list: RecentProject[]): RecentProject[] {
   return list.filter((item) => item.pinned);
 }
 
-export function markRecentMissing(
-  list: RecentProject[],
-  existingPaths: string[],
-): RecentProject[] {
+export function markRecentMissing(list: RecentProject[], existingPaths: string[]): RecentProject[] {
   const existing = new Set(existingPaths);
   return list.map((item) => ({ ...item, missing: !existing.has(item.path) }));
 }

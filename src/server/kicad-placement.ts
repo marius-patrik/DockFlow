@@ -16,6 +16,7 @@ import {
   setFootprintPosition,
   setFootprintsLocked,
 } from '../lib/kicad/placement';
+import { omitUndefined } from '../lib/omit-undefined';
 import { boardInput, toBoard } from './kicad-board-input';
 import { protectedProcedure, t } from './procedure';
 
@@ -50,7 +51,7 @@ export const kicadPlacementRouter = t.router({
     )
     .mutation(({ input }) => {
       const { board, uuids: ids, ...options } = input;
-      return arrangeGrid(toBoard(board), ids, options);
+      return arrangeGrid(toBoard(board), ids, omitUndefined(options));
     }),
   arrangeCircle: protectedProcedure
     .input(
@@ -66,7 +67,7 @@ export const kicadPlacementRouter = t.router({
     )
     .mutation(({ input }) => {
       const { board, uuids: ids, ...options } = input;
-      return arrangeCircle(toBoard(board), ids, options);
+      return arrangeCircle(toBoard(board), ids, omitUndefined(options));
     }),
   duplicate: protectedProcedure
     .input(
@@ -126,7 +127,7 @@ export const kicadPlacementRouter = t.router({
     )
     .mutation(({ input }) => {
       const { board, uuid, ...position } = input;
-      return setFootprintPosition(toBoard(board), uuid, position);
+      return setFootprintPosition(toBoard(board), uuid, omitUndefined(position));
     }),
   setLocked: protectedProcedure
     .input(z.object({ board: boardInput, uuids, locked: z.boolean() }))

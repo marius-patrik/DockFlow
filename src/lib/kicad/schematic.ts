@@ -41,21 +41,21 @@ export interface PlacedSymbol {
   x: number;
   y: number;
   angle: number;
-  mirror?: 'x' | 'y';
   /** Datasheet property; absent means KiCad's `~` placeholder. */
-  datasheet?: string;
+  datasheet?: string | undefined;
   /** Custom fields beyond Reference/Value/Footprint/Datasheet, in file order. */
-  fields?: SymbolField[];
+  fields?: SymbolField[] | undefined;
   /** Multi-unit package unit (1-based); absent means unit 1. */
-  unit?: number;
+  unit?: number | undefined;
   /** Do-not-populate; absent means populate. */
-  dnp?: boolean;
+  dnp?: boolean | undefined;
   /** Included in BOM; absent means yes. */
-  inBom?: boolean;
+  inBom?: boolean | undefined;
   /** Forward-annotated to the board; absent means yes. */
-  onBoard?: boolean;
+  onBoard?: boolean | undefined;
   /** Excluded from simulation; absent means no. */
-  excludeFromSim?: boolean;
+  excludeFromSim?: boolean | undefined;
+  mirror?: 'x' | 'y' | undefined;
 }
 
 export interface Wire {
@@ -357,7 +357,7 @@ export interface ErcMarker {
   severity: 'error' | 'warning';
   rule: string;
   message: string;
-  reference?: string;
+  reference?: string | undefined;
 }
 
 /** Basic ERC: duplicate references, unconnected pins, single-pin nets. */

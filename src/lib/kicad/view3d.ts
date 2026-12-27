@@ -21,26 +21,34 @@ export interface SceneBox {
   /** Rotation about z in degrees (footprint angle). */
   angle: number;
   colour: string;
-  reference?: string;
-  layer?: string;
-  side?: 'top' | 'bottom';
+  reference?: string | undefined;
+  layer?: string | undefined;
+  side?: 'top' | 'bottom' | undefined;
 }
 
 export interface View3dOptions {
-  maskColour?: string;
-  finish?: 'hasl' | 'enig' | 'osp';
-  showCopper?: boolean;
-  showSilk?: boolean;
-  showPaste?: boolean;
-  showComponents?: boolean;
-  showBoard?: boolean;
+  maskColour?: string | undefined;
+  finish?: 'hasl' | 'enig' | 'osp' | undefined;
+  showCopper?: boolean | undefined;
+  showSilk?: boolean | undefined;
+  showPaste?: boolean | undefined;
+  showComponents?: boolean | undefined;
+  showBoard?: boolean | undefined;
   /** 0 = assembled, 1 = fully exploded along z. */
-  explode?: number;
+  explode?: number | undefined;
   /** Per-reference model overrides (offset/rotation/scale/height). */
-  models?: Record<
-    string,
-    { height?: number; offset?: Vec3; rotation?: Vec3; scale?: Vec3; missing?: boolean }
-  >;
+  models?:
+    | Record<
+        string,
+        {
+          height?: number | undefined;
+          offset?: Vec3 | undefined;
+          rotation?: Vec3 | undefined;
+          scale?: Vec3 | undefined;
+          missing?: boolean | undefined;
+        }
+      >
+    | undefined;
 }
 
 export interface BoardScene {
