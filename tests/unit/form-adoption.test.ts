@@ -151,3 +151,25 @@ describe('UX phase 46 form-error adoption wave 4 wiring', () => {
     expect(source).not.toContain('disabled={!draft.trim()}');
   });
 });
+
+describe('UX phase 47 form-error adoption wave 5 wiring', () => {
+  const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
+
+  test('database add/rename column explain blank names', async () => {
+    const source = await read('src/components/database/structure-tab.tsx');
+    expect(source).toContain('database-add-column-name');
+    expect(source).toContain('database-rename-column-name');
+    expect(source).toContain('<FormErrorSummary errors={addErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={renameErrors} />');
+    expect(source).not.toContain('disabled={!newColumn.name.trim()');
+    expect(source).not.toContain('disabled={!renameValue.trim()');
+  });
+
+  test('music smart playlist labels the name and explains blank', async () => {
+    const source = await read('src/components/music/music-smart-playlist.tsx');
+    expect(source).toContain('music-smart-playlist-name');
+    expect(source).toContain('<FormErrorSummary errors={nameErrors} />');
+    expect(source).toContain('<RequiredMark />');
+    expect(source).not.toContain('disabled={!name.trim()}');
+  });
+});
