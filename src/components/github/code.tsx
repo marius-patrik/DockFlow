@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Copy, Download, FilePen, History, Link2, Pencil, Trash2 } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -23,6 +23,7 @@ import {
   parseNotebook,
   rawFileUrl,
 } from '@/lib/github-code';
+import { extractSymbols, findHighlightLine, parseGeoJson, parseStl } from '@/lib/github-repo-home';
 import type { GitHubRoute } from '@/lib/github-route';
 import { useTRPC } from '@/lib/trpc';
 import { formatBytes, MarkdownBody, relativeTime, splitRepo, UserChip } from './shared';
@@ -47,17 +48,22 @@ export function FileDetail({
   fullName,
   path,
   refName,
+  line,
+  highlight,
   navigate,
 }: {
   fullName: string;
   path: string;
   refName?: string;
+  line?: number;
+  highlight?: string;
   navigate: (route: GitHubRoute) => void;
 }) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { owner, repo } = splitRepo(fullName);
   const [mode, setMode] = useState<FileMode>('preview');
+  const [symbolLine, setSymbolLine] = useState<number | null>(null);
   const [dialog, setDialog] = useState<'edit' | 'rename' | 'delete' | null>(null);
   const file = useQuery(
     trpc.integrations.githubRepoContents.queryOptions({ owner, repo, path, ref: refName }),
@@ -70,11 +76,26 @@ export function FileDetail({
     ...trpc.integrations.githubCommits.queryOptions({ owner, repo, path, ref: refName }),
     enabled: mode === 'history',
   });
+  const stlBytes = useQuery({
+    ...trpc.integrations.githubFilePreviewBytes.queryOptions({
+      owner,
+      repo,
+      path,
+      ref: refName,
+    }),
+    enabled: filePreviewKind(path) === 'stl',
+  });
   const invalidate = () => void queryClient.invalidateQueries(trpc.integrations.pathFilter());
   const data = file.data?.kind === 'file' ? file.data : null;
   const kind = filePreviewKind(path);
   const text = data?.text ?? '';
   const ref = refName ?? 'HEAD';
+  const symbols = useMemo(
+    () => (data && !data.binary && kind === 'code' ? extractSymbols(text) : []),
+    [data, kind, text],
+  );
+  const targetLine =
+    symbolLine ?? line ?? (highlight && text ? findHighlightLine(text, highlight) : null);
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -163,6 +184,33 @@ export function FileDetail({
         </span>
       </div>
 
+      {symbols.length && (mode === 'code' || kind === 'code') ? (
+        <div className="flex min-w-0 flex-wrap items-center gap-1 px-3 pt-2 text-xs">
+          <span className="text-muted-foreground">Symbols</span>
+          {symbols.slice(0, 40).map((symbol) => (
+            <Button
+              key={`${symbol.name}-${symbol.line}`}
+              size="sm"
+              variant={targetLine === symbol.line ? 'secondary' : 'ghost'}
+              className="h-6 px-1.5 font-mono text-[11px]"
+              aria-label={`${symbol.kind} ${symbol.name}, line ${symbol.line}`}
+              onClick={() => {
+                setMode('code');
+                setSymbolLine(symbol.line);
+              }}
+            >
+              {symbol.name}
+            </Button>
+          ))}
+          {symbols.length > 40 ? (
+            <span className="text-muted-foreground">+{symbols.length - 40} more</span>
+          ) : null}
+        </div>
+      ) : null}
+      {targetLine && mode !== 'blame' && mode !== 'history' ? (
+        <p className="px-3 pt-1 text-[11px] text-muted-foreground">Line {targetLine}</p>
+      ) : null}
+
       <div className="min-h-0 min-w-0 flex-1 px-3 py-3">
         {file.isPending ? (
           <Skeleton className="h-32 w-full" />
@@ -239,7 +287,12 @@ export function FileDetail({
           ) : (
             <div className="h-full overflow-hidden rounded-md border border-border">
               <Suspense fallback={<Skeleton className="h-full w-full" />}>
-                <GitHubCodeEditor value={text} language={monacoLanguageForPath(path)} />
+                <GitHubCodeEditor
+                  key={targetLine ?? 'top'}
+                  value={text}
+                  language={monacoLanguageForPath(path)}
+                  revealLine={targetLine}
+                />
               </Suspense>
             </div>
           )
@@ -269,6 +322,16 @@ export function FileDetail({
           ) : (
             <BinaryNotice size={data.size} downloadUrl={data.downloadUrl} name={data.name} />
           )
+        ) : kind === 'geojson' ? (
+          <GeoJsonPreviewView text={text} />
+        ) : kind === 'stl' ? (
+          stlBytes.isPending ? (
+            <Skeleton className="h-32 w-full" />
+          ) : stlBytes.isError ? (
+            <PanelError title="Could not load STL preview" error={stlBytes.error} />
+          ) : (
+            <StlPreviewView contentBase64={stlBytes.data.contentBase64} />
+          )
         ) : kind === 'csv' ? (
           <CsvPreview text={text} delimiter={path.toLowerCase().endsWith('.tsv') ? '\t' : ','} />
         ) : kind === 'notebook' ? (
@@ -276,10 +339,7 @@ export function FileDetail({
             <div className="grid gap-3">
               {parseNotebook(text).map((cell) =>
                 cell.type === 'markdown' ? (
-                  <MarkdownBody
-                    key={`md-${cell.source}`}
-                    text={cell.source}
-                  />
+                  <MarkdownBody key={`md-${cell.source}`} text={cell.source} />
                 ) : (
                   <pre
                     key={`code-${cell.source}`}
@@ -315,6 +375,97 @@ export function FileDetail({
         />
       ) : null}
     </div>
+  );
+}
+
+function GeoJsonPreviewView({ text }: { text: string }) {
+  const preview = useMemo(() => parseGeoJson(text), [text]);
+  if (!preview) return <p className="text-sm text-muted-foreground">Not valid GeoJSON.</p>;
+  return (
+    <ScrollArea className="h-full">
+      <div className="grid gap-2">
+        <svg
+          viewBox="0 0 100 62.5"
+          className="w-full rounded-md border border-border bg-muted/20"
+          role="img"
+          aria-label={`GeoJSON map, ${preview.featureCount} features`}
+        >
+          {preview.paths.map((pathData) => (
+            <path
+              key={pathData}
+              d={pathData}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={0.4}
+              className="text-primary"
+            />
+          ))}
+          {preview.points.map((point) => (
+            <circle
+              key={`${point.x}-${point.y}`}
+              cx={point.x}
+              cy={point.y}
+              r={0.9}
+              className="fill-primary"
+            />
+          ))}
+        </svg>
+        <p className="text-xs text-muted-foreground">
+          {preview.featureCount} feature{preview.featureCount === 1 ? '' : 's'} ·{' '}
+          {preview.geometryTypes.join(', ') || 'no geometry'}
+          {preview.bounds
+            ? ` · ${preview.bounds.minLon.toFixed(3)}, ${preview.bounds.minLat.toFixed(3)} to ${preview.bounds.maxLon.toFixed(3)}, ${preview.bounds.maxLat.toFixed(3)}`
+            : ''}
+        </p>
+        {preview.sampleProperties ? (
+          <dl className="grid gap-0.5 text-xs">
+            {Object.entries(preview.sampleProperties).map(([key, value]) => (
+              <div key={key} className="flex gap-2">
+                <dt className="font-medium">{key}</dt>
+                <dd className="min-w-0 truncate text-muted-foreground">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
+      </div>
+    </ScrollArea>
+  );
+}
+
+function StlPreviewView({ contentBase64 }: { contentBase64: string }) {
+  const preview = useMemo(() => {
+    const binary = atob(contentBase64);
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+    return parseStl(bytes);
+  }, [contentBase64]);
+  if (!preview) return <p className="text-sm text-muted-foreground">Not a readable STL model.</p>;
+  return (
+    <ScrollArea className="h-full">
+      <div className="grid gap-2">
+        <svg
+          viewBox="0 0 100 75"
+          className="w-full rounded-md border border-border bg-muted/20"
+          role="img"
+          aria-label={`STL model, ${preview.triangleCount} triangles`}
+        >
+          {preview.polygons.map((polygon) => (
+            <polygon
+              key={polygon.points}
+              points={polygon.points}
+              className="fill-primary stroke-background"
+              strokeWidth={0.08}
+              fillOpacity={polygon.shade}
+            />
+          ))}
+        </svg>
+        <p className="text-xs text-muted-foreground">
+          {preview.format} STL · {preview.triangleCount} triangles · bounds{' '}
+          {preview.bounds.min.map((value) => value.toFixed(1)).join(', ')} to{' '}
+          {preview.bounds.max.map((value) => value.toFixed(1)).join(', ')}
+        </p>
+      </div>
+    </ScrollArea>
   );
 }
 

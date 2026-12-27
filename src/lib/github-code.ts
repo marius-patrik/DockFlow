@@ -87,7 +87,8 @@ export function monacoLanguageForPath(path: string): string {
   return LANGUAGE_BY_EXTENSION[extension] ?? 'plaintext';
 }
 
-export type FilePreviewKind = 'markdown' | 'image' | 'csv' | 'notebook' | 'pdf' | 'code' | 'binary';
+export type FilePreviewKind =
+  'markdown' | 'image' | 'csv' | 'notebook' | 'pdf' | 'geojson' | 'stl' | 'code' | 'binary';
 
 const IMAGE_EXTENSIONS = new Set([
   'png',
@@ -110,6 +111,8 @@ export function filePreviewKind(path: string): FilePreviewKind {
   if (extension === 'csv' || extension === 'tsv') return 'csv';
   if (extension === 'ipynb') return 'notebook';
   if (extension === 'pdf') return 'pdf';
+  if (extension === 'geojson') return 'geojson';
+  if (extension === 'stl') return 'stl';
   return 'code';
 }
 

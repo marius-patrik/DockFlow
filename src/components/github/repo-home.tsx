@@ -1,9 +1,16 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { Check, Copy, Download, GitCommitHorizontal, Search, X } from 'lucide-react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Check, Copy, Download, GitCommitHorizontal, Pencil, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import { PanelError } from '@/components/PanelStates';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from '@/components/ui/toast';
@@ -25,13 +32,21 @@ async function copyText(text: string, label: string) {
 export function RepoHomeSidebar({
   fullName,
   defaultBranch,
+  description,
+  homepage,
+  topics,
   navigate,
 }: {
   fullName: string;
   defaultBranch: string;
+  description: string | null;
+  homepage: string | null;
+  topics: string[];
   navigate: (route: GitHubRoute) => void;
 }) {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [aboutOpen, setAboutOpen] = useState(false);
   const { owner, repo } = splitRepo(fullName);
   const home = useQuery(trpc.integrations.githubRepoHome.queryOptions({ owner, repo }));
   const archive = useMutation(
@@ -46,6 +61,50 @@ export function RepoHomeSidebar({
 
   return (
     <aside className="grid w-64 shrink-0 content-start gap-4 border-l border-border px-3 py-3 max-lg:hidden">
+      <section className="grid gap-1.5">
+        <h3 className="flex items-center text-xs font-semibold">
+          About
+          <Button
+            size="sm"
+            variant="ghost"
+            className="ml-auto h-6 w-6 p-0"
+            aria-label="Edit About"
+            onClick={() => setAboutOpen(true)}
+          >
+            <Pencil className="size-3.5" />
+          </Button>
+        </h3>
+        {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
+        {homepage ? (
+          <span className="truncate text-xs text-muted-foreground">{homepage}</span>
+        ) : null}
+        {topics.length ? (
+          <span className="flex flex-wrap gap-1">
+            {topics.map((topic) => (
+              <Badge key={topic} variant="secondary" className="px-1.5 text-[10px]">
+                {topic}
+              </Badge>
+            ))}
+          </span>
+        ) : null}
+        {!description && !homepage && !topics.length ? (
+          <p className="text-xs text-muted-foreground">No description, website or topics yet.</p>
+        ) : null}
+      </section>
+      {aboutOpen ? (
+        <AboutEditorDialog
+          fullName={fullName}
+          description={description ?? ''}
+          homepage={homepage ?? ''}
+          topics={topics}
+          onClose={() => setAboutOpen(false)}
+          onDone={() => {
+            setAboutOpen(false);
+            void queryClient.invalidateQueries(trpc.integrations.pathFilter());
+          }}
+        />
+      ) : null}
+
       <section className="grid gap-1.5">
         <h3 className="text-xs font-semibold">Clone</h3>
         {(
@@ -184,6 +243,22 @@ export function RepoHomeSidebar({
             </section>
           ) : null}
 
+          {data.environments.length ? (
+            <section className="grid gap-1 text-xs">
+              <h3 className="text-xs font-semibold">Environments</h3>
+              {data.environments.map((environment) => (
+                <span key={environment.id} className="flex min-w-0 items-center gap-1.5">
+                  <Badge variant="outline">{environment.name}</Badge>
+                  {environment.protectionRules.length ? (
+                    <span className="min-w-0 truncate text-muted-foreground">
+                      {environment.protectionRules.join(', ')}
+                    </span>
+                  ) : null}
+                </span>
+              ))}
+            </section>
+          ) : null}
+
           {data.deployments.length ? (
             <section className="grid gap-1 text-xs">
               <h3 className="text-xs font-semibold">Deployments</h3>
@@ -228,6 +303,101 @@ export function RepoHomeSidebar({
         </>
       ) : null}
     </aside>
+  );
+}
+
+function AboutEditorDialog({
+  fullName,
+  description: initialDescription,
+  homepage: initialHomepage,
+  topics: initialTopics,
+  onClose,
+  onDone,
+}: {
+  fullName: string;
+  description: string;
+  homepage: string;
+  topics: string[];
+  onClose: () => void;
+  onDone: () => void;
+}) {
+  const trpc = useTRPC();
+  const { owner, repo } = splitRepo(fullName);
+  const [description, setDescription] = useState(initialDescription);
+  const [homepage, setHomepage] = useState(initialHomepage);
+  const [topics, setTopics] = useState(initialTopics.join(', '));
+  const save = useMutation(
+    trpc.integrations.githubUpdateRepoAbout.mutationOptions({
+      onSuccess: () => {
+        toast.add({ title: 'About updated' });
+        onDone();
+      },
+      onError: (error) =>
+        toast.add({ title: 'Could not update About', description: error.message }),
+    }),
+  );
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Edit About</DialogTitle>
+        </DialogHeader>
+        <div className="grid gap-3">
+          <label htmlFor="about-description" className="grid gap-1 text-xs font-medium">
+            Description
+            <Input
+              id="about-description"
+              value={description}
+              maxLength={350}
+              onChange={(event) => setDescription(event.target.value)}
+              placeholder="Short description"
+            />
+          </label>
+          <label htmlFor="about-homepage" className="grid gap-1 text-xs font-medium">
+            Website
+            <Input
+              id="about-homepage"
+              value={homepage}
+              maxLength={255}
+              onChange={(event) => setHomepage(event.target.value)}
+              placeholder="https://example.com"
+            />
+          </label>
+          <label htmlFor="about-topics" className="grid gap-1 text-xs font-medium">
+            Topics (comma separated, up to 20)
+            <Input
+              id="about-topics"
+              value={topics}
+              onChange={(event) => setTopics(event.target.value)}
+              placeholder="react, typescript"
+            />
+          </label>
+        </div>
+        <DialogFooter>
+          <Button size="sm" variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            size="sm"
+            disabled={save.isPending}
+            onClick={() =>
+              save.mutate({
+                owner,
+                repo,
+                description,
+                homepage,
+                topics: topics
+                  .split(',')
+                  .map((topic) => topic.trim())
+                  .filter(Boolean),
+              })
+            }
+          >
+            Save
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -286,7 +456,14 @@ export function CodeSearchBox({
                 key={`${item.repoFullName}:${item.path}:${item.sha}`}
                 type="button"
                 className="grid gap-0.5 rounded-md px-2 py-1.5 text-left hover:bg-accent"
-                onClick={() => navigate({ kind: 'file', repo: item.repoFullName, path: item.path })}
+                onClick={() =>
+                  navigate({
+                    kind: 'file',
+                    repo: item.repoFullName,
+                    path: item.path,
+                    highlight: item.fragments[0] ?? query,
+                  })
+                }
               >
                 <span className="truncate font-mono text-xs">{item.path}</span>
                 {item.fragments.map((fragment) => (

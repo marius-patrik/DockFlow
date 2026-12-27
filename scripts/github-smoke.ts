@@ -616,5 +616,33 @@ check(
   ),
 );
 
+check(
+  'slice 18 repo-home completion wired',
+  await Promise.all(
+    [
+      '../src/lib/github-repo-home.ts',
+      '../src/server/github-code.ts',
+      '../src/components/github/code.tsx',
+      '../src/components/github/repo-home.tsx',
+      '../src/lib/github-route.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([lib, server, code, home, route]) =>
+      lib.includes('parseGeoJson') &&
+      lib.includes('parseStl') &&
+      lib.includes('extractSymbols') &&
+      lib.includes('findHighlightLine') &&
+      server.includes('githubUpdateRepoAbout') &&
+      server.includes('githubFilePreviewBytes') &&
+      server.includes('getAllEnvironments') &&
+      code.includes('GeoJsonPreviewView') &&
+      code.includes('StlPreviewView') &&
+      code.includes('revealLine={targetLine}') &&
+      home.includes('AboutEditorDialog') &&
+      home.includes('Environments') &&
+      route.includes('highlight?: string'),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

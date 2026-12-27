@@ -263,6 +263,9 @@ export function RepoDetail({
               <RepoHomeSidebar
                 fullName={fullName}
                 defaultBranch={info.defaultBranch}
+                description={info.description}
+                homepage={info.homepage}
+                topics={info.topics}
                 navigate={navigate}
               />
             </ScrollArea>

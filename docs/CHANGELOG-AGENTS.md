@@ -2067,3 +2067,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   sphere/cylinder primitive winding corrected to outward normals.
   Parity boxes stay unchecked per convention (715 open, §6 items
   annotated partial); unit tests 11/11 + blender-smoke.
+- 2026-12-27: Repository slice 18 (repo-home completion): GeoJSON map
+  preview (projection, feature/geometry/bounds/properties) and binary +
+  ASCII STL shaded isometric preview (`githubFilePreviewBytes`, capped)
+  in the file view; in-file symbol navigation (declaration extraction
+  across TS/JS/Python/Go/Rust/Java-style syntax, symbol bar reveals the
+  line in Monaco); About sidebar editor (description/website/topics via
+  `githubUpdateRepoAbout`) + environments with protection rules in the
+  repo-home aggregate; code-search jump to line (fragment resolved in
+  the file view, blob `#L` anchors route with line). Pure
+  `src/lib/github-repo-home.ts`, unit tests 10/10, github-smoke 44/44.
+  Parity 152 -> 156/176.
