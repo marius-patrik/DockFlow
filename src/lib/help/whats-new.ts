@@ -22,8 +22,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Vector language depth: tool/effect/blend/harmony names in English/Czech/Slovak, decimal-comma number and measurement formatting with both-separator parsing, smart quotes (EN “ ” / CS/SK „ “), spelling and hyphenation checks, locale sorting, QWERTZ shortcut display and PDF/SVG language metadata',
+    surface: 'Vector → Workspace',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Sidebar account rows (Settings, Language, Edit shell layout, Sign in) are compact again: smaller rows and type, muted icons, tighter spacing, and the current language sits at the right edge',
     surface: 'Sidebar',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector accessibility: keyboard tab order through objects in layer order, accessibility tree, screen-reader announcements in English/Czech/Slovak, alt-text audit, high-contrast and colour-vision guide presets, keyboard anchor editing',
+    surface: 'Vector → Workspace',
   },
   {
     date: '2026-12-27',
@@ -159,6 +171,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video continue watching home row: progress, time left, next-up episode and remove, synced per account across surfaces — plus storage prune policies by cache age or budget with dry-run first',
     surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Vector preferences in full: all 69 settings across General, Selection, Type, Units, Guides, Smart Guides, UI, Performance, File Handling, Black, Slices, Hyphens and Scratch — searchable, resettable per section, exportable/importable',
+    surface: 'Vector → Workspace',
   },
   {
     date: '2026-12-27',

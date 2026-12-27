@@ -78,6 +78,8 @@ order.
       built merge-pending: 192/599 on stack)
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)
 - [ ] **17** 3D 32 (29 physics + 30 rigging + 31 animation merged; §14 grease pencil next)
+- [ ] **16** Vector 31 (28 merged, 29+30+31 built merge-pending: 458/256, §23 preferences + §24 accessibility + §25 i18n)
+- [ ] **17** 3D 29 (25–28 merged, geometry nodes + particles/world)
 - [ ] **18** CAD 26 (21–25 merged: 481/237)
 - [ ] **19** PCB 37 (36 merged: 400/131, design-rule settings)
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
@@ -127,7 +129,7 @@ merge.
 - [ ] **36** VS Code 186/467 merged (272/379 on stack) — long-tail
       keys, debug/testing/extensions, Light Modern + visual suite,
       Codicons/Seti decision
-- [ ] **37** Vector 431/283 — file formats, customisation,
+- [ ] **37** Vector 458/256 — file formats, customisation,
       effects raster gallery, perspective draw/handles
 - [ ] **38** CAD 481/237 — sketch remainder, solid modelling;
       native-format decoders are licence decisions

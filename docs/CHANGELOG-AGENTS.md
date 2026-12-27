@@ -5179,3 +5179,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   under load): server chunk 186 -> 0 diagnostics; baseline held
   at 347 pending a quiet-tree full measurement. Unit tests
   225/225 targeted.
+
+- 2026-12-27: Vector slice 29 §23 preferences depth: 69-field catalogue engine (`src/lib/illustrator/preferences.ts`, strict normalize/clamp, diff/reset/export/import/search, derived nudge/constrain/greeking/black/units/quota), schema completed (anchor/handle style, smart-guide extras, hyphens, plug-ins folder), catalogue-driven Workspace Preferences panel, `preferencesCatalogue`/`preferencesOp` auto-MCP; unit 5/5, illustrator-smoke all ok; parity 431→442 checked / 272 open.
+
+- 2026-12-27: Vector slice 30 §24 accessibility depth: keyboard nav stops (layer-panel Tab order, wrap, letter jump), accessibility tree (roles/names/decorative), EN/CS/SK announcements (selection position/tool/colour/transform/artboard/layer/severity/comment/anchor), alt-text audit, 5 contrast presets + guide-colour validation, keyboard anchor/handle editing, comment-pin list; `accessibilityCatalogue`/`accessibilityOp` auto-MCP; WorkspacePanel Accessibility section; unit 7/7, illustrator-smoke all ok; parity 442→449 checked / 265 open.
+- 2026-12-27: Vector slice 31 §25 i18n EN/CS/SK: term catalogue, locale format/parse, smart quotes, spell/hyphenate, collation, QWERTZ display, language metadata, RTL detection (`src/lib/illustrator/i18n.ts`, `illustrator.i18nCatalogue/i18nOp` auto-MCP, WorkspacePanel Language section, vectorI18n keys); 9 parity boxes flipped (458 checked / 256 open).
