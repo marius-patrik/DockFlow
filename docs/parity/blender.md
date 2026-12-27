@@ -442,10 +442,10 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] NURBS surface: U/V order, resolution, cyclic, endpoint, weights, convert to mesh
 - [ ] Metaball elements: ball, capsule, plane, ellipsoid, cube; stiffness, resolution, threshold, negative influence — partial slice 8: all five element types + stiffness/threshold/viewport+render resolution/negative live (implicit field, marching-tetrahedra polygonisation server-side, analytic-volume verified); element edit-mode viewport dragging remains
 - [ ] Metaball family sharing, convert to mesh, wire/bounds display — partial slice 8: name-prefix family sharing with basis-owned threshold/resolution/display, convert-to-mesh on the basis, wire + bounds display and non-basis element helpers live; non-basis object rotation does not reorient element cores
-- [ ] Text object: body editing in viewport, font picker (server font list), size, shear, character spacing/word/line
-- [ ] Text: bold/italic/underline materials per character range, alignment, text boxes (multiple, overflow)
-- [ ] Text: extrude, bevel, offset, resolution, fill mode, character info panel
-- [ ] Text on curve (follow curve), text to mesh/curve conversion, special character insert
+- [ ] Text object: body editing in viewport, font picker (server font list), size, shear, character spacing/word/line — partial slice 9: body editing in sidebar (viewport edit mode remains), server font picker, size/shear/spacing factors live
+- [ ] Text: bold/italic/underline materials per character range, alignment, text boxes (multiple, overflow) — partial slice 9: whole-object bold/italic font styles, align X (incl. justify)/Y, single text-box wrap live; per-range materials, multiple boxes + overflow remain
+- [ ] Text: extrude, bevel, offset, resolution, fill mode, character info panel — partial slice 9: extrude/bevel depth+resolution/offset/resolution/fill mode live (hole-aware triangulation, analytic volume verified); character info panel remains
+- [ ] Text on curve (follow curve), text to mesh/curve conversion, special character insert — partial slice 9: follow-curve bend, convert to mesh + to curve, special-character insert live; follow-curve uses curve position offset only (parent/constraint transform remains)
 - [ ] Lattice object: U/V/W resolution, interpolation types, edit points, outside flag
 - [ ] Empty display types: plain axes, arrows, single arrow, circle, cube, sphere, cone, image
 - [ ] Empty image: transparency, offset, depth (front/back), show in ortho/persp/side views

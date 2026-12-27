@@ -14,7 +14,9 @@ import { defaultModifier, evaluateModifiers } from '../src/lib/blender/evaluate-
 import { exportGltf } from '../src/lib/blender/export-gltf';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
+import { defaultText } from '../src/lib/blender/evaluate-text';
 import { primitiveMesh } from '../src/lib/blender/primitive-mesh';
+import { refreshTextMesh } from '../src/server/blender-text';
 import { defaultSceneDocument } from '../src/lib/blender/scene-types';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
 import { appRouter } from '../src/server/trpc';
@@ -400,6 +402,40 @@ check(
     mballGltf.nodes.find((node) => node.name === 'Mball.001')?.mesh === undefined,
 );
 
+// Slice 9 text: real HarfBuzz shaping (incl. CS/SK diacritics),
+// extruded manifold mesh cached on the object, glTF export.
+const textDoc = defaultSceneDocument();
+const textObject = {
+  id: 'text-1',
+  name: 'Text',
+  kind: 'text' as const,
+  text: { ...defaultText('Příliš žluťoučký kůň'), extrudeDepth: 0.1, bevelDepth: 0.01 },
+  transform: {
+    position: [0, 0, 0] as [number, number, number],
+    rotation: [0, 0, 0] as [number, number, number],
+    scale: [1, 1, 1] as [number, number, number],
+  },
+  color: '#8a8f98',
+  visible: true,
+};
+textDoc.objects.push(textObject);
+await refreshTextMesh(textDoc, textObject);
+const textMesh = (textObject as { mesh?: ReturnType<typeof primitiveMesh> }).mesh;
+check(
+  'text shapes diacritics to a manifold extruded mesh',
+  textMesh !== undefined &&
+    textMesh.faces.length > 100 &&
+    meshStatistics(textMesh).volume > 0 &&
+    meshStatistics(textMesh).nonManifoldEdges === 0,
+);
+const textGltf = parseGltfJson(Buffer.from(exportGltf(textDoc, 'Text'), 'utf8')) as {
+  nodes: Array<{ name: string; mesh?: number }>;
+};
+check(
+  'export includes evaluated text mesh',
+  textGltf.nodes.find((node) => node.name === 'Text')?.mesh !== undefined,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -421,6 +457,10 @@ for (const expected of [
   'dockflow_blender_updateMetaball',
   'dockflow_blender_metaballOperator',
   'dockflow_blender_metaballStatistics',
+  'dockflow_blender_textFonts',
+  'dockflow_blender_updateText',
+  'dockflow_blender_textStatistics',
+  'dockflow_blender_convertTextToCurve',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

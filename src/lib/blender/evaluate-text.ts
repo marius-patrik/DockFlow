@@ -553,17 +553,9 @@ export function evaluateTextMesh(
         faces.push([a, b, c]);
       }
     }
-    if ((text.fillMode === 'both' || text.fillMode === 'back') && frontLevel !== backLevel) {
+    if (text.fillMode === 'back' || (text.fillMode === 'both' && frontLevel !== backLevel)) {
       for (const [a, b, c] of triangulateContour(contour, idOf(backLevel))) {
         faces.push([a, c, b]);
-      }
-    }
-    if (text.fillMode === 'back' && frontLevel === backLevel) {
-      // Flat text, back fill only: flip the single cap.
-      for (let i = faces.length - 1; i >= 0; i--) {
-        const face = faces[i] as number[];
-        if (face.length === 3) faces[i] = [face[0] as number, face[2] as number, face[1] as number];
-        else break;
       }
     }
     // Side walls between consecutive levels.

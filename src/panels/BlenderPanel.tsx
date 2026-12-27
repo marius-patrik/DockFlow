@@ -13,6 +13,7 @@ import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { MetaballProperties } from '@/components/blender/MetaballProperties';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
+import { TextProperties } from '@/components/blender/TextProperties';
 import { ColorPicker } from '@/components/ColorPicker';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
@@ -90,6 +91,12 @@ export function BlenderPanel() {
   const updateMetaball = useMutation(trpc.blender.updateMetaball.mutationOptions());
   const metaballOperator = useMutation(trpc.blender.metaballOperator.mutationOptions());
   const convertToMesh = useMutation(trpc.blender.convertToMesh.mutationOptions());
+  const updateText = useMutation(trpc.blender.updateText.mutationOptions());
+  const convertTextToCurve = useMutation(trpc.blender.convertTextToCurve.mutationOptions());
+  const textFonts = useQuery({
+    ...trpc.blender.textFonts.queryOptions(),
+    enabled: !!session,
+  });
   const addModifier = useMutation(trpc.blender.addModifier.mutationOptions());
   const updateModifier = useMutation(trpc.blender.updateModifier.mutationOptions());
   const removeModifier = useMutation(trpc.blender.removeModifier.mutationOptions());
@@ -269,7 +276,7 @@ export function BlenderPanel() {
   };
 
   const add = (
-    kind: 'primitive' | 'curve' | 'metaball' | 'camera' | 'light' | 'empty',
+    kind: 'primitive' | 'curve' | 'metaball' | 'text' | 'camera' | 'light' | 'empty',
     primitive?: PrimitiveKind,
     curvePreset?: 'bezier' | 'circle' | 'nurbs' | 'poly',
     metaballPreset?: MetaballElementType,
@@ -347,6 +354,7 @@ export function BlenderPanel() {
               onSelect: () => add('metaball', undefined, undefined, metaballPreset),
             }),
           ),
+          { id: 'blender.add.text', label: 'Text', onSelect: () => add('text') },
           {
             id: 'blender.add.camera',
             label: 'Camera',
@@ -878,6 +886,33 @@ export function BlenderPanel() {
                   void runOperator(() =>
                     convertToMesh.mutateAsync({ sceneId, objectId: selected.id }),
                   )
+                }
+              />
+            )}
+            {sceneId !== null && selected.kind === 'text' && selected.text && (
+              <TextProperties
+                text={selected.text}
+                fonts={textFonts.data ?? []}
+                curveObjects={document.objects.filter((object) => object.kind === 'curve')}
+                onUpdateText={(text) =>
+                  void runOperator(() =>
+                    updateText.mutateAsync({ sceneId, objectId: selected.id, text }),
+                  )
+                }
+                onConvertToMesh={() =>
+                  void runOperator(() =>
+                    convertToMesh.mutateAsync({ sceneId, objectId: selected.id }),
+                  )
+                }
+                onConvertToCurve={() =>
+                  void runOperator(async () => {
+                    const result = await convertTextToCurve.mutateAsync({
+                      sceneId,
+                      objectId: selected.id,
+                    });
+                    setSelectedId(result.object.id);
+                    return result;
+                  })
                 }
               />
             )}

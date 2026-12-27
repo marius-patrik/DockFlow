@@ -1564,3 +1564,15 @@ Older entries: `docs/maintenance-log-archive.md`.
 - 2026-12-27 code quality: `ChatPanel.tsx` split 910 → 364 lines;
   conversations sidebar, contributions hook, dialogs and empty state
   extracted to `src/components/chat/*`, behaviour identical.
+- 2026-12-27: Blender slice 9 text objects (§5): `BlenderText` data
+  (body/font/bold/italic/size/align/spacing/shear/extrude/bevel/
+  offset/resolution/fill/text-box/follow-curve), server HarfBuzz
+  shaping via shared type engine (`shapeRun` gained bold/italic
+  style selection), pure `evaluate-text.ts` layout (wrap/justify/
+  align/shear/follow-curve bend) + hole-aware glyph triangulation
+  with bevel profile rings (analytic ring volume, manifold);
+  evaluated mesh cached on `object.mesh` on every text mutation and
+  scene save; `blender.textFonts/updateText/textStatistics/
+  convertTextToCurve` auto-MCP; TextProperties sidebar + Add > Text;
+  unit tests 9/9, smoke incl. CS/SK diacritics shaping + MCP tools.
+  Parity boxes stay unchecked (715 open), partials annotated.
