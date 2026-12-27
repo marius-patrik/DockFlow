@@ -8,6 +8,11 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title: 'Times and file sizes speak your language; hover a relative time for the exact moment',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
     title: 'Colour-blind-safe accent presets and a minimum UI font size in Settings',
     surface: 'Settings → Appearance',
   },

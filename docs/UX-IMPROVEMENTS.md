@@ -495,6 +495,15 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   buttons/menus/tabs wrap or truncate gracefully.
 - [ ] **P0** Dates/times/numbers/currency/file sizes localised; relative
   times with absolute tooltip; timezone shown where ambiguous.
+  (Phase 19, docs/plans/ux-phase19.md: pure Intl engine
+  `src/lib/date-time/` — relative time with locale words for
+  now/yesterday, absolute date-time always carrying its timezone,
+  file sizes with locale decimal separator; `RelativeTime`
+  component puts the absolute instant in the shared tooltip;
+  GitHub `relativeTime`/`formatBytes` delegate so all call sites
+  localise, repo list adopts the component — unit tests 8/8.
+  Remaining: numbers/currency audit across panels, tooltip
+  adoption at string-interpolated call sites, screenshot pass.)
 - [ ] **P1** RTL readiness: logical properties, mirrored chrome option,
   bidi-safe text rendering in chat/document.
 - [ ] **P1** Locale-aware sorting/search (diacritics-insensitive),

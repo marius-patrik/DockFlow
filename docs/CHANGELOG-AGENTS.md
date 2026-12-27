@@ -1638,3 +1638,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+
+- 2026-12-27: UX phase 19 localised time/file sizes
+  (`docs/plans/ux-phase19.md`): pure Intl engine
+  `src/lib/date-time/` (relative/absolute-with-timezone/file-size,
+  one function per file), `RelativeTime` component with absolute
+  tooltip, GitHub `relativeTime`/`formatBytes` delegate with the
+  active language (hard-coded English "3h ago"/KiB gone), repo
+  list adopts the component. No new i18n keys or dependencies;
+  unit tests 8/8. §19 P0 box annotated partial.
