@@ -5,26 +5,31 @@ import { z } from 'zod';
 import {
   addLayerMask,
   adjustLayer,
+  adjustmentLayer,
   applyBrushStroke,
   applyLayerMask,
   blankLayer,
+  convertToSmartObject,
   createDocument,
   cropDocument,
   duplicateLayer,
   exportImage,
   exportPng,
   fillLayer,
+  fillLayerFromParams,
   gradientFill,
   type ImageDocument,
   importImage,
   invertLayerMask,
   mergeLayers,
   openPsd,
+  rasterizeLayer,
   resizeCanvas,
   resizeImage,
   rotateDocument,
   sampleColor,
   savePsd,
+  transformLayer,
   trimDocument,
 } from './image-core';
 import { protectedProcedure, t } from './procedure';
@@ -187,9 +192,43 @@ export const imageRouter = t.router({
         visible: z.boolean().optional(),
         opacity: z.number().min(0).max(1).optional(),
         blendMode: z
-          .enum(['normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten'])
+          .enum([
+            'normal',
+            'dissolve',
+            'darken',
+            'multiply',
+            'color-burn',
+            'linear-burn',
+            'darker-color',
+            'lighten',
+            'screen',
+            'color-dodge',
+            'linear-dodge',
+            'lighter-color',
+            'overlay',
+            'soft-light',
+            'hard-light',
+            'vivid-light',
+            'linear-light',
+            'pin-light',
+            'hard-mix',
+            'difference',
+            'exclusion',
+            'subtract',
+            'divide',
+            'hue',
+            'saturation',
+            'color',
+            'luminosity',
+          ])
           .optional(),
         maskEnabled: z.boolean().optional(),
+        clipped: z.boolean().optional(),
+        fillOpacity: z.number().min(0).max(1).optional(),
+        locked: z.boolean().optional(),
+        colorLabel: z.string().max(32).nullable().optional(),
+        groupId: z.string().max(64).nullable().optional(),
+        groupName: z.string().max(200).optional(),
       }),
     )
     .mutation(({ ctx, input }) =>
@@ -472,6 +511,183 @@ export const imageRouter = t.router({
         ),
       };
     }),
+
+  composite: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    return { dataBase64: (await exportPng(doc)).toString('base64') };
+  }),
+  addAdjustmentLayer: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        type: z.enum([
+          'brightness-contrast',
+          'levels',
+          'curves',
+          'exposure',
+          'vibrance',
+          'hue-saturation',
+          'color-balance',
+          'black-white',
+          'photo-filter',
+          'channel-mixer',
+          'invert',
+          'posterize',
+          'threshold',
+          'gradient-map',
+        ]),
+        params: z.record(z.string(), z.unknown()).default({}),
+        clipped: z.boolean().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layer = await adjustmentLayer(doc, input.type, input.params as never);
+        layer.clipped = input.clipped;
+        doc.layers.push(layer);
+        return doc;
+      }),
+    ),
+  updateAdjustment: protectedProcedure
+    .input(layerInput.extend({ params: z.record(z.string(), z.unknown()) }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        const layer = layerOf(doc, input.layerId);
+        if (layer.adjustment) layer.adjustment.params = input.params as never;
+        return doc;
+      }),
+    ),
+  addFillLayer: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        fill: z.object({
+          type: z.enum(['solid', 'gradient']),
+          color: rgbInput,
+          colorB: rgbInput.optional(),
+          angle: z.number().optional(),
+          style: z.enum(['linear', 'radial']).optional(),
+          reverse: z.boolean().optional(),
+        }),
+        clipped: z.boolean().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const layer = await fillLayerFromParams(doc, input.fill);
+        layer.clipped = input.clipped;
+        doc.layers.push(layer);
+        return doc;
+      }),
+    ),
+  updateFill: protectedProcedure
+    .input(
+      layerInput.extend({
+        fill: z.object({
+          type: z.enum(['solid', 'gradient']),
+          color: rgbInput,
+          colorB: rgbInput.optional(),
+          angle: z.number().optional(),
+          style: z.enum(['linear', 'radial']).optional(),
+          reverse: z.boolean().optional(),
+        }),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        layerOf(doc, input.layerId).fill = input.fill;
+        return doc;
+      }),
+    ),
+  setLayerStyle: protectedProcedure
+    .input(layerInput.extend({ styles: z.record(z.string(), z.unknown()).nullable() }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        layerOf(doc, input.layerId).styles = (input.styles ?? undefined) as never;
+        return doc;
+      }),
+    ),
+  transformLayer: protectedProcedure
+    .input(
+      layerInput.extend({
+        dx: z.number().optional(),
+        dy: z.number().optional(),
+        scaleX: z.number().min(0.01).max(20).optional(),
+        scaleY: z.number().min(0.01).max(20).optional(),
+        rotate: z.number().optional(),
+        flipH: z.boolean().optional(),
+        flipV: z.boolean().optional(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, async (doc) => {
+        const i = doc.layers.findIndex((l) => l.id === input.layerId);
+        doc.layers[i] = await transformLayer(layerOf(doc, input.layerId), doc, input);
+        return doc;
+      }),
+    ),
+  convertToSmartObject: protectedProcedure.input(layerInput).mutation(({ ctx, input }) =>
+    mutate(ctx.session.user.id, input.id, (doc) => {
+      const i = doc.layers.findIndex((l) => l.id === input.layerId);
+      doc.layers[i] = convertToSmartObject(layerOf(doc, input.layerId));
+      return doc;
+    }),
+  ),
+  rasterizeLayer: protectedProcedure.input(layerInput).mutation(({ ctx, input }) =>
+    mutate(ctx.session.user.id, input.id, async (doc) => {
+      const i = doc.layers.findIndex((l) => l.id === input.layerId);
+      const layer = layerOf(doc, input.layerId);
+      if (layer.kind === 'adjustment' || layer.kind === 'fill' || layer.styles) {
+        const baked = await mergeLayers(doc, [layer], layer.name);
+        doc.layers[i] = { ...baked, id: layer.id };
+      } else doc.layers[i] = rasterizeLayer(layer);
+      return doc;
+    }),
+  ),
+  stampVisible: protectedProcedure.input(idInput).mutation(({ ctx, input }) =>
+    mutate(ctx.session.user.id, input.id, async (doc) => {
+      doc.layers.push(await mergeLayers(doc, doc.layers, 'Stamp Visible'));
+      return doc;
+    }),
+  ),
+  createComp: protectedProcedure
+    .input(z.object({ id: z.string(), name: z.string().min(1).max(200) }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        doc.comps = [
+          ...(doc.comps ?? []),
+          {
+            id: crypto.randomUUID(),
+            name: input.name,
+            state: Object.fromEntries(
+              doc.layers.map((l) => [l.id, { visible: l.visible, opacity: l.opacity }]),
+            ),
+          },
+        ];
+        return doc;
+      }),
+    ),
+  applyComp: protectedProcedure
+    .input(z.object({ id: z.string(), compId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        const comp = doc.comps?.find((c) => c.id === input.compId);
+        if (comp)
+          for (const layer of doc.layers) {
+            const state = comp.state[layer.id];
+            if (state) Object.assign(layer, state);
+          }
+        return doc;
+      }),
+    ),
+  deleteComp: protectedProcedure
+    .input(z.object({ id: z.string(), compId: z.string() }))
+    .mutation(({ ctx, input }) =>
+      mutate(ctx.session.user.id, input.id, (doc) => {
+        doc.comps = (doc.comps ?? []).filter((c) => c.id !== input.compId);
+        return doc;
+      }),
+    ),
   historyState: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
     const history = await loadHistory(ctx.session.user.id, input.id);
     return { undoDepth: history.undo.length, redoDepth: history.redo.length };
