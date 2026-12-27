@@ -290,6 +290,8 @@ export interface ShapeSpec {
   pieStart?: number;
   pieEnd?: number;
   starInnerRatio?: number;
+  /** Star Ctrl-drag: outer bounds frozen while inner radius is set. */
+  frozenBounds?: { x: number; y: number; width: number; height: number };
   rotation?: number;
   /** Line/arc dialog values. */
   length?: number;

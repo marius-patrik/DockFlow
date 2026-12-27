@@ -8,6 +8,11 @@ import {
   type VectorNode,
 } from '../lib/illustrator/model';
 import {
+  applyShapeWidgetDrag,
+  cycleShapeCornerType,
+  shapeWidgets,
+} from '../lib/illustrator/shape-widgets';
+import {
   arrowAdjustShape,
   constrainAngle,
   createShapeNode,
@@ -253,6 +258,42 @@ export const illustratorShapeProcedures = {
       findShape(doc, input.nodeId);
       const { nodes } = mapNode(doc.nodes, input.nodeId, (node) => expandShape(node as ShapeNode));
       return { document: { ...doc, nodes } };
+    }),
+  /** Canvas Live Shape widgets for a shape (corner/pie/sides/star/line/transform). */
+  shapeWidgets: protectedProcedure
+    .input(z.object({ document: documentInput, nodeId: z.string().max(200) }))
+    .query(({ input }) => {
+      const doc = normalizeDocument(input.document);
+      return { widgets: shapeWidgets(findShape(doc, input.nodeId)) };
+    }),
+  /** Drag a canvas widget (or click-cycle a corner type) server-side. */
+  shapeWidgetDrag: protectedProcedure
+    .input(
+      z.object({
+        document: documentInput,
+        nodeId: z.string().max(200),
+        widgetId: z.string().max(100),
+        point: z.object({ x: z.number(), y: z.number() }),
+        startPoint: z.object({ x: z.number(), y: z.number() }).optional(),
+        alt: z.boolean().optional(),
+        shift: z.boolean().optional(),
+        cycleCornerType: z.boolean().optional(),
+      }),
+    )
+    .mutation(({ input }) => {
+      const doc = normalizeDocument(input.document);
+      const shape = findShape(doc, input.nodeId);
+      const widget = shapeWidgets(shape).find((w) => w.id === input.widgetId);
+      if (!widget) throw new Error('shape widget not found');
+      const next =
+        input.cycleCornerType && widget.kind === 'corner'
+          ? cycleShapeCornerType(shape, widget.index ?? 0)
+          : applyShapeWidgetDrag(shape, widget, input.point, input.startPoint ?? widget.point, {
+              alt: input.alt,
+              shift: input.shift,
+            });
+      const { nodes } = mapNode(doc.nodes, input.nodeId, () => next);
+      return { document: { ...doc, nodes }, widgets: shapeWidgets(next) };
     }),
   /** Live properties + geometric/preview bounds + exact SVG element. */
   shapeProperties: protectedProcedure

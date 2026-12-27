@@ -5,6 +5,7 @@ import {
   newId,
   type VectorDocument,
   type VectorNode,
+  widestStrokeWidth,
 } from '@/lib/illustrator/model';
 import {
   createShapeNode,
@@ -43,7 +44,8 @@ const btn = 'rounded border px-1.5 py-1 text-xs hover:bg-accent';
  * Shapes sidebar (parity §3/§4): click-dialog creation for every
  * primitive, Live Shape properties for the selected shape (per-corner
  * radius/type with link toggle, pie, sides, star inner radius,
- * rotation), geometric/preview bounds and Expand Shape.
+ * rotation), canvas-widget hints, geometric/preview bounds
+ * preference and Expand Shape.
  */
 export function ShapesPanel({
   doc,
@@ -355,11 +357,24 @@ export function ShapesPanel({
               .map(([k, v]) => `${k}: ${typeof v === 'number' ? Math.round(v * 100) / 100 : v}`)
               .join(' · ')}
           </p>
+          <label className="flex items-center gap-1.5 text-xs">
+            <input
+              type="checkbox"
+              checked={doc.viewPrefs.usePreviewBounds}
+              onChange={(event) =>
+                commit({
+                  ...doc,
+                  viewPrefs: { ...doc.viewPrefs, usePreviewBounds: event.target.checked },
+                })
+              }
+            />
+            Use preview bounds (include stroke)
+          </label>
           <p className="text-[11px] text-muted-foreground">
             Geometric bounds {Math.round(shapeBounds(shape).width)}×
-            {Math.round(shapeBounds(shape).height)} · preview (2pt stroke){' '}
-            {Math.round(shapeBounds(shape, 'preview', 2).width)}×
-            {Math.round(shapeBounds(shape, 'preview', 2).height)}
+            {Math.round(shapeBounds(shape).height)} · preview ({widestStrokeWidth(shape)}pt stroke){' '}
+            {Math.round(shapeBounds(shape, 'preview', widestStrokeWidth(shape)).width)}×
+            {Math.round(shapeBounds(shape, 'preview', widestStrokeWidth(shape)).height)}
             {shapeSvgElement(shape) ? ` · SVG ${shapeSvgElement(shape)}` : ' · SVG path'}
           </p>
           <button type="button" className={btn} onClick={() => replace(expandShape(shape))}>

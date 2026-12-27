@@ -100,7 +100,12 @@ export function applyTransformSpec(
   const set = new Set(ids);
   const targets = doc.nodes.filter((n) => set.has(n.id));
   if (targets.length === 0) return { document: doc, nodeIds: [] };
-  const bounds = boundsOf(targets) ?? { x: 0, y: 0, width: 0, height: 0 };
+  const bounds = boundsOf(targets, doc.viewPrefs.usePreviewBounds ? 'preview' : 'geometric') ?? {
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+  };
   const centre = { x: bounds.x + bounds.width / 2, y: bounds.y + bounds.height / 2 };
   let matrix = translateMatrix(spec.dx, spec.dy);
   matrix = multiplyMatrix(matrix, rotateMatrix(spec.rotation, centre));
@@ -222,7 +227,7 @@ export function setSelectionTransform(
   referencePoint = 0,
 ): { document: VectorDocument; nodeIds: string[] } {
   const targets = doc.nodes.filter((n) => ids.includes(n.id));
-  const bounds = boundsOf(targets);
+  const bounds = boundsOf(targets, doc.viewPrefs.usePreviewBounds ? 'preview' : 'geometric');
   if (!bounds) return { document: doc, nodeIds: [] };
   const col = referencePoint % 3;
   const row = Math.floor(referencePoint / 3);
@@ -429,7 +434,7 @@ export function findByName(
   const matches = flattenNodes(doc)
     .filter((f) => f.node.name.toLowerCase().includes(needle))
     .map((f) => f.node);
-  const bounds = boundsOf(matches);
+  const bounds = boundsOf(matches, doc.viewPrefs.usePreviewBounds ? 'preview' : 'geometric');
   return {
     nodeIds: matches.map((n) => n.id),
     bounds,
@@ -444,7 +449,10 @@ export function zoomToSelection(
   viewport: { width: number; height: number },
   padding = 60,
 ): { scale: number; offsetX: number; offsetY: number } | null {
-  const bounds = boundsOf(ids.flatMap((id) => findNode(doc, id) ?? []));
+  const bounds = boundsOf(
+    ids.flatMap((id) => findNode(doc, id) ?? []),
+    doc.viewPrefs.usePreviewBounds ? 'preview' : 'geometric',
+  );
   return bounds ? zoomToFit(bounds, viewport, padding) : null;
 }
 
