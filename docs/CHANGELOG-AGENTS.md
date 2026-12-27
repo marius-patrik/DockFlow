@@ -4138,3 +4138,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   (click-to-search) + per-row contrast badges, measured on effective
   editor values per mode. Unit tests 9/9 (`tests/unit/contrast.test.ts`).
   STYLING-ENGINE 173→176 done / 60 open.
+- 2026-12-27 code-quality: `src/server/github-wiki.ts` (547) split one function per file into `src/server/github-wiki/` (17 files, migration barrel, procedure names/order identical 6, helpers renamed descriptively); new unit tests 4/4, github-smoke wiki wiring updated to split files.

@@ -215,6 +215,17 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   (mechanical extraction; new helper unit tests 4/4 incl.
   value/formula/merge/style round-trip; sheet smoke all ok).
 
+- [x] `src/server/github-wiki.ts` (547 → 15) split one function per
+  file into `src/server/github-wiki/` (constants/inputs, token
+  resolution renamed `resolveWikiToken`, git runner renamed
+  `runWikiGit`, per-clone lock, clone sync, page paths/read, context,
+  commit-and-push, viewer identity, read/write procedure groups in
+  original order composed by `github-wiki-procedures.ts`); original
+  path is a migration barrel re-exporting the same public API,
+  importers untouched, procedure names/order identical (6).
+  Behaviour identical (mechanical extraction; new helper unit
+  tests 4/4).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -248,7 +259,7 @@ consider raising to error.
    mechanical, low risk.
 2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`,
    `database.ts`, `tiptap-typst.ts`, `context-bus.ts`, `pdf.ts`,
-   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts` done; next
+   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `github-wiki.ts` done; next
    `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
    branches, split once those land) — server-processing rule makes
    these grow.
