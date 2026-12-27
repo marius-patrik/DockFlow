@@ -143,6 +143,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Vector Path tab: Pathfinder with options and Alt-click live compound shapes, Simplify with auto and show-original, Average/Reverse, Split into Grid, path guides, trim marks and Expand Gradient',
     surface: 'Vector → Path',
+    surface: 'Vector → Path',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'Music metadata depth: extended tags and artwork from your files, file-vs-database conflicts, tag write-back, MusicBrainz auto-tag and genre tree editing',
+    surface: 'Music → Metadata',
   },
   {
     date: '2026-12-27',

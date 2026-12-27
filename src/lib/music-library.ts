@@ -5,6 +5,9 @@
  * parsing and playlist export. Shared by the panel, the server
  * statistics procedure and scripts/music-library-smoke.ts.
  */
+import { deriveSortName } from './music-metadata-depth/derive-sort-name';
+import { normalizeExtendedMetadata } from './music-metadata-depth/normalize-extended-metadata';
+import { splitArtists } from './music-metadata-depth/split-artists';
 
 export interface LibraryTrackLike {
   id: number;
@@ -31,6 +34,7 @@ export interface LibraryTrackLike {
   danceability?: number | null;
   valence?: number | null;
   createdAt: string | Date;
+  extendedMetadata?: unknown;
 }
 
 export type LibrarySort =
@@ -47,8 +51,9 @@ export function searchLibrary<T extends LibraryTrackLike>(tracks: T[], query: st
   if (!folded) return tracks;
   const terms = folded.split(/\s+/);
   return tracks.filter((track) => {
+    const extended = normalizeExtendedMetadata(track.extendedMetadata);
     const haystack = foldLibraryText(
-      `${track.title} ${track.artist} ${track.album} ${track.albumArtist ?? ''} ${track.composer ?? ''} ${track.genre ?? ''} ${track.year ?? ''} ${track.musicalKey ?? ''}`,
+      `${track.title} ${track.artist} ${track.album} ${track.albumArtist ?? ''} ${track.composer ?? ''} ${track.genre ?? ''} ${track.year ?? ''} ${track.musicalKey ?? ''} ${extended.artists.join(' ')} ${extended.label} ${extended.barcode} ${extended.catalogueNumber} ${extended.work} ${extended.movement} ${extended.conductor} ${extended.orchestra} ${extended.soloist} ${extended.genrePath.join(' ')}`,
     );
     return terms.every((term) => haystack.includes(term));
   });
@@ -60,14 +65,35 @@ function createdMs(track: LibraryTrackLike): number {
   return Number.isFinite(value) ? value : 0;
 }
 
+function artistSortKey(track: LibraryTrackLike): string {
+  const extended = normalizeExtendedMetadata(track.extendedMetadata);
+  return extended.artistSort || deriveSortName(track.albumArtist?.trim() || track.artist);
+}
+function albumSortKey(track: LibraryTrackLike): string {
+  const extended = normalizeExtendedMetadata(track.extendedMetadata);
+  return extended.albumSort || deriveSortName(track.album);
+}
+function titleSortKey(track: LibraryTrackLike): string {
+  const extended = normalizeExtendedMetadata(track.extendedMetadata);
+  return extended.titleSort || deriveSortName(track.title);
+}
+
 export function sortLibraryTracks<T extends LibraryTrackLike>(tracks: T[], sort: LibrarySort): T[] {
   const byText = (a: string, b: string) => foldLibraryText(a).localeCompare(foldLibraryText(b));
   return [...tracks].sort((a, b) => {
     switch (sort) {
       case 'artist':
-        return byText(a.artist, b.artist) || byText(a.album, b.album) || byText(a.title, b.title);
+        return (
+          byText(artistSortKey(a), artistSortKey(b)) ||
+          byText(albumSortKey(a), albumSortKey(b)) ||
+          byText(titleSortKey(a), titleSortKey(b))
+        );
       case 'album':
-        return byText(a.album, b.album) || byText(a.artist, b.artist) || byText(a.title, b.title);
+        return (
+          byText(albumSortKey(a), albumSortKey(b)) ||
+          byText(artistSortKey(a), artistSortKey(b)) ||
+          byText(titleSortKey(a), titleSortKey(b))
+        );
       case 'duration':
         return (a.durationMs ?? 0) - (b.durationMs ?? 0) || byText(a.title, b.title);
       case 'year':
@@ -87,7 +113,9 @@ export function sortLibraryTracks<T extends LibraryTrackLike>(tracks: T[], sort:
       case 'dateAdded':
         return createdMs(b) - createdMs(a) || byText(a.title, b.title);
       default:
-        return byText(a.title, b.title) || byText(a.artist, b.artist);
+        return (
+          byText(titleSortKey(a), titleSortKey(b)) || byText(artistSortKey(a), artistSortKey(b))
+        );
     }
   });
 }
@@ -105,8 +133,16 @@ export function groupAlbums<T extends LibraryTrackLike>(tracks: T[]): AlbumGroup
   const groups = new Map<string, AlbumGroup<T>>();
   for (const track of tracks) {
     const album = track.album.trim() || 'Unknown album';
-    const albumArtist = track.albumArtist?.trim() || track.artist;
-    const key = `${foldLibraryText(albumArtist)}|${foldLibraryText(album)}`;
+    const extended = normalizeExtendedMetadata(track.extendedMetadata);
+    const various =
+      extended.compilation ||
+      ['various artists', 'various', 'va'].includes(
+        foldLibraryText(track.albumArtist?.trim() ?? ''),
+      );
+    const albumArtist = various ? 'Various Artists' : track.albumArtist?.trim() || track.artist;
+    const key = various
+      ? `various|${foldLibraryText(album)}`
+      : `${foldLibraryText(albumArtist)}|${foldLibraryText(album)}`;
     const group = groups.get(key) ?? {
       key,
       album,
@@ -126,7 +162,9 @@ export function groupAlbums<T extends LibraryTrackLike>(tracks: T[]): AlbumGroup
     );
   }
   return [...groups.values()].sort((a, b) =>
-    foldLibraryText(a.album).localeCompare(foldLibraryText(b.album)),
+    foldLibraryText(albumSortKey(a.tracks[0] as LibraryTrackLike)).localeCompare(
+      foldLibraryText(albumSortKey(b.tracks[0] as LibraryTrackLike)),
+    ),
   );
 }
 
@@ -142,26 +180,35 @@ export interface ArtistGroup<T extends LibraryTrackLike> {
 export function groupArtists<T extends LibraryTrackLike>(tracks: T[]): ArtistGroup<T>[] {
   const groups = new Map<string, ArtistGroup<T>>();
   for (const track of tracks) {
-    const artist = track.artist.trim() || 'Unknown artist';
-    const key = foldLibraryText(artist);
-    const group = groups.get(key) ?? {
-      key,
-      artist,
-      artworkUrl: track.artworkUrl,
-      tracks: [],
-      albumCount: 0,
-      totalDurationMs: 0,
-    };
-    group.tracks.push(track);
-    group.totalDurationMs += track.durationMs ?? 0;
-    if (!group.artworkUrl && track.artworkUrl) group.artworkUrl = track.artworkUrl;
-    groups.set(key, group);
+    const extended = normalizeExtendedMetadata(track.extendedMetadata);
+    const artists = extended.artists.length
+      ? extended.artists
+      : splitArtists(track.artist.trim() || 'Unknown artist');
+    for (const artist of artists.length ? artists : ['Unknown artist']) {
+      const key = foldLibraryText(artist);
+      const group = groups.get(key) ?? {
+        key,
+        artist,
+        artworkUrl: track.artworkUrl,
+        tracks: [],
+        albumCount: 0,
+        totalDurationMs: 0,
+      };
+      if (!group.tracks.some((entry) => entry.id === track.id)) {
+        group.tracks.push(track);
+        group.totalDurationMs += track.durationMs ?? 0;
+      }
+      if (!group.artworkUrl && track.artworkUrl) group.artworkUrl = track.artworkUrl;
+      groups.set(key, group);
+    }
   }
   for (const group of groups.values()) {
     group.albumCount = new Set(group.tracks.map((t) => foldLibraryText(t.album))).size;
   }
   return [...groups.values()].sort((a, b) =>
-    foldLibraryText(a.artist).localeCompare(foldLibraryText(b.artist)),
+    foldLibraryText(deriveSortName(a.artist)).localeCompare(
+      foldLibraryText(deriveSortName(b.artist)),
+    ),
   );
 }
 

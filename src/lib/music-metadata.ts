@@ -178,16 +178,40 @@ export const MUSIC_METADATA_FIELDS = [
   'musicalKey',
   'isrc',
   'artworkUrl',
+  // Extended metadata (slice 29), stored in extended_metadata jsonb.
+  'artists',
+  'barcode',
+  'catalogueNumber',
+  'label',
+  'copyright',
+  'compilation',
+  'work',
+  'movement',
+  'conductor',
+  'orchestra',
+  'soloist',
+  'artistSort',
+  'albumSort',
+  'titleSort',
+  'musicBrainzRecordingId',
+  'musicBrainzReleaseId',
+  'musicBrainzArtistId',
+  'embeddedLyrics',
+  'replayGainTrackGainDb',
+  'replayGainTrackPeak',
+  'replayGainAlbumGainDb',
+  'replayGainAlbumPeak',
+  'tagPlayCount',
 ] as const;
 export type MusicMetadataField = (typeof MUSIC_METADATA_FIELDS)[number];
 
 export type MusicMetadataPatch = Partial<
-  Record<MusicMetadataField, string | number | null | undefined>
+  Record<MusicMetadataField, string | number | boolean | null | undefined>
 >;
 
 /** Common values across a selection; differing fields are omitted. */
 export function commonMusicMetadata(
-  tracks: Array<Partial<Record<MusicMetadataField, string | number | null | undefined>>>,
+  tracks: Array<Partial<Record<MusicMetadataField, string | number | boolean | null | undefined>>>,
 ): MusicMetadataPatch {
   const common: MusicMetadataPatch = {};
   for (const field of MUSIC_METADATA_FIELDS) {
@@ -204,7 +228,24 @@ export function normalizeMusicMetadataPatch(patch: MusicMetadataPatch): MusicMet
     if (!(field in patch)) continue;
     const value = patch[field];
     if (value == null) {
-      normalized[field] = field === 'rating' ? 0 : null;
+      normalized[field] =
+        field === 'rating' || field === 'tagPlayCount'
+          ? 0
+          : field === 'compilation'
+            ? false
+            : field.startsWith('replayGain')
+              ? null
+              : null;
+    } else if (field === 'compilation')
+      normalized[field] = value === true || value === 'true' || value === 1;
+    else if (field === 'tagPlayCount')
+      normalized[field] = Math.min(1_000_000_000, Math.max(0, Math.round(Number(value)) || 0));
+    else if (field.startsWith('replayGain')) {
+      const numeric = Number(String(value).replace(/db$/i, '').trim());
+      const peak = field.endsWith('Peak');
+      normalized[field] = Number.isFinite(numeric)
+        ? Math.min(peak ? 4 : 30, Math.max(peak ? 0 : -30, numeric))
+        : null;
     } else if (field === 'year') normalized[field] = parseMusicYear(value);
     else if (field === 'trackNo' || field === 'discNo')
       normalized[field] = parseMusicPosition(value);
@@ -214,7 +255,17 @@ export function normalizeMusicMetadataPatch(patch: MusicMetadataPatch): MusicMet
       normalized[field] = Number.isFinite(Number(value))
         ? Math.min(400, Math.max(20, Math.round(Number(value))))
         : null;
-    else normalized[field] = cleanText(value, field === 'artworkUrl' ? 2000 : 500);
+    else
+      normalized[field] = cleanText(
+        value,
+        field === 'artworkUrl'
+          ? 2000
+          : field === 'embeddedLyrics'
+            ? 20000
+            : field === 'artists'
+              ? 1000
+              : 500,
+      );
   }
   if (typeof normalized.title === 'string' && !normalized.title) delete normalized.title;
   return normalized;

@@ -3826,3 +3826,27 @@ Older entries: `docs/maintenance-log-archive.md`.
   check added; unit github-i18n + i18n-parity green. Remaining deep
   surfaces annotated in parity; box stays open. Parity 170/176,
   6 open. Client-only.
+- Music slice 29 (2026-12-27): metadata & artwork depth (plan
+  `docs/plans/music-metadata-depth.md`) — `extended_metadata` +
+  `file_metadata` jsonb on `music_tracks` (db:push on merge), pure
+  engine `src/lib/music-metadata-depth/` (tag-name mapping
+  ID3/Vorbis/MP4/APE, split artists, genre normalisation/tree,
+  album grouping, sort names, filename patterns, conflicts,
+  MusicBrainz auto-tag scoring, artwork candidate names), probe
+  returns extended tags + attached-picture inventory, import
+  extracts front/booklet artwork and folder/artist-image fallback
+  (local + SSH host import) into content-addressed artwork store,
+  `GET /api/music/artwork/:trackId[/artist]` session+ownership,
+  procedures `trackMetadataDetail`/`refreshTrackFileMetadata`/
+  `undoMetadataEdit`/`writeTrackTags` (copy-on-write ffmpeg remux,
+  host+confirmation gated)/`setTrackArtwork` (URL/upload/Cover Art
+  Archive/remove/embed)/`autoTagCandidates`/`applyAutoTag`/
+  `genreTree`/`renameGenre`/`filenamePattern` auto-MCP with undo
+  payloads, Metadata sidebar section + batch-editor extended
+  fields + undo, compilation/Various Artists grouping, split-artist
+  grouping, sort-name sorting, EN/CS/SK. Unit 11/11; smoke
+  `scripts/music-metadata-depth-smoke.ts` all pass (real ffmpeg
+  MP3 ID3v2.3/v2.4/FLAC/M4A/Ogg/Opus write/read-back, artwork
+  embed/extract; WAV RIFF-INFO subset + APE container read
+  annotated, fingerprint needs Chromaprint/AcoustID decision).
+  24 parity boxes flipped (254 checked / 234 open).
