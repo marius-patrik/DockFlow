@@ -5,6 +5,7 @@
  * Run: bun run scripts/cad-smoke.ts
  */
 
+import { defaultStoryboard, sampleStoryboard } from '../src/lib/cad/animation';
 import { evaluateAssembly } from '../src/lib/cad/assembly';
 import { generateCamToolpaths } from '../src/lib/cad/cam';
 import {
@@ -34,6 +35,7 @@ import {
   massAnalysis,
   resolveAppearance,
 } from '../src/lib/cad/materials';
+import { defaultRenderScene } from '../src/lib/cad/render';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
 import { bendAllowance, sheetMetalFlatPattern } from '../src/lib/cad/sheet-metal';
 import { solveSimulation } from '../src/lib/cad/simulation';
@@ -44,6 +46,7 @@ import {
   defaultCadDesign,
 } from '../src/lib/cad-types';
 import { cadKernelInstalled, callCadKernel } from '../src/server/cad-kernel';
+import { publishStoryboard, renderDesignPng, renderTurntable } from '../src/server/cad-render';
 import { buildToolRegistry } from '../src/server/mcp/build-tool-registry';
 import { appRouter } from '../src/server/trpc';
 
@@ -1532,6 +1535,74 @@ check(
     verifyPrintScale({ expectedMm: 100, measuredMm: 100 }).pass,
 );
 
+// Render & animation (§15): server rasterizer over the kernel mesh,
+// storyboard sampling, turntable + publish via ffmpeg.
+const renderScene = {
+  ...defaultRenderScene(),
+  resolution: { preset: 'custom', width: 320, height: 200 },
+};
+const renderedPng = await renderDesignPng(design, result, renderScene);
+check(
+  'render scene png',
+  renderedPng.width === 320 &&
+    renderedPng.triangles > 0 &&
+    Buffer.from(renderedPng.base64, 'base64').subarray(1, 4).toString() === 'PNG',
+  `(${renderedPng.triangles} triangles, ${renderedPng.environmentName})`,
+);
+const storyboard = {
+  ...defaultStoryboard('storyboard-smoke', 'Smoke storyboard', 'exploded' as const),
+  durationSec: 1,
+  fps: 6,
+  actions: [
+    {
+      id: 'explode-1',
+      name: 'Explode',
+      kind: 'explode' as const,
+      startSec: 0,
+      durationSec: 1,
+      easing: 'linear' as const,
+      fromFactor: 0,
+      toFactor: 1,
+    },
+    {
+      id: 'camera-1',
+      name: 'Orbit',
+      kind: 'camera' as const,
+      startSec: 0,
+      durationSec: 1,
+      easing: 'linear' as const,
+      fromCamera: { azimuthDeg: 35, elevationDeg: 24, distanceScale: 3.2 },
+      toCamera: { azimuthDeg: 95, elevationDeg: 18, distanceScale: 2.8 },
+    },
+  ],
+};
+check(
+  'storyboard sample',
+  sampleStoryboard(storyboard, 0.5).explodeFactor === 0.5 &&
+    Math.round(sampleStoryboard(storyboard, 1).camera?.azimuthDeg ?? 0) === 95,
+);
+const published = await publishStoryboard(design, result, renderScene, storyboard, 'mp4', 320, 200);
+check(
+  'animation publish mp4',
+  published.frames === 7 &&
+    Buffer.from(published.base64, 'base64').subarray(4, 8).toString() === 'ftyp',
+  `(${published.frames} frames)`,
+);
+const turntableZip = await renderTurntable(
+  design,
+  result,
+  renderScene,
+  4,
+  'png-sequence',
+  160,
+  100,
+);
+check(
+  'turntable png sequence',
+  turntableZip.frames === 4 &&
+    Buffer.from(turntableZip.base64, 'base64').subarray(0, 2).toString() === 'PK',
+);
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -1590,6 +1661,16 @@ for (const name of [
   'dockflow_cad_drawingExport',
   'dockflow_cad_drawingRenumberBalloons',
   'dockflow_cad_drawingPrintCheck',
+  'dockflow_cad_renderLibrary',
+  'dockflow_cad_renderScene',
+  'dockflow_cad_renderStart',
+  'dockflow_cad_renderJob',
+  'dockflow_cad_renderCancel',
+  'dockflow_cad_renderTurntable',
+  'dockflow_cad_animationSample',
+  'dockflow_cad_animationFrame',
+  'dockflow_cad_animationPublish',
+  'dockflow_cad_animationCaptureJoint',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

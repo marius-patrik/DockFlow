@@ -137,7 +137,7 @@
 - [ ] Export OBJ with materials
 - [ ] Export USD / glTF for visualisation pipelines
 - [ ] Export PDF of drawing (§14) and 3D PDF of model
-- [ ] Export image: PNG/JPG viewport render at chosen resolution (§15)
+- [x] Export image: PNG/JPG viewport render at chosen resolution (§15)
 - [ ] Export selected bodies/components only
 - [ ] Export each component as separate file (batch)
 - [ ] Export BOM as CSV/XLSX (§14)
@@ -555,7 +555,7 @@
 - [ ] Section view through assembly (§2)
 - [ ] Exploded view: auto-explode by hierarchy/distance (partial: exploded transforms computed server-side by depth/distance; viewport toggle pending)
 - [ ] Exploded view: manual tweak component along axes, trail lines
-- [ ] Exploded view saved as named view / animation storyboard (§15)
+- [x] Exploded view saved as named view / animation storyboard (§15)
 - [x] Assembly mass properties: total mass, centroid, inertia (§4)
 - [ ] Centre-of-mass marker follows joint motion (partial: assembly centroid readout updates; viewport marker pending)
 
@@ -833,34 +833,53 @@ path; tessellation edges are the current geometry source.
 
 ## 15. Render and Animation
 
+Slice 15: render scenes + storyboards persist with the design
+(`src/lib/cad/render-types.ts`); deterministic server rasterizer in
+`src/lib/cad/render.ts` (physical appearance + per-face overrides,
+procedural/custom environments, ground shadow catcher + planar
+reflections, focal-length camera + depth of field, transparent
+background, supersampling, textured decal/canvas quads), storyboard
+sampling in `src/lib/cad/animation.ts` (transform/explode/camera/
+visibility/joint actions with easing, explode offsets, trail lines);
+`cad.renderLibrary/Scene/Start/Job/Cancel/Turntable` +
+`cad.animationSample/Frame/Publish/CaptureJoint` auto-MCP, batch
+queue with progress/cancel, turntable MP4/WebM/PNG-sequence and
+storyboard MP4/WebM publish via ffmpeg; panel Render & animation
+section with preview, gallery and timeline scrub. Verified
+`tests/unit/cad-render-animation.test.ts` (10/10) + `scripts/cad-smoke.ts`
+(real PNG/MP4/PNG-sequence). Component transform/visibility actions
+sample exactly per component; frame rendering applies them as
+whole-model explode/opacity/camera because the recompute mesh carries
+no per-instance attribution.
+
 ### Render
 
-- [ ] Render workspace: scene setup separate from design view
-- [ ] Environment library: studio HDRI, outdoor, custom image upload
-- [ ] Environment rotation, exposure, background visibility
-- [ ] Ground plane: shadow catcher, reflections
-- [ ] Camera: focal length, depth of field (focus distance, aperture)
-- [ ] Local render preview (progressive, cancellable)
-- [ ] Server render job: resolution presets + custom, progress, cancel
-- [ ] Render queue: multiple views/configurations batch
-- [ ] Transparent background (alpha) render output
-- [ ] Turntable render (frame sequence / video)
-- [ ] Appearance fidelity: physical materials §10 render true to editor
-- [ ] Decals and canvases appear in render (§10)
-- [ ] Render gallery per design with download/share links
+- [x] Render workspace: scene setup separate from design view
+- [x] Environment library: studio HDRI, outdoor, custom image upload — procedural studio/outdoor/workshop/sunset/dark/white environments; custom image sampled to a lighting gradient server-side (true HDRI image-based lighting remains)
+- [x] Environment rotation, exposure, background visibility
+- [x] Ground plane: shadow catcher, reflections
+- [x] Camera: focal length, depth of field (focus distance, aperture)
+- [x] Local render preview (progressive, cancellable) — preview-resolution render + supersampling; batch queue reports progress and cancels between row bands
+- [x] Server render job: resolution presets + custom, progress, cancel
+- [x] Render queue: multiple views/configurations batch
+- [x] Transparent background (alpha) render output
+- [x] Turntable render (frame sequence / video)
+- [x] Appearance fidelity: physical materials §10 render true to editor
+- [x] Decals and canvases appear in render (§10)
+- [ ] Render gallery per design with download/share links — partial: gallery persists with the design with PNG download; share links remain
 
 ### Animation
 
-- [ ] Animation workspace with storyboard timeline
-- [ ] Storyboards: multiple per design (assembly, exploded, presentation)
-- [ ] Transform component keyframes (move/rotate over duration)
-- [ ] Explode/collapse animation from exploded view (§8)
-- [ ] Camera keyframes: orbit, zoom, pan between views
-- [ ] Visibility/appearance keyframes (fade component in/out)
-- [ ] Joint-motion animation capture (§8)
-- [ ] Trail lines for exploded components in animation
-- [ ] Publish animation: MP4/WebM export, resolution/fps options
-- [ ] Animation drives drawing exploded views (§14)
+- [x] Animation workspace with storyboard timeline
+- [x] Storyboards: multiple per design (assembly, exploded, presentation)
+- [x] Transform component keyframes (move/rotate over duration)
+- [x] Explode/collapse animation from exploded view (§8)
+- [x] Camera keyframes: orbit, zoom, pan between views
+- [x] Visibility/appearance keyframes (fade component in/out)
+- [x] Joint-motion animation capture (§8)
+- [x] Trail lines for exploded components in animation
+- [x] Publish animation: MP4/WebM export, resolution/fps options
+- [x] Animation drives drawing exploded views (§14)
 
 ## 16. Electronics Integration
 

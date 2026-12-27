@@ -124,6 +124,9 @@ export interface CadDrawingView {
     factor: number;
     /** Per-instance extra offset in model mm. */
     offsets?: Record<string, [number, number, number]>;
+    /** Storyboard (§15) driving the explode factor at a time. */
+    storyboardId?: string;
+    storyboardTimeSec?: number;
   };
   flatPattern?: { bendAnnotations?: boolean };
 }

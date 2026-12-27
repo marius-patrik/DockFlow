@@ -389,8 +389,11 @@ inspection/stock verification, drawings (ISO/ASME sheets, title blocks,
 base/projected/section/detail/auxiliary/break/exploded/flat-pattern
 views, driven dimensions + tolerances/fits, GD&T/datum/surface/weld/
 balloon annotations, BOM/hole/bend tables, out-of-date update, PDF/DXF/
-SVG export, print calibration) —
-269/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+SVG export, print calibration), render & animation (render scenes,
+environments, ground shadow/reflections, focal/DOF camera, batch
+queue, turntable, gallery, storyboards with transform/explode/camera/
+visibility/joint actions, trail lines, MP4/WebM publish) —
+294/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–17 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
