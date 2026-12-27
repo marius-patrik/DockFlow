@@ -165,6 +165,38 @@ export const WARP_STYLES: WarpStyle[] = [
  * Expand Appearance bakes the result. Bend/amount fields are percent
  * (-100..100) unless noted; distances are points.
  */
+/** 3D and Materials / classic 3D parameters (parity §17, slice 9). */
+export interface ThreeDParams {
+  /** Extrude depth / inflate depth, points. */
+  depth: number;
+  bevelHeight: number;
+  bevelShape: 'none' | 'round' | 'angle';
+  cap: boolean;
+  /** Perspective foreshortening, 0..100. */
+  perspective: number;
+  rotationX: number; // degrees
+  rotationY: number;
+  rotationZ: number;
+  /** Revolve sweep, degrees 0..360. */
+  revolveAngle: number;
+  /** Revolve axis offset from the profile's left edge, points. */
+  offset: number;
+  /** Inflate volume, percent 0..100. */
+  volume: number;
+  surface: 'wireframe' | 'no-shading' | 'diffuse' | 'plastic';
+  output: 'vector' | 'raster';
+  /** Lighting: intensity percent, azimuth degrees, elevation degrees. */
+  lightingIntensity: number;
+  lightingAngle: number;
+  lightingElevation: number;
+  /** Material: roughness / metalness, percent 0..100. */
+  materialRoughness: number;
+  materialMetalness: number;
+  /** Map-art symbol placed on the front surface (classic 3D). */
+  mapArtSymbolId?: string;
+  /** Position preset name that produced the rotation (classic 3D). */
+  positionPreset?: string;
+}
 export type LiveEffect = { id: string; visible: boolean } & (
   | { kind: 'warp'; style: WarpStyle; bend: number; horizontal: number; vertical: number }
   | { kind: 'pucker-bloat'; amount: number }
@@ -237,6 +269,10 @@ export type LiveEffect = { id: string; visible: boolean } & (
       antiAlias: 'none' | 'art-optimized' | 'type-optimized';
     }
   | { kind: 'svg-filter'; name: string; xml?: string }
+  | ({ kind: '3d-extrude' } & ThreeDParams)
+  | ({ kind: '3d-revolve' } & ThreeDParams)
+  | ({ kind: '3d-inflate' } & ThreeDParams)
+  | ({ kind: '3d-rotate' } & ThreeDParams)
 );
 export type LiveEffectKind = LiveEffect['kind'];
 /** Envelope Distort spec on a group (parity §14). */
@@ -455,6 +491,10 @@ export type VectorNode =
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
+      /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
+      altText?: string;
+      decorative?: boolean;
+      hyperlink?: string;
     }
   | {
       kind: 'shape';
@@ -469,6 +509,10 @@ export type VectorNode =
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
+      /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
+      altText?: string;
+      decorative?: boolean;
+      hyperlink?: string;
     }
   | {
       kind: 'text';
@@ -500,6 +544,10 @@ export type VectorNode =
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
+      /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
+      altText?: string;
+      decorative?: boolean;
+      hyperlink?: string;
     }
   | {
       kind: 'group';
@@ -522,6 +570,10 @@ export type VectorNode =
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
+      /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
+      altText?: string;
+      decorative?: boolean;
+      hyperlink?: string;
     }
   | {
       kind: 'symbol';
@@ -538,6 +590,10 @@ export type VectorNode =
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
+      /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
+      altText?: string;
+      decorative?: boolean;
+      hyperlink?: string;
     }
   | {
       kind: 'image';
@@ -564,6 +620,10 @@ export type VectorNode =
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
+      /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
+      altText?: string;
+      decorative?: boolean;
+      hyperlink?: string;
     };
 export type TextNode = Extract<VectorNode, { kind: 'text' }>;
 export type GroupNode = Extract<VectorNode, { kind: 'group' }>;
@@ -575,6 +635,48 @@ export interface Artboard {
   y: number;
   width: number;
   height: number;
+  altText?: string;
+}
+/** Web slice (parity §22): export region with link options. */
+export interface SliceDef {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  type: 'image' | 'no-image' | 'html-text';
+  url?: string;
+  target?: string;
+  altText?: string;
+  background?: string;
+}
+/** One export format row (Export for Screens / Asset Export, §22). */
+export interface ExportFormatRow {
+  format: 'png' | 'jpeg' | 'svg' | 'pdf' | 'webp' | 'avif' | 'gif';
+  scaleMode: 'scale' | 'width' | 'height' | 'fit';
+  scale: number;
+  width?: number;
+  height?: number;
+  suffix: string;
+  quality?: number;
+}
+/** Collected export asset (Asset Export panel, §22). */
+export interface ExportAsset {
+  id: string;
+  name: string;
+  nodeIds: string[];
+  rows: ExportFormatRow[];
+}
+/** Recorded export run (asset history + re-export, §22). */
+export interface ExportHistoryEntry {
+  id: string;
+  at: string;
+  kind: 'screens' | 'assets' | 'slices' | 'icons' | 'save-for-web' | 'batch';
+  filenames: string[];
+  totalBytes: number;
+  /** Serialised plan so the run can be re-exported as-is. */
+  plan: string;
 }
 export interface DocumentMetadata {
   title: string;
@@ -708,6 +810,10 @@ export interface VectorDocument {
   dimensions: DimensionSpec[];
   perspective: PerspectiveGrid;
   guides: GuideDef[];
+  /** Web slices, collected assets, export history (parity §22). */
+  slices: SliceDef[];
+  assets: ExportAsset[];
+  exportHistory: ExportHistoryEntry[];
   viewPrefs: {
     rulers: boolean;
     rulerUnit: 'pt' | 'mm' | 'cm' | 'in' | 'px';
@@ -1036,6 +1142,9 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
       lockStationPoint: false,
     },
     guides: [],
+    slices: [],
+    assets: [],
+    exportHistory: [],
     viewPrefs: {
       rulers: false,
       rulerUnit: 'pt',
@@ -1117,6 +1226,9 @@ export function normalizeDocument(input: unknown): VectorDocument {
     'graphs',
     'dimensions',
     'guides',
+    'slices',
+    'assets',
+    'exportHistory',
   ] as const) {
     if (Array.isArray(raw[key])) doc[key] = raw[key] as never;
   }

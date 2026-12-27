@@ -1,4 +1,5 @@
 import { type LiveEffect, type LiveEffectKind, newId } from './model';
+import { defaultThreeDParams } from './three-d';
 
 /** Live-effect catalogue + defaults (parity §17 menu structure). */
 
@@ -26,6 +27,10 @@ export const EFFECT_LABELS: Record<LiveEffectKind, string> = {
   'puppet-warp': 'Puppet Warp',
   rasterize: 'Rasterize',
   'svg-filter': 'SVG Filter',
+  '3d-extrude': '3D Extrude & Bevel',
+  '3d-revolve': '3D Revolve',
+  '3d-inflate': '3D Inflate',
+  '3d-rotate': '3D Rotate',
 };
 
 /** Effect menu catalogue: group label → effect kinds in menu order. */
@@ -53,6 +58,7 @@ export const EFFECT_CATALOG: { group: string; kinds: LiveEffectKind[] }[] = [
   { group: 'Puppet Warp', kinds: ['puppet-warp'] },
   { group: 'Rasterize', kinds: ['rasterize'] },
   { group: 'SVG Filters', kinds: ['svg-filter'] },
+  { group: '3D and Materials', kinds: ['3d-inflate', '3d-revolve', '3d-extrude', '3d-rotate'] },
 ];
 
 export function defaultEffect(kind: LiveEffectKind): LiveEffect {
@@ -162,6 +168,11 @@ export function defaultEffect(kind: LiveEffectKind): LiveEffect {
       };
     case 'svg-filter':
       return { ...base, kind, name: 'AI Gaussian Blur 4' };
+    case '3d-extrude':
+    case '3d-revolve':
+    case '3d-inflate':
+    case '3d-rotate':
+      return { ...base, kind, ...defaultThreeDParams() };
     default:
       return { ...base, kind } as LiveEffect;
   }
