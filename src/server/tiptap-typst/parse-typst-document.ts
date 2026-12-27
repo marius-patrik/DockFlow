@@ -143,6 +143,11 @@ export function parseTypstDocument(source: string): { doc: TiptapNode; unsupport
       i += 1;
       continue;
     }
+    if (line.trim() === '#colbreak()') {
+      blocks.push({ type: 'paragraph', attrs: { columnBreakBefore: true }, content: [] });
+      i += 1;
+      continue;
+    }
     if (line.trim() === '#pagebreak()') {
       if (pendingPageBreak) {
         // Two breaks in a row: the first tops a blank page (empty
