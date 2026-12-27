@@ -10,9 +10,7 @@ export interface CompactFolderEntry {
   type: 'file' | 'directory';
 }
 
-export function compactFolderChild<T extends CompactFolderEntry>(
-  entries: readonly T[],
-): T | null {
+export function compactFolderChild<T extends CompactFolderEntry>(entries: readonly T[]): T | null {
   if (entries.length !== 1) return null;
   const only = entries[0];
   return only && only.type === 'directory' ? only : null;

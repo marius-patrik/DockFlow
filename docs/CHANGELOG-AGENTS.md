@@ -3026,3 +3026,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   `drawingSnap`, `pencilPath` pressures — auto-MCP. Unit tests
   12/12 new (`illustrator-drawing-finish`), illustrator-smoke
   slice-16 checks.
+
+- 2026-12-27: VS Code slice 9 settings long tail (contract
+  `docs/plans/vscode-settings-longtail.md`) — editor.cursorStyle/
+  cursorBlinking, breadcrumbs.enabled, files.exclude,
+  explorer.compactFolders/confirmDragAndDrop (Explorer drag-and-drop
+  move), git.decorationsEnabled; all general theme-managed keys,
+  VS Code profile data, pure engines unit-tested. Parity
+  148 -> 155 checked / 496 open.

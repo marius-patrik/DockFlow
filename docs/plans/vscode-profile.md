@@ -433,3 +433,19 @@ Nothing installed by this plan; picks needed before slices 3/11.
   Remaining slice 9: long-tail settings keys. Remaining slices:
   3 (Codicon/Seti dependency pick), 10 remainder
   (debug/testing/extensions), 11.
+- 2026-12-27: slice 9 continued (settings long tail, contract
+  `docs/plans/vscode-settings-longtail.md`) — 7 more general
+  theme-managed keys with real consumers: `editor.cursorStyle` /
+  `editor.cursorBlinking` (Monaco, reduced motion solid),
+  `breadcrumbs.enabled` (Code panel path bar), `files.exclude`
+  (Explorer glob filter), `explorer.compactFolders` (a/b/c chain
+  rows), `explorer.confirmDragAndDrop` (new Explorer drag-and-drop
+  move with confirm), `git.decorationsEnabled` (decorations master
+  switch). Stock defaults reproduce Dockflow; VS Code profile ships
+  blink/breadcrumbs/exclude/compact as layout data. Parity
+  148 -> 155 checked / 496 open. Remaining slice 9: long-tail keys
+  (files.associations/encoding/hotExit/watcherExclude, explorer
+  nesting, terminal profiles/shell integration, git autofetch/blame,
+  debug/extensions/telemetry/update/trust/remote/chat keys).
+  Remaining slices: 3 (Codicon/Seti dependency pick), 10 remainder
+  (debug/testing/extensions), 11.

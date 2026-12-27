@@ -3,7 +3,7 @@
  *
  * The setting is a comma-separated glob list (VS Code uses an object;
  * Dockflow settings are scalar, like `search.exclude`). Semantics:
- * `**/` matches at any depth, `/**` matches everything under a folder,
+ * `**/ ` matches at any depth, `; /**` matches everything under a folder,
  * `*` matches within one path segment, `?` one non-separator character,
  * and a pattern with no slash matches the basename at any depth.
  * Matching is against the workspace-relative POSIX path.
