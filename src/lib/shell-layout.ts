@@ -17,27 +17,27 @@ export const SHELL_REGIONS: { id: ShellRegionId; label: string }[] = [
 ];
 
 export interface ShellElementStyle {
-  background?: string;
+  background?: string | undefined;
   /** Padding in px. */
-  padding?: number;
+  padding?: number | undefined;
   /** Border radius in px. */
-  radius?: number;
+  radius?: number | undefined;
   /** 0–1. */
-  opacity?: number;
+  opacity?: number | undefined;
   /** Push to the end of the region (margin-top/left: auto). */
-  marginAuto?: boolean;
+  marginAuto?: boolean | undefined;
 }
 
 export interface ShellElementInstance {
   instanceId: string;
   elementId: string;
-  flexGrow?: number;
-  flexShrink?: number;
+  flexGrow?: number | undefined;
+  flexShrink?: number | undefined;
   /** CSS flex-basis ('auto', '120px', '25%', …). */
-  flexBasis?: string;
-  align?: 'auto' | 'start' | 'center' | 'end' | 'stretch';
-  style?: ShellElementStyle;
-  props?: { text?: string };
+  flexBasis?: string | undefined;
+  align?: 'auto' | 'start' | 'center' | 'end' | 'stretch' | undefined;
+  style?: ShellElementStyle | undefined;
+  props?: { text?: string } | undefined;
 }
 
 export interface ShellLayoutConfig {
@@ -51,7 +51,7 @@ export interface ShellLayoutConfig {
    * profile hides the status bar. Shell layout edit mode still shows
    * hidden bars so they can be edited/unhidden.
    */
-  hiddenRegions?: ShellRegionId[];
+  hiddenRegions?: ShellRegionId[] | undefined;
 }
 
 export function isShellRegionHidden(config: ShellLayoutConfig, region: ShellRegionId): boolean {
@@ -412,13 +412,13 @@ export function createShellInstance(
 }
 
 export interface ShellLayoutSeed {
-  omnibarLocation?: string;
-  languageMenuLocation?: string;
-  settingsButtonLocation?: string;
+  omnibarLocation?: string | undefined;
+  languageMenuLocation?: string | undefined;
+  settingsButtonLocation?: string | undefined;
   /** 'statusbar' (default) | 'header' | 'sidebar' | 'hidden'. */
-  secondaryPanelToggleLocation?: string;
+  secondaryPanelToggleLocation?: string | undefined;
   /** 'statusbar' (default) | 'header' | 'sidebar' | 'hidden'. */
-  secondarySidebarToggleLocation?: string;
+  secondarySidebarToggleLocation?: string | undefined;
 }
 
 /**

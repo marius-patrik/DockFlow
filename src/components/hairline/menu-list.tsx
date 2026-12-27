@@ -16,14 +16,14 @@ import { EASE_OUT, useInteractionReducedMotion } from './ui-interaction-motion';
 
 export type MenuEntry =
   | {
-      type?: 'item';
+      type?: 'item' | undefined;
       id: string;
       label: string;
-      icon?: React.ReactNode;
-      shortcut?: string;
-      destructive?: boolean;
-      disabled?: boolean;
-      onSelect?: () => void;
+      icon?: React.ReactNode | undefined;
+      shortcut?: string | undefined;
+      destructive?: boolean | undefined;
+      disabled?: boolean | undefined;
+      onSelect?: (() => void) | undefined;
     }
   | {
       type: 'checkbox';

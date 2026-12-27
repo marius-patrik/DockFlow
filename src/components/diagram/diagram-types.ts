@@ -7,7 +7,7 @@ export interface NodeData extends Record<string, unknown> {
   fill?: string;
   stroke?: string;
   textColor?: string;
-  fontSize?: number;
+  fontSize?: number | undefined;
 }
 
 export interface EdgeData extends Record<string, unknown> {

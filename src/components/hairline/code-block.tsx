@@ -26,18 +26,18 @@ import { TextMorph } from './text-morph';
 export interface CodeBlockProps extends React.HTMLAttributes<HTMLDivElement> {
   code: string;
   /** e.g. "ts", "python", "bash"; shown in the header and used for comments. */
-  language?: string;
-  filename?: string;
+  language?: string | undefined;
+  filename?: string | undefined;
   /** True while the code is still arriving. */
-  streaming?: boolean;
-  lineNumbers?: boolean;
+  streaming?: boolean | undefined;
+  lineNumbers?: boolean | undefined;
   /** Fold code longer than this many lines (0 never folds). */
-  collapseAfter?: number;
+  collapseAfter?: number | undefined;
   /** Shows Apply; return a promise to show progress. */
-  onApply?: () => void | Promise<void>;
-  applyLabel?: string;
+  onApply?: (() => void | Promise<void>) | undefined;
+  applyLabel?: string | undefined;
   /** Turn the built-in highlighting off, e.g. for plain output. */
-  highlight?: boolean;
+  highlight?: boolean | undefined;
 }
 
 const LINE = 21;

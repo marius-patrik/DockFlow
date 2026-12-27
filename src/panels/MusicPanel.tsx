@@ -121,16 +121,16 @@ import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
 
 interface Playable {
-  trackId?: number | null;
-  stationId?: number;
-  episodeId?: number;
-  resumeSec?: number;
-  autoplay?: boolean;
-  live?: boolean;
+  autoplay?: boolean | undefined;
+  trackId?: number | null | undefined;
+  stationId?: number | undefined;
+  episodeId?: number | undefined;
+  resumeSec?: number | undefined;
+  live?: boolean | undefined;
   title: string;
   artist: string;
-  album?: string;
-  artworkUrl?: string | null;
+  album?: string | undefined;
+  artworkUrl?: string | null | undefined;
   url: string;
 }
 

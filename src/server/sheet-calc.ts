@@ -19,7 +19,7 @@ export interface ComputedCell {
   sheet: string;
   ref: string;
   value: CellValue;
-  error?: string;
+  error?: string | undefined;
 }
 
 function toNumber(value: CellValue): number {

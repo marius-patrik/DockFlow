@@ -381,11 +381,11 @@ export function CommitsTab({
   refName,
   defaultBranch,
   navigate,
-}: {
-  fullName: string;
-  refName?: string;
   defaultBranch: string;
   navigate: (route: GitHubRoute) => void;
+}: {
+  fullName: string;
+  refName?: string | undefined;
 }) {
   const trpc = useTRPC();
   const base = splitRepo(fullName);

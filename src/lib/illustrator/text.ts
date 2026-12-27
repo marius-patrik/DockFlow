@@ -369,11 +369,11 @@ export function placeGlyphsOnPath(
   opts: {
     origin: Vec;
     fontSize: number;
-    effect?: TypeOnPathEffect;
-    flip?: boolean;
-    startOffset?: number;
-    spacing?: number; // extra points between glyphs
-    align?: 'left' | 'center' | 'right';
+    effect?: TypeOnPathEffect | undefined;
+    flip?: boolean | undefined;
+    startOffset?: number | undefined;
+    spacing?: number | undefined; // extra points between glyphs
+    align?: 'left' | 'center' | 'right' | undefined;
   },
 ): { subpaths: Subpath[]; overflow: number } {
   const { samples, total } = samplePath(pathSubpaths);

@@ -35,7 +35,7 @@ export type { DateLike };
 export interface InboxItem {
   id: string;
   title: string;
-  body?: string;
+  body?: string | undefined;
   at: DateLike;
   read?: boolean;
   actor?: { name: string; image?: string };

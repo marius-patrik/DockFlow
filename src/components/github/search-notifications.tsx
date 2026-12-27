@@ -74,8 +74,8 @@ export function GlobalSearch({
   initialType,
   navigate,
 }: {
-  initialQuery?: string;
-  initialType?: string;
+  initialQuery?: string | undefined;
+  initialType?: string | undefined;
   navigate: (route: GitHubRoute) => void;
 }) {
   const trpc = useTRPC();

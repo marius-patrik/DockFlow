@@ -68,8 +68,8 @@ export async function handleBrowserRequest(
   if (url.pathname === '/api/browser/fetch' && request.method === 'POST') {
     let payload: {
       url?: string;
-      method?: string;
-      headers?: [string, string][];
+      method?: string | undefined;
+      headers?: [string, string][] | undefined;
       bodyBase64?: string | null;
     };
     try {

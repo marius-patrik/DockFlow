@@ -24,7 +24,7 @@ import { TextMorph } from './text-morph';
 export interface ChatScrollProps extends React.HTMLAttributes<HTMLDivElement> {
   children: React.ReactNode;
   /** True while an answer streams; the button says "Writing". */
-  streaming?: boolean;
+  streaming?: boolean | undefined;
   /** Change it (e.g. to the latest message id) to jump to the bottom, e.g. after sending. */
   followKey?: React.Key;
   /** How close to the bottom (px) still counts as at the bottom. */

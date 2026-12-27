@@ -54,9 +54,9 @@ export function FooterLockup({
 }: {
   logo?: React.ReactNode;
   name: string;
-  tagline?: string;
-  contact?: FooterLink;
-  action?: FooterLink;
+  tagline?: string | undefined;
+  contact?: FooterLink | undefined;
+  action?: FooterLink | undefined;
 }) {
   return (
     <div className="flex max-w-[36ch] flex-col items-start gap-3.5">
@@ -143,7 +143,7 @@ export function FooterCaption({
   note,
   className = "",
 }: {
-  legal?: string;
+  legal?: string | undefined;
   links: FooterLink[];
   /** Anything that belongs beside the copyright, e.g. a local clock. */
   note?: React.ReactNode;

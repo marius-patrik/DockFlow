@@ -37,12 +37,12 @@ import {
 } from '@/lib/music-visualizer';
 
 export interface NowPlayingTrack {
-  trackId?: number | null;
+  trackId?: number | null | undefined;
   title: string;
   artist: string;
-  album?: string;
-  artworkUrl?: string | null;
-  live?: boolean;
+  album?: string | undefined;
+  artworkUrl?: string | null | undefined;
+  live?: boolean | undefined;
 }
 
 interface Props {
@@ -125,6 +125,7 @@ export function MusicNowPlayingView(props: Props) {
     : prefs.palette === 'artwork' && palette
       ? palette.vibrant
       : 'var(--primary)';
+  const accent = prefs.palette === 'artwork' && palette ? palette.vibrant : 'var(--primary)';
   const offsetKey = lyricsOffsetKey(props.track.artist, props.track.title);
   const offsetMs = offsets[offsetKey] ?? 0;
 
@@ -176,6 +177,7 @@ export function MusicNowPlayingView(props: Props) {
         : prefs.palette === 'artwork' && palette
           ? palette.muted
           : colour;
+      const muted = prefs.palette === 'artwork' && palette ? palette.muted : colour;
       const freq = new Uint8Array(analyser?.frequencyBinCount ?? 0);
       const time = new Uint8Array(analyser?.fftSize ?? 0);
       if (analyser && playing) {

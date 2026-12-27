@@ -53,7 +53,7 @@ export interface AgentComposerProps
   status?: AgentComposerStatus;
   placeholder?: string;
   /** The tab on top. Leave all three out and there's no tab. */
-  branch?: string;
+  branch?: string | undefined;
   folder?: string;
   context?: { used: number; limit: number };
   /** The permission modes; defaults to Auto, Ask first, Plan only and Full access. */

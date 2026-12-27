@@ -30,15 +30,15 @@ export interface RevealProps {
   /** Your generation's real state. */
   status: GenerationStatus;
   /** 0 to 1, if your API reports it. Without it no figure is shown and nothing pretends to know. */
-  progress?: number;
+  progress?: number | undefined;
   alt: string;
   /** Pass "anonymous" when your image host sends CORS headers (needed for pixel effects; others work without). */
   crossOrigin?: 'anonymous' | 'use-credentials';
   /** Called once the reveal has played (or the image is shown). */
   onReady?: () => void;
   /** Shows Try again on failure. */
-  onRetry?: () => void;
-  labels?: RevealLabels;
+  onRetry?: (() => void) | undefined;
+  labels?: RevealLabels | undefined;
   /** Size the frame here, e.g. "aspect-square w-72". */
   className?: string;
 }
@@ -246,7 +246,7 @@ export function useWaitCanvas(
 }
 
 /** The figure's progress, in a small tag at its foot, only when your API reports a number. */
-export function ProgressTag({ progress, label }: { progress?: number; label: string }) {
+export function ProgressTag({ progress, label }: { progress?: number | undefined; label: string }) {
   if (progress == null || !Number.isFinite(progress)) return null;
   const pct = Math.round(Math.min(1, Math.max(0, progress)) * 100);
   return (
@@ -260,7 +260,7 @@ export function ProgressTag({ progress, label }: { progress?: number; label: str
 }
 
 /** What a failed generation shows: what happened, and Try again when the app can retry. */
-export function ErrorFace({ labels, onRetry }: { labels?: RevealLabels; onRetry?: () => void }) {
+export function ErrorFace({ labels, onRetry }: { labels?: RevealLabels | undefined; onRetry?: (() => void ) | undefined}) {
   return (
     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-muted p-6 text-center">
       <p className="max-w-[16rem] text-[13px] leading-snug text-muted-foreground">
@@ -281,7 +281,7 @@ export function ErrorFace({ labels, onRetry }: { labels?: RevealLabels; onRetry?
 }
 
 /** The sentence a screen reader hears when the phase changes. */
-export function Announce({ phase, labels }: { phase: ArrivalPhase; labels?: RevealLabels }) {
+export function Announce({ phase, labels }: { phase: ArrivalPhase; labels?: RevealLabels | undefined }) {
   const text =
     phase === 'waiting'
       ? (labels?.generating ?? 'Generating image')

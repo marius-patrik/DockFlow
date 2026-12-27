@@ -55,8 +55,8 @@ interface LinkProps {
   className: string;
   'aria-current'?: 'page';
   'aria-label'?: string;
-  tabIndex?: number;
-  onClick?: (event: ReactMouseEvent<HTMLElement>) => void;
+  tabIndex?: number | undefined;
+  onClick?: (((event: ReactMouseEvent<HTMLElement>) => void)) | undefined;
 }
 
 interface Engine {

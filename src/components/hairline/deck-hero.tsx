@@ -35,9 +35,9 @@ export interface DeckHeroProject {
   name: string;
   /** What it was, e.g. "Fintech · Website". */
   kind?: string;
-  year?: string;
+  year?: string | undefined;
   /** Shown on the label while the artboard is selected, e.g. "+31% trial starts". */
-  result?: string;
+  result?: string | undefined;
   /** A 16:10 screenshot of the work. */
   image: string;
   alt?: string;

@@ -53,7 +53,7 @@ export async function fetchGatewayModels(timeoutMs = 3000): Promise<GatewayModel
     });
     if (result.status < 200 || result.status >= 300) return { gateway: 'down', models: [] };
     const data = JSON.parse(Buffer.from(result.body).toString('utf8')) as {
-      data?: Array<{ id?: unknown }>;
+      data?: Array<{ id?: unknown }> | undefined;
     };
     const models = (data.data ?? [])
       .map((entry) => entry.id)

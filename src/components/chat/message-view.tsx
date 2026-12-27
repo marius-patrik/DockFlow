@@ -299,7 +299,7 @@ function FilePart({ part }: { part: Record<string, unknown> }) {
   );
 }
 
-function ReasoningPart({ text, streaming }: { text: string; streaming?: boolean }) {
+function ReasoningPart({ text, streaming }: { text: string; streaming?: boolean | undefined }) {
   if (!text.trim()) return null;
   return (
     <details className="group" open={streaming || undefined}>
@@ -341,10 +341,10 @@ function usageLabel(metadata: unknown): string | null {
 
 export interface MessageViewProps {
   message: StoredMessage;
-  authorLabel?: string;
-  streaming?: boolean;
-  onEdit?: () => void;
-  onRegenerate?: () => void;
+  authorLabel?: string | undefined;
+  streaming?: boolean | undefined;
+  onEdit?: (() => void) | undefined;
+  onRegenerate?: (() => void) | undefined;
 }
 
 function MessageViewInner({

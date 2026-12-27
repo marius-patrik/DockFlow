@@ -18,7 +18,7 @@ export interface TimePickerProps {
   value?: string | null;
   defaultValue?: string | null;
   onValueChange?: (value: string | null) => void;
-  hour12?: boolean;
+  hour12?: boolean | undefined;
   minuteStep?: number;
   min?: string;
   max?: string;

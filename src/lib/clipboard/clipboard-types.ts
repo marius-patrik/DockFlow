@@ -1,13 +1,13 @@
 export type ClipboardKind = 'text' | 'html' | 'image' | 'files';
 
 export interface ClipboardPayload {
-  text?: string;
-  html?: string;
+  text?: string | undefined;
+  html?: string | undefined;
   /** Image as a data: URL (history-friendly). */
-  imageDataUrl?: string;
-  imageBlob?: Blob;
+  imageDataUrl?: string | undefined;
+  imageBlob?: Blob | undefined;
   /** Workspace-relative file paths (internal file clipboard). */
-  files?: string[];
+  files?: string[] | undefined;
 }
 
 export interface ClipboardHistoryItem {

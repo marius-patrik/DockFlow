@@ -56,16 +56,16 @@ export interface OmnibarSuggestion {
   id: string;
   label: string;
   /** Secondary text (path, hint, count…) shown muted beside/below the label. */
-  description?: string;
+  description?: string | undefined;
   /** Animated icon component (preferred), or a rendered node (file-type/brand icons). */
-  icon?: OmnibarIcon | ReactNode;
+  icon?: OmnibarIcon | ReactNode | undefined;
   /** Input value used on select when no onSelect/onSelectSuggestion handles it. */
-  value?: string;
+  value?: string | undefined;
   /** Optional group heading in the dropdown. */
-  group?: string;
-  disabled?: boolean;
+  group?: string | undefined;
+  disabled?: boolean | undefined;
   /** Per-suggestion action; wins over the contribution's onSelectSuggestion. */
-  onSelect?: () => void;
+  onSelect?: (() => void) | undefined;
 }
 
 export interface OmnibarContribution {
@@ -73,41 +73,41 @@ export interface OmnibarContribution {
   /** Context label, e.g. 'Browser', 'Files', 'Chat' (palette header, aria). */
   modeLabel: string;
   /** Leading icon (lucide-animated preferred). */
-  icon?: OmnibarIcon;
+  icon?: OmnibarIcon | undefined;
   /** Controlled value (browser URL, settings search, chat draft…). */
-  value?: string;
+  value?: string | undefined;
   /** Seed for the uncontrolled input when this panel becomes active. */
-  defaultValue?: string;
-  onChange?: (value: string) => void;
+  defaultValue?: string | undefined;
+  onChange?: (((value: string) => void)) | undefined;
   /** Enter (Shift+Enter inserts a newline when multiline). */
-  onSubmit?: (value: string) => void | Promise<void>;
+  onSubmit?: (((value: string) => void | Promise<void>)) | undefined;
   /**
    * Suggestion provider, called debounced + race-safe when the input is
    * focused and the query changes (including the empty query on focus, for
    * recent/history lists). Errors are treated as an empty list.
    */
-  suggestions?: (query: string) => OmnibarSuggestion[] | Promise<OmnibarSuggestion[]>;
-  onSelectSuggestion?: (suggestion: OmnibarSuggestion) => void;
+  suggestions?: (((query: string) => OmnibarSuggestion[] | Promise<OmnibarSuggestion[]>)) | undefined;
+  onSelectSuggestion?: (((suggestion: OmnibarSuggestion) => void)) | undefined;
   keyboard?: {
     /** Runs before built-in handling; return true to claim the key. */
-    onKeyDown?: (
-      event: ReactKeyboardEvent<HTMLInputElement | HTMLTextAreaElement>,
-    ) => boolean | undefined;
+    onKeyDown?:
+      | ((event: ReactKeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => boolean)
+      | undefined;
   };
   /** Textarea with auto-grow (chat); Enter sends, Shift+Enter newline. */
-  multiline?: boolean;
+  multiline?: boolean | undefined;
   /** Submit-button aria-label/tooltip; the button shows iff onSubmit is set. */
-  submitLabel?: string;
+  submitLabel?: string | undefined;
   /** Clear the input after submit/select (chat, terminal). Default false. */
-  clearOnSubmit?: boolean;
+  clearOnSubmit?: boolean | undefined;
   /** Select all text on focus (URL bar). */
-  selectOnFocus?: boolean;
-  disabled?: boolean;
-  inputType?: 'text' | 'url' | 'search' | 'password';
+  selectOnFocus?: boolean | undefined;
+  disabled?: boolean | undefined;
+  inputType?: 'text' | 'url' | 'search' | 'password' | undefined;
   /** Default 150. */
-  suggestionsDebounceMs?: number;
+  suggestionsDebounceMs?: number | undefined;
   /** Shown when the provider returns [] for a non-empty query. */
-  emptySuggestionsLabel?: string;
+  emptySuggestionsLabel?: string | undefined;
 }
 
 export interface ActiveOmnibarContribution {

@@ -3,7 +3,7 @@ import schemaJson from '../../settings.json';
 import { dangerousSettingChange } from '../../src/lib/dangerous-setting/dangerous-setting-change';
 import type { SettingDanger } from '../../src/lib/dangerous-setting/setting-danger';
 
-function field(danger?: SettingDanger): { danger?: SettingDanger } {
+function field(danger?: SettingDanger): { danger?: SettingDanger | undefined } {
   return { danger };
 }
 

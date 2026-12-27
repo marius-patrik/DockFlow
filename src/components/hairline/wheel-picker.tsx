@@ -31,7 +31,7 @@ import { SLOTS, STEP, useWheelDrum } from './use-wheel-drum';
 
 export type WheelValue = string | number;
 export type WheelOption<T extends WheelValue = WheelValue> =
-  T | { value: T; label?: string; disabled?: boolean };
+  T | { value: T; label?: string; disabled?: boolean | undefined };
 
 export interface WheelPickerProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Row height in px; the drum's radius follows from it. */

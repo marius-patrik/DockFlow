@@ -7,9 +7,9 @@
 export interface JsonRpcMessage {
   jsonrpc: '2.0';
   id?: number | string;
-  method?: string;
+  method?: string | undefined;
   params?: unknown;
-  result?: unknown;
+  result?: unknown | undefined;
   error?: { code: number; message: string; data?: unknown };
 }
 

@@ -41,7 +41,7 @@ function compactLocation(workspaceRoot: string, raw: unknown): unknown {
   const loc = raw as {
     uri?: string;
     targetUri?: string;
-    range?: LspRange;
+    range?: LspRange | undefined;
     targetRange?: LspRange;
     targetSelectionRange?: LspRange;
   };
@@ -64,7 +64,7 @@ function compactLocations(workspaceRoot: string, raw: unknown): unknown {
 function compactSymbols(workspaceRoot: string, raw: unknown): unknown {
   const list = Array.isArray(raw) ? raw : [];
   const walk = (entry: Record<string, unknown>): Record<string, unknown> => {
-    const location = entry.location as { uri?: string; range?: LspRange } | undefined;
+    const location = entry.location as { uri?: string; range?: LspRange | undefined } | undefined;
     return {
       name: entry.name,
       kind: entry.kind,
@@ -97,22 +97,24 @@ async function positionTool(
 
 interface CodeActionLike {
   title: string;
-  kind?: string;
-  isPreferred?: boolean;
-  disabled?: { reason: string };
-  edit?: WorkspaceEditLike;
-  command?: { command: string; arguments?: unknown[] };
+  kind?: string | undefined;
+  isPreferred?: boolean | undefined;
+  disabled?: { reason: string } | undefined;
+  edit?: WorkspaceEditLike | undefined;
+  command?: { command: string; arguments?: unknown[] | undefined } | undefined;
 }
 
 async function fetchCodeActions(
   userId: string,
   input: {
     path: string;
-    range?: {
-      start: { line: number; character: number };
-      end: { line: number; character: number };
-    };
-    only?: string[];
+    range?:
+      | {
+          start: { line: number; character: number };
+          end: { line: number; character: number };
+        }
+      | undefined;
+    only?: string[] | undefined;
   },
 ): Promise<CodeActionLike[]> {
   const relPath = checkedPath(input.path);

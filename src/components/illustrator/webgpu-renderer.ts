@@ -37,10 +37,10 @@ interface Vertex {
 export interface VertexBatch {
   blendMode: BlendMode;
   vertices: Vertex[];
-  clipPolygons?: Vec[][];
-  maskShapes?: MaskShape[];
-  maskInvert?: boolean;
-  maskClip?: boolean;
+  clipPolygons?: Vec[][] | undefined;
+  maskShapes?: MaskShape[] | undefined;
+  maskInvert?: boolean | undefined;
+  maskClip?: boolean | undefined;
 }
 function signedArea(pts: Vec[]): number {
   let area = 0;

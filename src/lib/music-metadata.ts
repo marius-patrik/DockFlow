@@ -45,7 +45,7 @@ export function parseMusicPosition(value: unknown): number | null {
 }
 
 export function normalizeMusicMetadata(
-  value: Partial<MusicMetadata> | null | undefined,
+  value: { [K in keyof MusicMetadata]?: MusicMetadata[K] | undefined } | null | undefined,
 ): MusicMetadata {
   return {
     albumArtist: cleanText(value?.albumArtist),
@@ -64,7 +64,7 @@ export function normalizeMusicMetadata(
 export function metadataFromProbeTags(tags: Record<string, string>): MusicMetadata & {
   title?: string;
   artist?: string;
-  album?: string;
+  album?: string | undefined;
   isrc?: string;
 } {
   const pick = (...keys: string[]) => {
@@ -212,7 +212,7 @@ export function normalizeMusicMetadataPatch(patch: MusicMetadataPatch): MusicMet
 export function metadataFromFilename(filename: string): {
   title: string;
   artist?: string;
-  album?: string;
+  album?: string | undefined;
   trackNo?: number;
 } {
   const stem = filename

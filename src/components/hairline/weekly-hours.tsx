@@ -55,7 +55,7 @@ export interface WeeklyHoursProps
   /** Minute increment for time selectors (default 30). */
   stepMinutes?: 15 | 30 | 60;
   /** Format displayed times in 12-hour AM/PM clock (default false -> crisp 24-hour). */
-  hour12?: boolean;
+  hour12?: boolean | undefined;
   /** Optional IANA timezone label shown in the card header (e.g. "Europe/London"). */
   timezone?: string;
   /** Show the aligned 24-hour proportional coverage hairline column (default true). */

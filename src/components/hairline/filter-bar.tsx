@@ -44,7 +44,7 @@ export interface FilterField<T = unknown> {
   /** A number field's unit, e.g. ["seat", "seats"]. */
   unit?: [string, string];
   /** Reads a row's value for matchFilters. Defaults to row[id]. */
-  get?: (row: T) => string | string[] | number | Date | null | undefined;
+  get?: (((row: T) => string | string[] | number | Date | null)) | undefined;
 }
 
 export type Filter =

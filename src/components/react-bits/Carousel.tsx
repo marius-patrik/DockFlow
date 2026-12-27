@@ -48,7 +48,7 @@ export interface CarouselProps {
   pauseOnHover?: boolean;
   loop?: boolean;
   draggable?: boolean;
-  round?: boolean;
+  round?: boolean | undefined;
   initialIndex?: number;
   theme?: 'dark' | 'light';
   onChange?: (index: number) => void;

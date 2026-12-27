@@ -22,25 +22,25 @@ interface VelocityTextProps {
   children: React.ReactNode;
   baseVelocity: number;
   scrollContainerRef?: React.RefObject<HTMLElement | null> | undefined;
-  className?: string;
+  className?: string | undefined;
   damping: number;
   stiffness: number;
   numCopies: number;
-  velocityMapping?: VelocityMapping;
-  parallaxClassName?: string;
-  scrollerClassName?: string;
+  velocityMapping?: VelocityMapping | undefined;
+  parallaxClassName?: string | undefined;
+  scrollerClassName?: string | undefined;
   parallaxStyle?: React.CSSProperties | undefined;
   scrollerStyle?: React.CSSProperties | undefined;
-  separator?: React.ReactNode;
+  separator?: React.ReactNode | undefined;
   pauseOnHover: boolean;
   hoveredRef: React.RefObject<boolean>;
   skewWithVelocity: number;
   scaleWithVelocity: number;
   outline: boolean;
   gap: number;
-  fontSize?: number | string;
-  fontWeight?: number | string;
-  color?: string;
+  fontSize?: number | string | undefined;
+  fontWeight?: number | string | undefined;
+  color?: string | undefined;
   draggable: boolean;
 }
 

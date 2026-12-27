@@ -43,9 +43,9 @@ function decodeLabel(raw: string): string {
 
 interface NodeRef {
   id: string;
-  label?: string;
-  shape?: ShapeKind;
-  className?: string;
+  label?: string | undefined;
+  shape?: ShapeKind | undefined;
+  className?: string | undefined;
   end: number;
 }
 
@@ -91,8 +91,8 @@ function parseNodeRef(text: string, pos: number): NodeRef | null {
 interface EdgeOperator {
   line: EdgeLine;
   arrow: ArrowKind;
-  strokeWidth?: number;
-  label?: string;
+  strokeWidth?: number | undefined;
+  label?: string | undefined;
   end: number;
 }
 

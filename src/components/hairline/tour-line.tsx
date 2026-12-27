@@ -29,7 +29,7 @@ export interface TourStep {
   /** A CSS selector, or a function returning the element. */
   target: string | (() => Element | null);
   title: string;
-  body?: React.ReactNode;
+  body?: React.ReactNode | undefined;
 }
 
 export interface TourLineProps {

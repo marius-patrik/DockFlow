@@ -62,7 +62,7 @@ export interface BackupCodesProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   /** Account email or handle written into exported .txt and print headers. */
   account?: string | undefined;
   /** Filename for the downloaded plain-text export (default "recovery-codes.txt"). */
-  filename?: string;
+  filename?: string | undefined;
   /** Start with unused codes veiled behind 8×8 Bayer grain (default true). */
   defaultVeiled?: boolean;
   /** Allow clicking a single revealed code to copy it (default true). */

@@ -726,7 +726,7 @@ function BackLink({
 }: {
   crumb: PageCrumb;
   linkAs: React.ElementType;
-  compact?: boolean;
+  compact?: boolean | undefined;
 }) {
   const cls = `flex h-8 cursor-pointer items-center gap-0.5 rounded-[8px] text-[13px] text-muted-foreground transition-colors duration-150 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 ${
     compact ? 'w-8 justify-center' : 'max-w-full pl-1 pr-2'

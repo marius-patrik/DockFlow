@@ -132,8 +132,13 @@ export function shiftFormula(formula: string, dRow: number, dCol: number): strin
 
 export function evaluateDataValidations(workbook: SheetWorkbook) {
   const calc = new SheetCalculator(workbook);
-  const invalid: { sheet: string; ref: string; value: CellValue; type: string; error?: string }[] =
-    [];
+  const invalid: {
+    sheet: string;
+    ref: string;
+    value: CellValue;
+    type: string;
+    error?: string | undefined;
+  }[] = [];
   for (const sheetId of workbook.sheetOrder) {
     const sheet = workbook.sheets[sheetId];
     if (!sheet) continue;

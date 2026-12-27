@@ -36,7 +36,7 @@ type Options = {
   /** Dropped where it can't go (and which column refused it), or not moved: it's sprung home already. */
   onCancel: (card: string, refused: string | null, column: string | null) => void;
   reduced: boolean;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 };
 
 type ColumnBox = {

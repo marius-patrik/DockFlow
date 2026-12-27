@@ -56,7 +56,7 @@ export interface TimeOverlapProps
   /** The day shown, in your time zone. Defaults to today. */
   day?: Date | number;
   /** The time zone the day is laid out in. Defaults to the visitor's. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   title?: string;
   locales?: string | string[];
 }

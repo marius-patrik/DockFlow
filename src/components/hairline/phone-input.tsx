@@ -75,7 +75,7 @@ export interface PhoneInputProps
   /** Default ISO country code when value has no dial prefix (default "US"). */
   defaultCountry?: string;
   /** Controlled ISO country code. */
-  country?: string;
+  country?: string | undefined;
   onCountryChange?: (iso: string) => void;
   /** Fires on every edit or country switch with full structured phone details. */
   onChange?: (value: PhoneValue) => void;

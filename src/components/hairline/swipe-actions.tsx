@@ -52,7 +52,7 @@ export interface SwipeActionsProps extends Omit<React.HTMLAttributes<HTMLDivElem
   /** At the row's end, e.g. the time. With a mouse it gives way to the actions on hover. */
   meta?: React.ReactNode;
   /** Unfold on mount, for a row put back by an undo. */
-  enter?: boolean;
+  enter?: boolean | undefined;
   /** A hairline under the row, folding away with it. */
   divider?: boolean;
   disabled?: boolean;

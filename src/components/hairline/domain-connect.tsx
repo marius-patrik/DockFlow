@@ -51,7 +51,7 @@ export interface DomainState {
   status: DomainStatus;
   records: DnsRecord[];
   /** Why it failed, or a hint while it's pending ("CNAME points at the old host"). */
-  message?: string | null;
+  message?: string | null | undefined;
 }
 
 export interface DomainConnectProps

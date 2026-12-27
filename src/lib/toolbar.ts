@@ -116,17 +116,17 @@ export interface ToolbarStatusMenuItem {
 export interface ToolbarStatusItem {
   id: string;
   label: string;
-  icon?: ToolbarIcon;
+  icon?: ToolbarIcon | undefined;
   /** Click action; items with one render as status-bar buttons. */
-  onSelect?: () => void;
   /**
    * Picker menu opened on click instead of `onSelect` — the general
    * status-bar picker mechanism (VS Code branch/indentation/encoding/
    * language pickers), rendered by the panel-status element.
    */
-  menu?: ToolbarStatusMenuItem[];
+  menu?: ToolbarStatusMenuItem[] | undefined;
+  onSelect?: (() => void) | undefined;
   /** Custom tooltip text (never native title=). */
-  tooltip?: string;
+  tooltip?: string | undefined;
 }
 
 export interface ToolbarContributions {

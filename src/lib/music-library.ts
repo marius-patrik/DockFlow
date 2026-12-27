@@ -17,10 +17,10 @@ export interface LibraryTrackLike {
   format: string | null;
   sizeBytes: number | null;
   favourite: boolean;
-  albumArtist?: string;
+  albumArtist?: string | undefined;
   composer?: string;
   genre?: string;
-  year?: number | null;
+  year?: number | null | undefined;
   trackNo?: number | null;
   discNo?: number | null;
   rating?: number;

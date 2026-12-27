@@ -18,11 +18,11 @@ export interface AtlasFooterProps {
   /** Brand name: shown in the lockup. */
   brand: string;
   /** Optional logo beside the name. */
-  logo?: React.ReactNode;
+  logo?: React.ReactNode | undefined;
   /** One short line about the product. */
   tagline?: string | undefined;
   /** The main action under the tagline. */
-  action?: AtlasLink;
+  action?: AtlasLink | undefined;
   /** Link columns. */
   columns?: AtlasColumn[];
   /** Places marked on the globe and joined by arcs: your offices, regions or ports. */

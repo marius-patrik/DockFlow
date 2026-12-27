@@ -35,7 +35,7 @@ export interface BalanceMeterProps extends Omit<React.HTMLAttributes<HTMLDivElem
   /** What went out: money out, calories burned, capacity used. */
   outflow: BalanceFlow;
   /** The scale's limit either side of zero. Picked from the numbers when left out. */
-  range?: number;
+  range?: number | undefined;
   title?: string;
   unit?: string;
   format?: Intl.NumberFormatOptions;

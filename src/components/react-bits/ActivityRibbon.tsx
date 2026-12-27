@@ -12,7 +12,7 @@ import {
 
 export type ActivityPoint = { label: string; value: number };
 export interface ActivityRibbonProps {
-  data?: ActivityPoint[];
+  data?: ActivityPoint[] | undefined;
   label?: string;
   unit?: string;
   index?: number;

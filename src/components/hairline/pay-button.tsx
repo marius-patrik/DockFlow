@@ -42,7 +42,7 @@ export interface PayButtonProps {
   /** The total, written on the button with `format`. It rolls when it changes. */
   amount: number;
   /** The card or wallet being charged, shown while paying and on the receipt. */
-  method?: PayMethod;
+  method?: PayMethod | undefined;
   /** Your payment. Resolve (with `{ reference }` to show it) when it went through; throw an Error to say why not. */
   onPay: () => unknown | Promise<unknown>;
   format?: Intl.NumberFormatOptions;

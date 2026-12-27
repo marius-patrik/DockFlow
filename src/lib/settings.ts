@@ -71,7 +71,7 @@ export interface SettingField {
   step?: number;
   placeholder?: string;
   required?: boolean;
-  danger?: SettingDanger;
+  danger?: SettingDanger | undefined;
 }
 
 export interface SettingSection {

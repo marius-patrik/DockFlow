@@ -45,20 +45,20 @@ export interface ContextMenuCustomAction {
   kind: CustomActionKind;
   value: string;
   /** Submenu group; omitted/'primary' = top-level. */
-  group?: string;
+  group?: string | undefined;
   /** Target types this action appears for; omitted/['*'] = everywhere. */
-  targets?: string[];
+  targets?: string[] | undefined;
   /** Ask before running (shell actions default to asking in the editor). */
-  confirm?: boolean;
+  confirm?: boolean | undefined;
 }
 
 export interface ContextMenuTargetConfig {
-  hidden?: string[];
-  order?: string[];
-  labels?: Record<string, string>;
-  groups?: Record<string, string>;
-  groupOrder?: string[];
-  groupLabels?: Record<string, string>;
+  hidden?: string[] | undefined;
+  order?: string[] | undefined;
+  labels?: Record<string, string> | undefined;
+  groups?: Record<string, string> | undefined;
+  groupOrder?: string[] | undefined;
+  groupLabels?: Record<string, string> | undefined;
 }
 
 export interface ContextMenuConfig {

@@ -41,7 +41,7 @@ import { TextMorph } from './text-morph';
 
 export interface JsonInspectorProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
   /** A value to show. */
-  data?: unknown;
+  data?: unknown | undefined;
   /** Or JSON text; if it doesn't parse, the error is shown where it is. */
   text?: string;
   /** The value before: shows how it became `data`. */

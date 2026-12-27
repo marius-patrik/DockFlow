@@ -13,7 +13,7 @@ export function WorkflowInspector({
   reduced,
   id,
 }: {
-  node?: WorkflowNode;
+  node?: WorkflowNode | undefined;
   onClose: () => void;
   reduced: boolean;
   id: string;

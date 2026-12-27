@@ -25,7 +25,7 @@ export interface MusicStatsTrackLike {
   artist: string;
   album: string;
   genre?: string;
-  year?: number | null;
+  year?: number | null | undefined;
   rating?: number;
   bpm?: number | null;
   durationMs?: number | null;
@@ -50,7 +50,8 @@ function fold(value: string): string {
 }
 
 function playedTime(entry: MusicHistoryEntryLike): number {
-  const time = entry.playedAt instanceof Date ? entry.playedAt.getTime() : Date.parse(entry.playedAt);
+  const time =
+    entry.playedAt instanceof Date ? entry.playedAt.getTime() : Date.parse(entry.playedAt);
   return Number.isFinite(time) ? time : 0;
 }
 
@@ -218,7 +219,9 @@ export function musicListeningStats(
     (row) => ({ ...row, share: scoped.length ? row.plays / scoped.length : 0 }),
   );
   const uniqueTracks = new Set(
-    scoped.map((entry) => (entry.trackId != null ? `id:${entry.trackId}` : fold(`${entry.artist} ${entry.title}`))),
+    scoped.map((entry) =>
+      entry.trackId != null ? `id:${entry.trackId}` : fold(`${entry.artist} ${entry.title}`),
+    ),
   ).size;
   const times = scoped.map(playedTime).filter((time) => time > 0);
   return {
@@ -230,11 +233,7 @@ export function musicListeningStats(
       scoped.map((entry) => fold(`${entry.artist} ${entry.album}`)).filter((key) => key.trim()),
     ).size,
     listeningMs,
-    topTracks: rankNames(
-      scoped,
-      (entry) => ({ name: entry.title, detail: entry.artist }),
-      20,
-    ),
+    topTracks: rankNames(scoped, (entry) => ({ name: entry.title, detail: entry.artist }), 20),
     topArtists: rankNames(scoped, (entry) => ({ name: entry.artist, detail: '' }), 20),
     topAlbums: rankNames(
       scoped,

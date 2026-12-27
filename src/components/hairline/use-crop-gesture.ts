@@ -36,7 +36,7 @@ type Options = {
   maxZoom: number;
   reduced: boolean;
   /** Called once a gesture, wheel, key or spring has settled. */
-  onSettle?: (state: CropState) => void;
+  onSettle?: (((state: CropState) => void)) | undefined;
   refs: {
     pan: React.RefObject<HTMLDivElement | null>;
     zoom: React.RefObject<HTMLDivElement | null>;

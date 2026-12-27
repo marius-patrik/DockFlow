@@ -740,7 +740,7 @@ export function useChartMorph({
       paint();
     },
     /** New values (and scale); from the values on screen, or from `from` for the first arrival. */
-    data(values: number[], max: number, opts: { animate: boolean; from?: number }) {
+    data(values: number[], max: number, opts: { animate: boolean; from?: number | undefined }) {
       const S = st.current;
       if (!S) return;
       for (let i = 0; i < count; i++) {

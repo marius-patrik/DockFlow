@@ -30,7 +30,7 @@ interface BrowserSidebarProps {
   onClose: () => void;
 }
 
-function Favicon({ url, faviconUrl }: { url: string; faviconUrl?: string | null }) {
+function Favicon({ url, faviconUrl }: { url: string; faviconUrl?: string | null | undefined }) {
   const [failed, setFailed] = useState(false);
   const src = faviconUrl ?? `https://${hostnameOf(url)}/favicon.ico`;
   if (failed || !hostnameOf(url).includes('.')) {

@@ -126,7 +126,7 @@ type Shown = {
   color: string;
   budget?: number | undefined;
   share: number;
-  parent?: SpendCategory;
+  parent?: SpendCategory | undefined;
 };
 
 export function SpendingRing({

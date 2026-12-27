@@ -67,7 +67,7 @@ interface AnchorProps {
   className: string;
   'aria-label'?: string;
   tabIndex?: number | undefined;
-  onClick?: (event: ReactMouseEvent<HTMLElement>) => void;
+  onClick?: (((event: ReactMouseEvent<HTMLElement>) => void)) | undefined;
 }
 
 const THEMES: Record<string, Record<string, string>> = {

@@ -26,7 +26,7 @@ import { NumberRoll } from './number-roll';
 
 export interface ScrollStoryStep {
   title: string;
-  body?: React.ReactNode;
+  body?: React.ReactNode | undefined;
   /** Mounted when its step arrives, so any animation in it plays then. */
   visual: React.ReactNode;
 }

@@ -40,7 +40,7 @@ interface Latest {
   onCommit?: ((reason: FuseCommitOn) => void) | undefined;
   onUndo?: (() => void) | undefined;
   onFuseEnd?: (() => void) | undefined;
-  onPhaseChange?: (phase: FusePhase) => void;
+  onPhaseChange?: (((phase: FusePhase) => void)) | undefined;
   commitOn: FuseCommitOn;
   settle: FuseSettle;
 }

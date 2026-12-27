@@ -42,7 +42,10 @@ export function paintBaseColor(paint: Paint, swatches: Swatch[]): string | null 
   if (paint.type === 'pattern') return paint.foreground;
   return null;
 }
-function stopColor(stop: { color: string; swatchId?: string }, swatches: Swatch[]): string {
+function stopColor(
+  stop: { color: string; swatchId?: string | undefined },
+  swatches: Swatch[],
+): string {
   const swatch = stop.swatchId ? swatches.find((s) => s.id === stop.swatchId) : undefined;
   return swatch?.global ? swatch.color : stop.color;
 }

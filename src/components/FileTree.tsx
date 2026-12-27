@@ -87,7 +87,7 @@ export function FileTree({
 }: {
   density?: DensityVariant;
   /** @deprecated use density="compact" */
-  compact?: boolean;
+  compact?: boolean | undefined;
 }) {
   const compact = compactProp ?? density === 'compact';
   const { t } = useTranslation();

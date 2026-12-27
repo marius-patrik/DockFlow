@@ -81,10 +81,10 @@ export interface BookingProps {
   /** Cancel a booking made here; shows Cancel booking once booked. */
   onCancel?: (booking: BookedCall) => Promise<unknown>;
   /** IANA zone to show times in; defaults to the visitor's. */
-  timeZone?: string;
+  timeZone?: string | undefined;
   locale?: string | undefined;
   /** 12-hour clock; defaults to the locale's. */
-  hour12?: boolean;
+  hour12?: boolean | undefined;
   /** 0 is Sunday, 1 is Monday. */
   weekStartsOn?: 0 | 1;
   /** A day in the first week shown; defaults to today. */

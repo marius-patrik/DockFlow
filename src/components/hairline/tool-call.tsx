@@ -35,19 +35,19 @@ export interface ToolCallProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   title?: string | undefined;
   status: ToolCallStatus;
   /** Arguments, possibly partial while preparing. */
-  input?: unknown;
+  input?: unknown | undefined;
   /** The result, once done. */
-  output?: unknown;
+  output?: unknown | undefined;
   /** Render the result yourself, e.g. as a small card. */
   renderOutput?: ((output: unknown) => React.ReactNode) | undefined;
-  errorText?: string;
-  onRetry?: () => void;
+  errorText?: string | undefined;
+  onRetry?: (() => void) | undefined;
   /** How long it ran (ms). */
-  duration?: number;
-  icon?: React.ReactNode;
-  open?: boolean;
-  defaultOpen?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  duration?: number | undefined;
+  icon?: React.ReactNode | undefined;
+  open?: boolean | undefined;
+  defaultOpen?: boolean | undefined;
+  onOpenChange?: (((open: boolean) => void)) | undefined;
 }
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40';

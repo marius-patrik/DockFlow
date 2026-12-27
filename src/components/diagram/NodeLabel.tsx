@@ -15,9 +15,9 @@ export function NodeLabel({
   draft: string;
   setDraft: (value: string) => void;
   editing: boolean;
-  fontSize?: number;
-  color?: string;
-  bold?: boolean;
+  fontSize?: number | undefined;
+  color?: string | undefined;
+  bold?: boolean | undefined;
   onCommit: () => void;
   onCancel: () => void;
 }) {

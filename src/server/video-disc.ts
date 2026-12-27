@@ -290,7 +290,7 @@ export async function startCapture(
   input: {
     kind: 'camera' | 'screen' | 'microphone';
     device: string;
-    audioDevice?: string;
+    audioDevice?: string | undefined;
     profileId: string;
     durationSec: number | null;
   },

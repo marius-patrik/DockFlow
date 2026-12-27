@@ -141,7 +141,7 @@ function reaim(chip: HTMLElement, entry: Animation, was: TokenChip, now: TokenBo
 export function playTokens(
   list: HTMLElement,
   before: TokenSnapshot,
-  options: { enter?: Map<string, TokenEnter>; skipInput?: boolean; reduced: boolean },
+  options: { enter?: Map<string, TokenEnter> | undefined; skipInput?: boolean | undefined; reduced: boolean },
 ): TokenSnapshot {
   const { enter, skipInput, reduced } = options;
   const after = snapshotTokens(list);

@@ -162,7 +162,7 @@ interface AcpSession {
   proc: ChildProcess;
   connection: ClientConnection;
   status: 'running' | 'error' | 'stopped';
-  error?: string;
+  error?: string | undefined;
   prompting: boolean;
   createdAt: Date;
   stderrTail: string;
@@ -171,7 +171,7 @@ interface AcpSession {
   permissions: Map<string, PendingPermission>;
   terminals: Map<string, AcpTerminal>;
   /** Selected SSH host at start (SSH slice 3); undefined = Local. */
-  host?: HostInfo;
+  host?: HostInfo | undefined;
   /** Agent cwd: local ROOT or resolved absolute remote root. */
   root: string;
 }

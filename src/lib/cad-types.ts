@@ -398,7 +398,7 @@ export interface CadPatchFeature extends CadSolidFeatureBase {
 export interface CadOffsetSurfaceFeature extends CadSolidFeatureBase {
   kind: 'offsetSurface';
   distance: number;
-  flip?: boolean;
+  flip?: boolean | undefined;
 }
 
 export interface CadReverseNormalFeature extends CadSolidFeatureBase {
@@ -634,10 +634,8 @@ export type CadParameterUnit = 'mm' | 'cm' | 'm' | 'in' | 'deg' | 'unitless';
 export interface CadParameter {
   name: string;
   value: number;
-  expression?: string;
-  comment?: string;
-  unit?: CadParameterUnit;
-  favourite?: boolean;
+  unit?: CadParameterUnit | undefined;
+  favourite?: boolean | undefined;
 }
 
 /** Named, collapsible timeline group (parity §9). */
@@ -645,7 +643,7 @@ export interface CadFeatureGroup {
   id: string;
   name: string;
   featureIds: string[];
-  collapsed?: boolean;
+  collapsed?: boolean | undefined;
 }
 
 /**
@@ -657,13 +655,13 @@ export interface CadFeatureGroup {
 export interface CadConfiguration {
   id: string;
   name: string;
-  partNumber?: string;
-  parameterValues?: Record<string, number>;
-  suppressedFeatureIds?: string[];
-  componentChoices?: Record<string, string>;
+  partNumber?: string | undefined;
+  parameterValues?: Record<string, number> | undefined;
+  suppressedFeatureIds?: string[] | undefined;
+  componentChoices?: Record<string, string> | undefined;
   /** Material/appearance variant (parity §10, applied at recompute). */
-  materialId?: string;
-  appearanceId?: string;
+  materialId?: string | undefined;
+  appearanceId?: string | undefined;
 }
 
 /**
@@ -683,9 +681,9 @@ export interface CadPhysicalMaterial {
   poissonRatio: number;
   thermalConductivity: number;
   thermalExpansion: number;
-  specificHeat?: number;
-  appearanceId?: string;
-  custom?: boolean;
+  specificHeat?: number | undefined;
+  appearanceId?: string | undefined;
+  custom?: boolean | undefined;
 }
 
 /** Surface appearance (parity §10): PBR colour/roughness/metalness. */
@@ -698,16 +696,16 @@ export interface CadAppearance {
   roughness: number;
   metalness: number;
   reflectivity: number;
-  opacity?: number;
+  opacity?: number | undefined;
   texture?: {
     /** Image name or data URL (bounded by the document size cap). */
     image: string;
     /** Texture repeat scale (1 = one tile per 100 mm). */
     scale: number;
     rotation: number;
-    bumpScale?: number;
+    bumpScale?: number | undefined;
   };
-  custom?: boolean;
+  custom?: boolean | undefined;
 }
 
 /** Decal image placed on a face (parity §10). */
@@ -716,7 +714,7 @@ export interface CadDecal {
   name: string;
   image: string;
   /** Mesh triangle/face index the decal is anchored to, if picked. */
-  faceIndex?: number;
+  faceIndex?: number | undefined;
   position: [number, number, number];
   normal: [number, number, number];
   /** Width in mm; height follows the image aspect in the viewport. */
@@ -724,7 +722,7 @@ export interface CadDecal {
   rotation: number;
   opacity: number;
   /** Continue across adjacent faces (viewport renders one plane). */
-  chainFaces?: boolean;
+  chainFaces?: boolean | undefined;
 }
 
 /** Reference-image canvas on a datum plane (parity §10). */
@@ -737,13 +735,15 @@ export interface CadCanvas {
   /** Calibrated width in mm. */
   width: number;
   opacity: number;
-  visible?: boolean;
+  visible?: boolean | undefined;
   calibration?: {
     /** Two points in image fractions (0–1 across the width). */
     from: number;
     to: number;
     distanceMm: number;
   };
+  expression?: string | undefined;
+  comment?: string | undefined;
 }
 
 /**
@@ -763,21 +763,21 @@ export interface CadTransform {
 export interface CadComponentDefinition {
   id: string;
   name: string;
-  features?: CadFeature[];
-  externalDesignId?: number;
-  deriveFeatureIds?: string[];
+  features?: CadFeature[] | undefined;
+  externalDesignId?: number | undefined;
+  deriveFeatureIds?: string[] | undefined;
 }
 
 export interface CadComponentInstance {
   id: string;
   name: string;
   definitionId: string;
-  parentId?: string;
+  parentId?: string | undefined;
   transform: CadTransform;
-  grounded?: boolean;
-  suppressed?: boolean;
+  grounded?: boolean | undefined;
+  suppressed?: boolean | undefined;
   /** Reference/phantom: shown, excluded from BOM and assembly mass. */
-  phantom?: boolean;
+  phantom?: boolean | undefined;
 }
 
 export type CadJointType =
@@ -826,57 +826,57 @@ export interface CadMotionLink {
 export interface CadDesign {
   version: 1;
   units: 'mm';
-  parameters?: CadParameter[];
   /** Timeline marker: only the first N features recompute (parity §9). */
-  timelineMarker?: number;
-  featureGroups?: CadFeatureGroup[];
-  configurations?: CadConfiguration[];
-  activeConfigurationId?: string;
+  timelineMarker?: number | undefined;
+  featureGroups?: CadFeatureGroup[] | undefined;
+  configurations?: CadConfiguration[] | undefined;
+  activeConfigurationId?: string | undefined;
   /** Renamed model parameters: `${featureId}.${field}` → display name. */
-  modelParameterNames?: Record<string, string>;
-  /** Sheet-metal rule defaults for flange/bend features (parity §7). */
-  sheetMetalRule?: CadSheetMetalRule;
+  modelParameterNames?: Record<string, string> | undefined;
   /** Materials & appearance (parity §10). Custom entries are copies
    * of library items edited in place, persisted with the design. */
-  customMaterials?: CadPhysicalMaterial[];
-  customAppearances?: CadAppearance[];
-  bodyMaterialId?: string;
+  customMaterials?: CadPhysicalMaterial[] | undefined;
+  customAppearances?: CadAppearance[] | undefined;
+  bodyMaterialId?: string | undefined;
   /** Per-component-instance material overrides (instanceId → id). */
-  componentMaterialIds?: Record<string, string>;
-  bodyAppearanceId?: string;
+  componentMaterialIds?: Record<string, string> | undefined;
+  bodyAppearanceId?: string | undefined;
   /** Per-face appearance overrides (face index → appearance id). */
-  faceAppearanceIds?: Record<string, string>;
+  faceAppearanceIds?: Record<string, string> | undefined;
   /** Appearance follows the physical material's synced appearance. */
-  appearanceFollowsMaterial?: boolean;
-  decals?: CadDecal[];
-  canvases?: CadCanvas[];
+  appearanceFollowsMaterial?: boolean | undefined;
+  decals?: CadDecal[] | undefined;
+  canvases?: CadCanvas[] | undefined;
   /** Simulation studies (parity §11), multiple per design. */
-  simulationStudies?: CadSimulationStudy[];
+  simulationStudies?: CadSimulationStudy[] | undefined;
   /** Generative design studies (parity §12), multiple per design. */
-  generativeStudies?: CadGenerativeStudy[];
+  generativeStudies?: CadGenerativeStudy[] | undefined;
   /** CAM setups (parity §13), multiple per design. */
-  camSetups?: CadCamSetup[];
+  camSetups?: CadCamSetup[] | undefined;
   /** Custom CAM tools (parity §13), persisted with the design. */
-  camTools?: CadCamTool[];
+  camTools?: CadCamTool[] | undefined;
   /** Saved CAM operation templates (parity §13). */
-  camOperationTemplates?: CadCamOperationTemplate[];
+  camOperationTemplates?: CadCamOperationTemplate[] | undefined;
   /** Drawings (parity §14), multiple per design. */
-  drawings?: CadDrawing[];
   /** Render scenes (parity §15), separate from the design view. */
-  renderScenes?: CadRenderScene[];
+  renderScenes?: CadRenderScene[] | undefined;
   /** Render gallery entries (parity §15). */
-  renderGallery?: CadRenderGalleryEntry[];
+  renderGallery?: CadRenderGalleryEntry[] | undefined;
   /** Animation storyboards (parity §15). */
-  storyboards?: CadStoryboard[];
   /** Linked PCB designs (parity §16), multiple per design. */
-  electronicsLinks?: CadElectronicsLink[];
+  electronicsLinks?: CadElectronicsLink[] | undefined;
   /** Customisation: toolbar/shortcut/marking/preferences (parity §17). */
-  customisation?: CadCustomisation;
+  customisation?: CadCustomisation | undefined;
+  storyboards?: CadStoryboard[] | undefined;
+  drawings?: CadDrawing[] | undefined;
+  parameters?: CadParameter[] | undefined;
+  /** Sheet-metal rule defaults for flange/bend features (parity §7). */
+  sheetMetalRule?: CadSheetMetalRule | undefined;
   features: CadFeature[];
-  componentDefinitions?: CadComponentDefinition[];
-  components?: CadComponentInstance[];
-  joints?: CadJoint[];
-  motionLinks?: CadMotionLink[];
+  componentDefinitions?: CadComponentDefinition[] | undefined;
+  components?: CadComponentInstance[] | undefined;
+  joints?: CadJoint[] | undefined;
+  motionLinks?: CadMotionLink[] | undefined;
 }
 
 /** Simulation (parity §11): voxel hex-8 FEA studies on the body. */

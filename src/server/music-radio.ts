@@ -50,10 +50,10 @@ const stationInput = z.object({
 });
 
 async function searchRadioBrowser(filters: {
-  name?: string;
-  country?: string;
-  tag?: string;
-  language?: string;
+  name?: string | undefined;
+  country?: string | undefined;
+  tag?: string | undefined;
+  language?: string | undefined;
   limit: number;
 }) {
   const params = radioBrowserSearchParams(filters);

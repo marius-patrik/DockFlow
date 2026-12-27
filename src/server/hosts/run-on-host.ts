@@ -17,7 +17,7 @@ const MAX_OUTPUT = 4 * 1024 * 1024;
 export async function runOnHost(
   host: HostInfo,
   command: string,
-  options: { timeoutMs?: number; stdin?: string } = {},
+  options: { timeoutMs?: number | undefined; stdin?: string | undefined } = {},
 ): Promise<RunResult> {
   const argv = host.kind === 'local' ? ['sh', '-lc', command] : ['ssh', ...sshArgs(host), command];
   const proc = Bun.spawn(argv, {

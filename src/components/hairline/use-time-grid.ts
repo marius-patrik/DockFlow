@@ -99,7 +99,7 @@ type Options = {
   onCommit: (draft: GridDraft) => void;
   /** A press that didn't become a drag: on an event (id) or an empty slot. */
   onTap: (target: { id: string } | { day: number; minute: number }, pointerType: string) => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 };
 
 type Gesture = {

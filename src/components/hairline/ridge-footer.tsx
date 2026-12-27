@@ -23,7 +23,7 @@ export interface RidgeFooterProps {
   /** One short line about the product. */
   tagline?: string | undefined;
   /** A contact link under the tagline, e.g. an email address. */
-  contact?: RidgeLink;
+  contact?: RidgeLink | undefined;
   /** Link columns. */
   columns?: RidgeColumn[];
   /** "auto" follows the theme; "night" keeps the dusk plate on light pages too. */

@@ -30,8 +30,8 @@ function defaultRule(): SmartRule {
 }
 
 interface SmartPlaylistBuilderProps {
-  initialName?: string;
-  initialRules?: SmartPlaylistRules;
+  initialName?: string | undefined;
+  initialRules?: SmartPlaylistRules | undefined;
   onSave: (name: string, rules: SmartPlaylistRules) => void;
   onPreview: (rules: SmartPlaylistRules) => Promise<number>;
   onCancel: () => void;

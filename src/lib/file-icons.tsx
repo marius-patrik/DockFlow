@@ -123,9 +123,9 @@ export function BrandIcon({
   size,
 }: {
   icon: SimpleIcon;
-  className?: string;
-  color?: string;
-  size?: number;
+  className?: string | undefined;
+  color?: string | undefined;
+  size?: number | undefined;
 }) {
   return (
     <svg
@@ -145,7 +145,13 @@ export function BrandIcon({
 const imageExtensions = new Set(['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'ico', 'avif']);
 const textExtensions = new Set(['txt', 'log', 'env', 'example', 'lock', 'gitignore']);
 
-export function FileTypeIcon({ name, className }: { name: string; className?: string }) {
+export function FileTypeIcon({
+  name,
+  className,
+}: {
+  name: string;
+  className?: string | undefined;
+}) {
   const theme = useIconTheme();
   const lower = name.toLowerCase();
   const extension = lower.includes('.') ? (lower.split('.').pop() ?? '') : '';
@@ -201,7 +207,13 @@ export function FileTypeIcon({ name, className }: { name: string; className?: st
   );
 }
 
-export function FolderTypeIcon({ open, className }: { open?: boolean; className?: string }) {
+export function FolderTypeIcon({
+  open,
+  className,
+}: {
+  open?: boolean;
+  className?: string | undefined;
+}) {
   const theme = useIconTheme();
   const mapping = theme.fileMappings[open ? 'folder-open' : 'folder'];
   if (mapping?.icon.startsWith('custom:')) {

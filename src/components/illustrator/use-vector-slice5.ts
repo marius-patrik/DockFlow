@@ -36,7 +36,7 @@ interface Slice5Context {
   dragRef: {
     current: {
       start: Vec;
-      widthPoint?: { nodeId: string; position: number };
+      widthPoint?: { nodeId: string; position: number } | undefined;
     } | null;
   };
 }

@@ -429,7 +429,7 @@ export async function renderFrameLayer(doc: ImageDocument, params: FrameParams):
 export async function renderPathLayer(
   doc: ImageDocument,
   path: WorkPath,
-  style: { stroke?: { color: Rgb; width: number }; fill?: Rgb },
+  style: { stroke?: { color: Rgb; width: number } | undefined; fill?: Rgb | undefined },
 ): Promise<string> {
   const d = pathData(path.points, path.closed);
   const fill = style.fill ? css(style.fill) : 'none';

@@ -30,7 +30,7 @@ export interface WordBox {
   y: number;
   w: number;
   h: number;
-  bold?: boolean;
+  bold?: boolean | undefined;
 }
 
 export interface RectBox {

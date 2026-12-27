@@ -62,8 +62,8 @@ interface World {
   live: boolean;
 }
 interface Latest {
-  onSelect?: FolderFloatProps['onSelect'];
-  onOpenChange?: FolderFloatProps['onOpenChange'];
+  onSelect?: FolderFloatProps['onSelect'] | undefined;
+  onOpenChange?: FolderFloatProps['onOpenChange'] | undefined;
   drift: number;
 }
 
