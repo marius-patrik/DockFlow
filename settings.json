@@ -958,6 +958,23 @@
           ]
         },
         {
+          "key": "general.locationSwitcherIconPosition",
+          "label": "Location selector icon position",
+          "description": "Where the location selector shows the icon of the actual selection (current panel, file or workspace): right of its label, or left beside the pin. Applies immediately.",
+          "type": "select",
+          "default": "right",
+          "options": [
+            {
+              "label": "Right of the label",
+              "value": "right"
+            },
+            {
+              "label": "Left of the label",
+              "value": "left"
+            }
+          ]
+        },
+        {
           "key": "general.toolbarLabels",
           "label": "Global toolbar labels",
           "description": "The global toolbar in the titlebar shows the focused target's actions, then the active tab's tools. Icons only, or icons with text labels. Move or remove the toolbar itself in shell layout edit mode.",
@@ -1499,10 +1516,10 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            {"label": "Inherit", "value": "inherit"},
-            {"label": "Compact", "value": "compact"},
-            {"label": "Comfortable", "value": "comfortable"},
-            {"label": "Spacious", "value": "spacious"}
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
           ]
         },
         {
@@ -1512,10 +1529,10 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            {"label": "Inherit", "value": "inherit"},
-            {"label": "Compact", "value": "compact"},
-            {"label": "Comfortable", "value": "comfortable"},
-            {"label": "Spacious", "value": "spacious"}
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
           ]
         },
         {
@@ -1525,10 +1542,10 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            {"label": "Inherit", "value": "inherit"},
-            {"label": "Compact", "value": "compact"},
-            {"label": "Comfortable", "value": "comfortable"},
-            {"label": "Spacious", "value": "spacious"}
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
           ]
         },
         {
@@ -1538,10 +1555,10 @@
           "type": "select",
           "default": "inherit",
           "options": [
-            {"label": "Inherit", "value": "inherit"},
-            {"label": "Compact", "value": "compact"},
-            {"label": "Comfortable", "value": "comfortable"},
-            {"label": "Spacious", "value": "spacious"}
+            { "label": "Inherit", "value": "inherit" },
+            { "label": "Compact", "value": "compact" },
+            { "label": "Comfortable", "value": "comfortable" },
+            { "label": "Spacious", "value": "spacious" }
           ]
         },
         {

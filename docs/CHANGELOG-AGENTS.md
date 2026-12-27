@@ -5122,3 +5122,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   DiscussionComment fragment), comment edit/delete procedures
   gated in UI on viewerCanUpdate/Delete, shared reaction bar,
   EN/CS/SK. Parity stays 171/5 (remaining boxes have no GitHub API).
+- 2026-12-27: Location selector selection icon moved right of the label by default (`general.locationSwitcherIconPosition` left|right, theme-managed, Settings → Layout); pure resolver `src/lib/location-switcher-icon-position.ts` + unit tests.
