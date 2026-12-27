@@ -576,7 +576,7 @@ const CardNav = ({
                           className: LINK,
                           'aria-label': link.ariaLabel,
                           tabIndex: open ? undefined : -1,
-                          onClick: event => {
+                          onClick: (event: ReactMouseEvent<HTMLElement>) => {
                             onLinkClick?.(link, item, event);
                             setOpen(false);
                           }
