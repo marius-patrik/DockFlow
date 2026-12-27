@@ -1638,3 +1638,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+- 2026-12-27: Styling §M/§O/§R sidebar + toast parameters: sidebar
+  material vars (`--sidebar-material-tint/-blur/-saturation`, chain to
+  shell material, reduce-transparency collapses), tree vars
+  (`--tree-row-height/-indent/-guide-color/-guide-width`, file-tree
+  rows + per-level guides), account avatar vars
+  (`--account-avatar-size/-radius`), preview-tab italic toggle
+  (`editor.previewTabItalic`), toast position + duration settings
+  (`appearance.toastPosition` six placements, top flips stack
+  geometry; `appearance.toastDuration` 2-30s; macOS profile ships
+  top-right). All theme-managed/general, defaults reproduce stock;
+  pure resolvers in `src/lib/toast/`, unit-tested.
+  STYLING-ENGINE 173->178 done.
