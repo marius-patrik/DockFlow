@@ -1,0 +1,342 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { type RouterOutputs, useTRPC } from '@/lib/trpc';
+
+type Doc = RouterOutputs['image']['get'];
+const labelCls = 'text-[11px] opacity-70';
+const inputCls = 'w-full rounded border bg-transparent px-1 py-0.5 text-xs';
+
+const SLIDERS = [
+  ['exposure', 'Exposure', -5, 5, 0.1],
+  ['contrast', 'Contrast', -100, 100, 1],
+  ['highlights', 'Highlights', -100, 100, 1],
+  ['shadows', 'Shadows', -100, 100, 1],
+  ['whites', 'Whites', -100, 100, 1],
+  ['blacks', 'Blacks', -100, 100, 1],
+  ['texture', 'Texture', -100, 100, 1],
+  ['clarity', 'Clarity', -100, 100, 1],
+  ['dehaze', 'Dehaze', -100, 100, 1],
+  ['vibrance', 'Vibrance', -100, 100, 1],
+  ['saturation', 'Saturation', -100, 100, 1],
+] as const;
+type SliderKey = (typeof SLIDERS)[number][0];
+
+/** Slice 7 panel section: Camera Raw develop (non-destructive, source +
+ * settings stored on the layer), local masks, presets/snapshots, and the
+ * HDR / Photomerge / focus-stack / stack-statistics merges over visible
+ * layers. All pixel work is server-side (image.raw* / merge procedures). */
+export function RawSection({
+  doc,
+  activeLayer,
+  onDone,
+}: {
+  doc: Doc;
+  activeLayer: string | null;
+  onDone: () => void;
+}) {
+  const trpc = useTRPC();
+  const onSuccess = { onSuccess: onDone };
+  const develop = useMutation(trpc.image.rawDevelop.mutationOptions(onSuccess));
+  const reset = useMutation(trpc.image.rawReset.mutationOptions(onSuccess));
+  const snapshot = useMutation(trpc.image.rawSnapshot.mutationOptions(onSuccess));
+  const savePreset = useMutation(trpc.image.rawSavePreset.mutationOptions(onSuccess));
+  const mergeHdr = useMutation(trpc.image.mergeHdr.mutationOptions(onSuccess));
+  const photomerge = useMutation(trpc.image.photomerge.mutationOptions(onSuccess));
+  const focusStack = useMutation(trpc.image.focusStack.mutationOptions(onSuccess));
+  const stackStats = useMutation(trpc.image.stackStatistics.mutationOptions(onSuccess));
+  const presets = useQuery(trpc.image.rawPresets.queryOptions({ id: doc.id }));
+  const layer = doc.layers.find((l) => l.id === activeLayer);
+  const [values, setValues] = useState<Record<SliderKey, number>>({
+    exposure: 0,
+    contrast: 0,
+    highlights: 0,
+    shadows: 0,
+    whites: 0,
+    blacks: 0,
+    texture: 0,
+    clarity: 0,
+    dehaze: 0,
+    vibrance: 0,
+    saturation: 0,
+  });
+  const [whiteBalance, setWhiteBalance] = useState<
+    | 'as-shot'
+    | 'auto'
+    | 'daylight'
+    | 'cloudy'
+    | 'shade'
+    | 'tungsten'
+    | 'fluorescent'
+    | 'flash'
+    | 'custom'
+  >('as-shot');
+  const [temperature, setTemperature] = useState(5500);
+  const [tint, setTint] = useState(0);
+  const [profile, setProfile] = useState<
+    'color' | 'monochrome' | 'landscape' | 'portrait' | 'vivid' | 'flat'
+  >('color');
+  const [maskKind, setMaskKind] = useState<'none' | 'radial' | 'linear' | 'luminance-range'>(
+    'none',
+  );
+  const [maskExposure, setMaskExposure] = useState(1);
+  const [presetName, setPresetName] = useState('');
+  const visibleIds = doc.layers.filter((l) => l.visible).map((l) => l.id);
+  const settings = { ...values, whiteBalance, temperature, tint, profile };
+  const masks =
+    maskKind === 'none'
+      ? []
+      : [
+          {
+            kind: maskKind,
+            feather: 60,
+            x0: doc.width / 2,
+            y0: doc.height / 2,
+            x1: doc.width,
+            y1: doc.height,
+            radiusX: doc.width / 3,
+            radiusY: doc.height / 3,
+            luminance: 50,
+            range: 40,
+            settings: { exposure: maskExposure },
+          },
+        ];
+  return (
+    <div className="space-y-2 border-t pt-2">
+      <div className="text-xs font-semibold">Camera Raw &amp; Merge</div>
+      {layer?.rawSettings ? (
+        <div className={labelCls}>
+          Developed layer — sliders re-render from the untouched source.
+        </div>
+      ) : null}
+      <div className="grid grid-cols-2 gap-1">
+        <label className={labelCls}>
+          Profile
+          <select
+            className={inputCls}
+            value={profile}
+            onChange={(e) => setProfile(e.target.value as typeof profile)}
+          >
+            {['color', 'monochrome', 'landscape', 'portrait', 'vivid', 'flat'].map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={labelCls}>
+          White balance
+          <select
+            className={inputCls}
+            value={whiteBalance}
+            onChange={(e) => setWhiteBalance(e.target.value as typeof whiteBalance)}
+          >
+            {[
+              'as-shot',
+              'auto',
+              'daylight',
+              'cloudy',
+              'shade',
+              'tungsten',
+              'fluorescent',
+              'flash',
+              'custom',
+            ].map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={labelCls}>
+          Temperature {temperature}K
+          <input
+            type="range"
+            min={2000}
+            max={12000}
+            step={50}
+            value={temperature}
+            onChange={(e) => {
+              setTemperature(Number(e.target.value));
+              setWhiteBalance('custom');
+            }}
+            className="w-full"
+          />
+        </label>
+        <label className={labelCls}>
+          Tint {tint}
+          <input
+            type="range"
+            min={-150}
+            max={150}
+            value={tint}
+            onChange={(e) => setTint(Number(e.target.value))}
+            className="w-full"
+          />
+        </label>
+      </div>
+      {SLIDERS.map(([key, label, min, max, step]) => (
+        <label key={key} className={`${labelCls} block`}>
+          {label} {values[key]}
+          <input
+            type="range"
+            min={min}
+            max={max}
+            step={step}
+            value={values[key]}
+            onChange={(e) => setValues({ ...values, [key]: Number(e.target.value) })}
+            className="w-full"
+          />
+        </label>
+      ))}
+      <div className="grid grid-cols-2 gap-1">
+        <label className={labelCls}>
+          Local mask
+          <select
+            className={inputCls}
+            value={maskKind}
+            onChange={(e) => setMaskKind(e.target.value as typeof maskKind)}
+          >
+            <option value="none">none</option>
+            <option value="radial">radial gradient</option>
+            <option value="linear">linear gradient</option>
+            <option value="luminance-range">luminance range</option>
+          </select>
+        </label>
+        <label className={labelCls}>
+          Mask exposure {maskExposure}
+          <input
+            type="range"
+            min={-3}
+            max={3}
+            step={0.1}
+            value={maskExposure}
+            onChange={(e) => setMaskExposure(Number(e.target.value))}
+            className="w-full"
+          />
+        </label>
+      </div>
+      <div className="flex flex-wrap gap-1">
+        <Button
+          size="sm"
+          disabled={!activeLayer || develop.isPending}
+          onClick={() =>
+            activeLayer && develop.mutate({ id: doc.id, layerId: activeLayer, settings, masks })
+          }
+        >
+          Develop
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!activeLayer}
+          onClick={() =>
+            activeLayer &&
+            develop.mutate({ id: doc.id, layerId: activeLayer, settings, masks, asNewLayer: true })
+          }
+        >
+          As new layer
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!activeLayer}
+          onClick={() => activeLayer && reset.mutate({ id: doc.id, layerId: activeLayer })}
+        >
+          Reset
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!activeLayer}
+          onClick={() =>
+            activeLayer &&
+            snapshot.mutate({
+              id: doc.id,
+              layerId: activeLayer,
+              name: `Snapshot ${new Date().toLocaleTimeString()}`,
+            })
+          }
+        >
+          Snapshot
+        </Button>
+      </div>
+      <div className="flex flex-wrap gap-1">
+        {(presets.data ?? []).map((preset) => (
+          <Button
+            key={preset.id}
+            size="sm"
+            variant="outline"
+            disabled={!activeLayer}
+            onClick={() =>
+              activeLayer &&
+              develop.mutate({
+                id: doc.id,
+                layerId: activeLayer,
+                settings: preset.settings,
+                masks: [],
+              })
+            }
+          >
+            {preset.name}
+          </Button>
+        ))}
+      </div>
+      <div className="flex gap-1">
+        <input
+          className={inputCls}
+          placeholder="Preset name"
+          value={presetName}
+          onChange={(e) => setPresetName(e.target.value)}
+        />
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!presetName.trim()}
+          onClick={() => savePreset.mutate({ id: doc.id, name: presetName.trim(), settings })}
+        >
+          Save preset
+        </Button>
+      </div>
+      <div className={labelCls}>
+        Merges use the {visibleIds.length} visible layer{visibleIds.length === 1 ? '' : 's'}.
+      </div>
+      <div className="flex flex-wrap gap-1">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={visibleIds.length < 2}
+          onClick={() => mergeHdr.mutate({ id: doc.id, layerIds: visibleIds })}
+        >
+          Merge to HDR
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={visibleIds.length < 2}
+          onClick={() =>
+            photomerge.mutate({ id: doc.id, layerIds: visibleIds, contentAwareFill: true })
+          }
+        >
+          Photomerge
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={visibleIds.length < 2}
+          onClick={() => focusStack.mutate({ id: doc.id, layerIds: visibleIds })}
+        >
+          Focus stack
+        </Button>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={visibleIds.length < 1}
+          onClick={() => stackStats.mutate({ id: doc.id, layerIds: visibleIds, mode: 'median' })}
+        >
+          Stack median
+        </Button>
+      </div>
+    </div>
+  );
+}
