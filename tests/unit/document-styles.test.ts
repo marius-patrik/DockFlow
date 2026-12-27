@@ -1,13 +1,23 @@
 import { describe, expect, test } from 'bun:test';
 import {
   characterStyleCss,
+  customStyleCssRules,
   DOCUMENT_STYLES,
   documentStyle,
+  exportStylesJson,
   headingStyleId,
+  importStylesJson,
+  mergeImportedStyles,
+  normalizeCustomStyles,
   normalizeStyleId,
   paragraphStyleCss,
   resolveDocumentStyle,
+  styleCatalogue,
+  styleDescription,
+  styleFromSelection,
+  styleShortcutMatches,
   stylesInUse,
+  styleUpdatedFromSelection,
   typstStyleDefinitions,
   typstStyleFunction,
 } from '../../src/lib/document/styles';
@@ -200,5 +210,121 @@ describe('typst style round-trip', () => {
     const { source } = tiptapToTypst(doc);
     expect(source).not.toContain('dockflow-style');
     expect(source.trim()).toBe('x');
+  });
+});
+
+describe('user styles', () => {
+  const custom = normalizeCustomStyles([
+    {
+      id: 'user-callout-x1',
+      name: 'Callout',
+      kind: 'paragraph',
+      basedOn: 'quote',
+      paragraph: { spaceAfterPt: 20, junk: true },
+      character: { bold: true, color: '#FF0000', format: { fontSizePt: 14 } },
+      shortcut: 'Mod-Alt-5',
+    },
+    {
+      id: 'title',
+      name: 'Title',
+      kind: 'paragraph',
+      basedOn: 'normal',
+      character: { format: { fontSizePt: 40 } },
+    },
+    { id: 'evil', name: 'Nope', kind: 'paragraph' },
+    { id: 'user-callout-x1', name: 'Dupe', kind: 'paragraph' },
+    'junk',
+  ]);
+
+  test('normalize keeps user styles + built-in overrides, drops junk', () => {
+    expect(custom.map((style) => style.id)).toEqual(['user-callout-x1', 'title']);
+    expect(custom[0].custom).toBe(true);
+    expect(custom[0].character.color).toBe('#ff0000');
+    expect(normalizeCustomStyles('nope')).toEqual([]);
+  });
+
+  test('catalogue overrides built-ins and resolves through based-on', () => {
+    const catalogue = styleCatalogue(custom);
+    expect(documentStyle('title', catalogue)?.custom).toBe(true);
+    expect(resolveDocumentStyle('title', catalogue)?.character.format.fontSizePt).toBe(40);
+    const callout = resolveDocumentStyle('user-callout-x1', catalogue);
+    // Italic + centring inherited from Quote, own values win.
+    expect(callout?.character.italic).toBe(true);
+    expect(callout?.textAlign).toBe('center');
+    expect(callout?.paragraph.spaceAfterPt).toBe(20);
+    expect(normalizeStyleId('user-callout-x1', 'paragraph', catalogue)).toBe('user-callout-x1');
+    expect(normalizeStyleId('user-callout-x1', 'paragraph')).toBeNull();
+  });
+
+  test('based-on falls back safely for self/cross-kind references', () => {
+    const [style] = normalizeCustomStyles([
+      { id: 'user-loop-1', name: 'Loop', kind: 'paragraph', basedOn: 'user-loop-1' },
+    ]);
+    expect(style.basedOn).toBe('normal');
+  });
+
+  test('create from selection + update to match selection', () => {
+    const captured = {
+      paragraphStyleId: 'quote',
+      characterStyleId: null,
+      textAlign: 'center' as const,
+      paragraph: { spaceBeforePt: 6 },
+      character: { italic: true, format: { fontSizePt: 13 } },
+    };
+    const made = styleFromSelection('Môj štýl', 'paragraph', captured, custom, 'abc123');
+    expect(made.id).toBe('user-moj-styl-abc123');
+    expect(made.basedOn).toBe('quote');
+    const updated = styleUpdatedFromSelection(made, {
+      ...captured,
+      textAlign: 'right',
+      paragraph: { spaceBeforePt: 12 },
+    });
+    expect(updated.id).toBe(made.id);
+    expect(updated.textAlign).toBe('right');
+    expect(updated.paragraph.spaceBeforePt).toBe(12);
+  });
+
+  test('inspector description, CSS rules, organizer round-trip', () => {
+    const catalogue = styleCatalogue(custom);
+    const resolved = resolveDocumentStyle('user-callout-x1', catalogue);
+    expect(resolved && styleDescription(resolved)).toContain('Based on: Quote');
+    const rules = customStyleCssRules(custom);
+    expect(rules).toContain('[data-style-id="user-callout-x1"]');
+    // Built-in override rules are !important; user rules are not.
+    expect(rules).toContain('font-size: 40pt !important');
+    expect(rules).not.toContain('14pt !important');
+    const imported = importStylesJson(exportStylesJson(custom));
+    expect(imported?.map((style) => style.id)).toEqual(['user-callout-x1', 'title']);
+    expect(importStylesJson('not json')).toBeNull();
+    expect(mergeImportedStyles(custom, imported ?? [])).toHaveLength(2);
+  });
+
+  test('style shortcuts match Mod/Alt/Shift exactly', () => {
+    const event = { key: '5', ctrlKey: true, metaKey: false, altKey: true, shiftKey: false };
+    expect(styleShortcutMatches('Mod-Alt-5', event)).toBe(true);
+    expect(styleShortcutMatches('Mod-Alt-5', { ...event, shiftKey: true })).toBe(false);
+    expect(styleShortcutMatches('Mod-5', event)).toBe(false);
+    expect(styleShortcutMatches(null, event)).toBe(false);
+    expect(styleShortcutMatches('bogus', event)).toBe(false);
+  });
+
+  test('typst round-trip carries custom definitions in the marker', () => {
+    const doc = {
+      type: 'doc',
+      content: [
+        {
+          type: 'paragraph',
+          attrs: { styleId: 'user-callout-x1' },
+          content: [{ type: 'text', text: 'Watch out' }],
+        },
+      ],
+    };
+    const { source } = tiptapToTypst(doc, custom);
+    expect(source).toContain('// dockflow-styles:');
+    expect(source).toContain('#let dockflow-style-user-callout-x1(body)');
+    expect(source).toContain('#dockflow-style-user-callout-x1[Watch out]');
+    const parsed = typstToTiptap(source);
+    expect(parsed.styles.map((style) => style.id)).toEqual(['user-callout-x1', 'title']);
+    expect(parsed.doc.content?.[0].attrs?.styleId).toBe('user-callout-x1');
   });
 });

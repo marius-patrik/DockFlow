@@ -20,7 +20,11 @@ import {
   typstLeading,
 } from '../lib/document/paragraph-format';
 import {
+  DOCUMENT_STYLES,
+  type DocumentStyle,
+  normalizeCustomStyles,
   normalizeStyleId,
+  styleCatalogue,
   stylesInUse,
   typstStyleDefinitions,
   typstStyleFunction,
@@ -56,6 +60,14 @@ import { DEFAULT_PAGE_SETUP, type PageSetup, type TiptapNode } from '../lib/docu
  */
 
 export type { TiptapNode };
+
+/**
+ * Catalogue for the current synchronous serialize/parse pass
+ * (built-ins + the document's custom styles). Both entry points are
+ * synchronous with no awaits inside, so a module slot is safe and
+ * avoids threading the catalogue through every recursive helper.
+ */
+let activeCatalogue: DocumentStyle[] = DOCUMENT_STYLES;
 
 // ---------------------------------------------------------------------------
 // Escaping
@@ -218,6 +230,7 @@ function inlineToTypst(node: TiptapNode, unsupported: Set<string>): string {
   const characterStyleId = normalizeStyleId(
     marks.find((mark) => mark.type === 'characterStyle')?.attrs?.styleId,
     'character',
+    activeCatalogue,
   );
   if (characterStyleId) out = `#${typstStyleFunction(characterStyleId)}[${out}]`;
   const link = marks.find((mark) => mark.type === 'link');
@@ -399,7 +412,7 @@ function blockToTypst(node: TiptapNode, unsupported: Set<string>, depth: number)
     case 'paragraph': {
       const body = inlinesToTypst(node, unsupported);
       if (!body) return '';
-      const styleId = normalizeStyleId(node.attrs?.styleId, 'paragraph');
+      const styleId = normalizeStyleId(node.attrs?.styleId, 'paragraph', activeCatalogue);
       const styled =
         styleId && styleId !== 'normal' && !styleId.startsWith('heading-')
           ? `#${typstStyleFunction(styleId)}[${body}]`
@@ -446,18 +459,31 @@ export interface TypstSerializeResult {
   unsupported: string[];
 }
 
-export function tiptapToTypst(doc: unknown): TypstSerializeResult {
-  const unsupported = new Set<string>();
-  const root = doc as TiptapNode | null;
-  const blocks = (root?.content ?? [])
-    .map((node) => blockToTypst(node, unsupported, 0))
-    .filter((block) => block.trim().length > 0);
-  // Heading styles render as Typst headings, so they need no function.
-  const definitions = typstStyleDefinitions(
-    [...stylesInUse(doc)].filter((id) => !id.startsWith('heading-')),
-  );
-  const source = [...definitions, ...blocks].join('\n\n');
-  return { source: `${source}\n`, unsupported: [...unsupported] };
+export function tiptapToTypst(
+  doc: unknown,
+  customStyles: DocumentStyle[] = [],
+): TypstSerializeResult {
+  const custom = normalizeCustomStyles(customStyles);
+  activeCatalogue = styleCatalogue(custom);
+  try {
+    const unsupported = new Set<string>();
+    const root = doc as TiptapNode | null;
+    const blocks = (root?.content ?? [])
+      .map((node) => blockToTypst(node, unsupported, 0))
+      .filter((block) => block.trim().length > 0);
+    // Heading styles render as Typst headings, so they need no function.
+    const definitions = typstStyleDefinitions(
+      [...stylesInUse(doc, activeCatalogue)].filter((id) => !id.startsWith('heading-')),
+      activeCatalogue,
+    );
+    // Custom definitions ride a marker comment so parse can restore
+    // them exactly (the #let functions carry the rendering).
+    const marker = custom.length ? [`// dockflow-styles: ${JSON.stringify(custom)}`] : [];
+    const source = [...marker, ...definitions, ...blocks].join('\n\n');
+    return { source: `${source}\n`, unsupported: [...unsupported] };
+  } finally {
+    activeCatalogue = DOCUMENT_STYLES;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -530,7 +556,7 @@ export function parseTypstInlines(input: string): TiptapNode[] {
         // Character style call emitted by the serializer.
         re: /^#dockflow-style-([a-z0-9-]+)\[((?:[^[\]]|\[(?:[^[\]]|\[[^\]]*\])*\])*)\]/,
         handle: (m) => {
-          const styleId = normalizeStyleId(m[1], 'character');
+          const styleId = normalizeStyleId(m[1], 'character', activeCatalogue);
           out.push(
             ...parseTypstInlines(m[2]).map((node) =>
               styleId
@@ -986,7 +1012,7 @@ function unwrapParagraphFormat(
     }
     const styled = /^#dockflow-style-([a-z0-9-]+)\[(.*)\]\s*$/.exec(text);
     if (styled) {
-      const styleId = normalizeStyleId(styled[1], 'paragraph');
+      const styleId = normalizeStyleId(styled[1], 'paragraph', activeCatalogue);
       if (styleId) attrs.styleId = styleId;
       text = styled[2];
       wrapped = true;
@@ -1059,7 +1085,29 @@ function listNodeFromLines(lines: string[], attrs?: Record<string, unknown>): Ti
   return build(0, items[0].depth).node;
 }
 
-export function typstToTiptap(source: string): { doc: TiptapNode; unsupported: string[] } {
+export function typstToTiptap(source: string): {
+  doc: TiptapNode;
+  unsupported: string[];
+  styles: DocumentStyle[];
+} {
+  const marker = /^\/\/ dockflow-styles: (.+)$/m.exec(source);
+  let styles: DocumentStyle[] = [];
+  if (marker) {
+    try {
+      styles = normalizeCustomStyles(JSON.parse(marker[1]));
+    } catch {
+      styles = [];
+    }
+  }
+  activeCatalogue = styleCatalogue(styles);
+  try {
+    return { ...parseTypstDocument(source), styles };
+  } finally {
+    activeCatalogue = DOCUMENT_STYLES;
+  }
+}
+
+function parseTypstDocument(source: string): { doc: TiptapNode; unsupported: string[] } {
   const unsupported = new Set<string>();
   const blocks: TiptapNode[] = [];
   const lines = source.split('\n');
@@ -1098,6 +1146,10 @@ export function typstToTiptap(source: string): { doc: TiptapNode; unsupported: s
     }
     // Style definitions emitted by the serializer: the catalogue in
     // src/lib/document/styles.ts is the source of truth on re-import.
+    if (/^\/\/ dockflow-styles:/.test(line.trim())) {
+      i += 1;
+      continue;
+    }
     if (/^\s*#let dockflow-style-[a-z0-9-]+\(body\)/.test(line)) {
       i += 1;
       continue;

@@ -4,6 +4,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { documentStates } from '../db/document-schema';
+import { normalizeCustomStyles } from '../lib/document/styles';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
 import {
@@ -139,6 +140,7 @@ const stateInput = z.object({
   source: z.string().max(2_000_000).nullable(),
   pageSetup: pageSetupInput,
   comments: z.array(commentInput).max(1000),
+  styles: z.array(z.unknown()).max(200).optional().default([]),
   title: z.string().max(500),
   updatedAt: z.string().max(64),
 });
@@ -147,6 +149,7 @@ function rowToState(row: typeof documentStates.$inferSelect) {
   const settings = (row.settings ?? {}) as {
     pageSetup?: z.infer<typeof pageSetupInput>;
     comments?: z.infer<typeof commentInput>[];
+    styles?: unknown;
   };
   return {
     mode: row.mode as z.infer<typeof stateInput>['mode'],
@@ -162,6 +165,7 @@ function rowToState(row: typeof documentStates.$inferSelect) {
       pageNumbers: true,
     },
     comments: settings.comments ?? [],
+    styles: normalizeCustomStyles(settings.styles),
     title: row.title,
     updatedAt: row.updatedAt.toISOString(),
   };
@@ -334,6 +338,7 @@ const typstProcedures = t.router({
     .input(
       z.object({
         doc: jsonValueWithinBytes(MAX_STATE_BYTES),
+        styles: z.array(z.unknown()).max(200).optional(),
         pageSetup: pageSetupInput.optional(),
         includePreamble: z.boolean().default(false),
       }),
@@ -342,7 +347,7 @@ const typstProcedures = t.router({
       if (JSON.stringify(input.doc ?? null).length > MAX_STATE_BYTES) {
         throw new TRPCError({ code: 'PAYLOAD_TOO_LARGE', message: 'Document too large' });
       }
-      const { source, unsupported } = tiptapToTypst(input.doc);
+      const { source, unsupported } = tiptapToTypst(input.doc, normalizeCustomStyles(input.styles));
       return {
         source:
           input.includePreamble && input.pageSetup
@@ -415,7 +420,11 @@ export const documentRouter = t.router({
           mode: input.state.mode,
           content: input.state.doc ?? null,
           sourceText: input.state.source,
-          settings: { pageSetup: input.state.pageSetup, comments: input.state.comments },
+          settings: {
+            pageSetup: input.state.pageSetup,
+            comments: input.state.comments,
+            styles: normalizeCustomStyles(input.state.styles),
+          },
           updatedAt,
         };
         await db

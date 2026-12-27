@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { DocumentStyle } from '@/lib/document/styles';
 import { DEFAULT_PAGE_SETUP, type PageSetup } from '@/lib/document-types';
 import { useAppStore } from '@/store/app-store';
 import type { RouterInputs, RouterOutputs } from './trpc';
@@ -390,6 +391,8 @@ export interface DocumentStateData {
   source: string | null;
   pageSetup: DocumentPageSetup;
   comments: DocumentComment[];
+  /** User-defined styles + built-in overrides for this document. */
+  styles: DocumentStyle[];
   title: string;
   updatedAt: string;
 }
@@ -421,6 +424,7 @@ const documentMirrorSchema = z.object({
       resolved: z.boolean(),
     }),
   ),
+  styles: z.array(z.unknown()).max(200).optional().default([]),
   title: z.string(),
   updatedAt: z.string(),
 });
