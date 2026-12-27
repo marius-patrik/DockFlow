@@ -5220,3 +5220,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   symlink to `.agents/notes`, so existing `docs/…` references in code,
   plans and parity checklists keep resolving. Git pathspecs and the
   risk-tier ADR rule use the real `.agents/notes/…` path.
+
+- 2026-12-27: Windows XP profile (`profiles/windows-xp/`, 7 data
+  layers, lazy-loaded like other non-default profiles): Luna blue
+  gradient taskbar/title bars, green labelled Start button (new
+  general `--activitybar-start-*` theme vars + label, consumed by the
+  shared start button), beige #ece9d8 surfaces, Tahoma/Lucida
+  Console, red close + blue caption buttons, taskbar labels always,
+  omnibar hidden, sound cues on at 35% (`general.soundEnabled/Volume`
+  now theme-managed). No profile special-case components.
