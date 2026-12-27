@@ -8,12 +8,13 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
 import { checkFile } from './import-boundaries';
+import { scanText as scanArtefacts } from './merge-artefacts';
 import { classifyRisk } from './risk-tier';
 import { credentialFilenameRule, scanText } from './secret-scan';
 import { adoptedFlags, countDiagnostics } from './strict-plus';
 import { decodePng, diffPng, encodePng, evaluateVisual } from './visual-regression';
-import { evaluateGuard } from './worktree-guard';
 import { classifyWorktree, parseWorktreePorcelain } from './worktree-audit';
+import { evaluateGuard } from './worktree-guard';
 
 let failures = 0;
 function check(name: string, ok: boolean, detail = '') {
@@ -263,6 +264,22 @@ check(
     classifyWorktree({ ...base, merged: true, dirty: false, ageDays: 0 }) === 'safe-remove' &&
       classifyWorktree({ ...base, merged: true, dirty: true, ageDays: 0 }) === 'merged-dirty' &&
       classifyWorktree({ ...base, merged: false, dirty: null, ageDays: 9 }) === 'stale',
+  );
+}
+
+// Merge-artefact gate (autonomy item 17): markers assembled at runtime
+// so this file passes its own gate.
+{
+  const marker = '<'.repeat(7) + ' HEAD';
+  check(
+    'merge-artefacts flags conflict marker + duplicate JSON key',
+    scanArtefacts('src/x.ts', `a\n${marker}\nb`).length === 1 &&
+      scanArtefacts('profiles/x/color.json', '{"a":1,"a":2}')[0]?.rule === 'duplicate-json-key',
+  );
+  check(
+    'merge-artefacts passes clean text + nested JSON key reuse',
+    scanArtefacts('docs/x.md', 'Title\n============\n').length === 0 &&
+      scanArtefacts('x.json', '{"a":{"a":1}}').length === 0,
   );
 }
 

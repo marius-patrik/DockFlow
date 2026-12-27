@@ -180,6 +180,9 @@ await run('import boundaries', ['bun', 'scripts/import-boundaries.ts']);
 // Secret scan (autonomy item 11): tracked files carry no credentials;
 // --history mode is the pre-push sweep (scripts/secret-scan.ts).
 await run('secret scan', ['bun', 'scripts/secret-scan.ts']);
+// Merge-artefact gate (autonomy item 17): no conflict markers, fused
+// whats-new entries, or duplicate/invalid JSON from parallel merges.
+await run('merge artefacts', ['bun', 'scripts/merge-artefacts.ts']);
 
 // --- Dead code (knip vs knip-baseline.json) -------------------------------
 // Baseline holds intentional exports (shadcn/ui primitives etc.). New dead

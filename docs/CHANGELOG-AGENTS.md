@@ -5147,3 +5147,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   preview, Effects sidebar section EN/CS/SK,
   `video.effectsCatalogue/effectsChainEvaluate` auto-MCP; parity
   306 checked / 168 open; unit 7/7 + smoke check.
+- 2026-12-27 autonomy item 17: merge-artefact gate
+  (`scripts/merge-artefacts.ts`, in verify, no baseline) — conflict
+  markers, fused whats-new entries (duplicate/missing
+  date/title/surface), duplicate JSON keys + invalid JSON in tracked
+  files; `--staged`/paths/`--json`. First run caught
+  `profiles/macos/color.json` invalid on main (fused merge, missing
+  comma), repaired same-change. Unit tests
+  `tests/unit/merge-artefacts.test.ts` + autonomy-smoke checks.
+  Tier 3 (verify gate) — flag for Patrik review at merge.

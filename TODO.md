@@ -41,9 +41,11 @@ Priority tracks, ahead of Active.
 - [ ] **6** Code-quality next split (github + video splits built
       merge-pending; browser-engine split merged)
 - [ ] **7** Autonomy next slice (visual regression, import
-      boundaries, nested AGENTS.md, secret scan merged;
-      hotspot-rank + flaky-quarantine + worktree-audit built
-      merge-pending; `docs/plans/autonomy.md`)
+      boundaries, nested AGENTS.md, secret scan, worktree-audit
+      merged; hotspot-rank + flaky-quarantine + evidence-bundle +
+      metrics + failure-recovery + merge-forecast +
+      merge-artefacts gate (item 17, `agent/autonomy-merge-artefacts`)
+      built merge-pending; `docs/plans/autonomy.md`)
 - [ ] **8** Integration verify 5 (`agent/integration-verify-5`)
 - [ ] **9** Merge-backlog lander (49 branches landed 21:56;
       land the rest serially)
