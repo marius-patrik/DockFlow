@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Fields ask for the right keyboard: email, URL, search and numbers, no autocapitalised passwords or tokens',
+    surface: 'Everywhere',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Geometry probe in layout edit mode: every spacing junction measured live against the token',
     surface: 'Edit shell layout',
   },

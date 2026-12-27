@@ -2673,3 +2673,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   existing sculpt procedures auto-MCP. Unit tests 13/13 new
   (`blender-sculpt-stroke`), blender smoke all ok. Parity boxes stay
   unchecked per convention (715 open), §6 annotations updated.
+- 2026-12-27: UX phase 29 input attributes (docs/plans/ux-phase29.md):
+  pure `src/lib/input-attributes/` resolver (type → keyboard,
+  identity name/id → autocomplete token with mention-only fields
+  excluded, code-like tokens → no capitalise/autocorrect/spellcheck
+  incl. password reveal) wired into the shared `Input` with caller
+  props winning; §18 P0 box flipped, unit tests 10/10, Biome clean.
