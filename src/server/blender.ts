@@ -78,6 +78,7 @@ import { refreshAllTextMeshes, refreshTextMesh, textProcedures } from './blender
 import { textInput } from './blender-text-input';
 import { uvProcedures } from './blender-uv';
 import { volumeProcedures } from './blender-volume';
+import { worldInput, worldProcedures } from './blender-worlds';
 import {
   pointCloudInput,
   pointCloudPresetInput,
@@ -271,6 +272,8 @@ const documentInput = z
     materials: z.array(materialInput).max(10000).optional(),
     images: z.array(imageInput).max(64).optional(),
     nodeGroups: z.array(nodeGroupInput).max(256).optional(),
+    worlds: z.array(worldInput).max(64).optional(),
+    activeWorldId: z.string().max(100).optional(),
   })
   .refine((doc) => Buffer.byteLength(JSON.stringify(doc), 'utf8') <= MAX_DOCUMENT_BYTES, {
     message: 'Scene document exceeds 16 MB',
@@ -945,6 +948,7 @@ export const blenderRouter = t.router({
   ...nodeGroupProcedures,
   ...imageProcedures,
   ...bakingProcedures,
+  ...worldProcedures,
   exportGltf: protectedProcedure
     .input(z.object({ sceneId: z.number().int() }))
     .query(async ({ ctx, input }) => {

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { shaderNodeTreeInput } from './blender-materials-input';
 
 /** Zod boundary for empty/light/camera/speaker data (slice 12).
  * Ranges are generous; normalize* in scene-objects.ts clamps and
@@ -47,6 +48,8 @@ export const lightInput = z.object({
   useCustomDistance: z.boolean(),
   cutoffDistance: finite,
   specularFactor: finite,
+  useNodes: z.boolean().optional(),
+  nodeTree: shaderNodeTreeInput.optional(),
 });
 
 export const cameraInput = z.object({
