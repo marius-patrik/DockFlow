@@ -91,7 +91,7 @@ export function WorkspaceSearchResults({
         label: line ? `Open at line ${line}` : 'Open',
         onSelect: () => {
           openFile(path);
-          if (line) requestLineReveal(path, line);
+          if (line) requestLineReveal(path, line, { query, options: options ?? {} });
         },
       },
       {
@@ -119,7 +119,7 @@ export function WorkspaceSearchResults({
 
   const open = (path: string, line: number | null) => {
     openFile(path);
-    if (line) requestLineReveal(path, line);
+    if (line) requestLineReveal(path, line, { query, options: options ?? {} });
   };
 
   const renderPreview = (result: SearchMatchResult) => {
@@ -130,7 +130,7 @@ export function WorkspaceSearchResults({
       return segment.match ? (
         <mark
           key={key}
-          className="rounded-[2px] bg-[var(--search-match-background,var(--accent))] text-inherit"
+          className="rounded-[2px] bg-[var(--search-match-background)] text-[var(--search-match-foreground,inherit)] outline outline-1 outline-[var(--search-match-border,transparent)]"
         >
           {segment.text}
         </mark>
@@ -138,6 +138,23 @@ export function WorkspaceSearchResults({
         <span key={key}>{segment.text}</span>
       );
     });
+  };
+
+  const renderContext = (result: SearchMatchResult, side: 'before' | 'after') => {
+    const lines = side === 'before' ? result.contextBefore : result.contextAfter;
+    if (!lines || lines.length === 0) return null;
+    return lines.map((entry) => (
+      <span
+        key={`${side}-${entry.line}`}
+        className={cn(
+          'w-full truncate font-mono text-xs text-[var(--search-context-foreground,var(--muted-foreground))] opacity-70',
+          !grouped && 'pl-6',
+        )}
+      >
+        <span className="mr-1.5 opacity-70">{entry.line}</span>
+        {entry.preview}
+      </span>
+    ));
   };
 
   const renderMatch = (result: SearchMatchResult) => {
@@ -183,6 +200,7 @@ export function WorkspaceSearchResults({
               ) : null}
             </span>
           ) : null}
+          {renderContext(result, 'before')}
           {result.preview && result.preview !== result.path ? (
             <span
               className={cn(
@@ -194,6 +212,7 @@ export function WorkspaceSearchResults({
               {renderPreview(result)}
             </span>
           ) : null}
+          {renderContext(result, 'after')}
           {replacePreview && result.line !== null && result.preview
             ? (() => {
                 let replaced: string | null = null;

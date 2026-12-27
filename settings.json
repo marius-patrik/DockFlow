@@ -2355,6 +2355,16 @@
           "default": false
         },
         {
+          "key": "search.searchEditor.defaultNumberOfContextLines",
+          "label": "Search editor context lines",
+          "description": "Context lines shown around each match in a new search editor (0-10).",
+          "type": "number",
+          "default": 1,
+          "min": 0,
+          "max": 10,
+          "step": 1
+        },
+        {
           "key": "git.enableSmartCommit",
           "label": "Git smart commit",
           "description": "Allow committing with nothing staged by staging all changes first.",

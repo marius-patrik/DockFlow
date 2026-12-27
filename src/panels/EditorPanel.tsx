@@ -50,11 +50,30 @@ import {
   applyFileSaveOptions,
   resolveFileSaveOptions,
 } from '@/lib/workbench-options/apply-file-save-options';
+import { findMatchRanges } from '@/lib/workspace-search/find-match-ranges';
 import { useAppStore } from '@/store/app-store';
 
 type RevealableEditor = {
   revealLineInCenter: (line: number) => void;
   setPosition: (position: { lineNumber: number; column: number }) => void;
+  setSelection: (range: {
+    startLineNumber: number;
+    startColumn: number;
+    endLineNumber: number;
+    endColumn: number;
+  }) => void;
+  getModel: () => { getLineContent: (line: number) => string } | null;
+  createDecorationsCollection: (
+    decorations: Array<{
+      range: {
+        startLineNumber: number;
+        startColumn: number;
+        endLineNumber: number;
+        endColumn: number;
+      };
+      options: { inlineClassName: string };
+    }>,
+  ) => { clear: () => void };
   focus: () => void;
 };
 
@@ -83,26 +102,61 @@ function useEditorOmnibar(
   // Sidebar Outline/Search line jumps: broadcast for a mounted editor,
   // parked pending request for one openFile() just created (Monaco may
   // mount a beat later, so retry briefly until the ref is set).
+  const searchDecorations = useRef<{ clear: () => void } | null>(null);
   useEffect(() => {
     if (!path) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
-    const revealWhenReady = (line: number, attempts = 0) => {
+    const revealWhenReady = (request: RevealLineRequest, attempts = 0) => {
       const editor = editorRef.current;
       if (editor) {
-        editor.revealLineInCenter(line);
-        editor.setPosition({ lineNumber: line, column: 1 });
+        editor.revealLineInCenter(request.line);
+        // Search open (§10): select the first match on the line and
+        // decorate every match there with the search theme vars; the
+        // next reveal replaces the collection.
+        const ranges = request.match
+          ? findMatchRanges(
+              editor.getModel()?.getLineContent(request.line) ?? '',
+              request.match.query,
+              request.match.options,
+            )
+          : [];
+        searchDecorations.current?.clear();
+        searchDecorations.current =
+          ranges.length > 0
+            ? editor.createDecorationsCollection(
+                ranges.map((range) => ({
+                  range: {
+                    startLineNumber: request.line,
+                    startColumn: range.startColumn,
+                    endLineNumber: request.line,
+                    endColumn: range.endColumn,
+                  },
+                  options: { inlineClassName: 'dockflow-search-match' },
+                })),
+              )
+            : null;
+        if (ranges[0]) {
+          editor.setSelection({
+            startLineNumber: request.line,
+            startColumn: ranges[0].startColumn,
+            endLineNumber: request.line,
+            endColumn: ranges[0].endColumn,
+          });
+        } else {
+          editor.setPosition({ lineNumber: request.line, column: 1 });
+        }
         editor.focus();
       } else if (attempts < 20) {
-        timers.push(setTimeout(() => revealWhenReady(line, attempts + 1), 100));
+        timers.push(setTimeout(() => revealWhenReady(request, attempts + 1), 100));
       }
     };
     const pending = consumePendingReveal(path);
-    if (pending) revealWhenReady(pending.line);
+    if (pending) revealWhenReady(pending);
     const onReveal = (event: Event) => {
       const detail = (event as CustomEvent<RevealLineRequest>).detail;
       if (detail?.path === path) {
         consumePendingReveal(path);
-        revealWhenReady(detail.line);
+        revealWhenReady(detail);
       }
     };
     window.addEventListener(REVEAL_LINE_EVENT, onReveal);

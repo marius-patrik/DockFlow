@@ -201,9 +201,9 @@
 - [x] Results tree grouped by file, match highlighting, line preview, count summary, collapse/expand all (2026-12-27: grouped by file with count badge, highlighted matches, summary + truncated flag, per-file collapse chevron + collapse/expand all)
 - [x] Replace preview diff per match, dismiss match/file, replace single (2026-12-27: dry-run preview counts + dismiss match/file; per-match replaced-line diff in results + replace-single via `files.replaceInFiles` `single {path,line}`, CRLF-safe)
 - [x] Search history dropdown, clear search results, refresh (2026-12-27: history datalist persisted; clear results + refresh controls in the Search view)
-- [ ] Search editors: open search results as editor, rerun, context lines option
+- [x] Search editors: open search results as editor, rerun, context lines option (2026-12-27: dynamic `search:<id>` editor tab from Search view / `search.open-editor` command / `search.action.openNewEditor` alias, editable query/toggles/include/exclude/context-lines 0-10, rerun, spec in layout params + localStorage mirror, server contextLines local rg JSON + SSH rg/grep, `search.searchEditor.defaultNumberOfContextLines` theme-managed setting)
 - [x] Ripgrep-backed server search, follow symlinks, max results, unicode handling (2026-12-27: files.search options incl. follow-symlinks/maxResults, local + SSH rg/grep fallback)
-- [ ] Search colours from theme, match highlight in editor on open
+- [x] Search colours from theme, match highlight in editor on open (2026-12-27: registered `--search-match-*`/`--search-context-foreground`/`--search-results-info-foreground`/`--editor-find-match-*` theme vars with CSS defaults, VS Code Dark/Light Modern values as colour-layer data, Monaco find/peek/minimap/overview colours read the vars, opening a result selects + decorates matches on the line)
 
 ## 11. Source Control (SCM)
 

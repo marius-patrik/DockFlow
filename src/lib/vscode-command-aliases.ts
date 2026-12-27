@@ -157,6 +157,12 @@ export const VSCODE_COMMAND_ALIASES: readonly CommandAlias[] = [
   { id: 'git.pull', label: 'Pull', category: 'Git', targetId: 'git.pull-command' },
   { id: 'git.push', label: 'Push', category: 'Git', targetId: 'git.push-command' },
   { id: 'git.sync', label: 'Sync', category: 'Git', targetId: 'git.sync-command' },
+  {
+    id: 'search.action.openNewEditor',
+    label: 'Open New Search Editor',
+    category: 'Search',
+    targetId: 'search.open-editor',
+  },
 ];
 
 export function registerVscodeCommandAliases(): () => void {

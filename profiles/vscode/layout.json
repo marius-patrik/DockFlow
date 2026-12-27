@@ -216,6 +216,7 @@
     "search.exclude": "**/node_modules/**, **/bower_components/**",
     "search.followSymlinks": true,
     "search.seedOnFocus": true,
+    "search.searchEditor.defaultNumberOfContextLines": 1,
     "git.enableSmartCommit": true,
     "editor.findAutoFindInSelection": "never"
   }

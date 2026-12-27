@@ -31,6 +31,7 @@ export function buildMonacoWidgetColors(palette: Palette, dark: boolean): Record
     primary,
     primaryForeground,
     minimapOpacity,
+    findMatchHighlight,
   } = palette;
   return {
     // Widgets: find, suggest, hover, parameter hints — same popover
@@ -64,11 +65,11 @@ export function buildMonacoWidgetColors(palette: Palette, dark: boolean): Record
     'peekViewResult.background': mixColors(widgetBg, bg, 0.4),
     'peekViewResult.fileForeground': widgetFg,
     'peekViewResult.lineForeground': mutedFg,
-    'peekViewResult.matchHighlightBackground': withAlpha(highlight, 0.3),
+    'peekViewResult.matchHighlightBackground': findMatchHighlight,
     'peekViewResult.selectionBackground': accent,
     'peekViewResult.selectionForeground': accentFg,
     'peekViewEditor.background': bg,
-    'peekViewEditor.matchHighlightBackground': withAlpha(highlight, 0.3),
+    'peekViewEditor.matchHighlightBackground': findMatchHighlight,
     'peekViewEditor.matchHighlightBorder': highlight,
     'peekViewEditorGutter.background': bg,
     'peekViewEditorStickyScroll.background': mixColors(bg, widgetBg, 0.55),
@@ -124,7 +125,7 @@ export function buildMonacoWidgetColors(palette: Palette, dark: boolean): Record
     'minimap.background': bg,
     'minimap.foregroundOpacity': withAlpha(dark ? '#000000' : '#ffffff', minimapOpacity),
     'minimap.selectionHighlight': withAlpha(highlight, 0.55),
-    'minimap.findMatchHighlight': withAlpha(highlight, 0.8),
+    'minimap.findMatchHighlight': findMatchHighlight,
     'minimap.errorHighlight': destructive,
     'minimap.warningHighlight': warning,
     'minimapSlider.background': withAlpha(mutedFg, 0.18),

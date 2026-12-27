@@ -881,6 +881,14 @@ svg.lucide.size-12,
   --editor-widget-background: #252526;
   --editor-widget-foreground: var(--popover-foreground);
   --editor-widget-border: #454545;
+  --search-match-background: #ea5c0055;
+  --search-match-border: #ea5c00;
+  --search-match-foreground: var(--foreground);
+  --search-context-foreground: var(--muted-foreground);
+  --search-results-info-foreground: var(--muted-foreground);
+  --editor-find-match-background: #515c6a;
+  --editor-find-match-border: #ea5c00;
+  --editor-find-match-highlight-background: #ea5c0055;
   --editor-keyword: var(--terminal-magenta);
   --editor-keyword-control: var(--editor-keyword);
   --editor-string: var(--terminal-green);
@@ -1380,6 +1388,14 @@ html[data-tab-style] .tab-plus-after-tabs {
   --editor-widget-background: #f3f3f3;
   --editor-widget-foreground: var(--popover-foreground);
   --editor-widget-border: #c8c8c8;
+  --search-match-background: #f8c9ab;
+  --search-match-border: #ea5c00;
+  --search-match-foreground: var(--foreground);
+  --search-context-foreground: var(--muted-foreground);
+  --search-results-info-foreground: var(--muted-foreground);
+  --editor-find-match-background: #a8ac94;
+  --editor-find-match-border: #ea5c00;
+  --editor-find-match-highlight-background: #ea5c0055;
   --editor-keyword: var(--terminal-magenta);
   --editor-keyword-control: var(--editor-keyword);
   --editor-string: var(--terminal-green);
@@ -4334,6 +4350,12 @@ html .monaco-editor .rename-box {
   box-shadow: var(--shadow-lg);
   font-family: var(--font-sans);
   overflow: hidden;
+}
+/* Search-open match decoration (§10): theme vars, replaced per reveal. */
+.monaco-editor .dockflow-search-match {
+  background: var(--search-match-background);
+  outline: 1px solid var(--search-match-border);
+  border-radius: 2px;
 }
 html .monaco-editor .find-widget {
   border-radius: 0 0 var(--radius) var(--radius);

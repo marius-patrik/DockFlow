@@ -386,3 +386,23 @@ Nothing installed by this plan; picks needed before slices 3/11.
   editors, theme colours/editor match highlight. Remaining slices:
   3 (Codicon/Seti dependency pick), 9 remainder, 10 remainder
   (debug/testing/extensions), 11.
+- 2026-12-27: slice 10 continued (§10 complete: search editors +
+  search colours) — dynamic `search:<id>` editor tab (spec in layout
+  params + localStorage mirror) opened from the Search view, the
+  `search.open-editor` command and the `search.action.openNewEditor`
+  alias; editable query/toggles/include/exclude/context lines, rerun,
+  grouped results with context. `files.search` gains `contextLines`
+  (0-10, auto-MCP): local ripgrep JSON context events and SSH
+  rg/grep `-C`, pure parsers unit-tested, env/internal guards on
+  context paths. Registered `--search-match-*` /
+  `--search-context-foreground` / `--search-results-info-foreground` /
+  `--editor-find-match-*` theme vars (registry + CSS defaults, VS Code
+  Dark/Light Modern values as colour-layer data); Monaco
+  find/peek/minimap/overview colours read the vars; opening a result
+  selects and decorates the matches on the line. New theme-managed
+  `search.searchEditor.defaultNumberOfContextLines` setting (VS Code
+  profile ships 1 as layout data). Contract
+  `docs/plans/vscode-search-editor.md`. Parity 143 -> 145 checked /
+  506 open; §10 complete. Remaining slices: 3 (Codicon/Seti dependency
+  pick), 9 remainder (when-clauses/long-tail keys), 10 remainder
+  (debug/testing/extensions), 11.

@@ -20,12 +20,17 @@ import {
   type PanelId,
   panelTitle,
   pathFromPanelId,
+  SEARCH_EDITOR_COMPONENT,
+  SEARCH_EDITOR_PREFIX,
 } from '@/lib/layout/panel-registry';
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { closableTabIds, popClosedFile, pushClosedFile } from '@/lib/pinned-tabs';
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
+import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
+import type { SearchEditorSpec } from '@/lib/workspace-search/search-editor-spec';
+import { searchEditorTitle } from '@/lib/workspace-search/search-editor-title';
 import {
   type LayoutBlob,
   registerEditorOpener,
@@ -1155,7 +1160,8 @@ export function retitlePanels() {
     if (
       !pathFromPanelId(panel.id) &&
       !documentPathFromPanelId(panel.id) &&
-      !panel.id.startsWith(BROWSER_PAGE_PREFIX)
+      !panel.id.startsWith(BROWSER_PAGE_PREFIX) &&
+      !panel.id.startsWith(SEARCH_EDITOR_PREFIX)
     )
       panel.api.setTitle(panelTitle(panel.id));
   }
@@ -1643,6 +1649,33 @@ export function openDocumentFile(path: string) {
     tabComponent: EDITOR_FILE_TAB,
     title: path.split('/').pop() ?? path,
     params: { path },
+    ...(target ? { position: withinGroup(target) } : {}),
+  });
+  syncStore();
+}
+
+/**
+ * Open a new search editor tab (VS Code §10). The spec travels in
+ * Dockview params so the tab restores with the layout; the panel
+ * mirrors edits to localStorage per panel id. Without a spec, the
+ * context-lines default comes from
+ * `search.searchEditor.defaultNumberOfContextLines`.
+ */
+export function openSearchEditor(spec?: Partial<SearchEditorSpec>) {
+  if (!api) return;
+  const setting = getSettingsValues()['search.searchEditor.defaultNumberOfContextLines'];
+  const normalized = normalizeSearchEditorSpec(
+    spec ?? {},
+    typeof setting === 'number' && Number.isFinite(setting) ? setting : 1,
+  );
+  const id = `${SEARCH_EDITOR_PREFIX}${crypto.randomUUID()}`;
+  const target = openTargetGroup();
+  api.addPanel({
+    id,
+    component: SEARCH_EDITOR_COMPONENT,
+    tabComponent: EDITOR_FILE_TAB,
+    title: searchEditorTitle(normalized),
+    params: { spec: normalized },
     ...(target ? { position: withinGroup(target) } : {}),
   });
   syncStore();
