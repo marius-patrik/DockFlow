@@ -27,7 +27,7 @@ export type GitHubRoute =
   | { kind: 'repo'; repo: string; tab: GitHubRepoTab }
   | { kind: 'issue'; repo: string; number: number }
   | { kind: 'pull'; repo: string; number: number }
-  | { kind: 'file'; repo: string; path: string; ref?: string }
+  | { kind: 'file'; repo: string; path: string; ref?: string; line?: number; highlight?: string }
   | { kind: 'notifications' }
   | { kind: 'search'; query?: string; type?: string }
   | { kind: 'gists' }
@@ -161,8 +161,17 @@ export function parseGitHubUrl(raw: string): GitHubRoute | null {
     return { kind: 'pull', repo, number };
   if (section === 'discussions' && Number.isInteger(number) && number > 0)
     return { kind: 'discussion', repo, number };
-  if (section === 'blob' && parts.length >= 5)
-    return { kind: 'file', repo, ref: parts[3], path: parts.slice(4).join('/') };
+  if (section === 'blob' && parts.length >= 5) {
+    const lineMatch = /^#L(\d+)/.exec(url.hash);
+    const line = lineMatch ? Number(lineMatch[1]) : undefined;
+    return {
+      kind: 'file',
+      repo,
+      ref: parts[3],
+      path: parts.slice(4).join('/'),
+      ...(line && line > 0 ? { line } : {}),
+    };
+  }
   if (section === 'tree' && parts.length >= 4) return { kind: 'repo', repo, tab: 'files' };
   const tab = REPO_TABS[section];
   if (tab) return { kind: 'repo', repo, tab };
@@ -210,7 +219,7 @@ export function gitHubRouteUrl(route: GitHubRoute): string {
     case 'pull':
       return `https://github.com/${route.repo}/pull/${route.number}`;
     case 'file':
-      return `https://github.com/${route.repo}/blob/${route.ref ?? 'HEAD'}/${route.path}`;
+      return `https://github.com/${route.repo}/blob/${route.ref ?? 'HEAD'}/${route.path}${route.line ? `#L${route.line}` : ''}`;
     case 'repo': {
       const suffix =
         route.tab === 'overview'

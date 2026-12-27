@@ -14,11 +14,14 @@ export function GitHubCodeEditor({
   language,
   readOnly = true,
   onChange,
+  revealLine,
 }: {
   value: string;
   language: string;
   readOnly?: boolean;
   onChange?: (value: string) => void;
+  /** 1-based line to centre + select on mount / when it changes. */
+  revealLine?: number | null;
 }) {
   const monacoTheme = useMonacoTheme();
   const monacoOptions = useMonacoOptions({
@@ -37,6 +40,15 @@ export function GitHubCodeEditor({
       onMount={(editor) => {
         const dispose = registerMonacoClipboard(editor);
         editor.onDidDispose(dispose);
+        if (revealLine && revealLine > 0) {
+          editor.revealLineInCenter(revealLine);
+          editor.setSelection({
+            startLineNumber: revealLine,
+            startColumn: 1,
+            endLineNumber: revealLine,
+            endColumn: 1,
+          });
+        }
       }}
       loading={
         <div className="flex h-full flex-col gap-2 p-3" role="status" aria-label="Loading editor…">

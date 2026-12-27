@@ -734,14 +734,21 @@ export function GitHubBrowser({
     ) : route.kind === 'pull' ? (
       <PullDetail fullName={route.repo} number={route.number} navigate={navigate} />
     ) : route.kind === 'file' ? (
-      <FileDetail fullName={route.repo} path={route.path} refName={route.ref} navigate={navigate} />
+      <FileDetail
+        fullName={route.repo}
+        path={route.path}
+        refName={route.ref}
+        line={route.line}
+        highlight={route.highlight}
+        navigate={navigate}
+      />
     ) : route.kind === 'repo' ? (
       <RepoDetail fullName={route.repo} tab={route.tab} navigate={navigate} />
     ) : null;
 
   if (compact) {
     return (
-      <div className="flex h-full min-h-0 w-full min-w-0 flex-col" onClickCapture={interceptLinks} onPasteCapture={interceptPaste}>
+<div className="flex h-full min-h-0 w-full min-w-0 flex-col" onClickCapture={interceptLinks} onPasteCapture={interceptPaste}>
         {identity}
         {route.kind === 'home' ? (
           <RepoList compact selectedRepo={selectedRepo} navigate={navigate} />
@@ -754,7 +761,7 @@ export function GitHubBrowser({
   }
 
   return (
-    <div className="flex h-full min-h-0 w-full min-w-0 flex-col" onClickCapture={interceptLinks} onPasteCapture={interceptPaste}>
+<div className="flex h-full min-h-0 w-full min-w-0 flex-col" onClickCapture={interceptLinks} onPasteCapture={interceptPaste}>
       {identity}
       <div className="flex min-h-0 min-w-0 flex-1">
         <div className="flex w-80 shrink-0 flex-col border-r border-border">

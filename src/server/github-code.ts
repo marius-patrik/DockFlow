@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import { languageShares } from '../lib/github-code';
+import { parseTopics } from '../lib/github-repo-home';
 import { githubClient, mapUser, ownerRepoInput, pageInput, runGithub } from './github';
 import { protectedProcedure } from './procedure';
 
@@ -81,7 +82,7 @@ export const githubCodeProcedures = {
     .query(async ({ ctx, input }) => {
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const base = { owner: input.owner, repo: input.repo };
-      const [languages, contributors, commits, community, deployments, release] =
+      const [languages, contributors, commits, community, deployments, release, environments] =
         await Promise.allSettled([
           octokit.rest.repos.listLanguages(base),
           octokit.rest.repos.listContributors({ ...base, per_page: 30 }),
@@ -89,6 +90,7 @@ export const githubCodeProcedures = {
           octokit.rest.repos.getCommunityProfileMetrics(base),
           octokit.rest.repos.listDeployments({ ...base, per_page: 10 }),
           octokit.rest.repos.getLatestRelease(base),
+          octokit.rest.repos.getAllEnvironments({ ...base, per_page: 30 }),
         ]);
       const value = <T>(result: PromiseSettledResult<{ data: T }>): T | null =>
         result.status === 'fulfilled' ? result.value.data : null;
@@ -98,6 +100,7 @@ export const githubCodeProcedures = {
       const communityData = value(community);
       const deploymentData = value(deployments) ?? [];
       const releaseData = value(release);
+      const environmentData = value(environments)?.environments ?? [];
       return {
         languages: languageShares(languageData as Record<string, number>),
         contributors: contributorData.slice(0, 30).map((contributor) => ({
@@ -137,6 +140,14 @@ export const githubCodeProcedures = {
           description: deployment.description,
           createdAt: deployment.created_at,
           creator: mapUser(deployment.creator),
+        })),
+        environments: environmentData.map((environment) => ({
+          id: environment.id,
+          name: environment.name,
+          url: environment.html_url,
+          protectionRules: (environment.protection_rules ?? []).map((rule) => rule.type),
+          createdAt: environment.created_at,
+          updatedAt: environment.updated_at,
         })),
         latestRelease: releaseData
           ? {
@@ -388,6 +399,70 @@ export const githubCodeProcedures = {
         previousPath: input.path,
       };
     }),
+
+  /**
+   * Edit the About sidebar: description, homepage and topics in one
+   * save (repos.update + replaceAllTopics). Empty strings clear the
+   * description/homepage; topics are normalised server-side.
+   */
+  githubUpdateRepoAbout: protectedProcedure
+    .input(
+      ownerRepoInput.extend({
+        description: z.string().trim().max(350),
+        homepage: z.string().trim().max(255),
+        topics: z.array(z.string().trim().max(50)).max(20),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      const topics = parseTopics(input.topics.join(' '));
+      const { data } = await runGithub(() =>
+        octokit.rest.repos.update({
+          owner: input.owner,
+          repo: input.repo,
+          description: input.description,
+          homepage: input.homepage,
+        }),
+      );
+      await runGithub(() =>
+        octokit.rest.repos.replaceAllTopics({
+          owner: input.owner,
+          repo: input.repo,
+          names: topics,
+        }),
+      );
+      return {
+        description: data.description,
+        homepage: data.homepage,
+        topics,
+      };
+    }),
+
+  /**
+   * Raw bytes for binary previews (STL) as base64, capped. Text
+   * previews ride githubRepoContents; this exists because binary STL
+   * has no text form.
+   */
+  githubFilePreviewBytes: protectedProcedure.input(fileInput).query(async ({ ctx, input }) => {
+    const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+    const { data } = await runGithub(() =>
+      octokit.rest.repos.getContent({
+        owner: input.owner,
+        repo: input.repo,
+        path: input.path,
+        ref: input.ref,
+      }),
+    );
+    if (Array.isArray(data) || !('content' in data) || typeof data.content !== 'string')
+      throw new TRPCError({ code: 'BAD_REQUEST', message: 'Path is not a readable file.' });
+    const bytes = Buffer.from(data.content, 'base64');
+    if (bytes.byteLength > MAX_UPLOAD_BYTES)
+      throw new TRPCError({
+        code: 'PAYLOAD_TOO_LARGE',
+        message: `Preview caps at ${MAX_UPLOAD_BYTES / 1024 / 1024} MB.`,
+      });
+    return { contentBase64: bytes.toString('base64'), size: bytes.byteLength };
+  }),
 
   /** Download a ZIP/tarball archive of a ref (base64, capped). */
   githubRepoArchive: protectedProcedure

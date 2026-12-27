@@ -318,7 +318,12 @@ function SearchResultRow({
 }) {
   const open = () => {
     if (item.kind === 'code' && item.repoFullName && item.path)
-      navigate({ kind: 'file', repo: item.repoFullName, path: item.path });
+      navigate({
+        kind: 'file',
+        repo: item.repoFullName,
+        path: item.path,
+        highlight: item.fragments?.[0] ?? item.title,
+      });
     else if (item.kind === 'repository' && item.repoFullName)
       navigate({ kind: 'repo', repo: item.repoFullName, tab: 'overview' });
     else if (item.kind === 'issue' && item.repoFullName && item.number)
