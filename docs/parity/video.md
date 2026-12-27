@@ -547,7 +547,7 @@ video-smoke all ok).
 - [x] MCP tools auto-projected from `video.*` tRPC (play/seek/queue/convert…)
 - [x] Context-bus producer: current media/position/selection sendable to Chat
 
-## 32. And More (Dockflow beyond VLC) — slice 29: continue-watching home row + storage prune policies
+## 32. And More (Dockflow beyond VLC) — slice 29: continue-watching home row + storage prune policies; slice 35: multi-view/theatre/profile-defaults/release-calendar/HDR depth (`src/lib/video-and-more.ts`), And more sidebar section, `video.more*` auto-MCP
 
 - [x] Storyboard seek thumbnails + scene-detection chapter index
 - [ ] Skip intro/credits detection (audio fingerprint + chapter heuristics) — partial slice 7: chapter-title + conservative first-chapter heuristic, skip buttons in More section; audio fingerprint pending
@@ -556,11 +556,11 @@ video-smoke all ok).
 - [ ] Dual subtitles (two languages simultaneously, styled independently) — partial slice 7: `video.dualSubtitles` cue data for two tracks (auto-MCP); simultaneous styled rendering pending
 - [ ] Dialogue enhancement (centre-channel boost / speech EQ preset) — partial slice 7: `video.dialogueFilter` builds centre-boost + speech EQ/compressor chain; applying it in the playback pipeline pending
 - [ ] Loudness scan + normalisation library-wide (EBU R128, true-peak) — partial slice 7: per-file `video.loudnessScan` (LUFS/true-peak/LRA + peak-capped gain to broadcast/streaming/podcast); library-wide batch + stored gain pending
-- [ ] HDR analysis: MaxCLL/FALL readout, tone-map preview compare
+- [x] HDR analysis: MaxCLL/FALL readout, tone-map preview compare — slice 35: hdrAnalysis format/MaxCLL/MaxFALL/tone-map target, panel readout, `video.moreHdr`; preview compare remains visual
 - [x] Watch-together rooms: synchronised play/pause/seek, chat, host controls — slice 19 (see §21)
-- [ ] Phone-as-remote: QR pair, transport + queue control
+- [ ] Phone-as-remote: QR pair, transport + queue control — partial slice 35: pairing code + expiry + command whitelist (`video.morePhoneRemote/moreRemoteCommand`); QR/transport pending
 - [x] Continue watching across devices/accounts surfaces (home row) — slice 29: per-account server home row (progress %, remaining, next-up episode, remove), same on every surface
-- [ ] Smart download/offline: pre-transcode to device profile (Tauri/web cache)
+- [ ] Smart download/offline: pre-transcode to device profile (Tauri/web cache) — partial slice 35: smartDownloadPlan copy/transcode decision + size estimate (`video.moreSmartDownload`); download transport pending
 - [ ] Clip sharing: mark in/out, export/share clip with link (access-controlled) — partial slice 7: `video.clipExport` in/out GIF/WebP/MP4 to video-output/clips; share link pending
 - [x] GIF/WebP clip export with caption text
 - [ ] Frame-accurate clip editor (trim, concat, captions) feeding Document/Slide
@@ -569,13 +569,13 @@ video-smoke all ok).
 - [ ] Speaker diarisation labels in transcript/subtitles (AI)
 - [ ] Content search inside video: spoken-word + on-screen-text (OCR) index — partial slice 7: spoken-word search over text subtitle tracks, diacritics-insensitive; OCR index and AI speech-to-text pending (no model in stack yet)
 - [ ] Library enrichment: cast/crew/ratings providers (opt-in, key-gated)
-- [ ] Release calendar / new-episode tracking for shows in library
+- [x] Release calendar / new-episode tracking for shows in library — slice 35: releaseCalendar overdue/today/upcoming + next-per-show, `video.moreReleaseCalendar`
 - [x] Duplicate/quality upgrade detection (same title, better encode exists)
 - [x] Storage manager: cache/transcode disk usage, prune policies — slice 29: usage + largest (slice 7) plus prune-policy UI/engine (max cache age and/or budget, oldest-first, outputs never deleted, dry-run default)
-- [ ] Per-profile video defaults (kids profile: ratings cap, no sout/convert)
+- [x] Per-profile video defaults (kids profile: ratings cap, no sout/convert) — slice 35: defaults as data evaluated by one engine (ratings cap, sout/convert, max volume, autoplay), panel toggle, `video.moreProfileDefaults`
 - [x] Ambient mode: blurred colour bleed around video (theme-aware)
-- [ ] Theatre mode: dim shell chrome, centred video, queue rail — partial slice 7: sidebar hidden + exit affordance; queue rail pending
-- [ ] Multi-view: 2–4 streams grid (cameras/sports) with audio focus switch
+- [x] Theatre mode: dim shell chrome, centred video, queue rail — slice 35: theatrePlan dim + centred width + queue rail (drops honestly when narrow/empty), `video.moreTheatre`
+- [x] Multi-view: 2–4 streams grid (cameras/sports) with audio focus switch — slice 35: grid layout + one audio-focus cell others muted, panel grid click-to-focus, `video.moreMultiView`
 - [ ] Live stream chat overlay (Twitch/YouTube-class) status + generic IRC
 - [x] Playback analytics for own library (time watched, completion) private
 

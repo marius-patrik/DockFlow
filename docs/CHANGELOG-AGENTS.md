@@ -5169,3 +5169,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   `video.session*` auto-MCP; parity 323 checked / 151 open;
   unit 7/7 + smoke check. Restore/relaunch wiring into live panels
   remains (2 boxes partial).
+- 2026-12-27: Video slice 35 and-more depth (§32): pure engine
+  `src/lib/video-and-more.ts` (multi-view 2-4 grid + audio focus,
+  theatre plan + queue rail, per-profile defaults as data, release
+  calendar, HDR MaxCLL/FALL + tone-map target, smart-download plan,
+  phone-remote pairing + command whitelist), And more sidebar
+  section EN/CS/SK, `video.more*` auto-MCP; parity 328 checked /
+  146 open; unit 5/5 + smoke check. Phone-remote transport and
+  smart-download transport remain partial.

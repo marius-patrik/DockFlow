@@ -115,7 +115,7 @@ export function VideoAndMoreSection({ queueLength }: { queueLength: number }) {
           value={maxCll}
           onChange={(e) => setMaxCll(Number(e.target.value))}
         />
-      </label>
+      </div>
       <p className="text-xs text-muted-foreground">
         {hdr.format} · MaxCLL {hdr.maxCll} · MaxFALL {hdr.maxFall} ·{' '}
         {t('video.more.toneMap', { nits: hdr.toneMapTargetNits })}
