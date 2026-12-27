@@ -4084,3 +4084,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   `illustrator.*` auto-MCP procedures. Verified unit tests 12/12 new
   (38/38 combined), illustrator smoke all ok incl. slice-22 checks.
   Parity 361 → 372/714 checked.
+- 2026-12-27 styling §X theme import: Windows `.theme` INI (classic
+  colours + ColorizationColor accent), Windows Terminal schemes and
+  iTerm2 `.itermcolors` plists import beside VS Code themes as
+  colour-only profiles (`src/lib/theme-import/`, recognised by content
+  in `profileFromFiles`; single-file import no longer routed through
+  unzip). STYLING-ENGINE 189 → 190 done / 46 open. Unit tests 5/5.

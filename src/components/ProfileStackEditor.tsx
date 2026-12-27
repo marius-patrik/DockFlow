@@ -310,7 +310,8 @@ export function ProfileStackEditor() {
     if (!profile) {
       toast.add({
         title: 'No profile found',
-        description: 'Expected profile.json + layer JSONs, or a VS Code theme JSON.',
+        description:
+          'Expected profile.json + layer JSONs, a VS Code or Windows Terminal theme JSON, a Windows .theme file, or an iTerm2 .itermcolors file.',
       });
       return;
     }
@@ -330,7 +331,12 @@ export function ProfileStackEditor() {
   const onZip = async (file: File | undefined) => {
     if (!file) return;
     try {
-      await importFiles(await unzipFiles(file));
+      // A single theme file (.json/.theme/.itermcolors) imports directly;
+      // only .zip goes through the unzip path.
+      const files = file.name.toLowerCase().endsWith('.zip')
+        ? await unzipFiles(file)
+        : { [file.name]: await file.text() };
+      await importFiles(files);
     } catch (error) {
       toast.add({
         title: 'Import failed',
@@ -343,7 +349,7 @@ export function ProfileStackEditor() {
     if (!list) return;
     const files: Record<string, string> = {};
     for (const file of Array.from(list)) {
-      if (file.name.endsWith('.json')) files[file.name] = await file.text();
+      if (/\.(json|theme|itermcolors)$/i.test(file.name)) files[file.name] = await file.text();
     }
     await importFiles(files);
   };
@@ -554,7 +560,7 @@ export function ProfileStackEditor() {
             <Plus className="size-3.5" /> Save current stack as profile
           </Button>
           <Button size="sm" variant="outline" onClick={() => zipInput.current?.click()}>
-            <Upload className="size-3.5" /> Import zip / VS Code theme
+            <Upload className="size-3.5" /> Import profile / theme file
           </Button>
           <Button size="sm" variant="outline" onClick={() => folderInput.current?.click()}>
             <Upload className="size-3.5" /> Import folder
@@ -562,7 +568,7 @@ export function ProfileStackEditor() {
           <input
             ref={zipInput}
             type="file"
-            accept=".zip,.json,application/zip,application/json"
+            accept=".zip,.json,.theme,.itermcolors,application/zip,application/json"
             className="hidden"
             onChange={(event) => void onZip(event.target.files?.[0])}
           />

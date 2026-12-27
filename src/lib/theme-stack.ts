@@ -39,6 +39,10 @@ import {
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
+import type { ImportedTheme } from '@/lib/theme-import/imported-theme';
+import { parseItermColors } from '@/lib/theme-import/parse-iterm-colors';
+import { parseWindowsTerminalScheme } from '@/lib/theme-import/parse-windows-terminal-scheme';
+import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
 import chatgptManifest from '../../profiles/chatgpt/profile.json';
 import claudeManifest from '../../profiles/claude/profile.json';
 import dockflowColor from '../../profiles/dockflow/color.json';
@@ -937,17 +941,29 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
       return null;
     }
   };
-  // VS Code colour theme JSON (single file, `colors` map) imports as a
-  // colour-only profile.
+  // Foreign theme files import as colour-only profiles, recognised by
+  // content (docs/plans/styling-theme-import.md): VS Code colour theme
+  // JSON, Windows Terminal scheme JSON, Windows `.theme` INI, iTerm2
+  // `.itermcolors` plist.
   const manifest = parse('profile.json');
   if (!manifest) {
-    for (const text of byBase.values()) {
+    for (const [name, text] of Object.entries(files)) {
       try {
         const doc = JSON.parse(text) as Record<string, unknown>;
         if (isRecord(doc.colors)) return vscodeThemeProfile(doc);
+        const scheme = parseWindowsTerminalScheme(doc);
+        if (scheme) return importedThemeProfile(scheme);
       } catch {
         // not JSON; keep looking
       }
+      const windows = parseWindowsTheme(text);
+      if (windows) return importedThemeProfile(windows);
+      const stem = name
+        .split('/')
+        .pop()
+        ?.replace(/\.[^.]+$/, '');
+      const iterm = parseItermColors(text, stem);
+      if (iterm) return importedThemeProfile(iterm);
     }
     return null;
   }
@@ -955,6 +971,30 @@ export function profileFromFiles(files: Record<string, string>): ProfileFolder |
     manifest,
     layers: Object.fromEntries(THEME_LAYER_KINDS.map((kind) => [kind, parse(`${kind}.json`)])),
   });
+}
+
+/** Wrap a normalised foreign theme into a colour-only profile. */
+export function importedThemeProfile(theme: ImportedTheme): ProfileFolder {
+  const id =
+    theme.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'imported-theme';
+  return {
+    manifest: { id, label: theme.name, description: theme.description, stack: ['color'] },
+    layers: {
+      color: {
+        kind: 'color',
+        label: `${theme.name} colour`,
+        settings: {
+          'appearance.theme': theme.light ? 'light' : 'dark',
+          'appearance.themeVars': theme.light
+            ? { dark: {}, light: theme.vars }
+            : { dark: theme.vars, light: {} },
+        },
+      },
+    },
+  };
 }
 
 const VSCODE_COLOR_MAP: Record<string, string> = {

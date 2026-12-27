@@ -732,7 +732,11 @@ parameter values. Every row must be a Dockflow parameter:
 - [ ] Contrast warnings in theme editor (§K)
 - [ ] Var search + "where used" in theme editor
 - [ ] Dock/rail preview in settings (miniature surface)
-- [ ] Import macOS/Windows/VS Code theme files into layers
+- [x] Import macOS/Windows/VS Code theme files into layers
+  (VS Code colour-theme JSON, Windows `.theme` INI + colorization
+  accent, Windows Terminal schemes, iTerm2 `.itermcolors` plist —
+  all recognised by content in `profileFromFiles`, landing as
+  colour-only user profiles; `src/lib/theme-import/`)
 
 ## Y. Verification
 

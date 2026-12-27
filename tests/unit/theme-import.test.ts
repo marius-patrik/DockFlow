@@ -1,0 +1,135 @@
+import { describe, expect, test } from 'bun:test';
+import { parseItermColors } from '../../src/lib/theme-import/parse-iterm-colors';
+import { parseWindowsTerminalScheme } from '../../src/lib/theme-import/parse-windows-terminal-scheme';
+import { parseWindowsTheme } from '../../src/lib/theme-import/parse-windows-theme';
+import { THEME_VARIABLES } from '../../src/lib/theme-registry';
+import { profileFromFiles } from '../../src/lib/theme-stack';
+
+const REGISTERED = new Set(THEME_VARIABLES.map((entry) => entry.name));
+
+function expectRegistered(vars: Record<string, string>) {
+  for (const name of Object.keys(vars)) expect(REGISTERED.has(name)).toBe(true);
+}
+
+const WINDOWS_THEME = `[Theme]
+DisplayName=Midnight
+
+[Control Panel\\Colors]
+Background=16 16 24
+Window=24 24 32
+WindowText=240 240 245
+Hilight=0 120 215
+HilightText=255 255 255
+ActiveTitle=32 32 40
+TitleText=255 255 255
+Menu=28 28 36
+MenuText=230 230 235
+ButtonFace=45 45 55
+ButtonText=240 240 245
+GrayText=140 140 150
+Scrollbar=40 40 48
+
+[VisualStyles]
+ColorizationColor=0xC40078D4
+`;
+
+const WT_SCHEME = {
+  name: 'Campbell',
+  background: '#0C0C0C',
+  foreground: '#CCCCCC',
+  cursorColor: '#FFFFFF',
+  selectionBackground: '#FFFFFF',
+  black: '#0C0C0C',
+  red: '#C50F1F',
+  green: '#13A10E',
+  yellow: '#C19C00',
+  blue: '#0037DA',
+  purple: '#881798',
+  cyan: '#3A96DD',
+  white: '#CCCCCC',
+  brightBlack: '#767676',
+  brightRed: '#E74856',
+  brightGreen: '#16C60C',
+  brightYellow: '#F9F1A5',
+  brightBlue: '#3B78FF',
+  brightPurple: '#B4009E',
+  brightCyan: '#61D6D6',
+  brightWhite: '#F2F2F2',
+};
+
+function itermColour(r: number, g: number, b: number): string {
+  return `<dict><key>Red Component</key><real>${r}</real><key>Green Component</key><real>${g}</real><key>Blue Component</key><real>${b}</real></dict>`;
+}
+
+const ITERM = `<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0"><dict>
+${Array.from({ length: 16 }, (_, i) => `<key>Ansi ${i} Color</key>${itermColour(i / 16, 0.2, 0.4)}`).join('\n')}
+<key>Background Color</key>${itermColour(0.05, 0.05, 0.08)}
+<key>Foreground Color</key>${itermColour(0.9, 0.9, 0.9)}
+<key>Cursor Color</key>${itermColour(1, 0.5, 0)}
+<key>Selection Color</key>${itermColour(0.2, 0.3, 0.6)}
+<key>Selected Text Color</key>${itermColour(1, 1, 1)}
+</dict></plist>`;
+
+describe('theme file import (§X)', () => {
+  test('Windows .theme INI maps classic colours + colorization accent', () => {
+    const theme = parseWindowsTheme(WINDOWS_THEME);
+    expect(theme?.name).toBe('Midnight');
+    expect(theme?.light).toBe(false);
+    expect(theme?.vars['--background']).toBe('#181820');
+    expect(theme?.vars['--foreground']).toBe('#f0f0f5');
+    expect(theme?.vars['--primary']).toBe('#0078d4');
+    expect(theme?.vars['--titlebar-background']).toBe('#202028');
+    expectRegistered(theme?.vars ?? {});
+  });
+
+  test('Windows .theme light surface + junk refusal', () => {
+    const light = parseWindowsTheme(WINDOWS_THEME.replace('Window=24 24 32', 'Window=255 255 255'));
+    expect(light?.light).toBe(true);
+    expect(parseWindowsTheme('[Theme]\nDisplayName=X')).toBeNull();
+    expect(parseWindowsTheme('not a theme')).toBeNull();
+  });
+
+  test('Windows Terminal scheme maps ANSI + shell surfaces', () => {
+    const theme = parseWindowsTerminalScheme(WT_SCHEME);
+    expect(theme?.name).toBe('Campbell');
+    expect(theme?.light).toBe(false);
+    expect(theme?.vars['--terminal-background']).toBe('#0c0c0c');
+    expect(theme?.vars['--terminal-magenta']).toBe('#881798');
+    expect(theme?.vars['--terminal-bright-white']).toBe('#f2f2f2');
+    expect(theme?.vars['--background']).toBe('#0c0c0c');
+    expect(theme?.vars['--primary']).toBe('#0037da');
+    expectRegistered(theme?.vars ?? {});
+    expect(parseWindowsTerminalScheme({ name: 'x', background: '#000000' })).toBeNull();
+    expect(parseWindowsTerminalScheme(null)).toBeNull();
+  });
+
+  test('iTerm2 plist maps components, name from filename stem', () => {
+    const theme = parseItermColors(ITERM, 'Solarized Dark');
+    expect(theme?.name).toBe('Solarized Dark');
+    expect(theme?.light).toBe(false);
+    expect(theme?.vars['--terminal-cursor']).toBe('#ff8000');
+    expect(theme?.vars['--background']).toBe('#0d0d14');
+    expect(theme?.vars['--sidebar-accent-foreground']).toBe('#ffffff');
+    expectRegistered(theme?.vars ?? {});
+    expect(parseItermColors('<plist></plist>')).toBeNull();
+  });
+
+  test('profileFromFiles recognises all three by content', () => {
+    const windows = profileFromFiles({ 'midnight.theme': WINDOWS_THEME });
+    expect(windows?.manifest.id).toBe('midnight');
+    expect(windows?.layers.color?.settings['appearance.theme']).toBe('dark');
+
+    const terminal = profileFromFiles({ 'scheme.json': JSON.stringify(WT_SCHEME) });
+    expect(terminal?.manifest.label).toBe('Campbell');
+
+    const iterm = profileFromFiles({ 'Solarized Dark.itermcolors': ITERM });
+    expect(iterm?.manifest.label).toBe('Solarized Dark');
+    const vars = iterm?.layers.color?.settings['appearance.themeVars'] as {
+      dark: Record<string, string>;
+    };
+    expect(vars.dark['--terminal-red']).toBe('#103366');
+
+    expect(profileFromFiles({ 'x.txt': 'hello' })).toBeNull();
+  });
+});
