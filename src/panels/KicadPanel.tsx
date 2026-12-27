@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { type Board, emptyBoard, updateBoardFromSchematic } from '@/lib/kicad/board';
+import { bomFile } from '@/lib/kicad/manufacturing';
 import {
   compileNets,
   emptySchematic,
@@ -202,6 +203,20 @@ export function KicadPanel() {
                 label: 'Export .kicad_sch',
                 icon: Download,
                 onSelect: exportFile,
+              },
+              {
+                id: 'kicad.output-bom',
+                label: 'Export BOM (CSV)',
+                icon: Download,
+                onSelect: () => {
+                  const file = bomFile(schematic);
+                  const url = URL.createObjectURL(new Blob([file.content], { type: 'text/csv' }));
+                  const anchor = document.createElement('a');
+                  anchor.href = url;
+                  anchor.download = file.filename;
+                  anchor.click();
+                  URL.revokeObjectURL(url);
+                },
               },
             ],
             panel: {

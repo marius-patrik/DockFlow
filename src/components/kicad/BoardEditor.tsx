@@ -31,6 +31,7 @@ import {
   runDrc,
   serializeBoard,
 } from '@/lib/kicad/board';
+import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
 import { newUuid } from '@/lib/kicad/schematic';
 import { useToolbarContributions } from '@/lib/toolbar';
 
@@ -121,6 +122,17 @@ export function BoardEditor({
     URL.revokeObjectURL(url);
   }, [board]);
 
+  const downloadFiles = useCallback((files: Array<{ filename: string; content: string }>) => {
+    for (const file of files) {
+      const url = URL.createObjectURL(new Blob([file.content], { type: 'text/plain' }));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = file.filename;
+      anchor.click();
+      URL.revokeObjectURL(url);
+    }
+  }, []);
+
   useToolbarContributions('kicad', {
     actions: [
       {
@@ -193,6 +205,24 @@ export function BoardEditor({
           icon: Download,
           onSelect: exportFile,
         },
+        {
+          id: 'kicad.output-fabrication',
+          label: 'Fabrication outputs (Gerber + drill + position)',
+          icon: Download,
+          onSelect: () => downloadFiles(fabricationBundle(board)),
+        },
+        {
+          id: 'kicad.output-drill',
+          label: 'Drill files (Excellon)',
+          icon: Download,
+          onSelect: () => downloadFiles(plotDrill(board)),
+        },
+        {
+          id: 'kicad.output-position',
+          label: 'Pick-and-place position file',
+          icon: Download,
+          onSelect: () => downloadFiles([positionFile(board)]),
+        },
       ],
       panel: {
         label: 'PCB',
@@ -220,6 +250,10 @@ export function BoardEditor({
         icon: Waypoints,
       },
       { id: 'kicad.board-drc', label: drc.length === 0 ? 'DRC clean' : `DRC ${drc.length}` },
+      {
+        id: 'kicad.board-preflight',
+        label: preflight(board).ok ? 'Fab ready' : 'Fab preflight issues',
+      },
       { id: 'kicad.board-cursor', label: `${cursor[0].toFixed(2)}, ${cursor[1].toFixed(2)} mm` },
     ],
   });
