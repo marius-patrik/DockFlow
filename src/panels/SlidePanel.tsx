@@ -38,6 +38,7 @@ import {
   applyLayoutToSlide,
   applyThemeToDeck,
   createSlideFromLayout,
+  resetSlideToLayout,
   SLIDE_LAYOUTS,
   SLIDE_THEMES,
 } from '@/lib/slide-layouts';
@@ -55,6 +56,7 @@ import {
   type ArrangeMode,
   alignShapeToSlide,
   arrangeShape,
+  deleteSlides,
   duplicateShape,
   duplicateSlide,
   makeChartShape,
@@ -62,6 +64,7 @@ import {
   replaceSlideText,
   visibleSlideIndexes,
 } from '@/lib/slide-operations';
+import { createDeckFromTemplate, SLIDE_TEMPLATES } from '@/lib/slide-templates';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useToolbarFocus } from '@/lib/toolbar-focus';
 import { useTRPC } from '@/lib/trpc';
@@ -124,6 +127,7 @@ export function SlidePanel() {
   const update = useMutation(trpc.presentations.update.mutationOptions());
   const exportPptx = useMutation(trpc.presentations.exportPptx.mutationOptions());
   const importPptx = useMutation(trpc.presentations.importPptx.mutationOptions());
+  const duplicateDeck = useMutation(trpc.presentations.duplicate.mutationOptions());
 
   const slide = deck.slides[Math.min(slideIndex, deck.slides.length - 1)];
   const selected = slide.shapes.find((s) => s.id === selectedId) ?? null;
@@ -529,6 +533,40 @@ export function SlidePanel() {
           },
         },
         {
+          id: 'slide.new-from-template',
+          label: 'New from template',
+          icon: LayoutGrid,
+          submenu: SLIDE_TEMPLATES.map((template) => ({
+            id: `slide.template.${template.id}`,
+            label: `${template.category}: ${template.label}`,
+            onSelect: () => {
+              mutate(createDeckFromTemplate(template.id), false);
+              historyRef.current = { past: [], future: [] };
+              setDeckId(null);
+              setSlideIndex(0);
+              setSelectedId(null);
+            },
+          })),
+        },
+        {
+          id: 'slide.save-copy',
+          label: 'Save a copy',
+          icon: Copy,
+          onSelect: () => {
+            void duplicateDeck
+              .mutateAsync({ deck: deckRef.current })
+              .then((row) => {
+                void queryClient.invalidateQueries({
+                  queryKey: trpc.presentations.list.queryKey(),
+                });
+                toast.add({ title: `Saved copy “${row.name}”` });
+              })
+              .catch((error) =>
+                toast.add({ title: 'Save a copy failed', description: String(error) }),
+              );
+          },
+        },
+        {
           id: 'slide.import',
           label: 'Import .pptx…',
           icon: Upload,
@@ -634,6 +672,24 @@ export function SlidePanel() {
             label: 'Insert chart',
             icon: BarChart3,
             onSelect: () => addShape(makeChartShape()),
+          },
+          {
+            id: 'slide.reset-slide',
+            label: 'Reset slide',
+            icon: LayoutGrid,
+            separatorBefore: true,
+            onSelect: () => mutateSlide((s) => resetSlideToLayout(s, deckRef.current)),
+          },
+          {
+            id: 'slide.delete-slide',
+            label: 'Delete slide',
+            icon: Trash2,
+            destructive: true,
+            onSelect: () => {
+              mutate(deleteSlides(deckRef.current, [slideIndex]));
+              setSlideIndex(Math.max(0, slideIndex - 1));
+              setSelectedId(null);
+            },
           },
           {
             id: 'slide.hide-slide',

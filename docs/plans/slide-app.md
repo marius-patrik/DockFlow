@@ -72,3 +72,11 @@ footer/date/slide-number, find & replace, undo/redo, sorter view, zoom,
 gridlines/snap, notes/hyperlink/chart/table/transition/animation pptx
 round-trip verified by `scripts/slide-smoke.ts`. Everything else stays
 unchecked in the parity list.
+
+Slice 3 parity scope: built-in template gallery (6 templates, Business/
+Education/Creative categories, search; `src/lib/slide-templates.ts`,
+server `presentations.templates`/`createFromTemplate`, File menu submenu),
+Save a Copy (`presentations.duplicate` by id or current deck), delete
+slide(s) and reset slide to layout defaults (placeholder text preserved),
+deck statistics (`presentations.statistics`: slides/hidden/shapes/words/
+notes/tables/charts/images). All auto-MCP; verified by slide-smoke.

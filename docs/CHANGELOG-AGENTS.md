@@ -722,3 +722,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   switches (settings + OS media), forced-colours mapping, scrollbar/link/
   pressed/drag/drop/tooltip/font-feature/per-surface-font vars registered
   (Material group) and consumed. Theme-managed, per-profile.
+- Slide slice 3 (2026-12-27): template gallery (6, categories/search,
+  `presentations.templates`/`createFromTemplate`), Save a Copy
+  (`presentations.duplicate`), delete/reset slide, deck statistics
+  (`presentations.statistics`); 4 parity boxes flipped, slide-smoke ok.

@@ -3,6 +3,7 @@ import {
   applyLayoutToSlide,
   applyThemeToDeck,
   createSlideFromLayout,
+  resetSlideToLayout,
   SLIDE_THEMES,
 } from '../src/lib/slide-layouts';
 import { blankDeck, makeSlideShape, slideDeckSchema } from '../src/lib/slide-model';
@@ -10,11 +11,14 @@ import {
   alignShapeToSlide,
   arrangeShape,
   countSlideTextMatches,
+  deleteSlides,
   makeChartShape,
   makeTableShape,
   replaceSlideText,
+  slideStatistics,
   visibleSlideIndexes,
 } from '../src/lib/slide-operations';
+import { createDeckFromTemplate, searchSlideTemplates } from '../src/lib/slide-templates';
 import { exportDeckToPptx, importPptxToDeck } from '../src/server/slide-pptx';
 
 function assert(condition: unknown, message: string): asserts condition {
@@ -217,6 +221,33 @@ assert(
   legacy.slides[0].transition.kind === 'none' && legacy.theme.name === 'Dockflow',
   'legacy deck defaults',
 );
+
+// --- Slice 3: templates / delete / reset / statistics ----------------------
+assert(searchSlideTemplates('pitch').length === 1, 'template search');
+assert(searchSlideTemplates('business').length >= 3, 'template categories');
+const pitch = createDeckFromTemplate('pitch');
+assert(pitch.slides.length === 6 && pitch.theme.name === 'Midnight', 'template deck');
+assert(
+  pitch.slides[1].shapes.some((sh) => sh.text === 'The problem'),
+  'template content',
+);
+assert(deleteSlides(pitch, [0, 1]).slides.length === 4, 'delete slides');
+assert(
+  deleteSlides(
+    pitch,
+    pitch.slides.map((_, i) => i),
+  ).slides.length === 6,
+  'delete keeps one',
+);
+const moved = { ...pitch.slides[1], shapes: pitch.slides[1].shapes.map((sh) => ({ ...sh, x: 9 })) };
+const reset = resetSlideToLayout(moved, pitch);
+assert(reset.shapes.find((sh) => sh.role === 'title')?.x === 0.7, 'reset restores placeholder');
+assert(
+  reset.shapes.some((sh) => sh.text === 'The problem'),
+  'reset preserves text',
+);
+const stats = slideStatistics(pitch);
+assert(stats.slides === 6 && stats.words > 10 && stats.shapes > 6, 'statistics');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,
