@@ -221,6 +221,8 @@ export const resources = {
         contextButton: "Help for this panel",
         contextOpen: "Open {{surface}}",
         contextEmpty: "Open Keychain, Database, Diagram or Settings, then choose Help for this panel to see its explanation here.",
+        whatsNewOpen: "Open",
+        aboutVersionUpdated: "Version {{version}} · Updated {{date}}",
         context: {
           keychain: {
             title: "Keychain vault",
@@ -920,6 +922,8 @@ export const resources = {
         contextButton: "Nápověda pro tento panel",
         contextOpen: "Otevřít {{surface}}",
         contextEmpty: "Otevřete Klíčenku, Databázi, Diagram nebo Nastavení a zvolte Nápověda pro tento panel.",
+        whatsNewOpen: "Otevřít",
+        aboutVersionUpdated: "Verze {{version}} · Aktualizováno {{date}}",
         context: {
           keychain: {
             title: "Trezor Klíčenky",
@@ -1620,6 +1624,8 @@ export const resources = {
         contextButton: "Pomoc pre tento panel",
         contextOpen: "Otvoriť {{surface}}",
         contextEmpty: "Otvorte Kľúčenku, Databázu, Diagram alebo Nastavenia a zvoľte Pomoc pre tento panel.",
+        whatsNewOpen: "Otvoriť",
+        aboutVersionUpdated: "Verzia {{version}} · Aktualizované {{date}}",
         context: {
           keychain: {
             title: "Trezor Kľúčenky",
