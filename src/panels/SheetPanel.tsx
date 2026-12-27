@@ -7,6 +7,7 @@ import { Calculator, Download, FilePlus2, Save, Table2, Trash2, Upload } from 'l
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelLoading, SignInRequired } from '@/components/PanelStates';
+import { SheetFunctionsSection } from '@/components/sheet/sheet-functions-section';
 import { SheetRulesSection } from '@/components/sheet/sheet-rules-section';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
@@ -356,6 +357,13 @@ export function SheetPanel() {
             No saved workbooks. Save this one or open an .xlsx file.
           </p>
         )}
+        <SheetFunctionsSection
+          snapshot={snapshot}
+          apply={(workbook) => {
+            loadWorkbook({ ...workbook, name }, workbookId);
+            setDirty(true);
+          }}
+        />
         <SheetRulesSection
           snapshot={snapshot}
           apply={(workbook) => {

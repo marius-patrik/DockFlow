@@ -1,3 +1,4 @@
+import { searchSheetFunctions } from '../src/lib/sheet-function-catalogue';
 import { blankWorkbook } from '../src/lib/sheet-model';
 import { calculateWorkbook } from '../src/server/sheet-calc';
 import { workbookToXlsx, xlsxToWorkbook } from '../src/server/sheet-xlsx';
@@ -193,3 +194,17 @@ assert(
 assert(rt3.sheets[rt3.sheetOrder[0]].dataValidations.length >= 1, 'xlsx validation round-trips');
 assert(rt3.sheets[rt3.sheetOrder[0]].conditionalFormats.length >= 1, 'xlsx CF round-trips');
 console.log('sheet slice3 smoke: all ok');
+
+// Slice 5: extended function library + catalogue.
+const wb5 = blankWorkbook('Slice5');
+wb5.sheets[wb5.sheetOrder[0]].cellData = {
+  '0': { '0': { f: '=NPV(0.1,110)+SUMSQ(3,4)' }, '1': { v: 1 } },
+  '1': { '0': { f: '=PERCENTILE.INC(B1:B4,0.5)' }, '1': { v: 2 } },
+  '2': { '1': { v: 3 } },
+  '3': { '1': { v: 4 } },
+};
+const calc5 = calculateWorkbook(wb5);
+assert(Math.abs((calc5[0].value as number) - 125) < 1e-9, 'slice5 NPV+SUMSQ');
+assert(calc5[1].value === 2.5, 'slice5 PERCENTILE.INC');
+assert(searchSheetFunctions('irr')[0]?.name === 'IRR', 'slice5 catalogue search');
+console.log('sheet slice5 smoke: all ok');

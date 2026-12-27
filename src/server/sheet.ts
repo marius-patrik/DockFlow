@@ -4,6 +4,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { sheetWorkbooks } from '../db/schema';
+import { SHEET_FUNCTION_CATEGORIES, searchSheetFunctions } from '../lib/sheet-function-catalogue';
 import { blankWorkbook, sheetWorkbookSchema } from '../lib/sheet-model';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { decodeBase64WithCap } from './decode-base64-with-cap';
@@ -263,6 +264,18 @@ export const sheetRouter = t.router({
     .mutation(({ input }) => ({
       conditionalMatches: evaluateConditionalFormats(input.workbook),
       invalidCells: evaluateDataValidations(input.workbook),
+    })),
+  /** Function catalogue for Insert Function (docs/plans/sheet-functions.md). */
+  functionCatalogue: protectedProcedure
+    .input(
+      z.object({
+        query: z.string().max(200).optional(),
+        category: z.string().max(100).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      categories: [...SHEET_FUNCTION_CATEGORIES],
+      functions: searchSheetFunctions(input.query ?? '', input.category),
     })),
   /** Open a workspace .xlsx file (host access). */
   openFile: hostProcedure

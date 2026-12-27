@@ -6,6 +6,7 @@ import {
   matchesCriteria,
 } from './sheet-criteria';
 import { FormulaError, type FormulaNode, FormulaParser } from './sheet-formula-parser';
+import { evaluateExtendedFunction } from './sheet-functions';
 
 /**
  * Server formula engine (docs/plans/sheet-app.md): recursive-descent parser
@@ -643,8 +644,16 @@ export class SheetCalculator {
         const hi = Math.floor(toNumber(values[1] ?? 0));
         return lo + Math.floor(Math.random() * (hi - lo + 1));
       }
-      default:
+      default: {
+        const extended = evaluateExtendedFunction(
+          name,
+          values,
+          args.map((arg) => this.grid(arg, sheetId)),
+          args.map((arg) => this.scalar(arg, sheetId)),
+        );
+        if (extended !== undefined) return extended;
         throw new FormulaError('#NAME?');
+      }
     }
   }
 
