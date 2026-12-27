@@ -2038,6 +2038,75 @@
           "default": false
         },
         {
+          "key": "editor.cursorStyle",
+          "label": "Cursor style",
+          "description": "Shape of the text cursor in code editors.",
+          "type": "select",
+          "default": "line",
+          "options": [
+            {
+              "value": "line",
+              "label": "Line"
+            },
+            {
+              "value": "block",
+              "label": "Block"
+            },
+            {
+              "value": "underline",
+              "label": "Underline"
+            },
+            {
+              "value": "line-thin",
+              "label": "Line thin"
+            },
+            {
+              "value": "block-outline",
+              "label": "Block outline"
+            },
+            {
+              "value": "underline-thin",
+              "label": "Underline thin"
+            }
+          ]
+        },
+        {
+          "key": "editor.cursorBlinking",
+          "label": "Cursor blinking",
+          "description": "How the text cursor blinks. Reduced motion always keeps it solid.",
+          "type": "select",
+          "default": "smooth",
+          "options": [
+            {
+              "value": "blink",
+              "label": "Blink"
+            },
+            {
+              "value": "smooth",
+              "label": "Smooth"
+            },
+            {
+              "value": "phase",
+              "label": "Phase"
+            },
+            {
+              "value": "expand",
+              "label": "Expand"
+            },
+            {
+              "value": "solid",
+              "label": "Solid"
+            }
+          ]
+        },
+        {
+          "key": "breadcrumbs.enabled",
+          "label": "Editor breadcrumbs",
+          "description": "Show the file path breadcrumb bar above the code editor.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "editor.cursorSmoothCaretAnimation",
           "label": "Smooth caret animation",
           "description": "Animate the text cursor between positions. Reduced motion always turns this off.",
@@ -2314,6 +2383,13 @@
           ]
         },
         {
+          "key": "files.exclude",
+          "label": "Files exclude",
+          "description": "Glob patterns hidden in Explorer (comma-separated, e.g. **/node_modules, *.log). A pattern without a slash matches the name at any depth.",
+          "type": "text",
+          "default": ""
+        },
+        {
           "key": "explorer.sortOrder",
           "label": "Explorer sort order",
           "description": "How Explorer orders files and folders.",
@@ -2348,6 +2424,20 @@
           "description": "Ask before deleting a file or folder in Explorer (also governed by the general destructive-action confirmation).",
           "type": "boolean",
           "default": true
+        },
+        {
+          "key": "explorer.confirmDragAndDrop",
+          "label": "Explorer confirm drag and drop",
+          "description": "Ask before moving a file or folder by dragging it in Explorer.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "explorer.compactFolders",
+          "label": "Explorer compact folders",
+          "description": "Render a folder that contains only one folder as a single combined row (a/b/c).",
+          "type": "boolean",
+          "default": false
         },
         {
           "key": "explorer.autoReveal",
@@ -2441,6 +2531,13 @@
           "description": "Allow committing with nothing staged by staging all changes first.",
           "type": "boolean",
           "default": false
+        },
+        {
+          "key": "git.decorationsEnabled",
+          "label": "Git decorations",
+          "description": "Show git status colours and badges in Explorer (master switch for the two Explorer decoration settings).",
+          "type": "boolean",
+          "default": true
         },
         {
           "key": "git.confirmSync",

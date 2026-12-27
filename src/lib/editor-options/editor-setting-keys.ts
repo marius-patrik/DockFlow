@@ -32,6 +32,8 @@ export const EDITOR_SETTING_KEYS: readonly string[] = [
   'editor.matchBrackets',
   'editor.formatOnType',
   'editor.formatOnPaste',
+  'editor.cursorStyle',
+  'editor.cursorBlinking',
   'editor.cursorSmoothCaretAnimation',
   'editor.unicodeHighlightAmbiguous',
   'editor.minimapRenderCharacters',

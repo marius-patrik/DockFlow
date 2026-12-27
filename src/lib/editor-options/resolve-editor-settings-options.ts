@@ -51,6 +51,8 @@ export interface EditorSettingsOptions {
   matchBrackets: 'always' | 'never' | 'near';
   formatOnType: boolean;
   formatOnPaste: boolean;
+  cursorStyle: 'line' | 'block' | 'underline' | 'line-thin' | 'block-outline' | 'underline-thin';
+  cursorBlinking: 'blink' | 'smooth' | 'phase' | 'expand' | 'solid';
   cursorSmoothCaretAnimation: 'on' | 'off' | 'explicit';
   unicodeHighlight: { ambiguousCharacters: boolean };
   minimap: {
@@ -192,6 +194,18 @@ export function resolveEditorSettingsOptions(
     matchBrackets: choice(values, 'editor.matchBrackets', ['always', 'never', 'near'], 'always'),
     formatOnType: bool(values, 'editor.formatOnType', false),
     formatOnPaste: bool(values, 'editor.formatOnPaste', false),
+    cursorStyle: choice(
+      values,
+      'editor.cursorStyle',
+      ['line', 'block', 'underline', 'line-thin', 'block-outline', 'underline-thin'],
+      'line',
+    ),
+    cursorBlinking: choice(
+      values,
+      'editor.cursorBlinking',
+      ['blink', 'smooth', 'phase', 'expand', 'solid'],
+      'smooth',
+    ),
     cursorSmoothCaretAnimation: choice(
       values,
       'editor.cursorSmoothCaretAnimation',
