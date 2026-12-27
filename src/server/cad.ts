@@ -48,6 +48,7 @@ import {
 } from '../lib/cad/cam-additive';
 import { camSetupSheet, postProcessCam, simulateCamToolpaths } from '../lib/cad/cam-post';
 import { probeWorkOffsetUpdate } from '../lib/cad/cam-turning';
+import { isCadCollabRowName } from '../lib/cad/collaboration';
 import {
   batchPlan,
   CAD_COMMANDS,
@@ -162,6 +163,12 @@ import type {
 import { parseBoard } from '../lib/kicad/board';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
+import {
+  assertCadCanSave,
+  cadCollaborationRouter,
+  recordCadSaveActivity,
+  resolveCadDesignAccess,
+} from './cad-collaboration';
 import { cadDocumentsRouter } from './cad-documents';
 import {
   accessibilityInput,
@@ -587,6 +594,7 @@ export const cadRouter = t.router({
         (row) =>
           !row.name.startsWith(CAD_RECOVERY_PREFIX) &&
           !isCadVersionRowName(row.name) &&
+          !isCadCollabRowName(row.name) &&
           !normalizeCadDocumentMeta((row.document as CadDesign)?.documentMeta).trashedAt,
       )
       .map((row) => ({
@@ -598,14 +606,8 @@ export const cadRouter = t.router({
   get: protectedProcedure
     .input(z.object({ id: z.number().int() }))
     .query(async ({ ctx, input }) => {
-      const db = requireDb();
-      const [row] = await db
-        .select()
-        .from(cadDesigns)
-        .where(and(eq(cadDesigns.id, input.id), eq(cadDesigns.userId, ctx.session.user.id)))
-        .limit(1);
-      if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Design not found' });
-      return toClient(row);
+      const access = await resolveCadDesignAccess(ctx.session.user, input.id);
+      return { ...toClient(access.row), collabRole: access.role };
     }),
   create: protectedProcedure
     .input(z.object({ name: z.string().trim().min(1).max(200), document: designInput }))
@@ -631,13 +633,10 @@ export const cadRouter = t.router({
     )
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
+      const access = await resolveCadDesignAccess(ctx.session.user, input.id);
+      assertCadCanSave(access, ctx.session.user);
       if (input.baseUpdatedAt) {
-        const [current] = await db
-          .select({ updatedAt: cadDesigns.updatedAt })
-          .from(cadDesigns)
-          .where(and(eq(cadDesigns.id, input.id), eq(cadDesigns.userId, ctx.session.user.id)))
-          .limit(1);
-        assertWriteBaseCurrent(input.baseUpdatedAt, current?.updatedAt);
+        assertWriteBaseCurrent(input.baseUpdatedAt, access.row.updatedAt);
       }
       const [row] = await db
         .update(cadDesigns)
@@ -646,15 +645,23 @@ export const cadRouter = t.router({
           ...(input.document !== undefined ? { document: input.document } : {}),
           updatedAt: new Date(),
         })
-        .where(and(eq(cadDesigns.id, input.id), eq(cadDesigns.userId, ctx.session.user.id)))
+        .where(eq(cadDesigns.id, input.id))
         .returning();
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Design not found' });
       if (input.document !== undefined) {
-        await snapshotCadVersion(ctx.session.user, row.id, row.document as CadDesign, {
-          source: 'save',
-        });
+        await snapshotCadVersion(
+          {
+            id: access.row.userId,
+            name: ctx.session.user.name,
+            email: ctx.session.user.email,
+          },
+          row.id,
+          row.document as CadDesign,
+          { source: 'save' },
+        );
       }
-      return toClient(row);
+      await recordCadSaveActivity(access, ctx.session.user);
+      return { ...toClient(row), collabRole: access.role };
     }),
   delete: protectedProcedure
     .input(z.object({ id: z.number().int() }))
@@ -2481,4 +2488,6 @@ export const cadRouter = t.router({
   documents: cadDocumentsRouter,
   /** Versioning & branching (§1): versions, branch/merge, reference pins. */
   versioning: cadVersioningRouter,
+  /** Collaboration (§1): shares, links, presence, comments, lock, offline sync. */
+  collaboration: cadCollaborationRouter,
 });
