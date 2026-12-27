@@ -806,7 +806,11 @@ function convertMath(source: string, mode: 'preview' | 'typst'): string {
         continue;
       }
       const known = MATH_COMMANDS[command];
-      out += known ? known[mode] : mode === 'preview' ? command : command;
+      const rendered = known ? known[mode] : command;
+      // Typst math identifiers need separation from a preceding letter
+      // (`i pi`, not `ipi`).
+      if (mode === 'typst' && /[A-Za-z0-9]$/.test(out) && /^[A-Za-z]/.test(rendered)) out += ' ';
+      out += rendered;
       if (mode === 'typst' && known?.typst && source[i] !== '^' && source[i] !== '_') out += ' ';
       continue;
     }
@@ -839,6 +843,9 @@ function convertMath(source: string, mode: 'preview' | 'typst'): string {
       i += 1;
       continue;
     }
+    // Typst math reads a letter run as one identifier (`ac` is an
+    // unknown variable); separate consecutive plain letters.
+    if (mode === 'typst' && /[A-Za-z]/.test(char) && /[A-Za-z]$/.test(out)) out += ' ';
     out += char;
     i += 1;
   }

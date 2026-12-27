@@ -284,6 +284,25 @@
   content: none;
 }
 
+/* Equations (Insert > Symbols): inline atom with Unicode preview;
+   display equations centre on their own line, Word-style. */
+.dockflow-doc-editor .tiptap .dockflow-equation {
+  font-family: "STIX Two Math", "Cambria Math", Georgia, serif;
+  font-style: italic;
+  padding: 0 0.15em;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.dockflow-doc-editor .tiptap .dockflow-equation-display {
+  display: block;
+  text-align: center;
+  margin: 0.4em 0;
+}
+.dockflow-doc-editor .tiptap .dockflow-equation.ProseMirror-selectednode {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
 /* Shapes & icons (Insert > Illustrations): block atom at real cm
    size; selection ring matches the object-selection highlight. */
 .dockflow-doc-editor .tiptap .dockflow-document-shape,

@@ -4,6 +4,7 @@ import {
   typstUnderlineDash,
 } from '../../lib/document/character-format';
 import { normalizeStyleId, typstStyleFunction } from '../../lib/document/styles';
+import { equationTypst, normalizeEquation } from '../../lib/document/symbols';
 import type { TiptapNode } from '../../lib/document-types';
 import { getActiveCatalogue } from './active-catalogue';
 import { escapeTypst } from './escape-typst';
@@ -15,6 +16,17 @@ export function inlineToTypst(node: TiptapNode, unsupported: Set<string>): strin
     const name = String(node.attrs?.name ?? '');
     // Bookmark anchor: metadata element carrying the label.
     return /^[\p{L}_][\p{L}\p{N}_]*$/u.test(name) ? `#metadata(none) <${name}>` : '';
+  }
+  if (node.type === 'equation') {
+    const equation = normalizeEquation(node.attrs);
+    if (!equation.source) return '';
+    // Metadata marker carries the linear source for exact round-trip;
+    // the math span renders in the PDF (display = block spacing).
+    const marker = encodeURIComponent(JSON.stringify(equation));
+    const math = equationTypst(equation.source);
+    return equation.display
+      ? `#metadata("dockflow-equation:${marker}") $ ${math} $`
+      : `#metadata("dockflow-equation:${marker}") $${math}$`;
   }
   if (node.type === 'image') {
     const src = String(node.attrs?.src ?? '');

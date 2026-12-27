@@ -71,6 +71,19 @@ import {
   smartArtToText,
 } from '../lib/document/smartart';
 import { normalizeCustomStyles } from '../lib/document/styles';
+import {
+  EMOJI_CATEGORIES,
+  EQUATION_GALLERY,
+  equationPreview,
+  equationTypst,
+  normalizeEquation,
+  recognizeInkEquation,
+  SPECIAL_CHARACTERS,
+  SYMBOL_FONTS,
+  SYMBOL_SUBSETS,
+  searchEmoji,
+  searchSymbols,
+} from '../lib/document/symbols';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonValueWithinBytes } from './bounded-json';
 import { preparePicture } from './document-picture';
@@ -772,6 +785,48 @@ export const documentRouter = t.router({
           typst: headerFooterTypst(config, (text) => text),
         };
       }),
+    /** Insert > Symbols (docs/plans/document-symbols.md). */
+    symbolCatalogue: protectedProcedure.query(() => ({
+      fonts: SYMBOL_FONTS,
+      subsets: SYMBOL_SUBSETS,
+      specialCharacters: SPECIAL_CHARACTERS,
+      emojiCategories: EMOJI_CATEGORIES,
+      equationGallery: EQUATION_GALLERY,
+    })),
+    symbols: protectedProcedure
+      .input(
+        z.object({
+          query: z.string().max(200).optional(),
+          font: z.string().max(32).optional(),
+          subset: z.string().max(32).optional(),
+        }),
+      )
+      .query(({ input }) => ({
+        symbols: searchSymbols(input.query ?? '', {
+          font: input.font,
+          subset: input.subset,
+        }).slice(0, 2000),
+        emoji: searchEmoji(input.query ?? ''),
+      })),
+    equation: protectedProcedure
+      .input(z.object({ equation: z.unknown() }))
+      .mutation(({ input }) => {
+        const equation = normalizeEquation(input.equation);
+        return {
+          equation,
+          preview: equationPreview(equation.source),
+          typst: equationTypst(equation.source),
+        };
+      }),
+    inkEquation: protectedProcedure
+      .input(
+        z.object({
+          strokes: z
+            .array(z.array(z.object({ x: z.number().finite(), y: z.number().finite() })).max(2000))
+            .max(16),
+        }),
+      )
+      .mutation(({ input }) => ({ candidates: recognizeInkEquation(input.strokes) })),
     convertTableToText: protectedProcedure
       .input(
         z.object({

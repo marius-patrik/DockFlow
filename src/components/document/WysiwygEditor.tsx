@@ -79,6 +79,10 @@ import {
 import { DocumentPictureBar, preparePictureNode } from '@/components/document/DocumentPictureBar';
 import { DocumentShapesBar } from '@/components/document/DocumentShapesBar';
 import { DocumentSmartArtBar } from '@/components/document/DocumentSmartArtBar';
+import {
+  DocumentSymbolsBar,
+  type DocumentSymbolsTab,
+} from '@/components/document/DocumentSymbolsBar';
 import { DocumentTableBar } from '@/components/document/DocumentTableBar';
 import {
   autoFormatDocument,
@@ -92,6 +96,7 @@ import {
   selectSimilarFormatting,
   setEditingHighlight,
 } from '@/components/document/document-editing';
+import { EquationNode } from '@/components/document/equation-extension';
 import { DocumentLink } from '@/components/document/link-extension';
 import { PictureImage } from '@/components/document/picture-extension';
 import { DocumentShapeNode } from '@/components/document/shape-extension';
@@ -908,6 +913,7 @@ export function WysiwygEditor({
   const [smartArtOpen, setSmartArtOpen] = useState(false);
   const [chartOpen, setChartOpen] = useState(false);
   const [headerFooterTab, setHeaderFooterTab] = useState<HeaderFooterTab | null>(null);
+  const [symbolsTab, setSymbolsTab] = useState<DocumentSymbolsTab | null>(null);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
   // Transient content bars opened from toolbar actions (link/find pattern):
@@ -965,6 +971,7 @@ export function WysiwygEditor({
       }),
       DocumentLink.configure({ openOnClick: false, autolink: true, linkOnPaste: true }),
       BookmarkNode,
+      EquationNode,
       Highlight.configure({ multicolor: true }),
       DoubleStrike,
       SubscriptMark,
@@ -1382,6 +1389,13 @@ export function WysiwygEditor({
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'Digit8') {
         event.preventDefault();
         toggleShowMarks();
+        return;
+      }
+      // Word Alt+= starts a new equation.
+      if (event.altKey && !event.ctrlKey && !event.metaKey && event.code === 'Equal') {
+        event.preventDefault();
+        event.stopPropagation();
+        setSymbolsTab('equation');
         return;
       }
       // Word Ctrl+K inserts/edits a hyperlink (editor-scoped; the
@@ -3163,6 +3177,32 @@ export function WysiwygEditor({
                 checked: headerFooterTab === 'page-number',
                 onSelect: () => setHeaderFooterTab('page-number'),
               },
+              {
+                id: 'document.insert.symbol',
+                label: t('document.symSymbols', 'Symbols'),
+                separatorBefore: true,
+                checked: symbolsTab === 'symbols',
+                onSelect: () => setSymbolsTab('symbols'),
+              },
+              {
+                id: 'document.insert.special-character',
+                label: t('document.symSpecial', 'Special characters'),
+                checked: symbolsTab === 'special',
+                onSelect: () => setSymbolsTab('special'),
+              },
+              {
+                id: 'document.insert.equation',
+                label: t('document.symEquation', 'Equation'),
+                shortcut: 'Alt+=',
+                checked: symbolsTab === 'equation',
+                onSelect: () => setSymbolsTab('equation'),
+              },
+              {
+                id: 'document.insert.emoji',
+                label: t('document.symEmoji', 'Emoji'),
+                checked: symbolsTab === 'emoji',
+                onSelect: () => setSymbolsTab('emoji'),
+              },
             ],
           },
           {
@@ -3626,6 +3666,19 @@ export function WysiwygEditor({
       ) : null}
       {smartArtOpen && editor ? (
         <DocumentSmartArtBar editor={editor} onClose={() => setSmartArtOpen(false)} />
+      ) : null}
+      {symbolsTab && editor ? (
+        <DocumentSymbolsBar
+          key={symbolsTab}
+          editor={editor}
+          initialTab={symbolsTab}
+          autoCorrectOptions={autoCorrectOptions}
+          onAutoCorrectOptions={(options) => {
+            setAutoCorrectOptions(options);
+            saveAutoCorrectOptions(options);
+          }}
+          onClose={() => setSymbolsTab(null)}
+        />
       ) : null}
       {shapesTab && editor ? (
         <DocumentShapesBar
