@@ -1,5 +1,6 @@
 import {
   boolean,
+  index,
   integer,
   jsonb,
   pgTable,
@@ -193,46 +194,54 @@ export type ChatMessage = typeof chatMessages.$inferSelect;
 
 /** Music library tracks (docs/plans/music-app.md): one logical recording,
  *  residency client|server|remote; server bytes in data/music/objects. */
-export const musicTracks = pgTable('music_tracks', {
-  id: serial('id').primaryKey(),
-  userId: text('user_id')
-    .notNull()
-    .references(() => user.id, { onDelete: 'cascade' }),
-  title: text('title').notNull(),
-  artist: text('artist').notNull().default(''),
-  album: text('album').notNull().default(''),
-  durationMs: integer('duration_ms'),
-  isrc: text('isrc'),
-  artworkUrl: text('artwork_url'),
-  previewUrl: text('preview_url'),
-  residency: text('residency').notNull().default('remote'),
-  location: text('location'),
-  format: text('format'),
-  sizeBytes: integer('size_bytes'),
-  source: text('source').notNull().default('catalogue'),
-  externalRefs: jsonb('external_refs').notNull().default([]),
-  favourite: boolean('favourite').notNull().default(false),
-  albumArtist: text('album_artist').notNull().default(''),
-  composer: text('composer').notNull().default(''),
-  genre: text('genre').notNull().default(''),
-  year: integer('year'),
-  trackNo: integer('track_no'),
-  discNo: integer('disc_no'),
-  rating: integer('rating').notNull().default(0),
-  bpm: integer('bpm'),
-  musicalKey: text('musical_key').notNull().default(''),
-  /** Server audio analysis (music slice 11): loudness/energy columns are
-   *  filterable; the full result (key/Camelot, segments, confidences)
-   *  lives in `analysis`. */
-  loudnessLufs: real('loudness_lufs'),
-  truePeakDb: real('true_peak_db'),
-  energy: real('energy'),
-  danceability: real('danceability'),
-  valence: real('valence'),
-  analysis: jsonb('analysis'),
-  analyzedAt: timestamp('analyzed_at', { withTimezone: true }),
-  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-});
+export const musicTracks = pgTable(
+  'music_tracks',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    artist: text('artist').notNull().default(''),
+    album: text('album').notNull().default(''),
+    durationMs: integer('duration_ms'),
+    isrc: text('isrc'),
+    artworkUrl: text('artwork_url'),
+    previewUrl: text('preview_url'),
+    residency: text('residency').notNull().default('remote'),
+    location: text('location'),
+    format: text('format'),
+    sizeBytes: integer('size_bytes'),
+    source: text('source').notNull().default('catalogue'),
+    externalRefs: jsonb('external_refs').notNull().default([]),
+    favourite: boolean('favourite').notNull().default(false),
+    albumArtist: text('album_artist').notNull().default(''),
+    composer: text('composer').notNull().default(''),
+    genre: text('genre').notNull().default(''),
+    year: integer('year'),
+    trackNo: integer('track_no'),
+    discNo: integer('disc_no'),
+    rating: integer('rating').notNull().default(0),
+    bpm: integer('bpm'),
+    musicalKey: text('musical_key').notNull().default(''),
+    /** Server audio analysis (music slice 11): loudness/energy columns are
+     *  filterable; the full result (key/Camelot, segments, confidences)
+     *  lives in `analysis`. */
+    loudnessLufs: real('loudness_lufs'),
+    truePeakDb: real('true_peak_db'),
+    energy: real('energy'),
+    danceability: real('danceability'),
+    valence: real('valence'),
+    analysis: jsonb('analysis'),
+    analyzedAt: timestamp('analyzed_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('music_tracks_user_created_idx').on(table.userId, table.createdAt),
+    index('music_tracks_user_title_idx').on(table.userId, table.title),
+    index('music_tracks_user_artist_idx').on(table.userId, table.artist),
+  ],
+);
 export const musicPlaylists = pgTable('music_playlists', {
   id: serial('id').primaryKey(),
   userId: text('user_id')

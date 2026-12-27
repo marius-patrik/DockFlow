@@ -14,6 +14,7 @@ import { musicDeviceProcedures } from './music-devices';
 import { musicDiscoveryProcedures } from './music-discovery';
 import { musicEnrichmentProcedures } from './music-enrichment';
 import { musicOfflineProcedures } from './music-offline';
+import { musicPerformanceProcedures } from './music-performance';
 import { musicPlaylistIoProcedures } from './music-playlist-io';
 import { musicPodcastProcedures } from './music-podcast';
 import { musicRadioProcedures } from './music-radio';
@@ -48,6 +49,7 @@ export const musicRouter = t.router({
   ...musicSocialProcedures,
   ...musicDeviceProcedures,
   ...musicOfflineProcedures,
+  ...musicPerformanceProcedures,
   ...musicCatalogueProcedures,
   ...musicLibraryProcedures,
   ...musicPlaylistProcedures,
