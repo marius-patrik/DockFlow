@@ -844,6 +844,12 @@ export interface CadDesign {
   simulationStudies?: CadSimulationStudy[];
   /** Generative design studies (parity §12), multiple per design. */
   generativeStudies?: CadGenerativeStudy[];
+  /** CAM setups (parity §13), multiple per design. */
+  camSetups?: CadCamSetup[];
+  /** Custom CAM tools (parity §13), persisted with the design. */
+  camTools?: CadCamTool[];
+  /** Saved CAM operation templates (parity §13). */
+  camOperationTemplates?: CadCamOperationTemplate[];
   features: CadFeature[];
   componentDefinitions?: CadComponentDefinition[];
   components?: CadComponentInstance[];
@@ -1142,5 +1148,199 @@ export interface CadGenerativeOutcome {
   manufacturability: number;
   /** SVG projection thumbnail (max density along Z). */
   thumbnailSvg: string;
+  warnings: string[];
+}
+
+/** CAM / manufacturing (parity §13): setups, tools, 2D operations,
+ * toolpaths, simulation and G-code posts. Units: mm, mm/min, rpm. */
+export type CadCamToolKind =
+  | 'flat-endmill'
+  | 'ball-endmill'
+  | 'bull-nose'
+  | 'drill'
+  | 'tap'
+  | 'chamfer'
+  | 'v-bit'
+  | 'turning'
+  | 'boring-bar';
+
+export interface CadCamTool {
+  id: string;
+  name: string;
+  kind: CadCamToolKind;
+  diameterMm: number;
+  cornerRadiusMm?: number;
+  flutes: number;
+  fluteLengthMm: number;
+  overallLengthMm: number;
+  material: 'carbide' | 'hss' | 'ceramic';
+  holderDiameterMm: number;
+  holderLengthMm: number;
+  stickOutMm: number;
+  toolNumber: number;
+  /** Tap / thread-mill pitch, mm. */
+  threadPitchMm?: number;
+  /** Chamfer / V-bit included angle, degrees. */
+  angleDeg?: number;
+}
+
+export type CadCamPostId = 'fanuc' | 'haas' | 'mazak' | 'grbl' | 'marlin';
+
+export interface CadCamMachine {
+  id: string;
+  name: string;
+  kind: 'mill' | 'turn' | 'mill-turn';
+  axes: 3 | 4 | 5;
+  travelMm: [number, number, number];
+  maxSpindleRpm: number;
+  maxFeedMmMin: number;
+  postId: CadCamPostId;
+}
+
+export interface CadCamBounds {
+  min: [number, number, number];
+  max: [number, number, number];
+}
+
+export type CadCamOperationKind =
+  | 'face'
+  | 'adaptive-clearing'
+  | 'pocket'
+  | 'contour'
+  | 'slot'
+  | 'thread-mill'
+  | 'bore'
+  | 'engrave'
+  | 'trace'
+  | 'chamfer'
+  | 'drill';
+
+export type CadCamGeometry =
+  | { kind: 'rect'; x: number; y: number; width: number; height: number }
+  | { kind: 'circle'; cx: number; cy: number; radius: number }
+  | { kind: 'polygon'; points: Array<[number, number]> }
+  | { kind: 'points'; points: Array<[number, number]> }
+  | { kind: 'polyline'; points: Array<[number, number]>; closed?: boolean };
+
+export interface CadCamOperation {
+  id: string;
+  name: string;
+  kind: CadCamOperationKind;
+  toolId: string;
+  geometry: CadCamGeometry;
+  /** Surface the operation starts from, model Z. Defaults to stock top. */
+  topZMm?: number;
+  depthMm: number;
+  stepdownMm?: number;
+  /** Stepover as a fraction of tool diameter (0–1). */
+  stepoverFraction?: number;
+  stockToLeaveMm?: number;
+  feedMmMin?: number;
+  plungeFeedMmMin?: number;
+  spindleRpm?: number;
+  safeZMm?: number;
+  compensation?: 'computer' | 'control' | 'wear' | 'none';
+  leadInMm?: number;
+  leadOutMm?: number;
+  tabs?: { count: number; widthMm: number; heightMm: number };
+  drillCycle?: 'drill' | 'peck' | 'chip-break' | 'ream' | 'bore' | 'counterbore' | 'tap';
+  peckMm?: number;
+  pitchMm?: number;
+  finishingPasses?: number;
+  rampAngleDeg?: number;
+  suppressed?: boolean;
+}
+
+export interface CadCamOperationTemplate {
+  id: string;
+  name: string;
+  kind: CadCamOperationKind;
+  params: Partial<Omit<CadCamOperation, 'id' | 'name' | 'kind' | 'geometry'>>;
+}
+
+export interface CadCamSetup {
+  id: string;
+  name: string;
+  stock: {
+    kind: 'box' | 'cylinder' | 'from-body';
+    /** Box size / cylinder [diameter, diameter, height], mm. */
+    sizeMm: [number, number, number];
+    /** Extra stock per side around the body (from-body), mm. */
+    offsetMm: [number, number, number];
+    /** Stock min corner in model coords (box/cylinder). */
+    originMm?: [number, number, number];
+  };
+  /** Work coordinate system: origin in model coords + axis mapping
+   * (permutation of 'xyz', e.g. 'xyz' model axes, 'xzy' Y-up machines). */
+  wcs: { originMm: [number, number, number]; axes: string; offsetCode?: string };
+  machineId: string;
+  /** Physical material id (§10) driving speeds-and-feeds presets. */
+  materialId: string;
+  fixtureName?: string;
+  fixtureBounds?: CadCamBounds[];
+  avoidBounds?: CadCamBounds[];
+  operations: CadCamOperation[];
+  /** Hash of the inputs the last generation ran on; stale when it differs. */
+  generatedHash?: string;
+}
+
+export interface CadCamMove {
+  type: 'rapid' | 'feed' | 'plunge';
+  x: number;
+  y: number;
+  z: number;
+  feedMmMin?: number;
+}
+
+export interface CadCamOperationResult {
+  operationId: string;
+  name: string;
+  kind: CadCamOperationKind;
+  toolId: string;
+  toolName: string;
+  toolNumber: number;
+  spindleRpm: number;
+  feedMmMin: number;
+  plungeFeedMmMin: number;
+  moves: CadCamMove[];
+  cuttingDistanceMm: number;
+  rapidDistanceMm: number;
+  timeSeconds: number;
+  warnings: string[];
+  drill?: {
+    cycle: NonNullable<CadCamOperation['drillCycle']>;
+    points: Array<[number, number]>;
+    depthZMm: number;
+    retractZMm: number;
+    peckMm?: number;
+    pitchMm?: number;
+  };
+}
+
+export interface CadCamResult {
+  setupId: string;
+  setupName: string;
+  hash: string;
+  stockBounds: CadCamBounds;
+  operations: CadCamOperationResult[];
+  totalTimeSeconds: number;
+  toolChanges: number;
+  warnings: string[];
+}
+
+export interface CadCamSimulation {
+  gridX: number;
+  gridY: number;
+  cellMm: number;
+  /** Remaining stock top Z per cell, row-major (y rows). */
+  heightsMm: number[];
+  stockVolumeMm3: number;
+  remainingVolumeMm3: number;
+  removedVolumeMm3: number;
+  remainingFraction: number;
+  gougeCells: number;
+  holderCollisions: number;
+  rapidInStockMoves: number;
+  fixtureCollisions: number;
   warnings: string[];
 }
