@@ -127,6 +127,7 @@ export const CONTEXT_MENU_CATALOG: Record<string, { id: string; label: string }[
     { id: 'tab.split-right', label: 'Split right' },
     { id: 'tab.split-below', label: 'Split below' },
     { id: 'tab.pin', label: 'Pin / unpin tab' },
+    { id: 'tab.toggle-readonly', label: 'Make readonly / writable' },
     { id: 'tab.reopen-closed', label: 'Reopen closed editor' },
     { id: 'tab.close', label: 'Close' },
     { id: 'tab.close-others', label: 'Close others' },

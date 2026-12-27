@@ -1,7 +1,7 @@
 import type { IDockviewPanelHeaderProps } from 'dockview-react';
 import { Pin } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { X } from '@/components/AnimatedIcon';
+import { Lock, X } from '@/components/AnimatedIcon';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
 import { FileTypeIcon } from '@/lib/file-icons';
@@ -33,6 +33,9 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
   const dirty = useAppStore((state) => (filePath ? Boolean(state.dirtyFiles[filePath]) : false));
   const preview = useAppStore((state) => Boolean(filePath) && state.previewFile === filePath);
   const pinned = useAppStore((state) => state.pinnedPanelIds.includes(props.api.id));
+  const readonly = useAppStore((state) =>
+    filePath ? state.readonlyFiles.includes(filePath) : false,
+  );
   const iconId = props.api.id.startsWith('browser:')
     ? 'browser'
     : props.api.id.startsWith('document:') || props.api.id.startsWith('pdf:')
@@ -58,6 +61,7 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
         data-ctx-label={label}
         data-preview-tab={preview || undefined}
         data-pinned-tab={pinned || undefined}
+        data-readonly-tab={readonly || undefined}
         role="tab"
         aria-selected={props.api.isActive}
         tabIndex={-1}
@@ -94,6 +98,15 @@ export function DockviewTab(props: IDockviewPanelHeaderProps<{ path?: string }>)
         {showText ? (
           <span className={`max-w-40 truncate leading-none${preview ? ' italic' : ''}`}>
             {label}
+          </span>
+        ) : null}
+        {readonly ? (
+          <span
+            className="flex size-3 shrink-0 items-center justify-center"
+            role="img"
+            aria-label="Readonly"
+          >
+            <Lock className="size-3" />
           </span>
         ) : null}
         {/* 12px slot = close glyph size, so text→close and close→edge

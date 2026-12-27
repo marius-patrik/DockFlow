@@ -28,7 +28,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
-import { Toaster } from '@/components/ui/toast';
+import { Toaster, toast } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { currentAccountEpoch, isCurrentAccount, setCurrentAccount } from '@/lib/account-epoch';
 import { useSession } from '@/lib/auth-client';
@@ -75,6 +75,7 @@ function useKeybindingsVersionLabel(commandId: string): string {
   return bindingLabel(commandId);
 }
 
+import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import {
   applyEditorGroupLayout,
   applySecondaryEnabledSettings,
@@ -106,7 +107,6 @@ import {
   toggleSecondarySidebar,
   useDockAreaState,
 } from '@/lib/layout';
-import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { isPinnedActivityBarSide } from '@/lib/pinned-placement';
 import { createRevisionedSaveQueue } from '@/lib/save-queue/create-revisioned-save-queue';
 import {
@@ -699,6 +699,24 @@ function DockflowShell() {
         category: 'Window',
         defaultBinding: 'mod+shift+t',
         handler: reopenClosedEditor,
+      }),
+      registerCommand({
+        id: 'editor.toggle-readonly',
+        label: 'Toggle active editor readonly',
+        category: 'Editor',
+        defaultBinding: '',
+        handler: () => {
+          const state = useAppStore.getState();
+          const activeId = state.activePanelId;
+          if (!activeId?.startsWith('editor:')) return;
+          const path = activeId.slice('editor:'.length);
+          if (state.toggleReadonlyFile(path) === 'dirty') {
+            toast.add({
+              title: 'Save first',
+              description: 'A file with unsaved changes cannot become readonly.',
+            });
+          }
+        },
       }),
       registerCommand({
         id: 'window.toggle-pin-tab',

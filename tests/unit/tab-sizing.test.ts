@@ -1,5 +1,9 @@
 import { describe, expect, test } from 'bun:test';
-import { resolveTabSizing, shouldCloseOnMiddleClick } from '../../src/lib/tab-sizing';
+import {
+  resolveTabHeight,
+  resolveTabSizing,
+  shouldCloseOnMiddleClick,
+} from '../../src/lib/tab-sizing';
 
 describe('resolveTabSizing', () => {
   test('known values pass through', () => {
@@ -11,6 +15,16 @@ describe('resolveTabSizing', () => {
     expect(resolveTabSizing(undefined)).toBe('fit');
     expect(resolveTabSizing('wide')).toBe('fit');
     expect(resolveTabSizing(42)).toBe('fit');
+  });
+});
+
+describe('resolveTabHeight', () => {
+  test('known values pass through, unknown falls back to default', () => {
+    expect(resolveTabHeight('default')).toBe('default');
+    expect(resolveTabHeight('compact')).toBe('compact');
+    expect(resolveTabHeight('spacious')).toBe('spacious');
+    expect(resolveTabHeight(undefined)).toBe('default');
+    expect(resolveTabHeight('tiny')).toBe('default');
   });
 });
 

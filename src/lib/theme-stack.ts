@@ -274,6 +274,7 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'editor.pinnedTabSizing',
   'editor.tabSizing',
   'editor.wrapTabs',
+  'editor.tabHeight',
   'terminal.fontSize',
   // color
   'appearance.theme',

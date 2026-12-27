@@ -4,6 +4,7 @@ import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { documentPathFromPanelId, isDocumentPath, openDocumentPath } from '@/lib/document';
 import { pushMru } from '@/lib/mru-tabs';
 import { keepPreviewOpen } from '@/lib/preview-tabs';
+import { toggleReadonlyPath } from '@/lib/readonly-editor';
 import { defaultShellLayout, type ShellLayoutConfig } from '@/lib/shell-layout';
 
 /** Where the secondary panel area (Dockview edge group) sits. */
@@ -80,6 +81,9 @@ interface AppState {
   /** Panel ids by activation recency, most recent first (Ctrl+Tab MRU
    * switcher); transient, never persisted. */
   panelMru: string[];
+  /** Editor file paths toggled readonly (lock glyph, Monaco readOnly);
+   * persisted locally. Dirty files refuse (see readonly-editor.ts). */
+  readonlyFiles: string[];
   /** Last known layout (localStorage-persisted, account-synced). */
   layoutBlob: LayoutBlob | null;
   /** ISO timestamp of the last layout save (local or server). */
@@ -145,6 +149,9 @@ interface AppState {
   setPreviewFile: (path: string | null) => void;
   setPinnedPanelIds: (ids: string[]) => void;
   setClosedFiles: (paths: string[]) => void;
+  /** Toggle a file readonly/writable; returns the refusal reason when
+   * a dirty file refuses to become readonly, else null. */
+  toggleReadonlyFile: (path: string) => 'dirty' | null;
   setLayoutBlob: (blob: LayoutBlob | null, updatedAt?: string | null) => void;
   setAuthDialogOpen: (open: boolean) => void;
   setOmnibarLocation: (location: OmnibarLocation) => void;
@@ -199,6 +206,7 @@ export const useAppStore = create<AppState>()(
       pinnedPanelIds: [],
       closedFiles: [],
       panelMru: [],
+      readonlyFiles: [],
       layoutBlob: null,
       layoutUpdatedAt: null,
       authDialogOpen: false,
@@ -247,6 +255,19 @@ export const useAppStore = create<AppState>()(
       setPreviewFile: (path) => set({ previewFile: path }),
       setPinnedPanelIds: (ids) => set({ pinnedPanelIds: ids }),
       setClosedFiles: (paths) => set({ closedFiles: paths }),
+      toggleReadonlyFile: (path) => {
+        let refusal: 'dirty' | null = null;
+        set((state) => {
+          const result = toggleReadonlyPath(
+            state.readonlyFiles,
+            path,
+            Boolean(state.dirtyFiles[path]),
+          );
+          refusal = result.refusal;
+          return result.changed ? { readonlyFiles: result.paths } : {};
+        });
+        return refusal;
+      },
       openFile: (path, options) => {
         if (isDocumentPath(path)) {
           openDocumentPath(path);
@@ -311,6 +332,7 @@ export const useAppStore = create<AppState>()(
         pinnedPanels: state.pinnedPanels,
         recentFiles: state.recentFiles,
         closedFiles: state.closedFiles,
+        readonlyFiles: state.readonlyFiles,
         secondaryOpen: state.secondaryOpen,
         secondaryLocation: state.secondaryLocation,
         secondarySize: state.secondarySize,

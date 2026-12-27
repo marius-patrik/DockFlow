@@ -2595,6 +2595,19 @@ html[data-tab-style="pill"] {
   /* Same 14px glyph as the tab icon slot. */
   --tabbar-control-icon-size: 0.875rem;
 }
+/* Tab height density (editor.tabHeight): shift the pill/control one
+   step; the bar follows as pill + 2x spacing, so margins stay uniform.
+   Default leaves the density-derived geometry untouched. */
+html[data-tab-style][data-tab-height="compact"] {
+  --tab-pill-height: max(1.25rem, calc(var(--chrome-element-height) - 0.375rem));
+  --tabbar-height: calc(var(--tab-pill-height) + 2 * var(--shell-spacing));
+  --tabbar-control-size: var(--tab-pill-height);
+}
+html[data-tab-style][data-tab-height="spacious"] {
+  --tab-pill-height: calc(var(--chrome-element-height) + 0.375rem);
+  --tabbar-height: calc(var(--tab-pill-height) + 2 * var(--shell-spacing));
+  --tabbar-control-size: var(--tab-pill-height);
+}
 html[data-tab-style="pill"] .dockview-theme-dark,
 html[data-tab-style="pill"] .dockview-theme-light {
   --dv-tabs-and-actions-container-background-color: var(--tab-background);
