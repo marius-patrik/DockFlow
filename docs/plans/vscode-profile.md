@@ -205,3 +205,11 @@ Nothing installed by this plan; picks needed before slices 3/11.
   VS Code titlebar + default status bar placement, shell-layout
   v8 migration appends it to saved layouts once. Remaining slice 5:
   menubar-as-data.
+- 2026-12-27: preview (ephemeral) editor tabs as general customisation
+  (slice 8): `editor.previewTabs` theme-managed setting (default off,
+  VS Code profile enables as layout-layer data), single preview slot
+  replaced on next single-click open, dirty preview never auto-closed,
+  italic tab, double-click file/tab + edit + Keep Open context action
+  make permanent. Pure decision logic `src/lib/preview-tabs.ts`,
+  unit-tested. Remaining slice 8: pinned tabs, tab sizing/wrap,
+  group layout presets, recently-closed reopen.

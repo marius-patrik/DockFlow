@@ -888,3 +888,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   7/7, kicad-smoke all ok, parity 46 checked / 485 open. Based on
   slice 6 branch (unmerged); merge slice 6 then slice 7, API restart
   after merge.
+- 2026-12-27: preview editor tabs (VS Code parity slice 8): general
+  `editor.previewTabs` setting (theme-managed, default off; VS Code
+  profile enables as data) — single italic preview slot replaced on
+  next open, dirty preview protected, double-click/edit/Keep Open
+  permanent. Pure `src/lib/preview-tabs.ts` + unit tests 8/8.
