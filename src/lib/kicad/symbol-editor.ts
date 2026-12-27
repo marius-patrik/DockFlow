@@ -69,11 +69,11 @@ export type GraphicStrokeStyle = 'default' | 'solid' | 'dash' | 'dot' | 'dash_do
 export interface EditorGraphic {
   type: 'rectangle' | 'line' | 'circle' | 'arc' | 'polygon' | 'bezier' | 'text';
   points: Array<[number, number]>;
-  radius?: number;
-  startAngle?: number;
-  endAngle?: number;
+  radius?: number | undefined;
+  startAngle?: number | undefined;
+  endAngle?: number | undefined;
   text?: string | undefined;
-  size?: number;
+  size?: number | undefined;
   fill: GraphicFill;
   strokeWidth: number;
   strokeStyle: GraphicStrokeStyle;

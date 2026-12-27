@@ -37,14 +37,18 @@ const toastManager = ToastPrimitive.createToastManager();
  */
 const suppressedToasts = new Map<
   string,
-  { type?: string | undefined; title?: unknown | undefined; description?: unknown | undefined }
+  {
+    type?: string | undefined;
+    title?: React.ReactNode | undefined;
+    description?: React.ReactNode | undefined;
+  }
 >();
 /** Live toast id → last type, so a cue sounds on type change only. */
 const liveToastTypes = new Map<string, string | undefined>();
 /** Live toast id → last title/description, for the OS banner on type change. */
 const liveToastContent = new Map<
   string,
-  { title?: unknown | undefined; description?: unknown | undefined }
+  { title?: React.ReactNode | undefined; description?: React.ReactNode | undefined }
 >();
 let suppressedCount = 0;
 
@@ -52,8 +56,8 @@ let suppressedCount = 0;
 function recordToast(
   id: string,
   options: {
-    title?: unknown | undefined;
-    description?: unknown | undefined;
+    title?: React.ReactNode | undefined;
+    description?: React.ReactNode | undefined;
     type?: string | undefined;
   },
 ): void {
@@ -66,7 +70,12 @@ function recordToast(
   });
 }
 
-const toast: typeof toastManager = {
+const toast: typeof toastManager & {
+  success: (title: string) => string;
+  error: (title: string) => string;
+} = {
+  success: (title) => toast.add({ type: 'success', title }),
+  error: (title) => toast.add({ type: 'error', title }),
   ' subscribe': (listener) => toastManager[' subscribe'](listener),
   add: (options) => {
     if (!notificationAllowed(options.type)) {
