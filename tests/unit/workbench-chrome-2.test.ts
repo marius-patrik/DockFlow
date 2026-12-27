@@ -52,10 +52,17 @@ describe('workbench chrome 2 resolvers', () => {
 
 describe('workbench chrome 2 settings contract', () => {
   test('schema fields, stock defaults, theme-managed, workspace keys', () => {
-    const fields = new Map(
-      schemaJson.sections.flatMap((section) => section.fields.map((f) => [f.key, f])),
+    type SchemaField = {
+      key: string;
+      default?: unknown;
+      options?: { label: string; value: string }[];
+    };
+    const fields = new Map<string, SchemaField>(
+      schemaJson.sections.flatMap((section) =>
+        section.fields.map((f) => [f.key, f as SchemaField] as const),
+      ),
     );
-    const defaults: Record<string, unknown> = {
+    const defaults: Record<string, string | boolean> = {
       'window.titleBarStyle': 'custom',
       'workbench.editorShowTabs': 'multiple',
       'workbench.editorActionsLocation': 'default',
