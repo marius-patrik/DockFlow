@@ -2494,3 +2494,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   settings consumed as view defaults (VS Code values as layout data);
   pure `lib/workspace-search/` engines, unit tests 14/14; parity
   134 -> 143 checked / 508 open.
+- 2026-12-27 Image parity slice 15 (§27/§28/§29): tile/mip engine +
+  deterministic checksum + journal/recovery + background export queue,
+  complete menu catalogue, default shortcut set; 18 new `image.*`
+  auto-MCP, unit tests 15/15, `scripts/image-smoke.ts` all ok.
