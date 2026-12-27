@@ -104,7 +104,7 @@ describe('panel alignment + preferred themes settings contract', () => {
     expect(read('src/App.tsx')).toContain('workbench.preferredDarkColorTheme');
     expect(read('src/App.tsx')).toContain('workbench.preferredLightColorTheme');
     expect(read('src/components/GroupHeaderActions.tsx')).toContain('dockflowEdgeArea');
-    expect(read('src/index.css')).toContain("data-panel-alignment='center'");
+    expect(read('src/index.css')).toContain('data-panel-alignment="center"');
     for (const path of ['src/App.tsx', 'src/components/GroupHeaderActions.tsx']) {
       expect(read(path)).not.toMatch(/profile\s*===|profileId\s*===/);
     }

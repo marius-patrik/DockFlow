@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Panel alignment and preferred colour themes: inset the bottom/top panel to center, left or right, and name a profile for dark and light so auto-detect colour scheme switches theme with your OS',
+    surface: 'Settings → Layout / secondary panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Account control size is themeable: avatar size and shape, name and email text, row height and chevron are theme variables (macOS and ChatGPT get circular avatars, VS Code a tighter row)',
     surface: 'Settings → Theme / sidebar footer',
   },

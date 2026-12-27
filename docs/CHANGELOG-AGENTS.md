@@ -3899,3 +3899,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   (361 checked / 353 open). Licensed Pantone/HKS/DIC/Toyo books,
   gradient stops/freeform/mesh, patterns, eyedropper and colour
   management remain annotated open.
+
+- 2026-12-27: VS Code slice 9 long tail 8 (panel alignment +
+  preferred colour themes, contract
+  `docs/plans/vscode-panel-preferred-themes.md`):
+  `workbench.panelAlignment` justify/center/left/right theme-managed
+  (applySettings stamps html data attrs, header actions tag the panel
+  edge group, CSS insets bottom/top panel to 75% aligned; justify is
+  stock), `workbench.preferredDarkColorTheme` /
+  `workbench.preferredLightColorTheme` profile ids activated by
+  auto-detect colour scheme via profileActivationPatch in App;
+  preferred + auto-detect keys are PROFILE_META_KEYS outside profile
+  buckets and stackPatch preserves them across switches. Pure
+  resolvers in `src/lib/workbench-options/`, unit tests 5/5 new.
+  Parity 170 -> 173 checked / 478 open.
