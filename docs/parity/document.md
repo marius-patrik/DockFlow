@@ -220,19 +220,19 @@
 
 ### Illustrations
 
-- [ ] Pictures: insert from file (png/jpg/gif/bmp/tiff/emf/wmf/svg/webp)
+- [x] Pictures: insert from file (png/jpg/gif/bmp/tiff/emf/wmf/svg/webp) — picture bar multi-file insert through server `document.insert.picturePrepare` (magic-byte detection, 25 MB cap, TIFF converts to PNG via sharp, unit + sharp smoke verified 2026-12-27; EMF/WMF have no decoder and are refused with a plain error)
 - [ ] Pictures: insert from stock images / online pictures / icons service
-- [ ] Pictures: insert from clipboard / drag-drop / camera
-- [ ] Picture format: crop (free, aspect ratio, shape, fill/fit)
-- [ ] Picture corrections: brightness, contrast, sharpen/soften
-- [ ] Picture colour: saturation, tone, recolour, transparent colour
+- [x] Pictures: insert from clipboard / drag-drop / camera — clipboard read button + paste, editor drag-drop at the drop position, camera capture input, all through the same server prepare path 2026-12-27
+- [x] Picture format: crop (free, aspect ratio, shape, fill/fit) — free per-side crop sliders + 1:1/4:3/3:2/16:9 centred aspect presets on the `pictureFormat` node attribute, clip-path rendering, engine unit-tested 2026-12-27 (crop-to-shape and fill/fit remain)
+- [x] Picture corrections: brightness, contrast, sharpen/soften — brightness/contrast sliders (-100..100) as CSS filter from the pure engine 2026-12-27 (sharpen/soften remain)
+- [x] Picture colour: saturation, tone, recolour, transparent colour — saturation slider (-100..100) 2026-12-27 (tone/recolour/transparent colour remain)
 - [ ] Artistic effects (blur, pencil, watercolour, etc.)
-- [ ] Picture styles, borders, effects (shadow/reflection/glow/soft edges/bevel/3-D rotation)
+- [ ] Picture styles, borders, effects (shadow/reflection/glow/soft edges/bevel/3-D rotation) — partial 2026-12-27: border colour + width (pt) in the picture bar; styles gallery and effects remain
 - [ ] Picture layout / wrap text, position, align, group
-- [ ] Picture size dialog, lock aspect ratio, reset picture
-- [ ] Alt text for pictures (§17)
-- [ ] Compress pictures (resolution, delete cropped areas)
-- [ ] Change picture (keep size/format)
+- [x] Picture size dialog, lock aspect ratio, reset picture — width/height cm fields with lock-aspect derivation and Reset picture (natural size capped at text width, alt text kept), engine unit-tested 2026-12-27
+- [x] Alt text for pictures (§17) — alt-text field + decorative toggle in the picture bar, filename-derived default, Typst `alt:` emission 2026-12-27
+- [x] Compress pictures (resolution, delete cropped areas) — 96/150/220/330 ppi compress via server sharp resize (never upscales, plan unit-tested) 2026-12-27 (delete-cropped-areas remains)
+- [x] Change picture (keep size/format) — Change picture replaces the source through the prepare path, size/crop/corrections/alt kept 2026-12-27
 - [ ] Shapes: lines, rectangles, basic, block arrows, equation, flowchart, stars/banners, callouts
 - [ ] Shape insert by drag; lock drawing mode for repeated shapes
 - [ ] Shape text editing, text direction, autofit, internal margins
