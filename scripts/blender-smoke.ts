@@ -17,12 +17,23 @@ import {
 } from '../src/lib/blender/evaluate-metaball';
 import { defaultModifier, evaluateModifiers } from '../src/lib/blender/evaluate-modifiers';
 import {
+  defaultPointCloud,
+  evaluatePointCloudMesh,
+  pointCloudStatistics,
+} from '../src/lib/blender/evaluate-point-cloud';
+import {
   applySurfaceOperator,
   defaultSurface,
   evaluateSurfaceMesh,
   surfaceStatistics,
 } from '../src/lib/blender/evaluate-surface';
 import { defaultText } from '../src/lib/blender/evaluate-text';
+import {
+  applyVolumeOperator,
+  defaultVolume,
+  evaluateVolumeMesh,
+  volumeStatistics,
+} from '../src/lib/blender/evaluate-volume';
 import { exportGltf } from '../src/lib/blender/export-gltf';
 import { importGltfObjects, parseGltfJson } from '../src/lib/blender/import-gltf';
 import { applyMeshOperator, meshEdges, meshStatistics } from '../src/lib/blender/mesh-operators';
@@ -654,6 +665,75 @@ check(
       undefined,
 );
 
+// Slice 13: volume + point cloud objects.
+const volumeDoc = defaultSceneDocument();
+volumeDoc.objects.push(
+  {
+    id: 'volume-1',
+    name: 'Volume',
+    kind: 'volume',
+    volume: defaultVolume('fog'),
+    transform: { position: [0, 1, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    color: '#cfd8e3',
+    visible: true,
+  },
+  {
+    id: 'cloud-1',
+    name: 'Point Cloud',
+    kind: 'pointCloud',
+    pointCloud: defaultPointCloud('sphere'),
+    transform: { position: [3, 1, 0], rotation: [0, 0, 0], scale: [1, 1, 1] },
+    color: '#ffffff',
+    visible: true,
+  },
+);
+check(
+  'fog volume thresholds to exact domain box volume',
+  Math.abs(meshStatistics(evaluateVolumeMesh(defaultVolume('fog')) as never).volume - 8) < 1e-6,
+);
+check(
+  'smoke volume centroid at origin with temperature grid',
+  Math.abs(volumeStatistics(defaultVolume('smoke')).centroid?.[0] ?? 9) < 1e-6 &&
+    defaultVolume('smoke').grids.some((grid) => grid.name === 'temperature'),
+);
+check(
+  'volume paint operator raises density',
+  volumeStatistics(
+    applyVolumeOperator(defaultVolume('empty'), {
+      type: 'paintSphere',
+      grid: 'density',
+      centre: [0, 0, 0],
+      radius: 0.5,
+      value: 1,
+      mode: 'add',
+    }),
+  ).maxDensity > 0.9,
+);
+check(
+  'point cloud sphere shell + attributes',
+  pointCloudStatistics(defaultPointCloud('sphere')).pointCount === 500 &&
+    pointCloudStatistics(defaultPointCloud('sphere')).attributes.length === 2 &&
+    evaluatePointCloudMesh(defaultPointCloud('sphere'))?.faces.length === 4000,
+);
+const volumeGltf = parseGltfJson(Buffer.from(exportGltf(volumeDoc, 'Volume'), 'utf8')) as {
+  meshes: Array<{ primitives: Array<{ mode?: number; attributes: Record<string, number> }> }>;
+  nodes: Array<{ name: string; mesh?: number; extras?: Record<string, unknown> }>;
+};
+check(
+  'export volume threshold mesh + shader extras',
+  volumeGltf.nodes.find((node) => node.name === 'Volume')?.mesh !== undefined &&
+    volumeGltf.nodes.find((node) => node.name === 'Volume')?.extras?.dockflowVolume !== undefined,
+);
+check(
+  'export point cloud as POINTS with COLOR_0 + attribute extras',
+  volumeGltf.meshes.some(
+    (mesh) =>
+      mesh.primitives[0]?.mode === 0 && mesh.primitives[0]?.attributes.COLOR_0 !== undefined,
+  ) &&
+    volumeGltf.nodes.find((node) => node.name === 'Point Cloud')?.extras?.dockflowPointCloud !==
+      undefined,
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -690,6 +770,13 @@ for (const expected of [
   'dockflow_blender_updateCamera',
   'dockflow_blender_updateSpeaker',
   'dockflow_blender_sceneObjectStatistics',
+  'dockflow_blender_updateVolume',
+  'dockflow_blender_volumeOperator',
+  'dockflow_blender_volumeStatistics',
+  'dockflow_blender_volumeSlice',
+  'dockflow_blender_updatePointCloud',
+  'dockflow_blender_pointCloudOperator',
+  'dockflow_blender_pointCloudStatistics',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }

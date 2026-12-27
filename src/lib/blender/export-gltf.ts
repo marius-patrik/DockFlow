@@ -2,7 +2,9 @@ import { evaluateTransform } from './evaluate-constraints';
 import { evaluateCurveMesh } from './evaluate-curve';
 import { evaluateMetaballFamilyMesh } from './evaluate-metaball';
 import { evaluateModifiers } from './evaluate-modifiers';
+import { normalizePointCloud } from './evaluate-point-cloud';
 import { evaluateSurfaceMesh } from './evaluate-surface';
+import { evaluateVolumeMesh } from './evaluate-volume';
 import { faceNormal } from './mesh-operators';
 import { primitiveMesh } from './primitive-mesh';
 import { cameraFieldOfView, defaultCamera, defaultLight } from './scene-objects';
@@ -258,7 +260,9 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
           ? evaluateSurfaceMesh(object.surface)
           : object.kind === 'metaball'
             ? evaluateMetaballFamilyMesh(document, object, true)
-            : null;
+            : object.kind === 'volume' && object.volume
+              ? evaluateVolumeMesh(object.volume)
+              : null;
     if (!object.mesh && !curveMesh && (object.kind !== 'primitive' || !object.primitive)) continue;
     const baseMesh =
       object.mesh ?? curveMesh ?? (object.primitive ? primitiveMesh(object.primitive) : null);
@@ -320,6 +324,63 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
           attributes: { POSITION: posAccessor, NORMAL: posAccessor + 1 },
           indices: posAccessor + 2,
           material: materials.length - 1,
+        },
+      ],
+    });
+  }
+  // Point clouds export as glTF POINTS primitives (mode 0) with
+  // per-point COLOR_0; radius/attributes ride node extras (glTF has
+  // no point-size or custom attribute column standard).
+  for (const object of document.objects) {
+    if (object.kind !== 'pointCloud' || !object.pointCloud) continue;
+    const cloud = normalizePointCloud(object.pointCloud);
+    if (cloud.points.length === 0) continue;
+    const positions = new Float32Array(cloud.points.flatMap((point) => point.co));
+    const colors = new Float32Array(
+      cloud.points.flatMap((point) => hexToLinearRgba(point.color).slice(0, 3)),
+    );
+    const posView = addBuffer(Buffer.from(positions.buffer), 34962);
+    const colorView = addBuffer(Buffer.from(colors.buffer), 34962);
+    const posAccessor = accessors.length;
+    const min: Vec3 = [Infinity, Infinity, Infinity];
+    const max: Vec3 = [-Infinity, -Infinity, -Infinity];
+    for (const point of cloud.points) {
+      for (let axis = 0; axis < 3; axis++) {
+        min[axis] = Math.min(min[axis] as number, point.co[axis] as number);
+        max[axis] = Math.max(max[axis] as number, point.co[axis] as number);
+      }
+    }
+    accessors.push({
+      bufferView: posView,
+      componentType: 5126,
+      count: cloud.points.length,
+      type: 'VEC3',
+      min,
+      max,
+    });
+    accessors.push({
+      bufferView: colorView,
+      componentType: 5126,
+      count: cloud.points.length,
+      type: 'VEC3',
+    });
+    materials.push({
+      name: `${object.name} Material`,
+      pbrMetallicRoughness: {
+        baseColorFactor: hexToLinearRgba(object.color),
+        metallicFactor: 0,
+        roughnessFactor: 0.8,
+      },
+    });
+    meshIndexByObject.set(object.id, meshes.length);
+    meshes.push({
+      name: object.name,
+      primitives: [
+        {
+          // biome-ignore lint/style/useNamingConvention: glTF attribute names are spec-fixed
+          attributes: { POSITION: posAccessor, COLOR_0: posAccessor + 1 },
+          material: materials.length - 1,
+          mode: 0,
         },
       ],
     });
@@ -407,6 +468,33 @@ export function exportGltf(document: BlenderSceneDocument, name: string): string
           : {}),
         ...(object.kind === 'speaker' && object.speaker ? { dockflowSpeaker: object.speaker } : {}),
         ...(object.kind === 'empty' && object.empty ? { dockflowEmpty: object.empty } : {}),
+        ...(object.kind === 'volume' && object.volume
+          ? {
+              dockflowVolume: {
+                resolution: object.volume.resolution,
+                size: object.volume.size,
+                stepRate: object.volume.stepRate,
+                clipMin: object.volume.clipMin,
+                clipMax: object.volume.clipMax,
+                threshold: object.volume.threshold,
+                shader: object.volume.shader,
+                grids: object.volume.grids.map(({ name, type, background }) => ({
+                  name,
+                  type,
+                  background,
+                })),
+              },
+            }
+          : {}),
+        ...(object.kind === 'pointCloud' && object.pointCloud
+          ? {
+              dockflowPointCloud: {
+                pointCount: object.pointCloud.points.length,
+                radii: object.pointCloud.points.map((point) => point.radius),
+                attributes: object.pointCloud.attributes,
+              },
+            }
+          : {}),
       },
     };
   });
