@@ -143,6 +143,15 @@ export const resources = {
         importConfig: 'Import ~/.ssh/config',
         add: 'Add host',
       },
+      windowManager: {
+        overview: 'Window overview',
+        workspaces: 'Workspaces',
+        newWorkspace: 'New workspace',
+        deleteWorkspace: 'Delete workspace {{name}}',
+        noWindows: 'No windows open',
+        alwaysOnTop: 'Always on top',
+        mode: { tiled: 'Tiled', floating: 'Floating', edge: 'Edge area', minimized: 'Minimized' },
+      },
       mruSwitcher: { label: 'Switch editor', unsaved: 'Unsaved changes' },
       pcbPrefs: {
         keymap: 'Keymap and themes',

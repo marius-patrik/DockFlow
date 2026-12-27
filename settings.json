@@ -462,6 +462,68 @@
           ]
         },
         {
+          "key": "general.tilingLayout",
+          "label": "Tiling layout",
+          "description": "Desktop tiling layout applied to tiled windows (floating windows are peers and stay floating). Apply from the command palette: Tiling layout / Tile all panels / Cycle tiling layout.",
+          "type": "select",
+          "default": "grid",
+          "options": [
+            {
+              "label": "Columns",
+              "value": "columns"
+            },
+            {
+              "label": "Rows",
+              "value": "rows"
+            },
+            {
+              "label": "Grid",
+              "value": "grid"
+            },
+            {
+              "label": "Main + stack",
+              "value": "main-stack"
+            },
+            {
+              "label": "Spiral",
+              "value": "spiral"
+            },
+            {
+              "label": "Monocle",
+              "value": "monocle"
+            }
+          ]
+        },
+        {
+          "key": "general.windowGap",
+          "label": "Window gap",
+          "description": "Gap in pixels between tiled windows and snapped floating windows. 0 keeps the shell spacing token as the only separation.",
+          "type": "number",
+          "unit": "px",
+          "default": 0,
+          "min": 0,
+          "max": 64,
+          "step": 1
+        },
+        {
+          "key": "general.mainStackRatio",
+          "label": "Main window ratio",
+          "description": "Share of the width the main window takes in the Main + stack tiling layout, in percent.",
+          "type": "number",
+          "unit": "%",
+          "default": 55,
+          "min": 20,
+          "max": 80,
+          "step": 1
+        },
+        {
+          "key": "general.windowSnapEnabled",
+          "label": "Snap floating windows to edges",
+          "description": "Dragging a floating window to a screen edge or corner previews and snaps to a half, quarter or full screen. Keyboard snap commands work either way.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "general.secondaryPanelToggleLocation",
           "label": "Secondary panel toggle location",
           "description": "Where the secondary panel toggle button lives. Applies immediately. Seeds the shell layout; once you edit the shell layout (View \u2192 Edit shell layout) the layout wins and the button can be placed in any region.",

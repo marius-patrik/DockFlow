@@ -30,6 +30,23 @@ import { closableTabIds, popClosedFile, pushClosedFile } from '@/lib/pinned-tabs
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
+import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
+import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
+import { clampWindowRect, snapRect } from '@/lib/window-manager/snap-rect';
+import {
+  TILING_LAYOUTS,
+  type Direction,
+  type SnapZone,
+  type TilingLayoutId,
+  type WindowMode,
+  type WindowRect,
+} from '@/lib/window-manager/window-types';
+import {
+  defaultWindowsMeta,
+  nextWorkspace,
+  parseWindowsMeta,
+  type WindowsMeta,
+} from '@/lib/window-manager/workspace-model';
 import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
 import type { SearchEditorSpec } from '@/lib/workspace-search/search-editor-spec';
 import { searchEditorTitle } from '@/lib/workspace-search/search-editor-title';
@@ -43,6 +60,14 @@ import {
 
 export * from '@/lib/layout/panel-registry';
 export type { SecondaryPanelLocation, SecondarySidebarSide };
+export type {
+  Direction,
+  SnapZone,
+  TilingLayoutId,
+  WindowMode,
+  WindowRect,
+} from '@/lib/window-manager/window-types';
+export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
 
 const globalSlot = globalThis as { __dockflowApi?: DockviewApi | null };
 let api: DockviewApi | null = globalSlot.__dockflowApi ?? null;
@@ -653,6 +678,7 @@ function currentBlob(): LayoutBlob | null {
     version: 1,
     layout: api.toJSON(),
     floatingCoords: 'viewport',
+    windows: windowsMeta,
     secondary: {
       open: panelArea.wantedOpen,
       location: store.secondaryLocation,
@@ -1119,6 +1145,7 @@ function migrateFloatingCoords(layout: SerializedDockview) {
 /** Apply a layout blob; empty/corrupt blobs recover to an empty workspace. */
 export function loadLayout(blob: unknown): boolean {
   if (!api || !isValidBlob(blob)) return false;
+  if (!preservingWindowsMeta) setWindowsMeta(parseWindowsMeta(blob.windows));
   const pruned = pruneSerializedLayout(blob.layout);
   if (pruned && blob.floatingCoords !== 'viewport') migrateFloatingCoords(pruned);
   applying = true;
@@ -1698,4 +1725,533 @@ export function openSearchEditor(spec?: Partial<SearchEditorSpec>) {
     ...(target ? { position: withinGroup(target) } : {}),
   });
   syncStore();
+}
+
+// --- desktop window manager -------------------------------------------------
+// Tiled and floating windows are peers (docs/plans/desktop-tiling.md):
+// a window is a Dockview group; mode is grid (tiled), floating, edge
+// area, or minimized. Pure geometry lives in src/lib/window-manager/.
+
+let windowsMeta: WindowsMeta = defaultWindowsMeta();
+let preservingWindowsMeta = false;
+const windowsListeners = new Set<() => void>();
+
+function setWindowsMeta(next: WindowsMeta) {
+  windowsMeta = next;
+  for (const listener of windowsListeners) listener();
+}
+
+export function getWindowsMeta(): WindowsMeta {
+  return windowsMeta;
+}
+
+export function useWindowsMeta(): WindowsMeta {
+  return useSyncExternalStore(
+    (listener) => {
+      windowsListeners.add(listener);
+      return () => windowsListeners.delete(listener);
+    },
+    getWindowsMeta,
+    getWindowsMeta,
+  );
+}
+
+export interface WindowInfo {
+  groupId: string;
+  panelIds: string[];
+  activePanelId: string | null;
+  mode: WindowMode;
+  rect: WindowRect | null;
+  alwaysOnTop: boolean;
+}
+
+function mainCardRect(): WindowRect {
+  const card = document.querySelector('.dockflow-main-card')?.getBoundingClientRect();
+  return card
+    ? { x: card.left, y: card.top, width: card.width, height: card.height }
+    : { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
+}
+
+function viewportRect(): WindowRect {
+  return { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
+}
+
+function groupRect(group: DockGroup): WindowRect | null {
+  const box = group.api.boundingBox;
+  if (!box) return null;
+  const card = mainCardRect();
+  return { x: card.x + box.left, y: card.y + box.top, width: box.width, height: box.height };
+}
+
+function groupMode(group: DockGroup): WindowMode {
+  const type = group.api.location.type;
+  return type === 'floating' ? 'floating' : type === 'edge' ? 'edge' : 'tiled';
+}
+
+export function listWindows(): WindowInfo[] {
+  if (!api) return [];
+  const windows = api.groups
+    .filter((group) => group.panels.length > 0)
+    .map((group) => ({
+      groupId: group.id,
+      panelIds: group.panels.map((panel) => panel.id),
+      activePanelId: group.activePanel?.id ?? null,
+      mode: groupMode(group),
+      rect: groupRect(group),
+      alwaysOnTop: group.panels.some((panel) => windowsMeta.alwaysOnTop.includes(panel.id)),
+    }));
+  for (const minimized of windowsMeta.minimized) {
+    if (!windows.some((entry) => entry.panelIds.includes(minimized.panelId))) {
+      windows.push({
+        groupId: `minimized:${minimized.panelId}`,
+        panelIds: [minimized.panelId],
+        activePanelId: minimized.panelId,
+        mode: 'minimized',
+        rect: minimized.rect,
+        alwaysOnTop: windowsMeta.alwaysOnTop.includes(minimized.panelId),
+      });
+    }
+  }
+  return windows;
+}
+
+function windowGap(): number {
+  const value = getSettingsValues()['general.windowGap'];
+  return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, value) : 0;
+}
+
+function mainStackRatio(): number {
+  const value = getSettingsValues()['general.mainStackRatio'];
+  return typeof value === 'number' && Number.isFinite(value) ? value / 100 : 0.55;
+}
+
+/**
+ * Apply a tiling layout to the tiled (grid) windows. Floating and edge
+ * windows are peers and stay untouched. With `tileAllPanels`, tab
+ * stacks first split into one window per panel.
+ */
+export function applyTilingLayout(layout: TilingLayoutId, tileAllPanels = false): boolean {
+  if (!api) return false;
+  const gridGroups = api.groups.filter(
+    (group) => group.api.location.type === 'grid' && group.panels.length > 0,
+  );
+  if (gridGroups.length === 0) return false;
+  const activeId = api.activePanel?.id;
+  const windows: string[][] = tileAllPanels
+    ? gridGroups.flatMap((group) => group.panels.map((panel) => [panel.id]))
+    : gridGroups.map((group) => group.panels.map((panel) => panel.id));
+  setWindowsMeta({ ...windowsMeta, tilingLayout: layout });
+
+  if (layout === 'monocle') {
+    const target = gridGroups[0];
+    for (const panelIds of windows.slice(1)) {
+      for (const panelId of panelIds) {
+        api.getPanel(panelId)?.api.moveTo({ group: target, skipSetActive: true });
+      }
+    }
+  } else {
+    const tree = tilingSplitTree(layout, windows.length);
+    const slots: DockGroup[] = [gridGroups[0]];
+    for (const slot of tree.slice(1)) {
+      const reference = slots[slot.from ?? 0] ?? slots[0];
+      slots.push(api.addGroup({ referenceGroup: reference, direction: slot.direction ?? 'right' }));
+    }
+    windows.forEach((panelIds, index) => {
+      for (const panelId of panelIds) {
+        const panel = api?.getPanel(panelId);
+        if (panel && panel.group.id !== slots[index].id) {
+          panel.api.moveTo({ group: slots[index], skipSetActive: true });
+        }
+      }
+    });
+    const rects = computeTilingRects(
+      layout,
+      windows.length,
+      mainCardRect(),
+      windowGap(),
+      mainStackRatio(),
+    );
+    // Size after moves settle; Dockview clamps to available space.
+    requestAnimationFrame(() => {
+      slots.forEach((slot, index) => {
+        const rect = rects[index];
+        if (rect) slot.api.setSize({ width: rect.width, height: rect.height });
+      });
+      syncStore();
+      saveLayout();
+    });
+  }
+  const active = activeId ? api.getPanel(activeId) : undefined;
+  active?.api.setActive();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+export function cycleTilingLayout(): TilingLayoutId {
+  const index = TILING_LAYOUTS.findIndex((entry) => entry.id === windowsMeta.tilingLayout);
+  const next = TILING_LAYOUTS[(index + 1) % TILING_LAYOUTS.length].id;
+  applyTilingLayout(next);
+  return next;
+}
+
+export function equalizeSplits(): boolean {
+  return applyTilingLayout(windowsMeta.tilingLayout);
+}
+
+function activeWindowIndex(windows: WindowInfo[]): number {
+  const activeId = api?.activePanel?.id;
+  const index = windows.findIndex((entry) => entry.panelIds.includes(activeId ?? ''));
+  return index >= 0 ? index : 0;
+}
+
+/** Directional focus across tiled, floating and edge windows alike. */
+export function focusWindowDirection(direction: Direction): boolean {
+  if (!api) return false;
+  const windows = listWindows().filter((entry) => entry.mode !== 'minimized');
+  const from = activeWindowIndex(windows);
+  const target = directionalNeighbor(
+    windows.map((entry) => entry.rect),
+    from,
+    direction,
+  );
+  const panelId = target >= 0 ? windows[target].activePanelId : null;
+  if (!panelId) return false;
+  activatePanelById(panelId);
+  raiseFloatingWindow(panelId);
+  return true;
+}
+
+/** Swap the active window's panels with its directional neighbour's. */
+export function swapWindowDirection(direction: Direction): boolean {
+  if (!api) return false;
+  const windows = listWindows().filter((entry) => entry.mode !== 'minimized');
+  const from = activeWindowIndex(windows);
+  const targetIndex = directionalNeighbor(
+    windows.map((entry) => entry.rect),
+    from,
+    direction,
+  );
+  if (targetIndex < 0) return false;
+  const source = api.groups.find((group) => group.id === windows[from].groupId);
+  const target = api.groups.find((group) => group.id === windows[targetIndex].groupId);
+  if (!source || !target || source === target) return false;
+  const sourcePanels = [...source.panels];
+  const targetPanels = [...target.panels];
+  const activeId = api.activePanel?.id;
+  for (const panel of sourcePanels) panel.api.moveTo({ group: target, skipSetActive: true });
+  for (const panel of targetPanels) panel.api.moveTo({ group: source, skipSetActive: true });
+  if (activeId) api.getPanel(activeId)?.api.setActive();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+/** Grow/shrink the active tiled window's split, or floating window. */
+export function resizeActiveWindow(direction: Direction, step = 48): boolean {
+  const panel = api?.activePanel;
+  if (!panel) return false;
+  const rect = groupRect(panel.group);
+  if (!rect) return false;
+  const horizontal = direction === 'left' || direction === 'right';
+  const sign = direction === 'right' || direction === 'down' ? 1 : -1;
+  panel.group.api.setSize(
+    horizontal
+      ? { width: Math.max(160, rect.width + sign * step) }
+      : { height: Math.max(120, rect.height + sign * step) },
+  );
+  syncStore();
+  schedulePersist();
+  return true;
+}
+
+function rememberFloatGeometry(panelId: string) {
+  const panel = api?.getPanel(panelId);
+  if (!panel || panel.api.location.type !== 'floating') return;
+  const rect = groupRect(panel.group);
+  if (rect) {
+    setWindowsMeta({
+      ...windowsMeta,
+      floatGeometry: { ...windowsMeta.floatGeometry, [panelId]: rect },
+    });
+  }
+}
+
+/** Tile ⇄ float toggle preserving the other mode's geometry. */
+export function toggleFloatPanelById(id: string): boolean {
+  const panel = api?.getPanel(id);
+  if (!api || !panel) return false;
+  if (panel.api.location.type === 'floating') {
+    rememberFloatGeometry(id);
+    const target =
+      api.groups.find(
+        (group) => group.api.location.type === 'grid' && group.id !== panel.group.id,
+      ) ?? api.addGroup();
+    panel.api.moveTo({ group: target });
+    panel.api.setActive();
+  } else {
+    const remembered = windowsMeta.floatGeometry[id];
+    const geometry = remembered
+      ? clampWindowRect(remembered, viewportRect())
+      : floatGeometry(panel.group);
+    if (panel.api.location.type === 'edge') {
+      floatGroup(panel.group);
+      const floated = api.getPanel(id);
+      if (floated && remembered) {
+        api.addFloatingGroup(floated, {
+          x: geometry.x,
+          y: geometry.y,
+          width: geometry.width,
+          height: geometry.height,
+        });
+      }
+    } else {
+      api.addFloatingGroup(panel, {
+        x: geometry.x,
+        y: geometry.y,
+        width: geometry.width,
+        height: geometry.height,
+      });
+    }
+    panel.api.setActive();
+    applyAlwaysOnTop();
+  }
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+export function toggleFloatActivePanel(): boolean {
+  const id = api?.activePanel?.id;
+  return id ? toggleFloatPanelById(id) : false;
+}
+
+/** Snap a window to a zone; tiled windows float first (peers). */
+export function snapPanelById(id: string, zone: SnapZone): boolean {
+  const panel = api?.getPanel(id);
+  if (!api || !panel) return false;
+  const rect = snapRect(zone, viewportRect(), windowGap());
+  if (panel.api.location.type === 'edge') floatGroup(panel.group);
+  api.addFloatingGroup(panel, rect);
+  setWindowsMeta({
+    ...windowsMeta,
+    floatGeometry: { ...windowsMeta.floatGeometry, [id]: rect },
+  });
+  panel.api.setActive();
+  applyAlwaysOnTop();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+export function snapActivePanel(zone: SnapZone): boolean {
+  const id = api?.activePanel?.id;
+  return id ? snapPanelById(id, zone) : false;
+}
+
+/** Picture-in-picture: small floating window, bottom-right, on top. */
+export function pictureInPicturePanelById(id: string): boolean {
+  const panel = api?.getPanel(id);
+  if (!api || !panel) return false;
+  const area = viewportRect();
+  const width = Math.min(420, Math.round(area.width * 0.32));
+  const height = Math.round((width * 9) / 16) + 36;
+  const rect = {
+    x: area.x + area.width - width - 16,
+    y: area.y + area.height - height - 16,
+    width,
+    height,
+  };
+  if (panel.api.location.type === 'edge') floatGroup(panel.group);
+  api.addFloatingGroup(panel, rect);
+  if (!windowsMeta.alwaysOnTop.includes(id)) {
+    setWindowsMeta({ ...windowsMeta, alwaysOnTop: [...windowsMeta.alwaysOnTop, id] });
+  }
+  panel.api.setActive();
+  applyAlwaysOnTop();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+function floatingElements(): HTMLElement[] {
+  return [
+    ...document.querySelectorAll<HTMLElement>('.dv-floating-overlay-host .dv-resize-container'),
+  ];
+}
+
+let floatingZCounter = 41;
+
+/** Raise a floating window above its floating peers. */
+export function raiseFloatingWindow(panelId: string) {
+  const panel = api?.getPanel(panelId);
+  if (!panel || panel.api.location.type !== 'floating') return;
+  const floating = (api?.groups ?? []).filter((group) => group.api.location.type === 'floating');
+  const index = floating.findIndex((group) => group.id === panel.group.id);
+  const element = floatingElements()[index];
+  if (element) element.style.zIndex = String(++floatingZCounter);
+  applyAlwaysOnTop();
+}
+
+function applyAlwaysOnTop() {
+  if (!api) return;
+  const floating = api.groups.filter((group) => group.api.location.type === 'floating');
+  const elements = floatingElements();
+  floating.forEach((group, index) => {
+    const element = elements[index];
+    if (!element) return;
+    const onTop = group.panels.some((panel) => windowsMeta.alwaysOnTop.includes(panel.id));
+    element.dataset.alwaysOnTop = onTop ? 'true' : 'false';
+    if (onTop) element.style.zIndex = '49';
+  });
+}
+
+export function toggleAlwaysOnTopById(id: string): boolean {
+  const onTop = windowsMeta.alwaysOnTop.includes(id);
+  setWindowsMeta({
+    ...windowsMeta,
+    alwaysOnTop: onTop
+      ? windowsMeta.alwaysOnTop.filter((entry) => entry !== id)
+      : [...windowsMeta.alwaysOnTop, id],
+  });
+  applyAlwaysOnTop();
+  saveLayout();
+  return !onTop;
+}
+
+/** Minimize: float (if tiled) then hide; restore returns mode+geometry. */
+export function minimizePanelById(id: string): boolean {
+  const panel = api?.getPanel(id);
+  if (!api || !panel) return false;
+  const mode = panel.api.location.type === 'floating' ? 'floating' : 'tiled';
+  const rect = groupRect(panel.group);
+  if (mode === 'tiled') toggleFloatPanelById(id);
+  rememberFloatGeometry(id);
+  const floating = (api?.groups ?? []).filter((group) => group.api.location.type === 'floating');
+  const index = floating.findIndex((group) => group.panels.some((entry) => entry.id === id));
+  const element = floatingElements()[index];
+  if (element) element.style.display = 'none';
+  setWindowsMeta({
+    ...windowsMeta,
+    minimized: [
+      ...windowsMeta.minimized.filter((entry) => entry.panelId !== id),
+      { panelId: id, mode, rect },
+    ],
+  });
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+export function restoreMinimizedPanel(id: string): boolean {
+  const entry = windowsMeta.minimized.find((item) => item.panelId === id);
+  if (!entry) return false;
+  setWindowsMeta({
+    ...windowsMeta,
+    minimized: windowsMeta.minimized.filter((item) => item.panelId !== id),
+  });
+  const panel = api?.getPanel(id);
+  if (!panel) {
+    openPanelByWindowId(id);
+    return true;
+  }
+  const floating = (api?.groups ?? []).filter((group) => group.api.location.type === 'floating');
+  const index = floating.findIndex((group) => group.panels.some((item) => item.id === id));
+  const element = floatingElements()[index];
+  if (element) element.style.display = '';
+  if (entry.mode === 'tiled' && panel.api.location.type === 'floating') {
+    toggleFloatPanelById(id);
+  } else {
+    panel.api.setActive();
+    raiseFloatingWindow(id);
+  }
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+function openPanelByWindowId(id: string) {
+  const path = pathFromPanelId(id);
+  if (path) openFileInEditor(path, { permanent: true });
+  else if ((PANEL_IDS as readonly string[]).includes(id)) openPanel(id as PanelId);
+}
+
+// --- workspaces -------------------------------------------------------------
+
+function strippedBlob(): LayoutBlob | null {
+  const blob = currentBlob();
+  if (!blob) return null;
+  const { windows: _windows, ...rest } = blob;
+  return rest;
+}
+
+export function createWorkspace(): string {
+  const slot = nextWorkspace(windowsMeta);
+  setWindowsMeta({ ...windowsMeta, workspaces: [...windowsMeta.workspaces, slot] });
+  switchWorkspace(slot.id);
+  return slot.id;
+}
+
+export function switchWorkspace(id: string): boolean {
+  if (!api || id === windowsMeta.activeWorkspaceId) return false;
+  const target = windowsMeta.workspaces.find((slot) => slot.id === id);
+  if (!target) return false;
+  const current = strippedBlob();
+  const workspaces = windowsMeta.workspaces.map((slot) =>
+    slot.id === windowsMeta.activeWorkspaceId ? { ...slot, blob: current } : slot,
+  );
+  const pending = target.pendingPanels;
+  setWindowsMeta({
+    ...windowsMeta,
+    workspaces: workspaces.map((slot) => (slot.id === id ? { ...slot, pendingPanels: [] } : slot)),
+    activeWorkspaceId: id,
+    minimized: [],
+  });
+  preservingWindowsMeta = true;
+  try {
+    if (target.blob && isValidBlob(target.blob)) loadLayout(target.blob);
+    else resetLayout();
+  } finally {
+    preservingWindowsMeta = false;
+  }
+  for (const panelId of pending) openPanelByWindowId(panelId);
+  applyAlwaysOnTop();
+  syncStore();
+  saveLayout();
+  return true;
+}
+
+export function switchWorkspaceByIndex(index: number): boolean {
+  const slot = windowsMeta.workspaces[index];
+  return slot ? switchWorkspace(slot.id) : false;
+}
+
+export function deleteWorkspace(id: string): boolean {
+  if (windowsMeta.workspaces.length <= 1 || id === windowsMeta.activeWorkspaceId) return false;
+  setWindowsMeta({
+    ...windowsMeta,
+    workspaces: windowsMeta.workspaces.filter((slot) => slot.id !== id),
+  });
+  saveLayout();
+  return true;
+}
+
+/** Move a window's panel to another workspace (opens there on arrival). */
+export function movePanelToWorkspace(id: string, workspaceId: string): boolean {
+  const panel = api?.getPanel(id);
+  if (!panel || workspaceId === windowsMeta.activeWorkspaceId) return false;
+  if (!windowsMeta.workspaces.some((slot) => slot.id === workspaceId)) return false;
+  setWindowsMeta({
+    ...windowsMeta,
+    workspaces: windowsMeta.workspaces.map((slot) =>
+      slot.id === workspaceId
+        ? { ...slot, pendingPanels: [...new Set([...slot.pendingPanels, id])] }
+        : slot,
+    ),
+    minimized: windowsMeta.minimized.filter((entry) => entry.panelId !== id),
+  });
+  panel.api.close();
+  syncStore();
+  saveLayout();
+  return true;
 }

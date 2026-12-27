@@ -4385,3 +4385,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   Edit Mode/brush-texture/UV/Bake/Shader sections render the
   shared NumericInput/OptionalNumericInput; adoption pins
   extended, unit tests 16/16 with i18n parity.
+
+- 2026-12-27: Desktop tiling + floating windows slice 1
+  (docs/plans/desktop-tiling.md): pure engine
+  src/lib/window-manager/ (layouts/snap/directional focus/workspace
+  model, 13 unit tests), runtime in layout.ts (apply layout, focus/
+  swap/resize/equalize, tile⇄float geometry memory, snap, PiP,
+  always-on-top, minimize/restore, workspaces in layout blob),
+  WindowOverview exposé + drag snap preview, window.*/workspace.*
+  commands + keybindings, context-menu actions, settings
+  (tilingLayout/windowGap/mainStackRatio/windowSnapEnabled,
+  theme-managed), --window-snap-*/--window-overview-* vars
+  registered, i18n EN/CS/SK. No new dependency (Dockview native).

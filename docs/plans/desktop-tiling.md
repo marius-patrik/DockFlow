@@ -1,0 +1,134 @@
+# Desktop tiling + floating windows — plan & contract
+
+Status: slice 1 built (2026-12-27). Patrik: "make the tiling work like
+a proper desktop" + clarification: **first-class tiling AND first-class
+floating — both peers, neither a fallback.**
+
+## Window model (the contract)
+
+One system, two placement modes. A **window** is a Dockview group (a tab
+stack, like a browser window with tabs). Every window is in exactly one
+mode at a time and can move between modes without losing identity, tabs,
+or geometry memory:
+
+```ts
+type WindowMode = 'tiled' | 'floating' | 'edge' | 'minimized';
+interface WindowInfo {
+  groupId: string; panelIds: string[]; activePanelId: string | null;
+  mode: WindowMode;            // grid | floating | edge area | minimized
+  rect: WindowRect | null;     // viewport coords
+  alwaysOnTop: boolean;        // floating peers only (tiled are in-flow)
+  workspaceId: string;
+}
+interface WindowRect { x: number; y: number; width: number; height: number }
+```
+
+- **Tiled**: window lives in the main grid; a tiling layout assigns it a
+  rect; splits are resizable; gaps/borders from theme vars.
+- **Floating**: window lives in the viewport overlay; drag by header,
+  resize any edge/corner (Dockview native), z-order raise/lower,
+  always-on-top, snap to halves/quarters/full, picture-in-picture size.
+- **Edge**: secondary panel/sidebar areas (existing) — a third peer,
+  unchanged.
+- **Minimized**: window hidden, listed in the overview + window switcher
+  + restore command; geometry/mode remembered for restore.
+- Tile ⇄ float toggle preserves the other mode's geometry: floating
+  geometry is remembered per panel (`windows.floatGeometry` in the
+  layout blob) and restored on re-float; tiling re-enters the grid.
+- Multi-window per panel type: panels with instance ids (editor files,
+  browser pages, documents, search editors) already multi-instance;
+  singleton panels are one window by design (opening reveals it).
+
+## Tiling layouts
+
+Pure geometry engine (`src/lib/window-manager/`): given window count,
+area rect, gap and main ratio, compute rects + a split tree Dockview can
+realise. Layouts: `columns`, `rows`, `grid`, `main-stack` (master +
+stack, ratio adjustable), `monocle` (all windows tabbed/full),
+`spiral` (dwindle: alternating splits, each new window halves the last).
+Applying a layout rearranges grid windows into the split tree and sets
+sizes from computed rects; floating/edge windows are untouched (peers,
+not conscripts). `tileAllPanels` first splits tab stacks into one
+window per panel, then applies the layout.
+
+## Keyboard / commands (keybinding registry, rebindable)
+
+Directional focus/swap/move (`mod+alt+arrows` focus,
+`mod+alt+shift+arrows` swap), resize split (`mod+alt+ctrl+arrows`),
+equalize, cycle layout, toggle float, snap left/right/top/bottom/
+quarters/full, minimize/restore, always-on-top, picture-in-picture,
+workspace create/switch 1–9/move-window-to-workspace, overview.
+All are palette/omnibar commands (`window.*`, `workspace.*`) and
+context-menu window actions. No profile special cases: bindings and
+defaults are general customisation data; profiles ship defaults in
+their layers (e.g. macOS/Windows snap defaults, VS Code monocle-ish).
+
+## Snap zones
+
+Dragging a floating window to a viewport edge/corner shows a preview
+overlay (theme vars `--window-snap-*`, motion tokens, reduced-motion
+safe); releasing snaps to half/quarter/full. Keyboard snap is the same
+geometry engine (`snapRect`).
+
+## Workspaces (virtual desktops)
+
+`windows` meta in the layout blob (localStorage + Postgres per account,
+same sync as the layout itself):
+
+```ts
+interface WorkspaceMeta {
+  id: string; name: string;
+  blob: LayoutBlob;            // that workspace's full layout
+}
+interface WindowsMeta {
+  workspaces: WorkspaceMeta[]; activeWorkspaceId: string;
+  floatGeometry: Record<string, WindowRect>;   // per panel id
+  alwaysOnTop: string[];                        // panel ids
+  minimized: Array<{ panelId: string; mode: 'tiled'|'floating';
+                     rect: WindowRect | null }>;
+  tilingLayout: TilingLayoutId;
+}
+```
+
+Switching saves the current layout into its workspace slot and loads
+the target's. Move-window-to-workspace removes the panel here and
+records it to open there on arrival. Overview (exposé) shows every
+window (tiled, floating, minimized) + workspace cards; alt-tab MRU
+switcher already exists (`MruSwitcher`) and includes floating windows
+because it keys on panels, not grid position.
+
+## Settings / theme vars (general customisation)
+
+Settings (theme-managed, profile layers ship defaults):
+`general.tilingLayout`, `general.windowSnapEnabled`,
+`general.windowGap` (px, default = spacing token multiple),
+`general.mainStackRatio`. Theme vars: `--window-gap`,
+`--window-border-width`, `--window-snap-background`,
+`--window-snap-border`, `--window-overview-*`. Gap ownership follows
+the shell spacing contract: one owner per junction, gap = the token
+unless the user overrides.
+
+## Dependency decision
+
+No new dependency. Dockview 8.11 natively provides grid splits/sashes,
+floating groups with edge/corner resize + drag, edge groups, maximize,
+tab drag between groups with drop indicators, and serialisation. The
+missing desktop layer is geometry/policy (layouts, snap, focus, swap,
+workspaces, z-order) — pure functions over Dockview's API, which is
+exactly what `src/lib/window-manager/` is. A tiling library (e.g.
+react-mosaic, golden-layout) would replace Dockview and lose edge
+groups/floating/serialisation compatibility; a WM library for floating
+(e.g. react-rnd) duplicates Dockview floating. Both rejected.
+
+## Slices
+
+1. **This slice**: engine + layouts applied to grid, directional
+   focus/swap/resize/equalize, float toggle w/ geometry memory, snap
+   (keyboard + drag preview), minimize/restore, always-on-top, PiP,
+   workspaces + move-to-workspace, overview overlay, commands +
+   context menu + settings + i18n EN/CS/SK, unit tests.
+2. Next: per-workspace tiling layout memory in overview thumbnails
+   (live mini-map), drag tiled window by header to swap/snap with
+   preview, resize-by-keyboard for floating, window rules
+   (open panel X floating/on workspace N — general customisation data),
+   multi-monitor/Tauri native window parity when desktop build lands.

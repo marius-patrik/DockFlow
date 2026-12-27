@@ -812,6 +812,12 @@ svg.lucide.size-12,
      glyph. Defaults are the custom/disc look and chain into the
      palette, so every theme recolours them. All vars registered in
      lib/theme.ts (group "Window controls"). */
+  /* Desktop window manager (docs/plans/desktop-tiling.md): snap
+     preview + overview, registered in lib/theme-registry.ts. */
+  --window-snap-background: color-mix(in srgb, var(--ring) 18%, transparent);
+  --window-snap-border: var(--ring);
+  --window-snap-radius: var(--radius);
+  --window-overview-background: color-mix(in srgb, var(--background) 82%, transparent);
   --window-control-close: var(--destructive);
   --window-control-minimize: var(--warning);
   --window-control-maximize: var(--success);
