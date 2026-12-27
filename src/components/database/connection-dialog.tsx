@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FormErrorSummary, focusFormField, RequiredMark } from '@/components/FormErrorSummary';
+import { NumericInput } from '@/components/NumericInput';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -238,16 +239,17 @@ export function ConnectionDialog({
                     Port
                     <RequiredMark />
                   </Label>
-                  <Input
+                  <NumericInput
                     id="connection-port"
                     aria-required
                     aria-invalid={errorFor('connection-port') ? true : undefined}
                     aria-describedby={
                       errorFor('connection-port') ? 'connection-port-error' : undefined
                     }
-                    value={port}
-                    onChange={(event) => setPort(event.target.value)}
-                    inputMode="numeric"
+                    min={1}
+                    max={65535}
+                    value={Number(port) || (engine === 'mysql' ? 3306 : 5432)}
+                    onChange={(next) => setPort(String(next))}
                   />
                   {errorFor('connection-host') ? (
                     <p id="connection-host-error" className="text-xs text-destructive">
