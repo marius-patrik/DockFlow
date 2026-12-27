@@ -983,6 +983,40 @@ check(
     kicadTools.some((tool) => tool.name === 'dockflow_kicad_scripting_discoverPlugins'),
 );
 
+
+const custom19 = await import('../src/lib/kicad/customisation');
+const kicadKeymap19 = custom19.resolveKeymap('kicad');
+check(
+  'customisation keymaps/themes/preferences/help (slice 19)',
+  custom19.PCB_COMMANDS.length >= 50 &&
+    custom19.findKeymapConflicts(kicadKeymap19).length === 0 &&
+    custom19.findKeymapConflicts(custom19.resolveKeymap('dockflow')).length === 0 &&
+    kicadKeymap19.find((e) => e.commandId === 'kicad.schematic.addSymbol')?.binding === 'a' &&
+    kicadKeymap19.find((e) => e.commandId === 'kicad.updatePcb')?.binding === 'f8' &&
+    custom19.PCB_THEMES.some((theme) => theme.kind === 'high-contrast') &&
+    custom19.PCB_THEMES.some((theme) => theme.kind === 'colourblind') &&
+    custom19.contrastRatio('#ffffff', '#000000') > 20 &&
+    custom19.normalizePcbPreferences({ keymapPreset: 'kicad', fontScale: 99 }).fontScale === 1.6 &&
+    custom19.formatMeasurement(25.4, 'inch', 'en', 2) === '1.00 inch' &&
+    custom19.parseMeasurement('50 mil') !== null &&
+    Math.abs((custom19.parseMeasurement('50 mil') ?? 0) - 1.27) < 1e-9 &&
+    custom19.searchPcbHelp('route')[0]?.id === 'kicad.pcb.route' &&
+    custom19.searchPcbOmnibar(
+      { symbols: [], footprints: [], nets: ['GND'], sheets: [] },
+      'gnd',
+    )[0]?.kind === 'net' &&
+    custom19.contextCommandIdsFor('kicad-symbol').includes('kicad.schematic.rotate') &&
+    custom19.selectionAnnouncement(null, 'sk').includes('Výber'),
+);
+check(
+  'MCP customisation tools projected (slice 19)',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_customisation_commands') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_customisation_keymap') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_customisation_themes') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_customisation_helpSearch') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_customisation_announce'),
+);
+
 console.log(`  kicad tools total: ${kicadTools.length}`);
 
 console.log(`  tools: ${kicadTools.map((tool) => tool.name).join(', ')}`);

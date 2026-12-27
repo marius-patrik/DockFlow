@@ -93,6 +93,7 @@ import {
   searchSymbols,
 } from '../lib/kicad/symbol-library';
 import { boardInput, pointInput as point, toBoard } from './kicad-board-input';
+import { kicadCustomisationRouter } from './kicad-customisation';
 import { kicadFootprintRouter } from './kicad-footprint';
 import { kicadLibrariesRouter } from './kicad-libraries';
 import { kicadLibraryRouter } from './kicad-library';
@@ -430,6 +431,7 @@ export const kicadRouter = t.router({
   transfer: kicadTransferRouter,
   libraries: kicadLibrariesRouter,
   scripting: kicadScriptingRouter,
+  customisation: kicadCustomisationRouter,
   calculator: t.router({
     trackWidth: protectedProcedure
       .input(

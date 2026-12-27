@@ -133,7 +133,22 @@ discovery with shadowing; `kicad-cli`-style executor with ERC/DRC
 exit codes + JSON, export jobs, upgrade, job sets via the §9
 engine; `src/lib/kicad/scripting.ts` +
 `src/server/kicad-script-runner.ts`, `kicad.scripting.*` MCP tools
-(209 kicad tools), Scripting sub-editor tab)
+(209 kicad tools), Scripting sub-editor tab) + slice 19
+(customisation/keyboard/accessibility/i18n §13: 60-command catalogue
+registered in the global keybinding registry with a general
+`when`-gate so one binding means different things per sub-editor,
+Dockflow + KiCad-default presets (A/W/L/X/V/B/F8), per-editor
+conflict detection, rebindable in Settings; schematic/board colour
+themes incl. high-contrast + Okabe–Ito colour-blind-safe with WCAG
+contrast reports; per-editor grid/snap/cursor/selection/font
+preferences, wheel/pinch/two-finger/touch gestures, reduced-motion
++ announcement toggles persisted per account; context-menu targets
+(symbol/wire/label/footprint/pad/track/via/zone/net/sheet/canvas),
+omnibar over symbols/footprints/nets/sheets/commands, locale
+mm/mil/inch formatting, EN/CS/SK Preferences surface + screen-reader
+announcements, keyboard Tab-cycle/nudge/place; `src/lib/kicad/customisation.ts`,
+`kicad.customisation.*` MCP tools (222 kicad tools), Preferences
+sub-editor tab)
 implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;

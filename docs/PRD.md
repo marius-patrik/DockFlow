@@ -336,8 +336,14 @@ headless CLI §12 (sandboxed server Python with `pcbnew` shim +
 `dockflow` objects, ActionPlugin registration, PCM plugin discovery
 project/account, `kicad-cli`-style ERC/DRC/export/upgrade/jobset
 commands with exit codes; Scripting tab, 209 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (180 checked /
-351 open).
+Slice 19: customisation/keyboard/accessibility/i18n §13 (60-command
+catalogue with Dockflow + KiCad-default keymaps and per-editor
+conflict detection, schematic/board themes incl. high-contrast and
+colour-blind-safe, grid/snap/cursor/font/gesture preferences,
+context-menu + omnibar contributions, locale units, EN/CS/SK
+Preferences + announcements; Preferences tab, 222 kicad MCP tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (195 checked /
+336 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
