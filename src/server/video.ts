@@ -51,6 +51,7 @@ import { videoMoreProcedures } from './video-more';
 import { handleNetworkRequest, videoNetworkProcedures } from './video-network';
 import { videoOpenProcedures } from './video-open';
 import { videoPlaylistProcedures } from './video-playlist';
+import { videoStreamingProcedures } from './video-streaming';
 import { videoSubtitleProcedures } from './video-subtitles';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
@@ -1034,6 +1035,7 @@ export const videoRouter = t.router({
   ...videoOpenProcedures,
   ...videoPlaylistProcedures,
   ...videoSubtitleProcedures,
+  ...videoStreamingProcedures,
   capabilities: protectedProcedure.query(async () => {
     const [version, encoders] = await Promise.all([
       run([FFMPEG, '-version'], 10_000),
