@@ -5426,3 +5426,37 @@ Older entries: `docs/maintenance-log-archive.md`.
   round-trip via ExcelJS (tooltip read from sheet XML, which
   ExcelJS drops). Stacks on slice 14 (unmerged).
   10 parity boxes flipped (144 checked / 710 open).
+- 2026-12-27: Video slice 32 (§35 Encoding/Muxing Matrix):
+  muxer + encoder catalogue with presets/tunes/profiles
+  (`src/lib/video-encoding.ts`), advanced convert options
+  (CRF/ABR/CBR, maxrate/bufsize, GOP, B-frames, tune,
+  profile/level, fragmented MP4), raw .h264 elementary profile,
+  failed-job ffmpeg log tail + one-click retry
+  (`video.encodingCatalogue/jobRetry` auto-MCP); parity
+  312 checked / 162 open; unit 5/5 + smoke encode check.
+- 2026-12-27: Video slice 33 (§36 Access Modules): catalogue with
+  honest status (`src/lib/video-access.ts`), address classifier
+  (credentials stripped), human error mapping with retry/edit-url/
+  credentials actions + panel buttons, Access sidebar section
+  EN/CS/SK, `video.accessCatalogue/accessClassify/accessError`
+  auto-MCP; parity 315 checked / 159 open; unit 5/5 + smoke check.
+- 2026-12-27: Video slice 34 session & state (§37): pure engine
+  `src/lib/video-session.ts` (snapshot normalisation, credential-free
+  state keys, recovery plan paused+clamped, per-file LRU state,
+  audio-focus/ducking, sleep timer, wake status, versioned
+  export/import), Session sidebar section EN/CS/SK,
+  `video.session*` auto-MCP; parity 323 checked / 151 open;
+  unit 7/7 + smoke check. Restore/relaunch wiring into live panels
+  remains (2 boxes partial).
+- 2026-12-27: Video slice 35 and-more depth (§32): pure engine
+  `src/lib/video-and-more.ts` (multi-view 2-4 grid + audio focus,
+  theatre plan + queue rail, per-profile defaults as data, release
+  calendar, HDR MaxCLL/FALL + tone-map target, smart-download plan,
+  phone-remote pairing + command whitelist), And more sidebar
+  section EN/CS/SK, `video.more*` auto-MCP; parity 328 checked /
+  146 open; unit 5/5 + smoke check. Phone-remote transport and
+  smart-download transport remain partial.
+
+- 2026-12-27: Video parity slice 36 playback/timeline depth (§5/§6): stop keep/clear, seeded shuffle + loop next-item, master volume, OSD style/message plan, renderer status, live-DVR window, timeshift buffer plan, timeline bookmarks, seek-strategy decision; `src/lib/video-playback-depth.ts`, `video.playback*` auto-MCP (12 procedures), Playback & timeline sidebar section, EN/CS/SK; parity 328/146 → 336/138 (8 boxes); unit 10/10 new + i18n-parity, smoke checks added.
+
+- 2026-12-28: Video parity slice 37 containers & formats (§2): 23-family catalogue, ffprobe-sniffing-wins classification (matroska/webm + ISO-BMFF/3GP disambiguation), playback plan with moov-at-end faststart + broken-AVI index repairs, animated-image loop plan, numbered image-sequence planner, SWF/Smooth-Streaming/torrent status in-app; `src/lib/video-containers.ts`, `video.containersCatalogue/container*` auto-MCP (5 procedures), Containers sidebar section, EN/CS/SK; parity 336/138 → 354/120 (18 boxes; image-sequence session wiring + archive streaming partial); unit 9/9 new + i18n-parity, video-smoke all ok.
