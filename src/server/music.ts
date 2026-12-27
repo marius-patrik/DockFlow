@@ -45,6 +45,7 @@ import {
   foldText,
   searchCatalogue,
 } from './music-catalogue';
+import { musicAnalysisProcedures } from './music-analysis';
 import { musicPodcastProcedures } from './music-podcast';
 import { musicRadioProcedures } from './music-radio';
 import { trackWaveformPeaks } from './music-waveform';
@@ -355,6 +356,7 @@ const trackInput = z.object({
 export const musicRouter = t.router({
   ...musicRadioProcedures,
   ...musicPodcastProcedures,
+  ...musicAnalysisProcedures,
   catalogueSearch: protectedProcedure
     .input(
       z.object({

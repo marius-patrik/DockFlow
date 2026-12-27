@@ -1519,3 +1519,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   (zero-byte/corrupt/encrypted/no-streams). Pure
   `src/lib/video-open.ts` + unit tests; server `video-open.ts`
   auto-MCP. 7 parity boxes flipped (70/474).
+- 2026-12-27: Music parity slice 11 (server audio analysis): loudness
+  (ffmpeg loudnorm LUFS/true peak + normalisation gain), BPM, key +
+  Camelot, energy/danceability/valence estimation, silence/segments;
+  stored results (columns + JSON, db:push on merge), smart-playlist
+  analysis fields + 2 templates, per-account queue with
+  pause/resume/cancel, Analysis view; `music.analyze*` auto-MCP.
+  8 parity boxes flipped (97 checked / 391 open), smoke-verified.

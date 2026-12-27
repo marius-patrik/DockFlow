@@ -332,8 +332,8 @@ Remaining: knife project/modal tools, text/metaballs/surfaces, UV/shading,
 sculpt, geometry nodes, rigging/animation, physics, rendering.
 
 ### 5.16b Music (Spotify + Apple Music parity) — slices 1-10 live in code
-Panel `music`; 488-item checklist in `docs/parity/music.md` (89 checked
-/ 399 open); plan + contract in `docs/plans/music-app.md`. Catalogue
+Panel `music`; 488-item checklist in `docs/parity/music.md` (97 checked
+/ 391 open); plan + contract in `docs/plans/music-app.md`. Catalogue
 search (MusicBrainz/Deezer/iTunes), LRCLIB lyrics, YouTube matching,
 magnet/YouTube/HTTP acquisition with rights attestation, client-device
 or server-DB residency, queue/playlists/smart playlists, library
