@@ -96,7 +96,7 @@ export function GitHubBrowser({
   onTabChange,
   onOpenPanel,
 }: {
-  density?: DensityVariant;
+  density?: DensityVariant | undefined;
   selectedRepo: string | null;
   onSelectRepo: (repo: string | null) => void;
   tab: GitHubTab;

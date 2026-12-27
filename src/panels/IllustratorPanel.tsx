@@ -1468,7 +1468,11 @@ export function IllustratorPanel() {
   const addText = async (
     text: string,
     point: Vec,
-    opts: { mode?: 'point' | 'area' | 'vertical'; width?: number; height?: number } = {},
+    opts: {
+      mode?: 'point' | 'area' | 'vertical' | undefined;
+      width?: number | undefined;
+      height?: number | undefined;
+    } = {},
   ) => {
     const node: VectorNode = {
       kind: 'text',

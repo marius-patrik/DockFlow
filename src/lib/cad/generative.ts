@@ -469,10 +469,10 @@ export function solveGenerative(input: GenerativeInput): CadGenerativeOutcome[] 
 }
 
 export interface GenerativeOutcomeFilter {
-  maxMassGrams?: number;
-  materialId?: string;
-  method?: CadGenerativeMethod;
-  minSafetyFactor?: number;
+  maxMassGrams?: number | undefined;
+  materialId?: string | undefined;
+  method?: CadGenerativeMethod | undefined;
+  minSafetyFactor?: number | undefined;
 }
 
 export function filterOutcomes(

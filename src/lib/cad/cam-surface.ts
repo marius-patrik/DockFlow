@@ -45,10 +45,10 @@ export interface AdvancedCamOutput {
   orientation?: { aDeg: number; bDeg: number };
   turning?: {
     cycle: 'thread' | 'groove' | 'part' | 'transfer' | 'live-tool';
-    pitchMm?: number;
-    starts?: number;
-    infeed?: NonNullable<CadCamOperation['infeed']>;
-    events?: string[];
+    pitchMm?: number | undefined;
+    starts?: number | undefined;
+    infeed?: NonNullable<CadCamOperation['infeed']> | undefined;
+    events?: string[] | undefined;
   };
   probe?: {
     kind: NonNullable<CadCamOperation['probeKind']>;
@@ -242,8 +242,13 @@ class SurfaceMoves {
 
   /** Cut a sampled path; points outside the boundary break the path. */
   path(
-    points: Array<{ x: number; y: number; z?: number; extra?: Partial<CadCamMove> }>,
-    options: { closed?: boolean; zFloor?: number } = {},
+    points: Array<{
+      x: number;
+      y: number;
+      z?: number | undefined;
+      extra?: Partial<CadCamMove> | undefined;
+    }>,
+    options: { closed?: boolean | undefined; zFloor?: number | undefined } = {},
   ) {
     let cutting = false;
     const list = options.closed && points.length > 2 ? [...points, points[0]] : points;
@@ -299,7 +304,7 @@ class SurfaceMoves {
     let accepted = 0;
     let rowIndex = 0;
     for (let offset = -diag / 2; offset <= diag / 2; offset += step, rowIndex++) {
-      const points: Array<{ x: number; y: number; z?: number }> = [];
+      const points: Array<{ x: number; y: number; z?: number | undefined }> = [];
       const flip = rowIndex % 2 === 1;
       for (let s = -diag / 2; s <= diag / 2; s += sampleStep) {
         const along = flip ? -s : s;

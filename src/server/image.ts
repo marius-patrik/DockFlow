@@ -824,7 +824,11 @@ const publicCollaborationState = (state: CollaborationState) => ({
   ...state,
   links: state.links.map(({ tokenHash: _tokenHash, ...link }) => link),
 });
-async function collabFor(user: { id: string; email?: string | null }, id: string, edit = false) {
+async function collabFor(
+  user: { id: string; email?: string | null | undefined },
+  id: string,
+  edit = false,
+) {
   const access = await requireAccess(user.id, id, edit);
   let state = await loadCollaborationState(id);
   if (!state) {

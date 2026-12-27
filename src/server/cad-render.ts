@@ -93,10 +93,10 @@ export async function encodePng(width: number, height: number, rgba: Uint8Array)
 }
 
 export interface RenderFrameOptions {
-  opacityScale?: number;
-  explodeScale?: number;
-  modelRotationDeg?: number;
-  trailSegments?: Array<[[number, number, number], [number, number, number]]>;
+  opacityScale?: number | undefined;
+  explodeScale?: number | undefined;
+  modelRotationDeg?: number | undefined;
+  trailSegments?: Array<[[number | undefined, number, number], [number, number, number]]>;
   cameraOverride?: { azimuthDeg: number; elevationDeg: number; distanceScale: number };
 }
 
@@ -188,7 +188,7 @@ export interface CadRenderJob {
     height: number;
     base64: string;
   }>;
-  error?: string;
+  error?: string | undefined;
 }
 
 export const cadRenderJobs = new Map<string, CadRenderJob>();

@@ -421,8 +421,8 @@ function evaluateSymbol(
     size: number,
     targetStart: number,
     targetSize: number,
-    guideStart?: number,
-    guideEnd?: number,
+    guideStart?: number | undefined,
+    guideEnd?: number | undefined,
   ): number => {
     const local = value - start;
     if (guideStart === undefined || guideEnd === undefined) {
@@ -708,7 +708,7 @@ function evaluateNodes(doc: VectorDocument, nodes: VectorNode[], ctx: Context): 
 /** Flatten the whole document to renderable nodes (paint order). */
 export function evaluateDocument(
   doc: VectorDocument,
-  options: { forPrint?: boolean } = {},
+  options: { forPrint?: boolean | undefined } = {},
 ): EvaluatedNode[] {
   // Layers (§13): hidden layers never render; template layers dim on
   // screen and, with non-printing layers, drop out of print/export;

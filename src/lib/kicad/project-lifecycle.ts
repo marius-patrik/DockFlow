@@ -54,9 +54,9 @@ export interface NewProjectSpec {
   name: string;
   /** Workspace-relative directory the project folder is created in. */
   location: string;
-  templateId?: string;
+  templateId?: string | undefined;
   /** Paths that already exist, for collision detection. */
-  existingPaths?: string[];
+  existingPaths?: string[] | undefined;
 }
 
 export interface NewProjectPlan {
@@ -105,11 +105,11 @@ export interface ProjectDocument {
   path: string;
   kind: ProjectDocumentKind;
   dirty: boolean;
-  readOnly?: boolean;
+  readOnly?: boolean | undefined;
   /** Hash of the text as last saved/loaded from disk. */
-  savedHash?: string;
+  savedHash?: string | undefined;
   /** Hash of the current in-memory text. */
-  currentHash?: string;
+  currentHash?: string | undefined;
 }
 
 export interface SavePlanEntry {
@@ -211,7 +211,7 @@ export function saveCopyPath(path: string, existingPaths: string[] = []): string
 export interface AutosavePolicy {
   enabled: boolean;
   /** Minutes between autosaves, per document kind (default 5). */
-  intervalMinutes: Partial<Record<ProjectDocumentKind, number>> & { default?: number };
+  intervalMinutes: Partial<Record<ProjectDocumentKind, number>> & { default?: number | undefined };
 }
 
 export const DEFAULT_AUTOSAVE_POLICY: AutosavePolicy = {
@@ -242,7 +242,9 @@ export function normalizeAutosavePolicy(raw: unknown): AutosavePolicy {
 /** Which dirty documents are due an autosave at `now` (epoch ms). */
 export function autosaveDue(
   policy: AutosavePolicy,
-  documents: Array<ProjectDocument & { lastAutosaveAt?: number; lastEditAt?: number }>,
+  documents: Array<
+    ProjectDocument & { lastAutosaveAt?: number | undefined; lastEditAt?: number | undefined }
+  >,
   now: number,
 ): string[] {
   if (!policy.enabled) return [];
@@ -294,10 +296,10 @@ export interface RecoveryOffer {
 export function recoveryOffers(
   documents: Array<{
     path: string;
-    savedAt?: number;
-    autosaveAt?: number;
-    autosaveHash?: string;
-    savedHash?: string;
+    savedAt?: number | undefined;
+    autosaveAt?: number | undefined;
+    autosaveHash?: string | undefined;
+    savedHash?: string | undefined;
   }>,
 ): RecoveryOffer[] {
   return documents
@@ -378,7 +380,7 @@ export interface LegacyMigrationEntry {
   action: 'convert' | 'guidance';
   notes: string[];
   /** Converted contents when the engine can produce them directly. */
-  text?: string;
+  text?: string | undefined;
 }
 
 /**
@@ -725,7 +727,7 @@ export interface CheckRunRecord {
   kind: 'annotation' | 'erc' | 'drc';
   errors: number;
   warnings: number;
-  note?: string;
+  note?: string | undefined;
 }
 
 /** Change log generated from annotation/ERC/DRC runs (markdown). */

@@ -188,7 +188,7 @@ const runInput = z.object({
 
 type RunInput = z.infer<typeof runInput>;
 
-async function execute(input: RunInput, overrides?: Record<string, string>) {
+async function execute(input: RunInput, overrides?: Record<string | undefined, string>) {
   const models: SimModelAssignment[] = [...(input.models ?? [])];
   for (const [reference, value] of Object.entries(overrides ?? {})) {
     const existing = models.find((model) => model.reference === reference);

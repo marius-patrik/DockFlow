@@ -225,7 +225,11 @@ export function MusicPanel() {
           musicSettings,
           (
             navigator as Navigator & {
-              connection?: { saveData?: boolean; effectiveType?: string; type?: string };
+              connection?: {
+                saveData?: boolean | undefined;
+                effectiveType?: string | undefined;
+                type?: string | undefined;
+              };
             }
           ).connection,
         ),
@@ -469,7 +473,10 @@ export function MusicPanel() {
   });
 
   const playQueueItem = useCallback(
-    (item: MusicQueueItem, opts?: { resumeSec?: number; autoplay?: boolean }) => {
+    (
+      item: MusicQueueItem,
+      opts?: { resumeSec?: number | undefined; autoplay?: boolean | undefined },
+    ) => {
       const track = item.trackId != null ? libraryById.get(item.trackId) : undefined;
       const url = track?.residency === 'server' ? streamUrlFor(track.id) : item.url;
       if (!url) {

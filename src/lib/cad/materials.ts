@@ -22,7 +22,7 @@ const material = (
   thermalConductivity: number,
   thermalExpansion: number,
   appearanceId: string,
-  specificHeat?: number,
+  specificHeat?: number | undefined,
 ): CadPhysicalMaterial => ({
   id,
   name,
@@ -583,8 +583,8 @@ export function massGrams(volumeMm3: number, material: CadPhysicalMaterial | nul
 export interface CadMassEntry {
   id: string;
   volumeMm3: number;
-  centroid?: [number, number, number];
-  materialId?: string;
+  centroid?: [number | undefined, number, number];
+  materialId?: string | undefined;
 }
 
 /** Per-entry + total mass with mass-weighted centroid (assembly §8). */
@@ -660,7 +660,7 @@ export function copyMaterialToCustom(
   design: CadDesign,
   materialId: string,
   newId: string,
-  name?: string,
+  name?: string | undefined,
 ): CadDesign {
   const source = findMaterial(design, materialId);
   if (!source) throw new Error(`unknown CAD material ${materialId}`);
@@ -681,7 +681,7 @@ export function copyAppearanceToCustom(
   design: CadDesign,
   appearanceId: string,
   newId: string,
-  name?: string,
+  name?: string | undefined,
 ): CadDesign {
   const source = findAppearance(design, appearanceId) ?? DEFAULT_APPEARANCE;
   const copy: CadAppearance = {

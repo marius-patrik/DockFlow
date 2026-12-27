@@ -56,12 +56,12 @@ export interface PaintBrush {
   /** 0..1 per-dab application strength. */
   strength: number;
   falloff: SculptFalloff;
-  falloffCurve?: number[];
+  falloffCurve?: number[] | undefined;
   spacing: number;
   symmetry: [boolean, boolean, boolean];
-  radialCount?: number;
-  radialAxis?: 0 | 1 | 2;
-  tileOffsets?: Vec3;
+  radialCount?: number | undefined;
+  radialAxis?: 0 | 1 | 2 | undefined;
+  tileOffsets?: Vec3 | undefined;
   /** Vertex paint colour (linear RGB 0..1). */
   color: Vec3;
   /** Gradient end colour / weight. */
@@ -468,16 +468,16 @@ export const PAINT_OPERATORS: PaintOperator[] = [
 ];
 
 export interface PaintOperatorOptions {
-  group?: string;
+  group?: string | undefined;
   /** Material base colour for vertexColorFromMaterial (linear RGB). */
-  color?: Vec3;
+  color?: Vec3 | undefined;
   /** dirtyVertexColors blur iterations / smooth iterations. */
-  iterations?: number;
+  iterations?: number | undefined;
   /** cleanWeights threshold, limitTotalWeights max groups. */
-  threshold?: number;
-  limit?: number;
+  threshold?: number | undefined;
+  limit?: number | undefined;
   /** assignWeight value. */
-  weight?: number;
+  weight?: number | undefined;
 }
 
 /** Whole-mesh paint operators (Blender Paint/Weights menus). */
@@ -672,7 +672,7 @@ export const VERTEX_GROUP_OPERATORS: VertexGroupOperator[] = [
 export function applyVertexGroupOperator(
   mesh: BlenderMesh,
   operator: VertexGroupOperator,
-  options: { name?: string; newName?: string } = {},
+  options: { name?: string | undefined; newName?: string | undefined } = {},
 ): BlenderMesh {
   const result = clonePaintMesh(mesh);
   const data = result.paint as BlenderPaintData;

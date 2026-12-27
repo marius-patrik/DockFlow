@@ -32,7 +32,7 @@ type Octokit = Awaited<ReturnType<typeof githubClient>>;
 const pullInput = ownerRepoInput.extend({ number: z.number().int().positive() });
 
 function statusOf(error: unknown): number | undefined {
-  return (error as { status?: number })?.status;
+  return (error as { status?: number | undefined })?.status;
 }
 
 interface ReadinessGraphql {

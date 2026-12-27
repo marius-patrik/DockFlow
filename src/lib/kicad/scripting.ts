@@ -21,7 +21,7 @@ export interface PluginCommand {
   /** Python entry file inside the package, e.g. `main.py`. */
   entry: string;
   /** ActionPlugin class name, when declared/discovered. */
-  className?: string;
+  className?: string | undefined;
   showToolbarButton: boolean;
 }
 

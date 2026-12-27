@@ -247,7 +247,9 @@ export const githubCodeProcedures = {
           path: item.path,
           sha: item.sha,
           repoFullName: item.repository.full_name,
-          fragments: ((item as { text_matches?: Array<{ fragment?: string }> }).text_matches ?? [])
+          fragments: (
+            (item as { text_matches?: Array<{ fragment?: string | undefined }> }).text_matches ?? []
+          )
             .map((match) => match.fragment ?? '')
             .filter(Boolean)
             .slice(0, 3),

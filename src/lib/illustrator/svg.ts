@@ -562,9 +562,9 @@ export interface ExportSvgOptions {
   /** Render region (artboard/asset/slice export); default first artboard. */
   viewBox?: { x: number; y: number; width: number; height: number };
   /** Only these top-level nodes (asset export). */
-  nodeIds?: string[];
+  nodeIds?: string[] | undefined;
   /** Background rect colour (slice/matte background). */
-  background?: string;
+  background?: string | undefined;
 }
 
 export function exportSvg(doc: VectorDocument, options: ExportSvgOptions = {}): string {

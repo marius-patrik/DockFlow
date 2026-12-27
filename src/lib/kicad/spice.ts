@@ -280,22 +280,22 @@ export function parseDirective(text: string): SimAnalysis | null {
 export interface SimModelAssignment {
   reference: string;
   /** Built-in model name, or a `.model`/`.subckt` name from libraryText. */
-  modelName?: string;
+  modelName?: string | undefined;
   /** Extra model parameters appended to the device line. */
-  params?: string;
+  params?: string | undefined;
   /** Pin order as indices into the symbol's placed pins. */
-  pinMap?: number[];
+  pinMap?: number[] | undefined;
   /** User SPICE library text (`.model` / `.subckt` definitions only). */
-  libraryText?: string;
+  libraryText?: string | undefined;
   /** Value override (tuner sliders write here). */
-  value?: string;
+  value?: string | undefined;
 }
 
 export interface SimProbe {
   kind: 'voltage' | 'current' | 'differential';
-  net?: string;
-  net2?: string;
-  reference?: string;
+  net?: string | undefined;
+  net2?: string | undefined;
+  reference?: string | undefined;
 }
 
 export interface NetlistOptions {

@@ -464,7 +464,7 @@ const flatLayer = async (doc: ImageDocument, raw: Raw, name: string): Promise<Im
 export async function convertColorMode(
   doc: ImageDocument,
   mode: ColorMode,
-  options: ModeOptions & { flatten?: boolean } = {},
+  options: ModeOptions & { flatten?: boolean | undefined } = {},
 ): Promise<ImageDocument> {
   const forceFlat = ['bitmap', 'indexed', 'duotone', 'grayscale'].includes(mode);
   const flatten = options.flatten ?? forceFlat;
@@ -762,7 +762,11 @@ export async function saveForWeb(
  */
 export async function exportPdf(
   doc: ImageDocument,
-  options: { marks?: boolean; outputIntent?: string; quality?: number } = {},
+  options: {
+    marks?: boolean | undefined;
+    outputIntent?: string | undefined;
+    quality?: number | undefined;
+  } = {},
 ): Promise<Buffer> {
   const raw = await compositeRaw(doc);
   const jpeg = await sharp(raw.data, {
@@ -841,17 +845,17 @@ export async function exportPdf(
 export type ActionStep =
   | {
       kind: 'adjust';
-      brightness?: number;
-      contrast?: number;
-      saturation?: number;
-      hue?: number;
-      invert?: boolean;
-      grayscale?: boolean;
+      brightness?: number | undefined;
+      contrast?: number | undefined;
+      saturation?: number | undefined;
+      hue?: number | undefined;
+      invert?: boolean | undefined;
+      grayscale?: boolean | undefined;
     }
-  | { kind: 'filter'; filter: FilterId; params?: FilterParams }
+  | { kind: 'filter'; filter: FilterId; params?: FilterParams | undefined }
   | { kind: 'resize'; width: number; height: number }
-  | { kind: 'convertMode'; mode: ColorMode; colors?: number }
-  | { kind: 'convertProfile'; profile: WorkingProfile; intent?: RenderingIntent }
+  | { kind: 'convertMode'; mode: ColorMode; colors?: number | undefined }
+  | { kind: 'convertProfile'; profile: WorkingProfile; intent?: RenderingIntent | undefined }
   | { kind: 'flatten' };
 
 /** Play a recorded action (ordered steps) against a document, server-side. */

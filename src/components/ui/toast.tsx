@@ -37,18 +37,25 @@ const toastManager = ToastPrimitive.createToastManager();
  */
 const suppressedToasts = new Map<
   string,
-  { type?: string | undefined; title?: unknown; description?: unknown }
+  { type?: string | undefined; title?: unknown | undefined; description?: unknown | undefined }
 >();
 /** Live toast id → last type, so a cue sounds on type change only. */
 const liveToastTypes = new Map<string, string | undefined>();
 /** Live toast id → last title/description, for the OS banner on type change. */
-const liveToastContent = new Map<string, { title?: unknown; description?: unknown }>();
+const liveToastContent = new Map<
+  string,
+  { title?: unknown | undefined; description?: unknown | undefined }
+>();
 let suppressedCount = 0;
 
 /** Mirror one toast state into the notification centre (phase 26). */
 function recordToast(
   id: string,
-  options: { title?: unknown; description?: unknown; type?: string },
+  options: {
+    title?: unknown | undefined;
+    description?: unknown | undefined;
+    type?: string | undefined;
+  },
 ): void {
   if (typeof options.title !== 'string') return;
   recordNotification({

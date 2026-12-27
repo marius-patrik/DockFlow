@@ -175,9 +175,9 @@ const stateInput = z.object({
 
 function rowToState(row: typeof documentStates.$inferSelect) {
   const settings = (row.settings ?? {}) as {
-    pageSetup?: z.infer<typeof pageSetupInput>;
-    comments?: z.infer<typeof commentInput>[];
-    styles?: unknown;
+    pageSetup?: z.infer<typeof pageSetupInput> | undefined;
+    comments?: z.infer<typeof commentInput>[] | undefined;
+    styles?: unknown | undefined;
   };
   return {
     mode: row.mode as z.infer<typeof stateInput>['mode'],

@@ -127,11 +127,11 @@ const BLEND_PDF: Record<string, string> = {
 export async function renderPdf(
   doc: VectorDocument,
   options: {
-    preset?: PdfPreset;
+    preset?: PdfPreset | undefined;
     marks?: { trim: boolean; registration: boolean; colorBars: boolean; pageInfo: boolean };
-    markOffset?: number;
-    printSettings?: ReturnType<typeof defaultPrintSettings>;
-    embedPrivateData?: boolean;
+    markOffset?: number | undefined;
+    printSettings?: ReturnType<typeof defaultPrintSettings> | undefined;
+    embedPrivateData?: boolean | undefined;
   } = {},
 ): Promise<{ bytes: Uint8Array; pages: number; notes: string[] }> {
   const preset = options.preset ?? 'illustrator-default';
@@ -182,7 +182,7 @@ export async function renderPdf(
     const px = (x: number) => trimX + (x - plan.source.x) * plan.scale;
     const py = (y: number) => trimY + trimH - (y - plan.source.y) * plan.scale;
     let gsCounter = 0;
-    const applyState = (alpha: number, blendMode?: string, overprint?: boolean) => {
+    const applyState = (alpha: number, blendMode?: string | undefined, overprint?: boolean) => {
       const dict = pdf.context.flateStream('', {}).dict;
       dict.set(PDFName.of('Type'), PDFName.of('ExtGState'));
       if (!flatten && alpha < 1) {
@@ -474,7 +474,7 @@ export async function importPdf(
       point: { x: number; y: number };
       inHandle?: { x: number; y: number };
       outHandle?: { x: number; y: number };
-      smooth?: boolean;
+      smooth?: boolean | undefined;
     }[];
   }[] = [];
   let open: (typeof current)[number] | null = null;

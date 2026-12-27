@@ -511,22 +511,22 @@ export function nextFocusRegion(current: string, backwards = false): string {
 export interface DescribableLayer {
   id: string;
   name: string;
-  kind?: string;
+  kind?: string | undefined;
   visible: boolean;
   opacity: number;
-  altText?: string | null;
-  locked?: boolean;
-  clipped?: boolean;
-  maskPngBase64?: string | null;
+  altText?: string | null | undefined;
+  locked?: boolean | undefined;
+  clipped?: boolean | undefined;
+  maskPngBase64?: string | null | undefined;
 }
 export interface DescribableDocument {
   name: string;
   width: number;
   height: number;
   layers: DescribableLayer[];
-  altText?: string | null;
-  colorMode?: string;
-  bitDepth?: number;
+  altText?: string | null | undefined;
+  colorMode?: string | undefined;
+  bitDepth?: number | undefined;
 }
 
 const KIND_LABEL: Record<string, Record<ImageLocale, string>> = {

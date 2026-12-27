@@ -166,10 +166,10 @@ export interface Ipc7351Options {
   pinCount: number;
   bodyWidth: number;
   bodyLength: number;
-  height?: number;
-  pitch?: number;
-  exposedPad?: number;
-  density?: 'L' | 'N' | 'M';
+  height?: number | undefined;
+  pitch?: number | undefined;
+  exposedPad?: number | undefined;
+  density?: 'L' | 'N' | 'M' | undefined;
 }
 
 /** IPC-7351-style name: FAMILY-PINS_WxLxH-PITCH-EP-DENSITY (mm, 2dp x100). */

@@ -30,7 +30,7 @@ const issueInput = ownerRepoInput.extend({ number: z.number().int().positive() }
 const nodeIdInput = z.string().trim().min(1).max(200);
 
 function statusOf(error: unknown): number | undefined {
-  return (error as { status?: number })?.status;
+  return (error as { status?: number | undefined })?.status;
 }
 
 interface IssueRef {
@@ -49,7 +49,7 @@ function mapIssueRef(issue: {
   title: string;
   state: string;
   html_url: string;
-  repository_url?: string;
+  repository_url?: string | undefined;
   assignees?: Array<{ login: string; avatar_url: string }> | null;
 }): IssueRef {
   return {
@@ -98,8 +98,8 @@ interface RelationsGraphql {
       timelineItems: {
         nodes: Array<{
           createdAt: string;
-          source?: Record<string, unknown> | null;
-          subject?: Record<string, unknown> | null;
+          source?: Record<string | undefined, unknown> | null;
+          subject?: Record<string | undefined, unknown> | null;
         } | null>;
       } | null;
     } | null;

@@ -85,7 +85,7 @@ export function FileTree({
   density = 'comfortable',
   compact: compactProp,
 }: {
-  density?: DensityVariant;
+  density?: DensityVariant | undefined;
   /** @deprecated use density="compact" */
   compact?: boolean | undefined;
 }) {
@@ -644,7 +644,7 @@ function DirectoryNode({
   sortOrder: ReturnType<typeof resolveExplorerSortOrder>;
   treeIndent: number;
   autoRevealPath: string | null;
-  decoration?: string;
+  decoration?: string | undefined;
 }) {
   const trpc = useTRPC();
   const [open, setOpen] = useState(false);

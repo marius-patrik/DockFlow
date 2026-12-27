@@ -35,10 +35,10 @@ const DXF_UNIT_MM: Record<number, number> = {
 };
 export interface DxfImportOptions {
   /** Target KiCad layer for every entity (default: map DXF layer names). */
-  layer?: string;
+  layer?: string | undefined;
   /** Extra scale factor on top of unit conversion. */
-  scale?: number;
-  origin?: [number, number];
+  scale?: number | undefined;
+  origin?: [number, number] | undefined;
 }
 const dxfLayerMap = (name: string): string => {
   const upper = name.toUpperCase();

@@ -43,15 +43,15 @@ export interface CadDrawingSheet {
   id: string;
   name: string;
   preset: CadDrawingSheetPreset;
-  customWidthMm?: number;
-  customHeightMm?: number;
-  orientation?: 'landscape' | 'portrait';
-  border?: boolean;
-  zones?: boolean;
-  titleBlock?: CadDrawingTitleBlock;
-  revisionTable?: boolean;
+  customWidthMm?: number | undefined;
+  customHeightMm?: number | undefined;
+  orientation?: 'landscape' | 'portrait' | undefined;
+  border?: boolean | undefined;
+  zones?: boolean | undefined;
+  titleBlock?: CadDrawingTitleBlock | undefined;
+  revisionTable?: boolean | undefined;
   /** Render a 100 mm calibration bar for 1:1 print verification. */
-  printCalibration?: boolean;
+  printCalibration?: boolean | undefined;
 }
 
 export type CadDrawingViewKind =
@@ -85,48 +85,48 @@ export interface CadDrawingView {
   name: string;
   sheetId: string;
   kind: CadDrawingViewKind;
-  parentViewId?: string;
+  parentViewId?: string | undefined;
   /** Projected views: placement direction relative to the parent. */
-  projectedDirection?: 'up' | 'down' | 'left' | 'right';
+  projectedDirection?: 'up' | 'down' | 'left' | 'right' | undefined;
   orientation: CadDrawingOrientation;
   /** Custom/auxiliary view normal (toward the viewer) + up hint. */
-  normal?: [number, number, number];
-  up?: [number, number, number];
+  normal?: [number, number, number] | undefined;
+  up?: [number, number, number] | undefined;
   /** View centre on the sheet, mm from bottom-left. */
   position: [number, number];
   /** Paper mm per model mm. */
   scale: number;
   style: 'hidden-lines' | 'no-hidden-lines' | 'shaded' | 'shaded-hidden';
-  tangentEdges?: 'show' | 'hide' | 'phantom';
-  interferenceDisplay?: boolean;
-  threadCosmetic?: boolean;
-  centreMarks?: boolean;
-  centreLines?: boolean;
-  sketchOverlay?: boolean;
-  section?: CadDrawingSection;
+  tangentEdges?: 'show' | 'hide' | 'phantom' | undefined;
+  interferenceDisplay?: boolean | undefined;
+  threadCosmetic?: boolean | undefined;
+  centreMarks?: boolean | undefined;
+  centreLines?: boolean | undefined;
+  sketchOverlay?: boolean | undefined;
+  section?: CadDrawingSection | undefined;
   detail?: {
     shape: 'circle' | 'rectangle';
     /** Boundary centre in model space. */
     centre: [number, number, number];
-    radiusMm?: number;
-    widthMm?: number;
-    heightMm?: number;
+    radiusMm?: number | undefined;
+    widthMm?: number | undefined;
+    heightMm?: number | undefined;
     label: string;
   };
   break?: {
     axis: 'horizontal' | 'vertical';
     fromMm: number;
     toMm: number;
-    gapMm?: number;
+    gapMm?: number | undefined;
     style: 'straight' | 'curved' | 'zigzag';
   };
   exploded?: {
     factor: number;
     /** Per-instance extra offset in model mm. */
-    offsets?: Record<string, [number, number, number]>;
+    offsets?: Record<string, [number, number, number]> | undefined;
     /** Storyboard (§15) driving the explode factor at a time. */
-    storyboardId?: string;
-    storyboardTimeSec?: number;
+    storyboardId?: string | undefined;
+    storyboardTimeSec?: number | undefined;
   };
   flatPattern?: { bendAnnotations?: boolean };
 }
@@ -177,34 +177,34 @@ export type CadDrawingAnnotationKind =
 
 export interface CadDrawingAnnotation {
   id: string;
-  viewId?: string;
+  viewId?: string | undefined;
   kind: CadDrawingAnnotationKind;
   /** Sheet position (or view-relative anchor when viewId is set). */
   position: [number, number];
   /** Model-space anchor the leader/arrow points at. */
-  anchor?: [number, number, number];
-  text?: string;
+  anchor?: [number, number, number] | undefined;
+  text?: string | undefined;
   /** GD&T characteristic symbol name, e.g. `flatness`, `position`. */
-  symbol?: string;
-  toleranceMm?: number;
-  datums?: string[];
-  modifiers?: string[];
+  symbol?: string | undefined;
+  toleranceMm?: number | undefined;
+  datums?: string[] | undefined;
+  modifiers?: string[] | undefined;
   /** Datum feature letter. */
-  datumLetter?: string;
+  datumLetter?: string | undefined;
   /** Surface texture: Ra µm, lay direction, cutoff mm. */
-  raMicrometers?: number;
-  lay?: string;
-  cutoffMm?: number;
-  weldType?: 'fillet' | 'groove' | 'spot' | 'plug' | 'seam';
-  weldSizeMm?: number;
-  weldLengthMm?: number;
-  tailNote?: string;
+  raMicrometers?: number | undefined;
+  lay?: string | undefined;
+  cutoffMm?: number | undefined;
+  weldType?: 'fillet' | 'groove' | 'spot' | 'plug' | 'seam' | undefined;
+  weldSizeMm?: number | undefined;
+  weldLengthMm?: number | undefined;
+  tailNote?: string | undefined;
   /** Balloon: BOM item number / component instance it labels. */
-  bomItem?: number;
-  instanceId?: string;
+  bomItem?: number | undefined;
+  instanceId?: string | undefined;
   /** Revision cloud boundary (sheet mm) + delta tag. */
-  cloudPoints?: Array<[number, number]>;
-  deltaTag?: string;
+  cloudPoints?: Array<[number, number]> | undefined;
+  deltaTag?: string | undefined;
 }
 
 export interface CadDrawingTables {
@@ -228,13 +228,13 @@ export interface CadDrawing {
   views: CadDrawingView[];
   dimensions: CadDrawingDimension[];
   annotations: CadDrawingAnnotation[];
-  tables?: CadDrawingTables;
-  revisions?: CadDrawingRevision[];
+  tables?: CadDrawingTables | undefined;
+  revisions?: CadDrawingRevision[] | undefined;
   /** Design properties bound into title blocks / notes. */
-  properties?: Record<string, string>;
+  properties?: Record<string, string> | undefined;
   /** ISO 2768 general tolerance class, or ASME decimal-place note. */
-  generalTolerance?: 'fine' | 'medium' | 'coarse' | 'very-coarse';
+  generalTolerance?: 'fine' | 'medium' | 'coarse' | 'very-coarse' | undefined;
   /** Model hash at last generation; mismatch = out of date. */
-  generatedHash?: string;
-  generatedAt?: string;
+  generatedHash?: string | undefined;
+  generatedAt?: string | undefined;
 }

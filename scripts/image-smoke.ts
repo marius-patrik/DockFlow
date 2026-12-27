@@ -812,7 +812,9 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   });
   assert(verifyProvenance(aiDoc).valid, 'provenance chain valid');
   const embedded = embedCredentials(await exportPng(aiDoc), provenanceManifest(aiDoc));
-  const extracted = extractCredentials(embedded) as { generatedContent?: boolean } | null;
+  const extracted = extractCredentials(embedded) as {
+    generatedContent?: boolean | undefined;
+  } | null;
   assert(extracted?.generatedContent === true, 'content credentials embed/extract');
   const expandDoc = await createDocument('expand', 32, 32, {
     background: 'color',

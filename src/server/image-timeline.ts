@@ -182,10 +182,10 @@ function runFfmpeg(args: string[], timeoutMs = 10 * 60 * 1000): Promise<void> {
 
 export interface VideoExportOptions {
   format: 'mp4' | 'webm';
-  fps?: number;
-  width?: number;
+  fps?: number | undefined;
+  width?: number | undefined;
   range?: { startSec: number; endSec: number };
-  alpha?: boolean;
+  alpha?: boolean | undefined;
 }
 
 /** Render-video export: frames (frame animation at timeline fps, or

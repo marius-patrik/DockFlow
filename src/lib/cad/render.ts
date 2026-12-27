@@ -217,16 +217,16 @@ export interface CadRenderInput {
   design: CadDesign;
   scene: CadRenderScene;
   /** Decoded decal/canvas pixels by id (server-supplied). */
-  textures?: Record<string, CadRenderTexture>;
+  textures?: Record<string | undefined, CadRenderTexture>;
   /** Custom environment gradient sampled from the uploaded image. */
-  customEnvironment?: CadRenderEnvironment;
+  customEnvironment?: CadRenderEnvironment | undefined;
   /** Animation overrides: global opacity + explode scale about centre. */
-  opacityScale?: number;
-  explodeScale?: number;
+  opacityScale?: number | undefined;
+  explodeScale?: number | undefined;
   /** Extra model rotation (turntable/animation), degrees around Z. */
-  modelRotationDeg?: number;
+  modelRotationDeg?: number | undefined;
   /** Trail line segments in model space. */
-  trailSegments?: Array<[Vec3, Vec3]>;
+  trailSegments?: Array<[Vec3 | undefined, Vec3]>;
 }
 
 export interface CadRenderResult {
@@ -397,8 +397,8 @@ export async function renderCadScene(
     points: Array<{ x: number; y: number; depth: number }>;
     colour: Vec3;
     alpha: number;
-    uv?: Array<[number, number]>;
-    texture?: CadRenderTexture;
+    uv?: Array<[number | undefined, number]>;
+    texture?: CadRenderTexture | undefined;
   }
   const triangles: ScreenTri[] = [];
   const bodyAppearance = resolveAppearance(input.design);
@@ -408,8 +408,8 @@ export async function renderCadScene(
     world: [Vec3, Vec3, Vec3],
     appearance: CadAppearance,
     alphaScale: number,
-    uv?: Array<[number, number]>,
-    texture?: CadRenderTexture,
+    uv?: Array<[number | undefined, number]>,
+    texture?: CadRenderTexture | undefined,
   ) => {
     const projected = world.map(project);
     if (projected.some((point) => !point)) return;
@@ -469,7 +469,7 @@ export async function renderCadScene(
     heightMm: number,
     rotationDeg: number,
     opacity: number,
-    texture?: CadRenderTexture,
+    texture?: CadRenderTexture | undefined,
     fallback: CadAppearance = bodyAppearance,
   ) => {
     const normal = norm(normalIn);

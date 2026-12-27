@@ -283,7 +283,7 @@ function solveCg(
   system: LinearSystem,
   rhs: Float64Array,
   fixed: Map<number, number>,
-  initial?: Float64Array,
+  initial?: Float64Array | undefined,
 ): { x: Float64Array; iterations: number; residual: number } {
   const n = system.size;
   const x = initial ? Float64Array.from(initial) : new Float64Array(n);
@@ -572,7 +572,7 @@ export interface SimulationInput {
   study: CadSimulationStudy;
   material: CadPhysicalMaterial;
   /** Per-element stiffness scale (SIMP density^p, parity §12). */
-  elementScales?: number[];
+  elementScales?: number[] | undefined;
 }
 
 /** Solve one study against a recomputed mesh. Pure; server wraps it. */
@@ -1076,7 +1076,8 @@ export function probeResult(result: CadSimulationResult, point: [number, number,
 
 /** Compare two study results (headline deltas). */
 export function compareResults(a: CadSimulationResult, b: CadSimulationResult) {
-  const delta = (x?: number, y?: number) => (x !== undefined && y !== undefined ? y - x : null);
+  const delta = (x?: number | undefined, y?: number) =>
+    x !== undefined && y !== undefined ? y - x : null;
   return {
     maxVonMisesMpa: {
       a: a.maxVonMisesMpa ?? null,

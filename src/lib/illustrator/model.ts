@@ -269,7 +269,7 @@ export type LiveEffect = { id: string; visible: boolean } & (
       background: 'white' | 'black' | 'transparent';
       antiAlias: 'none' | 'art-optimized' | 'type-optimized';
     }
-  | { kind: 'svg-filter'; name: string; xml?: string }
+  | { kind: 'svg-filter'; name: string; xml?: string | undefined }
   | ({ kind: '3d-extrude' } & ThreeDParams)
   | ({ kind: '3d-revolve' } & ThreeDParams)
   | ({ kind: '3d-inflate' } & ThreeDParams)
@@ -322,7 +322,7 @@ export interface Appearance {
   items: AppearanceItem[];
   opacity: number;
   /** Live-effect stack, applied in array order (parity §17). */
-  effects?: LiveEffect[];
+  effects?: LiveEffect[] | undefined;
   /** Object-level blend mode (Transparency panel); items keep their own. */
   blendMode?: BlendMode | undefined;
   /** Isolate blending: children blend only within the group/layer. */
@@ -543,11 +543,11 @@ export type VectorNode =
       visible: boolean;
       locked: boolean;
       /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
-      altText?: string;
-      decorative?: boolean;
-      hyperlink?: string;
+      altText?: string | undefined;
+      decorative?: boolean | undefined;
+      hyperlink?: string | undefined;
       /** Owning layer (parity §13); absent = active/default layer. */
-      layerId?: string;
+      layerId?: string | undefined;
     }
   | {
       kind: 'shape';
@@ -564,11 +564,11 @@ export type VectorNode =
       visible: boolean;
       locked: boolean;
       /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
-      altText?: string;
-      decorative?: boolean;
-      hyperlink?: string;
+      altText?: string | undefined;
+      decorative?: boolean | undefined;
+      hyperlink?: string | undefined;
       /** Owning layer (parity §13); absent = active/default layer. */
-      layerId?: string;
+      layerId?: string | undefined;
     }
   | {
       kind: 'text';
@@ -601,11 +601,11 @@ export type VectorNode =
       visible: boolean;
       locked: boolean;
       /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
-      altText?: string;
-      decorative?: boolean;
-      hyperlink?: string;
+      altText?: string | undefined;
+      decorative?: boolean | undefined;
+      hyperlink?: string | undefined;
       /** Owning layer (parity §13); absent = active/default layer. */
-      layerId?: string;
+      layerId?: string | undefined;
     }
   | {
       kind: 'group';
@@ -633,11 +633,11 @@ export type VectorNode =
       visible: boolean;
       locked: boolean;
       /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
-      altText?: string;
-      decorative?: boolean;
-      hyperlink?: string;
+      altText?: string | undefined;
+      decorative?: boolean | undefined;
+      hyperlink?: string | undefined;
       /** Owning layer (parity §13); absent = active/default layer. */
-      layerId?: string;
+      layerId?: string | undefined;
     }
   | {
       kind: 'symbol';
@@ -661,11 +661,11 @@ export type VectorNode =
       visible: boolean;
       locked: boolean;
       /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
-      altText?: string;
-      decorative?: boolean;
-      hyperlink?: string;
+      altText?: string | undefined;
+      decorative?: boolean | undefined;
+      hyperlink?: string | undefined;
       /** Owning layer (parity §13); absent = active/default layer. */
-      layerId?: string;
+      layerId?: string | undefined;
     }
   | {
       kind: 'image';
@@ -676,9 +676,9 @@ export type VectorNode =
       width: number;
       height: number;
       /** Embedded raster as a data URL; absent when only linked. */
-      src?: string;
+      src?: string | undefined;
       /** Workspace-relative linked file path (Links panel, §15). */
-      linkPath?: string;
+      linkPath?: string | undefined;
       embedded: boolean;
       /** Source pixel dimensions + colour space from placement. */
       naturalWidth: number;
@@ -688,16 +688,16 @@ export type VectorNode =
       /** Non-destructive crop, fractions of the source (0..1 insets). */
       crop?: { top: number; right: number; bottom: number; left: number };
       /** Link health at last check (§15). */
-      linkStatus?: 'ok' | 'modified' | 'missing';
+      linkStatus?: 'ok' | 'modified' | 'missing' | undefined;
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
       /** Accessibility / web (parity §22/§24): alt text, decorative flag, hyperlink. */
-      altText?: string;
-      decorative?: boolean;
-      hyperlink?: string;
+      altText?: string | undefined;
+      decorative?: boolean | undefined;
+      hyperlink?: string | undefined;
       /** Owning layer (parity §13); absent = active/default layer. */
-      layerId?: string;
+      layerId?: string | undefined;
     };
 export type TextNode = Extract<VectorNode, { kind: 'text' }>;
 export type SymbolNode = Extract<VectorNode, { kind: 'symbol' }>;
@@ -708,16 +708,16 @@ export interface Artboard {
   y: number;
   width: number;
   height: number;
-  altText?: string;
+  altText?: string | undefined;
   /** Preset the board was created from (§2). */
-  preset?: string;
-  showCenterMark?: boolean;
-  showCrossHairs?: boolean;
-  videoSafeAreas?: boolean;
-  fadeOutside?: boolean;
+  preset?: string | undefined;
+  showCenterMark?: boolean | undefined;
+  showCrossHairs?: boolean | undefined;
+  videoSafeAreas?: boolean | undefined;
+  fadeOutside?: boolean | undefined;
   /** Per-artboard bleed/slug in points; absent = document bleed, no slug. */
-  bleed?: number;
-  slug?: number;
+  bleed?: number | undefined;
+  slug?: number | undefined;
 }
 /** User-saved artboard preset (§2), stored in the document/profile layer. */
 export interface ArtboardPreset {
@@ -734,7 +734,7 @@ export interface ArtboardPreset {
 export interface LayerDef {
   id: string;
   name: string;
-  parentId?: string;
+  parentId?: string | undefined;
   color: string;
   visible: boolean;
   locked: boolean;
@@ -745,7 +745,7 @@ export interface LayerDef {
   preview: boolean;
   outline: boolean;
   /** Layer appearance: opacity/blend applied to contained artwork. */
-  appearance?: Appearance;
+  appearance?: Appearance | undefined;
 }
 /** Saved visibility state (§13 layer-comp equivalent). */
 export interface LayerComp {
@@ -763,20 +763,20 @@ export interface SliceDef {
   width: number;
   height: number;
   type: 'image' | 'no-image' | 'html-text';
-  url?: string;
-  target?: string;
-  altText?: string;
-  background?: string;
+  url?: string | undefined;
+  target?: string | undefined;
+  altText?: string | undefined;
+  background?: string | undefined;
 }
 /** One export format row (Export for Screens / Asset Export, §22). */
 export interface ExportFormatRow {
   format: 'png' | 'jpeg' | 'svg' | 'pdf' | 'webp' | 'avif' | 'gif';
   scaleMode: 'scale' | 'width' | 'height' | 'fit';
   scale: number;
-  width?: number;
-  height?: number;
+  width?: number | undefined;
+  height?: number | undefined;
   suffix: string;
-  quality?: number;
+  quality?: number | undefined;
 }
 /** Collected export asset (Asset Export panel, §22). */
 export interface ExportAsset {
@@ -809,7 +809,7 @@ export interface VariableDef {
   id: string;
   name: string;
   kind: 'visibility' | 'text' | 'linked-file' | 'graph-data';
-  nodeId?: string;
+  nodeId?: string | undefined;
 }
 export interface DataSet {
   id: string;
@@ -820,19 +820,19 @@ export interface DataSet {
 export interface ActionStep {
   type: 'op' | 'menu' | 'stop' | 'path' | 'conditional';
   /** Operation name for op/menu steps (see automation engine). */
-  op?: string;
-  params?: Record<string, string | number | boolean>;
-  message?: string;
+  op?: string | undefined;
+  params?: Record<string | undefined, string | number | boolean> | undefined;
+  message?: string | undefined;
   /** Conditional: run `op` only when the test holds. */
-  condition?: 'has-selection' | 'no-selection' | 'has-text' | 'document-nonempty';
-  modal?: boolean;
+  condition?: 'has-selection' | 'no-selection' | 'has-text' | 'document-nonempty' | undefined;
+  modal?: boolean | undefined;
 }
 export interface ActionDef {
   id: string;
   name: string;
   set: string;
   steps: ActionStep[];
-  shortcut?: string;
+  shortcut?: string | undefined;
 }
 export type GraphType =
   | 'column'
@@ -865,11 +865,11 @@ export interface DimensionSpec {
   kind: 'linear' | 'angular' | 'radius';
   p1: Vec;
   p2: Vec;
-  center?: Vec;
+  center?: Vec | undefined;
   offset: number;
   precision: number;
   units: 'pt' | 'mm' | 'cm' | 'in' | 'px';
-  textOverride?: string;
+  textOverride?: string | undefined;
 }
 /** Perspective grid state (parity §18). */
 export interface PerspectiveGrid {
@@ -888,7 +888,7 @@ export interface PerspectiveGrid {
   activePlane: 'left' | 'right' | 'horizontal';
   locked: boolean;
   lockStationPoint: boolean;
-  presetName?: string;
+  presetName?: string | undefined;
 }
 /** Named saved selection (parity §5): node ids, resolved live on apply. */
 export interface SavedSelection {
