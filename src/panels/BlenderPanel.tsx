@@ -44,6 +44,7 @@ import { TextProperties } from '@/components/blender/TextProperties';
 import { TrackingProperties } from '@/components/blender/TrackingProperties';
 import { UvProperties } from '@/components/blender/UvProperties';
 import { VolumeProperties } from '@/components/blender/VolumeProperties';
+import { InputProperties } from '@/components/blender/InputProperties';
 import { WorkspacesProperties } from '@/components/blender/WorkspacesProperties';
 import { WorldLightProperties } from '@/components/blender/WorldLightProperties';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -221,6 +222,7 @@ export function BlenderPanel() {
   const trackingOperator = useMutation(trpc.blender.trackingOperator.mutationOptions());
   const scriptingOperator = useMutation(trpc.blender.scriptingOperator.mutationOptions());
   const workspacesOperator = useMutation(trpc.blender.workspacesOperator.mutationOptions());
+  const inputOperator = useMutation(trpc.blender.inputOperator.mutationOptions());
   const [particleFrame, setParticleFrame] = useState(30);
   const materialUpdateTimer = useRef<number | null>(null);
 
@@ -1593,6 +1595,31 @@ export function BlenderPanel() {
                     ...(input.panelId ? { panelId: input.panelId } : {}),
                     ...(input.query ? { query: input.query } : {}),
                     ...(input.index !== undefined ? { index: input.index } : {}),
+                  }),
+                )
+              }
+            />
+          </div>
+        )}
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <InputProperties
+              document={document}
+              onOperator={(input) =>
+                void runOperator(() =>
+                  inputOperator.mutateAsync({
+                    sceneId,
+                    operator: input.operator,
+                    ...(input.bindingId ? { bindingId: input.bindingId } : {}),
+                    ...(input.operatorId ? { operatorId: input.operatorId } : {}),
+                    ...(input.label ? { label: input.label } : {}),
+                    ...(input.context ? { context: input.context } : {}),
+                    ...(input.chord ? { chord: input.chord } : {}),
+                    ...(input.preset ? { preset: input.preset } : {}),
+                    ...(input.key ? { key: input.key } : {}),
+                    ...(input.value !== undefined ? { value: input.value } : {}),
+                    ...(input.source !== undefined ? { source: input.source } : {}),
+                    ...(input.color ? { color: input.color } : {}),
                   }),
                 )
               }
