@@ -151,3 +151,29 @@ describe('UX phase 46 form-error adoption wave 4 wiring', () => {
     expect(source).not.toContain('disabled={!draft.trim()}');
   });
 });
+
+describe('UX phase 50 form-error adoption wave 8 wiring', () => {
+  const read = (path: string) => Bun.file(new URL(`../../${path}`, import.meta.url)).text();
+
+  test('git new branch explains blank on Enter and click alike', async () => {
+    const source = await read('src/panels/GitPanel.tsx');
+    expect(source).toContain('git-new-branch-error');
+    expect(source).toContain('<FormErrorSummary errors={branchErrors} />');
+    expect(source).toContain("if (event.key === 'Enter') submitNewBranch();");
+    expect(source).not.toContain('disabled={!newBranch.trim()');
+  });
+
+  test('database rename table has a visible label and explains blank', async () => {
+    const source = await read('src/panels/DatabasePanel.tsx');
+    expect(source).toContain('database-rename-table-error');
+    expect(source).toContain('<FormErrorSummary errors={renameErrors} />');
+    expect(source).not.toContain('disabled={!renameValue.trim()');
+  });
+
+  test('video new playlist labels the name and explains blank', async () => {
+    const source = await read('src/components/video/VideoLibrarySidebar.tsx');
+    expect(source).toContain('video-playlist-name-error');
+    expect(source).toContain('<FormErrorSummary errors={playlistErrors} />');
+    expect(source).not.toContain('disabled={!playlistName.trim()}');
+  });
+});
