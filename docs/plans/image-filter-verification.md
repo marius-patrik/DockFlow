@@ -8,7 +8,7 @@ smart filter, and is verified against a deterministic reference image.
 
 `src/lib/image-filter-catalogue.ts` is the single source of truth:
 
-- `FILTER_GROUPS`: the 18 §35 groups (Blur, Blur Gallery, Distort, Noise,
+- `FILTER_GROUPS`: the 14 §35 groups (Blur, Blur Gallery, Distort, Noise,
   Pixelate, Render, Sharpen, Stylize, Other, Artistic, Brush Strokes,
   Sketch, Texture, Workspaces) with `[id, label]` entries — 113 filters.
 - `FILTER_CATALOGUE`: flat entries `{ id, label, group, defaults }` where
@@ -17,7 +17,7 @@ smart filter, and is verified against a deterministic reference image.
   kernel as relevant).
 - `searchFilters(query)`, `filterCatalogueSummary()` for panel + MCP.
 
-The 45 classic filters from slice 4 keep their ids/engine
+The 47 classic filters from slice 4 keep their ids/engine
 (`src/server/image-filters.ts`). The 68 gallery filters added this slice
 live in `src/server/image-filter-gallery.ts`; `FilterId` is the union and
 `applyFilterRaw` delegates, so destructive apply, smart-filter stacks,

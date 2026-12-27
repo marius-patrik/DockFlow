@@ -3072,3 +3072,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   `document.insert.smartArtCatalogue/smartArt` auto-MCP, Typst
   marker + outline box fallback round-trip (real compile verified),
   EN/CS/SK. 3 parity boxes flipped (112 checked / 677 remain).
+- 2026-12-27: Image parity slice 20 §35 filter-by-filter verification: 115-filter catalogue (`src/lib/image-filter-catalogue.ts`), 68 gallery filters (`src/server/image-filter-gallery.ts`) through destructive/smart/masked paths, reference-image verification 115/115 (`src/server/image-filter-verification.ts`), panel Filter gallery & verification section, 3 new `image.*` auto-MCP; unit tests 8/8 + smoke slice-20 checks; fixed pre-existing duplicate `catalogue` in image-smoke.
