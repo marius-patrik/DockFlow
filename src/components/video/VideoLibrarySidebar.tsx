@@ -12,12 +12,13 @@ import { VideoExtensionsSection } from '@/components/video/VideoExtensionsSectio
 import { VideoHardLimitsSection } from '@/components/video/VideoHardLimitsSection';
 import { VideoHotkeysSection } from '@/components/video/VideoHotkeysSection';
 import { VideoInterfaceSection } from '@/components/video/VideoInterfaceSection';
-import { VideoPerformanceSection } from '@/components/video/VideoPerformanceSection';
-import { VideoPrivacySection } from '@/components/video/VideoPrivacySection';
 import { VideoMetadataSection } from '@/components/video/VideoMetadataSection';
 import { VideoMoreSection } from '@/components/video/VideoMoreSection';
 import { VideoNetworkSection } from '@/components/video/VideoNetworkSection';
+import { VideoPerformanceSection } from '@/components/video/VideoPerformanceSection';
+import { VideoPipelineSection } from '@/components/video/VideoPipelineSection';
 import { VideoPreferencesSection } from '@/components/video/VideoPreferencesSection';
+import { VideoPrivacySection } from '@/components/video/VideoPrivacySection';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
 import type { RemoteCommand } from '@/lib/video-extensions';
@@ -326,6 +327,7 @@ export function VideoLibrarySidebar({
       <VideoPrivacySection />
       <VideoPerformanceSection durationSec={positionSec} />
       <VideoHardLimitsSection />
+      <VideoPipelineSection />
       <VideoMoreSection
         currentPath={currentPath}
         positionSec={positionSec}

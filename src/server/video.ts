@@ -38,6 +38,12 @@ import {
 } from '../lib/video-display';
 import type { MediaStreamDetail } from '../lib/video-metadata';
 import {
+  type ProbeCacheStamp,
+  probeCacheFresh,
+  probeCacheKey,
+  resolveRangeRequest,
+} from '../lib/video-pipeline';
+import {
   FRAME_EXTRACTION_MODES,
   normalizeSnapshotOptions,
   planFrameExtraction,
@@ -60,16 +66,17 @@ import { handleCaptureRequest, videoDiscProcedures } from './video-disc';
 import { handleRemoteRequest, videoExtensionProcedures } from './video-extensions';
 import { videoHardLimitsProcedures } from './video-hard-limits';
 import { videoHotkeyProcedures } from './video-hotkeys';
-import { videoPerformanceProcedures } from './video-performance';
-import { videoPrivacyProcedures } from './video-privacy';
 import { videoInterfaceProcedures } from './video-interface';
 import { videoLibraryProcedures } from './video-library';
 import { videoMetadataProcedures } from './video-metadata';
 import { videoMoreProcedures } from './video-more';
 import { handleNetworkRequest, videoNetworkProcedures } from './video-network';
 import { videoOpenProcedures } from './video-open';
+import { videoPerformanceProcedures } from './video-performance';
+import { videoPipelineProcedures } from './video-pipeline';
 import { videoPlaylistProcedures } from './video-playlist';
 import { videoPreferenceProcedures } from './video-preferences';
+import { videoPrivacyProcedures } from './video-privacy';
 import { videoRecordingProcedures } from './video-recording';
 import { videoSoutProcedures } from './video-sout';
 import { videoStreamingProcedures } from './video-streaming';
@@ -308,7 +315,32 @@ function parseFrameRate(value: string | undefined): number | null {
   return fps > 0 && fps <= 240 ? Math.round(fps * 1000) / 1000 : null;
 }
 
+const probeCache = new Map<string, { stamp: ProbeCacheStamp; probe: VideoProbe }>();
+const PROBE_CACHE_MAX = 256;
+
+/** Slice 28 §31: ffprobe cached per file, hash+size+mtime invalidation. */
 export async function probeFile(absPath: string): Promise<VideoProbe> {
+  let stamp: ProbeCacheStamp | null = null;
+  try {
+    const info = await stat(absPath);
+    stamp = { path: absPath, sizeBytes: info.size, mtimeMs: info.mtimeMs };
+    const cached = probeCache.get(probeCacheKey(stamp));
+    if (cached && probeCacheFresh(cached.stamp, stamp)) return cached.probe;
+  } catch {
+    stamp = null;
+  }
+  const probe = await probeFileUncached(absPath);
+  if (stamp) {
+    if (probeCache.size >= PROBE_CACHE_MAX) {
+      const oldest = probeCache.keys().next().value;
+      if (oldest) probeCache.delete(oldest);
+    }
+    probeCache.set(probeCacheKey(stamp), { stamp, probe });
+  }
+  return probe;
+}
+
+async function probeFileUncached(absPath: string): Promise<VideoProbe> {
   const result = await run(
     [
       FFPROBE,
@@ -1397,6 +1429,7 @@ export const videoRouter = t.router({
   ...videoPreferenceProcedures,
   ...videoHardLimitsProcedures,
   ...videoPerformanceProcedures,
+  ...videoPipelineProcedures,
   ...videoPrivacyProcedures,
   ...videoRecordingProcedures,
   ...videoSoutProcedures,
@@ -1647,27 +1680,42 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
 
   if (kind === 'stream') {
     const file = Bun.file(video.absPath);
-    const range = request.headers.get('range');
     const type = MIME[path.extname(video.absPath).toLowerCase()] ?? 'application/octet-stream';
-    if (!range) {
-      return new Response(file, { headers: { 'content-type': type, 'accept-ranges': 'bytes' } });
+    let mtimeMs = 0;
+    try {
+      mtimeMs = (await stat(video.absPath)).mtimeMs;
+    } catch {
+      mtimeMs = 0;
     }
-    const match = /bytes=(\d*)-(\d*)/.exec(range);
-    const start = match?.[1] ? Number(match[1]) : 0;
-    const end = match?.[2] ? Math.min(Number(match[2]), file.size - 1) : file.size - 1;
-    if (start > end || start >= file.size) {
+    const resolved = resolveRangeRequest({
+      sizeBytes: file.size,
+      mtimeMs,
+      range: request.headers.get('range'),
+      ifRange: request.headers.get('if-range'),
+      ifNoneMatch: request.headers.get('if-none-match'),
+    });
+    const validators = {
+      etag: resolved.etag,
+      'last-modified': new Date(mtimeMs).toUTCString(),
+      'accept-ranges': 'bytes',
+    };
+    if (resolved.status === 304) return new Response(null, { status: 304, headers: validators });
+    if (resolved.status === 416) {
       return new Response(null, {
         status: 416,
-        headers: { 'content-range': `bytes */${file.size}` },
+        headers: { ...validators, 'content-range': `bytes */${file.size}` },
       });
     }
-    return new Response(file.slice(start, end + 1), {
+    if (resolved.status === 200) {
+      return new Response(file, { headers: { ...validators, 'content-type': type } });
+    }
+    return new Response(file.slice(resolved.start, resolved.end + 1), {
       status: 206,
       headers: {
+        ...validators,
         'content-type': type,
-        'accept-ranges': 'bytes',
-        'content-range': `bytes ${start}-${end}/${file.size}`,
-        'content-length': String(end - start + 1),
+        'content-range': `bytes ${resolved.start}-${resolved.end}/${file.size}`,
+        'content-length': String(resolved.end - resolved.start + 1),
       },
     });
   }

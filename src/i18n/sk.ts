@@ -1298,6 +1298,19 @@ export default {
         'platform-dependent': 'závisí od platformy',
       },
     },
+    pipeline: {
+      title: 'Serverová pipeline',
+      intro: 'Ako server sonduje, rozhoduje, remuxuje, transkóduje a servíruje každý bajt.',
+      decision: 'Rozhodovacia matica',
+      compat: {
+        container: 'Kontajner dekódovateľný',
+        video: 'Video kodek dekódovateľný',
+        audio: 'Audio kodek dekódovateľný',
+      },
+      verdict: 'Verdikt',
+      workerCaps: 'Limity workerov',
+      status: { live: 'živé', partial: 'čiastočné' },
+    },
     performance: {
       title: 'Výkon a spoľahlivosť',
       budgets:

@@ -57,6 +57,11 @@ import {
   VIDEO_PERFORMANCE_CATALOGUE,
 } from '../src/lib/video-performance';
 import {
+  decidePipelineKind,
+  resolveRangeRequest,
+  VIDEO_PIPELINE_CATALOGUE,
+} from '../src/lib/video-pipeline';
+import {
   nextPlayIndex,
   parseBookmarks,
   serializeBookmarks,
@@ -124,6 +129,7 @@ import { handleRemoteRequest } from '../src/server/video-extensions';
 import { sha256File, thumbnailFor } from '../src/server/video-metadata';
 import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 import { resolveOpenTarget } from '../src/server/video-open';
+import { signStreamToken, verifyStreamToken } from '../src/server/video-pipeline';
 import { digestProbeUrl } from '../src/server/video-streaming';
 
 let failures = 0;
@@ -1832,6 +1838,28 @@ check(
         ?.live.includes('unavailable') === true &&
       'hardLimitsCatalogue' in videoRouter._def.procedures &&
       'hardLimitsAssess' in videoRouter._def.procedures,
+  );
+  check(
+    'server pipeline catalogue + decision/range/signed-url + procedures (§31)',
+    VIDEO_PIPELINE_CATALOGUE.length === 15 &&
+      decidePipelineKind({
+        container: false,
+        video: true,
+        audio: true,
+        burnSubtitle: false,
+        filters: false,
+      }).kind === 'remux' &&
+      resolveRangeRequest({ sizeBytes: 1000, mtimeMs: 5, range: 'bytes=-50' }).start === 950 &&
+      verifyStreamToken(signStreamToken('acct', 'sess', Date.now() + 60_000), 'acct', Date.now())
+        .valid &&
+      !verifyStreamToken(signStreamToken('acct', 'sess', Date.now() - 1), 'acct', Date.now())
+        .valid &&
+      !verifyStreamToken(signStreamToken('acct', 'sess', Date.now() + 60_000), 'other', Date.now())
+        .valid &&
+      'pipelineCatalogue' in videoRouter._def.procedures &&
+      'pipelineDecide' in videoRouter._def.procedures &&
+      'pipelineSignedUrl' in videoRouter._def.procedures &&
+      'pipelineWatchMerge' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 

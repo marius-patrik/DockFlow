@@ -1285,6 +1285,19 @@ export const resources = {
             'platform-dependent': 'platform-dependent',
           },
         },
+        pipeline: {
+          title: 'Server pipeline',
+          intro: 'How the server probes, decides, remuxes, transcodes and serves every byte.',
+          decision: 'Decision matrix',
+          compat: {
+            container: 'Container decodable',
+            video: 'Video codec decodable',
+            audio: 'Audio codec decodable',
+          },
+          verdict: 'Verdict',
+          workerCaps: 'Worker caps',
+          status: { live: 'live', partial: 'partial' },
+        },
         privacy: {
           title: 'Privacy & safety',
           networkFetch: 'Network metadata fetching (opt-in)',
