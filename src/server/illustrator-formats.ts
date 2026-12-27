@@ -155,7 +155,7 @@ export async function renderPdf(
         mediaHeight: board.height + doc.bleed.top + doc.bleed.bottom,
         scale: 1,
       }));
-  const evaluated = evaluateDocument(doc);
+  const evaluated = evaluateDocument(doc, { forPrint: true });
   for (const plan of pages) {
     const markSpace =
       options.marks && (options.marks.trim || options.marks.registration || options.marks.colorBars)

@@ -103,7 +103,7 @@ export function exportEps(
       lines.push(`${num(r)} ${num(g)} ${num(b)} setrgbcolor`);
     }
   };
-  for (const entry of evaluateDocument(doc)) {
+  for (const entry of evaluateDocument(doc, { forPrint: true })) {
     const node = entry.node;
     if (!node.visible) continue;
     if (node.kind === 'text') {
@@ -454,7 +454,7 @@ export function exportDxf(doc: VectorDocument): string {
   const board = doc.artboards[0] ?? { x: 0, y: 0, height: 600 };
   const flipY = (y: number) => board.y + board.height - y;
   let layerIndex = 0;
-  for (const entry of evaluateDocument(doc)) {
+  for (const entry of evaluateDocument(doc, { forPrint: true })) {
     const node = entry.node;
     if (!node.visible) continue;
     layerIndex += 1;

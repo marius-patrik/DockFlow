@@ -120,7 +120,7 @@ export function separations(doc: VectorDocument): {
     { color: string; objects: number; weighted: number; area: number; max: number }
   >();
   let totalInkMax = 0;
-  for (const entry of evaluateDocument(doc)) {
+  for (const entry of evaluateDocument(doc, { forPrint: true })) {
     const node = entry.node;
     if (!node.visible) continue;
     const area = nodeArea(node);

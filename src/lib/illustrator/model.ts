@@ -495,6 +495,8 @@ export type VectorNode =
       altText?: string;
       decorative?: boolean;
       hyperlink?: string;
+      /** Owning layer (parity §13); absent = active/default layer. */
+      layerId?: string;
     }
   | {
       kind: 'shape';
@@ -513,6 +515,8 @@ export type VectorNode =
       altText?: string;
       decorative?: boolean;
       hyperlink?: string;
+      /** Owning layer (parity §13); absent = active/default layer. */
+      layerId?: string;
     }
   | {
       kind: 'text';
@@ -548,6 +552,8 @@ export type VectorNode =
       altText?: string;
       decorative?: boolean;
       hyperlink?: string;
+      /** Owning layer (parity §13); absent = active/default layer. */
+      layerId?: string;
     }
   | {
       kind: 'group';
@@ -574,6 +580,8 @@ export type VectorNode =
       altText?: string;
       decorative?: boolean;
       hyperlink?: string;
+      /** Owning layer (parity §13); absent = active/default layer. */
+      layerId?: string;
     }
   | {
       kind: 'symbol';
@@ -594,6 +602,8 @@ export type VectorNode =
       altText?: string;
       decorative?: boolean;
       hyperlink?: string;
+      /** Owning layer (parity §13); absent = active/default layer. */
+      layerId?: string;
     }
   | {
       kind: 'image';
@@ -624,6 +634,8 @@ export type VectorNode =
       altText?: string;
       decorative?: boolean;
       hyperlink?: string;
+      /** Owning layer (parity §13); absent = active/default layer. */
+      layerId?: string;
     };
 export type TextNode = Extract<VectorNode, { kind: 'text' }>;
 export type GroupNode = Extract<VectorNode, { kind: 'group' }>;
@@ -636,6 +648,50 @@ export interface Artboard {
   width: number;
   height: number;
   altText?: string;
+  /** Preset the board was created from (§2). */
+  preset?: string;
+  showCenterMark?: boolean;
+  showCrossHairs?: boolean;
+  videoSafeAreas?: boolean;
+  fadeOutside?: boolean;
+  /** Per-artboard bleed/slug in points; absent = document bleed, no slug. */
+  bleed?: number;
+  slug?: number;
+}
+/** User-saved artboard preset (§2), stored in the document/profile layer. */
+export interface ArtboardPreset {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+}
+/**
+ * Layer (parity §13): top-level nodes carry `layerId`; sublayers nest via
+ * `parentId`. Paint order stays node order; layer order is panel order
+ * (first = topmost in the panel). Template layers dim + lock + never print.
+ */
+export interface LayerDef {
+  id: string;
+  name: string;
+  parentId?: string;
+  color: string;
+  visible: boolean;
+  locked: boolean;
+  template: boolean;
+  print: boolean;
+  /** Template dimming, percent 0..100. */
+  dimImages: number;
+  preview: boolean;
+  outline: boolean;
+  /** Layer appearance: opacity/blend applied to contained artwork. */
+  appearance?: Appearance;
+}
+/** Saved visibility state (§13 layer-comp equivalent). */
+export interface LayerComp {
+  id: string;
+  name: string;
+  visibility: Record<string, boolean>;
+  nodeVisibility: Record<string, boolean>;
 }
 /** Web slice (parity §22): export region with link options. */
 export interface SliceDef {
@@ -788,6 +844,12 @@ export interface VectorDocument {
   /** Document Info / XMP metadata (§1/§26). */
   metadata: DocumentMetadata;
   artboards: Artboard[];
+  activeArtboardId: string;
+  artboardPresets: ArtboardPreset[];
+  layers: LayerDef[];
+  activeLayerId: string;
+  layerComps: LayerComp[];
+  pasteRemembersLayers: boolean;
   nodes: VectorNode[];
   swatches: Swatch[];
   graphicStyles: GraphicStyle[];
@@ -827,6 +889,8 @@ export interface VectorDocument {
     guideColor: string;
     trimView: boolean;
     outlinePreview: boolean;
+    showArtboardNames: boolean;
+    globalRulers: boolean;
     viewRotation: number;
   };
 }
@@ -1092,6 +1156,20 @@ export function builtinSymbols(): SymbolDef[] {
     },
   ];
 }
+export function defaultLayer(id = 'layer-1', name = 'Layer 1'): LayerDef {
+  return {
+    id,
+    name,
+    color: '#4f8ff7',
+    visible: true,
+    locked: false,
+    template: false,
+    print: true,
+    dimImages: 50,
+    preview: true,
+    outline: false,
+  };
+}
 export function createDocument(name = 'Untitled artwork'): VectorDocument {
   return {
     version: 2,
@@ -1107,7 +1185,13 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
       copyrightNotice: '',
       copyrightUrl: '',
     },
-    artboards: [{ id: newId('artboard'), name: 'Artboard 1', x: 0, y: 0, width: 800, height: 600 }],
+    artboards: [{ id: 'artboard-1', name: 'Artboard 1', x: 0, y: 0, width: 800, height: 600 }],
+    activeArtboardId: 'artboard-1',
+    artboardPresets: [],
+    layers: [defaultLayer()],
+    activeLayerId: 'layer-1',
+    layerComps: [],
+    pasteRemembersLayers: false,
     nodes: [],
     swatches: structuredClone(DEFAULT_SWATCHES),
     graphicStyles: [],
@@ -1158,6 +1242,8 @@ export function createDocument(name = 'Untitled artwork'): VectorDocument {
       guideColor: '#4dabf7',
       trimView: false,
       outlinePreview: false,
+      showArtboardNames: true,
+      globalRulers: true,
       viewRotation: 0,
     },
   };
@@ -1167,8 +1253,32 @@ export function normalizeDocument(input: unknown): VectorDocument {
   const raw = (input ?? {}) as Record<string, unknown>;
   const doc = createDocument(typeof raw.name === 'string' ? raw.name : 'Untitled artwork');
   if (Array.isArray(raw.artboards) && raw.artboards.length > 0) {
-    doc.artboards = raw.artboards as Artboard[];
+    doc.artboards = (raw.artboards as Artboard[]).map((board, index) => ({
+      ...board,
+      id: board.id ?? `artboard-${index + 1}`,
+      name: board.name ?? `Artboard ${index + 1}`,
+      width: Math.max(1, board.width || 800),
+      height: Math.max(1, board.height || 600),
+    }));
   }
+  doc.activeArtboardId =
+    typeof raw.activeArtboardId === 'string' &&
+    doc.artboards.some((b) => b.id === raw.activeArtboardId)
+      ? raw.activeArtboardId
+      : doc.artboards[0].id;
+  if (Array.isArray(raw.artboardPresets))
+    doc.artboardPresets = raw.artboardPresets as ArtboardPreset[];
+  if (Array.isArray(raw.layers) && raw.layers.length > 0)
+    doc.layers = (raw.layers as LayerDef[]).map((layer, index) => ({
+      ...defaultLayer(layer.id ?? `layer-${index + 1}`, layer.name ?? `Layer ${index + 1}`),
+      ...layer,
+    }));
+  doc.activeLayerId =
+    typeof raw.activeLayerId === 'string' && doc.layers.some((l) => l.id === raw.activeLayerId)
+      ? raw.activeLayerId
+      : doc.layers[0].id;
+  if (Array.isArray(raw.layerComps)) doc.layerComps = raw.layerComps as LayerComp[];
+  doc.pasteRemembersLayers = raw.pasteRemembersLayers === true;
   if (Array.isArray(raw.swatches)) doc.swatches = raw.swatches as Swatch[];
   if (Array.isArray(raw.graphicStyles)) doc.graphicStyles = raw.graphicStyles as GraphicStyle[];
   if (Array.isArray(raw.characterStyles))
@@ -1237,7 +1347,12 @@ export function normalizeDocument(input: unknown): VectorDocument {
   if (raw.viewPrefs && typeof raw.viewPrefs === 'object')
     doc.viewPrefs = { ...doc.viewPrefs, ...(raw.viewPrefs as object) };
   const nodes = Array.isArray(raw.nodes) ? (raw.nodes as VectorNode[]) : [];
-  doc.nodes = nodes.map(normalizeNode);
+  doc.nodes = nodes.map((node) => {
+    const normalized = normalizeNode(node);
+    return normalized.layerId && doc.layers.some((l) => l.id === normalized.layerId)
+      ? normalized
+      : { ...normalized, layerId: doc.activeLayerId };
+  });
   doc.symbols = doc.symbols.map((s) => ({ ...s, nodes: (s.nodes ?? []).map(normalizeNode) }));
   return doc;
 }

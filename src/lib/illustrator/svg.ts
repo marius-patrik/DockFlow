@@ -1,6 +1,7 @@
 import { paintBaseColor } from './appearance';
 import { expandStrokeItem } from './brushes';
 import { evaluateDocument } from './evaluate';
+import { effectiveLayerState } from './structure';
 import {
   type Anchor,
   type Appearance,
@@ -379,12 +380,21 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
       if (parsed.transparencyGrid) doc.transparencyGrid = parsed.transparencyGrid;
       if (typeof parsed.rasterEffectsResolution === 'number')
         doc.rasterEffectsResolution = parsed.rasterEffectsResolution;
+      if (Array.isArray(parsed.artboards) && parsed.artboards.length > 0)
+        doc.artboards = parsed.artboards;
+      if (typeof parsed.activeArtboardId === 'string')
+        doc.activeArtboardId = parsed.activeArtboardId;
+      if (Array.isArray(parsed.artboardPresets)) doc.artboardPresets = parsed.artboardPresets;
+      if (Array.isArray(parsed.layers) && parsed.layers.length > 0) doc.layers = parsed.layers;
+      if (typeof parsed.activeLayerId === 'string') doc.activeLayerId = parsed.activeLayerId;
+      if (Array.isArray(parsed.layerComps)) doc.layerComps = parsed.layerComps;
+      doc.pasteRemembersLayers = parsed.pasteRemembersLayers === true;
     } catch {
       /* foreign metadata */
     }
   }
   const nodes: VectorNode[] = [];
-  const stack: { matrix: Matrix; appearance: Appearance }[] = [
+  const stack: { matrix: Matrix; appearance: Appearance; layerId?: string }[] = [
     {
       matrix: IDENTITY,
       appearance: { items: [fillItem(solidPaint('#000000'))], opacity: 1 },
@@ -410,10 +420,18 @@ export function importSvg(svg: string, name = 'Imported artwork'): VectorDocumen
     const matrix = multiply(parent.matrix, parseTransform(a.transform));
     const appearance = appearanceOf(a, parent.appearance, defs);
     if (tag === 'g') {
-      if (!selfClose) stack.push({ matrix, appearance });
+      if (!selfClose)
+        stack.push({ matrix, appearance, layerId: a['data-dockflow-layer'] ?? parent.layerId });
       continue;
     }
-    const base = { id: newId(), name: a.id ?? tag, appearance, visible: true, locked: false };
+    const base = {
+      id: newId(),
+      name: a.id ?? tag,
+      appearance,
+      visible: true,
+      locked: false,
+      layerId: parent.layerId ?? doc.activeLayerId,
+    };
     if (tag === 'use') {
       const href = (a.href ?? a['xlink:href'] ?? '').replace(/^#/, '');
       const symbol =
@@ -764,10 +782,17 @@ export function exportSvg(doc: VectorDocument, options: ExportSvgOptions = {}): 
       '    </symbol>',
     );
   }
-  const exportNodes = options.nodeIds
-    ? doc.nodes.filter((node) => options.nodeIds?.includes(node.id))
-    : doc.nodes;
-  const parts = exportNodes.flatMap((node) => renderNode(node, '  '));
+  const exportNodes = (
+    options.nodeIds ? doc.nodes.filter((node) => options.nodeIds?.includes(node.id)) : doc.nodes
+  ).filter((node) => {
+    const state = effectiveLayerState(doc, node.layerId);
+    return state.visible && state.print;
+  });
+  const parts = exportNodes.flatMap((node) => [
+    `  <g data-dockflow-layer="${esc(node.layerId ?? doc.activeLayerId)}">`,
+    ...renderNode(node, '    '),
+    '  </g>',
+  ]);
   if (options.background) {
     parts.unshift(
       `  <rect x="${board.x}" y="${board.y}" width="${board.width}" height="${board.height}" fill="${esc(options.background)}"/>`,
@@ -785,6 +810,13 @@ export function exportSvg(doc: VectorDocument, options: ExportSvgOptions = {}): 
       transparencyGrid: doc.transparencyGrid,
       rasterEffectsResolution: doc.rasterEffectsResolution,
       recentColors: doc.recentColors,
+      artboards: doc.artboards,
+      activeArtboardId: doc.activeArtboardId,
+      artboardPresets: doc.artboardPresets,
+      layers: doc.layers,
+      activeLayerId: doc.activeLayerId,
+      layerComps: doc.layerComps,
+      pasteRemembersLayers: doc.pasteRemembersLayers,
     }),
   );
   return [
