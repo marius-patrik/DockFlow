@@ -1,0 +1,789 @@
+# Image Editor — Adobe Photoshop Parity Checklist
+
+> **Parity = every box below checked + verified.** Not "mostly works", not
+> "looks similar": each item is implemented, exercised end-to-end in the live
+> client, and verified against Photoshop behaviour (including file round-trip
+> where the item touches the document format).
+>
+> **Implementation works through this list top-down.** Do not cherry-pick
+> later sections while earlier ones are unchecked, except where a later item
+> is a hard prerequisite for an earlier one (note the dependency inline).
+>
+> **Update boxes as landed:** flip `- [ ]` to `- [x]` in the same change that
+> lands + verifies the item, and note the verification method/date if it is
+> not obvious (e.g. `— verified 2026-12-27 vs PSD fixture`).
+>
+> Plan + contract: `docs/plans/photoshop-editor.md`. Items naming Adobe
+> cloud/AI services are parity targets served by Dockflow equivalents
+> (server models/services), verified by behaviour, not by Adobe branding.
+
+## Architecture (Patrik rule)
+
+- **All processing is server-side; the client is frontend only.** No image
+  computation, compositing of record, filtering, colour conversion, RAW
+  development, AI inference, or file encode/decode runs in the browser
+  beyond rendering server-produced tiles and capturing input.
+- **Server owns the document**: tile store, layer stack, history, colour
+  pipeline, and every operation in this list execute server-side
+  (ADR-0017; latency tiers in `docs/plans/photoshop-editor.md`).
+- **Client renders tiles + chrome, sends operations, receives tile diffs.**
+  Interactive strokes/transforms use the plan's optimistic-preview tier and
+  reconcile against the authoritative server result on ack.
+- Corollaries: offline = queued operations replayed on reconnect; huge
+  documents stream tiles at the needed zoom level; fonts, ICC profiles,
+  brushes, presets, and models are server assets.
+
+## Slice progress
+
+- Slice 1 (2026-12-27): WebGPU tile renderer, layers/blend/opacity, brush/eraser, PSD open/save, PNG export. Verified `scripts/image-smoke.ts`.
+- Slice 2 (2026-12-27): selections (rect/ellipse/lasso, feather, invert), layer masks, gradient/fill, eyedropper, fg/bg + swatches, undo/redo history, duplicate/merge/flatten, crop/resize/rotate/flip/trim, basic adjustments, multi-format export (PNG/JPEG/WebP/TIFF/GIF/AVIF, quality/scale), new-doc presets/background/resolution, zoom/pan. Verified `scripts/image-smoke.ts`. Boxes below are compound Photoshop behaviours and flip only when every clause verifies.
+
+## 1. File / Backstage
+
+- [ ] New document dialog: presets (photo, print, web, mobile, film/video, art & illustration)
+- [ ] New: custom width/height (px, in, cm, mm, pt, pica, %), resolution ppi, orientation
+- [ ] New: colour mode (RGB/CMYK/Lab/grayscale/bitmap) + bit depth (8/16/32) at creation
+- [ ] New: background contents (white, black, background colour, transparent)
+- [ ] New: artboards toggle + count at creation; advanced colour profile + pixel aspect ratio
+- [ ] New from clipboard size detection; recent/custom preset save, delete, search
+- [ ] Open: PSD, PSB (large document >30,000 px / >2 GB semantics)
+- [ ] Open: PNG, JPEG, WebP, TIFF, GIF, BMP, TGA, ICO, PCX, PBM/PGM/PPM, SGI, IFF, Cineon, OpenEXR, Radiance HDR, JPEG 2000, JPEG XL, AVIF, HEIC/HEIF
+- [ ] Open: camera RAW (DNG, CR2/CR3, NEF, ARW, ORF, RW2, RAF, PEF, SRW, etc.) via Camera Raw (§16)
+- [ ] Open: PDF (page select, crop box, resolution, mode, anti-alias, suppress warnings)
+- [ ] Open: SVG / EPS / AI as rasterised smart object with size dialog
+- [ ] Open: DICOM, FITS/scientific formats status documented in-app
+- [ ] Open recent files list (thumbnails, pin, remove, clear, search)
+- [ ] Open as Smart Object; Place Embedded; Place Linked (§5)
+- [ ] Open multiple files into one document (load files into stack, auto-align option)
+- [ ] Open in tabs vs floating windows preference; drag file onto canvas = place
+- [ ] Save (PSD default, in place); Save As with format picker + options per format
+- [ ] Save a Copy; Save with maximise-compatibility composite toggle
+- [ ] PSD save options: layer compression, alpha channels, spot colours, annotations, colour profile embed
+- [ ] PSB save for large documents; auto-switch prompt at PSD limits
+- [ ] Export As: PNG/JPEG/GIF/SVG formats, scale 0.5x–4x + custom, suffix, per-artboard/per-layer export
+- [ ] Export As: quality, transparency, matte, metadata (none/copyright/contact/all), colour space convert + embed profile
+- [ ] Quick Export as PNG/JPEG with remembered settings; export location preference
+- [ ] Save for Web (Legacy): 2-up/4-up compare, GIF/PNG-8/PNG-24/JPEG/WBMP, palette, dither, lossy, transparency, matte, interlace/progressive, slice selection, preview in browser, image size + percent, metadata, colour reduction algorithms (perceptual/selective/adaptive/restrictive/custom), web snap, clip to artboard
+- [ ] Export Layers to Files (prefix, format, trim, ICC, transparency)
+- [ ] Export Artboards to Files / to PDF; Layer Comps to Files / to PDF (§5)
+- [ ] Export colour lookup tables (.cube/.3dl/.look/.icc) from adjustment stack
+- [ ] Export paths to Illustrator (.ai); export video (§20); export 3D layer status (§20)
+- [ ] Image Assets / Generators: layer-name syntax (`name.png`, `200% name.jpg`, `name.png8`, quality `name.jpg-80`, subfolder `folder/name.png`) auto-export on change, default folder `<doc>-assets`, enable/disable per document
+- [ ] Generator plugins API equivalent (server-side asset pipeline hooks)
+- [ ] Package / collect linked assets + fonts report
+- [ ] File Info dialog: basic, IPTC, EXIF/camera data, GPS, origin, advanced XMP, raw data
+- [ ] Metadata: edit title/author/description/keywords/copyright status/URL; XMP sidecar for RAW
+- [ ] Automate: Batch (§21), Droplet equivalent, PDF Presentation, Contact Sheet II, Picture Package, Photomerge, Merge to HDR Pro, Lens Correction batch, Fit Image, Crop and Straighten Photos, Conditional Mode Change
+- [ ] Scripts menu (§21); Browse (Bridge equivalent: server asset browser)
+- [ ] Print: printer, copies, layout (position/scale, scale to fit, bounding box), colour management (printer vs app manages, profile, rendering intent, black point), proof setup in print, marks (crop, registration, bleed, labels, colour bars), functions (emulsion, negative, interpolation), output options (background, border, bleed, screen, transfer, postscript colour), hard proofing, print one copy, print settings persistence per document
+- [ ] Revert to saved; Close / Close All with unsaved prompts; Quit equivalent
+- [ ] Auto-recovery: background save interval, crash recovery restore, recovery folder management
+- [ ] Version history: cloud/server versions list, preview, restore, name versions
+- [ ] Share: invite link with view/comment/edit, share for review with comment pins
+- [ ] Preferences dialog (§24); keyboard shortcuts + menus customisation entry points (§24)
+- [ ] Colour Settings entry (§14); Assign/Convert profile entry (§14)
+- [ ] Purge: undo, clipboard, histories, video cache, all — with memory readout
+
+## 2. Canvas, View & Navigation
+
+- [ ] Zoom tool: click zoom in, Alt-click out, drag scrubby zoom, resize windows to fit toggle, zoom all windows, animated zoom
+- [ ] Zoom levels 0.1%–12800% with pixel grid above 500%, smooth resampling preview vs pixel-accurate
+- [ ] Actual Pixels (100%), Fit on Screen, Fill Screen, Print Size zoom commands
+- [ ] Zoom percentage field in status bar + options bar; Ctrl+0 / Ctrl+1 / Ctrl+±
+- [ ] Hand tool pan; spacebar temporary hand; flick panning; overscroll toggle
+- [ ] Rotate View tool: arbitrary canvas rotation, angle field, reset view, rotation HUD/compass
+- [ ] Navigator panel: thumbnail, view box drag/resize, zoom slider, colour of view box
+- [ ] Bird's-eye view (hold H + drag) zoom-out overview
+- [ ] Rulers: horizontal/vertical, units (px/in/cm/mm/pt/pica/%), origin drag + reset, ruler marks for selection/transform
+- [ ] Guides: new guide dialog (orientation, position), drag from ruler, move/delete/clear, lock guides, guide colour/style, smart guides (align to edges/centres/spacing), guide layouts (columns/rows/gutter/margins presets, save/load), new guides from shape/layer, percentage guides
+- [ ] Grid: show, style (lines/dashed/dots), colour, gridline every N subdivisions, snap to grid
+- [ ] Snap: to guides, grid, layers, document bounds; snap distance; disable with Ctrl during drag
+- [ ] Show extras toggles: selection edges, target path, grid, guides, count, slices, annotations, layer edges, smart guides, 3D extras, UV overlays
+- [ ] Screen modes: standard, full screen with menu bar, full screen; Tab hides panels, Shift+Tab hides side panels
+- [ ] Canvas background colour (grey shades/custom), transparency checkerboard size/colour customisation
+- [ ] Multiple documents: tabs with thumbnails, tile/cascade/float all, match zoom/location/rotation across documents, arrange 2-up/3-up/etc.
+- [ ] New Window for same document (independent zoom/view, live sync)
+- [ ] Artboards: create, duplicate, rename, resize drag handles, reorder, background colour per artboard, artboard from layer/group, convert artboard to group, export ranges, artboard-aware crop/move, duplicate contents across artboards, artboard presets (device sizes)
+- [ ] Canvas Size dialog: dimensions, relative, anchor 9-point, extension colour
+- [ ] Image Size dialog: dimensions px/%/physical, resolution, resample methods (automatic, preserve details 2.0, bicubic smoother/sharper, bilinear, nearest neighbour), constrain proportions, scale styles, fit-to presets
+- [ ] Image rotation: 180°, 90° CW/CCW, arbitrary angle, flip canvas horizontal/vertical
+- [ ] Crop tool: free/ratio/W×H×resolution presets, straighten angle + auto-straighten, content-aware fill crop, delete vs hide cropped pixels, crop shield colour/opacity, overlay guides (rule of thirds, grid, diagonal, triangle, golden ratio/spiral), perspective crop tool
+- [ ] Trim command (transparent pixels / top-left / bottom-right colour, per-edge)
+- [ ] Reveal All (expand canvas to layer bounds)
+- [ ] Status bar: document sizes (flat/layered), dimensions, resolution, colour profile, scratch sizes, efficiency, timing, current tool, 32-bit exposure, zoom, save progress
+- [ ] Document tab indicators: modified asterisk, colour mode/depth, artboard count, cloud state
+- [ ] Proof colours view toggle, gamut warning overlay (§14)
+- [ ] Touch gestures: pinch zoom, two-finger rotate/pan (Tauri/touch devices)
+
+## 3. Tools & Options Bar (general)
+
+- [ ] Single/double column toolbar, tool groups with flyout, long-press/right-click group menu, customise toolbar (add/remove/reorder tools, restore defaults)
+- [ ] Every tool has options-bar controls matching Photoshop (per-tool items in §§6–13)
+- [ ] Tool presets per tool: save/load/delete, preset picker with current-tool-only filter
+- [ ] Reset tool / reset all tools; tool preset migration import/export (.tpl)
+- [ ] Foreground/background colour swatches: click opens picker, X swap, D default black/white, Alt-click background
+- [ ] Quick Mask mode toggle (§6); screen-mode buttons in toolbar
+- [ ] Tool keyboard shortcuts single-key with Shift-cycle through group (customisable, §24)
+- [ ] Cursor styles: precise crosshair, brush-size circle, full-size brush tip, show crosshair in brush tip, other-tool cursors (standard/precise)
+- [ ] Caps Lock precise cursor toggle; brush preview colour
+- [ ] HUD colour picker (Alt+Shift+right-click drag): hue strip/wheel variants
+- [ ] Spring-loaded tools (hold key temporarily, release returns)
+- [ ] Options bar contextual per tool; dock/undock options bar equivalent in titlebar contribution
+
+## 4. Layers — Core
+
+- [ ] Layers panel: thumbnails (size options, clip to layer/document bounds), layer name edit, visibility eye, lock icons, filter/search layers (kind, name, effect, mode, attribute, colour), layer count
+- [ ] New layer, new layer from copy/cut (Ctrl+J / Ctrl+Shift+J), new empty layer via panel, Alt-click new-layer options dialog
+- [ ] Duplicate layer (in document / to other document / new document), delete layer(s), delete hidden layers
+- [ ] Layer via copy/cut with selection; layer from background; background from layer
+- [ ] Groups (folders): create, nest unlimited, pass-through vs isolated blending, group opacity/fill/masks/styles, collapse/expand, group from layers, ungroup, group colour label
+- [ ] Layer colour labels (red/orange/yellow/green/blue/violet/grey/none), multi-select labelling
+- [ ] Multi-select layers (Shift/Ctrl click, select similar, select all, invert selection), linked layers (link/unlink, move/transform together)
+- [ ] Arrange: bring to front/forward, send backward/to back, reverse order, drag reorder incl. into/out of groups
+- [ ] Align layers: top/centre/bottom/left/middle/right (to selection, canvas, artboard), auto-align layers (auto/perspective/cylindrical/spherical/collage/reposition, vignette removal, geometric distortion)
+- [ ] Distribute layers horizontal/vertical by centres/edges/spacing
+- [ ] Merge down, merge visible, merge group, flatten image, stamp visible (Ctrl+Shift+Alt+E), merge to new layer variants
+- [ ] Rasterize: layer, type, shape, smart object, video, 3D, layer style, fill content, vector mask, all layers
+- [ ] Convert to Smart Object; edit contents; replace contents; export contents; relink; update modified linked; package linked; smart object via copy (independent) vs duplicate (shared); stack modes (mean/median/etc., §18); convert to layers
+- [ ] Embedded vs linked smart objects with link status badges, missing-link resolution
+- [ ] Adjustment layers (§14) and fill layers: solid colour, gradient, pattern — with mask auto-creation
+- [ ] Type layers (§12), shape layers (§13), frame tool placeholder layers (rectangle/ellipse frame, image inside, frame stroke/fill)
+- [ ] Video layers/groups (§20), 3D layers (§20) status
+- [ ] Layer masks: add (reveal all/hide all/from selection), delete, apply, disable/enable, invert, refine (§6), mask density/feather in Properties, mask from transparency, mask linked/unlinked to layer, Alt-click mask view, Shift-click disable
+- [ ] Vector masks: add from path, edit with pen/shape tools, density/feather, rasterize
+- [ ] Clipping masks: create/release (Alt-click boundary, Ctrl+Alt+G), base layer controls group blending, clipped adjustment/fill layers
+- [ ] Blend modes (all): Normal, Dissolve, Darken, Multiply, Colour Burn, Linear Burn, Darker Colour, Lighten, Screen, Colour Dodge, Linear Dodge (Add), Lighter Colour, Overlay, Soft Light, Hard Light, Vivid Light, Linear Light, Pin Light, Hard Mix, Difference, Exclusion, Subtract, Divide, Hue, Saturation, Colour, Luminosity — for layers, groups, painting, fills, effects
+- [ ] Opacity vs Fill opacity semantics (fill excludes layer styles); number-key opacity, Shift+number fill
+- [ ] Lock: transparent pixels, image pixels, position, nested/artboard, all; lock group variants
+- [ ] Blending Options dialog: general blending, advanced blending (fill opacity, channels R/G/B/CMYK toggles, knockout none/shallow/deep, blend interior effects, blend clipped layers, transparency shapes layer, layer mask hides effects, vector mask hides effects), Blend If sliders (This Layer / Underlying Layer per channel, split sliders Alt-drag)
+- [ ] Layer comps: create from visibility/position/appearance, apply, update, delete, duplicate, comp options (which attributes captured), comps to files/PDF, warning on partial apply
+- [ ] Layer search/filter persistence; panel options (thumbnail size, expand new effects, add copy suffix, etc.)
+- [ ] Copy/paste layer styles; scale effects; global light angle/altitude for effects
+- [ ] New layer effects default; hide all effects toggle; expand/collapse effects in panel
+- [ ] Properties panel per layer kind (mask density/feather, smart object transform, adjustment controls, artboard settings, frame settings)
+- [ ] Layer name search + rename batch (find/replace in names)
+- [ ] Count tool + count groups; Note tool annotations; slice tool + slices panel (§1 export)
+- [ ] Eyedropper sampling into layer naming/colour label workflows where Photoshop does
+
+## 5. Layer Styles / Effects
+
+- [ ] Layer Style dialog with live preview, preview toggle, new-style save, style presets gallery
+- [ ] Bevel & Emboss: styles (inner/outer/emboss/pillow/stroke), technique (smooth/chisel hard/soft), depth, direction, size, soften, angle/altitude, gloss contour, highlight/shadow mode+opacity, contour sub-effect, texture sub-effect (pattern, scale, depth, invert, link)
+- [ ] Stroke: size, position (outside/inside/centre), blend mode, opacity, fill type colour/gradient/pattern, overprint
+- [ ] Inner Shadow: blend, opacity, angle/use global light, distance, choke, size, contour, noise
+- [ ] Inner Glow: blend, opacity, noise, colour/gradient, technique softer/precise, source centre/edge, choke, size, contour, range, jitter
+- [ ] Satin: blend, opacity, angle, distance, size, contour, invert
+- [ ] Colour Overlay: blend, opacity, colour
+- [ ] Gradient Overlay: blend, opacity, gradient, style (linear/radial/angle/reflected/diamond), align with layer, angle, scale, reverse, dither, offset
+- [ ] Pattern Overlay: blend, opacity, pattern, scale, link with layer, snap to origin
+- [ ] Outer Glow: blend, opacity, noise, colour/gradient, technique, spread, size, contour, range, jitter
+- [ ] Drop Shadow: blend, opacity, angle/global light, distance, spread, size, contour, noise, layer knocks out drop shadow
+- [ ] Multiple instances of stroke/inner shadow/inner glow/colour overlay/gradient overlay/drop shadow (+)
+- [ ] Styles panel: preset thumbnails, apply, append/replace/load/save .asl, preset manager integration
+- [ ] Contour editor (custom curves, presets, save/load .shc); gradient editor (§8); pattern picker
+- [ ] Create layers from effects (explode style to raster layers)
+- [ ] Effect visibility per-effect eye; copy/paste/clear layer style commands
+
+## 6. Selections, Channels & Paths
+
+- [ ] Rectangular marquee: normal/fixed ratio/fixed size, feather, anti-alias, add/subtract/intersect, from centre (Alt), square (Shift), move selection while drawing (space)
+- [ ] Elliptical marquee (same modifiers); Single Row / Single Column marquee
+- [ ] Lasso: freehand, polygonal (click points, Alt toggle), magnetic (width, contrast, frequency, pen pressure)
+- [ ] Object Selection tool: rectangle/lasso mode, object finder hover highlighting, sample all layers, enhance edge, subtract object
+- [ ] Quick Selection: brush size/hardness/spacing, sample all layers, enhance edge, auto-enhance, add/subtract
+- [ ] Magic Wand: tolerance, anti-alias, contiguous, sample all layers, sample size
+- [ ] Select Subject (AI, server model), Select Sky, Select Background, Select People (person parts), Select Landscape features
+- [ ] Colour Range: sampled colours (eyedropper add/subtract, fuzziness), preset ranges (reds/yellows/…/highlights/midtones/shadows/out of gamut), skin tones + detect faces, localised colour clusters, selection preview modes, invert
+- [ ] Focus Area: in-focus range, image noise level, soften edge, output options
+- [ ] Select and Mask workspace: view modes (onion skin, marching ants, overlay, on black/white, black & white, on layers), opacity, edge detection radius + smart radius, global refinements (smooth, feather, contrast, shift edge), refine edge brush, brush tool add/subtract, decontaminate colours amount, output to selection/layer mask/new layer/new layer with mask/new document, remember settings
+- [ ] Refine Hair, refine edge brush auto behaviours
+- [ ] Modify selection: border, smooth, expand, contract, feather (dialogs, px amounts)
+- [ ] Grow, Similar commands; transform selection (scale/rotate/skew/distort/perspective/warp handles)
+- [ ] Select All, Deselect, Reselect, Inverse; load selection from channel/layer transparency/mask; save selection to channel; selection arithmetic (add/subtract/intersect with channel/layer)
+- [ ] Quick Mask: paint selection, mask colour/opacity options, selection ↔ mask conversion, channel indicator
+- [ ] Channels panel: composite + per-channel view/edit, channel thumbnails, split channels to documents, merge channels (mode/count), duplicate/delete channel, new spot channel (colour, solidity), merge spot channel, channel options (colour indicates masked/selected areas), load channel as selection, save selection as channel
+- [ ] Alpha channels: paint/edit with all tools, levels/curves on channel, channel as mask source
+- [ ] Paths panel: work path, saved paths, clipping path designation (flatness), path thumbnails
+- [ ] Pen tool: standard/freeform/curvature pen, anchor add/delete/convert point, rubber band preview, auto add/delete, path vs shape vs pixels mode
+- [ ] Path operations: fill path (contents, mode, opacity, feather, anti-alias), stroke path (tool choice, simulate pressure), make selection from path (feather, anti-alias, operation), make work path from selection (tolerance), duplicate/delete path, export paths
+- [ ] Direct selection / path selection tools: move anchors/segments, align/distribute path components, combine shapes operations
+- [ ] Selection marching-ants animation, selection edge hide (Ctrl+H), selection bounds readout
+- [ ] Copy/paste with selection: copy merged, paste in place, paste into, paste outside; clipboard image import sizing
+- [ ] Delete/clear, Fill dialog (contents incl. content-aware, pattern, history, black/white/grey, colour; mode, opacity, preserve transparency), Stroke dialog (width, colour, location, mode, opacity)
+- [ ] Content-aware fill workspace (§9) entry from selection
+
+## 7. Painting & Brush Engine
+
+- [ ] Brush tool, Pencil tool (auto-erase), Colour Replacement tool (mode, sampling continuous/once/background swatch, limits, tolerance, anti-alias)
+- [ ] Brush settings panel: size, flip X/Y, angle, roundness, hardness, spacing; tip preview stroke
+- [ ] Brush tip shapes: round, sampled/custom tips (define brush preset from selection), erodible tips, airbrush tips, bristle tips (shape, bristles, length, thickness, stiffness, angle, spacing)
+- [ ] Shape Dynamics: size/angle/roundness jitter + control (off/fade/pen pressure/pen tilt/stylus wheel/rotation), minimum diameter/roundness, flip jitters
+- [ ] Scattering: scatter both axes, count, count jitter + control
+- [ ] Texture: pattern, invert, scale, texture each tip, mode (multiply/subtract/darken/overlay/colour dodge/burn/linear burn/hard mix/height), depth, minimum depth, depth jitter + control
+- [ ] Dual Brush: second tip, mode, size, spacing, scatter, count
+- [ ] Colour Dynamics: apply per tip, foreground/background jitter, hue/saturation/brightness/purity jitter
+- [ ] Transfer: opacity jitter + control, flow jitter + control, wetness/mix jitter (mixer)
+- [ ] Brush pose: tilt X/Y override, rotation override, pressure override
+- [ ] Noise, wet edges, build-up (airbrush), smoothing (pulled string mode, stroke catch-up, catch-up on stroke end, adjust for zoom), protect texture
+- [ ] Brush presets panel: groups/folders, search, preset thumbnails + stroke preview, save preset with tool settings/colour/size, import/export .abr, legacy brushes, brush size/opacity keyboard ([ ] , number keys, Shift+number flow)
+- [ ] Symmetry painting: vertical, horizontal, dual axis, diagonal, wavy, circle, spiral, parallel lines, radial, mandala — segment count, transform symmetry path, show/hide symmetry
+- [ ] Mixer Brush: load brush, clean brush, load after stroke, clean after stroke, wet/load/mix/flow sliders, sample all layers, presets (dry/moist/wet/heavy mixes)
+- [ ] History Brush: source state/snapshot, mode, opacity, flow; Art History Brush: style (tight/medium/loose/long/curl/dab), area, tolerance
+- [ ] Eraser: brush/pencil/block modes, erase to history; Background Eraser (sampling, limits, tolerance, protect foreground colour); Magic Eraser (tolerance, contiguous, sample all layers, opacity)
+- [ ] Clone Stamp (§9), Pattern Stamp (pattern, aligned, impressionist)
+- [ ] Gradient tool (§8), Paint Bucket (fill foreground/pattern, tolerance, contiguous, anti-alias, all layers)
+- [ ] Pen/stylus: pressure, tilt, rotation, tangential pressure; Windows Ink / tablet driver equivalents in Tauri; touch painting
+- [ ] Brush stroke latency tier behaviour per plan (preview stroke reconciles to server stroke)
+- [ ] Paint on masks/channels/adjustment masks with same engine; paint with blend modes incl. Behind/Clear
+- [ ] Fill/paint with patterns: pattern presets, define pattern, pattern scale/angle in fill layers
+
+## 8. Colour Picking, Swatches & Gradients
+
+- [ ] Colour Picker dialog: HSB/RGB/Lab/CMYK fields, hex, colour field+slider, gamut warning + closest CMYK, web-safe warning, only web colours, add to swatches, colour libraries (Pantone, HKS, Toyo, Trumatch, Focoltone, DIC, ANPA) with book search
+- [ ] Eyedropper: sample size (point, 3×3 … 101×101 average), sample all layers / current & below / adjustment-only variants, ring preview, Alt sets background
+- [ ] Colour sampler tool: up to 10 samplers, Info panel readouts per sampler, delete/clear samplers, sampler persistence in PSD
+- [ ] Colour panel: sliders per mode (RGB/HSB/CMYK/Lab/grayscale/web), spectrum bar, out-of-gamut indicator
+- [ ] Swatches panel: preset libraries, groups/folders, add/delete/rename swatch, search, swatch size, import/export .aco/.ase, legacy swatches, foreground/background from swatch (Alt = background)
+- [ ] Gradient tool: linear/radial/angle/reflected/diamond, reverse, dither, transparency, gradient presets + groups
+- [ ] Gradient Editor: colour/opacity stops, midpoint, stop location, colour model per stop, noise gradients (roughness, colour model, restrict colours, add transparency, randomize), save/load .grd, gradient type solid/noise
+- [ ] Gradient fill layer + gradient overlay reuse editor; on-canvas gradient editing handles
+- [ ] Patterns panel: presets, groups, define pattern, import/export .pat, pattern preview fill
+- [ ] Info panel: cursor position, colour values (first/second readout modes), selection/layer dimensions, tool hints, document profile/status
+- [ ] Histogram panel: channel views (RGB, colours, luminosity, individual), expanded/all-channels view, statistics (mean, std dev, median, pixels, level, count, percentile, cache level), refresh + uncached warning
+- [ ] Libraries panel equivalent: server asset libraries (colours, gradients, brushes, graphics, text styles), share library, place linked library graphic
+
+## 9. Retouching & Repair
+
+- [ ] Spot Healing Brush: content-aware / create texture / proximity match, sample all layers, brush dynamics
+- [ ] Healing Brush: source sample (Alt-click), aligned, source document/layer, diffusion, pattern source
+- [ ] Patch tool: source/destination, transparent, content-aware patch (structure/colour sliders), selection adaptation
+- [ ] Content-Aware Move: move/extend modes, structure/colour adaptation, transform on drop
+- [ ] Content-Aware Fill workspace: sampling area overlay brush add/subtract, auto sampling options (rectangular/custom/object), fill settings (colour adaptation, rotation adaptation, scale, mirror), output to current/new layer/duplicate, preview pane
+- [ ] Remove tool (AI object removal brush, sample all layers, remove after each stroke toggle)
+- [ ] Clone Stamp: aligned, sample modes (current/current & below/all layers, ignore adjustment layers), clone source panel (5 sources, offset, scale, rotation, flip, show overlay + opacity/blend/clipped/auto-hide)
+- [ ] Red Eye tool: pupil size, darken amount
+- [ ] Blur / Sharpen / Smudge tools: strength, sample all layers, finger painting (smudge), protect detail (sharpen)
+- [ ] Dodge / Burn: range shadows/midtones/highlights, exposure, protect tones, airbrush build-up
+- [ ] Sponge: saturate/desaturate, flow, vibrance toggle
+- [ ] Generative Fill (server AI): text prompt, variations (3+), generate similar, reference image, layer mask from selection, generative layer type with variation thumbnails, feedback/rating, content credentials
+- [ ] Generative Expand: crop-expand with prompt, variations
+- [ ] Generative Upscale / Enhance detail (server AI) with scale factors
+- [ ] Remove Background (one-click, subject mask), sky replacement (sky presets, custom sky, foreground lighting, colour adjustment, output new layers)
+- [ ] Neural/AI retouch: portrait enhancements (skin smoothing, expression, age, gaze, hair), landscape mixer, depth blur, harmonization, colour transfer, style transfer, super zoom, JPEG artifact removal, photo restoration, colourize (see also §17)
+- [ ] Dust & Scratches, Despeckle, Reduce Noise as retouch steps (§17 filters)
+
+## 10. Transform, Warp & Distort
+
+- [ ] Free Transform (Ctrl+T): scale, rotate, skew, distort, perspective, warp modes; reference point, numeric fields (X/Y/W/H/rotation/skew), interpolation method, commit/cancel, transform again (Ctrl+Shift+T, with copy Alt)
+- [ ] Transform commands: Scale, Rotate, Skew, Distort, Perspective, Warp, Rotate 180/90 CW/90 CCW, Flip Horizontal/Vertical
+- [ ] Warp: preset styles (arc, arch, bulge, shell, flag, wave, fish, rise, fisheye, inflate, squeeze, twist, custom), bend, horizontal/vertical distortion, split warp grid (horizontal/vertical/cross), warp grid density, convert anchor points
+- [ ] Puppet Warp: mesh density (few/normal/many), expansion, pin placement, rotate pin (Alt), depth ordering pins, mesh visibility, mode rigid/normal/distort
+- [ ] Liquify workspace: forward warp, reconstruct, twirl CW/CCW, pucker, bloat, push left, freeze mask, thaw mask, face-aware liquify (eyes size/height/width/tilt/distance, nose height/width, mouth smile/upper/lower lip/width/height, face shape forehead/chin/jaw/width), brush size/density/pressure/rate, reconstruct options, mesh save/load, mask options, backdrop, smart object liquify as smart filter
+- [ ] Perspective Warp: layout mode quad planes, warp mode drag, straighten lines, auto snap, angle readouts
+- [ ] Content-Aware Scale: protect skin tones, protect alpha channel, amount
+- [ ] Lens Correction filter workspace (§17); Adaptive Wide Angle; Vanishing Point (§17)
+- [ ] Align/distribute/transform multiple layers + linked layers together; transform selection/path/type/shape
+- [ ] Transform smart object non-destructively; transform with layer styles scaling option
+- [ ] Measure tool: measure line, scale setting (pixels per unit), measurement log panel, record measurements, export measurements CSV, count tool integration
+
+## 11. Colour, Tone & Adjustments
+
+- [ ] Adjustment layers + destructive Image > Adjustments equivalents for every item below, with clipping to layer below, mask, blend mode, opacity
+- [ ] Brightness/Contrast (legacy toggle); Levels: input/output sliders, channel select, eyedroppers black/grey/white, auto options (enhance monochrome/contrast/per-channel, clip %, target colours, snap neutral midtones), histogram clipping preview (Alt-drag)
+- [ ] Curves: point curve + draw curve, channel select, input/output fields, auto, eyedroppers, curve display options (light/pigment, grid size, channel overlays, histogram, baseline, intersection line), preset curves, smooth, pencil-to-points conversion
+- [ ] Exposure: exposure, offset, gamma correction (32-bit HDR workflow)
+- [ ] Vibrance: vibrance + saturation; Hue/Saturation: master + per-range (reds…magentas) hue/sat/lightness, colourize, overlap sliders on spectrum bars
+- [ ] Colour Balance: shadows/midtones/highlights cyan-red/magenta-green/yellow-blue, preserve luminosity
+- [ ] Black & White: per-colour sliders, tint + tint colour, auto, preset filters (red/yellow/green/blue/infrared)
+- [ ] Photo Filter: preset filters, colour, density, preserve luminosity
+- [ ] Channel Mixer: output channel, source sliders, constant, monochrome, total readout
+- [ ] Colour Lookup: 3DLUT file, abstract profile, device link profile presets
+- [ ] Invert; Posterize levels; Threshold level + histogram; Gradient Map (gradient, dither, reverse)
+- [ ] Selective Colour: colours (reds…neutrals/blacks), CMYK sliders, relative/absolute
+- [ ] Shadows/Highlights: shadows/highlights amount, tone, radius, colour correction, midtone contrast, black/white clip, save defaults
+- [ ] HDR Toning: method (exposure & gamma, highlight compression, equalize histogram, local adaptation with radius/strength/detail/shadow/highlight/vibrance/saturation, curve)
+- [ ] Desaturate; Match Colour (source image/layer, luminance/colour intensity/fade, neutralize, target stats); Replace Colour (fuzziness, selection preview, hue/sat/lightness transform); Equalize; Variations dialog (fine/coarse, shadows/midtones/highlights/saturation, clip)
+- [ ] Apply Image: source document/layer/channel, invert, blending mode, opacity, preserve transparency, mask channel
+- [ ] Calculations: two sources, blending, opacity, mask, result (new channel/selection/document)
+- [ ] Auto Tone, Auto Contrast, Auto Colour commands
+- [ ] Adjustment presets save/load per adjustment (.alv/.acv/.ahu/etc. equivalents)
+- [ ] Properties panel editing for adjustment layers with before/after toggle, clip toggle, visibility
+- [ ] Colour modes: Bitmap (resolution, method: threshold/pattern dither/diffusion dither/halftone screen/custom pattern, angle/frequency/shape), Grayscale, Duotone (monotone–quadtone inks, curves per ink, overprint colours), Indexed Colour (palette: exact/system/web/adaptive/perceptual/selective/custom/local, colours, forced, transparency, matte, dither diffusion/pattern/noise + amount, preserve exact colours), RGB, CMYK, Lab, Multichannel
+- [ ] Mode conversion warnings (flatten, discard adjustment layers, profile handling), convert with/without flatten
+- [ ] Bit depth 8/16/32 bits per channel conversion, 32-bit float operations throughout, HDR merge + toning (§16/§18)
+- [ ] Assign Profile, Convert to Profile (engine, intent, black point compensation, dither, flatten option), proof setup (§14)
+- [ ] Gamut warning, proof colours, out-of-gamut colour correction workflow
+- [ ] Colour Settings dialog (§14): working spaces RGB/CMYK/gray/spot, policies, conversion options, advanced controls (desaturate monitor colours, blend RGB colours using gamma, blend text colours using gamma)
+- [ ] Spot colours end-to-end: spot channels, spot in duotone/indexed, print separations preview
+- [ ] Alpha/transparency handling in every mode; premultiplied vs straight alpha export options
+
+## 12. Type
+
+- [ ] Horizontal/vertical type tool, horizontal/vertical type mask tool
+- [ ] Point type vs paragraph (area) type, convert between, text box resize with handles, overflow indicator
+- [ ] Type on a path: place on path, flip, move start/end, baseline shift on path; type inside closed path
+- [ ] Character panel: font family/style (search, favourites, recent, variable fonts axes), size, leading, kerning (metrics/optical/manual), tracking, vertical/horizontal scale, baseline shift, colour, faux bold/italic, all/small caps, superscript/subscript, underline, strikethrough, language, anti-alias method (none/sharp/crisp/strong/smooth/mac/windows)
+- [ ] Paragraph panel: alignment (left/centre/right/justify last left/centre/right/justify all), indents first/left/right, space before/after, hyphenate toggle, justification + hyphenation dialogs
+- [ ] OpenType features: standard/discretionary ligatures, contextual alternates, swash, stylistic alternates, titling alternates, ordinals, fractions, slashed zero, figure styles (lining/oldstyle, proportional/tabular), stylistic sets 1–20, ornaments, superscript/subscript OpenType
+- [ ] Warp Text: styles (arc, arch, bulge, flag, wave, fish, rise, fisheye, inflate, squeeze, twist, shell, custom), bend, horizontal/vertical distortion, orientation
+- [ ] Convert type to shape, to work path, rasterize type; create work path from type
+- [ ] Font matching (AI identify font from image region), missing font handling (substitution, resolve, faux styles), activate fonts equivalent (server font library)
+- [ ] Variable font axis sliders (weight/width/slant/optical size/custom) live
+- [ ] Colour fonts (COLR/CPAL, SVG-in-OpenType) rendering + rasterize
+- [ ] Emoji + glyphs panel: insert glyph, alternates for selected glyph, recent glyphs, font search in glyphs
+- [ ] Spell check, find/replace text across layers, check spelling dialog
+- [ ] Paragraph/character styles for type layers: create, apply, redefine, clear overrides, style groups, import/export
+- [ ] Lorem ipsum fill, placeholder text; paste text preserving/formatting options
+- [ ] East Asian type options: vertical text, tate-chu-yoko, mojikumi, kinsoku, ruby/furigana status; Middle Eastern: RTL direction, digits, kashida, ligatures
+- [ ] Type layer transform, layer styles on type, clipping/adjustment interplay, editable after PSD round-trip
+- [ ] Font size/leading keyboard shortcuts; commit/cancel editing (Ctrl+Enter/Esc); double-click layer thumbnail edits
+
+## 13. Vector Shapes in Raster
+
+- [ ] Rectangle, rounded rectangle (radius per corner, live shape properties), ellipse, polygon (sides, star ratio, smooth corners/indent), line (weight, arrowheads start/end width/length/concavity), custom shape (library, presets, define custom shape from path)
+- [ ] Live shape properties panel: dimensions, corner radius linking, polygon sides/star, transform
+- [ ] Shape fill: solid/gradient/pattern/none; stroke: colour/gradient/pattern, width, align inside/centre/outside, cap, corner, dash pattern + offset
+- [ ] Shape path operations: combine, subtract front, intersect, exclude overlap, merge shape components
+- [ ] Frame tool (rectangle/ellipse frames, stroke/fill, image placement + transform inside frame)
+- [ ] Shape layer rasterize, convert to smart object, copy SVG/CSS attributes (copy shape as SVG, copy CSS)
+- [ ] Paste SVG/Illustrator paths as shape layer / smart object / path / pixels options
+- [ ] Shape presets (.csh), custom shape library groups, search
+- [ ] Pixel snapping for shapes, align edges toggle
+
+## 14. Colour Management & Proofing
+
+- [ ] ICC profile embed/extract on every format that supports it; missing/mismatched profile dialogs (use embedded, convert to working, discard, assign) with per-open remember
+- [ ] Working spaces: sRGB, Adobe RGB (1998), ProPhoto RGB, Display P3, custom RGB (primaries, gamma, white point), CMYK profiles (coated/uncoated/newsprint/custom ink setup: ink colours, dot gain curves, separation type GCR/UCR, black generation, total ink limit, UCA), gray gamma/dot gain, spot dot gain
+- [ ] Rendering intents: perceptual, relative colorimetric, saturation, absolute colorimetric; black point compensation; dither 8-bit
+- [ ] Colour management policies per mode (preserve embedded, convert to working, off) + profile mismatch/missing warnings toggles
+- [ ] Custom Proof Condition: device to simulate, preserve numbers, intent, black point, simulate paper colour, simulate black ink; proof presets save/load; proof colours toggle (Ctrl+Y), gamut warning (Ctrl+Shift+Y) with warning colour
+- [ ] Soft proofing accuracy vs print output; monitor profile handling in Tauri/browser (display P3/sRGB detection)
+- [ ] Convert to profile batch + assign in actions; profile conversion in Export As / Save for Web (convert to sRGB toggle)
+- [ ] Colour picker gamut warnings per working CMYK; Info panel second readout CMYK/Lab proof values
+- [ ] HDR display output (32-bit, PQ/HLG preview status), wide-gamut canvas rendering pipeline
+
+## 15. Filters — Gallery & Classic
+
+- [ ] Filter Gallery workspace: categories, preview thumbnails, effect stack (add/remove/reorder layers of effects), per-effect sliders, zoom preview
+- [ ] Smart Filters: apply filters to smart objects non-destructively, edit/reorder/delete, smart filter mask (paint, density/feather), blending options per filter (mode/opacity), convert for smart filters prompt
+- [ ] Last filter repeat (Ctrl+F), fade filter (Ctrl+Shift+F: mode/opacity)
+- [ ] Convert for Smart Filters; filter availability by mode/depth matrix honoured (greyed with reason)
+- [ ] 3D filters status (§20); Adaptive Wide Angle; Camera Raw Filter (§16); Lens Correction (auto correction, chromatic aberration, vignette, transform perspective, scale, edge extension); Liquify (§10); Vanishing Point (planes, stamp/brush/marquee in perspective, render grids, return as layer)
+- [ ] Blur: Average, Blur, Blur More, Box Blur, Gaussian Blur, Lens Blur (depth map source, iris shape, specular highlights, noise), Motion Blur (angle/distance), Radial Blur (spin/zoom, quality, centre), Shape Blur, Smart Blur (radius/threshold/quality/mode), Surface Blur
+- [ ] Blur Gallery: Field Blur, Iris Blur, Tilt-Shift, Path Blur, Spin Blur — pins, bokeh controls (light range, bokeh colour), noise, save mask to channel, high quality preview
+- [ ] Distort: Displace (scale, stretch/tile, displacement map file), Pinch, Polar Coordinates, Ripple, Shear (curve, undefined areas), Spherize, Twirl, Wave (generators, wavelength/amplitude, type), ZigZag, Glass, Ocean Ripple (legacy)
+- [ ] Noise: Add Noise (amount, gaussian/uniform, monochromatic), Despeckle, Dust & Scratches (radius/threshold), Median, Reduce Noise (strength, preserve details, reduce colour noise, sharpen details, JPEG artifact removal, per-channel advanced)
+- [ ] Pixelate: Colour Halftone, Crystallize, Facet, Fragment, Mezzotint, Mosaic, Pointillize
+- [ ] Render: Clouds, Difference Clouds, Fibers, Lens Flare (brightness, lens type, centre), Lighting Effects (lights, properties, texture channel, bump), Tree, Picture Frame, Flame (legacy render generators status)
+- [ ] Sharpen: Sharpen, Sharpen Edges, Sharpen More, Smart Sharpen (amount/radius/reduce noise, remove gaussian/lens/motion blur, shadow/highlight fade), Unsharp Mask (amount/radius/threshold)
+- [ ] Stylize: Diffuse, Emboss, Extrude, Find Edges, Oil Paint (stylization, cleanliness, scale, bristle detail, shine, lighting), Solarize, Tiles, Trace Contour, Wind
+- [ ] Other: Custom convolution kernel (5×5, scale, offset), High Pass, HSB/HSL, Maximum (preserve shape), Minimum, Offset (wrap/repeat/transparent)
+- [ ] Artistic (gallery): Coloured Pencil, Cutout, Dry Brush, Film Grain, Fresco, Neon Glow, Paint Daubs, Palette Knife, Plastic Wrap, Poster Edges, Rough Pastels, Smudge Stick, Sponge, Underpainting, Watercolour
+- [ ] Brush Strokes: Accented Edges, Angled Strokes, Crosshatch, Dark Strokes, Ink Outlines, Spatter, Sprayed Strokes, Sumi-e
+- [ ] Sketch: Bas Relief, Chalk & Charcoal, Charcoal, Chrome, Conté Crayon, Graphic Pen, Halftone Pattern, Note Paper, Photocopy, Plaster, Reticulation, Stamp, Torn Edges, Water Paper
+- [ ] Texture: Craquelure, Grain, Mosaic Tiles, Patchwork, Stained Glass, Texturizer (texture source, scale, relief, light)
+- [ ] Digimarc/embed watermark status documented
+- [ ] Filter performance: tiled server execution with progress + cancel for large images
+
+## 16. Camera Raw & HDR
+
+- [ ] Camera Raw workspace (open RAW + filter on layers): histogram, clipping indicators, white balance (as shot/auto/daylight/cloudy/shade/tungsten/fluorescent/flash/custom, temperature/tint eyedropper), exposure, contrast, highlights, shadows, whites, blacks, texture, clarity, dehaze, vibrance, saturation
+- [ ] Tone curve panel (parametric regions + point curve per channel), colour mixer HSL per colour range, colour grading wheels (shadows/midtones/highlights/global, blending, balance), detail (sharpening amount/radius/detail/masking, noise reduction luminance/colour + detail/contrast/smoothness, AI denoise), optics (chromatic aberration, lens profile corrections, defringe), geometry (upright auto/level/vertical/full/guided, distortion, vertical/horizontal/rotate/scale/aspect, guided upright lines), effects (grain, vignetting), calibration (process version, shadow tint, red/green/blue primary hue/saturation), presets + snapshots, copy/paste settings, sync settings across images, filmstrip multi-image, save options (format, space, depth, resize, sharpening), open as smart object, done/cancel, default settings per camera/ISO/serial
+- [ ] Local adjustments in Camera Raw: masking (subject, sky, background, people, objects, brush, linear/radial gradient, colour range, luminance range, depth range, intersect/add/subtract masks), per-mask exposure/colour/detail sliders, heal/clone in RAW, red-eye, crop/straighten, presets (adaptive subject/sky/portrait)
+- [ ] Merge to HDR Pro: bracket alignment, remove ghosts, toning (edge glow, gamma, detail, exposure, shadow/highlight, vibrance/saturation, curve), 32-bit output, complete toning in ACR option
+- [ ] Photomerge panorama: layouts (auto/perspective/cylindrical/spherical/collage/reposition), blend images, vignette removal, geometric distortion correction, content-aware fill transparent areas
+- [ ] Focus stacking (auto-blend layers: stack images, seamless tones/colours, content-aware fill)
+- [ ] Auto-blend layers panorama/stack modes; image stack statistics (§18)
+- [ ] Lens profile database equivalent (server), custom lens profile creation status
+
+## 17. Neural / AI Filters & Generative
+
+- [ ] Neural Filters workspace: filter list with download/model status, preview, output options (current layer/new layer/smart filter/mask), beta vs featured grouping
+- [ ] Skin Smoothing; JPEG Artifacts Removal; Super Zoom (enhance image details, enhance face, scale); Photo Restoration (enhance face, enhance photo, scratch reduction); Colourize (focal points); Depth Blur (focal range/strength, output depth map); Harmonization (reference layer, strength); Landscape Mixer (season/time presets, custom reference); Style Transfer; Makeup Transfer; Smart Portrait (expression, facial age, gaze, hair thickness, head direction, light direction, happiness/surprise/anger); Depth-Aware Haze; Colour Transfer
+- [ ] Generative Fill / Expand / Remove / Upscale (§9) with prompt history, variations, similar generation
+- [ ] Select Subject/Sky/Background/People, Object Selection finder, Remove Background, sky replacement (§6/§9) on server models
+- [ ] AI denoise + raw enhance (super resolution, raw details) in Camera Raw
+- [ ] Content Credentials (C2PA): attach provenance, verify credentials panel, export with credentials
+- [ ] Model management: server model versions pinned per operation, operation records which model/version produced a layer (reproducibility), offline/queue behaviour for GPU jobs with progress + cancel
+- [ ] AI usage guardrails: prompt filtering status, generated-content labelling in metadata
+
+## 18. Analysis, Measurement & Stacks
+
+- [ ] Image stack modes: Mean, Median, Maximum, Minimum, Range, Standard Deviation, Variance, Skewness, Kurtosis, Entropy, Summation (smart object stack)
+- [ ] Histogram/statistics (§8); measurement log + scale (§10); count tool groups export
+- [ ] Colour samplers + info readouts (§8); ruler/measure units calibration
+- [ ] DICOM windowing/overlay status if supported; FITS stretch status
+
+## 19. History, Undo & Snapshots
+
+- [ ] History panel: state list with tool icons, click to revert, current state indicator, history options (auto-create first snapshot, new snapshot on save, allow non-linear history, make layer visibility changes undoable)
+- [ ] Undo/Redo (Ctrl+Z / Ctrl+Shift+Z), step backward/forward (Ctrl+Alt+Z / Ctrl+Shift+Alt+Z), history states count preference (1–1000)
+- [ ] Snapshots: create (full document / merged layers / current layer), rename, delete, source for history brush, snapshot from save
+- [ ] New document from history state/snapshot; duplicate state
+- [ ] History brush + art history brush source selection (§7)
+- [ ] Clear history (purge) with memory reclaim; history persistence across save/reopen status
+- [ ] Edit log: metadata log (session/detailed), save log to file/metadata, history log in File Info
+
+## 20. 3D, Video & Timeline
+
+- [ ] 3D layers: import model (OBJ/DAE/3DS/U3D/KMZ), 3D workspace panels (scene, meshes, materials, lights), render, rasterize, export 3D layer, 3D postcard, shape from layer, mesh from depth map, bump/normal map generation, cross-section, print settings (3D printer profile) — or explicit in-app status per sub-feature
+- [ ] Video timeline panel: create video timeline / frame animation, frame rate, work area, playhead, zoom timeline, onion skins
+- [ ] Video layers/groups: import video (MP4/MOV/AVI etc.), trim in/out, split at playhead, lift/extract, replace footage, interpret footage (frame rate, alpha), video layer blend/opacity keyframes
+- [ ] Keyframes: position, opacity, style, global lighting, text warp, mask position/shape, filter parameters; keyframe navigation, interpolation hold/linear
+- [ ] Frame animation: new/duplicate/delete frames, frame delay, tween animation (position/opacity/effects), reverse frames, flatten frames into layers, make frames from layers, optimise animation, copy/paste frames
+- [ ] Audio track: add audio, volume, fade in/out, mute; render video export (H.264/QuickTime formats, size, frame rate, range, alpha channel)
+- [ ] Animated GIF export via Save for Web (looping, frame disposal, dither)
+- [ ] Cinemagraph / timeline layer comps interplay
+
+## 21. Actions, Batch, Scripts & Plugins
+
+- [ ] Actions panel: sets, actions, steps expand/collapse, play, record, stop, insert menu item, insert stop (message, allow continue), insert path, playback options (accelerated/step-by-step/pause), modal control toggles per step, step include/exclude checkboxes
+- [ ] Action options: name, set, function key + modifiers, colour; conditional actions (if document/layer/selection conditions, then/else action)
+- [ ] Button mode; action sets save/load (.atn), append/replace, legacy actions, sample actions library
+- [ ] Batch automation: source folder/opened files/import, destination folder/save-and-close/none, file naming tokens + serial, errors log file, override action open/save commands, suppress dialogs/colour warnings, subfolders include
+- [ ] Droplet equivalent: saved batch preset runnable from file drop / omnibar
+- [ ] Image Processor: source, destination, file types JPEG/PSD/TIFF with quality/resize/ICC, run action, preferences (copyright, metadata)
+- [ ] Scripting: server-side script API (JavaScript) with document/layer/selection/channel/path object model, script events manager (event → action/script), browse/run script file, scripts in menu
+- [ ] Plugin architecture: filter plugins, file-format plugins, automation plugins, panel plugins (UXP-equivalent sandboxed server+client contract), plugin manager, marketplace status
+- [ ] Variables / data-driven graphics: define variables (visibility, pixel replacement, text replacement), data sets import CSV, apply data set, export data sets as files
+- [ ] Contact sheet / picture package / PDF presentation automations (§1)
+
+## 22. Workspace, Panels & Customisation
+
+- [ ] Workspaces: Essentials, 3D, Graphic and Web, Motion, Painting, Photography, Typography + custom save/delete/reset, workspace keyboard shortcuts, lock workspace
+- [ ] Panels: Layers, Channels, Paths, Properties, Adjustments, Libraries, Colour, Swatches, Gradients, Patterns, Brushes, Brush Settings, Clone Source, History, Actions, Tool Presets, Navigator, Histogram, Info, Character, Paragraph, Character/Paragraph Styles, Glyphs, Layer Comps, Notes, Timeline, Measurement Log, Comments, Discover/learn panel equivalent, 3D, Learn, Extensions
+- [ ] Panel docking: dock/undock/float, icon collapse, panel groups/tabs, resize, auto-collapse iconic panels, panel menu options per panel
+- [ ] Options bar, toolbar customisation (§3), menus customisation (show/hide/colour menu items, save menu set)
+- [ ] Keyboard shortcuts customisation: per command/tool/panel menu, conflict detection, save set (.kys), summary export, use legacy undo shortcuts toggle
+- [ ] Context menus per target (layer, canvas, selection, path, type, artboard, guide, channel) via Dockflow context system
+- [ ] Global toolbar contributions + omnibar commands for image operations (plan contract)
+- [ ] UI colour theme (4 greys + custom via Dockflow theme vars), UI font size, UI scaling, highlight colour, canvas colour, border options
+- [ ] Touch workspace / simplified toolbar status; presentation mode
+- [ ] Home screen: recent files, new/open, tutorials, cloud documents, shared with you
+
+## 23. Preferences & Performance
+
+- [ ] General prefs: colour picker, HUD picker, image interpolation default, auto-update open documents, beep, dynamic colour sliders, export clipboard, use shift key for tool switch, resize image during place, always create smart objects when placing, skip transform when placing, legacy compositing status, reset preferences on quit
+- [ ] Interface prefs: colour theme, canvas colour, border, UI font size/scaling, auto-collapse panels, auto-show hidden panels, open documents as tabs, enable floating document window docking, large tabs, tooltips, rich tooltips, show menu colours, language, text options (font preview size, missing glyph protection, enable type layer glyph alternates)
+- [ ] Workspace prefs: auto-hide, show start workspace, recent file list count, persist cloud docs
+- [ ] Tools prefs: double-click layer mask launches select-and-mask, spring-loaded keys timing, animated zoom, flick panning, zoom with scroll wheel, zoom resizes windows, zoom clicked point to centre, enable scrubby zoom, overscroll, use gestures, show transformation values, show reference point, rich cursors, precise cursors
+- [ ] History & cache prefs: history states, cache levels (1–8), cache tile size, histogram cache
+- [ ] File handling prefs: image previews, file extension case, save in background, auto save recovery interval, maximise PSD compatibility (always/never/ask), recent files, linked smart object update, camera raw JPEG/TIFF handling, ignore EXIF profile tag, ask before saving layered TIFF, enable legacy save as, do not append copy
+- [ ] Performance prefs: memory usage slider + available RAM readout, graphics processor enable + advanced settings (drawing mode, use OpenCL equivalent, anti-alias guides/paths), scratch disks list + sizes, efficiency readout
+- [ ] Cursors prefs: painting cursors, other cursors, brush preview colour
+- [ ] Transparency & gamut prefs: grid size/colours, gamut warning colour/opacity
+- [ ] Units & rulers prefs: ruler/type units, column size, point/pica size, new document preset resolutions (print/screen)
+- [ ] Guides/grid/slices prefs: guide/grid colours+styles, gridline subdivisions, slice numbers
+- [ ] Plug-ins prefs: additional folder, extension panels connection, generator enable, remote connections
+- [ ] Type prefs: smart quotes, missing font protection, font preview, text engine (Latin/East Asian/Middle Eastern), show font names in English
+- [ ] 3D prefs, technology previews toggles, product improvement / feedback settings
+- [ ] GPU-accelerated features list honoured server-side with CPU fallback + status readout (plan tiers)
+- [ ] Large document performance: tile streaming, mip pyramid, background operations with progress, cancel long ops, memory-pressure behaviour
+
+## 24. Collaboration, Cloud & Sharing
+
+- [ ] Cloud documents: save/open/list, offline cache, sync state, version history (§1)
+- [ ] Invite to edit (co-editing live cursors/selections or lock-based status), invite to view/comment
+- [ ] Share for review: link, comment pins on canvas, resolve comments, guest commenting
+- [ ] Comments panel: add pin comment, reply, resolve, delete, @mention, comment visibility on canvas
+- [ ] Libraries sharing (§8); shared presets; team workspace status
+- [ ] Adobe Fonts equivalent: server font activation + sync to document fonts
+- [ ] Stock assets integration equivalent: search/place licensed stock, watermark preview, license on export
+- [ ] Mobile companion / Photoshop on web equivalent status (same panel in browser at small widths)
+
+## 25. Accessibility & Internationalisation
+
+- [ ] Full keyboard operation: every tool, panel, dialog reachable; focus visible; panel cycling shortcuts
+- [ ] Screen-reader labels for tools/panels/layers; layer list announced; canvas description/alt text per document + layer
+- [ ] High-contrast UI theme; colour-blind safe proofing (simulate protanopia/deuteranopia proof presets)
+- [ ] Scalable UI font + panel text; reduced motion honours OS setting; cursor size options
+- [ ] i18n EN/CS/SK: every string, tool name, dialog, preset name, error message localised; locale number/date formats; CS/SK diacritics in type tool + font fallback
+- [ ] RTL UI mirroring status; text direction in type (§12)
+- [ ] Tooltips + rich tooltips localised; help/learn content localised or fallback noted
+
+## 26. File Formats & Round-Trip Fidelity
+
+- [ ] PSD read/write: layers/groups/masks/vector masks/clipping, adjustment+fill layers with parameters, layer styles (all effects + multiple instances), smart objects embedded/linked, type layers editable, shape layers, channels/alpha/spot, paths/clipping path, layer comps, guides, slices, annotations, colour samplers, ICC profile, EXIF/XMP/IPTC, thumbnail, composite maximise-compatibility image
+- [ ] PSB read/write incl. >30k dimensions; PSD limits surfaced with PSB guidance
+- [ ] TIFF read/write: layers, alpha, spot, CMYK/Lab, 8/16/32-bit, compression (none/LZW/ZIP/JPEG), byte order, pyramid status, ICC, XMP
+- [ ] PNG read/write: 8/16-bit, interlace, transparency, ICC/gamma chunks, metadata
+- [ ] JPEG read/write: quality scale, baseline/progressive, chroma subsampling, ICC/EXIF/XMP, CMYK JPEG
+- [ ] WebP, AVIF, HEIC/HEIF, JPEG XL read/write with quality/lossless/alpha/ICC/HDR gain-map status
+- [ ] GIF read/write: indexed, transparency, animation frames/delays/disposal, dither
+- [ ] PDF read (rasterise, §1) + PDF write (Photoshop PDF with layers/editing preservation, PDF/X presets, security, compression/downsample, output intent)
+- [ ] SVG read (smart object) + write (shape layers, export-as SVG with styling options); EPS read/write (preview, encoding, halftone, transfer function); DCS 1.0/2.0 status
+- [ ] OpenEXR read/write: half/float, channels, compression, alpha; Radiance HDR; Cineon/DPX; JPEG 2000
+- [ ] RAW read via Camera Raw (§16) incl. DNG write/convert, XMP sidecars
+- [ ] BMP, TGA (alpha, RLE), ICO, PCX, PBM/PGM/PPM/PAM, SGI, IFF, WBMP read/write status per format
+- [ ] DICOM, FITS read/write status; video formats import/export (§20); 3D formats (§20)
+- [ ] Preset formats: .abr brushes, .asl styles, .aco/.ase swatches, .grd gradients, .pat patterns, .atn actions, .tpl tool presets, .csh shapes, .kys shortcuts, .xmp camera raw presets, .cube LUTs, .icc profiles — import/export each
+- [ ] Round-trip: open PSD → save PSD → reopen in Photoshop with no layer/style/type/smart-object loss (fixture corpus verified)
+- [ ] Round-trip: Photoshop-saved PSD opened in Dockflow renders pixel-identical composite (tolerance stated in plan)
+- [ ] Unknown/unsupported PSD features preserved opaquely on re-save where the format allows (tagged blocks pass-through)
+- [ ] Clipboard: copy/paste image data with alpha + ICC, paste from other apps, copy merged
+- [ ] Drag-drop files/layers between documents and from OS/file explorer; copy layer to other document
+
+## 27. Core Engine
+
+- [ ] Tile-based document model with mip pyramid; arbitrary canvas size to PSB limits; layer bounds beyond canvas
+- [ ] Compositing: all blend modes, opacity/fill, masks, clipping, groups pass-through/isolated, adjustment layers, layer styles, smart filters — order-of-operations matches Photoshop
+- [ ] Colour pipeline: working-space blending, gamma-correct blending option, 8/16/32-bit precision paths, dithering on depth reduction
+- [ ] Non-destructive editing default: adjustment/fill/smart/filter/mask stack re-editable at any time
+- [ ] Undo/history over every operation incl. layer structure changes (§19)
+- [ ] Background save + background export with progress; operations queue with cancel
+- [ ] Deterministic rendering: same document + same operations = identical pixels (server, versioned engine)
+- [ ] Crash safety: journaled operations, recovery to last consistent state (§1)
+- [ ] Multi-document isolation: one document crash/op failure never takes down others or the shell
+
+## 28. Menus (complete command surface)
+
+### File / Edit
+- [ ] File: New, Open, Browse, Open As Smart Object, Open Recent, Close, Close All, Close and Go to Bridge equivalent, Save, Save As, Save a Copy, Revert, Invite to Edit, Share for Review, Export (Quick Export, Export As, Export Preferences, Artboards/Layer Comps/Layers to Files, Colour Lookup Tables, Paths to Illustrator, Render Video, Data Sets as Files), Generate (Image Assets), Share, Search Adobe Stock equivalent, Place Embedded, Place Linked, Package, Automate (Batch, PDF Presentation, Create Droplet equivalent, Crop and Straighten, Contact Sheet II, Conditional Mode Change, Fit Image, Lens Correction, Merge to HDR Pro, Photomerge, Picture Package), Scripts, Import (variable data sets, annotations, video frames to layers, WIA support status), File Info, Print, Print One Copy, Exit equivalent
+- [ ] Edit: Undo/Redo + step backward/forward, Fade, Cut, Copy, Copy Merged, Paste, Paste Special (in place/into/outside), Clear, Search, Check Spelling, Find and Replace Text, Fill, Stroke, Content-Aware Fill, Content-Aware Scale, Puppet Warp, Perspective Warp, Free Transform, Transform submenu, Auto-Align Layers, Auto-Blend Layers, Define Brush Preset, Define Pattern, Define Custom Shape, Purge, Adobe PDF Presets equivalent, Presets (Preset Manager, Migrate Presets, Export/Import Presets), Remote Connections, Colour Settings, Assign Profile, Convert to Profile, Keyboard Shortcuts, Menus, Toolbar, Preferences submenus
+
+### Image / Layer / Type / Select
+- [ ] Image: Mode submenu (Bitmap/Grayscale/Duotone/Indexed/RGB/CMYK/Lab/Multichannel/8-16-32 Bits/Colour Table), Adjustments submenu (all §11), Auto Tone/Contrast/Colour, Image Size, Canvas Size, Image Rotation submenu, Crop, Trim, Reveal All, Duplicate, Apply Image, Calculations, Variables (Define/Data Sets), Apply Data Set, Trap (CMYK), Analysis (Set Measurement Scale, Select Data Points, Record Measurements, Ruler/Count/Note tools, measurement scale markers)
+- [ ] Layer: New (Layer, Layer from Background, Group, Group from Layers, Layer via Copy/Cut, Artboard, Artboard from Group/Layer, Frame from Layer, Convert to Frame), Duplicate, Delete (Layer/Hidden), Quick Export, Export As, Rename, Layer Style submenu (Blending Options, each effect, Copy/Paste/Clear, Global Light, Create Layers, Hide All Effects, Scale Effects), Smart Filters submenu (Convert for Smart Filters, Edit/Disable/Delete/Clear Smart Filters), New Fill Layer (Solid/Gradient/Pattern), New Adjustment Layer (all), Layer Mask (Reveal All/Hide All/Reveal Selection/Hide Selection/From Transparency/Delete/Apply/Enable/Disable/Link), Vector Mask (Reveal All/Hide All/Current Path/Delete/Enable/Disable/Link), Create/Release Clipping Mask, Smart Objects submenu (Convert, New via Copy, Edit/Replace/Export Contents, Relink to File, Update Modified, Update All, Convert to Layers, Stack Mode, Reveal in Explorer equivalent, Embed Linked, Embed All Linked, Convert to Linked), Video Layers submenu, Rasterize submenu, New Layer Based Slice, Group/Ungroup, Hide/Show Layers, Arrange submenu, Combine Shapes submenu, Align submenu, Distribute submenu, Lock Layers, Link/Unlink, Select Layers (All/Deselect/Similar), Find Layers, Merge Down/Visible, Flatten, Matting (Colour Decontaminate, Defringe, Remove Black/White Matte)
+- [ ] Type: Panels (Character/Paragraph/Character Styles/Paragraph Styles/Glyphs), Anti-Alias submenu, Orientation, OpenType submenu, Extras (Strikethrough/Underline/All Caps/Small Caps/Superscript/Subscript), Warp Text, Create Work Path, Convert to Shape, Rasterize Type Layer, Match Font, Font Preview Size submenu, Language Options submenu, Update All Text Layers, Replace All Missing Fonts, Paste Lorem Ipsum, Load Default Type Styles, Save Default Type Styles
+- [ ] Select: All, Deselect, Reselect, Inverse, All Layers, Deselect Layers, Find Layers, Isolate Layers, Colour Range, Focus Area, Subject, Sky, Background, People, Landscape, Select and Mask, Modify (Border/Smooth/Expand/Contract/Feather), Grow, Similar, Transform Selection, Edit in Quick Mask Mode, Load Selection, Save Selection, New 3D Extrusion status
+
+### Filter / View / Window / Help
+- [ ] Filter: Last Filter, Convert for Smart Filters, Filter Gallery, Adaptive Wide Angle, Camera Raw Filter, Lens Correction, Liquify, Vanishing Point, Neural Filters, Blur/Blur Gallery/Distort/Noise/Pixelate/Render/Sharpen/Stylize/Other submenus (all §15), Digimarc status
+- [ ] 3D menu (all §20 items or status): New 3D Layer from File/Postcard/Plane/Volume, Merge 3D Layers, Export 3D Layer, Render, Print, Ground Plane, Paint System, UV Overlays, Cross Section, Camera views, Light presets, Materials, Split Extrusion
+- [ ] View: Proof Setup submenu, Proof Colours, Gamut Warning, Pixel Aspect Ratio + correction, 32-Bit Preview Options, Zoom In/Out, Fit on Screen, 100%, 200%, Print Size, Flip Horizontal, Screen Mode submenu, Extras, Show submenu (all extras + Show None), Rulers, Snap, Snap To submenu, Lock Guides, Clear Guides, Clear Selected Artboard Guides, New Guide, New Guide Layout, Guides from Shape, Lock Slices, Clear Slices
+- [ ] Window: Arrange submenu (tile/cascade/match zoom/location/rotation, consolidate all to tabs), Workspace submenu (save/delete/reset, keyboard shortcuts, lock), Extensions, panel toggles (Actions…Timeline, all §22), Options, Tools, document list
+- [ ] Help: help home, tutorials, system info, about, feedback, updates status
+
+## 29. Keyboard Shortcuts (default set, all rebindable)
+
+- [ ] Tools: V move, M marquee, L lasso, W object/quick/magic, C crop, I eyedropper, J healing, B brush, S clone, Y history brush, E eraser, G gradient/bucket, O dodge/burn/sponge, P pen, T type, A path selection, U shape, H hand, R rotate view, Z zoom, D default colours, X swap colours, Q quick mask, F screen mode, Shift+letter cycles tool group
+- [ ] File/edit: Ctrl+N/O/S/W/P, Ctrl+Shift+S Save As, Ctrl+Shift+Alt+S Save for Web, Ctrl+Alt+Shift+W quick export, Ctrl+Z undo, Ctrl+Shift+Z redo, Ctrl+Alt+Z step back, Ctrl+Shift+Alt+Z step forward, Ctrl+X/C/V, Ctrl+Shift+C copy merged, Ctrl+Shift+V paste in place, Ctrl+Alt+Shift+V paste into, Delete clear, Shift+F5 fill, Ctrl+T free transform, Ctrl+Shift+T transform again, Ctrl+Shift+Alt+T transform again with copy, Ctrl+Alt+0 fit on screen variants
+- [ ] Layers: Ctrl+J layer via copy, Ctrl+Shift+J via cut, Ctrl+Shift+N new layer dialog, Ctrl+Alt+Shift+N new layer no dialog, Ctrl+G group, Ctrl+Shift+G ungroup, Ctrl+E merge down, Ctrl+Shift+E merge visible, Ctrl+Shift+Alt+E stamp visible, Ctrl+Alt+G clipping mask, Ctrl+[ / ] send backward/forward, Ctrl+Shift+[ / ] to back/front, Alt+[ / ] select layer below/above, Shift+Alt+[ / ] add to selection, Alt+,/. select bottom/top layer, number keys opacity, Shift+number fill, / lock transparent pixels, ,/. blend mode cycle with Shift+−/+, Alt+Shift+letter blend mode direct (N normal, M multiply, S screen, O overlay, etc.)
+- [ ] Selections/paths: Ctrl+A all, Ctrl+D deselect, Ctrl+Shift+D reselect, Ctrl+Shift+I inverse, Ctrl+Alt+D feather, Shift+F6 feather dialog, Q quick mask, Ctrl+Enter path to selection, Enter commit path/type/transform, Esc cancel
+- [ ] View: Ctrl+0 fit, Ctrl+1 100%, Ctrl+2 200%, Ctrl++/− zoom, Ctrl+R rulers, Ctrl+; guides, Ctrl+' grid, Ctrl+H extras, Ctrl+Shift+H target path, Ctrl+Y proof colours, Ctrl+Shift+Y gamut warning, Tab panels, Shift+Tab side panels, F full screen cycle
+- [ ] Painting: [ ] brush size, Shift+[ ] hardness, number opacity, Shift+number flow, Alt+right-drag brush size/hardness HUD, Alt+click eyedropper from painting tools, Caps Lock precise cursor
+- [ ] Type: Ctrl+Shift+L/C/R/J alignment, Ctrl+Shift+> / < size, Alt+arrows kerning/leading, Ctrl+Shift+X all caps, Ctrl+Shift+K small caps, Ctrl+Shift+U underline, Ctrl+Shift+/ strikethrough, Ctrl+Alt+T character panel, Ctrl+Alt+Shift+T paragraph panel
+- [ ] Adjustment dialogs: Alt+Reset resets dialog, Ctrl+click curve point adds channel point, arrow keys nudge sliders, Shift+arrow ×10
+- [ ] Nudge: arrows move layer/selection 1 px, Shift+arrows 10 px; transform arrows nudge
+- [ ] Function keys + custom action keys (§21); shortcut set export/import (§22)
+- [ ] macOS Cmd equivalents mapped through Dockflow keybinding registry; conflicts with shell bindings resolved and documented
+
+## 30. Options Bar & Tool Behaviour Detail
+
+- [ ] Move tool: auto-select layer/group, show transform controls, align/distribute buttons, 3D mode status
+- [ ] Marquee/lasso/wand/quick/object selection options (§6) incl. selection operation buttons
+- [ ] Crop options: ratio presets, W/H/resolution fields, clear, straighten, overlay menu, delete cropped pixels, content-aware, shield options, reset
+- [ ] Frame tool: frame type, stroke width/colour, fill
+- [ ] Eyedropper/colour sampler/ruler/note/count options (§8/§10)
+- [ ] Healing/clone/pattern stamp options (§9) incl. source, aligned, sample mode, diffusion
+- [ ] Brush/pencil/colour replacement/mixer/history/art history options: preset picker, size, hardness, opacity, flow, smoothing, angle, symmetry menu, pressure toggles for size/opacity
+- [ ] Eraser/background/magic eraser options (§7)
+- [ ] Gradient/bucket options (§8); blur/sharpen/smudge, dodge/burn/sponge options (§9)
+- [ ] Pen/shape/path selection options: tool mode, path operations, fill/stroke, alignment, path arrangement
+- [ ] Type options: orientation, font, style, size, anti-alias, alignment, colour, warp, panels toggles
+- [ ] Hand/rotate/zoom options: scroll all windows, rotation angle/reset, zoom fit/fill/100/print size buttons, scrubby zoom, resize windows
+- [ ] 3D tool options status (§20); slice tool options (style, dimensions)
+- [ ] Options persist per tool across documents/sessions; reset tool restores defaults
+
+## 31. Dialogs & Workspaces Detail
+
+- [ ] Image Size / Canvas Size / New / Open dialogs (§1/§2) with live file-size estimate
+- [ ] Fill / Stroke / Feather / Modify selection dialogs with preview where Photoshop previews
+- [ ] Colour Picker, Gradient Editor, Contour Editor, Preset Manager (brushes/swatches/gradients/styles/patterns/contours/tools/shapes), Pattern picker, Custom Shape picker
+- [ ] Layer Style dialog (§5), Blending Options, Layer Properties (name, colour), New Layer dialog (name, clipping, colour, mode, opacity, fill neutral colour)
+- [ ] Adjustment dialogs/properties for every §11 item with preset load/save, auto options
+- [ ] Filter dialogs for every §15 item with preview zoom/pan, channel preview
+- [ ] Select and Mask, Content-Aware Fill, Liquify, Vanishing Point, Lens Correction, Adaptive Wide Angle, Perspective Warp, Puppet Warp, Camera Raw, Neural Filters, Filter Gallery, Blur Gallery, Lighting Effects, HDR Toning, Merge to HDR, Photomerge, Sky Replacement workspaces — each full-screen-equivalent in panel with commit/cancel and smart-filter integration
+- [ ] Print dialog (§1), Proof Setup, Colour Settings, Assign/Convert Profile, Indexed Colour, Duotone, Bitmap, Colour Table dialogs
+- [ ] Preferences dialog all panes (§23); Keyboard Shortcuts + Menus + Toolbar customisation dialogs (§22)
+- [ ] Batch, Image Processor, Variables, Data Sets, Script Events Manager, Plug-in Manager dialogs (§21)
+- [ ] File Info, Measurement Scale, Count, Notes dialogs; About/system info with GPU/engine versions
+- [ ] Missing fonts / missing links / profile mismatch resolution dialogs with batch resolve
+
+## 32. Presets & Content Libraries
+
+- [ ] Built-in brush sets (general, dry media, wet media, special effects, legacy), swatch libraries, gradient sets, pattern sets, style sets, shape sets, tool preset sets, action sets, workspace sets, contour sets, colour lookup presets, camera raw presets, sky presets, artboard/device presets, new-document presets
+- [ ] Preset Manager: load/append/replace/save/reset per type, rename/delete, thumbnail sizes
+- [ ] User presets persist per account (localStorage + Postgres, data everywhere) and export/import as files
+- [ ] Preset search across panels; preset groups/folders with drag reorder
+- [ ] Sample/stock content: sample images, tutorial files status
+
+## 33. Tool Inventory (each tool individually verified)
+
+- [ ] Move tool; Artboard tool
+- [ ] Rectangle Marquee; Elliptical Marquee; Single Row Marquee; Single Column Marquee
+- [ ] Lasso; Polygonal Lasso; Magnetic Lasso
+- [ ] Object Selection; Quick Selection; Magic Wand
+- [ ] Crop; Perspective Crop; Slice; Slice Select
+- [ ] Frame tool
+- [ ] Eyedropper; 3D Material Eyedropper status; Colour Sampler; Ruler; Note; Count
+- [ ] Spot Healing Brush; Healing Brush; Patch; Content-Aware Move; Red Eye; Remove tool
+- [ ] Brush; Pencil; Colour Replacement; Mixer Brush
+- [ ] Clone Stamp; Pattern Stamp
+- [ ] History Brush; Art History Brush
+- [ ] Eraser; Background Eraser; Magic Eraser
+- [ ] Gradient; Paint Bucket; 3D Material Drop status
+- [ ] Blur; Sharpen; Smudge
+- [ ] Dodge; Burn; Sponge
+- [ ] Pen; Freeform Pen; Curvature Pen; Add Anchor Point; Delete Anchor Point; Convert Point
+- [ ] Horizontal Type; Vertical Type; Vertical Type Mask; Horizontal Type Mask
+- [ ] Path Selection; Direct Selection
+- [ ] Rectangle; Rounded Rectangle; Ellipse; Polygon; Line; Custom Shape
+- [ ] Hand; Rotate View; Zoom
+- [ ] Foreground/Background colour, Quick Mask, Screen Mode toolbar controls (§3)
+
+## 34. Verification Matrices
+
+### Blend-mode pixel verification (vs Photoshop reference swatches, 8/16/32-bit)
+- [ ] Normal; Dissolve (seeded); Darken; Multiply; Colour Burn; Linear Burn; Darker Colour
+- [ ] Lighten; Screen; Colour Dodge; Linear Dodge (Add); Lighter Colour
+- [ ] Overlay; Soft Light; Hard Light; Vivid Light; Linear Light; Pin Light; Hard Mix
+- [ ] Difference; Exclusion; Subtract; Divide
+- [ ] Hue; Saturation; Colour; Luminosity
+- [ ] Behind; Clear (painting/fill only)
+- [ ] Pass-through group vs isolated group blending; clipped-layer blending; knockout shallow/deep; Blend If per channel
+
+### Adjustment verification (reference image, per adjustment, layer + destructive)
+- [ ] Brightness/Contrast; Levels; Curves; Exposure; Vibrance; Hue/Saturation; Colour Balance
+- [ ] Black & White; Photo Filter; Channel Mixer; Colour Lookup; Invert; Posterize; Threshold
+- [ ] Gradient Map; Selective Colour; Shadows/Highlights; HDR Toning; Desaturate; Match Colour; Replace Colour; Equalize; Variations
+
+### Export matrix (each format × transparency × ICC × metadata × 8/16-bit where applicable)
+- [ ] PNG; JPEG; WebP; AVIF; HEIC; JPEG XL; GIF; TIFF; PSD; PSB; PDF; SVG; EPS; OpenEXR; HDR; TGA; BMP; ICO
+
+### Panel inventory (each panel: open/close/dock/float/search/options/persistence)
+- [ ] Layers; Channels; Paths; Properties; Adjustments; Libraries; Colour; Swatches; Gradients; Patterns
+- [ ] Brushes; Brush Settings; Clone Source; History; Actions; Tool Presets; Navigator; Histogram; Info
+- [ ] Character; Paragraph; Character Styles; Paragraph Styles; Glyphs; Layer Comps; Notes; Timeline; Measurement Log; Comments; Discover; 3D; Frame/Artboard properties
+
+### Document-size / performance verification
+- [ ] 1k×1k photo edit end-to-end; 8k×8k layered; 30k×30k PSB open/paint/save; 100+ layers; 50+ adjustment layers; 32-bit HDR merge; 16-bit CMYK print proof
+- [ ] Brush stroke latency measured at 100/500/2000 px brush on 8k canvas (plan tiers)
+- [ ] Zoom/pan tile streaming at 0.1%–12800% without full-document transfer
+- [ ] Background save/export while editing; cancel long filter/AI job; memory ceiling behaviour with clear error
+
+## 35. Filter-by-Filter Verification (smart-filter + destructive, reference image)
+
+- [ ] Average; Blur; Blur More; Box Blur; Gaussian Blur
+- [ ] Lens Blur; Motion Blur; Radial Blur; Shape Blur; Smart Blur; Surface Blur
+- [ ] Field Blur; Iris Blur; Tilt-Shift; Path Blur; Spin Blur
+- [ ] Displace; Pinch; Polar Coordinates; Ripple; Shear
+- [ ] Spherize; Twirl; Wave; ZigZag; Glass; Ocean Ripple
+- [ ] Add Noise; Despeckle; Dust & Scratches; Median; Reduce Noise
+- [ ] Colour Halftone; Crystallize; Facet; Fragment; Mezzotint; Mosaic; Pointillize
+- [ ] Clouds; Difference Clouds; Fibers; Lens Flare; Lighting Effects; Flame; Picture Frame; Tree
+- [ ] Sharpen; Sharpen Edges; Sharpen More; Smart Sharpen; Unsharp Mask
+- [ ] Diffuse; Emboss; Extrude; Find Edges; Oil Paint; Solarize; Tiles; Trace Contour; Wind
+- [ ] Custom; High Pass; HSB/HSL; Maximum; Minimum; Offset
+- [ ] Coloured Pencil; Cutout; Dry Brush; Film Grain; Fresco; Neon Glow; Paint Daubs; Palette Knife
+- [ ] Plastic Wrap; Poster Edges; Rough Pastels; Smudge Stick; Sponge; Underpainting; Watercolour
+- [ ] Accented Edges; Angled Strokes; Crosshatch; Dark Strokes; Ink Outlines; Spatter; Sprayed Strokes; Sumi-e
+- [ ] Bas Relief; Chalk & Charcoal; Charcoal; Chrome; Conté Crayon; Graphic Pen; Halftone Pattern; Note Paper
+- [ ] Photocopy; Plaster; Reticulation; Stamp; Torn Edges; Water Paper
+- [ ] Craquelure; Grain; Mosaic Tiles; Patchwork; Stained Glass; Texturizer
+- [ ] Adaptive Wide Angle; Camera Raw Filter; Lens Correction; Liquify; Vanishing Point
+
+## 36. Camera Raw Panel-by-Panel Verification
+
+- [ ] Edit: Profile browser (Adobe Color/Monochrome/Landscape/Portrait/Vivid/Flat, camera matching, creative profiles, profile amount)
+- [ ] Light: exposure/contrast/highlights/shadows/whites/blacks with histogram drag regions
+- [ ] Colour: white balance presets + temperature/tint, vibrance/saturation, point colour (sample, hue/sat/lum shift, range)
+- [ ] Effects: texture/clarity/dehaze, vignette (amount/midpoint/roundness/feather/highlights), grain (amount/size/roughness)
+- [ ] Curve: parametric + point, per-channel RGB curves
+- [ ] Colour Mixer: HSL sliders + point colour mixer for 8 colour ranges
+- [ ] Colour Grading: wheels + sliders, luminance range, blending/balance
+- [ ] Detail: sharpening + masking preview (Alt), luminance/colour noise reduction, AI denoise, raw enhance
+- [ ] Optics: remove chromatic aberration, enable lens profile + profile picker, defringe purple/green amount+hue
+- [ ] Geometry: upright modes, guided lines, distortion/vertical/horizontal/rotate/aspect/scale/offset, constrain crop
+- [ ] Calibration: process version, shadow tint, primaries
+- [ ] Masking: subject/sky/background/people/objects/brush/linear/radial/colour range/luminance range/depth, mask overlay modes, refine, intersect
+- [ ] Heal: content-aware remove/heal/clone spots, visualise spots, opacity
+- [ ] Crop: aspect presets, straighten, flip, overlay guides; Red-eye removal; Presets panel; Snapshots panel; filmstrip + sync; save/open/done flows
+
+## 37. Scripting / Plugin API Surface
+
+- [ ] Document object: layers, channels, paths, guides, artboards, colour profile, resolution, history states, layer comps, metadata
+- [ ] Layer object: kind, bounds, opacity/fill, blend mode, masks, styles, smart object, text item, adjustment parameters
+- [ ] Selection object: bounds, load/save, expand/contract/feather, fill/stroke/clear/copy/cut
+- [ ] Channel/path objects: create, duplicate, delete, load as selection, fill/stroke path
+- [ ] Application object: documents, preferences, fonts, presets, execute action, batch, open/save/export
+- [ ] Events: document open/save/close, layer created, selection changed — script events manager bindings
+- [ ] Plugin kinds: filter, file format, automation, panel — sandboxed, permissioned, versioned API, install/update/remove, crash isolation
+- [ ] Generator/asset pipeline hooks (§1); droplet/batch preset API (§21)
+
+## 38. Import Workflows
+
+- [ ] Drag-drop from Finder/Explorer, file explorer panel, browser panel, clipboard, URL
+- [ ] Place embedded/linked with transform-on-place, smart object creation, replace contents
+- [ ] Load files into stack; load files into Photoshop layers equivalent; import video frames to layers
+- [ ] Scanner/camera import status (WIA/TWAIN equivalent via Tauri or documented status)
+- [ ] PDF/EPS/SVG placement rasterisation size/anti-alias options; Illustrator clipboard paste options
+- [ ] Screenshot/paste from clipboard with profile assumption dialog
+
+## 39. Error, Empty & Edge States
+
+- [ ] Corrupt/truncated PSD, unsupported feature, missing linked file, missing font, profile mismatch — actionable dialogs, document still opens where possible
+- [ ] Disk full / scratch full during save/filter; server GPU job failure with retry; network drop mid-edit with queued ops
+- [ ] Empty document, single background layer, locked layer edit attempt, selection empty operations, filter on empty layer
+- [ ] Extremely large brush, 1-px document, fully transparent document, 32-bit negative values, CMYK 400% ink
+- [ ] Undo past beginning, redo after new edit, history purge then history brush
+- [ ] Concurrent edit conflict (collaboration) surfacing with resolution choices
+
+## 40. Print & Prepress Verification
+
+- [ ] Print preview matches proof; separations preview per ink; overprint preview
+- [ ] Trap dialog (CMYK width); total ink limit check; rich black handling
+- [ ] Halftone screen dialog (frequency/angle/shape per channel) for bitmap/separations
+- [ ] PDF/X export with output intent; press-ready PDF validation report
+- [ ] Spot colour plates in PDF/separations; registration/crop marks in print + PDF
+
+## 41. Additional Detail Verification
+
+### Type & shapes
+- [ ] Variable font axes animate in preview; colour font glyphs in type + glyphs panel
+- [ ] Text on path start/end handles, path text flip, baseline alignment options
+- [ ] Paragraph composer vs single-line composer line breaking; hyphenation zone/limits/capitalised words
+- [ ] Justification word/letter/glyph spacing min/desired/max; auto leading %; superscript/subscript size+position prefs
+- [ ] Live shape corner radius drag on canvas; polygon star ratio drag; shape stroke dash editor
+- [ ] Copy shape as SVG; copy CSS for shape/type/layer style; paste SVG as shape/smart object/path/pixels
+
+### Colour & tone
+- [ ] Colour Table dialog for indexed images (edit palette, load/save .act, sort by hue/luminance/popularity)
+- [ ] Duotone curves + ink overprint colours; monotone/tritone/quadtone presets (.ado)
+- [ ] Custom CMYK ink setup + separation setup save/load; gray/spot dot gain curves
+- [ ] 32-bit exposure preview slider + HDR histogram; negative/infinite float handling in filters
+- [ ] Proof presets: working CMYK, legacy Macintosh/Windows RGB, monitor RGB, internet standard sRGB, colour blindness simulations
+- [ ] Assign vs convert on open for RGB/CMYK/gray independently; profile policy exceptions remembered
+
+### Layers & compositing
+- [ ] Layer bounds vs canvas: move layer fully off-canvas and back; reveal all; trim to layer
+- [ ] Adjustment layer clipped to group; fill layer pattern phase/origin; gradient fill dither banding check
+- [ ] Smart object nested smart objects; smart object transform + smart filter stack order; linked smart object auto-update on source change
+- [ ] Layer comp position/appearance capture with artboards; comp apply partial warnings
+- [ ] Frame layer image replacement keeping crop; frame stroke/fill in properties
+- [ ] Background layer conversions; locked background paint restrictions with unlock prompt
+
+### Painting & retouch
+- [ ] Brush angle/roundness HUD; brush resize/hardness HUD drag; colour HUD picker wheel + strip
+- [ ] Symmetry path transform + mandala segment editing; symmetry with clone/healing tools status
+- [ ] Mixer brush canvas load/clean; wet paint smearing across layers sample-all
+- [ ] Clone source overlay transform (scale/rotate/flip) + clipped/auto-hide
+- [ ] Healing diffusion slider effect at edges; patch content-aware structure/colour extremes
+- [ ] Content-aware fill sampling brush on overlay; rotation/scale/mirror adaptation verification
+
+### Collaboration, cloud, accessibility, i18n
+- [ ] Comment pins move with layer transform; resolved comments filter; @mention notification delivery
+- [ ] Co-edit presence: remote selection outlines, layer lock indicators, follow mode
+- [ ] Version history restore creates new version; named versions; version compare visual diff
+- [ ] Screen reader: tool announcements, layer navigation, slider values, dialog focus order
+- [ ] Keyboard-only: complete edit task (open, select, adjust, export) without pointer
+- [ ] EN/CS/SK: full UI string coverage report, no untranslated fallback in shipped strings, locale dates/numbers in dialogs
+- [ ] CS/SK keyboard layout tool shortcuts; diacritics input in type/rename/search fields
+- [ ] High-contrast + reduced-motion + UI scale 100–200% without clipped panels
+
+### Performance & reliability
+- [ ] Cold panel open from idle-prefetched chunk; document open progressive tile render
+- [ ] Autosave does not block painting; background export progress + completion toast
+- [ ] Server restart mid-session: document recovered from journal, client reconnects
+- [ ] Operation log replay reproduces document byte-identical composite (determinism check)
+- [ ] Memory ceiling: graceful tile eviction, clear error before OOM, scratch usage readout accurate

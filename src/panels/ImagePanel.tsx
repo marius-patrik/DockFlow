@@ -1,5 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Brush, Eraser, Eye, EyeOff, Plus, Trash2 } from 'lucide-react';
+import {
+  Brush,
+  Eraser,
+  Eye,
+  EyeOff,
+  Hand,
+  Lasso,
+  PaintBucket,
+  Pipette,
+  Plus,
+  RectangleHorizontal,
+  Circle,
+  Trash2,
+  Blend,
+} from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ColorPicker } from '@/components/ColorPicker';
 import { PanelEmpty, PanelLoading, SignInRequired } from '@/components/PanelStates';
@@ -20,6 +34,7 @@ async function renderWebGpu(
   doc: Doc,
   preview: { x: number; y: number }[],
   brush: { size: number; color: string; erase: boolean },
+  view: { zoom: number; panX: number; panY: number } = { zoom: 1, panX: 0, panY: 0 },
 ) {
   const gpu = (navigator as unknown as { gpu?: GPU }).gpu;
   if (!gpu) throw new Error('WebGPU unavailable in this browser');
@@ -83,9 +98,10 @@ async function renderWebGpu(
       fragment: { module: shader, entryPoint: 'fs', targets: [{ format, blend: blendFor(mode) }] },
       primitive: { topology: 'triangle-strip' },
     });
-  const scale = Math.min(canvas.width / doc.width, canvas.height / doc.height);
-  const ox = (canvas.width - doc.width * scale) / 2,
-    oy = (canvas.height - doc.height * scale) / 2;
+  const fit = Math.min(canvas.width / doc.width, canvas.height / doc.height);
+  const scale = fit * view.zoom;
+  const ox = (canvas.width - doc.width * scale) / 2 + view.panX * devicePixelRatio,
+    oy = (canvas.height - doc.height * scale) / 2 + view.panY * devicePixelRatio;
   const toClip = (x: number, y: number, w: number, h: number) =>
     new Float32Array([
       ((ox + x * scale) / canvas.width) * 2 - 1,
@@ -139,7 +155,17 @@ async function renderWebGpu(
   for (const layer of doc.layers) {
     if (!layer.visible) continue;
     const blob = await (await fetch(`data:image/png;base64,${layer.pngBase64}`)).blob();
-    const bitmap = await createImageBitmap(blob);
+    let bitmap = await createImageBitmap(blob);
+    if (layer.maskPngBase64 && layer.maskEnabled !== false) {
+      const maskBlob = await (await fetch(`data:image/png;base64,${layer.maskPngBase64}`)).blob();
+      const maskBitmap = await createImageBitmap(maskBlob);
+      const off = new OffscreenCanvas(doc.width, doc.height);
+      const octx = off.getContext('2d')!;
+      octx.drawImage(bitmap, 0, 0);
+      octx.globalCompositeOperation = 'destination-in';
+      octx.drawImage(maskBitmap, 0, 0);
+      bitmap = await createImageBitmap(off);
+    }
     for (let ty = 0; ty < doc.height; ty += TILE)
       for (let tx = 0; tx < doc.width; tx += TILE) {
         const w = Math.min(TILE, doc.width - tx),
@@ -180,13 +206,43 @@ const fileToBase64 = async (file: File) => {
   return btoa(s);
 };
 
+const hexToRgb = (hex: string) => {
+  const n = parseInt(hex.slice(1, 7), 16);
+  return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+};
+
 export function ImagePanel() {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const [docId, setDocId] = useState<string | null>(null);
   const [activeLayer, setActiveLayer] = useState<string | null>(null);
-  const [tool, setTool] = useState<'brush' | 'eraser'>('brush');
+  type Tool =
+    'brush' | 'eraser' | 'eyedropper' | 'gradient' | 'fill' | 'rect' | 'ellipse' | 'lasso' | 'hand';
+  const [tool, setTool] = useState<Tool>('brush');
+  const [bgColor, setBgColor] = useState('#ffffff');
+  const [view, setView] = useState({ zoom: 1, panX: 0, panY: 0 });
+  const [editTarget, setEditTarget] = useState<'layer' | 'mask'>('layer');
+  const [gradientStyle, setGradientStyle] = useState<'linear' | 'radial'>('linear');
+  const [feather, setFeather] = useState(0);
+  const [newDocForm, setNewDocForm] = useState({
+    name: 'Untitled',
+    width: 1024,
+    height: 768,
+    background: 'white' as 'white' | 'black' | 'transparent' | 'color',
+    resolution: 72,
+  });
+  const [exportForm, setExportForm] = useState({
+    format: 'png' as 'png' | 'jpeg' | 'webp' | 'tiff' | 'gif' | 'avif',
+    quality: 90,
+    scale: 1,
+  });
+  const [adj, setAdj] = useState({ brightness: 0, contrast: 0, saturation: 0, hue: 0 });
+  const dragRef = useRef<{
+    start: { x: number; y: number };
+    points: { x: number; y: number }[];
+    panStart?: { x: number; y: number; panX: number; panY: number };
+  } | null>(null);
   const [size, setSize] = useState(24);
   const [hardness, setHardness] = useState(0.8);
   const [opacity, setOpacity] = useState(1);
@@ -259,20 +315,49 @@ export function ImagePanel() {
   const brushStroke = useMutation(
     trpc.image.brushStroke.mutationOptions({ onSuccess: invalidate }),
   );
+  const onDone = { onSuccess: invalidate };
+  const duplicateLayer = useMutation(trpc.image.duplicateLayer.mutationOptions(onDone));
+  const mergeDown = useMutation(trpc.image.mergeDown.mutationOptions(onDone));
+  const flatten = useMutation(trpc.image.flatten.mutationOptions(onDone));
+  const fill = useMutation(trpc.image.fill.mutationOptions(onDone));
+  const gradient = useMutation(trpc.image.gradient.mutationOptions(onDone));
+  const setSelection = useMutation(trpc.image.setSelection.mutationOptions(onDone));
+  const invertSelection = useMutation(trpc.image.invertSelection.mutationOptions(onDone));
+  const addMask = useMutation(trpc.image.addMask.mutationOptions(onDone));
+  const applyMask = useMutation(trpc.image.applyMask.mutationOptions(onDone));
+  const deleteMask = useMutation(trpc.image.deleteMask.mutationOptions(onDone));
+  const invertMask = useMutation(trpc.image.invertMask.mutationOptions(onDone));
+  const crop = useMutation(trpc.image.crop.mutationOptions(onDone));
+  const resizeImage = useMutation(trpc.image.resizeImage.mutationOptions(onDone));
+  const resizeCanvas = useMutation(trpc.image.resizeCanvas.mutationOptions(onDone));
+  const rotate = useMutation(trpc.image.rotate.mutationOptions(onDone));
+  const trim = useMutation(trpc.image.trim.mutationOptions(onDone));
+  const adjust = useMutation(trpc.image.adjust.mutationOptions(onDone));
+  const undo = useMutation(trpc.image.undo.mutationOptions(onDone));
+  const redo = useMutation(trpc.image.redo.mutationOptions(onDone));
+  const exportImage = useMutation(
+    trpc.image.exportImage.mutationOptions({
+      onSuccess: (d) => download(d.name, d.dataBase64, 'application/octet-stream'),
+    }),
+  );
 
   useEffect(() => {
     if (!doc || !canvasRef.current) return;
     const canvas = canvasRef.current;
     canvas.width = canvas.clientWidth * devicePixelRatio;
     canvas.height = canvas.clientHeight * devicePixelRatio;
-    renderWebGpu(canvas, doc, [], { size, color, erase: tool === 'eraser' }).catch((e: Error) =>
-      setError(e.message),
+    renderWebGpu(canvas, doc, [], { size, color, erase: tool === 'eraser' }, view).catch(
+      (e: Error) => setError(e.message),
     );
-  }, [doc, size, color, tool]);
+  }, [doc, size, color, tool, view]);
 
   const newDoc = useCallback(
-    () => create.mutate({ name: 'Untitled', width: 1024, height: 768 }),
-    [create],
+    () =>
+      create.mutate({
+        ...newDocForm,
+        backgroundColor: hexToRgb(color),
+      }),
+    [create, newDocForm, color],
   );
   useToolbarContributions('image', [
     { id: 'image.new', label: 'New image', onSelect: newDoc },
@@ -290,6 +375,56 @@ export function ImagePanel() {
       onSelect: () => docId && exportPng.mutate({ id: docId }),
     },
     {
+      id: 'edit.undo',
+      label: 'Undo',
+      shortcut: 'mod+z',
+      disabled: !docId,
+      onSelect: () => docId && undo.mutate({ id: docId }),
+    },
+    {
+      id: 'edit.redo',
+      label: 'Redo',
+      shortcut: 'mod+shift+z',
+      disabled: !docId,
+      onSelect: () => docId && redo.mutate({ id: docId }),
+    },
+    {
+      id: 'image.selectAll',
+      label: 'Select all',
+      disabled: !doc,
+      onSelect: () =>
+        docId &&
+        doc &&
+        setSelection.mutate({
+          id: docId,
+          selection: { kind: 'rect', x: 0, y: 0, width: doc.width, height: doc.height },
+        }),
+    },
+    {
+      id: 'image.deselect',
+      label: 'Deselect',
+      disabled: !docId,
+      onSelect: () => docId && setSelection.mutate({ id: docId, selection: null }),
+    },
+    {
+      id: 'image.invertSelection',
+      label: 'Invert selection',
+      disabled: !docId,
+      onSelect: () => docId && invertSelection.mutate({ id: docId }),
+    },
+    {
+      id: 'image.flatten',
+      label: 'Flatten image',
+      disabled: !docId,
+      onSelect: () => docId && flatten.mutate({ id: docId }),
+    },
+    {
+      id: 'image.trim',
+      label: 'Trim transparent',
+      disabled: !docId,
+      onSelect: () => docId && trim.mutate({ id: docId }),
+    },
+    {
       id: 'image.addLayer',
       label: 'New layer',
       disabled: !docId,
@@ -297,13 +432,51 @@ export function ImagePanel() {
     },
   ]);
 
-  if (!session) return <SignInRequired />;
-  if (list.isLoading) return <PanelLoading label="Loading images…" />;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest('input,textarea,select,[contenteditable]')) return;
+      const mod = e.metaKey || e.ctrlKey;
+      if (mod && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (docId) (e.shiftKey ? redo : undo).mutate({ id: docId });
+      } else if (mod && e.key.toLowerCase() === 'a' && doc && docId) {
+        e.preventDefault();
+        setSelection.mutate({
+          id: docId,
+          selection: { kind: 'rect', x: 0, y: 0, width: doc.width, height: doc.height },
+        });
+      } else if (mod && e.key.toLowerCase() === 'd' && docId) {
+        e.preventDefault();
+        setSelection.mutate({ id: docId, selection: null });
+      } else if (!mod) {
+        const tools: Record<string, Tool> = {
+          b: 'brush',
+          e: 'eraser',
+          i: 'eyedropper',
+          g: 'gradient',
+          m: 'rect',
+          l: 'lasso',
+          h: 'hand',
+        };
+        const t = tools[e.key.toLowerCase()];
+        if (t) setTool(t);
+        else if (e.key.toLowerCase() === 'x') {
+          setColor(bgColor);
+          setBgColor(color);
+        } else if (e.key.toLowerCase() === 'd') {
+          setColor('#000000');
+          setBgColor('#ffffff');
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [doc, docId, color, bgColor, undo, redo, setSelection]);
   const toDocCoords = (e: React.PointerEvent) => {
     const rect = canvasRef.current!.getBoundingClientRect();
-    const scale = Math.min(rect.width / doc!.width, rect.height / doc!.height);
-    const ox = (rect.width - doc!.width * scale) / 2,
-      oy = (rect.height - doc!.height * scale) / 2;
+    const scale = Math.min(rect.width / doc!.width, rect.height / doc!.height) * view.zoom;
+    const ox = (rect.width - doc!.width * scale) / 2 + view.panX,
+      oy = (rect.height - doc!.height * scale) / 2 + view.panY;
     return {
       x: (e.clientX - rect.left - ox) / scale,
       y: (e.clientY - rect.top - oy) / scale,
@@ -320,23 +493,103 @@ export function ImagePanel() {
     overlay.height = overlay.clientHeight;
     const ctx = overlay.getContext('2d');
     if (!ctx) return;
-    const scale = Math.min(overlay.width / doc.width, overlay.height / doc.height);
-    const ox = (overlay.width - doc.width * scale) / 2,
-      oy = (overlay.height - doc.height * scale) / 2;
+    const scale = Math.min(overlay.width / doc.width, overlay.height / doc.height) * view.zoom;
+    const ox = (overlay.width - doc.width * scale) / 2 + view.panX,
+      oy = (overlay.height - doc.height * scale) / 2 + view.panY;
+    const px = (x: number) => ox + x * scale;
+    const py = (y: number) => oy + y * scale;
+    // selection marching ants (dashed)
+    const sel = doc.selection;
+    if (sel) {
+      ctx.save();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      if (sel.kind === 'rect')
+        ctx.rect(px(sel.x), py(sel.y), sel.width * scale, sel.height * scale);
+      else if (sel.kind === 'ellipse')
+        ctx.ellipse(
+          px(sel.x + sel.width / 2),
+          py(sel.y + sel.height / 2),
+          (sel.width / 2) * scale,
+          (sel.height / 2) * scale,
+          0,
+          0,
+          Math.PI * 2,
+        );
+      else if (sel.points?.length) {
+        sel.points.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(px(pt.x), py(pt.y));
+          else ctx.lineTo(px(pt.x), py(pt.y));
+        });
+        ctx.closePath();
+      }
+      ctx.stroke();
+      ctx.strokeStyle = '#000';
+      ctx.lineDashOffset = 4;
+      ctx.stroke();
+      ctx.restore();
+    }
+    const drag = dragRef.current;
+    if (
+      drag &&
+      (tool === 'rect' || tool === 'ellipse' || tool === 'lasso' || tool === 'gradient')
+    ) {
+      ctx.save();
+      ctx.strokeStyle = tool === 'gradient' ? color : '#4da3ff';
+      ctx.lineWidth = tool === 'gradient' ? 2 : 1;
+      ctx.setLineDash(tool === 'gradient' ? [] : [4, 4]);
+      ctx.beginPath();
+      const a = drag.start;
+      const b = drag.points[drag.points.length - 1] ?? a;
+      if (tool === 'rect')
+        ctx.rect(
+          px(Math.min(a.x, b.x)),
+          py(Math.min(a.y, b.y)),
+          Math.abs(b.x - a.x) * scale,
+          Math.abs(b.y - a.y) * scale,
+        );
+      else if (tool === 'ellipse')
+        ctx.ellipse(
+          px((a.x + b.x) / 2),
+          py((a.y + b.y) / 2),
+          (Math.abs(b.x - a.x) / 2) * scale,
+          (Math.abs(b.y - a.y) / 2) * scale,
+          0,
+          0,
+          Math.PI * 2,
+        );
+      else {
+        drag.points.forEach((pt, i) => {
+          if (i === 0) ctx.moveTo(px(pt.x), py(pt.y));
+          else ctx.lineTo(px(pt.x), py(pt.y));
+        });
+        if (tool === 'lasso') ctx.closePath();
+      }
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (!strokeRef.current.length) return;
     ctx.strokeStyle = tool === 'eraser' ? 'rgba(255,0,0,0.5)' : color;
     ctx.lineWidth = size * scale;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.globalAlpha = opacity * 0.8;
     ctx.beginPath();
-    strokeRef.current.forEach((p, i) => {
-      const x = ox + p.x * scale,
-        y = oy + p.y * scale;
-      if (i === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
+    strokeRef.current.forEach((pt, i) => {
+      if (i === 0) ctx.moveTo(px(pt.x), py(pt.y));
+      else ctx.lineTo(px(pt.x), py(pt.y));
     });
     ctx.stroke();
   };
+  // biome-ignore lint/correctness/useExhaustiveDependencies: redraw overlay when doc/view change
+  useEffect(() => {
+    drawPreview();
+  }, [doc, view]);
+  if (!session) return <SignInRequired />;
+  if (list.isLoading) return <PanelLoading label="Loading images…" />;
   return (
     <div className="flex h-full min-h-0">
       <input
@@ -352,24 +605,64 @@ export function ImagePanel() {
           else importImage.mutate({ name: file.name, dataBase64 });
         }}
       />
-      <div className="flex w-12 flex-col items-center gap-1 border-r p-1">
-        <Button
-          size="icon"
-          variant={tool === 'brush' ? 'default' : 'ghost'}
-          aria-label="Brush"
-          onClick={() => setTool('brush')}
-        >
-          <Brush className="size-4" />
-        </Button>
-        <Button
-          size="icon"
-          variant={tool === 'eraser' ? 'default' : 'ghost'}
-          aria-label="Eraser"
-          onClick={() => setTool('eraser')}
-        >
-          <Eraser className="size-4" />
-        </Button>
+      <div className="flex w-12 flex-col items-center gap-1 overflow-y-auto border-r p-1">
+        {(
+          [
+            ['brush', Brush, 'Brush (B)'],
+            ['eraser', Eraser, 'Eraser (E)'],
+            ['eyedropper', Pipette, 'Eyedropper (I), Alt = background'],
+            ['gradient', Blend, 'Gradient (G)'],
+            ['fill', PaintBucket, 'Fill'],
+            ['rect', RectangleHorizontal, 'Rectangular marquee (M)'],
+            ['ellipse', Circle, 'Elliptical marquee'],
+            ['lasso', Lasso, 'Lasso (L)'],
+            ['hand', Hand, 'Hand / pan (H)'],
+          ] as const
+        ).map(([id, Icon, label]) => (
+          <Button
+            key={id}
+            size="icon"
+            variant={tool === id ? 'default' : 'ghost'}
+            aria-label={label}
+            onClick={() => setTool(id)}
+          >
+            <Icon className="size-4" />
+          </Button>
+        ))}
         <ColorPicker value={color} onChange={setColor} label="Foreground colour" />
+        <ColorPicker value={bgColor} onChange={setBgColor} label="Background colour" />
+        <button
+          type="button"
+          className="text-xs text-muted-foreground"
+          aria-label="Swap foreground and background (X)"
+          onClick={() => {
+            setColor(bgColor);
+            setBgColor(color);
+          }}
+        >
+          ⇄
+        </button>
+        <div className="mt-1 flex flex-wrap justify-center gap-0.5">
+          {[
+            '#000000',
+            '#ffffff',
+            '#ff0000',
+            '#ff8000',
+            '#ffff00',
+            '#00c000',
+            '#0080ff',
+            '#8000ff',
+          ].map((c) => (
+            <button
+              key={c}
+              type="button"
+              aria-label={`Swatch ${c}`}
+              className="size-3.5 rounded-sm border"
+              style={{ background: c }}
+              onClick={() => setColor(c)}
+            />
+          ))}
+        </div>
       </div>
       <div className="relative min-w-0 flex-1">
         {!doc ? (
@@ -391,33 +684,141 @@ export function ImagePanel() {
             <canvas
               ref={overlayRef}
               className="absolute inset-0 size-full touch-none"
-              onPointerDown={(e) => {
-                if (!activeLayer) return;
+              style={{ cursor: tool === 'hand' ? 'grab' : 'crosshair' }}
+              onWheel={(e) => {
+                if (e.ctrlKey || e.metaKey) {
+                  e.preventDefault();
+                  setView((v) => ({
+                    ...v,
+                    zoom: Math.max(0.05, Math.min(32, v.zoom * (e.deltaY < 0 ? 1.1 : 0.9))),
+                  }));
+                }
+              }}
+              onPointerDown={async (e) => {
+                if (!doc || !docId) return;
                 (e.target as HTMLElement).setPointerCapture(e.pointerId);
-                strokeRef.current = [toDocCoords(e)];
+                const pt = toDocCoords(e);
+                if (tool === 'hand') {
+                  dragRef.current = {
+                    start: pt,
+                    points: [pt],
+                    panStart: { x: e.clientX, y: e.clientY, panX: view.panX, panY: view.panY },
+                  };
+                  return;
+                }
+                if (tool === 'eyedropper') {
+                  const sampled = await queryClient.fetchQuery(
+                    trpc.image.sampleColor.queryOptions({ id: docId, x: pt.x, y: pt.y, size: 3 }),
+                  );
+                  if (e.altKey) setBgColor(sampled.hex);
+                  else setColor(sampled.hex);
+                  return;
+                }
+                if (tool === 'fill') {
+                  if (activeLayer)
+                    fill.mutate({
+                      id: docId,
+                      layerId: activeLayer,
+                      color: hexToRgb(color),
+                      opacity,
+                    });
+                  return;
+                }
+                if (
+                  tool === 'rect' ||
+                  tool === 'ellipse' ||
+                  tool === 'lasso' ||
+                  tool === 'gradient'
+                ) {
+                  dragRef.current = { start: pt, points: [pt] };
+                  return;
+                }
+                if (!activeLayer) return;
+                strokeRef.current = [pt];
                 drawPreview();
               }}
               onPointerMove={(e) => {
-                if (!strokeRef.current.length) return;
-                strokeRef.current.push(toDocCoords(e));
+                const pt = doc ? toDocCoords(e) : null;
+                if (dragRef.current?.panStart) {
+                  const p0 = dragRef.current.panStart;
+                  setView((v) => ({
+                    ...v,
+                    panX: p0.panX + e.clientX - p0.x,
+                    panY: p0.panY + e.clientY - p0.y,
+                  }));
+                  return;
+                }
+                if (dragRef.current && pt) {
+                  dragRef.current.points.push(pt);
+                  drawPreview();
+                  return;
+                }
+                if (!strokeRef.current.length || !pt) return;
+                strokeRef.current.push(pt);
                 drawPreview();
               }}
               onPointerUp={() => {
+                const drag = dragRef.current;
+                dragRef.current = null;
+                if (drag && docId && doc) {
+                  const a = drag.start;
+                  const b = drag.points[drag.points.length - 1] ?? a;
+                  if (tool === 'gradient' && activeLayer) {
+                    gradient.mutate({
+                      id: docId,
+                      layerId: activeLayer,
+                      from: a,
+                      to: b,
+                      colorA: hexToRgb(color),
+                      colorB: hexToRgb(bgColor),
+                      style: gradientStyle,
+                      opacity,
+                    });
+                  } else if (tool === 'rect' || tool === 'ellipse') {
+                    setSelection.mutate({
+                      id: docId,
+                      selection: {
+                        kind: tool,
+                        x: Math.min(a.x, b.x),
+                        y: Math.min(a.y, b.y),
+                        width: Math.abs(b.x - a.x),
+                        height: Math.abs(b.y - a.y),
+                        feather,
+                      },
+                    });
+                  } else if (tool === 'lasso' && drag.points.length > 2) {
+                    const xs = drag.points.map((pt) => pt.x);
+                    const ys = drag.points.map((pt) => pt.y);
+                    setSelection.mutate({
+                      id: docId,
+                      selection: {
+                        kind: 'polygon',
+                        x: Math.min(...xs),
+                        y: Math.min(...ys),
+                        width: Math.max(...xs) - Math.min(...xs),
+                        height: Math.max(...ys) - Math.min(...ys),
+                        points: drag.points,
+                        feather,
+                      },
+                    });
+                  }
+                  drawPreview();
+                  return;
+                }
                 const points = strokeRef.current;
                 strokeRef.current = [];
-                const overlay = overlayRef.current;
-                overlay?.getContext('2d')?.clearRect(0, 0, overlay.width, overlay.height);
+                drawPreview();
                 if (!docId || !activeLayer || !points.length) return;
-                const n = parseInt(color.slice(1), 16);
                 brushStroke.mutate({
                   id: docId,
                   layerId: activeLayer,
                   points,
                   size,
                   hardness,
-                  color: { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 },
+                  color: hexToRgb(color),
                   opacity,
                   erase: tool === 'eraser',
+                  target: editTarget,
                 });
               }}
             />
@@ -429,7 +830,7 @@ export function ImagePanel() {
           </div>
         )}
       </div>
-      <div className="flex w-56 flex-col gap-2 border-l p-2 text-sm">
+      <div className="flex w-60 flex-col gap-2 overflow-y-auto border-l p-2 text-sm">
         <label>
           Size {size}px
           <input
@@ -463,6 +864,362 @@ export function ImagePanel() {
             className="w-full"
           />
         </label>
+        <details>
+          <summary className="cursor-pointer font-medium">New document</summary>
+          <div className="mt-1 flex flex-col gap-1">
+            <select
+              aria-label="Preset"
+              className="bg-transparent"
+              onChange={(e) => {
+                const presets: Record<string, [number, number, number]> = {
+                  photo: [3000, 2000, 300],
+                  web: [1920, 1080, 72],
+                  mobile: [1170, 2532, 72],
+                  a4: [2480, 3508, 300],
+                  square: [2048, 2048, 72],
+                };
+                const preset = presets[e.target.value];
+                if (preset)
+                  setNewDocForm((f) => ({
+                    ...f,
+                    width: preset[0],
+                    height: preset[1],
+                    resolution: preset[2],
+                  }));
+              }}
+            >
+              <option value="">Custom</option>
+              <option value="photo">Photo 3000×2000</option>
+              <option value="web">Web 1920×1080</option>
+              <option value="mobile">Mobile 1170×2532</option>
+              <option value="a4">A4 300ppi</option>
+              <option value="square">Square 2048</option>
+            </select>
+            <div className="flex gap-1">
+              <input
+                aria-label="Width"
+                type="number"
+                className="w-full bg-transparent"
+                value={newDocForm.width}
+                onChange={(e) => setNewDocForm((f) => ({ ...f, width: +e.target.value }))}
+              />
+              <input
+                aria-label="Height"
+                type="number"
+                className="w-full bg-transparent"
+                value={newDocForm.height}
+                onChange={(e) => setNewDocForm((f) => ({ ...f, height: +e.target.value }))}
+              />
+              <input
+                aria-label="Resolution ppi"
+                type="number"
+                className="w-full bg-transparent"
+                value={newDocForm.resolution}
+                onChange={(e) => setNewDocForm((f) => ({ ...f, resolution: +e.target.value }))}
+              />
+            </div>
+            <select
+              aria-label="Background"
+              className="bg-transparent"
+              value={newDocForm.background}
+              onChange={(e) =>
+                setNewDocForm((f) => ({ ...f, background: e.target.value as typeof f.background }))
+              }
+            >
+              <option value="white">White</option>
+              <option value="black">Black</option>
+              <option value="transparent">Transparent</option>
+              <option value="color">Foreground colour</option>
+            </select>
+            <Button size="sm" onClick={newDoc}>
+              Create
+            </Button>
+          </div>
+        </details>
+        <div className="flex items-center gap-1">
+          <span className="text-xs text-muted-foreground">Zoom {Math.round(view.zoom * 100)}%</span>
+          <Button size="sm" variant="ghost" onClick={() => setView({ zoom: 1, panX: 0, panY: 0 })}>
+            Fit
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setView((v) => ({ ...v, zoom: v.zoom * 1.25 }))}
+          >
+            +
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            onClick={() => setView((v) => ({ ...v, zoom: Math.max(0.05, v.zoom / 1.25) }))}
+          >
+            −
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={!docId}
+            onClick={() => docId && undo.mutate({ id: docId })}
+          >
+            Undo
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            disabled={!docId}
+            onClick={() => docId && redo.mutate({ id: docId })}
+          >
+            Redo
+          </Button>
+        </div>
+        <label>
+          Gradient
+          <select
+            aria-label="Gradient style"
+            className="ml-1 bg-transparent"
+            value={gradientStyle}
+            onChange={(e) => setGradientStyle(e.target.value as 'linear' | 'radial')}
+          >
+            <option value="linear">Linear</option>
+            <option value="radial">Radial</option>
+          </select>
+        </label>
+        <label>
+          Selection feather {feather}px
+          <input
+            type="range"
+            min={0}
+            max={100}
+            value={feather}
+            onChange={(e) => setFeather(+e.target.value)}
+            className="w-full"
+          />
+        </label>
+        {doc && (
+          <details>
+            <summary className="cursor-pointer font-medium">Image / canvas</summary>
+            <div className="mt-1 flex flex-col gap-1">
+              <div className="flex flex-wrap gap-1">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => docId && rotate.mutate({ id: docId, op: 'ccw' })}
+                >
+                  ⟲ 90°
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => docId && rotate.mutate({ id: docId, op: 'cw' })}
+                >
+                  ⟳ 90°
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => docId && rotate.mutate({ id: docId, op: '180' })}
+                >
+                  180°
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => docId && rotate.mutate({ id: docId, op: 'flipH' })}
+                >
+                  Flip H
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => docId && rotate.mutate({ id: docId, op: 'flipV' })}
+                >
+                  Flip V
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => docId && trim.mutate({ id: docId })}
+                >
+                  Trim
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!doc.selection}
+                  onClick={() =>
+                    docId &&
+                    doc.selection &&
+                    crop.mutate({
+                      id: docId,
+                      x: doc.selection.x,
+                      y: doc.selection.y,
+                      width: doc.selection.width,
+                      height: doc.selection.height,
+                    })
+                  }
+                >
+                  Crop to selection
+                </Button>
+              </div>
+              <div className="flex gap-1">
+                <input
+                  aria-label="Image width"
+                  type="number"
+                  className="w-full bg-transparent"
+                  defaultValue={doc.width}
+                  id="image-resize-w"
+                />
+                <input
+                  aria-label="Image height"
+                  type="number"
+                  className="w-full bg-transparent"
+                  defaultValue={doc.height}
+                  id="image-resize-h"
+                />
+              </div>
+              <div className="flex gap-1">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    const w = +(document.getElementById('image-resize-w') as HTMLInputElement)
+                      .value;
+                    const h = +(document.getElementById('image-resize-h') as HTMLInputElement)
+                      .value;
+                    if (docId) resizeImage.mutate({ id: docId, width: w, height: h });
+                  }}
+                >
+                  Resize image
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => {
+                    const w = +(document.getElementById('image-resize-w') as HTMLInputElement)
+                      .value;
+                    const h = +(document.getElementById('image-resize-h') as HTMLInputElement)
+                      .value;
+                    if (docId)
+                      resizeCanvas.mutate({ id: docId, width: w, height: h, anchor: 'center' });
+                  }}
+                >
+                  Resize canvas
+                </Button>
+              </div>
+            </div>
+          </details>
+        )}
+        {doc && activeLayer && (
+          <details>
+            <summary className="cursor-pointer font-medium">Adjustments</summary>
+            <div className="mt-1 flex flex-col gap-1">
+              {(['brightness', 'contrast', 'saturation'] as const).map((key) => (
+                <label key={key} className="capitalize">
+                  {key}
+                  <input
+                    type="range"
+                    min={-100}
+                    max={100}
+                    value={adj[key] * 100}
+                    onChange={(e) => setAdj((a) => ({ ...a, [key]: +e.target.value / 100 }))}
+                    className="w-full"
+                  />
+                </label>
+              ))}
+              <label>
+                Hue
+                <input
+                  type="range"
+                  min={-180}
+                  max={180}
+                  value={adj.hue}
+                  onChange={(e) => setAdj((a) => ({ ...a, hue: +e.target.value }))}
+                  className="w-full"
+                />
+              </label>
+              <div className="flex gap-1">
+                <Button
+                  size="sm"
+                  className="flex-1"
+                  onClick={() =>
+                    docId && adjust.mutate({ id: docId, layerId: activeLayer, ...adj })
+                  }
+                >
+                  Apply
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    docId && adjust.mutate({ id: docId, layerId: activeLayer, invert: true })
+                  }
+                >
+                  Invert
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    docId && adjust.mutate({ id: docId, layerId: activeLayer, grayscale: true })
+                  }
+                >
+                  B&W
+                </Button>
+              </div>
+            </div>
+          </details>
+        )}
+        {doc && (
+          <details>
+            <summary className="cursor-pointer font-medium">Export</summary>
+            <div className="mt-1 flex flex-col gap-1">
+              <select
+                aria-label="Export format"
+                className="bg-transparent"
+                value={exportForm.format}
+                onChange={(e) =>
+                  setExportForm((f) => ({ ...f, format: e.target.value as typeof f.format }))
+                }
+              >
+                {['png', 'jpeg', 'webp', 'tiff', 'gif', 'avif'].map((f) => (
+                  <option key={f} value={f}>
+                    {f.toUpperCase()}
+                  </option>
+                ))}
+              </select>
+              <label>
+                Quality {exportForm.quality}
+                <input
+                  type="range"
+                  min={1}
+                  max={100}
+                  value={exportForm.quality}
+                  onChange={(e) => setExportForm((f) => ({ ...f, quality: +e.target.value }))}
+                  className="w-full"
+                />
+              </label>
+              <label>
+                Scale {exportForm.scale}×
+                <input
+                  type="range"
+                  min={25}
+                  max={400}
+                  value={exportForm.scale * 100}
+                  onChange={(e) => setExportForm((f) => ({ ...f, scale: +e.target.value / 100 }))}
+                  className="w-full"
+                />
+              </label>
+              <Button
+                size="sm"
+                onClick={() => docId && exportImage.mutate({ id: docId, ...exportForm })}
+              >
+                Export
+              </Button>
+            </div>
+          </details>
+        )}
         <div className="flex items-center justify-between font-medium">
           Layers
           <Button
@@ -501,6 +1258,7 @@ export function ImagePanel() {
                 onClick={() => setActiveLayer(layer.id)}
               >
                 {layer.name}
+                {layer.maskPngBase64 ? ' ▦' : ''}
               </button>
               <select
                 aria-label="Blend mode"
@@ -540,9 +1298,120 @@ export function ImagePanel() {
             </div>
           ))}
         </div>
+        {doc && activeLayer && (
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-wrap gap-1">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => docId && duplicateLayer.mutate({ id: docId, layerId: activeLayer })}
+              >
+                Duplicate
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => docId && mergeDown.mutate({ id: docId, layerId: activeLayer })}
+              >
+                Merge ↓
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => docId && flatten.mutate({ id: docId })}
+              >
+                Flatten
+              </Button>
+            </div>
+            <div className="flex flex-wrap gap-1">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  docId && addMask.mutate({ id: docId, layerId: activeLayer, mode: 'reveal' })
+                }
+              >
+                Mask reveal
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  docId && addMask.mutate({ id: docId, layerId: activeLayer, mode: 'hide' })
+                }
+              >
+                Mask hide
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={!doc.selection}
+                onClick={() =>
+                  docId && addMask.mutate({ id: docId, layerId: activeLayer, mode: 'selection' })
+                }
+              >
+                Mask from selection
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => docId && applyMask.mutate({ id: docId, layerId: activeLayer })}
+              >
+                Apply mask
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => docId && invertMask.mutate({ id: docId, layerId: activeLayer })}
+              >
+                Invert mask
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => docId && deleteMask.mutate({ id: docId, layerId: activeLayer })}
+              >
+                Delete mask
+              </Button>
+            </div>
+            <label>
+              Paint target
+              <select
+                aria-label="Paint target"
+                className="ml-1 bg-transparent"
+                value={editTarget}
+                onChange={(e) => setEditTarget(e.target.value as 'layer' | 'mask')}
+              >
+                <option value="layer">Layer</option>
+                <option value="mask">Mask</option>
+              </select>
+            </label>
+            <label>
+              Layer opacity
+              <input
+                type="range"
+                min={0}
+                max={100}
+                value={Math.round(
+                  (doc.layers.find((l) => l.id === activeLayer)?.opacity ?? 1) * 100,
+                )}
+                onChange={(e) =>
+                  docId &&
+                  updateLayer.mutate({
+                    id: docId,
+                    layerId: activeLayer,
+                    opacity: +e.target.value / 100,
+                  })
+                }
+                className="w-full"
+              />
+            </label>
+          </div>
+        )}
         {doc && (
           <div className="text-xs text-muted-foreground">
-            {doc.name} · {doc.width}×{doc.height}
+            {doc.name} · {doc.width}×{doc.height} · {doc.resolution ?? 72}ppi ·{' '}
+            {Math.round(view.zoom * 100)}%
           </div>
         )}
         {(list.data?.length ?? 0) > 1 && (

@@ -1,6 +1,6 @@
 # Photoshop-Parity Raster Image Editor — Plan + Contract
 
-Status: **slice 1 landed** (2026-12-27): Patrik chose WebGPU + ag-psd +
+Status: **slice 2 landed** (2026-12-27): painting core — rect/ellipse/lasso selections (feather/invert, marching-ants overlay, brush/fill/gradient/adjust respect selection), layer masks (reveal/hide/from-selection/apply/invert/delete/enable, paint-on-mask), gradient (linear/radial fg→bg) + fill, eyedropper (3×3, Alt=background), fg/bg swap + swatches, server undo/redo history (30 states), duplicate/merge-down/flatten, crop-to-selection, image/canvas resize, rotate/flip/trim, brightness/contrast/saturation/hue/invert/grayscale adjustments, Export As PNG/JPEG/WebP/TIFF/GIF/AVIF with quality+scale, new-document presets/background/resolution, zoom/pan (wheel/hand/fit). All ops server-side in `image-core.ts`, exposed as `image.*` tRPC → MCP tools; verified by `scripts/image-smoke.ts`. Compound parity boxes stay unchecked until every clause verifies. Slice 1 landed (2026-12-27): Patrik chose WebGPU + ag-psd +
 sharp + custom brush. Panel `image`, WebGPU 256px tile renderer, layers
 (add/delete/reorder/visibility/blend/opacity), brush/eraser server engine,
 PSD open/save (ag-psd), sharp import/composite/PNG export, MCP tools via

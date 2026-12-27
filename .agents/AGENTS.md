@@ -520,6 +520,12 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 ## Maintenance log
 
+- 2026-12-27: Image slice 2 (painting core): selections/masks/gradient/fill/
+  eyedropper/history/duplicate-merge-flatten/crop-resize-rotate-trim/
+  adjustments/multi-format export/new-doc presets/zoom-pan, all server-side
+  `image.*` (MCP auto-exposed), smoke `scripts/image-smoke.ts`. History is
+  per-document JSON snapshots (30) beside the document in `data/image-docs/`.
+
 - 2026-12-27: Document parity Font slice: subscript/superscript marks
   (Ctrl+= / Ctrl+Shift+=, mutually exclusive), font colour (standard
   palette + Automatic + custom react-colorful bar), Change Case submenu
@@ -889,3 +895,12 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   pre-transcode + segment cache design. No implementation or deps
   until Patrik picks D1–D7 (load-bearing: D1 hls.js vs Shaka, D2 ffmpeg
   distribution/licence, D4 JASSUB ASS renderer).
+- 2026-12-27 Music slice 1 live in code (recommended defaults): panel
+  `music`, catalogue MusicBrainz+Deezer+iTunes merged/deduped
+  diacritics-insensitive, LRCLIB lyrics, library client-device or
+  server-DB residency, WebAudio playback, acquisition magnet (aria2,
+  seeding off) / YouTube (yt-dlp ~/workspace/tools/music) / HTTP
+  free-provider into data/music/objects, range streaming, rights
+  attestation host-gated. Smoke verifies Yzomandias live. API restart
+  + hard-reload to go live; ensure-stack should reinstall aria2/yt-dlp
+  after VM replacement (TODO).

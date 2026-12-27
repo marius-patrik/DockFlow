@@ -243,11 +243,15 @@ text/shape/image insertion, inspector, notes, present mode; server
 MCP tools automatic), Postgres + localStorage persistence. Contract
 `docs/plans/slide-app.md`; 596-item checklist `docs/parity/slide.md`.
 
-### 5.13b Image (Photoshop parity) — planned
-Not built. 602-item checklist in `docs/parity/photoshop.md`; plan+contract
-`docs/plans/photoshop-editor.md` (panel `image`, tile-based server document,
-latency tiers). Stack choices D1–D9 pending Patrik; no implementation/deps
-until picks land.
+### 5.13b Image (Photoshop parity) — slices 1–2 built
+602-item checklist in `docs/parity/photoshop.md`; plan+contract
+`docs/plans/photoshop-editor.md` (panel `image`, WebGPU tile renderer,
+server document, latency tiers). Patrik chose WebGPU + ag-psd + sharp +
+custom brush. Slice 1: layers/blend, brush/eraser, PSD open/save, PNG
+export. Slice 2: selections, layer masks, gradient/fill, eyedropper,
+undo/redo, duplicate/merge/flatten, crop/resize/rotate/trim, adjustments,
+multi-format export, new-doc presets, zoom/pan. All `image.*` tRPC
+procedures auto-expose as MCP tools; verified by `scripts/image-smoke.ts`.
 
 ### 5.14 PCB (KiCad parity) — slice 1 built
 531-item checklist in `docs/parity/kicad.md`; plan + contract in
