@@ -37,16 +37,16 @@
 - [x] Filter: visibility, fork, archived, owner/org — slice 1
 - [x] Rich rows: description, language, stars, forks, issues, private/fork/archived badges — slice 1
 - [x] Create repository (name, description, visibility, init options, template, .gitignore/license) — slice 4
-- [ ] Import repository
+- [x] Import repository — slice 23 (Source Imports API retired: server mirror-clones the public HTTPS source with SSRF/DNS guard, mirror-pushes all refs into a new repo, source credentials via askpass env, default branch restored; host-access gated)
 - [x] Fork repository (into account/org, branch selection) — slice 4
 - [x] Star/unstar from list and detail — slice 4
-- [ ] Pin/unpin repositories
+- [ ] Pin/unpin repositories — slice 23 shows pinned/pinnable/remaining on the profile; GitHub GraphQL has no pin mutation, so changing pins is web-only (annotated in UI)
 - [x] Transfer repository — slice 7 (Settings → Danger zone)
 - [x] Archive/unarchive, delete repository (typed confirmation) — slice 7
 - [x] Rename, change visibility, default branch setting — slice 7
 - [x] Topics edit — slice 4
-- [ ] Social preview image
-- [ ] Explore/trending, marketplace, topics browse
+- [ ] Social preview image — slice 23 shows + downloads the current OpenGraph preview in the repo-home sidebar; GitHub has no upload API for a custom image (annotated in UI)
+- [x] Explore/trending, marketplace, topics browse — slice 23 (Explore route + nav/toolbar: trending approximation stated plainly — created-in-window ranked by stars, no trending API — featured topics, topics search/browse into repository search, Marketplace Actions/apps categories via topic search, no Marketplace API; /explore, /trending, /topics, /marketplace URLs route in-app)
 
 ## 3. Repository home / code browsing
 

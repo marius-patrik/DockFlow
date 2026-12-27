@@ -8,6 +8,12 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title:
+      'Explore GitHub in-app: trending, topics and Marketplace, plus import any git repository by mirror clone',
+    surface: 'Repository → Explore',
+  },
+  {
+    date: '2026-12-27',
     title: 'Chat drafts survive switching, closing and reloading — restored with a note',
     surface: 'Chat',
   },

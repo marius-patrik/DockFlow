@@ -755,5 +755,32 @@ check(
   ),
 );
 
+check(
+  'slice 23 discovery wired',
+  await Promise.all(
+    [
+      '../src/lib/github-discovery.ts',
+      '../src/server/github-discovery.ts',
+      '../src/server/trpc.ts',
+      '../src/components/github/explore.tsx',
+      '../src/components/GitHubBrowser.tsx',
+      '../src/lib/github-route.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([lib, server, trpc, ui, browser, route]) =>
+      lib.includes('trendingQuery') &&
+      lib.includes('parseImportSource') &&
+      server.includes('githubImportRepository') &&
+      server.includes("'clone', '--mirror'") &&
+      server.includes('githubExplore') &&
+      server.includes('githubPinnedItems') &&
+      trpc.includes('...githubDiscoveryProcedures') &&
+      ui.includes('Begin import') &&
+      ui.includes('Marketplace') &&
+      browser.includes('<ExploreView') &&
+      route.includes("kind: 'explore'"),
+  ),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

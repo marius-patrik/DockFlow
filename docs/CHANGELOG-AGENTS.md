@@ -2586,3 +2586,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   drawing exploded views; `cad.render*`/`cad.animation*` auto-MCP;
   panel Render & animation section. 25 parity boxes flipped
   (294 checked / 426 open); unit tests 10/10 + cad-smoke all ok.
+
+- 2026-12-27: Repository parity slice 23 discovery: Explore route
+  (trending approximation stated plainly, featured topics, topics
+  browse, Marketplace Actions/apps via topic search), repository
+  import by server mirror-clone + mirror-push (Source Imports API
+  retired; SSRF/DNS guard, askpass credentials, host-gated),
+  social-preview display/download (no upload API), pinned/pinnable
+  state (no pin mutation). Pure `src/lib/github-discovery.ts`,
+  server `src/server/github-discovery.ts` (6 procedures, auto-MCP),
+  client `explore.tsx`. Parity 165→167/176.
