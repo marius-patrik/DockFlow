@@ -618,7 +618,7 @@ export const camToolInput = z.object({
   threadPitchMm: num.positive().optional(),
   angleDeg: num.min(1).max(179).optional(),
 });
-const camGeometryInput = z.discriminatedUnion('kind', [
+export const camGeometryInput = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('rect'),
     x: num,
@@ -650,6 +650,14 @@ const camGeometryInput = z.discriminatedUnion('kind', [
     closed: z.boolean().optional(),
   }),
 ]);
+export const camSurfaceInput = z.object({
+  kind: z.enum(['dome', 'dish', 'wave', 'saddle', 'plane', 'heightfield']),
+  amplitudeMm: num.min(0).optional(),
+  wavelengthMm: num.positive().optional(),
+  baseZMm: num.optional(),
+  grid: z.array(z.array(num).max(200)).max(200).optional(),
+  gridBounds: z.tuple([num, num, num, num]).optional(),
+});
 const camOperationParams = {
   toolId: featureId,
   topZMm: num.optional(),
@@ -679,6 +687,30 @@ const camOperationParams = {
   finishingPasses: z.number().int().min(0).max(10).optional(),
   rampAngleDeg: num.min(0).max(45).optional(),
   suppressed: z.boolean().optional(),
+  surface: camSurfaceInput.optional(),
+  angleDeg: num.min(-360).max(360).optional(),
+  scallopHeightMm: num.positive().optional(),
+  slopeThresholdDeg: num.min(0).max(90).optional(),
+  restStockTopMm: num.optional(),
+  workPlane: z
+    .object({ tiltDeg: num.min(-180).max(180), rotateDeg: num.min(-360).max(360) })
+    .optional(),
+  toolAxisTiltDeg: num.min(0).max(90).optional(),
+  maxToolAxisDeg: num.min(0).max(90).optional(),
+  flowWidthMm: num.positive().optional(),
+  threadSide: z.enum(['internal', 'external']).optional(),
+  threadStarts: z.number().int().min(1).max(8).optional(),
+  infeed: z.enum(['radial', 'flank', 'modified-flank']).optional(),
+  grooveZMm: num.optional(),
+  grooveWidthMm: num.positive().optional(),
+  parting: z.boolean().optional(),
+  grooves: z
+    .array(z.object({ zMm: num, widthMm: num.positive(), depthMm: num.min(0) }))
+    .max(100)
+    .optional(),
+  liveToolMode: z.enum(['face-contour', 'cross-drill']).optional(),
+  probeKind: z.enum(['surface', 'edge', 'bore']).optional(),
+  probeApproachMm: num.positive().optional(),
 };
 const camOperationKind = z.enum([
   'face',
@@ -692,6 +724,29 @@ const camOperationKind = z.enum([
   'trace',
   'chamfer',
   'drill',
+  'adaptive-3d',
+  'horizontal-clearing',
+  'parallel-finishing',
+  'contour-finishing',
+  'scallop-finishing',
+  'pencil-finishing',
+  'radial-finishing',
+  'spiral-finishing',
+  'morphed-spiral',
+  'flow-finishing',
+  'steep-shallow',
+  'flat-finishing',
+  'indexed-3plus2',
+  'swarf',
+  'multi-axis-contour',
+  'turn-rough',
+  'turn-finish',
+  'groove-part',
+  'thread-turn',
+  'turn-drill',
+  'live-tool',
+  'subspindle-transfer',
+  'probe',
 ]);
 export const camSetupInput = z.object({
   id: featureId,
@@ -712,6 +767,17 @@ export const camSetupInput = z.object({
   fixtureName: featureName.optional(),
   fixtureBounds: z.array(camBoundsInput).max(50).optional(),
   avoidBounds: z.array(camBoundsInput).max(50).optional(),
+  lathe: z
+    .object({
+      chuckDiameterMm: num.positive(),
+      chuckLengthMm: num.positive(),
+      stockDiameterMm: num.positive(),
+      stockLengthMm: num.positive(),
+      maxSpindleRpm: num.positive(),
+      subSpindle: z.boolean().optional(),
+      subChuckDiameterMm: num.positive().optional(),
+    })
+    .optional(),
   operations: z
     .array(
       z.object({

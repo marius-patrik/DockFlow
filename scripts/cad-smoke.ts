@@ -7,6 +7,13 @@
 
 import { evaluateAssembly } from '../src/lib/cad/assembly';
 import { generateCamToolpaths } from '../src/lib/cad/cam';
+import {
+  additiveBuild,
+  cuttingToolpath,
+  inspectionDeviation,
+  nestParts,
+  stockVerification,
+} from '../src/lib/cad/cam-additive';
 import { postProcessCam, simulateCamToolpaths } from '../src/lib/cad/cam-post';
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
 import { outcomeToFeatures, solveGenerative } from '../src/lib/cad/generative';
@@ -1344,6 +1351,136 @@ check(
     grblPost.gcode.includes('M2'),
 );
 
+// CAM slice 13: 3D strategies, turning, probing, additive/cutting/
+// inspection on the same setup shape.
+const advSetup = {
+  ...camSetup,
+  machineId: 'mazak-millturn',
+  lathe: {
+    chuckDiameterMm: 160,
+    chuckLengthMm: 60,
+    stockDiameterMm: 34,
+    stockLengthMm: 60,
+    maxSpindleRpm: 3000,
+    subSpindle: true,
+  },
+  operations: [
+    {
+      id: 'parallel',
+      name: 'Parallel finishing',
+      kind: 'parallel-finishing' as const,
+      toolId: 'em6-ball',
+      geometry: { kind: 'rect' as const, x: -25, y: -15, width: 50, height: 30 },
+      topZMm: 20,
+      depthMm: 10,
+      stepoverFraction: 0.4,
+      surface: { kind: 'dome' as const, amplitudeMm: 10, baseZMm: 10 },
+    },
+    {
+      id: 'multi',
+      name: 'Multi-axis contour',
+      kind: 'multi-axis-contour' as const,
+      toolId: 'em6-ball',
+      geometry: { kind: 'rect' as const, x: -25, y: -15, width: 50, height: 30 },
+      topZMm: 20,
+      depthMm: 10,
+      stepdownMm: 2.5,
+      surface: { kind: 'dome' as const, amplitudeMm: 10, baseZMm: 10 },
+      maxToolAxisDeg: 30,
+    },
+    {
+      id: 'turn',
+      name: 'Turn rough',
+      kind: 'turn-rough' as const,
+      toolId: 'turn-cnmg',
+      geometry: {
+        kind: 'polyline' as const,
+        points: [
+          [0, 15],
+          [20, 15],
+          [25, 10],
+          [45, 10],
+        ] as Array<[number, number]>,
+      },
+      depthMm: 5,
+      stepdownMm: 1.5,
+    },
+    {
+      id: 'probe',
+      name: 'Probe surface',
+      kind: 'probe' as const,
+      toolId: 'em3-flat',
+      geometry: { kind: 'rect' as const, x: -25, y: -15, width: 50, height: 30 },
+      topZMm: 20,
+      depthMm: 10,
+      probeKind: 'surface' as const,
+      surface: { kind: 'dome' as const, amplitudeMm: 10, baseZMm: 10 },
+    },
+  ],
+};
+const advResult = generateCamToolpaths({ design, setup: advSetup, modelBounds: null });
+check(
+  'cam 3d/turning/probing toolpaths',
+  advResult.operations.length === 4 &&
+    advResult.operations.every((op) => op.moves.some((m) => m.type === 'feed')) &&
+    advResult.operations[1].moves.some((m) => m.toolAxis) &&
+    (advResult.operations[3].probe?.macros.length ?? 0) > 0,
+  `(${advResult.operations.map((op) => op.moves.length).join('/')} moves)`,
+);
+const advPost = postProcessCam({
+  setup: advSetup,
+  result: advResult,
+  options: { postId: 'mazak' },
+});
+check(
+  'cam multi-axis + probe post',
+  advPost.gcode.includes(' A') && advPost.gcode.includes('P9811'),
+);
+const build = additiveBuild({
+  machineId: 'metal-dmls',
+  shape: { kind: 'sphere', sizeMm: [40, 40, 40] },
+});
+check(
+  'additive orientation/slice/3mf',
+  build.layerCount > 100 &&
+    build.threeMfParts['3D/3dmodel.model'].includes('name="part"') &&
+    build.massGrams > 0,
+  `(${build.layerCount} layers, ${build.orientation.id}, ${build.massGrams.toFixed(0)}g)`,
+);
+const cutResult = cuttingToolpath({
+  process: 'laser',
+  materialId: 'aluminium-6061',
+  thicknessMm: 2,
+  profiles: [{ geometry: { kind: 'rect', x: 0, y: 0, width: 50, height: 30 } }],
+});
+const nested = nestParts({
+  parts: [{ id: 'flat', widthMm: 400, heightMm: 300, quantity: 3 }],
+  sheetWidthMm: 1000,
+  sheetHeightMm: 500,
+});
+check(
+  'cutting kerf + nesting',
+  cutResult.cutLengthMm > 160 && nested.placements.length === 3 && nested.utilisation > 0,
+  `(kerf ${cutResult.kerfMm.toFixed(2)}mm, utilisation ${(nested.utilisation * 100).toFixed(0)}%)`,
+);
+const deviation = inspectionDeviation({
+  surface: { kind: 'dome', amplitudeMm: 10, baseZMm: 10 },
+  bounds: { minX: -25, minY: -15, maxX: 25, maxY: 15 },
+  baseZMm: 10,
+  measuredPoints: [[0, 0, 20]],
+  toleranceMm: 0.1,
+});
+const verification = stockVerification({
+  result: advResult,
+  stockBounds: advResult.stockBounds,
+  surface: { kind: 'dome', amplitudeMm: 10, baseZMm: 10 },
+});
+check(
+  'inspection deviation + stock verification',
+  deviation.pass && verification.length === 4,
+  `(complete ${(verification[1].completeFraction * 100).toFixed(0)}% after op 2)`,
+);
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -1393,6 +1530,10 @@ for (const name of [
   'dockflow_cad_camSetupSheet',
   'dockflow_cad_camImportTools',
   'dockflow_cad_camExportTools',
+  'dockflow_cad_camAdditive',
+  'dockflow_cad_camCutting',
+  'dockflow_cad_camInspection',
+  'dockflow_cad_camProbeOffset',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }
