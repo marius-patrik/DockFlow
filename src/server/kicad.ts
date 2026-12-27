@@ -61,6 +61,12 @@ import {
   type Schematic,
   serializeSchematic,
 } from '../lib/kicad/schematic';
+import {
+  annotateSchematic,
+  ercReport,
+  exportNetlist,
+  runErcFull,
+} from '../lib/kicad/schematic-checks';
 import { parseSexpr } from '../lib/kicad/sexpr';
 import {
   BUILTIN_SYMBOLS,
@@ -332,12 +338,64 @@ export const kicadRouter = t.router({
         schematic.labels.push(label);
         return { label, schematic, nets: compileNets(schematic) };
       }),
+    annotate: protectedProcedure
+      .input(
+        z.object({
+          schematic: schematicInput,
+          scope: z.enum(['all', 'selected']).default('all'),
+          selectedUuids: z.array(z.string().max(64)).max(10000).optional(),
+          order: z.enum(['x-then-y', 'y-then-x']).default('x-then-y'),
+          existing: z.enum(['keep', 'reset']).default('keep'),
+          fillGaps: z.boolean().default(true),
+        }),
+      )
+      .mutation(({ input }) => {
+        const { schematic, changes } = annotateSchematic(toSchematic(input.schematic), input);
+        return { schematic, changes, text: serializeSchematic(schematic) };
+      }),
     erc: protectedProcedure
-      .input(z.object({ schematic: schematicInput }))
-      .mutation(({ input }) => ({ markers: runErc(toSchematic(input.schematic)) })),
+      .input(
+        z.object({
+          schematic: schematicInput,
+          severities: z
+            .record(z.string().max(64), z.enum(['error', 'warning', 'ignore']))
+            .optional(),
+          exclusions: z
+            .array(
+              z.object({
+                rule: z.string().max(64),
+                reference: z.string().max(64).optional(),
+                message: z.string().max(500).optional(),
+                comment: z.string().max(500).optional(),
+              }),
+            )
+            .max(10000)
+            .optional(),
+          report: z.enum(['text', 'json']).optional(),
+        }),
+      )
+      .mutation(({ input }) => {
+        const markers = runErcFull(toSchematic(input.schematic), input);
+        return {
+          markers,
+          ...(input.report ? { report: ercReport(markers, input.report) } : {}),
+        };
+      }),
     netlist: protectedProcedure
       .input(z.object({ schematic: schematicInput }))
       .mutation(({ input }) => ({ nets: compileNets(toSchematic(input.schematic)) })),
+    netlistExport: protectedProcedure
+      .input(
+        z.object({
+          schematic: schematicInput,
+          format: z.enum(['kicad', 'cadstar', 'orcadpcb2', 'pads', 'spice']).default('kicad'),
+        }),
+      )
+      .mutation(({ input }) => ({
+        format: input.format,
+        filename: `netlist.${input.format === 'spice' ? 'cir' : 'net'}`,
+        content: exportNetlist(toSchematic(input.schematic), input.format),
+      })),
   }),
   board: t.router({
     create: protectedProcedure.mutation(() => {

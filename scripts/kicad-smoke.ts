@@ -325,13 +325,41 @@ check(
   resistorColourDecode(['yellow', 'violet', 'red', 'gold']).resistanceOhm === 4700,
 );
 
+// Slice 5 annotation + ERC + netlist export.
+const { annotateSchematic, ercReport, exportNetlist, runErcFull } = await import(
+  '../src/lib/kicad/schematic-checks'
+);
+const annotated = annotateSchematic(schematic);
+check('annotation keeps references', annotated.changes.length === 0);
+const reset = annotateSchematic(schematic, { existing: 'reset' });
+check(
+  'annotation reset renumbers',
+  reset.schematic.symbols.filter((s) => s.reference.startsWith('R')).length === 2,
+);
+check(
+  'ERC full clean of errors',
+  runErcFull(schematic).filter((m) => m.severity === 'error').length === 0,
+);
+check('ERC report text', ercReport(runErcFull(schematic), 'text').length > 0);
+check(
+  'netlist formats',
+  (['kicad', 'cadstar', 'orcadpcb2', 'pads', 'spice'] as const).every((format) =>
+    exportNetlist(schematic, format).includes('R1'),
+  ),
+);
+
 // MCP projection: kicad procedures become dockflow_kicad_* tools.
 const { appRouter } = await import('../src/server/trpc');
 const { buildToolRegistry } = await import('../src/server/mcp/build-tool-registry');
 const kicadTools = buildToolRegistry(appRouter).filter((tool) =>
   tool.name.startsWith('dockflow_kicad_'),
 );
-check('MCP kicad tools projected', kicadTools.length >= 42);
+check('MCP kicad tools projected', kicadTools.length >= 44);
+check(
+  'MCP annotate/netlist tools projected',
+  kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematic_annotate') &&
+    kicadTools.some((tool) => tool.name === 'dockflow_kicad_schematic_netlistExport'),
+);
 check(
   'MCP calculator tools projected',
   kicadTools.some((tool) => tool.name === 'dockflow_kicad_calculator_trackWidth'),

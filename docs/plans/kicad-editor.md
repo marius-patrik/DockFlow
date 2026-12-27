@@ -10,7 +10,12 @@ File-menu downloads) + slice 4 (calculators §8: track/via/spacing,
 transmission lines, attenuators, regulators, E-series, colour code, RF,
 board properties, IPC-7351 land patterns; `src/lib/kicad/calculators.ts`,
 `kicad.calculator.*` MCP tools, Calculators sub-editor tab with
-insert-as-text and per-account localStorage state) implemented 2026-12-27; tracked in
+insert-as-text and per-account localStorage state) + slice 5 (annotation
+scope/order/keep-reset/fill-gaps, expanded ERC with pin-conflict matrix,
+severity config, exclusions and text/JSON report, netlist export
+KiCad/Cadstar/OrCAD/PADS/SPICE; `src/lib/kicad/schematic-checks.ts`,
+`kicad.schematic.annotate/erc/netlistExport` MCP tools, panel File-menu
+actions) implemented 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
 this file is the contract the code is built against. Every dependency
 choice in §7 waits for Patrik's decision before installation.

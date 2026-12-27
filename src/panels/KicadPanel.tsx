@@ -29,11 +29,16 @@ import {
   nextReference,
   parseSchematic,
   placedPins,
-  runErc,
   type Schematic,
   serializeSchematic,
   symbolDefFor,
 } from '@/lib/kicad/schematic';
+import {
+  annotateSchematic,
+  ercReport,
+  exportNetlist,
+  runErcFull,
+} from '@/lib/kicad/schematic-checks';
 import { BUILTIN_SYMBOLS, type SymbolDef, searchSymbols } from '@/lib/kicad/symbol-library';
 import { useOmnibarContribution } from '@/lib/omnibar';
 import { useToolbarContributions } from '@/lib/toolbar';
@@ -72,7 +77,7 @@ export function KicadPanel() {
 
   const symbols = useMemo(() => searchSymbols(query), [query]);
   const nets = useMemo(() => compileNets(schematic), [schematic]);
-  const erc = useMemo(() => runErc(schematic), [schematic]);
+  const erc = useMemo(() => runErcFull(schematic), [schematic]);
   const selectedSymbol = schematic.symbols.find((symbol) => symbol.uuid === selected);
 
   const toSheet = useCallback(
@@ -204,6 +209,52 @@ export function KicadPanel() {
                 label: 'Export .kicad_sch',
                 icon: Download,
                 onSelect: exportFile,
+              },
+              {
+                id: 'kicad.annotate',
+                label: 'Annotate schematic',
+                icon: Tag,
+                onSelect: () => setSchematic((current) => annotateSchematic(current).schematic),
+              },
+              {
+                id: 'kicad.annotate-reset',
+                label: 'Re-annotate (reset, fill gaps)',
+                icon: Tag,
+                onSelect: () =>
+                  setSchematic(
+                    (current) =>
+                      annotateSchematic(current, { existing: 'reset', fillGaps: true }).schematic,
+                  ),
+              },
+              {
+                id: 'kicad.output-netlist',
+                label: 'Export netlist (KiCad)',
+                icon: Download,
+                onSelect: () => {
+                  const url = URL.createObjectURL(
+                    new Blob([exportNetlist(schematic, 'kicad')], { type: 'text/plain' }),
+                  );
+                  const anchor = document.createElement('a');
+                  anchor.href = url;
+                  anchor.download = 'netlist.net';
+                  anchor.click();
+                  URL.revokeObjectURL(url);
+                },
+              },
+              {
+                id: 'kicad.output-erc-report',
+                label: 'Export ERC report',
+                icon: Download,
+                onSelect: () => {
+                  const url = URL.createObjectURL(
+                    new Blob([ercReport(erc, 'text')], { type: 'text/plain' }),
+                  );
+                  const anchor = document.createElement('a');
+                  anchor.href = url;
+                  anchor.download = 'erc-report.txt';
+                  anchor.click();
+                  URL.revokeObjectURL(url);
+                },
               },
               {
                 id: 'kicad.output-bom',
