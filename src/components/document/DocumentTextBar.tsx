@@ -1,5 +1,5 @@
-import type { Editor } from '@tiptap/react';
 import { NodeSelection } from '@tiptap/pm/state';
+import type { Editor } from '@tiptap/react';
 import { XIcon } from 'lucide-animated';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,19 +10,19 @@ import { Input } from '@/components/ui/input';
 import {
   applyTextBoxGallery,
   applyWordArtStyle,
-  breakTextBoxLink,
   BUILDING_BLOCK_CATEGORIES,
   BUILDING_BLOCKS,
   type BuildingBlock,
   type BuildingBlockCategory,
+  breakTextBoxLink,
   convertEmbeddedObject,
   DATE_TIME_FORMATS,
+  type DocumentTextObject,
   dateTimeFieldToken,
   defaultEmbeddedObject,
   defaultSignatureLine,
   defaultWordArt,
   deleteBuildingBlock,
-  type DocumentTextObject,
   dropCapAttrs,
   flowLinkedText,
   formatDateTime,
@@ -114,7 +114,9 @@ export function DocumentTextBar({
   const [blockName, setBlockName] = useState('');
   const [editingBlock, setEditingBlock] = useState<BuildingBlock | null>(null);
   const [dateFormat, setDateFormat] = useState<string>('date-long');
-  const [dateLocale, setDateLocale] = useState(i18n.language || 'en-GB');
+  const [dateLocale, setDateLocale] = useState(
+    i18n.language?.startsWith('cs') ? 'cs-CZ' : i18n.language?.startsWith('sk') ? 'sk-SK' : 'en-GB',
+  );
   const [dateUpdate, setDateUpdate] = useState(false);
   const [objectType, setObjectType] = useState('document');
   const [signName, setSignName] = useState('');
@@ -200,13 +202,20 @@ export function DocumentTextBar({
       const heightCm = Math.max(0.8, Math.abs(event.clientY - start.y) / pxPerCm);
       start = null;
       setDrawArmed(false);
-      insertObject(
-        normalizeTextObject({
-          ...applyTextBoxGallery('simple'),
-          widthCm: Number(widthCm.toFixed(1)),
-          heightCm: Number(heightCm.toFixed(1)),
-        }),
-      );
+      editor
+        .chain()
+        .focus()
+        .insertContent({
+          type: 'documentTextBox',
+          attrs: {
+            object: normalizeTextObject({
+              ...applyTextBoxGallery('simple'),
+              widthCm: Number(widthCm.toFixed(1)),
+              heightCm: Number(heightCm.toFixed(1)),
+            }),
+          },
+        } as never)
+        .run();
     };
     dom.addEventListener('mousedown', onDown);
     dom.addEventListener('mouseup', onUp);
@@ -215,8 +224,6 @@ export function DocumentTextBar({
       dom.removeEventListener('mousedown', onDown);
       dom.removeEventListener('mouseup', onUp);
     };
-    // insertObject is stable enough for the armed gesture.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawArmed, editor]);
 
   const numberField = (
@@ -300,7 +307,6 @@ export function DocumentTextBar({
       key={label}
       type="button"
       aria-label={label}
-      title={label}
       className="flex h-10 w-16 shrink-0 items-center justify-center overflow-hidden rounded-md border border-border p-1 hover:bg-accent"
       onClick={onClick}
     >
@@ -735,7 +741,6 @@ export function DocumentTextBar({
                   size="sm"
                   variant="ghost"
                   className="h-7 text-xs"
-                  title={`${entry.category}: ${entry.content.slice(0, 80)}`}
                   onClick={() => {
                     const resolved = resolveBuildingBlock(entry, {
                       title: documentTitle ?? '',
