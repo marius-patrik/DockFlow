@@ -134,18 +134,33 @@ export const shaderNodeProcedures = {
       }
       material.useNodes = true;
       const scene = await saveDocument(ctx.session.user.id, input.sceneId, document);
-      return { scene, material, tree, evaluation: evaluateShaderTree(material, {}, document.images ?? []) };
+      return {
+        scene,
+        material,
+        tree,
+        evaluation: evaluateShaderTree(material, {}, document.images ?? []),
+      };
     }),
   materialNodeEvaluate: protectedProcedure
     .input(materialRef.extend({ sample: sampleInput }))
     .query(async ({ ctx, input }) => {
-      const { document, material } = await loadMaterial(ctx.session.user.id, input.sceneId, input.materialId);
-      return { evaluation: evaluateShaderTree(material, input.sample ?? {}, document.images ?? []) };
+      const { document, material } = await loadMaterial(
+        ctx.session.user.id,
+        input.sceneId,
+        input.materialId,
+      );
+      return {
+        evaluation: evaluateShaderTree(material, input.sample ?? {}, document.images ?? []),
+      };
     }),
   materialNodePreview: protectedProcedure
     .input(materialRef.extend({ size: z.number().int().min(32).max(1024).default(160) }))
     .query(async ({ ctx, input }) => {
-      const { document, material } = await loadMaterial(ctx.session.user.id, input.sceneId, input.materialId);
+      const { document, material } = await loadMaterial(
+        ctx.session.user.id,
+        input.sceneId,
+        input.materialId,
+      );
       return {
         svg: shaderPreviewSvg(material, input.size, 16, document.images ?? []),
         evaluation: evaluateShaderTree(material, {}, document.images ?? []),

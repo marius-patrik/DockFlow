@@ -198,14 +198,7 @@ export interface BlenderImage {
  * Principled channel; slots composite in stack order. */
 export type BlenderPaintChannel = 'baseColor' | 'roughness' | 'metallic' | 'normal' | 'emission';
 export type BlenderPaintBlendMode =
-  | 'mix'
-  | 'multiply'
-  | 'add'
-  | 'subtract'
-  | 'overlay'
-  | 'screen'
-  | 'darken'
-  | 'lighten';
+  'mix' | 'multiply' | 'add' | 'subtract' | 'overlay' | 'screen' | 'darken' | 'lighten';
 
 export interface BlenderPaintSlot {
   id: string;

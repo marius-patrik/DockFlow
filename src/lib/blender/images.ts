@@ -33,13 +33,7 @@ const COLOR_SPACES = ['sRGB', 'linear', 'nonColor', 'acescg'] as const;
 const ALPHA_MODES = ['straight', 'premultiplied', 'none'] as const;
 const INTERPOLATIONS = ['linear', 'closest', 'cubic', 'smart'] as const;
 const EXTENSIONS = ['repeat', 'clip', 'extend', 'mirror'] as const;
-export const PAINT_CHANNELS = [
-  'baseColor',
-  'roughness',
-  'metallic',
-  'normal',
-  'emission',
-] as const;
+export const PAINT_CHANNELS = ['baseColor', 'roughness', 'metallic', 'normal', 'emission'] as const;
 export const PAINT_BLEND_MODES = [
   'mix',
   'multiply',
@@ -136,9 +130,7 @@ export function normalizeImage(value: unknown): BlenderImage {
     interpolation: pick<BlenderImageInterpolation>(INTERPOLATIONS, m.interpolation, 'linear'),
     extension: pick<BlenderImageExtension>(EXTENSIONS, m.extension, 'repeat'),
     fakeUser: m.fakeUser === true,
-    ...(typeof m.filepath === 'string' && m.filepath
-      ? { filepath: m.filepath.slice(0, 500) }
-      : {}),
+    ...(typeof m.filepath === 'string' && m.filepath ? { filepath: m.filepath.slice(0, 500) } : {}),
     ...(pixelsBase64 ? { pixelsBase64 } : {}),
   };
 }
@@ -195,17 +187,18 @@ export function uniqueImageName(images: BlenderImage[], base: string): string {
   }
 }
 
-export function findImage(
-  document: BlenderSceneDocument,
-  ref: string,
-): BlenderImage | undefined {
+export function findImage(document: BlenderSceneDocument, ref: string): BlenderImage | undefined {
   const images = document.images ?? [];
   return images.find((i) => i.id === ref) ?? images.find((i) => i.name === ref);
 }
 
 /** Deterministic generated pixel (sRGB bytes) at x/y. UV grid is
  * Blender's checker + cross; colour grid is the hue/sat ramp. */
-function generatedPixel(image: BlenderImage, x: number, y: number): [number, number, number, number] {
+function generatedPixel(
+  image: BlenderImage,
+  x: number,
+  y: number,
+): [number, number, number, number] {
   const u = (x + 0.5) / image.width;
   const v = 1 - (y + 0.5) / image.height;
   if (image.generatedType === 'uvGrid') {
@@ -478,13 +471,7 @@ export function paintTextureStroke(image: BlenderImage, stroke: TexturePaintStro
 }
 
 export type PaintSlotOperator =
-  | 'add'
-  | 'remove'
-  | 'duplicate'
-  | 'moveUp'
-  | 'moveDown'
-  | 'setActive'
-  | 'update';
+  'add' | 'remove' | 'duplicate' | 'moveUp' | 'moveDown' | 'setActive' | 'update';
 
 export interface PaintSlotOperatorOptions {
   index?: number;
@@ -644,7 +631,8 @@ export function imageStatistics(document: BlenderSceneDocument): ImageStatistics
   };
 }
 
-export type ImageOperator = 'duplicate' | 'delete' | 'purgeUnused' | 'toggleFakeUser' | 'pack' | 'reload';
+export type ImageOperator =
+  'duplicate' | 'delete' | 'purgeUnused' | 'toggleFakeUser' | 'pack' | 'reload';
 
 export function applyImageOperator(
   document: BlenderSceneDocument,

@@ -22,12 +22,13 @@ import {
  * preview/readout echo the deterministic evaluator locally. */
 interface Props {
   material: BlenderMaterial;
+  images?: import('@/lib/blender/scene-types').BlenderImage[];
   onOperator: (operator: ShaderNodeOperator, options?: ShaderNodeOperatorOptions) => void;
 }
 
 const selectClass = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
 
-export function ShaderNodeProperties({ material, onOperator }: Props) {
+export function ShaderNodeProperties({ material, images = [], onOperator }: Props) {
   const [query, setQuery] = useState('');
   const [addType, setAddType] = useState('noiseTexture');
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -38,8 +39,8 @@ export function ShaderNodeProperties({ material, onOperator }: Props) {
       material.nodeTree ? normalizeShaderTree(material.nodeTree) : defaultShaderTree(material),
     [material],
   );
-  const evaluation = useMemo(() => evaluateShaderTree(material), [material]);
-  const preview = useMemo(() => shaderPreviewSvg(material, 96, 12), [material]);
+  const evaluation = useMemo(() => evaluateShaderTree(material, {}, images), [material, images]);
+  const preview = useMemo(() => shaderPreviewSvg(material, 96, 12, images), [material, images]);
   const selected = tree.nodes.find((n) => n.id === selectedId) ?? tree.nodes[0] ?? null;
   const selectedDef = selected ? shaderNodeDef(selected.type) : undefined;
   const catalogue = searchShaderNodes(query);

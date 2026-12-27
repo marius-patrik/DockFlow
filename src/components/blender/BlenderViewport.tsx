@@ -15,6 +15,7 @@ import { evaluateModifiers } from '@/lib/blender/evaluate-modifiers';
 import { normalizePointCloud } from '@/lib/blender/evaluate-point-cloud';
 import { evaluateSurfaceMesh } from '@/lib/blender/evaluate-surface';
 import { evaluateVolumeMesh } from '@/lib/blender/evaluate-volume';
+import { compositePaintChannel } from '@/lib/blender/images';
 import { materialViewportParams, normalizeMaterials } from '@/lib/blender/materials';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
 import { weightToColor } from '@/lib/blender/paint';
@@ -104,6 +105,9 @@ export function evaluatedMesh(
   if (base.faceMaterialIndices && evaluated.faces.length === base.faces.length) {
     evaluated.faceMaterialIndices = [...base.faceMaterialIndices];
   }
+  if (base.uv && evaluated.faces.length === base.faces.length) {
+    evaluated.uv = base.uv;
+  }
   return evaluated;
 }
 
@@ -145,7 +149,9 @@ function meshGeometry(
   const positions: number[] = [];
   const normals: number[] = [];
   const colors: number[] = [];
+  const uvs: number[] = [];
   const indices: number[] = [];
+  const uvMap = mesh.uv?.maps[mesh.uv.renderIndex] ?? mesh.uv?.maps[mesh.uv.activeIndex];
   const triFace: number[] = [];
   if (smooth) {
     const accumulated = mesh.vertices.map(() => new Three.Vector3());
@@ -158,6 +164,17 @@ function meshGeometry(
       const n = (accumulated[i] as Three.Vector3).normalize();
       normals.push(n.x, n.y, n.z);
       colors.push(...sculptVertexColor(mesh, i, 0, weightGroup));
+      uvs.push(0, 0);
+    });
+    // Smooth shading shares vertices: first face corner wins.
+    mesh.faces.forEach((face, faceIndex) => {
+      face.forEach((v, corner) => {
+        const uv = uvMap?.uvs[faceIndex]?.[corner];
+        if (uv) {
+          uvs[v * 2] = uv[0];
+          uvs[v * 2 + 1] = uv[1];
+        }
+      });
     });
     mesh.faces.forEach((face, faceIndex) => {
       if (mesh.sculpt?.hiddenFaces?.[faceIndex]) return;
@@ -171,11 +188,13 @@ function meshGeometry(
       if (mesh.sculpt?.hiddenFaces?.[faceIndex]) return;
       const n = faceNormal(mesh, face);
       const base = positions.length / 3;
-      for (const v of face) {
+      face.forEach((v, corner) => {
         positions.push(...(mesh.vertices[v] as [number, number, number]));
         normals.push(...n);
         colors.push(...sculptVertexColor(mesh, v, faceIndex, weightGroup));
-      }
+        const uv = uvMap?.uvs[faceIndex]?.[corner] ?? [0, 0];
+        uvs.push(uv[0], uv[1]);
+      });
       for (let i = 1; i < face.length - 1; i++) {
         indices.push(base, base + i, base + i + 1);
         triFace.push(faceIndex);
@@ -187,6 +206,9 @@ function meshGeometry(
   geometry.setAttribute('normal', new Three.Float32BufferAttribute(normals, 3));
   if (mesh.sculpt || weightGroup) {
     geometry.setAttribute('color', new Three.Float32BufferAttribute(colors, 3));
+  }
+  if (uvMap) {
+    geometry.setAttribute('uv', new Three.Float32BufferAttribute(uvs, 2));
   }
   // Material groups (slice 21): reorder triangles by slot so each
   // slot is one contiguous draw group; triFace follows the reorder
@@ -363,7 +385,7 @@ export function BlenderViewport(props: Props) {
             : object.kind === 'pointCloud' && object.pointCloud
               ? `${object.pointCloud.points.length}:${object.pointCloud.displaySize}:${object.pointCloud.points.reduce((sum, point) => sum + point.co[0] + point.co[1] + point.co[2] + point.radius, 0).toFixed(3)}:${object.pointCloud.points[0]?.color ?? ''}`
               : '';
-        const signature = `${editing}:${familySignature}:${latticeSignature}:${volumeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${JSON.stringify(object.materialSlots ?? [])}:${JSON.stringify(doc.materials ?? [])}:${object.id === selected}:${object.id === selected ? (stateRef.current.paintWeightGroup ?? '') : ''}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
+        const signature = `${editing}:${familySignature}:${latticeSignature}:${volumeSignature}:${JSON.stringify(object.curve ?? null)}:${JSON.stringify(object.surface ?? null)}:${JSON.stringify(object.empty ?? object.light ?? object.camera ?? object.speaker ?? null)}:${JSON.stringify(object.modifiers ?? [])}:${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${JSON.stringify(object.materialSlots ?? [])}:${JSON.stringify(doc.materials ?? [])}:${JSON.stringify(doc.images ?? [])}:${object.id === selected}:${object.id === selected ? (stateRef.current.paintWeightGroup ?? '') : ''}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;
@@ -383,9 +405,26 @@ export function BlenderViewport(props: Props) {
             const slotMaterials = (object.materialSlots ?? []).map((slot) => {
               const material = slot.materialId ? materialsById.get(slot.materialId) : undefined;
               if (!material || weightGroup) return null;
-              const params = materialViewportParams(effectiveMaterial(material));
+              const effective = effectiveMaterial(material, {}, doc.images ?? []);
+              const params = materialViewportParams(effective);
+              const composite = compositePaintChannel(
+                doc,
+                material,
+                'baseColor',
+                effective.principled.baseColor,
+              );
+              let map: Three.DataTexture | undefined;
+              if (composite) {
+                map = new Three.DataTexture(composite.pixels, composite.width, composite.height);
+                map.colorSpace = Three.SRGBColorSpace;
+                map.wrapS = Three.RepeatWrapping;
+                map.wrapT = Three.RepeatWrapping;
+                map.flipY = true;
+                map.needsUpdate = true;
+              }
               return new Three.MeshPhysicalMaterial({
-                color: params.color,
+                color: map ? '#ffffff' : params.color,
+                ...(map ? { map } : {}),
                 metalness: params.metalness,
                 roughness: params.roughness,
                 ior: params.ior,

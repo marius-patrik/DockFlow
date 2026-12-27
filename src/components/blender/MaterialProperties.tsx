@@ -12,14 +12,20 @@ import {
   normalizeMaterials,
   selectFacesBySlot,
 } from '@/lib/blender/materials';
+import type { ImageOperator, PaintSlotOperator } from '@/lib/blender/images';
 import type {
+  BlenderGeneratedImageType,
+  BlenderImage,
   BlenderMaterial,
+  BlenderPaintBlendMode,
+  BlenderPaintSlot,
   BlenderObject,
   BlenderPrincipledBsdf,
   BlenderSceneDocument,
   Vec3,
 } from '@/lib/blender/scene-types';
 import type { ShaderNodeOperator, ShaderNodeOperatorOptions } from '@/lib/blender/shader-nodes';
+import { ImagePaintProperties } from './ImagePaintProperties';
 import { ShaderNodeProperties } from './ShaderNodeProperties';
 
 /** Material properties (slice 21, §8): slot list with assign /
@@ -45,6 +51,27 @@ interface Props {
     materialId: string,
     operator: ShaderNodeOperator,
     options?: ShaderNodeOperatorOptions,
+  ) => void;
+  onImageCreate: (generatedType: BlenderGeneratedImageType) => void;
+  onImageUpload: (name: string, dataBase64: string) => void;
+  onImageUpdate: (imageId: string, patch: Partial<BlenderImage>) => void;
+  onImageOperator: (operator: ImageOperator, imageId?: string) => void;
+  onPaintSlot: (
+    materialId: string,
+    operator: PaintSlotOperator,
+    index?: number,
+    slot?: Partial<BlenderPaintSlot>,
+  ) => void;
+  onPaintStroke: (
+    materialId: string,
+    stroke: {
+      points: Array<[number, number]>;
+      color: Vec3;
+      radius: number;
+      strength: number;
+      blendMode: BlenderPaintBlendMode;
+      falloff: number;
+    },
   ) => void;
 }
 
@@ -105,6 +132,12 @@ export function MaterialProperties({
   onAssignFaces,
   onSelectFaces,
   onNodeOperator,
+  onImageCreate,
+  onImageUpload,
+  onImageUpdate,
+  onImageOperator,
+  onPaintSlot,
+  onPaintStroke,
 }: Props) {
   const [libraryName, setLibraryName] = useState('');
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -547,7 +580,18 @@ export function MaterialProperties({
           </label>
           <ShaderNodeProperties
             material={material}
+            images={document.images ?? []}
             onOperator={(operator, options) => onNodeOperator(material.id, operator, options)}
+          />
+          <ImagePaintProperties
+            document={document}
+            material={material}
+            onImageCreate={onImageCreate}
+            onImageUpload={onImageUpload}
+            onImageUpdate={onImageUpdate}
+            onImageOperator={onImageOperator}
+            onPaintSlot={(operator, index, slot) => onPaintSlot(material.id, operator, index, slot)}
+            onPaintStroke={(stroke) => onPaintStroke(material.id, stroke)}
           />
         </>
       )}

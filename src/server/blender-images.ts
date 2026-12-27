@@ -111,9 +111,7 @@ export const imageProcedures = {
             ...(input.generatedColor ? { generatedColor: input.generatedColor } : {}),
             ...(input.colorSpace ? { colorSpace: input.colorSpace } : {}),
             ...(input.alphaMode ? { alphaMode: input.alphaMode } : {}),
-            ...(input.filepath
-              ? { filepath: input.filepath, source: 'external' as const }
-              : {}),
+            ...(input.filepath ? { filepath: input.filepath, source: 'external' as const } : {}),
           },
         );
         images.push(image);
@@ -145,16 +143,12 @@ export const imageProcedures = {
       }
       return mutateDocument(ctx.session.user.id, input.sceneId, (document) => {
         const images = document.images ?? [];
-        const image = defaultImage(
-          `image:${randomUUID()}`,
-          uniqueImageName(images, input.name),
-          {
-            width: decoded.width,
-            height: decoded.height,
-            source: 'packed',
-            ...(input.colorSpace ? { colorSpace: input.colorSpace } : {}),
-          },
-        );
+        const image = defaultImage(`image:${randomUUID()}`, uniqueImageName(images, input.name), {
+          width: decoded.width,
+          height: decoded.height,
+          source: 'packed',
+          ...(input.colorSpace ? { colorSpace: input.colorSpace } : {}),
+        });
         setImagePixels(image, new Uint8Array(decoded.data));
         images.push(image);
         document.images = images;
@@ -186,7 +180,14 @@ export const imageProcedures = {
   imageOperator: protectedProcedure
     .input(
       sceneRef.extend({
-        operator: z.enum(['duplicate', 'delete', 'purgeUnused', 'toggleFakeUser', 'pack', 'reload']),
+        operator: z.enum([
+          'duplicate',
+          'delete',
+          'purgeUnused',
+          'toggleFakeUser',
+          'pack',
+          'reload',
+        ]),
         imageId: z.string().max(100).optional(),
       }),
     )
@@ -218,7 +219,15 @@ export const imageProcedures = {
     .input(
       sceneRef.extend({
         materialId: z.string().min(1).max(100),
-        operator: z.enum(['add', 'remove', 'duplicate', 'moveUp', 'moveDown', 'setActive', 'update']),
+        operator: z.enum([
+          'add',
+          'remove',
+          'duplicate',
+          'moveUp',
+          'moveDown',
+          'setActive',
+          'update',
+        ]),
         index: z.number().int().min(0).max(63).optional(),
         slot: z
           .object({
@@ -228,7 +237,16 @@ export const imageProcedures = {
               .optional(),
             imageId: z.string().max(100).nullable().optional(),
             blendMode: z
-              .enum(['mix', 'multiply', 'add', 'subtract', 'overlay', 'screen', 'darken', 'lighten'])
+              .enum([
+                'mix',
+                'multiply',
+                'add',
+                'subtract',
+                'overlay',
+                'screen',
+                'darken',
+                'lighten',
+              ])
               .optional(),
             opacity: unit.optional(),
             uvMap: z.string().max(100).optional(),
@@ -273,8 +291,7 @@ export const imageProcedures = {
         if (!imageRef && input.materialId) {
           const material = (document.materials ?? []).find((m) => m.id === input.materialId);
           if (!material) throw new TRPCError({ code: 'NOT_FOUND', message: 'Material not found' });
-          const slot =
-            material.paintSlots?.[input.slotIndex ?? material.activePaintSlot ?? 0];
+          const slot = material.paintSlots?.[input.slotIndex ?? material.activePaintSlot ?? 0];
           if (!slot?.imageId) {
             throw new TRPCError({
               code: 'BAD_REQUEST',

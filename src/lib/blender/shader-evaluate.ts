@@ -558,8 +558,7 @@ function evaluateNode(ctx: Context, node: BlenderShaderNode): Map<string, Value>
       // Unassigned/missing images show Blender's magenta.
       const p = texVector();
       const ref = typeof node.props.image === 'string' ? node.props.image : '';
-      const image =
-        ctx.images.find((i) => i.id === ref) ?? ctx.images.find((i) => i.name === ref);
+      const image = ctx.images.find((i) => i.id === ref) ?? ctx.images.find((i) => i.name === ref);
       if (!image) {
         putC('Color', [0.8, 0.2, 0.8]);
         putF('Alpha', 1);
@@ -1309,10 +1308,14 @@ export function shaderPreviewSvg(
   const rects: string[] = [];
   for (let y = 0; y < cells; y++) {
     for (let x = 0; x < cells; x++) {
-      const evaluation = evaluateShaderTree(material, {
-        uv: [(x + 0.5) / cells, 1 - (y + 0.5) / cells],
-        position: [(x + 0.5) / cells - 0.5, (y + 0.5) / cells - 0.5, 0],
-      }, images);
+      const evaluation = evaluateShaderTree(
+        material,
+        {
+          uv: [(x + 0.5) / cells, 1 - (y + 0.5) / cells],
+          position: [(x + 0.5) / cells - 0.5, (y + 0.5) / cells - 0.5, 0],
+        },
+        images,
+      );
       const p = evaluation.principled;
       const color: Vec3 = [
         clamp(p.baseColor[0] + p.emissionColor[0] * p.emissionStrength),

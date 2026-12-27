@@ -186,6 +186,12 @@ export function BlenderPanel() {
   const materialSlot = useMutation(trpc.blender.materialSlot.mutationOptions());
   const materialAssignFaces = useMutation(trpc.blender.materialAssignFaces.mutationOptions());
   const materialNodeOperator = useMutation(trpc.blender.materialNodeOperator.mutationOptions());
+  const imageCreate = useMutation(trpc.blender.imageCreate.mutationOptions());
+  const imageUpload = useMutation(trpc.blender.imageUpload.mutationOptions());
+  const imageUpdate = useMutation(trpc.blender.imageUpdate.mutationOptions());
+  const imageOperator = useMutation(trpc.blender.imageOperator.mutationOptions());
+  const paintSlotOperator = useMutation(trpc.blender.paintSlotOperator.mutationOptions());
+  const texturePaintStroke = useMutation(trpc.blender.texturePaintStroke.mutationOptions());
   const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.
@@ -1440,6 +1446,30 @@ export function BlenderPanel() {
                       operator,
                       ...options,
                     }),
+                  )
+                }
+                onImageCreate={(generatedType) =>
+                  void runOperator(() => imageCreate.mutateAsync({ sceneId, generatedType }))
+                }
+                onImageUpload={(name, dataBase64) =>
+                  void runOperator(() => imageUpload.mutateAsync({ sceneId, name, dataBase64 }))
+                }
+                onImageUpdate={(imageId, patch) =>
+                  void runOperator(() =>
+                    imageUpdate.mutateAsync({ sceneId, imageId, image: patch }),
+                  )
+                }
+                onImageOperator={(operator, imageId) =>
+                  void runOperator(() => imageOperator.mutateAsync({ sceneId, operator, imageId }))
+                }
+                onPaintSlot={(materialId, operator, index, slot) =>
+                  void runOperator(() =>
+                    paintSlotOperator.mutateAsync({ sceneId, materialId, operator, index, slot }),
+                  )
+                }
+                onPaintStroke={(materialId, stroke) =>
+                  void runOperator(() =>
+                    texturePaintStroke.mutateAsync({ sceneId, materialId, ...stroke }),
                   )
                 }
               />
