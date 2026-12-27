@@ -3,6 +3,24 @@ import { mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
+import {
+  COLOUR_SPACES,
+  DEFAULT_DISPLAY,
+  DEFAULT_EFFECTS,
+  DEINTERLACE_MODES,
+  type DeinterlaceMode,
+  type DisplayState,
+  deinterlaceFilter,
+  displayGraphStages,
+  type EffectsState,
+  effectFilters,
+  geometryFilters,
+  isDefaultEffects,
+  normalizeDisplay,
+  normalizeEffects,
+  SCOPE_OVERLAYS,
+  TONE_MAP_CURVES,
+} from '../lib/video-display';
 import { auth } from './auth';
 import { hasHostAccess } from './host-access';
 import { effectiveHost } from './hosts/effective-host';
@@ -75,8 +93,12 @@ export interface VideoAdjustments {
 export interface VideoOptions {
   audioStream: number | null;
   burnSubtitle: number | null;
-  deinterlace: 'off' | 'bwdif' | 'yadif' | 'w3fdif';
+  deinterlace: DeinterlaceMode;
   adjustments: VideoAdjustments;
+  /** Slice 11 §8 server effect filters + overlays. */
+  effects: EffectsState;
+  /** Slice 11 §8 geometry; client-live, snapshot honours it. */
+  display: DisplayState;
   maxHeight: number | null;
   /** A/V sync: positive delays audio, negative advances it (slice 9). */
   audioDelayMs: number;
@@ -86,6 +108,8 @@ export const DEFAULT_VIDEO_OPTIONS: VideoOptions = {
   burnSubtitle: null,
   deinterlace: 'off',
   adjustments: { brightness: 0, contrast: 1, saturation: 1, gamma: 1, hue: 0 },
+  effects: DEFAULT_EFFECTS,
+  display: DEFAULT_DISPLAY,
   maxHeight: null,
   audioDelayMs: 0,
 };
@@ -124,19 +148,52 @@ export function ladderFor(probe: VideoProbe, maxHeight: number | null): Renditio
     audioBitrate: r.audioBitrate,
   }));
 }
-export function filterChain(options: VideoOptions, rendition: Rendition | null): string {
+export function filterChain(
+  options: VideoOptions,
+  rendition: Rendition | null,
+  extraBefore: string[] = [],
+): string {
   const f: string[] = [];
-  if (options.deinterlace !== 'off')
-    f.push(`${options.deinterlace}=mode=send_frame:parity=auto:deint=all`);
+  const deinterlace = deinterlaceFilter(options.deinterlace ?? 'off');
+  if (deinterlace) f.push(deinterlace);
+  f.push(...extraBefore);
   const a = options.adjustments;
   if (a.brightness !== 0 || a.contrast !== 1 || a.saturation !== 1 || a.gamma !== 1)
     f.push(
       `eq=brightness=${a.brightness}:contrast=${a.contrast}:saturation=${a.saturation}:gamma=${a.gamma}`,
     );
   if (a.hue !== 0) f.push(`hue=h=${a.hue}`);
+  f.push(...effectFilters(normalizeEffects(options.effects)));
   if (rendition) f.push(`scale=${rendition.width}:${rendition.height}:flags=lanczos`);
   f.push('format=yuv420p');
   return f.join(',');
+}
+
+/**
+ * Full video filter graph (slice 11): single-chain effects stay a
+ * plain -vf; graph effects (mirror/kaleidoscope/puzzle/gradient/
+ * scopes/logo overlay) become a -filter_complex with [vout] output.
+ * Exported for smoke.
+ */
+export function videoFilterGraph(
+  options: VideoOptions,
+  rendition: Rendition | null,
+  inputLabel: string,
+  logoAbsPath: string | null,
+  extraBefore: string[] = [],
+  finalLabel = 'vout',
+): { vf: string } | { complex: string; out: string } {
+  const base = filterChain(options, rendition, extraBefore);
+  const stages = displayGraphStages(normalizeEffects(options.effects), logoAbsPath);
+  if (stages.length === 0) return { vf: base };
+  let graph = `[${inputLabel}]${base}[stage0]`;
+  stages.forEach((stage, index) => {
+    const last = index === stages.length - 1;
+    graph += `;${stage.graph
+      .replace('[in]', `[stage${index}]`)
+      .replace('[out]', last ? `[${finalLabel}]` : `[stage${index + 1}]`)}`;
+  });
+  return { complex: graph, out: finalLabel };
 }
 /**
  * Audio-delay filter (slice 9 synchronisation): adelay pads silence,
@@ -163,6 +220,7 @@ interface VideoSession {
   positionSec: number;
   createdAt: number;
   options: VideoOptions;
+  logoAbsPath: string | null;
   renditions: Rendition[];
 }
 
@@ -323,11 +381,12 @@ export function decidePipeline(
     a.contrast !== 1 ||
     a.saturation !== 1 ||
     a.gamma !== 1 ||
-    a.hue !== 0
+    a.hue !== 0 ||
+    !isDefaultEffects(normalizeEffects(options.effects))
   ) {
     return {
       kind: 'transcode',
-      reason: 'Deinterlace/adjustments requested; server filter chain + ABR ladder.',
+      reason: 'Deinterlace/adjustments/effects requested; server filter chain + ABR ladder.',
     };
   }
   if (options.audioDelayMs !== 0) {
@@ -402,23 +461,32 @@ function ffmpegArgs(
   const burnStream = burn !== null ? probe.streams.find((s) => s.index === burn) : undefined;
   const reencode = session.pipeline === 'transcode' || session.pipeline === 'burn-in';
   if (reencode && video) {
-    if (burnStream && isBitmapSubtitle(burnStream.codec)) {
-      args.push(
-        '-filter_complex',
-        `[0:${video.index}]${filterChain(session.options, rendition)}[base];[base][0:${burn}]overlay[vout]`,
-        '-map',
-        '[vout]',
-      );
-    } else if (burnStream) {
+    const extra: string[] = [];
+    if (burnStream && !isBitmapSubtitle(burnStream.codec)) {
       const esc = session.absPath.replace(/\\/g, '\\\\').replace(/:/g, '\\:').replace(/'/g, "\\'");
-      args.push(
-        '-vf',
-        `${filterChain(session.options, rendition)},subtitles='${esc}':si=${probe.streams.filter((s) => s.kind === 'subtitle').findIndex((s) => s.index === burn)}`,
-        '-map',
-        `0:${video.index}`,
+      extra.push(
+        `subtitles='${esc}':si=${probe.streams.filter((s) => s.kind === 'subtitle').findIndex((s) => s.index === burn)}`,
       );
+    }
+    const bitmapBurn = burnStream && isBitmapSubtitle(burnStream.codec);
+    const built = videoFilterGraph(
+      session.options,
+      rendition,
+      `0:${video.index}`,
+      session.logoAbsPath ?? null,
+      extra,
+      bitmapBurn ? 'preburn' : 'vout',
+    );
+    if (bitmapBurn) {
+      const graph =
+        'vf' in built
+          ? `[0:${video.index}]${built.vf}[preburn];[preburn][0:${burn}]overlay[vout]`
+          : `${built.complex};[preburn][0:${burn}]overlay[vout]`;
+      args.push('-filter_complex', graph, '-map', '[vout]');
+    } else if ('complex' in built) {
+      args.push('-filter_complex', built.complex, '-map', '[vout]');
     } else {
-      args.push('-vf', filterChain(session.options, rendition), '-map', `0:${video.index}`);
+      args.push('-vf', built.vf, '-map', `0:${video.index}`);
     }
   } else if (video) args.push('-map', `0:${video.index}`);
   if (audio) args.push('-map', `0:${audio.index}`);
@@ -535,13 +603,30 @@ export async function ensureSegments(session: VideoSession): Promise<string> {
   });
 }
 
-export async function snapshotFrame(session: VideoSession, positionSec: number): Promise<string> {
+export async function snapshotFrame(
+  session: VideoSession,
+  positionSec: number,
+  displayOverride?: DisplayState,
+): Promise<string> {
   const dir = path.join(CACHE_DIR, session.cacheKey, 'snapshots');
   await mkdir(dir, { recursive: true });
-  const name = `snap-${Math.round(positionSec * 1000)}.jpg`;
+  const display = normalizeDisplay(displayOverride ?? session.options.display);
+  const stateHash = createHash('sha256')
+    .update(JSON.stringify({ display, effects: session.options.effects }))
+    .digest('hex')
+    .slice(0, 8);
+  const name = `snap-${Math.round(positionSec * 1000)}-${stateHash}.jpg`;
   const file = path.join(dir, name);
   if (!(await Bun.file(file).exists())) {
-    const vf = filterChain(session.options, null);
+    const built = videoFilterGraph(
+      session.options,
+      null,
+      '0:v:0',
+      session.logoAbsPath ?? null,
+      geometryFilters(display),
+    );
+    const filterArgs =
+      'complex' in built ? ['-filter_complex', built.complex, '-map', '[vout]'] : ['-vf', built.vf];
     const result = await run(
       [
         FFMPEG,
@@ -555,8 +640,7 @@ export async function snapshotFrame(session: VideoSession, positionSec: number):
         session.absPath,
         '-frames:v',
         '1',
-        '-vf',
-        vf,
+        ...filterArgs,
         '-q:v',
         '2',
         file,
@@ -699,6 +783,24 @@ async function openSession(
   options: VideoOptions = DEFAULT_VIDEO_OPTIONS,
 ): Promise<VideoSession> {
   const { abs, rel, mtimeMs, size } = await resolveVideoSource(userId, relPath);
+  options = {
+    ...DEFAULT_VIDEO_OPTIONS,
+    ...options,
+    effects: normalizeEffects(options.effects),
+    display: normalizeDisplay(options.display),
+  };
+  let logoAbsPath: string | null = null;
+  if (options.effects.overlay.logoPath) {
+    const logo = resolveWorkspacePath(options.effects.overlay.logoPath);
+    await assertWorkspacePathAllowed(logo.abs, { forbidInternalDirs: true });
+    const logoInfo = await stat(logo.abs).catch(() => null);
+    if (!logoInfo?.isFile())
+      throw new TRPCError({
+        code: 'NOT_FOUND',
+        message: `Logo image not found: ${options.effects.overlay.logoPath}`,
+      });
+    logoAbsPath = logo.abs;
+  }
   const probe = await probeFile(abs);
   const decision = decidePipeline(probe, caps, options);
   const mine = [...sessions.values()].filter((s) => s.userId === userId);
@@ -715,12 +817,15 @@ async function openSession(
     pipeline: decision.kind,
     reason: decision.reason,
     cacheKey: createHash('sha256')
-      .update(`${abs}:${mtimeMs}:${size}:${decision.kind}:${JSON.stringify(options)}`)
+      .update(
+        `${abs}:${mtimeMs}:${size}:${decision.kind}:${JSON.stringify({ ...options, display: undefined })}`,
+      )
       .digest('hex')
       .slice(0, 32),
     positionSec: 0,
     createdAt: Date.now(),
     options,
+    logoAbsPath,
     renditions:
       decision.kind === 'transcode' || decision.kind === 'burn-in'
         ? ladderFor(probe, options.maxHeight)
@@ -730,6 +835,87 @@ async function openSession(
   if (session.pipeline !== 'direct') await ensureSegments(session);
   return session;
 }
+
+const displayInput = z
+  .object({
+    aspect: z
+      .enum(['default', '16:9', '4:3', '1:1', '16:10', '2.21:1', 'custom'])
+      .default('default'),
+    customAspect: z
+      .number()
+      .min(0.1)
+      .max(10)
+      .default(16 / 9),
+    crop: z.enum(['none', '16:9', '16:10', '4:3', '1:1', 'custom']).default('none'),
+    customCrop: z
+      .number()
+      .min(0.1)
+      .max(10)
+      .default(16 / 9),
+    cropRect: z
+      .object({
+        x: z.number().min(0).max(1),
+        y: z.number().min(0).max(1),
+        width: z.number().min(0.05).max(1),
+        height: z.number().min(0.05).max(1),
+      })
+      .nullable()
+      .default(null),
+    fit: z.enum(['fit', 'fill', 'stretch', 'original']).default('fit'),
+    zoom: z.number().min(0.25).max(8).default(1),
+    panX: z.number().min(-1).max(1).default(0),
+    panY: z.number().min(-1).max(1).default(0),
+    rotation: z.union([z.literal(0), z.literal(90), z.literal(180), z.literal(270)]).default(0),
+    flipHorizontal: z.boolean().default(false),
+    flipVertical: z.boolean().default(false),
+  })
+  .prefault({});
+
+const effectsInput = z
+  .object({
+    sharpen: z.number().min(0).max(2).default(0),
+    blur: z.number().min(0).max(20).default(0),
+    grain: z.number().min(0).max(100).default(0),
+    sepia: z.number().min(0).max(1).default(0),
+    invert: z.boolean().default(false),
+    posterize: z.number().int().min(0).max(64).default(0),
+    chromaKeyEnabled: z.boolean().default(false),
+    chromaKeyColour: z
+      .string()
+      .regex(/^#[0-9a-fA-F]{6}$/)
+      .default('#00ff00'),
+    chromaKeyTolerance: z.number().min(0.01).max(1).default(0.3),
+    chromaKeyBlend: z.number().min(0).max(1).default(0.1),
+    motionBlur: z.number().int().min(0).max(16).default(0),
+    gradient: z.boolean().default(false),
+    edgeDetect: z.boolean().default(false),
+    emboss: z.boolean().default(false),
+    water: z.boolean().default(false),
+    mirror: z.boolean().default(false),
+    kaleidoscope: z.boolean().default(false),
+    psychedelic: z.boolean().default(false),
+    puzzle: z.boolean().default(false),
+    detelecine: z.boolean().default(false),
+    frameRate: z.number().min(0).max(240).default(0),
+    motionInterpolate: z.boolean().default(false),
+    toneMap: z.enum(TONE_MAP_CURVES).default('off'),
+    colourSpace: z.enum(COLOUR_SPACES).default('off'),
+    overlay: z
+      .object({
+        logoPath: z.string().max(1024).default(''),
+        logoPosition: z
+          .enum(['top-left', 'top-right', 'bottom-left', 'bottom-right', 'center'])
+          .default('bottom-right'),
+        logoOpacity: z.number().min(0).max(1).default(0.8),
+        marqueeText: z.string().max(200).default(''),
+        marqueeScroll: z.boolean().default(true),
+        marqueeFontSize: z.number().int().min(10).max(96).default(28),
+        timecode: z.boolean().default(false),
+        scope: z.enum(SCOPE_OVERLAYS).default('off'),
+      })
+      .prefault({}),
+  })
+  .prefault({});
 
 export const videoRouter = t.router({
   ...videoLibraryProcedures,
@@ -759,6 +945,16 @@ export const videoRouter = t.router({
       pipelines: ['direct', 'remux', 'audio-transcode', 'transcode', 'burn-in'] as PipelineKind[],
     };
   }),
+  displayCatalogue: protectedProcedure.query(() => ({
+    deinterlaceModes: DEINTERLACE_MODES,
+    toneMapCurves: TONE_MAP_CURVES,
+    colourSpaces: COLOUR_SPACES,
+    scopeOverlays: SCOPE_OVERLAYS,
+    defaultDisplay: DEFAULT_DISPLAY,
+    defaultEffects: DEFAULT_EFFECTS,
+    geometry: 'client-live CSS transform; snapshot applies geometry server-side',
+    effects: 'server ffmpeg filter chain; reopening the session applies them',
+  })),
   probe: hostProcedure
     .input(z.object({ path: z.string().min(1).max(1024) }))
     .mutation(async ({ ctx, input }) => {
@@ -774,7 +970,9 @@ export const videoRouter = t.router({
           .object({
             audioStream: z.number().int().min(0).nullable().default(null),
             burnSubtitle: z.number().int().min(0).nullable().default(null),
-            deinterlace: z.enum(['off', 'bwdif', 'yadif', 'w3fdif']).default('off'),
+            deinterlace: z.enum(DEINTERLACE_MODES).default('off'),
+            effects: effectsInput,
+            display: displayInput,
             adjustments: z
               .object({
                 brightness: z.number().min(-1).max(1).default(0),
@@ -808,13 +1006,18 @@ export const videoRouter = t.router({
           .number()
           .min(0)
           .max(7 * 24 * 3600),
+        display: displayInput.optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
       const session = sessions.get(input.id);
       if (!session || session.userId !== ctx.session.user.id)
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Unknown video session' });
-      const name = await snapshotFrame(session, input.positionSec);
+      const name = await snapshotFrame(
+        session,
+        input.positionSec,
+        input.display as DisplayState | undefined,
+      );
       return { url: `/api/video/snapshot/${session.id}/${name}`, positionSec: input.positionSec };
     }),
   storyboard: protectedProcedure
@@ -923,7 +1126,7 @@ export async function handleVideoRequest(request: Request): Promise<Response | n
 
   if (kind === 'snapshot' || kind === 'storyboard') {
     const name = parts[4] ?? '';
-    if (!/^(snap-\d+\.jpg|sb\d{3}\.jpg)$/.test(name))
+    if (!/^(snap-\d+(-[0-9a-f]{8})?\.jpg|sb\d{3}\.jpg)$/.test(name))
       return Response.json({ error: 'bad image name' }, { status: 400 });
     const file = Bun.file(
       path.join(CACHE_DIR, video.cacheKey, kind === 'snapshot' ? 'snapshots' : 'storyboard', name),
