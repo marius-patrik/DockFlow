@@ -9,6 +9,7 @@ import {
   type EditSelectMode,
   type GizmoMode,
 } from '@/components/blender/BlenderViewport';
+import { CurveProperties } from '@/components/blender/CurveProperties';
 import { EditModeSidebar } from '@/components/blender/EditModeSidebar';
 import { ModifierConstraintStack } from '@/components/blender/ModifierConstraintStack';
 import { ColorPicker } from '@/components/ColorPicker';
@@ -81,6 +82,9 @@ export function BlenderPanel() {
   const deleteObject = useMutation(trpc.blender.deleteObject.mutationOptions());
   const importGltf = useMutation(trpc.blender.importGltf.mutationOptions());
   const meshOperator = useMutation(trpc.blender.meshOperator.mutationOptions());
+  const updateCurve = useMutation(trpc.blender.updateCurve.mutationOptions());
+  const curveOperator = useMutation(trpc.blender.curveOperator.mutationOptions());
+  const convertToMesh = useMutation(trpc.blender.convertToMesh.mutationOptions());
   const addModifier = useMutation(trpc.blender.addModifier.mutationOptions());
   const updateModifier = useMutation(trpc.blender.updateModifier.mutationOptions());
   const removeModifier = useMutation(trpc.blender.removeModifier.mutationOptions());
@@ -259,10 +263,14 @@ export function BlenderPanel() {
     });
   };
 
-  const add = (kind: 'primitive' | 'camera' | 'light' | 'empty', primitive?: PrimitiveKind) => {
+  const add = (
+    kind: 'primitive' | 'curve' | 'camera' | 'light' | 'empty',
+    primitive?: PrimitiveKind,
+    curvePreset?: 'bezier' | 'circle' | 'nurbs' | 'poly',
+  ) => {
     if (sceneId === null) return;
     void runOperator(async () => {
-      const result = await addObject.mutateAsync({ sceneId, kind, primitive });
+      const result = await addObject.mutateAsync({ sceneId, kind, primitive, curvePreset });
       setSelectedId(result.object.id);
       return result;
     });
@@ -307,6 +315,18 @@ export function BlenderPanel() {
             id: `blender.add.${primitive}`,
             label: primitive.replace(/^./, (c) => c.toUpperCase()),
             onSelect: () => add('primitive', primitive),
+          })),
+          ...(
+            [
+              ['bezier', 'Bézier Curve'],
+              ['circle', 'Bézier Circle'],
+              ['nurbs', 'NURBS Curve'],
+              ['poly', 'Poly Curve'],
+            ] as const
+          ).map(([curvePreset, label]) => ({
+            id: `blender.add.curve.${curvePreset}`,
+            label,
+            onSelect: () => add('curve', undefined, curvePreset),
           })),
           {
             id: 'blender.add.camera',
@@ -795,6 +815,26 @@ export function BlenderPanel() {
                 if (/^#[0-9a-fA-F]{6}$/.test(color)) updateSelected({ color });
               }}
             />
+            {sceneId !== null && selected.kind === 'curve' && selected.curve && (
+              <CurveProperties
+                curve={selected.curve}
+                onUpdateCurve={(curve) =>
+                  void runOperator(() =>
+                    updateCurve.mutateAsync({ sceneId, objectId: selected.id, curve }),
+                  )
+                }
+                onCurveOperator={(operator) =>
+                  void runOperator(() =>
+                    curveOperator.mutateAsync({ sceneId, objectId: selected.id, operator }),
+                  )
+                }
+                onConvertToMesh={() =>
+                  void runOperator(() =>
+                    convertToMesh.mutateAsync({ sceneId, objectId: selected.id }),
+                  )
+                }
+              />
+            )}
             {sceneId !== null && (
               <ModifierConstraintStack
                 object={selected}
