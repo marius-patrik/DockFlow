@@ -1374,3 +1374,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   `src/lib/music-visualizer.ts`, verified
   `scripts/music-visualizer-smoke.ts`. 16 parity boxes flipped
   (89 checked / 399 open).
+- 2026-12-27 UX phase 12: empty-workspace launchpad
+  (`docs/plans/ux-phase12.md`). `EmptyWorkspace` extracted from
+  `App.tsx`; a returning user (recent files or conversations) sees
+  "Continue where you left off" with recent-file, recent-conversation
+  and pinned-app cards instead of the first-run welcome + setup
+  checklist, which stays for users with nothing to resume.
+  Conversations seed from the chat mirror and refresh from
+  `chat.conversations.list` when signed in; clicking one selects it
+  in the mirror and opens Chat. Pure section logic
+  `src/lib/launchpad/build-launchpad.ts`, unit tests 4/4; launchpad
+  copy EN/CS/SK (`launchpad.*`, watermark labels included).

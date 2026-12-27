@@ -75,10 +75,14 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   deep-linking to the exact control, progress persisted, resumable,
   dismissible, re-openable from Help — accept: checklist state survives
   reload + sign-in.
-- [ ] **P0** Empty workspace becomes a launchpad: recent files, recent
+- [x] **P0** Empty workspace becomes a launchpad: recent files, recent
   conversations, pinned apps as cards, "continue where you left off",
   new-file/new-chat/new-document actions — accept: returning user sees
-  their work, not a void.
+  their work, not a void. (Phase 12, docs/plans/ux-phase12.md:
+  `EmptyWorkspace` extracted from App.tsx; returning users get
+  recent-file / recent-conversation / pinned-app cards over the
+  welcome + checklist, which stays for first run; pure section logic
+  unit-tested 4/4; EN/CS/SK copy. Headless screenshot pending.)
 - [ ] **P0** Sample workspace content (demo document, diagram, database
   table, chat) clearly labelled, one-click delete — accept: every panel
   can be tried without setup.

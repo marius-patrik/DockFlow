@@ -33,7 +33,7 @@ opened a panel and navigated back to it.
     A card shows the title (kind-aware fallback) + last-activity
     date; clicking selects the conversation in the mirror and opens
     the Chat panel on it.
-  - *Pinned apps* — the account's `pinnedPanels` in pin order,
+  - *Pinned apps* (launchpad state) — the account's `pinnedPanels` in pin order,
     filtered to real panel ids, icon + title cards opening the panel.
 - **New actions stay**: Open Files, Start a chat, New document,
   Search… (with live palette binding), plus the shortcut watermark.
