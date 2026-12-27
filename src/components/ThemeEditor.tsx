@@ -1,5 +1,6 @@
 import { Download, RotateCcw, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { Tip } from '@/components/Tip';
 import { Button } from '@/components/ui/button';
 import {
@@ -240,28 +241,13 @@ function ThemeVarRow({
         <p className="truncate font-mono text-[11px] text-muted-foreground">{variable.name}</p>
       </div>
       {variable.type === 'color' ? (
-        <div className="flex items-center gap-2">
-          {/^#[0-9a-fA-F]{6}$/.test(value) ? (
-            <Input
-              type="color"
-              className="h-8 w-12 cursor-pointer p-1"
-              value={value}
-              onChange={(event) => onChange(event.target.value)}
-              aria-label={`${variable.label} colour picker`}
-            />
-          ) : (
-            <span
-              className="size-8 shrink-0 rounded-md border border-border"
-              style={{ background: value }}
-            />
-          )}
-          <Input
-            id={id}
-            value={value}
-            className="w-52 font-mono text-xs"
-            onChange={(event) => onChange(event.target.value)}
-          />
-        </div>
+        <ColorPicker
+          id={id}
+          value={value}
+          label={variable.label}
+          inputClassName="w-52"
+          onChange={onChange}
+        />
       ) : variable.type === 'length' || variable.type === 'number' ? (
         <div className="flex items-center gap-2">
           <Slider

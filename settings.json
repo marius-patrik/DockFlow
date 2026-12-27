@@ -14,11 +14,11 @@
               "value": "en"
             },
             {
-              "label": "Čeština",
+              "label": "\u010ce\u0161tina",
               "value": "cs"
             },
             {
-              "label": "Slovenčina",
+              "label": "Sloven\u010dina",
               "value": "sk"
             }
           ],
@@ -168,6 +168,58 @@
               "value": "hidden"
             }
           ]
+        },
+        {
+          "key": "general.omnibarBackdropStyle",
+          "label": "Omnibar backdrop style",
+          "description": "Backdrop behind the command palette when focused. None disables blur (default).",
+          "type": "select",
+          "default": "none",
+          "options": [
+            {
+              "label": "None (no blur)",
+              "value": "none"
+            },
+            {
+              "label": "Blur",
+              "value": "blur"
+            },
+            {
+              "label": "Frosted glass",
+              "value": "frosted"
+            },
+            {
+              "label": "Colour",
+              "value": "color"
+            }
+          ]
+        },
+        {
+          "key": "general.omnibarBackdropBlur",
+          "label": "Omnibar backdrop blur (px)",
+          "description": "Blur amount for the blur and frosted backdrop styles.",
+          "type": "slider",
+          "default": 12,
+          "min": 0,
+          "max": 40,
+          "step": 1
+        },
+        {
+          "key": "general.omnibarBackdropColor",
+          "label": "Omnibar backdrop colour",
+          "description": "Colour for the colour backdrop style (also tints frosted glass).",
+          "type": "color",
+          "default": "#000000"
+        },
+        {
+          "key": "general.omnibarBackdropOpacity",
+          "label": "Omnibar backdrop opacity (%)",
+          "description": "Opacity of the backdrop colour/tint.",
+          "type": "slider",
+          "default": 45,
+          "min": 0,
+          "max": 100,
+          "step": 1
         }
       ],
       "id": "general",

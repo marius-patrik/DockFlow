@@ -408,6 +408,35 @@ export function closePanelById(id: string) {
   syncStore();
 }
 
+/** Open (or move) a panel as a tab in a specific Dockview group. */
+export function openPanelInGroup(id: PanelId, group: { id: string }) {
+  if (!api) return;
+  const target = api.groups.find((entry) => entry.id === group.id);
+  if (!target) {
+    openPanel(id);
+    return;
+  }
+  const existing = api.getPanel(id);
+  if (existing) {
+    existing.api.setTitle(panelTitle(id));
+    if (existing.group.id !== target.id) {
+      existing.api.moveTo({ group: target });
+    }
+    existing.api.setActive();
+    syncStore();
+    return;
+  }
+  const reference = target.activePanel ?? target.panels[0];
+  addPanel(
+    id,
+    reference
+      ? { referencePanel: reference, direction: 'within' }
+      : { referenceGroup: target, direction: 'within' },
+  );
+  api.getPanel(id)?.api.setActive();
+  syncStore();
+}
+
 export function openPanel(id: PanelId) {
   if (!api) return;
   const existing = api.getPanel(id);

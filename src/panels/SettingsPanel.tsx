@@ -2,6 +2,7 @@ import Editor from '@monaco-editor/react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Pin, PinOff, RotateCcw, Save, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ColorPicker } from '@/components/ColorPicker';
 import { PANEL_ICONS } from '@/components/panel-icons';
 import { ThemeEditor } from '@/components/ThemeEditor';
 import { Tip } from '@/components/Tip';
@@ -334,70 +335,129 @@ export function SettingsPanel() {
     ],
   });
 
+  const navItems: { id: string; label: string; active: boolean; onSelect: () => void }[] = [
+    ...SETTINGS_SCHEMA.sections.map((section) => ({
+      id: `section-${section.id}`,
+      label: section.title,
+      active: tab === 'form' && !query && activeSection?.id === section.id,
+      onSelect: () => {
+        setSearch('');
+        setSectionId(section.id);
+        setTab('form');
+      },
+    })),
+    {
+      id: 'view-theme',
+      label: 'Theme',
+      active: tab === 'theme',
+      onSelect: () => setTab('theme'),
+    },
+    {
+      id: 'view-pinned',
+      label: 'Pinned panels',
+      active: tab === 'pinned',
+      onSelect: () => setTab('pinned'),
+    },
+    {
+      id: 'view-keybindings',
+      label: 'Keybindings',
+      active: tab === 'keybindings',
+      onSelect: () => setTab('keybindings'),
+    },
+    {
+      id: 'view-json',
+      label: 'JSON values',
+      active: tab === 'json',
+      onSelect: () => setTab('json'),
+    },
+  ];
+
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      {!session ? (
-        <Alert className="m-3 mb-0">
-          <AlertTitle>Signed out</AlertTitle>
-          <AlertDescription>
-            Settings are stored in this browser only. Sign in to sync them to your account.
-          </AlertDescription>
-        </Alert>
-      ) : null}
+    <div className="flex h-full min-h-0">
+      <nav
+        aria-label="Settings sections"
+        className="flex w-44 shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-border p-2"
+      >
+        {navItems.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-current={item.active || undefined}
+            className={cn(
+              'rounded-md px-2 py-1.5 text-left text-sm transition-colors hover:bg-accent hover:text-accent-foreground',
+              item.active
+                ? 'bg-accent font-medium text-accent-foreground'
+                : 'text-muted-foreground',
+            )}
+            onClick={item.onSelect}
+          >
+            {item.label}
+          </button>
+        ))}
+      </nav>
+      <div className="flex min-w-0 flex-1 flex-col">
+        {!session ? (
+          <Alert className="m-3 mb-0">
+            <AlertTitle>Signed out</AlertTitle>
+            <AlertDescription>
+              Settings are stored in this browser only. Sign in to sync them to your account.
+            </AlertDescription>
+          </Alert>
+        ) : null}
 
-      {tab === 'theme' ? (
-        <ScrollArea className="min-h-0 flex-1">
-          <ThemeEditor />
-        </ScrollArea>
-      ) : tab === 'pinned' ? (
-        <ScrollArea className="min-h-0 flex-1">
-          <PinnedPanelsEditor />
-        </ScrollArea>
-      ) : tab === 'keybindings' ? (
-        <ScrollArea className="min-h-0 flex-1">
-          <KeybindingsEditor />
-        </ScrollArea>
-      ) : tab === 'json' ? (
-        <div className="min-h-0 flex-1">
-          <Editor
-            language="json"
-            theme={monacoTheme}
-            value={JSON.stringify(values, null, 2)}
-            options={{ readOnly: true, minimap: { enabled: false }, fontSize: 13 }}
-          />
-        </div>
-      ) : (
-        <ScrollArea className="min-h-0 flex-1">
-          <div className="mx-auto max-w-2xl space-y-8 p-4">
-            {sectionsToRender.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No settings match “{search}”.</p>
-            ) : null}
-            {sectionsToRender.map((section) => (
-              <FieldSet key={section.id}>
-                <div>
-                  <FieldLegend>{section.title}</FieldLegend>
-                  {section.description ? (
-                    <p className="text-sm text-muted-foreground">{section.description}</p>
-                  ) : null}
-                </div>
-                <FieldGroup>
-                  {section.fields.map((field) => (
-                    <SettingFieldControl
-                      key={field.key}
-                      field={field}
-                      value={values[field.key]}
-                      error={errors[field.key]}
-                      onChange={(value) => updateValue(field.key, value)}
-                    />
-                  ))}
-                </FieldGroup>
-                <Separator />
-              </FieldSet>
-            ))}
+        {tab === 'theme' ? (
+          <ScrollArea className="min-h-0 flex-1">
+            <ThemeEditor />
+          </ScrollArea>
+        ) : tab === 'pinned' ? (
+          <ScrollArea className="min-h-0 flex-1">
+            <PinnedPanelsEditor />
+          </ScrollArea>
+        ) : tab === 'keybindings' ? (
+          <ScrollArea className="min-h-0 flex-1">
+            <KeybindingsEditor />
+          </ScrollArea>
+        ) : tab === 'json' ? (
+          <div className="min-h-0 flex-1">
+            <Editor
+              language="json"
+              theme={monacoTheme}
+              value={JSON.stringify(values, null, 2)}
+              options={{ readOnly: true, minimap: { enabled: false }, fontSize: 13 }}
+            />
           </div>
-        </ScrollArea>
-      )}
-
+        ) : (
+          <ScrollArea className="min-h-0 flex-1">
+            <div className="mx-auto max-w-2xl space-y-8 p-4">
+              {sectionsToRender.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No settings match “{search}”.</p>
+              ) : null}
+              {sectionsToRender.map((section) => (
+                <FieldSet key={section.id}>
+                  <div>
+                    <FieldLegend>{section.title}</FieldLegend>
+                    {section.description ? (
+                      <p className="text-sm text-muted-foreground">{section.description}</p>
+                    ) : null}
+                  </div>
+                  <FieldGroup>
+                    {section.fields.map((field) => (
+                      <SettingFieldControl
+                        key={field.key}
+                        field={field}
+                        value={values[field.key]}
+                        error={errors[field.key]}
+                        onChange={(value) => updateValue(field.key, value)}
+                      />
+                    ))}
+                  </FieldGroup>
+                  <Separator />
+                </FieldSet>
+              ))}
+            </div>
+          </ScrollArea>
+        )}
+      </div>
       <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
         <DialogContent>
           <DialogHeader>
@@ -767,21 +827,14 @@ function renderControl(
       );
     case 'color':
       return (
-        <div className="flex items-center gap-2">
-          <Input
-            id={id}
-            type="color"
-            className="h-9 w-14 cursor-pointer p-1"
-            value={typeof value === 'string' ? value : '#000000'}
-            onChange={(event) => onChange(event.target.value)}
-          />
-          <Input
-            value={typeof value === 'string' ? value : ''}
-            placeholder="#rrggbb"
-            className="font-mono"
-            onChange={(event) => onChange(event.target.value)}
-          />
-        </div>
+        <ColorPicker
+          id={id}
+          value={typeof value === 'string' ? value : '#000000'}
+          label={field.label}
+          className="w-full"
+          inputClassName="flex-1"
+          onChange={onChange}
+        />
       );
     case 'textarea':
       return (

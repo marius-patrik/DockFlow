@@ -105,7 +105,12 @@ function fieldSchema(field: SettingField): z.ZodType {
     case 'multiselect':
       return z.array(z.string());
     case 'color':
-      return z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a #rrggbb colour');
+      return z
+        .string()
+        .regex(
+          /^(#[0-9a-fA-F]{3,8}|rgba?\([^)]+\)|oklch\([^)]+\)|transparent)$/,
+          'Use a hex, rgba() or oklch() colour',
+        );
     case 'date':
       return field.required
         ? z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a valid date')
@@ -244,7 +249,7 @@ export function applySettings(values: SettingsValues): void {
   }
 
   const accent = values['appearance.accentColor'];
-  if (typeof accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(accent)) {
+  if (typeof accent === 'string' && accent && !/[;{}<>]/.test(accent)) {
     const root = document.documentElement.style;
     root.setProperty('--dockflow-accent', accent);
     root.setProperty('--primary', accent);
@@ -281,6 +286,40 @@ export function applySettings(values: SettingsValues): void {
   if (Array.isArray(pinned) && pinned.every((entry) => typeof entry === 'string')) {
     store.setPinnedPanels(pinned as string[]);
   }
+  // Omnibar/command-palette backdrop (default: none = blur disabled).
+  const backdropStyle = values['general.omnibarBackdropStyle'];
+  const backdropBlur =
+    typeof values['general.omnibarBackdropBlur'] === 'number'
+      ? (values['general.omnibarBackdropBlur'] as number)
+      : 12;
+  const backdropColor =
+    typeof values['general.omnibarBackdropColor'] === 'string' &&
+    values['general.omnibarBackdropColor']
+      ? (values['general.omnibarBackdropColor'] as string)
+      : '#000000';
+  const backdropOpacity =
+    typeof values['general.omnibarBackdropOpacity'] === 'number'
+      ? (values['general.omnibarBackdropOpacity'] as number)
+      : 45;
+  const rootStyle = document.documentElement.style;
+  const tint = `color-mix(in oklch, ${backdropColor} ${backdropOpacity}%, transparent)`;
+  if (backdropStyle === 'blur') {
+    rootStyle.setProperty('--omnibar-backdrop', 'var(--overlay)');
+    rootStyle.setProperty('--omnibar-backdrop-filter', `blur(${backdropBlur}px)`);
+  } else if (backdropStyle === 'frosted') {
+    rootStyle.setProperty('--omnibar-backdrop', tint);
+    rootStyle.setProperty(
+      '--omnibar-backdrop-filter',
+      `blur(${Math.max(backdropBlur, 16)}px) saturate(160%) brightness(1.05)`,
+    );
+  } else if (backdropStyle === 'color') {
+    rootStyle.setProperty('--omnibar-backdrop', tint);
+    rootStyle.setProperty('--omnibar-backdrop-filter', 'none');
+  } else {
+    rootStyle.setProperty('--omnibar-backdrop', 'var(--overlay)');
+    rootStyle.setProperty('--omnibar-backdrop-filter', 'none');
+  }
+
   // Parametric theme overrides apply last (win over accent colour).
   applyThemeOverrides(parseThemeOverrides(values['appearance.themeVars']), resolved);
   const overrides = values['keybindings.overrides'];

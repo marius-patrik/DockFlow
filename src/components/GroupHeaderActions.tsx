@@ -4,13 +4,24 @@ import {
   Maximize2,
   Minimize2,
   PictureInPicture2,
+  Plus,
   Rows2,
   SquareArrowOutUpRight,
   X,
 } from 'lucide-react';
+import { PANEL_ICONS } from '@/components/panel-icons';
 import { Tip } from '@/components/Tip';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { toast } from '@/components/ui/toast';
-import { pathFromPanelId } from '@/lib/layout';
+import { openPanelInGroup, PANEL_IDS, panelTitle, pathFromPanelId } from '@/lib/layout';
 import { getSettingsValues } from '@/lib/settings';
 import { useAppStore } from '@/store/app-store';
 
@@ -83,9 +94,57 @@ export function GroupHeaderActions(props: IDockviewHeaderActionsProps) {
 
   return (
     <div
-      className="mr-1.5 ml-2 flex shrink-0 items-center gap-(--tabbar-control-gap) self-center rounded-(--tabbar-control-radius) border border-(--tab-border) bg-(--tab-background) p-0.5"
+      className="ml-2 flex shrink-0 items-center gap-(--tabbar-control-gap) self-center"
       data-group-id={group.id}
     >
+      <DropdownMenu>
+        <Tip content="New tab">
+          <DropdownMenuTrigger
+            render={
+              <button
+                type="button"
+                aria-label="New tab"
+                className="flex size-(--tabbar-control-size) items-center justify-center rounded-(--tabbar-control-radius) text-(--group-control-foreground) transition-colors outline-none hover:bg-(--group-control-hover-background) hover:text-(--group-control-hover-foreground) focus-visible:ring-(length:--ring-width) focus-visible:ring-ring/50 active:bg-(--group-control-active-background) data-popup-open:bg-(--group-control-active-background)"
+                onPointerDown={(event) => event.stopPropagation()}
+              >
+                <Plus className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />
+              </button>
+            }
+          />
+        </Tip>
+        <DropdownMenuContent align="end" className="w-52">
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>New tab</DropdownMenuLabel>
+            <DropdownMenuItem onClick={() => openPanelInGroup('editor', group)}>
+              {(() => {
+                const Icon = PANEL_ICONS.editor;
+                return <Icon size={16} animateOnHover />;
+              })()}
+              New file (untitled code)
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => openPanelInGroup('flow', group)}>
+              {(() => {
+                const Icon = PANEL_ICONS.flow;
+                return <Icon size={16} animateOnHover />;
+              })()}
+              New diagram
+            </DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Panels</DropdownMenuLabel>
+            {PANEL_IDS.map((id) => {
+              const Icon = PANEL_ICONS[id];
+              return (
+                <DropdownMenuItem key={id} onClick={() => openPanelInGroup(id, group)}>
+                  <Icon size={16} animateOnHover />
+                  {panelTitle(id)}
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
       {button(
         'Split right',
         <Columns2 className="size-(--tabbar-control-icon-size)" strokeWidth={1.75} />,

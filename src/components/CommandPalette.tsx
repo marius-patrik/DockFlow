@@ -150,7 +150,16 @@ export function CommandPalette({
     !(session && matches('Sign out'));
 
   return (
-    <CommandDialog open={open} onOpenChange={onOpenChange}>
+    <CommandDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      overlayClassName="supports-backdrop-filter:backdrop-blur-none"
+      overlayStyle={{
+        background: 'var(--omnibar-backdrop, var(--overlay))',
+        backdropFilter: 'var(--omnibar-backdrop-filter, none)',
+        WebkitBackdropFilter: 'var(--omnibar-backdrop-filter, none)',
+      }}
+    >
       <Command shouldFilter={false}>
         <CommandInput
           value={input}

@@ -505,6 +505,13 @@ body {
   --dv-icon-hover-background-color: var(--group-control-hover-background);
 }
 
+.dockview-theme-dark .dv-tabs-and-actions-container .dv-right-actions-container,
+.dockview-theme-light .dv-tabs-and-actions-container .dv-right-actions-container {
+  margin-left: auto;
+  padding-right: 0.25rem;
+  align-items: center;
+}
+
 /* react-diff-view dark theme (word-level diff in the Git panel) */
 .dark {
   --diff-text-color: var(--foreground);
