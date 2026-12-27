@@ -83,8 +83,8 @@ import {
   upsertInvite,
   upsertPresence,
 } from '../lib/image-collaboration';
+import { detailSummary, PROOF_PRESETS, searchDetailCases } from '../lib/image-detail';
 import { edgeSummary, searchEdgeCases } from '../lib/image-edge-states';
-import { prepressSummary, searchPrepressCases } from '../lib/image-prepress';
 import {
   applyMenuCustomisation,
   blendModeForLetter,
@@ -130,6 +130,7 @@ import {
   TOOL_OPTIONS_CATALOGUE,
   zoomScale,
 } from '../lib/image-options';
+import { prepressSummary, searchPrepressCases } from '../lib/image-prepress';
 import {
   BUILTIN_PRESET_SETS,
   exportPresetFile,
@@ -287,21 +288,22 @@ import {
   trimDocument,
 } from './image-core';
 import {
+  detailProbe,
+  detailProofPreview,
+  detailReport,
+  exportColourTable,
+  importColourTable,
+  parseSvgPasteReport,
+  shapeExport,
+  verifyDetail,
+} from './image-detail';
+import {
   conflictPlanForDocs,
   edgeProbe,
   healthReport,
   recoverOpen,
   verifyEdgeStates,
 } from './image-edge-states';
-import {
-  exportPdfX,
-  halftonePlate,
-  prepressProbe,
-  prepressReport,
-  trapPreview,
-  validatePdfBytes,
-  verifyPrepress,
-} from './image-prepress';
 import {
   cancelJob,
   dirtyTiles,
@@ -354,6 +356,15 @@ import {
   savePresetLibrary,
   saveToolOptions,
 } from './image-options';
+import {
+  exportPdfX,
+  halftonePlate,
+  prepressProbe,
+  prepressReport,
+  trapPreview,
+  validatePdfBytes,
+  verifyPrepress,
+} from './image-prepress';
 import { loadPresetContent, renderSamplePng, savePresetContent } from './image-presets';
 import { developLayer, type RawMask, type RawSettings } from './image-raw';
 import {
@@ -6450,6 +6461,78 @@ export const imageRouter = t.router({
   validatePdf: protectedProcedure
     .input(z.object({ dataBase64: b64 }))
     .query(({ input }) => validatePdfBytes(Buffer.from(input.dataBase64, 'base64'))),
+  // --- Slice 26: additional detail verification (§41) ---
+  detailCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchDetailCases(input?.query ?? ''),
+      summary: detailSummary(),
+      proofPresets: PROOF_PRESETS,
+    })),
+  verifyDetail: protectedProcedure.query(() => verifyDetail()),
+  detailProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(async ({ input }) => {
+      try {
+        return await detailProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  detailReport: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => detailReport(await load(ctx.session.user.id, input.id))),
+  detailProofPreview: protectedProcedure
+    .input(
+      idInput.extend({
+        preset: z.enum([
+          'working-cmyk',
+          'legacy-macintosh-rgb',
+          'legacy-windows-rgb',
+          'monitor-rgb',
+          'internet-srgb',
+          'protanopia',
+          'deuteranopia',
+          'tritanopia',
+          'achromatopsia',
+        ]),
+      }),
+    )
+    .query(async ({ ctx, input }) =>
+      detailProofPreview(await load(ctx.session.user.id, input.id), input.preset),
+    ),
+  exportColourTable: protectedProcedure
+    .input(idInput)
+    .query(async ({ ctx, input }) => exportColourTable(await load(ctx.session.user.id, input.id))),
+  importColourTable: protectedProcedure.input(z.object({ dataBase64: b64 })).query(({ input }) => {
+    try {
+      return importColourTable(input.dataBase64);
+    } catch (e) {
+      throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+    }
+  }),
+  shapeExport: protectedProcedure
+    .input(
+      z.object({
+        kind: z.enum(['rect', 'rounded-rect', 'ellipse', 'polygon', 'star', 'line', 'path']),
+        x: z.number(),
+        y: z.number(),
+        width: z.number().min(0).max(100000),
+        height: z.number().min(0).max(100000),
+        cornerRadius: z.number().min(0).optional(),
+        sides: z.number().int().min(3).max(64).optional(),
+        starRatio: z.number().min(0).max(1).optional(),
+        fill: z.string().max(64).optional(),
+        stroke: z.string().max(64).optional(),
+        strokeWidth: z.number().min(0).max(200).optional(),
+        dash: z.array(z.number().min(0)).max(16).optional(),
+        pathData: z.string().max(100000).optional(),
+      }),
+    )
+    .query(({ input }) => shapeExport(input)),
+  parseSvgPaste: protectedProcedure
+    .input(z.object({ svg: z.string().max(2 * 1024 * 1024) }))
+    .query(({ input }) => parseSvgPasteReport(input.svg)),
   verifyMatrices: protectedProcedure
     .input(
       z
