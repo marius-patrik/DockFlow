@@ -54,6 +54,7 @@ import { effectiveHost } from './hosts/effective-host';
 import { fetchRemoteToCache } from './hosts/remote-source';
 import { hostProcedure, protectedProcedure, t } from './procedure';
 import { videoAudioProcedures } from './video-audio';
+import { handleDlnaRequest, videoCastProcedures } from './video-cast';
 import { handleSoutRequest, videoConvertProcedures } from './video-convert';
 import { handleCaptureRequest, videoDiscProcedures } from './video-disc';
 import { videoLibraryProcedures } from './video-library';
@@ -1374,6 +1375,7 @@ const snapshotSaveInput = {
 
 export const videoRouter = t.router({
   ...videoAudioProcedures,
+  ...videoCastProcedures,
   ...videoLibraryProcedures,
   ...videoMetadataProcedures,
   ...videoConvertProcedures,
@@ -1608,6 +1610,8 @@ const MIME: Record<string, string> = {
 export async function handleVideoRequest(request: Request): Promise<Response | null> {
   const url = new URL(request.url);
   if (!url.pathname.startsWith('/api/video/')) return null;
+  const dlna = await handleDlnaRequest(request);
+  if (dlna) return dlna;
   const sout = await handleSoutRequest(request);
   if (sout) return sout;
   const network = await handleNetworkRequest(request);

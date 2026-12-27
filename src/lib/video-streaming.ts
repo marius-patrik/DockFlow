@@ -433,6 +433,7 @@ export interface UpnpDevice {
   contentDirectoryControlUrl: string | null;
   avTransportControlUrl: string | null;
   renderingControlUrl: string | null;
+  connectionManagerControlUrl: string | null;
 }
 
 const xmlTag = (xml: string, tag: string): string | null => {
@@ -476,6 +477,7 @@ export function parseUpnpDeviceDescription(xml: string, baseUrl: string): UpnpDe
     contentDirectoryControlUrl: serviceControl('ContentDirectory'),
     avTransportControlUrl: serviceControl('AVTransport'),
     renderingControlUrl: serviceControl('RenderingControl'),
+    connectionManagerControlUrl: serviceControl('ConnectionManager'),
   };
 }
 
