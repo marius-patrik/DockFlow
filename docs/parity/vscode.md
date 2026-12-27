@@ -688,41 +688,41 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.action.togglePanel`
 - [x] Command `workbench.action.toggleAuxiliaryBar`
 - [x] Command `workbench.action.toggleZenMode`
-- [ ] Command `workbench.action.toggleFullScreen`
+- [x] Command `workbench.action.toggleFullScreen`
 - [x] Command `workbench.action.zoomIn`
 - [x] Command `workbench.action.zoomOut`
 - [x] Command `workbench.action.zoomReset`
 - [x] Command `workbench.view.explorer`
-- [ ] Command `workbench.view.search`
+- [x] Command `workbench.view.search`
 - [x] Command `workbench.view.scm`
 - [ ] Command `workbench.view.debug`
 - [ ] Command `workbench.view.extensions`
 - [x] Command `workbench.action.files.newUntitledFile` (opens Code panel untitled buffer)
-- [ ] Command `workbench.action.files.openFile`
+- [x] Command `workbench.action.files.openFile`
 - [ ] Command `workbench.action.files.openFolder`
 - [x] Command `workbench.action.files.save`
 - [x] Command `workbench.action.files.saveAs`
-- [ ] Command `workbench.action.files.saveAll`
+- [x] Command `workbench.action.files.saveAll`
 - [x] Command `workbench.action.closeActiveEditor`
 - [x] Command `workbench.action.reopenClosedEditor`
 - [x] Command `workbench.action.splitEditor`
 - [ ] Command `workbench.action.focusFirstEditorGroup`
 - [ ] Command `workbench.action.navigateBack`
 - [ ] Command `workbench.action.navigateForward`
-- [ ] Command `editor.action.formatDocument`
-- [ ] Command `editor.action.rename`
-- [ ] Command `editor.action.revealDefinition`
-- [ ] Command `editor.action.peekDefinition`
-- [ ] Command `editor.action.goToReferences`
-- [ ] Command `editor.action.quickFix`
-- [ ] Command `editor.action.commentLine`
-- [ ] Command `editor.action.addSelectionToNextFindMatch`
-- [ ] Command `editor.action.selectHighlights`
-- [ ] Command `editor.action.insertCursorAbove`
-- [ ] Command `editor.action.insertCursorBelow`
-- [ ] Command `editor.action.copyLinesDownAction`
-- [ ] Command `editor.action.moveLinesDownAction`
-- [ ] Command `editor.action.deleteLines`
+- [x] Command `editor.action.formatDocument`
+- [x] Command `editor.action.rename`
+- [x] Command `editor.action.revealDefinition`
+- [x] Command `editor.action.peekDefinition`
+- [x] Command `editor.action.goToReferences`
+- [x] Command `editor.action.quickFix`
+- [x] Command `editor.action.commentLine`
+- [x] Command `editor.action.addSelectionToNextFindMatch`
+- [x] Command `editor.action.selectHighlights`
+- [x] Command `editor.action.insertCursorAbove`
+- [x] Command `editor.action.insertCursorBelow`
+- [x] Command `editor.action.copyLinesDownAction`
+- [x] Command `editor.action.moveLinesDownAction`
+- [x] Command `editor.action.deleteLines`
 - [x] Command `workbench.action.terminal.toggleTerminal`
 - [ ] Command `workbench.action.terminal.new`
 - [ ] Command `workbench.action.tasks.runTask`
@@ -733,20 +733,20 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [ ] Command `workbench.action.debug.stepInto`
 - [ ] Command `workbench.action.debug.stepOut`
 - [x] Command `workbench.action.openSettings`
-- [ ] Command `workbench.action.openSettingsJson`
+- [x] Command `workbench.action.openSettingsJson`
 - [x] Command `workbench.action.openKeybindings`
-- [ ] Command `workbench.action.openKeybindingsJson`
+- [x] Command `workbench.action.openKeybindingsJson`
 - [x] Command `workbench.action.selectTheme` (Settings → Profiles picker)
-- [ ] Command `workbench.action.selectIconTheme`
+- [x] Command `workbench.action.selectIconTheme`
 - [ ] Command `workbench.action.configureSnippets`
 - [x] Command `workbench.action.openWalkthrough`
-- [ ] Command `workbench.action.manageProfiles`
-- [ ] Command `workbench.profiles.switchProfile`
+- [x] Command `workbench.action.manageProfiles`
+- [x] Command `workbench.profiles.switchProfile`
 - [ ] Command `workbench.action.sync.configure`
 - [ ] Command `workbench.action.checkForUpdates`
 - [x] Command `workbench.action.about`
 - [x] Command `workbench.action.customizeLayout`
-- [ ] Command `workbench.action.toggleActivityBarVisibility`
+- [x] Command `workbench.action.toggleActivityBarVisibility`
 - [ ] Command `workbench.action.movePanelToSecondarySideBar`
 - [ ] Command `workbench.action.createTerminalEditor`
 - [x] Command `git.stage` (stage-all; per-file stage in Source Control context actions)
@@ -759,11 +759,11 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `git.sync`
 - [ ] Command `git.stash`
 - [ ] Command `git.merge`
-- [ ] Command `editor.action.triggerSuggest`
-- [ ] Command `editor.action.triggerParameterHints`
-- [ ] Command `editor.action.showHover`
-- [ ] Command `editor.action.marker.next`
-- [ ] Command `editor.action.marker.prev`
+- [x] Command `editor.action.triggerSuggest`
+- [x] Command `editor.action.triggerParameterHints`
+- [x] Command `editor.action.showHover`
+- [x] Command `editor.action.marker.next`
+- [x] Command `editor.action.marker.prev`
 - [ ] Command `workbench.action.gotoLine`
 - [ ] Command `workbench.action.gotoSymbol`
 - [ ] Command `workbench.action.showAllSymbols`

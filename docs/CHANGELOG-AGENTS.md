@@ -4084,3 +4084,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   index.css + set by profile, import conversion). 73 §29 boxes
   flipped where exact; mapped-but-shared and no-var keys annotated
   open. Parity 170 -> 243 checked / 408 open.
+- 2026-12-27 VS Code commands batch 2 (§30, plan
+  `docs/plans/vscode-commands-batch2.md`): general editor-action bus
+  (`src/lib/editor-actions.ts`, panel-keyed Monaco runners, unknown
+  actions decline), 19 editor commands registered canonically under
+  their Monaco/VS Code ids, `runToolbarAction(panelId, …)` +
+  `file.save-all`, sidebar show-view commands, fullscreen +
+  activity-bar toggles, settings JSON/keybindings/profiles deep
+  links; 10 new workbench aliases + VS Code profile keymap entries
+  (f11, mod+shift+f, shift+alt+f, f2/f12/f8, …). No-handler commands
+  (debug/tasks/extensions/git stash-merge-checkout) stay out.
+  Unit tests 8/8 (editor-actions + command-aliases). 29 §30 boxes
+  flipped. Parity 243 -> 272 checked / 379 open.
