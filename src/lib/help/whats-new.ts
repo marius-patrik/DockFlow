@@ -14,6 +14,12 @@ export interface WhatsNewEntry {
 /** Newest first. Each entry names the surface it changed (§16 P1). */
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
+    date: '2026-12-28',
+    title:
+      'Layout edit mode redesigned: the sidebar always shows for editing (even when hidden, collapsed or in zen mode), every region lists its elements for selection and dragging, the tab bar can be clicked and dragged to any edge, chevrons are placeable elements, and generated forms expose every setting and theme variable',
+    surface: 'Edit layout',
+  },
+  {
     date: '2026-12-27',
     title:
       'Windows XP profile: Luna blue gradient taskbar and title bars, green labelled Start button, beige surfaces, Tahoma type, red close button, taskbar labels always on and sound cues enabled — pick it in Settings or the welcome look picker',

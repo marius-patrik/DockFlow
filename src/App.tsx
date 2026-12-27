@@ -71,6 +71,7 @@ import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
 import {
   applyEditorGroupLayout,
   applySecondaryEnabledSettings,
+  applyTabBarPosition,
   applyTilingLayout,
   applyZenModeAreas,
   arrangeFloatingGrid,
@@ -121,6 +122,7 @@ import {
   swapWindowDirection,
   switchAdjacentWorkspace,
   switchWorkspaceByIndex,
+  type TabBarPosition,
   TILING_LAYOUTS,
   toggleAlwaysOnTopById,
   toggleFloatActivePanel,
@@ -401,6 +403,11 @@ function DockflowShell() {
   const preferredLightColorTheme = useSetting<string>('workbench.preferredLightColorTheme');
   const profileStateSetting = useSetting<unknown>('appearance.profileState');
   const zenMode = useAppStore((state) => state.zenMode);
+  const shellEditMode = useAppStore((state) => state.shellEditMode);
+  // Layout edit mode guarantees every chrome surface is present and
+  // selectable: zen/hidden/collapsed state shows as badges in the
+  // editor, never by removing the surface being edited.
+  const chromeHidden = zenMode && !shellEditMode;
   const centeredLayout = useSetting<boolean>('general.centeredLayout') === true;
   const centeredLayoutWidth = useSetting<number>('general.centeredLayoutWidth');
   const zenCenterLayout = useSetting<boolean>('general.zenCenterLayout') !== false;
@@ -456,6 +463,16 @@ function DockflowShell() {
         : 'pinned';
     prefetchPanelsOnIdle(strategy, state.pinnedPanels, recents);
   }, []);
+
+  // Tab bar position setting applies live (also set by dragging the
+  // tab bar in layout edit mode).
+  const tabBarPosition = useSetting<string>('appearance.tabBarPosition');
+  // biome-ignore lint/correctness/useExhaustiveDependencies: layoutReady re-applies once Dockview exists
+  useEffect(() => {
+    if (['top', 'bottom', 'left', 'right'].includes(tabBarPosition)) {
+      applyTabBarPosition(tabBarPosition as TabBarPosition);
+    }
+  }, [tabBarPosition, layoutReady]);
 
   // Sidebar collapsed setting applies live.
   useEffect(() => {
@@ -1346,21 +1363,21 @@ function DockflowShell() {
         Skip to workspace
       </a>
       <SidebarProvider
-        open={sidebarOpen}
+        open={shellEditMode || sidebarOpen}
         onOpenChange={setSidebarOpen}
         className="h-full min-h-0 flex-col"
       >
         <ShellLayoutProvider>
-          {titlebarFull && !zenMode ? <TitleBar /> : null}
-          {zenMode ? null : <PinnedAppsHost position="top" />}
+          {titlebarFull && !chromeHidden ? <TitleBar /> : null}
+          {chromeHidden ? null : <PinnedAppsHost position="top" />}
           <GlobalContextMenuHost onOpenPalette={() => setPaletteOpen(true)} />
           <div
             className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
           >
-            {pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
-            {zenMode ? null : <AppSidebar />}
+            {pinnedSurfaceFirst && !chromeHidden ? pinnedSurface : null}
+            {chromeHidden ? null : <AppSidebar />}
             <SidebarInset className="min-h-0 min-w-0">
-              {!titlebarFull && !zenMode ? <TitleBar /> : null}
+              {!titlebarFull && !chromeHidden ? <TitleBar /> : null}
               {/* Uniform --main-inset gap on all sides (main↔titlebar/
                   sidebar/statusbar/window edge, main↔secondary, split
                   groups): <main> pads half the inset, each group card is
@@ -1431,18 +1448,18 @@ function DockflowShell() {
                   {layoutReady ? <SecondaryEmptyHints /> : null}
                 </div>
               </main>
-              {!statusbarFull && !zenMode ? <AppFooter /> : null}
+              {!statusbarFull && !chromeHidden ? <AppFooter /> : null}
             </SidebarInset>
-            {!pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
+            {!pinnedSurfaceFirst && !chromeHidden ? pinnedSurface : null}
           </div>
           {/* Floating dock overlays; bottom activity bar takes flow
               space between the shell row and the status bar. */}
-          {zenMode ? null : <PinnedAppsHost />}
-          {statusbarFull && !zenMode ? <AppFooter /> : null}
+          {chromeHidden ? null : <PinnedAppsHost />}
+          {statusbarFull && !chromeHidden ? <AppFooter /> : null}
         </ShellLayoutProvider>
       </SidebarProvider>
-      {zenMode ? null : <FloatingOmnibar />}
-      {zenMode ? null : <ConnectionBanner />}
+      {chromeHidden ? null : <FloatingOmnibar />}
+      {chromeHidden ? null : <ConnectionBanner />}
       <CoachMarks />
       <ClipboardSync />
       <MruSwitcher />
