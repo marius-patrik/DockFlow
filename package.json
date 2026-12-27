@@ -24,7 +24,8 @@
     "verify": "bun run scripts/verify.ts",
     "dispatch": "bun run scripts/dispatch.ts",
     "merge-queue": "bun run scripts/merge-queue.ts",
-    "strict-plus": "bun scripts/heavy-gate.ts -- bun scripts/strict-plus.ts"
+    "strict-plus": "bun scripts/heavy-gate.ts -- bun scripts/strict-plus.ts",
+    "land": "bun run scripts/land-all.ts"
   },
   "type": "module",
   "version": "0.1.0",
