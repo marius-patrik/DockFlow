@@ -25,8 +25,9 @@ Last reorganised: 2026-12-27 22:01 CET.
       (duplicate exports in `src/server/chat.ts`); root cause in i18n
       fixed and health verified green 21:58, verify headless root
       non-empty after the current merge settles, hard-reload
-- [ ] **2** Push to new public GitHub repo `DockFlow` on Patrik's
-      account (secret scan first, CI activates on push) — running
+- [x] **2** Public GitHub repo `DockFlow` pushed; every commit
+      pushes straight to GitHub, all merges via PRs into `dev`,
+      `main`/`dev` protected (Patrik 22:55/23:03)
 - [ ] **3** This TODO list canonicalisation + format
       (`agent/todo-format-priority`)
 

@@ -5225,3 +5225,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   `scripts/github-push.ts` pushes branches (direct, else via Mac
   bare mirror + gh credentials); merge-queue pushes main + merged
   branch after gates. AGENTS rule updated.
+
+- 2026-12-27 workflow (Patrik 22:43/22:55/23:03): protected `dev`
+  integration branch from `main`, worktrees branch off `dev`, every
+  commit pushed straight to GitHub (`scripts/github-push.ts` via Mac
+  mirror), ALL merges through PRs (slice -> `dev`, promotion
+  `dev` -> `main`), `main` + `dev` branch-protected PR-only.
+  merge-queue now verifies locally, pushes, PR-merges, syncs `dev`.
