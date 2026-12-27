@@ -15,6 +15,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BoardSetupSection } from '@/components/kicad/BoardSetupSection';
 import { BoardSidebarLists } from '@/components/kicad/BoardSidebarLists';
 import { PlacementSection } from '@/components/kicad/PlacementSection';
+import { RoutingSection } from '@/components/kicad/RoutingSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelEmpty } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -29,7 +30,6 @@ import {
   padPosition,
   parseBoard,
   ratsnest,
-  routePoints,
   serializeBoard,
 } from '@/lib/kicad/board';
 import { drcReport, runDrcFull } from '@/lib/kicad/board-drc';
@@ -57,6 +57,17 @@ import {
 } from '@/lib/kicad/customisation';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { fabricationBundle, plotDrill, positionFile, preflight } from '@/lib/kicad/manufacturing';
+import {
+  type CornerMode,
+  placeVia,
+  type RouterMode,
+  routePath,
+  routingCollisions,
+  shoveTracks,
+  tracksFromPath,
+  type ViaType,
+  walkAroundPath,
+} from '@/lib/kicad/routing';
 import { newUuid } from '@/lib/kicad/schematic';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useAppStore } from '@/store/app-store';
@@ -108,6 +119,10 @@ export function BoardEditor({
   const [highlightNet, setHighlightNet] = useState<number | null>(null);
   const [routeStart, setRouteStart] = useState<[number, number] | null>(null);
   const [routeNet, setRouteNet] = useState('');
+  const [cornerMode, setCornerMode] = useState<CornerMode>('45');
+  const [routerMode, setRouterMode] = useState<RouterMode>('highlight');
+  const [viaType, setViaType] = useState<ViaType>('through');
+  const [routeWidth, setRouteWidth] = useState(0.25);
   const [zonePoints, setZonePoints] = useState<Array<[number, number]>>([]);
   const [placing, setPlacing] = useState<string | null>(null);
   const [cursor, setCursor] = useState<[number, number]>([0, 0]);
@@ -587,7 +602,7 @@ export function BoardEditor({
       ctx.strokeStyle = '#ffd24d';
       ctx.setLineDash([4, 3]);
       ctx.beginPath();
-      routePoints(routeStart, cursor).forEach(([x, y], i) => {
+      routePath(routeStart, cursor, cornerMode, false).forEach(([x, y], i) => {
         if (i === 0) ctx.moveTo(pxX(x), pxY(y));
         else ctx.lineTo(pxX(x), pxY(y));
       });
@@ -633,6 +648,7 @@ export function BoardEditor({
     preferences.fontScale,
     preferences.selectionWidth,
     preferences.textFont,
+    cornerMode,
   ]);
 
   const toBoard = (event: React.PointerEvent): [number, number] => {
@@ -722,6 +738,21 @@ export function BoardEditor({
             setSelectedSet(uuids);
             setSelected(uuids[0] ?? null);
           }}
+        />
+        <RoutingSection
+          board={board}
+          setup={setup}
+          highlightNet={highlightNet}
+          selectedFootprintUuid={selected}
+          cornerMode={cornerMode}
+          onCornerMode={setCornerMode}
+          routerMode={routerMode}
+          onRouterMode={setRouterMode}
+          viaType={viaType}
+          onViaType={setViaType}
+          routeWidth={routeWidth}
+          onRouteWidth={setRouteWidth}
+          onChange={onChange}
         />
         <BoardSetupSection board={board} setup={setup} onSetup={applySetup} />
         <div className="border-t pt-2 text-xs text-muted-foreground">
@@ -844,41 +875,68 @@ export function BoardEditor({
                 }
               } else {
                 const netId = hit?.pad.netId ?? highlightNet ?? 0;
-                const points = routePoints(routeStart, at);
-                patch((b) => ({
-                  ...b,
+                const points =
+                  routerMode === 'walk-around'
+                    ? walkAroundPath(
+                        board,
+                        routeStart,
+                        at,
+                        routeWidth,
+                        activeLayer,
+                        netId,
+                        board.setup.clearance,
+                      )
+                    : routePath(routeStart, at, cornerMode, false);
+                const collisions = routingCollisions(
+                  board,
+                  points,
+                  routeWidth,
+                  activeLayer,
+                  netId,
+                  board.setup.clearance,
+                );
+                const base =
+                  routerMode === 'shove'
+                    ? shoveTracks(
+                        board,
+                        points,
+                        routeWidth,
+                        activeLayer,
+                        netId,
+                        board.setup.clearance,
+                      ).board
+                    : board;
+                onChange({
+                  ...base,
                   tracks: [
-                    ...b.tracks,
-                    ...points.slice(1).map((end, i) => ({
-                      uuid: newUuid(),
-                      start: points[i] as [number, number],
-                      end,
-                      width: b.setup.trackWidth,
-                      layer: activeLayer,
-                      netId,
-                    })),
+                    ...base.tracks,
+                    ...tracksFromPath(points, routeWidth, activeLayer, netId),
                   ],
-                }));
+                });
+                setAnnouncement(
+                  collisions.length > 0
+                    ? `Route placed with ${collisions.length} clearance collision(s)`
+                    : 'Route placed',
+                );
                 setRouteStart(event.shiftKey ? at : null);
               }
               return;
             }
             if (tool === 'via') {
-              patch((b) => ({
-                ...b,
-                vias: [
-                  ...b.vias,
-                  {
-                    uuid: newUuid(),
-                    x: point[0],
-                    y: point[1],
-                    size: b.setup.viaSize,
-                    drill: b.setup.viaDrill,
-                    layers: ['F.Cu', 'B.Cu'] as [string, string],
-                    netId: highlightNet ?? 0,
-                  },
-                ],
-              }));
+              const otherLayer = activeLayer === 'B.Cu' ? 'F.Cu' : 'B.Cu';
+              const placed = placeVia(
+                board,
+                point,
+                highlightNet ?? 0,
+                viaType,
+                activeLayer,
+                otherLayer,
+                setup,
+              );
+              if (placed.valid) onChange(placed.board);
+              setAnnouncement(
+                placed.valid ? `${viaType} via placed` : (placed.reason ?? 'Via refused'),
+              );
               return;
             }
             if (tool === 'zone') {

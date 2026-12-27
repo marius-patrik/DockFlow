@@ -380,30 +380,30 @@
 
 ### Routing
 
-- [ ] Route single track (X): click-click, 45°/90°/free-angle modes — partial slice 2: click-click 45° done; 90/free pending
-- [ ] Interactive router modes: highlight collisions, shove, walk-around
-- [ ] Push-and-shove: tracks and vias pushed, corner smoothing
-- [ ] Walk-around obstacles with clearance halo
-- [ ] Router settings: corner mode, snap, optimize, remove redundant
-- [ ] Via placement while routing (V), via type cycle (through/blind/buried)
-- [ ] Microvia placement with stackup rules
-- [ ] Track width switching mid-route (net class, predefined, custom)
-- [ ] Layer switching while routing with automatic via
-- [ ] Route differential pair (6): width/gap from net class, via pair
-- [ ] Diff pair polarity swap and pair skew readout
-- [ ] Length tuning: single track serpentine (meander) tool
-- [ ] Length tuning: diff pair skew tuning tool
-- [ ] Tuning settings: target length/delay, amplitude, spacing, style
-- [ ] Live length/delay readout while routing and tuning
-- [ ] Track segment/chain selection, width edit, layer edit
-- [ ] Drag track segment / corner (45° drag), drag via with tracks
-- [ ] Break track, merge collinear segments, heal redundant segments
-- [ ] Delete track segment / chain / net; unroute selected
-- [ ] Global unroute, unroute by net class
+- [x] Route single track (X): click-click, 45°/90°/free-angle modes — slice 23, verified tests/unit/kicad-routing.test.ts + Routing sidebar corner-mode picker driving the canvas route tool
+- [x] Interactive router modes: highlight collisions, shove, walk-around — slice 23 (collision readout on place, shove moves tracks, walk-around detours the clearance halo), verified tests/unit/kicad-routing.test.ts
+- [ ] Push-and-shove: tracks and vias pushed, corner smoothing — partial slice 23: tracks pushed by exact clearance deficit + heal corner smoothing; via pushing pending
+- [x] Walk-around obstacles with clearance halo — slice 23 (inflated-halo bounding-box detour, shorter clear side wins), verified tests/unit/kicad-routing.test.ts
+- [ ] Router settings: corner mode, snap, optimize, remove redundant — partial slice 23: options model + panel corner/router/via/width; snap/optimize toggles not yet panel-exposed
+- [ ] Via placement while routing (V), via type cycle (through/blind/buried) — partial slice 23: via tool places typed vias, sidebar cycles type, layer-switch routing inserts the via; V key mid-route pending
+- [x] Microvia placement with stackup rules — slice 23 (adjacent-layer span enforced, laser drill size), verified tests/unit/kicad-routing.test.ts
+- [x] Track width switching mid-route (net class, predefined, custom) — slice 23 width choices + sidebar picker, verified tests/unit/kicad-routing.test.ts
+- [x] Layer switching while routing with automatic via — slice 23 `routeWithLayerSwitch` + `kicad.routing.routeLayerSwitch`, verified tests/unit/kicad-routing.test.ts
+- [x] Route differential pair (6): width/gap from net class, via pair — slice 23 engine + `kicad.routing.diffPair`, verified tests/unit/kicad-routing.test.ts
+- [x] Diff pair polarity swap and pair skew readout — slice 23 (swap P/N tracks+vias, skew mm+ps in sidebar/report), verified tests/unit/kicad-routing.test.ts
+- [x] Length tuning: single track serpentine (meander) tool — slice 23 (serpentine + sawtooth, sidebar Tune length), verified tests/unit/kicad-routing.test.ts
+- [ ] Length tuning: diff pair skew tuning tool — partial slice 23: skew report + tune-shorter-side via length tuning; dedicated pair tool pending
+- [x] Tuning settings: target length/delay, amplitude, spacing, style — slice 23 engine/API settings, panel target; verified tests/unit/kicad-routing.test.ts
+- [x] Live length/delay readout while routing and tuning — slice 23 sidebar net length/delay/via readout + skew, verified tests/unit/kicad-routing.test.ts
+- [ ] Track segment/chain selection, width edit, layer edit — partial slice 23: chain selection + width/layer edit engine/API; canvas track selection pending
+- [ ] Drag track segment / corner (45° drag), drag via with tracks — partial slice 23: drag engine/API with neighbour connectivity; canvas drag pending
+- [x] Break track, merge collinear segments, heal redundant segments — slice 23 + sidebar Heal, verified tests/unit/kicad-routing.test.ts
+- [ ] Delete track segment / chain / net; unroute selected — partial slice 23: unroute selected/net engine/API + sidebar Unroute net; canvas delete pending
+- [x] Global unroute, unroute by net class — slice 23 + sidebar Unroute all, verified tests/unit/kicad-routing.test.ts
 - [ ] Autorouter integration surface (§5 autorouting, plan decision)
-- [ ] Fanout tool for BGA/QFN escape routing
-- [ ] Track arc routing (arc tracks for RF bends)
-- [ ] Net highlighting, net colour override, isolated net view — partial slice 2: net highlight/dim done; colour override/isolated pending
+- [x] Fanout tool for BGA/QFN escape routing — slice 23 (45° dog-bone stubs + escape vias, sidebar Fanout selected), verified tests/unit/kicad-routing.test.ts
+- [x] Track arc routing (arc tracks for RF bends) — slice 23 arc polyline + true arc length engine/API, verified tests/unit/kicad-routing.test.ts
+- [ ] Net highlighting, net colour override, isolated net view — partial slice 23: highlight/dim + colour-override/isolated view-state model; panel picker pending
 
 ### Zones, keepouts, and copper
 
@@ -465,21 +465,21 @@
 - [ ] Layer switch hotkeys, layer pair switching for routing
 - [ ] Flip board view (mirror) for bottom-side work
 - [ ] Ratsnest, zone fill, footprint text visibility toggles
-- [ ] Teardrops: add/remove on pads and vias, shape settings
-- [ ] Via stitching: grid fill of a zone/net with vias
-- [ ] Via shielding along a track or zone edge
-- [ ] Track/via cleanup: redundant vias, dangling tracks, zero-length
-- [ ] Board cleanup dialog with per-category counts and preview
+- [ ] Teardrops: add/remove on pads and vias, shape settings — partial slice 23: teardrop polygon engine/API; board rendering/settings pending
+- [x] Via stitching: grid fill of a zone/net with vias — slice 23 staggered grid inside polygon engine/API, verified tests/unit/kicad-routing.test.ts
+- [x] Via shielding along a track or zone edge — slice 23 flanking via rows engine/API, verified tests/unit/kicad-routing.test.ts
+- [x] Track/via cleanup: redundant vias, dangling tracks, zero-length — slice 23 cleanup report + apply, verified tests/unit/kicad-routing.test.ts
+- [ ] Board cleanup dialog with per-category counts and preview — partial slice 23: per-category counts + sidebar Cleanup; dialog preview pending
 - [ ] Copper balancing / thieving pattern generation
 - [ ] Slot/cutout handling in outline, zones, and DRC
 - [ ] Castellated edge pads and edge-plating markers
 - [ ] Fiducials and tooling holes as first-class footprints
 - [ ] Panelisation: step-and-repeat, mouse bites, V-score lines
-- [ ] Length/delay report per net and per diff pair
+- [x] Length/delay report per net and per diff pair — slice 23 net readout + diff-pair skew report, verified tests/unit/kicad-routing.test.ts
 - [ ] Impedance readout per track from stackup + geometry
 - [ ] Current-density / voltage-drop estimate per net (PDN view)
 - [ ] Thermal relief and zone connection override per pad
-- [ ] Blind/buried via span editing against stackup
+- [x] Blind/buried via span editing against stackup — slice 23 span validation per via type against copper stack, verified tests/unit/kicad-routing.test.ts
 - [ ] Backdrilling / stub removal markers for high-speed vias
 - [ ] Solder mask expansion and paste aperture ratio per pad
 - [ ] Aperture pad (stencil) editing independent of copper pad

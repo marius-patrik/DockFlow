@@ -176,7 +176,21 @@ with per-reference DNP/value/footprint/field overrides, preset BOMs
 procurement-identity grouping, supplier/datasheet search links;
 legacy grouped BOM honours DNP/in_bom/datasheet;
 `kicad.schematic.fields.*` MCP tools (256 kicad tools), Fields
-sub-editor tab)
+sub-editor tab) + slice 23 (routing + track editing §5:
+`src/lib/kicad/routing.ts` — 45°/90°/free corner modes, collision
+highlight, walk-around clearance-halo detours, push-and-shove of
+tracks with heal corner smoothing, through/blind/buried/microvia
+span rules against the copper stack + type cycling, width choices
+(net class/predefined/custom), layer switching with automatic via,
+differential-pair routing from net-class width/gap with via pair,
+polarity swap and skew (mm+ps) readout, live net length/delay,
+serpentine/sawtooth length tuning to target, track chain selection
++ width/layer edit, segment/corner/via dragging with connectivity,
+break/merge-collinear/heal, unroute selected/net/net-class/global,
+board cleanup counts + apply, BGA/QFN fanout dog-bones, arc tracks,
+teardrop polygons, via stitching/shielding, net colour/isolated
+view state; `kicad.routing.*` MCP tools (287 kicad tools), Routing
+sidebar section driving the canvas route/via tools)
 implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;
