@@ -9,6 +9,14 @@ import {
 } from '@/lib/window-manager/desktop-ops';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
 import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
+import {
+  parseScratchpad,
+  removeFromScratchpad,
+  scratchpadRect,
+  scratchpadTogglePlan,
+  sendToScratchpad,
+  setScratchpadShown,
+} from '@/lib/window-manager/scratchpad';
 import { clampWindowRect, snapRect, snapZoneAtPoint } from '@/lib/window-manager/snap-rect';
 import {
   matchWindowRule,
@@ -398,5 +406,50 @@ describe('desktop ops (slice 5)', () => {
     expect(meta.sticky).toEqual(['a']);
     expect(meta.showDesktopRestore).toEqual([]);
     expect(defaultWindowsMeta().sticky).toEqual([]);
+  });
+});
+
+describe('scratchpad (slice 6)', () => {
+  test('send dedupes, hides and moves to end; remove drops', () => {
+    let entries = sendToScratchpad([], 'a', null);
+    entries = sendToScratchpad(entries, 'b', { x: 1, y: 2, width: 300, height: 200 });
+    entries = sendToScratchpad(setScratchpadShown(entries, 'a', true), 'a', null);
+    expect(entries.map((entry) => entry.panelId)).toEqual(['b', 'a']);
+    expect(entries.every((entry) => !entry.shown)).toBe(true);
+    expect(removeFromScratchpad(entries, 'b').map((entry) => entry.panelId)).toEqual(['a']);
+  });
+  test('toggle shows longest-waiting, rotates, then hides shown', () => {
+    const entries = sendToScratchpad(sendToScratchpad([], 'a', null), 'b', null);
+    const show = scratchpadTogglePlan(entries);
+    expect(show.show).toBe('a');
+    expect(show.entries.map((entry) => entry.panelId)).toEqual(['b', 'a']);
+    const hide = scratchpadTogglePlan(show.entries);
+    expect(hide.hide).toEqual(['a']);
+    expect(hide.entries.every((entry) => !entry.shown)).toBe(true);
+    // Next show cycles to b.
+    expect(scratchpadTogglePlan(hide.entries).show).toBe('b');
+    expect(scratchpadTogglePlan([])).toEqual({ show: null, hide: [], entries: [] });
+  });
+  test('rect defaults centred 75%, stored clamps on-screen', () => {
+    expect(scratchpadRect(null, area)).toEqual({ x: 125, y: 100, width: 750, height: 600 });
+    const clamped = scratchpadRect({ x: 5000, y: -50, width: 400, height: 300 }, area);
+    expect(clamped.x + clamped.width).toBeLessThanOrEqual(area.width);
+    expect(clamped.y).toBeGreaterThanOrEqual(0);
+  });
+  test('parse drops junk/dupes; meta carries scratchpad', () => {
+    const parsed = parseScratchpad([
+      { panelId: 'a', rect: { x: 0, y: 0, width: 10, height: 10 }, shown: true },
+      { panelId: 'a' },
+      { panelId: 3 },
+      'junk',
+      { panelId: 'b', rect: 'junk' },
+    ]);
+    expect(parsed).toEqual([
+      { panelId: 'a', rect: { x: 0, y: 0, width: 10, height: 10 }, shown: true },
+      { panelId: 'b', rect: null, shown: false },
+    ]);
+    expect(parseScratchpad('junk')).toEqual([]);
+    expect(parseWindowsMeta({ scratchpad: parsed }).scratchpad).toEqual(parsed);
+    expect(defaultWindowsMeta().scratchpad).toEqual([]);
   });
 });

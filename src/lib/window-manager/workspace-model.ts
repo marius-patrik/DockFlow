@@ -1,3 +1,4 @@
+import { parseScratchpad, type ScratchpadEntry } from './scratchpad';
 import { parseWindowRules, type WindowRule } from './window-rules';
 import { isTilingLayoutId, type TilingLayoutId, type WindowRect } from './window-types';
 
@@ -33,6 +34,8 @@ export interface WindowsMeta {
   sticky: string[];
   /** Panels show-desktop minimized, to restore on next toggle. */
   showDesktopRestore: string[];
+  /** Scratchpad / special workspace entries (slice 6). */
+  scratchpad: ScratchpadEntry[];
 }
 
 export function defaultWindowsMeta(): WindowsMeta {
@@ -46,6 +49,7 @@ export function defaultWindowsMeta(): WindowsMeta {
     rules: [],
     sticky: [],
     showDesktopRestore: [],
+    scratchpad: [],
   };
 }
 
@@ -123,6 +127,7 @@ export function parseWindowsMeta(value: unknown): WindowsMeta {
     showDesktopRestore: Array.isArray(raw.showDesktopRestore)
       ? [...new Set(raw.showDesktopRestore.filter((id): id is string => typeof id === 'string'))]
       : [],
+    scratchpad: parseScratchpad(raw.scratchpad),
   };
 }
 
