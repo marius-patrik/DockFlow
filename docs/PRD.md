@@ -270,7 +270,7 @@ transitions/animations; MCP tools automatic), Postgres + localStorage
 persistence. Contract `docs/plans/slide-app.md`; 596-item checklist
 `docs/parity/slide.md` (19 checked).
 
-### 5.13b Image (Photoshop parity) — slices 1–23 built
+### 5.13b Image (Photoshop parity) — slices 1–24 built
 602-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
 when every clause verifies); plan+contract `docs/plans/photoshop-editor.md`
 (panel `image`, WebGPU tile renderer, server document, latency tiers).

@@ -105,6 +105,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Image error and edge states: corrupt or truncated PSDs open as recovered copies, a document health report flags missing links/fonts, profile mismatches, transparency and ink limits, and every refusal offers actionable choices',
+    surface: 'Image → Error, empty & edge states',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Codespaces, Copilot seats and the GitHub connect dialog in Repository now follow the app language (English, Czech, Slovak), including the one-time device code steps',
     surface: 'Repository',
   },

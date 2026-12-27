@@ -83,6 +83,7 @@ import {
   upsertInvite,
   upsertPresence,
 } from '../lib/image-collaboration';
+import { edgeSummary, searchEdgeCases } from '../lib/image-edge-states';
 import {
   applyMenuCustomisation,
   blendModeForLetter,
@@ -106,12 +107,6 @@ import {
   scannerStatus,
   searchImportSources,
 } from '../lib/image-import';
-import {
-  pluginLifecycle,
-  SCRIPT_API_AREAS,
-  scriptApiSummary,
-  searchScriptApi,
-} from '../lib/image-scripting';
 import {
   alignRects,
   brushDynamics,
@@ -149,6 +144,12 @@ import {
   searchPresets,
   TUTORIALS,
 } from '../lib/image-presets';
+import {
+  pluginLifecycle,
+  SCRIPT_API_AREAS,
+  scriptApiSummary,
+  searchScriptApi,
+} from '../lib/image-scripting';
 import {
   adjacentKeyframeTime,
   cinemagraphPlan,
@@ -228,17 +229,6 @@ import {
   playAction,
 } from './image-automation';
 import {
-  importFromUrl,
-  importProbe,
-  loadFilesIntoStack,
-  pasteClipboard,
-  placeIntoDocument,
-  replacePlacedContents,
-  verifyImportWorkflows,
-  videoFramesToLayers,
-} from './image-import';
-import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
-import {
   deleteCollaborationState,
   deleteVersionSnapshot,
   ensureCollaborationState,
@@ -296,6 +286,13 @@ import {
   trimDocument,
 } from './image-core';
 import {
+  conflictPlanForDocs,
+  edgeProbe,
+  healthReport,
+  recoverOpen,
+  verifyEdgeStates,
+} from './image-edge-states';
+import {
   cancelJob,
   dirtyTiles,
   documentChecksum,
@@ -325,6 +322,16 @@ import {
   saveAccessibilityPrefs,
 } from './image-formats';
 import {
+  importFromUrl,
+  importProbe,
+  loadFilesIntoStack,
+  pasteClipboard,
+  placeIntoDocument,
+  replacePlacedContents,
+  verifyImportWorkflows,
+  videoFramesToLayers,
+} from './image-import';
+import {
   focusStackLayers,
   importRawImage,
   mergeHdrLayers,
@@ -351,6 +358,7 @@ import {
   verifyRawPanel,
   verifyRawPanels,
 } from './image-raw-verification';
+import { runImageScript, runPlugin, scriptApiProbe, verifyScriptApi } from './image-scripting';
 import {
   applyDataSet,
   docAtFrame,
@@ -6070,8 +6078,7 @@ export const imageRouter = t.router({
           let action: Parameters<typeof pluginLifecycle>[1];
           if (input.op === 'install' || input.op === 'update') {
             const { plugin, errors } = validatePluginManifest(input.manifest);
-            if (!plugin)
-              throw new TRPCError({ code: 'BAD_REQUEST', message: errors.join('; ') });
+            if (!plugin) throw new TRPCError({ code: 'BAD_REQUEST', message: errors.join('; ') });
             action = { op: input.op, plugin };
           } else {
             if (!input.pluginId)
@@ -6333,6 +6340,44 @@ export const imageRouter = t.router({
         if (e instanceof TRPCError) throw e;
         throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
       }
+    }),
+  // --- Slice 24: error, empty & edge states (§39) ---
+  edgeCatalogue: protectedProcedure
+    .input(z.object({ query: z.string().max(200).optional() }).optional())
+    .query(({ input }) => ({
+      cases: searchEdgeCases(input?.query ?? ''),
+      summary: edgeSummary(),
+    })),
+  verifyEdgeStates: protectedProcedure.query(() => verifyEdgeStates()),
+  edgeProbe: protectedProcedure
+    .input(z.object({ id: z.string().max(100) }))
+    .query(async ({ input }) => {
+      try {
+        return await edgeProbe(input.id);
+      } catch (e) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: (e as Error).message });
+      }
+    }),
+  documentHealth: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    return healthReport(doc);
+  }),
+  recoverOpen: protectedProcedure
+    .input(z.object({ name: z.string().min(1).max(200), dataBase64: b64 }))
+    .mutation(async ({ ctx, input }) => {
+      const result = await recoverOpen(input.name, Buffer.from(input.dataBase64, 'base64'));
+      return {
+        diagnosis: result.diagnosis,
+        salvaged: result.salvaged,
+        doc: result.doc ? await store(ctx.session.user.id, result.doc) : null,
+      };
+    }),
+  conflictPlan: protectedProcedure
+    .input(z.object({ id: z.string().max(64), otherId: z.string().max(64) }))
+    .query(async ({ ctx, input }) => {
+      const local = await load(ctx.session.user.id, input.id);
+      const remote = await load(ctx.session.user.id, input.otherId);
+      return conflictPlanForDocs(local, remote);
     }),
   verifyMatrices: protectedProcedure
     .input(

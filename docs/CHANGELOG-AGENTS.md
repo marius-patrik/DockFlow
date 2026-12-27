@@ -3931,3 +3931,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   github-i18n + i18n-parity green. Remaining deep surfaces
   (settings/admin, projects, orgs) annotated in parity; box stays
   open. Parity 170/176, 6 open. Client-only.
+- 2026-12-27: Image parity slice 24 — error, empty & edge states §39
+  (`src/lib/image-edge-states.ts` 23-case catalogue + PSD header/
+  truncation diagnosis, health findings, guards, history/resource/
+  conflict decision engines; `src/server/image-edge-states.ts`
+  recover-open salvage ladder, health decoding from real pixels,
+  conflict plan over real documents; panel Error, empty & edge
+  states section; 6 new `image.*` auto-MCP, 329 image tools).
+  Verified unit tests 9/9 new, verification probes 23/23, smoke
+  slice-24 checks. Compound parity boxes stay unchecked (602 open).

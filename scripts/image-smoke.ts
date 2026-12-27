@@ -1838,6 +1838,33 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     embeddedProfile: 'Adobe RGB (1998)',
   });
   assert(dialog.decision.action === 'needs-dialog', 'clipboard profile mismatch asks');
+  // Slice 24: error, empty & edge states (§39)
+  const edgeCatalogue = await caller.edgeCatalogue();
+  assert(
+    edgeCatalogue.summary.cases >= 23 && edgeCatalogue.summary.handled >= 23,
+    'edge-state catalogue',
+  );
+  const edgeSearch = await caller.edgeCatalogue({ query: 'truncated' });
+  assert(
+    edgeSearch.cases.some((edgeCase) => edgeCase.id === 'corrupt-psd'),
+    'edge-state catalogue search',
+  );
+  const edgeResults = await caller.verifyEdgeStates();
+  assert(edgeResults.passed === edgeResults.total, 'every edge state passes fixture verification');
+  const corruptProbe = await caller.edgeProbe({ id: 'corrupt-psd' });
+  assert(corruptProbe.pass, 'single edge probe evidence');
+  const health = await caller.documentHealth({ id: rawDoc.id });
+  assert(health.layersChecked === rawDoc.layers.length, 'document health report');
+  const refused = await caller.recoverOpen({
+    name: 'broken.psd',
+    dataBase64: Buffer.from('not a psd, honestly not').toString('base64'),
+  });
+  assert(
+    refused.doc === null && refused.diagnosis.verdict === 'refuse',
+    'recover-open refuses garbage plainly',
+  );
+  const conflict = await caller.conflictPlan({ id: rawDoc.id, otherId: stackDoc.id });
+  assert(conflict.choices.length === 4, 'conflict plan choices');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -2054,6 +2081,12 @@ for (const name of [
   'dockflow_image_pasteClipboardImage',
   'dockflow_image_importImageFromUrl',
   'dockflow_image_videoFramesToLayers',
+  'dockflow_image_edgeCatalogue',
+  'dockflow_image_verifyEdgeStates',
+  'dockflow_image_edgeProbe',
+  'dockflow_image_documentHealth',
+  'dockflow_image_recoverOpen',
+  'dockflow_image_conflictPlan',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),
