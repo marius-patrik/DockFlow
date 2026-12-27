@@ -200,6 +200,11 @@ Waiting on Patrik.
       Bratislava vs Prague, comms style; relationship to Patrik
       Marius still unstated. Ongoing project-exchange rule saved
       21:48; no workflow changes until Patrik decides
+- [ ] **88** Multipackage workspace: plan prep done
+      (`docs/plans/multipackage-workspace.md` — Bun workspaces +
+      catalogs, coarse apps/engines, source-first, strangler
+      migration on dev); decisions D1–D8 pending Patrik, no
+      migration implemented yet
 
 ## 🛠️ Infra
 
