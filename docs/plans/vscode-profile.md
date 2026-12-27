@@ -255,3 +255,14 @@ Nothing installed by this plan; picks needed before slices 3/11.
   customisation. Remaining slices: 3 (Codicon/Seti dependency pick),
   6 (status bar item set), 9 (settings/commands data), 10 (debug/
   testing/extensions surfaces), 11 (Light Modern + visual suite).
+- 2026-12-27: slice 6 status bar item set — editor status
+  contributions (Ln/Col live cursor + selection, click go-to-line;
+  indentation click cycles tab size; UTF-8; EOL click converts
+  LF/CRLF; language mode) via `ToolbarStatusItem.onSelect`, new
+  general `problems-status` shell element (LSP error/warning counts,
+  click opens Problems), VS Code profile status bar = host/remote +
+  branch/sync + problems + sync + spacer + editor items as layout
+  data (no repo selector/omnibar/clipboard). Pure
+  `src/lib/editor-status.ts` unit-tested 5/5. Remaining slice 6:
+  feedback/bell, branch/encoding/language pickers, right-click item
+  toggle menu, extension items. Remaining slices: 3, 9, 10, 11.

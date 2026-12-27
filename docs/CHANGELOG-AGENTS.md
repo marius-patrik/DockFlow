@@ -1453,3 +1453,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   vars chained to the sidebar-header vars, and split-sash
   `--sash-line-width/-hit-extent/-color/-hover-color`. Defaults
   reproduce stock geometry. STYLING-ENGINE 171 done / 65 open.
+- 2026-12-27: VS Code parity slice 6 status bar items: editor
+  Ln/Col/indentation/encoding/EOL/language status contributions
+  (clickable via `ToolbarStatusItem.onSelect`), `problems-status`
+  shell element, VS Code profile status-bar set as layout data;
+  2 parity boxes flipped (18/652 checked).

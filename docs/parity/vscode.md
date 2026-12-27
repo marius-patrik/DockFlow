@@ -175,13 +175,13 @@
 ## 8. Status bar
 
 - [ ] Status bar 22px, Dark Modern dark #181818 (not classic blue), #cccccc text
-- [ ] Left items: remote indicator, branch name + sync ahead/behind, errors/warnings counts, accounts/sync where applicable
-- [ ] Right items: line/column, indentation (spaces/tabs + size), encoding, EOL, language mode, feedback/bell
-- [ ] Item hover background, click actions (branch picker, problems panel, go to line, indentation picker, encoding picker, language picker)
-- [ ] Right-click status bar: toggle each item visibility, persisted
+- [x] Left items: remote indicator, branch name + sync ahead/behind, errors/warnings counts, accounts/sync where applicable (slice 6: host-switcher + git-status + problems-status + sync-status as layout data)
+- [ ] Right items: line/column, indentation (spaces/tabs + size), encoding, EOL, language mode, feedback/bell (slice 6: all but feedback/bell live as editor status contributions; tabs indentation variant pending)
+- [ ] Item hover background, click actions (branch picker, problems panel, go to line, indentation picker, encoding picker, language picker) (slice 6: hover var + problems/go-to-line/EOL-convert/indentation-cycle clicks live; branch/encoding/language pickers pending)
+- [ ] Right-click status bar: toggle each item visibility, persisted (shell-element Remove/Configure + layout edit mode cover removal persisted per profile; per-item toggle menu pending)
 - [ ] Extension status bar items with priority ordering, alignment left/right
 - [ ] Status bar colours from theme (statusBar.* incl. debugging/noFolder/offline variants)
-- [ ] No Dockflow elements (repo selector, omnibar, clipboard) in VS Code profile status bar
+- [x] No Dockflow elements (repo selector, omnibar, clipboard) in VS Code profile status bar (slice 6 layout data)
 
 ## 9. Panel (bottom)
 
