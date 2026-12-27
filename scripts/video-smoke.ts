@@ -7,6 +7,13 @@
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
 import {
+  buildConvertArgs,
+  buildExtractArgs,
+  profileById,
+  validateSoutUrl,
+} from '../src/lib/video-convert';
+import { classifyStreamUrl, parseHlsPlaylist, parsePodcastFeed } from '../src/lib/video-network';
+import {
   DEFAULT_VIDEO_OPTIONS,
   decidePipeline,
   ensureSegments,
@@ -15,14 +22,9 @@ import {
   probeFile,
   snapshotFrame,
   storyboard,
+  videoRouter,
 } from '../src/server/video';
-import {
-  buildConvertArgs,
-  buildExtractArgs,
-  profileById,
-  validateSoutUrl,
-} from '../src/lib/video-convert';
-import { videoRouter } from '../src/server/video';
+import { buildRelayArgs, startRelay, stopRelay } from '../src/server/video-network';
 
 let failures = 0;
 function check(name: string, condition: boolean) {
@@ -31,6 +33,7 @@ function check(name: string, condition: boolean) {
 }
 
 const dir = path.join(process.cwd(), 'data', 'video-smoke');
+
 await rm(dir, { recursive: true, force: true });
 await mkdir(dir, { recursive: true });
 const assPath = path.join(dir, 'subs.ass');
@@ -322,6 +325,13 @@ const procNames = Object.keys(
   (videoRouter as unknown as { _def: { procedures: Record<string, unknown> } })._def.procedures,
 );
 for (const name of [
+  'networkClassify',
+  'networkProbe',
+  'networkOpen',
+  'networkStop',
+  'networkSessions',
+  'radioDirectory',
+  'podcastDownload',
   'convert',
   'merge',
   'extract',
@@ -332,6 +342,84 @@ for (const name of [
   'jobCancel',
 ])
   check(`video procedure ${name} (auto-MCP)`, procNames.includes(name));
+
+// ---- slice 5: network breadth over a loopback fixture server ----
+check('classify rtsp relay', classifyStreamUrl('rtsp://cam.local/stream').needsRelay);
+check('classify mms unsupported', classifyStreamUrl('mms://x/y').kind === 'unsupported');
+const relayArgs = buildRelayArgs({
+  url: 'rtsp://cam.local/stream',
+  kind: 'rtsp',
+  headers: { cookie: 'a=b', 'x-evil': 'no' },
+  copyCodecs: false,
+  hasVideo: true,
+  live: true,
+  outDir: dir,
+});
+check(
+  'relay args rtsp tcp + hls',
+  relayArgs.includes('tcp') && relayArgs.includes('hls') && relayArgs.includes('libx264'),
+);
+const mp4Path = path.join(dir, 'net.mp4');
+await runArgs([
+  '-hide_banner',
+  '-loglevel',
+  'error',
+  '-y',
+  '-f',
+  'lavfi',
+  '-i',
+  'testsrc2=size=320x240:rate=15:duration=6',
+  '-f',
+  'lavfi',
+  '-i',
+  'sine=frequency=330:duration=6',
+  '-c:v',
+  'libx264',
+  '-c:a',
+  'aac',
+  '-shortest',
+  mp4Path,
+]);
+const fixture = Bun.serve({
+  port: 0,
+  fetch(request) {
+    const { pathname } = new URL(request.url);
+    if (pathname === '/master.m3u8')
+      return new Response(
+        '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=5000000,RESOLUTION=1920x1080\n1080/index.m3u8\n#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360\n360/index.m3u8\n',
+        { headers: { 'content-type': 'application/vnd.apple.mpegurl' } },
+      );
+    if (pathname === '/feed.xml')
+      return new Response(
+        '<rss><channel><title>Smoke Pod</title><item><title>Ep</title><enclosure url="http://127.0.0.1/ep.mp3" type="audio/mpeg"/></item></channel></rss>',
+        { headers: { 'content-type': 'application/rss+xml' } },
+      );
+    if (pathname === '/net.mp4') return new Response(Bun.file(mp4Path));
+    return new Response('nope', { status: 404 });
+  },
+});
+const base = `http://127.0.0.1:${fixture.port}`;
+const master = parseHlsPlaylist(
+  await (await fetch(`${base}/master.m3u8`)).text(),
+  `${base}/master.m3u8`,
+);
+check('hls master ladder', master.variants.length === 2 && master.variants[0]?.height === 1080);
+const feed = parsePodcastFeed(await (await fetch(`${base}/feed.xml`)).text());
+check('podcast episodes', feed.title === 'Smoke Pod' && feed.episodes.length === 1);
+const relay = await startRelay(
+  'smoke-user',
+  `${base}/net.mp4`,
+  {},
+  classifyStreamUrl(`${base}/net.mp4`),
+);
+check('relay playlist ready', relay.playlistUrl.includes('/api/video/network/'));
+const relayPlaylist = await Bun.file(
+  path.join(process.cwd(), 'data', 'video-cache', 'network', relay.id, 'index.m3u8'),
+).text();
+check('relay segments written', relayPlaylist.includes('.ts'));
+check('relay copy codecs for h264/aac', relay.copyCodecs === true);
+await stopRelay(relay.id);
+fixture.stop(true);
 
 await rm(dir, { recursive: true, force: true });
 console.log(failures === 0 ? 'video smoke: all ok' : `video smoke: ${failures} FAILURES`);

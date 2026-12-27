@@ -1079,3 +1079,23 @@ Older entries: `docs/maintenance-log-archive.md`.
   back under 800 lines). Unit tests 10/10 new, blender-smoke all ok,
   manifold/volume/area analytic. Based on unmerged slice 5 branch;
   merge slice 5 then slice 6. Parity knife box annotated partial.
+
+- 2026-12-27: Video slice 5 network breadth (plan §9.5, parity §§15/36,
+  9 boxes flipped → 51 checked): pure `src/lib/video-network.ts`
+  (classify direct/relay/feed/unsupported with honest MMS/SMB/NFS
+  reasons, HLS master + DASH MPD ladder parsers, podcast RSS/Atom,
+  Icecast YP, PLS/M3U, human error mapping, reconnect backoff);
+  server `video.networkClassify/networkProbe/networkOpen/networkStop/
+  networkSessions/radioDirectory/podcastDownload` (auto-MCP, host-gated,
+  SSRF guard on every fetch/redirect hop, metadata/link-local blocked
+  for all schemes, LAN/loopback allowed for host users so cameras work,
+  allowlisted custom headers never stored); ffmpeg relay → live HLS at
+  `/api/video/network/<id>/index.m3u8` (codec copy when h264/aac,
+  transcode otherwise, RTSP-over-TCP, http reconnect flags, cap 4
+  relays/account, owner-only segment serving); panel open-URL routes by
+  probe (direct Shaka / relay / podcast episode list) + Network sidebar
+  section (probe readout, episodes + download, radio browse, relay
+  stop). Verified: unit 10/10, video-smoke all ok incl. loopback
+  fixture relay with segments written. Remaining §15/§24/§36: DLNA/
+  cast, manual remote quality override, SAP, digest auth, header-editor
+  UI, network cache settings, YouTube extraction decision.

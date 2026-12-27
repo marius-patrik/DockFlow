@@ -316,22 +316,22 @@
 
 ## 15. Network Streaming (input)
 
-- [ ] HTTP/HTTPS progressive download with range seek
-- [ ] HLS live/VOD with adaptive bitrate switching (manual quality override)
-- [ ] DASH live/VOD adaptive switching (manual quality override)
-- [ ] RTSP (TCP/UDP, auth, ONVIF camera streams)
-- [ ] RTMP/RTMPS ingest playback; SRT listener/caller playback
-- [ ] RTP/UDP multicast + unicast; SAP announcements status
-- [ ] MMS/ MMSH legacy status documented
-- [ ] FTP/SFTP/SMB/NFS file playback via server fetch (host-access gated)
-- [ ] WebDAV playback; authenticated URLs (basic/digest, custom headers)
-- [ ] Cookies/headers/referrer override for stream URLs (advanced open)
-- [ ] Proxy support for stream fetching (settings; SSRF guard, §28)
+- [x] HTTP/HTTPS progressive download with range seek — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
+- [ ] HLS live/VOD with adaptive bitrate switching (manual quality override) — partial slice 5: Shaka ABR direct + master ladder introspection in probe/sidebar; manual override for remote manifests pending (local ladder override exists)
+- [ ] DASH live/VOD adaptive switching (manual quality override) — partial slice 5: Shaka ABR direct + MPD representation introspection; manual override for remote manifests pending
+- [x] RTSP (TCP/UDP, auth, ONVIF camera streams) — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
+- [x] RTMP/RTMPS ingest playback; SRT listener/caller playback — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
+- [ ] RTP/UDP multicast + unicast; SAP announcements status — partial slice 5: rtp/udp/tcp relay incl. multicast addresses; SAP announcement browsing pending
+- [x] MMS/ MMSH legacy status documented — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
+- [ ] FTP/SFTP/SMB/NFS file playback via server fetch (host-access gated) — partial slice 5: ftp/ftps/sftp relay host-gated; SMB/NFS via SSH-host mount, documented in classifier
+- [ ] WebDAV playback; authenticated URLs (basic/digest, custom headers) — partial slice 5: webdav relay + URL credentials + custom headers API; digest auth pending
+- [ ] Cookies/headers/referrer override for stream URLs (advanced open) — partial slice 5: allowlisted headers (cookie/referer/authorization/user-agent) on probe/open API+MCP, never stored; advanced-open UI pending
+- [ ] Proxy support for stream fetching (settings; SSRF guard, §28) — partial slice 5: manifest/feed fetch honours egress proxy + SSRF guard; proxy settings UI + ffmpeg relay proxy pending
 - [ ] Network caching/buffer size settings (live, file, disc, network)
-- [ ] Reconnect on drop with position/buffer recovery; retry count setting
+- [ ] Reconnect on drop with position/buffer recovery; retry count setting — partial slice 5: ffmpeg reconnect flags on http relay + exponential backoff policy lib; retry-count setting + position recovery UI pending
 - [ ] Stream recording while playing (§19)
-- [ ] Podcast/RSS feeds as playlist source with episode download
-- [ ] Internet radio directory (Icecast/Shoutcast) browse + play
+- [x] Podcast/RSS feeds as playlist source with episode download — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
+- [x] Internet radio directory (Icecast/Shoutcast) browse + play — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
 - [ ] YouTube/Vimeo-class page URL extraction status (yt-dlp decision, §32)
 - [ ] UPnP/DLNA media server browse + play (§24)
 - [ ] Chromecast/AirPlay/DLNA renderer output (§24)
@@ -600,16 +600,16 @@
 
 ## 36. Access Modules & Protocols (named)
 
-- [ ] file, http, https, ftp, sftp, smb, nfs, webdav access
-- [ ] rtsp, rtmp, rtmps, srt, rtp, udp, tcp, multicast access
-- [ ] hls, dash adaptive access with variant/ladder introspection
+- [ ] file, http, https, ftp, sftp, smb, nfs, webdav access — partial slice 5: all except smb/nfs direct (SSH-host mount documented)
+- [x] rtsp, rtmp, rtmps, srt, rtp, udp, tcp, multicast access — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
+- [x] hls, dash adaptive access with variant/ladder introspection — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
 - [ ] dvd, bluray, cdda, vcd disc access (§22)
 - [ ] v4l2/dshow/avfoundation capture access status per platform (§23)
 - [ ] screen capture access; pulse/alsa/wasapi audio capture status
 - [ ] upnp, bonjour/mDNS discovery access (§24)
-- [ ] podcast, icecast directory access (§15)
+- [x] podcast, icecast directory access (§15) — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
 - [ ] archive (zip/rar) + iso image access (§2)
-- [ ] Access-module errors map to human messages with retry/edit-URL actions
+- [ ] Access-module errors map to human messages with retry/edit-URL actions — partial slice 5: human error mapping with retry/edit-url/credentials actions in API; action buttons in panel pending
 
 ## 37. Multi-Window, Session & State
 

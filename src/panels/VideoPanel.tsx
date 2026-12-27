@@ -22,10 +22,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import shaka from 'shaka-player';
 import { PanelEmpty, SignInRequired } from '@/components/PanelStates';
-import { VideoLibrarySidebar } from '@/components/video/VideoLibrarySidebar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/components/ui/toast';
+import { VideoLibrarySidebar } from '@/components/video/VideoLibrarySidebar';
 import { useSession } from '@/lib/auth-client';
 import { useToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
@@ -156,6 +156,8 @@ export function VideoPanel() {
   const snapshotMutation = useMutation(trpc.video.snapshot.mutationOptions());
   const storyboardMutation = useMutation(trpc.video.storyboard.mutationOptions());
   const watchStateMutation = useMutation(trpc.video.watchState.mutationOptions());
+  const networkProbeMutation = useMutation(trpc.video.networkProbe.mutationOptions());
+  const networkOpenMutation = useMutation(trpc.video.networkOpen.mutationOptions());
 
   const destroyEngines = useCallback(async () => {
     if (jassubRef.current) {
@@ -217,7 +219,12 @@ export function VideoPanel() {
         setOptions(nextOptions);
         setCurrentPath(target);
         setPath(target);
-        watchStateMutation.mutate({ path: target, positionSec: resumeAt, durationSec: result.probe.durationSec, started: true });
+        watchStateMutation.mutate({
+          path: target,
+          positionSec: resumeAt,
+          durationSec: result.probe.durationSec,
+          started: true,
+        });
         setQuality(null);
         void storyboardMutation
           .mutateAsync({ id: result.id })
@@ -235,25 +242,52 @@ export function VideoPanel() {
     [openMutation, path, loadSource, options, storyboardMutation, watchStateMutation],
   );
 
-  const openUrl = useCallback(async () => {
-    if (!url.trim()) return;
-    setOpened({
-      id: '',
-      title: url.trim(),
-      pipeline: 'direct',
-      reason: 'Remote manifest/file played through Shaka.',
-      manifestUrl: url.trim(),
-      streamUrl: null,
-      subtitles: [],
-      durationSec: null,
-      renditions: [],
-      audioTracks: [],
-      chapters: [],
-    });
-    await loadSource(url.trim(), true).catch((cause: unknown) =>
-      setError(cause instanceof Error ? cause.message : String(cause)),
-    );
-  }, [url, loadSource]);
+  /**
+   * Slice 5 network routing: probe first — HLS/DASH/progressive play
+   * direct in Shaka, RTSP/RTMP/SRT/UDP/FTP/radio relay through the
+   * server into HLS, podcast feeds point at the episode list.
+   */
+  const openNetworkUrl = useCallback(
+    async (target: string) => {
+      const trimmed = target.trim();
+      if (!trimmed) return;
+      try {
+        const probe = await networkProbeMutation.mutateAsync({ url: trimmed, headers: {} });
+        const { classification } = probe;
+        if (classification.kind === 'podcast') {
+          setError(
+            `Podcast feed "${probe.podcast?.title ?? trimmed}" — pick an episode in the Network section of the sidebar.`,
+          );
+          return;
+        }
+        let source = trimmed;
+        let reason = `${classification.label} played direct.`;
+        if (classification.needsRelay) {
+          const relay = await networkOpenMutation.mutateAsync({ url: trimmed, headers: {} });
+          source = relay.playlistUrl;
+          reason = `${classification.label} via server relay (${relay.copyCodecs ? 'codec copy' : 'transcode'}).`;
+        }
+        setOpened({
+          id: '',
+          title: trimmed,
+          pipeline: classification.needsRelay ? 'transcode' : 'direct',
+          reason,
+          manifestUrl: source,
+          streamUrl: null,
+          subtitles: [],
+          durationSec: probe.dash?.durationSec ?? null,
+          renditions: [],
+          audioTracks: [],
+          chapters: [],
+        });
+        await loadSource(source, true);
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : String(cause));
+      }
+    },
+    [networkProbeMutation, networkOpenMutation, loadSource],
+  );
+  const openUrl = useCallback(() => void openNetworkUrl(url), [openNetworkUrl, url]);
 
   const toggle = useCallback(() => {
     const video = videoRef.current;
@@ -573,20 +607,25 @@ export function VideoPanel() {
         onSeek={(sec) => {
           if (videoRef.current) videoRef.current.currentTime = sec;
         }}
+        onPlayUrl={(target) => void openNetworkUrl(target)}
       />
       <div className="flex min-w-0 flex-1 flex-col">
-      <div className="relative min-h-0 flex-1">
-        {/* biome-ignore lint/a11y/useMediaCaption: caption <track> elements render from the opened file's subtitle streams below */}
-        <video
-          ref={videoRef}
-          className="h-full w-full"
-          onClick={toggle}
-          onPlay={() => setPlaying(true)}
-          onPause={() => setPlaying(false)}
-          onTimeUpdate={(event) => {
+        <div className="relative min-h-0 flex-1">
+          {/* biome-ignore lint/a11y/useMediaCaption: caption <track> elements render from the opened file's subtitle streams below */}
+          <video
+            ref={videoRef}
+            className="h-full w-full"
+            onClick={toggle}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
+            onTimeUpdate={(event) => {
               const now = event.currentTarget.currentTime;
               setPosition(now);
-              if (currentPath && Math.floor(now) % 10 === 0 && Math.abs(now - Math.floor(now)) < 0.3)
+              if (
+                currentPath &&
+                Math.floor(now) % 10 === 0 &&
+                Math.abs(now - Math.floor(now)) < 0.3
+              )
                 watchStateMutation.mutate({
                   path: currentPath,
                   positionSec: now,
@@ -594,155 +633,158 @@ export function VideoPanel() {
                   started: false,
                 });
             }}
-          onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
-          onDurationChange={(event) => setDuration(event.currentTarget.duration)}
-          playsInline
-        >
-          {(opened?.subtitles ?? [])
-            .filter((track) => !track.ass)
-            .map((track) => (
-              <track
-                key={track.index}
-                data-index={track.index}
-                kind="captions"
-                src={track.vttUrl}
-                srcLang={track.language ?? 'und'}
-                label={track.title ?? track.codec}
-              />
-            ))}
-        </video>
-        {!opened ? (
-          <div className="absolute inset-0 bg-background">
-            <PanelEmpty
-              icon={<Clapperboard />}
-              title={t('video.title', { defaultValue: 'Video' })}
-              description="Open a workspace video file or a stream URL. The server probes it and picks direct, remux or transcode playback."
-            >
-              <div className="flex w-full max-w-xl flex-col gap-2">
-                <div className="flex gap-2">
-                  <Input
-                    value={path}
-                    onChange={(event) => setPath(event.target.value)}
-                    onKeyDown={(event) => event.key === 'Enter' && void openPath()}
-                    placeholder="Workspace path, e.g. media/movie.mkv"
-                    aria-label="Workspace video path"
-                  />
-                  <Button onClick={() => void openPath()} disabled={openMutation.isPending}>
-                    <FolderOpen /> Open
-                  </Button>
-                </div>
-                <div className="flex gap-2">
-                  <Input
-                    value={url}
-                    onChange={(event) => setUrl(event.target.value)}
-                    onKeyDown={(event) => event.key === 'Enter' && void openUrl()}
-                    placeholder="HLS/DASH manifest or media URL"
-                    aria-label="Stream URL"
-                  />
-                  <Button variant="outline" onClick={() => void openUrl()}>
-                    <Link2 /> Play URL
-                  </Button>
-                </div>
-                {error ? <p className="text-sm text-destructive">{error}</p> : null}
-              </div>
-            </PanelEmpty>
-          </div>
-        ) : null}
-      </div>
-      {opened ? (
-        <div className="flex items-center gap-2 bg-background px-3 py-2">
-          <Button
-            size="icon"
-            variant="ghost"
-            onClick={toggle}
-            aria-label={playing ? 'Pause' : 'Play'}
+            onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
+            onDurationChange={(event) => setDuration(event.currentTarget.duration)}
+            playsInline
           >
-            {playing ? <Pause /> : <Play />}
-          </Button>
-          <span className="text-xs tabular-nums text-muted-foreground">
-            {formatTime(position)} / {formatTime(duration)}
-          </span>
-          <div className="relative min-w-0 flex-1">
-            {hoverSec !== null && storyboard ? (
-              <div
-                className="pointer-events-none absolute bottom-8 z-10 -translate-x-1/2 rounded border bg-background p-1 shadow"
-                style={{ left: `${duration ? (hoverSec / duration) * 100 : 0}%` }}
-              >
-                <img
-                  alt=""
-                  className="w-40"
-                  src={storyboard.urlTemplate.replace(
-                    '{index}',
-                    String(
-                      Math.min(storyboard.count, Math.floor(hoverSec / storyboard.intervalSec) + 1),
-                    ).padStart(3, '0'),
-                  )}
+            {(opened?.subtitles ?? [])
+              .filter((track) => !track.ass)
+              .map((track) => (
+                <track
+                  key={track.index}
+                  data-index={track.index}
+                  kind="captions"
+                  src={track.vttUrl}
+                  srcLang={track.language ?? 'und'}
+                  label={track.title ?? track.codec}
                 />
-                <div className="text-center text-xs tabular-nums">{formatTime(hoverSec)}</div>
-              </div>
-            ) : null}
+              ))}
+          </video>
+          {!opened ? (
+            <div className="absolute inset-0 bg-background">
+              <PanelEmpty
+                icon={<Clapperboard />}
+                title={t('video.title', { defaultValue: 'Video' })}
+                description="Open a workspace video file or a stream URL. The server probes it and picks direct, remux or transcode playback."
+              >
+                <div className="flex w-full max-w-xl flex-col gap-2">
+                  <div className="flex gap-2">
+                    <Input
+                      value={path}
+                      onChange={(event) => setPath(event.target.value)}
+                      onKeyDown={(event) => event.key === 'Enter' && void openPath()}
+                      placeholder="Workspace path, e.g. media/movie.mkv"
+                      aria-label="Workspace video path"
+                    />
+                    <Button onClick={() => void openPath()} disabled={openMutation.isPending}>
+                      <FolderOpen /> Open
+                    </Button>
+                  </div>
+                  <div className="flex gap-2">
+                    <Input
+                      value={url}
+                      onChange={(event) => setUrl(event.target.value)}
+                      onKeyDown={(event) => event.key === 'Enter' && void openUrl()}
+                      placeholder="HLS/DASH, RTSP camera, radio, podcast feed URL"
+                      aria-label="Stream URL"
+                    />
+                    <Button variant="outline" onClick={() => void openUrl()}>
+                      <Link2 /> Play URL
+                    </Button>
+                  </div>
+                  {error ? <p className="text-sm text-destructive">{error}</p> : null}
+                </div>
+              </PanelEmpty>
+            </div>
+          ) : null}
+        </div>
+        {opened ? (
+          <div className="flex items-center gap-2 bg-background px-3 py-2">
+            <Button
+              size="icon"
+              variant="ghost"
+              onClick={toggle}
+              aria-label={playing ? 'Pause' : 'Play'}
+            >
+              {playing ? <Pause /> : <Play />}
+            </Button>
+            <span className="text-xs tabular-nums text-muted-foreground">
+              {formatTime(position)} / {formatTime(duration)}
+            </span>
+            <div className="relative min-w-0 flex-1">
+              {hoverSec !== null && storyboard ? (
+                <div
+                  className="pointer-events-none absolute bottom-8 z-10 -translate-x-1/2 rounded border bg-background p-1 shadow"
+                  style={{ left: `${duration ? (hoverSec / duration) * 100 : 0}%` }}
+                >
+                  <img
+                    alt=""
+                    className="w-40"
+                    src={storyboard.urlTemplate.replace(
+                      '{index}',
+                      String(
+                        Math.min(
+                          storyboard.count,
+                          Math.floor(hoverSec / storyboard.intervalSec) + 1,
+                        ),
+                      ).padStart(3, '0'),
+                    )}
+                  />
+                  <div className="text-center text-xs tabular-nums">{formatTime(hoverSec)}</div>
+                </div>
+              ) : null}
+              <input
+                type="range"
+                min={0}
+                max={duration || 0}
+                step={0.1}
+                value={position}
+                onChange={(event) => {
+                  const value = Number(event.target.value);
+                  setPosition(value);
+                  if (videoRef.current) videoRef.current.currentTime = value;
+                }}
+                onMouseMove={(event) => {
+                  const rect = event.currentTarget.getBoundingClientRect();
+                  setHoverSec(
+                    duration * Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
+                  );
+                }}
+                onMouseLeave={() => setHoverSec(null)}
+                className="w-full"
+                aria-label="Seek"
+              />
+              {(opened.chapters ?? []).map((chapter, i) => (
+                <span
+                  key={`${chapter.startSec}-${chapter.title ?? i}`}
+                  className="pointer-events-none absolute top-1/2 h-2 w-px bg-foreground/60"
+                  style={{ left: `${duration ? (chapter.startSec / duration) * 100 : 0}%` }}
+                />
+              ))}
+            </div>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label={muted ? 'Unmute' : 'Mute'}
+              onClick={() => {
+                setMuted(!muted);
+                if (videoRef.current) videoRef.current.muted = !muted;
+              }}
+            >
+              {muted ? <VolumeX /> : <Volume2 />}
+            </Button>
             <input
               type="range"
               min={0}
-              max={duration || 0}
-              step={0.1}
-              value={position}
+              max={1}
+              step={0.01}
+              value={volume}
               onChange={(event) => {
                 const value = Number(event.target.value);
-                setPosition(value);
-                if (videoRef.current) videoRef.current.currentTime = value;
+                setVolume(value);
+                if (videoRef.current) videoRef.current.volume = value;
               }}
-              onMouseMove={(event) => {
-                const rect = event.currentTarget.getBoundingClientRect();
-                setHoverSec(
-                  duration * Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width)),
-                );
-              }}
-              onMouseLeave={() => setHoverSec(null)}
-              className="w-full"
-              aria-label="Seek"
+              className="w-24"
+              aria-label="Volume"
             />
-            {(opened.chapters ?? []).map((chapter, i) => (
-              <span
-                key={`${chapter.startSec}-${chapter.title ?? i}`}
-                className="pointer-events-none absolute top-1/2 h-2 w-px bg-foreground/60"
-                style={{ left: `${duration ? (chapter.startSec / duration) * 100 : 0}%` }}
-              />
-            ))}
+            <span className="max-w-48 truncate text-xs text-muted-foreground">
+              {opened.title} · {opened.pipeline}
+            </span>
           </div>
-          <Button
-            size="icon"
-            variant="ghost"
-            aria-label={muted ? 'Unmute' : 'Mute'}
-            onClick={() => {
-              setMuted(!muted);
-              if (videoRef.current) videoRef.current.muted = !muted;
-            }}
-          >
-            {muted ? <VolumeX /> : <Volume2 />}
-          </Button>
-          <input
-            type="range"
-            min={0}
-            max={1}
-            step={0.01}
-            value={volume}
-            onChange={(event) => {
-              const value = Number(event.target.value);
-              setVolume(value);
-              if (videoRef.current) videoRef.current.volume = value;
-            }}
-            className="w-24"
-            aria-label="Volume"
-          />
-          <span className="max-w-48 truncate text-xs text-muted-foreground">
-            {opened.title} · {opened.pipeline}
-          </span>
-        </div>
-      ) : null}
-      {error && opened ? (
-        <p className="bg-background px-3 pb-2 text-sm text-destructive">{error}</p>
-      ) : null}
+        ) : null}
+        {error && opened ? (
+          <p className="bg-background px-3 pb-2 text-sm text-destructive">{error}</p>
+        ) : null}
       </div>
     </div>
   );
