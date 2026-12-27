@@ -4899,3 +4899,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   live-state evaluator with disabled reasons, Menus sidebar section
   EN/CS/SK, `video.menusCatalogue/menusEvaluate` auto-MCP; parity
   300 checked / 174 open; unit 4/4 + smoke check.
+- 2026-12-27: Video slice 31 (§34 Effects & Filters): named
+  catalogue (`src/lib/video-effects.ts`), chain editor (order,
+  per-filter bypass, built-in/user presets, relative CPU cost),
+  luma threshold in display effects, 2×8 channel remapping matrix
+  audio stage, live adjustment CSS filter on player + split
+  preview, Effects sidebar section EN/CS/SK,
+  `video.effectsCatalogue/effectsChainEvaluate` auto-MCP; parity
+  306 checked / 168 open; unit 7/7 + smoke check.

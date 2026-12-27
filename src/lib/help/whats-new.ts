@@ -1196,4 +1196,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'Video Menus: VLC menu tree with live disabled reasons, command ids and MCP tools',
     surface: 'Video panel',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'Video Effects & filters: named catalogue, chain editor with presets and CPU cost, threshold, channel matrix, live adjustments',
+    surface: 'Video panel',
+  },
 ];

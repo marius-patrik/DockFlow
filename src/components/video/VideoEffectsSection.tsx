@@ -188,6 +188,7 @@ export function VideoEffectsSection() {
       </div>
       <div
         className="relative h-20 overflow-hidden rounded-md"
+        role="img"
         aria-label={t('video.effects.splitPreview')}
       >
         <div

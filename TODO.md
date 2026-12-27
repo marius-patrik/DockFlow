@@ -79,7 +79,7 @@ order.
 - [ ] **19** PCB 35 (33+34 merged: 388/143)
 - [ ] **20** Music 34 (31–33 built stacked: 281/207, free sources
       live-verified)
-- [ ] **21** Video 31 (25–28 merged, 29+30 built: 300/174, home/storage + menus)
+- [ ] **21** Video 32 (25–28 merged, 29+30+31 built: 306/168, home/storage + menus + effects)
 - [ ] **22** Image 28 (27 merged, §42 interactive surfaces,
       351 image tools; compound boxes 0/616 by convention)
 - [ ] **23** VS Code next9 (next7+next8 built stacked: 272/379,
@@ -130,7 +130,7 @@ merge.
 - [ ] **39** Music 259/229 merged (281/207 on stack) — library
       residency, catalogue/acquisition, shell-level playback
       surviving panel close
-- [ ] **40** Video 300/174 — §32 and-more, effects; OpenSubtitles key
+- [ ] **40** Video 306/168 — §32 and-more, §35 encoding matrix; OpenSubtitles key
 - [ ] **41** PCB 388/143 — custom design
       rules, placement/routing remainder
 - [ ] **42** UX 27/185 boxes (`docs/UX-IMPROVEMENTS.md`; phases
