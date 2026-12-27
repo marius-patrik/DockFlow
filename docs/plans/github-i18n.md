@@ -105,9 +105,26 @@ plan/policy and secret-name validation messages localise through
 passing through raw; the shared pure-engine labels stay for server/test
 use. Server-returned notes and GitHub/user content stay untranslated.
 
+Slice 34 moves issue relations, PR merge readiness (incl. expandable
+check rows) and the PR files diff view onto the same namespace
+(`repository.relations.*`, `repository.readiness.*`,
+`repository.prFiles.*`, +144 keys, 1094 total): parent/sub-issues with
+progress, issue type, linked pull requests/branches, transfer and
+convert-to-discussion; merge badges, update branch, auto-merge/merge
+queue, required approvals/checks, CODEOWNERS, linked closing issues,
+check output/annotations/re-run; split/unified toggle, ignore
+whitespace, viewed progress, file filter/tree and
+expand/collapse/mark-viewed aria labels, including toasts,
+placeholders and interpolated counts. Review-decision, merge-method,
+merge-queue-state, check conclusion/status, annotation-level and
+file-status values localise through `reviewDecisionLabel`/
+`mergeMethodLabel`/`mergeQueueStateLabel`/`checkStateLabel`/
+`annotationLevelLabel`/`prFileStatusLabel` with unknown values passing
+through raw; server merge-guidance text, check names/output and
+GitHub/user content stay untranslated.
+
 Remaining deep surfaces keep English chrome until follow-up slices move
 them onto the same namespace: settings/admin,
 projects, orgs, code, refs,
-search/notifications, account,
-issue relations, PR readiness/files. Each follow-up is mechanical:
+search/notifications, account. Each follow-up is mechanical:
 add keys in all three locales, swap literals for `t(...)`.

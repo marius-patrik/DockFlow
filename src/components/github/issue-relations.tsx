@@ -9,6 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -42,6 +43,7 @@ interface IssueRelationsProps {
 }
 
 export function IssueRelations({ owner, repo, number, title, navigate }: IssueRelationsProps) {
+  const { t } = useTranslation();
   const trpc = useTRPC();
   const invalidate = useInvalidateGitHub();
   const relations = useQuery(
@@ -62,60 +64,68 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
   });
   const addSubIssue = useMutation(
     trpc.integrations.githubAddSubIssue.mutationOptions({
-      ...done('Sub-issue added'),
-      onError: githubErrorToast('Could not add sub-issue'),
+      ...done(t('repository.relations.subIssueAdded')),
+      onError: githubErrorToast(t('repository.relations.couldNotAddSubIssue')),
     }),
   );
   const removeSubIssue = useMutation(
     trpc.integrations.githubRemoveSubIssue.mutationOptions({
-      ...done('Sub-issue removed'),
-      onError: githubErrorToast('Could not remove sub-issue'),
+      ...done(t('repository.relations.subIssueRemoved')),
+      onError: githubErrorToast(t('repository.relations.couldNotRemoveSubIssue')),
     }),
   );
   const createSubIssue = useMutation(
     trpc.integrations.githubCreateSubIssue.mutationOptions({
       onSuccess: () => {
         setNewSubTitle('');
-        toast.add({ title: 'Sub-issue created' });
+        toast.add({ title: t('repository.relations.subIssueCreated') });
         invalidate();
       },
-      onError: githubErrorToast('Could not create sub-issue'),
+      onError: githubErrorToast(t('repository.relations.couldNotCreateSubIssue')),
     }),
   );
   const setIssueType = useMutation(
     trpc.integrations.githubSetIssueType.mutationOptions({
-      ...done('Issue type updated'),
-      onError: githubErrorToast('Could not set issue type'),
+      ...done(t('repository.relations.issueTypeUpdated')),
+      onError: githubErrorToast(t('repository.relations.couldNotSetIssueType')),
     }),
   );
   const createBranch = useMutation(
     trpc.integrations.githubCreateLinkedBranch.mutationOptions({
       onSuccess: (result) => {
         toast.add({
-          title: `Branch ${result.branch} created`,
-          description: `Linked to this issue, from ${result.baseRef}.`,
+          title: t('repository.relations.branchCreated', { branch: result.branch }),
+          description: t('repository.relations.branchCreatedDescription', {
+            baseRef: result.baseRef,
+          }),
         });
         invalidate();
       },
-      onError: githubErrorToast('Could not create branch'),
+      onError: githubErrorToast(t('repository.relations.couldNotCreateBranch')),
     }),
   );
   const transfer = useMutation(
     trpc.integrations.githubTransferIssue.mutationOptions({
       onSuccess: (result) => {
-        toast.add({ title: `Transferred to ${result.repoFullName}#${result.number}` });
+        toast.add({
+          title: t('repository.relations.transferredTo', {
+            target: `${result.repoFullName}#${result.number}`,
+          }),
+        });
         invalidate();
         navigate({ kind: 'issue', repo: result.repoFullName, number: result.number });
       },
-      onError: githubErrorToast('Could not transfer issue'),
+      onError: githubErrorToast(t('repository.relations.couldNotTransfer')),
     }),
   );
   const convert = useMutation(
     trpc.integrations.githubConvertIssueToDiscussion.mutationOptions({
       onSuccess: (result) => {
         toast.add({
-          title: `Discussion #${result.discussion.number} created`,
-          description: result.warnings.join('; ') || 'Issue cross-linked and closed.',
+          title: t('repository.relations.discussionCreated', {
+            number: result.discussion.number,
+          }),
+          description: result.warnings.join('; ') || t('repository.relations.crossLinkedClosed'),
         });
         invalidate();
         navigate({
@@ -124,7 +134,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
           number: result.discussion.number,
         });
       },
-      onError: githubErrorToast('Could not convert to discussion'),
+      onError: githubErrorToast(t('repository.relations.couldNotConvert')),
     }),
   );
 
@@ -132,7 +142,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
   if (relations.isError) {
     return (
       <p className="text-xs text-muted-foreground">
-        Relationships unavailable: {relations.error.message}
+        {t('repository.relations.unavailable', { message: relations.error.message })}
       </p>
     );
   }
@@ -143,8 +153,8 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
     const reference = parseIssueReference(addRef, { owner, repo });
     if (!reference) {
       toast.add({
-        title: 'Not an issue reference',
-        description: 'Use #12, owner/repo#12 or an issue URL.',
+        title: t('repository.relations.notIssueReference'),
+        description: t('repository.relations.notIssueReferenceHint'),
       });
       return;
     }
@@ -165,7 +175,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
   const submitTransfer = () => {
     const [targetOwner, targetRepo] = transferTarget.trim().split('/');
     if (!targetOwner || !targetRepo) {
-      toast.add({ title: 'Enter target as owner/repo' });
+      toast.add({ title: t('repository.relations.enterTransferTarget') });
       return;
     }
     transfer.mutate({ owner, repo, number, targetOwner, targetRepo });
@@ -175,11 +185,14 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
     <div className="grid gap-3 rounded-md border border-border px-3 py-2">
       <div className="grid gap-2">
         <span className="flex items-center gap-1.5 text-xs font-semibold">
-          <ListTree className="size-3.5" /> Relationships
+          <ListTree className="size-3.5" /> {t('repository.relations.title')}
           {data.progress.total > 0 ? (
             <span className="font-normal text-muted-foreground">
-              {data.progress.closed}/{data.progress.total} sub-issues done ({data.progress.percent}
-              %)
+              {t('repository.relations.progress', {
+                closed: data.progress.closed,
+                total: data.progress.total,
+                percent: data.progress.percent,
+              })}
             </span>
           ) : null}
         </span>
@@ -193,7 +206,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
         ) : null}
         {data.parent ? (
           <span className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-muted-foreground">Parent</span>
+            <span className="text-muted-foreground">{t('repository.relations.parent')}</span>
             <button
               type="button"
               className="font-medium hover:underline"
@@ -246,7 +259,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
                 });
               }}
             >
-              <Trash2 className="size-3.5" /> Remove
+              <Trash2 className="size-3.5" /> {t('repository.relations.remove')}
             </Button>
           </span>
         ))}
@@ -254,7 +267,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
           <Input
             value={addRef}
             onChange={(event) => setAddRef(event.target.value)}
-            placeholder="Add existing: #12 or owner/repo#12"
+            placeholder={t('repository.relations.addExistingPlaceholder')}
             className="h-7 w-56 text-xs"
             onKeyDown={(event) => event.key === 'Enter' && submitAddRef()}
           />
@@ -265,12 +278,12 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
             disabled={addSubIssue.isPending || !addRef.trim()}
             onClick={submitAddRef}
           >
-            <Plus className="size-3.5" /> Add sub-issue
+            <Plus className="size-3.5" /> {t('repository.relations.addSubIssue')}
           </Button>
           <Input
             value={newSubTitle}
             onChange={(event) => setNewSubTitle(event.target.value)}
-            placeholder="New sub-issue title"
+            placeholder={t('repository.relations.newSubIssueTitle')}
             className="h-7 w-56 text-xs"
             onKeyDown={(event) =>
               event.key === 'Enter' &&
@@ -287,12 +300,12 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
               createSubIssue.mutate({ owner, repo, number, title: newSubTitle.trim(), body: '' })
             }
           >
-            <Plus className="size-3.5" /> Create sub-issue
+            <Plus className="size-3.5" /> {t('repository.relations.createSubIssue')}
           </Button>
         </span>
         {data.issueTypes.length > 0 || data.issueType ? (
           <span className="flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-muted-foreground">Type</span>
+            <span className="text-muted-foreground">{t('repository.relations.type')}</span>
             {data.issueType ? <Badge variant="outline">{data.issueType.name}</Badge> : null}
             <select
               className={selectClassName}
@@ -307,7 +320,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
                 })
               }
             >
-              <option value="">No type</option>
+              <option value="">{t('repository.relations.noType')}</option>
               {data.issueTypes.map((type) => (
                 <option key={type.id} value={type.id}>
                   {type.name}
@@ -320,10 +333,10 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
 
       <div className="grid gap-2 border-t border-border pt-2">
         <span className="flex items-center gap-1.5 text-xs font-semibold">
-          <GitPullRequest className="size-3.5" /> Development
+          <GitPullRequest className="size-3.5" /> {t('repository.relations.development')}
         </span>
         {data.linkedPullRequests.length === 0 && data.linkedBranches.length === 0 ? (
-          <p className="text-xs text-muted-foreground">No linked pull requests or branches yet.</p>
+          <p className="text-xs text-muted-foreground">{t('repository.relations.noLinked')}</p>
         ) : null}
         {data.linkedPullRequests.map((pr) => (
           <span
@@ -373,7 +386,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
               })
             }
           >
-            <GitBranch className="size-3.5" /> Create linked branch
+            <GitBranch className="size-3.5" /> {t('repository.relations.createLinkedBranch')}
           </Button>
         </span>
       </div>
@@ -383,7 +396,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
           <Input
             value={transferTarget}
             onChange={(event) => setTransferTarget(event.target.value)}
-            placeholder="Transfer to owner/repo"
+            placeholder={t('repository.relations.transferPlaceholder')}
             className="h-7 w-56 text-xs"
           />
           <Button
@@ -393,7 +406,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
             disabled={transfer.isPending || !transferTarget.trim()}
             onClick={submitTransfer}
           >
-            <ArrowRightLeft className="size-3.5" /> Transfer issue
+            <ArrowRightLeft className="size-3.5" /> {t('repository.relations.transferIssue')}
           </Button>
         </span>
         <span className="flex flex-wrap items-center gap-2">
@@ -402,7 +415,7 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
             value={categoryId}
             onChange={(event) => setCategoryId(event.target.value)}
           >
-            <option value="">Discussion category…</option>
+            <option value="">{t('repository.relations.discussionCategory')}</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.emoji} {category.name}
@@ -416,11 +429,10 @@ export function IssueRelations({ owner, repo, number, title, navigate }: IssueRe
             disabled={convert.isPending || !categoryId}
             onClick={() => convert.mutate({ owner, repo, number, categoryId })}
           >
-            <MessagesSquare className="size-3.5" /> Convert to discussion
+            <MessagesSquare className="size-3.5" /> {t('repository.relations.convertToDiscussion')}
           </Button>
           <span className="text-[11px] text-muted-foreground">
-            Recreates as a discussion with attribution, cross-links and closes this issue (GitHub
-            has no convert API).
+            {t('repository.relations.convertNote')}
           </span>
         </span>
       </div>

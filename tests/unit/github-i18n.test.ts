@@ -10,7 +10,7 @@ const locales = {
   sk: flattenTranslations(sk),
 };
 
-describe('github i18n (Repository slices 27-33)', () => {
+describe('github i18n (Repository slices 27-34)', () => {
   test('github namespace exists with identical keys in EN/CS/SK', () => {
     const keys = Object.fromEntries(
       Object.entries(locales).map(([locale, flat]) => [
@@ -20,7 +20,7 @@ describe('github i18n (Repository slices 27-33)', () => {
           .sort(),
       ]),
     );
-    expect(keys.en.length).toBeGreaterThan(900);
+    expect(keys.en.length).toBeGreaterThan(1000);
     expect(keys.cs).toEqual(keys.en);
     expect(keys.sk).toEqual(keys.en);
   });
@@ -116,6 +116,16 @@ describe('github i18n (Repository slices 27-33)', () => {
       'repository.connectDialog.openDevice',
       'repository.connectDialog.expiresIn',
       'repository.connectDialog.disconnectNote',
+      'repository.relations.branchCreated',
+      'repository.relations.progress',
+      'repository.relations.transferredTo',
+      'repository.readiness.behindMany',
+      'repository.readiness.requiredApprovalsMet',
+      'repository.readiness.codeOwners',
+      'repository.readiness.annotationsMany',
+      'repository.prFiles.viewedProgress',
+      'repository.prFiles.markViewed',
+      'repository.prFiles.expandFile',
     ]) {
       const placeholders = Object.values(locales).map((flat) =>
         [...(flat[key] ?? '').matchAll(/\{\{(\w+)\}\}/g)].map((match) => match[1]).sort(),
@@ -251,5 +261,34 @@ describe('github i18n (Repository slices 27-33)', () => {
     );
     // The connect nav label stays a string beside the connectDialog namespace.
     expect(locales.en['repository.connect']).toBe('Connect GitHub');
+  });
+
+  test('slice 34 relations/readiness/prFiles surfaces are localised and actually translated', () => {
+    for (const prefix of [
+      'repository.relations.',
+      'repository.readiness.',
+      'repository.prFiles.',
+    ]) {
+      const count = Object.keys(locales.en).filter((key) => key.startsWith(prefix)).length;
+      expect(count).toBeGreaterThan(20);
+    }
+    expect(locales.cs['repository.relations.title']).not.toBe(
+      locales.en['repository.relations.title'],
+    );
+    expect(locales.sk['repository.relations.convertToDiscussion']).not.toBe(
+      locales.en['repository.relations.convertToDiscussion'],
+    );
+    expect(locales.cs['repository.readiness.enableAutoMerge']).not.toBe(
+      locales.en['repository.readiness.enableAutoMerge'],
+    );
+    expect(locales.sk['repository.readiness.rerunFailedJobs']).not.toBe(
+      locales.en['repository.readiness.rerunFailedJobs'],
+    );
+    expect(locales.cs['repository.prFiles.ignoreWhitespace']).not.toBe(
+      locales.en['repository.prFiles.ignoreWhitespace'],
+    );
+    expect(locales.sk['repository.prFiles.changedFiles']).not.toBe(
+      locales.en['repository.prFiles.changedFiles'],
+    );
   });
 });

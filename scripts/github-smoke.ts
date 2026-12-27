@@ -700,8 +700,8 @@ check(
       server.includes('addAssigneesToAssignable') &&
       server.includes('githubPrProjects') &&
       trpc.includes('...githubPrFilesProcedures') &&
-      ui.includes('Ignore whitespace') &&
-      ui.includes('Mark ${file.filename} as viewed') &&
+      ui.includes('repository.prFiles.ignoreWhitespace') &&
+      ui.includes('repository.prFiles.markViewed') &&
       detail.includes('<PrFiles') &&
       meta.includes('repository.thread.assignCopilot') &&
       meta.includes('repository.thread.addToProject'),
@@ -996,6 +996,31 @@ check(
       en.includes('codespaces: {') &&
       cs.includes('copilot: {') &&
       sk.includes('connectDialog: {'),
+  ),
+);
+
+check(
+  'slice 34 i18n relations/readiness/prFiles surfaces wired',
+  await Promise.all(
+    [
+      '../src/components/github/issue-relations.tsx',
+      '../src/components/github/pr-readiness.tsx',
+      '../src/components/github/pr-files.tsx',
+      '../src/i18n/index.ts',
+      '../src/i18n/cs.ts',
+      '../src/i18n/sk.ts',
+    ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+  ).then(
+    ([relations, readiness, prFiles, en, cs, sk]) =>
+      relations.includes('repository.relations.convertNote') &&
+      relations.includes('repository.relations.progress') &&
+      readiness.includes('repository.readiness.requiredApprovalsMet') &&
+      readiness.includes('checkStateLabel(t,') &&
+      prFiles.includes('repository.prFiles.viewedProgress') &&
+      prFiles.includes('prFileStatusLabel(t,') &&
+      en.includes('relations: {') &&
+      cs.includes('readiness: {') &&
+      sk.includes('prFiles: {'),
   ),
 );
 
