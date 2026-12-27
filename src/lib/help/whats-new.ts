@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Explorer tree rows are fully themeable: row height (follows density), font size, radius, gap and indent-guide colour/width/offset are theme variables, and the VS Code profile gets its 22px square rows and guide stroke',
+    surface: 'Explorer',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Codespaces, Copilot seats and the GitHub connect dialog in Repository now follow the app language (English, Czech, Slovak), including the one-time device code steps',
     surface: 'Repository',
   },

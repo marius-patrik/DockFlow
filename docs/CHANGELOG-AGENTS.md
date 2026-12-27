@@ -3660,3 +3660,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   groups in original order); migration barrel keeps the public API,
   procedure names/order identical (6), MCP projection unchanged.
   New helper unit tests 4/4. Behaviour identical.
+- 2026-12-27: Styling tree rows (§C/§M, plan
+  `docs/plans/styling-tree-rows.md`): `--tree-row-height` (chains
+  `--density-row-height`, compact 0.75x), font-size/radius/gap/
+  padding-x + `--tree-guide-color/-width/-offset` vars (Shell group,
+  registry + index.css), consumed by `[data-tree-row]` on Explorer
+  file/folder rows; indent guides unified through `treeGuideStyle`
+  (folder rows now paint guides too), indent stays the theme-managed
+  `workbench.treeIndent` setting. VS Code ships 22px/13px square rows
+  + `#585858`/`#a9a9a9` guide stroke both modes. Unit tests
+  `tree-row-style` 4/4.
