@@ -30,10 +30,7 @@ export const PLAYLIST_SORT_KEYS = [
 export type PlaylistSortKey = (typeof PLAYLIST_SORT_KEYS)[number];
 
 function fold(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
 function compareText(a: string | null, b: string | null): number {

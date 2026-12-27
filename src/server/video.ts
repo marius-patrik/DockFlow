@@ -48,6 +48,7 @@ import { videoLibraryProcedures } from './video-library';
 import { videoMoreProcedures } from './video-more';
 import { handleNetworkRequest, videoNetworkProcedures } from './video-network';
 import { videoOpenProcedures } from './video-open';
+import { videoPlaylistProcedures } from './video-playlist';
 import { videoSubtitleProcedures } from './video-subtitles';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
 
@@ -1014,6 +1015,7 @@ export const videoRouter = t.router({
   ...videoDiscProcedures,
   ...videoMoreProcedures,
   ...videoOpenProcedures,
+  ...videoPlaylistProcedures,
   ...videoSubtitleProcedures,
   capabilities: protectedProcedure.query(async () => {
     const [version, encoders] = await Promise.all([

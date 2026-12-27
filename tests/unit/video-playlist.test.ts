@@ -9,8 +9,8 @@ import {
   movePlaylistItem,
   nextPlayIndex,
   normalizeItemMetadataPatch,
-  parseBookmarks,
   type PlaylistRow,
+  parseBookmarks,
   playlistTotals,
   scanDeadEntries,
   serializeBookmarks,
@@ -81,9 +81,7 @@ describe('video playlist helpers (slice 13)', () => {
     expect(nextPlayIndex({ length: 3, current: 2, repeat: 'off' })).toBeNull();
     expect(nextPlayIndex({ length: 3, current: 2, repeat: 'all' })).toBe(0);
     expect(nextPlayIndex({ length: 3, current: 1, repeat: 'one' })).toBe(1);
-    expect(
-      nextPlayIndex({ length: 4, current: 2, repeat: 'off', order: [2, 0, 3, 1] }),
-    ).toBe(0);
+    expect(nextPlayIndex({ length: 4, current: 2, repeat: 'off', order: [2, 0, 3, 1] })).toBe(0);
     expect(
       nextPlayIndex({
         length: 3,
@@ -97,7 +95,12 @@ describe('video playlist helpers (slice 13)', () => {
   });
 
   test('virtual window covers a 10k playlist', () => {
-    const win = virtualWindow({ total: 10_000, scrollTop: 28_000, rowHeight: 28, viewportHeight: 560 });
+    const win = virtualWindow({
+      total: 10_000,
+      scrollTop: 28_000,
+      rowHeight: 28,
+      viewportHeight: 560,
+    });
     expect(win.start).toBe(992);
     expect(win.end - win.start).toBeLessThan(60);
     expect(win.totalHeight).toBe(280_000);
@@ -123,9 +126,7 @@ describe('video playlist helpers (slice 13)', () => {
     const bookmarks = [{ path: 'a.mkv', positionSec: 90, name: 'Scene' }];
     expect(parseBookmarks(serializeBookmarks(bookmarks))).toEqual(bookmarks);
     expect(() => parseBookmarks('{"nope":1}')).toThrow();
-    const xspf = serializeXspf('My <List>', [
-      row(1, 'A & B', { artist: 'X', durationSec: 90 }),
-    ]);
+    const xspf = serializeXspf('My <List>', [row(1, 'A & B', { artist: 'X', durationSec: 90 })]);
     expect(xspf).toContain('<title>My &lt;List&gt;</title>');
     expect(xspf).toContain('<duration>90000</duration>');
     expect(normalizeItemMetadataPatch({ rating: 9, track: 0 })).toEqual({ rating: 5, track: 1 });

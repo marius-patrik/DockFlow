@@ -6,13 +6,13 @@
  */
 import { mkdir, rm } from 'node:fs/promises';
 import path from 'node:path';
+import { audioFilterChain, normalizeAudioEffects, parseReplayGain } from '../src/lib/video-audio';
 import {
   buildConvertArgs,
   buildExtractArgs,
   profileById,
   validateSoutUrl,
 } from '../src/lib/video-convert';
-import { audioFilterChain, normalizeAudioEffects, parseReplayGain } from '../src/lib/video-audio';
 import { DEFAULT_EFFECTS, normalizeEffects } from '../src/lib/video-display';
 import {
   buildClipArgs,
@@ -28,6 +28,14 @@ import {
   classifySourceHealth,
   parsePlaylistText,
 } from '../src/lib/video-open';
+import {
+  nextPlayIndex,
+  parseBookmarks,
+  serializeBookmarks,
+  serializeXspf,
+  shufflePlaylistOrder,
+  sortPlaylistRows,
+} from '../src/lib/video-playlist';
 import {
   decodeSubtitleBytes,
   parseSubtitleText,
@@ -933,10 +941,18 @@ const audioDir = path.join(dir, 'audio');
 await mkdir(audioDir, { recursive: true });
 const tonePath = path.join(audioDir, 'tone.flac');
 const toneRun = Bun.spawnSync([
-  'ffmpeg', '-hide_banner', '-v', 'error', '-y',
-  '-f', 'lavfi',
-  '-i', 'aevalsrc=0.5*sin(2*PI*440*t)|0.5*sin(2*PI*880*t):s=48000:d=2',
-  '-c:a', 'flac', tonePath,
+  'ffmpeg',
+  '-hide_banner',
+  '-v',
+  'error',
+  '-y',
+  '-f',
+  'lavfi',
+  '-i',
+  'aevalsrc=0.5*sin(2*PI*440*t)|0.5*sin(2*PI*880*t):s=48000:d=2',
+  '-c:a',
+  'flac',
+  tonePath,
 ]);
 check('stereo tone fixture generated', toneRun.exitCode === 0);
 const renderAudio = async (name: string, patch: Parameters<typeof normalizeAudioEffects>[0]) => {
@@ -947,8 +963,18 @@ const renderAudio = async (name: string, patch: Parameters<typeof normalizeAudio
   if (!chain) return null;
   const out = path.join(audioDir, `${name}.m4a`);
   const run = Bun.spawnSync([
-    'ffmpeg', '-hide_banner', '-v', 'error', '-y', '-i', tonePath,
-    '-af', chain, '-c:a', 'aac', out,
+    'ffmpeg',
+    '-hide_banner',
+    '-v',
+    'error',
+    '-y',
+    '-i',
+    tonePath,
+    '-af',
+    chain,
+    '-c:a',
+    'aac',
+    out,
   ]);
   if (run.exitCode !== 0) return null;
   return probeFile(out);
@@ -1008,13 +1034,69 @@ const rgWrite = await scanReplayGainFile(tonePath, 'tone.flac', true, {
 const rgProbe = await probeFile(tonePath);
 check(
   'replaygain tags written and read back',
-  rgWrite.written && parseReplayGain(rgProbe.tags).trackGainDb !== null &&
+  rgWrite.written &&
+    parseReplayGain(rgProbe.tags).trackGainDb !== null &&
     parseReplayGain(rgProbe.tags).albumGainDb === -4,
 );
 check(
   'audio procedures present (auto-MCP)',
   'audioCatalogue' in videoRouter._def.procedures &&
     'replayGainScan' in videoRouter._def.procedures,
+);
+
+// Slice 13: playlist table ordering, queue planning, bookmark + XSPF
+// interchange, procedure presence (auto-MCP).
+const smokeRows = [
+  {
+    id: 1,
+    target: 'b.mkv',
+    title: 'Beta',
+    durationSec: 120,
+    artist: null,
+    album: null,
+    track: null,
+    rating: 2,
+    watched: false,
+    missing: false,
+    kind: 'movie',
+  },
+  {
+    id: 2,
+    target: 'a.mkv',
+    title: 'Alpha',
+    durationSec: null,
+    artist: 'X',
+    album: null,
+    track: 1,
+    rating: 5,
+    watched: true,
+    missing: false,
+    kind: 'movie',
+  },
+];
+check(
+  'playlist sort + seeded shuffle + queue plan',
+  sortPlaylistRows(smokeRows, 'duration')[0]?.id === 1 &&
+    shufflePlaylistOrder([1, 2, 3, 4], 7).join() === shufflePlaylistOrder([1, 2, 3, 4], 7).join() &&
+    nextPlayIndex({
+      length: 3,
+      current: 0,
+      repeat: 'off',
+      watched: [false, true, false],
+      skipWatched: true,
+    }) === 2,
+);
+check(
+  'bookmark + XSPF interchange round-trips',
+  parseBookmarks(serializeBookmarks([{ path: 'a.mkv', positionSec: 42, name: 'Scene' }]))[0]
+    ?.positionSec === 42 && serializeXspf('List', smokeRows).includes('<location>b.mkv</location>'),
+);
+check(
+  'playlist procedures present (auto-MCP)',
+  'playlistTable' in videoRouter._def.procedures &&
+    'playlistImport' in videoRouter._def.procedures &&
+    'queuePlan' in videoRouter._def.procedures &&
+    'bookmarkExport' in videoRouter._def.procedures,
 );
 
 await rm(openDir, { recursive: true, force: true });
