@@ -3931,3 +3931,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   github-i18n + i18n-parity green. Remaining deep surfaces
   (settings/admin, projects, orgs) annotated in parity; box stays
   open. Parity 170/176, 6 open. Client-only.
+- 2026-12-27: Code-quality split `src/server/github-threads.ts`
+  (615 → 12) one function per file into
+  `src/server/github-threads/` (input schemas, mappers, six
+  procedure groups in original order, composer); migration barrel
+  keeps the public API, procedure names/order identical (24),
+  importers untouched. New helper unit tests 3/3, github smoke
+  62/62. Server-only; API restart after merge.
