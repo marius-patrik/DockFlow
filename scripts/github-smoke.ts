@@ -1173,5 +1173,29 @@ check(
   ),
 );
 
+check(
+  'slice 41 enterprise deep-link routing wired',
+  parseGitHubUrl('https://github.example.com/a/b/issues/42', 'github.example.com')?.kind ===
+    'issue' &&
+    parseGitHubUrl('https://github.example.com/a/b/issues/42') === null &&
+    parseGitHubUrl('https://github.com/a/b/issues/42', 'github.example.com') === null &&
+    gitHubRouteUrl({ kind: 'issue', repo: 'a/b', number: 42 }, 'github.example.com') ===
+      'https://github.example.com/a/b/issues/42' &&
+    (await Promise.all(
+      [
+        '../src/components/GitHubBrowser.tsx',
+        '../src/panels/GitHubPanel.tsx',
+        '../src/components/github/code.tsx',
+        '../src/components/github/repo-home.tsx',
+      ].map((path) => Bun.file(new URL(path, import.meta.url)).text()),
+    ).then(
+      ([browser, panel, code, home]) =>
+        browser.includes('githubAuth.data?.hostname') &&
+        panel.includes('githubAuth.data?.hostname') &&
+        code.includes('hostname') &&
+        home.includes('githubAuth.data?.hostname'),
+    )),
+);
+
 console.log(`github-smoke: ${passed} passed, ${failed} failed`);
 if (failed) process.exit(1);

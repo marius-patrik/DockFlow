@@ -298,3 +298,16 @@ empty states and interpolated counts. A hardcoded-chrome audit of
 every github component leaves only proper nouns (GitHub,
 SECRET_NAME/VARIABLE_NAME placeholders), closing the i18n parity
 box (171/176; the other 5 open boxes have no GitHub API).
+
+Slice 41 completes Enterprise deep-link routing (the slice-25
+remainder): `parseGitHubUrl`/`gitHubRouteUrl`/
+`extractGitHubRouteFromText` take the connected hostname —
+GHES web paths, `/api/v3/repos/...` and `/gist/...` route in-app
+from markdown links, panel paste and the omnibar; canonical
+copy/open-in-browser URLs, file permalinks, raw URLs
+(`HOST/<repo>/raw/...`) and clone commands (HTTPS/SSH/`GH_HOST=`
+CLI) follow the connected host. URLs for any other host never
+route in-app, so an Enterprise link cannot silently open
+same-named github.com content (and vice versa). github.com
+behaviour is unchanged; junk hostnames fall back to github.com.
+Parity stays 171/176 (the 5 open boxes have no GitHub API).

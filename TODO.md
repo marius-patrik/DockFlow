@@ -53,7 +53,7 @@ in one section, in priority order.
 - [ ] **2i** Merge-backlog lander (land unmerged branches serially)
 - [ ] **2j** Strict exact-optional slice 8 (slice 7 built: 347 diagnostics,
       zero TS2375/TS2379, baseline 395 → 347)
-- [ ] **2k** Repository 39 — orgs i18n, last deep surface (170/6)
+- [ ] **2k** Repository 41 — Enterprise deep-link routing (171/5; 39/40 i18n merged)
 - [ ] **2l** Document §6 Layout (`agent/document-layout`; §5 Design built)
 - [ ] **2m** Vector 24 (slice 23 built: 377/337, stroke completion)
 - [ ] **2n** 3D 27 (`agent/blender-parity-slice27`; 25+26 built stacked)
@@ -90,7 +90,7 @@ programmes.
       mini player, shell-level playback surviving panel close
 - [ ] **3j** Video 235/239 — hotkeys, privacy & safety, OpenSubtitles key
 - [ ] **3k** PCB 354/177 — graphics/text + page setup, canvas/navigation
-- [ ] **3l** Repository 170/6 — orgs i18n active; 5 boxes have no GitHub
+- [ ] **3l** Repository 171/5 — 5 boxes have no GitHub
       API (PATs, sessions, pin/unpin, social-preview upload, native
       convert-to-discussion)
 - [ ] **3m** Styling engine 235/40 (`docs/STYLING-ENGINE.md`)

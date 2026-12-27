@@ -4629,3 +4629,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   shares the submit path, no silent duplicate variant; 3D
   node-group JSON import blank/invalid JSON land on the field.
   Wiring pins in form-adoption tests (14/14; fused file split).
+- 2026-12-27: Repository parity slice 41 Enterprise deep-link
+  routing: parse/route-url/pasted-text extraction take the connected
+  hostname (GHES web + /api/v3 + /gist route in-app from markdown,
+  paste, omnibar; canonical copy/browser, permalink, raw and clone
+  URLs follow the host; other-host URLs never route in-app).
+  Parity stays 171/176 (5 open boxes have no GitHub API).
