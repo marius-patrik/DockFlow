@@ -36,6 +36,7 @@ import {
 } from '@/components/music/music-library-views';
 import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
 import { MusicNowPlayingView } from '@/components/music/music-now-playing';
+import { MusicOfflineView } from '@/components/music/music-offline-view';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPlaylistIoView } from '@/components/music/music-playlist-io-view';
 import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music-podcast-view';
@@ -134,6 +135,7 @@ export function MusicPanel() {
     | 'enrichment'
     | 'social'
     | 'devices'
+    | 'offline'
     | 'now'
     | MusicLibrarySection
     | number
@@ -843,6 +845,7 @@ export function MusicPanel() {
               'enrichment',
               'social',
               'devices',
+              'offline',
               'stats',
             ] as const
           ).map((section) => (
@@ -1267,6 +1270,7 @@ export function MusicPanel() {
             onTransfer={transferTo}
           />
         )}
+        {view === 'offline' && <MusicOfflineView />}
         {view === 'stats' && (
           <MusicStatsView
             data={statistics.data}

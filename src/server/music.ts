@@ -51,10 +51,11 @@ import { musicCreationProcedures } from './music-creation';
 import { musicDeviceProcedures } from './music-devices';
 import { musicDiscoveryProcedures } from './music-discovery';
 import { musicEnrichmentProcedures } from './music-enrichment';
-import { musicSocialProcedures } from './music-social';
+import { isOfflineQuality, musicOfflineProcedures, transcodeCacheFile } from './music-offline';
 import { musicPlaylistIoProcedures } from './music-playlist-io';
 import { musicPodcastProcedures } from './music-podcast';
 import { musicRadioProcedures } from './music-radio';
+import { musicSocialProcedures } from './music-social';
 import { trackWaveformPeaks } from './music-waveform';
 import { hostProcedure, protectedProcedure, requireDb, t } from './procedure';
 import { assertWorkspacePathAllowed, resolveWorkspacePath } from './workspace-path';
@@ -371,6 +372,7 @@ export const musicRouter = t.router({
   ...musicEnrichmentProcedures,
   ...musicSocialProcedures,
   ...musicDeviceProcedures,
+  ...musicOfflineProcedures,
   catalogueSearch: protectedProcedure
     .input(
       z.object({
@@ -1129,8 +1131,20 @@ export async function handleMusicStream(request: Request): Promise<Response | nu
   if (!track?.location || track.residency !== 'server') {
     return Response.json({ error: 'not server-resident' }, { status: 404 });
   }
-  const file = Bun.file(track.location);
-  if (!(await file.exists())) return Response.json({ error: 'missing' }, { status: 404 });
+  if (!(await Bun.file(track.location).exists())) {
+    return Response.json({ error: 'missing' }, { status: 404 });
+  }
+  // Slice 19: ?quality=high|normal|low serves a cached AAC transcode
+  // (offline download tiers); anything else streams the original.
+  const quality = url.searchParams.get('quality');
+  let file = Bun.file(track.location);
+  if (quality && quality !== 'original' && isOfflineQuality(quality)) {
+    try {
+      file = Bun.file(await transcodeCacheFile(track.location, quality));
+    } catch {
+      return Response.json({ error: 'transcode failed' }, { status: 500 });
+    }
+  }
   const range = request.headers.get('range');
   const rangeMatch = range?.match(/bytes=(\d+)-(\d*)/);
   if (rangeMatch) {
