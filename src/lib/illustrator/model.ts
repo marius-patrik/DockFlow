@@ -3,6 +3,8 @@
  * Shared client/server: server owns geometry ops, client renders.
  * Coordinates are points, y-down, one shared canvas; artboards frame it.
  */
+import { liveShapeSubpaths, normalizeLiveShape } from './shapes';
+
 export interface Vec {
   x: number;
   y: number;
@@ -478,6 +480,21 @@ export interface OpacityMask {
   invert: boolean;
   linked: boolean;
 }
+export type CornerType = 'round' | 'inverted' | 'chamfer';
+/** Live Shape parameters (parity §4); absent = plain primitive. */
+export interface LiveShape {
+  /** Per-corner radii TL/TR/BR/BL (rect; [0] rounds polygon/star vertices). */
+  cornerRadii?: [number, number, number, number];
+  cornerTypes?: [CornerType, CornerType, CornerType, CornerType];
+  cornerRadiusLinked?: boolean;
+  /** Ellipse pie wedge, degrees clockwise from 3 o'clock. */
+  pieStart?: number;
+  pieEnd?: number;
+  /** Star inner radius as a fraction of the outer radius. */
+  starInnerRatio?: number;
+  /** Rotation about the centre, degrees; shape stays live. */
+  rotation?: number;
+}
 export type TextMode = 'point' | 'area' | 'path' | 'vertical';
 export type TypeOnPathEffect = 'rainbow' | 'skew' | 'ribbon' | 'stair' | 'gravity';
 export type VectorNode =
@@ -508,6 +525,7 @@ export type VectorNode =
       width: number;
       height: number;
       sides?: number;
+      live?: LiveShape;
       appearance: Appearance;
       visible: boolean;
       locked: boolean;
@@ -1388,6 +1406,7 @@ function normalizeNode(node: VectorNode): VectorNode {
         : undefined,
     };
   }
+  if (base.kind === 'shape') return { ...base, live: normalizeLiveShape(base.live) };
   return base;
 }
 export function normalizeAppearance(input: unknown): Appearance {
@@ -1423,60 +1442,8 @@ export function normalizeAppearance(input: unknown): Appearance {
   if (typeof raw.fill === 'string') items.push(fillItem(solidPaint(raw.fill)));
   return { items, opacity: typeof raw.opacity === 'number' ? raw.opacity : 1 };
 }
-const KAPPA = 0.5522847498;
 export function shapeToSubpaths(node: Extract<VectorNode, { kind: 'shape' }>): Subpath[] {
-  const { x, y, width: w, height: h } = node;
-  if (node.shape === 'line') {
-    return [{ closed: false, anchors: [{ point: { x, y } }, { point: { x: x + w, y: y + h } }] }];
-  }
-  if (node.shape === 'rect') {
-    return [
-      {
-        closed: true,
-        anchors: [
-          { point: { x, y } },
-          { point: { x: x + w, y } },
-          { point: { x: x + w, y: y + h } },
-          { point: { x, y: y + h } },
-        ],
-      },
-    ];
-  }
-  if (node.shape === 'polygon') {
-    const sides = Math.max(3, node.sides ?? 6);
-    const cx = x + w / 2;
-    const cy = y + h / 2;
-    return [
-      {
-        closed: true,
-        anchors: Array.from({ length: sides }, (_, i) => {
-          const a = (i / sides) * Math.PI * 2 - Math.PI / 2;
-          return { point: { x: cx + (w / 2) * Math.cos(a), y: cy + (h / 2) * Math.sin(a) } };
-        }),
-      },
-    ];
-  }
-  const rx = w / 2;
-  const ry = h / 2;
-  const cx = x + rx;
-  const cy = y + ry;
-  const anchor = (px: number, py: number, hx: number, hy: number): Anchor => ({
-    point: { x: px, y: py },
-    smooth: true,
-    inHandle: { x: px - hx, y: py - hy },
-    outHandle: { x: px + hx, y: py + hy },
-  });
-  return [
-    {
-      closed: true,
-      anchors: [
-        anchor(cx + rx, cy, 0, ry * KAPPA),
-        anchor(cx, cy + ry, -rx * KAPPA, 0),
-        anchor(cx - rx, cy, 0, -ry * KAPPA),
-        anchor(cx, cy - ry, rx * KAPPA, 0),
-      ],
-    },
-  ];
+  return liveShapeSubpaths(node);
 }
 export function nodeSubpaths(node: VectorNode): Subpath[] {
   if (node.kind === 'path') return node.subpaths;
