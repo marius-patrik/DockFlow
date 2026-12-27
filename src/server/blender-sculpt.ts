@@ -138,6 +138,15 @@ export const sculptProcedures = {
         threshold: z.number().finite().min(-1).max(1).optional(),
         faceSetId: z.number().int().min(0).max(100000).optional(),
         color: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
+        min: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
+        max: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
+        polygon: z
+          .array(z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]))
+          .max(512)
+          .optional(),
+        normal: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
+        invert: z.boolean().optional(),
+        value: z.number().finite().min(0).max(1).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) =>
@@ -147,6 +156,12 @@ export const sculptProcedures = {
           threshold: input.threshold,
           faceSetId: input.faceSetId,
           color: input.color,
+          min: input.min,
+          max: input.max,
+          polygon: input.polygon,
+          normal: input.normal,
+          invert: input.invert,
+          value: input.value,
         }),
       ),
     ),
@@ -157,6 +172,11 @@ export const sculptProcedures = {
         faceSetId: z.number().int().min(0).max(100000).optional(),
         min: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
         max: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
+        polygon: z
+          .array(z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]))
+          .max(512)
+          .optional(),
+        normal: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) =>
@@ -165,6 +185,8 @@ export const sculptProcedures = {
           faceSetId: input.faceSetId,
           min: input.min,
           max: input.max,
+          polygon: input.polygon,
+          normal: input.normal,
         }),
       ),
     ),
@@ -209,6 +231,8 @@ export const sculptProcedures = {
         seed: z.number().int().optional(),
         count: z.number().int().min(1).max(64).optional(),
         activeId: z.number().int().min(1).max(100000).optional(),
+        angleDegrees: z.number().finite().min(0).max(180).optional(),
+        iterations: z.number().int().min(1).max(50).optional(),
       }),
     )
     .mutation(async ({ ctx, input }) =>
@@ -217,6 +241,8 @@ export const sculptProcedures = {
           seed: input.seed,
           count: input.count,
           activeId: input.activeId,
+          angleDegrees: input.angleDegrees,
+          iterations: input.iterations,
         }),
       ),
     ),

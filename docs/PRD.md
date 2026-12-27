@@ -411,7 +411,7 @@ queue, turntable, gallery, storyboards with transform/explode/camera/
 visibility/joint actions, trail lines, MP4/WebM publish) —
 294/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
-### 5.16 3D Model (Blender parity) — slices 1–17 live
+### 5.16 3D Model (Blender parity) — slices 1–18 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in
 `docs/plans/blender-editor.md`. Live: WebGPU viewport + object mode +
 glTF import/export, edit mode with server mesh operators (extrude,
@@ -439,14 +439,18 @@ KHR_lights_punctual), volume objects (named voxel grids,
 clipping/step rate/threshold volume-to-mesh/slice display,
 Principled Volume binding) and point cloud objects (radius/colour,
 typed attribute columns, distribution presets, glTF POINTS export),
-sculpt mode (27 brushes incl. elastic/pose/boundary/cloth/
-multiplane scrape over deterministic server strokes with
-falloff/pressure/mirror+radial+tile symmetry, mask + face sets +
-paint colour + hidden faces on the mesh, mask/face-set/mask-by/
-hide/trim operators, 10 filters incl. cloth, voxel remesh,
-dyntopo flood, multiresolution levels with propagate/reshape/
+sculpt mode (30 brushes incl. elastic/pose/boundary/cloth/
+multiplane scrape/simplify/topology/plane over deterministic
+server strokes — space/airbrush/anchored/line/curve methods,
+seeded jitter, lazy mouse, hardness, pressure toggles,
+falloff/mirror+radial+tile symmetry + symmetry lock — mask +
+face sets + paint colour + hidden faces on the mesh,
+mask/face-set (by normals/sharp edges, boundary smooth)/mask-by
+(incl. box/lasso)/hide (incl. lasso, hide others)/trim operators,
+10 filters incl. cloth, voxel remesh, dyntopo flood + per-dab
+split/collapse, multiresolution levels with propagate/reshape/
 apply-base/delete/unsubdivide/rebuild; viewport stroke capture +
-brush ring), vertex + weight paint modes (draw/blur/smear/fill/
+brush ring + Alt-drag lasso), vertex + weight paint modes (draw/blur/smear/fill/
 gradient tools, 8 blend modes, vertex groups with lock/
 auto-normalize/mirror-weights, dirty vertex colours, palettes,
 weight-ramp viewport),

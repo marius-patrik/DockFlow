@@ -30,6 +30,15 @@ export const sculptBrushInput = z.object({
   clothMass: z.number().finite().min(0.01).max(100).optional(),
   clothDamping: z.number().finite().min(0).max(1).optional(),
   clothGravity: z.number().finite().min(-10).max(10).optional(),
+  strokeMethod: z.enum(['space', 'airbrush', 'anchored', 'line', 'curve']).optional(),
+  jitter: z.number().finite().min(0).max(1).optional(),
+  lazyRadius: z.number().finite().min(0).max(100).optional(),
+  hardness: z.number().finite().min(0).max(1).optional(),
+  detailSize: z.number().finite().min(0.0001).max(10).optional(),
+  symmetryLock: z.tuple([z.boolean(), z.boolean(), z.boolean()]).optional(),
+  pressureStrength: z.boolean().optional(),
+  pressureRadius: z.boolean().optional(),
+  seed: z.number().int().optional(),
 });
 
 export const sculptDabInput = z.object({
@@ -37,6 +46,8 @@ export const sculptDabInput = z.object({
   normal: vec3,
   pressure: z.number().finite().min(0).max(1),
   delta: vec3.optional(),
+  time: z.number().finite().min(0).optional(),
+  radiusScale: z.number().finite().min(0.01).max(10).optional(),
 });
 
 export const sculptFilterInput = z.enum(SCULPT_FILTERS as [string, ...string[]]);
@@ -57,6 +68,8 @@ export const sculptFaceSetOperatorInput = z.enum([
   'clear',
   'expand',
   'shrink',
+  'bySharpEdges',
+  'boundarySmooth',
 ]);
 
 export const sculptMaskByOperatorInput = z.enum(SCULPT_MASK_BY_OPERATORS as [string, ...string[]]);

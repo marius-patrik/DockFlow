@@ -2662,3 +2662,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   state (no pin mutation). Pure `src/lib/github-discovery.ts`,
   server `src/server/github-discovery.ts` (6 procedures, auto-MCP),
   client `explore.tsx`. Parity 165→167/176.
+- 2026-12-27: Blender slice 18 sculpt stroke methods + remaining
+  brushes (§6): space/airbrush/anchored/line/curve stroke methods,
+  seeded jitter, lazy mouse, hardness, pressure strength/radius
+  toggles, symmetry lock; simplify (edge collapse), topology
+  (per-dab dyntopo) and plane brushes (30 total); box/lasso mask,
+  lasso hide, hide other face sets, face sets by sharp edges +
+  boundary smoothing; Alt-drag lasso capture in viewport, dab
+  timestamps for airbrush. Engine `src/lib/blender/sculpt-stroke.ts`,
+  existing sculpt procedures auto-MCP. Unit tests 13/13 new
+  (`blender-sculpt-stroke`), blender smoke all ok. Parity boxes stay
+  unchecked per convention (715 open), §6 annotations updated.

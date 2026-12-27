@@ -950,6 +950,26 @@ export function BlenderPanel() {
                 }),
           );
         }}
+        onSculptLasso={(polygon, normal) => {
+          if (sceneId === null || !selected) return;
+          void runOperator(() =>
+            sculptBrush.type === 'mask'
+              ? sculptMaskBy.mutateAsync({
+                  sceneId,
+                  objectId: selected.id,
+                  operator: 'lasso',
+                  polygon,
+                  normal,
+                })
+              : sculptHide.mutateAsync({
+                  sceneId,
+                  objectId: selected.id,
+                  operator: 'hideLasso',
+                  polygon,
+                  normal,
+                }),
+          );
+        }}
         knifeActive={editMode && knifeActive}
         knifePoints={knifePoints}
         onKnifePoint={(point, viewDirection) => {
