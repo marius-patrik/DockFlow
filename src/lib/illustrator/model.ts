@@ -109,6 +109,7 @@ export interface GradientPaint {
   mesh?: { rows: number; cols: number; points: MeshPoint[] } | undefined;
 }
 export type PatternMotif = 'stripes' | 'dots' | 'checker' | 'crosshatch' | 'grid';
+export type PatternTileType = 'grid' | 'brick-row' | 'brick-column' | 'hex-column' | 'hex-row';
 export interface PatternPaint {
   type: 'pattern';
   motif: PatternMotif;
@@ -118,6 +119,22 @@ export interface PatternPaint {
   rotation: number; // degrees
   offsetX: number;
   offsetY: number;
+  /** Pattern Options tile type (§8); absent = grid. */
+  tileType?: PatternTileType | undefined;
+  tileWidth?: number | undefined;
+  tileHeight?: number | undefined;
+  /** Overlap: front copies paint over neighbours (default true). */
+  overlapFront?: boolean | undefined;
+  /** Pattern swatch this paint references; swatch edits propagate. */
+  swatchId?: string | undefined;
+  /** Pattern-maker artwork snapshot (tile-local nodes). */
+  artwork?: VectorNode[] | undefined;
+  scaleX?: number | undefined;
+  scaleY?: number | undefined;
+  /** Pattern editing mode options. */
+  editing?:
+    | { dimCopies: boolean; showTileEdge: boolean; copies: number; fade: number }
+    | undefined;
 }
 export type Paint =
   | { type: 'none' }
@@ -1705,7 +1722,45 @@ const finiteOr = (n: unknown, fallback: number): number =>
 export function normalizePaint(input: unknown): Paint {
   const raw = (input ?? {}) as Record<string, unknown>;
   if (raw.type === 'none') return { type: 'none' };
-  if (raw.type === 'pattern') return raw as unknown as PatternPaint;
+  if (raw.type === 'pattern') {
+    const motifs = ['stripes', 'dots', 'checker', 'crosshatch', 'grid'];
+    const tileTypes = ['grid', 'brick-row', 'brick-column', 'hex-column', 'hex-row'];
+    const ed = (raw.editing ?? null) as Record<string, unknown> | null;
+    return {
+      type: 'pattern',
+      motif: (motifs.includes(raw.motif as string) ? raw.motif : 'dots') as PatternMotif,
+      foreground: typeof raw.foreground === 'string' ? raw.foreground : '#000000',
+      background: typeof raw.background === 'string' ? raw.background : null,
+      scale: Math.min(2000, Math.max(2, finiteOr(raw.scale, 24))),
+      rotation: finiteOr(raw.rotation, 0),
+      offsetX: finiteOr(raw.offsetX, 0),
+      offsetY: finiteOr(raw.offsetY, 0),
+      tileType: tileTypes.includes(raw.tileType as string)
+        ? (raw.tileType as PatternTileType)
+        : undefined,
+      tileWidth:
+        typeof raw.tileWidth === 'number'
+          ? Math.min(2000, Math.max(2, raw.tileWidth))
+          : undefined,
+      tileHeight:
+        typeof raw.tileHeight === 'number'
+          ? Math.min(2000, Math.max(2, raw.tileHeight))
+          : undefined,
+      overlapFront: typeof raw.overlapFront === 'boolean' ? raw.overlapFront : undefined,
+      swatchId: typeof raw.swatchId === 'string' ? raw.swatchId : undefined,
+      artwork: Array.isArray(raw.artwork) ? (raw.artwork as VectorNode[]).slice(0, 256) : undefined,
+      scaleX: typeof raw.scaleX === 'number' ? Math.min(20, Math.max(0.05, raw.scaleX)) : undefined,
+      scaleY: typeof raw.scaleY === 'number' ? Math.min(20, Math.max(0.05, raw.scaleY)) : undefined,
+      editing: ed
+        ? {
+            dimCopies: ed.dimCopies !== false,
+            showTileEdge: ed.showTileEdge !== false,
+            copies: Math.min(9, Math.max(1, Math.round(finiteOr(ed.copies, 5)))),
+            fade: clamp01(ed.fade, 0.5),
+          }
+        : undefined,
+    };
+  }
   if (raw.type !== 'gradient') {
     return {
       type: 'solid',

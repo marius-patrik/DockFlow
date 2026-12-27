@@ -16,6 +16,7 @@ import {
   type VectorDocument,
   type VectorNode,
 } from './model';
+import { patternLocalPoint, samplePatternMotif } from './patterns';
 
 /** Appearance-stack operations + paint resolution (slice 2). Pure functions
  * shared by the panel, the renderer, SVG export and the server router, so
@@ -88,33 +89,9 @@ export function paintColorAt(
     const sampled = sampleGradientAt(paint, point, bounds, swatches, context);
     return { ...sampled, a: sampled.a * opacity };
   }
-  // Pattern: rotate into tile space, then test the motif.
-  const scale = Math.max(paint.scale, 2);
-  const rad = (-paint.rotation * Math.PI) / 180;
-  const px = point.x - paint.offsetX;
-  const py = point.y - paint.offsetY;
-  const u = (((px * Math.cos(rad) - py * Math.sin(rad)) % scale) + scale) % scale;
-  const v = (((px * Math.sin(rad) + py * Math.cos(rad)) % scale) + scale) % scale;
-  const fu = u / scale;
-  const fv = v / scale;
-  let foreground: boolean;
-  switch (paint.motif) {
-    case 'stripes':
-      foreground = fu < 0.5;
-      break;
-    case 'checker':
-      foreground = (Math.floor(fu * 2) + Math.floor(fv * 2)) % 2 === 0;
-      break;
-    case 'dots':
-      foreground = Math.hypot(fu - 0.5, fv - 0.5) < 0.28;
-      break;
-    case 'grid':
-      foreground = fu < 0.12 || fv < 0.12;
-      break;
-    case 'crosshatch':
-      foreground = fu < 0.14 || fv < 0.14 || Math.abs(fu - fv) < 0.1;
-      break;
-  }
+  // Pattern: tile-type aware local point, then motif test.
+  const { u, v } = patternLocalPoint(paint, point);
+  const foreground = samplePatternMotif(paint, u, v);
   if (foreground) return colorToRgba01(paint.foreground, opacity);
   return paint.background ? colorToRgba01(paint.background, opacity) : { r: 0, g: 0, b: 0, a: 0 };
 }
