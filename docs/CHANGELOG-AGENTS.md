@@ -3684,3 +3684,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   tokenised web UI, transport only). Unit 12/12, video-smoke all
   ok (148 checks). 6 parity boxes flipped (234 checked / 240 open);
   global hotkeys + full menu omnibar annotated partial.
+- 2026-12-27: UX phase 42 numeric-input adoption wave 9 (contract
+  `docs/plans/ux-phase42.md`): CAD optional/panel fields —
+  Electronics component power + Generative max-mass filter render
+  `OptionalNumericInput` (empty = unset/no filter, power bounds
+  0–10000 W from the server schema), Materials face index +
+  canvas calibration are number state rendering `NumericInput`,
+  `CadPanel` feature scalar/tuple fields + extrude depth render
+  the shared control (committed 0 depth still refused). No raw
+  `type="number"` remains in CAD; sliders/selects unchanged.
+  Client-only.
