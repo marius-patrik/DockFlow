@@ -26,6 +26,7 @@ import { AiSection } from '@/components/image/AiSection';
 import { AnalysisSection } from '@/components/image/AnalysisSection';
 import { AutomationSection } from '@/components/image/AutomationSection';
 import { CollaborationSection } from '@/components/image/CollaborationSection';
+import { DetailSection } from '@/components/image/DetailSection';
 import { EdgeStatesSection } from '@/components/image/EdgeStatesSection';
 import { EngineSection } from '@/components/image/EngineSection';
 import { FilterGallerySection } from '@/components/image/FilterGallerySection';
@@ -1779,6 +1780,7 @@ export function ImagePanel() {
             <ImportSection doc={doc} onDone={invalidate} />
             <EdgeStatesSection doc={doc} onDone={invalidate} />
             <PrepressSection doc={doc} />
+            <DetailSection doc={doc} />
           </>
         )}
         {doc && (

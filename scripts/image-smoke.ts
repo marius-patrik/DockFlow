@@ -1887,6 +1887,42 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   assert(pdfx.validation.failed === 0, 'PDF/X export validates');
   const validated = await caller.validatePdf({ dataBase64: pdfx.dataBase64 });
   assert(validated.facts.outputIntent === 'FOGRA39', 'validatePdf reads output intent');
+  // Slice 26: additional detail verification (§41)
+  const detailCatalogue = await caller.detailCatalogue();
+  assert(detailCatalogue.summary.cases >= 20, 'detail catalogue');
+  const detailSearch = await caller.detailCatalogue({ query: 'colour table' });
+  assert(
+    detailSearch.cases.some((item) => item.id === 'colour-table'),
+    'detail catalogue search',
+  );
+  const detailResults = await caller.verifyDetail();
+  assert(detailResults.passed === detailResults.total, 'every detail check passes');
+  const detailProbe = await caller.detailProbe({ id: 'composer-hyphenation' });
+  assert(detailProbe.pass, 'single detail probe evidence');
+  const detailReport = await caller.detailReport({ id: rawDoc.id });
+  assert(detailReport.paletteSize > 0, 'detail report extracts colour table');
+  assert(detailReport.proofs.length === 3, 'detail report colour-blind proofs');
+  const detailProof = await caller.detailProofPreview({ id: rawDoc.id, preset: 'protanopia' });
+  assert(detailProof.pngBase64.length > 100, 'detail proof preview renders');
+  const act = await caller.exportColourTable({ id: rawDoc.id });
+  const actBack = await caller.importColourTable({ dataBase64: act.dataBase64 });
+  assert(actBack.colours === act.colours, '.act export/import round-trip');
+  const shape = await caller.shapeExport({
+    kind: 'star',
+    x: 0,
+    y: 0,
+    width: 80,
+    height: 80,
+    sides: 5,
+    starRatio: 0.5,
+    fill: '#3366cc',
+  });
+  assert(shape.svg.includes('<polygon'), 'shape SVG export');
+  assert(shape.css.includes('background: #3366cc'), 'shape CSS export');
+  const pastedSvg = await caller.parseSvgPaste({
+    svg: '<svg><rect x="0" y="0" width="10" height="10"/></svg>',
+  });
+  assert(pastedSvg.placement === 'shape', 'paste SVG placement');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -2117,6 +2153,15 @@ for (const name of [
   'dockflow_image_trapPreview',
   'dockflow_image_exportPdfX',
   'dockflow_image_validatePdf',
+  'dockflow_image_detailCatalogue',
+  'dockflow_image_verifyDetail',
+  'dockflow_image_detailProbe',
+  'dockflow_image_detailReport',
+  'dockflow_image_detailProofPreview',
+  'dockflow_image_exportColourTable',
+  'dockflow_image_importColourTable',
+  'dockflow_image_shapeExport',
+  'dockflow_image_parseSvgPaste',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),

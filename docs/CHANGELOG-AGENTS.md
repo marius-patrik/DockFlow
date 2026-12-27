@@ -4616,3 +4616,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   numbered, entries lettered (1a, 2b… stable IDs, moves keep ID),
   emojis on section headers only, features+parity merged into one
   Active section, Decisions section. AGENTS TODO rule updated.
+- 2026-12-27: Image slice 26 additional detail verification §41:
+  20-case catalogue + pure engine (`src/lib/image-detail/` split by
+  domain, barrel import), server report/proofs/`.act`/shape export
+  over real pixels, panel Detail checks section, 9 new `image.*`
+  auto-MCP (346 image tools), probes 20/20, unit tests 19/19.
+  Compound parity boxes stay unchecked (602 open).
