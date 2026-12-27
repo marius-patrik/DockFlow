@@ -890,8 +890,9 @@ function DockflowShell() {
   return (
     <div
       data-zen-mode={zenMode || undefined}
+      data-window-backdrop
       data-centered-layout={mainCentered || undefined}
-      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-(--shell-background) text-(--shell-foreground)`}
+      className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh text-(--shell-foreground)`}
       style={
         {
           '--shell-sidebar-top': titlebarFull ? 'var(--titlebar-height-px)' : '0px',

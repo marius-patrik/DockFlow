@@ -253,6 +253,7 @@ export function ShellRegion({
     <div
       ref={setNodeRef}
       data-shell-region={region}
+      data-shell-region-container={region}
       onClick={onClick}
       className={`relative flex min-w-0 ${
         region === 'sidebar' ? 'min-h-0 flex-1 flex-col gap-1' : 'items-center'

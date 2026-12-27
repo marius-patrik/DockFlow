@@ -148,6 +148,7 @@
     "general.pinnedDockAutoHide": false,
     "general.activityBarLabels": false,
     "general.pinnedDockRunningIndicator": true,
-    "general.pinnedDockShowSettings": true
+    "general.pinnedDockShowSettings": true,
+    "appearance.material": "vibrancy"
   }
 }

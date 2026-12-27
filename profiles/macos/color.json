@@ -90,7 +90,10 @@
         "--window-control-disabled-button-opacity": "1",
         "--window-control-order-close": "1",
         "--window-control-order-minimize": "2",
-        "--window-control-order-maximize": "3"
+        "--window-control-order-maximize": "3",
+        "--sidebar-material-background": "color-mix(in oklch, var(--sidebar) 72%, transparent)",
+        "--sidebar-material-blur": "20px",
+        "--sidebar-material-saturation": "1.9"
       },
       "light": {
         "--background": "#ffffff",
@@ -177,7 +180,10 @@
         "--window-control-disabled-button-opacity": "1",
         "--window-control-order-close": "1",
         "--window-control-order-minimize": "2",
-        "--window-control-order-maximize": "3"
+        "--window-control-order-maximize": "3",
+        "--sidebar-material-background": "color-mix(in oklch, var(--sidebar) 72%, transparent)",
+        "--sidebar-material-blur": "20px",
+        "--sidebar-material-saturation": "1.9"
       }
     }
   }
