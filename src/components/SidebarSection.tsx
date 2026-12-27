@@ -41,6 +41,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useSession } from '@/lib/auth-client';
 import { FileTypeIcon } from '@/lib/file-icons';
 import { type GitDiffSelection, requestGitDiff } from '@/lib/git-diff-request';
+import { useKeyCommand } from '@/lib/keybindings';
 import { closePanelById, openPanel } from '@/lib/layout';
 import { requestLineReveal, scanSymbols } from '@/lib/outline';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
@@ -111,6 +112,41 @@ export function SidebarSection() {
   const selectView = (next: SidebarSectionView) =>
     updateSettingsValues({ 'general.sidebarSection': next });
   const { state: sidebarState, setOpen } = useSidebar();
+
+  // Show-view commands (palette/keybindings; VS Code workbench.view.*
+  // aliases target these): switch the section and expand the sidebar.
+  const showView = (next: SidebarSectionView) => () => {
+    selectView(next);
+    setOpen(true);
+  };
+  useKeyCommand({
+    id: 'view.show-files',
+    label: 'Show Explorer',
+    category: 'View',
+    defaultBinding: '',
+    handler: showView('files'),
+  });
+  useKeyCommand({
+    id: 'view.show-source-control',
+    label: 'Show Source Control',
+    category: 'View',
+    defaultBinding: '',
+    handler: showView('source-control'),
+  });
+  useKeyCommand({
+    id: 'view.show-search',
+    label: 'Show Search',
+    category: 'View',
+    defaultBinding: '',
+    handler: showView('search'),
+  });
+  useKeyCommand({
+    id: 'view.show-github',
+    label: 'Show Repository',
+    category: 'View',
+    defaultBinding: '',
+    handler: showView('github'),
+  });
   const activePanelId = useAppStore((state) => state.activePanelId);
   const explorerSections = {
     openEditors: useSetting<boolean>('general.explorerOpenEditors') === true,

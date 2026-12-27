@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { EDITOR_ACTION_COMMANDS } from '@/lib/editor-actions';
 import {
   bindingFor,
   conflictsFor,
@@ -123,9 +124,25 @@ describe('command aliases', () => {
     }
     expect(ids).toContain('workbench.action.showCommands');
     expect(ids).toContain('git.sync');
+    // Batch 2: workbench commands with real handlers.
+    for (const id of [
+      'workbench.action.toggleFullScreen',
+      'workbench.view.search',
+      'workbench.action.files.openFile',
+      'workbench.action.files.saveAll',
+      'workbench.action.openSettingsJson',
+      'workbench.action.openKeybindingsJson',
+      'workbench.action.selectIconTheme',
+      'workbench.action.manageProfiles',
+      'workbench.profiles.switchProfile',
+      'workbench.action.toggleActivityBarVisibility',
+    ]) {
+      expect(ids).toContain(id);
+    }
     // No-handler commands are not faked.
     expect(ids).not.toContain('workbench.action.debug.start');
     expect(ids).not.toContain('workbench.view.extensions');
+    expect(ids).not.toContain('git.stash');
   });
 
   test('keybindings are theme-managed and VS Code profile ships the keymap as data', () => {
@@ -141,10 +158,16 @@ describe('command aliases', () => {
     expect(keymap['workbench.action.openKeybindings']).toBe('mod+k mod+s');
     // Conflicting Dockflow defaults are unbound in this profile only.
     expect(keymap['git.create-pull-request']).toBe('');
-    // Every bound alias exists in the catalogue.
+    // Every bound alias exists in the catalogue; editor bindings
+    // resolve to the canonical editor-action commands.
     const catalogue = new Set(VSCODE_COMMAND_ALIASES.map((alias) => alias.id));
+    const editorCommands = new Set(EDITOR_ACTION_COMMANDS.map(([id]) => id));
     for (const id of Object.keys(keymap)) {
       if (id.startsWith('workbench.')) expect(catalogue.has(id)).toBe(true);
+      if (id.startsWith('editor.')) expect(editorCommands.has(id)).toBe(true);
     }
+    expect(keymap['workbench.view.search']).toBe('mod+shift+f');
+    expect(keymap['editor.action.formatDocument']).toBe('shift+alt+f');
+    expect(keymap['editor.action.marker.next']).toBe('f8');
   });
 });

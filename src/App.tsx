@@ -63,6 +63,7 @@ const KeychainBridgeHost = lazy(() =>
   })),
 );
 
+import { EDITOR_ACTION_COMMANDS, runEditorAction } from '@/lib/editor-actions';
 import { EDITOR_GROUP_LAYOUTS } from '@/lib/editor-group-layout';
 import { publishShellContextKeys } from '@/lib/keybinding-when/publish-shell-context-keys';
 import { handleKeybindingEvent, registerCommand } from '@/lib/keybindings';
@@ -74,6 +75,7 @@ import {
   dockviewComponents,
   dockviewDefaultTabComponent,
   dockviewTabComponents,
+  editorPanelId,
   ensureLayoutWiring,
   initLayout,
   isSecondaryLocation,
@@ -115,7 +117,7 @@ import {
   settingsServerUpdatedAt,
 } from '@/lib/settings-save-queue';
 import { reportSyncFailure, reportSyncStart, reportSyncSuccess } from '@/lib/sync-status';
-import { runActiveToolbarAction } from '@/lib/toolbar';
+import { runActiveToolbarAction, runToolbarAction } from '@/lib/toolbar';
 import { TRPCProvider, useTRPC, useTRPCClient } from '@/lib/trpc';
 import { stepUiScale } from '@/lib/ui-scale/step-ui-scale';
 import { registerVscodeCommandAliases } from '@/lib/vscode-command-aliases';
@@ -548,6 +550,8 @@ function DockflowShell() {
   }, []);
   const toggleZenRef = useRef(toggleZen);
   toggleZenRef.current = toggleZen;
+  // Placement to restore when the activity bar is toggled back on.
+  const lastPinnedPlacement = useRef('activity-bar');
   useEffect(() => {
     if (loadLocalSettings().values['general.zenRestore'] !== true) return;
     try {
@@ -866,6 +870,10 @@ function DockflowShell() {
         [
           ['general.keybindings', 'Open keyboard shortcuts', 'keybindings'],
           ['general.select-theme', 'Select colour theme / profile', 'profiles'],
+          ['general.settings-json', 'Open settings JSON', 'json'],
+          ['general.keybindings-json', 'Open keybindings JSON', 'keybindings'],
+          ['general.select-icon-theme', 'Select icon theme / profile', 'profiles'],
+          ['general.manage-profiles', 'Manage profiles', 'profiles'],
         ] as const
       ).map(([id, label, tab]) =>
         registerCommand({
@@ -884,6 +892,59 @@ function DockflowShell() {
           },
         }),
       ),
+      // Editor actions on the active panel's Monaco editor, via the
+      // editor-action bus. Canonical ids are the Monaco/VS Code action
+      // ids themselves; no default bindings — keymaps are profile data.
+      ...EDITOR_ACTION_COMMANDS.map(([id, label]) =>
+        registerCommand({
+          id,
+          label,
+          category: 'Editor',
+          defaultBinding: '',
+          handler: () => {
+            runEditorAction(useAppStore.getState().activePanelId, id);
+          },
+        }),
+      ),
+      registerCommand({
+        id: 'file.save-all',
+        label: 'Save all',
+        category: 'File',
+        defaultBinding: '',
+        handler: () => {
+          const dirty = useAppStore.getState().dirtyFiles;
+          for (const [path, isDirty] of Object.entries(dirty)) {
+            if (isDirty) runToolbarAction(editorPanelId(path), 'file.save');
+          }
+        },
+      }),
+      registerCommand({
+        id: 'view.toggle-fullscreen',
+        label: 'Toggle full screen',
+        category: 'View',
+        defaultBinding: '',
+        handler: () => {
+          if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+          else void document.documentElement.requestFullscreen().catch(() => undefined);
+        },
+      }),
+      registerCommand({
+        id: 'view.toggle-activity-bar',
+        label: 'Toggle activity bar',
+        category: 'View',
+        defaultBinding: '',
+        handler: () => {
+          const current = loadLocalSettings().values['general.pinnedPlacement'];
+          if (current === 'hidden') {
+            updateSettingsValues({
+              'general.pinnedPlacement': lastPinnedPlacement.current,
+            });
+          } else {
+            if (typeof current === 'string') lastPinnedPlacement.current = current;
+            updateSettingsValues({ 'general.pinnedPlacement': 'hidden' });
+          }
+        },
+      }),
       registerVscodeCommandAliases(),
     ];
     const onKeyDown = (event: KeyboardEvent) => {

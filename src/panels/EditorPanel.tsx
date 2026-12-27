@@ -27,6 +27,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
+import { registerEditorActions } from '@/lib/editor-actions';
 import {
   type CursorState,
   type EditorEncoding,
@@ -77,6 +78,24 @@ type RevealableEditor = {
   ) => { clear: () => void };
   focus: () => void;
 };
+
+type MountedEditor = Parameters<NonNullable<React.ComponentProps<typeof Editor>['onMount']>>[0];
+
+/**
+ * Publish this editor on the editor-action bus under its panel id, so
+ * shell commands run Monaco actions (VS Code ids) on the active
+ * editor. Unknown action ids decline instead of swallowing the key.
+ */
+function publishEditorActions(editor: MountedEditor, panelId: string) {
+  const dispose = registerEditorActions(panelId, (actionId) => {
+    const action = editor.getAction(actionId);
+    if (!action) return false;
+    editor.focus();
+    void action.run();
+    return true;
+  });
+  editor.onDidDispose(dispose);
+}
 
 /**
  * Omnibar for Code panels ('editor' untitled + 'editor:<path>' per file):
@@ -495,6 +514,7 @@ function RealFileEditor({ path }: { path: string }) {
             editorRef.current = editor;
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
+            publishEditorActions(editor, editorPanelId(path));
             const cursorSub = editor.onDidChangeCursorSelection((event) => {
               const model = editor.getModel();
               setCursor({
@@ -651,6 +671,7 @@ function UntitledEditor() {
             editorRef.current = editor;
             const dispose = registerMonacoClipboard(editor);
             editor.onDidDispose(dispose);
+            publishEditorActions(editor, 'editor');
             editor.focus();
           }}
           options={monacoOptions}
