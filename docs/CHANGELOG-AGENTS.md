@@ -2857,3 +2857,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   sidebar + hover face/edge highlight; 12 new `illustrator.*`
   procedures auto-MCP; unit tests 9/9 (44 expectations, real
   Clipper2) + illustrator-smoke all ok.
+
+- 2026-12-27: Code-quality split `src/lib/keychain-passkey.ts`
+  (422 → 36-line barrel) one function per file into
+  `src/lib/keychain-passkey/`; behaviour identical, importers
+  untouched; new unit tests 5/5 + keychain-bridge-smoke ok.
