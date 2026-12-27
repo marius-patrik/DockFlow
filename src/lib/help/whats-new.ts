@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-28',
     title:
+      'Slide Show: Set Up Slide Show (speaker/individual/kiosk, loop, range or custom show, manual or timings advance, presenter view, captions), custom shows create/copy/remove/show, hide slide, rehearse timings with keep/discard, presenter view with next slide, notes and timer, pen/highlighter/laser/eraser with ink keep-or-discard, black/white screen, pause, type-a-number jump, wheel and swipe navigation',
+    surface: 'Slide',
+  },
+  {
+    date: '2026-12-28',
+    title:
       'Slide Animations: the full Entrance, Emphasis, Exit and Motion Path catalogue with tiers and search, multiple effects per object, an Animation Pane grouped by click sequence with numbered tags on objects, timing and effect options, triggers, Animation Painter, motion-path point editing, preview, and present-mode click-step playback — animations round-trip through .pptx',
     surface: 'Slide',
   },

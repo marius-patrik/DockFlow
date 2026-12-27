@@ -1,6 +1,7 @@
 # Plan + contract: Slide §8 Slide Show (slice 18)
 
-Status: building (2026-12-28), stacked on slice 17.
+Status: built (2026-12-28), stacked on slice 17.
+Parity 212 checked / 385 open.
 No new dependencies, no profile special cases.
 
 ## Scope

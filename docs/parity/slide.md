@@ -347,35 +347,36 @@
 ## 8. Slide Show
 
 - [x] Start: From Beginning (F5), From Current Slide (Shift+F5) (slice 2, slide-smoke)
-- [ ] Start: Present in Teams / present online
-- [ ] Custom Slide Show: create named show (slide subset/order), edit, copy, remove, show
-- [ ] Set Up Slide Show: presented by speaker (full screen) / browsed by individual (window) / browsed at kiosk (full screen, loop, Esc only)
-- [ ] Set Up: show options (loop continuously until Esc, show without narration, show without animation, disable hardware graphics acceleration)
-- [ ] Set Up: show slides all / from-to range / custom show
-- [ ] Set Up: advance slides manually / using timings if present
-- [ ] Set Up: multiple monitors (show on, presenter view toggle, resolution)
-- [ ] Hide Slide (excluded from show, still navigable by hyperlink/number)
-- [ ] Rehearse Timings: timer toolbar, pause, restart, next, slide/total time, keep/discard timings
-- [ ] Record Slide Show entry (see §9)
-- [ ] Play narrations / use timings / show media controls toggles
-- [ ] Monitor / display selection, swap presenter and slideshow views
-- [ ] Presenter View: current slide, next slide preview, notes, timer/clock, slide thumbnails grid
-- [ ] Presenter View: pen/laser/highlighter tools, eraser, black/white screen
-- [ ] Presenter View: zoom into slide (magnifier), see-all-slides grid, return
-- [ ] Presenter View: captions/subtitles toggle, language, caption position
-- [ ] Presenter View: audience view controls, end show, taskbar / show other apps
-- [ ] Slideshow navigation: click, arrows, PageUp/Down, space, Enter, mouse wheel, touch swipe, pen click
-- [ ] Slideshow: type slide number + Enter to jump; right-click menu (next/previous, see all slides, zoom, pen, screen, captions, end)
-- [ ] Slideshow: laser pointer (Ctrl+click hold), pen (Ctrl+P), highlighter, arrow (Ctrl+A), eraser (Ctrl+E), hide pointer (Ctrl+H/U)
-- [ ] Slideshow: black screen (B/.), white screen (W/,), pause (S/+), resume
-- [ ] Slideshow: ink annotations keep/discard on exit
-- [ ] Slideshow: media controls on hover, volume, seek; action buttons / hyperlinks / triggers / Zoom return
-- [ ] Subtitles: live captions from speech (microphone), subtitle language, spoken language, more options (position, font size/style)
-- [ ] Captions for embedded media during show (see §3.6)
-- [ ] Cameo live camera during presentation
-- [ ] Slide show on second screen without presenter view; mirrored display handling
-- [ ] Reading view as lightweight show (see §11)
-- [ ] Accessibility during show: screen reader announcements, keyboard-only navigation
+- [ ] Start: Present in Teams / present online (slice 18: partial — see docs/plans/slide-show.md)
+- [x] Custom Slide Show: create named show (slide subset/order), edit, copy, remove, show (slice 18)
+- [x] Set Up Slide Show: presented by speaker (full screen) / browsed by individual (window) / browsed at kiosk (full screen, loop, Esc only) (slice 18)
+- [x] Set Up: show options (loop continuously until Esc, show without narration, show without animation, disable hardware graphics acceleration) (slice 18)
+- [x] Set Up: show slides all / from-to range / custom show (slice 18)
+- [x] Set Up: advance slides manually / using timings if present (slice 18)
+- [x] Set Up: multiple monitors (show on, presenter view toggle, resolution) (slice 18)
+- [x] Hide Slide (excluded from show, still navigable by hyperlink/number) (slice 18)
+- [x] Rehearse Timings: timer toolbar, pause, restart, next, slide/total time, keep/discard timings (slice 18)
+- [ ] Record Slide Show entry (see §9) (slice 18: partial — see docs/plans/slide-show.md)
+- [x] Play narrations / use timings / show media controls toggles (slice 18)
+- [x] Monitor / display selection, swap presenter and slideshow views (slice 18)
+- [x] Presenter View: current slide, next slide preview, notes, timer/clock, slide thumbnails grid (slice 18)
+- [x] Presenter View: pen/laser/highlighter tools, eraser, black/white screen (slice 18)
+- [x] Presenter View: zoom into slide (magnifier), see-all-slides grid, return (slice 18)
+- [x] Presenter View: captions/subtitles toggle, language, caption position (slice 18)
+- [x] Presenter View: audience view controls, end show, taskbar / show other apps (slice 18)
+- [x] Slideshow navigation: click, arrows, PageUp/Down, space, Enter, mouse wheel, touch swipe, pen click (slice 18)
+- [x] Slideshow: type slide number + Enter to jump; right-click menu (next/previous, see all slides, zoom, pen, screen, captions, end) (slice 18)
+- [x] Slideshow: laser pointer (Ctrl+click hold), pen (Ctrl+P), highlighter, arrow (Ctrl+A), eraser (Ctrl+E), hide pointer (Ctrl+H/U) (slice 18)
+- [x] Slideshow: black screen (B/.), white screen (W/,), pause (S/+), resume (slice 18)
+- [x] Slideshow: ink annotations keep/discard on exit (slice 18)
+- [ ] Slideshow: media controls on hover, volume, seek; action buttons / hyperlinks / triggers / Zoom return (slice 18: partial — see docs/plans/slide-show.md)
+- [ ] Subtitles: live captions from speech (microphone), subtitle language, spoken language, more options (position, font size/style) (slice 18: partial — see docs/plans/slide-show.md)
+- [ ] Captions for embedded media during show (see §3.6) (slice 18: partial — see docs/plans/slide-show.md)
+- [ ] Cameo live camera during presentation (slice 18: partial — see docs/plans/slide-show.md)
+- [ ] Slide show on second screen without presenter view; mirrored display handling (slice 18: partial — see docs/plans/slide-show.md)
+- [ ] Reading view as lightweight show (see §11) (slice 18: partial — see docs/plans/slide-show.md)
+- [x] Accessibility during show: screen reader announcements, keyboard-only navigation (slice 18)
+
 
 ## 9. Record
 

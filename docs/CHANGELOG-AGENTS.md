@@ -4225,3 +4225,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   `animationOp` auto-MCP; PPTX preset timing round-trip.
   24 parity boxes flipped (190 checked / 406 open).
   Unit slide-animations 8/8, i18n-parity 3/3, slide-smoke ok.
+
+- 2026-12-28: Slide slice 18 Slide Show (§8): setup/custom shows/sequence/rehearse/presenter/pointer ink/captions; `presentations.showCatalogue`/`showOp` auto-MCP; 212 checked / 385 open.

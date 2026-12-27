@@ -9,6 +9,15 @@ import {
   shapePlayback,
 } from '../src/lib/slide-animations';
 import {
+  createCustomShow,
+  jumpToSlideNumber,
+  normalizeShowSettings,
+  presenterModel,
+  rehearseKeep,
+  showKeyAction,
+  showSequence,
+} from '../src/lib/slide-show';
+import {
   applyFormat,
   captureFormat,
   moveSlides,
@@ -858,6 +867,18 @@ assert(
   `pptx animation round-trip categories (${backAnims.map((a) => a.category).join(',')})`,
 );
 assert(backAnims[0].effect === 'bounce', 'pptx bounce round-trip');
+
+// --- Slide Show (slice 18, §8) ----------------------------------------------
+const showDeck = { ...pitch, slides: pitch.slides.map((sl, i) => ({ ...sl, hidden: i === 1 })) };
+assert(showSequence(showDeck as never).length === pitch.slides.length - 1, 'show sequence excludes hidden');
+const customDeck = createCustomShow(showDeck as never, 'Short', [pitch.slides[0].id]);
+customDeck.showSettings = normalizeShowSettings({ slidesMode: 'custom', customShowName: 'Short' });
+assert(showSequence(customDeck as never).join(',') === '0', 'custom show sequence');
+assert(showKeyAction('.') === 'black' && showKeyAction('p', true) === 'pen', 'show key map');
+assert(jumpToSlideNumber(showDeck as never, '2') === 1, 'number jump reaches hidden');
+const rehearsed = rehearseKeep(showDeck as never, { timings: { 0: 4000 }, totalMs: 4000 });
+assert(rehearsed.slides[0].transition.advanceAfterMs === 4000, 'rehearse keep writes timing');
+assert(presenterModel(showDeck as never, 0).total === pitch.slides.length - 1, 'presenter model total');
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,
