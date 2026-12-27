@@ -2162,9 +2162,10 @@ export function ImagePanel() {
                   updateLayer.mutate({
                     id: docId,
                     layerId: layer.id,
-                    blendMode: LAYER_BLEND_MODES.find(
-                      (mode): mode is LayerBlendMode => mode === e.target.value,
-                    ) ?? 'normal',
+                    blendMode:
+                      LAYER_BLEND_MODES.find(
+                        (mode): mode is LayerBlendMode => mode === e.target.value,
+                      ) ?? 'normal',
                   })
                 }
               >

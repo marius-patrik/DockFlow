@@ -655,7 +655,14 @@ export function applyGraphicOp(schematic: Schematic, op: GraphicOp): Schematic {
           mid: [g.mid[0] + op.dx, g.mid[1] + op.dy],
           end: [g.end[0] + op.dx, g.end[1] + op.dy],
         };
-      if (g.kind === 'text' || g.kind === 'text_box' || g.kind === 'rectangle' || g.kind === 'circle' || g.kind === 'image' || g.kind === 'table')
+      if (
+        g.kind === 'text' ||
+        g.kind === 'text_box' ||
+        g.kind === 'rectangle' ||
+        g.kind === 'circle' ||
+        g.kind === 'image' ||
+        g.kind === 'table'
+      )
         return { ...g, x: g.x + op.dx, y: g.y + op.dy };
       return g;
     });

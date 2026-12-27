@@ -77,7 +77,8 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
     toast.add({ type: 'success', title: message });
     refreshAll();
   };
-  const onError = (error: { message: string }) => toast.add({ type: 'error', title: error.message });
+  const onError = (error: { message: string }) =>
+    toast.add({ type: 'error', title: error.message });
 
   const refreshFile = useMutation(trpc.music.refreshTrackFileMetadata.mutationOptions());
   const writeTags = useMutation(trpc.music.writeTrackTags.mutationOptions());
@@ -252,7 +253,9 @@ export function MusicMetadataView(props: { trackId: number | null; trackTitle: s
                         <td className="max-w-56 truncate py-1 pr-3">
                           {displayValue(conflict.databaseValue)}
                         </td>
-                        <td className="max-w-56 truncate py-1">{displayValue(conflict.fileValue)}</td>
+                        <td className="max-w-56 truncate py-1">
+                          {displayValue(conflict.fileValue)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

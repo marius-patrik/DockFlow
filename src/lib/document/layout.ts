@@ -192,7 +192,9 @@ function cm(value: number): string {
  * `gutterMarginAdjust`.
  */
 export function layoutTypst(
-  setup: Omit<PageSetup, 'paper'> & { paper?: PageSetup['paper'] | undefined }, paperCm?: { widthCm: number; heightCm: number }) {
+  setup: Omit<PageSetup, 'paper'> & { paper?: PageSetup['paper'] | undefined },
+  paperCm?: { widthCm: number; heightCm: number },
+) {
   const layout = resolveLayout(setup, paperCm);
   const pageClauses: string[] = [];
   if (layout.customPaper) {
@@ -217,7 +219,10 @@ export function layoutTypst(
 }
 
 /** Extra margin the gutter adds, by position. */
-export function gutterMarginAdjust(setup: Pick<PageSetup, 'gutterCm' | 'gutterPosition'>): { leftCm: number; topCm: number } {
+export function gutterMarginAdjust(setup: Pick<PageSetup, 'gutterCm' | 'gutterPosition'>): {
+  leftCm: number;
+  topCm: number;
+} {
   const gutter = clamp(setup.gutterCm, 0, 0, 5);
   return setup.gutterPosition === 'top'
     ? { leftCm: 0, topCm: gutter }
