@@ -5157,3 +5157,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   blend preview over real composite, probes 12/12), 5 image.*
   auto-MCP (373 image tools), Layers & compositing panel section;
   unit tests 8/8 new. Compound boxes stay unchecked (0/664).
+- 2026-12-27: Image slice 32 transform & warp verification (§47):
+  affine compose/invert/reference-point/numeric fields, nearest/
+  bilinear/bicubic resampling, lossless flips, perspective
+  homography, 10 warp presets, puppet pins (IDW), seam-carving
+  content-aware scale, repeat transform; `image.transform*` +
+  `image.warpPreview` auto-MCP (378 image tools), Transform panel
+  section, probes 12/12, unit tests 10/10. Compound boxes 0/676.

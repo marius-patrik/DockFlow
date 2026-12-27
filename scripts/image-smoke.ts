@@ -2041,6 +2041,22 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     color: { r: 64, g: 128, b: 255 },
   });
   assert(blendPreview.previewPngBase64.length > 100, 'blend preview PNG');
+  // Slice 32: transform & warp verification (§47)
+  const transformCatalogue = await caller.transformCatalogue();
+  assert(transformCatalogue.summary.total >= 12, 'transform catalogue');
+  const transformSearch = await caller.transformCatalogue({ query: 'puppet' });
+  assert(
+    transformSearch.cases.some((item) => item.id === 'puppet-pins'),
+    'transform catalogue search',
+  );
+  const transformResults = await caller.verifyTransform();
+  assert(transformResults.passed === transformResults.total, 'every transform check passes');
+  const transformProbe = await caller.transformProbe({ id: 'warp-presets' });
+  assert(transformProbe.pass, 'single transform probe evidence');
+  const transformReport = await caller.transformReport({ id: rawDoc.id });
+  assert(transformReport.width > 0, 'transform report over real document');
+  const warpPreview = await caller.warpPreview({ id: rawDoc.id, preset: 'bulge', bend: 0.6 });
+  assert(warpPreview.previewPngBase64.length > 100, 'warp preview PNG');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.

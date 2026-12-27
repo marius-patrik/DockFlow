@@ -900,3 +900,18 @@
 - [ ] Channel restrictions blend into R/G/B subsets
 - [ ] Knockout shallow/deep punches to backdrop/background
 - [ ] Live document layer-stack report with composite statistics
+
+## 47. Transform & Warp Verification
+
+- [ ] Affine compose / invert / apply; singular matrices refused
+- [ ] Reference point 9-point anchor + custom; anchor fixed under scale/rotate/skew
+- [ ] Numeric W/H %, angle, skew readout from composed matrix
+- [ ] Nearest / bilinear / bicubic resampling kernels (Preserve Details partial)
+- [ ] Flip horizontal/vertical and 90° rotations lossless
+- [ ] Perspective / distort quad homography, corners land on targets
+- [ ] Warp presets arc/arch/bulge/flag/wave/fish/inflate/squeeze/twist/cylinder with bend %
+- [ ] Puppet warp pins with falloff; fixed pins hold (IDW partial, not ARAP)
+- [ ] Content-aware scale seam carving with protected mask
+- [ ] Repeat transform / step-and-repeat with offset accumulation
+- [ ] Transformed bounds for crop-to-content and reveal-all
+- [ ] Live document warp preview with coverage delta
