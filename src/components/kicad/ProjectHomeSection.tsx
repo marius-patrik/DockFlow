@@ -14,6 +14,7 @@ import {
   type TitleBlockEdit,
   templateGallery,
 } from '@/lib/kicad/project-home';
+import {
   addRecentProject,
   clearRecentProjects,
   type ProjectTemplate,

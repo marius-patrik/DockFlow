@@ -9,6 +9,7 @@ import {
   remapDocumentColors,
   usedColors,
 } from '../lib/illustrator/appearance';
+import {
   applyBrush,
   createBrush,
   deleteUnusedBrushes,
@@ -16,6 +17,7 @@ import {
 } from '../lib/illustrator/brushes';
 import { harmonyColors } from '../lib/illustrator/colour';
 import { expandAppearance, expandSymbolInstance } from '../lib/illustrator/evaluate';
+import {
   flattenTransparency,
   makeClippingMask,
   makeOpacityMask,
@@ -24,6 +26,7 @@ import { expandAppearance, expandSymbolInstance } from '../lib/illustrator/evalu
   setOpacityMaskOptions,
   setTransparency,
 } from '../lib/illustrator/masks';
+import {
   BLEND_MODES,
   type BrushDef,
   nodeSubpaths,
@@ -31,9 +34,11 @@ import { expandAppearance, expandSymbolInstance } from '../lib/illustrator/evalu
   type Subpath,
   type VectorNode,
 } from '../lib/illustrator/model';
+import {
   applyPathfinderOptions,
   normalizePathfinderOptions,
 } from '../lib/illustrator/path-operations';
+import {
   type AlignMode,
   addAnchorPoints,
   alignNodes,
@@ -50,12 +55,14 @@ import { expandAppearance, expandSymbolInstance } from '../lib/illustrator/evalu
   simplifySubpaths,
   transformNode,
 } from '../lib/illustrator/path-ops';
+import {
   fromClipperPaths,
   pathfinder,
   type Ring,
   toClipperPaths,
 } from '../lib/illustrator/pathfinder';
 import { exportSvg, importSvg } from '../lib/illustrator/svg';
+import {
   applySymbolismTool,
   breakSymbolLink,
   createSymbolFromSelection,
@@ -67,6 +74,7 @@ import { exportSvg, importSvg } from '../lib/illustrator/svg';
   replaceSymbolInstances,
   symbolInstanceCount,
 } from '../lib/illustrator/symbols';
+import {
   changeCase,
   createOutlines,
   defaultCharacterAttrs,

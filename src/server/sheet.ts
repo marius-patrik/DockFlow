@@ -12,6 +12,7 @@ import {
   pasteCells,
   seriesFill,
 } from '../lib/sheet-clipboard';
+import {
   findInWorkbook,
   goToSpecial,
   replaceInWorkbook,
@@ -19,6 +20,7 @@ import {
 } from '../lib/sheet-find-replace';
 import { SHEET_FUNCTION_CATEGORIES, searchSheetFunctions } from '../lib/sheet-function-catalogue';
 import { blankWorkbook, sheetCellSchema, sheetWorkbookSchema } from '../lib/sheet-model';
+import {
   advancedFilter,
   applyFilter,
   clearFilter,
@@ -28,6 +30,7 @@ import { blankWorkbook, sheetCellSchema, sheetWorkbookSchema } from '../lib/shee
   sortRange,
   textToColumns,
 } from '../lib/sheet-sort-filter';
+import {
   checkAccessibility,
   checkCompatibility,
   inspectWorkbook,

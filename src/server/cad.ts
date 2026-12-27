@@ -20,12 +20,14 @@ import {
   normalizeCadLocale,
   viewportContrastCheck,
 } from '../lib/cad/accessibility';
+import {
   captureJointAction,
   explodeOffsets,
   normalizeStoryboard,
   sampleStoryboard,
 } from '../lib/cad/animation';
 import { explodeAssembly } from '../lib/cad/assembly';
+import {
   CAM_CUTTING_PRESETS,
   CAM_MACHINES,
   CAM_TOOL_LIBRARY,
@@ -35,6 +37,7 @@ import { explodeAssembly } from '../lib/cad/assembly';
   generateCamToolpaths,
   importCamTools,
 } from '../lib/cad/cam';
+import {
   ADDITIVE_MACHINES,
   additiveBuild,
   CUTTING_PROCESSES,
@@ -46,6 +49,7 @@ import { explodeAssembly } from '../lib/cad/assembly';
 import { camSetupSheet, postProcessCam, simulateCamToolpaths } from '../lib/cad/cam-post';
 import { probeWorkOffsetUpdate } from '../lib/cad/cam-turning';
 import { isCadCollabRowName } from '../lib/cad/collaboration';
+import {
   batchPlan,
   CAD_COMMANDS,
   CAD_SCRIPT_HELP,
@@ -60,12 +64,14 @@ import { isCadCollabRowName } from '../lib/cad/collaboration';
 } from '../lib/cad/customisation';
 import { CAD_RECOVERY_PREFIX, normalizeCadDocumentMeta } from '../lib/cad/documents';
 import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../lib/cad/drawing-export';
+import {
   DRAWING_GDT_SYMBOLS,
   DRAWING_SHEET_PRESETS,
   generateDrawing,
   renumberBalloons,
   verifyPrintScale,
 } from '../lib/cad/drawings';
+import {
   coolingStudy,
   ELECTRONICS_SCOPE,
   ecadExchange,
@@ -77,6 +83,7 @@ import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../lib/cad/drawin
   outlineFromSketch,
   pullOutlineToBoard,
 } from '../lib/cad/electronics';
+import {
   filterOutcomes,
   GENERATIVE_METHODS,
   normalizeGenerativeStudy,
@@ -84,6 +91,7 @@ import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../lib/cad/drawin
   outcomeToFeatures,
   solveGenerative,
 } from '../lib/cad/generative';
+import {
   applyCadHistory,
   configurationsFromCsv,
   configurationsToCsv,
@@ -94,6 +102,7 @@ import { drawingSheetToSvg, drawingToDxf, drawingToPdf } from '../lib/cad/drawin
   snapshotConfiguration,
 } from '../lib/cad/history';
 import { resolveHolePlan, resolveThread } from '../lib/cad/hole-thread';
+import {
   APPEARANCE_LIBRARY,
   calibrateCanvas,
   copyAppearanceToCustom,
@@ -104,16 +113,19 @@ import { resolveHolePlan, resolveThread } from '../lib/cad/hole-thread';
   PHYSICAL_MATERIAL_LIBRARY,
   resolveAppearance,
 } from '../lib/cad/materials';
+import {
   defaultRenderScene,
   focalLengthToFovDeg,
   RENDER_ENVIRONMENTS,
   RENDER_RESOLUTION_PRESETS,
 } from '../lib/cad/render';
 import { resolveDesignParameters } from '../lib/cad/resolve-design-parameters';
+import {
   nestFlatPattern,
   SHEET_METAL_RULE_LIBRARY,
   sheetMetalFlatPattern,
 } from '../lib/cad/sheet-metal';
+import {
   compareResults,
   probeResult,
   SIMULATION_STUDY_TYPES,
@@ -121,6 +133,7 @@ import { resolveDesignParameters } from '../lib/cad/resolve-design-parameters';
   studyMaterial,
 } from '../lib/cad/simulation';
 import { solveSketch } from '../lib/cad/solve-sketch';
+import {
   CAD_FEATURE_MATRIX,
   CAD_FIXTURES,
   type CadHarnessId,
@@ -151,6 +164,7 @@ import type {
 import { parseBoard } from '../lib/kicad/board';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
+import {
   assertCadCanSave,
   cadCollaborationRouter,
   recordCadSaveActivity,
@@ -161,6 +175,7 @@ import { cadDressUpRouter } from './cad-dress-up';
 import { createCadExportRouter } from './cad-export';
 import { cadHoleThreadRouter } from './cad-hole-thread';
 import { cadImportRouter } from './cad-import';
+import {
   accessibilityInput,
   camGeometryInput,
   camSetupInput,
@@ -180,6 +195,7 @@ import { cadImportRouter } from './cad-import';
 } from './cad-input';
 import { cadKernelInstalled, callCadKernel } from './cad-kernel';
 import { cadPatternRouter } from './cad-pattern';
+import {
   cadRenderJobs,
   instanceCentres,
   publishStoryboard,

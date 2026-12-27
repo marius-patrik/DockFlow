@@ -18,6 +18,7 @@ import {
   normalizeEquationGallery,
   saveEquationToGallery,
 } from '@/lib/document/equations';
+import {
   assignSymbolAutoCorrect,
   EMOJI_CATEGORIES,
   EQUATION_GALLERY,

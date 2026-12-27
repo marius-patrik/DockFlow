@@ -30,6 +30,7 @@ import { SchematicDirectivesSection } from '@/components/kicad/SchematicDirectiv
 import { SchematicEditSection } from '@/components/kicad/SchematicEditSection';
 import { SchematicGraphicsSection } from '@/components/kicad/SchematicGraphicsSection';
 import { SchematicHierarchySection } from '@/components/kicad/SchematicHierarchySection';
+import {
   type PlacingSymbol,
   SchematicSymbolsSection,
 } from '@/components/kicad/SchematicSymbolsSection';
@@ -46,12 +47,14 @@ import { Input } from '@/components/ui/input';
 import { useSession } from '@/lib/auth-client';
 import { ctxAttrs, useContextActions } from '@/lib/context-target';
 import { registerCommand } from '@/lib/keybindings';
+import {
   type Board,
   emptyBoard,
   FOOTPRINT_LIBRARY,
   serializeBoard,
   updateBoardFromSchematic,
 } from '@/lib/kicad/board';
+import {
   contextCommandIdsFor,
   cycleSelection,
   formatMeasurement,
@@ -69,11 +72,13 @@ import { registerCommand } from '@/lib/keybindings';
 import { downloadBoardFiles } from '@/lib/kicad/download-board-files';
 import { type EditableFootprint, editableFromBoardFootprint } from '@/lib/kicad/footprint-editor';
 import { bomFile } from '@/lib/kicad/manufacturing';
+import {
   BUILTIN_TEMPLATES,
   instantiateTemplate,
   templateBoard,
   templateById,
 } from '@/lib/kicad/project-templates';
+import {
   compileNets,
   emptySchematic,
   type LabelShape,
@@ -87,6 +92,7 @@ import { bomFile } from '@/lib/kicad/manufacturing';
 } from '@/lib/kicad/schematic';
 import { runErcProject } from '@/lib/kicad/schematic-annotation-erc';
 import { annotateSchematic, ercReport, exportNetlist } from '@/lib/kicad/schematic-checks';
+import {
   boxSelect,
   deleteSelection,
   emptyHistory,
@@ -100,6 +106,7 @@ import { annotateSchematic, ercReport, exportNetlist } from '@/lib/kicad/schemat
   zoomPreset,
 } from '@/lib/kicad/schematic-editor';
 import { displayReference, placeSymbolUnit } from '@/lib/kicad/schematic-symbols';
+import {
   addWire,
   placeLabel,
   type RouteMode,
@@ -108,6 +115,7 @@ import { displayReference, placeSymbolUnit } from '@/lib/kicad/schematic-symbols
   toggleJunction,
   toggleNoConnect,
 } from '@/lib/kicad/schematic-wiring';
+import {
   BUILTIN_SYMBOLS,
   type SymbolDef,
   searchSymbols,

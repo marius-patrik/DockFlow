@@ -16,6 +16,7 @@ import {
   serializeWorksheet,
   validateDesignRules,
 } from '../src/lib/kicad/library-files';
+import {
   archiveManifest,
   defaultProject,
   defaultProjectLocal,
@@ -30,6 +31,7 @@ import {
   substituteTextVariables,
   textVariables,
 } from '../src/lib/kicad/project';
+import {
   compileNets,
   emptySchematic,
   newUuid,

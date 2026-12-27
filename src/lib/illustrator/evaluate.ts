@@ -7,6 +7,7 @@ import {
   repeatTransforms,
   spinePointAt,
 } from './containers';
+import {
   applyGeometryEffect,
   densifySubpaths,
   mapSubpathPoints,
@@ -15,6 +16,7 @@ import {
   subpathsBounds,
   transformEffectCopies,
 } from './effects';
+import {
   type Appearance,
   fillItem,
   flattenSubpath,
