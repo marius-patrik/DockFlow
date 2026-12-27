@@ -129,7 +129,12 @@ export function buildBundle(input: BundleInput): EvidenceBundle {
     areas[area] = slot;
   }
   const added = addedLines(input.diff);
-  const productionAdded = productionAddedLines(input.diff);
+  // Comment lines and the detector definitions themselves mention
+  // the hunted patterns; they are not instances of them.
+  const productionAdded = productionAddedLines(input.diff).filter((l) => {
+    const t = l.trim();
+    return !t.startsWith('*') && !t.startsWith('//') && !l.includes('.test(l)');
+  });
   const checks: BundleCheck[] = [];
   const codeChanged = paths.some(
     (p) => (p.startsWith('src/') || p.startsWith('scripts/')) && /\.(ts|tsx)$/.test(p),
