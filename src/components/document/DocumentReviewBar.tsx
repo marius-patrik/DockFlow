@@ -425,8 +425,8 @@ export function DocumentReviewBar({
                   “{comment.quote}” — {comment.body}
                 </p>
                 {mentions.length ? <p>@{mentions.join(' @')}</p> : null}
-                {comment.replies.map((reply, i) => (
-                  <p key={`${reply.createdAt}-${i}`} className="pl-3">
+                {comment.replies.map((reply) => (
+                  <p key={`${reply.createdAt}-${reply.author}-${reply.body}`} className="pl-3">
                     <strong>{reply.author}</strong>: {reply.body}
                   </p>
                 ))}
