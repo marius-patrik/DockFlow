@@ -4,6 +4,30 @@ import { initReactI18next } from 'react-i18next';
 export const resources = {
   en: {
     translation: {
+      cadA11y: {
+        title: 'Accessibility',
+        hint: 'Keyboard, screen-reader, contrast, motion and colour-vision options for CAD. They apply across every profile.',
+        announce: 'Announce feature and recompute changes (screen reader)',
+        highContrast: 'High-contrast viewport',
+        largeTargets: 'Large touch targets (44px)',
+        colourMap: 'Simulation colour map',
+        motion: 'Motion',
+        motionSystem: 'Follow system',
+        motionReduced: 'Reduced',
+        motionFull: 'Full',
+        textScale: 'Sidebar text scale',
+        designAlt: 'Design description (alt text)',
+        componentAlt: 'Component alt text',
+        renderAlt: 'Render alt text',
+        tree: 'Browser tree and timeline',
+        treeHint:
+          'Arrow keys move, Home/End jump, PageUp/PageDown page, Enter selects, typing a letter jumps to it.',
+        keyboard: 'Keyboard',
+        contrast: 'Viewport contrast',
+        contrastPass: 'All viewport colours pass WCAG graphics contrast',
+        contrastFail: 'Some viewport colours fail WCAG graphics contrast',
+        legend: 'Colour map legend (labelled values)',
+      },
       hosts: {
         switch: 'Switch host — every host-bound feature follows',
         manage: 'Manage SSH hosts',

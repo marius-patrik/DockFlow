@@ -3,6 +3,24 @@ import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { cadDesigns } from '../db/schema';
 import {
+  accessibleCadTree,
+  CAD_COLOUR_MAPS,
+  CAD_KEYBOARD_HELP,
+  CAD_STATE_DESCRIPTORS,
+  CAD_TERMINOLOGY,
+  cadAnnouncement,
+  colourMapLegend,
+  DEFAULT_CAD_ACCESSIBILITY,
+  dimensionLabel,
+  formatCadCount,
+  formatCadDate,
+  formatCadNumber,
+  HIGH_CONTRAST_VIEWPORT,
+  normalizeCadAccessibility,
+  normalizeCadLocale,
+  viewportContrastCheck,
+} from '../lib/cad/accessibility';
+import {
   captureJointAction,
   explodeOffsets,
   normalizeStoryboard,
@@ -111,24 +129,6 @@ import {
   solveSimulation,
   studyMaterial,
 } from '../lib/cad/simulation';
-import {
-  accessibleCadTree,
-  cadAnnouncement,
-  CAD_COLOUR_MAPS,
-  CAD_KEYBOARD_HELP,
-  CAD_STATE_DESCRIPTORS,
-  CAD_TERMINOLOGY,
-  colourMapLegend,
-  DEFAULT_CAD_ACCESSIBILITY,
-  dimensionLabel,
-  formatCadCount,
-  formatCadDate,
-  formatCadNumber,
-  HIGH_CONTRAST_VIEWPORT,
-  normalizeCadAccessibility,
-  normalizeCadLocale,
-  viewportContrastCheck,
-} from '../lib/cad/accessibility';
 import { solveSketch } from '../lib/cad/solve-sketch';
 import type {
   CadCamBounds,
@@ -2236,7 +2236,10 @@ export const cadRouter = t.router({
             name: z.string().max(200),
             suppressed: z.boolean(),
           }),
-          z.object({ kind: z.literal('recompute-ok'), featureCount: z.number().int().min(0).max(100000) }),
+          z.object({
+            kind: z.literal('recompute-ok'),
+            featureCount: z.number().int().min(0).max(100000),
+          }),
           z.object({ kind: z.literal('recompute-error'), message: z.string().max(1000) }),
           z.object({
             kind: z.literal('solver-state'),
@@ -2258,9 +2261,7 @@ export const cadRouter = t.router({
         ]),
       }),
     )
-    .mutation(async ({ input }) =>
-      cadAnnouncement(input.event, normalizeCadLocale(input.locale)),
-    ),
+    .mutation(async ({ input }) => cadAnnouncement(input.event, normalizeCadLocale(input.locale))),
   accessibilityFormat: protectedProcedure
     .input(
       z.object({

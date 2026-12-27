@@ -1,6 +1,30 @@
 /** Czech translations — lazy-loaded by ensureLanguage (perf budget:
  * only English ships in the initial chunk). */
 export default {
+  cadA11y: {
+    title: 'Přístupnost',
+    hint: 'Klávesnice, čtečka obrazovky, kontrast, pohyb a barvy pro CAD. Platí ve všech profilech.',
+    announce: 'Oznamovat změny prvků a přepočtu (čtečka obrazovky)',
+    highContrast: 'Vysoký kontrast zobrazení',
+    largeTargets: 'Velké dotykové cíle (44px)',
+    colourMap: 'Barevná mapa simulace',
+    motion: 'Pohyb',
+    motionSystem: 'Podle systému',
+    motionReduced: 'Omezený',
+    motionFull: 'Plný',
+    textScale: 'Velikost textu postranního panelu',
+    designAlt: 'Popis návrhu (alternativní text)',
+    componentAlt: 'Alternativní text komponenty',
+    renderAlt: 'Alternativní text renderu',
+    tree: 'Prohlížeč modelu a časová osa',
+    treeHint:
+      'Šipky pohybují, Home/End skáčou, PageUp/PageDown stránkují, Enter vybírá, psaní písmene na něj skočí.',
+    keyboard: 'Klávesnice',
+    contrast: 'Kontrast zobrazení',
+    contrastPass: 'Všechny barvy zobrazení splňují WCAG kontrast grafiky',
+    contrastFail: 'Některé barvy zobrazení nesplňují WCAG kontrast grafiky',
+    legend: 'Legenda barevné mapy (popsané hodnoty)',
+  },
   hosts: {
     switch: 'Přepnout host — všechny funkce vázané na host následují',
     manage: 'Spravovat SSH hosty',

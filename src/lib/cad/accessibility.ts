@@ -10,8 +10,9 @@
  * Contrast maths and the roving-list keyboard model are reused from
  * music-accessibility (one implementation app-wide).
  */
-import { contrastRatio, hexToRgb, reducedMotionDecision } from '../music-accessibility';
+
 import type { CadAccessibilityState, CadDesign } from '../cad-types';
+import { contrastRatio, hexToRgb, reducedMotionDecision } from '../music-accessibility';
 
 export { nextListIndex, typeaheadIndex } from '../music-accessibility';
 
@@ -44,7 +45,8 @@ function cleanAltRecord(raw: unknown): Record<string, string> {
   if (!raw || typeof raw !== 'object') return {};
   const out: Record<string, string> = {};
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof value === 'string' && value.trim()) out[key.slice(0, 100)] = value.trim().slice(0, 500);
+    if (typeof value === 'string' && value.trim())
+      out[key.slice(0, 100)] = value.trim().slice(0, 500);
     if (Object.keys(out).length >= 500) break;
   }
   return out;
@@ -114,20 +116,73 @@ export interface CadStateDescriptor {
 }
 
 export const CAD_STATE_DESCRIPTORS: CadStateDescriptor[] = [
-  { id: 'fully-constrained', icon: 'Lock', pattern: 'solid', label: { en: 'Fully constrained', cs: 'Plně zavazbeno', sk: 'Plne zaväzbené' } },
-  { id: 'under-constrained', icon: 'LockOpen', pattern: 'dashed', label: { en: 'Under-constrained', cs: 'Nedostatečně zavazbeno', sk: 'Nedostatočne zaväzbené' } },
-  { id: 'redundant', icon: 'Copy', pattern: 'hatched', label: { en: 'Redundant constraint', cs: 'Redundantní vazba', sk: 'Redundantná väzba' } },
-  { id: 'conflicting', icon: 'TriangleAlert', pattern: 'cross', label: { en: 'Conflicting constraint', cs: 'Konfliktní vazba', sk: 'Konfliktná väzba' } },
-  { id: 'error', icon: 'CircleX', pattern: 'cross', label: { en: 'Error', cs: 'Chyba', sk: 'Chyba' } },
-  { id: 'warning', icon: 'TriangleAlert', pattern: 'hatched', label: { en: 'Warning', cs: 'Varování', sk: 'Varovanie' } },
-  { id: 'suppressed', icon: 'Ban', pattern: 'outline', label: { en: 'Suppressed', cs: 'Potlačeno', sk: 'Potlačené' } },
-  { id: 'hidden', icon: 'EyeOff', pattern: 'dashed', label: { en: 'Hidden', cs: 'Skryto', sk: 'Skryté' } },
-  { id: 'driven', icon: 'Parentheses', pattern: 'outline', label: { en: 'Driven dimension', cs: 'Řízená kóta', sk: 'Riadená kóta' } },
-  { id: 'ok', icon: 'CircleCheck', pattern: 'solid', label: { en: 'OK', cs: 'V pořádku', sk: 'V poriadku' } },
+  {
+    id: 'fully-constrained',
+    icon: 'Lock',
+    pattern: 'solid',
+    label: { en: 'Fully constrained', cs: 'Plně zavazbeno', sk: 'Plne zaväzbené' },
+  },
+  {
+    id: 'under-constrained',
+    icon: 'LockOpen',
+    pattern: 'dashed',
+    label: { en: 'Under-constrained', cs: 'Nedostatečně zavazbeno', sk: 'Nedostatočne zaväzbené' },
+  },
+  {
+    id: 'redundant',
+    icon: 'Copy',
+    pattern: 'hatched',
+    label: { en: 'Redundant constraint', cs: 'Redundantní vazba', sk: 'Redundantná väzba' },
+  },
+  {
+    id: 'conflicting',
+    icon: 'TriangleAlert',
+    pattern: 'cross',
+    label: { en: 'Conflicting constraint', cs: 'Konfliktní vazba', sk: 'Konfliktná väzba' },
+  },
+  {
+    id: 'error',
+    icon: 'CircleX',
+    pattern: 'cross',
+    label: { en: 'Error', cs: 'Chyba', sk: 'Chyba' },
+  },
+  {
+    id: 'warning',
+    icon: 'TriangleAlert',
+    pattern: 'hatched',
+    label: { en: 'Warning', cs: 'Varování', sk: 'Varovanie' },
+  },
+  {
+    id: 'suppressed',
+    icon: 'Ban',
+    pattern: 'outline',
+    label: { en: 'Suppressed', cs: 'Potlačeno', sk: 'Potlačené' },
+  },
+  {
+    id: 'hidden',
+    icon: 'EyeOff',
+    pattern: 'dashed',
+    label: { en: 'Hidden', cs: 'Skryto', sk: 'Skryté' },
+  },
+  {
+    id: 'driven',
+    icon: 'Parentheses',
+    pattern: 'outline',
+    label: { en: 'Driven dimension', cs: 'Řízená kóta', sk: 'Riadená kóta' },
+  },
+  {
+    id: 'ok',
+    icon: 'CircleCheck',
+    pattern: 'solid',
+    label: { en: 'OK', cs: 'V pořádku', sk: 'V poriadku' },
+  },
 ];
 
 export function stateDescriptor(id: CadStateId): CadStateDescriptor {
-  return CAD_STATE_DESCRIPTORS.find((entry) => entry.id === id) ?? (CAD_STATE_DESCRIPTORS[9] as CadStateDescriptor);
+  return (
+    CAD_STATE_DESCRIPTORS.find((entry) => entry.id === id) ??
+    (CAD_STATE_DESCRIPTORS[9] as CadStateDescriptor)
+  );
 }
 
 // --- Colour-vision-safe sequential colour maps ----------------------------
@@ -142,21 +197,36 @@ export const CAD_COLOUR_MAPS: Record<
   { label: Record<CadLocale, string>; stops: string[] }
 > = {
   viridis: {
-    label: { en: 'Viridis (colour-blind safe)', cs: 'Viridis (bezpečná pro barvoslepost)', sk: 'Viridis (bezpečná pre farbosleposť)' },
+    label: {
+      en: 'Viridis (colour-blind safe)',
+      cs: 'Viridis (bezpečná pro barvoslepost)',
+      sk: 'Viridis (bezpečná pre farbosleposť)',
+    },
     stops: ['#440154', '#414487', '#2A788E', '#22A884', '#7AD151', '#FDE725'],
   },
   cividis: {
-    label: { en: 'Cividis (colour-blind safe)', cs: 'Cividis (bezpečná pro barvoslepost)', sk: 'Cividis (bezpečná pre farbosleposť)' },
+    label: {
+      en: 'Cividis (colour-blind safe)',
+      cs: 'Cividis (bezpečná pro barvoslepost)',
+      sk: 'Cividis (bezpečná pre farbosleposť)',
+    },
     stops: ['#00224E', '#3B496C', '#666970', '#948E6C', '#C4B44A', '#FEE838'],
   },
   monochrome: {
-    label: { en: 'Monochrome (luminance only)', cs: 'Monochrom (jen jas)', sk: 'Monochróm (len jas)' },
+    label: {
+      en: 'Monochrome (luminance only)',
+      cs: 'Monochrom (jen jas)',
+      sk: 'Monochróm (len jas)',
+    },
     stops: ['#0B1D33', '#14406E', '#1D5FA8', '#2E86DE', '#6FB3F2', '#E3F1FD'],
   },
 };
 
 function toHex(value: number): string {
-  return Math.round(Math.min(255, Math.max(0, value))).toString(16).padStart(2, '0').toUpperCase();
+  return Math.round(Math.min(255, Math.max(0, value)))
+    .toString(16)
+    .padStart(2, '0')
+    .toUpperCase();
 }
 
 /** Sample a colour map at fraction 0..1 (linear interpolation, clamped). */
@@ -422,9 +492,7 @@ export function accessibleCadTree(design: CadDesign, locale: CadLocale): CadTree
         id: `feature:${feature.id}`,
         label: feature.name,
         kind: 'feature' as const,
-        ...(stateId
-          ? { state: stateId, stateLabel: stateDescriptor(stateId).label[locale] }
-          : {}),
+        ...(stateId ? { state: stateId, stateLabel: stateDescriptor(stateId).label[locale] } : {}),
       };
     }),
   );
@@ -439,7 +507,10 @@ export function accessibleCadTree(design: CadDesign, locale: CadLocale): CadTree
         kind: 'component' as const,
         altText: altTextFor(state, 'component', component.id, component.name),
         ...(component.suppressed
-          ? { state: 'suppressed' as CadStateId, stateLabel: stateDescriptor('suppressed').label[locale] }
+          ? {
+              state: 'suppressed' as CadStateId,
+              stateLabel: stateDescriptor('suppressed').label[locale],
+            }
           : {}),
       })),
     );
@@ -507,16 +578,51 @@ export const CAD_KEYBOARD_HELP: Array<{
   keys: string;
   action: Record<CadLocale, string>;
 }> = [
-  { keys: 'ArrowUp/ArrowDown', action: { en: 'Move in browser tree / timeline', cs: 'Pohyb v prohlížeči modelu / časové ose', sk: 'Pohyb v prehliadači modelu / časovej osi' } },
-  { keys: 'Home/End', action: { en: 'First / last tree item', cs: 'První / poslední položka', sk: 'Prvá / posledná položka' } },
-  { keys: 'PageUp/PageDown', action: { en: 'Page through tree items', cs: 'Stránkování položek', sk: 'Stránkovanie položiek' } },
-  { keys: 'Enter', action: { en: 'Select / activate tree item', cs: 'Vybrat / aktivovat položku', sk: 'Vybrať / aktivovať položku' } },
+  {
+    keys: 'ArrowUp/ArrowDown',
+    action: {
+      en: 'Move in browser tree / timeline',
+      cs: 'Pohyb v prohlížeči modelu / časové ose',
+      sk: 'Pohyb v prehliadači modelu / časovej osi',
+    },
+  },
+  {
+    keys: 'Home/End',
+    action: {
+      en: 'First / last tree item',
+      cs: 'První / poslední položka',
+      sk: 'Prvá / posledná položka',
+    },
+  },
+  {
+    keys: 'PageUp/PageDown',
+    action: {
+      en: 'Page through tree items',
+      cs: 'Stránkování položek',
+      sk: 'Stránkovanie položiek',
+    },
+  },
+  {
+    keys: 'Enter',
+    action: {
+      en: 'Select / activate tree item',
+      cs: 'Vybrat / aktivovat položku',
+      sk: 'Vybrať / aktivovať položku',
+    },
+  },
   { keys: 'L', action: { en: 'Sketch line', cs: 'Čára skici', sk: 'Čiara skice' } },
   { keys: 'C', action: { en: 'Sketch circle', cs: 'Kružnice skici', sk: 'Kružnica skice' } },
   { keys: 'E', action: { en: 'Extrude', cs: 'Vysunutí', sk: 'Vysunutie' } },
   { keys: 'Q', action: { en: 'Press/pull', cs: 'Stlačit/vytáhnout', sk: 'Stlačiť/vytiahnuť' } },
   { keys: 'S', action: { en: 'Shortcut bar', cs: 'Panel zkratek', sk: 'Panel skratiek' } },
-  { keys: 'Esc', action: { en: 'Cancel / clear selection', cs: 'Zrušit / vymazat výběr', sk: 'Zrušiť / vymazať výber' } },
+  {
+    keys: 'Esc',
+    action: {
+      en: 'Cancel / clear selection',
+      cs: 'Zrušit / vymazat výběr',
+      sk: 'Zrušiť / vymazať výber',
+    },
+  },
 ];
 
 export type CadDiagnosticCode =
