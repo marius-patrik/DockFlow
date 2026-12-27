@@ -1443,3 +1443,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   `kicad.view3d.*` MCP tools, 3D sub-editor tab (orbit canvas, presets,
   toggles, mask/finish, cross-probe, PNG). 11 parity boxes flipped
   (74 checked). STEP/VRML model rendering + raytraced mode remain.
+
+- 2026-12-27 CAD parity slice 8 (parametric history §9): timeline
+  marker rollback + feature groups, warning feature states, delete
+  with reference healing, recompute-all; parameters unit/comment/
+  favourite + search/sort, model parameters with renames, unit-aware
+  and conditional expressions, circular-reference detection, CSV;
+  configurations/design table with part numbers + CSV, applied
+  server-side (`src/lib/cad/history.ts`); panel History section;
+  `cad.deleteFeature/modelParameters/*Csv/snapshotConfiguration/
+  recomputeAll` auto-MCP. 17 parity boxes flipped (127 checked),
+  analytic configuration/marker smoke volumes + unit tests 12/12.

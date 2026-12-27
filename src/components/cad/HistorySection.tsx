@@ -92,16 +92,26 @@ export function HistorySection({
           <span>
             Timeline marker: {marker}/{design.features.length}
           </span>
-          {design.timelineMarker !== undefined && (
+          <span className="flex gap-1">
             <Button
               size="sm"
               variant="ghost"
               className="h-6 px-1 text-xs"
-              onClick={() => onChange({ ...design, timelineMarker: undefined })}
+              onClick={() => onChange({ ...design })}
             >
-              To end
+              Recompute all
             </Button>
-          )}
+            {design.timelineMarker !== undefined && (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-6 px-1 text-xs"
+                onClick={() => onChange({ ...design, timelineMarker: undefined })}
+              >
+                To end
+              </Button>
+            )}
+          </span>
         </div>
         <input
           type="range"

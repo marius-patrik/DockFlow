@@ -290,7 +290,7 @@ annotation/ERC/netlists, project files/templates/archive, library file
 formats, and board setup/stackup/net classes. Verified by
 `scripts/kicad-smoke.ts` + unit tests.
 
-### 5.15 CAD (Fusion 360 parity) — slices 1-5 done
+### 5.15 CAD (Fusion 360 parity) — slices 1-8 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
 `docs/plans/fusion360-editor.md`. Patrik approved the recommended stack
 (OpenCascade server-native, planegcs solver, CalculiX, three.js viewport;
@@ -314,8 +314,11 @@ the plan's LM architecture in TypeScript; planegcs remains the fallback
 if robustness stalls on spline/tangent chains. Slices 3–6: solid core,
 sweep/loft/coil/pipe/split, construction geometry + surfaces, sheet
 metal (rule library, flange/edge-flange/hem/contour/bend/punch/unfold,
-flat pattern with DXF/bend table/nesting) — 86/720 parity boxes,
-analytic verification in `scripts/cad-smoke.ts`.
+flat pattern with DXF/bend table/nesting), assemblies (components,
+joints, motion links, interference/clearance/BOM), parametric history
+(timeline marker, feature groups, configurations/design table,
+unit-aware + conditional parameter expressions, CSV) — 127/720 parity
+boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–7 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in

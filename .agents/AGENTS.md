@@ -188,7 +188,7 @@ glTF/VRML), `kicad.*` auto-MCP;
   timeline suppress/reorder, feature error states keep previous body.
   Slices 4-6: sweep/loft/coil/pipe/split, construction geometry, surfaces,
   sheet metal, assemblies (components/external+derive, 7 joint types,
-  motion links, interference/clearance/BOM) (110).
+  motion links, interference/clearance/BOM), history/configurations (127).
   Custom LM sketch solver stands in for planegcs (Patrik confirmation
   pending); FEA/CAM dependency choices wait for Patrik.
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names

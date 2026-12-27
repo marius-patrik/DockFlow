@@ -49,7 +49,21 @@ limits/rest, drive, motion-link ratio coupling, over-constraint
 diagnostics in `src/lib/cad/assembly.ts`; OCCT compound with exact
 interference volumes + clearances, assembly mass/BOM/exploded
 transforms via `cad.assemblyAnalysis` auto-MCP; panel Assembly section;
-110 parity boxes checked, analytic interference/clearance smoke).
+110 parity boxes checked, analytic interference/clearance smoke); slice 8
+landed 2026-12-27 (parametric history §9: timeline marker rollback +
+feature groups, warning feature states (redundant sketch constraints,
+stale configuration references), delete-with-reference-healing,
+recompute-all; parameters with unit/comment/favourite, search/sort,
+model-parameter listing with renames, unit-aware + conditional
+expressions (`1in + 2.5cm`, lazy `if(...)`, unit-mismatch errors),
+dependency-order resolution with named circular-reference errors,
+parameter CSV import/export; configurations as a design table —
+parameter/suppression/component-choice variants with part numbers,
+snapshot capture, CSV import/export, applied server-side at recompute
+in `src/lib/cad/history.ts`; panel History section; `cad.deleteFeature`
+/ `modelParameters` / parameter+configuration CSV / `snapshotConfiguration`
+/ `recomputeAll` auto-MCP; 127 parity boxes checked, analytic
+configuration/marker volumes in smoke + unit tests).
 Implementation tracked in
 `docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency

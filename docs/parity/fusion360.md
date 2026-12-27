@@ -564,55 +564,55 @@
 ### Timeline / feature tree
 
 - [x] Timeline strip: every feature, sketch, joint, pattern in order
-- [ ] Roll timeline marker back/forward; model rebuilds to marker
-- [ ] Edit feature from timeline (dialog reopens with stored inputs)
+- [x] Roll timeline marker back/forward; model rebuilds to marker
+- [ ] Edit feature from timeline (dialog reopens with stored inputs) (slice 8: timeline selection opens the feature inspector with stored numeric/tuple inputs; full per-kind dialog pending)
 - [x] Suppress/unsuppress feature; downstream features adapt
-- [ ] Delete feature with reference-healing prompt
-- [ ] Reorder features by drag where dependencies allow
-- [ ] Feature groups in timeline (named, collapsible)
+- [ ] Delete feature with reference-healing prompt (slice 8: delete heals sketch/plane/group/configuration references and reports every heal; pre-delete prompt pending)
+- [ ] Reorder features by drag where dependencies allow (slice 8: move earlier/later controls reorder; drag + dependency check pending)
+- [x] Feature groups in timeline (named, collapsible)
 - [ ] Timeline per component (active component shows its history)
 - [ ] Base feature from imported geometry (§1)
 - [ ] Capture position feature for moved components
-- [ ] Recompute all (force full rebuild) command
+- [x] Recompute all (force full rebuild) command
 - [x] Recompute errors: feature flagged, error message names cause
-- [ ] Warning state: feature succeeds with warning (e.g. tangent lost)
-- [ ] Reference repair: lost face/edge reference re-pick UI (topological naming)
+- [x] Warning state: feature succeeds with warning (e.g. tangent lost)
+- [ ] Reference repair: lost face/edge reference re-pick UI (topological naming) (slice 8: sketch/plane references heal on delete with a report; face/edge topo-name re-pick pending)
 - [ ] Design history toggle: capture / do-not-capture per design
 - [ ] Convert direct design to parametric (history starts from current state)
 
 ### Direct modelling
 
-- [ ] Press-pull faces/edges on history-free bodies (§4)
-- [ ] Move face, offset face, delete face with heal
+- [ ] Press-pull faces/edges on history-free bodies (§4) (slice 8: offset-face press-pull on planar top/bottom faces as a timeline feature; arbitrary face/edge picking pending)
+- [ ] Move face, offset face, delete face with heal (slice 8: offset/replace face live; delete-face heal pending)
 - [ ] Direct edit of imported STEP body (hole resize, face move)
-- [ ] Direct modelling edits inside parametric timeline as features
+- [x] Direct modelling edits inside parametric timeline as features
 
 ### Parameters and equations
 
-- [ ] User parameters: name, value, unit, comment
-- [ ] Model parameters: every dimension/feature input listed, renamable
+- [x] User parameters: name, value, unit, comment
+- [x] Model parameters: every dimension/feature input listed, renamable
 - [x] Parameter expressions: arithmetic, functions (sin, sqrt, round, floor…)
-- [ ] Parameter references by name in any dimension field
-- [ ] Unit-aware expressions (mm + in converts, unit mismatch flagged)
-- [ ] Conditional expressions (if/then) in parameters
-- [ ] Parameter favourites pinned to top of table
-- [ ] Parameters table: search, sort, filter by component
-- [ ] Import/export parameters CSV (§1)
+- [ ] Parameter references by name in any dimension field (slice 8: feature-field expressions + parameter expressions reference by name; sketch dimension fields pending)
+- [x] Unit-aware expressions (mm + in converts, unit mismatch flagged)
+- [x] Conditional expressions (if/then) in parameters
+- [x] Parameter favourites pinned to top of table
+- [ ] Parameters table: search, sort, filter by component (slice 8: search + sort by name/value/unit, favourites first; component filter pending §8 timeline)
+- [x] Import/export parameters CSV (§1)
 - [ ] Linked parameters from spreadsheet (server sheet sync)
-- [ ] Parameter change triggers full recompute with progress + cancel
-- [ ] Circular parameter reference detection with clear error
+- [ ] Parameter change triggers full recompute with progress + cancel (slice 8: parameter edits recompute immediately; progress/cancel pending job system)
+- [x] Circular parameter reference detection with clear error
 
 ### Configurations
 
-- [ ] Configuration table: rows are variants, columns are parameters/features
-- [ ] Configure parameter values per variant
-- [ ] Configure feature suppression per variant
+- [x] Configuration table: rows are variants, columns are parameters/features
+- [x] Configure parameter values per variant
+- [x] Configure feature suppression per variant
 - [ ] Configure material/appearance per variant
-- [ ] Configure component choice (swap referenced design) per variant
-- [ ] Switch active configuration, model + drawings + BOM update
+- [ ] Configure component choice (swap referenced design) per variant (slice 8: componentChoices in the model + recompute apply + snapshot capture; panel/CSV editor pending)
+- [ ] Switch active configuration, model + drawings + BOM update (slice 8: switching recomputes model + assembly BOM; drawings pending §14)
 - [ ] Insert configured component instance with chosen variant
-- [ ] Configuration names/part numbers per variant for BOM
-- [ ] Design table import/export CSV
+- [x] Configuration names/part numbers per variant for BOM
+- [x] Design table import/export CSV
 
 ## 10. Materials and Appearance
 
