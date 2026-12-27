@@ -100,7 +100,7 @@
 - [ ] New File / New Folder inline input with validation, rename inline (F2), delete to trash with confirm option
 - [ ] Cut/copy/paste files, duplicate via copy-paste, drag-move with modifier copy
 - [ ] Reveal in OS file manager, copy path / relative path
-- [ ] File nesting (explorer.fileNesting): patterns, expandable parent files
+- [x] File nesting (explorer.fileNesting): patterns, expandable parent files — 2026-12-27 general `explorer.fileNesting.enabled/patterns/expand` (theme-managed, VS Code default pattern set, VS Code profile ships VS Code defaults); pure `nest-explorer-entries.ts`, twistie parent rows in Explorer
 - [ ] Exclude patterns (files.exclude, search.exclude respected separately), hide/show excluded toggle
 - [ ] Auto-reveal active file (explorer.autoReveal), follow symlinks option
 - [ ] Explorer actions: refresh, collapse all, new file/folder at root, find in folder
@@ -473,8 +473,8 @@
 - [ ] Setting `files.hotExit`
 - [ ] Setting `files.watcherExclude`
 - [x] Setting `explorer.compactFolders` — 2026-12-27 slice 9 long tail as general `explorer.compactFolders` (theme-managed, VS Code profile ships true); single-child folder chains render as one a/b/c row, pure `compact-folder-chain` unit-tested
-- [ ] Setting `explorer.fileNesting.enabled`
-- [ ] Setting `explorer.fileNesting.patterns`
+- [x] Setting `explorer.fileNesting.enabled` — 2026-12-27 general theme-managed key, functional in Explorer (plan `docs/plans/vscode-file-nesting.md`)
+- [x] Setting `explorer.fileNesting.patterns` — 2026-12-27 general theme-managed key, functional in Explorer (plan `docs/plans/vscode-file-nesting.md`)
 - [x] Setting `explorer.sortOrder` — 2026-12-27 slice 9 as general `explorer.sortOrder` default/filesFirst/type/modified/foldersNestsFiles (theme-managed); Explorer sorts client-side, numeric name order
 - [x] Setting `explorer.autoReveal` — 2026-12-27 slice 9 as general `explorer.autoReveal` (theme-managed); Explorer expands ancestors and scrolls to the active file
 - [x] Setting `explorer.decorations.colors` — 2026-12-27 slice 9 as general `explorer.decorationsColors` (theme-managed); Explorer names coloured by git status
@@ -519,7 +519,7 @@
 - [x] Setting `workbench.secondarySideBar.defaultVisibility` — 2026-12-27 slice 9 long tail 6 as general `workbench.secondarySideBarDefaultVisibility` hidden/visible (theme-managed); restored layout wins on load, changing it shows/hides now
 - [ ] Setting `workbench.editor.editorActionsLocation`
 - [x] Setting `workbench.view.alwaysShowHeaderActions` — 2026-12-27 slice 9 long tail 6 as general `workbench.viewAlwaysShowHeaderActions` (theme-managed); hover-revealed view action clusters stay visible
-- [ ] Setting `explorer.fileNesting.expand`
+- [x] Setting `explorer.fileNesting.expand` — 2026-12-27 general theme-managed key, functional in Explorer (plan `docs/plans/vscode-file-nesting.md`)
 - [x] Setting `explorer.incrementalNaming` — 2026-12-27 slice 9 long tail 5 as general `explorer.incrementalNaming` simple/smart/disabled (theme-managed, VS Code profile ships simple); create-dialog prefill mode
 - [ ] Setting `files.simpleDialog.enable`
 - [x] Setting `workbench.tree.expandMode` — 2026-12-27 slice 9 long tail 5 as general `workbench.treeExpandMode` singleClick/doubleClick (theme-managed); Explorer folders, twistie always single-click

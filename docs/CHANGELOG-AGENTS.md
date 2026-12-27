@@ -4132,3 +4132,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   Unit tests parse-stash-list 2/2 + command-aliases + i18n-parity
   10/10 combined. 2 §30 boxes flipped. Parity 296 -> 298 checked /
   353 open.
+- 2026-12-27: VS Code next12 Explorer file nesting: general
+  `explorer.fileNesting.enabled/patterns/expand` (theme-managed,
+  VS Code default patterns, profile ships VS Code defaults), pure
+  `nest-explorer-entries.ts` + twistie parent rows in FileTree;
+  parity 298 -> 302 checked / 349 open.
