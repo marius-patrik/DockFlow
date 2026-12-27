@@ -1,6 +1,7 @@
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Diagnostic, InitializeResult } from 'vscode-languageserver-protocol';
+import { APP_VERSION } from '../../lib/help/app-version';
 import { type HostInfo, LOCAL_HOST } from '../../lib/host-types';
 import { assertWorkspacePathAllowed, isEnvFile } from '../workspace-path';
 import { LspConnection } from './connection';
@@ -168,7 +169,7 @@ export class LspSession {
     const rootUri = pathToFileUri(this.workspaceRoot);
     this.initializeResult = await connection.request<InitializeResult>('initialize', {
       processId: this.remote ? null : process.pid,
-      clientInfo: { name: 'Dockflow', version: '0.1.0' },
+      clientInfo: { name: 'Dockflow', version: APP_VERSION },
       locale: 'en',
       rootPath: this.workspaceRoot,
       rootUri,
