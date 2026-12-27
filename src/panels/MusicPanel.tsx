@@ -57,14 +57,15 @@ const MusicPerformanceView = lazy(() =>
   })),
 );
 
+import { MusicCatalogueView } from '@/components/music/music-catalogue-view';
+import { MusicPagesView } from '@/components/music/music-pages-view';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPlaylistIoView } from '@/components/music/music-playlist-io-view';
+import { MusicPlaylistPagesView } from '@/components/music/music-playlist-pages-view';
 import { MusicPodcastView, type PlayableEpisode } from '@/components/music/music-podcast-view';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import { MusicRadioView, type PlayableStation } from '@/components/music/music-radio-view';
 import { MusicRemoteSourcesView } from '@/components/music/music-remote-sources-view';
-import { MusicCatalogueView } from '@/components/music/music-catalogue-view';
-import { MusicPagesView } from '@/components/music/music-pages-view';
 import { MusicResidencyView } from '@/components/music/music-residency-view';
 import { MusicSettingsView } from '@/components/music/music-settings-view';
 import {
@@ -235,6 +236,7 @@ export function MusicPanel() {
     | 'automix'
     | 'creation'
     | 'playlistTools'
+    | 'playlistPages'
     | 'discover'
     | 'enrichment'
     | 'social'
@@ -1989,6 +1991,7 @@ export function MusicPanel() {
         )}
         {view === 'creation' && <MusicCreationView />}
         {view === 'playlistTools' && <MusicPlaylistIoView />}
+        {view === 'playlistPages' && <MusicPlaylistPagesView />}
         {view === 'discover' && (
           <MusicDiscoveryView
             onPlaySet={(trackIds, label) =>

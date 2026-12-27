@@ -67,6 +67,7 @@ export const MUSIC_SIDEBAR_SECTIONS = [
   'automix',
   'creation',
   'playlistTools',
+  'playlistPages',
   'discover',
   'enrichment',
   'social',
