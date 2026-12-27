@@ -8,8 +8,8 @@ import {
   matchesSmartRules,
   parseM3u,
   parseVideoFilename,
-  serializeM3u,
   type SmartRules,
+  serializeM3u,
   VIDEO_EXTENSIONS,
 } from '../lib/video-library';
 import { hostProcedure, protectedProcedure, requireDb } from './procedure';
@@ -30,7 +30,7 @@ const smartRulesInput = z
   })
   .nullable();
 
-async function scanFolder(
+export async function scanVideoLibraryFolder(
   userId: string,
   folder: string,
   probe: boolean,
@@ -98,10 +98,7 @@ async function scanFolder(
     };
     const prior = byPath.get(file.rel);
     if (prior) {
-      await db
-        .update(videoLibraryItems)
-        .set(values)
-        .where(eq(videoLibraryItems.id, prior.id));
+      await db.update(videoLibraryItems).set(values).where(eq(videoLibraryItems.id, prior.id));
       updated += 1;
     } else {
       await db.insert(videoLibraryItems).values(values);
@@ -111,7 +108,11 @@ async function scanFolder(
   const foundPaths = new Set(found.map((f) => f.rel));
   let missing = 0;
   for (const row of existing) {
-    if ((rel === '' || row.path.startsWith(`${rel}/`)) && !foundPaths.has(row.path) && !row.missing) {
+    if (
+      (rel === '' || row.path.startsWith(`${rel}/`)) &&
+      !foundPaths.has(row.path) &&
+      !row.missing
+    ) {
       await db
         .update(videoLibraryItems)
         .set({ missing: true, updatedAt: new Date() })
@@ -130,7 +131,9 @@ export const videoLibraryProcedures = {
         probe: z.boolean().default(true),
       }),
     )
-    .mutation(({ ctx, input }) => scanFolder(ctx.session.user.id, input.folder, input.probe)),
+    .mutation(({ ctx, input }) =>
+      scanVideoLibraryFolder(ctx.session.user.id, input.folder, input.probe),
+    ),
   library: protectedProcedure
     .input(
       z
@@ -204,9 +207,7 @@ export const videoLibraryProcedures = {
       const [row] = await db
         .update(videoLibraryItems)
         .set({ ...patch, updatedAt: new Date() })
-        .where(
-          and(eq(videoLibraryItems.id, id), eq(videoLibraryItems.userId, ctx.session.user.id)),
-        )
+        .where(and(eq(videoLibraryItems.id, id), eq(videoLibraryItems.userId, ctx.session.user.id)))
         .returning();
       if (!row) throw new TRPCError({ code: 'NOT_FOUND', message: 'Unknown library item' });
       return row;
@@ -230,10 +231,7 @@ export const videoLibraryProcedures = {
     const removed = await db
       .delete(videoLibraryItems)
       .where(
-        and(
-          eq(videoLibraryItems.userId, ctx.session.user.id),
-          eq(videoLibraryItems.missing, true),
-        ),
+        and(eq(videoLibraryItems.userId, ctx.session.user.id), eq(videoLibraryItems.missing, true)),
       )
       .returning({ id: videoLibraryItems.id });
     return { removed: removed.length };
@@ -283,10 +281,7 @@ export const videoLibraryProcedures = {
         .from(videoPlaylists)
         .where(eq(videoPlaylists.userId, ctx.session.user.id))
         .orderBy(asc(videoPlaylists.name)),
-      db
-        .select()
-        .from(videoLibraryItems)
-        .where(eq(videoLibraryItems.userId, ctx.session.user.id)),
+      db.select().from(videoLibraryItems).where(eq(videoLibraryItems.userId, ctx.session.user.id)),
     ]);
     const byId = new Map(items.map((item) => [item.id, item]));
     return lists.map((list) => ({
@@ -297,7 +292,9 @@ export const videoLibraryProcedures = {
     }));
   }),
   playlistCreate: protectedProcedure
-    .input(z.object({ name: z.string().min(1).max(256), smartRules: smartRulesInput.default(null) }))
+    .input(
+      z.object({ name: z.string().min(1).max(256), smartRules: smartRulesInput.default(null) }),
+    )
     .mutation(async ({ ctx, input }) => {
       const db = requireDb();
       const [row] = await db
@@ -357,7 +354,9 @@ export const videoLibraryProcedures = {
       const [list] = await db
         .select()
         .from(videoPlaylists)
-        .where(and(eq(videoPlaylists.id, input.id), eq(videoPlaylists.userId, ctx.session.user.id)));
+        .where(
+          and(eq(videoPlaylists.id, input.id), eq(videoPlaylists.userId, ctx.session.user.id)),
+        );
       if (!list) throw new TRPCError({ code: 'NOT_FOUND', message: 'Unknown playlist' });
       const items = await db
         .select()
@@ -419,10 +418,7 @@ export const videoLibraryProcedures = {
         .select()
         .from(videoBookmarks)
         .where(
-          and(
-            eq(videoBookmarks.userId, ctx.session.user.id),
-            eq(videoBookmarks.path, input.path),
-          ),
+          and(eq(videoBookmarks.userId, ctx.session.user.id), eq(videoBookmarks.path, input.path)),
         )
         .orderBy(asc(videoBookmarks.positionSec));
     }),

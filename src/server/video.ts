@@ -36,6 +36,7 @@ import {
   SCOPE_OVERLAYS,
   TONE_MAP_CURVES,
 } from '../lib/video-display';
+import type { MediaStreamDetail } from '../lib/video-metadata';
 import { auth } from './auth';
 import { hasHostAccess } from './host-access';
 import { effectiveHost } from './hosts/effective-host';
@@ -45,6 +46,7 @@ import { videoAudioProcedures } from './video-audio';
 import { handleSoutRequest, videoConvertProcedures } from './video-convert';
 import { handleCaptureRequest, videoDiscProcedures } from './video-disc';
 import { videoLibraryProcedures } from './video-library';
+import { videoMetadataProcedures } from './video-metadata';
 import { videoMoreProcedures } from './video-more';
 import { handleNetworkRequest, videoNetworkProcedures } from './video-network';
 import { videoOpenProcedures } from './video-open';
@@ -74,19 +76,10 @@ const FFPROBE = process.env.DOCKFLOW_FFPROBE ?? 'ffprobe';
 const CACHE_DIR = path.join(process.cwd(), 'data', 'video-cache');
 const MAX_SESSIONS_PER_USER = 16;
 
-export interface VideoStreamInfo {
-  index: number;
-  kind: 'video' | 'audio' | 'subtitle' | 'attachment' | 'data';
-  codec: string;
-  width: number | null;
-  height: number | null;
-  channels: number | null;
-  fps: number | null;
-  language: string | null;
-  title: string | null;
-  isDefault: boolean;
-  isForced: boolean;
-}
+/** Rich stream detail (slice 14 §13): profile/level, pixel format,
+ * bit depth, colour/HDR, channel layout, sample rate, per-stream
+ * bitrate, attachment filename/mimetype. */
+export type VideoStreamInfo = MediaStreamDetail;
 
 export interface VideoProbe {
   container: string;
@@ -266,9 +259,19 @@ interface RawStream {
   index: number;
   codec_type?: string;
   codec_name?: string;
+  profile?: string;
+  level?: number;
   width?: number;
   height?: number;
+  pix_fmt?: string;
+  bits_per_raw_sample?: string;
+  color_space?: string;
+  color_transfer?: string;
+  color_primaries?: string;
   channels?: number;
+  channel_layout?: string;
+  sample_rate?: string;
+  bit_rate?: string;
   avg_frame_rate?: string;
   r_frame_rate?: string;
   disposition?: { default?: number; forced?: number; attached_pic?: number };
@@ -333,14 +336,27 @@ export async function probeFile(absPath: string): Promise<VideoProbe> {
       index: stream.index,
       kind: kindOf(stream),
       codec: stream.codec_name ?? 'unknown',
+      profile: stream.profile ?? null,
+      level: stream.level && stream.level > 0 ? stream.level : null,
       width: stream.width ?? null,
       height: stream.height ?? null,
-      channels: stream.channels ?? null,
       fps: parseFrameRate(stream.avg_frame_rate) ?? parseFrameRate(stream.r_frame_rate),
+      pixFmt: stream.pix_fmt ?? null,
+      bitDepth: stream.bits_per_raw_sample ? Number(stream.bits_per_raw_sample) || null : null,
+      colorSpace: stream.color_space ?? null,
+      colorTransfer: stream.color_transfer ?? null,
+      colorPrimaries: stream.color_primaries ?? null,
+      channels: stream.channels ?? null,
+      channelLayout: stream.channel_layout ?? null,
+      sampleRate: stream.sample_rate ? Number(stream.sample_rate) || null : null,
+      bitrate: stream.bit_rate ? Number(stream.bit_rate) || null : null,
       language: stream.tags?.language ?? null,
       title: stream.tags?.title ?? null,
       isDefault: stream.disposition?.default === 1,
       isForced: stream.disposition?.forced === 1,
+      attachedPic: stream.disposition?.attached_pic === 1,
+      filename: stream.tags?.filename ?? null,
+      mimetype: stream.tags?.mimetype ?? null,
     })),
     chapters: (parsed.chapters ?? []).map((chapter) => ({
       startSec: Number(chapter.start_time ?? 0),
@@ -1010,6 +1026,7 @@ const audioInput = z
 export const videoRouter = t.router({
   ...videoAudioProcedures,
   ...videoLibraryProcedures,
+  ...videoMetadataProcedures,
   ...videoConvertProcedures,
   ...videoNetworkProcedures,
   ...videoDiscProcedures,
