@@ -1,23 +1,3 @@
-import { createOpenAICompatible } from '@ai-sdk/openai-compatible';
-import { TRPCError } from '@trpc/server';
-import {
-  convertToModelMessages,
-  createUIMessageStreamResponse,
-  stepCountIs,
-  streamText,
-  toUIMessageStream,
-  type UIMessage,
-} from 'ai';
-import { and, asc, desc, eq } from 'drizzle-orm';
-import { z } from 'zod';
-import { type Conversation, chatMessages, conversations } from '../db/schema';
-import { omitUndefined } from '../lib/omit-undefined';
-import { jsonValueWithinBytes } from './bounded-json';
-import { fetchUpstream } from './fetch-upstream';
-import { DOCKFLOW_CHAT_SYSTEM_NOTE, dockflowChatTools } from './mcp/chat-tools';
-import { type Context, protectedProcedure, requireDb, t } from './procedure';
-import { readBodyWithCap } from './read-body-with-cap';
-
 /**
  * Chat backend: a LiteLLM gateway (OpenAI-compatible, default
  * http://127.0.0.1:4000/v1, see ops/litellm/config.yaml) behind
@@ -384,3 +364,9 @@ export const chatRouter = t.router({
       }),
   }),
 });
+export { chatRouter } from './chat/chat-router';
+export type { ConversationKind } from './chat/conversation-kind';
+export { fetchGatewayModels } from './chat/fetch-gateway-models';
+export type { GatewayModels } from './chat/gateway-models';
+export { handleChatRequest } from './chat/handle-chat-request';
+export { litellmBaseUrl } from './chat/litellm-base-url';

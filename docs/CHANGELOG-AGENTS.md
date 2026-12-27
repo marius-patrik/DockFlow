@@ -4289,3 +4289,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   chip var. STYLING-ENGINE 183 done / 53 open. Unit 4/4 new;
   theme-drift only the 3 known pre-existing FAILs and 5 pinned
   entries now fixed.
+- 2026-12-27 code quality: `src/server/chat.ts` (386) split one
+  function per file into `src/server/chat/` (gateway, handler,
+  conversation helpers, conversation/message procedure groups);
+  barrel keeps public API + procedure names/order (8); helper unit
+  tests 5/5, Biome clean, bun-build bundles the barrel.

@@ -256,6 +256,17 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   (mechanical extraction, verbatim-body check; new barrel unit tests
   6/6 covering store epoch/lock zeroing and import/export parsers).
 
+
+- [x] `src/server/chat.ts` (386) split one function per file into
+  `src/server/chat/` (LiteLLM base URL/headers, gateway models fetch,
+  chat request handler, conversation kind/serialize/owned/touch,
+  first-text/auto-title helpers renamed descriptively, input schemas)
+  with conversation/message procedure groups in original order;
+  original path is a migration barrel re-exporting the same public
+  API, importers untouched, procedure names/order identical (8).
+  Behaviour identical (mechanical extraction; new helper unit
+  tests 5/5).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -292,6 +303,7 @@ consider raising to error.
    `database.ts`, `tiptap-typst.ts`, `context-bus.ts`, `pdf.ts`,
    `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts` done; next
    `database.ts`, `tiptap-typst.ts`, `files.ts` done; next
+   `database.ts`, `tiptap-typst.ts`, `chat.ts` done; next
    `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
    branches, split once those land) — server-processing rule makes
    these grow.
