@@ -1638,3 +1638,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`appearance.fontSizeFloor` raised over `appearance.fontSize`,
   independent of UI zoom); both theme-managed, pure resolvers in
   `src/lib/accessibility/`, unit-tested. STYLING-ENGINE 171→173 done.
+- 2026-12-27: Code-quality god-file split: `SlidePanel.tsx` 1118 → 640
+  (contributions + keybindings hooks, canvas, thumbnail, local-deck
+  load/persist extracted to `src/components/slide/*`); behaviour
+  identical, Biome clean apart from carried length/complexity warnings.

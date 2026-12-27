@@ -86,6 +86,16 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   Behaviour identical (mechanical extraction; Biome clean on touched
   files apart from pre-existing complexity/function-length warnings).
 
+- [x] `src/panels/SlidePanel.tsx` split (1118 → 640): omnibar/toolbar
+  contributions hook, keyboard-shortcut hook, slide canvas (with footer)
+  and thumbnail extracted to `src/components/slide/*`
+  (`use-slide-contributions.ts`, `use-slide-keybindings.ts`,
+  `SlideCanvas.tsx`, `SlideThumbnail.tsx`), local-deck load/persist one
+  function per file (`load-local-slide-deck.ts`, `persist-slide-deck.ts`).
+  Behaviour identical (mechanical extraction; Biome clean on touched
+  files apart from pre-existing length/complexity warnings; panel bundles
+  with real imports).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -119,7 +129,8 @@ consider raising to error.
 2. Server splits (`db-drivers.ts`, `browser.ts` done; next `github.ts`,
    `image-core.ts`, `music.ts`) — server-processing rule makes these grow.
 3. Panel component extraction, one panel per change, verified headlessly
-   (Database, Diagram, Browser, Flow, Chat, Keychain done; next untouched: Slide).
+   (Database, Diagram, Browser, Flow, Chat, Keychain, Slide done; next:
+   DiagramVisualEditor context/toolbar hooks).
 4. `layout.ts` last (most importers, actively changing).
 5. Raise Biome warn rules to error per rule as counts reach zero;
    add a verify check that no `utils/helpers/misc` file reappears.
