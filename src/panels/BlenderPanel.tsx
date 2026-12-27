@@ -29,6 +29,7 @@ import { ModifierConstraintStack } from '@/components/blender/ModifierConstraint
 import { PaintProperties } from '@/components/blender/PaintProperties';
 import { PointCloudProperties } from '@/components/blender/PointCloudProperties';
 import { SceneObjectProperties } from '@/components/blender/SceneObjectProperties';
+import { WorldLightProperties } from '@/components/blender/WorldLightProperties';
 import { SculptProperties } from '@/components/blender/SculptProperties';
 import { SurfaceProperties } from '@/components/blender/SurfaceProperties';
 import { TextProperties } from '@/components/blender/TextProperties';
@@ -195,6 +196,8 @@ export function BlenderPanel() {
   const texturePaintStroke = useMutation(trpc.blender.texturePaintStroke.mutationOptions());
   const bake = useMutation(trpc.blender.bake.mutationOptions());
   const bakeAll = useMutation(trpc.blender.bakeAll.mutationOptions());
+  const worldOperator = useMutation(trpc.blender.worldOperator.mutationOptions());
+  const lightTreeOperator = useMutation(trpc.blender.lightTreeOperator.mutationOptions());
   const materialUpdateTimer = useRef<number | null>(null);
 
   // Open the most recent scene, or create the default scene on first run.
@@ -1174,6 +1177,48 @@ export function BlenderPanel() {
             </p>
           )}
         </div>
+        {sceneId !== null && document && (
+          <div className="max-h-[45%] shrink-0 overflow-y-auto">
+            <WorldLightProperties
+              document={document}
+              selected={selected}
+              onWorldOperator={(operator, options) =>
+                void runOperator(() =>
+                  worldOperator.mutateAsync({
+                    sceneId,
+                    operator,
+                    ...(options?.worldId ? { worldId: options.worldId } : {}),
+                    ...(options?.name ? { name: options.name } : {}),
+                    ...(options?.color ? { color: options.color } : {}),
+                    ...(options?.strength !== undefined ? { strength: options.strength } : {}),
+                    ...(options?.useNodes !== undefined ? { useNodes: options.useNodes } : {}),
+                    ...(options?.mist ? { mist: options.mist } : {}),
+                    ...(options?.treeOperator && options.treeOperator !== 'reset'
+                      ? { treeOperator: options.treeOperator }
+                      : {}),
+                    ...(options?.treeOptions ? { treeOptions: options.treeOptions } : {}),
+                  }),
+                )
+              }
+              onLightTreeOperator={(operator, options) => {
+                if (!selected) return;
+                void runOperator(() =>
+                  lightTreeOperator.mutateAsync({
+                    sceneId,
+                    objectId: selected.id,
+                    operator,
+                    ...(options?.useNodes !== undefined
+                      ? { useNodes: options.useNodes }
+                      : {}),
+                    ...(options && operator !== 'setUseNodes' && operator !== 'resetTree'
+                      ? { treeOptions: options }
+                      : {}),
+                  }),
+                );
+              }}
+            />
+          </div>
+        )}
         {selected && (
           <div className="max-h-[60%] shrink-0 space-y-2 overflow-y-auto border-t border-border p-3">
             <p className="text-xs font-medium text-muted-foreground">Properties</p>
