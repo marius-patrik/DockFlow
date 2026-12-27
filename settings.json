@@ -1840,6 +1840,279 @@
           "default": false
         }
       ]
+    },
+    {
+      "id": "music",
+      "title": "Music",
+      "description": "Playback quality, library behaviour and Music panel customisation. List-shaped options (sections, EQ presets, scrobble services) are edited in Music \u2192 Settings and stored here.",
+      "fields": [
+        {
+          "key": "music.streamQuality",
+          "label": "Stream quality",
+          "description": "Quality for streaming server-resident tracks on an unmetered connection. Lower tiers are transcoded once on the server and cached.",
+          "type": "select",
+          "default": "original",
+          "options": [
+            {
+              "label": "Original",
+              "value": "original"
+            },
+            {
+              "label": "High (256 kbps AAC)",
+              "value": "high"
+            },
+            {
+              "label": "Normal (128 kbps AAC)",
+              "value": "normal"
+            },
+            {
+              "label": "Low (64 kbps AAC)",
+              "value": "low"
+            }
+          ]
+        },
+        {
+          "key": "music.meteredStreamQuality",
+          "label": "Stream quality on metered connections",
+          "description": "Quality used when the connection reports save-data, cellular, or a slow effective type.",
+          "type": "select",
+          "default": "normal",
+          "options": [
+            {
+              "label": "Original",
+              "value": "original"
+            },
+            {
+              "label": "High (256 kbps AAC)",
+              "value": "high"
+            },
+            {
+              "label": "Normal (128 kbps AAC)",
+              "value": "normal"
+            },
+            {
+              "label": "Low (64 kbps AAC)",
+              "value": "low"
+            }
+          ]
+        },
+        {
+          "key": "music.downloadQuality",
+          "label": "Download quality",
+          "description": "Default quality for offline downloads in the Music panel.",
+          "type": "select",
+          "default": "normal",
+          "options": [
+            {
+              "label": "Original",
+              "value": "original"
+            },
+            {
+              "label": "High (256 kbps AAC)",
+              "value": "high"
+            },
+            {
+              "label": "Normal (128 kbps AAC)",
+              "value": "normal"
+            },
+            {
+              "label": "Low (64 kbps AAC)",
+              "value": "low"
+            }
+          ]
+        },
+        {
+          "key": "music.normalise",
+          "label": "Loudness normalisation",
+          "description": "Normalise playback loudness using analysed LUFS where available.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "music.crossfadeSec",
+          "label": "Crossfade (seconds)",
+          "description": "Equal-power crossfade between queue tracks. 0 disables crossfade.",
+          "type": "slider",
+          "default": 0,
+          "min": 0,
+          "max": 12,
+          "step": 0.5
+        },
+        {
+          "key": "music.gapless",
+          "label": "Gapless playback",
+          "description": "Preload the next queue track so album transitions have no gap.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "music.automix",
+          "label": "Automix",
+          "description": "Blend queue transitions harmonically (Camelot/BPM/energy) by default.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "music.autoplaySimilar",
+          "label": "Autoplay similar",
+          "description": "Keep playing similar tracks when the queue ends.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "music.explicitFilter",
+          "label": "Hide explicit content",
+          "description": "Hide tracks whose title or album is marked explicit from browse and catalogue results.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "music.notifications",
+          "label": "Track-change notifications",
+          "description": "Show a system notification on track change while Dockflow is in the background (browser permission required).",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "music.visualizerDefault",
+          "label": "Visualizer default",
+          "description": "Visualizer shown by default in Now Playing.",
+          "type": "select",
+          "default": "bars",
+          "options": [
+            {
+              "label": "Off",
+              "value": "off"
+            },
+            {
+              "label": "Bars",
+              "value": "bars"
+            },
+            {
+              "label": "Wave",
+              "value": "wave"
+            },
+            {
+              "label": "Circles",
+              "value": "circles"
+            }
+          ]
+        },
+        {
+          "key": "music.density",
+          "label": "List density",
+          "description": "Row density for Music library lists.",
+          "type": "select",
+          "default": "comfortable",
+          "options": [
+            {
+              "label": "Comfortable",
+              "value": "comfortable"
+            },
+            {
+              "label": "Compact",
+              "value": "compact"
+            }
+          ]
+        },
+        {
+          "key": "music.artworkSize",
+          "label": "Artwork size",
+          "description": "Artwork thumbnail size in Music lists and Now Playing.",
+          "type": "select",
+          "default": "medium",
+          "options": [
+            {
+              "label": "Small",
+              "value": "small"
+            },
+            {
+              "label": "Medium",
+              "value": "medium"
+            },
+            {
+              "label": "Large",
+              "value": "large"
+            }
+          ]
+        },
+        {
+          "key": "music.artworkAccent",
+          "label": "Artwork accent",
+          "description": "Tint Now Playing from the current artwork. Off keeps the profile theme colours untouched.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "music.storageLimitMb",
+          "label": "Offline storage limit (MB)",
+          "description": "Cap for offline downloads on this device. 0 means unlimited; oldest downloads are evicted first.",
+          "type": "slider",
+          "default": 0,
+          "min": 0,
+          "max": 100000,
+          "step": 100
+        },
+        {
+          "key": "music.scanIntervalHours",
+          "label": "Library scan interval (hours)",
+          "description": "How often library roots are rescanned for changes. 0 disables scheduled scans.",
+          "type": "slider",
+          "default": 24,
+          "min": 0,
+          "max": 168,
+          "step": 1
+        },
+        {
+          "key": "music.autoTag",
+          "label": "Auto-tag on import",
+          "description": "Fetch and apply metadata and artwork automatically when tracks are imported.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "music.lyricsSources",
+          "label": "Lyrics source priority",
+          "description": "Comma-separated order: lrclib, embedded, genius.",
+          "type": "text",
+          "default": "lrclib, embedded, genius"
+        },
+        {
+          "key": "music.metadataSources",
+          "label": "Metadata source priority",
+          "description": "Comma-separated order: musicbrainz, deezer, itunes, discogs.",
+          "type": "text",
+          "default": "musicbrainz, deezer, itunes, discogs"
+        },
+        {
+          "key": "music.sidebarSections",
+          "label": "Sidebar sections (JSON)",
+          "description": "Order and visibility of Music sidebar sections, edited in Music \u2192 Settings.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "music.homeSections",
+          "label": "Home sections (JSON)",
+          "description": "Order and visibility of Music home sections, edited in Music \u2192 Settings.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "music.customEqPresets",
+          "label": "Custom EQ presets (JSON)",
+          "description": "Your saved equaliser presets, edited in Music \u2192 Settings.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "music.scrobbleServices",
+          "label": "Scrobble services (JSON)",
+          "description": "Last.fm / ListenBrainz / Libre.fm connection state, edited in Music \u2192 Settings. Tokens are never stored here.",
+          "type": "text",
+          "default": ""
+        }
+      ]
     }
   ]
 }
