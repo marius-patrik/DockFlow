@@ -529,6 +529,17 @@ export interface ShaperSpec {
   /** Scribble ribbon width used for combine/delete gestures. */
   scribbleWidth: number;
 }
+/** Compound shape operation (parity §6 Pathfinder Alt-click). */
+export type CompoundShapeOp = 'unite' | 'minusFront' | 'minusBack' | 'intersect' | 'exclude';
+/**
+ * Compound shape spec (parity §6): children are the live operands;
+ * `rings` is the server-computed boolean result (stored so rendering
+ * needs no boolean engine; recomputed on create/change-op/expand).
+ */
+export interface CompoundShapeSpec {
+  op: CompoundShapeOp;
+  rings: Vec[][];
+}
 export type TextMode = 'point' | 'area' | 'path' | 'vertical';
 export type TypeOnPathEffect = 'rainbow' | 'skew' | 'ribbon' | 'stair' | 'gravity';
 export type VectorNode =
@@ -627,6 +638,8 @@ export type VectorNode =
       livePaint?: LivePaintSpec | undefined;
       /** Shaper group: children are recognised shapes (§3). */
       shaper?: ShaperSpec | undefined;
+      /** Compound shape: children are live Pathfinder operands (§6). */
+      compoundShape?: CompoundShapeSpec | undefined;
       repeat?: RepeatSpec | undefined;
       symbolSet?: boolean | undefined;
       appearance: Appearance;
@@ -900,6 +913,10 @@ export interface GuideDef {
   id: string;
   orientation: 'horizontal' | 'vertical';
   position: number;
+  /** Path-shaped guide (Make Guides, §6): polyline points; when set,
+   * orientation/position describe its bounds origin only. */
+  points?: Vec[] | undefined;
+  closed?: boolean | undefined;
 }
 export interface VectorDocument {
   version: 2;
@@ -1442,6 +1459,27 @@ export function normalizeDocument(input: unknown): VectorDocument {
   doc.symbols = doc.symbols.map((s) => ({ ...s, nodes: (s.nodes ?? []).map(normalizeNode) }));
   return doc;
 }
+/** Junk-repair a stored compound-shape spec; undefined when absent. */
+export function normalizeCompoundShape(input: unknown): CompoundShapeSpec | undefined {
+  if (!input || typeof input !== 'object') return undefined;
+  const raw = input as Record<string, unknown>;
+  const ops: CompoundShapeOp[] = ['unite', 'minusFront', 'minusBack', 'intersect', 'exclude'];
+  const op = ops.includes(raw.op as CompoundShapeOp) ? (raw.op as CompoundShapeOp) : 'unite';
+  const rings: Vec[][] = (Array.isArray(raw.rings) ? raw.rings : [])
+    .slice(0, 4096)
+    .flatMap((ring) => {
+      const points = (Array.isArray(ring) ? ring : [])
+        .slice(0, 20000)
+        .flatMap((p) => {
+          const v = p as { x?: unknown; y?: unknown } | null;
+          return v && Number.isFinite(v.x) && Number.isFinite(v.y)
+            ? [{ x: v.x as number, y: v.y as number }]
+            : [];
+        });
+      return points.length >= 3 ? [points] : [];
+    });
+  return { op, rings };
+}
 /** Junk-repair a stored Live Paint spec; undefined when absent/invalid. */
 export function normalizeLivePaint(input: unknown): LivePaintSpec | undefined {
   if (!input || typeof input !== 'object') return undefined;
@@ -1509,6 +1547,7 @@ function normalizeNode(node: VectorNode): VectorNode {
             scribbleWidth: Math.min(200, Math.max(1, Number(base.shaper.scribbleWidth) || 24)),
           }
         : undefined,
+      compoundShape: normalizeCompoundShape(base.compoundShape),
       children: (base.children ?? []).map(normalizeNode),
       opacityMask: base.opacityMask
         ? { ...base.opacityMask, nodes: (base.opacityMask.nodes ?? []).map(normalizeNode) }
