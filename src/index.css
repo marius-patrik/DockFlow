@@ -627,6 +627,22 @@ svg.lucide.size-12, [data-icon].size-12 { width: calc(var(--icon-size) * 3); hei
   --window-control-order-maximize: 3;
   --tab-active-border-top: transparent;
   --tab-active-border-top-width: 0px;
+  --tab-min-width: 0px;
+  --tab-max-width: none;
+  --tab-separator-width: 1px;
+  --tab-separator-color: var(--tab-border);
+  --tab-group-header-background: var(--tab-background);
+  --tab-group-header-foreground: var(--tab-foreground);
+  --tab-group-header-border: var(--tab-border);
+  --tab-group-header-border-width: 0px;
+  --statusbar-item-padding-x: calc(var(--shell-spacing) * 1.5);
+  --statusbar-item-gap: var(--shell-spacing);
+  --statusbar-item-hover-background: var(--accent);
+  --statusbar-item-active-background: var(--secondary);
+  --statusbar-remote-background: var(--primary);
+  --statusbar-remote-foreground: var(--primary-foreground);
+  --statusbar-attention-background: var(--warning);
+  --statusbar-attention-foreground: var(--warning-foreground, var(--foreground));
   --tab-background: var(--muted);
   --tab-foreground: var(--muted-foreground);
   --tab-active-background: var(--background);
@@ -822,7 +838,7 @@ body {
   --dv-activegroup-hiddenpanel-tab-color: var(--tab-foreground);
   --dv-inactivegroup-visiblepanel-tab-color: var(--tab-active-foreground);
   --dv-inactivegroup-hiddenpanel-tab-color: var(--tab-foreground);
-  --dv-tab-divider-color: var(--tab-border);
+  --dv-tab-divider-color: var(--tab-separator-color);
   /* No 1px separator line: Dockview paints it on the second view's
      edge (boundary..boundary+1px), i.e. offset from the centre of the
      --main-inset gap every sash sits in. The gap + card borders are
@@ -1795,16 +1811,39 @@ html[data-density="spacious"] {
   align-self: var(--statusbar-align, flex-start);
   align-items: center;
 }
+/* Status item paint (STYLING-ENGINE §P): hover/active backgrounds for
+   status-bar controls, and remote/attention segment colours keyed on
+   data-status-segment (host switcher when an SSH host is active,
+   setup badge when items need attention). Defaults chain into the
+   palette, so local/complete states look stock. */
+[data-shell-region="statusbar"] > [data-shell-element] button:hover {
+  background-color: var(--statusbar-item-hover-background);
+}
+[data-shell-region="statusbar"] > [data-shell-element] button[aria-expanded="true"],
+[data-shell-region="statusbar"] > [data-shell-element] button[aria-pressed="true"] {
+  background-color: var(--statusbar-item-active-background);
+}
+[data-status-segment="remote"] {
+  background-color: var(--statusbar-remote-background);
+  color: var(--statusbar-remote-foreground);
+  padding-inline: var(--statusbar-item-padding-x);
+}
+[data-status-segment="attention"] {
+  background-color: var(--statusbar-attention-background);
+  color: var(--statusbar-attention-foreground);
+}
 /* Icon-button groups inside a bar element separate by the spacing
    token, same pitch as region siblings and rail menu items: toolbar
    actions, pinned list in a bar, signed-out account cluster, window
    controls (region gap owns their outer separation, so no padding). */
 [data-shell-region="titlebar"] [data-shell-element="toolbar-actions"] > div,
-[data-shell-region="statusbar"] [data-shell-element="toolbar-actions"] > div,
 [data-shell-region="titlebar"] [data-shell-element="pinned-list"] > div,
-[data-shell-region="statusbar"] [data-shell-element="pinned-list"] > div,
 [data-shell-element="account-menu"] > span {
   gap: var(--shell-spacing);
+}
+[data-shell-region="statusbar"] [data-shell-element="toolbar-actions"] > div,
+[data-shell-region="statusbar"] [data-shell-element="pinned-list"] > div {
+  gap: var(--statusbar-item-gap);
 }
 /* biome-ignore lint/style/noDescendingSpecificity: shell spacing geometry; no cascade conflict with earlier rules */
 [data-shell-region="titlebar"] > [data-shell-element] > div,
@@ -1855,9 +1894,11 @@ html[data-density="spacious"] {
 [data-shell-region="statusbar"] [data-slot="menubar"] {
   gap: var(--shell-spacing);
 }
-[data-shell-region="titlebar"] [data-slot="menubar-trigger"],
-[data-shell-region="statusbar"] [data-slot="menubar-trigger"] {
+[data-shell-region="titlebar"] [data-slot="menubar-trigger"] {
   padding-inline: calc(var(--shell-spacing) * 1.5);
+}
+[data-shell-region="statusbar"] [data-slot="menubar-trigger"] {
+  padding-inline: var(--statusbar-item-padding-x);
 }
 
 /* Omnibar internals, single-source: pill padding-inline is 1x minus its
@@ -2113,6 +2154,48 @@ html {
 }
 .dv-tab .dockflow-tab-content > span {
   line-height: 1;
+}
+/* Tab width bounds + group header surface (STYLING-ENGINE §O):
+   defaults (0 / none / tab colours / 0 border) reproduce stock;
+   the label truncates inside the bound instead of widening the tab. */
+.dv-tab {
+  min-width: var(--tab-min-width);
+  max-width: var(--tab-max-width);
+}
+.dv-tab .dockflow-tab-content {
+  min-width: 0;
+}
+/* biome-ignore lint/style/noDescendingSpecificity: pill container rule later in file wins for pill style */
+html[data-tab-style] .dv-tabs-and-actions-container {
+  background-color: var(--tab-group-header-background);
+  color: var(--tab-group-header-foreground);
+  border-bottom: var(--tab-group-header-border-width) solid var(--tab-group-header-border);
+}
+/* Molded separator: Dockview's divider pseudo-element follows the
+   separator width/colour vars (gapped styles hide it below). */
+html[data-tab-style="molded"] .dv-tabs-container .dv-tab:not(:first-child)::before {
+  width: var(--tab-separator-width);
+  background-color: var(--tab-separator-color);
+}
+/* Close-button visibility (appearance.tabCloseVisibility): the 12px
+   slot always stays, so tab geometry/spacing never shifts; dirty
+   dot behaviour is unchanged, focus always reveals the button. */
+html[data-tab-close="hover"] .dv-tab button:not([data-dirty-close]) {
+  opacity: 0;
+}
+html[data-tab-close="hover"] .dv-tab:hover button,
+html[data-tab-close="hover"] .dv-tab:focus-within button {
+  opacity: 0.65;
+}
+html[data-tab-close="hover"] .dv-tab button:hover,
+html[data-tab-close="hover"] .dv-tab button:focus-visible {
+  opacity: 1;
+}
+html[data-tab-close="never"] .dv-tab button {
+  display: none;
+}
+html[data-tab-close="never"] .dv-tab:hover [data-dirty-dot] {
+  display: block;
 }
 /* biome-ignore lint/style/noDescendingSpecificity: tab-style rules are mutually exclusive via html[data-tab-style]; no cascade conflict */
 .dv-tab svg {

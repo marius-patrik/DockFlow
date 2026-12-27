@@ -8,6 +8,7 @@
     "appearance.tabStyle": "pill",
     "appearance.highlightStyle": "fill",
     "appearance.tabDisplay": "icon-text",
+    "appearance.tabCloseVisibility": "hover",
     "appearance.tabPlusAlignment": "after-tabs",
     "appearance.fontSize": 13,
     "appearance.sidebarWidth": 300,

@@ -489,20 +489,23 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Tab bar height, control size/icon/gap/radius, pill height,
   tab spacing vars
 - [x] Tab display enum (icon/text), style enum, plus alignment
-- [ ] Tab min/max width vars
-- [ ] Tab close button visibility mode (hover/always/never)
-- [ ] Preview-tab italic toggle
-- [ ] Tab separator width/colour vars
-- [ ] Group header (split) styling vars beyond control colours
+- [x] Tab min/max width vars (`--tab-min-width`/`--tab-max-width`)
+- [x] Tab close button visibility mode (`appearance.tabCloseVisibility`
+  hover/always/never, theme-managed; VS Code profile = hover)
+- [ ] Preview-tab italic toggle (no preview/ephemeral tabs yet)
+- [x] Tab separator width/colour vars (`--tab-separator-*`, molded)
+- [x] Group header (split) styling vars (`--tab-group-header-*`
+  background/foreground/border/width)
 
 ## P. Status bar
 
 - [x] Status bar bg/fg/border/height/element-height/align/font
   size vars; element set is shell-layout data
-- [ ] Status item padding/gap vars
-- [ ] Status item hover/active background vars
-- [ ] Remote/attention segment colour vars (VS Code remote
-  indicator)
+- [x] Status item padding/gap vars (`--statusbar-item-padding-x`/`-gap`)
+- [x] Status item hover/active background vars
+  (`--statusbar-item-hover/active-background`)
+- [x] Remote/attention segment colour vars (`--statusbar-remote-*` /
+  `--statusbar-attention-*`, `data-status-segment`; VS Code remote blue)
 
 ## Q. Omnibar / command palette
 

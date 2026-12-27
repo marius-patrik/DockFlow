@@ -504,6 +504,12 @@ export function applySettings(unmigratedValues: SettingsValues): void {
     ? (tabStyleRaw as TabStyle)
     : 'pill';
   document.documentElement.dataset.tabStyle = tabStyle;
+  const tabCloseRaw =
+    'appearance.tabCloseVisibility' in values
+      ? merged['appearance.tabCloseVisibility']
+      : previousValues['appearance.tabCloseVisibility'];
+  document.documentElement.dataset.tabClose =
+    tabCloseRaw === 'hover' || tabCloseRaw === 'never' ? tabCloseRaw : 'always';
 
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.

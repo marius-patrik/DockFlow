@@ -837,3 +837,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   `createOutlines`/`textOp`, auto-MCP), Type panel + point/area/path/
   vertical tools, SVG live-text attrs. Panel menus were built but never
   mounted in the toolbar contribution — wired. Smoke extended.
+
+- 2026-12-27: styling §O/§P tab strip + status bar slice
+  (`agent/styling-tab-status`): `--tab-min/max-width`,
+  `--tab-separator-*`, `--tab-group-header-*` vars;
+  `appearance.tabCloseVisibility` (always/hover/never, theme-managed,
+  slot width constant, VS Code profile = hover);
+  `--statusbar-item-padding-x/-gap/-hover/-active-background` and
+  `--statusbar-remote-*/-attention-*` segment vars consumed via
+  `data-status-segment` (SSH host switcher, setup attention badge;
+  VS Code remote blue as profile data). Defaults reproduce stock.
+  STYLING-ENGINE 119→126 done / 105 open; preview-tab italic stays
+  open (no preview tabs yet).
