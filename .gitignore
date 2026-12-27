@@ -12,3 +12,5 @@ src-tauri/gen/
 .venv-litellm/
 data/
 .coverage-*/
+
+__pycache__/

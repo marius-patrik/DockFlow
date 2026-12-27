@@ -39,7 +39,17 @@ extents/area/mass, DXF OUTLINE/BEND_UP/BEND_DOWN layers, bend-table CSV,
 stock nesting, feasibility warnings — via `cad.sheetMetalFlatPattern` /
 `cad.sheetMetalRules` auto-MCP and the panel Sheet Metal menu + sidebar
 section; 86 parity boxes checked, analytic smoke volumes, flat pattern
-agrees with unfold blank).
+agrees with unfold blank); slice 7 landed
+2026-12-27 (assemblies §8: component definitions with own feature
+programs, external referenced + derived definitions resolved from saved
+designs at recompute, instance hierarchy with ground/suppress/phantom,
+copy instance vs independent, replace/restructure; joints rigid/
+revolute/slider/cylindrical/pin-slot/planar/ball with as-built offset,
+limits/rest, drive, motion-link ratio coupling, over-constraint
+diagnostics in `src/lib/cad/assembly.ts`; OCCT compound with exact
+interference volumes + clearances, assembly mass/BOM/exploded
+transforms via `cad.assemblyAnalysis` auto-MCP; panel Assembly section;
+110 parity boxes checked, analytic interference/clearance smoke).
 Implementation tracked in
 `docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency

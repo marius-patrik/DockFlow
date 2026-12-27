@@ -20,21 +20,29 @@ export function resolveDesignParameters(document: CadDesign): CadDesign {
       parameter.expression ? evaluateCadExpression(parameter.expression, values) : parameter.value,
     );
   }
-  const features = document.features.map((feature) => {
-    if (feature.kind === 'sketch' || !feature.expressions) return feature;
-    const resolved = { ...feature } as Record<string, unknown>;
-    for (const [field, expression] of Object.entries(feature.expressions)) {
-      const value = evaluateCadExpression(expression, values);
-      const [head, index] = field.split('.');
-      if (index === undefined) {
-        resolved[head] = value;
-      } else {
-        const tuple = [...((resolved[head] as number[] | undefined) ?? [])];
-        tuple[Number(index)] = value;
-        resolved[head] = tuple;
+  const resolveFeatures = (input: CadDesign['features']) =>
+    input.map((feature) => {
+      if (feature.kind === 'sketch' || !feature.expressions) return feature;
+      const resolved = { ...feature } as Record<string, unknown>;
+      for (const [field, expression] of Object.entries(feature.expressions)) {
+        const value = evaluateCadExpression(expression, values);
+        const [head, index] = field.split('.');
+        if (index === undefined) {
+          resolved[head] = value;
+        } else {
+          const tuple = [...((resolved[head] as number[] | undefined) ?? [])];
+          tuple[Number(index)] = value;
+          resolved[head] = tuple;
+        }
       }
-    }
-    return resolved as unknown as typeof feature;
-  });
-  return { ...document, features };
+      return resolved as unknown as typeof feature;
+    });
+  return {
+    ...document,
+    features: resolveFeatures(document.features),
+    componentDefinitions: document.componentDefinitions?.map((definition) => ({
+      ...definition,
+      features: definition.features ? resolveFeatures(definition.features) : undefined,
+    })),
+  };
 }

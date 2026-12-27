@@ -16,6 +16,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { AssemblySection } from '@/components/cad/AssemblySection';
 import { SheetMetalSection } from '@/components/cad/SheetMetalSection';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
@@ -1821,6 +1822,12 @@ export function CadPanel() {
             </div>
           </div>
         )}
+        <AssemblySection
+          design={design}
+          savedDesigns={list.data ?? []}
+          currentDesignId={designId}
+          onChange={applyDesign}
+        />
         <SheetMetalSection
           design={design}
           onApplyRule={(rule) => applyDesign({ ...design, sheetMetalRule: rule })}

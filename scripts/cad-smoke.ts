@@ -5,6 +5,7 @@
  * Run: bun run scripts/cad-smoke.ts
  */
 
+import { evaluateAssembly } from '../src/lib/cad/assembly';
 import { evaluateCadExpression } from '../src/lib/cad/evaluate-cad-expression';
 import { resolveDesignParameters } from '../src/lib/cad/resolve-design-parameters';
 import { bendAllowance, sheetMetalFlatPattern } from '../src/lib/cad/sheet-metal';
@@ -912,6 +913,103 @@ check(
   pattern.dxf.includes('BEND_UP') && pattern.dxf.includes('OUTLINE'),
 );
 
+// Assembly §8: two 10mm cubes, hinge-driven overlap + clearance.
+const assemblyDesign: CadDesign = {
+  version: 1,
+  units: 'mm',
+  features: [],
+  componentDefinitions: [
+    {
+      id: 'cube',
+      name: 'Cube',
+      features: [
+        {
+          id: 'cube-body',
+          kind: 'primitive',
+          name: 'CubeBody',
+          shape: 'box',
+          size: [10, 10, 10],
+          origin: [0, 0, 0],
+          operation: 'new',
+        },
+      ],
+    },
+  ],
+  components: [
+    {
+      id: 'a',
+      name: 'A',
+      definitionId: 'cube',
+      transform: { translation: [0, 0, 0], rotation: [0, 0, 0] },
+      grounded: true,
+    },
+    {
+      id: 'b',
+      name: 'B',
+      definitionId: 'cube',
+      parentId: 'a',
+      transform: { translation: [5, 0, 0], rotation: [0, 0, 0] },
+    },
+    {
+      id: 'c',
+      name: 'C',
+      definitionId: 'cube',
+      transform: { translation: [40, 0, 0], rotation: [0, 0, 0] },
+      phantom: true,
+    },
+  ],
+  joints: [
+    {
+      id: 'slide-b',
+      name: 'SlideB',
+      type: 'slider',
+      parentInstanceId: 'a',
+      childInstanceId: 'b',
+      origin: [0, 0, 0],
+      axis: [1, 0, 0],
+      offset: { translation: [5, 0, 0], rotation: [0, 0, 0] },
+      values: [0, 0, 0],
+      limits: [{ min: 0, max: 30, rest: 0 }],
+    },
+  ],
+};
+const assemblyInstances = (doc: CadDesign) =>
+  evaluateAssembly(doc).instances.map((entry) => ({
+    instanceId: entry.instance.id,
+    name: entry.instance.name,
+    definitionId: entry.instance.definitionId,
+    features: doc.componentDefinitions?.[0].features ?? [],
+    matrix: entry.matrix,
+    phantom: entry.instance.phantom ?? false,
+  }));
+const overlapped = await callCadKernel<CadRecomputeResult>({
+  op: 'assembly',
+  instances: assemblyInstances(assemblyDesign),
+});
+check(
+  'assembly mass excludes phantom',
+  Math.abs(overlapped.mass.volume - 2000) < 1e-6,
+  `(${overlapped.mass.volume})`,
+);
+check(
+  'assembly interference analytic',
+  Math.abs((overlapped.assembly?.interference[0]?.volume ?? 0) - 500) < 1e-6,
+  `(${overlapped.assembly?.interference[0]?.volume})`,
+);
+const drivenDesign = structuredClone(assemblyDesign);
+if (drivenDesign.joints) drivenDesign.joints[0].values = [25, 0, 0];
+const driven = await callCadKernel<CadRecomputeResult>({
+  op: 'assembly',
+  instances: assemblyInstances(drivenDesign),
+  massOnly: true,
+});
+check('joint drive clears interference', (driven.assembly?.interference.length ?? 1) === 0);
+check(
+  'assembly clearance analytic',
+  Math.abs((driven.assembly?.clearances[0]?.distance ?? -1) - 20) < 1e-6,
+  `(${driven.assembly?.clearances[0]?.distance})`,
+);
+
 // MCP projection: cad procedures are tools.
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const name of [
@@ -921,6 +1019,7 @@ for (const name of [
   'dockflow_cad_create',
   'dockflow_cad_sheetMetalFlatPattern',
   'dockflow_cad_sheetMetalRules',
+  'dockflow_cad_assemblyAnalysis',
 ]) {
   check(`mcp tool ${name}`, tools.includes(name));
 }

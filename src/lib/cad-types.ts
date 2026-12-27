@@ -621,6 +621,83 @@ export interface CadParameter {
   comment?: string;
 }
 
+/**
+ * Assembly model (parity §8): component definitions carry their own
+ * feature program; instances place a definition in a hierarchy tree
+ * (parentId, unlimited depth) with a rigid transform. A definition may
+ * instead reference another saved design (`externalDesignId`, resolved
+ * server-side at recompute so source edits propagate); with
+ * `deriveFeatureIds` only those source features are derived.
+ */
+export interface CadTransform {
+  translation: [number, number, number];
+  /** Euler angles in degrees, applied Z then Y then X (R = Rz·Ry·Rx). */
+  rotation: [number, number, number];
+}
+
+export interface CadComponentDefinition {
+  id: string;
+  name: string;
+  features?: CadFeature[];
+  externalDesignId?: number;
+  deriveFeatureIds?: string[];
+}
+
+export interface CadComponentInstance {
+  id: string;
+  name: string;
+  definitionId: string;
+  parentId?: string;
+  transform: CadTransform;
+  grounded?: boolean;
+  suppressed?: boolean;
+  /** Reference/phantom: shown, excluded from BOM and assembly mass. */
+  phantom?: boolean;
+}
+
+export type CadJointType =
+  'rigid' | 'revolute' | 'slider' | 'cylindrical' | 'pin-slot' | 'planar' | 'ball';
+
+export interface CadJointLimit {
+  min?: number;
+  max?: number;
+  rest?: number;
+}
+
+/**
+ * Joint between two instances. The child world transform becomes
+ * parentWorld ∘ motion(values) ∘ offset, where `offset` is the
+ * as-built capture of the child's placement. Channels: revolute
+ * [angle°], slider [distance], cylindrical [angle°, distance],
+ * pin-slot [angle°, slot distance], planar [u, v, angle°],
+ * ball [rx°, ry°, rz°], rigid [].
+ */
+export interface CadJoint {
+  id: string;
+  name: string;
+  type: CadJointType;
+  parentInstanceId: string;
+  childInstanceId: string;
+  origin: [number, number, number];
+  axis: [number, number, number];
+  slotDirection?: [number, number, number];
+  offset: CadTransform;
+  values: [number, number, number];
+  limits?: CadJointLimit[];
+  stiffness?: number;
+  damping?: number;
+  suppressed?: boolean;
+}
+
+/** Ratio coupling: driven channel 0 = driver channel 0 × ratio + offset. */
+export interface CadMotionLink {
+  id: string;
+  driverJointId: string;
+  drivenJointId: string;
+  ratio: number;
+  offset?: number;
+}
+
 export interface CadDesign {
   version: 1;
   units: 'mm';
@@ -628,6 +705,10 @@ export interface CadDesign {
   /** Sheet-metal rule defaults for flange/bend features (parity §7). */
   sheetMetalRule?: CadSheetMetalRule;
   features: CadFeature[];
+  componentDefinitions?: CadComponentDefinition[];
+  components?: CadComponentInstance[];
+  joints?: CadJoint[];
+  motionLinks?: CadMotionLink[];
 }
 
 export interface CadMassProperties {
@@ -639,11 +720,25 @@ export interface CadMassProperties {
   bbox: { min: [number, number, number]; max: [number, number, number] };
 }
 
+export interface CadAssemblyInstanceResult {
+  instanceId: string;
+  name: string;
+  definitionId: string;
+  phantom: boolean;
+  matrix: number[];
+  mass: CadMassProperties;
+}
+
 export interface CadRecomputeResult {
   mesh: { positions: number[]; indices: number[] };
   mass: CadMassProperties;
   featureStates: Array<{ featureId: string; status: string; message?: string }>;
   referenceGeometry: CadReferenceGeometry[];
+  assembly?: {
+    instances: CadAssemblyInstanceResult[];
+    interference: Array<{ a: string; b: string; volume: number }>;
+    clearances: Array<{ a: string; b: string; distance: number }>;
+  };
 }
 
 export function defaultCadDesign(): CadDesign {
