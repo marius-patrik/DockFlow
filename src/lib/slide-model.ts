@@ -19,6 +19,13 @@ export const slideTableSchema = z.object({
     .default([]),
   headerRow: z.boolean().default(true),
   bandedRows: z.boolean().default(true),
+  /** Draw Table geometry (slice 10): unequal columns/rows, inches.
+   * Empty = equal split of the shape box. */
+  colWidthsIn: z.array(z.number().min(0.05).max(30)).max(20).default([]),
+  rowHeightsIn: z.array(z.number().min(0.05).max(30)).max(50).default([]),
+  /** Embedded spreadsheet (slice 10): cells may hold formulas. */
+  embeddedSheet: z.boolean().default(false),
+  sheetName: z.string().max(100).default('Sheet1'),
 });
 
 export const slideChartSchema = z.object({
@@ -181,6 +188,18 @@ export const slideShapeSchema = z.object({
   table: slideTableSchema.optional(),
   chart: slideChartSchema.optional(),
   imageDataUrl: z.string().max(8_000_000).optional(),
+  /** Picture insert (slice 10, §3.1): crop, corrections, frame, placeholder. */
+  cropLeftPct: z.number().min(0).max(90).default(0),
+  cropRightPct: z.number().min(0).max(90).default(0),
+  cropTopPct: z.number().min(0).max(90).default(0),
+  cropBottomPct: z.number().min(0).max(90).default(0),
+  /** -100..100, 0 = unchanged. */
+  imageBrightness: z.number().min(-100).max(100).default(0),
+  imageContrast: z.number().min(-100).max(100).default(0),
+  imageGrayscale: z.boolean().default(false),
+  frameShape: z.enum(['rect', 'rounded', 'oval']).default('rect'),
+  /** Empty picture placeholder awaiting Replace Picture. */
+  picturePlaceholder: z.boolean().default(false),
 });
 export type SlideShape = z.infer<typeof slideShapeSchema>;
 
