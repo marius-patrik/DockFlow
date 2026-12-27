@@ -191,3 +191,10 @@ Nothing installed by this plan; picks needed before slices 3/11.
   `general.explorer*` settings (theme-managed), timeline = git log
   for active file (`git.log` path filter). Remaining: drag reorder/
   group labels, outline follow-cursor/sort, local-history timeline.
+- 2026-12-27: Zen mode + centred layout as general customisation:
+  chord keybindings in the registry (`mod+k z`, prefix command runs
+  after 500ms or on non-matching key), `general.zen*` /
+  `general.centeredLayout*` theme-managed settings, chrome + edge
+  areas hidden with snapshot restore, Esc exit, optional full
+  screen/restore/silent notifications, Monaco line numbers follow
+  zen. Empty-workspace watermark keybinding hints added.

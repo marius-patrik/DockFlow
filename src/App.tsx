@@ -73,6 +73,7 @@ function useKeybindingsVersionLabel(commandId: string): string {
 
 import {
   applySecondaryEnabledSettings,
+  applyZenModeAreas,
   closeActivePanel,
   dockviewComponents,
   dockviewDefaultTabComponent,
@@ -105,6 +106,7 @@ import {
   getSettingsValues,
   loadLocalSettings,
   subscribeSettings,
+  updateSettingsValues,
   useSetting,
 } from '@/lib/settings';
 import {
@@ -225,6 +227,8 @@ function useLayoutSync() {
 function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
   const paletteBinding = useKeybindingsVersionLabel('palette.open');
   const sidebarBinding = useKeybindingsVersionLabel('view.toggle-sidebar');
+  const terminalBinding = useKeybindingsVersionLabel('view.toggle-secondary-panel');
+  const zenBinding = useKeybindingsVersionLabel('view.toggle-zen');
   const location = useAppStore((state) => state.secondaryLocation);
   const sidebarSide = useAppStore((state) => state.secondarySidebarSide);
   const { secondarySlotSize, secondarySidebarSlotSize } = useDockAreaState();
@@ -271,9 +275,21 @@ function EmptyWorkspace({ onOpenPalette }: { onOpenPalette: () => void }) {
         </div>
         <SetupChecklist />
       </div>
-      <p className="text-xs text-muted-foreground/70">
-        {paletteBinding} palette · {sidebarBinding} sidebar · right-click for actions
-      </p>
+      <div
+        data-empty-watermark
+        className="grid grid-cols-[auto_auto] items-center gap-x-4 gap-y-1 text-left text-xs text-muted-foreground/70"
+      >
+        <span>Show All Commands</span>
+        <kbd>{paletteBinding}</kbd>
+        <span>Go to File</span>
+        <kbd>{paletteBinding}</kbd>
+        <span>Toggle Terminal</span>
+        <kbd>{terminalBinding}</kbd>
+        <span>Toggle Sidebar</span>
+        <kbd>{sidebarBinding}</kbd>
+        <span>Zen Mode</span>
+        <kbd>{zenBinding}</kbd>
+      </div>
     </div>
   );
 }
@@ -406,6 +422,12 @@ function DockflowShell() {
   const secondarySidebarSide = useAppStore((state) => state.secondarySidebarSide);
   const secondarySidebarSideSetting = useSetting<string>('general.secondarySidebarSide');
   const secondarySidebarWidthSetting = useSetting<number>('general.secondarySidebarWidth');
+  const zenMode = useAppStore((state) => state.zenMode);
+  const centeredLayout = useSetting<boolean>('general.centeredLayout') === true;
+  const centeredLayoutWidth = useSetting<number>('general.centeredLayoutWidth');
+  const zenCenterLayout = useSetting<boolean>('general.zenCenterLayout') !== false;
+  const zenSilentNotifications = useSetting<boolean>('general.zenSilentNotifications') !== false;
+  const mainCentered = centeredLayout || (zenMode && zenCenterLayout);
   const secondaryPanelEnabled = useSetting<boolean>('general.secondaryPanelEnabled');
   const secondarySidebarEnabled = useSetting<boolean>('general.secondarySidebarEnabled');
   const pinnedPlacement = usePinnedPlacement();
@@ -558,6 +580,52 @@ function DockflowShell() {
     ensureLayoutWiring();
   });
 
+  // Zen mode (general customisation, every profile): hide all shell
+  // chrome + edge areas, centre the main area, optionally full screen.
+  // Esc exits (dialogs keep their own Esc); state restores on exit.
+  const toggleZen = useCallback(() => {
+    const next = !useAppStore.getState().zenMode;
+    useAppStore.getState().setZenMode(next);
+    applyZenModeAreas(next);
+    const values = loadLocalSettings().values;
+    if (values['general.zenRestore'] === true) {
+      try {
+        localStorage.setItem('dockflow-zen', next ? '1' : '0');
+      } catch {
+        // storage unavailable: zen simply does not restore
+      }
+    }
+    if (values['general.zenFullScreen'] === true) {
+      if (next) void document.documentElement.requestFullscreen().catch(() => undefined);
+      else if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
+    }
+  }, []);
+  const toggleZenRef = useRef(toggleZen);
+  toggleZenRef.current = toggleZen;
+  useEffect(() => {
+    if (loadLocalSettings().values['general.zenRestore'] !== true) return;
+    try {
+      if (localStorage.getItem('dockflow-zen') === '1' && !useAppStore.getState().zenMode) {
+        toggleZenRef.current();
+      }
+    } catch {
+      // ignore
+    }
+    // once on launch
+  }, []);
+  useEffect(() => {
+    if (!zenMode) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      toggleZenRef.current();
+    };
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [zenMode]);
+
   // Central keybindings: register shell commands, one global listener.
   useEffect(() => {
     const disposers = [
@@ -650,6 +718,23 @@ function DockflowShell() {
         handler: toggleSecondarySidebar,
       }),
       registerCommand({
+        id: 'view.toggle-zen',
+        label: 'Toggle Zen Mode',
+        category: 'View',
+        defaultBinding: 'mod+k z',
+        handler: () => toggleZenRef.current(),
+      }),
+      registerCommand({
+        id: 'view.toggle-centered-layout',
+        label: 'Toggle Centred Layout',
+        category: 'View',
+        defaultBinding: '',
+        handler: () =>
+          updateSettingsValues({
+            'general.centeredLayout': loadLocalSettings().values['general.centeredLayout'] !== true,
+          }),
+      }),
+      registerCommand({
         id: 'view.edit-shell-layout',
         label: 'Edit shell layout',
         category: 'View',
@@ -696,6 +781,8 @@ function DockflowShell() {
 
   return (
     <div
+      data-zen-mode={zenMode || undefined}
+      data-centered-layout={mainCentered || undefined}
       className={`${resolvedTheme === 'dark' ? 'dark' : 'light'} h-dvh bg-(--shell-background) text-(--shell-foreground)`}
       style={
         {
@@ -713,16 +800,16 @@ function DockflowShell() {
         className="h-full min-h-0 flex-col"
       >
         <ShellLayoutProvider>
-          {titlebarFull ? <TitleBar /> : null}
-          <PinnedAppsHost position="top" />
+          {titlebarFull && !zenMode ? <TitleBar /> : null}
+          {zenMode ? null : <PinnedAppsHost position="top" />}
           <GlobalContextMenu onOpenPalette={() => setPaletteOpen(true)} />
           <div
             className={`flex min-h-0 w-full flex-1 ${sidebarPosition === 'right' ? 'flex-row-reverse' : ''}`}
           >
-            {pinnedSurfaceFirst ? pinnedSurface : null}
-            <AppSidebar />
+            {pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
+            {zenMode ? null : <AppSidebar />}
             <SidebarInset className="min-h-0 min-w-0">
-              {!titlebarFull ? <TitleBar /> : null}
+              {!titlebarFull && !zenMode ? <TitleBar /> : null}
               {/* Uniform --main-inset gap on all sides (main↔titlebar/
                   sidebar/statusbar/window edge, main↔secondary, split
                   groups): <main> pads half the inset, each group card is
@@ -733,7 +820,15 @@ function DockflowShell() {
               <main
                 id="main-content"
                 tabIndex={-1}
-                className="relative min-h-0 flex-1 bg-transparent p-[calc(var(--main-gap)/2)] outline-none"
+                className="relative min-h-0 w-full flex-1 self-center bg-transparent p-[calc(var(--main-gap)/2)] outline-none"
+                style={
+                  mainCentered
+                    ? {
+                        maxWidth:
+                          typeof centeredLayoutWidth === 'number' ? centeredLayoutWidth : 900,
+                      }
+                    : undefined
+                }
               >
                 <div
                   // Positioning box only, exactly filling <main>'s content
@@ -785,18 +880,18 @@ function DockflowShell() {
                   {layoutReady ? <SecondaryEmptyHints /> : null}
                 </div>
               </main>
-              {!statusbarFull ? <AppFooter /> : null}
+              {!statusbarFull && !zenMode ? <AppFooter /> : null}
             </SidebarInset>
-            {!pinnedSurfaceFirst ? pinnedSurface : null}
+            {!pinnedSurfaceFirst && !zenMode ? pinnedSurface : null}
           </div>
           {/* Floating dock overlays; bottom activity bar takes flow
               space between the shell row and the status bar. */}
-          <PinnedAppsHost />
-          {statusbarFull ? <AppFooter /> : null}
+          {zenMode ? null : <PinnedAppsHost />}
+          {statusbarFull && !zenMode ? <AppFooter /> : null}
         </ShellLayoutProvider>
       </SidebarProvider>
-      <FloatingOmnibar />
-      <ConnectionBanner />
+      {zenMode ? null : <FloatingOmnibar />}
+      {zenMode ? null : <ConnectionBanner />}
       <ClipboardSync />
       <McpUiCommandHost />
       <ContextProducers />
@@ -809,7 +904,7 @@ function DockflowShell() {
           <ShortcutSheetDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
         </Suspense>
       ) : null}
-      <Toaster />
+      {zenMode && zenSilentNotifications ? null : <Toaster />}
     </div>
   );
 }

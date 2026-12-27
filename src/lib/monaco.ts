@@ -103,6 +103,8 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
   const density = useSetting<string>('appearance.density');
   const motion = useSetting<string>('appearance.motion');
   const editorFontSize = useSetting<number>('editor.fontSize');
+  const zenMode = useAppStore((state) => state.zenMode);
+  const zenHideLineNumbers = useSetting<boolean>('general.zenHideLineNumbers');
   const { minimap, scrollbar, guides, padding, ...rest } = overrides;
   // biome-ignore lint/correctness/useExhaustiveDependencies: themeVars/density re-read CSS vars
   return useMemo<MonacoEditorOptions>(() => {
@@ -128,6 +130,7 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
       cursorSmoothCaretAnimation: reducedMotion ? 'off' : 'on',
       cursorWidth: 2,
       renderLineHighlight: 'gutter',
+      lineNumbers: zenMode && zenHideLineNumbers !== false ? 'off' : 'on',
       renderWhitespace: 'selection',
       renderControlCharacters: false,
       occurrencesHighlight: 'singleFile',
@@ -170,7 +173,16 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
       ...rest,
     };
     return options;
-  }, [resolvedTheme, themeVars, density, motion, editorFontSize, JSON.stringify(overrides)]);
+  }, [
+    resolvedTheme,
+    themeVars,
+    density,
+    motion,
+    editorFontSize,
+    zenMode,
+    zenHideLineNumbers,
+    JSON.stringify(overrides),
+  ]);
 }
 
 /**

@@ -31,8 +31,8 @@
 - [ ] Secondary sidebar (auxiliary bar) right/left, hide/show (Ctrl+Alt+B), drag-resize
 - [ ] Panel bottom / left / right / top (workbench.panel.defaultLocation), hide/show (Ctrl+J), drag-resize
 - [ ] Panel maximised/restored (chevron), panel alignment centre/left/right/justify (workbench.panel.alignment)
-- [ ] Zen mode (Ctrl+K Z): all chrome hidden, centred editor, Esc/double-Esc exit, zenMode settings (hideLineNumbers, centerLayout, fullScreen, restore, silentNotifications)
-- [ ] Centred editor layout toggle
+- [x] Zen mode (Ctrl+K Z): all chrome hidden, centred editor, Esc exit, zenMode settings (hideLineNumbers, centerLayout, fullScreen, restore, silentNotifications) — 2026-12-27 general `general.zen*` settings + chord keybindings (`mod+k z`), edge areas snapshot/restore, unit-tested chords
+- [x] Centred editor layout toggle — 2026-12-27 `general.centeredLayout` + `general.centeredLayoutWidth`, `view.toggle-centered-layout` command, theme-managed
 - [ ] Full screen toggle (F11), window zoom in/out/reset (Ctrl+=/-/0) persisted
 - [ ] Layout presets via Customize Layout menu (activity bar, primary/secondary sidebar, panel, status bar toggles + positions)
 - [ ] Layout control in title bar (layout icon with region toggles, customise layout entry)
@@ -47,7 +47,7 @@
 - [ ] Quick pick / command palette styling: centred overlay, input, list, highlights, keybinding hints right-aligned
 - [ ] Dialogs: modal confirm with VS Code button styling, file/folder pickers
 - [ ] Welcome tab: getting-started walkthroughs, recent workspaces, start actions
-- [ ] Empty editor watermark: logo + keybinding hints (Show All Commands, Go to File, Find in Files, Start Debugging, Toggle Terminal)
+- [ ] Empty editor watermark: logo + keybinding hints (Show All Commands, Go to File, Find in Files, Start Debugging, Toggle Terminal) — hints for commands/go-to-file/terminal/sidebar/zen landed 2026-12-27 (`data-empty-watermark`); logo, find-in-files and debug hints remain
 - [ ] Settings Sync / accounts gear at activity bar bottom
 - [ ] Manage gear menu: Command Palette, Settings, Keyboard Shortcuts, Snippets, Themes, Language, Extensions, Profiles, Backup/Sync, Check for Updates, About
 - [ ] Accounts menu: sign in, sync status, profile switching

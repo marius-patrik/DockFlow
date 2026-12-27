@@ -11,7 +11,11 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
  * binding via `bindingLabel(commandId)` / `useKeybindingsVersion()`.
  *
  * Binding format: `mod+shift+k`, `mod+enter`, `alt+arrowleft`, … where
- * `mod` is Cmd on macOS / Ctrl elsewhere.
+ * `mod` is Cmd on macOS / Ctrl elsewhere. Chord bindings join two
+ * strokes with a space (`mod+k z`, VS Code style): the first stroke is
+ * held briefly; a matching second stroke runs the chord command,
+ * otherwise the first stroke's own command runs (after a short wait,
+ * or immediately when a non-matching key follows).
  */
 
 export interface KeyCommand {
@@ -114,6 +118,13 @@ export function bindingLabel(commandId: string): string {
 }
 
 export function formatBinding(binding: string): string {
+  return binding
+    .split(' ')
+    .map((stroke) => formatStroke(stroke))
+    .join(' ');
+}
+
+function formatStroke(binding: string): string {
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
   const parts = binding.split('+').map((part) => {
     switch (part) {
@@ -179,6 +190,36 @@ export function setKeybindingCapture(active: boolean) {
   captureActive = active;
 }
 
+const CHORD_TIMEOUT_MS = 500;
+let pendingChord: { stroke: string; typing: boolean; timer: ReturnType<typeof setTimeout> } | null =
+  null;
+
+function clearPendingChord() {
+  if (pendingChord) clearTimeout(pendingChord.timer);
+  pendingChord = null;
+}
+
+/** True when some command's binding starts with `stroke` as chord prefix. */
+export function isChordPrefix(stroke: string): boolean {
+  for (const command of commands.values()) {
+    if (!command.handler) continue;
+    const binding = bindingFor(command.id);
+    if (binding.startsWith(`${stroke} `)) return true;
+  }
+  return false;
+}
+
+function runBoundCommand(binding: string, typing: boolean): boolean {
+  for (const command of commands.values()) {
+    if (!command.handler) continue;
+    if (bindingFor(command.id) !== binding) continue;
+    if (typing && !binding.includes('mod') && !command.allowInInput) return false;
+    command.handler();
+    return true;
+  }
+  return false;
+}
+
 /** Binding strings currently bound to a handler (for iframe key forwarding). */
 export function listActiveBindings(): string[] {
   const bindings = new Set<string>();
@@ -195,17 +236,32 @@ export function listActiveBindings(): string[] {
  * from proxied browser iframes, where the parent never sees the event.
  */
 export function handleBinding(binding: string, typing = false): boolean {
-  if (captureActive) return false;
-  for (const command of commands.values()) {
-    if (!command.handler) continue;
-    if (bindingFor(command.id) !== binding) continue;
-    if (typing && !binding.includes('mod') && !command.allowInInput) {
-      return false;
-    }
-    command.handler();
+  if (captureActive) {
+    clearPendingChord();
+    return false;
+  }
+  if (pendingChord) {
+    const { stroke, typing: prefixTyping } = pendingChord;
+    clearPendingChord();
+    if (binding === 'escape') return true;
+    if (runBoundCommand(`${stroke} ${binding}`, typing || prefixTyping)) return true;
+    // Not a chord completion: the held stroke's own command runs now,
+    // then this key is processed normally below.
+    runBoundCommand(stroke, prefixTyping);
+  }
+  if (isChordPrefix(binding)) {
+    pendingChord = {
+      stroke: binding,
+      typing,
+      timer: setTimeout(() => {
+        const pending = pendingChord;
+        pendingChord = null;
+        if (pending) runBoundCommand(pending.stroke, pending.typing);
+      }, CHORD_TIMEOUT_MS),
+    };
     return true;
   }
-  return false;
+  return runBoundCommand(binding, typing);
 }
 
 /** Run a registered command by id (custom context-menu actions). */

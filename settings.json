@@ -666,6 +666,58 @@
           ]
         },
         {
+          "key": "general.centeredLayout",
+          "label": "Centred editor layout",
+          "description": "Centre the main area at a maximum width with margins on both sides. Zen mode can apply this on its own (general.zenCenterLayout).",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.centeredLayoutWidth",
+          "label": "Centred layout width (px)",
+          "description": "Maximum width of the main area in centred layout and in Zen mode.",
+          "type": "slider",
+          "default": 900,
+          "min": 480,
+          "max": 1600,
+          "step": 20
+        },
+        {
+          "key": "general.zenCenterLayout",
+          "label": "Zen mode: centre layout",
+          "description": "Entering Zen mode also centres the main area at the centred layout width.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.zenHideLineNumbers",
+          "label": "Zen mode: hide line numbers",
+          "description": "Hide editor line numbers while Zen mode is active.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "general.zenFullScreen",
+          "label": "Zen mode: full screen",
+          "description": "Entering Zen mode also requests browser full screen; leaving Zen exits it.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.zenRestore",
+          "label": "Zen mode: restore on reload",
+          "description": "Re-enter Zen mode on reload if it was active when the window closed.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "general.zenSilentNotifications",
+          "label": "Zen mode: silent notifications",
+          "description": "Hide toast notifications while Zen mode is active.",
+          "type": "boolean",
+          "default": true
+        },
+        {
           "key": "general.settingsButtonLocation",
           "label": "Settings button location",
           "description": "Where the button that opens Settings lives. Applies immediately. Seeds the shell layout; once you edit the shell layout the layout wins.",

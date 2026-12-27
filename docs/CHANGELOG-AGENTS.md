@@ -784,3 +784,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   truly nested lists from indent levels (previously flattened).
   Unit-tested round-trips + real typst compile verified. Parity
   22→26 checked.
+- 2026-12-27 Zen mode + centred layout (VS Code parity §1): chord
+  keybindings (`mod+k z`) in `src/lib/keybindings.ts`, general
+  `general.zen*`/`general.centeredLayout*` settings (theme-managed),
+  shell chrome + edge areas hide/restore, Esc exit, Monaco line
+  numbers follow zen, empty-workspace watermark hints. Note: a chord
+  prefix delays its own command by up to 500ms (palette `mod+k`).

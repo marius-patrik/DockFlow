@@ -90,6 +90,8 @@ interface AppState {
    * omnibar/language/settings location settings). */
   shellLayoutCustomized: boolean;
   shellEditMode: boolean;
+  /** Zen mode: all shell chrome hidden, main area centred (transient). */
+  zenMode: boolean;
   selectedShellInstance: string | null;
   /** Secondary panel area, mirrored from the Dockview edge group by
    * lib/layout (open = visible + expanded; tabs retained while closed).
@@ -134,6 +136,7 @@ interface AppState {
   setResolvedTheme: (theme: 'dark' | 'light') => void;
   setShellLayout: (config: ShellLayoutConfig, customized: boolean) => void;
   setShellEditMode: (edit: boolean) => void;
+  setZenMode: (zen: boolean) => void;
   setSelectedShellInstance: (instanceId: string | null) => void;
   setSecondaryState: (state: {
     open?: boolean;
@@ -182,6 +185,7 @@ export const useAppStore = create<AppState>()(
       shellLayout: defaultShellLayout(),
       shellLayoutCustomized: false,
       shellEditMode: false,
+      zenMode: false,
       selectedShellInstance: null,
       secondaryOpen: false,
       secondaryLocation: 'bottom',
@@ -244,6 +248,7 @@ export const useAppStore = create<AppState>()(
       setShellEditMode: (edit) =>
         set(edit ? { shellEditMode: true } : { shellEditMode: false, selectedShellInstance: null }),
       setSelectedShellInstance: (instanceId) => set({ selectedShellInstance: instanceId }),
+      setZenMode: (zen) => set({ zenMode: zen }),
       setSecondaryState: (state) =>
         set({
           ...(state.open !== undefined ? { secondaryOpen: state.open } : {}),
