@@ -324,7 +324,7 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'Shell',
     'collapsed-rail-button-size',
     'Collapsed rail button size',
-    'max(var(--chrome-element-height), 24px)',
+    'max(var(--chrome-element-height), var(--min-target-size))',
     20,
     64,
     1,
@@ -2398,6 +2398,10 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     max: 1.75,
     step: 0.05,
   },
+  // Target-size floor (§J): chrome element height, collapsed rail and
+  // the global button minimum all floor at this token; the geometry
+  // probe asserts it. Stock 24px = WCAG 2.2 AA; VS Code ships 22px.
+  length('Density', 'min-target-size', 'Minimum target size', '24px', 16, 64, 1),
   length('Density', 'density-control-height', 'Control height', '2rem', 1, 4, 0.125, 'rem'),
   length(
     'Density',
