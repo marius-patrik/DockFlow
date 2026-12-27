@@ -1604,6 +1604,53 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     blendOnly.sections.length === 1 && blendOnly.sections[0]!.passed >= 30,
     'blend matrix modes verified',
   );
+
+  // Slice 20: filter-by-filter verification (§35)
+  const filterCatalogue = await caller.filterCatalogue();
+  assert(
+    filterCatalogue.summary.total === 115 && filterCatalogue.filters.length === 115,
+    'filter catalogue complete',
+  );
+  const oil = await caller.filterCatalogue({ query: 'oil' });
+  assert(oil.filters.length === 1 && oil.filters[0]!.id === 'oil-paint', 'filter catalogue search');
+  const filterResults = await caller.verifyFilters();
+  assert(
+    filterResults.total === 115 && filterResults.failed === 0 && filterResults.passed === 115,
+    'every filter passes destructive + smart + masked verification',
+  );
+  const sketchOnly = await caller.verifyFilters({ group: 'Sketch' });
+  assert(
+    sketchOnly.groups.length === 1 && sketchOnly.passed === 14,
+    'sketch filter group verified',
+  );
+  const filterProbe = await caller.filterProbe({ id: 'stained-glass' });
+  assert(filterProbe.pass && filterProbe.maskRespected, 'single filter probe evidence');
+  const galleryDoc = await caller.create({
+    name: 'filter-gallery',
+    width: 64,
+    height: 48,
+    background: 'color',
+    backgroundColor: { r: 90, g: 140, b: 200 },
+  });
+  const galleryLayer = galleryDoc.layers[0]!.id;
+  const painted = await caller.applyFilter({
+    id: galleryDoc.id,
+    layerId: galleryLayer,
+    filter: 'flame',
+    params: { amount: 1, seed: 7, centerX: 0.5, centerY: 0.85 },
+  });
+  assert(painted.layers[0]!.pngBase64 !== galleryDoc.layers[0]!.pngBase64, 'gallery filter applies destructively');
+  const smartPainted = await caller.applyFilter({
+    id: galleryDoc.id,
+    layerId: galleryLayer,
+    filter: 'stained-glass',
+    params: { cellSize: 12, amount: 1, seed: 7 },
+    asSmartFilter: true,
+  });
+  assert(
+    smartPainted.layers[0]!.smartFilters?.some((f) => f.filter === 'stained-glass'),
+    'gallery filter applies as smart filter',
+  );
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.
@@ -1800,6 +1847,9 @@ for (const name of [
   'dockflow_image_toolProbe',
   'dockflow_image_verificationCatalogue',
   'dockflow_image_verifyMatrices',
+  'dockflow_image_filterCatalogue',
+  'dockflow_image_verifyFilters',
+  'dockflow_image_filterProbe',
 ])
   assert(
     imageTools.some((tool) => tool.name === name),
