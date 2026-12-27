@@ -1,9 +1,9 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { CurveOperator } from '@/lib/blender/evaluate-curve';
 import { curveStatistics } from '@/lib/blender/evaluate-curve';
 import type { BlenderCurve, CurveHandleType, CurveSplineType } from '@/lib/blender/scene-types';
+import { NumberField } from './NumberField';
 
 /** Curve properties (slice 7): geometry (bevel/extrude/resolution),
  * per-spline type/cyclic/order, point radius/tilt/handle, and the
@@ -14,27 +14,6 @@ interface Props {
   onUpdateCurve: (curve: BlenderCurve) => void;
   onCurveOperator: (operator: CurveOperator) => void;
   onConvertToMesh: () => void;
-}
-
-function NumberField(props: {
-  label: string;
-  value: number;
-  step?: string;
-  onChange: (value: number) => void;
-}) {
-  const id = useId();
-  return (
-    <label htmlFor={id} className="block text-xs text-muted-foreground">
-      {props.label}
-      <Input
-        id={id}
-        type="number"
-        step={props.step ?? '0.05'}
-        value={Number(props.value.toFixed(4))}
-        onChange={(e) => props.onChange(Number(e.target.value) || 0)}
-      />
-    </label>
-  );
 }
 
 export function CurveProperties({ curve, onUpdateCurve, onCurveOperator, onConvertToMesh }: Props) {

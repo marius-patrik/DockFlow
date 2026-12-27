@@ -3,7 +3,6 @@ import { BrushAssetShelf } from '@/components/blender/BrushAssetShelf';
 import { BrushTextureControls } from '@/components/blender/BrushTextureControls';
 import { FalloffCurveEditor } from '@/components/blender/FalloffCurveEditor';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { BrushAsset } from '@/lib/blender/brush-assets';
 import type { BlenderMesh, Vec3 } from '@/lib/blender/scene-types';
 import {
@@ -22,6 +21,7 @@ import type {
   SculptTrimMode,
 } from '@/lib/blender/sculpt-advanced';
 import { multiresStatistics, type SculptMultiresOperator } from '@/lib/blender/sculpt-multires';
+import { NumberField } from './NumberField';
 
 /** Sculpt properties (slice 14): brush picker + radius/strength/
  * falloff/spacing/plane/autosmooth, symmetry, mask + face-set
@@ -47,27 +47,6 @@ interface Props {
 }
 
 const selectClass = 'h-9 w-full rounded-md border border-input bg-background px-2 text-sm';
-
-function NumberField(props: {
-  label: string;
-  value: number;
-  step?: string;
-  onChange: (value: number) => void;
-}) {
-  const id = useId();
-  return (
-    <label htmlFor={id} className="block text-xs text-muted-foreground">
-      {props.label}
-      <Input
-        id={id}
-        type="number"
-        step={props.step ?? '0.05'}
-        value={Number(props.value.toFixed(4))}
-        onChange={(e) => props.onChange(Number(e.target.value) || 0)}
-      />
-    </label>
-  );
-}
 
 const brushLabel = (type: string) =>
   type.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());

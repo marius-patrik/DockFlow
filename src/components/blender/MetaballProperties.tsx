@@ -1,6 +1,5 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import type { MetaballOperator } from '@/lib/blender/evaluate-metaball';
 import { metaballStatistics } from '@/lib/blender/evaluate-metaball';
 import type {
@@ -9,6 +8,7 @@ import type {
   MetaballElementType,
   Vec3,
 } from '@/lib/blender/scene-types';
+import { NumberField } from './NumberField';
 
 /** Metaball properties (slice 8): threshold/resolution/display for
  * the family basis, per-element type/position/radius/stiffness/size/
@@ -24,27 +24,6 @@ interface Props {
 }
 
 const ELEMENT_TYPES: MetaballElementType[] = ['ball', 'capsule', 'plane', 'ellipsoid', 'cube'];
-
-function NumberField(props: {
-  label: string;
-  value: number;
-  step?: string;
-  onChange: (value: number) => void;
-}) {
-  const id = useId();
-  return (
-    <label htmlFor={id} className="block text-xs text-muted-foreground">
-      {props.label}
-      <Input
-        id={id}
-        type="number"
-        step={props.step ?? '0.05'}
-        value={Number(props.value.toFixed(4))}
-        onChange={(e) => props.onChange(Number(e.target.value) || 0)}
-      />
-    </label>
-  );
-}
 
 export function MetaballProperties({
   metaball,
