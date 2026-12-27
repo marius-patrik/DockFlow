@@ -830,4 +830,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title: 'Canonical TODO list: active work, backlog, decisions, done',
     surface: 'TODO.md',
   },
+  {
+    date: '2026-12-27',
+    title: 'TODO list lettered sections with stable item IDs (A1, B3…)',
+    surface: 'TODO.md',
+  },
 ];

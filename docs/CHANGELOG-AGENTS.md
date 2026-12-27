@@ -4391,3 +4391,7 @@ Older entries: `docs/maintenance-log-archive.md`.
   rule added: every completion/merge/request/decision updates TODO.md
   same-change, todo answers read from it complete. Duplicate stacking-
   themes paragraph in AGENTS.md merged to make room.
+- 2026-12-27: TODO.md format per Patrik 21:53 — sections lettered
+  A–I, every item numbered within its section with a stable ID
+  (A1, B3…); moving an item keeps its ID, IDs never reused, new items
+  take the next unused number. AGENTS TODO rule updated to match.
