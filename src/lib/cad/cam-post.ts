@@ -55,7 +55,10 @@ export function simulateCamToolpaths(input: {
   const gridY = Math.max(1, Math.ceil(sizeY / cell));
   const heights = new Float64Array(gridX * gridY).fill(stock.max[2]);
   const cylinder = setup.stock.kind === 'cylinder';
-  const centre: [number, number] = [(stock.min[0] + stock.max[0]) / 2, (stock.min[1] + stock.max[1]) / 2];
+  const centre: [number, number] = [
+    (stock.min[0] + stock.max[0]) / 2,
+    (stock.min[1] + stock.max[1]) / 2,
+  ];
   const inStock = (x: number, y: number) =>
     cylinder
       ? Math.hypot(x - centre[0], y - centre[1]) <= sizeX / 2
@@ -102,8 +105,10 @@ export function simulateCamToolpaths(input: {
         const z = a.z + (b.z - a.z) * t;
         for (const bounds of setup.fixtureBounds ?? [])
           if (
-            x >= bounds.min[0] && x <= bounds.max[0] &&
-            y >= bounds.min[1] && y <= bounds.max[1] &&
+            x >= bounds.min[0] &&
+            x <= bounds.max[0] &&
+            y >= bounds.min[1] &&
+            y <= bounds.max[1] &&
             z < bounds.max[2]
           ) {
             fixtureCollisions++;
@@ -161,24 +166,30 @@ export function simulateCamToolpaths(input: {
       remaining += Math.max(0, height - stock.min[2]) * cellArea;
       if (
         model &&
-        x >= model.min[0] && x <= model.max[0] &&
-        y >= model.min[1] && y <= model.max[1] &&
+        x >= model.min[0] &&
+        x <= model.max[0] &&
+        y >= model.min[1] &&
+        y <= model.max[1] &&
         height < model.min[2] - 0.01
       )
         gougeCells++;
       for (const bounds of setup.avoidBounds ?? [])
         if (
-          x >= bounds.min[0] && x <= bounds.max[0] &&
-          y >= bounds.min[1] && y <= bounds.max[1] &&
+          x >= bounds.min[0] &&
+          x <= bounds.max[0] &&
+          y >= bounds.min[1] &&
+          y <= bounds.max[1] &&
           height < bounds.max[2] - 0.01
         )
           gougeCells++;
     }
 
   const warnings: string[] = [];
-  if (gougeCells > 0) warnings.push(`${gougeCells} cells cut below the model / into avoid surfaces (gouge)`);
+  if (gougeCells > 0)
+    warnings.push(`${gougeCells} cells cut below the model / into avoid surfaces (gouge)`);
   if (holderCollisions > 0) warnings.push(`${holderCollisions} holder collision samples`);
-  if (rapidInStockMoves > 0) warnings.push(`${rapidInStockMoves} rapid moves end inside remaining stock`);
+  if (rapidInStockMoves > 0)
+    warnings.push(`${rapidInStockMoves} rapid moves end inside remaining stock`);
   if (fixtureCollisions > 0) warnings.push(`${fixtureCollisions} fixture collision samples`);
 
   return {
@@ -269,9 +280,10 @@ export function postProcessCam(input: {
                 ? 'G85'
                 : 'G81';
       const first = op.drill.points[0];
-      const q = op.drill.cycle === 'peck' || op.drill.cycle === 'chip-break'
-        ? ` Q${fmt(op.drill.peckMm ?? 2)}`
-        : '';
+      const q =
+        op.drill.cycle === 'peck' || op.drill.cycle === 'chip-break'
+          ? ` Q${fmt(op.drill.peckMm ?? 2)}`
+          : '';
       push(
         `${cycleCode} X${fmt(first[0])} Y${fmt(first[1])} Z${fmt(op.drill.depthZMm)} R${fmt(op.drill.retractZMm)}${q} F${op.feedMmMin}`,
       );

@@ -1,11 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import {
   applyCamTemplate,
+  CAM_MACHINES,
+  CAM_TOOL_LIBRARY,
   camSetupHash,
   camSetupStale,
   camSpeedsFeeds,
-  CAM_MACHINES,
-  CAM_TOOL_LIBRARY,
   exportCamTools,
   generateCamToolpaths,
   importCamTools,
@@ -16,7 +16,10 @@ import { camSetupSheet, postProcessCam, simulateCamToolpaths } from '../../src/l
 import type { CadCamSetup, CadDesign } from '../../src/lib/cad-types';
 
 const design: CadDesign = { version: 1, units: 'mm', features: [] };
-const modelBounds = { min: [-25, -15, 0] as [number, number, number], max: [25, 15, 10] as [number, number, number] };
+const modelBounds = {
+  min: [-25, -15, 0] as [number, number, number],
+  max: [25, 15, 10] as [number, number, number],
+};
 
 function setup(): CadCamSetup {
   return {
@@ -62,7 +65,15 @@ function setup(): CadCamSetup {
         name: 'Drill',
         kind: 'drill',
         toolId: 'drill5',
-        geometry: { kind: 'points', points: [[-20, -10], [20, -10], [20, 10], [-20, 10]] },
+        geometry: {
+          kind: 'points',
+          points: [
+            [-20, -10],
+            [20, -10],
+            [20, 10],
+            [-20, 10],
+          ],
+        },
         depthMm: 12,
         drillCycle: 'peck',
         peckMm: 3,
@@ -92,7 +103,12 @@ describe('cad cam engine', () => {
   });
 
   test('polygon offset insets and collapses honestly', () => {
-    const rect: Array<[number, number]> = [[-15, -10], [15, -10], [15, 10], [-15, 10]];
+    const rect: Array<[number, number]> = [
+      [-15, -10],
+      [15, -10],
+      [15, 10],
+      [-15, 10],
+    ];
     const inset = offsetPolygon(rect, -3)!;
     expect(Math.max(...inset.map((p) => p[0]))).toBeCloseTo(12);
     expect(offsetPolygon(rect, -11)).toBeNull();
@@ -146,7 +162,11 @@ describe('cad cam engine', () => {
   test('posts: fanuc canned cycle, grbl expanded, setup sheet', () => {
     const current = setup();
     const result = generateCamToolpaths({ design, setup: current, modelBounds });
-    const fanuc = postProcessCam({ setup: current, result, options: { postId: 'fanuc', programNumber: 42 } });
+    const fanuc = postProcessCam({
+      setup: current,
+      result,
+      options: { postId: 'fanuc', programNumber: 42 },
+    });
     expect(fanuc.gcode).toContain('O42');
     expect(fanuc.gcode).toContain('G83');
     expect(fanuc.gcode).toContain('M6');

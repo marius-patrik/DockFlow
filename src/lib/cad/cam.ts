@@ -75,7 +75,16 @@ export const CAM_MACHINES: CadCamMachine[] = [
   machine('haas-vf2', 'Haas VF-2 class mill', 'mill', 3, [762, 406, 508], 8100, 12700, 'haas'),
   machine('grbl-router', 'GRBL CNC router', 'mill', 3, [800, 800, 120], 24000, 5000, 'grbl'),
   machine('marlin-printer-mill', 'Marlin mill', 'mill', 3, [300, 300, 100], 10000, 3000, 'marlin'),
-  machine('mazak-millturn', 'Mazak mill-turn', 'mill-turn', 5, [500, 500, 500], 12000, 10000, 'mazak'),
+  machine(
+    'mazak-millturn',
+    'Mazak mill-turn',
+    'mill-turn',
+    5,
+    [500, 500, 500],
+    12000,
+    10000,
+    'mazak',
+  ),
   machine('lathe-2axis', 'Generic 2-axis lathe', 'turn', 3, [300, 200, 200], 4000, 5000, 'fanuc'),
 ];
 
@@ -139,7 +148,9 @@ export function camSpeedsFeeds(
   if (toolDef.kind === 'tap') feed = spindleRpm * (toolDef.threadPitchMm ?? 1);
   else if (toolDef.kind === 'drill' || toolDef.kind === 'boring-bar')
     feed = spindleRpm * preset.drillFeedPerRevMm * clamp(diameter / 6, 0.5, 2);
-  else feed = spindleRpm * Math.max(toolDef.flutes, 1) * preset.chipLoadMm * clamp(diameter / 6, 0.4, 1.6);
+  else
+    feed =
+      spindleRpm * Math.max(toolDef.flutes, 1) * preset.chipLoadMm * clamp(diameter / 6, 0.4, 1.6);
   const feedMmMin = Math.round(clamp(feed, 10, machineDef.maxFeedMmMin));
   return {
     spindleRpm,
@@ -187,7 +198,14 @@ export function applyCamTemplate(
   operation: CadCamOperation,
   template: CadCamOperationTemplate,
 ): CadCamOperation {
-  return { ...operation, ...template.params, id: operation.id, name: operation.name, kind: operation.kind, geometry: operation.geometry };
+  return {
+    ...operation,
+    ...template.params,
+    id: operation.id,
+    name: operation.name,
+    kind: operation.kind,
+    geometry: operation.geometry,
+  };
 }
 
 export function resolveStockBounds(
@@ -262,7 +280,10 @@ export function geometryPolygon(geometry: CadCamGeometry): Pt[] | null {
     const points: Pt[] = [];
     for (let i = 0; i < 64; i++) {
       const a = (i / 64) * Math.PI * 2;
-      points.push([geometry.cx + Math.cos(a) * geometry.radius, geometry.cy + Math.sin(a) * geometry.radius]);
+      points.push([
+        geometry.cx + Math.cos(a) * geometry.radius,
+        geometry.cy + Math.sin(a) * geometry.radius,
+      ]);
     }
     return points;
   }
@@ -322,7 +343,11 @@ function pathLength(points: Pt[], closed: boolean): number {
 }
 
 /** Sample a polyline at arc-length positions (for tabs / trochoids). */
-function samplePath(points: Pt[], closed: boolean, step: number): Array<{ p: Pt; s: number; dir: Pt }> {
+function samplePath(
+  points: Pt[],
+  closed: boolean,
+  step: number,
+): Array<{ p: Pt; s: number; dir: Pt }> {
   const total = pathLength(points, closed);
   const samples: Array<{ p: Pt; s: number; dir: Pt }> = [];
   const count = closed ? points.length : points.length - 1;
@@ -345,7 +370,11 @@ function samplePath(points: Pt[], closed: boolean, step: number): Array<{ p: Pt;
     const last = points[points.length - 1];
     const prev = points[points.length - 2] ?? last;
     const seg = Math.hypot(last[0] - prev[0], last[1] - prev[1]) || 1;
-    samples.push({ p: last, s: total, dir: [(last[0] - prev[0]) / seg, (last[1] - prev[1]) / seg] });
+    samples.push({
+      p: last,
+      s: total,
+      dir: [(last[0] - prev[0]) / seg, (last[1] - prev[1]) / seg],
+    });
   }
   return samples;
 }
@@ -423,7 +452,10 @@ class MoveBuilder {
     const samples = samplePath(points, closed, step);
     const tabCentres =
       options.tabs && options.tabs.count > 0
-        ? Array.from({ length: options.tabs.count }, (_, i) => ((i + 0.5) / options.tabs!.count) * total)
+        ? Array.from(
+            { length: options.tabs.count },
+            (_, i) => ((i + 0.5) / options.tabs!.count) * total,
+          )
         : [];
     let first = true;
     for (const sample of samples) {
@@ -437,7 +469,8 @@ class MoveBuilder {
       }
       let [x, y] = sample.p;
       if (options.trochoidMm) {
-        const amp = (options.trochoidMm / 2) * Math.sin((sample.s / options.trochoidMm) * Math.PI * 2);
+        const amp =
+          (options.trochoidMm / 2) * Math.sin((sample.s / options.trochoidMm) * Math.PI * 2);
         x += -sample.dir[1] * amp;
         y += sample.dir[0] * amp;
       }
@@ -451,18 +484,20 @@ class MoveBuilder {
   }
 }
 
-function generateOperation(
-  ctx: GenContext,
-  op: CadCamOperation,
-): CadCamOperationResult {
+function generateOperation(ctx: GenContext, op: CadCamOperation): CadCamOperationResult {
   const warnings: string[] = [];
   const toolDef = ctx.tools.find((t) => t.id === op.toolId) ?? ctx.tools[0];
   if (!toolDef) throw new Error(`operation ${op.name}: no tools available`);
-  if (toolDef.id !== op.toolId) warnings.push(`tool ${op.toolId} not in library, used ${toolDef.name}`);
+  if (toolDef.id !== op.toolId)
+    warnings.push(`tool ${op.toolId} not in library, used ${toolDef.name}`);
   const speeds = camSpeedsFeeds(toolDef, ctx.setup.materialId, ctx.machine);
   const feed = Math.round(clamp(op.feedMmMin ?? speeds.feedMmMin, 1, ctx.machine.maxFeedMmMin));
-  const plungeFeed = Math.round(clamp(op.plungeFeedMmMin ?? speeds.plungeFeedMmMin, 1, ctx.machine.maxFeedMmMin));
-  const spindle = Math.round(clamp(op.spindleRpm ?? speeds.spindleRpm, 10, ctx.machine.maxSpindleRpm));
+  const plungeFeed = Math.round(
+    clamp(op.plungeFeedMmMin ?? speeds.plungeFeedMmMin, 1, ctx.machine.maxFeedMmMin),
+  );
+  const spindle = Math.round(
+    clamp(op.spindleRpm ?? speeds.spindleRpm, 10, ctx.machine.maxSpindleRpm),
+  );
   const topZ = op.topZMm ?? ctx.stock.max[2];
   const safeZ = topZ + clamp(op.safeZMm ?? 5, 0.5, 200);
   const depth = clamp(op.depthMm, 0.01, 1000);
@@ -496,7 +531,11 @@ function generateOperation(
           };
       for (const z of passes) {
         let row = 0;
-        for (let y = bounds.minY + radius * 0.5; y <= bounds.maxY - radius * 0.2; y += stepover * 1.6, row++) {
+        for (
+          let y = bounds.minY + radius * 0.5;
+          y <= bounds.maxY - radius * 0.2;
+          y += stepover * 1.6, row++
+        ) {
           // One-direction (climb) rows with rapid return.
           builder.enter(bounds.minX - radius * 0.5, y, z);
           builder.feedTo(bounds.maxX + radius * 0.5, y, z);
@@ -609,7 +648,10 @@ function generateOperation(
       }
       const { cx, cy } = op.geometry;
       const orbit = Math.max(0.1, op.geometry.radius - radius - leave);
-      const pitch = op.kind === 'thread-mill' ? clamp(op.pitchMm ?? toolDef.threadPitchMm ?? 1, 0.1, 10) : stepdown;
+      const pitch =
+        op.kind === 'thread-mill'
+          ? clamp(op.pitchMm ?? toolDef.threadPitchMm ?? 1, 0.1, 10)
+          : stepdown;
       const turns = Math.max(1, Math.ceil(depth / pitch));
       const stepsPerTurn = 36;
       builder.enter(cx + orbit, cy, topZ + 1);
@@ -704,8 +746,10 @@ function generateOperation(
     const hits = builder.moves.filter(
       (m) =>
         m.type !== 'rapid' &&
-        m.x >= bounds.min[0] && m.x <= bounds.max[0] &&
-        m.y >= bounds.min[1] && m.y <= bounds.max[1] &&
+        m.x >= bounds.min[0] &&
+        m.x <= bounds.max[0] &&
+        m.y >= bounds.min[1] &&
+        m.y <= bounds.max[1] &&
         m.z < bounds.max[2],
     ).length;
     if (hits > 0) warnings.push(`${hits} cutting moves enter an avoid surface`);
@@ -719,12 +763,15 @@ function generateOperation(
   if (depth > toolDef.fluteLengthMm)
     warnings.push(`depth ${depth}mm exceeds flute length ${toolDef.fluteLengthMm}mm`);
   if (depth > toolDef.stickOutMm)
-    warnings.push(`depth ${depth}mm exceeds stick-out ${toolDef.stickOutMm}mm (holder collision risk)`);
+    warnings.push(
+      `depth ${depth}mm exceeds stick-out ${toolDef.stickOutMm}mm (holder collision risk)`,
+    );
 
   // Transform model coords into work coordinates.
-  const axes = /^[xyz]{3}$/.test(ctx.setup.wcs.axes) && new Set(ctx.setup.wcs.axes).size === 3
-    ? ctx.setup.wcs.axes
-    : 'xyz';
+  const axes =
+    /^[xyz]{3}$/.test(ctx.setup.wcs.axes) && new Set(ctx.setup.wcs.axes).size === 3
+      ? ctx.setup.wcs.axes
+      : 'xyz';
   const origin = ctx.setup.wcs.originMm;
   const toWcs = (m: CadCamMove): CadCamMove => {
     const model = [m.x - origin[0], m.y - origin[1], m.z - origin[2]];
@@ -806,8 +853,7 @@ export function generateCamToolpaths(input: {
     hash: camSetupHash(input.setup, tools, input.modelBounds),
     stockBounds: stock,
     operations,
-    totalTimeSeconds:
-      operations.reduce((sum, op) => sum + op.timeSeconds, 0) + toolChanges * 8,
+    totalTimeSeconds: operations.reduce((sum, op) => sum + op.timeSeconds, 0) + toolChanges * 8,
     toolChanges,
     warnings,
   };

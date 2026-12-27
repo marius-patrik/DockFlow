@@ -58,10 +58,10 @@ import {
 } from '../lib/cad/simulation';
 import { solveSketch } from '../lib/cad/solve-sketch';
 import type {
-  CadConstraint,
   CadCamBounds,
   CadCamResult,
   CadCamSetup,
+  CadConstraint,
   CadDesign,
   CadGenerativeOutcome,
   CadGenerativeStudy,
@@ -72,10 +72,10 @@ import type {
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { assemblyRequest, hasAssembly } from './cad-assembly';
 import {
+  camSetupInput,
   constraintInput,
   designInput,
   entityInput,
-  camSetupInput,
   generativeStudyInput,
   num,
   pointRefInput,
@@ -298,10 +298,7 @@ function generativeCombos(study: CadGenerativeStudy) {
 }
 
 /** Model bounds from a kernel recompute, for CAM stock-from-body. */
-async function camModelBounds(
-  userId: string,
-  document: CadDesign,
-): Promise<CadCamBounds | null> {
+async function camModelBounds(userId: string, document: CadDesign): Promise<CadCamBounds | null> {
   if (!cadKernelInstalled() || document.features.length === 0) return null;
   try {
     const prepared = prepareDesignWithReport(document);

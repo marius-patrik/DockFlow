@@ -595,8 +595,15 @@ export const camToolInput = z.object({
   id: featureId,
   name: featureName,
   kind: z.enum([
-    'flat-endmill', 'ball-endmill', 'bull-nose', 'drill', 'tap',
-    'chamfer', 'v-bit', 'turning', 'boring-bar',
+    'flat-endmill',
+    'ball-endmill',
+    'bull-nose',
+    'drill',
+    'tap',
+    'chamfer',
+    'v-bit',
+    'turning',
+    'boring-bar',
   ]),
   diameterMm: num.positive(),
   cornerRadiusMm: num.min(0).optional(),
@@ -612,13 +619,34 @@ export const camToolInput = z.object({
   angleDeg: num.min(1).max(179).optional(),
 });
 const camGeometryInput = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('rect'), x: num, y: num, width: num.positive(), height: num.positive() }),
+  z.object({
+    kind: z.literal('rect'),
+    x: num,
+    y: num,
+    width: num.positive(),
+    height: num.positive(),
+  }),
   z.object({ kind: z.literal('circle'), cx: num, cy: num, radius: num.positive() }),
-  z.object({ kind: z.literal('polygon'), points: z.array(z.tuple([num, num])).min(3).max(2000) }),
-  z.object({ kind: z.literal('points'), points: z.array(z.tuple([num, num])).min(1).max(2000) }),
+  z.object({
+    kind: z.literal('polygon'),
+    points: z
+      .array(z.tuple([num, num]))
+      .min(3)
+      .max(2000),
+  }),
+  z.object({
+    kind: z.literal('points'),
+    points: z
+      .array(z.tuple([num, num]))
+      .min(1)
+      .max(2000),
+  }),
   z.object({
     kind: z.literal('polyline'),
-    points: z.array(z.tuple([num, num])).min(2).max(5000),
+    points: z
+      .array(z.tuple([num, num]))
+      .min(2)
+      .max(5000),
     closed: z.boolean().optional(),
   }),
 ]);
@@ -653,8 +681,17 @@ const camOperationParams = {
   suppressed: z.boolean().optional(),
 };
 const camOperationKind = z.enum([
-  'face', 'adaptive-clearing', 'pocket', 'contour', 'slot', 'thread-mill',
-  'bore', 'engrave', 'trace', 'chamfer', 'drill',
+  'face',
+  'adaptive-clearing',
+  'pocket',
+  'contour',
+  'slot',
+  'thread-mill',
+  'bore',
+  'engrave',
+  'trace',
+  'chamfer',
+  'drill',
 ]);
 export const camSetupInput = z.object({
   id: featureId,
@@ -692,7 +729,11 @@ export const camTemplateInput = z.object({
   id: featureId,
   name: featureName,
   kind: camOperationKind,
-  params: z.object({ ...camOperationParams, toolId: featureId.optional(), depthMm: num.positive().optional() }),
+  params: z.object({
+    ...camOperationParams,
+    toolId: featureId.optional(),
+    depthMm: num.positive().optional(),
+  }),
 });
 
 export const designInput = z

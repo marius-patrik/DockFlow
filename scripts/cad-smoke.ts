@@ -1260,25 +1260,47 @@ check(
 const camSetup = {
   id: 'smoke-setup',
   name: 'Smoke setup',
-  stock: { kind: 'from-body' as const, sizeMm: [54, 34, 12] as [number, number, number], offsetMm: [2, 2, 2] as [number, number, number] },
+  stock: {
+    kind: 'from-body' as const,
+    sizeMm: [54, 34, 12] as [number, number, number],
+    offsetMm: [2, 2, 2] as [number, number, number],
+  },
   wcs: { originMm: [0, 0, 12] as [number, number, number], axes: 'xyz', offsetCode: 'G54' },
   machineId: 'mill-3axis',
   materialId: 'aluminium-6061',
   operations: [
     {
-      id: 'face', name: 'Face', kind: 'face' as const, toolId: 'em10-flat',
+      id: 'face',
+      name: 'Face',
+      kind: 'face' as const,
+      toolId: 'em10-flat',
       geometry: { kind: 'rect' as const, x: -27, y: -17, width: 54, height: 34 },
       depthMm: 2,
     },
     {
-      id: 'pocket', name: 'Pocket', kind: 'pocket' as const, toolId: 'em6-flat',
+      id: 'pocket',
+      name: 'Pocket',
+      kind: 'pocket' as const,
+      toolId: 'em6-flat',
       geometry: { kind: 'rect' as const, x: -15, y: -10, width: 30, height: 20 },
-      depthMm: 5, stepdownMm: 2.5,
+      depthMm: 5,
+      stepdownMm: 2.5,
     },
     {
-      id: 'drill', name: 'Drill', kind: 'drill' as const, toolId: 'drill5',
-      geometry: { kind: 'points' as const, points: [[-20, -10], [20, 10]] as Array<[number, number]> },
-      depthMm: 12, drillCycle: 'peck' as const, peckMm: 3,
+      id: 'drill',
+      name: 'Drill',
+      kind: 'drill' as const,
+      toolId: 'drill5',
+      geometry: {
+        kind: 'points' as const,
+        points: [
+          [-20, -10],
+          [20, 10],
+        ] as Array<[number, number]>,
+      },
+      depthMm: 12,
+      drillCycle: 'peck' as const,
+      peckMm: 3,
     },
   ],
 };
@@ -1289,7 +1311,8 @@ const camResult = generateCamToolpaths({
 });
 check(
   'cam toolpaths + time',
-  camResult.operations.length === 3 && camResult.totalTimeSeconds > 0 &&
+  camResult.operations.length === 3 &&
+    camResult.totalTimeSeconds > 0 &&
     camResult.operations.every((op) => op.moves.length > 2),
   `(${(camResult.totalTimeSeconds / 60).toFixed(2)} min, ${camResult.toolChanges} tools)`,
 );
@@ -1304,11 +1327,21 @@ check(
   camSim.removedVolumeMm3 > 0 && camSim.gougeCells === 0,
   `(${(camSim.removedVolumeMm3 / 1000).toFixed(2)} cm3 removed)`,
 );
-const fanucPost = postProcessCam({ setup: camSetup, result: camResult, options: { postId: 'fanuc' } });
-const grblPost = postProcessCam({ setup: camSetup, result: camResult, options: { postId: 'grbl' } });
+const fanucPost = postProcessCam({
+  setup: camSetup,
+  result: camResult,
+  options: { postId: 'fanuc' },
+});
+const grblPost = postProcessCam({
+  setup: camSetup,
+  result: camResult,
+  options: { postId: 'grbl' },
+});
 check(
   'cam posts fanuc canned / grbl expanded',
-  fanucPost.gcode.includes('G83') && !grblPost.gcode.includes('G83') && grblPost.gcode.includes('M2'),
+  fanucPost.gcode.includes('G83') &&
+    !grblPost.gcode.includes('G83') &&
+    grblPost.gcode.includes('M2'),
 );
 
 // MCP projection: cad procedures are tools.

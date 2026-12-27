@@ -17,6 +17,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Three from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { AssemblySection } from '@/components/cad/AssemblySection';
+import { CamSection } from '@/components/cad/CamSection';
 import { GenerativeSection } from '@/components/cad/GenerativeSection';
 import { HistorySection } from '@/components/cad/HistorySection';
 import { MaterialsSection } from '@/components/cad/MaterialsSection';
@@ -1884,6 +1885,7 @@ export function CadPanel() {
         />
         <SimulationSection design={design} onChange={applyDesign} onNotice={setError} />
         <GenerativeSection design={design} onChange={applyDesign} onNotice={setError} />
+        <CamSection design={design} onChange={applyDesign} onNotice={setError} />
         <AssemblySection
           design={design}
           savedDesigns={list.data ?? []}
