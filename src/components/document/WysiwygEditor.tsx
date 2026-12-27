@@ -50,17 +50,40 @@ import {
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { HexColorPicker } from 'react-colorful';
 import { useTranslation } from 'react-i18next';
+import { DocumentEditingBar } from '@/components/document/DocumentEditingBar';
 import {
   DocumentFindBar,
   type DocumentFindMode,
   FindHighlightExtension,
   findEditorMatches,
 } from '@/components/document/DocumentFindBar';
+import {
+  autoFormatDocument,
+  EditingHighlightExtension,
+  type EditingRange,
+  loadAutoCorrectOptions,
+  loadUserAutoText,
+  saveAutoCorrectOptions,
+  saveUserAutoText,
+  selectAllObjects,
+  selectSimilarFormatting,
+  setEditingHighlight,
+} from '@/components/document/document-editing';
 import { HoverAnimatedIcon, toolbarAnimatedIcon } from '@/components/pdf/animated-icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Slider } from '@/components/ui/slider';
 import type { PageSetup } from '@/lib/document';
+import {
+  type AutoCorrectOptions,
+  autoCorrectBeforeCursor,
+  EXTEND_LEVELS,
+  expandAutoText,
+  extendRangeAt,
+  paragraphRangeAt,
+  sentenceRangeAt,
+  wordRangeAt,
+} from '@/lib/document/autocorrect';
 import { type ChangeCaseMode, changeCase } from '@/lib/document/change-case';
 import {
   characterFormatStyle,
@@ -791,6 +814,23 @@ export function WysiwygEditor({
 }: Props) {
   const { t } = useTranslation();
   const [findMode, setFindMode] = useState<DocumentFindMode | null>(null);
+  const [editingOpen, setEditingOpen] = useState(false);
+  const [autoCorrectOptions, setAutoCorrectOptions] =
+    useState<AutoCorrectOptions>(loadAutoCorrectOptions);
+  const [userAutoText, setUserAutoText] = useState<Record<string, string>>(loadUserAutoText);
+  const [undoLabels, setUndoLabels] = useState<string[]>([]);
+  const autoCorrectRef = useRef(autoCorrectOptions);
+  autoCorrectRef.current = autoCorrectOptions;
+  const userAutoTextRef = useRef(userAutoText);
+  userAutoTextRef.current = userAutoText;
+  const extendRef = useRef<{ level: number; anchor: number }>({ level: -1, anchor: 0 });
+  const rectRangesRef = useRef<EditingRange[]>([]);
+  const lastEditRef = useRef<
+    | { kind: 'text'; text: string; marks: never[] }
+    | { kind: 'mark'; name: string; attrs: Record<string, unknown> }
+    | null
+  >(null);
+  const undoGroupRef = useRef<{ label: string; at: number }>({ label: '', at: 0 });
   const [linkOpen, setLinkOpen] = useState(false);
   const [showMarks, setShowMarks] = useState(false);
   const [sortHeaderRow, setSortHeaderRow] = useState(false);
@@ -860,6 +900,7 @@ export function WysiwygEditor({
       FormattingMarksExtension,
       StyleInstancesExtension,
       FindHighlightExtension,
+      EditingHighlightExtension,
       ListFormatExtension,
       Image.configure({ allowBase64: true }),
       TableKit.configure({ table: { resizable: true } }),
@@ -871,6 +912,84 @@ export function WysiwygEditor({
     ],
     content: (initialDoc as never) ?? { type: 'doc', content: [{ type: 'paragraph' }] },
     editorProps: {
+      // AutoCorrect as you type: on a word-boundary trigger, correct
+      // the completed word (capitalisation, replacements, math).
+      handleTextInput: (view, from, to, text) => {
+        if (from !== to || !/^[\s.,;:!?)]$/.test(text)) return false;
+        const $from = view.state.doc.resolve(from);
+        if (!$from.parent.isTextblock) return false;
+        const before = $from.parent.textBetween(0, $from.parentOffset, undefined, '￼');
+        const edit = autoCorrectBeforeCursor(before, autoCorrectRef.current);
+        if (!edit) return false;
+        const start = from - edit.fromEnd;
+        const marks = view.state.doc.resolve(start).marks();
+        const tr = view.state.tr
+          .replaceWith(start, from, view.state.schema.text(edit.text, marks))
+          .setMeta('dockflow-autocorrect', true);
+        tr.setSelection(TextSelection.create(tr.doc, start + edit.text.length));
+        view.dispatch(tr);
+        return false;
+      },
+      handleDOMEvents: {
+        // Word click-count selection: double word, triple sentence,
+        // quadruple paragraph.
+        click: (view, event) => {
+          if (event.detail < 2 || event.altKey) return false;
+          const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+          if (!at) return false;
+          const $pos = view.state.doc.resolve(at.pos);
+          if (!$pos.parent.isTextblock) return false;
+          const blockText = $pos.parent.textBetween(0, $pos.parent.content.size, undefined, '￼');
+          const range =
+            event.detail === 2
+              ? wordRangeAt(blockText, $pos.parentOffset)
+              : event.detail === 3
+                ? sentenceRangeAt(blockText, $pos.parentOffset)
+                : paragraphRangeAt(blockText, $pos.parentOffset);
+          const start = $pos.start();
+          event.preventDefault();
+          view.dispatch(
+            view.state.tr.setSelection(
+              TextSelection.create(view.state.doc, start + range.from, start + range.to),
+            ),
+          );
+          view.focus();
+          return true;
+        },
+        // Rectangular selection: Alt+drag highlights one range per
+        // visual line; Delete removes them, Ctrl+C copies joined.
+        mousedown: (view, event) => {
+          if (!event.altKey) return false;
+          event.preventDefault();
+          const startX = event.clientX;
+          const startY = event.clientY;
+          const lineHeight = Number.parseFloat(getComputedStyle(view.dom).lineHeight) || 20;
+          const onMove = (move: MouseEvent) => {
+            const left = Math.min(startX, move.clientX);
+            const right = Math.max(startX, move.clientX);
+            const top = Math.min(startY, move.clientY);
+            const bottom = Math.max(startY, move.clientY);
+            const ranges: EditingRange[] = [];
+            for (let y = top; y <= bottom; y += lineHeight) {
+              const a = view.posAtCoords({ left, top: y });
+              const b = view.posAtCoords({ left: right, top: y });
+              if (a && b && a.pos !== b.pos) {
+                ranges.push({ from: Math.min(a.pos, b.pos), to: Math.max(a.pos, b.pos) });
+              }
+            }
+            rectRangesRef.current = ranges;
+            view.dispatch(view.state.tr.setMeta('documentEditingHighlight', ranges));
+          };
+          const onUp = () => {
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+            view.focus();
+          };
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+          return true;
+        },
+      },
       // Paste images/files straight into the document (data URLs; the
       // Image extension allows base64). Rich HTML/text paste keeps
       // Tiptap's default handling.
@@ -901,6 +1020,47 @@ export function WysiwygEditor({
         | { words: () => number; characters: () => number }
         | undefined;
       if (storage) callbacks.current.onCounts(storage.words(), storage.characters());
+    },
+    onTransaction: ({ transaction: tr }) => {
+      if (!tr.docChanged || tr.getMeta('history$')) return;
+      // Undo-dropdown labels + F4 repeat source, from the steps.
+      let label = 'Edit';
+      for (const step of tr.steps) {
+        const record = step as unknown as Record<string, unknown>;
+        const slice = record.slice as
+          | {
+              content: {
+                textBetween: (f: number, t: number) => string;
+                size: number;
+                firstChild: { marks: never[] } | null;
+              };
+            }
+          | undefined;
+        const mark = record.mark as
+          | { type: { name: string }; attrs: Record<string, unknown> }
+          | undefined;
+        if (mark) {
+          label = 'Formatting';
+          lastEditRef.current = { kind: 'mark', name: mark.type.name, attrs: mark.attrs };
+        } else if (slice && slice.content.size > 0) {
+          const inserted = slice.content.textBetween(0, slice.content.size);
+          label = inserted && inserted.length <= 2 ? 'Typing' : 'Insert';
+          if (inserted && !tr.getMeta('dockflow-autocorrect')) {
+            lastEditRef.current = {
+              kind: 'text',
+              text: inserted,
+              marks: slice.content.firstChild?.marks ?? [],
+            };
+          }
+        } else {
+          label = 'Delete';
+        }
+      }
+      if (tr.getMeta('dockflow-autocorrect')) label = 'AutoCorrect';
+      const now = Date.now();
+      const grouped = undoGroupRef.current.label === label && now - undoGroupRef.current.at < 1000;
+      undoGroupRef.current = { label, at: now };
+      if (!grouped) setUndoLabels((labels) => [...labels.slice(-49), label]);
     },
   });
 
@@ -985,6 +1145,109 @@ export function WysiwygEditor({
     if (!editor) return;
     const dom = editor.view.dom;
     const onKeyDown = (event: KeyboardEvent) => {
+      // Rectangular selection: Delete removes, Ctrl+C copies lines.
+      if (rectRangesRef.current.length > 0) {
+        if (event.key === 'Delete' || event.key === 'Backspace') {
+          event.preventDefault();
+          let tr = editor.state.tr;
+          for (const range of [...rectRangesRef.current].reverse()) {
+            tr = tr.delete(range.from, range.to);
+          }
+          rectRangesRef.current = [];
+          editor.view.dispatch(tr.setMeta('documentEditingHighlight', []));
+          return;
+        }
+        if ((event.ctrlKey || event.metaKey) && event.code === 'KeyC') {
+          event.preventDefault();
+          const lines = rectRangesRef.current.map((range) =>
+            editor.state.doc.textBetween(range.from, range.to, ' '),
+          );
+          void navigator.clipboard?.writeText(lines.join('\n'));
+          return;
+        }
+        if (event.key === 'Escape') {
+          rectRangesRef.current = [];
+          setEditingHighlight(editor, []);
+          return;
+        }
+      }
+      // F8 extend selection (word → sentence → paragraph → document),
+      // Shift+F8 shrink, Escape cancel.
+      if (event.code === 'F8') {
+        event.preventDefault();
+        const extend = extendRef.current;
+        if (extend.level < 0) {
+          extend.anchor = editor.state.selection.from;
+          extend.level = 0;
+        } else {
+          extend.level = event.shiftKey
+            ? Math.max(0, extend.level - 1)
+            : Math.min(EXTEND_LEVELS.length - 1, extend.level + 1);
+        }
+        const level = EXTEND_LEVELS[extend.level] ?? 'word';
+        if (level === 'document') {
+          editor.chain().focus().selectAll().run();
+        } else {
+          const $anchor = editor.state.doc.resolve(extend.anchor);
+          const blockText = $anchor.parent.textBetween(
+            0,
+            $anchor.parent.content.size,
+            undefined,
+            '￼',
+          );
+          const range = extendRangeAt(blockText, $anchor.parentOffset, level);
+          const start = $anchor.start();
+          editor
+            .chain()
+            .focus()
+            .setTextSelection({ from: start + range.from, to: start + range.to })
+            .run();
+        }
+        return;
+      }
+      if (event.key === 'Escape') extendRef.current.level = -1;
+      // F3 expands the AutoText entry named before the cursor.
+      if (event.code === 'F3') {
+        event.preventDefault();
+        const { from, empty } = editor.state.selection;
+        if (!empty) return;
+        const $from = editor.state.doc.resolve(from);
+        const before = $from.parent.textBetween(0, $from.parentOffset, undefined, '￼');
+        const words = before.split(/\s+/).filter(Boolean);
+        for (let take = Math.min(4, words.length); take >= 1; take -= 1) {
+          const name = words.slice(-take).join(' ');
+          const expansion = expandAutoText(name, userAutoTextRef.current);
+          if (expansion !== null) {
+            editor
+              .chain()
+              .focus()
+              .insertContentAt({ from: from - name.length, to: from }, expansion)
+              .run();
+            break;
+          }
+        }
+        return;
+      }
+      // F4 repeats the last edit (typed text or formatting mark).
+      if (event.code === 'F4') {
+        event.preventDefault();
+        const last = lastEditRef.current;
+        if (!last) return;
+        if (last.kind === 'mark') {
+          editor.chain().focus().toggleMark(last.name, last.attrs).run();
+        } else {
+          const { from, to } = editor.state.selection;
+          const tr = editor.state.tr.replaceWith(
+            from,
+            to,
+            editor.state.schema.text(last.text, last.marks),
+          );
+          tr.setSelection(TextSelection.create(tr.doc, from + last.text.length));
+          editor.view.dispatch(tr);
+          editor.commands.focus();
+        }
+        return;
+      }
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.code === 'Digit8') {
         event.preventDefault();
         toggleShowMarks();
@@ -2655,7 +2918,25 @@ export function WysiwygEditor({
             icon: toolbarAnimatedIcon(UndoIcon),
             shortcut: '⌘Z',
             separatorBefore: true,
-            onSelect: () => chain().undo().run(),
+            onSelect: () => {
+              chain().undo().run();
+              setUndoLabels((labels) => labels.slice(0, -1));
+            },
+            // Multi-level undo dropdown: undo N actions at once.
+            submenu: undoLabels.slice(-10).map((_, index, recent) => {
+              const count = index + 1;
+              const names = undoLabels.slice(-count).reverse().join(', ');
+              void recent;
+              return {
+                id: `edit.undo.${count}`,
+                label: `${t('document.undoActions', { count, defaultValue: `Undo ${count} actions` })}: ${names}`,
+                onSelect: () => {
+                  for (let i = 0; i < count; i += 1) editor.commands.undo();
+                  setUndoLabels((labels) => labels.slice(0, -count));
+                  editor.commands.focus();
+                },
+              };
+            }),
           },
           {
             id: 'edit.redo',
@@ -2663,6 +2944,56 @@ export function WysiwygEditor({
             icon: toolbarAnimatedIcon(RedoIcon),
             shortcut: '⇧⌘Z',
             onSelect: () => chain().redo().run(),
+          },
+          {
+            id: 'document.editing',
+            label: t('document.editing', 'Editing'),
+            separatorBefore: true,
+            submenu: [
+              {
+                id: 'document.editing.options',
+                label: t('document.editingOptions', 'AutoCorrect / AutoText / Selection…'),
+                checked: editingOpen,
+                onSelect: () => setEditingOpen((open) => !open),
+              },
+              {
+                id: 'document.editing.select-similar',
+                label: t('document.selectSimilar', 'Select text with similar formatting'),
+                onSelect: () => selectSimilarFormatting(editor),
+              },
+              {
+                id: 'document.editing.select-objects',
+                label: t('document.selectObjects', 'Select objects'),
+                onSelect: () => selectAllObjects(editor),
+              },
+              {
+                id: 'document.editing.extend',
+                label: t('document.extendSelection', 'Extend selection (F8)'),
+                shortcut: 'F8',
+                onSelect: () => {
+                  editor.commands.focus();
+                  editor.view.dom.dispatchEvent(
+                    new KeyboardEvent('keydown', { code: 'F8', bubbles: true }),
+                  );
+                },
+              },
+              {
+                id: 'document.editing.autoformat',
+                label: t('document.autoFormatDocument', 'AutoFormat document'),
+                onSelect: () => autoFormatDocument(editor, autoCorrectRef.current),
+              },
+              {
+                id: 'document.editing.repeat',
+                label: t('document.repeat', 'Repeat'),
+                shortcut: 'F4',
+                onSelect: () => {
+                  editor.commands.focus();
+                  editor.view.dom.dispatchEvent(
+                    new KeyboardEvent('keydown', { code: 'F4', bubbles: true }),
+                  );
+                },
+              },
+            ],
           },
           {
             id: 'document.zoom',
@@ -2765,6 +3096,23 @@ export function WysiwygEditor({
             {t('document.removeLink', 'Remove link')}
           </Button>
         </div>
+      ) : null}
+      {editingOpen && editor ? (
+        <DocumentEditingBar
+          editor={editor}
+          options={autoCorrectOptions}
+          onOptions={(options) => {
+            setAutoCorrectOptions(options);
+            saveAutoCorrectOptions(options);
+          }}
+          userAutoText={userAutoText}
+          onUserAutoText={(entries) => {
+            setUserAutoText(entries);
+            saveUserAutoText(entries);
+          }}
+          onAutoFormat={() => autoFormatDocument(editor, autoCorrectRef.current)}
+          onClose={() => setEditingOpen(false)}
+        />
       ) : null}
       {findMode && editor ? (
         <DocumentFindBar

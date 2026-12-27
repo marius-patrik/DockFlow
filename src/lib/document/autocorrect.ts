@@ -50,7 +50,11 @@ export function normalizeAutoCorrectOptions(raw: unknown): AutoCorrectOptions {
   const value = (raw ?? {}) as Partial<AutoCorrectOptions>;
   const bool = (v: unknown, fallback: boolean) => (typeof v === 'boolean' ? v : fallback);
   const exceptions = Array.isArray(value.exceptions)
-    ? [...new Set(value.exceptions.filter((v) => typeof v === 'string' && v.trim()).map((v) => v.trim()))].slice(0, 500)
+    ? [
+        ...new Set(
+          value.exceptions.filter((v) => typeof v === 'string' && v.trim()).map((v) => v.trim()),
+        ),
+      ].slice(0, 500)
     : [...DEFAULT_AUTOCORRECT_OPTIONS.exceptions];
   const replacements: Record<string, string> = {};
   if (value.replacements && typeof value.replacements === 'object') {
@@ -91,80 +95,164 @@ export const BUILTIN_REPLACEMENTS: Record<string, string> = {
   '5/8': '⅝',
   '7/8': '⅞',
   '+-': '±',
-  'teh': 'the',
-  'recieve': 'receive',
-  'adress': 'address',
-  'seperate': 'separate',
-  'occured': 'occurred',
-  'accomodate': 'accommodate',
-  'enviroment': 'environment',
-  'goverment': 'government',
-  'neccessary': 'necessary',
-  'untill': 'until',
-  'withing': 'within',
-  'writen': 'written',
-  'langage': 'language',
-  'publich': 'publish',
-  'realy': 'really',
-  'thier': 'their',
-  'wierd': 'weird',
-  'existance': 'existence',
-  'independant': 'independent',
-  'knowlege': 'knowledge',
-  'libary': 'library',
-  'maintainance': 'maintenance',
-  'noticable': 'noticeable',
-  'posession': 'possession',
-  'preferance': 'preference',
-  'refering': 'referring',
-  'remeber': 'remember',
-  'rythm': 'rhythm',
-  'succesful': 'successful',
-  'tommorrow': 'tomorrow',
-  'tounge': 'tongue',
-  'vaccuum': 'vacuum',
-  'wich': 'which',
+  teh: 'the',
+  recieve: 'receive',
+  adress: 'address',
+  seperate: 'separate',
+  occured: 'occurred',
+  accomodate: 'accommodate',
+  enviroment: 'environment',
+  goverment: 'government',
+  neccessary: 'necessary',
+  untill: 'until',
+  withing: 'within',
+  writen: 'written',
+  langage: 'language',
+  publich: 'publish',
+  realy: 'really',
+  thier: 'their',
+  wierd: 'weird',
+  existance: 'existence',
+  independant: 'independent',
+  knowlege: 'knowledge',
+  libary: 'library',
+  maintainance: 'maintenance',
+  noticable: 'noticeable',
+  posession: 'possession',
+  preferance: 'preference',
+  refering: 'referring',
+  remeber: 'remember',
+  rythm: 'rhythm',
+  succesful: 'successful',
+  tommorrow: 'tomorrow',
+  tounge: 'tongue',
+  vaccuum: 'vacuum',
+  wich: 'which',
 };
 
 /** Math AutoCorrect: \name and operator sequences (Word math autocorrect). */
 export const MATH_REPLACEMENTS: Record<string, string> = {
-  '\\alpha': 'α', '\\beta': 'β', '\\gamma': 'γ', '\\delta': 'δ',
-  '\\epsilon': 'ε', '\\zeta': 'ζ', '\\eta': 'η', '\\theta': 'θ',
-  '\\iota': 'ι', '\\kappa': 'κ', '\\lambda': 'λ', '\\mu': 'μ',
-  '\\nu': 'ν', '\\xi': 'ξ', '\\pi': 'π', '\\rho': 'ρ',
-  '\\sigma': 'σ', '\\tau': 'τ', '\\upsilon': 'υ', '\\phi': 'φ',
-  '\\chi': 'χ', '\\psi': 'ψ', '\\omega': 'ω',
-  '\\Alpha': 'Α', '\\Beta': 'Β', '\\Gamma': 'Γ', '\\Delta': 'Δ',
-  '\\Theta': 'Θ', '\\Lambda': 'Λ', '\\Pi': 'Π', '\\Sigma': 'Σ',
-  '\\Phi': 'Φ', '\\Psi': 'Ψ', '\\Omega': 'Ω',
-  '\\infty': '∞', '\\sum': '∑', '\\prod': '∏', '\\int': '∫',
-  '\\sqrt': '√', '\\partial': '∂', '\\nabla': '∇', '\\forall': '∀',
-  '\\exists': '∃', '\\in': '∈', '\\notin': '∉', '\\subset': '⊂',
-  '\\supset': '⊃', '\\cup': '∪', '\\cap': '∩', '\\emptyset': '∅',
-  '\\times': '×', '\\div': '÷', '\\pm': '±', '\\mp': '∓',
-  '\\leq': '≤', '\\geq': '≥', '\\neq': '≠', '\\approx': '≈',
-  '\\equiv': '≡', '\\propto': '∝', '\\angle': '∠', '\\perp': '⊥',
-  '\\parallel': '∥', '\\therefore': '∴', '\\because': '∵',
-  '\\rightarrow': '→', '\\leftarrow': '←', '\\Rightarrow': '⇒',
-  '\\Leftarrow': '⇐', '\\Leftrightarrow': '⇔',
-  '<=': '≤', '>=': '≥', '!=': '≠', '==': '≡', '~=': '≈',
-  '+-': '±', '-+': '∓', '...': '…',
+  '\\alpha': 'α',
+  '\\beta': 'β',
+  '\\gamma': 'γ',
+  '\\delta': 'δ',
+  '\\epsilon': 'ε',
+  '\\zeta': 'ζ',
+  '\\eta': 'η',
+  '\\theta': 'θ',
+  '\\iota': 'ι',
+  '\\kappa': 'κ',
+  '\\lambda': 'λ',
+  '\\mu': 'μ',
+  '\\nu': 'ν',
+  '\\xi': 'ξ',
+  '\\pi': 'π',
+  '\\rho': 'ρ',
+  '\\sigma': 'σ',
+  '\\tau': 'τ',
+  '\\upsilon': 'υ',
+  '\\phi': 'φ',
+  '\\chi': 'χ',
+  '\\psi': 'ψ',
+  '\\omega': 'ω',
+  '\\Alpha': 'Α',
+  '\\Beta': 'Β',
+  '\\Gamma': 'Γ',
+  '\\Delta': 'Δ',
+  '\\Theta': 'Θ',
+  '\\Lambda': 'Λ',
+  '\\Pi': 'Π',
+  '\\Sigma': 'Σ',
+  '\\Phi': 'Φ',
+  '\\Psi': 'Ψ',
+  '\\Omega': 'Ω',
+  '\\infty': '∞',
+  '\\sum': '∑',
+  '\\prod': '∏',
+  '\\int': '∫',
+  '\\sqrt': '√',
+  '\\partial': '∂',
+  '\\nabla': '∇',
+  '\\forall': '∀',
+  '\\exists': '∃',
+  '\\in': '∈',
+  '\\notin': '∉',
+  '\\subset': '⊂',
+  '\\supset': '⊃',
+  '\\cup': '∪',
+  '\\cap': '∩',
+  '\\emptyset': '∅',
+  '\\times': '×',
+  '\\div': '÷',
+  '\\pm': '±',
+  '\\mp': '∓',
+  '\\leq': '≤',
+  '\\geq': '≥',
+  '\\neq': '≠',
+  '\\approx': '≈',
+  '\\equiv': '≡',
+  '\\propto': '∝',
+  '\\angle': '∠',
+  '\\perp': '⊥',
+  '\\parallel': '∥',
+  '\\therefore': '∴',
+  '\\because': '∵',
+  '\\rightarrow': '→',
+  '\\leftarrow': '←',
+  '\\Rightarrow': '⇒',
+  '\\Leftarrow': '⇐',
+  '\\Leftrightarrow': '⇔',
+  '<=': '≤',
+  '>=': '≥',
+  '!=': '≠',
+  '==': '≡',
+  '~=': '≈',
+  '+-': '±',
+  '-+': '∓',
+  '...': '…',
 };
 
 const SUPERSCRIPTS: Record<string, string> = {
-  '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵',
-  '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '+': '⁺', '-': '⁻',
-  '(': '⁽', ')': '⁾', 'n': 'ⁿ', 'x': 'ˣ',
+  '0': '⁰',
+  '1': '¹',
+  '2': '²',
+  '3': '³',
+  '4': '⁴',
+  '5': '⁵',
+  '6': '⁶',
+  '7': '⁷',
+  '8': '⁸',
+  '9': '⁹',
+  '+': '⁺',
+  '-': '⁻',
+  '(': '⁽',
+  ')': '⁾',
+  n: 'ⁿ',
+  x: 'ˣ',
 };
 const SUBSCRIPTS: Record<string, string> = {
-  '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅',
-  '6': '₆', '7': '₇', '8': '₈', '9': '₉', '+': '₊', '-': '₋',
-  '(': '₍', ')': '₎', 'a': 'ₐ', 'e': 'ₑ', 'o': 'ₒ', 'x': 'ₓ', 'n': 'ₙ',
+  '0': '₀',
+  '1': '₁',
+  '2': '₂',
+  '3': '₃',
+  '4': '₄',
+  '5': '₅',
+  '6': '₆',
+  '7': '₇',
+  '8': '₈',
+  '9': '₉',
+  '+': '₊',
+  '-': '₋',
+  '(': '₍',
+  ')': '₎',
+  a: 'ₐ',
+  e: 'ₑ',
+  o: 'ₒ',
+  x: 'ₓ',
+  n: 'ₙ',
 };
 
-const DAYS = [
-  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday',
-];
+const DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
 const isLetter = (ch: string) => /[\p{L}]/u.test(ch);
 
@@ -278,13 +366,17 @@ export function autoCorrectBeforeCursor(
 export function applyMathScripts(text: string): string {
   return text
     .replace(/\^\(([^)]+)\)/g, (whole, inner: string) =>
-      [...inner].every((ch) => SUPERSCRIPTS[ch]) ? [...inner].map((ch) => SUPERSCRIPTS[ch]).join('') : whole,
+      [...inner].every((ch) => SUPERSCRIPTS[ch])
+        ? [...inner].map((ch) => SUPERSCRIPTS[ch]).join('')
+        : whole,
     )
     .replace(/_\(([^)]+)\)/g, (whole, inner: string) =>
-      [...inner].every((ch) => SUBSCRIPTS[ch]) ? [...inner].map((ch) => SUBSCRIPTS[ch]).join('') : whole,
+      [...inner].every((ch) => SUBSCRIPTS[ch])
+        ? [...inner].map((ch) => SUBSCRIPTS[ch]).join('')
+        : whole,
     )
-    .replace(/\^([0-9n x+\-])/g, (whole, ch: string) => SUPERSCRIPTS[ch] ?? whole)
-    .replace(/_([0-9aeox+\-])/g, (whole, ch: string) => SUBSCRIPTS[ch] ?? whole);
+    .replace(/\^([0-9n x+-])/g, (whole, ch: string) => SUPERSCRIPTS[ch] ?? whole)
+    .replace(/_([0-9aeox+-])/g, (whole, ch: string) => SUBSCRIPTS[ch] ?? whole);
 }
 
 /** Whole-text AutoCorrect (AutoFormat Document's text pass). */
@@ -337,10 +429,7 @@ export const BUILTIN_AUTOTEXT: Record<string, string> = {
     'This message and any attachments are confidential and intended solely for the addressee. If you have received this message in error, please notify the sender and delete it.',
 };
 
-export function expandAutoText(
-  name: string,
-  userEntries: Record<string, string>,
-): string | null {
+export function expandAutoText(name: string, userEntries: Record<string, string>): string | null {
   const entries = { ...BUILTIN_AUTOTEXT, ...userEntries };
   const exact = entries[name];
   if (exact !== undefined) return exact;
@@ -349,9 +438,7 @@ export function expandAutoText(
     if (key.toLowerCase() === lower) return value;
   }
   // F3 expands a unique prefix, as in Word.
-  const prefixes = Object.entries(entries).filter(([key]) =>
-    key.toLowerCase().startsWith(lower),
-  );
+  const prefixes = Object.entries(entries).filter(([key]) => key.toLowerCase().startsWith(lower));
   return prefixes.length === 1 ? (prefixes[0]?.[1] ?? null) : null;
 }
 
@@ -431,13 +518,10 @@ export function formattingSignature(
 }
 
 export type AutoFormatBlockKind =
-  | 'heading1' | 'heading2' | 'heading3' | 'bullet' | 'ordered'
-  | 'quote' | 'code' | 'horizontalRule';
+  'heading1' | 'heading2' | 'heading3' | 'bullet' | 'ordered' | 'quote' | 'code' | 'horizontalRule';
 
 /** AutoFormat-as-you-type block patterns (Word: # heading, * bullet…). */
-export function autoFormatBlock(
-  line: string,
-): { kind: AutoFormatBlockKind; text: string } | null {
+export function autoFormatBlock(line: string): { kind: AutoFormatBlockKind; text: string } | null {
   const heading = line.match(/^(#{1,3})\s+(.+)$/);
   if (heading?.[1] && heading[2]) {
     return {

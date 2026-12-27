@@ -114,9 +114,7 @@ describe('selection ranges', () => {
     const sentence = sentenceRangeAt(text, 30);
     expect(text.slice(sentence.from, sentence.to)).toBe('Second one follows!');
     const paragraph = paragraphRangeAt(text, 50);
-    expect(text.slice(paragraph.from, paragraph.to)).toBe(
-      'New paragraph starts. More text.',
-    );
+    expect(text.slice(paragraph.from, paragraph.to)).toBe('New paragraph starts. More text.');
     expect(extendRangeAt(text, 8, 'document')).toEqual({ from: 0, to: text.length });
     expect(extendRangeAt(text, 8, 'word')).toEqual(word);
   });

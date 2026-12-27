@@ -252,3 +252,17 @@
   border-radius: 2px;
   outline: 1px solid var(--primary);
 }
+
+/* Editing selection highlights (similar formatting / rectangular /
+   objects) + Selection pane hidden objects. */
+.dockflow-doc-editor .tiptap .dockflow-doc-editing-selection {
+  background: color-mix(in srgb, var(--primary) 28%, transparent);
+  border-radius: 2px;
+}
+.dockflow-doc-editor .tiptap .dockflow-doc-object-selected {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.dockflow-doc-editor .tiptap [data-selection-hidden='true'] {
+  display: none;
+}
