@@ -25,8 +25,36 @@ export function nextTabSize(current: number): number {
   return sizes[(index + 1) % sizes.length] ?? 2;
 }
 
-export function indentationLabel(tabSize: number): string {
-  return `Spaces: ${tabSize}`;
+export function indentationLabel(tabSize: number, insertSpaces = true): string {
+  return insertSpaces ? `Spaces: ${tabSize}` : `Tab Size: ${tabSize}`;
+}
+
+/**
+ * Convert leading indentation between tabs and spaces (the indentation
+ * picker's Convert actions). Only the leading whitespace run of each
+ * line changes; line endings and interior whitespace are preserved.
+ * Spaces-to-tabs groups full tab-size runs, keeping any remainder.
+ */
+export function convertIndentation(
+  content: string,
+  to: 'spaces' | 'tabs',
+  tabSize: number,
+): string {
+  const size = Math.min(8, Math.max(1, Math.round(tabSize) || 2));
+  return content
+    .split('\n')
+    .map((line) => {
+      const match = /^[ \t]+/.exec(line);
+      if (!match) return line;
+      const indent = match[0];
+      const rest = line.slice(indent.length);
+      if (to === 'spaces') {
+        return indent.replace(/\t/g, ' '.repeat(size)) + rest;
+      }
+      const width = indent.replace(/\t/g, ' '.repeat(size)).length;
+      return '\t'.repeat(Math.floor(width / size)) + ' '.repeat(width % size) + rest;
+    })
+    .join('\n');
 }
 
 export type Eol = 'LF' | 'CRLF';
@@ -66,8 +94,56 @@ const LANGUAGE_NAMES: Record<string, string> = {
   toml: 'TOML',
   sql: 'SQL',
   plaintext: 'Plain Text',
+  dockerfile: 'Dockerfile',
+  dotenv: 'DotEnv',
+  ignore: 'Ignore',
+  xml: 'XML',
+  ini: 'INI',
+  powershell: 'PowerShell',
+  php: 'PHP',
+  ruby: 'Ruby',
+  swift: 'Swift',
+  kotlin: 'Kotlin',
+  scala: 'Scala',
+  lua: 'Lua',
+  perl: 'Perl',
+  r: 'R',
+  graphql: 'GraphQL',
+  proto: 'Protocol Buffers',
+  vue: 'Vue',
+  svelte: 'Svelte',
 };
 
 export function languageDisplayName(language: string): string {
   return LANGUAGE_NAMES[language] ?? language;
+}
+
+/** Language modes the status-bar picker offers, sorted by display name. */
+export const EDITOR_LANGUAGES: readonly string[] = Object.keys(LANGUAGE_NAMES).sort((a, b) =>
+  languageDisplayName(a).localeCompare(languageDisplayName(b)),
+);
+
+/**
+ * Per-file language-mode overrides (`editor.languageOverrides`, path ->
+ * Monaco language id), set from the status-bar language picker. Stored
+ * as a settings extra so they persist per account like VS Code's
+ * files.associations; unknown shapes read as no overrides.
+ */
+export function parseLanguageOverrides(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+  const overrides: Record<string, string> = {};
+  for (const [path, language] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof language === 'string' && language in LANGUAGE_NAMES && path.length <= 1024) {
+      overrides[path] = language;
+    }
+  }
+  return overrides;
+}
+
+export function resolveEditorLanguage(
+  overrides: Record<string, string>,
+  path: string,
+  detected: string,
+): string {
+  return overrides[path] ?? detected;
 }
