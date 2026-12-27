@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Video hard limits stated plainly: DRM/EME, Dolby Vision/Atmos/DTS:X, Blu-ray BD-J/AACS, DVD CSS/region, hardware codecs, bitstream passthrough, codec patents and capture/disc access — each with this client’s live probe verdict and a workaround',
+    surface: 'Video',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Agent guidance is now split per area (server, components, lib, panels, scripts, tests, profiles) so each change loads only the rules for the code it touches',
     surface: 'Autonomy',
   },

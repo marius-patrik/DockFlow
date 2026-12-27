@@ -6,11 +6,7 @@
  * Panel, server procedures (auto-MCP) and tests read from here.
  */
 
-export type HardLimitStatus =
-  | 'supported'
-  | 'partial'
-  | 'unavailable'
-  | 'platform-dependent';
+export type HardLimitStatus = 'supported' | 'partial' | 'unavailable' | 'platform-dependent';
 
 export interface HardLimitEntry {
   id: string;
@@ -30,7 +26,8 @@ export const VIDEO_HARD_LIMITS: HardLimitEntry[] = [
     statement:
       'Encrypted streams play only through the browser EME path with a licence server; Dockflow never decrypts DRM itself.',
     web: 'EME key systems the browser exposes are probed live below; playback needs a licence URL from the provider.',
-    tauri: 'The desktop webview exposes the platform key system (FairPlay on macOS, PlayReady/Widevine on Windows) when the OS provides it.',
+    tauri:
+      'The desktop webview exposes the platform key system (FairPlay on macOS, PlayReady/Widevine on Windows) when the OS provides it.',
     workaround: 'Open the provider page in the Browser tab, or use a DRM-free copy.',
   },
   {
@@ -40,8 +37,10 @@ export const VIDEO_HARD_LIMITS: HardLimitEntry[] = [
     statement:
       'Base-layer video and core audio decode; proprietary enhancement layers (Dolby Vision RPU, Atmos objects, DTS:X) are not decoded.',
     web: 'Browser decoders handle the compatible base layer; HDR10 static metadata is honoured where the display path allows.',
-    tauri: 'Same base-layer behaviour; native passthrough to an AVR is a desktop-shell capability, not the webview.',
-    workaround: 'Transcode on the server to HDR10 + 5.1/7.1 channel audio for full in-app playback.',
+    tauri:
+      'Same base-layer behaviour; native passthrough to an AVR is a desktop-shell capability, not the webview.',
+    workaround:
+      'Transcode on the server to HDR10 + 5.1/7.1 channel audio for full in-app playback.',
   },
   {
     id: 'bluray-bdj-aacs',
@@ -70,7 +69,8 @@ export const VIDEO_HARD_LIMITS: HardLimitEntry[] = [
     statement:
       'Hardware decode depends on the browser/OS codec stack and is probed live below; server transcode uses software encoders unless a GPU encoder is present on the host.',
     web: 'MediaCapabilities reports per-codec support and power efficiency for this browser.',
-    tauri: 'The webview inherits the OS media stack (VideoToolbox on macOS, Media Foundation on Windows).',
+    tauri:
+      'The webview inherits the OS media stack (VideoToolbox on macOS, Media Foundation on Windows).',
     workaround: 'Server transcode ladder covers codecs the client cannot decode in hardware.',
   },
   {
@@ -80,7 +80,8 @@ export const VIDEO_HARD_LIMITS: HardLimitEntry[] = [
     statement:
       'The browser audio path decodes to PCM; TrueHD/DTS-HD bitstreams are not passed through to an AVR from the web client.',
     web: 'Audio is decoded and mixed by the browser; channel count follows the output device.',
-    tauri: 'Passthrough needs a native audio path in the desktop shell; the webview behaves like the browser.',
+    tauri:
+      'Passthrough needs a native audio path in the desktop shell; the webview behaves like the browser.',
     workaround: 'Server converts lossless audio to multichannel FLAC/PCM-quality AAC for playback.',
   },
   {

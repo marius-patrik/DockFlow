@@ -28,6 +28,7 @@ import {
   validateExtensionManifest,
   validateFilterChain,
 } from '../src/lib/video-extensions';
+import { assessHardLimits, VIDEO_HARD_LIMITS } from '../src/lib/video-hard-limits';
 import { hotkeyConflicts, VIDEO_HOTKEYS } from '../src/lib/video-hotkeys';
 import {
   classifyLibraryView,
@@ -1819,6 +1820,18 @@ check(
       'recoveryPlan' in videoRouter._def.procedures &&
       'sessionHealth' in videoRouter._def.procedures &&
       'transcodeCost' in videoRouter._def.procedures,
+  );
+  check(
+    'hard limits catalogue + probe verdicts + procedures (§30)',
+    VIDEO_HARD_LIMITS.length === 8 &&
+      assessHardLimits({ shell: 'web', emeKeySystems: ['Widevine'] })
+        .find((v) => v.id === 'drm-eme')
+        ?.live.includes('widevine') === true &&
+      assessHardLimits({})
+        .find((v) => v.id === 'hardware-codecs')
+        ?.live.includes('unavailable') === true &&
+      'hardLimitsCatalogue' in videoRouter._def.procedures &&
+      'hardLimitsAssess' in videoRouter._def.procedures,
   );
   await rm(path.join(process.cwd(), 'video-output', 'disc'), { recursive: true, force: true });
 

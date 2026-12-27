@@ -1,11 +1,7 @@
 import { ShieldAlert } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  assessHardLimits,
-  type HardLimitProbe,
-  VIDEO_HARD_LIMITS,
-} from '@/lib/video-hard-limits';
+import { assessHardLimits, type HardLimitProbe, VIDEO_HARD_LIMITS } from '@/lib/video-hard-limits';
 
 const EME_SYSTEMS: Array<[string, string]> = [
   ['com.widevine.alpha', 'Widevine'],
@@ -94,7 +90,9 @@ export function VideoHardLimitsSection() {
         <div key={entry.id} className="space-y-0.5 text-xs">
           <p className="font-medium text-foreground">
             {entry.title}{' '}
-            <span className="text-muted-foreground">({t(`video.hardLimits.status.${entry.status}`)})</span>
+            <span className="text-muted-foreground">
+              ({t(`video.hardLimits.status.${entry.status}`)})
+            </span>
           </p>
           <p className="text-muted-foreground">{entry.statement}</p>
           <p className="text-muted-foreground">{verdicts.get(entry.id)?.live}</p>

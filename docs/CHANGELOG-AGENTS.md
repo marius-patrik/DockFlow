@@ -4612,3 +4612,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   heap-slope session health, transcode CPU/Wh cost; performance
   procedures (auto-MCP), Performance sidebar section EN/CS/SK.
   Measured tailnet/8 h claims annotated partial. Unit 8/8.
+
+- 2026-12-27: Video slice 27 hard limits §30 — 8-entry catalogue (DRM/EME, Dolby/DTS:X, BD-J/AACS, DVD CSS/region, hardware codecs, bitstream passthrough, codec patents, capture/disc) with web vs Tauri statements + workarounds, live client probe (EME + MediaCapabilities), Hard limits sidebar section EN/CS/SK, `video.hardLimitsCatalogue/Assess` auto-MCP; parity 275 checked / 199 open; unit 4/4 + smoke check.

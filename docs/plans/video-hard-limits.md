@@ -1,6 +1,6 @@
 # Video hard limits stated in-app (parity §30, slice 27)
 
-Status: building (2026-12-27). No new dependencies.
+Status: built, merge-pending (stacked on slice 26) (2026-12-27). No new dependencies.
 
 ## Contract
 

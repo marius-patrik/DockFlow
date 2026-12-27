@@ -518,16 +518,16 @@ video-smoke all ok).
 - [ ] Long-session stability (8 h playback, no leak/growth) verified — partial slice 26: heap-slope health check + 8 h projection (`video.sessionHealth`); 8 h soak pending
 - [x] Battery/thermal honesty: transcode cost surfaced in job UI — slice 26: CPU-seconds + Wh estimate with assumptions stated, in Performance section
 
-## 30. Hard Limits Stated In-App (status, not silent gaps)
+## 30. Hard Limits Stated In-App (status, not silent gaps) — slice 27: Hard limits sidebar section states all 8 with live client probe (EME key systems, MediaCapabilities hardware decode) + workaround; `video.hardLimitsCatalogue/Assess` auto-MCP; proprietary decode itself remains unavailable as stated
 
-- [ ] DRM (Widevine/FairPlay/PlayReady) content status + EME path documented
-- [ ] Dolby Vision / Atmos / DTS:X proprietary decode status per platform
-- [ ] Blu-ray BD-J menus + AACS keys status
-- [ ] DVD CSS / region coding status
-- [ ] Hardware decode/encode availability per browser/Tauri platform shown
-- [ ] Bitstream audio passthrough limits in browser shown
-- [ ] Codec patent/licence status for shipped encoders (H.264/HEVC/AAC)
-- [ ] Capture-device + disc-drive access limits on web vs Tauri shown
+- [x] DRM (Widevine/FairPlay/PlayReady) content status + EME path documented
+- [x] Dolby Vision / Atmos / DTS:X proprietary decode status per platform
+- [x] Blu-ray BD-J menus + AACS keys status
+- [x] DVD CSS / region coding status
+- [x] Hardware decode/encode availability per browser/Tauri platform shown
+- [x] Bitstream audio passthrough limits in browser shown
+- [x] Codec patent/licence status for shipped encoders (H.264/HEVC/AAC)
+- [x] Capture-device + disc-drive access limits on web vs Tauri shown
 
 ## 31. Server Pipeline (architecture parity)
 
