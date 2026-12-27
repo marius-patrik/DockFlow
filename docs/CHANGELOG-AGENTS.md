@@ -3369,3 +3369,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   -content-gap`, consumed by data-slot rules beside the input/button
   rules; VS Code profile ships tighter form geometry as colour-layer
   data both modes. STYLING-ENGINE 183 done / 53 open.
+- 2026-12-27: Music slice 28 formats & codecs (contract
+  `docs/plans/music-formats.md`): pure `src/lib/music-formats.ts`
+  (19-format catalogue with native/transcode/render/status routes,
+  codec-first classification, hi-res/lossless/lossy badges, 16
+  transcode profiles with lossy-upscale warnings, adaptive-quality
+  decision, CUE virtual tracks, chapter normalisation, channel
+  layout/downmix), server `music.formatCatalogue/trackFormatInfo`
+  (real ffprobe)/`parseCueSheet`/`adaptiveProfile` auto-MCP,
+  stream endpoint auto-transcodes non-native formats to Opus 256,
+  refuses render/status plainly (415), `?profile=&download=1`
+  cached profile downloads, host scan accepts exotic extensions,
+  Formats sidebar section EN/CS/SK, unit tests 9/9,
+  `scripts/music-formats-smoke.ts` all ok. 17 parity boxes flipped
+  (230 checked / 258 open).

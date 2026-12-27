@@ -1,6 +1,20 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 27 (settings depth) implemented 2026-12-27:
+Status: slice 28 (formats & codecs) implemented 2026-12-27:
+format catalogue with native/transcode/render/status routes,
+stream endpoint auto-transcodes non-native formats (WMA/APE/DSD/
+ALAC/AIFF/Musepack/WavPack/TTA) to Opus 256 and refuses
+render/status formats plainly, 16 transcode profiles
+(original + Opus/AAC/MP3 320–96) as cached downloads
+(`?profile=&download=1`), ffprobe track format info with
+hi-res/lossless/lossy badge + chapters, adaptive-quality
+decision, CUE virtual-track parser, Formats sidebar section,
+EN/CS/SK, unit 9/9, `scripts/music-formats-smoke.ts` all ok
+(real ffmpeg transcode + chapter read). 17 parity boxes flipped
+(230 checked / 258 open); MIDI/tracker render, TAK decode, CUE
+import wiring, chapter click-to-seek remain. Contract
+`docs/plans/music-formats.md`. Slice 27 (settings depth)
+implemented 2026-12-27:
 library-roots editor + host-gated `music.libraryRootStatus` +
 scan-now/scheduled chunked scans, `music.trackColumns`
 order/visibility driving track-list detail lines, autoplay-similar
