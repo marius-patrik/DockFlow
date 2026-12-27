@@ -64,7 +64,7 @@ from OCP.BRepPrimAPI import (
 from OCP.Bnd import Bnd_Box
 from OCP.BRepBndLib import BRepBndLib
 from OCP.GC import GC_MakeArcOfCircle
-from OCP.GeomAbs import GeomAbs_Circle, GeomAbs_Line, GeomAbs_Plane
+from OCP.GeomAbs import GeomAbs_C1, GeomAbs_C2, GeomAbs_Circle, GeomAbs_Line, GeomAbs_Plane
 from OCP.GProp import GProp_GProps
 from OCP.IFSelect import IFSelect_ReturnStatus
 from OCP.Interface import Interface_Static
@@ -80,11 +80,12 @@ from OCP.XCAFDoc import XCAFDoc_ColorType, XCAFDoc_DocumentTool
 from OCP.IGESControl import IGESControl_Reader, IGESControl_Writer
 from OCP.ShapeFix import ShapeFix_Shape
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
-from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_REVERSED, TopAbs_SHELL
+from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_REVERSED, TopAbs_SHELL, TopAbs_VERTEX
 from OCP.TopoDS import TopoDS_Compound
 from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopoDS import TopoDS
 from OCP.collections import (
+    Array1_gp_Pnt2d,
     IndexedMap_TopoDS_Shape_TopTools_ShapeMapHasher,
     List_TopoDS_Shape,
 )
@@ -97,6 +98,7 @@ from OCP.gp import (
     gp_GTrsf,
     gp_Pln,
     gp_Pnt,
+    gp_Pnt2d,
     gp_Trsf,
     gp_Vec,
 )
@@ -288,8 +290,15 @@ def on_frame(shape, frame):
     return BRepBuilderAPI_Transform(shape, trsf, True).Shape()
 
 
+def profile_entities(entities):
+    """Normal-role entities only: construction/centreline/reference
+    entities never form profile faces or wires (parity §3)."""
+    return [e for e in entities if e.get("role", "normal") == "normal"]
+
+
 def sketch_faces(entities):
     """Closed profile faces from sketch entities (line/arc chains + circles)."""
+    entities = profile_entities(entities)
     faces = []
     wire_builder = BRepBuilderAPI_MakeWire()
     has_wire = False
@@ -330,13 +339,59 @@ def sketch_of(feature, sketches):
 
 
 def sketch_frame(sketch, planes):
-    plane_id = sketch.get("planeId")
-    if not plane_id:
-        return None
-    frame = planes.get(plane_id)
-    if frame is None:
-        raise ValueError(f"sketch {sketch.get('name')} references a missing construction plane")
-    return frame
+    """Resolved sketch frame (origin, x, y, normal) or None for the
+    plain XY origin. Mirrors resolveSketchFrame in
+    src/lib/cad/sketch-planes.ts: construction plane, origin
+    XY/XZ/YZ, planar top/bottom face, tangent-to-cylinder, then
+    orientation (swap axes, flip normal)."""
+    host = sketch.get("host") or {}
+    plane_id = sketch.get("planeId") or (
+        host.get("planeId") if host.get("kind") == "construction" else None
+    )
+    if plane_id:
+        frame = planes.get(plane_id)
+        if frame is None:
+            raise ValueError(
+                f"sketch {sketch.get('name')} references a missing construction plane"
+            )
+        origin, x_axis, y_axis, normal = frame
+    elif host.get("kind") == "planar-face":
+        offset = float(host.get("offset", 0))
+        if host.get("face") == "bottom":
+            origin, x_axis, y_axis, normal = (
+                (0.0, 0.0, offset),
+                (1.0, 0.0, 0.0),
+                (0.0, -1.0, 0.0),
+                (0.0, 0.0, -1.0),
+            )
+        else:
+            origin, x_axis, y_axis, normal = (0.0, 0.0, offset), *BASE_FRAMES["XY"]
+    elif host.get("kind") == "tangent-cylinder":
+        centre = host.get("centre") or [0, 0]
+        radius = max(0.001, float(host.get("radius", 10)))
+        angle = math.radians(float(host.get("angleDeg", 0)))
+        normal = (math.cos(angle), math.sin(angle), 0.0)
+        origin = (
+            float(centre[0]) + radius * normal[0],
+            float(centre[1]) + radius * normal[1],
+            0.0,
+        )
+        x_axis = (-math.sin(angle), math.cos(angle), 0.0)
+        y_axis = (0.0, 0.0, 1.0)
+    else:
+        plane = host.get("plane") or sketch.get("plane") or "XY"
+        if plane == "XY" and not sketch.get("orientation"):
+            return None
+        origin = (0.0, 0.0, 0.0)
+        x_axis, y_axis, normal = BASE_FRAMES.get(plane, BASE_FRAMES["XY"])
+    orientation = sketch.get("orientation") or {}
+    if orientation.get("swapAxes"):
+        x_axis, y_axis = y_axis, x_axis
+        normal = vec_norm(vec_cross(x_axis, y_axis), "sketch normal")
+    if orientation.get("flipNormal"):
+        y_axis = tuple(-c if c else 0.0 for c in y_axis)
+        normal = tuple(-c if c else 0.0 for c in normal)
+    return origin, x_axis, y_axis, normal
 
 
 def profile_body(feature, sketches, planes=None):
@@ -350,6 +405,7 @@ def profile_body(feature, sketches, planes=None):
 
 def sketch_wires(entities):
     """Profile wires, open or closed (surface/rib profiles)."""
+    entities = profile_entities(entities)
     wires = []
     builder = BRepBuilderAPI_MakeWire()
     has_wire = False
@@ -557,11 +613,181 @@ def selected_edges(shape, selector):
     return chosen
 
 
+def edge_endpoints(edge):
+    """[(point, unit tangent)] at both ends of an edge."""
+    curve = BRepAdaptor_Curve(edge)
+    ends = []
+    for u in (curve.FirstParameter(), curve.LastParameter()):
+        point, tangent = gp_Pnt(), gp_Vec()
+        curve.D1(u, point, tangent)
+        length = tangent.Magnitude()
+        unit = (
+            (tangent.X() / length, tangent.Y() / length, tangent.Z() / length)
+            if length > 1e-12
+            else (0.0, 0.0, 0.0)
+        )
+        ends.append(((point.X(), point.Y(), point.Z()), unit))
+    return ends
+
+
+def tangent_chain_edges(shape, chosen):
+    """Expand a selection along tangent-continuous edges (slice 29):
+    edges sharing a vertex whose end tangents are parallel. Identity
+    is IsSame — TopoDS wrappers are recreated per traversal."""
+    all_edges = [TopoDS.Edge(e) for e in subshapes(shape, TopAbs_EDGE)]
+    ends = [edge_endpoints(e) for e in all_edges]
+    selected = {
+        i
+        for i, edge in enumerate(all_edges)
+        if any(edge.IsSame(picked) for picked in chosen)
+    }
+    frontier = list(selected)
+    while frontier:
+        current = frontier.pop()
+        for point, tangent in ends[current]:
+            for i, candidate_ends in enumerate(ends):
+                if i in selected:
+                    continue
+                for other_point, other_tangent in candidate_ends:
+                    same_vertex = all(
+                        abs(a - b) < 1e-7 for a, b in zip(point, other_point)
+                    )
+                    parallel = (
+                        abs(sum(a * b for a, b in zip(tangent, other_tangent)))
+                        > 0.999
+                    )
+                    if same_vertex and parallel:
+                        selected.add(i)
+                        frontier.append(i)
+                        break
+    return [all_edges[i] for i in sorted(selected)]
+
+
+def face_set_edges(shape, face_set):
+    """Edges adjacent to planar faces of a set (top/bottom/side)."""
+    chosen = []
+    for raw in subshapes(shape, TopAbs_FACE):
+        face = TopoDS.Face(raw)
+        surface = BRepAdaptor_Surface(face)
+        if surface.GetType() != GeomAbs_Plane:
+            continue
+        nz = surface.Plane().Axis().Direction().Z()
+        if face.Orientation() == TopAbs_REVERSED:
+            nz = -nz
+        matches = (
+            (face_set == "top" and nz > 0.999)
+            or (face_set == "bottom" and nz < -0.999)
+            or (face_set == "side" and abs(nz) < 0.001)
+        )
+        if not matches:
+            continue
+        for edge in subshapes(face, TopAbs_EDGE):
+            if not any(edge.IsSame(picked) for picked in chosen):
+                chosen.append(TopoDS.Edge(edge))
+    if not chosen:
+        raise ValueError(f"no {face_set} face edges on the body to fillet")
+    return chosen
+
+
+def dress_up_edges(shape, feature):
+    mode = feature.get("mode", "constant")
+    if mode in ("face", "full-round"):
+        face_set = feature.get("faceSet", "top")
+        chosen = face_set_edges(shape, face_set)
+        if mode == "full-round":
+            opposite = {"top": ["bottom"], "bottom": ["top"], "side": ["top", "bottom"]}
+            for other in opposite.get(face_set, []):
+                for edge in face_set_edges(shape, other):
+                    if not any(edge.IsSame(picked) for picked in chosen):
+                        chosen.append(edge)
+    else:
+        chosen = selected_edges(shape, feature.get("edges", "all"))
+    if feature.get("tangentChain"):
+        chosen = tangent_chain_edges(shape, chosen)
+    return chosen
+
+
+def fillet_law(feature, radius):
+    """Station law [(at, radius)] mirroring src/lib/cad/dress-up.ts."""
+    law = []
+    stations = feature.get("stations") or []
+    by_at = {}
+    for station in stations[:64]:
+        try:
+            at, r = float(station["at"]), float(station["radius"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if r > 0 and math.isfinite(at) and math.isfinite(r):
+            by_at[min(1.0, max(0.0, at))] = r
+    law = sorted(by_at.items())[:16]
+    if len(law) == 1:
+        law = []
+    if not law and feature.get("mode") == "variable":
+        end = float(feature.get("radiusEnd") or radius)
+        if end > 0 and end != radius:
+            law = [(0.0, radius), (1.0, end)]
+    setback = float(feature.get("cornerSetback") or 0)
+    if setback > 0:
+        clamped = min(0.45, setback)
+        corner = float(feature.get("setbackRadius") or radius * 0.25)
+        base = law or [(0.0, radius), (1.0, radius)]
+
+        def radius_at(t):
+            if t <= base[0][0]:
+                return base[0][1]
+            if t >= base[-1][0]:
+                return base[-1][1]
+            for i in range(1, len(base)):
+                if t <= base[i][0]:
+                    span = base[i][0] - base[i - 1][0]
+                    f = (t - base[i - 1][0]) / span if span else 0
+                    return base[i - 1][1] + f * (base[i][1] - base[i - 1][1])
+            return base[-1][1]
+
+        merged = dict(base)
+        merged[0.0] = corner
+        merged[clamped] = radius_at(clamped)
+        merged[1 - clamped] = radius_at(1 - clamped)
+        merged[1.0] = corner
+        law = sorted(merged.items())
+    return law
+
+
 def fillet_body(shape, feature):
     radius = positive(feature.get("radius", 1), "fillet radius")
+    if feature.get("mode") == "chord" and feature.get("chordLength"):
+        chord = positive(feature["chordLength"], "fillet chord length")
+        dihedral = min(179.0, max(1.0, float(feature.get("dihedralDeg") or 90)))
+        radius = chord / (2 * math.cos(math.radians(dihedral) / 2))
+    law = fillet_law(feature, radius)
     maker = BRepFilletAPI_MakeFillet(shape)
-    for edge in selected_edges(shape, feature.get("edges", "all")):
-        maker.Add(radius, edge)
+    if feature.get("continuity") == "curvature":
+        maker.SetContinuity(GeomAbs_C2, 0.01)
+    else:
+        maker.SetContinuity(GeomAbs_C1, 0.01)
+    sampled = []
+    if law:
+        def law_radius(t):
+            if t <= law[0][0]:
+                return law[0][1]
+            if t >= law[-1][0]:
+                return law[-1][1]
+            for i in range(1, len(law)):
+                if t <= law[i][0]:
+                    span = law[i][0] - law[i - 1][0]
+                    f = (t - law[i - 1][0]) / span if span else 0
+                    return law[i - 1][1] + f * (law[i][1] - law[i - 1][1])
+            return law[-1][1]
+
+        sampled = [(i / 16, law_radius(i / 16)) for i in range(17)]
+    for edge in dress_up_edges(shape, feature):
+        if sampled:
+            points = Array1_gp_Pnt2d(1, len(sampled))
+            for i, (at, r) in enumerate(sampled, start=1):
+                points.SetValue(i, gp_Pnt2d(at, r))
+            maker.Add(points, edge)
+        else:
+            maker.Add(radius, edge)
     maker.Build()
     if not maker.IsDone():
         raise ValueError("fillet failed: radius too large for the selected edges")
@@ -570,13 +796,35 @@ def fillet_body(shape, feature):
 
 def chamfer_body(shape, feature):
     distance = positive(feature.get("distance", 1), "chamfer distance")
-    distance2 = feature.get("distance2")
+    mode = feature.get("mode") or (
+        "two-distance" if feature.get("distance2") else "equal"
+    )
+    if mode == "two-distance":
+        distance2 = positive(feature.get("distance2") or distance, "chamfer distance2")
+    elif mode == "distance-angle":
+        angle = min(89.0, max(1.0, float(feature.get("angleDeg") or 45)))
+        distance2 = distance * math.tan(math.radians(angle))
+    else:
+        distance2 = distance
+    if feature.get("flip"):
+        distance, distance2 = distance2, distance
     maker = BRepFilletAPI_MakeChamfer(shape)
-    for edge in selected_edges(shape, feature.get("edges", "all")):
-        if distance2:
-            maker.Add(float(distance), float(distance2), edge)
-        else:
+    faces = [TopoDS.Face(f) for f in subshapes(shape, TopAbs_FACE)]
+    for edge in dress_up_edges(shape, feature):
+        if abs(distance - distance2) < 1e-12:
             maker.Add(distance, edge)
+        else:
+            reference = next(
+                (
+                    face
+                    for face in faces
+                    if any(edge.IsSame(e) for e in subshapes(face, TopAbs_EDGE))
+                ),
+                None,
+            )
+            if reference is None:
+                raise ValueError("chamfer: no face adjacent to a selected edge")
+            maker.Add(distance, distance2, edge, reference)
     maker.Build()
     if not maker.IsDone():
         raise ValueError("chamfer failed: distance too large for the selected edges")
@@ -655,64 +903,234 @@ def cylinder_tool(x, y, z_bottom, radius, height):
 
 
 def hole_tool(shape, feature):
-    """Hole drilled down from the body's top plane at (x, y)."""
-    x, y = (float(v) for v in feature.get("position", [0, 0]))
-    diameter = positive(feature.get("diameter", 5), "hole diameter")
+    """Hole(s) drilled down from the body's top plane (parity §4).
+
+    Centres/diameter/depth type arrive server-resolved
+    (resolvedCentres/resolvedDiameter/resolvedDepthType) with legacy
+    position/diameter/throughAll fallbacks for direct kernel calls.
+    """
+    centres = feature.get("resolvedCentres") or [
+        feature.get("position", [0, 0]),
+        *(feature.get("placements") or []),
+    ]
+    diameter = positive(
+        feature.get("resolvedDiameter", feature.get("diameter", 5)), "hole diameter"
+    )
     (_, _, zmin), (_, _, zmax) = bbox(shape)
-    through = bool(feature.get("throughAll"))
-    depth = (zmax - zmin + 2) if through else positive(feature.get("depth", 5), "hole depth")
-    top = zmax + 1 if through else zmax
-    tools = [cylinder_tool(x, y, top - depth, diameter / 2, depth)]
-    hole_type = feature.get("holeType", "simple")
-    if hole_type in ("counterbore", "spotface"):
-        cb_diameter = positive(feature.get("counterboreDiameter", diameter * 2), "counterbore diameter")
-        cb_depth = positive(feature.get("counterboreDepth", 2), "counterbore depth")
-        if cb_diameter <= diameter:
-            raise ValueError("counterbore diameter must exceed hole diameter")
-        tools.append(cylinder_tool(x, y, zmax - cb_depth, cb_diameter / 2, cb_depth))
-    elif hole_type == "countersink":
-        cs_diameter = positive(feature.get("countersinkDiameter", diameter * 2), "countersink diameter")
-        cs_angle = float(feature.get("countersinkAngle", 90))
-        if cs_diameter <= diameter:
-            raise ValueError("countersink diameter must exceed hole diameter")
-        if cs_angle <= 0 or cs_angle >= 180:
-            raise ValueError("countersink angle must be within 0–180 degrees")
-        sink_depth = (cs_diameter - diameter) / 2 / math.tan(math.radians(cs_angle / 2))
-        axis = gp_Ax2(pnt(x, y, zmax - sink_depth), gp_Dir(0, 0, 1))
-        tools.append(
-            BRepPrimAPI_MakeCone(axis, diameter / 2, cs_diameter / 2, sink_depth).Shape()
-        )
-    elif hole_type != "simple":
-        raise ValueError(f"unknown hole type: {hole_type}")
-    drill_angle = float(feature.get("drillPointAngle", 0))
-    if drill_angle and not through:
-        if drill_angle <= 0 or drill_angle >= 180:
-            raise ValueError("drill point angle must be within 0–180 degrees")
-        tip_depth = diameter / 2 / math.tan(math.radians(drill_angle / 2))
-        axis = gp_Ax2(pnt(x, y, zmax - depth - tip_depth), gp_Dir(0, 0, 1))
-        tools.append(BRepPrimAPI_MakeCone(axis, 0.0, diameter / 2, tip_depth).Shape())
+    depth_type = feature.get("resolvedDepthType") or feature.get("depthType") or (
+        "through-all" if feature.get("throughAll") else "distance"
+    )
+    through = depth_type == "through-all"
+    if through:
+        depth = zmax - zmin + 2
+        top = zmax + 1
+    elif depth_type == "to-object":
+        target_z = float(feature.get("targetZ", zmin))
+        if target_z >= zmax:
+            raise ValueError("hole to-object targetZ must be below the top face")
+        depth = zmax - target_z
+        top = zmax
+    else:
+        depth = positive(feature.get("depth", 5), "hole depth")
+        top = zmax
+    tools = []
+    for centre in centres:
+        x, y = (float(v) for v in centre)
+        tools.append(cylinder_tool(x, y, top - depth, diameter / 2, depth))
+        hole_type = feature.get("holeType", "simple")
+        if hole_type in ("counterbore", "spotface"):
+            cb_diameter = positive(
+                feature.get("counterboreDiameter", diameter * 2), "counterbore diameter"
+            )
+            cb_depth = positive(feature.get("counterboreDepth", 2), "counterbore depth")
+            if cb_diameter <= diameter:
+                raise ValueError("counterbore diameter must exceed hole diameter")
+            tools.append(cylinder_tool(x, y, zmax - cb_depth, cb_diameter / 2, cb_depth))
+        elif hole_type == "countersink":
+            cs_diameter = positive(
+                feature.get("countersinkDiameter", diameter * 2), "countersink diameter"
+            )
+            cs_angle = float(feature.get("countersinkAngle", 90))
+            if cs_diameter <= diameter:
+                raise ValueError("countersink diameter must exceed hole diameter")
+            if cs_angle <= 0 or cs_angle >= 180:
+                raise ValueError("countersink angle must be within 0–180 degrees")
+            sink_depth = (cs_diameter - diameter) / 2 / math.tan(math.radians(cs_angle / 2))
+            axis = gp_Ax2(pnt(x, y, zmax - sink_depth), gp_Dir(0, 0, 1))
+            tools.append(
+                BRepPrimAPI_MakeCone(axis, diameter / 2, cs_diameter / 2, sink_depth).Shape()
+            )
+        elif hole_type != "simple":
+            raise ValueError(f"unknown hole type: {hole_type}")
+        drill_angle = float(feature.get("drillPointAngle", 0))
+        if drill_angle and not through:
+            if drill_angle <= 0 or drill_angle >= 180:
+                raise ValueError("drill point angle must be within 0–180 degrees")
+            tip_depth = diameter / 2 / math.tan(math.radians(drill_angle / 2))
+            axis = gp_Ax2(pnt(x, y, top - depth - tip_depth), gp_Dir(0, 0, 1))
+            tools.append(BRepPrimAPI_MakeCone(axis, 0.0, diameter / 2, tip_depth).Shape())
+    if not tools:
+        raise ValueError("hole needs at least one centre")
     return fuse_all(tools)
 
 
+def thread_body(shape, feature):
+    """Cosmetic thread = identity; modelled = helical triangular
+    profile sweep (parity §4). Internal cuts the groove into the
+    minor-diameter wall, external fuses the ridge onto the shaft.
+    Nominal/pitch/minor arrive server-resolved from the catalogue.
+    """
+    if feature.get("mode", "cosmetic") != "modelled":
+        return shape
+    nominal = positive(feature.get("resolvedNominal", 6), "thread nominal diameter")
+    pitch = positive(feature.get("resolvedPitch", 1), "thread pitch")
+    minor = positive(feature.get("resolvedMinor", nominal - pitch), "thread minor diameter")
+    x, y = (float(v) for v in feature.get("position", [0, 0]))
+    (_, _, zmin), (_, _, zmax) = bbox(shape)
+    offset = max(0.0, float(feature.get("offset", 0)))
+    if feature.get("lengthType") == "partial":
+        length = positive(feature.get("length", pitch * 4), "thread length")
+    else:
+        length = zmax - zmin - offset
+    length = min(length, zmax - zmin - offset)
+    if length < pitch:
+        raise ValueError("thread length must cover at least one pitch")
+    revolutions = length / pitch
+    if revolutions > 400:
+        raise ValueError("modelled thread exceeds 400 revolutions")
+    internal = bool(feature.get("internal", True))
+    # Groove/ridge triangle in the radial-axial plane: base spans
+    # 0.9 pitch at the minor radius, apex reaches the nominal radius.
+    r_base = minor / 2
+    r_apex = nominal / 2
+    z_top = zmax - offset
+    sign = -1.0 if (feature.get("thread") or {}).get("handedness") == "left" else 1.0
+    r_mid = (r_base + r_apex) / 2
+
+    def helix_point(t):
+        angle = sign * 2 * math.pi * revolutions * t
+        return pnt(x + r_mid * math.cos(angle), y + r_mid * math.sin(angle), z_top - length * t)
+
+    segments = max(16, int(math.ceil(revolutions * 12)))
+    builder = BRepBuilderAPI_MakeWire()
+    for i in range(segments):
+        arc = GC_MakeArcOfCircle(
+            helix_point(i / segments),
+            helix_point((i + 0.5) / segments),
+            helix_point((i + 1) / segments),
+        ).Value()
+        builder.Add(BRepBuilderAPI_MakeEdge(arc).Edge())
+    spine = builder.Wire()
+    # Triangular section at the helix start (angle 0): radial = +X,
+    # axial = Z; the pipe sweep orients it along the spine.
+    half = pitch * 0.45
+    corners = [
+        pnt(x + r_base, y, z_top + half),
+        pnt(x + r_base, y, z_top - half),
+        pnt(x + r_apex, y, z_top),
+    ]
+    wire_builder = BRepBuilderAPI_MakeWire()
+    for i in range(3):
+        wire_builder.Add(
+            BRepBuilderAPI_MakeEdge(corners[i], corners[(i + 1) % 3]).Edge()
+        )
+    face = BRepBuilderAPI_MakeFace(wire_builder.Wire(), True).Face()
+    groove = BRepOffsetAPI_MakePipe(spine, face).Shape()
+    if internal:
+        return BRepAlgoAPI_Cut(shape, groove).Shape()
+    return BRepAlgoAPI_Fuse(shape, groove).Shape()
+
+
 def mirror_body(shape, feature):
-    plane = feature.get("plane", "YZ")
-    offset = float(feature.get("offset", 0))
-    normal = PLANES[plane]
-    point = tuple(offset * component for component in normal)
+    # Slice 30: arbitrary plane point/normal, bbox extreme face, or
+    # the legacy origin plane + offset.
+    if feature.get("planeNormal") is not None or feature.get("planePoint") is not None:
+        normal = tuple(float(v) for v in feature.get("planeNormal", (0, 0, 1)))
+        point = tuple(float(v) for v in feature.get("planePoint", (0, 0, 0)))
+        if math.sqrt(sum(v * v for v in normal)) <= 1e-12:
+            normal = (0.0, 0.0, 1.0)
+    elif feature.get("face") in ("top", "bottom", "front", "back", "left", "right"):
+        (xmin, ymin, zmin), (xmax, ymax, zmax) = bbox(shape)
+        faces = {
+            "top": ((0.0, 0.0, zmax), (0.0, 0.0, 1.0)),
+            "bottom": ((0.0, 0.0, zmin), (0.0, 0.0, -1.0)),
+            "front": ((0.0, ymin, 0.0), (0.0, -1.0, 0.0)),
+            "back": ((0.0, ymax, 0.0), (0.0, 1.0, 0.0)),
+            "left": ((xmin, 0.0, 0.0), (-1.0, 0.0, 0.0)),
+            "right": ((xmax, 0.0, 0.0), (1.0, 0.0, 0.0)),
+        }
+        point, normal = faces[feature["face"]]
+    else:
+        plane = feature.get("plane", "YZ")
+        offset = float(feature.get("offset", 0))
+        normal = PLANES[plane]
+        point = tuple(offset * component for component in normal)
     trsf = gp_Trsf()
     trsf.SetMirror(gp_Ax2(pnt(*point), gp_Dir(*normal)))
     mirrored = BRepBuilderAPI_Transform(shape, trsf, True).Shape()
     return combine(shape, mirrored, feature.get("operation", "join"))
 
 
+def _unit(vector, fallback):
+    norm = math.sqrt(sum(v * v for v in vector))
+    if norm <= 1e-12:
+        return fallback
+    return tuple(v / norm for v in vector)
+
+
+def _path_stations(path, count, spacing_type, spacing, extent):
+    points = []
+    for raw in path[:1000]:
+        point = tuple(float(v) for v in raw)
+        if not points or math.dist(point, points[-1]) > 1e-12:
+            points.append(point)
+    if len(points) < 2:
+        raise ValueError("path pattern needs at least two path points")
+    segments = []
+    total = 0.0
+    for start, end in zip(points, points[1:]):
+        seg_len = math.dist(start, end)
+        segments.append((start, end, seg_len, total))
+        total += seg_len
+    if spacing_type == "extent":
+        step = max(0.0, extent) / (count - 1) if count > 1 else 0.0
+    else:
+        step = max(0.0, spacing)
+    stations = []
+    for i in range(count):
+        distance = min(i * step, total)
+        seg = next((s for s in segments if distance <= s[3] + s[2]), segments[-1])
+        start, end, seg_len, seg_start = seg
+        t = (distance - seg_start) / seg_len if seg_len > 0 else 0.0
+        point = tuple(start[k] + (end[k] - start[k]) * t for k in range(3))
+        tangent = _unit(tuple(end[k] - start[k] for k in range(3)), (1.0, 0.0, 0.0))
+        stations.append((point, tangent))
+    return stations
+
+
 def pattern_body(shape, feature):
     suppressed = set(feature.get("suppressedInstances") or [])
     copies = []
-    if feature.get("patternType", "rectangular") == "rectangular":
+    pattern_type = feature.get("patternType", "rectangular")
+    if pattern_type == "rectangular":
         counts = [int(v) for v in feature.get("counts", [2, 1, 1])]
         spacing = [float(v) for v in feature.get("spacing", [10, 10, 10])]
         if any(c < 1 or c > 100 for c in counts):
-            raise ValueError("pattern counts must be within 1–100 per direction")
+            raise ValueError("pattern counts must be within 1-100 per direction")
+        if feature.get("spacingType") == "extent":
+            extent = [float(v) for v in feature.get("extent", [10, 10, 10])]
+            spacing = [
+                extent[i] / (counts[i] - 1) if counts[i] > 1 else 0.0 for i in range(3)
+            ]
+        directions = feature.get("directions") or []
+        dir1 = _unit(
+            tuple(float(v) for v in directions[0]) if len(directions) > 0 else (1, 0, 0),
+            (1.0, 0.0, 0.0),
+        )
+        dir2 = _unit(
+            tuple(float(v) for v in directions[1]) if len(directions) > 1 else (0, 1, 0),
+            (0.0, 1.0, 0.0),
+        )
         index = 0
         for iz in range(counts[2]):
             for iy in range(counts[1]):
@@ -721,17 +1139,60 @@ def pattern_body(shape, feature):
                         copies.append(
                             translated(
                                 shape,
-                                ix * spacing[0],
-                                iy * spacing[1],
-                                iz * spacing[2],
+                                ix * spacing[0] * dir1[0]
+                                + iy * spacing[1] * dir2[0],
+                                ix * spacing[0] * dir1[1]
+                                + iy * spacing[1] * dir2[1],
+                                ix * spacing[0] * dir1[2]
+                                + iy * spacing[1] * dir2[2]
+                                + iz * spacing[2],
                             )
                         )
                     index += 1
+    elif pattern_type == "path":
+        count = int(feature.get("count", 4))
+        if count < 1 or count > 100:
+            raise ValueError("path pattern count must be within 1-100")
+        stations = _path_stations(
+            feature.get("path", []),
+            count,
+            feature.get("spacingType", "spacing"),
+            float(feature.get("pathSpacing", 10)),
+            float(feature.get("pathExtent", 30)),
+        )
+        origin = stations[0][0]
+        for i, (point, tangent) in enumerate(stations):
+            if i == 0 or i in suppressed:
+                continue
+            copy = shape
+            if feature.get("orientation", "tangent") == "tangent":
+                dot = max(-1.0, min(1.0, tangent[0]))
+                angle = math.degrees(math.acos(dot))
+                if angle > 1e-9:
+                    if angle > 180 - 1e-9:
+                        axis = (0.0, 0.0, 1.0)
+                    else:
+                        axis = _unit(
+                            (0.0, -tangent[2], tangent[1]), (0.0, 0.0, 1.0)
+                        )
+                    trsf = gp_Trsf()
+                    trsf.SetRotation(
+                        gp_Ax1(pnt(0, 0, 0), gp_Dir(*axis)), math.radians(angle)
+                    )
+                    copy = BRepBuilderAPI_Transform(copy, trsf, True).Shape()
+            copies.append(
+                translated(
+                    copy,
+                    point[0] - origin[0],
+                    point[1] - origin[1],
+                    point[2] - origin[2],
+                )
+            )
     else:
         count = int(feature.get("count", 4))
         total_angle = float(feature.get("totalAngle", 360))
         if count < 1 or count > 360:
-            raise ValueError("circular pattern count must be within 1–360")
+            raise ValueError("circular pattern count must be within 1-360")
         step = total_angle / count if abs(total_angle) >= 360 else (
             total_angle / (count - 1) if count > 1 else 0
         )
@@ -795,7 +1256,7 @@ def sketch_wire_at(sketch, z, scale):
     wires = []
     builder = BRepBuilderAPI_MakeWire()
     has_wire = False
-    for e in sketch.get("entities", []):
+    for e in profile_entities(sketch.get("entities", [])):
         kind = e.get("type")
         if kind == "line":
             builder.Add(
@@ -1467,7 +1928,7 @@ def unfold_body(design, upto_index, sketches):
     if sketch is None:
         raise ValueError("unfold: base flange sketch is missing")
     xs, ys = [], []
-    for entity in sketch.get("entities", []):
+    for entity in profile_entities(sketch.get("entities", [])):
         if entity.get("type") == "circle":
             xs += [entity["cx"] - entity["r"], entity["cx"] + entity["r"]]
             ys += [entity["cy"] - entity["r"], entity["cy"] + entity["r"]]
@@ -1585,6 +2046,8 @@ def apply_feature(shape, feature, sketches, planes=None, design=None):
         return draft_body(shape, feature)
     if kind == "hole":
         return BRepAlgoAPI_Cut(shape, hole_tool(shape, feature)).Shape()
+    if kind == "thread":
+        return thread_body(shape, feature)
     if kind == "mirror":
         return mirror_body(shape, feature)
     if kind == "pattern":

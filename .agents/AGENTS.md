@@ -52,8 +52,8 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
   rules and docs state what the system does/is (positive statements), kept
   up to date in the same change; stale/negative framing gets rewritten,
   not appended to. Verify script enforces freshness.
-- **TODO.md is the canonical todo list** (Patrik 2026-12-27 21:46, format 22:01):
-  unnumbered sections (Urgent, Priority, Active, Backlog, Integration, Decisions, Infra, Done), numbered entries with stable globally-unique numbers (moves keep number, never reused), emojis on section headers only. Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
+- **`.agents/TODO.md` is the canonical todo list, symlinked at root as `PLAN.md`** (Patrik 2026-12-27 21:46; table 22:07–22:09; moved 22:54):
+  ONE table, columns # | Item | Section | Priority | Active | Branch | Related artefacts | Status/counts. Sections Urgent/Priority/Active/Backlog/Integration/Decisions/Infra/Done (emojis in Section values), Priority P0/P1/P2/P3/— shared, stable globally-unique numbers (moves keep number, never reused). Backlog order: Styling, Repository, God-files, Autonomy, Strict-plus, then rest. Every completion/merge/request/decision updates it same-change; todo answers read from it complete, no sample.
 - **Entire app API as MCP** (Patrik 2026-12-27): AI features work by
   exposing the whole app API (tRPC procedures + panel actions) as an MCP
   server; agents get exactly human-level control through the same API,
@@ -193,7 +193,7 @@ glTF/VRML, symbol + footprint editors: wizards/checkers/pad arrays, SPICE simula
   motion links, interference/clearance/BOM), history/configurations,
   materials/appearance, simulation, generative SIMP outcomes, CAM
   setups/tools/2D+3D/turning/probing/additive/cutting/inspection/
-  simulation/posts, drawings, render/animation, electronics, customisation, accessibility/i18n, verification harness, documents/projects templates/library/properties/settings/recovery, versioning/branching/merge/reference-pins, collaboration, import STEP/IGES/DXF/SVG/STL/OBJ/PLY/3MF base features + standard parts, export STEP AP203/214/242 XCAF names/colours + IGES/STL/3MF/OBJ/glTF/USD/PLY, selection/batch, BOM/parameters/reports, viewport, sketch geometry (481). Custom LM solver pending.
+  simulation/posts, drawings, render/animation, electronics, customisation, accessibility/i18n, verification harness, documents/projects templates/library/properties/settings/recovery, versioning/branching/merge/reference-pins, collaboration, import STEP/IGES/DXF/SVG/STL/OBJ/PLY/3MF base features + standard parts, export STEP AP203/214/242 XCAF names/colours + IGES/STL/3MF/OBJ/glTF/USD/PLY, selection/batch, BOM/parameters/reports, viewport, sketch geometry + hosts/roles/text/projection/dimensions/glyphs/inference, hole/thread + dress-up depth (522). Custom LM solver pending.
 - **Code quality (Patrik 2026-12-27, binding):** DRY; self-explanatory names
   — a function is named for exactly what it does, no vague
   `handle/process/do/getData/utils` names; **one function per file, file

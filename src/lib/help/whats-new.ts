@@ -22,8 +22,20 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'CAD patterns and mirror completed: mirror about a face or arbitrary plane, rectangular patterns by extent or spacing in two directions, patterns along a path with tangent or fixed orientation, feature/body/component targets, optimised/identical/adjust compute types, and nested patterns',
+    surface: 'CAD',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Welcome "Pick a look" cards now apply the profile look instantly — the picker preloads the profile layers before activating, and the macOS colour layer loads again',
     surface: 'Welcome',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD fillets can now vary along an edge (end radius or stations), size by chord length, round a whole face rim or full-round both rims, and taper into corners with setback; chamfers take two distances or distance + angle with flip, and both follow tangent edge chains',
+    surface: 'CAD',
   },
   {
     date: '2026-12-27',
@@ -344,6 +356,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Image interactive checks: mixer-brush stroke simulation with wet/mix/flow sliders over your image, content-aware sampling mask preview, screen-reader announcements in English, Czech and Slovak, and 14 verified interactive checks covering variable fonts, presence, keyboard-only editing, autosave and recovery',
     surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD sketches can sit on XY/XZ/YZ, construction planes, top/bottom faces or tangent to a cylinder, with flip/swap orientation, construction/centreline/reference entity roles, sketch points, text that explodes to profile geometry (straight or on a path), projected origin axes, and DXF/SVG curve import into the active sketch',
+    surface: 'CAD',
   },
   {
     date: '2026-12-27',
@@ -1408,6 +1426,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'CAD sketch dimensions: ordinate, auto-dimension, expression entry, constraint glyphs and inference',
+    surface: 'CAD panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Sheet: workbook properties, custom properties, Mark as Final, Inspect, accessibility + compatibility checks, Save As',
     surface: 'Sheet panel',
   },
@@ -1466,5 +1490,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Video Effects & filters: named catalogue, chain editor with presets and CPU cost, threshold, channel matrix, live adjustments',
     surface: 'Video panel',
+  },
+  {
+    date: '2026-12-27',
+    title:
+      'CAD hole & thread: ISO/UNC/UNF/BSP/NPT fits, concentric placement, cosmetic and modelled threads',
+    surface: 'CAD panel',
   },
 ];
