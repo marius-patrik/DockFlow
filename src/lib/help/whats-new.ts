@@ -8,6 +8,12 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title:
+      'Video snapshots: subtitle/adjustment/crop toggles, sequential save folder, copy frame, burst/scene extraction',
+    surface: 'Video panel → Snapshot & frames',
+  },
+  {
+    date: '2026-12-27',
     title: 'Video preferences: every VLC preference area, searchable advanced tree, import/export',
     surface: 'Video panel / Settings → Video',
   },

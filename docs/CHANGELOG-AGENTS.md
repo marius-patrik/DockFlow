@@ -1664,3 +1664,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   `video.preferences*` auto-MCP. Verified unit 10/10 + theme-stack/
   settings suites. 12 parity boxes flipped (205/474); consumption
   of some defaults by playback pending.
+- 2026-12-27: Video slice 17 snapshot & frame capture (§18): pure
+  `src/lib/video-snapshot.ts` (option normalisation, original/display
+  dimensions, sequential {seq} naming, burst/interval/scene plans,
+  readout); server snapshot honours subtitles (text burn with copyts
+  cue timing, bitmap overlay) / adjustments / crop toggles and
+  resolution, saves into a workspace folder through the shared path
+  guard with sequential naming, burst/interval/scene extraction
+  (opening frame + showinfo timestamps, 120-frame cap, EOF-safe
+  positions, JPEG yuvj420p); panel Snapshot & frames section,
+  copy-frame to system clipboard + Dockflow clipboard history,
+  preview toast with Open/Reveal + gallery;
+  `video.snapshotCatalogue/snapshot/frameExtraction` auto-MCP.
+  Verified unit 12/12 + video-smoke all ok (133 checks). 6 parity
+  boxes flipped (211/474).

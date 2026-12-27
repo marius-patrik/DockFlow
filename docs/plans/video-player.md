@@ -1,6 +1,16 @@
 # Video Player (VLC Parity) — Plan + Contract
 
-Status: **slice 16 implemented** (preferences §17: 48-knob typed
+Status: **slice 17 implemented** (snapshot & frame capture §18:
+PNG/JPEG snapshot with subtitles/adjustments/crop toggles, original
+vs display resolution, sequential {seq} naming into a workspace
+save folder (shared path guard, never overwrites; empty folder
+downloads), copy frame to system clipboard + Dockflow clipboard
+history, burst / every-N-seconds / scene-change extraction capped
+at 120 frames, preview toast with Open/Reveal + sidebar preview
+gallery; pure `src/lib/video-snapshot.ts`,
+`video.snapshotCatalogue/snapshot/frameExtraction` auto-MCP;
+211/474 parity).
+**slice 16 implemented** (preferences §17: 48-knob typed
 catalogue over all eight VLC preference areas as canonical `video.*`
 settings keys — Settings → Video section + panel Preferences section
 with simple/advanced searchable tree, per-area/all reset with

@@ -365,12 +365,12 @@
 
 ## 18. Snapshot & Frame Capture
 
-- [ ] Take snapshot (PNG/JPEG), sequential naming, save folder setting
-- [ ] Snapshot with/without subtitles, adjustments, crop (toggles)
-- [ ] Snapshot at original resolution vs display size
-- [ ] Copy frame to clipboard (Dockflow clipboard system integration)
-- [ ] Snapshot burst / every N seconds (scene extraction)
-- [ ] Snapshot preview toast with open/reveal actions
+- [x] Take snapshot (PNG/JPEG), sequential naming, save folder setting — slice 17, verified 2026-12-27 (unit 12/12 + video-smoke all ok); save folder workspace-relative via shared path guard, {seq} collisions bump, never overwrite; empty folder downloads
+- [x] Snapshot with/without subtitles, adjustments, crop (toggles) — slice 17, verified 2026-12-27 (unit 12/12 + video-smoke all ok); text subtitles burned with copyts cue timing, bitmap overlay, clean-frame toggles
+- [x] Snapshot at original resolution vs display size — slice 17, verified 2026-12-27 (unit 12/12 + video-smoke all ok); display fits the player box preserving aspect, even dimensions
+- [x] Copy frame to clipboard (Dockflow clipboard system integration) — slice 17, verified 2026-12-27 (unit 12/12 + video-smoke all ok); PNG frame to system clipboard + Dockflow clipboard history, refusal stated honestly
+- [x] Snapshot burst / every N seconds (scene extraction) — slice 17, verified 2026-12-27 (unit 12/12 + video-smoke all ok); burst/interval planned timestamps capped 120, scene detection with opening frame + showinfo timestamps
+- [x] Snapshot preview toast with open/reveal actions — slice 17, verified 2026-12-27 (unit 12/12 + video-smoke all ok); toast readout (name/dimensions/bytes/clock) with Open or Reveal-in-Explorer, sidebar preview + extraction gallery
 
 ## 19. Recording & Timeshift
 
