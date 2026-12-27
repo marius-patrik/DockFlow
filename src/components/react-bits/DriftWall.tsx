@@ -5,7 +5,7 @@ import { type CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, u
 export interface DriftWallItem {
   image: string;
   title?: string;
-  href?: string;
+  href?: string | undefined;
 }
 
 export interface DriftWallProps {

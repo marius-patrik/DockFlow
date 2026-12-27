@@ -66,7 +66,7 @@ export interface CardNavProps {
 interface AnchorProps {
   className: string;
   'aria-label'?: string;
-  tabIndex?: number;
+  tabIndex?: number | undefined;
   onClick?: (event: ReactMouseEvent<HTMLElement>) => void;
 }
 

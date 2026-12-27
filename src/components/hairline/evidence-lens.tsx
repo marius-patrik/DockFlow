@@ -79,7 +79,7 @@ export interface EvidenceFinding {
   /** Review / grounding status. */
   status?: FindingStatus;
   /** Optional id of another finding this span contradicts (links both via a left-gutter bracket). */
-  conflictsWith?: string;
+  conflictsWith?: string | undefined;
 }
 
 export interface EvidenceLensProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {

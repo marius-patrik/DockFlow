@@ -44,7 +44,7 @@ export interface WalletContact {
   id: string;
   name: string;
   /** Photo URL; initials on a tint from your chart colours when missing. */
-  src?: string;
+  src?: string | undefined;
 }
 
 export interface WalletTransaction {
@@ -56,7 +56,7 @@ export interface WalletTransaction {
   /** A request that hasn't been paid yet shows as pending. */
   status?: 'pending' | 'paid';
   /** Photo URL for the person; initials when missing. */
-  src?: string;
+  src?: string | undefined;
   /** A merchant's logo or glyph, shown on a tinted tile instead of initials. */
   icon?: React.ReactNode;
 }
@@ -165,7 +165,7 @@ function Face({
   size,
 }: {
   name: string;
-  src?: string;
+  src?: string | undefined;
   icon?: React.ReactNode;
   size: number;
 }) {

@@ -376,7 +376,7 @@ function Switch({
   on: boolean;
   onToggle: () => void;
   labelledBy: string;
-  describedBy?: string;
+  describedBy?: string | undefined;
   shake: number;
   reduced: boolean;
 }) {

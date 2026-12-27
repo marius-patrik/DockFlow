@@ -66,7 +66,7 @@ export function Treemap({
 
   // Resolve active level & breadcrumb chain from pathIds
   const resolved = React.useMemo(() => {
-    const crumbs: { id: string | null; label: string; color?: string }[] = [
+    const crumbs: { id: string | null; label: string; color?: string | undefined }[] = [
       { id: null, label: rootLabel },
     ];
     let currentNodes: readonly TreemapNode[] = nodes;

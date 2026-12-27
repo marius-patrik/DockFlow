@@ -32,7 +32,7 @@ export interface GlassMaterialProps {
 
 export interface GlassGroupProps extends GlassMaterialProps, HTMLAttributes<HTMLDivElement> {
   children?: ReactNode;
-  backdrop?: RefObject<HTMLElement | null>;
+  backdrop?: RefObject<HTMLElement | null> | undefined;
   merge?: number;
   showFps?: boolean;
 }
@@ -43,7 +43,7 @@ export interface GlassSurfaceProps extends GlassMaterialProps, HTMLAttributes<HT
   height?: number | string;
   borderRadius?: number;
   shape?: string;
-  backdrop?: RefObject<HTMLElement | null>;
+  backdrop?: RefObject<HTMLElement | null> | undefined;
   tint?: string;
   tintOpacity?: number;
   cutout?: boolean;
@@ -383,9 +383,9 @@ interface Piece extends Box {
 
 interface LensSettings {
   control: 'tabs' | 'segments' | 'switch' | 'slider';
-  value?: number;
-  width?: number;
-  height?: number;
+  value?: number | undefined;
+  width?: number | undefined;
+  height?: number | undefined;
   inset: number;
   tint: string;
   vibrant: boolean;
@@ -2319,7 +2319,7 @@ const paintText = (
   style: CSSStyleDeclaration,
   w: number,
   h: number,
-  { fill = null, room = 0 }: { fill?: Fill['paint'] | null; room?: number } = {}
+  { fill = null, room = 0 }: { fill?: Fill['paint'] | null | undefined; room?: number } = {}
 ) => {
   const ink = style.webkitTextFillColor || style.color;
   const thread = px(style.webkitTextStrokeWidth);
@@ -6601,8 +6601,8 @@ interface GlassCanvasProps {
   hostRef: RefObject<HTMLDivElement | null>;
   pieces: Set<Piece>;
   look: Look;
-  backdrop?: RefObject<HTMLElement | null>;
-  shape?: string;
+  backdrop?: RefObject<HTMLElement | null> | undefined;
+  shape?: string | undefined;
   showFps: boolean;
 }
 

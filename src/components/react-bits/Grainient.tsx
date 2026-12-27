@@ -50,7 +50,7 @@ type Settings = {
   clickSwirl: boolean;
   intro: boolean;
   lightMode: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Sample = { x: number; y: number; vx: number; vy: number; age: number; grow: number; done: boolean };

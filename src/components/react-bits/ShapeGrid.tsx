@@ -70,7 +70,7 @@ interface Settings {
   clickCascade: boolean;
   intro: boolean;
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 }
 
 interface Cascade {

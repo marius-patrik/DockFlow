@@ -85,7 +85,7 @@ type Settings = {
   intro: boolean;
   lightMode: boolean;
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };

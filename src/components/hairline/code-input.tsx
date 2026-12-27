@@ -38,7 +38,7 @@ export interface CodeInputProps
   /** Runs when every box is filled. Resolve (or return true) to accept; throw or return false to reject. */
   onComplete?: (code: string) => Promise<boolean | void> | boolean | void;
   /** Shows the resend line; the clock starts on mount and after each resend. */
-  onResend?: () => Promise<unknown> | void;
+  onResend?: (() => Promise<unknown> | void) | undefined;
   /** Seconds before a code can be resent. */
   resendAfter?: number;
   label?: string;
@@ -46,7 +46,7 @@ export interface CodeInputProps
   groups?: number[];
   /** Letters as well as digits. */
   alphanumeric?: boolean;
-  autoFocus?: boolean;
+  autoFocus?: boolean | undefined;
 }
 
 type Phase = 'idle' | 'checking' | 'wrong' | 'right';

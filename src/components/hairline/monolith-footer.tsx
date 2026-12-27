@@ -20,7 +20,7 @@ export interface MonolithFooterProps {
   /** Optional logo beside the name. */
   logo?: React.ReactNode;
   /** One short line about the product. */
-  tagline?: string;
+  tagline?: string | undefined;
   /** A contact link under the tagline, e.g. an email address. */
   contact?: MonolithLink;
   /** Link columns. */
@@ -30,7 +30,7 @@ export interface MonolithFooterProps {
   /** The colour of the light's rim on the letters. Any CSS colour or token. Defaults to `var(--chart-2)`. */
   accent?: string;
   /** Copyright line. */
-  legal?: string;
+  legal?: string | undefined;
   /** Small links beside the copyright. */
   legalLinks?: MonolithLink[];
   className?: string;

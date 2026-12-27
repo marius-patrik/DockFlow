@@ -432,7 +432,7 @@ export function TreeView<T extends TreeNode>({
   /** Rows that should glide in from somewhere other than their old place (a drop, a depth change). */
   const landing = React.useRef<{
     id?: string;
-    from?: { x: number; y: number };
+    from?: { x: number; y: number } | undefined;
     depths: Map<string, { depth: number; top: number }>;
   } | null>(null);
   const sprung = React.useRef<Set<string>>(new Set());

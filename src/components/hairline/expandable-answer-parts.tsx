@@ -527,7 +527,7 @@ export interface SourcesDrawerProps {
   sources: ExpandableSource[];
   open: boolean;
   activeIndex: number | null;
-  onSelectSource?: (source: ExpandableSource, index: number) => void;
+  onSelectSource?: ((source: ExpandableSource, index: number) => void) | undefined;
   reduced: boolean;
 }
 
@@ -656,7 +656,7 @@ function ToolbarIconButton({
 }: {
   label: string;
   pressed?: boolean;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   onClick: () => void;
   children: React.ReactNode;
 }) {
@@ -714,9 +714,9 @@ function ThumbGlyph({
 
 export interface AnswerFooterBarProps {
   footerRef?: React.Ref<HTMLDivElement>;
-  copyText?: string;
-  onRegenerate?: () => void;
-  feedback?: ExpandableFeedback;
+  copyText?: string | undefined;
+  onRegenerate?: (() => void) | undefined;
+  feedback?: ExpandableFeedback | undefined;
   defaultFeedback?: ExpandableFeedback;
   onFeedback?: (value: ExpandableFeedback) => void;
   canCollapse: boolean;
@@ -729,7 +729,7 @@ export interface AnswerFooterBarProps {
   sourcesOpen: boolean;
   sourcesPanelId: string;
   onToggleSources: () => void;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   reduced: boolean;
 }
 
@@ -922,7 +922,7 @@ export interface FollowUpListProps {
   items: string[];
   label: string;
   show: boolean;
-  onSelect?: (question: string) => void;
+  onSelect?: ((question: string) => void) | undefined;
   reduced: boolean;
 }
 

@@ -48,8 +48,8 @@ type Play = { id: number; from: number; to: number; spin: boolean; wait?: boolea
 
 type Live = {
   formatValue: (value: number) => string;
-  onStart?: () => void;
-  onEnd?: () => void;
+  onStart?: (() => void) | undefined;
+  onEnd?: (() => void) | undefined;
   model: Roll | null;
   mode: 'count' | 'roll';
   easing: Easing;

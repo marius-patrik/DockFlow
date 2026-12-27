@@ -56,7 +56,7 @@ type Settings = {
   opacity: number;
   lightMode: boolean;
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Ripple = { x: number; y: number; age: number; range: number };

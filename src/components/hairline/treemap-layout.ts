@@ -4,7 +4,7 @@ export interface TreemapNode {
   /** Numeric value (optional when children are provided — automatically summed from children). */
   value?: number;
   /** Optional subtitle or delta note (e.g. "+14% MoM", "gzipped"). */
-  detail?: string;
+  detail?: string | undefined;
   /** Optional index into --chart-1..5 tokens. */
   colorIndex?: number;
   children?: readonly TreemapNode[];
@@ -13,7 +13,7 @@ export interface TreemapNode {
 export interface LayoutTile {
   id: string;
   label: string;
-  detail?: string;
+  detail?: string | undefined;
   value: number;
   sharePct: number;
   color: string;

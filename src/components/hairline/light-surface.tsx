@@ -245,8 +245,8 @@ type Wave = Required<Pick<LightWaveOptions, 'origin' | 'direction' | 'duration'>
   palette: LightPalette;
   start: number;
   swapped: boolean;
-  onMidpoint?: () => void;
-  onComplete?: () => void;
+  onMidpoint?: (() => void) | undefined;
+  onComplete?: (() => void) | undefined;
 };
 
 type Settings = { palette: LightPalette; direction: LightDirection; duration: number };

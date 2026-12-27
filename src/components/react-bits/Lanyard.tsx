@@ -44,8 +44,8 @@ export interface LanyardProps {
 }
 
 interface Settings {
-  frontImage?: string;
-  backImage?: string;
+  frontImage?: string | undefined;
+  backImage?: string | undefined;
   imageFit: ImageFit;
   cardColor: string;
   orientation: Orientation;
@@ -54,7 +54,7 @@ interface Settings {
   size: number;
   anchor: Anchor;
   strapLength: number;
-  strapImage?: string;
+  strapImage?: string | undefined;
   strapColor: string;
   strapWidth: number;
   metal: Metal;

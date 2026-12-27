@@ -7,14 +7,14 @@ type Orientation = 'horizontal' | 'vertical';
 
 type SplitPaneOptions = {
   orientation?: Orientation;
-  split?: number; // 0 to 100
+  split?: number | undefined; // 0 to 100
   defaultSplit?: number;
   minSize?: number; // default 15
   maxSize?: number; // default 85
   disabled?: boolean;
   reduced?: boolean;
-  onChange?: (split: number) => void;
-  onCommit?: (split: number) => void;
+  onChange?: ((split: number) => void) | undefined;
+  onCommit?: ((split: number) => void) | undefined;
 };
 
 export function useSplitPane(options: SplitPaneOptions) {

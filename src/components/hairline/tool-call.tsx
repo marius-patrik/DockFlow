@@ -32,14 +32,14 @@ export interface ToolCallProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   /** The tool's name as the model calls it, e.g. "search_flights". */
   name: string;
   /** A human label, e.g. "Search flights". */
-  title?: string;
+  title?: string | undefined;
   status: ToolCallStatus;
   /** Arguments, possibly partial while preparing. */
   input?: unknown;
   /** The result, once done. */
   output?: unknown;
   /** Render the result yourself, e.g. as a small card. */
-  renderOutput?: (output: unknown) => React.ReactNode;
+  renderOutput?: ((output: unknown) => React.ReactNode) | undefined;
   errorText?: string;
   onRetry?: () => void;
   /** How long it ran (ms). */

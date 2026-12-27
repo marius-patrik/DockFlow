@@ -28,8 +28,8 @@ export interface StatusButtonProps extends React.ButtonHTMLAttributes<HTMLButton
   /** "sm" is 28px tall, for toolbars and headers. */
   size?: 'default' | 'sm';
   /** Called this long after success (ms), e.g. to go back to idle. */
-  onReset?: () => void;
-  resetAfter?: number;
+  onReset?: (() => void) | undefined;
+  resetAfter?: number | undefined;
 }
 
 const LABELS: Record<ActionStatus, string> = {

@@ -54,7 +54,7 @@ export interface DropZoneMembraneFile {
   status: DropZoneMembraneStatus;
   /** 0 to 1. */
   progress: number;
-  error?: string;
+  error?: string | undefined;
 }
 
 export type DropZoneMembraneUpload = (

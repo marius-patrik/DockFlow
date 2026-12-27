@@ -46,9 +46,9 @@ export type SourceThreadProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'chil
   /** Called with the full check whenever the answer, the source or the citations change. */
   onReport?: (report: GroundingReport) => void;
   /** What counts as a figure when the answer is checked against the passage. */
-  figures?: FigureExtractor;
+  figures?: FigureExtractor | undefined;
   /** Locale for sentence splitting. */
-  locale?: string;
+  locale?: string | undefined;
 };
 
 /* ---------------------------------------------------------------------------------------------------------------- */
@@ -247,8 +247,8 @@ type EngineElements = {
 };
 type EngineInputs = {
   citations: readonly SourceCitation[];
-  figures?: FigureExtractor;
-  locale?: string;
+  figures?: FigureExtractor | undefined;
+  locale?: string | undefined;
   reduced: boolean;
 };
 

@@ -53,10 +53,10 @@ type Settings = {
   intro: boolean;
   lightMode: boolean;
   transparent: boolean;
-  color?: string;
+  color?: string | undefined;
   opacity: number;
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };

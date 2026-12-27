@@ -45,7 +45,7 @@ interface Settings {
   lightMode: boolean;
   intro: boolean;
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 }
 
 interface Shape {

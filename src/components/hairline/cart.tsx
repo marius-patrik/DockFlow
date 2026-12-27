@@ -174,7 +174,7 @@ type Row = {
   qty?: number;
   settled?: boolean;
   pending?: boolean;
-  error?: string;
+  error?: string | undefined;
   removing?: boolean;
   gone?: boolean;
 };
@@ -203,7 +203,7 @@ export function Cart({
   const [code, setCode] = React.useState('');
   const [codeStatus, setCodeStatus] = React.useState<ActionStatus>('idle');
   const [codeError, setCodeError] = React.useState<string | null>(null);
-  const [checkout, setCheckout] = React.useState<{ status: ActionStatus; error?: string }>({
+  const [checkout, setCheckout] = React.useState<{ status: ActionStatus; error?: string | undefined }>({
     status: 'idle',
   });
   const [said, setSaid] = React.useState('');

@@ -74,8 +74,8 @@ function Line({ text, tone, reduced }: { text: string; tone: string; reduced: bo
 export interface SudoGatePanelProps {
   methods: SudoMethod[];
   reason: string;
-  codeHint?: string;
-  sendCode?: () => Promise<unknown>;
+  codeHint?: string | undefined;
+  sendCode?: (() => Promise<unknown>) | undefined;
   /** Resolves when the proof is accepted (with what verify returned); throws with the reason it wasn't. */
   attempt: (proof: SudoProof) => Promise<void>;
   onCancel: () => void;

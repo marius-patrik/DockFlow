@@ -48,7 +48,7 @@ export interface CalendarEvent {
   /** Which of the theme's five chart colours. */
   tone?: 1 | 2 | 3 | 4 | 5;
   /** Time taken by something else (another calendar): drawn as busy, can't be moved, and you can still book over it. */
-  busy?: boolean;
+  busy?: boolean | undefined;
 }
 
 export interface WeekCalendarProps
@@ -600,7 +600,7 @@ export function WeekCalendar({
     start: number;
     end: number;
     id: string;
-    busy?: boolean;
+    busy?: boolean | undefined;
   }): React.CSSProperties & { zIndex: number } => {
     const l = it.busy ? { col: 0, cols: 1 } : (layout.get(it.id) ?? { col: 0, cols: 1 });
     const col = 100 / span;

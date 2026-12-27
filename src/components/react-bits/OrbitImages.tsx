@@ -74,7 +74,7 @@ interface OrbitConfig {
   hoverSpeed: number;
   draggable: boolean;
   clickToFront: boolean;
-  onItemClick?: (index: number, src: string) => void;
+  onItemClick?: ((index: number, src: string) => void) | undefined;
   alignToPath: boolean;
   intro: boolean;
   sources: string[];

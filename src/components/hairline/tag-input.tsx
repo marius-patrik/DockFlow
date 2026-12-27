@@ -44,17 +44,17 @@ export interface TagInputTag {
   /** What was typed or picked, normalised: the address, the label. */
   value: string;
   /** What the chip shows instead, once known: a name for an address. */
-  label?: string;
+  label?: string | undefined;
   /** A picture for the chip. Without one, a known label gets its initials. */
-  image?: string;
+  image?: string | undefined;
   /** Why the value isn't valid. The chip turns red and stays until it's fixed or removed. */
   error?: string;
 }
 
 export interface TagInputSuggestion {
   value: string;
-  label?: string;
-  image?: string;
+  label?: string | undefined;
+  image?: string | undefined;
   /** A second line in the list; defaults to the value when a label is shown. */
   description?: string;
 }
@@ -77,17 +77,17 @@ export interface TagInputProps
   /** Look a value up once it's added: resolve to a label (and image) for the chip to morph into, or null to leave it. */
   resolve?: (
     value: string,
-  ) => Promise<{ label?: string; image?: string } | null | undefined | void>;
+  ) => Promise<{ label?: string | undefined; image?: string | undefined } | null | undefined | void>;
   /** A list to filter, or a function that finds matches for what's typed (may be async). */
   suggestions?:
     | TagInputSuggestion[]
-    | ((query: string) => TagInputSuggestion[] | Promise<TagInputSuggestion[]>);
+    | ((query: string) => TagInputSuggestion[] | Promise<TagInputSuggestion[]>) | undefined;
   /** Applied to every value before it's checked and compared, e.g. lower-casing addresses. */
   normalize?: (value: string) => string;
   /** What splits typed and pasted text into values. */
   separators?: RegExp;
   /** How many tags the field takes. */
-  max?: number;
+  max?: number | undefined;
   /** Shown when a value doesn't fit under `max`. */
   limitMessage?: string;
   /** The suggestion row that adds what's typed as it is; null hides it. */
@@ -95,7 +95,7 @@ export interface TagInputProps
   /** Lines to show while the field is out of focus; the rest fold into a count. */
   collapse?: number;
   /** Accessible name of the field. */
-  label?: string;
+  label?: string | undefined;
   placeholder?: string;
   /** A line under the field, replaced by errors and notices while they last. */
   hint?: string;
@@ -105,7 +105,7 @@ export interface TagInputProps
   ref?: React.Ref<TagInputHandle>;
 }
 
-type Draft = { value: string; label?: string; image?: string };
+type Draft = { value: string; label?: string | undefined; image?: string | undefined };
 type Ghost = {
   key: number;
   kind: 'leave' | 'fly' | 'unspool' | 'carry';
@@ -120,7 +120,7 @@ type Ghost = {
   /** Fades in where it starts (a pasted duplicate) instead of already being there. */
   appear?: boolean;
   error?: boolean;
-  avatar?: { image?: string; name: string };
+  avatar?: { image?: string | undefined; name: string };
 };
 /** A copy flying to a chip whose place is only known after layout; `after` starts it where it would have landed, after that chip. */
 type Flight = {
@@ -133,15 +133,15 @@ type Flight = {
 type Pending = {
   before: TokenSnapshot | null;
   enter: Map<string, TokenEnter>;
-  skipInput?: boolean;
+  skipInput?: boolean | undefined;
   ghosts: Ghost[];
   /** Ghosts flying to a chip whose place is only known after layout. */
   flights: Flight[];
   shake: { id: string; delay: number }[];
   shakeField?: boolean;
   /** Edited text glides out of this box (root coordinates) into the input. */
-  inputFrom?: { box: TokenBox; fade: boolean };
-  focus?: 'input' | string;
+  inputFrom?: { box: TokenBox; fade: boolean } | undefined;
+  focus?: 'input' | string | undefined;
 };
 type Notice = { text: string; tone: 'muted' | 'warn'; key: number };
 type Row = TagInputSuggestion & { create?: boolean };
@@ -160,7 +160,7 @@ const SAME = (v: string) => v;
 
 let seq = 0;
 const newId = () => `tag-${Date.now().toString(36)}-${(seq++).toString(36)}`;
-const display = (t: { value: string; label?: string }) => t.label || t.value;
+const display = (t: { value: string; label?: string | undefined }) => t.label || t.value;
 const initials = (name: string) =>
   name
     .split(/[\s._-]+/)
@@ -210,7 +210,7 @@ const shellStyle = (error: boolean, selected: boolean): React.CSSProperties => (
       : 'inset 0 0 0 1px var(--border)',
 });
 
-function Avatar({ image, name, size }: { image?: string; name: string; size: number }) {
+function Avatar({ image, name, size }: { image?: string | undefined; name: string; size: number }) {
   return image ? (
     // eslint-disable-next-line @next/next/no-img-element
     <img
@@ -578,7 +578,7 @@ export function TagInput({
         .catch(() => null)
         .then((result) => {
           if (!alive.current) return;
-          const found = result as { label?: string; image?: string } | null | undefined;
+          const found = result as { label?: string | undefined; image?: string | undefined } | null | undefined;
           const fill =
             found && (found.label || found.image)
               ? {

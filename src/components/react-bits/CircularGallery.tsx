@@ -55,9 +55,9 @@ type Settings = {
   autoScroll: number;
   openOnClick: boolean;
   intro: boolean;
-  onItemClick?: (item: GalleryItem, index: number) => void;
-  onActiveChange?: (index: number) => void;
-  dpr?: number;
+  onItemClick?: ((item: GalleryItem, index: number) => void) | undefined;
+  onActiveChange?: ((index: number) => void) | undefined;
+  dpr?: number | undefined;
 };
 
 type TextureEntry = { texture: WebGLTexture | null; aspect: number; ready: number; loaded: boolean };

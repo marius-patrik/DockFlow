@@ -27,7 +27,7 @@ export interface ThoughtLineProps {
   settleAfter?: number;
   elapsed?: number;
   showTimer?: boolean;
-  onSettle?: (seconds: number) => void;
+  onSettle?: ((seconds: number) => void) | undefined;
   className?: string;
   style?: CSSProperties;
 }
@@ -94,7 +94,7 @@ const ThoughtLine: React.FC<ThoughtLineProps> = ({
   const doneRef = useRef<HTMLSpanElement>(null);
   const dsRef = useRef(0);
   const prevWorking = useRef(isWorking);
-  const latest = useRef<{ onSettle?: (seconds: number) => void }>({});
+  const latest = useRef<{ onSettle?: ((seconds: number) => void) | undefined }>({});
   latest.current = { onSettle };
   const [announce, setAnnounce] = useState(label);
 

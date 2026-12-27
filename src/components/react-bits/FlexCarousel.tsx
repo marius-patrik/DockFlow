@@ -43,8 +43,8 @@ export interface FlexCarouselProps extends Partial<PresetValues> {
   interval?: number;
   captions?: boolean;
   captureWheel?: boolean;
-  onChange?: (index: number, item: FlexCarouselItem) => void;
-  onSelect?: (index: number, item: FlexCarouselItem) => void;
+  onChange?: ((index: number, item: FlexCarouselItem) => void) | undefined;
+  onSelect?: ((index: number, item: FlexCarouselItem) => void) | undefined;
   className?: string;
   style?: CSSProperties;
 }
@@ -120,8 +120,8 @@ interface Engine {
 }
 
 interface Callbacks {
-  onChange?: (index: number, item: FlexCarouselItem) => void;
-  onSelect?: (index: number, item: FlexCarouselItem) => void;
+  onChange?: ((index: number, item: FlexCarouselItem) => void) | undefined;
+  onSelect?: ((index: number, item: FlexCarouselItem) => void) | undefined;
 }
 
 const photo = (id: string) => `https://images.unsplash.com/${id}?w=1200&q=80&auto=format&fit=max`;

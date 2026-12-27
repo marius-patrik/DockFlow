@@ -32,7 +32,7 @@ export interface SelectionRequest {
   id: string;
   /** The selected text. */
   text: string;
-  instruction?: string;
+  instruction?: string | undefined;
   /** The text around the selection, for context. */
   before: string;
   after: string;
@@ -62,7 +62,7 @@ type Edit = {
   original: string;
   id: string;
   label: string;
-  instruction?: string;
+  instruction?: string | undefined;
 };
 
 const EASE = 'cubic-bezier(0.23,1,0.32,1)';

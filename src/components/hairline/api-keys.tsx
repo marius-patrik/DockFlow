@@ -42,7 +42,7 @@ export interface ApiKey {
   prefix?: string;
   /** The last characters of the key, e.g. "4f2a". */
   last4: string;
-  scopes?: string[];
+  scopes?: string[] | undefined;
   createdAt?: DateLike;
   lastUsedAt?: DateLike | null;
   /** A rolled key keeps working until then; it counts down in its row. */
@@ -77,7 +77,7 @@ export interface ApiKeysProps
   /** Revokes a key. Without it there is no Revoke button. */
   onRevoke?: (key: ApiKey) => Promise<unknown> | unknown;
   /** What a key may do. Without it the form doesn't ask. */
-  scopes?: ApiKeyScope[];
+  scopes?: ApiKeyScope[] | undefined;
   /** Scopes a new key starts with; all of them by default. */
   defaultScopes?: string[];
   title?: string;
@@ -258,7 +258,7 @@ function DraftFace({
   act,
 }: {
   draft: Draft;
-  scopes?: ApiKeyScope[];
+  scopes?: ApiKeyScope[] | undefined;
   placeholder: string;
   reduced: boolean;
   act: React.RefObject<Actions>;
@@ -437,7 +437,7 @@ interface RowProps {
   apiKey: ApiKey | null;
   draft: Draft | null;
   reveal: Reveal | null;
-  scopes?: ApiKeyScope[];
+  scopes?: ApiKeyScope[] | undefined;
   placeholder: string;
   gone: boolean;
   canRoll: boolean;

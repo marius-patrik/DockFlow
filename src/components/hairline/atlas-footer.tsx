@@ -20,7 +20,7 @@ export interface AtlasFooterProps {
   /** Optional logo beside the name. */
   logo?: React.ReactNode;
   /** One short line about the product. */
-  tagline?: string;
+  tagline?: string | undefined;
   /** The main action under the tagline. */
   action?: AtlasLink;
   /** Link columns. */
@@ -32,7 +32,7 @@ export interface AtlasFooterProps {
   /** The colour of the land, hubs and arcs. Any CSS colour or token. Defaults to `var(--chart-3)`. */
   accent?: string;
   /** Copyright line. */
-  legal?: string;
+  legal?: string | undefined;
   /** Small links beside the copyright. */
   legalLinks?: AtlasLink[];
   className?: string;

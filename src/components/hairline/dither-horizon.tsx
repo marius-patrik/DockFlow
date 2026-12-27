@@ -59,11 +59,11 @@ export interface DitherHorizonProps
   /** While listening, folds the wave down into a quiet dotted row along the edge. */
   muted?: boolean;
   /** Read every frame (0..1) without re-rendering React. */
-  getLevel?: () => number;
+  getLevel?: (() => number) | undefined;
   /** Read every frame (frequency bands 0..1, low to high). */
-  getSpectrum?: () => ArrayLike<number>;
+  getSpectrum?: (() => ArrayLike<number>) | undefined;
   /** Scalar loudness fallback (0..1) when getLevel is not passed. */
-  level?: number;
+  level?: number | undefined;
   /** Element whose center comets burst out from on spawn and return to on dismiss. */
   originRef?: React.RefObject<HTMLElement | null>;
   /** Container that captures pointer movement for ember lift. Defaults to the canvas parent. */

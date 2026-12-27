@@ -20,7 +20,7 @@ export function registerTooltip(id: string, content: ReactNode, shortcut?: strin
 export interface TooltipOptions {
   content?: ReactNode;
   id?: string;
-  shortcut?: string;
+  shortcut?: string | undefined;
   side?: 'top' | 'right' | 'bottom' | 'left';
 }
 

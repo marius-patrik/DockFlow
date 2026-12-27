@@ -37,9 +37,9 @@ export interface FuseButtonProps {
 }
 
 interface Latest {
-  onCommit?: (reason: FuseCommitOn) => void;
-  onUndo?: () => void;
-  onFuseEnd?: () => void;
+  onCommit?: ((reason: FuseCommitOn) => void) | undefined;
+  onUndo?: (() => void) | undefined;
+  onFuseEnd?: (() => void) | undefined;
   onPhaseChange?: (phase: FusePhase) => void;
   commitOn: FuseCommitOn;
   settle: FuseSettle;

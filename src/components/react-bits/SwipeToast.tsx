@@ -45,8 +45,8 @@ interface Drag {
 }
 
 interface Latest {
-  onClose?: (reason: SwipeToastCloseReason) => void;
-  onAction?: () => void;
+  onClose?: ((reason: SwipeToastCloseReason) => void) | undefined;
+  onAction?: (() => void) | undefined;
   slideMs: number;
   inline: boolean;
 }

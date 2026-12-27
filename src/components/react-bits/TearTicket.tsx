@@ -123,7 +123,7 @@ interface Cfg {
   height: number;
   notch: number;
   reduce: boolean | null;
-  onTear?: () => void;
+  onTear?: (() => void) | undefined;
   controlled: boolean;
 }
 

@@ -51,7 +51,7 @@ export type Frame = {
   plan: Exchange;
   // 0 is the source, 1 holds the threads open, 2 is the destination.
   phase: number;
-  hand?: { x: number; y: number; grip: number };
+  hand?: { x: number; y: number; grip: number } | undefined;
   max: number;
-  hover?: { index: number; count: number };
+  hover?: { index: number; count: number } | undefined;
 };

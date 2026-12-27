@@ -33,7 +33,7 @@ export interface ResearchSource {
   url: string;
   title?: string;
   /** An icon URL; without one, a tinted monogram of the site. */
-  favicon?: string;
+  favicon?: string | undefined;
   /** Which search found it (its index in queries), so the trail can group pages under their search. */
   query?: number;
 }

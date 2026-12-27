@@ -57,7 +57,7 @@ interface StrandsConfig {
   rim: number;
   energy: number;
   listening: boolean;
-  level?: number;
+  level?: number | undefined;
   interactive: boolean;
   clickPulse: boolean;
   intro: boolean;

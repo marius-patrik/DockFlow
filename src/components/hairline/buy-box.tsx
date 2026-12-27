@@ -163,14 +163,14 @@ export function BuyBox({
     () => defaultSelection ?? (variants.find((v) => v.stock !== 0) ?? variants[0])?.options ?? {},
   );
   const [quantity, setQuantity] = React.useState(1);
-  const [add, setAdd] = React.useState<{ status: ActionStatus; error?: string }>({
+  const [add, setAdd] = React.useState<{ status: ActionStatus; error?: string | undefined }>({
     status: 'idle',
   });
   const [notify, setNotify] = React.useState<{
     open: boolean;
     email: string;
     status: ActionStatus;
-    error?: string;
+    error?: string | undefined;
   }>({ open: false, email: '', status: 'idle' });
   const [added, setAdded] = React.useState(0);
   const [ready, setReady] = React.useState(false);

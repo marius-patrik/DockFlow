@@ -296,8 +296,8 @@ function Card({
   actions,
 }: {
   id: string;
-  thread?: DocThread;
-  draft?: Draft;
+  thread?: DocThread | undefined;
+  draft?: Draft | undefined;
   active: boolean;
   resolving: number | null;
   canReply: boolean;

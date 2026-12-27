@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom';
 export type DockSide = 'bottom' | 'top' | 'left' | 'right';
 
 export type DockMenuItem = {
-  label?: React.ReactNode;
+  label?: React.ReactNode | undefined;
   onClick?: () => void;
   icon?: React.ReactNode;
   checked?: boolean;
@@ -19,7 +19,7 @@ export type DockMenuItem = {
 
 export type DockItemData = {
   icon?: React.ReactNode;
-  label?: string;
+  label?: string | undefined;
   onClick?: () => void;
   className?: string;
   active?: boolean;
@@ -74,15 +74,15 @@ type MenuState = {
 };
 
 type MenuCallbacks = {
-  onSelect?: (row: DockMenuItem, keyboard: boolean) => void;
-  onDismiss?: (restore: boolean) => void;
-  onBack?: () => void;
+  onSelect?: ((row: DockMenuItem, keyboard: boolean) => void) | undefined;
+  onDismiss?: ((restore: boolean) => void) | undefined;
+  onBack?: (() => void) | undefined;
   onExited?: () => void;
 };
 
 type DockMenuProps = MenuCallbacks & {
   rows: DockMenuItem[];
-  label?: string;
+  label?: string | undefined;
   side?: DockSide | null;
   point?: Point;
   edge?: Edge;

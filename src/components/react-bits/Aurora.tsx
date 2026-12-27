@@ -29,7 +29,7 @@ type Settings = {
   amplitude: number;
   blend: number;
   speed: number;
-  time?: number;
+  time?: number | undefined;
   height: number;
   scale: number;
   glow: number;
@@ -41,7 +41,7 @@ type Settings = {
   opacity: number;
   lightMode: boolean;
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };

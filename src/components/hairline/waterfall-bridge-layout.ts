@@ -14,7 +14,7 @@ export interface PositionedBar {
   kind: 'start' | 'gain' | 'loss' | 'end';
   label: string;
   value: number;
-  detail?: string;
+  detail?: string | undefined;
   /** Percentage coordinates inside the plot box (0..100). */
   leftPct: number;
   widthPct: number;

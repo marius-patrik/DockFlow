@@ -53,7 +53,7 @@ export interface FileShareRequest {
   files: FileShareFile[];
   /** Days the link lives. */
   expiresIn: number;
-  password?: string;
+  password?: string | undefined;
 }
 
 export interface FileShareHandle {
@@ -82,7 +82,7 @@ type Item = {
   file: File;
   progress: number;
   status: 'uploading' | 'done' | 'error';
-  error?: string;
+  error?: string | undefined;
   result?: unknown;
   controller?: AbortController;
 };
@@ -146,7 +146,7 @@ export function FileShare({
   const [expires, setExpires] = React.useState(expiries[Math.min(1, expiries.length - 1)] ?? 7);
   const [lock, setLock] = React.useState(false);
   const [password, setPassword] = React.useState('');
-  const [create, setCreate] = React.useState<{ status: ActionStatus; error?: string }>({
+  const [create, setCreate] = React.useState<{ status: ActionStatus; error?: string | undefined }>({
     status: 'idle',
   });
   const [link, setLink] = React.useState<{ url: string; files: Item[]; flown?: boolean } | null>(

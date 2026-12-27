@@ -103,8 +103,8 @@ interface Settings {
   hoverSpread: number;
   dim: number;
   bounds: Bounds;
-  onCardClick?: (index: number) => void;
-  onChange?: (index: number) => void;
+  onCardClick?: ((index: number) => void) | undefined;
+  onChange?: ((index: number) => void) | undefined;
 }
 
 interface DeckCard extends Pose {

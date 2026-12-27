@@ -49,7 +49,7 @@ type Settings = {
   rippleSpeed: number;
   intro: boolean;
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Quaternion = [number, number, number, number];

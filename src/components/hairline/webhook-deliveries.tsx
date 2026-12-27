@@ -164,7 +164,7 @@ const Row = React.memo(function Row({
   open: boolean;
   reduced: boolean;
   toggle: React.RefObject<(id: string) => void>;
-  redeliver?: React.RefObject<(d: WebhookDelivery) => Promise<unknown>>;
+  redeliver?: React.RefObject<(d: WebhookDelivery) => Promise<unknown>> | undefined;
 }) {
   return (
     <li data-row-id={d.id} className="border-t border-border first:border-t-0">
@@ -240,7 +240,7 @@ export interface DeliveryListProps {
   /** More can be loaded. */
   more: boolean;
   onMore?: () => void;
-  onRedeliver?: (d: WebhookDelivery) => Promise<unknown>;
+  onRedeliver?: ((d: WebhookDelivery) => Promise<unknown>) | undefined;
   reduced: boolean;
 }
 

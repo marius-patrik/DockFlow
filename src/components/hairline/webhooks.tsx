@@ -234,7 +234,7 @@ function Secret({
   reduced,
 }: {
   value: string | null;
-  onReveal?: () => Promise<void>;
+  onReveal?: (() => Promise<void>) | undefined;
   onHide: () => void;
   reduced: boolean;
 }) {

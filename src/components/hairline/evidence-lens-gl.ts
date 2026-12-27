@@ -53,7 +53,7 @@ export interface AgentCursor {
   y: number;
   painted: RectBox[];
   color: Rgb;
-  label?: string;
+  label?: string | undefined;
   alpha: number;
 }
 

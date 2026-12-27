@@ -107,8 +107,8 @@ export function SortableList<T extends { id: string }>({
   const offsets = React.useRef(new Map<string, number>());
   const pending = React.useRef<{
     first: Map<string, number>;
-    settle?: string;
-    focus?: string;
+    settle?: string | undefined;
+    focus?: string | undefined;
   } | null>(null);
   const drag = React.useRef<{
     id: string;

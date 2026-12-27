@@ -257,7 +257,7 @@ function Resend({
 }
 
 /** A refusal, lifted in over the line under the name and lifted out again. */
-function Note({ text, reduced }: { text?: string; reduced: boolean }) {
+function Note({ text, reduced }: { text?: string | undefined; reduced: boolean }) {
   const [shown, setShown] = React.useState(text);
   if (text && text !== shown) setShown(text);
   return (

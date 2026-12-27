@@ -29,7 +29,7 @@ export interface SkylineFooterProps {
   /** Optional logo beside the name. */
   logo?: React.ReactNode;
   /** One short line about the product. */
-  tagline?: string;
+  tagline?: string | undefined;
   /** The main action under the tagline. */
   action?: SkylineLink;
   /** Link columns. */
@@ -43,7 +43,7 @@ export interface SkylineFooterProps {
   /** Window and beacon light. Any CSS colour or token. Defaults to `var(--chart-5)`. */
   accent?: string;
   /** Copyright line. */
-  legal?: string;
+  legal?: string | undefined;
   /** Small links beside the copyright. */
   legalLinks?: SkylineLink[];
   className?: string;

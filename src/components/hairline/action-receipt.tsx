@@ -43,10 +43,10 @@ export interface Receipt {
 
 export interface ActionReceiptsProps extends React.HTMLAttributes<HTMLDivElement> {
   actions: Receipt[];
-  onUndo?: (id: string) => void | Promise<void>;
+  onUndo?: ((id: string) => void | Promise<void>) | undefined;
   /** Defaults to undoing each undoable action. */
   onUndoAll?: () => void | Promise<void>;
-  onRetry?: (id: string) => void | Promise<void>;
+  onRetry?: ((id: string) => void | Promise<void>) | undefined;
   /** Fold into a summary from this many actions (0 never folds). */
   stackFrom?: number;
   /** How long the undo window is, for the ring (ms). */
@@ -181,8 +181,8 @@ function Line({
   pending: boolean;
   undoWindow: number;
   reduced: boolean;
-  onUndo?: (id: string) => void;
-  onRetry?: (id: string) => void;
+  onUndo?: ((id: string) => void) | undefined;
+  onRetry?: ((id: string) => void) | undefined;
 }) {
   // While onRetry runs the action is still a failed one; anything else pending is being undone.
   const status = pending

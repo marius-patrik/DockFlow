@@ -38,7 +38,7 @@ export interface ChangelogTimelineProps extends React.HTMLAttributes<HTMLDivElem
   initialCount?: number;
   /** Filter chips, by tag; defaults to the tags in the entries. */
   filters?: { tag: string; label: string }[];
-  locales?: string | string[];
+  locales?: string | string[] | undefined;
 }
 
 const EASE = 'cubic-bezier(0.16,1,0.3,1)';
@@ -108,7 +108,7 @@ function When({
   className,
 }: {
   date: string | Date;
-  locales?: string | string[];
+  locales?: string | string[] | undefined;
   className: string;
 }) {
   const at = new Date(date);

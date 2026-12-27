@@ -68,7 +68,7 @@ export interface CinemaHeroProps extends Omit<React.HTMLAttributes<HTMLElement>,
   /** One or two headline lines. */
   headline: string[];
   /** A phrase inside the headline painted in the signal colour. */
-  highlight?: string;
+  highlight?: string | undefined;
   subheadline: string;
   primaryAction: CinemaHeroAction;
   /** Label of the button that plays the film with sound from the top. */
@@ -228,7 +228,7 @@ function SignalButton({ action, small = false, className = "" }: { action: Cinem
   );
 }
 
-function HeadlineLine({ line, highlight, marker }: { line: string; highlight?: string; marker: boolean }) {
+function HeadlineLine({ line, highlight, marker }: { line: string; highlight?: string | undefined; marker: boolean }) {
   const idx = highlight ? line.indexOf(highlight) : -1;
   if (!highlight || idx === -1) return <>{line}</>;
   return (

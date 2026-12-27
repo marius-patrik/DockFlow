@@ -52,9 +52,9 @@ type Settings = {
   intro: boolean;
   lightMode: boolean;
   transparent: boolean;
-  backgroundColor?: string;
+  backgroundColor?: string | undefined;
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };

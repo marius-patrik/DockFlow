@@ -33,8 +33,8 @@ export type WarmTooltipSide = 'top' | 'bottom' | 'left' | 'right';
 export type WarmTooltipSize = 'sm' | 'md' | 'lg';
 
 export interface WarmTooltipGroupProps {
-  delay?: number;
-  warmWindow?: number;
+  delay?: number | undefined;
+  warmWindow?: number | undefined;
   travel?: number;
   lean?: number;
   onWarmChange?: (warm: boolean) => void;
@@ -50,8 +50,8 @@ export interface WarmTooltipProps {
   shortcut?: ReactNode;
   children: ReactElement<Record<string, unknown>>;
   side?: WarmTooltipSide;
-  delay?: number;
-  warmWindow?: number;
+  delay?: number | undefined;
+  warmWindow?: number | undefined;
   surfaceColor?: string;
   inkColor?: string;
   size?: WarmTooltipSize;

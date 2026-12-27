@@ -51,7 +51,7 @@ export interface PlanComment {
   body: string;
   status: PlanCommentStatus;
   /** Agent explanation when addressed or kept as is. */
-  reply?: string;
+  reply?: string | undefined;
 }
 
 export interface PlanCommentsProps

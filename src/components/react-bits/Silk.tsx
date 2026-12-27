@@ -47,7 +47,7 @@ interface Settings {
   fade: number;
   lightMode: boolean;
   paused: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 }
 
 type Uniforms = Record<string, WebGLUniformLocation | null>;

@@ -38,7 +38,7 @@ export interface PageAction {
   icon?: React.ReactNode;
   /** The main action of the page: filled, and kept out of the narrow menu. */
   primary?: boolean;
-  destructive?: boolean;
+  destructive?: boolean | undefined;
   /** Run the action. Return a promise and the button shows pending, then done or failed. */
   onAction?: () => unknown | Promise<unknown>;
   /** Labels while it runs, after it works, and after it fails. */

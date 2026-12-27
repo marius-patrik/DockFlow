@@ -173,7 +173,7 @@ interface RowProps {
   item: Integration;
   status: ActionStatus;
   error?: string;
-  href?: string;
+  href?: string | undefined;
   canDisconnect: boolean;
   reduced: boolean;
   act: React.RefObject<{

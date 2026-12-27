@@ -77,7 +77,7 @@ type Settings = {
   intro: boolean;
   variation: number;
   lightMode: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Program = { program: WebGLProgram; uniforms: Record<string, WebGLUniformLocation | null> };

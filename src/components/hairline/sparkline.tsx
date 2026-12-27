@@ -18,7 +18,7 @@ import * as React from 'react';
  *              data-table cell, stat strip, or card header
  * ───────────────────────────────────────────────────────── */
 
-export type SparklinePoint = number | { value: number; date?: string; label?: string };
+export type SparklinePoint = number | { value: number; date?: string | undefined; label?: string | undefined };
 
 export interface SparklineProps extends React.HTMLAttributes<HTMLDivElement> {
   data: SparklinePoint[];
@@ -39,7 +39,7 @@ export interface SparklineProps extends React.HTMLAttributes<HTMLDivElement> {
   prefix?: string;
   suffix?: string;
   /** Custom accessible label for screen readers. */
-  label?: string;
+  label?: string | undefined;
 }
 
 const reducedQuery = '(prefers-reduced-motion: reduce)';
@@ -55,7 +55,7 @@ const useReducedMotion = () =>
     () => false,
   );
 
-function parsePoint(p: SparklinePoint): { val: number; date?: string; label?: string } {
+function parsePoint(p: SparklinePoint): { val: number; date?: string | undefined; label?: string | undefined } {
   if (typeof p === 'number') return { val: p };
   return { val: p.value, date: p.date, label: p.label };
 }

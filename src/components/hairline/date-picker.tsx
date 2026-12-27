@@ -44,7 +44,7 @@ export interface DatePickerProps {
   weekStartsOn?: 0 | 1;
   locale?: string;
   id?: string;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   className?: string;
 }
 

@@ -51,7 +51,7 @@ type Settings = {
   randomness: number;
   camera: number;
   rotate: boolean;
-  dpr?: number;
+  dpr?: number | undefined;
   shape: number;
   glow: number;
   twinkle: number;

@@ -21,7 +21,7 @@ interface VelocityMapping {
 interface VelocityTextProps {
   children: React.ReactNode;
   baseVelocity: number;
-  scrollContainerRef?: React.RefObject<HTMLElement | null>;
+  scrollContainerRef?: React.RefObject<HTMLElement | null> | undefined;
   className?: string;
   damping: number;
   stiffness: number;
@@ -29,8 +29,8 @@ interface VelocityTextProps {
   velocityMapping?: VelocityMapping;
   parallaxClassName?: string;
   scrollerClassName?: string;
-  parallaxStyle?: React.CSSProperties;
-  scrollerStyle?: React.CSSProperties;
+  parallaxStyle?: React.CSSProperties | undefined;
+  scrollerStyle?: React.CSSProperties | undefined;
   separator?: React.ReactNode;
   pauseOnHover: boolean;
   hoveredRef: React.RefObject<boolean>;

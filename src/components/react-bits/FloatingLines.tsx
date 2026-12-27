@@ -69,10 +69,10 @@ type Settings = {
   parallaxStrength: number;
   clickSwirl: boolean;
   intro: boolean;
-  backgroundColor?: string;
+  backgroundColor?: string | undefined;
   lightMode: boolean;
   opacity: number;
-  dpr?: number;
+  dpr?: number | undefined;
 };
 
 type Click = { x: number; y: number; age: number; spin: number };

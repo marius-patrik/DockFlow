@@ -21,17 +21,17 @@ export interface NumberRollProps extends Omit<React.HTMLAttributes<HTMLSpanEleme
   /** NaN (a figure that hasn't arrived, or 0 divided by 0) shows as a dash. */
   value: number;
   /** Intl.NumberFormat options, e.g. { style: "currency", currency: "USD" }. */
-  format?: Intl.NumberFormatOptions;
+  format?: Intl.NumberFormatOptions | undefined;
   /** Format in this locale everywhere. Without it, a server render and hydration use en-US and the visitor's locale takes over after mount. */
-  locales?: string | string[];
-  prefix?: string;
-  suffix?: string;
+  locales?: string | string[] | undefined;
+  prefix?: string | undefined;
+  suffix?: string | undefined;
   /** Start from this value and roll to `value` once mounted, e.g. 0 for stats. */
-  from?: number;
+  from?: number | undefined;
   /** Roll duration in ms. */
   duration?: number;
   /** Always roll this way, e.g. "down" for a countdown's seconds, which wrap from 00 to 59. Defaults to the way the number moved. */
-  direction?: "up" | "down";
+  direction?: "up" | "down" | undefined;
 }
 
 type Column = { key: string; char: string; digit: number | null };

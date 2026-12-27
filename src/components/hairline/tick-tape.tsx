@@ -49,7 +49,7 @@ export interface TickTapeProps extends React.HTMLAttributes<HTMLDivElement> {
   color?: string;
 }
 
-type Tick = { t: number; v: number; err: boolean; label?: string };
+type Tick = { t: number; v: number; err: boolean; label?: string | undefined };
 
 const FOCUS = 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40';
 const LINE = 2;

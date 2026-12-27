@@ -118,7 +118,7 @@ function StatusGlyph({ status }: { status: ParallelAttemptStatus }) {
   );
 }
 
-function TestRibbon({ passed, total }: { passed?: number; total?: number }) {
+function TestRibbon({ passed, total }: { passed?: number | undefined; total?: number | undefined }) {
   if (total === undefined || total <= 0) {
     return <span className="text-[11px] text-muted-foreground/65">Tests pending</span>;
   }
