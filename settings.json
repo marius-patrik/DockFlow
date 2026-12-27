@@ -569,6 +569,18 @@
           "default": true
         },
         {
+          "key": "general.pinnedDockAttention",
+          "label": "Dock attention animation",
+          "description": "Animation a floating-dock icon plays when its app is launched from the dock: none, a macOS-style bounce, or a pulse. Height and duration come from the Motion theme variables.",
+          "type": "select",
+          "default": "none",
+          "options": [
+            { "label": "None", "value": "none" },
+            { "label": "Bounce", "value": "bounce" },
+            { "label": "Pulse", "value": "pulse" }
+          ]
+        },
+        {
           "key": "general.pinnedDockMagnificationScale",
           "label": "Dock magnification scale",
           "description": "How large the icon under the pointer grows, as a multiple of the dock icon size (macOS magnification slider).",
@@ -904,6 +916,45 @@
             { "label": "Outline", "value": "outline" },
             { "label": "Fill", "value": "fill" },
             { "label": "Dashed outline", "value": "dashed" }
+          ]
+        },
+        {
+          "key": "appearance.menuMotion",
+          "label": "Menu motion",
+          "description": "Entrance and exit animation for menus, popovers and selects. Scale and offset come from the Motion theme variables.",
+          "type": "select",
+          "default": "fade-zoom",
+          "options": [
+            { "label": "Fade + zoom", "value": "fade-zoom" },
+            { "label": "Fade", "value": "fade" },
+            { "label": "Slide", "value": "slide" },
+            { "label": "None", "value": "none" }
+          ]
+        },
+        {
+          "key": "appearance.dialogMotion",
+          "label": "Dialog motion",
+          "description": "Entrance and exit animation for dialogs and sheets. Scale and offset come from the Motion theme variables.",
+          "type": "select",
+          "default": "fade-zoom",
+          "options": [
+            { "label": "Fade + zoom", "value": "fade-zoom" },
+            { "label": "Fade", "value": "fade" },
+            { "label": "Slide", "value": "slide" },
+            { "label": "None", "value": "none" }
+          ]
+        },
+        {
+          "key": "appearance.toastMotion",
+          "label": "Toast motion",
+          "description": "Entrance and exit animation for toasts: slide in from the edge (stock), fade, zoom, or none.",
+          "type": "select",
+          "default": "slide",
+          "options": [
+            { "label": "Slide", "value": "slide" },
+            { "label": "Fade", "value": "fade" },
+            { "label": "Fade + zoom", "value": "fade-zoom" },
+            { "label": "None", "value": "none" }
           ]
         },
         {
@@ -1376,6 +1427,35 @@
             { "value": "default", "label": "Default" },
             { "value": "compact", "label": "Compact" },
             { "value": "spacious", "label": "Spacious" }
+          ]
+        },
+        {
+          "key": "editor.cursorStyle",
+          "label": "Cursor style",
+          "description": "Shape of the editor text cursor. Width comes from the editor cursor width theme variable.",
+          "type": "select",
+          "default": "line",
+          "options": [
+            { "value": "line", "label": "Line" },
+            { "value": "block", "label": "Block" },
+            { "value": "underline", "label": "Underline" },
+            { "value": "line-thin", "label": "Thin line" },
+            { "value": "block-outline", "label": "Block outline" },
+            { "value": "underline-thin", "label": "Thin underline" }
+          ]
+        },
+        {
+          "key": "editor.cursorBlinking",
+          "label": "Cursor blinking",
+          "description": "How the editor cursor blinks. Reduced motion always keeps it solid.",
+          "type": "select",
+          "default": "smooth",
+          "options": [
+            { "value": "smooth", "label": "Smooth" },
+            { "value": "blink", "label": "Blink" },
+            { "value": "phase", "label": "Phase" },
+            { "value": "expand", "label": "Expand" },
+            { "value": "solid", "label": "Solid" }
           ]
         },
         {

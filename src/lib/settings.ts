@@ -13,6 +13,7 @@ import {
   parseProfileState,
   resolveThemedValues,
 } from '@/lib/theme-stack';
+import { resolveTransientMotion } from '@/lib/transient-motion';
 import { resolveUiScale } from '@/lib/ui-scale/resolve-ui-scale';
 import { type OmnibarLocation, type TabDisplay, useAppStore } from '@/store/app-store';
 import schemaJson from '../../settings.json';
@@ -531,6 +532,16 @@ export function applySettings(unmigratedValues: SettingsValues): void {
   const tabHeightRaw =
     'editor.tabHeight' in values ? merged['editor.tabHeight'] : previousValues['editor.tabHeight'];
   document.documentElement.dataset.tabHeight = resolveTabHeight(tabHeightRaw);
+  // Transient-layer motion tokens (STYLING-ENGINE §H): one choice per
+  // layer, stamped for the index.css keyframe rules.
+  for (const [key, dataset, fallback] of [
+    ['appearance.menuMotion', 'menuMotion', 'fade-zoom'],
+    ['appearance.dialogMotion', 'dialogMotion', 'fade-zoom'],
+    ['appearance.toastMotion', 'toastMotion', 'slide'],
+  ] as const) {
+    const raw = key in values ? merged[key] : previousValues[key];
+    document.documentElement.dataset[dataset] = resolveTransientMotion(raw, fallback);
+  }
 
   // A legacy tabStyle in the patch also carries its migrated highlight
   // (merged), even when the patch itself has no highlightStyle key.

@@ -6,6 +6,7 @@ import { readClipboardText, registerClipboardProvider, writeClipboardText } from
 import { parseThemeVarNumber } from '@/lib/parse-theme-var-number';
 import { useSetting } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
+import { resolveEditorCursorBlinking, resolveEditorCursorStyle } from '@/lib/transient-motion';
 import { useAppStore } from '@/store/app-store';
 
 self.MonacoEnvironment = {
@@ -104,6 +105,8 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
   const density = useSetting<string>('appearance.density');
   const motion = useSetting<string>('appearance.motion');
   const editorFontSize = useSetting<number>('editor.fontSize');
+  const editorCursorStyle = useSetting<string>('editor.cursorStyle');
+  const editorCursorBlinking = useSetting<string>('editor.cursorBlinking');
   const zenMode = useAppStore((state) => state.zenMode);
   const zenHideLineNumbers = useSetting<boolean>('general.zenHideLineNumbers');
   const { minimap, scrollbar, guides, padding, ...rest } = overrides;
@@ -133,7 +136,8 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
       automaticLayout: true,
       scrollBeyondLastLine: false,
       smoothScrolling: !reducedMotion,
-      cursorBlinking: reducedMotion ? 'solid' : 'smooth',
+      cursorStyle: resolveEditorCursorStyle(editorCursorStyle),
+      cursorBlinking: reducedMotion ? 'solid' : resolveEditorCursorBlinking(editorCursorBlinking),
       cursorSmoothCaretAnimation: reducedMotion ? 'off' : 'on',
       cursorWidth: varNumber('--editor-cursor-width', 2, 1, 8),
       renderLineHighlight: 'gutter',
@@ -189,6 +193,8 @@ export function useMonacoOptions(overrides: MonacoEditorOptions = {}): MonacoEdi
     density,
     motion,
     editorFontSize,
+    editorCursorStyle,
+    editorCursorBlinking,
     zenMode,
     zenHideLineNumbers,
     JSON.stringify(overrides),

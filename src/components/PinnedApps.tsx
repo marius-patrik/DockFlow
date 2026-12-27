@@ -21,6 +21,7 @@ import {
   type PinnedPlacement,
 } from '@/lib/pinned-placement';
 import { updateSettingsValues, useSetting } from '@/lib/settings';
+import { resolveDockAttention } from '@/lib/transient-motion';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -222,6 +223,8 @@ interface PinnedAppButtonProps {
   scale?: number;
   transformOrigin?: string;
   dragging?: boolean;
+  /** Floating dock only: play the attention animation on launch. */
+  attentionEnabled?: boolean;
   dragProps: ReturnType<ReturnType<typeof usePinnedDragReorder>['propsFor']>;
 }
 
@@ -240,9 +243,12 @@ function PinnedAppButton({
   scale = 1,
   transformOrigin,
   dragging,
+  attentionEnabled,
   dragProps,
 }: PinnedAppButtonProps) {
   const Icon = PANEL_ICONS[id];
+  const attention = resolveDockAttention(useSetting<string>('general.pinnedDockAttention'));
+  const [attentionRun, setAttentionRun] = useState(0);
   return (
     <Tip content={panelTitle(id)} side={tooltipSide}>
       <button
@@ -252,7 +258,12 @@ function PinnedAppButton({
         data-highlight-active={active || undefined}
         aria-label={panelTitle(id)}
         aria-current={active || undefined}
-        onClick={() => openPanel(id)}
+        onClick={() => {
+          if (attentionEnabled && attention !== 'none' && !open) {
+            setAttentionRun((run) => run + 1);
+          }
+          openPanel(id);
+        }}
         onMouseEnter={() => prefetchPanel(id)}
         onFocus={() => prefetchPanel(id)}
         className={`relative flex shrink-0 items-center justify-center gap-1.5 rounded-(--radius) text-shell-foreground transition-[background-color,color,transform] duration-100 ${hoverClassName} ${
@@ -269,7 +280,14 @@ function PinnedAppButton({
           } as CSSProperties
         }
       >
-        <Icon size={iconSize} animateOnHover />
+        <span
+          key={attentionRun}
+          data-dock-attention={attentionRun > 0 ? attention : undefined}
+          onAnimationEnd={() => setAttentionRun(0)}
+          className="flex items-center justify-center"
+        >
+          <Icon size={iconSize} animateOnHover />
+        </span>
         {label ? <span className="text-xs whitespace-nowrap">{panelTitle(id)}</span> : null}
         {badge > 0 ? (
           <span
@@ -554,6 +572,7 @@ export function PinnedFloatingDock() {
           showIndicator={dock.runningIndicator}
           buttonRadius="var(--dock-button-radius)"
           hoverClassName="hover:bg-(--dock-button-hover-background)"
+          attentionEnabled
           scale={magnification ? (scales[id] ?? 1) : 1}
           transformOrigin={geo.origin}
           dragging={drag.dragId === id}
