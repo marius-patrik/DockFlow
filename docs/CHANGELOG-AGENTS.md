@@ -1976,3 +1976,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   Chat/Percy/ACP; Source Control integration box evidenced
   (GitHubSection). Parity 144→152/176. Unit tests 8/8,
   github-smoke slice-17 wiring check.
+
+- 2026-12-27: Code-quality leaf-lib splits: `browser-url.ts` (129) and
+  `keychain-otp.ts` (185) split one function per file into
+  `src/lib/browser-url/` + `src/lib/keychain-otp/`, barrels keep the
+  public API; new unit tests 13/13, browser + keychain smokes pass.
+  GlobalContextMenu/App skipped this slice — unmerged VS Code status
+  pickers touch both.
