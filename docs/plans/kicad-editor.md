@@ -155,7 +155,18 @@ report per file kind, 7-fixture corpus, ERC/DRC fixture comparison,
 golden manufacturing outputs, SVG visual diff; pad/property UUIDs
 and board setup children (stackup) now survive save, worksheet
 tbtext name fixed; `kicad.verify.*` MCP tools (229 kicad tools),
-Verification sub-editor tab)
+Verification sub-editor tab) + slice 21 (project lifecycle §1:
+`src/lib/kicad/project-lifecycle.ts` — new-project wizard validation,
+save-all/save-as (rename + library-table relink to `${KIPRJMOD}`)/
+save-a-copy planning, autosave policy per document kind + rotating
+backups + crash-recovery offers, external-change detection
+(clean reload vs dirty prompt), read-only outside workspace, legacy
+`.pro/.sch/.brd/.lib/.dcm/.mod` detection with native library
+conversion + migration report, path-variable global/project scopes,
+embedded-file inventory, project notes, version snapshots + restore
+plan, lock-file presence, semantic revision diff, annotation/ERC/DRC
+change log; `kicad.project.lifecycle.*` MCP tools (248 kicad tools),
+Project sub-editor tab)
 implemented
 2026-12-27; tracked in
 `docs/parity/kicad.md`. Positive statements only;

@@ -350,8 +350,16 @@ pad/property, unknown-node + stackup preservation, nanometre
 precision, CS/SK diacritics — fixture corpus, ERC/DRC fixture
 comparison, Gerber/drill/position/BOM golden hashes, SVG visual
 structure diff; Verification tab, 229 kicad MCP tools).
-Verified by `scripts/kicad-smoke.ts` + unit tests (213 checked /
-318 open).
+Slice 21: project lifecycle §1 (new-project wizard, save-all/
+save-as with library relink/save-a-copy, autosave + rotating
+backups + crash recovery, external-change detection, read-only
+outside workspace, legacy-format detection + library conversion
+with migration report, path-variable scopes, embedded-file
+inventory, project notes, version snapshots, lock presence,
+revision diff, ERC/DRC change log; Project tab, 248 kicad MCP
+tools).
+Verified by `scripts/kicad-smoke.ts` + unit tests (232 checked /
+299 open).
 
 ### 5.15 CAD (Fusion 360 parity) — slices 1-11 done
 718-item checklist in `docs/parity/fusion360.md`; plan + contract in
