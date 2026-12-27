@@ -1,4 +1,7 @@
 import { describe, expect, test } from 'bun:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { validateRequiredText } from '../../src/lib/form-errors/validate-required-text';
 import { validateConnectionDraft } from '../../src/components/database/validate-connection-draft';
 import { validateCreateTableDraft } from '../../src/components/database/validate-create-table-draft';
 import { validateHostDraft } from '../../src/lib/validate-host-draft';
@@ -149,9 +152,8 @@ describe('UX phase 46 form-error adoption wave 4 wiring', () => {
     expect(source).toContain('document-new-comment');
     expect(source).toContain('<FormErrorSummary errors={commentErrors} />');
     expect(source).not.toContain('disabled={!draft.trim()}');
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { validateRequiredText } from '../../src/lib/form-errors/validate-required-text';
+  });
+});
 
 const readSource = (path: string) => readFileSync(join(import.meta.dir, '../..', path), 'utf8');
 
@@ -200,5 +202,27 @@ describe('form-error adoption wave 3 wiring (phase 45)', () => {
     expect(source).toContain('<FormErrorSummary');
     expect(source).not.toContain('disabled={!title.trim()');
     expect(source).not.toContain('aria-label="Pull request title"');
+  });
+});
+
+describe('UX phase 52 form-error adoption wave 10 wiring', () => {
+  test('PCB variant and field forms explain blank and duplicate', () => {
+    const source = readSource('src/components/kicad/FieldsPanel.tsx');
+    expect(source).toContain('kicad-variant-name-error');
+    expect(source).toContain('kicad-field-name-error');
+    expect(source).toContain('<FormErrorSummary errors={variantErrors} />');
+    expect(source).toContain('<FormErrorSummary errors={fieldErrors} />');
+    expect(source).toContain('htmlFor="kicad-variant-name"');
+    expect(source).toContain('htmlFor="kicad-field-name"');
+    expect(source).not.toContain('disabled={!newVariant.trim()}');
+    expect(source).not.toContain('disabled={!newField.trim()}');
+  });
+
+  test('3D group JSON import errors land on the field', () => {
+    const source = readSource('src/components/blender/NodeGroupProperties.tsx');
+    expect(source).toContain('<FormErrorSummary errors={importErrors} />');
+    expect(source).toContain('submitImport(mode)');
+    expect(source).toContain('focusFormField(importId)');
+    expect(source).not.toContain('disabled={!importText.trim()}');
   });
 });
