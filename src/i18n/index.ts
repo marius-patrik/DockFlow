@@ -683,6 +683,7 @@ export const resources = {
       model: 'Model',
       customModel: 'Custom model…',
       messagePlaceholder: 'Ask anything',
+      draftRestored: 'Draft restored — it was saved on this device.',
       rename: 'Rename',
       delete: 'Delete',
       gatewayDown: 'Model gateway unreachable',

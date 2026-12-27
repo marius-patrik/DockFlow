@@ -36,7 +36,9 @@ import {
   toUIMessages,
 } from './api';
 import { ChatComposer, ContextDestinationPicker, MessageScroll, useAttachments } from './composer';
+import { DraftRestoredNotice } from './draft-restored-notice';
 import { MessageView, TypingIndicator } from './message-view';
+import { useChatDraft } from './use-chat-draft';
 
 export interface GatewayModels {
   gateway: 'up' | 'down';
@@ -176,11 +178,13 @@ function ChatConversation({
   onPersisted,
   draft,
   setDraft,
+  draftRestored,
   attachments,
 }: ChatViewProps & {
   initialMessages: StoredMessage[];
   draft: string;
   setDraft: (value: string) => void;
+  draftRestored: boolean;
   attachments: ReturnType<typeof useAttachments>;
 }) {
   const { t } = useTranslation();
@@ -451,6 +455,7 @@ function ChatConversation({
           </Button>
         </div>
       ) : null}
+      <DraftRestoredNotice restored={draftRestored} />
       <ChatComposer
         value={draft}
         onValueChange={setDraft}
@@ -472,7 +477,7 @@ function ChatConversation({
 
 export function ChatView(props: ChatViewProps) {
   const trpc = useTRPC();
-  const [draft, setDraft] = useState('');
+  const { draft, setDraft, restored } = useChatDraft(`chat:${props.conversation.id}`);
   const attachments = useAttachments();
   const history = useQuery(
     trpc.chat.messages.list.queryOptions({ conversationId: props.conversation.id }),
@@ -541,6 +546,7 @@ export function ChatView(props: ChatViewProps) {
         initialMessages={initial}
         draft={draft}
         setDraft={setDraft}
+        draftRestored={restored}
         attachments={attachments}
       />
     </div>

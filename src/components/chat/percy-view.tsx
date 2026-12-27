@@ -17,7 +17,9 @@ import { useContextBus } from '@/lib/context-bus';
 import { useTRPCClient } from '@/lib/trpc';
 import { type Conversation, useConversationHistory } from './api';
 import { ChatComposer, ContextDestinationPicker, MessageScroll } from './composer';
+import { DraftRestoredNotice } from './draft-restored-notice';
 import { MessageView, TypingIndicator } from './message-view';
+import { useChatDraft } from './use-chat-draft';
 
 /**
  * Percy conversation: percy.send drops the message in the bridge mailbox,
@@ -44,7 +46,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
   const { t } = useTranslation();
   const client = useTRPCClient();
   const { messages, setMessages, query } = useConversationHistory(conversation.id, true);
-  const [draft, setDraft] = useState('');
+  const { draft, setDraft, restored } = useChatDraft(`percy:${conversation.id}`);
   const [poll, setPoll] = useState<PollState>({ kind: 'idle' });
   const pollRef = useRef(poll);
   pollRef.current = poll;
@@ -310,6 +312,7 @@ export function PercyView({ conversation, available, onPersisted }: PercyViewPro
           </Alert>
         ) : null}
       </MessageScroll>
+      <DraftRestoredNotice restored={restored} />
       <ChatComposer
         value={draft}
         onValueChange={setDraft}
