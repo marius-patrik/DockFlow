@@ -397,7 +397,7 @@
 - [x] Setting `workbench.sideBar.location` — 2026-12-27 slice 9 as general `appearance.sidebarPosition` left/right (theme-managed; VS Code profile ships left)
 - [x] Setting `workbench.panel.defaultLocation` — 2026-12-27 slice 9 as general `general.secondaryPanelLocation` bottom/right/left/top (theme-managed; VS Code profile ships bottom)
 - [ ] Setting `workbench.panel.alignment`
-- [ ] Setting `workbench.statusBar.visible`
+- [x] Setting `workbench.statusBar.visible` — 2026-12-27 slice 9 long tail 5 as general `workbench.statusBarVisible` (theme-managed); status bar footer master switch, edit mode still shows it
 - [ ] Setting `workbench.editor.showTabs`
 - [x] Setting `workbench.editor.tabSizing` — 2026-12-27 as general `editor.tabSizing` fit/shrink/fixed (theme-managed; VS Code profile ships fit as layout data)
 - [x] Setting `workbench.editor.wrapTabs` — 2026-12-27 as general `editor.wrapTabs` (theme-managed; VS Code profile ships off as layout data)
@@ -411,8 +411,8 @@
 - [x] Setting `workbench.zoomLevel` — 2026-12-27 slice 9 as general `appearance.uiScale` 80-150% slider + zoom commands (theme-managed)
 - [x] Setting `window.title` — 2026-12-27 slice 9 as general `window.title` template with ${activeEditorShort}/${activeEditorMedium}/${activeEditorLong}/${rootName}/${appName} (theme-managed; VS Code profile ships its default template); re-expands on tab switch
 - [ ] Setting `window.titleBarStyle`
-- [ ] Setting `window.menuBarVisibility`
-- [ ] Setting `window.commandCenter`
+- [x] Setting `window.menuBarVisibility` — 2026-12-27 slice 9 long tail 5 as general `window.menuBarVisibility` classic/compact/toggle/hidden (theme-managed); menubar element renders accordingly, Alt toggles, edit mode shows classic
+- [x] Setting `window.commandCenter` — 2026-12-27 slice 9 long tail 5 as general `window.commandCenter` (theme-managed); master switch over the placed command-centre element
 - [ ] Setting `window.customTitleBarVisibility`
 - [x] Setting `window.autoDetectColorScheme` — 2026-12-27 slice 9 as general `window.autoDetectColorScheme` (theme-managed); overrides Theme to follow the OS scheme
 - [ ] Setting `workbench.preferredDarkColorTheme`
@@ -520,10 +520,10 @@
 - [ ] Setting `workbench.editor.editorActionsLocation`
 - [ ] Setting `workbench.view.alwaysShowHeaderActions`
 - [ ] Setting `explorer.fileNesting.expand`
-- [ ] Setting `explorer.incrementalNaming`
+- [x] Setting `explorer.incrementalNaming` — 2026-12-27 slice 9 long tail 5 as general `explorer.incrementalNaming` simple/smart/disabled (theme-managed, VS Code profile ships simple); create-dialog prefill mode
 - [ ] Setting `files.simpleDialog.enable`
-- [ ] Setting `workbench.tree.expandMode`
-- [ ] Setting `workbench.list.horizontalScrolling`
+- [x] Setting `workbench.tree.expandMode` — 2026-12-27 slice 9 long tail 5 as general `workbench.treeExpandMode` singleClick/doubleClick (theme-managed); Explorer folders, twistie always single-click
+- [x] Setting `workbench.list.horizontalScrolling` — 2026-12-27 slice 9 long tail 5 as general `workbench.listHorizontalScrolling` (theme-managed); Explorer list scrolls horizontally, names untruncated
 - [x] Setting `editor.mouseWheelZoom` — 2026-12-27 slice 9 as general `editor.mouseWheelZoom` (theme-managed); wired in `useMonacoOptions`
 - [x] Setting `editor.fastScrollSensitivity` — 2026-12-27 slice 9 as general `editor.fastScrollSensitivity` (theme-managed); wired in `useMonacoOptions`
 - [x] Setting `editor.multiCursorModifier` — 2026-12-27 slice 9 as general `editor.multiCursorModifier` alt/ctrlCmd (theme-managed); wired in `useMonacoOptions`

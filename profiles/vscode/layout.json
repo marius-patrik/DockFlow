@@ -58,6 +58,7 @@
     "breadcrumbs.enabled": true,
     "files.exclude": "**/.git,**/.DS_Store,**/node_modules",
     "explorer.compactFolders": true,
+    "explorer.incrementalNaming": "simple",
     "explorer.confirmDragAndDrop": true,
     "git.decorationsEnabled": true,
     "editor.renderControlCharacters": true,

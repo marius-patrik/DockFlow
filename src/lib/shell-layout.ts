@@ -158,6 +158,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     label: 'Menu bar',
     description: 'File / Edit / View / panel / Window / Help menus.',
     allowedRegions: BARS,
+    settingsKeys: ['window.menuBarVisibility'],
   },
   {
     id: 'host-switcher',
@@ -198,6 +199,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     description:
       'Centred title-bar search box showing the workspace name; click opens quick open / command palette, sparkle opens Chat.',
     allowedRegions: BARS,
+    settingsKeys: ['window.commandCenter'],
   },
   {
     id: 'toolbar-actions',
@@ -254,6 +256,7 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
       'general.secondarySidebarSide',
       'general.pinnedPlacement',
       'general.activityBarSide',
+      'workbench.statusBarVisible',
     ],
   },
   {

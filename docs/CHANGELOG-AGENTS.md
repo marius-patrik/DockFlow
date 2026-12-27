@@ -3660,3 +3660,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   groups in original order); migration barrel keeps the public API,
   procedure names/order identical (6), MCP projection unchanged.
   New helper unit tests 4/4. Behaviour identical.
+- 2026-12-27: VS Code slice 9 long tail 5 workbench chrome + tree
+  settings (contract `docs/plans/vscode-workbench-chrome.md`):
+  `window.menuBarVisibility` classic/compact/toggle(Alt)/hidden on
+  the menubar element (compact = one hamburger menu with the same
+  submenus, Window/Help unified as item lists), `window.commandCenter`
+  and `workbench.statusBarVisible` master switches (edit mode still
+  shows), `workbench.treeExpandMode` single/double click (twistie
+  always toggles), `workbench.listHorizontalScrolling` Explorer
+  horizontal scroll with untruncated names, `explorer.incrementalNaming`
+  simple/smart/disabled create prefill (VS Code profile ships simple).
+  All theme-managed, stock defaults reproduce Dockflow, pure
+  resolvers in `src/lib/workbench-options/`, shell-layout settingsKeys
+  declared. Parity 158 -> 164 checked / 487 open; unit tests 7/7 new.
+  Client-only.

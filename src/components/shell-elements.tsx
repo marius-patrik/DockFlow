@@ -6,6 +6,7 @@ import {
   Command,
   FilePlus2,
   Info,
+  Menu,
   Minus,
   PanelBottom,
   PanelLeft,
@@ -59,14 +60,7 @@ import {
 import { Tip } from '@/components/Tip';
 import { ToolbarMenubarItems } from '@/components/toolbar-items';
 import { Button } from '@/components/ui/button';
-import {
-  Menubar,
-  MenubarContent,
-  MenubarItem,
-  MenubarMenu,
-  MenubarSeparator,
-  MenubarTrigger,
-} from '@/components/ui/menubar';
+import { Menubar, MenubarContent, MenubarMenu, MenubarTrigger } from '@/components/ui/menubar';
 import { Separator } from '@/components/ui/separator';
 import {
   SidebarGroup,
@@ -108,9 +102,10 @@ import {
 } from '@/lib/layout';
 import { useSetting } from '@/lib/settings';
 import type { ShellElementInstance, ShellRegionId } from '@/lib/shell-layout';
-import { resolveWindowTitleText } from '@/lib/window-title/resolve-window-title-text';
 import { mergeMenuItems, type ToolbarAction, useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
+import { resolveWindowTitleText } from '@/lib/window-title/resolve-window-title-text';
+import { resolveMenuBarVisibility } from '@/lib/workbench-options/resolve-menu-bar-visibility';
 import { activeFilePathFromPanelId, useAppStore } from '@/store/app-store';
 
 /**
@@ -130,6 +125,19 @@ function openPalette() {
 
 function MenubarElement() {
   const { toggleSidebar } = useSidebar();
+  // window.menuBarVisibility: classic / compact / toggle (Alt) / hidden.
+  const menuBarVisibility = resolveMenuBarVisibility(useSetting('window.menuBarVisibility'));
+  const [toggleShown, setToggleShown] = useState(false);
+  useEffect(() => {
+    if (menuBarVisibility !== 'toggle') return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Alt' && !event.repeat && !event.ctrlKey && !event.metaKey) {
+        setToggleShown((shown) => !shown);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [menuBarVisibility]);
   const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
   const activePanelId = useAppStore((state) => state.activePanelId);
   const shellEditMode = useAppStore((state) => state.shellEditMode);
@@ -350,92 +358,113 @@ function MenubarElement() {
     },
   ];
 
-  const fileItems = mergeMenuItems(fileGlobals, contributions.menus.file);
+  const fileItems: ToolbarAction[] = [
+    ...mergeMenuItems(fileGlobals, contributions.menus.file),
+    {
+      id: 'file.settings',
+      label: 'Settings',
+      icon: Settings,
+      separatorBefore: true,
+      onSelect: () => openPanel('settings'),
+    },
+  ];
   const editItems = mergeMenuItems(editGlobals, contributions.menus.edit);
   const viewItems = mergeMenuItems(viewGlobals, contributions.menus.view);
   const panelMenu = contributions.menus.panel;
+  const windowItems: ToolbarAction[] = [
+    { id: 'window.close-panel', label: 'Close active panel', icon: X, onSelect: closeActivePanel },
+    {
+      id: 'window.maximize-panel',
+      label: 'Maximize / restore',
+      icon: Maximize2,
+      onSelect: maximizeActivePanel,
+    },
+  ];
+  const helpItems: ToolbarAction[] = [
+    {
+      id: 'help.context',
+      label: 'Help for this panel',
+      icon: CircleHelp,
+      disabled: !contextualHelpTopic(activePanelId),
+      onSelect: () => openHelp('context'),
+    },
+    {
+      id: 'help.shortcuts',
+      label: 'Keyboard shortcuts',
+      icon: Keyboard,
+      shortcut: bindingLabel('help.shortcuts') || undefined,
+      onSelect: () => openHelp('shortcuts'),
+    },
+    { id: 'help.tour', label: 'Guided tour', icon: Info, onSelect: () => openHelp('tour') },
+    {
+      id: 'help.setup',
+      label: 'Setup checklist',
+      icon: ClipboardList,
+      onSelect: () => openHelp('setup'),
+    },
+    {
+      id: 'help.whats-new',
+      label: "What's new",
+      icon: Info,
+      onSelect: () => openHelp('whats-new'),
+    },
+    {
+      id: 'help.report',
+      label: 'Report a problem',
+      icon: Info,
+      separatorBefore: true,
+      onSelect: () => openHelp('report'),
+    },
+    { id: 'help.about', label: 'About Dockflow', icon: Info, onSelect: () => openHelp('about') },
+  ];
+  const menus: { id: string; label: string; items: ToolbarAction[] }[] = [
+    { id: 'file', label: 'File', items: fileItems },
+    { id: 'edit', label: 'Edit', items: editItems },
+    { id: 'view', label: 'View', items: viewItems },
+    ...(panelMenu ? [{ id: 'panel', label: panelMenu.label, items: panelMenu.items }] : []),
+    { id: 'window', label: 'Window', items: windowItems },
+    { id: 'help', label: 'Help', items: helpItems },
+  ];
 
-  return (
-    <>
+  // Hidden / toggle-off render nothing outside shell-layout edit mode,
+  // where the classic row stays findable for configuring.
+  if (
+    !shellEditMode &&
+    (menuBarVisibility === 'hidden' || (menuBarVisibility === 'toggle' && !toggleShown))
+  ) {
+    return null;
+  }
+  if (menuBarVisibility === 'compact' && !shellEditMode) {
+    return (
       <Menubar className="h-7 border-none bg-transparent p-0 shadow-none">
         <MenubarMenu>
-          <MenubarTrigger>File</MenubarTrigger>
+          <MenubarTrigger aria-label="Menu">
+            <Menu />
+          </MenubarTrigger>
           <MenubarContent>
-            <ToolbarMenubarItems items={fileItems} />
-            <MenubarSeparator />
-            <MenubarItem onClick={() => openPanel('settings')}>
-              <Settings /> Settings
-            </MenubarItem>
-          </MenubarContent>
-        </MenubarMenu>
-        <MenubarMenu>
-          <MenubarTrigger>Edit</MenubarTrigger>
-          <MenubarContent>
-            <ToolbarMenubarItems items={editItems} />
-          </MenubarContent>
-        </MenubarMenu>
-        <MenubarMenu>
-          <MenubarTrigger>View</MenubarTrigger>
-          <MenubarContent>
-            <ToolbarMenubarItems items={viewItems} />
-          </MenubarContent>
-        </MenubarMenu>
-        {panelMenu ? (
-          <MenubarMenu>
-            <MenubarTrigger>{panelMenu.label}</MenubarTrigger>
-            <MenubarContent className="max-h-[80vh] overflow-y-auto">
-              <ToolbarMenubarItems items={panelMenu.items} />
-            </MenubarContent>
-          </MenubarMenu>
-        ) : null}
-        <MenubarMenu>
-          <MenubarTrigger>Window</MenubarTrigger>
-          <MenubarContent>
-            <MenubarItem onClick={closeActivePanel}>
-              <X /> Close active panel
-            </MenubarItem>
-            <MenubarItem onClick={maximizeActivePanel}>
-              <Maximize2 /> Maximize / restore
-            </MenubarItem>
-          </MenubarContent>
-        </MenubarMenu>
-        <MenubarMenu>
-          <MenubarTrigger>Help</MenubarTrigger>
-          <MenubarContent>
-            <MenubarItem
-              disabled={!contextualHelpTopic(activePanelId)}
-              onClick={() => openHelp('context')}
-            >
-              <CircleHelp /> Help for this panel
-            </MenubarItem>
-            <MenubarItem onClick={() => openHelp('shortcuts')}>
-              <Keyboard /> Keyboard shortcuts
-              {bindingLabel('help.shortcuts') ? (
-                <span className="ml-auto text-xs text-muted-foreground">
-                  {bindingLabel('help.shortcuts')}
-                </span>
-              ) : null}
-            </MenubarItem>
-            <MenubarItem onClick={() => openHelp('tour')}>
-              <Info /> Guided tour
-            </MenubarItem>
-            <MenubarItem onClick={() => openHelp('setup')}>
-              <ClipboardList /> Setup checklist
-            </MenubarItem>
-            <MenubarItem onClick={() => openHelp('whats-new')}>
-              <Info /> What's new
-            </MenubarItem>
-            <MenubarSeparator />
-            <MenubarItem onClick={() => openHelp('report')}>
-              <Info /> Report a problem
-            </MenubarItem>
-            <MenubarItem onClick={() => openHelp('about')}>
-              <Info /> About Dockflow
-            </MenubarItem>
+            <ToolbarMenubarItems
+              items={menus.map((menu) => ({
+                id: `menubar.${menu.id}`,
+                label: menu.label,
+                submenu: menu.items,
+              }))}
+            />
           </MenubarContent>
         </MenubarMenu>
       </Menubar>
-    </>
+    );
+  }
+  return (
+    <Menubar className="h-7 border-none bg-transparent p-0 shadow-none">
+      {menus.map((menu) => (
+        <MenubarMenu key={menu.id}>
+          <MenubarTrigger>{menu.label}</MenubarTrigger>
+          <MenubarContent className="max-h-[80vh] overflow-y-auto">
+            <ToolbarMenubarItems items={menu.items} />
+          </MenubarContent>
+        </MenubarMenu>
+      ))}
+    </Menubar>
   );
 }
 
