@@ -4440,3 +4440,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   exportIges/importIges, panel Import section, EN/CS/SK. Unit 14/14
   new, cad-smoke all ok (IGES round-trip, mesh solid + join, screw).
   15 parity boxes flipped (408 checked / 312 open).
+- 2026-12-27: UX phase 44 numeric-input adoption wave 11
+  (`docs/plans/ux-phase44.md`): Vector Appearance `NumberField` +
+  Type `Num` helpers, Image panel new-document width/height/
+  resolution and resize width/height (number state seeded from the
+  document; Resize image/canvas read state instead of
+  `getElementById`), and the 3D panel transform grid render the
+  shared `NumericInput`; clearing no longer commits 0/teleports
+  the object. Client-only; adoption pins extended.

@@ -322,4 +322,28 @@ describe('numeric input adoption (phases 34-41)', () => {
     expect(read('src/panels/SearchEditorPanel.tsx')).toContain('max={10}');
     expect(read('src/components/document/WysiwygEditor.tsx')).toContain('unit="%"');
   });
+
+  test('Vector/Image/3D panel fields render shared controls (phase 44)', () => {
+    const appearance = read('src/components/illustrator/AppearancePanel.tsx');
+    expect(appearance).toContain('<NumericInput');
+    expect(appearance).not.toContain('type="number"');
+    expect(appearance).not.toContain('Number.parseFloat(event.target.value)');
+
+    const type = read('src/components/illustrator/TypePanel.tsx');
+    expect(type).toContain('<NumericInput');
+    expect(type).not.toContain('type="number"');
+    expect(type).not.toContain('defaultValue={value}');
+
+    const image = read('src/panels/ImagePanel.tsx');
+    expect(image).toContain('id="image-new-doc-width"');
+    expect(image).toContain('id="image-resize-w"');
+    expect(image).toContain('width: resizeForm.width');
+    expect(image).not.toContain('type="number"');
+    expect(image).not.toContain("getElementById('image-resize-");
+
+    const blender = read('src/panels/BlenderPanel.tsx');
+    expect(blender).toContain('blender-transform-');
+    expect(blender).not.toContain('type="number"');
+    expect(blender).not.toContain('Number(event.target.value) || 0');
+  });
 });

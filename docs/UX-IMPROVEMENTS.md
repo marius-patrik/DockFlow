@@ -670,6 +670,13 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   Remaining: PCB/Image/Video/Music helpers (phases 40/41
   merge-pending), the 3D sidebar (phase 37 merge-pending) and
   Illustrator/Image panel fields.)
+  (phase 37 merge-pending).
+  Phase 44, docs/plans/ux-phase44.md: adoption wave 11 — Vector
+  Appearance/Type helpers, Image panel new-document + resize
+  (state, not DOM reads) and the 3D transform grid render the
+  shared control; clearing a stroke width, document width or
+  position axis no longer commits mid-edit. Remaining: phases
+  37/40/41/43 merging.)
 - [ ] **P1** Multi-step flows show progress, allow back without loss,
   summarise before commit.
 - [ ] **P2** Inline AI assist in long text fields (opt-in) with diff

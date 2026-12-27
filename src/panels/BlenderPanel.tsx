@@ -35,6 +35,7 @@ import { TextProperties } from '@/components/blender/TextProperties';
 import { UvProperties } from '@/components/blender/UvProperties';
 import { VolumeProperties } from '@/components/blender/VolumeProperties';
 import { ColorPicker } from '@/components/ColorPicker';
+import { NumericInput } from '@/components/NumericInput';
 import { PanelSidebar } from '@/components/PanelSidebar';
 import { PanelError, PanelLoading, SignInRequired } from '@/components/PanelStates';
 import { Button } from '@/components/ui/button';
@@ -1186,19 +1187,19 @@ export function BlenderPanel() {
                 {selected.transform[field].map((value, axis) => (
                   <label
                     key={'XYZ'[axis]}
-                    htmlFor={`${field}-${axis}`}
+                    htmlFor={`blender-transform-${field}-${axis}`}
                     className="text-xs text-muted-foreground"
                   >
                     {field[0]?.toUpperCase()}
                     {'XYZ'[axis]}
-                    <Input
-                      id={`${field}-${axis}`}
-                      type="number"
-                      step="0.1"
+                    <NumericInput
+                      id={`blender-transform-${field}-${axis}`}
+                      aria-label={`${field} ${'XYZ'[axis]}`}
+                      step={0.1}
                       value={Number(value.toFixed(3))}
-                      onChange={(event) => {
+                      onChange={(nextValue) => {
                         const next = [...selected.transform[field]] as [number, number, number];
-                        next[axis] = Number(event.target.value) || 0;
+                        next[axis] = nextValue;
                         updateSelected({
                           transform: { ...selected.transform, [field]: next },
                         });
