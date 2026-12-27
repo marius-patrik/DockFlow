@@ -387,6 +387,8 @@ export const resources = {
         sticky: 'Sticky (all workspaces)',
         scratchpad: 'Scratchpad',
         layoutPresets: 'Layout presets',
+        displayZones: 'Display zones',
+        displayZonesHint: 'Move window between zones: mod+alt+shift+[ / ]',
         saveLayoutPreset: 'Save current layout',
         applyLayoutPreset: 'Apply layout preset {{name}}',
         deleteLayoutPreset: 'Delete layout preset {{name}}',

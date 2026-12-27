@@ -410,6 +410,8 @@ export default {
     sticky: 'Pripnuté na všetkých plochách',
     scratchpad: 'Scratchpad',
     layoutPresets: 'Predvoľby rozloženia',
+    displayZones: 'Zóny displeja',
+    displayZonesHint: 'Presun okna medzi zónami: mod+alt+shift+[ / ]',
     saveLayoutPreset: 'Uložiť aktuálne rozloženie',
     applyLayoutPreset: 'Použiť predvoľbu {{name}}',
     deleteLayoutPreset: 'Zmazať predvoľbu {{name}}',

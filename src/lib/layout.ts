@@ -32,8 +32,6 @@ import { closableTabIds, popClosedFile, pushClosedFile } from '@/lib/pinned-tabs
 import { decidePreviewOpen, keepPreviewOpen } from '@/lib/preview-tabs';
 import { getSettingsValues, loadLocalSettings, updateSettingsValues } from '@/lib/settings';
 import { computedThemeVar } from '@/lib/theme';
-import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
-import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
 import {
   duplicateWorkspaceSlot,
@@ -51,13 +49,13 @@ import {
   displayZoneRects,
   moveRectToDisplayZone,
 } from '@/lib/window-manager/display-zones';
+import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
 import {
   nextPresetName,
   removeLayoutPreset,
   renameLayoutPreset,
   upsertLayoutPreset,
 } from '@/lib/window-manager/layout-presets';
-import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
 import {
   moveWindowRect,
   resizeWindowRect,
@@ -98,6 +96,8 @@ import {
   moveWorkspaceSlot,
   renameWorkspaceSlot,
 } from '@/lib/window-manager/workspace-ops';
+import { animateWindowMinimize } from '@/lib/window-minimize/animate-window-minimize';
+import { resolveWindowMinimizeEffect } from '@/lib/window-minimize/resolve-window-minimize-effect';
 import { normalizeSearchEditorSpec } from '@/lib/workspace-search/normalize-search-editor-spec';
 import type { SearchEditorSpec } from '@/lib/workspace-search/search-editor-spec';
 import { searchEditorTitle } from '@/lib/workspace-search/search-editor-title';
@@ -110,6 +110,7 @@ import {
 } from '@/store/app-store';
 
 export * from '@/lib/layout/panel-registry';
+export { DISPLAY_ZONE_LAYOUTS, type DisplayZoneLayoutId } from '@/lib/window-manager/display-zones';
 export type { WindowRule } from '@/lib/window-manager/window-rules';
 export type {
   Direction,
@@ -119,7 +120,6 @@ export type {
   WindowRect,
 } from '@/lib/window-manager/window-types';
 export { TILING_LAYOUTS } from '@/lib/window-manager/window-types';
-export { DISPLAY_ZONE_LAYOUTS, type DisplayZoneLayoutId } from '@/lib/window-manager/display-zones';
 export type { SecondaryPanelLocation, SecondarySidebarSide };
 export { windowIndexAtPoint };
 
@@ -2776,7 +2776,12 @@ export function saveLayoutPreset(name?: string): string | null {
   const blob = strippedBlob();
   if (!blob) return null;
   const presetName = name?.trim() ? name : nextPresetName(windowsMeta.presets);
-  const presets = upsertLayoutPreset(windowsMeta.presets, presetName, blob, windowsMeta.tilingLayout);
+  const presets = upsertLayoutPreset(
+    windowsMeta.presets,
+    presetName,
+    blob,
+    windowsMeta.tilingLayout,
+  );
   if (!presets) return null;
   setWindowsMeta({ ...windowsMeta, presets });
   saveLayout();

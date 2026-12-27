@@ -5,6 +5,7 @@ import {
   activatePanelById,
   applyLayoutPreset,
   createWorkspace,
+  DISPLAY_ZONE_LAYOUTS,
   deleteLayoutPreset,
   deleteWorkspace,
   listWindows,
@@ -15,6 +16,7 @@ import {
   reorderWorkspace,
   restoreMinimizedPanel,
   saveLayoutPreset,
+  setDisplayZoneLayout,
   showScratchpadPanel,
   snapActivePanel,
   snapPanelById,
@@ -373,6 +375,32 @@ export function WindowOverview() {
               >
                 + {t('windowManager.newWorkspace', { defaultValue: 'New workspace' })}
               </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium">
+                {t('windowManager.displayZones', { defaultValue: 'Display zones' })}
+              </span>
+              {DISPLAY_ZONE_LAYOUTS.map((layout) => (
+                <button
+                  key={layout.id}
+                  type="button"
+                  data-display-zone-layout={layout.id}
+                  aria-pressed={meta.displayZones === layout.id}
+                  className={
+                    meta.displayZones === layout.id
+                      ? 'rounded-[var(--menu-item-radius)] border border-ring bg-accent px-3 py-1.5 text-sm'
+                      : 'rounded-[var(--menu-item-radius)] border border-border px-3 py-1.5 text-sm'
+                  }
+                  onClick={() => setDisplayZoneLayout(layout.id)}
+                >
+                  {layout.label}
+                </button>
+              ))}
+              <span className="text-xs text-muted-foreground">
+                {t('windowManager.displayZonesHint', {
+                  defaultValue: 'Move window between zones: mod+alt+shift+[ / ]',
+                })}
+              </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-medium">
