@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Code files, branches, tags and commits in Repository now follow the app language (English, Czech, Slovak), including blame/history, branch protection and revert/cherry-pick',
+    surface: 'Repository',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'CAD number fields behave like numeric settings: component power and the max-mass filter clear to unset, face index, canvas calibration, feature parameters and extrude depth keep their value while retyping, Esc undoes and decimal commas parse',
     surface: 'CAD',
   },

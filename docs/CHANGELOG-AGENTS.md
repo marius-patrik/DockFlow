@@ -3760,3 +3760,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   the shared control (committed 0 depth still refused). No raw
   `type="number"` remains in CAD; sliders/selects unchanged.
   Client-only.
+- 2026-12-27: Repository parity slice 35 i18n code/refs surfaces
+  (`repository.code.*`, `repository.refs.*`, +138 keys, 1232 total):
+  file view modes (preview/code/raw/blame/history), copy
+  raw/permalink/raw-URL, symbols, GeoJSON/STL/CSV/binary previews,
+  edit/rename/delete commit dialogs with localised commit-message
+  seeds; branch create/rename/delete/compare, branch protection
+  read + edit (label association fixed), commit list/detail/comments,
+  revert/cherry-pick, tag create/delete, including toasts,
+  prompts/confirms, placeholders, aria labels, empty states and
+  interpolated counts. Compare-status/file-status labels localise
+  in-component with raw pass-through; file contents, commit messages
+  and branch/tag names stay untranslated. Smoke slice-35 wiring
+  check added; unit github-i18n + i18n-parity green. Remaining deep
+  surfaces annotated in parity; box stays open. Parity 170/176,
+  6 open. Client-only.
