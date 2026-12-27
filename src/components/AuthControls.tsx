@@ -180,13 +180,13 @@ export function AccountMenu({
             tooltip={`Edit shell layout${editLayoutShortcut ? ` (${editLayoutShortcut})` : ''}`}
             onClick={() => setShellEditMode(true)}
           >
-            <LayoutGrid />
+            <LayoutGrid size={16} />
             <span>Edit shell layout</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
         <SidebarMenuItem>
           <SidebarMenuButton tooltip="Sign in" onClick={() => setAuthDialogOpen(true)}>
-            <LogIn />
+            <LogIn size={16} />
             <span>Sign in</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
@@ -364,7 +364,7 @@ export function AccountMenu({
             tooltip={`Edit shell layout${editLayoutShortcut ? ` (${editLayoutShortcut})` : ''}`}
             onClick={() => setShellEditMode(true)}
           >
-            <LayoutGrid />
+            <LayoutGrid size={16} />
             <span>Edit shell layout</span>
           </SidebarMenuButton>
         </SidebarMenuItem>

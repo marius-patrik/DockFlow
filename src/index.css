@@ -2346,10 +2346,25 @@ html[data-touch-mode="on"] {
 }
 
 /* --- Sidebar rows ---------------------------------------------------------- */
+/* Compact shell scale: sidebar menu rows sit one step under the list
+   row height (28px comfortable) with 13px text, so pinned apps and the
+   account stack (Settings/Language/Edit layout/Sign in) read as chrome,
+   not content list rows. Density still scales them. */
 [data-sidebar="menu-button"][data-size="default"],
-[data-slot="sidebar-group-label"],
 [data-slot="sidebar-menu-skeleton"] {
+  height: max(1.75rem, calc(var(--list-row-height) - 0.25rem));
+}
+[data-slot="sidebar-group-label"] {
   height: var(--list-row-height);
+}
+[data-sidebar="menu-button"] {
+  font-size: 0.8125rem;
+}
+[data-sidebar="menu-button"] > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 [data-sidebar="menu-button"][data-size="sm"],
 [data-slot="sidebar-menu-sub-button"] {
@@ -2876,6 +2891,24 @@ html[data-touch-mode="on"] {
 }
 [data-shell-region="statusbar"] {
   align-items: var(--statusbar-align, flex-start);
+  min-width: 0;
+  overflow: hidden;
+}
+/* Narrow windows: the status bar sheds informational segments first
+   (clock/health/active-panel) and lets the omnibar shrink, instead of
+   crowding every item into clipped text at the window edge. */
+@media (max-width: 1200px) {
+  [data-shell-region="statusbar"] > [data-shell-element="clock"],
+  [data-shell-region="statusbar"] > [data-shell-element="db-health"],
+  [data-shell-region="statusbar"] > [data-shell-element="active-panel"],
+  [data-shell-region="statusbar"] > [data-shell-element="panel-status"] {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  [data-shell-region="statusbar"] > [data-shell-element="git-status"] {
+    display: none;
+  }
 }
 [data-shell-region="titlebar"] > [data-shell-element] {
   height: var(--titlebar-element-height);
@@ -3278,7 +3311,6 @@ html {
   /* Target size floor (UX P0 §8, WCAG 2.2 AA): every button is at
      least --min-target-size square regardless of density/root font
      size (stock 24px; the token is the profile's floor). */
-     size (24px stock, 44px in touch mode). */
   button:not([data-sidebar="rail"]):not(.dv-sash) {
     min-height: var(--min-target-size);
     min-width: var(--min-target-size);

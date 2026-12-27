@@ -83,14 +83,15 @@ function SidebarProvider({
   const manualOpen = openProp ?? _open;
 
   // Responsive auto-collapse: below sidebarWidth + a usable main area
-  // (640px) the expanded sidebar squeezes the workspace (labels clipped
-  // to single letters at narrow widths), so collapse to the icon rail.
+  // (780px) the expanded sidebar squeezes the workspace (welcome cards
+  // cramped, labels clipped at the window edge), so collapse to the
+  // icon rail and give the main card the width.
   // This is an override only — the manual/persisted state is untouched
   // and restored when the window widens again. Toggling while narrow
   // sets a per-episode override (expand/collapse now) without rewriting
   // the manual state; crossing the threshold either way clears it.
   // Below the mobile breakpoint the sheet branch ignores this entirely.
-  const narrowThreshold = widthPx + 640;
+  const narrowThreshold = widthPx + 780;
   const [isNarrow, setIsNarrow] = React.useState(
     () => typeof window !== 'undefined' && window.innerWidth < narrowThreshold,
   );
