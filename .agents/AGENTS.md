@@ -176,9 +176,9 @@ Binaries in `~/workspace/tools/` (typst, pandoc, headless Chrome for tests).
 glTF/VRML, symbol editor wizards/pin-table/checker), `kicad.*` auto-MCP;
   `scripts/kicad-smoke.ts`.
   Blender 3D parity likewise: `docs/parity/blender.md` (715 items),
-  contract `docs/plans/blender-editor.md`; slices 1–11 live 2026-12-27:
+  contract `docs/plans/blender-editor.md`; slices 1–12 live 2026-12-27:
   mesh operators (bevel/loop-cut/bisect/knife), modifier + constraint
-  stacks, curve/metaball/text/surface/lattice objects (family sharing, HarfBuzz shaping, lattice deform)
+  stacks, curve/metaball/text/surface/lattice/empty/light/camera/speaker objects (family sharing, HarfBuzz shaping, lattice deform)
   — all server-side (`src/lib/blender/`), viewport echo + glTF
   export applied, auto-MCP.
   Fusion 360 CAD parity likewise: `docs/parity/fusion360.md` (720 items),

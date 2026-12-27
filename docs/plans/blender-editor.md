@@ -1,6 +1,20 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 11 implemented 2026-12-27 (lattice objects §5 + Lattice
+Status: slice 12 implemented 2026-12-27 (empty/light/camera/speaker
+objects §5: all eight empty display types + image billboard
+(opacity/offset/depth/ortho-persp-side flags), point/sun/spot/area
+lights (power/colour/radius/shape/spot cone+blend/shadow/cutoff,
+illuminance readout, real three.js lights in viewport), camera
+(perspective/orthographic, focal/sensor fit/shift/clip, DOF
+focus/f-stop/blades, passepartout, safe areas, background images,
+FOV derived), speaker (volume/pitch/mute, inverse/linear/exponential
+distance models, cone angles/outer volume, gain readout);
+`blender.updateEmpty/updateLight/updateCamera/updateSpeaker/
+sceneObjectStatistics` auto-MCP, Add presets per light type + empty
+display type, SceneObjectProperties sidebar, frustum/cone/area
+helpers; glTF export carries camera lens/clip, KHR_lights_punctual
+point/spot/directional, area/speaker/empty data in node extras).
+Slice 11 implemented 2026-12-27 (lattice objects §5 + Lattice
 deform modifier §3: U/V/W resolution control grid spanning the unit
 box in lattice-object local space, per-axis linear/cardinal/B-spline
 interpolation, outside flag with extrapolation, operators
@@ -76,8 +90,8 @@ menu, operator parameters + statistics in the sidebar, E/I/X/A keys);
 edited meshes render in the viewport and export through glTF.
 Remaining slice-2 scope: knife project, modal tools (bevel/loop-cut drag),
 loop-cut falloff type, bevel loop slide + miter types,
-proportional/mirror compose in modal tools, empties
-(§5 remainder), bevel profile/taper objects, curve pen/draw tools,
+proportional/mirror compose in modal tools, bevel profile/taper
+objects, curve pen/draw tools, volume/point-cloud objects,
 multi-object editing. Parity checklist: `docs/parity/blender.md` (715 boxes,
 slice-1/2 items partial, none flipped until full parity behaviour
 verifies).

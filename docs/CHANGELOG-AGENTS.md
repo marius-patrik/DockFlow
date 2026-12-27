@@ -1668,3 +1668,22 @@ Older entries: `docs/maintenance-log-archive.md`.
   analytic lift/strength/outside/transform), smoke incl. glTF
   deformation + MCP tools. Parity boxes stay unchecked (715 open),
   partials annotated (vertex group, edit-mode point dragging).
+- 2026-12-27: Blender slice 12 empty/light/camera/speaker objects
+  (§5): `BlenderEmpty` (8 display types, image billboard
+  opacity/offset/depth/visibility flags), `BlenderLight`
+  (point/sun/spot/area, power/colour/radius/shape/spot cone+blend/
+  shadow/cutoff/specular, illuminance readout), `BlenderCamera`
+  (perspective/orthographic, focal/sensor fit/shift/clip, DOF,
+  passepartout, safe areas, background images, FOV derived),
+  `BlenderSpeaker` (volume/pitch/mute, 3 distance models, cone,
+  gain readout) — pure `src/lib/blender/scene-objects.ts` (defaults,
+  normalize/clamp, FOV/frustum/illuminance/spot-cone/gain, helper
+  segments); `blender.updateEmpty/updateLight/updateCamera/
+  updateSpeaker/sceneObjectStatistics` auto-MCP; Add presets per
+  light type + empty display type; SceneObjectProperties sidebar;
+  viewport helpers + real three.js lights + empty-image plane;
+  glTF camera lens/clip + KHR_lights_punctual (area/speaker/empty
+  in node extras). Unit tests 18/18 (analytic FOV/illuminance/gain/
+  helpers), smoke incl. glTF lights + MCP tools. Parity boxes stay
+  unchecked (715 open), partials annotated (image/sound asset
+  pickers, shadow mapping, camera-view rendering, speaker playback).

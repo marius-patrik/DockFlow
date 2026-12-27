@@ -159,7 +159,7 @@
 ### Add & primitives
 
 - [ ] Add mesh primitives: plane, cube, circle, UV sphere, ico sphere, cylinder, cone, torus, grid, monkey (Suzanne)
-- [ ] Add curve, surface, metaball, text, armature, lattice, empty, image, light, camera, speaker, force field, collection instance, Grease Pencil (§5, §12, §14) — partial slice 7: curve presets (Bézier/circle/NURBS/poly) in Add menu; partial slice 11: Lattice in Add menu
+- [ ] Add curve, surface, metaball, text, armature, lattice, empty, image, light, camera, speaker, force field, collection instance, Grease Pencil (§5, §12, §14) — partial slice 7: curve presets (Bézier/circle/NURBS/poly) in Add menu; partial slice 11: Lattice in Add menu; partial slice 12: empty (8 display types)/light (4 types)/camera/speaker in Add menu; armature/image/force field/collection instance/Grease Pencil remain
 - [ ] Primitive creation options in redo panel: segments, radius, depth, fill type, location, rotation, enter-edit-mode toggle
 - [ ] Add objects at 3D cursor with cursor orientation option
 - [ ] Add-ons' extra objects surface in the Add menu (§18)
@@ -447,11 +447,11 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] Text: extrude, bevel, offset, resolution, fill mode, character info panel — partial slice 9: extrude/bevel depth+resolution/offset/resolution/fill mode live (hole-aware triangulation, analytic volume verified); character info panel remains
 - [ ] Text on curve (follow curve), text to mesh/curve conversion, special character insert — partial slice 9: follow-curve bend, convert to mesh + to curve, special-character insert live; follow-curve uses curve position offset only (parent/constraint transform remains)
 - [ ] Lattice object: U/V/W resolution, interpolation types, edit points, outside flag — partial slice 11: U/V/W resolution grid (shape-preserving resample), per-axis linear/cardinal/B-spline interpolation, outside flag with extrapolation, point editing in sidebar + mirror/reset operators, cage viewport live; edit-mode viewport point dragging remains
-- [ ] Empty display types: plain axes, arrows, single arrow, circle, cube, sphere, cone, image
-- [ ] Empty image: transparency, offset, depth (front/back), show in ortho/persp/side views
-- [ ] Speaker object: sound data, volume, pitch, distance attenuation, cone
-- [ ] Light objects (§8): point, sun, spot, area with size/shape/power/colour/shadow settings
-- [ ] Camera object: focal length, sensor, shift, clip, depth of field, passepartout, background images
+- [ ] Empty display types: plain axes, arrows, single arrow, circle, cube, sphere, cone, image — partial slice 12: all eight display types with display size, helper geometry + image billboard live; image asset assignment is via MCP/import (no file picker yet)
+- [ ] Empty image: transparency, offset, depth (front/back), show in ortho/persp/side views — partial slice 12: opacity/offset/depth (front renders on top, back behind) + ortho/persp/side flags stored and editable; viewport is perspective-only so ortho/side gating is not yet exercised
+- [ ] Speaker object: sound data, volume, pitch, distance attenuation, cone — partial slice 12: volume/pitch/mute, inverse/linear/exponential distance models, cone inner/outer + outer volume, gain readout + cone helper live; sound playback/animation remains
+- [ ] Light objects (§8): point, sun, spot, area with size/shape/power/colour/shadow settings — partial slice 12: all four types with power/colour/radius/area shape+size/spot size+blend/shadow flag+radius/cutoff/specular, illuminance readout, real viewport lights, KHR_lights_punctual export (area in extras); shadow mapping + node-based light shading remain
+- [ ] Camera object: focal length, sensor, shift, clip, depth of field, passepartout, background images — partial slice 12: perspective/orthographic, focal/sensor+fit/shift/clip/ortho scale, DOF focus/f-stop/blades, passepartout alpha, safe-area flag, background image list, frustum helper + FOV readout + glTF lens export live; camera view rendering/passepartout overlay remains
 - [ ] Volume object: OpenVDB grids, density, step rate, clipping, shader binding (§8, §15)
 - [ ] Point cloud object: attributes, radius, material, geometry-nodes source
 
