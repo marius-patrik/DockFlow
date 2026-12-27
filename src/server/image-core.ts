@@ -200,6 +200,8 @@ export interface ImageLayer {
   colorLabel?: string | null;
   /** Placed stock asset (slice 13); watermarked pixels until licensed. */
   stock?: { assetId: string; licensed: boolean };
+  /** Screen-reader description (slice 14, §25). */
+  altText?: string | null;
 }
 export interface ImageSelection {
   kind: 'rect' | 'ellipse' | 'polygon' | 'mask';
@@ -257,6 +259,8 @@ export interface ImageDocument {
   dataSets?: DataSet[];
   /** Actions/batch/scripts/plugins state (slice 11). */
   automation?: AutomationState;
+  /** Screen-reader description (slice 14, §25). */
+  altText?: string | null;
 }
 
 /** History snapshot (slice 9): full document, merged composite, or one

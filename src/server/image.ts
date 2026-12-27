@@ -226,6 +226,43 @@ import {
   selectionToPath,
 } from './image-type-shape';
 import { loadWorkspaceState, performanceReadout, saveWorkspaceState } from './image-workspace';
+import {
+  clipboardPlan,
+  contrastGrade,
+  contrastRatio,
+  decodeAco,
+  decodeAse,
+  describeDocument,
+  describeLayer,
+  detectFormat,
+  DIACRITICS_SAMPLE,
+  dropPlan,
+  encodeAco,
+  encodeAse,
+  FORMAT_REGISTRY,
+  formatLocaleBytes,
+  formatLocaleDate,
+  formatLocaleNumber,
+  generateCubeLut,
+  hexToRgb,
+  HIGH_CONTRAST_PALETTE,
+  KEYBOARD_COMMANDS,
+  layerAnnouncement,
+  nextFocusRegion,
+  parseCubeLut,
+  psdFidelityReport,
+  rtlPlan,
+  serializeCubeLut,
+  toolTooltip,
+} from '../lib/image-access-formats';
+import {
+  EXPORT_FORMATS,
+  exportDocumentFormat,
+  importDocumentFormat,
+  loadAccessibilityPrefs,
+  lutLayerPng,
+  saveAccessibilityPrefs,
+} from './image-formats';
 import { protectedProcedure, t } from './procedure';
 
 /** Image editor router. Every procedure auto-exposes as an MCP tool
@@ -4987,4 +5024,238 @@ export const imageRouter = t.router({
   webCompanionStatus: protectedProcedure
     .input(z.object({ width: z.number().min(0).max(20000), touch: z.boolean().optional() }))
     .query(({ input }) => responsiveStatus(input.width, input.touch === true)),
+  // --- Slice 14: accessibility, i18n & formats (§25/§26) ---
+  accessibilityPrefs: protectedProcedure.query(({ ctx }) =>
+    loadAccessibilityPrefs(ctx.session.user.id),
+  ),
+  saveAccessibilityPrefs: protectedProcedure
+    .input(z.object({ prefs: z.record(z.string(), z.unknown()) }))
+    .mutation(({ ctx, input }) => saveAccessibilityPrefs(ctx.session.user.id, input.prefs)),
+  keyboardCommands: protectedProcedure
+    .input(z.object({ locale: z.enum(['en', 'cs', 'sk']).optional() }).optional())
+    .query(({ input }) => ({
+      commands: KEYBOARD_COMMANDS.map((c) => ({
+        id: c.id,
+        keys: c.keys,
+        group: c.group,
+        label: c.label[input?.locale ?? 'en'],
+      })),
+    })),
+  nextFocusRegion: protectedProcedure
+    .input(z.object({ current: z.string().max(64), backwards: z.boolean().optional() }))
+    .query(({ input }) => ({ region: nextFocusRegion(input.current, input.backwards) })),
+  describeDocument: protectedProcedure
+    .input(z.object({ id: z.string(), locale: z.enum(['en', 'cs', 'sk']).optional() }))
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const locale = input.locale ?? 'en';
+      return {
+        description: describeDocument(doc, locale),
+        layers: doc.layers.map((layer) => ({
+          id: layer.id,
+          name: layer.name,
+          description: describeLayer(layer, locale),
+          altText: layer.altText ?? null,
+        })),
+        altText: doc.altText ?? null,
+      };
+    }),
+  setAltText: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        layerId: z.string().optional(),
+        altText: z.string().max(2000).nullable(),
+      }),
+    )
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        (doc) => {
+          if (input.layerId) {
+            const layer = doc.layers.find((l) => l.id === input.layerId);
+            if (!layer) throw new TRPCError({ code: 'NOT_FOUND', message: 'Layer not found' });
+            layer.altText = input.altText;
+          } else doc.altText = input.altText;
+          return doc;
+        },
+        'Set alt text',
+      ),
+    ),
+  announceLayer: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        layerId: z.string(),
+        action: z.enum(['selected', 'added', 'deleted', 'renamed', 'visibility']),
+        locale: z.enum(['en', 'cs', 'sk']).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      const layer = doc.layers.find((l) => l.id === input.layerId);
+      if (!layer) throw new TRPCError({ code: 'NOT_FOUND', message: 'Layer not found' });
+      return { announcement: layerAnnouncement(input.action, layer, input.locale ?? 'en') };
+    }),
+  contrastCheck: protectedProcedure
+    .input(z.object({ foreground: z.string().max(16), background: z.string().max(16) }))
+    .query(({ input }) => {
+      const fg = hexToRgb(input.foreground);
+      const bg = hexToRgb(input.background);
+      if (!fg || !bg) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Use #rrggbb colours' });
+      return contrastGrade(contrastRatio(fg, bg));
+    }),
+  highContrastPalette: protectedProcedure.query(() => HIGH_CONTRAST_PALETTE),
+  localeFormat: protectedProcedure
+    .input(
+      z.object({
+        locale: z.enum(['en', 'cs', 'sk']),
+        number: z.number().optional(),
+        bytes: z.number().min(0).optional(),
+        isoDate: z.string().max(64).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      number: input.number === undefined ? null : formatLocaleNumber(input.number, input.locale),
+      bytes: input.bytes === undefined ? null : formatLocaleBytes(input.bytes, input.locale),
+      date: input.isoDate ? formatLocaleDate(input.isoDate, input.locale) : null,
+      diacriticsSample: DIACRITICS_SAMPLE,
+    })),
+  toolTooltip: protectedProcedure
+    .input(z.object({ tool: z.string().max(64), locale: z.enum(['en', 'cs', 'sk']) }))
+    .query(({ input }) => toolTooltip(input.tool, input.locale)),
+  rtlPlan: protectedProcedure
+    .input(z.object({ enabled: z.boolean() }))
+    .query(({ input }) => rtlPlan(input.enabled)),
+  formatCatalogue: protectedProcedure.query(() => ({ formats: FORMAT_REGISTRY })),
+  detectFormat: protectedProcedure
+    .input(z.object({ dataBase64: z.string().max(2_000_000) }))
+    .query(({ input }) => ({
+      format: detectFormat(new Uint8Array(Buffer.from(input.dataBase64, 'base64'))),
+    })),
+  exportFormat: protectedProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        format: z.enum(EXPORT_FORMATS),
+        quality: z.number().int().min(1).max(100).optional(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const doc = await load(ctx.session.user.id, input.id);
+      return exportDocumentFormat(doc, input.format, input.quality ?? 90);
+    }),
+  importFormat: protectedProcedure
+    .input(z.object({ name: z.string().min(1).max(255), dataBase64: z.string().max(64_000_000) }))
+    .mutation(async ({ ctx, input }) => {
+      let imported: Awaited<ReturnType<typeof importDocumentFormat>>;
+      try {
+        imported = await importDocumentFormat(input.name, Buffer.from(input.dataBase64, 'base64'));
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+      return { doc: await store(ctx.session.user.id, imported.doc), format: imported.format };
+    }),
+  fidelityReport: protectedProcedure.input(idInput).query(async ({ ctx, input }) => {
+    const doc = await load(ctx.session.user.id, input.id);
+    return psdFidelityReport(doc);
+  }),
+  exportSwatches: protectedProcedure
+    .input(
+      z.object({
+        format: z.enum(['aco', 'ase']),
+        swatches: z
+          .array(
+            z.object({
+              name: z.string().max(200),
+              r: z.number().int().min(0).max(255),
+              g: z.number().int().min(0).max(255),
+              b: z.number().int().min(0).max(255),
+            }),
+          )
+          .min(1)
+          .max(1024),
+      }),
+    )
+    .query(({ input }) => ({
+      name: `swatches.${input.format}`,
+      dataBase64: Buffer.from(
+        input.format === 'aco' ? encodeAco(input.swatches) : encodeAse(input.swatches),
+      ).toString('base64'),
+    })),
+  importSwatches: protectedProcedure
+    .input(z.object({ format: z.enum(['aco', 'ase']), dataBase64: z.string().max(8_000_000) }))
+    .query(({ input }) => {
+      const bytes = new Uint8Array(Buffer.from(input.dataBase64, 'base64'));
+      try {
+        return { swatches: input.format === 'aco' ? decodeAco(bytes) : decodeAse(bytes) };
+      } catch (e) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+      }
+    }),
+  exportCubeLut: protectedProcedure
+    .input(
+      z.object({
+        grade: z.enum(['identity', 'warm', 'cool', 'mono', 'contrast']),
+        size: z.number().int().min(2).max(64).optional(),
+      }),
+    )
+    .query(({ input }) => ({
+      name: `${input.grade}.cube`,
+      text: serializeCubeLut(generateCubeLut(input.size ?? 17, input.grade)),
+    })),
+  applyCubeLut: protectedProcedure
+    .input(z.object({ id: z.string(), text: z.string().max(16_000_000) }))
+    .mutation(({ ctx, input }) =>
+      mutate(
+        ctx.session.user.id,
+        input.id,
+        async (doc) => {
+          let lut: ReturnType<typeof parseCubeLut>;
+          try {
+            lut = parseCubeLut(input.text);
+          } catch (e) {
+            throw new TRPCError({ code: 'BAD_REQUEST', message: (e as Error).message });
+          }
+          doc.layers.push({
+            id: crypto.randomUUID(),
+            name: `LUT: ${lut.title}`,
+            visible: true,
+            opacity: 1,
+            blendMode: 'normal',
+            pngBase64: await lutLayerPng(doc, lut),
+          });
+          return doc;
+        },
+        'Apply colour lookup',
+      ),
+    ),
+  clipboardPlan: protectedProcedure
+    .input(
+      z.object({
+        kind: z.enum(['copy', 'copy-merged', 'paste']),
+        hasSelection: z.boolean().optional(),
+      }),
+    )
+    .query(({ input }) => clipboardPlan(input.kind, input.hasSelection === true)),
+  dropPlan: protectedProcedure
+    .input(z.object({ fileNames: z.array(z.string().max(255)).max(64) }))
+    .query(({ input }) => ({ plan: dropPlan(input.fileNames) })),
+  copyLayerToDocument: protectedProcedure
+    .input(z.object({ id: z.string(), layerId: z.string(), targetId: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const source = await load(ctx.session.user.id, input.id);
+      const layer = source.layers.find((l) => l.id === input.layerId);
+      if (!layer) throw new TRPCError({ code: 'NOT_FOUND', message: 'Layer not found' });
+      return mutate(
+        ctx.session.user.id,
+        input.targetId,
+        (doc) => {
+          doc.layers.push({ ...structuredClone(layer), id: crypto.randomUUID() });
+          return doc;
+        },
+        'Copy layer from document',
+      );
+    }),
 });
