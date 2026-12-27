@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowDown, ArrowUp, Eye, EyeOff, RefreshCw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { NumericInput } from '@/components/NumericInput';
 import { toast } from '@/components/ui/toast';
 import { OFFLINE_QUALITIES } from '@/lib/music-offline';
 import {
@@ -139,16 +140,19 @@ export function MusicSettingsView({
     max: number,
     step: number,
   ) => (
-    <label className="flex items-center justify-between gap-3 text-sm">
+    <label
+      className="flex items-center justify-between gap-3 text-sm"
+      htmlFor={`music-setting-${key}`}
+    >
       <span>{label}</span>
-      <input
-        type="number"
+      <NumericInput
+        id={`music-setting-${key}`}
         value={value}
         min={min}
         max={max}
         step={step}
-        onChange={(e) => patch({ [key]: Number(e.target.value) })}
-        className="w-24 rounded-md border bg-background px-2 py-1.5"
+        onChange={(next) => patch({ [key]: next })}
+        className="w-24"
       />
     </label>
   );
