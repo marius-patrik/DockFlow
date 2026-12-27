@@ -304,6 +304,16 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   untouched. Behaviour identical (mechanical extraction; new barrel
   unit tests 5/5).
 
+- [x] `src/lib/theme.ts` (2959 → 166): deleted the stale duplicate
+  variable catalogue — `theme-registry.ts` is the single catalogue
+  (split out for the perf budget), `theme.ts` now holds only the
+  types + apply/parse/accent functions every importer actually used.
+  Registry deduped (3 identical Shape entries, 3 legacy-alias
+  window-control entries; glyph defaults aligned with index.css).
+  Theme-drift FAILs 11 → 4 (rest pre-existing); new
+  `tests/unit/theme.test.ts` 4/4, alias test now reads the real
+  registry. `filesOver1200Lines`/`filesOver800Lines` drop by one.
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -314,7 +324,6 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
 | `src/panels/DiagramVisualEditor.tsx` | 926 | 1 | Node/edge/palette/inspector + contributions hook extracted to `components/diagram/*` (2026-12-27, was 2228). Next: extract history/clipboard/grouping hooks from the inner component. |
 | `src/panels/PdfPanel.tsx` | 1863 | 3 | Merge into Document panel components; extract annotation layer. |
 | `src/panels/DocumentPanel.tsx` | 1739 | 2 | Extract modes (wysiwyg/source/pdf) into `components/document/*`. |
-| `src/lib/theme.ts` | 778 | 10 | Registry exception for variables; split apply/parse/presets functions out. |
 | `src/components/AnimatedIcon.tsx` | 272 | 55 | Icon registry exception; consider generated index. |
 | `src/i18n/index.ts` | 1467 | 0 | Locale data exception; split per language when touched. |
 

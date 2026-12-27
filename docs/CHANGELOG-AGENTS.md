@@ -4696,3 +4696,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   region container after per-surface blocks, bar heights global;
   plan `docs/plans/styling-region-density.md`, unit tests
   `tests/unit/region-density.test.ts`.
+
+- 2026-12-27 code quality: deleted stale duplicate theme catalogue
+  from `src/lib/theme.ts` (2959 → 166; `theme-registry.ts` is the
+  single catalogue), registry deduped (identical Shape trio +
+  legacy-alias window-control entries), theme-drift FAILs 11 → 4.
