@@ -715,4 +715,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'PCB symbols: chooser with favourites, multi-unit parts, De Morgan bodies, properties dialog',
     surface: 'PCB panel',
   },
+  {
+    date: '2026-12-27',
+    title: 'Repository fully localised EN/CS/SK, including repo home, profile and create dialogs',
+    surface: 'Repository panel',
+  },
 ];

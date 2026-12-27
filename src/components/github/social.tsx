@@ -87,7 +87,11 @@ function RepoRows({
             <span className="inline-flex items-center gap-1">
               <GitFork className="size-3" /> {repo.forks}
             </span>
-            {repo.pushedAt ? <span>{t('repository.socialPage.pushed', { time: relativeTime(repo.pushedAt) })}</span> : null}
+            {repo.pushedAt ? (
+              <span>
+                {t('repository.socialPage.pushed', { time: relativeTime(repo.pushedAt) })}
+              </span>
+            ) : null}
           </span>
         </button>
       ))}
@@ -162,7 +166,10 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
     trpc.integrations.githubSetFollowing.mutationOptions({
       onSuccess: () => void queryClient.invalidateQueries(trpc.integrations.pathFilter()),
       onError: (error) =>
-        toast.add({ title: t('repository.socialPage.followUpdateFailed'), description: error.message }),
+        toast.add({
+          title: t('repository.socialPage.followUpdateFailed'),
+          description: error.message,
+        }),
     }),
   );
 
@@ -174,7 +181,8 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
         <Skeleton className="h-4 w-1/2" />
       </div>
     );
-  if (profile.isError) return <PanelError title={t('repository.socialPage.profileFailed')} error={profile.error} />;
+  if (profile.isError)
+    return <PanelError title={t('repository.socialPage.profileFailed')} error={profile.error} />;
   const info = profile.data;
   const maxWeek = Math.max(1, ...(info.contributions?.weeks ?? [1]));
 
@@ -275,7 +283,9 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
             <TabsList className="w-fit max-w-full flex-wrap justify-start">
               <TabsTrigger value="overview">{t('repository.socialPage.pinned')}</TabsTrigger>
               <TabsTrigger value="starred">{t('repository.socialPage.starred')}</TabsTrigger>
-              {info.isViewer ? <TabsTrigger value="watching">{t('repository.socialPage.watching')}</TabsTrigger> : null}
+              {info.isViewer ? (
+                <TabsTrigger value="watching">{t('repository.socialPage.watching')}</TabsTrigger>
+              ) : null}
               <TabsTrigger value="followers">{t('repository.socialPage.followers')}</TabsTrigger>
               <TabsTrigger value="following">{t('repository.socialPage.following')}</TabsTrigger>
             </TabsList>
@@ -291,7 +301,10 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
               {starred.isPending ? (
                 <Skeleton className="m-2 h-16" />
               ) : starred.isError ? (
-                <PanelError title={t('repository.socialPage.starredFailed')} error={starred.error} />
+                <PanelError
+                  title={t('repository.socialPage.starredFailed')}
+                  error={starred.error}
+                />
               ) : (
                 <RepoRows
                   items={starred.data.items}
@@ -304,7 +317,10 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
               {watching.isPending ? (
                 <Skeleton className="m-2 h-16" />
               ) : watching.isError ? (
-                <PanelError title={t('repository.socialPage.watchingFailed')} error={watching.error} />
+                <PanelError
+                  title={t('repository.socialPage.watchingFailed')}
+                  error={watching.error}
+                />
               ) : (
                 <RepoRows
                   items={watching.data.items}
@@ -317,16 +333,26 @@ export function ProfileView({ login, navigate }: { login: string; navigate: Navi
               {followers.isPending ? (
                 <Skeleton className="m-2 h-16" />
               ) : followers.isError ? (
-                <PanelError title={t('repository.socialPage.followersFailed')} error={followers.error} />
+                <PanelError
+                  title={t('repository.socialPage.followersFailed')}
+                  error={followers.error}
+                />
               ) : (
-                <UserRows items={followers.data.items} navigate={navigate} empty={t('repository.socialPage.noFollowers')} />
+                <UserRows
+                  items={followers.data.items}
+                  navigate={navigate}
+                  empty={t('repository.socialPage.noFollowers')}
+                />
               )}
             </TabsContent>
             <TabsContent value="following">
               {following.isPending ? (
                 <Skeleton className="m-2 h-16" />
               ) : following.isError ? (
-                <PanelError title={t('repository.socialPage.followingFailed')} error={following.error} />
+                <PanelError
+                  title={t('repository.socialPage.followingFailed')}
+                  error={following.error}
+                />
               ) : (
                 <UserRows
                   items={following.data.items}
@@ -479,7 +505,10 @@ export function TopicsEditor({ fullName, topics }: { fullName: string; topics: s
         toast.add({ title: t('repository.socialPage.topicsUpdated') });
       },
       onError: (error) =>
-        toast.add({ title: t('repository.socialPage.topicsUpdateFailed'), description: error.message }),
+        toast.add({
+          title: t('repository.socialPage.topicsUpdateFailed'),
+          description: error.message,
+        }),
     }),
   );
   return (
@@ -506,9 +535,7 @@ export function TopicsEditor({ fullName, topics }: { fullName: string; topics: s
               onChange={(event) => setDraft(event.target.value)}
               placeholder="topic-one, topic-two"
             />
-            <p className="text-xs text-muted-foreground">
-              {t('repository.socialPage.topicsHint')}
-            </p>
+            <p className="text-xs text-muted-foreground">{t('repository.socialPage.topicsHint')}</p>
           </div>
           <DialogFooter>
             <Button variant="ghost" onClick={() => setOpen(false)}>
@@ -653,7 +680,11 @@ export function StarToggle({ fullName }: { fullName: string }) {
   const setStarred = useMutation(
     trpc.integrations.githubSetStarred.mutationOptions({
       onSuccess: () => void queryClient.invalidateQueries(trpc.integrations.pathFilter()),
-      onError: (error) => toast.add({ title: t('repository.socialPage.starUpdateFailed'), description: error.message }),
+      onError: (error) =>
+        toast.add({
+          title: t('repository.socialPage.starUpdateFailed'),
+          description: error.message,
+        }),
     }),
   );
   const starred = social.data?.starred;
@@ -664,7 +695,11 @@ export function StarToggle({ fullName }: { fullName: string }) {
       className="h-6 shrink-0 px-1"
       disabled={starred === undefined || setStarred.isPending}
       aria-pressed={starred}
-      aria-label={starred ? t('repository.socialPage.unstarAria', { name: fullName }) : t('repository.socialPage.starAria', { name: fullName })}
+      aria-label={
+        starred
+          ? t('repository.socialPage.unstarAria', { name: fullName })
+          : t('repository.socialPage.starAria', { name: fullName })
+      }
       onClick={() => starred !== undefined && setStarred.mutate({ ...base, starred: !starred })}
     >
       <Star className={cn('size-3.5', starred && 'fill-current text-warning')} />

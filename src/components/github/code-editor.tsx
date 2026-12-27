@@ -53,7 +53,11 @@ export function GitHubCodeEditor({
         }
       }}
       loading={
-        <div className="flex h-full flex-col gap-2 p-3" role="status" aria-label={t('repository.detailPage.loadingEditor')}>
+        <div
+          className="flex h-full flex-col gap-2 p-3"
+          role="status"
+          aria-label={t('repository.detailPage.loadingEditor')}
+        >
           <Skeleton className="h-4 w-2/3" />
           <Skeleton className="h-4 w-1/2" />
           <Skeleton className="h-4 w-3/5" />

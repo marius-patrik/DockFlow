@@ -177,7 +177,9 @@ export function RepoHomeSidebar({
                   ? data.latestCommit.authorName
                   : null}
                 · {relativeTime(data.latestCommit.date)}
-                {data.latestCommit.verified ? <Badge variant="outline">{t('repository.homePage.verified')}</Badge> : null}
+                {data.latestCommit.verified ? (
+                  <Badge variant="outline">{t('repository.homePage.verified')}</Badge>
+                ) : null}
               </span>
             </section>
           ) : null}
@@ -339,7 +341,10 @@ function AboutEditorDialog({
         onDone();
       },
       onError: (error) =>
-        toast.add({ title: t('repository.homePage.aboutUpdateFailed'), description: error.message }),
+        toast.add({
+          title: t('repository.homePage.aboutUpdateFailed'),
+          description: error.message,
+        }),
     }),
   );
   return (
@@ -451,13 +456,20 @@ export function CodeSearchBox({
         ) : results.isError ? (
           <PanelError title={t('repository.homePage.codeSearchFailed')} error={results.error} />
         ) : results.data.items.length === 0 ? (
-          <p className="text-xs text-muted-foreground">{t('repository.homePage.noCodeMatches', { query })}</p>
+          <p className="text-xs text-muted-foreground">
+            {t('repository.homePage.noCodeMatches', { query })}
+          </p>
         ) : (
           <div className="grid gap-0.5">
             <p className="text-[11px] text-muted-foreground">
-              {t(results.data.total === 1 ? 'repository.homePage.results' : 'repository.homePage.resultsPlural', {
-                count: results.data.total,
-              })}
+              {t(
+                results.data.total === 1
+                  ? 'repository.homePage.results'
+                  : 'repository.homePage.resultsPlural',
+                {
+                  count: results.data.total,
+                },
+              )}
               {results.data.incomplete ? ` ${t('repository.homePage.incomplete')}` : ''}
             </p>
             {results.data.items.map((item) => (

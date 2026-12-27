@@ -4170,3 +4170,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   and logins untranslated. Smoke slice-21 literals updated to i18n
   keys. Parity stays 170/176; i18n box stays open for residual
   repo-detail create-dialog chrome.
+
+- 2026-12-27: Repository parity slice 40 i18n remaining chrome
+  (`repository.homePage/socialPage/detailPage/filterBar.*`, +169
+  keys EN/CS/SK, 2165 `repository.*` total): repo-home, profile/
+  social, repo-detail lists + create dialogs + create-file/upload,
+  thread filter bar, branch-from-issue, editor loading; toasts/
+  placeholders/aria/empty states. Hardcoded-chrome audit leaves only
+  proper nouns, closing the i18n parity box. Parity 171/176 (other
+  5 open boxes have no GitHub API).

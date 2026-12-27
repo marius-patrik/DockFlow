@@ -196,3 +196,18 @@ Residual English chrome remains in repo-detail create dialogs and a
 few aria labels, so the parity box stays open, annotated. Each
 follow-up is mechanical: add keys in all three locales, swap
 literals for `t(...)`.
+
+Slice 40 localises the remaining chrome (`repository.homePage.*`,
+`repository.socialPage.*`, `repository.detailPage.*`,
+`repository.filterBar.*`; +169 keys, 2165 total): repo-home
+About/clone/latest commit/languages/release/contributors/
+environments/deployments/community standards/code search,
+profile/social (tabs, follow/star/watch/fork, topics,
+create-repository, star toggle), repo-detail issue/PR state
+filters/lists, create issue/PR dialogs, create-file/upload bar,
+thread filter bar + template select, branch-from-issue label and
+editor loading state, including toasts, placeholders, aria labels,
+empty states and interpolated counts. A hardcoded-chrome audit of
+every github component leaves only proper nouns (GitHub,
+SECRET_NAME/VARIABLE_NAME placeholders), closing the i18n parity
+box (171/176; the other 5 open boxes have no GitHub API).

@@ -61,7 +61,9 @@ export function ThreadFilterBar({
         aria-label={t('repository.filterBar.searchSyntax')}
         className="h-7 min-w-44 flex-1 text-xs"
         placeholder={
-          kind === 'issue' ? t('repository.filterBar.issuePlaceholder') : t('repository.filterBar.pullPlaceholder')
+          kind === 'issue'
+            ? t('repository.filterBar.issuePlaceholder')
+            : t('repository.filterBar.pullPlaceholder')
         }
         value={draft.query}
         onChange={(event) => setDraft({ ...draft, query: event.target.value })}
@@ -69,11 +71,27 @@ export function ThreadFilterBar({
       />
       {field('label', t('repository.filterBar.label'), t('repository.filterBar.labelFilter'))}
       {field('author', t('repository.filterBar.author'), t('repository.filterBar.authorFilter'))}
-      {field('assignee', t('repository.filterBar.assignee'), t('repository.filterBar.assigneeFilter'))}
+      {field(
+        'assignee',
+        t('repository.filterBar.assignee'),
+        t('repository.filterBar.assigneeFilter'),
+      )}
       {kind === 'issue'
-        ? field('mentioned', t('repository.filterBar.mentioned'), t('repository.filterBar.mentionedFilter'))
-        : field('reviewer', t('repository.filterBar.reviewer'), t('repository.filterBar.reviewerFilter'))}
-      {field('milestone', t('repository.filterBar.milestone'), t('repository.filterBar.milestoneFilter'))}
+        ? field(
+            'mentioned',
+            t('repository.filterBar.mentioned'),
+            t('repository.filterBar.mentionedFilter'),
+          )
+        : field(
+            'reviewer',
+            t('repository.filterBar.reviewer'),
+            t('repository.filterBar.reviewerFilter'),
+          )}
+      {field(
+        'milestone',
+        t('repository.filterBar.milestone'),
+        t('repository.filterBar.milestoneFilter'),
+      )}
       {kind === 'pull' ? (
         <select
           aria-label={t('repository.filterBar.draftFilter')}
