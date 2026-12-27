@@ -557,7 +557,12 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
   paste-URI (blank/invalid explained, no silent no-op), Document
   create-style (visible label, missing capture explained) and
   Document new comment (visible label, blank explained); wiring
-  pins in form-adoption tests.)
+  pins in form-adoption tests. Phase 52,
+  docs/plans/ux-phase52.md: adoption wave 10 — PCB add variant and
+  add field column (visible labels; blank and duplicate explained,
+  no silent duplicate variant) and 3D node-group JSON import
+  (blank/invalid JSON land on the field with summary + focus);
+  wiring pins in form-adoption tests, fused test file split.)
   Phase 45, docs/plans/ux-phase45.md: adoption wave 3 — general
   `validateRequiredText` engine; rename-conversation,
   branch-from-issue and create-pull-request dialogs gain visible
