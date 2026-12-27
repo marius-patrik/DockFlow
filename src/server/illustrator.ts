@@ -82,6 +82,7 @@ import {
 } from '../lib/illustrator/text';
 import { assertWriteBaseCurrent } from './assert-write-base-current';
 import { jsonObjectWithinBytes } from './bounded-json';
+import { illustratorAutomationProcedures } from './illustrator-automation';
 import { illustratorEffectsProcedures } from './illustrator-effects';
 import { illustratorFormatsProcedures } from './illustrator-formats';
 import { layoutTextNode, listFonts, listGlyphs, shapeTextSimple } from './illustrator-text';
@@ -940,6 +941,7 @@ export const illustratorRouter = t.router({
     })),
   ...illustratorEffectsProcedures,
   ...illustratorFormatsProcedures,
+  ...illustratorAutomationProcedures,
 });
 
 /** Flatten helper for MCP/agent callers building boolean inputs from nodes. */
