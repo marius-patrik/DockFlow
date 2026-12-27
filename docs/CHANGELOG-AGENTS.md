@@ -1062,3 +1062,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   `dockflow_kicad_*` total). Parity 46->51 checked / 482 open; title-block
   box annotated partial (panel UI pending). Verified unit tests 6/6 +
   kicad-smoke all ok.
+
+- 2026-12-27: styling §R/§S transient + controls parameters: 59 vars
+  registered (Transient/Controls groups) with stock defaults —
+  menu-row/separator, dialog width-scale/padding, tooltip, toast,
+  sheet, button, input, checkbox, switch, slider, segmented, kbd.
+  Consumption centralised by data-slot in index.css; dialog/toast/
+  sheet/kbd vars live in the primitives where unlayered CSS would
+  clobber caller utilities. Toast position/duration settings remain
+  open. Branch also merges main + §O/§P/§Q styling slices.

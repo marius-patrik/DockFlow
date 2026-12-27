@@ -46,7 +46,7 @@ function AlertDialogContent({
           // Same overflow contract as DialogContent: minmax(0,1fr)
           // column + viewport-capped size (max-w-xs alone overflowed
           // viewports narrower than 20rem) + scroll when tall.
-          'group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full -translate-x-1/2 -translate-y-1/2 grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto rounded-xl bg-popover p-4 break-words text-popover-foreground ring-1 ring-foreground/10 duration-(--motion-duration-fast) outline-none data-[size=default]:max-w-[min(20rem,calc(100%-2rem))] data-[size=sm]:max-w-[min(20rem,calc(100%-2rem))] data-[size=default]:sm:max-w-[min(24rem,calc(100%-2rem))] data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 [&>*]:min-w-0',
+          'group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full -translate-x-1/2 -translate-y-1/2 grid-cols-[minmax(0,1fr)] gap-4 overflow-y-auto rounded-xl bg-popover p-(--dialog-padding) break-words text-popover-foreground ring-1 ring-foreground/10 duration-(--motion-duration-fast) outline-none data-[size=default]:max-w-[min(calc(20rem*var(--dialog-width-scale)),calc(100%-2rem))] data-[size=sm]:max-w-[min(calc(20rem*var(--dialog-width-scale)),calc(100%-2rem))] data-[size=default]:sm:max-w-[min(calc(24rem*var(--dialog-width-scale)),calc(100%-2rem))] data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 [&>*]:min-w-0',
           className,
         )}
         {...props}
@@ -73,7 +73,7 @@ function AlertDialogFooter({ className, ...props }: React.ComponentProps<'div'>)
     <div
       data-slot="alert-dialog-footer"
       className={cn(
-        '-mx-4 -mb-4 flex min-w-0 flex-col-reverse flex-wrap gap-2 rounded-b-xl border-t bg-muted/50 p-4 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:flex-row sm:justify-end [&_[data-slot=button]]:max-w-full [&_[data-slot=button]]:min-w-0 [&_[data-slot=button]]:shrink [&_[data-slot=button]]:whitespace-normal',
+        '-mx-(--dialog-padding) -mb-(--dialog-padding) flex min-w-0 flex-col-reverse flex-wrap gap-2 rounded-b-xl border-t bg-muted/50 p-(--dialog-padding) group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] sm:flex-row sm:justify-end [&_[data-slot=button]]:max-w-full [&_[data-slot=button]]:min-w-0 [&_[data-slot=button]]:shrink [&_[data-slot=button]]:whitespace-normal',
         className,
       )}
       {...props}

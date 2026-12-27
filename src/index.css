@@ -741,6 +741,65 @@ svg.lucide.size-12,
   --palette-shortcut-padding-x: 0px;
   --search-icon-size: 1rem;
   --search-clear-size: 1.25rem;
+  --menu-row-min-height: 0px;
+  --menu-row-padding-x: var(--density-menu-item-pad-x);
+  --menu-row-padding-y: var(--density-menu-item-pad-y);
+  --menu-row-gap: var(--density-gap);
+  --menu-row-font-size: var(--text-sm);
+  --menu-separator-spacing: 0.25rem;
+  --menu-separator-height: 1px;
+  --menu-separator-color: var(--border);
+  --dialog-width-scale: 1;
+  --dialog-padding: 1rem;
+  --tooltip-radius: var(--radius-md);
+  --tooltip-padding-x: 0.75rem;
+  --tooltip-padding-y: 0.375rem;
+  --tooltip-font-size: 0.75rem;
+  --tooltip-shadow: none;
+  --toast-width: 24rem;
+  --toast-radius: 1rem;
+  --toast-shadow: var(--shadow-lg);
+  --toast-padding: 1rem;
+  --toast-gap: 0.75rem;
+  --toast-offset: 1rem;
+  --sheet-width: 24rem;
+  --sheet-shadow: var(--shadow-lg);
+  --sheet-gap: 1rem;
+  --button-padding-x: 0.625rem;
+  --button-gap: 0.375rem;
+  --button-font-size: var(--text-sm);
+  --button-font-weight: 500;
+  --input-height: var(--density-control-height);
+  --input-padding-x: 0.625rem;
+  --checkbox-size: 1rem;
+  --checkbox-radius: 4px;
+  --checkbox-checked-background: var(--primary);
+  --checkbox-checked-foreground: var(--primary-foreground);
+  --switch-width: 32px;
+  --switch-height: 18.4px;
+  --switch-thumb-size: 1rem;
+  --switch-checked-background: var(--primary);
+  --slider-track-height: 0.25rem;
+  --slider-track-background: var(--muted);
+  --slider-range-background: var(--primary);
+  --slider-thumb-size: 0.75rem;
+  --slider-thumb-background: oklch(1 0 0);
+  --slider-thumb-border: var(--ring);
+  --segmented-background: var(--muted);
+  --segmented-radius: var(--radius-lg);
+  --segmented-padding: 3px;
+  --segmented-foreground: color-mix(in oklch, var(--foreground) 60%, transparent);
+  --segmented-trigger-radius: var(--radius-md);
+  --segmented-active-background: var(--background);
+  --segmented-active-foreground: var(--foreground);
+  --kbd-height: 1.25rem;
+  --kbd-min-width: 1.25rem;
+  --kbd-padding-x: 0.25rem;
+  --kbd-radius: var(--radius-sm);
+  --kbd-background: var(--muted);
+  --kbd-foreground: var(--muted-foreground);
+  --kbd-font-size: 0.75rem;
+  --kbd-font-weight: 500;
   --tab-background: var(--muted);
   --tab-foreground: var(--muted-foreground);
   --tab-active-background: var(--background);
@@ -4387,4 +4446,129 @@ html[data-increase-contrast="on"] {
 [data-slot="select-trigger"] {
   border-radius: var(--input-radius);
   border-style: var(--border-style);
+}
+
+/* Transient + controls parameters (STYLING-ENGINE §R/§S): every menu
+   family, dialog, tooltip, toast, sheet and form control reads the same
+   vars; defaults reproduce stock. Inset menu rows and select rows keep
+   their extra indicator space as an offset from the row padding var. */
+:is(
+  [data-slot="dropdown-menu-item"],
+  [data-slot="dropdown-menu-checkbox-item"],
+  [data-slot="dropdown-menu-radio-item"],
+  [data-slot="dropdown-menu-sub-trigger"],
+  [data-slot="context-menu-item"],
+  [data-slot="context-menu-checkbox-item"],
+  [data-slot="context-menu-radio-item"],
+  [data-slot="context-menu-sub-trigger"],
+  [data-slot="menubar-item"],
+  [data-slot="menubar-checkbox-item"],
+  [data-slot="menubar-radio-item"],
+  [data-slot="menubar-sub-trigger"],
+  [data-slot="select-item"],
+  [data-slot="combobox-item"]
+) {
+  min-height: var(--menu-row-min-height);
+  padding-inline: var(--menu-row-padding-x);
+  padding-block: var(--menu-row-padding-y);
+  gap: var(--menu-row-gap);
+  font-size: var(--menu-row-font-size);
+}
+:is([data-slot="dropdown-menu-item"], [data-slot="menubar-item"])[data-inset] {
+  padding-left: calc(var(--menu-row-padding-x) + 1.375rem);
+}
+[data-slot="select-item"] {
+  padding-right: calc(var(--menu-row-padding-x) + 1.625rem);
+}
+:is(
+  [data-slot="dropdown-menu-separator"],
+  [data-slot="context-menu-separator"],
+  [data-slot="menubar-separator"],
+  [data-slot="select-separator"]
+) {
+  margin-block: var(--menu-separator-spacing);
+  height: var(--menu-separator-height);
+  background: var(--menu-separator-color);
+}
+[data-slot="tooltip-content"] {
+  border-radius: var(--tooltip-radius);
+  padding-inline: var(--tooltip-padding-x);
+  padding-block: var(--tooltip-padding-y);
+  font-size: var(--tooltip-font-size);
+  box-shadow: var(--tooltip-shadow);
+}
+[data-slot="toast"] {
+  border-radius: var(--toast-radius);
+  box-shadow: var(--toast-shadow);
+}
+[data-slot="toast-content"] {
+  padding: var(--toast-padding);
+}
+[data-slot="sheet-content"] {
+  box-shadow: var(--sheet-shadow);
+  gap: var(--sheet-gap);
+}
+:is([data-slot="button"][data-size="default"], [data-slot="button"][data-size="lg"]) {
+  padding-inline: var(--button-padding-x);
+  gap: var(--button-gap);
+  font-size: var(--button-font-size);
+  font-weight: var(--button-font-weight);
+}
+[data-slot="input"] {
+  height: var(--input-height);
+  padding-inline: var(--input-padding-x);
+}
+[data-slot="checkbox"] {
+  width: var(--checkbox-size);
+  height: var(--checkbox-size);
+  border-radius: var(--checkbox-radius);
+}
+[data-slot="checkbox"][data-checked] {
+  background: var(--checkbox-checked-background);
+  color: var(--checkbox-checked-foreground);
+  border-color: var(--checkbox-checked-background);
+}
+[data-slot="switch"][data-size="default"] {
+  width: var(--switch-width);
+  height: var(--switch-height);
+}
+[data-slot="switch"][data-size="default"] [data-slot="switch-thumb"] {
+  width: var(--switch-thumb-size);
+  height: var(--switch-thumb-size);
+}
+[data-slot="switch"][data-checked] {
+  background: var(--switch-checked-background);
+}
+[data-slot="slider-track"] {
+  background: var(--slider-track-background);
+}
+[data-slot="slider-track"][data-orientation="horizontal"] {
+  height: var(--slider-track-height);
+}
+[data-slot="slider-track"][data-orientation="vertical"] {
+  width: var(--slider-track-height);
+}
+[data-slot="slider-range"] {
+  background: var(--slider-range-background);
+}
+[data-slot="slider-thumb"] {
+  width: var(--slider-thumb-size);
+  height: var(--slider-thumb-size);
+  background: var(--slider-thumb-background);
+  border-color: var(--slider-thumb-border);
+}
+[data-slot="tabs-list"][data-variant="default"] {
+  background: var(--segmented-background);
+}
+[data-slot="tabs-list"] {
+  border-radius: var(--segmented-radius);
+  padding: var(--segmented-padding);
+  color: var(--segmented-foreground);
+}
+[data-slot="tabs-trigger"] {
+  border-radius: var(--segmented-trigger-radius);
+}
+[data-slot="tabs-trigger"][data-active] {
+  background: var(--segmented-active-background);
+  color: var(--segmented-active-foreground);
 }

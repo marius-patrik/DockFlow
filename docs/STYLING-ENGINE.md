@@ -535,23 +535,33 @@ parameter values. Every row must be a Dockflow parameter:
 - [x] Context menu fully customisable (config layer, custom
   actions); custom tooltips, never native `title=`
 - [x] Overlay blur var; popover palette
-- [ ] Menu row height/padding/radius vars
-- [ ] Menu separator spacing/colour vars
-- [ ] Dialog width scale + radius + shadow vars
-- [ ] Tooltip radius/padding/font vars
-- [ ] Toast position/width/radius/duration settings
-- [ ] Sheet/drawer width vars
+- [x] Menu row height/padding/radius vars (`--menu-row-*` over the
+  density tokens, `--menu-item-radius` concentric; inset/select
+  indicator space is an offset from the padding var)
+- [x] Menu separator spacing/colour vars (`--menu-separator-*`)
+- [x] Dialog width scale + radius + shadow vars
+  (`--dialog-width-scale`/`--dialog-padding` in the primitive so
+  caller `sm:max-w-*` still wins; footer margins track padding)
+- [x] Tooltip radius/padding/font vars (`--tooltip-*`)
+- [ ] Toast position/width/radius/duration settings (width/radius/
+  shadow/padding/gap/offset vars done, `--toast-*`; position +
+  duration settings remain)
+- [x] Sheet/drawer width vars (`--sheet-width`/`-shadow`/`-gap`)
 
 ## S. Controls & forms
 
 - [x] Input border colour var; react-colorful everywhere
-- [ ] Button variants padding/radius/font vars
-- [ ] Input height/padding/radius vars per density
-- [ ] Toggle/checkbox/radio size + checked colour vars
-- [ ] Slider track/thumb vars (dock size slider is a settings
-  number field today)
-- [ ] Segmented control styling vars
-- [ ] Kbd key styling vars
+- [x] Button variants padding/radius/font vars (`--button-padding-x`/
+  `-gap`/`-font-size`/`-font-weight` on default+lg sizes via
+  `data-size`; `--button-radius` §G)
+- [x] Input height/padding/radius vars per density (`--input-height`
+  defaults to the density control height, `--input-padding-x`)
+- [x] Toggle/checkbox/radio size + checked colour vars
+  (`--checkbox-*`, `--switch-*`; no radio primitive exists)
+- [x] Slider track/thumb vars (`--slider-track-*`/`-range-*`/`-thumb-*`)
+- [x] Segmented control styling vars (`--segmented-*` on tabs-list)
+- [x] Kbd key styling vars (`--kbd-*` in the primitive, so tooltip
+  kbd overrides keep working)
 
 ## T. Editor & terminal
 
