@@ -167,6 +167,7 @@ export function mergeWithDefaults(rawValues: SettingsValues | null | undefined):
       'appearance.fileIconMappings',
       'appearance.customIcons',
       'general.contextMenu',
+      'general.menubar',
     ]) {
       if (extra in values) merged[extra] = values[extra];
     }

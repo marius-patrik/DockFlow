@@ -765,3 +765,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`withShellRegionVisible` pure helper); shell-layout v8 migration,
   VS Code profile titlebar placement, `applyShellLayout` moved to
   `src/lib/apply-shell-layout.ts` (one function per file, no cycle).
+
+- 2026-12-27: Menubar-as-data (VS Code parity slice 5 remainder):
+  general `general.menubar` config (`src/lib/menubar-config.ts` —
+  menu order/labels/hidden, item allowlist/hidden/renames) +
+  `general.menubarVisibility` (classic/toggle/hidden/compact, Alt
+  toggles), theme-managed + stack-merged; VS Code profile ships its
+  menu set as layout-layer data; `MenubarElement` extracted from
+  shell-elements; panel-toolbar fallback resolves the same data.

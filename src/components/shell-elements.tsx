@@ -1,48 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
-import {
-  ClipboardList,
-  Columns2,
-  Command,
-  FilePlus2,
-  Info,
-  Minus,
-  PanelBottom,
-  PanelLeft,
-  PanelRight,
-  PanelTop,
-  PictureInPicture2,
-  Rows2,
-  Save,
-  Square,
-} from 'lucide-react';
+import { Minus, PanelBottom, PanelLeft, PanelRight, PanelTop, Square } from 'lucide-react';
 import { type ComponentType, useEffect, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
   Clock,
   Database,
-  FolderOpen,
-  FolderPlus,
   GitBranch,
-  Keyboard,
   LayoutGrid,
   Maximize2,
   Minimize,
-  Redo,
-  RotateCcw,
-  Search,
-  Settings,
-  Undo,
   X,
 } from '@/components/AnimatedIcon';
 import { AccountMenu } from '@/components/AuthControls';
 import { ClipboardButton } from '@/components/ClipboardManager';
-import { getFileTreeActions } from '@/components/FileTree';
 import { GlobalToolbar } from '@/components/GlobalToolbar';
 import { HostSwitcher } from '@/components/HostSwitcher';
 import { ShellLanguageMenu } from '@/components/LanguageMenu';
 import { LayoutControls } from '@/components/LayoutControls';
 import { LocationSwitcher } from '@/components/LocationSwitcher';
+import { MenubarElement } from '@/components/MenubarElement';
 import { ActivityBarOmnibar, CommandCentre, ShellOmnibar } from '@/components/Omnibar';
 import { usePinnedDragReorder, usePinnedPlacement } from '@/components/PinnedApps';
 import { PANEL_ICONS } from '@/components/panel-icons';
@@ -52,25 +29,8 @@ import { SetupStatusElement } from '@/components/SetupStatusElement';
 import { SidebarSection } from '@/components/SidebarSection';
 import { SyncStatusElement } from '@/components/SyncStatusElement';
 import { Tip } from '@/components/Tip';
-import { ToolbarMenubarItems } from '@/components/toolbar-items';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import { Kbd } from '@/components/ui/kbd';
-import {
-  Menubar,
-  MenubarContent,
-  MenubarItem,
-  MenubarMenu,
-  MenubarSeparator,
-  MenubarTrigger,
-} from '@/components/ui/menubar';
 import { Separator } from '@/components/ui/separator';
 import {
   SidebarGroup,
@@ -81,37 +41,22 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { toast } from '@/components/ui/toast';
 import { useSession } from '@/lib/auth-client';
-import {
-  getLastEditable,
-  insertIntoEditable,
-  isReadOnlyEditable,
-  openClipboardManager,
-  readClipboardPayload,
-  selectAllIn,
-  selectionTextIn,
-  writeClipboardText,
-} from '@/lib/clipboard';
 import { ctxAttrs } from '@/lib/context-target';
-import { bindingLabel, listCommands, useKeybindingsVersion } from '@/lib/keybindings';
+import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import {
   closeActivePanel,
-  floatActivePanel,
   maximizeActivePanel,
   openPanel,
   PANEL_IDS,
   type PanelId,
   panelTitle,
-  resetLayout,
-  saveLayout,
-  splitPanel,
   toggleSecondaryPanel,
   toggleSecondarySidebar,
 } from '@/lib/layout';
 import { useSetting } from '@/lib/settings';
 import type { ShellElementInstance, ShellRegionId } from '@/lib/shell-layout';
-import { mergeMenuItems, type ToolbarAction, useActiveToolbarContributions } from '@/lib/toolbar';
+import { useActiveToolbarContributions } from '@/lib/toolbar';
 import { useTRPC } from '@/lib/trpc';
 import { useAppStore } from '@/store/app-store';
 
@@ -124,339 +69,6 @@ import { useAppStore } from '@/store/app-store';
 export interface ShellElementProps {
   region: ShellRegionId;
   instance: ShellElementInstance;
-}
-
-function openPalette() {
-  window.dispatchEvent(new CustomEvent('dockflow:open-palette'));
-}
-
-function MenubarElement() {
-  const { toggleSidebar } = useSidebar();
-  const sidebarPosition = useSetting<string>('appearance.sidebarPosition');
-  const activePanelId = useAppStore((state) => state.activePanelId);
-  const shellEditMode = useAppStore((state) => state.shellEditMode);
-  const secondaryLocation = useAppStore((state) => state.secondaryLocation);
-  const secondaryOpen = useAppStore((state) => state.secondaryOpen);
-  const secondarySidebarSide = useAppStore((state) => state.secondarySidebarSide);
-  const secondarySidebarOpen = useAppStore((state) => state.secondarySidebarOpen);
-  const setShellEditMode = useAppStore((state) => state.setShellEditMode);
-  const contributions = useActiveToolbarContributions();
-  useKeybindingsVersion();
-  const [aboutOpen, setAboutOpen] = useState(false);
-  const [shortcutsOpen, setShortcutsOpen] = useState(false);
-
-  const newInFiles = (kind: 'file' | 'folder') => {
-    openPanel('files');
-    setTimeout(() => {
-      const actions = getFileTreeActions();
-      if (kind === 'file') actions?.newFile();
-      else actions?.newFolder();
-    }, 60);
-  };
-  const split = (direction: 'right' | 'below') => {
-    if (!splitPanel(direction)) {
-      toast.add({ title: 'Nothing to split', description: 'Panel is alone in its group.' });
-    }
-  };
-
-  const fileGlobals: ToolbarAction[] = [
-    {
-      id: 'file.new-file',
-      label: 'New file…',
-      icon: FilePlus2,
-      onSelect: () => newInFiles('file'),
-    },
-    {
-      id: 'file.new-folder',
-      label: 'New folder…',
-      icon: FolderPlus,
-      onSelect: () => newInFiles('folder'),
-    },
-    {
-      id: 'file.open',
-      label: 'Open file…',
-      icon: FolderOpen,
-      shortcut: bindingLabel('palette.open'),
-      onSelect: openPalette,
-    },
-    {
-      id: 'file.save',
-      label: 'Save',
-      icon: Save,
-      shortcut: bindingLabel('file.save'),
-      disabled: true,
-      separatorBefore: true,
-    },
-  ];
-  const editGlobals: ToolbarAction[] = [
-    {
-      id: 'edit.undo',
-      label: 'Undo',
-      icon: Undo,
-      shortcut: bindingLabel('edit.undo'),
-      onSelect: () => document.execCommand('undo'),
-    },
-    {
-      id: 'edit.redo',
-      label: 'Redo',
-      icon: Redo,
-      shortcut: bindingLabel('edit.redo'),
-      onSelect: () => document.execCommand('redo'),
-    },
-    {
-      id: 'edit.cut',
-      label: 'Cut',
-      shortcut: '⌘X',
-      separatorBefore: true,
-      onSelect: () => {
-        const editable = getLastEditable();
-        const text = selectionTextIn(editable);
-        if (editable && text && !isReadOnlyEditable(editable)) {
-          editable.focus();
-          if (!document.execCommand('cut')) {
-            void writeClipboardText(text, { source: 'Cut' }).then(() =>
-              insertIntoEditable(editable, { text: '' }),
-            );
-          }
-        }
-      },
-    },
-    {
-      id: 'edit.copy',
-      label: 'Copy',
-      shortcut: '⌘C',
-      onSelect: () => {
-        const text = selectionTextIn(getLastEditable());
-        if (text) void writeClipboardText(text, { source: 'Copy' });
-      },
-    },
-    {
-      id: 'edit.paste',
-      label: 'Paste',
-      shortcut: '⌘V',
-      onSelect: () => {
-        const editable = getLastEditable();
-        if (!editable || isReadOnlyEditable(editable)) return;
-        void readClipboardPayload().then((payload) => {
-          if (payload) insertIntoEditable(editable, payload);
-        });
-      },
-    },
-    {
-      id: 'edit.select-all',
-      label: 'Select all',
-      shortcut: '⌘A',
-      onSelect: () => selectAllIn(getLastEditable()),
-    },
-    {
-      id: 'edit.clipboard-history',
-      label: 'Clipboard history…',
-      icon: ClipboardList,
-      shortcut: bindingLabel('edit.clipboard-history'),
-      separatorBefore: true,
-      onSelect: openClipboardManager,
-    },
-    {
-      id: 'edit.find',
-      label: 'Find in files…',
-      icon: Search,
-      shortcut: bindingLabel('palette.open'),
-      separatorBefore: true,
-      onSelect: openPalette,
-    },
-    {
-      id: 'edit.palette',
-      label: 'Command palette',
-      icon: Command,
-      shortcut: bindingLabel('palette.open'),
-      onSelect: openPalette,
-    },
-  ];
-  const viewGlobals: ToolbarAction[] = [
-    {
-      id: 'view.toggle-sidebar',
-      label: 'Toggle sidebar',
-      icon: sidebarPosition === 'right' ? PanelRight : PanelLeft,
-      shortcut: bindingLabel('view.toggle-sidebar'),
-      onSelect: toggleSidebar,
-    },
-    {
-      id: 'view.toggle-secondary-panel',
-      label: `${secondaryOpen ? 'Hide' : 'Show'} secondary panel`,
-      icon: SECONDARY_PANEL_ICONS[secondaryLocation],
-      shortcut: bindingLabel('view.toggle-secondary-panel'),
-      checked: secondaryOpen,
-      onSelect: toggleSecondaryPanel,
-    },
-    {
-      id: 'view.toggle-secondary-sidebar',
-      label: `${secondarySidebarOpen ? 'Hide' : 'Show'} secondary sidebar`,
-      icon: SECONDARY_PANEL_ICONS[secondarySidebarSide],
-      shortcut: bindingLabel('view.toggle-secondary-sidebar'),
-      checked: secondarySidebarOpen,
-      onSelect: toggleSecondarySidebar,
-    },
-    {
-      id: 'view.panels',
-      label: 'Panels',
-      icon: LayoutGrid,
-      submenu: PANEL_IDS.map((id) => ({
-        id: `view.panel.${id}`,
-        label: panelTitle(id),
-        checked: activePanelId === id,
-        onSelect: () => openPanel(id),
-      })),
-    },
-    {
-      id: 'view.edit-shell-layout',
-      label: 'Edit shell layout',
-      icon: LayoutGrid,
-      shortcut: bindingLabel('view.edit-shell-layout'),
-      separatorBefore: true,
-      checked: shellEditMode,
-      onSelect: () => setShellEditMode(!shellEditMode),
-    },
-    {
-      id: 'view.split-right',
-      label: 'Split right',
-      icon: Columns2,
-      separatorBefore: true,
-      onSelect: () => split('right'),
-    },
-    { id: 'view.split-below', label: 'Split below', icon: Rows2, onSelect: () => split('below') },
-    { id: 'view.float', label: 'Float panel', icon: PictureInPicture2, onSelect: floatActivePanel },
-    {
-      id: 'view.maximize',
-      label: 'Maximize / restore',
-      icon: Maximize2,
-      onSelect: maximizeActivePanel,
-    },
-    {
-      id: 'view.save-layout',
-      label: 'Save layout',
-      icon: Save,
-      separatorBefore: true,
-      onSelect: () => {
-        saveLayout();
-        toast.add({ title: 'Layout saved', description: 'Synced to your account.' });
-      },
-    },
-    {
-      id: 'view.reset-layout',
-      label: 'Reset layout (close all)',
-      icon: RotateCcw,
-      onSelect: () => {
-        resetLayout();
-        toast.add({ title: 'Layout reset — workspace empty' });
-      },
-    },
-  ];
-
-  const fileItems = mergeMenuItems(fileGlobals, contributions.menus.file);
-  const editItems = mergeMenuItems(editGlobals, contributions.menus.edit);
-  const viewItems = mergeMenuItems(viewGlobals, contributions.menus.view);
-  const panelMenu = contributions.menus.panel;
-
-  return (
-    <>
-      <Menubar className="h-7 border-none bg-transparent p-0 shadow-none">
-        <MenubarMenu>
-          <MenubarTrigger>File</MenubarTrigger>
-          <MenubarContent>
-            <ToolbarMenubarItems items={fileItems} />
-            <MenubarSeparator />
-            <MenubarItem onClick={() => openPanel('settings')}>
-              <Settings /> Settings
-            </MenubarItem>
-          </MenubarContent>
-        </MenubarMenu>
-        <MenubarMenu>
-          <MenubarTrigger>Edit</MenubarTrigger>
-          <MenubarContent>
-            <ToolbarMenubarItems items={editItems} />
-          </MenubarContent>
-        </MenubarMenu>
-        <MenubarMenu>
-          <MenubarTrigger>View</MenubarTrigger>
-          <MenubarContent>
-            <ToolbarMenubarItems items={viewItems} />
-          </MenubarContent>
-        </MenubarMenu>
-        {panelMenu ? (
-          <MenubarMenu>
-            <MenubarTrigger>{panelMenu.label}</MenubarTrigger>
-            <MenubarContent className="max-h-[80vh] overflow-y-auto">
-              <ToolbarMenubarItems items={panelMenu.items} />
-            </MenubarContent>
-          </MenubarMenu>
-        ) : null}
-        <MenubarMenu>
-          <MenubarTrigger>Window</MenubarTrigger>
-          <MenubarContent>
-            <MenubarItem onClick={closeActivePanel}>
-              <X /> Close active panel
-            </MenubarItem>
-            <MenubarItem onClick={maximizeActivePanel}>
-              <Maximize2 /> Maximize / restore
-            </MenubarItem>
-          </MenubarContent>
-        </MenubarMenu>
-        <MenubarMenu>
-          <MenubarTrigger>Help</MenubarTrigger>
-          <MenubarContent>
-            <MenubarItem onClick={() => setShortcutsOpen(true)}>
-              <Keyboard /> Keyboard shortcuts
-            </MenubarItem>
-            <MenubarItem onClick={() => setAboutOpen(true)}>
-              <Info /> About Dockflow
-            </MenubarItem>
-          </MenubarContent>
-        </MenubarMenu>
-      </Menubar>
-
-      <Dialog open={aboutOpen} onOpenChange={setAboutOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Dockflow</DialogTitle>
-            <DialogDescription>
-              Version 0.1.0 — desktop-style workspace built with Rsbuild, React, TypeScript, Tauri
-              and Bun. Dockview panels, Monaco editor, xterm terminal, tRPC + PostgreSQL/Drizzle,
-              Better Auth, shadcn/ui on Base UI.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="flex justify-end">
-            <Button size="sm" onClick={() => setAboutOpen(false)}>
-              Close
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={shortcutsOpen} onOpenChange={setShortcutsOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Keyboard shortcuts</DialogTitle>
-            <DialogDescription>Shortcuts available across Dockflow.</DialogDescription>
-          </DialogHeader>
-          <ul className="grid max-h-[60vh] gap-2 overflow-y-auto text-sm">
-            {listCommands()
-              .filter((command) => bindingLabel(command.id))
-              .map((command) => (
-                <li key={command.id} className="flex items-center justify-between gap-4">
-                  <span>{command.label}</span>
-                  <Kbd>{bindingLabel(command.id)}</Kbd>
-                </li>
-              ))}
-          </ul>
-          <div className="flex justify-end">
-            <Button size="sm" onClick={() => setShortcutsOpen(false)}>
-              Close
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
 }
 
 /** The global toolbar element: one toolbar for every tab, driven by the

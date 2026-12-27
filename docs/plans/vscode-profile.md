@@ -198,3 +198,12 @@ Nothing installed by this plan; picks needed before slices 3/11.
   VS Code titlebar + default status bar placement, shell-layout
   v8 migration appends it to saved layouts once. Remaining slice 5:
   menubar-as-data.
+- 2026-12-27: menubar-as-data (slice 5 remainder): general
+  `general.menubar` config + `general.menubarVisibility`
+  (classic/toggle/hidden/compact, Alt toggles) in
+  `src/lib/menubar-config.ts`, theme-managed + stack-merged like
+  `general.contextMenu`; VS Code profile ships
+  File/Edit/Selection/View/Go/Run/Terminal/panel/Help as layout-layer
+  data; Selection/Go/Run/Terminal menus carry real shell actions;
+  panel-toolbar fallback resolves the same data. Remaining slice 5:
+  full VS Code menu contents + mnemonics.

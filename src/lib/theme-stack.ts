@@ -32,6 +32,11 @@ import {
   parseContextMenuConfig,
 } from '@/lib/context-menu-config';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
+import {
+  DEFAULT_MENUBAR_CONFIG,
+  mergeMenubarConfigs,
+  parseMenubarConfig,
+} from '@/lib/menubar-config';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
 import chatgptColor from '../../profiles/chatgpt/color.json';
 import chatgptContextMenu from '../../profiles/chatgpt/context-menu.json';
@@ -242,6 +247,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.shellLayout',
   'general.toolbarLabels',
   'general.panelToolbar',
+  'general.menubarVisibility',
+  'general.menubar',
   'general.startPanel',
   'chat.composerLayout',
   'general.pinnedPanels',
@@ -413,6 +420,8 @@ function mergeLayerSettings(
       }
       if (typeof value.preset === 'string') merged.preset = value.preset;
       target[key] = merged;
+    } else if (key === 'general.menubar' && isRecord(value)) {
+      target[key] = mergeMenubarConfigs(parseMenubarConfig(target[key]), parseMenubarConfig(value));
     } else if (key === 'general.contextMenu' && isRecord(value)) {
       target[key] = mergeContextMenuConfigs(
         parseContextMenuConfig(target[key]),
@@ -493,6 +502,7 @@ const PROFILE_EXTRA_DEFAULTS: Record<string, unknown> = {
   'general.pinnedPanels': [...DEFAULT_PINNED_PANELS],
   'general.shellLayout': null,
   'general.contextMenu': EMPTY_CONTEXT_MENU_CONFIG,
+  'general.menubar': DEFAULT_MENUBAR_CONFIG,
   'keybindings.overrides': {},
   'appearance.themeVars': {},
   'appearance.panelIconMappings': {},

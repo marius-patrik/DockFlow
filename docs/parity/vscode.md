@@ -167,8 +167,8 @@
 - [x] Command centre: search box centre title bar showing workspace name, click opens quick open, chat/sparkle action (ref screenshots) — 2026-12-27 general `command-centre` shell element, VS Code profile titlebar
 - [ ] Title bar layout controls right: primary sidebar, panel, secondary sidebar, customise layout icons
 - [ ] Window title format configurable (window.title variables: activeEditor, rootName, appName, dirty)
-- [ ] Menu bar: File/Edit/Selection/View/Go/Run/Terminal/Help with full VS Code menu contents and mnemonics
-- [ ] Menu bar visibility options (classic/toggle/hidden/compact), Alt toggles
+- [ ] Menu bar: File/Edit/Selection/View/Go/Run/Terminal/Help with full VS Code menu contents and mnemonics — partial 2026-12-27: menu set/order is profile data and Selection/Go/Run/Terminal menus exist with real actions; full contents + mnemonics remain
+- [x] Menu bar visibility options (classic/toggle/hidden/compact), Alt toggles — 2026-12-27 general `general.menubarVisibility` setting (Settings + shell-element inspector), Alt reveal in toggle mode, compact hamburger; unit-tested
 - [ ] Title bar colours from theme (titleBar.*), inactive window dimming
 - [ ] Traffic-light / window control placement per OS variant in profile options
 - [ ] Drag region behaviour, double-click maximise
@@ -382,7 +382,7 @@
 - [ ] Codicon/Seti icon sets are ui-icons/file-icons layer packs selectable by any profile
 - [ ] Activity bar top/bottom/left/right/hidden is a general pinned-placement setting, usable by any profile
 - [x] Command centre title bar is a general shell-layout element arrangement, usable by any profile — 2026-12-27
-- [ ] Menu bar contents/order are context-menu/menubar layer data, not hard-coded per profile
+- [x] Menu bar contents/order are context-menu/menubar layer data, not hard-coded per profile — 2026-12-27 `general.menubar` config (`src/lib/menubar-config.ts`: menu order/labels/hidden, item allowlist/hidden/renames), stack-merged theme-managed key, VS Code profile ships File/Edit/Selection/View/Go/Run/Terminal/panel/Help in layout.json; panel-toolbar fallback resolves the same data
 - [ ] Missing capability discovered by exact-match test lands as general customisation feature + setting, documented in AGENTS.md
 - [ ] Switching profile changes only resolved settings; component tree identical across profiles
 - [ ] User tweaks layer on top of VS Code profile and survive profile switches (stack resolution)
@@ -412,7 +412,7 @@
 - [ ] Setting `workbench.zoomLevel`
 - [ ] Setting `window.title`
 - [ ] Setting `window.titleBarStyle`
-- [ ] Setting `window.menuBarVisibility`
+- [x] Setting `window.menuBarVisibility` — 2026-12-27 as general `general.menubarVisibility` (classic/toggle/hidden/compact), theme-managed so profiles set it
 - [ ] Setting `window.commandCenter`
 - [ ] Setting `window.customTitleBarVisibility`
 - [ ] Setting `window.autoDetectColorScheme`

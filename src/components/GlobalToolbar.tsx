@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Separator } from '@/components/ui/separator';
+import { parseMenubarConfig, resolveMenubarMenus } from '@/lib/menubar-config';
 import { useSetting } from '@/lib/settings';
 import { isShellElementVisible } from '@/lib/shell-layout';
 import {
@@ -228,24 +229,25 @@ export function PanelToolbar({ panelId }: { panelId: string }) {
   );
   const editMode = useAppStore((state) => state.shellEditMode);
   const contributions = useToolbarContributionsFor(panelId);
+  const menubarConfig = parseMenubarConfig(useSetting('general.menubar'));
   if (mode === 'never') return null;
   if (mode !== 'always' && (globalVisible || editMode)) return null;
-  const menus: ToolbarAction[] = (
-    [
-      ['File', contributions.menus.file],
-      ['Edit', contributions.menus.edit],
-      ['View', contributions.menus.view],
-      ...(contributions.menus.panel
-        ? [[contributions.menus.panel.label, contributions.menus.panel.items] as const]
-        : []),
-    ] as [string, ToolbarAction[]][]
-  )
-    .filter(([, items]) => items.length > 0)
-    .map(([label, items]) => ({
-      id: `panel-toolbar-menu-${label.toLowerCase()}`,
-      label,
-      submenu: items,
-    }));
+  // Same menubar layer data as the shell menubar, for the menus this
+  // fallback carries (File/Edit/View/panel).
+  const menus: ToolbarAction[] = resolveMenubarMenus(menubarConfig, [
+    { id: 'file', label: 'File', items: contributions.menus.file },
+    { id: 'edit', label: 'Edit', items: contributions.menus.edit },
+    { id: 'view', label: 'View', items: contributions.menus.view },
+    {
+      id: 'panel',
+      label: contributions.menus.panel?.label ?? 'Panel',
+      items: contributions.menus.panel?.items ?? [],
+    },
+  ]).map((menu) => ({
+    id: `panel-toolbar-menu-${menu.id}`,
+    label: menu.label,
+    submenu: menu.items,
+  }));
   if (menus.length === 0 && contributions.actions.length === 0 && !contributions.focus) {
     return null;
   }

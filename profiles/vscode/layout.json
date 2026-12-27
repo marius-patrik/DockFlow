@@ -185,6 +185,39 @@
     },
     "general.explorerOpenEditors": true,
     "general.explorerOutline": true,
-    "general.explorerTimeline": true
+    "general.explorerTimeline": true,
+    "general.menubarVisibility": "classic",
+    "general.menubar": {
+      "version": 1,
+      "menus": [
+        {
+          "id": "file"
+        },
+        {
+          "id": "edit"
+        },
+        {
+          "id": "selection"
+        },
+        {
+          "id": "view"
+        },
+        {
+          "id": "go"
+        },
+        {
+          "id": "run"
+        },
+        {
+          "id": "terminal"
+        },
+        {
+          "id": "panel"
+        },
+        {
+          "id": "help"
+        }
+      ]
+    }
   }
 }

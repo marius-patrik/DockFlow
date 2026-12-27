@@ -666,6 +666,31 @@
           ]
         },
         {
+          "key": "general.menubarVisibility",
+          "label": "Menu bar visibility",
+          "description": "Classic: menus always shown. Toggle: hidden until you press Alt (Alt again hides). Hidden: no menus (commands stay in the palette). Compact: one hamburger menu holding every menu. Which menus appear, their order, labels and items are menubar layer data (general.menubar), set by profiles.",
+          "type": "select",
+          "default": "classic",
+          "options": [
+            {
+              "label": "Classic (always)",
+              "value": "classic"
+            },
+            {
+              "label": "Toggle (Alt)",
+              "value": "toggle"
+            },
+            {
+              "label": "Hidden",
+              "value": "hidden"
+            },
+            {
+              "label": "Compact (hamburger)",
+              "value": "compact"
+            }
+          ]
+        },
+        {
           "key": "general.settingsButtonLocation",
           "label": "Settings button location",
           "description": "Where the button that opens Settings lives. Applies immediately. Seeds the shell layout; once you edit the shell layout the layout wins.",

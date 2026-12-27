@@ -146,8 +146,10 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
   {
     id: 'menubar',
     label: 'Menu bar',
-    description: 'File / Edit / View / panel / Window / Help menus.',
+    description:
+      'Menus are menubar layer data (general.menubar): which menus, order, labels and items. Visibility classic/toggle/hidden/compact.',
     allowedRegions: BARS,
+    settingsKeys: ['general.menubarVisibility'],
   },
   {
     id: 'host-switcher',
