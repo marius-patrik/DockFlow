@@ -82,14 +82,14 @@
 
 ### 2.1 Clipboard
 
-- [ ] Cut / Copy / Paste (Ctrl+X/C/V) for text, shapes, slides, media
-- [ ] Paste Special (keep source formatting, use destination theme, picture, unformatted text, embed/link)
-- [ ] Paste options floating button + default paste behaviour setting
-- [ ] Format Painter (single use, double-click lock, Esc cancel)
-- [ ] Clipboard pane (history, paste all, clear all, item preview)
-- [ ] Copy as picture
-- [ ] Drag-and-drop move/copy (Ctrl-drag) within and between presentations
-- [ ] Cross-app paste fidelity (Word, Excel, browser, image files)
+- [x] Cut / Copy / Paste (Ctrl+X/C/V) for text, shapes, slides, media (slice 5, slide-clipboard unit + slide-smoke)
+- [x] Paste Special (keep source formatting, use destination theme, picture, unformatted text, embed/link) (slice 5, slide-clipboard unit + slide-smoke)
+- [x] Paste options floating button + default paste behaviour setting (slice 5, slide-clipboard unit + slide-smoke)
+- [x] Format Painter (single use, double-click lock, Esc cancel) (slice 5, slide-clipboard unit + slide-smoke)
+- [x] Clipboard pane (history, paste all, clear all, item preview) (slice 5, slide-clipboard unit + slide-smoke)
+- [x] Copy as picture (slice 5, slide-clipboard unit + slide-smoke)
+- [ ] Drag-and-drop move/copy (Ctrl-drag) within and between presentations (slice 5: Ctrl-drag copies shape, thumbnail block drag; between presentations via clipboard)
+- [ ] Cross-app paste fidelity (Word, Excel, browser, image files) (slice 5: text/HTML/image paste; rich fidelity remains)
 
 ### 2.2 Slides
 
@@ -101,8 +101,8 @@
 - [x] Duplicate slide (Ctrl+D in thumbnail pane) (slice 2, slide-smoke)
 - [x] Delete slide(s) (slice 3, slide-smoke; UI deletes current, op multi)
 - [x] Hide / unhide slide (slice 2, slide-smoke)
-- [ ] Slide thumbnail pane: multi-select (Ctrl/Shift), drag reorder, context menu
-- [ ] Copy/cut/paste slides between presentations (theme handling prompt)
+- [x] Slide thumbnail pane: multi-select (Ctrl/Shift), drag reorder, context menu (slice 5, slide-clipboard unit + slide-smoke)
+- [x] Copy/cut/paste slides between presentations (theme handling prompt) (slice 5, slide-clipboard unit + slide-smoke)
 
 ### 2.3 Font
 

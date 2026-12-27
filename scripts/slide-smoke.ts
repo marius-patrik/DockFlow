@@ -1,5 +1,16 @@
 import JSZip from 'jszip';
 import {
+  applyFormat,
+  captureFormat,
+  moveSlides,
+  parseClipboardPayload,
+  pastePayload,
+  serializeClipboardPayload,
+  shapesPayload,
+  slidesPayload,
+} from '../src/lib/slide-clipboard';
+import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
+import {
   applyLayoutToSlide,
   applyThemeToDeck,
   createSlideFromLayout,
@@ -19,17 +30,6 @@ import {
   visibleSlideIndexes,
 } from '../src/lib/slide-operations';
 import { createDeckFromTemplate, searchSlideTemplates } from '../src/lib/slide-templates';
-import {
-  applyFormat,
-  captureFormat,
-  moveSlides,
-  parseClipboardPayload,
-  pastePayload,
-  serializeClipboardPayload,
-  shapesPayload,
-  slidesPayload,
-} from '../src/lib/slide-clipboard';
-import { inspectSlideDeck, slideDeckInfo } from '../src/lib/slide-file';
 import { exportDeckToPdf } from '../src/server/slide-pdf';
 import { exportDeckToPptx, importPptxToDeck } from '../src/server/slide-pptx';
 
@@ -284,22 +284,39 @@ assert(propsBack.properties.category === 'Talk', 'pptx category round-trip');
 assert(propsBack.properties.status === 'Final draft', 'pptx status round-trip');
 assert(propsBack.properties.company === 'Analytical Engines Ltd', 'pptx company round-trip');
 assert(slideDeckInfo(propsDeck).slideCount === 6, 'deck info');
-assert(inspectSlideDeck(propsDeck).some((f) => f.kind === 'property' && f.count === 7), 'inspector properties');
+assert(
+  inspectSlideDeck(propsDeck).some((f) => f.kind === 'property' && f.count === 7),
+  'inspector properties',
+);
 const pdfBytes = await exportDeckToPdf(propsDeck);
 assert(pdfBytes.subarray(0, 4).toString() === '%PDF' && pdfBytes.length > 1000, 'pdf export');
 
 // --- Slice 5: clipboard -----------------------------------------------------
 const clipShape = makeSlideShape({ kind: 'rect', text: 'Clip', fill: pitch.theme.accent });
 const clipPayload = shapesPayload([clipShape], pitch.theme);
-assert(parseClipboardPayload(serializeClipboardPayload(clipPayload))?.kind === 'shapes', 'clipboard payload round-trip');
+assert(
+  parseClipboardPayload(serializeClipboardPayload(clipPayload))?.kind === 'shapes',
+  'clipboard payload round-trip',
+);
 const pastedShapes = pastePayload(pitch, 0, clipPayload);
 assert(pastedShapes.deck.slides[0].shapes.at(-1)?.text === 'Clip', 'paste shapes');
-const pastedSlides = pastePayload(pitch, 0, slidesPayload(pitch.slides.slice(0, 2), pitch.theme), 'destination-theme');
-assert(pastedSlides.deck.slides.length === pitch.slides.length + 2, 'paste slides between presentations');
+const pastedSlides = pastePayload(
+  pitch,
+  0,
+  slidesPayload(pitch.slides.slice(0, 2), pitch.theme),
+  'destination-theme',
+);
+assert(
+  pastedSlides.deck.slides.length === pitch.slides.length + 2,
+  'paste slides between presentations',
+);
 const picturePaste = pastePayload(pitch, 0, clipPayload, 'picture');
 assert(picturePaste.deck.slides[0].shapes.at(-1)?.kind === 'image', 'paste as picture');
 assert(applyFormat(clipShape, captureFormat({ ...clipShape, bold: true })).bold, 'format painter');
-assert(moveSlides(pitch, [0, 1], pitch.slides.length).slides.at(-1)?.id === pitch.slides[1].id, 'thumbnail block move');
+assert(
+  moveSlides(pitch, [0, 1], pitch.slides.length).slides.at(-1)?.id === pitch.slides[1].id,
+  'thumbnail block move',
+);
 
 console.log(
   `slide-smoke ok: ${bytes.length} bytes, ${back.slides.length} slides, shapes=${back.slides[0].shapes.length}, table+chart+transition+animation+notes round-trip`,

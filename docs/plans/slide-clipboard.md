@@ -1,6 +1,6 @@
 # Slide slice 5 — Clipboard (§2.1) + thumbnail selection (§2.2)
 
-Status: building (2026-12-27). Base: `agent/slide-parity-slice4` (31 checked).
+Status: built (2026-12-27), merge-pending stacked on slice 4. Default paste mode persists in localStorage (settings.json on the slice-4 base carries a merge artefact; move to a settings key when it lands clean). Base: `agent/slide-parity-slice4` (31 checked).
 
 ## Scope
 
