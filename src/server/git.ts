@@ -3,6 +3,7 @@ import path from 'node:path';
 import { TRPCError } from '@trpc/server';
 import { type SimpleGit, simpleGit } from 'simple-git';
 import { z } from 'zod';
+import { singleHunkPatch, splitFileDiff } from '../lib/diff-hunks';
 import { activeRepoRoot } from './active-repo';
 import { hostProcedure, t } from './procedure';
 import { isEnvFile, isInternalWorkspacePath } from './workspace-path';
@@ -142,6 +143,7 @@ export const gitRouter = t.router({
     }
     return {
       branch: status.current ?? 'HEAD',
+      upstream: status.tracking ?? null,
       ahead: status.ahead,
       behind: status.behind,
       staged,
@@ -215,23 +217,19 @@ export const gitRouter = t.router({
       return { path: filePath, ref, content };
     }),
 
-  stage: hostProcedure
-    .input(z.object({ paths: pathsInput }))
-    .mutation(async ({ ctx, input }) => {
-      const { git, root } = await gitForUser(ctx.session.user.id);
-      const paths = input.paths.map((entry) => validateRepoPath(entry, root));
-      await runGit(() => git.add(paths));
-      return { ok: true as const };
-    }),
+  stage: hostProcedure.input(z.object({ paths: pathsInput })).mutation(async ({ ctx, input }) => {
+    const { git, root } = await gitForUser(ctx.session.user.id);
+    const paths = input.paths.map((entry) => validateRepoPath(entry, root));
+    await runGit(() => git.add(paths));
+    return { ok: true as const };
+  }),
 
-  unstage: hostProcedure
-    .input(z.object({ paths: pathsInput }))
-    .mutation(async ({ ctx, input }) => {
-      const { git, root } = await gitForUser(ctx.session.user.id);
-      const paths = input.paths.map((entry) => validateRepoPath(entry, root));
-      await runGit(() => git.raw(['reset', '--', ...paths]));
-      return { ok: true as const };
-    }),
+  unstage: hostProcedure.input(z.object({ paths: pathsInput })).mutation(async ({ ctx, input }) => {
+    const { git, root } = await gitForUser(ctx.session.user.id);
+    const paths = input.paths.map((entry) => validateRepoPath(entry, root));
+    await runGit(() => git.raw(['reset', '--', ...paths]));
+    return { ok: true as const };
+  }),
 
   /**
    * Discard changes: 'worktree' restores unstaged edits (staged copy
@@ -277,12 +275,136 @@ export const gitRouter = t.router({
     }),
 
   createBranch: hostProcedure
-    .input(z.object({ name: branchInput }))
+    .input(z.object({ name: branchInput, from: branchInput.optional() }))
     .mutation(async ({ ctx, input }) => {
       const { git } = await gitForUser(ctx.session.user.id);
       const name = validateBranchName(input.name);
-      await runGit(() => git.checkoutLocalBranch(name));
+      if (input.from) {
+        const from = validateBranchName(input.from);
+        await runGit(() => git.raw(['checkout', '-b', name, from]));
+      } else {
+        await runGit(() => git.checkoutLocalBranch(name));
+      }
       return { branch: name };
+    }),
+
+  /** Push the current (or named) branch, setting upstream when absent. */
+  pushBranch: hostProcedure
+    .input(z.object({ branch: branchInput.optional() }).optional())
+    .mutation(async ({ ctx, input }) => {
+      const { git } = await gitForUser(ctx.session.user.id);
+      const status = await runGit(() => git.status());
+      const branch = validateBranchName(input?.branch ?? status.current ?? '');
+      const args = status.tracking ? ['push', 'origin', branch] : ['push', '-u', 'origin', branch];
+      await runGit(() => git.raw(args));
+      return { branch, upstream: `origin/${branch}` };
+    }),
+
+  /** Commits on HEAD not on base — create-PR prefill + branch diff. */
+  branchCommits: hostProcedure
+    .input(z.object({ base: branchInput }))
+    .query(async ({ ctx, input }) => {
+      const { git, root } = await gitForUser(ctx.session.user.id);
+      const base = validateBranchName(input.base);
+      const log = await runGit(() => git.log({ from: base, to: 'HEAD', maxCount: 100 })).catch(
+        () => ({
+          all: [] as Array<{ hash: string; message: string; author_name: string; date: string }>,
+        }),
+      );
+      const diff = filterEnvFileDiffSections(
+        await runGit(() => git.diff([`${base}...HEAD`])).catch(() => ''),
+        root,
+      );
+      return {
+        commits: log.all.map((commit) => ({
+          hash: commit.hash,
+          shortHash: commit.hash.slice(0, 7),
+          author: commit.author_name,
+          date: commit.date,
+          message: commit.message,
+        })),
+        diff,
+        filesChanged: (diff.match(/^diff --git /gm) ?? []).length,
+      };
+    }),
+
+  /** Hunks of one file's diff, for per-hunk agent-diff review. */
+  hunks: hostProcedure
+    .input(z.object({ path: repoPathInput, staged: z.boolean().default(false) }))
+    .query(async ({ ctx, input }) => {
+      const { git, root } = await gitForUser(ctx.session.user.id);
+      const filePath = validateRepoPath(input.path, root);
+      const args = input.staged ? ['--cached', '--', filePath] : ['--', filePath];
+      const diff = filterEnvFileDiffSections(await runGit(() => git.diff(args)), root);
+      const { hunks } = splitFileDiff(diff);
+      return {
+        path: filePath,
+        staged: input.staged,
+        hunks: hunks.map((hunk, index) => ({
+          index,
+          header: hunk.header,
+          additions: hunk.additions,
+          deletions: hunk.deletions,
+          lines: hunk.lines.slice(0, 400),
+        })),
+      };
+    }),
+
+  /**
+   * Per-hunk accept/reject. Accept stages exactly that hunk of the
+   * working-tree diff; reject reverse-applies it out of the working
+   * tree (unstaged) or out of index + working tree (staged). The patch
+   * is re-derived server-side from the live diff — the client names
+   * only {path, staged, hunkIndex}.
+   */
+  applyHunk: hostProcedure
+    .input(
+      z.object({
+        path: repoPathInput,
+        staged: z.boolean().default(false),
+        hunkIndex: z.number().int().min(0).max(1000),
+        action: z.enum(['accept', 'reject']),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { git, root } = await gitForUser(ctx.session.user.id);
+      const filePath = validateRepoPath(input.path, root);
+      const args = input.staged ? ['--cached', '--', filePath] : ['--', filePath];
+      const diff = filterEnvFileDiffSections(await runGit(() => git.diff(args)), root);
+      const patch = singleHunkPatch(splitFileDiff(diff), input.hunkIndex);
+      if (!patch) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Hunk no longer exists; refresh.' });
+      }
+      const applyPatch = async (applyArgs: string[]) => {
+        const { spawn } = await import('node:child_process');
+        await new Promise<void>((resolve, reject) => {
+          const bundled = path.join(ROOT, 'node_modules', 'dugite', 'git', 'bin', 'git');
+          const child = spawn(existsSync(bundled) ? bundled : 'git', ['apply', ...applyArgs], {
+            cwd: root,
+          });
+          let stderr = '';
+          child.stderr.on('data', (chunk: Buffer) => {
+            stderr += chunk.toString();
+          });
+          child.on('error', reject);
+          child.on('close', (code) =>
+            code === 0 ? resolve() : reject(new Error(stderr.trim() || `git apply exited ${code}`)),
+          );
+          child.stdin.end(patch);
+        });
+      };
+      await runGit(async () => {
+        if (input.action === 'accept' && !input.staged) {
+          await applyPatch(['--cached', '--unidiff-zero']);
+        } else if (input.action === 'reject' && !input.staged) {
+          await applyPatch(['--reverse', '--unidiff-zero']);
+        } else if (input.action === 'reject' && input.staged) {
+          await applyPatch(['--cached', '--reverse', '--unidiff-zero']);
+          await applyPatch(['--reverse', '--unidiff-zero']).catch(() => undefined);
+        }
+        // accept + staged: already accepted into the index; no-op.
+      });
+      return { ok: true as const };
     }),
 
   fetch: hostProcedure.mutation(async ({ ctx }) => {

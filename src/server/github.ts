@@ -1,6 +1,7 @@
 import { TRPCError } from '@trpc/server';
 import { Octokit } from 'octokit';
 import { z } from 'zod';
+import { summariseChecks } from '../lib/github-remote';
 import { getStoredGitHubToken } from './github-auth';
 import { protectedProcedure, providerAccessToken } from './procedure';
 
@@ -11,7 +12,7 @@ import { protectedProcedure, providerAccessToken } from './procedure';
  * GitHub CLI device flow (src/server/github-auth.ts), which needs no
  * OAuth app. All GitHub traffic is server-side; the client renders.
  */
-async function githubClient(headers: Headers, userId: string): Promise<Octokit> {
+export async function githubClient(headers: Headers, userId: string): Promise<Octokit> {
   let accessToken: string;
   try {
     accessToken = await providerAccessToken(headers, 'github');
@@ -30,7 +31,7 @@ async function githubClient(headers: Headers, userId: string): Promise<Octokit> 
   return new Octokit({ auth: accessToken });
 }
 
-async function runGithub<T>(operation: () => Promise<T>): Promise<T> {
+export async function runGithub<T>(operation: () => Promise<T>): Promise<T> {
   try {
     return await operation();
   } catch (error) {
@@ -58,7 +59,7 @@ const ownerInput = z
   .min(1)
   .max(100)
   .regex(/^[A-Za-z0-9-]+$/, 'Invalid GitHub owner');
-const ownerRepoInput = z.object({
+export const ownerRepoInput = z.object({
   owner: ownerInput,
   repo: z
     .string()
@@ -68,14 +69,14 @@ const ownerRepoInput = z.object({
     .regex(/^[A-Za-z0-9_.-]+$/, 'Invalid GitHub repository')
     .refine((value) => value !== '.' && value !== '..', 'Invalid GitHub repository'),
 });
-const pageInput = {
+export const pageInput = {
   page: z.number().int().min(1).max(1000).default(1),
   perPage: z.number().int().min(1).max(100).default(50),
 };
-const bodyInput = z.string().max(65_536).default('');
+export const bodyInput = z.string().max(65_536).default('');
 
 type OctoUser = { login?: string; avatar_url?: string } | Record<string, never> | null | undefined;
-const mapUser = (user: OctoUser) =>
+export const mapUser = (user: OctoUser) =>
   'login' in user && user.login ? { login: user.login, avatarUrl: user.avatar_url ?? '' } : null;
 const mapLabels = (labels: Array<string | { name?: string; color?: string | null }> | undefined) =>
   (labels ?? []).map((label) =>
@@ -648,9 +649,16 @@ export const githubProcedures = {
         head: z.string().trim().min(1).max(255),
         base: z.string().trim().min(1).max(255),
         draft: z.boolean().default(false),
+        labels: z.array(z.string().trim().min(1).max(100)).max(20).default([]),
+        reviewers: z.array(z.string().trim().min(1).max(100)).max(20).default([]),
+        /** Verification dry-run: validate + echo, never call pulls.create. */
+        dryRun: z.boolean().default(false),
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      if (input.dryRun) {
+        return { number: 0, url: '', dryRun: true as const };
+      }
       const octokit = await githubClient(ctx.headers, ctx.session.user.id);
       const { data } = await runGithub(() =>
         octokit.rest.pulls.create({
@@ -663,8 +671,107 @@ export const githubProcedures = {
           draft: input.draft,
         }),
       );
-      return { number: data.number, url: data.html_url };
+      // Labels/reviewers are best-effort follow-ups: the PR exists either
+      // way, and a scope gap must not report creation as failed.
+      if (input.labels.length > 0) {
+        await runGithub(() =>
+          octokit.rest.issues.addLabels({
+            owner: input.owner,
+            repo: input.repo,
+            issue_number: data.number,
+            labels: input.labels,
+          }),
+        ).catch(() => undefined);
+      }
+      if (input.reviewers.length > 0) {
+        await runGithub(() =>
+          octokit.rest.pulls.requestReviewers({
+            owner: input.owner,
+            repo: input.repo,
+            pull_number: data.number,
+            reviewers: input.reviewers,
+          }),
+        ).catch(() => undefined);
+      }
+      return { number: data.number, url: data.html_url, dryRun: false as const };
     }),
+
+  /** PR state for the current branch — Source Control branch card. */
+  githubBranchPullRequest: protectedProcedure
+    .input(ownerRepoInput.extend({ branch: z.string().trim().min(1).max(255) }))
+    .query(async ({ ctx, input }) => {
+      const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+      const base = { owner: input.owner, repo: input.repo };
+      const { data: pulls } = await runGithub(() =>
+        octokit.rest.pulls.list({
+          ...base,
+          state: 'open',
+          head: `${input.owner}:${input.branch}`,
+          per_page: 5,
+        }),
+      );
+      const pull = pulls[0];
+      if (!pull) return null;
+      const [checks, reviews] = await Promise.all([
+        runGithub(() =>
+          octokit.rest.checks.listForRef({ ...base, ref: pull.head.sha, per_page: 100 }),
+        ).catch(() => null),
+        runGithub(() =>
+          octokit.rest.pulls.listReviews({ ...base, pull_number: pull.number, per_page: 100 }),
+        ).catch(() => null),
+      ]);
+      const checkRuns = (checks?.data.check_runs ?? []).map((check) => ({
+        name: check.name,
+        status: check.status,
+        conclusion: check.conclusion,
+        url: check.html_url,
+      }));
+      const latestByReviewer = new Map<string, string>();
+      for (const review of reviews?.data ?? []) {
+        if (review.user?.login && review.state !== 'COMMENTED') {
+          latestByReviewer.set(review.user.login, review.state);
+        }
+      }
+      const reviewDecision = [...latestByReviewer.values()].includes('CHANGES_REQUESTED')
+        ? 'changes-requested'
+        : [...latestByReviewer.values()].includes('APPROVED')
+          ? 'approved'
+          : 'pending';
+      return {
+        number: pull.number,
+        title: pull.title,
+        state: pull.state,
+        draft: pull.draft ?? false,
+        url: pull.html_url,
+        baseRef: pull.base.ref,
+        checks: summariseChecks(checkRuns),
+        checkRuns,
+        reviewDecision,
+      };
+    }),
+
+  /** Create-PR dialog metadata: default branch, labels, collaborators. */
+  githubRepoMeta: protectedProcedure.input(ownerRepoInput).query(async ({ ctx, input }) => {
+    const octokit = await githubClient(ctx.headers, ctx.session.user.id);
+    const base = { owner: input.owner, repo: input.repo };
+    const [{ data: repo }, labels, collaborators] = await Promise.all([
+      runGithub(() => octokit.rest.repos.get(base)),
+      runGithub(() => octokit.rest.issues.listLabelsForRepo({ ...base, per_page: 100 })).catch(
+        () => null,
+      ),
+      runGithub(() => octokit.rest.repos.listCollaborators({ ...base, per_page: 100 })).catch(
+        () => null,
+      ),
+    ]);
+    return {
+      defaultBranch: repo.default_branch,
+      labels: (labels?.data ?? []).map((label) => ({ name: label.name, color: label.color })),
+      collaborators: (collaborators?.data ?? []).map((user) => ({
+        login: user.login,
+        avatarUrl: user.avatar_url,
+      })),
+    };
+  }),
 
   githubMergePullRequest: protectedProcedure
     .input(
