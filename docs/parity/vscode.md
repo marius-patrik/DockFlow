@@ -155,7 +155,7 @@
 - [ ] Group layout presets (2 columns, 3 columns, grid 2x2, etc.) via View > Editor Layout
 - [ ] Tab context menu: close, close others/right/saved, pin, split, copy path, reveal, reopen closed — close/others/right/pin/split/reopen-closed landed 2026-12-27; close-saved, copy path, reveal remain
 - [x] Recently closed editors reopen (Ctrl+Shift+T) — 2026-12-27 general: explicit editor closes (tab X, Close, Close others/right, mod+w) push onto a persisted recently-closed stack (cap 20, preview auto-close excluded); `window.reopen-closed` (mod+shift+t, rebindable) + tab context-menu entry reopen the newest not-already-open path as a permanent tab; pure `src/lib/pinned-tabs.ts` unit-tested
-- [ ] Working files MRU quick open (Ctrl+Tab switcher with preview)
+- [x] Working files MRU quick open (Ctrl+Tab switcher with preview) — 2026-12-27 general: `window.next-editor`/`window.previous-editor` (mod+tab / mod+shift+tab, rebindable) open an MRU switcher over open panels (activation order mirrored in store `panelMru`, pure `src/lib/mru-tabs.ts` unit-tested); hold modifier + tap Tab or arrows to cycle, release/Enter/click activates, Esc cancels; rows show title, path, dirty dot
 - [ ] Tab bar actions right: split editor, more actions (ellipsis), layout controls
 - [ ] Breadcrumbs row under tabs, editor title actions per file type (preview, run, split)
 - [ ] Tabs background/border/active/inactive/hover colours from theme (tab.*, editorGroupHeader.*)

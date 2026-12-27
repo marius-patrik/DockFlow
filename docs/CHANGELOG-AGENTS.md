@@ -1015,3 +1015,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   unit tests 6/6 (+preview 8/8), Biome formatted (pre-existing
   warnings), bun build ok; full tsc shows only pre-existing errors in
   untouched files. Client-only, hard-reload after merge.
+
+- 2026-12-27: VS Code parity slice 8 MRU switcher (general, no profile
+  special cases): store mirrors panel activation recency (`panelMru`,
+  transient); `window.next-editor`/`window.previous-editor`
+  (mod+tab/mod+shift+tab, rebindable, work while typing) open
+  `MruSwitcher` listing open panels most-recent-first with title/path/
+  dirty dot — hold modifier + tap Tab or arrows cycles, release/
+  Enter/click activates, Esc cancels. Pure `src/lib/mru-tabs.ts`
+  unit-tested 5/5; EN/CS/SK strings. Parity MRU box flipped.

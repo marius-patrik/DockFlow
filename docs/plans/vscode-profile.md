@@ -213,6 +213,14 @@ Nothing installed by this plan; picks needed before slices 3/11.
   make permanent. Pure decision logic `src/lib/preview-tabs.ts`,
   unit-tested. Remaining slice 8: pinned tabs, tab sizing/wrap,
   group layout presets, recently-closed reopen.
+- 2026-12-27: pinned tabs + recently-closed reopen (slice 8) and
+  working-files MRU switcher: Dockview PinnedTabs module for every
+  profile with `editor.pinnedTabSizing` theme-managed setting, pin/
+  unpin + reopen-closed tab context actions, persisted closed stack
+  (mod+shift+t); Ctrl+Tab MRU quick open (`window.next-editor` /
+  `window.previous-editor`, hold-modifier cycling, release commits)
+  over activation order (`panelMru`). Remaining slice 8: tab sizing/
+  wrap, group layout presets, readonly editors, middle-click close.
 - 2026-12-27: pinned tabs + recently-closed reopen as general
   customisation (slice 8): Dockview PinnedTabs enabled for every
   profile (pinned first in group, flag serialises with layout),
