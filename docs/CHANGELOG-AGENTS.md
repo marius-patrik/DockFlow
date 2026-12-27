@@ -2755,3 +2755,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   centres it in the titlebar, Windows left-aligns as data. Plan
   `docs/plans/styling-window-title.md`; STYLING-ENGINE §L complete,
   179 done / 57 open on this base; unit tests window-title 4/4.
+- 2026-12-27: VS Code slice 9 when-clause keybindings (contract
+  `docs/plans/vscode-when-clauses.md`): pure engine
+  `src/lib/keybinding-when/` (parser/evaluator/disjointness/context
+  keys, unit-tested), registry gating + `keybindings.whenClauses`
+  theme-managed layer data, shell context keys on keydown, editor
+  search/when-edit/copy-id. Parity 145 -> 147 checked / 504 open.

@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Keybindings can carry when clauses: the same key means different things in the editor, terminal or sidebar, edited in Settings with live validation',
+    surface: 'Settings → Keybindings',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Window title element: place the title text in any bar, centred or left, with its own font vars',
     surface: 'Edit shell layout',
   },
