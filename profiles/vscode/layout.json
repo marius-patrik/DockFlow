@@ -121,6 +121,14 @@
         ],
         "statusbar": [
           {
+            "instanceId": "host-switcher@statusbar",
+            "elementId": "host-switcher",
+            "flexGrow": 0,
+            "flexShrink": 1,
+            "flexBasis": "auto",
+            "align": "auto"
+          },
+          {
             "instanceId": "git-status@statusbar",
             "elementId": "git-status",
             "flexGrow": 0,
@@ -129,16 +137,16 @@
             "align": "auto"
           },
           {
-            "instanceId": "sync-status@statusbar",
-            "elementId": "sync-status",
+            "instanceId": "problems-status@statusbar",
+            "elementId": "problems-status",
             "flexGrow": 0,
             "flexShrink": 1,
             "flexBasis": "auto",
             "align": "auto"
           },
           {
-            "instanceId": "setup-status@statusbar",
-            "elementId": "setup-status",
+            "instanceId": "sync-status@statusbar",
+            "elementId": "sync-status",
             "flexGrow": 0,
             "flexShrink": 1,
             "flexBasis": "auto",
@@ -155,22 +163,6 @@
           {
             "instanceId": "panel-status@statusbar",
             "elementId": "panel-status",
-            "flexGrow": 0,
-            "flexShrink": 1,
-            "flexBasis": "auto",
-            "align": "auto"
-          },
-          {
-            "instanceId": "active-panel@statusbar",
-            "elementId": "active-panel",
-            "flexGrow": 0,
-            "flexShrink": 1,
-            "flexBasis": "auto",
-            "align": "auto"
-          },
-          {
-            "instanceId": "clipboard-button@statusbar",
-            "elementId": "clipboard-button",
             "flexGrow": 0,
             "flexShrink": 1,
             "flexBasis": "auto",

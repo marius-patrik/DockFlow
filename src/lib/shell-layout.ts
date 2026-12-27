@@ -297,6 +297,12 @@ export const SHELL_ELEMENTS: ShellElementDef[] = [
     allowedRegions: ALL,
   },
   {
+    id: 'problems-status',
+    label: 'Problems count',
+    description: 'LSP errors and warnings across sessions; click opens the Problems panel.',
+    allowedRegions: ALL,
+  },
+  {
     id: 'setup-status',
     label: 'Setup status',
     description: 'Setup checklist badge; click opens the checklist (setup.status).',

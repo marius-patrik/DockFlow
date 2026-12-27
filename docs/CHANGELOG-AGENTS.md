@@ -1547,3 +1547,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   projection of the three new tools. Remaining §5: text/surfaces/
   lattice/empties, bevel profile/taper objects, pen/draw tools,
   modal radius/tilt, mesh→curve, metaball edit-mode dragging.
+- 2026-12-27: VS Code parity slice 6 status bar items: editor
+  Ln/Col/indentation/encoding/EOL/language status contributions
+  (clickable via `ToolbarStatusItem.onSelect`), `problems-status`
+  shell element, VS Code profile status-bar set as layout data;
+  2 parity boxes flipped (18/652 checked).

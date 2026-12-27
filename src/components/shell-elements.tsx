@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import {
+  CircleAlert,
   CircleHelp,
   ClipboardList,
   Columns2,
@@ -15,6 +16,7 @@ import {
   Rows2,
   Save,
   Square,
+  TriangleAlert,
 } from 'lucide-react';
 import { type ComponentType, useEffect, useState } from 'react';
 import {
@@ -606,6 +608,43 @@ function GitStatusElement({ region }: ShellElementProps) {
   );
 }
 
+/**
+ * Problems count (errors / warnings across LSP sessions); click opens
+ * the Problems panel. General shell element — any profile can place it.
+ */
+function ProblemsStatusElement({ region }: ShellElementProps) {
+  const trpc = useTRPC();
+  const { data: session } = useSession();
+  const servers = useQuery({
+    ...trpc.lsp.servers.queryOptions(),
+    enabled: Boolean(session),
+    refetchInterval: 5000,
+  });
+  const totals = (servers.data?.servers ?? []).reduce(
+    (sum, server) => ({
+      errors: sum.errors + server.diagnostics.errors,
+      warnings: sum.warnings + server.diagnostics.warnings,
+    }),
+    { errors: 0, warnings: 0 },
+  );
+  return (
+    <Tip content="Problems">
+      <button
+        type="button"
+        onClick={() => openPanel('problems')}
+        className={`flex h-full items-center gap-(--tab-spacing) px-(--statusbar-item-padding-x) text-xs whitespace-nowrap hover:text-foreground ${
+          region === 'sidebar' ? 'w-full py-1' : ''
+        }`}
+      >
+        <CircleAlert className="size-3.5 shrink-0" />
+        {totals.errors}
+        <TriangleAlert className="size-3.5 shrink-0" />
+        {totals.warnings}
+      </button>
+    </Tip>
+  );
+}
+
 function DbHealthElement({ region }: ShellElementProps) {
   const trpc = useTRPC();
   const health = useQuery({
@@ -641,12 +680,25 @@ function PanelStatusElement({ region }: ShellElementProps) {
           : 'items-center'
       }`}
     >
-      {contributions.status.map((item) => (
-        <span key={item.id} className="flex items-center gap-(--tab-spacing)">
-          {item.icon ? <item.icon className="size-3.5" /> : null}
-          {item.label}
-        </span>
-      ))}
+      {contributions.status.map((item) =>
+        item.onSelect ? (
+          <Tip key={item.id} content={item.tooltip ?? item.label}>
+            <button
+              type="button"
+              onClick={item.onSelect}
+              className="flex h-full items-center gap-(--tab-spacing) px-(--statusbar-item-padding-x) whitespace-nowrap hover:text-foreground"
+            >
+              {item.icon ? <item.icon className="size-3.5" /> : null}
+              {item.label}
+            </button>
+          </Tip>
+        ) : (
+          <span key={item.id} className="flex items-center gap-(--tab-spacing)">
+            {item.icon ? <item.icon className="size-3.5" /> : null}
+            {item.label}
+          </span>
+        ),
+      )}
     </div>
   );
 }
@@ -989,6 +1041,7 @@ export const SHELL_ELEMENT_RENDERERS: Record<string, ComponentType<ShellElementP
   'pinned-list': PinnedListElement,
   'file-tree': () => <FileTreeElement />,
   'git-status': GitStatusElement,
+  'problems-status': ProblemsStatusElement,
   'setup-status': () => <SetupStatusElement />,
   'sync-status': () => <SyncStatusElement />,
   'db-health': DbHealthElement,
