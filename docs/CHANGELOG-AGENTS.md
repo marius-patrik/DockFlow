@@ -1871,3 +1871,18 @@ Older entries: `docs/maintenance-log-archive.md`.
   open), unit tests 14/14 + kicad-smoke all ok. Binary Altium
   SchDoc/PcbDoc + Allegro geometry and CADSTAR design import remain
   partial (translator/ASCII export route).
+- 2026-12-27: Integration verify on c3b5e3c (`bun scripts/verify.ts
+  --quick`: 52 pass / 10 fail / 3 skip; unit + acceptance + coverage +
+  docs-drift pass, 37/40 smokes pass). Fixes on
+  `agent/integration-verify`: biome format (25 files), all 27 lint
+  errors + import organisation (incl. unreachable duplicate `lattice`
+  case in `defaultModifier` referencing undefined vars — merge
+  artefact), 19 dead knip exports removed (61 baseline, 0 fresh),
+  theme-drift paren-whitespace normalisation + registry destructive
+  aligned to live CSS (baseline 137→133), contrast audit alias dedupe
+  (exact-colour aliases of pinned pairs) + readable attention-segment
+  foreground on warning, stale hosts (shell-layout v8) and monaco-theme
+  smoke assertions, palette classes → theme vars (16→11) and
+  any-annotation comment false positives (4→0). Remaining verify
+  failures: typecheck OOM under parallel load, ratchets
+  (biomeIgnore 108/93, god-files, AGENTS 469/460).
