@@ -376,16 +376,16 @@
 
 ## Artist/album enrichment
 
-- [ ] Artist bio, images, discography completeness vs MusicBrainz
-- [ ] Missing-album detection (in discography, not in library)
-- [ ] Follow artist (new-release alerts from free sources)
+- [x] Artist bio, images, discography completeness vs MusicBrainz — Enrichment artist page: Wikipedia bio + Wikidata/Commons image, MusicBrainz release-group discography with owned/missing state and completeness % (slice 16)
+- [x] Missing-album detection (in discography, not in library) — variant-suffix-insensitive base-title matching against MusicBrainz release groups (slice 16)
+- [x] Follow artist (new-release alerts from free sources) — follow list (local) + `music.followedNewReleases` MusicBrainz check since follow date, alerts in Enrichment view (slice 16)
 - [x] Artist top tracks from own play counts — `music.artistTopTracks` ranked by plays, favourite/rating tie-break (slice 15)
-- [ ] Related/similar artists (ListenBrainz/MusicBrainz)
-- [ ] Album credits and liner notes (booklet images)
-- [ ] Release variants grouping (deluxe/remaster/regional)
-- [ ] Explicit/clean version badges
+- [x] Related/similar artists (ListenBrainz/MusicBrainz) — MusicBrainz artist relations + local similar-artist engine on the artist page; ListenBrainz pending keys (slice 16)
+- [x] Album credits and liner notes (booklet images) — `music.albumCredits`: MusicBrainz artist credit/labels/catalogue/barcode/packaging + Cover Art Archive images incl. booklet/liner scans (slice 16)
+- [x] Release variants grouping (deluxe/remaster/regional) — library albums grouped by base title with variant kind + preferred edition (slice 16)
+- [x] Explicit/clean version badges — from title/album markers, shown on top/popular tracks with library counts (slice 16)
 - [ ] Album review/ratings from free sources where licensed
-- [ ] Track popularity from own stats + scrobble services
+- [ ] Track popularity from own stats + scrobble services (slice 16: own-stats popularity score — log plays + favourite/rating — on artist page + overview; scrobble services pending keys)
 
 ## Podcasts & audiobooks
 

@@ -1,6 +1,21 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 15 (global search + discovery) implemented 2026-12-27:
+Status: slice 16 (artist/album enrichment) implemented 2026-12-27:
+artist pages with Wikipedia bio + Wikidata/Commons image, MusicBrainz
+discography completeness + missing-album detection (variant-suffix
+insensitive), follow-artist new-release alerts, related artists
+(MusicBrainz relations + local similar engine), album credits +
+booklet/liner images (MusicBrainz + Cover Art Archive), release-variant
+grouping, explicit/clean badges, own-stats track popularity;
+`music.enrichmentOverview/artistPage/followedNewReleases/albumCredits/
+releaseVariants/trackPopularity` auto-MCP, Enrichment panel view,
+EN/CS/SK strings, 1 h in-process upstream cache + serialised
+MusicBrainz requests. Pure logic `src/lib/music-enrichment.ts`,
+verified `scripts/music-enrichment-smoke.ts` + unit tests + live
+MusicBrainz discography check (Yzomandias). 7 parity boxes flipped
+(125 checked / 363 open); album reviews and scrobble-service
+popularity remain (keys). Slice 15 (global search + discovery)
+implemented 2026-12-27:
 instant typo-tolerant diacritics-folded search across tracks/albums/
 artists/playlists with type/genre/year/lossless/source filters and
 facets, recent searches (local, deduped/capped), browse home (quick

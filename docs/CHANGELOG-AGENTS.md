@@ -1643,3 +1643,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   artist top tracks, audio-feature neighbours; `music.globalSearch/
   home/recommendations/similarArtists/artistTopTracks/audioNeighbours`
   auto-MCP, Discover view, EN/CS/SK. Parity 111→118 checked / 370 open.
+
+- 2026-12-27 Music slice 16 (artist/album enrichment): artist pages
+  (Wikipedia bio, Wikidata/Commons image, MusicBrainz discography
+  completeness + missing albums, related artists), follow-artist
+  new-release alerts, album credits + booklet images (Cover Art
+  Archive), release-variant grouping, explicit/clean badges,
+  own-stats popularity; `music.enrichmentOverview/artistPage/
+  followedNewReleases/albumCredits/releaseVariants/trackPopularity`
+  auto-MCP, Enrichment view, EN/CS/SK. Parity 118→125 checked /
+  363 open.
