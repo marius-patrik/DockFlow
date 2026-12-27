@@ -1,4 +1,8 @@
 import { applyAnimationOperator, evaluateAnimation } from '../src/lib/blender/animation';
+import {
+  applyGreasePencilOperator,
+  evaluateGreasePencil,
+} from '../src/lib/blender/grease-pencil';
 import { applyArmatureOperator, evaluateArmature } from '../src/lib/blender/armature';
 import { BAKE_TYPES, bakeObject } from '../src/lib/blender/baking';
 import {
@@ -1416,6 +1420,30 @@ check(
   evaluateAnimation(materialDoc, 5).values['objects.mat-cube.transform.position[1]'] === 10,
 );
 
+applyGreasePencilOperator(materialDoc, 'addObject', { preset: 'monkey' });
+check(
+  'grease pencil monkey preset evaluates',
+  evaluateGreasePencil(materialDoc, 1).strokeCount === 6,
+);
+applyGreasePencilOperator(materialDoc, 'drawStroke', {
+  frame: 1,
+  brush: 'pen',
+  positions: [
+    [-1, -1.5, 0],
+    [0, -1.2, 0],
+    [1, -1.5, 0],
+  ],
+});
+applyGreasePencilOperator(materialDoc, 'addModifier', { modifierType: 'mirror', params: [0, 1] });
+check(
+  'grease pencil draw + mirror modifier',
+  evaluateGreasePencil(materialDoc, 1).strokeCount === 14,
+);
+check(
+  'grease pencil SVG export',
+  (applyGreasePencilOperator(materialDoc, 'exportSvg', { frame: 1 }).svg ?? '').includes('<path'),
+);
+
 const tools = buildToolRegistry(appRouter).map((tool) => tool.name);
 for (const expected of [
   'dockflow_blender_list',
@@ -1532,6 +1560,9 @@ for (const expected of [
   'dockflow_blender_animation',
   'dockflow_blender_animationEvaluate',
   'dockflow_blender_animationOperator',
+  'dockflow_blender_greasePencils',
+  'dockflow_blender_greasePencilEvaluate',
+  'dockflow_blender_greasePencilOperator',
 ]) {
   check(`MCP tool ${expected}`, tools.includes(expected));
 }
