@@ -103,9 +103,24 @@ code search, write/upload/delete/rename file, archive download.
 Pure helpers in `src/lib/github-code.ts` (unit-tested); client in
 `code.tsx` + lazy `code-editor.tsx` (Monaco) + `repo-home.tsx`.
 
-Later slices add: projects (GraphQL), packages, wiki, sponsors,
-insights, GeoJSON/3D preview, clone-to-workspace. Each
-lands with its parity boxes flipped only after verification.
+Slice 11 procedures live in `src/server/github-projects.ts`
+(`githubProjectsProcedures`, spread into `integrations`, auto-MCP):
+Projects (ProjectV2, GraphQL) list for viewer/org/repo scopes, project
+detail (fields incl. single-select options + iterations, views,
+workflows, linked repositories, status updates, items with normalised
+field values), create/copy/update/delete project, create/update/delete
+field, add issue/PR by URL-or-number resolution + draft issue,
+update/clear item field value, archive/unarchive/delete item, convert
+draft to issue, link/unlink repository, delete workflow, status
+updates. Pure board/roadmap/filter/progress logic in
+`src/lib/github-projects.ts` (unit-tested); client in `projects.tsx`
+(board/table/roadmap layouts from the project's own views). GitHub's
+GraphQL API exposes views and workflows read-only (workflow delete
+excepted), so view/workflow creation stays annotated in parity.
+
+Later slices add: packages, wiki, insights, GeoJSON/3D preview,
+clone-to-workspace. Each lands with its parity boxes flipped only
+after verification.
 
 ### 2. Client (`src/components/GitHubBrowser.tsx` + `src/components/github/`)
 
