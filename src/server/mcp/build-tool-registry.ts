@@ -1,6 +1,5 @@
-import { createCallerFactory } from '@trpc/server';
 import { z } from 'zod';
-import type { Context } from '../procedure';
+import { type Context, t } from '../procedure';
 import { classifyTool } from './classify-tool';
 import { PANEL_CATALOGUE } from './panel-catalogue';
 import type { McpToolDefinition } from './types';
@@ -25,11 +24,14 @@ interface RouterLike {
 const confirmField = z
   .string()
   .optional()
-  .describe('Confirmation token for gated tools: call once without it, get a token + summary, show the human, then re-call identical input with _confirm set.');
+  .describe(
+    'Confirmation token for gated tools: call once without it, get a token + summary, show the human, then re-call identical input with _confirm set.',
+  );
 
-function advertisedSchema(
-  inputs: unknown[],
-): { schema: z.ZodObject; kind: McpToolDefinition['inputKind'] } {
+function advertisedSchema(inputs: unknown[]): {
+  schema: z.ZodObject;
+  kind: McpToolDefinition['inputKind'];
+} {
   const [first] = inputs;
   if (inputs.length === 1 && first instanceof z.ZodObject) {
     return { schema: first.extend({ _confirm: confirmField }), kind: 'object' };
@@ -50,7 +52,7 @@ function advertisedSchema(
 }
 
 function procedureTools(router: RouterLike): McpToolDefinition[] {
-  const createCaller = createCallerFactory()(router as never);
+  const createCaller = t.createCallerFactory(router as never);
   const tools: McpToolDefinition[] = [];
   for (const [path, procedure] of Object.entries(router._def.procedures)) {
     if (path.startsWith('mcp.')) continue;
@@ -98,7 +100,7 @@ function uiTools(): McpToolDefinition[] {
         commandId: command.id,
         kind,
         target,
-        note: 'Executed by the user\'s open Dockflow client; expires in 10 minutes if no client is connected. Check dockflow_ui_pending for the ack.',
+        note: "Executed by the user's open Dockflow client; expires in 10 minutes if no client is connected. Check dockflow_ui_pending for the ack.",
       };
     };
   return [
@@ -107,7 +109,8 @@ function uiTools(): McpToolDefinition[] {
       path: 'ui.openPanel',
       type: 'mutation',
       toolClass: 'write',
-      description: 'Open/activate a Dockflow panel in the user\'s client, as clicking its pinned app would.',
+      description:
+        "Open/activate a Dockflow panel in the user's client, as clicking its pinned app would.",
       inputSchema: z.object({ panelId: z.enum(panelIds), _confirm: confirmField }),
       inputKind: 'object',
       execute: enqueue('open-panel', 'panelId'),
@@ -117,7 +120,8 @@ function uiTools(): McpToolDefinition[] {
       path: 'ui.runCommand',
       type: 'mutation',
       toolClass: 'write',
-      description: 'Run a keybinding-registry command by id in the user\'s client (palette commands, shell toggles).',
+      description:
+        "Run a keybinding-registry command by id in the user's client (palette commands, shell toggles).",
       inputSchema: z.object({ commandId: z.string().min(1).max(200), _confirm: confirmField }),
       inputKind: 'object',
       execute: enqueue('run-command', 'commandId'),
@@ -127,7 +131,7 @@ function uiTools(): McpToolDefinition[] {
       path: 'ui.runToolbarAction',
       type: 'mutation',
       toolClass: 'write',
-      description: 'Run an active-panel toolbar/context-menu action by id in the user\'s client.',
+      description: "Run an active-panel toolbar/context-menu action by id in the user's client.",
       inputSchema: z.object({ actionId: z.string().min(1).max(200), _confirm: confirmField }),
       inputKind: 'object',
       execute: enqueue('run-toolbar-action', 'actionId'),

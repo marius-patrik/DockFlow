@@ -311,7 +311,12 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   `github_connections` (db-connection encryption), Octokit falls back to
   it; `GH_BIN` override. Logout is local only, no GitHub revocation.
   Google/Apple providers env-gated, unconfigured; Apple needs paid dev
-  account + verified HTTPS domain.
+  account + verified HTTPS domain. Registration open; host access is
+  the `user.host_access` flag (default false, read fresh per gated
+  call): terminal/watch WS, files, git, database writes, ACP and
+  gated MCP tools require it (`hostProcedure`,
+  `src/server/host-access.ts`, contract `docs/plans/host-access.md`).
+  Owner grants per account in Settings → Host access.
 - Clipboard: one API `src/lib/clipboard.ts` (migration barrel;
   implementations one function per file in `src/lib/clipboard/`, shared
   state in named `*-state.ts` modules; same pattern for
@@ -511,6 +516,18 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
 
 ## Maintenance log
 
+- 2026-12-27: MCP app API (docs/plans/mcp-app-api.md, ADR-0028):
+  `src/server/mcp/` projects the whole tRPC router into MCP tools by
+  introspection at `/api/mcp` (`@modelcontextprotocol/server` 2.6.0,
+  promoted from transitive; mcp.* polling router excluded), UI-intent
+  tools queue panel/command/toolbar actions for the client
+  (`McpUiCommandHost` polls `mcp.pendingUiCommands`), state resources +
+  workflow prompts, session-cookie or `DOCKFLOW_MCP_TOKEN` bearer
+  (owner) auth, destructive/secret tools two-step confirmation-gated
+  (token bound to user+tool+input). Chat search/call meta-tools, ACP
+  `mcpServers`, Percy bridge payload consume it. Smoke:
+  `scripts/mcp-smoke.ts`. Needs API restart + hard reload; set
+  `DOCKFLOW_MCP_TOKEN` in `.env` for headless agents.
 - 2026-12-27: UX P0 phase 1 (docs/plans/ux-p0-phase1.md): empty
   workspace is a welcome launchpad + persistent setup checklist
   (`SetupChecklist`, localStorage), one `<main id="main-content">` +
@@ -758,3 +775,22 @@ medians (`scripts/latency-check.ts`, 4x regression gate).
   pure selection in `src/lib/prefetch-policy.ts` (unit-tested, heavy
   editor chunks deferred last + extra idle rounds unless 'all');
   hover/focus on pinned apps calls `prefetchPanel` immediately.
+- 2026-12-27: Document parity pass: 32 audit flip-candidates verified
+  (13 full/19 partial/0 missing), 12 boxes flipped in
+  `docs/parity/document.md` (777 remain). Landed: autosave interval
+  setting, Word margin presets (per-side/mirrored) + 7 paper sizes via
+  Typst preamble rewrite, template gallery search/categories/previews,
+  word-count dialog (status click needs `ToolbarStatusItem.onSelect`),
+  highlight palette + custom colour, double-strike mark, table grid
+  picker, WYSIWYG zoom 10-500% (localStorage). Typst serializer drops
+  highlight colour + doubleStrike — widen serializer + server paper
+  contract next.
+- 2026-12-27: GitHub parity slice 2: review submission + pending
+  reviews + request reviewers + inline review comments/replies, gists
+  (list/detail/CRUD/star/fork/revisions/embed), orgs/teams (profile,
+  members/roles, invitations, outside collaborators, team CRUD/members/
+  repo permissions), discussions (GraphQL categories/list/detail/create/
+  edit/comments/replies/mark answer), security alerts (dependabot/code/
+  secret scanning list/detail/dismiss, unavailable state). Routes:
+  gists/gist/orgs/org/discussion + repo discussions/security tabs.
+  Smoke `scripts/github-smoke.ts` 18/18. API restart required to go live.

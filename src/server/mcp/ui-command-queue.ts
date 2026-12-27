@@ -29,11 +29,7 @@ function liveQueue(userId: string): UiCommand[] {
   return queue;
 }
 
-export function enqueueUiCommand(
-  userId: string,
-  kind: UiCommandKind,
-  target: string,
-): UiCommand {
+export function enqueueUiCommand(userId: string, kind: UiCommandKind, target: string): UiCommand {
   const queue = liveQueue(userId);
   const command: UiCommand = {
     id: randomUUID(),

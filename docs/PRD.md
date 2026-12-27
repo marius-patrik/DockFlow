@@ -135,7 +135,9 @@ Full in-app GitHub client (`docs/plans/github-client.md`,
 `docs/parity/github.md`): ALL accessible repos (paginated) with
 search/sort/filter, repo detail (README, files, branches, commits,
 issues, PRs, Actions runs/jobs, releases), issue/PR view + comment +
-create + close/reopen + merge, notifications with mark-read, search.
+create + close/reopen + merge, review submission/pending reviews/
+request reviewers, gists CRUD, orgs/teams, discussions, security alerts
+(dependabot/code/secret scanning), notifications with mark-read, search.
 Nothing opens an external website; "Open in browser tab" is an explicit
 context action targeting Dockflow's Browser tab. Login via `gh` CLI
 device flow (no OAuth app; ADR-0018), verified working 2026-12-27.
@@ -181,6 +183,13 @@ Gaps: full Mermaid grammar ↔ visual round-trip beyond flowcharts.
 - **Percy bridge:** pinned Percy conversation wired to this exact Muse
   chat via file mailbox (`ops/percy-bridge.md`), owner-only, async
   (seconds, no token streaming). Proven end-to-end 2026-12-27. ADR-0013.
+- **MCP app API:** entire tRPC API exposed as MCP tools at `/api/mcp`
+  (router introspection; UI-intent tools for panel/command/toolbar
+  actions; state resources; workflow prompts). Session-cookie or
+  `DOCKFLOW_MCP_TOKEN` bearer (owner) auth; destructive/secret tools
+  two-step confirmation-gated. Chat consumes via search/call
+  meta-tools, ACP via `mcpServers`, Percy via bridge payload.
+  Contract `docs/plans/mcp-app-api.md`, ADR-0028.
 
 ### 5.9 Browser — partial
 Scramjet rewriting proxy, native iframe rendering, per-page tabs, history/

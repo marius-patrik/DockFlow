@@ -1,3 +1,4 @@
+import { hasHostAccess } from '../host-access';
 import type { Context } from '../procedure';
 import { confirmationGate } from './confirmation-gate';
 import { findTool } from './registry';
@@ -44,9 +45,13 @@ export async function callDockflowTool(
   if (tool.toolClass === 'gated') {
     const userId = ctx.session?.user.id;
     if (!userId) return { ok: false, error: 'Sign in required' };
+    // Destructive/secret MCP tools are host access, confirmation or
+    // not (docs/plans/host-access.md).
+    if (!(await hasHostAccess(userId))) {
+      return { ok: false, error: 'Host access required for gated MCP tools' };
+    }
     const confirmed =
-      typeof _confirm === 'string' &&
-      confirmationGate.redeem(userId, tool.name, input, _confirm);
+      typeof _confirm === 'string' && confirmationGate.redeem(userId, tool.name, input, _confirm);
     if (!confirmed) {
       return {
         ok: false,

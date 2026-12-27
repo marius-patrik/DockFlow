@@ -17,7 +17,7 @@ export async function createDockflowMcpServer(ctx: Context): Promise<McpServer> 
       instructions:
         'Dockflow app API: every tool runs with the signed-in account, identical to the UI. ' +
         'Gated tools return a confirmation token + summary first; show the human and only ' +
-        're-call with _confirm after approval. UI tools queue actions in the user\'s client.',
+        "re-call with _confirm after approval. UI tools queue actions in the user's client.",
     },
   );
 
@@ -59,12 +59,7 @@ export async function createDockflowMcpServer(ctx: Context): Promise<McpServer> 
     );
   }
 
-  const resource = (
-    name: string,
-    uri: string,
-    title: string,
-    read: () => Promise<unknown>,
-  ) => {
+  const resource = (name: string, uri: string, title: string, read: () => Promise<unknown>) => {
     server.registerResource(name, uri, { title, mimeType: 'application/json' }, async () => ({
       contents: [{ uri, mimeType: 'application/json', text: JSON.stringify(await read()) }],
     }));
@@ -75,7 +70,9 @@ export async function createDockflowMcpServer(ctx: Context): Promise<McpServer> 
   };
 
   resource('me', 'dockflow://state/me', 'Session user', async () => ctx.session?.user ?? null);
-  resource('setup', 'dockflow://state/setup', 'Setup checklist', () => call('dockflow_setup_status'));
+  resource('setup', 'dockflow://state/setup', 'Setup checklist', () =>
+    call('dockflow_setup_status'),
+  );
   resource('settings', 'dockflow://state/settings', 'Account settings', () =>
     call('dockflow_settings_get'),
   );
