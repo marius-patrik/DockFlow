@@ -9,8 +9,13 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from '@/components/ui/toast';
 import { WorkspaceSearchResults } from '@/components/WorkspaceSearch';
 import { useSession } from '@/lib/auth-client';
+import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { effectiveCaseSensitive } from '@/lib/workspace-search/effective-case-sensitive';
+import { filterOpenEditors } from '@/lib/workspace-search/filter-open-editors';
+import { resolveSearchSettings } from '@/lib/workspace-search/resolve-search-settings';
 import type { WorkspaceSearchOptions } from '@/lib/workspace-search/search-options';
+import { useAppStore } from '@/store/app-store';
 
 const HISTORY_KEY = 'dockflow-search-history-v1';
 
@@ -56,9 +61,11 @@ function Toggle({
 /**
  * Workspace Search view (VS Code §10): case/whole-word/regex toggles,
  * files to include/exclude, ignore-files + follow-symlinks switches,
- * replace with dry-run preview counts, grouped highlighted results with
- * dismiss, and search history. All processing is server-side
- * (files.search / files.replaceInFiles, auto-MCP).
+ * open-editors-only, collapse/expand all, clear/refresh, replace with
+ * dry-run preview counts + per-match diff + replace-single, grouped
+ * highlighted results with dismiss, and search history. Defaults come
+ * from the general `search.*` settings (VS Code §28); all processing
+ * is server-side (files.search / files.replaceInFiles, auto-MCP).
  */
 export function SearchView() {
   const { t } = useTranslation();
@@ -73,10 +80,21 @@ export function SearchView() {
   const [caseSensitive, setCaseSensitive] = useState(false);
   const [wholeWord, setWholeWord] = useState(false);
   const [regex, setRegex] = useState(false);
+  const settings = resolveSearchSettings({
+    exclude: useSetting('search.exclude'),
+    useIgnoreFiles: useSetting('search.useIgnoreFiles'),
+    followSymlinks: useSetting('search.followSymlinks'),
+    smartCase: useSetting('search.smartCase'),
+    seedOnFocus: useSetting('search.seedOnFocus'),
+  });
+  const maxResultsSetting = useSetting<number>('search.maxResults');
+  const openFiles = useAppStore((state) => state.openFiles);
   const [include, setInclude] = useState('');
-  const [exclude, setExclude] = useState('');
-  const [useIgnoreFiles, setUseIgnoreFiles] = useState(true);
-  const [followSymlinks, setFollowSymlinks] = useState(false);
+  const [exclude, setExclude] = useState(settings.exclude);
+  const [useIgnoreFiles, setUseIgnoreFiles] = useState(settings.useIgnoreFiles);
+  const [followSymlinks, setFollowSymlinks] = useState(settings.followSymlinks);
+  const [openEditorsOnly, setOpenEditorsOnly] = useState(false);
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
   const [history, setHistory] = useState<string[]>(loadHistory);
 
@@ -85,27 +103,45 @@ export function SearchView() {
     return () => clearTimeout(timer);
   }, [input]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset dismissals per query
-  useEffect(() => setDismissed(new Set()), [query]);
+  useEffect(() => {
+    setDismissed(new Set());
+    setCollapsed(new Set());
+  }, [query]);
 
   const options: WorkspaceSearchOptions = useMemo(
     () => ({
-      caseSensitive,
+      caseSensitive: effectiveCaseSensitive(query, caseSensitive, settings.smartCase),
       wholeWord,
       regex,
       include: include.trim() || undefined,
       exclude: exclude.trim() || undefined,
       useIgnoreFiles,
       followSymlinks,
-      maxResults: 500,
+      maxResults:
+        typeof maxResultsSetting === 'number' && Number.isFinite(maxResultsSetting)
+          ? Math.min(Math.max(Math.round(maxResultsSetting), 10), 2000)
+          : 200,
     }),
-    [caseSensitive, wholeWord, regex, include, exclude, useIgnoreFiles, followSymlinks],
+    [
+      query,
+      caseSensitive,
+      settings.smartCase,
+      wholeWord,
+      regex,
+      include,
+      exclude,
+      useIgnoreFiles,
+      followSymlinks,
+      maxResultsSetting,
+    ],
   );
 
   const search = useQuery({
     ...trpc.files.search.queryOptions({ query, options }),
     enabled: Boolean(session) && query.length >= 2,
   });
-  const results = search.data?.results ?? [];
+  const allResults = search.data?.results ?? [];
+  const results = openEditorsOnly ? filterOpenEditors(allResults, openFiles) : allResults;
   const matchCount = results.filter(
     (result) =>
       result.line !== null &&
@@ -155,6 +191,24 @@ export function SearchView() {
     replace.mutate({ query, replacement, options, paths, dryRun });
   };
 
+  const runReplaceSingle = (result: { path: string; line: number | null }) => {
+    if (result.line === null) return;
+    replace.mutate({
+      query,
+      replacement,
+      options,
+      dryRun: false,
+      single: { path: result.path, line: result.line },
+    });
+  };
+
+  const clearSearch = () => {
+    setInput('');
+    setQuery('');
+    setDismissed(new Set());
+    setCollapsed(new Set());
+  };
+
   const remember = (value: string) => {
     if (value.length < 2) return;
     const next = [value, ...history.filter((item) => item !== value)].slice(0, 20);
@@ -172,6 +226,11 @@ export function SearchView() {
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={input}
+            onFocus={() => {
+              if (!settings.seedOnFocus || input) return;
+              const selected = window.getSelection()?.toString().trim() ?? '';
+              if (selected && !selected.includes('\n')) setInput(selected.slice(0, 200));
+            }}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={(event) => {
               if (event.key === 'Enter') remember(input.trim());
@@ -221,6 +280,38 @@ export function SearchView() {
           >
             {t('search.filtersToggle', { defaultValue: 'Files to include/exclude' })}
           </button>
+          {query.length >= 2 ? (
+            <>
+              <button
+                type="button"
+                className="rounded px-1 py-0.5 hover:bg-accent"
+                onClick={() => setCollapsed(new Set(results.map((result) => result.path)))}
+              >
+                {t('searchCollapseAll', { defaultValue: 'Collapse all' })}
+              </button>
+              <button
+                type="button"
+                className="rounded px-1 py-0.5 hover:bg-accent"
+                onClick={() => setCollapsed(new Set())}
+              >
+                {t('searchExpandAll', { defaultValue: 'Expand all' })}
+              </button>
+              <button
+                type="button"
+                className="rounded px-1 py-0.5 hover:bg-accent"
+                onClick={() => void search.refetch()}
+              >
+                {t('searchRefresh', { defaultValue: 'Refresh' })}
+              </button>
+              <button
+                type="button"
+                className="rounded px-1 py-0.5 hover:bg-accent"
+                onClick={clearSearch}
+              >
+                {t('searchClear', { defaultValue: 'Clear search results' })}
+              </button>
+            </>
+          ) : null}
           {query.length >= 2 && !search.isPending ? (
             <span className="ml-auto">
               {t('search.summary', {
@@ -287,6 +378,14 @@ export function SearchView() {
             <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
               <input
                 type="checkbox"
+                checked={openEditorsOnly}
+                onChange={(event) => setOpenEditorsOnly(event.target.checked)}
+              />
+              {t('searchOpenEditorsOnly', { defaultValue: 'Search in open editors only' })}
+            </label>
+            <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+              <input
+                type="checkbox"
                 checked={followSymlinks}
                 onChange={(event) => setFollowSymlinks(event.target.checked)}
               />
@@ -303,9 +402,19 @@ export function SearchView() {
               density="compact"
               options={options}
               grouped
-              data={search.data}
+              data={search.data ? { results, truncated: search.data.truncated } : undefined}
               dismissed={dismissed}
               onDismiss={(key) => setDismissed(new Set([...dismissed, key]))}
+              collapsedPaths={collapsed}
+              onToggleGroup={(path) => {
+                const next = new Set(collapsed);
+                if (next.has(path)) next.delete(path);
+                else next.add(path);
+                setCollapsed(next);
+              }}
+              replacePreview={
+                showReplace ? { replacement, onReplaceSingle: runReplaceSingle } : undefined
+              }
             />
           ) : (
             <p className="px-1.5 py-1 text-xs text-muted-foreground">

@@ -10,6 +10,7 @@ import { FileTypeIcon } from '@/lib/file-icons';
 import { requestLineReveal } from '@/lib/outline';
 import { useSetting } from '@/lib/settings';
 import { useTRPC } from '@/lib/trpc';
+import { applyReplacement } from '@/lib/workspace-search/apply-replacement';
 import { groupSearchResults } from '@/lib/workspace-search/group-search-results';
 import { highlightSegments } from '@/lib/workspace-search/highlight-segments';
 import type {
@@ -34,6 +35,9 @@ export function WorkspaceSearchResults({
   data,
   dismissed,
   onDismiss,
+  collapsedPaths,
+  onToggleGroup,
+  replacePreview,
 }: {
   query: string;
   density?: DensityVariant;
@@ -44,6 +48,17 @@ export function WorkspaceSearchResults({
   /** Dismissed match keys (`path:line`) or file paths. */
   dismissed?: ReadonlySet<string>;
   onDismiss?: (key: string) => void;
+  /** Group paths currently collapsed (grouped mode). */
+  collapsedPaths?: ReadonlySet<string>;
+  onToggleGroup?: (path: string) => void;
+  /**
+   * Replace preview: each match shows its replaced line (per-match
+   * diff) and a replace-single action when the caller provides one.
+   */
+  replacePreview?: {
+    replacement: string;
+    onReplaceSingle?: (result: SearchMatchResult) => void;
+  };
 }) {
   const trpc = useTRPC();
   const { data: session } = useSession();
@@ -179,7 +194,40 @@ export function WorkspaceSearchResults({
               {renderPreview(result)}
             </span>
           ) : null}
+          {replacePreview && result.line !== null && result.preview
+            ? (() => {
+                let replaced: string | null = null;
+                try {
+                  const outcome = applyReplacement(
+                    result.preview,
+                    query,
+                    replacePreview.replacement,
+                    options ?? {},
+                  );
+                  if (outcome.count > 0) replaced = outcome.content;
+                } catch {
+                  replaced = null;
+                }
+                return replaced !== null && replaced !== result.preview ? (
+                  <span className="w-full truncate pl-6 font-mono text-xs text-muted-foreground">
+                    <span aria-hidden="true">→ </span>
+                    <span className="line-through opacity-60">{result.preview}</span>{' '}
+                    <span className="text-foreground">{replaced}</span>
+                  </span>
+                ) : null;
+              })()
+            : null}
         </button>
+        {replacePreview?.onReplaceSingle && result.line !== null ? (
+          <button
+            type="button"
+            aria-label="Replace this match"
+            onClick={() => replacePreview.onReplaceSingle?.(result)}
+            className="absolute top-0.5 right-6 hidden rounded px-1 text-[11px] text-muted-foreground hover:bg-accent group-hover:block"
+          >
+            Replace
+          </button>
+        ) : null}
         {onDismiss ? (
           <button
             type="button"
@@ -205,6 +253,17 @@ export function WorkspaceSearchResults({
         return (
           <div key={group.path} className="min-w-0">
             <div className="group flex w-full min-w-0 items-center gap-1.5 rounded-md px-2 py-1">
+              {onToggleGroup ? (
+                <button
+                  type="button"
+                  aria-label={collapsedPaths?.has(group.path) ? 'Expand file' : 'Collapse file'}
+                  aria-expanded={!collapsedPaths?.has(group.path)}
+                  onClick={() => onToggleGroup(group.path)}
+                  className="shrink-0 rounded px-0.5 text-[10px] text-muted-foreground hover:bg-accent"
+                >
+                  {collapsedPaths?.has(group.path) ? '▸' : '▾'}
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => open(group.path, group.matches[0]?.line ?? null)}
@@ -230,7 +289,9 @@ export function WorkspaceSearchResults({
                 </button>
               ) : null}
             </div>
-            <div className="pl-6">{group.matches.map(renderMatch)}</div>
+            {collapsedPaths?.has(group.path) ? null : (
+              <div className="pl-6">{group.matches.map(renderMatch)}</div>
+            )}
           </div>
         );
       })}
