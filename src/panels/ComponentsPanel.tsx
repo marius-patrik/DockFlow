@@ -124,6 +124,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -568,7 +569,9 @@ export function ComponentsPanel() {
               Dropdown menu
             </DropdownMenuTrigger>
             <DropdownMenuContent>
-              <DropdownMenuLabel>Menu</DropdownMenuLabel>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Menu</DropdownMenuLabel>
+              </DropdownMenuGroup>
               <DropdownMenuSeparator />
               <DropdownMenuItem>Item one</DropdownMenuItem>
               <DropdownMenuItem>Item two</DropdownMenuItem>

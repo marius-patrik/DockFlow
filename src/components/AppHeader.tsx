@@ -24,6 +24,7 @@ import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -109,7 +110,9 @@ export function AppHeader({ onOpenPalette }: { onOpenPalette: () => void }) {
           }
         />
         <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuLabel>Window management</DropdownMenuLabel>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Window management</DropdownMenuLabel>
+          </DropdownMenuGroup>
           <DropdownMenuItem
             onClick={() => {
               if (!splitPanel('right')) {

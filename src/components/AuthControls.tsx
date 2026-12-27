@@ -15,6 +15,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
@@ -77,7 +78,9 @@ export function AuthControls() {
           }
         />
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>{session.user.email}</DropdownMenuLabel>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>{session.user.email}</DropdownMenuLabel>
+          </DropdownMenuGroup>
           {availableProviders.length > 0 ? <DropdownMenuSeparator /> : null}
           {availableProviders.map((provider) => (
             <DropdownMenuItem
