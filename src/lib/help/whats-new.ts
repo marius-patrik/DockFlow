@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Music accessibility: keyboard lists, screen-reader announcements, voice commands, podcast captions, colour-blind palettes',
+    surface: 'Music → Accessibility',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Geometry probe in layout edit mode: every spacing junction measured live against the token',
     surface: 'Edit shell layout',
   },

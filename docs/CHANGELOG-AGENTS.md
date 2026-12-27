@@ -2662,3 +2662,16 @@ Older entries: `docs/maintenance-log-archive.md`.
   state (no pin mutation). Pure `src/lib/github-discovery.ts`,
   server `src/server/github-discovery.ts` (6 procedures, auto-MCP),
   client `explore.tsx`. Parity 165→167/176.
+- 2026-12-27: Music slice 24 accessibility & input: Accessibility
+  sidebar section + prefs (announcements, large targets,
+  high-contrast computed-scrim Now Playing, Okabe–Ito/Tol-bright/
+  monochrome visualizer palettes, system/reduced/full motion,
+  captions toggle), roving-tabindex keyboard track lists with
+  typeahead, aria-live track announcements, EN/CS/SK voice
+  commands (Web Speech API + typed fallback, one parser), podcast
+  captions (SSRF-guarded transcript fetch, VTT/SRT/Podcasting-2.0
+  JSON parser, active-cue follow + click-to-seek). Pure
+  `src/lib/music-accessibility.ts`, server
+  `src/server/music-accessibility.ts` (4 procedures, auto-MCP),
+  EN/CS/SK strings, unit tests 12/12, smoke all ok. 9 parity
+  boxes flipped (193 checked / 295 open).

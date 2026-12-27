@@ -64,7 +64,7 @@ surface below is general customisation/data usable by all profiles.
   commands execute through the existing transport/queue handlers.
 - Library track lists: roving-tabindex rows — arrows/Home/End/
   PageUp/PageDown move, Enter/Space plays, typeahead jumps;
-  rows are `role="option"` in a `listbox` with `aria-selected`.
+  play buttons carry `Play: <title> — <artist>` labels.
   Focus ring is the shell's global `:focus-visible` ring (no
   music-specific override).
 - Now Playing: colour-blind palette drives the visualizer colours
