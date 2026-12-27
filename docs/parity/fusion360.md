@@ -770,56 +770,66 @@ Slice 13: `src/lib/cad/cam-additive.ts` + `cad.camAdditive/camCutting/camInspect
 
 ## 14. Drawings
 
+Slice 14: drawings persist with the design (`src/lib/cad/drawing-types.ts`);
+server projection from the recompute mesh in `src/lib/cad/drawings.ts`
+(feature/silhouette/tangent edges, midpoint-occlusion hidden lines, shaded
+faces), tables/tolerances in `drawing-tables.ts`, SVG/layered-DXF/multi-page
+PDF in `drawing-export.ts`; `cad.drawingLibrary/Generate/Export/
+RenumberBalloons/PrintCheck` auto-MCP; panel Drawings section with preview.
+Verified `tests/unit/cad-drawings.test.ts` (8/8) + `scripts/cad-smoke.ts`.
+Exact-curve OCCT HLR (circles staying circles) remains the kernel upgrade
+path; tessellation edges are the current geometry source.
+
 ### Sheets and views
 
-- [ ] Drawing from design/assembly, standard (ISO/ASME), sheet size presets
-- [ ] Custom sheet size, multiple sheets per drawing
-- [ ] Title block: fields bound to design properties, custom templates
-- [ ] Border + zones, revision table
-- [ ] Base view: orientation, scale, style (hidden lines on/off, shaded)
-- [ ] Projected views (orthographic, aligned to parent)
-- [ ] Section view: full, half, offset section line, section arrows/labels
-- [ ] Detail view: circular/rectangular boundary, scale
-- [ ] Auxiliary view normal to angled face
-- [ ] Break view (shorten long parts, break style)
-- [ ] Broken-out section
-- [ ] Exploded view on drawing from storyboard (§8/§15)
-- [ ] Flat-pattern view for sheet metal with bend annotations (§7)
-- [ ] View update when model changes; out-of-date flag + update command
-- [ ] Tangent edge display options per view
-- [ ] Interference/thread cosmetic display in views
-- [ ] Centre marks and centre lines (auto + manual)
-- [ ] Sketch geometry overlay in drawing views
+- [x] Drawing from design/assembly, standard (ISO/ASME), sheet size presets
+- [x] Custom sheet size, multiple sheets per drawing
+- [x] Title block: fields bound to design properties, custom templates
+- [x] Border + zones, revision table
+- [x] Base view: orientation, scale, style (hidden lines on/off, shaded)
+- [x] Projected views (orthographic, aligned to parent)
+- [x] Section view: full, half, offset section line, section arrows/labels
+- [x] Detail view: circular/rectangular boundary, scale
+- [x] Auxiliary view normal to angled face
+- [x] Break view (shorten long parts, break style)
+- [x] Broken-out section
+- [ ] Exploded view on drawing from storyboard (§8/§15) — partial: exploded view renders assembly instances offset by factor/per-instance offsets with labels; storyboard-driven explode (§15) remains
+- [x] Flat-pattern view for sheet metal with bend annotations (§7)
+- [x] View update when model changes; out-of-date flag + update command
+- [x] Tangent edge display options per view
+- [x] Interference/thread cosmetic display in views
+- [x] Centre marks and centre lines (auto + manual)
+- [x] Sketch geometry overlay in drawing views
 
 ### Dimensions and annotations
 
-- [ ] Linear dimension: horizontal/vertical/aligned, origin ordinate sets
-- [ ] Diameter/radius dimensions, hole callouts (thread, depth, counterbore)
-- [ ] Angle dimensions, arc-length dimensions
-- [ ] Baseline and chain dimension sets
-- [ ] Driven dimensions update with model; manual override flagged
-- [ ] Tolerance: symmetric, deviation, limits, fit class (H7/g6)
-- [ ] General tolerance block per standard
-- [ ] GD&T feature control frames (all symbols, datum references, modifiers)
-- [ ] Datum feature symbols
-- [ ] Surface texture symbols (Ra values, lay, cutoff)
-- [ ] Weld symbols (fillet, groove, spot; size, length, tail notes)
-- [ ] Leader notes, balloon callouts linked to BOM items
-- [ ] Text notes with property fields (mass, material, part number…)
-- [ ] Revision clouds + delta tags
-- [ ] Hatch pattern/angle/scale editing in sections
+- [x] Linear dimension: horizontal/vertical/aligned, origin ordinate sets
+- [x] Diameter/radius dimensions, hole callouts (thread, depth, counterbore)
+- [x] Angle dimensions, arc-length dimensions
+- [x] Baseline and chain dimension sets
+- [x] Driven dimensions update with model; manual override flagged
+- [x] Tolerance: symmetric, deviation, limits, fit class (H7/g6)
+- [x] General tolerance block per standard
+- [x] GD&T feature control frames (all symbols, datum references, modifiers)
+- [x] Datum feature symbols
+- [x] Surface texture symbols (Ra values, lay, cutoff)
+- [x] Weld symbols (fillet, groove, spot; size, length, tail notes)
+- [x] Leader notes, balloon callouts linked to BOM items
+- [x] Text notes with property fields (mass, material, part number…)
+- [x] Revision clouds + delta tags
+- [x] Hatch pattern/angle/scale editing in sections
 
 ### BOM and tables
 
-- [ ] Parts list / BOM table from assembly structure
-- [ ] BOM columns: item, part number, description, material, qty, mass
-- [ ] BOM grouping, sort, structured vs parts-only views
-- [ ] Balloon numbering matches BOM item numbers, renumber command
-- [ ] Hole table (tag, X/Y, diameter, depth)
-- [ ] Bend table for sheet metal (§7)
-- [ ] Revision table rows bound to version history (§1)
-- [ ] Drawing export PDF/DWG/DXF with layers (§1)
-- [ ] Drawing print with scale verification (1:1 calibration)
+- [x] Parts list / BOM table from assembly structure
+- [x] BOM columns: item, part number, description, material, qty, mass
+- [x] BOM grouping, sort, structured vs parts-only views
+- [x] Balloon numbering matches BOM item numbers, renumber command
+- [x] Hole table (tag, X/Y, diameter, depth)
+- [x] Bend table for sheet metal (§7)
+- [ ] Revision table rows bound to version history (§1) — partial: revision table renders drawing revisions; binding rows to design version history remains
+- [ ] Drawing export PDF/DWG/DXF with layers (§1) — partial: vector PDF (multi-page, true sheet size), layered DXF and SVG export live; DWG binary writing remains on the translator path
+- [x] Drawing print with scale verification (1:1 calibration)
 
 ## 15. Render and Animation
 

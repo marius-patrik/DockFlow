@@ -140,8 +140,27 @@ sheet nesting, deviation inspection + per-operation stock
 verification; posts emit A/B/C rotary, lathe X/Z + G50/G76, probe
 macros; panel operation kinds + additive/cutting/inspection section;
 `cad.camAdditive/camCutting/camInspection/camProbeOffset` auto-MCP;
-230 parity boxes checked, unit tests + cad-smoke checks). Remaining
-CAM depth: B-rep face/profile picking, body-mesh additive slicing.
+230 parity boxes checked, unit tests + cad-smoke checks); slice 14 landed
+2026-12-27 (Drawings §14: drawings persist with the design — sheets
+ISO/ASME A0–A4/ANSI/custom, multiple sheets, title blocks bound to design
+properties + custom fields, border/zones, revision table, print-calibration
+bar; base/projected/section full-half-offset/detail/auxiliary/break/
+broken-out/exploded/flat-pattern views projected server-side from the
+recompute mesh with hidden-line classification, tangent-edge classes,
+shaded faces, centre marks/lines, thread cosmetics, interference notes,
+sketch overlay, hatch pattern/angle/scale; driven dimensions linear/
+ordinate/diameter/radius/angle/arc-length/baseline/chain with symmetric/
+deviation/limits/ISO-fit tolerances, general tolerance block, override
+flagging, hole callouts; GD&T frames, datum symbols, surface texture,
+weld symbols, leader/balloon notes with property fields, revision clouds;
+BOM structured/parts-only grouped/sorted with balloon renumber, hole and
+bend tables; out-of-date model-hash flag + update; vector PDF, layered
+DXF and SVG export, 1:1 print verification; panel Drawings section with
+sheet preview; `cad.drawingLibrary/Generate/Export/RenumberBalloons/
+PrintCheck` auto-MCP; 269 parity boxes checked, unit tests + cad-smoke
+drawing checks). Remaining depth: exact-curve OCCT HLR, DWG binary
+writing, storyboard exploded views, revision rows bound to version
+history; CAM B-rep face/profile picking, body-mesh additive slicing.
 Implementation tracked in
 `docs/parity/fusion360.md` (720 items). Positive statements only;
 this file is the contract the code is built against. **Every dependency

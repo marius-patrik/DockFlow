@@ -339,8 +339,12 @@ toolpaths as a cancellable job, stock-removal simulation,
 Fanuc/Haas/Mazak/GRBL/Marlin G-code posts, setup sheet), CAM 3D
 milling strategies + turning + probing + additive (orientation/
 supports/slicing/3MF) + laser/plasma/waterjet cutting + nesting +
-inspection/stock verification —
-230/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+inspection/stock verification, drawings (ISO/ASME sheets, title blocks,
+base/projected/section/detail/auxiliary/break/exploded/flat-pattern
+views, driven dimensions + tolerances/fits, GD&T/datum/surface/weld/
+balloon annotations, BOM/hole/bend tables, out-of-date update, PDF/DXF/
+SVG export, print calibration) —
+269/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–13 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in

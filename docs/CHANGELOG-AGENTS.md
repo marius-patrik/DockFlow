@@ -1899,3 +1899,22 @@ Older entries: `docs/maintenance-log-archive.md`.
   30 parity boxes flipped (230 checked / 488 open), unit tests 15/15
   new + cad-smoke all ok. B-rep CAM geometry picking and body-mesh
   additive slicing remain.
+- 2026-12-27: CAD slice 14 Drawings (§14): drawings persist with the
+  design; ISO/ASME sheets A0–A4/ANSI/custom, multiple sheets, title
+  blocks bound to properties, border/zones, revision table, calibration
+  bar; base/projected/section (full/half/offset)/detail/auxiliary/
+  break/broken-out/exploded/flat-pattern views projected server-side
+  from the recompute mesh (hidden-line classification, tangent classes,
+  shaded faces, centre marks, thread cosmetics, sketch overlay, hatch
+  editing); driven dimensions (linear/ordinate/diameter/radius/angle/
+  arc/baseline/chain) with symmetric/deviation/limits/ISO-fit
+  tolerances, general tolerance block, override flagging, hole
+  callouts; GD&T/datum/surface-texture/weld/leader/balloon/note/
+  revision-cloud annotations; BOM structured/parts-only + balloon
+  renumber, hole/bend tables; model-hash out-of-date + update; vector
+  PDF, layered DXF, SVG export, 1:1 print verification; panel Drawings
+  section with preview; `cad.drawingLibrary/Generate/Export/
+  RenumberBalloons/PrintCheck` auto-MCP; 39 parity boxes flipped (269
+  checked / 449 open), unit tests 8/8 new + cad-smoke all ok. Exact-
+  curve OCCT HLR, DWG binary, storyboard explode and revision-history
+  binding remain partial.
