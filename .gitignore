@@ -11,3 +11,4 @@ src-tauri/gen/
 .slot.env
 .venv-litellm/
 data/
+.coverage-*/
