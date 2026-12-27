@@ -2,6 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { and, desc, eq, ilike, inArray, or } from 'drizzle-orm';
 import { z } from 'zod';
 import { clipboardItems } from '../db/clipboard-schema';
+import { clipboardItemInput } from './clipboard-item-input';
 import { protectedProcedure, requireDb, t } from './procedure';
 
 /**
@@ -14,19 +15,7 @@ import { protectedProcedure, requireDb, t } from './procedure';
  * items; pinned items are never pruned.
  */
 
-const MAX_TEXT = 256 * 1024;
-const MAX_IMAGE = 1_500_000;
-
-const itemInput = z.object({
-  kind: z.enum(['text', 'html', 'image', 'files']),
-  text: z.string().max(MAX_TEXT).nullable().optional(),
-  html: z.string().max(MAX_TEXT).nullable().optional(),
-  imageDataUrl: z.string().max(MAX_IMAGE).nullable().optional(),
-  preview: z.string().max(500).default(''),
-  source: z.string().max(200).nullable().optional(),
-  pinned: z.boolean().default(false),
-  hash: z.string().min(1).max(128),
-});
+const MAX_LIST_BYTES = 8 * 1024 * 1024;
 
 function serialize(row: typeof clipboardItems.$inferSelect) {
   return {
@@ -73,11 +62,25 @@ export const clipboardRouter = t.router({
         )
         .orderBy(desc(clipboardItems.pinned), desc(clipboardItems.updatedAt))
         .limit(input?.limit ?? 200);
-      return rows.map(serialize);
+      // Bound the response by bytes, not just rows: 500 rows x ~2 MB
+      // payloads would otherwise be a ~1 GB JSON response. Rows are
+      // pinned-first/newest-first, so truncation drops the oldest
+      // unpinned payloads; the client merge is additive, so a truncated
+      // list never deletes local history.
+      const bounded: typeof rows = [];
+      let bytes = 0;
+      for (const row of rows) {
+        const size =
+          (row.text?.length ?? 0) + (row.html?.length ?? 0) + (row.imageDataUrl?.length ?? 0);
+        if (bounded.length > 0 && bytes + size > MAX_LIST_BYTES) break;
+        bounded.push(row);
+        bytes += size;
+      }
+      return bounded.map(serialize);
     }),
 
   /** Insert, or bump updatedAt when the same content is copied again. */
-  add: protectedProcedure.input(itemInput).mutation(async ({ ctx, input }) => {
+  add: protectedProcedure.input(clipboardItemInput).mutation(async ({ ctx, input }) => {
     const db = requireDb();
     const userId = ctx.session.user.id;
     const [existing] = await db

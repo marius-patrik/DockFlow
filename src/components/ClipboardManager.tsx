@@ -1,3 +1,4 @@
+import { cn } from 'cn';
 import {
   ClipboardList,
   FileText,
@@ -41,7 +42,6 @@ import {
 import { bindingLabel, useKeybindingsVersion } from '@/lib/keybindings';
 import { useSetting } from '@/lib/settings';
 import { useTRPCClient } from '@/lib/trpc';
-import { cn } from '@/lib/utils';
 
 /**
  * Clipboard manager: history browser (search / pin / delete / clear /
@@ -49,78 +49,6 @@ import { cn } from '@/lib/utils';
  * sync wiring. Opened via the shell element, Cmd+Shift+V, the command
  * palette, or the context menu.
  */
-
-export function ClipboardSync() {
-  const client = useTRPCClient();
-  const { data: session } = useSession();
-  const userId = session?.user.id ?? null;
-  const loadedFor = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (!userId) {
-      setClipboardSyncHandler(null);
-      loadedFor.current = null;
-      return;
-    }
-    setClipboardSyncHandler({
-      add: async (item) => {
-        const row = await client.clipboard.add.mutate({
-          kind: item.kind,
-          text: item.text,
-          html: item.html,
-          imageDataUrl: item.imageDataUrl,
-          preview: item.preview,
-          source: item.source,
-          pinned: item.pinned,
-          hash: item.hash,
-        });
-        return row.id;
-      },
-      remove: async (serverId) => {
-        await client.clipboard.remove.mutate({ id: serverId });
-      },
-      setPinned: async (serverId, pinned) => {
-        await client.clipboard.setPinned.mutate({ id: serverId, pinned });
-      },
-      clear: async (keepPinned) => {
-        await client.clipboard.clear.mutate({ keepPinned });
-      },
-      prune: async (limit) => {
-        await client.clipboard.prune.mutate({ limit });
-      },
-    });
-    if (loadedFor.current !== userId) {
-      loadedFor.current = userId;
-      client.clipboard.list
-        .query({ limit: 500 })
-        .then((rows) => {
-          mergeServerClipboard(
-            rows.map((row) => ({
-              localId: `clip-server-${row.id}`,
-              serverId: row.id,
-              kind: row.kind,
-              text: row.text,
-              html: row.html,
-              imageDataUrl: row.imageDataUrl,
-              preview: row.preview,
-              source: row.source,
-              pinned: row.pinned,
-              hash: row.hash,
-              createdAt: row.createdAt,
-              updatedAt: row.updatedAt,
-            })),
-          );
-        })
-        .catch(() => {
-          // Table not pushed yet / offline: local history still works.
-          loadedFor.current = null;
-        });
-    }
-    return () => setClipboardSyncHandler(null);
-  }, [userId, client]);
-
-  return null;
-}
 
 function kindIcon(item: ClipboardHistoryItem) {
   if (item.kind === 'image') return <ImageIcon className="size-4 shrink-0" />;

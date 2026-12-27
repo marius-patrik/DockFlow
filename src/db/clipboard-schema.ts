@@ -37,5 +37,3 @@ export const clipboardItems = pgTable(
     index('clipboard_items_user_hash_idx').on(table.userId, table.hash),
   ],
 );
-
-export type ClipboardItemRow = typeof clipboardItems.$inferSelect;
