@@ -1630,3 +1630,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   & variables section, `image.*` auto-MCP, unit tests 8/8 +
   `scripts/image-smoke.ts` all ok. Compound parity boxes stay
   unchecked (602 open).
+- 2026-12-27: Image slice 11 automation §21: action sets with
+  conditional/stop/menu/path/layer steps, playback modes, button mode,
+  sample actions, `.atn` (Dockflow container) import/export; batch +
+  Image Processor (multi-format, naming tokens, error log), droplets;
+  sandboxed JS scripting (node:vm document model) + script events;
+  declarative plugins (filter/format/automation/panel); contact sheet,
+  picture package, PDF presentation; panel Actions & automation
+  section, `image.*` auto-MCP, unit tests 8/8 + `scripts/image-smoke.ts`
+  all ok. Compound parity boxes stay unchecked (602 open).
