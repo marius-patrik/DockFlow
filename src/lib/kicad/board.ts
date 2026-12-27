@@ -124,9 +124,43 @@ export interface Zone {
   /** Computed fill per layer, from the last refill. */
   filledPolygons?: Array<{ layer: string; polygon: Array<[number, number]> }>;
 }
+export type BoardGraphicKind =
+  | 'line'
+  | 'rect'
+  | 'circle'
+  | 'arc'
+  | 'text'
+  | 'textbox'
+  | 'polygon'
+  | 'dimension'
+  | 'barcode'
+  | 'image'
+  | 'table';
+export type DimensionKind = 'aligned' | 'orthogonal' | 'leader' | 'radial' | 'angular';
+export interface DimensionPayload {
+  kind: DimensionKind;
+  /** Offset of the dimension line from the measured points, mm. */
+  height: number;
+  units: 'mm' | 'mil' | 'inch';
+  precision: number;
+  prefix?: string;
+  suffix?: string;
+  /** Where the value text sits along the dimension line. */
+  textPosition: 'middle' | 'start' | 'end';
+  arrowLength: number;
+  /** Third point for angular dimensions (vertex is `start`). */
+  third?: [number, number];
+}
+export interface BarcodePayload {
+  format: 'qr' | 'code39' | 'ean13';
+  content: string;
+  /** Module matrix rows (`1` = dark), generated server-side for QR. */
+  modules?: string[];
+  showText: boolean;
+}
 export interface BoardGraphic {
   uuid: string;
-  kind: 'line' | 'rect' | 'circle' | 'text' | 'polygon';
+  kind: BoardGraphicKind;
   /** Polygon points for copper/graphic shapes (`gr_poly`). */
   polygon?: Array<[number, number]>;
   filled?: boolean;
@@ -137,6 +171,22 @@ export interface BoardGraphic {
   end: [number, number];
   width: number;
   text?: string;
+  /** Arc midpoint (`gr_arc` start/mid/end). */
+  mid?: [number, number];
+  /** Text rotation, degrees. */
+  angle?: number;
+  strokeType?: 'solid' | 'dash' | 'dot' | 'dash_dot' | 'dash_dot_dot';
+  fontSize?: number;
+  thickness?: number;
+  bold?: boolean;
+  italic?: boolean;
+  justify?: 'left' | 'center' | 'right';
+  mirrored?: boolean;
+  dimension?: DimensionPayload;
+  barcode?: BarcodePayload;
+  /** Reference image placement guide (data URL, mm size from start/end). */
+  image?: { dataUrl: string; opacity: number };
+  table?: { rows: string[][]; columnWidths: number[]; rowHeight: number };
 }
 export interface BoardSetup {
   clearance: number;
@@ -158,6 +208,8 @@ export interface Board {
   preserved: SExpr[];
   /** Unknown `(setup …)` children (stackup, …) re-emitted verbatim (§14). */
   setupPreserved?: SExpr[];
+  /** Board (auxiliary) and drill/place origins, mm (slice 25). */
+  origins?: { board: [number, number]; drill: [number, number] };
 }
 
 export const DEFAULT_LAYERS: BoardLayer[] = [
@@ -657,6 +709,153 @@ export function routePoints(
 
 // --- .kicad_pcb parse / serialise ---------------------------------------------
 const num = (node: SList | undefined, index: number) => Number(node && scalarAt(node, index)) || 0;
+
+const pointOf = (node: SList | undefined): [number, number] => [num(node, 1), num(node, 2)];
+
+/** Parse one graphic/dimension/image/table node (slice 25). */
+function parseGraphic(node: SList, head: string): BoardGraphic {
+  const uuid = scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid();
+  const layer = scalarAt(childList(node, 'layer') ?? node, 1) ?? 'F.SilkS';
+  const stroke = childList(node, 'stroke');
+  const width = num(childList(stroke ?? node, 'width'), 1) || 0.1;
+  const strokeType = scalarAt(childList(stroke ?? node, 'type') ?? node, 1);
+  const effects = childList(node, 'effects');
+  const font = effects ? childList(effects, 'font') : undefined;
+  const justifyNode = effects ? childList(effects, 'justify') : undefined;
+  const justifyValues = justifyNode
+    ? justifyNode.items.slice(1).map((n) => (n.kind === 'list' ? '' : n.value))
+    : [];
+  const textProps = {
+    ...(font ? { fontSize: num(childList(font, 'size'), 1) || 1 } : {}),
+    ...(font && childList(font, 'thickness')
+      ? { thickness: num(childList(font, 'thickness'), 1) }
+      : {}),
+    ...(font && scalarAt(childList(font, 'bold') ?? font, 1) === 'yes' ? { bold: true } : {}),
+    ...(font && scalarAt(childList(font, 'italic') ?? font, 1) === 'yes' ? { italic: true } : {}),
+    ...(justifyValues.includes('left')
+      ? { justify: 'left' as const }
+      : justifyValues.includes('right')
+        ? { justify: 'right' as const }
+        : {}),
+    ...(justifyValues.includes('mirror') ? { mirrored: true } : {}),
+  };
+  if (head === 'dimension') {
+    const pts = childList(node, 'pts');
+    const xy = pts ? childLists(pts, 'xy') : [];
+    const format = childList(node, 'format');
+    const style = childList(node, 'style');
+    const kind = (scalarAt(childList(node, 'type') ?? node, 1) ?? 'aligned') as DimensionKind;
+    return {
+      uuid,
+      kind: 'dimension',
+      layer,
+      width: num(childList(style ?? node, 'thickness'), 1) || 0.1,
+      start: pointOf(xy[0]),
+      end: pointOf(xy[1]),
+      dimension: {
+        kind: ['aligned', 'orthogonal', 'leader', 'radial', 'angular'].includes(kind)
+          ? kind
+          : 'aligned',
+        height: num(childList(node, 'height'), 1),
+        units: (['mm', 'mil', 'inch'].includes(
+          scalarAt(childList(format ?? node, 'units') ?? node, 1) ?? '',
+        )
+          ? scalarAt(childList(format ?? node, 'units') ?? node, 1)
+          : 'mm') as DimensionPayload['units'],
+        precision: num(childList(format ?? node, 'precision'), 1),
+        ...(scalarAt(childList(format ?? node, 'prefix') ?? node, 1)
+          ? { prefix: scalarAt(childList(format ?? node, 'prefix') ?? node, 1) as string }
+          : {}),
+        ...(scalarAt(childList(format ?? node, 'suffix') ?? node, 1)
+          ? { suffix: scalarAt(childList(format ?? node, 'suffix') ?? node, 1) as string }
+          : {}),
+        textPosition: (['middle', 'start', 'end'].includes(
+          scalarAt(childList(style ?? node, 'text_position') ?? node, 1) ?? '',
+        )
+          ? scalarAt(childList(style ?? node, 'text_position') ?? node, 1)
+          : 'middle') as DimensionPayload['textPosition'],
+        arrowLength: num(childList(style ?? node, 'arrow_length'), 1) || 1,
+        ...(xy[2] ? { third: pointOf(xy[2]) } : {}),
+      },
+      ...textProps,
+    };
+  }
+  if (head === 'image') {
+    const at = childList(node, 'at');
+    const scale = num(childList(node, 'scale'), 1) || 1;
+    return {
+      uuid,
+      kind: 'image',
+      layer,
+      width: 0,
+      start: pointOf(at),
+      end: [pointOf(at)[0] + 20 * scale, pointOf(at)[1] + 20 * scale],
+      image: {
+        dataUrl: scalarAt(childList(node, 'data') ?? node, 1) ?? '',
+        opacity: num(childList(node, 'opacity'), 1) || 0.6,
+      },
+    };
+  }
+  if (head === 'table') {
+    const at = childList(node, 'at');
+    const columnCount = Math.max(1, num(childList(node, 'column_count'), 1) || 1);
+    const cellsNode = childList(node, 'cells');
+    const cells = cellsNode ? childLists(cellsNode, 'table_cell') : [];
+    const rows: string[][] = [];
+    cells.forEach((cell, index) => {
+      const row = Math.floor(index / columnCount);
+      rows[row] ??= [];
+      (rows[row] as string[]).push(scalarAt(cell, 1) ?? '');
+    });
+    const widthsNode = childList(node, 'column_widths');
+    return {
+      uuid,
+      kind: 'table',
+      layer,
+      width,
+      start: pointOf(at),
+      end: pointOf(childList(node, 'end')),
+      table: {
+        rows,
+        columnWidths: widthsNode
+          ? widthsNode.items.slice(1).map((n) => Number(n.kind === 'list' ? 0 : n.value) || 10)
+          : Array.from({ length: columnCount }, () => 20),
+        rowHeight: num(childList(node, 'row_height'), 1) || 5,
+      },
+      ...textProps,
+    };
+  }
+  const start = childList(node, 'start') ?? childList(node, 'center') ?? childList(node, 'at');
+  const kind: BoardGraphicKind =
+    head === 'gr_rect'
+      ? 'rect'
+      : head === 'gr_circle'
+        ? 'circle'
+        : head === 'gr_arc'
+          ? 'arc'
+          : head === 'gr_text_box'
+            ? 'textbox'
+            : head === 'gr_text'
+              ? 'text'
+              : 'line';
+  return {
+    uuid,
+    kind,
+    layer,
+    width,
+    start: pointOf(start),
+    end: pointOf(childList(node, 'end')),
+    ...(head === 'gr_arc' ? { mid: pointOf(childList(node, 'mid')) } : {}),
+    ...(kind === 'text' || kind === 'textbox' ? { text: scalarAt(node, 1) ?? '' } : {}),
+    ...(start && scalarAt(start, 3) ? { angle: num(start, 3) } : {}),
+    ...(strokeType && strokeType !== 'solid'
+      ? { strokeType: strokeType as BoardGraphic['strokeType'] }
+      : {}),
+    ...(scalarAt(childList(node, 'fill') ?? node, 1) === 'solid' ? { filled: true } : {}),
+    ...textProps,
+  };
+}
+
 const KNOWN_HEADS = new Set([
   'version',
   'generator',
@@ -676,6 +875,11 @@ const KNOWN_HEADS = new Set([
   'gr_circle',
   'gr_text',
   'gr_poly',
+  'gr_arc',
+  'gr_text_box',
+  'dimension',
+  'image',
+  'table',
   'embedded_fonts',
 ]);
 
@@ -696,7 +900,13 @@ export function parseBoard(text: string): Board {
   if (setup) {
     board.setupPreserved = setup.items
       .slice(1)
-      .filter((node) => headOf(node) !== 'pad_to_mask_clearance');
+      .filter(
+        (node) =>
+          !['pad_to_mask_clearance', 'aux_axis_origin', 'grid_origin'].includes(headOf(node) ?? ''),
+      );
+    const aux = childList(setup, 'aux_axis_origin');
+    const gridOrigin = childList(setup, 'grid_origin');
+    if (aux || gridOrigin) board.origins = { board: pointOf(aux), drill: pointOf(gridOrigin) };
   }
   board.nets = [];
   for (const node of root.items.slice(1)) {
@@ -748,25 +958,13 @@ export function parseBoard(text: string): Board {
         polygon,
         filled: scalarAt(childList(node, 'fill') ?? node, 1) === 'solid',
       });
-    } else if (head.startsWith('gr_')) {
-      const start = childList(node, 'start') ?? childList(node, 'center') ?? childList(node, 'at');
-      const end = childList(node, 'end');
-      board.graphics.push({
-        uuid: scalarAt(childList(node, 'uuid') ?? node, 1) ?? newUuid(),
-        kind:
-          head === 'gr_rect'
-            ? 'rect'
-            : head === 'gr_circle'
-              ? 'circle'
-              : head === 'gr_text'
-                ? 'text'
-                : 'line',
-        layer: scalarAt(childList(node, 'layer') ?? node, 1) ?? 'F.SilkS',
-        start: [num(start, 1), num(start, 2)],
-        end: [num(end, 1), num(end, 2)],
-        width: num(childList(childList(node, 'stroke') ?? node, 'width'), 1) || 0.1,
-        ...(head === 'gr_text' ? { text: scalarAt(node, 1) ?? '' } : {}),
-      });
+    } else if (
+      head.startsWith('gr_') ||
+      head === 'dimension' ||
+      head === 'image' ||
+      head === 'table'
+    ) {
+      board.graphics.push(parseGraphic(node, head));
     }
   }
   if (!board.nets.some((net) => net.id === 0)) board.nets.unshift({ id: 0, name: '' });
@@ -920,6 +1118,207 @@ function parseZone(node: SList): Zone {
 }
 
 const f = formatNumber;
+
+/** Serialise one graphic/dimension/image/table (slice 25). Barcodes expand
+ * to their filled module polygons + caption so any KiCad plots them. */
+function serializeGraphic(graphic: BoardGraphic): SExpr[] {
+  const stroke = list(
+    atom('stroke'),
+    list(atom('width'), atom(f(graphic.width))),
+    list(atom('type'), atom(graphic.strokeType ?? 'solid')),
+  );
+  const effects = list(
+    atom('effects'),
+    list(
+      atom('font'),
+      list(atom('size'), atom(f(graphic.fontSize ?? 1)), atom(f(graphic.fontSize ?? 1))),
+      list(atom('thickness'), atom(f(graphic.thickness ?? 0.15))),
+      ...(graphic.bold ? [list(atom('bold'), atom('yes'))] : []),
+      ...(graphic.italic ? [list(atom('italic'), atom('yes'))] : []),
+    ),
+    ...(graphic.justify || graphic.mirrored
+      ? [
+          list(
+            atom('justify'),
+            ...(graphic.justify ? [atom(graphic.justify)] : []),
+            ...(graphic.mirrored ? [atom('mirror')] : []),
+          ),
+        ]
+      : []),
+  );
+  const layerUuid = [
+    list(atom('layer'), str(graphic.layer)),
+    list(atom('uuid'), str(graphic.uuid)),
+  ];
+  const xy = (name: string, point: [number, number]) =>
+    list(atom(name), atom(f(point[0])), atom(f(point[1])));
+  if (graphic.kind === 'barcode' && graphic.barcode?.modules) {
+    const rows = graphic.barcode.modules;
+    const moduleW = (graphic.end[0] - graphic.start[0]) / Math.max(1, rows[0]?.length ?? 1);
+    const moduleH = (graphic.end[1] - graphic.start[1]) / Math.max(1, rows.length);
+    const rects: SExpr[] = [];
+    rows.forEach((row, y) => {
+      let runStart = -1;
+      for (let x = 0; x <= row.length; x += 1) {
+        if (row[x] === '1' && runStart < 0) runStart = x;
+        if (row[x] !== '1' && runStart >= 0) {
+          const x1 = graphic.start[0] + runStart * moduleW;
+          const x2 = graphic.start[0] + x * moduleW;
+          const y1 = graphic.start[1] + y * moduleH;
+          const y2 = y1 + moduleH;
+          rects.push(
+            list(
+              atom('gr_poly'),
+              list(
+                atom('pts'),
+                xy('xy', [x1, y1]),
+                xy('xy', [x2, y1]),
+                xy('xy', [x2, y2]),
+                xy('xy', [x1, y2]),
+              ),
+              list(atom('stroke'), list(atom('width'), atom(0)), list(atom('type'), atom('solid'))),
+              list(atom('fill'), atom('solid')),
+              list(atom('layer'), str(graphic.layer)),
+              list(atom('uuid'), str(newUuid())),
+            ),
+          );
+          runStart = -1;
+        }
+      }
+    });
+    if (graphic.barcode.showText)
+      rects.push(
+        list(
+          atom('gr_text'),
+          str(graphic.barcode.content),
+          list(
+            atom('at'),
+            atom(f((graphic.start[0] + graphic.end[0]) / 2)),
+            atom(f(graphic.end[1] + 1.5)),
+            atom(0),
+          ),
+          ...layerUuid,
+          effects,
+        ),
+      );
+    return rects;
+  }
+  if (graphic.kind === 'dimension' && graphic.dimension) {
+    const d = graphic.dimension;
+    return [
+      list(
+        atom('dimension'),
+        list(atom('type'), atom(d.kind)),
+        list(atom('layer'), str(graphic.layer)),
+        list(atom('uuid'), str(graphic.uuid)),
+        list(
+          atom('pts'),
+          xy('xy', graphic.start),
+          xy('xy', graphic.end),
+          ...(d.third ? [xy('xy', d.third)] : []),
+        ),
+        list(atom('height'), atom(f(d.height))),
+        list(
+          atom('format'),
+          list(atom('units'), atom(d.units)),
+          list(atom('precision'), atom(d.precision)),
+          ...(d.prefix ? [list(atom('prefix'), str(d.prefix))] : []),
+          ...(d.suffix ? [list(atom('suffix'), str(d.suffix))] : []),
+        ),
+        list(
+          atom('style'),
+          list(atom('thickness'), atom(f(graphic.width))),
+          list(atom('arrow_length'), atom(f(d.arrowLength))),
+          list(atom('text_position'), atom(d.textPosition)),
+        ),
+        effects,
+      ),
+    ];
+  }
+  if (graphic.kind === 'image' && graphic.image) {
+    return [
+      list(
+        atom('image'),
+        xy('at', graphic.start),
+        list(atom('scale'), atom(f(Math.max(0.01, (graphic.end[0] - graphic.start[0]) / 20)))),
+        list(atom('opacity'), atom(f(graphic.image.opacity))),
+        ...layerUuid,
+        list(atom('data'), str(graphic.image.dataUrl)),
+      ),
+    ];
+  }
+  if (graphic.kind === 'table' && graphic.table) {
+    const t = graphic.table;
+    return [
+      list(
+        atom('table'),
+        xy('at', graphic.start),
+        xy('end', graphic.end),
+        list(atom('column_count'), atom(t.rows[0]?.length ?? 1)),
+        list(atom('column_widths'), ...t.columnWidths.map((w) => atom(f(w)))),
+        list(atom('row_height'), atom(f(t.rowHeight))),
+        stroke,
+        ...layerUuid,
+        list(
+          atom('cells'),
+          ...t.rows.flatMap((row) =>
+            row.map((cell) => list(atom('table_cell'), str(cell), effects)),
+          ),
+        ),
+      ),
+    ];
+  }
+  if (graphic.kind === 'polygon') {
+    return [
+      list(
+        atom('gr_poly'),
+        list(atom('pts'), ...(graphic.polygon ?? []).map((point) => xy('xy', point))),
+        stroke,
+        list(atom('fill'), atom(graphic.filled ? 'solid' : 'none')),
+        ...layerUuid,
+      ),
+    ];
+  }
+  if (graphic.kind === 'text' || graphic.kind === 'textbox') {
+    return [
+      list(
+        atom(graphic.kind === 'textbox' ? 'gr_text_box' : 'gr_text'),
+        str(graphic.text ?? ''),
+        graphic.kind === 'textbox'
+          ? list(atom('start'), atom(f(graphic.start[0])), atom(f(graphic.start[1])))
+          : list(
+              atom('at'),
+              atom(f(graphic.start[0])),
+              atom(f(graphic.start[1])),
+              atom(f(graphic.angle ?? 0)),
+            ),
+        ...(graphic.kind === 'textbox' ? [xy('end', graphic.end), stroke] : []),
+        ...layerUuid,
+        effects,
+      ),
+    ];
+  }
+  const head =
+    graphic.kind === 'rect'
+      ? 'gr_rect'
+      : graphic.kind === 'circle'
+        ? 'gr_circle'
+        : graphic.kind === 'arc'
+          ? 'gr_arc'
+          : 'gr_line';
+  return [
+    list(
+      atom(head),
+      xy(graphic.kind === 'circle' ? 'center' : 'start', graphic.start),
+      ...(graphic.kind === 'arc' ? [xy('mid', graphic.mid ?? graphic.end)] : []),
+      xy('end', graphic.end),
+      stroke,
+      list(atom('fill'), atom(graphic.filled ? 'solid' : 'none')),
+      ...layerUuid,
+    ),
+  ];
+}
+
 export function serializeBoard(board: Board): string {
   const property = (key: string, value: string, layer: string, uuid?: string) =>
     list(
@@ -956,6 +1355,20 @@ export function serializeBoard(board: Board): string {
     list(
       atom('setup'),
       list(atom('pad_to_mask_clearance'), atom(0)),
+      ...(board.origins
+        ? [
+            list(
+              atom('aux_axis_origin'),
+              atom(f(board.origins.board[0])),
+              atom(f(board.origins.board[1])),
+            ),
+            list(
+              atom('grid_origin'),
+              atom(f(board.origins.drill[0])),
+              atom(f(board.origins.drill[1])),
+            ),
+          ]
+        : []),
       ...(board.setupPreserved ?? []),
     ),
     ...board.nets.map((net) => list(atom('net'), atom(net.id), str(net.name))),
@@ -1091,63 +1504,7 @@ export function serializeBoard(board: Board): string {
         ),
       );
     }),
-    ...board.graphics.map((graphic) =>
-      graphic.kind === 'polygon'
-        ? list(
-            atom('gr_poly'),
-            list(
-              atom('pts'),
-              ...(graphic.polygon ?? []).map(([x, y]) => list(atom('xy'), atom(f(x)), atom(f(y)))),
-            ),
-            list(
-              atom('stroke'),
-              list(atom('width'), atom(f(graphic.width))),
-              list(atom('type'), atom('solid')),
-            ),
-            list(atom('fill'), atom(graphic.filled ? 'solid' : 'none')),
-            list(atom('layer'), str(graphic.layer)),
-            list(atom('uuid'), str(graphic.uuid)),
-          )
-        : graphic.kind === 'text'
-          ? list(
-              atom('gr_text'),
-              str(graphic.text ?? ''),
-              list(atom('at'), atom(f(graphic.start[0])), atom(f(graphic.start[1])), atom(0)),
-              list(atom('layer'), str(graphic.layer)),
-              list(atom('uuid'), str(graphic.uuid)),
-              list(
-                atom('effects'),
-                list(
-                  atom('font'),
-                  list(atom('size'), atom(1), atom(1)),
-                  list(atom('thickness'), atom('0.15')),
-                ),
-              ),
-            )
-          : list(
-              atom(
-                graphic.kind === 'rect'
-                  ? 'gr_rect'
-                  : graphic.kind === 'circle'
-                    ? 'gr_circle'
-                    : 'gr_line',
-              ),
-              list(
-                atom(graphic.kind === 'circle' ? 'center' : 'start'),
-                atom(f(graphic.start[0])),
-                atom(f(graphic.start[1])),
-              ),
-              list(atom('end'), atom(f(graphic.end[0])), atom(f(graphic.end[1]))),
-              list(
-                atom('stroke'),
-                list(atom('width'), atom(f(graphic.width))),
-                list(atom('type'), atom('solid')),
-              ),
-              list(atom('fill'), atom('none')),
-              list(atom('layer'), str(graphic.layer)),
-              list(atom('uuid'), str(graphic.uuid)),
-            ),
-    ),
+    ...board.graphics.flatMap(serializeGraphic),
     ...board.preserved,
     list(atom('embedded_fonts'), atom('no')),
   );
