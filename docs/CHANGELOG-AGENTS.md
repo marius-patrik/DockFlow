@@ -5172,3 +5172,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   copy SVG/CSS; `image.typeShape*` auto-MCP (383 image tools),
   Type & shape verification panel section, probes 12/12, unit
   tests 11/11. Compound boxes 0/688.
+- 2026-12-27: Image slice 34 painting & brush verification (§49):
+  tip profile (hardness/roundness/angle/flip, pencil, wet edges),
+  dab spacing arc-length, seeded shape/colour dynamics + scattering,
+  texture modes + dual brush, transfer build-up, pulled-string
+  smoothing, symmetry transforms, mixer reservoir, eraser/bucket
+  tolerance flood, gradient/pattern maths; `image.painting*`
+  auto-MCP (388 image tools), Painting & brush verification panel
+  section (EN/CS/SK strings), probes 12/12, unit tests 13/13.
+  Compound boxes 0/700.

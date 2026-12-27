@@ -283,8 +283,8 @@ transitions/animations; MCP tools automatic), Postgres + localStorage
 persistence. Contract `docs/plans/slide-app.md`; 596-item checklist
 `docs/parity/slide.md` (19 checked).
 
-### 5.13b Image (Photoshop parity) — slices 1–33 built
-688-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
+### 5.13b Image (Photoshop parity) — slices 1–34 built
+700-item checklist in `docs/parity/photoshop.md` (compound boxes flip only
 when every clause verifies); plan+contract `docs/plans/photoshop-editor.md`
 (panel `image`, WebGPU tile renderer, server document, latency tiers).
 Patrik chose WebGPU + ag-psd + sharp + custom brush. Slices: 1 layers/
@@ -361,7 +361,12 @@ content-aware scale, repeat transform, probes 12/12),
 33 type & shape verification (point/paragraph wrap + overflow,
 character metrics, paragraph justify/indents, hyphenation,
 type on a path, warp text, live shape outlines, path-operation
-coverage, frame fit, copy SVG/CSS, probes 12/12; 383 image tools).
+coverage, frame fit, copy SVG/CSS, probes 12/12),
+34 painting & brush verification (tip profile, dab spacing, seeded
+shape/colour dynamics, scattering, texture + dual brush, transfer
+build-up, pulled-string smoothing, symmetry transforms, mixer
+reservoir, eraser/bucket tolerance, gradient/pattern, probes
+12/12; 388 image tools).
 All `image.*` tRPC procedures auto-expose as MCP tools; verified by
 `scripts/image-smoke.ts` + unit tests.
 

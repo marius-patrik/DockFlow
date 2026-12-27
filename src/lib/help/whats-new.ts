@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Image gains Painting & brush verification: tip profile with hardness/roundness/wet edges, dab spacing, seeded shape and colour dynamics, scattering, texture and dual brush, transfer build-up, pulled-string smoothing, ten symmetry modes, mixer brush reservoir and gradient/pattern maths — with a server-rendered symmetry stroke preview',
+    surface: 'Image',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Image gains Type & shape verification: point/paragraph wrap with overflow, character metrics, justified paragraph layout, hyphenation, type on a path, warp text, live shape outlines with per-corner radii and arrowheads, path operations, frame fit and copy-as-SVG/CSS — with a server-rendered shape + warped-text preview',
     surface: 'Image',
   },

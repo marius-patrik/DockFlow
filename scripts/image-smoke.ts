@@ -2079,6 +2079,28 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
   });
   assert(typeShapePreview.shapePngBase64.length > 100, 'shape preview PNG');
   assert(typeShapePreview.textPngBase64.length > 100, 'warped text preview PNG');
+  // Slice 34: painting & brush verification (§49)
+  const paintingCatalogue = await caller.paintingCatalogue();
+  assert(paintingCatalogue.summary.total >= 12, 'painting catalogue');
+  const paintingSearch = await caller.paintingCatalogue({ query: 'symmetry' });
+  assert(
+    paintingSearch.cases.some((item) => item.id === 'symmetry'),
+    'painting catalogue search',
+  );
+  const paintingResults = await caller.verifyPainting();
+  assert(paintingResults.passed === paintingResults.total, 'every painting check passes');
+  const paintingProbe = await caller.paintingProbe({ id: 'mixer-brush' });
+  assert(paintingProbe.pass, 'single painting probe evidence');
+  const paintingReport = await caller.paintingReport({ id: rawDoc.id });
+  assert(paintingReport.width > 0, 'painting report over real document');
+  const paintingPreview = await caller.paintingPreview({
+    id: rawDoc.id,
+    symmetry: 'mandala',
+    hardness: 0.6,
+    size: 36,
+  });
+  assert(paintingPreview.previewPngBase64.length > 100, 'painting preview PNG');
+  assert(paintingPreview.stamped > paintingPreview.dabs, 'symmetry stamps multiply dabs');
 }
 
 // MCP projection: slice-5+6+7 procedures become dockflow_image_* tools.

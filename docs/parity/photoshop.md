@@ -930,3 +930,18 @@
 - [ ] Path operations combine/subtract/intersect/exclude (grid coverage partial)
 - [ ] Frame fit cover/contain/fill with scale, offset and crop
 - [ ] Copy shape as SVG/CSS; live shape + warped-text preview
+
+## 49. Painting & Brush Verification
+
+- [ ] Tip profile hardness/roundness/angle/flip; pencil hard edge; wet edges
+- [ ] Dab spacing % of diameter along stroke, segment carry
+- [ ] Shape dynamics size/angle/roundness jitter + control + minimums (seeded partial)
+- [ ] Scattering both axes, count + count jitter (seeded partial)
+- [ ] Texture modes/depth/invert + dual brush combine (tip assets partial)
+- [ ] Colour dynamics fg/bg + hue/saturation/brightness/purity jitter
+- [ ] Transfer opacity/flow jitter; airbrush build-up to opacity cap
+- [ ] Smoothing pulled-string, catch-up on end, zoom-adjusted radius
+- [ ] Symmetry vertical/horizontal/dual/diagonal/parallel/radial/mandala/spiral/wavy
+- [ ] Mixer brush wet/load/mix/flow reservoir, clean/load (per-bristle partial)
+- [ ] Eraser brush/pencil/block; bucket/magic tolerance flood (fringe partial)
+- [ ] Gradient types + stops/midpoint/reverse; pattern tile wrap; symmetry stroke preview
