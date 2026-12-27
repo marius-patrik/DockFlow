@@ -369,3 +369,20 @@ Nothing installed by this plan; picks needed before slices 3/11.
   clear/refresh, search editors remain). Remaining slices: 3
   (Codicon/Seti dependency pick), 9 remainder, 10 remainder
   (debug/testing/extensions), 11.
+- 2026-12-27: slice 10 continued (§10 Search view completion + §28
+  search keys) — open-editors-only filter, per-file collapse +
+  collapse/expand all, clear results + refresh, per-match replace
+  preview diff + replace-single (`files.replaceInFiles` `single
+  {path,line}`, CRLF-safe line engine), and five general
+  theme-managed settings (`search.exclude`, `search.useIgnoreFiles`,
+  `search.followSymlinks`, `search.smartCase`, `search.seedOnFocus`)
+  consumed as Search view defaults (stock defaults reproduce
+  Dockflow; VS Code profile ships exclude/follow/seed as layout
+  data); `search.maxResults` now honoured by the view instead of a
+  hardcoded cap. Pure engines in `lib/workspace-search/`
+  (resolve-search-settings, effective-case-sensitive,
+  filter-open-editors, apply-replacement-on-line), unit tests 14/14.
+  Parity 134 -> 143 checked / 508 open. Remaining §10: search
+  editors, theme colours/editor match highlight. Remaining slices:
+  3 (Codicon/Seti dependency pick), 9 remainder, 10 remainder
+  (debug/testing/extensions), 11.

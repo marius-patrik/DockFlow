@@ -65,3 +65,77 @@ describe('highlightSegments', () => {
     expect(highlightSegments('abc', '(', { regex: true })).toEqual([{ text: 'abc', match: false }]);
   });
 });
+
+import { applyReplacementOnLine } from '../../src/lib/workspace-search/apply-replacement-on-line';
+import { effectiveCaseSensitive } from '../../src/lib/workspace-search/effective-case-sensitive';
+import { filterOpenEditors } from '../../src/lib/workspace-search/filter-open-editors';
+import { resolveSearchSettings } from '../../src/lib/workspace-search/resolve-search-settings';
+
+describe('resolveSearchSettings', () => {
+  test('stock defaults and junk tolerance', () => {
+    expect(resolveSearchSettings({})).toEqual({
+      exclude: '',
+      useIgnoreFiles: true,
+      followSymlinks: false,
+      smartCase: false,
+      seedOnFocus: false,
+    });
+    expect(
+      resolveSearchSettings({
+        exclude: '**/dist/**',
+        useIgnoreFiles: 'yes',
+        followSymlinks: true,
+        smartCase: true,
+        seedOnFocus: 1,
+      }),
+    ).toEqual({
+      exclude: '**/dist/**',
+      useIgnoreFiles: true,
+      followSymlinks: true,
+      smartCase: true,
+      seedOnFocus: false,
+    });
+  });
+});
+
+describe('effectiveCaseSensitive', () => {
+  test('toggle wins, smart case reacts to uppercase incl. diacritics', () => {
+    expect(effectiveCaseSensitive('foo', true, false)).toBe(true);
+    expect(effectiveCaseSensitive('foo', false, true)).toBe(false);
+    expect(effectiveCaseSensitive('Foo', false, true)).toBe(true);
+    expect(effectiveCaseSensitive('Ľud', false, true)).toBe(true);
+    expect(effectiveCaseSensitive('Foo', false, false)).toBe(false);
+  });
+});
+
+describe('applyReplacementOnLine', () => {
+  test('only the target line changes, CRLF preserved', () => {
+    const result = applyReplacementOnLine('foo\r\nfoo foo\r\nfoo', 2, 'foo', 'bar', {});
+    expect(result).toEqual({ content: 'foo\r\nbar bar\r\nfoo', count: 2 });
+  });
+  test('out-of-range and no-match are no-ops', () => {
+    expect(applyReplacementOnLine('foo', 9, 'foo', 'bar', {})).toEqual({
+      content: 'foo',
+      count: 0,
+    });
+    expect(applyReplacementOnLine('foo', 1, 'zzz', 'bar', {}).count).toBe(0);
+  });
+  test('regex captures on the line', () => {
+    expect(applyReplacementOnLine('a1\nb22', 2, '([a-z])(\\d+)', '$2$1', { regex: true })).toEqual({
+      content: 'a1\n22b',
+      count: 1,
+    });
+  });
+});
+
+describe('filterOpenEditors', () => {
+  test('keeps only open-editor paths', () => {
+    const results = [
+      { path: 'a.ts', line: 1, preview: 'x' },
+      { path: 'b.ts', line: null, preview: 'b.ts' },
+      { path: 'src/a.ts', line: 2, preview: 'y' },
+    ];
+    expect(filterOpenEditors(results, ['a.ts']).map((r) => r.path)).toEqual(['a.ts']);
+    expect(filterOpenEditors(results, [])).toEqual([]);
+  });
+});

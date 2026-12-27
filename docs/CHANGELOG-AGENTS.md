@@ -2487,3 +2487,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   auto-MCP, EN/CS/SK strings. Unit tests 11/11 incl. Typst
   round-trip; parity 78→83 checked / 706 remain. Contract
   `docs/plans/document-insert-pages.md`.
+- 2026-12-27: VS Code slice 10 continued — Search view completion
+  (open-editors-only, collapse/expand all, clear/refresh, per-match
+  replace diff + replace-single) + `search.exclude`/`useIgnoreFiles`/
+  `followSymlinks`/`smartCase`/`seedOnFocus` general theme-managed
+  settings consumed as view defaults (VS Code values as layout data);
+  pure `lib/workspace-search/` engines, unit tests 14/14; parity
+  134 -> 143 checked / 508 open.

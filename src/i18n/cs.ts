@@ -780,6 +780,12 @@ export default {
   outline: 'Osnova',
   workspaceSearch: 'Hledat',
   searchInWorkspace: 'Hledat v pracovním prostoru…',
+  searchOpenEditorsOnly: 'Hledat jen v otevřených editorech',
+  searchCollapseAll: 'Sbalit vše',
+  searchExpandAll: 'Rozbalit vše',
+  searchClear: 'Vymazat výsledky hledání',
+  searchRefresh: 'Obnovit',
+  searchReplaceSingle: 'Nahradit',
   sidebarSection: {
     label: 'Zobrazení postranního panelu',
     switch: 'Přepnout zobrazení postranního panelu',

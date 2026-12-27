@@ -213,6 +213,9 @@
     "window.title": "${activeEditorShort} - ${rootName} - ${appName}",
     "explorer.openEditorsVisible": 9,
     "search.maxResults": 20000,
+    "search.exclude": "**/node_modules/**, **/bower_components/**",
+    "search.followSymlinks": true,
+    "search.seedOnFocus": true,
     "git.enableSmartCommit": true,
     "editor.findAutoFindInSelection": "never"
   }

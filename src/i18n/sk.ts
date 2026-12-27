@@ -783,6 +783,12 @@ export default {
   outline: 'Osnova',
   workspaceSearch: 'Hľadať',
   searchInWorkspace: 'Hľadať v pracovnom priestore…',
+  searchOpenEditorsOnly: 'Hľadať len v otvorených editoroch',
+  searchCollapseAll: 'Zbaliť všetko',
+  searchExpandAll: 'Rozbaliť všetko',
+  searchClear: 'Vymazať výsledky hľadania',
+  searchRefresh: 'Obnoviť',
+  searchReplaceSingle: 'Nahradiť',
   sidebarSection: {
     label: 'Zobrazenie bočného panela',
     switch: 'Prepnúť zobrazenie bočného panela',

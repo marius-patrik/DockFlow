@@ -2320,6 +2320,41 @@
           "step": 10
         },
         {
+          "key": "search.exclude",
+          "label": "Search exclude",
+          "description": "Glob patterns always excluded from workspace search (comma-separated, e.g. **/dist/**). The Search view files-to-exclude input starts from this.",
+          "type": "text",
+          "default": ""
+        },
+        {
+          "key": "search.useIgnoreFiles",
+          "label": "Search use ignore files",
+          "description": "Honour .gitignore and .ignore files in workspace search by default.",
+          "type": "boolean",
+          "default": true
+        },
+        {
+          "key": "search.followSymlinks",
+          "label": "Search follow symlinks",
+          "description": "Follow symlinked files and folders in workspace search by default.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "search.smartCase",
+          "label": "Search smart case",
+          "description": "An uppercase letter in the search query makes the search case-sensitive.",
+          "type": "boolean",
+          "default": false
+        },
+        {
+          "key": "search.seedOnFocus",
+          "label": "Search seed on focus",
+          "description": "Seed the empty search input with the current text selection when it gains focus.",
+          "type": "boolean",
+          "default": false
+        },
+        {
           "key": "git.enableSmartCommit",
           "label": "Git smart commit",
           "description": "Allow committing with nothing staged by staging all changes first.",
