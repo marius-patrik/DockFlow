@@ -9,6 +9,7 @@ import path from 'node:path';
 import { classifyFailure, findTestWeakening, fingerprint } from './ci-classify';
 import { classifyRisk } from './risk-tier';
 import { adoptedFlags, countDiagnostics } from './strict-plus';
+import { decodePng, diffPng, encodePng, evaluateVisual } from './visual-regression';
 import { evaluateGuard } from './worktree-guard';
 
 let failures = 0;
@@ -169,6 +170,19 @@ check(
   'strict-plus ignores absent flag',
   !adoptedFlags('{"strict": true}').has('noUncheckedIndexedAccess'),
 );
+
+// Visual regression (phase 2 item 8): codec round-trip + drift verdict
+{
+  const frame = { width: 2, height: 2, data: new Uint8Array(16).fill(255) };
+  const decoded = decodePng(encodePng(frame));
+  check(
+    'visual PNG round-trips',
+    [...decoded.data].every((v) => v === 255),
+  );
+  const drifted = { width: 2, height: 2, data: new Uint8Array(16).fill(0) };
+  check('visual drift fails verdict', !evaluateVisual(diffPng(frame, drifted)).ok);
+  check('visual identical passes verdict', evaluateVisual(diffPng(frame, frame)).ok);
+}
 
 if (failures) {
   console.log(`autonomy-smoke: ${failures} failure(s)`);
