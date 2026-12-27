@@ -727,9 +727,9 @@ export function ChatPanel() {
               <span
                 className={`size-2 shrink-0 rounded-full ${
                   modelsQuery.data?.gateway === 'up'
-                    ? 'bg-emerald-500'
+                    ? 'bg-success'
                     : modelsQuery.data
-                      ? 'bg-red-500'
+                      ? 'bg-destructive'
                       : 'bg-muted-foreground/50'
                 }`}
               />

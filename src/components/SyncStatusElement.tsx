@@ -24,7 +24,7 @@ export function SyncStatusElement() {
       <span
         className={`flex h-7 items-center px-1.5 ${
           syncState === 'conflict'
-            ? 'text-amber-500'
+            ? 'text-warning'
             : syncState === 'offline'
               ? 'text-muted-foreground'
               : ''

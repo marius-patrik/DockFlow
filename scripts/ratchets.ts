@@ -20,6 +20,14 @@ const PATTERNS: Record<string, RegExp> = {
   tsIgnore: /@ts-ignore/g,
   biomeIgnore: /biome-ignore/g,
   eslintDisable: /eslint-disable/g,
+  // Customisation audit (docs/CUSTOMIZATION-AUDIT.md): styling goes
+  // through theme vars/settings/profile layers. Tailwind palette classes
+  // bypass every profile; profile-identity branches are forbidden
+  // outright (hard rule) — both counts may only shrink.
+  paletteColorClasses:
+    /\b(?:bg|text|border|ring|fill|stroke|outline|from|to|via)-(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone)-\d+/g,
+  profileIdentityBranches:
+    /(?:profile|profileId|activeProfileId)\s*===\s*'(?:vscode|macos|windows|claude|chatgpt|dockflow)'/g,
 };
 
 export function measureRatchets(): Record<string, number> {

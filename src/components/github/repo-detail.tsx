@@ -244,7 +244,7 @@ export function RepoDetail({
                     }
                   >
                     {entry.type === 'dir' ? (
-                      <Folder className="size-4 shrink-0 text-sky-400" />
+                      <Folder className="size-4 shrink-0 text-info" />
                     ) : (
                       <File className="size-4 shrink-0 text-muted-foreground" />
                     )}
@@ -374,7 +374,7 @@ export function RepoDetail({
                     <CircleDot
                       className={cn(
                         'mt-0.5 size-4 shrink-0',
-                        issue.state === 'open' ? 'text-green-500' : 'text-red-500',
+                        issue.state === 'open' ? 'text-success' : 'text-destructive',
                       )}
                     />
                     <span className="min-w-0 flex-1">
@@ -438,10 +438,10 @@ export function RepoDetail({
                       className={cn(
                         'mt-0.5 size-4 shrink-0',
                         pull.mergedAt
-                          ? 'text-purple-400'
+                          ? 'text-(--terminal-magenta)'
                           : pull.state === 'open'
-                            ? 'text-green-500'
-                            : 'text-red-500',
+                            ? 'text-success'
+                            : 'text-destructive',
                       )}
                     />
                     <span className="min-w-0 flex-1">

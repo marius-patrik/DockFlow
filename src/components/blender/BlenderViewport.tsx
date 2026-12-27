@@ -7,6 +7,7 @@ import { WebGPURenderer } from 'three/webgpu';
 import { faceNormal, meshEdges } from '@/lib/blender/mesh-operators';
 import { primitiveMesh } from '@/lib/blender/primitive-mesh';
 import type { BlenderMesh, BlenderObject, BlenderSceneDocument } from '@/lib/blender/scene-types';
+import { themeColorHex } from '@/lib/theme';
 
 export type GizmoMode = 'translate' | 'rotate' | 'scale';
 export type EditSelectMode = 'vertex' | 'edge' | 'face';
@@ -82,6 +83,22 @@ function meshGeometry(mesh: BlenderMesh, smooth: boolean): Three.BufferGeometry 
   return geometry;
 }
 
+/** Viewport chrome colours from the theme stack (customisation audit:
+ * no hardcoded canvas palette — profiles/themes recolour the viewport
+ * like Monaco/xterm; fallbacks only for unparseable vars). */
+function viewportPalette() {
+  const v = (name: string, fallback: string) => themeColorHex(name, fallback);
+  return {
+    background: v('--background', '#1a1a1a'),
+    gridMajor: v('--muted-foreground', '#444444'),
+    gridMinor: v('--border', '#2c2c2c'),
+    foreground: v('--foreground', '#e5e5e5'),
+    selection: v('--highlight-color', '#ff8c1a'),
+    lightHelper: v('--warning', '#ffdd88'),
+    cameraHelper: v('--info', '#88aaff'),
+  };
+}
+
 /** Imperative three.js viewport: WebGPURenderer first (final
  * architecture), WebGLRenderer only as capability fallback with the
  * identical scene. React owns chrome; this owns canvas/buffers/gizmos. */
@@ -103,12 +120,14 @@ export function BlenderViewport(props: Props) {
     if (!host) return;
     let disposed = false;
     const scene = new Three.Scene();
-    scene.background = new Three.Color(0x1a1a1a);
+    const palette = viewportPalette();
+    scene.background = new Three.Color(palette.background);
     const camera = new Three.PerspectiveCamera(50, 1, 0.1, 1000);
     camera.position.set(7, 5, 7);
-    scene.add(new Three.GridHelper(20, 20, 0x444444, 0x2c2c2c));
+    let grid = new Three.GridHelper(20, 20, palette.gridMajor, palette.gridMinor);
+    scene.add(grid);
     scene.add(new Three.AxesHelper(2));
-    scene.add(new Three.HemisphereLight(0xffffff, 0x333344, 1.2));
+    scene.add(new Three.HemisphereLight(palette.foreground, palette.background, 1.2));
 
     let renderer: WebGPURenderer | Three.WebGLRenderer | null = null;
     let orbit: OrbitControls | null = null;
@@ -128,6 +147,11 @@ export function BlenderViewport(props: Props) {
         editMode: editing,
         editSelection: editSel,
       } = stateRef.current;
+      const palette = viewportPalette();
+      scene.background = new Three.Color(palette.background);
+      scene.remove(grid);
+      grid = new Three.GridHelper(20, 20, palette.gridMajor, palette.gridMinor);
+      scene.add(grid);
       const seen = new Set<string>();
       const renderedAssets = new Set<string>();
       for (const object of doc.objects) {
@@ -146,7 +170,7 @@ export function BlenderViewport(props: Props) {
         node.scale.set(...object.transform.scale);
         // Rebuild children when kind/asset/colour changes.
         const meshData = displayMesh(object);
-        const signature = `${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}`;
+        const signature = `${object.kind}:${object.primitive ?? ''}:${object.assetId ?? ''}:${object.color}:${object.id === selected}:${palette.selection}:${palette.lightHelper}:${palette.cameraHelper}`;
         if (node.userData.signature !== signature || node.userData.meshData !== object.mesh) {
           node.userData.signature = signature;
           node.userData.meshData = object.mesh;
@@ -162,7 +186,10 @@ export function BlenderViewport(props: Props) {
               new Three.MeshStandardMaterial({
                 color: object.color,
                 roughness: 0.8,
-                emissive: object.id === selected && !editing ? 0x332200 : 0x000000,
+                emissive:
+                  object.id === selected && !editing
+                    ? new Three.Color(palette.selection).multiplyScalar(0.25)
+                    : new Three.Color(0x000000),
                 side: Three.DoubleSide,
               }),
             );
@@ -193,14 +220,14 @@ export function BlenderViewport(props: Props) {
             node.add(
               new Three.Mesh(
                 new Three.SphereGeometry(0.12),
-                new Three.MeshBasicMaterial({ color: 0xffdd88 }),
+                new Three.MeshBasicMaterial({ color: palette.lightHelper }),
               ),
             );
           } else if (object.kind === 'camera') {
             node.add(
               new Three.Mesh(
                 new Three.ConeGeometry(0.2, 0.5, 4),
-                new Three.MeshBasicMaterial({ color: 0x88aaff, wireframe: true }),
+                new Three.MeshBasicMaterial({ color: palette.cameraHelper, wireframe: true }),
               ),
             );
           } else {
@@ -240,14 +267,18 @@ export function BlenderViewport(props: Props) {
         overlay.add(
           new Three.LineSegments(
             lineGeometry(edgePositions),
-            new Three.LineBasicMaterial({ color: 0x111111, transparent: true, opacity: 0.55 }),
+            new Three.LineBasicMaterial({
+              color: palette.background,
+              transparent: true,
+              opacity: 0.55,
+            }),
           ),
         );
         if (selectedEdgePositions.length > 0) {
           overlay.add(
             new Three.LineSegments(
               lineGeometry(selectedEdgePositions),
-              new Three.LineBasicMaterial({ color: 0xff8c1a }),
+              new Three.LineBasicMaterial({ color: palette.selection }),
             ),
           );
         }
@@ -259,14 +290,22 @@ export function BlenderViewport(props: Props) {
         overlay.add(
           new Three.Points(
             pointGeometry(editMesh.vertices.map((_, i) => i)),
-            new Three.PointsMaterial({ color: 0x222222, size: 5, sizeAttenuation: false }),
+            new Three.PointsMaterial({
+              color: palette.foreground,
+              size: 5,
+              sizeAttenuation: false,
+            }),
           ),
         );
         if (editSel.vertices.length > 0) {
           overlay.add(
             new Three.Points(
               pointGeometry(editSel.vertices),
-              new Three.PointsMaterial({ color: 0xff8c1a, size: 8, sizeAttenuation: false }),
+              new Three.PointsMaterial({
+                color: palette.selection,
+                size: 8,
+                sizeAttenuation: false,
+              }),
             ),
           );
         }
@@ -278,7 +317,7 @@ export function BlenderViewport(props: Props) {
           const highlightMesh = new Three.Mesh(
             meshGeometry(highlight, false),
             new Three.MeshBasicMaterial({
-              color: 0xff8c1a,
+              color: palette.selection,
               transparent: true,
               opacity: 0.45,
               side: Three.DoubleSide,
@@ -308,6 +347,12 @@ export function BlenderViewport(props: Props) {
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
+    // Theme/profile switches stamp vars on <html>; recolour the canvas.
+    const themeObserver = new MutationObserver(() => sync());
+    themeObserver.observe(globalThis.document.documentElement, {
+      attributes: true,
+      attributeFilter: ['style', 'class'],
+    });
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.button !== 0 || gizmo?.dragging) return;
@@ -472,6 +517,7 @@ export function BlenderViewport(props: Props) {
       disposed = true;
       cancelAnimationFrame(frame);
       observer.disconnect();
+      themeObserver.disconnect();
       host.removeEventListener('pointerdown', onPointerDown);
       gizmo?.dispose();
       orbit?.dispose();

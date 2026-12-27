@@ -151,7 +151,7 @@ export function DiscussionsTab({
                 <MessageSquare
                   className={cn(
                     'mt-0.5 size-4 shrink-0',
-                    item.closed ? 'text-muted-foreground' : 'text-sky-400',
+                    item.closed ? 'text-muted-foreground' : 'text-info',
                   )}
                 />
                 <span className="min-w-0 flex-1">
@@ -161,7 +161,7 @@ export function DiscussionsTab({
                       <Badge variant="outline">{categoryLabel(item.category)}</Badge>
                     ) : null}
                     {item.answerChosenAt ? (
-                      <Badge variant="outline" className="border-green-500/50 text-green-500">
+                      <Badge variant="outline" className="border-success/50 text-success">
                         <CheckCircle2 className="size-3" /> answered
                       </Badge>
                     ) : null}
@@ -304,7 +304,7 @@ export function DiscussionDetail({
     <Button
       size="sm"
       variant="ghost"
-      className={cn('h-7 px-1.5', isAnswer && 'text-green-500')}
+      className={cn('h-7 px-1.5', isAnswer && 'text-success')}
       disabled={markAnswer.isPending}
       onClick={() => markAnswer.mutate({ commentId, unmark: isAnswer || undefined })}
     >
@@ -399,7 +399,7 @@ export function DiscussionDetail({
               <div
                 className={cn(
                   'grid gap-1',
-                  item.isAnswer && 'rounded-md border border-green-500/40 p-1',
+                  item.isAnswer && 'rounded-md border border-success/40 p-1',
                 )}
               >
                 <CommentCard author={item.author} createdAt={item.createdAt} body={item.body} />

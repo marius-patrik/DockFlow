@@ -713,8 +713,8 @@ export function PullDetail({
             <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <GitPullRequest className="size-3.5" />
               <UserChip user={data.author} /> {data.headRef} → {data.baseRef} · {data.commits}{' '}
-              commits · <span className="text-green-500">+{data.additions}</span>{' '}
-              <span className="text-red-500">−{data.deletions}</span>
+              commits · <span className="text-success">+{data.additions}</span>{' '}
+              <span className="text-destructive">−{data.deletions}</span>
               <LabelChips labels={data.labels} />
               {data.requestedReviewers.length ? (
                 <span className="flex items-center gap-1">
@@ -790,8 +790,8 @@ export function PullDetail({
                     <span className="min-w-0 truncate font-mono">{file.filename}</span>
                     <Badge variant="outline">{file.status}</Badge>
                     <span className="ml-auto shrink-0">
-                      <span className="text-green-500">+{file.additions}</span>{' '}
-                      <span className="text-red-500">−{file.deletions}</span>
+                      <span className="text-success">+{file.additions}</span>{' '}
+                      <span className="text-destructive">−{file.deletions}</span>
                     </span>
                   </div>
                   {file.patch ? (
@@ -803,9 +803,9 @@ export function PullDetail({
                           <div
                             key={key}
                             className={cn(
-                              line.startsWith('+') && !line.startsWith('+++') && 'bg-green-500/10',
-                              line.startsWith('-') && !line.startsWith('---') && 'bg-red-500/10',
-                              line.startsWith('@@') && 'text-sky-400',
+                              line.startsWith('+') && !line.startsWith('+++') && 'bg-success/10',
+                              line.startsWith('-') && !line.startsWith('---') && 'bg-destructive/10',
+                              line.startsWith('@@') && 'text-info',
                             )}
                           >
                             {line || ' '}
@@ -830,11 +830,11 @@ export function PullDetail({
             data.checks.map((check) => (
               <div key={check.id} className="flex items-center gap-2 text-sm">
                 {check.status !== 'completed' ? (
-                  <LoaderCircle className="size-4 animate-spin text-amber-500" />
+                  <LoaderCircle className="size-4 animate-spin text-warning" />
                 ) : check.conclusion === 'success' ? (
-                  <CheckCircle2 className="size-4 text-green-500" />
+                  <CheckCircle2 className="size-4 text-success" />
                 ) : (
-                  <XCircle className="size-4 text-red-500" />
+                  <XCircle className="size-4 text-destructive" />
                 )}
                 <span className="min-w-0 truncate">{check.name}</span>
                 <Badge variant="outline" className="ml-auto">
@@ -967,9 +967,9 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
                 }}
               >
                 {item.subjectType === 'PullRequest' ? (
-                  <GitPullRequest className="mt-0.5 size-4 shrink-0 text-purple-400" />
+                  <GitPullRequest className="mt-0.5 size-4 shrink-0 text-(--terminal-magenta)" />
                 ) : (
-                  <CircleDot className="mt-0.5 size-4 shrink-0 text-green-500" />
+                  <CircleDot className="mt-0.5 size-4 shrink-0 text-success" />
                 )}
                 <span className="min-w-0 flex-1">
                   <span
@@ -986,7 +986,7 @@ export function Notifications({ navigate }: { navigate: (route: GitHubRoute) => 
                   </span>
                 </span>
                 {item.unread ? (
-                  <span className="mt-1.5 size-2 shrink-0 rounded-full bg-sky-500" />
+                  <span className="mt-1.5 size-2 shrink-0 rounded-full bg-info" />
                 ) : null}
               </button>
             ))

@@ -593,11 +593,11 @@ export function CadPanel() {
             {sketch?.kind === 'sketch' &&
               sketch.entities.map((entity, index) => {
                 const stroke = selectedEntities.includes(index)
-                  ? '#38bdf8'
+                  ? 'var(--info)'
                   : solveResult?.unconstrainedEntities.includes(index)
-                    ? '#f59e0b'
+                    ? 'var(--warning)'
                     : solveResult?.status === 'fully-constrained'
-                      ? '#22c55e'
+                      ? 'var(--success)'
                       : 'currentColor';
                 const select = (event: React.MouseEvent) => {
                   event.stopPropagation();
@@ -689,7 +689,13 @@ export function CadPanel() {
                     x={gx + 1}
                     y={-gy - 1}
                     fontSize={4}
-                    fill={conflicting ? '#ef4444' : redundant ? '#f59e0b' : '#a1a1aa'}
+                    fill={
+                      conflicting
+                        ? 'var(--destructive)'
+                        : redundant
+                          ? 'var(--warning)'
+                          : 'var(--muted-foreground)'
+                    }
                   >
                     {CONSTRAINT_GLYPHS[constraint.kind]}
                     {'value' in constraint
@@ -736,12 +742,12 @@ export function CadPanel() {
               : ' — select entities, then Constrain'}
           </div>
           {solveResult && solveResult.redundantConstraintIds.length > 0 && (
-            <div className="mb-1 text-xs text-amber-500">
+            <div className="mb-1 text-xs text-warning">
               Redundant: {solveResult.redundantConstraintIds.join(', ')}
             </div>
           )}
           {solveResult && solveResult.conflictingConstraintIds.length > 0 && (
-            <div className="mb-1 text-xs text-red-500">
+            <div className="mb-1 text-xs text-destructive">
               Conflicting: {solveResult.conflictingConstraintIds.join(', ')}
             </div>
           )}
@@ -757,8 +763,9 @@ export function CadPanel() {
                   key={constraint.id}
                   className={cn(
                     'flex items-center gap-1 rounded-md bg-muted/50 px-2 py-1 text-xs',
-                    solveResult?.conflictingConstraintIds.includes(constraint.id) && 'text-red-500',
-                    solveResult?.redundantConstraintIds.includes(constraint.id) && 'text-amber-500',
+                    solveResult?.conflictingConstraintIds.includes(constraint.id) &&
+                      'text-destructive',
+                    solveResult?.redundantConstraintIds.includes(constraint.id) && 'text-warning',
                   )}
                 >
                   <span className="min-w-0 flex-1 truncate">

@@ -105,7 +105,7 @@ function ModelPicker({
       {gateway ? (
         <span
           role="img"
-          className={`size-2 shrink-0 rounded-full ${gateway.gateway === 'up' ? 'bg-emerald-500' : 'bg-red-500'}`}
+          className={`size-2 shrink-0 rounded-full ${gateway.gateway === 'up' ? 'bg-success' : 'bg-destructive'}`}
           aria-label={gateway.gateway === 'up' ? 'Gateway up' : 'Gateway down'}
         />
       ) : null}

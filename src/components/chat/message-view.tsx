@@ -226,7 +226,7 @@ function AcpPlanPart({ entries }: { entries: unknown }) {
           // biome-ignore lint/suspicious/noArrayIndexKey: static transcript
           <li key={index} className="flex items-start gap-2">
             {entry.status === 'completed' ? (
-              <Check className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <Check className="mt-0.5 size-4 shrink-0 text-success" />
             ) : entry.status === 'in_progress' ? (
               <LoaderCircle className="mt-0.5 size-4 shrink-0 animate-spin text-muted-foreground" />
             ) : (

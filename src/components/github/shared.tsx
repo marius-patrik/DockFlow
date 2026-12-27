@@ -73,9 +73,9 @@ export function StateBadge({ state, draft }: { state: string; draft?: boolean })
     <Badge
       variant="outline"
       className={cn(
-        state === 'open' && 'border-green-500/50 text-green-500',
-        state === 'closed' && 'border-red-500/50 text-red-500',
-        state === 'merged' && 'border-purple-500/50 text-purple-400',
+        state === 'open' && 'border-success/50 text-success',
+        state === 'closed' && 'border-destructive/50 text-destructive',
+        state === 'merged' && 'border-(--terminal-magenta)/50 text-(--terminal-magenta)',
       )}
     >
       {state}

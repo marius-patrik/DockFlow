@@ -60,14 +60,14 @@ const DISMISS_REASONS: Record<AlertKind, Array<[string, string]>> = {
 function severityClass(severity: string | null | undefined): string {
   switch ((severity ?? '').toLowerCase()) {
     case 'critical':
-      return 'border-red-500/60 text-red-500';
+      return 'border-destructive/60 text-destructive';
     case 'high':
-      return 'border-orange-500/60 text-orange-500';
+      return 'border-warning/60 text-warning';
     case 'medium':
     case 'moderate':
-      return 'border-amber-500/60 text-amber-500';
+      return 'border-warning/40 text-warning/80';
     case 'low':
-      return 'border-sky-500/60 text-sky-400';
+      return 'border-info/60 text-info';
     default:
       return '';
   }
@@ -167,7 +167,7 @@ export function SecurityTab({ fullName }: { fullName: string }) {
             </div>
           ) : alerts.data.items.length === 0 ? (
             <div className="grid justify-items-start gap-1 px-2 py-3">
-              <ShieldCheck className="size-5 text-green-500" />
+              <ShieldCheck className="size-5 text-success" />
               <p className="text-sm font-medium">
                 No {state === 'all' ? '' : `${state} `}
                 {KIND_LABELS[kind]} alerts

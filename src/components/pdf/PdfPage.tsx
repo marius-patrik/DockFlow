@@ -173,7 +173,7 @@ export const PdfPage = memo(function PdfPage({
     >
       <canvas ref={canvasRef} className="absolute inset-0" />
       {!rendered ? (
-        <div className="absolute inset-0 grid place-items-center text-xs text-neutral-400">
+        <div className="absolute inset-0 grid place-items-center text-xs text-muted-foreground">
           {pageNumber}
         </div>
       ) : null}
@@ -199,8 +199,8 @@ export const PdfPage = memo(function PdfPage({
             key={`search-${highlight.rect.x}-${highlight.rect.y}-${highlight.active}`}
             className={`absolute rounded-[2px] ${
               highlight.active
-                ? 'bg-orange-400/60 outline outline-1 outline-orange-500'
-                : 'bg-yellow-300/50'
+                ? 'bg-warning/60 outline outline-1 outline-warning'
+                : 'bg-warning/50'
             }`}
             style={rectStyle(rotateRect(highlight.rect, highlight.rotation, rotation))}
           />

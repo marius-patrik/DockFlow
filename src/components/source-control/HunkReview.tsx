@@ -78,9 +78,9 @@ export function HunkReview({ path, staged }: { path: string; staged: boolean }) 
                 key={`${hunk.header}:${line}:${hunk.lines.indexOf(line)}`}
                 className={
                   line.startsWith('+')
-                    ? 'text-green-600 dark:text-green-400'
+                    ? 'text-success'
                     : line.startsWith('-')
-                      ? 'text-red-600 dark:text-red-400'
+                      ? 'text-destructive'
                       : 'text-muted-foreground'
                 }
               >
