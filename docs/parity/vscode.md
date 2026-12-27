@@ -706,9 +706,9 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.action.closeActiveEditor`
 - [x] Command `workbench.action.reopenClosedEditor`
 - [x] Command `workbench.action.splitEditor`
-- [ ] Command `workbench.action.focusFirstEditorGroup`
-- [ ] Command `workbench.action.navigateBack`
-- [ ] Command `workbench.action.navigateForward`
+- [x] Command `workbench.action.focusFirstEditorGroup`
+- [x] Command `workbench.action.navigateBack` (panel activation history)
+- [x] Command `workbench.action.navigateForward` (panel activation history)
 - [x] Command `editor.action.formatDocument`
 - [x] Command `editor.action.rename`
 - [x] Command `editor.action.revealDefinition`
@@ -724,7 +724,7 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `editor.action.moveLinesDownAction`
 - [x] Command `editor.action.deleteLines`
 - [x] Command `workbench.action.terminal.toggleTerminal`
-- [ ] Command `workbench.action.terminal.new`
+- [x] Command `workbench.action.terminal.new` (opens terminal panel in editor area; one terminal panel)
 - [ ] Command `workbench.action.tasks.runTask`
 - [ ] Command `workbench.action.debug.start`
 - [ ] Command `workbench.action.debug.stop`
@@ -747,13 +747,13 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `workbench.action.about`
 - [x] Command `workbench.action.customizeLayout`
 - [x] Command `workbench.action.toggleActivityBarVisibility`
-- [ ] Command `workbench.action.movePanelToSecondarySideBar`
-- [ ] Command `workbench.action.createTerminalEditor`
+- [x] Command `workbench.action.movePanelToSecondarySideBar` (plain panels; file/browser/document tabs stay)
+- [x] Command `workbench.action.createTerminalEditor` (terminal panel in editor area)
 - [x] Command `git.stage` (stage-all; per-file stage in Source Control context actions)
 - [x] Command `git.unstage` (unstage-all)
 - [x] Command `git.commit`
-- [ ] Command `git.checkout`
-- [ ] Command `git.branch`
+- [x] Command `git.checkout` (Source Control branches menu)
+- [x] Command `git.branch` (Source Control new-branch flow)
 - [x] Command `git.pull`
 - [x] Command `git.push`
 - [x] Command `git.sync`
@@ -764,11 +764,11 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Command `editor.action.showHover`
 - [x] Command `editor.action.marker.next`
 - [x] Command `editor.action.marker.prev`
-- [ ] Command `workbench.action.gotoLine`
-- [ ] Command `workbench.action.gotoSymbol`
+- [x] Command `workbench.action.gotoLine` (Monaco goto-line quick access)
+- [x] Command `workbench.action.gotoSymbol` (Monaco quick outline)
 - [ ] Command `workbench.action.showAllSymbols`
-- [ ] Command `workbench.action.findInFiles`
-- [ ] Command `workbench.action.replaceInFiles`
-- [ ] Command `workbench.action.openRecent`
-- [ ] Command `workbench.action.newWindow`
-- [ ] Command `workbench.action.closeWindow`
+- [x] Command `workbench.action.findInFiles` (Search view)
+- [x] Command `workbench.action.replaceInFiles` (Search view replace row, focused)
+- [x] Command `workbench.action.openRecent` (palette, frecency-ordered)
+- [x] Command `workbench.action.newWindow` (new browser window on the app)
+- [x] Command `workbench.action.closeWindow` (closes the app window)

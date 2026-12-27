@@ -4096,3 +4096,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   (debug/tasks/extensions/git stash-merge-checkout) stay out.
   Unit tests 8/8 (editor-actions + command-aliases). 29 §30 boxes
   flipped. Parity 243 -> 272 checked / 379 open.
+- 2026-12-27 VS Code commands batch 3 (§30, plan
+  `docs/plans/vscode-commands-batch3.md`, stacked on next8): general
+  panel activation history (`src/lib/panel-history.ts`, capped
+  back/forward, shell-recorded), gotoLine/quickOutline editor
+  actions, search show/show-replace canonicals (SearchView replace
+  row reveal+focus), terminal.new/window.new/window.close,
+  focus-first-group + move-panel-to-secondary-sidebar layout
+  commands, git branch/checkout toolbar delegation, openRecent →
+  frecency palette; 15 new aliases + VS Code profile keymap
+  (mod+g, mod+shift+o/h, mod+1, ctrl+-). No-handler commands
+  (debug/tasks/extensions/snippets/sync/updates/open-folder/git
+  stash-merge/workspace symbols) stay out. Unit tests 11/11
+  (panel-history + command-aliases + editor-actions). 15 §30 boxes
+  flipped. Parity 272 -> 287 checked / 364 open.
