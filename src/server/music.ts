@@ -2,7 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { TRPCError } from '@trpc/server';
-import { and, desc, eq, inArray } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, lt } from 'drizzle-orm';
 import { z } from 'zod';
 import {
   musicAcquisitions,
@@ -28,6 +28,12 @@ import {
   SMART_PLAYLIST_TEMPLATES,
   type SmartPlaylistRules,
 } from '../lib/music-smart-playlist';
+import {
+  exportMusicHistory,
+  filterMusicHistory,
+  MUSIC_STATS_PERIODS,
+  musicListeningStats,
+} from '../lib/music-stats';
 import { auth } from './auth';
 import { fetchUpstream } from './fetch-upstream';
 import { effectiveHost } from './hosts/effective-host';
@@ -890,44 +896,118 @@ export const musicRouter = t.router({
       return row;
     }),
   history: protectedProcedure
-    .input(z.object({ limit: z.number().int().min(1).max(200).default(50) }).optional())
+    .input(
+      z
+        .object({
+          limit: z.number().int().min(1).max(500).default(50),
+          query: z.string().max(200).default(''),
+          period: z.enum(MUSIC_STATS_PERIODS).default('all'),
+        })
+        .optional(),
+    )
     .query(async ({ ctx, input }) => {
       const db = requireDb();
-      return db
+      const rows = await db
         .select()
         .from(musicHistory)
         .where(eq(musicHistory.userId, ctx.session.user.id))
         .orderBy(desc(musicHistory.playedAt))
-        .limit(input?.limit ?? 50);
+        .limit(5000);
+      return filterMusicHistory(rows, {
+        period: input?.period ?? 'all',
+        query: input?.query ?? '',
+      }).slice(0, input?.limit ?? 50);
     }),
-  statistics: protectedProcedure.query(async ({ ctx }) => {
-    const db = requireDb();
-    const [tracks, history] = await Promise.all([
-      db.select().from(musicTracks).where(eq(musicTracks.userId, ctx.session.user.id)),
-      db
+  exportHistory: protectedProcedure
+    .input(
+      z.object({
+        format: z.enum(['csv', 'json']).default('json'),
+        query: z.string().max(200).default(''),
+        period: z.enum(MUSIC_STATS_PERIODS).default('all'),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const rows = await db
         .select()
         .from(musicHistory)
         .where(eq(musicHistory.userId, ctx.session.user.id))
         .orderBy(desc(musicHistory.playedAt))
-        .limit(1000),
-    ]);
-    const plays = new Map<number, number>();
-    for (const entry of history) {
-      if (entry.trackId != null) plays.set(entry.trackId, (plays.get(entry.trackId) ?? 0) + 1);
-    }
-    return {
-      ...libraryStatistics(tracks),
-      totalPlays: history.length,
-      mostPlayed: rankByPlays(tracks, plays, 20).map(({ track, plays: count }) => ({
-        track,
-        plays: count,
-      })),
-      recentlyPlayed: history.slice(0, 20),
-      recentlyAdded: [...tracks]
-        .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-        .slice(0, 20),
-    };
-  }),
+        .limit(20000);
+      const scoped = filterMusicHistory(rows, { period: input.period, query: input.query });
+      return {
+        filename: `dockflow-history.${input.format}`,
+        count: scoped.length,
+        content: exportMusicHistory(scoped, input.format),
+      };
+    }),
+  deleteHistory: protectedProcedure
+    .input(
+      z.object({
+        scope: z.enum(['all', 'before', 'range']),
+        before: z.string().datetime().optional(),
+        from: z.string().datetime().optional(),
+        to: z.string().datetime().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const db = requireDb();
+      const userId = ctx.session.user.id;
+      let condition = eq(musicHistory.userId, userId);
+      if (input.scope === 'before') {
+        if (!input.before) throw new TRPCError({ code: 'BAD_REQUEST', message: 'before required' });
+        condition = and(condition, lt(musicHistory.playedAt, new Date(input.before))) ?? condition;
+      }
+      if (input.scope === 'range') {
+        if (!input.from || !input.to) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'from and to required' });
+        }
+        condition =
+          and(
+            condition,
+            gte(musicHistory.playedAt, new Date(input.from)),
+            lt(musicHistory.playedAt, new Date(input.to)),
+          ) ?? condition;
+      }
+      const deleted = await db
+        .delete(musicHistory)
+        .where(condition)
+        .returning({ id: musicHistory.id });
+      return { deleted: deleted.length };
+    }),
+  statistics: protectedProcedure
+    .input(z.object({ period: z.enum(MUSIC_STATS_PERIODS).default('all') }).optional())
+    .query(async ({ ctx, input }) => {
+      const db = requireDb();
+      const period = input?.period ?? 'all';
+      const [tracks, history] = await Promise.all([
+        db.select().from(musicTracks).where(eq(musicTracks.userId, ctx.session.user.id)),
+        db
+          .select()
+          .from(musicHistory)
+          .where(eq(musicHistory.userId, ctx.session.user.id))
+          .orderBy(desc(musicHistory.playedAt))
+          .limit(20000),
+      ]);
+      const scoped = filterMusicHistory(history, { period });
+      const plays = new Map<number, number>();
+      for (const entry of scoped) {
+        if (entry.trackId != null) plays.set(entry.trackId, (plays.get(entry.trackId) ?? 0) + 1);
+      }
+      return {
+        ...libraryStatistics(tracks),
+        totalPlays: scoped.length,
+        listening: musicListeningStats(history, tracks, period),
+        mostPlayed: rankByPlays(tracks, plays, 20).map(({ track, plays: count }) => ({
+          track,
+          plays: count,
+        })),
+        recentlyPlayed: history.slice(0, 20),
+        recentlyAdded: [...tracks]
+          .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+          .slice(0, 20),
+      };
+    }),
   exportLibrary: protectedProcedure
     .input(z.object({ format: z.enum(['m3u8', 'csv', 'json']).default('json') }))
     .mutation(async ({ ctx, input }) => {
