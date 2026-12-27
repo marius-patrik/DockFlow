@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Sheet gains Cells & sheets in its sidebar: insert and delete cells, rows, columns and sheets with Excel reference rewriting (ranges expand, deleted references become #REF!), clear all/formats/contents, row height and column width with AutoFit, hide rows/columns/sheets (including very hidden), rename, move and copy sheets, and sheet tab colours — all computed server-side',
+    surface: 'Sheet',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Theme editor catalogue cleaned up: duplicate and legacy-alias variables removed, so each variable appears once with the default the app actually uses',
     surface: 'Settings → Appearance',
   },

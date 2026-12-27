@@ -4869,3 +4869,12 @@ Older entries: `docs/maintenance-log-archive.md`.
   (`scratchpad.ts` engine + meta, send/toggle-cycle/remove commands
   mod+alt+shift+s / mod+alt+`, context menu, overview badge +
   click-to-show, EN/CS/SK); unit window-manager 4 new tests (40/40).
+- 2026-12-27: Sheet slice 10 Cells structural operations
+  (`docs/plans/sheet-structure.md`): pure `src/lib/sheet-structure.ts`
+  + `src/lib/sheet-reference-rewrite.ts` (Excel reference rewriting —
+  insert expands straddled ranges, delete shrinks/#REF!, cross-sheet
+  and whole-row/column refs, defined names, merges, CF/DV/AutoFilter,
+  freeze), 17 `sheet.*` procedures in
+  `src/server/sheet-structure-procedures.ts` (auto-MCP), Cells &
+  sheets sidebar section EN/CS/SK, tab-colour xlsx round-trip.
+  15 parity boxes flipped (73 checked / 781 open).

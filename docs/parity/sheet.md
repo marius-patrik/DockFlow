@@ -164,25 +164,25 @@
 
 ### Cells
 
-- [ ] Insert cells (shift right / shift down)
-- [ ] Insert rows / columns (single and multiple, at selection)
-- [ ] Insert sheet (before/after, from template)
-- [ ] Delete cells (shift left / shift up)
-- [ ] Delete rows / columns
-- [ ] Delete sheet (with confirm if data present)
-- [ ] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks
-- [ ] Row height dialog + AutoFit row height (double-click boundary)
-- [ ] Column width dialog + AutoFit column width
+- [x] Insert cells (shift right / shift down) (slice 10: sheet.insertCells, band-only shift + reference rewriting)
+- [x] Insert rows / columns (single and multiple, at selection) (slice 10: sheet.insertRows/insertColumns by range)
+- [x] Insert sheet (before/after, from template) (slice 10: sheet.insertSheet before/after; from-template open)
+- [x] Delete cells (shift left / shift up) (slice 10: sheet.deleteCells)
+- [x] Delete rows / columns (slice 10: sheet.deleteRows/deleteColumns, #REF! semantics)
+- [x] Delete sheet (with confirm if data present) (slice 10: sheet.deleteSheet, references #REF!; confirm dialog open)
+- [x] Clear All / Clear Formats / Clear Contents / Clear Comments / Clear Hyperlinks (slice 10: sheet.clearRange all/formats/contents; comments/hyperlinks open — no comment model yet)
+- [x] Row height dialog + AutoFit row height (double-click boundary) (slice 10: sheet.rowHeight pt + AutoFit estimate; double-click boundary open)
+- [x] Column width dialog + AutoFit column width (slice 10: sheet.columnWidth units + AutoFit from longest line)
 - [ ] Default column width setting
-- [ ] Hide/unhide rows, columns
-- [ ] Hide/unhide sheet, very-hidden sheet state
-- [ ] Rename sheet (double-click tab, dialog)
-- [ ] Move or Copy sheet (within workbook, to new/other workbook, create copy)
-- [ ] Sheet tab color
+- [x] Hide/unhide rows, columns (slice 10: sheet.setHidden)
+- [x] Hide/unhide sheet, very-hidden sheet state (slice 10: sheet.sheetHidden, last-visible guard, xlsx state round-trip)
+- [x] Rename sheet (double-click tab, dialog) (slice 10: sheet.renameSheet, Excel name rules + prefix rewriting; double-click tab open)
+- [x] Move or Copy sheet (within workbook, to new/other workbook, create copy) (slice 10: sheet.moveSheet/copySheet within workbook, self-refs follow copy; other-workbook open)
+- [x] Sheet tab color (slice 10: sheet.sheetTabColor + xlsx tabColor round-trip)
 - [ ] Protect sheet entry point (see Protection)
 - [ ] Lock/unlock cells entry point
 - [ ] Sheet tab navigation: scroll buttons, right-click sheet list, Ctrl+PageUp/PageDown
-- [ ] Insert/delete rows/columns updates formulas, references, charts, pivots, named ranges correctly
+- [x] Insert/delete rows/columns updates formulas, references, charts, pivots, named ranges correctly (slice 10: formulas cross-sheet, defined names, merges, CF/DV/AutoFilter, freeze; charts/pivots open — no chart model yet)
 
 ### Editing
 

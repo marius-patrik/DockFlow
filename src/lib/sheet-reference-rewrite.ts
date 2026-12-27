@@ -56,8 +56,8 @@ export interface AxisEdit {
   at: number;
   count: number;
   /** Band on the other axis for insert/delete-cells; undefined = all. */
-  bandStart?: number;
-  bandEnd?: number;
+  bandStart?: number | undefined;
+  bandEnd?: number | undefined;
 }
 
 /**

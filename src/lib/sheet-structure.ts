@@ -110,11 +110,11 @@ function moveCellsForEdit(sheet: SheetWorksheet, edit: AxisEdit): number {
   return moved;
 }
 
-function shiftDimensionData(
-  data: Record<string, { h?: number; w?: number; hd?: number }>,
+function shiftDimensionData<T extends { hd?: number | undefined }>(
+  data: Record<string, T>,
   edit: AxisEdit,
-): Record<string, { h?: number; w?: number; hd?: number }> {
-  const next: typeof data = {};
+): Record<string, T> {
+  const next: Record<string, T> = {};
   for (const [key, value] of Object.entries(data)) {
     const index = Number(key);
     const span = adjustSpan(index, index, 0, 0, {
@@ -137,7 +137,7 @@ function applyEdit(
   const moved = moveCellsForEdit(sheet, edit);
   if (edit.bandStart === undefined) {
     if (edit.axis === 'row') {
-      sheet.rowData = shiftDimensionData(sheet.rowData, edit) as SheetWorksheet['rowData'];
+      sheet.rowData = shiftDimensionData(sheet.rowData, edit);
       sheet.rowCount = Math.min(
         MAX_ROWS,
         Math.max(1, sheet.rowCount + (edit.kind === 'insert' ? edit.count : -edit.count)),
@@ -156,7 +156,7 @@ function applyEdit(
 
 export function insertCells(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string; shift: 'right' | 'down' },
+  options: { sheetName?: string | undefined; range: string; shift: 'right' | 'down' },
 ): { workbook: SheetWorkbook; moved: number } {
   const range = requireRange(options.range);
   const edit: AxisEdit =
@@ -182,7 +182,7 @@ export function insertCells(
 
 export function deleteCells(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string; shift: 'left' | 'up' },
+  options: { sheetName?: string | undefined; range: string; shift: 'left' | 'up' },
 ): { workbook: SheetWorkbook; moved: number } {
   const range = requireRange(options.range);
   const edit: AxisEdit =
@@ -208,7 +208,7 @@ export function deleteCells(
 
 export function insertRows(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string },
+  options: { sheetName?: string | undefined; range: string },
 ): { workbook: SheetWorkbook; moved: number } {
   const range = requireRange(options.range);
   return applyEdit(workbook, options.sheetName, {
@@ -221,7 +221,7 @@ export function insertRows(
 
 export function deleteRows(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string },
+  options: { sheetName?: string | undefined; range: string },
 ): { workbook: SheetWorkbook; moved: number } {
   const range = requireRange(options.range);
   return applyEdit(workbook, options.sheetName, {
@@ -234,7 +234,7 @@ export function deleteRows(
 
 export function insertColumns(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string },
+  options: { sheetName?: string | undefined; range: string },
 ): { workbook: SheetWorkbook; moved: number } {
   const range = requireRange(options.range);
   return applyEdit(workbook, options.sheetName, {
@@ -247,7 +247,7 @@ export function insertColumns(
 
 export function deleteColumns(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string },
+  options: { sheetName?: string | undefined; range: string },
 ): { workbook: SheetWorkbook; moved: number } {
   const range = requireRange(options.range);
   return applyEdit(workbook, options.sheetName, {
@@ -266,7 +266,7 @@ export type SheetClearMode = 'all' | 'formats' | 'contents';
 
 export function clearRange(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string; mode: SheetClearMode },
+  options: { sheetName?: string | undefined; range: string; mode: SheetClearMode },
 ): { workbook: SheetWorkbook; cleared: number } {
   const next = clone(workbook);
   const sheet = pickSheet(next, options.sheetName);
@@ -310,7 +310,7 @@ function displayText(cell: SheetCell | undefined): string {
 /** Row height in points; omit height for AutoFit. Stored as px. */
 export function setRowHeight(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string; height?: number },
+  options: { sheetName?: string | undefined; range: string; height?: number | undefined },
 ): { workbook: SheetWorkbook; rows: number } {
   const next = clone(workbook);
   const sheet = pickSheet(next, options.sheetName);
@@ -347,7 +347,7 @@ export function setRowHeight(
 /** Column width in Excel units; omit width for AutoFit. Stored as px. */
 export function setColumnWidth(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string; width?: number },
+  options: { sheetName?: string | undefined; range: string; width?: number | undefined },
 ): { workbook: SheetWorkbook; columns: number } {
   const next = clone(workbook);
   const sheet = pickSheet(next, options.sheetName);
@@ -376,7 +376,12 @@ export function setColumnWidth(
 
 export function setHidden(
   workbook: SheetWorkbook,
-  options: { sheetName?: string; range: string; axis: 'rows' | 'columns'; hidden: boolean },
+  options: {
+    sheetName?: string | undefined;
+    range: string;
+    axis: 'rows' | 'columns';
+    hidden: boolean;
+  },
 ): { workbook: SheetWorkbook; changed: number } {
   const next = clone(workbook);
   const sheet = pickSheet(next, options.sheetName);
@@ -426,7 +431,11 @@ function newSheetId(workbook: SheetWorkbook): string {
 
 export function insertSheet(
   workbook: SheetWorkbook,
-  options: { name?: string; position?: 'before' | 'after'; sheetName?: string },
+  options: {
+    name?: string | undefined;
+    position?: 'before' | 'after' | undefined;
+    sheetName?: string | undefined;
+  },
 ): { workbook: SheetWorkbook; sheetName: string } {
   const next = clone(workbook);
   if (next.sheetOrder.length >= 256) throw new Error('Workbook sheet limit reached');
@@ -517,7 +526,7 @@ export function moveSheet(
 
 export function copySheet(
   workbook: SheetWorkbook,
-  options: { sheetName: string; newName?: string },
+  options: { sheetName: string; newName?: string | undefined },
 ): { workbook: SheetWorkbook; sheetName: string } {
   const next = clone(workbook);
   const source = requireSheet(next, options.sheetName);
@@ -554,7 +563,7 @@ export function copySheet(
 
 export function setSheetTabColor(
   workbook: SheetWorkbook,
-  options: { sheetName: string; color?: string },
+  options: { sheetName: string; color?: string | undefined },
 ): { workbook: SheetWorkbook; sheetName: string } {
   const next = clone(workbook);
   const sheet = requireSheet(next, options.sheetName);
