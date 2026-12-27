@@ -135,11 +135,7 @@ export const IMPORT_SOURCES: ImportSource[] = [
   },
 ];
 
-const fold = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase();
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 
 export function searchImportSources(query: string): ImportSource[] {
   const q = fold(query.trim());
@@ -258,8 +254,7 @@ export function placeTransform(
   canvas: { width: number; height: number },
   options: PlaceOptions = {},
 ): PlacedRect {
-  if (!(source.width > 0) || !(source.height > 0))
-    throw new Error('Placed source has no size');
+  if (!(source.width > 0) || !(source.height > 0)) throw new Error('Placed source has no size');
   if (!(canvas.width > 0) || !(canvas.height > 0)) throw new Error('Canvas has no size');
   let scale: number;
   if (options.width && options.width > 0) scale = options.width / source.width;
@@ -275,7 +270,7 @@ export function placeTransform(
   const ay = anchor.startsWith('top') ? 0 : anchor.startsWith('bottom') ? 1 : 0.5;
   const x = Math.round((options.x ?? ax * canvas.width) - ax * width);
   const y = Math.round((options.y ?? ay * canvas.height) - ay * height);
-  const rotation = ((options.rotation ?? 0) % 360 + 360) % 360;
+  const rotation = (((options.rotation ?? 0) % 360) + 360) % 360;
   return { x, y, width, height, scale: width / source.width, rotation };
 }
 
@@ -457,7 +452,8 @@ export function scannerStatus() {
   return {
     status: 'status' as const,
     wia: 'Windows Image Acquisition has no web equivalent; use the Tauri shell or scan to a folder and drop the file in.',
-    twain: 'TWAIN likewise needs native device access (Tauri shell); not claimed from the web client.',
+    twain:
+      'TWAIN likewise needs native device access (Tauri shell); not claimed from the web client.',
     camera:
       'Camera import via the OS import folder / Explorer drag-drop, or paste a screenshot from the clipboard.',
     alternatives: ['os-drag-drop', 'clipboard', 'url'],

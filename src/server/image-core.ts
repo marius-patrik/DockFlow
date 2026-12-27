@@ -268,6 +268,21 @@ export interface ImageLayer {
   fillOpacity?: number | undefined;
   styles?: LayerStyle | undefined;
   smartSourcePngBase64?: string | undefined;
+  /** Placed smart-object provenance (slice 23, §38): embedded/linked
+   * source, its untransformed size, and the transform-on-place rect. */
+  placed?:
+    | {
+        linked: boolean;
+        sourceName: string;
+        sourceRef?: string | undefined;
+        sourceHash?: string | undefined;
+        sourceWidth: number;
+        sourceHeight: number;
+        rect: { x: number; y: number; width: number; height: number; rotation: number };
+        rasterise?: string | undefined;
+        profileAssumption?: string | undefined;
+      }
+    | undefined;
   /** Non-destructive filter stack (slice 4), applied in order at composite. */
   smartFilters?: SmartFilter[] | undefined;
   /** Camera Raw develop state (slice 7): untouched source + settings. */
