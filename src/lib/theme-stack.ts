@@ -38,11 +38,11 @@ import {
 } from '@/lib/context-menu-config';
 import { DEFAULT_PINNED_PANELS } from '@/lib/default-pinned-panels';
 import { migrateSettingKeys } from '@/lib/migrate-setting-keys';
+import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import type { ImportedTheme } from '@/lib/theme-import/imported-theme';
 import { parseItermColors } from '@/lib/theme-import/parse-iterm-colors';
 import { parseWindowsTerminalScheme } from '@/lib/theme-import/parse-windows-terminal-scheme';
 import { parseWindowsTheme } from '@/lib/theme-import/parse-windows-theme';
-import { SETTING_DEFAULTS } from '@/lib/settings-defaults';
 import chatgptManifest from '../../profiles/chatgpt/profile.json';
 import claudeManifest from '../../profiles/claude/profile.json';
 import dockflowColor from '../../profiles/dockflow/color.json';

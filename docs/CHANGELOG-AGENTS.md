@@ -4040,3 +4040,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   (pre-existing, baselines untouched), coverage failing only via the
   unit timeout. Tier-3 gate/baseline edits from verify 1-3 still
   flagged for Patrik review on merge.
+- 2026-12-27 styling §X theme import: Windows `.theme` INI (classic
+  colours + ColorizationColor accent), Windows Terminal schemes and
+  iTerm2 `.itermcolors` plists import beside VS Code themes as
+  colour-only profiles (`src/lib/theme-import/`, recognised by content
+  in `profileFromFiles`; single-file import no longer routed through
+  unzip). STYLING-ENGINE 189 → 190 done / 46 open. Unit tests 5/5.

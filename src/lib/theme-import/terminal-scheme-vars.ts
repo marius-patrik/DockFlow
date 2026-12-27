@@ -42,7 +42,9 @@ export function terminalSchemeVars(colours: TerminalSchemeColours): Record<strin
   set('--terminal-foreground', colours.foreground);
   set('--terminal-cursor', colours.cursor ?? colours.foreground);
   set('--terminal-selection', colours.selection);
-  colours.ansi.forEach((value, index) => set(ANSI_VARS[index], value));
+  colours.ansi.forEach((value, index) => {
+    set(ANSI_VARS[index], value);
+  });
   set('--background', colours.background);
   set('--foreground', colours.foreground);
   set('--card', colours.background);

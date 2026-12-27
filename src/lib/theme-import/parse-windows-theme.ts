@@ -48,7 +48,10 @@ function parseIni(text: string): Map<string, Map<string, string>> {
 
 function parseTriple(value: string | undefined): string | null {
   if (!value) return null;
-  const parts = value.split(/[\s,]+/).filter(Boolean).map(Number);
+  const parts = value
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .map(Number);
   if (parts.length !== 3 || parts.some((part) => !Number.isFinite(part))) return null;
   return rgbToHex(parts[0], parts[1], parts[2]);
 }
@@ -78,7 +81,10 @@ export function parseWindowsTheme(text: string): ImportedTheme | null {
     vars['--ring'] = accent;
   }
   if (!vars['--background'] || !vars['--foreground']) return null;
-  const displayName = sections.get('theme')?.get('displayname')?.replace(/^@.*,-?\d+$/, '');
+  const displayName = sections
+    .get('theme')
+    ?.get('displayname')
+    ?.replace(/^@.*,-?\d+$/, '');
   return {
     name: displayName || 'Imported Windows theme',
     description: 'Imported Windows .theme file.',

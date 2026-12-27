@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { parseItermColors } from '../../src/lib/theme-import/parse-iterm-colors';
 import { parseWindowsTerminalScheme } from '../../src/lib/theme-import/parse-windows-terminal-scheme';
 import { parseWindowsTheme } from '../../src/lib/theme-import/parse-windows-theme';
-import { profileFromFiles } from '../../src/lib/theme-stack';
 import { THEME_VARIABLES } from '../../src/lib/theme-registry';
+import { profileFromFiles } from '../../src/lib/theme-stack';
 
 const REGISTERED = new Set(THEME_VARIABLES.map((entry) => entry.name));
 
@@ -84,9 +84,7 @@ describe('theme file import (§X)', () => {
   });
 
   test('Windows .theme light surface + junk refusal', () => {
-    const light = parseWindowsTheme(
-      WINDOWS_THEME.replace('Window=24 24 32', 'Window=255 255 255'),
-    );
+    const light = parseWindowsTheme(WINDOWS_THEME.replace('Window=24 24 32', 'Window=255 255 255'));
     expect(light?.light).toBe(true);
     expect(parseWindowsTheme('[Theme]\nDisplayName=X')).toBeNull();
     expect(parseWindowsTheme('not a theme')).toBeNull();
