@@ -122,6 +122,49 @@ describe('VSCODE_COLOR_MAP (§29 colour keys)', () => {
     expect(vars['--breadcrumb-foreground']).toBe('#abcdef');
   });
 
+  test('batch 4 keys map to dedicated vars with exact Dark Modern values', () => {
+    const batch4: Record<string, [string, string]> = {
+      'editor.inactiveSelectionBackground': ['--editor-inactive-selection-background', '#3a3d41'],
+      'editor.wordHighlightBackground': ['--editor-word-highlight-background', '#575757b8'],
+      'editorWhitespace.foreground': ['--editor-whitespace-foreground', '#e3e4e229'],
+      'editorIndentGuide.activeBackground1': ['--editor-indent-guide-active', '#707070'],
+      'editorBracketMatch.background': ['--editor-bracket-match-background', '#0064001a'],
+      'editorBracketMatch.border': ['--editor-bracket-match-border', '#888888'],
+      'editorError.foreground': ['--editor-error-foreground', '#f14c4c'],
+      'editorWarning.foreground': ['--editor-warning-foreground', '#cca700'],
+      'editorInfo.foreground': ['--editor-info-foreground', '#3794ff'],
+      'editorGutter.background': ['--editor-gutter-background', '#1f1f1f'],
+      'editorGutter.modifiedBackground': ['--editor-gutter-modified-background', '#1b81a8'],
+      'editorGutter.addedBackground': ['--editor-gutter-added-background', '#487e02'],
+      'editorGutter.deletedBackground': ['--editor-gutter-deleted-background', '#f14c4c'],
+      'minimap.background': ['--editor-minimap-background', '#1f1f1f'],
+      'minimapSlider.background': ['--editor-minimap-slider-background', '#79797933'],
+      'editorHoverWidget.background': ['--editor-hover-widget-background', '#252526'],
+      'editorSuggestWidget.background': ['--editor-suggest-widget-background', '#252526'],
+      'editorSuggestWidget.selectedBackground': [
+        '--editor-suggest-widget-selected-background',
+        '#04395e',
+      ],
+    };
+    for (const [key, [varName, hex]] of Object.entries(batch4)) {
+      expect(VSCODE_COLOR_MAP[key], key).toBe(varName);
+      expect(darkVars[varName], key).toBe(hex);
+    }
+    const profile = vscodeThemeProfile({
+      name: 'Fixture Dark',
+      type: 'dark',
+      colors: { 'editor.wordHighlightBackground': '#123456', 'minimap.background': '#abcdef' },
+    });
+    if (!profile?.layers.color) throw new Error('expected colour profile');
+    const vars = (
+      profile.layers.color.settings['appearance.themeVars'] as {
+        dark: Record<string, string>;
+      }
+    ).dark;
+    expect(vars['--editor-word-highlight-background']).toBe('#123456');
+    expect(vars['--editor-minimap-background']).toBe('#abcdef');
+  });
+
   test('theme import converts new keys and ignores junk', () => {
     const profile = vscodeThemeProfile({
       name: 'Fixture Dark',
