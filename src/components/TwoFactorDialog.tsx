@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -10,7 +11,9 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { twoFactor, useSession } from '@/lib/auth-client';
+import { passkey, twoFactor, useSession } from '@/lib/auth-client';
+import { passkeySupport } from '@/lib/auth-form/passkey-support';
+import { useTRPC } from '@/lib/trpc';
 
 type Step = 'status' | 'enroll' | 'backup-codes';
 
@@ -40,6 +43,53 @@ export function TwoFactorDialog({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
+  const trpc = useTRPC();
+  const { data: configured } = useQuery(trpc.authProviders.queryOptions());
+  const passkeyUi =
+    Boolean(configured?.passkey) &&
+    passkeySupport({
+      isSecureContext: window.isSecureContext,
+      hasPublicKeyCredential: typeof PublicKeyCredential !== 'undefined',
+      conditionalMediationAvailable: false,
+    }).supported;
+  const [passkeys, setPasskeys] = useState<Array<{ id: string; name?: string | undefined }>>([]);
+  const [passkeyName, setPasskeyName] = useState('');
+
+  const refreshPasskeys = async () => {
+    const result = await passkey.listUserPasskeys();
+    if (!result.error && result.data) setPasskeys(result.data);
+  };
+  useEffect(() => {
+    if (open && passkeyUi) void refreshPasskeys();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, passkeyUi]);
+
+  const addPasskey = async () => {
+    setBusy(true);
+    setError(null);
+    const result = await passkey.addPasskey(
+      passkeyName.trim() ? { name: passkeyName.trim() } : undefined,
+    );
+    setBusy(false);
+    if (result.error) {
+      setError('Passkey was not added. It may have been cancelled.');
+      return;
+    }
+    setPasskeyName('');
+    await refreshPasskeys();
+  };
+
+  const deletePasskey = async (id: string) => {
+    setBusy(true);
+    setError(null);
+    const result = await passkey.deletePasskey({ id });
+    setBusy(false);
+    if (result.error) {
+      setError(result.error.message || 'Could not delete that passkey.');
+      return;
+    }
+    await refreshPasskeys();
+  };
 
   const secret = (() => {
     try {
@@ -145,7 +195,7 @@ export function TwoFactorDialog({
     <Dialog open={open} onOpenChange={close}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Two-factor authentication</DialogTitle>
+          <DialogTitle>Sign-in security</DialogTitle>
           <DialogDescription>
             {enabled
               ? 'Signing in with email and password asks for a code from your authenticator app.'
@@ -158,6 +208,47 @@ export function TwoFactorDialog({
             <p className="text-sm">
               Status: <span className="font-medium">{enabled ? 'On' : 'Off'}</span>
             </p>
+            {passkeyUi ? (
+              <div className="grid gap-2 rounded-md border p-3">
+                <p className="text-sm font-medium">Passkeys</p>
+                {passkeys.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    No passkeys yet. Add one to sign in without a password.
+                  </p>
+                ) : (
+                  passkeys.map((item) => (
+                    <div key={item.id} className="flex items-center justify-between gap-2">
+                      <span className="text-sm">{item.name || 'Passkey'}</span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => void deletePasskey(item.id)}
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  ))
+                )}
+                <div className="flex gap-2">
+                  <Input
+                    value={passkeyName}
+                    onChange={(event) => setPasskeyName(event.target.value)}
+                    placeholder="Name (optional)"
+                    aria-label="Passkey name"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => void addPasskey()}
+                  >
+                    Add passkey
+                  </Button>
+                </div>
+              </div>
+            ) : null}
             {passwordField}
             {error ? (
               <p role="alert" className="text-sm text-destructive">

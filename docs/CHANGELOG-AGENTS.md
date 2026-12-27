@@ -7,6 +7,13 @@ do not load it as context unless tracing when something changed.
 
 ## Maintenance log
 
+- 2026-12-28: Passkeys implemented (`@better-auth/passkey@1.7.32`,
+  env `PASSKEY_RP_ID`/`PASSKEY_ORIGIN`, off until set): server plugin
+  + rate limits, `passkey` table (db:push on merge), client plugin,
+  sign-in button + conditional-UI autofill + TOTP-step alternative,
+  Sign-in security dialog list/add/delete. Unit 9/9, bun-build ok
+  server/client/dialog; virtual-authenticator headless owed.
+
 - 2026-12-27: Music slice 8 internet radio: `music_stations` table
   (db:push on merge), Radio Browser directory search/browse
   (name/country/genre/language), custom station URLs with PLS/M3U

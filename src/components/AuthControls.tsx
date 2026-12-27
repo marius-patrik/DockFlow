@@ -49,6 +49,7 @@ import {
 import { linkSocial, signIn, signOut, signUp, twoFactor, useSession } from '@/lib/auth-client';
 import { authErrorMessage } from '@/lib/auth-form/auth-error-message';
 import { estimatePasswordStrength } from '@/lib/auth-form/estimate-password-strength';
+import { passkeySupport } from '@/lib/auth-form/passkey-support';
 import { passwordStrengthLabel } from '@/lib/auth-form/password-strength-label';
 import { validateAuthConfirmPassword } from '@/lib/auth-form/validate-auth-confirm-password';
 import { validateAuthEmail } from '@/lib/auth-form/validate-auth-email';
@@ -90,6 +91,37 @@ function useAvailableProviders() {
   const trpc = useTRPC();
   const { data: configured } = useQuery(trpc.authProviders.queryOptions());
   return providers.filter((provider) => configured?.[provider.id]);
+}
+
+/** Passkey UI shows only when server env (RP ID/origin) and the
+ * browser both support it (docs/plans/passkeys.md). */
+function usePasskeyEnabled() {
+  const trpc = useTRPC();
+  const { data: configured } = useQuery(trpc.authProviders.queryOptions());
+  const [conditionalUi, setConditionalUi] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      const available =
+        typeof PublicKeyCredential !== 'undefined' &&
+        typeof PublicKeyCredential.isConditionalMediationAvailable === 'function'
+          ? await PublicKeyCredential.isConditionalMediationAvailable().catch(() => false)
+          : false;
+      if (live) setConditionalUi(available);
+    })();
+    return () => {
+      live = false;
+    };
+  }, []);
+  const support = passkeySupport({
+    isSecureContext: typeof window !== 'undefined' && window.isSecureContext,
+    hasPublicKeyCredential: typeof PublicKeyCredential !== 'undefined',
+    conditionalMediationAvailable: conditionalUi,
+  });
+  return {
+    enabled: Boolean(configured?.passkey) && support.supported,
+    conditionalUi: support.conditionalUi,
+  };
 }
 
 /**
@@ -481,6 +513,7 @@ export function AuthDialog() {
   const open = useAppStore((state) => state.authDialogOpen);
   const setOpen = useAppStore((state) => state.setAuthDialogOpen);
   const availableProviders = useAvailableProviders();
+  const passkeyUi = usePasskeyEnabled();
   const queryClient = useQueryClient();
   const [mode, setMode] = useState<'sign-in' | 'sign-up'>('sign-in');
   const [name, setName] = useState('');
@@ -527,6 +560,32 @@ export function AuthDialog() {
     }
     setOpen(next);
   };
+
+  const signInWithPasskey = async (autoFill = false) => {
+    if (!autoFill) {
+      setBusy(true);
+      setError(null);
+    }
+    const result = await signIn.passkey(autoFill ? { autoFill: true } : undefined);
+    if (!autoFill) setBusy(false);
+    if (result.error) {
+      // Cancelled ceremony / no credential for autofill: silent.
+      if (!autoFill && result.error.status !== 400) {
+        setError('Passkey sign-in was not accepted. Try again or use email.');
+      }
+      return;
+    }
+    close(false);
+    await queryClient.invalidateQueries();
+  };
+
+  // Conditional UI: offer passkeys from the email field on open.
+  useEffect(() => {
+    if (open && mode === 'sign-in' && passkeyUi.enabled && passkeyUi.conditionalUi) {
+      void signInWithPasskey(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, passkeyUi.enabled, passkeyUi.conditionalUi]);
 
   const submit = async () => {
     if (twoFactorStep) {
@@ -701,7 +760,7 @@ export function AuthDialog() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 onBlur={() => setTouched((prev) => ({ ...prev, email: true }))}
-                autoComplete="email"
+                autoComplete={passkeyUi.enabled ? 'email webauthn' : 'email'}
                 aria-required="true"
                 aria-invalid={emailError ? true : undefined}
                 aria-describedby={emailError ? 'auth-email-error' : undefined}
@@ -819,6 +878,16 @@ export function AuthDialog() {
                     ? 'Create account'
                     : 'Sign in'}
             </Button>
+            {passkeyUi.enabled && mode === 'sign-in' ? (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => void signInWithPasskey()}
+              >
+                {twoFactorStep ? 'Use a passkey instead' : 'Sign in with a passkey'}
+              </Button>
+            ) : null}
             {twoFactorStep ? (
               <Button
                 type="button"
