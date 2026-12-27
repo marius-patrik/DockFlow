@@ -125,58 +125,12 @@ export function bisectMesh(mesh: BlenderMesh, options: BisectOptions): BlenderMe
 
   const clearing = options.clearInner || options.clearOuter;
   if (clearing && options.fill !== false) {
-    // Chain segments into loops by shared endpoints.
-    const adjacency = new Map<number, number[]>();
-    for (const [a, b] of segments) {
-      adjacency.set(a, [...(adjacency.get(a) ?? []), b]);
-      adjacency.set(b, [...(adjacency.get(b) ?? []), a]);
-    }
-    const usedSegments = new Set<string>();
-    const segmentKey = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
-    for (const [startA, startB] of segments) {
-      if (usedSegments.has(segmentKey(startA, startB))) continue;
-      const loop: number[] = [startA, startB];
-      usedSegments.add(segmentKey(startA, startB));
-      let previous = startA;
-      let current = startB;
-      while (current !== startA) {
-        const next = (adjacency.get(current) ?? []).find(
-          (candidate) =>
-            candidate !== previous && !usedSegments.has(segmentKey(current, candidate)),
-        );
-        if (next === undefined) break;
-        usedSegments.add(segmentKey(current, next));
-        previous = current;
-        current = next;
-        if (current !== startA) loop.push(current);
-      }
-      if (current !== startA || loop.length < 3) continue;
-      // Cap normal faces away from the kept material: clearing the
-      // outer (positive) side keeps negative material, so the cap
-      // faces +normal, and vice versa.
-      const capNormal = options.clearOuter ? normal : scale(normal, -1);
-      const centroid = loop.reduce<Vec3>(
-        (sum, v) => add(sum, scale(vertices[v] as Vec3, 1 / loop.length)),
-        [0, 0, 0],
-      );
-      vertices.push(centroid);
-      const centreIndex = vertices.length - 1;
-      loop.forEach((v, i) => {
-        const next = loop[(i + 1) % loop.length] as number;
-        const a = vertices[v] as Vec3;
-        const b = vertices[next] as Vec3;
-        const triNormal: Vec3 = [
-          (a[1] - centroid[1]) * (b[2] - centroid[2]) -
-            (a[2] - centroid[2]) * (b[1] - centroid[1]),
-          (a[2] - centroid[2]) * (b[0] - centroid[0]) -
-            (a[0] - centroid[0]) * (b[2] - centroid[2]),
-          (a[0] - centroid[0]) * (b[1] - centroid[1]) -
-            (a[1] - centroid[1]) * (b[0] - centroid[0]),
-        ];
-        faces.push(
-          dot(triNormal, capNormal) < 0 ? [next, v, centreIndex] : [v, next, centreIndex],
-        );
-      });
+    // Cap normal faces away from the kept material: clearing the
+    // outer (positive) side keeps negative material, so the cap
+    // faces +normal, and vice versa.
+    const capNormal = options.clearOuter ? normal : scale(normal, -1);
+    for (const loop of chainSegmentLoops(segments)) {
+      faces.push(...capLoopFaces(vertices, loop, capNormal));
     }
   }
 
@@ -197,4 +151,59 @@ export function bisectMesh(mesh: BlenderMesh, options: BisectOptions): BlenderMe
     faces: faces.map((face) => face.map(canonical)).filter((face) => new Set(face).size >= 3),
     ...(mesh.shadeSmooth !== undefined ? { shadeSmooth: mesh.shadeSmooth } : {}),
   };
+}
+
+/** Chain intersection segments into closed loops by shared endpoints.
+ * Open chains (cut through a boundary) are dropped: no cap can close
+ * them. */
+function chainSegmentLoops(segments: Array<[number, number]>): number[][] {
+  const adjacency = new Map<number, number[]>();
+  for (const [a, b] of segments) {
+    adjacency.set(a, [...(adjacency.get(a) ?? []), b]);
+    adjacency.set(b, [...(adjacency.get(b) ?? []), a]);
+  }
+  const used = new Set<string>();
+  const key = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
+  const loops: number[][] = [];
+  for (const [startA, startB] of segments) {
+    if (used.has(key(startA, startB))) continue;
+    const loop: number[] = [startA, startB];
+    used.add(key(startA, startB));
+    let previous = startA;
+    let current = startB;
+    while (current !== startA) {
+      const next = (adjacency.get(current) ?? []).find(
+        (candidate) => candidate !== previous && !used.has(key(current, candidate)),
+      );
+      if (next === undefined) break;
+      used.add(key(current, next));
+      previous = current;
+      current = next;
+      if (current !== startA) loop.push(current);
+    }
+    if (current === startA && loop.length >= 3) loops.push(loop);
+  }
+  return loops;
+}
+
+/** Fan-triangulate one cut loop around its centroid (appended to
+ * `vertices`), oriented toward `capNormal`. */
+function capLoopFaces(vertices: Vec3[], loop: number[], capNormal: Vec3): number[][] {
+  const centroid = loop.reduce<Vec3>(
+    (sum, v) => add(sum, scale(vertices[v] as Vec3, 1 / loop.length)),
+    [0, 0, 0],
+  );
+  vertices.push(centroid);
+  const centreIndex = vertices.length - 1;
+  return loop.map((v, i) => {
+    const next = loop[(i + 1) % loop.length] as number;
+    const a = sub(vertices[v] as Vec3, centroid);
+    const b = sub(vertices[next] as Vec3, centroid);
+    const triNormal: Vec3 = [
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0],
+    ];
+    return dot(triNormal, capNormal) < 0 ? [next, v, centreIndex] : [v, next, centreIndex];
+  });
 }
