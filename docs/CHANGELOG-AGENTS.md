@@ -3826,3 +3826,9 @@ Older entries: `docs/maintenance-log-archive.md`.
   check added; unit github-i18n + i18n-parity green. Remaining deep
   surfaces annotated in parity; box stays open. Parity 170/176,
   6 open. Client-only.
+- 2026-12-27 code quality: `src/server/image-merge.ts` (426 → 16)
+  split one function per file into `src/server/image-merge/`
+  (align-shift, hdr-options, merge-hdr-layers, photomerge-layers,
+  focus-stack-layers, stack-statistics-layers, import-raw-image);
+  migration barrel keeps the public API, importers untouched.
+  Behaviour identical; new unit tests 4/4.

@@ -215,6 +215,15 @@ Baseline 2026-12-27: 149 first-party TS/TSX files, ~55.6k lines
   (mechanical extraction; new helper unit tests 4/4 incl.
   value/formula/merge/style round-trip; sheet smoke all ok).
 
+- [x] `src/server/image-merge.ts` (426 → 16) split one function per
+  file into `src/server/image-merge/` (`align-shift`, `hdr-options`
+  type, `merge-hdr-layers`, `photomerge-layers`, `focus-stack-layers`,
+  `stack-statistics-layers`, `import-raw-image`); original path is a
+  migration barrel re-exporting the same public API, importers
+  untouched. Behaviour identical (mechanical extraction; new helper
+  unit tests 4/4 incl. HDR/collage/focus/statistics PNGs and RAW
+  open/refusal through the barrel).
+
 ## Worst offenders (multi-function / oversized)
 
 | File | Lines | Exports | Plan |
@@ -248,7 +257,7 @@ consider raising to error.
    mechanical, low risk.
 2. Server splits (`db-drivers.ts`, `browser.ts`, `music.ts`, `git.ts`,
    `database.ts`, `tiptap-typst.ts`, `context-bus.ts`, `pdf.ts`,
-   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts` done; next
+   `lsp/router.ts`, `repos.ts`, `sheet-xlsx.ts`, `image-merge.ts` done; next
    `github.ts`, `image-core.ts` — both touched by unmerged parity/strict
    branches, split once those land) — server-processing rule makes
    these grow.
