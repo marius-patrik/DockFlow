@@ -23,7 +23,12 @@ import {
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { type MusicLibrarySection, MusicLibraryView } from '@/components/music/music-library-views';
+import {
+  type MusicLibrarySection,
+  type MusicLibraryTrack,
+  MusicLibraryView,
+} from '@/components/music/music-library-views';
+import { MusicMetadataEditor } from '@/components/music/music-metadata-editor';
 import { MusicPlaybackControls } from '@/components/music/music-playback-controls';
 import { MusicPlaylistView, MusicQueueView } from '@/components/music/music-queue-playlist-views';
 import {
@@ -106,6 +111,7 @@ export function MusicPanel() {
   const [buffering, setBuffering] = useState(false);
   const [newPlaylist, setNewPlaylist] = useState('');
   const [smartBuilder, setSmartBuilder] = useState<'new' | number | null>(null);
+  const [metadataTracks, setMetadataTracks] = useState<MusicLibraryTrack[] | null>(null);
   const queueHydrated = useRef(false);
 
   const catalogue = useQuery({
@@ -130,6 +136,7 @@ export function MusicPanel() {
   const acquire = useMutation(trpc.music.acquireFromLink.mutationOptions());
   const remove = useMutation(trpc.music.removeFromLibrary.mutationOptions());
   const favourite = useMutation(trpc.music.toggleFavourite.mutationOptions());
+  const updateMetadata = useMutation(trpc.music.updateTrackMetadata.mutationOptions());
   const playlists = useQuery({
     ...trpc.music.playlists.queryOptions(),
     enabled: Boolean(session),
@@ -578,18 +585,29 @@ export function MusicPanel() {
 
         <div className="flex flex-col gap-1">
           <p className="text-sm font-medium">{t('music.library')}</p>
-          {(['browse', 'songs', 'albums', 'artists', 'favourites', 'recent', 'stats'] as const).map(
-            (section) => (
-              <button
-                key={section}
-                type="button"
-                onClick={() => setView(section)}
-                className={`rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === section ? 'bg-muted font-medium' : ''}`}
-              >
-                {section === 'browse' ? t('music.browse') : t(`music.${section}`)}
-              </button>
-            ),
-          )}
+          {(
+            [
+              'browse',
+              'songs',
+              'albums',
+              'artists',
+              'genres',
+              'composers',
+              'years',
+              'favourites',
+              'recent',
+              'stats',
+            ] as const
+          ).map((section) => (
+            <button
+              key={section}
+              type="button"
+              onClick={() => setView(section)}
+              className={`rounded-md px-2 py-1.5 text-left text-sm hover:bg-muted ${view === section ? 'bg-muted font-medium' : ''}`}
+            >
+              {section === 'browse' ? t('music.browse') : t(`music.${section}`)}
+            </button>
+          ))}
         </div>
 
         <div className="flex items-center justify-between">
@@ -791,9 +809,31 @@ export function MusicPanel() {
           </div>
         )}
 
+        {metadataTracks && (
+          <MusicMetadataEditor
+            tracks={metadataTracks}
+            saving={updateMetadata.isPending}
+            onClose={() => setMetadataTracks(null)}
+            onSave={(ids, patch) =>
+              updateMetadata.mutate(
+                { ids, patch },
+                {
+                  onSuccess: () => {
+                    setMetadataTracks(null);
+                    void invalidateLibrary();
+                    void invalidatePlaylists();
+                  },
+                },
+              )
+            }
+          />
+        )}
         {(view === 'songs' ||
           view === 'albums' ||
           view === 'artists' ||
+          view === 'genres' ||
+          view === 'composers' ||
+          view === 'years' ||
           view === 'favourites' ||
           view === 'recent') && (
           <MusicLibraryView
@@ -813,6 +853,7 @@ export function MusicPanel() {
             onRemove={(track) =>
               remove.mutate({ id: track.id }, { onSuccess: () => void invalidateLibrary() })
             }
+            onEditMetadata={setMetadataTracks}
           />
         )}
 
@@ -845,6 +886,14 @@ export function MusicPanel() {
                   </div>
                 </dl>
                 <p className="mb-1 mt-3 text-sm font-medium">{t('music.mostPlayed')}</p>
+                <p className="mb-2 text-xs text-muted-foreground">
+                  {Object.entries(statistics.data.byGenre)
+                    .map(([genre, count]) => `${genre}: ${count}`)
+                    .join(' · ')}
+                  {statistics.data.ratedCount > 0
+                    ? ` · ★ ${statistics.data.averageRating.toFixed(1)} (${statistics.data.ratedCount})`
+                    : ''}
+                </p>
                 {statistics.data.mostPlayed.map(({ track, plays }) => (
                   <p key={track.id} className="text-sm">
                     {track.artist} — {track.title}{' '}

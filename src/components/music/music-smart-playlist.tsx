@@ -18,6 +18,10 @@ const TEXT_FIELDS = new Set<SmartField>([
   'residency',
   'source',
   'format',
+  'albumArtist',
+  'composer',
+  'genre',
+  'musicalKey',
 ]);
 const BOOL_FIELDS = new Set<SmartField>(['favourite', 'lossless']);
 

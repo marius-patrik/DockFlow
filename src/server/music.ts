@@ -13,6 +13,14 @@ import {
 } from '../db/schema';
 import { exportTrackList, libraryStatistics, rankByPlays } from '../lib/music-library';
 import {
+  groupMusicFacet,
+  MUSIC_METADATA_FIELDS,
+  metadataFromFilename,
+  metadataFromProbeTags,
+  normalizeMusicMetadata,
+  normalizeMusicMetadataPatch,
+} from '../lib/music-metadata';
+import {
   evaluateSmartPlaylist,
   parseSmartPlaylistRules,
   SMART_FIELDS,
@@ -81,41 +89,27 @@ async function runCommand(
   return { code, stdout, stderr };
 }
 
-async function probeAudio(file: string): Promise<{
-  title?: string;
-  artist?: string;
-  album?: string;
-  durationMs?: number;
-  format?: string;
-}> {
+async function probeAudio(file: string) {
   const result = await runCommand(
-    ['ffprobe', '-v', 'quiet', '-print_format', 'json', '-show_format', file],
+    ['ffprobe', '-v', 'quiet', '-print_format', 'json', '-show_format', '-show_streams', file],
     30_000,
   );
-  if (result.code !== 0) return {};
+  if (result.code !== 0) return null;
   try {
     const parsed = JSON.parse(result.stdout) as {
       format?: { duration?: string; format_name?: string; tags?: Record<string, string> };
+      streams?: Array<{ codec_type?: string; tags?: Record<string, string> }>;
     };
-    const tags = parsed.format?.tags ?? {};
-    const pick = (...keys: string[]) => {
-      for (const key of keys) {
-        const found = Object.entries(tags).find(([k]) => k.toLowerCase() === key);
-        if (found) return found[1];
-      }
-      return undefined;
-    };
+    const streamTags = parsed.streams?.find((stream) => stream.codec_type === 'audio')?.tags ?? {};
     return {
-      title: pick('title'),
-      artist: pick('artist'),
-      album: pick('album'),
+      ...metadataFromProbeTags({ ...streamTags, ...(parsed.format?.tags ?? {}) }),
       durationMs: parsed.format?.duration
         ? Math.round(Number(parsed.format.duration) * 1000)
         : undefined,
       format: parsed.format?.format_name,
     };
   } catch {
-    return {};
+    return null;
   }
 }
 
@@ -133,18 +127,29 @@ async function importAudioFile(
   const objectPath = path.join(OBJECTS_DIR, `${hash}${ext}`);
   if (!(await Bun.file(objectPath).exists())) await rename(file, objectPath);
   const probe = await probeAudio(objectPath);
+  const fromName = metadataFromFilename(path.basename(file));
   const db = requireDb();
   const [row] = await db
     .insert(musicTracks)
     .values({
       userId,
-      title: probe.title ?? fallback.title,
-      artist: probe.artist ?? fallback.artist ?? '',
-      album: probe.album ?? '',
-      durationMs: probe.durationMs ?? null,
+      title: probe?.title ?? fromName.title ?? fallback.title,
+      artist: probe?.artist ?? fromName.artist ?? fallback.artist ?? '',
+      album: probe?.album ?? fromName.album ?? '',
+      durationMs: probe?.durationMs ?? null,
+      isrc: probe?.isrc ?? null,
+      albumArtist: probe?.albumArtist ?? '',
+      composer: probe?.composer ?? '',
+      genre: probe?.genre ?? '',
+      year: probe?.year ?? null,
+      trackNo: probe?.trackNo ?? fromName.trackNo ?? null,
+      discNo: probe?.discNo ?? null,
+      rating: probe?.rating ?? 0,
+      bpm: probe?.bpm ?? null,
+      musicalKey: probe?.musicalKey ?? '',
       residency: 'server',
       location: objectPath,
-      format: probe.format ?? ext.slice(1),
+      format: probe?.format ?? ext.slice(1),
       sizeBytes: info.size,
       source: fallback.source,
     })
@@ -324,6 +329,15 @@ const trackInput = z.object({
   isrc: z.string().max(32).nullable().optional(),
   artworkUrl: z.string().max(2000).nullable().optional(),
   previewUrl: z.string().max(4000).nullable().optional(),
+  albumArtist: z.string().max(500).default(''),
+  composer: z.string().max(500).default(''),
+  genre: z.string().max(500).default(''),
+  year: z.number().int().min(1000).max(9999).nullable().optional(),
+  trackNo: z.number().int().min(1).max(9999).nullable().optional(),
+  discNo: z.number().int().min(1).max(999).nullable().optional(),
+  rating: z.number().int().min(0).max(5).default(0),
+  bpm: z.number().int().min(20).max(400).nullable().optional(),
+  musicalKey: z.string().max(32).default(''),
   externalRefs: z
     .array(z.object({ provider: z.string(), id: z.string(), url: z.string() }))
     .default([]),
@@ -423,6 +437,8 @@ export const musicRouter = t.router({
           album: input.album,
           durationMs: input.durationMs ?? null,
           artworkUrl: input.artworkUrl ?? null,
+          isrc: input.isrc ?? null,
+          ...normalizeMusicMetadata(input),
           residency: 'client',
           location: input.relPath,
           sizeBytes: input.sizeBytes ?? null,
@@ -544,6 +560,50 @@ export const musicRouter = t.router({
         .where(and(eq(musicTracks.id, input.id), eq(musicTracks.userId, ctx.session.user.id)));
       return { ok: true };
     }),
+  updateTrackMetadata: protectedProcedure
+    .input(
+      z.object({
+        ids: z.array(z.number().int()).min(1).max(500),
+        patch: z.record(
+          z.enum(MUSIC_METADATA_FIELDS),
+          z.union([z.string().max(2000), z.number(), z.null()]),
+        ),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const ids = await ownedTrackIds(ctx.session.user.id, input.ids);
+      if (!ids.length) throw new TRPCError({ code: 'NOT_FOUND', message: 'Tracks not found' });
+      const patch = normalizeMusicMetadataPatch(input.patch);
+      if (!Object.keys(patch).length)
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'No metadata changes' });
+      const db = requireDb();
+      const rows = await db
+        .update(musicTracks)
+        .set(patch)
+        .where(and(eq(musicTracks.userId, ctx.session.user.id), inArray(musicTracks.id, ids)))
+        .returning();
+      return { updated: rows.length, tracks: rows };
+    }),
+  metadataFacets: protectedProcedure.query(async ({ ctx }) => {
+    const db = requireDb();
+    const tracks = await db
+      .select()
+      .from(musicTracks)
+      .where(eq(musicTracks.userId, ctx.session.user.id));
+    const summarise = (facet: 'genre' | 'composer' | 'year' | 'decade') =>
+      groupMusicFacet(tracks, facet).map((group) => ({
+        label: group.label,
+        trackIds: group.tracks.map((track) => track.id),
+        count: group.tracks.length,
+        totalDurationMs: group.totalDurationMs,
+      }));
+    return {
+      genres: summarise('genre'),
+      composers: summarise('composer'),
+      years: summarise('year'),
+      decades: summarise('decade'),
+    };
+  }),
   playlists: protectedProcedure.query(async ({ ctx }) => {
     const db = requireDb();
     const rows = await db

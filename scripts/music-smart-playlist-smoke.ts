@@ -140,11 +140,7 @@ check(
 check(
   'limit random is deterministic within a day',
   ids(
-    evaluateSmartPlaylist(
-      tracks,
-      { match: 'all', rules: [], limit: 2, limitBy: 'random' },
-      now,
-    ),
+    evaluateSmartPlaylist(tracks, { match: 'all', rules: [], limit: 2, limitBy: 'random' }, now),
   ) ===
     ids(
       evaluateSmartPlaylist(
@@ -154,16 +150,19 @@ check(
       ),
     ),
 );
-check('lossless formats', isLosslessFormat('FLAC') && !isLosslessFormat('mp3') && !isLosslessFormat(null));
+check(
+  'lossless formats',
+  isLosslessFormat('FLAC') && !isLosslessFormat('mp3') && !isLosslessFormat(null),
+);
 check(
   'templates evaluate',
   SMART_PLAYLIST_TEMPLATES.every(
     (template) => evaluateSmartPlaylist(tracks, template.rules, now).length >= 0,
-  ) && SMART_PLAYLIST_TEMPLATES.length === 6,
+  ) && SMART_PLAYLIST_TEMPLATES.length === 7,
 );
 check(
   'parse rejects bad field',
-  parseSmartPlaylistRules({ rules: [{ field: 'bpm', operator: 'is', value: 1 }] }) === null,
+  parseSmartPlaylistRules({ rules: [{ field: 'notAField', operator: 'is', value: 1 }] }) === null,
 );
 check(
   'parse clamps limit + defaults',

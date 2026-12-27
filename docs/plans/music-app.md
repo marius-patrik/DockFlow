@@ -1,6 +1,19 @@
 # Plan + contract: Music app (Spotify + Apple Music parity, personal files)
 
-Status: slice 5 (smart playlists) implemented 2026-12-27: rule builder
+Status: slice 6 (metadata power) implemented 2026-12-27: album-artist/
+composer/genre/year/track/disc/rating/BPM/musical-key columns (db:push
+required on merge), ffprobe tag extraction (ID3/Vorbis/MP4 names) +
+filename-pattern fallback on import, single + batch tag editor
+(multi-select, common values, touched-fields-only, per-field clear,
+star rating), Genres/Composers/Years views with decade chips,
+album-artist grouping with disc/track order, metadata search/sort
+(year/genre/rating), genre/decade/rating statistics, metadata in
+CSV/JSON export, smart-playlist fields genre/composer/album-artist/
+year/rating/BPM/key + Top rated template (7 templates),
+`music.updateTrackMetadata`/`music.metadataFacets` auto-MCP. Pure
+logic `src/lib/music-metadata.ts`, verified
+`scripts/music-metadata-smoke.ts` (7 checks). 8 parity boxes flipped
+(55 checked / 433 open). Slice 5 (smart playlists) implemented 2026-12-27: rule builder
 (field/operator/value, all/any), live server evaluation over library +
 play history (`kind`/`rules` on music_playlists, trackIds resolved on
 read), limit by most/least recent/most played/day-seeded random,

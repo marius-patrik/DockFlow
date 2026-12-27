@@ -1015,3 +1015,10 @@ Older entries: `docs/maintenance-log-archive.md`.
   Contract `docs/plans/ux-phase7.md`; §17 box annotated partial
   (OTP paste awaits an OTP flow; headless screenshot pending).
   Client-only, hard-reload after merge.
+- 2026-12-27: Music slice 6 (metadata power): metadata columns on
+  `music_tracks` (album artist/composer/genre/year/track/disc/rating/
+  BPM/key; db:push on merge), ffprobe tag + filename-pattern import,
+  single/batch tag editor, Genres/Composers/Years views, metadata
+  search/sort/stats/export, smart fields + Top rated template,
+  `music.updateTrackMetadata`/`metadataFacets` auto-MCP. Verified
+  `scripts/music-metadata-smoke.ts` (7 checks). Parity 55/488.

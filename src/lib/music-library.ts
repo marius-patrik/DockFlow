@@ -17,19 +17,25 @@ export interface LibraryTrackLike {
   format: string | null;
   sizeBytes: number | null;
   favourite: boolean;
+  albumArtist?: string;
+  composer?: string;
+  genre?: string;
+  year?: number | null;
+  trackNo?: number | null;
+  discNo?: number | null;
+  rating?: number;
+  bpm?: number | null;
+  musicalKey?: string;
   createdAt: string | Date;
 }
 
-export type LibrarySort = 'title' | 'artist' | 'album' | 'duration' | 'dateAdded';
+export type LibrarySort =
+  'title' | 'artist' | 'album' | 'duration' | 'dateAdded' | 'year' | 'rating' | 'genre';
 
 /** Lowercase + strip diacritics so "yzomandias" matches "Yzomandias" and
  *  Czech/Slovak titles match without accents. */
 export function foldLibraryText(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .toLowerCase()
-    .trim();
+  return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 }
 
 export function searchLibrary<T extends LibraryTrackLike>(tracks: T[], query: string): T[] {
@@ -37,13 +43,16 @@ export function searchLibrary<T extends LibraryTrackLike>(tracks: T[], query: st
   if (!folded) return tracks;
   const terms = folded.split(/\s+/);
   return tracks.filter((track) => {
-    const haystack = foldLibraryText(`${track.title} ${track.artist} ${track.album}`);
+    const haystack = foldLibraryText(
+      `${track.title} ${track.artist} ${track.album} ${track.albumArtist ?? ''} ${track.composer ?? ''} ${track.genre ?? ''} ${track.year ?? ''} ${track.musicalKey ?? ''}`,
+    );
     return terms.every((term) => haystack.includes(term));
   });
 }
 
 function createdMs(track: LibraryTrackLike): number {
-  const value = track.createdAt instanceof Date ? track.createdAt.getTime() : Date.parse(track.createdAt);
+  const value =
+    track.createdAt instanceof Date ? track.createdAt.getTime() : Date.parse(track.createdAt);
   return Number.isFinite(value) ? value : 0;
 }
 
@@ -57,6 +66,20 @@ export function sortLibraryTracks<T extends LibraryTrackLike>(tracks: T[], sort:
         return byText(a.album, b.album) || byText(a.artist, b.artist) || byText(a.title, b.title);
       case 'duration':
         return (a.durationMs ?? 0) - (b.durationMs ?? 0) || byText(a.title, b.title);
+      case 'year':
+        return (
+          (b.year ?? 0) - (a.year ?? 0) ||
+          byText(a.album, b.album) ||
+          (a.trackNo ?? 0) - (b.trackNo ?? 0)
+        );
+      case 'rating':
+        return (b.rating ?? 0) - (a.rating ?? 0) || byText(a.title, b.title);
+      case 'genre':
+        return (
+          byText(a.genre ?? '', b.genre ?? '') ||
+          byText(a.artist, b.artist) ||
+          byText(a.title, b.title)
+        );
       case 'dateAdded':
         return createdMs(b) - createdMs(a) || byText(a.title, b.title);
       default:
@@ -78,11 +101,12 @@ export function groupAlbums<T extends LibraryTrackLike>(tracks: T[]): AlbumGroup
   const groups = new Map<string, AlbumGroup<T>>();
   for (const track of tracks) {
     const album = track.album.trim() || 'Unknown album';
-    const key = `${foldLibraryText(track.artist)}|${foldLibraryText(album)}`;
+    const albumArtist = track.albumArtist?.trim() || track.artist;
+    const key = `${foldLibraryText(albumArtist)}|${foldLibraryText(album)}`;
     const group = groups.get(key) ?? {
       key,
       album,
-      artist: track.artist,
+      artist: albumArtist,
       artworkUrl: track.artworkUrl,
       tracks: [],
       totalDurationMs: 0,
@@ -91,6 +115,11 @@ export function groupAlbums<T extends LibraryTrackLike>(tracks: T[]): AlbumGroup
     group.totalDurationMs += track.durationMs ?? 0;
     if (!group.artworkUrl && track.artworkUrl) group.artworkUrl = track.artworkUrl;
     groups.set(key, group);
+  }
+  for (const group of groups.values()) {
+    group.tracks.sort(
+      (a, b) => (a.discNo ?? 1) - (b.discNo ?? 1) || (a.trackNo ?? 9999) - (b.trackNo ?? 9999),
+    );
   }
   return [...groups.values()].sort((a, b) =>
     foldLibraryText(a.album).localeCompare(foldLibraryText(b.album)),
@@ -141,11 +170,19 @@ export interface LibraryStatistics {
   totalSizeBytes: number;
   byResidency: Record<string, number>;
   byFormat: Record<string, number>;
+  byGenre: Record<string, number>;
+  byDecade: Record<string, number>;
+  ratedCount: number;
+  averageRating: number;
 }
 
 export function libraryStatistics(tracks: LibraryTrackLike[]): LibraryStatistics {
   const byResidency: Record<string, number> = {};
   const byFormat: Record<string, number> = {};
+  const byGenre: Record<string, number> = {};
+  const byDecade: Record<string, number> = {};
+  let ratedCount = 0;
+  let ratingTotal = 0;
   let totalDurationMs = 0;
   let totalSizeBytes = 0;
   let favouriteCount = 0;
@@ -156,6 +193,14 @@ export function libraryStatistics(tracks: LibraryTrackLike[]): LibraryStatistics
     byResidency[track.residency] = (byResidency[track.residency] ?? 0) + 1;
     const format = (track.format ?? 'unknown').toLowerCase();
     byFormat[format] = (byFormat[format] ?? 0) + 1;
+    const genre = track.genre?.trim() || 'Unknown genre';
+    byGenre[genre] = (byGenre[genre] ?? 0) + 1;
+    const decade = track.year ? `${Math.floor(track.year / 10) * 10}s` : 'Unknown decade';
+    byDecade[decade] = (byDecade[decade] ?? 0) + 1;
+    if ((track.rating ?? 0) > 0) {
+      ratedCount += 1;
+      ratingTotal += track.rating ?? 0;
+    }
   }
   return {
     trackCount: tracks.length,
@@ -166,6 +211,10 @@ export function libraryStatistics(tracks: LibraryTrackLike[]): LibraryStatistics
     totalSizeBytes,
     byResidency,
     byFormat,
+    byGenre,
+    byDecade,
+    ratedCount,
+    averageRating: ratedCount ? ratingTotal / ratedCount : 0,
   };
 }
 
@@ -178,7 +227,11 @@ export function rankByPlays<T extends LibraryTrackLike>(
   return tracks
     .map((track) => ({ track, plays: plays.get(track.id) ?? 0 }))
     .filter((entry) => entry.plays > 0)
-    .sort((a, b) => b.plays - a.plays || foldLibraryText(a.track.title).localeCompare(foldLibraryText(b.track.title)))
+    .sort(
+      (a, b) =>
+        b.plays - a.plays ||
+        foldLibraryText(a.track.title).localeCompare(foldLibraryText(b.track.title)),
+    )
     .slice(0, limit);
 }
 
@@ -236,6 +289,15 @@ export function exportTrackList(
           durationMs: t.durationMs,
           residency: t.residency,
           format: t.format,
+          albumArtist: t.albumArtist ?? '',
+          composer: t.composer ?? '',
+          genre: t.genre ?? '',
+          year: t.year ?? null,
+          trackNo: t.trackNo ?? null,
+          discNo: t.discNo ?? null,
+          rating: t.rating ?? 0,
+          bpm: t.bpm ?? null,
+          musicalKey: t.musicalKey ?? '',
         })),
       },
       null,
@@ -244,11 +306,30 @@ export function exportTrackList(
   }
   if (format === 'csv') {
     const rows = tracks.map((t) =>
-      [t.title, t.artist, t.album, String(t.durationMs ?? ''), t.residency, t.format ?? '']
+      [
+        t.title,
+        t.artist,
+        t.album,
+        t.albumArtist ?? '',
+        t.composer ?? '',
+        t.genre ?? '',
+        String(t.year ?? ''),
+        String(t.trackNo ?? ''),
+        String(t.discNo ?? ''),
+        String(t.rating ?? 0),
+        String(t.bpm ?? ''),
+        t.musicalKey ?? '',
+        String(t.durationMs ?? ''),
+        t.residency,
+        t.format ?? '',
+      ]
         .map(csvCell)
         .join(','),
     );
-    return ['title,artist,album,durationMs,residency,format', ...rows].join('\n');
+    return [
+      'title,artist,album,albumArtist,composer,genre,year,trackNo,discNo,rating,bpm,musicalKey,durationMs,residency,format',
+      ...rows,
+    ].join('\n');
   }
   const lines = ['#EXTM3U', `#PLAYLIST:${name}`];
   for (const track of tracks) {
