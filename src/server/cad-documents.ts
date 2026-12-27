@@ -15,6 +15,7 @@ import {
   searchCadLibrary,
   validateCustomProperties,
 } from '../lib/cad/documents';
+import { CAD_VERSION_PREFIX, isCadVersionRowName } from '../lib/cad/versioning';
 import type { CadDesign, CadDocumentMeta } from '../lib/cad-types';
 import { designInput, documentMetaInput } from './cad-input';
 import { protectedProcedure, requireDb, t } from './procedure';
@@ -62,7 +63,7 @@ async function ownedRows(userId: string): Promise<Row[]> {
     .from(cadDesigns)
     .where(eq(cadDesigns.userId, userId))
     .orderBy(desc(cadDesigns.updatedAt));
-  return rows.filter((row) => !isRecoveryRow(row));
+  return rows.filter((row) => !isRecoveryRow(row) && !isCadVersionRowName(row.name));
 }
 
 async function ownedRow(userId: string, id: number): Promise<Row> {
@@ -72,7 +73,7 @@ async function ownedRow(userId: string, id: number): Promise<Row> {
     .from(cadDesigns)
     .where(and(eq(cadDesigns.id, id), eq(cadDesigns.userId, userId)))
     .limit(1);
-  if (!row || isRecoveryRow(row)) {
+  if (!row || isRecoveryRow(row) || isCadVersionRowName(row.name)) {
     throw new TRPCError({ code: 'NOT_FOUND', message: 'Design not found' });
   }
   return row;
@@ -230,6 +231,14 @@ export const cadDocumentsRouter = t.router({
         and(
           eq(cadDesigns.userId, ctx.session.user.id),
           eq(cadDesigns.name, `${CAD_RECOVERY_PREFIX}${row.id}`),
+        ),
+      );
+    await db
+      .delete(cadDesigns)
+      .where(
+        and(
+          eq(cadDesigns.userId, ctx.session.user.id),
+          like(cadDesigns.name, `${CAD_VERSION_PREFIX}${row.id}:%`),
         ),
       );
     return { purged: true };

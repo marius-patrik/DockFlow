@@ -3552,3 +3552,14 @@ Older entries: `docs/maintenance-log-archive.md`.
   in the edit-mode overlay with readout in the probe section; VS Code
   ships 22px in both modes as data. STYLING-ENGINE 185/51 on this
   base; unit tests 5/5 new. Client-only.
+- 2026-12-27: CAD parity slice 20 §1 versioning & branching
+  (contract `docs/plans/cad-versioning.md`): hidden version snapshot
+  rows, every create/save a version (hash-deduped, author stamped),
+  preview/restore/annotate/milestone, feature+parameter compare with
+  highlight set, copy-on-write branch, feature-level three-way merge
+  with conflict report + ours/theirs resolutions, external-reference
+  version pinning honoured in assembly recompute, out-of-date
+  warning + update-all with diff summary, where-used; purge deletes
+  version rows; `cad.versioning.*` 13 procedures auto-MCP, Versions
+  sidebar section EN/CS/SK. Parity 370 → 381 checked / 338 open;
+  unit tests 9/9, cad-smoke all ok.

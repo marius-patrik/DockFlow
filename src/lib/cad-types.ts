@@ -883,11 +883,38 @@ export interface CadDocumentMeta {
   autosave: { enabled: boolean; intervalMinutes: number };
 }
 
+/** Version snapshot metadata (parity §1); snapshot rows only.
+ * Engine in `cad/versioning`. */
+export interface CadVersionInfo {
+  designId: number;
+  version: number;
+  branch: string;
+  authorId: string;
+  authorName: string;
+  comment: string;
+  milestone: boolean;
+  source: 'save' | 'manual' | 'restore' | 'branch' | 'merge';
+  createdAt: string;
+  contentHash: string;
+}
+
+/** Versioning state on a live design (parity §1): branch identity,
+ * fork point, and pinned external-reference versions by definition id. */
+export interface CadVersioning {
+  branchName: string;
+  branchedFrom?: { designId: number; version: number; branch: string } | undefined;
+  referencePins: Record<string, { designId: number; version: number }>;
+}
+
 export interface CadDesign {
   version: 1;
   units: 'mm';
   /** Document metadata (parity §1). */
   documentMeta?: CadDocumentMeta | undefined;
+  /** Version snapshot metadata (parity §1); snapshot rows only. */
+  versionInfo?: CadVersionInfo | undefined;
+  /** Branch + reference-pin state (parity §1). */
+  versioning?: CadVersioning | undefined;
   /** Timeline marker: only the first N features recompute (parity §9). */
   timelineMarker?: number | undefined;
   featureGroups?: CadFeatureGroup[] | undefined;
