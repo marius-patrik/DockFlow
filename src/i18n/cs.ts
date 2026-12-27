@@ -1283,6 +1283,18 @@ export default {
       historyCleared: 'Historie sledování vymazána ({{count}} položek).',
       redactPreview: 'Vložte URL streamu pro náhled redakce…',
     },
+    performance: {
+      title: 'Výkon a spolehlivost',
+      budgets:
+        'Limity: přímý start <{{direct}} ms, remux <{{remux}} ms, první segment transkódování <{{transcode}} ms, posun <{{seek}} ms (p95).',
+      cacheUsage: 'Cache segmentů {{used}} z limitu {{cap}} · {{slots}} kódovacích slotů.',
+      samplesPlaceholder: 'Vzorky přímého startu v ms, např. 210 340 480…',
+      assessment: '{{count}} vzorků, p95 {{p95}} ms — {{verdict}}.',
+      withinBudget: 'v limitu',
+      overBudget: 'nad limitem',
+      realtimeFactor: 'Rychlost kódování 4K HEVC (× realtime)',
+      cost: 'Odhad ceny transkódování',
+    },
   },
   problems: {
     title: 'Problémy',

@@ -1291,6 +1291,18 @@ export const resources = {
           historyCleared: 'Watch history cleared ({{count}} items).',
           redactPreview: 'Paste a stream URL to preview redaction…',
         },
+        performance: {
+          title: 'Performance & reliability',
+          budgets:
+            'Budgets: direct start <{{direct}} ms, remux <{{remux}} ms, transcode first segment <{{transcode}} ms, seek <{{seek}} ms (p95).',
+          cacheUsage: 'Segment cache {{used}} of {{cap}} cap · {{slots}} encoder slots.',
+          samplesPlaceholder: 'Direct-start samples in ms, e.g. 210 340 480…',
+          assessment: '{{count}} samples, p95 {{p95}} ms — {{verdict}}.',
+          withinBudget: 'within budget',
+          overBudget: 'over budget',
+          realtimeFactor: '4K HEVC encode speed (× realtime)',
+          cost: 'Transcode cost estimate',
+        },
       },
       problems: {
         title: 'Problems',
