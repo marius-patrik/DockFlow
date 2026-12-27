@@ -5169,3 +5169,11 @@ Older entries: `docs/maintenance-log-archive.md`.
   muted icons, tighter menu gap, language value right-aligned)
   after Patrik screenshot feedback.
 - 2026-12-27: Location selector selection icon moved right of the label by default (`general.locationSwitcherIconPosition` left|right, theme-managed, Settings → Layout); pure resolver `src/lib/location-switcher-icon-position.ts` + unit tests.
+- 2026-12-27: Document §13 Styles & style sets slice (branch
+  `agent/document-stylesets`): 83-style built-in catalogue (Heading/
+  TOC/Index 1–9, latent until used), linked paragraph↔character
+  twins, 12 style sets with apply/reset/save-as persisted per
+  document, precedence + clear-direct/clear-style semantics, style
+  separator, `document.styles.*` auto-MCP, styles.xml emit/parse
+  round-trip. Parity 304→319 checked (table/list galleries stay
+  with §14/§15).

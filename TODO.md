@@ -74,8 +74,8 @@ order.
       fix PR, 45 discussion comment actions, 46 review comment
       edit/delete/reactions: 171/5; remaining 5 boxes have no
       GitHub API)
-- [ ] **15** Document next (§5 Design, §6 Layout, §7 References
-      built merge-pending: 192/599 on stack)
+- [ ] **15** Document next (§5 Design, §7 References, §8 Mailings,
+      §12 Sections, §13 Styles & style sets built merge-pending)
 - [ ] **16** Vector 28 (27+28 merged/built: 431/283, §18 view)
 - [ ] **17** 3D 32 (29 physics + 30 rigging + 31 animation merged; §14 grease pencil next)
 - [ ] **18** CAD 26 (21–25 merged: 481/237)
@@ -122,8 +122,8 @@ merge.
       presence transport, learned matting), flip compound clauses
 - [ ] **34** 3D Model 0/715 — same convention, slices 1–31 built/merged;
       curve/volume nodes, simulation/repeat zones, image scopes
-- [ ] **35** Document 162/627 merged (192/599 on stack) — §8
-      Mailings, §9 Review, sections
+- [ ] **35** Document 319/470 on §13 branch (304/485 on main) — §14
+      Tables next after merge queue
 - [ ] **36** VS Code 186/467 merged (272/379 on stack) — long-tail
       keys, debug/testing/extensions, Light Modern + visual suite,
       Codicons/Seti decision

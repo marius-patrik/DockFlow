@@ -1,6 +1,6 @@
 # Document styles & style sets (§13) — contract
 
-Status: building 2026-12-27 (Word parity §13, 17 boxes; table/list
+Status: landed 2026-12-27 (319 checked / 470 open on this branch) (Word parity §13, 17 boxes; table/list
 style galleries stay with §14/§15).
 
 ## Model

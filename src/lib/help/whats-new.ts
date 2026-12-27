@@ -1389,4 +1389,10 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Video Effects & filters: named catalogue, chain editor with presets and CPU cost, threshold, channel matrix, live adjustments',
     surface: 'Video panel',
   },
+  {
+    date: '2026-12-27',
+    title:
+      'Document Styles: full Word catalogue, style-set gallery (Default to Word 2013), latent/linked styles, clear-direct vs clear-style, style separator',
+    surface: 'Document panel',
+  },
 ];
