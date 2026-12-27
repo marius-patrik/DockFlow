@@ -9,6 +9,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'More VS Code theme colours resolve exactly in the editor: inactive selection, word highlight, whitespace, active indent guide, bracket match, error/warning/info squiggles, gutter change bars, minimap and its slider, hover and suggest widgets — dedicated theme variables any profile can set, Dark Modern values in the VS Code profile',
+    surface: 'Settings / Themes / Editor',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'More VS Code theme colours resolve exactly: list highlight, button hover, menu and quick-input selection, notification centre header, breadcrumbs, tree indent guides and git decoration colours in Explorer — dedicated theme variables any profile can set, Dark Modern values in the VS Code profile',
     surface: 'Settings / Themes / Explorer',
   },

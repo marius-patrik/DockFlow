@@ -563,23 +563,23 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `editorLineNumber.activeForeground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editorCursor.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editor.selectionBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `editor.inactiveSelectionBackground`
-- [ ] Colour key `editor.wordHighlightBackground`
+- [x] Colour key `editor.inactiveSelectionBackground` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editor.wordHighlightBackground` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `editor.findMatchBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editor.findMatchHighlightBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editor.lineHighlightBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `editorWhitespace.foreground`
+- [x] Colour key `editorWhitespace.foreground` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `editorIndentGuide.background1` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `editorIndentGuide.activeBackground1`
-- [ ] Colour key `editorBracketMatch.background`
-- [ ] Colour key `editorBracketMatch.border`
-- [ ] Colour key `editorError.foreground`
-- [ ] Colour key `editorWarning.foreground`
-- [ ] Colour key `editorInfo.foreground`
-- [ ] Colour key `editorGutter.background`
-- [ ] Colour key `editorGutter.modifiedBackground`
-- [ ] Colour key `editorGutter.addedBackground`
-- [ ] Colour key `editorGutter.deletedBackground`
+- [x] Colour key `editorIndentGuide.activeBackground1` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorBracketMatch.background` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorBracketMatch.border` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorError.foreground` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorWarning.foreground` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorInfo.foreground` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorGutter.background` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorGutter.modifiedBackground` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorGutter.addedBackground` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorGutter.deletedBackground` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `tab.activeBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `tab.inactiveBackground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `tab.activeForeground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
@@ -625,8 +625,8 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `scrollbarSlider.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `scrollbarSlider.hoverBackground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
 - [x] Colour key `scrollbarSlider.activeBackground` — 2026-12-27 colour keys batch 2 (docs/plans/vscode-color-keys-batch2.md): dedicated general theme var + CSS consumer, VS Code profile sets exact Dark Modern hex, unit-tested
-- [ ] Colour key `minimap.background`
-- [ ] Colour key `minimapSlider.background`
+- [x] Colour key `minimap.background` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `minimapSlider.background` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [x] Colour key `terminal.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `terminal.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `terminalCursor.foreground` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
@@ -663,9 +663,9 @@ yet (minimap, peek, debug, testing, merge, gutter, bracket match…).
 - [x] Colour key `breadcrumb.focusForeground` — 2026-12-27 next16 batch 3 (docs/plans/vscode-color-keys-batch3.md): dedicated general theme var + consumer, exact Dark Modern value
 - [x] Colour key `editorWidget.background` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
 - [x] Colour key `editorWidget.border` — 2026-12-27 mapped in `src/lib/vscode-color-map.ts`, VS Code profile sets exact Dark Modern hex on the shared var, unit-tested
-- [ ] Colour key `editorHoverWidget.background`
-- [ ] Colour key `editorSuggestWidget.background`
-- [ ] Colour key `editorSuggestWidget.selectedBackground`
+- [x] Colour key `editorHoverWidget.background` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorSuggestWidget.background` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
+- [x] Colour key `editorSuggestWidget.selectedBackground` — 2026-12-27 next17 batch 4 (docs/plans/vscode-color-keys-batch4.md): dedicated general theme var + Monaco consumer, exact Dark Modern value
 - [ ] Colour key `peekView.border`
 - [ ] Colour key `peekViewEditor.background`
 - [ ] Colour key `peekViewResult.background`

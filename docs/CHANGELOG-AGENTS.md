@@ -4175,3 +4175,13 @@ Older entries: `docs/maintenance-log-archive.md`.
   hardcoded emerald/amber utilities); stock defaults alias the replaced
   vars; also repaired a fused comment fragment in the light CSS block.
   Unit tests 7/7 vscode-color-keys. Parity 331 -> 345 checked / 306 open.
+- 2026-12-27: VS Code next17 colour keys batch 4 (§29, plan
+  `docs/plans/vscode-color-keys-batch4.md`, stacked on next16): 18
+  editor-surface keys get dedicated general theme vars + Monaco
+  consumers (palette fields replace inline derivations in
+  build-monaco-theme / build-monaco-widget-colors) + registry entries +
+  exact Dark Modern profile values (inactive selection, word highlight,
+  whitespace, active indent guide, bracket match, error/warning/info,
+  gutter + change bars, minimap + slider, hover/suggest widgets);
+  stock defaults alias the replaced derivations. Unit tests 8/8
+  vscode-color-keys. Parity 345 -> 363 checked / 288 open.
