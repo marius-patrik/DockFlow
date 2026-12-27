@@ -4084,3 +4084,4 @@ Older entries: `docs/maintenance-log-archive.md`.
   `illustrator.*` auto-MCP procedures. Verified unit tests 12/12 new
   (38/38 combined), illustrator smoke all ok incl. slice-22 checks.
   Parity 361 → 372/714 checked.
+- Code-quality: `src/server/music-social.ts` (776 → 12) split one function per file into `src/server/music-social/` (helpers + profile/share/interaction procedure groups, original order, 17 procedures); migration barrel, importers untouched. Verified unit 11/11 combined, music-social smoke all ok, Biome clean apart from pre-existing complexity warning.
