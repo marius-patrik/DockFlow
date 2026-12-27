@@ -742,7 +742,7 @@ export function SimulationPanel({
           ))}
         </div>
         {outcome?.warnings.map((warning) => (
-          <p key={warning} className="text-xs text-amber-500">
+          <p key={warning} className="text-xs text-[var(--warning)]">
             {warning}
           </p>
         ))}

@@ -776,7 +776,7 @@ svg.lucide.size-12,
   --statusbar-remote-background: var(--primary);
   --statusbar-remote-foreground: var(--primary-foreground);
   --statusbar-attention-background: var(--warning);
-  --statusbar-attention-foreground: var(--warning-foreground, var(--foreground));
+  --statusbar-attention-foreground: oklch(0.205 0 0);
   --omnibar-width-header: 24rem;
   --omnibar-width-statusbar: 18rem;
   --omnibar-min-width: 0px;
@@ -861,7 +861,7 @@ svg.lucide.size-12,
   --segmented-background: var(--muted);
   --segmented-radius: var(--radius-lg);
   --segmented-padding: 3px;
-  --segmented-foreground: color-mix(in oklch, var(--foreground) 60%, transparent);
+  --segmented-foreground: color-mix(in oklch, var(--foreground) 75%, transparent);
   --segmented-trigger-radius: var(--radius-md);
   --segmented-active-background: var(--background);
   --segmented-active-foreground: var(--foreground);

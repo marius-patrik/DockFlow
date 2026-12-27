@@ -7,7 +7,6 @@
  */
 
 export const SOUT_DESTINATION_KINDS = ['hls', 'http', 'push'] as const;
-export type SoutDestinationKind = (typeof SOUT_DESTINATION_KINDS)[number];
 
 export interface SoutDestination {
   scheme: string;

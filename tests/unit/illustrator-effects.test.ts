@@ -14,11 +14,7 @@ import {
   reverseBlend,
   updateRepeat,
 } from '../../src/lib/illustrator/containers';
-import {
-  defaultEffect,
-  EFFECT_CATALOG,
-  EFFECT_LABELS,
-} from '../../src/lib/illustrator/effect-catalog';
+import { defaultEffect } from '../../src/lib/illustrator/effect-catalog';
 import {
   applyEffectToSelection,
   applyGeometryEffect,

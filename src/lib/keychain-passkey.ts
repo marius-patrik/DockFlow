@@ -18,18 +18,11 @@
  * the integration notes.
  */
 
-export type { KeychainBridgeKind, KeychainBridgeMessage } from './keychain-passkey/bridge-protocol';
-export { KEYCHAIN_HOST_SOURCE, KEYCHAIN_MESSAGE_SOURCE } from './keychain-passkey/bridge-protocol';
+export { KEYCHAIN_HOST_SOURCE } from './keychain-passkey/bridge-protocol';
 export { buildPasskeyInjectionScript } from './keychain-passkey/build-passkey-injection-script';
-export { cosePublicKey } from './keychain-passkey/cose-public-key';
 export { createPasskeyCredential } from './keychain-passkey/create-passkey-credential';
 export { ecdsaRawToDer } from './keychain-passkey/ecdsa-raw-to-der';
 export { getPasskeyAssertion } from './keychain-passkey/get-passkey-assertion';
 export { isKeychainBridgeMessage } from './keychain-passkey/is-keychain-bridge-message';
 export { parseAuthenticatorData } from './keychain-passkey/parse-authenticator-data';
-export type {
-  PasskeyCreateRequest,
-  PasskeyCreateResult,
-  PasskeyGetRequest,
-  PasskeyGetResult,
-} from './keychain-passkey/passkey-types';
+export type { PasskeyCreateRequest, PasskeyGetRequest } from './keychain-passkey/passkey-types';

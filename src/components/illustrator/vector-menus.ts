@@ -196,9 +196,7 @@ export function buildVectorMenuItems(ctx: VectorMenuContext): ToolbarAction[] {
           onSelect: () =>
             applyToSelection('Average anchors', (nodes) =>
               nodes.map((n) =>
-                n.kind === 'path'
-                  ? { ...n, subpaths: averageAnchors(n.subpaths, 'both') }
-                  : n,
+                n.kind === 'path' ? { ...n, subpaths: averageAnchors(n.subpaths, 'both') } : n,
               ),
             ),
         },

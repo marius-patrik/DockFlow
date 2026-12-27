@@ -72,7 +72,7 @@ describe('property: context caps hold for arbitrary bodies', () => {
       expect(contextBodyBytes(capped.body)).toBeLessThanOrEqual(CONTEXT_ITEM_CAP_BYTES);
       if (contextBodyBytes(body) <= CONTEXT_ITEM_CAP_BYTES) expect(capped.body).toBe(body);
     }
-  });
+  }, 30_000);
   test('capContextItems total never exceeds send cap (100 cases)', () => {
     for (let i = 0; i < 100; i++) {
       const items = Array.from({ length: 1 + int(10) }, () => item('x'.repeat(int(150_000))));

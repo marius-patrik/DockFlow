@@ -216,10 +216,6 @@ export function displayStyle(state: DisplayState, nativeAspect: number | null): 
   return { objectFit, transform: parts.join(' ') };
 }
 
-export function isDefaultDisplay(state: DisplayState): boolean {
-  return JSON.stringify(normalizeDisplay(state)) === JSON.stringify(DEFAULT_DISPLAY);
-}
-
 // ----------------------------------------------------------------- effects
 
 export const DEINTERLACE_MODES = [

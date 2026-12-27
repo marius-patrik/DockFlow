@@ -19,15 +19,7 @@ import {
 import { findMaterial } from './materials';
 import { sheetMetalFlatPattern } from './sheet-metal';
 
-export {
-  drawingBendRows,
-  drawingBomRows,
-  drawingHoleRows,
-  fitDeviations,
-  generalToleranceMm,
-  holeCallout,
-  renumberBalloons,
-} from './drawing-tables';
+export { fitDeviations, generalToleranceMm, renumberBalloons } from './drawing-tables';
 
 /**
  * Drawing engine (Fusion parity §14): sheets/title blocks/borders,

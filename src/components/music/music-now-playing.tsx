@@ -557,7 +557,7 @@ export function MusicNowPlayingView(props: Props) {
               <div className="flex max-h-64 flex-col gap-1 overflow-y-auto">
                 {syncedLines.map((line, index) => (
                   <button
-                    key={`${line.atMs}-${index}`}
+                    key={`${line.atMs}-${line.text}`}
                     type="button"
                     className={`text-left ${index === activeLine ? 'text-lg font-semibold' : 'text-sm text-muted-foreground'}`}
                     style={index === activeLine ? { color: accent } : undefined}

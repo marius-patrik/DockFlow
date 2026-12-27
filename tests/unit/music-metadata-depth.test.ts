@@ -4,6 +4,7 @@ import {
   albumGroupingKey,
   deriveSortName,
   extendedMetadataFromProbeTags,
+  FOLDER_ARTWORK_STEMS,
   filenameFromMetadata,
   genreTree,
   metadataConflicts,
@@ -12,7 +13,6 @@ import {
   normalizeGenre,
   parseMusicBrainzRecordingSearch,
   pickArtworkFilename,
-  FOLDER_ARTWORK_STEMS,
   splitArtists,
 } from '../../src/lib/music-metadata-depth';
 

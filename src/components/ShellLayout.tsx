@@ -33,6 +33,7 @@ import { GripVertical } from '@/components/AnimatedIcon';
 import { SHELL_ELEMENT_RENDERERS } from '@/components/shell-elements';
 import { useSidebar } from '@/components/ui/sidebar';
 import { applyShellLayout } from '@/lib/apply-shell-layout';
+import { useSetting } from '@/lib/settings';
 import {
   findShellInstance,
   SHELL_ELEMENT_MAP,

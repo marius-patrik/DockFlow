@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { normalizeExtendedMetadata } from '../../lib/music-metadata-depth';
 import type { musicTracks } from '../../db/schema';
+import { normalizeExtendedMetadata } from '../../lib/music-metadata-depth';
 
 type TrackRow = typeof musicTracks.$inferSelect;
 

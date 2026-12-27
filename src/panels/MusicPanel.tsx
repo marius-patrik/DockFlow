@@ -156,6 +156,24 @@ function formatDuration(ms: number | null | undefined): string {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 }
 
+function MusicCommandBinding({
+  def,
+  handlerRef,
+}: {
+  def: (typeof MUSIC_COMMANDS)[number];
+  handlerRef: { current: (command: MusicShellCommand) => void };
+}) {
+  const { t } = useTranslation();
+  useKeyCommand({
+    id: def.id,
+    label: t(def.labelKey),
+    category: t('music.title'),
+    defaultBinding: def.defaultBinding,
+    handler: () => handlerRef.current(def.command),
+  });
+  return null;
+}
+
 export function MusicPanel() {
   const { t } = useTranslation();
   const trpc = useTRPC();
@@ -234,11 +252,8 @@ export function MusicPanel() {
   const autoplayBusyRef = useRef(false);
   // Slice 20: canonical music.* shell settings, re-read when the view
   // changes so edits in Music → Settings apply without a reload.
-  const musicSettings = useMemo(
-    () => resolveMusicSettings(getSettingsValues()),
-    // biome-ignore lint/correctness/useExhaustiveDependencies: re-read on view change by design
-    [view],
-  );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: re-read on view change by design
+  const musicSettings = useMemo(() => resolveMusicSettings(getSettingsValues()), [view]);
   const streamUrlFor = useCallback(
     (trackId: number) =>
       musicStreamUrl(
@@ -444,7 +459,7 @@ export function MusicPanel() {
   useEffect(() => {
     localStorage.setItem('dockflow.music.playback', JSON.stringify(prefs));
     const audio = audioRef.current;
-    if (audio) {
+    if (audio && nowPlaying) {
       audio.volume = prefs.volume;
       audio.muted = prefs.muted;
       audio.playbackRate = prefs.speed;
@@ -456,7 +471,7 @@ export function MusicPanel() {
   }, [prefs, nowPlaying]);
 
   useEffect(() => {
-    if (!sleepTimer || sleepTimer.kind !== 'minutes') return;
+    if (sleepTimer?.kind !== 'minutes') return;
     const timer = setInterval(() => {
       if (sleepTimerExpired(sleepTimer, Date.now())) {
         audioRef.current?.pause();
@@ -529,21 +544,24 @@ export function MusicPanel() {
     [library.data],
   );
 
-  const queueItemFor = (track: {
-    id: number;
-    title: string;
-    artist: string;
-    artworkUrl: string | null;
-    previewUrl: string | null;
-    durationMs: number | null;
-  }): MusicQueueItem => ({
-    trackId: track.id,
-    title: track.title,
-    artist: track.artist,
-    artworkUrl: track.artworkUrl,
-    url: track.previewUrl,
-    durationMs: track.durationMs,
-  });
+  const queueItemFor = useCallback(
+    (track: {
+      id: number;
+      title: string;
+      artist: string;
+      artworkUrl: string | null;
+      previewUrl: string | null;
+      durationMs: number | null;
+    }): MusicQueueItem => ({
+      trackId: track.id,
+      title: track.title,
+      artist: track.artist,
+      artworkUrl: track.artworkUrl,
+      url: track.previewUrl,
+      durationMs: track.durationMs,
+    }),
+    [],
+  );
 
   const playQueueItem = useCallback(
     (
@@ -574,7 +592,7 @@ export function MusicPanel() {
       });
       return true;
     },
-    [libraryById, play],
+    [libraryById, play, streamUrlFor],
   );
 
   /** Live radio: HLS plays direct, Icecast/Shoutcast via the same-origin
@@ -714,7 +732,7 @@ export function MusicPanel() {
       const item = queue.items[index];
       if (item) playQueueItem(item);
     },
-    [queue, playQueueItem, trpcClient, t],
+    [queue, playQueueItem, queueItemFor, trpcClient, t],
   );
 
   const enqueue = (item: MusicQueueItem, next: boolean) => {
@@ -937,16 +955,9 @@ export function MusicPanel() {
     );
   }, [nowPlaying, playing, queue]);
   useEffect(() => () => publishMusicNowPlaying(null), []);
-  for (const def of MUSIC_COMMANDS) {
-    // eslint-disable-next-line react-hooks/rules-of-hooks -- fixed catalogue
-    useKeyCommand({
-      id: def.id,
-      label: t(def.labelKey),
-      category: t('music.title'),
-      defaultBinding: def.defaultBinding,
-      handler: () => shellHandlerRef.current(def.command),
-    });
-  }
+  const musicCommandBindings = MUSIC_COMMANDS.map((def) => (
+    <MusicCommandBinding key={def.id} def={def} handlerRef={shellHandlerRef} />
+  ));
   useOmnibarContribution(
     'music',
     session
@@ -1179,6 +1190,7 @@ export function MusicPanel() {
       }),
     [invalidateLibrary],
   );
+  // biome-ignore lint/correctness/useExhaustiveDependencies: playContext/queueItemFor read current queue/library; re-running on their identity would replay
   useEffect(() => {
     if (!pendingPlayback) return;
     const tracks = pendingPlayback.trackIds
@@ -1187,7 +1199,6 @@ export function MusicPanel() {
     if (tracks.length === 0) return;
     setPendingPlayback(null);
     playContext(tracks.map(queueItemFor), 0, pendingPlayback.label);
-    // biome-ignore lint/correctness/useExhaustiveDependencies: playContext/queueItemFor read current queue/library; re-running on their identity would replay
   }, [pendingPlayback, libraryById]);
 
   useEffect(
@@ -1267,6 +1278,7 @@ export function MusicPanel() {
 
   return (
     <div className="flex h-full min-h-0">
+      {musicCommandBindings}
       <PanelSidebar
         id="music"
         side="left"
@@ -1643,7 +1655,9 @@ export function MusicPanel() {
                 const nextUrl =
                   nextTrack?.residency === 'server' ? streamUrlFor(nextTrack.id) : nextItem?.url;
                 return nextUrl ? (
-                  <audio key={nextUrl} src={nextUrl} preload="auto" className="hidden" />
+                  <audio key={nextUrl} src={nextUrl} preload="auto" className="hidden">
+                    <track kind="captions" />
+                  </audio>
                 ) : null;
               })()}
             </div>
@@ -2240,7 +2254,7 @@ export function MusicPanel() {
               <div className="flex max-h-80 flex-col gap-1 overflow-y-auto">
                 {parseSyncedLyrics(lyrics.data.synced).map((line, index, lines) => (
                   <button
-                    key={`${line.atMs}-${index}`}
+                    key={`${line.atMs}-${line.text}`}
                     type="button"
                     className={`text-left text-sm ${index === activeLyricIndex(lines, positionMs) ? 'font-semibold text-primary' : 'text-muted-foreground'}`}
                     onClick={() => {

@@ -3007,6 +3007,67 @@ Older entries: `docs/maintenance-log-archive.md`.
   Fixed dock context-menu Labels writing the aliased
   `general.pinnedDockLabels` instead of `pinnedDockShowLabels`.
   STYLING-ENGINE 180 -> 182 done / 54 open.
+- 2026-12-27: Integration verify on c3b5e3c (`bun scripts/verify.ts
+  --quick`: 52 pass / 10 fail / 3 skip; unit + acceptance + coverage +
+  docs-drift pass, 37/40 smokes pass). Fixes on
+  `agent/integration-verify`: biome format (25 files), all 27 lint
+  errors + import organisation (incl. unreachable duplicate `lattice`
+  case in `defaultModifier` referencing undefined vars — merge
+  artefact), 19 dead knip exports removed (61 baseline, 0 fresh),
+  theme-drift paren-whitespace normalisation + registry destructive
+  aligned to live CSS (baseline 137→133), contrast audit alias dedupe
+  (exact-colour aliases of pinned pairs) + readable attention-segment
+  foreground on warning, stale hosts (shell-layout v8) and monaco-theme
+  smoke assertions, palette classes → theme vars (16→11) and
+  any-annotation comment false positives (4→0). Remaining verify
+  failures: typecheck OOM under parallel load, ratchets
+  (biomeIgnore 108/93, god-files, AGENTS 469/460).
+- 2026-12-27: Integration verify typecheck (heavy-gate +
+  GOMEMLIMIT=1536MiB avoids the OOM kill): 174 errors on c3b5e3c,
+  39 of them missing-name (TS2304/2552) runtime ReferenceErrors —
+  restored `MenuState`, `ChangeKind`/`STAGE_VERB`,
+  `WS_CONTROL_PREFIX` (values from git history) and missing imports
+  in ShellEditPanel/DiagramVisualEditor/Inspector/to-rf-nodes/
+  layout/thread-detail, fixed EffectsPanel `envelope` alias and
+  FlowPanel `newKey`. Remaining ~135 type errors are pre-existing
+  (sheet-formula-parser Node shadow 16, github payloads, music
+  views, tests) and need their own slices.
+- 2026-12-27 integration verify 2: merged `agent/integration-verify`
+  onto current main (conflicts: changelog union; music/thread-detail/
+  BoardEditor kept main's newer split/refactor, format-only other side).
+  `verify --quick`: 61 pass / 8 fail. Fixed: whats-new syntax error
+  (missing title key, broke typecheck + 2 unit errors), dangerous-setting
+  test list (+general.notifyError), biome format (14 files) + all lint
+  errors (duplicate MenuState, duplicate shortcutConflicts import aliased
+  to engine version, array-index keys, MusicPanel hook-in-loop extracted
+  to MusicCommandBinding, exhaustive-deps), 29 knip dead exports removed/
+  unexported, runtime missing-name type errors (ALL_FIELDS import path,
+  useSetting/Search/Check imports, SettingsDialogs setTab -> onShowMatches).
+  Remaining: typecheck ~210 pre-existing errors (strict slice territory),
+  ratchets (biomeIgnore/palette/god-files/agentsMdLines over baseline),
+  coverage + document smoke timed out under parallel load.
+- 2026-12-27 integration verify 3: merged `agent/integration-verify-2`
+  onto main 5e102dc (11 conflicts: main's newer feature work kept,
+  symbol-editor default case kept, changelog union). `verify --quick`:
+  64 pass / 6 fail / 1 warn / 3 skip (unit, coverage, theme-drift,
+  docs-drift, all smokes pass). Fixed: biome format (15 files), all
+  22 lint errors (unused imports, import order, index keys ->
+  coordinate/named keys, MusicPanel exhaustive-deps suppression moved
+  above the effect, unsafe optional chaining in document-shapes test),
+  25 knip dead exports removed (unused barrel re-exports in
+  sculpt/keychain-passkey/round-trip/tiptap-typst + 6 dead
+  definitions) and knip baseline shrunk by 1, contrast audit hex-alpha
+  normalisation + translucent-surface compositing over --background
+  (search-match highlight pairs pass at real composite ratio) with
+  segmented foreground 60% -> 75% for AA, missing imports
+  (PinnedApps useEffect, MusicPanel Heart/Trash2). Typecheck completes
+  via heavy-gate + GOMEMLIMIT=1536MiB: 310 errors, 0 missing-name
+  after fixes; remainder pre-existing (TS2322/2339 clusters, strict
+  slice territory). Remaining verify failures: typecheck error count,
+  quality ratchets over baseline (biomeIgnore 119/93, palette 22/11,
+  anyAnnotation 1/0, tsExpectError 5/4, god-files, AGENTS 469/460) —
+  no baselines raised; tier-3 gate/baseline changes flagged for
+  human review on merge.
 - 2026-12-27: VS Code slice 9 keybindings.json — `src/lib/keybindings-json/`
   engine (JSONC, schema, key normalisation, removal form, when
   validation, apply/export round-trip, unit tests 11/11) + Settings →
@@ -3497,6 +3558,15 @@ Older entries: `docs/maintenance-log-archive.md`.
   complexity warning).
 - 2026-12-27: Image parity slice 20 §35 filter-by-filter verification: 115-filter catalogue (`src/lib/image-filter-catalogue.ts`), 68 gallery filters (`src/server/image-filter-gallery.ts`) through destructive/smart/masked paths, reference-image verification 115/115 (`src/server/image-filter-verification.ts`), panel Filter gallery & verification section, 3 new `image.*` auto-MCP; unit tests 8/8 + smoke slice-20 checks; fixed pre-existing duplicate `catalogue` in image-smoke.
 - 2026-12-27: Image parity slice 21 §36 Camera Raw panel-by-panel verification: 14-panel catalogue (`src/lib/image-raw-panels.ts`), engine gaps (point colour, AI/depth masks, heal/red-eye spots, crop, lens profiles, guided upright, AI denoise/enhance in `src/server/image-raw.ts`), reference-photo verification 14/14 (`src/server/image-raw-verification.ts`), panel Camera Raw panels & verification section, 4 new `image.*` auto-MCP (310 image tools); unit tests 11/11 + smoke slice-21 checks.
+- 2026-12-27 integration verify 3 (continued): merged current main
+  (322a9072) into the verify branch and fixed the new work's gates:
+  biome format (7 files), 25 lint errors (import order/unused,
+  label htmlFor/id, escape/valueOf restricted-name renames,
+  exhaustive-deps, index keys, video-smoke seeded-shuffle assertion)
+  including a real TDZ bug `const point = snappedPoint(point)` in
+  IllustratorPanel add/delete/anchor-point tools, and 7 knip dead
+  exports. Format, lint (error level), contrast, theme-drift and
+  knip (60 baseline, 0 fresh) all pass on the combined tree.
 - 2026-12-27 styling §N hover preview: `general.pinnedHoverPreview`
   off/preview/jump-list/both + `general.pinnedHoverDelay`
   (theme-managed), shared pinned button PreviewCard (schematic
@@ -3954,3 +4024,19 @@ Older entries: `docs/maintenance-log-archive.md`.
   wiring check added; unit github-i18n + i18n-parity green.
   Remaining deep surfaces (settings/admin, orgs) annotated in
   parity; box stays open. Parity 170/176, 6 open. Client-only.
+- 2026-12-27 integration verify 4: merged `agent/integration-verify-3`
+  (verify 1+2+3) onto current main and ran `verify.ts --quick`:
+  66 pass / 8 fail / 1 warn / 3 skip. Fixed the fresh failures —
+  format (theme registry, image server), lint errors (symbol-editor
+  flatMap default, simplify-ghost key, sandbox `escape` shadow, unused
+  imports, organise-imports in 8 files, duplicate whats-new key),
+  knip dead exports (path-operations; illustrator workspace engine
+  covered by new unit tests instead of deletion), image smoke stale
+  scripting import + raw-develop layer assertion (create now yields
+  Background + Layer 1), heavy property test given a 30s timeout
+  (3.5s alone vs 5s default under load), duplicate
+  `DEFAULT_PAGE_SETUP` import on main. Remaining: typecheck OOM
+  (exit 137) under parallel load, quality ratchets over baseline
+  (pre-existing, baselines untouched), coverage failing only via the
+  unit timeout. Tier-3 gate/baseline edits from verify 1-3 still
+  flagged for Patrik review on merge.

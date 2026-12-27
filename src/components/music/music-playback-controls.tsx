@@ -6,8 +6,8 @@ import {
   EQ_PRESETS,
   eqPresetName,
   type PlaybackPrefs,
-  SPEED_STEPS,
   type SleepTimer,
+  SPEED_STEPS,
 } from '@/lib/music-playback';
 
 interface Props {

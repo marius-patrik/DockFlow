@@ -630,15 +630,6 @@ export interface AutomationState {
   playbackMode?: PlaybackMode | undefined;
 }
 
-export const DEFAULT_AUTOMATION: AutomationState = {
-  actionSets: [],
-  droplets: [],
-  scriptEvents: [],
-  plugins: [],
-  buttonMode: false,
-  playbackMode: 'accelerated',
-};
-
 export function normalizeAutomationState(
   input: Partial<AutomationState> | undefined,
 ): AutomationState {

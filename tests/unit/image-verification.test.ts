@@ -26,7 +26,9 @@ describe('image verification matrices (§34)', () => {
       expect(referenceBlend('multiply', dst, [255, 255, 255])).toEqual(dst);
       expect(referenceBlend('screen', dst, [0, 0, 0])).toEqual(dst);
       const overlay = referenceBlend('overlay', dst, [128, 128, 128]);
-      overlay.forEach((v, c) => expect(Math.abs(v - dst[c]!)).toBeLessThanOrEqual(2));
+      overlay.forEach((v, c) => {
+        expect(Math.abs(v - dst[c]!)).toBeLessThanOrEqual(2);
+      });
     }
   });
 

@@ -317,8 +317,8 @@ export function LibrariesPanel({ accountKey }: { accountKey: string }) {
         </div>
         {issues.length ? (
           <ul className="text-xs text-destructive">
-            {issues.map((issue, index) => (
-              <li key={index}>
+            {issues.map((issue) => (
+              <li key={`${issue.nickname}-${issue.severity}-${issue.message}`}>
                 {issue.severity}: {issue.nickname} — {issue.message}
               </li>
             ))}

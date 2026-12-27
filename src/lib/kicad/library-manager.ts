@@ -711,8 +711,4 @@ export function checkPcmUpdates(
   return updates;
 }
 
-export {
-  type LegacyMigration,
-  migrateLegacyFootprintLibrary,
-  migrateLegacySymbolLibrary,
-} from './library-legacy';
+export { migrateLegacyFootprintLibrary, migrateLegacySymbolLibrary } from './library-legacy';

@@ -168,7 +168,7 @@ export interface RelaySession {
 
 const relays = new Map<string, RelaySession>();
 
-/** ffmpeg argv for one relay: any input scheme → live HLS. Pure for smoke. */
+/** ffmpeg argv for one relay, every input scheme → live HLS. Pure for smoke. */
 export function buildRelayArgs(options: {
   url: string;
   kind: string;

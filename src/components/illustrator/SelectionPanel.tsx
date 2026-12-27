@@ -390,9 +390,21 @@ export function SelectionPanel(props: {
         </PanelButton>
       </div>
       <div className="grid w-16 grid-cols-3 gap-0.5" role="radiogroup" aria-label="Reference point">
-        {Array.from({ length: 9 }, (_, i) => (
+        {(
+          [
+            'top-left',
+            'top-centre',
+            'top-right',
+            'middle-left',
+            'centre',
+            'middle-right',
+            'bottom-left',
+            'bottom-centre',
+            'bottom-right',
+          ] as const
+        ).map((name, i) => (
           <button
-            key={`ref-${i}`}
+            key={name}
             type="button"
             aria-label={`Reference point ${i + 1}`}
             aria-pressed={numeric.referencePoint === i}

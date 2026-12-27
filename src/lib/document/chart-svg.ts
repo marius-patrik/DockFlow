@@ -2,7 +2,6 @@
 import {
   axisTicks,
   boxStats,
-  CHART_COLOUR_SCHEMES,
   type ChartSeries,
   categoryColour,
   chartSchemeColours,
@@ -179,7 +178,7 @@ function cartesianSvg(chart: DocumentChart, plot: Plot): string {
   const totals = cats.map((catIndex) =>
     seriesList.reduce((sum, series) => sum + Math.abs(series.values[catIndex] ?? 0), 0),
   );
-  const valueOf = (series: ChartSeries, catIndex: number, position: number) => {
+  const chartValue = (series: ChartSeries, catIndex: number, position: number) => {
     const raw = series.values[catIndex] ?? 0;
     return percent ? (totals[position] === 0 ? 0 : raw / totals[position]) : raw;
   };
@@ -327,7 +326,7 @@ function cartesianSvg(chart: DocumentChart, plot: Plot): string {
     cats.forEach((catIndex, position) => {
       let stackBase = 0;
       columnSeries.forEach((series, seriesPosition) => {
-        const value = valueOf(series, catIndex, position);
+        const value = chartValue(series, catIndex, position);
         const colour = seriesColour(chart, chart.series.indexOf(series));
         const overlapShift = stacked
           ? 0
@@ -433,14 +432,14 @@ function cartesianSvg(chart: DocumentChart, plot: Plot): string {
                   Math.max(1, Math.max(...cats.map((c) => Number(chart.categories[c]) || 0)))
                 : plot.w)
           : centre(position);
-      return { x, y: scale(valueOf(series, catIndex, position)), catIndex, position };
+      return { x, y: scale(chartValue(series, catIndex, position)), catIndex, position };
     });
     if (type.startsWith('area')) {
       const base = stacked
         ? cats.map((catIndex, position) => {
             const below = seriesList
               .slice(0, seriesPosition)
-              .reduce((sum, entry) => sum + valueOf(entry, catIndex, position), 0);
+              .reduce((sum, entry) => sum + chartValue(entry, catIndex, position), 0);
             return { x: centre(position), y: scale(below) };
           })
         : points.map((point) => ({ x: point.x, y: zeroY }));
@@ -448,7 +447,7 @@ function cartesianSvg(chart: DocumentChart, plot: Plot): string {
         ? cats.map((catIndex, position) => {
             const upto = seriesList
               .slice(0, seriesPosition + 1)
-              .reduce((sum, entry) => sum + valueOf(entry, catIndex, position), 0);
+              .reduce((sum, entry) => sum + chartValue(entry, catIndex, position), 0);
             return { x: centre(position), y: scale(upto) };
           })
         : points;

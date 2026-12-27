@@ -59,9 +59,8 @@ export function FalloffCurveEditor({ label, curve, onChange }: Props) {
           points={points.map((value, i) => `${x(i)},${y(value)}`).join(' ')}
         />
         {points.map((value, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: curve points are positional
           <circle
-            key={i}
+            key={`x-${x(i)}`}
             cx={x(i)}
             cy={y(value)}
             r="5"

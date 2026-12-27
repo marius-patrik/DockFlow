@@ -8,4 +8,3 @@
 
 export { contextItemInput } from './context-bus/context-item-input';
 export { contextRouter } from './context-bus/context-router';
-export { prepareContextItems } from './context-bus/prepare-context-items';

@@ -32,13 +32,15 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
     'console.log(app.activeDocument.name);\napp.activeDocument.adjust({ saturation: 0.2 });',
   );
   const [importText, setImportText] = useState('');
-  const [log, setLog] = useState<string[]>([]);
+  const [log, setLog] = useState<{ id: string; text: string }[]>([]);
+  const showLog = (lines: string[]) =>
+    setLog(lines.map((text, at) => ({ id: `${at}-${text}`, text })));
   const [expanded, setExpanded] = useState<string | null>(null);
 
   const play = useMutation(
     trpc.image.playAction.mutationOptions({
       onSuccess: (r) => {
-        setLog([...r.log, ...r.warnings, ...(r.stoppedAt ? [`Stopped: ${r.stoppedAt}`] : [])]);
+        showLog([...r.log, ...r.warnings, ...(r.stoppedAt ? [`Stopped: ${r.stoppedAt}`] : [])]);
         onDone();
       },
     }),
@@ -50,7 +52,7 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
   const runScript = useMutation(
     trpc.image.runScript.mutationOptions({
       onSuccess: (r) => {
-        setLog([...r.log, `Operations: ${r.operations.join(', ') || 'none'}`]);
+        showLog([...r.log, `Operations: ${r.operations.join(', ') || 'none'}`]);
         onDone();
       },
     }),
@@ -266,8 +268,8 @@ export function AutomationSection({ doc, onDone }: { doc: Doc; onDone: () => voi
       </Button>
       {log.length > 0 && (
         <ul className="max-h-28 overflow-auto text-[11px] opacity-80">
-          {log.map((line, i) => (
-            <li key={`${i}-${line}`}>{line}</li>
+          {log.map((line) => (
+            <li key={line.id}>{line.text}</li>
           ))}
         </ul>
       )}

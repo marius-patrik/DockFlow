@@ -1,10 +1,4 @@
-import {
-  createGraph,
-  graphArtwork,
-  parseGraphData,
-  regenerateGraph,
-  transposeGraphData,
-} from './graphs';
+import { createGraph, parseGraphData, regenerateGraph, transposeGraphData } from './graphs';
 import {
   type ActionDef,
   type ActionStep,
@@ -632,4 +626,4 @@ export function runScript(
   return { document: current, log, errors };
 }
 
-export { createGraph, graphArtwork, parseGraphData, regenerateGraph, transposeGraphData };
+export { createGraph, parseGraphData, regenerateGraph, transposeGraphData };

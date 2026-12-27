@@ -684,13 +684,6 @@ export function rulerTicks(
   return ticks;
 }
 
-export const TRANSPARENCY_GRID_SIZES: Record<string, number> = {
-  none: 0,
-  small: 8,
-  medium: 16,
-  large: 32,
-};
-
 // --- Colour-blind proof simulation (§25) -----------------------------------
 
 export type ColourVision = 'protanopia' | 'deuteranopia' | 'tritanopia' | 'achromatopsia';

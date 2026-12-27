@@ -178,12 +178,6 @@ export function normaliseOrgActionsPermissions(raw: {
   };
 }
 
-export interface OrgAllowedActionsConfig {
-  githubOwnedAllowed: boolean;
-  verifiedAllowed: boolean;
-  patternsAllowed: string[];
-}
-
 /** One pattern per line in the UI; blank lines and duplicates dropped. */
 export function parseActionPatterns(text: string): string[] {
   const seen = new Set<string>();

@@ -250,14 +250,16 @@ export function FootprintEditor() {
                   />
                 );
               })}
-              {selected.pads.map((entry, index) => {
+              {selected.pads.map((entry) => {
                 const fill =
                   entry.type === 'np_thru_hole'
                     ? 'none'
                     : (LAYER_COLOURS[entry.layers[0] ?? 'F.Cu'] ?? '#c83434');
                 const drill = entry.drillOval ? Math.max(...entry.drillOval) : entry.drill;
                 return (
-                  <g key={`${entry.number}-${index}`}>
+                  <g
+                    key={`${entry.number}-${entry.type}-${entry.x}-${entry.y}-${entry.layers.join('/')}`}
+                  >
                     {entry.shape === 'circle' || entry.shape === 'oval' ? (
                       <ellipse
                         cx={entry.x}

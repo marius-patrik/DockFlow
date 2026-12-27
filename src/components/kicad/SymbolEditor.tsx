@@ -9,8 +9,8 @@ import {
   checkSymbol,
   createSymbol,
   deriveSymbol,
-  editableFromDef,
   type EditableSymbol,
+  editableFromDef,
   exportSymbolLibrary,
   libraryTree,
   pinTableTsv,
@@ -396,9 +396,9 @@ export function SymbolEditor({
                 {issues.length === 0 ? (
                   <span className="text-muted-foreground">Checker: no issues</span>
                 ) : (
-                  issues.map((issue, index) => (
+                  issues.map((issue) => (
                     <div
-                      key={index}
+                      key={`${issue.severity}-${issue.message}`}
                       className={
                         issue.severity === 'error' ? 'text-destructive' : 'text-muted-foreground'
                       }

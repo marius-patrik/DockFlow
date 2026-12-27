@@ -216,6 +216,8 @@ export function editableFromDef(def: SymbolDef): EditableSymbol {
             text: graphic.text,
             size: graphic.size,
           };
+        default:
+          return { ...common, type: 'line', points: [] };
       }
     }),
   };
@@ -299,6 +301,8 @@ export function defFromEditable(symbol: EditableSymbol): SymbolDef {
               ...tag,
             },
           ];
+        default:
+          return [];
       }
     }),
   };

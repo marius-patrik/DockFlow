@@ -12,7 +12,6 @@ import { mipLevels, precisionPath, tileGrid, validateCanvasSize } from './image-
 import { IMAGE_PANELS } from './image-workspace';
 
 export type Rgb = [number, number, number];
-export type Rgba = [number, number, number, number];
 
 const clamp255 = (v: number) => Math.max(0, Math.min(255, Math.round(v)));
 

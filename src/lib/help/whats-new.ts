@@ -191,7 +191,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     title:
       'Vector Path tab: Pathfinder with options and Alt-click live compound shapes, Simplify with auto and show-original, Average/Reverse, Split into Grid, path guides, trim marks and Expand Gradient',
     surface: 'Vector → Path',
-    surface: 'Vector → Path',
   },
   {
     date: '2026-12-27',

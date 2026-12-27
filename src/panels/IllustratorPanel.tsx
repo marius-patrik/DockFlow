@@ -129,10 +129,8 @@ import {
   type VectorNode,
 } from '@/lib/illustrator/model';
 import {
-  fitAnchors,
   recogniseShape,
   scissorsCut,
-  simplifyPolyline,
   transformNode,
   translateMatrix,
 } from '@/lib/illustrator/path-ops';
@@ -1056,7 +1054,7 @@ export function IllustratorPanel() {
         setStatus('Cut with scissors');
       }
     } else if (tool === 'add-anchor' || tool === 'delete-anchor' || tool === 'anchor-point') {
-      const point = snappedPoint(point);
+      const snapped = snappedPoint(point);
       const tol = 12 / view.scale;
       const candidate = [...doc.nodes]
         .reverse()
@@ -1065,17 +1063,17 @@ export function IllustratorPanel() {
             (n.kind === 'path' || n.kind === 'shape') &&
             n.visible &&
             !n.locked &&
-            nearestAnchor(nodeSubpaths(n), point, tol * 2),
+            nearestAnchor(nodeSubpaths(n), snapped, tol * 2),
         );
-      const target = candidate ?? hitNode(doc, point);
+      const target = candidate ?? hitNode(doc, snapped);
       if (target && (target.kind === 'path' || target.kind === 'shape')) {
         if (tool === 'anchor-point') {
-          dragRef.current = { start: point, anchorNodeId: target.id };
+          dragRef.current = { start: snapped, anchorNodeId: target.id };
         } else {
           const next =
             tool === 'add-anchor'
-              ? addAnchorAtPoint(target, point, tol * 2)
-              : deleteAnchorAtPoint(target, point, tol);
+              ? addAnchorAtPoint(target, snapped, tol * 2)
+              : deleteAnchorAtPoint(target, snapped, tol);
           if (next) {
             commit({ ...doc, nodes: doc.nodes.map((n) => (n.id === target.id ? next : n)) });
             selectOnly(target.id);
@@ -3181,9 +3179,9 @@ export function IllustratorPanel() {
                   );
                 })}
                 {doc.perspective.visible &&
-                  perspectiveGridLines(doc.perspective, doc.artboards[0]).map((line, i) => (
+                  perspectiveGridLines(doc.perspective, doc.artboards[0]).map((line) => (
                     <line
-                      key={i}
+                      key={`${line.plane}-${line.from.x},${line.from.y}-${line.to.x},${line.to.y}`}
                       x1={line.from.x * view.scale + view.offsetX}
                       y1={line.from.y * view.scale + view.offsetY}
                       x2={line.to.x * view.scale + view.offsetX}
@@ -3262,7 +3260,7 @@ export function IllustratorPanel() {
                     strokePreviewState.samples,
                   ).outlines.map((outline, i) => (
                     <polygon
-                      key={`stroke-preview-${i}`}
+                      key={`stroke-preview-${outline.anchors[0]?.x ?? 0}-${outline.anchors[0]?.y ?? 0}-${outline.anchors.length}`}
                       points={outline.anchors
                         .map(
                           (a) =>
@@ -3414,7 +3412,7 @@ export function IllustratorPanel() {
                                 const b = px(segment.b);
                                 return (
                                   <line
-                                    key={`seg-${i}-${segment.a.x}-${segment.a.y}`}
+                                    key={`seg-${segment.a.x}-${segment.a.y}-${segment.b.x}-${segment.b.y}`}
                                     x1={a.x}
                                     y1={a.y}
                                     x2={b.x}
@@ -3428,7 +3426,9 @@ export function IllustratorPanel() {
                               const a = px(line.anchor);
                               const b = px(line.handle);
                               return (
-                                <g key={`handle-${i}-${line.handle.x}-${line.handle.y}`}>
+                                <g
+                                  key={`handle-${line.anchor.x}-${line.anchor.y}-${line.handle.x}-${line.handle.y}`}
+                                >
                                   <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#4f8ff7" />
                                   <circle cx={b.x} cy={b.y} r={3.5} fill="white" stroke="#4f8ff7" />
                                 </g>
@@ -3513,7 +3513,7 @@ export function IllustratorPanel() {
                       />
                     )}
                     {penSession.anchors.map((a, i) => (
-                      <g key={`${a.point.x}-${a.point.y}-${i}`}>
+                      <g key={`${a.point.x}-${a.point.y}`}>
                         {a.handle && (
                           <line
                             x1={(a.point.x - a.handle.x) * view.scale + view.offsetX}
@@ -3546,7 +3546,7 @@ export function IllustratorPanel() {
                     />
                     {curvatureSession.points.map((pt, i) => (
                       <circle
-                        key={`${pt.x}-${pt.y}-${i}`}
+                        key={`${pt.x}-${pt.y}`}
                         cx={pt.x * view.scale + view.offsetX}
                         cy={pt.y * view.scale + view.offsetY}
                         r={curvatureSession.corners.includes(i) ? 4 : 3}
@@ -3570,7 +3570,7 @@ export function IllustratorPanel() {
                       <g pointerEvents="none">
                         {face?.rings.map((ring, i) => (
                           <polygon
-                            key={`lp-face-${i}`}
+                            key={`lp-face-${ring[0]?.x ?? 0}-${ring[0]?.y ?? 0}-${ring.length}`}
                             points={ring.map(toScreen).join(' ')}
                             fill={paintOptions.fillColor}
                             fillOpacity={0.35}
@@ -3589,9 +3589,9 @@ export function IllustratorPanel() {
                       </g>
                     );
                   })()}
-                {simplifyGhost?.map((sp, i) => (
+                {simplifyGhost?.map((sp) => (
                   <polyline
-                    key={`simplify-ghost-${i}`}
+                    key={`simplify-ghost-${sp.anchors[0]?.point.x ?? 0}-${sp.anchors[0]?.point.y ?? 0}-${sp.anchors.length}`}
                     points={flattenSubpath(sp)
                       .map(
                         (pt) =>

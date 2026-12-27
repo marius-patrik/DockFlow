@@ -132,8 +132,8 @@ describe('document shapes typst round-trip', () => {
     const back = typstToTiptap(typst);
     const shapes = (back.doc.content ?? []).filter((node) => node.type === 'documentShape');
     expect(shapes.length).toBe(2);
-    expect((shapes[0].attrs?.shape as typeof shape).text).toBe('Approved?');
-    expect((shapes[1].attrs?.shape as typeof icon).kind).toBe('icon');
-    expect((shapes[1].attrs?.shape as typeof icon).shapeId).toBe('calendar');
+    expect((shapes[0]?.attrs?.shape as typeof shape | undefined)?.text).toBe('Approved?');
+    expect((shapes[1]?.attrs?.shape as typeof icon | undefined)?.kind).toBe('icon');
+    expect((shapes[1]?.attrs?.shape as typeof icon | undefined)?.shapeId).toBe('calendar');
   });
 });

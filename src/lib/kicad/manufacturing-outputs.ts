@@ -6,12 +6,11 @@
  * interactive HTML BOM. Pure functions over the board/schematic models;
  * the server zips and downloads through `kicad.output.*` (auto-MCP).
  */
-import { type Board, netName, padPosition } from './board';
+import { type Board, padPosition } from './board';
 import {
   boardBounds,
   boardFingerprint,
   bomFile,
-  fabricationBundle,
   type OutputFile,
   plotDrill,
   plotGerbers,
@@ -21,19 +20,7 @@ import {
 import { assemblyDrawing, fabricationDrawing, plotLayer } from './manufacturing-plots';
 import type { Schematic } from './schematic';
 
-export {
-  assemblyDrawing,
-  fabricationDrawing,
-  type PlotFormat,
-  type PlotOptions,
-  pdfFromDrawItems,
-  plotLayer,
-  plotLayerDxf,
-  plotLayerHpgl,
-  plotLayerPdf,
-  plotLayerPostScript,
-  plotLayerSvg,
-} from './manufacturing-plots';
+export { assemblyDrawing, fabricationDrawing, plotLayer } from './manufacturing-plots';
 
 const esc = (value: string) =>
   value
@@ -448,6 +435,3 @@ export function variantBundle(
     { filename: `variant-${variant}-dnp-report.txt`, content: report },
   ];
 }
-
-export { fabricationBundle };
-export const netNames = (board: Board) => board.nets.map((net) => netName(board, net.id));

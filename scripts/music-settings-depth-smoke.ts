@@ -26,10 +26,7 @@ check('root relative ok', validateLibraryRootPath('music/rock').ok);
 check('root absolute refused', !validateLibraryRootPath('/etc/music').ok);
 check('root traversal refused', !validateLibraryRootPath('../music').ok);
 check('root internal refused', !validateLibraryRootPath('data/music').ok);
-check(
-  'roots parse dedupes',
-  parseLibraryRoots('[{"path":"music"},{"path":"music"}]').length === 1,
-);
+check('roots parse dedupes', parseLibraryRoots('[{"path":"music"},{"path":"music"}]').length === 1);
 check(
   'scan due with roots + interval',
   scanDue({ lastScanMs: null, intervalHours: 24, nowMs: 0, enabledRoots: 1 }),

@@ -279,7 +279,7 @@ export function FolderTypeIcon({
         : undefined);
   return (
     <Icon
-      className={cn('size-4 shrink-0', color ? '' : 'text-amber-400/80', className)}
+      className={cn('size-4 shrink-0', color ? '' : 'text-[var(--warning)]', className)}
       size={theme.size}
       strokeWidth={theme.strokeWidth}
       style={color ? { color } : undefined}

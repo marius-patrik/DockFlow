@@ -23,7 +23,6 @@ import {
   type ImageLayer,
   newId,
   resizeCanvas,
-  selectionAlpha,
   selectionMask,
 } from './image-core';
 
@@ -1030,18 +1029,18 @@ const PROBES: {
     id: 'sandbox',
     label: 'Sandbox isolation',
     run: async (doc) => {
-      for (const escape of [
+      for (const escapeAttempt of [
         `console.log(process.pid)`,
         `console.log(require('fs'))`,
         `console.log(this.constructor.constructor('return process')().pid)`,
       ]) {
         let refused = false;
         try {
-          await runImageScript(doc, escape);
+          await runImageScript(doc, escapeAttempt);
         } catch {
           refused = true;
         }
-        if (!refused) throw new Error(`sandbox escape succeeded: ${escape}`);
+        if (!refused) throw new Error(`sandbox escape succeeded: ${escapeAttempt}`);
       }
       return 'process/require/constructor escapes refused; no host objects reachable';
     },

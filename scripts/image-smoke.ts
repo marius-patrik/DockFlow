@@ -1037,15 +1037,9 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
 {
   const { sampleActionSets, exportActionSetFile, importActionSetFile, validatePluginManifest } =
     await import('../src/lib/image-automation');
-  const {
-    playAction,
-    imageProcessor,
-    runImageScript,
-    runPlugin,
-    contactSheet,
-    picturePackage,
-    pdfPresentation,
-  } = await import('../src/server/image-automation');
+  const { playAction, imageProcessor, contactSheet, picturePackage, pdfPresentation } =
+    await import('../src/server/image-automation');
+  const { runImageScript, runPlugin } = await import('../src/server/image-scripting');
   const sets = sampleActionSets();
   assert(
     importActionSetFile(exportActionSetFile(sets[0]!))[0]!.id === 'default-actions',
@@ -1698,9 +1692,9 @@ const aiDoc = await createDocument('ai', 64, 64, { background: 'transparent' });
     asNewLayer: true,
   });
   assert(
-    developed.layers.length === 2 &&
-      developed.layers[1]!.rawSettings?.crop?.width === 0.5 &&
-      developed.layers[1]!.pngBase64 !== rawDoc.layers[0]!.pngBase64,
+    developed.layers.length === rawDoc.layers.length + 1 &&
+      developed.layers.at(-1)!.rawSettings?.crop?.width === 0.5 &&
+      developed.layers.at(-1)!.pngBase64 !== rawDoc.layers[0]!.pngBase64,
     'point colour + heal + crop + sky mask develop as new layer',
   );
   // Slice 22: scripting / plugin API surface (§37)

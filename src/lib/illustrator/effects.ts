@@ -1,10 +1,7 @@
 import {
   flattenSubpath,
   type LiveEffect,
-  type LiveEffectKind,
-  newId,
   type Subpath,
-  shapeToSubpaths,
   type Vec,
   type VectorDocument,
   type VectorNode,
