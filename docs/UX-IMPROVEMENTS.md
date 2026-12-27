@@ -513,8 +513,18 @@ UX-fix screenshot sets (`profile-*.png`, `ux-*.png`, `toolbar-*.png`,
 
 - [ ] **P0** Labels always visible; required/optional marked; errors
   inline at the field + summary on submit; focus moves to first error.
-- [ ] **P0** Autocomplete/inputmode/autocapitalize correct per field
-  (email, URL, code, search); paste never blocked.
+- [x] **P0** Autocomplete/inputmode/autocapitalize correct per field
+  (email, URL, code, search); paste never blocked. (Phase 29,
+  docs/plans/ux-phase29.md: pure `src/lib/input-attributes/`
+  resolver feeds the one shared `Input`, so ~370 call sites inherit
+  per-kind defaults — email/url/search/tel keyboards, number fields
+  `inputMode="decimal"` so minus/decimal stay reachable, code-like
+  fields (password/token/host/branch, incl. password reveal as
+  type text) skip capitalise/autocorrect/spellcheck, identity
+  name/id earns its autocomplete token while mention-only fields
+  (invite-email, workspace-name) do not; explicit caller attributes
+  always win; paste audit found no field paste-blocking — unit
+  tests 10/10.)
 - [ ] **P1** Smart defaults from context (branch name, file name, table
   name); format-on-blur with undo; unit-aware numeric inputs.
 - [ ] **P1** Multi-step flows show progress, allow back without loss,

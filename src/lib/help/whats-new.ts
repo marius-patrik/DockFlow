@@ -8,6 +8,12 @@ export interface WhatsNewEntry {
 export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
+    title:
+      'Fields ask for the right keyboard: email, URL, search and numbers, no autocapitalised passwords or tokens',
+    surface: 'Everywhere',
+  },
+  {
+    date: '2026-12-27',
     title: 'Send key setting: make Enter add a line and Cmd/Ctrl+Enter send in chat',
     surface: 'Settings → Chat',
   },
