@@ -45,3 +45,38 @@ describe('chord keybindings', () => {
     expect(formatBinding('mod+k z').endsWith('Z')).toBe(true);
   });
 });
+
+describe('when-gated keybindings', () => {
+  test('same binding dispatches by context, gated-off never consumes', () => {
+    const ran: string[] = [];
+    let editor = 'schematic';
+    const disposers = [
+      registerCommand({
+        id: 'test.rotate-schematic',
+        label: 'Rotate schematic',
+        category: 'Test',
+        defaultBinding: 'r',
+        when: () => editor === 'schematic',
+        handler: () => ran.push('schematic'),
+      }),
+      registerCommand({
+        id: 'test.rotate-pcb',
+        label: 'Rotate PCB',
+        category: 'Test',
+        defaultBinding: 'r',
+        when: () => editor === 'pcb',
+        handler: () => ran.push('pcb'),
+      }),
+    ];
+    try {
+      expect(handleBinding('r')).toBe(true);
+      editor = 'pcb';
+      expect(handleBinding('r')).toBe(true);
+      editor = 'other';
+      expect(handleBinding('r')).toBe(false);
+      expect(ran).toEqual(['schematic', 'pcb']);
+    } finally {
+      for (const dispose of disposers) dispose();
+    }
+  });
+});

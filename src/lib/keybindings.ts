@@ -26,6 +26,13 @@ export interface KeyCommand {
   handler?: () => void;
   /** Allow firing while typing in inputs/Monaco (default: only mod combos). */
   allowInInput?: boolean;
+  /**
+   * Context gate: the command only fires while this returns true.
+   * Lets the same binding mean different things in different
+   * sub-editors/panels (e.g. PCB schematic vs board `R` rotate);
+   * a gated-off command never consumes the key.
+   */
+  when?: () => boolean;
 }
 
 const commands = new Map<string, KeyCommand>();
@@ -71,6 +78,8 @@ export function registerCommand(command: KeyCommand): () => void {
 export function useKeyCommand(command: KeyCommand) {
   const handlerRef = useRef(command.handler);
   handlerRef.current = command.handler;
+  const whenRef = useRef(command.when);
+  whenRef.current = command.when;
   const { id, label, category, defaultBinding, allowInInput } = command;
   useEffect(
     () =>
@@ -80,6 +89,7 @@ export function useKeyCommand(command: KeyCommand) {
         category,
         defaultBinding,
         allowInInput,
+        when: () => whenRef.current?.() ?? true,
         handler: () => handlerRef.current?.(),
       }),
     [id, label, category, defaultBinding, allowInInput],
@@ -203,6 +213,7 @@ function clearPendingChord() {
 export function isChordPrefix(stroke: string): boolean {
   for (const command of commands.values()) {
     if (!command.handler) continue;
+    if (command.when && !command.when()) continue;
     const binding = bindingFor(command.id);
     if (binding.startsWith(`${stroke} `)) return true;
   }
@@ -212,6 +223,7 @@ export function isChordPrefix(stroke: string): boolean {
 function runBoundCommand(binding: string, typing: boolean): boolean {
   for (const command of commands.values()) {
     if (!command.handler) continue;
+    if (command.when && !command.when()) continue;
     if (bindingFor(command.id) !== binding) continue;
     if (typing && !binding.includes('mod') && !command.allowInInput) return false;
     command.handler();
@@ -225,6 +237,7 @@ export function listActiveBindings(): string[] {
   const bindings = new Set<string>();
   for (const command of commands.values()) {
     if (!command.handler) continue;
+    if (command.when && !command.when()) continue;
     const binding = bindingFor(command.id);
     if (binding) bindings.add(binding);
   }
