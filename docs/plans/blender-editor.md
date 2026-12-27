@@ -1,6 +1,31 @@
 # Plan + contract: Blender-parity 3D editor panel
 
-Status: slice 20 implemented 2026-12-27 (§7 UV unwrapping &
+Status: slice 21 implemented 2026-12-27 (§8 shading/materials
+core. Contract: scene document `materials: BlenderMaterial[]`
+data-blocks (id/name/useNodes, full Principled BSDF input set,
+blend/shadow mode, backface culling, transparent shadow, pass
+index, line-art alpha, displacement method/midlevel/scale,
+viewport colour, preview type, fake user); objects carry
+`materialSlots: [{materialId, link}]` + `activeMaterialSlot`;
+meshes carry per-face `faceMaterialIndices`. Engine
+`src/lib/blender/materials.ts`: junk-tolerant normalisation
+(unique ids, dangling slots nulled, face indices aligned),
+14-preset material library, slot add/remove/move/assign/copy/
+link with face remapping, assign/select faces by slot,
+statistics (users/slots/faces), deterministic preview SVG
+(sphere/cube/hair/cloth), three.js MeshPhysicalMaterial viewport
+parameters, glTF material mapping (core PBR + transmission/ior/
+clearcoat/sheen/specular/iridescence KHR extensions, full
+Principled set in extras) with one glTF primitive per used slot.
+Procedures `blender.materials/materialCreate/materialUpdate/
+materialOperator/materialSlot/materialAssignFaces/
+materialSelectFaces/materialPreview/materialStatistics`
+auto-MCP; Material properties sidebar (slots, library, preview,
+all Principled inputs, settings, face assignment); viewport
+renders per-slot physical materials via geometry groups.
+Shader-node graph editor, texture nodes/images and baking are
+the next §8 slices; texture paint builds on slots + UV maps).
+Slice 20 implemented 2026-12-27 (§7 UV unwrapping &
 editing core. Contract: `BlenderMesh.uv` holds
 `{ maps: [{ name, uvs: Vec2[][] (per face, per corner),
 pinned?: boolean[][] }], activeIndex, renderIndex,

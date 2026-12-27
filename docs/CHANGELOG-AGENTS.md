@@ -3072,3 +3072,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   `document.insert.smartArtCatalogue/smartArt` auto-MCP, Typst
   marker + outline box fallback round-trip (real compile verified),
   EN/CS/SK. 3 parity boxes flipped (112 checked / 677 remain).
+
+- 2026-12-27: 3D parity slice 21 (§8 shading/materials core):
+  material data-blocks + object slots + per-face slot indices in
+  the scene document, full Principled BSDF input set, blend/shadow/
+  culling/pass/displacement settings, fake user + purge +
+  make-single-user, copy/link slots, assign/select faces by
+  material, 14-preset library, preview SVG (sphere/cube/hair/
+  cloth), per-slot MeshPhysicalMaterial viewport groups, glTF
+  per-slot primitives + KHR transmission/ior/clearcoat/sheen/
+  specular/iridescence; `blender.material*` auto-MCP (9 tools),
+  Material properties sidebar. Unit tests 9/9
+  (`tests/unit/blender-materials.test.ts`), blender-smoke all ok.
+  Parity boxes stay unchecked per convention (715 open), §8
+  annotated. Shader-node editor/textures/baking remain.

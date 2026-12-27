@@ -520,11 +520,11 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 
 ### Materials & shader editor
 
-- [ ] Material slots per object/data: add, remove, assign to faces, select by material, copy/link material
-- [ ] Material properties: blend/shadow mode (Eevee-equivalent), backface culling, transparent shadow, pass index, line-art alpha
+- [ ] Material slots per object/data: add, remove, assign to faces, select by material, copy/link material (slice 21: slots + link flag, add/remove/move with face remap, assign all/selected faces, select by material, copy/link slots from object, make-single-user, fake user, purge unused — compound box stays open)
+- [ ] Material properties: blend/shadow mode (Eevee-equivalent), backface culling, transparent shadow, pass index, line-art alpha (slice 21: all stored + editable, blend/backface drive viewport + glTF)
 - [ ] Shader editor space: node add menu with search, drag links, reroute, frame, group in/out, mute, preview thumbnail
 - [ ] Node editor shared machinery: box/lasso select, duplicate linked, join, swap links, cut links, align/distribute, auto-offset on insert
-- [ ] Principled BSDF full inputs: base colour, metallic, roughness, IOR, alpha, normal, weight, diffuse roughness, subsurface (weight/radius/scale/anisotropy/IOR), specular IOR level/tint, anisotropic (rotation), transmission weight, coat (weight/roughness/IOR/tint/normal), sheen (weight/roughness/tint), emission colour/strength, thin film (thickness/IOR)
+- [ ] Principled BSDF full inputs (slice 21: full input set as data, sidebar-editable, viewport physical material + glTF KHR mapping; node-driven sockets remain): base colour, metallic, roughness, IOR, alpha, normal, weight, diffuse roughness, subsurface (weight/radius/scale/anisotropy/IOR), specular IOR level/tint, anisotropic (rotation), transmission weight, coat (weight/roughness/IOR/tint/normal), sheen (weight/roughness/tint), emission colour/strength, thin film (thickness/IOR)
 - [ ] Shader nodes: Diffuse, Glossy, Glass, Refraction, Transparent, Translucent, Emission, Holdout, Mix Shader, Add Shader, Toon, Velvet, Sheen, Hair (principled hair), Volume Absorption, Volume Scatter, Principled Volume
 - [ ] Input nodes: Attribute, Camera Data, Fresnel, Geometry, Hair Info, Layer Weight, Light Path, Object Info, Particle Info, Tangent, Texture Coordinate, UV Map, Vertex Colour, Wireframe, Ambient Occlusion, Bevel, Curve Info, Point Info
 - [ ] Texture nodes: Image, Environment, Sky (Nishita), Noise, Voronoi, Wave, Magic, Brick, Checker, Gradient, White Noise, Gabor, Point Density, IES, Musgrave-equivalent noise modes
@@ -536,9 +536,9 @@ the editable mesh model; smoke-verified in `scripts/blender-smoke.ts`.
 - [ ] Node group assets in asset browser; append/link node groups
 - [ ] World shader: background, sky texture, volume, light paths, multiple worlds per scene
 - [ ] Light shader nodes: emission, light falloff, IES texture, node-based light colour/strength
-- [ ] Displacement: bump only / displacement only / both, midlevel, scale, adaptive subdivision (micropolygon)
-- [ ] Material preview: preview scene types (sphere, cube, hair, cloth), preview render in properties
-- [ ] Viewport display colour per material; material library assets with thumbnails
+- [ ] Displacement: bump only / displacement only / both, midlevel, scale, adaptive subdivision (micropolygon) (slice 21: method/midlevel/scale stored; evaluation remains)
+- [ ] Material preview: preview scene types (sphere, cube, hair, cloth), preview render in properties (slice 21: deterministic preview SVG per type in properties)
+- [ ] Viewport display colour per material; material library assets with thumbnails (slice 21: viewport colour + 14-preset library with preview thumbnails)
 - [ ] Texture paint slots wired to image nodes; paint-layer stack (base colour, roughness, metallic, normal) with blend modes
 - [ ] Image data-blocks: load, generate (blank/UV grid/colour grid), pack, reload, colour space (sRGB/Linear/Non-Colour/ACEScg), alpha mode, interpolation, extension (repeat/clip/extend/mirror)
 - [ ] Image editor space: view channels, scopes (histogram, waveform, vectorscope), sample colour, save/save as, render result slots
