@@ -99,4 +99,4 @@ chapters), extract the playlist and probe the output duration;
 build a DVD folder with generated VOB + IFO fixtures, inspect
 (region/chapters/angles), extract angle 2.
 
-Status: contract written slice 22 (2026-12-27).
+Status: built slice 22 (2026-12-27), parity 234 → 235 checked.

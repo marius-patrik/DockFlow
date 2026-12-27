@@ -49,7 +49,7 @@
 - [x] Open URL / network stream dialog (http/https/rtsp/rtmp/rtp/udp/srt/mms)
 - [x] Paste URL from clipboard auto-detect (stream, playlist, magnet status) — slice 8, verified 2026-12-27 (unit + video-smoke)
 - [ ] Open capture device (camera, screen, microphone — §23)
-- [ ] Open disc (DVD/Blu-ray/CD image + physical via host, §22)
+- [ ] Open disc (DVD/Blu-ray/CD image + physical via host, §22) — partial slice 22: folder/ISO/CUE discs open with titles/playlists/chapters/angles; physical drive via host pending
 - [x] Recent media list (files + streams, pin, remove, clear, search) — slice 8, verified 2026-12-27 (unit + video-smoke)
 - [ ] Resume playback prompt / auto-resume setting per source kind — partial: library continue-watching resumes; per-kind setting/prompt remain
 - [ ] Continue-watching row with progress, dismiss, mark watched — partial: sidebar continue list + watched flag; progress bar/dismiss remain
@@ -310,7 +310,7 @@
 - [x] Bookmarks: add at position, name, list, jump, delete, per-file persist (slice 3)
 - [x] Bookmark export/import; bookmarks synced per account (slice 13)
 - [ ] MKV editions / ordered chapters (segment linking) playback
-- [ ] DVD titles/chapters/angles menus (§22)
+- [ ] DVD titles/chapters/angles menus (§22) — partial slice 22: titles/chapters/angles read from IFO with angle picker + chapter start times in the disc section; menu program execution pending (licensed VM)
 - [ ] Skip intro/recap/credits markers (chapter-name heuristics + manual, §32) — partial slice 7: chapter-title heuristic + skip buttons; manual marker editing pending
 - [ ] Scene index: auto chapter thumbnails every N seconds (§32) — partial slices 2/7: storyboard seek thumbnails + scene-detection chapter index; combined scene-index view pending
 
@@ -408,8 +408,8 @@
 
 ## 22. Disc & Physical Media
 
-- [ ] DVD-Video: menus, titles, chapters, angles, subtitles, audio, region status — partial slice 6: titles listed (main feature marked) + extracted stream-copy with audio/subtitle streams, menus/region status stated plainly; IFO menu execution + angle selection pending
-- [ ] Blu-ray: menus status (BD-J limits §30), titles, playlists, PGS subs — partial slice 6: streams + playlists listed, main feature marked, BD-J status stated, stream extraction preserves PGS for burn-in; playlist playback order pending
+- [ ] DVD-Video: menus, titles, chapters, angles, subtitles, audio, region status — partial slice 22: IFO tables parsed (TT_SRPT titles, PTT chapters with start times, angle blocks with per-angle cell assembly extraction, audio/subpicture stream labels, real region mask readout); menu program execution remains a licensed navigation VM, stated plainly
+- [x] Blu-ray: menus status (BD-J limits §30), titles, playlists, PGS subs — slice 22, verified 2026-12-27 (unit 9/9 + video-smoke generated BDMV fixture): MPLS playlists parsed (authored segment order, in/out trims, multi-angle clips, subpaths, chapter marks), playlists playable per angle via segment trim + concat stream-copy (PGS preserved), BD-J menu status stated plainly
 - [ ] Audio CD playback + track list + CDDB/metadata lookup — partial slice 6: CUE image track list + per-track FLAC extraction + freedb lookup, .cda listing; physical-drive playback pending host/Tauri
 - [x] VCD/SVCD playback — slice 6: MPEGAV/MPEG2 tracks classified, extracted and played (verified classification unit tests + DVD/ISO extraction smoke)
 - [x] ISO image mounting server-side for all disc types — slice 6: ISO9660/Joliet parsed server-side (no mount/root needed), titles extracted from image; verified hand-built ISO smoke
@@ -603,7 +603,7 @@
 - [ ] file, http, https, ftp, sftp, smb, nfs, webdav access — partial slice 5: all except smb/nfs direct (SSH-host mount documented)
 - [x] rtsp, rtmp, rtmps, srt, rtp, udp, tcp, multicast access — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
 - [x] hls, dash adaptive access with variant/ladder introspection — slice 5, verified 2026-12-27 (video-smoke loopback fixture + unit tests)
-- [ ] dvd, bluray, cdda, vcd disc access (§22)
+- [ ] dvd, bluray, cdda, vcd disc access (§22) — partial slice 22: all four open from folders/ISO/CUE with navigation parsing (MPLS/IFO); physical-drive access pending host/Tauri
 - [ ] v4l2/dshow/avfoundation capture access status per platform (§23)
 - [ ] screen capture access; pulse/alsa/wasapi audio capture status
 - [ ] upnp, bonjour/mDNS discovery access (§24)

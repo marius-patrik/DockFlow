@@ -605,7 +605,7 @@ palettes).
 Every `music.*` procedure is an MCP tool. Acceptance verified:
 catalogue search finds Yzomandias with metadata and lyrics.
 
-### 5.16c Video (VLC parity) — slices 1–21 live in code
+### 5.16c Video (VLC parity) — slices 1–22 live in code
 Panel `video` (2026-12-27): Shaka Player (HLS+DASH+DRM; hls.js
 rejected as HLS-only after researched comparison in
 `docs/plans/video-player.md`) + JASSUB libass-WASM ASS subtitles +
@@ -618,9 +618,9 @@ Slices 2–6 add ABR ladder/burn-in/effects, library/playlists, convert/
 record/stream-out, network relay/podcast/radio, and disc (DVD/Blu-ray/
 VCD/SVCD/audio-CD + ISO9660/Joliet, title extraction, freedb) + capture
 (browser camera/screen/mic, server device capture to HLS).
-474-item checklist in `docs/parity/video.md` (234 checked); smoke
-`scripts/video-smoke.ts`. Slices 20–21 add UPnP/DLNA cast + media server and declarative extensions/control (manifests, Media Session, omnibar verbs, phone remote). Remaining: AI subs/transcript,
-menu execution, fetched poster art, MKV editions.
+474-item checklist in `docs/parity/video.md` (235 checked); smoke
+`scripts/video-smoke.ts`. Slices 20–22 add UPnP/DLNA cast + media server, declarative extensions/control (manifests, Media Session, omnibar verbs, phone remote), and disc navigation depth (MPLS playlist order/angles/chapters playable per angle, DVD IFO titles/chapters/angles/region with per-angle cell assembly). Remaining: AI subs/transcript,
+menu program execution, fetched poster art, MKV editions.
 
 ### 5.17 Settings — done (see §4)
 Sections: general, appearance, editor, terminal, chat, browser, keychain,

@@ -3684,3 +3684,17 @@ Older entries: `docs/maintenance-log-archive.md`.
   tokenised web UI, transport only). Unit 12/12, video-smoke all
   ok (148 checks). 6 parity boxes flipped (234 checked / 240 open);
   global hotkeys + full menu omnibar annotated partial.
+- Video slice 22 (2026-12-27): disc navigation depth (§22 remainder,
+  `docs/plans/video-disc-navigation.md`) — pure MPLS parser (PlayItems
+  in authored order, multi-angle clips, SubPaths, chapter marks) and
+  DVD IFO parsers (VMG region mask + TT_SRPT, VTS stream attributes,
+  PTT chapters, PGC angle-block cells) in
+  `src/lib/video-disc-navigation.ts`; inspect enriches folder/ISO
+  discs (playlists playable, DVD titles from TT_SRPT with
+  duration/chapters/angles/streams/region); extraction trims +
+  concatenates playlist segments per angle and assembles DVD
+  selected-angle cell sector ranges; new `discNavigation` procedure
+  (auto-MCP); panel angle picker + chapter/stream/region readouts.
+  Unit 9/9 new, video-smoke all ok incl. generated BDMV + DVD IFO
+  fixtures. 1 parity box flipped (235 checked / 239 open); DVD menu
+  program execution + physical-drive access annotated partial.
