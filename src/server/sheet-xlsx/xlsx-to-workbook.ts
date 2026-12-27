@@ -112,6 +112,7 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
   for (const entry of wb.definedNames.model ?? []) {
     for (const refersTo of entry.ranges ?? []) definedNames.push({ name: entry.name, refersTo });
   }
+  const clean = (v: string | undefined) => (v?.trim() ? v.slice(0, 512) : undefined);
   return {
     definedNames,
     id: `workbook-${Date.now().toString(36)}`,
@@ -121,5 +122,20 @@ export async function xlsxToWorkbook(bytes: Buffer, name: string): Promise<Sheet
     styles: {},
     sheetOrder,
     sheets,
+    properties: {
+      title: clean(wb.title),
+      author: clean(wb.creator),
+      lastModifiedBy: clean(wb.lastModifiedBy),
+      tags: wb.keywords?.trim() ? wb.keywords.slice(0, 1024) : undefined,
+      category: clean(wb.category),
+      comments: wb.description?.trim() ? wb.description.slice(0, 4096) : undefined,
+      subject: clean(wb.subject),
+      company: clean(wb.company),
+      manager: clean(wb.manager),
+      status: clean((wb as { contentStatus?: string }).contentStatus),
+      language: clean((wb as { language?: string }).language),
+    },
+    customProperties: [],
+    final: false,
   };
 }

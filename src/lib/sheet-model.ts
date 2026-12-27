@@ -136,6 +136,28 @@ export const sheetWorksheetSchema = z.object({
 });
 export type SheetWorksheet = z.infer<typeof sheetWorksheetSchema>;
 
+export const sheetWorkbookPropertiesSchema = z.object({
+  title: z.string().max(512).optional(),
+  author: z.string().max(512).optional(),
+  lastModifiedBy: z.string().max(512).optional(),
+  tags: z.string().max(1024).optional(),
+  category: z.string().max(512).optional(),
+  comments: z.string().max(4096).optional(),
+  subject: z.string().max(512).optional(),
+  company: z.string().max(512).optional(),
+  manager: z.string().max(512).optional(),
+  status: z.string().max(256).optional(),
+  language: z.string().max(64).optional(),
+});
+export type SheetWorkbookProperties = z.infer<typeof sheetWorkbookPropertiesSchema>;
+
+export const sheetCustomPropertySchema = z.object({
+  name: z.string().trim().min(1).max(255),
+  type: z.enum(['text', 'number', 'date', 'boolean']),
+  value: z.union([z.string().max(4096), z.number(), z.boolean()]),
+});
+export type SheetCustomProperty = z.infer<typeof sheetCustomPropertySchema>;
+
 export const sheetWorkbookSchema = z.object({
   id: z.string().min(1).max(128),
   name: z.string().min(1).max(300),
@@ -145,6 +167,10 @@ export const sheetWorkbookSchema = z.object({
   sheetOrder: z.array(z.string()).min(1).max(256),
   sheets: z.record(z.string(), sheetWorksheetSchema),
   definedNames: z.array(sheetDefinedNameSchema).max(4096).default([]),
+  properties: sheetWorkbookPropertiesSchema.default({}),
+  customProperties: z.array(sheetCustomPropertySchema).max(256).default([]),
+  /** Mark as Final: read-only final status (server rejects updates). */
+  final: z.boolean().default(false),
 });
 export type SheetWorkbook = z.infer<typeof sheetWorkbookSchema>;
 
@@ -158,6 +184,9 @@ export function blankWorkbook(name = 'Untitled workbook'): SheetWorkbook {
     styles: {},
     sheetOrder: [sheetId],
     definedNames: [],
+    properties: {},
+    customProperties: [],
+    final: false,
     sheets: {
       [sheetId]: {
         id: sheetId,
