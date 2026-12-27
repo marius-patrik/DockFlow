@@ -1,0 +1,11 @@
+{
+  "kind": "context-menu",
+  "label": "Windows XP context menu",
+  "settings": {
+    "general.contextMenu": {
+      "version": 1,
+      "targets": {},
+      "customActions": []
+    }
+  }
+}

@@ -27,7 +27,7 @@ beforeAll(async () => {
 });
 
 describe('builtin profiles', () => {
-  test('six profiles, each a folder with every layer kind', () => {
+  test('seven profiles, each a folder with every layer kind', () => {
     expect(BUILTIN_PROFILES.map((p) => p.manifest.id).sort()).toEqual([
       'chatgpt',
       'claude',
@@ -35,6 +35,7 @@ describe('builtin profiles', () => {
       'macos',
       'vscode',
       'windows',
+      'windows-xp',
     ]);
     for (const profile of BUILTIN_PROFILES) {
       for (const kind of THEME_LAYER_KINDS) {

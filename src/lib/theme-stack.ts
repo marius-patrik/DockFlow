@@ -57,6 +57,7 @@ import dockflowVideo from '../../profiles/dockflow/video.json';
 import macosManifest from '../../profiles/macos/profile.json';
 import vscodeManifest from '../../profiles/vscode/profile.json';
 import windowsManifest from '../../profiles/windows/profile.json';
+import windowsXpManifest from '../../profiles/windows-xp/profile.json';
 
 export type ThemeLayerKind =
   'layout' | 'color' | 'ui-icons' | 'file-icons' | 'context-menu' | 'keybindings' | 'video';
@@ -172,6 +173,7 @@ export const BUILTIN_PROFILES: ProfileFolder[] = [
   { manifest: chatgptManifest as ProfileManifest, layers: {}, builtin: true },
   { manifest: macosManifest as ProfileManifest, layers: {}, builtin: true },
   { manifest: windowsManifest as ProfileManifest, layers: {}, builtin: true },
+  { manifest: windowsXpManifest as ProfileManifest, layers: {}, builtin: true },
 ];
 
 const builtinLayerLoaders: Record<
@@ -227,6 +229,18 @@ const builtinLayerLoaders: Record<
       .default as ThemeLayerDoc,
     keybindings: (await import('../../profiles/windows/keybindings.json')).default as ThemeLayerDoc,
     video: (await import('../../profiles/windows/video.json')).default as ThemeLayerDoc,
+  }),
+  'windows-xp': async () => ({
+    layout: (await import('../../profiles/windows-xp/layout.json')).default as ThemeLayerDoc,
+    color: (await import('../../profiles/windows-xp/color.json')).default as ThemeLayerDoc,
+    'ui-icons': (await import('../../profiles/windows-xp/ui-icons.json')).default as ThemeLayerDoc,
+    'file-icons': (await import('../../profiles/windows-xp/file-icons.json'))
+      .default as ThemeLayerDoc,
+    'context-menu': (await import('../../profiles/windows-xp/context-menu.json'))
+      .default as ThemeLayerDoc,
+    keybindings: (await import('../../profiles/windows-xp/keybindings.json'))
+      .default as ThemeLayerDoc,
+    video: (await import('../../profiles/windows-xp/video.json')).default as ThemeLayerDoc,
   }),
 };
 
@@ -359,6 +373,8 @@ export const THEME_MANAGED_KEYS: readonly string[] = [
   'general.activityBarSide',
   'general.activityBarAlign',
   'general.activityBarStartButton',
+  'general.soundEnabled',
+  'general.soundVolume',
   'general.pinnedDockPosition',
   'general.pinnedDockAlign',
   'general.pinnedDockOffset',
