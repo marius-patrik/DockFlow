@@ -532,6 +532,6 @@ export function importCurvesIntoSketch(
 }
 
 /** Total profile length, for panel readouts. */
-export function profileLength(entities: CadSketchEntity[]): number {
+function profileLength(entities: CadSketchEntity[]): number {
   return profileEntities(entities).reduce((sum, e) => sum + entityLength(e), 0);
 }

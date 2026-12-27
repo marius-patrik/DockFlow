@@ -8,8 +8,5 @@
  */
 
 export { chatRouter } from './chat/chat-router';
-export type { ConversationKind } from './chat/conversation-kind';
 export { fetchGatewayModels } from './chat/fetch-gateway-models';
-export type { GatewayModels } from './chat/gateway-models';
 export { handleChatRequest } from './chat/handle-chat-request';
-export { litellmBaseUrl } from './chat/litellm-base-url';
