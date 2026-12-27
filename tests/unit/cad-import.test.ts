@@ -197,9 +197,13 @@ describe('mesh parsers', () => {
     const body = new Uint8Array(3 * 12 + 1 + 12);
     const view = new DataView(body.buffer);
     const vertices = [0, 0, 0, 10, 0, 0, 0, 10, 0];
-    vertices.forEach((value, i) => view.setFloat32(i * 4, value, true));
+    vertices.forEach((value, i) => {
+      view.setFloat32(i * 4, value, true);
+    });
     view.setUint8(36, 3);
-    [0, 1, 2].forEach((value, i) => view.setInt32(37 + i * 4, value, true));
+    [0, 1, 2].forEach((value, i) => {
+      view.setInt32(37 + i * 4, value, true);
+    });
     const binary = new Uint8Array(headerBytes.length + body.length);
     binary.set(headerBytes);
     binary.set(body, headerBytes.length);

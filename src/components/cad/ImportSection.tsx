@@ -291,9 +291,10 @@ export function ImportSection({
             </option>
           ))}
         </select>
-        <label className="text-xs text-muted-foreground">
+        <label htmlFor="cad-import-part-length" className="text-xs text-muted-foreground">
           {t('cadImport.length')}
           <Input
+            id="cad-import-part-length"
             type="number"
             className="mt-0.5 h-7 w-16"
             value={partLength}

@@ -1,6 +1,6 @@
 # CAD import breadth — contract (Fusion parity §1, slice 22)
 
-Status: building 2026-12-27. Stacked on slice 21 (collaboration).
+Status: built 2026-12-27, merge-pending stacked on slice 21 (collaboration). Parity 393 → 408/720.
 
 ## Scope
 
@@ -53,7 +53,7 @@ be extruded like any other sketch.
 
 Caps (bounded zod in `cad-input.ts`, so panel saves keep imports):
 source base64 ≤ 96 MB in the procedure, ≤ 32 MB stored in a feature;
-mesh ≤ 300k triangles stored; sketch entities ≤ 20k per import.
+mesh ≤ 150k triangles stored (binary base64); sketch entities ≤ 20k per import. Document bound raised 4 → 16 MB for import payloads.
 
 ## Engine (`src/lib/cad/import.ts`, pure)
 

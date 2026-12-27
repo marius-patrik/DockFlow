@@ -488,8 +488,15 @@ view/comment/edit/admin enforced in get/save, expiring/password/public
 links with hashed tokens, presence + author-coloured remote selection,
 comments pinned to faces/edges/components with replies/@mentions/markup,
 activity feed, exclusive check-out lock, offline queue sync with
-conflict surfacing, `cad.collaboration.*` auto-MCP) —
-393/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
+conflict surfacing, `cad.collaboration.*` auto-MCP), import
+(STEP/IGES solids via OCCT, DXF/SVG to layer sketches, STL/OBJ/PLY/3MF
+mesh bodies with colours/materials, unit detection + override,
+heal/stitch, import as base feature/new body/new component/new
+design, editable `kind:import` timeline feature, insert linked
+component from another design, ISO standard-part catalogue generated
+as editable features, decoder-status catalogue for SAT/Parasolid/
+Fusion/native/DWG/Rhino/SketchUp, `cad.import.*` auto-MCP) —
+408/720 parity boxes, analytic verification in `scripts/cad-smoke.ts`.
 
 ### 5.16 3D Model (Blender parity) — slices 1–20 live
 715-item checklist in `docs/parity/blender.md`; plan + contract in

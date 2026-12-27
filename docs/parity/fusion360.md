@@ -49,7 +49,7 @@
 - [x] New drawing from design (§14) — slice 19, unit tests + cad-smoke 2026-12-27
 - [x] New manufacturing setup from design (§13) — slice 19, unit tests + cad-smoke 2026-12-27
 - [x] New electronics design linked to a mechanical design (§16) — slice 19, unit tests + cad-smoke 2026-12-27
-- [ ] Open local file (all supported formats, below)
+- [x] Open local file (all supported formats, below) — slice 22 (Import section: choose file → inspect report → new design/base feature/component), unit tests + cad-smoke 2026-12-27
 - [x] Open recent designs list (pinned, remove, clear) — slice 19, unit tests + cad-smoke 2026-12-27
 - [x] Open from server storage / account designs — slice 19, unit tests + cad-smoke 2026-12-27
 - [x] Open read-only / open copy — slice 19, unit tests + cad-smoke 2026-12-27
@@ -101,27 +101,27 @@
 
 ### Import
 
-- [ ] Import STEP AP203/AP214/AP242 (.step/.stp): solids, assemblies, names, colours
-- [ ] Import IGES (.iges/.igs): surfaces and solids
-- [ ] Import SAT (.sat, ACIS): solids
-- [ ] Import Parasolid (.x_t/.x_b): solids and assemblies
-- [ ] Import Fusion archive (.f3d, .f3z with references)
-- [ ] Import Inventor (.ipt/.iam), SolidWorks (.sldprt/.sldasm), CATIA, NX, Creo native files
-- [ ] Import DWG (.dwg): 2D geometry to sketch, layers preserved
-- [ ] Import DXF (.dxf): 2D geometry to sketch, layers preserved
-- [ ] Import STL (.stl, binary + ASCII) as mesh body
-- [ ] Import 3MF (.3mf) as mesh body with colour/material data
-- [ ] Import OBJ (.obj) as mesh body
-- [ ] Import Rhino (.3dm) surfaces/solids
-- [ ] Import SketchUp (.skp) geometry
-- [ ] Import SVG (.svg) curves to sketch
-- [ ] Import mesh scan data (PLY) as mesh body
-- [ ] Import options: unit detection/override, heal geometry, stitch surfaces
-- [ ] Import options: import as new component / new body / base feature
-- [ ] Imported geometry becomes editable base feature in timeline (§9)
-- [ ] Insert component from another design (linked reference)
-- [ ] Insert McMaster-Carr / standard-part catalogue component
-- [ ] Insert manufacturer part search (TraceParts-style library)
+- [x] Import STEP AP203/AP214/AP242 (.step/.stp): solids, assemblies, names, colours — slice 22 (OCCT reader, assembly STEP; per-face colours remain), unit tests + cad-smoke 2026-12-27
+- [x] Import IGES (.iges/.igs): surfaces and solids — slice 22 (OCCT IGESControl_Reader, heal option, round-trip smoke), unit tests + cad-smoke 2026-12-27
+- [ ] Import SAT (.sat, ACIS): solids — status: no ACIS kernel; dependency decision, STEP path today (slice 22 catalogue)
+- [ ] Import Parasolid (.x_t/.x_b): solids and assemblies — status: no Parasolid kernel; dependency decision, STEP path today (slice 22 catalogue)
+- [ ] Import Fusion archive (.f3d, .f3z with references) — status: proprietary container, no public decoder; export STEP (slice 22 catalogue)
+- [ ] Import Inventor (.ipt/.iam), SolidWorks (.sldprt/.sldasm), CATIA, NX, Creo native files — status: needs commercial translator decision; STEP path today (slice 22 catalogue)
+- [ ] Import DWG (.dwg): 2D geometry to sketch, layers preserved — status: binary DWG decoder decision (libredwg GPL); DXF covers same geometry (slice 22 catalogue)
+- [x] Import DXF (.dxf): 2D geometry to sketch, layers preserved — slice 22 (LINE/LWPOLYLINE/POLYLINE/CIRCLE/ARC/ELLIPSE/SPLINE, $INSUNITS, layer sketches), unit tests + cad-smoke 2026-12-27
+- [x] Import STL (.stl, binary + ASCII) as mesh body — slice 22 (healed, sewn solid base feature), unit tests + cad-smoke 2026-12-27
+- [x] Import 3MF (.3mf) as mesh body with colour/material data — slice 22 (components/build transforms, base-material colours, unit), unit tests + cad-smoke 2026-12-27
+- [x] Import OBJ (.obj) as mesh body — slice 22 (groups + material names preserved as bodies), unit tests + cad-smoke 2026-12-27
+- [ ] Import Rhino (.3dm) surfaces/solids — status: openNURBS/rhino3dm dependency decision; STEP/IGES today (slice 22 catalogue)
+- [ ] Import SketchUp (.skp) geometry — status: proprietary container; export STL/OBJ/3MF (slice 22 catalogue)
+- [x] Import SVG (.svg) curves to sketch — slice 22 (paths flattened, transforms, width/viewBox units, y-flip), unit tests + cad-smoke 2026-12-27
+- [x] Import mesh scan data (PLY) as mesh body — slice 22 (ASCII + binary LE/BE, vertex colours read), unit tests + cad-smoke 2026-12-27
+- [x] Import options: unit detection/override, heal geometry, stitch surfaces — slice 22 (DXF $INSUNITS/SVG width/3MF unit detection + override; weld/reorient/ShapeFix heal; stitch tolerance), unit tests + cad-smoke 2026-12-27
+- [x] Import options: import as new component / new body / base feature — slice 22 (plus new design; boolean operation choice), unit tests + cad-smoke 2026-12-27
+- [x] Imported geometry becomes editable base feature in timeline (§9) — slice 22 (kind:import feature, downstream features recompute; mesh stored binary, STEP/IGES source bytes), unit tests + cad-smoke 2026-12-27
+- [x] Insert component from another design (linked reference) — slice 22 (externalDesignId definition + instance, version pinning via §1 versioning), unit tests + cad-smoke 2026-12-27
+- [x] Insert McMaster-Carr / standard-part catalogue component — slice 22 (ISO 4762/4017/4032/7089/2338 parametric catalogue M3–M12, generated as editable features), unit tests + cad-smoke 2026-12-27
+- [ ] Insert manufacturer part search (TraceParts-style library) — status: provider + API-key decision; standard-part catalogue today (slice 22)
 
 ### Export
 
