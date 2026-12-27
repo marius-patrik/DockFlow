@@ -4740,3 +4740,5 @@ Older entries: `docs/maintenance-log-archive.md`.
   (202 ok; slice-26 world/light smoke check fails on the slice-27
   base too, pre-existing). Compound parity boxes stay unchecked
   (715 open), §10 annotated.
+
+- 2026-12-27: Document §8 Mailings slice: pure engine (CSV recipients, filter/sort/dedupe/validate, match fields, address/greeting, merge rules, envelopes/labels), `document.mailings.*` auto-MCP, Mailings bar EN/CS/SK; 11 boxes flipped.

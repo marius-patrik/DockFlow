@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Document Mailings: mail-merge wizard with CSV recipients, address block and greeting line, merge fields, preview navigation, finish-and-merge download, plus envelopes and labels',
+    surface: 'Document',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'Density can now differ per region: make the sidebar compact while the main area stays comfortable, or set titlebar and status bar independently — each region inherits the global density until you choose otherwise',
     surface: 'Settings → Appearance',
     target: {

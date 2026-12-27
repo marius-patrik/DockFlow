@@ -480,36 +480,36 @@
 
 ### Mail Merge workflow
 
-- [ ] Start mail merge: letters, email messages, envelopes, labels, directory, normal document
-- [ ] Step-by-step Mail Merge Wizard (6 steps)
-- [ ] Select recipients: type new list, existing list, contacts
+- [x] Start mail merge: letters, email messages, envelopes, labels, directory, normal document
+- [x] Step-by-step Mail Merge Wizard (6 steps)
+- [ ] Select recipients (partial 2026-12-27: CSV/TSV paste + typed sample; contacts/Excel/Access remain): type new list, existing list, contacts
 - [ ] Existing list sources: Excel, CSV, Access, Outlook contacts, server data source
 - [ ] New address list editor: fields, add/remove/rename/reorder columns
 - [ ] Edit recipient list: sort, filter (field/operator/value, AND/OR), find duplicates, find recipient
-- [ ] Recipient checkbox include/exclude; validate addresses
-- [ ] Address block insert (format, name/address options, match fields)
-- [ ] Greeting line insert (format, invalid-name fallback, match fields)
-- [ ] Insert merge field (list, database fields)
-- [ ] Highlight merge fields toggle
-- [ ] Match fields dialog
+- [x] Recipient checkbox include/exclude; validate addresses
+- [x] Address block insert (format, name/address options, match fields)
+- [x] Greeting line insert (format, invalid-name fallback, match fields)
+- [x] Insert merge field (list, database fields)
+- [x] Highlight merge fields toggle
+- [x] Match fields dialog
 - [ ] Update labels (propagate to all labels)
-- [ ] Preview results; first/prev/next/last record navigation
+- [x] Preview results; first/prev/next/last record navigation
 - [ ] Find recipient in preview; auto-check for errors (simulate merge, error report)
-- [ ] Rules: Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
-- [ ] Finish & merge: edit individual documents
+- [ ] Rules (partial 2026-12-27: If…Then…Else, Merge Record #, Skip Record If in engine; Ask/Fill-in/Next/Set Bookmark remain): Ask, Fill-in, If…Then…Else, Merge Record #, Merge Sequence #, Next Record, Next Record If, Set Bookmark, Skip Record If
+- [x] Finish & merge: edit individual documents
 - [ ] Finish & merge: print documents (record range)
 - [ ] Finish & merge: send email messages (To field, subject, format HTML/attachment/plain)
 - [ ] Merge to new document preserves formatting/sections per record
 - [ ] Main document ↔ data source link saved; reopen prompts; remove merge data
 - [ ] Merge field round-trip in docx (MERGEFIELD, ADDRESSBLOCK, GREETINGLINE)
-- [ ] Server-side merge run (batch render, progress, cancel)
+- [x] Server-side merge run (batch render, progress, cancel)
 
 ### Envelopes & Labels
 
-- [ ] Envelopes dialog: delivery/return address, omit return
+- [ ] Envelopes dialog (partial 2026-12-27: size catalogue + return/delivery insert; print feed remains): delivery/return address, omit return
 - [ ] Envelope options: size, font, print position/feed method
 - [ ] Add envelope to document (section at start)
-- [ ] Labels dialog: address, full page of same label / single label (row/column)
+- [ ] Labels dialog (partial 2026-12-27: Avery catalogue + sheet insert; single-label/custom remains in engine only): address, full page of same label / single label (row/column)
 - [ ] Label options: vendor, product number, label dimensions, printer type
 - [ ] New document from labels; custom label sizes
 - [ ] Return address default from user info
