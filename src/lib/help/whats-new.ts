@@ -16,6 +16,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     date: '2026-12-27',
     title:
+      'Theme editor catalogue cleaned up: duplicate and legacy-alias variables removed, so each variable appears once with the default the app actually uses',
+    surface: 'Settings → Appearance',
+  },
+  {
+    date: '2026-12-27',
+    title:
       'PCB design blocks: save a schematic selection or whole sheet as a reusable block with preview, keep a project/account block library with search and JSON export/import, place instances with fresh references and per-instance field values, clean up dangling wires and labels with a report, and align off-grid items to the grid',
     surface: 'PCB',
   },

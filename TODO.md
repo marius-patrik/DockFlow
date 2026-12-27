@@ -49,7 +49,8 @@ in one section, in priority order.
 - [ ] **2d** Styling next slice (`agent/styling-region-density` built
       merge-pending; rail-overflow-menu + zoom-level also pending)
 - [ ] **2e** UX phase 53 (phases 49–51 built merge-pending, 52 merged)
-- [ ] **2f** Code-quality next split (github-wiki built merge-pending)
+- [ ] **2f** Code-quality next split (theme catalogue dedupe merged;
+      github-wiki built merge-pending)
 - [ ] **2g** Autonomy next slice (`docs/plans/autonomy.md`;
       secret-scan gate merged, history sweep clean)
 - [ ] **2h** Integration verify 5 (`agent/integration-verify-5`)

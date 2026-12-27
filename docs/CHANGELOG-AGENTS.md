@@ -4765,3 +4765,8 @@ Older entries: `docs/maintenance-log-archive.md`.
   alignment report/snap), 5 new `kicad.designBlocks.*` procedures
   (391 kicad tools), Design blocks & cleanup panel section EN/CS/SK.
   Parity 388/143.
+
+- 2026-12-27 code quality: deleted stale duplicate theme catalogue
+  from `src/lib/theme.ts` (2959 → 166; `theme-registry.ts` is the
+  single catalogue), registry deduped (identical Shape trio +
+  legacy-alias window-control entries), theme-drift FAILs 11 → 4.

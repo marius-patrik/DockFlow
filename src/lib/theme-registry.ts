@@ -964,26 +964,11 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   ),
   color(
     'Window controls',
-    'window-control-foreground',
-    'Glyph (legacy alias)',
-    'var(--foreground)',
-    'var(--foreground)',
-  ),
-  color(
-    'Window controls',
     'window-control-disabled',
     'Disabled disc',
     'var(--muted)',
     'var(--muted)',
   ),
-  color(
-    'Window controls',
-    'window-control-hover-background',
-    'Hover (legacy alias)',
-    'var(--shell-accent)',
-    'var(--shell-accent)',
-  ),
-  length('Window controls', 'window-control-size', 'Disc size (legacy alias)', '12px', 8, 24, 1),
   length('Window controls', 'window-control-gap', 'Disc gap', '8px', 0, 24, 1),
   length('Window controls', 'window-control-cluster-gap', 'Cluster gap', '0px', 0, 24, 1),
   {
@@ -1050,8 +1035,8 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'Window controls',
     'window-control-close-hover-foreground',
     'Close hover glyph',
-    'var(--window-control-foreground)',
-    'var(--window-control-foreground)',
+    'var(--window-control-glyph-foreground)',
+    'var(--window-control-glyph-foreground)',
   ),
   {
     group: 'Window controls',
@@ -1076,8 +1061,8 @@ export const THEME_VARIABLES: ThemeVariable[] = [
     'Window controls',
     'window-control-glyph-foreground',
     'Glyph colour',
-    'var(--window-control-foreground)',
-    'var(--window-control-foreground)',
+    'var(--foreground)',
+    'var(--foreground)',
   ),
   {
     group: 'Window controls',
@@ -2165,9 +2150,6 @@ export const THEME_VARIABLES: ThemeVariable[] = [
   },
   length('Shape', 'empty-state-icon-size', 'Empty-state icon size', '40px', 16, 128, 4),
   num('Shape', 'empty-state-opacity', 'Empty-state opacity', '0.6', 0, 1, 0.05),
-  length('Shape', 'border-width', 'Border width', '1px', 0, 4, 0.5),
-  length('Shape', 'ring-width', 'Focus ring width', '3px', 0, 6, 0.5),
-  length('Shape', 'spacing', 'Spacing base', '0.25rem', 0.125, 0.5, 0.03125, 'rem'),
   {
     group: 'Shape',
     name: '--font-sans',
