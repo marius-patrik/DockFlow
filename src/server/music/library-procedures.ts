@@ -11,6 +11,7 @@ import {
   normalizeMusicMetadata,
   normalizeMusicMetadataPatch,
 } from '../../lib/music-metadata';
+import { validateClientRelPath, validateMusicUpload } from '../../lib/music-privacy';
 import { effectiveHost } from '../hosts/effective-host';
 import { remoteList } from '../hosts/remote-files';
 import { fetchRemoteToCache, remoteStat } from '../hosts/remote-source';
@@ -49,6 +50,8 @@ export const musicLibraryProcedures = {
       }),
     )
     .mutation(async ({ ctx, input }) => {
+      const rel = validateClientRelPath(input.relPath);
+      if (!rel.ok) throw new TRPCError({ code: 'BAD_REQUEST', message: rel.reason });
       const db = requireDb();
       const [row] = await db
         .insert(musicTracks)
@@ -62,7 +65,7 @@ export const musicLibraryProcedures = {
           isrc: input.isrc ?? null,
           ...normalizeMusicMetadata(input),
           residency: 'client',
-          location: input.relPath,
+          location: rel.path,
           sizeBytes: input.sizeBytes ?? null,
           source: 'client-device',
         })
@@ -148,12 +151,19 @@ export const musicLibraryProcedures = {
       z.object({ filename: z.string().min(1).max(500), base64: z.string().max(64 * 1024 * 1024) }),
     )
     .mutation(async ({ ctx, input }) => {
+      const bytes = Buffer.from(input.base64, 'base64');
+      const verdict = validateMusicUpload({
+        filename: input.filename,
+        sizeBytes: bytes.length,
+        header: bytes.subarray(0, 64),
+      });
+      if (!verdict.ok) throw new TRPCError({ code: 'BAD_REQUEST', message: verdict.reason });
       const staging = path.join(STAGING_DIR, randomUUID());
       await mkdir(staging, { recursive: true });
       try {
         const safeName = path.basename(input.filename);
         const file = path.join(staging, safeName);
-        await Bun.write(file, Buffer.from(input.base64, 'base64'));
+        await Bun.write(file, bytes);
         const trackId = await importAudioFile(ctx.session.user.id, file, {
           title: path.basename(safeName, path.extname(safeName)),
           source: 'upload',

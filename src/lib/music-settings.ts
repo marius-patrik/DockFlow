@@ -247,12 +247,15 @@ export function musicStreamUrl(trackId: number, qualityTier: MusicQuality): stri
 }
 
 /** Explicit-content filter over title/album markers (enrichment badge). */
-export function filterExplicit<T extends { title: string; album?: string | null }>(
-  tracks: readonly T[],
-  enabled: boolean,
-): T[] {
+export function filterExplicit<
+  T extends { title: string; album?: string | null; explicitness?: string | null },
+>(tracks: readonly T[], enabled: boolean): T[] {
   if (!enabled) return [...tracks];
-  return tracks.filter((track) => explicitBadge(track.title, track.album ?? '') !== 'explicit');
+  return tracks.filter(
+    (track) =>
+      track.explicitness !== 'explicit' &&
+      explicitBadge(track.title, track.album ?? '') !== 'explicit',
+  );
 }
 
 /** Storage cap check: 0 = unlimited. */
