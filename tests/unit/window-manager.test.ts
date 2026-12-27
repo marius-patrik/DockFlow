@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { computeTilingRects, tilingSplitTree } from '@/lib/window-manager/compute-tiling-rects';
+import {
+  duplicateWorkspaceSlot,
+  floatingGridRects,
+  showDesktopPlan,
+  stickyPanelsToCarry,
+  toggleStickyPanel,
+} from '@/lib/window-manager/desktop-ops';
 import { directionalNeighbor } from '@/lib/window-manager/directional-neighbor';
 import { cascadeRects, centreRect, cycleIndex } from '@/lib/window-manager/floating-arrange';
 import { clampWindowRect, snapRect, snapZoneAtPoint } from '@/lib/window-manager/snap-rect';
@@ -346,5 +353,50 @@ describe('floating arrange (slice 4)', () => {
     expect(cycleIndex(3, 0, -1)).toBe(2);
     expect(cycleIndex(3, -1, 1)).toBe(0);
     expect(cycleIndex(0, -1, 1)).toBe(-1);
+  });
+});
+
+describe('desktop ops (slice 5)', () => {
+  test('sticky toggle dedupes and carries only open panels', () => {
+    expect(toggleStickyPanel(['a', 'a'], 'b')).toEqual(['a', 'b']);
+    expect(toggleStickyPanel(['a', 'b'], 'a')).toEqual(['b']);
+    expect(stickyPanelsToCarry(['a', 'b', 'a'], ['b', 'c'])).toEqual(['b']);
+    expect(stickyPanelsToCarry([], ['a'])).toEqual([]);
+  });
+  test('show-desktop minimizes visible, then restores remembered still-minimized', () => {
+    const first = showDesktopPlan(['a', 'b', 'a'], ['c'], []);
+    expect(first).toEqual({ minimize: ['a', 'b'], restore: [], nextRestoreList: ['a', 'b'] });
+    const second = showDesktopPlan([], ['a', 'c'], ['a', 'b']);
+    expect(second).toEqual({ minimize: [], restore: ['a'], nextRestoreList: [] });
+    expect(showDesktopPlan([], [], [])).toEqual({ minimize: [], restore: [], nextRestoreList: [] });
+    // Visible windows again -> minimize wins over a stale restore list.
+    expect(showDesktopPlan(['x'], ['a'], ['a']).minimize).toEqual(['x']);
+  });
+  test('duplicate workspace inserts copy after source with unused name', () => {
+    const meta = defaultWindowsMeta();
+    const slots = [
+      ...meta.workspaces,
+      { id: 'ws-2', name: '1 copy', blob: null, pendingPanels: [], tilingLayout: 'rows' as const },
+    ];
+    const next = duplicateWorkspaceSlot(slots, 'ws-1', 'ws-3', { any: true });
+    expect(next?.map((slot) => slot.id)).toEqual(['ws-1', 'ws-3', 'ws-2']);
+    expect(next?.[1].name).toBe('1 copy 2');
+    expect(next?.[1].blob).toEqual({ any: true });
+    expect(duplicateWorkspaceSlot(slots, 'nope', 'ws-9', null)).toBeNull();
+    expect(duplicateWorkspaceSlot(slots, 'ws-1', 'ws-2', null)).toBeNull();
+  });
+  test('floating grid fills area near-square with gaps, junk-safe', () => {
+    expect(floatingGridRects(0, area)).toEqual([]);
+    const four = floatingGridRects(4, area, 8);
+    expect(four[0]).toEqual({ x: 8, y: 8, width: 488, height: 388 });
+    expect(four[3].x + four[3].width).toBeLessThanOrEqual(area.width);
+    expect(four[3].y + four[3].height).toBeLessThanOrEqual(area.height);
+    expect(floatingGridRects(1, area, 8)[0].width).toBe(984);
+  });
+  test('meta parses sticky/showDesktopRestore defensively', () => {
+    const meta = parseWindowsMeta({ sticky: ['a', 'a', 3], showDesktopRestore: 'junk' });
+    expect(meta.sticky).toEqual(['a']);
+    expect(meta.showDesktopRestore).toEqual([]);
+    expect(defaultWindowsMeta().sticky).toEqual([]);
   });
 });

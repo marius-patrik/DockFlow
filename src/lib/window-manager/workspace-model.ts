@@ -1,5 +1,5 @@
-import { isTilingLayoutId, type TilingLayoutId, type WindowRect } from './window-types';
 import { parseWindowRules, type WindowRule } from './window-rules';
+import { isTilingLayoutId, type TilingLayoutId, type WindowRect } from './window-types';
 
 /** Persisted window-manager meta (layout blob `windows` field). */
 export interface WorkspaceSlot {
@@ -29,6 +29,10 @@ export interface WindowsMeta {
   tilingLayout: TilingLayoutId;
   /** Window rules: how panels open (floating/tiled/workspace). */
   rules: WindowRule[];
+  /** Sticky panels: follow across workspaces (slice 5). */
+  sticky: string[];
+  /** Panels show-desktop minimized, to restore on next toggle. */
+  showDesktopRestore: string[];
 }
 
 export function defaultWindowsMeta(): WindowsMeta {
@@ -40,6 +44,8 @@ export function defaultWindowsMeta(): WindowsMeta {
     minimized: [],
     tilingLayout: 'grid',
     rules: [],
+    sticky: [],
+    showDesktopRestore: [],
   };
 }
 
@@ -111,6 +117,12 @@ export function parseWindowsMeta(value: unknown): WindowsMeta {
     minimized,
     tilingLayout: isTilingLayoutId(raw.tilingLayout) ? raw.tilingLayout : 'grid',
     rules: parseWindowRules(raw.rules),
+    sticky: Array.isArray(raw.sticky)
+      ? [...new Set(raw.sticky.filter((id): id is string => typeof id === 'string'))]
+      : [],
+    showDesktopRestore: Array.isArray(raw.showDesktopRestore)
+      ? [...new Set(raw.showDesktopRestore.filter((id): id is string => typeof id === 'string'))]
+      : [],
   };
 }
 
